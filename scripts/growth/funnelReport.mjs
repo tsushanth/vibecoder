@@ -75,10 +75,35 @@ export function toCsv(report) {
   return [head.join(','), ...report.groups.map(line), line(report.total)].join('\n');
 }
 
-/** The PostgREST address for reading one view. The view name is validated; the key never appears here. */
-export function viewUrl(baseUrl, view) {
+/** The dimensions vb_growth_funnel_by_segment carries (one row per dimension and segment). */
+export const DIMENSIONS = ['country', 'locale', 'locale_lang', 'locale_region', 'prompt_lang', 'prompt_script', 'platform'];
+
+/** The view the backend growth work defines; the script can read another view of the same shape with --view. */
+export const DEFAULT_VIEW = 'vb_growth_funnel_by_segment';
+/** Funnel columns of that view, in order. */
+export const DEFAULT_STEPS = ['signups', 'created_project', 'built_ready', 'second_project', 'second_day'];
+
+export function assertDimension(dimension) {
+  if (!DIMENSIONS.includes(dimension)) throw new Error(`--dimension must be one of: ${DIMENSIONS.join(', ')} (got ${JSON.stringify(dimension)})`);
+  return dimension;
+}
+
+/**
+ * Keeps the rows of one dimension. The view has one row per (dimension, segment) and every person is in exactly one segment of
+ * each dimension, so rows of different dimensions must never be summed together (totals and shared names like "en" would double).
+ * A view without the dimension column is refused rather than read as if it were one dimension.
+ */
+export function filterDimension(rows, { dimension, dimensionCol = 'dimension' }) {
+  assertDimension(dimension);
+  assertIdentifier(dimensionCol, '--dimension-col');
+  if (rows.length && !(dimensionCol in rows[0])) throw new Error(`the view has no "${dimensionCol}" column, so one dimension cannot be selected`);
+  return rows.filter((r) => r?.[dimensionCol] === dimension);
+}
+
+/** The SQL that reads one dimension of the view as a JSON array. Names are validated, so nothing from outside reaches the statement unchecked. */
+export function buildSql(view, dimension, dimensionCol = 'dimension') {
   assertIdentifier(view, '--view');
-  const base = String(baseUrl ?? '').replace(/\/+$/, '');
-  if (!/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base)) throw new Error('SUPABASE_URL must be an https address');
-  return `${base}/rest/v1/${view}?select=*&limit=10000`;
+  assertIdentifier(dimensionCol, '--dimension-col');
+  assertDimension(dimension);
+  return `select coalesce(json_agg(t), '[]'::json) from (select * from public.${view} where ${dimensionCol} = '${dimension}') t`;
 }

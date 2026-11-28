@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { createClient } from '@/lib/supabase';
 import { api } from '@/lib/api';
 import { getSignupSource } from '@/lib/signupSource';
-import { browserRequestLocale, track } from '@/lib/analytics';
+import { browserRequestLocale } from '@/lib/analytics';
 import { safeRedirect } from '@/lib/safeRedirect';
 import { ForgotPasswordPanel } from './ForgotPasswordPanel';
 
@@ -52,8 +52,6 @@ export function AuthForm({ mode }: AuthFormProps) {
             signup_source: getSignupSource(),
             ...browserRequestLocale(),
           });
-          // Growth measurement: one `signup` per browser, with the browser language (see lib/analytics.ts).
-          track('signup');
         }
       } else {
         const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });

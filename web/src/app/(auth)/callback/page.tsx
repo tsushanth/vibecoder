@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase';
 import { api } from '@/lib/api';
 import { safeRedirect } from '@/lib/safeRedirect';
-import { browserRequestLocale, isFirstSignIn, track } from '@/lib/analytics';
+import { browserRequestLocale } from '@/lib/analytics';
 
 export default function CallbackPage() {
   const router = useRouter();
@@ -29,8 +29,6 @@ export default function CallbackPage() {
         } catch {
           // User may already exist
         }
-        // A Google sign-up lands here too; count it as a signup only when this sign-in created the account.
-        if (isFirstSignIn(session.user)) track('signup');
         router.push(safeRedirect(new URLSearchParams(window.location.search).get('redirect')) ?? '/welcome');
       } else {
         router.push('/login');

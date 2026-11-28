@@ -22,6 +22,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import com.kreativekoala.vibecoder.util.RequestLocale
 import java.util.Locale
 
 /** The repositories put the locale fields on the three requests the backend counts (signup/session, project create, project save). */
@@ -29,9 +30,16 @@ class RequestLocaleRepositoryTest {
     private val api = mockk<VibeBuildApi>()
     private val saved = Locale.getDefault()
 
-    // JVM tests have no Android system resources, so the device locale falls back to the default locale: pin it.
-    @Before fun pin() { Locale.setDefault(Locale.forLanguageTag("pt-BR")) }
-    @After fun restore() { Locale.setDefault(saved); unmockkStatic("io.github.jan.supabase.auth.AuthKt") }
+    // The phone is set to Brazilian Portuguese with an Android 14 numbering-system extension; the app itself runs in English (the picker).
+    @Before fun pin() {
+        Locale.setDefault(Locale.ENGLISH)
+        RequestLocale.systemLocales = RequestLocale.SystemLocales { listOf(Locale.forLanguageTag("pt-BR-u-nu-latn")) }
+    }
+    @After fun restore() {
+        Locale.setDefault(saved)
+        RequestLocale.systemLocales = RequestLocale.SystemLocales { null }
+        unmockkStatic("io.github.jan.supabase.auth.AuthKt")
+    }
 
     @Test fun registerSendsTheDeviceLocaleAndTheUiLanguage() = runBlocking {
         val body = slot<RegisterRequest>()

@@ -24,7 +24,7 @@ import type { SaveProjectResponse, VersionsResponse, RevertResponse } from '@/ty
 import { ALL_FREE, effectiveTier } from '@/lib/pricing';
 import { takePendingPrompt } from '@/lib/pendingPrompt';
 import { shouldAskForPlan } from '@/lib/planPolicy';
-import { browserRequestLocale, track } from '@/lib/analytics';
+import { browserRequestLocale } from '@/lib/analytics';
 
 type Stage = 'idle' | 'planning' | 'planReady' | 'building' | 'ready' | 'failed';
 
@@ -224,8 +224,6 @@ export default function NewProjectPage() {
           if (run !== runRef.current) return;
           if (event.type === 'queued') {
             queuedProjectId = event.projectId || null;
-            // Growth measurement: the build was accepted. Once per browser, language code only (lib/analytics.ts).
-            track('first_project');
           } else if (event.type === 'status') {
             updateProgress({
               phase: event.phase,
@@ -239,7 +237,6 @@ export default function NewProjectPage() {
             const line = (event.message || '').trim();
             if (line) setBuildLog((log) => (log[log.length - 1] === line ? log : [...log, line].slice(-8)));
           } else if (event.type === 'result' && event.success) {
-            track('first_build');
             setResult({
               bundle: event.bundle,
               bundleSize: event.bundleSize,
