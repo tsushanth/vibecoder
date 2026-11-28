@@ -35,3 +35,45 @@ test('the user id comes only from the verified token: a userId in the body or qu
     const r = { headers: { authorization: 'Bearer t' }, body: { userId: 'attacker' }, query: { userId: 'attacker' } };
     assert.equal(await verifiedUserId(r, client(async () => ({ data: { user: { id: 'real-user' } }, error: null }))), 'real-user');
 });
+
+// ---------- states, audience and the short cache ----------
+const { lookupUser, claimsAcceptable, tokenClaims, _clearAuthCache } = await import('../../lib/verifiedUser.js');
+const jwt = (claims) => `h.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.s`;
+
+test('lookupUser tells "not signed in" from "refused" from "could not ask"', async () => {
+    assert.equal((await lookupUser(req(undefined), client(async () => ({}))) ).state, 'none');
+    assert.equal((await lookupUser(req('Bearer t'), client(async () => ({ data: { user: null }, error: { status: 401, message: 'bad jwt' } })))).state, 'invalid');
+    assert.equal((await lookupUser(req('Bearer t'), client(async () => ({ data: { user: null }, error: { status: 503, message: 'down' } })))).state, 'unavailable');
+    assert.equal((await lookupUser(req('Bearer t'), client(async () => ({ data: { user: null }, error: { name: 'AuthRetryableFetchError', status: 0 } })))).state, 'unavailable');
+    assert.equal((await lookupUser(req('Bearer t'), client(async () => { throw new Error('network'); }))).state, 'unavailable');
+    for (const status of [429, 408]) assert.equal((await lookupUser(req('Bearer t'), client(async () => ({ data: { user: null }, error: { status, message: 'slow down' } })))).state, 'unavailable', String(status));
+    assert.equal((await lookupUser(req('Bearer t'), client(async () => ({ data: { user: null }, error: { status: 403, message: 'forbidden' } })))).state, 'invalid');
+    assert.equal((await lookupUser(req('Bearer t'), client(async () => ({ data: { user: { id: 'u' } }, error: null })))).state, 'ok');
+});
+
+test('audience and issuer: a token issued for another audience or another project is refused even when Supabase vouches for it', async () => {
+    const env = { SUPABASE_URL: 'https://abc.supabase.co' };
+    assert.equal(claimsAcceptable({ aud: 'authenticated', iss: 'https://abc.supabase.co/auth/v1' }, env), true);
+    assert.equal(claimsAcceptable({ aud: ['authenticated'], iss: 'https://abc.supabase.co/auth/v1' }, env), true);
+    assert.equal(claimsAcceptable({ aud: 'service_role', iss: 'https://abc.supabase.co/auth/v1' }, env), false);
+    assert.equal(claimsAcceptable({ aud: 'authenticated', iss: 'https://other.supabase.co/auth/v1' }, env), false);
+    assert.equal(claimsAcceptable(null, env), true);                       // not a JWT: nothing to check beyond Supabase's own verdict
+    assert.equal(claimsAcceptable({ aud: 'authenticated' }, {}), true);   // no SUPABASE_URL to compare against
+    const c = client(async () => ({ data: { user: { id: 'u' } }, error: null }));
+    const t = jwt({ aud: 'authenticated', iss: 'https://other.supabase.co/auth/v1' });
+    assert.equal((await lookupUser(req(`Bearer ${t}`), c, env)).state, 'invalid');
+    assert.deepEqual(tokenClaims(t).aud, 'authenticated'); assert.equal(tokenClaims('not-a-jwt'), null);
+});
+
+test('the default client caches a valid token briefly; failures are never cached', async () => {
+    const { supabase } = await import('../../config/database.js');
+    _clearAuthCache();
+    let calls = 0; const orig = supabase.auth.getUser;
+    supabase.auth.getUser = async (t) => { calls++; return t === 'good-token' ? { data: { user: { id: 'u1' } }, error: null } : { data: { user: null }, error: { status: 401 } }; };
+    try {
+        for (let i = 0; i < 4; i++) assert.equal((await lookupUser(req('Bearer good-token'))).state, 'ok');
+        assert.equal(calls, 1);
+        for (let i = 0; i < 3; i++) assert.equal((await lookupUser(req('Bearer bad-token'))).state, 'invalid');
+        assert.equal(calls, 4);
+    } finally { supabase.auth.getUser = orig; _clearAuthCache(); }
+});

@@ -1,4 +1,5 @@
 import express from 'express';
+import { rateLimitKey } from '../lib/clientIp.js';
 import rateLimit from 'express-rate-limit';
 import { supabase as defaultSupabase } from '../config/database.js';
 import { verifiedUserId } from '../lib/verifiedUser.js';
@@ -14,7 +15,7 @@ const PROJECT_ID = /^[A-Za-z0-9-]{8,64}$/;
 
 export function createUsageRouter({ supabase = defaultSupabase, verifyUser = verifiedUserId, proxyAdmin, log = console.error, maxPerMinute = 30, baseDomain = process.env.BASE_DOMAIN || 'vibebuild.cc' }) {
     const router = express.Router({ mergeParams: true });
-    router.use(rateLimit({ windowMs: 60_000, limit: maxPerMinute, standardHeaders: false, legacyHeaders: false, message: { error: 'rate_limited' } }));
+    router.use(rateLimit({ keyGenerator: rateLimitKey, windowMs: 60_000, limit: maxPerMinute, standardHeaders: false, legacyHeaders: false, message: { error: 'rate_limited' } }));
     router.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
     router.get('/', async (req, res) => {

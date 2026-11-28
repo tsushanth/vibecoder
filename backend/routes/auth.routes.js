@@ -7,6 +7,7 @@ import { appEvents, buildEvents, sourceFromRequest } from '../lib/appEventsInsta
 import { channelEvents } from '../lib/channelEventsInstance.js';
 import { deleteAccountExternalData } from '../lib/accountCleanup.js';
 import { noteSignup } from '../lib/outreachEventsInstance.js';
+import { costGuard, sendRefusal } from '../lib/costGuard.js';
 
 // `externalCleanup` removes what lives outside the main database (GitHub repos, screenshots, stored keys); injectable for tests.
 const defaultExternalCleanup = (args) => deleteAccountExternalData({ ...args, storage: (supabaseAdmin || supabase).storage });
@@ -128,6 +129,9 @@ router.post('/register', async (req, res) => {
         // a user id) and an email claimed without proof is not stored, so it cannot mark a row as a real account.
         const { data: existing } = await supabase.from('users').select('user_id, display_name').eq('user_id', userId).maybeSingle();
         if (existing) return res.json({ success: true, user: existing });
+        // Creating an anonymous row needs no proof, so it is limited per address (it is what lets anyone mint a fresh id).
+        const gate = costGuard.precheckIp('register', { req });
+        if (!gate.ok) return sendRefusal(res, gate);
         const { data, error } = await supabase
             .from('users')
             .insert({ user_id: userId, email: null, display_name: displayName || 'Anonymous', avatar_url: null, updated_at: new Date().toISOString() })

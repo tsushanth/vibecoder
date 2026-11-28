@@ -1,10 +1,11 @@
 import '../helpers/env.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-const { signInternalAuth, checkInternalAuth } = await import('../../lib/internalAuth.js');
+const internal = await import('../../lib/internalAuth.js');
+const { signInternalAuth, checkInternalAuth } = internal;
 const { generateAuthMode, labelsFor, classifyGenerateRequest, createGenerateAuthStats } = await import('../../lib/generateAuth.js');
 
-const SECRET = 'unit-test-secret-0123456789';
+const SECRET = 'unit-test-internal-key-0123456789-0123456789';
 const req = (headers = {}) => ({ headers });
 const NOW = 1_800_000_000_000;
 
@@ -16,26 +17,45 @@ test('mode: unset and unknown values are report; off/report/enforce are honoured
     assert.equal(generateAuthMode({ GENERATE_AUTH_MODE: ' ENFORCE ' }), 'enforce');
 });
 
-test('internal auth: a signature for this user verifies; another user, another secret, expired and malformed do not', () => {
-    const h = signInternalAuth(SECRET, 'tg_1', NOW);
+test('internal auth: a signature for this user verifies once; another user, another key, expired, malformed and a REPLAY do not', () => {
     const at = (headers, uid, nowMs = NOW, secret = SECRET) => checkInternalAuth(req(headers), uid, { secret, nowMs });
-    assert.equal(at({ 'x-internal-auth': h }, 'tg_1'), 'valid');
-    assert.equal(at({ 'x-internal-auth': h }, 'tg_2'), 'invalid');
-    assert.equal(at({ 'x-internal-auth': h }, 'tg_1', NOW, 'another-secret-0123456789'), 'invalid');
-    assert.equal(at({ 'x-internal-auth': h }, 'tg_1', NOW + 301_000), 'invalid');
-    assert.equal(at({ 'x-internal-auth': h }, 'tg_1', NOW + 299_000), 'valid');
+    assert.equal(at({ 'x-internal-auth': signInternalAuth(SECRET, 'tg_1', NOW) }, 'tg_1'), 'valid');
+    assert.equal(at({ 'x-internal-auth': signInternalAuth(SECRET, 'tg_1', NOW) }, 'tg_2'), 'invalid');
+    assert.equal(at({ 'x-internal-auth': signInternalAuth(SECRET, 'tg_1', NOW) }, 'tg_1', NOW, 'another-secret-0123456789-0123456789'), 'invalid');
+    assert.equal(at({ 'x-internal-auth': signInternalAuth(SECRET, 'tg_1', NOW) }, 'tg_1', NOW + 301_000), 'invalid');
+    assert.equal(at({ 'x-internal-auth': signInternalAuth(SECRET, 'tg_1', NOW) }, 'tg_1', NOW + 299_000), 'valid');
     assert.equal(at({ 'x-internal-auth': 'v1.1.zz' }, 'tg_1'), 'invalid');
-    assert.equal(at({ 'x-internal-auth': SECRET }, 'tg_1'), 'invalid'); // the raw secret is not accepted
+    assert.equal(at({ 'x-internal-auth': SECRET }, 'tg_1'), 'invalid'); // the raw key is not accepted
     assert.equal(at({}, 'tg_1'), 'absent');
+    // replay: the very same header, presented again on a NEW request, is refused; the same request is judged once
+    const h = signInternalAuth(SECRET, 'tg_9', NOW);
+    assert.equal(at({ 'x-internal-auth': h }, 'tg_9'), 'valid');
+    assert.equal(at({ 'x-internal-auth': h }, 'tg_9'), 'invalid');
+    const one = req({ 'x-internal-auth': signInternalAuth(SECRET, 'tg_8', NOW) });
+    assert.equal(checkInternalAuth(one, 'tg_8', { secret: SECRET, nowMs: NOW }), 'valid');
+    assert.equal(checkInternalAuth(one, 'tg_8', { secret: SECRET, nowMs: NOW }), 'valid');
 });
 
-test('internal auth fails closed: no or short secret never validates, and nothing is signed', () => {
-    const h = signInternalAuth(SECRET, 'tg_1', NOW);
-    for (const secret of [undefined, '', 'short']) {
-        assert.equal(checkInternalAuth(req({ 'x-internal-auth': h }), 'tg_1', { secret, nowMs: NOW }), 'invalid');
+test('internal auth fails closed: no, short or WORKER_SECRET-length keys never validate, and nothing is signed', () => {
+    for (const secret of [undefined, '', 'short', 'unit-test-secret-0123456789']) { // the last is 26 characters: below the 32 minimum
+        assert.equal(checkInternalAuth(req({ 'x-internal-auth': signInternalAuth(SECRET, 'tg_1', NOW) }), 'tg_1', { secret, nowMs: NOW }), 'invalid');
         assert.equal(signInternalAuth(secret, 'tg_1', NOW), null);
     }
     assert.equal(signInternalAuth(SECRET, '', NOW), null);
+});
+
+test('internal auth does NOT use WORKER_SECRET: a header signed with it is refused, the process key is random and separate', () => {
+    const { internalKey, _resetInternalAuth } = internal;
+    const worker = 'test-worker-secret-0123456789-0123456789';
+    process.env.WORKER_SECRET = worker;
+    _resetInternalAuth();
+    const forged = signInternalAuth(worker, 'tg_1', Date.now());
+    assert.equal(checkInternalAuth(req({ 'x-internal-auth': forged }), 'tg_1'), 'invalid');
+    const own = signInternalAuth(internalKey({}), 'tg_1', Date.now());
+    assert.equal(checkInternalAuth(req({ 'x-internal-auth': own }), 'tg_1'), 'valid');
+    assert.notEqual(internalKey({}), worker); assert.equal(internalKey({}).length, 64);
+    assert.equal(internalKey({ INTERNAL_AUTH_KEY: 'k'.repeat(32) }), 'k'.repeat(32));   // a second process can be given the same key on purpose
+    assert.notEqual(internalKey({ INTERNAL_AUTH_KEY: 'too-short' }), 'too-short');
 });
 
 test('internal auth ignores source address headers entirely', () => {
@@ -49,6 +69,12 @@ test('labels: platform from x-platform, else the existing client detection; vers
     assert.deepEqual(labelsFor(req({ 'user-agent': 'Mozilla/5.0 (Mac)' })), { platform: 'web', version: 'none' });
     assert.deepEqual(labelsFor(req({ 'user-agent': 'vibebuild-messaging/1.0' })), { platform: 'api', version: 'none' });
     assert.equal(labelsFor(req({ 'x-app-version': 'u1@example.com' })).version, 'invalid');
+});
+
+test('classify: a sign-in outage is its own outcome (retryable), not an invalid token', async () => {
+    const lookup = async () => ({ state: 'unavailable' });
+    const r = await classifyGenerateRequest(req({ authorization: 'Bearer abc' }), 'u1', { lookup, internal: () => 'absent' });
+    assert.deepEqual([r.outcome, r.allow], ['auth_unavailable', false]);
 });
 
 test('classify: each outcome', async () => {

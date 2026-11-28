@@ -37,6 +37,10 @@ import { startInvariantSweep } from './lib/buildInvariants.js';
 import { buildFailureRate } from './lib/buildFailureRateInstance.js';
 import { startFailureRateSweep } from './lib/buildFailureRate.js';
 import { WORKER_URL, WORKER_SECRET } from './config/constants.js';
+import { useSupabaseForSpend, costGuard } from './lib/costGuard.js';
+
+// The global daily spend budget is booked in the database (migration 20261128000200); there is no in-memory fallback outside tests.
+useSupabaseForSpend(supabase);
 
 const app = express();
 app.set('trust proxy', 1);
@@ -172,6 +176,9 @@ app.listen(PORT, () => {
 
 // Failure-rate signal on its own clock too: the cleanup cron is an external scheduler and may not be firing. FAILURE_RATE_SWEEP_MS=0 turns it off.
 if (process.env.NODE_ENV !== 'test' && Number(process.env.FAILURE_RATE_SWEEP_MS ?? 30 * 60_000) > 0) startFailureRateSweep(buildFailureRate, Number(process.env.FAILURE_RATE_SWEEP_MS ?? 30 * 60_000));
+
+// Bookings of builds that never produced anything are given back on the API's own clock too (the cleanup route does it as well).
+if (process.env.NODE_ENV !== 'test') { const t = setInterval(() => { void costGuard.sweepHolds(); }, 10 * 60_000); t.unref?.(); }
 
 // Invariants on the API's own clock (stuck builds, zero ready in 24 h, daily created/ready/failed counters): the external cleanup cron may not be firing. BUILD_INVARIANT_SWEEP_MS=0 turns it off.
 if (process.env.NODE_ENV !== 'test' && Number(process.env.BUILD_INVARIANT_SWEEP_MS ?? 10 * 60_000) > 0) startInvariantSweep(buildInvariants, Number(process.env.BUILD_INVARIANT_SWEEP_MS ?? 10 * 60_000));

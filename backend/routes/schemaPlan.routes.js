@@ -1,4 +1,5 @@
 import express from 'express';
+import { rateLimitKey } from '../lib/clientIp.js';
 import rateLimit from 'express-rate-limit';
 import { supabase as defaultSupabase } from '../config/database.js';
 import { verifiedUserId } from '../lib/verifiedUser.js';
@@ -21,7 +22,7 @@ const SUBDOMAIN = /^[a-z0-9][a-z0-9-]{1,60}[a-z0-9]$/;
 
 export function createSchemaPlanRouter({ supabase = defaultSupabase, verifyUser = verifiedUserId, proxyAdmin, fetchImpl = globalThis.fetch, log = console.error, maxPerMinute = 30 }) {
     const router = express.Router({ mergeParams: true });
-    router.use(rateLimit({ windowMs: 60_000, limit: maxPerMinute, standardHeaders: false, legacyHeaders: false, message: { error: 'rate_limited' } }));
+    router.use(rateLimit({ keyGenerator: rateLimitKey, windowMs: 60_000, limit: maxPerMinute, standardHeaders: false, legacyHeaders: false, message: { error: 'rate_limited' } }));
     router.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
     router.get('/plan', async (req, res) => {

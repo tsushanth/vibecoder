@@ -85,6 +85,45 @@ export async function checkFairUse(userId, actionType, projectId = null, now = n
     return { allowed: false, error: 'Invalid action type or tier' };
 }
 
+/**
+ * Atomic daily-generation reservation (replaces check-then-record, which let N parallel requests all pass before any was counted, and
+ * recorded only after the worker accepted the job). Insert the usage row FIRST, then count today's rows: a request over the limit
+ * deletes its own row and is refused. Under a tie every contender may see "over" and all are refused (safe side); none can exceed
+ * the cap. Works across machines because the rows are in the database. A database failure allows the build (same as the old check:
+ * the global budget is the backstop) and is reported.
+ * @returns {Promise<{allowed:boolean, used:number, limit:number, remaining:number, resetsAt:string, fairUse?:true, scope?:string, error?:string, degraded?:true, release:()=>Promise<void>}>}
+ */
+export async function reserveGeneration(userId, { now = new Date(), client = supabase } = {}) {
+    const limit = fairUseConfig().dailyGenerations;
+    const resetsAt = nextUtcMidnight(now).toISOString();
+    const noRow = async () => {};
+    if (!userId || userId === 'demo-user') return { allowed: true, used: 0, limit, remaining: limit, resetsAt, release: noRow };
+    let usageId = null;
+    try {
+        const ins = await client.from('subscription_usage').insert({ user_id: userId, action_type: 'generation', project_id: null, created_at: now.toISOString() }).select('id').single();
+        if (ins?.error || !ins?.data?.id) throw ins?.error || new Error('no id');
+        usageId = ins.data.id;
+    } catch (e) {
+        lookupFailed('reserve', e);
+        return { allowed: true, used: 0, limit, remaining: limit, resetsAt, degraded: true, release: noRow };
+    }
+    const release = async () => { try { await client.from('subscription_usage').delete().eq('id', usageId); } catch { /* one extra counted build at worst */ } };
+    let used = null;
+    try {
+        const r = await client.from('subscription_usage').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('action_type', 'generation').gte('created_at', utcDayStart(now).toISOString());
+        if (r?.error || typeof r?.count !== 'number') throw r?.error || new Error('no count');
+        used = r.count;
+    } catch (e) {
+        lookupFailed('reserve_count', e);
+        return { allowed: true, used: 0, limit, remaining: limit, resetsAt, degraded: true, release };
+    }
+    if (used > limit) {
+        await release();
+        return { allowed: false, fairUse: true, scope: 'daily_generations', error: FAIR_USE_DAILY_MESSAGE, used: limit, limit, remaining: 0, resetsAt, release: noRow };
+    }
+    return { allowed: true, used, limit, remaining: limit - used, resetsAt, release };
+}
+
 /** JSON body for an HTTP 429 fair-use refusal. No tier, no upgrade hint. */
 export function fairUseBody(check) {
     return {

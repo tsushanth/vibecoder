@@ -1,3 +1,4 @@
+import { clientIp } from '../lib/clientIp.js';
 import express from 'express';
 import crypto from 'crypto';
 import { supabase as defaultSupabase } from '../config/database.js';
@@ -36,7 +37,7 @@ export function createTelegramRouter({ supabase = defaultSupabase, workerSecret 
         const verified = await verifyUser(req);
         if (!verified) { res.status(401).json({ error: 'Sign in to connect your account' }); return null; }
         if (verified !== String(userId)) { res.status(403).json({ error: 'You can only connect your own account' }); return null; }
-        const m = link.mint(String(userId), req.ip);
+        const m = link.mint(String(userId), clientIp(req));
         if (!m.ok) { if (m.status === 503) res.status(503).json({ error: 'busy' }); else tooMany(res, m.retryAfterMs); return null; }
         return m.code;
     }
@@ -131,7 +132,7 @@ export function createTelegramRouter({ supabase = defaultSupabase, workerSecret 
             if (!code || !telegramId) {
                 return res.status(400).json({ error: 'code and telegramId are required' });
             }
-            const r = await link.consume({ code, key: req.ip, telegramId, telegramUsername });
+            const r = await link.consume({ code, key: clientIp(req), telegramId, telegramUsername });
             if (!r.ok) return r.status === 429 ? tooMany(res, r.retryAfterMs) : res.status(r.status).json({ error: r.error });
             res.json({ success: true, userId: r.userId, displayName: r.displayName, subscriptionTier: r.subscriptionTier });
         } catch (error) {
@@ -143,7 +144,7 @@ export function createTelegramRouter({ supabase = defaultSupabase, workerSecret 
     // GET /api/telegram/user/:telegramId - Look up user by chat id (Telegram id, or a phone number for the SMS/WhatsApp bot)
     router.get('/user/:telegramId', async (req, res) => {
         try {
-            if (!lookupIp.hit(req.ip)) return tooMany(res, lookupIp.retryAfterMs(req.ip));
+            if (!lookupIp.hit(clientIp(req))) return tooMany(res, lookupIp.retryAfterMs(clientIp(req)));
             const { telegramId } = req.params;
 
             const { data: user, error } = await supabase
