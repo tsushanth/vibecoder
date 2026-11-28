@@ -123,31 +123,43 @@ export function analyzeNeeds(prompt) {
 // ---------------------------------------------------------------------------------------------------------------------------
 // Language of the request (for the notice only). Script first, then stop words for the Latin-script languages.
 // ---------------------------------------------------------------------------------------------------------------------------
+// Stop words per Latin-script language. `app` is left out of the Spanish and Portuguese lists on purpose: it is the word of every
+// language ("todo app"), and counting it for them made English prompts Spanish. it, nl, vi, sw and hinglish have no notice: they are
+// here only so that their text is not mistaken for a language that has one (Italian looks like Spanish and French, Dutch like German).
+const stop = (words, extra = '') => new RegExp(`(?<![\\p{L}])(${words})(?![\\p{L}])${extra}`, 'giu');
 const STOP = {
-    es: /(?<![\p{L}])(el|la|los|las|una|un|de|que|para|con|por|y|todos|app|gastos|quiero|mi|es)(?![\p{L}])/giu,
-    pt: /(?<![\p{L}])(o|os|as|uma|um|de|que|para|com|por|e|todos|não|você|seu|sua|os clientes|app)(?![\p{L}])/giu,
-    fr: /(?<![\p{L}])(le|la|les|une|un|des|de|du|que|pour|avec|et|tous|est|mon|application)(?![\p{L}])/giu,
-    de: /(?<![\p{L}])(der|die|das|ein|eine|und|mit|für|nicht|ich|ist|alle|zu|von)(?![\p{L}])/giu,
-    id: /(?<![\p{L}])(yang|dan|untuk|dengan|di|ini|aplikasi|saya|semua|dari|bisa|pengguna)(?![\p{L}])/giu,
-    tr: /(?<![\p{L}])(ve|bir|için|ile|bu|her|uygulama|olan|kullanıcı)(?![\p{L}])|[ğış]/giu,
-    en: /(?<![\p{L}])(the|and|a|an|to|of|for|with|that|app|where|can|all|is|my)(?![\p{L}])/giu,
+    es: stop('el|la|los|las|una|un|de|del|al|que|para|con|por|y|todos|gastos|quiero|mi|mis|es|como|más|pero|también|puede|pueden|cada|sin|sus|usuarios|donde'),
+    pt: stop('o|os|as|uma|um|de|do|da|dos|das|em|no|na|nos|nas|que|para|com|por|e|todos|não|você|seu|sua|também|mais|pode|podem|meu|minha|onde'),
+    fr: stop('le|la|les|une|un|des|de|du|que|pour|avec|et|tous|est|mon|application|dans|sur|pas|vous|nous|qui|où|tout|toute|plus|ligne|je|mes|ses|peut|peuvent|en'),
+    de: stop('der|die|das|ein|eine|und|mit|für|nicht|ich|ist|alle|zu|von|auch|aber|oder|wie|auf|im|dem|den|mein|meine|kann|können|sich|wir|nur|wo'),
+    id: stop('yang|dan|untuk|dengan|di|ini|aplikasi|saya|semua|dari|bisa|pengguna|buat|membuat|sederhana|penghitung|catatan|daftar|tugas|pelacak|keuangan|belanja'),
+    tr: stop('ve|bir|için|ile|bu|her|uygulama|olan|kullanıcı', '|[ğış]'),
+    en: stop('the|and|a|an|to|of|for|with|that|app|where|can|all|is|my'),
+    it: stop('il|lo|gli|le|della|delle|dei|del|al|che|per|non|sono|è|con|una|un|di|da|in|nel|alla|voglio|vorrei|miei|mie|spese|amici|casa|ogni|tutti|chi|può|possono|dove|anche|ma'),
+    nl: stop('de|het|een|en|van|voor|niet|ik|met|mijn|ook|maar|wil|alle|taken|inloggen|bijhouden'),
+    vi: stop('và|của|là|cho|một|các|có|không|tôi|muốn|ứng|dụng|để|với|những'),
+    sw: stop('na|ya|wa|kwa|ni|la|za|katika|programu|yangu|kila|watu|nataka|kuingia'),
+    hinglish: stop('mujhe|ek|chahiye|banao|banana|aur|ke|ki|ka|liye|hai|mera|meri|kar|sake|sakte|jisme|wala|apna|apne|nahi|bhi|se|ko|mein|hoga'),
 };
 export const LANGS = ['en', 'es', 'pt', 'fr', 'de', 'ar', 'fa', 'hi', 'ru', 'tr', 'id', 'zh', 'ja', 'ko'];
 
+/**
+ * The language of the notice: one of LANGS, English whenever the text is not clearly one of them. A wrong-language notice is worse
+ * than an English one, so an unknown language (Italian, Dutch, Thai, Hebrew, Urdu, ...), romanised Hindi, or a thin margin between two
+ * candidates all give 'en'.
+ */
 export function detectLang(prompt) {
     const t = clean(prompt);
     const count = (re) => (t.match(re) || []).length;
     if (count(/[぀-ヿ]/g) > 1) return 'ja';
     if (count(/[가-힯]/g) > 1) return 'ko';
     if (count(/[一-鿿]/g) > 1) return 'zh';
-    if (count(/[ऀ-ॿ]/g) > 1) return 'hi';
-    if (count(/[Ѐ-ӿ]/g) > 1) return 'ru';
-    if (count(/[؀-ۿ]/g) > 1) return count(/[پچژگکی]/g) > 0 ? 'fa' : 'ar';
-    let best = 'en'; let bestN = 0;
-    for (const [lang, re] of Object.entries(STOP)) {
-        const n = count(re) * (lang === 'en' ? 0.8 : 1);
-        if (n > bestN) { best = lang; bestN = n; }
-    }
+    if (count(/[ऀ-ॿ]/g) > 1) return 'hi'; // Marathi and Nepali share the script; the Hindi notice is the nearest
+    if (count(/[Ѐ-ӿ]/g) > 1) return count(/[іїєґІЇЄҐ]/g) > 0 ? 'en' : 'ru'; // Ukrainian has no notice
+    if (count(/[؀-ۿ]/g) > 1) return count(/[ٹڈڑںےہھۃ]/g) > 0 ? 'en' : count(/[پچژگکی]/g) > 0 ? 'fa' : 'ar'; // Urdu has no notice
+    const scored = Object.entries(STOP).map(([lang, re]) => [lang, count(re) * (lang === 'en' ? 0.8 : 1)]).sort((x, y) => y[1] - x[1]);
+    const [best, bestN] = scored[0]; const secondN = scored[1][1];
+    if (!LANGS.includes(best) || bestN < 2 || bestN - secondN < 1) return 'en';
     return best;
 }
 

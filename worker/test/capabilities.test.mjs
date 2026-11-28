@@ -406,3 +406,25 @@ test('the reference app posts under a display name the person typed, never under
     assert.match(backendRequiredRules({ accounts: true, scope: 'public' }), /never the part of their email before the @/);
     assert.equal(staticChecks(BACKEND_FILES, { vibe: true }).ok, true);
 });
+
+// ---------- the notice language: unknown or thin evidence is English, never another language (review of #171, finding 6)
+test('detectLang: a language without a notice, romanised Hindi, or a thin margin gives English, not a wrong language', () => {
+    const english = [
+        'todo app', 'Todo app with login', 'A budget app with login so each person has an account', // "app" is every language's word
+        'mujhe ek todo app chahiye jisme mera data save ho aur login bhi ho', 'ek expense tracker banao jisme log login kar sake', // Hinglish
+        "Voglio un'app per gestire le spese di casa con i miei amici e vedere chi deve cosa", 'una lista della spesa con la lista di cose che devo comprare', 'Un gestionale per il mio negozio con clienti e ordini', // Italian
+        'Ik wil een todo app voor mijn taken met inloggen', 'Een app om mijn uitgaven bij te houden voor het hele gezin', // Dutch
+        'مجھے ایک ایپ چاہیے جس میں میں اپنے خرچے لکھ سکوں', 'ایک ٹوڈو ایپ بنائیں', // Urdu (Arabic script, no Arabic or Persian notice fits)
+        'Tôi muốn một ứng dụng để ghi chép chi tiêu của gia đình', 'ฉันต้องการแอปจดรายจ่าย', 'আমি একটি খরচের অ্যাপ চাই', 'אני רוצה אפליקציה לניהול הוצאות', // Vietnamese, Thai, Bengali, Hebrew
+        'Nataka programu ya kufuatilia matumizi yangu na watu wa familia', // Swahili
+        'Хочу додаток для обліку витрат і доходів', // Ukrainian
+    ];
+    for (const p of english) assert.equal(detectLang(p), 'en', p);
+    // The notice itself is English for them, and the page says so.
+    assert.match(injectNotice({ 'index.html': '<body></body>' }, ['device'], detectLang(english[5]))['index.html'], /Data stays on this phone/);
+});
+
+test('detectLang still finds the languages that have a notice, including short prompts', () => {
+    const cases = { es: ['Quiero una app para llevar mis gastos y que todos mis amigos puedan iniciar sesión', 'Libro de visitas para mi boda', 'Un foro de la comunidad para vecinos'], pt: ['Quero um app para controlar meus gastos com login para os clientes'], fr: ['Je veux une application pour suivre mes dépenses avec connexion', "Un livre d'or en ligne où tout le monde peut laisser un message"], de: ['Ich möchte eine App für meine Ausgaben mit Anmeldung'], fa: ['برنامه‌ای برای ثبت چک'], ar: ['يرجى بناء تطبيق'], hi: ['एक ऐप बनाओ'], ru: ['Хочу приложение для расходов'], id: ['Aplikasi penghitung kalori sederhana'], tr: ['Kullanıcıların giriş yaptığı bir uygulama'] };
+    for (const [lang, ps] of Object.entries(cases)) for (const p of ps) assert.equal(detectLang(p), lang, p);
+});
