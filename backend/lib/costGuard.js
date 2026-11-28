@@ -46,6 +46,12 @@ const WINDOW_MS = 60 * 60 * 1000;
 const GROUP = { generate: 'build', retry: 'build', tweak: 'build', plan: 'llm', ideas: 'ideas', apk: 'heavy', save: 'heavy', fork: 'heavy', read: 'read', preview: 'heavy', register: 'register' };
 const USER_HOURLY = { generate: 30, retry: 30, tweak: 60, plan: 20, apk: 20, save: 60, fork: 30 }; // ideas: IP only
 export const KINDS = Object.freeze(Object.keys(GROUP));
+// The kill switch stops what SPENDS: model calls and build-server work. Viewing apps (read), sign-up (register) and viewing a preview
+// keep working while it is on, so an emergency spend stop never takes the product down.
+//   generate  POST /api/projects/generate        plan   POST /api/projects/plan        ideas  POST /api/projects/suggest-ideas
+//   retry     POST /api/projects/:id/retry       tweak  POST /api/projects/:id/tweak   fork   POST /api/projects/:id/fork
+//   apk       POST /api/projects/:id/export-apk  save   POST /api/projects/save        preview POST /api/deploy/preview (upload)
+export const KILLABLE = Object.freeze(new Set(['generate', 'retry', 'tweak', 'plan', 'ideas', 'apk', 'save', 'fork', 'preview']));
 
 const warned = new Set();
 let warnLog = (m) => console.warn(m);
@@ -285,7 +291,7 @@ export function createCostGuard({
      */
     function precheckIp(kind, { req, internal = false, hold = holder() } = {}) {
         const c = cfg();
-        if (c.killSwitch) { note(kind, 'paused', 'kill_switch', req); return refusalBody('paused'); }
+        if (c.killSwitch && KILLABLE.has(kind)) { note(kind, 'paused', 'kill_switch', req); return refusalBody('paused'); }
         if (c.mode === 'off') return { ok: true, release: hold.release, hold };
         const enforce = c.mode === 'enforce';
         const block = (decision) => {
@@ -311,7 +317,7 @@ export function createCostGuard({
     /** Phase 2: the per-person windows. `userId` must be PROVEN (token or signed internal) unless `verified` is false (counted, never trusted). */
     function precheckUser(kind, { req, userId = null, internal = false, verified = true, hold = holder() } = {}) {
         const c = cfg();
-        if (c.killSwitch) { note(kind, 'paused', 'kill_switch', req); return refusalBody('paused'); }
+        if (c.killSwitch && KILLABLE.has(kind)) { note(kind, 'paused', 'kill_switch', req); return refusalBody('paused'); }
         if (c.userMode === 'off') return { ok: true, release: hold.release, hold };
         const enforce = c.userMode === 'enforce';
         const block = (decision) => {
@@ -356,7 +362,7 @@ export function createCostGuard({
     async function book(kind, { established = false, internal = false, req } = {}) {
         const c = cfg();
         const noop = { ok: true, release: async () => {} };
-        if (c.killSwitch) { note(kind, 'paused', 'kill_switch', req); return refusalBody('paused'); }
+        if (c.killSwitch && KILLABLE.has(kind)) { note(kind, 'paused', 'kill_switch', req); return refusalBody('paused'); }
         if (c.budgetMode === 'off') return noop;
         const enforce = c.budgetMode === 'enforce';
         const priced = BUDGETED.includes(kind);

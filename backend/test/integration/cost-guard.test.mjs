@@ -528,3 +528,24 @@ test('defaults: the address windows only REPORT, but the per-person hourly cap t
     process.env.COST_USER_MODE = 'report';
     assert.equal((await gen(u)).status, 200);
 });
+
+// ---------- round 3 ----------
+
+test('KILL SWITCH scope: reads, sign-up and viewing keep working while it is on; only what spends is paused (generate, plan, ideas, retry, tweak, fork, apk, save, deploy preview)', async () => {
+    process.env.VIBEBUILD_KILL_SWITCH = 'on';
+    const get = async (path) => (await quiet(() => realFetch(`${srv.base}/api/projects${path}`, { headers: { 'x-forwarded-for': freshIp() } }))).status;
+    assert.equal(await get(`/${PUBLIC_ID}`), 200);
+    assert.notEqual(await get(`/${PUBLIC_ID}/files`), 503);
+    assert.notEqual(await get(`/${PUBLIC_ID}/versions`), 503);
+    const reg = await quiet(() => realFetch(`${srv.base}/api/auth/register`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': freshIp() }, body: JSON.stringify({ userId: uid('signup') }) }));
+    assert.notEqual(reg.status, 503); await reg.text();
+    for (const [path, body] of [['/generate', { prompt: 'a habit tracker with streaks', userId: uid(), stream: false }], ['/plan', { prompt: 'a todo app' }], ['/suggest-ideas', {}],
+        ['/p-ok/tweak', { userId: 'u', tweakDescription: 'x' }], ['/p-fail/retry', { userId: 'u' }], ['/p-ok/export-apk', { userId: 'u' }], ['/p-ok/fork', { userId: 'u' }], ['/save', { title: 't', bundle: 'QQ==', creatorId: 'u' }]]) {
+        const r = await post(path, body);
+        if (path === '/suggest-ideas') assert.equal(r.status, 200); // answered with the built-in ideas, nothing spent
+        else assert.equal(r.status, 503, path);
+    }
+    const prev = await quiet(() => realFetch(`${srv.base}/api/deploy/preview`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': freshIp() }, body: JSON.stringify({ bundle: 'QQ==' }) }));
+    assert.equal(prev.status, 503); await prev.text();
+    assert.equal(modelCalls, 0);
+});
