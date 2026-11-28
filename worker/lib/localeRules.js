@@ -6,7 +6,19 @@
 import fs from 'node:fs';
 
 /** Sections appended to the rules, in order. Each item of the plan adds its own entry; an entry is plain text. */
-export const SECTIONS = {};
+export const SECTIONS = {
+    commerce: `
+## Orders and contact for the shop owner (shops, restaurants, bookings, enquiries)
+Applies when the app sends an order, booking or message to its OWNER by WhatsApp, phone, SMS or email.
+- The owner's contact lives in ONE editable block at the top of the script, clearly marked, and is EMPTY unless the request states the number:
+  // ===== OWNER SETTINGS: the shop owner edits only this block =====
+  const OWNER_SETTINGS = { whatsappNumber: '' }; // international format, digits only, country code first
+- NEVER write a phone number the request did not give: no example, sample or placeholder number of any kind anywhere in the code, not even an obvious fake such as a counting sequence or repeated nines. A made-up number sends real orders to a stranger.
+- The order link is built ONLY from the owner's number: 'https://wa.me/' + ownerDigits + '?text=' + encodeURIComponent(message). The customer's own phone, name and address go inside the message text, never into the link as the recipient.
+- The owner's number is OWNER_SETTINGS.whatsappNumber, or else a number the owner saved in a visible field (input id="ownerWhatsappInput" with a Save button, kept in localStorage). When no number is set, the Send order button must NOT open WhatsApp: show a visible message, in the app's language, that the owner must set their WhatsApp number to receive orders, next to that field.
+- Do not invent fees, discounts or contact details the request did not give: a delivery fee is an editable constant in the same block, 0 by default.
+`,
+};
 
 /** Replaces text inside the base rules. Each entry: { find: RegExp, with: string, name }. A replacement that finds nothing is a bug (tests). */
 export const REPLACEMENTS = [];

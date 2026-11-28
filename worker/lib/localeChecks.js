@@ -1,6 +1,8 @@
 // Deterministic quality checks for apps built for non-English users. Each check returns plain sentences the fix pass can act on.
 // They are advisories (see generate.js): they never fail a build. Each item of the plan registers its check here.
-export const CHECKS = [];
+import { commerceAdvisories, repairPlaceholderPhones } from './commerce.js';
+
+export const CHECKS = [commerceAdvisories];
 
 /** @param {Record<string,string>} files @param {{prompt?:string}} ctx @returns {string[]} */
 export function localeAdvisories(files, ctx = {}) {
@@ -12,7 +14,7 @@ export function localeAdvisories(files, ctx = {}) {
 }
 
 /** Deterministic repairs applied to the final files of a build (never to a failed one). Each takes (files, ctx) and returns files. */
-export const REPAIRS = [];
+export const REPAIRS = [repairPlaceholderPhones];
 
 export function localeRepair(files, ctx = {}) {
     let out = files;
