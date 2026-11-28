@@ -831,7 +831,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
 
                         finalProjectId = savedProjectId;
                         if (finalProjectId) {
-                            const { error: readyErr } = await supabase.from('projects').update({ bundle: parsed.bundle, status: 'ready' }).eq('id', finalProjectId);
+                            const { error: readyErr } = await supabase.from('projects').update({ bundle: parsed.bundle, status: 'ready', updated_at: new Date().toISOString() }).eq('id', finalProjectId); // updated_at = the ready time (the preview repair sweep ages from it)
                             if (readyErr) reportUnsavedBuild('generate_stream', readyErr.code);
                             console.log(`[generate] Updated project ${finalProjectId} with bundle`);
                         } else {
@@ -1224,7 +1224,7 @@ router.post('/:id/build-complete', async (req, res) => {
         if (!id) return res.status(400).json({ error: 'Missing id' });
 
         if (bundle && status === 'ready') {
-            const { error: readyErr } = await supabase.from('projects').update({ bundle, status: 'ready' }).eq('id', id);
+            const { error: readyErr } = await supabase.from('projects').update({ bundle, status: 'ready', updated_at: new Date().toISOString() }).eq('id', id); // updated_at = the ready time (the preview repair sweep ages from it)
             if (readyErr) {
                 reportUnsavedBuild('callback', readyErr.code);
                 res.locals.failureReported = true;

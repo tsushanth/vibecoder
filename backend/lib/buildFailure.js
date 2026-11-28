@@ -123,9 +123,10 @@ export function workerFailure(raw) {
  * projects.error_reason as `PREVIEW_DEPLOY: <code>`, so the gap can be counted with SQL instead of guessed. The status stays
  * 'ready'. `why` is an HTTP status or an error name; anything else is stored as "unknown". Never throws.
  */
-export async function recordPreviewFailure(supabase, id, why) {
+export async function recordPreviewFailure(supabase, id, why, { retry = false } = {}) {
     const code = SAFE_VALUE.test(String(why ?? '')) ? String(why).trim() : 'unknown';
-    await writeReason(supabase, id, `PREVIEW_DEPLOY: ${code}`);
+    // The repair sweep retries rows marked PREVIEW_DEPLOY (the request's own failure); its own failure is marked differently so a project is tried by the sweep once.
+    await writeReason(supabase, id, `${retry ? 'PREVIEW_RETRY_FAILED' : 'PREVIEW_DEPLOY'}: ${code}`);
 }
 
 /** Test hook: lets a test see the once-per-process warning again. */

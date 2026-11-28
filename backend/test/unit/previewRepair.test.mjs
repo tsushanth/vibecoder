@@ -58,7 +58,7 @@ test('preview repair: a failed deploy is recorded once (error_reason) so it is n
     const r = createPreviewRepair({ supabase: db({ rows, deployments: new Set([ID(1)]), updates }), now: () => NOW, log: () => {}, batch: 2,
         deploy: async () => ({ ok: false, status: 502 }) });
     assert.deepEqual(await r.sweep(), { tried: 2, repaired: 0, failed: 2 });
-    assert.deepEqual(updates.map((u) => u.error_reason), ['PREVIEW_DEPLOY: 502', 'PREVIEW_DEPLOY: 502']);
+    assert.deepEqual(updates.map((u) => u.error_reason), ['PREVIEW_RETRY_FAILED: 502', 'PREVIEW_RETRY_FAILED: 502']);
     assert.deepEqual(updates.map((u) => u.id), [ID(2), ID(3)]);
 });
 
@@ -68,7 +68,7 @@ test('preview repair never throws: a failing query, a throwing deploy and a seco
     const updates = [];
     const q2 = createPreviewRepair({ supabase: db({ rows: [{ id: ID(1), bundle: 'B' }], updates }), now: () => NOW, log: () => {}, deploy: async () => { throw Object.assign(new Error('x'), { name: 'TimeoutError' }); } });
     assert.deepEqual(await q2.sweep(), { tried: 1, repaired: 0, failed: 1 });
-    assert.equal(updates[0].error_reason, 'PREVIEW_DEPLOY: TimeoutError');
+    assert.equal(updates[0].error_reason, 'PREVIEW_RETRY_FAILED: TimeoutError');
     let release; const gate = new Promise((res) => { release = res; });
     const q3 = createPreviewRepair({ supabase: db({ rows: [{ id: ID(1), bundle: 'B' }] }), now: () => NOW, log: () => {}, deploy: async () => { await gate; return { ok: true }; } });
     const first = q3.sweep();
@@ -86,4 +86,64 @@ test('build events carry backend_mode and smoke as allow-listed codes only', asy
     assert.equal(emitted[0][0], 'build_ready');
     assert.equal(emitted[0][1].backend_mode, 'platform');
     assert.equal(emitted[0][1].smoke, 'ok');
+});
+
+// ---- the sweep against a table that really applies its filters (review of #171, finding 4)
+// The stub above returns whatever rows it is given, so it could not show that the query selects the right ones. This one keeps rows,
+// applies eq / is / or / like / gte / lte / order / limit the way PostgREST does, and applies updates, so state carries across sweeps.
+function table(rows) {
+    const clause = (row, c) => { const [col, op, ...v] = c.split('.'); const val = v.join('.'); return op === 'is' && val === 'null' ? row[col] == null : op === 'like' ? typeof row[col] === 'string' && row[col].startsWith(val.replace(/\*$/, '')) : false; };
+    const sup = { from: (t) => makeBuilder(t, (q) => {
+        if (t === 'deployments') return { data: [], error: null };
+        if (q.op === 'update') { const id = q.filters.find((f) => f[0] === 'eq' && f[1] === 'id')[2]; Object.assign(rows.find((r) => r.id === id), q.payload); return { data: null, error: null }; }
+        let out = rows.slice(); let limit = Infinity; let order = null;
+        for (const [f, a, b] of q.filters) {
+            if (f === 'eq') out = out.filter((r) => r[a] === b);
+            else if (f === 'is') out = out.filter((r) => (r[a] ?? null) === b);
+            else if (f === 'gte') out = out.filter((r) => r[a] >= b);
+            else if (f === 'lte') out = out.filter((r) => r[a] <= b);
+            else if (f === 'or') out = out.filter((r) => a.split(',').some((c) => clause(r, c)));
+            else if (f === 'order') order = [a, b?.ascending !== false];
+            else if (f === 'limit') limit = a;
+        }
+        if (order) out.sort((x, y) => (x[order[0]] < y[order[0]] ? -1 : 1) * (order[1] ? 1 : -1));
+        return { data: out.slice(0, limit).map((r) => ({ id: r.id, bundle: r.bundle })), error: null };
+    }) };
+    return sup;
+}
+const ago = (min) => new Date(NOW - min * 60_000).toISOString();
+const row = (n, o = {}) => ({ id: ID(n), bundle: 'B', status: 'ready', preview_url: null, published_url: null, error_reason: null, created_at: ago(60), updated_at: ago(10), ...o });
+
+test('preview repair selects BOTH rows that never got a preview: no reason yet, and the request\'s own PREVIEW_DEPLOY failure; and nothing else', async () => {
+    const rows = [
+        row(1), row(2, { error_reason: 'PREVIEW_DEPLOY: 502' }), row(3, { error_reason: 'PREVIEW_RETRY_FAILED: 502' }), row(4, { error_reason: 'WORKER_ERROR: generate/check_failed' }),
+        row(5, { status: 'building' }), row(6, { preview_url: 'https://x' }), row(7, { published_url: 'https://y' }), row(8, { updated_at: ago(400) }),
+    ];
+    const deployed = [];
+    const r = createPreviewRepair({ supabase: table(rows), now: () => NOW, log: () => {}, deploy: async (a) => { deployed.push(a.subdomain); return { ok: true }; } });
+    assert.deepEqual(await r.sweep(), { tried: 2, repaired: 2, failed: 0 });
+    assert.deepEqual(deployed.sort(), ['prev-11111111', 'prev-22222222']);
+    assert.equal(rows[0].preview_url, 'https://prev-11111111.vibebuild.cc'); assert.equal(rows[1].preview_url, 'https://prev-22222222.vibebuild.cc');
+    assert.deepEqual(await r.sweep(), { tried: 0, repaired: 0, failed: 0 }, 'repaired rows leave the set');
+});
+
+test('preview repair: a failed retry is marked so the sweep tries a project once, and the batch of 3 per sweep holds with both row kinds', async () => {
+    const rows = [1, 2, 3, 4, 5].map((n) => row(n, n % 2 ? {} : { error_reason: 'PREVIEW_DEPLOY: 503' }));
+    let calls = 0;
+    const r = createPreviewRepair({ supabase: table(rows), now: () => NOW, log: () => {}, deploy: async () => { calls += 1; return { ok: false, status: 502 }; } });
+    assert.deepEqual(await r.sweep(), { tried: 3, repaired: 0, failed: 3 });
+    assert.equal(rows.filter((x) => /^PREVIEW_RETRY_FAILED: 502$/.test(x.error_reason)).length, 3);
+    assert.deepEqual(await r.sweep(), { tried: 2, repaired: 0, failed: 2 }); // the other two; the three already retried are not tried again
+    assert.deepEqual(await r.sweep(), { tried: 0, repaired: 0, failed: 0 });
+    assert.equal(calls, 5);
+});
+
+test('preview repair ages a project from when it became ready, not from when it was created', async () => {
+    const rows = [row(1, { created_at: ago(120), updated_at: ago(1) }), row(2, { created_at: ago(5), updated_at: ago(5) })]; // a slow build that just finished vs a quick one
+    const r = createPreviewRepair({ supabase: table(rows), now: () => NOW, log: () => {}, deploy: async () => ({ ok: true }) });
+    assert.deepEqual(await r.sweep(), { tried: 1, repaired: 1, failed: 0 });
+    assert.equal(rows[0].preview_url, null, 'ready one minute ago: the request\'s own deploy may still be running');
+    assert.ok(rows[1].preview_url);
+    const later = createPreviewRepair({ supabase: table(rows), now: () => NOW + 3 * 60_000, log: () => {}, deploy: async () => ({ ok: true }) });
+    assert.deepEqual(await later.sweep(), { tried: 1, repaired: 1, failed: 0 });
 });

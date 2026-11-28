@@ -5,9 +5,11 @@
  * server is slow or the API restarts at that moment the project stays 'ready' with no preview_url and nothing ever tries again
  * (November: 25 of 189 ready apps had neither a preview nor a published address). This sweep retries once, for recent projects only.
  *
- * Eligible: status 'ready', no preview_url, no published_url, no error_reason yet, no deployments row (never published), created
- * between minAgeMs and maxAgeMs ago. Each project is tried at most once: on success preview_url is set; on failure error_reason is
- * set to `PREVIEW_DEPLOY: <code>` (which also removes it from the eligible set). At most `batch` projects per sweep.
+ * Eligible: status 'ready', no preview_url, no published_url, no deployments row (never published), and error_reason empty or
+ * `PREVIEW_DEPLOY: <code>` (what the request's own failed attempt writes: the common case, so it must be retried), ready between
+ * minAgeMs and maxAgeMs ago (projects.updated_at, which the ready update sets; created_at would count the build time and let the sweep
+ * race the request's own deploy). Each project is tried by the sweep once: on success preview_url is set; on failure error_reason is
+ * set to `PREVIEW_RETRY_FAILED: <code>` (which removes it from the eligible set). At most `batch` projects per sweep, one sweep per 5 minutes.
  */
 import { recordPreviewFailure } from './buildFailure.js';
 
@@ -27,9 +29,9 @@ export function createPreviewRepair({ supabase, deploy, register = async () => {
             try {
                 const t = now();
                 const { data, error } = await supabase.from('projects').select('id, bundle')
-                    .eq('status', 'ready').is('preview_url', null).is('published_url', null).is('error_reason', null)
-                    .gte('created_at', new Date(t - maxAgeMs).toISOString()).lte('created_at', new Date(t - minAgeMs).toISOString())
-                    .order('created_at', { ascending: false }).limit(batch * 3);
+                    .eq('status', 'ready').is('preview_url', null).is('published_url', null).or('error_reason.is.null,error_reason.like.PREVIEW_DEPLOY*')
+                    .gte('updated_at', new Date(t - maxAgeMs).toISOString()).lte('updated_at', new Date(t - minAgeMs).toISOString())
+                    .order('updated_at', { ascending: false }).limit(batch * 3);
                 if (error || !Array.isArray(data)) return out; // includes a missing error_reason column: do nothing rather than retry forever
                 for (const row of data) {
                     if (out.tried >= batch) break;
@@ -40,14 +42,14 @@ export function createPreviewRepair({ supabase, deploy, register = async () => {
                     const subdomain = `prev-${row.id.substring(0, 8)}`;
                     try {
                         const res = await deploy({ subdomain, bundle: row.bundle });
-                        if (!res?.ok) { out.failed += 1; await recordPreviewFailure(supabase, row.id, res?.status ?? 'unknown'); continue; }
+                        if (!res?.ok) { out.failed += 1; await recordPreviewFailure(supabase, row.id, res?.status ?? 'unknown', { retry: true }); continue; }
                         const upd = await supabase.from('projects').update({ preview_url: `https://${subdomain}.${baseDomain}` }).eq('id', row.id);
-                        if (upd?.error) { out.failed += 1; await recordPreviewFailure(supabase, row.id, 'save_failed'); continue; }
+                        if (upd?.error) { out.failed += 1; await recordPreviewFailure(supabase, row.id, 'save_failed', { retry: true }); continue; }
                         out.repaired += 1;
                         await register(subdomain, { projectId: row.id, bundle: row.bundle }).catch(() => {}); // lets the preview use the platform SDK
                     } catch (e) {
                         out.failed += 1;
-                        await recordPreviewFailure(supabase, row.id, e?.name || 'unknown');
+                        await recordPreviewFailure(supabase, row.id, e?.name || 'unknown', { retry: true });
                     }
                 }
                 if (out.tried) log(`[preview-repair] tried=${out.tried} repaired=${out.repaired} failed=${out.failed}`);
