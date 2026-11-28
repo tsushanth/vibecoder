@@ -20,6 +20,7 @@ import { cliBuildsEnabled, cliSpawnOptions, CLI_DISABLED_ERROR } from './lib/cli
 import { OpenRouterClient } from './lib/llm.js';
 import { generateApp } from './lib/generate.js';
 import { fullChecks } from './lib/browsercheck.js';
+import { createCapabilityPlan } from './lib/capabilities.js';
 import { readProject, writeFiles } from './lib/files.js';
 import { makeOutcomeLogger } from './lib/outcome.js';
 import { scrubSecrets } from './lib/scrub.js';
@@ -80,10 +81,17 @@ async function runDirect({ kind, prompt, projectDir, projectId }) {
     }
     // credentials pasted into a prompt must never reach a model provider or be copied into the app
     const { text: safePrompt, count: scrubbed } = scrubSecrets(prompt);
-    const r = await generateApp({ prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: withVibeRules(CLAUDE_MD, VIBE_ON), check: (files) => fullChecks(files, { vibe: VIBE_ON }), scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
+    // New apps: decide up front whether the request needs the platform backend (accounts, shared data) or something the platform cannot do
+    // (push, email to others). The plan adds the matching rules, sends one fix pass back when the draft ignored the backend, and puts a
+    // visible notice in the finished app for whatever it does not do (lib/capabilities.js). Edits keep their current behaviour.
+    const plan = kind === 'generate' && process.env.CAPABILITY_PLAN !== 'off' ? createCapabilityPlan(safePrompt, { vibeOn: VIBE_ON }) : null; // CAPABILITY_PLAN=off: previous behaviour
+    const smoke = {}; // receives the smoke check result of the last browser run (lib/smoke.js)
+    const baseCheck = (files) => { smoke.smoke = undefined; return fullChecks(files, { vibe: VIBE_ON, needsBackend: !!plan?.needs.backend && VIBE_ON, report: smoke }); };
+    const r = await generateApp({ prompt: safePrompt, kind, existing, llm: plan ? plan.llm(directLlm) : directLlm, models: DIRECT_MODELS, rules: withVibeRules(CLAUDE_MD, VIBE_ON) + (plan ? plan.rules() : ''), check: plan ? async (files) => plan.check(files, await baseCheck(files)) : baseCheck, scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
     if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed };
-    writeFiles(projectDir, injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON }));
-    return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed };
+    const fin = plan ? plan.finish(r.files) : null;
+    writeFiles(projectDir, injectSdk(fin ? fin.files : r.files, { sdk: VIBE_SDK, enabled: VIBE_ON }));
+    return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, capability: fin?.record, smoke: smoke.smoke };
 }
 
 // One outcome line per build, logged exactly once on every exit path (including the silent error paths).
@@ -101,7 +109,7 @@ function makeOutcome(requestId, kind, direct) {
         else if (r?.error === 'Timeout') result = 'timeout';
         else if (r && !r.success) result = 'cli_no_app';
         else result = 'provider_error';
-        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, latencyMs: Date.now() - t0 });
+        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, capability: r?.capability, smoke: r?.smoke, latencyMs: Date.now() - t0 });
     };
     return ctx;
 }
@@ -521,16 +529,17 @@ app.post('/generate', authMiddleware, async (req, res) => {
         }
     }
 
-    function sendError(error) {
+    // `failure` is { stage, code }: fixed words only, stored by the API as projects.error_reason (never user text).
+    function sendError(error, failure) {
         if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'error', error })}\n\n`); try { res.end(); } catch {} }
         else if (!callbackUrl) { res.status(503).json({ error }); }
-        if (callbackUrl) deliverCallback(callbackUrl, { status: 'failed', error, userId, secret: callbackSecret }, 10000, 'failed');
+        if (callbackUrl) deliverCallback(callbackUrl, { status: 'failed', error, failure, userId, secret: callbackSecret }, 10000, 'failed');
     }
 
     function sendResult(data) {
         if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'result', ...data })}\n\n`); try { res.end(); } catch {} }
         else if (!callbackUrl) { res.json(data); }
-        if (callbackUrl) deliverCallback(callbackUrl, { bundle: data.bundle, status: 'ready', userId, secret: callbackSecret }, 30000, 'ready').then((ok) => { if (ok) console.log(`[${requestId}] Callback sent`); else console.error(`[${requestId}] Callback failed`); });
+        if (callbackUrl) deliverCallback(callbackUrl, { bundle: data.bundle, status: 'ready', capability: data.capability, smoke: data.smoke, userId, secret: callbackSecret }, 30000, 'ready').then((ok) => { if (ok) console.log(`[${requestId}] Callback sent`); else console.error(`[${requestId}] Callback failed`); });
     }
 
     console.log(`[${requestId}] Building for ${userId}: "${scrubSecrets(String(prompt)).text.slice(0, 200)}"`);
@@ -565,15 +574,15 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
 
         if (!result.success) {
             releaseSlot();
-            if (result.quotaError) return sendError(getQuotaErrorMessage());
-            if (direct && result.cause === 'scan_failed') return sendError(userMessageForCause('scan_failed'));
+            if (result.quotaError) return sendError(getQuotaErrorMessage(), { stage: 'generate', code: 'quota' });
+            if (direct && result.cause === 'scan_failed') return sendError(userMessageForCause('scan_failed'), { stage: 'generate', code: 'scan_failed' });
             // Check if files were created despite non-zero exit
             if (!fs.existsSync(path.join(projectDir, 'index.html'))) {
                 const htmlFiles = fs.readdirSync(projectDir).filter(f => f.endsWith('.html') && f !== 'CLAUDE.md');
                 if (htmlFiles.length > 0) {
                     fs.renameSync(path.join(projectDir, htmlFiles[0]), path.join(projectDir, 'index.html'));
                 } else {
-                    return sendError('No app files were created. Please try again with a different description.');
+                    return sendError('No app files were created. Please try again with a different description.', { stage: 'generate', code: direct ? (result.cause || 'no_files') : 'cli_no_app' });
                 }
             }
         }
@@ -585,7 +594,7 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
                 fs.renameSync(path.join(projectDir, htmlFiles[0]), path.join(projectDir, 'index.html'));
             } else {
                 releaseSlot();
-                return sendError('No app files were created. Please try again with a different description.');
+                return sendError('No app files were created. Please try again with a different description.', { stage: 'generate', code: 'no_files' });
             }
         }
 
@@ -606,12 +615,14 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
             generationTime: elapsed,
             quality: { criticalIssues: 0, warnings: 0, phasesCompleted: 1 },
             generator: direct ? 'direct' : 'claude',
-            model: result.model || null
+            model: result.model || null,
+            capability: result.capability?.mode,
+            smoke: result.smoke?.status
         });
 
     } catch (error) {
         console.error(`[${requestId}] Error:`, error.message);
-        sendError('Internal worker error. Please try again.');
+        sendError('Internal worker error. Please try again.', { stage: 'worker', code: 'exception' });
     } finally {
         outcome.finish();
         releaseSlot();

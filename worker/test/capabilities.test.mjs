@@ -1,0 +1,273 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { generateApp } from '../lib/generate.js';
+import { fullChecks } from '../lib/browsercheck.js';
+import { staticChecks } from '../lib/checks.js';
+import { loadVibeSdk, injectSdk, withVibeRules, VIBE_RULES } from '../lib/vibe.js';
+import { summarizeSmoke, COUNTER_SCRIPT } from '../lib/smoke.js';
+import {
+    analyzeNeeds, detectLang, createCapabilityPlan, injectNotice, noticeHtml, usesPlatformBackend, backendRequiredRules, unsupportedRules,
+    NOTICE, LANGS, NOTICE_MARK, REFERENCE_HTML, REFERENCE_SCHEMA, BACKEND_MISSING_PROBLEM, DEVICE_ONLY_RULES, schemaLeakProblems, sanitizeSchema,
+} from '../lib/capabilities.js';
+
+const FIX = JSON.parse(fs.readFileSync(new URL('./fixtures/capability-prompts.json', import.meta.url), 'utf8'));
+const block = (p, c) => `<file path="${p}">\n${c}\n</file>`;
+const LOCAL_APP = `<!DOCTYPE html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>t</title></head><body><h1>Board</h1><input id="t"><button id="a">Add</button><ul id="l"></ul><!--${'x'.repeat(220)}--><script>document.getElementById('a').onclick=function(){var li=document.createElement('li');li.textContent=document.getElementById('t').value;document.getElementById('l').appendChild(li);localStorage.setItem('k','1');};</script></body></html>`;
+const BACKEND_FILES = { 'index.html': REFERENCE_HTML, 'vibe.schema.json': REFERENCE_SCHEMA };
+
+// ---------- classification
+test('analyzeNeeds matches every hand-written case: backend, push, messaging and language', () => {
+    for (const c of FIX.cases) {
+        const n = analyzeNeeds(c.p);
+        assert.equal(n.backend, !!c.backend, `backend for: ${c.p}`);
+        assert.equal(n.scope, c.scope, `scope for: ${c.p}`);
+        assert.equal(n.push, !!c.push, `push for: ${c.p}`);
+        assert.equal(n.messaging, !!c.messaging, `messaging for: ${c.p}`);
+        if (c.lang) assert.equal(n.lang, c.lang, `lang for: ${c.p}`);
+    }
+});
+
+test('an explicit "no" to accounts or the cloud wins over a sharing word', () => {
+    assert.equal(analyzeNeeds('Shared shopping list, offline only, no account').backend, false);
+    assert.equal(analyzeNeeds('Lista compartida pero sin cuenta y sin internet').backend, false);
+    assert.equal(analyzeNeeds('Todo app with login').backend, true);
+    assert.deepEqual(analyzeNeeds('Todo app with login').unsupported, []);
+});
+
+test('empty or odd input never throws', () => {
+    for (const v of ['', null, undefined, 12, {}, 'x'.repeat(100000), '\u0000\ud800']) assert.doesNotThrow(() => analyzeNeeds(v));
+    assert.equal(analyzeNeeds('').backend, false);
+});
+
+test('detectLang separates the scripts and the Latin-script languages', () => {
+    assert.equal(detectLang('يرجى بناء تطبيق'), 'ar');
+    assert.equal(detectLang('برنامه‌ای برای ثبت چک'), 'fa');
+    assert.equal(detectLang('एक ऐप बनाओ'), 'hi');
+    assert.equal(detectLang('Build me a todo app'), 'en');
+    assert.equal(detectLang(''), 'en');
+});
+
+// ---------- notice
+test('the notice exists for every language and every kind, and marks right-to-left languages', () => {
+    for (const lang of LANGS) {
+        for (const kind of ['device', 'push', 'messaging', 'public', 'ownonly']) assert.ok(NOTICE[lang]?.[kind]?.length > 8, `${lang}.${kind}`);
+        const html = noticeHtml(['device'], lang);
+        assert.match(html, new RegExp(`dir="${lang === 'ar' || lang === 'fa' ? 'rtl' : 'ltr'}"`));
+        assert.ok(html.includes(NOTICE_MARK));
+    }
+    assert.match(NOTICE.es.device, /Los datos se quedan en este teléfono/);
+    assert.match(NOTICE.en.device, /Data stays on this phone/);
+});
+
+test('injectNotice goes right after <body>, is idempotent, escapes, and leaves other files alone', () => {
+    const files = { 'index.html': LOCAL_APP, 'a.js': '1' };
+    const once = injectNotice(files, ['device', 'push'], 'es');
+    assert.match(once['index.html'], /<body[^>]*><div data-vb-note="local"/);
+    assert.equal(once['a.js'], '1');
+    assert.equal(injectNotice(once, ['device'], 'es')['index.html'], once['index.html']);
+    assert.equal(injectNotice(files, [], 'es'), files);
+    const noBody = injectNotice({ 'index.html': '<h1>hi</h1>' }, ['device'], 'xx');
+    assert.ok(noBody['index.html'].startsWith('<div data-vb-note'));
+    assert.match(noBody['index.html'], /lang="en"/); // unknown language falls back to English
+    assert.equal(staticChecks(once).ok, true, JSON.stringify(staticChecks(once).problems));
+});
+
+// ---------- the reference pattern the model is shown
+test('the reference app passes the real static checks with the platform on, and counts as using the backend', () => {
+    const r = staticChecks(BACKEND_FILES, { vibe: true });
+    assert.equal(r.ok, true, JSON.stringify(r.problems));
+    assert.equal(usesPlatformBackend(BACKEND_FILES), true);
+    assert.equal(usesPlatformBackend({ 'index.html': LOCAL_APP }), false);
+    assert.equal(usesPlatformBackend({ 'index.html': REFERENCE_HTML }), false, 'no schema, no backend');
+    // the platform normaliser keeps both files
+    const out = injectSdk(BACKEND_FILES, { sdk: loadVibeSdk(), enabled: true });
+    assert.ok(out['vibe.js'] && out['vibe.schema.json']);
+});
+
+test('personal scope: every table must be owner, and the rules say there is no admin role', () => {
+    const rules = backendRequiredRules({ accounts: true, scope: 'personal' });
+    assert.match(rules, /EVERY table uses "owner"/);
+    assert.match(rules, /no admin role/);
+    assert.doesNotMatch(rules.split('Reference app')[0], /use "public_read"/);
+});
+
+test('schemaLeakProblems flags authenticated tables and private columns in public ones; sanitizeSchema makes them owner', () => {
+    const schema = (access, cols) => JSON.stringify({ version: 1, tables: { orders: { access, columns: cols } } });
+    const f = (access, cols) => ({ 'index.html': 'x', 'vibe.schema.json': schema(access, cols) });
+    const plain = { item: { type: 'text' } };
+    assert.deepEqual(schemaLeakProblems(f('owner', { phone: { type: 'text' } })), []);
+    assert.deepEqual(schemaLeakProblems(f('public_read', plain)), []);
+    assert.match(schemaLeakProblems(f('authenticated', plain))[0], /anyone with an email address/);
+    assert.match(schemaLeakProblems(f('public_read', { customer_phone: { type: 'text' } }))[0], /customer_phone/);
+    assert.deepEqual(schemaLeakProblems({ 'index.html': 'x' }), []);
+    assert.deepEqual(schemaLeakProblems({ 'vibe.schema.json': '{not json' }), []);
+    const fixed = sanitizeSchema(f('authenticated', plain));
+    assert.equal(fixed.changed, true);
+    assert.equal(JSON.parse(fixed.files['vibe.schema.json']).tables.orders.access, 'owner');
+    assert.equal(sanitizeSchema(f('owner', plain)).changed, false);
+    assert.equal(JSON.parse(sanitizeSchema(f('public_read', { email: { type: 'text' } })).files['vibe.schema.json']).tables.orders.access, 'owner');
+});
+
+test('the rules block carries the reference, the three access levels and no secret', () => {
+    const rules = backendRequiredRules({ accounts: true, shared: true, scope: 'public' });
+    for (const k of ['public_read', '"owner"', 'vibe.auth.ready', 'vibe.schema.json', 'No polling timers', 'NEVER use "authenticated"']) assert.ok(rules.includes(k), k);
+    assert.ok(rules.includes('<script src="vibe.js"></script>'));
+    assert.doesNotMatch(rules, /sk-|api[_-]?key\s*[:=]|AKIA|-----BEGIN/i);
+    assert.match(unsupportedRules({ push: true, messaging: false, unsupported: ['push'] }), /push notifications/);
+    assert.equal(unsupportedRules({ push: false, messaging: false, unsupported: [] }), '');
+    assert.ok(VIBE_RULES.length > 5000 && withVibeRules('x', true).includes(VIBE_RULES), 'base rules untouched');
+});
+
+// ---------- the gate, through the real generateApp
+const GOOD_SCAN = undefined;
+function fakeLlm(replies) {
+    const calls = [];
+    return { calls, isOpen: () => false, chat: async ({ model }) => { calls.push(model); const r = replies[Math.min(calls.length - 1, replies.length - 1)]; if (r instanceof Error) throw r; return { text: r, costUsd: 0 }; } };
+}
+const localReply = block('index.html', LOCAL_APP);
+const backendReply = block('index.html', REFERENCE_HTML) + '\n' + block('vibe.schema.json', REFERENCE_SCHEMA);
+
+async function run(prompt, replies, { vibeOn = true, models = ['m1'] } = {}) {
+    const plan = createCapabilityPlan(prompt, { vibeOn });
+    const llm = fakeLlm(replies);
+    const r = await generateApp({ prompt, llm: plan.llm(llm), models, rules: 'RULES' + plan.rules(), check: async (files) => plan.check(files, staticChecks(files, { vibe: vibeOn })), scan: GOOD_SCAN });
+    return { r, plan, llm, fin: r.ok ? plan.finish(r.files) : null };
+}
+
+test('a backend request answered with a local app gets one fix pass and uses the backend when the fix works', async () => {
+    const { r, llm, fin } = await run('A guestbook where everyone can read all the messages', [localReply, backendReply]);
+    assert.equal(r.ok, true); assert.equal(llm.calls.length, 2); assert.equal(r.fixes, 1);
+    assert.equal(fin.record.mode, 'platform');
+    assert.deepEqual(fin.record.notice, ['public']); // a public board says so; nothing else is added
+});
+
+test('a draft that ignores the backend twice ships as a device-only app with the notice, never as a silent fallback and never as a failed build', async () => {
+    const { r, llm, fin } = await run('Libro de visitas para mi boda', [localReply, localReply]);
+    assert.equal(r.ok, true); assert.equal(llm.calls.length, 2);
+    assert.equal(fin.record.mode, 'device_only');
+    assert.equal(fin.record.gateFix, true);
+    assert.match(fin.files['index.html'], /data-vb-note="local"/);
+    assert.match(fin.files['index.html'], /Los datos se quedan en este teléfono/);
+});
+
+test('the fix prompt names the backend problem', async () => {
+    const seen = [];
+    const plan = createCapabilityPlan('Todo list with login', { vibeOn: true });
+    const llm = { isOpen: () => false, chat: async ({ messages }) => { seen.push(messages.map((m) => m.content).join('\n')); return { text: seen.length === 1 ? localReply : backendReply, costUsd: 0 }; } };
+    await generateApp({ prompt: 'x', llm: plan.llm(llm), models: ['m1'], rules: 'R', check: async (f) => plan.check(f, staticChecks(f, { vibe: true })) });
+    assert.ok(seen[1].includes(BACKEND_MISSING_PROBLEM.slice(0, 60)));
+});
+
+test('each model gets its own first draft and fix pass', async () => {
+    const { r, llm } = await run('Forum for gardeners', [new Error('provider down'), localReply, backendReply], { models: ['m1', 'm2'] });
+    assert.equal(r.ok, true);
+    assert.deepEqual(llm.calls, ['m1', 'm2', 'm2']);
+    assert.equal(r.model, 'm2');
+});
+
+test('platform off: device-only rules, notice in the request language, and an app that uses vibe is still rejected by the normal check', async () => {
+    const plan = createCapabilityPlan('Quiz da turma em que os alunos respondem e o professor vê as notas', { vibeOn: false });
+    assert.ok(plan.rules().includes(DEVICE_ONLY_RULES.trim().slice(0, 40)));
+    const { fin } = await run('Quiz da turma em que os alunos respondem e o professor vê as notas', [localReply], { vibeOn: false });
+    assert.equal(fin.record.mode, 'device_only');
+    assert.match(fin.files['index.html'], /Os dados ficam neste celular/);
+    const bad = await run('Quiz da turma em que os alunos respondem', [backendReply, localReply], { vibeOn: false });
+    assert.equal(bad.r.ok, true); // the fix pass removed the vibe calls
+});
+
+test('a request that needs nothing is untouched: no rules, no notice, mode none', async () => {
+    const { plan, fin } = await run('A memory card game with three levels', [localReply]);
+    assert.equal(plan.rules(), '');
+    assert.equal(fin.record.mode, 'none');
+    assert.equal(fin.files['index.html'], LOCAL_APP);
+    assert.equal(fin.record.notice, undefined);
+});
+
+test('push and email to others: notice for exactly those, even when the backend is used', async () => {
+    const p = 'Medication reminder that sends push notifications and emails my family when I miss a dose';
+    const { plan, fin } = await run(p, [localReply]);
+    assert.match(plan.rules(), /NOT AVAILABLE: push, messaging/);
+    assert.deepEqual(fin.record.notice, ['push', 'messaging']);
+    assert.match(fin.files['index.html'], /Push notifications are not available/);
+    assert.match(fin.files['index.html'], /Nothing is sent from this app/);
+    const both = await run('Todo with login and push notifications', [backendReply]);
+    assert.deepEqual(both.fin.record.notice, ['public', 'push']);
+    assert.equal(both.fin.record.mode, 'platform');
+});
+
+test('the record holds codes only: no prompt text', async () => {
+    const { fin } = await run('Guestbook for the wedding of Zelda and Link where everyone writes', [localReply, localReply]);
+    assert.doesNotMatch(JSON.stringify(fin.record), /Zelda|Link|wedding/i);
+});
+
+// ---------- smoke summary
+test('summarizeSmoke reports fixed codes and says plainly when no browser ran', () => {
+    assert.deepEqual(summarizeSmoke(null), { status: 'skipped', codes: ['no_browser'] });
+    assert.deepEqual(summarizeSmoke({ loaded: true, stats: { text: 10, elements: 3 }, calls: { auth: 2, db: 1, storage: 0 }, errors: 0 }, { needsBackend: true }), { status: 'ok', codes: [] });
+    assert.deepEqual(summarizeSmoke({ loaded: true, stats: { text: 0, elements: 0 }, errors: 1 }).codes, ['runtime_error', 'blank']);
+    assert.deepEqual(summarizeSmoke({ loaded: true, stats: { text: 5, elements: 1 }, calls: { auth: 0, db: 0, storage: 0 } }, { needsBackend: true }).codes, ['backend_untouched']);
+    assert.deepEqual(summarizeSmoke({ loaded: true, stats: { text: 5, elements: 1 }, calls: { auth: 0, db: 0, storage: 0 } }, { needsBackend: false }).codes, []);
+    assert.ok(COUNTER_SCRIPT.includes('__vbCalls'));
+});
+
+// ---------- browser (needs Chrome and puppeteer-core, like runtime.test.mjs)
+const hasPuppeteer = await import('puppeteer-core').then(() => true, () => false);
+const CHROME = process.env.CHROME_PATH || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
+const real = (n, f) => test(n, { skip: CHROME && hasPuppeteer ? false : 'needs Chrome and puppeteer-core installed' }, f);
+
+real('the reference app loads in the real browser check, calls vibe.auth and vibe.db in the dry run, and shows content', async () => {
+    const report = {};
+    const r = await fullChecks(BACKEND_FILES, { vibe: true, chrome: CHROME, needsBackend: true, report });
+    assert.equal(r.ok, true, JSON.stringify(r.problems));
+    assert.deepEqual(report.smoke, { status: 'ok', codes: [] });
+});
+real('a blank page fails the check; a local app does not count as touching the backend', async () => {
+    const blank = { 'index.html': `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width"></head><body><!--${'x'.repeat(250)}--></body></html>` };
+    const r = await fullChecks(blank, { vibe: true, chrome: CHROME });
+    assert.equal(r.ok, false); assert.ok(r.problems.some((p) => /blank/.test(p)));
+});
+real('an app that needs the backend but never calls it is reported as backend_untouched (a warning, not a failure)', async () => {
+    const page = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width"><script src="vibe.js"></script></head><body><h1>Board</h1><button id="b" type="button">Hello</button><!--${'x'.repeat(220)}--><script>function save(){ vibe.auth.user().then(function(u){ return vibe.db.from('posts').insert({ author: 'a', text: 'b' }); }).catch(function(){}); }</script></body></html>`;
+    const report = {};
+    const r = await fullChecks({ 'index.html': page, 'vibe.schema.json': REFERENCE_SCHEMA }, { vibe: true, chrome: CHROME, needsBackend: true, report });
+    assert.equal(r.ok, true, JSON.stringify(r.problems));
+    assert.deepEqual(report.smoke, { status: 'warn', codes: ['backend_untouched'] });
+});
+
+// ---------- privacy: no table readable by every signed-in person ships
+const leakyReply = block('index.html', REFERENCE_HTML.replace(/posts/g, 'orders')) + '\n' + block('vibe.schema.json', REFERENCE_SCHEMA.replace('public_read', 'authenticated').replace(/posts/g, 'orders'));
+const leakyApp = REFERENCE_HTML.replace(/posts/g, 'orders');
+
+test('a draft with an "authenticated" table is sent back with the reason; the fix is accepted and nothing is rewritten', async () => {
+    const { r, llm, fin } = await run('Todo list with login so my tasks are saved in the cloud', [leakyReply, backendReply]);
+    assert.equal(r.ok, true); assert.equal(llm.calls.length, 2);
+    assert.equal(fin.record.schemaFixed, undefined);
+});
+
+test('a draft that keeps the "authenticated" table after the fix pass ships with the table made private and the notice says so', async () => {
+    const { r, fin } = await run('Todo list with login so my tasks are saved in the cloud', [leakyReply, leakyReply]);
+    assert.equal(r.ok, true);
+    assert.equal(JSON.parse(fin.files['vibe.schema.json']).tables.orders.access, 'owner');
+    assert.equal(fin.record.schemaFixed, true);
+    assert.match(fin.files['index.html'], /You only see your own entries/);
+    assert.doesNotMatch(JSON.stringify(fin.files), /authenticated/);
+});
+
+test('a public board ships with the "everything posted is visible" notice in the request language', async () => {
+    const { fin } = await run('Libro de visitas donde todos pueden leer los mensajes', [backendReply]);
+    assert.equal(fin.record.mode, 'platform'); assert.equal(fin.record.scope, 'public');
+    assert.match(fin.files['index.html'], /Todo lo que se publica aquí lo ve cualquier persona/);
+});
+
+test('overview requests (an owner reading customers\' orders, a teacher reading scores, a group reading expenses) never get a shared table: device-only with notice, even with the platform on', async () => {
+    for (const p of ['A shop where customers sign in and place orders and I see all the orders', 'Classroom quiz where students log in and the teacher sees all scores', 'App para dividir gastos entre amigos, todos ven quién debe']) {
+        const plan = createCapabilityPlan(p, { vibeOn: true });
+        assert.equal(plan.needs.scope, 'overview', p);
+        assert.ok(plan.rules().includes('CANNOT BE PROVIDED SAFELY'), p);
+        assert.ok(!plan.rules().includes('Reference app'), p);
+        const { fin } = await run(p, [localReply]);
+        assert.equal(fin.record.mode, 'device_only', p);
+        assert.match(fin.files['index.html'], /data-vb-note/);
+    }
+});

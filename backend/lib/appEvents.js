@@ -62,6 +62,13 @@ export const ERROR_CODES = Object.freeze([
 export const PUSH_KINDS = Object.freeze(['build_ready', 'build_failed', 'other']);
 export const PUSH_OUTCOMES = Object.freeze(['sent', 'failed', 'unregistered', 'not_configured', 'no_token']);
 
+// What a finished build turned out to be, for measuring how many apps that need accounts or shared data really use the platform.
+export const BACKEND_MODES = Object.freeze(['platform', 'device_only', 'none']);
+export const SMOKE_RESULTS = Object.freeze(['ok', 'warn', 'skipped']);
+// Where a worker build failed and why: the worker's own fixed words (worker/server.js sendError, worker/lib/generate.js causes).
+export const FAIL_STAGES = Object.freeze(['generate', 'worker']);
+export const FAIL_CODES = Object.freeze(['no_files', 'check_failed', 'scan_failed', 'provider_error', 'declined_text', 'budget', 'timeout', 'quota', 'cli_no_app', 'exception']);
+
 const oneOf = (list) => { const s = new Set(list); return (v) => (typeof v === 'string' && s.has(v) ? v : undefined); };
 const intIn = (lo, hi) => (v) => {
     if (typeof v !== 'number' || !Number.isFinite(v)) return undefined;
@@ -87,6 +94,10 @@ const PROP_VALIDATORS = Object.freeze({
     push_kind: oneOf(PUSH_KINDS),
     push_outcome: oneOf(PUSH_OUTCOMES),
     notifications_enabled: bool,
+    backend_mode: oneOf(BACKEND_MODES),
+    smoke: oneOf(SMOKE_RESULTS),
+    fail_stage: oneOf(FAIL_STAGES),
+    fail_code: oneOf(FAIL_CODES),
     app_version: (v) => (typeof v === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v) ? v : undefined),
     lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2}|zh-(?:TW|HK))$/.test(v) ? v : undefined), // the UI language the person saw, two letters
 });

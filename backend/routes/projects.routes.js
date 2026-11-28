@@ -24,7 +24,7 @@ import { sendPushToUser, sendAPNsPush } from '../services/pushService.js';
 import { withHttpsThumbnail } from '../lib/thumbnailService.js';
 import { filterBrowseProjects } from '../services/browseFilter.js';
 import { reportFailure } from '../lib/failureReporter.js';
-import { markProjectFailed, FAIL_CLASS, _deps as failureDeps } from '../lib/buildFailure.js';
+import { markProjectFailed, FAIL_CLASS, _deps as failureDeps, workerFailure, recordPreviewFailure } from '../lib/buildFailure.js';
 import { appEvents, buildEvents, sourceFromRequest, channelFromRequest } from '../lib/appEventsInstance.js';
 import { promptLengthBucket } from '../lib/appEvents.js';
 import { buildFailureRate } from '../lib/buildFailureRateInstance.js';
@@ -47,7 +47,7 @@ import { watchBuild, refuse, insertRefusal, reportRefusal } from '../lib/buildRe
 const router = express.Router();
 
 // Every build that is marked failed (from any path, including the cleanup sweep) is also recorded as a build_failed usage event.
-failureDeps.onFailed = (_sb, ids, klass, info) => { void buildEvents.buildFailed(ids, { code: klass, status: Number(info?.httpStatus) || undefined }); };
+failureDeps.onFailed = (_sb, ids, klass, info) => { void buildEvents.buildFailed(ids, { code: klass, status: Number(info?.httpStatus) || undefined, extra: info?.stage ? { fail_stage: info.stage, fail_code: info.code } : undefined }); };
 
 // ============================================
 // Worker dispatch with retry/backoff
@@ -97,8 +97,9 @@ async function fetchWorkerWithRetry(url, options, { attempts = 3, timeoutMs = 15
 function reportUnsavedBuild(path, code) {
     reportFailure('build_unsaved', new Error('BUILD_UNSAVED: a finished build could not be saved'), { path, error_name: String(code || 'none') });
 }
-function reportPreviewFailure(path, why) {
+function reportPreviewFailure(path, why, projectId) {
     reportFailure('preview_deploy_failed', new Error('PREVIEW_DEPLOY_FAILED: a finished app has no live preview'), { path, error_name: String(why || 'none') });
+    if (projectId) void recordPreviewFailure(supabase, projectId, why); // projects.error_reason = PREVIEW_DEPLOY: <code>, so the gap can be counted (best effort, never throws)
 }
 
 // ============================================
@@ -858,7 +859,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                                     body: JSON.stringify({ subdomain: previewSubdomain, bundle: parsed.bundle }),
                                     signal: AbortSignal.timeout(30000)
                                 });
-                                if (!deployRes.ok) reportPreviewFailure('generate_stream', deployRes.status);
+                                if (!deployRes.ok) reportPreviewFailure('generate_stream', deployRes.status, finalProjectId);
                                 if (deployRes.ok) {
                                     const previewUrl = `https://${previewSubdomain}.${process.env.BASE_DOMAIN || 'vibebuild.cc'}`;
                                     await supabase.from('projects').update({ preview_url: previewUrl }).eq('id', finalProjectId);
@@ -888,7 +889,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                                         .catch(e => console.error(`[generate] Thumbnail capture failed: ${e.message}`));
                                 }
                             } catch (e) {
-                                reportPreviewFailure('generate_stream', e?.name);
+                                reportPreviewFailure('generate_stream', e?.name, finalProjectId);
                                 console.error(`[generate] Preview deploy failed: ${e.message}`);
                             }
 
@@ -1217,7 +1218,7 @@ router.post('/:id/feedback', async (req, res) => {
 router.post('/:id/build-complete', async (req, res) => {
     try {
         const { id } = req.params;
-        const { bundle, status, error, userId, secret } = req.body;
+        const { bundle, status, error, userId, secret, capability, smoke } = req.body;
 
         if (secret !== WORKER_SECRET) return res.status(401).json({ error: 'Unauthorized' });
         if (!id) return res.status(400).json({ error: 'Missing id' });
@@ -1230,7 +1231,8 @@ router.post('/:id/build-complete', async (req, res) => {
                 return res.status(500).json({ error: 'Could not save the build' });
             }
             console.log(`[build-complete] Project ${id} ready`);
-            buildEvents.buildReady(id, { userId: typeof userId === 'string' ? userId : undefined });
+            // backend_mode / smoke: what the finished app turned out to be (platform backend, device only, or no backend needed) and the worker's smoke check; both are allow-listed codes
+            buildEvents.buildReady(id, { userId: typeof userId === 'string' ? userId : undefined, extra: { backend_mode: capability, smoke } });
 
             // Auto-deploy preview + capture thumbnail
             try {
@@ -1243,7 +1245,7 @@ router.post('/:id/build-complete', async (req, res) => {
                 });
                 if (!deployRes.ok) {
                     const body = await deployRes.text().catch(() => '');
-                    reportPreviewFailure('callback', deployRes.status);
+                    reportPreviewFailure('callback', deployRes.status, id);
                     console.error(`[build-complete] Deploy failed for ${id}: HTTP ${deployRes.status} ${body.substring(0, 200)}`);
                 }
                 if (deployRes.ok) {
@@ -1273,7 +1275,7 @@ router.post('/:id/build-complete', async (req, res) => {
                         .catch(e => console.error(`[build-complete] Thumbnail failed: ${e.message}`));
                 }
             } catch (e) {
-                reportPreviewFailure('callback', e?.name);
+                reportPreviewFailure('callback', e?.name, id);
                 console.error(`[build-complete] Preview/thumbnail error: ${e.message}`);
             }
 
@@ -1284,7 +1286,7 @@ router.post('/:id/build-complete', async (req, res) => {
             }
         } else {
             // The worker's own message goes to the database only (sanitized), never to the reporter.
-            await markProjectFailed(supabase, id, typeof error === 'string' && error ? FAIL_CLASS.WORKER_ERROR : FAIL_CLASS.NO_RESULT, { phase: 'build_complete', path: 'callback', message: typeof error === 'string' ? error : undefined });
+            await markProjectFailed(supabase, id, typeof error === 'string' && error ? FAIL_CLASS.WORKER_ERROR : FAIL_CLASS.NO_RESULT, { phase: 'build_complete', path: 'callback', message: typeof error === 'string' ? error : undefined, ...(workerFailure(req.body.failure) || {}) });
             console.log(`[build-complete] Project ${id} failed: ${error}`);
             if (userId) sendPushToUser(userId, 'Builders are overloaded 🔥', whenAllFree('Retry failed. Please try again in a few minutes.', 'Retry failed. Pro users get priority — upgrade to skip the queue.'), { kind: 'build_failed' }).catch(() => {});
         }

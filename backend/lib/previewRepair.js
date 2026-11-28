@@ -1,0 +1,66 @@
+/**
+ * Gives a finished app its preview address when the first attempt did not.
+ *
+ * The preview deploy runs once, inside the request that marks a project ready, with a 30 s limit and no retry. When the deploy
+ * server is slow or the API restarts at that moment the project stays 'ready' with no preview_url and nothing ever tries again
+ * (November: 25 of 189 ready apps had neither a preview nor a published address). This sweep retries once, for recent projects only.
+ *
+ * Eligible: status 'ready', no preview_url, no published_url, no error_reason yet, no deployments row (never published), created
+ * between minAgeMs and maxAgeMs ago. Each project is tried at most once: on success preview_url is set; on failure error_reason is
+ * set to `PREVIEW_DEPLOY: <code>` (which also removes it from the eligible set). At most `batch` projects per sweep.
+ */
+import { recordPreviewFailure } from './buildFailure.js';
+
+const MIN = 60_000;
+
+/**
+ * @param {{ supabase: any, deploy: (args:{subdomain:string,bundle:string}) => Promise<{ok:boolean,status?:number}>, register?: (subdomain:string, source:{projectId:string,bundle:string}) => Promise<any>, baseDomain?: string, now?: () => number, batch?: number, minAgeMs?: number, maxAgeMs?: number, log?: (m:string)=>void }} deps
+ */
+export function createPreviewRepair({ supabase, deploy, register = async () => {}, baseDomain = 'vibebuild.cc', now = Date.now, batch = 3, minAgeMs = 3 * MIN, maxAgeMs = 6 * 60 * MIN, log = console.warn }) {
+    let running = false;
+    return {
+        /** @returns {Promise<{ tried: number, repaired: number, failed: number }>} never throws */
+        async sweep() {
+            const out = { tried: 0, repaired: 0, failed: 0 };
+            if (running) return out;
+            running = true;
+            try {
+                const t = now();
+                const { data, error } = await supabase.from('projects').select('id, bundle')
+                    .eq('status', 'ready').is('preview_url', null).is('published_url', null).is('error_reason', null)
+                    .gte('created_at', new Date(t - maxAgeMs).toISOString()).lte('created_at', new Date(t - minAgeMs).toISOString())
+                    .order('created_at', { ascending: false }).limit(batch * 3);
+                if (error || !Array.isArray(data)) return out; // includes a missing error_reason column: do nothing rather than retry forever
+                for (const row of data) {
+                    if (out.tried >= batch) break;
+                    if (typeof row?.id !== 'string' || typeof row.bundle !== 'string' || !row.bundle) continue;
+                    const dep = await supabase.from('deployments').select('id').eq('project_id', row.id).limit(1);
+                    if (dep.error || (dep.data && dep.data.length)) continue; // published at some point: not ours to bring back
+                    out.tried += 1;
+                    const subdomain = `prev-${row.id.substring(0, 8)}`;
+                    try {
+                        const res = await deploy({ subdomain, bundle: row.bundle });
+                        if (!res?.ok) { out.failed += 1; await recordPreviewFailure(supabase, row.id, res?.status ?? 'unknown'); continue; }
+                        const upd = await supabase.from('projects').update({ preview_url: `https://${subdomain}.${baseDomain}` }).eq('id', row.id);
+                        if (upd?.error) { out.failed += 1; await recordPreviewFailure(supabase, row.id, 'save_failed'); continue; }
+                        out.repaired += 1;
+                        await register(subdomain, { projectId: row.id, bundle: row.bundle }).catch(() => {}); // lets the preview use the platform SDK
+                    } catch (e) {
+                        out.failed += 1;
+                        await recordPreviewFailure(supabase, row.id, e?.name || 'unknown');
+                    }
+                }
+                if (out.tried) log(`[preview-repair] tried=${out.tried} repaired=${out.repaired} failed=${out.failed}`);
+            } catch (e) {
+                log(`[preview-repair] sweep failed: ${e?.name || 'error'}`);
+            } finally { running = false; }
+            return out;
+        },
+    };
+}
+
+export function startPreviewRepairSweep(repair, intervalMs = 5 * MIN) {
+    const t = setInterval(() => { void repair.sweep(); }, intervalMs);
+    t.unref?.();
+    return t;
+}
