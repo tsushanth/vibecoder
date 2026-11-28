@@ -8,7 +8,7 @@ import { loadVibeSdk, injectSdk, withVibeRules, VIBE_RULES } from '../lib/vibe.j
 import { summarizeSmoke, COUNTER_SCRIPT } from '../lib/smoke.js';
 import {
     analyzeNeeds, detectLang, createCapabilityPlan, injectNotice, noticeHtml, usesPlatformBackend, backendRequiredRules, unsupportedRules,
-    NOTICE, LANGS, NOTICE_MARK, REFERENCE_HTML, REFERENCE_SCHEMA, BACKEND_MISSING_PROBLEM, DEVICE_ONLY_RULES, schemaLeakProblems, sanitizeSchema,
+    NOTICE, LANGS, NOTICE_MARK, REFERENCE_HTML, REFERENCE_SCHEMA, BACKEND_MISSING_PROBLEM, DEVICE_ONLY_RULES, schemaLeakProblems, sanitizeSchema, planForBuild,
 } from '../lib/capabilities.js';
 
 const FIX = JSON.parse(fs.readFileSync(new URL('./fixtures/capability-prompts.json', import.meta.url), 'utf8'));
@@ -305,4 +305,57 @@ test('public scope is the only one allowed public_read (harmless columns), and a
     assert.equal(ok.llm.calls.length, 1); assert.equal(accessOf(ok.fin, 'posts'), 'public_read'); assert.deepEqual(ok.fin.record.notice, ['public']);
     const auth = await run(board, [tableReply('authenticated', 'posts'), tableReply('authenticated', 'posts')]);
     assert.equal(accessOf(auth.fin, 'posts'), 'owner');
+});
+
+// ---------- customize and tweak get the same guard (review of #171, finding 2)
+const colsOf = (extra = {}) => ({ author: { type: 'text', required: true }, text: { type: 'text', required: true }, ...extra });
+const schemaOf = (tables) => JSON.stringify({ version: 1, tables: Object.fromEntries(Object.entries(tables).map(([n, [access, columns]]) => [n, { access, columns: columns || colsOf() }])) });
+const EXISTING = { 'index.html': REFERENCE_HTML.replace(/posts/g, 'orders'), 'vibe.schema.json': schemaOf({ orders: ['authenticated'] }) }; // a project built before the guard: its table is "authenticated"
+const editHtml = (tables) => EXISTING['index.html'].replace('</body>', `<script>${Object.keys(tables).filter((t) => t !== 'orders').map((t) => `vibe.db.from('${t}').select({ limit: 1 }).catch(function () {});`).join('')}</script></body>`);
+const editReply = (tables) => block('index.html', editHtml(tables)) + '\n' + block('vibe.schema.json', schemaOf(tables));
+
+async function runEdit(kind, replies, existing = EXISTING, prompt = 'Change the button colour') {
+    const plan = planForBuild({ kind, prompt, vibeOn: true, existing });
+    assert.ok(plan, `a ${kind} gets a plan`);
+    const llm = fakeLlm(replies);
+    const r = await generateApp({ prompt, kind, existing, llm: plan.llm(llm), models: ['m1'], rules: 'R' + plan.rules(), check: async (files) => plan.check(files, staticChecks(files, { vibe: true })), scan: GOOD_SCAN });
+    return { r, llm, plan, fin: r.ok ? plan.finish(r.files) : null };
+}
+
+test('customize and tweak: a NEW "authenticated" table is sent back once, then shipped as owner with the notice when the model does not comply', async () => {
+    for (const kind of ['customize', 'tweak']) {
+        const leaky = editReply({ orders: ['authenticated'], notes: ['authenticated'] });
+        const { r, llm, fin } = await runEdit(kind, [leaky, leaky]);
+        assert.equal(r.ok, true, kind); assert.equal(llm.calls.length, 2, `${kind}: one fix pass`);
+        const t = JSON.parse(fin.files['vibe.schema.json']).tables;
+        assert.equal(t.notes.access, 'owner', kind);
+        assert.equal(t.orders.access, 'authenticated', `${kind}: the project's existing table is not changed behind its back`);
+        assert.match(fin.files['index.html'], /You only see your own entries/, kind);
+        assert.equal(fin.record.mode, 'none');
+    }
+});
+
+test('an edit that leaves the existing shared table alone is not blamed for it: no fix pass, no rewrite, no notice', async () => {
+    const { r, llm, fin } = await runEdit('tweak', [editReply({ orders: ['authenticated'] })]);
+    assert.equal(r.ok, true); assert.equal(llm.calls.length, 1);
+    assert.equal(JSON.parse(fin.files['vibe.schema.json']).tables.orders.access, 'authenticated');
+    assert.doesNotMatch(fin.files['index.html'], /data-vb-note/);
+});
+
+test('an edit that makes a table authenticated, or adds a private column to a public table, is held to the rules', async () => {
+    const existing = { ...EXISTING, 'vibe.schema.json': schemaOf({ orders: ['owner'], board: ['public_read'] }) };
+    const opened = editReply({ orders: ['authenticated'], board: ['public_read'] });
+    const a = await runEdit('customize', [opened, opened], existing);
+    assert.equal(a.llm.calls.length, 2); assert.equal(JSON.parse(a.fin.files['vibe.schema.json']).tables.orders.access, 'owner');
+    const phone = editReply({ orders: ['owner'], board: ['public_read', colsOf({ phone: { type: 'text' } })] });
+    const b = await runEdit('tweak', [phone, phone], existing);
+    assert.equal(b.llm.calls.length, 2); assert.equal(JSON.parse(b.fin.files['vibe.schema.json']).tables.board.access, 'owner');
+    assert.equal(JSON.parse(b.fin.files['vibe.schema.json']).tables.orders.access, 'owner');
+});
+
+test('planForBuild: new apps and edits get a plan; CAPABILITY_PLAN=off and an edit with the platform off do not', () => {
+    for (const kind of ['generate', 'customize', 'tweak']) { assert.ok(planForBuild({ kind, prompt: 'x', vibeOn: true }), kind); assert.equal(planForBuild({ kind, prompt: 'x', vibeOn: true, off: true }), null, kind); }
+    assert.equal(planForBuild({ kind: 'tweak', prompt: 'x', vibeOn: false }), null);
+    assert.ok(planForBuild({ kind: 'generate', prompt: 'x', vibeOn: false }));
+    assert.equal(planForBuild({ kind: 'tweak', prompt: 'make it red', vibeOn: true }).rules(), '', 'an edit adds no rules');
 });

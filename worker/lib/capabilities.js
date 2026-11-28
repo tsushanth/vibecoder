@@ -312,25 +312,29 @@ const schemaEntry = (files) => Object.entries(files).find(([p]) => p.split('/').
 const tablesOf = (raw) => { try { const t = JSON.parse(raw)?.tables; return t && typeof t === 'object' ? t : {}; } catch { return {}; } };
 
 /**
- * Why a table cannot ship as written, or null. `scope` is the request's scope (generate only): every scope except 'public' must keep
+ * Why a table cannot ship as written, or null. `scope` is the request's scope (new apps): every scope except 'public' must keep
  * EVERY table "owner" (nobody else can read the rows); a public request may use "public_read" but never "authenticated" and never
- * with private-looking columns.
+ * with private-looking columns. `baseline` is the project's existing tables (edits): a table that already had the same access there
+ * is not blamed for it (existing apps keep working; only what the edit adds or changes is held to the rules), but a private-looking
+ * column the edit adds to a public table is.
  */
-function tableIssue(name, def, { scope }) {
+function tableIssue(name, def, { scope, baseline }) {
     if (!def || typeof def !== 'object') return null;
-    if (def.access === 'authenticated') return 'authenticated';
-    if (def.access === 'public_read' && Object.keys(def.columns || {}).some((c) => PRIVATE_COLUMN.test(c))) return 'private_columns';
+    const was = baseline?.[name];
+    const same = !!was && was.access === def.access;
+    if (def.access === 'authenticated') return same ? null : 'authenticated';
+    if (def.access === 'public_read' && Object.keys(def.columns || {}).some((c) => PRIVATE_COLUMN.test(c) && !(same && was.columns && c in was.columns))) return 'private_columns';
     if (scope && scope !== 'public' && def.access !== 'owner') return 'not_owner';
     return null;
 }
 
 /** Tables the platform cannot keep private for this request. Empty when the schema is absent or unreadable (the normal checks report that). */
-export function schemaLeakProblems(files, { scope } = {}) {
+export function schemaLeakProblems(files, { scope, baseline } = {}) {
     const entry = schemaEntry(files);
     if (!entry) return [];
     const out = [];
     for (const [name, def] of Object.entries(tablesOf(entry[1]))) {
-        const issue = tableIssue(name, def, { scope });
+        const issue = tableIssue(name, def, { scope, baseline });
         if (issue === 'authenticated') out.push(`table "${name}" uses access "authenticated": every signed-in person, which means anyone with an email address, can read ALL its rows. Use "owner" (each person sees only their own rows) or, for posts meant for the whole world, "public_read"`);
         else if (issue === 'private_columns') out.push(`public table "${name}" has private-looking columns (${Object.keys(def.columns).filter((c) => PRIVATE_COLUMN.test(c)).slice(0, 3).join(', ')}): anyone, even signed out, can read every row of a "public_read" table. Remove them or make the table "owner"`);
         else if (issue === 'not_owner') out.push(`table "${name}" uses access "${def.access}", but this app is for each person's own data: every table must use "owner" (nobody can read anyone else's rows)`);
@@ -339,14 +343,14 @@ export function schemaLeakProblems(files, { scope } = {}) {
 }
 
 /** The same tables made safe: every table that fails the rules above becomes "owner". Returns { files, changed }. */
-export function sanitizeSchema(files, { scope } = {}) {
+export function sanitizeSchema(files, { scope, baseline } = {}) {
     const entry = schemaEntry(files);
     if (!entry) return { files, changed: false };
     let spec;
     try { spec = JSON.parse(entry[1]); } catch { return { files, changed: false }; }
     let changed = false;
     for (const [name, def] of Object.entries(spec?.tables || {})) {
-        if (tableIssue(name, def, { scope })) { def.access = 'owner'; changed = true; }
+        if (tableIssue(name, def, { scope, baseline })) { def.access = 'owner'; changed = true; }
     }
     return changed ? { files: { ...files, [entry[0]]: JSON.stringify(spec) }, changed } : { files, changed };
 }
@@ -360,8 +364,14 @@ export const BACKEND_MISSING_PROBLEM = 'the request asks for accounts or data sh
  *   device_only the request needs the backend but the app ships on this phone only (notice added)
  *   none        the request does not need the backend
  */
-export function createCapabilityPlan(prompt, { vibeOn }) {
-    const needs = analyzeNeeds(prompt);
+export function createCapabilityPlan(prompt, { vibeOn, kind = 'generate', existing = null }) {
+    // Edits (customize, tweak) add no rules and never need a notice about the request, but they get the same leak guard, held to
+    // what the edit adds or changes: tables the project already has are left alone so existing apps keep working.
+    const edit = kind !== 'generate';
+    const editLang = (() => { const m = /<html\b[^>]*\blang=["']?([a-z]{2})/i.exec(String(existing?.['index.html'] ?? '')); return m && LANGS.includes(m[1].toLowerCase()) ? m[1].toLowerCase() : detectLang(prompt); })();
+    const needs = edit ? { accounts: false, shared: false, backend: false, scope: 'none', push: false, messaging: false, unsupported: [], lang: editLang } : analyzeNeeds(prompt);
+    const old = edit ? schemaEntry(existing || {}) : null;
+    const guard = edit ? { baseline: old ? tablesOf(old[1]) : {} } : { scope: needs.scope };
     const requireBackend = needs.backend && vibeOn && needs.scope !== 'overview';
     const calls = new Map();
     let lastModel = null;
@@ -384,7 +394,7 @@ export function createCapabilityPlan(prompt, { vibeOn }) {
          * rewrites it to "owner" and the app says so.
          */
         async check(files, base) {
-            const leaks = vibeOn ? schemaLeakProblems(files, { scope: needs.scope }) : [];
+            const leaks = vibeOn ? schemaLeakProblems(files, guard) : [];
             const missing = requireBackend && !usesPlatformBackend(files);
             if (!leaks.length && !missing) return base;
             if ((calls.get(lastModel) || 0) > 1) { state.degraded = true; return base; } // second draft: ship it device-only or, for a leaking table, with the table made private (finish)
@@ -392,14 +402,21 @@ export function createCapabilityPlan(prompt, { vibeOn }) {
         },
         /** Final files and what to record: adds the notice for whatever the finished app does not do. */
         finish(input) {
-            const fixed = vibeOn ? sanitizeSchema(input, { scope: needs.scope }) : { files: input, changed: false };
+            const fixed = vibeOn ? sanitizeSchema(input, guard) : { files: input, changed: false };
             const files = fixed.files;
             const backend = usesPlatformBackend(files);
-            const publicTable = backend && Object.entries(files).some(([p, c]) => p.split('/').pop() === 'vibe.schema.json' && /"access"\s*:\s*"public_read"/.test(String(c)));
+            const publicTable = !edit && backend && Object.entries(files).some(([p, c]) => p.split('/').pop() === 'vibe.schema.json' && /"access"\s*:\s*"public_read"/.test(String(c)));
             const kinds = [...(needs.backend && !backend ? ['device'] : []), ...(fixed.changed || (backend && needs.scope === 'overview') ? ['ownonly'] : []), ...(publicTable ? ['public'] : []), ...needs.unsupported];
             const mode = !needs.backend ? 'none' : backend ? 'platform' : 'device_only';
             const out = injectNotice(files, kinds, needs.lang);
             return { files: out, record: { mode, scope: needs.scope, needs: [needs.accounts && 'accounts', needs.shared && 'shared', ...needs.unsupported].filter(Boolean), notice: kinds.length ? kinds : undefined, lang: needs.lang, gateFix: state.degraded || undefined, schemaFixed: fixed.changed || undefined } };
         },
     };
+}
+
+/** The plan for one build, or null when none applies (CAPABILITY_PLAN=off, or an edit with the platform off). New apps and edits both get one. */
+export function planForBuild({ kind, prompt, vibeOn, existing = null, off = false }) {
+    if (off) return null;
+    if (kind !== 'generate' && !vibeOn) return null;
+    return createCapabilityPlan(prompt, { vibeOn, kind, existing });
 }

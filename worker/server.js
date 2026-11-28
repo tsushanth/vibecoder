@@ -20,7 +20,7 @@ import { cliBuildsEnabled, cliSpawnOptions, CLI_DISABLED_ERROR } from './lib/cli
 import { OpenRouterClient } from './lib/llm.js';
 import { generateApp } from './lib/generate.js';
 import { fullChecks } from './lib/browsercheck.js';
-import { createCapabilityPlan } from './lib/capabilities.js';
+import { planForBuild } from './lib/capabilities.js';
 import { readProject, writeFiles } from './lib/files.js';
 import { makeOutcomeLogger } from './lib/outcome.js';
 import { scrubSecrets } from './lib/scrub.js';
@@ -83,8 +83,8 @@ async function runDirect({ kind, prompt, projectDir, projectId }) {
     const { text: safePrompt, count: scrubbed } = scrubSecrets(prompt);
     // New apps: decide up front whether the request needs the platform backend (accounts, shared data) or something the platform cannot do
     // (push, email to others). The plan adds the matching rules, sends one fix pass back when the draft ignored the backend, and puts a
-    // visible notice in the finished app for whatever it does not do (lib/capabilities.js). Edits keep their current behaviour.
-    const plan = kind === 'generate' && process.env.CAPABILITY_PLAN !== 'off' ? createCapabilityPlan(safePrompt, { vibeOn: VIBE_ON }) : null; // CAPABILITY_PLAN=off: previous behaviour
+    // visible notice in the finished app for whatever it does not do (lib/capabilities.js). Edits (customize, tweak) get only the leak guard.
+    const plan = planForBuild({ kind, prompt: safePrompt, vibeOn: VIBE_ON, existing, off: process.env.CAPABILITY_PLAN === 'off' }); // CAPABILITY_PLAN=off: previous behaviour (no rules, no leak guard)
     const smoke = {}; // receives the smoke check result of the last browser run (lib/smoke.js)
     const baseCheck = (files) => { smoke.smoke = undefined; return fullChecks(files, { vibe: VIBE_ON, needsBackend: !!plan?.needs.backend && VIBE_ON, report: smoke }); };
     const r = await generateApp({ prompt: safePrompt, kind, existing, llm: plan ? plan.llm(directLlm) : directLlm, models: DIRECT_MODELS, rules: withVibeRules(CLAUDE_MD, VIBE_ON) + (plan ? plan.rules() : ''), check: plan ? async (files) => plan.check(files, await baseCheck(files)) : baseCheck, scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
