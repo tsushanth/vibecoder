@@ -27,6 +27,38 @@ test('phones\' real tags: extensions and variants are dropped, language and regi
     assert.equal(normalizeLocale('sr-Latn-RS-u-ca-gregory'), 'sr-Latn-RS');
 });
 
+test('legacy Java language codes map to the current ones: in -> id, iw -> he, ji -> yi, jw -> jv', () => {
+    // Android's Locale.toString() still says in_ID and iw_IL; without this Indonesian and Hebrew split away from id and he.
+    assert.equal(normalizeLocale('in-ID'), 'id-ID');
+    assert.equal(normalizeLocale('in_ID'), 'id-ID');
+    assert.equal(normalizeLocale('IN'), 'id');
+    assert.equal(normalizeLocale('iw-IL'), 'he-IL');
+    assert.equal(normalizeLocale('iw_IL'), 'he-IL');
+    assert.equal(normalizeLocale('ji'), 'yi');
+    assert.equal(normalizeLocale('jw-ID'), 'jv-ID');
+    assert.equal(normalizeLocale('id-ID'), 'id-ID', 'current codes are untouched');
+    assert.equal(localeFromAcceptLanguage('in-ID,in;q=0.9'), 'id-ID');
+    assert.equal(uiLanguageFromRequest({ body: { uiLanguage: 'iw' }, headers: {} }), 'he');
+});
+
+test('an extended-language subtag is dropped and the primary language kept (zh-yue-HK, zh-cmn-Hans-CN)', () => {
+    assert.equal(normalizeLocale('zh-yue-HK'), 'zh-HK');
+    assert.equal(normalizeLocale('zh-cmn-Hans-CN'), 'zh-Hans-CN');
+    assert.equal(normalizeLocale('ar_arb_EG'), 'ar-EG');
+    assert.equal(normalizeLocale('en-eng-x-private'), 'en');
+    assert.equal(normalizeLocale('de-abcd-efg'), null, 'a script-shaped subtag before a 3-letter one is not an extlang');
+});
+
+test('underscore and case edge cases: mixed separators, doubled separators and stray whitespace', () => {
+    assert.equal(normalizeLocale('pt_br'), 'pt-BR');
+    assert.equal(normalizeLocale('ZH_hant_tw'), 'zh-Hant-TW');
+    assert.equal(normalizeLocale('en-_US'), null);
+    assert.equal(normalizeLocale('en__US'), null);
+    assert.equal(normalizeLocale('_en'), null);
+    assert.equal(normalizeLocale('en_'), null);
+    assert.equal(normalizeLocale('\ten_US\n'), 'en-US');
+});
+
 test('anything that is not a well-formed language tag is refused', () => {
     for (const bad of ['', 'e', 'english', 'und', '*', 'en US', 'en-US-u-', 'en-US-garbage!!', 'en-US-u-toolongsubtag', 'en-x-', "en';drop table users;--", 'a'.repeat(80), 'en-US-' + 'x-a'.repeat(30), null, undefined, 5, {}, ['en']]) {
         assert.equal(normalizeLocale(bad), null, String(bad));

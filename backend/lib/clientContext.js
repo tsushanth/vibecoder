@@ -17,10 +17,14 @@ const VARIANT = /^(?:[A-Za-z0-9]{5,8}|\d[A-Za-z0-9]{3})$/;
 const SINGLETON = /^[A-Za-z0-9]$/;
 const SUBTAG = /^[A-Za-z0-9]{1,8}$/;
 const MAX_RAW = 64;
+const EXTLANG = /^[A-Za-z]{3}$/;
+// Java and Android still report the pre-1989 ISO 639 codes (Locale.toString() gives in_ID, iw_IL); the current codes are what the
+// rest of the data (prompt_lang, the app's own language list) uses, so Indonesian and Hebrew would otherwise split in two.
+const LEGACY_LANGUAGE = Object.freeze({ in: 'id', iw: 'he', ji: 'yi', jw: 'jv' });
 
 /**
  * Normalises a language tag to language[-script][-region] in canonical casing ("en-US", "zh-Hant-TW", "es-419"), or null when it
- * is not a well-formed tag. Underscores (Android's Locale.toString()) are accepted. Variants ("-valencia", "-1996"), Unicode
+ * is not a well-formed tag. Underscores (Android's Locale.toString()) are accepted, legacy codes are mapped (in -> id, iw -> he, ji -> yi, jw -> jv) and an extended-language subtag is dropped. Variants ("-valencia", "-1996"), Unicode
  * extensions ("-u-nu-latn", "-u-fw-mon") and private use ("-x-...") are dropped, not refused: phones send them for number and
  * calendar preferences, and the language and region are what we aggregate on. "und" and "*" are refused.
  */
@@ -28,10 +32,13 @@ export function normalizeLocale(raw) {
     if (typeof raw !== 'string' || raw.length === 0 || raw.length > MAX_RAW) return null;
     const parts = raw.trim().replace(/_/g, '-').split('-');
     if (parts.length > 12) return null;
-    const lang = parts[0].toLowerCase();
-    if (!LANG.test(lang) || lang === 'und') return null;
+    const first = parts[0].toLowerCase();
+    if (!LANG.test(first) || first === 'und') return null;
+    const lang = LEGACY_LANGUAGE[first] || first;
     const out = [lang];
     let i = 1;
+    // An extended-language subtag (zh-yue-HK, zh-cmn-Hans-CN) is dropped: the primary language is what we aggregate on.
+    if (first.length === 2 && i < parts.length && EXTLANG.test(parts[i])) i++;
     if (i < parts.length && SCRIPT.test(parts[i])) { out.push(parts[i][0].toUpperCase() + parts[i].slice(1).toLowerCase()); i++; }
     if (i < parts.length && REGION.test(parts[i])) { out.push(parts[i].toUpperCase()); i++; }
     while (i < parts.length) {
