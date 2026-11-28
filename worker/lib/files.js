@@ -34,11 +34,13 @@ export function parseFiles(text) {
             const body = text0.slice(open + m2[0].length);
             // The page ends at the first </html> that is followed only by a stray '>' / closing fence and then an explanation (or nothing).
             // Not at the last one: an explanation can hold its own fenced snippet that ends in </html>, and the reply would be taken whole.
-            const lower = body.toLowerCase();
+            // searched with a case-insensitive pattern on the original text: lower-casing the reply changes its length for letters such as
+            // Turkish İ, which would move every index after it
+            const closing = /<\/html>/gi;
             let end = -1;
-            for (let at = lower.indexOf('</html>'); at !== -1 && end === -1; at = lower.indexOf('</html>', at + 7)) {
-                const tail = body.slice(at + 7);
-                if (/^[\s>`]*$/.test(tail) || /^[ \t]*\r?\n?[ \t]*```/.test(tail)) end = at;
+            for (let c = closing.exec(body); c && end === -1; c = closing.exec(body)) {
+                const tail = body.slice(c.index + 7);
+                if (/^[\s>`]*$/.test(tail) || /^[ \t]*\r?\n?[ \t]*```/.test(tail)) end = c.index;
             }
             if (rel && !rel.split('/').includes('..') && !path.isAbsolute(rel) && !rel.includes('\0') && /\.html?$/i.test(rel) && !SKIP_NAMES.has(path.basename(rel))
                 && end !== -1 && !(rel in files)) {
