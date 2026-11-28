@@ -327,21 +327,36 @@ const PRIVATE_COLUMN = /phone|tel(?:ephone)?\b|mobile|whatsapp|e-?mail|address|s
 const schemaEntry = (files) => Object.entries(files).find(([p]) => p.split('/').pop() === 'vibe.schema.json');
 const tablesOf = (raw) => { try { const t = JSON.parse(raw)?.tables; return t && typeof t === 'object' ? t : {}; } catch { return {}; } };
 
+const RANK = { private: 0, owner: 1, public_read: 2, authenticated: 3 };
+const hasPrivateColumn = (def, was, same) => Object.keys(def.columns || {}).some((c) => PRIVATE_COLUMN.test(c) && !(same && was?.columns && c in was.columns));
+
 /**
  * Why a table cannot ship as written, or null. `scope` is the request's scope (new apps): every scope except 'public' must keep
  * EVERY table "owner" (nobody else can read the rows); a public request may use "public_read" but never "authenticated" and never
  * with private-looking columns. `baseline` is the project's existing tables (edits): a table that already had the same access there
- * is not blamed for it (existing apps keep working; only what the edit adds or changes is held to the rules), but a private-looking
- * column the edit adds to a public table is.
+ * is not blamed for it (existing apps keep working; only what the edit adds or changes is held to the rules). An edit may not WIDEN
+ * a table (owner to public_read or authenticated: every private row becomes readable by others), may not add a public table to an
+ * app that has none, and may not add a private-looking column to a public table.
  */
 function tableIssue(name, def, { scope, baseline }) {
     if (!def || typeof def !== 'object') return null;
     const was = baseline?.[name];
     const same = !!was && was.access === def.access;
-    if (def.access === 'authenticated') return same ? null : 'authenticated';
-    if (def.access === 'public_read' && Object.keys(def.columns || {}).some((c) => PRIVATE_COLUMN.test(c) && !(same && was.columns && c in was.columns))) return 'private_columns';
+    if (def.access === 'authenticated') return same ? null : was && RANK[was.access] < RANK.authenticated ? 'widened' : 'authenticated';
+    if (def.access === 'public_read' && hasPrivateColumn(def, was, same)) return 'private_columns';
+    if (baseline && def.access === 'public_read' && !same) {
+        if (was && RANK[was.access] < RANK.public_read) return 'widened';
+        if (!was && !Object.values(baseline).some((d) => d?.access === 'public_read')) return 'widened'; // a new public table in an app that has none
+    }
     if (scope && scope !== 'public' && def.access !== 'owner') return 'not_owner';
     return null;
+}
+
+/** The access a table with an issue ships with: the previous access of a widened table, otherwise owner. */
+function safeAccess(name, def, issue, { scope, baseline }) {
+    const was = baseline?.[name];
+    if (was && RANK[was.access] < RANK[def.access] && was.access !== 'authenticated') return was.access;
+    return 'owner';
 }
 
 /** Tables the platform cannot keep private for this request. Empty when the schema is absent or unreadable (the normal checks report that). */
@@ -351,14 +366,15 @@ export function schemaLeakProblems(files, { scope, baseline } = {}) {
     const out = [];
     for (const [name, def] of Object.entries(tablesOf(entry[1]))) {
         const issue = tableIssue(name, def, { scope, baseline });
-        if (issue === 'authenticated') out.push(`table "${name}" uses access "authenticated": every signed-in person, which means anyone with an email address, can read ALL its rows. Use "owner" (each person sees only their own rows) or, for posts meant for the whole world, "public_read"`);
+        if (issue === 'widened') out.push(`table "${name}" would become readable by other people (access "${def.access}"${baseline?.[name] ? `, it was "${baseline[name].access}"` : ', a new public table in an app that has none'}): this change would expose rows the app keeps private. Keep the access "${baseline?.[name]?.access || 'owner'}"`);
+        else if (issue === 'authenticated') out.push(`table "${name}" uses access "authenticated": every signed-in person, which means anyone with an email address, can read ALL its rows. Use "owner" (each person sees only their own rows) or, for posts meant for the whole world, "public_read"`);
         else if (issue === 'private_columns') out.push(`public table "${name}" has private-looking columns (${Object.keys(def.columns).filter((c) => PRIVATE_COLUMN.test(c)).slice(0, 3).join(', ')}): anyone, even signed out, can read every row of a "public_read" table. Remove them or make the table "owner"`);
         else if (issue === 'not_owner') out.push(`table "${name}" uses access "${def.access}", but this app is for each person's own data: every table must use "owner" (nobody can read anyone else's rows)`);
     }
     return out;
 }
 
-/** The same tables made safe: every table that fails the rules above becomes "owner". Returns { files, changed }. */
+/** The same tables made safe (see safeAccess: normally "owner"). Returns { files, changed }. */
 export function sanitizeSchema(files, { scope, baseline } = {}) {
     const entry = schemaEntry(files);
     if (!entry) return { files, changed: false };
@@ -366,7 +382,8 @@ export function sanitizeSchema(files, { scope, baseline } = {}) {
     try { spec = JSON.parse(entry[1]); } catch { return { files, changed: false }; }
     let changed = false;
     for (const [name, def] of Object.entries(spec?.tables || {})) {
-        if (tableIssue(name, def, { scope, baseline })) { def.access = 'owner'; changed = true; }
+        const issue = tableIssue(name, def, { scope, baseline });
+        if (issue) { def.access = safeAccess(name, def, issue, { scope, baseline }); changed = true; }
     }
     return changed ? { files: { ...files, [entry[0]]: JSON.stringify(spec) }, changed } : { files, changed };
 }

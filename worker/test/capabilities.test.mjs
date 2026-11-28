@@ -459,3 +459,45 @@ real('a click that never returns is reported as skipped (timeout), not ok', asyn
     assert.equal(r.ok, true, 'a harness timeout is not an app bug');
     assert.deepEqual(report.smoke, { status: 'skipped', codes: ['timeout'] });
 });
+
+// ---------- an edit may not widen a table (recheck of #171, M1)
+const DIARY = { ...EXISTING, 'vibe.schema.json': schemaOf({ orders: ['owner'] }) }; // a private diary: each person's own rows
+const tablesIn = (fin) => JSON.parse(fin.files['vibe.schema.json']).tables;
+
+test('a tweak that flips a private owner table to public_read (harmless column names) is sent back, then forced back to owner with the notice', async () => {
+    for (const kind of ['tweak', 'customize']) {
+        const flip = editReply({ orders: ['public_read'] });
+        const { r, llm, fin } = await runEdit(kind, [flip, flip], DIARY);
+        assert.equal(r.ok, true, kind); assert.equal(llm.calls.length, 2, `${kind}: one fix pass`);
+        assert.equal(tablesIn(fin).orders.access, 'owner', kind);
+        assert.equal(fin.record.schemaFixed, true, kind);
+        assert.match(fin.files['index.html'], /You only see your own entries/, kind);
+    }
+});
+
+test('an edit may not widen owner to authenticated, and public_read to authenticated goes back to public_read, not narrower', async () => {
+    const a = editReply({ orders: ['authenticated'] });
+    const one = await runEdit('tweak', [a, a], DIARY);
+    assert.equal(tablesIn(one.fin).orders.access, 'owner');
+    const pub = { ...EXISTING, 'vibe.schema.json': schemaOf({ orders: ['public_read'] }) };
+    const two = await runEdit('tweak', [a, a], pub);
+    assert.equal(tablesIn(two.fin).orders.access, 'public_read', 'back to what it was, not narrower');
+});
+
+test('an edit that adds a public table to an app that has none is held; an app that already has a public table may add another; narrowing is free', async () => {
+    const add = editReply({ orders: ['owner'], board: ['public_read'] });
+    const none = await runEdit('customize', [add, add], DIARY);
+    assert.equal(none.llm.calls.length, 2); assert.equal(tablesIn(none.fin).board.access, 'owner'); assert.equal(tablesIn(none.fin).orders.access, 'owner');
+    const withPublic = { ...EXISTING, 'vibe.schema.json': schemaOf({ orders: ['public_read'] }) };
+    const more = await runEdit('customize', [editReply({ orders: ['public_read'], board: ['public_read'] })], withPublic);
+    assert.equal(more.llm.calls.length, 1); assert.equal(tablesIn(more.fin).board.access, 'public_read'); assert.equal(more.fin.record.schemaFixed, undefined);
+    const narrow = await runEdit('tweak', [editReply({ orders: ['owner'] })], withPublic);
+    assert.equal(narrow.llm.calls.length, 1); assert.equal(tablesIn(narrow.fin).orders.access, 'owner');
+});
+
+test('a customize on a device-only app (no schema at all) that adds a public_read table is held', async () => {
+    const local = { 'index.html': LOCAL_APP };
+    const add = block('index.html', editHtml({ orders: ['x'] })) + '\n' + block('vibe.schema.json', schemaOf({ orders: ['public_read'] }));
+    const { llm, fin } = await runEdit('customize', [add, add], local);
+    assert.equal(llm.calls.length, 2); assert.equal(tablesIn(fin).orders.access, 'owner');
+});
