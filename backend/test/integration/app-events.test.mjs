@@ -58,7 +58,10 @@ before(async () => {
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
 beforeEach(() => { appEvents._resetForTests(); events = []; projectWrites = []; columnMissing = false; tableMissing = false; surveyRows = 0; otherReady = false; projectOwner = USER; usersRow = null; verified = USER; worker = () => new Response('{}', { status: 200 }); });
 const quiet = async (fn) => { const e = console.error, l = console.log, w = console.warn; console.error = console.log = console.warn = () => {}; try { return await fn(); } finally { console.error = e; console.log = l; console.warn = w; } };
-const call = (m, p, body, headers = {}) => quiet(() => realFetch(`${srv.base}${p}`, { method: m, headers: { 'content-type': 'application/json', 'user-agent': 'Mozilla/5.0 test', ...headers }, body: body && JSON.stringify(body) }));
+// Each call comes from its own address (the per-address baseline for callers who prove nothing is not what these tests are about).
+let ipSeq = 0;
+supabase.auth.getUser = async (t) => (String(t).startsWith('tok-') ? { data: { user: { id: String(t).slice(4) } }, error: null } : { data: { user: null }, error: { status: 401, message: 'bad token' } });
+const call = (m, p, body, headers = {}) => quiet(() => realFetch(`${srv.base}${p}`, { method: m, headers: { 'content-type': 'application/json', 'user-agent': 'Mozilla/5.0 test', 'x-forwarded-for': `10.5.${(++ipSeq >> 8) & 255}.${ipSeq & 255}`, ...headers }, body: body && JSON.stringify(body) }));
 const until = async (fn) => { for (let i = 0; i < 100 && !fn(); i++) await new Promise((r) => setTimeout(r, 20)); await new Promise((r) => setTimeout(r, 30)); };
 // the guard's own would-block / refusal rows (props.route) are asserted in cost-guard.test.mjs
 const isGuard = (e) => e.event === 'rate_limited' && e.props && e.props.route;
@@ -127,7 +130,7 @@ test('generate: busy worker (429) -> rate_limited worker_busy; quota exhausted -
 test('generate: the hourly cap -> rate_limited hourly_generation with the 429', async () => {
     worker = () => new Response('{}', { status: 200 });
     const u = 'hourly-user-1';
-    for (let i = 0; i < 32; i++) await (await call('POST', '/api/projects/generate', { prompt: 'x'.repeat(20), userId: u })).text();
+    for (let i = 0; i < 32; i++) await (await call('POST', '/api/projects/generate', { prompt: 'x'.repeat(20), userId: u }, { authorization: `Bearer tok-${u}` })).text();   // a signed-in person: the cap follows the person
     await until(() => of('rate_limited').length);
     assert.ok(of('rate_limited').length >= 1); assert.equal(of('rate_limited')[0].props.cap, 'hourly_generation'); assert.equal(of('rate_limited')[0].user_id, u);
     // and the guard's own persisted refusal names the route and the cause

@@ -39,8 +39,8 @@ test('503s are labelled for what they are: a pause is "paused", a dead store is 
     const dead = new MemorySpendStore(); dead.failing = true;
     const g2 = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: 'enforce' }, store: dead, log: () => {}, report: () => {} });
     sendRefusal(res, await g2.book('generate'), { refuse });
-    const g3 = createCostGuard({ env: { COST_GUARD_MODE: 'enforce', COST_IP_BUILDS_PER_HOUR: '1' }, store: new MemorySpendStore(), log: () => {}, report: () => {} });
-    const r = { ip: '2.2.2.2', headers: {} }; g3.precheckIp('generate', { req: r });
-    sendRefusal(res, g3.precheckIp('generate', { req: r }), { refuse });
+    const g3 = createCostGuard({ env: { COST_GUARD_MODE: 'enforce', COST_IP_READ_PER_HOUR: '1' }, store: new MemorySpendStore(), log: () => {}, report: () => {} });
+    const r = { ip: '2.2.2.2', headers: {} }; g3.precheckIp('read', { req: r });
+    sendRefusal(res, g3.precheckIp('read', { req: r }), { refuse });
     assert.deepEqual(seen, ['paused', 'unavailable', 'limit']);
 });

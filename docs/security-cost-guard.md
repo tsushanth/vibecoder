@@ -7,9 +7,13 @@ sign-in gate for `POST /api/projects/generate`).
 
 Every route that can spend money passes the same checks, cheapest first:
 
-1. **Kill switch** (`VIBEBUILD_KILL_SWITCH`). Unset, `0`, `false`, `off`, `no` = running; any other value stops every costed route (503 with
-   `Retry-After`) and logs a warning. Active in every mode.
-2. **Per-address window** (before any sign-in lookup, so junk tokens cost nothing). The address is `Fly-Client-IP` when `FLY_APP_NAME` is set,
+1. **Kill switch** (`VIBEBUILD_KILL_SWITCH`). Unset, `0`, `false`, `off`, `no` = running; any other value stops what spends (503 with
+   `Retry-After`) and logs a warning. Active in every mode. It pauses only: generate, plan, suggest-ideas, retry, tweak, fork, APK export, save and
+   the deploy-preview upload. Reading and viewing apps, sign-up and viewing a preview keep working.
+2. **Per-address window**, before any sign-in lookup on every covered route, so junk tokens cost nothing past a generous per-address lookup
+   allowance. After the lookup the strict address window applies to callers who are not proved and to brand-new accounts; a proved,
+   established person is limited per person, so people on one shared network are not limited as one. Callers who proved nothing also get a
+   baseline per-address allowance in every mode (it is not governed by `COST_GUARD_MODE`), and windows are never keyed on an id the caller typed. The address is `Fly-Client-IP` when `FLY_APP_NAME` is set,
    else `req.ip` (`lib/clientIp.js`); IPv6 is counted per /64. Builds also have a daily spend share per address (a fraction of the ceiling).
    Our own signed bot skips the address windows.
 3. **Identity** (`GENERATE_AUTH_MODE=enforce`): only a verified access token for the same user (or a valid internal signature) may act as a user id.
@@ -21,12 +25,15 @@ Every route that can spend money passes the same checks, cheapest first:
    ceiling in code (`HARD_CEILING_USD`; `VIBEBUILD_DAILY_BUDGET_USD` can only lower it), booked list prices that the environment can only raise
    above a floor, counters shared by all machines, fails closed in enforce mode when the store is unusable, no in-memory store outside tests,
    one alert at 80% and one at the ceiling per day, and an operator pause flag in the database that also stops the unpriced routes
-   (APK export, save, fork). The ceiling is **partitioned** so no single address or batch of new accounts can use the whole day: accounts that
-   are not yet established (created less than `COST_ESTABLISHED_DAYS` ago, or anonymous sign-ins) and our own bots can book only up to
-   `1 - COST_ESTABLISHED_RESERVE` of it.
+   (APK export, save, fork). The ceiling is **partitioned** into pools so nobody can use the whole day: established accounts can book up to
+   `1 - COST_NEW_RESERVE` of it (new users always keep their own minimum), new accounts (created less than `COST_ESTABLISHED_DAYS` ago, or
+   anonymous sign-ins) up to `1 - COST_ESTABLISHED_RESERVE` (established accounts keep theirs), and our own bots (Telegram) have a pool of
+   their own (`COST_BOT_SHARE`). A budget call that takes longer than `COST_BUDGET_RPC_TIMEOUT_MS` counts as a store failure: refused in
+   enforce mode, allowed and logged in report mode.
 
-A build is given back (hourly slot, daily row, budget booking) **only** when the worker rejects the dispatch before starting it. A build that
-started and then failed, a stream that ends without a result, or a dropped client is never refunded.
+A build is given back (hourly slot, daily row, budget booking) **only** when the worker certainly did not start it: a refusal, a refused
+connection or an unknown host. A timeout or a dropped connection after the request left may be a running build, so it is not refunded; neither is a
+build that started and then failed, a stream that ends without a result, or a dropped client.
 
 ## Modes
 

@@ -99,7 +99,13 @@ export function costConfig(env = process.env) {
         ceilingUsd,
         prices,
         alertFraction: 0.8,
+        // Pools of the day's ceiling (each is a cap on that pool's own bookings; the ceiling still caps the total):
+        //   established accounts may book up to (1 - newReserve) of it, so new users always keep their own minimum;
+        //   new accounts up to (1 - reserveShare), so established accounts always keep theirs;
+        //   our own bots (Telegram) up to botShare, a pool of their own that neither group can use up and that cannot use up theirs.
         reserveShare: usdOf(env.COST_ESTABLISHED_RESERVE, 0.35, 0, 0.8),
+        newReserve: usdOf(env.COST_NEW_RESERVE, 0.20, 0, 0.5),
+        botShare: usdOf(env.COST_BOT_SHARE, 0.15, 0, 0.5),
         establishedDays: intOf(env.COST_ESTABLISHED_DAYS, 3, 1, 90),
         // a share of the ceiling per address per day, but never less than one build (a tiny ceiling must not make building impossible)
         ipDailyMicro: Math.max(prices.generate, Math.floor(toMicro(ceilingUsd) * share)),
@@ -112,6 +118,8 @@ export function costConfig(env = process.env) {
             registerHourly: intOf(env.COST_IP_REGISTER_PER_HOUR, 20, 1, 1000),
             // Callers that proved nothing (no verified token) on routes that allow it: a much smaller share of an address.
             anonLlmHourly: intOf(env.COST_IP_ANON_LLM_PER_HOUR, 20, 1, 500),
+            // sign-in lookups one address may cause per hour, for everyone on it (bounds the cost of junk tokens; not a per-person limit)
+            lookupHourly: intOf(env.COST_IP_LOOKUP_PER_HOUR, 300, 10, 5000),
         },
         userHourly: Object.fromEntries(Object.entries(USER_HOURLY).map(([k, d]) => [k, intOf(env[`COST_USER_${k.toUpperCase()}_PER_HOUR`], d, 1, 500)])),
         userDaily: { retry: intOf(env.COST_USER_RETRY_PER_DAY, 20, 1, 500) },
@@ -153,40 +161,50 @@ export class MemorySpendStore {
     days = new Map();
     paused = false;
     failing = false;
-    _row(day) { let r = this.days.get(day); if (!r) this.days.set(day, (r = { booked: 0, calls: 0, byKind: {}, marks: [] })); return r; }
+    _row(day) { let r = this.days.get(day); if (!r) this.days.set(day, (r = { booked: 0, calls: 0, byKind: {}, byPool: {}, marks: [] })); return r; }
     _check() { if (this.failing) throw new Error('store unavailable'); }
-    async book(day, micro, capMicro, kind) {
+    async book(day, micro, capMicro, kind, pool = null, poolCapMicro = null) {
         this._check();
         const r = this._row(day);
         if (this.paused) return { ok: false, reason: 'paused', booked: r.booked };
         if (r.booked + micro > capMicro) return { ok: false, reason: 'global_cap', booked: r.booked };
+        if (pool && poolCapMicro !== null && (r.byPool[pool] || 0) + micro > poolCapMicro) return { ok: false, reason: 'pool_cap', booked: r.booked };
         r.booked += micro; r.calls += 1; r.byKind[kind] = (r.byKind[kind] || 0) + micro;
+        if (pool) r.byPool[pool] = (r.byPool[pool] || 0) + micro;
         return { ok: true, booked: r.booked };
     }
-    async release(day, micro, kind) { this._check(); const r = this._row(day); r.booked = Math.max(0, r.booked - micro); r.byKind[kind] = Math.max(0, (r.byKind[kind] || 0) - micro); }
-    async get(day) { this._check(); const r = this._row(day); return { booked: r.booked, calls: r.calls, byKind: { ...r.byKind }, paused: this.paused }; }
+    async release(day, micro, kind, pool = null) { this._check(); const r = this._row(day); r.booked = Math.max(0, r.booked - micro); r.byKind[kind] = Math.max(0, (r.byKind[kind] || 0) - micro); if (pool) r.byPool[pool] = Math.max(0, (r.byPool[pool] || 0) - micro); }
+    async get(day) { this._check(); const r = this._row(day); return { booked: r.booked, calls: r.calls, byKind: { ...r.byKind }, byPool: { ...r.byPool }, paused: this.paused }; }
     async mark(day, key) { this._check(); const r = this._row(day); if (r.marks.includes(key)) return false; r.marks.push(key); return true; }
 }
 
-/** Database store: the SECURITY DEFINER functions of migration 20261128000200 (service role only). Every method throws on any failure. */
-export function createSupabaseSpendStore(client) {
+/**
+ * Database store: the SECURITY DEFINER functions of migration 20261128000200 (service role only). Every method throws on any failure,
+ * including a call that takes longer than `timeoutMs` (a slow database must not hold every costed request): the guard turns a throw into
+ * "refuse" in enforce mode and "allow, and say so" in report mode (booking), and a release that fails is only logged (the budget stays over-counted).
+ */
+export function createSupabaseSpendStore(client, { timeoutMs = 2500 } = {}) {
     const call = async (fn, args) => {
-        const { data, error } = await client.rpc(fn, args);
-        if (error) throw new Error(`${fn} failed: ${error.code || error.message || 'error'}`);
-        return data;
+        let timer;
+        const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`${fn} timed out`)), timeoutMs); timer.unref?.(); });
+        try {
+            const { data, error } = await Promise.race([Promise.resolve(client.rpc(fn, args)), late]);
+            if (error) throw new Error(`${fn} failed: ${error.code || error.message || 'error'}`);
+            return data;
+        } finally { clearTimeout(timer); }
     };
     const num = (v) => { const n = Number(v); if (!Number.isFinite(n)) throw new Error('malformed answer'); return n; };
     return {
-        async book(day, micro, capMicro, kind) {
-            const o = await call('vibebuild_spend_book', { p_day: day, p_micro: micro, p_cap_micro: capMicro, p_kind: kind });
+        async book(day, micro, capMicro, kind, pool = null, poolCapMicro = null) {
+            const o = await call('vibebuild_spend_book', { p_day: day, p_micro: micro, p_cap_micro: capMicro, p_kind: kind, p_pool: pool, p_pool_cap_micro: poolCapMicro });
             if (o?.ok === true) return { ok: true, booked: num(o.booked) };
-            if (o?.ok === false && (o.reason === 'global_cap' || o.reason === 'paused')) return { ok: false, reason: o.reason, booked: num(o.booked) };
+            if (o?.ok === false && (o.reason === 'global_cap' || o.reason === 'pool_cap' || o.reason === 'paused')) return { ok: false, reason: o.reason, booked: num(o.booked) };
             throw new Error('vibebuild_spend_book: malformed answer');
         },
-        async release(day, micro, kind) { await call('vibebuild_spend_release', { p_day: day, p_micro: micro, p_kind: kind }); },
+        async release(day, micro, kind, pool = null) { await call('vibebuild_spend_release', { p_day: day, p_micro: micro, p_kind: kind, p_pool: pool }); },
         async get(day) {
             const o = await call('vibebuild_spend_get', { p_day: day });
-            return { booked: num(o?.booked), calls: num(o?.calls), byKind: o?.by_kind && typeof o.by_kind === 'object' ? o.by_kind : {}, paused: o?.paused === true };
+            return { booked: num(o?.booked), calls: num(o?.calls), byKind: o?.by_kind && typeof o.by_kind === 'object' ? o.by_kind : {}, byPool: o?.by_pool && typeof o.by_pool === 'object' ? o.by_pool : {}, paused: o?.paused === true };
         },
         async mark(day, key) { return (await call('vibebuild_spend_mark', { p_day: day, p_key: key })) === true; },
     };
@@ -285,9 +303,16 @@ export function createCostGuard({
         return { add: (fn) => taken.push(fn), release: () => { for (const fn of taken.splice(0)) { try { fn(); } catch { /* ignore */ } } } };
     }
 
+    // Routes that identify a person (a sign-in lookup happens after phase 1). The others (read, register, ideas, preview) have no identity.
+    const IDENTITY_KINDS = new Set(['generate', 'retry', 'tweak', 'plan', 'apk', 'save', 'fork']);
+
     /**
-     * Phase 1 (cheap, in memory, BEFORE any token lookup): kill switch and the per-IP windows. `internal` requests (our own signed bot
-     * over loopback) skip the address windows: they all share the loopback address.
+     * Phase 1 (cheap, in memory, BEFORE any token lookup): the kill switch and the address windows.
+     *  - Routes WITHOUT an identity (read, register, ideas, preview): the strict per-address window, as configured.
+     *  - Routes WITH an identity: only a generous per-address LOOKUP window here (it bounds how many sign-in lookups one address can cause);
+     *    the strict per-address window is applied in phase 2 to callers who are not proved, so people behind one shared network are not
+     *    limited as one.
+     * `internal` requests (our own signed bot over loopback) skip the address windows: they all share the loopback address.
      */
     function precheckIp(kind, { req, internal = false, hold = holder() } = {}) {
         const c = cfg();
@@ -303,10 +328,11 @@ export function createCostGuard({
             const ip = clientIp(req, env);
             if (c.mode === 'report') logIpOnce(req, ip);
             const group = GROUP[kind];
-            const max = { build: c.ip.buildHourly, llm: c.ip.llmHourly, ideas: c.ip.ideasHourly, heavy: c.ip.heavyHourly, read: c.ip.readHourly, register: c.ip.registerHourly }[group];
-            const key = `ip:${group}:${ip}`;
+            const identity = IDENTITY_KINDS.has(kind);
+            const max = identity ? c.ip.lookupHourly : { ideas: c.ip.ideasHourly, heavy: c.ip.heavyHourly, read: c.ip.readHourly, register: c.ip.registerHourly }[group];
+            const key = identity ? `ip:lookup:${ip}` : `ip:${group}:${ip}`;
             if (!hourly.hit(key, max)) { const r = block('ip_limit'); if (r) return r; } else hold.add(() => hourly.release(key));
-            if (BUDGETED.includes(kind) && group === 'build') {
+            if (!identity && BUDGETED.includes(kind) && group === 'build') { // (none today: kept so a priced kind without identity is never unmetered)
                 const dKey = `ipd:${ip}`; const price = c.prices[kind];
                 if (!dayCount.hit(dKey, c.ipDailyMicro, price)) { const r = block('ip_limit'); if (r) return r; } else hold.add(() => dayCount.release(dKey, price));
             }
@@ -314,20 +340,39 @@ export function createCostGuard({
         return { ok: true, release: hold.release, hold };
     }
 
-    /** Phase 2: the per-person windows. `userId` must be PROVEN (token or signed internal) unless `verified` is false (counted, never trusted). */
-    function precheckUser(kind, { req, userId = null, internal = false, verified = true, hold = holder() } = {}) {
+    /**
+     * Phase 2: after the sign-in lookup. `userId` is the PROVED id (a verified token's user or a valid internal signature) or null;
+     * never a body value. `established` says the proved account is not a fresh one.
+     *  - Proved person: per-person hourly (and, for retry, daily) windows. The ADDRESS windows do not apply to an established person
+     *    (people on one shared network are separate people); a proved account that is NOT established still counts against the address.
+     *  - Not proved: a baseline per-address allowance (enforced in every mode, like the limit the plan route always had) plus the
+     *    strict per-address window and the address's daily spend share.
+     */
+    function precheckUser(kind, { req, userId = null, internal = false, verified = true, established = false, hold = holder() } = {}) {
         const c = cfg();
         if (c.killSwitch && KILLABLE.has(kind)) { note(kind, 'paused', 'kill_switch', req); return refusalBody('paused'); }
-        // BASELINE, enforced in every mode (including report and off): a caller who proved nothing on an LLM route gets a small hourly allowance
-        // per ADDRESS. This is the limit the plan route always had; it is not governed by COST_GUARD_MODE.
-        if (!verified && !internal && GROUP[kind] === 'llm') {
-            const key = `ip:llm:anon:${clientIp(req, env)}`;
-            if (!hourly.hit(key, c.ip.anonLlmHourly)) {
-                note(kind, 'ip_limit', 'enforce', req);
-                hold.release();
-                return refusalBody('ip_limit');
-            }
+        const proved = Boolean(userId) && verified !== false;
+        const ip = clientIp(req, env);
+        const group = GROUP[kind];
+        // BASELINE for callers who proved nothing, ENFORCED IN EVERY MODE (it is not governed by COST_GUARD_MODE): a small hourly allowance
+        // per ADDRESS, never keyed on a client-supplied id (a made-up or someone else's id must not be a window to burn or to escape).
+        if (!proved && !internal && IDENTITY_KINDS.has(kind)) {
+            const key = `ua:${kind}:${ip}`;
+            const max = group === 'llm' ? c.ip.anonLlmHourly : c.userHourly[kind];
+            if (!hourly.hit(key, max)) { note(kind, 'ip_limit', 'enforce', req); hold.release(); return refusalBody('ip_limit'); }
             hold.add(() => hourly.release(key));
+        }
+        // The strict address windows (COST_GUARD_MODE): for anyone not proved-and-established.
+        if (c.mode !== 'off' && !internal && IDENTITY_KINDS.has(kind) && !(proved && established)) {
+            const enforceIp = c.mode === 'enforce';
+            const blockIp = () => { note(kind, enforceIp ? 'ip_limit' : 'would_ip_limit', c.mode, req); if (enforceIp) { hold.release(); return refusalBody('ip_limit'); } return null; };
+            const max = { build: c.ip.buildHourly, llm: c.ip.llmHourly, heavy: c.ip.heavyHourly }[group];
+            const key = `ip:${group}:${ip}`;
+            if (!hourly.hit(key, max)) { const r = blockIp(); if (r) return r; } else hold.add(() => hourly.release(key));
+            if (BUDGETED.includes(kind) && group === 'build') {
+                const dKey = `ipd:${ip}`; const price = c.prices[kind];
+                if (!dayCount.hit(dKey, c.ipDailyMicro, price)) { const r = blockIp(); if (r) return r; } else hold.add(() => dayCount.release(dKey, price));
+            }
         }
         if (c.userMode === 'off') return { ok: true, release: hold.release, hold };
         const enforce = c.userMode === 'enforce';
@@ -336,11 +381,11 @@ export function createCostGuard({
             if (enforce) { hold.release(); return refusalBody(decision); }
             return null;
         };
-        if (userId && USER_HOURLY[kind]) {
+        if (proved && USER_HOURLY[kind]) {
             const uKey = `u:${kind}:${userId}`;
             if (!hourly.hit(uKey, c.userHourly[kind])) { const r = block('user_hourly'); if (r) return r; } else hold.add(() => hourly.release(uKey));
         }
-        if (userId && c.userDaily[kind]) {
+        if (proved && c.userDaily[kind]) {
             const dKey = `ud:${kind}:${userId}`;
             if (!dayCount.hit(dKey, c.userDaily[kind])) { const r = block('user_daily'); if (r) return r; } else hold.add(() => dayCount.release(dKey));
         }
@@ -371,10 +416,12 @@ export function createCostGuard({
         const priced = BUDGETED.includes(kind);
         const micro = priced ? c.prices[kind] : 0;
         const ceilingMicro = toMicro(c.ceilingUsd);
-        const capMicro = established && !internal ? ceilingMicro : Math.floor(ceilingMicro * (1 - c.reserveShare));
+        const pool = internal ? 'bot' : established ? 'est' : 'new';
+        const poolCapMicro = Math.floor(ceilingMicro * (pool === 'bot' ? c.botShare : pool === 'est' ? 1 - c.newReserve : 1 - c.reserveShare));
+        const capMicro = ceilingMicro;
         const day = utcDay(now());
         let r;
-        try { r = await getStore().book(day, micro, capMicro, kind); }
+        try { r = await getStore().book(day, micro, capMicro, kind, pool, poolCapMicro); }
         catch (e) {
             log(`[cost-guard] budget store unusable${enforce ? ', refusing' : ', allowing (report mode)'}: ${e?.message || 'error'}`);
             note(kind, enforce ? 'budget_unavailable' : 'would_budget_unavailable', c.budgetMode, req);
@@ -383,7 +430,7 @@ export function createCostGuard({
         }
         if (!r.ok) {
             const decision = r.reason === 'paused' ? 'paused' : 'daily_capacity';
-            if (decision === 'daily_capacity' && capMicro >= ceilingMicro) await alert(day, 'alert_cap', 'capacity:vibebuild_budget_ceiling', 'VibeBuild reached its daily spend ceiling: costed routes refuse until the next UTC day', { booked_usd: (r.booked / USD_MICRO).toFixed(2), ceiling_usd: String(c.ceilingUsd) });
+            if (decision === 'daily_capacity' && r.reason === 'global_cap') await alert(day, 'alert_cap', 'capacity:vibebuild_budget_ceiling', 'VibeBuild reached its daily spend ceiling: costed routes refuse until the next UTC day', { booked_usd: (r.booked / USD_MICRO).toFixed(2), ceiling_usd: String(c.ceilingUsd) });
             note(kind, enforce ? decision : `would_${decision}`, c.budgetMode, req);
             return enforce ? refusalBody(decision) : noop;
         }
@@ -391,7 +438,7 @@ export function createCostGuard({
         if (r.booked >= ceilingMicro * c.alertFraction) await alert(day, 'alert_warn', 'capacity:vibebuild_budget_80pct', `VibeBuild spend reached ${Math.round(c.alertFraction * 100)}% of the daily ceiling`, { booked_usd: (r.booked / USD_MICRO).toFixed(2), ceiling_usd: String(c.ceilingUsd) });
         if (!micro) return noop;
         let released = false;
-        return { ok: true, release: async () => { if (released) return; released = true; try { await getStore().release(day, micro, kind); } catch { /* the budget stays slightly over-counted: the safe side */ } } };
+        return { ok: true, release: async () => { if (released) return; released = true; try { await getStore().release(day, micro, kind, pool); } catch { /* the budget stays slightly over-counted: the safe side */ } } };
     }
 
     async function snapshot() {
@@ -401,8 +448,8 @@ export function createCostGuard({
         return {
             mode: c.mode, budgetMode: c.budgetMode, killSwitch: c.killSwitch, ceilingUsd: c.ceilingUsd,
             prices: Object.fromEntries(Object.entries(c.prices).map(([k, v]) => [k, v / USD_MICRO])),
-            ipDailyUsd: c.ipDailyMicro / USD_MICRO, unestablishedCeilingUsd: c.ceilingUsd * (1 - c.reserveShare),
-            today: today && { bookedUsd: today.booked / USD_MICRO, calls: today.calls, byKindUsd: Object.fromEntries(Object.entries(today.byKind).map(([k, v]) => [k, Number(v) / USD_MICRO])), paused: today.paused },
+            ipDailyUsd: c.ipDailyMicro / USD_MICRO, poolCapsUsd: { established: c.ceilingUsd * (1 - c.newReserve), new: c.ceilingUsd * (1 - c.reserveShare), bot: c.ceilingUsd * c.botShare },
+            today: today && { bookedUsd: today.booked / USD_MICRO, calls: today.calls, byKindUsd: Object.fromEntries(Object.entries(today.byKind).map(([k, v]) => [k, Number(v) / USD_MICRO])), byPoolUsd: Object.fromEntries(Object.entries(today.byPool || {}).map(([k, v]) => [k, Number(v) / USD_MICRO])), paused: today.paused },
             scope: 'IP and per-person windows: this machine since its last restart. Budget: all machines, database.',
             ...stats.snapshot(),
         };
@@ -425,7 +472,7 @@ let supabaseClient = null;
 const resolveDefaultStore = () => {
     if (process.env.NODE_ENV === 'test' || process.env.NODE_TEST_CONTEXT) return new MemorySpendStore();
     if (!supabaseClient) throw new Error('spend store not wired');
-    return createSupabaseSpendStore(supabaseClient);
+    return createSupabaseSpendStore(supabaseClient, { timeoutMs: intOf(process.env.COST_BUDGET_RPC_TIMEOUT_MS, 2500, 200, 10000) });
 };
 export const costGuard = createCostGuard({ resolveStore: resolveDefaultStore });
 export function useSupabaseForSpend(client) { supabaseClient = client; }

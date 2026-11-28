@@ -40,7 +40,7 @@ test('config: BOTH modes default to report (nothing refuses until switched on), 
     assert.equal(costConfig({ VIBEBUILD_BUDGET_MODE: 'enforced' }).budgetMode, 'enforce');
 });
 
-test('config: 0/false/no read as OFF (what a person in an incident means), with a warning; other garbage is enforce, with a warning', () => {
+test('config: 0/false/no read as OFF (what a person in a hurry means), with a warning; other garbage is enforce, with a warning', () => {
     const lines = []; _setWarnLog((m) => lines.push(m));
     for (const v of ['0', 'false', 'no']) { assert.equal(costConfig({ VIBEBUILD_BUDGET_MODE: v }).budgetMode, 'off'); assert.equal(costConfig({ COST_GUARD_MODE: v }).mode, 'off'); }
     assert.equal(costConfig({ VIBEBUILD_BUDGET_MODE: 'maybe' }).budgetMode, 'enforce');
@@ -229,7 +229,7 @@ test('the database store maps the RPC answers and throws on errors and malformed
     const mkClient = (answer) => ({ rpc: async (fn, args) => { calls.push([fn, args]); return answer(fn); } });
     const ok = createSupabaseSpendStore(mkClient(() => ({ data: { ok: true, booked: '50000' }, error: null })));
     assert.deepEqual(await ok.book('2026-11-28', 50000, 1e7, 'generate'), { ok: true, booked: 50000 });
-    assert.deepEqual(calls[0], ['vibebuild_spend_book', { p_day: '2026-11-28', p_micro: 50000, p_cap_micro: 1e7, p_kind: 'generate' }]);
+    assert.deepEqual(calls[0], ['vibebuild_spend_book', { p_day: '2026-11-28', p_micro: 50000, p_cap_micro: 1e7, p_kind: 'generate', p_pool: null, p_pool_cap_micro: null }]);
     const cap = createSupabaseSpendStore(mkClient(() => ({ data: { ok: false, reason: 'global_cap', booked: 1e7 }, error: null })));
     assert.equal((await cap.book('d', 1, 1, 'generate')).reason, 'global_cap');
     await assert.rejects(createSupabaseSpendStore(mkClient(() => ({ data: null, error: { code: '42883' } }))).book('d', 1, 1, 'generate'), /failed: 42883/);
@@ -247,22 +247,47 @@ test('stats never hold ids, tokens or addresses', () => {
 
 // ---------- partitioning: one address or one identity factory cannot burn the day for everybody ----------
 
-test('LOCKOUT: unestablished accounts and bots can book only up to 65% of the ceiling; established accounts keep the rest', async () => {
-    const { g } = mk({ VIBEBUILD_BUDGET_MODE: 'enforce', VIBEBUILD_DAILY_BUDGET_USD: '10', COST_ESTABLISHED_RESERVE: '0.35' }); // 100 builds at 0.10
+test('POOLS: established accounts cannot consume the whole ceiling (new users keep their own minimum), and new accounts cannot take the established reserve', async () => {
+    const { g } = mk({ VIBEBUILD_BUDGET_MODE: 'enforce', VIBEBUILD_DAILY_BUDGET_USD: '10', COST_ESTABLISHED_RESERVE: '0.35', COST_NEW_RESERVE: '0.20' }); // 100 builds at 0.10
+    let est = 0;
+    for (let i = 0; i < 120; i++) if ((await g.book('generate', { established: true })).ok) est += 1;
+    assert.equal(est, 80);                                       // established accounts alone stop at 80%: the last 20% is for new users
     let fresh = 0;
-    for (let i = 0; i < 100; i++) if ((await g.book('generate', { established: false })).ok) fresh += 1;
-    assert.equal(fresh, 65);                                   // the factory of throwaway accounts stops here
-    const real = [];
-    for (let i = 0; i < 40; i++) real.push((await g.book('generate', { established: true })).ok);
-    assert.equal(real.filter(Boolean).length, 35);             // the reserved share is still there for real accounts
-    assert.equal((await g.book('generate', { established: true })).ok, false); // and the ceiling still holds overall
+    for (let i = 0; i < 60; i++) if ((await g.book('generate', { established: false })).ok) fresh += 1;
+    assert.equal(fresh, 20);                                     // so a brand-new user still builds after a busy day of established users
+    assert.equal((await g.book('generate', { established: false })).ok, false);
+    const g2 = mk({ VIBEBUILD_BUDGET_MODE: 'enforce', VIBEBUILD_DAILY_BUDGET_USD: '10', COST_ESTABLISHED_RESERVE: '0.35', COST_NEW_RESERVE: '0.20' }).g;
+    let nu = 0;
+    for (let i = 0; i < 120; i++) if ((await g2.book('generate', { established: false })).ok) nu += 1;
+    assert.equal(nu, 65);                                        // a factory of fresh accounts stops at 65%: 35% stays for established accounts
+    let e2 = 0;
+    for (let i = 0; i < 60; i++) if ((await g2.book('generate', { established: true })).ok) e2 += 1;
+    assert.equal(e2, 35);
 });
 
-test('LOCKOUT: our own bot books like an unestablished caller (it cannot take the reserved share either)', async () => {
-    const { g } = mk({ VIBEBUILD_BUDGET_MODE: 'enforce', VIBEBUILD_DAILY_BUDGET_USD: '10', COST_ESTABLISHED_RESERVE: '0.35' });
-    let ok = 0;
-    for (let i = 0; i < 100; i++) if ((await g.book('generate', { established: true, internal: true })).ok) ok += 1;
-    assert.equal(ok, 65);
+test('POOLS: the bot (Telegram) has a pool of its own: it cannot use up the new-account share, and new accounts cannot use up the bot share', async () => {
+    const env = { VIBEBUILD_BUDGET_MODE: 'enforce', VIBEBUILD_DAILY_BUDGET_USD: '10', COST_BOT_SHARE: '0.15', COST_ESTABLISHED_RESERVE: '0.35' };
+    const { g } = mk(env);
+    let bot = 0;
+    for (let i = 0; i < 100; i++) if ((await g.book('generate', { established: true, internal: true })).ok) bot += 1;
+    assert.equal(bot, 15);                                       // 15% of the ceiling, however many chats there are
+    let fresh = 0;
+    for (let i = 0; i < 100; i++) if ((await g.book('generate', { established: false })).ok) fresh += 1;
+    assert.equal(fresh, 65 - 0);                                 // new accounts still have their full pool (65%): the bot did not eat it
+    const h = mk(env).g;
+    for (let i = 0; i < 65; i++) await h.book('generate', { established: false });
+    assert.equal((await h.book('generate', { established: true, internal: true })).ok, true);   // and a full new-account pool does not block the bot
+});
+
+test('POOLS: a pool refusal is a plain 429 daily_capacity, the ceiling alert fires only for the real ceiling, and a release returns the pool', async () => {
+    const { g, reports } = mk({ VIBEBUILD_BUDGET_MODE: 'enforce', VIBEBUILD_DAILY_BUDGET_USD: '1', COST_BOT_SHARE: '0.1' });   // bot pool = 1 build
+    const a = await g.book('generate', { internal: true });
+    assert.ok(a.ok);
+    const r = await g.book('generate', { internal: true });
+    assert.equal(r.ok, false); assert.equal(r.status, 429); assert.equal(r.body.code, 'daily_capacity');
+    assert.equal(reports.filter((x) => x.flow === 'capacity:vibebuild_budget_ceiling').length, 0);
+    await a.release();
+    assert.ok((await g.book('generate', { internal: true })).ok);
 });
 
 test('LOCKOUT: one address (seven accounts, however many) cannot book more than its share of the ceiling in a day', () => {
@@ -296,10 +321,10 @@ test('retry has its own per-person daily cap, and give-back returns it', () => {
 });
 
 test('the address phase runs before and apart from the person phase (junk bearers cost nothing past the address window)', () => {
-    const { g } = mk({ COST_IP_BUILDS_PER_HOUR: '3' });
+    const { g } = mk({ COST_IP_LOOKUP_PER_HOUR: '10' });
     let passed = 0;
     for (let i = 0; i < 30; i++) if (g.precheckIp('generate', { req: req('192.0.2.77') }).ok) passed += 1;
-    assert.equal(passed, 3);
+    assert.equal(passed, 10);                                   // at most 10 sign-in lookups can come from one address in an hour
 });
 
 test('decisions reach the sink with the route, the decision and the mode (enforce refusals and report would-blocks)', () => {
@@ -338,4 +363,51 @@ test('BASELINE default is 20 an hour per address for token-less callers (what th
     let ok = 0;
     for (let i = 0; i < 100; i++) if (g.precheck('plan', { req: req('88.0.0.1'), userId: null, verified: false }).ok) ok += 1;
     assert.equal(ok, 20);
+});
+
+// ---------- people on a shared network, and windows that nobody else can burn ----------
+
+test('SHARED NETWORK: proved ESTABLISHED people are limited per person, not per address; unproved and brand-new accounts still count against the address', () => {
+    const { g } = mk({ COST_IP_BUILDS_PER_HOUR: '3', COST_IP_LOOKUP_PER_HOUR: '1000' });
+    let ok = 0;
+    for (let i = 0; i < 20; i++) if (g.precheck('generate', { req: req('10.9.9.9'), userId: `est-${i}`, established: true }).ok) ok += 1;
+    assert.equal(ok, 20);                                       // twenty people behind one address, all fine
+    let fresh = 0;
+    for (let i = 0; i < 20; i++) if (g.precheck('generate', { req: req('10.9.9.8'), userId: `new-${i}`, established: false }).ok) fresh += 1;
+    assert.equal(fresh, 3);                                     // a batch of fresh accounts from one address is still capped
+    let anon = 0;
+    for (let i = 0; i < 20; i++) if (g.precheck('generate', { req: req('10.9.9.7'), userId: null }).ok) anon += 1;
+    assert.equal(anon, 3);
+    assert.equal(g.precheck('generate', { req: req('10.9.9.9'), userId: 'est-0', established: true }).ok, true);
+});
+
+test('SHARED NETWORK: an established person is still limited per person', () => {
+    const { g } = mk({ COST_USER_GENERATE_PER_HOUR: '2', COST_IP_LOOKUP_PER_HOUR: '1000' });
+    const r = () => g.precheck('generate', { req: req('10.8.8.8'), userId: 'est-1', established: true }).ok;
+    assert.deepEqual([r(), r(), r()], [true, true, false]);
+});
+
+test('NOBODY ELSE CAN BURN A WINDOW: an unproved caller is keyed on the address, never on an id they typed; a proved person is untouched', () => {
+    const { g } = mk({ COST_USER_SAVE_PER_HOUR: '5', COST_IP_LOOKUP_PER_HOUR: '1000', COST_IP_HEAVY_PER_HOUR: '1000' });
+    for (let i = 0; i < 100; i++) g.precheck('save', { req: req('66.6.6.6'), userId: null });               // an attacker naming a victim: the id is not even passed in
+    const victim = () => g.precheck('save', { req: req('55.5.5.5'), userId: 'victim-id', established: true }).ok;
+    assert.deepEqual([victim(), victim(), victim(), victim(), victim(), victim()], [true, true, true, true, true, false]);   // the victim has their own 5, not 0
+    const fresh = mk({ COST_USER_SAVE_PER_HOUR: '5', COST_IP_LOOKUP_PER_HOUR: '1000', COST_IP_HEAVY_PER_HOUR: '1000' }).g;
+    for (let i = 0; i < 100; i++) fresh.precheck('save', { req: req('66.6.6.6'), userId: null });
+    assert.equal(fresh.precheck('save', { req: req('55.5.5.5'), userId: 'victim-id', established: true }).ok, true);
+});
+
+test('RPC TIMEOUT: a budget call that never answers is a refusal in enforce mode and an allow (reported) in report mode, within the timeout', async () => {
+    const never = { rpc: () => new Promise(() => {}) };
+    const store = createSupabaseSpendStore(never, { timeoutMs: 40 });
+    const t0 = Date.now();
+    await assert.rejects(store.book('2026-11-28', 1, 1, 'generate'), /timed out/);
+    assert.ok(Date.now() - t0 < 1000);
+    const c = clock();
+    const enforce = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: 'enforce' }, store, now: c.now, log: () => {}, report: () => {} });
+    const r = await enforce.book('generate');
+    assert.equal(r.ok, false); assert.equal(r.status, 503); assert.equal(r.body.code, 'budget_unavailable');
+    const report = createCostGuard({ env: {}, store, now: c.now, log: () => {}, report: () => {} });
+    assert.equal((await report.book('generate')).ok, true);
+    await assert.doesNotReject((async () => { const ok = new MemorySpendStore(); const g = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: 'enforce' }, store: ok, now: c.now, log: () => {}, report: () => {} }); const b = await g.book('generate'); await b.release(); })());
 });

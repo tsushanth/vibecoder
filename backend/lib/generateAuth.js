@@ -149,18 +149,20 @@ const withTimeout = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r,
 export async function resolveGenerateIdentity(req, res, bodyUserId, { env = process.env, stats = generateAuthStats, ...deps } = {}) {
     const mode = generateAuthMode(env);
     const internalNow = isInternalRequest(req, bodyUserId);
-    if (mode === 'off') return { userId: bodyUserId, verified: false, internal: internalNow, established: false };
+    if (mode === 'off') return { userId: bodyUserId, verified: false, proved: internalNow, internal: internalNow, established: false };
     if (mode === 'report') {
         let c = null;
         try { c = await withTimeout(classifyGenerateRequest(req, bodyUserId, deps), 2000); } catch { c = null; }
         if (c) { try { stats.record(mode, c); if (!c.allow) costGuard.note('generate', `would_${DECISION[c.outcome]}`, 'report', req); } catch { /* counting never fails a request */ } }
-        return { userId: bodyUserId, verified: false, internal: internalNow, established: Boolean(c?.user && isEstablished(c.user, env)), outcome: c?.outcome };
+        // `proved`: the token (or the bot's signature) really is this user, even though report mode does not REQUIRE it. Windows are keyed only on proved ids.
+        const proved = Boolean(c && (c.outcome === 'token_match' || c.outcome === 'internal_ok')) || internalNow;
+        return { userId: bodyUserId, verified: false, proved, internal: internalNow, established: Boolean(c?.user && isEstablished(c.user, env)), outcome: c?.outcome };
     }
     let c;
     try { c = await classifyGenerateRequest(req, bodyUserId, deps); } catch { c = { outcome: 'auth_unavailable', allow: false, forgedInternal: false, ...labelsFor(req) }; }
     stats.record(mode, c);
     if (!c.allow) { costGuard.note('generate', DECISION[c.outcome], 'enforce', req); sendAuthRefusal(res, c.outcome); return { done: true, outcome: c.outcome }; }
-    return { userId: bodyUserId, verified: true, internal: c.outcome === 'internal_ok', established: Boolean(c.user && isEstablished(c.user, env)), outcome: c.outcome };
+    return { userId: bodyUserId, verified: true, proved: true, internal: c.outcome === 'internal_ok', established: Boolean(c.user && isEstablished(c.user, env)), outcome: c.outcome };
 }
 
 /** Boolean form kept for callers that only need "did it answer": true when the 401/403/503 has been sent. */

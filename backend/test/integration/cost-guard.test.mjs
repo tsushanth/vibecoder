@@ -43,6 +43,7 @@ supabase.auth.getUser = async (t) => {
     t = String(t);
     if (t.startsWith('tok-')) return { data: { user: NEW_USER(t.slice(4)) }, error: null };      // a fresh account
     if (t.startsWith('old-')) return { data: { user: OLD_USER(t.slice(4)) }, error: null };      // an established account
+    if (t.startsWith('rate-')) return { data: { user: null }, error: { status: 429, name: 'AuthApiError', message: 'rate limit' } };   // Supabase says: not now
     if (t.startsWith('down-')) throw new Error('network down');                                    // the sign-in service is unreachable
     if (t.startsWith('err503-')) return { data: { user: null }, error: { status: 503, name: 'AuthRetryableFetchError', message: 'upstream' } };
     return { data: { user: null }, error: { status: 401, message: 'bad or expired token' } };
@@ -55,7 +56,7 @@ const { _clearAuthCache } = await import('../../lib/verifiedUser.js');
 const { createGenerateAuthRouter } = await import('../../routes/generateAuth.routes.js');
 const { decisionSink } = await import('../../lib/costDecisions.js');
 
-const realFetch = globalThis.fetch; let workerCalls = 0, workerStatus = 200, workerBody = '{"ok":true}', modelCalls = 0, srv;
+const realFetch = globalThis.fetch; let workerThrow = null; let workerCalls = 0, workerStatus = 200, workerBody = '{"ok":true}', modelCalls = 0, srv;
 before(async () => {
     process.env.ANTHROPIC_API_KEY = ['fake', 'model', 'key'].join('-'); // assembled so the push scanner does not read a fake as a secret
     globalThis.fetch = (url, o = {}) => {
@@ -65,7 +66,7 @@ before(async () => {
             modelCalls++;
             return Promise.resolve(new Response(JSON.stringify({ model: 'x', usage: {}, content: [{ text: '{"summary":"A small app.","features":["one","two","three"],"style":"clean"}' }] }), { status: 200, headers: { 'content-type': 'application/json' } }));
         }
-        if (u.pathname === '/generate') workerCalls++;
+        if (u.pathname === '/generate') { workerCalls++; if (workerThrow) return Promise.reject(workerThrow()); }
         if (u.pathname.startsWith('/bundle/')) { bundleFetches++; return Promise.resolve(new Response(JSON.stringify({ bundle: 'QUJD' }), { status: 200, headers: { 'content-type': 'application/json' } })); }
         return Promise.resolve(new Response(workerBody, { status: workerStatus, headers: { 'content-type': workerBody.startsWith('data:') ? 'text/event-stream' : 'application/json' } }));
     };
@@ -82,7 +83,7 @@ before(async () => {
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
 const ENV_KEYS = ['COST_USER_MODE', 'COST_IP_READ_PER_HOUR', 'COST_IP_HEAVY_PER_HOUR', 'COST_IP_REGISTER_PER_HOUR', 'COST_ESTABLISHED_RESERVE', 'COST_IP_DAILY_SHARE', 'COST_USER_RETRY_PER_DAY', 'COST_IP_IDEAS_PER_HOUR', 'FLY_APP_NAME', 'GENERATE_AUTH_MODE', 'COST_GUARD_MODE', 'VIBEBUILD_BUDGET_MODE', 'VIBEBUILD_DAILY_BUDGET_USD', 'VIBEBUILD_KILL_SWITCH', 'VIBEBUILD_FAIR_USE_DAILY_GENERATIONS',
     'COST_IP_BUILDS_PER_HOUR', 'COST_IP_ANON_LLM_PER_HOUR', 'COST_IP_LLM_PER_HOUR', 'COST_USER_GENERATE_PER_HOUR', 'COST_USER_PLAN_PER_HOUR'];
-beforeEach(() => { for (const k of ENV_KEYS) delete process.env[k]; process.env.COST_GUARD_MODE = 'enforce'; process.env.COST_ESTABLISHED_RESERVE = '0'; getUserCalls = 0; _clearAuthCache(); events.length = 0; projectOwner = 'nobody'; publicStamp = 's1'; bundleFetches = 0; workerBody = '{"ok":true}'; workerCalls = 0; workerStatus = 200; modelCalls = 0; usage.length = 0; costGuard.reset(); generateAuthStats.reset(); });
+beforeEach(() => { for (const k of ENV_KEYS) delete process.env[k]; process.env.COST_GUARD_MODE = 'enforce'; process.env.COST_ESTABLISHED_RESERVE = '0'; getUserCalls = 0; _clearAuthCache(); events.length = 0; projectOwner = 'nobody'; publicStamp = 's1'; bundleFetches = 0; workerBody = '{"ok":true}'; workerThrow = null; workerCalls = 0; workerStatus = 200; modelCalls = 0; usage.length = 0; costGuard.reset(); generateAuthStats.reset(); });
 
 const quiet = async (fn) => { const o = [console.log, console.warn, console.error]; console.log = console.warn = console.error = () => {}; try { return await fn(); } finally { [console.log, console.warn, console.error] = o; } };
 let n = 0; const uid = (p = 'cg-user') => `${p}-${++n}`;
@@ -361,8 +362,8 @@ test('LOCKOUT (end to end): a factory of fresh accounts on many addresses stops 
     assert.equal(r.status, 200);                                    // the reserved share
 });
 
-test('the Telegram bot cannot take the reserved share (signed, but booked as unestablished)', async () => {
-    process.env.VIBEBUILD_BUDGET_MODE = 'enforce'; process.env.VIBEBUILD_DAILY_BUDGET_USD = '1'; process.env.COST_ESTABLISHED_RESERVE = '0.5';
+test('the Telegram bot books from a pool of its own (a share of the ceiling), not from the people\'s pools', async () => {
+    process.env.VIBEBUILD_BUDGET_MODE = 'enforce'; process.env.VIBEBUILD_DAILY_BUDGET_USD = '1'; process.env.COST_BOT_SHARE = '0.5';
     const out = [];
     for (let i = 0; i < 8; i++) { const tg = uid('tg_'); out.push((await gen(tg, { 'x-internal-auth': signInternalAuth(internalKey(), tg) })).status); }
     assert.equal(out.filter((x) => x === 200).length, 5);
@@ -418,12 +419,12 @@ test('tweak: a worker that refuses before starting releases the booking', async 
 // ---------- M4: lookups ----------
 
 test('junk bearer tokens from one address cost no more lookups than the address window admits', async () => {
-    process.env.GENERATE_AUTH_MODE = 'enforce'; process.env.COST_IP_BUILDS_PER_HOUR = '3';
+    process.env.GENERATE_AUTH_MODE = 'enforce'; process.env.COST_IP_LOOKUP_PER_HOUR = '10';
     const h = { 'x-forwarded-for': '203.0.113.200' };
     const out = [];
     for (let i = 0; i < 30; i++) out.push((await post('/generate', { prompt: 'a habit tracker with streaks', userId: uid('junk'), stream: false }, { ...h, authorization: `Bearer junk-${i}` })).status);
-    assert.equal(out.filter((x) => x === 401).length, 3); assert.equal(out.filter((x) => x === 429).length, 27);
-    assert.equal(getUserCalls, 3);
+    assert.equal(out.filter((x) => x === 401).length, 10); assert.equal(out.filter((x) => x === 429).length, 20);
+    assert.equal(getUserCalls, 10);
 });
 
 test('a sign-in outage is a retryable 503, never "sign in again" (401); a bad token is still 401', async () => {
@@ -527,10 +528,10 @@ test('defaults: the address windows only REPORT, but the per-person hourly cap t
     delete process.env.COST_GUARD_MODE; process.env.COST_USER_GENERATE_PER_HOUR = '2'; process.env.COST_IP_BUILDS_PER_HOUR = '1';
     const u = uid();
     const out = [];
-    for (let i = 0; i < 4; i++) out.push((await gen(u, {}, {})).status);
+    for (let i = 0; i < 4; i++) out.push((await gen(u, { ...bearer(u), 'x-forwarded-for': `203.0.113.${100 + i}` }, {})).status);
     assert.deepEqual(out, [200, 200, 429, 429]);      // the person's cap refuses; the address window (1 an hour) refused nothing
     process.env.COST_USER_MODE = 'report';
-    assert.equal((await gen(u)).status, 200);
+    assert.equal((await gen(u, bearer(u))).status, 200);
 });
 
 // ---------- round 3 ----------
@@ -561,4 +562,75 @@ test('token-less /plan has a cap in the DEFAULT config (report modes, nothing se
     for (let i = 0; i < 25; i++) out.push((await post('/plan', { prompt: 'a todo app', userId: uid('minted') }, h)).status);
     assert.equal(out.filter((x) => x === 200).length, 20); assert.equal(out.filter((x) => x === 429).length, 5);
     assert.equal(modelCalls, 20);
+});
+
+test('SAVE: a third party naming a victim\'s public creator id cannot use up the victim\'s window (windows follow the proved identity or the address)', async () => {
+    process.env.COST_USER_SAVE_PER_HOUR = '5'; process.env.COST_IP_HEAVY_PER_HOUR = '1000';   // GENERATE_AUTH_MODE unset: /save does not prove creatorId
+    const victim = uid('victim');
+    const attacker = [];
+    for (let i = 0; i < 12; i++) attacker.push((await post('/save', { title: 't', bundle: 'QQ==', creatorId: victim }, { 'x-forwarded-for': '203.0.113.88' })).status);
+    assert.ok(attacker.slice(0, 5).every((x) => x !== 429)); assert.equal(attacker[11], 429);     // the attacker's own ADDRESS is limited
+    const mine = [];
+    for (let i = 0; i < 5; i++) mine.push((await post('/save', { title: 't', bundle: 'QQ==', creatorId: victim }, { ...bearer(victim), 'x-forwarded-for': '203.0.113.89' })).status);
+    assert.ok(mine.every((x) => x !== 429), mine.join(','));                                     // the victim, from another address, is untouched
+});
+
+test('SHARED NETWORK (end to end): established people behind one address are not limited as one; fresh accounts from one address still are', async () => {
+    process.env.GENERATE_AUTH_MODE = 'enforce'; process.env.COST_IP_BUILDS_PER_HOUR = '2'; process.env.COST_IP_LOOKUP_PER_HOUR = '1000';
+    const ip = { 'x-forwarded-for': '198.51.100.140' };
+    const est = [];
+    for (let i = 0; i < 6; i++) { const u = uid('est'); est.push((await gen(u, { authorization: `Bearer old-${u}`, ...ip })).status); }
+    assert.ok(est.every((x) => x === 200), est.join(','));
+    const fresh = [];
+    for (let i = 0; i < 5; i++) { const u = uid('fresh'); fresh.push((await gen(u, { ...bearer(u), 'x-forwarded-for': '198.51.100.141' })).status); }
+    assert.deepEqual(fresh, [200, 200, 429, 429, 429]);
+});
+
+test('every covered route puts the address window before the sign-in lookup (junk tokens on retry, tweak, apk, fork, revert, save cost no lookups past the window)', async () => {
+    process.env.GENERATE_AUTH_MODE = 'enforce'; process.env.COST_IP_LOOKUP_PER_HOUR = '10';
+    const h = (i) => ({ 'x-forwarded-for': '203.0.113.250', authorization: `Bearer junk-${i}` });
+    for (const [path, body] of [['/p-ok/tweak', { userId: 'u', tweakDescription: 'x' }], ['/p-fail/retry', { userId: 'u' }], ['/p-ok/export-apk', { userId: 'u' }], ['/p-ok/fork', { userId: 'u' }], ['/p-ok/revert/abcdef1', { userId: 'u' }], ['/save', { title: 't', bundle: 'QQ==', creatorId: 'u' }]]) {
+        getUserCalls = 0; costGuard.reset();
+        for (let i = 0; i < 25; i++) await post(path, body, h(i));
+        assert.equal(getUserCalls, 10, path);
+    }
+});
+
+// ---------- a timed-out dispatch may be a running build ----------
+
+test('NO REFUND after a TIMEOUT: the worker may have accepted the job, so the slot, the row and the booking stay; a REFUSED connection is refunded', async () => {
+    process.env.VIBEBUILD_BUDGET_MODE = 'enforce'; process.env.VIBEBUILD_DAILY_BUDGET_USD = '0.10'; process.env.COST_USER_GENERATE_PER_HOUR = '1';
+    const a = uid();
+    workerThrow = () => Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' });
+    await gen(a, {}, { stream: true });
+    workerThrow = null;
+    assert.equal(usage.filter((r) => r.user_id === a).length, 1, 'the daily row stays');
+    assert.equal((await gen(a, {}, { stream: true })).status, 429, 'the hourly slot stays');
+    assert.equal((await gen(uid(), {}, { stream: true })).status, 429, 'and so does the booking (one build of budget)');
+    costGuard.reset(); usage.length = 0;
+    const b = uid();
+    workerThrow = () => Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' }) });
+    await gen(b, {}, { stream: true });
+    workerThrow = null;
+    assert.equal(usage.filter((r) => r.user_id === b).length, 0);
+    assert.equal((await gen(b, {}, { stream: true })).status, 200);
+});
+
+test('retry: a dispatch that timed out is not refunded, one that was refused is', async () => {
+    process.env.GENERATE_AUTH_MODE = 'enforce'; process.env.VIBEBUILD_BUDGET_MODE = 'enforce'; process.env.VIBEBUILD_DAILY_BUDGET_USD = '0.10';
+    const u = uid(); projectOwner = u;
+    workerThrow = () => Object.assign(new Error('timeout'), { name: 'TimeoutError' });
+    assert.equal((await post('/p-fail/retry', { userId: u }, bearer(u))).status, 200);
+    await new Promise((r) => setTimeout(r, 3600));       // three attempts with their back-off
+    workerThrow = null;
+    const second = await post('/p-fail/retry', { userId: u }, bearer(u));
+    assert.equal(second.status, 429); assert.equal(second.json.code, 'daily_capacity');   // the booking is still held
+});
+
+// ---------- the sign-in service saying "not now" ----------
+
+test('a Supabase rate limit (429) on the sign-in lookup is a retryable 503, not "sign in again"', async () => {
+    process.env.GENERATE_AUTH_MODE = 'enforce';
+    const r = await gen('u1', { authorization: 'Bearer rate-u1' });
+    assert.equal(r.status, 503); assert.equal(r.json.code, 'auth_unavailable'); assert.equal(r.headers.get('retry-after'), '5');
 });

@@ -1,9 +1,9 @@
--- PROPOSED, NOT APPLIED. Review, then apply by hand in the Replitor Supabase project BEFORE setting VIBEBUILD_BUDGET_MODE=enforce.
+-- PROPOSED, NOT APPLIED. Review, then apply by hand in the Supabase project the API uses BEFORE setting VIBEBUILD_BUDGET_MODE=enforce.
 --
 -- Why: the global daily spend budget of VibeBuild (backend/lib/costGuard.js). Every costed call (generate, retry, tweak, plan, suggest
 -- ideas) books its list price here before it spends; the call is refused once the day's total would pass the ceiling the backend
 -- sends (never above the ceiling written in code). The counters live in the database so the ceiling holds across restarts and
--- machines. Additive and idempotent; new objects only (the Replitor project is shared with SimplyApply: nothing existing is touched).
+-- machines. Additive and idempotent; new objects only (the project is shared with other apps: nothing existing is touched).
 --
 -- Without this migration: VIBEBUILD_BUDGET_MODE=report (the default) keeps working and only logs "budget store unusable";
 -- enforce mode FAILS CLOSED (costed routes answer 503) until it is applied.
@@ -11,8 +11,7 @@
 -- Money is stored in micro-USD (1 USD = 1,000,000) as integers. One small row per UTC day.
 -- Access: service role only (RLS on, every privilege removed from anon / authenticated / PUBLIC, functions executable by service_role).
 --
--- Operator pause (no deploy, no restart): update public.vibebuild_spend_control set paused = true, reason = 'why' where name = 'pause';
--- resume: set paused = false. The backend then answers 503 on costed routes within one request.
+-- Operator pause: one row in public.vibebuild_spend_control (name = 'pause'); the runbook is kept outside the repository.
 --
 -- Verify afterwards (no rows expected):
 --   select grantee, table_name, privilege_type from information_schema.role_table_grants
@@ -26,6 +25,7 @@ create table if not exists public.vibebuild_spend_daily (
     booked_micro bigint  not null default 0 check (booked_micro >= 0),
     calls        bigint  not null default 0 check (calls >= 0),
     by_kind      jsonb   not null default '{}'::jsonb,
+    by_pool      jsonb   not null default '{}'::jsonb,   -- 'est' (established accounts), 'new', 'bot': each pool has its own cap inside the ceiling
     marks        text[]  not null default '{}',         -- 'alert_warn', 'alert_cap': one alert per day across machines
     updated_at   timestamptz not null default now()
 );
@@ -43,8 +43,9 @@ alter table public.vibebuild_spend_control enable row level security;
 revoke all on table public.vibebuild_spend_daily from public, anon, authenticated;
 revoke all on table public.vibebuild_spend_control from public, anon, authenticated;
 
--- Books p_micro for one call. Atomic: the UPDATE re-checks the ceiling after taking the row lock, so parallel callers cannot pass it.
-create or replace function public.vibebuild_spend_book(p_day date, p_micro bigint, p_cap_micro bigint, p_kind text)
+-- Books p_micro for one call. Atomic: the UPDATE re-checks the ceiling AND the pool cap after taking the row lock, so parallel callers
+-- cannot pass either. p_pool / p_pool_cap_micro are optional (null = no pool cap). Answers ok, or why not: paused, global_cap, pool_cap.
+create or replace function public.vibebuild_spend_book(p_day date, p_micro bigint, p_cap_micro bigint, p_kind text, p_pool text default null, p_pool_cap_micro bigint default null)
 returns jsonb
 language plpgsql
 security definer
@@ -53,8 +54,10 @@ as $$
 declare
     v_booked bigint;
     v_paused boolean;
+    v_pool_booked bigint;
 begin
-    if p_micro is null or p_micro < 0 or p_cap_micro is null or p_cap_micro < 0 or p_kind is null or p_kind !~ '^[a-z_]{1,24}$' then
+    if p_micro is null or p_micro < 0 or p_cap_micro is null or p_cap_micro < 0 or p_kind is null or p_kind !~ '^[a-z_]{1,24}$'
+       or (p_pool is not null and p_pool !~ '^[a-z_]{1,24}$') or (p_pool is not null and (p_pool_cap_micro is null or p_pool_cap_micro < 0)) then
         raise exception 'invalid arguments';
     end if;
     insert into public.vibebuild_spend_daily (day) values (p_day) on conflict (day) do nothing;
@@ -67,32 +70,41 @@ begin
        set booked_micro = booked_micro + p_micro,
            calls = calls + 1,
            by_kind = jsonb_set(by_kind, array[p_kind], to_jsonb(coalesce((by_kind ->> p_kind)::bigint, 0) + p_micro)),
+           by_pool = case when p_pool is null then by_pool
+                          else jsonb_set(by_pool, array[p_pool], to_jsonb(coalesce((by_pool ->> p_pool)::bigint, 0) + p_micro)) end,
            updated_at = now()
-     where day = p_day and booked_micro + p_micro <= p_cap_micro
+     where day = p_day
+       and booked_micro + p_micro <= p_cap_micro
+       and (p_pool is null or coalesce((by_pool ->> p_pool)::bigint, 0) + p_micro <= p_pool_cap_micro)
     returning booked_micro into v_booked;
     if found then
         return jsonb_build_object('ok', true, 'booked', v_booked);
     end if;
-    select booked_micro into v_booked from public.vibebuild_spend_daily where day = p_day;
-    return jsonb_build_object('ok', false, 'reason', 'global_cap', 'booked', v_booked);
+    select booked_micro, coalesce((by_pool ->> p_pool)::bigint, 0) into v_booked, v_pool_booked from public.vibebuild_spend_daily where day = p_day;
+    if v_booked + p_micro > p_cap_micro then
+        return jsonb_build_object('ok', false, 'reason', 'global_cap', 'booked', v_booked);
+    end if;
+    return jsonb_build_object('ok', false, 'reason', 'pool_cap', 'booked', v_booked);
 end;
 $$;
 
 -- Gives a booking back (the call never started). Never goes below zero.
-create or replace function public.vibebuild_spend_release(p_day date, p_micro bigint, p_kind text)
+create or replace function public.vibebuild_spend_release(p_day date, p_micro bigint, p_kind text, p_pool text default null)
 returns void
 language plpgsql
 security definer
 set search_path = public, pg_temp
 as $$
 begin
-    if p_micro is null or p_micro < 0 or p_kind is null or p_kind !~ '^[a-z_]{1,24}$' then
+    if p_micro is null or p_micro < 0 or p_kind is null or p_kind !~ '^[a-z_]{1,24}$' or (p_pool is not null and p_pool !~ '^[a-z_]{1,24}$') then
         raise exception 'invalid arguments';
     end if;
     update public.vibebuild_spend_daily
        set booked_micro = greatest(0, booked_micro - p_micro),
            calls = greatest(0, calls - 1),
            by_kind = jsonb_set(by_kind, array[p_kind], to_jsonb(greatest(0, coalesce((by_kind ->> p_kind)::bigint, 0) - p_micro))),
+           by_pool = case when p_pool is null then by_pool
+                          else jsonb_set(by_pool, array[p_pool], to_jsonb(greatest(0, coalesce((by_pool ->> p_pool)::bigint, 0) - p_micro))) end,
            updated_at = now()
      where day = p_day;
 end;
@@ -109,6 +121,7 @@ as $$
         'booked', coalesce((select booked_micro from public.vibebuild_spend_daily where day = p_day), 0),
         'calls', coalesce((select calls from public.vibebuild_spend_daily where day = p_day), 0),
         'by_kind', coalesce((select by_kind from public.vibebuild_spend_daily where day = p_day), '{}'::jsonb),
+        'by_pool', coalesce((select by_pool from public.vibebuild_spend_daily where day = p_day), '{}'::jsonb),
         'paused', coalesce((select paused from public.vibebuild_spend_control where name = 'pause'), false));
 $$;
 
@@ -130,12 +143,12 @@ begin
 end;
 $$;
 
-revoke all on function public.vibebuild_spend_book(date, bigint, bigint, text) from public, anon, authenticated;
-revoke all on function public.vibebuild_spend_release(date, bigint, text) from public, anon, authenticated;
+revoke all on function public.vibebuild_spend_book(date, bigint, bigint, text, text, bigint) from public, anon, authenticated;
+revoke all on function public.vibebuild_spend_release(date, bigint, text, text) from public, anon, authenticated;
 revoke all on function public.vibebuild_spend_get(date) from public, anon, authenticated;
 revoke all on function public.vibebuild_spend_mark(date, text) from public, anon, authenticated;
-grant execute on function public.vibebuild_spend_book(date, bigint, bigint, text) to service_role;
-grant execute on function public.vibebuild_spend_release(date, bigint, text) to service_role;
+grant execute on function public.vibebuild_spend_book(date, bigint, bigint, text, text, bigint) to service_role;
+grant execute on function public.vibebuild_spend_release(date, bigint, text, text) to service_role;
 grant execute on function public.vibebuild_spend_get(date) to service_role;
 grant execute on function public.vibebuild_spend_mark(date, text) to service_role;
 
