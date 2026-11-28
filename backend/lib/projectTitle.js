@@ -9,7 +9,7 @@ const DANGLING = new Set([
     // en
     'a', 'an', 'the', 'in', 'to', 'of', 'for', 'with', 'and', 'or', 'on', 'at', 'by', 'as', 'my', 'your', 'is', 'are', 'that', 'which', 'where',
     // es, pt, fr
-    'de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'para', 'con', 'y', 'en', 'que', 'mi', 'mis', 'o', 'os', 'as', 'um', 'uma', 'da', 'do', 'das', 'dos', 'com', 'e', 'em', 'meu', 'minha', 'le', 'les', 'une', 'des', 'du', 'pour', 'avec', 'et', 'mon', 'ma', 'mes', 'dans', "l'", "d'",
+    'de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'para', 'con', 'y', 'en', 'que', 'mi', 'mis', 'o', 'os', 'as', 'um', 'uma', 'da', 'do', 'das', 'dos', 'com', 'e', 'em', 'meu', 'minha', 'le', 'une', 'des', 'du', 'pour', 'avec', 'et', 'mon', 'ma', 'mes', 'dans', "l'", "d'",
     // tr, id
     'bir', 'için', 'ile', 've', 'bu', 'şu', 'untuk', 'dengan', 'yang', 'dan', 'di', 'ke', 'ini', 'itu', 'saya',
     // hi
@@ -60,15 +60,35 @@ export function cutAtWord(text, max) {
     return cut.trim();
 }
 
+// Acronyms and product spellings that casing must not touch. English prompts keep every all-caps word as typed anyway (that is what the
+// function always did); this list matters where a rule would lower it (Turkish casing) and for names typed with a lowercase first letter.
+const KNOWN_ACRONYMS = new Set(['PDF', 'QR', 'AI', 'URL', 'API', 'ID', 'UI', 'UX', 'SMS', 'GPS', 'USB', 'NFC', 'CV', 'PC', 'TV', 'ADHD', 'BMI', 'CRM', 'ERP', 'SEO', 'CSV', 'JSON', 'HTML', 'CSS', 'PIN', 'VPN', 'WIFI', 'OCR', 'GPT', 'LLM', 'SQL', 'FAQ', 'KPI', 'POS', 'RSS', 'HR', 'VR', 'AR', 'IT', 'EU', 'UK', 'US', 'USA', 'UPI', 'PIX']);
+const PRODUCT_CASING = new Set(['iOS', 'iPhone', 'iPad', 'iPadOS', 'iMac', 'iPod', 'iCloud', 'iTunes', 'iMessage', 'macOS', 'watchOS', 'tvOS', 'eBay', 'eSIM', 'mPesa']);
+// Words that mark a prompt as written in another language. Without one of them (and without a non-ASCII letter) the prompt is treated as
+// English and keeps exactly the rules it always had, so English titles do not change.
+const FOREIGN_MARKERS = new Set(['de', 'del', 'los', 'las', 'una', 'unos', 'unas', 'para', 'que', 'mis', 'uma', 'das', 'meu', 'minha', 'une', 'pour', 'avec', 'dans', 'untuk', 'dengan', 'yang', 'saya', 'bir', 'icin', 'ile', 've', 'uygulama', 'aplikasi', 'buat', 'crea', 'crie', 'cree', 'cria', 'fais', 'erstelle', 'ki', 'ka', 'ke', 'liye', 'banao']);
+const LEGACY_DANGLING = new Set(['a', 'an', 'the', 'in', 'to', 'of', 'for', 'with', 'and', 'or', 'on', 'at', 'by', 'as', 'my', 'your', 'is', 'are', 'that', 'which', 'where']);
+const NON_ASCII_LETTER = /(?![\x00-\x7F])\p{L}/u;
+
+/** True when the prompt reads as English (or any ASCII text with no sign of another language): the original rules apply unchanged. */
+function isEnglishLike(text) {
+    const head = String(text).trim().split(/\s+/).slice(0, 12);
+    if (head.some((w) => NON_ASCII_LETTER.test(w))) return false;
+    return !head.some((w) => FOREIGN_MARKERS.has(w.toLowerCase().replace(/[^a-z]/g, '')));
+}
+
+const isAllCaps = (w, locale) => w.length > 1 && w === w.toLocaleUpperCase(locale) && w !== w.toLocaleLowerCase(locale);
+
 function capitalize(word, locale) {
+    if (PRODUCT_CASING.has(word)) return word;
     const [first, ...rest] = graphemes(word, locale);
     if (!first) return word;
-    const tail = rest.join('');
-    // an all-capitals word ("İSTANBUL", "TODO") is lowered with the language's own rules first, so İ/I do not become "i̇" or "i"
-    if (word.length > 1 && word === word.toLocaleUpperCase(locale) && word !== word.toLocaleLowerCase(locale)) {
+    // All-caps words stay as typed ("PDF", "QR", "ADHD"). The one language that needs a rule is Turkish: "İSTANBUL" has to be lowered with
+    // dotted/dotless i or it becomes "i̇stanbul", so a long all-caps word (or one with İ) is lowered there; short ones and known acronyms stay.
+    if (locale === 'tr' && isAllCaps(word, locale) && !KNOWN_ACRONYMS.has(word) && (/İ/.test(word) || word.length > 4)) {
         return capitalize(word.toLocaleLowerCase(locale), locale);
     }
-    return first.toLocaleUpperCase(locale) + tail;
+    return first.toLocaleUpperCase(locale) + rest.join('');
 }
 
 export function deriveTitle(prompt) {
@@ -77,6 +97,13 @@ export function deriveTitle(prompt) {
         // The article must be a whole word: without the trailing \s+, "an" lost only its "a" and "Build an expense tracker" became "N Expense Tracker".
         .replace(/^(?:build|create|make|design|develop)\s+(?:(?:me\s+)?(?:an?|the)\s+)?/i, '')
         .replace(/\s+(?:with|that|where|which|for|using|featuring|including|and\s+a)\s+.*/i, '');
+    if (isEnglishLike(raw)) {
+        // English: the original rule, word for word (first five words, the same dangling list, first letter up, the rest as typed).
+        const words = stripped.split(/\s+/).slice(0, 5);
+        while (words.length > 1 && LEGACY_DANGLING.has(words[words.length - 1].toLowerCase())) words.pop();
+        const title = cutAtWord(words.join(' '), MAX_TITLE) || 'My App';
+        return title.split(' ').map((w) => (PRODUCT_CASING.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
+    }
     const clause = stripped.split(CLAUSE_END)[0].trim();
     const locale = caseLocale(raw);
     let title;
