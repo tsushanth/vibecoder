@@ -322,7 +322,7 @@ export function unsupportedRules(needs) {
 This platform cannot provide: ${lines.join('; ')}. Build the closest in-app version and never claim the missing feature works. The platform puts a notice at the top of the page saying so in the person's language: do not add a notice of your own about it.`;
 }
 
-const PRIVATE_COLUMN = /phone|tel(?:ephone)?\b|mobile|whatsapp|e-?mail|address|street|zip|postal|card|iban|account_?no|passport|ssn|dob|birth|password|token|secret|national_?id/i;
+const PRIVATE_COLUMN = /phone|tel(?:ephone)?\b|mobile|whatsapp|e[-_]?mail|address|street|zip|postal|(?<![a-z])card(?![a-z])|card_?num|iban|user_?id|owner_?id|uid\b|account_?no|passport|ssn|dob|birth|password|token|secret|national_?id/i;
 
 const schemaEntry = (files) => Object.entries(files).find(([p]) => p.split('/').pop() === 'vibe.schema.json');
 const tablesOf = (raw) => { try { const t = JSON.parse(raw)?.tables; return t && typeof t === 'object' ? t : {}; } catch { return {}; } };
@@ -352,10 +352,11 @@ function tableIssue(name, def, { scope, baseline }) {
     return null;
 }
 
-/** The access a table with an issue ships with: the previous access of a widened table, otherwise owner. */
+/** The access a table with an issue ships with: the previous access of a widened table, a plain public_read for an "authenticated" table in a public request (community comments keep working; never when it has private-looking columns, user_id or email included), otherwise owner. */
 function safeAccess(name, def, issue, { scope, baseline }) {
     const was = baseline?.[name];
     if (was && RANK[was.access] < RANK[def.access] && was.access !== 'authenticated') return was.access;
+    if (issue === 'authenticated' && scope === 'public' && !hasPrivateColumn(def, null, false)) return 'public_read'; // a community board's comments stay readable by the community, not just by their author
     return 'owner';
 }
 
@@ -377,15 +378,15 @@ export function schemaLeakProblems(files, { scope, baseline } = {}) {
 /** The same tables made safe (see safeAccess: normally "owner"). Returns { files, changed }. */
 export function sanitizeSchema(files, { scope, baseline } = {}) {
     const entry = schemaEntry(files);
-    if (!entry) return { files, changed: false };
+    if (!entry) return { files, changed: false, owner: false };
     let spec;
-    try { spec = JSON.parse(entry[1]); } catch { return { files, changed: false }; }
-    let changed = false;
+    try { spec = JSON.parse(entry[1]); } catch { return { files, changed: false, owner: false }; }
+    let changed = false; let owner = false;
     for (const [name, def] of Object.entries(spec?.tables || {})) {
         const issue = tableIssue(name, def, { scope, baseline });
-        if (issue) { def.access = safeAccess(name, def, issue, { scope, baseline }); changed = true; }
+        if (issue) { def.access = safeAccess(name, def, issue, { scope, baseline }); changed = true; if (def.access === 'owner') owner = true; }
     }
-    return changed ? { files: { ...files, [entry[0]]: JSON.stringify(spec) }, changed } : { files, changed };
+    return changed ? { files: { ...files, [entry[0]]: JSON.stringify(spec) }, changed, owner } : { files, changed, owner };
 }
 
 /** The app ships under "Data stays on this phone", so it must not call the platform at all (accounts, tables, files, AI and API calls all send data off the phone). */
@@ -443,11 +444,11 @@ export function createCapabilityPlan(prompt, { vibeOn, kind = 'generate', existi
         },
         /** Final files and what to record: adds the notice for whatever the finished app does not do. */
         finish(input) {
-            const fixed = vibeOn ? sanitizeSchema(input, guard) : { files: input, changed: false };
+            const fixed = vibeOn ? sanitizeSchema(input, guard) : { files: input, changed: false, owner: false };
             const files = fixed.files;
             const backend = usesPlatformBackend(files);
             const publicTable = !edit && backend && Object.entries(files).some(([p, c]) => p.split('/').pop() === 'vibe.schema.json' && /"access"\s*:\s*"public_read"/.test(String(c)));
-            const kinds = [...(needs.backend && !backend ? ['device'] : []), ...(fixed.changed || (backend && needs.scope === 'overview') ? ['ownonly'] : []), ...(publicTable ? ['public'] : []), ...needs.unsupported];
+            const kinds = [...(needs.backend && !backend ? ['device'] : []), ...(fixed.owner || (backend && needs.scope === 'overview') ? ['ownonly'] : []), ...(publicTable ? ['public'] : []), ...needs.unsupported];
             const mode = !needs.backend ? 'none' : backend ? 'platform' : 'device_only';
             const out = injectNotice(files, kinds, needs.lang);
             return { files: out, record: { mode, scope: needs.scope, needs: [needs.accounts && 'accounts', needs.shared && 'shared', ...needs.unsupported].filter(Boolean), notice: kinds.length ? kinds : undefined, lang: needs.lang, gateFix: state.degraded || undefined, schemaFixed: fixed.changed || undefined } };

@@ -304,7 +304,7 @@ test('public scope is the only one allowed public_read (harmless columns), and a
     const ok = await run(board, [tableReply('public_read', 'posts')]);
     assert.equal(ok.llm.calls.length, 1); assert.equal(accessOf(ok.fin, 'posts'), 'public_read'); assert.deepEqual(ok.fin.record.notice, ['public']);
     const auth = await run(board, [tableReply('authenticated', 'posts'), tableReply('authenticated', 'posts')]);
-    assert.equal(accessOf(auth.fin, 'posts'), 'owner');
+    assert.equal(accessOf(auth.fin, 'posts'), 'public_read', 'see the public-scope tests below');
 });
 
 // ---------- customize and tweak get the same guard (review of #171, finding 2)
@@ -538,4 +538,31 @@ real('a page that stays empty after the settle time, even with a coloured body, 
     const empty = pageWith('', 'document.body.style.background = "#123";');
     const r = await fullChecks(empty, { vibe: false, chrome: CHROME });
     assert.equal(r.ok, false); assert.ok(r.problems.some((p) => /blank/.test(p)));
+});
+
+// ---------- public scope: authenticated becomes public_read, never an exposed identity column (recheck of #171, S2)
+test('a community board whose model wrote "authenticated" for its comments ships them readable by the community, with the public notice and not the own-entries one', async () => {
+    const board = 'Libro de visitas donde todos pueden leer los mensajes';
+    const { r, llm, fin } = await run(board, [tableReply('authenticated', 'comments'), tableReply('authenticated', 'comments')]);
+    assert.equal(r.ok, true); assert.equal(llm.calls.length, 2, 'still sent back once first');
+    assert.equal(accessOf(fin, 'comments'), 'public_read');
+    assert.deepEqual(fin.record.notice, ['public']);
+    assert.doesNotMatch(fin.files['index.html'], /data-vb-note="local"[^]*solo ves tus propias/i);
+});
+
+test('public scope: an authenticated table with an email, user_id or phone column becomes owner (never public_read) and says so', () => {
+    for (const col of ['email', 'user_id', 'phone', 'owner_id', 'e_mail']) {
+        const files = { 'vibe.schema.json': schemaOf({ comments: ['authenticated', colsOf({ [col]: { type: 'text' } })] }) };
+        const out = sanitizeSchema(files, { scope: 'public' });
+        assert.equal(JSON.parse(out.files['vibe.schema.json']).tables.comments.access, 'owner', col); assert.equal(out.owner, true, col);
+    }
+    const ok = sanitizeSchema({ 'vibe.schema.json': schemaOf({ comments: ['authenticated'] }) }, { scope: 'public' });
+    assert.equal(JSON.parse(ok.files['vibe.schema.json']).tables.comments.access, 'public_read'); assert.equal(ok.owner, false);
+    for (const scope of ['personal', 'overview', 'none']) assert.equal(JSON.parse(sanitizeSchema({ 'vibe.schema.json': schemaOf({ comments: ['authenticated'] }) }, { scope }).files['vibe.schema.json']).tables.comments.access, 'owner', scope);
+});
+
+test('private-looking column names match whole words: scorecard and discard are fine on a public table, card and card_number are not', () => {
+    const leaks = (cols) => schemaLeakProblems({ 'vibe.schema.json': schemaOf({ t: ['public_read', Object.fromEntries(cols.map((c) => [c, { type: 'text' }]))] }) });
+    assert.deepEqual(leaks(['scorecard', 'discard', 'title']), []);
+    for (const c of ['card', 'card_number', 'credit_card', 'user_id']) assert.equal(leaks([c]).length, 1, c);
 });
