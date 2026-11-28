@@ -24,18 +24,26 @@ export function pageStats() {
 }
 
 /**
- * @param {{ loaded?: boolean, stats?: {text:number, elements:number}, calls?: {auth:number, db:number, storage:number}, errors?: number } | undefined} raw what the browser run saw (undefined: no browser)
+ * @param {{ loaded?: boolean, aborted?: 'timeout'|'harness', stats?: {text:number, elements:number}, calls?: {auth:number, db:number, storage:number}, errors?: number } | undefined} raw what the browser run saw (undefined: no browser)
  * @param {{ needsBackend?: boolean }} opts
- * @returns {{ status: 'ok'|'warn'|'skipped', codes: string[] }} codes are fixed words: blank, runtime_error, backend_untouched, no_browser
+ * @returns {{ status: 'ok'|'warn'|'skipped', codes: string[] }} codes are fixed words: blank, runtime_error, backend_untouched, no_browser, timeout, harness
  */
 export function summarizeSmoke(raw, { needsBackend = false } = {}) {
     if (!raw || !raw.loaded) return { status: 'skipped', codes: ['no_browser'] };
+    // The run did not finish (a click that never returned, the browser died): nothing was proven, so it is not "ok".
+    if (raw.aborted && !raw.errors) return { status: 'skipped', codes: [raw.aborted] };
     const codes = [];
     if (raw.errors) codes.push('runtime_error');
     if (raw.stats && raw.stats.text === 0 && raw.stats.elements === 0) codes.push('blank');
     if (needsBackend && raw.calls && raw.calls.auth + raw.calls.db === 0) codes.push('backend_untouched');
     return { status: codes.length ? 'warn' : 'ok', codes };
 }
+
+/**
+ * Whether a blank page FAILS the build (goes to the fix pass) or is only reported in the smoke result. On by default. Off with
+ * SMOKE_BLANK_CHECK=off, and also with CAPABILITY_PLAN=off (the documented way back to the previous behaviour, which had no blank check).
+ */
+export const blankFailsBuild = (env = process.env) => env.SMOKE_BLANK_CHECK !== 'off' && env.CAPABILITY_PLAN !== 'off';
 
 /** The one-line problem the fix pass sees for a blank page. */
 export const BLANK_PROBLEM = 'the page is blank after it loads: no visible text, controls or drawing. Render the main screen immediately on load';

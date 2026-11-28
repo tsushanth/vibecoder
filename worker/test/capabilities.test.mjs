@@ -5,7 +5,7 @@ import { generateApp } from '../lib/generate.js';
 import { fullChecks } from '../lib/browsercheck.js';
 import { staticChecks } from '../lib/checks.js';
 import { loadVibeSdk, injectSdk, withVibeRules, VIBE_RULES } from '../lib/vibe.js';
-import { summarizeSmoke, COUNTER_SCRIPT } from '../lib/smoke.js';
+import { summarizeSmoke, COUNTER_SCRIPT, blankFailsBuild } from '../lib/smoke.js';
 import {
     analyzeNeeds, detectLang, createCapabilityPlan, injectNotice, noticeHtml, usesPlatformBackend, backendRequiredRules, unsupportedRules,
     NOTICE, LANGS, NOTICE_MARK, REFERENCE_HTML, REFERENCE_SCHEMA, BACKEND_MISSING_PROBLEM, DEVICE_ONLY_RULES, schemaLeakProblems, sanitizeSchema, planForBuild, usesAnyVibe, DEVICE_CALLS_PROBLEM,
@@ -427,4 +427,35 @@ test('detectLang: a language without a notice, romanised Hindi, or a thin margin
 test('detectLang still finds the languages that have a notice, including short prompts', () => {
     const cases = { es: ['Quiero una app para llevar mis gastos y que todos mis amigos puedan iniciar sesión', 'Libro de visitas para mi boda', 'Un foro de la comunidad para vecinos'], pt: ['Quero um app para controlar meus gastos com login para os clientes'], fr: ['Je veux une application pour suivre mes dépenses avec connexion', "Un livre d'or en ligne où tout le monde peut laisser un message"], de: ['Ich möchte eine App für meine Ausgaben mit Anmeldung'], fa: ['برنامه‌ای برای ثبت چک'], ar: ['يرجى بناء تطبيق'], hi: ['एक ऐप बनाओ'], ru: ['Хочу приложение для расходов'], id: ['Aplikasi penghitung kalori sederhana'], tr: ['Kullanıcıların giriş yaptığı bir uygulama'] };
     for (const [lang, ps] of Object.entries(cases)) for (const p of ps) assert.equal(detectLang(p), lang, p);
+});
+
+// ---------- smoke check honesty (review of #171, finding 7)
+test('summarizeSmoke: a run that did not finish (timeout, browser died) is skipped, never ok; errors found before it still win', () => {
+    assert.deepEqual(summarizeSmoke({ loaded: true, aborted: 'timeout' }), { status: 'skipped', codes: ['timeout'] });
+    assert.deepEqual(summarizeSmoke({ loaded: true, aborted: 'harness' }), { status: 'skipped', codes: ['harness'] });
+    assert.deepEqual(summarizeSmoke({ loaded: true, aborted: 'timeout', errors: 1 }).codes, ['runtime_error']);
+    assert.deepEqual(summarizeSmoke({ loaded: true, stats: { text: 5, elements: 1 } }), { status: 'ok', codes: [] });
+});
+
+test('blankFailsBuild: on by default; SMOKE_BLANK_CHECK=off and CAPABILITY_PLAN=off both turn it into a report only', () => {
+    assert.equal(blankFailsBuild({}), true);
+    assert.equal(blankFailsBuild({ SMOKE_BLANK_CHECK: 'off' }), false);
+    assert.equal(blankFailsBuild({ CAPABILITY_PLAN: 'off' }), false);
+    assert.equal(blankFailsBuild({ CAPABILITY_PLAN: 'on', SMOKE_BLANK_CHECK: 'on' }), true);
+});
+
+real('a blank page is still reported (warn / blank) but does not fail the build when the blank check is off', async () => {
+    const blank = { 'index.html': `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width"></head><body><!--${'x'.repeat(250)}--></body></html>` };
+    const report = {};
+    const r = await fullChecks(blank, { vibe: true, chrome: CHROME, report, blankFails: false });
+    assert.equal(r.ok, true, JSON.stringify(r.problems));
+    assert.deepEqual(report.smoke, { status: 'warn', codes: ['blank'] });
+});
+
+real('a click that never returns is reported as skipped (timeout), not ok', async () => {
+    const hang = { 'index.html': `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width"></head><body><h1>Hang</h1><button id="b" type="button" onclick="while(true){}">Go</button><!--${'x'.repeat(250)}--></body></html>` };
+    const report = {};
+    const r = await fullChecks(hang, { vibe: false, chrome: CHROME, report, timeoutMs: 3000 });
+    assert.equal(r.ok, true, 'a harness timeout is not an app bug');
+    assert.deepEqual(report.smoke, { status: 'skipped', codes: ['timeout'] });
 });

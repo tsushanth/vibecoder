@@ -4,7 +4,7 @@ import path from 'node:path';
 import { staticChecks } from './checks.js';
 import { injectSdk, loadVibeSdk, usesBackendSdk, usesDeviceSdk } from './vibe.js';
 import { DEVICE_FAKE_SCRIPT, FAKE_SCRIPT } from './vibeFake.js';
-import { BLANK_PROBLEM, pageStats, summarizeSmoke } from './smoke.js';
+import { BLANK_PROBLEM, blankFailsBuild, pageStats, summarizeSmoke } from './smoke.js';
 
 const CONTROLS = 'button,[role=button],input[type=submit],a[href^="#"],[onclick]';
 
@@ -31,7 +31,7 @@ async function serveFromMemory(page, files) {
     });
 }
 
-export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH, timeoutMs = 25000, maxClicks = 40, report = null, needsBackend = false } = {}) {
+export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH, timeoutMs = 25000, maxClicks = 40, report = null, needsBackend = false, blankFails = blankFailsBuild() } = {}) {
     if (!chrome) { if (report) report.smoke = summarizeSmoke(null); return []; }
     let puppeteer;
     try { puppeteer = (await import('puppeteer-core')).default; } catch { console.warn('[browsercheck] puppeteer-core missing, build not checked'); if (report) report.smoke = summarizeSmoke(null); return []; }
@@ -77,13 +77,13 @@ export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH,
         })();
         await Promise.race([work, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), timeoutMs))]);
     } catch (e) {
-        if (!errs.length) { console.warn(`[browsercheck] unavailable, build not checked: ${String(e.message).slice(0, 120)}`); if (report) report.smoke = summarizeSmoke(raw.loaded ? raw : null); return []; } // harness trouble, not an app bug
+        if (!errs.length) { console.warn(`[browsercheck] unavailable, build not checked: ${String(e.message).slice(0, 120)}`); raw.aborted = e?.message === 'timeout' ? 'timeout' : 'harness'; if (report) report.smoke = summarizeSmoke(raw.loaded ? raw : null); return []; } // harness trouble, not an app bug
     } finally {
         try { await browser?.close(); } catch { /* ignore */ }
     }
     raw.errors = errs.length;
     const problems = [...new Set(errs)].slice(0, 3).map((m) => `runtime error when the page loads or a control is clicked: ${m}`);
-    if (raw.loaded && raw.stats && raw.stats.text === 0 && raw.stats.elements === 0 && !problems.length) problems.push(BLANK_PROBLEM);
+    if (blankFails && raw.loaded && raw.stats && raw.stats.text === 0 && raw.stats.elements === 0 && !problems.length) problems.push(BLANK_PROBLEM);
     if (report) report.smoke = summarizeSmoke(raw, { needsBackend });
     return problems;
 }
