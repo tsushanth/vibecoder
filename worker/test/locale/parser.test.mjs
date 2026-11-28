@@ -31,3 +31,17 @@ test('a page that holds the text </html> inside a script string is still taken w
     assert.equal(parseFiles(`<file path="index.html">\n${page}\n\`\`\`\nDone.`).files['index.html'], page);
     assert.equal(parseFiles(`<file path="index.html">\n${page}`).files['index.html'], page);
 });
+
+// ---- second review of PR 172: lower-casing the reply shifts indexes on Turkish İ ----
+test('an unclosed fenced page that contains Turkish capital İ is accepted whole', () => {
+    const page = '<!doctype html><html><body><h1>İstanbul İptal İçecek</h1><p>İŞ</p></body></html>';
+    const reply = `\`\`\`html\n<file path="index.html">\n${page}\n\`\`\`\n\nÖzet: İstanbul için bir sayfa yaptım.`;
+    assert.equal(parseFiles(reply).files['index.html'], page);
+    assert.equal(parseFiles(`<file path="index.html">\n${page}`).files['index.html'], page);
+});
+
+test('upper-case closing tags and a Turkish page followed by a fenced snippet still end at the page', () => {
+    const page = '<!DOCTYPE html><HTML><BODY>İİİ</BODY></HTML>';
+    const reply = `<file path="index.html">\n${page}\n\`\`\`\nİşte bir parça:\n\`\`\`html\n<html></html>\n\`\`\``;
+    assert.equal(parseFiles(reply).files['index.html'], page);
+});
