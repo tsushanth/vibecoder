@@ -58,14 +58,25 @@ class ServerErrorTextTest {
         val scan = "We could not finish this app safely: the code that was generated tried to include a secret key or contact an outside service. Please try again, and describe the idea so it works on its own without keys or outside services."
         assertEquals(scan, ServerErrorText.classify(null, null, scan).raw)
         assertEquals(scan, http(500, "{\"error\":\"$scan\"}").raw)
+        // the real API stamps code "server_error" on every 5xx JSON body: the text must survive that code
+        assertEquals(scan, http(500, "{\"error\":\"$scan\",\"code\":\"server_error\"}").raw)
+        assertEquals(scan, ServerErrorText.classify(null, "server_error", scan).raw)
         assertEquals("userId is required", http(400, """{"error":"userId is required"}""").raw)
         assertEquals("Some English text", ServerErrorText.classify(null, "a_code_we_do_not_know", "Some English text").raw)
         assertEquals(300, ServerErrorText.classify(null, null, "x".repeat(900)).raw?.length)
     }
 
+    @Test fun aSpecificMessageWinsOverTheGenericServerErrorCode() {
+        assertEquals(Kind.PLAN_UNAVAILABLE, http(503, """{"error":"Planning is temporarily unavailable. You can still build directly.","code":"server_error"}""").kind)
+        assertEquals(Kind.BUILD_TIMEOUT, http(500, """{"error":"Project generation timed out. Try a simpler idea.","code":"server_error"}""").kind)
+        assertEquals(Kind.SERVER, http(500, """{"code":"server_error"}""").kind)
+        // a specific code still wins over the message
+        assertEquals(Kind.RATE_LIMITED, http(429, """{"error":"Project generation timed out","code":"rate_limited"}""").kind)
+    }
+
     @Test fun recognisedErrorsAndEmptyBodiesHaveNoRawText() {
         assertNull(http(429, """{"error":"Rate limit exceeded. Try again in an hour."}""").raw)
-        assertNull(http(500, """{"error":"x","code":"server_error"}""").raw)
+        assertNull(http(500, """{"code":"server_error"}""").raw)
         for (body in listOf("", "<html>oops</html>", "{}", "not json")) assertNull(http(500, body).raw)
     }
 

@@ -82,8 +82,11 @@ object ServerErrorText {
      * says what the error is, the kind is [Kind.SERVER] and [Classified.raw] carries the server's text (if it sent any).
      */
     fun classify(status: Int?, code: String?, message: String?, scope: String? = null, limit: Int? = null): Classified {
-        val known = code?.takeIf { it.isNotBlank() }?.let { byCode(it, scope) }
-            ?: message?.takeIf { it.isNotBlank() }?.let { byMessage(it) }
+        val byTheCode = code?.takeIf { it.isNotBlank() }?.let { byCode(it, scope) }
+        val byText = message?.takeIf { it.isNotBlank() }?.let { byMessage(it) }
+        // "server_error" is the code the API stamps on every 5xx body: it says nothing about WHICH failure, so a specific message wins over it
+        // (and an unrecognised message is kept as text, e.g. "describe the idea without keys or outside services")
+        val known = if (byTheCode == Kind.SERVER) byText else (byTheCode ?: byText)
         val kind = known ?: when (status) {
             429 -> Kind.RATE_LIMITED
             408, 504 -> Kind.BUILD_TIMEOUT
