@@ -1,9 +1,10 @@
 // Deterministic quality checks for apps built for non-English users. Each check returns plain sentences the fix pass can act on.
 // They are advisories (see generate.js): they never fail a build. Each item of the plan registers its check here.
+import { languageAdvisories } from './language.js';
 import { leaderboardAdvisories } from './leaderboard.js';
 import { commerceAdvisories, repairPlaceholderPhones } from './commerce.js';
 
-export const CHECKS = [commerceAdvisories, leaderboardAdvisories];
+export const CHECKS = [commerceAdvisories, leaderboardAdvisories, languageAdvisories];
 
 /** @param {Record<string,string>} files @param {{prompt?:string}} ctx @returns {string[]} */
 export function localeAdvisories(files, ctx = {}) {

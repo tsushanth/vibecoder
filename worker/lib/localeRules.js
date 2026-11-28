@@ -18,6 +18,15 @@ Applies when the app sends an order, booking or message to its OWNER by WhatsApp
 - The owner's number is OWNER_SETTINGS.whatsappNumber, or else a number the owner saved in a visible field (input id="ownerWhatsappInput" with a Save button, kept in localStorage). When no number is set, the Send order button must NOT open WhatsApp: show a visible message, in the app's language, that the owner must set their WhatsApp number to receive orders, next to that field.
 - Do not invent fees, discounts or contact details the request did not give: a delivery fee is an editable constant in the same block, 0 by default.
 `,
+    language: `
+## Language, direction and formatting (apps are used all over the world)
+- Write every visible string in the language of the request (not English) unless the request names another language for the app. Keep all visible text in one STRINGS object read through a small t(key) helper, so a language can be added later. No English labels left in a non-English app.
+- Set <html lang="..."> to the BCP-47 code of that language (es, pt-BR, hi, ar, tr, zh-CN...). For Arabic, Persian (fa), Hebrew (he) and Urdu (ur) set dir="rtl" on <html>, otherwise dir="ltr"; derive dir from lang in one place.
+- Layout must survive right-to-left: use CSS logical properties only (margin-inline-start/end, padding-inline-start/end, inset-inline-start/end, border-inline-start/end, text-align: start/end, float: inline-start/end), let flex and grid follow dir (no row-reverse hacks), and mirror directional arrows and chevrons (previous points to the start side, next to the end side: [dir=rtl] .arrow { transform: scaleX(-1) }). No hard-coded left/right except for things that are physically left or right.
+- Numbers, money and dates go through Intl with the app's locale: Intl.NumberFormat(lang), Intl.NumberFormat(lang, { style: 'currency', currency }), Intl.DateTimeFormat(lang). Use the currency the request names or implies (INR, BRL, TRY, SAR, MXN, EGP...), never a default dollar sign. If the request wrote Arabic-Indic or Devanagari digits, format with that numbering system (for example ar-EG, hi-IN-u-nu-deva).
+- Plurals: never build "N things" by appending a fixed word or an "s". Use Intl.PluralRules(lang).select(n) with a small table of forms per noun, so 1 and 2 and 5 read correctly (1 tarea, 2 tareas) in every language, including those with more than two forms (ar, ru, pl).
+- Sample data (products, prices, quiz content) is fine but must look like sample data: write it in the app's language and mark it as an example the owner can edit.
+`,
 };
 
 /** Replaces text inside the base rules. Each entry: { find: RegExp, with: string, name }. A replacement that finds nothing is a bug (tests). */

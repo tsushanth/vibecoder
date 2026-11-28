@@ -59,7 +59,7 @@ test('repair runs on the final files only', async () => {
 });
 
 test('staticChecks passes the locale option to the locale checks and reports advisories without failing the build', () => {
-    const none = staticChecks({ 'index.html': HTML }, { locale: { prompt: 'p' } });
+    const none = staticChecks({ 'index.html': HTML.replace('<html>', '<html lang="en">') }, { locale: { prompt: 'p' } });
     assert.equal(none.ok, true);
     assert.deepEqual(none.advisories ?? [], []);
 });
