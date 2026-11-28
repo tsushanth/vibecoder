@@ -15,12 +15,12 @@ export function createLoopbackBuilds({ baseUrl = DEFAULT_BASE, fetchImpl = (...a
     };
 
     /** @returns {Promise<{ok:true,projectId:string}|{ok:false,status:number,error?:string,systemBusy?:boolean}>} */
-    async function start({ prompt, userId, userName }) {
+    async function start({ prompt, userId, userName, lang }) {
         const res = await fetchImpl(`${base()}/api/projects/generate`, {
             method: 'POST',
             // The bot's userId is not backed by a token (unlinked chats use a bot-owned id), so it proves itself with the internal
             // signature (lib/internalAuth.js). No header is sent when there is no secret: the server then treats the call as public.
-            headers: { 'Content-Type': 'application/json', 'x-client-platform': 'api', ...internalHeaders(userId) },
+            headers: { 'Content-Type': 'application/json', 'x-client-platform': 'api', ...(typeof lang === 'string' && lang && { 'x-app-locale': lang }), ...internalHeaders(userId) },
             body: JSON.stringify({ prompt, userId, userName, stream: false, source: 'telegram' }),
             signal: AbortSignal.timeout(startTimeoutMs),
         });

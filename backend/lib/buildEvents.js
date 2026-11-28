@@ -2,6 +2,7 @@
 // carry a duration, decides plan_step_skipped, throttles `login`, and looks up the owner of a project when a callback has only an id.
 // Pure in-memory bookkeeping (bounded, TTL) plus fire-and-forget emits; nothing here can throw into a route.
 import { promptLengthBucket } from './appEvents.js';
+import { pickContext } from './growth.js';
 
 const START_TTL_MS = 60 * 60 * 1000;
 const MAX_ENTRIES = 5000;
@@ -18,17 +19,19 @@ function prune(map, ttlMs, now) {
 /**
  * @param {{ emit: Function, getClient?: () => any, now?: () => number }} deps
  */
-export function createBuildEvents({ emit, getClient = () => null, now = Date.now }) {
+export function createBuildEvents({ emit, getClient = () => null, now = Date.now, projectContext = async () => ({}) }) {
     const starts = new Map();   // projectId -> { at, userId, kind }
     const plans = new Map();    // userId -> time of the last /plan call
     const logins = new Map();   // userId -> time of the last login event
+    const firstSuccess = new Set(); // people whose first_build_success was already attempted by this process (the database keeps it to one row anyway)
 
     /** Records that a build started and emits build_started. `prompt` is used only for its length. */
-    function buildStarted({ projectId, userId, source, prompt, kind = 'new' }) {
+    function buildStarted({ projectId, userId, source, prompt, kind = 'new', ctx }) {
         try {
             const t = now();
-            if (projectId) { prune(starts, START_TTL_MS, t); starts.set(projectId, { at: t, userId: userId || null, kind, source }); }
+            if (projectId) { prune(starts, START_TTL_MS, t); starts.set(projectId, { at: t, userId: userId || null, kind, source, ctx: pickContext(ctx) }); }
             emit('build_started', { userId, props: {
+                ...pickContext(ctx),
                 source, build_kind: kind,
                 prompt_length_bucket: promptLengthBucket(typeof prompt === 'string' ? prompt.length : NaN),
                 plan_step_skipped: kind === 'new' ? planSkipped(userId, t) : undefined,
@@ -59,6 +62,18 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
         return out;
     }
 
+    /** True when the person already has a ready project other than this one, or when that cannot be checked (then no event is better than a wrong one). */
+    async function hasOtherReady(userId, projectId) {
+        try {
+            const client = getClient();
+            if (!client) return true;
+            let q = client.from('projects').select('id', { count: 'exact', head: true }).eq('creator_id', userId).eq('status', 'ready');
+            if (projectId) q = q.neq('id', projectId);
+            const { count, error } = await q;
+            return error || typeof count !== 'number' ? true : count > 0;
+        } catch { return true; }
+    }
+
     async function outcome(event, projectIds, { source, code, status, userId } = {}) {
         try {
             const ids = (Array.isArray(projectIds) ? projectIds : [projectIds]).filter(Boolean);
@@ -73,13 +88,24 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
             for (const id of ids) {
                 const s = known.get(id) || looked.get(id) || {};
                 const who = s.userId || userId || null;
+                // Language and place: from the start of this build, else (restart, sweep, callback) from the project row.
+                const ctx = s.ctx?.prompt_lang ? s.ctx : { ...s.ctx, ...(await projectContext(id)) };
                 emit(event, { userId: who, props: {
+                    ...pickContext(ctx),
                     duration_ms: Number.isFinite(s.at) ? t - s.at : undefined,
                     build_kind: s.kind,
                     source: s.source || source,
                     error_code: code,
                     status: Number.isInteger(status) ? status : undefined,
                 } });
+                // The person's first build that finished ready. Once per person (unique index app_events_milestone_once).
+                if (event === 'build_ready' && who && !firstSuccess.has(who)) {
+                    if (firstSuccess.size >= MAX_ENTRIES) firstSuccess.delete(firstSuccess.values().next().value);
+                    firstSuccess.add(who); // checked once per person per process: a person with an earlier ready build is never asked again
+                    if (await hasOtherReady(who, id)) continue;
+                    emit('first_build_success', { userId: who, props: { ...pickContext(ctx), build_kind: s.kind, source: s.source || source,
+                        duration_ms: Number.isFinite(s.at) ? t - s.at : undefined } });
+                }
             }
         } catch { /* ignore */ }
     }

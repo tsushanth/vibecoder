@@ -9,6 +9,7 @@
 //     drops the event when too many inserts are already pending, and backs off when the table is missing (migration not applied).
 
 import { REFUSAL_REASONS } from './refusalReasons.js';
+import { PROMPT_SCRIPTS } from './promptLanguage.js';
 
 export const EVENTS = Object.freeze([
     'signup_completed',
@@ -38,6 +39,11 @@ export const EVENTS = Object.freeze([
     'push_token_registered',
     'push_result',
     'push_opened',
+    // Activation milestones (once per person: unique index app_events_milestone_once). first_project / second_project: the person's
+    // first / second project row; first_build_success: their first build that finished ready. All carry the growth props below.
+    'first_project',
+    'second_project',
+    'first_build_success',
 ]);
 const EVENT_SET = new Set(EVENTS);
 
@@ -95,6 +101,12 @@ const PROP_VALIDATORS = Object.freeze({
     push_outcome: oneOf(PUSH_OUTCOMES),
     notifications_enabled: bool,
     app_version: (v) => (typeof v === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v) ? v : undefined),
+    // Growth props (lib/growth.js): where and in which language. Closed shapes only, so free text cannot be stored.
+    locale: (v) => (typeof v === 'string' && /^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|\d{3}))?$/.test(v) ? v : undefined),
+    country: (v) => (typeof v === 'string' && /^[A-Z]{2}$/.test(v) ? v : undefined),
+    prompt_lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2,3}|und)$/.test(v) ? v : undefined),
+    prompt_script: oneOf(PROMPT_SCRIPTS),
+    internal: bool,
     lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2}|zh-(?:TW|HK))$/.test(v) ? v : undefined), // the UI language the person saw, two letters
 });
 export const PROP_KEYS = Object.freeze(Object.keys(PROP_VALIDATORS));
@@ -159,7 +171,7 @@ const MISSING_TABLE = (error) => error && (error.code === '42P01' || error.code 
 /**
  * @param {{ getClient: () => any, timeoutMs?: number, maxInFlight?: number, backoffMs?: number, enabled?: () => boolean, log?: Console }} deps
  */
-export function createAppEvents({ getClient, timeoutMs = 2000, maxInFlight = 50, backoffMs = 60_000, enabled = () => true, log = console } = {}) {
+export function createAppEvents({ getClient, timeoutMs = 2000, maxInFlight = 50, backoffMs = 60_000, enabled = () => true, log = console, enrich = null, enrichTimeoutMs = 800 } = {}) {
     let inFlight = 0;
     let backoffUntil = 0;
     let warnedMissing = false;
@@ -178,6 +190,17 @@ export function createAppEvents({ getClient, timeoutMs = 2000, maxInFlight = 50,
             if (Date.now() < backoffUntil) return { ok: false, reason: 'backoff' };
             const client = getClient();
             if (!client) return { ok: false, reason: 'disabled' };
+
+            // What is known about the person (internal flag, locale, country) rides on every event of theirs; props the caller
+            // passed explicitly win. Best effort and time-boxed: an event is never lost or delayed past enrichTimeoutMs for it.
+            if (enrich && row.user_id) {
+                try {
+                    let t;
+                    const extra = await Promise.race([Promise.resolve(enrich(row.user_id)), new Promise((resolve) => { t = setTimeout(resolve, enrichTimeoutMs, null); t.unref?.(); })]);
+                    clearTimeout(t);
+                    if (extra) row.props = { ...cleanProps(extra), ...row.props };
+                } catch { /* an event does not need its enrichment */ }
+            }
 
             const ctl = new AbortController();
             timer = setTimeout(() => ctl.abort(), timeoutMs);

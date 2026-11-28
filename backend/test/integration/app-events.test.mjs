@@ -75,7 +75,7 @@ test('generate (web stream) -> build_started then build_ready with a duration; n
     await until(() => of('build_ready').length && of('push_result').length);
     assert.deepEqual(names(), ['build_started', 'build_ready', 'push_result']);
     assert.deepEqual(of('push_result')[0].props, { push_kind: 'build_ready', push_outcome: 'no_token' });
-    assert.deepEqual(of('build_started')[0], { user_id: USER, anon_id: null, event: 'build_started', props: { source: 'web', build_kind: 'new', prompt_length_bucket: '40_99', plan_step_skipped: true } });
+    assert.deepEqual(of('build_started')[0], { user_id: USER, anon_id: null, event: 'build_started', props: { source: 'web', build_kind: 'new', prompt_length_bucket: '40_99', plan_step_skipped: true, prompt_lang: 'en', prompt_script: 'latin' } }); // growth props: the language and script of the prompt, never its text
     const ready = of('build_ready')[0]; assert.equal(ready.user_id, USER); assert.equal(ready.props.source, 'web'); assert.ok(ready.props.duration_ms >= 0 && ready.props.duration_ms < 10_000);
     nothingPrivate();
 });
@@ -177,7 +177,7 @@ test('project delete, unpublish and publish are recorded; the project id and nam
 test('register: signup_completed for a new account, login (throttled) for a returning one', async () => {
     const body = { userId: USER, email: 'secretuser@example.com', displayName: 'Secret User' };
     await call('POST', '/api/auth/register', body); await until(() => of('signup_completed').length);
-    assert.deepEqual(of('signup_completed')[0], { user_id: USER, anon_id: null, event: 'signup_completed', props: { source: 'web' } }); nothingPrivate();
+    assert.deepEqual(of('signup_completed')[0], { user_id: USER, anon_id: null, event: 'signup_completed', props: { source: 'web', internal: false } }); nothingPrivate();
     events = []; usersRow = { user_id: 'login-user-1' }; verified = 'login-user-1';
     await call('POST', '/api/auth/register', { ...body, userId: 'login-user-1' }); await call('POST', '/api/auth/register', { ...body, userId: 'login-user-1' }); await until(() => of('login').length);
     assert.equal(of('login').length, 1, 'one login per half hour'); assert.equal(of('signup_completed').length, 0); nothingPrivate();
