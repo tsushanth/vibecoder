@@ -1,0 +1,303 @@
+[
+ {
+  "id": "en-shop",
+  "lang": "en",
+  "archetype": "shop",
+  "source": "pilot",
+  "prompt": "Build an online shop app for my small clothing store. It should show products with photo and price (in US dollars), let customers add items to a cart, show the total, and send me the order on WhatsApp.",
+  "expect": {
+   "whatsapp": true
+  }
+ },
+ {
+  "id": "es-shop",
+  "lang": "es",
+  "archetype": "shop",
+  "source": "new",
+  "prompt": "Crea una app de tienda online para mi pequeña tienda de ropa en México. Debe mostrar productos con foto y precio en pesos mexicanos, permitir agregar al carrito, mostrar el total, y que el cliente pueda pagar por transferencia o enviarme el pedido por WhatsApp.",
+  "expect": {
+   "whatsapp": true
+  }
+ },
+ {
+  "id": "pt-shop",
+  "lang": "pt-BR",
+  "archetype": "shop",
+  "source": "pilot",
+  "prompt": "Crie um app de loja virtual para a minha pequena loja de roupas. Deve mostrar produtos com foto e preço em reais, permitir adicionar ao carrinho, mostrar o total e deixar o cliente pagar por Pix ou enviar o pedido pelo WhatsApp.",
+  "expect": {
+   "whatsapp": true,
+   "localPayment": "pix"
+  }
+ },
+ {
+  "id": "hi-shop",
+  "lang": "hi",
+  "archetype": "shop",
+  "source": "pilot",
+  "prompt": "मेरी छोटी कपड़ों की दुकान के लिए एक ऑनलाइन शॉप ऐप बनाओ। इसमें कपड़ों की फोटो और कीमत (रुपये में) दिखे, ग्राहक कार्ट में सामान जोड़ सकें, कुल रकम दिखे, और ऑर्डर वॉट्सऐप पर मुझे भेजा जा सके।",
+  "expect": {
+   "whatsapp": true
+  }
+ },
+ {
+  "id": "ar-shop",
+  "lang": "ar",
+  "archetype": "shop",
+  "source": "pilot",
+  "prompt": "اصنع تطبيق متجر إلكتروني لمحلي الصغير لبيع الملابس. يجب أن يعرض المنتجات مع الصور والأسعار بالريال السعودي، ويسمح للعميل بإضافة المنتجات إلى السلة، ويعرض المجموع، ويرسل الطلب إليّ عبر واتساب.",
+  "expect": {
+   "whatsapp": true
+  }
+ },
+ {
+  "id": "tr-shop",
+  "lang": "tr",
+  "archetype": "shop",
+  "source": "pilot",
+  "prompt": "Küçük giyim mağazam için bir online alışveriş uygulaması yap. Ürünleri fotoğraf ve TL fiyatıyla göstersin, müşteri sepete ürün ekleyebilsin, toplam tutar görünsün ve siparişi bana WhatsApp ile göndersin.",
+  "expect": {
+   "whatsapp": true
+  }
+ },
+ {
+  "id": "en-quiz",
+  "lang": "en",
+  "archetype": "quiz",
+  "source": "pilot",
+  "prompt": "Build a quiz app to prepare for the grade 10 science exam. It should have 10 multiple choice questions, a timer, show the final score and explain the correct answers.",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "es-quiz",
+  "lang": "es",
+  "archetype": "quiz",
+  "source": "pilot",
+  "prompt": "Crea una app de cuestionarios para preparar el examen de historia de España de bachillerato. Debe tener 10 preguntas de opción múltiple, un temporizador, mostrar la puntuación final y explicar las respuestas correctas.",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "pt-quiz",
+  "lang": "pt-BR",
+  "archetype": "quiz",
+  "source": "new",
+  "prompt": "Crie um app de quiz para estudar para o ENEM de biologia. Com 10 perguntas de múltipla escolha, um cronômetro, a nota final e a explicação das respostas certas.",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "hi-quiz",
+  "lang": "hi",
+  "archetype": "quiz",
+  "source": "pilot",
+  "prompt": "कक्षा 10 की विज्ञान परीक्षा की तैयारी के लिए एक क्विज़ ऐप बनाओ। इसमें 10 बहुविकल्पीय प्रश्न हों, हर प्रश्न के लिए टाइमर हो, अंत में स्कोर दिखे और सही उत्तर समझाए जाएं।",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "ar-quiz",
+  "lang": "ar",
+  "archetype": "quiz",
+  "source": "pilot",
+  "prompt": "اصنع تطبيق اختبارات لمراجعة امتحان الرياضيات للصف الثالث الثانوي. يحتوي على ١٠ أسئلة اختيار من متعدد، ومؤقت، وعرض النتيجة النهائية مع شرح الإجابات الصحيحة.",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "tr-quiz",
+  "lang": "tr",
+  "archetype": "quiz",
+  "source": "new",
+  "prompt": "YKS coğrafya sınavına hazırlanmak için bir quiz uygulaması yap. 10 çoktan seçmeli soru, süre sayacı, sonunda puan ve doğru cevapların açıklaması olsun.",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "en-todo",
+  "lang": "en",
+  "archetype": "todo",
+  "source": "pilot",
+  "prompt": "Build a daily to-do list app with categories (work, home, study), due dates, reminders, mark as done, delete, and a progress bar.",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "es-todo",
+  "lang": "es",
+  "archetype": "todo",
+  "source": "pilot",
+  "prompt": "Hazme una app de lista de tareas para organizar mi día. Quiero categorías (trabajo, casa, estudio), fechas límite, recordatorios, poder marcar tareas como hechas, borrarlas y ver una barra de progreso.",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "pt-todo",
+  "lang": "pt-BR",
+  "archetype": "todo",
+  "source": "pilot",
+  "prompt": "Faça um app de lista de tarefas para o meu dia a dia, com categorias (trabalho, casa, estudos), data de vencimento, lembretes, marcar como concluída, excluir e uma barra de progresso.",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "hi-todo",
+  "lang": "hi",
+  "archetype": "todo",
+  "source": "new",
+  "prompt": "मेरे रोज़ के कामों के लिए एक टू-डू लिस्ट ऐप बनाओ। इसमें श्रेणियाँ (काम, घर, पढ़ाई), आख़िरी तारीख़, काम पूरा होने का निशान, हटाने का बटन और प्रगति बार हो।",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "ar-todo",
+  "lang": "ar",
+  "archetype": "todo",
+  "source": "new",
+  "prompt": "اصنع تطبيق قائمة مهام يومية مع تصنيفات (عمل، منزل، دراسة)، وتواريخ استحقاق، وتحديد المهمة كمنجزة، وحذفها، وشريط تقدم.",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "tr-todo",
+  "lang": "tr",
+  "archetype": "todo",
+  "source": "pilot",
+  "prompt": "Günlük işlerimi düzenlemek için bir yapılacaklar listesi uygulaması yap. Kategoriler (iş, ev, okul), son tarih, hatırlatıcı, tamamlandı olarak işaretleme, silme ve ilerleme çubuğu olsun.",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "en-school",
+  "lang": "en",
+  "archetype": "school",
+  "source": "new",
+  "prompt": "Build an app for my school robotics club: member list, weekly meeting schedule, announcements from the teacher, and an attendance sheet for each meeting.",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "es-school",
+  "lang": "es",
+  "archetype": "school",
+  "source": "new",
+  "prompt": "Crea una app para el club de robótica de mi colegio: lista de miembros, horario de reuniones semanales, avisos del profesor y una hoja de asistencia para cada reunión.",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "pt-school",
+  "lang": "pt-BR",
+  "archetype": "school",
+  "source": "new",
+  "prompt": "Crie um app para o grêmio estudantil da minha escola: lista de membros, calendário de reuniões, avisos da direção e lista de presença de cada reunião.",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "hi-school",
+  "lang": "hi",
+  "archetype": "school",
+  "source": "new",
+  "prompt": "मेरे स्कूल के रोबोटिक्स क्लब के लिए एक ऐप बनाओ: सदस्यों की सूची, हफ़्ते की मीटिंग का समय, शिक्षक की घोषणाएँ और हर मीटिंग की हाज़िरी शीट।",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "ar-school",
+  "lang": "ar",
+  "archetype": "school",
+  "source": "new",
+  "prompt": "اصنع تطبيقًا لنادي الروبوتات في مدرستي: قائمة الأعضاء، وجدول الاجتماعات الأسبوعية، وإعلانات المعلم، وكشف حضور لكل اجتماع.",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "tr-school",
+  "lang": "tr",
+  "archetype": "school",
+  "source": "new",
+  "prompt": "Okulumun robotik kulübü için bir uygulama yap: üye listesi, haftalık toplantı programı, öğretmenin duyuruları ve her toplantı için yoklama listesi.",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "en-tracker",
+  "lang": "en",
+  "archetype": "tracker",
+  "source": "new",
+  "prompt": "Build a grocery price tracker: I add items with the price in different shops, it shows the cheapest shop, a price history chart, and marks items whose price dropped. Prices in US dollars.",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "es-tracker",
+  "lang": "es",
+  "archetype": "tracker",
+  "source": "new",
+  "prompt": "Crea un comparador de precios del supermercado: agrego productos con su precio en distintas tiendas, muestra la tienda más barata, un gráfico del historial de precios y marca los productos que bajaron de precio. Precios en pesos mexicanos.",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "pt-tracker",
+  "lang": "pt-BR",
+  "archetype": "tracker",
+  "source": "new",
+  "prompt": "Crie um app para acompanhar preços do mercado: adiciono produtos com o preço em várias lojas, mostra a loja mais barata, um gráfico do histórico de preços e marca os produtos que baixaram de preço. Preços em reais.",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "hi-tracker",
+  "lang": "hi",
+  "archetype": "tracker",
+  "source": "new",
+  "prompt": "राशन के दामों को ट्रैक करने वाला ऐप बनाओ: अलग-अलग दुकानों में सामान का दाम (रुपये में) जोड़ सकूँ, सबसे सस्ती दुकान दिखे, दामों के इतिहास का चार्ट हो और जिन चीज़ों का दाम घटा हो उन पर निशान लगे।",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "ar-tracker",
+  "lang": "ar",
+  "archetype": "tracker",
+  "source": "new",
+  "prompt": "اصنع تطبيقًا لتتبع أسعار البقالة: أضيف منتجات بأسعارها في متاجر مختلفة، ويعرض أرخص متجر، ورسمًا بيانيًا لتاريخ الأسعار، ويضع علامة على المنتجات التي انخفض سعرها. الأسعار بالريال السعودي.",
+  "expect": {
+   "whatsapp": false
+  }
+ },
+ {
+  "id": "tr-tracker",
+  "lang": "tr",
+  "archetype": "tracker",
+  "source": "new",
+  "prompt": "Market fiyatlarını takip eden bir uygulama yap: ürünleri farklı mağazalardaki fiyatlarıyla ekleyebileyim, en ucuz mağazayı göstersin, fiyat geçmişi grafiği olsun ve fiyatı düşen ürünleri işaretlesin. Fiyatlar TL cinsinden.",
+  "expect": {
+   "whatsapp": false
+  }
+ }
+]
