@@ -181,3 +181,54 @@ test('when unsure (a digits-only string with no phone name) the repair leaves it
     assert.equal(repaired(code, ''), page(code));
     assert.match(adv(code, '', '').join(' '), /literal phone number/);
 });
+
+// ---- second review of PR 172 ----
+test('an invented number under an order/account/contact key that is also named like a phone is advised and emptied', () => {
+    for (const key of ['orderWhatsapp', 'orderPhone', 'ORDER_PHONE_NUMBER', 'whatsappOrderNumber', 'accountPhone', 'contactCode', 'shopContact']) {
+        const code = `const ${key} = '15551234567'; ${WA}`;
+        assert.match(adv(code, '', '').join(' '), /literal phone number/, key);
+        assert.ok(!repaired(code, '').includes('15551234567'), key);
+    }
+    // minified, unsure names: still reported
+    for (const code of ["var helpline='18005551234';" + WA, "var S={number:'15551234567'};" + WA, "var a=['15551234567'];" + 'x'.repeat(500) + ' ' + WA]) {
+        assert.match(adv(code, '', '').join(' '), /literal phone number/, code.slice(0, 40));
+    }
+});
+
+test('keys that are not phones stay untouched: ids, order and account numbers, codes, barcodes, timestamps', () => {
+    const keys = ['orderId', 'orderNumber', 'accountId', 'accountNumber', 'code', 'sku', 'barcode', 'ean', 'isbn', 'trackingNumber', 'contactedAt', 'whatsappLastSeen', 'phoneUpdatedAt', 'createdTs'];
+    for (const key of keys) {
+        const code = `const ${key} = '1732800000000'; const ${key}2 = '20261128123456'; ${WA}`;
+        assert.equal(repaired(code, ''), page(code), key);
+        assert.ok(!adv(code, '', '').join(' ').includes('literal phone number'), key);
+    }
+    const n = "const orderId = '15551234567'; const accountId = '15551234568'; " + WA;
+    assert.equal(repaired(n, ''), page(n));
+});
+
+test('a number the request gave is kept when the app writes the canonical wa.me form (Mexico 521, Argentina 549, vanity letters)', () => {
+    const cases = [
+        ['+52 1 55 1234 5678', '525512345678'], ['55 1234 5678', '5215512345678'], ['+54 9 11 1234-5678', '541112345678'], ['011 1234-5678', '5491112345678'],
+        ['call 1-800-FLOWERS today', '18003569377'], ['(800) FLOWERS', '8003569377'],
+    ];
+    for (const [typed, app] of cases) {
+        const code = `const whatsappNumber = '${app}'; ${WA}`;
+        const prompt = `my whatsapp is ${typed}`;
+        assert.ok(!adv(code, '', prompt).join(' ').includes('literal phone number'), typed);
+        assert.ok(repaired(code, prompt).includes(app), typed);
+    }
+});
+
+test('a number that looks like the given one but differs in its country code is kept and reported, never emptied', () => {
+    const code = `const whatsappNumber = '9719876543210'; ${WA}`;
+    const prompt = 'my whatsapp is +91 98765 43210';
+    assert.ok(repaired(code, prompt).includes('9719876543210'));
+    assert.match(adv(code, '', prompt).join(' '), /does not match|differs/i);
+});
+
+test('a 13-digit epoch or a 14-digit timestamp is never emptied, whatever the key', () => {
+    for (const key of ['contactedAt', 'whatsappTime', 'x', 'phoneTimestamp']) {
+        const code = `const ${key} = '1732800000000'; const t${key} = '20261128123456'; ${WA}`;
+        assert.equal(repaired(code, ''), page(code), key);
+    }
+});

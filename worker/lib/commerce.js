@@ -26,23 +26,46 @@ export function foldDigits(text) {
     });
 }
 
+const KEYPAD = { a: 2, b: 2, c: 2, d: 3, e: 3, f: 3, g: 4, h: 4, i: 4, j: 5, k: 5, l: 5, m: 6, n: 6, o: 6, p: 7, q: 7, r: 7, s: 7, t: 8, u: 8, v: 8, w: 9, x: 9, y: 9, z: 9 };
+/** "1-800-FLOWERS" is the number 18003569377: letters after a dashed or bracketed digit group are keypad letters. */
+const vanityToDigits = (text) => text.replace(/(\+?\d[\d\s().-]*?[-)])\s?([A-Za-z]{3,10}(?:-[A-Za-z]{2,6})?)\b/g, (m, head, letters) => head + letters.replace(/-/g, '').toLowerCase().replace(/[a-z]/g, (c) => KEYPAD[c]));
+
 /** Every digit sequence of 7 or more that the creator typed in the request, with digits of any script folded to ASCII. */
 export function promptNumbers(prompt) {
-    const folded = foldDigits(prompt).replace(/\(\s*0\s*\)/g, ''); // "+44 (0)7123 ..." is written 447123 ... in the international form
+    const folded = vanityToDigits(foldDigits(prompt).replace(/\(\s*0\s*\)/g, '')); // "+44 (0)7123 ..." is written 447123 ... in the international form
     return (folded.match(/\+?\d[\d\s().-]{5,}\d/g) || []).map((m) => m.replace(/\D/g, '')).filter((d) => d.length >= 7);
 }
 const noZeros = (d) => d.replace(/^0+/, ''); // trunk zero (0300 ..., 07123 ...) and the 00 international prefix
-/** True when the app's number is one the request gave, in local or international form (compared without leading zeros). */
-const inPrompt = (digits, known) => {
+/** One canonical form per number: no trunk/international zeros, and the mobile markers wa.me never needs (Mexico 52 1 ..., Argentina 54 9 ...). */
+function canon(digits) {
     const d = noZeros(digits);
-    return d.length >= 7 && known.some((raw) => { const k = noZeros(raw); return k.length >= 7 && (k.endsWith(d) || d.endsWith(k) || k.includes(d)); });
-};
+    if (/^521\d{10}$/.test(d)) return `52${d.slice(3)}`;
+    if (/^549\d{10}$/.test(d)) return `54${d.slice(3)}`;
+    return d;
+}
+/**
+ * How a number in the app relates to the numbers the request gave: 'same' (one is the other, in local or international form),
+ * 'maybe' (the last 7 digits agree but the rest does not: a different country code or a typo, so unsure) or 'no'.
+ */
+function relation(digits, known) {
+    const d = canon(digits);
+    let maybe = false;
+    for (const raw of known) {
+        const k = canon(raw);
+        if (d.length >= 7 && k.length >= 7 && (k.endsWith(d) || d.endsWith(k) || k.includes(d))) return 'same';
+        if (d.length >= 9 && k.length >= 9 && d.slice(-7) === k.slice(-7)) maybe = true;
+    }
+    return maybe ? 'maybe' : 'no';
+}
 
 // A quoted digit string is only a phone number when it is named like one. Dates, ISBNs, barcodes, SKUs and order numbers also have 8 to 15 digits.
 const DATE_SHAPE = /^(?:\d{4}[-/. ]\d{1,2}[-/. ]\d{1,2}|\d{1,2}[-/. ]\d{1,2}[-/. ]\d{4})$/;
 const ISBN_SHAPE = /^97[89][\d -]{9,}$/;
 const NON_PHONE_KEY = /order|invoice|barcode|sku|isbn|gtin|serial|tracking|timestamp|account|iban|receipt|ticket|licen|version|price|amount|total|created|updated|\b(?:id|ean|upc|ref|date|time|code|zip|postal|card|pin)\b/i;
-const PHONE_KEY = /phone|whats|\bwa\b|\btel\b|telefon|mobile|\bcell|celular|\bhp\b|\bsms\b|dial|\bcall\b|contact/i;
+const PHONE_KEY = /phone|whats|\bwa\b|\btel\b|telefon|mobile|\bcell|celular|\bhp\b|\bsms\b|dial|\bcall\b|contact|helpline|hotline/i;
+// a name that says "when", not "who": a number under it is a time stamp, even if it also says contact/phone ("contactedAt")
+const TIME_KEY = /\b(?:at|time|date|stamp|timestamp|ts|epoch|created|updated|expires?|until|since|seen)\b|timestamp|epoch/i;
+const EPOCH_SHAPE = /^(?:1[5-9]\d{11}|20\d{12})$/; // 13-digit epoch milliseconds, 14-digit YYYYMMDDHHMMSS
 const NUMBER_KEY = /number|n[uú]mero|numara|nomor/i;
 /** The name an assigned string literal is stored under (`shopPhone = '...'`, `{ whatsapp: '...' }`, `data-phone="..."`), or ''. */
 function keyBefore(text, index) {
@@ -64,16 +87,20 @@ function literalNumbers(text, file, hasWa) {
         if (digits.length < 8 || digits.length > 15) continue;
         if (!hasWa) continue;
         if (DATE_SHAPE.test(m[2].trim()) || ISBN_SHAPE.test(m[2].trim())) continue;
+        if (EPOCH_SHAPE.test(digits) && !/\D/.test(m[2])) continue;
         const key = keyBefore(clean, m.index);
-        if (NON_PHONE_KEY.test(key)) continue;
+        if (TIME_KEY.test(key)) continue;
+        const phoneKey = PHONE_KEY.test(key);
+        // a phone-like word in the name wins over order/account/code words ("orderWhatsapp", "accountPhone"): the number is a phone number
+        if (!phoneKey && NON_PHONE_KEY.test(key)) continue;
         // sure = named like a phone, or written with a leading + (a date or code never is): the repair may empty it.
-        const sure = PHONE_KEY.test(key) || (NUMBER_KEY.test(key) && OWNER_WORD.test(key)) || m[2].startsWith('+');
-        if (!sure) {
-            // unsure: the check may report it (a short line that talks about phones), the repair leaves it alone
+        const sure = phoneKey || (NUMBER_KEY.test(key) && OWNER_WORD.test(key)) || m[2].startsWith('+');
+        if (!sure && !NUMBER_KEY.test(key)) {
+            // unsure: the check reports it (the line talks about phones, or the line is minified and nothing can be told), the repair leaves it alone.
             const lineStart = clean.lastIndexOf('\n', m.index) + 1;
             const lineEnd = clean.indexOf('\n', m.index);
             const line = clean.slice(lineStart, lineEnd < 0 ? undefined : lineEnd);
-            if (line.length > 400 || !PHONE_LINE.test(line)) continue;
+            if (line.length <= 400 && !PHONE_LINE.test(line)) continue;
         }
         out.push({ file, index: m.index, raw: m[0], quote: m[1], digits, kind: 'string', sure });
     }
@@ -144,9 +171,14 @@ export function commerceAdvisories(files, { prompt = '' } = {}) {
     const out = [];
     const hasWa = links.length > 0;
 
-    const literals = srcs.flatMap(([p, c]) => literalNumbers(c, p, hasWa)).filter((l) => !inPrompt(l.digits, known));
+    const found = srcs.flatMap(([p, c]) => literalNumbers(c, p, hasWa));
+    const literals = found.filter((l) => relation(l.digits, known) === 'no');
+    const lookAlikes = found.filter((l) => relation(l.digits, known) === 'maybe');
     if (literals.length) {
         out.push(`The app contains a literal phone number (${literals.length} place${literals.length > 1 ? 's' : ''}) that the request did not give. A made-up number sends orders to a stranger. Remove every phone number literal: keep the owner's number in one editable settings block (const OWNER_SETTINGS = { whatsappNumber: '' }) that is empty unless the request states the number.`);
+    }
+    if (lookAlikes.length) {
+        out.push(`A phone number in the app (${lookAlikes.length} place${lookAlikes.length > 1 ? 's' : ''}) ends like the number in the request but differs from it (country code or a digit). Use exactly the number from the request, written the way WhatsApp links need it (country code first, no + or spaces).`);
     }
     if (!hasWa) return out;
 
@@ -183,7 +215,7 @@ export function repairPlaceholderPhones(files, { prompt = '' } = {}) {
     const out = { ...files };
     for (const [file, text] of srcs) {
         let fixed = text;
-        for (const l of literalNumbers(text, file, hasWa).filter((x) => x.sure && !inPrompt(x.digits, known)).sort((a, b) => b.index - a.index)) {
+        for (const l of literalNumbers(text, file, hasWa).filter((x) => x.sure && relation(x.digits, known) === 'no').sort((a, b) => b.index - a.index)) {
             // positions come from a copy with the same length (field hints blanked), so they are valid here; replacing from the end keeps them valid
             const at = l.index;
             if (!fixed.startsWith(l.raw, at)) continue;
