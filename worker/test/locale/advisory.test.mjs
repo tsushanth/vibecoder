@@ -80,13 +80,14 @@ test('a second draft with MORE advisories is dropped, the first is kept, and the
     assert.equal(r.attempts.at(-1).advisories, 1);
 });
 
-test('a second draft with fewer or equal advisories is used', async () => {
+test('a second draft with fewer advisories is used; on a tie the first draft is kept (a full rewrite for no gain)', async () => {
     const fewer = await generateApp({ ...base, llm: fakeLlm([block('index.html', HTML + '<!--adv--><!--adv-->'), block('index.html', HTML + '<!--adv-->')]), check: countingCheck });
     assert.match(fewer.files['index.html'], /<!--adv-->$/);
     assert.equal(fewer.attempts.at(-1).advisoryPass, 'kept_second');
-    const equalDraft = HTML + '<!--adv--><!--x-->';
-    const equal = await generateApp({ ...base, llm: fakeLlm([block('index.html', HTML + '<!--adv-->'), block('index.html', equalDraft)]), check: countingCheck });
-    assert.equal(equal.files['index.html'], equalDraft);
+    const firstDraft = HTML + '<!--adv-->';
+    const tie = await generateApp({ ...base, llm: fakeLlm([block('index.html', firstDraft), block('index.html', HTML + '<!--adv--><!--x-->')]), check: countingCheck });
+    assert.equal(tie.files['index.html'], firstDraft);
+    assert.equal(tie.attempts.at(-1).advisoryPass, 'kept_first');
 });
 
 test('a hard-check fix pass and an advisory pass are told apart in the attempts', async () => {

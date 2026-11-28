@@ -103,8 +103,8 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
                 const again = await llm.chat({ model, messages, deadline });
                 costUsd += again.costUsd || 0;
                 const next = await evaluate({ text: again.text, kind, existing, check, scan });
-                // the pass asks for a full rewrite, which can lose features or add problems: keep it only when it is no worse than the first draft
-                const better = next.ok && (next.advisories?.length || 0) <= draft.advisories.length;
+                // the pass asks for a full rewrite, which can lose features or add problems: keep it only when it has fewer advisories than the first draft (on a tie the first draft stays: no gain, and a rewrite can lose features)
+                const better = next.ok && (next.advisories?.length || 0) < draft.advisories.length;
                 outcome = better ? next : draft;
                 advisoryPass = better ? 'kept_second' : 'kept_first';
             } catch {
