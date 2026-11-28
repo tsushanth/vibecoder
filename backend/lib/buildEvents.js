@@ -20,7 +20,7 @@ function prune(map, ttlMs, now) {
  */
 export function createBuildEvents({ emit, getClient = () => null, now = Date.now }) {
     const starts = new Map();   // projectId -> { at, userId, kind }
-    const plans = new Map();    // userId -> time of the last /plan call
+    const plans = new Map();    // userId -> { at: time of the last /plan call, version: the plan prompt version it used }
     const logins = new Map();   // userId -> time of the last login event
 
     /** Records that a build started and emits build_started. `prompt` is used only for its length. */
@@ -32,18 +32,19 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
                 source, build_kind: kind,
                 prompt_length_bucket: promptLengthBucket(typeof prompt === 'string' ? prompt.length : NaN),
                 plan_step_skipped: kind === 'new' ? planSkipped(userId, t) : undefined,
+                plan_version: kind === 'new' && !planSkipped(userId, t) ? plans.get(userId).version : undefined,
             } });
         } catch { /* never break a build */ }
     }
-    const planSkipped = (userId, t) => !(userId && plans.has(userId) && t - plans.get(userId) < PLAN_WINDOW_MS);
+    const planSkipped = (userId, t) => !(userId && plans.has(userId) && t - plans.get(userId).at < PLAN_WINDOW_MS);
 
     /** Called by POST /plan: the person saw the plan step (even if they then built something else). */
-    function planRequested(userId) {
+    function planRequested(userId, version) {
         try {
             if (typeof userId !== 'string' || !userId) return;
             const t = now();
-            if (plans.size >= MAX_ENTRIES) { for (const [k, v] of plans) { if (t - v > PLAN_WINDOW_MS) plans.delete(k); } while (plans.size >= MAX_ENTRIES) plans.delete(plans.keys().next().value); }
-            plans.set(userId, t);
+            if (plans.size >= MAX_ENTRIES) { for (const [k, v] of plans) { if (t - v.at > PLAN_WINDOW_MS) plans.delete(k); } while (plans.size >= MAX_ENTRIES) plans.delete(plans.keys().next().value); }
+            plans.set(userId, { at: t, version });
         } catch { /* ignore */ }
     }
 

@@ -78,6 +78,7 @@ const PROP_VALIDATORS = Object.freeze({
     error_code: oneOf(ERROR_CODES),
     source: oneOf(SOURCES),
     plan_step_skipped: bool,
+    plan_version: oneOf(['v1', 'v2']), // which /plan prompt the person saw, to compare builds across plan versions
     prompt_length_bucket: oneOf(PROMPT_LENGTH_BUCKETS),
     build_kind: oneOf(BUILD_KINDS),
     reason: oneOf(Object.keys(REFUSAL_REASONS)),

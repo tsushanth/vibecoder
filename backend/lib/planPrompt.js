@@ -24,13 +24,19 @@ function bucket(key) {
     return h % 100;
 }
 
-/** v2 for the configured share of users (same user, same prompt version), v1 otherwise. */
-export function planSystemFor({ percent = planPercent(), key = '', rand = Math.random } = {}) {
+// Why the key is the user id and not the project id (the worker's locale canary groups by project id): /plan runs BEFORE the project
+// exists, so there is no project id to group by. The plan version is therefore recorded on the build_started event (plan_version) of
+// the same user, which is how plan and build results are joined; the two shares are independent, so the plan v2 users are an
+// even mix of locale-on and locale-off builds.
+/** 'v2' for the configured share of users (same user, same prompt version), 'v1' otherwise. */
+export function planVersionFor({ percent = planPercent(), key = '', rand = Math.random } = {}) {
     const p = planPercent(percent);
-    if (p <= 0) return PLAN_SYSTEM_V1;
-    if (p >= 100) return PLAN_SYSTEM_V2;
-    return (key ? bucket(key) : rand() * 100) < p ? PLAN_SYSTEM_V2 : PLAN_SYSTEM_V1;
+    if (p <= 0) return 'v1';
+    if (p >= 100) return 'v2';
+    return (key ? bucket(key) : rand() * 100) < p ? 'v2' : 'v1';
 }
+
+export const planSystemFor = (opts) => (planVersionFor(opts) === 'v2' ? PLAN_SYSTEM_V2 : PLAN_SYSTEM_V1);
 
 // Wording of features this platform cannot deliver as stated. A feature that says it shows or copies a key, or is a link, is fine.
 const UNDELIVERABLE = [
@@ -47,4 +53,9 @@ export function undeliverableFeatures(plan) {
     const out = [];
     for (const f of items) for (const [re, why] of UNDELIVERABLE) if (re.test(f)) { out.push(`${why}: ${f.slice(0, 80)}`); break; }
     return out;
+}
+
+/** The kinds of undeliverable feature in a plan ("push notifications", ...), one entry per feature and never the plan's own text. */
+export function undeliverableKinds(plan) {
+    return undeliverableFeatures(plan).map((f) => f.split(':')[0]);
 }

@@ -37,7 +37,7 @@ import { guardGenerate } from '../lib/generateAuth.js';
 import { removeSites, disableSiteApps, projectSiteSubdomains } from '../lib/siteRemoval.js';
 import { looksLikePastedCode } from '../lib/promptGuard.js';
 import { deriveTitle, readyTitlePatchFromBundle, titleFromBundle } from '../lib/projectTitle.js';
-import { planSystemFor } from '../lib/planPrompt.js';
+import { planVersionFor, PLAN_SYSTEM_V1, PLAN_SYSTEM_V2, undeliverableKinds } from '../lib/planPrompt.js';
 import { publicCreatorName, withPublicCreator } from '../lib/creatorHandle.js';
 import { parsePatchBody } from '../lib/projectPatch.js';
 import { logFirstBuildStarted } from '../lib/funnel.js';
@@ -1570,7 +1570,9 @@ router.post('/plan', async (req, res) => {
             return res.status(429).json({ error: 'Too many plan requests. Try again later.' });
         }
 
-        buildEvents.planRequested(userId); // so the next build knows the plan step was not skipped
+        // v1 unless PLAN_PROMPT_V2_PERCENT is set; grouped by user (or IP): there is no project id yet when the plan is asked for
+        const planVersion = planVersionFor({ key: (typeof userId === 'string' && userId) ? userId : req.ip });
+        buildEvents.planRequested(userId, planVersion); // so the next build knows the plan step was not skipped, and which plan version it followed
         const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
         if (!ANTHROPIC_API_KEY) {
             reportFailure('plan:config', new Error('ANTHROPIC_API_KEY is not set'));
@@ -1592,7 +1594,7 @@ router.post('/plan', async (req, res) => {
                     body: JSON.stringify({
                         model: 'claude-haiku-4-5-20251001',
                         max_tokens: 600, // was 400; truncation is a suspected (unproven) cause of "Plan failed validation"
-                        system: planSystemFor({ key: (typeof userId === 'string' && userId) ? userId : req.ip }), // v1 unless PLAN_PROMPT_V2_PERCENT is set
+                        system: planVersion === 'v2' ? PLAN_SYSTEM_V2 : PLAN_SYSTEM_V1,
                         // redacted copy: a pasted credential must never reach the model provider (storage happens on /generate)
                         messages: [{ role: 'user', content: redactForLog(prompt).trim() }]
                     }),
@@ -1619,6 +1621,8 @@ router.post('/plan', async (req, res) => {
             res.locals.failureReported = true; // serverErrorReport must not report this same 503 again
             return res.status(503).json({ error: 'Planning is temporarily unavailable. You can still build directly.' });
         }
+        // measurement only: how often each plan version promises something the platform cannot deliver (kinds, never the plan's text)
+        console.log(`[plan] version=${planVersion} undeliverable=${JSON.stringify(undeliverableKinds(plan))}`);
         res.json({ success: true, plan });
     } catch (error) {
         console.error('[plan] Error:', error.message);

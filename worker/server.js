@@ -21,7 +21,7 @@ import { OpenRouterClient } from './lib/llm.js';
 import { generateApp } from './lib/generate.js';
 import { fullChecks } from './lib/browsercheck.js';
 import { readProject, writeFiles } from './lib/files.js';
-import { makeOutcomeLogger } from './lib/outcome.js';
+import { makeOutcomeLogger, outcomeMeta } from './lib/outcome.js';
 import { scrubSecrets } from './lib/scrub.js';
 import { loadVibeSdk, injectSdk, withVibeRules } from './lib/vibe.js';
 import { applyLocaleRules, localeRulesEnabled } from './lib/localeRules.js';
@@ -94,7 +94,7 @@ async function runDirect({ kind, prompt, projectDir, projectId }) {
 }
 
 // One outcome line per build, logged exactly once on every exit path (including the silent error paths).
-function makeOutcome(requestId, kind, direct) {
+function makeOutcome(requestId, kind, direct, { projectId, prompt } = {}) {
     const t0 = Date.now();
     const ctx = { run: null, delivered: false, done: false };
     ctx.finish = () => {
@@ -108,7 +108,7 @@ function makeOutcome(requestId, kind, direct) {
         else if (r?.error === 'Timeout') result = 'timeout';
         else if (r && !r.success) result = 'cli_no_app';
         else result = 'provider_error';
-        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, locale: r?.locale === true ? true : undefined, latencyMs: Date.now() - t0 });
+        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, ...outcomeMeta({ direct, projectId, prompt, run: r }), latencyMs: Date.now() - t0 });
     };
     return ctx;
 }
@@ -501,7 +501,7 @@ app.post('/generate', authMiddleware, async (req, res) => {
     const releaseSlot = slots.acquire();
     const startTime = Date.now();
     const requestId = `app-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
-    const outcome = makeOutcome(requestId, 'generate', direct);
+    const outcome = makeOutcome(requestId, 'generate', direct, { projectId, prompt });
     let projectDir = null;
 
     // Fire-and-forget mode — respond immediately, POST result to callbackUrl when done
@@ -642,7 +642,7 @@ app.post('/customize', authMiddleware, async (req, res) => {
     const releaseSlot = slots.acquire();
     const startTime = Date.now();
     const requestId = `cust-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
-    const outcome = makeOutcome(requestId, 'customize', direct);
+    const outcome = makeOutcome(requestId, 'customize', direct, { projectId: req.body.projectId, prompt: customizeDescription });
     let projectDir = null;
 
     const isSSE = stream === true;
@@ -828,7 +828,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
     const releaseSlot = slots.acquire();
     const startTime = Date.now();
     const requestId = `tweak-${(projectId || 'x').substring(0, 8)}-${Date.now()}`;
-    const outcome = makeOutcome(requestId, 'tweak', direct);
+    const outcome = makeOutcome(requestId, 'tweak', direct, { projectId, prompt: tweakDescription });
     let projectDir = null;
 
     const isSSE = stream === true;
