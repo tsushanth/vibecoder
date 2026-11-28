@@ -8,6 +8,7 @@ import com.kreativekoala.vibecoder.data.model.SseEvent
 import com.kreativekoala.vibecoder.BuildConfig
 import com.kreativekoala.vibecoder.R
 import com.kreativekoala.vibecoder.util.Constants
+import com.kreativekoala.vibecoder.util.ServerErrorText
 import com.kreativekoala.vibecoder.util.appString
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -91,7 +92,7 @@ class SseStreamReader @Inject constructor(
             if (!response.isSuccessful) {
                 val errorBody = response.body?.string() ?: "Unknown error"
                 Log.e("SSE", "HTTP error ${response.code}: $errorBody")
-                trySend(SseEvent.Error(SseHttpErrors.message(response.code, errorBody, appContext.appString(R.string.err_rate_limit))))
+                trySend(SseEvent.Error(ServerErrorText.fromHttp(appContext, response.code, errorBody)))
                 close()
                 return@callbackFlow
             }
@@ -145,7 +146,7 @@ class SseStreamReader @Inject constructor(
         } catch (e: Exception) {
             Log.e("SSE", "Stream error: ${e.message}", e)
             if (!call.isCanceled()) {
-                trySend(SseEvent.Error(e.message ?: appContext.appString(R.string.err_stream_error)))
+                trySend(SseEvent.Error(ServerErrorText.fromException(appContext, e)))
             }
         }
 
@@ -163,14 +164,15 @@ class SseStreamReader @Inject constructor(
                 "status" -> gson.fromJson(json, SseEvent.Status::class.java)
                 "result" -> gson.fromJson(json, SseEvent.Result::class.java)
                 "error" -> SseEvent.Error(
-                    obj.get("error")?.asString ?: appContext.appString(R.string.err_unknown)
+                    obj.get("error")?.asString?.let { ServerErrorText.fromMessage(appContext, it, obj.get("code")?.takeIf { c -> c.isJsonPrimitive }?.asString) }
+                        ?: appContext.appString(R.string.err_unknown)
                 )
                 else -> {
                     when {
                         obj.has("bundle") -> gson.fromJson(json, SseEvent.Result::class.java)
                         obj.has("phase") || obj.has("progressPercent") || obj.has("progress_percent") || obj.has("message") ->
                             gson.fromJson(json, SseEvent.Status::class.java)
-                        obj.has("error") -> SseEvent.Error(obj.get("error").asString)
+                        obj.has("error") -> SseEvent.Error(ServerErrorText.fromMessage(appContext, obj.get("error").asString, obj.get("code")?.takeIf { c -> c.isJsonPrimitive }?.asString))
                         else -> {
                             Log.w("SSE", "Unknown event type: $type, keys: ${obj.keySet()}")
                             null

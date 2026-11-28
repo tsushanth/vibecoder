@@ -528,4 +528,13 @@
     <string name="visits_card_week">Lawatan dalam 7 hari: %1$d</string>
     <string name="visits_summary">Lawatan: %1$d hari ini, %2$d dalam 7 hari, jumlah %3$d</string>
     <string name="visits_hint">Dikira sejak %1$s. Bot tidak dikira, begitu juga lawatan anda sendiri apabila membuka aplikasi dari sini.</string>
+
+    <!-- Server error texts added 2026-11-28 (machine translated, needs native review) -->
+    <string name="err_fair_use_daily">Anda telah mencapai had penggunaan yang adil hari ini. Sila cuba semula esok.</string>
+    <string name="err_fair_use_tweaks">Anda telah mencapai had penggunaan yang adil sebanyak %1$d perubahan pada projek ini. Mulakan projek baru untuk terus membina.</string>
+    <string name="err_offline">Tidak dapat mencapai VibeBuild. Semak sambungan internet anda dan cuba semula.</string>
+    <string name="err_build_timeout">Ini mengambil terlalu lama. Cuba idea yang lebih mudah atau cuba semula sebentar lagi.</string>
+    <string name="err_server_error">Ada yang tidak betul pada pihak kami. Sila cuba semula sebentar lagi.</string>
+    <string name="err_prompt_too_long">Penerangan anda terlalu panjang. Sila simpan di bawah %1$d aksara.</string>
+    <string name="err_plan_unavailable">Perancangan tidak tersedia buat sementara. Anda masih boleh membina apl anda secara langsung.</string>
 </resources>

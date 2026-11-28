@@ -481,4 +481,13 @@
     <string name="visits_card_week">Látogatások 7 nap alatt: %1$d</string>
     <string name="visits_summary">Látogatások: ma %1$d, 7 nap alatt %2$d, összesen %3$d</string>
     <string name="visits_hint">Számolás kezdete: %1$s. A botok nem számítanak bele, és a saját látogatásaid sem, ha innen nyitod meg az alkalmazásodat.</string>
+
+    <!-- Server error texts added 2026-11-28 (machine translated, needs native review) -->
+    <string name="err_fair_use_daily">Elérted a mai közvetlensége-korlátozást. Próbálkozz holnap újra.</string>
+    <string name="err_fair_use_tweaks">Elérted a méltányos felhasználás korlátját (%1$d módosítás ezen a projekten). Indíts egy új projektet a továbbépítéshez.</string>
+    <string name="err_offline">Nem sikerült elérni a VibeBuild-ot. Ellenőrizd az internetkapcsolatodat, és próbálkozz újra.</string>
+    <string name="err_build_timeout">Ez túl sokáig tart. Próbálj meg egy egyszerűbb ötletet, vagy próbálkozz később újra.</string>
+    <string name="err_server_error">Valami hiba történt az oldalunkon. Kérjük, próbálkozz később újra.</string>
+    <string name="err_prompt_too_long">A leírásod túl hosszú. Kérjük, tartsd %1$d karakter alatt.</string>
+    <string name="err_plan_unavailable">A tervezés ideiglenesen nem érhető el. Közvetlenül továbbra is felépítheted az alkalmazásodat.</string>
 </resources>

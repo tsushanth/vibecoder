@@ -481,4 +481,13 @@
     <string name="visits_card_week">Käynnit 7 päivässä: %1$d</string>
     <string name="visits_summary">Käynnit: %1$d tänään, %2$d 7 päivässä, %3$d yhteensä</string>
     <string name="visits_hint">Laskettu alkaen %1$s. Botteja ei lasketa, eikä omia käyntejäsi, kun avaat sovelluksesi täältä.</string>
+
+    <!-- Server error texts added 2026-11-28 (machine translated, needs native review) -->
+    <string name="err_fair_use_daily">Olet saavuttanut päivittäisen käyttörajan. Yritä uudelleen huomenna.</string>
+    <string name="err_fair_use_tweaks">Olet saavuttanut käyttörajan %1$d muutokselle tässä projektissa. Aloita uusi projekti jatkaaksesi rakentamista.</string>
+    <string name="err_offline">VibeBuildiin ei saatu yhteyttä. Tarkista internet-yhteytesi ja yritä uudelleen.</string>
+    <string name="err_build_timeout">Tämä kestää liian kauan. Yritä yksinkertaisempaa ideaa tai yritä uudelleen hetken kuluttua.</string>
+    <string name="err_server_error">Jotain meni pieleen puoleltamme. Yritä uudelleen hetken kuluttua.</string>
+    <string name="err_prompt_too_long">Kuvauksesi on liian pitkä. Pidä se alle %1$d merkkiä.</string>
+    <string name="err_plan_unavailable">Suunnittelu ei ole käytettävissä väliaikaisesti. Voit silti rakentaa sovelluksesi suoraan.</string>
 </resources>

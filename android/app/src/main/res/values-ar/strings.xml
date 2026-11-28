@@ -530,4 +530,13 @@
     <string name="visits_card_week">الزيارات خلال 7 أيام: %1$d</string>
     <string name="visits_summary">الزيارات: %1$d اليوم، %2$d خلال 7 أيام، %3$d إجمالاً</string>
     <string name="visits_hint">العدّ منذ %1$s. لا تُحتسب الروبوتات ولا زياراتك أنت عند فتح تطبيقك من هنا.</string>
+
+    <!-- Server error texts added 2026-11-28 (machine translated, needs native review) -->
+    <string name="err_fair_use_daily">لقد وصلت إلى حد الاستخدام العادل لليوم. يرجى المحاولة غدًا.</string>
+    <string name="err_fair_use_tweaks">لقد وصلت إلى حد الاستخدام العادل البالغ %1$d تعديل على هذا المشروع. ابدأ مشروعًا جديدًا للمتابعة.</string>
+    <string name="err_offline">تعذر الوصول إلى VibeBuild. تحقق من اتصالك بالإنترنت وحاول مجددًا.</string>
+    <string name="err_build_timeout">هذا يستغرق وقتًا طويلًا. جرب فكرة أبسط أو حاول مجددًا قريبًا.</string>
+    <string name="err_server_error">حدث خطأ من طرفنا. يرجى المحاولة مجددًا قريبًا.</string>
+    <string name="err_prompt_too_long">وصفك طويل جدًا. يرجى الحفاظ عليه أقل من %1$d حرف.</string>
+    <string name="err_plan_unavailable">التخطيط غير متاح مؤقتًا. يمكنك بناء تطبيقك مباشرة.</string>
 </resources>

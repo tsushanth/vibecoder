@@ -32,6 +32,7 @@ import { getSubscriptionStatus } from './services/subscriptionService.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { serverErrorReport } from './middleware/serverErrorReport.js';
 import { userRowMiddleware } from './lib/ensureUserRow.js';
+import { errorCodes } from './lib/errorCodes.js';
 import { buildInvariants } from './lib/buildInvariantsInstance.js';
 import { startInvariantSweep } from './lib/buildInvariants.js';
 import { buildFailureRate } from './lib/buildFailureRateInstance.js';
@@ -80,6 +81,9 @@ app.use((req, res, next) => {
         express.json({ limit: '50mb' })(req, res, next);
     }
 });
+
+// Every API error body carries a short `code` the apps translate (lib/errorCodes.js).
+app.use(errorCodes());
 
 // A signed-in write request creates the account's missing users row before the route needs it (every build references it).
 app.use(userRowMiddleware());

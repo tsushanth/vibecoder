@@ -528,4 +528,13 @@
     <string name="visits_card_week">การเข้าชมใน 7 วัน: %1$d</string>
     <string name="visits_summary">การเข้าชม: วันนี้ %1$d, ใน 7 วัน %2$d, ทั้งหมด %3$d</string>
     <string name="visits_hint">นับตั้งแต่ %1$s ไม่นับบอต และไม่นับการเข้าชมของคุณเองเมื่อเปิดแอปจากที่นี่</string>
+
+    <!-- Server error texts added 2026-11-28 (machine translated, needs native review) -->
+    <string name="err_fair_use_daily">คุณถึงขีดจำกัดการใช้ฟรีของวันนี้แล้ว กรุณาลองใหม่พรุ่งนี้</string>
+    <string name="err_fair_use_tweaks">คุณถึงขีดจำกัดการใช้ฟรี %1$d การเปลี่ยนแปลงในโครงการนี้แล้ว เริ่มโครงการใหม่เพื่อสร้างต่อไป</string>
+    <string name="err_offline">ไม่สามารถเชื่อมต่อกับ VibeBuild ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของคุณและลองใหม่</string>
+    <string name="err_build_timeout">ใช้เวลานานเกินไป ลองความคิดที่ง่ายกว่าหรือลองใหม่ในไม่ช่วงนี้</string>
+    <string name="err_server_error">มีข้อผิดพลาดจากฝั่งของเรา กรุณาลองใหม่ในไม่ช่วงนี้</string>
+    <string name="err_prompt_too_long">คำอธิบายของคุณยาวเกินไป กรุณาเก็บไว้ต่ำกว่า %1$d ตัวอักษร</string>
+    <string name="err_plan_unavailable">การวางแผนใช้งานไม่ได้ชั่วคราว คุณสามารถสร้างแอปของคุณได้โดยตรง</string>
 </resources>

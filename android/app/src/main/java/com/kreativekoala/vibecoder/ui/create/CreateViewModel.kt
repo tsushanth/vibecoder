@@ -1,5 +1,6 @@
 package com.kreativekoala.vibecoder.ui.create
 
+import com.kreativekoala.vibecoder.util.ServerErrorText
 import com.kreativekoala.vibecoder.util.ServerProgressText
 import com.kreativekoala.vibecoder.util.appString
 import android.content.Context
@@ -662,7 +663,7 @@ class CreateViewModel @Inject constructor(
                         }
                         when (p.status.lowercase()) {
                             "ready" -> { finishReady(projectId, null, null); return@launch }
-                            "failed" -> { failBuild(p.error ?: appContext.appString(R.string.err_build_failed)); return@launch }
+                            "failed" -> { failBuild(p.error?.let { ServerErrorText.fromMessage(appContext, it) } ?: appContext.appString(R.string.err_build_failed)); return@launch }
                         }
                     } else if (tick % 5 == 0) {
                         val project = projectRepository.getProject(projectId)

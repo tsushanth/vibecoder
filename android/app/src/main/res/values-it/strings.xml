@@ -530,4 +530,13 @@
     <string name="visits_card_week">Visite in 7 giorni: %1$d</string>
     <string name="visits_summary">Visite: %1$d oggi, %2$d in 7 giorni, %3$d in totale</string>
     <string name="visits_hint">Conteggio dal %1$s. Non contano i bot né le tue visite quando apri la tua app da qui.</string>
+
+    <!-- Server error texts added 2026-11-28 (machine translated, needs native review) -->
+    <string name="err_fair_use_daily">Hai raggiunto il limite di uso equo di oggi. Riprova domani.</string>
+    <string name="err_fair_use_tweaks">Hai raggiunto il limite di uso equo di %1$d modifiche su questo progetto. Inizia un nuovo progetto per continuare a costruire.</string>
+    <string name="err_offline">Impossibile raggiungere VibeBuild. Controlla la tua connessione Internet e riprova.</string>
+    <string name="err_build_timeout">Sta richiedendo troppo tempo. Prova un\'idea più semplice o riprova tra poco.</string>
+    <string name="err_server_error">Qualcosa è andato storto da parte nostra. Riprova tra poco.</string>
+    <string name="err_prompt_too_long">La tua descrizione è troppo lunga. Mantienila sotto %1$d caratteri.</string>
+    <string name="err_plan_unavailable">La pianificazione è temporaneamente non disponibile. Puoi comunque costruire direttamente la tua app.</string>
 </resources>

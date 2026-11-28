@@ -481,4 +481,13 @@
     <string name="visits_card_week">Návštěvy za 7 dní: %1$d</string>
     <string name="visits_summary">Návštěvy: %1$d dnes, %2$d za 7 dní, %3$d celkem</string>
     <string name="visits_hint">Počítá se od %1$s. Nezapočítávají se boti ani vaše vlastní návštěvy, když aplikaci otevřete odsud.</string>
+
+    <!-- Server error texts added 2026-11-28 (machine translated, needs native review) -->
+    <string name="err_fair_use_daily">Dosáhli jste limitu spravedlivého používání na dnes. Zkuste to zítra.</string>
+    <string name="err_fair_use_tweaks">Dosáhli jste limitu spravedlivého používání %1$d změn na tomto projektu. Začněte nový projekt a pokračujte.</string>
+    <string name="err_offline">Nepodařilo se dosáhnout VibeBuild. Zkontrolujte připojení k internetu a zkuste znovu.</string>
+    <string name="err_build_timeout">Trvá to příliš dlouho. Zkuste jednodušší nápad nebo zkuste znovu za chvíli.</string>
+    <string name="err_server_error">Na naší straně se něco pokazilo. Zkuste znovu za chvíli.</string>
+    <string name="err_prompt_too_long">Váš popis je příliš dlouhý. Ponechte ho pod %1$d znaky.</string>
+    <string name="err_plan_unavailable">Plánování je dočasně nedostupné. Můžete si přesto přímo vytvořit svou aplikaci.</string>
 </resources>
