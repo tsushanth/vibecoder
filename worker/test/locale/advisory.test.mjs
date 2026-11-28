@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { generateApp } from '../../lib/generate.js';
+import { staticChecks } from '../../lib/checks.js';
+
+const HTML = `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>t</title></head><body><button id="b">go</button><div id="out">${'x'.repeat(120)}</div><script>document.getElementById('b').onclick=()=>{document.getElementById('out').textContent='ok'}</script></body></html>`;
+const block = (p, c) => `<file path="${p}">\n${c}\n</file>`;
+const fakeLlm = (replies) => {
+    const calls = [];
+    return { calls, isOpen: () => false, async chat({ messages }) { calls.push(messages.map((m) => m.content)); return { text: replies[Math.min(calls.length - 1, replies.length - 1)], costUsd: 0 }; } };
+};
+const base = { prompt: 'p', models: ['m'], rules: 'r', maxFixPasses: 1 };
+
+test('without advisories nothing changes: one call', async () => {
+    const llm = fakeLlm([block('index.html', HTML)]);
+    const r = await generateApp({ ...base, llm });
+    assert.equal(r.ok, true);
+    assert.equal(llm.calls.length, 1);
+});
+
+test('an advisory buys one fix pass, and the fixed app is used when it still passes the hard checks', async () => {
+    const llm = fakeLlm([block('index.html', HTML), block('index.html', HTML + '<!--fixed-->')]);
+    const check = (files) => ({ ok: true, problems: [], advisories: /fixed/.test(files['index.html']) ? [] : ['owner number is missing'] });
+    const r = await generateApp({ ...base, llm, check });
+    assert.equal(r.ok, true);
+    assert.equal(llm.calls.length, 2);
+    assert.match(r.files['index.html'], /fixed/);
+    assert.match(llm.calls[1].at(-1), /owner number is missing/);
+});
+
+test('if the fix pass breaks a hard check, the first (working) draft is kept and the build still succeeds', async () => {
+    const llm = fakeLlm([block('index.html', HTML), block('index.html', '<p>broken</p>')]);
+    const check = (files) => (files['index.html'] === HTML ? { ok: true, problems: [], advisories: ['soft problem'] } : { ok: false, problems: ['no usable index.html'] });
+    const r = await generateApp({ ...base, llm, check });
+    assert.equal(r.ok, true);
+    assert.equal(r.files['index.html'], HTML);
+    assert.equal(llm.calls.length, 2);
+});
+
+test('if the fix pass call itself fails, the first draft is kept', async () => {
+    let n = 0;
+    const llm = { isOpen: () => false, async chat() { if (n++) throw new Error('provider down'); return { text: block('index.html', HTML), costUsd: 0 }; } };
+    const check = () => ({ ok: true, problems: [], advisories: ['soft problem'] });
+    const r = await generateApp({ ...base, llm, check });
+    assert.equal(r.ok, true);
+});
+
+test('advisories are not chased when the fix budget is zero', async () => {
+    const llm = fakeLlm([block('index.html', HTML)]);
+    const r = await generateApp({ ...base, llm, maxFixPasses: 0, check: () => ({ ok: true, problems: [], advisories: ['x'] }) });
+    assert.equal(r.ok, true);
+    assert.equal(llm.calls.length, 1);
+});
+
+test('repair runs on the final files only', async () => {
+    const llm = fakeLlm([block('index.html', HTML)]);
+    const r = await generateApp({ ...base, llm, repair: (files) => ({ ...files, 'index.html': files['index.html'] + '<!--r-->' }) });
+    assert.match(r.files['index.html'], /<!--r-->$/);
+});
+
+test('staticChecks passes the locale option to the locale checks and reports advisories without failing the build', () => {
+    const none = staticChecks({ 'index.html': HTML }, { locale: { prompt: 'p' } });
+    assert.equal(none.ok, true);
+    assert.deepEqual(none.advisories ?? [], []);
+});

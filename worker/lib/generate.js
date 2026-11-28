@@ -48,14 +48,14 @@ async function evaluate({ text, kind, existing, check, scan }) {
     // Safety scan (hardcoded secrets, outside requests) runs only on a draft that already passed the normal checks, and its
     // findings (kind, file, line; never values) go through the same fix pass.
     const s = scan ? await scan(merged) : { ok: true };
-    return s.ok ? { ok: true, files, merged } : { ok: false, cause: 'scan_failed', problems: s.problems, files, merged };
+    return s.ok ? { ok: true, files, merged, advisories: c.advisories || [] } : { ok: false, cause: 'scan_failed', problems: s.problems, files, merged };
 }
 
 /**
  * Returns { ok:true, files, model, attempts, costUsd, fixes } or { ok:false, cause, attempts, costUsd }.
  * `files` is the full project (existing files merged with the model's changes for edits).
  */
-export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now() }) {
+export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, repair = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now() }) {
     const attempts = [];
     let costUsd = 0;
     let calls = 0;
@@ -91,8 +91,27 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             costUsd += res.costUsd || 0;
             outcome = await evaluate({ text: res.text, kind, existing, check, scan });
         }
-        attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), fixes });
-        if (outcome.ok) return { ok: true, files: outcome.merged || outcome.files, model, attempts, costUsd, fixes };
+        // Advisories are quality problems that must never fail a build that already works: they buy one fix pass, and the first
+        // draft is kept if that pass cannot be completed or breaks a hard check.
+        if (outcome.ok && outcome.advisories?.length && fixes < maxFixPasses && calls < maxCalls && deadline - now() >= 15000) {
+            const draft = outcome;
+            fixes += 1;
+            calls += 1;
+            try {
+                messages.push({ role: 'assistant', content: res.text }, { role: 'user', content: fixPrompt(draft.advisories) });
+                const again = await llm.chat({ model, messages, deadline });
+                costUsd += again.costUsd || 0;
+                const next = await evaluate({ text: again.text, kind, existing, check, scan });
+                outcome = next.ok ? next : draft;
+            } catch {
+                outcome = draft;
+            }
+        }
+        attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), advisories: outcome.ok ? (outcome.advisories || []).length : undefined, fixes });
+        if (outcome.ok) {
+            const final = outcome.merged || outcome.files;
+            return { ok: true, files: repair ? repair(final) : final, model, attempts, costUsd, fixes };
+        }
     }
     const causes = attempts.map((a) => a.cause);
     const cause = causes.includes('scan_failed') ? 'scan_failed' : causes.includes('check_failed') ? 'check_failed' : causes.includes('declined_text') ? 'declined_text'

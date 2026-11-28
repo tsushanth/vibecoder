@@ -24,6 +24,8 @@ import { readProject, writeFiles } from './lib/files.js';
 import { makeOutcomeLogger } from './lib/outcome.js';
 import { scrubSecrets } from './lib/scrub.js';
 import { loadVibeSdk, injectSdk, withVibeRules } from './lib/vibe.js';
+import { applyLocaleRules, localeRulesEnabled } from './lib/localeRules.js';
+import { localeRepair } from './lib/localeChecks.js';
 import { scanGenerated, allowedHostsFor, userMessageForCause } from './lib/scan.js';
 import { requireSecret } from './lib/requireSecret.js';
 import { reportFailure, installCrashHandlers } from './lib/failureReporter.js';
@@ -80,10 +82,14 @@ async function runDirect({ kind, prompt, projectDir, projectId }) {
     }
     // credentials pasted into a prompt must never reach a model provider or be copied into the app
     const { text: safePrompt, count: scrubbed } = scrubSecrets(prompt);
-    const r = await generateApp({ prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: withVibeRules(CLAUDE_MD, VIBE_ON), check: (files) => fullChecks(files, { vibe: VIBE_ON }), scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
-    if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed };
+    // Locale rules and checks for non-English builds: a percentage rollout (LOCALE_RULES_PERCENT, default 0 = off), grouped by project id.
+    const localeOn = localeRulesEnabled({ key: projectId });
+    const localeCtx = { prompt: safePrompt };
+    const localeChecked = localeOn && kind === 'generate'; // the checks nag about a whole app, so they run on new builds, not on a one-line tweak of an older app
+    const r = await generateApp({ prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: applyLocaleRules(withVibeRules(CLAUDE_MD, VIBE_ON), localeOn), check: (files) => fullChecks(files, { vibe: VIBE_ON, ...(localeChecked ? { locale: localeCtx } : {}) }), repair: localeChecked ? (files) => localeRepair(files, localeCtx) : null, scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
+    if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed, locale: localeOn };
     writeFiles(projectDir, injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON }));
-    return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed };
+    return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, locale: localeOn };
 }
 
 // One outcome line per build, logged exactly once on every exit path (including the silent error paths).
@@ -101,7 +107,7 @@ function makeOutcome(requestId, kind, direct) {
         else if (r?.error === 'Timeout') result = 'timeout';
         else if (r && !r.success) result = 'cli_no_app';
         else result = 'provider_error';
-        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, latencyMs: Date.now() - t0 });
+        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, locale: r?.locale === true ? true : undefined, latencyMs: Date.now() - t0 });
     };
     return ctx;
 }
