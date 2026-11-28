@@ -78,6 +78,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         costUsd += res.costUsd || 0;
         let outcome = await evaluate({ text: res.text, kind, existing, check, scan });
         let fixes = 0;
+        let advisoryPass; // undefined: no advisory pass ran; else which draft was kept
         while (!outcome.ok && outcome.cause !== 'declined_text' && fixes < maxFixPasses && calls < maxCalls) {
             fixes += 1;
             calls += 1;
@@ -102,12 +103,16 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
                 const again = await llm.chat({ model, messages, deadline });
                 costUsd += again.costUsd || 0;
                 const next = await evaluate({ text: again.text, kind, existing, check, scan });
-                outcome = next.ok ? next : draft;
+                // the pass asks for a full rewrite, which can lose features or add problems: keep it only when it is no worse than the first draft
+                const better = next.ok && (next.advisories?.length || 0) <= draft.advisories.length;
+                outcome = better ? next : draft;
+                advisoryPass = better ? 'kept_second' : 'kept_first';
             } catch {
                 outcome = draft;
+                advisoryPass = 'kept_first';
             }
         }
-        attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), advisories: outcome.ok ? (outcome.advisories || []).length : undefined, fixes });
+        attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), advisories: outcome.ok ? (outcome.advisories || []).length : undefined, fixes, advisoryPass });
         if (outcome.ok) {
             const final = outcome.merged || outcome.files;
             return { ok: true, files: repair ? repair(final) : final, model, attempts, costUsd, fixes };

@@ -63,3 +63,34 @@ test('staticChecks passes the locale option to the locale checks and reports adv
     assert.equal(none.ok, true);
     assert.deepEqual(none.advisories ?? [], []);
 });
+
+// ---- review of PR 172, item 5: the second draft is kept only when it is no worse ----
+const countingCheck = (files) => {
+    const n = (files['index.html'].match(/<!--adv/g) || []).length; // the draft's own number of advisories
+    return { ok: true, problems: [], advisories: Array.from({ length: n }, (_, i) => `problem ${i}`) };
+};
+
+test('a second draft with MORE advisories is dropped, the first is kept, and the attempt says so', async () => {
+    const first = HTML + '<!--adv-->';
+    const llm = fakeLlm([block('index.html', first), block('index.html', HTML + '<!--adv--><!--adv-->')]);
+    const r = await generateApp({ ...base, llm, check: countingCheck });
+    assert.equal(r.ok, true);
+    assert.equal(r.files['index.html'], first);
+    assert.equal(r.attempts.at(-1).advisoryPass, 'kept_first');
+    assert.equal(r.attempts.at(-1).advisories, 1);
+});
+
+test('a second draft with fewer or equal advisories is used', async () => {
+    const fewer = await generateApp({ ...base, llm: fakeLlm([block('index.html', HTML + '<!--adv--><!--adv-->'), block('index.html', HTML + '<!--adv-->')]), check: countingCheck });
+    assert.match(fewer.files['index.html'], /<!--adv-->$/);
+    assert.equal(fewer.attempts.at(-1).advisoryPass, 'kept_second');
+    const equalDraft = HTML + '<!--adv--><!--x-->';
+    const equal = await generateApp({ ...base, llm: fakeLlm([block('index.html', HTML + '<!--adv-->'), block('index.html', equalDraft)]), check: countingCheck });
+    assert.equal(equal.files['index.html'], equalDraft);
+});
+
+test('a hard-check fix pass and an advisory pass are told apart in the attempts', async () => {
+    const llm = fakeLlm([block('index.html', HTML)]);
+    const r = await generateApp({ ...base, llm, check: () => ({ ok: true, problems: [], advisories: [] }) });
+    assert.equal(r.attempts[0].advisoryPass, undefined);
+});
