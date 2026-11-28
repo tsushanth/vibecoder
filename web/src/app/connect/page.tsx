@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import Script from 'next/script';
+import { GaugemintTag } from '@/components/analytics/GaugemintTag';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase';
 import { api } from '@/lib/api';
@@ -94,7 +94,7 @@ export default function ConnectPage() {
         <Link href="/" className="mt-4 block text-sm text-muted underline">Back to VibeBuild</Link>
         {/* Visit counter for this one state only: no account, chat id or code is on screen or in the address (the page has no query here), so the
             counter sees a bare /connect. The other states put a Telegram id in the address and never load it. Same tag as MarketingChrome. */}
-        <Script id="gaugemint" defer data-domain="vibebuild.cc" src="https://guagemint.com/js/script.js" strategy="afterInteractive" />
+        <GaugemintTag />
       </>,
     );
   }
