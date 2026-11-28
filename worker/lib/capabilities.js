@@ -308,33 +308,45 @@ This platform cannot provide: ${lines.join('; ')}. Build the closest in-app vers
 
 const PRIVATE_COLUMN = /phone|tel(?:ephone)?\b|mobile|whatsapp|e-?mail|address|street|zip|postal|card|iban|account_?no|passport|ssn|dob|birth|password|token|secret|national_?id/i;
 
-/** Tables the platform cannot keep private: readable by every signed-in person, or public with private-looking columns. Empty when the schema is absent or unreadable (the normal checks report that). */
-export function schemaLeakProblems(files) {
-    const raw = Object.entries(files).find(([p]) => p.split('/').pop() === 'vibe.schema.json')?.[1];
-    let spec;
-    try { spec = JSON.parse(raw); } catch { return []; }
+const schemaEntry = (files) => Object.entries(files).find(([p]) => p.split('/').pop() === 'vibe.schema.json');
+const tablesOf = (raw) => { try { const t = JSON.parse(raw)?.tables; return t && typeof t === 'object' ? t : {}; } catch { return {}; } };
+
+/**
+ * Why a table cannot ship as written, or null. `scope` is the request's scope (generate only): every scope except 'public' must keep
+ * EVERY table "owner" (nobody else can read the rows); a public request may use "public_read" but never "authenticated" and never
+ * with private-looking columns.
+ */
+function tableIssue(name, def, { scope }) {
+    if (!def || typeof def !== 'object') return null;
+    if (def.access === 'authenticated') return 'authenticated';
+    if (def.access === 'public_read' && Object.keys(def.columns || {}).some((c) => PRIVATE_COLUMN.test(c))) return 'private_columns';
+    if (scope && scope !== 'public' && def.access !== 'owner') return 'not_owner';
+    return null;
+}
+
+/** Tables the platform cannot keep private for this request. Empty when the schema is absent or unreadable (the normal checks report that). */
+export function schemaLeakProblems(files, { scope } = {}) {
+    const entry = schemaEntry(files);
+    if (!entry) return [];
     const out = [];
-    for (const [name, def] of Object.entries(spec?.tables || {})) {
-        if (def?.access === 'authenticated') out.push(`table "${name}" uses access "authenticated": every signed-in person, which means anyone with an email address, can read ALL its rows. Use "owner" (each person sees only their own rows) or, for posts meant for the whole world, "public_read"`);
-        if (def?.access === 'public_read') {
-            const bad = Object.keys(def.columns || {}).filter((c) => PRIVATE_COLUMN.test(c));
-            if (bad.length) out.push(`public table "${name}" has private-looking columns (${bad.slice(0, 3).join(', ')}): anyone, even signed out, can read every row of a "public_read" table. Remove them or make the table "owner"`);
-        }
+    for (const [name, def] of Object.entries(tablesOf(entry[1]))) {
+        const issue = tableIssue(name, def, { scope });
+        if (issue === 'authenticated') out.push(`table "${name}" uses access "authenticated": every signed-in person, which means anyone with an email address, can read ALL its rows. Use "owner" (each person sees only their own rows) or, for posts meant for the whole world, "public_read"`);
+        else if (issue === 'private_columns') out.push(`public table "${name}" has private-looking columns (${Object.keys(def.columns).filter((c) => PRIVATE_COLUMN.test(c)).slice(0, 3).join(', ')}): anyone, even signed out, can read every row of a "public_read" table. Remove them or make the table "owner"`);
+        else if (issue === 'not_owner') out.push(`table "${name}" uses access "${def.access}", but this app is for each person's own data: every table must use "owner" (nobody can read anyone else's rows)`);
     }
     return out;
 }
 
-/** The same tables made safe: "authenticated" and public tables with private-looking columns become "owner". Returns { files, changed }. */
-export function sanitizeSchema(files) {
-    const entry = Object.entries(files).find(([p]) => p.split('/').pop() === 'vibe.schema.json');
+/** The same tables made safe: every table that fails the rules above becomes "owner". Returns { files, changed }. */
+export function sanitizeSchema(files, { scope } = {}) {
+    const entry = schemaEntry(files);
     if (!entry) return { files, changed: false };
     let spec;
     try { spec = JSON.parse(entry[1]); } catch { return { files, changed: false }; }
     let changed = false;
-    for (const def of Object.values(spec?.tables || {})) {
-        if (!def || typeof def !== 'object') continue;
-        const privateCols = def.access === 'public_read' && Object.keys(def.columns || {}).some((c) => PRIVATE_COLUMN.test(c));
-        if (def.access === 'authenticated' || privateCols) { def.access = 'owner'; changed = true; }
+    for (const [name, def] of Object.entries(spec?.tables || {})) {
+        if (tableIssue(name, def, { scope })) { def.access = 'owner'; changed = true; }
     }
     return changed ? { files: { ...files, [entry[0]]: JSON.stringify(spec) }, changed } : { files, changed };
 }
@@ -368,10 +380,11 @@ export function createCapabilityPlan(prompt, { vibeOn }) {
         /**
          * Wraps the normal check. A draft that leaks (an "authenticated" table, private columns in a public one) or that ignores the
          * backend gets ONE fix pass; a draft that still ignores the backend then ships as a device-only app instead of failing the build.
-         * A leaking table is never shipped as written: after the fix pass finish() rewrites it to "owner" and the app says so.
+         * Every table must be "owner" unless the request is a public board; anything else is never shipped as written: after the fix pass finish()
+         * rewrites it to "owner" and the app says so.
          */
         async check(files, base) {
-            const leaks = vibeOn ? schemaLeakProblems(files) : [];
+            const leaks = vibeOn ? schemaLeakProblems(files, { scope: needs.scope }) : [];
             const missing = requireBackend && !usesPlatformBackend(files);
             if (!leaks.length && !missing) return base;
             if ((calls.get(lastModel) || 0) > 1) { state.degraded = true; return base; } // second draft: ship it device-only or, for a leaking table, with the table made private (finish)
@@ -379,11 +392,11 @@ export function createCapabilityPlan(prompt, { vibeOn }) {
         },
         /** Final files and what to record: adds the notice for whatever the finished app does not do. */
         finish(input) {
-            const fixed = vibeOn ? sanitizeSchema(input) : { files: input, changed: false };
+            const fixed = vibeOn ? sanitizeSchema(input, { scope: needs.scope }) : { files: input, changed: false };
             const files = fixed.files;
             const backend = usesPlatformBackend(files);
             const publicTable = backend && Object.entries(files).some(([p, c]) => p.split('/').pop() === 'vibe.schema.json' && /"access"\s*:\s*"public_read"/.test(String(c)));
-            const kinds = [...(needs.backend && !backend ? ['device'] : []), ...(fixed.changed ? ['ownonly'] : []), ...(publicTable ? ['public'] : []), ...needs.unsupported];
+            const kinds = [...(needs.backend && !backend ? ['device'] : []), ...(fixed.changed || (backend && needs.scope === 'overview') ? ['ownonly'] : []), ...(publicTable ? ['public'] : []), ...needs.unsupported];
             const mode = !needs.backend ? 'none' : backend ? 'platform' : 'device_only';
             const out = injectNotice(files, kinds, needs.lang);
             return { files: out, record: { mode, scope: needs.scope, needs: [needs.accounts && 'accounts', needs.shared && 'shared', ...needs.unsupported].filter(Boolean), notice: kinds.length ? kinds : undefined, lang: needs.lang, gateFix: state.degraded || undefined, schemaFixed: fixed.changed || undefined } };

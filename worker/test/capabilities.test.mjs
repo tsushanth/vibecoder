@@ -127,6 +127,7 @@ function fakeLlm(replies) {
 }
 const localReply = block('index.html', LOCAL_APP);
 const backendReply = block('index.html', REFERENCE_HTML) + '\n' + block('vibe.schema.json', REFERENCE_SCHEMA);
+const ownerReply = block('index.html', REFERENCE_HTML) + '\n' + block('vibe.schema.json', REFERENCE_SCHEMA.replace('public_read', 'owner')); // what a personal (per-person) app should return
 
 async function run(prompt, replies, { vibeOn = true, models = ['m1'] } = {}) {
     const plan = createCapabilityPlan(prompt, { vibeOn });
@@ -191,8 +192,8 @@ test('push and email to others: notice for exactly those, even when the backend 
     assert.deepEqual(fin.record.notice, ['push', 'messaging']);
     assert.match(fin.files['index.html'], /Push notifications are not available/);
     assert.match(fin.files['index.html'], /Nothing is sent from this app/);
-    const both = await run('Todo with login and push notifications', [backendReply]);
-    assert.deepEqual(both.fin.record.notice, ['public', 'push']);
+    const both = await run('Todo with login and push notifications', [ownerReply]);
+    assert.deepEqual(both.fin.record.notice, ['push']);
     assert.equal(both.fin.record.mode, 'platform');
 });
 
@@ -240,7 +241,7 @@ const leakyReply = block('index.html', REFERENCE_HTML.replace(/posts/g, 'orders'
 const leakyApp = REFERENCE_HTML.replace(/posts/g, 'orders');
 
 test('a draft with an "authenticated" table is sent back with the reason; the fix is accepted and nothing is rewritten', async () => {
-    const { r, llm, fin } = await run('Todo list with login so my tasks are saved in the cloud', [leakyReply, backendReply]);
+    const { r, llm, fin } = await run('Todo list with login so my tasks are saved in the cloud', [leakyReply, ownerReply]);
     assert.equal(r.ok, true); assert.equal(llm.calls.length, 2);
     assert.equal(fin.record.schemaFixed, undefined);
 });
@@ -270,4 +271,38 @@ test('overview requests (an owner reading customers\' orders, a teacher reading 
         assert.equal(fin.record.mode, 'device_only', p);
         assert.match(fin.files['index.html'], /data-vb-note/);
     }
+});
+
+// ---------- every table owner unless the request is a public board (review of #171, finding 1)
+// A model that does not obey: it answers the fix pass with the same thing. Column names here are NOT private-looking, so only the
+// scope rule can catch them (the old guard looked at "authenticated" and private-looking columns only).
+const tableReply = (access, table = 'orders') => block('index.html', REFERENCE_HTML.replace(/posts/g, table)) + '\n' + block('vibe.schema.json', REFERENCE_SCHEMA.replace('public_read', access).replace(/posts/g, table));
+const accessOf = (fin, table = 'orders') => JSON.parse(fin.files['vibe.schema.json']).tables[table].access;
+
+test('personal scope: a public_read or authenticated table with harmless column names is sent back once, then shipped as owner with the notice', async () => {
+    for (const access of ['public_read', 'authenticated']) {
+        const { r, llm, fin } = await run('Todo list with login so my tasks are saved in the cloud', [tableReply(access, 'tasks'), tableReply(access, 'tasks')]);
+        assert.equal(r.ok, true, access); assert.equal(llm.calls.length, 2, `${access}: one fix pass`);
+        assert.equal(accessOf(fin, 'tasks'), 'owner', access);
+        assert.equal(fin.record.schemaFixed, true, access);
+        assert.match(fin.files['index.html'], /You only see your own entries/, access);
+    }
+});
+
+test('overview scope that still uses the platform: every table owner and the "only your own entries" notice, even when the model already wrote owner', async () => {
+    const shop = 'A shop where customers sign in and place orders and I see all the orders';
+    const leak = await run(shop, [tableReply('public_read'), tableReply('public_read')]);
+    assert.equal(leak.llm.calls.length, 2); assert.equal(accessOf(leak.fin), 'owner');
+    assert.match(leak.fin.files['index.html'], /You only see your own entries/);
+    const already = await run(shop, [tableReply('owner')]);
+    assert.equal(already.llm.calls.length, 1); assert.equal(already.fin.record.mode, 'platform');
+    assert.deepEqual(already.fin.record.notice, ['ownonly']); // the creator asked for an all-orders view; the app must say it does not have one
+});
+
+test('public scope is the only one allowed public_read (harmless columns), and a public table still never ships private columns', async () => {
+    const board = 'Libro de visitas donde todos pueden leer los mensajes';
+    const ok = await run(board, [tableReply('public_read', 'posts')]);
+    assert.equal(ok.llm.calls.length, 1); assert.equal(accessOf(ok.fin, 'posts'), 'public_read'); assert.deepEqual(ok.fin.record.notice, ['public']);
+    const auth = await run(board, [tableReply('authenticated', 'posts'), tableReply('authenticated', 'posts')]);
+    assert.equal(accessOf(auth.fin, 'posts'), 'owner');
 });
