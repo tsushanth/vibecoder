@@ -32,10 +32,16 @@ export function parseFiles(text) {
         if (m2) {
             const rel = m2[1].trim().replace(/^\.?\//, '');
             const body = text0.slice(open + m2[0].length);
-            const end = body.toLowerCase().lastIndexOf('</html>');
-            const tail = end === -1 ? null : body.slice(end + 7);
+            // The page ends at the first </html> that is followed only by a stray '>' / closing fence and then an explanation (or nothing).
+            // Not at the last one: an explanation can hold its own fenced snippet that ends in </html>, and the reply would be taken whole.
+            const lower = body.toLowerCase();
+            let end = -1;
+            for (let at = lower.indexOf('</html>'); at !== -1 && end === -1; at = lower.indexOf('</html>', at + 7)) {
+                const tail = body.slice(at + 7);
+                if (/^[\s>`]*$/.test(tail) || /^[ \t]*\r?\n?[ \t]*```/.test(tail)) end = at;
+            }
             if (rel && !rel.split('/').includes('..') && !path.isAbsolute(rel) && !rel.includes('\0') && /\.html?$/i.test(rel) && !SKIP_NAMES.has(path.basename(rel))
-                && tail !== null && (/^[\s>`]*$/.test(tail) || /^[ \t]*\r?\n?[ \t]*```/.test(tail)) && !(rel in files)) {
+                && end !== -1 && !(rel in files)) {
                 files[rel] = body.slice(0, end + 7).replace(/^```[a-z]*\r?\n/, '');
             }
         }
