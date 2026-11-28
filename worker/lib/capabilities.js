@@ -203,6 +203,10 @@ export function usesPlatformBackend(files) {
     return sdkUses(files, /\bvibe\.auth\b/) && sdkUses(files, /\bvibe\.db\b/) && Object.keys(files).some((p) => p.split('/').pop() === 'vibe.schema.json');
 }
 
+// Any use of the platform SDK (vibe.auth, vibe.db, vibe.ai, vibe.api, vibe.storage, ...) outside vibe.js itself. `<script src="vibe.js">` is not a use.
+const VIBE_USE = /\bvibe\.(?!js\b)[A-Za-z_$]|\bvibe\[|\bwindow(?:\.vibe\b|\[\s*['"`]vibe)/;
+export const usesAnyVibe = (files) => sdkUses(files, VIBE_USE);
+
 // ---------------------------------------------------------------------------------------------------------------------------
 // Rules added to the generation prompt.
 // ---------------------------------------------------------------------------------------------------------------------------
@@ -355,6 +359,9 @@ export function sanitizeSchema(files, { scope, baseline } = {}) {
     return changed ? { files: { ...files, [entry[0]]: JSON.stringify(spec) }, changed } : { files, changed };
 }
 
+/** The app ships under "Data stays on this phone", so it must not call the platform at all (accounts, tables, files, AI and API calls all send data off the phone). */
+export const DEVICE_CALLS_PROBLEM = 'the app will be labelled "Data stays on this phone", but it calls the vibe SDK (vibe.auth, vibe.db, vibe.storage, vibe.ai, vibe.api or similar). Remove every vibe call and the vibe.js script tag; keep all data in localStorage and do not fake sign-in or sharing';
+
 export const BACKEND_MISSING_PROBLEM = 'the request asks for accounts or data shared between people, but the app keeps everything in localStorage. Rewrite it on the platform backend: load <script src="vibe.js"></script>, write vibe.schema.json, require vibe.auth sign-in (email magic link) and keep the shared or per-person records with vibe.db, exactly as the "THIS REQUEST NEEDS THE PLATFORM BACKEND" section shows';
 
 /**
@@ -396,9 +403,14 @@ export function createCapabilityPlan(prompt, { vibeOn, kind = 'generate', existi
         async check(files, base) {
             const leaks = vibeOn ? schemaLeakProblems(files, guard) : [];
             const missing = requireBackend && !usesPlatformBackend(files);
-            if (!leaks.length && !missing) return base;
-            if ((calls.get(lastModel) || 0) > 1) { state.degraded = true; return base; } // second draft: ship it device-only or, for a leaking table, with the table made private (finish)
-            return { ok: false, hasApp: true, problems: [...(base.problems || []), ...leaks, ...(missing ? [BACKEND_MISSING_PROBLEM] : [])] };
+            const strayVibe = needs.backend && !usesPlatformBackend(files) && usesAnyVibe(files); // would ship under the device-only notice, which would then be untrue
+            if (!leaks.length && !missing && !strayVibe) return base;
+            if ((calls.get(lastModel) || 0) > 1) {
+                state.degraded = true;
+                // A notice that says the data stays on the phone is only allowed on an app that really never calls the platform: no ship, next model.
+                return strayVibe ? { ok: false, hasApp: true, problems: [...(base.problems || []), DEVICE_CALLS_PROBLEM] } : base;
+            } // second draft: ship it device-only or, for a leaking table, with the table made private (finish)
+            return { ok: false, hasApp: true, problems: [...(base.problems || []), ...leaks, ...(missing ? [BACKEND_MISSING_PROBLEM] : []), ...(strayVibe ? [DEVICE_CALLS_PROBLEM] : [])] };
         },
         /** Final files and what to record: adds the notice for whatever the finished app does not do. */
         finish(input) {

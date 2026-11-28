@@ -8,7 +8,7 @@ import { loadVibeSdk, injectSdk, withVibeRules, VIBE_RULES } from '../lib/vibe.j
 import { summarizeSmoke, COUNTER_SCRIPT } from '../lib/smoke.js';
 import {
     analyzeNeeds, detectLang, createCapabilityPlan, injectNotice, noticeHtml, usesPlatformBackend, backendRequiredRules, unsupportedRules,
-    NOTICE, LANGS, NOTICE_MARK, REFERENCE_HTML, REFERENCE_SCHEMA, BACKEND_MISSING_PROBLEM, DEVICE_ONLY_RULES, schemaLeakProblems, sanitizeSchema, planForBuild,
+    NOTICE, LANGS, NOTICE_MARK, REFERENCE_HTML, REFERENCE_SCHEMA, BACKEND_MISSING_PROBLEM, DEVICE_ONLY_RULES, schemaLeakProblems, sanitizeSchema, planForBuild, usesAnyVibe, DEVICE_CALLS_PROBLEM,
 } from '../lib/capabilities.js';
 
 const FIX = JSON.parse(fs.readFileSync(new URL('./fixtures/capability-prompts.json', import.meta.url), 'utf8'));
@@ -358,4 +358,41 @@ test('planForBuild: new apps and edits get a plan; CAPABILITY_PLAN=off and an ed
     assert.equal(planForBuild({ kind: 'tweak', prompt: 'x', vibeOn: false }), null);
     assert.ok(planForBuild({ kind: 'generate', prompt: 'x', vibeOn: false }));
     assert.equal(planForBuild({ kind: 'tweak', prompt: 'make it red', vibeOn: true }).rules(), '', 'an edit adds no rules');
+});
+
+// ---------- "Data stays on this phone" must be true (review of #171, finding 3)
+const aiApp = LOCAL_APP.replace('</head>', '<script src="vibe.js"></script></head>').replace('</body>', '<script>function ask(){ return vibe.ai.chat([{ role: "user", content: "hi" }]); }</script></body>');
+const aiReply = block('index.html', aiApp);
+const OVERVIEW = 'A shop where customers sign in and place orders and I see all the orders';
+
+test('device-only: an app that still calls a vibe API (here vibe.ai, no schema) is sent back, and when it does not comply it is not shipped under the notice', async () => {
+    const { r, llm } = await run(OVERVIEW, [aiReply, aiReply]);
+    assert.equal(llm.calls.length, 2);
+    assert.equal(r.ok, false, 'a build must never ship the "stays on this phone" notice on an app that calls the platform');
+});
+
+test('device-only: the fix pass names the problem and an obedient model ships a clean app with the notice', async () => {
+    const seen = [];
+    const plan = createCapabilityPlan(OVERVIEW, { vibeOn: true });
+    const llm = { isOpen: () => false, chat: async ({ messages }) => { seen.push(messages.map((m) => m.content).join('\n')); return { text: seen.length === 1 ? aiReply : localReply, costUsd: 0 }; } };
+    const r = await generateApp({ prompt: 'x', llm: plan.llm(llm), models: ['m1'], rules: 'R', check: async (f) => plan.check(f, staticChecks(f, { vibe: true })) });
+    assert.equal(r.ok, true); assert.ok(seen[1].includes(DEVICE_CALLS_PROBLEM.slice(0, 50)));
+    const fin = plan.finish(r.files);
+    assert.equal(fin.record.mode, 'device_only'); assert.equal(usesAnyVibe(fin.files), false);
+    assert.match(fin.files['index.html'], /Data stays on this phone/);
+});
+
+test('the next model in the chain gets a turn when the first keeps calling the platform under the device-only notice', async () => {
+    const plan = createCapabilityPlan(OVERVIEW, { vibeOn: true });
+    const llm = fakeLlm([aiReply, aiReply, localReply]);
+    const r = await generateApp({ prompt: 'x', llm: plan.llm(llm), models: ['m1', 'm2'], rules: 'R', check: async (f) => plan.check(f, staticChecks(f, { vibe: true })) });
+    assert.equal(r.ok, true); assert.equal(r.model, 'm2'); assert.equal(plan.finish(r.files).record.mode, 'device_only');
+});
+
+test('usesAnyVibe: calls count, the script tag and prose do not; an overview app that really uses auth + db + schema is a platform app, not a device-only one', async () => {
+    assert.equal(usesAnyVibe({ 'index.html': '<script src="vibe.js"></script><p>good vibe. Welcome</p>' }), false);
+    for (const code of ['vibe.storage.upload(f)', 'window.vibe.ai', 'window["vibe"].db', 'vibe["auth"]']) assert.equal(usesAnyVibe({ 'index.html': `<script>${code}</script>` }), true, code);
+    assert.equal(usesAnyVibe({ 'vibe.js': 'vibe.auth = 1' }), false, 'the SDK file itself is not the app');
+    const plan = createCapabilityPlan(OVERVIEW, { vibeOn: true });
+    assert.equal((await plan.check({ ...BACKEND_FILES, 'vibe.schema.json': REFERENCE_SCHEMA.replace('public_read', 'owner') }, { ok: true })).ok, true);
 });
