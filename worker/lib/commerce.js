@@ -16,12 +16,39 @@ const NOT_IDENT = new Set(['replace', 'trim', 'value', 'getElementById', 'queryS
 /** Text of the app's page and scripts. */
 const sources = (files) => Object.entries(files).filter(([p, c]) => TEXT_FILE.test(p) && typeof c === 'string' && !/(^|\/)vibe(data)?\.js$/.test(p));
 
-/** Every digit sequence of 7 or more that the creator typed in the request, with Unicode digits folded to ASCII. */
+/** Digits of any script (Arabic-Indic, Devanagari, Persian, full-width, ...) as ASCII. NFKC alone leaves Arabic-Indic and Devanagari digits. */
+export function foldDigits(text) {
+    return String(text ?? '').normalize('NFKC').replace(/\p{Nd}/gu, (ch) => {
+        const cp = ch.codePointAt(0);
+        let run = 0; // Unicode decimal digits come in blocks of ten: the place in the run is the value
+        while (run < 60 && /^\p{Nd}$/u.test(String.fromCodePoint(cp - run - 1))) run++;
+        return String(run % 10);
+    });
+}
+
+/** Every digit sequence of 7 or more that the creator typed in the request, with digits of any script folded to ASCII. */
 export function promptNumbers(prompt) {
-    const folded = String(prompt ?? '').normalize('NFKC').replace(/\p{Nd}/gu, (d) => String(parseInt(d, 10)));
+    const folded = foldDigits(prompt).replace(/\(\s*0\s*\)/g, ''); // "+44 (0)7123 ..." is written 447123 ... in the international form
     return (folded.match(/\+?\d[\d\s().-]{5,}\d/g) || []).map((m) => m.replace(/\D/g, '')).filter((d) => d.length >= 7);
 }
-const inPrompt = (digits, known) => known.some((k) => k.endsWith(digits) || digits.endsWith(k) || k.includes(digits));
+const noZeros = (d) => d.replace(/^0+/, ''); // trunk zero (0300 ..., 07123 ...) and the 00 international prefix
+/** True when the app's number is one the request gave, in local or international form (compared without leading zeros). */
+const inPrompt = (digits, known) => {
+    const d = noZeros(digits);
+    return d.length >= 7 && known.some((raw) => { const k = noZeros(raw); return k.length >= 7 && (k.endsWith(d) || d.endsWith(k) || k.includes(d)); });
+};
+
+// A quoted digit string is only a phone number when it is named like one. Dates, ISBNs, barcodes, SKUs and order numbers also have 8 to 15 digits.
+const DATE_SHAPE = /^(?:\d{4}[-/. ]\d{1,2}[-/. ]\d{1,2}|\d{1,2}[-/. ]\d{1,2}[-/. ]\d{4})$/;
+const ISBN_SHAPE = /^97[89][\d -]{9,}$/;
+const NON_PHONE_KEY = /order|invoice|barcode|sku|isbn|gtin|serial|tracking|timestamp|account|iban|receipt|ticket|licen|version|price|amount|total|created|updated|\b(?:id|ean|upc|ref|date|time|code|zip|postal|card|pin)\b/i;
+const PHONE_KEY = /phone|whats|\bwa\b|\btel\b|telefon|mobile|\bcell|celular|\bhp\b|\bsms\b|dial|\bcall\b|contact/i;
+const NUMBER_KEY = /number|n[uú]mero|numara|nomor/i;
+/** The name an assigned string literal is stored under (`shopPhone = '...'`, `{ whatsapp: '...' }`, `data-phone="..."`), or ''. */
+function keyBefore(text, index) {
+    const m = /([A-Za-z_$][\w$-]*)["'`]?\s*(?::|=|\|\|\s*)\s*(?:\(\s*)?$/.exec(text.slice(Math.max(0, index - 80), index));
+    return m ? words(m[1]) : '';
+}
 
 function stripPlaceholders(text) {
     // an example format in a field hint ("+55 11 91234-5678") is not a number the app uses
@@ -36,19 +63,27 @@ function literalNumbers(text, file, hasWa) {
         const digits = m[2].replace(/\D/g, '');
         if (digits.length < 8 || digits.length > 15) continue;
         if (!hasWa) continue;
-        const lineStart = clean.lastIndexOf('\n', m.index) + 1;
-        const lineEnd = clean.indexOf('\n', m.index);
-        const line = clean.slice(lineStart, lineEnd < 0 ? undefined : lineEnd);
-        if (!m[2].startsWith('+') && !PHONE_LINE.test(line)) continue;
-        out.push({ file, index: m.index, raw: m[0], quote: m[1], digits, kind: 'string' });
+        if (DATE_SHAPE.test(m[2].trim()) || ISBN_SHAPE.test(m[2].trim())) continue;
+        const key = keyBefore(clean, m.index);
+        if (NON_PHONE_KEY.test(key)) continue;
+        // sure = named like a phone, or written with a leading + (a date or code never is): the repair may empty it.
+        const sure = PHONE_KEY.test(key) || (NUMBER_KEY.test(key) && OWNER_WORD.test(key)) || m[2].startsWith('+');
+        if (!sure) {
+            // unsure: the check may report it (a short line that talks about phones), the repair leaves it alone
+            const lineStart = clean.lastIndexOf('\n', m.index) + 1;
+            const lineEnd = clean.indexOf('\n', m.index);
+            const line = clean.slice(lineStart, lineEnd < 0 ? undefined : lineEnd);
+            if (line.length > 400 || !PHONE_LINE.test(line)) continue;
+        }
+        out.push({ file, index: m.index, raw: m[0], quote: m[1], digits, kind: 'string', sure });
     }
     for (const m of clean.matchAll(/\b(?:tel|sms):\s*\+?(\d[\d\s().-]{5,18}\d)/gi)) {
         const digits = m[1].replace(/\D/g, '');
-        if (digits.length >= 8 && digits.length <= 15) out.push({ file, index: m.index, raw: m[0], digits, kind: 'scheme' });
+        if (digits.length >= 8 && digits.length <= 15) out.push({ file, index: m.index, raw: m[0], digits, kind: 'scheme', sure: true });
     }
     for (const m of clean.matchAll(new RegExp(WA_LINK.source + String.raw`\+?(\d[\d\s-]{5,18}\d)`, 'gi'))) {
         const digits = m[1].replace(/\D/g, '');
-        if (digits.length >= 8 && digits.length <= 15) out.push({ file, index: m.index, raw: m[0], digits, kind: 'url' });
+        if (digits.length >= 8 && digits.length <= 15) out.push({ file, index: m.index, raw: m[0], digits, kind: 'url', sure: true });
     }
     return out;
 }
@@ -140,7 +175,7 @@ export function commerceAdvisories(files, { prompt = '' } = {}) {
     return out;
 }
 
-/** Last resort on final files: empty every phone literal the request did not give, so no stranger's number ships. */
+/** Last resort on final files: empty every phone literal the request did not give, so no stranger's number ships. Acts only on strings named like a phone (or wa.me/tel: links); when unsure it leaves the string, and the advisory above reports it. */
 export function repairPlaceholderPhones(files, { prompt = '' } = {}) {
     const known = promptNumbers(prompt);
     const srcs = sources(files);
@@ -148,7 +183,7 @@ export function repairPlaceholderPhones(files, { prompt = '' } = {}) {
     const out = { ...files };
     for (const [file, text] of srcs) {
         let fixed = text;
-        for (const l of literalNumbers(text, file, hasWa).filter((x) => !inPrompt(x.digits, known)).sort((a, b) => b.index - a.index)) {
+        for (const l of literalNumbers(text, file, hasWa).filter((x) => x.sure && !inPrompt(x.digits, known)).sort((a, b) => b.index - a.index)) {
             // positions come from a copy with the same length (field hints blanked), so they are valid here; replacing from the end keeps them valid
             const at = l.index;
             if (!fixed.startsWith(l.raw, at)) continue;
