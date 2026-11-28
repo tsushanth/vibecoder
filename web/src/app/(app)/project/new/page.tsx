@@ -24,6 +24,7 @@ import type { SaveProjectResponse, VersionsResponse, RevertResponse } from '@/ty
 import { ALL_FREE, effectiveTier } from '@/lib/pricing';
 import { takePendingPrompt } from '@/lib/pendingPrompt';
 import { shouldAskForPlan } from '@/lib/planPolicy';
+import { browserRequestLocale } from '@/lib/analytics';
 
 type Stage = 'idle' | 'planning' | 'planReady' | 'building' | 'ready' | 'failed';
 
@@ -204,6 +205,8 @@ export default function NewProjectPage() {
             userName: user.user_metadata?.full_name || user.email?.split('@')[0],
             framework: 'react',
             referenceImage,
+            // Optional language fields (browser language, site language); an older backend ignores them.
+            ...browserRequestLocale(),
             // Funnel marker for the server log: set when the build started without the person pressing Build (landing prompt).
             ...(opts?.auto ? { autoStart: true, entry: 'landing_prompt' } : {}),
             // The backend defaults to an async queued+poll flow (the mobile app's model); this client only understands the
@@ -274,6 +277,7 @@ export default function NewProjectPage() {
                   creatorId: user.id,
                   creatorName: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Anonymous',
                   initialPrompt: prompt,
+                  ...browserRequestLocale(),
                 });
                 if (run === runRef.current) setSavedProjectId(saveData.projectId);
               } catch (err) {

@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { createClient } from '@/lib/supabase';
 import { api } from '@/lib/api';
 import { getSignupSource } from '@/lib/signupSource';
+import { browserRequestLocale } from '@/lib/analytics';
 import { safeRedirect } from '@/lib/safeRedirect';
 import { ForgotPasswordPanel } from './ForgotPasswordPanel';
 
@@ -49,6 +50,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             email: data.user.email,
             displayName: displayName || email.split('@')[0],
             signup_source: getSignupSource(),
+            ...browserRequestLocale(),
           });
         }
       } else {
