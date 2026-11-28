@@ -36,7 +36,7 @@ import { denyUnlessActor } from '../lib/actAs.js';
 import { guardGenerate } from '../lib/generateAuth.js';
 import { removeSites, disableSiteApps, projectSiteSubdomains } from '../lib/siteRemoval.js';
 import { looksLikePastedCode } from '../lib/promptGuard.js';
-import { deriveTitle } from '../lib/projectTitle.js';
+import { deriveTitle, readyTitlePatchFromBundle, titleFromBundle } from '../lib/projectTitle.js';
 import { planSystemFor } from '../lib/planPrompt.js';
 import { publicCreatorName, withPublicCreator } from '../lib/creatorHandle.js';
 import { parsePatchBody } from '../lib/projectPatch.js';
@@ -831,7 +831,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
 
                         finalProjectId = savedProjectId;
                         if (finalProjectId) {
-                            const { error: readyErr } = await supabase.from('projects').update({ bundle: parsed.bundle, status: 'ready' }).eq('id', finalProjectId);
+                            const { error: readyErr } = await supabase.from('projects').update({ bundle: parsed.bundle, status: 'ready', ...readyTitlePatchFromBundle({ bundle: parsed.bundle, currentTitle: deriveTitle(prompt), prompt }) }).eq('id', finalProjectId); // the app's own <title> names it
                             if (readyErr) reportUnsavedBuild('generate_stream', readyErr.code);
                             console.log(`[generate] Updated project ${finalProjectId} with bundle`);
                         } else {
@@ -1224,7 +1224,12 @@ router.post('/:id/build-complete', async (req, res) => {
         if (!id) return res.status(400).json({ error: 'Missing id' });
 
         if (bundle && status === 'ready') {
-            const { error: readyErr } = await supabase.from('projects').update({ bundle, status: 'ready' }).eq('id', id);
+            let titlePatch = {};
+            try {
+                const { data: row } = await supabase.from('projects').select('title, initial_prompt').eq('id', id).single();
+                if (row) titlePatch = readyTitlePatchFromBundle({ bundle, currentTitle: row.title, prompt: row.initial_prompt });
+            } catch { /* the title is a nicety: never block saving the build */ }
+            const { error: readyErr } = await supabase.from('projects').update({ bundle, status: 'ready', ...titlePatch }).eq('id', id);
             if (readyErr) {
                 reportUnsavedBuild('callback', readyErr.code);
                 res.locals.failureReported = true;
@@ -1854,7 +1859,7 @@ router.post('/:id/export-apk', async (req, res) => {
             body: JSON.stringify({
                 projectId: id,
                 bundle,
-                appName: project.title || 'VibeBuild App',
+                appName: project.title || titleFromBundle(bundle) || 'VibeBuild App',
                 // serve the app from its own https origin so the platform proxy accepts its requests (omitted = legacy file:// shell)
                 ...(apkHostFor(project) ? { host: apkHostFor(project) } : {})
             }),
