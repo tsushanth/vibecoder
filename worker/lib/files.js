@@ -23,7 +23,8 @@ export function parseFiles(text) {
         files[rel] = m[2].replace(/\r?\n$/, '').replace(/^```[a-z]*\r?\n/, '').replace(/\r?\n```\s*$/, '');
     }
     // Models sometimes finish a complete page with a stray '>' or a markdown fence instead of </file>. A final, unclosed
-    // block is accepted only for an .html file that already ends in </html>, so a reply cut off mid-file is still rejected.
+    // block is accepted only for an .html file that already ends in </html> (alone, or followed by a closing code fence and then an
+    // explanation, which models add after a fenced page), so a reply cut off mid-file is still rejected.
     const text0 = text || '';
     const open = text0.lastIndexOf('<file');
     if (open !== -1 && text0.indexOf('</file>', open) === -1) {
@@ -34,7 +35,7 @@ export function parseFiles(text) {
             const end = body.toLowerCase().lastIndexOf('</html>');
             const tail = end === -1 ? null : body.slice(end + 7);
             if (rel && !rel.split('/').includes('..') && !path.isAbsolute(rel) && !rel.includes('\0') && /\.html?$/i.test(rel) && !SKIP_NAMES.has(path.basename(rel))
-                && tail !== null && /^[\s>`]*$/.test(tail) && !(rel in files)) {
+                && tail !== null && (/^[\s>`]*$/.test(tail) || /^[ \t]*\r?\n?[ \t]*```/.test(tail)) && !(rel in files)) {
                 files[rel] = body.slice(0, end + 7).replace(/^```[a-z]*\r?\n/, '');
             }
         }
