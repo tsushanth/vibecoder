@@ -223,7 +223,7 @@ export const REFERENCE_HTML = `<!DOCTYPE html>
 <p>Everything posted here is visible to everyone.</p>
 <section id="signin" class="hide"><input id="email" type="email" placeholder="you@example.com"><button id="send" type="button">Send sign-in link</button><p id="signinMsg"></p></section>
 <section id="compose" class="hide"><p><span id="who"></span> <button id="signout" type="button">Sign out</button></p>
-<input id="entry" placeholder="Write something"><button id="add" type="button">Post</button></section>
+<input id="name" placeholder="Display name (shown with your posts)" maxlength="40"><input id="entry" placeholder="Write something"><button id="add" type="button">Post</button></section>
 <p><button id="refresh" type="button">Refresh</button></p>
 <p id="status"></p><ul id="list"></ul>
 <script>
@@ -251,10 +251,10 @@ $('send').onclick = function () {
 };
 $('signout').onclick = function () { vibe.auth.signOut().catch(function () {}); };
 $('add').onclick = function () {
-  var text = $('entry').value.trim(); if (!text) return;
-  vibe.auth.user().then(function (u) {
-    return vibe.db.from('posts').insert({ author: u.email.split('@')[0], text: text });
-  }).then(function () { $('entry').value = ''; load(); }).catch(function (e) { fail(e, $('status')); });
+  var text = $('entry').value.trim(); var name = $('name').value.trim();
+  if (!text) return;
+  if (!name) { $('status').textContent = 'Type a display name first'; return; }
+  vibe.db.from('posts').insert({ author: name, text: text }).then(function () { $('entry').value = ''; load(); }).catch(function (e) { fail(e, $('status')); });
 };
 $('refresh').onclick = load;
 vibe.auth.onChange(show);
@@ -273,7 +273,7 @@ export function backendRequiredRules(needs) {
     const scope = needs.scope === 'public' ? 'public' : 'personal';
     const what = scope === 'public' ? 'posts everyone can read' : needs.accounts ? 'accounts (sign-in) with the person\'s own saved data' : 'the person\'s own data kept on a server';
     const access = scope === 'public'
-        ? `- Access: posts, comments and guestbook messages that are meant for everyone use "public_read" (anyone, signed in or not, reads all rows; only a row's author changes or deletes it). Any table holding something private (settings, drafts, saved items) uses "owner" (only its author sees it). NEVER use "authenticated": every signed-in person, which means anyone with an email address, could read every row. NEVER put a phone number, email address, street address, card or ID number, or a real full name in a "public_read" table: store only a display name the person typed for the post, and tell them in the app that posts are public.`
+        ? `- Access: posts, comments and guestbook messages that are meant for everyone use "public_read" (anyone, signed in or not, reads all rows; only a row's author changes or deletes it). Any table holding something private (settings, drafts, saved items) uses "owner" (only its author sees it). NEVER use "authenticated": every signed-in person, which means anyone with an email address, could read every row. NEVER put a phone number, email address, street address, card or ID number, or a real full name in a "public_read" table: store only a display name the person typed into a field for the post (never the part of their email before the @, which is usually their real name), and tell them in the app that posts are public.`
         : `- Access: EVERY table uses "owner": the platform lets each signed-in person read and change only their own rows, and nobody can read anyone else's. NEVER use "authenticated" or "public_read" for this app: there is no admin role, so a table readable by everyone signed in would show each person's data to every other person who signs in with any email address. If the request also wants one person (a shop owner, a teacher, a group) to read other people's entries, that cannot be done here: do not fake it, and do not build an "all orders" or "all students" screen; each person sees only their own entries.`;
     return `
 ## THIS REQUEST NEEDS THE PLATFORM BACKEND (mandatory, overrides "WHEN NOT TO" above)

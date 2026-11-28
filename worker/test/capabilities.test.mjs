@@ -396,3 +396,13 @@ test('usesAnyVibe: calls count, the script tag and prose do not; an overview app
     const plan = createCapabilityPlan(OVERVIEW, { vibeOn: true });
     assert.equal((await plan.check({ ...BACKEND_FILES, 'vibe.schema.json': REFERENCE_SCHEMA.replace('public_read', 'owner') }, { ok: true })).ok, true);
 });
+
+// ---------- the reference never publishes part of an email address (review of #171, finding 5)
+test('the reference app posts under a display name the person typed, never under part of their email address', () => {
+    assert.doesNotMatch(REFERENCE_HTML, /split\(\s*['"]@['"]/);
+    assert.doesNotMatch(REFERENCE_HTML, /author:\s*[^,}]*email/);
+    assert.match(REFERENCE_HTML, /<input id="name"/);
+    assert.match(REFERENCE_HTML, /author:\s*name\b/);
+    assert.match(backendRequiredRules({ accounts: true, scope: 'public' }), /never the part of their email before the @/);
+    assert.equal(staticChecks(BACKEND_FILES, { vibe: true }).ok, true);
+});
