@@ -113,11 +113,15 @@ function arabicLanguage(t) {
     return 'ar';
 }
 
-// Han with no kana or Hangul is Chinese or Japanese kanji. Chinese is called only when a character or word only Chinese uses is
-// present (simplified forms, traditional forms Japanese does not use, common function words); otherwise 'und'. A Japanese prompt
-// written entirely in kanji ("家計簿作成") therefore abstains instead of being counted as Chinese.
-const ZH_ONLY = /[计办项贪戏这个们为时应开记录帮请给吗么样学单词务设备买订预约查询统账户资据图库网页软件点击创建简的我你他她它是了在有和与也都就不要想做吗吧什麼怎樣個這們為應錄幫請給嗎麼樣學單戲]/u;
-function hanLanguage(t) { return ZH_ONLY.test(t) ? 'zh' : 'und'; }
+// Han with no kana or Hangul is Chinese or Japanese kanji, and most everyday kanji are shared (在 不 要 有 和 他 都 学 件 点 建 遊 的
+// 我 是 了...). Chinese is called ONLY on evidence Japanese does not have: a simplified form Japanese writes differently (计 办 项 这
+// 们 应 开 记 录 帮 请 给 吗 么 样 单 词 务 设 备 买 订 预 约 询 统 账 户 资 据 图 库 网 页 软 击 创 简 个...), a traditional form
+// Japanese writes differently (這 們 應 錄 幫 嗎 麼 樣 學 單 戲 怎...), or a word only Chinese uses (我们, 一个, 没有, 不是, 什么, 可以, 帮我...).
+// With none of that the answer is 'und', so a Japanese prompt written entirely in kanji ("在庫管理", "家計簿作成") abstains
+// instead of being counted as Chinese.
+const ZH_ONLY_CHARS = /[计办项贪戏这个们应开记录帮请给吗么样单词务设备买订预约询统账户资据图库网页软击创简這們應錄幫嗎麼樣學單戲怎]/u;
+const ZH_ONLY_WORDS = /我们|我們|我的|你的|一个|一個|没有|沒有|不是|什么|什麼|怎么|可以|想要|做一个|做一個|帮我|幫我|请问|請問|为什么|為什麼/u;
+function hanLanguage(t) { return ZH_ONLY_CHARS.test(t) || ZH_ONLY_WORDS.test(t) ? 'zh' : 'und'; }
 
 // ----- Romanised Hindi / Urdu / Bengali ---------------------------------------------------------------------------------------
 // People often type South Asian languages in Latin letters ("mujhe ek expense tracker app banao"). Hindi and Urdu are the same

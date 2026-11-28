@@ -130,3 +130,17 @@ test('the result never contains the prompt text', () => {
     const r = detectPromptLanguage('secret-project-name zebra quiero crear una app');
     assert.ok(!JSON.stringify(r).includes('zebra'));
 });
+
+test('kanji-only Japanese is never called Chinese: Han text with no kana abstains unless a Chinese-only form or word is present', () => {
+    // The recheck's probes, and more: every character here is a kanji Japanese uses (在 不 要 有 和 他 都 学 件 点 建 游 個 請 給 的 我 是 了 想).
+    for (const t of ['在庫管理', '不要品管理', '家計簿作成', '有料会員', '都市計画', '学習計画', '在庫件数', '建築図面', '遊園地', '個人請求', '的確管理', '我家計画']) {
+        const r = detectPromptLanguage(t);
+        assert.equal(r.script, 'cjk', t);
+        assert.equal(r.lang, 'und', `${t} must abstain, got ${r.lang}`);
+    }
+    // Chinese still works where the text itself says so: simplified-only forms, traditional-only forms, Chinese-only words.
+    for (const t of ['计算器', '待办事项', '贪吃蛇游戏', '给我的餐厅做一个有菜单和预订功能的网站', '請幫我做一個學習單字的遊戲', '我想要一个记账应用', '这是一個應用']) assert.equal(detectPromptLanguage(t).lang, 'zh', t);
+    // Kana or Hangul still decide Japanese and Korean.
+    assert.equal(detectPromptLanguage('在庫管理アプリを作って').lang, 'ja');
+    assert.equal(detectPromptLanguage('재고 관리 앱').lang, 'ko');
+});
