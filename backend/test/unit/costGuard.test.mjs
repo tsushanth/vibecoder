@@ -416,13 +416,13 @@ test('RPC TIMEOUT: a budget call that never answers is a refusal in enforce mode
 
 test('LATE BOOKING: a booking the database commits after the 2.5 s timeout is released when the answer arrives (counted); one that cannot be released is counted as leaked', async () => {
     const calls = [];
-    const slow = { rpc: (fn, args) => { calls.push(fn); return new Promise((resolve) => setTimeout(() => resolve({ data: fn === 'vibebuild_spend_book' ? { ok: true, booked: 100000 } : null, error: null }), 80)); } };
+    const slow = { rpc: (fn, args) => { calls.push(fn); return new Promise((resolve) => setTimeout(() => resolve({ data: fn === 'vibebuild_spend_book' ? { ok: true, booked: 100000 } : null, error: null }), fn === 'vibebuild_spend_book' ? 80 : 1)); } };
     const store = createSupabaseSpendStore(slow, { timeoutMs: 20 });
     await assert.rejects(store.book('2026-11-28', 100000, 1e7, 'generate', 'new', 6.5e6), /timed out/);
     await new Promise((r) => setTimeout(r, 300));
     assert.deepEqual(calls, ['vibebuild_spend_book', 'vibebuild_spend_release']);   // the late booking was given back
     assert.equal(store.late.released, 1); assert.equal(store.late.leaked, 0);
-    const broken = { rpc: (fn) => new Promise((resolve) => setTimeout(() => resolve(fn === 'vibebuild_spend_book' ? { data: { ok: true, booked: 1 }, error: null } : { data: null, error: { code: 'XX000' } }), 60)) };
+    const broken = { rpc: (fn) => new Promise((resolve) => setTimeout(() => resolve(fn === 'vibebuild_spend_book' ? { data: { ok: true, booked: 1 }, error: null } : { data: null, error: { code: 'XX000' } }), fn === 'vibebuild_spend_book' ? 60 : 1)) };
     const lines = [];
     const s2 = createSupabaseSpendStore(broken, { timeoutMs: 20, log: (m) => lines.push(m) });
     await assert.rejects(s2.book('2026-11-28', 100000, 1e7, 'generate'), /timed out/);

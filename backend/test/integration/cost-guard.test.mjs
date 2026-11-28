@@ -363,7 +363,7 @@ test('LOCKOUT (end to end): a factory of fresh accounts on many addresses stops 
 });
 
 test('the Telegram bot books from a pool of its own (a share of the ceiling), not from the people\'s pools', async () => {
-    process.env.VIBEBUILD_BUDGET_MODE = 'enforce'; process.env.VIBEBUILD_DAILY_BUDGET_USD = '1'; process.env.COST_BOT_SHARE = '0.5';
+    process.env.VIBEBUILD_BUDGET_MODE = 'enforce'; process.env.VIBEBUILD_DAILY_BUDGET_USD = '1'; process.env.COST_BOT_ANON_SHARE = '0.5';
     const out = [];
     for (let i = 0; i < 8; i++) { const tg = uid('tg_'); out.push((await gen(tg, { 'x-internal-auth': signInternalAuth(internalKey(), tg) })).status); }
     assert.equal(out.filter((x) => x === 200).length, 5);
@@ -394,7 +394,7 @@ test('a header signed with another key (for example the worker secret) is refuse
 test('retry: a worker refusal releases the booking and the slot; a retry has its own daily cap', async () => {
     process.env.GENERATE_AUTH_MODE = 'enforce'; process.env.VIBEBUILD_BUDGET_MODE = 'enforce'; process.env.VIBEBUILD_DAILY_BUDGET_USD = '0.10';
     const u = uid(); projectOwner = u;
-    workerStatus = 503;
+    workerStatus = 429;                                       // an explicit refusal (a 5xx would be retried with back-off first)
     assert.equal((await post('/p-fail/retry', { userId: u }, bearer(u))).status, 200);
     await new Promise((r) => setTimeout(r, 250));             // the dispatch continues after the answer
     workerStatus = 200;
