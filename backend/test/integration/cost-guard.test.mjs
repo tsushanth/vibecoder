@@ -549,3 +549,12 @@ test('KILL SWITCH scope: reads, sign-up and viewing keep working while it is on;
     assert.equal(prev.status, 503); await prev.text();
     assert.equal(modelCalls, 0);
 });
+
+test('token-less /plan has a cap in the DEFAULT config (report modes, nothing set): 20 an hour per address, as before', async () => {
+    delete process.env.COST_GUARD_MODE; delete process.env.COST_ESTABLISHED_RESERVE;
+    const h = { 'x-forwarded-for': '203.0.113.150' };
+    const out = [];
+    for (let i = 0; i < 25; i++) out.push((await post('/plan', { prompt: 'a todo app', userId: uid('minted') }, h)).status);
+    assert.equal(out.filter((x) => x === 200).length, 20); assert.equal(out.filter((x) => x === 429).length, 5);
+    assert.equal(modelCalls, 20);
+});

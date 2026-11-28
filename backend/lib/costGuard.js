@@ -318,6 +318,17 @@ export function createCostGuard({
     function precheckUser(kind, { req, userId = null, internal = false, verified = true, hold = holder() } = {}) {
         const c = cfg();
         if (c.killSwitch && KILLABLE.has(kind)) { note(kind, 'paused', 'kill_switch', req); return refusalBody('paused'); }
+        // BASELINE, enforced in every mode (including report and off): a caller who proved nothing on an LLM route gets a small hourly allowance
+        // per ADDRESS. This is the limit the plan route always had; it is not governed by COST_GUARD_MODE.
+        if (!verified && !internal && GROUP[kind] === 'llm') {
+            const key = `ip:llm:anon:${clientIp(req, env)}`;
+            if (!hourly.hit(key, c.ip.anonLlmHourly)) {
+                note(kind, 'ip_limit', 'enforce', req);
+                hold.release();
+                return refusalBody('ip_limit');
+            }
+            hold.add(() => hourly.release(key));
+        }
         if (c.userMode === 'off') return { ok: true, release: hold.release, hold };
         const enforce = c.userMode === 'enforce';
         const block = (decision) => {
@@ -325,14 +336,6 @@ export function createCostGuard({
             if (enforce) { hold.release(); return refusalBody(decision); }
             return null;
         };
-        if (!verified && !internal && GROUP[kind] === 'llm' && c.mode !== 'off') { // an ADDRESS window: governed by COST_GUARD_MODE
-            const key = `ip:llm:anon:${clientIp(req, env)}`;
-            if (!hourly.hit(key, c.ip.anonLlmHourly)) {
-                const ipEnforce = c.mode === 'enforce';
-                note(kind, ipEnforce ? 'ip_limit' : 'would_ip_limit', c.mode, req);
-                if (ipEnforce) { hold.release(); return refusalBody('ip_limit'); }
-            } else hold.add(() => hourly.release(key));
-        }
         if (userId && USER_HOURLY[kind]) {
             const uKey = `u:${kind}:${userId}`;
             if (!hourly.hit(uKey, c.userHourly[kind])) { const r = block('user_hourly'); if (r) return r; } else hold.add(() => hourly.release(uKey));

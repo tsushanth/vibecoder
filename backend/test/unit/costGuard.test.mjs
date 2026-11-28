@@ -322,3 +322,20 @@ test('in report mode the guard logs the hashed address it chose next to fly-clie
     c.advance(61_000); g.precheckIp('generate', { req: r });
     assert.equal(lines.filter((x) => /ip-check/.test(x)).length, 2);
 });
+
+test('BASELINE: a token-less caller on plan is limited per address in EVERY mode (report and off included), as the route always was', () => {
+    for (const mode of ['report', 'off', 'enforce']) {
+        const { g } = mk({ COST_GUARD_MODE: mode, COST_IP_ANON_LLM_PER_HOUR: '3' });
+        let ok = 0;
+        for (let i = 0; i < 30; i++) if (g.precheck('plan', { req: req(`77.0.0.1`), userId: null, verified: false }).ok) ok += 1;
+        assert.equal(ok, 3, mode);
+        assert.ok(g.precheck('plan', { req: req('77.0.0.2'), userId: null, verified: false }).ok, mode); // another address is untouched
+    }
+});
+
+test('BASELINE default is 20 an hour per address for token-less callers (what the route allowed before)', () => {
+    const g = createCostGuard({ env: {}, store: new MemorySpendStore(), log: () => {}, report: () => {} });
+    let ok = 0;
+    for (let i = 0; i < 100; i++) if (g.precheck('plan', { req: req('88.0.0.1'), userId: null, verified: false }).ok) ok += 1;
+    assert.equal(ok, 20);
+});
