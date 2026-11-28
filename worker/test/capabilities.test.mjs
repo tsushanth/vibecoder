@@ -587,3 +587,15 @@ test('device-only: an app that reaches the SDK through an alias is sent back, an
     const { r, llm } = await run(OVERVIEW, [aliased, aliased]);
     assert.equal(llm.calls.length, 2); assert.equal(r.ok, false);
 });
+
+// ---------- the reference never prints an identity column of a row (recheck of #171, mutation survivor)
+test('the reference app prints only declared, non-identity columns of the rows it lists (no row.email, row.user_id, ...)', () => {
+    const used = [...REFERENCE_HTML.matchAll(/\brow\.([A-Za-z_$][\w$]*)/g)].map((m) => m[1]);
+    const declared = Object.keys(JSON.parse(REFERENCE_SCHEMA).tables.posts.columns);
+    assert.ok(used.length > 0);
+    for (const col of used) assert.ok(declared.includes(col), `row.${col} is not a declared column`);
+    assert.deepEqual(schemaLeakProblems({ 'vibe.schema.json': REFERENCE_SCHEMA }), []);
+    // the check itself: a reference that printed the email would be caught
+    const mutated = REFERENCE_HTML.replace('row.author', 'row.email');
+    assert.ok([...mutated.matchAll(/\brow\.([A-Za-z_$][\w$]*)/g)].some((m) => !declared.includes(m[1])));
+});
