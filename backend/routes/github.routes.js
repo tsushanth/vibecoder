@@ -13,6 +13,7 @@
 //  - Every outbound fetch has a timeout and redirect: 'error'.
 import express from 'express';
 import zlib from 'zlib';
+import { rateLimitKey } from '../lib/clientIp.js';
 import rateLimit from 'express-rate-limit';
 import { supabase } from '../config/database.js';
 import { WORKER_URL, WORKER_SECRET } from '../config/constants.js';
@@ -183,8 +184,8 @@ async function readCapped(res, maxBytes) {
 // Rate limiting
 // ---------------------------------------------------------------------------
 
-const importLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many imports. Try again later.' } });
-const exportLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many exports. Try again later.' } });
+const importLimiter = rateLimit({ keyGenerator: rateLimitKey, windowMs: 60 * 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many imports. Try again later.' } });
+const exportLimiter = rateLimit({ keyGenerator: rateLimitKey, windowMs: 60 * 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many exports. Try again later.' } });
 
 // ---------------------------------------------------------------------------
 // POST /api/github/import  { url, ref? }

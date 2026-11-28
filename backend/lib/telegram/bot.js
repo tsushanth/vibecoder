@@ -34,7 +34,7 @@ export const DEFAULT_CONFIG = Object.freeze({
     msgPerMin: 20,                // incoming messages per chat per minute
     chatBuildsPerHour: 8,         // builds per chat per hour (the server's own per-user limit still applies on top)
     anonBuildsPerDay: 3,          // builds per UNLINKED chat per day; linking an account lifts this to the server's fair-use cap
-    anonBuildsGlobalPerDay: 300,  // circuit breaker: unlinked builds across all chats per day
+    anonBuildsGlobalPerDay: 60,   // circuit breaker: unlinked builds across all chats per day (60 x the 0.10 booked per build stays inside the unestablished share of the budget)
     maxActiveBuilds: 12,          // builds followed at once by this process
     ideas: 3,
     chatCacheMs: 10 * 60 * 1000,

@@ -1,124 +1,108 @@
-# Cost guard: identity, caps and a global daily budget for every route that spends money
+# Cost guard: identity, caps and a daily budget for every route that spends money
 
-Status 2026-11-28: code and tests on a PR, NOT deployed. Migration file written, NOT applied. Builds on `docs/security-generate-auth.md`
-(the token gate, which has been in `report` mode since 11-23 and still is in production: that is why the bypass below is open today).
+Design and operating notes for `backend/lib/costGuard.js` and the code around it. Builds on `docs/security-generate-auth.md` (the
+sign-in gate for `POST /api/projects/generate`).
 
-## The finding, verified
+## What it does
 
-`POST /api/projects/generate` takes `userId` from the body. In production `GENERATE_AUTH_MODE` is `report` (the default), so the
-token is only counted, never required. Everything that limits a person is keyed on that body id:
+Every route that can spend money passes the same checks, cheapest first:
 
-- hourly cap (30/h, in memory), daily fair-use cap (30/day, `subscription_usage` rows): a new id is a new quota;
-- the daily row was written only AFTER the worker accepted the job, and the hourly slot only after dispatch, so parallel requests all
-  passed the check before any was counted (race);
-- ids can be minted without any proof: `POST /api/auth/register` with no token creates an anonymous `users` row for any id, which
-  `lib/actAs.js` then treats as a real actor on tweak, retry, export-apk, fork (and `POST /api/projects/save` checked nothing).
+1. **Kill switch** (`VIBEBUILD_KILL_SWITCH`). Unset, `0`, `false`, `off`, `no` = running; any other value stops every costed route (503 with
+   `Retry-After`) and logs a warning. Active in every mode.
+2. **Per-address window** (before any sign-in lookup, so junk tokens cost nothing). The address is `Fly-Client-IP` when `FLY_APP_NAME` is set,
+   else `req.ip` (`lib/clientIp.js`); IPv6 is counted per /64. Builds also have a daily spend share per address (a fraction of the ceiling).
+   Our own signed bot skips the address windows.
+3. **Identity** (`GENERATE_AUTH_MODE=enforce`): only a verified access token for the same user (or a valid internal signature) may act as a user id.
+   401 `auth_required` (no or invalid token), 403 `identity_mismatch` (a valid token for someone else), 503 `auth_unavailable` (the sign-in
+   service could not be asked: retryable, never "sign in again"). The other money routes lose the anonymous-id exemption in enforce mode.
+4. **Per-person windows**: hourly per route, a daily cap on retries, and for generate an atomic daily reservation (insert the usage row,
+   count, delete the row if over the limit) taken before the worker is called.
+5. **Global daily budget** in the database (migration `20261128000200_vibebuild_spend_budget.sql`), following the Audexa radio budget pattern:
+   ceiling in code (`HARD_CEILING_USD`; `VIBEBUILD_DAILY_BUDGET_USD` can only lower it), booked list prices that the environment can only raise
+   above a floor, counters shared by all machines, fails closed in enforce mode when the store is unusable, no in-memory store outside tests,
+   one alert at 80% and one at the ceiling per day, and an operator pause flag in the database that also stops the unpriced routes
+   (APK export, save, fork). The ceiling is **partitioned** so no single address or batch of new accounts can use the whole day: accounts that
+   are not yet established (created less than `COST_ESTABLISHED_DAYS` ago, or anonymous sign-ins) and our own bots can book only up to
+   `1 - COST_ESTABLISHED_RESERVE` of it.
 
-Confirmed in code and reproduced in `backend/test/integration/cost-guard.test.mjs` (the "BYPASS" test and the report-mode IP test).
-The finding's wording is partly off: the verified-token gate exists, it is simply not switched on. Also found, not in the finding:
+A build is given back (hourly slot, daily row, budget booking) **only** when the worker rejects the dispatch before starting it. A build that
+started and then failed, a stream that ends without a result, or a dropped client is never refunded.
 
-| Endpoint | Costs | Before | Now |
+## Modes
+
+`COST_GUARD_MODE` (the per-address windows) and `VIBEBUILD_BUDGET_MODE` (the budget) are each `off | report | enforce`, both defaulting to
+**report**: decisions are counted and persisted but nothing is refused. `COST_USER_MODE` (the per-person windows) defaults to `enforce`,
+because the hourly caps on generate and plan existed before and stay on; the person is identified by the proven id, not by the address. `0/false/no` read as `off` (with a warning); any other unrecognised
+value reads as `enforce`, so a typo never switches protection off. `GENERATE_AUTH_MODE` is unchanged (`report` by default).
+
+In report mode the guard logs, at most once a minute, the hashed address it chose next to `fly-client-ip` and `req.ip`
+(`[cost-guard] ip-check chosen=... fly_client_ip=... req_ip=...`), so the address the buckets see can be checked before enforcing.
+
+## Persisted decisions
+
+Every refusal (enforce) and every would-be refusal (report) is written as a `rate_limited` usage event (`lib/costDecisions.js`), throttled to
+one row per route+decision+mode per 5 s with the number of decisions it stands for in `props.count`. Props: `cap` (the decision),
+`route`, `mode` (`report` or `enforce`), `status`, `source`, `app_version`. Identity would-blocks of the strict routes are recorded the same
+way in report mode. Example (decisions by route and app version over 7 days):
+
+```sql
+select props->>'route' as route, props->>'cap' as cap, props->>'mode' as mode, props->>'app_version' as version, sum((props->>'count')::int) as n
+  from app_events where event = 'rate_limited' and props ? 'route' and created_at > now() - interval '7 days'
+ group by 1, 2, 3, 4 order by n desc;
+```
+
+Live counters (this machine since its last restart, plus today's budget from the database) are on `GET /api/generate-auth/stats` behind the
+worker secret (`costGuard` field).
+
+## What the app sees
+
+| Case | Status | `code` | Old Android shows |
 |---|---|---|---|
-| `POST /generate` | model + worker build | body id; token counted only (report); caps keyed on body id; race | token or signed internal id only (enforce); per-IP, per-person (atomic), global budget, kill switch |
-| `POST /:id/tweak` | model + worker | anonymous ids allowed; only 50 tweaks per project | strict identity (enforce); per-IP, per-person hourly, budget |
-| `POST /:id/retry` | model + worker | anonymous ids allowed; no cap at all | same |
-| `POST /plan` | Haiku call | limit keyed on the BODY id (a new id per request = unlimited); no budget | limit keyed on the verified token, else the address; budget |
-| `POST /suggest-ideas` | Haiku call | no auth, no limit at all | per-IP window and budget; over it the built-in ideas are served |
-| `POST /:id/export-apk` | Gradle build on the worker | anonymous ids allowed; no cap | strict identity (enforce); per-IP, per-person |
-| `POST /save` | stored bundle (50 MB) + GitHub repo | no identity check at all | strict identity (enforce); per-IP, per-person |
-| `POST /:id/fork` | worker + GitHub repo | anonymous ids allowed | strict identity (enforce); per-IP, per-person |
-| `/api/deploy/*`, `/api/domains/*` | deploy server | actor check (anonymous ids allowed) | unchanged (not model spend) |
-| Telegram bot | `/generate` over loopback | signed internal header | unchanged path, now also under the per-person caps and the budget; exempt from the IP window (they all share loopback) |
+| no / invalid / expired token (enforce) | 401 | `auth_required` | "HTTP 401: Sign in again to start a build." (no sign-out) |
+| token for another user | 403 | `identity_mismatch` | "HTTP 403: ..." |
+| sign-in service unavailable | 503 + `Retry-After` | `auth_unavailable` | "HTTP 503: ..." |
+| person caps | 429 | `fair_use_limit`, `user_hourly`, `user_daily` | the server sentence, plainly |
+| address cap, budget ceiling | 429 | `ip_limit`, `daily_capacity` | the server sentence, plainly |
+| kill switch, operator pause, store down | 503 + `Retry-After` | `paused`, `budget_unavailable` | "HTTP 503: ..." |
 
-Not covered here: the platform AI proxy for generated apps (`vibe.ai`, repo `platform/`, a separate service: its own daily cap is
-still a proposal), the worker's own port 3456 (needs `x-worker-secret`; known exposure, rotation parked by the owner), the screenshot
-service.
+Response shapes keep the plain `error` string the apps read. `stream:true` clients keep their SSE path. Plan and suggest-ideas work without a
+token (a small per-address allowance); over the limit suggest-ideas still answers 200 with built-in ideas.
 
-## What changed
+## Before turning identity enforcement on (checklist; settings are checked, not changed, by this work)
 
-1. **Identity** (`lib/generateAuth.js`, `lib/actAs.js`). With `GENERATE_AUTH_MODE=enforce`: `/generate` accepts only a valid access token for
-   the SAME user as the body, or a valid internal signature. No token or an invalid/expired token: **401** `auth_required` (with `reason`).
-   A valid token for another user: **403** `identity_mismatch`. The other costed routes lose the anonymous-id exemption
-   (`denyUnlessCostActor`). In `report`/`off` nothing changes. Default stays `report` (owner-documented rollout), see the rollout order.
-2. **Atomic per-person caps** (`services/fairUse.js reserveGeneration`, `lib/costGuard.js`). The usage row is inserted BEFORE dispatch
-   and counted; over the limit the request deletes its own row and gets 429 `fair_use_limit`. A failed dispatch gives the row, the hourly
-   slot and the budget back. Parallel requests can never exceed the cap (a tie at the boundary may refuse all contenders: safe side).
-3. **Per-IP caps** (`costGuard.precheck`, per machine, in memory): builds 120/h and 600/day per address, LLM routes 120/h (20/h when the
-   caller proved nothing), heavy routes 60/h. Counted on `req.ip` (`trust proxy 1`, Fly appends the client address). Internal (signed)
-   callers skip the IP window.
-4. **Global daily budget** (`costGuard.book`, database, migration `20261128000000_vibebuild_spend_budget.sql`). Pattern of the Audexa radio
-   budget: ceiling in code (`HARD_CEILING_USD = 10`; `VIBEBUILD_DAILY_BUDGET_USD` can only LOWER it), list prices floored (generate and
-   retry 0.05, tweak 0.03, plan and ideas 0.004; env can only raise them), counters in the database (shared by machines, survive restarts),
-   fails CLOSED in enforce mode when the store is unusable, no in-memory store outside tests, alerts at 80% and at the ceiling (one per
-   day, failure-reporter email), an operator pause row (no deploy or restart).
-5. **Kill switch** `VIBEBUILD_KILL_SWITCH`: unset, `0`, `false`, `off`, `no` = running; ANY other value stops every costed route (503). Active in every mode.
+A token is only as strong as sign-up. Confirm in the Supabase dashboard for the project the API uses:
 
-Env knobs (all clamped; unreadable values fall back to the default, never to "unlimited"): `COST_GUARD_MODE` (default `enforce`),
-`VIBEBUILD_BUDGET_MODE` (default `report`), `VIBEBUILD_DAILY_BUDGET_USD`, `VIBEBUILD_PRICE_<KIND>_USD`, `COST_IP_BUILDS_PER_HOUR`,
-`COST_IP_BUILDS_PER_DAY`, `COST_IP_LLM_PER_HOUR`, `COST_IP_ANON_LLM_PER_HOUR`, `COST_IP_HEAVY_PER_HOUR`, `COST_USER_<KIND>_PER_HOUR`.
-Typos in a mode value mean `enforce`, never `off`.
+- **Email confirmation** is required for email sign-ups (otherwise any throwaway address yields a valid token).
+- **Anonymous sign-ins** are off, or accepted knowingly (they are never "established", so they only reach the unreserved share).
+- **CAPTCHA / bot protection** on sign-up and sign-in is on, and email rate limits are set.
+- **Which clients can obtain tokens for this project.** Tokens of other apps that share the project pass the same check; the code checks the
+  token's audience (`authenticated`) and issuer (this project's auth server) but cannot tell two apps of one project apart.
+- **Signup source mix**: how many accounts per day, per address, in the last two weeks.
 
-## What the app sees (old versions keep working for legitimate users)
+## Rollout order
 
-| Case | Status | Body | Old Android (<= 2.7.5) shows |
-|---|---|---|---|
-| no / invalid / expired token (enforce) | 401 | `{error:"Sign in again to start a build.", code:"auth_required", reason}` | "HTTP 401: Sign in again to start a build." (no sign-out, retry works) |
-| token for another user | 403 | `{error, code:"identity_mismatch"}` | "HTTP 403: ..." (never happens for the real app: it sends its own id) |
-| person caps | 429 | fair-use body (unchanged) or `{error, code:"user_hourly"}` | the server sentence, plainly |
-| IP cap, budget ceiling | 429 | `{error, code:"ip_limit"|"daily_capacity"}` | the server sentence, plainly |
-| kill switch, store down, operator pause | 503 + `Retry-After` | `{error, code:"paused"|"budget_unavailable"}` | "HTTP 503: <sentence>" |
-
-Evidence the real clients are compatible: Android has sent `Authorization: Bearer` on every API call since 2026-10-05 (#13; `AuthInterceptor`,
-`SseStreamReader`), the web the same (`withAuth`), both send the signed-in id as `userId`, and both treat a non-200 as an error text only
-(the app does not sign out on 401). Sign-in is required before building (no guest mode in either client). `stream:true` clients keep the SSE path.
-Plan and suggest-ideas keep working without a token (small per-IP allowance); over the limit suggest-ideas still answers 200 with built-in ideas.
-
-## Risks (read before enforcing)
-
-- **Expired tokens.** An Android session left in the background past the token lifetime may send a stale token on its first tap: 401, and
-  the next tap works once the SDK has refreshed. Watch `token_invalid` for current Android versions. A client follow-up (refresh before the
-  stream starts, friendlier 401 text in all 40-odd languages) needs an app release and is not in this PR.
-- **Anonymous users do not exist for generation** (no guest mode; the iOS app is retired), so enforce mode creates no new lockout there. No
-  install-token system was built: it would need a client release, and Supabase anonymous sign-in would give a guest a real JWT that passes this
-  same gate if guest mode is ever wanted. Old iOS or script clients that send no token will get 401.
-- **Shared addresses.** Campus or carrier NAT shares one IP: 120 builds/h and 600/day per address is far above any realistic group today; raise
-  with `COST_IP_*` (clamped) if the 429 rate shows real users.
-- **Per machine.** IP and hourly windows are per Fly machine (reset on restart/deploy); with N machines the effective cap is N times higher. The
-  daily per-person cap and the budget are in the database and exact. The IP window is a damage limit, the budget is the hard stop.
-- **SMS/WhatsApp bot** (`sms-bot/`, not live) still sends no signature: its builds get 401 once auth is enforced (see `security-generate-auth.md`).
-- **Budget price is a list price, not metered spend** (real cost is about 0.01 per build on the direct path). Today's volume (about 8 builds a day) is
-  far below the ceiling (200 builds at 0.05); raising the ceiling needs a code change on purpose.
-- The `subscription_usage` insert now happens before dispatch; if the table is unreadable the guard allows the build and the budget (database)
-  is the backstop; if both are down in enforce mode builds stop (they could not be saved anyway).
-
-## Rollout order (owner runs the steps that touch Fly or the database)
-
-1. **Merge the PR to main** (deploy rule), then deploy `backend/` from a clean checkout of main. Defaults after deploy: `GENERATE_AUTH_MODE` report
-   (unchanged), `COST_GUARD_MODE` enforce (IP + atomic person caps + kill switch active), `VIBEBUILD_BUDGET_MODE` report (books if the RPC exists,
-   logs if not, never refuses). No secret change needed. Deploy at a quiet moment (in-flight SSE streams drop on any deploy).
-2. **Apply the migration** `backend/supabase/migrations/20261128000000_vibebuild_spend_budget.sql` to the Replitor project (new objects only). Run
-   the verify query in its header (no rows for anon/authenticated). Check: `GET /api/generate-auth/stats` (header `x-worker-secret`, do not paste it)
-   shows `costGuard.today.bookedUsd` rising after a build and no `would_budget_unavailable`.
-3. **Watch 24 h** of report mode for the budget (`would_daily_capacity` must be 0; `bookedUsd` about 0.05 x builds) and the auth classes
-   (`totals`/`byVersion` as in `security-generate-auth.md`; expect `token_match` for web and Android, `wouldBlock` about 0 from current versions).
-4. **Turn the budget on:** `flyctl secrets set VIBEBUILD_BUDGET_MODE=enforce -a vibecoder-api`.
-5. **Turn identity on** once step 3 shows no real users in `no_token`/`token_invalid`: `flyctl secrets set GENERATE_AUTH_MODE=enforce -a vibecoder-api`.
-   (Each `secrets set` restarts the machines.)
-6. **First 24 h after each flip, watch:** 429 rate (`costGuard.totals`: `ip_limit`, `user_hourly`, `daily_capacity`; log lines
-   `[cost-guard] mode=... decision=...`), unauthorized rate (`401 auth_required`: `generate-auth` totals `no_token`, `token_invalid`, per version),
-   `build_refused` events and their email alerts (reason `auth_required`/`limit`), builds per day vs before (`app_events` build_started), support
-   mail. Alerts that mean act now: `capacity:vibebuild_budget_80pct`, `capacity:vibebuild_budget_ceiling`, `capacity:vibebuild_budget_store`.
-7. After the merge and each deploy: record the main SHA and Fly release in `docs/DEPLOYED.md`, and compare the deployed tree with origin/main.
-
-**Stop spending now (no deploy):** `update public.vibebuild_spend_control set paused = true, reason = '...' where name = 'pause';` (takes effect on the
-next costed request in enforce budget mode), or `flyctl secrets set VIBEBUILD_KILL_SWITCH=on -a vibecoder-api` (works in every mode; restarts).
+1. Merge, deploy `backend/` from main with `COST_GUARD_MODE=report` and `VIBEBUILD_BUDGET_MODE=report` (the defaults). No secret change.
+2. Apply the migration; run the grants check in its header; confirm `costGuard.today.bookedUsd` rises after a build.
+3. Watch at least 24 h with the persisted decisions (query above) and the `ip-check` log lines: the chosen address must differ between callers
+   and equal `fly_client_ip` on Fly.
+4. `COST_GUARD_MODE=enforce` only once step 3 proved the address is the caller's.
+5. `VIBEBUILD_BUDGET_MODE=enforce` once the partition numbers look right (`would_daily_capacity` about 0).
+6. `GENERATE_AUTH_MODE=enforce` last, after seven days with about zero `no_token` / `token_invalid` from current app versions, and the checklist above.
+7. After each flip watch, for 24 h: the 429 mix by cap, the 401/403/503 mix by app version, `build_refused` events, builds per day, and the
+   `capacity:vibebuild_budget_*` alerts. Record the main SHA and the Fly release in `docs/DEPLOYED.md`.
 
 ## Rollback
 
-- Identity too strict: `flyctl secrets set GENERATE_AUTH_MODE=report -a vibecoder-api` (instant for clients, restarts the machines).
-- Budget refusing wrongly or the database function broken: `flyctl secrets set VIBEBUILD_BUDGET_MODE=report -a vibecoder-api` (or `off`). Raise nothing: the ceiling cannot be raised by env.
-- IP/person caps too tight: raise `COST_IP_*` / `COST_USER_*`, or `COST_GUARD_MODE=report` (counts, refuses nothing) or `off`.
-- Full code rollback: `flyctl releases rollback <previous> -a vibecoder-api`. The migration can stay (unused); to remove it run
-  `backend/supabase/rollback/20261128000000_vibebuild_spend_budget.down.sql` AFTER setting the budget mode to report or off.
-- Everything in the data model is additive: no existing table or row changes. A reservation row that was deleted or left behind only moves a
-  person's daily count by one.
+Every control is an environment value or a code rollback; nothing in the data model changes existing rows.
+
+- identity too strict: `GENERATE_AUTH_MODE=report`; address/person windows too tight: raise the `COST_*` values or `COST_GUARD_MODE=report`;
+  budget refusing wrongly: `VIBEBUILD_BUDGET_MODE=report`;
+- full rollback: `flyctl releases rollback <previous> -a vibecoder-api`; the migration can stay unused, or run
+  `backend/supabase/rollback/20261128000200_vibebuild_spend_budget.down.sql` after setting the budget mode to report or off.
+
+## Known behaviours
+
+- The address and hourly windows are per machine and reset on restart; the daily per-person cap and the budget are exact (database).
+- Two parallel requests at a person's last daily slot may both be refused (safe side).
+- The booked price is a list price, not metered spend.
+- Several addresses behind one carrier or campus network share one bucket per /64 or per IPv4.

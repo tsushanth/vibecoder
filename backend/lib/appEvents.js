@@ -48,7 +48,11 @@ export const BUILD_KINDS = Object.freeze(['new', 'retry', 'tweak', 'fork']);
 export const CAPS = Object.freeze([
     'hourly_generation', 'daily_generations', 'tweaks_per_project', 'plan_hourly', 'worker_busy', 'worker_quota',
     'tweak_tier', 'private_tier', 'fork_tier',
+    // Cost guard (lib/costGuard.js, lib/costDecisions.js): refused in enforce mode, WOULD be refused in report mode (props.mode).
+    'ip_limit', 'user_hourly', 'user_daily', 'daily_capacity', 'paused', 'budget_unavailable', 'auth_required', 'identity_mismatch', 'auth_unavailable', 'plan',
 ]);
+export const GUARD_ROUTES = Object.freeze(['generate', 'retry', 'tweak', 'plan', 'ideas', 'apk', 'save', 'fork', 'read', 'preview', 'register']);
+export const GUARD_MODES = Object.freeze(['report', 'enforce']);
 // Where a channel promotion was shown. The start payloads the bot sees for the same surfaces: banner=app, create_card=app_card,
 // post_build=app_build, account_row=app_settings, web_home=web_home, web_connect=web_connect (the two web ones are measured in Gaugemint).
 export const PROMO_SURFACES = Object.freeze(['banner', 'create_card', 'post_build', 'account_row', 'web_home', 'web_connect']);
@@ -82,6 +86,9 @@ const PROP_VALIDATORS = Object.freeze({
     build_kind: oneOf(BUILD_KINDS),
     reason: oneOf(Object.keys(REFUSAL_REASONS)),
     cap: oneOf(CAPS),
+    route: oneOf(GUARD_ROUTES),
+    mode: oneOf(GUARD_MODES),
+    count: intIn(1, 1_000_000),
     choice: oneOf(SURVEY_CHOICES),
     surface: oneOf(PROMO_SURFACES),
     push_kind: oneOf(PUSH_KINDS),

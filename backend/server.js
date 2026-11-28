@@ -39,7 +39,7 @@ import { startFailureRateSweep } from './lib/buildFailureRate.js';
 import { WORKER_URL, WORKER_SECRET } from './config/constants.js';
 import { useSupabaseForSpend } from './lib/costGuard.js';
 
-// The global daily spend budget is booked in the database (migration 20261128000000); there is no in-memory fallback outside tests.
+// The global daily spend budget is booked in the database (migration 20261128000200); there is no in-memory fallback outside tests.
 useSupabaseForSpend(supabase);
 
 const app = express();

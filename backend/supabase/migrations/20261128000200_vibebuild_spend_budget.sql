@@ -17,7 +17,7 @@
 -- Verify afterwards (no rows expected):
 --   select grantee, table_name, privilege_type from information_schema.role_table_grants
 --    where table_schema = 'public' and table_name in ('vibebuild_spend_daily','vibebuild_spend_control') and grantee in ('anon','authenticated','PUBLIC');
--- ROLLBACK: backend/supabase/rollback/20261128000000_vibebuild_spend_budget.down.sql
+-- ROLLBACK: backend/supabase/rollback/20261128000200_vibebuild_spend_budget.down.sql
 
 begin;
 

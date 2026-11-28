@@ -2,7 +2,7 @@
 // (APK export, save, fork). It answers three questions before a request is allowed to spend:
 //
 //   1. Is spending switched off?            kill switch (env, always on, fails closed on any unrecognised value)
-//   2. Is this network / this person at a cap?   per-IP and per-user windows (in memory, per machine)
+//   2. Is this network / this person at a cap?   per-IP and per-person windows (in memory, per machine)
 //   3. Is there money left today?           ONE global daily budget for the whole product, booked in the database
 //
 // The budget follows the Audexa radio budget pattern: a ceiling that lives in code (HARD_CEILING_USD) and that the environment can
@@ -10,37 +10,54 @@
 // across restarts and machines; fails CLOSED when the store cannot be read or written (in enforce mode); alerts at 80% and at the
 // ceiling; and no in-memory store outside the test runner.
 //
+// One person or one address must not be able to burn the whole day for everybody, so the ceiling is partitioned:
+//   - per address: a share of the ceiling per UTC day (COST_IP_DAILY_SHARE, default 15%) counted in booked dollars;
+//   - accounts that are not yet "established" (created less than COST_ESTABLISHED_DAYS ago, or anonymous sign-ins) and our own bots
+//     can book only up to (1 - COST_ESTABLISHED_RESERVE) of the ceiling (default 65%); the rest is kept for established accounts.
+//
 // Modes (read on every request):
-//   COST_GUARD_MODE      off | report | enforce   default enforce. IP and per-user caps. Unrecognised value = enforce.
-//   VIBEBUILD_BUDGET_MODE off | report | enforce  default report (books and counts, never refuses) until migration
-//                         20261128000000_vibebuild_spend_budget.sql is applied and checked; unrecognised value = enforce.
-//   VIBEBUILD_KILL_SWITCH unset/0/false/off/no = running; ANY other value = every costed route answers 503.
+//   COST_GUARD_MODE       off | report | enforce  the per-ADDRESS windows. Default REPORT: counts what it would refuse, refuses nothing.
+//                         Turn on only after the address in the counters is proven to be the caller's (see the rollout notes).
+//   COST_USER_MODE        off | report | enforce  the per-PERSON windows. Default ENFORCE: the hourly caps on generate and plan existed before
+//                         and stay on; the person is identified by the proven id, not by the address.
+//   VIBEBUILD_BUDGET_MODE off | report | enforce  default report (books and counts, never refuses) until the migration is applied and checked.
+//   For both: 0/false/no/off mean off (with a warning); an unrecognised value means enforce (a typo never switches protection off).
+//   VIBEBUILD_KILL_SWITCH unset/0/false/off/no = running; ANY other value = every costed route answers 503 (and a warning is logged).
 //
 // Identity is NOT decided here: lib/generateAuth.js (token / internal signature) and lib/actAs.js do that. This module only counts
 // and limits, keyed on the identity those return, never on a userId that came from a request body without proof.
 import { createWindowLimiter } from './rateWindow.js';
 import { reportFailure } from './failureReporter.js';
+import { clientIp, ipLabel } from './clientIp.js';
 
 export const HARD_CEILING_USD = 10;                 // most the product books per UTC day; VIBEBUILD_DAILY_BUDGET_USD can only lower it
 export const USD_MICRO = 1_000_000;
 export const toMicro = (usd) => Math.round(usd * USD_MICRO);
-/** List prices booked per call, in USD. Worst case, not average (Luna path about 0.01, Sonnet about 0.10). The environment can only raise them. */
-export const PRICE_FLOOR_USD = Object.freeze({ generate: 0.05, retry: 0.05, tweak: 0.03, plan: 0.004, ideas: 0.004 });
+/** List prices booked per call, in USD: the worst case (the direct generator costs about 0.01 a build; a Sonnet-class model about 0.10). The environment can only raise them. */
+export const PRICE_FLOOR_USD = Object.freeze({ generate: 0.10, retry: 0.10, tweak: 0.05, plan: 0.004, ideas: 0.004 });
 export const BUDGETED = Object.freeze(Object.keys(PRICE_FLOOR_USD));
 
 const MODES = ['off', 'report', 'enforce'];
+const OFF_WORDS = new Set(['0', 'false', 'no']);
 const KILL_OFF_WORDS = new Set(['', '0', 'false', 'off', 'no']);
 const WINDOW_MS = 60 * 60 * 1000;
 
 // Which IP bucket a kind belongs to, and the per-person hourly cap of each kind (before env clamping).
-const GROUP = { generate: 'build', retry: 'build', tweak: 'build', plan: 'llm', ideas: 'llm', apk: 'heavy', save: 'heavy', fork: 'heavy' };
+const GROUP = { generate: 'build', retry: 'build', tweak: 'build', plan: 'llm', ideas: 'ideas', apk: 'heavy', save: 'heavy', fork: 'heavy', read: 'read', preview: 'heavy', register: 'register' };
 const USER_HOURLY = { generate: 30, retry: 30, tweak: 60, plan: 20, apk: 20, save: 60, fork: 30 }; // ideas: IP only
 export const KINDS = Object.freeze(Object.keys(GROUP));
 
-function modeOf(raw, dflt) {
+const warned = new Set();
+let warnLog = (m) => console.warn(m);
+const warnOnce = (key, msg) => { if (!warned.has(key)) { warned.add(key); try { warnLog(msg); } catch { /* never throws */ } } };
+
+function modeOf(raw, dflt, name) {
     const v = String(raw ?? '').trim().toLowerCase();
     if (!v) return dflt;
-    return MODES.includes(v) ? v : 'enforce'; // a typo must never switch protection off
+    if (MODES.includes(v)) return v;
+    if (OFF_WORDS.has(v)) { warnOnce(`${name}:${v}`, `[cost-guard] ${name}=${v} is read as off`); return 'off'; }
+    warnOnce(`${name}:${v}`, `[cost-guard] unrecognised ${name} value, using enforce (use off, report or enforce)`);
+    return 'enforce'; // a typo must never switch protection off
 }
 
 /** Integer from env inside [min, max]; unset or unreadable = the default. */
@@ -57,45 +74,69 @@ function usdOf(raw, dflt, min, max) {
     return Math.min(max, Math.max(min, n));
 }
 
-export const killSwitchOn = (raw) => !KILL_OFF_WORDS.has(String(raw ?? '').trim().toLowerCase());
+export const killSwitchOn = (raw) => {
+    const on = !KILL_OFF_WORDS.has(String(raw ?? '').trim().toLowerCase());
+    if (on && !/^(1|on|true|yes)$/i.test(String(raw).trim())) warnOnce(`kill:${raw}`, '[cost-guard] VIBEBUILD_KILL_SWITCH has an unrecognised value and is treated as ON (stopped); use off to run');
+    return on;
+};
 
 export function costConfig(env = process.env) {
     const prices = {};
     for (const k of BUDGETED) prices[k] = toMicro(Math.max(PRICE_FLOOR_USD[k], usdOf(env[`VIBEBUILD_PRICE_${k.toUpperCase()}_USD`], PRICE_FLOOR_USD[k], 0, 5)));
+    const ceilingUsd = usdOf(env.VIBEBUILD_DAILY_BUDGET_USD, HARD_CEILING_USD, 0, HARD_CEILING_USD);
+    const share = usdOf(env.COST_IP_DAILY_SHARE, 0.15, 0.02, 0.5);
     return {
-        mode: modeOf(env.COST_GUARD_MODE, 'enforce'),
-        budgetMode: modeOf(env.VIBEBUILD_BUDGET_MODE, 'report'),
+        mode: modeOf(env.COST_GUARD_MODE, 'report', 'COST_GUARD_MODE'),            // the per-ADDRESS windows
+        userMode: modeOf(env.COST_USER_MODE, 'enforce', 'COST_USER_MODE'),         // the per-PERSON windows (generate 30/h and plan 20/h were always enforced)
+        budgetMode: modeOf(env.VIBEBUILD_BUDGET_MODE, 'report', 'VIBEBUILD_BUDGET_MODE'),
         killSwitch: killSwitchOn(env.VIBEBUILD_KILL_SWITCH),
-        ceilingUsd: usdOf(env.VIBEBUILD_DAILY_BUDGET_USD, HARD_CEILING_USD, 0, HARD_CEILING_USD),
+        ceilingUsd,
         prices,
         alertFraction: 0.8,
+        reserveShare: usdOf(env.COST_ESTABLISHED_RESERVE, 0.35, 0, 0.8),
+        establishedDays: intOf(env.COST_ESTABLISHED_DAYS, 3, 1, 90),
+        // a share of the ceiling per address per day, but never less than one build (a tiny ceiling must not make building impossible)
+        ipDailyMicro: Math.max(prices.generate, Math.floor(toMicro(ceilingUsd) * share)),
         ip: {
-            buildHourly: intOf(env.COST_IP_BUILDS_PER_HOUR, 120, 1, 2000),
-            buildDaily: intOf(env.COST_IP_BUILDS_PER_DAY, 600, 1, 10000),
+            buildHourly: intOf(env.COST_IP_BUILDS_PER_HOUR, 12, 1, 2000),
             llmHourly: intOf(env.COST_IP_LLM_PER_HOUR, 120, 1, 2000),
+            ideasHourly: intOf(env.COST_IP_IDEAS_PER_HOUR, 30, 1, 2000),
             heavyHourly: intOf(env.COST_IP_HEAVY_PER_HOUR, 60, 1, 1000),
+            readHourly: intOf(env.COST_IP_READ_PER_HOUR, 600, 1, 20000),
+            registerHourly: intOf(env.COST_IP_REGISTER_PER_HOUR, 20, 1, 1000),
             // Callers that proved nothing (no verified token) on routes that allow it: a much smaller share of an address.
             anonLlmHourly: intOf(env.COST_IP_ANON_LLM_PER_HOUR, 20, 1, 500),
         },
         userHourly: Object.fromEntries(Object.entries(USER_HOURLY).map(([k, d]) => [k, intOf(env[`COST_USER_${k.toUpperCase()}_PER_HOUR`], d, 1, 500)])),
+        userDaily: { retry: intOf(env.COST_USER_RETRY_PER_DAY, 20, 1, 500) },
     };
+}
+
+/** "Established": an account that is not a throwaway made a minute ago. Anonymous sign-ins never are. */
+export function isEstablished(user, env = process.env, nowMs = Date.now()) {
+    if (!user || typeof user !== 'object') return false;
+    if (user.is_anonymous === true || user.app_metadata?.provider === 'anonymous') return false;
+    const created = Date.parse(user.created_at);
+    if (!Number.isFinite(created)) return false;
+    return nowMs - created >= costConfig(env).establishedDays * 86_400_000;
 }
 
 const utcDay = (ms) => new Date(ms).toISOString().slice(0, 10);
 
-/** Per-UTC-day counters per key (constant memory per key). */
+/** Per-UTC-day counters per key (constant memory per key). `amount` lets one counter count dollars. */
 function createDayCounter({ now = () => Date.now(), maxKeys = 10_000 } = {}) {
     const m = new Map();
     return {
-        hit(key, max) {
+        hit(key, max, amount = 1) {
             const day = utcDay(now());
             const cur = m.get(key);
             const n = cur && cur.day === day ? cur.n : 0;
-            if (n >= max) return false;
-            m.delete(key); m.set(key, { day, n: n + 1 });
+            if (n + amount > max) return false;
+            m.delete(key); m.set(key, { day, n: n + amount });
             while (m.size > maxKeys) m.delete(m.keys().next().value);
             return true;
         },
+        release(key, amount = 1) { const cur = m.get(key); if (cur) cur.n = Math.max(0, cur.n - amount); },
     };
 }
 
@@ -121,7 +162,7 @@ export class MemorySpendStore {
     async mark(day, key) { this._check(); const r = this._row(day); if (r.marks.includes(key)) return false; r.marks.push(key); return true; }
 }
 
-/** Database store: the SECURITY DEFINER functions of migration 20261128000000 (service role only). Every method throws on any failure. */
+/** Database store: the SECURITY DEFINER functions of migration 20261128000200 (service role only). Every method throws on any failure. */
 export function createSupabaseSpendStore(client) {
     const call = async (fn, args) => {
         const { data, error } = await client.rpc(fn, args);
@@ -177,12 +218,14 @@ export function createCostStats({ now = () => Date.now(), log = console.log, log
 // ---- Refusals the app can handle ---------------------------------------------------------------------------------------------------
 // Old Android versions print the server's "error" text for a 429 as it is, and "HTTP <code>: <error>" for anything else; they never
 // parse "code". So every 429 here is a plain sentence a person can read, and the 503s are plain too. No upgrade or paywall wording.
+// `refusal` is the closed reason lib/buildRefusal.js writes on build_refused events; 503s are NOT "limit" (they are our outage or pause).
 const REFUSALS = {
     ip_limit: { status: 429, error: 'Too many requests from this network right now. Please try again in a while.', refusal: 'limit' },
     user_hourly: { status: 429, error: 'You are doing that too often. Please try again in a while.', refusal: 'hourly_limit' },
+    user_daily: { status: 429, error: 'You have reached the limit for today. Please try again tomorrow.', refusal: 'daily_limit' },
     daily_capacity: { status: 429, error: "We have reached today's build capacity. Please try again tomorrow.", refusal: 'limit' },
-    paused: { status: 503, error: 'Building is paused for a short while. Please try again later.', refusal: 'limit', retryAfter: 600 },
-    budget_unavailable: { status: 503, error: 'Building is temporarily unavailable. Please try again in a few minutes.', refusal: 'limit', retryAfter: 120 },
+    paused: { status: 503, error: 'Building is paused for a short while. Please try again later.', refusal: 'paused', retryAfter: 600 },
+    budget_unavailable: { status: 503, error: 'Building is temporarily unavailable. Please try again in a few minutes.', refusal: 'unavailable', retryAfter: 120 },
 };
 const refusalBody = (decision) => ({ ok: false, decision, status: REFUSALS[decision].status, retryAfter: REFUSALS[decision].retryAfter, refusal: REFUSALS[decision].refusal, body: { error: REFUSALS[decision].error, code: decision } });
 
@@ -196,10 +239,13 @@ export function createCostGuard({
     log = console.log,
     stats = createCostStats({ now, log }),
     resolveStore = null,
+    onDecision = null,
 } = {}) {
     let hourly = createWindowLimiter({ windowMs: WINDOW_MS, max: 1, maxKeys: 20_000, now });
-    let ipDaily = createDayCounter({ now });
+    let dayCount = createDayCounter({ now });
     let resolved = store;
+    let sink = onDecision;
+    let lastIpLog = -Infinity;
     const getStore = () => {
         if (resolved) return resolved;
         resolved = typeof resolveStore === 'function' ? resolveStore() : null;
@@ -207,76 +253,134 @@ export function createCostGuard({
         return resolved;
     };
     const cfg = () => costConfig(env);
+    const note = (kind, decision, mode, req) => {
+        stats.record(kind, decision, mode);
+        if (decision !== 'allowed' && sink) { try { sink({ kind, decision: decision.replace(/^would_/, ''), mode, req }); } catch { /* never breaks a request */ } }
+    };
 
     const alert = async (day, key, flow, message, ctx) => {
         try { if (await getStore().mark(day, key)) report(flow, new Error(message), ctx); } catch { /* an alert never fails a request */ }
     };
 
+    // report mode only: so the first production deploy can prove which address the guard sees (fly-client-ip vs express req.ip).
+    function logIpOnce(req, ip) {
+        if (now() - lastIpLog < 60_000) return;
+        lastIpLog = now();
+        try {
+            const fly = req?.headers?.['fly-client-ip'];
+            const hops = String(req?.headers?.['x-forwarded-for'] || '').split(',').filter(Boolean).length;
+            log(`[cost-guard] ip-check chosen=${ipLabel(ip)} fly_client_ip=${fly ? ipLabel(String(fly)) : 'none'} req_ip=${ipLabel(String(req?.ip ?? ''))} xff_hops=${hops} fly_app=${env.FLY_APP_NAME ? 'yes' : 'no'}`);
+        } catch { /* logging only */ }
+    }
+
+    /** Takes slots and remembers how to give them back. */
+    function holder() {
+        const taken = []; // [fn]
+        return { add: (fn) => taken.push(fn), release: () => { for (const fn of taken.splice(0)) { try { fn(); } catch { /* ignore */ } } } };
+    }
+
     /**
-     * Step 1 (cheap, in memory): kill switch, per-IP window, per-person window.
-     * @param {string} kind one of KINDS
-     * @param {{req:any, userId?:string|null, verified?:boolean, internal?:boolean}} who userId must be a VERIFIED id (token or signed internal)
-     *        unless `verified` is false (report mode: the body id, counted but never trusted). `internal` requests (our own Telegram bot over
-     *        loopback) skip the IP window: they all share the loopback address.
-     * @returns {{ok:true, release:()=>void}|{ok:false, status:number, body:object, decision:string, refusal:string, retryAfter?:number}}
+     * Phase 1 (cheap, in memory, BEFORE any token lookup): kill switch and the per-IP windows. `internal` requests (our own signed bot
+     * over loopback) skip the address windows: they all share the loopback address.
      */
-    function precheck(kind, { req, userId = null, internal = false, verified = true } = {}) {
+    function precheckIp(kind, { req, internal = false, hold = holder() } = {}) {
         const c = cfg();
-        const taken = [];
-        const release = () => { for (const k of taken.splice(0)) hourly.release(k); };
-        if (c.killSwitch) { stats.record(kind, 'paused', 'kill_switch'); return refusalBody('paused'); }
-        if (c.mode === 'off') return { ok: true, release };
+        if (c.killSwitch) { note(kind, 'paused', 'kill_switch', req); return refusalBody('paused'); }
+        if (c.mode === 'off') return { ok: true, release: hold.release, hold };
         const enforce = c.mode === 'enforce';
         const block = (decision) => {
-            stats.record(kind, enforce ? decision : `would_${decision}`, c.mode);
-            if (enforce) { release(); return refusalBody(decision); }
+            note(kind, enforce ? decision : `would_${decision}`, c.mode, req);
+            if (enforce) { hold.release(); return refusalBody(decision); }
             return null;
         };
-        const group = GROUP[kind];
         if (!internal) {
-            const ip = String(req?.ip || 'unknown');
-            const ipMax = group === 'build' ? c.ip.buildHourly : group === 'llm' ? (verified ? c.ip.llmHourly : c.ip.anonLlmHourly) : c.ip.heavyHourly;
-            const ipKey = `ip:${group}:${verified ? 'v' : 'a'}:${ip}`;
-            if (!hourly.hit(ipKey, ipMax)) { const r = block('ip_limit'); if (r) return r; } else taken.push(ipKey);
-            if (group === 'build' && !ipDaily.hit(`ipd:${ip}`, c.ip.buildDaily)) { const r = block('ip_limit'); if (r) return r; }
+            const ip = clientIp(req, env);
+            if (c.mode === 'report') logIpOnce(req, ip);
+            const group = GROUP[kind];
+            const max = { build: c.ip.buildHourly, llm: c.ip.llmHourly, ideas: c.ip.ideasHourly, heavy: c.ip.heavyHourly, read: c.ip.readHourly, register: c.ip.registerHourly }[group];
+            const key = `ip:${group}:${ip}`;
+            if (!hourly.hit(key, max)) { const r = block('ip_limit'); if (r) return r; } else hold.add(() => hourly.release(key));
+            if (BUDGETED.includes(kind) && group === 'build') {
+                const dKey = `ipd:${ip}`; const price = c.prices[kind];
+                if (!dayCount.hit(dKey, c.ipDailyMicro, price)) { const r = block('ip_limit'); if (r) return r; } else hold.add(() => dayCount.release(dKey, price));
+            }
+        }
+        return { ok: true, release: hold.release, hold };
+    }
+
+    /** Phase 2: the per-person windows. `userId` must be PROVEN (token or signed internal) unless `verified` is false (counted, never trusted). */
+    function precheckUser(kind, { req, userId = null, internal = false, verified = true, hold = holder() } = {}) {
+        const c = cfg();
+        if (c.killSwitch) { note(kind, 'paused', 'kill_switch', req); return refusalBody('paused'); }
+        if (c.userMode === 'off') return { ok: true, release: hold.release, hold };
+        const enforce = c.userMode === 'enforce';
+        const block = (decision) => {
+            note(kind, enforce ? decision : `would_${decision}`, c.userMode, req);
+            if (enforce) { hold.release(); return refusalBody(decision); }
+            return null;
+        };
+        if (!verified && !internal && GROUP[kind] === 'llm' && c.mode !== 'off') { // an ADDRESS window: governed by COST_GUARD_MODE
+            const key = `ip:llm:anon:${clientIp(req, env)}`;
+            if (!hourly.hit(key, c.ip.anonLlmHourly)) {
+                const ipEnforce = c.mode === 'enforce';
+                note(kind, ipEnforce ? 'ip_limit' : 'would_ip_limit', c.mode, req);
+                if (ipEnforce) { hold.release(); return refusalBody('ip_limit'); }
+            } else hold.add(() => hourly.release(key));
         }
         if (userId && USER_HOURLY[kind]) {
             const uKey = `u:${kind}:${userId}`;
-            if (!hourly.hit(uKey, c.userHourly[kind])) { const r = block('user_hourly'); if (r) return r; } else taken.push(uKey);
+            if (!hourly.hit(uKey, c.userHourly[kind])) { const r = block('user_hourly'); if (r) return r; } else hold.add(() => hourly.release(uKey));
         }
-        return { ok: true, release };
+        if (userId && c.userDaily[kind]) {
+            const dKey = `ud:${kind}:${userId}`;
+            if (!dayCount.hit(dKey, c.userDaily[kind])) { const r = block('user_daily'); if (r) return r; } else hold.add(() => dayCount.release(dKey));
+        }
+        return { ok: true, release: hold.release, hold };
+    }
+
+    /** Both phases at once, for routes where the identity is already known. */
+    function precheck(kind, opts = {}) {
+        const hold = holder();
+        const a = precheckIp(kind, { ...opts, hold });
+        if (!a.ok) return a;
+        return precheckUser(kind, { ...opts, hold });
     }
 
     /**
      * Step 2: book the call's list price against the global daily budget. Fails closed in enforce mode when the store cannot be used.
-     * Kinds without a price (apk, save, fork) pass. `release` gives the booking back (use it only when nothing was spent).
+     * Kinds without a price (apk, save, fork) book nothing but still obey the operator pause and an unusable store.
+     * Accounts that are not `established`, and internal bots, can book only up to (1 - reserve) of the ceiling.
+     * `release` gives the booking back (use it only when nothing was spent).
      * @returns {Promise<{ok:true, release:()=>Promise<void>}|{ok:false,...}>}
      */
-    async function book(kind) {
+    async function book(kind, { established = false, internal = false, req } = {}) {
         const c = cfg();
         const noop = { ok: true, release: async () => {} };
-        if (c.killSwitch) { stats.record(kind, 'paused', 'kill_switch'); return refusalBody('paused'); }
-        if (c.budgetMode === 'off' || !BUDGETED.includes(kind)) return noop;
+        if (c.killSwitch) { note(kind, 'paused', 'kill_switch', req); return refusalBody('paused'); }
+        if (c.budgetMode === 'off') return noop;
         const enforce = c.budgetMode === 'enforce';
-        const micro = c.prices[kind];
-        const capMicro = toMicro(c.ceilingUsd);
+        const priced = BUDGETED.includes(kind);
+        const micro = priced ? c.prices[kind] : 0;
+        const ceilingMicro = toMicro(c.ceilingUsd);
+        const capMicro = established && !internal ? ceilingMicro : Math.floor(ceilingMicro * (1 - c.reserveShare));
         const day = utcDay(now());
         let r;
         try { r = await getStore().book(day, micro, capMicro, kind); }
         catch (e) {
             log(`[cost-guard] budget store unusable${enforce ? ', refusing' : ', allowing (report mode)'}: ${e?.message || 'error'}`);
-            stats.record(kind, enforce ? 'budget_unavailable' : 'would_budget_unavailable', c.budgetMode);
+            note(kind, enforce ? 'budget_unavailable' : 'would_budget_unavailable', c.budgetMode, req);
             if (enforce) { try { report('capacity:vibebuild_budget_store', new Error('VibeBuild budget store unusable: builds refused'), { mode: c.budgetMode }); } catch { /* never throws */ } return refusalBody('budget_unavailable'); }
             return noop;
         }
         if (!r.ok) {
             const decision = r.reason === 'paused' ? 'paused' : 'daily_capacity';
-            if (decision === 'daily_capacity') await alert(day, 'alert_cap', 'capacity:vibebuild_budget_ceiling', 'VibeBuild reached its daily spend ceiling: costed routes refuse until the next UTC day', { booked_usd: (r.booked / USD_MICRO).toFixed(2), ceiling_usd: String(c.ceilingUsd) });
-            stats.record(kind, enforce ? decision : `would_${decision}`, c.budgetMode);
+            if (decision === 'daily_capacity' && capMicro >= ceilingMicro) await alert(day, 'alert_cap', 'capacity:vibebuild_budget_ceiling', 'VibeBuild reached its daily spend ceiling: costed routes refuse until the next UTC day', { booked_usd: (r.booked / USD_MICRO).toFixed(2), ceiling_usd: String(c.ceilingUsd) });
+            note(kind, enforce ? decision : `would_${decision}`, c.budgetMode, req);
             return enforce ? refusalBody(decision) : noop;
         }
         stats.record(kind, 'allowed', c.budgetMode);
-        if (r.booked >= capMicro * c.alertFraction) await alert(day, 'alert_warn', 'capacity:vibebuild_budget_80pct', `VibeBuild spend reached ${Math.round(c.alertFraction * 100)}% of the daily ceiling`, { booked_usd: (r.booked / USD_MICRO).toFixed(2), ceiling_usd: String(c.ceilingUsd) });
+        if (r.booked >= ceilingMicro * c.alertFraction) await alert(day, 'alert_warn', 'capacity:vibebuild_budget_80pct', `VibeBuild spend reached ${Math.round(c.alertFraction * 100)}% of the daily ceiling`, { booked_usd: (r.booked / USD_MICRO).toFixed(2), ceiling_usd: String(c.ceilingUsd) });
+        if (!micro) return noop;
         let released = false;
         return { ok: true, release: async () => { if (released) return; released = true; try { await getStore().release(day, micro, kind); } catch { /* the budget stays slightly over-counted: the safe side */ } } };
     }
@@ -288,6 +392,7 @@ export function createCostGuard({
         return {
             mode: c.mode, budgetMode: c.budgetMode, killSwitch: c.killSwitch, ceilingUsd: c.ceilingUsd,
             prices: Object.fromEntries(Object.entries(c.prices).map(([k, v]) => [k, v / USD_MICRO])),
+            ipDailyUsd: c.ipDailyMicro / USD_MICRO, unestablishedCeilingUsd: c.ceilingUsd * (1 - c.reserveShare),
             today: today && { bookedUsd: today.booked / USD_MICRO, calls: today.calls, byKindUsd: Object.fromEntries(Object.entries(today.byKind).map(([k, v]) => [k, Number(v) / USD_MICRO])), paused: today.paused },
             scope: 'IP and per-person windows: this machine since its last restart. Budget: all machines, database.',
             ...stats.snapshot(),
@@ -297,12 +402,13 @@ export function createCostGuard({
     /** Tests only: forget every window, counter and (when resolved lazily) the store. */
     function reset() {
         hourly = createWindowLimiter({ windowMs: WINDOW_MS, max: 1, maxKeys: 20_000, now });
-        ipDaily = createDayCounter({ now });
+        dayCount = createDayCounter({ now });
         if (resolveStore) resolved = null;
+        lastIpLog = -Infinity;
         stats.reset();
     }
 
-    return { precheck, book, snapshot, stats, config: cfg, reset };
+    return { precheck, precheckIp, precheckUser, book, snapshot, stats, config: cfg, reset, note, setDecisionSink: (fn) => { sink = fn; } };
 }
 
 // Production singleton. The store is the database (service role client); outside the test runner there is no memory fallback.
@@ -314,6 +420,8 @@ const resolveDefaultStore = () => {
 };
 export const costGuard = createCostGuard({ resolveStore: resolveDefaultStore });
 export function useSupabaseForSpend(client) { supabaseClient = client; }
+/** Tests only. */
+export function _setWarnLog(fn) { warnLog = fn; warned.clear(); }
 
 /** Sends a refusal from the guard (Retry-After included) and names the cause for lib/buildRefusal.js. */
 export function sendRefusal(res, r, { refuse = null } = {}) {

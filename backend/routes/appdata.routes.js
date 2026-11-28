@@ -1,3 +1,4 @@
+import { clientIp } from '../lib/clientIp.js';
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
@@ -173,7 +174,7 @@ export function createAppDataRouter({ store, allowedOrigins, rateLimit = createR
     // 2. Rate limit (reads/writes separately) + global per-app write cap.
     router.use('/:appId', (req, res, next) => {
         const write = req.method !== 'GET';
-        const ip = req.ip || 'unknown';
+        const ip = clientIp(req);
         let wait = rateLimit(`${write ? 'w' : 'r'}:${ip}:${req.params.appId}`,
             write ? LIMITS.writesPerMinPerIpApp : LIMITS.readsPerMinPerIpApp);
         if (!wait && write) wait = rateLimit(`wa:${req.params.appId}`, LIMITS.writesPerMinPerApp);

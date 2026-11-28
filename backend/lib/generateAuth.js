@@ -4,8 +4,9 @@
 //   report   (default) behaviour is unchanged for every request; each request is classified and counted, without PII
 //   enforce  401 unless the caller proves the user: a valid access token for the SAME user, or a valid internal signature
 // See docs/security-generate-auth.md.
-import { verifiedUserId } from './verifiedUser.js';
+import { lookupUser } from './verifiedUser.js';
 import { checkInternalAuth } from './internalAuth.js';
+import { isEstablished, costGuard } from './costGuard.js';
 import { sourceFromRequest } from './appEvents.js';
 
 export const MODES = ['off', 'report', 'enforce'];
@@ -25,12 +26,19 @@ export const OUTCOMES = {
     internal_ok: { allow: true },        // valid internal signature for this user id
     token_match: { allow: true },        // valid token, same user as the body
     token_mismatch: { allow: false },    // valid token for a different user (or no usable body userId)
-    token_invalid: { allow: false },     // a bearer token was sent but it does not verify (expired, forged, or the auth lookup failed)
+    token_invalid: { allow: false },     // a bearer token was sent but it does not verify (expired, forged, another audience)
+    auth_unavailable: { allow: false },  // a bearer token was sent but the sign-in service could not be asked (retryable: 503, not 401)
     no_token: { allow: false },          // no bearer token at all
 };
 
 const VERSION = /^\d{1,4}(\.\d{1,4}){0,3}$/;
 const PLATFORMS = new Set(['web', 'android', 'ios', 'api']);
+
+/** The app version the client claims (digits and dots only), or null. A claim, not proof. */
+export function clientVersion(req) {
+    const v = String(req?.headers?.['x-app-version'] ?? '').trim();
+    return /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v) ? v : null;
+}
 
 /** Labels that are safe to store: bounded sets only. Client-supplied, so they describe what the caller claims, not proof. */
 export function labelsFor(req) {
@@ -41,21 +49,29 @@ export function labelsFor(req) {
     return { platform: PLATFORMS.has(platform) ? platform : 'api', version };
 }
 
+/** The lookup, whichever way a caller supplies it (tests inject `verifyUser` returning an id or null; production uses lookupUser). */
+async function lookupFor(req, { lookup, verifyUser }) {
+    if (lookup) return lookup(req);
+    if (verifyUser) { const v = await verifyUser(req); return v ? { state: 'ok', user: typeof v === 'string' ? { id: v } : v } : { state: 'invalid' }; }
+    return lookupUser(req);
+}
+
 /**
- * Classifies one request. Never reads the token or user id into the result.
- * @returns {Promise<{outcome:string, allow:boolean, forgedInternal:boolean, platform:string, version:string}>}
+ * Classifies one request. Never reads the token or user id into the stats.
+ * @returns {Promise<{outcome:string, allow:boolean, forgedInternal:boolean, platform:string, version:string, user?:object}>}
  */
-export async function classifyGenerateRequest(req, userId, { verifyUser = verifiedUserId, internal = checkInternalAuth } = {}) {
+export async function classifyGenerateRequest(req, userId, { verifyUser, lookup, internal = checkInternalAuth } = {}) {
     const labels = labelsFor(req);
     const internalState = internal(req, userId);
     const forgedInternal = internalState === 'invalid';
     if (internalState === 'valid') return { outcome: 'internal_ok', allow: true, forgedInternal, ...labels };
     const hasBearer = /^Bearer\s+\S/i.test(String(req?.headers?.authorization || ''));
     if (!hasBearer) return { outcome: 'no_token', allow: false, forgedInternal, ...labels };
-    const verified = await verifyUser(req);
+    const r = await lookupFor(req, { lookup, verifyUser });
     let outcome = 'token_invalid';
-    if (verified) outcome = typeof userId === 'string' && userId && verified === userId ? 'token_match' : 'token_mismatch';
-    return { outcome, allow: OUTCOMES[outcome].allow, forgedInternal, ...labels };
+    if (r.state === 'unavailable') outcome = 'auth_unavailable';
+    else if (r.state === 'ok') outcome = typeof userId === 'string' && userId && r.user.id === userId ? 'token_match' : 'token_mismatch';
+    return { outcome, allow: OUTCOMES[outcome].allow, forgedInternal, ...labels, ...(outcome === 'token_match' && { user: r.user }) };
 }
 
 /**
@@ -108,34 +124,46 @@ export function createGenerateAuthStats({ now = () => Date.now(), log = console.
 
 export const generateAuthStats = createGenerateAuthStats();
 
-/** Sends the refusal for a blocked outcome. 401 = prove who you are (sign in again); 403 = you proved someone else. */
+// The persisted name of a blocked outcome (lib/costDecisions.js).
+const DECISION = { no_token: 'auth_required', token_invalid: 'auth_required', token_mismatch: 'identity_mismatch', auth_unavailable: 'auth_unavailable' };
+
+/** Sends the refusal for a blocked outcome. 401 = prove who you are (sign in again); 403 = you proved someone else; 503 = we could not check. */
 export function sendAuthRefusal(res, outcome) {
     if (outcome === 'token_mismatch') return res.status(403).json({ error: 'You can only build as the account you are signed in with.', code: 'identity_mismatch' });
+    if (outcome === 'auth_unavailable') { res.set('Retry-After', '5'); return res.status(503).json({ error: 'We could not check your sign-in just now. Please try again in a moment.', code: 'auth_unavailable' }); }
     return res.status(401).json({ error: 'Sign in again to start a build.', code: 'auth_required', reason: outcome });
 }
 
+/** True when the request carries a valid internal signature for this user id (our own bot). Judged once per request, in every mode. */
+export function isInternalRequest(req, userId) { return checkInternalAuth(req, userId) === 'valid'; }
+
+const withTimeout = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms, null))]);
+
 /**
- * The identity gate. Call at the top of the generate handler.
- * Returns { done: true } when it has already answered (401/403: the route must return), else { userId, verified } where userId is the
- * id the rest of the route must use: in enforce mode ONLY an id proven by the access token (or a valid internal signature), never an
- * unproven body value; in report/off mode the body id as before (verified:false), so behaviour is unchanged.
- * report mode never answers and never waits for the lookup, so it adds no latency and cannot fail a request.
+ * The identity gate. Call at the top of the generate handler (AFTER the per-address precheck, so junk tokens cost no lookup).
+ * Returns { done: true } when it has already answered (401/403/503: the route must return), else { userId, verified, internal, established }.
+ * In enforce mode userId is ONLY an id proven by the access token or a valid internal signature, never an unproven body value.
+ * In report/off mode userId is the body id as before and `verified` is false, EXCEPT that the token is still looked up (report: bounded to
+ * 2 s, never fails the request) so `established` and the would-block counters are real. `internal` is judged in every mode.
  */
 export async function resolveGenerateIdentity(req, res, bodyUserId, { env = process.env, stats = generateAuthStats, ...deps } = {}) {
     const mode = generateAuthMode(env);
-    if (mode === 'off') return { userId: bodyUserId, verified: false, internal: false };
+    const internalNow = isInternalRequest(req, bodyUserId);
+    if (mode === 'off') return { userId: bodyUserId, verified: false, internal: internalNow, established: false };
     if (mode === 'report') {
-        classifyGenerateRequest(req, bodyUserId, deps).then((c) => stats.record(mode, c)).catch(() => {});
-        return { userId: bodyUserId, verified: false, internal: false };
+        let c = null;
+        try { c = await withTimeout(classifyGenerateRequest(req, bodyUserId, deps), 2000); } catch { c = null; }
+        if (c) { try { stats.record(mode, c); if (!c.allow) costGuard.note('generate', `would_${DECISION[c.outcome]}`, 'report', req); } catch { /* counting never fails a request */ } }
+        return { userId: bodyUserId, verified: false, internal: internalNow, established: Boolean(c?.user && isEstablished(c.user, env)), outcome: c?.outcome };
     }
     let c;
-    try { c = await classifyGenerateRequest(req, bodyUserId, deps); } catch { c = { outcome: 'token_invalid', allow: false, forgedInternal: false, ...labelsFor(req) }; }
+    try { c = await classifyGenerateRequest(req, bodyUserId, deps); } catch { c = { outcome: 'auth_unavailable', allow: false, forgedInternal: false, ...labelsFor(req) }; }
     stats.record(mode, c);
-    if (!c.allow) { sendAuthRefusal(res, c.outcome); return { done: true, outcome: c.outcome }; }
-    return { userId: bodyUserId, verified: true, internal: c.outcome === 'internal_ok' };
+    if (!c.allow) { costGuard.note('generate', DECISION[c.outcome], 'enforce', req); sendAuthRefusal(res, c.outcome); return { done: true, outcome: c.outcome }; }
+    return { userId: bodyUserId, verified: true, internal: c.outcome === 'internal_ok', established: Boolean(c.user && isEstablished(c.user, env)), outcome: c.outcome };
 }
 
-/** Boolean form kept for callers that only need "did it answer": true when the 401/403 has been sent. */
+/** Boolean form kept for callers that only need "did it answer": true when the 401/403/503 has been sent. */
 export async function guardGenerate(req, res, userId, opts) {
     return Boolean((await resolveGenerateIdentity(req, res, userId, opts)).done);
 }

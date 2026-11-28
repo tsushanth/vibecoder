@@ -60,8 +60,10 @@ beforeEach(() => { appEvents._resetForTests(); events = []; projectWrites = []; 
 const quiet = async (fn) => { const e = console.error, l = console.log, w = console.warn; console.error = console.log = console.warn = () => {}; try { return await fn(); } finally { console.error = e; console.log = l; console.warn = w; } };
 const call = (m, p, body, headers = {}) => quiet(() => realFetch(`${srv.base}${p}`, { method: m, headers: { 'content-type': 'application/json', 'user-agent': 'Mozilla/5.0 test', ...headers }, body: body && JSON.stringify(body) }));
 const until = async (fn) => { for (let i = 0; i < 100 && !fn(); i++) await new Promise((r) => setTimeout(r, 20)); await new Promise((r) => setTimeout(r, 30)); };
-const names = () => events.filter((e) => e.event).map((e) => e.event);
-const of = (name) => events.filter((e) => e.event === name);
+// the guard's own would-block / refusal rows (props.route) are asserted in cost-guard.test.mjs
+const isGuard = (e) => e.event === 'rate_limited' && e.props && e.props.route;
+const names = () => events.filter((e) => e.event && !isGuard(e)).map((e) => e.event);
+const of = (name) => events.filter((e) => e.event === name && !(name === 'rate_limited' && isGuard(e)));
 const nothingPrivate = () => { const all = JSON.stringify(events); for (const bad of ['secretuser', 'zanzibar', 'diary', 'example.com', 'Build a']) assert.equal(all.includes(bad), false, `an event leaked ${bad}`); for (const e of events.filter((x) => x.event)) { assert.deepEqual(Object.keys(e).sort(), ['anon_id', 'event', 'props', 'user_id']); } };
 
 test('generate (web stream) -> build_started then build_ready with a duration; no prompt text anywhere', async () => {
@@ -128,6 +130,8 @@ test('generate: the hourly cap -> rate_limited hourly_generation with the 429', 
     for (let i = 0; i < 32; i++) await (await call('POST', '/api/projects/generate', { prompt: 'x'.repeat(20), userId: u })).text();
     await until(() => of('rate_limited').length);
     assert.ok(of('rate_limited').length >= 1); assert.equal(of('rate_limited')[0].props.cap, 'hourly_generation'); assert.equal(of('rate_limited')[0].user_id, u);
+    // and the guard's own persisted refusal names the route and the cause
+    assert.ok(events.some((e) => isGuard(e) && e.props.cap === 'user_hourly' && e.props.route === 'generate' && e.props.mode === 'enforce'));
 });
 
 test('build-complete callback (Android async path): ready and failed are recorded for the project owner', async () => {

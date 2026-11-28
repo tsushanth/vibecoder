@@ -17,5 +17,7 @@ export const REFUSAL_REASONS = Object.freeze({
     plan_limit: 'a plan limit refused it',
     prompt_code: 'the prompt looked like pasted code',
     prompt_url: 'the prompt contained a link',
+    paused: 'building is paused (kill switch or operator pause)',
+    unavailable: 'a dependency the guard needs (budget store, sign-in service) was unavailable',
     invalid_request: 'the request was missing or had invalid fields',
 });

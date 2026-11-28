@@ -15,7 +15,7 @@ supabase.auth.getUser = async (t) => (String(t).startsWith('tok-') ? { data: { u
 const { default: projects } = await import('../../routes/projects.routes.js');
 const { createGenerateAuthRouter } = await import('../../routes/generateAuth.routes.js');
 const { generateAuthStats } = await import('../../lib/generateAuth.js');
-const { signInternalAuth } = await import('../../lib/internalAuth.js');
+const { signInternalAuth, internalKey } = await import('../../lib/internalAuth.js');
 const { createLoopbackBuilds } = await import('../../lib/telegram/pipeline.js');
 
 const realFetch = globalThis.fetch; let workerCalls = 0, srv;
@@ -102,7 +102,7 @@ test('enforce: the owner with their own token builds', async () => {
 
 test('enforce: the Telegram bot path (loopback builder, bot-owned id, no token) is let through; the same call without the header is not', async () => {
     process.env.GENERATE_AUTH_MODE = 'enforce';
-    const bot = createLoopbackBuilds({ baseUrl: srv.base, fetchImpl: (...a) => realFetch(...a), secret: () => SECRET });
+    const bot = createLoopbackBuilds({ baseUrl: srv.base, fetchImpl: (...a) => realFetch(...a), secret: () => internalKey() });
     const r = await quiet(() => bot.start({ prompt: 'a habit tracker with streaks', userId: uid('tg_'), userName: 'Sam' }));
     assert.equal(r.ok, true, JSON.stringify(r));
     assert.equal(generateAuthStats.snapshot().totals.internal_ok, 1);
@@ -115,10 +115,12 @@ test('enforce: forged internal headers are refused (wrong secret, another user, 
     process.env.GENERATE_AUTH_MODE = 'enforce';
     const victim = uid('victim');
     const forged = [
-        signInternalAuth('attacker-guess-0123456789', victim),
-        signInternalAuth(SECRET, uid('other-user')),
-        signInternalAuth(SECRET, victim, Date.now() - 10 * 60_000),
+        signInternalAuth('attacker-guess-0123456789-0123456789-0123', victim),
+        signInternalAuth(internalKey(), uid('other-user')),
+        signInternalAuth(internalKey(), victim, Date.now() - 10 * 60_000),
+        signInternalAuth(process.env.WORKER_SECRET.padEnd(40, 'x'), victim),   // the worker secret (padded to a usable length) is not the key
         'v1.123.' + 'a'.repeat(64),
+        'v2.123.' + 'b'.repeat(32) + '.' + 'a'.repeat(64),
         'garbage',
         SECRET,
     ];

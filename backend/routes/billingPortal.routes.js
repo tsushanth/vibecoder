@@ -1,4 +1,5 @@
 import express from 'express';
+import { rateLimitKey } from '../lib/clientIp.js';
 import rateLimit from 'express-rate-limit';
 import { supabase as defaultSupabase } from '../config/database.js';
 import { verifiedUserId } from '../lib/verifiedUser.js';
@@ -14,7 +15,7 @@ import { verifiedUserId } from '../lib/verifiedUser.js';
 // so nobody can open another person's portal by naming them.
 export function createBillingPortalRouter({ stripe, supabase = defaultSupabase, verifyUser = verifiedUserId, returnUrl, configurationId, log = console.error, maxPerMinute = 10 } = {}) {
     const router = express.Router();
-    router.use(rateLimit({ windowMs: 60_000, limit: maxPerMinute, standardHeaders: false, legacyHeaders: false, message: { error: 'rate_limited' } }));
+    router.use(rateLimit({ keyGenerator: rateLimitKey, windowMs: 60_000, limit: maxPerMinute, standardHeaders: false, legacyHeaders: false, message: { error: 'rate_limited' } }));
     router.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
     router.post('/', async (req, res) => {

@@ -28,26 +28,27 @@ Everything else is refused: `no_token`, `token_invalid` (sent but did not verify
 
 ### Internal trust (backend/lib/internalAuth.js)
 
-Header `x-internal-auth: v1.<unix seconds>.<hex HMAC-SHA256(WORKER_SECRET, "v1.<unix seconds>.<userId>")>`.
+Header `x-internal-auth: v2.<unix seconds>.<nonce>.<hex HMAC-SHA256(key, "v2.<unix seconds>.<nonce>.<userId>")>`.
 
 - Constant-time compare. Valid for 5 minutes. Bound to the user id, so a captured header cannot be reused for another user.
-- Fails closed: if `WORKER_SECRET` is unset or shorter than 16 characters, nothing validates and nothing is signed.
+  Each nonce is accepted once per process: replaying a captured header is refused.
+- The key is NOT `WORKER_SECRET` (that value is handed to the build worker in every callback). It is `INTERNAL_AUTH_KEY` when set (32 or
+  more characters; only needed by a second process that must sign) and otherwise a random key made by the API process at first use, which
+  never leaves it. The Telegram bot runs in that process and needs nothing configured.
+- Fails closed: an unusable key validates nothing and signs nothing.
 - Source IP, `X-Forwarded-For` and similar headers are never consulted, so the public internet cannot claim to be internal.
-- It uses `WORKER_SECRET` (already required at boot) and not `TELEGRAM_WEBHOOK_SECRET`: the webhook secret is part of the webhook URL
-  path and can end up in logs, and a leak of it must not let someone mint builds as any user.
+- It does not use `TELEGRAM_WEBHOOK_SECRET`: the webhook secret is part of the webhook URL path and can end up in logs.
 - A bad internal header on a request that also carries a valid matching token does not block it (counted as `forgedInternalHeader`).
+- Judged in every mode (also report): a valid signed request skips the per-address windows, which a bot sharing the loopback address would trip.
 
 Callers:
 
 - Telegram bot (in-process, loopback): `lib/telegram/pipeline.js` `createLoopbackBuilds().start` signs every generate call. Done.
   Note the Telegram routes are off unless `TELEGRAM_ROUTES_ENABLED=true`.
 - Build worker callbacks use their own worker-secret routes and do not touch /generate. Unchanged.
-- SMS/WhatsApp bot (`sms-bot/`, not deployed): NOT changed here. Before enforce can be turned on with that bot live it needs
-  (1) `WORKER_SECRET` as a Fly secret of `vibebuild-sms-bot` (same value as `vibecoder-api`; do not print it), and
-  (2) in `sms-bot/lib/backend.js` `startBuild`, add the header
-  `'x-internal-auth': 'v1.' + ts + '.' + createHmac('sha256', WORKER_SECRET).update('v1.' + ts + '.' + userId).digest('hex')`
-  with `ts = Math.floor(Date.now() / 1000)` (or import the same two lines as `signInternalAuth` in backend/lib/internalAuth.js).
-  Until then, in enforce mode the SMS bot's builds get 401.
+- SMS/WhatsApp bot (`sms-bot/`, not deployed): NOT changed here. Before enforce can be turned on with that bot live it needs the same
+  `INTERNAL_AUTH_KEY` as a secret on both apps (a new value, 32+ characters) and the header from `signInternalAuth` in
+  `backend/lib/internalAuth.js` in `sms-bot/lib/backend.js` `startBuild`. Until then, in enforce mode the SMS bot's builds get 401.
 
 ## Clients today (evidence from the code)
 

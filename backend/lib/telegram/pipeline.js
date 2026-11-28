@@ -3,11 +3,11 @@
 // The bot goes through POST /api/projects/generate and GET /api/projects/:id/progress on this same server (127.0.0.1), not a
 // copy of their logic: prompt guard, secret capture, hourly and fair-use limits, the worker dispatch, the progress store (which is
 // in memory inside the projects router) and usage recording all stay in one place. Loopback costs no network egress.
-import { signInternalAuth, INTERNAL_AUTH_HEADER } from '../internalAuth.js';
+import { signInternalAuth, internalKey, INTERNAL_AUTH_HEADER } from '../internalAuth.js';
 
 const DEFAULT_BASE = () => `http://127.0.0.1:${process.env.PORT || 8080}`;
 
-export function createLoopbackBuilds({ baseUrl = DEFAULT_BASE, fetchImpl = (...a) => globalThis.fetch(...a), startTimeoutMs = 75_000, secret = () => process.env.WORKER_SECRET, nowMs = () => Date.now() } = {}) {
+export function createLoopbackBuilds({ baseUrl = DEFAULT_BASE, fetchImpl = (...a) => globalThis.fetch(...a), startTimeoutMs = 75_000, secret = () => internalKey(), nowMs = () => Date.now() } = {}) {
     const base = () => (typeof baseUrl === 'function' ? baseUrl() : baseUrl);
     const internalHeaders = (userId) => {
         const v = signInternalAuth(typeof secret === 'function' ? secret() : secret, userId, nowMs());
