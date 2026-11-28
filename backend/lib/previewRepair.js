@@ -9,11 +9,17 @@
  * `PREVIEW_DEPLOY: <code>` (what the request's own failed attempt writes: the common case, so it must be retried), ready between
  * minAgeMs and maxAgeMs ago (projects.updated_at, which the ready update sets; created_at would count the build time and let the sweep
  * race the request's own deploy). Each project is tried by the sweep once: on success preview_url is set; on failure error_reason is
- * set to `PREVIEW_RETRY_FAILED: <code>` (which removes it from the eligible set). At most `batch` projects per sweep, one sweep per 5 minutes.
+ * set to `PREVIEW_RETRY_FAILED: <code>` (which removes it from the eligible set); on success the stale `PREVIEW_DEPLOY` reason is cleared,
+ * so SQL counts of the gap do not include repaired apps. At most `batch` projects per sweep, one sweep per 5 minutes.
+ *
+ * Several API machines can run this at once. Each row is CLAIMED before it is deployed: one conditional UPDATE (still eligible: no
+ * preview_url and a reason that is empty or PREVIEW_DEPLOY) sets `PREVIEW_RETRY_STARTED` and returns the row; the machine that gets
+ * no row back skips it. The claim also leaves the eligible set, so a crash between claim and result costs one attempt, not a loop.
  */
 import { recordPreviewFailure } from './buildFailure.js';
 
 const MIN = 60_000;
+const ELIGIBLE_REASON = 'error_reason.is.null,error_reason.like.PREVIEW_DEPLOY*'; // never retried by the sweep yet: no reason, or the request's own failed attempt
 
 /**
  * @param {{ supabase: any, deploy: (args:{subdomain:string,bundle:string}) => Promise<{ok:boolean,status?:number}>, register?: (subdomain:string, source:{projectId:string,bundle:string}) => Promise<any>, baseDomain?: string, now?: () => number, batch?: number, minAgeMs?: number, maxAgeMs?: number, log?: (m:string)=>void }} deps
@@ -29,7 +35,7 @@ export function createPreviewRepair({ supabase, deploy, register = async () => {
             try {
                 const t = now();
                 const { data, error } = await supabase.from('projects').select('id, bundle')
-                    .eq('status', 'ready').is('preview_url', null).is('published_url', null).or('error_reason.is.null,error_reason.like.PREVIEW_DEPLOY*')
+                    .eq('status', 'ready').is('preview_url', null).is('published_url', null).or(ELIGIBLE_REASON)
                     .gte('updated_at', new Date(t - maxAgeMs).toISOString()).lte('updated_at', new Date(t - minAgeMs).toISOString())
                     .order('updated_at', { ascending: false }).limit(batch * 3);
                 if (error || !Array.isArray(data)) return out; // includes a missing error_reason column: do nothing rather than retry forever
@@ -38,12 +44,15 @@ export function createPreviewRepair({ supabase, deploy, register = async () => {
                     if (typeof row?.id !== 'string' || typeof row.bundle !== 'string' || !row.bundle) continue;
                     const dep = await supabase.from('deployments').select('id').eq('project_id', row.id).limit(1);
                     if (dep.error || (dep.data && dep.data.length)) continue; // published at some point: not ours to bring back
+                    const claim = await supabase.from('projects').update({ error_reason: 'PREVIEW_RETRY_STARTED' })
+                        .eq('id', row.id).eq('status', 'ready').is('preview_url', null).or(ELIGIBLE_REASON).select('id');
+                    if (claim.error || !Array.isArray(claim.data) || !claim.data.length) continue; // another instance has it, or it is no longer eligible
                     out.tried += 1;
                     const subdomain = `prev-${row.id.substring(0, 8)}`;
                     try {
                         const res = await deploy({ subdomain, bundle: row.bundle });
                         if (!res?.ok) { out.failed += 1; await recordPreviewFailure(supabase, row.id, res?.status ?? 'unknown', { retry: true }); continue; }
-                        const upd = await supabase.from('projects').update({ preview_url: `https://${subdomain}.${baseDomain}` }).eq('id', row.id);
+                        const upd = await supabase.from('projects').update({ preview_url: `https://${subdomain}.${baseDomain}`, error_reason: null }).eq('id', row.id);
                         if (upd?.error) { out.failed += 1; await recordPreviewFailure(supabase, row.id, 'save_failed', { retry: true }); continue; }
                         out.repaired += 1;
                         await register(subdomain, { projectId: row.id, bundle: row.bundle }).catch(() => {}); // lets the preview use the platform SDK
