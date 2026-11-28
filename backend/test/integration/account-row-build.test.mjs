@@ -38,6 +38,7 @@ stubSupabase(supabase, (q) => {
         return { data: [], error: null };
     }
     if (q.table === 'app_events' && q.op === 'insert') { events.push(q.payload); return { data: null, error: null }; }
+    if (q.table === 'subscription_usage') return q.op === 'insert' ? { data: { id: 'u-1' }, error: null } : { data: [], count: 0, error: null };
     if (q.single) return { data: null, error: { code: 'PGRST116' } };
     return { data: [], error: null };
 });

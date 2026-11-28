@@ -1,0 +1,142 @@
+-- PROPOSED, NOT APPLIED. Review, then apply by hand in the Replitor Supabase project BEFORE setting VIBEBUILD_BUDGET_MODE=enforce.
+--
+-- Why: the global daily spend budget of VibeBuild (backend/lib/costGuard.js). Every costed call (generate, retry, tweak, plan, suggest
+-- ideas) books its list price here before it spends; the call is refused once the day's total would pass the ceiling the backend
+-- sends (never above the ceiling written in code). The counters live in the database so the ceiling holds across restarts and
+-- machines. Additive and idempotent; new objects only (the Replitor project is shared with SimplyApply: nothing existing is touched).
+--
+-- Without this migration: VIBEBUILD_BUDGET_MODE=report (the default) keeps working and only logs "budget store unusable";
+-- enforce mode FAILS CLOSED (costed routes answer 503) until it is applied.
+--
+-- Money is stored in micro-USD (1 USD = 1,000,000) as integers. One small row per UTC day.
+-- Access: service role only (RLS on, every privilege removed from anon / authenticated / PUBLIC, functions executable by service_role).
+--
+-- Operator pause (no deploy, no restart): update public.vibebuild_spend_control set paused = true, reason = 'why' where name = 'pause';
+-- resume: set paused = false. The backend then answers 503 on costed routes within one request.
+--
+-- Verify afterwards (no rows expected):
+--   select grantee, table_name, privilege_type from information_schema.role_table_grants
+--    where table_schema = 'public' and table_name in ('vibebuild_spend_daily','vibebuild_spend_control') and grantee in ('anon','authenticated','PUBLIC');
+-- ROLLBACK: backend/supabase/rollback/20261128000000_vibebuild_spend_budget.down.sql
+
+begin;
+
+create table if not exists public.vibebuild_spend_daily (
+    day          date    primary key,
+    booked_micro bigint  not null default 0 check (booked_micro >= 0),
+    calls        bigint  not null default 0 check (calls >= 0),
+    by_kind      jsonb   not null default '{}'::jsonb,
+    marks        text[]  not null default '{}',         -- 'alert_warn', 'alert_cap': one alert per day across machines
+    updated_at   timestamptz not null default now()
+);
+
+create table if not exists public.vibebuild_spend_control (
+    name       text primary key check (name = 'pause'),
+    paused     boolean not null default false,
+    reason     text,
+    updated_at timestamptz not null default now()
+);
+insert into public.vibebuild_spend_control (name) values ('pause') on conflict (name) do nothing;
+
+alter table public.vibebuild_spend_daily enable row level security;
+alter table public.vibebuild_spend_control enable row level security;
+revoke all on table public.vibebuild_spend_daily from public, anon, authenticated;
+revoke all on table public.vibebuild_spend_control from public, anon, authenticated;
+
+-- Books p_micro for one call. Atomic: the UPDATE re-checks the ceiling after taking the row lock, so parallel callers cannot pass it.
+create or replace function public.vibebuild_spend_book(p_day date, p_micro bigint, p_cap_micro bigint, p_kind text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+    v_booked bigint;
+    v_paused boolean;
+begin
+    if p_micro is null or p_micro < 0 or p_cap_micro is null or p_cap_micro < 0 or p_kind is null or p_kind !~ '^[a-z_]{1,24}$' then
+        raise exception 'invalid arguments';
+    end if;
+    insert into public.vibebuild_spend_daily (day) values (p_day) on conflict (day) do nothing;
+    select paused into v_paused from public.vibebuild_spend_control where name = 'pause';
+    if coalesce(v_paused, false) then
+        select booked_micro into v_booked from public.vibebuild_spend_daily where day = p_day;
+        return jsonb_build_object('ok', false, 'reason', 'paused', 'booked', v_booked);
+    end if;
+    update public.vibebuild_spend_daily
+       set booked_micro = booked_micro + p_micro,
+           calls = calls + 1,
+           by_kind = jsonb_set(by_kind, array[p_kind], to_jsonb(coalesce((by_kind ->> p_kind)::bigint, 0) + p_micro)),
+           updated_at = now()
+     where day = p_day and booked_micro + p_micro <= p_cap_micro
+    returning booked_micro into v_booked;
+    if found then
+        return jsonb_build_object('ok', true, 'booked', v_booked);
+    end if;
+    select booked_micro into v_booked from public.vibebuild_spend_daily where day = p_day;
+    return jsonb_build_object('ok', false, 'reason', 'global_cap', 'booked', v_booked);
+end;
+$$;
+
+-- Gives a booking back (the call never started). Never goes below zero.
+create or replace function public.vibebuild_spend_release(p_day date, p_micro bigint, p_kind text)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+    if p_micro is null or p_micro < 0 or p_kind is null or p_kind !~ '^[a-z_]{1,24}$' then
+        raise exception 'invalid arguments';
+    end if;
+    update public.vibebuild_spend_daily
+       set booked_micro = greatest(0, booked_micro - p_micro),
+           calls = greatest(0, calls - 1),
+           by_kind = jsonb_set(by_kind, array[p_kind], to_jsonb(greatest(0, coalesce((by_kind ->> p_kind)::bigint, 0) - p_micro))),
+           updated_at = now()
+     where day = p_day;
+end;
+$$;
+
+create or replace function public.vibebuild_spend_get(p_day date)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+    select jsonb_build_object(
+        'booked', coalesce((select booked_micro from public.vibebuild_spend_daily where day = p_day), 0),
+        'calls', coalesce((select calls from public.vibebuild_spend_daily where day = p_day), 0),
+        'by_kind', coalesce((select by_kind from public.vibebuild_spend_daily where day = p_day), '{}'::jsonb),
+        'paused', coalesce((select paused from public.vibebuild_spend_control where name = 'pause'), false));
+$$;
+
+-- True for exactly the first caller per (day, key): that caller sends the alert.
+create or replace function public.vibebuild_spend_mark(p_day date, p_key text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare v_marks text[];
+begin
+    if p_key is null or p_key !~ '^[a-z_]{1,24}$' then raise exception 'invalid arguments'; end if;
+    insert into public.vibebuild_spend_daily (day) values (p_day) on conflict (day) do nothing;
+    update public.vibebuild_spend_daily set marks = array_append(marks, p_key), updated_at = now()
+     where day = p_day and not (p_key = any (marks))
+    returning marks into v_marks;
+    return found;
+end;
+$$;
+
+revoke all on function public.vibebuild_spend_book(date, bigint, bigint, text) from public, anon, authenticated;
+revoke all on function public.vibebuild_spend_release(date, bigint, text) from public, anon, authenticated;
+revoke all on function public.vibebuild_spend_get(date) from public, anon, authenticated;
+revoke all on function public.vibebuild_spend_mark(date, text) from public, anon, authenticated;
+grant execute on function public.vibebuild_spend_book(date, bigint, bigint, text) to service_role;
+grant execute on function public.vibebuild_spend_release(date, bigint, text) to service_role;
+grant execute on function public.vibebuild_spend_get(date) to service_role;
+grant execute on function public.vibebuild_spend_mark(date, text) to service_role;
+
+commit;

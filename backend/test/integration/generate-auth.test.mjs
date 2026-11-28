@@ -76,9 +76,10 @@ test('off: behaves as before and counts nothing', async () => {
 test('enforce: no token, invalid token and a token for another user are 401 and never reach the worker', async () => {
     process.env.GENERATE_AUTH_MODE = 'enforce';
     const a = uid();
-    for (const headers of [{}, { authorization: 'Bearer garbage' }, bearer(uid('other'))]) {
+    const expected = [401, 401, 403]; // proved nothing / proved nothing valid / proved someone else
+    for (const [i, headers] of [{}, { authorization: 'Bearer garbage' }, bearer(uid('other'))].entries()) {
         const r = await gen(a, headers);
-        assert.equal(r.status, 401);
+        assert.equal(r.status, expected[i]);
     }
     assert.equal(workerCalls, 0);
     const s = generateAuthStats.snapshot();
@@ -89,7 +90,7 @@ test('enforce: a missing userId with a valid token is refused too', async () => 
     process.env.GENERATE_AUTH_MODE = 'enforce';
     const t = uid();
     const r = await quiet(() => realFetch(`${srv.base}/api/projects/generate`, { method: 'POST', headers: { 'content-type': 'application/json', ...bearer(t) }, body: JSON.stringify({ prompt: 'a habit tracker with streaks' }) }));
-    assert.equal(r.status, 401); await r.text();
+    assert.equal(r.status, 403); await r.text();
 });
 
 test('enforce: the owner with their own token builds', async () => {

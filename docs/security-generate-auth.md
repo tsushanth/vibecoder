@@ -1,5 +1,7 @@
 # Securing POST /api/projects/generate (userId in the body)
 
+Update 2026-11-28: enforce mode now answers 403 `identity_mismatch` for a valid token of another user (401 `auth_required` for no/invalid token), applies to tweak, retry, export-apk, fork and save as well, and sits next to per-IP/per-person caps and a global daily budget: see `docs/security-cost-guard.md`.
+
 Status 2026-11-23: code written, tests pass, NOT deployed. The flag defaults to `report`, which changes nothing for any client.
 
 ## The hole

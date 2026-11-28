@@ -108,21 +108,34 @@ export function createGenerateAuthStats({ now = () => Date.now(), log = console.
 
 export const generateAuthStats = createGenerateAuthStats();
 
+/** Sends the refusal for a blocked outcome. 401 = prove who you are (sign in again); 403 = you proved someone else. */
+export function sendAuthRefusal(res, outcome) {
+    if (outcome === 'token_mismatch') return res.status(403).json({ error: 'You can only build as the account you are signed in with.', code: 'identity_mismatch' });
+    return res.status(401).json({ error: 'Sign in again to start a build.', code: 'auth_required', reason: outcome });
+}
+
 /**
- * The gate. Call at the top of the generate handler. Returns true when it has already answered (401): the route must return.
+ * The identity gate. Call at the top of the generate handler.
+ * Returns { done: true } when it has already answered (401/403: the route must return), else { userId, verified } where userId is the
+ * id the rest of the route must use: in enforce mode ONLY an id proven by the access token (or a valid internal signature), never an
+ * unproven body value; in report/off mode the body id as before (verified:false), so behaviour is unchanged.
  * report mode never answers and never waits for the lookup, so it adds no latency and cannot fail a request.
  */
-export async function guardGenerate(req, res, userId, { env = process.env, stats = generateAuthStats, ...deps } = {}) {
+export async function resolveGenerateIdentity(req, res, bodyUserId, { env = process.env, stats = generateAuthStats, ...deps } = {}) {
     const mode = generateAuthMode(env);
-    if (mode === 'off') return false;
+    if (mode === 'off') return { userId: bodyUserId, verified: false, internal: false };
     if (mode === 'report') {
-        classifyGenerateRequest(req, userId, deps).then((c) => stats.record(mode, c)).catch(() => {});
-        return false;
+        classifyGenerateRequest(req, bodyUserId, deps).then((c) => stats.record(mode, c)).catch(() => {});
+        return { userId: bodyUserId, verified: false, internal: false };
     }
     let c;
-    try { c = await classifyGenerateRequest(req, userId, deps); } catch { c = { outcome: 'token_invalid', allow: false, forgedInternal: false, ...labelsFor(req) }; }
+    try { c = await classifyGenerateRequest(req, bodyUserId, deps); } catch { c = { outcome: 'token_invalid', allow: false, forgedInternal: false, ...labelsFor(req) }; }
     stats.record(mode, c);
-    if (c.allow) return false;
-    res.status(401).json({ error: 'Sign in again to start a build.', code: 'auth_required' });
-    return true;
+    if (!c.allow) { sendAuthRefusal(res, c.outcome); return { done: true, outcome: c.outcome }; }
+    return { userId: bodyUserId, verified: true, internal: c.outcome === 'internal_ok' };
+}
+
+/** Boolean form kept for callers that only need "did it answer": true when the 401/403 has been sent. */
+export async function guardGenerate(req, res, userId, opts) {
+    return Boolean((await resolveGenerateIdentity(req, res, userId, opts)).done);
 }

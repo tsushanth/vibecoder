@@ -19,7 +19,7 @@ import {
 } from '../config/constants.js';
 import { checkUsageLimit, recordUsage, ACTION_TYPES } from '../services/subscriptionService.js';
 import { allFreeEnabled, whenAllFree } from '../lib/allFree.js';
-import { fairUseBody, reportIfDailyBuildsHigh } from '../services/fairUse.js';
+import { fairUseBody, reportIfDailyBuildsHigh, reserveGeneration } from '../services/fairUse.js';
 import { sendPushToUser, sendAPNsPush } from '../services/pushService.js';
 import { withHttpsThumbnail } from '../lib/thumbnailService.js';
 import { filterBrowseProjects } from '../services/browseFilter.js';
@@ -32,8 +32,10 @@ import { recordLlm } from '../lib/llmUsageInstance.js';
 import { normalizeLang, languageName, suggestionTranslator, parseIdeaList } from '../lib/suggestionI18n.js';
 import { registerDeployedApp } from '../services/appRegistry.js';
 import { captureChatSecrets, redactForLog } from '../services/chatSecrets.js';
-import { denyUnlessActor } from '../lib/actAs.js';
-import { guardGenerate } from '../lib/generateAuth.js';
+import { denyUnlessActor, denyUnlessCostActor } from '../lib/actAs.js';
+import { resolveGenerateIdentity, generateAuthMode } from '../lib/generateAuth.js';
+import { costGuard, sendRefusal } from '../lib/costGuard.js';
+import { verifiedUserId } from '../lib/verifiedUser.js';
 import { removeSites, disableSiteApps, projectSiteSubdomains } from '../lib/siteRemoval.js';
 import { looksLikePastedCode } from '../lib/promptGuard.js';
 import { deriveTitle } from '../lib/projectTitle.js';
@@ -45,6 +47,16 @@ import { noteProjectCreated } from '../lib/outreachEventsInstance.js';
 import { watchBuild, refuse, insertRefusal, reportRefusal } from '../lib/buildRefusal.js';
 
 const router = express.Router();
+
+// Caps and the global daily budget for the costed routes that have no per-day reservation (retry, tweak, apk, save, fork, plan).
+// Sends the refusal itself and returns true when the request must stop. `userId` must be an id the caller has proved (or null).
+async function denyCost(req, res, kind, userId, { verified = true } = {}) {
+    const pre = costGuard.precheck(kind, { req, userId, verified });
+    if (!pre.ok) { sendRefusal(res, pre, { refuse }); return true; }
+    const spend = await costGuard.book(kind);
+    if (!spend.ok) { pre.release(); sendRefusal(res, spend, { refuse }); return true; }
+    return false;
+}
 
 // Every build that is marked failed (from any path, including the cleanup sweep) is also recorded as a build_failed usage event.
 failureDeps.onFailed = (_sb, ids, klass, info) => { void buildEvents.buildFailed(ids, { code: klass, status: Number(info?.httpStatus) || undefined }); };
@@ -132,26 +144,7 @@ setInterval(() => {
     for (const [key, ts] of playDedup) { if (ts < cutoff) playDedup.delete(key); }
 }, 1800000);
 
-// ============================================
-// Rate limit tracking (in-memory)
-// ============================================
-const generationLimits = new Map();
-
-function checkRateLimit(userId) {
-    const now = Date.now();
-    const key = userId || 'anonymous';
-    const userLimits = generationLimits.get(key) || [];
-    const recentRequests = userLimits.filter(t => now - t < RATE_LIMIT_WINDOW);
-    generationLimits.set(key, recentRequests);
-    return recentRequests.length < MAX_GENERATIONS_PER_HOUR;
-}
-
-function recordGeneration(userId) {
-    const key = userId || 'anonymous';
-    const userLimits = generationLimits.get(key) || [];
-    userLimits.push(Date.now());
-    generationLimits.set(key, userLimits);
-}
+// Per-person hourly windows, per-IP windows and the global daily budget live in lib/costGuard.js (costGuard.precheck / costGuard.book).
 
 // ============================================
 // Build progress store (in-memory, TTL). Worker POSTs phase updates to
@@ -224,23 +217,7 @@ setInterval(() => sweepProgress(), 10 * 60 * 1000).unref();
 // ============================================
 // Plan rate limit (in-memory, per user or IP)
 // ============================================
-const PLAN_MAX_PER_HOUR = 20;
 const PLAN_MAX_PROMPT_CHARS = 1000;
-const planLimits = new Map();
-
-function checkPlanRateLimit(key) {
-    const now = Date.now();
-    const recent = (planLimits.get(key) || []).filter(t => now - t < 3600000);
-    if (recent.length >= PLAN_MAX_PER_HOUR) { planLimits.set(key, recent); return false; }
-    recent.push(now);
-    planLimits.set(key, recent);
-    return true;
-}
-setInterval(() => {
-    const cutoff = Date.now() - 3600000;
-    for (const [k, ts] of planLimits) { if (!ts.some(t => t > cutoff)) planLimits.delete(k); }
-}, 30 * 60 * 1000).unref();
-
 // Pure: validate/normalise the model's plan JSON. Returns null if unusable.
 function normalizePlan(raw) {
     if (!raw || typeof raw !== 'object') return null;
@@ -592,14 +569,19 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
     // `let` inside the try is scoped to the try only, which caused a
     // ReferenceError → process crash whenever the outer catch fired.
     let placeholderProjectId = null;
+    let admission = null; // what this build holds against the caps and the budget; given back when nothing was spent
+    const giveBack = async () => { const a = admission; admission = null; if (a) { a.pre.release(); await a.daily?.release(); await a.budget?.release(); } };
     let genPhase = 'setup';
     let prompt, userId; // hoisted: the catch below needs them (they were block-scoped to the try, so the catch threw a ReferenceError)
     try {
         let { userName, framework, referenceImage, deviceToken, source } = req.body;
         ({ prompt, userId } = req.body);
 
-        // Who may build as this userId (GENERATE_AUTH_MODE off|report|enforce; default report = count only). Answers 401 itself when it blocks.
-        if (await guardGenerate(req, res, userId)) return;
+        // Who may build as this userId (GENERATE_AUTH_MODE off|report|enforce; default report = count only). Answers 401/403 itself when it
+        // blocks. In enforce mode the id used from here on is the one the access token (or an internal signature) proved.
+        const who = await resolveGenerateIdentity(req, res, userId);
+        if (who.done) return;
+        userId = who.userId;
 
         if (!prompt || typeof prompt !== 'string' || prompt.trim().length === 0) {
             return res.status(400).json({ error: 'Project description is required' });
@@ -627,23 +609,33 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             return res.status(400).json({ error: 'Please describe your app idea in your own words instead of pasting URLs.' });
         }
 
-        if (!checkRateLimit(userId)) {
-            appEvents.emit('rate_limited', { userId, props: { cap: 'hourly_generation', status: 429, source: sourceFromRequest(req) } });
-            refuse(res, 'hourly_limit');
-            return res.status(429).json({ error: 'Rate limit exceeded. Try again in an hour.' });
-        }
+        // Caps, in order of cost: kill switch, per-IP and per-person windows (memory), the daily per-person reservation (database,
+        // atomic: see services/fairUse.js reserveGeneration), then the global daily budget. Each later refusal gives the earlier holds back.
+        const refuseWith = (r, cap) => {
+            appEvents.emit('rate_limited', { userId, props: { cap, status: r.status, source: sourceFromRequest(req) } });
+            return sendRefusal(res, r, { refuse });
+        };
+        const pre = costGuard.precheck('generate', { req, userId, internal: who.internal, verified: who.verified });
+        if (!pre.ok) return refuseWith(pre, pre.decision === 'user_hourly' ? 'hourly_generation' : pre.decision);
+        admission = { pre, daily: null, budget: null };
 
         // Fair-use daily cap (only while VIBEBUILD_ALL_FREE is on; the old tier check stays disabled as before).
         // 429 with a friendly body, never a paywall; a usage-lookup failure allows the build (services/fairUse.js).
         if (allFreeEnabled() && userId) {
-            const fair = await checkUsageLimit(userId, ACTION_TYPES.generation);
-            if (!fair.allowed && fair.fairUse) {
+            const fair = await reserveGeneration(userId);
+            admission.daily = fair;
+            if (!fair.allowed) {
                 console.log(`[generate] Fair-use daily limit reached: used=${fair.used} limit=${fair.limit}`);
                 appEvents.emit('rate_limited', { userId, props: { cap: 'daily_generations', status: 429, source: sourceFromRequest(req) } });
                 refuse(res, 'daily_limit');
+                await giveBack();
                 return res.status(429).json(fairUseBody(fair));
             }
         }
+
+        const spend = await costGuard.book('generate');
+        if (!spend.ok) { await giveBack(); return refuseWith(spend, spend.decision); }
+        admission.budget = spend;
 
         // Move any credential the creator pasted into the vault and keep only the redacted text from here on, so it is never
         // saved, logged or sent to the worker, even when the proxy is down. The id is chosen now so the secrets can be filed
@@ -702,6 +694,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         // The async path (new apps) hands the result back through the project row, so without one the build would finish
         // and be lost. Say so instead of silently building. Streaming clients (old apps) get the result on the stream.
         if (!placeholderProjectId && req.body.stream !== true) {
+            await giveBack();
             refuse(res, insertRefusal(placeholderError), placeholderError?.code || placeholderError?.name);
             return res.status(500).json({ error: 'Could not start your build. Please try again.' });
         }
@@ -752,6 +745,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             }, { attempts: 3, timeoutMs: 15000, baseDelayMs: 1000, label: 'generate-dispatch' });
 
         if (!workerResponse.ok) {
+            await giveBack(); // the build never started: nothing was spent, so the caps and the budget get it back
             let errorMsg = `Build server error (${workerResponse.status})`;
             let systemBusy = false;
             try {
@@ -787,20 +781,22 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         // Async callback path (new app, stream:false) — close SSE now, app polls
         if (!clientWantsStream) {
             console.log(`[generate] Dispatched async build for ${placeholderProjectId}, closing SSE`);
-            recordGeneration(userId);
-            if (userId) recordUsage(userId, ACTION_TYPES.generation).then(() => allFreeEnabled() && reportIfDailyBuildsHigh()).catch(() => {});
+            // The usage row was written at admission when the fair-use cap is on (reserveGeneration); the tier path still records it here.
+            if (userId && !admission?.daily) recordUsage(userId, ACTION_TYPES.generation).catch(() => {});
+            if (allFreeEnabled()) reportIfDailyBuildsHigh();
+            admission = null; // kept: the build is running
             try { res.end(); } catch {}
             return;
         }
 
         // SSE proxy path (old app, stream:true) — keep connection open, proxy worker events
         genPhase = 'stream';
+        const heldDaily = Boolean(admission?.daily);
         const trace = {};
         const resultReceived = await proxyWorkerSSE(workerResponse, res, {
             label: 'generate',
             trace,
             onResult: async (parsed, res) => {
-                recordGeneration(userId);
                 buildEvents.buildReady(placeholderProjectId, { userId, source: sourceFromRequest(req) });
 
                 const generationId = `gen-${Date.now()}-${crypto.randomUUID().split('-')[0]}`;
@@ -826,7 +822,8 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                     let finalProjectId = savedProjectId; // declared outside the try so the push notification below can use it
                     try {
                         // Record usage for subscription tracking
-                        if (userId) { await recordUsage(userId, ACTION_TYPES.generation); if (allFreeEnabled()) reportIfDailyBuildsHigh(); }
+                        if (userId && !heldDaily) await recordUsage(userId, ACTION_TYPES.generation);
+                        if (allFreeEnabled()) reportIfDailyBuildsHigh();
 
                         finalProjectId = savedProjectId;
                         if (finalProjectId) {
@@ -921,6 +918,8 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         });
 
         // If stream ended without a result, mark placeholder failed
+        if (!resultReceived) await giveBack();
+        else admission = null;
         if (!resultReceived && placeholderProjectId) {
             // build_failed (class NO_RESULT / WORKER_ERROR) replaces the old generate:no_result report.
             markProjectFailed(supabase, placeholderProjectId, trace.workerError ? FAIL_CLASS.WORKER_ERROR : FAIL_CLASS.NO_RESULT, { phase: 'stream', path: 'generate_stream', message: trace.workerError }).then(() => {
@@ -933,6 +932,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
 
     } catch (error) {
         console.error('[generate] Error:', error.message);
+        await giveBack();
 
         // Mark placeholder failed on exception
         if (placeholderProjectId) {
@@ -967,6 +967,9 @@ router.post('/save', async (req, res) => {
         if (!title || !bundle || !creatorId) {
             return res.status(400).json({ error: 'title, bundle, and creatorId are required' });
         }
+        // Saving writes a stored bundle and a GitHub repo through the build server. Enforce mode: only the signed-in account itself.
+        if (generateAuthMode() === 'enforce' && await denyUnlessCostActor(req, res, creatorId)) return;
+        if (await denyCost(req, res, 'save', typeof creatorId === 'string' ? creatorId : null)) return;
 
         // A client that explicitly asks for a private project still goes through the plan check (free while VIBEBUILD_ALL_FREE is on).
         if (req.body.isPublic === false) {
@@ -1130,7 +1133,7 @@ router.post('/:id/retry', watchBuild('retry'), async (req, res) => {
         const { id } = req.params;
         const { userId } = req.body;
         if (!userId) return res.status(400).json({ error: 'userId is required' });
-        if (await denyUnlessActor(req, res, userId)) return;
+        if (await denyUnlessCostActor(req, res, userId)) return;
 
         const { data: project, error: fetchErr } = await supabase
             .from('projects')
@@ -1142,6 +1145,7 @@ router.post('/:id/retry', watchBuild('retry'), async (req, res) => {
         if (project.creator_id !== userId) return res.status(403).json({ error: 'Forbidden' });
         if (project.status !== 'failed') return res.status(400).json({ error: 'Project is not in failed state' });
         if (!project.initial_prompt) return res.status(400).json({ error: 'No prompt to retry' });
+        if (await denyCost(req, res, 'retry', userId)) return;
 
         // Reset to building
         await supabase.from('projects').update({ status: 'building' }).eq('id', id);
@@ -1558,10 +1562,12 @@ router.post('/plan', async (req, res) => {
         if (prompt.length > PLAN_MAX_PROMPT_CHARS) {
             return res.status(400).json({ error: `prompt must be under ${PLAN_MAX_PROMPT_CHARS} characters` });
         }
-        const limitKey = (typeof userId === 'string' && userId) ? `u:${userId}` : `ip:${req.ip}`;
-        if (!checkPlanRateLimit(limitKey)) {
-            appEvents.emit('rate_limited', { userId, props: { cap: 'plan_hourly', status: 429, source: sourceFromRequest(req) } });
-            return res.status(429).json({ error: 'Too many plan requests. Try again later.' });
+        // The limit key is the id the access token proves, never the body's userId (a made-up id per request used to be a fresh quota).
+        // No valid token = a small per-IP allowance of its own. Plan is optional for the clients, so a refusal never blocks a build.
+        const planUser = /^Bearer\s+\S/i.test(String(req.headers.authorization || '')) ? await verifiedUserId(req) : null;
+        if (await denyCost(req, res, 'plan', planUser, { verified: Boolean(planUser) })) {
+            appEvents.emit('rate_limited', { userId: planUser || undefined, props: { cap: 'plan', status: res.statusCode, source: sourceFromRequest(req) } });
+            return;
         }
 
         buildEvents.planRequested(userId); // so the next build knows the plan step was not skipped
@@ -1626,6 +1632,15 @@ router.post('/plan', async (req, res) => {
 // ============================================
 router.post('/suggest-ideas', async (req, res) => {
     const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
+    // Unauthenticated and previously unlimited: a per-IP window plus the global budget. A refusal still answers with the built-in ideas
+    // (200), so the screen the person sees never changes and nothing is spent.
+    const ideasPre = costGuard.precheck('ideas', { req });
+    const ideasBook = ideasPre.ok ? await costGuard.book('ideas') : null;
+    if (!ideasPre.ok || !ideasBook.ok) {
+        if (ideasPre.ok) ideasPre.release();
+        const shuffled = [...BUILT_IN_SUGGESTIONS].sort(() => Math.random() - 0.5);
+        return res.json({ success: true, suggestions: shuffled.slice(0, 6) });
+    }
     if (!ANTHROPIC_API_KEY) {
         // Fallback to built-in if no API key
         const shuffled = [...BUILT_IN_SUGGESTIONS].sort(() => Math.random() - 0.5);
@@ -1804,7 +1819,7 @@ router.post('/:id/export-apk', async (req, res) => {
         const { userId, bundle: clientBundle } = req.body;
 
         if (!userId) return res.status(400).json({ error: 'userId is required' });
-        if (await denyUnlessActor(req, res, userId)) return;
+        if (await denyUnlessCostActor(req, res, userId)) return;
 
         // Get project
         const { data: project, error } = await supabase
@@ -1815,6 +1830,7 @@ router.post('/:id/export-apk', async (req, res) => {
 
         if (error || !project) return res.status(404).json({ error: 'Project not found' });
         if (project.creator_id !== userId) return res.status(403).json({ error: 'Not your project' });
+        if (await denyCost(req, res, 'apk', userId)) return;
 
         // Get bundle: try client-provided bundle first, then DB bundle, then github repo
         let bundle = clientBundle || null;
@@ -2021,7 +2037,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         if (!userId || !tweakDescription || tweakDescription.trim().length === 0) {
             return res.status(400).json({ error: 'userId and tweakDescription are required' });
         }
-        if (await denyUnlessActor(req, res, userId)) return;
+        if (await denyUnlessCostActor(req, res, userId)) return;
 
         if (tweakDescription.length > 2000) {
             return res.status(400).json({ error: 'Tweak description must be under 2000 characters' });
@@ -2067,6 +2083,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         }
 
         console.log(`[tweak] Usage check passed: tier=${limitCheck.tier}, used=${limitCheck.used}, limit=${limitCheck.limit}`);
+        if (await denyCost(req, res, 'tweak', userId)) return;
 
         // Credentials pasted into the request go to the vault; only the redacted text is used from here on (worker, logs).
         // Done after the ownership and usage checks so a stranger cannot file secrets under someone else's project.
@@ -2497,7 +2514,7 @@ router.post('/:id/fork', watchBuild('fork'), async (req, res) => {
         const { userId, userName, newTitle } = req.body;
 
         if (!userId) return res.status(400).json({ error: 'userId is required' });
-        if (await denyUnlessActor(req, res, userId)) return;
+        if (await denyUnlessCostActor(req, res, userId)) return;
 
         console.log(`[fork] User ${userId} forking project ${id}`);
 

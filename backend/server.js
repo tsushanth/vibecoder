@@ -37,6 +37,10 @@ import { startInvariantSweep } from './lib/buildInvariants.js';
 import { buildFailureRate } from './lib/buildFailureRateInstance.js';
 import { startFailureRateSweep } from './lib/buildFailureRate.js';
 import { WORKER_URL, WORKER_SECRET } from './config/constants.js';
+import { useSupabaseForSpend } from './lib/costGuard.js';
+
+// The global daily spend budget is booked in the database (migration 20261128000000); there is no in-memory fallback outside tests.
+useSupabaseForSpend(supabase);
 
 const app = express();
 app.set('trust proxy', 1);
