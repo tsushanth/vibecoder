@@ -16,3 +16,18 @@ test('a reply that is cut off, or has more page after the closing tag, is still 
     assert.deepEqual(parseFiles('<file path="index.html">\n<html><body>x</body></html>\nmore text after, no fence').files, {});
     assert.deepEqual(parseFiles('<file path="app.js">\nlet a = 1;\n```\nnot html').files, {});
 });
+
+// ---- review of PR 172, item 4: the page ends at the first </html> that closes it, not at the last one in the reply ----
+test('an explanation with a second fenced html snippet does not end up inside index.html', () => {
+    const page = '<!doctype html><html><body>hi</body></html>';
+    const reply = `\`\`\`html\n<file path="index.html">\n${page}\n\`\`\`\n\n## Summary\n\nTo change the colour, edit this part:\n\n\`\`\`html\n<html><body style="color:red">x</body></html>\n\`\`\`\n\nDone.`;
+    const out = parseFiles(reply).files['index.html'];
+    assert.equal(out, page);
+    assert.ok(!out.includes('Summary') && !out.includes('```'));
+});
+
+test('a page that holds the text </html> inside a script string is still taken whole', () => {
+    const page = '<!doctype html><html><body><script>const t = "</html>"; document.title = t;</script><p>more page</p></body></html>';
+    assert.equal(parseFiles(`<file path="index.html">\n${page}\n\`\`\`\nDone.`).files['index.html'], page);
+    assert.equal(parseFiles(`<file path="index.html">\n${page}`).files['index.html'], page);
+});
