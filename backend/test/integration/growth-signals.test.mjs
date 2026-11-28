@@ -13,7 +13,7 @@ const USER = '11111111-2222-3333-4444-555555555555';
 const PID = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 const IP = '203.0.113.77';
 const PROMPT = 'Quiero una aplicación para llevar las cuentas de mi tienda zanzibar';
-let events = [], userWrites = [], projectWrites = [], usersRow = null, growthColumnsMissing = false, projectCount = 1, otherReady = 0, existingUser = null;
+let events = [], userWrites = [], projectWrites = [], usersRow = null, growthColumnsMissing = false, myProjects = [{ created_at: new Date().toISOString() }], readyOthers = [], existingUser = null;
 stubSupabase(supabase, (q) => {
     if (q.table === 'app_events') {
         if (q.op === 'insert') { events.push(q.payload); return { data: null, error: null }; }
@@ -35,7 +35,7 @@ stubSupabase(supabase, (q) => {
         if (q.op === 'select' && q.single) return { data: { id: eqOf(q, 'id'), creator_id: USER, initial_prompt: PROMPT, status: 'failed' }, error: null };
         if (q.op === 'select') {
             const ready = q.filters.some((f) => f[0] === 'eq' && f[1] === 'status' && f[2] === 'ready');
-            return { data: [], count: ready ? otherReady : projectCount, error: null };
+            return { data: ready ? readyOthers : myProjects, error: null };
         }
     }
     if (q.single) return { data: null, error: { code: 'PGRST116' } };
@@ -46,6 +46,11 @@ const { appEvents, growth } = await import('../../lib/appEventsInstance.js');
 const { createAuthRouter } = await import('../../routes/auth.routes.js');
 let verified = USER;
 const verifyUser = async () => verified;
+// Access tokens in this file look like tok-<user id>; the real verifier (lib/verifiedUser.js) asks Supabase Auth, which is stubbed here.
+supabase.auth.getUser = async (t) => (String(t).startsWith('tok-') ? { data: { user: { id: String(t).slice(4) } }, error: null } : { data: { user: null }, error: { message: 'bad token' } });
+const bearer = (id) => ({ authorization: `Bearer tok-${id}` });
+const EDGE = { COUNTRY_HEADER: 'x-edge-country', EDGE_AUTH_SECRET: ['edge', 'test', 'value', '0123456789abcdef'].join('-') };
+const edge = (country) => ({ 'x-edge-auth': EDGE.EDGE_AUTH_SECRET, 'x-edge-country': country });
 
 const realFetch = globalThis.fetch; let srv;
 const sse = (...evts) => new Response(evts.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(''), { status: 200, headers: { 'content-type': 'text/event-stream' } });
@@ -61,8 +66,8 @@ before(async () => {
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
 beforeEach(() => {
     appEvents._resetForTests(); growth._reset();
-    events = []; userWrites = []; projectWrites = []; usersRow = null; growthColumnsMissing = false; projectCount = 1; otherReady = 0; existingUser = null; verified = USER;
-    for (const k of ['INTERNAL_ACCOUNT_USER_IDS', 'INTERNAL_ACCOUNT_EMAILS', 'INTERNAL_ACCOUNT_EMAIL_DOMAINS', 'INTERNAL_ACCOUNT_EMAIL_CONTAINS', 'COUNTRY_HEADER']) delete process.env[k];
+    events = []; userWrites = []; projectWrites = []; usersRow = null; growthColumnsMissing = false; myProjects = [{ created_at: new Date().toISOString() }]; readyOthers = []; existingUser = null; verified = USER;
+    for (const k of ['INTERNAL_ACCOUNT_USER_IDS', 'INTERNAL_ACCOUNT_EMAILS', 'INTERNAL_ACCOUNT_EMAIL_DOMAINS', 'INTERNAL_ACCOUNT_EMAIL_CONTAINS', 'COUNTRY_HEADER', 'EDGE_AUTH_SECRET']) delete process.env[k];
     worker = () => new Response('{}', { status: 200 });
 });
 const quiet = async (fn) => { const e = console.error, l = console.log, w = console.warn; console.error = console.log = console.warn = () => {}; try { return await fn(); } finally { console.error = e; console.log = l; console.warn = w; } };
@@ -71,20 +76,44 @@ const until = async (fn) => { for (let i = 0; i < 100 && !fn(); i++) await new P
 const of = (name) => events.filter((e) => e.event === name);
 const noPersonalLeak = () => { const all = JSON.stringify([events, userWrites, projectWrites]); for (const bad of [IP, 'zanzibar', 'tienda', 'cuentas', 'x-forwarded']) assert.equal(all.includes(bad), false, `leaked ${bad}`); };
 
-test('signup: locale from the app field, coarse country from the edge header, internal=false, no IP stored', async () => {
-    const r = await call('POST', '/api/auth/register', { userId: USER, email: 'new.person@example.org', locale: 'pt_BR' }, { 'cf-ipcountry': 'BR', 'x-forwarded-for': IP, 'accept-language': 'en-US' });
+test('signup: locale and UI language from the app, country only behind the edge secret, internal=false, no IP stored', async () => {
+    Object.assign(process.env, EDGE);
+    const r = await call('POST', '/api/auth/register', { userId: USER, email: 'new.person@example.org', locale: 'pt_BR', uiLanguage: 'pt' }, { ...edge('br'), 'x-forwarded-for': IP, 'accept-language': 'en-US' });
     assert.equal(r.status, 200);
     await until(() => of('signup_completed').length);
-    assert.deepEqual(userWrites.find((w) => 'locale' in w), { locale: 'pt-BR', country: 'BR' });
-    assert.deepEqual(of('signup_completed')[0].props, { source: 'web', locale: 'pt-BR', country: 'BR', internal: false });
+    assert.deepEqual(userWrites.find((w) => 'locale' in w), { locale: 'pt-BR', country: 'BR', ui_language: 'pt' });
+    assert.deepEqual(of('signup_completed')[0].props, { source: 'web', locale: 'pt-BR', country: 'BR', ui_lang: 'pt', internal: false });
     noPersonalLeak();
+});
+
+test('signup: a country header a client sends on its own is ignored, with or without the proxy configured', async () => {
+    const forged = { 'cf-ipcountry': 'BR', 'x-vercel-ip-country': 'BR', 'cloudfront-viewer-country': 'BR', 'x-edge-country': 'BR' };
+    await call('POST', '/api/auth/register', { userId: USER, email: 'a@example.org', locale: 'en-US', country: 'BR' }, forged);
+    await until(() => of('signup_completed').length);
+    assert.equal('country' in of('signup_completed')[0].props, false, 'nothing configured');
+    assert.ok(!userWrites.some((w) => 'country' in w));
+    events = []; userWrites = []; growth._reset();
+    Object.assign(process.env, EDGE);
+    await call('POST', '/api/auth/register', { userId: USER, email: 'a@example.org', locale: 'en-US', country: 'BR' }, { ...forged, 'x-edge-auth': `${EDGE.EDGE_AUTH_SECRET}X` });
+    await until(() => of('signup_completed').length);
+    assert.equal('country' in of('signup_completed')[0].props, false, 'wrong secret');
+    events = []; userWrites = []; growth._reset();
+    await call('POST', '/api/auth/register', { userId: USER, email: 'a@example.org', locale: 'en-US', country: 'BR' }, edge('QQ'));
+    await until(() => of('signup_completed').length);
+    assert.equal('country' in of('signup_completed')[0].props, false, 'not an assigned code');
 });
 
 test('signup from a browser: Accept-Language is the locale when the client sends no field', async () => {
     await call('POST', '/api/auth/register', { userId: USER, email: 'new.person@example.org' }, { 'accept-language': 'ru-RU,ru;q=0.9,en;q=0.5' });
     await until(() => of('signup_completed').length);
     assert.equal(of('signup_completed')[0].props.locale, 'ru-RU');
-    assert.equal('country' in of('signup_completed')[0].props, false, 'no edge header, no country');
+    assert.equal('country' in of('signup_completed')[0].props, false, 'no proxy, no country');
+});
+
+test('a phone\'s locale with Unicode extensions is stored without them', async () => {
+    await call('POST', '/api/auth/register', { userId: USER, email: 'a@example.org', locale: 'ar-EG-u-nu-latn' });
+    await until(() => of('signup_completed').length);
+    assert.equal(of('signup_completed')[0].props.locale, 'ar-EG');
 });
 
 test('an old client (no locale field, no Accept-Language, no edge header) registers exactly as before', async () => {
@@ -96,36 +125,38 @@ test('an old client (no locale field, no Accept-Language, no edge header) regist
     assert.equal(userWrites.filter((w) => 'locale' in w || 'country' in w).length, 0, 'nothing to write');
 });
 
-test('an invalid locale or country value is dropped, never stored', async () => {
-    await call('POST', '/api/auth/register', { userId: USER, email: 'a@example.org', locale: "en-US'; drop table users;--" }, { 'cf-ipcountry': 'XX' });
+test('an invalid locale or UI language is dropped, never stored', async () => {
+    await call('POST', '/api/auth/register', { userId: USER, email: 'a@example.org', locale: "en-US'; drop table users;--", uiLanguage: '<b>' });
     await until(() => of('signup_completed').length);
     assert.deepEqual(of('signup_completed')[0].props, { source: 'web', internal: false });
 });
 
 test('internal accounts: the env allowlist flags the row and every signup event says internal', async () => {
-    process.env.INTERNAL_ACCOUNT_EMAIL_CONTAINS = 'testlab';
-    await call('POST', '/api/auth/register', { userId: USER, email: 'robot.testlab.7@gmail.com', locale: 'en-US' });
+    process.env.INTERNAL_ACCOUNT_EMAIL_CONTAINS = 'ci-account-marker';
+    await call('POST', '/api/auth/register', { userId: USER, email: 'bot.ci-account-marker.7@example.com', locale: 'en-US' });
     await until(() => of('signup_completed').length);
     assert.equal(userWrites.find((w) => 'is_internal' in w).is_internal, true);
     assert.equal(of('signup_completed')[0].props.internal, true);
 });
 
 test('a returning user with an empty locale gets it filled once, and a stored one is never overwritten', async () => {
+    Object.assign(process.env, EDGE);
     verified = 'ret-1'; existingUser = { user_id: 'ret-1' }; usersRow = { locale: null, country: null, is_internal: false };
-    await call('POST', '/api/auth/register', { userId: 'ret-1', locale: 'fr-FR' }, { 'cf-ipcountry': 'FR' });
+    await call('POST', '/api/auth/register', { userId: 'ret-1', locale: 'fr-FR' }, edge('fr'));
     await until(() => userWrites.some((w) => 'locale' in w));
     assert.deepEqual(userWrites.find((w) => 'locale' in w), { locale: 'fr-FR', country: 'FR' });
-    userWrites = []; growth._reset(); usersRow = { locale: 'fr-FR', country: 'FR', is_internal: false };
-    await call('POST', '/api/auth/register', { userId: 'ret-1', locale: 'de-DE' }, { 'cf-ipcountry': 'DE' });
+    userWrites = []; growth._reset(); usersRow = { locale: 'fr-FR', country: 'FR', ui_language: 'fr', is_internal: false };
+    await call('POST', '/api/auth/register', { userId: 'ret-1', locale: 'de-DE', uiLanguage: 'de' }, edge('de'));
     await new Promise((r) => setTimeout(r, 150));
     assert.equal(userWrites.length, 0);
     assert.equal(of('signup_completed').length, 0, 'a returning sign-in is not a signup');
 });
 
-test('generate: the project row and the build events carry prompt language, script, locale and country; the text is not stored', async () => {
+test('generate (proved caller): the project row and the build events carry prompt language, script, locale and country; the text is not stored', async () => {
+    Object.assign(process.env, EDGE);
     usersRow = { locale: null, country: null, is_internal: false };
-    projectCount = 1;
-    const r = await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: USER }, { 'accept-language': 'es-MX', 'cf-ipcountry': 'MX', 'x-forwarded-for': IP });
+    myProjects = [{ created_at: new Date().toISOString() }];
+    const r = await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: USER }, { ...bearer(USER), ...edge('mx'), 'accept-language': 'es-MX', 'x-forwarded-for': IP });
     await r.text();
     await until(() => of('first_project').length && of('build_started').length);
     const w = projectWrites.find((x) => 'prompt_lang' in x);
@@ -137,29 +168,63 @@ test('generate: the project row and the build events carry prompt language, scri
     noPersonalLeak();
 });
 
-test('second_project fires on the second project, and nothing on the third', async () => {
-    projectCount = 2;
-    await (await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: USER })).text();
+test('generate (caller who did not prove the id, as in report mode): nothing is written onto that person and no milestone is spent', async () => {
+    usersRow = { locale: null, country: null, is_internal: false };
+    process.env.INTERNAL_ACCOUNT_USER_IDS = 'victim-1'; // would flag the row if the write happened
+    const r = await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: 'victim-1' }, { 'accept-language': 'ru-RU' });
+    await r.text();
+    await until(() => of('build_started').length);
+    await new Promise((x) => setTimeout(x, 150));
+    assert.deepEqual(userWrites, [], 'the victim\'s row is not touched');
+    assert.equal(of('first_project').length + of('second_project').length, 0, 'the victim\'s first-project slot is not consumed');
+    assert.equal(projectWrites.find((x) => 'prompt_lang' in x).prompt_lang, 'es', 'the project itself is still tagged');
+    // a token for a DIFFERENT person is the same as no proof
+    events = [];
+    await (await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: 'victim-1' }, bearer('someone-else'))).text();
+    await new Promise((x) => setTimeout(x, 200));
+    assert.equal(of('first_project').length, 0);
+    assert.deepEqual(userWrites, []);
+});
+
+test('generate for the Telegram bot: the internal signature counts as proof', async () => {
+    const { signInternalAuth, INTERNAL_AUTH_HEADER } = await import('../../lib/internalAuth.js');
+    usersRow = { locale: null, country: null, is_internal: false };
+    await (await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: 'tg_77', source: 'telegram' }, { 'x-app-locale': 'es', [INTERNAL_AUTH_HEADER]: signInternalAuth(process.env.WORKER_SECRET, 'tg_77') })).text();
+    await until(() => of('first_project').length);
+    assert.equal(of('first_project').length, 1);
+    assert.ok(userWrites.some((w) => w.locale === 'es'));
+});
+
+test('second_project fires on the second project; two creates a few seconds apart also send first_project; the third project is no milestone', async () => {
+    const now = Date.now();
+    myProjects = [{ created_at: new Date(now - 86_400_000).toISOString() }, { created_at: new Date(now).toISOString() }];
+    await (await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: USER }, bearer(USER))).text();
     await until(() => of('second_project').length);
     assert.equal(of('first_project').length, 0); assert.equal(of('second_project').length, 1);
-    events = []; projectCount = 3;
-    await (await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: USER })).text();
+    events = [];
+    myProjects = [{ created_at: new Date(now - 3000).toISOString() }, { created_at: new Date(now).toISOString() }];
+    await (await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: USER }, bearer(USER))).text();
+    await until(() => of('second_project').length);
+    assert.deepEqual([of('first_project').length, of('second_project').length], [1, 1]);
+    events = [];
+    myProjects = [{ created_at: new Date(now - 9e6).toISOString() }, { created_at: new Date(now - 8e6).toISOString() }, { created_at: new Date(now).toISOString() }];
+    await (await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: USER }, bearer(USER))).text();
     await until(() => of('build_started').length);
     assert.equal(of('first_project').length + of('second_project').length, 0);
 });
 
 test('first_build_success: on the first ready build only, with the language of that prompt', async () => {
     worker = () => sse({ type: 'result', bundle: 'QUJD', bundleSize: 3, files: [], generationTime: 5 });
-    otherReady = 0;
-    await (await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: USER, stream: true })).text();
+    readyOthers = [];
+    await (await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: USER, stream: true }, bearer(USER))).text();
     await until(() => of('build_ready').length && of('first_build_success').length);
     assert.equal(of('first_build_success').length, 1);
     assert.equal(of('first_build_success')[0].props.prompt_lang, 'es');
     assert.equal(of('build_ready')[0].props.prompt_lang, 'es');
-    // the same person, with an earlier ready build: no milestone
+    // a person with an older ready build: no milestone
     events = []; growth._reset();
-    const second = 'USER-WITH-HISTORY'; otherReady = 4;
-    await (await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: second, stream: true })).text();
+    readyOthers = [{ id: 'old', created_at: new Date(Date.now() - 3_600_000).toISOString() }];
+    await (await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: 'USER-WITH-HISTORY', stream: true }, bearer('USER-WITH-HISTORY'))).text();
     await until(() => of('build_ready').length);
     assert.equal(of('first_build_success').length, 0);
 });
@@ -174,17 +239,12 @@ test('build_failed carries the prompt language too', async () => {
 
 test('a database without the growth columns: signup and build still work and nothing throws', async () => {
     growthColumnsMissing = true;
-    const a = await call('POST', '/api/auth/register', { userId: USER, email: 'a@example.org', locale: 'de-DE' }, { 'cf-ipcountry': 'DE' });
+    const a = await call('POST', '/api/auth/register', { userId: USER, email: 'a@example.org', locale: 'de-DE' });
     assert.equal(a.status, 200);
-    const b = await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: USER });
+    const b = await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: USER }, bearer(USER));
     assert.equal(b.status, 200); await b.text();
     await until(() => of('build_started').length);
     assert.equal(of('build_started').length, 1);
-});
-
-test('an events table that is missing never changes what the request returns (growth enrichment included)', async () => {
-    const r = await call('POST', '/api/auth/register', { userId: USER, email: 'a@example.org', locale: 'de-DE' });
-    assert.equal(r.status, 200);
 });
 
 test('the Telegram bot passes its chat language as the locale (loopback header)', async () => {

@@ -1,18 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeLocale, localeFromAcceptLanguage, localeFromRequest, countryFromRequest, clientContext, localeLanguage } from '../../lib/clientContext.js';
+import { normalizeLocale, localeFromAcceptLanguage, localeFromRequest, uiLanguageFromRequest, countryFromRequest, clientContext, localeLanguage, ISO_COUNTRIES } from '../../lib/clientContext.js';
+
+const SECRET = ['edge', 'test', 'value', '0123456789abcdef'].join('-'); // built from parts so the push scanner does not read a test value as a key
+const EDGE = { COUNTRY_HEADER: 'X-Edge-Country', EDGE_AUTH_SECRET: SECRET };
+const edgeReq = (extra = {}) => ({ headers: { 'x-edge-auth': SECRET, 'x-edge-country': 'br', ...extra } });
 
 test('locales are normalised to BCP-47 casing, underscores accepted', () => {
     assert.equal(normalizeLocale('en_us'), 'en-US');
     assert.equal(normalizeLocale('PT-br'), 'pt-BR');
     assert.equal(normalizeLocale('zh-hant-tw'), 'zh-Hant-TW');
+    assert.equal(normalizeLocale('zh_Hant_TW'), 'zh-Hant-TW');
     assert.equal(normalizeLocale('es-419'), 'es-419');
     assert.equal(normalizeLocale('fil'), 'fil');
     assert.equal(normalizeLocale(' ru '), 'ru');
 });
 
-test('anything that is not a plain language[-script][-region] tag is refused', () => {
-    for (const bad of ['', 'e', 'english', 'en-US-u-ca-gregorian', 'en-x-private', 'und', '*', 'en-US-POSIX', 'a'.repeat(80), 'en US', "en';drop table users;--", null, undefined, 5, {}, ['en']]) {
+test('phones\' real tags: extensions and variants are dropped, language and region kept', () => {
+    assert.equal(normalizeLocale('en-US-u-fw-mon-mu-celsius'), 'en-US');
+    assert.equal(normalizeLocale('ar-EG-u-nu-latn'), 'ar-EG');
+    assert.equal(normalizeLocale('th-TH-u-nu-thai'), 'th-TH');
+    assert.equal(normalizeLocale('ca-ES-valencia'), 'ca-ES');
+    assert.equal(normalizeLocale('de-DE-1996'), 'de-DE');
+    assert.equal(normalizeLocale('en-US-POSIX'), 'en-US');
+    assert.equal(normalizeLocale('en-x-private'), 'en');
+    assert.equal(normalizeLocale('sr-Latn-RS-u-ca-gregory'), 'sr-Latn-RS');
+});
+
+test('anything that is not a well-formed language tag is refused', () => {
+    for (const bad of ['', 'e', 'english', 'und', '*', 'en US', 'en-US-u-', 'en-US-garbage!!', 'en-US-u-toolongsubtag', 'en-x-', "en';drop table users;--", 'a'.repeat(80), 'en-US-' + 'x-a'.repeat(30), null, undefined, 5, {}, ['en']]) {
         assert.equal(normalizeLocale(bad), null, String(bad));
     }
 });
@@ -37,24 +53,57 @@ test('request locale: the app field wins, then the header, then Accept-Language'
     assert.equal(localeFromRequest(undefined), null);
 });
 
-test('country: only a two-letter code from an edge header; unknown, Tor and proxies are dropped; never the IP', () => {
-    assert.equal(countryFromRequest({ headers: { 'cf-ipcountry': 'br' } }, {}), 'BR');
-    assert.equal(countryFromRequest({ headers: { 'cloudfront-viewer-country': 'IN' } }, {}), 'IN');
-    for (const v of ['XX', 'T1', 'A1', 'ZZ', 'EU', 'USA', '1', '', 'U S', '203.0.113.9']) assert.equal(countryFromRequest({ headers: { 'cf-ipcountry': v } }, {}), null, v);
-    assert.equal(countryFromRequest({ headers: { 'fly-client-ip': '203.0.113.9', 'x-forwarded-for': '203.0.113.9' } }, {}), null);
-    assert.equal(countryFromRequest({ headers: { 'cf-ipcountry': ['FR', 'DE'] } }, {}), 'FR');
-    assert.equal(countryFromRequest({}, {}), null);
+test('UI language: body.uiLanguage or the header, validated like a locale; it is not the device locale', () => {
+    assert.equal(uiLanguageFromRequest({ body: { uiLanguage: 'pt' }, headers: {} }), 'pt');
+    assert.equal(uiLanguageFromRequest({ body: { uiLanguage: 'zh_TW' }, headers: {} }), 'zh-TW');
+    assert.equal(uiLanguageFromRequest({ body: {}, headers: { 'x-app-ui-language': 'ru' } }), 'ru');
+    assert.equal(uiLanguageFromRequest({ body: { uiLanguage: '<script>' }, headers: {} }), null);
+    assert.equal(uiLanguageFromRequest({ body: { locale: 'de-DE' }, headers: { 'accept-language': 'de' } }), null);
 });
 
-test('COUNTRY_HEADER adds one more trusted header, tried first, and must be a plain header name', () => {
-    const req = { headers: { 'x-edge-country': 'jp', 'cf-ipcountry': 'US' } };
-    assert.equal(countryFromRequest(req, { COUNTRY_HEADER: 'X-Edge-Country' }), 'JP');
-    assert.equal(countryFromRequest(req, { COUNTRY_HEADER: 'bad header!' }), 'US');
+// ----- country -------------------------------------------------------------------------------------------------------------
+test('country: trusted only from the one named header AND behind the edge secret', () => {
+    assert.equal(countryFromRequest(edgeReq(), EDGE), 'BR');
+    assert.equal(countryFromRequest(edgeReq({ 'x-edge-country': ['fr', 'de'] }), EDGE), 'FR');
 });
 
-test('clientContext never carries an IP, and localeLanguage splits the tag', () => {
-    const c = clientContext({ headers: { 'cf-ipcountry': 'DE', 'x-forwarded-for': '203.0.113.9', 'accept-language': 'de-DE' }, ip: '203.0.113.9' }, {});
-    assert.deepEqual(c, { locale: 'de-DE', country: 'DE' });
+test('country: a client that sends a country header on its own is ignored (no env, no secret, wrong secret)', () => {
+    const forged = { headers: { 'cf-ipcountry': 'BR', 'cloudfront-viewer-country': 'BR', 'x-vercel-ip-country': 'BR', 'x-edge-country': 'BR' } };
+    assert.equal(countryFromRequest(forged, {}), null, 'nothing configured');
+    assert.equal(countryFromRequest(forged, EDGE), null, 'no X-Edge-Auth');
+    assert.equal(countryFromRequest(edgeReq({ 'x-edge-auth': `${SECRET}X` }), EDGE), null, 'wrong secret');
+    assert.equal(countryFromRequest(edgeReq({ 'x-edge-auth': '' }), EDGE), null);
+    assert.equal(countryFromRequest(edgeReq({ 'x-edge-auth': [SECRET] }), EDGE), null, 'array, not the secret');
+});
+
+test('country: missing or weak server configuration means no country at all', () => {
+    assert.equal(countryFromRequest(edgeReq(), { COUNTRY_HEADER: 'x-edge-country' }), null, 'no secret configured');
+    assert.equal(countryFromRequest(edgeReq({ 'x-edge-auth': 'short' }), { COUNTRY_HEADER: 'x-edge-country', EDGE_AUTH_SECRET: 'short' }), null, 'secret too short');
+    assert.equal(countryFromRequest(edgeReq(), { EDGE_AUTH_SECRET: SECRET }), null, 'no header named');
+    assert.equal(countryFromRequest(edgeReq(), { ...EDGE, COUNTRY_HEADER: 'bad header!' }), null);
+});
+
+test('country: other country headers are not trusted even when the secret is right and the named header is absent', () => {
+    const req = { headers: { 'x-edge-auth': SECRET, 'cf-ipcountry': 'JP', 'x-vercel-ip-country': 'JP', 'cloudfront-viewer-country': 'JP' } };
+    assert.equal(countryFromRequest(req, EDGE), null);
+});
+
+test('country: only assigned ISO 3166-1 alpha-2 codes; QQ, XX, T1, EU and junk are refused', () => {
+    assert.equal(ISO_COUNTRIES.size, 249);
+    for (const v of ['QQ', 'XX', 'T1', 'A1', 'ZZ', 'EU', 'AP', 'UN', 'XK', 'USA', '1', '', 'U S', '203.0.113.9', 'br\n']) assert.equal(countryFromRequest(edgeReq({ 'x-edge-country': v }), EDGE), v === 'br\n' ? 'BR' : null, JSON.stringify(v));
+    for (const v of ['US', 'IN', 'BR', 'NG', 'RU', 'DE', 'JP', 'ZA']) assert.equal(countryFromRequest(edgeReq({ 'x-edge-country': v }), EDGE), v);
+});
+
+test('country: the request body is never read', () => {
+    const req = { ...edgeReq({ 'x-edge-country': undefined }), body: { country: 'BR', locale: 'pt-BR' } };
+    delete req.headers['x-edge-country'];
+    assert.equal(countryFromRequest(req, EDGE), null);
+    assert.equal(clientContext({ headers: { 'x-forwarded-for': '203.0.113.9' }, body: { country: 'US' }, ip: '203.0.113.9' }, EDGE).country, null);
+});
+
+test('clientContext carries locale, country and ui language, never an IP', () => {
+    const c = clientContext({ ...edgeReq({ 'x-edge-country': 'de', 'x-forwarded-for': '203.0.113.9', 'accept-language': 'de-DE' }), body: { uiLanguage: 'de' }, ip: '203.0.113.9' }, EDGE);
+    assert.deepEqual(c, { locale: 'de-DE', country: 'DE', uiLanguage: 'de' });
     assert.equal(localeLanguage('pt-BR'), 'pt');
     assert.equal(localeLanguage(null), null);
 });

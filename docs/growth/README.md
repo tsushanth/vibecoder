@@ -1,14 +1,16 @@
 # Growth views: who comes, in which language, and do they build and return
 
-Added by `backend/supabase/migrations/20261128000100_growth_views.sql` (needs `20261128000000_growth_signals.sql`). Run the
+Added by `backend/supabase/migrations/20261128000400_growth_views.sql` (needs `20261128000300_growth_signals.sql`). Run the
 queries in the Supabase SQL editor (service role). Every view leaves out internal accounts (`users.is_internal`), so no email
 pattern is needed. The data these read is described in `docs/analytics.md` ("Growth signals").
+
+**Do not read these views until the two backfills have run** (the internal-account backfill and `node backend/scripts/backfill-prompt-lang.mjs --apply`; see "Operating the data"). Before that, internal accounts are still counted and every older project is `unknown` by prompt language.
 
 Read them with a small-numbers rule: below about 30 people in a segment, a percentage is noise. Show the count next to it.
 
 | view | one row per | answers |
 |---|---|---|
-| `vb_growth_users` | real person | the base: signup week, platform, locale, locale language, locale region, country |
+| `vb_growth_users` | real person | the base: signup week, platform, locale, UI language (`ui_lang`: the language the app was showing), locale language, locale region, country |
 | `vb_growth_projects` | project of a real person | status, prompt language and script, locale, country |
 | `vb_growth_user_funnel` | real person | what they did: project, ready build, ready within 24 h, second project, second day, language of their first prompt |
 | `vb_growth_funnel_by_segment` | (dimension, segment) | funnel by `country`, `locale`, `locale_lang`, `locale_region`, `prompt_lang`, `prompt_script`, `platform` |
@@ -16,8 +18,10 @@ Read them with a small-numbers rule: below about 30 people in a segment, a perce
 | `vb_growth_build_success_by_prompt_lang` | (prompt language, script) | ready vs failed builds, all time and last 28 days |
 | `vb_growth_retention_cohorts` | (signup week, basis, language) | D1 / D7 / D30 return, exact day and day-or-later |
 
-`unknown` = the value was not captured (before the migration, an old app, no edge country header). `no_project` = the person never
+`unknown` = the value was not captured (before the migration, an old app, no edge country header, a project not yet tagged by the backfill). `no_project` = the person never
 created a project, so there is no prompt language.
+
+`prompt_lang` is an ISO 639-1 code, `und` (too little text to tell), or one of three Latin-letter buckets: `hi-Latn` = Hindi **or Urdu** typed in Latin letters (the two cannot be told apart that way), `bn-Latn` = Bengali typed in Latin letters, `und-Latn` = South Asian language in Latin letters, unsure which. Loanwords alone ("calculator app", "snake game") never decide a language.
 
 ## Queries
 
@@ -78,13 +82,14 @@ select count(*) filter (where locale is null) as no_locale, count(*) filter (whe
 from vb_growth_users where created_at > now() - interval '14 days';
 ```
 
-Events by language (the same labels on the event stream):
+Events by language (the same labels on the event stream). Leave internal accounts out by joining `vb_growth_users`, **not** by reading
+`props->>'internal'`: the backfill flags old accounts but never rewrites old events, so the prop is false or missing on history.
 
 ```sql
-select props->>'prompt_lang' as prompt_lang, event, count(*)
-from app_events
-where event in ('first_project', 'second_project', 'first_build_success', 'build_failed')
-  and coalesce((props->>'internal')::boolean, false) = false
+select e.props->>'prompt_lang' as prompt_lang, e.event, count(*)
+from app_events e
+join vb_growth_users u on u.user_id = e.user_id
+where e.event in ('first_project', 'second_project', 'first_build_success', 'build_failed')
 group by 1, 2 order by 1, 2;
 ```
 
@@ -96,8 +101,9 @@ group by 1, 2 order by 1, 2;
   later (this is the "back D1+ / D7+ / D30+" the investigation report used). A cohort only counts people old enough to have had
   day N (`dN_eligible`).
 * "Ready in 24 h" = a project created within 24 hours of signup that ended ready (the ready time is not stored).
-* Country comes from an edge-proxy header. The API is called at `vibecoder-api.fly.dev` directly, which has no such header, so
-  country stays `unknown` until the API sits behind a proxy that sets it (see the PR notes). `locale_region` (the region part of
+* Country is stored only when two things are set on the API: `COUNTRY_HEADER` (the one header our own edge proxy fills with the country) and
+  `EDGE_AUTH_SECRET`, and the proxy sends that secret in `X-Edge-Auth` with each request. The API is called at `vibecoder-api.fly.dev`
+  directly today, so country stays `unknown` until a proxy exists. A bare `CF-IPCountry` (or any other) header from a client is ignored. `locale_region` (the region part of
   the device locale, e.g. `BR` in `pt-BR`) is available now and is a different thing: where the phone is set to, not where it is.
 * `prompt_lang = 'und'` means the prompt had too little text to tell (for example "snake game"); the script is still known.
   Detection is local and approximate (see `backend/lib/promptLanguage.js`).
@@ -105,8 +111,10 @@ group by 1, 2 order by 1, 2;
 
 ## Operating the data
 
-* Internal accounts: fill `vibebuild_internal_accounts` from a private copy of `backend/supabase/backfill/internal_allowlist.example.sql`,
-  then run `backend/supabase/backfill/20261128_growth_internal_backfill.sql`. New accounts are flagged at signup from the same table and
-  from the env lists `INTERNAL_ACCOUNT_USER_IDS`, `INTERNAL_ACCOUNT_EMAILS`, `INTERNAL_ACCOUNT_EMAIL_DOMAINS`, `INTERNAL_ACCOUNT_EMAIL_CONTAINS`.
+* Internal accounts: fill `vibebuild_internal_accounts` from a private copy of `backend/supabase/backfill/internal_allowlist.example.sql`
+  (prefer the exact kinds; `email_contains` needs 6+ characters), run `20261128_growth_internal_preview.sql` and READ the list of addresses it
+  would flag, then run `backend/supabase/backfill/20261128_growth_internal_backfill.sql`. The backfill changes `users.is_internal` only; old events keep their props. New accounts are flagged at signup from the same table and
+  from the env lists (change the table, not secrets: a secret change restarts the app) `INTERNAL_ACCOUNT_USER_IDS`, `INTERNAL_ACCOUNT_EMAILS`, `INTERNAL_ACCOUNT_EMAIL_DOMAINS`, `INTERNAL_ACCOUNT_EMAIL_CONTAINS`.
 * Prompt language for projects that already exist: `node backend/scripts/backfill-prompt-lang.mjs` (dry run) then `--apply`.
-* Rollback: `backend/supabase/rollback/20261128000100_growth_views.down.sql`, then `20261128000000_growth_signals.down.sql`.
+* Rollback: `backend/supabase/rollback/20261128000400_growth_views.down.sql`, then `20261128000300_growth_signals.down.sql` (copy the allowlist table first).
+* Tests that execute the SQL on a throwaway Postgres: `npm run test:db` in `backend/` (skipped in `npm test`; in CI give `GROWTH_PG_TEST_URL` a service-container database).

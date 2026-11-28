@@ -38,7 +38,7 @@ stubSupabase(supabase, (q) => {
     return { data: [], error: null };
 });
 const { default: projects } = await import('../../routes/projects.routes.js');
-const { appEvents } = await import('../../lib/appEventsInstance.js');
+const { appEvents, growth } = await import('../../lib/appEventsInstance.js');
 const { createAuthRouter } = await import('../../routes/auth.routes.js');
 const { createEventsRouter } = await import('../../routes/events.routes.js');
 const { default: deploy } = await import('../../routes/deploy.routes.js');
@@ -56,7 +56,7 @@ before(async () => {
     await new Promise((r) => setTimeout(r, 100));
 });
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
-beforeEach(() => { appEvents._resetForTests(); events = []; projectWrites = []; columnMissing = false; tableMissing = false; surveyRows = 0; otherReady = false; projectOwner = USER; usersRow = null; verified = USER; worker = () => new Response('{}', { status: 200 }); });
+beforeEach(() => { appEvents._resetForTests(); growth._reset(); events = []; projectWrites = []; columnMissing = false; tableMissing = false; surveyRows = 0; otherReady = false; projectOwner = USER; usersRow = null; verified = USER; worker = () => new Response('{}', { status: 200 }); });
 const quiet = async (fn) => { const e = console.error, l = console.log, w = console.warn; console.error = console.log = console.warn = () => {}; try { return await fn(); } finally { console.error = e; console.log = l; console.warn = w; } };
 // Each call comes from its own address (the per-address baseline for callers who prove nothing is not what these tests are about).
 let ipSeq = 0;
@@ -73,9 +73,9 @@ test('generate (web stream) -> build_started then build_ready with a duration; n
     worker = () => sse({ type: 'result', bundle: 'QUJD', bundleSize: 3, files: [], generationTime: 5 });
     const r = await call('POST', '/api/projects/generate', { prompt: SECRET, userId: USER, stream: true, userName: 'Jane secretuser@example.com' }); await r.text();
     await until(() => of('build_ready').length && of('push_result').length);
-    assert.deepEqual(names(), ['build_started', 'build_ready', 'push_result']);
+    assert.deepEqual(names(), ['build_started', 'build_ready', 'first_build_success', 'push_result']); // the stub has no earlier ready build, so this is the person's first
     assert.deepEqual(of('push_result')[0].props, { push_kind: 'build_ready', push_outcome: 'no_token' });
-    assert.deepEqual(of('build_started')[0], { user_id: USER, anon_id: null, event: 'build_started', props: { source: 'web', build_kind: 'new', prompt_length_bucket: '40_99', plan_step_skipped: true, prompt_lang: 'en', prompt_script: 'latin' } }); // growth props: the language and script of the prompt, never its text
+    assert.deepEqual(of('build_started')[0], { user_id: USER, anon_id: null, event: 'build_started', props: { source: 'web', build_kind: 'new', prompt_length_bucket: '40_99', plan_step_skipped: true, prompt_lang: 'und', prompt_script: 'latin' } }); // growth props: the language and script of the prompt, never its text ('und': two English words and a stray 'com' are not enough)
     const ready = of('build_ready')[0]; assert.equal(ready.user_id, USER); assert.equal(ready.props.source, 'web'); assert.ok(ready.props.duration_ms >= 0 && ready.props.duration_ms < 10_000);
     nothingPrivate();
 });

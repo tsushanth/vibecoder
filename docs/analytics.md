@@ -31,7 +31,7 @@ One row per event: `id`, `user_id` (the existing user id, nullable), `anon_id` (
 | `first_build_success` | the person's first build that finished ready (once per person; not emitted for a person who already had a ready build) | `source`, `build_kind`, `duration_ms`, growth props |
 
 **Growth props** (added to `signup_completed`, `build_started`, `build_ready`, `build_failed` and the milestones; `locale`, `country`
-and `internal` are added to every other event of a signed-in person automatically): `locale` (BCP-47, e.g. `pt-BR`), `country` (two
+and `internal` ride on EVERY event of a signed-in person, whatever its name, looked up from the person's row and cached for ten minutes): `ui_lang` (signup only), `locale` (BCP-47, e.g. `pt-BR`), `country` (two
 letters), `internal` (true for our own and test accounts), `prompt_lang` (ISO 639-1 or `und`) and `prompt_script` (`latin`, `cyrillic`,
 `arabic`, `devanagari`, `cjk`, ...). The "signup" event is `signup_completed`; "build_failed" already existed.
 
@@ -408,15 +408,18 @@ from (
 
 ## Growth signals (locale, country, prompt language, internal accounts)
 
-Migration `20261128000000_growth_signals.sql`; views and queries in `docs/growth/README.md`. Additive: the API works with or without it.
+Migration `20261128000300_growth_signals.sql`; views and queries in `docs/growth/README.md`. Additive: the API works with or without it.
 
 | where | column | what | how it gets there |
 |---|---|---|---|
-| `users` | `locale` | BCP-47 tag of the device or browser, first value seen, never overwritten | `locale` field in `POST /api/auth/register`, else the `X-App-Locale` header, else `Accept-Language` (browsers send it already) |
-| `users` | `country` | two-letter code, first value seen | a header the edge proxy sets (`CF-IPCountry`, `CloudFront-Viewer-Country`, `X-Vercel-IP-Country`, or the one named in `COUNTRY_HEADER`). The IP address is never read or stored |
+| `users` | `locale` | BCP-47 tag of the device or browser (language[-script][-region]; Unicode extensions and variants are dropped), first value seen, never overwritten | `locale` field in `POST /api/auth/register`, else the `X-App-Locale` header, else `Accept-Language` (browsers send it already) |
+| `users` | `ui_language` | the language the app was showing (the in-app picker), first value seen | `uiLanguage` field next to `locale` in the same requests (or `X-App-Ui-Language`) |
+| `users` | `country` | two-letter ISO code, first value seen | the one header named in `COUNTRY_HEADER`, and only when the request also carries `EDGE_AUTH_SECRET` in `X-Edge-Auth` (our own edge proxy). Any other country header is ignored. The IP address is never read or stored |
 | `users` | `is_internal` | our own or test account | env lists `INTERNAL_ACCOUNT_*` and the table `vibebuild_internal_accounts`; set at signup, by the backfill file for old rows, never cleared by code |
 | `projects` | `locale`, `country` | copied from the request that created the project, else from the user row | at creation, best effort |
-| `projects` | `prompt_lang`, `prompt_script` | language (ISO 639-1 or `und`) and script of the prompt | local detector `backend/lib/promptLanguage.js`: script by Unicode letters, language by distinctive letters and a small stopword model. No model or API call. The prompt text is not copied anywhere |
+| `projects` | `prompt_lang`, `prompt_script` | language (ISO 639-1, `und`, or `hi-Latn` / `bn-Latn` / `und-Latn` for South Asian languages typed in Latin letters) and script of the prompt | local detector `backend/lib/promptLanguage.js`: script by Unicode letters, language by distinctive letters and a small stopword model. No model or API call. The prompt text is not copied anywhere |
 
 Whether a build succeeded is `projects.status` (`ready` / `failed`); the build events carry the same language props.
+Growth writes onto a person (locale, country, internal flag, the milestones) are made only when the caller proved who they are (a valid access token for that id, or our internal signature). While `GENERATE_AUTH_MODE` is `report`, a request that merely names a user id is not trusted for them; only the project row it creates is tagged.
+
 All of it is deleted with the account (the `users` row, the `projects` rows and the person's `app_events`); `account_deleted` carries none of it.

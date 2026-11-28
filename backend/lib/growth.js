@@ -1,68 +1,86 @@
 // Growth signals: who comes (locale, coarse country), what language they write in, which accounts are ours, and the
 // first-project / second-project milestones. Everything here is additive and best effort: a database that has not had the
-// growth migration yet, a slow lookup or a thrown error never changes a signup, a build or a response.
+// growth migration yet, a slow lookup or a thrown error never changes a signup, a build or a response, and no database call here
+// can hold a request for longer than dbTimeoutMs.
 //
 // What is stored (see docs/analytics.md, "Growth signals"):
-//   users:    locale (BCP-47), country (2 letters), is_internal
+//   users:    locale (BCP-47), ui_language, country (2 letters), is_internal
 //   projects: locale, country, prompt_lang, prompt_script
 //   events:   the same values as props, plus `internal`
 // Never stored: the IP address, the prompt text (only its language and script), any precise location.
+//
+// Trust: a request body names its user id, and while generate-auth runs in report mode that id is not proved. Nothing that is
+// written onto a PERSON (their locale, country, internal flag) or that spends a once-only milestone is written unless the caller
+// proved who they are (a valid access token for that id, or our own internal signature). A project row still gets its own
+// prompt language, because that describes the project, not the person.
 import { clientContext } from './clientContext.js';
 import { promptTags } from './promptLanguage.js';
 import { isMissingColumnError } from './signupSource.js';
+import { verifiedUserId } from './verifiedUser.js';
+import { checkInternalAuth } from './internalAuth.js';
+import { withTimeout } from './withTimeout.js';
+import { pickContext, BURST_MS } from './growthProps.js';
 
-const DAY_KEYS = ['locale', 'country', 'prompt_lang', 'prompt_script'];
+export { withTimeout, pickContext, BURST_MS };
 
-/** Copies the non-empty growth keys of `ctx`. */
-export const pickContext = (ctx) => {
-    const out = {};
-    for (const k of DAY_KEYS) if (ctx && typeof ctx[k] === 'string' && ctx[k]) out[k] = ctx[k];
-    return out;
-};
+/**
+ * True when the caller proved they are `userId`: a valid access token for that id, or our own internal signature (the Telegram
+ * and SMS bots). Anything else, including an anonymous request that merely names an id, is not trusted.
+ */
+export async function isTrustedActor(req, userId, { verify = verifiedUserId, internal = checkInternalAuth } = {}) {
+    try {
+        if (typeof userId !== 'string' || !userId) return false;
+        if (internal(req, userId) === 'valid') return true;
+        return (await verify(req)) === userId;
+    } catch { return false; }
+}
 
 /**
  * @param {{ getClient: () => any, emit?: Function, matcher: { isInternal: Function }, env?: object, now?: () => number,
- *           ttlMs?: number, maxEntries?: number, retryAfterMs?: number, log?: Console }} deps
+ *           ttlMs?: number, missTtlMs?: number, maxEntries?: number, retryAfterMs?: number, dbTimeoutMs?: number, log?: Console }} deps
  */
-export function createGrowth({ getClient, emit = () => {}, matcher, env = process.env, now = Date.now, ttlMs = 10 * 60_000, maxEntries = 20_000, retryAfterMs = 60_000, log = console } = {}) {
-    const cache = new Map(); // userId -> { at, value: { locale, country, internal } }
+export function createGrowth({ getClient, emit = () => {}, matcher, env = process.env, now = Date.now, ttlMs = 10 * 60_000, missTtlMs = 30_000, maxEntries = 20_000, retryAfterMs = 60_000, dbTimeoutMs = 1500, log = console } = {}) {
+    const cache = new Map(); // userId -> { at, value: { locale, country, internal, ui_language }, miss?: true }
     const pending = new Map();
     let missingUntil = 0;
-    let warned = false;
+    const warned = new Set();
 
     const columnsMissing = () => now() < missingUntil;
+    // One warning per kind of error (a missing column is one kind, each other error code another), so a later different error is not hidden.
     function noteError(error, what) {
-        if (isMissingColumnError(error)) {
-            missingUntil = now() + retryAfterMs;
-            if (!warned) { warned = true; log.warn(`[growth] growth columns are not in the database yet; ${what} skipped (apply the growth signals migration)`); }
-        } else if (!warned) { warned = true; log.warn(`[growth] ${what} failed code=${error?.code || 'none'}`); }
+        const missing = isMissingColumnError(error);
+        if (missing) missingUntil = now() + retryAfterMs;
+        const kind = missing ? 'missing' : String(error?.code || 'none');
+        if (warned.has(kind)) return;
+        warned.add(kind);
+        log.warn(missing ? `[growth] growth columns are not in the database yet; ${what} skipped (apply the growth signals migration)` : `[growth] ${what} failed code=${kind}`);
     }
-    function remember(userId, value) {
-        cache.set(userId, { at: now(), value });
+    function remember(userId, value, miss = false) {
+        cache.set(userId, { at: now(), value, ...(miss && { miss: true }) });
         while (cache.size > maxEntries) cache.delete(cache.keys().next().value);
     }
 
-    /** What is stored for a person: { locale, country, internal }, {} when unknown. Cached for ttlMs. Never throws. */
+    /** What is stored for a person: { locale, country, internal, ui_language }, {} when unknown. Cached; a person with no row is cached briefly. Never throws. */
     async function userContext(userId) {
         try {
             if (typeof userId !== 'string' || !userId) return {};
             const hit = cache.get(userId);
-            if (hit && now() - hit.at < ttlMs) return hit.value;
+            if (hit && now() - hit.at < (hit.miss ? missTtlMs : ttlMs)) return hit.value;
             if (columnsMissing()) return {};
             if (!pending.has(userId)) {
                 const load = (async () => {
                     const client = getClient();
                     if (!client) return {};
-                    const { data, error } = await client.from('users').select('locale, country, is_internal').eq('user_id', userId).maybeSingle();
+                    const { data, error } = await client.from('users').select('locale, country, is_internal, ui_language').eq('user_id', userId).maybeSingle();
                     if (error) { noteError(error, 'user lookup'); return {}; }
-                    const value = data ? { locale: data.locale || null, country: data.country || null, internal: data.is_internal === true } : {};
-                    // A person with no row yet is not cached for long: the row may be created a moment later.
-                    if (data) remember(userId, value);
+                    if (!data) { remember(userId, {}, true); return {}; }
+                    const value = { locale: data.locale || null, country: data.country || null, ui_language: data.ui_language || null, internal: data.is_internal === true };
+                    remember(userId, value);
                     return value;
                 })().finally(() => pending.delete(userId));
                 pending.set(userId, load);
             }
-            return await pending.get(userId);
+            return await withTimeout(pending.get(userId), dbTimeoutMs, {});
         } catch { return {}; }
     }
 
@@ -78,60 +96,83 @@ export function createGrowth({ getClient, emit = () => {}, matcher, env = proces
 
     /** Pure and synchronous: what this request says about the person and (when given) about the prompt. */
     function requestContext(req, prompt) {
-        const { locale, country } = clientContext(req, env);
-        return { locale, country, ...(typeof prompt === 'string' ? promptTags(prompt) : {}) };
+        const { locale, country, uiLanguage } = clientContext(req, env);
+        return { locale, country, uiLanguage, ...(typeof prompt === 'string' ? promptTags(prompt) : {}) };
     }
 
-    /**
-     * A person was seen on a signup or a later sign-in: fill the stored locale and country when they are still empty, and set
-     * the internal flag when the account is on the list (never cleared here). Returns the props for a signup event.
-     */
-    async function onUser({ userId, email, locale, country, isNew = false } = {}) {
+    async function onUserInner({ userId, email, locale, country, uiLanguage, isNew }) {
         const out = {};
-        try {
-            if (typeof userId !== 'string' || !userId) return out;
-            const internal = await matcher.isInternal({ userId, email });
-            const known = isNew ? {} : await userContext(userId);
-            const patch = {};
-            if (locale && !known.locale) patch.locale = locale;
-            if (country && !known.country) patch.country = country;
-            if (internal && !known.internal) patch.is_internal = true;
-            if (Object.keys(patch).length && !columnsMissing()) {
-                const client = getClient();
-                const { error } = client ? await client.from('users').update(patch).eq('user_id', userId) : {};
-                if (error) noteError(error, 'user context write');
-                else remember(userId, { locale: patch.locale || known.locale || null, country: patch.country || known.country || null, internal: internal || !!known.internal });
-            }
-            const finalLocale = known.locale || locale;
-            const finalCountry = known.country || country;
-            if (finalLocale) out.locale = finalLocale;
-            if (finalCountry) out.country = finalCountry;
-            out.internal = internal || !!known.internal;
-        } catch { /* growth data must never break a signup */ }
+        const internal = await matcher.isInternal({ userId, email });
+        const known = isNew ? {} : await userContext(userId);
+        const patch = {};
+        if (locale && !known.locale) patch.locale = locale;
+        if (country && !known.country) patch.country = country;
+        if (uiLanguage && !known.ui_language) patch.ui_language = uiLanguage;
+        if (internal && !known.internal) patch.is_internal = true;
+        const merged = { locale: patch.locale || known.locale || null, country: patch.country || known.country || null, ui_language: patch.ui_language || known.ui_language || null, internal: internal || !!known.internal };
+        if (Object.keys(patch).length && !columnsMissing()) {
+            const client = getClient();
+            const { error } = client ? await client.from('users').update(patch).eq('user_id', userId) : {};
+            if (error) noteError(error, 'user context write');
+            else remember(userId, merged);
+        } else if (isNew) remember(userId, merged);
+        // The stored first value wins over what this request says.
+        if (merged.locale) out.locale = merged.locale;
+        if (merged.country) out.country = merged.country;
+        if (merged.ui_language) out.ui_lang = merged.ui_language;
+        out.internal = merged.internal;
         return out;
     }
 
     /**
-     * A project row was just created: copy the request's context onto it (falling back to what is stored for the person), and
-     * emit first_project / second_project when this is their first or second project. Fire and forget; never throws.
+     * A person was seen on a signup or a later sign-in: fill the stored locale, country and UI language when they are still empty,
+     * and set the internal flag when the account is on the list (never cleared here). Returns the props for a signup event.
+     * The caller must have proved the person (register with a verified token, the account-row step, or the person's own new row).
+     * Never throws and never takes longer than dbTimeoutMs: on a timeout it returns what the request itself says.
      */
-    async function recordProject({ projectId, userId, ctx, source, milestones = false } = {}) {
+    async function onUser(args = {}) {
+        const { userId, locale, country, uiLanguage } = args;
+        const fallback = { ...(locale && { locale }), ...(country && { country }), ...(uiLanguage && { ui_lang: uiLanguage }) };
+        try {
+            if (typeof userId !== 'string' || !userId) return {};
+            return await withTimeout(onUserInner(args), dbTimeoutMs, fallback);
+        } catch { return fallback; }
+    }
+
+    /**
+     * A project row was just created: copy the request's context onto it, and emit the activation milestones. Fire and forget; never throws.
+     * `trusted` (a boolean, or a promise of one, see isTrustedActor): only a proved caller gets the person's own row updated, falls
+     * back to the stored locale or country, and can spend first_project / second_project. Otherwise only the project row is tagged.
+     *
+     * Milestones come from the person's oldest three projects: one project -> first_project; two -> second_project, and also
+     * first_project when the two were made within BURST_MS of each other (two near-simultaneous creates can both see two rows, and
+     * the first project's own event may then never have been sent); three or more -> none, unless all three are one burst. The unique
+     * index app_events_milestone_once keeps each to one row per person, so sending one twice is harmless.
+     */
+    async function recordProject({ projectId, userId, ctx, source, trusted = false, milestones = false } = {}) {
         try {
             if (!projectId) return;
-            // Also fills the person's own locale / country / internal flag when an older path (a chat bot, an app that never registered) left them empty.
-            const stored = userId ? await onUser({ userId, locale: ctx?.locale, country: ctx?.country }) : {};
+            const proved = (await trusted) === true;
+            const stored = proved && userId ? await onUser({ userId, locale: ctx?.locale, country: ctx?.country, uiLanguage: ctx?.uiLanguage }) : {};
             const values = pickContext({ locale: ctx?.locale || stored.locale, country: ctx?.country || stored.country, prompt_lang: ctx?.prompt_lang, prompt_script: ctx?.prompt_script });
             const client = getClient();
             if (client && Object.keys(values).length && !columnsMissing()) {
-                const { error } = await client.from('projects').update(values).eq('id', projectId);
+                const { error } = await withTimeout(client.from('projects').update(values).eq('id', projectId), dbTimeoutMs, {});
                 if (error) noteError(error, 'project context write');
             }
-            if (milestones && client && userId) {
-                const { count, error } = await client.from('projects').select('id', { count: 'exact', head: true }).eq('creator_id', userId);
-                if (error) return;
-                const props = { ...(source && { source }), ...values };
-                if (count === 1) emit('first_project', { userId, props });
-                else if (count === 2) emit('second_project', { userId, props });
+            if (!(milestones && proved && client && userId)) return;
+            const { data, error } = await withTimeout(client.from('projects').select('created_at').eq('creator_id', userId).order('created_at', { ascending: true }).limit(3), dbTimeoutMs, { error: { code: 'timeout' } });
+            if (error || !Array.isArray(data)) return;
+            const times = data.map((r) => Date.parse(r?.created_at));
+            const props = { ...(source && { source }), ...values };
+            const near = (a, b) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(b - a) <= BURST_MS;
+            if (data.length === 1) emit('first_project', { userId, props });
+            else if (data.length === 2) {
+                if (near(times[0], times[1])) emit('first_project', { userId, props });
+                emit('second_project', { userId, props });
+            } else if (data.length === 3 && near(times[0], times[2])) {
+                emit('first_project', { userId, props });
+                emit('second_project', { userId, props });
             }
         } catch { /* ignore */ }
     }
@@ -141,11 +182,11 @@ export function createGrowth({ getClient, emit = () => {}, matcher, env = proces
         try {
             const client = getClient();
             if (!client || !projectId || columnsMissing()) return {};
-            const { data, error } = await client.from('projects').select('prompt_lang, prompt_script, locale, country').eq('id', projectId).maybeSingle();
+            const { data, error } = await withTimeout(client.from('projects').select('prompt_lang, prompt_script, locale, country').eq('id', projectId).maybeSingle(), dbTimeoutMs, { error: { code: 'timeout' } });
             if (error) { noteError(error, 'project lookup'); return {}; }
             return pickContext(data || {});
         } catch { return {}; }
     }
 
-    return { requestContext, userContext, enrichProps, onUser, recordProject, projectContext, _reset: () => { cache.clear(); pending.clear(); missingUntil = 0; warned = false; } };
+    return { requestContext, userContext, enrichProps, onUser, recordProject, projectContext, _reset: () => { cache.clear(); pending.clear(); missingUntil = 0; warned.clear(); } };
 }

@@ -104,7 +104,9 @@ const PROP_VALIDATORS = Object.freeze({
     // Growth props (lib/growth.js): where and in which language. Closed shapes only, so free text cannot be stored.
     locale: (v) => (typeof v === 'string' && /^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|\d{3}))?$/.test(v) ? v : undefined),
     country: (v) => (typeof v === 'string' && /^[A-Z]{2}$/.test(v) ? v : undefined),
-    prompt_lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2,3}|und)$/.test(v) ? v : undefined),
+    // ISO 639-1 code, 'und', or a Latin-letter bucket: hi-Latn (Hindi/Urdu typed in Latin letters), bn-Latn, und-Latn (lib/promptLanguage.js)
+    prompt_lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2,3}(?:-Latn)?|und(?:-Latn)?)$/.test(v) ? v : undefined),
+    ui_lang: (v) => (typeof v === 'string' && /^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|\d{3}))?$/.test(v) ? v : undefined), // the language the app was showing
     prompt_script: oneOf(PROMPT_SCRIPTS),
     internal: bool,
     lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2}|zh-(?:TW|HK))$/.test(v) ? v : undefined), // the UI language the person saw, two letters
@@ -173,6 +175,7 @@ const MISSING_TABLE = (error) => error && (error.code === '42P01' || error.code 
  */
 export function createAppEvents({ getClient, timeoutMs = 2000, maxInFlight = 50, backoffMs = 60_000, enabled = () => true, log = console, enrich = null, enrichTimeoutMs = 800 } = {}) {
     let inFlight = 0;
+    const enrichTail = new Map(); // userId -> the person's latest pending lookup (see record)
     let backoffUntil = 0;
     let warnedMissing = false;
     let warnedError = false;
@@ -192,12 +195,22 @@ export function createAppEvents({ getClient, timeoutMs = 2000, maxInFlight = 50,
             if (!client) return { ok: false, reason: 'disabled' };
 
             // What is known about the person (internal flag, locale, country) rides on every event of theirs; props the caller
-            // passed explicitly win. Best effort and time-boxed: an event is never lost or delayed past enrichTimeoutMs for it.
+            // passed explicitly win. Best effort and time-boxed: an event is never lost, and never delayed past enrichTimeoutMs for it.
+            // One person's events look this up in the order they were emitted, so a slow first lookup cannot let a later event of the
+            // same person (a build_failed right after its build_started) reach the table first.
             if (enrich && row.user_id) {
-                try {
+                const uid = row.user_id;
+                const prev = enrichTail.get(uid) || Promise.resolve();
+                const mine = prev.then(async () => {
                     let t;
-                    const extra = await Promise.race([Promise.resolve(enrich(row.user_id)), new Promise((resolve) => { t = setTimeout(resolve, enrichTimeoutMs, null); t.unref?.(); })]);
-                    clearTimeout(t);
+                    try {
+                        return await Promise.race([Promise.resolve(enrich(uid)), new Promise((resolve) => { t = setTimeout(resolve, enrichTimeoutMs, null); t.unref?.(); })]);
+                    } catch { return null; } finally { clearTimeout(t); }
+                });
+                enrichTail.set(uid, mine);
+                mine.then(() => { if (enrichTail.get(uid) === mine) enrichTail.delete(uid); });
+                try {
+                    const extra = await mine;
                     if (extra) row.props = { ...cleanProps(extra), ...row.props };
                 } catch { /* an event does not need its enrichment */ }
             }

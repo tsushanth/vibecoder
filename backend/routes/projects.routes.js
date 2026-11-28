@@ -27,6 +27,7 @@ import { filterBrowseProjects } from '../services/browseFilter.js';
 import { reportFailure } from '../lib/failureReporter.js';
 import { markProjectFailed, FAIL_CLASS, _deps as failureDeps } from '../lib/buildFailure.js';
 import { appEvents, buildEvents, growth, sourceFromRequest, channelFromRequest } from '../lib/appEventsInstance.js';
+import { isTrustedActor } from '../lib/growth.js';
 import { promptLengthBucket } from '../lib/appEvents.js';
 import { buildFailureRate } from '../lib/buildFailureRateInstance.js';
 import { recordLlm } from '../lib/llmUsageInstance.js';
@@ -739,7 +740,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                 progressStart(placeholderProjectId);
                 if (admission?.budget?.attach) await admission.budget.attach(placeholderProjectId); // lets the sweep give the booking back if this build never produces anything
                 recordSourceChannel(placeholderProjectId, channelFromRequest(req));
-                growth.recordProject({ projectId: placeholderProjectId, userId, ctx: gctx, source: channelFromRequest(req), milestones: true }); // best effort; first_project / second_project
+                growth.recordProject({ projectId: placeholderProjectId, userId, ctx: gctx, source: channelFromRequest(req), trusted: isTrustedActor(req, userId), milestones: true }); // best effort; first_project / second_project only for a proved caller
                 noteProjectCreated(userId, placeholderProjectId); // outreach metrics: first project, fire and forget, off by default
                 // Activation funnel: logs only when this is the account's first build (lib/funnel.js). Never blocks the build.
                 logFirstBuildStarted(supabase, {
@@ -1135,7 +1136,7 @@ router.post('/save', async (req, res) => {
 
         console.log(`[save] Project saved: ${projectId} "${safeTitle}" (${bundleSizeKB}KB) repo=${githubRepo}`);
         noteProjectCreated(creatorId, projectId); // outreach metrics: first project, fire and forget, off by default
-        growth.recordProject({ projectId, userId: creatorId, ctx: growth.requestContext(req, initialPrompt) });
+        growth.recordProject({ projectId, userId: creatorId, ctx: growth.requestContext(req, initialPrompt), trusted: isTrustedActor(req, creatorId) });
 
         refreshBrowseCache();
 
@@ -2692,7 +2693,7 @@ router.post('/:id/fork', watchBuild('fork'), async (req, res) => {
             throw insertError;
         }
 
-        growth.recordProject({ projectId: forkId, userId, ctx: growth.requestContext(req, original.initial_prompt) });
+        growth.recordProject({ projectId: forkId, userId, ctx: growth.requestContext(req, original.initial_prompt), trusted: isTrustedActor(req, userId) });
 
         // 6. Increment fork count on original
         await supabase

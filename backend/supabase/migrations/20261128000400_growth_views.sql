@@ -1,7 +1,8 @@
 -- Growth views: funnel, build success, activation and retention by country, locale and prompt language. EVERY view leaves out
 -- internal accounts (users.is_internal), so none of them needs the email patterns the older queries use. Read-only, additive,
--- idempotent (create or replace). Needs 20261128000000_growth_signals.sql first. Run them as the service role / in the SQL editor.
--- Rollback: backend/supabase/rollback/20261128000100_growth_views.down.sql
+-- re-runnable (create or replace; a later change that drops or retypes a column needs `drop view` first, create or replace cannot).
+-- Every view is `security_invoker`, so it runs with the caller's rights, and the browser roles have no grant on any of them. Needs 20261128000300_growth_signals.sql first. Run them as the service role / in the SQL editor.
+-- Rollback: backend/supabase/rollback/20261128000400_growth_views.down.sql
 -- Query examples and how to read each view: docs/growth/README.md
 --
 -- Definitions used throughout
@@ -10,21 +11,26 @@
 --   ready in 24 h      a project created within 24 hours of signup that ended 'ready' (the ready time itself is not stored)
 --   second day         projects created on two or more different UTC days
 --   segment 'unknown'  the value was not captured (accounts and projects from before this migration, old clients, no edge header)
+--   'no_project'       the person never created a project (so there is no prompt language at all)
 --   prompt language    the language of the person's FIRST project's prompt (users) or of each project's prompt (projects)
+--
+-- DO NOT READ THESE VIEWS BEFORE THE BACKFILLS HAVE RUN (internal-account backfill, backend/scripts/backfill-prompt-lang.mjs): until
+-- then internal accounts are still counted and every old project is 'unknown' by prompt language.
 
-create or replace view public.vb_growth_users as
+create or replace view public.vb_growth_users with (security_invoker = true) as
 select u.user_id,
        u.created_at,
        date_trunc('week', u.created_at at time zone 'utc')::date           as signup_week,
        coalesce(u.platform, 'unattributed')                                 as platform,
        u.locale,
+       u.ui_language                                                        as ui_lang,
        nullif(split_part(u.locale, '-', 1), '')                             as locale_lang,
        substring(u.locale from '-([A-Z]{2})$')                              as locale_region,
        u.country
   from public.users u
  where not u.is_internal;
 
-create or replace view public.vb_growth_projects as
+create or replace view public.vb_growth_projects with (security_invoker = true) as
 select p.id,
        p.creator_id,
        p.created_at,
@@ -38,7 +44,7 @@ select p.id,
   join public.vb_growth_users u on u.user_id = p.creator_id;
 
 -- One row per real person: what they did, with their segments attached.
-create or replace view public.vb_growth_user_funnel as
+create or replace view public.vb_growth_user_funnel with (security_invoker = true) as
 with p as (
     select creator_id, created_at, status, prompt_lang, prompt_script,
            (created_at at time zone 'utc')::date as day,
@@ -54,7 +60,7 @@ with p as (
            max(prompt_script) filter (where rn = 1)           as first_prompt_script
       from p group by creator_id
 )
-select u.user_id, u.signup_week, u.created_at as signed_up_at, u.platform, u.locale, u.locale_lang, u.locale_region, u.country,
+select u.user_id, u.signup_week, u.created_at as signed_up_at, u.platform, u.locale, u.ui_lang, u.locale_lang, u.locale_region, u.country,
        a.first_prompt_lang, a.first_prompt_script,
        coalesce(a.projects, 0)                                                              as projects,
        coalesce(a.projects, 0) >= 1                                                         as created_project,
@@ -66,7 +72,7 @@ select u.user_id, u.signup_week, u.created_at as signed_up_at, u.platform, u.loc
   left join agg a on a.creator_id = u.user_id;
 
 -- Funnel by segment: signups -> project -> ready build -> second project -> second day.
-create or replace view public.vb_growth_funnel_by_segment as
+create or replace view public.vb_growth_funnel_by_segment with (security_invoker = true) as
 select d.dimension, d.segment,
        count(*)                                              as signups,
        count(*) filter (where f.created_project)             as created_project,
@@ -82,22 +88,23 @@ select d.dimension, d.segment,
         ('locale',        coalesce(f.locale, 'unknown')),
         ('locale_lang',   coalesce(f.locale_lang, 'unknown')),
         ('locale_region', coalesce(f.locale_region, 'unknown')),
-        ('prompt_lang',   coalesce(f.first_prompt_lang, 'no_project')),
-        ('prompt_script', coalesce(f.first_prompt_script, 'no_project')),
+        ('ui_lang',       coalesce(f.ui_lang, 'unknown')),
+        ('prompt_lang',   coalesce(f.first_prompt_lang, case when f.projects > 0 then 'unknown' else 'no_project' end)),
+        ('prompt_script', coalesce(f.first_prompt_script, case when f.projects > 0 then 'unknown' else 'no_project' end)),
         ('platform',      f.platform)
  ) d(dimension, segment)
  group by d.dimension, d.segment;
 
 -- Activation (first successful build) by language and country. A thin cut of the funnel for the "who activates" question.
-create or replace view public.vb_growth_activation_by_lang as
+create or replace view public.vb_growth_activation_by_lang with (security_invoker = true) as
 select dimension, segment, signups, built_ready as activated, built_ready_in_24h as activated_in_24h,
        built_ready_pct as activated_pct,
        round(100.0 * built_ready_in_24h / nullif(signups, 0), 1) as activated_in_24h_pct
   from public.vb_growth_funnel_by_segment
- where dimension in ('locale_lang', 'prompt_lang', 'prompt_script', 'country');
+ where dimension in ('locale_lang', 'ui_lang', 'prompt_lang', 'prompt_script', 'country');
 
 -- Build success by prompt language: every project that finished (ready or failed); builds still running are not counted.
-create or replace view public.vb_growth_build_success_by_prompt_lang as
+create or replace view public.vb_growth_build_success_by_prompt_lang with (security_invoker = true) as
 select coalesce(prompt_lang, 'unknown')   as prompt_lang,
        coalesce(prompt_script, 'unknown') as prompt_script,
        count(*) filter (where status = 'ready')                                      as ready,
@@ -115,7 +122,7 @@ select coalesce(prompt_lang, 'unknown')   as prompt_lang,
 -- change / publish event. Project days exist for all history, events only since 2026-11-10 (app_open since 2026-11-26), so
 -- older cohorts are a lower bound. N is counted from the signup day (UTC): dN_exact = active exactly on day N, dN_plus = active
 -- on day N or later. A cohort row only counts people old enough to have had day N (dN_eligible).
-create or replace view public.vb_growth_retention_cohorts as
+create or replace view public.vb_growth_retention_cohorts with (security_invoker = true) as
 with act as (
     select user_id, (created_at at time zone 'utc')::date as day
       from public.app_events
@@ -124,7 +131,7 @@ with act as (
     select creator_id, (created_at at time zone 'utc')::date from public.projects
 ), today as (select (now() at time zone 'utc')::date as d),
 per as (
-    select f.user_id, f.signup_week, f.locale_lang, f.first_prompt_lang,
+    select f.user_id, f.signup_week, f.locale_lang, f.first_prompt_lang, f.projects,
            (f.signed_up_at at time zone 'utc')::date as d0,
            n.n,
            exists (select 1 from act a where a.user_id = f.user_id and a.day = (f.signed_up_at at time zone 'utc')::date + n.n) as exact,
@@ -145,7 +152,8 @@ select p.signup_week, b.basis, b.lang,
        count(*) filter (where p.n = 30 and p.d0 + 30 < t.d and p.plus)                    as d30_plus
   from per p
  cross join today t
- cross join lateral (values ('all', 'all'), ('locale_lang', coalesce(p.locale_lang, 'unknown')), ('prompt_lang', coalesce(p.first_prompt_lang, 'no_project'))) b(basis, lang)
+ cross join lateral (values ('all', 'all'), ('locale_lang', coalesce(p.locale_lang, 'unknown')),
+        ('prompt_lang', coalesce(p.first_prompt_lang, case when p.projects > 0 then 'unknown' else 'no_project' end))) b(basis, lang)
  group by p.signup_week, b.basis, b.lang;
 -- count(distinct p.user_id) counts each person once even though `per` holds three rows (N = 1, 7, 30) for them.
 

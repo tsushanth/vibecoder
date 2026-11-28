@@ -1,33 +1,48 @@
 // What a request tells us about where the person is, kept as coarse as possible:
 //   - locale: the device or browser language tag (BCP-47, e.g. "pt-BR"), from the app's own field, else Accept-Language.
-//   - country: a two-letter code from a header a trusted edge proxy sets (Cloudflare's CF-IPCountry and similar).
+//   - country: a two-letter code from ONE header, named by COUNTRY_HEADER, that our own edge proxy sets, and only when the request
+//     also carries the proxy's shared secret (X-Edge-Auth = EDGE_AUTH_SECRET). Without both settings, country is never stored.
 // The IP address is never read here, never logged and never stored. No precise location exists anywhere in this path.
 //
 // Both values are descriptive analytics only: nothing may use them for authorization, pricing or any other decision, because a
-// client can send any locale, and a client that reaches the API without the edge proxy can send any country header.
+// client can send any locale. Country is the one value a client could forge for itself, which is why it is trusted only behind
+// the shared secret: the API's own address stays reachable without the proxy, and a bare CF-IPCountry header proves nothing.
+
+import { createHash, timingSafeEqual } from 'node:crypto';
 
 const LANG = /^[a-z]{2,3}$/;
 const SCRIPT = /^[A-Za-z]{4}$/;
 const REGION = /^(?:[A-Za-z]{2}|\d{3})$/;
+const VARIANT = /^(?:[A-Za-z0-9]{5,8}|\d[A-Za-z0-9]{3})$/;
+const SINGLETON = /^[A-Za-z0-9]$/;
+const SUBTAG = /^[A-Za-z0-9]{1,8}$/;
 const MAX_RAW = 64;
 
 /**
- * Normalises a language tag to canonical BCP-47 casing ("en-US", "zh-Hant-TW", "es-419"), or null when it is not a plain
- * language[-script][-region] tag. Underscores (Android's Locale.toString()) are accepted. Extensions and private use
- * ("-u-", "-x-"), "und" and "*" are refused: they carry nothing we would aggregate on.
+ * Normalises a language tag to language[-script][-region] in canonical casing ("en-US", "zh-Hant-TW", "es-419"), or null when it
+ * is not a well-formed tag. Underscores (Android's Locale.toString()) are accepted. Variants ("-valencia", "-1996"), Unicode
+ * extensions ("-u-nu-latn", "-u-fw-mon") and private use ("-x-...") are dropped, not refused: phones send them for number and
+ * calendar preferences, and the language and region are what we aggregate on. "und" and "*" are refused.
  */
 export function normalizeLocale(raw) {
     if (typeof raw !== 'string' || raw.length === 0 || raw.length > MAX_RAW) return null;
     const parts = raw.trim().replace(/_/g, '-').split('-');
-    if (parts.length < 1 || parts.length > 3) return null;
+    if (parts.length > 12) return null;
     const lang = parts[0].toLowerCase();
     if (!LANG.test(lang) || lang === 'und') return null;
     const out = [lang];
-    let rest = parts.slice(1);
-    if (rest.length && SCRIPT.test(rest[0])) { out.push(rest[0][0].toUpperCase() + rest[0].slice(1).toLowerCase()); rest = rest.slice(1); }
-    if (rest.length) {
-        if (rest.length > 1 || !REGION.test(rest[0])) return null;
-        out.push(rest[0].toUpperCase());
+    let i = 1;
+    if (i < parts.length && SCRIPT.test(parts[i])) { out.push(parts[i][0].toUpperCase() + parts[i].slice(1).toLowerCase()); i++; }
+    if (i < parts.length && REGION.test(parts[i])) { out.push(parts[i].toUpperCase()); i++; }
+    while (i < parts.length) {
+        const p = parts[i];
+        if (VARIANT.test(p)) { i++; continue; }
+        if (SINGLETON.test(p)) { // an extension or private use: everything after it must be well formed, and is dropped
+            const rest = parts.slice(i + 1);
+            if (rest.length === 0 || !rest.every((q) => SUBTAG.test(q))) return null; // a singleton with nothing after it is malformed
+            break;
+        }
+        return null;
     }
     return out.join('-');
 }
@@ -49,7 +64,7 @@ export function localeFromAcceptLanguage(header) {
     return best;
 }
 
-/** The locale a request carries: body.locale (the apps' own field), the X-App-Locale header, then Accept-Language. */
+/** The device locale a request carries: body.locale (the apps' own field), the X-App-Locale header, then Accept-Language. */
 export function localeFromRequest(req) {
     const body = req?.body && typeof req.body === 'object' ? req.body.locale : undefined;
     return normalizeLocale(body)
@@ -58,27 +73,50 @@ export function localeFromRequest(req) {
         || null;
 }
 
-// Values edge networks use for "unknown", Tor, anonymous proxy and regions that are not countries.
-const NOT_A_COUNTRY = new Set(['XX', 'T1', 'ZZ', 'A1', 'A2', 'O1', 'EU', 'AP', 'UN']);
-const COUNTRY_HEADERS = ['cf-ipcountry', 'cloudfront-viewer-country', 'x-vercel-ip-country'];
-
-/** A two-letter country code from an edge-proxy header, uppercase, or null. `env.COUNTRY_HEADER` names one more header to trust first. */
-export function countryFromRequest(req, env = process.env) {
-    const extra = typeof env?.COUNTRY_HEADER === 'string' ? env.COUNTRY_HEADER.trim().toLowerCase() : '';
-    const names = /^[a-z0-9-]{1,40}$/.test(extra) ? [extra, ...COUNTRY_HEADERS] : COUNTRY_HEADERS;
-    for (const name of names) {
-        const v = req?.headers?.[name];
-        const code = (Array.isArray(v) ? v[0] : v);
-        if (typeof code !== 'string') continue;
-        const up = code.trim().toUpperCase();
-        if (/^[A-Z]{2}$/.test(up) && !NOT_A_COUNTRY.has(up)) return up;
-    }
-    return null;
+/** The language the app is showing (body.uiLanguage or the X-App-Ui-Language header), normalised like a locale, or null. */
+export function uiLanguageFromRequest(req) {
+    const body = req?.body && typeof req.body === 'object' ? req.body.uiLanguage : undefined;
+    return normalizeLocale(body) || normalizeLocale(req?.headers?.['x-app-ui-language']) || null;
 }
 
-/** { locale, country } for a request; either may be null. */
+// ISO 3166-1 alpha-2, officially assigned codes (249). Anything else is not a country: "QQ", "XX", Tor ("T1"), regions ("EU").
+export const ISO_COUNTRIES = new Set(('AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ '
+    + 'CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR '
+    + 'GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP '
+    + 'KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ '
+    + 'NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW '
+    + 'SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ '
+    + 'UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW').split(' '));
+
+export const EDGE_AUTH_HEADER = 'x-edge-auth';
+const MIN_EDGE_SECRET = 16;
+const digest = (v) => createHash('sha256').update(String(v)).digest();
+
+/**
+ * A two-letter country code, or null. Trusted only when ALL of these hold:
+ *   - env.COUNTRY_HEADER names the one header our edge proxy fills with the country (there is no default list: a request header
+ *     such as CF-IPCountry means nothing unless we know a proxy we control sets it);
+ *   - env.EDGE_AUTH_SECRET is set (16+ characters) and the request carries it in X-Edge-Auth, compared in constant time, so a client
+ *     that reaches the API directly (the fly.dev address stays reachable) cannot choose its own country;
+ *   - the value is an assigned ISO 3166-1 alpha-2 code.
+ * The request body is never read for a country.
+ */
+export function countryFromRequest(req, env = process.env) {
+    const name = typeof env?.COUNTRY_HEADER === 'string' ? env.COUNTRY_HEADER.trim().toLowerCase() : '';
+    const secret = env?.EDGE_AUTH_SECRET;
+    if (!/^[a-z0-9-]{1,40}$/.test(name) || typeof secret !== 'string' || secret.length < MIN_EDGE_SECRET) return null;
+    const presented = req?.headers?.[EDGE_AUTH_HEADER];
+    if (typeof presented !== 'string' || !timingSafeEqual(digest(presented), digest(secret))) return null;
+    const v = req?.headers?.[name];
+    const code = Array.isArray(v) ? v[0] : v;
+    if (typeof code !== 'string') return null;
+    const up = code.trim().toUpperCase();
+    return ISO_COUNTRIES.has(up) ? up : null;
+}
+
+/** { locale, country, uiLanguage } for a request; each may be null. */
 export function clientContext(req, env = process.env) {
-    return { locale: localeFromRequest(req), country: countryFromRequest(req, env) };
+    return { locale: localeFromRequest(req), country: countryFromRequest(req, env), uiLanguage: uiLanguageFromRequest(req) };
 }
 
 /** The language part of a locale ("pt-BR" -> "pt"), or null. */

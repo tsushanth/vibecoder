@@ -2,7 +2,7 @@
 // carry a duration, decides plan_step_skipped, throttles `login`, and looks up the owner of a project when a callback has only an id.
 // Pure in-memory bookkeeping (bounded, TTL) plus fire-and-forget emits; nothing here can throw into a route.
 import { promptLengthBucket } from './appEvents.js';
-import { pickContext } from './growth.js';
+import { pickContext, BURST_MS } from './growthProps.js';
 
 const START_TTL_MS = 60 * 60 * 1000;
 const MAX_ENTRIES = 5000;
@@ -62,15 +62,24 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
         return out;
     }
 
-    /** True when the person already has a ready project other than this one, or when that cannot be checked (then no event is better than a wrong one). */
-    async function hasOtherReady(userId, projectId) {
+    /**
+     * True when this ready build is NOT the person's first, or when that cannot be checked (then no event is better than a wrong one).
+     * Two builds of one person finishing together can each see the other as "an earlier ready build", so one other ready project
+     * that was created within the last few minutes is not counted against this one: the milestone is then sent by both and the
+     * unique index app_events_milestone_once keeps one. A person whose only other ready build is older is not a new person.
+     */
+    async function hasEarlierReady(userId, projectId) {
         try {
             const client = getClient();
             if (!client) return true;
-            let q = client.from('projects').select('id', { count: 'exact', head: true }).eq('creator_id', userId).eq('status', 'ready');
+            let q = client.from('projects').select('id, created_at').eq('creator_id', userId).eq('status', 'ready').order('created_at', { ascending: true }).limit(2);
             if (projectId) q = q.neq('id', projectId);
-            const { count, error } = await q;
-            return error || typeof count !== 'number' ? true : count > 0;
+            const { data, error } = await q;
+            if (error || !Array.isArray(data)) return true;
+            if (data.length === 0) return false;
+            if (data.length > 1) return true;
+            const created = Date.parse(data[0]?.created_at);
+            return !(Number.isFinite(created) && now() - created <= BURST_MS);
         } catch { return true; }
     }
 
@@ -102,7 +111,7 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
                 if (event === 'build_ready' && who && !firstSuccess.has(who)) {
                     if (firstSuccess.size >= MAX_ENTRIES) firstSuccess.delete(firstSuccess.values().next().value);
                     firstSuccess.add(who); // checked once per person per process: a person with an earlier ready build is never asked again
-                    if (await hasOtherReady(who, id)) continue;
+                    if (await hasEarlierReady(who, id)) continue;
                     emit('first_build_success', { userId: who, props: { ...pickContext(ctx), build_kind: s.kind, source: s.source || source,
                         duration_ms: Number.isFinite(s.at) ? t - s.at : undefined } });
                 }

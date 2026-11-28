@@ -2,7 +2,7 @@
 // using the same local detector the API uses (lib/promptLanguage.js), so old and new rows agree. No model or API call, and the
 // prompt text is read in memory only: it is never printed, logged or written anywhere. Output is counts per language and script.
 //
-// Run from the backend/ directory, after the growth migration (20261128000000_growth_signals.sql) is applied:
+// Run from the backend/ directory, after the growth migration (20261128000300_growth_signals.sql) is applied:
 //   node scripts/backfill-prompt-lang.mjs                 # dry run: counts only, writes nothing
 //   node scripts/backfill-prompt-lang.mjs --apply         # write the tags
 //   node scripts/backfill-prompt-lang.mjs --apply --limit 500

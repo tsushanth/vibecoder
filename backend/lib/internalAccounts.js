@@ -10,19 +10,30 @@
 //   2. the table public.vibebuild_internal_accounts (kind, value), read at most every 5 minutes and skipped when it does not
 //      exist yet. The backfill SQL file reads the same table, so one list serves both the live flag and the historic rows.
 // Matching is plain strings, never regular expressions, so a typo in a value cannot break or slow the signup.
+// Prefer the exact kinds (user_id, email, email_domain). email_contains matches anywhere in an address, so a short value such as
+// "test" would flag real people (latest.news@..., dave+test@...): values under 6 characters are refused, here and in the SQL backfill.
+
+import { withTimeout } from './withTimeout.js';
 
 export const KINDS = Object.freeze(['user_id', 'email', 'email_domain', 'email_contains']);
+export const MIN_CONTAINS_LENGTH = 6;
 const ENV_KEYS = { user_id: 'INTERNAL_ACCOUNT_USER_IDS', email: 'INTERNAL_ACCOUNT_EMAILS', email_domain: 'INTERNAL_ACCOUNT_EMAIL_DOMAINS', email_contains: 'INTERNAL_ACCOUNT_EMAIL_CONTAINS' };
 
 const split = (v) => String(v ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 
 function emptyLists() { return { user_id: new Set(), email: new Set(), email_domain: new Set(), email_contains: new Set() }; }
 
+let warnedShort = false;
 function add(lists, kind, value) {
     if (!KINDS.includes(kind) || typeof value !== 'string') return;
     const v = value.trim();
     if (!v || v.length > 255) return;
-    lists[kind].add(kind === 'user_id' ? v : v.toLowerCase().replace(/^@/, ''));
+    const norm = kind === 'user_id' ? v : v.toLowerCase().replace(/^@/, '');
+    if (kind === 'email_contains' && norm.length < MIN_CONTAINS_LENGTH) {
+        if (!warnedShort) { warnedShort = true; console.warn(`[internal-accounts] an email_contains value shorter than ${MIN_CONTAINS_LENGTH} characters was ignored (it would flag real people); use exact email, email_domain or user_id`); }
+        return;
+    }
+    lists[kind].add(norm);
 }
 
 function fromEnv(env) {
@@ -47,7 +58,7 @@ export function matches(lists, { userId, email } = {}) {
  * @param {{ env?: object, getClient?: () => any, ttlMs?: number, now?: () => number }} deps
  * @returns {{ isInternal: (who: {userId?: string, email?: string}) => Promise<boolean>, isInternalSync: (who: object) => boolean }}
  */
-export function createInternalMatcher({ env = process.env, getClient = () => null, ttlMs = 5 * 60_000, now = Date.now } = {}) {
+export function createInternalMatcher({ env = process.env, getClient = () => null, ttlMs = 5 * 60_000, now = Date.now, timeoutMs = 1500 } = {}) {
     let table = emptyLists();
     let loadedAt = -Infinity;
     let loading = null;
@@ -56,8 +67,9 @@ export function createInternalMatcher({ env = process.env, getClient = () => nul
         try {
             const client = getClient();
             if (!client) return;
-            const { data, error } = await client.from('vibebuild_internal_accounts').select('kind, value').limit(1000);
-            if (error) return; // table missing or unreadable: the env lists still apply
+            // A slow database must not hold a signup: past timeoutMs the previous list stays, and the next try is after ttlMs.
+            const { data, error } = await withTimeout(client.from('vibebuild_internal_accounts').select('kind, value').limit(1000), timeoutMs, { error: { code: 'timeout' } });
+            if (error) return; // table missing, unreadable or slow: the env lists still apply
             const lists = emptyLists();
             for (const r of Array.isArray(data) ? data : []) add(lists, r?.kind, r?.value);
             table = lists;
