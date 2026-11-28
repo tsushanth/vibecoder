@@ -26,8 +26,9 @@ router.post('/preview', async (req, res) => {
     try {
         const { bundle } = req.body;
         if (!bundle) return res.status(400).json({ error: 'bundle is required' });
-        // Unauthenticated upload to the deploy server: a per-address window and a size cap (a generated app is far below 10 MB of base64).
-        if (typeof bundle !== 'string' || bundle.length > 10_000_000) return res.status(413).json({ error: 'That app is too large to preview.' });
+        // Unauthenticated upload to the deploy server: a per-address window and a size cap. A generated app (a zip of its files, base64) can carry
+        // images; 30 million characters (a 22 MB zip) is far above any real app and under the 50 MB body limit in server.js.
+        if (typeof bundle !== 'string' || bundle.length > 30_000_000) return res.status(413).json({ error: 'That app is too large to preview.' });
         const gate = costGuard.precheckIp('preview', { req });
         if (!gate.ok) return sendRefusal(res, gate);
 

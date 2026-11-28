@@ -49,6 +49,7 @@ import { noteProjectCreated } from '../lib/outreachEventsInstance.js';
 import { watchBuild, refuse, insertRefusal, reportRefusal } from '../lib/buildRefusal.js';
 
 const router = express.Router();
+export const MAX_REFERENCE_IMAGE_CHARS = 28_000_000;
 
 costGuard.setDecisionSink(decisionSink(appEvents));
 
@@ -622,8 +623,10 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             ipHold.release();
             return res.status(400).json({ error: 'Description must be under 2000 characters' });
         }
-        // A reference image is a base64 photo from the picker (the apps do not shrink it). 12 MB of base64 is a 9 MB photo; the body limit is 50 MB.
-        if (typeof referenceImage === 'string' && referenceImage.length > 12_000_000) {
+        // A reference image is a base64 photo straight from the picker (Android reads the raw file bytes and base64-encodes them, no downscale).
+        // Base64 is 4/3 of the file: a 12 MP JPEG (3-6 MB) is 4-8 MB of text, a 50 MP JPEG or HEIC (10-18 MB) is 14-24 MB. The cap is 28 million
+        // characters (a 21 MB file), still under the 50 MB body limit in server.js, so every real phone photo goes through and only absurd bodies stop.
+        if (typeof referenceImage === 'string' && referenceImage.length > MAX_REFERENCE_IMAGE_CHARS) {
             ipHold.release();
             return res.status(413).json({ error: 'That picture is too large. Please choose a smaller one.' });
         }

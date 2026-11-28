@@ -494,7 +494,8 @@ test('GET /:id: a per-address window, and the bundle fetched from GitHub is cach
 test('deploy preview: unauthenticated uploads have a size cap and a per-address window', async () => {
     process.env.COST_IP_HEAVY_PER_HOUR = '2';
     const prev = (bundle, ip) => quiet(async () => { const r = await realFetch(`${srv.base}/api/deploy/preview`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': ip }, body: JSON.stringify({ bundle }) }); await r.text(); return r.status; });
-    assert.equal(await prev('A'.repeat(10_000_001), freshIp()), 413);
+    assert.equal(await prev('A'.repeat(30_000_001), freshIp()), 413);
+    assert.notEqual(await prev('A'.repeat(20_000_000), freshIp()), 413);   // a 15 MB zip still previews
     const ip = '203.0.113.230';
     assert.deepEqual([await prev('QQ==', ip), await prev('QQ==', ip), await prev('QQ==', ip)].map((x) => x === 429), [false, false, true]);
 });
@@ -513,10 +514,13 @@ test('revert and the other money routes keep no anonymous-id exemption in enforc
     assert.equal(r.status, 401);
 });
 
-test('a reference image over 12 MB is refused with a plain 413 before anything is spent; a normal one builds', async () => {
-    const big = await gen(uid(), {}, { referenceImage: 'a'.repeat(12_000_001) });
-    assert.equal(big.status, 413); assert.equal(workerCalls, 0);
-    assert.equal((await gen(uid(), {}, { referenceImage: 'a'.repeat(1_000_000) })).status, 200);
+test('REFERENCE IMAGE: real phone photos build (8 MB and 18 MB files as base64); only a body over the hard cap is a plain 413 before anything is spent', async () => {
+    const b64 = (fileBytes) => 'a'.repeat(Math.ceil(fileBytes / 3) * 4);
+    assert.equal((await gen(uid(), {}, { referenceImage: b64(8 * 1024 * 1024) })).status, 200);    // 12 MP JPEG at the heavy end: about 11 MB of text
+    assert.equal((await gen(uid(), {}, { referenceImage: b64(18 * 1024 * 1024) })).status, 200);   // 50 MP HEIC / JPEG: about 25 MB of text
+    assert.equal(workerCalls, 2);
+    const big = await gen(uid(), {}, { referenceImage: 'a'.repeat(28_000_001) });
+    assert.equal(big.status, 413); assert.equal(workerCalls, 2);
 });
 
 test('defaults: the address windows only REPORT, but the per-person hourly cap that always existed is still enforced', async () => {
