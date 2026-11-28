@@ -23,6 +23,9 @@ import { pickContext, BURST_MS } from './growthProps.js';
 
 export { withTimeout, pickContext, BURST_MS };
 
+/** Where a project row came from (projects.growth_origin). Rows made before the marker existed are null and count as generated. */
+export const ORIGINS = Object.freeze(['generate', 'save', 'fork']);
+
 /**
  * True when the caller proved they are `userId`: a valid access token for that id, or our own internal signature (the Telegram
  * and SMS bots). Anything else, including an anonymous request that merely names an id, is not trusted.
@@ -140,41 +143,58 @@ export function createGrowth({ getClient, emit = () => {}, matcher, env = proces
     }
 
     /**
-     * A project row was just created: copy the request's context onto it, and emit the activation milestones. Fire and forget; never throws.
-     * `trusted` (a boolean, or a promise of one, see isTrustedActor): only a proved caller gets the person's own row updated, falls
-     * back to the stored locale or country, and can spend first_project / second_project. Otherwise only the project row is tagged.
-     *
-     * Milestones come from the person's oldest three projects: one project -> first_project; two -> second_project, and also
-     * first_project when the two were made within BURST_MS of each other (two near-simultaneous creates can both see two rows, and
-     * the first project's own event may then never have been sent); three or more -> none, unless all three are one burst. The unique
-     * index app_events_milestone_once keeps each to one row per person, so sending one twice is harmless.
+     * A project row was just created: copy the request's context onto it and mark where it came from (`origin`: 'generate', 'save'
+     * or 'fork'; see readyMilestones for why). Fire and forget; never throws.
+     * `trusted` (a boolean, or a promise of one, see isTrustedActor): only a proved caller gets the person's own row updated and
+     * the stored locale or country as a fallback. Otherwise only the project row is tagged.
      */
-    async function recordProject({ projectId, userId, ctx, source, trusted = false, milestones = false } = {}) {
+    async function recordProject({ projectId, userId, ctx, origin, trusted = false } = {}) {
         try {
             if (!projectId) return;
             const proved = (await trusted) === true;
             const stored = proved && userId ? await onUser({ userId, locale: ctx?.locale, country: ctx?.country, uiLanguage: ctx?.uiLanguage }) : {};
             const values = pickContext({ locale: ctx?.locale || stored.locale, country: ctx?.country || stored.country, prompt_lang: ctx?.prompt_lang, prompt_script: ctx?.prompt_script });
+            if (ORIGINS.includes(origin)) values.growth_origin = origin;
             const client = getClient();
             if (client && Object.keys(values).length && !columnsMissing()) {
                 const { error } = await withTimeout(client.from('projects').update(values).eq('id', projectId), dbTimeoutMs, {});
                 if (error) noteError(error, 'project context write');
             }
-            if (!(milestones && proved && client && userId)) return;
-            const { data, error } = await withTimeout(client.from('projects').select('created_at').eq('creator_id', userId).order('created_at', { ascending: true }).limit(3), dbTimeoutMs, { error: { code: 'timeout' } });
-            if (error || !Array.isArray(data)) return;
-            const times = data.map((r) => Date.parse(r?.created_at));
-            const props = { ...(source && { source }), ...values };
-            const near = (a, b) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(b - a) <= BURST_MS;
-            if (data.length === 1) emit('first_project', { userId, props });
-            else if (data.length === 2) {
-                if (near(times[0], times[1])) emit('first_project', { userId, props });
-                emit('second_project', { userId, props });
-            } else if (data.length === 3 && near(times[0], times[2])) {
-                emit('first_project', { userId, props });
-                emit('second_project', { userId, props });
-            }
         } catch { /* ignore */ }
+    }
+
+    /**
+     * Which activation milestones a build that just finished READY earns, from the person's earlier READY projects that count.
+     * What counts: a project made by the generator (growth_origin 'generate', or unmarked rows from before the marker existed) that
+     * produced a ready build. Failed or still-building rows, forks ('fork') and saved or imported bundles ('save') never count, so a
+     * failed first attempt does not turn the next build into the "second project", and a fork is not a first project.
+     *   no earlier one              -> first_project and first_build_success (the first project that built)
+     *   one earlier                 -> second_project; and first_* too when that earlier one is within BURST_MS (two builds finishing
+     *                                  together each see the other, so the first project's own event may never have been sent)
+     *   two earlier, both in a burst-> first_project, second_project, first_build_success
+     *   otherwise                   -> nothing
+     * The unique index app_events_milestone_once keeps one row per person and event, so a milestone sent twice is harmless.
+     * `settled` is true when the person is clearly past the milestones (callers may stop asking). Never throws; on any error: no events.
+     * The caller must have checked that the person proved who they are.
+     */
+    async function readyMilestones({ userId, projectId } = {}) {
+        const none = { events: [], settled: false };
+        try {
+            const client = getClient();
+            if (!client || typeof userId !== 'string' || !userId || columnsMissing()) return none;
+            let q = client.from('projects').select('created_at').eq('creator_id', userId).eq('status', 'ready')
+                .or('growth_origin.is.null,growth_origin.eq.generate').order('created_at', { ascending: true }).limit(3);
+            if (projectId) q = q.neq('id', projectId);
+            const { data, error } = await withTimeout(q, dbTimeoutMs, { error: { code: 'timeout' } });
+            if (error) { noteError(error, 'milestone lookup'); return none; }
+            if (!Array.isArray(data)) return none;
+            const t = now();
+            const near = (row) => { const at = Date.parse(row?.created_at); return Number.isFinite(at) && t - at <= BURST_MS; };
+            if (data.length === 0) return { events: ['first_project', 'first_build_success'], settled: false };
+            if (data.length === 1) return { events: near(data[0]) ? ['first_project', 'second_project', 'first_build_success'] : ['second_project'], settled: false };
+            if (data.length === 2 && data.every(near)) return { events: ['first_project', 'second_project', 'first_build_success'], settled: false };
+            return { events: [], settled: data.length >= 3 || !data.every(near) };
+        } catch { return none; }
     }
 
     /** { prompt_lang, prompt_script, locale, country } stored on a project row, {} when unknown. Never throws. */
@@ -188,5 +208,5 @@ export function createGrowth({ getClient, emit = () => {}, matcher, env = proces
         } catch { return {}; }
     }
 
-    return { requestContext, userContext, enrichProps, onUser, recordProject, projectContext, _reset: () => { cache.clear(); pending.clear(); missingUntil = 0; warned.clear(); } };
+    return { requestContext, userContext, enrichProps, onUser, recordProject, readyMilestones, projectContext, _reset: () => { cache.clear(); pending.clear(); missingUntil = 0; warned.clear(); } };
 }

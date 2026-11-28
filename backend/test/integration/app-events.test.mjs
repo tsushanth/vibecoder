@@ -73,7 +73,7 @@ test('generate (web stream) -> build_started then build_ready with a duration; n
     worker = () => sse({ type: 'result', bundle: 'QUJD', bundleSize: 3, files: [], generationTime: 5 });
     const r = await call('POST', '/api/projects/generate', { prompt: SECRET, userId: USER, stream: true, userName: 'Jane secretuser@example.com' }); await r.text();
     await until(() => of('build_ready').length && of('push_result').length);
-    assert.deepEqual(names(), ['build_started', 'build_ready', 'first_build_success', 'push_result']); // the stub has no earlier ready build, so this is the person's first
+    assert.deepEqual(names(), ['build_started', 'build_ready', 'push_result']); // no token in this request, so no milestone is spent for the id it names
     assert.deepEqual(of('push_result')[0].props, { push_kind: 'build_ready', push_outcome: 'no_token' });
     assert.deepEqual(of('build_started')[0], { user_id: USER, anon_id: null, event: 'build_started', props: { source: 'web', build_kind: 'new', prompt_length_bucket: '40_99', plan_step_skipped: true, prompt_lang: 'und', prompt_script: 'latin' } }); // growth props: the language and script of the prompt, never its text ('und': two English words and a stray 'com' are not enough)
     const ready = of('build_ready')[0]; assert.equal(ready.user_id, USER); assert.equal(ready.props.source, 'web'); assert.ok(ready.props.duration_ms >= 0 && ready.props.duration_ms < 10_000);

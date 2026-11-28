@@ -11,22 +11,22 @@ import { createBuildEvents } from '../../lib/buildEvents.js';
 const quiet = { warn() {}, log() {}, error() {} };
 const matcher = (internal = false) => ({ isInternal: async () => internal });
 
-function fakeClient({ row = null, selectError = null, updateError = null, projectRows = [], hang = false } = {}) {
+function fakeClient({ row = null, selectError = null, updateError = null, projectRows = [], projectError = null, hang = false } = {}) {
     const calls = [];
     const client = { calls, from: (table) => {
-        const q = { table, op: 'select', payload: null };
+        const q = { table, op: 'select', payload: null, filters: [] };
         const b = new Proxy({}, { get(_t, prop) {
             if (prop === 'then') return (res, rej) => Promise.resolve(run(q)).then(res, rej);
             if (prop === 'update') return (p) => { q.op = 'update'; q.payload = p; return b; };
             if (prop === 'maybeSingle') return () => { q.single = true; return b; };
-            return () => b;
+            return (...args) => { q.filters.push([String(prop), ...args]); return b; };
         } });
         const run = (x) => {
-            calls.push({ table: x.table, op: x.op, payload: x.payload });
+            calls.push({ table: x.table, op: x.op, payload: x.payload, filters: x.filters });
             if (hang) return new Promise(() => {});
             if (x.op === 'update') return { error: updateError };
             if (x.table === 'users') return { data: row, error: selectError };
-            return { data: projectRows, error: null };
+            return { data: projectRows, error: projectError };
         };
         return b;
     } };
@@ -84,39 +84,59 @@ test('a throwing client never breaks any entry point', async () => {
     assert.deepEqual(await g.projectContext('p'), {});
 });
 
-test('recordProject: writes the context, falls back to the stored locale for a proved caller', async () => {
-    const client = fakeClient({ row: { locale: 'ar-EG', country: 'EG', is_internal: false }, projectRows: [at(0)] });
+test('recordProject: writes the context and the origin, falls back to the stored locale for a proved caller', async () => {
+    const client = fakeClient({ row: { locale: 'ar-EG', country: 'EG', is_internal: false } });
     const g = createGrowth({ getClient: () => client, matcher: matcher(false), log: quiet });
-    await g.recordProject({ projectId: 'p1', userId: 'u1', ctx: { prompt_lang: 'ar', prompt_script: 'arabic', locale: null, country: null }, source: 'android', trusted: true, milestones: true });
-    assert.deepEqual(client.calls.find((c) => c.table === 'projects' && c.op === 'update').payload, { locale: 'ar-EG', country: 'EG', prompt_lang: 'ar', prompt_script: 'arabic' });
+    await g.recordProject({ projectId: 'p1', userId: 'u1', ctx: { prompt_lang: 'ar', prompt_script: 'arabic', locale: null, country: null }, origin: 'generate', trusted: true });
+    assert.deepEqual(client.calls.find((c) => c.table === 'projects' && c.op === 'update').payload, { locale: 'ar-EG', country: 'EG', prompt_lang: 'ar', prompt_script: 'arabic', growth_origin: 'generate' });
+    const c2 = fakeClient();
+    await createGrowth({ getClient: () => c2, matcher: matcher(false), log: quiet }).recordProject({ projectId: 'p2', userId: 'u1', ctx: { prompt_lang: 'es' }, origin: 'nonsense', trusted: false });
+    assert.ok(!('growth_origin' in c2.calls.find((c) => c.op === 'update').payload), 'an unknown origin is never written');
 });
 
-test('recordProject milestones come from the person\'s oldest three projects', async () => {
-    const run = async (projectRows) => {
-        const emitted = [];
-        const g = createGrowth({ getClient: () => fakeClient({ row: { locale: 'ar-EG', country: 'EG', is_internal: false }, projectRows }), emit: (e, o) => emitted.push([e, o]), matcher: matcher(false), log: quiet });
-        await g.recordProject({ projectId: 'p1', userId: 'u1', ctx: { prompt_lang: 'ar', prompt_script: 'arabic' }, source: 'android', trusted: true, milestones: true });
-        return emitted;
-    };
-    assert.deepEqual((await run([at(0)])).map((e) => e[0]), ['first_project']);
-    assert.deepEqual((await run([at(900), at(0)])).map((e) => e[0]), ['second_project'], 'an older person making a second project');
-    assert.deepEqual((await run([at(0.5), at(0)])).map((e) => e[0]), ['first_project', 'second_project'], 'two creates a few seconds apart both saw two rows: the first project\'s event may never have been sent');
-    assert.deepEqual((await run([at(900), at(600), at(0)])).map((e) => e[0]), [], 'the third project of a person is no milestone');
-    assert.deepEqual((await run([at(1), at(0.5), at(0)])).map((e) => e[0]), ['first_project', 'second_project'], 'three in one burst');
-    assert.deepEqual((await run([])).map((e) => e[0]), []);
-    const [, o] = (await run([at(0)]))[0];
-    assert.deepEqual(o.props, { source: 'android', locale: 'ar-EG', country: 'EG', prompt_lang: 'ar', prompt_script: 'arabic' });
+// readyMilestones: the milestones a READY build earns, from the person's earlier ready, generated projects.
+const ms = async (projectRows, extra = {}) => createGrowth({ getClient: () => fakeClient({ projectRows, ...extra }), matcher: matcher(false), log: quiet }).readyMilestones({ userId: 'u1', projectId: 'now' });
+
+test('readyMilestones: the first project that built is first_project + first_build_success; the second is second_project', async () => {
+    assert.deepEqual((await ms([])).events, ['first_project', 'first_build_success']);
+    assert.deepEqual((await ms([at(900)])).events, ['second_project'], 'an older person building a second project');
+    assert.deepEqual((await ms([at(900), at(600)])), { events: [], settled: true });
+    assert.deepEqual((await ms([at(900), at(600), at(10)])), { events: [], settled: true }, 'the fourth is no milestone');
 });
 
-test('recordProject by a caller who did not prove who they are: only the project row is tagged; no person write, no milestone', async () => {
+test('readyMilestones: two builds finishing together each see the other; both send what the other may have missed (the index keeps one)', async () => {
+    assert.deepEqual((await ms([at(1)])).events, ['first_project', 'second_project', 'first_build_success'], 'one other ready build a minute ago');
+    assert.deepEqual((await ms([at(3), at(1)])).events, ['first_project', 'second_project', 'first_build_success'], 'two others, one burst');
+    assert.deepEqual((await ms([at(900), at(1)])).events, [], 'two earlier, only one of them recent: not a burst');
+});
+
+test('readyMilestones: only ready generated projects are asked for (failed, building, forks and saved bundles never count)', async () => {
+    const client = fakeClient({ projectRows: [] });
+    await createGrowth({ getClient: () => client, matcher: matcher(false), log: quiet }).readyMilestones({ userId: 'u1', projectId: 'now' });
+    const q = client.calls.find((c) => c.table === 'projects');
+    const has = (name, ...args) => q.filters.some((f) => f[0] === name && args.every((a, i) => f[i + 1] === a));
+    assert.ok(has('eq', 'status', 'ready'), 'failed and building rows are left out');
+    assert.ok(has('or', 'growth_origin.is.null,growth_origin.eq.generate'), 'forks and saved rows are left out, unmarked older rows count');
+    assert.ok(has('eq', 'creator_id', 'u1') && has('neq', 'id', 'now'), 'this person, and not this very build');
+});
+
+test('readyMilestones: any error, a missing column or a slow database means no events', async () => {
+    assert.deepEqual((await ms([], { projectError: { code: '42703', message: 'column projects.growth_origin does not exist' } })).events, []);
+    assert.deepEqual((await ms([], { projectError: { code: '57014' } })).events, []);
+    const failing = createGrowth({ getClient: () => ({ from: () => { throw new Error('x'); } }), matcher: matcher(false), log: quiet });
+    assert.deepEqual(await failing.readyMilestones({ userId: 'u1' }), { events: [], settled: false });
+    const slow = createGrowth({ getClient: () => fakeClient({ hang: true }), matcher: matcher(false), dbTimeoutMs: 30, log: quiet });
+    assert.deepEqual((await slow.readyMilestones({ userId: 'u1' })).events, []);
+    assert.deepEqual((await createGrowth({ getClient: () => null, matcher: matcher(false), log: quiet }).readyMilestones({ userId: 'u1' })).events, []);
+});
+
+test('recordProject by a caller who did not prove who they are: only the project row is tagged; no person write', async () => {
     for (const trusted of [false, Promise.resolve(false), undefined]) {
-        const emitted = [];
-        const client = fakeClient({ row: { locale: 'fr-FR', country: 'FR', is_internal: false }, projectRows: [at(0)] });
-        const g = createGrowth({ getClient: () => client, emit: (e, o) => emitted.push([e, o]), matcher: matcher(true), log: quiet });
-        await g.recordProject({ projectId: 'p1', userId: 'victim', ctx: { locale: 'en-US', country: 'US', prompt_lang: 'es', prompt_script: 'latin' }, trusted, milestones: true });
-        assert.deepEqual(emitted, []);
+        const client = fakeClient({ row: { locale: 'fr-FR', country: 'FR', is_internal: false } });
+        const g = createGrowth({ getClient: () => client, matcher: matcher(true), log: quiet });
+        await g.recordProject({ projectId: 'p1', userId: 'victim', ctx: { locale: 'en-US', country: 'US', prompt_lang: 'es', prompt_script: 'latin' }, origin: 'generate', trusted });
         assert.equal(client.calls.filter((c) => c.table === 'users').length, 0, 'the person\'s row is neither read nor written');
-        assert.deepEqual(client.calls.find((c) => c.op === 'update').payload, { locale: 'en-US', country: 'US', prompt_lang: 'es', prompt_script: 'latin' });
+        assert.deepEqual(client.calls.find((c) => c.op === 'update').payload, { locale: 'en-US', country: 'US', prompt_lang: 'es', prompt_script: 'latin', growth_origin: 'generate' });
     }
 });
 
@@ -202,40 +222,41 @@ test('the recorder adds the person\'s context to every event; props the caller p
     assert.equal((await broken.record('publish', { userId: 'u1' })).ok, true);
 });
 
-test('buildEvents: first_build_success once, only without an earlier ready build, with the build\'s language', async () => {
+test('buildEvents: milestones only for a build that finished ready, whose person proved who they were, with the build\'s language', async () => {
     const emitted = [];
-    let others = [];
-    const client = { from: () => { const b = new Proxy({}, { get(_t, p) { if (p === 'then') return (res) => res({ data: others, error: null }); return () => b; } }); return b; } };
-    const be = createBuildEvents({ emit: (e, o) => emitted.push([e, o]), getClient: () => client, projectContext: async () => ({ prompt_lang: 'zh', prompt_script: 'cjk' }) });
-    be.buildStarted({ projectId: 'p1', userId: 'u1', source: 'android', prompt: 'x'.repeat(50), ctx: { prompt_lang: 'es', prompt_script: 'latin', locale: 'es-MX', country: 'MX', junk: 'no' } });
+    const asked = [];
+    let result = { events: ['first_project', 'first_build_success'], settled: false };
+    const be = createBuildEvents({ emit: (e, o) => emitted.push([e, o]), projectContext: async () => ({ prompt_lang: 'zh', prompt_script: 'cjk' }), readyMilestones: async (a) => { asked.push(a); return result; } });
+    be.buildStarted({ projectId: 'p1', userId: 'u1', source: 'android', prompt: 'x'.repeat(50), trusted: Promise.resolve(true), ctx: { prompt_lang: 'es', prompt_script: 'latin', locale: 'es-MX', country: 'MX', junk: 'no' } });
     await be.buildReady('p1', {});
-    assert.deepEqual(emitted.map((e) => e[0]), ['build_started', 'build_ready', 'first_build_success']);
+    assert.deepEqual(emitted.map((e) => e[0]), ['build_started', 'build_ready', 'first_project', 'first_build_success']);
     assert.equal(emitted[0][1].props.prompt_lang, 'es'); assert.ok(!('junk' in emitted[0][1].props));
     assert.equal(emitted[2][1].props.prompt_lang, 'es');
-    emitted.length = 0;
-    be.buildStarted({ projectId: 'p2', userId: 'u1', source: 'android', prompt: 'x', ctx: { prompt_lang: 'es' } });
-    await be.buildReady('p2', {});
-    assert.ok(!emitted.map((e) => e[0]).includes('first_build_success'), 'asked once per person per process');
-    // another person with an old ready build: no milestone; the language comes from the project row
-    emitted.length = 0; others = [{ id: 'old', created_at: new Date(Date.now() - 3_600_000).toISOString() }];
-    await be.buildReady('p3', { userId: 'u9' });
-    assert.deepEqual(emitted.map((e) => e[0]), ['build_ready']);
-    assert.equal(emitted[0][1].props.prompt_lang, 'zh');
+    assert.deepEqual(asked, [{ userId: 'u1', projectId: 'p1' }], 'asked about this person and this build');
+    // a failed build earns nothing, and does not ask
+    emitted.length = 0; asked.length = 0;
+    be.buildStarted({ projectId: 'p2', userId: 'u1', source: 'android', prompt: 'x', trusted: Promise.resolve(true), ctx: {} });
+    await be.buildFailed('p2', { code: 'WORKER_ERROR' });
+    assert.deepEqual(emitted.map((e) => e[0]), ['build_started', 'build_failed']); assert.equal(asked.length, 0);
 });
 
-test('buildEvents: two builds finishing together each see the other as ready, and the milestone is still sent (the index keeps one)', async () => {
-    const emitted = [];
-    const others = [{ id: 'twin', created_at: new Date(Date.now() - 20_000).toISOString() }];
-    const client = { from: () => { const b = new Proxy({}, { get(_t, p) { if (p === 'then') return (res) => res({ data: others, error: null }); return () => b; } }); return b; } };
-    const be = createBuildEvents({ emit: (e, o) => emitted.push([e, o]), getClient: () => client });
-    await be.buildReady('pA', { userId: 'u5' });
-    assert.ok(emitted.map((e) => e[0]).includes('first_build_success'));
-    emitted.length = 0;
-    const two = [{ id: 'a', created_at: new Date(Date.now() - 20_000).toISOString() }, { id: 'b', created_at: new Date(Date.now() - 10_000).toISOString() }];
-    const client2 = { from: () => { const b = new Proxy({}, { get(_t, p) { if (p === 'then') return (res) => res({ data: two, error: null }); return () => b; } }); return b; } };
-    const be2 = createBuildEvents({ emit: (e, o) => emitted.push([e, o]), getClient: () => client2 });
-    await be2.buildReady('pB', { userId: 'u6' });
-    assert.ok(!emitted.map((e) => e[0]).includes('first_build_success'), 'two earlier ready builds: not a new person');
+test('buildEvents: a person who did not prove who they are, or a build this process never saw start, earns no milestone', async () => {
+    const emitted = []; let asked = 0;
+    const be = createBuildEvents({ emit: (e) => emitted.push(e), readyMilestones: async () => { asked++; return { events: ['first_project'], settled: false }; } });
+    be.buildStarted({ projectId: 'a', userId: 'victim', source: 'web', prompt: 'x', trusted: Promise.resolve(false), ctx: {} });
+    await be.buildReady('a', {});
+    be.buildStarted({ projectId: 'b', userId: 'victim', source: 'web', prompt: 'x', ctx: {} }); // no proof given at all
+    await be.buildReady('b', {});
+    await be.buildReady('never-started', { userId: 'victim' });
+    assert.deepEqual(emitted.filter((e) => e !== 'build_started'), ['build_ready', 'build_ready', 'build_ready']);
+    assert.equal(asked, 0);
+});
+
+test('buildEvents: a person clearly past the milestones is not asked again by this process', async () => {
+    let asked = 0;
+    const be = createBuildEvents({ emit: () => {}, readyMilestones: async () => { asked++; return { events: [], settled: true }; } });
+    for (const id of ['a', 'b', 'c']) { be.buildStarted({ projectId: id, userId: 'u9', source: 'web', prompt: 'x', trusted: true, ctx: {} }); await be.buildReady(id, {}); }
+    assert.equal(asked, 1);
 });
 
 // ----- migration files --------------------------------------------------------------------------------------------------------

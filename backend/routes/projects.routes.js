@@ -710,6 +710,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         const captured = await captureChatSecrets({ text: prompt, appId: newProjectId, proxyAdmin: req.app.locals.proxyAdmin });
         prompt = captured.text;
         const gctx = growth.requestContext(req, prompt); // locale, coarse country, prompt language and script: no prompt text is kept
+        const proved = isTrustedActor(req, userId); // did the caller prove this id (token or internal signature)? growth writes and milestones need it
 
         console.log(`[generate] User ${userId}: "${prompt.substring(0, 80)}"${referenceImage ? ' (with reference image)' : ''}`);
 
@@ -740,7 +741,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                 progressStart(placeholderProjectId);
                 if (admission?.budget?.attach) await admission.budget.attach(placeholderProjectId); // lets the sweep give the booking back if this build never produces anything
                 recordSourceChannel(placeholderProjectId, channelFromRequest(req));
-                growth.recordProject({ projectId: placeholderProjectId, userId, ctx: gctx, source: channelFromRequest(req), trusted: isTrustedActor(req, userId), milestones: true }); // best effort; first_project / second_project only for a proved caller
+                growth.recordProject({ projectId: placeholderProjectId, userId, ctx: gctx, origin: 'generate', trusted: proved }); // best effort
                 noteProjectCreated(userId, placeholderProjectId); // outreach metrics: first project, fire and forget, off by default
                 // Activation funnel: logs only when this is the account's first build (lib/funnel.js). Never blocks the build.
                 logFirstBuildStarted(supabase, {
@@ -769,7 +770,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         }
 
         // Usage event: the build was accepted (rate limits passed and a project row, or the stream path, to carry it). Only the length bucket of the prompt is kept, never the text.
-        buildEvents.buildStarted({ projectId: placeholderProjectId, userId, source: channelFromRequest(req), prompt, kind: 'new', ctx: gctx });
+        buildEvents.buildStarted({ projectId: placeholderProjectId, userId, source: channelFromRequest(req), prompt, kind: 'new', ctx: gctx, trusted: proved });
 
         // Set up SSE
         setupSSE(res);
@@ -1136,7 +1137,7 @@ router.post('/save', async (req, res) => {
 
         console.log(`[save] Project saved: ${projectId} "${safeTitle}" (${bundleSizeKB}KB) repo=${githubRepo}`);
         noteProjectCreated(creatorId, projectId); // outreach metrics: first project, fire and forget, off by default
-        growth.recordProject({ projectId, userId: creatorId, ctx: growth.requestContext(req, initialPrompt), trusted: isTrustedActor(req, creatorId) });
+        growth.recordProject({ projectId, userId: creatorId, ctx: growth.requestContext(req, initialPrompt), origin: 'save', trusted: isTrustedActor(req, creatorId) });
 
         refreshBrowseCache();
 
@@ -1230,7 +1231,7 @@ router.post('/:id/retry', watchBuild('retry'), async (req, res) => {
         // Reset to building
         await supabase.from('projects').update({ status: 'building' }).eq('id', id);
         progressStart(id);
-        buildEvents.buildStarted({ projectId: id, userId, source: sourceFromRequest(req), prompt: project.initial_prompt, kind: 'retry', ctx: growth.requestContext(req, project.initial_prompt) });
+        buildEvents.buildStarted({ projectId: id, userId, source: sourceFromRequest(req), prompt: project.initial_prompt, kind: 'retry', ctx: growth.requestContext(req, project.initial_prompt), trusted: isTrustedActor(req, userId) });
 
         // Fire-and-forget dispatch to worker — worker result updates this same project
         res.json({ success: true, projectId: id });
@@ -2693,7 +2694,7 @@ router.post('/:id/fork', watchBuild('fork'), async (req, res) => {
             throw insertError;
         }
 
-        growth.recordProject({ projectId: forkId, userId, ctx: growth.requestContext(req, original.initial_prompt), trusted: isTrustedActor(req, userId) });
+        growth.recordProject({ projectId: forkId, userId, ctx: growth.requestContext(req, original.initial_prompt), origin: 'fork', trusted: isTrustedActor(req, userId) });
 
         // 6. Increment fork count on original
         await supabase

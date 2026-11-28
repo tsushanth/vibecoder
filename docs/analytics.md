@@ -27,8 +27,8 @@ One row per event: `id`, `user_id` (the existing user id, nullable), `anon_id` (
 | `account_deleted` | an account was deleted. Written without `user_id`. | `source` |
 | `first_build_survey` | the one-question prompt after a person's first ready build (web) | `choice` (`game_or_fun`, `personal_tool`, `work_or_business`, `learning`, `just_trying`, `something_else`, `dismissed`), `source` |
 | `promo_impression`, `promo_tap`, `promo_dismiss` | the Android app showed / the person tapped / dismissed a Telegram promotion (`POST /api/events/promo`, signed-in only; needs the app release after 2.7.2). See `docs/channels-metrics.md` | `surface` (`banner`, `create_card`, `post_build`, `account_row`), `lang` (two letters), `source` |
-| `first_project`, `second_project` | the person's first / second project row was created by a new build (once per person, unique index `app_events_milestone_once`) | `source`, growth props |
-| `first_build_success` | the person's first build that finished ready (once per person; not emitted for a person who already had a ready build) | `source`, `build_kind`, `duration_ms`, growth props |
+| `first_project`, `second_project` | sent when a build finishes READY: the person's first / second project that built. Only generated projects count (`projects.growth_origin` `generate`, or unmarked rows from before the marker); failed or unfinished builds, forks (`fork`) and saved bundles (`save`) do not. Once per person (unique index `app_events_milestone_once`). Only for a person who proved who they are when the build started | `source`, `build_kind`, `duration_ms`, growth props |
+| `first_build_success` | the same moment as `first_project`: the person's first build that finished ready | `source`, `build_kind`, `duration_ms`, growth props |
 
 **Growth props** (added to `signup_completed`, `build_started`, `build_ready`, `build_failed` and the milestones; `locale`, `country`
 and `internal` ride on EVERY event of a signed-in person, whatever its name, looked up from the person's row and cached for ten minutes): `ui_lang` (signup only), `locale` (BCP-47, e.g. `pt-BR`), `country` (two
@@ -417,6 +417,7 @@ Migration `20261128000300_growth_signals.sql`; views and queries in `docs/growth
 | `users` | `country` | two-letter ISO code, first value seen | the one header named in `COUNTRY_HEADER`, and only when the request also carries `EDGE_AUTH_SECRET` in `X-Edge-Auth` (our own edge proxy). Any other country header is ignored. The IP address is never read or stored |
 | `users` | `is_internal` | our own or test account | env lists `INTERNAL_ACCOUNT_*` and the table `vibebuild_internal_accounts`; set at signup, by the backfill file for old rows, never cleared by code |
 | `projects` | `locale`, `country` | copied from the request that created the project, else from the user row | at creation, best effort |
+| `projects` | `growth_origin` | `generate`, `save` or `fork`: where the row came from, so forks and saved bundles are not counted as someone's first project | written with the other project tags at creation |
 | `projects` | `prompt_lang`, `prompt_script` | language (ISO 639-1, `und`, or `hi-Latn` / `bn-Latn` / `und-Latn` for South Asian languages typed in Latin letters) and script of the prompt | local detector `backend/lib/promptLanguage.js`: script by Unicode letters, language by distinctive letters and a small stopword model. No model or API call. The prompt text is not copied anywhere |
 
 Whether a build succeeded is `projects.status` (`ready` / `failed`); the build events carry the same language props.

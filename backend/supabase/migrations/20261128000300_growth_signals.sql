@@ -19,6 +19,9 @@
 --   projects.prompt_lang  ISO 639-1 language of the prompt; 'und' when unknown; 'hi-Latn' (Hindi/Urdu typed in Latin letters),
 --                         'bn-Latn', 'und-Latn' for South Asian languages in Latin letters. Detected locally; the prompt text is not copied.
 --   projects.prompt_script  latin | cyrillic | arabic | devanagari | cjk | ... (lib/promptLanguage.js PROMPT_SCRIPTS)
+--   projects.growth_origin  generate | save | fork: where the row came from. Only generated projects that built ready count toward
+--                         first_project / second_project / first_build_success; forks and saved bundles do not. Null on older rows,
+--                         which count as generated.
 -- Whether a build succeeded is projects.status ('ready' / 'failed'), which already exists.
 
 alter table public.users
@@ -31,7 +34,8 @@ alter table public.projects
     add column if not exists locale        text check (locale ~ '^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?$'),
     add column if not exists country       text check (country ~ '^[A-Z]{2}$'),
     add column if not exists prompt_lang   text check (prompt_lang ~ '^(([a-z]{2,3}|und)(-Latn)?)$'),
-    add column if not exists prompt_script text;
+    add column if not exists prompt_script text,
+    add column if not exists growth_origin text check (growth_origin in ('generate', 'save', 'fork'));
 
 create index if not exists projects_prompt_lang_created_idx on public.projects (prompt_lang, created_at desc);
 create index if not exists users_is_internal_idx on public.users (user_id) where is_internal;

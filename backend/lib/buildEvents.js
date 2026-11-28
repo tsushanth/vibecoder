@@ -2,7 +2,7 @@
 // carry a duration, decides plan_step_skipped, throttles `login`, and looks up the owner of a project when a callback has only an id.
 // Pure in-memory bookkeeping (bounded, TTL) plus fire-and-forget emits; nothing here can throw into a route.
 import { promptLengthBucket } from './appEvents.js';
-import { pickContext, BURST_MS } from './growthProps.js';
+import { pickContext } from './growthProps.js';
 
 const START_TTL_MS = 60 * 60 * 1000;
 const MAX_ENTRIES = 5000;
@@ -19,17 +19,17 @@ function prune(map, ttlMs, now) {
 /**
  * @param {{ emit: Function, getClient?: () => any, now?: () => number }} deps
  */
-export function createBuildEvents({ emit, getClient = () => null, now = Date.now, projectContext = async () => ({}) }) {
+export function createBuildEvents({ emit, getClient = () => null, now = Date.now, projectContext = async () => ({}), readyMilestones = async () => ({ events: [], settled: false }) }) {
     const starts = new Map();   // projectId -> { at, userId, kind }
     const plans = new Map();    // userId -> time of the last /plan call
     const logins = new Map();   // userId -> time of the last login event
-    const firstSuccess = new Set(); // people whose first_build_success was already attempted by this process (the database keeps it to one row anyway)
+    const settled = new Set(); // people clearly past the activation milestones (this process stops asking about them)
 
     /** Records that a build started and emits build_started. `prompt` is used only for its length. */
-    function buildStarted({ projectId, userId, source, prompt, kind = 'new', ctx }) {
+    function buildStarted({ projectId, userId, source, prompt, kind = 'new', ctx, trusted }) {
         try {
             const t = now();
-            if (projectId) { prune(starts, START_TTL_MS, t); starts.set(projectId, { at: t, userId: userId || null, kind, source, ctx: pickContext(ctx) }); }
+            if (projectId) { prune(starts, START_TTL_MS, t); starts.set(projectId, { at: t, userId: userId || null, kind, source, ctx: pickContext(ctx), trusted }); }
             emit('build_started', { userId, props: {
                 ...pickContext(ctx),
                 source, build_kind: kind,
@@ -62,27 +62,6 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
         return out;
     }
 
-    /**
-     * True when this ready build is NOT the person's first, or when that cannot be checked (then no event is better than a wrong one).
-     * Two builds of one person finishing together can each see the other as "an earlier ready build", so one other ready project
-     * that was created within the last few minutes is not counted against this one: the milestone is then sent by both and the
-     * unique index app_events_milestone_once keeps one. A person whose only other ready build is older is not a new person.
-     */
-    async function hasEarlierReady(userId, projectId) {
-        try {
-            const client = getClient();
-            if (!client) return true;
-            let q = client.from('projects').select('id, created_at').eq('creator_id', userId).eq('status', 'ready').order('created_at', { ascending: true }).limit(2);
-            if (projectId) q = q.neq('id', projectId);
-            const { data, error } = await q;
-            if (error || !Array.isArray(data)) return true;
-            if (data.length === 0) return false;
-            if (data.length > 1) return true;
-            const created = Date.parse(data[0]?.created_at);
-            return !(Number.isFinite(created) && now() - created <= BURST_MS);
-        } catch { return true; }
-    }
-
     async function outcome(event, projectIds, { source, code, status, userId } = {}) {
         try {
             const ids = (Array.isArray(projectIds) ? projectIds : [projectIds]).filter(Boolean);
@@ -107,13 +86,13 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
                     error_code: code,
                     status: Number.isInteger(status) ? status : undefined,
                 } });
-                // The person's first build that finished ready. Once per person (unique index app_events_milestone_once).
-                if (event === 'build_ready' && who && !firstSuccess.has(who)) {
-                    if (firstSuccess.size >= MAX_ENTRIES) firstSuccess.delete(firstSuccess.values().next().value);
-                    firstSuccess.add(who); // checked once per person per process: a person with an earlier ready build is never asked again
-                    if (await hasEarlierReady(who, id)) continue;
-                    emit('first_build_success', { userId: who, props: { ...pickContext(ctx), build_kind: s.kind, source: s.source || source,
-                        duration_ms: Number.isFinite(s.at) ? t - s.at : undefined } });
+                // Activation milestones (first_project, second_project, first_build_success) for a build that finished READY. Only when the
+                // person proved who they are when the build started (a body user id alone could spend someone else's milestone), and
+                // only for a build this process saw start. What counts as a project here: lib/growth.js readyMilestones.
+                if (event === 'build_ready' && who && s.trusted !== undefined && !settled.has(who) && (await s.trusted) === true) {
+                    const r = await readyMilestones({ userId: who, projectId: id });
+                    if (r.settled) { if (settled.size >= MAX_ENTRIES) settled.delete(settled.values().next().value); settled.add(who); }
+                    for (const name of r.events) emit(name, { userId: who, props: { ...pickContext(ctx), build_kind: s.kind, source: s.source || source, duration_ms: Number.isFinite(s.at) ? t - s.at : undefined } });
                 }
             }
         } catch { /* ignore */ }

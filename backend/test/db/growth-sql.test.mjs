@@ -64,7 +64,7 @@ test('migrations apply twice, de-duplicate milestone rows first, and create the 
     const r = psql(['-c', `insert into public.app_events (user_id, event) values ('other', 'first_project')`]);
     assert.ok(!r.ok && /duplicate key/.test(r.err), 'a second milestone is refused');
     assert.equal(psql(['-c', `insert into public.app_events (user_id, event) values ('other', 'login'), ('other', 'login')`]).ok, true, 'other events may repeat');
-    for (const [t, c] of [['users', 'locale'], ['users', 'ui_language'], ['users', 'country'], ['users', 'is_internal'], ['projects', 'locale'], ['projects', 'country'], ['projects', 'prompt_lang'], ['projects', 'prompt_script']]) {
+    for (const [t, c] of [['users', 'locale'], ['users', 'ui_language'], ['users', 'country'], ['users', 'is_internal'], ['projects', 'locale'], ['projects', 'country'], ['projects', 'prompt_lang'], ['projects', 'prompt_script'], ['projects', 'growth_origin']]) {
         assert.equal(run(`select count(*) from information_schema.columns where table_schema = 'public' and table_name = '${t}' and column_name = '${c}'`), '1', `${t}.${c}`);
     }
 });
@@ -77,6 +77,22 @@ test('the growth columns reject malformed values; the allowlist rejects short em
     assert.equal(psql(['-c', `insert into public.projects (creator_id, prompt_lang) values ('chk', 'hi-Latn'), ('chk', 'und'), ('chk', 'es')`]).ok, true);
     assert.equal(psql(['-c', `insert into public.projects (creator_id, prompt_lang) values ('chk', 'Spanish')`]).ok, false);
     run(`delete from public.users where user_id = 'chk'`);
+});
+
+test('growth_origin accepts generate / save / fork only, and the milestone filter counts ready generated projects only', { skip }, () => {
+    run(`insert into public.users (user_id) values ('ms')`);
+    assert.equal(psql(['-c', `insert into public.projects (creator_id, growth_origin) values ('ms', 'import')`]).ok, false);
+    run(`insert into public.projects (creator_id, status, growth_origin, created_at) values
+         ('ms', 'ready',    'generate', now() - interval '9 days'),   -- counts
+         ('ms', 'ready',    null,       now() - interval '8 days'),   -- an older, unmarked row: counts
+         ('ms', 'failed',   'generate', now() - interval '7 days'),   -- failed: does not
+         ('ms', 'building', 'generate', now() - interval '6 days'),   -- still building: does not
+         ('ms', 'ready',    'fork',     now() - interval '5 days'),   -- fork: does not
+         ('ms', 'ready',    'save',     now() - interval '4 days')    -- saved or imported bundle: does not`);
+    // the same predicate lib/growth.js readyMilestones sends through PostgREST
+    assert.deepEqual(rows(`select growth_origin is null, extract(day from now() - created_at)::int from public.projects
+        where creator_id = 'ms' and status = 'ready' and (growth_origin is null or growth_origin = 'generate') order by created_at`), [['f', '9'], ['t', '8']]);
+    run(`delete from public.users where user_id = 'ms'`);
 });
 
 function seed() {

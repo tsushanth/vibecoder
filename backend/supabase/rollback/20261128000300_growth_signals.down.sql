@@ -8,6 +8,7 @@ drop table if exists public.vibebuild_internal_accounts;
 drop index if exists public.users_is_internal_idx;
 drop index if exists public.projects_prompt_lang_created_idx;
 alter table public.projects
+    drop column if exists growth_origin,
     drop column if exists prompt_script,
     drop column if exists prompt_lang,
     drop column if exists country,

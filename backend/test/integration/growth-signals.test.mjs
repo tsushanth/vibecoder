@@ -13,7 +13,7 @@ const USER = '11111111-2222-3333-4444-555555555555';
 const PID = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 const IP = '203.0.113.77';
 const PROMPT = 'Quiero una aplicación para llevar las cuentas de mi tienda zanzibar';
-let events = [], userWrites = [], projectWrites = [], usersRow = null, growthColumnsMissing = false, myProjects = [{ created_at: new Date().toISOString() }], readyOthers = [], existingUser = null;
+let events = [], userWrites = [], projectWrites = [], usersRow = null, growthColumnsMissing = false, readyOthers = [], existingUser = null;
 stubSupabase(supabase, (q) => {
     if (q.table === 'app_events') {
         if (q.op === 'insert') { events.push(q.payload); return { data: null, error: null }; }
@@ -35,7 +35,7 @@ stubSupabase(supabase, (q) => {
         if (q.op === 'select' && q.single) return { data: { id: eqOf(q, 'id'), creator_id: USER, initial_prompt: PROMPT, status: 'failed' }, error: null };
         if (q.op === 'select') {
             const ready = q.filters.some((f) => f[0] === 'eq' && f[1] === 'status' && f[2] === 'ready');
-            return { data: ready ? readyOthers : myProjects, error: null };
+            return { data: ready ? readyOthers : [], error: null };
         }
     }
     if (q.single) return { data: null, error: { code: 'PGRST116' } };
@@ -66,7 +66,7 @@ before(async () => {
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
 beforeEach(() => {
     appEvents._resetForTests(); growth._reset();
-    events = []; userWrites = []; projectWrites = []; usersRow = null; growthColumnsMissing = false; myProjects = [{ created_at: new Date().toISOString() }]; readyOthers = []; existingUser = null; verified = USER;
+    events = []; userWrites = []; projectWrites = []; usersRow = null; growthColumnsMissing = false; readyOthers = []; existingUser = null; verified = USER;
     for (const k of ['INTERNAL_ACCOUNT_USER_IDS', 'INTERNAL_ACCOUNT_EMAILS', 'INTERNAL_ACCOUNT_EMAIL_DOMAINS', 'INTERNAL_ACCOUNT_EMAIL_CONTAINS', 'COUNTRY_HEADER', 'EDGE_AUTH_SECRET']) delete process.env[k];
     worker = () => new Response('{}', { status: 200 });
 });
@@ -152,15 +152,17 @@ test('a returning user with an empty locale gets it filled once, and a stored on
     assert.equal(of('signup_completed').length, 0, 'a returning sign-in is not a signup');
 });
 
-test('generate (proved caller): the project row and the build events carry prompt language, script, locale and country; the text is not stored', async () => {
+const READY = () => sse({ type: 'result', bundle: 'QUJD', bundleSize: 3, files: [], generationTime: 5 });
+const build = (userId, headers = {}, body = {}) => call('POST', '/api/projects/generate', { prompt: PROMPT, userId, stream: true, ...body }, headers).then((r) => r.text());
+
+test('generate (proved caller): the project row and the build events carry prompt language, script, locale, country and origin; the text is not stored', async () => {
     Object.assign(process.env, EDGE);
     usersRow = { locale: null, country: null, is_internal: false };
-    myProjects = [{ created_at: new Date().toISOString() }];
-    const r = await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: USER }, { ...bearer(USER), ...edge('mx'), 'accept-language': 'es-MX', 'x-forwarded-for': IP });
-    await r.text();
+    worker = READY;
+    await build(USER, { ...bearer(USER), ...edge('mx'), 'accept-language': 'es-MX', 'x-forwarded-for': IP });
     await until(() => of('first_project').length && of('build_started').length);
     const w = projectWrites.find((x) => 'prompt_lang' in x);
-    assert.deepEqual(w, { locale: 'es-MX', country: 'MX', prompt_lang: 'es', prompt_script: 'latin' });
+    assert.deepEqual(w, { locale: 'es-MX', country: 'MX', prompt_lang: 'es', prompt_script: 'latin', growth_origin: 'generate' });
     const started = of('build_started')[0].props;
     assert.equal(started.prompt_lang, 'es'); assert.equal(started.prompt_script, 'latin'); assert.equal(started.locale, 'es-MX'); assert.equal(started.country, 'MX'); assert.equal(started.internal, false);
     assert.equal(of('first_project')[0].props.prompt_lang, 'es');
@@ -168,65 +170,61 @@ test('generate (proved caller): the project row and the build events carry promp
     noPersonalLeak();
 });
 
-test('generate (caller who did not prove the id, as in report mode): nothing is written onto that person and no milestone is spent', async () => {
+test('generate (caller who did not prove the id, as in report mode): nothing is written onto that person and no milestone is spent, even when the build is ready', async () => {
     usersRow = { locale: null, country: null, is_internal: false };
     process.env.INTERNAL_ACCOUNT_USER_IDS = 'victim-1'; // would flag the row if the write happened
-    const r = await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: 'victim-1' }, { 'accept-language': 'ru-RU' });
-    await r.text();
-    await until(() => of('build_started').length);
+    worker = READY;
+    await build('victim-1', { 'accept-language': 'ru-RU' });
+    await until(() => of('build_ready').length);
     await new Promise((x) => setTimeout(x, 150));
     assert.deepEqual(userWrites, [], 'the victim\'s row is not touched');
-    assert.equal(of('first_project').length + of('second_project').length, 0, 'the victim\'s first-project slot is not consumed');
+    assert.deepEqual(['first_project', 'second_project', 'first_build_success'].flatMap(of), [], 'none of the victim\'s milestone slots is consumed');
     assert.equal(projectWrites.find((x) => 'prompt_lang' in x).prompt_lang, 'es', 'the project itself is still tagged');
     // a token for a DIFFERENT person is the same as no proof
     events = [];
-    await (await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: 'victim-1' }, bearer('someone-else'))).text();
-    await new Promise((x) => setTimeout(x, 200));
-    assert.equal(of('first_project').length, 0);
+    await build('victim-1', bearer('someone-else'));
+    await until(() => of('build_ready').length);
+    await new Promise((x) => setTimeout(x, 150));
+    assert.deepEqual(['first_project', 'second_project', 'first_build_success'].flatMap(of), []);
     assert.deepEqual(userWrites, []);
 });
 
 test('generate for the Telegram bot: the internal signature counts as proof', async () => {
     const { signInternalAuth, INTERNAL_AUTH_HEADER } = await import('../../lib/internalAuth.js');
     usersRow = { locale: null, country: null, is_internal: false };
-    await (await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: 'tg_77', source: 'telegram' }, { 'x-app-locale': 'es', [INTERNAL_AUTH_HEADER]: signInternalAuth(process.env.WORKER_SECRET, 'tg_77') })).text();
+    worker = READY;
+    await build('tg_77', { 'x-app-locale': 'es', [INTERNAL_AUTH_HEADER]: signInternalAuth(process.env.WORKER_SECRET, 'tg_77') }, { source: 'telegram' });
     await until(() => of('first_project').length);
     assert.equal(of('first_project').length, 1);
     assert.ok(userWrites.some((w) => w.locale === 'es'));
 });
 
-test('second_project fires on the second project; two creates a few seconds apart also send first_project; the third project is no milestone', async () => {
-    const now = Date.now();
-    myProjects = [{ created_at: new Date(now - 86_400_000).toISOString() }, { created_at: new Date(now).toISOString() }];
-    await (await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: USER }, bearer(USER))).text();
-    await until(() => of('second_project').length);
-    assert.equal(of('first_project').length, 0); assert.equal(of('second_project').length, 1);
+test('milestones come at READY: no earlier ready build -> first; one earlier -> second; a build that failed earns none', async () => {
+    worker = READY;
+    readyOthers = [];
+    await build(USER, bearer(USER));
+    await until(() => of('first_project').length);
+    assert.deepEqual([of('first_project').length, of('first_build_success').length, of('second_project').length], [1, 1, 0]);
     events = [];
-    myProjects = [{ created_at: new Date(now - 3000).toISOString() }, { created_at: new Date(now).toISOString() }];
-    await (await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: USER }, bearer(USER))).text();
+    readyOthers = [{ created_at: new Date(Date.now() - 86_400_000).toISOString() }]; // an earlier ready build from yesterday
+    await build(USER, bearer(USER));
     await until(() => of('second_project').length);
-    assert.deepEqual([of('first_project').length, of('second_project').length], [1, 1]);
+    assert.deepEqual([of('first_project').length, of('first_build_success').length, of('second_project').length], [0, 0, 1]);
     events = [];
-    myProjects = [{ created_at: new Date(now - 9e6).toISOString() }, { created_at: new Date(now - 8e6).toISOString() }, { created_at: new Date(now).toISOString() }];
-    await (await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: USER }, bearer(USER))).text();
-    await until(() => of('build_started').length);
-    assert.equal(of('first_project').length + of('second_project').length, 0);
+    worker = () => sse({ type: 'error', error: 'could not build' });
+    readyOthers = [];
+    await build(USER, bearer(USER));
+    await until(() => of('build_failed').length);
+    await new Promise((x) => setTimeout(x, 100));
+    assert.deepEqual(['first_project', 'second_project', 'first_build_success'].flatMap(of), [], 'a failed first attempt is not a project that counts');
 });
 
-test('first_build_success: on the first ready build only, with the language of that prompt', async () => {
-    worker = () => sse({ type: 'result', bundle: 'QUJD', bundleSize: 3, files: [], generationTime: 5 });
-    readyOthers = [];
-    await (await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: USER, stream: true }, bearer(USER))).text();
-    await until(() => of('build_ready').length && of('first_build_success').length);
-    assert.equal(of('first_build_success').length, 1);
-    assert.equal(of('first_build_success')[0].props.prompt_lang, 'es');
-    assert.equal(of('build_ready')[0].props.prompt_lang, 'es');
-    // a person with an older ready build: no milestone
-    events = []; growth._reset();
-    readyOthers = [{ id: 'old', created_at: new Date(Date.now() - 3_600_000).toISOString() }];
-    await (await call('POST', '/api/projects/generate', { prompt: PROMPT, userId: 'USER-WITH-HISTORY', stream: true }, bearer('USER-WITH-HISTORY'))).text();
-    await until(() => of('build_ready').length);
-    assert.equal(of('first_build_success').length, 0);
+test('two builds finishing together (the 2-project race): each sees the other, both send, so the first project is never lost', async () => {
+    worker = READY;
+    readyOthers = [{ created_at: new Date(Date.now() - 20_000).toISOString() }]; // the twin finished 20 seconds ago
+    await build(USER, bearer(USER));
+    await until(() => of('first_project').length);
+    assert.deepEqual([of('first_project').length, of('second_project').length, of('first_build_success').length], [1, 1, 1]);
 });
 
 test('build_failed carries the prompt language too', async () => {

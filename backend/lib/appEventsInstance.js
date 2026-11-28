@@ -13,5 +13,5 @@ const enabled = () => process.env.APP_EVENTS_ENABLED !== 'false' && (process.env
 export const internalAccounts = createInternalMatcher({ env: process.env, getClient: () => supabase });
 export const growth = createGrowth({ getClient: () => supabase, emit: (event, opts) => appEvents.emit(event, opts), matcher: internalAccounts });
 export const appEvents = createAppEvents({ getClient: () => supabase, enabled, enrich: (userId) => growth.enrichProps(userId) });
-export const buildEvents = createBuildEvents({ emit: appEvents.emit, getClient: () => supabase, projectContext: (id) => growth.projectContext(id) });
+export const buildEvents = createBuildEvents({ emit: appEvents.emit, getClient: () => supabase, projectContext: (id) => growth.projectContext(id), readyMilestones: (a) => growth.readyMilestones(a) });
 export { sourceFromRequest, channelFromRequest } from './appEvents.js';
