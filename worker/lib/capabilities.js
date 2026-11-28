@@ -21,7 +21,7 @@ const word = (terms) => {
 // ---------------------------------------------------------------------------------------------------------------------------
 const ACCOUNT_TERMS = [
     // en
-    'log ?in\\b', 'sign[ -]?in\\b', 'sign[ -]?up (and|&|/) (log|sign)', 'users? (can |to |must )?sign[ -]?up', 'register(ed)? (users?|account|as)', 'registration\\b', '(user|member|customer|student|personal) accounts?', 'create (an |my )?account', 'authenticat', 'members?[- ](only|area)',
+    'log ?in\\b', 'sign[ -]?in\\b', 'sign[ -]?up (and|&|/) (log|sign)', 'users? (can |to |must )?sign[ -]?up', 'register(ed)? (users?|account|as)', 'registration\\b', '(user|member|customer|student|personal) accounts?', 'create (an |my )?account', 'authenticat', 'members?[- ](only|area)', 'with (user |their own |personal |separate |individual )?accounts?(?=\\s*(?:$|[.,;!?]|so\\b|where\\b|that\\b|for (?:each|every|all) (?:user|person|member)))', '(have|has|get) (their )?own accounts?',
     // es
     'iniciar sesi', 'inicio de sesi', 'registrarse', 'se registr', 'registro de usuario', 'crear (una )?cuenta', 'cuentas? de usuario', 'autenticaci',
     // pt
@@ -31,29 +31,29 @@ const ACCOUNT_TERMS = [
     // ar / fa
     'يسجل(ون|وا)? ?(ال)?دخول', 'تسجيل ?(ال)?دخول', '(إ|ا)نشاء (ال)?حساب', 'حسابات? (ال)?(مستخدم|شخصي)', 'ورود (به|با)', 'ثبت ?نام', 'حساب کاربری', 'لاگین',
     // hi
-    'लॉग ?इन', 'साइन ?(इन|अप)', 'रजिस्टर', 'अकाउंट बना', 'खाता बना', 'यूज़र अकाउंट',
+    'लॉग ?इन', 'लॉगिन', 'साइन ?(इन|अप)', 'साइन-?(इन|अप)', 'रजिस्टर', 'अकाउंट', 'खाता बना', 'यूज़र अकाउंट',
     // ru / tr / id
-    'войти\\b', 'вход (в|по)', 'логин', 'авториз', 'регистраци', 'создать (аккаунт|учетн)', 'giriş yap', 'oturum a(ç|c)', 'kay(ı|i)t ol', 'üye ol', 'hesap olu(ş|s)tur', 'kullan(ı|i)c(ı|i) hesab', 'masuk (ke )?akun', 'daftar akun', 'buat akun', 'mendaftar', 'registrasi', 'akun pengguna',
+    'войти\\b', 'вход[\\p{L}\\p{M}]* (в|по)', 'аккаунт', 'личн[\\p{L}\\p{M}]* кабинет', 'логин', 'авториз', 'регистраци', 'создать (аккаунт|учетн)', 'giriş yap', 'oturum a(ç|c)', 'kay(ı|i)t ol', 'üye ol', 'üyelik', 'üye giriş', 'hesap olu(ş|s)tur', 'kullan(ı|i)c(ı|i) hesab', 'masuk (ke )?akun', 'daftar akun', 'buat akun', 'akun\\b', 'dengan login', 'mendaftar', 'registrasi', 'akun pengguna',
     // zh / ja / ko
     '登录', '登入', '注册', '账号', '帐号', 'ログイン', '会員登録', 'サインイン', '로그인', '회원가입', '계정',
 ];
 const SHARED_TERMS = [
     // en
-    'shared\\b', 'share (it |them |data |the )?(with|between) ', 'everyone (can|sees?|reads?|votes?|to)', 'all (the )?users', 'other users', 'multiple users', 'multi-?user', 'multi-?player', 'community', 'message board', 'bulletin board', 'guest ?book', 'forum\\b', 'group (chat|expenses?)', 'chat (room|between|with (friends|other|users))', 'across (all )?(my )?devices', 'syncs?\\b', 'synchroni[sz]', 'in the cloud', 'cloud (database|storage|sync)', '(shared|online|cloud) database', 'backend\\b', 'real-?time', 'live (chat|updates?)', 'leave (a )?(message|comment)s?', 'visitors? (can )?(leave|post|write)', 'split(ting)? (the )?(bill|expenses?|costs?)',
+    'shared\\b', 'share (it |them |data |the )?(with|between) ', 'everyone (can|sees?|reads?|votes?|to)', 'all (the )?users', 'other users', 'multiple users', 'multi-?user', 'multi-?player', '(online |our |the |a )?community (board|forum|wall|feed|chat|posts?|members?|app|platform)', 'online community', 'message board', 'bulletin board', 'guest ?book', 'forum\\b', 'group (chat|expenses?)', 'chat (room|between|with (friends|other|users))', 'across (all )?(my )?devices', 'syncs? (across|between|with (my |the |your )?(other |all )?(devices?|phones?|cloud|account|server)|to (the )?cloud|(my |the |your )?(data|notes|tasks|progress|entries|todos?|lists?)\\b)', 'synchroni[sz](e|es|ed|ing|ation) (across|between|(my |the |your )?(data|notes|tasks|progress|entries|todos?|lists?)\\b)', 'cloud sync', 'in the cloud', 'cloud (database|storage|sync)', '(shared|online|cloud) database', 'backend\\b', 'real-?time (chat|updates?|collab|sync|multi|data|database|messag)', 'live (chat|updates?)', 'leave (a )?(message|comment)s?', 'visitors? (can )?(leave|post|write)', 'split(ting)? (the )?(bill|expenses?|costs?)',
     // es
-    'compartid', 'compart(ir|en|an|ido) (con|entre)', 'todos (ven|pueden|votan|leen)', 'todos los (usuarios|miembros|alumnos)', 'otros usuarios', 'varios usuarios', 'multijugador', 'comunidad', 'tablero (de|comunitario)', 'foro\\b', 'libro de visitas', 'chat (grupal|entre|en tiempo)', 'gastos (del |de un |en )?grupo', 'grupo de (amigos|viaje|trabajo)', 'sincroniz', 'en la nube', 'en tiempo real', 'dividir (los )?gastos',
+    'compartid', 'compart(ir|en|an|ido) (con|entre)', 'todos (ven|pueden|votan|leen)', 'todos los (usuarios|miembros|alumnos)', 'otros usuarios', 'varios usuarios', 'multijugador', 'comunidad', 'tablero (de|comunitario)', 'foro\\b', 'libro de visitas', 'chat (grupal|entre|en tiempo)', 'gastos (del |de un |en )?grupo', 'grupo de (amigos|viaje|trabajo)', 'sincroniz[\\p{L}\\p{M}]* (mis |tus |los |las |entre )?(datos|notas|dispositivos|tareas|listas?)', 'en la nube', 'chat en tiempo real', 'dividir (los )?gastos',
     // pt
-    'compartilh', 'todos (veem|podem)', 'outros usu', 'v(á|a)rios usu', 'multijogador', 'comunidade', 'mural\\b', 'f(ó|o)rum\\b', 'livro de visitas', 'chat (em grupo|entre)', 'na nuvem', 'tempo real', 'dividir (as )?despesas',
+    'compartilh', 'todos (veem|podem)', 'outros usu', 'v(á|a)rios usu', 'multijogador', 'comunidade', 'mural\\b', 'f(ó|o)rum\\b', 'livro de visitas', 'chat (em grupo|entre)', 'na nuvem', 'chat em tempo real', 'dividir (as )?despesas',
     // fr / de
-    'partag(er|é|e )', 'tout le monde', 'tous (peuvent|voient)', 'autres utilisateurs', 'communaut', 'livre d.or', 'base de donn(é|e)es partag', 'temps r(é|e)el', 'geteilt', 'teilen mit', 'alle (k(ö|o)nnen|sehen)', 'andere nutzer', 'g(ä|a)stebuch', 'echtzeit', 'gemeinsame datenbank', 'gemeinsam', 'gemeinsame',
+    'partag(er|é|e )', 'tout le monde', 'tous (peuvent|voient)', 'autres utilisateurs', 'communaut(é|e) (en ligne|de)', 'livre d.or', 'base de donn(é|e)es partag', 'chat en temps r(é|e)el', 'geteilt', 'teilen mit', 'alle (k(ö|o)nnen|sehen)', 'andere nutzer', 'g(ä|a)stebuch', 'echtzeit-?(chat|nachricht)', 'gemeinsame datenbank', 'gemeinsam', 'gemeinsame',
     // ar / fa
-    'مشترك', 'مشترک', 'اشتراک', 'الجميع', 'مجتمع', 'لوحة (إعلانات|مجتمع|رسائل)', 'دردشة (جماعية|بين)', 'قاعدة بيانات', 'سحابة', 'مزامنة', 'في الوقت الفعلي', 'مستخدمين آخرين', 'سجل الزوار', 'منتدى', 'اشتراک', 'همه می',
+    'مشترك', 'تقسيم (ال)?(مصاريف|مصروفات|فواتير|نفقات|تكاليف)', 'مصاريف (ال)?(أصدقاء|اصدقاء|مجموعة|عائلة)', 'مشترک', 'اشتراک', 'الجميع', 'مجتمع', 'لوحة (إعلانات|مجتمع|رسائل)', 'دردشة (جماعية|بين)', 'قاعدة بيانات', 'سحابة', 'مزامنة (ال)?(بيانات|ملاحظات|أجهزة|بين)', 'مستخدمين آخرين', 'سجل الزوار', 'منتدى', 'اشتراک', 'همه می',
     // hi
-    'सब ?(लोग|की|को)', 'सभी (लोग|यूज़र|उपयोगकर्ता)', 'साझा', 'कम्युनिटी', 'बोर्ड', 'ग्रुप चैट', 'डेटाबेस', 'क्लाउड', 'रीयल ?टाइम', 'दूसरे (लोग|यूज़र)', 'गेस्टबुक', 'फोरम',
+    'सब ?(लोग|की|को)', 'सभी (लोग|यूज़र|उपयोगकर्ता)', 'साझा', 'दोस्तों के साथ', 'ग्रुप (खर्च|चैट|में)', 'खर्च[\\p{L}\\p{M}]* (बाँट|बांट)', 'कम्युनिटी', 'बोर्ड', 'ग्रुप चैट', 'डेटाबेस', 'क्लाउड', 'रीयल ?टाइम', 'दूसरे (लोग|यूज़र)', 'गेस्टबुक', 'फोरम',
     // ru / tr / id
-    'общ(ий|ая|ее|ие|ая)', 'все (могут|видят|пользователи)', 'другие пользователи', 'сообщество', 'форум', 'гостевая книга', 'облак', 'синхрониз', 'база данных', 'в реальном времени', 'доска (объявлений|сообщений)', 'payla(ş|s)', 'herkes', 'di(ğ|g)er kullan', 'topluluk', 'ziyaret(ç|c)i defteri', 'bulut', 'senkron', 'veritaban', 'ger(ç|c)ek zamanl', 'bagikan', 'dibagikan', 'semua orang', 'pengguna lain', 'komunitas', 'buku tamu', 'sinkron', 'basis data',
+    'общ(ий|ая|ее|ие|ая)', 'все (могут|видят|пользователи)', 'другие пользователи', 'сообщество', 'форум', 'гостевая книга', 'облак', 'синхронизир[\\p{L}\\p{M}]* (данные|заметки|между)', 'база данных', 'доска (объявлений|сообщений)', 'общ[\\p{L}\\p{M}]* (расход|трат|бюджет|списк|заметк|задач|календар|чат|доступ|фото)', 'совместн', 'вместе с (друзь|коллег|семь)', 'payla(ş|s)', 'herkes', 'di(ğ|g)er kullan', 'topluluk', 'ziyaret(ç|c)i defteri', 'bulut', 'senkron[\\p{L}\\p{M}]* (veri|not|cihaz)', 'veritaban', 'ortak[\\p{L}\\p{M}]* (harcama|gider|liste|hesap|b(ü|u)tçe|al(ı|i)(ş|s)veri(ş|s))', 'arkada(ş|s)[\\p{L}\\p{M}]* (ile|la|le) (ortak|payla|birlikte)', 'bagikan', 'dibagikan', 'semua orang', 'pengguna lain', 'komunitas', 'buku tamu', 'sinkron[\\p{L}\\p{M}]* (data|antar|ke )', 'basis data',
     // zh / ja / ko
-    '共享', '所有人', '其他用户', '社区', '留言板', '论坛', '云端', '同步', '数据库', '实时', '多人', '共有', 'みんな', '他のユーザー', '掲示板', 'ゲストブック', 'クラウド', '同期', 'データベース', 'リアルタイム', '공유', '다른 사용자', '커뮤니티', '게시판', '방명록', '클라우드', '동기화', '데이터베이스', '실시간',
+    '共享', '所有人', '其他用户', '社区(论坛|留言|板|成员)', '留言板', '论坛', '云端', '同步(数据|笔记|到云|多设备|设备)', '数据库', '实时(聊天|消息|协作)', '多人', '共有', 'みんな', '他のユーザー', '掲示板', 'ゲストブック', 'クラウド', '(データ|クラウド|端末|デバイス)を?同期', 'データベース', 'リアルタイム(チャット|メッセージ|共有)', '공유', '다른 사용자', '커뮤니티 (게시판|사이트|앱)', '게시판', '방명록', '클라우드', '(데이터|기기|클라우드).{0,6}동기화', '데이터베이스', '실시간 (채팅|메시지)',
 ];
 // A customer interacting with the business's orders or bookings, and students with a teacher, are shared data even when no
 // "shared" word appears.
@@ -80,7 +80,7 @@ const PUBLIC_TERMS = ['guest ?book', 'community', 'message board', 'bulletin boa
 
 // An explicit "no" to the backend wins.
 const NEGATORS = [
-    '(no|without|zero) (a )?(log ?in|sign|account|database|backend|internet|server|cloud)', 'offline', '(local|device)[- ]only', 'only (on|in) (my|this|the) (phone|device)',
+    '(no|without|zero) (a )?(log ?in|sign|account|database|backend|internet|server|cloud)', 'offline', '(local|device)[- ]only', 'log ?in[- ]?(free|less)', 'sign[- ]?(in|up)[- ]?(free|less)', 'no[- ]?log ?in', 'without (logging|signing) (in|up)', 'account[- ]?(free|less)', 'only (on|in) (my|this|the) (phone|device)',
     'sin (cuenta|login|registro|iniciar|internet|base de datos|nube)', 'sem (login|conta|cadastro|internet|nuvem)', 'sans (compte|connexion|internet)', 'ohne (anmeldung|konto|internet)',
     'بدون (تسجيل|حساب|إنترنت|انترنت)', 'बिना (लॉग|अकाउंट|इंटरनेट)', 'без (регистрации|аккаунта|интернета)', 'tanpa (login|akun|internet)',
 ];
@@ -132,7 +132,7 @@ const STOP = {
     pt: stop('o|os|as|uma|um|de|do|da|dos|das|em|no|na|nos|nas|que|para|com|por|e|todos|não|você|seu|sua|também|mais|pode|podem|meu|minha|onde'),
     fr: stop('le|la|les|une|un|des|de|du|que|pour|avec|et|tous|est|mon|application|dans|sur|pas|vous|nous|qui|où|tout|toute|plus|ligne|je|mes|ses|peut|peuvent|en'),
     de: stop('der|die|das|ein|eine|und|mit|für|nicht|ich|ist|alle|zu|von|auch|aber|oder|wie|auf|im|dem|den|mein|meine|kann|können|sich|wir|nur|wo'),
-    id: stop('yang|dan|untuk|dengan|di|ini|aplikasi|saya|semua|dari|bisa|pengguna|buat|membuat|sederhana|penghitung|catatan|daftar|tugas|pelacak|keuangan|belanja'),
+    id: stop('yang|dan|untuk|dengan|di|ini|aplikasi|saya|semua|dari|bisa|pengguna|buat|membuat|sederhana|penghitung|catatan|daftar|tugas|pelacak|keuangan|belanja|akun|pelanggan|toko'),
     tr: stop('ve|bir|için|ile|bu|her|uygulama|olan|kullanıcı', '|[ğış]'),
     en: stop('the|and|a|an|to|of|for|with|that|app|where|can|all|is|my'),
     it: stop('il|lo|gli|le|della|delle|dei|del|al|che|per|non|sono|è|con|una|un|di|da|in|nel|alla|voglio|vorrei|miei|mie|spese|amici|casa|ogni|tutti|chi|può|possono|dove|anche|ma'),

@@ -410,6 +410,96 @@
    "push": true,
    "messaging": true,
    "scope": "none"
+  },
+  {
+   "p": "Дневник: диарий с входом в аккаунт",
+   "lang": "ru",
+   "backend": true,
+   "scope": "personal"
+  },
+  {
+   "p": "Приложение для общих расходов с друзьями, чтобы все видели кто сколько должен",
+   "lang": "ru",
+   "backend": true,
+   "scope": "overview"
+  },
+  {
+   "p": "दोस्तों के साथ ग्रुप खर्चे बाँटने वाला ऐप",
+   "lang": "hi",
+   "backend": true,
+   "scope": "overview"
+  },
+  {
+   "p": "تطبيق لتقسيم مصاريف الأصدقاء",
+   "lang": "ar",
+   "backend": true,
+   "scope": "overview"
+  },
+  {
+   "p": "arkadaşlarla ortak harcamaları takip eden uygulama",
+   "lang": "tr",
+   "backend": true,
+   "scope": "overview"
+  },
+  {
+   "p": "toko online dengan akun pelanggan",
+   "lang": "id",
+   "backend": true,
+   "scope": "personal"
+  },
+  {
+   "p": "A habit tracker with accounts",
+   "lang": "en",
+   "backend": true,
+   "scope": "personal"
+  },
+  {
+   "p": "Günlük uygulaması üyelik girişi ile",
+   "lang": "tr",
+   "backend": true,
+   "scope": "personal"
+  },
+  {
+   "p": "व्यक्तिगत डायरी लॉगिन के साथ",
+   "lang": "hi",
+   "backend": true,
+   "scope": "personal"
+  },
+  {
+   "p": "A real-time clock showing the time in several cities",
+   "lang": "en",
+   "backend": false,
+   "scope": "none"
+  },
+  {
+   "p": "A metronome app, sync the metronome with the beat of the song",
+   "lang": "en",
+   "backend": false,
+   "scope": "none"
+  },
+  {
+   "p": "A login-free notepad",
+   "lang": "en",
+   "backend": false,
+   "scope": "none"
+  },
+  {
+   "p": "A community garden page with opening hours and a plant list",
+   "lang": "en",
+   "backend": false,
+   "scope": "none"
+  },
+  {
+   "p": "Sync the animation with the music",
+   "lang": "en",
+   "backend": false,
+   "scope": "none"
+  },
+  {
+   "p": "Real time chess clock",
+   "lang": "en",
+   "backend": false,
+   "scope": "none"
   }
  ]
 }
