@@ -17,6 +17,17 @@
 -- DO NOT READ THESE VIEWS BEFORE THE BACKFILLS HAVE RUN (internal-account backfill, backend/scripts/backfill-prompt-lang.mjs): until
 -- then internal accounts are still counted and every old project is 'unknown' by prompt language.
 
+-- REQUIRES POSTGRESQL 15 OR NEWER: the views use `with (security_invoker = true)`, which older servers do not know. Check first, in the
+-- SQL editor:  select version();   (or:  select current_setting('server_version_num')::int >= 150000;  must say true).
+-- On an older server this file stops here with a plain message instead of a syntax error in the middle of the file, and nothing is created.
+do $$
+begin
+    if current_setting('server_version_num')::int < 150000 then
+        raise exception 'The vb_growth views need PostgreSQL 15 or newer (security_invoker views). This server is %. Run select version() to check, upgrade the project, then apply this migration again. Nothing was changed.', current_setting('server_version');
+    end if;
+end
+$$;
+
 create or replace view public.vb_growth_users with (security_invoker = true) as
 select u.user_id,
        u.created_at,

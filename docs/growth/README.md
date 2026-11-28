@@ -6,6 +6,15 @@ pattern is needed. The data these read is described in `docs/analytics.md` ("Gro
 
 **Do not read these views until the two backfills have run** (the internal-account backfill and `node backend/scripts/backfill-prompt-lang.mjs --apply`; see "Operating the data"). Before that, internal accounts are still counted and every older project is `unknown` by prompt language.
 
+**Requires PostgreSQL 15 or newer** (the views are `security_invoker`). Check before applying `20261128000400_growth_views.sql`:
+
+```sql
+select version();
+select current_setting('server_version_num')::int >= 150000 as ok;   -- must be true
+```
+
+On an older server the migration stops at its first statement with a plain message and creates nothing; upgrade the project and apply it again.
+
 Read them with a small-numbers rule: below about 30 people in a segment, a percentage is noise. Show the count next to it.
 
 | view | one row per | answers |

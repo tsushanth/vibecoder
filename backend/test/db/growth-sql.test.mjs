@@ -170,6 +170,21 @@ test('every view leaves out internal accounts, and the segment labels are honest
     assert.ok(noProj);
 });
 
+test('migration 400 refuses a server older than PostgreSQL 15 with a clear message, and runs on this one', { skip }, () => {
+    const text = readFileSync(M2, 'utf8');
+    assert.match(text, /server_version_num[^;]*< ?150000/, 'the guard checks for 15');
+    // Run the same file with the threshold raised above this server's version: it must stop with the explanation, before any view is touched.
+    const r = psql(['-c', `select 1`]);
+    assert.ok(r.ok);
+    const tooNew = text.replaceAll('150000', '9990000');
+    const out = psql(['-f', '-'], tooNew);
+    assert.equal(out.ok, false);
+    assert.match(out.err, /PostgreSQL 15 or newer/);
+    assert.match(out.err, /select version\(\)/);
+    assert.ok(!/syntax error|does not exist|unrecognized parameter/i.test(out.err), 'a clear message, not a cryptic one');
+    assert.match(run(`select current_setting('server_version_num')::int >= 150000`), /^t$/);
+});
+
 test('every view is security_invoker, and the browser roles cannot read any view or the allowlist', { skip }, () => {
     for (const v of VIEWS) {
         assert.match(run(`select reloptions::text from pg_class where relname = '${v}' and relnamespace = 'public'::regnamespace`), /security_invoker=true/, v);
