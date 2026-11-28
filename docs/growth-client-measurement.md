@@ -49,10 +49,11 @@ What the tag does now (`web/src/lib/analytics.ts`, `web/src/components/analytics
   with the origin only as "the page you came from", never the path.
 
 What reaches Gaugemint, honestly: the tag sends the full page address (including any query string and fragment) and the referrer to
-Gaugemint over HTTPS; the Gaugemint server drops the query string and fragment before storing (`lib/event-input.js`, `stripQ`) and
-keeps the `utm_*` values as their own fields. Nothing in the address of a public page is an account id; `/connect` can carry a
-Telegram link code in its query string, which is dropped the same way. The visitor code is derived on the server from the request
-address and browser, as for any page view; no id from this site is sent.
+Gaugemint over HTTPS. What Gaugemint then stores is decided in its own repository and is NOT verified from this one: it is reported
+to drop the query string and fragment and to keep the `utm_*` values as their own fields, so treat the page address as sent in full
+and the stored form as unverified here. Nothing in the address of a public page is an account id; `/connect` can carry a Telegram
+link code in its query string, and that is sent with the page address in the same way. The visitor code is derived on the server from the
+request address and browser, as for any page view; no id from this site is sent.
 
 `lang` and `ui_lang` are read once when the tag loads. A language switch on the site reloads the page (the site language is a cookie
 read on the server), which loads the tag again. The tag has no subresource-integrity hash (it is a living script on our own analytics
