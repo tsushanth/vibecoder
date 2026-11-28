@@ -481,4 +481,13 @@
     <string name="visits_card_week">Відвідування за 7 днів: %1$d</string>
     <string name="visits_summary">Відвідування: сьогодні %1$d, за 7 днів %2$d, усього %3$d</string>
     <string name="visits_hint">Підрахунок з %1$s. Боти не враховуються, як і ваші власні відвідування, коли ви відкриваєте застосунок звідси.</string>
+
+    <!-- Server error texts added 2026-11-28 (machine translated, needs native review) -->
+    <string name="err_fair_use_daily">Ви досягли щоденного ліміту безкоштовного використання. Спробуйте завтра.</string>
+    <string name="err_fair_use_tweaks">Ви досягли ліміту безкоштовного використання %1$d змін у цьому проекті. Почніть новий проект, щоб продовжити розробку.</string>
+    <string name="err_offline">Не вдалося підключитися до VibeBuild. Перевірте своє підключення до інтернету та спробуйте ще раз.</string>
+    <string name="err_build_timeout">Це займає занадто довго. Спробуйте простішу ідею або спробуйте ще раз через хвилину.</string>
+    <string name="err_server_error">Щось пішло не так з нашого боку. Спробуйте ще раз через хвилину.</string>
+    <string name="err_prompt_too_long">Ваш опис надто довгий. Будь ласка, тримайте його нижче %1$d символів.</string>
+    <string name="err_plan_unavailable">Планування тимчасово недоступне. Ви все ще можете будувати програму безпосередньо.</string>
 </resources>

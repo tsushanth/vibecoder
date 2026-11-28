@@ -528,4 +528,13 @@
     <string name="visits_card_week">Visits in 7 days: %1$d</string>
     <string name="visits_summary">Visits: %1$d today, %2$d in 7 days, %3$d in total</string>
     <string name="visits_hint">Counted from %1$s. Bots are not counted, and neither are your own visits when you open your app from here.</string>
+
+    <!-- Server error texts shown in the app language (error codes from the API), added 2026-11-28 -->
+    <string name="err_fair_use_daily">You\'ve reached today\'s fair-use limit. Please try again tomorrow.</string>
+    <string name="err_fair_use_tweaks">You\'ve reached the fair-use limit of %1$d changes on this project. Start a new project to keep building.</string>
+    <string name="err_offline">Couldn\'t reach VibeBuild. Check your internet connection and try again.</string>
+    <string name="err_build_timeout">This is taking too long. Try a simpler idea or try again in a moment.</string>
+    <string name="err_server_error">Something went wrong on our side. Please try again in a moment.</string>
+    <string name="err_prompt_too_long">Your description is too long. Please keep it under %1$d characters.</string>
+    <string name="err_plan_unavailable">Planning is temporarily unavailable. You can still build your app directly.</string>
 </resources>

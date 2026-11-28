@@ -528,4 +528,13 @@
     <string name="visits_card_week">7 günde ziyaret: %1$d</string>
     <string name="visits_summary">Ziyaretler: bugün %1$d, 7 günde %2$d, toplam %3$d</string>
     <string name="visits_hint">%1$s tarihinden itibaren sayılır. Botlar ve uygulamanızı buradan açtığınızdaki kendi ziyaretleriniz sayılmaz.</string>
+
+    <!-- Server error texts added 2026-11-28 (machine translated, needs native review) -->
+    <string name="err_fair_use_daily">Bugünün ücretsiz kullanım limitine ulaştınız. Lütfen yarın tekrar deneyin.</string>
+    <string name="err_fair_use_tweaks">Bu projede ücretsiz kullanım limitinin %1$d değişikliğine ulaştınız. Oluşturmaya devam etmek için yeni bir proje başlatın.</string>
+    <string name="err_offline">VibeBuild\'e ulaşılamadı. İnternet bağlantınızı kontrol edin ve tekrar deneyin.</string>
+    <string name="err_build_timeout">Bu çok uzun sürüyor. Daha basit bir fikir deneyin veya birazdan tekrar deneyin.</string>
+    <string name="err_server_error">Bizim tarafımızda bir şeyler yanlış gitti. Lütfen birazdan tekrar deneyin.</string>
+    <string name="err_prompt_too_long">Açıklamanız çok uzun. Lütfen bunu %1$d karakterin altında tutun.</string>
+    <string name="err_plan_unavailable">Planlama geçici olarak kullanılamıyor. Yine de uygulamanızı doğrudan oluşturabilirsiniz.</string>
 </resources>

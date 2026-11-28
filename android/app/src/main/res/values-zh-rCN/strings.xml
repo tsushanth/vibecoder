@@ -528,4 +528,13 @@
     <string name="visits_card_week">7 天内访问次数：%1$d</string>
     <string name="visits_summary">访问次数：今天 %1$d，7 天内 %2$d，累计 %3$d</string>
     <string name="visits_hint">自 %1$s 起统计。不含机器人访问，也不含您从这里打开自己应用的访问。</string>
+
+    <!-- Server error texts added 2026-11-28 (machine translated, needs native review) -->
+    <string name="err_fair_use_daily">您已达到今天的免费使用限额。请明天再试。</string>
+    <string name="err_fair_use_tweaks">您已达到此项目的%1$d项更改免费使用限额。开始新项目继续构建。</string>
+    <string name="err_offline">无法连接到VibeBuild。请检查您的网络连接并重试。</string>
+    <string name="err_build_timeout">这用时太长。请尝试更简单的想法或稍后重试。</string>
+    <string name="err_server_error">我们这边出现了问题。请稍后重试。</string>
+    <string name="err_prompt_too_long">您的描述太长。请将其保持在%1$d个字符以下。</string>
+    <string name="err_plan_unavailable">规划功能暂时不可用。您仍然可以直接构建应用。</string>
 </resources>

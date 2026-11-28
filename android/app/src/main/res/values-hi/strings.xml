@@ -530,4 +530,13 @@
     <string name="visits_card_week">7 दिनों में विज़िट: %1$d</string>
     <string name="visits_summary">विज़िट: आज %1$d, 7 दिनों में %2$d, कुल %3$d</string>
     <string name="visits_hint">%1$s से गिनती। बॉट नहीं गिने जाते, और यहाँ से अपना ऐप खोलने पर आपकी अपनी विज़िट भी नहीं।</string>
+
+    <!-- Server error texts added 2026-11-28 (machine translated, needs native review) -->
+    <string name="err_fair_use_daily">आपने आज की उचित उपयोग की सीमा पहुंच गई है। कल फिर से प्रयास करें।</string>
+    <string name="err_fair_use_tweaks">आपने इस प्रोजेक्ट पर %1$d परिवर्तनों की उचित उपयोग की सीमा पहुंच गई है। बनाना जारी रखने के लिए एक नई प्रोजेक्ट शुरू करें।</string>
+    <string name="err_offline">VibeBuild तक पहुंचा नहीं जा सका। अपने इंटरनेट कनेक्शन की जांच करें और फिर से प्रयास करें।</string>
+    <string name="err_build_timeout">यह बहुत लंबा समय ले रहा है। एक सरल विचार आजमाएं या थोड़ी देर में फिर से प्रयास करें।</string>
+    <string name="err_server_error">हमारी ओर से कुछ गलत हुआ। कृपया थोड़ी देर में फिर से प्रयास करें।</string>
+    <string name="err_prompt_too_long">आपका विवरण बहुत लंबा है। कृपया इसे %1$d वर्णों के अंतर्गत रखें।</string>
+    <string name="err_plan_unavailable">योजना अस्थायी रूप से अनुपलब्ध है। आप अपने ऐप को सीधे भी बना सकते हैं।</string>
 </resources>

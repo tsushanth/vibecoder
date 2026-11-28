@@ -21,9 +21,12 @@ import { OpenRouterClient } from './lib/llm.js';
 import { generateApp } from './lib/generate.js';
 import { fullChecks } from './lib/browsercheck.js';
 import { readProject, writeFiles } from './lib/files.js';
-import { makeOutcomeLogger } from './lib/outcome.js';
+import { makeOutcomeLogger, outcomeMeta } from './lib/outcome.js';
 import { scrubSecrets } from './lib/scrub.js';
 import { loadVibeSdk, injectSdk, withVibeRules } from './lib/vibe.js';
+import { applyLocaleRules, localeRulesEnabled } from './lib/localeRules.js';
+import { localeRepair } from './lib/localeChecks.js';
+import { appLabel, applyAppName, packageIdFor } from './lib/appname.js';
 import { scanGenerated, allowedHostsFor, userMessageForCause } from './lib/scan.js';
 import { requireSecret } from './lib/requireSecret.js';
 import { reportFailure, installCrashHandlers } from './lib/failureReporter.js';
@@ -80,14 +83,18 @@ async function runDirect({ kind, prompt, projectDir, projectId }) {
     }
     // credentials pasted into a prompt must never reach a model provider or be copied into the app
     const { text: safePrompt, count: scrubbed } = scrubSecrets(prompt);
-    const r = await generateApp({ prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: withVibeRules(CLAUDE_MD, VIBE_ON), check: (files) => fullChecks(files, { vibe: VIBE_ON }), scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
-    if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed };
+    // Locale rules and checks for non-English builds: a percentage rollout (LOCALE_RULES_PERCENT, default 0 = off), grouped by project id.
+    const localeOn = localeRulesEnabled({ key: projectId });
+    const localeCtx = { prompt: safePrompt };
+    const localeChecked = localeOn && kind === 'generate'; // the checks nag about a whole app, so they run on new builds, not on a one-line tweak of an older app
+    const r = await generateApp({ prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: applyLocaleRules(withVibeRules(CLAUDE_MD, VIBE_ON), localeOn), check: (files) => fullChecks(files, { vibe: VIBE_ON, ...(localeChecked ? { locale: localeCtx } : {}) }), repair: localeChecked ? (files) => localeRepair(files, localeCtx) : null, scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
+    if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed, locale: localeOn };
     writeFiles(projectDir, injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON }));
-    return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed };
+    return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, locale: localeOn };
 }
 
 // One outcome line per build, logged exactly once on every exit path (including the silent error paths).
-function makeOutcome(requestId, kind, direct) {
+function makeOutcome(requestId, kind, direct, { projectId, prompt } = {}) {
     const t0 = Date.now();
     const ctx = { run: null, delivered: false, done: false };
     ctx.finish = () => {
@@ -101,7 +108,7 @@ function makeOutcome(requestId, kind, direct) {
         else if (r?.error === 'Timeout') result = 'timeout';
         else if (r && !r.success) result = 'cli_no_app';
         else result = 'provider_error';
-        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, latencyMs: Date.now() - t0 });
+        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, ...outcomeMeta({ direct, projectId, prompt, run: r }), latencyMs: Date.now() - t0 });
     };
     return ctx;
 }
@@ -494,7 +501,7 @@ app.post('/generate', authMiddleware, async (req, res) => {
     const releaseSlot = slots.acquire();
     const startTime = Date.now();
     const requestId = `app-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
-    const outcome = makeOutcome(requestId, 'generate', direct);
+    const outcome = makeOutcome(requestId, 'generate', direct, { projectId, prompt });
     let projectDir = null;
 
     // Fire-and-forget mode — respond immediately, POST result to callbackUrl when done
@@ -635,7 +642,7 @@ app.post('/customize', authMiddleware, async (req, res) => {
     const releaseSlot = slots.acquire();
     const startTime = Date.now();
     const requestId = `cust-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
-    const outcome = makeOutcome(requestId, 'customize', direct);
+    const outcome = makeOutcome(requestId, 'customize', direct, { projectId: req.body.projectId, prompt: customizeDescription });
     let projectDir = null;
 
     const isSSE = stream === true;
@@ -821,7 +828,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
     const releaseSlot = slots.acquire();
     const startTime = Date.now();
     const requestId = `tweak-${(projectId || 'x').substring(0, 8)}-${Date.now()}`;
-    const outcome = makeOutcome(requestId, 'tweak', direct);
+    const outcome = makeOutcome(requestId, 'tweak', direct, { projectId, prompt: tweakDescription });
     let projectDir = null;
 
     const isSSE = stream === true;
@@ -977,15 +984,7 @@ app.delete('/repo/:repoName', authMiddleware, async (req, res) => {
 // POST /build-apk
 // ============================================
 
-function deriveAppName(rawName) {
-    let name = rawName.trim()
-        .replace(/^(build|create|make|design|develop)\s+(a|an|the|me\s+a|me\s+an)?\s*/i, '')
-        .replace(/\s+(with|that|where|which|for|using|featuring|including)\s+.*/i, '');
-    name = name.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ').substring(0, 30).trim();
-    if (!name || name.length < 2) name = 'My App';
-    return name.replace(/[<>&"']/g, '');
-}
-
+// The launcher label and package id come from lib/appname.js (Unicode-safe, no English-only heuristics).
 const WORKER_DIR = path.dirname(new URL(import.meta.url).pathname);
 const APK_TEMPLATE_DIR = process.env.APK_TEMPLATE_DIR || path.join(WORKER_DIR, 'apk-template');
 const APK_TEMPLATE_DIR_CAPACITOR = process.env.APK_TEMPLATE_DIR_CAPACITOR || path.join(WORKER_DIR, 'apk-template-capacitor');
@@ -1023,14 +1022,13 @@ app.post('/build-apk', authMiddleware, async (req, res) => {
         }
 
         const stringsPath = path.join(tmpDir, 'app', 'src', 'main', 'res', 'values', 'strings.xml');
-        const cleanAppName = deriveAppName(appName);
-        let stringsXml = fs.readFileSync(stringsPath, 'utf-8').replace('VibeBuild App', cleanAppName);
+        const cleanAppName = appLabel(appName);
+        let stringsXml = applyAppName(fs.readFileSync(stringsPath, 'utf-8'), cleanAppName);
         if (host !== undefined && !capacitor) stringsXml = applyApkHost(stringsXml, host);
         fs.writeFileSync(stringsPath, stringsXml);
 
         const appGradle = path.join(tmpDir, 'app', 'build.gradle.kts');
-        const appIdSuffix = 'a' + (projectId || 'app').replace(/[^a-zA-Z0-9]/g, '').substring(0, 20).toLowerCase();
-        fs.writeFileSync(appGradle, fs.readFileSync(appGradle, 'utf-8').replace('applicationId = "com.vibebuild.export"', `applicationId = "com.vibebuild.app.${appIdSuffix}"`));
+        fs.writeFileSync(appGradle, fs.readFileSync(appGradle, 'utf-8').replace('applicationId = "com.vibebuild.export"', `applicationId = "${packageIdFor(projectId)}"`));
 
         console.log(`[${buildId}] Building APK for "${cleanAppName}"...`);
         execSync('./gradlew assembleRelease', {

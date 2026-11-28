@@ -481,4 +481,13 @@
     <string name="visits_card_week">Besök på 7 dagar: %1$d</string>
     <string name="visits_summary">Besök: %1$d i dag, %2$d på 7 dagar, %3$d totalt</string>
     <string name="visits_hint">Räknas från %1$s. Botar räknas inte, och inte heller dina egna besök när du öppnar appen härifrån.</string>
+
+    <!-- Server error texts added 2026-11-28 (machine translated, needs native review) -->
+    <string name="err_fair_use_daily">Du har nått gränsen för gratis användning idag. Försök igen imorgon.</string>
+    <string name="err_fair_use_tweaks">Du har nått gränsen för gratis användning på %1$d ändringar i det här projektet. Starta ett nytt projekt för att fortsätta bygga.</string>
+    <string name="err_offline">Kunde inte nå VibeBuild. Kontrollera din internetanslutning och försök igen.</string>
+    <string name="err_build_timeout">Det här tar för lång tid. Prova en enklare idé eller försök igen senare.</string>
+    <string name="err_server_error">Något gick fel på vår sida. Försök igen senare.</string>
+    <string name="err_prompt_too_long">Din beskrivning är för lång. Håll den under %1$d tecken.</string>
+    <string name="err_plan_unavailable">Planering är temporärt otillgängligt. Du kan fortfarande bygga din app direkt.</string>
 </resources>

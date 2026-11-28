@@ -481,4 +481,13 @@
     <string name="visits_card_week">Vizite în 7 zile: %1$d</string>
     <string name="visits_summary">Vizite: %1$d azi, %2$d în 7 zile, %3$d în total</string>
     <string name="visits_hint">Numărate din %1$s. Boții nu sunt numărați și nici vizitele tale când îți deschizi aplicația de aici.</string>
+
+    <!-- Server error texts added 2026-11-28 (machine translated, needs native review) -->
+    <string name="err_fair_use_daily">Ai atins limita de utilizare gratuita a zilei. Încearcă din nou mâine.</string>
+    <string name="err_fair_use_tweaks">Ai atins limita de utilizare gratuita de %1$d modificări în acest proiect. Pornește un proiect nou pentru a continua construcția.</string>
+    <string name="err_offline">Nu s-a putut conecta la VibeBuild. Verifică conexiunea ta la internet și încearcă din nou.</string>
+    <string name="err_build_timeout">Aceasta durează prea mult. Încearcă o idee mai simplă sau încearcă din nou peste puțin timp.</string>
+    <string name="err_server_error">Ceva a mers greșit din partea noastră. Încearcă din nou peste puțin timp.</string>
+    <string name="err_prompt_too_long">Descrierea ta este prea lungă. Ține-o sub %1$d caractere.</string>
+    <string name="err_plan_unavailable">Planificarea este temporar indisponibilă. Poți construi aplicația direct.</string>
 </resources>

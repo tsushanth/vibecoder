@@ -210,14 +210,14 @@ test('/build-apk: default and shell:legacy use the legacy template exactly as be
 
 test('/build-apk: shell:capacitor uses the capacitor template, serves the bundle from assets/public and sets the hostname', { timeout: 60000 }, async () => {
     await withServer(async ({ post }) => {
-        const r = await post({ projectId: 'proj1', bundle: storedZip({ 'index.html': '<h1>cap</h1>', 'a/b.js': '1' }), appName: 'Build a todo app', host: 'zz-live-e2e.vibebuild.cc', shell: 'capacitor' });
+        const r = await post({ projectId: 'proj1', bundle: storedZip({ 'index.html': '<h1>cap</h1>', 'a/b.js': '1' }), appName: 'Todo App', host: 'zz-live-e2e.vibebuild.cc', shell: 'capacitor' });
         assert.equal(r.status, 200, JSON.stringify(r.body));
         const s = seen(r);
         assert.equal(s.marker, 'CAPACITOR');
         assert.equal(s.pub, '<h1>cap</h1>');
         assert.equal(s.rootIndex, null);
         assert.equal(JSON.parse(s.config).server.hostname, 'zz-live-e2e.vibebuild.cc');
-        assert.match(s.strings, /Todo/); // app name applied
+        assert.match(s.strings, /<string name="app_name">Todo App<\/string>/); // app name applied as given (the backend sends the app's own title)
         assert.doesNotMatch(s.strings, /vibe_host" translatable="false">zz-live/); // not the legacy mechanism
         assert.match(s.gradle, /applicationId = "com\.vibebuild\.app\.aproj1"/);
     });

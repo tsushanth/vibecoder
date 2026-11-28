@@ -172,3 +172,20 @@ test('promotion events: names and props are allow-listed (surface from a closed 
     assert.deepEqual(cleanProps({ surface: 'banner', lang: 'zh-XX' }), { surface: 'banner' });
     assert.equal(buildRow({ event: 'promo_tap', userId: 'u1', props: { surface: 'post_build', prompt: 'my diary app' } }).props.prompt, undefined);
 });
+
+test('buildEvents: build_started carries the plan version of the recent /plan call, and none when the plan step was skipped', () => {
+    let t = 5_000_000; const out = [];
+    const be = createBuildEvents({ emit: (e, o) => out.push([e, o]), now: () => t });
+    be.planRequested('u1', 'v2'); be.planRequested('u2', 'v1'); be.planRequested('u3');
+    for (const [id, u] of [['p1', 'u1'], ['p2', 'u2'], ['p3', 'u3'], ['p4', 'u4']]) be.buildStarted({ projectId: id, userId: u, source: 'web', prompt: 'x', kind: 'new' });
+    assert.deepEqual(out.map((o) => o[1].props.plan_version), ['v2', 'v1', undefined, undefined]);
+    t += 31 * 60_000; // plan window expired
+    be.buildStarted({ projectId: 'p5', userId: 'u1', source: 'web', prompt: 'x', kind: 'new' });
+    assert.equal(out.at(-1)[1].props.plan_version, undefined);
+});
+
+test('plan_version is an allow-listed event property that accepts only v1 and v2', () => {
+    assert.ok(PROP_KEYS.includes('plan_version'));
+    assert.deepEqual(cleanProps({ plan_version: 'v2' }), { plan_version: 'v2' });
+    assert.deepEqual(cleanProps({ plan_version: 'v3; drop table' }), {});
+});

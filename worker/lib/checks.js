@@ -2,6 +2,7 @@
 import vm from 'node:vm';
 import { checkExternalDeps } from '../validators.js';
 import { vibeProblems } from './vibe.js';
+import { localeAdvisories } from './localeChecks.js';
 
 const SKIP_SCRIPT_TYPES = /type\s*=\s*["']?(module|importmap|application\/json|application\/ld\+json|text\/template|text\/x-template)/i;
 
@@ -15,7 +16,7 @@ function syntaxProblem(name, code) {
 }
 
 /** files: { 'index.html': '...', 'js/app.js': '...' }. Returns { ok, hasApp, problems }. */
-export function staticChecks(files, { vibe = false } = {}) {
+export function staticChecks(files, { vibe = false, locale = null } = {}) {
     const idx = files['index.html'];
     if (!idx || idx.trim().length <= 200) return { ok: false, hasApp: false, problems: ['no usable index.html'] };
     const problems = [];
@@ -36,5 +37,7 @@ export function staticChecks(files, { vibe = false } = {}) {
         if (e) problems.push(e);
     }
     problems.push(...vibeProblems(files, { enabled: vibe }));
-    return { ok: problems.length === 0, hasApp: true, problems };
+    // Quality advisories for non-English builds: they never fail the check, generateApp offers them to one fix pass.
+    const advisories = locale ? localeAdvisories(files, locale) : [];
+    return { ok: problems.length === 0, hasApp: true, problems, ...(advisories.length ? { advisories } : {}) };
 }

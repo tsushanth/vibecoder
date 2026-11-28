@@ -528,4 +528,13 @@
     <string name="visits_card_week">7日間の訪問数: %1$d</string>
     <string name="visits_summary">訪問数: 今日 %1$d、7日間 %2$d、合計 %3$d</string>
     <string name="visits_hint">%1$sから集計しています。ボットと、ここから自分のアプリを開いた訪問は含まれません。</string>
+
+    <!-- Server error texts added 2026-11-28 (machine translated, needs native review) -->
+    <string name="err_fair_use_daily">本日の適切な使用制限に達しました。明日もう一度試してください。</string>
+    <string name="err_fair_use_tweaks">このプロジェクトで%1$d個の変更に対する適切な使用制限に達しました。構築を続けるには新しいプロジェクトを開始してください。</string>
+    <string name="err_offline">VibeBuildに接続できません。インターネット接続を確認してもう一度試してください。</string>
+    <string name="err_build_timeout">時間がかかりすぎています。よりシンプルなアイデアを試すか、少し後でもう一度試してください。</string>
+    <string name="err_server_error">問題が発生しました。しばらく後でもう一度試してください。</string>
+    <string name="err_prompt_too_long">説明が長すぎます。%1$d文字以下に保ってください。</string>
+    <string name="err_plan_unavailable">計画は一時的に利用できません。アプリは引き続き直接構築できます。</string>
 </resources>

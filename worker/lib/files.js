@@ -23,7 +23,8 @@ export function parseFiles(text) {
         files[rel] = m[2].replace(/\r?\n$/, '').replace(/^```[a-z]*\r?\n/, '').replace(/\r?\n```\s*$/, '');
     }
     // Models sometimes finish a complete page with a stray '>' or a markdown fence instead of </file>. A final, unclosed
-    // block is accepted only for an .html file that already ends in </html>, so a reply cut off mid-file is still rejected.
+    // block is accepted only for an .html file that already ends in </html> (alone, or followed by a closing code fence and then an
+    // explanation, which models add after a fenced page), so a reply cut off mid-file is still rejected.
     const text0 = text || '';
     const open = text0.lastIndexOf('<file');
     if (open !== -1 && text0.indexOf('</file>', open) === -1) {
@@ -31,10 +32,18 @@ export function parseFiles(text) {
         if (m2) {
             const rel = m2[1].trim().replace(/^\.?\//, '');
             const body = text0.slice(open + m2[0].length);
-            const end = body.toLowerCase().lastIndexOf('</html>');
-            const tail = end === -1 ? null : body.slice(end + 7);
+            // The page ends at the first </html> that is followed only by a stray '>' / closing fence and then an explanation (or nothing).
+            // Not at the last one: an explanation can hold its own fenced snippet that ends in </html>, and the reply would be taken whole.
+            // searched with a case-insensitive pattern on the original text: lower-casing the reply changes its length for letters such as
+            // Turkish İ, which would move every index after it
+            const closing = /<\/html>/gi;
+            let end = -1;
+            for (let c = closing.exec(body); c && end === -1; c = closing.exec(body)) {
+                const tail = body.slice(c.index + 7);
+                if (/^[\s>`]*$/.test(tail) || /^[ \t]*\r?\n?[ \t]*```/.test(tail)) end = c.index;
+            }
             if (rel && !rel.split('/').includes('..') && !path.isAbsolute(rel) && !rel.includes('\0') && /\.html?$/i.test(rel) && !SKIP_NAMES.has(path.basename(rel))
-                && tail !== null && /^[\s>`]*$/.test(tail) && !(rel in files)) {
+                && end !== -1 && !(rel in files)) {
                 files[rel] = body.slice(0, end + 7).replace(/^```[a-z]*\r?\n/, '');
             }
         }

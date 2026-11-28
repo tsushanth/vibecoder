@@ -481,4 +481,13 @@
     <string name="visits_card_week">Επισκέψεις σε 7 ημέρες: %1$d</string>
     <string name="visits_summary">Επισκέψεις: %1$d σήμερα, %2$d σε 7 ημέρες, %3$d συνολικά</string>
     <string name="visits_hint">Μέτρηση από %1$s. Δεν μετρώνται τα bot ούτε οι δικές σας επισκέψεις όταν ανοίγετε την εφαρμογή σας από εδώ.</string>
+
+    <!-- Server error texts added 2026-11-28 (machine translated, needs native review) -->
+    <string name="err_fair_use_daily">Φτάσατε στο όριο δίκαιης χρήσης της ημέρας. Δοκιμάστε ξανά αύριο.</string>
+    <string name="err_fair_use_tweaks">Φτάσατε στο όριο δίκαιης χρήσης των %1$d αλλαγών σε αυτό το έργο. Ξεκινήστε ένα νέο έργο για να συνεχίσετε.</string>
+    <string name="err_offline">Δεν ήταν δυνατή η σύνδεση με VibeBuild. Ελέγξτε τη σύνδεσή σας στο Διαδίκτυο και προσπαθήστε ξανά.</string>
+    <string name="err_build_timeout">Αυτό παίρνει πολύ καιρό. Δοκιμάστε μια απλούστερη ιδέα ή δοκιμάστε ξανά σε λίγο.</string>
+    <string name="err_server_error">Κάτι πήγε στραβά απ\' την πλευρά μας. Παρακαλώ προσπαθήστε ξανά σε λίγο.</string>
+    <string name="err_prompt_too_long">Η περιγραφή σας είναι πολύ μεγάλη. Παρακαλώ κρατήστε την κάτω από %1$d χαρακτήρες.</string>
+    <string name="err_plan_unavailable">Ο σχεδιασμός είναι προσωρινά μη διαθέσιμος. Μπορείτε ακόμα να δημιουργήσετε την εφαρμογή σας απευθείας.</string>
 </resources>

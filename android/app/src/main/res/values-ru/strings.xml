@@ -528,4 +528,13 @@
     <string name="visits_card_week">Посещения за 7 дней: %1$d</string>
     <string name="visits_summary">Посещения: сегодня %1$d, за 7 дней %2$d, всего %3$d</string>
     <string name="visits_hint">Подсчёт с %1$s. Боты не учитываются, как и ваши собственные посещения, если вы открываете приложение отсюда.</string>
+
+    <!-- Server error texts added 2026-11-28 (machine translated, needs native review) -->
+    <string name="err_fair_use_daily">Вы достигли дневного лимита бесплатного использования. Попробуйте завтра.</string>
+    <string name="err_fair_use_tweaks">Вы достигли лимита бесплатного использования из %1$d изменений в этом проекте. Начните новый проект, чтобы продолжить разработку.</string>
+    <string name="err_offline">Не удалось подключиться к VibeBuild. Проверьте подключение к интернету и попробуйте снова.</string>
+    <string name="err_build_timeout">Это занимает слишком долго. Попробуйте более простую идею или попробуйте снова через минуту.</string>
+    <string name="err_server_error">Что-то пошло не так с нашей стороны. Попробуйте снова через минуту.</string>
+    <string name="err_prompt_too_long">Ваше описание слишком длинное. Ограничьте его %1$d символами.</string>
+    <string name="err_plan_unavailable">Планирование временно недоступно. Вы по-прежнему можете создавать приложение напрямую.</string>
 </resources>
