@@ -5,20 +5,27 @@ import androidx.annotation.StringRes
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.kreativekoala.vibecoder.R
-import java.io.IOException
+import java.io.InterruptedIOException
+import java.net.ConnectException
+import java.net.NoRouteToHostException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLException
 
 /**
  * The API writes its error messages in English ("Rate limit exceeded. Try again in an hour.", the fair-use limit, "Description must be
  * under 2000 characters"). Shown as they are, they were the first English text a non-English user met (pilot 2026-11-28). The API now
  * sends a short `code` with every error; this maps the code to a translated string. Servers that do not send a code yet (and the
- * messages inside streamed error events) are recognised by their known English text, and anything unknown shows a generic translated
- * message: the server's English text is never shown.
+ * messages inside streamed error events) are recognised by their known English text. A message that is not recognised is shown as the
+ * server wrote it, exactly as before this mapping existed (it can be actionable, e.g. "describe the idea without keys or outside
+ * services", or a validation message); a generic translated message is used only when there is no text at all.
  */
 object ServerErrorText {
-    enum class Kind { FAIR_USE_DAILY, FAIR_USE_TWEAKS, RATE_LIMITED, PROMPT_TOO_LONG, PROMPT_LOOKS_LIKE_CODE, PROMPT_HAS_URL, BUILD_TIMEOUT, BUILD_FAILED, PLAN_UNAVAILABLE, AUTH_REQUIRED, OFFLINE, SERVER }
+    enum class Kind { FAIR_USE_DAILY, FAIR_USE_TWEAKS, RATE_LIMITED, PROMPT_TOO_LONG, PROMPT_LOOKS_LIKE_CODE, PROMPT_HAS_URL, BUILD_TIMEOUT, BUILD_FAILED, PLAN_UNAVAILABLE, AUTH_REQUIRED, OFFLINE, STREAM_ERROR, SERVER }
 
-    /** A kind and the number its text needs, if any (a character or change limit). */
-    data class Classified(val kind: Kind, val number: Int? = null)
+    /** A kind, the number its text needs, if any (a character or change limit), and the server's own text when nothing recognised it. */
+    data class Classified(val kind: Kind, val number: Int? = null, val raw: String? = null)
+
+    private const val MAX_RAW = 300
 
     private val gson = Gson()
     private val numberInText = Regex("""(\d{2,6})""")
@@ -36,6 +43,7 @@ object ServerErrorText {
         Kind.PLAN_UNAVAILABLE -> R.string.err_plan_unavailable
         Kind.AUTH_REQUIRED -> R.string.err_sign_in_generate
         Kind.OFFLINE -> R.string.err_offline
+        Kind.STREAM_ERROR -> R.string.err_stream_error
         Kind.SERVER -> R.string.err_server_error
     }
 
@@ -70,20 +78,22 @@ object ServerErrorText {
     }
 
     /**
-     * Which text an error needs. Order: the API's code, then the known English message, then the HTTP status; unknown means
-     * [Kind.SERVER], never "show the server's words".
+     * Which text an error needs. Order: the API's code, then the known English message, then the HTTP status. When none of them
+     * says what the error is, the kind is [Kind.SERVER] and [Classified.raw] carries the server's text (if it sent any).
      */
     fun classify(status: Int?, code: String?, message: String?, scope: String? = null, limit: Int? = null): Classified {
-        val kind = code?.takeIf { it.isNotBlank() }?.let { byCode(it, scope) }
+        val known = code?.takeIf { it.isNotBlank() }?.let { byCode(it, scope) }
             ?: message?.takeIf { it.isNotBlank() }?.let { byMessage(it) }
-            ?: when (status) {
-                429 -> Kind.RATE_LIMITED
-                408, 504 -> Kind.BUILD_TIMEOUT
-                401 -> Kind.AUTH_REQUIRED
-                else -> Kind.SERVER
-            }
+        val kind = known ?: when (status) {
+            429 -> Kind.RATE_LIMITED
+            408, 504 -> Kind.BUILD_TIMEOUT
+            401 -> Kind.AUTH_REQUIRED
+            else -> Kind.SERVER
+        }
+        // nothing recognised the error: keep the server's own words rather than a generic "went wrong on our side"
+        val raw = if (known == null && kind == Kind.SERVER) message?.trim()?.takeIf { it.isNotEmpty() }?.take(MAX_RAW) else null
         val number = limit ?: if (kind == Kind.PROMPT_TOO_LONG || kind == Kind.FAIR_USE_TWEAKS) message?.let { numberInText.find(it)?.value?.toIntOrNull() } else null
-        return Classified(kind, if (kind == Kind.PROMPT_TOO_LONG) number ?: 2000 else number)
+        return Classified(kind, if (kind == Kind.PROMPT_TOO_LONG) number ?: 2000 else number, raw)
     }
 
     private fun parse(body: String): JsonObject? = try { gson.fromJson(body, JsonObject::class.java) } catch (_: Exception) { null }
@@ -97,7 +107,8 @@ object ServerErrorText {
     }
 
     fun text(context: Context, c: Classified): String =
-        if (c.number != null && (c.kind == Kind.PROMPT_TOO_LONG || c.kind == Kind.FAIR_USE_TWEAKS)) context.appString(resFor(c.kind), c.number)
+        if (c.raw != null) c.raw
+        else if (c.number != null && (c.kind == Kind.PROMPT_TOO_LONG || c.kind == Kind.FAIR_USE_TWEAKS)) context.appString(resFor(c.kind), c.number)
         else if (c.kind == Kind.FAIR_USE_TWEAKS) context.appString(R.string.err_fair_use_daily)
         else context.appString(resFor(c.kind))
 
@@ -107,7 +118,16 @@ object ServerErrorText {
     /** Text for the message of a streamed error event or a progress failure (English text from our own server). */
     fun fromMessage(context: Context, message: String?, code: String? = null): String = text(context, classify(null, code, message))
 
-    /** Network failures (no connection, DNS, timeouts, TLS) are "offline"; anything else is a generic failure, never the exception text. */
-    fun fromException(context: Context, e: Throwable): String =
-        context.appString(if (e is IOException) R.string.err_offline else R.string.err_stream_error)
+    /**
+     * What a failed request or stream read means. Only connectivity problems (no host, no route, refused, TLS) are "offline"; a timeout
+     * is a timeout (a long build stream can run out of read time while the phone is online); any other I/O or unexpected failure is a
+     * plain stream error, never "check your internet" and never the exception text.
+     */
+    fun kindForException(e: Throwable): Kind = when (e) {
+        is InterruptedIOException -> Kind.BUILD_TIMEOUT // includes SocketTimeoutException
+        is UnknownHostException, is ConnectException, is NoRouteToHostException, is SSLException -> Kind.OFFLINE
+        else -> Kind.STREAM_ERROR
+    }
+
+    fun fromException(context: Context, e: Throwable): String = context.appString(resFor(kindForException(e)))
 }

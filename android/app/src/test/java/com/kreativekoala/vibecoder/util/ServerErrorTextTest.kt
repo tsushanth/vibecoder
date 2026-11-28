@@ -53,6 +53,31 @@ class ServerErrorTextTest {
         assertEquals(Kind.SERVER, ServerErrorText.classify(null, "a_code_we_do_not_know", "Some English text").kind)
     }
 
+    // review of PR 172: an unknown message keeps its text (the old behaviour) instead of "something went wrong on our side"
+    @Test fun anUnknownMessageKeepsTheServersText() {
+        val scan = "We could not finish this app safely: the code that was generated tried to include a secret key or contact an outside service. Please try again, and describe the idea so it works on its own without keys or outside services."
+        assertEquals(scan, ServerErrorText.classify(null, null, scan).raw)
+        assertEquals(scan, http(500, "{\"error\":\"$scan\"}").raw)
+        assertEquals("userId is required", http(400, """{"error":"userId is required"}""").raw)
+        assertEquals("Some English text", ServerErrorText.classify(null, "a_code_we_do_not_know", "Some English text").raw)
+        assertEquals(300, ServerErrorText.classify(null, null, "x".repeat(900)).raw?.length)
+    }
+
+    @Test fun recognisedErrorsAndEmptyBodiesHaveNoRawText() {
+        assertNull(http(429, """{"error":"Rate limit exceeded. Try again in an hour."}""").raw)
+        assertNull(http(500, """{"error":"x","code":"server_error"}""").raw)
+        for (body in listOf("", "<html>oops</html>", "{}", "not json")) assertNull(http(500, body).raw)
+    }
+
+    @Test fun onlyConnectivityFailuresAreOffline() {
+        assertEquals(Kind.OFFLINE, ServerErrorText.kindForException(java.net.UnknownHostException("host")))
+        assertEquals(Kind.OFFLINE, ServerErrorText.kindForException(java.net.ConnectException("refused")))
+        assertEquals(Kind.OFFLINE, ServerErrorText.kindForException(javax.net.ssl.SSLHandshakeException("tls")))
+        assertEquals(Kind.BUILD_TIMEOUT, ServerErrorText.kindForException(java.net.SocketTimeoutException("timeout")))
+        assertEquals(Kind.STREAM_ERROR, ServerErrorText.kindForException(java.io.IOException("unexpected end of stream")))
+        assertEquals(Kind.STREAM_ERROR, ServerErrorText.kindForException(IllegalStateException("closed")))
+    }
+
     @Test fun everyKindHasItsOwnStringAndTheKnownOnesReuseTheExistingTranslations() {
         val ids = Kind.values().map { ServerErrorText.resFor(it) }
         assertEquals(ids.size, ids.toSet().size)
