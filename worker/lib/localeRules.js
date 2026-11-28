@@ -21,7 +21,15 @@ Applies when the app sends an order, booking or message to its OWNER by WhatsApp
 };
 
 /** Replaces text inside the base rules. Each entry: { find: RegExp, with: string, name }. A replacement that finds nothing is a bug (tests). */
-export const REPLACEMENTS = [];
+export const REPLACEMENTS = [
+    { name: 'leaderboard section', find: /## Leaderboard Integration \(REQUIRED for games\)[\s\S]*?(?=\n## |$)/, with: `## Scores (local by default)
+Scores stay on the device. When a game ends, show the final score, the best score and a short local top list kept in localStorage.
+- Make NO network request for scores and never send a name or user id anywhere; do not read userName or userId from the page address.
+- An online leaderboard is opt-in and only when the request explicitly asks for one: an unchecked checkbox, labelled in the app's language, with one line saying the nickname and score are sent to a third-party service; call it only after the player checks it, send only the nickname the player typed, the score and the time, and keep working offline.
+- If the game has no score (pure puzzle), keep the best time locally.
+` },
+    { name: 'offline line', find: / \(except the leaderboard fetch below\)/, with: '' },
+];
 
 const toPercent = (v) => {
     const n = typeof v === 'number' ? v : parseFloat(String(v ?? '').trim());
