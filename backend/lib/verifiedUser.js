@@ -52,7 +52,8 @@ export async function lookupUser(req, client = defaultClient, env = process.env)
         const { data, error } = await client.auth.getUser(m[1]);
         if (error) {
             const status = Number(error.status);
-            const down = error.name === 'AuthRetryableFetchError' || status === 0 || status >= 500;
+            // 429 (rate limited) and 408 are the sign-in service saying "not now", not "this token is bad": retryable, never a 401.
+            const down = error.name === 'AuthRetryableFetchError' || status === 0 || status >= 500 || status === 429 || status === 408;
             return { state: down ? 'unavailable' : 'invalid' };
         }
         const user = data?.user;

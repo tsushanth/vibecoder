@@ -32,7 +32,7 @@ Header `x-internal-auth: v2.<unix seconds>.<nonce>.<hex HMAC-SHA256(key, "v2.<un
 
 - Constant-time compare. Valid for 5 minutes. Bound to the user id, so a captured header cannot be reused for another user.
   Each nonce is accepted once per process: replaying a captured header is refused.
-- The key is NOT `WORKER_SECRET` (that value is handed to the build worker in every callback). It is `INTERNAL_AUTH_KEY` when set (32 or
+- The key is NOT `WORKER_SECRET` (a secret shared with other services). It is `INTERNAL_AUTH_KEY` when set (32 or
   more characters; only needed by a second process that must sign) and otherwise a random key made by the API process at first use, which
   never leaves it. The Telegram bot runs in that process and needs nothing configured.
 - Fails closed: an unusable key validates nothing and signs nothing.
@@ -83,7 +83,7 @@ Callers:
   `[generate-auth] mode=report class=no_token would_block=true platform=android version=2.7.3 count_since_last_log=12`
   (`flyctl logs -a vibecoder-api | grep generate-auth`).
 - No user ids, tokens or prompts are stored or logged. Platform and version are client-supplied labels (version is validated as digits and dots and capped at 40 distinct values, then `other`), so treat them as claims, useful for rollout decisions but not proof.
-- `token_invalid` also counts a Supabase auth lookup failure (the shared helper returns null on errors). In enforce mode an auth outage therefore refuses builds (fail closed).
+- A sign-in lookup that cannot be answered (network, 5xx, 429, 408) is `auth_unavailable`, not `token_invalid`: in enforce mode it answers 503 with `Retry-After`, never "sign in again".
 
 ## Rollout plan
 

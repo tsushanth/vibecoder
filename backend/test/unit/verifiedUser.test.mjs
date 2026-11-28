@@ -46,6 +46,8 @@ test('lookupUser tells "not signed in" from "refused" from "could not ask"', asy
     assert.equal((await lookupUser(req('Bearer t'), client(async () => ({ data: { user: null }, error: { status: 503, message: 'down' } })))).state, 'unavailable');
     assert.equal((await lookupUser(req('Bearer t'), client(async () => ({ data: { user: null }, error: { name: 'AuthRetryableFetchError', status: 0 } })))).state, 'unavailable');
     assert.equal((await lookupUser(req('Bearer t'), client(async () => { throw new Error('network'); }))).state, 'unavailable');
+    for (const status of [429, 408]) assert.equal((await lookupUser(req('Bearer t'), client(async () => ({ data: { user: null }, error: { status, message: 'slow down' } })))).state, 'unavailable', String(status));
+    assert.equal((await lookupUser(req('Bearer t'), client(async () => ({ data: { user: null }, error: { status: 403, message: 'forbidden' } })))).state, 'invalid');
     assert.equal((await lookupUser(req('Bearer t'), client(async () => ({ data: { user: { id: 'u' } }, error: null })))).state, 'ok');
 });
 
