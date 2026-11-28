@@ -226,7 +226,7 @@ test('global budget (enforce): bookings stop at the ceiling for everyone, and a 
 test('a refused dispatch (worker 500) releases the daily reservation, the hourly slot and the budget', async () => {
     process.env.VIBEBUILD_BUDGET_MODE = 'enforce'; process.env.VIBEBUILD_DAILY_BUDGET_USD = '0.10'; process.env.COST_USER_GENERATE_PER_HOUR = '1';
     const u = uid();
-    workerStatus = 500;
+    workerStatus = 503;
     await gen(u);
     assert.equal(usage.filter((r) => r.user_id === u).length, 0);
     workerStatus = 200;
@@ -394,7 +394,7 @@ test('a header signed with another key (for example the worker secret) is refuse
 test('retry: a worker refusal releases the booking and the slot; a retry has its own daily cap', async () => {
     process.env.GENERATE_AUTH_MODE = 'enforce'; process.env.VIBEBUILD_BUDGET_MODE = 'enforce'; process.env.VIBEBUILD_DAILY_BUDGET_USD = '0.10';
     const u = uid(); projectOwner = u;
-    workerStatus = 500;
+    workerStatus = 503;
     assert.equal((await post('/p-fail/retry', { userId: u }, bearer(u))).status, 200);
     await new Promise((r) => setTimeout(r, 250));             // the dispatch continues after the answer
     workerStatus = 200;
@@ -409,7 +409,7 @@ test('retry: a worker refusal releases the booking and the slot; a retry has its
 test('tweak: a worker that refuses before starting releases the booking', async () => {
     process.env.GENERATE_AUTH_MODE = 'enforce'; process.env.VIBEBUILD_BUDGET_MODE = 'enforce'; process.env.VIBEBUILD_DAILY_BUDGET_USD = '0.05';
     const u = uid(); projectOwner = u;
-    workerStatus = 500;
+    workerStatus = 503;
     await post('/p-ok/tweak', { userId: u, tweakDescription: 'make it blue' }, bearer(u));
     workerStatus = 200;
     const again = await post('/p-ok/tweak', { userId: u, tweakDescription: 'make it blue' }, bearer(u));
@@ -633,4 +633,44 @@ test('a Supabase rate limit (429) on the sign-in lookup is a retryable 503, not 
     process.env.GENERATE_AUTH_MODE = 'enforce';
     const r = await gen('u1', { authorization: 'Bearer rate-u1' });
     assert.equal(r.status, 503); assert.equal(r.json.code, 'auth_unavailable'); assert.equal(r.headers.get('retry-after'), '5');
+});
+
+// ---------- round 4 ----------
+
+test('S4: a worker 502/504/500 (a gateway timeout or a crash may mean the job is running) is NOT refunded; a 503, 429 or 4xx refusal is', async () => {
+    process.env.VIBEBUILD_BUDGET_MODE = 'enforce'; process.env.VIBEBUILD_DAILY_BUDGET_USD = '0.10'; process.env.COST_USER_GENERATE_PER_HOUR = '100';
+    for (const status of [504, 502, 500]) {
+        costGuard.reset(); usage.length = 0;
+        const u = uid(); workerStatus = status;
+        await gen(u, {}, { stream: true });                       // plain dispatch (no retry), worker answers with the status
+        workerStatus = 200;
+        assert.equal((await gen(uid(), {}, { stream: true })).status, 429, `${status} must keep its booking`);
+    }
+    for (const status of [503, 429, 400]) {
+        costGuard.reset(); usage.length = 0;
+        const u = uid(); workerStatus = status;
+        await gen(u, {}, { stream: true });
+        workerStatus = 200;
+        assert.equal((await gen(uid(), {}, { stream: true })).status, 200, `${status} is a refusal and is refunded`);
+    }
+});
+
+test('S3: anonymous Telegram chats cannot exhaust the pool linked Telegram users build from', async () => {
+    process.env.VIBEBUILD_BUDGET_MODE = 'enforce'; process.env.VIBEBUILD_DAILY_BUDGET_USD = '1'; process.env.COST_BOT_ANON_SHARE = '0.2'; process.env.COST_BOT_SHARE = '0.3';
+    const sign = (id) => ({ 'x-internal-auth': signInternalAuth(internalKey(), id) });
+    const anon = []; for (let i = 0; i < 6; i++) { const id = uid('tg_'); anon.push((await gen(id, sign(id))).status); }
+    assert.equal(anon.filter((x) => x === 200).length, 2);        // 20% of 1 USD at 0.10
+    const linked = []; for (let i = 0; i < 5; i++) { const id = uid('acct'); linked.push((await gen(id, sign(id))).status); }
+    assert.equal(linked.filter((x) => x === 200).length, 3);      // the linked pool (30%) is untouched by the anonymous chats
+    delete process.env.COST_BOT_ANON_SHARE; delete process.env.COST_BOT_SHARE;
+});
+
+test('S6: revert has a per-person window, an address window and a small booking', async () => {
+    process.env.GENERATE_AUTH_MODE = 'enforce'; process.env.COST_USER_REVERT_PER_HOUR = '2'; process.env.COST_IP_LOOKUP_PER_HOUR = '1000';
+    const u = uid(); projectOwner = u;
+    const out = [];
+    for (let i = 0; i < 4; i++) out.push((await post('/p-ok/revert/abcdef1', { userId: u }, { ...bearer(u), 'x-forwarded-for': `203.0.113.${160 + i}` })).status);
+    assert.equal(out.filter((x) => x === 429).length, 2);
+    process.env.VIBEBUILD_BUDGET_MODE = 'enforce'; process.env.VIBEBUILD_DAILY_BUDGET_USD = '0'; costGuard.reset();
+    assert.equal((await post('/p-ok/revert/abcdef1', { userId: u }, bearer(u))).status, 429);   // booked: a zero budget refuses it
 });

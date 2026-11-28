@@ -411,3 +411,60 @@ test('RPC TIMEOUT: a budget call that never answers is a refusal in enforce mode
     assert.equal((await report.book('generate')).ok, true);
     await assert.doesNotReject((async () => { const ok = new MemorySpendStore(); const g = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: 'enforce' }, store: ok, now: c.now, log: () => {}, report: () => {} }); const b = await g.book('generate'); await b.release(); })());
 });
+
+// ---------- round 4 ----------
+
+test('LATE BOOKING: a booking the database commits after the 2.5 s timeout is released when the answer arrives (counted); one that cannot be released is counted as leaked', async () => {
+    const calls = [];
+    const slow = { rpc: (fn, args) => { calls.push(fn); return new Promise((resolve) => setTimeout(() => resolve({ data: fn === 'vibebuild_spend_book' ? { ok: true, booked: 100000 } : null, error: null }), 80)); } };
+    const store = createSupabaseSpendStore(slow, { timeoutMs: 20 });
+    await assert.rejects(store.book('2026-11-28', 100000, 1e7, 'generate', 'new', 6.5e6), /timed out/);
+    await new Promise((r) => setTimeout(r, 300));
+    assert.deepEqual(calls, ['vibebuild_spend_book', 'vibebuild_spend_release']);   // the late booking was given back
+    assert.equal(store.late.released, 1); assert.equal(store.late.leaked, 0);
+    const broken = { rpc: (fn) => new Promise((resolve) => setTimeout(() => resolve(fn === 'vibebuild_spend_book' ? { data: { ok: true, booked: 1 }, error: null } : { data: null, error: { code: 'XX000' } }), 60)) };
+    const lines = [];
+    const s2 = createSupabaseSpendStore(broken, { timeoutMs: 20, log: (m) => lines.push(m) });
+    await assert.rejects(s2.book('2026-11-28', 100000, 1e7, 'generate'), /timed out/);
+    await new Promise((r) => setTimeout(r, 300));
+    assert.equal(s2.late.leaked, 1); assert.match(lines[0], /leaked 100000/);
+});
+
+test('TOKENLESS TALLY: report mode shows, per route and app version, how many calls arrive proved and how many with nothing', () => {
+    const lines = []; const c = clock();
+    const g = createCostGuard({ env: { COST_GUARD_MODE: 'report' }, store: new MemorySpendStore(), now: c.now, log: (l) => lines.push(l), report: () => {} });
+    const r = (ip, v) => ({ ip, headers: v ? { 'x-app-version': v } : {} });
+    g.precheck('generate', { req: r('1.1.1.1', '2.7.5'), userId: 'u1' });
+    g.precheck('generate', { req: r('1.1.1.2', '2.7.5'), userId: null });
+    g.precheck('generate', { req: r('1.1.1.3'), userId: null });
+    return g.snapshot().then((s) => {
+        const row = (v) => s.callers.find((x) => x.kind === 'generate' && x.version === v);
+        assert.deepEqual([row('2.7.5').proved, row('2.7.5').tokenless, row('none').tokenless], [1, 1, 1]);
+        const line = lines.find((l) => /callers kind=generate app_version=2.7.5/.test(l));
+        assert.match(line, /proved=1 tokenless=0/);
+        assert.doesNotMatch(lines.join('\n'), /1\.1\.1\./);
+    });
+});
+
+test('the tokenless baseline is configurable on its own (COST_UNPROVED_<KIND>_PER_HOUR) and defaults to the per-person numbers', () => {
+    const a = mk({ COST_UNPROVED_GENERATE_PER_HOUR: '2', COST_IP_LOOKUP_PER_HOUR: '1000', COST_IP_BUILDS_PER_HOUR: '1000' }).g;
+    const hit = (g) => g.precheck('generate', { req: req('9.8.7.6'), userId: null }).ok;
+    assert.deepEqual([hit(a), hit(a), hit(a)], [true, true, false]);
+    const d = mk({ COST_IP_LOOKUP_PER_HOUR: '1000', COST_IP_BUILDS_PER_HOUR: '1000', COST_IP_DAILY_SHARE: '0.5' }).g;
+    let n = 0; for (let i = 0; i < 100; i++) if (hit(d)) n += 1;
+    assert.equal(n, 30);                                   // unchanged default
+    assert.equal(costConfig({}).ip.lookupHourly, 300);      // S7: the lookup window default is unchanged and is COST_IP_LOOKUP_PER_HOUR
+    assert.equal(costConfig({ COST_IP_LOOKUP_PER_HOUR: '1200' }).ip.lookupHourly, 1200);
+});
+
+test('S3: anonymous bot chats have a pool of their own (COST_BOT_ANON_SHARE), separate from linked Telegram users (COST_BOT_SHARE)', async () => {
+    const { g } = mk({ VIBEBUILD_BUDGET_MODE: 'enforce', VIBEBUILD_DAILY_BUDGET_USD: '10', COST_BOT_ANON_SHARE: '0.05', COST_BOT_SHARE: '0.15' });
+    let anon = 0; for (let i = 0; i < 40; i++) if ((await g.book('generate', { internal: true, anonymousBot: true })).ok) anon += 1;
+    let linked = 0; for (let i = 0; i < 40; i++) if ((await g.book('generate', { internal: true })).ok) linked += 1;
+    assert.deepEqual([anon, linked], [5, 15]);
+});
+
+test('S6: revert is a priced, identity route with its own windows', () => {
+    const c = costConfig({});
+    assert.equal(c.prices.revert, toMicro(0.01)); assert.equal(c.userHourly.revert, 20);
+});

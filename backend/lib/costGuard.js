@@ -12,8 +12,11 @@
 //
 // One person or one address must not be able to burn the whole day for everybody, so the ceiling is partitioned:
 //   - per address: a share of the ceiling per UTC day (COST_IP_DAILY_SHARE, default 15%) counted in booked dollars;
-//   - accounts that are not yet "established" (created less than COST_ESTABLISHED_DAYS ago, or anonymous sign-ins) and our own bots
-//     can book only up to (1 - COST_ESTABLISHED_RESERVE) of the ceiling (default 65%); the rest is kept for established accounts.
+//   - the day's ceiling is split into POOL CAPS, not reservations: established accounts may book up to 80% of it, new accounts (created less
+//     than COST_ESTABLISHED_DAYS ago, or anonymous sign-ins) up to 65%, anonymous Telegram chats up to 5% and linked Telegram users up to 15%.
+//     The pool caps add up to more than 100% on purpose; the total ceiling is enforced on top of them. What a pool cap guarantees is that no
+//     single group can book more than its cap, so the others are always left at least (ceiling - that cap); it does not set aside money
+//     for a group that has not shown up yet.
 //
 // Modes (read on every request):
 //   COST_GUARD_MODE       off | report | enforce  the per-ADDRESS windows. Default REPORT: counts what it would refuse, refuses nothing.
@@ -34,7 +37,7 @@ export const HARD_CEILING_USD = 10;                 // most the product books pe
 export const USD_MICRO = 1_000_000;
 export const toMicro = (usd) => Math.round(usd * USD_MICRO);
 /** List prices booked per call, in USD: the worst case (the direct generator costs about 0.01 a build; a Sonnet-class model about 0.10). The environment can only raise them. */
-export const PRICE_FLOOR_USD = Object.freeze({ generate: 0.10, retry: 0.10, tweak: 0.05, plan: 0.004, ideas: 0.004 });
+export const PRICE_FLOOR_USD = Object.freeze({ generate: 0.10, retry: 0.10, tweak: 0.05, revert: 0.01, plan: 0.004, ideas: 0.004 });
 export const BUDGETED = Object.freeze(Object.keys(PRICE_FLOOR_USD));
 
 const MODES = ['off', 'report', 'enforce'];
@@ -43,15 +46,16 @@ const KILL_OFF_WORDS = new Set(['', '0', 'false', 'off', 'no']);
 const WINDOW_MS = 60 * 60 * 1000;
 
 // Which IP bucket a kind belongs to, and the per-person hourly cap of each kind (before env clamping).
-const GROUP = { generate: 'build', retry: 'build', tweak: 'build', plan: 'llm', ideas: 'ideas', apk: 'heavy', save: 'heavy', fork: 'heavy', read: 'read', preview: 'heavy', register: 'register' };
-const USER_HOURLY = { generate: 30, retry: 30, tweak: 60, plan: 20, apk: 20, save: 60, fork: 30 }; // ideas: IP only
+const GROUP = { generate: 'build', retry: 'build', tweak: 'build', plan: 'llm', ideas: 'ideas', apk: 'heavy', revert: 'heavy', save: 'heavy', fork: 'heavy', read: 'read', preview: 'heavy', register: 'register' };
+const USER_HOURLY = { generate: 30, retry: 30, tweak: 60, plan: 20, apk: 20, revert: 20, save: 60, fork: 30 }; // ideas: IP only
 export const KINDS = Object.freeze(Object.keys(GROUP));
 // The kill switch stops what SPENDS: model calls and build-server work. Viewing apps (read), sign-up (register) and viewing a preview
 // keep working while it is on, so an emergency spend stop never takes the product down.
 //   generate  POST /api/projects/generate        plan   POST /api/projects/plan        ideas  POST /api/projects/suggest-ideas
 //   retry     POST /api/projects/:id/retry       tweak  POST /api/projects/:id/tweak   fork   POST /api/projects/:id/fork
 //   apk       POST /api/projects/:id/export-apk  save   POST /api/projects/save        preview POST /api/deploy/preview (upload)
-export const KILLABLE = Object.freeze(new Set(['generate', 'retry', 'tweak', 'plan', 'ideas', 'apk', 'save', 'fork', 'preview']));
+//   revert    POST /api/projects/:id/revert/:sha
+export const KILLABLE = Object.freeze(new Set(['generate', 'retry', 'tweak', 'plan', 'ideas', 'apk', 'revert', 'save', 'fork', 'preview']));
 
 const warned = new Set();
 let warnLog = (m) => console.warn(m);
@@ -99,13 +103,13 @@ export function costConfig(env = process.env) {
         ceilingUsd,
         prices,
         alertFraction: 0.8,
-        // Pools of the day's ceiling (each is a cap on that pool's own bookings; the ceiling still caps the total):
-        //   established accounts may book up to (1 - newReserve) of it, so new users always keep their own minimum;
-        //   new accounts up to (1 - reserveShare), so established accounts always keep theirs;
-        //   our own bots (Telegram) up to botShare, a pool of their own that neither group can use up and that cannot use up theirs.
+        // Pool CAPS inside the day's ceiling (not reservations; the ceiling still caps the total, and the caps add up to more than 100%):
+        //   established accounts book up to (1 - newReserve) of it, new accounts up to (1 - reserveShare), anonymous Telegram chats up to
+        //   botAnonShare and linked Telegram users up to botShare. A pool that is full cannot take from the others' own caps.
         reserveShare: usdOf(env.COST_ESTABLISHED_RESERVE, 0.35, 0, 0.8),
         newReserve: usdOf(env.COST_NEW_RESERVE, 0.20, 0, 0.5),
-        botShare: usdOf(env.COST_BOT_SHARE, 0.15, 0, 0.5),
+        botShare: usdOf(env.COST_BOT_SHARE, 0.15, 0, 0.5),            // linked Telegram users (builds as their own account, proved by the bot's signature)
+        botAnonShare: usdOf(env.COST_BOT_ANON_SHARE, 0.05, 0, 0.5),   // anonymous Telegram chats: a pool of their own, so they cannot use up the linked users'
         establishedDays: intOf(env.COST_ESTABLISHED_DAYS, 3, 1, 90),
         // a share of the ceiling per address per day, but never less than one build (a tiny ceiling must not make building impossible)
         ipDailyMicro: Math.max(prices.generate, Math.floor(toMicro(ceilingUsd) * share)),
@@ -122,6 +126,8 @@ export function costConfig(env = process.env) {
             lookupHourly: intOf(env.COST_IP_LOOKUP_PER_HOUR, 300, 10, 5000),
         },
         userHourly: Object.fromEntries(Object.entries(USER_HOURLY).map(([k, d]) => [k, intOf(env[`COST_USER_${k.toUpperCase()}_PER_HOUR`], d, 1, 500)])),
+        // The baseline for callers who proved nothing (per ADDRESS, every mode). Same defaults as the per-person caps; tune on their own.
+        unprovedHourly: Object.fromEntries(Object.entries(USER_HOURLY).map(([k, d]) => [k, intOf(env[`COST_UNPROVED_${k.toUpperCase()}_PER_HOUR`], intOf(env[`COST_USER_${k.toUpperCase()}_PER_HOUR`], d, 1, 500), 1, 500)])),
         userDaily: { retry: intOf(env.COST_USER_RETRY_PER_DAY, 20, 1, 500) },
     };
 }
@@ -183,20 +189,31 @@ export class MemorySpendStore {
  * including a call that takes longer than `timeoutMs` (a slow database must not hold every costed request): the guard turns a throw into
  * "refuse" in enforce mode and "allow, and say so" in report mode (booking), and a release that fails is only logged (the budget stays over-counted).
  */
-export function createSupabaseSpendStore(client, { timeoutMs = 2500 } = {}) {
-    const call = async (fn, args) => {
-        let timer;
-        const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`${fn} timed out`)), timeoutMs); timer.unref?.(); });
+export function createSupabaseSpendStore(client, { timeoutMs = 2500, log = console.warn } = {}) {
+    // Bookings that the database committed AFTER the client gave up waiting: released again when the answer finally arrives (counted).
+    const late = { released: 0, leaked: 0 };
+    const call = async (fn, args, { onLate } = {}) => {
+        let timer; let timedOut = false;
+        const raw = Promise.resolve(client.rpc(fn, args));
+        const limit = new Promise((_, reject) => { timer = setTimeout(() => { timedOut = true; reject(new Error(`${fn} timed out`)); }, timeoutMs); timer.unref?.(); });
+        if (onLate) raw.then((r) => { if (timedOut) onLate(r); }, () => {});
         try {
-            const { data, error } = await Promise.race([Promise.resolve(client.rpc(fn, args)), late]);
+            const { data, error } = await Promise.race([raw, limit]);
             if (error) throw new Error(`${fn} failed: ${error.code || error.message || 'error'}`);
             return data;
         } finally { clearTimeout(timer); }
     };
     const num = (v) => { const n = Number(v); if (!Number.isFinite(n)) throw new Error('malformed answer'); return n; };
-    return {
+    const store = {
+        late,
         async book(day, micro, capMicro, kind, pool = null, poolCapMicro = null) {
-            const o = await call('vibebuild_spend_book', { p_day: day, p_micro: micro, p_cap_micro: capMicro, p_kind: kind, p_pool: pool, p_pool_cap_micro: poolCapMicro });
+            const args = { p_day: day, p_micro: micro, p_cap_micro: capMicro, p_kind: kind, p_pool: pool, p_pool_cap_micro: poolCapMicro };
+            const onLate = (r) => {
+                if (r?.error || r?.data?.ok !== true || !micro) return;
+                // The booking committed after the caller was told "failed": nobody holds it, so give it back (and count it either way).
+                store.release(day, micro, kind, pool).then(() => { late.released += 1; }, () => { late.leaked += 1; try { log(`[cost-guard] a late booking could not be released (leaked ${micro} micro-USD, ${late.leaked} so far)`); } catch { /* never throws */ } });
+            };
+            const o = await call('vibebuild_spend_book', args, { onLate });
             if (o?.ok === true) return { ok: true, booked: num(o.booked) };
             if (o?.ok === false && (o.reason === 'global_cap' || o.reason === 'pool_cap' || o.reason === 'paused')) return { ok: false, reason: o.reason, booked: num(o.booked) };
             throw new Error('vibebuild_spend_book: malformed answer');
@@ -204,10 +221,11 @@ export function createSupabaseSpendStore(client, { timeoutMs = 2500 } = {}) {
         async release(day, micro, kind, pool = null) { await call('vibebuild_spend_release', { p_day: day, p_micro: micro, p_kind: kind, p_pool: pool }); },
         async get(day) {
             const o = await call('vibebuild_spend_get', { p_day: day });
-            return { booked: num(o?.booked), calls: num(o?.calls), byKind: o?.by_kind && typeof o.by_kind === 'object' ? o.by_kind : {}, byPool: o?.by_pool && typeof o.by_pool === 'object' ? o.by_pool : {}, paused: o?.paused === true };
+            return { booked: num(o?.booked), calls: num(o?.calls), byKind: o?.by_kind && typeof o.by_kind === 'object' ? o.by_kind : {}, byPool: o?.by_pool && typeof o.by_pool === 'object' ? o.by_pool : {}, paused: o?.paused === true, late: { ...late } };
         },
         async mark(day, key) { return (await call('vibebuild_spend_mark', { p_day: day, p_key: key })) === true; },
     };
+    return store;
 }
 
 // ---- Counters (no ids, no tokens, no prompts) --------------------------------------------------------------------------------------
@@ -270,6 +288,7 @@ export function createCostGuard({
     let resolved = store;
     let sink = onDecision;
     let lastIpLog = -Infinity;
+    const callers = new Map(); // `${kind}|${version}` -> { proved, tokenless, at, lastProved, lastTokenless }
     const getStore = () => {
         if (resolved) return resolved;
         resolved = typeof resolveStore === 'function' ? resolveStore() : null;
@@ -297,6 +316,24 @@ export function createCostGuard({
         } catch { /* logging only */ }
     }
 
+    // How many calls on each identity route arrive proved and how many arrive with nothing (tokenless), per app version: the number to read in
+    // report mode BEFORE the tokenless baseline matters. A log line per route+version at most once a minute, and the totals in the snapshot.
+    function tally(kind, req, proved) {
+        try {
+            const raw = String(req?.headers?.['x-app-version'] ?? '').trim();
+            const version = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(raw) ? raw : raw ? 'invalid' : 'none';
+            const key = `${kind}|${version}`;
+            let e = callers.get(key);
+            if (!e) { if (callers.size >= 200) return; e = { proved: 0, tokenless: 0, at: -Infinity, sp: 0, st: 0 }; callers.set(key, e); }
+            if (proved) e.proved += 1; else e.tokenless += 1;
+            if (now() - e.at >= 60_000) {
+                e.at = now();
+                log(`[cost-guard] callers kind=${kind} app_version=${version} proved=${e.proved - e.sp} tokenless=${e.tokenless - e.st} (since last line; totals ${e.proved}/${e.tokenless})`);
+                e.sp = e.proved; e.st = e.tokenless;
+            }
+        } catch { /* counting never fails a request */ }
+    }
+
     /** Takes slots and remembers how to give them back. */
     function holder() {
         const taken = []; // [fn]
@@ -304,7 +341,7 @@ export function createCostGuard({
     }
 
     // Routes that identify a person (a sign-in lookup happens after phase 1). The others (read, register, ideas, preview) have no identity.
-    const IDENTITY_KINDS = new Set(['generate', 'retry', 'tweak', 'plan', 'apk', 'save', 'fork']);
+    const IDENTITY_KINDS = new Set(['generate', 'retry', 'tweak', 'plan', 'apk', 'revert', 'save', 'fork']);
 
     /**
      * Phase 1 (cheap, in memory, BEFORE any token lookup): the kill switch and the address windows.
@@ -352,13 +389,14 @@ export function createCostGuard({
         const c = cfg();
         if (c.killSwitch && KILLABLE.has(kind)) { note(kind, 'paused', 'kill_switch', req); return refusalBody('paused'); }
         const proved = Boolean(userId) && verified !== false;
+        if (IDENTITY_KINDS.has(kind) && !internal) tally(kind, req, proved);
         const ip = clientIp(req, env);
         const group = GROUP[kind];
         // BASELINE for callers who proved nothing, ENFORCED IN EVERY MODE (it is not governed by COST_GUARD_MODE): a small hourly allowance
         // per ADDRESS, never keyed on a client-supplied id (a made-up or someone else's id must not be a window to burn or to escape).
         if (!proved && !internal && IDENTITY_KINDS.has(kind)) {
             const key = `ua:${kind}:${ip}`;
-            const max = group === 'llm' ? c.ip.anonLlmHourly : c.userHourly[kind];
+            const max = group === 'llm' ? c.ip.anonLlmHourly : c.unprovedHourly[kind];
             if (!hourly.hit(key, max)) { note(kind, 'ip_limit', 'enforce', req); hold.release(); return refusalBody('ip_limit'); }
             hold.add(() => hourly.release(key));
         }
@@ -407,7 +445,7 @@ export function createCostGuard({
      * `release` gives the booking back (use it only when nothing was spent).
      * @returns {Promise<{ok:true, release:()=>Promise<void>}|{ok:false,...}>}
      */
-    async function book(kind, { established = false, internal = false, req } = {}) {
+    async function book(kind, { established = false, internal = false, anonymousBot = false, req } = {}) {
         const c = cfg();
         const noop = { ok: true, release: async () => {} };
         if (c.killSwitch && KILLABLE.has(kind)) { note(kind, 'paused', 'kill_switch', req); return refusalBody('paused'); }
@@ -416,8 +454,8 @@ export function createCostGuard({
         const priced = BUDGETED.includes(kind);
         const micro = priced ? c.prices[kind] : 0;
         const ceilingMicro = toMicro(c.ceilingUsd);
-        const pool = internal ? 'bot' : established ? 'est' : 'new';
-        const poolCapMicro = Math.floor(ceilingMicro * (pool === 'bot' ? c.botShare : pool === 'est' ? 1 - c.newReserve : 1 - c.reserveShare));
+        const pool = internal ? (anonymousBot ? 'bot_anon' : 'bot') : established ? 'est' : 'new';
+        const poolCapMicro = Math.floor(ceilingMicro * (pool === 'bot_anon' ? c.botAnonShare : pool === 'bot' ? c.botShare : pool === 'est' ? 1 - c.newReserve : 1 - c.reserveShare));
         const capMicro = ceilingMicro;
         const day = utcDay(now());
         let r;
@@ -448,8 +486,9 @@ export function createCostGuard({
         return {
             mode: c.mode, budgetMode: c.budgetMode, killSwitch: c.killSwitch, ceilingUsd: c.ceilingUsd,
             prices: Object.fromEntries(Object.entries(c.prices).map(([k, v]) => [k, v / USD_MICRO])),
-            ipDailyUsd: c.ipDailyMicro / USD_MICRO, poolCapsUsd: { established: c.ceilingUsd * (1 - c.newReserve), new: c.ceilingUsd * (1 - c.reserveShare), bot: c.ceilingUsd * c.botShare },
-            today: today && { bookedUsd: today.booked / USD_MICRO, calls: today.calls, byKindUsd: Object.fromEntries(Object.entries(today.byKind).map(([k, v]) => [k, Number(v) / USD_MICRO])), byPoolUsd: Object.fromEntries(Object.entries(today.byPool || {}).map(([k, v]) => [k, Number(v) / USD_MICRO])), paused: today.paused },
+            ipDailyUsd: c.ipDailyMicro / USD_MICRO, poolCapsUsd: { established: c.ceilingUsd * (1 - c.newReserve), new: c.ceilingUsd * (1 - c.reserveShare), bot: c.ceilingUsd * c.botShare, botAnonymous: c.ceilingUsd * c.botAnonShare },
+            today: today && { bookedUsd: today.booked / USD_MICRO, calls: today.calls, byKindUsd: Object.fromEntries(Object.entries(today.byKind).map(([k, v]) => [k, Number(v) / USD_MICRO])), byPoolUsd: Object.fromEntries(Object.entries(today.byPool || {}).map(([k, v]) => [k, Number(v) / USD_MICRO])), paused: today.paused, lateBookings: today.late },
+            callers: [...callers.entries()].map(([k, e]) => { const [kind, version] = k.split('|'); return { kind, version, proved: e.proved, tokenless: e.tokenless }; }),
             scope: 'IP and per-person windows: this machine since its last restart. Budget: all machines, database.',
             ...stats.snapshot(),
         };
@@ -461,6 +500,7 @@ export function createCostGuard({
         dayCount = createDayCounter({ now });
         if (resolveStore) resolved = null;
         lastIpLog = -Infinity;
+        callers.clear();
         stats.reset();
     }
 

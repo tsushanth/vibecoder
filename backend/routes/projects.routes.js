@@ -113,6 +113,12 @@ const TRANSIENT_STATUS_CODES = new Set([502, 503, 504]);
 // Did the worker certainly NOT start the job? Only a refused connection or an unresolvable host proves that. A timeout, an abort or a reset
 // may have happened AFTER the worker accepted the job, so those are never treated as "rejected" (the build may be running and spending).
 const NOT_STARTED_CODES = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN']);
+// An explicit answer that proves the job was not started: a 4xx (except 408, a timeout) or 503 (unavailable). A 500 may be a crash after the
+// job started, and a 502/504 from a gateway in front of the worker may mean the job is running: those are NOT refunded.
+export function isRefusalStatus(status) {
+    const n = Number(status);
+    return (n >= 400 && n < 500 && n !== 408) || n === 503;
+}
 export function isRejectedDispatch(err) {
     if (err?.dispatchRejected === true) return true;
     return NOT_STARTED_CODES.has(err?.cause?.code) || NOT_STARTED_CODES.has(err?.code);
@@ -129,7 +135,8 @@ async function fetchWorkerWithRetry(url, options, { attempts = 3, timeoutMs = 15
                 return response;
             }
             lastError = new Error(`${label} returned transient status ${response.status}`);
-            lastError.dispatchRejected = true; // an explicit refusal: the worker did not start it (unless an earlier attempt may have)
+            lastError.dispatchRejected = isRefusalStatus(response.status); // 503 is an explicit refusal; 502/504 may be a running job
+            if (!lastError.dispatchRejected) maybeStarted = true;
             console.warn(`[${label}] Attempt ${attempt}/${attempts} got transient status ${response.status}`);
         } catch (err) {
             // Network error, DNS failure, connection reset, or AbortSignal timeout — all transient.
@@ -691,7 +698,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             }
         }
 
-        const spend = await costGuard.book('generate', { established: who.established, internal: who.internal, req });
+        const spend = await costGuard.book('generate', { established: who.established, internal: who.internal, anonymousBot: who.internal && /^tg_/.test(String(userId)), req });
         if (!spend.ok) { await giveBack(); return refuseWith(spend); }
         admission.budget = spend;
 
@@ -803,7 +810,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             }, { attempts: 3, timeoutMs: 15000, baseDelayMs: 1000, label: 'generate-dispatch' });
 
         if (!workerResponse.ok) {
-            await giveBack(); // the build never started: nothing was spent, so the caps and the budget get it back
+            if (isRefusalStatus(workerResponse.status)) await giveBack(); // the worker refused it: nothing was spent. A 500/502/504 may be a running build: no refund
             let errorMsg = `Build server error (${workerResponse.status})`;
             let systemBusy = false;
             try {
@@ -1234,7 +1241,7 @@ router.post('/:id/retry', watchBuild('retry'), async (req, res) => {
         }, { attempts: 3, timeoutMs: 15000, baseDelayMs: 1000, label: 'retry-dispatch' }).then(async (workerRes) => {
             console.log(`[retry] Worker accepted: ${workerRes.status} for ${id}`);
             if (!workerRes.ok) {
-                await cost.release(); // the worker refused it before starting: nothing was spent
+                if (isRefusalStatus(workerRes.status)) await cost.release(); // the worker refused it before starting: nothing was spent
                 const errText = await workerRes.text().catch(() => '');
                 if (workerRes.status === 429) {
                     reportRefusal('retry', 'worker_busy', { status: 429 });
@@ -2261,7 +2268,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 errorMsg = err.error || errorMsg;
             } catch {}
 
-            await cost.release(); // the worker refused it before starting
+            if (isRefusalStatus(workerResponse.status)) await cost.release(); // the worker refused it before starting
             tweakDone('tweak_failed', 'WORKER_HTTP', workerResponse.status);
             res.write(`data: ${JSON.stringify({ type: 'error', error: errorMsg })}\n\n`);
             res.end();
@@ -2440,9 +2447,9 @@ router.post('/:id/revert/:sha', async (req, res) => {
         if (!userId) {
             return res.status(400).json({ error: 'userId is required' });
         }
-        const revertGate = costGuard.precheckIp('apk', { req });
+        const revertGate = costGuard.precheckIp('revert', { req });
         if (!revertGate.ok) return sendRefusal(res, revertGate, { refuse });
-        if (await denyUnlessCostActor(req, res, userId, {}, 'apk')) return; // a revert rebuilds and republishes: no anonymous ids in enforce mode
+        if (await denyUnlessCostActor(req, res, userId, {}, 'revert')) return; // a revert rebuilds and republishes: no anonymous ids in enforce mode
 
         // Verify ownership
         const { data: project, error: projectError } = await supabase
@@ -2462,6 +2469,9 @@ router.post('/:id/revert/:sha', async (req, res) => {
         if (!project.github_repo) {
             return res.status(400).json({ error: 'Project has no version history' });
         }
+        // A revert rebuilds and republishes through the build server: per-person and per-address windows and a small booking.
+        const revertCost = await denyCost(req, res, 'revert', null, { hold: revertGate });
+        if (revertCost.denied) return;
 
         // Ask worker to checkout the commit and rebuild the bundle
         const workerResponse = await fetch(`${WORKER_URL}/revert`, {
