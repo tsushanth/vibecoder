@@ -13,7 +13,7 @@
 // One person or one address must not be able to burn the whole day for everybody, so the ceiling is partitioned:
 //   - per address: a share of the ceiling per UTC day (COST_IP_DAILY_SHARE, default 15%) counted in booked dollars;
 //   - the day's ceiling is split into POOL CAPS, not reservations: established accounts may book up to 80% of it, new accounts (created less
-//     than COST_ESTABLISHED_DAYS ago, or anonymous sign-ins) up to 65%, anonymous Telegram chats up to 5% and linked Telegram users up to 15%.
+//     than COST_ESTABLISHED_DAYS ago, or anonymous sign-ins) up to 65%, anonymous Telegram chats up to 20% and linked Telegram users up to 15%.
 //     The pool caps add up to more than 100% on purpose; the total ceiling is enforced on top of them. What a pool cap guarantees is that no
 //     single group can book more than its cap, so the others are always left at least (ceiling - that cap); it does not set aside money
 //     for a group that has not shown up yet.
@@ -111,7 +111,7 @@ export function costConfig(env = process.env) {
         reserveShare: usdOf(env.COST_ESTABLISHED_RESERVE, 0.35, 0, 0.8),
         newReserve: usdOf(env.COST_NEW_RESERVE, 0.20, 0, 0.5),
         botShare: usdOf(env.COST_BOT_SHARE, 0.15, 0, 0.5),            // linked Telegram users (builds as their own account, proved by the bot's signature)
-        botAnonShare: usdOf(env.COST_BOT_ANON_SHARE, 0.05, 0, 0.5),   // anonymous Telegram chats: a pool of their own, so they cannot use up the linked users'
+        botAnonShare: usdOf(env.COST_BOT_ANON_SHARE, 0.20, 0, 0.5),   // anonymous Telegram chats: a pool of their own, so they cannot use up the linked users'
         establishedDays: intOf(env.COST_ESTABLISHED_DAYS, 3, 1, 90),
         // a share of the ceiling per address per day, but never less than one build (a tiny ceiling must not make building impossible)
         ipDailyMicro: Math.max(prices.generate, Math.floor(toMicro(ceilingUsd) * share)),
