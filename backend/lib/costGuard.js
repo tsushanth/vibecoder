@@ -106,6 +106,8 @@ export function costConfig(env = process.env) {
         // Pool CAPS inside the day's ceiling (not reservations; the ceiling still caps the total, and the caps add up to more than 100%):
         //   established accounts book up to (1 - newReserve) of it, new accounts up to (1 - reserveShare), anonymous Telegram chats up to
         //   botAnonShare and linked Telegram users up to botShare. A pool that is full cannot take from the others' own caps.
+        // A booking whose build produced nothing is given back by the sweep after this many minutes (the cleanup cutoff for stuck builds is 20).
+        holdMinutes: intOf(env.COST_HOLD_MINUTES, 15, 5, 60),
         reserveShare: usdOf(env.COST_ESTABLISHED_RESERVE, 0.35, 0, 0.8),
         newReserve: usdOf(env.COST_NEW_RESERVE, 0.20, 0, 0.5),
         botShare: usdOf(env.COST_BOT_SHARE, 0.15, 0, 0.5),            // linked Telegram users (builds as their own account, proved by the bot's signature)
@@ -165,6 +167,8 @@ function createDayCounter({ now = () => Date.now(), maxKeys = 10_000 } = {}) {
 /** Test double. NEVER used outside the test runner: a production process without the database settings must refuse, not count in memory. */
 export class MemorySpendStore {
     days = new Map();
+    holds = new Map();      // projectId -> { day, micro, kind, pool, at }
+    projects = new Map();   // projectId -> { status, error_reason } (what the sweep reads)
     paused = false;
     failing = false;
     _row(day) { let r = this.days.get(day); if (!r) this.days.set(day, (r = { booked: 0, calls: 0, byKind: {}, byPool: {}, marks: [] })); return r; }
@@ -182,6 +186,19 @@ export class MemorySpendStore {
     async release(day, micro, kind, pool = null) { this._check(); const r = this._row(day); r.booked = Math.max(0, r.booked - micro); r.byKind[kind] = Math.max(0, (r.byKind[kind] || 0) - micro); if (pool) r.byPool[pool] = Math.max(0, (r.byPool[pool] || 0) - micro); }
     async get(day) { this._check(); const r = this._row(day); return { booked: r.booked, calls: r.calls, byKind: { ...r.byKind }, byPool: { ...r.byPool }, paused: this.paused }; }
     async mark(day, key) { this._check(); const r = this._row(day); if (r.marks.includes(key)) return false; r.marks.push(key); return true; }
+    async hold(projectId, h, nowMs = Date.now()) { this._check(); if (!this.holds.has(projectId)) this.holds.set(projectId, { ...h, at: nowMs }); }
+    async releaseHold(projectId) { this._check(); const h = this.holds.get(projectId); if (!h) return false; this.holds.delete(projectId); await this.release(h.day, h.micro, h.kind, h.pool); return true; }
+    async sweep(minutes, nowMs = Date.now()) {
+        this._check();
+        let released = 0; let settled = 0;
+        for (const [id, h] of [...this.holds]) {
+            if (nowMs - h.at < minutes * 60_000) continue;
+            this.holds.delete(id);
+            const p = this.projects.get(id);
+            if (!p || p.status === 'building' || (p.status === 'failed' && /^(DISPATCH_ERROR|TIMEOUT_STUCK|RETRY_EXHAUSTED)/.test(p.error_reason || ''))) { await this.release(h.day, h.micro, h.kind, h.pool); released += 1; } else settled += 1;
+        }
+        return { released, settled };
+    }
 }
 
 /**
@@ -224,6 +241,9 @@ export function createSupabaseSpendStore(client, { timeoutMs = 2500, log = conso
             return { booked: num(o?.booked), calls: num(o?.calls), byKind: o?.by_kind && typeof o.by_kind === 'object' ? o.by_kind : {}, byPool: o?.by_pool && typeof o.by_pool === 'object' ? o.by_pool : {}, paused: o?.paused === true, late: { ...late } };
         },
         async mark(day, key) { return (await call('vibebuild_spend_mark', { p_day: day, p_key: key })) === true; },
+        async hold(projectId, h) { await call('vibebuild_spend_hold', { p_project: projectId, p_day: h.day, p_micro: h.micro, p_kind: h.kind, p_pool: h.pool ?? null }); },
+        async releaseHold(projectId) { return (await call('vibebuild_spend_release_hold', { p_project: projectId })) === true; },
+        async sweep(minutes) { const o = await call('vibebuild_spend_sweep', { p_minutes: minutes }); return { released: num(o?.released), settled: num(o?.settled) }; },
     };
     return store;
 }
@@ -447,7 +467,7 @@ export function createCostGuard({
      */
     async function book(kind, { established = false, internal = false, anonymousBot = false, req } = {}) {
         const c = cfg();
-        const noop = { ok: true, release: async () => {} };
+        const noop = { ok: true, release: async () => {}, attach: async () => {} };
         if (c.killSwitch && KILLABLE.has(kind)) { note(kind, 'paused', 'kill_switch', req); return refusalBody('paused'); }
         if (c.budgetMode === 'off') return noop;
         const enforce = c.budgetMode === 'enforce';
@@ -475,8 +495,30 @@ export function createCostGuard({
         stats.record(kind, 'allowed', c.budgetMode);
         if (r.booked >= ceilingMicro * c.alertFraction) await alert(day, 'alert_warn', 'capacity:vibebuild_budget_80pct', `VibeBuild spend reached ${Math.round(c.alertFraction * 100)}% of the daily ceiling`, { booked_usd: (r.booked / USD_MICRO).toFixed(2), ceiling_usd: String(c.ceilingUsd) });
         if (!micro) return noop;
-        let released = false;
-        return { ok: true, release: async () => { if (released) return; released = true; try { await getStore().release(day, micro, kind, pool); } catch { /* the budget stays slightly over-counted: the safe side */ } } };
+        let released = false; let heldFor = null;
+        return {
+            ok: true,
+            /** Ties this booking to a build, so the sweep can give it back if the build never produces anything. Best effort; never throws. */
+            attach: async (projectId) => { try { await getStore().hold(projectId, { day, micro, kind, pool }); heldFor = projectId; } catch { /* without a hold the booking simply stays until the end of the day */ } },
+            release: async () => {
+                if (released) return; released = true;
+                try { if (heldFor) { await getStore().releaseHold(heldFor); } else await getStore().release(day, micro, kind, pool); } catch { /* the budget stays slightly over-counted: the safe side */ }
+            },
+        };
+    }
+
+    /**
+     * Gives back the bookings of builds that never produced anything (see the sweep function in the migration). Called by the cleanup route and
+     * by an interval in server.js; never throws. Returns { released, settled } or null when nothing ran.
+     */
+    async function sweepHolds() {
+        const c = cfg();
+        if (c.budgetMode === 'off') return null;
+        try {
+            const r = await getStore().sweep(c.holdMinutes);
+            if (r.released || r.settled) log(`[cost-guard] hold sweep released=${r.released} settled=${r.settled}`);
+            return r;
+        } catch (e) { log(`[cost-guard] hold sweep skipped: ${e?.message || 'error'}`); return null; }
     }
 
     async function snapshot() {
@@ -504,7 +546,7 @@ export function createCostGuard({
         stats.reset();
     }
 
-    return { precheck, precheckIp, precheckUser, book, snapshot, stats, config: cfg, reset, note, setDecisionSink: (fn) => { sink = fn; } };
+    return { precheck, precheckIp, precheckUser, book, sweepHolds, _store: () => getStore(), snapshot, stats, config: cfg, reset, note, setDecisionSink: (fn) => { sink = fn; } };
 }
 
 // Production singleton. The store is the database (service role client); outside the test runner there is no memory fallback.

@@ -39,10 +39,31 @@ test('migration upgrade from the first version, on a throwaway Postgres', { skip
         const book = (pool, cap) => JSON.parse(psql(['-c', `select public.vibebuild_spend_book('2026-11-28', 100000, 1000000, 'generate', '${pool}', ${cap})`]).stdout);
         assert.equal(book('bot', 100000).ok, true);
         assert.deepEqual([book('bot', 100000).ok, book('bot', 100000).reason], [false, 'pool_cap']);
+        // holds and the sweep (a stand-in projects table: only id, status and error_reason matter)
+        assert.equal(psql(['-c', "create table public.projects (id uuid primary key, status text, error_reason text)"]).status, 0);
+        const ids = { building: '00000000-0000-0000-0000-000000000001', ready: '00000000-0000-0000-0000-000000000002', dispatch: '00000000-0000-0000-0000-000000000003', worker: '00000000-0000-0000-0000-000000000004', once: '00000000-0000-0000-0000-000000000005' };
+        psql(['-c', `insert into public.projects values ('${ids.building}','building',null),('${ids.ready}','ready',null),('${ids.dispatch}','failed','DISPATCH_ERROR: x'),('${ids.worker}','failed','WORKER_ERROR: x'),('${ids.once}','building',null)`]);
+        const booked = () => JSON.parse(psql(['-c', "select public.vibebuild_spend_get('2026-11-28')"]).stdout).booked;
+        const before = booked();
+        for (const id of Object.values(ids)) {
+            assert.equal(JSON.parse(psql(['-c', `select public.vibebuild_spend_book('2026-11-28', 10000, 100000000, 'generate', 'new', 100000000)`]).stdout).ok, true);
+            assert.equal(psql(['-c', `select public.vibebuild_spend_hold('${id}', '2026-11-28', 10000, 'generate', 'new')`]).status, 0);
+        }
+        assert.equal(booked(), before + 50000);
+        assert.equal(psql(['-c', `select public.vibebuild_spend_release_hold('${ids.once}')`]).stdout.trim(), 't');
+        assert.equal(psql(['-c', `select public.vibebuild_spend_release_hold('${ids.once}')`]).stdout.trim(), 'f', 'a hold is released exactly once');
+        assert.equal(booked(), before + 40000);
+        assert.deepEqual(JSON.parse(psql(['-c', 'select public.vibebuild_spend_sweep(15)']).stdout), { released: 0, settled: 0 }, 'young holds are left alone');
+        psql(['-c', "update public.vibebuild_spend_holds set created_at = now() - interval '30 minutes'"]);
+        assert.deepEqual(JSON.parse(psql(['-c', 'select public.vibebuild_spend_sweep(15)']).stdout), { released: 2, settled: 2 });   // building + DISPATCH_ERROR released; ready + WORKER_ERROR spent
+        assert.equal(booked(), before + 20000);
+        assert.equal(psql(['-c', 'select count(*) from public.vibebuild_spend_holds']).stdout.trim(), '0');
+        assert.equal(psql(['-c', "set role anon; select public.vibebuild_spend_sweep(1)"]).status === 0, false);
         assert.equal(psql(['-c', "set role anon; select public.vibebuild_spend_book('2026-11-28', 1, 1, 'generate')"]).status === 0, false);
         assert.equal(psql(['-f', MIG]).status, 0, 're-applies');
         assert.equal(psql(['-f', ROLLBACK]).status, 0);
         assert.equal(psql(['-c', "select count(*) from pg_proc where proname like 'vibebuild_spend%'"]).stdout.trim(), '0');
+        assert.equal(psql(['-c', "select count(*) from information_schema.tables where table_name like 'vibebuild_spend%'"]).stdout.trim(), '0');
     } finally {
         run('pg_ctl', ['-D', join(dir, 'data'), '-m', 'immediate', 'stop']);
         rmSync(dir, { recursive: true, force: true });

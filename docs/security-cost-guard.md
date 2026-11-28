@@ -9,7 +9,7 @@ Every route that can spend money passes the same checks, cheapest first:
 
 1. **Kill switch** (`VIBEBUILD_KILL_SWITCH`). Unset, `0`, `false`, `off`, `no` = running; any other value stops what spends (503 with
    `Retry-After`) and logs a warning. Active in every mode. It pauses only: generate, plan, suggest-ideas, retry, tweak, fork, APK export, save and
-   the deploy-preview upload. Reading and viewing apps, sign-up and viewing a preview keep working.
+   the deploy-preview upload and revert. Reading and viewing apps, sign-up and viewing a preview keep working.
 2. **Per-address window**, before any sign-in lookup on every covered route, so junk tokens cost nothing past a generous per-address lookup
    allowance. After the lookup the strict address window applies to callers who are not proved and to brand-new accounts; a proved,
    established person is limited per person, so people on one shared network are not limited as one. Callers who proved nothing also get a
@@ -25,15 +25,33 @@ Every route that can spend money passes the same checks, cheapest first:
    ceiling in code (`HARD_CEILING_USD`; `VIBEBUILD_DAILY_BUDGET_USD` can only lower it), booked list prices that the environment can only raise
    above a floor, counters shared by all machines, fails closed in enforce mode when the store is unusable, no in-memory store outside tests,
    one alert at 80% and one at the ceiling per day, and an operator pause flag in the database that also stops the unpriced routes
-   (APK export, save, fork). The ceiling is **partitioned** into pools so nobody can use the whole day: established accounts can book up to
-   `1 - COST_NEW_RESERVE` of it (new users always keep their own minimum), new accounts (created less than `COST_ESTABLISHED_DAYS` ago, or
-   anonymous sign-ins) up to `1 - COST_ESTABLISHED_RESERVE` (established accounts keep theirs), and our own bots (Telegram) have a pool of
-   their own (`COST_BOT_SHARE`). A budget call that takes longer than `COST_BUDGET_RPC_TIMEOUT_MS` counts as a store failure: refused in
-   enforce mode, allowed and logged in report mode.
+   (APK export, save, fork, revert). The ceiling is split into **pool caps**, not reservations: established accounts may book up to
+   `1 - COST_NEW_RESERVE` of it, new accounts (created less than `COST_ESTABLISHED_DAYS` ago, or anonymous sign-ins) up to
+   `1 - COST_ESTABLISHED_RESERVE`, anonymous Telegram chats up to `COST_BOT_ANON_SHARE` and linked Telegram users up to `COST_BOT_SHARE`. The caps add
+   up to more than 100% on purpose and the total ceiling is enforced on top of them, so a group that fills its own cap cannot take more, and the
+   others are left at least `ceiling - that cap`; nothing is set aside for a group that has not arrived yet. A budget call that takes longer than
+   `COST_BUDGET_RPC_TIMEOUT_MS` counts as a store failure: refused in enforce mode, allowed and logged in report mode; a booking that commits after
+   the caller gave up is given back when the answer arrives (counted in the stats as `lateBookings`).
+   **Recovery:** a booking made for a build (generate, retry) is tied to that build. The existing stuck-build cleanup route (and an interval on the
+   API's own clock, every 10 minutes) calls the sweep: a hold older than `COST_HOLD_MINUTES` (default 15) whose build is still `building`, or failed with
+   `DISPATCH_ERROR`, `TIMEOUT_STUCK` or `RETRY_EXHAUSTED`, is released; a hold whose build is `ready` or failed after the worker ran is simply dropped.
+   When the worker hangs, a booking is therefore held for at most 15 minutes plus one sweep interval (up to 25), not for the day; the most that can be
+   held at once is what the caps admitted in those 25 minutes, bounded by the pool caps.
 
-A build is given back (hourly slot, daily row, budget booking) **only** when the worker certainly did not start it: a refusal, a refused
-connection or an unknown host. A timeout or a dropped connection after the request left may be a running build, so it is not refunded; neither is a
+A build is given back (hourly slot, daily row, budget booking) **only** when the worker certainly did not start it: an explicit refusal (a 4xx
+except 408, or a 503), a refused connection or an unknown host. A 500, 502, 504 or 408 may be a job that is running behind a gateway, so it keeps its booking until the sweep above decides. A timeout or a dropped connection after the request left may be a running build, so it is not refunded; neither is a
 build that started and then failed, a stream that ends without a result, or a dropped client.
+
+## Tunables (all clamped; defaults shown in the code)
+
+- `COST_IP_LOOKUP_PER_HOUR` (default 300): sign-in lookups one address may cause per hour, for everyone on it. It exists to bound the cost of junk
+  tokens and is only enforced when `COST_GUARD_MODE=enforce`; raise it for a very large shared network.
+- `COST_UNPROVED_<ROUTE>_PER_HOUR` (defaults equal the per-person numbers): the per-address allowance of callers who proved nothing, enforced in every
+  mode. `COST_IP_ANON_LLM_PER_HOUR` is the same for plan. Report mode logs, per route and app version, how many calls arrive proved and how many
+  with nothing: `[cost-guard] callers kind=generate app_version=... proved=N tokenless=M`, and the totals are in the stats (`callers`). Read it
+  for a day before turning anything on.
+- `COST_USER_<ROUTE>_PER_HOUR`, `COST_USER_RETRY_PER_DAY`, `COST_IP_*`, `COST_NEW_RESERVE`, `COST_ESTABLISHED_RESERVE`, `COST_BOT_SHARE`,
+  `COST_BOT_ANON_SHARE`, `COST_HOLD_MINUTES`, `COST_BUDGET_RPC_TIMEOUT_MS`, `COST_ESTABLISHED_DAYS`.
 
 ## Modes
 

@@ -69,7 +69,7 @@ async function denyCost(req, res, kind, _bodyUserId, { hold } = {}) {
     if (!userPhase.ok) { sendRefusal(res, userPhase, { refuse }); return { denied: true }; }
     const spend = await costGuard.book(kind, { established, req });
     if (!spend.ok) { userPhase.release(); sendRefusal(res, spend, { refuse }); return { denied: true }; }
-    return { denied: false, release: async () => { userPhase.release(); await spend.release(); } };
+    return { denied: false, attach: (projectId) => spend.attach(projectId), release: async () => { userPhase.release(); await spend.release(); } };
 }
 
 // Short cache of the bundle fetched from GitHub for GET /:id, keyed by repo AND the project's updated_at (a tweak or revert changes it,
@@ -736,6 +736,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             if (!phErr && placeholder) {
                 placeholderProjectId = placeholder.id;
                 progressStart(placeholderProjectId);
+                if (admission?.budget?.attach) await admission.budget.attach(placeholderProjectId); // lets the sweep give the booking back if this build never produces anything
                 recordSourceChannel(placeholderProjectId, channelFromRequest(req));
                 noteProjectCreated(userId, placeholderProjectId); // outreach metrics: first project, fire and forget, off by default
                 // Activation funnel: logs only when this is the account's first build (lib/funnel.js). Never blocks the build.
@@ -1220,6 +1221,7 @@ router.post('/:id/retry', watchBuild('retry'), async (req, res) => {
         if (!project.initial_prompt) return res.status(400).json({ error: 'No prompt to retry' });
         const cost = await denyCost(req, res, 'retry', null, { hold: gate });
         if (cost.denied) return;
+        await cost.attach(id);
 
         // Reset to building
         await supabase.from('projects').update({ status: 'building' }).eq('id', id);
@@ -2798,6 +2800,7 @@ router.post('/api/admin/cleanup-stuck-builds', async (req, res) => {
 
     // Failure-rate signal (counts only, throttled to one alert per 6 h in-process). Never delays or fails the cleanup.
     void buildFailureRate.check();
+    void costGuard.sweepHolds(); // gives back the budget bookings of builds that never produced anything
 
     try {
         const cutoff = new Date(Date.now() - 20 * 60 * 1000).toISOString(); // 20 min ago

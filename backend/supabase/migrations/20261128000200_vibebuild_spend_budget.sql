@@ -46,6 +46,18 @@ alter table public.vibebuild_spend_daily add column if not exists by_pool jsonb 
 drop function if exists public.vibebuild_spend_book(date, bigint, bigint, text);
 drop function if exists public.vibebuild_spend_release(date, bigint, text);
 
+-- One row per BUILD that holds a booking (generate, retry): lets the existing sweep give the booking back when the build never produced anything.
+create table if not exists public.vibebuild_spend_holds (
+    project_id uuid primary key,
+    day        date   not null,
+    micro      bigint not null check (micro > 0),
+    kind       text   not null,
+    pool       text,
+    created_at timestamptz not null default now()
+);
+alter table public.vibebuild_spend_holds enable row level security;
+revoke all on table public.vibebuild_spend_holds from public, anon, authenticated;
+
 alter table public.vibebuild_spend_daily enable row level security;
 alter table public.vibebuild_spend_control enable row level security;
 revoke all on table public.vibebuild_spend_daily from public, anon, authenticated;
@@ -151,13 +163,81 @@ begin
 end;
 $$;
 
+-- Registers the booking a build holds (so it can be given back if the build never produces anything).
+create or replace function public.vibebuild_spend_hold(p_project uuid, p_day date, p_micro bigint, p_kind text, p_pool text default null)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+    if p_project is null or p_micro is null or p_micro <= 0 or p_kind is null or p_kind !~ '^[a-z_]{1,24}$' or (p_pool is not null and p_pool !~ '^[a-z_]{1,24}$') then
+        raise exception 'invalid arguments';
+    end if;
+    insert into public.vibebuild_spend_holds (project_id, day, micro, kind, pool) values (p_project, p_day, p_micro, p_kind, p_pool) on conflict (project_id) do nothing;
+end;
+$$;
+
+-- Gives back the booking a build holds, exactly once (true when this call released it, false when there was none or it was already released).
+create or replace function public.vibebuild_spend_release_hold(p_project uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare h public.vibebuild_spend_holds%rowtype;
+begin
+    delete from public.vibebuild_spend_holds where project_id = p_project returning * into h;
+    if not found then return false; end if;
+    perform public.vibebuild_spend_release(h.day, h.micro, h.kind, h.pool);
+    return true;
+end;
+$$;
+
+-- The sweep (called by the existing cleanup route and the API's own interval). For every hold older than p_minutes:
+--   the build is still 'building', or failed with a reason that means it never produced anything (DISPATCH_ERROR, TIMEOUT_STUCK, RETRY_EXHAUSTED)
+--     -> the booking is released;
+--   anything else (ready, or failed after the worker ran) -> the money was spent: the hold is just dropped.
+create or replace function public.vibebuild_spend_sweep(p_minutes integer)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+    h public.vibebuild_spend_holds%rowtype;
+    v_status text;
+    v_reason text;
+    v_released integer := 0;
+    v_settled integer := 0;
+begin
+    if p_minutes is null or p_minutes < 1 then raise exception 'invalid arguments'; end if;
+    for h in delete from public.vibebuild_spend_holds where created_at < now() - make_interval(mins => p_minutes) returning * loop
+        select to_jsonb(p) ->> 'status', coalesce(to_jsonb(p) ->> 'error_reason', '') into v_status, v_reason from public.projects p where p.id = h.project_id;
+        if not found or v_status = 'building' or (v_status = 'failed' and v_reason ~ '^(DISPATCH_ERROR|TIMEOUT_STUCK|RETRY_EXHAUSTED)') then
+            perform public.vibebuild_spend_release(h.day, h.micro, h.kind, h.pool);
+            v_released := v_released + 1;
+        else
+            v_settled := v_settled + 1;
+        end if;
+    end loop;
+    return jsonb_build_object('released', v_released, 'settled', v_settled);
+end;
+$$;
+
 revoke all on function public.vibebuild_spend_book(date, bigint, bigint, text, text, bigint) from public, anon, authenticated;
 revoke all on function public.vibebuild_spend_release(date, bigint, text, text) from public, anon, authenticated;
 revoke all on function public.vibebuild_spend_get(date) from public, anon, authenticated;
+revoke all on function public.vibebuild_spend_hold(uuid, date, bigint, text, text) from public, anon, authenticated;
+revoke all on function public.vibebuild_spend_release_hold(uuid) from public, anon, authenticated;
+revoke all on function public.vibebuild_spend_sweep(integer) from public, anon, authenticated;
 revoke all on function public.vibebuild_spend_mark(date, text) from public, anon, authenticated;
 grant execute on function public.vibebuild_spend_book(date, bigint, bigint, text, text, bigint) to service_role;
 grant execute on function public.vibebuild_spend_release(date, bigint, text, text) to service_role;
 grant execute on function public.vibebuild_spend_get(date) to service_role;
+grant execute on function public.vibebuild_spend_hold(uuid, date, bigint, text, text) to service_role;
+grant execute on function public.vibebuild_spend_release_hold(uuid) to service_role;
+grant execute on function public.vibebuild_spend_sweep(integer) to service_role;
 grant execute on function public.vibebuild_spend_mark(date, text) to service_role;
 
 commit;

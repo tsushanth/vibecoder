@@ -674,3 +674,20 @@ test('S6: revert has a per-person window, an address window and a small booking'
     process.env.VIBEBUILD_BUDGET_MODE = 'enforce'; process.env.VIBEBUILD_DAILY_BUDGET_USD = '0'; costGuard.reset();
     assert.equal((await post('/p-ok/revert/abcdef1', { userId: u }, bearer(u))).status, 429);   // booked: a zero budget refuses it
 });
+
+test('S5 (end to end): a hung dispatch keeps its booking only until the existing cleanup sweep gives it back', async () => {
+    process.env.VIBEBUILD_BUDGET_MODE = 'enforce'; process.env.VIBEBUILD_DAILY_BUDGET_USD = '0.10';
+    const u = uid();
+    workerThrow = () => Object.assign(new Error('timeout'), { name: 'TimeoutError' });
+    await gen(u, {}, { stream: true });                       // the worker hangs: not refunded, the build is 'building'
+    workerThrow = null;
+    assert.equal((await gen(uid(), {}, { stream: true })).status, 429);
+    const store = costGuard._store();
+    assert.equal(store.holds.size, 1);
+    for (const [id, h] of store.holds) { h.at -= 30 * 60_000; store.projects.set(id, { status: 'building' }); }
+    const r = await quiet(() => realFetch(`${srv.base}/api/projects/api/admin/cleanup-stuck-builds`, { method: 'POST', headers: { 'x-admin-secret': process.env.WORKER_SECRET } }));
+    await r.text();
+    await new Promise((res) => setTimeout(res, 100));
+    assert.equal(store.holds.size, 0);
+    assert.equal((await gen(uid(), {}, { stream: true })).status, 200);   // the booking came back
+});

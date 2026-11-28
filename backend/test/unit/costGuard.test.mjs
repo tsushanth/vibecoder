@@ -468,3 +468,34 @@ test('S6: revert is a priced, identity route with its own windows', () => {
     const c = costConfig({});
     assert.equal(c.prices.revert, toMicro(0.01)); assert.equal(c.userHourly.revert, 20);
 });
+
+test('S5 RECOVERY: a booking whose build never produced anything is given back by the sweep after COST_HOLD_MINUTES; spent ones are kept; an explicit refund is not released twice', async () => {
+    const store = new MemorySpendStore();
+    const { g } = mk({ VIBEBUILD_BUDGET_MODE: 'enforce', VIBEBUILD_DAILY_BUDGET_USD: '10', COST_HOLD_MINUTES: '15' }, { store });
+    const day = '2026-11-28';
+    const make = async (id, project) => { const b = await g.book('generate'); await b.attach(id); store.projects.set(id, project); return b; };
+    await make('hung', { status: 'building' });
+    await make('ready', { status: 'ready' });
+    await make('dispatch', { status: 'failed', error_reason: 'DISPATCH_ERROR: HTTP 504' });
+    await make('worker-ran', { status: 'failed', error_reason: 'WORKER_ERROR: boom' });
+    const refunded = await make('refunded', { status: 'building' });
+    assert.equal((await store.get(day)).booked, toMicro(0.5));
+    await refunded.release(); await refunded.release();                             // a refund releases once, however often it is called
+    assert.equal((await store.get(day)).booked, toMicro(0.4));
+    assert.deepEqual(await g.sweepHolds(), { released: 0, settled: 0 });             // nothing is older than 15 minutes yet
+    for (const h of store.holds.values()) h.at -= 16 * 60_000;
+    assert.deepEqual(await g.sweepHolds(), { released: 2, settled: 2 });             // the hung build and the dispatch failure come back; the ready one and the one that ran stay
+    assert.equal((await store.get(day)).booked, toMicro(0.2));
+    assert.deepEqual(await g.sweepHolds(), { released: 0, settled: 0 });             // and the sweep is idempotent
+    assert.equal(store.holds.size, 0);
+});
+
+test('S5: the sweep never throws and does nothing when the budget is off or the store is down', async () => {
+    const store = new MemorySpendStore(); store.failing = true;
+    const lines = [];
+    const down = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: 'enforce' }, store, log: (l) => lines.push(l), report: () => {} });
+    assert.equal(await down.sweepHolds(), null); assert.match(lines.join(), /hold sweep skipped/);
+    const off = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: 'off' }, store: new MemorySpendStore(), log: () => {}, report: () => {} });
+    assert.equal(await off.sweepHolds(), null);
+    assert.equal(costConfig({}).holdMinutes, 15);
+});
