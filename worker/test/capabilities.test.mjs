@@ -5,7 +5,7 @@ import { generateApp } from '../lib/generate.js';
 import { fullChecks } from '../lib/browsercheck.js';
 import { staticChecks } from '../lib/checks.js';
 import { loadVibeSdk, injectSdk, withVibeRules, VIBE_RULES } from '../lib/vibe.js';
-import { summarizeSmoke, COUNTER_SCRIPT, blankFailsBuild } from '../lib/smoke.js';
+import { summarizeSmoke, COUNTER_SCRIPT, blankFailsBuild, settledStats, BLANK_SETTLE_MS } from '../lib/smoke.js';
 import {
     analyzeNeeds, detectLang, createCapabilityPlan, injectNotice, noticeHtml, usesPlatformBackend, backendRequiredRules, unsupportedRules,
     NOTICE, LANGS, NOTICE_MARK, REFERENCE_HTML, REFERENCE_SCHEMA, BACKEND_MISSING_PROBLEM, DEVICE_ONLY_RULES, schemaLeakProblems, sanitizeSchema, planForBuild, usesAnyVibe, DEVICE_CALLS_PROBLEM,
@@ -500,4 +500,42 @@ test('a customize on a device-only app (no schema at all) that adds a public_rea
     const add = block('index.html', editHtml({ orders: ['x'] })) + '\n' + block('vibe.schema.json', schemaOf({ orders: ['public_read'] }));
     const { llm, fin } = await runEdit('customize', [add, add], local);
     assert.equal(llm.calls.length, 2); assert.equal(tablesIn(fin).orders.access, 'owner');
+});
+
+// ---------- the blank check must not fail apps that are not blank (recheck of #171, S1)
+test('settledStats: measures once when the page shows something, keeps measuring while it looks empty, and gives up after the settle time', async () => {
+    let n = 0; const waits = [];
+    const shows = await settledStats(async () => { n += 1; return { text: 3, elements: 0 }; }, 4000, async (ms) => { waits.push(ms); });
+    assert.equal(n, 1); assert.deepEqual(waits, []); assert.equal(shows.text, 3);
+    n = 0; const late = await settledStats(async () => { n += 1; return n < 5 ? { text: 0, elements: 0 } : { text: 0, elements: 2 }; }, 4000, async () => {});
+    assert.equal(n, 5); assert.equal(late.elements, 2);
+    n = 0; const never = await settledStats(async () => { n += 1; return { text: 0, elements: 0 }; }, 4000, async () => {});
+    assert.equal(n, 1 + 4000 / 500); assert.deepEqual(never, { text: 0, elements: 0 });
+    n = 0; await settledStats(async () => { n += 1; return { text: 0, elements: 0 }; }, 0, async () => {}); assert.equal(n, 1, 'settle 0 = one look');
+    assert.equal(BLANK_SETTLE_MS, 4000);
+    assert.equal(await settledStats(async () => undefined, 4000, async () => {}), undefined);
+});
+
+const pageWith = (body, script = '') => ({ 'index.html': `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width"><style>body{margin:0}</style></head><body>${body}<!--${'x'.repeat(250)}--><script>${script}</script></body></html>` });
+
+real('an app drawn with divs and CSS only (no text, no control, no canvas) is not blank', async () => {
+    const lamp = pageWith('<div style="width:120px;height:120px;border-radius:60px;background:radial-gradient(#ff0,#a60);margin:40px"></div><div style="width:40px;height:10px;background:#444"></div>');
+    const report = {};
+    const r = await fullChecks(lamp, { vibe: false, chrome: CHROME, report });
+    assert.equal(r.ok, true, JSON.stringify(r.problems));
+    assert.deepEqual(report.smoke, { status: 'ok', codes: [] });
+});
+
+real('an app whose content appears 2.5 seconds after load is not blank', async () => {
+    const slow = pageWith('<div id="root"></div>', 'setTimeout(function(){ document.getElementById("root").innerHTML = "<h1>Ready</h1>"; }, 2500);');
+    const report = {};
+    const r = await fullChecks(slow, { vibe: false, chrome: CHROME, report });
+    assert.equal(r.ok, true, JSON.stringify(r.problems));
+    assert.deepEqual(report.smoke, { status: 'ok', codes: [] });
+});
+
+real('a page that stays empty after the settle time, even with a coloured body, is still blank', async () => {
+    const empty = pageWith('', 'document.body.style.background = "#123";');
+    const r = await fullChecks(empty, { vibe: false, chrome: CHROME });
+    assert.equal(r.ok, false); assert.ok(r.problems.some((p) => /blank/.test(p)));
 });

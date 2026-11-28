@@ -4,7 +4,7 @@ import path from 'node:path';
 import { staticChecks } from './checks.js';
 import { injectSdk, loadVibeSdk, usesBackendSdk, usesDeviceSdk } from './vibe.js';
 import { DEVICE_FAKE_SCRIPT, FAKE_SCRIPT } from './vibeFake.js';
-import { BLANK_PROBLEM, blankFailsBuild, pageStats, summarizeSmoke } from './smoke.js';
+import { BLANK_PROBLEM, blankFailsBuild, pageStats, settledStats, summarizeSmoke } from './smoke.js';
 
 const CONTROLS = 'button,[role=button],input[type=submit],a[href^="#"],[onclick]';
 
@@ -73,7 +73,7 @@ export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH,
                     if (dup >= 0) errs[dup] = hinted; else errs.push(hinted);
                 }
             }
-            raw.stats = await page.evaluate(pageStats).catch(() => undefined);
+            raw.stats = await settledStats(() => page.evaluate(pageStats).catch(() => undefined), blankFails ? undefined : 0);
         })();
         await Promise.race([work, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), timeoutMs))]);
     } catch (e) {

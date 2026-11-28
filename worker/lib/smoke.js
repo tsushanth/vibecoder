@@ -15,12 +15,38 @@ export const COUNTER_SCRIPT = `\n;(function (w) {
   ['upload', 'list', 'url', 'remove'].forEach(function (k) { var f = v.storage && v.storage[k]; if (typeof f === 'function') v.storage[k] = function () { c.storage++; return f.apply(this, arguments); }; });
 })(window);\n`;
 
-/** Runs inside the page after the clicks: how much the person would see. */
+/**
+ * Runs inside the page after the clicks: how much the person would see. Self-contained (serialised into the page). A page counts as
+ * showing something when it has visible text, a visible control or media element (button, input, canvas, svg, img, video, iframe), or
+ * any visible element that is painted: a background image or gradient, a non-transparent background colour or a border. The last
+ * kind matters for apps drawn with divs and CSS alone (a lamp, a progress ring, a pixel grid) that have no text and no control.
+ */
 export function pageStats() {
     var vis = function (e) { var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
     var text = ((document.body && document.body.innerText) || '').replace(/\s+/g, '').length;
-    var els = [].filter.call(document.querySelectorAll('button,input,select,textarea,a[href],canvas,svg,img,[onclick]'), vis).length;
+    var els = [].filter.call(document.querySelectorAll('button,input,select,textarea,a[href],canvas,svg,img,video,iframe,[onclick]'), vis).length;
+    var all = document.body ? document.body.querySelectorAll('*') : [];
+    for (var i = 0; i < all.length && i < 3000; i++) {
+        var e = all[i];
+        if (!vis(e)) continue;
+        var cs = getComputedStyle(e);
+        var bg = cs.backgroundColor;
+        if ((cs.backgroundImage && cs.backgroundImage !== 'none') || (bg && bg !== 'transparent' && !/^rgba\(\s*\d+,\s*\d+,\s*\d+,\s*0\s*\)$/.test(bg)) || (cs.borderTopStyle !== 'none' && parseFloat(cs.borderTopWidth) > 0)) els++;
+    }
     return { text: text, elements: els };
+}
+
+/** How long a page that looks blank is given to draw something (a script that renders after a fetch or a timer) before it counts as blank. */
+export const BLANK_SETTLE_MS = 4000;
+
+/** Measures with `measure` (page.evaluate of pageStats); while the page looks empty, measures again every 500 ms until `settleMs` is used up. Returns the last stats. */
+export async function settledStats(measure, settleMs = BLANK_SETTLE_MS, wait = (ms) => new Promise((r) => setTimeout(r, ms))) {
+    let stats = await measure();
+    for (let waited = 0; stats && stats.text === 0 && stats.elements === 0 && waited < settleMs; waited += 500) {
+        await wait(500);
+        stats = await measure();
+    }
+    return stats;
 }
 
 /**
