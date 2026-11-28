@@ -38,6 +38,14 @@ create table if not exists public.vibebuild_spend_control (
 );
 insert into public.vibebuild_spend_control (name) values ('pause') on conflict (name) do nothing;
 
+-- Upgrade path: a database where an earlier version of this file was applied has the table without by_pool (and with the 4/3-argument
+-- functions). `create table if not exists` leaves it alone, so the column is added here; existing rows get the empty default (their pool
+-- history is simply unknown, the day's total is untouched). Idempotent.
+alter table public.vibebuild_spend_daily add column if not exists by_pool jsonb not null default '{}'::jsonb;
+-- The earlier signatures are replaced by the pool-aware ones below; dropping them leaves exactly one function per name.
+drop function if exists public.vibebuild_spend_book(date, bigint, bigint, text);
+drop function if exists public.vibebuild_spend_release(date, bigint, text);
+
 alter table public.vibebuild_spend_daily enable row level security;
 alter table public.vibebuild_spend_control enable row level security;
 revoke all on table public.vibebuild_spend_daily from public, anon, authenticated;
