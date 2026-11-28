@@ -209,6 +209,7 @@
       "invalid": "Your database schema is not valid, so it was not applied. Fix vibe.schema.json and publish again.",
       "needsConfirmation": "This update would delete data. Nothing was changed in your database until you confirm.",
       "failed": "Could not update your database. Please try again.",
+      "madePrivate": "These tables were published as per-person: each signed-in person sees only their own rows, because a table everyone signed in can read would show everyone's entries to strangers: {names}",
       "checking": "Checking database changes...",
       "confirmTitle": "Confirm data loss",
       "confirmIntro": "Publishing this update will permanently change your live database. This cannot be undone:",

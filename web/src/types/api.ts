@@ -151,6 +151,8 @@ export interface DeployResponse {
   url: string;
   schemaStatus?: 'applied' | 'unchanged' | 'invalid' | 'needs_confirmation' | 'failed';
   jobsStatus?: 'applied' | 'invalid' | 'failed';
+  /** Tables that were declared readable by every signed-in person and were published as per-person (names only). */
+  authenticatedConverted?: string[];
   /** Present when schemaStatus is 'needs_confirmation': what would be dropped or changed (names only). */
   destructive?: { kind: string; table: string; column?: string }[];
 }

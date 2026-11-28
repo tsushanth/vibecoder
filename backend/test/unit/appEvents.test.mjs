@@ -172,3 +172,8 @@ test('promotion events: names and props are allow-listed (surface from a closed 
     assert.deepEqual(cleanProps({ surface: 'banner', lang: 'zh-XX' }), { surface: 'banner' });
     assert.equal(buildRow({ event: 'promo_tap', userId: 'u1', props: { surface: 'post_build', prompt: 'my diary app' } }).props.prompt, undefined);
 });
+
+test('publish carries tables_made_private as a small count only', () => {
+    assert.deepEqual(cleanProps({ tables_made_private: 2 }), { tables_made_private: 2 });
+    for (const bad of [0, -1, 101, '2', 'todos', null]) assert.deepEqual(cleanProps({ tables_made_private: bad }), {}, String(bad));
+});

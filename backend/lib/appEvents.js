@@ -98,6 +98,7 @@ const PROP_VALIDATORS = Object.freeze({
     smoke: oneOf(SMOKE_RESULTS),
     fail_stage: oneOf(FAIL_STAGES),
     fail_code: oneOf(FAIL_CODES),
+    tables_made_private: intIn(1, 100), // publish: how many shared (authenticated) tables were published as per-person
     app_version: (v) => (typeof v === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v) ? v : undefined),
     lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2}|zh-(?:TW|HK))$/.test(v) ? v : undefined), // the UI language the person saw, two letters
 });

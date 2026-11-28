@@ -12,6 +12,8 @@ const MANIFEST = { connectors: { stocks: { host: 'api.example.com', paths: ['/v1
 const MANIFEST_BUNDLE = zip([file('index.html', '<html></html>'), file('vibe.manifest.json', MANIFEST)]);
 const SPEC = { version: 1, tables: { todos: { access: 'owner', columns: { title: { type: 'text', required: true } } } } };
 const SCHEMA_BUNDLE = zip([file('index.html', '<html></html>'), file('vibe.schema.json', SPEC)]);
+const SHARED = { version: 1, tables: { todos: { access: 'authenticated', columns: { title: { type: 'text', required: true } } }, notes: { access: 'owner', columns: { body: { type: 'text' } } } } };
+const SHARED_BUNDLE = zip([file('index.html', '<html></html>'), file('vibe.schema.json', SHARED)]);
 const JOBS = { version: 1, jobs: [{ id: 'cleanup', schedule: { dailyAt: '03:00', tz: 'UTC' }, action: { type: 'prune', table: 'todos', olderThanDays: 30 } }] };
 const JOBS_BUNDLE = zip([file('index.html', '<html></html>'), file('vibe.schema.json', SPEC), file('vibe.jobs.json', JOBS)]);
 const { supabase } = await import('../../config/database.js');
@@ -21,7 +23,7 @@ let subscriptionRow = null; // what user_subscriptions returns for the deploying
 stubSupabase(supabase, (q) => {
     if (q.table === 'deployments' && q.op === 'select' && q.single) return { data: null, error: { code: 'PGRST116' } };
     if (q.table === 'deployments' && q.op === 'select') return { data: undeployRows.filter((r) => eqOf(q, 'project_id') === 'proj-1' && eqOf(q, 'user_id') === r.user_id), error: null };
-    if (q.table === 'projects' && q.op === 'select' && q.single) return ['proj-1', 'proj-manifest', 'proj-schema', 'proj-jobs'].includes(eqOf(q, 'id')) ? { data: { bundle: eqOf(q, 'id') === 'proj-manifest' ? MANIFEST_BUNDLE : eqOf(q, 'id') === 'proj-schema' ? SCHEMA_BUNDLE : eqOf(q, 'id') === 'proj-jobs' ? JOBS_BUNDLE : 'QUJD', creator_id: 'owner-1', github_repo: null, preview_url: null }, error: null } : { data: null, error: { code: 'PGRST116' } };
+    if (q.table === 'projects' && q.op === 'select' && q.single) return ['proj-1', 'proj-manifest', 'proj-schema', 'proj-jobs', 'proj-shared'].includes(eqOf(q, 'id')) ? { data: { bundle: eqOf(q, 'id') === 'proj-manifest' ? MANIFEST_BUNDLE : eqOf(q, 'id') === 'proj-schema' ? SCHEMA_BUNDLE : eqOf(q, 'id') === 'proj-jobs' ? JOBS_BUNDLE : eqOf(q, 'id') === 'proj-shared' ? SHARED_BUNDLE : 'QUJD', creator_id: 'owner-1', github_repo: null, preview_url: eqOf(q, 'id') === 'proj-shared' ? 'https://prev-abcd1234.vibebuild.cc' : null }, error: null } : { data: null, error: { code: 'PGRST116' } };
     if (q.table === 'user_subscriptions' && q.op === 'select') return subscriptionRow ? { data: subscriptionRow, error: null } : { data: null, error: { code: 'PGRST116' } };
     return { data: null, error: null };
 });
@@ -29,7 +31,7 @@ const { default: router } = await import('../../routes/deploy.routes.js');
 
 const realFetch = globalThis.fetch; let deployStatus = 200;
 const calls = []; const limitCalls = []; let behavior = {};
-const fakeProxy = (configured = true) => ({ configured, getLimits: async (a) => { limitCalls.push(['limits-get', a]); return { defaults: { rowCap: 20000, dailyCalls: 5000 }, overrides: behavior.overrides || {} }; }, setLimits: async (a, o) => { limitCalls.push(['limits-set', a, o]); if (behavior.limitsErr) throw behavior.limitsErr; }, ensureApp: async (a) => { calls.push(['ensure', a]); if (behavior.ensure) throw behavior.ensure; }, setEnabled: async (a, e) => { calls.push(['enabled', a, e]); if (behavior.enabled) throw behavior.enabled; }, setManifest: async (a, m) => { calls.push(['manifest', a, m]); }, copySecrets: async (to, from, o) => { calls.push(['copy', to, from, o]); return { copied: 0 }; }, setSchema: async (a, spec, o) => { calls.push(['schema', a, spec, o]); if (behavior.schema) throw behavior.schema; return behavior.schemaOut || { version: 1, applied: 2 }; }, setJobs: async (a, spec) => { calls.push(['jobs', a, spec]); if (behavior.jobs) throw behavior.jobs; return { jobs: 1, warnings: [] }; } });
+const fakeProxy = (configured = true) => ({ configured, getLimits: async (a) => { limitCalls.push(['limits-get', a]); return { defaults: { rowCap: 20000, dailyCalls: 5000 }, overrides: behavior.overrides || {} }; }, setLimits: async (a, o) => { limitCalls.push(['limits-set', a, o]); if (behavior.limitsErr) throw behavior.limitsErr; }, ensureApp: async (a) => { calls.push(['ensure', a]); if (behavior.ensure) throw behavior.ensure; }, setEnabled: async (a, e) => { calls.push(['enabled', a, e]); if (behavior.enabled) throw behavior.enabled; }, setManifest: async (a, m) => { calls.push(['manifest', a, m]); }, copySecrets: async (to, from, o) => { calls.push(['copy', to, from, o]); return { copied: 0 }; }, getSchema: async (a) => { calls.push(['getSchema', a]); if (behavior.getSchema) throw behavior.getSchema; return { version: 1, spec: behavior.live?.[a] || null }; }, setSchema: async (a, spec, o) => { calls.push(['schema', a, spec, o]); if (behavior.schema) throw behavior.schema; return behavior.schemaOut || { version: 1, applied: 2 }; }, setJobs: async (a, spec) => { calls.push(['jobs', a, spec]); if (behavior.jobs) throw behavior.jobs; return { jobs: 1, warnings: [] }; } });
 let srv, srvNoProxy;
 before(async () => {
     globalThis.fetch = (url, opts = {}) => { const u = new URL(String(url)); if (u.hostname === '127.0.0.1') return realFetch(url, opts); return Promise.resolve(new Response(deployStatus === 200 ? '{}' : '{"error":"boom"}', { status: deployStatus, headers: { 'content-type': 'application/json' } })); };
@@ -211,4 +213,23 @@ test('deploy: an expired or cancelled paid plan is treated as Free, and a failin
     await quiet(() => post(srv, { userId: 'owner-1', subdomain: 'my-app' })); assert.deepEqual(limitCalls.find((c) => c[0] === 'limits-set'), ['limits-set', 'my-app', {}]);
     reset(); subscriptionRow = { tier: 'pro', status: 'active', expires_at: null }; behavior.limitsErr = new ProxyAdminError(0, 'unreachable');
     const r = await quiet(() => post(srv, { userId: 'owner-1', subdomain: 'my-app' })); assert.equal(r.status, 200); assert.equal((await r.json()).success, true);
+});
+
+test('publishing converts a shared (authenticated) table to per-person, and tells the builder in the response', async () => {
+    reset();
+    const r = await quiet(() => post(srv, { userId: 'owner-1', subdomain: 'my-app' }, 'proj-shared'));
+    assert.equal(r.status, 200); const j = await r.json();
+    assert.deepEqual(j.authenticatedConverted, ['todos']); assert.equal(j.schemaStatus, 'applied');
+    assert.equal(calls.find((c) => c[0] === 'schema')[2].tables.todos.access, 'owner');
+    reset(); const plain = await quiet(() => post(srv, { userId: 'owner-1', subdomain: 'my-app' }, 'proj-schema'));
+    assert.equal('authenticatedConverted' in await plain.json(), false);
+});
+
+test('first publish keeps a shared table the project\'s preview app already had pushed, and converts one it never had', async () => {
+    reset(); behavior.live = { 'prev-abcd1234': { version: 1, tables: { todos: { access: 'authenticated', columns: {} } } } };
+    const r = await quiet(() => post(srv, { userId: 'owner-1', subdomain: 'my-app' }, 'proj-shared'));
+    const j = await r.json();
+    assert.equal('authenticatedConverted' in j, false);
+    assert.equal(calls.find((c) => c[0] === 'schema')[2].tables.todos.access, 'authenticated');
+    assert.ok(calls.some((c) => c[0] === 'getSchema' && c[1] === 'prev-abcd1234'));
 });

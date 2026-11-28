@@ -49,12 +49,17 @@ test('the typed confirmation is the word DELETE or the name of one of the affect
 });
 
 test('deployOutcome reads the deploy response: statuses, and the destructive list only when confirmation is needed', () => {
-  assert.deepEqual(deployOutcome({ success: true, url: 'u', schemaStatus: 'applied', jobsStatus: 'failed' }), { schema: { key: 'publish.schema.applied', tone: 'success' }, jobs: { key: 'publish.jobs.failed', tone: 'error' }, needsConfirmation: false, destructive: [] });
-  assert.deepEqual(deployOutcome({ success: true, url: 'u' }), { schema: null, jobs: null, needsConfirmation: false, destructive: [] });
+  assert.deepEqual(deployOutcome({ success: true, url: 'u', schemaStatus: 'applied', jobsStatus: 'failed' }), { schema: { key: 'publish.schema.applied', tone: 'success' }, jobs: { key: 'publish.jobs.failed', tone: 'error' }, needsConfirmation: false, destructive: [], madePrivate: [] });
+  assert.deepEqual(deployOutcome({ success: true, url: 'u' }), { schema: null, jobs: null, needsConfirmation: false, destructive: [], madePrivate: [] });
   const o = deployOutcome({ success: true, url: 'u', schemaStatus: 'needs_confirmation', destructive: [...D, { kind: 'x', table: 'y' }] });
   assert.equal(o.needsConfirmation, true); assert.deepEqual(o.destructive, D);
   assert.equal(deployOutcome({ success: true, url: 'u', schemaStatus: 'applied', destructive: D }).destructive.length, 0, 'ignored unless needs_confirmation');
   assert.equal(deployOutcome(null as never).needsConfirmation, false);
+});
+
+test('deployOutcome lists the tables the server published as per-person, names only', () => {
+  assert.deepEqual(deployOutcome({ success: true, url: 'u', schemaStatus: 'applied', authenticatedConverted: ['todos', 'Bad Name', 5, 'notes'] }).madePrivate, ['todos', 'notes']);
+  assert.deepEqual(deployOutcome({ success: true, url: 'u', authenticatedConverted: 'todos' }).madePrivate, []);
 });
 
 test('deployBody adds allowDestructiveSchema only for an explicit confirmation', () => {

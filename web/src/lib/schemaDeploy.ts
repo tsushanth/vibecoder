@@ -5,7 +5,7 @@ export type Tone = 'success' | 'neutral' | 'warning' | 'error';
 export type DestructiveKind = 'drop_table' | 'drop_column' | 'change_type' | 'make_required';
 export interface DestructiveItem { kind: DestructiveKind; table: string; column?: string }
 export interface StatusInfo { key: string; tone: Tone }
-export interface DeployOutcome { schema: StatusInfo | null; jobs: StatusInfo | null; needsConfirmation: boolean; destructive: DestructiveItem[] }
+export interface DeployOutcome { schema: StatusInfo | null; jobs: StatusInfo | null; needsConfirmation: boolean; destructive: DestructiveItem[]; /** Tables that were shared with everyone signed in and were published as per-person (names only). */ madePrivate: string[] }
 
 export const SCHEMA_STATUS_KEYS = {
   applied: 'publish.schema.applied',
@@ -70,10 +70,15 @@ export function isConfirmationTyped(input: string, items: DestructiveItem[]): bo
   return typed !== '' && confirmPhrases(items).includes(typed);
 }
 
+/** Table names the server says it published as per-person; only well-formed names, capped. */
+export function parseMadePrivate(raw: unknown): string[] {
+  return Array.isArray(raw) ? raw.filter((n): n is string => typeof n === 'string' && IDENT.test(n)).slice(0, 20) : [];
+}
+
 export function deployOutcome(result: unknown): DeployOutcome {
   const r = (result && typeof result === 'object' ? result : {}) as Record<string, unknown>;
   const needsConfirmation = r.schemaStatus === 'needs_confirmation';
-  return { schema: schemaStatusInfo(r.schemaStatus), jobs: jobsStatusInfo(r.jobsStatus), needsConfirmation, destructive: needsConfirmation ? parseDestructive(r.destructive) : [] };
+  return { schema: schemaStatusInfo(r.schemaStatus), jobs: jobsStatusInfo(r.jobsStatus), needsConfirmation, destructive: needsConfirmation ? parseDestructive(r.destructive) : [], madePrivate: parseMadePrivate(r.authenticatedConverted) };
 }
 
 export function deployBody(userId: string, subdomain: string, allowDestructiveSchema = false): { userId: string; subdomain: string; allowDestructiveSchema?: true } {

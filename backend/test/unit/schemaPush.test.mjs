@@ -169,3 +169,15 @@ test('a schema without "authenticated" never reads the live schema (no extra cal
     const p = withLive({ version: 1, spec: null }); await reg(p, { bundle: withSchema });
     assert.equal(p.calls.some((c) => c[0] === 'getSchema'), false); assert.deepEqual(pushed(p), SPEC);
 });
+
+test('priorAppIds: a table pushed earlier to the project\'s preview app counts as existing; an unreadable prior schema pushes nothing', async () => {
+    const preview = { version: 1, spec: { version: 1, tables: { todos: { access: 'authenticated', columns: {} } } } };
+    const p = withLive({ version: 0, spec: null }); p.getSchema = async (id) => { p.calls.push(['getSchema', id]); return id === 'prev-1' ? preview : { version: 0, spec: null }; };
+    const result = {}; await reg(p, { bundle: sharedBundle, result, priorAppIds: ['prev-1'] });
+    assert.deepEqual(pushed(p), SHARED); assert.equal('authenticatedConverted' in result, false);
+    const q = withLive({ version: 0, spec: null }); const r2 = {}; await reg(q, { bundle: sharedBundle, result: r2, priorAppIds: ['prev-other'] });
+    assert.equal(pushed(q).tables.todos.access, 'owner'); assert.deepEqual(r2.authenticatedConverted, ['todos']);
+    const z = withLive({ version: 0, spec: null }); z.getSchema = async (id) => { if (id === 'prev-1') throw new ProxyAdminError(0, 'unreachable'); return { version: 0, spec: null }; };
+    const r3 = {}; await reg(z, { bundle: sharedBundle, result: r3, priorAppIds: ['prev-1'] });
+    assert.equal(pushed(z), undefined); assert.equal(r3.schemaStatus, 'failed');
+});
