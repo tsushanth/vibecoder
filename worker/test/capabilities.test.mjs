@@ -566,3 +566,24 @@ test('private-looking column names match whole words: scorecard and discard are 
     assert.deepEqual(leaks(['scorecard', 'discard', 'title']), []);
     for (const c of ['card', 'card_number', 'credit_card', 'user_id']) assert.equal(leaks([c]).length, 1, c);
 });
+
+// ---------- stray SDK use through an alias or a built name (recheck of #171, S3)
+const scriptOf = (code) => ({ 'index.html': `<body><script>${code}</script></body>` });
+
+test('usesAnyVibe sees aliases, destructuring, optional chaining, line breaks and bracket access on the global object', () => {
+    for (const code of ['const { ai } = vibe;', 'var v = vibe;', 'var v = window.vibe;', 'vibe?.ai.ask()', 'vibe\n.ai.ask()', 'vibe .ai.ask()', 'window["vi" + "be"].ai', 'window["v" + "ibe"]', 'self["vibe"]', "globalThis['vibe'].db", 'this["vibe"]']) assert.equal(usesAnyVibe(scriptOf(code)), true, code);
+    assert.equal(usesAnyVibe({ 'index.html': '<body onclick="vibe .ai.ask()"></body>' }), true, 'inline handler');
+    assert.equal(usesAnyVibe({ 'app.js': 'const k = vibe;' }), true, 'a separate script file');
+});
+
+test('usesAnyVibe leaves the word vibe in prose, strings, comments and an app\'s own score alone', () => {
+    for (const code of ['var s = "good vibe";', 'var t = `<p>vibe check</p>`;', '// vibe check\nvar a = 1;', '/* vibe */ var b = 2;', 'var vibe = 50; show(vibe);', 'var x = window.innerWidth; this[k] = 1; self[name]; window["innerWidth"];', 'var u = ("vi" + "be");']) assert.equal(usesAnyVibe(scriptOf(code)), false, code);
+    assert.equal(usesAnyVibe({ 'index.html': '<p>good vibe. Welcome</p><script src="vibe.js"></script>' }), false);
+    assert.equal(usesAnyVibe({ 'index.html': '<p>vibe\n.ai</p>' }), false, 'text outside scripts is not code');
+});
+
+test('device-only: an app that reaches the SDK through an alias is sent back, and rejected when it keeps doing it', async () => {
+    const aliased = block('index.html', LOCAL_APP.replace('</head>', '<script src="vibe.js"></script></head>').replace('</body>', '<script>var v = vibe; function ask(){ return v.ai.chat([]); }</script></body>'));
+    const { r, llm } = await run(OVERVIEW, [aliased, aliased]);
+    assert.equal(llm.calls.length, 2); assert.equal(r.ok, false);
+});

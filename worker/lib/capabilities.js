@@ -217,7 +217,40 @@ export function usesPlatformBackend(files) {
 
 // Any use of the platform SDK (vibe.auth, vibe.db, vibe.ai, vibe.api, vibe.storage, ...) outside vibe.js itself. `<script src="vibe.js">` is not a use.
 const VIBE_USE = /\bvibe\.(?!js\b)[A-Za-z_$]|\bvibe\[|\bwindow(?:\.vibe\b|\[\s*['"`]vibe)/;
-export const usesAnyVibe = (files) => sdkUses(files, VIBE_USE);
+
+// The code of a file with comments and string literals removed (template literals keep only their ${...} parts), so the word "vibe" in
+// prose or in a text string is not mistaken for the SDK. For a page, only the inline scripts and inline event handlers count.
+function codeOf(path, text) {
+    let code = text;
+    if (/\.html?$/i.test(path)) {
+        const parts = [];
+        for (const m of text.matchAll(/<script\b[^>]*>([^]*?)<\/script>/gi)) parts.push(m[1]);
+        for (const m of text.matchAll(/\son[a-z]+\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) parts.push(m[1] ?? m[2]);
+        code = parts.join('\n');
+    }
+    return code
+        .replace(/\/\*[^]*?\*\//g, ' ').replace(/(^|[^:\\])\/\/[^\n]*/g, '$1')
+        .replace(/`(?:\\.|[^`\\])*`/g, (t) => [...t.matchAll(/\$\{([^}]*)\}/g)].map((m) => ` ${m[1]} `).join(' '))
+        .replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g, '""');
+}
+// The ways a script reaches the SDK without writing vibe.<module> in one piece: an alias (var v = vibe; const { ai } = vibe), optional
+// chaining or a line break before the dot, a space before the dot, bracket access on the global object.
+const ROOT = '(?:(?:window|globalThis|self|top|parent|this)\\s*\\.\\s*)?';
+const VIBE_ALIAS = new RegExp(`=\\s*${ROOT}vibe\\s*(?:[;,)}]|$)|\\bvibe\\s*\\?\\.|\\bvibe\\s+\\.|\\bvibe\\s*\\n\\s*\\.|\\bwindow\\s*\\.\\s*vibe\\b`, 'm');
+// A string built from pieces ("vi" + "be") inside a bracket access is the one case that survives string stripping: look at the raw text.
+const VIBE_BUILT = /\b(?:window|globalThis|self|top|parent|this)\s*\[\s*(?:['"`]vibe['"`]|['"`]v['"`]\s*\+\s*['"`]ibe|['"`]vi['"`]\s*\+\s*['"`]be|['"`]vib['"`]\s*\+\s*['"`]e)/;
+
+/**
+ * True when a page or script uses the platform SDK in any way a text check can see: vibe.<module>, an alias of vibe, vibe?.x,
+ * destructuring, a line break or space before the dot, bracket access on window/self/globalThis/this with the name or with a built
+ * string. NOT caught: a name assembled from character codes, reversed or joined strings, eval, a value read from storage, or vibe
+ * passed as an argument. Those need the SDK file to be present, and it is only added when the plain form appears, so an app that
+ * hides its use from this check has no SDK and fails its browser check instead of shipping a false notice.
+ */
+export function usesAnyVibe(files) {
+    if (sdkUses(files, VIBE_USE) || sdkUses(files, VIBE_BUILT)) return true;
+    return Object.entries(files).some(([p, c]) => TEXT_FILE.test(p) && p.split('/').pop() !== 'vibe.js' && typeof c === 'string' && VIBE_ALIAS.test(codeOf(p, c)));
+}
 
 // ---------------------------------------------------------------------------------------------------------------------------
 // Rules added to the generation prompt.
