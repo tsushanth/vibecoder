@@ -136,3 +136,36 @@ test('the destructive list is capped so a hostile proxy answer cannot bloat the 
     const result = {}; await reg(fake({ setSchema: e }), { bundle: withSchema, result });
     assert.equal(result.destructive.length, 100);
 });
+
+// ---- no new table readable by every signed-in person (review of #171, finding 2)
+const SHARED = { version: 1, tables: { todos: { access: 'authenticated', columns: { title: { type: 'text', required: true } } }, notes: { access: 'owner', columns: { body: { type: 'text' } } } } };
+const sharedBundle = zip([file('index.html', 'x'), file('vibe.schema.json', SHARED)]);
+const withLive = (live) => { const p = fake(); p.getSchema = async (id) => { p.calls.push(['getSchema', id]); if (live instanceof Error) throw live; return live; }; return p; };
+const pushed = (p) => p.calls.find((c) => c[0] === 'schema')?.[2];
+
+test('a table declared "authenticated" that the live schema does not already hold that way is pushed as "owner"; others are untouched', async () => {
+    const p = withLive({ version: 0, spec: null }); const result = {};
+    assert.equal(await reg(p, { bundle: sharedBundle, result }), true);
+    assert.equal(pushed(p).tables.todos.access, 'owner'); assert.equal(pushed(p).tables.notes.access, 'owner');
+    assert.deepEqual(pushed(p).tables.todos.columns, SHARED.tables.todos.columns);
+    assert.deepEqual(result.authenticatedConverted, ['todos']); assert.equal(result.schemaStatus, 'applied');
+    assert.equal(SHARED.tables.todos.access, 'authenticated', 'the bundle spec is not mutated');
+});
+test('existing projects: a table the live schema already holds as "authenticated" keeps it, so nothing changes behind its owner', async () => {
+    const live = { version: 4, spec: { version: 1, tables: { todos: { access: 'authenticated', columns: {} } } } };
+    const p = withLive(live); const result = {};
+    await reg(p, { bundle: sharedBundle, result });
+    assert.deepEqual(pushed(p), SHARED); assert.equal('authenticatedConverted' in result, false);
+});
+test('a brand-new app (unknown_app on read) gets the conversion; an unreadable live schema pushes nothing and reports failed', async () => {
+    const a = withLive(new ProxyAdminError(404, 'unknown_app')); await reg(a, { bundle: sharedBundle });
+    assert.equal(pushed(a).tables.todos.access, 'owner');
+    const b = withLive(new ProxyAdminError(0, 'unreachable')); const result = {}; const { l, log } = logs();
+    assert.equal(await reg(b, { bundle: sharedBundle, result }, log), true, 'the deploy itself is not failed');
+    assert.equal(pushed(b), undefined); assert.equal(result.schemaStatus, 'failed'); assert.equal(b.calls.at(-1)[0], 'enabled');
+    assert.ok(l.some((x) => /unreachable/.test(x)));
+});
+test('a schema without "authenticated" never reads the live schema (no extra call on the normal path)', async () => {
+    const p = withLive({ version: 1, spec: null }); await reg(p, { bundle: withSchema });
+    assert.equal(p.calls.some((c) => c[0] === 'getSchema'), false); assert.deepEqual(pushed(p), SPEC);
+});

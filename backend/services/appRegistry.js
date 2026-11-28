@@ -27,11 +27,38 @@ const UUID_LIKE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 import { schemaFromBundle } from '../lib/bundleSchema.js';
 import { sanitizeDestructive } from '../lib/schemaDestructive.js';
 
+// Defence in depth for the worker's leak guard: no NEW table is ever created readable by every signed-in person ("authenticated":
+// anyone who types an email address reads every row; there is no admin role to limit it). A table the app's live schema ALREADY
+// holds as "authenticated" keeps that access, so projects built before the guard are not changed behind their owners' backs; any
+// other table the bundle declares as "authenticated" is pushed as "owner" instead (the names are reported in
+// `result.authenticatedConverted`, names only). If the live schema cannot be read, nothing is pushed: converting blind could break a
+// live shared table and pushing blind could create a leaking one, and the next deploy tries again. A first publish has an empty
+// database of its own, so every "authenticated" table in it is created as "owner" even when the preview held it as shared.
+async function withoutNewAuthenticated(proxyAdmin, subdomain, spec) {
+    const tables = spec && typeof spec === 'object' && spec.tables && typeof spec.tables === 'object' ? spec.tables : {};
+    const names = Object.keys(tables).filter((n) => tables[n] && tables[n].access === 'authenticated');
+    if (!names.length) return { spec, converted: [] };
+    let live = {};
+    try {
+        const cur = await proxyAdmin.getSchema(subdomain);
+        live = cur?.spec?.tables && typeof cur.spec.tables === 'object' ? cur.spec.tables : {};
+    } catch (e) {
+        if (e?.code !== 'unknown_app' && e?.status !== 404) throw e;
+    }
+    const converted = names.filter((n) => live[n]?.access !== 'authenticated');
+    if (!converted.length) return { spec, converted };
+    const next = { ...spec, tables: { ...tables } };
+    for (const n of converted) next.tables[n] = { ...tables[n], access: 'owner' };
+    return { spec: next, converted };
+}
+
 export async function pushAppSchema(proxyAdmin, subdomain, bundle, { allowDestructive = false, log = console.warn, result } = {}) {
     const found = schemaFromBundle(bundle);
     if (found.status !== 'found') return null;
     try {
-        const out = await proxyAdmin.setSchema(subdomain, found.spec, { allowDestructive: allowDestructive === true });
+        const { spec, converted } = await withoutNewAuthenticated(proxyAdmin, subdomain, found.spec);
+        const out = await proxyAdmin.setSchema(subdomain, spec, { allowDestructive: allowDestructive === true });
+        if (converted.length && result && typeof result === 'object') result.authenticatedConverted = converted.filter((n) => /^[a-z][a-z0-9_]{0,40}$/.test(n));
         return out?.applied > 0 ? 'applied' : 'unchanged';
     } catch (e) {
         const code = e?.code || 'error';
