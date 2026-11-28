@@ -18,6 +18,13 @@ Applies when the app sends an order, booking or message to its OWNER by WhatsApp
 - The owner's number is OWNER_SETTINGS.whatsappNumber, or else a number the owner saved in a visible field (input id="ownerWhatsappInput" with a Save button, kept in localStorage). When no number is set, the Send order button must NOT open WhatsApp: show a visible message, in the app's language, that the owner must set their WhatsApp number to receive orders, next to that field.
 - Do not invent fees, discounts or contact details the request did not give: a delivery fee is an editable constant in the same block, 0 by default.
 `,
+    payments: `
+## Payments the platform does not have
+The only payment rail is Stripe checkout through vibe.pay, and only when it is available. Local methods (Pix, UPI, M-Pesa, mobile wallets, bank cards typed into the page) are NOT processed by the platform.
+- Never build or simulate one: no fake Pix or UPI flow, no "payment generated for simulation", no QR code that pretends to be a payment, no card, CVV or bank fields, no "payment confirmed" without a real confirmation.
+- When the request mentions such a method, build the honest version next to the order button: (1) a "Pay" button that opens a payment link the owner pastes into OWNER_SETTINGS.paymentLink (https links only, hidden until set); and/or (2) a "Pay by transfer" block with owner-editable instructions and the owner's own Pix key, UPI id, M-Pesa till or IBAN (all empty until the owner fills them in, never invented) shown as plain text with a Copy button (navigator.clipboard); a upi://pay link is fine when its pa value is the owner's UPI id from OWNER_SETTINGS; and/or (3) cash on delivery or pay on pickup.
+- Say plainly what the buyer does next ("the owner confirms your payment on WhatsApp"). Never claim the app received a payment.
+`,
     language: `
 ## Language, direction and formatting (apps are used all over the world)
 - Write every visible string in the language of the request (not English) unless the request names another language for the app. Keep all visible text in one STRINGS object read through a small t(key) helper, so a language can be added later. No English labels left in a non-English app.
