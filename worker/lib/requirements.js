@@ -128,9 +128,9 @@ const unverified = (r, reason) => ({ id: r.id, kind: r.kind, text: r.text, sourc
 /**
  * Runs the testable items against the finished app. Always resolves (never throws): a failure of the harness leaves items "unverified".
  * Returns [{ id, kind, text, source, status: 'pass' | 'fail' | 'unverified', detail }].
- * opts: chrome, vibe (platform database enabled for this build), packs, timeoutMs (whole budget), puppeteer (injected in tests).
+ * opts: chrome, vibe (platform database enabled for this build), verify, packs, timeoutMs (whole budget), puppeteer (injected in tests).
  */
-export async function runRequirementChecks(files, requirements, { chrome = process.env.CHROME_PATH, vibe = false, packs = false, timeoutMs = 20000, puppeteer = null } = {}) {
+export async function runRequirementChecks(files, requirements, { chrome = process.env.CHROME_PATH, vibe = false, verify = false, packs = false, timeoutMs = 20000, puppeteer = null } = {}) {
     const results = new Map();
     for (const r of requirements) if (!r.testable) results.set(r.id, unverified(r, 'no automatic check exists for this kind of requirement yet'));
     const todo = requirements.filter((r) => r.testable);
@@ -142,7 +142,7 @@ export async function runRequirementChecks(files, requirements, { chrome = proce
     const deadline = Date.now() + timeoutMs;
     let browser;
     try {
-        const runFiles = filesForRun(files, { vibe, packs });
+        const runFiles = filesForRun(files, { vibe, packs, verify });
         browser = await pp.launch({ executablePath: chrome, headless: true, args: LAUNCH_ARGS });
         const cache = new Map(); // two asks of the same kind and label share one executed check
         for (const r of todo) {

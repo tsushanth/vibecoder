@@ -4,6 +4,7 @@
 // Adding a route family without adding it here fails gate/test/cross-tenant.test.mjs (see the coverage tests).
 import { randomBytes, randomUUID } from 'node:crypto';
 import { TABLES, ACCESS, stripeSign } from './fixture.mjs';
+import { VERIFY_OPS } from '../verify/http.js';
 
 const E = (status, error, extra = {}) => ({ status, ...(error ? { error } : {}), ...extra });
 const U401 = E(401, 'unauthorized');
@@ -136,6 +137,12 @@ export function buildOps() {
         // anon/bad: a token minted for the attacker's app presented on the victim's URL; own: a token minted for the victim's app presented on the attacker's URL
         ops.push({ route: 'notify/unsubscribe', id: `notify.unsubscribe.${method}.foreign_app_token`, build: (c) => ({ path: `/${c.id.app}/notify/unsubscribe?t=${encodeURIComponent(c.onAtt ? c.vic.unsub(c.vic.u1.id) : c.att.unsub(c.att.u1.id))}`, method }), exp: { anon: E(400), bad: E(400), own: E(400) } });
     }
+    // ---- verify (vibe.verify): this matrix runs with the feature OFF, which is the production default: the whole family is an ordinary 404
+    // (the path is not a route), nothing is metered, looked up, checked, crawled or mailed, whoever asks and whatever ids, addresses or sites
+    // the payload names. The ENABLED behaviour is gated by gate/test/verify-enabled.test.mjs.
+    for (const op of VERIFY_OPS) {
+        ops.push({ route: `verify/${op}`, id: `verify.${op}.off`, build: (c) => ({ path: `/${c.id.app}/verify/${op}`, body: { address: c.vic.u1.email, business: 'Gate Gym', country: 'NZ', website: 'https://127.0.0.1/', outcome: 'bounced', userId: c.vic.u1.id, to: c.vic.u1.email } }), exp: { anon: E(404, 'not_found'), bad: E(404, 'not_found'), own: E(404, 'not_found') } });
+    }
     // ---- pay ----
     ops.push({ route: 'pay/checkout', id: 'pay.checkout.victim_item', build: (c) => ({ path: `/${c.id.app}/pay/checkout`, body: { item: c.vic.item, quantity: 1 } }),
         exp: { anon: E(200, undefined, { stripe: 1, check: payCheck }), bad: E(200, undefined, { stripe: 1, check: payCheck }), own: E(404, 'unknown_item', { stripe: 0 }) } });
@@ -166,6 +173,10 @@ export function buildOps() {
         A('usage_get', 'admin/usage', 'GET', '/admin/apps/{vic}/usage?days=1'),
         A('limits_get', 'admin/limits', 'GET', '/admin/apps/{vic}/limits'),
         A('limits_post', 'admin/limits', 'POST', '/admin/apps/{vic}/limits', { overrides: { dailyCalls: 1 } }),
+        A('verify_get', 'admin/verify', 'GET', '/admin/apps/{vic}/verify'),
+        A('verify_unlock', 'admin/verify', 'POST', '/admin/apps/{att}/verify', { unlocked: true, overrides: { freeFindsPerMonth: 100000 } }),
+        A('verify_ledger', 'admin/verify', 'GET', '/admin/apps/{vic}/verify/ledger?days=1'),
+        A('verify_suppress', 'admin/verify', 'POST', '/admin/apps/{vic}/verify/suppress', (c) => ({ address: c.vic.u1.email })),
         A('secrets_list', 'admin/secrets', 'GET', '/admin/apps/{vic}/secrets'),
         A('secret_get', 'admin/secrets', 'GET', '/admin/apps/{vic}/secrets/STRIPE_SECRET_KEY'),
         A('secret_put', 'admin/secrets', 'PUT', '/admin/apps/{vic}/secrets/STRIPE_SECRET_KEY', { value: 'attacker-controlled-value' }),

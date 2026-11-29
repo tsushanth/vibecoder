@@ -72,6 +72,9 @@ export function createProxyAdmin({ baseUrl, token, fetchImpl = globalThis.fetch,
         // Limits: { defaults, overrides, limits }. setLimits REPLACES the override set ({} clears it); rejects invalid_limits or unknown_app.
         getLimits: (appId) => call('GET', `/admin/apps/${enc(appId)}/limits`),
         setLimits: (appId, overrides) => call('POST', `/admin/apps/${enc(appId)}/limits`, { overrides }),
+        // vibe.verify settings: GET -> { unlocked, overrides, quotas, ... }; setVerify({ unlocked?, overrides? }). 404 while the proxy has verify off.
+        getVerify: (appId) => call('GET', `/admin/apps/${enc(appId)}/verify`),
+        setVerify: (appId, settings) => call('POST', `/admin/apps/${enc(appId)}/verify`, settings),
         getUsage: (appId, days = 7) => call('GET', `/admin/apps/${enc(appId)}/usage?days=${enc(String(days))}`),
         listSecrets: async (appId) => (await call('GET', `/admin/apps/${enc(appId)}/secrets`))?.secrets ?? [],
     };

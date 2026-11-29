@@ -10,8 +10,14 @@ import {
     DomainConfigError,
 } from '../services/domainService.js';
 import { getSubscriptionStatus } from '../services/subscriptionService.js';
+import { denyUnlessActor } from '../lib/actAs.js';
+import { verifiedUserId } from '../lib/verifiedUser.js';
 
 const router = express.Router();
+
+// Same sign-in rule as the project and publish routes: a real account sends its own access token, which must be the user id
+// the request names; anonymous device ids keep working without one.
+const denied = (req, res, userId) => denyUnlessActor(req, res, userId, { verifyUser: req.app.locals.verifyUser || verifiedUserId });
 
 // Maps service errors to HTTP statuses so clients can tell "fix your input" from "try later".
 function sendError(res, error, what) {
@@ -37,6 +43,7 @@ router.post('/:deploymentId/add', async (req, res) => {
         if (!userId || !domain) {
             return res.status(400).json({ error: 'userId and domain are required' });
         }
+        if (await denied(req, res, userId)) return;
 
         // Gate behind Pro subscription
         const sub = await getSubscriptionStatus(userId);
@@ -85,6 +92,7 @@ router.post('/:deploymentId/verify', async (req, res) => {
         if (!userId) {
             return res.status(400).json({ error: 'userId is required' });
         }
+        if (await denied(req, res, userId)) return;
 
         const result = await verifyDomain(await resolveDeploymentId(deploymentId, userId), userId);
 
@@ -107,6 +115,7 @@ router.get('/:deploymentId', async (req, res) => {
         if (!userId) {
             return res.status(400).json({ error: 'userId query parameter is required' });
         }
+        if (await denied(req, res, userId)) return;
 
         const domainInfo = await getDomainStatus(await resolveDeploymentId(deploymentId, userId), userId);
 
@@ -134,6 +143,7 @@ router.delete('/:deploymentId', async (req, res) => {
         if (!userId) {
             return res.status(400).json({ error: 'userId is required' });
         }
+        if (await denied(req, res, userId)) return;
 
         const result = await removeDomain(await resolveDeploymentId(deploymentId, userId), userId);
 
