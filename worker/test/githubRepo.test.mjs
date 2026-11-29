@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deleteAppRepo, isAppRepoName } from '../lib/githubRepo.js';
+import { deleteAppRepo, isAppRepoName, isCommitSha } from '../lib/githubRepo.js';
 
 const PAT = 'github_pat_' + 'X'.repeat(30);
 const NAME = 'app-0123abcd-0123-4abc-8def-0123456789ab';
@@ -39,4 +39,9 @@ test('a bad name or a missing token never reaches GitHub', async () => {
     assert.deepEqual(await deleteAppRepo({ pat: PAT, org: 'Org', repoName: 'other-repo', fetchImpl: f.fetchImpl }), { ok: false, status: 400 });
     assert.deepEqual(await deleteAppRepo({ pat: '', org: 'Org', repoName: NAME, fetchImpl: f.fetchImpl }), { ok: false, status: 503 });
     assert.equal(f.calls.length, 0);
+});
+
+test('only plain hex commit ids reach a git command (7 to 40 characters)', () => {
+    for (const ok of ['abc1234', 'ABC1234', 'a'.repeat(40), '0123456789abcdef0123456789abcdef01234567']) assert.equal(isCommitSha(ok), true, ok);
+    for (const bad of ['', 'abc123', 'a'.repeat(41), 'abc1234;rm -rf /', '--upload-pack=x', 'HEAD', 'main', '../abc1234', 'abc 1234', 'abc1234\n', null, 7]) assert.equal(isCommitSha(bad), false, String(bad));
 });

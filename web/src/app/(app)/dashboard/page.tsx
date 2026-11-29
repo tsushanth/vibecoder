@@ -10,6 +10,8 @@ import { ProjectRow, appStatus, type OwnedProject } from '@/components/project/P
 import type { MyProjectsResponse } from '@/types/api';
 import { canRetry, retryErrorKey, withStatus } from '@/lib/retryBuild';
 import { useCreatorVisits } from '@/lib/useCreatorVisits';
+import { PROJECT_IMPORT } from '@/lib/codeAccess';
+import { ImportLauncher } from '@/components/project/ImportDialog';
 
 const REFRESH_WHILE_BUILDING_MS = 15_000; // as on Android: look again while any app is still building
 
@@ -114,6 +116,12 @@ export default function DashboardPage() {
           </Link>
         )}
       </header>
+
+      {PROJECT_IMPORT && user && (
+        <div className="mt-3 flex justify-end">
+          <ImportLauncher userId={user.id} userName={user.user_metadata?.full_name || user.email?.split('@')[0]} />
+        </div>
+      )}
 
       {isLoading ? (
         <div className="flex justify-center py-24">

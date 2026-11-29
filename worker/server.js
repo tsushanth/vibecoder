@@ -9,7 +9,7 @@ import 'dotenv/config';
  */
 
 import express from 'express';
-import { spawn, execSync } from 'child_process';
+import { spawn, execSync, execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
@@ -28,7 +28,7 @@ import { loadPackHooks, injectHooks, withHooksRules, splitPlatformFiles, packFla
 import { scanGenerated, allowedHostsFor, userMessageForCause } from './lib/scan.js';
 import { requireSecret } from './lib/requireSecret.js';
 import { reportFailure, installCrashHandlers } from './lib/failureReporter.js';
-import { deleteAppRepo } from './lib/githubRepo.js';
+import { deleteAppRepo, isAppRepoName, isCommitSha } from './lib/githubRepo.js';
 import { deliverCallback } from './lib/callback.js';
 import { registerGameRoutes } from './lib/gameRoutes.js';
 import { createSlotTracker } from './lib/slots.js';
@@ -963,6 +963,37 @@ app.get('/bundle/:repoName', authMiddleware, async (req, res) => {
         res.json({ success: true, bundle: zip.base64, bundleSize: zip.sizeBytes });
     } catch (error) {
         res.status(500).json({ error: `Failed to fetch bundle: ${error.message}` });
+    } finally {
+        try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
+    }
+});
+
+// ============================================
+// GET /bundle-at/:repoName/:sha
+// The files of one saved version, read-only (the code view and the ZIP download). Nothing is committed, pushed or deployed.
+// Only app-<projectId> repos and plain hex commit ids are accepted, and git is run without a shell. 404 { code: 'commit_not_found' }
+// when the repo has no such commit; any other failure is a plain 500 that carries no git output (it would hold the clone URL).
+// ============================================
+
+app.get('/bundle-at/:repoName/:sha', authMiddleware, async (req, res) => {
+    if (!GITHUB_PAT) return res.status(503).json({ error: 'Git not configured' });
+    const { repoName, sha } = req.params;
+    if (!isAppRepoName(repoName) || !isCommitSha(sha)) return res.status(400).json({ error: 'bad repo or commit' });
+    const tmpDir = path.join(os.tmpdir(), `bundle-at-${crypto.randomUUID()}`);
+    try {
+        fs.mkdirSync(tmpDir, { recursive: true });
+        const dir = path.join(tmpDir, 'project');
+        execFileSync('git', ['clone', '--quiet', getCloneUrl(repoName), dir], { stdio: ['ignore', 'ignore', 'ignore'], timeout: 45000 });
+        try { execFileSync('git', ['-C', dir, 'cat-file', '-e', `${sha.toLowerCase()}^{commit}`], { stdio: 'ignore' }); }
+        catch { return res.status(404).json({ error: 'Commit not found', code: 'commit_not_found' }); }
+        execFileSync('git', ['-C', dir, '-c', 'advice.detachedHead=false', 'checkout', '--quiet', '--detach', '--force', sha.toLowerCase()], { stdio: 'ignore', timeout: 30000 });
+        fs.rmSync(path.join(dir, '.git'), { recursive: true, force: true });
+        execFileSync('find', [dir, '-type', 'l', '-delete'], { stdio: 'ignore' }); // a link in an old commit must not make the zip read another file
+        const zip = await zipProjectFolder(dir);
+        if (zip.sizeBytes > 25 * 1024 * 1024) return res.status(413).json({ error: 'Version too large' });
+        res.json({ success: true, bundle: zip.base64, bundleSize: zip.sizeBytes });
+    } catch {
+        res.status(500).json({ error: 'Failed to read that version' });
     } finally {
         try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
     }

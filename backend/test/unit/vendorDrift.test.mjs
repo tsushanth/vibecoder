@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 // If this fails, re-copy:  cp platform/vibe-proxy/<file> backend/lib/vendor/<file>
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(here, '..', '..', '..');
-for (const file of ['capture.js', 'vault-capture.js']) {
+for (const file of ['capture.js', 'vault-capture.js', 'scanner.js', 'ssrf.js']) {
     test(`backend/lib/vendor/${file} is byte-identical to platform/vibe-proxy/${file}`, () => {
         const vendored = fs.readFileSync(path.join(ROOT, 'backend', 'lib', 'vendor', file));
         const source = fs.readFileSync(path.join(ROOT, 'platform', 'vibe-proxy', file));

@@ -26,7 +26,7 @@ test('Accept-Language picks the highest q supported locale, Traditional included
 
 test('every supported locale has its message files (base and every part)', () => {
   const dir = new URL('./messages/', import.meta.url);
-  const parts = ['landing', 'auth', 'create', 'apps', 'account'];
+  const parts = ['landing', 'auth', 'create', 'apps', 'account', 'code'];
   const have = new Set([...readdirSync(dir), ...readdirSync(new URL('parts/', dir)).map((f) => `parts/${f}`)]);
   for (const l of SUPPORTED_LOCALES) {
     assert.ok(have.has(`${l}.json`), `${l}.json`);
