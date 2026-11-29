@@ -344,7 +344,7 @@ test('server.js takes both flags from the helpers (default off) and has no other
     assert.match(src, /const HONESTY_ON = honestyChecksOn\(process\.env\);/);
     assert.match(src, /const BACKEND_FIRST_ON = backendFirstOn\(process\.env\) && VIBE_ON;/);
     assert.match(src, /honesty: HONESTY_ON/);
-    assert.match(src, /withBackendFirstRules\(withHooksRules\(withVibeRules\(CLAUDE_MD, VIBE_ON\), PACK_ON\), BACKEND_FIRST_ON\)/);
+    assert.match(src, /withBackendFirstRules\(withHooksRules\(withVibeRules\(CLAUDE_MD, VIBE_ON, \{ verify: VERIFY_ON \}\), PACK_ON\), BACKEND_FIRST_ON\)/);
     assert.equal((src.match(/BACKEND_HONESTY_CHECKS|BACKEND_FIRST_RULES/g) || []).length <= 4, true); // only the comment lines name them
     assert.ok(!/process\.env\.BACKEND_(HONESTY_CHECKS|FIRST_RULES)/.test(src));
 });
