@@ -263,21 +263,26 @@
   var pay = { checkout: payCheckout, orders: payOrders };
 
   /* BEGIN vibe.pay.confirm */
-  // vibe.pay.confirm({sessionId?, waitMs?}) -> {paid, state, order?}: asks the platform whether this Checkout Session was really paid.
+  // vibe.pay.confirm({sessionId?, waitMs?}) -> {paid, state, order?}: asks the platform whether this Checkout Session is paid RIGHT NOW.
   // With no sessionId it reads session_id from the address bar, but only on a ?vibe_pay=success return. The address bar alone proves
-  // nothing (anyone can type it): unlock or thank only when paid is true. Polls for up to waitMs (default 15000, max 60000) while the
-  // payment is still being confirmed; state is 'paid', 'pending', 'expired' or 'unknown'.
+  // nothing (anyone can type it): unlock or thank only when paid is true, and ask again whenever the page needs to know (a refund or a
+  // cancelled subscription turns paid back to false). Polls for up to waitMs (default 15000, max 60000) while the payment is still being
+  // confirmed. state: 'paid', 'pending', 'expired', 'unknown', 'refunded', 'disputed', 'cancelled' or 'past_due'.
   function payConfirm(o) {
     o = o || {};
     return Promise.resolve().then(function () {
-      var id = o.sessionId, s = typeof location !== 'undefined' && location.search ? location.search : '';
-      if (id === undefined && /[?&]vibe_pay=success(?:&|$)/.test(s)) { var m = /[?&]session_id=([A-Za-z0-9_]+)/.exec(s); id = m ? m[1] : undefined; }
+      var id = o.sessionId, fromUrl = false, s = typeof location !== 'undefined' && location.search ? location.search : '';
+      if (id === undefined && /[?&]vibe_pay=success(?:&|$)/.test(s)) { var m = /[?&]session_id=([A-Za-z0-9_]+)/.exec(s); id = m ? m[1] : undefined; fromUrl = !!m; }
       if (typeof id !== 'string' || !/^cs_[A-Za-z0-9_]{6,200}$/.test(id)) throw fail('vibe.pay.confirm: no Checkout Session id (call it on the page the buyer returns to after paying)', 0, 'bad_request');
       var waitMs = typeof o.waitMs === 'number' && o.waitMs >= 0 ? Math.min(o.waitMs, 60000) : 15000, t0 = Date.now();
       function once() {
         return post('pay/confirm', { sessionId: id }, getToken() || undefined).then(function (r) {
-          if (r && r.paid === true) return { paid: true, state: 'paid', order: r.order };
-          if (r && (r.state === 'expired' || r.state === 'unknown')) return { paid: false, state: r.state };
+          if (r && r.paid === true) {
+            // the session id is a bearer secret for an anonymous order: take it out of the address bar and the history entry
+            if (fromUrl) { try { window.history.replaceState(null, '', location.pathname + location.search.replace(/([?&])session_id=[^&]*&?/, '$1').replace(/[?&]$/, '') + (location.hash || '')); } catch (e) { /* history unavailable */ } }
+            return { paid: true, state: 'paid', order: r.order };
+          }
+          if (r && typeof r.state === 'string' && r.state !== 'pending') return { paid: false, state: r.state };
           if (Date.now() - t0 >= waitMs) return { paid: false, state: 'pending' };
           return new Promise(function (res) { setTimeout(res, 1500); }).then(once);
         });
@@ -286,6 +291,11 @@
     });
   }
   pay.confirm = payConfirm;
+  // A saved session token that no longer verifies is refused by checkout (err.code 'session_expired'); drop it so the next try goes through.
+  var payCheckoutPlain = pay.checkout;
+  pay.checkout = function (o) {
+    return payCheckoutPlain(o).catch(function (e) { if (e && e.code === 'session_expired') { setToken(null); notify(null); } throw e; });
+  };
   /* END vibe.pay.confirm */
 
   // ---- vibe.storage: files for signed-in users (png, jpeg, gif, webp, pdf, mp3, plain text; up to 5 MB) ----

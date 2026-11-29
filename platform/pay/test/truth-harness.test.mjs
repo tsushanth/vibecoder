@@ -17,6 +17,7 @@ import { startServer } from '../../proxy-app/start.js';
 import { createPgStores } from '../../store/pg.js';
 import { loadConfig } from '../../proxy-app/config.js';
 import { createFakeStripe } from './fakeStripe.mjs';
+import { ipBucket } from '../service.js';
 
 const SK = ['sk', 'test', 'HARNESSFIXTUREKEY0123456789'].join('_');
 const WH = ['whsec', 'harness', 'fixture', 'aaaa'].join('_');
@@ -27,7 +28,7 @@ const CATALOG = [
     { id: 'pro', name: 'Pro plan', amountCents: 1999, currency: 'usd', mode: 'payment', maxQuantity: 3 },
     { id: 'sub', name: 'Club', amountCents: 900, currency: 'usd', mode: 'subscription', interval: 'month' },
 ];
-let db, skip, MK, mails = [], logs = [], stripe, off, on, stores;
+let db, skip, MK, mails = [], logs = [], stripe, off, on, cached, stores;
 const SDK_SRC = fs.readFileSync(fileURLToPath(new URL('../../../worker/assets/vibe.js', import.meta.url)), 'utf8');
 
 const fetchImpl = async (url, init) => {
@@ -49,9 +50,10 @@ before(async () => {
     for (const a of ['shop', 'shop2', 'nokey']) await stores.secretStore.set(a, 'STRIPE_WEBHOOK_SECRET', WH);
     const log = (l) => logs.push(l);
     off = await startServer(cfg(), { pool: db.pool, listenPort: 0, fetchImpl, log });
-    on = await startServer(cfg({ PAY_VERIFY_ENABLED: 'true' }), { pool: db.pool, listenPort: 0, fetchImpl, log });
+    cached = await startServer(cfg({ PAY_VERIFY_ENABLED: 'true', PAY_STATE_CACHE_MS: '60000' }), { pool: db.pool, listenPort: 0, fetchImpl, log });
+    on = await startServer(cfg({ PAY_VERIFY_ENABLED: 'true', PAY_STATE_CACHE_MS: '0' }), { pool: db.pool, listenPort: 0, fetchImpl, log });
 });
-after(async () => { await off?.close(); await on?.close(); if (db && !db.unavailable) await db.cleanup(); });
+after(async () => { await off?.close(); await on?.close(); await cached?.close(); if (db && !db.unavailable) await db.cleanup(); });
 const t = (n, f) => test(n, async (c) => { if (skip) return c.skip(skip); mails.length = 0; stripe.calls.length = 0; await f(c); });
 
 let ipn = 20;
@@ -75,13 +77,19 @@ const checkout = async (srv, appId, body, headers = {}) => post(srv, `/${appId}/
 const sessionOf = (url) => /(cs_test_[A-Za-z0-9]+)/.exec(url)[1];
 const confirm = (srv, appId, sessionId, headers = {}) => post(srv, `/${appId}/pay/confirm`, { sessionId }, { origin: ORIGIN, ...headers });
 const plain = (v) => JSON.parse(JSON.stringify(v)); // the SDK runs in a vm: its objects come from another realm
+const mkApp = async (name, { key = true, hook = true } = {}) => {
+    await stores.upsertApp({ appId: name, enabled: true, domains: ['shop.example.com'] }); await stores.setManifest(name, { pay: { catalog: CATALOG } });
+    if (key) await stores.secretStore.set(name, 'STRIPE_SECRET_KEY', SK);
+    if (hook) await stores.secretStore.set(name, 'STRIPE_WEBHOOK_SECRET', WH);
+    return name;
+};
 const orderCount = async (sid) => (await db.pool.query('select count(*)::int as n from platform.orders where session_id = $1', [sid])).rows[0].n;
 
 /** The real browser SDK in a vm, talking to a real proxy; `search` is what the address bar holds. */
 function browser(srv, appId, search = '') {
     const assigned = [], store = new Map();
     const ctx = {
-        location: { hostname: 'shop.example.com', search, assign: (u) => assigned.push(u) },
+        location: { hostname: 'shop.example.com', pathname: '/', hash: search.includes('#') ? '#' + search.split('#')[1] : '', search: search.split('#')[0], assign: (u) => assigned.push(u) },
         localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) },
         fetch: (url, init) => fetch(url, { ...init, headers: { ...init.headers, origin: ORIGIN, ...ipHdr() } }),
         AbortController, setTimeout, clearTimeout, console,
@@ -89,7 +97,7 @@ function browser(srv, appId, search = '') {
     ctx.window = ctx; ctx.VIBE_BASE = `http://127.0.0.1:${srv.port}`; ctx.VIBE_APP_ID = appId;
     vm.createContext(ctx);
     vm.runInContext(SDK_SRC, ctx);
-    return { vibe: ctx.window.vibe, assigned, store, setSearch: (s) => { ctx.location.search = s; } };
+    return { vibe: ctx.window.vibe, assigned, store, setSearch: (s) => { ctx.location.search = s; }, setHistory: (fn) => { ctx.history = { replaceState: (a, b, u) => fn(u) }; } };
 }
 
 // ---------------------------------------------------------------- the journey as it runs today (PAY_VERIFY_ENABLED off)
@@ -137,10 +145,11 @@ t('confirm, webhook first: the order is already recorded when the buyer lands, a
     const c = await confirm(on, 'shop', sid);
     assert.equal(c.status, 200);
     const body = await c.json();
-    assert.deepEqual(body, { paid: true, order: { itemId: 'pro', quantity: 2, amountCents: 3998, currency: 'usd', status: 'paid' } });
+    assert.deepEqual(body, { paid: true, state: 'paid', order: { itemId: 'pro', quantity: 2, amountCents: 3998, currency: 'usd', status: 'paid' } });
     assert.ok(!JSON.stringify(body).includes('secret.buyer'), 'the buyer email is never returned');
-    const looked = stripe.calls.filter((x) => x.method === 'GET').length;
-    assert.equal(looked, 0, 'a recorded order is answered from our table, no Stripe call');
+    const gets = stripe.calls.filter((x) => x.method === 'GET');
+    assert.equal(gets.length, 1, 'even a recorded order is checked against Stripe\'s current state');
+    assert.match(gets[0].path + '?' + '', /checkout\/sessions\/cs_test_/);
 });
 
 t('B2 confirm, redirect before the webhook: asks Stripe with the creator key, records the order, the late webhook is a duplicate', async () => {
@@ -285,14 +294,15 @@ t('app disabled: checkout and confirm are refused, but a webhook for money alrea
     assert.equal(await orderCount(sid), 1);
 });
 
-t('confirm is rate limited per IP and Stripe lookups are capped per session, so polling cannot hammer the creator\'s Stripe account', async () => {
+t('confirm: Stripe lookups for one issued session are capped per hour, so polling cannot hammer the creator\'s Stripe account', async () => {
     const sid = sessionOf((await (await checkout(on, 'shop', { item: 'pro' })).json()).url);
     stripe.calls.length = 0;
     const ip = { 'fly-client-ip': '9.9.9.9' };
     const answers = [];
-    for (let i = 0; i < 30; i++) answers.push((await confirm(on, 'shop', sid, ip)).status);
-    assert.ok(answers.every((s) => s === 200));
-    assert.equal(stripe.calls.filter((c) => c.method === 'GET').length, 12, 'at most 12 lookups of one session per hour');
+    for (let i = 0; i < 64; i++) answers.push(await confirm(on, 'shop', sid, ip));
+    assert.equal(stripe.calls.filter((c) => c.method === 'GET').length, 60, 'at most 60 lookups of one session per hour');
+    assert.deepEqual([answers[59].status, answers[60].status], [200, 429]);
+    assert.equal((await answers[60].json()).error, 'pay_rate_limited_session');
 });
 
 t('no response, log line or stored row ever holds the Stripe key or the signing secret', async () => {
@@ -338,4 +348,145 @@ t('flag off: the SDK confirm call gets a plain 404 and the checkout journey is u
     const b = browser(off, 'shop');
     await assert.rejects(() => b.vibe.pay.confirm({ sessionId: 'cs_test_' + 'q'.repeat(30) }), (e) => e.status === 404);
     assert.equal((await b.vibe.pay.checkout({ item: 'pro', redirect: false })).mode, 'test');
+});
+
+// ---------------------------------------------------------------- review round: current state, budgets, tokens, modes
+t('MF3: a full refund, a partial refund, a dispute: confirm reports the CURRENT state, not the recorded order', async () => {
+    const A = await mkApp('mfa'), A2 = await mkApp('mfab', { key: false });
+    const mk = async () => { const sid = sessionOf((await (await checkout(on, A, { item: 'pro', quantity: 2 })).json()).url); await deliver(on, A, stripe.pay(sid).event); return sid; };
+    const sid = await mk();
+    assert.equal((await (await confirm(on, A, sid)).json()).paid, true);
+    stripe.refund(sid);
+    assert.deepEqual(await (await confirm(on, A, sid)).json(), { paid: false, state: 'refunded' });
+    const part = await mk(); stripe.refund(part, 500);
+    const p = await (await confirm(on, A, part)).json();
+    assert.equal(p.paid, true); assert.equal(p.order.refundedCents, 500);
+    const disp = await mk(); stripe.dispute(disp);
+    assert.deepEqual(await (await confirm(on, A, disp)).json(), { paid: false, state: 'disputed' });
+    assert.equal(await orderCount(sid), 1, 'the order row is kept (the history of what was bought)');
+});
+
+t('MF3: a subscription is paid only while active or trialing: past_due and cancelled are not', async () => {
+    const A = await mkApp('mfb'), A2 = await mkApp('mfbb', { key: false });
+    const sid = sessionOf((await (await checkout(on, A, { item: 'sub' })).json()).url);
+    await deliver(on, A, stripe.pay(sid).event);
+    assert.equal((await (await confirm(on, A, sid)).json()).paid, true);
+    stripe.setSubscription(sid, 'trialing'); assert.equal((await (await confirm(on, A, sid)).json()).paid, true);
+    stripe.setSubscription(sid, 'past_due'); assert.deepEqual(await (await confirm(on, A, sid)).json(), { paid: false, state: 'past_due' });
+    stripe.setSubscription(sid, 'canceled'); assert.deepEqual(await (await confirm(on, A, sid)).json(), { paid: false, state: 'cancelled' });
+});
+
+t('MF3: when Stripe cannot be asked, an order we hold is NOT vouched for (outage is an error, a missing key is pending)', async () => {
+    const A = await mkApp('mfc'), A2 = await mkApp('mfcb', { key: false });
+    const sid = sessionOf((await (await checkout(on, A, { item: 'pro' })).json()).url);
+    await deliver(on, A, stripe.pay(sid).event);
+    stripe.failWith = 503;
+    const down = await confirm(on, A, sid);
+    assert.deepEqual([down.status, (await down.json()).error], [502, 'stripe_unavailable']);
+    stripe.failWith = 401;
+    const bad = await confirm(on, A, sid);
+    assert.deepEqual([bad.status, (await bad.json()).error], [502, 'stripe_key_invalid']);
+    await stores.secretStore.delete(A2, 'STRIPE_SECRET_KEY');
+    try { assert.deepEqual(await (await confirm(on, A2, sid)).json(), { paid: false, state: 'pending' }); } finally { await stores.secretStore.set(A2, 'STRIPE_SECRET_KEY', SK); }
+});
+
+t('the state cache: a second confirm within the cache window does not call Stripe again (flag on, cache on)', async () => {
+    const A = await mkApp('cachea');
+    const sid = sessionOf((await (await checkout(cached, A, { item: 'pro' })).json()).url);
+    await deliver(cached, A, stripe.pay(sid).event);
+    stripe.calls.length = 0;
+    assert.equal((await (await confirm(cached, A, sid)).json()).paid, true);
+    assert.equal((await (await confirm(cached, A, sid)).json()).paid, true);
+    assert.equal(stripe.calls.filter((c) => c.method === 'GET').length, 1);
+});
+
+t('SF1: random well-formed ids cannot use up the budget a real buyer needs', async () => {
+    stripe.calls.length = 0;
+    const answers = [];
+    for (let i = 0; i < 40; i++) answers.push((await confirm(on, 'shop', 'cs_test_' + 'R'.repeat(20) + String(i).padStart(4, '0') + 'x'.repeat(30), { 'fly-client-ip': `20.0.${i}.1` })).status);
+    assert.ok(stripe.calls.filter((c) => c.method === 'GET').length <= 20, 'unissued ids share a budget of 20 an hour per app');
+    assert.ok(answers.includes(429));
+    // a real buyer whose webhook never arrived still gets through (its session was issued by this app)
+    const sid = sessionOf((await (await checkout(on, 'nohook', { item: 'pro' })).json()).url); stripe.pay(sid);
+    const real = await confirm(on, 'nohook', sid);
+    assert.equal((await real.json()).paid, true);
+});
+
+t('SF1: unissued lookups from one address are limited to 5 an hour; malformed ids cost nothing', async () => {
+    const ip = { 'fly-client-ip': '21.9.9.9' }; stripe.calls.length = 0;
+    const st = []; for (let i = 0; i < 8; i++) st.push((await confirm(on, 'shop2', `cs_test_Q${i}${'q'.repeat(30)}`, ip)).status);
+    assert.deepEqual(st.slice(0, 5), [200, 200, 200, 200, 200]); assert.deepEqual(st.slice(5), [429, 429, 429]);
+    for (let i = 0; i < 30; i++) assert.equal((await confirm(on, 'shop2', 'nope', ip)).status, 400);
+    assert.equal(stripe.calls.filter((c) => c.method === 'GET').length, 5);
+});
+
+t('ipBucket: IPv4 as is; IPv6 collapses to its /64 however it is written', () => {
+    assert.equal(ipBucket('9.8.7.6'), '9.8.7.6'); assert.equal(ipBucket('::ffff:9.8.7.6'), '9.8.7.6'); assert.equal(ipBucket(''), '');
+    const a = ipBucket('2001:db8:1:2:aaaa:bbbb:cccc:dddd'), b = ipBucket('2001:0db8:0001:0002::1'), c = ipBucket('2001:DB8:1:2::');
+    assert.equal(a, b); assert.equal(b, c); assert.notEqual(a, ipBucket('2001:db8:1:3::1'));
+    assert.equal(ipBucket('::1'), '0:0:0:0::/64');
+});
+
+t('SF2: a stale token is 401 only when the token really fails to verify: a database error is 503, and 15 stale tries do not use up the checkout budget', async () => {
+    const A = await mkApp('sfa'), A2 = await mkApp('sfab', { key: false });
+    const tok = await signIn(on, A, 'sf2@example.com');
+    await db.pool.query('alter table platform.sessions rename to sessions_away');
+    let r; try { r = await checkout(on, A, { item: 'pro' }, { authorization: `Bearer ${tok}` }); } finally { await db.pool.query('alter table platform.sessions_away rename to sessions'); }
+    assert.deepEqual([r.status, (await r.json()).error], [503, 'unavailable']);
+    await post(on, `/${A}/auth/signout`, {}, { authorization: `Bearer ${tok}` });
+    const ip = { 'fly-client-ip': '22.1.1.1' };
+    for (let i = 0; i < 15; i++) assert.equal((await checkout(on, A, { item: 'pro' }, { authorization: `Bearer ${tok}`, ...ip })).status, 401);
+    assert.equal((await checkout(on, A, { item: 'pro' }, ip)).status, 200, 'the 401s were refused before the per-IP checkout counter');
+});
+
+t('SF2: with no auth service configured, a bearer header is ignored (not a 401)', async () => {
+    const A = await mkApp('sfb'), A2 = await mkApp('sfbb', { key: false });
+    const noAuth = await startServer(cfg({ PAY_VERIFY_ENABLED: 'true', RESEND_API_KEY: '', AUTH_MAIL_FROM: '' }), { pool: db.pool, listenPort: 0, fetchImpl, log: () => {} });
+    try { assert.equal((await checkout(noAuth, A, { item: 'pro' }, { authorization: 'Bearer ' + 'x'.repeat(40) })).status, 200); } finally { await noAuth.close(); }
+});
+
+t('SF2: the SDK drops a token the server refused, so the next checkout goes through', async () => {
+    const A = await mkApp('sfc'), A2 = await mkApp('sfcb', { key: false });
+    const b = browser(on, A);
+    const tok = await signIn(on, A, 'sdkstale@example.com');
+    b.store.set(`vibe:session:${A}`, tok);
+    await post(on, `/${A}/auth/signout`, {}, { authorization: `Bearer ${tok}` });
+    await assert.rejects(() => b.vibe.pay.checkout({ item: 'pro', redirect: false }), (e) => e.code === 'session_expired' && e.status === 401);
+    assert.equal(b.store.has(`vibe:session:${A}`), false);
+    assert.equal((await b.vibe.pay.checkout({ item: 'pro', redirect: false })).mode, 'test');
+});
+
+t('SF8: a test-mode order stops counting when the key goes live: confirm says unknown and orders() hides it', async () => {
+    await stores.upsertApp({ appId: 'modeapp', enabled: true }); await stores.setManifest('modeapp', { pay: { catalog: CATALOG } });
+    await stores.secretStore.set('modeapp', 'STRIPE_SECRET_KEY', SK); await stores.secretStore.set('modeapp', 'STRIPE_WEBHOOK_SECRET', WH);
+    const tok = await signIn(on, 'modeapp', 'mode@example.com');
+    const sid = sessionOf((await (await post(on, '/modeapp/pay/checkout', { item: 'pro' }, { authorization: `Bearer ${tok}` })).json()).url);
+    await deliver(on, 'modeapp', stripe.pay(sid).event);
+    assert.equal((await (await post(on, '/modeapp/pay/orders', {}, { authorization: `Bearer ${tok}` })).json()).orders.length, 1);
+    await stores.secretStore.set('modeapp', 'STRIPE_SECRET_KEY', ['sk', 'live', 'SWITCHEDKEY0123456789'].join('_'));
+    assert.deepEqual(await (await post(on, '/modeapp/pay/confirm', { sessionId: sid }, { authorization: `Bearer ${tok}` })).json(), { paid: false, state: 'unknown' });
+    assert.deepEqual((await (await post(on, '/modeapp/pay/orders', {}, { authorization: `Bearer ${tok}` })).json()).orders, []);
+});
+
+t('SF9: after a paid confirm the SDK takes session_id out of the address bar and keeps the rest', async () => {
+    const A = await mkApp('sfd'), A2 = await mkApp('sfdb', { key: false });
+    const sid = sessionOf((await (await checkout(on, A, { item: 'pro' })).json()).url); await deliver(on, A, stripe.pay(sid).event);
+    const b = browser(on, A, `?a=1&vibe_pay=success&session_id=${sid}#top`);
+    const seen = []; b.setHistory((u) => seen.push(u));
+    assert.equal((await b.vibe.pay.confirm()).paid, true);
+    assert.equal(seen.length, 1); assert.ok(!seen[0].includes('session_id')); assert.ok(seen[0].includes('vibe_pay=success') && seen[0].includes('a=1') && seen[0].endsWith('#top'));
+});
+
+t('SDK: terminal states come back at once without polling', async () => {
+    const A = await mkApp('sfe'), A2 = await mkApp('sfeb', { key: false });
+    const sid = sessionOf((await (await checkout(on, A, { item: 'pro' })).json()).url); await deliver(on, A, stripe.pay(sid).event); stripe.refund(sid);
+    const t0 = Date.now();
+    assert.deepEqual(plain(await browser(on, A, `?vibe_pay=success&session_id=${sid}`).vibe.pay.confirm({ waitMs: 20000 })), { paid: false, state: 'refunded' });
+    assert.ok(Date.now() - t0 < 3000);
+});
+
+t('flag off, an unknown app: /pay/confirm answers exactly what any unknown path does (the HTTP-layer guard runs before the app lookup)', async () => {
+    const a = await post(off, '/ghost-app/pay/confirm', { sessionId: 'cs_test_' + 'a'.repeat(30) }), c = await post(off, '/ghost-app/pay/nothing', { sessionId: 'cs_test_' + 'a'.repeat(30) });
+    assert.deepEqual([a.status, await a.text()], [c.status, await c.text()]);
+    assert.equal(a.status, 404);
 });

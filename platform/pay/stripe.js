@@ -82,12 +82,13 @@ const SESSION_ID = /^cs_[A-Za-z0-9_]{6,200}$/;
 export const isSessionId = (v) => typeof v === 'string' && SESSION_ID.test(v);
 
 /** GET /v1/checkout/sessions/:id with the creator's key. The same hardening as createCheckoutSession; Stripe's own text is never returned. */
-export async function retrieveCheckoutSession({ secretKey, id, fetchImpl, timeoutMs = 10_000 }) {
+export async function retrieveCheckoutSession({ secretKey, id, fetchImpl, timeoutMs = 10_000, expand = [] }) {
     if (!isSessionId(id)) return { ok: false, code: 'stripe_not_found' };
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
-        const res = await fetchImpl(`${STRIPE_API}/${encodeURIComponent(id)}`, {
+        const query = expand.length ? `?${expand.map((e) => `expand%5B%5D=${encodeURIComponent(e)}`).join('&')}` : '';
+        const res = await fetchImpl(`${STRIPE_API}/${encodeURIComponent(id)}${query}`, {
             method: 'GET', headers: { authorization: `Bearer ${secretKey}` }, redirect: 'manual', signal: ctrl.signal,
         });
         const s = res.status;
@@ -104,4 +105,32 @@ export async function retrieveCheckoutSession({ secretKey, id, fetchImpl, timeou
     } catch (e) {
         return { ok: false, code: e?.name === 'AbortError' ? 'stripe_timeout' : 'stripe_unavailable' };
     } finally { clearTimeout(timer); }
+}
+
+/** What confirm asks Stripe to expand: the charge behind a payment (refunds, disputes) and the subscription behind a subscription checkout (cancelled, past due). */
+export const CONFIRM_EXPAND = ['payment_intent.latest_charge', 'subscription'];
+
+/**
+ * The CURRENT state of a retrieved Checkout Session (fetched with CONFIRM_EXPAND), from Stripe's own fields:
+ *   { paid: true, state: 'paid', refundedCents? }       money taken, not refunded in full, not disputed, subscription active or trialing
+ *   { paid: false, state: 'refunded' | 'disputed' | 'cancelled' | 'past_due' | 'expired' | 'pending' }
+ * 'pending' also covers anything that cannot be judged (a charge or subscription that came back unexpanded): never "paid" by default.
+ */
+export function sessionState(s) {
+    if (!s || s.object !== 'checkout.session') return { paid: false, state: 'pending' };
+    if (s.payment_status !== 'paid') return { paid: false, state: s.status === 'expired' ? 'expired' : 'pending' };
+    if (s.mode === 'subscription') {
+        const sub = s.subscription;
+        if (!sub || typeof sub !== 'object') return { paid: false, state: 'pending' };
+        if (sub.status === 'active' || sub.status === 'trialing') return { paid: true, state: 'paid' };
+        if (sub.status === 'past_due') return { paid: false, state: 'past_due' };
+        return { paid: false, state: 'cancelled' };
+    }
+    const pi = s.payment_intent;
+    const ch = pi && typeof pi === 'object' ? pi.latest_charge : null;
+    if (!ch || typeof ch !== 'object') return { paid: false, state: 'pending' };
+    if (ch.disputed === true) return { paid: false, state: 'disputed' };
+    const refunded = Number.isInteger(ch.amount_refunded) ? ch.amount_refunded : 0;
+    if (ch.refunded === true || (Number.isInteger(s.amount_total) && refunded >= s.amount_total && refunded > 0)) return { paid: false, state: 'refunded' };
+    return refunded > 0 ? { paid: true, state: 'paid', refundedCents: refunded } : { paid: true, state: 'paid' };
 }

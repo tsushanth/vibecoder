@@ -38,6 +38,11 @@ before(async () => {
                 res.setHeader('Content-Type', 'application/json');
                 return res.end(JSON.stringify({ choices: [{ message: { content: reply }, finish_reason: 'stop' }], usage: { cost: 0.001 } }));
             }
+            if (/PAYFAKEAPP/.test(JSON.stringify(j.messages))) { // a page with a fake payment success, whatever the fix pass says
+                const page = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>t</title></head><body><button onclick="pagar()">Pagar</button><p>Pagamento aprovado!</p><!--${'x'.repeat(250)}--><script>function pagar(){}</script></body></html>`;
+                res.setHeader('Content-Type', 'application/json');
+                return res.end(JSON.stringify({ choices: [{ message: { content: `<file path="index.html">\n${page}\n</file>` }, finish_reason: 'stop' }], usage: { cost: 0.001 } }));
+            }
             const keyed = /KEYEDAPP/.test(JSON.stringify(j.messages));
             const mode = keyed || /VIBEAPP/.test(JSON.stringify(j.messages)) ? 'vibe' : 'plain';
             const html = keyed ? app(keyedJs) : mode === 'vibe' ? app(guarded) : app('function ask(){}', '');
@@ -159,6 +164,28 @@ test('the tests never write outcome lines into the repository', () => {
     assert.equal(fs.existsSync(path.join(WORKER_DIR, 'outcomes.jsonl')), false);
 });
 
+test('vibe.verify rules are OFF by default: with the proxy on and VIBE_VERIFY_ENABLED unset or not exactly "true", the prompt is unchanged', async () => {
+    for (const env of [{ VIBE_PROXY_ENABLED: 'true' }, { VIBE_PROXY_ENABLED: 'true', VIBE_VERIFY_ENABLED: '1' }, { VIBE_PROXY_ENABLED: 'true', VIBE_VERIFY_ENABLED: 'TRUE' }, { VIBE_PROXY_ENABLED: 'false', VIBE_VERIFY_ENABLED: 'true' }, { VIBE_VERIFY_ENABLED: 'true' }]) {
+        const w = await startWorker(env);
+        try {
+            calls.length = 0;
+            await generate(w.base, 'VIBEAPP a bot you can ask questions');
+            assert.ok(calls.length >= 1);
+            assert.equal(calls.some((c) => c.system.includes('vibe.verify')), false, JSON.stringify(env));
+        } finally { w.child.kill(); }
+    }
+});
+
+test('vibe.verify rules are taught when, and only when, the proxy is on and VIBE_VERIFY_ENABLED is exactly "true"', async () => {
+    const w = await startWorker({ VIBE_PROXY_ENABLED: 'true', VIBE_VERIFY_ENABLED: 'true' });
+    try {
+        calls.length = 0;
+        const ev = await generate(w.base, 'VIBEAPP a bot you can ask questions');
+        assert.equal(ev.type, 'result', JSON.stringify(ev).slice(0, 200));
+        assert.ok(calls[0].system.includes('vibe.verify.email(address)') && calls[0].system.includes('vibe.ai.ask('), 'the verify rules come after the main vibe rules');
+    } finally { w.child.kill(); }
+});
+
 test('PAY_HONEST_ENABLED and AUTH_CODE_ENABLED on: the delivered SDK carries both blocks and the prompt teaches both', async () => {
     const w = await startWorker({ VIBE_PROXY_ENABLED: 'true', PAY_HONEST_ENABLED: 'true', AUTH_CODE_ENABLED: 'true' });
     try {
@@ -168,4 +195,16 @@ test('PAY_HONEST_ENABLED and AUTH_CODE_ENABLED on: the delivered SDK carries bot
         assert.equal(ev.files.find((f) => f.path === 'vibe.js').size, Buffer.byteLength(loadVibeSdk()), 'both flags on: the whole SDK');
         assert.ok(calls[0].system.includes('data-pay-instructions') && calls[0].system.includes('vibe.pay.confirm') && calls[0].system.includes('vibe.auth.requestCode'));
     } finally { w.child.kill(); }
+});
+
+test('honest payments: enforcing, a finding that survives the fix pass ships with a warning; report-only never sends a fix pass; off is untouched', async () => {
+    for (const [env, wantCalls] of [[{ VIBE_PROXY_ENABLED: 'true', PAY_HONEST_ENABLED: 'true' }, 2], [{ VIBE_PROXY_ENABLED: 'true', PAY_HONEST_ENABLED: 'true', PAY_HONEST_REPORT_ONLY: 'true' }, 1], [{ VIBE_PROXY_ENABLED: 'true' }, 1]]) {
+        const w = await startWorker(env);
+        try {
+            calls.length = 0;
+            const ev = await generate(w.base, 'PAYFAKEAPP a shop');
+            assert.equal(ev.type, 'result', JSON.stringify([env, ev]).slice(0, 300));
+            assert.equal(calls.length, wantCalls, JSON.stringify(env));
+        } finally { w.child.kill(); }
+    }
 });

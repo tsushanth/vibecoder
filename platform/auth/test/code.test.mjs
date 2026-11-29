@@ -115,18 +115,48 @@ t('parallel guesses cannot exceed the five tries (at most five reach the compari
     assert.deepEqual(await counting.consumeCode({ appId: 'app-a', email: 'par@example.com', code: good, ip: ip() }), { ok: false, reason: 'invalid_code' });
 });
 
-t('one IP may try 30 codes an hour across addresses', async () => {
+t('one IP may FAIL 30 tries an hour across addresses, then is refused with rate_limited (not "that code is dead")', async () => {
     const same = '8.8.8.8';
     const tried = [];
-    for (let i = 0; i < 6; i++) { // 6 addresses x 5 tries = 30 tries from one IP
+    for (let i = 0; i < 6; i++) { // 6 addresses x 5 failed tries = 30 failures from one IP
         const email = `many${i}@example.com`;
         await on.requestLink({ appId: 'app-b', email, ip: ip(), method: 'code' });
         for (let k = 0; k < 5; k++) tried.push((await on.consumeCode({ appId: 'app-b', email, code: '999999' === codes.at(-1).code ? '888888' : '999999', ip: same })).reason);
     }
     assert.ok(tried.every((r) => r === 'invalid_code'));
     await on.requestLink({ appId: 'app-b', email: 'many-last@example.com', ip: ip(), method: 'code' });
-    assert.equal((await on.consumeCode({ appId: 'app-b', email: 'many-last@example.com', code: codes.at(-1).code, ip: same })).reason, 'too_many_attempts');
+    assert.equal((await on.consumeCode({ appId: 'app-b', email: 'many-last@example.com', code: codes.at(-1).code, ip: same })).reason, 'rate_limited');
     assert.equal((await on.consumeCode({ appId: 'app-b', email: 'many-last@example.com', code: codes.at(-1).code, ip: ip() })).ok, true, 'another IP is not affected');
+});
+
+t('correct sign-ins never count against the IP: 40 people behind one address all get in', async () => {
+    const same = '4.4.4.4';
+    for (let i = 0; i < 40; i++) {
+        const email = `nat${i}@example.com`;
+        await on.requestLink({ appId: 'app-b', email, ip: ip(), method: 'code' });
+        const r = await on.consumeCode({ appId: 'app-b', email, code: codes.at(-1).code, ip: same });
+        assert.equal(r.ok, true, `sign-in ${i}: ${r.reason}`);
+    }
+});
+
+t('an address has 10 failed tries per 6 hours across all its codes: a third code is refused after two burned ones', async () => {
+    const start = clock, e = 'addr@example.com', wrong = (c) => (c === '555555' ? '666666' : '555555');
+    try {
+        for (let round = 0; round < 2; round++) {
+            clock = start + round * 1000; // a different expiry id per code
+            await on.requestLink({ appId: 'app-a', email: e, ip: ip(), method: 'code' });
+            for (let k = 0; k < 5; k++) assert.deepEqual(await on.consumeCode({ appId: 'app-a', email: e, code: wrong(codes.at(-1).code), ip: ip() }), { ok: false, reason: 'invalid_code' });
+        }
+        clock = start + 2000;
+        await on.requestLink({ appId: 'app-a', email: e, ip: ip(), method: 'code' });
+        assert.deepEqual(await on.consumeCode({ appId: 'app-a', email: e, code: codes.at(-1).code, ip: ip() }), { ok: false, reason: 'too_many_attempts' }, 'even the right code: this address is cooling down');
+    } finally { clock = start; }
+});
+
+t('the code uses the system random generator and its own derived key, not Math.random and not the session key', async () => {
+    const src = fs.readFileSync(fileURLToPath(new URL('../service.js', import.meta.url)), 'utf8');
+    assert.match(src, /randomInt\(0, 1_000_000\)/); assert.doesNotMatch(src, /Math\.random/);
+    assert.match(src, /'vibe-enduser-code-v1'/);
 });
 
 t('requests share the link caps: 5 per address per hour whether links or codes, 20 per IP, and nothing is sent past the cap', async () => {

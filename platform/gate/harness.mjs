@@ -18,7 +18,7 @@ export const UPSTREAM_HOST = 'api.upstream-canary.test';
  * connLimit: when set, the proxy logs in as a fresh role with `connection limit <n>` (production uses 8); otherwise as an unlimited restricted login.
  * poolMax: the proxy's pg pool size (production default 5).
  */
-export async function startPlatform({ connLimit = null, poolMax = 5, env = {}, log = () => {}, latencyMs = 0 } = {}) {
+export async function startPlatform({ connLimit = null, poolMax = 5, env = {}, log = () => {}, latencyMs = 0, fetchHook = null } = {}) {
     const db = await scratchDb();
     if (db.unavailable) return { unavailable: db.unavailable };
     const MK = masterKey();
@@ -27,6 +27,7 @@ export async function startPlatform({ connLimit = null, poolMax = 5, env = {}, l
     const mails = [], r2calls = [], stripeCalls = [], upstreamCalls = [];
     const fetchImpl = async (url, init = {}) => {
         const u = String(url);
+        if (fetchHook) { const hooked = await fetchHook(u, init); if (hooked) return hooked; }   // a test may answer some outbound calls itself
         if (latencyMs) await new Promise((r) => setTimeout(r, latencyMs));
         if (u.startsWith('https://api.resend.com/')) { mails.push(JSON.parse(init.body)); return new Response('{}', { status: 200 }); }
         if (u.includes('.r2.cloudflarestorage.com')) { r2calls.push({ url: u, method: init.method }); return new Response('', { status: 200 }); }

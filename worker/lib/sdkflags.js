@@ -20,7 +20,7 @@ export const AUTH_CODE_RULES = `
 ## Sign-in by emailed code (vibe.auth.requestCode / verifyCode)
 Use it INSTEAD of the sign-in link when the app is meant to run as an installed Android app or inside another app's browser (a link opens a browser, not the app), or when the creator asks for a code. Otherwise vibe.auth.signIn(email) stays the default.
 - vibe.auth.requestCode(email) emails a 6-digit code (works once, 10 minutes) and resolves { ok: true }. Then show one input for the code (inputmode="numeric", autocomplete="one-time-code", maxlength 6) and a "Verify" button.
-- vibe.auth.verifyCode(email, code) resolves the signed-in { id, email } and vibe.auth.onChange fires, exactly like a link sign-in. Errors: err.code "invalid_code" (wrong, expired or used: show "That code did not work, check it or ask for a new one"), "too_many_attempts" (err.status 429: that code is dead, show "Too many tries, ask for a new code"), "rate_limited" (too many codes requested, err.retryAfter may be set).
+- vibe.auth.verifyCode(email, code) resolves the signed-in { id, email } and vibe.auth.onChange fires, exactly like a link sign-in. Errors: err.code "invalid_code" (wrong, expired or used: show "That code did not work, check it or ask for a new one"), "too_many_attempts" or "rate_limited" (err.status 429: too many wrong tries, show "Too many tries, wait a little and ask for a new code"), "rate_limited" (too many codes requested, err.retryAfter may be set).
 - Keep the email the person typed in a variable for verifyCode; never log or store the code. Offer "Send a new code" (calls requestCode again, at most a few times an hour).
 `;
 export const withAuthCodeRules = (rules, enabled) => (enabled ? `${rules}\n${AUTH_CODE_RULES}` : rules);

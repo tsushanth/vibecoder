@@ -18,8 +18,10 @@ function syntaxProblem(name, code) {
 
 /** files: { 'index.html': '...', 'js/app.js': '...' }. Returns { ok, hasApp, problems }.
  *  packs: WhatsApp-order and shop-contact checks (lib/packchecks.js), off by default. packConfig: see packProblems (null in generation).
- *  payHonest: honest-payments checks (lib/payhonest.js), off by default; payKnownText: what the creator wrote, for the invented-destination check. */
-export function staticChecks(files, { vibe = false, packs = false, packConfig, payHonest = false, payKnownText = '' } = {}) {
+ *  verify: vibe.verify checks (off by default).
+ *  payHonest: honest-payments checks (lib/payhonest.js), off by default; payKnownText: what the creator wrote, for the invented-destination check;
+ *  payChangedPaths: for an edit, the files the model changed (only those are judged). */
+export function staticChecks(files, { vibe = false, packs = false, packConfig, verify = false, payHonest = false, payKnownText = '', payChangedPaths } = {}) {
     const idx = files['index.html'];
     if (!idx || idx.trim().length <= 200) return { ok: false, hasApp: false, problems: ['no usable index.html'] };
     const problems = [];
@@ -39,8 +41,8 @@ export function staticChecks(files, { vibe = false, packs = false, packConfig, p
         const e = syntaxProblem(`index.html inline script ${n}`, m[2]);
         if (e) problems.push(e);
     }
-    problems.push(...vibeProblems(files, { enabled: vibe }));
+    problems.push(...vibeProblems(files, { enabled: vibe, verify }));
     problems.push(...packProblems(files, { enabled: packs, config: packConfig }));
-    problems.push(...payHonestProblems(files, { enabled: payHonest, knownText: payKnownText }));
+    problems.push(...payHonestProblems(files, { enabled: payHonest, knownText: payKnownText, changedPaths: payChangedPaths }));
     return { ok: problems.length === 0, hasApp: true, problems };
 }

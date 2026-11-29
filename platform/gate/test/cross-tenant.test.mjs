@@ -18,6 +18,7 @@ import { AUTH_OPS } from '../../auth/routes.js';
 import { STORAGE_OPS } from '../../storage/routes.js';
 import { PAY_OPS } from '../../pay/http.js';
 import { NOTIFY_OPS } from '../../notify/http.js';
+import { VERIFY_OPS } from '../../verify/http.js';
 import { ADMIN_SUBS } from '../../proxy-app/admin.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -392,6 +393,7 @@ t('coverage: every route in the server ROUTE regexp has a decision in the matrix
 t('coverage: notify, pay and admin route families are all in the matrix', () => {
     for (const o of NOTIFY_OPS) assert.ok(covered().has(`notify/${o}`), `notify/${o}`);
     for (const o of PAY_OPS) assert.ok(covered().has(`pay/${o}`), `pay/${o}`);
+    for (const o of VERIFY_OPS) assert.ok(covered().has(`verify/${o}`), `verify/${o}`);
     for (const s of ADMIN_SUBS) assert.ok(covered().has(`admin/${s}`), `admin/${s}`);
     assert.ok(covered().has('admin/apps'));
     const adminOps = OPS.filter((o) => o.route.startsWith('admin')).map((o) => o.id);
@@ -400,7 +402,7 @@ t('coverage: notify, pay and admin route families are all in the matrix', () => 
 t('coverage: server.js has exactly the known top-level dispatch sites (a new one needs a matrix decision)', () => {
     const src = fs.readFileSync(`${ROOT}proxy-app/server.js`, 'utf8');
     const sites = [
-        [/url\.pathname === '\/health'/g, 1], [/url\.pathname === '\/admin' \|\| url\.pathname\.startsWith\('\/admin\/'\)/g, 1], [/notifyHttp\.handle\(/g, 1], [/PAY_ROUTE\.exec\(/g, 1], [/(?<!PAY_)ROUTE\.exec\(url\.pathname\)/g, 1],
+        [/url\.pathname === '\/health'/g, 1], [/url\.pathname === '\/admin' \|\| url\.pathname\.startsWith\('\/admin\/'\)/g, 1], [/notifyHttp\.handle\(/g, 1], [/verifyHttp\.handle\(/g, 1], [/PAY_ROUTE\.exec\(/g, 1], [/(?<!PAY_)ROUTE\.exec\(url\.pathname\)/g, 1],
         [/route === 'db'/g, 1], [/route\.startsWith\('storage\/'\)/g, 1], [/route\.startsWith\('auth\/'\)/g, 1], [/route === 'ai'/g, 1],
     ];
     for (const [re, n] of sites) assert.equal((src.match(re) || []).length, n, String(re));

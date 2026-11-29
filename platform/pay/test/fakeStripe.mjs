@@ -34,13 +34,27 @@ export function parseForm(body) {
     return root;
 }
 
+/** A session as Stripe returns it: the payment intent / subscription behind it are bare ids unless the caller expands them. */
+function view(s, expand) {
+    const out = JSON.parse(JSON.stringify(s));
+    const paid = s.payment_status === 'paid';
+    if (s.mode === 'payment') {
+        out.payment_intent = paid ? `pi_${s.id.slice(-12)}` : null;
+        if (paid && expand.includes('payment_intent.latest_charge')) out.payment_intent = { id: out.payment_intent, object: 'payment_intent', latest_charge: { id: `ch_${s.id.slice(-12)}`, object: 'charge', amount: s.amount_total, amount_refunded: s.refundedCents || 0, refunded: (s.refundedCents || 0) >= s.amount_total, disputed: !!s.disputed } };
+    } else {
+        out.subscription = paid ? `sub_${s.id.slice(-12)}` : null;
+        if (paid && expand.includes('subscription')) out.subscription = { id: out.subscription, object: 'subscription', status: s.subscriptionStatus || 'active' };
+    }
+    return out;
+}
+
 export function createFakeStripe({ mode = 'test', now = () => Date.now() } = {}) {
     const sessions = new Map();
     const calls = [];
     let eventSeq = 0;
     const idemp = new Map();
     const api = {
-        calls, sessions,
+        calls, sessions, failWith: null, // failWith: the next retrieve answers with this status (an outage)
         /** The fetch the platform is given for api.stripe.com. */
         async fetch(url, init = {}) {
             const u = new URL(String(url));
@@ -53,8 +67,9 @@ export function createFakeStripe({ mode = 'test', now = () => Date.now() } = {})
             const m = /^\/v1\/checkout\/sessions(?:\/([^/]+))?$/.exec(u.pathname);
             if (!m) return json(404, { error: { type: 'invalid_request_error', message: 'Unrecognized request URL' } });
             if (rec.method === 'GET' && m[1]) {
+                if (api.failWith) { const st = api.failWith; api.failWith = null; return json(st, { error: { message: 'simulated outage' } }); }
                 const s = sessions.get(decodeURIComponent(m[1]));
-                return s ? json(200, s) : json(404, { error: { type: 'invalid_request_error', code: 'resource_missing', message: 'No such checkout.session' } });
+                return s ? json(200, view(s, u.searchParams.getAll('expand[]'))) : json(404, { error: { type: 'invalid_request_error', code: 'resource_missing', message: 'No such checkout.session' } });
             }
             if (rec.method !== 'POST' || m[1]) return json(405, { error: { message: 'method not allowed' } });
             if (!/^application\/x-www-form-urlencoded/.test(rec.headers['content-type'] || '')) return badRequest('Content-Type must be application/x-www-form-urlencoded');
@@ -105,6 +120,10 @@ export function createFakeStripe({ mode = 'test', now = () => Date.now() } = {})
         /** A delayed payment method clears later. */
         settle(id) { const s = sessions.get(id); s.payment_status = 'paid'; return api.event('checkout.session.async_payment_succeeded', s); },
         cancel(id) { const s = sessions.get(id); return s.cancel_url; },
+        /** After the payment: money goes back (all of it by default), a dispute is opened, a subscription changes status. */
+        refund(id, cents) { const s = sessions.get(id); s.refundedCents = cents ?? s.amount_total; },
+        dispute(id) { sessions.get(id).disputed = true; },
+        setSubscription(id, status) { sessions.get(id).subscriptionStatus = status; },
         expire(id) { const s = sessions.get(id); s.status = 'expired'; return api.event('checkout.session.expired', s); },
 
         event(type, session, extra = {}) {

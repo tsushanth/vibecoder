@@ -2,12 +2,12 @@
 // never request bodies, row contents, email addresses, tokens or secrets. Storage is injected (a Postgres daily rollup in
 // production), and a metering failure must never break a request.
 
-export const KINDS = ['api', 'ai', 'db', 'storage_upload', 'storage_download', 'storage_other', 'auth_email', 'auth_signin', 'auth_session', 'notify', 'job', 'pay_checkout', 'pay_orders', 'pay_webhook'];
+export const KINDS = ['api', 'ai', 'db', 'storage_upload', 'storage_download', 'storage_other', 'auth_email', 'auth_signin', 'auth_session', 'notify', 'job', 'pay_checkout', 'pay_orders', 'pay_webhook', 'verify_email', 'verify_find', 'verify_report'];
 const KIND_BY_ROUTE = {
     api: 'api', ai: 'ai', db: 'db',
     'storage/upload': 'storage_upload', 'storage/url': 'storage_download', 'storage/list': 'storage_other', 'storage/delete': 'storage_other',
     'auth/request': 'auth_email', 'auth/consume': 'auth_signin', 'auth/me': 'auth_session', 'auth/signout': 'auth_session',
-    'notify/me': 'notify', 'pay/checkout': 'pay_checkout', 'pay/orders': 'pay_orders', 'pay/webhook': 'pay_webhook',
+    'notify/me': 'notify', 'verify/email': 'verify_email', 'verify/find': 'verify_find', 'verify/report': 'verify_report', 'pay/checkout': 'pay_checkout', 'pay/orders': 'pay_orders', 'pay/webhook': 'pay_webhook',
 };
 export const kindForRoute = (route) => (Object.hasOwn(KIND_BY_ROUTE, route) ? KIND_BY_ROUTE[route] : null);
 

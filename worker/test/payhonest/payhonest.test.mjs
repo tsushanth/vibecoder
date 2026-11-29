@@ -71,8 +71,8 @@ test('pages that only mention a rail, or are not about payments, are left alone'
 
 // ---------------------------------------------------------------- each finding
 const BAD = {
-    PH01: page('<p>Pagamento aprovado!</p>'),
-    PH02: page('<p>Pagamento em simulacao, em producao integre o gateway</p>'),
+    PH01: page('<button onclick="pagar()">Pagar</button><p>Pagamento aprovado!</p>'),
+    PH02: page('<button onclick="pagar()">Pagar</button><p>Pagamento em simulacao, em producao integre o gateway</p>'),
     PH03: page('<button onclick="pagar()">Pagar</button>', 'function pagar(){ setTimeout(function(){ document.title = "pago com sucesso"; }, 1500); }'),
     PH04: page('<button onclick="pagar()">Pagar</button>', 'function pagar(){ var ok = Math.random() > 0.3; show(ok ? "approved" : "declined"); }'),
     PH05: page('<button onclick="pagar()">Pagar agora</button>', 'function pagar(){ order.status = "paid"; save(); }'),
@@ -98,7 +98,7 @@ test('every documented finding id has a fixture above, and no fixture uses an un
 });
 
 test('a typical fake Pix modal (pt-BR) is rejected with several findings and the instructions version is accepted', () => {
-    const fake = page(`<div id="modal"><h2>Pague com Pix</h2><p>Escaneie o QR code</p><canvas id="qr"></canvas><p id="st">Aguardando...</p></div>`,
+    const fake = page(`<button onclick="abrir()">Pagar</button><div id="modal"><h2>Pague com Pix</h2><p>Escaneie o QR code</p><canvas id="qr"></canvas><p id="st">Aguardando...</p></div>`,
         `function abrir(){ setTimeout(function(){ document.getElementById('st').textContent = 'Pagamento aprovado!'; pago = true; }, 3000); } QRCode.toCanvas(document.getElementById('qr'), '00020126xxxx');`);
     const list = on({ 'index.html': fake });
     for (const id of ['PH01', 'PH03', 'PH07']) assert.ok(has(list, id), id);
@@ -106,7 +106,7 @@ test('a typical fake Pix modal (pt-BR) is rejected with several findings and the
 });
 
 test('PH01 also catches received-style claims in English, Spanish and Indonesian, and a missing confirm on a Stripe page', () => {
-    for (const t of ['<p>Payment received, thank you</p>', '<p>Gracias por tu pago</p>', '<p>Pembayaran diterima</p>', '<p>Your payment was successful</p>']) assert.ok(has(on({ 'index.html': page(t) }), 'PH01'), t);
+    for (const t of ['<p>Payment received, thank you</p>', '<p>Gracias por tu pago</p>', '<p>Pembayaran diterima</p>', '<p>Your payment was successful</p>']) assert.ok(has(on({ 'index.html': page('<button onclick="pay()">Pay now</button>' + t) }), 'PH01'), t);
     const stripeNoConfirm = page('<button onclick="vibe.pay.checkout({item:\'a\'})">Buy</button><p>Payment successful</p>');
     assert.ok(has(on({ 'index.html': stripeNoConfirm }), 'PH01'));
 });
@@ -160,17 +160,29 @@ test('staticChecks runs the checks only with payHonest on, and the instructions 
 });
 
 test('the rules teach the block, the proof step, creator-only details, status, confirm, and forbid the fake patterns', () => {
-    for (const re of [/data-pay-instructions/, /data-pay-proof/, /pay first, then send the proof/i, /awaiting payment/, /ONLY payment details the creator wrote/, /NEVER invent/, /vibe\.pay\.confirm\(\)/, /r\.paid is true/, /no QR code you draw/, /Pix, UPI, QRIS, M-Pesa/]) assert.match(PAY_HONEST_RULES, re);
+    for (const re of [/data-pay-instructions/, /data-pay-proof/, /pay first, then send the proof/i, /awaiting payment/, /ONLY payment details the creator wrote/, /NEVER invent/, /vibe\.pay\.confirm\(\)/, /if \(r\.paid\)/, /CURRENT state/, /never describe content as "protected"/, /no QR code you draw/, /Pix, UPI, QRIS, M-Pesa/]) assert.match(PAY_HONEST_RULES, re);
     assert.match(AUTH_CODE_RULES, /requestCode/); assert.match(AUTH_CODE_RULES, /verifyCode/); assert.match(AUTH_CODE_RULES, /too_many_attempts/);
     assert.doesNotMatch(PAY_HONEST_RULES + AUTH_CODE_RULES, /[^\x00-\x7f]/, 'ASCII only');
 });
 
-test('the browser-check fake answers vibe.pay.confirm with not paid, never paid, and signs in with a code', async () => {
-    const w = { vibe: { api() {}, ai: {} }, location: { assign() { throw new Error('never navigates'); }, href: 'x' } };
-    installFake(w);
+test('the browser-check fake offers confirm and the code methods only when the shipped SDK has them', async () => {
+    const mk = (extra) => ({ vibe: { api() {}, ai: {}, ...extra }, location: { assign() { throw new Error('never navigates'); }, href: 'x' } });
+    const bare = mk({}); installFake(bare);
+    assert.equal(bare.vibe.pay.confirm, undefined); assert.equal(bare.vibe.auth.requestCode, undefined); assert.equal(bare.vibe.auth.verifyCode, undefined);
+    const w = mk({ pay: { confirm() {} }, auth: { requestCode() {}, verifyCode() {} } }); installFake(w);
     assert.deepEqual(JSON.parse(JSON.stringify(await w.vibe.pay.confirm())), { paid: false, state: 'pending' });
     await assert.rejects(() => w.vibe.pay.confirm({ sessionId: 'nope' }), (e) => e.code === 'bad_request');
     assert.deepEqual(JSON.parse(JSON.stringify(await w.vibe.auth.requestCode('a@example.com'))), { ok: true });
     assert.equal((await w.vibe.auth.verifyCode('a@example.com', '123456')).email, 'check@example.test');
     await assert.rejects(() => w.vibe.auth.verifyCode('a@example.com', '12'), (e) => e.code === 'invalid_code');
+});
+
+test('with the flag on the base vibe.pay rule that says to thank the buyer from the address bar is replaced; off it is untouched', () => {
+    const base = fs.readFileSync(fileURLToPath(new URL('../../lib/vibe.js', import.meta.url)), 'utf8');
+    const OLD = 'read it with URLSearchParams and show a thank-you or a "payment cancelled" message';
+    assert.ok(base.includes(OLD), 'the sentence this replaces still exists in VIBE_RULES');
+    const rules = `before ${OLD} after`;
+    assert.equal(withPayHonestRules(rules, false), rules);
+    const on = withPayHonestRules(rules, true);
+    assert.ok(!on.includes(OLD)); assert.match(on, /treat \?vibe_pay=success as NOTHING until vibe\.pay\.confirm\(\) says paid/);
 });

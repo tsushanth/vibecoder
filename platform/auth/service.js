@@ -13,13 +13,13 @@ const sha = (t) => createHash('sha256').update(t).digest();
 
 // codes: one-time sign-in codes by email (AUTH_CODE_ENABLED). Off, request({method:'code'}) still sends a link and nothing else changes.
 export function createAuthService({ store, limiterStore, mailer, linkFor, masterKey, now = () => Date.now(), limits = {}, limitsFor, codes = false }) {
-    const L = { perEmailPerHour: 5, perIpPerHour: 20, perAppPerDay: 200, codeTriesPerCode: 5, codeTriesPerIpPerHour: 30, ...limits };
+    const L = { perEmailPerHour: 5, perIpPerHour: 20, perAppPerDay: 200, codeTriesPerCode: 5, codeFailsPerIpPerHour: 30, codeFailsPerAddressPer6h: 10, ...limits };
     const key = (appId) => deriveAppKey(masterKey, appId);
     const hour = () => Math.floor(now() / 3_600_000);
     const day = () => new Date(now()).toISOString().slice(0, 10);
 
     // A code is bound to the app and the address, and stored only as a keyed hash: six digits are guessable from a plain hash.
-    const codeHash = (appId, e, code) => createHmac('sha256', key(appId)).update(`code\0${appId}\0${e}\0${code}`).digest();
+    const codeHash = (appId, e, code) => createHmac('sha256', deriveAppKey(masterKey, appId, 'vibe-enduser-code-v1')).update(`code\0${appId}\0${e}\0${code}`).digest();
     const normEmail = (email) => { const e = typeof email === 'string' ? email.trim().toLowerCase() : ''; return e.length > 254 || !EMAIL.test(e) ? null : e; };
 
     async function startSession(appId, email) {
@@ -81,23 +81,28 @@ export function createAuthService({ store, limiterStore, mailer, linkFor, master
     };
 
     if (codes) {
-        // Checks a code the person typed. Wrong, expired, used and never-issued codes all answer the same 'invalid_code'. Each issued code
-        // allows 5 tries and then dies (a new request makes a fresh one, within the hourly request cap), and one address may try 30 codes
-        // an hour: guessing a six-digit code is about 5 in a million per code, and at most 25 tries an hour per address.
+        // Checks a code the person typed. Wrong, expired, used and never-issued codes all answer the same 'invalid_code'. Only FAILED tries count, and
+        // they are counted before the comparison (so parallel guesses cannot exceed a cap) and handed back when the code turns out right:
+        //   5 per issued code (then that code is dead), 10 per address per 6 hours across codes, 30 per IP per hour across addresses.
+        // At most about 40 guesses a day against one address, against 10^6 possible codes.
         svc.consumeCode = async ({ appId, email, code, ip }) => {
             const e = normEmail(email);
             if (!e || typeof code !== 'string' || !CODE.test(code)) return { ok: false, reason: 'invalid_code' };
+            const keys = [];
             try {
                 const active = await store.activeCode({ appId, email: e, now: now() });
                 if (!active) return { ok: false, reason: 'invalid_code' };
-                if ((await limiterStore.incr(`authcodeip:${appId}:${ip}:${hour()}`, 7200)) > L.codeTriesPerIpPerHour) return { ok: false, reason: 'too_many_attempts' };
-                if ((await limiterStore.incr(`authcode:${appId}:${e}:${active.expiresAt}`, 1800)) > L.codeTriesPerCode) {
+                const count = async (k, ttl) => { keys.push([k, ttl]); return limiterStore.incr(k, ttl); };
+                if ((await count(`authcodeip:${appId}:${ip}:${hour()}`, 7200)) > L.codeFailsPerIpPerHour) return { ok: false, reason: 'rate_limited' };
+                if ((await count(`authcodeaddr:${appId}:${e}:${Math.floor(now() / 21_600_000)}`, 43_200)) > L.codeFailsPerAddressPer6h) return { ok: false, reason: 'too_many_attempts' };
+                if ((await count(`authcode:${appId}:${e}:${active.expiresAt}`, 1800)) > L.codeTriesPerCode) {
                     await store.burnCodes({ appId, email: e, now: now() });
                     return { ok: false, reason: 'too_many_attempts' };
                 }
             } catch { return { ok: false, reason: 'unavailable' }; }
             const ok = await store.consumeCode({ codeHash: codeHash(appId, e, code), appId, email: e, now: now() });
             if (!ok) return { ok: false, reason: 'invalid_code' };
+            for (const [k, ttl] of keys) await limiterStore.add(k, -1, ttl).catch(() => {}); // a right code is not a failed try
             return startSession(appId, e);
         };
     }

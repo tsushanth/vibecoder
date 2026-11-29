@@ -7,17 +7,17 @@ import { MANIFEST_FILE } from './connectors.js';
 const TEXT_FILE = /\.(html?|js|mjs)$/i;
 const isSdk = (p) => p.split('/').pop() === 'vibe.js';
 const NAME_SHAPE = /^[A-Za-z0-9_$-]{1,41}$/;
-const safe = (n) => (NAME_SHAPE.test(String(n)) ? String(n) : '(invalid name)');
+export const safe = (n) => (NAME_SHAPE.test(String(n)) ? String(n) : '(invalid name)');
 const CHECKOUT_KEYS = ['item', 'quantity', 'successPath', 'cancelPath', 'redirect'];
 const NOTIFY_KEYS = ['subject', 'text'];
 export const MAX_SUBJECT = 120;
 export const MAX_TEXT = 2000;
-const CARD_INPUT = /<input\b[^>]*?(?:autocomplete\s*=\s*["']?cc-|\b(?:name|id|placeholder|aria-label)\s*=\s*["'][^"']*(?:card[\s_-]*(?:number|no\b|num\b)|cvv|cvc|security[\s_-]*code|expir)[^"']*["'])/i;
+const CARD_INPUT = /<input\b[^>]{0,300}?(?:autocomplete\s*=\s*["']?cc-|\b(?:name|id|placeholder|aria-label)\s*=\s*["'][^"']*(?:card[\s_-]*(?:number|no\b|num\b)|cvv|cvc|security[\s_-]*code|expir)[^"']*["'])/i;
 
-const codeFiles = (files) => Object.entries(files).filter(([p, c]) => TEXT_FILE.test(p) && !isSdk(p) && typeof c === 'string');
+export const codeFiles = (files) => Object.entries(files).filter(([p, c]) => TEXT_FILE.test(p) && !isSdk(p) && typeof c === 'string');
 
 /** Every call of `fn(` in the app's code: the text of its first argument, or null when it has none. */
-function callsOf(files, re) {
+export function callsOf(files, re) {
     const out = [];
     for (const [, c] of codeFiles(files)) {
         for (const m of c.matchAll(re)) {
@@ -31,7 +31,7 @@ function callsOf(files, re) {
 }
 
 /** The entries of an object literal argument: { entries: [{ key, value }], spread }, or null when it is not an object literal. */
-function objectLiteral(arg) {
+export function objectLiteral(arg) {
     if (typeof arg !== 'string' || !arg.startsWith('{') || matching(arg, 0) !== arg.length - 1) return null;
     const entries = [];
     let spread = false;
@@ -43,9 +43,9 @@ function objectLiteral(arg) {
     return { entries, spread };
 }
 
-const stringLiteral = (v) => { const m = typeof v === 'string' ? /^(["'`])((?:[^"'`\\$]|\\.)*)\1$/.exec(v) : null; return m ? m[2] : null; };
+export const stringLiteral = (v) => { const m = typeof v === 'string' ? /^(["'`])((?:[^"'`\\$]|\\.)*)\1$/.exec(v) : null; return m ? m[2] : null; };
 const wholeNumber = (v) => (typeof v === 'string' && /^\d{1,6}$/.test(v) ? Number(v) : null);
-const uses = (files, re) => codeFiles(files).some(([, c]) => re.test(c));
+export const uses = (files, re) => codeFiles(files).some(([, c]) => re.test(c));
 
 /** catalog: { state: 'none' | 'invalid' | 'ok', catalog: [...] } from connectors.declaredCatalog. */
 export function payProblems(files, { state, catalog }) {

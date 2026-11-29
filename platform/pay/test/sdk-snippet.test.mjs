@@ -84,7 +84,7 @@ test('bad arguments reject locally with bad_request and never hit the network', 
 });
 
 test('a response URL that is not Stripe Checkout is refused and never navigated to', async () => {
-    for (const url of ['https://evil.example/x', 'http://checkout.stripe.com/x', 'https://checkout.stripe.com.evil.example/', 'javascript:alert(1)', undefined, 5]) {
+    for (const url of ['https://evil.example/x', 'http://checkout.stripe.com/x', 'https://checkout.stripe.com.evil.example/', 'https://evil.example/?u=https://checkout.stripe.com/', 'https://checkout.stripe.com@evil.example/', ' https://checkout.stripe.com/x', 'https://checkout.stripe.com:444/x', 'javascript:alert(1)', undefined, 5]) {
         const { vibe, assigned } = load({ reply: () => jsonRes(200, { url, mode: 'live' }) });
         await assert.rejects(() => vibe.pay.checkout({ item: 'pro' }), (e) => e.code === 'bad_response');
         assert.deepEqual(assigned, []);

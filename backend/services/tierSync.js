@@ -1,6 +1,7 @@
 // Keeps each published app's usage limits in step with its creator's subscription tier. Best effort: a proxy or database problem is
 // logged by error code only and never fails a deploy, a receipt check or a webhook.
 import { overridesForTier, sameOverrides } from '../lib/tierLimits.js';
+import { syncVerifyUnlockForUser } from './verifyUnlock.js';
 
 const SUBDOMAIN = /^[a-z0-9][a-z0-9-]{1,60}[a-z0-9]$/;
 
@@ -56,7 +57,10 @@ export function startTierSweep({ supabase, proxyAdmin, getStatus, intervalMs = 1
                 const dep = await supabase.from('deployments').select('user_id').eq('status', 'active');
                 if (dep.error) log(`[tier] sweep deployments read failed code=${dep.error.code || 'error'}`);
                 else for (const r of dep.data || []) if (r.user_id) ids.add(r.user_id);
-                for (const userId of ids) await syncTierLimitsForUser({ supabase, proxyAdmin, userId, getStatus, log });
+                for (const userId of ids) {
+                    await syncTierLimitsForUser({ supabase, proxyAdmin, userId, getStatus, log });
+                    await syncVerifyUnlockForUser({ supabase, proxyAdmin, userId, log });   // no-op unless VIBE_VERIFY_ENABLED is "true"
+                }
             } catch (e) { log(`[tier] sweep failed code=${e?.code || 'error'}`); }
         })().finally(() => { running = null; });
         return running;

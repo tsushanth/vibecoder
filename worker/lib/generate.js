@@ -54,8 +54,10 @@ async function evaluate({ text, kind, existing, check, scan }) {
 /**
  * Returns { ok:true, files, model, attempts, costUsd, fixes } or { ok:false, cause, attempts, costUsd }.
  * `files` is the full project (existing files merged with the model's changes for edits).
+ * soft: optional predicate on a problem text. A draft whose ONLY remaining problems are soft after the fix passes is delivered anyway (it still has to
+ * pass the safety scan) with those problems returned as `warnings`, so an advisory check can never fail a build or an edit of a saved app.
  */
-export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now() }) {
+export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, soft = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now() }) {
     const attempts = [];
     let costUsd = 0;
     let calls = 0;
@@ -91,8 +93,12 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             costUsd += res.costUsd || 0;
             outcome = await evaluate({ text: res.text, kind, existing, check, scan });
         }
+        if (!outcome.ok && soft && outcome.cause === 'check_failed' && outcome.merged && outcome.problems?.length && outcome.problems.every(soft)) {
+            const s = scan ? await scan(outcome.merged) : { ok: true };
+            outcome = s.ok ? { ok: true, files: outcome.files, merged: outcome.merged, warnings: outcome.problems } : { ok: false, cause: 'scan_failed', problems: s.problems, files: outcome.files, merged: outcome.merged };
+        }
         attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), fixes });
-        if (outcome.ok) return { ok: true, files: outcome.merged || outcome.files, model, attempts, costUsd, fixes };
+        if (outcome.ok) return { ok: true, files: outcome.merged || outcome.files, model, attempts, costUsd, fixes, ...(outcome.warnings ? { warnings: outcome.warnings } : {}) };
     }
     const causes = attempts.map((a) => a.cause);
     const cause = causes.includes('scan_failed') ? 'scan_failed' : causes.includes('check_failed') ? 'check_failed' : causes.includes('declined_text') ? 'declined_text'
