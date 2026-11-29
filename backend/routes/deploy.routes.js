@@ -15,6 +15,7 @@ import { costGuard, sendRefusal } from '../lib/costGuard.js';
 import { denyUnlessActor } from '../lib/actAs.js';
 import { removeSites, projectSiteSubdomains } from '../lib/siteRemoval.js';
 import { appEvents, sourceFromRequest } from '../lib/appEventsInstance.js';
+import { promoBarControlEnabled, parsePromoBarBody } from '../lib/promoBarControl.js';
 
 const DEPLOY_SERVER_URL = process.env.DEPLOY_SERVER_URL || 'http://localhost:4000';
 const INTERNAL_SECRET = requireSecret('INTERNAL_SECRET');
@@ -219,7 +220,9 @@ router.delete('/:projectId/deploy', async (req, res) => {
 router.get('/:projectId/deploy', async (req, res) => {
     try {
         const { projectId } = req.params;
-        const { data } = await supabase.from('deployments').select('id, subdomain, status, deployed_at, ads_enabled').eq('project_id', projectId).single();
+        // The hide_promo_bar column is read only while the control is on, so the response (and the query) are unchanged while it is off.
+        const control = promoBarControlEnabled();
+        const { data } = await supabase.from('deployments').select(control ? 'id, subdomain, status, deployed_at, ads_enabled, hide_promo_bar' : 'id, subdomain, status, deployed_at, ads_enabled').eq('project_id', projectId).single();
 
         if (!data) return res.json({ success: true, deployed: false });
 
@@ -230,7 +233,8 @@ router.get('/:projectId/deploy', async (req, res) => {
             subdomain: data.subdomain,
             url: `https://${data.subdomain}.vibebuild.cc`,
             deployedAt: data.deployed_at,
-            adsEnabled: data.ads_enabled || false
+            adsEnabled: data.ads_enabled || false,
+            ...(control ? { promoBarControl: true, promoBarHidden: data.hide_promo_bar === true } : {})
         });
     } catch (error) {
         res.status(500).json({ error: 'Failed to check deployment' });
@@ -276,6 +280,33 @@ router.get('/internal/domain-map', async (req, res) => {
     } catch (error) {
         console.error('Domain map error:', error);
         res.status(500).json({ error: 'Failed to fetch domain map' });
+    }
+});
+
+// Hide or show the "Built with VibeBuild" bar on the creator's published app. Off unless VIBEBUILD_PROMO_BAR_CONTROL is on.
+router.post('/:projectId/promo-bar', async (req, res) => {
+    if (!promoBarControlEnabled()) return res.status(404).json({ error: 'Not found' });
+    try {
+        const { projectId } = req.params;
+        const { userId } = req.body || {};
+        if (!userId || typeof userId !== 'string') return res.status(400).json({ error: 'userId is required' });
+        const parsed = parsePromoBarBody(req.body);
+        if (parsed.error) return res.status(400).json({ error: parsed.error });
+        if (await denyUnlessActor(req, res, userId, { verifyUser: req.app.locals.verifyUser || verifiedUserId })) return;
+
+        const { data: project } = await supabase.from('projects').select('creator_id').eq('id', projectId).single();
+        if (!project || project.creator_id !== userId) return res.status(403).json({ error: 'Not authorized' });
+
+        // A project with no deployment has no published page to change.
+        const { data: deployment } = await supabase.from('deployments').select('id').eq('project_id', projectId).single();
+        if (!deployment) return res.status(409).json({ error: 'Publish the app first' });
+
+        const { error } = await supabase.from('deployments').update({ hide_promo_bar: parsed.hidden }).eq('project_id', projectId);
+        if (error) throw error;
+        res.json({ success: true, promoBarHidden: parsed.hidden });
+    } catch (error) {
+        console.error('[promo-bar] Error:', error.message);
+        res.status(500).json({ error: 'Failed to update the setting' });
     }
 });
 

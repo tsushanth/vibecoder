@@ -29,7 +29,6 @@
       "rowTweaks": "हर ऐप में बदलाव",
       "rowPrivate": "निजी ऐप",
       "rowDomains": "कस्टम डोमेन",
-      "rowPriority": "प्राथमिकता कतार",
       "unlimited": "असीमित",
       "included": "शामिल",
       "notIncluded": "शामिल नहीं",
@@ -46,7 +45,7 @@
       "manage": "प्रबंधित करें",
       "startBuilding": "ऐप बनाएं",
       "manageOpening": "खोल रहे हैं…",
-      "manageNone": "आपका प्लान Android या iOS ऐप में खरीदा गया था। इसे Google Play या App Store में मैनेज करें।",
+      "manageNone": "Your plan was bought in the Android app. Manage it in Google Play.",
       "manageFailed": "बिलिंग अभी उपलब्ध नहीं है। कुछ मिनट बाद फिर कोशिश करें।"
     },
     "page": {

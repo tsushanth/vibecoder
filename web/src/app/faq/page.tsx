@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const faqs = [
   {
     q: 'What is VibeBuild?',
-    a: 'VibeBuild is an AI-powered platform that lets you create fully functional web apps by describing what you want in plain English. Our multi-phase AI pipeline generates, validates, and deploys your app automatically.',
+    a: 'VibeBuild is an AI-powered platform that lets you create fully functional web apps by describing what you want in your own words. VibeBuild generates the app, checks that it runs, and gives you a live preview that you can change by chat and publish to a link.',
   },
   {
     q: 'Do I need to know how to code?',
@@ -19,17 +19,17 @@ const faqs = [
   },
   {
     q: 'What kind of apps can I build?',
-    a: 'You can build any web-based application: dashboards, tools, games, landing pages, calculators, trackers, forms, and more. Browse our community gallery to see examples of what users have created.',
+    a: 'You can build web apps that run in the browser: tools, games, landing pages, calculators, trackers, forms, and similar. Browse our community gallery to see examples of what users have created.',
   },
   {
     q: 'Is VibeBuild free?',
     a: ALL_FREE
-      ? 'Yes. VibeBuild is free while we grow: every feature is included, no credit card. That includes private projects, custom domains, and one-click deployment. A fair-use daily limit on builds gives everyone a turn.'
+      ? 'Yes. VibeBuild is free while we grow: every feature is included, no credit card. That includes custom domains and one-click publishing. Fair-use limits (currently 30 builds a day and 50 changes per project) give everyone a turn.'
       : 'Yes. The free plan includes 3 tweaks per project, public project hosting, and one-click deployment. Pro ($9.99 a month) adds unlimited tweaks, private projects, and custom domains.',
   },
   {
-    q: 'How does the AI pipeline work?',
-    a: 'VibeBuild uses a 5-phase pipeline: (1) Generation — creates the app from your description, (2) Validation — checks code quality, (3) Fixing — automatically repairs any issues, (4) Polishing — refines the UI/UX, and (5) Verification — final quality check. This multi-pass approach produces higher quality apps than single-pass generators.',
+    q: 'How does VibeBuild build my app?',
+    a: 'An AI model writes the whole app from your description. VibeBuild then checks the result: it looks for code errors, runs the app in a test browser, and scans the files for hard-coded secrets. If a check fails, the AI gets one chance to repair the app. After that you preview it and ask for changes in the chat.',
   },
   {
     q: 'Can I edit the generated code?',
@@ -49,12 +49,12 @@ const faqs = [
   },
   {
     q: 'Is VibeBuild available on mobile?',
-    a: 'Yes! VibeBuild has native apps for both iOS and Android, so you can build and manage apps from anywhere. Your projects sync across all devices.',
+    a: 'VibeBuild works in your phone browser at vibebuild.cc, and there is an Android app on Google Play. Your projects belong to your account, so you see the same projects when you sign in on the web and in the Android app.',
   },
   {
     q: ALL_FREE ? 'Is there a limit on how much I can build?' : 'What happens if my free generations run out?',
     a: ALL_FREE
-      ? 'There is a generous fair-use limit on builds per day so everyone gets a turn. If you reach it, come back the next day and keep building.'
+      ? 'There are fair-use limits so everyone gets a turn: currently 30 builds a day and 50 changes per project. If you reach the daily limit, come back the next day and keep building.'
       : 'Free plan generations reset daily. You can also upgrade to Pro for unlimited generations at any time.',
   },
   {

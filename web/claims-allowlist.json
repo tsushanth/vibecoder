@@ -1,0 +1,86 @@
+{
+  "_comment": "Places where a banned claim string may still appear, each with the reason it is allowed. Checked by src/lib/claims.test.mts. A stale entry fails the test.",
+  "allow": [
+    {
+      "rule": "price",
+      "file": "web/src/lib/constants.ts",
+      "reason": "Plan table for the dormant paid tiers. Nothing renders it while ALL_FREE is on (web/src/lib/pricing.ts)."
+    },
+    {
+      "rule": "price",
+      "file": "web/src/app/page.tsx",
+      "reason": "Home page pricing block inside the ALL_FREE === false branch; not rendered while everything is free."
+    },
+    {
+      "rule": "unlimited",
+      "file": "web/src/app/page.tsx",
+      "reason": "Same dormant pricing block (ALL_FREE === false branch)."
+    },
+    {
+      "rule": "price",
+      "file": "web/src/app/faq/page.tsx",
+      "match": "Pro ($9.99",
+      "reason": "FAQ answer used only when ALL_FREE is false; the all-free answer is shown today."
+    },
+    {
+      "rule": "unlimited",
+      "file": "web/src/app/faq/page.tsx",
+      "match": "unlimited tweaks, private projects",
+      "reason": "Same FAQ answer, ALL_FREE === false branch."
+    },
+    {
+      "rule": "unlimited",
+      "file": "web/src/app/faq/page.tsx",
+      "match": "upgrade to Pro for unlimited generations",
+      "reason": "FAQ answer used only when ALL_FREE is false."
+    },
+    {
+      "rule": "price",
+      "file": "web/src/components/upgrade/PlanCompare.tsx",
+      "reason": "Code comment on the upgrade page helper; the page is not reachable while ALL_FREE is on."
+    },
+    {
+      "rule": "unlimited",
+      "file": "web/src/i18n/messages/parts/account.en.json",
+      "match": "Unlimited tweaks, private apps",
+      "reason": "Shown to subscribers on the upgrade page only; there are no subscribers while ALL_FREE is on."
+    },
+    {
+      "rule": "price",
+      "file": "web/src/app/blog/[slug]/page.tsx",
+      "match": "$20/month",
+      "reason": "Competitor price list in the comparison post. Not a VibeBuild claim; the figures need a separate accuracy check against those vendors."
+    },
+    {
+      "rule": "ios-app",
+      "file": "web/src/components/landing/StoreBadges.tsx",
+      "reason": "The App Store badge renders only when IOS_APP_STORE_URL is set, and it is empty on purpose (no iOS app exists)."
+    },
+    {
+      "rule": "ios-app",
+      "file": "web/src/lib/storeLinks.ts",
+      "reason": "Comment explaining why IOS_APP_STORE_URL is empty."
+    },
+    {
+      "rule": "ios-app",
+      "file": "web/src/app/privacy/page.tsx",
+      "match": "Apple App Store",
+      "reason": "Legal text listing payment processors. Owner or counsel to decide; not edited here."
+    },
+    {
+      "rule": "priority",
+      "file": "android/app/src/main/res/values/strings.xml",
+      "reason": "Pro upsell strings shown only when Monetization.ALL_FREE is false. Remove with the Pro tier code."
+    },
+    {
+      "rule": "unlimited",
+      "file": "android/app/src/main/res/values/strings.xml",
+      "reason": "Pro upsell strings shown only when Monetization.ALL_FREE is false. Remove with the Pro tier code."
+    },
+    {
+      "rule": "ios-app",
+      "file": "README.md",
+      "reason": "The setup sections below the architecture list date from an earlier iOS-based version and are marked out of date in the README; they need a rewrite, not a patch."
+    }
+  ]
+}

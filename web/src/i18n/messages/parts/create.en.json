@@ -63,7 +63,7 @@
       "editRetry": "Edit and retry",
       "newApp": "New app",
       "busyTitle": "Builders are at full capacity",
-      "busyBody": "Try again in a few minutes. Pro builds go to the front of the queue.",
+      "busyBody": "Try again in a few minutes.",
       "tryAgain": "Try again",
       "seePro": "See Pro",
       "busyBodyFree": "Try again in a few minutes."

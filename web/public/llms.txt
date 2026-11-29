@@ -1,14 +1,14 @@
 # VibeBuild
 
-> VibeBuild (https://vibebuild.cc) is an AI app builder. You describe an app in plain language and it generates a working web app, shows a live preview, lets you iterate with follow-up requests, and publishes it to a vibebuild.cc subdomain or your own domain.
+> VibeBuild (https://vibebuild.cc) is an AI app builder. You describe an app in plain language and it generates a working web app, shows a live preview, lets you iterate with follow-up requests, and publishes it to a vibebuild.cc subdomain or your own domain. It is free for now, with fair-use limits.
 
 ## What it does
 
 - Describe: write what you want in any language, in the app, on the web, or by messaging the Telegram bot.
 - Generate: the app is built as a self-contained web app (HTML, CSS, JavaScript).
-- Preview: every build gets a live preview link.
+- Preview: open the app in a live preview before you publish.
 - Iterate: ask for changes and review earlier versions.
-- Publish: deploy to a vibebuild.cc subdomain, attach a custom domain, or export to GitHub or an Android APK.
+- Publish: deploy to a vibebuild.cc subdomain, connect your own domain, or export an Android APK that opens the published app.
 
 ## Where to use it
 

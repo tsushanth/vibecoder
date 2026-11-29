@@ -63,7 +63,7 @@
       "editRetry": "編輯並重試",
       "newApp": "新應用",
       "busyTitle": "構建伺服器已滿負荷",
-      "busyBody": "請幾分鐘後再試。Pro 構建優先排隊。",
+      "busyBody": "請幾分鐘後再試。",
       "tryAgain": "重試",
       "seePro": "瞭解 Pro",
       "busyBodyFree": "請幾分鐘後再試。"

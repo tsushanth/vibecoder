@@ -12,7 +12,7 @@ import { SUBSCRIPTION_TIERS } from '@/lib/constants';
 
 const STEPS = [
   { title: 'Describe', detail: 'Say what you want in plain English, or start from an idea.' },
-  { title: 'Generate', detail: 'VibeBuild plans the app, writes it, and checks that it runs.' },
+  { title: 'Generate', detail: 'VibeBuild writes the app and checks that it runs.' },
   { title: 'Preview', detail: 'Your app opens live in about a minute. Ask for changes the way you asked for the app.' },
   { title: 'Publish', detail: 'One tap gives it a web address you can share.' },
 ];
@@ -32,7 +32,7 @@ export default function LandingPage() {
                 Watch it build.
               </h1>
               <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-muted">
-                One sentence in, a working app out. VibeBuild plans it, builds it, and gives it a live link you can share.
+                One sentence in, a working app out. VibeBuild builds it and gives it a live link you can share.
               </p>
               <div className="mt-9">
                 <HeroComposer />

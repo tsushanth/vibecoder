@@ -1,45 +1,33 @@
-# VibeCoder
+# VibeBuild (repository name: vibecoder)
 
-**An iOS-first "vibe coding" platform where users describe apps in natural language and AI builds them instantly.**
+**Describe an app in plain language and VibeBuild builds it as a self-contained web app you can preview, change by chat, and publish to a link.**
 
-VibeCoder is a Replit clone for iOS that lets you create, edit, and deploy web applications directly from your iPhone or iPad using AI-powered code generation.
-
----
-
-## 🎯 Key Features
-
-- **AI "Vibe Coding"** - Describe what you want, AI builds it (5-phase iterative pipeline)
-- **Native iOS App** - SwiftUI, optimized for mobile, works offline
-- **Live Code Editor** - Syntax highlighting with Runestone
-- **Instant Preview** - See your app running in real-time WKWebView
-- **Chat-Based Refinement** - Conversational tweaking ("Add a delete button", "Make it dark mode")
-- **One-Tap Deploy** - Publish to `https://<your-app>.vibecoder.app`
-- **Community Browse** - Discover, fork, and customize others' apps
+Clients: an Android app (`android/`), a web app (`web/`, https://vibebuild.cc) and a Telegram bot. All use the same API (`backend/`).
 
 ---
 
-## 🏗️ Architecture
+## Key features
 
-```
-┌─────────────┐      SSE        ┌─────────────┐     HTTP      ┌────────────┐
-│  iOS App    │◄───────────────►│  Backend    │◄─────────────►│   Worker   │
-│  (SwiftUI)  │                 │  (Express)  │               │  (Claude)  │
-└─────────────┘                 └─────────────┘               └────────────┘
-      │                                │                              │
-      │ StoreKit 2                     │                              │
-      ▼                                ▼                              ▼
-┌─────────────┐                 ┌─────────────┐               ┌────────────┐
-│  App Store  │                 │  Supabase   │               │   Deploy   │
-│    (IAP)    │                 │   + Firebase│               │   Server   │
-└─────────────┘                 └─────────────┘               └────────────┘
-```
+- **Describe and build** - one AI model call writes the whole app (HTML, CSS, JavaScript), then automatic checks run: syntax and policy checks, a run in a headless browser, and a scan for hard-coded secrets. If a check fails, the model gets one repair attempt.
+- **Live preview** - the app opens in a preview as soon as the build finishes.
+- **Chat-based changes** - ask for a change in words; every change is saved as a version you can go back to. There is no code editor in the clients.
+- **Publish** - one step publishes to `https://<name>.vibebuild.cc`. A custom domain can be connected, and an Android APK that opens the published app can be exported.
+- **Explore and remix** - apps whose creators chose to list them appear on Explore, and any listed app can be forked.
+- **Free for now** - no card; fair-use limits of 30 builds a day and 50 changes per project.
 
-- **iOS App**: Native SwiftUI app with code editor, preview, chat UI
-- **Backend**: Express.js API - SSE proxy, coin system, browse cache
-- **Worker**: Claude Code CLI runner - 5-phase iterative builds (Generate → Validate → Fix → Polish → Verify)
-- **Deploy Server**: Static file hosting for published apps
-- **Supabase**: PostgreSQL database
-- **Firebase**: iOS authentication
+---
+
+## Architecture
+
+- **Android app** (`android/`): Jetpack Compose client.
+- **Web app** (`web/`): Next.js client.
+- **Backend** (`backend/`): Express API (accounts, projects, builds, publishing, browse).
+- **Worker** (`worker/`): runs builds and the checks above on a separate machine.
+- **Deploy server** (`deploy-server/`): serves published apps from storage on `*.vibebuild.cc` and custom domains.
+- **Platform** (`platform/`): optional services a generated app can call (sign-in, per-app database, file storage, scheduled jobs, AI).
+- **Supabase**: PostgreSQL database and file storage.
+
+The setup steps below date from an earlier iOS-based version of the project and are out of date. Treat them as history until they are rewritten.
 
 ---
 
@@ -162,7 +150,7 @@ vibecoder/
 │   ├── services/          # Business logic (coins, payouts)
 │   └── server.js          # Entry point
 ├── worker/                # Claude Code CLI worker
-│   └── server.js          # 5-phase AI build pipeline
+│   └── server.js          # build worker
 ├── deploy-server/         # Static hosting server
 │   └── server.js          # Serves *.vibecoder.app
 ├── ios/VibeCoder/         # iOS app (SwiftUI)

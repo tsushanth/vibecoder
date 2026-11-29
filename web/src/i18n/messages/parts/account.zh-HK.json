@@ -29,7 +29,6 @@
       "rowTweaks": "每個應用的調整次數",
       "rowPrivate": "私密應用",
       "rowDomains": "自定義域名",
-      "rowPriority": "優先隊列",
       "unlimited": "無限",
       "included": "包含",
       "notIncluded": "不包含",
@@ -46,7 +45,7 @@
       "manage": "管理",
       "startBuilding": "創建應用",
       "manageOpening": "正在打開…",
-      "manageNone": "此套餐是在 Android 或 iOS 應用中購買的。請在 Google Play 或 App Store 中管理。",
+      "manageNone": "Your plan was bought in the Android app. Manage it in Google Play.",
       "manageFailed": "賬單功能暫時無法使用。請幾分鐘後重試。"
     },
     "page": {

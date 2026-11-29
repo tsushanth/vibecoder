@@ -29,7 +29,6 @@
       "rowTweaks": "Tweaks per app",
       "rowPrivate": "Private apps",
       "rowDomains": "Custom domains",
-      "rowPriority": "Priority queue",
       "unlimited": "Unlimited",
       "included": "Included",
       "notIncluded": "Not included",
@@ -46,7 +45,7 @@
       "manage": "Manage",
       "startBuilding": "Create an app",
       "manageOpening": "Opening…",
-      "manageNone": "Your plan was bought in the Android or iOS app. Manage it in Google Play or the App Store.",
+      "manageNone": "Your plan was bought in the Android app. Manage it in Google Play.",
       "manageFailed": "Billing is not available right now. Try again in a few minutes."
     },
     "page": {

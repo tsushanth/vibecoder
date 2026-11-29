@@ -45,6 +45,12 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
   const [isListing, setIsListing] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
 
+  // Whether the "Built with VibeBuild" bar is hidden on the published page. The control only exists while the API reports it as available.
+  const [promoControl, setPromoControl] = useState(false);
+  const [promoHidden, setPromoHidden] = useState(false);
+  const [isPromoSaving, setIsPromoSaving] = useState(false);
+  const [promoError, setPromoError] = useState<string | null>(null);
+
   // Schema / jobs results of the last deploy, and the destructive-change confirmation
   const [outcome, setOutcome] = useState<DeployOutcome | null>(null);
   const [isPlanning, setIsPlanning] = useState(false);
@@ -84,6 +90,8 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
         setSubdomain(data.subdomain);
         setLiveUrl(data.url ?? null);
         setDeployedAt(data.deployedAt ?? null);
+        setPromoControl(data.promoBarControl === true);
+        setPromoHidden(data.promoBarHidden === true);
         loadDomainStatus();
       }
     } catch {
@@ -260,6 +268,19 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
     }
   }
 
+  async function handlePromoChange(hidden: boolean) {
+    setPromoError(null);
+    setIsPromoSaving(true);
+    try {
+      await api.post(`/api/deploy/${projectId}/promo-bar`, { userId, hidden });
+      setPromoHidden(hidden);
+    } catch {
+      setPromoError(ta('promoBarFailed'));
+    } finally {
+      setIsPromoSaving(false);
+    }
+  }
+
   function handleCopy() {
     if (!liveUrl) return;
     navigator.clipboard.writeText(liveUrl);
@@ -286,6 +307,24 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
       {listError && <p role="alert" className="mt-2 text-sm text-danger">{listError}</p>}
     </div>
   );
+  const promoBarToggle = promoControl ? (
+    <div className="mt-5 border-t border-border pt-5">
+      <label className="flex cursor-pointer items-start gap-3">
+        <input
+          type="checkbox"
+          checked={!promoHidden}
+          disabled={isPromoSaving}
+          onChange={(e) => void handlePromoChange(!e.target.checked)}
+          className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-accent)]"
+        />
+        <span className="min-w-0">
+          <span className="block font-medium text-foreground">{ta('promoBarTitle')}</span>
+          <span className="mt-0.5 block text-sm text-muted">{ta('promoBarHint')}</span>
+        </span>
+      </label>
+      {promoError && <p role="alert" className="mt-2 text-sm text-danger">{promoError}</p>}
+    </div>
+  ) : null;
   const quietBtn = 'flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium transition hover:bg-surface';
 
   return (
@@ -380,6 +419,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
               </div>
 
               {exploreToggle}
+              {promoBarToggle}
 
               {/* Custom domain */}
               <div className="mt-5 border-t border-border pt-5">

@@ -29,7 +29,6 @@
       "rowTweaks": "Ajustes por app",
       "rowPrivate": "Apps privadas",
       "rowDomains": "Dominios propios",
-      "rowPriority": "Cola prioritaria",
       "unlimited": "Ilimitado",
       "included": "Incluido",
       "notIncluded": "No incluido",
@@ -46,7 +45,7 @@
       "manage": "Gestionar",
       "startBuilding": "Crear una app",
       "manageOpening": "Abriendo…",
-      "manageNone": "Tu plan se compró en la app de Android o iOS. Adminístralo en Google Play o en la App Store.",
+      "manageNone": "Your plan was bought in the Android app. Manage it in Google Play.",
       "manageFailed": "La facturación no está disponible ahora mismo. Inténtalo de nuevo en unos minutos."
     },
     "page": {
