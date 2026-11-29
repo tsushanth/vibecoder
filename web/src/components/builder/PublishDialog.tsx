@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { api, ApiError } from '@/lib/api';
 import { isValidSubdomain } from '@/lib/utils';
 import { DomainDnsPanel } from './DomainDnsPanel';
+import { domainStatusLabel, showsDnsPanel } from '@/lib/domainPanel';
 import { deployBody, deployOutcome, describeDestructive, isConfirmationTyped, confirmPhrases, planDestructive, type DeployOutcome, type DestructiveItem, type Tone } from '@/lib/schemaDeploy';
 import type { DeployResponse, DeploymentInfoResponse, DomainStatusResponse, AddDomainResponse, VerifyDomainResponse } from '@/types/api';
 import { effectiveTier } from '@/lib/pricing';
@@ -404,10 +405,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
                       <div className="min-w-0">
                         <p className="truncate text-foreground">{domainStatus.domain}</p>
                         <p className={`text-sm ${domainStatus.status === 'active' ? 'text-success' : 'text-warning'}`}>
-                          {domainStatus.status === 'active' ? ta('domainActive') :
-                           domainStatus.status === 'verified' || domainStatus.status === 'ssl_provisioning' ? ta('domainVerified') :
-                           domainStatus.status === 'failed' ? ta('domainFailed') :
-                           ta('domainPending')}
+                          {ta(domainStatusLabel(domainStatus))}
                         </p>
                       </div>
                       <button
@@ -419,7 +417,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
                       </button>
                     </div>
 
-                    {domainStatus.status !== 'active' && domainStatus.cnameTarget && (
+                    {showsDnsPanel(domainStatus) && (
                       <DomainDnsPanel
                         projectId={projectId}
                         userId={userId}

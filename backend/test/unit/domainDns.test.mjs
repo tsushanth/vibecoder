@@ -27,11 +27,11 @@ function fakeDns({ cname = [], a = [], aaaa = [], txt = [], ns = ['ns1.provider.
 }
 
 test('splitDomain tells a root domain from a subdomain, including two-level endings', () => {
-    assert.deepEqual(splitDomain('example.com'), { apex: 'example.com', isApex: true, host: '@' });
-    assert.deepEqual(splitDomain('www.example.com'), { apex: 'example.com', isApex: false, host: 'www' });
-    assert.deepEqual(splitDomain('app.shop.example.com'), { apex: 'example.com', isApex: false, host: 'app.shop' });
-    assert.deepEqual(splitDomain('brand.co.uk'), { apex: 'brand.co.uk', isApex: true, host: '@' });
-    assert.deepEqual(splitDomain('www.brand.co.uk'), { apex: 'brand.co.uk', isApex: false, host: 'www' });
+    assert.deepEqual(splitDomain('example.com'), { apex: 'example.com', isApex: true, host: '@', suffix: 'com' });
+    assert.deepEqual(splitDomain('www.example.com'), { apex: 'example.com', isApex: false, host: 'www', suffix: 'com' });
+    assert.deepEqual(splitDomain('app.shop.example.com'), { apex: 'example.com', isApex: false, host: 'app.shop', suffix: 'com' });
+    assert.deepEqual(splitDomain('brand.co.uk'), { apex: 'brand.co.uk', isApex: true, host: '@', suffix: 'co.uk' });
+    assert.deepEqual(splitDomain('www.brand.co.uk'), { apex: 'brand.co.uk', isApex: false, host: 'www', suffix: 'co.uk' });
 });
 
 test('isCloudflareAddress recognises proxy ranges and nothing else', () => {

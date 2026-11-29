@@ -14,7 +14,15 @@ function makeDb(seed = {}) {
     const t = { custom_domains: [], deployments: [], ...seed };
     const handler = (q) => {
         const rows = t[q.table];
-        const match = (r) => q.filters.every(([m, c, v]) => m !== 'eq' || r[c] === v);
+        // Honour every filter the code under test uses; an unknown one throws instead of being silently ignored.
+        const NOT_FILTERS = new Set(['select', 'order', 'limit', 'range']);
+        const match = (r) => q.filters.every(([m, c, v]) => {
+            if (m === 'eq') return r[c] === v;
+            if (m === 'neq') return r[c] !== v;
+            if (m === 'in') return Array.isArray(v) && v.includes(r[c]);
+            if (NOT_FILTERS.has(m)) return true;
+            throw new Error(`test fake does not support the "${m}" filter`);
+        });
         if (q.op === 'insert') {
             const row = { id: crypto.randomUUID(), created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...q.payload };
             rows.push(row);
@@ -73,6 +81,17 @@ const row = (over = {}) => ({
     verification_status: 'pending', created_at: new Date(T0).toISOString(), updated_at: new Date(T0).toISOString(), last_checked_at: null, ssl_certificate_id: null, ...over,
 });
 const withRow = (over) => ({ deployments: [{ ...DEP }], custom_domains: [row(over)] });
+
+// The fake itself: a fake that ignores a filter hides bugs in the filter (a mutated list used to survive).
+test('fake db honours in, neq and eq, and refuses filters it cannot evaluate', async () => {
+    const db = makeDb({ custom_domains: [{ id: 1, s: 'a' }, { id: 2, s: 'b' }, { id: 3, s: 'c' }] });
+    const ids = async (f) => (await f(db.from('custom_domains').select('*'))).data.map((r) => r.id);
+    assert.deepEqual(await ids((b) => b.in('s', ['a', 'c'])), [1, 3]);
+    assert.deepEqual(await ids((b) => b.neq('s', 'b')), [1, 3]);
+    assert.deepEqual(await ids((b) => b.in('s', ['a', 'c']).neq('s', 'a')), [3]);
+    assert.deepEqual(await ids((b) => b.in('s', [])), []);
+    await assert.rejects(async () => ids((b) => b.gt('id', 1)), /does not support/);
+});
 
 // ---- flag off keeps today's behaviour exactly -------------------------------
 

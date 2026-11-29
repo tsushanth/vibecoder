@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { api } from '@/lib/api';
-import type { DomainCheckResponse, DomainRecord, DomainStatusResponse } from '@/types/api';
+import type { DomainCheckResponse, DomainStatusResponse } from '@/types/api';
+import { dnsRecordsFor, isRootDomain, isWaitingForCertificate, scheduleVerifyPoll } from '@/lib/domainPanel';
 
 interface Props {
   projectId: string;
@@ -13,31 +14,27 @@ interface Props {
   isVerifying: boolean;
 }
 
-const POLL_EVERY_MS = 10_000;
-const POLL_LIMIT = 18; // three minutes of automatic re-checks while the certificate is being issued
-
 /** The records to add, the Check button, and (when the server supports it) a read-only "what we can see" check. */
 export function DomainDnsPanel({ projectId, userId, status, onVerify, isVerifying }: Props) {
   const ta = useTranslations('apps.publish');
   const [check, setCheck] = useState<DomainCheckResponse | null>(null);
   const [isChecking, setIsChecking] = useState(false);
-  const polls = useRef(0);
+  const poll = useRef({ polls: 0 });
   const verifyRef = useRef(onVerify);
   verifyRef.current = onVerify;
 
-  const waitingForCertificate = status.status === 'ssl_provisioning' || status.status === 'verified';
+  const waitingForCertificate = isWaitingForCertificate(status);
 
   // The certificate usually arrives within a minute or two of the DNS being right: look again without being asked.
-  useEffect(() => {
-    if (!waitingForCertificate) { polls.current = 0; return; }
-    if (isVerifying || polls.current >= POLL_LIMIT) return;
-    const timer = setTimeout(() => { polls.current += 1; verifyRef.current(); }, POLL_EVERY_MS);
-    return () => clearTimeout(timer);
-  }, [waitingForCertificate, isVerifying, status.lastCheckedAt]);
+  // Only on the reworked flow (scheduleVerifyPoll schedules nothing otherwise).
+  useEffect(
+    () => scheduleVerifyPoll({ status, isVerifying, state: poll.current, verify: () => verifyRef.current() }),
+    [status, isVerifying],
+  );
 
   const guide = status.guide ?? null;
-  const records: DomainRecord[] = guide ? guide.recommended : legacyRecords(status);
-  const isRoot = guide ? guide.kind === 'root' : (status.domain ?? '').split('.').length === 2;
+  const records = dnsRecordsFor(status);
+  const isRoot = isRootDomain(status);
 
   async function runCheck() {
     setIsChecking(true);
@@ -108,17 +105,4 @@ export function DomainDnsPanel({ projectId, userId, status, onVerify, isVerifyin
       )}
     </>
   );
-}
-
-// Servers without the reworked flow send only the CNAME target (and the root-domain addresses): show what older builds showed.
-function legacyRecords(status: DomainStatusResponse): DomainRecord[] {
-  const domain = status.domain ?? '';
-  const root = domain.split('.').length === 2;
-  if (root && status.apexRecords && (status.apexRecords.a.length || status.apexRecords.aaaa.length)) {
-    return [
-      ...status.apexRecords.a.map((value) => ({ type: 'A', host: '@', fullName: domain, value, ttl: 300 })),
-      ...status.apexRecords.aaaa.map((value) => ({ type: 'AAAA', host: '@', fullName: domain, value, ttl: 300 })),
-    ];
-  }
-  return [{ type: 'CNAME', host: root ? '@' : domain.split('.')[0], fullName: domain, value: status.cnameTarget ?? '', ttl: 300 }];
 }

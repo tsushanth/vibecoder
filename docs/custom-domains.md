@@ -60,4 +60,4 @@ Roll back: unset `CUSTOM_DOMAINS_V2` (or set it to `0`) and restart. All respons
 - One domain per app.
 - Android shows the new states as "waiting for DNS" or "issuing certificate" and does not yet show the per-record reason or call the self-check route.
 - Instruction text from the API is English; the web labels are translated, the API sentences are not.
-- Root-domain wording uses a short list of two-level endings (`co.uk`, `com.au`, ...), not the full public-suffix list. It only changes the wording; verification accepts either record type.
+- Root-domain vs subdomain wording uses one shared table of multi-label public suffixes (`backend/services/domainSuffix.mjs`, byte-identical copy in `web/src/lib/`; a test fails if they differ). It is a hand-kept subset of the ICANN section of the public-suffix list, not the whole list: an ending missing from it is treated as a one-label ending, so a root domain under it would be shown as a subdomain. It only changes the wording; verification accepts either record type.

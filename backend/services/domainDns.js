@@ -2,25 +2,9 @@
 // (inspectDns) whose resolver is injected, so tests run with a fake and nothing here ever touches a registrar.
 import net from 'net';
 
-// Second-level suffixes where the registrable domain has three labels (foo.co.uk). Not a full public-suffix list: it only
-// decides which wording to show (root domain vs subdomain); verification accepts a CNAME or A/AAAA records either way.
-const TWO_LEVEL_SUFFIXES = new Set([
-    'co.uk', 'org.uk', 'me.uk', 'ac.uk', 'gov.uk', 'com.au', 'net.au', 'org.au', 'co.nz', 'net.nz', 'org.nz',
-    'co.in', 'net.in', 'org.in', 'co.jp', 'ne.jp', 'or.jp', 'co.kr', 'com.br', 'com.mx', 'com.ar', 'com.co',
-    'co.za', 'com.sg', 'com.hk', 'com.tw', 'com.cn', 'com.tr', 'com.ua', 'co.id', 'co.il', 'com.my', 'com.ph',
-    'com.vn', 'com.pk', 'com.ng', 'com.eg', 'co.ke', 'com.pe', 'com.ve', 'com.sa', 'com.pl', 'co.th',
-]);
-
-/** Registrable domain (best effort) and whether the name is that root domain itself. */
-export function splitDomain(domain) {
-    const labels = String(domain || '').toLowerCase().split('.').filter(Boolean);
-    const lastTwo = labels.slice(-2).join('.');
-    const keep = TWO_LEVEL_SUFFIXES.has(lastTwo) ? 3 : 2;
-    const apex = labels.slice(-keep).join('.');
-    const isApex = labels.length <= keep;
-    const host = isApex ? '@' : labels.slice(0, labels.length - keep).join('.');
-    return { apex, isApex, host };
-}
+// Root domain vs subdomain (public-suffix aware) lives in one module shared with the web app.
+import { splitDomain } from './domainSuffix.mjs';
+export { splitDomain };
 
 // Cloudflare's published proxy ranges. An A/AAAA answer inside them means the record is "proxied" (orange cloud), which hides
 // the real target from us and from the certificate authority.
