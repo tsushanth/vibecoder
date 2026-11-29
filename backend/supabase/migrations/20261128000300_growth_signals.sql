@@ -63,6 +63,16 @@ revoke all on table public.vibebuild_internal_accounts from anon, authenticated;
 -- first_project, second_project and first_build_success happen once per person: a second insert fails and the API treats that as
 -- "already recorded". Duplicates written before this index existed (the backend deployed first) are removed first, keeping the
 -- earliest row of each (person, event); it touches only these three event names.
+do $$
+declare dupes bigint;
+begin
+    select count(*) into dupes
+      from public.app_events e
+      join public.app_events k on k.event = e.event and k.user_id = e.user_id and (k.created_at, k.id) < (e.created_at, e.id)
+     where e.event in ('first_project', 'second_project', 'first_build_success');
+    raise notice 'growth_signals: removing % duplicate milestone row(s) (first_project / second_project / first_build_success only)', dupes;
+end $$;
+
 delete from public.app_events e
  using public.app_events k
  where e.event in ('first_project', 'second_project', 'first_build_success')

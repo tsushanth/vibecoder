@@ -1,5 +1,4 @@
-// Which accounts are ours (owner, staff, test labs), so growth numbers can leave them out. About a third of projects were ours
-// before this existed.
+// Which accounts are ours (owner, staff, test labs), so growth numbers can leave them out (without this, our own test projects inflate every count).
 //
 // Nothing about who is internal is written in the code. The list comes from two places that are combined:
 //   1. environment variables, comma separated (set on the host, never committed):
