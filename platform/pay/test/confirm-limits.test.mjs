@@ -163,3 +163,14 @@ test('Stripe answering with a different session than the one asked for is a bad 
     assert.equal((await retrieveCheckoutSession({ secretKey: SK, id: ask, fetchImpl: mk(ask) })).ok, true);
     assert.deepEqual(await retrieveCheckoutSession({ secretKey: SK, id: ask, fetchImpl: mk('cs_test_' + 'b'.repeat(30)) }), { ok: false, code: 'stripe_bad_response' });
 });
+
+test('ids this app issued share one confirm counter per app and hour (1200 by default), which another app and the next hour do not share', async () => {
+    const { confirm, checkout, pay, clock } = boot({ limits: { confirmPerAppPerHour: 3 } });
+    const id = await checkout(); pay(id);
+    const st = []; for (let i = 0; i < 5; i++) st.push(await confirm(id, { ip: `4.4.4.${i}` }));
+    assert.deepEqual(st.map((r) => r.status), [200, 200, 200, 429, 429]);
+    assert.equal(st[3].body.error, 'pay_rate_limited_hour'); assert.ok(Number(st[3].headers['retry-after']) > 0);
+    assert.equal((await confirm(rand(1), { ip: '4.4.4.9' })).status, 200, 'an unknown id has a counter of its own');
+    clock.t += 3_600_000;
+    assert.equal((await confirm(id, { ip: '4.4.4.8' })).status, 200);
+});
