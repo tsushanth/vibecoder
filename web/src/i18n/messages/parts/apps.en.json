@@ -40,6 +40,15 @@
       "summary": "Visits: {today} today, {week} in the last 7 days, {total} in total",
       "hint": "Counted since {date}. Bots are left out, and so are your own visits from a browser where you opened the app from here."
     },
+    "kit": {
+      "title": "Share your app",
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied",
+      "whatsapp": "Send on WhatsApp",
+      "visitsCount": "{count, plural, one {Your app has # visit} other {Your app has # visits}}",
+      "visitsDetail": "{today} today, {week} in the last 7 days",
+      "emptyBody": "No one has opened it yet. Send the link to one person and their visit shows up here."
+    },
     "remixes": "{count, plural, one {# remix} other {# remixes}}",
     "notPublished": "Not published",
     "previewAndChange": "Preview and change",

@@ -30,6 +30,10 @@ import { shortAddress, useRelativeTime } from '@/components/project/ProjectCard'
 import { OwnerAppLink } from '@/components/project/OwnerAppLink';
 import { useCreatorVisits } from '@/lib/useCreatorVisits';
 import { ownerHref } from '@/lib/visits';
+import { FirstVisitorKit } from '@/components/project/FirstVisitorKit';
+import { showKit } from '@/lib/visitorKit';
+import { firstThisSession } from '@/lib/clientEvents';
+import { track } from '@/lib/track';
 import type {
   DomainStatusResponse,
   ForkResponse,
@@ -350,6 +354,16 @@ export default function ProjectBuilderPage() {
   const locale = useLocale();
   const visits = useCreatorVisits(isOwner ? user?.id : null, `${publishOpenCount}:${store.project?.publishedUrl ?? ''}`);
 
+  // One project_opened event per tab session for the creator's own app (a usage event: no title, no address).
+  const projectLoaded = store.project?.id === id;
+  useEffect(() => {
+    if (!isOwner || !projectLoaded) return;
+    if (firstThisSession(`vb_opened:${id}`)) {
+      const viaLink = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('vb_via');
+      track('project_opened', { projectId: id, surface: viaLink ? 'email' : 'project_page' });
+    }
+  }, [isOwner, projectLoaded, id]);
+
   // Surface a one-time nudge right after a successful generation finishes,
   // if the project isn't published yet. Most successful builds never get
   // published — the Publish button is small and easy to miss, and nothing
@@ -393,10 +407,13 @@ export default function ProjectBuilderPage() {
     const text = ta('shareText', { url });
     try {
       if (navigator.share) {
+        track('share_clicked', { projectId: id, method: 'system', surface: 'project_page' });
         await navigator.share({ title: store.project?.title, text, url });
         return;
       }
+      track('share_clicked', { projectId: id, method: 'link', surface: 'project_page' });
       await navigator.clipboard.writeText(url);
+      track('link_copied', { surface: 'project_page' });
       setShareNote(ta('addressCopied'));
       setTimeout(() => setShareNote(null), 2500);
     } catch {
@@ -442,6 +459,7 @@ export default function ProjectBuilderPage() {
   const project = store.project;
   const liveUrl = project.publishedUrl;
   const appVisits = isOwner && liveUrl ? visits.apps[id] : undefined;
+  const kitOn = showKit({ isOwner, liveUrl });
   const countedSince = visits.countingSince
     ? new Date(`${visits.countingSince}T00:00:00Z`).toLocaleDateString(locale, { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })
     : null;
@@ -648,7 +666,9 @@ export default function ProjectBuilderPage() {
             )}
           </div>
 
-          {appVisits && (
+          {kitOn && liveUrl && <FirstVisitorKit projectId={id} liveUrl={liveUrl} visits={appVisits} />}
+
+          {appVisits && !kitOn && (
             <div className="mt-3">
               <p className="font-medium text-foreground">{ta('visits.summary', { today: appVisits.today, week: appVisits.last7Days, total: appVisits.total })}</p>
               {countedSince && <p className="mt-0.5 max-w-[62ch] text-xs text-subtle">{ta('visits.hint', { date: countedSince })}</p>}

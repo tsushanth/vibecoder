@@ -5,6 +5,7 @@ import { recordSignupSource } from '../lib/signupSource.js';
 import { removeSites, disableSiteApps, projectSiteSubdomains } from '../lib/siteRemoval.js';
 import { appEvents, buildEvents, sourceFromRequest } from '../lib/appEventsInstance.js';
 import { channelEvents } from '../lib/channelEventsInstance.js';
+import { returnMail } from '../services/returnMailInstance.js';
 import { deleteAccountExternalData } from '../lib/accountCleanup.js';
 import { noteSignup } from '../lib/outreachEventsInstance.js';
 import { costGuard, sendRefusal } from '../lib/costGuard.js';
@@ -61,6 +62,7 @@ router.delete('/account', async (req, res) => {
         // The person's usage events go with the account (best effort: the table may not exist yet, which must never block a deletion).
         await appEvents.deleteForUser(userId);
         await channelEvents.deleteForUser(userId); // chat-channel (Telegram) events, same rule
+        await returnMail.deleteForUser(userId); // return email log and suppression row (best effort, tolerates a missing table)
         // Only remove the login once the data is gone, so a failed attempt can be retried.
         if (failed.length) return res.status(500).json({ error: 'Could not delete all account data. Please try again.', failed });
 

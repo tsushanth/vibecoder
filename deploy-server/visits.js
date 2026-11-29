@@ -40,12 +40,52 @@ export function isOwnerToken(secret, subdomain, token, nowMs = Date.now()) {
 
 export const BEACON_SCRIPT = `<script>(function(){try{if(window.top!==window.self||navigator.webdriver)return;var done=false;function go(){if(done||document.visibilityState!=="visible")return;done=true;if(navigator.sendBeacon)navigator.sendBeacon("${BEACON_PATH}");else fetch("${BEACON_PATH}",{method:"POST",keepalive:true}).catch(function(){})}document.addEventListener("visibilitychange",go);go()}catch(e){}})();</script>`;
 
-export function injectBeacon(html) {
-  const at = html.lastIndexOf("</body>");
-  return at === -1 ? html + BEACON_SCRIPT : html.slice(0, at) + BEACON_SCRIPT + html.slice(at);
+// Second beacon, used only when the visit events are switched on (VISIT_EVENTS_ENABLED): the same script, plus a coarse class of
+// where the visitor came from (the host of document.referrer, mapped to one word; the address itself is never sent or stored).
+export const BEACON_SCRIPT_V2 = `<script>(function(){try{if(window.top!==window.self||navigator.webdriver)return;var done=false;function kind(){try{var r=document.referrer;if(!r)return"none";var h=new URL(r).hostname.toLowerCase();if(h===window.location.hostname.toLowerCase())return"self";if(/(^|\\.)(google|bing|duckduckgo|yahoo|baidu|yandex|ecosia|brave)\\./.test(h)||h==="search.brave.com")return"search";if(/(^|\\.)(facebook|instagram|twitter|linkedin|reddit|tiktok|youtube|pinterest)\\.com$|^(t\\.co|x\\.com|lnkd\\.in|fb\\.me)$/.test(h))return"social";if(/(^|\\.)(whatsapp\\.com|wa\\.me|telegram\\.org|t\\.me|discord\\.com|slack\\.com|signal\\.org|messenger\\.com)$/.test(h))return"messaging";return"other"}catch(e){return"none"}}function go(){if(done||document.visibilityState!=="visible")return;done=true;var p="${BEACON_PATH}?r="+kind();if(navigator.sendBeacon)navigator.sendBeacon(p);else fetch(p,{method:"POST",keepalive:true}).catch(function(){})}document.addEventListener("visibilitychange",go);go()}catch(e){}})();</script>`;
+
+export const REFERRER_KINDS = ["none", "self", "search", "social", "messaging", "other"];
+
+/** The same classification as the second beacon, server side (tests, and a check of what the browser sends). */
+export function referrerKind(referrer, ownHost = "") {
+  try {
+    if (!referrer) return "none";
+    const h = new URL(referrer).hostname.toLowerCase();
+    if (h === String(ownHost).toLowerCase()) return "self";
+    if (/(^|\.)(google|bing|duckduckgo|yahoo|baidu|yandex|ecosia|brave)\./.test(h) || h === "search.brave.com") return "search";
+    if (/(^|\.)(facebook|instagram|twitter|linkedin|reddit|tiktok|youtube|pinterest)\.com$|^(t\.co|x\.com|lnkd\.in|fb\.me)$/.test(h)) return "social";
+    if (/(^|\.)(whatsapp\.com|wa\.me|telegram\.org|t\.me|discord\.com|slack\.com|signal\.org|messenger\.com)$/.test(h)) return "messaging";
+    return "other";
+  } catch { return "none"; }
 }
 
-const hasOwnerCookie = (req) => String(req.headers.cookie || "").split(";").some((c) => c.trim() === `${OWNER_COOKIE}=1`);
+export function injectBeacon(html, script = BEACON_SCRIPT) {
+  const at = html.lastIndexOf("</body>");
+  return at === -1 ? html + script : html.slice(0, at) + script + html.slice(at);
+}
+
+// The owner cookie carries a signed expiry (same key as the link that sets it, a different purpose), so it cannot be typed in by hand.
+// The literal value 1 (set before the cookie was signed) still keeps that browser out of the count, but is never trusted for an owner event.
+export const OWNER_COOKIE_TTL_SECONDS = 365 * 24 * 60 * 60; // a year, like the old cookie, so a gap or a rollback does not turn creators into visitors
+const cookieMac = (secret, subdomain, expiresAt) => createHmac("sha256", secret).update(`vb-own-cookie:v1:${subdomain}:${expiresAt}`).digest("base64url").slice(0, 32);
+export function ownerCookieValue(secret, subdomain, nowMs = Date.now()) {
+  const exp = Math.floor(nowMs / 1000) + OWNER_COOKIE_TTL_SECONDS;
+  return `${exp}.${cookieMac(secret, subdomain, exp)}`;
+}
+/** "signed" (valid, unexpired, for this app), "legacy" (the old literal cookie) or null. Anything else is treated as no cookie. */
+function ownerCookieKind(req, secret, subdomain, nowMs) {
+  for (const part of String(req.headers.cookie || "").split(";")) {
+    const c = part.trim();
+    if (!c.startsWith(`${OWNER_COOKIE}=`)) continue;
+    const value = c.slice(OWNER_COOKIE.length + 1);
+    if (value === "1") return "legacy";
+    const m = /^(\d{1,12})\.([A-Za-z0-9_-]{32})$/.exec(value);
+    if (!secret || !m || Number(m[1]) * 1000 < nowMs) continue;
+    const given = Buffer.from(m[2]); const want = Buffer.from(cookieMac(secret, subdomain, m[1]));
+    if (given.length === want.length && timingSafeEqual(given, want)) return "signed";
+  }
+  return null;
+}
 
 // Behind the custom-domain proxy the connection comes from the proxy, which says who the visitor is.
 function addressOf(req) {
@@ -55,13 +95,14 @@ function addressOf(req) {
 }
 
 /**
- * @param {{ record: (subdomain: string) => Promise<{ error?: any }>, secret: string, onResult?: (error: any) => void, now?: () => number, maxKeys?: number }} deps
+ * @param {{ record: (subdomain: string) => Promise<{ error?: any }>, secret: string, onResult?: (error: any) => void, onEvent?: ((e: { subdomain: string, isOwner: boolean, referrerKind: string }) => void) | null, now?: () => number, maxKeys?: number }} deps
  */
-export function createVisitCounter({ record, secret, onResult = () => {}, now = () => Date.now(), maxKeys = 50_000 }) {
+export function createVisitCounter({ record, secret, onResult = () => {}, onEvent = null, signedOwnerCookie = () => process.env.VISIT_EVENTS_ENABLED === "true", now = () => Date.now(), maxKeys = 50_000 }) {
   let key = randomBytes(32);
   let keyDay = Math.floor(now() / DAY_MS);
   const recent = new Map(); // digest(address, user agent, app) -> time last counted
   const perAddress = new Map(); // digest(address, app) -> visits counted today
+  const ownerPerAddress = new Map(); // digest(address, app) -> owner events written today (a separate quota, so a creator cannot use up the visitors')
 
   const digest = (...parts) => createHmac("sha256", key).update(parts.join("\n")).digest("base64");
   const keep = (map, k, v) => { map.delete(k); map.set(k, v); while (map.size > maxKeys) map.delete(map.keys().next().value); };
@@ -72,7 +113,9 @@ export function createVisitCounter({ record, secret, onResult = () => {}, now = 
     const query = new URLSearchParams(rest.join("?"));
     if (!query.has(OWNER_PARAM)) return false;
     if (isOwnerToken(secret, subdomain, query.get(OWNER_PARAM), now())) {
-      res.setHeader("Set-Cookie", `${OWNER_COOKIE}=1; Path=/; Max-Age=31536000; Secure; HttpOnly; SameSite=Lax`);
+      // The signed value is only issued while the visit events are on; until then the cookie is exactly what it always was.
+      const value = signedOwnerCookie() ? ownerCookieValue(secret, subdomain, now()) : "1";
+      res.setHeader("Set-Cookie", `${OWNER_COOKIE}=${value}; Path=/; Max-Age=${OWNER_COOKIE_TTL_SECONDS}; Secure; HttpOnly; SameSite=Lax`);
     }
     query.delete(OWNER_PARAM);
     // Always a path on this host: leading slashes and backslashes would otherwise name another site.
@@ -83,30 +126,46 @@ export function createVisitCounter({ record, secret, onResult = () => {}, now = 
     return true;
   }
 
-  /** Whether this beacon request is a visit to count. Marks it as counted. */
-  function shouldCount(req, subdomain, host) {
+  /** 'visit' (count it), 'owner' (the creator's own browser: not counted, reported once per 30 minutes) or null. Marks it as seen. */
+  function classify(req, subdomain, host) {
     const h = req.headers;
     // The page's own script, from the page's own address.
     let origin;
-    try { origin = new URL(h.origin).hostname.toLowerCase(); } catch { return false; }
-    if (origin !== host) return false;
-    if (h["sec-fetch-site"] && h["sec-fetch-site"] !== "same-origin") return false;
+    try { origin = new URL(h.origin).hostname.toLowerCase(); } catch { return null; }
+    if (origin !== host) return null;
+    if (h["sec-fetch-site"] && h["sec-fetch-site"] !== "same-origin") return null;
     const ua = h["user-agent"];
-    if (isBotUserAgent(ua) || /VibeBuildApp/.test(ua) || h["x-requested-with"] === APP_PACKAGE) return false;
-    if (hasOwnerCookie(req)) return false;
-
+    if (isBotUserAgent(ua) || /VibeBuildApp/.test(ua) || h["x-requested-with"] === APP_PACKAGE) return null;
     const t = now();
     const day = Math.floor(t / DAY_MS);
-    if (day !== keyDay) { keyDay = day; key = randomBytes(32); recent.clear(); perAddress.clear(); }
+    if (day !== keyDay) { keyDay = day; key = randomBytes(32); recent.clear(); perAddress.clear(); ownerPerAddress.clear(); }
     const address = addressOf(req);
-    const visitor = digest(address, ua, subdomain);
-    if (t - (recent.get(visitor) ?? -Infinity) < REPEAT_MS) return false;
+    const cookie = ownerCookieKind(req, secret, subdomain, t);
+    if (cookie === "legacy") return null; // out of the count, but nothing is written on the strength of an unsigned cookie
     const from = digest(address, subdomain);
+    if (cookie === "signed") {
+      const owned = ownerPerAddress.get(from) || 0;
+      if (owned >= PER_ADDRESS_PER_DAY) return null; // the daily cap per address applies to owner beacons too, on their own quota
+      const owner = digest("owner", address, ua, subdomain);
+      if (t - (recent.get(owner) ?? -Infinity) < REPEAT_MS) return null;
+      keep(recent, owner, t);
+      keep(ownerPerAddress, from, owned + 1);
+      return "owner";
+    }
     const count = perAddress.get(from) || 0;
-    if (count >= PER_ADDRESS_PER_DAY) return false;
+    if (count >= PER_ADDRESS_PER_DAY) return null;
+    const visitor = digest(address, ua, subdomain);
+    if (t - (recent.get(visitor) ?? -Infinity) < REPEAT_MS) return null;
     keep(recent, visitor, t);
     keep(perAddress, from, count + 1);
-    return true;
+    return "visit";
+  }
+
+  function referrerFromRequest(req) {
+    try {
+      const r = new URL(String(req.originalUrl || req.url || ""), "http://x").searchParams.get("r");
+      return REFERRER_KINDS.includes(r) ? r : "none";
+    } catch { return "none"; }
   }
 
   /** Always answers 204: a visitor's page never sees whether it was counted, or a failure. */
@@ -114,13 +173,20 @@ export function createVisitCounter({ record, secret, onResult = () => {}, now = 
     res.setHeader("Cache-Control", "no-store");
     res.status(204).end();
     try {
-      if (!subdomain || !shouldCount(req, subdomain, host)) return Promise.resolve();
+      const kind = subdomain ? classify(req, subdomain, host) : null;
+      if (!kind) return Promise.resolve();
+      if (onEvent) {
+        try { onEvent({ subdomain, isOwner: kind === "owner", referrerKind: referrerFromRequest(req) }); } catch { /* an event must never affect the page or the count */ }
+      }
+      if (kind === "owner") return Promise.resolve();
       return Promise.resolve(record(subdomain)).then((r) => onResult(r?.error || null), (e) => onResult(e));
     } catch (e) {
       onResult(e);
       return Promise.resolve();
     }
   }
+
+  const shouldCount = (req, subdomain, host) => classify(req, subdomain, host) === "visit";
 
   return { handleOwnerLink, handleBeacon, shouldCount };
 }

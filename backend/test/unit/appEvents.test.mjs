@@ -134,7 +134,7 @@ test('buildEvents: duration from the recorded start, plan_step_skipped from a re
     assert.equal(out[0][1].props.plan_step_skipped, false); assert.equal(out[1][1].props.plan_step_skipped, true);
     assert.equal(out[0][1].props.prompt_length_bucket, '100_249'); assert.ok(!JSON.stringify(out).includes('xxxx'));
     t += 61_000; await be.buildReady('p1', { source: 'web' });
-    assert.deepEqual(out[2], ['build_ready', { userId: 'u1', props: { duration_ms: 61000, build_kind: 'new', source: 'web', error_code: undefined, status: undefined } }]);
+    assert.deepEqual(out[2], ['build_ready', { userId: 'u1', props: { project_id: 'p1', duration_ms: 61000, build_kind: 'new', source: 'web', error_code: undefined, status: undefined } }]);
     await be.buildReady('p1', { source: 'web' }); // start entry already consumed: falls back to the project row lookup (none here)
     t += 1000; await be.buildFailed('p2', { code: 'NO_RESULT' });
     assert.equal(out.find((o) => o[0] === 'build_failed' && o[1].userId === 'u2').at(1).props.source, 'android');

@@ -60,8 +60,8 @@ function makeDns({ cname = [], a = [], aaaa = [], txt = [] } = {}) {
     };
 }
 
-const svc = ({ db = makeDb({ deployments: [{ ...DEP }] }), dns = makeDns(), fly = makeFly(), env = {}, now } = {}) =>
-    ({ db, fly, ...createDomainService({ supabase: db, dns, fetchFn: fly.fetchFn, now, env: { FLY_API_TOKEN: 'FlyV1 fm2_test', ...env } }) });
+const svc = ({ db = makeDb({ deployments: [{ ...DEP }] }), dns = makeDns(), fly = makeFly(), env = {}, now, emit } = {}) =>
+    ({ db, fly, ...createDomainService({ supabase: db, dns, fetchFn: fly.fetchFn, now, ...(emit && { emit }), env: { FLY_API_TOKEN: 'FlyV1 fm2_test', ...env } }) });
 
 // ---- pure helpers ----------------------------------------------------------
 
@@ -243,6 +243,15 @@ test('verify: certificate issued -> active, and the domain enters the deploy-ser
     assert.equal(r.status, 'active');
     assert.equal(row().verification_status, 'active');
     assert.deepEqual(await s.getActiveDomainMap(), [{ domain: 'www.example.com', subdomain: 'my-app' }]);
+});
+
+test('verify: custom_domain_verified is recorded once, on the change to active, not on later checks or while pending', async () => {
+    const seen = [];
+    const { s } = await withDomain({ dns: makeDns({ cname: ['my-app.vibebuild.cc.'] }), fly: makeFly(ISSUED), emit: (e, o) => seen.push([e, o]) });
+    await s.verifyDomain('dep-1', 'u1'); await s.verifyDomain('dep-1', 'u1');
+    assert.deepEqual(seen, [['custom_domain_verified', { userId: 'u1', props: {} }]]);
+    const none = []; const p = await withDomain({ fly: makeFly(PENDING), emit: (e) => none.push(e) });
+    await p.s.verifyDomain('dep-1', 'u1'); assert.deepEqual(none, []);
 });
 
 test('verify: apex domain via A record works', async () => {

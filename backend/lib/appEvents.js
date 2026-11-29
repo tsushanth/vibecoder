@@ -38,6 +38,24 @@ export const EVENTS = Object.freeze([
     'push_token_registered',
     'push_result',
     'push_opened',
+    // Return loop (docs/analytics.md, "Return loop events"). Client actions arrive through POST /api/events/client; the rest are
+    // written by the server. None of them carries free text: ids, closed lists and bounded numbers only.
+    'project_opened',        // a creator opened one of their apps (props.project_id, surface)
+    'share_clicked',         // a share action on a published app (method, surface, project_id)
+    'link_copied',           // the live address was copied (project_id, surface)
+    'visitor_kit_shown',     // the first-visitor kit was on screen (project_id, visits_bucket)
+    'door_shown',            // a button for a feature that is not built yet was on screen (door, surface)
+    'door_clicked',          // ... and was tapped
+    'apk_export_started',    // Android export of an app (project_id)
+    'apk_export_ready',
+    'apk_export_failed',
+    'app_visit',             // a person loaded a published app (is_owner, referrer_kind, project_id); written by the deploy server
+    'custom_domain_add_clicked',
+    'custom_domain_verified',
+    'tracked_link_clicked',  // a signed one-way update link was followed (campaign, channel); user_id comes from the signed link
+    'return_mail_sent',      // one update email was accepted by the mail provider (campaign)
+    'return_mail_unsubscribed',
+    'return_mail_suppressed', // bounce or complaint reported by the mail provider (mail_reason)
 ]);
 const EVENT_SET = new Set(EVENTS);
 
@@ -63,6 +81,18 @@ export const ERROR_CODES = Object.freeze([
     'TIMEOUT', 'WORKER_HTTP', 'SAVE_FAILED',
 ]);
 
+// Return loop closed lists.
+export const SHARE_METHODS = Object.freeze(['link', 'qr', 'system', 'whatsapp']);
+export const DOORS = Object.freeze(['domain', 'play_listing', 'database_login', 'payments', 'whatsapp_notify', 'client_folder', 'apk_export']);
+export const PROJECT_SURFACES = Object.freeze(['home_list', 'project_page', 'visitor_kit', 'publish_dialog', 'email', 'direct_link']);
+export const REFERRER_KINDS = Object.freeze(['none', 'search', 'social', 'messaging', 'other', 'self']);
+export const VISITS_BUCKETS = Object.freeze(['zero', '1_9', '10plus']);
+export const AGE_BUCKETS = Object.freeze(['same_day', 'd1_3', 'd4plus']);
+// Tracked one-way updates. A campaign is a code constant, never a caller-supplied string, so nothing free-form is stored.
+export const RETURN_CAMPAIGNS = Object.freeze(['lapsed_visits', 'lapsed_edit']);
+export const RETURN_CHANNELS = Object.freeze(['email', 'push', 'telegram']);
+export const MAIL_REASONS = Object.freeze(['bounced', 'complained', 'unsubscribed']);
+
 export const PUSH_KINDS = Object.freeze(['build_ready', 'build_failed', 'other']);
 export const PUSH_OUTCOMES = Object.freeze(['sent', 'failed', 'unregistered', 'not_configured', 'no_token']);
 
@@ -75,6 +105,7 @@ const intIn = (lo, hi) => (v) => {
 const bool = (v) => (typeof v === 'boolean' ? v : undefined);
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // One validator per allowed prop key. A key that is not here is dropped; a value that fails its validator is dropped.
 const PROP_VALIDATORS = Object.freeze({
     duration_ms: (v) => { const n = intIn(0, Number.MAX_SAFE_INTEGER)(v); return n === undefined ? undefined : Math.min(n, DAY_MS); }, // clamped: a stuck build is "at least a day", not a bad row
@@ -90,11 +121,23 @@ const PROP_VALIDATORS = Object.freeze({
     mode: oneOf(GUARD_MODES),
     count: intIn(1, 1_000_000),
     choice: oneOf(SURVEY_CHOICES),
-    surface: oneOf(PROMO_SURFACES),
+    surface: oneOf([...PROMO_SURFACES, ...PROJECT_SURFACES]),
     push_kind: oneOf(PUSH_KINDS),
     push_outcome: oneOf(PUSH_OUTCOMES),
     notifications_enabled: bool,
     app_version: (v) => (typeof v === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v) ? v : undefined),
+    project_id: (v) => (typeof v === 'string' && UUID.test(v) ? v.toLowerCase() : undefined),
+    method: oneOf(SHARE_METHODS),
+    door: oneOf(DOORS),
+    is_owner: bool,
+    referrer_kind: oneOf(REFERRER_KINDS),
+    visits_bucket: oneOf(VISITS_BUCKETS),
+    age_bucket: oneOf(AGE_BUCKETS),
+    republish: bool,
+    campaign: oneOf(RETURN_CAMPAIGNS),
+    channel: oneOf(RETURN_CHANNELS),
+    returned_via: oneOf(RETURN_CAMPAIGNS), // on app_open: which tracked update brought the person back
+    mail_reason: oneOf(MAIL_REASONS),
     lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2}|zh-(?:TW|HK))$/.test(v) ? v : undefined), // the UI language the person saw, two letters
 });
 export const PROP_KEYS = Object.freeze(Object.keys(PROP_VALIDATORS));
@@ -110,6 +153,15 @@ export function promptLengthBucket(length) {
     if (length < 250) return '100_249';
     if (length < 800) return '250_799';
     return '800plus';
+}
+
+/** Coarse age of a project at publish time: the same day, 1 to 3 days, or older. Only the bucket is stored. */
+export function projectAgeBucket(createdAt, nowMs = Date.now()) {
+    const t = Date.parse(createdAt);
+    if (!Number.isFinite(t)) return undefined;
+    const days = (nowMs - t) / DAY_MS;
+    if (days < 1) return 'same_day';
+    return days < 4 ? 'd1_3' : 'd4plus';
 }
 
 /** Which client made the request: web, android, ios or api (anything else). */
@@ -159,8 +211,9 @@ const MISSING_TABLE = (error) => error && (error.code === '42P01' || error.code 
 /**
  * @param {{ getClient: () => any, timeoutMs?: number, maxInFlight?: number, backoffMs?: number, enabled?: () => boolean, log?: Console }} deps
  */
-export function createAppEvents({ getClient, timeoutMs = 2000, maxInFlight = 50, backoffMs = 60_000, enabled = () => true, log = console } = {}) {
+export function createAppEvents({ getClient, timeoutMs = 2000, maxInFlight = 50, maxClientInFlight = 10, backoffMs = 60_000, enabled = () => true, log = console } = {}) {
     let inFlight = 0;
+    let clientInFlight = 0; // events reported by the apps (opts.pool = 'client') have their own small pool, so a burst of them cannot crowd out build events
     let backoffUntil = 0;
     let warnedMissing = false;
     let warnedError = false;
@@ -207,10 +260,11 @@ export function createAppEvents({ getClient, timeoutMs = 2000, maxInFlight = 50,
     /** Fire and forget: returns immediately, never throws, never waits for the database. */
     function emit(event, opts) {
         try {
-            if (inFlight >= maxInFlight) return;
+            const fromClient = opts?.pool === 'client';
+            if (fromClient ? clientInFlight >= maxClientInFlight : inFlight >= maxInFlight) return;
             if (!EVENT_SET.has(event) || !enabled()) return;
-            inFlight++;
-            record(event, opts).catch(() => {}).finally(() => { inFlight--; });
+            if (fromClient) clientInFlight++; else inFlight++;
+            record(event, opts).catch(() => {}).finally(() => { if (fromClient) clientInFlight--; else inFlight--; });
         } catch { /* an event must never break the request that produced it */ }
     }
 

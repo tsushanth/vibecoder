@@ -4,6 +4,7 @@ import net from 'net';
 import { supabase as defaultSupabase } from '../config/database.js';
 import { createProxyAdmin } from './proxyAdmin.js';
 import { syncCustomDomain } from './appRegistry.js';
+import { appEvents } from '../lib/appEventsInstance.js';
 
 const FLY_API_BASE = 'https://api.machines.dev/v1';
 const STALE_CLAIM_MS = 60 * 60 * 1000; // an unverified claim older than this can be taken over
@@ -75,6 +76,7 @@ export function createDomainService({
     fetchFn = (...args) => fetch(...args),
     env = process.env,
     now = () => Date.now(),
+    emit = appEvents.emit, // usage events (custom_domain_verified)
     onDomainChange = null, // async ({ subdomain, domain|null }): tells the platform proxy which custom domain an app has
 } = {}) {
     const BASE_DOMAIN = env.BASE_DOMAIN || 'vibebuild.cc';
@@ -279,6 +281,7 @@ export function createDomainService({
 
         if (isCertReady(cert, now())) {
             await touch({ verification_status: 'active', ssl_certificate_id: record.domain, updated_at: new Date(now()).toISOString() });
+            emit('custom_domain_verified', { userId, props: {} }); // once: a domain that is already active returns above
             await announce({ subdomain: record.deployments?.subdomain, domain: record.domain });
             return { status: 'active', domain: record.domain, message: 'Domain verified and certificate issued' };
         }

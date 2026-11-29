@@ -29,6 +29,7 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
             const t = now();
             if (projectId) { prune(starts, START_TTL_MS, t); starts.set(projectId, { at: t, userId: userId || null, kind, source }); }
             emit('build_started', { userId, props: {
+                project_id: projectId, // dropped by the validator unless it is a uuid
                 source, build_kind: kind,
                 prompt_length_bucket: promptLengthBucket(typeof prompt === 'string' ? prompt.length : NaN),
                 plan_step_skipped: kind === 'new' ? planSkipped(userId, t) : undefined,
@@ -74,6 +75,7 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
                 const s = known.get(id) || looked.get(id) || {};
                 const who = s.userId || userId || null;
                 emit(event, { userId: who, props: {
+                    project_id: id,
                     duration_ms: Number.isFinite(s.at) ? t - s.at : undefined,
                     build_kind: s.kind,
                     source: s.source || source,

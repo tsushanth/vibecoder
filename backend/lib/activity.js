@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto';
 import { verifiedUserId } from './verifiedUser.js';
 import { appEvents, channelFromRequest } from './appEventsInstance.js';
+import { RETURN_CAMPAIGNS } from './appEvents.js';
 
 // Requests that are not a person opening the product: health and status polls, machine callbacks and webhooks, generated apps'
 // own traffic, the token upload (the app can be woken in the background to send it) and account deletion.
@@ -47,7 +48,9 @@ export function createActivityRecorder({ verify = verifiedUserId, record = appEv
             const userId = await verify(req);
             if (userId !== claimed) { keep(refused, digest, now() + RETRY_AFTER_MS, maxKeys); return; }
             const version = req.headers?.['x-app-version'];
-            const r = await record('app_open', { userId, props: { source: channelFromRequest(req), ...(version && { app_version: version }) } });
+            // x-vb-via: the tracked update (RETURN_CAMPAIGNS) this visit followed; the web app sends it after a tracked link. Anything else is dropped.
+            const via = req.headers?.['x-vb-via'];
+            const r = await record('app_open', { userId, props: { source: channelFromRequest(req), ...(version && { app_version: version }), ...(RETURN_CAMPAIGNS.includes(via) && { returned_via: via }) } });
             if (r?.ok || r?.reason === 'duplicate') keep(counted, key, true, maxKeys);
         } catch { /* counting must never affect a request */ } finally {
             if (key) pending.delete(key);

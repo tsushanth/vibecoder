@@ -590,7 +590,7 @@ test('every covered route puts the address window before the sign-in lookup (jun
     process.env.GENERATE_AUTH_MODE = 'enforce'; process.env.COST_IP_LOOKUP_PER_HOUR = '10';
     const h = (i) => ({ 'x-forwarded-for': '203.0.113.250', authorization: `Bearer junk-${i}` });
     for (const [path, body] of [['/p-ok/tweak', { userId: 'u', tweakDescription: 'x' }], ['/p-fail/retry', { userId: 'u' }], ['/p-ok/export-apk', { userId: 'u' }], ['/p-ok/fork', { userId: 'u' }], ['/p-ok/revert/abcdef1', { userId: 'u' }], ['/save', { title: 't', bundle: 'QQ==', creatorId: 'u' }]]) {
-        getUserCalls = 0; costGuard.reset();
+        getUserCalls = 0; costGuard.reset(); _clearAuthCache(); // a refused token is remembered for 10 s, so each route starts with an empty memory
         for (let i = 0; i < 25; i++) await post(path, body, h(i));
         assert.equal(getUserCalls, 10, path);
     }

@@ -53,7 +53,7 @@ test("one address cannot add more than 30 visits a day to one app", async () => 
   assert.equal(s.saved.length, 31);
 });
 
-test("the creator's signed link sets a host-only cookie, redirects to the clean address, and is then not counted", async () => {
+test("the creator's signed link sets a host-only cookie, redirects to the clean address, and is then not counted (the old cookie value while the visit events are off)", async () => {
   const s = setup();
   const exp = Math.floor(s.time() / 1000) + 3600;
   const token = `${exp}.${ownerMac(SECRET, "my-app", exp)}`;
@@ -61,10 +61,26 @@ test("the creator's signed link sets a host-only cookie, redirects to the clean 
   assert.equal(s.c.handleOwnerLink({ originalUrl: `/play?level=2&vb_own=${token}`, headers: {} }, res, "my-app"), true);
   assert.equal(res.code, 302);
   assert.equal(res.location, "/play?level=2");
-  assert.match(res.headers["Set-Cookie"], /^__Host-vb_own=1; Path=\/; Max-Age=\d+; Secure; HttpOnly; SameSite=Lax$/);
+  assert.equal(res.headers["Set-Cookie"], "__Host-vb_own=1; Path=/; Max-Age=31536000; Secure; HttpOnly; SameSite=Lax", "byte-identical to before while the flag is off");
   await s.hit({ cookie: `a=b; ${OWNER_COOKIE}=1` });
   assert.deepEqual(s.saved, []);
   assert.equal(s.c.handleOwnerLink({ originalUrl: "/", headers: {} }, response(), "my-app"), false);
+});
+
+test("with the visit events on, the same link sets a signed cookie that lasts a year like the old one, and that browser is not counted", async () => {
+  const s = setup({ signedOwnerCookie: () => true });
+  const exp = Math.floor(s.time() / 1000) + 3600;
+  const res = response();
+  s.c.handleOwnerLink({ originalUrl: `/?vb_own=${exp}.${ownerMac(SECRET, "my-app", exp)}`, headers: {} }, res, "my-app");
+  assert.match(res.headers["Set-Cookie"], /^__Host-vb_own=\d+\.[A-Za-z0-9_-]{32}; Path=\/; Max-Age=31536000; Secure; HttpOnly; SameSite=Lax$/);
+  const value = /__Host-vb_own=([^;]+)/.exec(res.headers["Set-Cookie"])[1];
+  await s.hit({ cookie: `${OWNER_COOKIE}=${value}` });
+  assert.deepEqual(s.saved, []);
+  s.forward(364 * 24 * 3600_000);
+  await s.hit({ cookie: `${OWNER_COOKIE}=${value}`, "fly-client-ip": "203.0.113.51" });
+  assert.deepEqual(s.saved, [], "still the creator's browser after 364 days");
+  await s.hit({ cookie: `${OWNER_COOKIE}=1`, "fly-client-ip": "203.0.113.50" });
+  assert.deepEqual(s.saved, [], "the old literal cookie still keeps a browser out of the count");
 });
 
 test("a wrong, expired or borrowed signature sets nothing, and the redirect cannot leave the site", () => {

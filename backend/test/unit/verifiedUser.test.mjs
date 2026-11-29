@@ -65,7 +65,7 @@ test('audience and issuer: a token issued for another audience or another projec
     assert.deepEqual(tokenClaims(t).aud, 'authenticated'); assert.equal(tokenClaims('not-a-jwt'), null);
 });
 
-test('the default client caches a valid token briefly; failures are never cached', async () => {
+test('the default client caches a valid token briefly (a refused one has its own test below)', async () => {
     const { supabase } = await import('../../config/database.js');
     _clearAuthCache();
     let calls = 0; const orig = supabase.auth.getUser;
@@ -74,6 +74,21 @@ test('the default client caches a valid token briefly; failures are never cached
         for (let i = 0; i < 4; i++) assert.equal((await lookupUser(req('Bearer good-token'))).state, 'ok');
         assert.equal(calls, 1);
         for (let i = 0; i < 3; i++) assert.equal((await lookupUser(req('Bearer bad-token'))).state, 'invalid');
-        assert.equal(calls, 4);
+        assert.equal(calls, 2);
+    } finally { supabase.auth.getUser = orig; _clearAuthCache(); }
+});
+
+test('the default client remembers a refused token for a few seconds (junk tokens cost one lookup), but never a failed lookup', async () => {
+    const { supabase } = await import('../../config/database.js');
+    _clearAuthCache();
+    let calls = 0; const orig = supabase.auth.getUser;
+    let mode = 'refuse';
+    supabase.auth.getUser = async () => { calls++; return mode === 'refuse' ? { data: { user: null }, error: { status: 401 } } : mode === 'down' ? { data: { user: null }, error: { status: 503 } } : { data: { user: { id: 'u1' } }, error: null }; };
+    try {
+        for (let i = 0; i < 5; i++) assert.equal((await lookupUser(req('Bearer junk-token'))).state, 'invalid');
+        assert.equal(calls, 1);
+        _clearAuthCache(); calls = 0; mode = 'down';
+        for (let i = 0; i < 3; i++) assert.equal((await lookupUser(req('Bearer slow-token'))).state, 'unavailable');
+        assert.equal(calls, 3, 'an outage is not remembered');
     } finally { supabase.auth.getUser = orig; _clearAuthCache(); }
 });

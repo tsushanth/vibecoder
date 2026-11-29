@@ -75,8 +75,9 @@ test('generate (web stream) -> build_started then build_ready with a duration; n
     await until(() => of('build_ready').length && of('push_result').length);
     assert.deepEqual(names(), ['build_started', 'build_ready', 'push_result']);
     assert.deepEqual(of('push_result')[0].props, { push_kind: 'build_ready', push_outcome: 'no_token' });
-    assert.deepEqual(of('build_started')[0], { user_id: USER, anon_id: null, event: 'build_started', props: { source: 'web', build_kind: 'new', prompt_length_bucket: '40_99', plan_step_skipped: true } });
-    const ready = of('build_ready')[0]; assert.equal(ready.user_id, USER); assert.equal(ready.props.source, 'web'); assert.ok(ready.props.duration_ms >= 0 && ready.props.duration_ms < 10_000);
+    const pid = of('build_started')[0].props.project_id; assert.match(pid, /^[0-9a-f-]{36}$/);
+    assert.deepEqual(of('build_started')[0], { user_id: USER, anon_id: null, event: 'build_started', props: { project_id: pid, source: 'web', build_kind: 'new', prompt_length_bucket: '40_99', plan_step_skipped: true } });
+    const ready = of('build_ready')[0]; assert.equal(ready.props.project_id, pid); assert.equal(ready.user_id, USER); assert.equal(ready.props.source, 'web'); assert.ok(ready.props.duration_ms >= 0 && ready.props.duration_ms < 10_000);
     nothingPrivate();
 });
 
@@ -155,7 +156,7 @@ test('retry -> build_started (retry kind) and the failure afterwards', async () 
 test('tweak: started then ready / failed, with duration and codes only', async () => {
     worker = (u) => (u.pathname === '/tweak' ? sse({ type: 'result', bundle: 'QUJD', commitSha: 'abc' }) : new Response('{"repoName":"repo-1"}', { status: 200 }));
     await (await call('POST', `/api/projects/${PID}/tweak`, { userId: USER, tweakDescription: SECRET })).text(); await until(() => of('tweak_ready').length);
-    assert.deepEqual(names(), ['tweak_started', 'tweak_ready']); assert.equal(of('tweak_started')[0].props.prompt_length_bucket, '40_99'); assert.ok(of('tweak_ready')[0].props.duration_ms >= 0); nothingPrivate();
+    assert.deepEqual(names(), ['tweak_started', 'tweak_ready']); assert.equal(of('tweak_started')[0].props.project_id, PID); assert.equal(of('tweak_ready')[0].props.project_id, PID); assert.equal(of('tweak_started')[0].props.prompt_length_bucket, '40_99'); assert.ok(of('tweak_ready')[0].props.duration_ms >= 0); nothingPrivate();
     events = []; worker = (u) => (u.pathname === '/tweak' ? sse({ type: 'error', error: SECRET }) : new Response('{}', { status: 200 }));
     await (await call('POST', `/api/projects/${PID}/tweak`, { userId: USER, tweakDescription: SECRET })).text(); await until(() => of('tweak_failed').length);
     assert.deepEqual(names(), ['tweak_started', 'tweak_failed']); assert.equal(of('tweak_failed')[0].props.error_code, 'WORKER_ERROR'); nothingPrivate();
@@ -164,14 +165,23 @@ test('tweak: started then ready / failed, with duration and codes only', async (
     assert.deepEqual(of('tweak_failed')[0].props.error_code, 'WORKER_HTTP'); assert.equal(of('tweak_failed')[0].props.status, 500); assert.equal(of('tweak_failed').length, 1);
 });
 
-test('project delete, unpublish and publish are recorded; the project id and name are not', async () => {
+test('project delete, unpublish and publish are recorded; the app name and address are not (the project id is, as an id)', async () => {
     const dr = await call('DELETE', `/api/projects/${PID}`, { userId: USER }); assert.equal(dr.status, 200); await until(() => of('project_deleted').length);
     assert.deepEqual(of('project_deleted')[0], { user_id: USER, anon_id: null, event: 'project_deleted', props: { source: 'web' } });
     events = []; await call('DELETE', `/api/deploy/${PID}/deploy`, { userId: USER }); await until(() => of('unpublish').length);
-    assert.equal(of('unpublish').length, 1); assert.deepEqual(of('unpublish')[0].props, { source: 'web' });
+    assert.equal(of('unpublish').length, 1); assert.deepEqual(of('unpublish')[0].props, { source: 'web', project_id: PID });
     events = []; worker = () => new Response('{"bundle":"QUJD"}', { status: 200 });
     const r = await call('POST', `/api/deploy/${PID}/deploy`, { userId: USER, subdomain: 'my-diary-secretuser' }); assert.equal(r.status, 200); await until(() => of('publish').length);
-    assert.equal(of('publish').length, 1); assert.deepEqual(of('publish')[0].props, { source: 'web' }); nothingPrivate(); assert.ok(!JSON.stringify(events).includes('my-diary'));
+    assert.equal(of('publish').length, 1); assert.deepEqual(of('publish')[0].props, { source: 'web', project_id: PID, republish: false }); nothingPrivate(); assert.ok(!JSON.stringify(events).includes('my-diary'));
+});
+
+test('export-apk: started then ready (or failed), with no project id and nothing else about the app', async () => {
+    worker = (u) => (u.pathname === '/build-apk' ? new Response(JSON.stringify({ success: true, apk: 'QUJD', apkSize: 3, buildTime: 1 }), { status: 200 }) : new Response('{}', { status: 200 }));
+    const r = await call('POST', `/api/projects/${PID}/export-apk`, { userId: USER, bundle: 'QUJD' }); assert.equal(r.status, 200); await until(() => of('apk_export_ready').length);
+    assert.deepEqual(names(), ['apk_export_started', 'apk_export_ready']); assert.deepEqual(of('apk_export_started')[0].props, { source: 'web' }, 'no project id: the count of creators who export is what the question needs'); nothingPrivate();
+    events = []; worker = () => new Response('{"error":"gradle said no"}', { status: 500 });
+    const f = await call('POST', `/api/projects/${PID}/export-apk`, { userId: USER, bundle: 'QUJD' }); assert.equal(f.status, 500); await until(() => of('apk_export_failed').length);
+    assert.deepEqual(names(), ['apk_export_started', 'apk_export_failed']); assert.equal(of('apk_export_failed')[0].props.status, 500); assert.ok(!JSON.stringify(events).includes('gradle'));
 });
 
 test('register: signup_completed for a new account, login (throttled) for a returning one', async () => {
