@@ -395,6 +395,38 @@ test('the beacon accepts the invalid_order code', () => {
     assert.equal(hooks.events.track('pack_hook_error', { pack: 'x', hook: 'order.whatsapp', code: 'invalid_order' }), true);
 });
 
+// ---------------------------------------------------------------- R2-2: joiners in order text
+test('R2-2: zero-width joiners and non-joiners in order text are kept (emoji sequences, Persian, Hindi, Arabic, Bengali); direction marks and zero-width spaces are dropped', () => {
+    const { hooks } = loadHooks();
+    const ZWJ = String.fromCharCode(0x200d), ZWNJ = String.fromCharCode(0x200c), ZWSP = String.fromCharCode(0x200b), LRM = String.fromCharCode(0x200e), RLE = String.fromCharCode(0x202b), ALM = String.fromCharCode(0x061c), BOM = String.fromCharCode(0xfeff);
+    const family = '\u{1F468}' + ZWJ + '\u{1F469}' + ZWJ + '\u{1F467}';
+    const flag = '\u{1F3F3}️' + ZWJ + '\u{1F308}';
+    const persian = 'می' + ZWNJ + 'خواهم';
+    const hindi = 'क्' + ZWJ + 'ष';
+    const arabic = 'ك' + ZWNJ + 'ت';
+    const bengali = 'র' + ZWJ + '্য';
+    const names = [family, flag, persian, hindi, arabic, bengali];
+    const r = plain(hooks.order.build({ ...ORDER, customer: { name: persian }, note: family + ' ' + flag, items: names.map((name) => ({ name, qty: 1, unitMinor: 100 })) }));
+    assert.equal(r.ok, true);
+    for (const n of names) assert.ok(r.text.includes(n), 'kept: ' + [...n].map((c) => c.codePointAt(0).toString(16)).join(' '));
+    assert.ok(r.text.includes('Customer: ' + persian));
+    assert.ok(r.text.includes('Note: ' + family + ' ' + flag));
+    const dirty = plain(hooks.order.build({ ...ORDER, items: [{ name: 'A' + ZWSP + LRM + RLE + ALM + BOM + 'B', qty: 1, unitMinor: 100 }] }));
+    assert.ok(dirty.text.includes('1 x AB - '), 'invisible marks are removed, not turned into spaces: ' + dirty.text);
+    const lines = plain(hooks.order.build({ ...ORDER, items: [{ name: 'x\ny z', qty: 1, unitMinor: 100 }] }));
+    assert.ok(lines.text.includes('1 x x y z - '), 'line breaks still become spaces');
+});
+
+test('R2-2: the same text survives the wa.me link and the copy text', () => {
+    const { hooks, calls } = loadHooks({ PACK_CONFIG: OWNER });
+    const ZWJ = String.fromCharCode(0x200d);
+    const family = '\u{1F468}' + ZWJ + '\u{1F469}' + ZWJ + '\u{1F467}';
+    const r = plain(hooks.order.send({ ...ORDER, items: [{ name: family, qty: 1, unitMinor: 100 }] }));
+    assert.equal(r.ok, true);
+    assert.ok(decodeURIComponent(calls.open[0][0].split('?text=')[1]).includes(family));
+    assert.ok(r.text.includes(family));
+});
+
 // ---------------------------------------------------------------- formatting
 test('money: locale grouping and symbols from Intl for the pack currencies', () => {
     const { hooks } = loadHooks();

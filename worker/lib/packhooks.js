@@ -77,13 +77,31 @@ export function renderPackConfig(config) {
 
 let script = null;
 let scriptSrc = null;
-/** What hooks.config.owner() makes of a config, by running the real hooks.js in an empty vm context (one implementation of the normaliser). */
+/** Runs the real hooks.js in an empty vm context (one implementation of the normaliser, shared by the runtime and the checks). */
+function hooksContext(windowProps, src) {
+    if (scriptSrc !== src) { script = new vm.Script(src, { filename: HOOKS_FILE }); scriptSrc = src; }
+    const ctx = vm.createContext({ window: windowProps, Intl, URL });
+    script.runInContext(ctx, { timeout: 1000 });
+    return ctx.window.hooks;
+}
+
+/** What hooks.config.owner() makes of a config. */
 export function ownerFromConfig(config, src = loadPackHooks()) {
     if (!src) return null;
-    if (scriptSrc !== src) { script = new vm.Script(src, { filename: HOOKS_FILE }); scriptSrc = src; }
-    const ctx = vm.createContext({ window: { PACK_CONFIG: JSON.parse(JSON.stringify(config)) }, Intl, URL });
-    script.runInContext(ctx, { timeout: 1000 });
-    return JSON.parse(JSON.stringify(ctx.window.hooks.config.owner()));
+    const hooks = hooksContext({ PACK_CONFIG: JSON.parse(JSON.stringify(config)) }, src);
+    return JSON.parse(JSON.stringify(hooks.config.owner()));
+}
+
+const phoneCache = new Map();
+/** { digits, country } when `input` (written with a + or 00) is a valid number for a country the normaliser knows; null for anything else, so ids and barcodes are not numbers. */
+export function phoneInfo(input, src = loadPackHooks()) {
+    if (!src || typeof input !== 'string') return null;
+    if (phoneCache.has(input)) return phoneCache.get(input);
+    const r = JSON.parse(JSON.stringify(hooksContext({}, src).phone.normalize(input, null)));
+    const out = r.ok && r.country ? { digits: r.digits, country: r.country } : null;
+    if (phoneCache.size > 500) phoneCache.clear();
+    phoneCache.set(input, out);
+    return out;
 }
 
 export const HOOKS_RULES = `

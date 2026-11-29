@@ -34,13 +34,15 @@
   }
   // One line of plain text: control characters, bidi overrides and line breaks become spaces; cut without splitting a pair.
   function clean(v, max) {
-    var s = stripLone(String(v == null ? '' : v)).replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, ' ').replace(INVISIBLE, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, '');
+    var s = stripLone(String(v == null ? '' : v)).replace(TEXT_DROP, '').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, '');
     if (s.length > max) { s = s.slice(0, max); var c = s.charCodeAt(s.length - 1); if (c >= 0xd800 && c <= 0xdbff) s = s.slice(0, -1); s = s.replace(/ $/, ''); }
     return s;
   }
   function cls(codes) { var out = ''; for (var i = 0; i < codes.length; i++) out += String.fromCharCode(codes[i]); return new RegExp('[' + out + ']', 'g'); }
   // direction marks, zero-width characters and the Arabic letter mark that WhatsApp copy-paste leaves in a number
   var INVISIBLE = cls([0x200b, 0x200c, 0x200d, 0x200e, 0x200f, 0x061c, 0xfeff, 0x202a, 0x202b, 0x202c, 0x202d, 0x202e, 0x2066, 0x2067, 0x2068, 0x2069]);
+  // invisible characters that are safe to drop from order text; the joiners U+200C and U+200D are NOT here: they are part of emoji sequences and of Persian, Hindi, Arabic and Bengali words
+  var TEXT_DROP = cls([0x200b, 0x200e, 0x200f, 0x061c, 0xfeff, 0x202a, 0x202b, 0x202c, 0x202d, 0x202e, 0x2066, 0x2067, 0x2068, 0x2069]);
   var DASHES = cls([0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2015, 0x2212]);
   var FULLWIDTH_PLUS = cls([0xff0b]);
   function foldInput(v) {

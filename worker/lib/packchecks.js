@@ -10,7 +10,7 @@
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { matching } from './dataschema.js';
-import { CONFIG_FILE, HOOKS_FILE, TEXT_FILE, loadPackHooks, ownerFromConfig, parsePackConfig, usesHooks } from './packhooks.js';
+import { CONFIG_FILE, HOOKS_FILE, TEXT_FILE, loadPackHooks, ownerFromConfig, parsePackConfig, phoneInfo, usesHooks } from './packhooks.js';
 
 // wa.me, wa.link, api.whatsapp.com, whatsapp.com/send, whatsapp:// and Android intents for the WhatsApp package
 const WA_LINK = /\bwa\.me\b|\bwa\.link\b|\bapi\.whatsapp\.com\b|\bweb\.whatsapp\.com\/send|\bwhatsapp\.com\/send|\bwhatsapp:\/\/|\bcom\.whatsapp\b/gi;
@@ -46,6 +46,30 @@ function foldDigits(s) {
 }
 /** 'https://wa' + '.me/' becomes 'https://wa.me/': adjacent string literals are joined before looking for links. */
 const joinLiterals = (s) => s.replace(/["'`]\s*\+\s*["'`]/g, '');
+
+/** Page text without graphics: inline SVG, path data, point lists, data: URIs and path-like strings read as long numbers otherwise. */
+function stripGraphics(s) {
+    return s
+        .replace(/<svg\b[\s\S]*?<\/svg>/gi, ' ')
+        .replace(/\b(?:d|points|viewBox|transform|gradientTransform|path)\s*=\s*(["'])[\s\S]*?\1/gi, ' ')
+        .replace(/data:[a-z]+\/[\w.+-]+(?:;[\w=.-]+)*,[^"'\s)]*/gi, ' ')
+        .replace(/(["'`])[Mm][\d.\s,-][^"'`]{20,}\1/g, ' ');
+}
+/** A link with no recipient (wa.me/?text=..., api.whatsapp.com/send?text=...): the person picks the chat, so it cannot misdirect an order. */
+function isShareOnly(after) {
+    const chunk = /^[^'"`\s)]*/.exec(after)[0];
+    return /^(?:\/send|send|\/)?\?text=/.test(chunk) && !/[?&]phone=/.test(chunk);
+}
+// a written-out number (grouped with spaces or hyphens): 2-5, 3-5 and 3-5 digits, 10 to 13 in all
+const GROUPED = /^\d{2,5}[\s-]\d{3,5}[\s-]\d{3,5}$/;
+function phoneLike(run, near, ownerDigits) {
+    const digits = digitsOf(run), n = digits.length;
+    if (ownerDigits && (digits === ownerDigits || (n >= 8 && ownerDigits.endsWith(digits)))) return false; // the configured number shown as text
+    if (run.charAt(0) === '+' && n >= 10) return true;
+    if (n >= 10 && n <= 13 && GROUPED.test(run)) return true;
+    if (n >= 10 && n <= 15 && digits.charAt(0) !== '0' && phoneInfo('+' + digits)) return true; // a number with a known country code, written with or without separators
+    return near && ((n >= 10 && n <= 11) || (digits.charAt(0) === '0' && n <= 13));
+}
 
 /** A wa.me style link's literal number, or null when the link has none or builds it at run time. */
 function literalNumber(after) {
@@ -122,29 +146,34 @@ export function packProblems(files, { enabled = false, config, hooks = loadPackH
             if (used) { once('hooks.js is provided by the platform: do not write or edit it'); continue; }
         }
         const fold = foldDigits(c);
-        app.push({ path: p, raw: c, fold, joined: joinLiterals(fold) });
+        app.push({ path: p, raw: c, fold, joined: joinLiterals(fold), text: /\.svg$/i.test(p) ? '' : stripGraphics(fold) });
     }
-    const shopLike = used || app.some((f) => /\bPACK_CONFIG\b/.test(f.raw) || new RegExp(WA_LINK.source, 'i').test(f.joined) || WA_WORD.test(f.raw) || new RegExp(RAIL.source, 'i').test(f.raw));
-
-    // ---- 1. WhatsApp links only through hooks.js (any app: a link is a link)
+    // ---- 1. WhatsApp links only through hooks.js (any app: a link is a link); a share link with no recipient is fine
+    let recipientLink = false;
     for (const f of app) {
         for (const m of f.joined.matchAll(WA_LINK)) {
-            const lit = literalNumber(f.joined.slice(m.index + m[0].length));
+            const after = f.joined.slice(m.index + m[0].length);
+            if (isShareOnly(after)) continue;
+            recipientLink = true;
+            const lit = literalNumber(after);
             if (lit && lit !== ownerDigits) once('a wa.me / WhatsApp link points to a number that is not the configured owner number: orders may go only to the shop owner\'s configured number, so remove the link and send orders with hooks.order.send (never write or invent a number)');
             else once('wa.me, api.whatsapp.com and whatsapp: links may only be built by hooks.js (hooks.order.send, hooks.whatsapp.shareLink): remove the link from the page and call the hook (the platform adds hooks.js)');
         }
     }
-    if (!shopLike) return problems;
+    // orderLike: the app takes orders or talks to the owner (hooks, PACK_CONFIG, a link to a recipient, the word WhatsApp); railLike: it names Pix, UPI or QRIS
+    const orderLike = used || recipientLink || app.some((f) => /\bPACK_CONFIG\b/.test(f.raw) || WA_WORD.test(f.raw));
+    const railLike = app.some((f) => new RegExp(RAIL.source, 'i').test(f.raw));
+    if (!orderLike && !railLike) return problems;
 
     // ---- 2. hardcoded phone numbers
-    for (const f of app) {
-        let hit = PHONE_PAREN.test(f.fold);
-        for (const m of hit ? [] : f.fold.matchAll(PHONE_RUN)) {
+    for (const f of orderLike ? app : []) {
+        let hit = PHONE_PAREN.test(f.text) && !(ownerDigits && ownerDigits.endsWith(digitsOf(PHONE_PAREN.exec(f.text)[0])));
+        for (const m of hit ? [] : f.text.matchAll(PHONE_RUN)) {
             const run = m[0].trim();
             if (/^\d{4}-\d{2}-\d{2}$/.test(run) || /^\d{1,3}(?:\.\d{3}){2,}$/.test(run.replace(/\s/g, ''))) continue; // a date, or a price with thousands dots
-            if (CURRENCY_BEFORE.test(f.fold.slice(Math.max(0, m.index - 8), m.index))) continue;
-            const strong = run.charAt(0) === '+' && digitsOf(run).length >= 10;
-            if (strong || CONTACT_WORD.test(f.fold.slice(Math.max(0, m.index - 60), m.index + m[0].length + 60))) { hit = true; break; }
+            if (m.index > 0 && /[A-Za-z_.]/.test(f.text.charAt(m.index - 1))) continue; // part of a word or a decimal, not a number of its own
+            if (CURRENCY_BEFORE.test(f.text.slice(Math.max(0, m.index - 8), m.index))) continue;
+            if (phoneLike(run, CONTACT_WORD.test(f.text.slice(Math.max(0, m.index - 60), m.index + m[0].length + 60)), ownerDigits)) { hit = true; break; }
         }
         if (hit) { once('a hardcoded phone number is in the page: phone numbers must come from the platform\'s pack config (hooks.config.owner()), never be typed in the code or the text, not even as an example'); break; }
     }
@@ -153,18 +182,18 @@ export function packProblems(files, { enabled = false, config, hooks = loadPackH
     const realPay = app.some((f) => /\bvibe\.pay\b|\bvibe_pay\b/.test(f.raw));
     const FAKE = 'a simulated or fake payment screen or message was found: the page can neither take nor confirm a payment, so remove it and show the owner\'s own payment instructions as plain text instead';
     for (const f of app) {
-        for (const m of f.fold.matchAll(SIMULATION)) {
-            if (PAY_WORD.test(f.fold.slice(Math.max(0, m.index - 200), m.index + m[0].length + 200))) { once(FAKE); break; }
+        for (const m of orderLike ? f.text.matchAll(SIMULATION) : []) {
+            if (PAY_WORD.test(f.text.slice(Math.max(0, m.index - 200), m.index + m[0].length + 200))) { once(FAKE); break; }
         }
-        if (!realPay && PAY_CLAIM.test(f.fold)) once(FAKE);
-        for (const m of f.fold.matchAll(RAIL)) {
-            if (QR_WORD.test(f.fold.slice(Math.max(0, m.index - 300), m.index + m[0].length + 300))) { once('a hand-built Pix / UPI / QRIS payment screen was found: do not draw a payment screen or a QR code, show the owner\'s own payment instructions as plain text'); break; }
+        if (!realPay && PAY_CLAIM.test(f.text)) once(FAKE);
+        for (const m of f.text.matchAll(RAIL)) {
+            if (QR_WORD.test(f.text.slice(Math.max(0, m.index - 300), m.index + m[0].length + 300))) { once('a hand-built Pix / UPI / QRIS payment screen was found: do not draw a payment screen or a QR code, show the owner\'s own payment instructions as plain text'); break; }
         }
         if (!realPay && CARD_INPUT.test(f.raw)) once('a card-number, expiry or security-code input was found: a page must never collect payment details, so remove it');
     }
 
     // ---- the owner number is the platform's: not a storage setting, not PACK_CONFIG written by the page
-    for (const f of app) {
+    for (const f of orderLike ? app : []) {
         if (storesOwnerNumber(f.raw)) { once('the shop owner\'s WhatsApp number must not be stored in or read from localStorage, sessionStorage or a cookie (a customer\'s browser does not have it): the platform sets it, read it with hooks.config.owner()'); break; }
     }
     if (app.some((f) => /\bPACK_CONFIG\b/.test(f.raw))) once('the app must not read, write or replace window.PACK_CONFIG: the platform owns it, and the owner number is read with hooks.config.owner()');

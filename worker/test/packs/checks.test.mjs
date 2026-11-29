@@ -5,6 +5,7 @@ import { filesForRun } from '../../lib/browsercheck.js';
 import { loadPackHooks, usesHooks, injectHooks, splitPlatformFiles, packFlagOn, parsePackConfig, renderPackConfig, HOOKS_RULES, withHooksRules } from '../../lib/packhooks.js';
 import { packProblems } from '../../lib/packchecks.js';
 import { loadHooks } from './load.mjs';
+import { phoneInfo } from '../../lib/packhooks.js';
 
 // Every number, key and account below is synthetic (sequential digits, example.com); this repo is public.
 const HOOKS = loadPackHooks();
@@ -85,7 +86,7 @@ test('the real hooks.js may hold wa.me; a hooks.js the model wrote is refused an
 // ---------------------------------------------------------------- 2. hardcoded phone numbers
 test('a phone number next to a contact word is a hardcoded number, in any format and several languages', () => {
     for (const s of ['WhatsApp: +55 11 91234-5678', 'Tel: (11) 91234-5678', 'telefone 11 912345678', 'Llámanos al celular 55 1234 5678', 'फोन: 9123456789', 'nomor hp 0812-3456-7890', 'هاتف 0501234567', 'phone: +91 91234 56789', '<a href="tel:+551191234567">x</a>']) {
-        const p = problems({ 'index.html': page(GOOD, { body: `<p>${s}</p>` }) });
+        const p = problems({ 'index.html': page(GOOD, { body: `<p>${s}</p>` }) }, { config: null });
         assert.ok(has(p, /hardcoded phone number/i), s + '\n' + p.join('\n'));
     }
 });
@@ -297,14 +298,14 @@ test('inside a shop the same texts are still not a phone number or a fake paymen
 
 test('a shop is recognised by hooks.*, PACK_CONFIG or a WhatsApp link, and then the checks apply', () => {
     const viaConfig = page('var c = 1;', { head: '', body: '<p>Fale conosco: (11) 91234-5678</p>' }) + '<script>var x = window.PACK_CONFIG;</script>';
-    assert.ok(has(problems({ 'index.html': viaConfig }), /hardcoded phone number/));
+    assert.ok(has(problems({ 'index.html': viaConfig }, { config: null }), /hardcoded phone number/));
     const viaLink = page(`open('https://wa.me/')`, { head: '', body: '<p>Pagamento simulado via Pix</p>' });
     assert.ok(has(problems({ 'index.html': viaLink }), /simulated or fake payment/));
 });
 
 // ---------------------------------------------------------------- (b) bypasses
 test('wa.me built by string concatenation, wa.link, api.whatsapp.com and an Android intent are refused', () => {
-    for (const js of [`open('https://wa' + '.me/' + n)`, `open("https://wa" + ".me/" + n)`, `open('https://api.what' + 'sapp.com/send?phone=' + n)`, `open('https://wa.link/abc')`, `open('intent://send/#Intent;scheme=smsto;package=com.whatsapp;end')`, 'open(`https://wa.me/${n}`)', `open('https://api.whatsapp.com/send?text=hi')`, `open('whatsapp://send?text=hi')`]) {
+    for (const js of [`open('https://wa' + '.me/' + n)`, `open("https://wa" + ".me/" + n)`, `open('https://api.what' + 'sapp.com/send?phone=' + n)`, `open('https://wa.link/abc')`, `open('intent://send/#Intent;scheme=smsto;package=com.whatsapp;end')`, 'open(`https://wa.me/${n}`)']) {
         assert.ok(has(problems({ 'index.html': page(js) }), /hooks/), js);
     }
 });
@@ -345,7 +346,7 @@ test('a fake "payment approved" message, a pix modal with a pasted code and a ca
 
 test('a phone number is found with no contact word when it is written like one, and with Arabic-Indic digits next to a contact word', () => {
     for (const body of ['<p>Fale conosco: (11) 91234-5678</p>', '<p>+55 11 91234-5678</p>', '<p>واتساب ' + D(0x660, 0x665, 0x660, 0x661, 0x662, 0x663, 0x664, 0x665, 0x666, 0x667) + '</p>', '<p>फोन ' + D(0x96f, 0x966, 0x967, 0x968, 0x969, 0x96a, 0x96b, 0x96c, 0x96d, 0x96e) + '</p>']) {
-        assert.ok(has(problems({ 'index.html': page(GOOD, { body }) }), /hardcoded phone number/), body);
+        assert.ok(has(problems({ 'index.html': page(GOOD, { body }) }, { config: null }), /hardcoded phone number/), body);
     }
 });
 
@@ -400,4 +401,73 @@ test('server.js takes its flag from packFlagOn(process.env, ...) and has no othe
     assert.match(src, /const PACK_ON = packFlagOn\(process\.env, PACK_HOOKS\);/);
     assert.equal((src.match(/PACK_HOOKS_ENABLED/g) || []).length <= 1, true);
     for (const use of [/withHooksRules\([^)]*\), PACK_ON\)/, /packs: PACK_ON/, /enabled: PACK_ON/]) assert.match(src, use);
+});
+
+// ================================================================ round 2
+// the standard WhatsApp glyph (public simple-icons path data): dots, dashes and spaces between digits look like a long number
+const WA_PATH = 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.272-.099-.47-.149-.669.149-.198.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z';
+const WA_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20"><path fill="#25D366" d="${WA_PATH}"/></svg>`;
+
+test('R2-1: a WhatsApp button with the standard inline SVG icon is not a phone number (shop, footer link, separate .svg file, JS string)', () => {
+    const shop = page(GOOD, { body: `<button id="b" onclick="go()">${WA_SVG} Pedir por WhatsApp</button>` });
+    assert.deepEqual(problems({ 'index.html': shop }), []);
+    const footer = page('var a = 1;', { head: '', body: `<footer><a href="https://chat.whatsapp.com/abc">${WA_SVG} WhatsApp group</a></footer>` });
+    assert.deepEqual(problems({ 'index.html': footer }, { config: null }), []);
+    assert.deepEqual(problems({ 'index.html': shop, 'icons/whatsapp.svg': WA_SVG + ' WhatsApp' }), []);
+    assert.deepEqual(problems({ 'index.html': page(GOOD + `\nvar ICON = '${WA_PATH}'; // WhatsApp icon`) }), []);
+    assert.deepEqual(problems({ 'index.html': page(GOOD, { body: `<svg><polygon points="12.5 20.123 30.25 41.5 99.1 88.77 1.2 3.4"/></svg><p>WhatsApp</p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="> WhatsApp` }) }), []);
+});
+
+test('R2-1: a real number written next to the icon is still found', () => {
+    assert.ok(has(problems({ 'index.html': page(GOOD, { body: `${WA_SVG}<p>WhatsApp: +55 11 98765-4321</p>` }) }), /hardcoded phone number/));
+});
+
+test('R2-3: a phone-shaped number that is not the configured owner number is flagged in text and in code, prices and ids are not', () => {
+    for (const body of ['<p>Ligue: 11 98765-4321</p>', '<p>Call us: 555-123-4567</p>', '<p>Contacto: 55 1234 5678</p>', '<p>Hubungi 0812-3456-7890</p>', '<p>Telefon 0532 123 45 67</p>']) {
+        assert.ok(has(problems({ 'index.html': page(GOOD, { body }) }), /hardcoded phone number/), body);
+    }
+    assert.ok(has(problems({ 'index.html': page(GOOD + `\nconst OWNER = '5599900000000';`) }), /hardcoded phone number/), 'a bare const holding a country-code number');
+    assert.ok(has(problems({ 'index.html': page(GOOD + `\nvar tel = "0812345678901";`) }), /hardcoded phone number/));
+    assert.ok(has(problems({ 'index.html': page(GOOD, { body: '<p>0501234567 phone</p>' }) }), /hardcoded phone number/), 'ten plain digits next to a contact word');
+    for (const body of ['<p>EAN 4006381333931</p>', '<p>Price 12345678</p>', '<p>Order 1700000000000</p>', '<p>R$ 1 234 567</p>', '<p>Pedido 2026-11-29</p>', '<p>Card 4111 1111 1111 1111</p>', '<p>SKU 123-456-789</p>', '<p>1.299.000.000</p>', '<p>v 1.2.3</p>']) {
+        assert.deepEqual(problems({ 'index.html': page(GOOD, { body }) }), [], body);
+    }
+    assert.deepEqual(problems({ 'index.html': page(GOOD + `\nvar id = '4006381333931'; var t = 1700000000000; var ean = "8710398503076";`) }), []);
+});
+
+test('R2-3: the configured owner number may be shown as text; any other number may not', () => {
+    assert.deepEqual(problems({ 'index.html': page(GOOD, { body: '<p>WhatsApp: +55 11 91234-5678</p>' }) }), [], 'the configured number');
+    assert.ok(has(problems({ 'index.html': page(GOOD, { body: '<p>WhatsApp: +55 11 98765-4321</p>' }) }), /hardcoded phone number/));
+});
+
+test('R2-4: an EAN, an order id or a price within 60 characters of "WhatsApp" is not a phone number', () => {
+    for (const body of ['<p>WhatsApp order 4006381333931</p>', '<p>Order 12345678 on WhatsApp</p>', '<p>WhatsApp 1700000000000</p>', '<p>SKU 4006381333931 WhatsApp</p>']) assert.deepEqual(problems({ 'index.html': page(GOOD, { body }) }), [], body);
+});
+
+test('R2-4: a plain share link with no recipient is fine in any app; a link with a recipient or a built one is not', () => {
+    const recipe = (js) => page(js, { head: '', body: '<footer>Share on WhatsApp</footer>' });
+    for (const js of [`open('https://wa.me/?text=' + encodeURIComponent(t));`, `open('https://wa.me?text=hi')`, `open('https://api.whatsapp.com/send?text=hi')`, `open('whatsapp://send?text=hi')`]) {
+        assert.deepEqual(problems({ 'index.html': recipe(js) }, { config: null }), [], js);
+    }
+    for (const js of [`open('https://wa.me/' + phone + '?text=hi')`, `open('https://wa.me/5599900000000?text=hi')`, 'open(`https://wa.me/${n}?text=x`)', `open('https://api.whatsapp.com/send?phone=' + n)`, `open('https://wa.me/message/ABCDEF')`]) {
+        assert.ok(has(problems({ 'index.html': recipe(js) }, { config: null }), /hooks/), js);
+    }
+    const r = staticChecks({ 'index.html': recipe(`open('https://wa.me/?text=hi')`) }, { packs: true, packConfig: null });
+    assert.equal(r.ok, true, r.problems.join('|'));
+});
+
+test('R2-4: a loan simulator that names Pix or UPI as a payment method is not a fake payment screen; a shop with a simulated payment still is', () => {
+    const loan = page('var x = 1;', { head: '', body: '<h1>Simulação de pagamento do financiamento</h1><p>Aceitamos Pix e UPI. Parcela: R$ 1.234,56</p>' });
+    assert.deepEqual(problems({ 'index.html': loan }, { config: null }), []);
+    const shop = page(GOOD, { body: '<h1>Simulação de pagamento</h1><p>Pix</p>' });
+    assert.ok(has(problems({ 'index.html': shop }), /simulated or fake payment/));
+    const fakeModal = page('var x = 1;', { head: '', body: '<div class="modal">Escaneie o QR code ou copie a chave Pix. Código gerado para simulação.</div>' });
+    assert.ok(has(problems({ 'index.html': fakeModal }, { config: null }), /payment screen/), 'the pilot fake Pix modal is still caught without any WhatsApp signal');
+});
+
+test('phoneInfo reports whether a digit string is a valid number with a known country code', () => {
+    assert.equal(phoneInfo('+5599900000000').country, 'BR');
+    assert.equal(phoneInfo('+4006381333931'), null, 'an EAN-13 is not a number with a known country code');
+    assert.equal(phoneInfo('+1700000000000'), null);
+    assert.equal(phoneInfo('abc'), null);
 });
