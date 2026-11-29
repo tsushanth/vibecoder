@@ -23,8 +23,12 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
     const plans = new Map();    // userId -> time of the last /plan call
     const logins = new Map();   // userId -> time of the last login event
 
-    /** Records that a build started and emits build_started. `prompt` is used only for its length. */
-    function buildStarted({ projectId, userId, source, prompt, kind = 'new' }) {
+    /**
+     * Records that a build started and emits build_started. `prompt` is used only for its length. `tags` (lib/promptTags.js, only
+     * passed when LANGUAGE_FIRST_ENABLED=true) are the prompt_source / chip_id / prompt_lang props; they ride on build_started and are
+     * also written as their own prompt_source and prompt_lang events. Without `tags` nothing here changes.
+     */
+    function buildStarted({ projectId, userId, source, prompt, kind = 'new', tags }) {
         try {
             const t = now();
             if (projectId) { prune(starts, START_TTL_MS, t); starts.set(projectId, { at: t, userId: userId || null, kind, source }); }
@@ -32,7 +36,12 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
                 source, build_kind: kind,
                 prompt_length_bucket: promptLengthBucket(typeof prompt === 'string' ? prompt.length : NaN),
                 plan_step_skipped: kind === 'new' ? planSkipped(userId, t) : undefined,
+                ...(tags || {}),
             } });
+            if (tags) {
+                if (tags.prompt_source) emit('prompt_source', { userId, props: { source, prompt_source: tags.prompt_source, chip_id: tags.chip_id } });
+                if (tags.prompt_lang) emit('prompt_lang', { userId, props: { source, prompt_lang: tags.prompt_lang } });
+            }
         } catch { /* never break a build */ }
     }
     const planSkipped = (userId, t) => !(userId && plans.has(userId) && t - plans.get(userId) < PLAN_WINDOW_MS);
