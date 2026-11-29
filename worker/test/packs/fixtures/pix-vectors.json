@@ -1,0 +1,203 @@
+{
+ "crcCheck123456789": "29B1",
+ "cases": [
+  {
+   "payee": "123e4567-e12b-12d1-a456-426655440000",
+   "name": "Loja Teste",
+   "city": "SAO PAULO",
+   "amount": null,
+   "txid": "***",
+   "text": null,
+   "payload": "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5910Loja Teste6009SAO PAULO62070503***630420FD"
+  },
+  {
+   "payee": "123e4567-e12b-12d1-a456-426655440000",
+   "name": "Fulano de Tal",
+   "city": "BRASILIA",
+   "amount": "15.50",
+   "txid": "PED0001",
+   "text": "Pedido 42",
+   "payload": "00020126710014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400000209Pedido 42520400005303986540515.505802BR5913Fulano de Tal6008BRASILIA62110507PED00016304D40D"
+  },
+  {
+   "payee": "123e4567-e12b-12d1-a456-426655440000",
+   "name": "Marmita da Ana",
+   "city": "RECIFE",
+   "amount": "0.01",
+   "txid": "***",
+   "text": null,
+   "payload": "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-42665544000052040000530398654040.015802BR5914Marmita da Ana6006RECIFE62070503***6304B03D"
+  },
+  {
+   "payee": "123e4567-e12b-12d1-a456-426655440000",
+   "name": "Casa do Pao",
+   "city": "SAO PAULO",
+   "amount": "1234.56",
+   "txid": "ABC123xyz",
+   "text": "Pedido AB12CD",
+   "payload": "00020126750014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400000213Pedido AB12CD52040000530398654071234.565802BR5911Casa do Pao6009SAO PAULO62130509ABC123xyz63046DE1"
+  },
+  {
+   "payee": "0b8c1a2e-5f3d-4a6b-9c7e-1d2f3a4b5c6d",
+   "name": "Loja Teste",
+   "city": "BRASILIA",
+   "amount": null,
+   "txid": "***",
+   "text": null,
+   "payload": "00020126580014br.gov.bcb.pix01360b8c1a2e-5f3d-4a6b-9c7e-1d2f3a4b5c6d5204000053039865802BR5910Loja Teste6008BRASILIA62070503***6304BB1F"
+  },
+  {
+   "payee": "0b8c1a2e-5f3d-4a6b-9c7e-1d2f3a4b5c6d",
+   "name": "Fulano de Tal",
+   "city": "RECIFE",
+   "amount": "15.50",
+   "txid": "PED0001",
+   "text": "Pedido 42",
+   "payload": "00020126710014br.gov.bcb.pix01360b8c1a2e-5f3d-4a6b-9c7e-1d2f3a4b5c6d0209Pedido 42520400005303986540515.505802BR5913Fulano de Tal6006RECIFE62110507PED000163042A4F"
+  },
+  {
+   "payee": "0b8c1a2e-5f3d-4a6b-9c7e-1d2f3a4b5c6d",
+   "name": "Marmita da Ana",
+   "city": "SAO PAULO",
+   "amount": "0.01",
+   "txid": "***",
+   "text": null,
+   "payload": "00020126580014br.gov.bcb.pix01360b8c1a2e-5f3d-4a6b-9c7e-1d2f3a4b5c6d52040000530398654040.015802BR5914Marmita da Ana6009SAO PAULO62070503***630445E5"
+  },
+  {
+   "payee": "0b8c1a2e-5f3d-4a6b-9c7e-1d2f3a4b5c6d",
+   "name": "Casa do Pao",
+   "city": "BRASILIA",
+   "amount": "1234.56",
+   "txid": "ABC123xyz",
+   "text": "Pedido AB12CD",
+   "payload": "00020126750014br.gov.bcb.pix01360b8c1a2e-5f3d-4a6b-9c7e-1d2f3a4b5c6d0213Pedido AB12CD52040000530398654071234.565802BR5911Casa do Pao6008BRASILIA62130509ABC123xyz6304FB9D"
+  },
+  {
+   "payee": "loja@example.com",
+   "name": "Loja Teste",
+   "city": "RECIFE",
+   "amount": null,
+   "txid": "***",
+   "text": null,
+   "payload": "00020126380014br.gov.bcb.pix0116loja@example.com5204000053039865802BR5910Loja Teste6006RECIFE62070503***6304DDD7"
+  },
+  {
+   "payee": "loja@example.com",
+   "name": "Fulano de Tal",
+   "city": "SAO PAULO",
+   "amount": "15.50",
+   "txid": "PED0001",
+   "text": "Pedido 42",
+   "payload": "00020126510014br.gov.bcb.pix0116loja@example.com0209Pedido 42520400005303986540515.505802BR5913Fulano de Tal6009SAO PAULO62110507PED00016304FE77"
+  },
+  {
+   "payee": "loja@example.com",
+   "name": "Marmita da Ana",
+   "city": "BRASILIA",
+   "amount": "0.01",
+   "txid": "***",
+   "text": null,
+   "payload": "00020126380014br.gov.bcb.pix0116loja@example.com52040000530398654040.015802BR5914Marmita da Ana6008BRASILIA62070503***63042419"
+  },
+  {
+   "payee": "loja@example.com",
+   "name": "Casa do Pao",
+   "city": "RECIFE",
+   "amount": "1234.56",
+   "txid": "ABC123xyz",
+   "text": "Pedido AB12CD",
+   "payload": "00020126550014br.gov.bcb.pix0116loja@example.com0213Pedido AB12CD52040000530398654071234.565802BR5911Casa do Pao6006RECIFE62130509ABC123xyz630452D9"
+  },
+  {
+   "payee": "pedidos.teste@example.org",
+   "name": "Loja Teste",
+   "city": "SAO PAULO",
+   "amount": null,
+   "txid": "***",
+   "text": null,
+   "payload": "00020126470014br.gov.bcb.pix0125pedidos.teste@example.org5204000053039865802BR5910Loja Teste6009SAO PAULO62070503***6304247C"
+  },
+  {
+   "payee": "pedidos.teste@example.org",
+   "name": "Fulano de Tal",
+   "city": "BRASILIA",
+   "amount": "15.50",
+   "txid": "PED0001",
+   "text": "Pedido 42",
+   "payload": "00020126600014br.gov.bcb.pix0125pedidos.teste@example.org0209Pedido 42520400005303986540515.505802BR5913Fulano de Tal6008BRASILIA62110507PED00016304DB32"
+  },
+  {
+   "payee": "pedidos.teste@example.org",
+   "name": "Marmita da Ana",
+   "city": "RECIFE",
+   "amount": "0.01",
+   "txid": "***",
+   "text": null,
+   "payload": "00020126470014br.gov.bcb.pix0125pedidos.teste@example.org52040000530398654040.015802BR5914Marmita da Ana6006RECIFE62070503***63049680"
+  },
+  {
+   "payee": "pedidos.teste@example.org",
+   "name": "Casa do Pao",
+   "city": "SAO PAULO",
+   "amount": "1234.56",
+   "txid": "ABC123xyz",
+   "text": "Pedido AB12CD",
+   "payload": "00020126640014br.gov.bcb.pix0125pedidos.teste@example.org0213Pedido AB12CD52040000530398654071234.565802BR5911Casa do Pao6009SAO PAULO62130509ABC123xyz6304EB86"
+  },
+  {
+   "payee": "+5511912345678",
+   "name": "Loja Teste",
+   "city": "BRASILIA",
+   "amount": null,
+   "txid": "***",
+   "text": null,
+   "payload": "00020126360014br.gov.bcb.pix0114+55119123456785204000053039865802BR5910Loja Teste6008BRASILIA62070503***63045556"
+  },
+  {
+   "payee": "+5511912345678",
+   "name": "Fulano de Tal",
+   "city": "RECIFE",
+   "amount": "15.50",
+   "txid": "PED0001",
+   "text": "Pedido 42",
+   "payload": "00020126490014br.gov.bcb.pix0114+55119123456780209Pedido 42520400005303986540515.505802BR5913Fulano de Tal6006RECIFE62110507PED000163045769"
+  },
+  {
+   "payee": "+5511912345678",
+   "name": "Marmita da Ana",
+   "city": "SAO PAULO",
+   "amount": "0.01",
+   "txid": "***",
+   "text": null,
+   "payload": "00020126360014br.gov.bcb.pix0114+551191234567852040000530398654040.015802BR5914Marmita da Ana6009SAO PAULO62070503***6304C651"
+  },
+  {
+   "payee": "+5511912345678",
+   "name": "Casa do Pao",
+   "city": "BRASILIA",
+   "amount": "1234.56",
+   "txid": "ABC123xyz",
+   "text": "Pedido AB12CD",
+   "payload": "00020126530014br.gov.bcb.pix0114+55119123456780213Pedido AB12CD52040000530398654071234.565802BR5911Casa do Pao6008BRASILIA62130509ABC123xyz6304208B"
+  },
+  {
+   "payee": "12345678901234",
+   "name": "Loja Teste",
+   "city": "RECIFE",
+   "amount": null,
+   "txid": "***",
+   "text": null,
+   "payload": "00020126360014br.gov.bcb.pix0114123456789012345204000053039865802BR5910Loja Teste6006RECIFE62070503***63046DAE"
+  },
+  {
+   "payee": "12345678901234",
+   "name": "Fulano de Tal",
+   "city": "SAO PAULO",
+   "amount": "15.50",
+   "txid": "PED0001",
+   "text": "Pedido 42",
+   "payload": "00020126490014br.gov.bcb.pix0114123456789012340209Pedido 42520400005303986540515.505802BR5913Fulano de Tal6009SAO PAULO62110507PED000163049C14"
+  }
+ ]
+}
