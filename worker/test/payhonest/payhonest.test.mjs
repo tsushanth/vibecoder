@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { staticChecks } from '../../lib/checks.js';
-import { payHonestProblems, paymentIdentifiers, PAY_HONEST_FINDINGS, PAY_HONEST_RULES, withPayHonestRules } from '../../lib/payhonest.js';
+import { payHonestProblems, paymentIdentifiers, PAY_HONEST_FINDINGS, PAY_HONEST_RULES, withPayHonestRules, MAX_FILE } from '../../lib/payhonest.js';
 import { withSdkFlags, flagOn, AUTH_CODE_RULES, withAuthCodeRules } from '../../lib/sdkflags.js';
 import { installFake } from '../../lib/vibeFake.js';
 
@@ -185,4 +185,14 @@ test('with the flag on the base vibe.pay rule that says to thank the buyer from 
     assert.equal(withPayHonestRules(rules, false), rules);
     const on = withPayHonestRules(rules, true);
     assert.ok(!on.includes(OLD)); assert.match(on, /treat \?vibe_pay=success as NOTHING until vibe\.pay\.confirm\(\) says paid/);
+});
+
+test('cost bounds: a file is read only up to MAX_FILE characters and the whole app up to MAX_TOTAL, so nothing past them is judged', () => {
+    const card = '<input name="cardnumber">';
+    const doc = (body) => `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width"></head><body>${body}</body></html>`;
+    assert.ok(has(on({ 'index.html': doc(card) }), 'PH06'), 'the field is found inside the file cap');
+    assert.deepEqual(on({ 'index.html': doc(`<!--${'x'.repeat(MAX_FILE)}-->${card}`) }), [], 'past MAX_FILE is not read');
+    const quiet = `var a = 1;${' '.repeat(MAX_FILE - 20)}`;
+    assert.deepEqual(on({ 'index.html': doc(''), 'a.js': quiet, 'b.js': quiet, 'c.js': quiet, 'd.js': card }), [], 'a file that starts past MAX_TOTAL is not read');
+    assert.ok(has(on({ 'index.html': doc(''), 'a.js': quiet, 'b.js': quiet, 'd.js': card }), 'PH06'), 'the same file inside the total cap is read');
 });

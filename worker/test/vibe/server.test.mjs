@@ -208,3 +208,16 @@ test('honest payments: enforcing, a finding that survives the fix pass ships wit
         } finally { w.child.kill(); }
     }
 });
+
+test('PAY_HONEST_ENABLED and AUTH_CODE_ENABLED need the proxy: with it off the rules never teach vibe.pay.confirm or the code sign-in, and the checks do not run', async () => {
+    const w = await startWorker({ PAY_HONEST_ENABLED: 'true', AUTH_CODE_ENABLED: 'true' });
+    try {
+        calls.length = 0;
+        const ev = await generate(w.base, 'PAYFAKEAPP a shop');
+        assert.equal(ev.type, 'result', JSON.stringify(ev).slice(0, 200));
+        assert.equal(calls.length, 1, 'no honest-payments fix pass: the check is not running without the proxy');
+        const sys = calls[0].system;
+        for (const text of ['data-pay-instructions', 'vibe.pay.confirm', 'vibe.auth.requestCode', 'requestCode', 'Payments the platform cannot run']) assert.equal(sys.includes(text), false, text);
+        assert.equal(names(ev).includes('vibe.js'), false, 'and no SDK is delivered');
+    } finally { w.child.kill(); }
+});

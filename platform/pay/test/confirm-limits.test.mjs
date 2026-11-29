@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPayService } from '../service.js';
+import { retrieveCheckoutSession } from '../stripe.js';
 import { createLimiter, memoryStore } from '../../vibe-proxy/limits.js';
 
 const SK = ['sk', 'test', 'LIMITSFIXTURE0123456789'].join('_');
@@ -11,7 +12,7 @@ const appOf = () => ({ enabled: true, domains: [], manifest: { pay: { catalog: C
 const rand = (n) => 'cs_test_' + String(n).padStart(6, '0') + 'Z'.repeat(24);
 
 /** Two apps may share one Stripe account (one key): the stand-in holds one set of sessions for all of them. */
-function boot({ limits, secrets, auth, clock = { t: Date.UTC(2026, 9, 5, 12, 0, 10) } } = {}) {
+function boot({ limits, secrets, auth, verify = true, clock = { t: Date.UTC(2026, 9, 5, 12, 0, 10) } } = {}) {
     const now = () => clock.t;
     const store = memoryStore({ now });
     const limiter = createLimiter({ store, now, perIpPerMin: 1e9, perAppPerMin: 1e9, dailyCalls: 1e9 });
@@ -40,7 +41,7 @@ function boot({ limits, secrets, auth, clock = { t: Date.UTC(2026, 9, 5, 12, 0, 
         async getBySession({ appId, sessionId }) { return orders.find((x) => x.appId === appId && x.sessionId === sessionId) || null; },
         async listForUser() { return []; },
     };
-    const svc = createPayService({ secretStore, limiter, limiterStore: store, orderStore, auth, fetchImpl, baseDomain: 'vibebuild.cc', now, limits, verify: true });
+    const svc = createPayService({ secretStore, limiter, limiterStore: store, orderStore, auth, fetchImpl, baseDomain: 'vibebuild.cc', now, limits, verify });
     const checkout = async (appId = 'shop', ip = '1.1.1.1') => {
         const r = await svc.checkout({ appId, app: appOf(), ip, body: { item: 'pro' } });
         assert.equal(r.status, 200);
@@ -146,4 +147,19 @@ test('SF5: the cached answer is reused for at most 30 seconds, whatever the conf
     clock.t += 2_000;
     assert.equal((await confirm(id)).body.state, 'refunded', 'after 30 seconds it asks Stripe again');
     assert.equal(gets.length, 2);
+});
+
+test('with the flag off the service itself answers confirm like an unknown route: nothing is counted and Stripe is not asked', async () => {
+    const { confirm, gets, store } = boot({ verify: false });
+    const r = await confirm(rand(1));
+    assert.deepEqual([r.status, r.body], [404, { error: 'not_found' }]);
+    assert.equal(gets.length, 0);
+    assert.equal(await store.get('payconfip:shop:1.1.1.1:' + Math.floor(Date.UTC(2026, 9, 5, 12, 0, 10) / 3_600_000)), 0);
+});
+
+test('Stripe answering with a different session than the one asked for is a bad response, never an answer for the asked id', async () => {
+    const mk = (id) => async () => new Response(JSON.stringify({ object: 'checkout.session', id, payment_status: 'paid' }), { status: 200 });
+    const ask = 'cs_test_' + 'a'.repeat(30);
+    assert.equal((await retrieveCheckoutSession({ secretKey: SK, id: ask, fetchImpl: mk(ask) })).ok, true);
+    assert.deepEqual(await retrieveCheckoutSession({ secretKey: SK, id: ask, fetchImpl: mk('cs_test_' + 'b'.repeat(30)) }), { ok: false, code: 'stripe_bad_response' });
 });
