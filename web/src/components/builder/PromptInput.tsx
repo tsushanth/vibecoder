@@ -5,6 +5,9 @@ import { useTranslations, useLocale } from 'next-intl';
 import { api } from '@/lib/api';
 import type { SuggestionsResponse } from '@/types/api';
 import { STARTER_TEMPLATES, templatePrompt, type StarterTemplate } from '@/lib/starterTemplates';
+import { LANGUAGE_FIRST, type ChipLocale, type LocaleChip } from '@/lib/localeChips';
+import { useChipLocale } from '@/lib/useChipLocale';
+import type { ChipPick } from '@/lib/promptSource';
 
 const LOCALE_BCP47: Record<string, string> = {
   en: 'en-US', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', ja: 'ja-JP',
@@ -37,12 +40,15 @@ function cleanIdeas(list: unknown): Idea[] {
 }
 
 interface PromptInputProps {
-  onSubmit: (prompt: string, referenceImage?: string) => void;
+  /** `chip` is set only with the language-first flag on: the starter chip the text began as (the page works out chip / edited / typed). */
+  onSubmit: (prompt: string, referenceImage?: string, chip?: ChipPick | null) => void;
   isGenerating: boolean;
   /** Text to start the composer with (a prompt carried over from the landing page, or the prompt being edited). */
   initialPrompt?: string;
   /** Base64 (no data: prefix) reference image to start with, kept when the person goes back to edit their prompt. */
   initialImage?: string;
+  /** Language-first flag only: the chip behind `initialPrompt`, kept when the person goes back to edit a prompt that began as a chip. */
+  initialChip?: ChipPick | null;
   autoFocus?: boolean;
 }
 
@@ -72,10 +78,12 @@ function looksOffTopic(prompt: string): boolean {
   return false;
 }
 
-export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImage, autoFocus }: PromptInputProps) {
+export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImage, initialChip, autoFocus }: PromptInputProps) {
   const [prompt, setPrompt] = useState(initialPrompt ?? '');
   const [apiSuggestions, setApiSuggestions] = useState<Idea[]>([]);
   const [referenceImage, setReferenceImage] = useState<string | undefined>(initialImage);
+  // Language-first (flag off: never set, never rendered). The chip set for this visitor's language and the chip the text began as.
+  const chipRef = useRef<ChipPick | null>(LANGUAGE_FIRST ? initialChip ?? null : null);
   const [isListening, setIsListening] = useState(false);
   const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
   const [hasVoiceSupport, setHasVoiceSupport] = useState(false);
@@ -84,6 +92,7 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
   const fileRef = useRef<HTMLInputElement>(null);
   const t = useTranslations();
   const locale = useLocale();
+  const chipSet = useChipLocale(locale);
 
   useEffect(() => {
     api
@@ -127,7 +136,8 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
   function submit() {
     if (!canBuild) return;
     recognitionRef.current?.stop();
-    onSubmit(prompt.trim(), referenceImage);
+    if (LANGUAGE_FIRST) onSubmit(prompt.trim(), referenceImage, chipRef.current);
+    else onSubmit(prompt.trim(), referenceImage);
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -185,13 +195,30 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
     setIsListening(true);
   }
 
+  /** Language-first: remember which chip the text began as and count the tap (signed-in person; fire and forget, never blocks the tap). */
+  function noteChip(id: string, text: string, code: string) {
+    chipRef.current = { id, prompt: text };
+    api.post('/api/events/chip', { chipId: id, lang: code }).catch(() => {});
+  }
+
   function pickIdea(idea: Idea) {
-    setPrompt(idea.prompt.slice(0, MAX_CHARS));
+    const text = idea.prompt.slice(0, MAX_CHARS);
+    setPrompt(text);
+    if (LANGUAGE_FIRST) noteChip('suggested', text, chipSet?.code ?? locale);
     textareaRef.current?.focus();
   }
 
   function pickTemplate(template: StarterTemplate) {
-    setPrompt(templatePrompt(template));
+    const text = templatePrompt(template);
+    setPrompt(text);
+    if (LANGUAGE_FIRST) noteChip('template', text, chipSet?.code ?? locale);
+    textareaRef.current?.focus();
+  }
+
+  function pickLocaleChip(set: ChipLocale, chip: LocaleChip) {
+    const text = chip.prompt.slice(0, MAX_CHARS);
+    setPrompt(text);
+    noteChip(chip.id, text, set.code);
     textareaRef.current?.focus();
   }
 
@@ -223,6 +250,8 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
             className="block min-h-[148px] w-full resize-none bg-transparent px-5 pt-5 pb-2 text-[17px] leading-relaxed text-foreground outline-none placeholder:text-subtle sm:min-h-[168px]"
             // the composer's own border and ring show focus; the global outline (unlayered, so it beats utilities) would box the text
             style={{ outline: 'none' }}
+            // Language-first: each line follows the direction of its own first letters (an Arabic prompt reads right to left)
+            dir={LANGUAGE_FIRST ? 'auto' : undefined}
             disabled={isGenerating}
           />
 
@@ -304,6 +333,27 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
           <p className="mt-3 text-sm text-warning">{t('create.composer.offTopic')}</p>
         )}
       </form>
+
+      {LANGUAGE_FIRST && chipSet && !isGenerating && (
+        // Language-first starter chips. The row carries its own language and direction, so Arabic chips read right to left
+        // on an otherwise left-to-right page.
+        <section className="mt-8" aria-labelledby="create-locale-chips-title" lang={chipSet.lang} dir={chipSet.dir} data-testid="locale-chips">
+          <h2 id="create-locale-chips-title" className="text-sm font-medium text-muted">{chipSet.heading}</h2>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {chipSet.chips.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => pickLocaleChip(chipSet, c)}
+                title={c.prompt}
+                className="min-h-10 rounded-lg border border-accent/40 bg-surface px-3.5 py-2 text-sm text-foreground transition hover:border-accent"
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {!isGenerating && (
         <section className="mt-8" aria-labelledby="create-templates-title">

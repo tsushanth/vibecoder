@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { PROMPT_LANGS, PROMPT_SOURCES, CHIP_IDS, languageFirstOn, detectPromptLang, classifyPromptSource, tagsForNewBuild, chipTapEvent } from '../../lib/promptTags.js';
 
 test('flag: exactly "true" turns it on', () => {
@@ -89,4 +91,21 @@ test('vocabularies: no duplicates, ids are lower-case words, sources as specifie
     assert.deepEqual([...PROMPT_SOURCES], ['chip', 'typed', 'edited-chip']);
     for (const list of [PROMPT_SOURCES, CHIP_IDS, PROMPT_LANGS]) assert.equal(new Set(list).size, list.length);
     for (const id of CHIP_IDS) assert.match(id, /^[a-z0-9]+(_[a-z]+)?$/);
+});
+
+// The web app's chip catalog is the source of the ids and the texts. Read it as text (it is TypeScript, not importable here).
+const catalog = readFileSync(fileURLToPath(new URL('../../../web/src/lib/localeChips.ts', import.meta.url)), 'utf8');
+const chips = [...catalog.matchAll(/\{ id: '([a-z0-9_]+)', label: '((?:[^'\\]|\\.)*)', prompt: '((?:[^'\\]|\\.)*)' \}/g)]
+    .map((m) => ({ id: m[1], label: m[2], prompt: m[3].replace(/\\'/g, "'") }));
+
+test('every chip id in the web catalog is accepted by the backend (else its events would be dropped)', () => {
+    assert.ok(chips.length >= 28, `found ${chips.length} chips`);
+    const ids = [...catalog.matchAll(/\{ id: '([a-z0-9]+_[a-z]+)'/g)].map((m) => m[1]);
+    assert.equal(ids.length, chips.length, 'the parser saw every chip');
+    for (const id of ids) assert.ok(CHIP_IDS.includes(id), id);
+});
+
+test('the language tag of each chip prompt is the language of its chip set (so prompt_lang is right for an untouched chip)', () => {
+    const want = { en: 'en', es419: 'es', ptbr: 'pt', id: 'id', hinglish: 'hi-Latn', hi: 'hi', ar: 'ar', tr: 'tr', vi: 'vi' };
+    for (const c of chips) assert.equal(detectPromptLang(c.prompt), want[c.id.split('_')[0]], `${c.id}: ${detectPromptLang(c.prompt)}`);
 });

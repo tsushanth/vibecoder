@@ -1,9 +1,13 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useLocale } from 'next-intl';
 import { useAuthStore } from '@/stores/authStore';
 import { savePendingPrompt } from '@/lib/pendingPrompt';
+import { LANGUAGE_FIRST } from '@/lib/localeChips';
+import { useChipLocale } from '@/lib/useChipLocale';
+import { countChipTap, savePendingChip, type ChipPick } from '@/lib/promptSource';
 
 // Real starter prompts, matching the labels shipped in the product's own suggestion list (backend/routes/projects.routes.js).
 const CHIPS = [
@@ -18,10 +22,17 @@ export function HeroComposer() {
   const [prompt, setPrompt] = useState('');
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
+  // Language-first flag only (off: never set, the English chips below are shown exactly as before). The chip set for this visitor's
+  // language, and the chip the text began as; both go along with the prompt through sign-up.
+  const chipSet = useChipLocale(useLocale());
+  const chipRef = useRef<ChipPick | null>(null);
+
+  const chips: Array<{ id?: string; label: string; prompt: string }> = LANGUAGE_FIRST && chipSet ? chipSet.chips : CHIPS;
 
   function go() {
     const q = prompt.trim();
     savePendingPrompt(q); // kept through signup or login; the Create page starts the build from it
+    if (LANGUAGE_FIRST) savePendingChip(chipRef.current);
     router.push(user ? '/project/new' : '/signup');
   }
 
@@ -37,6 +48,7 @@ export function HeroComposer() {
             if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); }
           }}
           rows={3}
+          dir={LANGUAGE_FIRST ? 'auto' : undefined} // language-first: an Arabic prompt reads right to left
           placeholder="A pomodoro timer with a task list and a focus streak"
           className="w-full resize-none bg-transparent px-3 py-2.5 text-base text-foreground outline-none placeholder:text-muted/70"
         />
@@ -46,11 +58,23 @@ export function HeroComposer() {
           </button>
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Starting points">
-        {CHIPS.map((c) => (
+      <div
+        className="mt-3 flex flex-wrap gap-2"
+        role="group"
+        aria-label="Starting points"
+        // Language-first: the row takes the chip set's own language and direction (Arabic reads right to left)
+        {...(LANGUAGE_FIRST && chipSet ? { lang: chipSet.lang, dir: chipSet.dir } : {})}
+      >
+        {chips.map((c) => (
           <button
-            key={c.label}
-            onClick={() => setPrompt(c.prompt)}
+            key={c.id ?? c.label}
+            onClick={() => {
+              setPrompt(c.prompt);
+              if (LANGUAGE_FIRST && chipSet && c.id) {
+                chipRef.current = { id: c.id, prompt: c.prompt };
+                countChipTap(c.id, chipSet.code);
+              }
+            }}
             className="rounded-lg border border-border px-3.5 py-2 text-sm text-muted transition hover:border-accent/60 hover:text-foreground"
           >
             {c.label}
