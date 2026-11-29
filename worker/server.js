@@ -21,6 +21,7 @@ import { OpenRouterClient } from './lib/llm.js';
 import { generateApp } from './lib/generate.js';
 import { fullChecks } from './lib/browsercheck.js';
 import { planForBuild } from './lib/capabilities.js';
+import { honestyChecksOn, backendFirstOn, withBackendFirstRules } from './lib/backendhonesty.js';
 import { readProject, writeFiles } from './lib/files.js';
 import { makeOutcomeLogger } from './lib/outcome.js';
 import { scrubSecrets } from './lib/scrub.js';
@@ -68,6 +69,11 @@ const logOutcome = makeOutcomeLogger({ file: process.env.OUTCOME_LOG || path.joi
 // The vibe.js SDK (vibe.api / vibe.ai through the platform proxy). Off unless VIBE_PROXY_ENABLED is exactly "true": apps must not be told to call a proxy that is not live.
 const VIBE_SDK = loadVibeSdk();
 const VIBE_ON = process.env.VIBE_PROXY_ENABLED === 'true' && !!VIBE_SDK;
+// Honest backend, second layer (lib/backendhonesty.js). Both off unless the value is exactly "true"; with both off every build is exactly as before.
+// BACKEND_HONESTY_CHECKS: detect a pretend backend in the finished app (fake sign-in, records only in this browser, a hard-coded list as the database), send one fix pass, label what ships.
+// BACKEND_FIRST_RULES: tell the generator to use vibe.auth / vibe.db first for accounts and data that must follow a person (needs the vibe SDK on).
+const HONESTY_ON = honestyChecksOn(process.env);
+const BACKEND_FIRST_ON = backendFirstOn(process.env) && VIBE_ON;
 
 // hooks.js (WhatsApp order link that can only go to the shop owner's configured number, phone normaliser, formatting) and its static checks.
 // Off unless PACK_HOOKS_ENABLED is exactly "true": with it off every build is exactly as before.
@@ -93,14 +99,14 @@ async function runDirect({ kind, prompt, projectDir, projectId }) {
     // New apps: decide up front whether the request needs the platform backend (accounts, shared data) or something the platform cannot do
     // (push, email to others). The plan adds the matching rules, sends one fix pass back when the draft ignored the backend, and puts a
     // visible notice in the finished app for whatever it does not do (lib/capabilities.js). Edits (customize, tweak) get only the leak guard.
-    const plan = planForBuild({ kind, prompt: safePrompt, vibeOn: VIBE_ON, existing, off: process.env.CAPABILITY_PLAN === 'off' }); // CAPABILITY_PLAN=off: previous behaviour (no rules, no leak guard)
+    const plan = planForBuild({ kind, prompt: safePrompt, vibeOn: VIBE_ON, existing, off: process.env.CAPABILITY_PLAN === 'off', honesty: HONESTY_ON }); // CAPABILITY_PLAN=off: previous behaviour (no rules, no leak guard)
     const smoke = {}; // receives the smoke check result of the last browser run (lib/smoke.js)
     const baseCheck = (files) => { smoke.smoke = undefined; return fullChecks(files, { vibe: VIBE_ON, packs: PACK_ON, packConfig, needsBackend: !!plan?.needs.backend && VIBE_ON, report: smoke }); };
-    const r = await generateApp({ prompt: safePrompt, kind, existing, llm: plan ? plan.llm(directLlm) : directLlm, models: DIRECT_MODELS, rules: withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON), PACK_ON) + (plan ? plan.rules() : ''), check: plan ? async (files) => plan.check(files, await baseCheck(files)) : baseCheck, scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
+    const r = await generateApp({ prompt: safePrompt, kind, existing, llm: plan ? plan.llm(directLlm) : directLlm, models: DIRECT_MODELS, rules: withBackendFirstRules(withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON), PACK_ON), BACKEND_FIRST_ON) + (plan ? plan.rules() : ''), check: plan ? async (files) => plan.check(files, await baseCheck(files)) : baseCheck, scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
     if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed };
     const fin = plan ? plan.finish(r.files) : null;
     writeFiles(projectDir, injectHooks(injectSdk(fin ? fin.files : r.files, { sdk: VIBE_SDK, enabled: VIBE_ON }), { hooks: PACK_HOOKS, enabled: PACK_ON }));
-    return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, capability: fin?.record, smoke: smoke.smoke };
+    return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, capability: fin?.record, notes: fin?.notes, smoke: smoke.smoke };
 }
 
 // One outcome line per build, logged exactly once on every exit path (including the silent error paths).
@@ -626,6 +632,7 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
             generator: direct ? 'direct' : 'claude',
             model: result.model || null,
             capability: result.capability?.mode,
+            notes: result.notes?.length ? result.notes : undefined, // what the creator is told about what the app does not do (lib/capabilities.js finish)
             smoke: result.smoke?.status
         });
 

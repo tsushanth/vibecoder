@@ -7,6 +7,8 @@
 // generation prompt gets a mandatory backend block when this module detects the need, a gate sends one fix pass back when the
 // draft ignored it, and when the backend cannot be used (platform off, model ignored the block twice, capability missing) the app
 // ships as a working device-only app with a visible notice in the creator's language instead of silently degrading.
+import { backendFindings, findingProblems, actionable } from './backendhonesty.js';
+
 // Terms in scripts without spaces or with attached prefixes (CJK, Arabic, Hebrew, Devanagari) match anywhere; the rest must start a word.
 const UNBOUNDED = /[\u0600-\u06ff\u0900-\u097f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
 const word = (terms) => {
@@ -75,6 +77,13 @@ const OVERVIEW_TERMS = [
 ];
 // Words that only ask for the person's own data to follow them (not for sharing with other people).
 const SYNC_TERMS = ['syncs?\\b', 'synchroni[sz]', 'in the cloud', 'cloud (database|storage|sync)', 'across (all )?(my )?devices', 'backend\\b', 'sincroniz', 'en la nube', 'na nuvem', 'مزامنة', 'سحابة', 'قاعدة بيانات', 'क्लाउड', 'डेटाबेस', 'облак', 'синхрониз', 'база данных', 'bulut', 'senkron', 'veritaban', 'sinkron', 'basis data', '云端', '同步', '数据库', 'クラウド', '同期', 'データベース', '클라우드', '동기화', '데이터베이스'];
+// Extra wording for "my data must be there on my other devices" (only used with the extended option, see analyzeNeeds). "works on any
+// device" (a responsive page) is deliberately not here: the phrase needs "my" or a move between devices.
+const DEVICE_SYNC_TERMS = [
+    '(on|across|to) (all|every|each|any|both) (of )?(my|our) devices', '(my|our) (other|many|multiple|several) devices', 'between (my|our) (devices|phone and (laptop|computer|tablet|pc))', 'my phone and (my )?(laptop|computer|tablet|pc)\\b', 'my (laptop|computer|tablet|pc) and (my )?phone\\b',
+    '(from|on|to) (another|a different|a second|a new|my other) (device|phone|computer|laptop)', '(see|open|access|get|have|find) (it|them|my [a-z]+|the [a-z]+) (from|on) (any|every|another|other) (device|phone|computer)', 'save (it |them |my [a-z]+ )?online', 'online (backup|storage|database)', 'back ?up (to|in) the cloud',
+    '(lose|lost|change|switch|get a new|buy a new) (my )?phone', 'en (todos|mis) (mis )?dispositivos', 'desde (otro|cualquier) dispositivo', 'em todos os meus dispositivos', 'de (outro|qualquer) dispositivo', 'sur tous mes appareils', 'depuis un autre appareil', 'auf allen meinen ger(ä|a)ten', 'von (einem )?anderen ger(ä|a)t',
+];
 // Content the person clearly wants the world to read.
 const PUBLIC_TERMS = ['guest ?book', 'community', 'message board', 'bulletin board', 'forum\\b', 'visitors? (can )?(leave|post|write)', 'public (feed|board|wall|posts?)', 'everyone can (read|see|post)', 'libro de visitas', 'comunidad', 'foro\\b', 'tablero (de|comunitario)', 'f(ó|o)rum\\b', 'mural\\b', 'comunidade', 'livre d.or', 'communaut', 'g(ä|a)stebuch', 'منتدى', 'مجتمع', 'لوحة (إعلانات|مجتمع|رسائل)', 'سجل الزوار', 'कम्युनिटी', 'बोर्ड', 'फोरम', 'гостевая книга', 'сообщество', 'форум', 'доска (объявлений|сообщений)', 'topluluk', 'komunitas', 'buku tamu', '社区', '留言板', '论坛', '掲示板', 'ゲストブック', '커뮤니티', '게시판', '방명록'];
 
@@ -93,7 +102,7 @@ const MESSAGING_TERMS = [
 
 const R = {
     accounts: word(ACCOUNT_TERMS), shared: word(SHARED_TERMS), customer: word(CUSTOMER), orders: word(ORDERS), student: word(STUDENT), teacher: word(TEACHER),
-    sync: word(SYNC_TERMS), negators: word(NEGATORS), overview: word(OVERVIEW_TERMS), public: word(PUBLIC_TERMS), push: word(PUSH_TERMS), messaging: word(MESSAGING_TERMS),
+    sync: word(SYNC_TERMS), deviceSync: word(DEVICE_SYNC_TERMS), negators: word(NEGATORS), overview: word(OVERVIEW_TERMS), public: word(PUBLIC_TERMS), push: word(PUSH_TERMS), messaging: word(MESSAGING_TERMS),
 };
 
 const clean = (s) => String(s ?? '').normalize('NFKC').slice(0, 4000);
@@ -105,11 +114,12 @@ const clean = (s) => String(s ?? '').normalize('NFKC').slice(0, 4000);
  * overview = someone must read other people's private rows, which the platform cannot protect yet (ships device-only).
  * unsupported lists the capabilities the platform cannot provide at all: 'push' and 'messaging' (email or SMS to other people).
  */
-export function analyzeNeeds(prompt) {
+export function analyzeNeeds(prompt, { extended = false } = {}) {
     const text = clean(prompt);
     const negated = R.negators.test(text);
     const accounts = !negated && R.accounts.test(text);
-    const shared = !negated && (R.shared.test(text) || (R.customer.test(text) && R.orders.test(text)) || (R.student.test(text) && R.teacher.test(text)));
+    // extended (BACKEND_HONESTY_CHECKS): also "available on all my devices" style requests; they are the person's own data (never overview or public)
+    const shared = !negated && (R.shared.test(text) || (extended && R.deviceSync.test(text)) || (R.customer.test(text) && R.orders.test(text)) || (R.student.test(text) && R.teacher.test(text)));
     const push = R.push.test(text);
     const messaging = R.messaging.test(text);
     const backend = accounts || shared;
@@ -434,15 +444,16 @@ export const BACKEND_MISSING_PROBLEM = 'the request asks for accounts or data sh
  *   device_only the request needs the backend but the app ships on this phone only (notice added)
  *   none        the request does not need the backend
  */
-export function createCapabilityPlan(prompt, { vibeOn, kind = 'generate', existing = null }) {
+export function createCapabilityPlan(prompt, { vibeOn, kind = 'generate', existing = null, honesty = false }) {
     // Edits (customize, tweak) add no rules and never need a notice about the request, but they get the same leak guard, held to
     // what the edit adds or changes: tables the project already has are left alone so existing apps keep working.
     const edit = kind !== 'generate';
     const editLang = (() => { const m = /<html\b[^>]*\blang=["']?([a-z]{2})/i.exec(String(existing?.['index.html'] ?? '')); return m && LANGS.includes(m[1].toLowerCase()) ? m[1].toLowerCase() : detectLang(prompt); })();
-    const needs = edit ? { accounts: false, shared: false, backend: false, scope: 'none', push: false, messaging: false, unsupported: [], lang: editLang } : analyzeNeeds(prompt);
+    const needs = edit ? { accounts: false, shared: false, backend: false, scope: 'none', push: false, messaging: false, unsupported: [], lang: editLang } : analyzeNeeds(prompt, { extended: !!honesty });
     const old = edit ? schemaEntry(existing || {}) : null;
     const guard = edit ? { baseline: old ? tablesOf(old[1]) : {} } : { scope: needs.scope };
     const requireBackend = needs.backend && vibeOn && needs.scope !== 'overview';
+    const platform = vibeOn && needs.scope !== 'overview'; // the app may use vibe.auth / vibe.db at all (honesty findings: what can be acted on depends on it)
     const calls = new Map();
     let lastModel = null;
     const state = { degraded: false, needs };
@@ -467,13 +478,15 @@ export function createCapabilityPlan(prompt, { vibeOn, kind = 'generate', existi
             const leaks = vibeOn ? schemaLeakProblems(files, guard) : [];
             const missing = requireBackend && !usesPlatformBackend(files);
             const strayVibe = needs.backend && !usesPlatformBackend(files) && usesAnyVibe(files); // would ship under the device-only notice, which would then be untrue
-            if (!leaks.length && !missing && !strayVibe) return base;
+            // BACKEND_HONESTY_CHECKS: what the draft pretends to be (fake sign-in, records only in this browser, a hard-coded list standing in for a database)
+            const pretend = honesty && !edit ? actionable(backendFindings(files, { requested: needs.backend, enabled: true }), { platform }) : [];
+            if (!leaks.length && !missing && !strayVibe && !pretend.length) return base;
             if ((calls.get(lastModel) || 0) > 1) {
                 state.degraded = true;
                 // A notice that says the data stays on the phone is only allowed on an app that really never calls the platform: no ship, next model.
                 return strayVibe ? { ok: false, hasApp: true, problems: [...(base.problems || []), DEVICE_CALLS_PROBLEM] } : base;
             } // second draft: ship it device-only or, for a leaking table, with the table made private (finish)
-            return { ok: false, hasApp: true, problems: [...(base.problems || []), ...leaks, ...(missing ? [BACKEND_MISSING_PROBLEM] : []), ...(strayVibe ? [DEVICE_CALLS_PROBLEM] : [])] };
+            return { ok: false, hasApp: true, problems: [...(base.problems || []), ...leaks, ...(missing ? [BACKEND_MISSING_PROBLEM] : []), ...(strayVibe ? [DEVICE_CALLS_PROBLEM] : []), ...findingProblems(pretend, { platform })] };
         },
         /** Final files and what to record: adds the notice for whatever the finished app does not do. */
         finish(input) {
@@ -481,17 +494,22 @@ export function createCapabilityPlan(prompt, { vibeOn, kind = 'generate', existi
             const files = fixed.files;
             const backend = usesPlatformBackend(files);
             const publicTable = !edit && backend && Object.entries(files).some(([p, c]) => p.split('/').pop() === 'vibe.schema.json' && /"access"\s*:\s*"public_read"/.test(String(c)));
-            const kinds = [...(needs.backend && !backend ? ['device'] : []), ...(fixed.owner || (backend && needs.scope === 'overview') ? ['ownonly'] : []), ...(publicTable ? ['public'] : []), ...needs.unsupported];
-            const mode = !needs.backend ? 'none' : backend ? 'platform' : 'device_only';
+            const pretend = honesty && !edit ? actionable(backendFindings(files, { requested: needs.backend, enabled: true }), { platform }) : [];
+            const pretends = !backend && pretend.length > 0; // a request the prompt check missed, or a draft that kept a pretend version: the app is labelled as what it is
+            const kinds = [...((needs.backend || pretends) && !backend ? ['device'] : []), ...(fixed.owner || (backend && needs.scope === 'overview') ? ['ownonly'] : []), ...(publicTable ? ['public'] : []), ...needs.unsupported];
+            const mode = !needs.backend && !pretends ? 'none' : backend ? 'platform' : 'device_only';
             const out = injectNotice(files, kinds, needs.lang);
-            return { files: out, record: { mode, scope: needs.scope, needs: [needs.accounts && 'accounts', needs.shared && 'shared', ...needs.unsupported].filter(Boolean), notice: kinds.length ? kinds : undefined, lang: needs.lang, gateFix: state.degraded || undefined, schemaFixed: fixed.changed || undefined } };
+            // notes: what the creator is told in the build result (the same words the page shows, in the language of the request); codes plus text, never anything from the app
+            const L = NOTICE[needs.lang] || NOTICE.en;
+            const notes = [...new Set(kinds)].filter((k) => L[k]).map((code) => ({ code, text: L[code] }));
+            return { files: out, notes, record: { mode, scope: needs.scope, needs: [needs.accounts && 'accounts', needs.shared && 'shared', ...needs.unsupported].filter(Boolean), notice: kinds.length ? kinds : undefined, lang: needs.lang, gateFix: state.degraded || undefined, schemaFixed: fixed.changed || undefined, findings: pretend.length ? pretend.map((f) => f.id) : undefined } };
         },
     };
 }
 
 /** The plan for one build, or null when none applies (CAPABILITY_PLAN=off, or an edit with the platform off). New apps and edits both get one. */
-export function planForBuild({ kind, prompt, vibeOn, existing = null, off = false }) {
+export function planForBuild({ kind, prompt, vibeOn, existing = null, off = false, honesty = false }) {
     if (off) return null;
     if (kind !== 'generate' && !vibeOn) return null;
-    return createCapabilityPlan(prompt, { vibeOn, kind, existing });
+    return createCapabilityPlan(prompt, { vibeOn, kind, existing, honesty });
 }
