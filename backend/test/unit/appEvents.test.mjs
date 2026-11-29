@@ -172,3 +172,16 @@ test('promotion events: names and props are allow-listed (surface from a closed 
     assert.deepEqual(cleanProps({ surface: 'banner', lang: 'zh-XX' }), { surface: 'banner' });
     assert.equal(buildRow({ event: 'promo_tap', userId: 'u1', props: { surface: 'post_build', prompt: 'my diary app' } }).props.prompt, undefined);
 });
+
+test('language-first events: three names on the allow-list, props from closed lists only', () => {
+    for (const e of ['chip_tapped', 'prompt_source', 'prompt_lang']) assert.ok(EVENTS.includes(e), e);
+    assert.deepEqual(cleanProps({ prompt_source: 'edited-chip', chip_id: 'es419_orders', prompt_lang: 'hi-Latn', lang: 'ar' }),
+        { prompt_source: 'edited-chip', chip_id: 'es419_orders', prompt_lang: 'hi-Latn', lang: 'ar' });
+    assert.deepEqual(cleanProps({ prompt_source: 'pasted', chip_id: 'es419_secret', prompt_lang: 'klingon' }), {});
+    // free text (a prompt, a chip label, an email) is refused for all three keys
+    for (const t of ['Lista de pedidos para mi negocio', 'jane@example.com', 'es419_orders ', 'ES419_ORDERS', 'Chip', 'TYPED', 'chip ', '']) {
+        assert.deepEqual(cleanProps({ chip_id: t, prompt_lang: t, prompt_source: t }), {}, t);
+    }
+    const row = buildRow({ event: 'chip_tapped', userId: 'u1', props: { chip_id: 'ar_booking', lang: 'ar', prompt: 'x', label: 'y' } });
+    assert.deepEqual(row.props, { chip_id: 'ar_booking', lang: 'ar' });
+});

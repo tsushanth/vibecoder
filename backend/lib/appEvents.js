@@ -9,6 +9,7 @@
 //     drops the event when too many inserts are already pending, and backs off when the table is missing (migration not applied).
 
 import { REFUSAL_REASONS } from './refusalReasons.js';
+import { PROMPT_SOURCES, CHIP_IDS, PROMPT_LANGS } from './promptTags.js';
 
 export const EVENTS = Object.freeze([
     'signup_completed',
@@ -38,6 +39,12 @@ export const EVENTS = Object.freeze([
     'push_token_registered',
     'push_result',
     'push_opened',
+    // Language-first entry (docs/language-first-chips.md; written only when LANGUAGE_FIRST_ENABLED=true). chip_tapped: a starter chip was
+    // tapped (props chip_id, lang). prompt_source / prompt_lang: written once when a new build starts, with the prompt_source / chip_id /
+    // prompt_lang props (closed lists in lib/promptTags.js); build_started carries the same props so a funnel needs no join.
+    'chip_tapped',
+    'prompt_source',
+    'prompt_lang',
 ]);
 const EVENT_SET = new Set(EVENTS);
 
@@ -95,6 +102,9 @@ const PROP_VALIDATORS = Object.freeze({
     push_outcome: oneOf(PUSH_OUTCOMES),
     notifications_enabled: bool,
     app_version: (v) => (typeof v === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v) ? v : undefined),
+    prompt_source: oneOf(PROMPT_SOURCES),
+    chip_id: oneOf(CHIP_IDS),
+    prompt_lang: oneOf(PROMPT_LANGS),
     lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2}|zh-(?:TW|HK))$/.test(v) ? v : undefined), // the UI language the person saw, two letters
 });
 export const PROP_KEYS = Object.freeze(Object.keys(PROP_VALIDATORS));
