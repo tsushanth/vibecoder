@@ -19,6 +19,9 @@
  *   vibe.storage.upload(file, {public}) / list() / url(id) / remove(id)   -> files for signed-in users (5 MB; images, pdf, mp3, text)
  *   vibe.pay.checkout({item:'pro', quantity:1}) -> redirects to Stripe Checkout; vibe.pay.orders() -> the signed-in user's orders
  *   vibe.notify.me({subject, text}) -> emails the signed-in user themself (never anyone else), rate-limited
+ *   vibe.verify.email(address)      -> {verdict: 'ok'|'risky'|'invalid'|'unknown', reason}; works signed out; 'unknown' means let them continue
+ *   vibe.verify.find({business, country, website}) -> {address, source_url, verdict, reason}; signed-in user; general business addresses only
+ *   vibe.verify.report({address, outcome}) -> bounce feedback ('bounced'|'complained'|'unsubscribed') for an address this app checked
  *   vibe.device.isNative()                          -> true only inside an exported Android app (use for UI hints only; every call below works on the web too)
  *   vibe.device.camera.capture({facing, maxBytes, timeoutMs}) -> {blob, type, size, name}; blob is a File/Blob you can pass to vibe.storage.upload (max 5 MB by default)
  *   vibe.device.geolocation.get({highAccuracy, timeoutMs, maxAgeMs}) -> {lat, lng, accuracy, timestamp} (timeoutMs default 15000)
@@ -311,6 +314,49 @@
     });
   }
   var notifyApi = { me: notifyMe };
+  var VERIFY_MESSAGES = {
+    verify_monthly_quota: 'This app has used its free email checks for this month. They renew at the start of next month.',
+    find_monthly_quota: 'This app has used its free address lookups for this month. They renew at the start of next month.',
+    find_daily_cap: 'This app has reached its lookup limit for today. Please try again tomorrow.',
+    verify_request_cap: 'This app has reached its limit for checks today. Please try again tomorrow.',
+    verify_rate_limited_ip: 'Too many checks from this network right now. Please try again in a while.',
+    verify_rate_limited_user: 'You are doing that too often. Please try again in a while.'
+  };
+  function verifyPost(kind, payload, token) {
+    return post('verify/' + kind, payload, token).then(function (r) { return r; }, function (e) {
+      if (e && e.status === 401 && token) setToken(null);
+      if (e && e.status === 429 && VERIFY_MESSAGES[e.code]) e.message = VERIFY_MESSAGES[e.code];
+      throw e;
+    });
+  }
+  function verifyEmail(address) {
+    return Promise.resolve().then(function () {
+      if (typeof address !== 'string' || !address.trim()) throw fail('vibe.verify.email(address): address must be a non-empty string', 0, 'bad_request');
+      return verifyPost('email', { address: address }, getToken());
+    });
+  }
+  function verifyFind(o) {
+    return Promise.resolve().then(function () {
+      if (!o || typeof o !== 'object' || typeof o.business !== 'string' || !o.business.trim() || typeof o.country !== 'string' || !o.country.trim()) {
+        throw fail('vibe.verify.find({business, country, website}): business and country must be non-empty strings', 0, 'bad_request');
+      }
+      if (o.website !== undefined && o.website !== null && typeof o.website !== 'string') throw fail('vibe.verify.find: website must be a string', 0, 'bad_request');
+      var t = getToken();
+      if (!t) throw fail('vibe.verify.find: the user must be signed in', 401, 'unauthorized');
+      var p = { business: o.business, country: o.country };
+      if (o.website) p.website = o.website;
+      return verifyPost('find', p, t);
+    });
+  }
+  function verifyReport(o) {
+    return Promise.resolve().then(function () {
+      if (!o || typeof o !== 'object' || typeof o.address !== 'string' || !o.address.trim() || typeof o.outcome !== 'string') {
+        throw fail('vibe.verify.report({address, outcome}): address and outcome must be strings', 0, 'bad_request');
+      }
+      return verifyPost('report', { address: o.address, outcome: o.outcome }, getToken());
+    });
+  }
+  var verifyApi = { email: verifyEmail, find: verifyFind, report: verifyReport };
   // vibe.device: camera, location, share and haptics. Web fallbacks use the standard browser APIs; inside an exported
   // Capacitor APK the native plugins are used when present, and anything unimplemented falls back to the web path.
   // Errors reject with Error: err.status 0 and err.code in bad_request | unsupported | denied | cancelled | timeout | unavailable.
@@ -493,5 +539,5 @@
     }, function () { return { ok: true }; }, web, function () { return { ok: false }; });
   }
   var device = { isNative: devNative, camera: { capture: devCapture }, geolocation: { get: devLocate }, share: devShare, haptics: { tap: devTap } };
-  window.vibe = { version: '1', api: api, ai: { chat: chat, ask: ask }, auth: { signIn: signIn, user: user, signOut: signOut, onChange: onChange, ready: ready }, db: { from: from }, pay: pay, storage: storage, notify: notifyApi, device: device };
+  window.vibe = { version: '1', api: api, ai: { chat: chat, ask: ask }, auth: { signIn: signIn, user: user, signOut: signOut, onChange: onChange, ready: ready }, db: { from: from }, pay: pay, storage: storage, notify: notifyApi, verify: verifyApi, device: device };
 })();

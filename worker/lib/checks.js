@@ -15,7 +15,7 @@ function syntaxProblem(name, code) {
 }
 
 /** files: { 'index.html': '...', 'js/app.js': '...' }. Returns { ok, hasApp, problems }. */
-export function staticChecks(files, { vibe = false } = {}) {
+export function staticChecks(files, { vibe = false, verify = false } = {}) {
     const idx = files['index.html'];
     if (!idx || idx.trim().length <= 200) return { ok: false, hasApp: false, problems: ['no usable index.html'] };
     const problems = [];
@@ -35,6 +35,6 @@ export function staticChecks(files, { vibe = false } = {}) {
         const e = syntaxProblem(`index.html inline script ${n}`, m[2]);
         if (e) problems.push(e);
     }
-    problems.push(...vibeProblems(files, { enabled: vibe }));
+    problems.push(...vibeProblems(files, { enabled: vibe, verify }));
     return { ok: problems.length === 0, hasApp: true, problems };
 }

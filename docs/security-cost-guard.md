@@ -131,3 +131,7 @@ Every control is an environment value or a code rollback; nothing in the data mo
 - Two parallel requests at a person's last daily slot may both be refused (safe side).
 - The booked price is a list price, not metered spend.
 - Several addresses behind one carrier or campus network share one bucket per /64 or per IPv4.
+
+## vibe.verify spend (platform proxy)
+
+`vibe.verify` (email checks and business-address finding, `platform/verify/`) runs in the vibe-proxy app, not in this API, so it cannot call `costGuard.book`. It has its own guard with the same shape (`platform/verify/spend.js`): `VERIFY_BUDGET_MODE` off | report | enforce, default **report** (books the estimated provider cost in a platform-wide daily counter and counts would-be refusals, never refuses for money), a daily ceiling the environment can only lower (`VERIFY_DAILY_BUDGET_USD`, in-code maximum 10), a kill switch (`VERIFY_KILL_SWITCH`, or `VIBEBUILD_KILL_SWITCH` when set on the proxy) under which no provider call is made, and a store failure that never blocks the app (the call answers `unknown`). Per-project quotas, the metering ledger and the go-live steps are in `docs/vibe-verify-operator.md`.

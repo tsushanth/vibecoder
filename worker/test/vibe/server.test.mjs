@@ -156,3 +156,25 @@ test('VIBE_PROXY_ENABLED must be exactly "true" to turn the proxy on', async () 
 test('the tests never write outcome lines into the repository', () => {
     assert.equal(fs.existsSync(path.join(WORKER_DIR, 'outcomes.jsonl')), false);
 });
+
+test('vibe.verify rules are OFF by default: with the proxy on and VIBE_VERIFY_ENABLED unset or not exactly "true", the prompt is unchanged', async () => {
+    for (const env of [{ VIBE_PROXY_ENABLED: 'true' }, { VIBE_PROXY_ENABLED: 'true', VIBE_VERIFY_ENABLED: '1' }, { VIBE_PROXY_ENABLED: 'true', VIBE_VERIFY_ENABLED: 'TRUE' }, { VIBE_PROXY_ENABLED: 'false', VIBE_VERIFY_ENABLED: 'true' }, { VIBE_VERIFY_ENABLED: 'true' }]) {
+        const w = await startWorker(env);
+        try {
+            calls.length = 0;
+            await generate(w.base, 'VIBEAPP a bot you can ask questions');
+            assert.ok(calls.length >= 1);
+            assert.equal(calls.some((c) => c.system.includes('vibe.verify')), false, JSON.stringify(env));
+        } finally { w.child.kill(); }
+    }
+});
+
+test('vibe.verify rules are taught when, and only when, the proxy is on and VIBE_VERIFY_ENABLED is exactly "true"', async () => {
+    const w = await startWorker({ VIBE_PROXY_ENABLED: 'true', VIBE_VERIFY_ENABLED: 'true' });
+    try {
+        calls.length = 0;
+        const ev = await generate(w.base, 'VIBEAPP a bot you can ask questions');
+        assert.equal(ev.type, 'result', JSON.stringify(ev).slice(0, 200));
+        assert.ok(calls[0].system.includes('vibe.verify.email(address)') && calls[0].system.includes('vibe.ai.ask('), 'the verify rules come after the main vibe rules');
+    } finally { w.child.kill(); }
+});

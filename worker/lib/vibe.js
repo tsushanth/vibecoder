@@ -8,14 +8,15 @@ import { KNOWN_CONNECTORS, MANIFEST_FILE, declaredCatalog, parseManifestFile, ra
 import { SCHEMA_FILE, normalisedSchema, schemaProblems } from './dataschema.js';
 import { JOBS_FILE, jobConnectorNames, jobsProblems, normalisedJobs } from './jobsfile.js';
 import { notifyProblems, payProblems } from './paynotify.js';
+import { verifyProblems } from './verifycheck.js';
 
 // Built-in connector names the proxy offers every app (see platform/vibe-proxy/builtins.js). Keep in sync (lib/connectors.js).
 export { KNOWN_CONNECTORS };
 
 const isVibeSdkFile = (p) => path.basename(p) === 'vibe.js';
 const TEXT_FILE = /\.(html?|js|mjs)$/i;
-const BACKEND_USES = /\bvibe\.(?:auth|db|storage|pay|notify)\b/;
-const USES = /\bvibe\.(?:api|ai|auth|db|storage|pay|notify|device)\b/;
+const BACKEND_USES = /\bvibe\.(?:auth|db|storage|pay|notify|verify)\b/;
+const USES = /\bvibe\.(?:api|ai|auth|db|storage|pay|notify|verify|device)\b/;
 
 export function loadVibeSdk() {
     try { return fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'vibe.js'), 'utf8'); } catch { return null; }
@@ -55,7 +56,8 @@ export function deviceProblems(files) {
 }
 
 /** Problems the fix pass can act on. Empty for apps that do not use vibe and carry no manifest. */
-export function vibeProblems(files, { enabled }) {
+/** opts.verify: vibe.verify is switched on (VIBE_VERIFY_ENABLED); off by default, so an app that calls it is told to remove it. */
+export function vibeProblems(files, { enabled, verify = false }) {
     const manifestPaths = Object.keys(files).filter((p) => path.basename(p) === MANIFEST_FILE);
     const schemaPaths = Object.keys(files).filter((p) => path.basename(p) === SCHEMA_FILE);
     const jobsPaths = Object.keys(files).filter((p) => path.basename(p) === JOBS_FILE);
@@ -102,6 +104,7 @@ export function vibeProblems(files, { enabled }) {
     problems.push(...schemaProblems(files));
     problems.push(...payProblems(files, declaredCatalog(files)));
     problems.push(...notifyProblems(files));
+    problems.push(...verifyProblems(files, { verify }));
     problems.push(...deviceProblems(files));
     problems.push(...jobsProblems(files, declared));
     return problems;
@@ -223,4 +226,18 @@ WHEN TO USE: only when the app needs data to keep being collected or tidied whil
 - A jobs file that does not validate, a job saving into a table or column missing from vibe.schema.json, a job using a connector that does not exist, and a job table with access "owner" are errors that will be sent back to you.
 `;
 
-export const withVibeRules = (rules, enabled) => (enabled ? `${rules}\n${VIBE_RULES}` : rules);
+// Added only when VIBE_VERIFY_ENABLED is "true" (and the proxy is on): current builds are unchanged while the flag is off. The text is
+// kept separate from VIBE_RULES so the main rules (and their tests) do not move.
+export const VIBE_VERIFY_RULES = `
+## Check an email address and find a business's contact address (vibe.verify)
+Same script tag (<script src="vibe.js"></script>) and rules: no keys in the code, no other network calls. Two calls, both Promises, both answered by the platform.
+WHEN TO USE: vibe.verify.email only when the app collects an email address from a visitor and a typo or a made-up address would hurt (a sign-up, waitlist or contact form): call it before saving. vibe.verify.find only when the signed-in person wants the PUBLISHED general contact address of ONE business they name (a small lead notebook, "who do I email at this shop"). Never add either "just in case".
+- vibe.verify.email(address) resolves { verdict, reason }. verdict is "ok" (the mailbox accepts mail: continue), "risky" (it may not receive mail, for example a catch-all or throwaway domain: continue but say so), "invalid" (it cannot receive mail: ask the person to correct it; reason "bad_syntax" means it is not even an address) or "unknown" (could not be checked: ALWAYS let the person continue, never block them). It works signed out. Never show the reason text as an error.
+- vibe.verify.find({ business, country, website }) resolves { address, source_url, verdict, reason }. business is the business name (2 to 120 characters), country is a two-letter code or name, website is optional (pass it when the person knows it). It returns a general mailbox the business itself published on its own site (like info@ or contact@) with the page it came from, or address null when none was found (verdict "unknown", reason such as "no_general_address_published"). It NEVER returns a person's address and never guesses one: do not pass a person's name, do not add fields about a person, and do not build a "find the owner's email" screen. Show source_url so the person can check it. A verdict "risky" address may not receive mail. It needs vibe.auth: call it only for a signed-in person.
+- One business at a time, from a button the person presses. Never call find in a loop, over a list of names, on page load or on a timer, never build a bulk lookup, import, "enrich my list" or export-all screen, and never store found addresses in a public table. The platform has no bulk call and the free limits are small (about 50 email checks and 10 lookups per app each month), so design for a few lookups, not a list.
+- vibe.verify.report({ address, outcome }) tells the platform an address you checked bounced ("bounced"), complained ("complained") or asked to stop ("unsubscribed"). Call it when the app learns that, and stop using the address. Optional.
+- Every call can fail. Catch every rejection and keep the app working: err.status 429 means a free limit was reached (err.code verify_monthly_quota, find_monthly_quota, find_daily_cap, verify_request_cap, verify_rate_limited_ip or verify_rate_limited_user; err.message is a plain sentence you may show, err.retryAfter seconds); err.status 403 with err.code "creator_not_verified" means the app owner has not been verified yet (show "address checks are not available yet" and carry on); err.status 401 means signed out (show the sign-in screen); 503 means try later; 0 means offline. A resolved verdict "unknown" is not an error.
+- vibe.verify without vibe.auth for find, a find with any key besides business, country and website, any vibe.verify member other than email, find and report, and a vibe.verify app that never handles errors are errors that will be sent back to you.
+`;
+
+export const withVibeRules = (rules, enabled, { verify = false } = {}) => (enabled ? `${rules}\n${VIBE_RULES}${verify ? VIBE_VERIFY_RULES : ''}` : rules);
