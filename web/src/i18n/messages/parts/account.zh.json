@@ -45,7 +45,6 @@
       "manage": "管理",
       "startBuilding": "创建应用",
       "manageOpening": "正在打开…",
-      "manageNone": "Your plan was bought in the Android app. Manage it in Google Play.",
       "manageFailed": "账单功能暂时无法使用。请几分钟后重试。"
     },
     "page": {

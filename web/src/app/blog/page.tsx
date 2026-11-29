@@ -19,7 +19,7 @@ const posts = [
   {
     slug: 'build-web-app-without-coding',
     title: 'How to Build a Web App Without Writing a Single Line of Code',
-    excerpt: 'Step-by-step guide to creating a fully functional web application using AI. From idea to deployment in under 10 minutes with VibeBuild.',
+    excerpt: 'Step-by-step guide to creating a working web app using AI, from the first description to a live link, with VibeBuild.',
     date: '2026-03-18',
     readTime: '8 min read',
     category: 'Tutorials',
@@ -27,7 +27,7 @@ const posts = [
   {
     slug: 'vibebuild-vs-bolt-vs-lovable',
     title: 'VibeBuild vs Bolt vs Lovable: Which AI App Builder Should You Use?',
-    excerpt: 'An honest comparison of the top AI app builders in 2026. We break down features, pricing, output quality, and ideal use cases for each platform.',
+    excerpt: 'What VibeBuild does and does not do, and how to judge whether it fits next to tools like Bolt and Lovable.',
     date: '2026-03-15',
     readTime: '10 min read',
     category: 'Comparisons',
@@ -35,7 +35,7 @@ const posts = [
   {
     slug: '5-apps-you-can-build-with-ai',
     title: '5 Impressive Apps You Can Build with AI in Under 10 Minutes',
-    excerpt: 'From productivity dashboards to interactive games — here are five real apps built by VibeBuild users that showcase what AI-powered development can do.',
+    excerpt: 'From productivity dashboards to interactive games — here are five app ideas, with prompts that work well for each.',
     date: '2026-03-12',
     readTime: '5 min read',
     category: 'Inspiration',
@@ -43,7 +43,7 @@ const posts = [
   {
     slug: 'ai-app-development-best-practices',
     title: 'Best Practices for AI-Assisted App Development',
-    excerpt: 'How to write better prompts, iterate effectively, and get the most out of AI app builders. Practical tips from power users who have built hundreds of apps.',
+    excerpt: 'How to write better prompts, iterate effectively, and get the most out of AI app builders. Practical tips for getting good results.',
     date: '2026-03-10',
     readTime: '7 min read',
     category: 'Guides',

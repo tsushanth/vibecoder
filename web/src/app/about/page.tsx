@@ -33,9 +33,9 @@ export default function AboutPage() {
               JavaScript), and VibeBuild then checks the result before showing it to you:
             </p>
             <ol className="list-decimal pl-6 mt-3 space-y-2">
-              <li><strong className="text-foreground">Generate</strong> — the AI writes the whole app from your description</li>
-              <li><strong className="text-foreground">Check</strong> — the code is checked for errors, the app is run in a test browser, and the files are scanned for hard-coded secrets</li>
-              <li><strong className="text-foreground">Repair</strong> — if a check fails, the AI gets one chance to fix the app</li>
+              <li><strong className="text-foreground">Generate</strong> — the AI writes the whole app from your description in one generation pass</li>
+              <li><strong className="text-foreground">Check</strong> — the code is checked for errors, VibeBuild tries to run the app in a test browser, and the files are scanned for hard-coded secrets</li>
+              <li><strong className="text-foreground">Repair</strong> — if a check fails, the AI gets a repair pass</li>
             </ol>
             <p className="mt-3">
               Then you preview the app, ask for changes in the chat, and publish it to a link when you are happy with it.

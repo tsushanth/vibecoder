@@ -39,9 +39,9 @@ Vibe coding can also be a way to learn what an app needs. Describing a change, s
 
 VibeBuild applies this idea to web apps:
 
-- **Generate** — an AI model writes the whole app from your description
-- **Check** — the code is checked for errors, the app is run in a test browser, and the files are scanned for hard-coded secrets
-- **Repair** — if a check fails, the AI gets one chance to fix the app
+- **Generate** — an AI model writes the whole app from your description in one generation pass
+- **Check** — the code is checked for errors, VibeBuild tries to run the app in a test browser, and the files are scanned for hard-coded secrets
+- **Repair** — if a check fails, the AI gets a repair pass
 
 You then preview the app, ask for changes in the chat, and publish it to a link.
 
@@ -59,7 +59,7 @@ Whether you're a seasoned developer looking to prototype faster or someone who's
     content: `
 ## From Idea to Live App in Minutes
 
-You don't need to be a programmer to build a web app. With AI-powered tools like VibeBuild, anyone can go from an idea to a fully functional, deployed web application without writing a single line of code. Here's exactly how to do it.
+You don't need to be a programmer to build a web app. With AI-powered tools like VibeBuild, anyone can go from an idea to a working, published web app without writing a single line of code. Here's exactly how to do it.
 
 ## Step 1: Define Your App Idea
 
@@ -74,9 +74,9 @@ Before you start, spend a few minutes thinking about what you want to build. The
 
 Open VibeBuild and paste your description into the prompt. VibeBuild takes it from there:
 
-1. An AI model writes the complete app
-2. Automated checks look for code errors, run the app in a test browser, and scan for hard-coded secrets
-3. If a check fails, the AI gets one chance to repair the app
+1. An AI model writes the complete app in one generation pass
+2. Automated checks look for code errors, try to run the app in a test browser, and scan for hard-coded secrets
+3. If a check fails, the AI gets a repair pass
 
 When the build finishes, the app opens in a live preview.
 
@@ -95,7 +95,7 @@ Each iteration builds on the previous version, so you never lose progress.
 
 When you're happy with your app, click "Publish." VibeBuild gives you a live URL instantly — no server setup, no domain configuration, no hosting fees. Your app is accessible to anyone with the link.
 
-You can also connect a custom domain for a fully branded experience.
+You can also add your own domain; the Publish dialog shows the DNS record to set up.
 
 ## Step 5: Share and Get Feedback
 
@@ -133,69 +133,31 @@ The barrier between having an idea and having a live app has never been lower. W
     content: `
 ## Choosing the Right AI App Builder
 
-The AI app builder space has exploded in 2025-2026, with several platforms competing to be the best way to turn ideas into functional applications. In this comparison, we'll look at three popular options: VibeBuild, Bolt, and Lovable.
+Several platforms let you turn a description into a working app. Bolt and Lovable are two well-known ones. This post explains what VibeBuild does and does not do, so you can judge whether it fits. For anything about Bolt or Lovable (features, limits, pricing), check their own documentation and pricing pages: these tools change quickly, and we do not restate their details here.
 
-## Overview
+## What VibeBuild does
 
-### VibeBuild
-VibeBuild writes the whole app in one pass, runs automatic checks, and makes one repair attempt if a check fails. It produces self-contained web apps (HTML, CSS, and JavaScript) that you change by chatting. Available on the web and as an Android app.
+- **Builds a self-contained web app.** An AI model writes the whole app (HTML, CSS and JavaScript) in one generation pass. VibeBuild then checks the code for errors, tries to run the app in a test browser, and scans the files for hard-coded secrets. If a check fails, the AI gets a repair pass.
+- **Changes by chat.** You describe a change and VibeBuild updates the app. Every change is saved as a version you can go back to. There is no code editor.
+- **Publishes to a link.** One step gives the app a vibebuild.cc address. You can add your own domain from the Publish dialog, which shows the DNS record to set up.
+- **Community gallery.** Apps whose creators chose to list them appear on Explore, and you can fork any listed app.
+- **Web and Android.** It works in the browser, including on a phone, and there is an Android app on Google Play.
+- **Free for now.** No credit card; fair-use limits (currently 30 builds a day and 50 changes per project) apply.
 
-### Bolt (by StackBlitz)
-Bolt runs entirely in the browser using WebContainers technology. It can install npm packages, run Node.js, and create full-stack applications. Strong focus on the developer experience.
+## What it does not do
 
-### Lovable
-Lovable (formerly GPT Engineer) specializes in creating React applications with Supabase backends. It emphasizes full-stack capabilities with database integration out of the box.
+VibeBuild apps are single-page web apps. There is no code editor, no server code and no npm packages. If you need those, a tool built around a development environment will suit you better.
 
-## Feature Comparison
+## When VibeBuild may fit
 
-### Code Quality
-- **VibeBuild**: Automatic checks catch code errors, and a repair pass fixes what they find before you see the app. You change the app by chat; there is no code editor.
-- **Bolt**: A browser-based workspace where you can read and edit the generated code yourself.
-- **Lovable**: React code generation with Supabase integration.
-
-### Deployment
-- **VibeBuild**: One-click publish to a live URL. You can connect your own domain. Community sharing built in.
-- **Bolt**: Preview in browser, but deployment requires manual export or StackBlitz hosting.
-- **Lovable**: Deploys to Netlify or similar services. Requires connecting external accounts.
-
-### Community
-- **VibeBuild**: Built-in community gallery where you can browse, fork, and remix other users' apps.
-- **Bolt**: No built-in community features.
-- **Lovable**: Discord community, but no in-app sharing.
-
-### Pricing
-- **VibeBuild**: Free for now, every feature included, with a daily fair-use limit
-- **Bolt**: Free tier with limited tokens, Pro at $20/month
-- **Lovable**: Free tier with limited credits, paid plans start at $20/month
-
-### Mobile Access
-- **VibeBuild**: Works in the phone browser, plus an Android app
-- **Bolt**: Browser-only
-- **Lovable**: Browser-only
-
-## When to Use Each
-
-**Choose VibeBuild if:**
-- You want the fastest path from idea to deployed app
-- You value community and discovering what others have built
-- You want to build on mobile devices
-- You want affordable pricing
-
-**Choose Bolt if:**
-- You're a developer who wants full control over the tech stack
-- You need npm packages and Node.js capabilities
-- You're building complex full-stack applications
-
-**Choose Lovable if:**
-- You specifically need React + Supabase apps
-- You want AI-generated database schemas
-- You're building data-driven applications
+- You want a short path from a description to a live link
+- You want to browse and fork what others have built
+- You want to start from your phone
+- You want to try it without paying
 
 ## Conclusion
 
-Each platform has its strengths. VibeBuild focuses on speed, simplicity, and community — which suits for rapid prototyping, non-developers, and anyone who wants to go from idea to live app as fast as possible. Bolt and Lovable offer more developer-oriented features for those who need fine-grained control.
-
-The best way to decide? Try all three with their free tiers and see which workflow clicks for you.
+VibeBuild focuses on speed, simplicity and community: a good fit for quick prototypes and for people who do not want to touch code. If you want full control over the code and the tech stack, look at tools that give you a development environment, and try a few before you decide.
     `,
   },
   '5-apps-you-can-build-with-ai': {

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const faqs = [
   {
     q: 'What is VibeBuild?',
-    a: 'VibeBuild is an AI-powered platform that lets you create fully functional web apps by describing what you want in your own words. VibeBuild generates the app, checks that it runs, and gives you a live preview that you can change by chat and publish to a link.',
+    a: 'VibeBuild is an AI-powered platform that lets you create web apps by describing what you want in your own words. VibeBuild generates the app, runs automatic checks on it, and gives you a live preview that you can change by chat and publish to a link.',
   },
   {
     q: 'Do I need to know how to code?',
@@ -24,12 +24,12 @@ const faqs = [
   {
     q: 'Is VibeBuild free?',
     a: ALL_FREE
-      ? 'Yes. VibeBuild is free while we grow: every feature is included, no credit card. That includes custom domains and one-click publishing. Fair-use limits (currently 30 builds a day and 50 changes per project) give everyone a turn.'
+      ? 'Yes. VibeBuild is free while we grow: every feature is included, no credit card. That includes one-click publishing. Fair-use limits (currently 30 builds a day and 50 changes per project) give everyone a turn.'
       : 'Yes. The free plan includes 3 tweaks per project, public project hosting, and one-click deployment. Pro ($9.99 a month) adds unlimited tweaks, private projects, and custom domains.',
   },
   {
     q: 'How does VibeBuild build my app?',
-    a: 'An AI model writes the whole app from your description. VibeBuild then checks the result: it looks for code errors, runs the app in a test browser, and scans the files for hard-coded secrets. If a check fails, the AI gets one chance to repair the app. After that you preview it and ask for changes in the chat.',
+    a: 'An AI model writes the whole app from your description in one generation pass. VibeBuild then checks the result: it looks for code errors, tries to run the app in a test browser, and scans the files for hard-coded secrets. If a check fails, the AI gets a repair pass. After that you preview it and ask for changes in the chat.',
   },
   {
     q: 'Can I edit the generated code?',
@@ -37,7 +37,7 @@ const faqs = [
   },
   {
     q: 'How do I deploy my app?',
-    a: 'Click the "Publish" button and your app gets a live URL instantly. No server setup or hosting configuration needed. ' + (ALL_FREE ? 'You can also connect your own custom domain.' : 'Pro users can also connect custom domains.'),
+    a: 'Click the "Publish" button and your app gets a live URL instantly. No server setup or hosting configuration needed. ' + (ALL_FREE ? 'You can also add your own domain; the Publish dialog shows the DNS record to set up.' : 'Pro users can also connect custom domains.'),
   },
   {
     q: 'Can other people see my apps?',

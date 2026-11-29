@@ -8,7 +8,7 @@
 - Generate: the app is built as a self-contained web app (HTML, CSS, JavaScript).
 - Preview: open the app in a live preview before you publish.
 - Iterate: ask for changes and review earlier versions.
-- Publish: deploy to a vibebuild.cc subdomain, connect your own domain, or export an Android APK that opens the published app.
+- Publish: deploy to a vibebuild.cc subdomain, add your own domain (the publish dialog shows the DNS setup), or export an Android APK that opens the published app.
 
 ## Where to use it
 

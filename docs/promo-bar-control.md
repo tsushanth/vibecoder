@@ -11,15 +11,20 @@ means off: the bar is on every page, the deploy server does no extra lookup, `PO
 
 ## What is stored
 
-`deployments.hide_promo_bar boolean not null default false`, one value per published project (migration
-`backend/supabase/migrations/20261129000000_deployments_hide_promo_bar.sql`, rollback in `backend/supabase/rollback/`). A redeploy does not
-touch it; unpublishing keeps the row, so the choice survives a republish.
+`deployments.hide_promo_bar boolean not null default false`, one value per deployment row (migration
+`backend/supabase/migrations/20261129000000_deployments_hide_promo_bar.sql`, rollback in `backend/supabase/rollback/`). The migration also
+enables row level security on `deployments` and revokes anon/authenticated access (service role only, like the other server-side tables), and
+carries the SQL to verify that afterwards. A redeploy under the same name keeps the value. Unpublishing keeps the old row (status `deleted`);
+republishing under a new name creates a new row with the default (shown), so the creator sets the choice again. The API always uses the active
+row of the project (else the newest).
 
-Apply the migration before turning the switch on. If the column is missing the deploy server cannot read the setting and shows the bar.
+Apply the migration before turning the switch on. If the column is missing, the deploy server shows the bar, the API still reports apps as
+published and offers no control (`promoBarControl: false`), and the setting route answers 503.
 
 ## Behaviour with the switch on
 
-- Hidden is `hide_promo_bar = true`. Nothing stored, a lookup error, or a preview page all show the bar.
+- Hidden is `hide_promo_bar = true`. Nothing stored, a lookup error, a lookup slower than 400 ms, or a preview page all show the bar.
+  A failed lookup is retried after 5 seconds; simultaneous first views of an app share one query.
 - Hidden pages carry no branding, no Try Free link and no extra body padding. A small Report link stays, because every public page that
   hosts user-made content keeps a takedown route.
 - Allowed on a vibebuild.cc subdomain and on a verified custom domain (the deploy server only serves domains whose verification is active).
@@ -29,4 +34,12 @@ Apply the migration before turning the switch on. If the column is missing the d
 ## API
 
 `POST /api/deploy/:projectId/promo-bar` with `{ "userId": "...", "hidden": true | false }`. Same auth as the other deploy routes: the
-project's creator, with their own token for a real account. 409 if the app is not published yet.
+project's creator, with a verified token for that exact user id (anonymous device ids need a token here too, unlike publish, because the
+setting also removes the branded takedown route). 409 if the app is not published; 503 if the migration is missing.
+
+## Turning it on
+
+1. Apply the migration and run the verification queries in it.
+2. Deploy the deploy server, API and web with the switch off; check a published page and `GET /api/deploy/:id/deploy` are unchanged.
+3. Switch on the deploy server first (it changes nothing while every stored value is false), then the API (the toggle appears).
+Rollback is the reverse: API off, deploy server off, then optionally the down migration.

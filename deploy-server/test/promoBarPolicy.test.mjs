@@ -83,3 +83,27 @@ test("lookup: one app's setting does not leak to another", async () => {
   assert.equal(await l.isHidden("quiet-app"), true);
   assert.equal(await l.isHidden("loud-app"), false);
 });
+
+test("lookup: a failed read is retried after a few seconds, not a full minute", async () => {
+  let t = 0, calls = 0, ok = false;
+  const l = createHideLookup({ read: async () => { calls++; if (!ok) throw new Error("blip"); return { hidden: true }; }, now: () => t });
+  assert.equal(await l.isHidden("my-app"), false);
+  t = 6_000; ok = true;
+  assert.equal(await l.isHidden("my-app"), true);
+  assert.equal(calls, 2);
+});
+
+test("lookup: a slow read does not hold the page; the bar is shown", async () => {
+  const l = createHideLookup({ read: () => new Promise((r) => setTimeout(() => r({ hidden: true }), 300)), timeoutMs: 20 });
+  const started = Date.now();
+  assert.equal(await l.isHidden("slow-app"), false);
+  assert.ok(Date.now() - started < 200);
+});
+
+test("lookup: a burst on a cold app sends one query", async () => {
+  let calls = 0;
+  const l = createHideLookup({ read: async () => { calls++; await new Promise((r) => setTimeout(r, 20)); return { hidden: true }; } });
+  const all = await Promise.all([1, 2, 3, 4, 5].map(() => l.isHidden("busy-app")));
+  assert.deepEqual(all, [true, true, true, true, true]);
+  assert.equal(calls, 1);
+});

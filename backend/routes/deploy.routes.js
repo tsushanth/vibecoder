@@ -217,12 +217,36 @@ router.delete('/:projectId/deploy', async (req, res) => {
     }
 });
 
+// With the promo-bar control on, a project can have more than one deployment row (unpublish keeps the old row as 'deleted', and republishing
+// under a new name adds another). The current one is the active row, else the newest. Returns { row } or { error }.
+async function currentDeployment(projectId, cols) {
+    const { data, error } = await supabase.from('deployments').select(cols).eq('project_id', projectId).order('deployed_at', { ascending: false }).limit(5);
+    if (error) return { error };
+    const list = Array.isArray(data) ? data : [];
+    return { row: list.find((r) => r.status === 'active') || list[0] || null };
+}
+
+const OLD_COLS = 'id, subdomain, status, deployed_at, ads_enabled';
+let warnedMissingPromoColumn = false;
+
 router.get('/:projectId/deploy', async (req, res) => {
     try {
         const { projectId } = req.params;
         // The hide_promo_bar column is read only while the control is on, so the response (and the query) are unchanged while it is off.
-        const control = promoBarControlEnabled();
-        const { data } = await supabase.from('deployments').select(control ? 'id, subdomain, status, deployed_at, ads_enabled, hide_promo_bar' : 'id, subdomain, status, deployed_at, ads_enabled').eq('project_id', projectId).single();
+        let control = promoBarControlEnabled();
+        let data;
+        if (!control) {
+            ({ data } = await supabase.from('deployments').select(OLD_COLS).eq('project_id', projectId).single());
+        } else {
+            let found = await currentDeployment(projectId, `${OLD_COLS}, hide_promo_bar`);
+            if (found.error) {
+                // Most likely the migration is not applied yet. Never make published apps look unpublished: read the old columns, offer no control.
+                if (!warnedMissingPromoColumn) { warnedMissingPromoColumn = true; console.warn('[promo-bar] could not read deployments.hide_promo_bar; is the migration applied?', found.error.code || ''); }
+                control = false;
+                found = await currentDeployment(projectId, OLD_COLS);
+            }
+            data = found.row;
+        }
 
         if (!data) return res.json({ success: true, deployed: false });
 
@@ -234,7 +258,8 @@ router.get('/:projectId/deploy', async (req, res) => {
             url: `https://${data.subdomain}.vibebuild.cc`,
             deployedAt: data.deployed_at,
             adsEnabled: data.ads_enabled || false,
-            ...(control ? { promoBarControl: true, promoBarHidden: data.hide_promo_bar === true } : {})
+            ...(control ? { promoBarControl: true, promoBarHidden: data.hide_promo_bar === true } : {}),
+            ...(!control && promoBarControlEnabled() ? { promoBarControl: false } : {})
         });
     } catch (error) {
         res.status(500).json({ error: 'Failed to check deployment' });
@@ -292,16 +317,19 @@ router.post('/:projectId/promo-bar', async (req, res) => {
         if (!userId || typeof userId !== 'string') return res.status(400).json({ error: 'userId is required' });
         const parsed = parsePromoBarBody(req.body);
         if (parsed.error) return res.status(400).json({ error: parsed.error });
-        if (await denyUnlessActor(req, res, userId, { verifyUser: req.app.locals.verifyUser || verifiedUserId })) return;
+        // strict: a verified token for this exact id, even for an anonymous device id. Hiding the bar also hides the branded takedown route,
+        // so it is not open to anyone who merely knows a creator id (creator ids are public).
+        if (await denyUnlessActor(req, res, userId, { verifyUser: req.app.locals.verifyUser || verifiedUserId, strict: true })) return;
 
         const { data: project } = await supabase.from('projects').select('creator_id').eq('id', projectId).single();
         if (!project || project.creator_id !== userId) return res.status(403).json({ error: 'Not authorized' });
 
-        // A project with no deployment has no published page to change.
-        const { data: deployment } = await supabase.from('deployments').select('id').eq('project_id', projectId).single();
-        if (!deployment) return res.status(409).json({ error: 'Publish the app first' });
+        // Only a published app has a page to change; with several rows for the project, the active one is used.
+        const { row: deployment } = await currentDeployment(projectId, 'id, status');
+        if (!deployment || deployment.status !== 'active') return res.status(409).json({ error: 'Publish the app first' });
 
-        const { error } = await supabase.from('deployments').update({ hide_promo_bar: parsed.hidden }).eq('project_id', projectId);
+        const { error } = await supabase.from('deployments').update({ hide_promo_bar: parsed.hidden }).eq('id', deployment.id);
+        if (error && (error.code === '42703' || /hide_promo_bar/.test(error.message || ''))) return res.status(503).json({ error: 'This setting is not available yet' });
         if (error) throw error;
         res.json({ success: true, promoBarHidden: parsed.hidden });
     } catch (error) {

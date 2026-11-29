@@ -213,6 +213,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
         setConfirmItems(out.destructive);
       }
       onPublished(result.url);
+      void refreshPromoState();
     } catch (err) {
       if (err instanceof ApiError && err.data?.error !== 'destructive_confirmation_requires_owner') {
         setError(err.message);
@@ -246,6 +247,8 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
       setLiveUrl(null);
       setDeployedAt(null);
       setDomainStatus(null);
+      setPromoControl(false);
+      setPromoHidden(false);
       onPublished('');
     } catch {
       setError(t('publish.unpublishFailed'));
@@ -265,6 +268,17 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
       setListError(ta('listFailed'));
     } finally {
       setIsListing(false);
+    }
+  }
+
+  // After a publish the bar setting belongs to the current deployment: read it again so the control appears (or resets) without reopening.
+  async function refreshPromoState() {
+    try {
+      const data = await api.get<DeploymentInfoResponse>(`/api/deploy/${projectId}/deploy`);
+      setPromoControl(data.deployed === true && data.promoBarControl === true);
+      setPromoHidden(data.promoBarHidden === true);
+    } catch {
+      setPromoControl(false);
     }
   }
 

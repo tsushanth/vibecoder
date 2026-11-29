@@ -28,7 +28,7 @@ const bricolage = Bricolage_Grotesque({
 export const metadata: Metadata = {
   title: "VibeBuild - Describe Your App, We Build It",
   description:
-    "Build fully functional web apps by describing what you want. VibeBuild writes the app, checks that it runs, and gives you a live preview you can change by chat and publish to a link. Free for now, no credit card.",
+    "Build web apps by describing what you want. VibeBuild writes the app, runs automatic checks on it, and gives you a live preview you can change by chat and publish to a link. Free for now, no credit card.",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "VibeBuild - Describe Your App, We Build It",
     description:
-      "Build fully functional web apps by describing what you want. AI-powered app builder. Free for now, no credit card.",
+      "Build web apps by describing what you want. AI-powered app builder. Free for now, no credit card.",
     siteName: "VibeBuild",
     type: "website",
   },

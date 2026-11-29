@@ -27,25 +27,46 @@ export function shouldHidePromoBar({ controlEnabled, hideSetting, host }) {
 
 /**
  * A cached reader of the stored setting. `read(subdomain)` resolves to { hidden: boolean } or { error }.
- * Cached for `ttlMs` so a creator's change shows within about a minute and a busy app costs one query a minute.
+ * A good answer is cached for `ttlMs` (a creator's change shows within about a minute; a busy app costs one query a minute). A failed or
+ * slow read shows the bar, is cached only for `errorTtlMs` so a short blip heals fast, and never waits longer than `timeoutMs`.
+ * Simultaneous first views of an app share one query.
  */
-export function createHideLookup({ read, ttlMs = 60_000, maxEntries = 5000, now = Date.now }) {
+export function createHideLookup({ read, ttlMs = 60_000, errorTtlMs = 5_000, timeoutMs = 400, maxEntries = 5000, now = Date.now }) {
   const cache = new Map();
+  const inflight = new Map();
+
+  async function fetchOne(subdomain) {
+    let hidden = false;
+    let failed = false;
+    let timer;
+    try {
+      const r = await Promise.race([
+        Promise.resolve().then(() => read(subdomain)),
+        new Promise((resolve) => { timer = setTimeout(() => resolve({ error: "timeout" }), timeoutMs); }),
+      ]);
+      failed = !r || !!r.error;
+      hidden = !failed && r.hidden === true;
+    } catch {
+      failed = true;
+    } finally {
+      clearTimeout(timer);
+    }
+    if (cache.size >= maxEntries) cache.clear();
+    cache.set(subdomain, { hidden, at: now(), ttl: failed ? errorTtlMs : ttlMs });
+    return hidden;
+  }
+
   return {
     async isHidden(subdomain) {
       if (typeof subdomain !== "string" || PREVIEW.test(subdomain)) return false; // previews have no deployment row
       const hit = cache.get(subdomain);
-      if (hit && now() - hit.at < ttlMs) return hit.hidden;
-      let hidden = false;
-      try {
-        const r = await read(subdomain);
-        hidden = !!r && !r.error && r.hidden === true;
-      } catch {
-        hidden = false;
+      if (hit && now() - hit.at < hit.ttl) return hit.hidden;
+      let p = inflight.get(subdomain);
+      if (!p) {
+        p = fetchOne(subdomain).finally(() => inflight.delete(subdomain));
+        inflight.set(subdomain, p);
       }
-      if (cache.size >= maxEntries) cache.clear();
-      cache.set(subdomain, { hidden, at: now() });
-      return hidden;
+      return p;
     },
   };
 }
