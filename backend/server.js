@@ -18,6 +18,7 @@ import { flushLlmUsage } from './lib/llmUsageInstance.js';
 import githubRoutes from './routes/github.routes.js';
 import appdataRoutes from './routes/appdata.routes.js';
 import { createSecretsRouter } from './routes/secrets.routes.js';
+import { createCollaborationRouter } from './routes/collaboration.routes.js';
 import { createUsageRouter } from './routes/usage.routes.js';
 import { createSchemaPlanRouter } from './routes/schemaPlan.routes.js';
 import { createBillingPortalRouter } from './routes/billingPortal.routes.js';
@@ -142,6 +143,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/events', eventsRoutes);
 app.use('/api/visits', visitsRoutes);
 app.use('/api/generate-auth', generateAuthRoutes);
+app.use('/api/projects', createCollaborationRouter()); // project collaboration: falls through untouched unless PROJECT_COLLAB=on
 app.use('/api/projects', projectsRoutes);
 app.use('/api/subscriptions', subscriptionsRoutes);
 app.use('/api/webhooks/revenuecat', revenuecatWebhookRoutes);
