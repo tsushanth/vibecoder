@@ -69,6 +69,8 @@ export const PUSH_OUTCOMES = Object.freeze(['sent', 'failed', 'unregistered', 'n
 // What a finished build turned out to be, for measuring how many apps that need accounts or shared data really use the platform.
 export const BACKEND_MODES = Object.freeze(['platform', 'device_only', 'none']);
 export const SMOKE_RESULTS = Object.freeze(['ok', 'warn', 'skipped']);
+// What the worker's pretend-backend detectors saw in a finished app (worker/lib/backendhonesty.js HONESTY_IDS): stable ids, never content.
+export const HONESTY_FINDING_IDS = Object.freeze(['backend.localstorage_as_database', 'backend.fake_login', 'backend.mock_data_as_database']);
 // Where a worker build failed and why: the worker's own fixed words (worker/server.js sendError, worker/lib/generate.js causes).
 export const FAIL_STAGES = Object.freeze(['generate', 'worker']);
 export const FAIL_CODES = Object.freeze(['no_files', 'check_failed', 'scan_failed', 'provider_error', 'declined_text', 'budget', 'timeout', 'quota', 'cli_no_app', 'exception']);
@@ -80,6 +82,7 @@ const intIn = (lo, hi) => (v) => {
     return n >= lo && n <= hi ? n : undefined;
 };
 const bool = (v) => (typeof v === 'boolean' ? v : undefined);
+const findingIds = (v) => { if (!Array.isArray(v)) return undefined; const out = HONESTY_FINDING_IDS.filter((id) => v.includes(id)); return out.length ? out : undefined; };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // One validator per allowed prop key. A key that is not here is dropped; a value that fails its validator is dropped.
@@ -103,6 +106,9 @@ const PROP_VALIDATORS = Object.freeze({
     notifications_enabled: bool,
     backend_mode: oneOf(BACKEND_MODES),
     smoke: oneOf(SMOKE_RESULTS),
+    uses_platform: bool,  // the finished app calls the platform (vibe.auth, vibe.db, ...), classified or not
+    needs_backend: bool,  // the request asked for accounts or shared data (worker/lib/capabilities.js)
+    findings: findingIds,
     fail_stage: oneOf(FAIL_STAGES),
     fail_code: oneOf(FAIL_CODES),
     tables_made_private: intIn(1, 100), // publish: how many shared (authenticated) tables were published as per-person

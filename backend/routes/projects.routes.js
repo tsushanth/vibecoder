@@ -1,5 +1,5 @@
 import { clientIp } from '../lib/clientIp.js';
-import { resultNotes } from '../lib/buildNotes.js';
+import { resultNotes, buildMeasures, saveBuildNotes } from '../lib/buildNotes.js';
 import { deployServerHeaders } from '../lib/deployServerAuth.js';
 import { apkHostFor } from '../lib/apkHost.js';
 import express from 'express';
@@ -865,7 +865,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             label: 'generate',
             trace,
             onResult: async (parsed, res) => {
-                buildEvents.buildReady(placeholderProjectId, { userId, source: sourceFromRequest(req) });
+                buildEvents.buildReady(placeholderProjectId, { userId, source: sourceFromRequest(req), extra: buildMeasures(parsed) });
 
                 const generationId = `gen-${Date.now()}-${crypto.randomUUID().split('-')[0]}`;
                 const savedProjectId = placeholderProjectId;
@@ -1302,7 +1302,7 @@ router.post('/:id/feedback', async (req, res) => {
 router.post('/:id/build-complete', async (req, res) => {
     try {
         const { id } = req.params;
-        const { bundle, status, error, userId, secret, capability, smoke } = req.body;
+        const { bundle, status, error, userId, secret, notes } = req.body;
 
         if (secret !== WORKER_SECRET) return res.status(401).json({ error: 'Unauthorized' });
         if (!id) return res.status(400).json({ error: 'Missing id' });
@@ -1316,7 +1316,8 @@ router.post('/:id/build-complete', async (req, res) => {
             }
             console.log(`[build-complete] Project ${id} ready`);
             // backend_mode / smoke: what the finished app turned out to be (platform backend, device only, or no backend needed) and the worker's smoke check; both are allow-listed codes
-            buildEvents.buildReady(id, { userId: typeof userId === 'string' ? userId : undefined, extra: { backend_mode: capability, smoke } });
+            buildEvents.buildReady(id, { userId: typeof userId === 'string' ? userId : undefined, extra: buildMeasures(req.body) });
+            void saveBuildNotes(supabase, id, notes); // the notice the creator should see with this build (best effort; needs projects.build_notes)
 
             // Auto-deploy preview + capture thumbnail
             try {

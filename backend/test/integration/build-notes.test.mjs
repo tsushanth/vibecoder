@@ -1,4 +1,5 @@
 import '../helpers/env.mjs';
+process.env.APP_EVENTS_TEST = '1'; // the event recorder is off under NODE_ENV=test unless a test opts in
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
@@ -7,11 +8,14 @@ import { stubSupabase, eqOf } from '../helpers/supabaseStub.mjs';
 
 let workerBundle = 'QUJD';
 let revertMode = false;
-let workerNotes;
+let workerNotes; let workerExtra = {};
 const { supabase } = await import('../../config/database.js');
 
 const PID = 'abcdef12-3456-7890-abcd-ef1234567890';
+const writes = []; const events = [];
 stubSupabase(supabase, (q) => {
+    if (q.table === 'projects' && q.op === 'update') writes.push(q.payload);
+    if (q.table === 'app_events' && q.op === 'insert') events.push(q.payload);
     if (q.table === 'projects' && q.op === 'insert') return { data: { id: PID }, error: null };
     if (revertMode && q.table === 'projects' && q.single) return { data: { id: PID, creator_id: 'owner-1', github_repo: 'repo-x', preview_url: `https://prev-${PID.substring(0, 8)}.vibebuild.cc`, published_url: null }, error: null };
     if (q.single) return { data: null, error: { code: 'PGRST116' } };
@@ -30,7 +34,7 @@ before(async () => {
     globalThis.fetch = (url, opts = {}) => {
         const u = new URL(String(url));
         if (u.hostname === '127.0.0.1') return realFetch(url, opts);
-        if (u.pathname === '/generate') return Promise.resolve(new Response(sseResult(workerNotes ? { notes: workerNotes } : {}), { status: 200, headers: { 'content-type': 'text/event-stream' } }));
+        if (u.pathname === '/generate') return Promise.resolve(new Response(sseResult({ ...workerExtra, ...(workerNotes ? { notes: workerNotes } : {}) }), { status: 200, headers: { 'content-type': 'text/event-stream' } }));
         if (u.pathname === '/revert') return Promise.resolve(new Response(JSON.stringify({ bundle: workerBundle, bundleSize: 3 }), { status: 200, headers: { 'content-type': 'application/json' } }));
         if (u.pathname === '/deploy') return Promise.resolve(new Response(deployOk ? '{}' : '{"error":"boom"}', { status: deployOk ? 200 : 500, headers: { 'content-type': 'application/json' } }));
         return Promise.resolve(new Response('', { status: 500 })); // screenshot service and anything else
@@ -57,4 +61,29 @@ test('generate (stream): the notes the worker sends reach the creator with the r
     evts = (await r.text()).split('\n\n').filter((x) => x.startsWith('data: ')).map((x) => JSON.parse(x.slice(6)));
     result = evts.find((e) => e.type === 'result');
     assert.ok(result && !('notes' in result));
+});
+
+test('build-complete (the callback path of current clients): the notes are stored with the project and the measures go to the build_ready event path', async () => {
+    reset(); writes.length = 0;
+    const r = await quiet(() => buildComplete({ bundle: 'QUJD', status: 'ready', capability: 'device_only', usesPlatform: false, needsBackend: true, findings: ['backend.fake_login', 'junk'], notes: [{ code: 'device', text: 'Data stays on this phone.' }, { code: 'evil', text: 'x' }] }));
+    assert.equal(r.status, 200);
+    assert.ok(await waitFor(() => writes.some((w) => w.build_notes)));
+    assert.deepEqual(writes.find((w) => w.build_notes).build_notes, [{ code: 'device', text: 'Data stays on this phone.' }]);
+    writes.length = 0;
+    assert.equal((await quiet(() => buildComplete({ bundle: 'QUJD', status: 'ready' }))).status, 200);
+    await new Promise((r) => setTimeout(r, 300));
+    assert.ok(!writes.some((w) => 'build_notes' in w), 'no notes, no write');
+});
+
+test('generate (stream): build_ready carries backend_mode, uses_platform, needs_backend and the finding ids (codes only)', async () => {
+    reset(); events.length = 0; workerNotes = undefined;
+    workerExtra = { capability: 'device_only', smoke: 'ok', usesPlatform: false, needsBackend: true, findings: ['backend.fake_login', 'free text'] };
+    try {
+        const r = await quiet(() => realFetch(`${srv.base}/api/projects/generate`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt: 'a small counter app please', userId: 'user-9', stream: true }) }));
+        await r.text();
+        assert.ok(await waitFor(() => events.some((e) => e.event === 'build_ready')));
+        const props = events.find((e) => e.event === 'build_ready').props;
+        assert.equal(props.backend_mode, 'device_only'); assert.equal(props.smoke, 'ok'); assert.equal(props.uses_platform, false); assert.equal(props.needs_backend, true);
+        assert.deepEqual(props.findings, ['backend.fake_login']);
+    } finally { workerExtra = {}; }
 });
