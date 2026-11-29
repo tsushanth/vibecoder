@@ -4,7 +4,7 @@ import { loadHooks, plain, hooksSource } from './load.mjs';
 import { checkExternalDeps } from '../../validators.js';
 
 // All numbers, names and addresses in these tests are synthetic: this repo is public.
-const OWNER = { owner: { whatsapp: '5511912345678' } };
+const OWNER = { owner: { whatsapp: '+5511912345678' } };
 const nb = (s) => String(s).replace(/[  ]/g, ' ');
 const ORDER = {
     code: 'AB12CD', lang: 'en', locale: 'en-US', currency: 'USD', mode: 'pickup', payment: 'Bank transfer',
@@ -41,7 +41,7 @@ test('the owner number is never read from localStorage, inputs or the URL', () =
 });
 
 test('a config object cannot be changed after load by editing the object the page holds', () => {
-    const cfg = { owner: { whatsapp: '5511912345678' } };
+    const cfg = { owner: { whatsapp: '+5511912345678' } };
     const { hooks } = loadHooks({ PACK_CONFIG: cfg });
     assert.equal(hooks.config.owner().digits, '5511912345678');
     cfg.owner.whatsapp = '5599900000000'; // a page script editing the object after the hooks read it
@@ -49,30 +49,47 @@ test('a config object cannot be changed after load by editing the object the pag
 });
 
 // ---------------------------------------------------------------- wa.me
-test('wa.me link: digits-only number, URL-encoded text that round-trips for every script, emoji and newline', () => {
-    const { hooks } = loadHooks();
+test('there is no any-number link builder: the only recipient is the configured owner, and the API is frozen', () => {
+    const { hooks } = loadHooks({ PACK_CONFIG: OWNER });
+    assert.equal('linkTo' in hooks.whatsapp, false);
+    assert.deepEqual(Object.keys(hooks.whatsapp).sort(), ['ownerLink', 'shareLink']);
+    assert.equal(Object.isFrozen(hooks), true);
+    for (const ns of ['config', 'phone', 'whatsapp', 'order', 'fmt', 'i18n', 'ui', 'events']) assert.equal(Object.isFrozen(hooks[ns]), true, ns);
+    assert.throws(() => { hooks.config.owner = () => ({ ok: true, digits: '5599900000000' }); }, TypeError); // a page script trying to replace it
+    assert.throws(() => { hooks.order = {}; }, TypeError);
+    assert.equal(hooks.config.owner().digits, '5511912345678');
+});
+
+test('wa.me link: digits-only owner number, URL-encoded text that round-trips for every script, emoji and newline', () => {
+    const { hooks } = loadHooks({ PACK_CONFIG: OWNER });
     for (const text of ['Olá, quero 2 camisetas', 'मुझे दो टी-शर्ट चाहिए', 'أريد قميصين', 'İstanbul İçin Işık', 'pizza 🍕 x2\nSecond line\r\nThird', 'a&b=c?d#e%f+g', '😀'.repeat(20)]) {
-        const r = plain(hooks.whatsapp.linkTo('5511912345678', text));
+        const r = plain(hooks.whatsapp.ownerLink(text));
         assert.equal(r.ok, true, text);
-        assert.match(r.url, /^https:\/\/wa\.me\/5511912345678\?text=[A-Za-z0-9%._~!*'()-]*$/);
+        assert.match(r.url, /^https:\/\/wa\.me\/5511912345678\?text=[A-Za-z0-9%._~-]*$/);
         assert.equal(decodeURIComponent(r.url.split('?text=')[1]), text);
     }
 });
 
-test('wa.me link: normalises a national number with a country, refuses garbage, never builds a link without a valid number', () => {
-    const { hooks } = loadHooks();
-    assert.equal(hooks.whatsapp.linkTo('(11) 91234-5678', 'x', { country: 'BR' }).url, 'https://wa.me/5511912345678?text=x');
-    for (const bad of ['', '123', 'abc', null, undefined, '+0123456789', '1234567890123456']) {
-        const r = plain(hooks.whatsapp.linkTo(bad, 'x'));
-        assert.equal(r.ok, false, String(bad)); assert.equal(r.url, undefined);
+test('ownerLink ignores every caller option except lang and maxEncoded: no country, number or recipient can be supplied (M1)', () => {
+    const cases = [
+        ['+91 98765 43210', { country: 'ID' }, '919876543210'],
+        ['+51 912 345 678', { country: 'BR' }, '51912345678'],
+        ['+56 9 1234 5678', { country: 'BR' }, '56912345678'],
+        ['+5511912345678', { number: '5599900000000', digits: '5599900000000', to: '5599900000000', phone: '5599900000000' }, '5511912345678'],
+    ];
+    for (const [whatsapp, opts, digits] of cases) {
+        const { hooks } = loadHooks({ PACK_CONFIG: { owner: { whatsapp } } });
+        assert.equal(plain(hooks.whatsapp.ownerLink('hi', opts)).url, `https://wa.me/${digits}?text=hi`, whatsapp + JSON.stringify(opts));
     }
 });
 
-test('wa.me link: text over the encoded cap is refused, not cut silently', () => {
-    const { hooks } = loadHooks();
-    const r = plain(hooks.whatsapp.linkTo('5511912345678', 'x'.repeat(1501)));
-    assert.equal(r.ok, false); assert.equal(r.reason, 'text_too_long');
-    assert.equal(hooks.whatsapp.linkTo('5511912345678', 'x'.repeat(1500)).ok, true);
+test('text over the encoded cap is refused, not cut; maxEncoded can lower the cap but never raise it above 1500 (S10)', () => {
+    const { hooks } = loadHooks({ PACK_CONFIG: OWNER });
+    assert.equal(plain(hooks.whatsapp.ownerLink('x'.repeat(1501))).reason, 'text_too_long');
+    assert.equal(hooks.whatsapp.ownerLink('x'.repeat(1500)).ok, true);
+    assert.equal(plain(hooks.whatsapp.ownerLink('x'.repeat(1501), { maxEncoded: 100000 })).reason, 'text_too_long');
+    assert.equal(plain(hooks.whatsapp.ownerLink('x'.repeat(200), { maxEncoded: 100 })).reason, 'text_too_long');
+    assert.equal(hooks.whatsapp.shareLink('x'.repeat(1501)).ok, false);
 });
 
 test('ownerLink goes to the configured number only and says so clearly when there is none', () => {
@@ -82,6 +99,26 @@ test('ownerLink goes to the configured number only and says so clearly when ther
     assert.equal(none.ok, false); assert.equal(none.reason, 'owner_number_missing');
     assert.match(none.message, /WhatsApp/); assert.doesNotMatch(none.message, /\d{6}/);
     assert.equal(none.url, undefined);
+});
+
+test('the owner number needs a plus or a country: a bare national number is never read as international (S5)', () => {
+    const owner = (whatsapp, country) => plain(loadHooks({ PACK_CONFIG: { owner: { whatsapp, country } } }).hooks.config.owner());
+    assert.equal(owner('9876543210').reason, 'owner_number_invalid');
+    assert.equal(owner(12345678).reason, 'owner_number_invalid', 'a number-typed value');
+    assert.equal(owner('5511912345678').reason, 'owner_number_invalid', 'digits with no plus and no country');
+    assert.equal(owner('5511912345678', 'BR').digits, '5511912345678');
+    assert.equal(owner('11 91234-5678', 'br').digits, '5511912345678', 'country in lower case');
+    assert.equal(owner('+5511912345678').digits, '5511912345678');
+    assert.equal(owner('0525512345678', 'MX').ok, false);
+});
+
+test('country values that name Object.prototype members are refused, never thrown on (M3)', () => {
+    for (const country of ['__proto__', 'constructor', 'toString', 'hasOwnProperty', 'valueOf']) {
+        const { hooks } = loadHooks({ PACK_CONFIG: { owner: { whatsapp: '11 91234-5678', country } } });
+        assert.equal(hooks.config.owner().reason, 'owner_number_invalid', country);
+        assert.equal(plain(hooks.phone.normalize('11 91234-5678', country)).reason, 'unsupported_country', country);
+        assert.equal(hooks.order.send(ORDER).ok, false, country);
+    }
 });
 
 test('shareLink has no number: the user picks the chat', () => {
@@ -261,6 +298,101 @@ test('order codes are 6 letters or digits, deterministic for a given clock and r
     assert.match(code, /^[A-Z0-9]{6}$/);
     assert.equal(code, hooks.order.newCode(() => 0.5, 1700000000000));
     assert.notEqual(code, hooks.order.newCode(() => 0.9, 1700000000000));
+});
+
+// ---------------------------------------------------------------- send never loses an order silently (M3, S7, S9)
+const panelText = (document) => document.all().map((e) => e.text + (e.value || '')).join('\n');
+test('an imperfect order shows a clear message and still offers the copy text; nothing is opened', () => {
+    const bad = {
+        'float price (major units)': { ...ORDER, items: [{ name: 'Tee', qty: 1, unitMinor: 250.5 }] },
+        'string quantity': { ...ORDER, items: [{ name: 'Tee', qty: '2', unitMinor: 1000 }] },
+        'empty name': { ...ORDER, items: [{ name: '', qty: 1, unitMinor: 1000 }, { name: 'Cap', qty: 1, unitMinor: 500 }] },
+        'quantity over 999': { ...ORDER, items: [{ name: 'Tee', qty: 1000, unitMinor: 1 }] },
+        'code with a space': { ...ORDER, code: 'AB 12' },
+        'lower-case currency': { ...ORDER, currency: 'usd' },
+        'over 200 items': { ...ORDER, items: Array.from({ length: 201 }, () => ({ name: 'x', qty: 1, unitMinor: 1 })) },
+    };
+    for (const [name, order] of Object.entries(bad)) {
+        const { hooks, calls, document } = loadHooks({ PACK_CONFIG: OWNER });
+        const r = plain(hooks.order.send({ ...order, lang: 'es-419' }));
+        assert.equal(r.ok, false, name); assert.equal(r.mode, 'invalid_order', name);
+        assert.equal(calls.open.length + calls.assign.length, 0, name);
+        const t = panelText(document);
+        assert.match(t, /No se pudo preparar el pedido/, name);
+        assert.ok(document.all().some((e) => e.tag === 'textarea' && /Tee|Cap|x/.test(e.value)), name + ': copy text offered');
+    }
+    const empty = loadHooks({ PACK_CONFIG: OWNER });
+    assert.equal(plain(empty.hooks.order.send({ ...ORDER, items: [] })).ok, false);
+    assert.match(panelText(empty.document), /could not be prepared/, 'even an empty order says why, in English by default');
+});
+
+test('send never throws: a bad locale, a throwing order or a lone surrogate is handled', () => {
+    for (const locale of ['es_MX', 'a', 'xx_YY!', 'en_US_POSIX', 42]) {
+        const { hooks, calls } = loadHooks({ PACK_CONFIG: OWNER });
+        const r = plain(hooks.order.send({ ...ORDER, locale }));
+        assert.equal(r.ok, true, String(locale)); assert.equal(calls.open.length, 1);
+    }
+    assert.doesNotThrow(() => loadHooks({ PACK_CONFIG: { ...OWNER, locale: 'xx_YY!' } }).hooks.order.send(ORDER));
+    assert.equal(loadHooks().hooks.fmt.money(100, { currency: 'MXN', locale: 'es_MX' }).includes('1.00'), true, 'underscore tags are read as BCP 47');
+    const { hooks, document, calls } = loadHooks({ PACK_CONFIG: OWNER });
+    const hostile = { ...ORDER }; Object.defineProperty(hostile, 'items', { get() { throw new Error('boom'); } });
+    const r = plain(hooks.order.send(hostile));
+    assert.equal(r.ok, false); assert.equal(calls.open.length, 0);
+    assert.match(panelText(document), /could not be prepared/);
+    const lone = loadHooks({ PACK_CONFIG: OWNER });
+    const r2 = plain(lone.hooks.order.send({ ...ORDER, customer: { name: 'Ana\ud800' }, items: [{ name: 'Tee\udc00x', qty: 1, unitMinor: 100 }] }));
+    assert.equal(r2.ok, true);
+    assert.doesNotThrow(() => decodeURIComponent(lone.calls.open[0][0].split('?text=')[1]));
+});
+
+test('the panel is put where the customer can see it: next to the button when given, scrolled into view and focused', () => {
+    const { hooks, document } = loadHooks();
+    const parent = document.createElement('div'), button = document.createElement('button'), after = document.createElement('p');
+    document.body.appendChild(parent); parent.appendChild(button); parent.appendChild(after);
+    hooks.order.send(ORDER, { anchor: button });
+    assert.equal(parent.children[1].attrs['data-pack-hook'], 'fallback', 'inserted right after the button');
+    assert.ok(parent.children[1].scrolled && parent.children[1].focused);
+    const plainCase = loadHooks();
+    plainCase.hooks.order.send(ORDER);
+    const box = plainCase.document.body.children[0];
+    assert.ok(box.scrolled); assert.ok(box.focused); assert.equal(box.attrs.tabindex, '-1');
+});
+
+test('the panel text is set as text, never as markup', () => {
+    const { hooks, document } = loadHooks();
+    hooks.order.send({ ...ORDER, customer: { name: '<img src=x onerror=alert(1)>' } });
+    assert.equal(document.all().some((e) => e.usedInnerHTML), false);
+});
+
+test('an over-cap order is summarised for the owner and the customer is told, with the full text to copy', () => {
+    const { hooks, calls, document } = loadHooks({ PACK_CONFIG: OWNER });
+    const items = Array.from({ length: 60 }, (_, i) => ({ name: `Produto numero ${i + 1} com nome longo`, qty: 1, unitMinor: 500 }));
+    const r = plain(hooks.order.send({ ...ORDER, lang: 'pt-BR', locale: 'pt-BR', currency: 'BRL', items }));
+    assert.equal(r.ok, true); assert.equal(r.mode, 'whatsapp'); assert.equal(r.summarized, true);
+    assert.equal(calls.open.length, 1);
+    assert.ok(decodeURIComponent(calls.open[0][0].split('?text=')[1]).includes('itens a mais'));
+    const t = panelText(document);
+    assert.match(t, /recebeu uma versão resumida/);
+    assert.match(t, /Produto numero 60 com nome longo/, 'the full order is in the copy box');
+    const short = loadHooks({ PACK_CONFIG: OWNER });
+    assert.equal(plain(short.hooks.order.send(ORDER)).summarized, false);
+    assert.equal(short.document.body.children.length, 0, 'no panel for a normal order');
+});
+
+test('pickup orders ignore a delivery fee; the window opener is cut after opening', () => {
+    const { hooks } = loadHooks();
+    const r = plain(hooks.order.build({ ...ORDER, mode: 'pickup', deliveryMinor: 500 }));
+    assert.equal(r.totals.deliveryMinor, 0); assert.equal(r.totals.totalMinor, 3500);
+    assert.doesNotMatch(r.text, /Delivery fee/);
+    const opened = { opener: 'x' };
+    const l = loadHooks({ PACK_CONFIG: OWNER, window: { open: () => opened } });
+    l.hooks.order.send(ORDER);
+    assert.equal(opened.opener, null);
+});
+
+test('the beacon accepts the invalid_order code', () => {
+    const { hooks } = loadHooks();
+    assert.equal(hooks.events.track('pack_hook_error', { pack: 'x', hook: 'order.whatsapp', code: 'invalid_order' }), true);
 });
 
 // ---------------------------------------------------------------- formatting

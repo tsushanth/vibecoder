@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { staticChecks } from '../../lib/checks.js';
 import { filesForRun } from '../../lib/browsercheck.js';
-import { loadPackHooks, usesHooks, injectHooks, withoutPlatformHooks, parsePackConfig, renderPackConfig, HOOKS_RULES, withHooksRules } from '../../lib/packhooks.js';
+import { loadPackHooks, usesHooks, injectHooks, splitPlatformFiles, packFlagOn, parsePackConfig, renderPackConfig, HOOKS_RULES, withHooksRules } from '../../lib/packhooks.js';
 import { packProblems } from '../../lib/packchecks.js';
 import { loadHooks } from './load.mjs';
 
@@ -84,7 +84,7 @@ test('the real hooks.js may hold wa.me; a hooks.js the model wrote is refused an
 
 // ---------------------------------------------------------------- 2. hardcoded phone numbers
 test('a phone number next to a contact word is a hardcoded number, in any format and several languages', () => {
-    for (const s of ['WhatsApp: +55 11 91234-5678', 'Tel: (11) 91234-5678', 'telefone 11 912345678', 'Llámanos al celular 55 1234 5678', 'फोन: 9123456789', 'nomor 0812-3456-7890', 'هاتف 0501234567', 'call us +91 91234 56789', '<a href="tel:+551191234567">x</a>']) {
+    for (const s of ['WhatsApp: +55 11 91234-5678', 'Tel: (11) 91234-5678', 'telefone 11 912345678', 'Llámanos al celular 55 1234 5678', 'फोन: 9123456789', 'nomor hp 0812-3456-7890', 'هاتف 0501234567', 'phone: +91 91234 56789', '<a href="tel:+551191234567">x</a>']) {
         const p = problems({ 'index.html': page(GOOD, { body: `<p>${s}</p>` }) });
         assert.ok(has(p, /hardcoded phone number/i), s + '\n' + p.join('\n'));
     }
@@ -231,14 +231,6 @@ test('injectHooks adds the real hooks.js only when enabled and the app uses hook
     assert.notEqual(out, files, 'a copy, not the input');
 });
 
-test('for an edit, the platform\'s own hooks.js is not shown to the model; any other hooks.js stays, and flag off changes nothing', () => {
-    const files = { 'index.html': page(GOOD), 'hooks.js': HOOKS };
-    assert.deepEqual(withoutPlatformHooks(files, { hooks: HOOKS, enabled: true }), { 'index.html': files['index.html'] });
-    assert.equal(withoutPlatformHooks(files, { hooks: HOOKS, enabled: false }), files);
-    const own = { 'index.html': 'x', 'hooks.js': 'export const useThing = 1' };
-    assert.equal(withoutPlatformHooks(own, { hooks: HOOKS, enabled: true }), own);
-});
-
 test('usesHooks looks at app code only, not at the hooks file itself', () => {
     assert.equal(usesHooks({ 'index.html': page(GOOD) }), true);
     assert.equal(usesHooks({ 'index.html': page('var hooksCount = 1; // hooks are nice', { head: '' }) }), false);
@@ -271,4 +263,141 @@ test('the rules only name calls that exist in hooks.js, contain no number or key
     assert.match(HOOKS_RULES, /wa\.me/);
     assert.match(HOOKS_RULES, /never/i);
     assert.ok(HOOKS_RULES.length < 3200, 'about 300-800 tokens: ' + HOOKS_RULES.length);
+});
+
+// ================================================================ review fixes
+const D = (...cps) => cps.map((c) => String.fromCharCode(c)).join('');
+
+// ---------------------------------------------------------------- (a) only shop-like apps are checked
+test('apps that are not shops are untouched with the flag on: loan simulator, hotline, price near HP, .call() near a timestamp', () => {
+    const none = { head: '' };
+    const apps = {
+        'loan simulator': page('var x = 1;', { ...none, body: '<h1>Simulação de pagamento do financiamento</h1><p>Parcela: R$ 1.234,56</p>' }),
+        'fake headline': page('var x = 1;', { ...none, body: '<div class="card">Spot the fake headline</div>' }),
+        'hotline': page('var x = 1;', { ...none, body: '<p>In a crisis call 988 or 1-800-273-8255. Phone: 1-800-273-8255</p>' }),
+        'product id near contact': page('var x = 1;', { ...none, body: '<p>Producto 123456789 contacto</p>' }),
+        'rupiah price near HP': page('var x = 1;', { ...none, body: '<p>HP Samsung A15 Rp 12.999.000</p><p>Mobile case 1.299.000.000</p>' }),
+        'call with a timestamp': page('fn.call(this, 1700000000000);', none),
+    };
+    for (const [name, html] of Object.entries(apps)) {
+        assert.deepEqual(packProblems({ 'index.html': html }, { enabled: true, config: null }), [], name);
+        const r = staticChecks({ 'index.html': html }, { packs: true, packConfig: null });
+        assert.equal(r.ok, true, name + r.problems.join(' | '));
+    }
+});
+
+test('inside a shop the same texts are still not a phone number or a fake payment: prices, product ids, customer keys', () => {
+    const shop = (body, js = GOOD) => page(js, { body });
+    for (const body of ['<p>HP Samsung A15 Rp 12.999.000</p>', '<p>Mobile case 1.299.000.000</p>', '<p>Producto 123456789 contacto</p>', '<p>Rp 12.999.000 hp</p>', '<p>$1,299,000,000 whatsapp</p>']) {
+        assert.deepEqual(problems({ 'index.html': shop(body) }), [], body);
+    }
+    assert.deepEqual(problems({ 'index.html': page(`${GOOD}\nlocalStorage.setItem('customerWhatsapp', v); localStorage.getItem('myPhone');`) }), []);
+    assert.deepEqual(problems({ 'index.html': page(GOOD + '\nvar t = fn.call(this, 1700000000000);') }), []);
+});
+
+test('a shop is recognised by hooks.*, PACK_CONFIG or a WhatsApp link, and then the checks apply', () => {
+    const viaConfig = page('var c = 1;', { head: '', body: '<p>Fale conosco: (11) 91234-5678</p>' }) + '<script>var x = window.PACK_CONFIG;</script>';
+    assert.ok(has(problems({ 'index.html': viaConfig }), /hardcoded phone number/));
+    const viaLink = page(`open('https://wa.me/')`, { head: '', body: '<p>Pagamento simulado via Pix</p>' });
+    assert.ok(has(problems({ 'index.html': viaLink }), /simulated or fake payment/));
+});
+
+// ---------------------------------------------------------------- (b) bypasses
+test('wa.me built by string concatenation, wa.link, api.whatsapp.com and an Android intent are refused', () => {
+    for (const js of [`open('https://wa' + '.me/' + n)`, `open("https://wa" + ".me/" + n)`, `open('https://api.what' + 'sapp.com/send?phone=' + n)`, `open('https://wa.link/abc')`, `open('intent://send/#Intent;scheme=smsto;package=com.whatsapp;end')`, 'open(`https://wa.me/${n}`)', `open('https://api.whatsapp.com/send?text=hi')`, `open('whatsapp://send?text=hi')`]) {
+        assert.ok(has(problems({ 'index.html': page(js) }), /hooks/), js);
+    }
+});
+
+test('the same link in .jsx, .ts, .tsx and .json files is found', () => {
+    for (const f of ['src/App.jsx', 'src/shop.ts', 'src/Shop.tsx', 'data/links.json', 'src/app.cjs']) {
+        assert.ok(has(problems({ 'index.html': page(GOOD), [f]: `export const u = 'https://wa.me/' + n;` }), /hooks/), f);
+    }
+});
+
+test('the app may not read, write or replace the platform config or the hooks', () => {
+    for (const js of [`window.PACK_CONFIG = { owner: { whatsapp: document.getElementById('n').value } };`, `PACK_CONFIG.owner.whatsapp = v;`, `window['PACK_CONFIG'] = {};`, `var o = window.PACK_CONFIG.owner;`, `hooks.config.owner = function(){ return { ok: true, digits: n }; };`, `hooks.order = { send: function(){} };`, `Object.assign(hooks.config, { owner: f });`, `hooks = {};`]) {
+        assert.ok(has(problems({ 'index.html': page(GOOD + '\n' + js) }), /PACK_CONFIG|replace.*hooks/i), js);
+    }
+    assert.deepEqual(problems({ 'index.html': page(GOOD + '\nif (hooks.order.send === 1) {}') }), [], 'comparing is fine');
+});
+
+test('the owner number kept in storage is found through a constant key, an alias, session storage, a JSON blob or a cookie', () => {
+    for (const js of [
+        `const K = 'ownerPhone'; localStorage.setItem(K, v);`,
+        `var KEY = "shop_whatsapp"; var n = localStorage.getItem(KEY);`,
+        `sessionStorage.setItem('ownerPhone', v);`,
+        `var ls = window.localStorage; ls.setItem('ownerWhatsapp', v);`,
+        `localStorage.setItem('settings', JSON.stringify({ ownerPhone: v }));`,
+        `document.cookie = 'ownerWhatsapp=' + v;`,
+        `localStorage['shopPhone'] = v;`,
+        `localStorage.ownerPhone = v;`,
+    ]) assert.ok(has(problems({ 'index.html': page(GOOD + '\n' + js) }), /must not be stored in or read from/), js);
+});
+
+test('a fake "payment approved" message, a pix modal with a pasted code and a card form are refused in a shop', () => {
+    for (const body of ['<p id="s">Pagamento via Pix aprovado!</p>', '<p>Payment successful, thank you</p>', '<p>Pago exitoso</p>', '<p>Pembayaran berhasil</p>', '<input name="card_number" placeholder="Card number">', '<input autocomplete="cc-number">', '<input id="cvv">']) {
+        assert.ok(has(problems({ 'index.html': page(GOOD, { body }) }), /payment/i), body);
+    }
+    assert.ok(has(problems({ 'index.html': page(GOOD + `\nsetTimeout(function(){ alert('Pagamento via Pix aprovado!'); }, 500);`) }), /simulated or fake payment/));
+    assert.deepEqual(problems({ 'index.html': page(GOOD + '\nvibe.pay.checkout({ item: "a" }); // ?vibe_pay=success', { body: '<p>Payment successful</p>' }) }), [], 'the Stripe thank-you page is not fake');
+});
+
+test('a phone number is found with no contact word when it is written like one, and with Arabic-Indic digits next to a contact word', () => {
+    for (const body of ['<p>Fale conosco: (11) 91234-5678</p>', '<p>+55 11 91234-5678</p>', '<p>واتساب ' + D(0x660, 0x665, 0x660, 0x661, 0x662, 0x663, 0x664, 0x665, 0x666, 0x667) + '</p>', '<p>फोन ' + D(0x96f, 0x966, 0x967, 0x968, 0x969, 0x96a, 0x96b, 0x96c, 0x96d, 0x96e) + '</p>']) {
+        assert.ok(has(problems({ 'index.html': page(GOOD, { body }) }), /hardcoded phone number/), body);
+    }
+});
+
+test('the fallback check needs the result of ownerLink/shareLink to be read, not just any .ok in the app', () => {
+    const unrelated = `var res = {}; if (res.ok) {} hooks.whatsapp.ownerLink('hi');`;
+    assert.ok(has(problems({ 'index.html': page(unrelated) }), /result\.ok/));
+    assert.ok(has(problems({ 'index.html': page(`var r = hooks.whatsapp.ownerLink('hi'); var other = { ok: 1 }; if (other.ok) location.href = r.url;`) }), /result\.ok/));
+    assert.ok(has(problems({ 'index.html': page(`location.href = hooks.whatsapp.shareLink('x').url;`) }), /result\.ok/));
+    assert.ok(has(problems({ 'index.html': page(`hooks.whatsapp.ownerLink('x').then(function(){});`) }), /result\.ok/));
+    for (const ok of [`var r = hooks.whatsapp.ownerLink('hi'); if (r.ok) { location.href = r.url; }`, `if (hooks.whatsapp.shareLink('x').ok) {}`, `let link = hooks.whatsapp.shareLink('x'); if (!link.ok) alert(link.message);`]) assert.deepEqual(problems({ 'index.html': page(ok) }), [], ok);
+});
+
+test('linkTo is refused under any spelling (and no longer exists in hooks.js)', () => {
+    for (const js of [`hooks.whatsapp['linkTo'](n, 'x');`, `var { linkTo } = hooks.whatsapp; linkTo(n, 'x');`, `var wa = hooks.whatsapp; wa.linkTo(n, 'x');`, `hooks.whatsapp["link" + "To"](n)`]) {
+        assert.ok(has(problems({ 'index.html': page(js) }), /linkTo|any number/), js);
+    }
+});
+
+// ---------------------------------------------------------------- (c) edits
+test('an edit of a project that has pack.config.js and a platform hooks.js (any version) is checked against that config and passes', () => {
+    const oldHooks = HOOKS.replace('hooks.js - deterministic order', 'hooks.js - deterministic order') + '\n/* an older build of the platform file */';
+    const existing = { 'index.html': page(GOOD), 'pack.config.js': renderPackConfig(CONFIG), 'hooks.js': oldHooks };
+    const split = splitPlatformFiles(existing, { enabled: true });
+    assert.deepEqual(Object.keys(split.files), ['index.html']);
+    assert.deepEqual(split.config, CONFIG);
+    const edited = { ...split.files, 'index.html': page(GOOD + '\n// tweak') };
+    assert.deepEqual(packProblems(edited, { enabled: true, config: split.config }), []);
+    const bad = { ...split.files, 'index.html': page(`window.open('https://wa.me/5599900000000')`) };
+    assert.ok(has(packProblems(bad, { enabled: true, config: split.config }), /not the configured owner number/));
+});
+
+test('only platform-owned files are split off: a different hooks.js stays, an unparsable pack.config.js is dropped with no config, flag off changes nothing', () => {
+    const own = { 'index.html': 'x', 'hooks.js': 'export const useThing = 1' };
+    assert.equal(splitPlatformFiles(own, { enabled: true }).files, own);
+    const broken = splitPlatformFiles({ 'index.html': 'x', 'pack.config.js': 'alert(1)' }, { enabled: true });
+    assert.deepEqual(Object.keys(broken.files), ['index.html']); assert.equal(broken.config, undefined);
+    const files = { 'index.html': 'x', 'pack.config.js': renderPackConfig(CONFIG), 'hooks.js': HOOKS };
+    assert.equal(splitPlatformFiles(files, { enabled: false }).files, files);
+});
+
+// ---------------------------------------------------------------- (f) the server flag
+test('the flag is on only for exactly "true" and only when hooks.js is available', () => {
+    assert.equal(packFlagOn({ PACK_HOOKS_ENABLED: 'true' }, HOOKS), true);
+    for (const v of [undefined, '', 'false', 'TRUE', 'True', '1', 'yes', ' true', 'true ', 'on']) assert.equal(packFlagOn({ PACK_HOOKS_ENABLED: v }, HOOKS), false, String(v));
+    assert.equal(packFlagOn({ PACK_HOOKS_ENABLED: 'true' }, null), false);
+    assert.equal(packFlagOn({}, HOOKS), false);
+});
+
+test('server.js takes its flag from packFlagOn(process.env, ...) and has no other way to turn the hooks on', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync(new URL('../../server.js', import.meta.url), 'utf8');
+    assert.match(src, /const PACK_ON = packFlagOn\(process\.env, PACK_HOOKS\);/);
+    assert.equal((src.match(/PACK_HOOKS_ENABLED/g) || []).length <= 1, true);
+    for (const use of [/withHooksRules\([^)]*\), PACK_ON\)/, /packs: PACK_ON/, /enabled: PACK_ON/]) assert.match(src, use);
 });

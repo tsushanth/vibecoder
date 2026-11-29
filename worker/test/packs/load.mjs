@@ -17,6 +17,12 @@ export function fakeDocument() {
         remove() { if (this.parent) this.parent.children = this.parent.children.filter((x) => x !== this); },
         addEventListener(t, f) { (this.listeners[t] = this.listeners[t] || []).push(f); },
         select() { this.selected = true; },
+        scrollIntoView(o) { this.scrolled = o || true; },
+        focus() { this.focused = true; },
+        get parentNode() { return this.parent || null; },
+        get nextSibling() { const i = this.parent ? this.parent.children.indexOf(this) : -1; return i >= 0 ? this.parent.children[i + 1] || null : null; },
+        insertBefore(node, ref) { const i = ref ? this.children.indexOf(ref) : -1; if (i < 0) this.children.push(node); else this.children.splice(i, 0, node); node.parent = this; return node; },
+        set innerHTML(v) { this.usedInnerHTML = true; },
         get textContent() { return this.text; },
         set textContent(v) { this.text = String(v); },
     });

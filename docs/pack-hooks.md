@@ -2,6 +2,8 @@
 
 Status: built, tested, **off by default** (`PACK_HOOKS_ENABLED` on the worker, must be exactly `true`). With it off, builds are byte-for-byte what they were.
 
+**The flag covers only the direct generation path** (`runDirect` in `server.js`: the OpenRouter chain, which needs `OPENROUTER_API_KEY` and `DIRECT_PERCENT` above 0). Builds that go through the Claude CLI path get no hooks, no rules block and no checks, so turning the flag on does nothing for them. To reach the pilot's builds either set `DIRECT_PERCENT=100` or wire the same three calls into the CLI path (a separate change).
+
 ## The problem this fixes
 
 In the 2026-11-28 multilingual pilot, 5 of 5 generated WhatsApp shops sent the order to the wrong place: two wrote a made-up owner number into the code, three asked the customer for their own phone and opened `wa.me/<customer's number>`. None let the owner set a number. Prompting alone cannot fix this because the model invents what it is not given, so the platform now supplies the link builder and the owner number, and a static check rejects any page that builds its own link.
@@ -15,16 +17,23 @@ In the 2026-11-28 multilingual pilot, 5 of 5 generated WhatsApp shops sent the o
 | Static checks | `worker/lib/packchecks.js` | Run from `staticChecks(files, { packs: true, packConfig })`, so they feed the existing fix pass. |
 | Wiring | `worker/server.js`, `lib/checks.js`, `lib/browsercheck.js` | `PACK_ON` gates the rules, the checks, the browser check's file set and the injection. |
 
-The owner number is read only from `window.PACK_CONFIG.owner.whatsapp` (a file the platform writes, `pack.config.js`, format `window.PACK_CONFIG = <JSON>;`). It is never read from localStorage, an input or the URL. Nothing writes `pack.config.js` yet: until the assembler and setup form exist, a generated shop has no number and shows the "not set" message instead of sending anywhere.
+The owner number is read only from `window.PACK_CONFIG.owner.whatsapp` (a file the platform writes, `pack.config.js`, format `window.PACK_CONFIG = <JSON>;`), normalised once, with the country in the config (`owner.country`) or a leading `+`; a bare national number is refused as invalid, never read as international. There is no function that takes a number: `hooks.whatsapp.ownerLink(text, { lang, maxEncoded })` ignores every other option, and the whole `hooks` object is frozen. Nothing writes `pack.config.js` yet: until the assembler and setup form exist, a generated shop has no number and shows the "not set" message instead of sending anywhere.
+
+`hooks.order.send` never loses an order silently: a missing or invalid owner number, an invalid order (float price, string quantity, empty name), a blocked window or an exception each show a message in the owner's language plus a copy-text panel (inserted after `opts.anchor` when given, scrolled into view and focused). An order over the 1,500-character encoded cap is sent shortened and the customer is told, with the full text to copy. The cap cannot be raised by a caller.
+
+For an edit, the project's `pack.config.js` and `hooks.js` (any version, recognised by its first line) are taken out of what the model sees and is checked, the config is used for the owner-number comparison, and `hooks.js` is re-injected at the current version.
 
 ## Static checks
 
-1. A `wa.me`, `api.whatsapp.com`, `web.whatsapp.com/send` or `whatsapp://` link outside `hooks.js`. If it carries a literal number that is not the configured owner number it gets its own message.
-2. A run of 8 or more digits within 60 characters of a contact word (whatsapp, tel, phone, telefone, celular, nomor, numara, Arabic and Hindi words, and others) in app code.
-3. An owner/shop/WhatsApp number key in `localStorage`.
-4. A fake payment: simulation words (simulation, simulacao, simulasi, simulasyon, fake, demo payment, and others) within 200 characters of a payment word; a hand-built Pix, UPI or QRIS screen (rail word within 300 characters of a QR word).
-5. Fallbacks: `hooks.*` used without `<script src="hooks.js">`; `ownerLink` or `shareLink` used with no `.ok` check anywhere; `hooks.whatsapp.linkTo` (any number) used in an app.
-6. `pack.config.js` invalid, with an invalid owner number, written by the model (generation mode, `packConfig: null`) or different from the platform's config.
+They run only on shop-like apps (use `hooks.*`, mention `PACK_CONFIG`, link to WhatsApp, or name Pix, UPI or QRIS); a loan simulator, a hotline page or an Indonesian price list are left alone with the flag on. Text files scanned: html, js, jsx, mjs, cjs, ts, tsx, json, svg, vue.
+
+1. A `wa.me`, `wa.link`, `api.whatsapp.com`, `whatsapp.com/send`, `whatsapp://` or WhatsApp-package intent link outside `hooks.js`, also when built from joined string literals. A literal number that is not the configured owner number gets its own message.
+2. A hardcoded phone number: a `+` number, a `(11) 91234-5678` shape, or a run of 8 or more digits within 60 characters of a contact word (whatsapp, tel, phone, telefone, celular, "nomor hp", Arabic and Hindi words). Arabic-Indic and Devanagari digits are folded; prices with thousands dots, amounts after a currency sign and dates are skipped.
+3. The owner number kept in localStorage, sessionStorage or a cookie: literal or constant keys, aliases of the storage object, and a JSON blob with an owner field. `customerWhatsapp`-style keys are the customer's own and are fine.
+4. A fake payment: simulation words near a payment word, "payment approved" style claims (not on a page that really uses `vibe.pay`), hand-built Pix, UPI or QRIS screens with a QR, card-number inputs.
+5. The app reading, writing or replacing `window.PACK_CONFIG` or `hooks.*`.
+6. Fallbacks: `hooks.*` used without `<script src="hooks.js">`; the result of `ownerLink` or `shareLink` not read through `.ok` (chained or via the variable it was stored in); `linkTo`, under any spelling.
+7. `pack.config.js` invalid, with an invalid owner number, written by the model (generation mode, `packConfig: null`) or different from the platform's config.
 
 A model-written `hooks.js` is refused when the app uses the hooks API. The checks are scanners, not parsers: they judge what is written literally, and a determined page can build a link at run time in a way they cannot see. The runtime still only ever sends to the configured number.
 

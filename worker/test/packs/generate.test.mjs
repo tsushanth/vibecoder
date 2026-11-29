@@ -31,3 +31,17 @@ test('flag off: the same page is accepted exactly as before and the rules are un
     assert.equal(llm.calls[0][0].content.includes('hooks.order'), false);
     assert.deepEqual(injectHooks(r.files, { hooks: loadPackHooks(), enabled: false }), r.files);
 });
+
+test('edit flow with the flag on: the existing config and hooks.js are not shown to the model and do not fail the check; a wrong-number edit does', async () => {
+    const { splitPlatformFiles } = await import('../../lib/packhooks.js');
+    const { renderPackConfig } = await import('../../lib/packhooks.js');
+    const config = { owner: { whatsapp: '+5511912345678' } };
+    const existing = { 'index.html': FIXED, 'pack.config.js': renderPackConfig(config), 'hooks.js': loadPackHooks() + '\n/* older */' };
+    const split = splitPlatformFiles(existing, { enabled: true });
+    const edit = (replies) => generateApp({ prompt: 'make the button blue', kind: 'edit', existing: split.files, llm: fakeLlm(replies), models: ['a'], rules: 'R', check: (f) => staticChecks(f, { packs: true, packConfig: split.config }) });
+    const ok = await edit([block('index.html', FIXED.replace('Order', 'Pedir'))]);
+    assert.equal(ok.ok, true); assert.equal(ok.fixes, 0);
+    assert.equal(Object.keys(ok.files).includes('hooks.js'), false);
+    const bad = await edit([block('index.html', BAD), block('index.html', FIXED)]);
+    assert.equal(bad.ok, true); assert.equal(bad.fixes, 1);
+});

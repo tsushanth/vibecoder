@@ -34,13 +34,25 @@
   }
   // One line of plain text: control characters, bidi overrides and line breaks become spaces; cut without splitting a pair.
   function clean(v, max) {
-    var s = stripLone(String(v == null ? '' : v)).replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, '');
+    var s = stripLone(String(v == null ? '' : v)).replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, ' ').replace(INVISIBLE, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, '');
     if (s.length > max) { s = s.slice(0, max); var c = s.charCodeAt(s.length - 1); if (c >= 0xd800 && c <= 0xdbff) s = s.slice(0, -1); s = s.replace(/ $/, ''); }
     return s;
   }
+  function cls(codes) { var out = ''; for (var i = 0; i < codes.length; i++) out += String.fromCharCode(codes[i]); return new RegExp('[' + out + ']', 'g'); }
+  // direction marks, zero-width characters and the Arabic letter mark that WhatsApp copy-paste leaves in a number
+  var INVISIBLE = cls([0x200b, 0x200c, 0x200d, 0x200e, 0x200f, 0x061c, 0xfeff, 0x202a, 0x202b, 0x202c, 0x202d, 0x202e, 0x2066, 0x2067, 0x2068, 0x2069]);
+  var DASHES = cls([0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2015, 0x2212]);
+  var FULLWIDTH_PLUS = cls([0xff0b]);
+  function foldInput(v) {
+    var s = v.replace(INVISIBLE, '').replace(DASHES, '-').replace(FULLWIDTH_PLUS, '+'), out = '';
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i), d = -1;
+      if (c >= 0x660 && c <= 0x669) d = c - 0x660; else if (c >= 0x6f0 && c <= 0x6f9) d = c - 0x6f0; else if (c >= 0x966 && c <= 0x96f) d = c - 0x966; else if (c >= 0xff10 && c <= 0xff19) d = c - 0xff10;
+      out += d >= 0 ? String(d) : s.charAt(i);
+    }
+    return out;
+  }
   function enc(s) { return encodeURIComponent(s).replace(/[!'()*]/g, function (c) { return '%' + c.charCodeAt(0).toString(16).toUpperCase(); }); }
-  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
-  function ascii(s) { return stripLone(String(s)).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\x20-\x7e]/g, ''); }
   function deepFreeze(o) { if (o && typeof o === 'object') { Object.freeze(o); for (var k in o) if (has(o, k)) deepFreeze(o[k]); } return o; }
 
   // ------------------------------------------------------------------ config (window.PACK_CONFIG, written by the platform)
@@ -56,28 +68,28 @@
   // ------------------------------------------------------------------ language table (machine translated)
   var STR = {
     'en': { newOrder: 'New order', customer: 'Customer', pickup: 'Pickup', delivery: 'Delivery', address: 'Address', note: 'Note', subtotal: 'Subtotal', deliveryFee: 'Delivery fee', total: 'Total', payment: 'Payment',
-      missingNumber: 'This shop has not set its WhatsApp number yet, so your order was not sent. Please contact the shop another way.', invalidNumber: 'The WhatsApp number saved for this shop is not valid, so your order was not sent. Please contact the shop another way.', waBlocked: 'WhatsApp could not be opened here.',
+      missingNumber: 'This shop has not set its WhatsApp number yet, so your order was not sent. Please contact the shop another way.', invalidNumber: 'The WhatsApp number saved for this shop is not valid, so your order was not sent. Please contact the shop another way.', waBlocked: 'WhatsApp could not be opened here.', invalidOrder: 'The order could not be prepared, so it was not sent. Please contact the shop another way.', summarizedNote: 'This order was long, so the shop received a shortened version. Copy the full order below and send it too.',
       copyTitle: 'Copy this order and paste it in WhatsApp', copyButton: 'Copy order', copied: 'Copied', copyManual: 'Select the text and copy it.' },
     'es-419': { newOrder: 'Nuevo pedido', customer: 'Cliente', pickup: 'Recoger en tienda', delivery: 'Entrega a domicilio', address: 'Dirección', note: 'Nota', subtotal: 'Subtotal', deliveryFee: 'Costo de envío', total: 'Total', payment: 'Pago',
-      missingNumber: 'Esta tienda aún no ha configurado su número de WhatsApp, así que tu pedido no se envió. Contacta a la tienda por otro medio.', invalidNumber: 'El número de WhatsApp de esta tienda no es válido, así que tu pedido no se envió. Contacta a la tienda por otro medio.', waBlocked: 'No se pudo abrir WhatsApp aquí.',
+      missingNumber: 'Esta tienda aún no ha configurado su número de WhatsApp, así que tu pedido no se envió. Contacta a la tienda por otro medio.', invalidNumber: 'El número de WhatsApp de esta tienda no es válido, así que tu pedido no se envió. Contacta a la tienda por otro medio.', waBlocked: 'No se pudo abrir WhatsApp aquí.', invalidOrder: 'No se pudo preparar el pedido, así que no se envió. Contacta a la tienda por otro medio.', summarizedNote: 'Este pedido era largo, así que la tienda recibió una versión resumida. Copia el pedido completo y envíalo también.',
       copyTitle: 'Copia este pedido y pégalo en WhatsApp', copyButton: 'Copiar pedido', copied: 'Copiado', copyManual: 'Selecciona el texto y cópialo.' },
     'pt-BR': { newOrder: 'Novo pedido', customer: 'Cliente', pickup: 'Retirada', delivery: 'Entrega', address: 'Endereço', note: 'Observação', subtotal: 'Subtotal', deliveryFee: 'Frete', total: 'Total', payment: 'Pagamento',
-      missingNumber: 'Esta loja ainda não configurou o número de WhatsApp, então seu pedido não foi enviado. Fale com a loja por outro meio.', invalidNumber: 'O número de WhatsApp desta loja não é válido, então seu pedido não foi enviado. Fale com a loja por outro meio.', waBlocked: 'Não foi possível abrir o WhatsApp aqui.',
+      missingNumber: 'Esta loja ainda não configurou o número de WhatsApp, então seu pedido não foi enviado. Fale com a loja por outro meio.', invalidNumber: 'O número de WhatsApp desta loja não é válido, então seu pedido não foi enviado. Fale com a loja por outro meio.', waBlocked: 'Não foi possível abrir o WhatsApp aqui.', invalidOrder: 'Não foi possível preparar o pedido, então ele não foi enviado. Fale com a loja por outro meio.', summarizedNote: 'Este pedido era longo, então a loja recebeu uma versão resumida. Copie o pedido completo e envie também.',
       copyTitle: 'Copie este pedido e cole no WhatsApp', copyButton: 'Copiar pedido', copied: 'Copiado', copyManual: 'Selecione o texto e copie.' },
     'hi': { newOrder: 'नया ऑर्डर', customer: 'ग्राहक', pickup: 'दुकान से पिकअप', delivery: 'होम डिलीवरी', address: 'पता', note: 'नोट', subtotal: 'उप-योग', deliveryFee: 'डिलीवरी शुल्क', total: 'कुल', payment: 'भुगतान',
-      missingNumber: 'इस दुकान ने अभी अपना WhatsApp नंबर नहीं डाला है, इसलिए आपका ऑर्डर नहीं भेजा गया। कृपया दुकान से किसी और तरीके से संपर्क करें।', invalidNumber: 'इस दुकान का WhatsApp नंबर सही नहीं है, इसलिए आपका ऑर्डर नहीं भेजा गया। कृपया दुकान से किसी और तरीके से संपर्क करें।', waBlocked: 'यहाँ WhatsApp नहीं खुल सका।',
+      missingNumber: 'इस दुकान ने अभी अपना WhatsApp नंबर नहीं डाला है, इसलिए आपका ऑर्डर नहीं भेजा गया। कृपया दुकान से किसी और तरीके से संपर्क करें।', invalidNumber: 'इस दुकान का WhatsApp नंबर सही नहीं है, इसलिए आपका ऑर्डर नहीं भेजा गया। कृपया दुकान से किसी और तरीके से संपर्क करें।', waBlocked: 'यहाँ WhatsApp नहीं खुल सका।', invalidOrder: 'ऑर्डर तैयार नहीं हो सका, इसलिए नहीं भेजा गया। कृपया दुकान से किसी और तरीके से संपर्क करें।', summarizedNote: 'यह ऑर्डर लंबा था, इसलिए दुकान को छोटा संस्करण मिला। पूरा ऑर्डर कॉपी करके वह भी भेजें।',
       copyTitle: 'इस ऑर्डर को कॉपी करके WhatsApp में पेस्ट करें', copyButton: 'ऑर्डर कॉपी करें', copied: 'कॉपी हो गया', copyManual: 'टेक्स्ट चुनकर कॉपी करें।' },
     'hi-Latn': { newOrder: 'Naya order', customer: 'Customer', pickup: 'Dukaan se pickup', delivery: 'Home delivery', address: 'Pata', note: 'Note', subtotal: 'Subtotal', deliveryFee: 'Delivery charge', total: 'Total', payment: 'Payment',
-      missingNumber: 'Is dukaan ne abhi apna WhatsApp number nahi daala hai, isliye aapka order nahi bheja gaya. Kripya dukaan se kisi aur tareeke se sampark karein.', invalidNumber: 'Is dukaan ka WhatsApp number sahi nahi hai, isliye aapka order nahi bheja gaya. Kripya dukaan se kisi aur tareeke se sampark karein.', waBlocked: 'Yahan WhatsApp nahi khul saka.',
+      missingNumber: 'Is dukaan ne abhi apna WhatsApp number nahi daala hai, isliye aapka order nahi bheja gaya. Kripya dukaan se kisi aur tareeke se sampark karein.', invalidNumber: 'Is dukaan ka WhatsApp number sahi nahi hai, isliye aapka order nahi bheja gaya. Kripya dukaan se kisi aur tareeke se sampark karein.', waBlocked: 'Yahan WhatsApp nahi khul saka.', invalidOrder: 'Order taiyaar nahi ho saka, isliye nahi bheja gaya. Kripya dukaan se kisi aur tareeke se sampark karein.', summarizedNote: 'Yeh order lamba tha, isliye dukaan ko chhota version mila. Poora order copy karke woh bhi bhejein.',
       copyTitle: 'Is order ko copy karke WhatsApp mein paste karein', copyButton: 'Order copy karein', copied: 'Copy ho gaya', copyManual: 'Text select karke copy karein.' },
     'id': { newOrder: 'Pesanan baru', customer: 'Pelanggan', pickup: 'Ambil di toko', delivery: 'Antar', address: 'Alamat', note: 'Catatan', subtotal: 'Subtotal', deliveryFee: 'Ongkir', total: 'Total', payment: 'Pembayaran',
-      missingNumber: 'Toko ini belum mengatur nomor WhatsApp, jadi pesananmu tidak terkirim. Hubungi toko lewat cara lain.', invalidNumber: 'Nomor WhatsApp toko ini tidak valid, jadi pesananmu tidak terkirim. Hubungi toko lewat cara lain.', waBlocked: 'WhatsApp tidak bisa dibuka di sini.',
+      missingNumber: 'Toko ini belum mengatur nomor WhatsApp, jadi pesananmu tidak terkirim. Hubungi toko lewat cara lain.', invalidNumber: 'Nomor WhatsApp toko ini tidak valid, jadi pesananmu tidak terkirim. Hubungi toko lewat cara lain.', waBlocked: 'WhatsApp tidak bisa dibuka di sini.', invalidOrder: 'Pesanan tidak bisa disiapkan, jadi tidak terkirim. Hubungi toko lewat cara lain.', summarizedNote: 'Pesanan ini panjang, jadi toko menerima versi ringkas. Salin pesanan lengkap di bawah dan kirim juga.',
       copyTitle: 'Salin pesanan ini dan tempel di WhatsApp', copyButton: 'Salin pesanan', copied: 'Tersalin', copyManual: 'Pilih teks lalu salin.' },
     'ar': { newOrder: 'طلب جديد', customer: 'العميل', pickup: 'استلام من المحل', delivery: 'توصيل', address: 'العنوان', note: 'ملاحظة', subtotal: 'المجموع الفرعي', deliveryFee: 'رسوم التوصيل', total: 'الإجمالي', payment: 'الدفع',
-      missingNumber: 'لم يضبط هذا المتجر رقم واتساب بعد، لذلك لم يُرسل طلبك. يرجى التواصل مع المتجر بطريقة أخرى.', invalidNumber: 'رقم واتساب الخاص بهذا المتجر غير صالح، لذلك لم يُرسل طلبك. يرجى التواصل مع المتجر بطريقة أخرى.', waBlocked: 'تعذر فتح واتساب هنا.',
+      missingNumber: 'لم يضبط هذا المتجر رقم واتساب بعد، لذلك لم يُرسل طلبك. يرجى التواصل مع المتجر بطريقة أخرى.', invalidNumber: 'رقم واتساب الخاص بهذا المتجر غير صالح، لذلك لم يُرسل طلبك. يرجى التواصل مع المتجر بطريقة أخرى.', waBlocked: 'تعذر فتح واتساب هنا.', invalidOrder: 'تعذر تجهيز الطلب، لذلك لم يُرسل. يرجى التواصل مع المتجر بطريقة أخرى.', summarizedNote: 'كان الطلب طويلاً، لذلك استلم المتجر نسخة مختصرة. انسخ الطلب الكامل أدناه وأرسله أيضاً.',
       copyTitle: 'انسخ هذا الطلب والصقه في واتساب', copyButton: 'نسخ الطلب', copied: 'تم النسخ', copyManual: 'حدد النص وانسخه.' },
     'tr': { newOrder: 'Yeni sipariş', customer: 'Müşteri', pickup: 'Gel-al', delivery: 'Teslimat', address: 'Adres', note: 'Not', subtotal: 'Ara toplam', deliveryFee: 'Teslimat ücreti', total: 'Toplam', payment: 'Ödeme',
-      missingNumber: 'Bu mağaza henüz WhatsApp numarasını ayarlamadı, bu yüzden siparişiniz gönderilmedi. Lütfen mağazayla başka bir yolla iletişime geçin.', invalidNumber: 'Bu mağazanın WhatsApp numarası geçerli değil, bu yüzden siparişiniz gönderilmedi. Lütfen mağazayla başka bir yolla iletişime geçin.', waBlocked: 'WhatsApp burada açılamadı.',
+      missingNumber: 'Bu mağaza henüz WhatsApp numarasını ayarlamadı, bu yüzden siparişiniz gönderilmedi. Lütfen mağazayla başka bir yolla iletişime geçin.', invalidNumber: 'Bu mağazanın WhatsApp numarası geçerli değil, bu yüzden siparişiniz gönderilmedi. Lütfen mağazayla başka bir yolla iletişime geçin.', waBlocked: 'WhatsApp burada açılamadı.', invalidOrder: 'Sipariş hazırlanamadı, bu yüzden gönderilmedi. Lütfen mağazayla başka bir yolla iletişime geçin.', summarizedNote: 'Bu sipariş uzundu, bu yüzden mağazaya kısaltılmış hâli gitti. Aşağıdaki tam siparişi kopyalayıp onu da gönderin.',
       copyTitle: 'Bu siparişi kopyalayıp WhatsApp\'a yapıştırın', copyButton: 'Siparişi kopyala', copied: 'Kopyalandı', copyManual: 'Metni seçip kopyalayın.' }
   };
   // "+N more items" per language and plural category
@@ -164,9 +176,10 @@
     return { ok: true, digits: digits, e164: '+' + digits, country: null, warnings: [] };
   }
   function normalize(input, country) {
+    country = typeof country === 'string' ? country.toUpperCase() : null;
     if (typeof input === 'number' && isFinite(input)) input = String(input);
     if (typeof input !== 'string') return fail('empty');
-    var s = input.replace(/^[\s ]+|[\s ]+$/g, '');
+    var s = foldInput(input).replace(/^[\s ]+|[\s ]+$/g, '');
     if (!s) return fail('empty');
     if (/[^\d\s ()+.\-]/.test(s) || s.indexOf('+', 1) > 0) return fail('bad_chars');
     var digits = s.replace(/\D/g, '');
@@ -175,27 +188,34 @@
     if (!intl && digits.slice(0, 2) === '00') { intl = true; digits = digits.slice(2); }
     if (intl) return fromInternational(digits, country || null);
     if (!country) return fail('country_required');
+    if (!has(COUNTRIES, country)) return fail('unsupported_country');
     var c = COUNTRIES[country];
-    if (!c) return fail('unsupported_country');
+    if (country === 'MX') { // abolished 2019 mobile prefixes 044/045 and the 01 long-distance prefix
+      var old = /^04[45](\d{10})$/.exec(digits) || /^01(\d{10})$/.exec(digits);
+      if (old) return countryOk('MX', old[1], ['legacy_prefix_dropped']);
+    }
     var natA = digits.charAt(0) === '0' ? digits.slice(1) : digits;
     var okA = !!shapeOf(c, natA);
     var restB = '', okB = false;
     if (digits.indexOf(c.cc) === 0) { restB = digits.slice(c.cc.length); if (restB.charAt(0) === '0') restB = restB.slice(1); okB = !!shapeOf(c, restB); }
     if (okA && okB) return c.mobile && c.mobile.test(restB) && !c.mobile.test(natA) ? countryOk(country, restB, []) : countryOk(country, natA, []);
     if (okB) return countryOk(country, restB, []);
+    if (country === 'AR' && natA.length === 12) { // domestic mobile form: area code (2-4 digits) + 15 + number, written as +54 9 area number
+      for (var L = 2; L <= 4; L++) if (natA.slice(L, L + 2) === '15') return countryOk('AR', '9' + natA.slice(0, L) + natA.slice(L + 2), ['mobile_prefix_unverified']);
+    }
     return countryOk(country, natA, []);
-  }
-  // A bare digit string with no country is read as an international number (what wa.me wants); anything else needs the country.
-  function normalizeLoose(input, country) {
-    var s = typeof input === 'number' && isFinite(input) ? String(input) : input;
-    if (!country && typeof s === 'string' && /^\d+$/.test(s)) s = '+' + s;
-    return normalize(s, country);
   }
 
   // ------------------------------------------------------------------ formatting
   var fmtCache = {};
+  // A locale tag that Intl accepts (underscores read as hyphens), else null: a bad tag from a model must never throw in a tap handler.
+  function safeLocale(l) {
+    if (typeof l !== 'string') return null;
+    l = l.replace(/_/g, '-');
+    try { new Intl.NumberFormat(l); return l; } catch (e) { return null; }
+  }
   function localeFor(o) {
-    var l = (o && o.locale) || snap().locale || LOCALES[resolveLang((o && o.lang) || defaultLang())] || 'en-US';
+    var l = safeLocale(o && o.locale) || safeLocale(snap().locale) || LOCALES[resolveLang((o && o.lang) || defaultLang())] || 'en-US';
     if (l.indexOf('-u-') < 0 && /^ar(-|$)/.test(l)) l += (o && o.arabicDigits) ? '-u-nu-arab' : '-u-nu-latn';
     return l;
   }
@@ -244,7 +264,7 @@
   // ------------------------------------------------------------------ events (beacon stub: no network)
   var SLUG = /^[a-z][a-z0-9-]{0,31}$/;
   var HOOK_ENUM = ['order.whatsapp'];
-  var CODE_ENUM = ['blocked', 'missing_number', 'invalid_number', 'bad_config', 'invalid_payload', 'not_allowed', 'copy_failed'];
+  var CODE_ENUM = ['blocked', 'missing_number', 'invalid_number', 'bad_config', 'invalid_payload', 'not_allowed', 'copy_failed', 'invalid_order'];
   var EVENTS = {
     order_tapped: { pack: 'slug', is_owner_device: 'bool' },
     pack_hook_error: { pack: 'slug', hook: HOOK_ENUM, code: CODE_ENUM }
@@ -282,7 +302,7 @@
     try { W.location.assign(url); return true; } catch (e) { return false; }
   }
   var lastPanel = null;
-  function showFallback(lang, message, text) {
+  function showFallback(lang, message, text, opts) {
     if (typeof document === 'undefined' || !document.body) return null;
     if (lastPanel) { try { lastPanel.remove(); } catch (e) { /* ignore */ } }
     var el = function (tag) { return document.createElement(tag); };
@@ -304,21 +324,24 @@
     box.appendChild(msg);
     if (text) { box.appendChild(title); box.appendChild(ta); box.appendChild(btn); }
     box.appendChild(status);
-    document.body.appendChild(box);
+    var anchor = opts && opts.anchor;
+    if (anchor && anchor.parentNode && typeof anchor.parentNode.insertBefore === 'function') anchor.parentNode.insertBefore(box, anchor.nextSibling || null);
+    else document.body.appendChild(box);
+    box.setAttribute('tabindex', '-1');
+    try { box.scrollIntoView({ block: 'center' }); } catch (e) { try { box.scrollIntoView(); } catch (e2) { /* ignore */ } }
+    try { box.focus(); } catch (e) { /* ignore */ }
     lastPanel = box;
     return box;
   }
 
   // ------------------------------------------------------------------ WhatsApp
   function textOk(text, max) { return typeof text === 'string' && enc(stripLone(text)).length <= max; }
-  function linkTo(number, text, o) {
-    o = o || {};
-    var n = normalizeLoose(number, o.country || null);
-    if (!n.ok) return fail(n.reason);
-    var max = isInt(o.maxEncoded) ? o.maxEncoded : MAX_ENCODED;
+  function capOf(n) { return isInt(n) && n > 0 ? Math.min(n, MAX_ENCODED) : MAX_ENCODED; }
+  // The only recipient is the owner number normalised once from PACK_CONFIG: there is no function that takes a number.
+  function ownerUrl(digits, text, maxEncoded) {
     if (typeof text !== 'string') text = String(text == null ? '' : text);
-    if (!textOk(text, max)) return fail('text_too_long');
-    return { ok: true, url: 'https://wa.me/' + n.digits + '?text=' + enc(stripLone(text)), digits: n.digits };
+    if (!textOk(text, capOf(maxEncoded))) return fail('text_too_long');
+    return { ok: true, url: 'https://wa.me/' + digits + '?text=' + enc(stripLone(text)), digits: digits };
   }
   var config = {
     get: function () { return snap(); },
@@ -326,7 +349,8 @@
       var c = snap(), o = c.owner;
       var n = o && typeof o === 'object' ? o.whatsapp : null;
       if (n == null || n === '') return fail('owner_number_missing');
-      var r = normalizeLoose(n, o.country || null);
+      if (typeof n !== 'string') return fail('owner_number_invalid');
+      var r = normalize(n, typeof o.country === 'string' ? o.country : null);
       return r.ok ? { ok: true, digits: r.digits } : fail('owner_number_invalid');
     },
     payments: function () { var p = snap().payments; return Array.isArray(p) ? p.slice() : []; },
@@ -336,7 +360,7 @@
     o = o || {};
     var owner = config.owner();
     if (!owner.ok) return fail(owner.reason, { message: t(o.lang || defaultLang(), owner.reason === 'owner_number_missing' ? 'missingNumber' : 'invalidNumber') });
-    return linkTo(owner.digits, text, o);
+    return ownerUrl(owner.digits, text, o.maxEncoded);
   }
   function shareLink(text) {
     text = String(text == null ? '' : text);
@@ -402,7 +426,7 @@
       return L.join('\n');
     };
     var text = render(items.length, true), waText = text, summarized = false;
-    var max = isInt(opts.maxEncoded) ? opts.maxEncoded : MAX_ENCODED;
+    var max = capOf(opts.maxEncoded);
     if (!textOk(text, max)) {
       summarized = true;
       var found = false;
@@ -412,34 +436,66 @@
     }
     return { ok: true, text: text, waText: waText, summarized: summarized, totals: { subtotalMinor: subtotal, deliveryMinor: feeMinor, totalMinor: total }, lang: lang, locale: locale };
   }
+  // Best-effort plain text for the copy box when the order is not valid enough to price: names and quantities only, nothing trusted.
+  function fallbackText(order, lang) {
+    var L = [t(lang, 'newOrder')];
+    try {
+      if (order && typeof order === 'object') {
+        var c = order.customer && clean(order.customer.name, 60);
+        if (c) L.push(t(lang, 'customer') + ': ' + c);
+        var items = Array.isArray(order.items) ? order.items.slice(0, 200) : [];
+        for (var i = 0; i < items.length; i++) { var it = items[i], n = it && clean(it.name, 60); if (n) L.push(clean(it.qty, 6) + ' x ' + n); }
+        var a = clean(order.address, 200), no = clean(order.note, 200);
+        if (a) L.push(t(lang, 'address') + ': ' + a);
+        if (no) L.push(t(lang, 'note') + ': ' + no);
+      }
+    } catch (e) { /* the heading alone is still better than nothing */ }
+    return L.length > 1 ? L.join('\n') : '';
+  }
   function send(order, opts) {
     opts = opts || {};
-    var b = build(order, opts);
-    if (!b.ok) return { ok: false, mode: 'invalid_order', reason: b.reason };
-    var link = ownerLink(b.waText, { lang: b.lang, maxEncoded: opts.maxEncoded });
-    if (!link.ok) {
-      showFallback(b.lang, link.message || t(b.lang, 'waBlocked'), b.text);
-      hookError('order.whatsapp', link.reason === 'owner_number_invalid' ? 'invalid_number' : link.reason === 'owner_number_missing' ? 'missing_number' : 'invalid_payload');
-      return { ok: false, mode: 'missing_number', reason: link.reason, message: link.message, text: b.text };
+    var lang = 'en';
+    try {
+      lang = resolveLang((order && order.lang) || opts.lang || snap().lang);
+      var b = build(order, opts);
+      if (!b.ok) return failOrder(lang, order, opts, b.reason);
+      var link = ownerLink(b.waText, { lang: b.lang, maxEncoded: opts.maxEncoded });
+      if (!link.ok) {
+        showFallback(b.lang, link.message || t(b.lang, 'waBlocked'), b.text, opts);
+        hookError('order.whatsapp', link.reason === 'owner_number_invalid' ? 'invalid_number' : link.reason === 'owner_number_missing' ? 'missing_number' : 'invalid_payload');
+        return { ok: false, mode: 'missing_number', reason: link.reason, message: link.message, text: b.text };
+      }
+      if (openUrl(link.url)) {
+        track('order_tapped', { pack: packSlug(), is_owner_device: false });
+        if (b.summarized) showFallback(b.lang, t(b.lang, 'summarizedNote'), b.text, opts);
+        return { ok: true, mode: 'whatsapp', url: link.url, text: b.text, summarized: b.summarized };
+      }
+      showFallback(b.lang, t(b.lang, 'waBlocked'), b.text, opts);
+      hookError('order.whatsapp', 'blocked');
+      return { ok: false, mode: 'copy', reason: 'blocked', text: b.text };
+    } catch (e) {
+      return failOrder(lang, order, opts, 'exception');
     }
-    if (openUrl(link.url)) {
-      track('order_tapped', { pack: packSlug(), is_owner_device: false });
-      return { ok: true, mode: 'whatsapp', url: link.url, text: b.text };
-    }
-    showFallback(b.lang, t(b.lang, 'waBlocked'), b.text);
-    hookError('order.whatsapp', 'blocked');
-    return { ok: false, mode: 'copy', reason: 'blocked', text: b.text };
+  }
+  // An order that cannot be sent is never dropped silently: say so, and offer whatever can be copied.
+  function failOrder(lang, order, opts, reason) {
+    var text = '', message = t(lang, 'invalidOrder');
+    try { text = fallbackText(order, lang); } catch (e) { text = ''; }
+    try { showFallback(lang, message, text, opts); hookError('order.whatsapp', 'invalid_order'); } catch (e) { /* no DOM: the return value still says what happened */ }
+    return { ok: false, mode: reason === 'exception' ? 'error' : 'invalid_order', reason: reason, message: message, text: text };
   }
 
-  W.hooks = {
+  var api = {
     version: VERSION,
     config: config,
     phone: { normalize: normalize, COUNTRIES: COUNTRIES },
-    whatsapp: { linkTo: linkTo, ownerLink: ownerLink, shareLink: shareLink },
+    whatsapp: { ownerLink: ownerLink, shareLink: shareLink },
     order: { build: build, send: send, newCode: newCode },
     fmt: { money: money, number: number, date: date, time: time, plural: plural, upper: upper, lower: lower, fold: fold, minorDigits: minorDigits },
     i18n: { t: t, moreItems: moreItems, LANGS: LANGS, KEYS: KEYS },
     ui: { showFallback: showFallback },
     events: { track: track, queued: function () { return queue.length; } }
   };
+  for (var ns in api) if (has(api, ns) && api[ns] && typeof api[ns] === 'object') Object.freeze(api[ns]);
+  W.hooks = Object.freeze(api);
 })();

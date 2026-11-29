@@ -229,6 +229,9 @@
   };
 
 
-  H.pay = { pix: pix, upi: upi, bank: bank, image: image, link: link, disclaimer: function (lang) { return t(lang || defaultLang(), 'disclaimer'); } };
-  H.qr = { available: false, svg: function () { return null; } };
+  // hooks.js freezes window.hooks, so the extended copy replaces it
+  W.hooks = Object.freeze(Object.assign({}, H, {
+    pay: { pix: pix, upi: upi, bank: bank, image: image, link: link, disclaimer: function (lang) { return t(lang || defaultLang(), 'disclaimer'); } },
+    qr: { available: false, svg: function () { return null; } }
+  }));
 })();

@@ -10,8 +10,10 @@ import { fileURLToPath } from 'node:url';
 export const HOOKS_FILE = 'hooks.js';
 export const CONFIG_FILE = 'pack.config.js';
 
-const TEXT_FILE = /\.(html?|js|mjs)$/i;
+export const TEXT_FILE = /\.(html?|jsx?|mjs|cjs|tsx?|json|svg|vue)$/i;
 const isHooksFile = (p) => path.basename(p) === HOOKS_FILE;
+// the first line of every build of the platform file: how an older copy in an existing project is recognised
+export const isPlatformHooks = (c) => typeof c === 'string' && /^\/\* hooks\.js - deterministic order/.test(c);
 const USES = /\bhooks\.(?:config|phone|whatsapp|order|fmt|i18n|ui|events)\b/;
 
 let cached;
@@ -37,12 +39,26 @@ export function injectHooks(files, { hooks, enabled }) {
     return out;
 }
 
-/** For an edit: the platform's own hooks.js is not shown to the model or scanned as its output (a file with any other content is left in). */
-export function withoutPlatformHooks(files, { hooks, enabled }) {
-    if (!enabled || !hooks || !files || files[HOOKS_FILE] !== hooks) return files;
-    const { [HOOKS_FILE]: _platform, ...rest } = files;
-    return rest;
+/**
+ * For an edit: the platform-owned files of a project (pack.config.js, and hooks.js of any version) are taken out of what the model sees and
+ * what is checked, by name, and the parsed config is returned so the edit is checked against the project's real owner number. hooks.js is
+ * added back at the current version when the app still uses it. Returns the same object when there is nothing to take out; a hooks.js
+ * that is not ours (a different first line) stays.
+ */
+export function splitPlatformFiles(files, { enabled }) {
+    if (!enabled || !files) return { files, config: undefined };
+    const hasConfig = typeof files[CONFIG_FILE] === 'string';
+    const hasHooks = isPlatformHooks(files[HOOKS_FILE]);
+    if (!hasConfig && !hasHooks) return { files, config: undefined };
+    const { [CONFIG_FILE]: configText, [HOOKS_FILE]: hooksText, ...rest } = files;
+    const parsed = hasConfig ? parsePackConfig(configText) : null;
+    const out = { ...rest };
+    if (typeof hooksText === 'string' && !hasHooks) out[HOOKS_FILE] = hooksText;
+    return { files: out, config: parsed && parsed.ok ? parsed.config : undefined };
 }
+
+/** The flag: exactly "true" in the environment, and hooks.js must have been found. Anything else (unset, "1", "TRUE", " true") is off. */
+export const packFlagOn = (env, hooks) => !!env && env.PACK_HOOKS_ENABLED === 'true' && !!hooks;
 
 /** pack.config.js is `window.PACK_CONFIG = <JSON>;` and nothing else, so it can be read without running it. */
 export function parsePackConfig(text) {

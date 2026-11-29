@@ -120,3 +120,52 @@ test('the country table lists every pack country with its dial code', () => {
     for (const c of ['MX', 'CO', 'AR', 'CL', 'PE', 'BR', 'IN', 'ID', 'EG', 'SA', 'AE', 'MA', 'TR', 'VN', 'PK', 'KE', 'NG', 'PH']) assert.ok(t[c] && t[c].cc, c);
     assert.equal(t.BR.cc, '55'); assert.equal(t.EG.cc, '20'); assert.equal(t.NG.cc, '234');
 });
+
+// ---------------------------------------------------------------- S6: Argentina 15, Mexico old prefixes, pasted characters
+test('AR: the domestic mobile form with 15 becomes the +54 9 form (area code 2, 3 or 4 digits)', () => {
+    for (const [input, digits] of [['011 15 5555-1234', '5491155551234'], ['0351 15 612 3456', '5493516123456'], ['(02966) 15 612-345', '5492966612345'], ['11 15 5555 1234', '5491155551234']]) {
+        const r = norm(input, 'AR');
+        assert.equal(r.ok, true, input + JSON.stringify(r));
+        assert.equal(r.digits, digits, input);
+        assert.ok(r.warnings.includes('mobile_prefix_unverified'));
+    }
+    assert.equal(norm('011 15 5555-123', 'AR').ok, false);
+});
+
+test('MX: the abolished mobile prefixes 044/045 and the 01 long-distance prefix are dropped, with a warning', () => {
+    for (const input of ['044 55 1234 5678', '045 55 1234 5678', '01 55 1234 5678', '(044) 55-1234-5678']) {
+        const r = norm(input, 'MX');
+        assert.equal(r.ok, true, input); assert.equal(r.digits, '525512345678', input);
+        assert.ok(r.warnings.includes('legacy_prefix_dropped'));
+    }
+    assert.equal(norm('044 55 1234 567', 'MX').ok, false);
+});
+
+test('pasted characters are cleaned: direction marks, zero-width characters, en dashes, Arabic and Devanagari digits, full-width forms', () => {
+    const LRM = String.fromCharCode(0x200e), PDF = String.fromCharCode(0x202c), LRE = String.fromCharCode(0x202a), ALM = String.fromCharCode(0x061c), ZW = String.fromCharCode(0x200b), EN = String.fromCharCode(0x2013), NBH = String.fromCharCode(0x2011), FWP = String.fromCharCode(0xff0b);
+    const arab = (d) => d.replace(/\d/g, (x) => String.fromCharCode(0x660 + Number(x)));
+    const ext = (d) => d.replace(/\d/g, (x) => String.fromCharCode(0x6f0 + Number(x)));
+    const deva = (d) => d.replace(/\d/g, (x) => String.fromCharCode(0x966 + Number(x)));
+    const full = (d) => d.replace(/\d/g, (x) => String.fromCharCode(0xff10 + Number(x)));
+    assert.equal(norm(`${LRE}+52 1 55 1234 5678${PDF}`, 'MX').digits, '5215512345678');
+    assert.equal(norm(`${LRM}+91${LRM} 91234${EN}56789`, 'IN').digits, '919123456789');
+    assert.equal(norm(`+966${ZW} 50 123 4567${ALM}`, 'SA').digits, '966501234567');
+    assert.equal(norm(`+91 91234${NBH}56789`, 'IN').digits, '919123456789');
+    assert.equal(norm(arab('0501234567'), 'SA').digits, '966501234567');
+    assert.equal(norm('+' + ext('966501234567'), 'SA').digits, '966501234567');
+    assert.equal(norm(deva('9123456789'), 'IN').digits, '919123456789');
+    assert.equal(norm(FWP + full('919123456789'), 'IN').digits, '919123456789');
+    assert.equal(norm('abc' + arab('1'), 'IN').reason, 'bad_chars');
+});
+
+test('country codes are matched in upper case and unknown names never reach Object.prototype', () => {
+    assert.equal(norm('11 91234-5678', 'br').digits, '5511912345678');
+    assert.equal(norm('11 91234-5678', '__proto__').reason, 'unsupported_country');
+    assert.equal(norm('11 91234-5678', 'constructor').reason, 'unsupported_country');
+    assert.equal(norm('+55 11 91234-5678', 'toString').digits, '5511912345678');
+    assert.equal(norm('11 91234-5678', 42).reason, 'country_required');
+});
+
+test('a number with no plus and no country is refused, even when it is only digits', () => {
+    for (const x of ['9876543210', '5511912345678', '98765 43210']) assert.equal(norm(x, null).reason, 'country_required', x);
+});
