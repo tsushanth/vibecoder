@@ -10,7 +10,7 @@ import 'dotenv/config';
 
 import express from 'express';
 import { spawn, execSync } from 'child_process';
-import { makeGit, isCommitSha, isSafeId, isSafeRepoName, InputError } from './lib/gitSafe.js';
+import { makeGit, isCommitSha, isSafeId, isSafeRepoName, entryPath, InputError } from './lib/gitSafe.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
@@ -365,8 +365,8 @@ function unzipBundle(base64Bundle, targetDir) {
             const dataOffset = localHeaderOffset + 30 + localNameLength + localExtraLength;
             const compressedData = zipBuffer.subarray(dataOffset, dataOffset + compressedSize);
             const fileContent = compressionMethod === 8 ? zlib.inflateRawSync(compressedData) : compressedData;
-            const outPath = path.join(targetDir, fileName);
-            if (!outPath.startsWith(path.resolve(targetDir))) continue;
+            const outPath = entryPath(targetDir, fileName); // null: outside the folder, or a git metadata path
+            if (!outPath) { offset += 46 + nameLength + extraLength + commentLength; continue; } // skip it and go on with the next entry
             fs.mkdirSync(path.dirname(outPath), { recursive: true });
             fs.writeFileSync(outPath, fileContent);
         }
@@ -753,7 +753,7 @@ async function getGitCommitHistory(repoName, limit = 20) {
     return commits.map(c => ({ sha: c.sha, shortSha: c.sha.substring(0, 7), message: c.commit.message, date: c.commit.author.date, author: c.commit.author.name }));
 }
 
-const gitOps = makeGit({ cloneUrl: getCloneUrl });
+const gitOps = makeGit({ cloneUrl: (r) => getCloneUrl(r) });
 const gitClone = (repoName, targetDir) => gitOps.clone(repoName, targetDir);
 const gitCommitAndPush = (repoDir, message, branch = 'main') => gitOps.commitAndPush(repoDir, message, branch);
 

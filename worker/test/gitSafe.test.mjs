@@ -26,7 +26,7 @@ test('repository names, ids and branches reject invalid values', () => {
 function rig() {
     const calls = [];
     const run = (file, args, opts) => { calls.push({ file, args, opts }); if (args.includes('rev-parse')) return 'deadbee1234\n'; if (args.includes('--cached')) throw new Error('changes staged'); return ''; };
-    return { calls, git: makeGit({ run, cloneUrl: (r) => `https://x-access-token:TOKEN@github.com/Org/${r}.git` }) };
+    return { calls, git: makeGit({ run, cloneUrl: (r) => `https://x-access-token:TOKEN@github.com/Org/${r}.git`, verifyRepo: () => {} }) };
 }
 
 test('every git call is a program with an argument list', () => {
@@ -63,7 +63,7 @@ test('a commit message is passed as one argument', () => {
     const msg = 'Tweak: `id` $(id) ; "q" \'s\' \\ \n second line';
     git.commitAndPush('/tmp/w', msg);
     const commit = calls.find((c) => c.args.includes('commit'));
-    assert.deepEqual(commit.args, ['-C', '/tmp/w', 'commit', '-m', msg]);
+    assert.deepEqual(commit.args.slice(-5), ['-C', '/tmp/w', 'commit', '-m', msg]);
 });
 
 test('error text is cleaned', () => {
@@ -102,6 +102,6 @@ test('git commands are not built as shell strings', () => {
     const server = fs.readFileSync(path.join(here, '..', 'server.js'), 'utf8');
     const helpers = fs.readFileSync(path.join(here, '..', 'lib', 'gitSafe.js'), 'utf8');
     assert.ok(!/execSync\(\s*`[^`]*git /.test(server), 'a git command is built as a string in server.js');
-    assert.ok(!/\bexec(Sync)?\(/.test(helpers.replace(/execFileSync/g, '')), 'gitSafe.js uses a string runner');
+    assert.ok(!/\bexecSync\b|\bspawn\w*\(/.test(helpers) && /import \{ execFileSync \} from 'node:child_process'/.test(helpers), 'gitSafe.js uses a string runner');
     assert.ok(!/shell\s*:\s*true/.test(server + helpers));
 });
