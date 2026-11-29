@@ -1,6 +1,7 @@
 // File-block parsing and safe project IO for direct generation.
 import fs from 'node:fs';
 import path from 'node:path';
+import { hasGitSegment } from './gitSafe.js';
 
 const SKIP_NAMES = new Set(['CLAUDE.md', 'vibedata.js', 'vibe.js', 'screenshot.png', '.git', '.claude', 'node_modules']);
 const TEXT_EXT = /\.(html|css|js|mjs|json|svg|txt|md|webmanifest)$/i;
@@ -14,7 +15,7 @@ export function parseFiles(text) {
     while ((m = re.exec(text || ''))) {
         const raw = m[1].trim();
         const rel = raw.replace(/^\.?\//, '');
-        if (!rel || rel.split('/').includes('..') || path.isAbsolute(rel) || rel.includes('\0')) {
+        if (!rel || rel.split('/').includes('..') || path.isAbsolute(rel) || rel.includes('\0') || hasGitSegment(raw)) {
             rejected.push(raw);
             continue;
         }
@@ -33,7 +34,7 @@ export function parseFiles(text) {
             const body = text0.slice(open + m2[0].length);
             const end = body.toLowerCase().lastIndexOf('</html>');
             const tail = end === -1 ? null : body.slice(end + 7);
-            if (rel && !rel.split('/').includes('..') && !path.isAbsolute(rel) && !rel.includes('\0') && /\.html?$/i.test(rel) && !SKIP_NAMES.has(path.basename(rel))
+            if (rel && !rel.split('/').includes('..') && !path.isAbsolute(rel) && !rel.includes('\0') && !hasGitSegment(rel) && /\.html?$/i.test(rel) && !SKIP_NAMES.has(path.basename(rel))
                 && tail !== null && /^[\s>`]*$/.test(tail) && !(rel in files)) {
                 files[rel] = body.slice(0, end + 7).replace(/^```[a-z]*\r?\n/, '');
             }
@@ -48,6 +49,7 @@ export function writeFiles(dir, files) {
     for (const [rel, content] of Object.entries(files)) {
         const target = path.resolve(root, rel);
         if (target !== root && !target.startsWith(root + path.sep)) throw new Error(`path escapes project: ${rel}`);
+        if (hasGitSegment(rel) || hasGitSegment(path.relative(root, target))) throw new Error(`path not allowed: ${rel}`);
         fs.mkdirSync(path.dirname(target), { recursive: true });
         fs.writeFileSync(target, content);
     }
