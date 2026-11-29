@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createReturnMail } from '../../services/returnMail.js';
@@ -15,13 +15,13 @@ const P1 = '0a1b2c3d-1111-2222-3333-444455556661';
 const NOW = Date.parse('2026-12-10T12:00:00Z');
 // Approved wording for the tests only (the shipped template is a placeholder and refuses to send).
 const APPROVED = { lapsed_visits: { subject: 'Hello from VibeBuild', lines: ['Your app has {visits} on its page.'], cta: 'Open your app' }, lapsed_edit: { subject: 'Hello from VibeBuild', lines: ['You can change your app.'], cta: 'Open your app' } };
-const baseEnv = (o = {}) => ({ RETURN_MAIL_MODE: 'send', RETURN_MAIL_RESEND_API_KEY: 're_test_not_a_real_key', RETURN_MAIL_SECRET: SECRET, RETURN_MAIL_PUBLIC_BASE: 'https://api.test', WEB_APP_URL: 'https://web.test', RETURN_MAIL_APPROVED_FINGERPRINT: templateFingerprint(APPROVED), ...o });
+const baseEnv = (o = {}) => ({ RETURN_MAIL_MODE: 'send', RETURN_MAIL_RESEND_API_KEY: 're_test_not_a_real_key', RETURN_MAIL_SECRET: SECRET, RETURN_MAIL_PUBLIC_BASE: 'https://api.vibebuild.cc', WEB_APP_URL: 'https://web.test', RETURN_MAIL_APPROVED_FINGERPRINT: templateFingerprint(APPROVED), ...o });
 const cand = (o = {}) => ({ userId: U1, email: 'alice@example.com', platform: 'android', projectId: P1, visits: 5, ...o });
 
-function setup({ env = baseEnv(), templates = APPROVED, db = createFakeMailDb(), respond = () => new Response(JSON.stringify({ id: 'resend-1' }), { status: 200 }) } = {}) {
+function setup({ env = baseEnv(), templates = APPROVED, db = createFakeMailDb({}, { now: () => NOW }), confirmEmail = async () => ({ ok: true }), respond = () => new Response(JSON.stringify({ id: 'resend-1' }), { status: 200 }) } = {}) {
     const fetched = []; const emitted = []; const files = [];
     const fetchImpl = async (url, init) => { fetched.push({ url, init, body: init?.body ? JSON.parse(init.body) : null }); return respond(url, init); };
-    const rm = createReturnMail({ client: db, env, fetchImpl, now: () => NOW, emit: (e, o) => emitted.push([e, o]), templates, log: { warn() {}, log() {} }, writeFile: async (p, c) => { files.push([p, c]); }, mkdir: async () => {} });
+    const rm = createReturnMail({ client: db, env, confirmEmail, fetchImpl, now: () => NOW, emit: (e, o) => emitted.push([e, o]), templates, log: { warn() {}, log() {} }, writeFile: async (p, c) => { files.push([p, c]); }, mkdir: async () => {} });
     return { rm, db, fetched, emitted, files };
 }
 
@@ -72,14 +72,14 @@ test('a send: one request to the provider with the one-click headers, signed lin
     assert.equal(f.body.from, 'VibeBuild <updates@send.vibebuild.cc>');
     assert.deepEqual(f.body.to, ['alice@example.com']);
     assert.equal(f.body.reply_to, undefined, 'no reply is asked for');
-    assert.match(f.body.headers['List-Unsubscribe'], /^<https:\/\/api\.test\/api\/return-mail\/unsubscribe\?t=[A-Za-z0-9_.-]+>$/);
+    assert.match(f.body.headers['List-Unsubscribe'], /^<https:\/\/api\.vibebuild\.cc\/api\/return-mail\/unsubscribe\?t=[A-Za-z0-9_.-]+>$/);
     assert.equal(f.body.headers['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
     assert.deepEqual(f.body.tags, [{ name: 'campaign', value: 'lapsed_visits' }, { name: 'user_id', value: U1 }]);
     // the unsubscribe link in the header and in the body verify for this user; the open link is a signed tracked click to the project
     const unsub = new URL(f.body.headers['List-Unsubscribe'].slice(1, -1)).searchParams.get('t');
     assert.deepEqual(verifyUnsubscribe(SECRET, unsub), { ok: true, userId: U1 });
     assert.ok(f.body.text.includes(unsub) && f.body.html.includes(unsub));
-    const click = /https:\/\/api\.test\/api\/return-mail\/c\/([A-Za-z0-9_.-]+)/.exec(f.body.text)[1];
+    const click = /https:\/\/api\.vibebuild\.cc\/api\/return-mail\/c\/([A-Za-z0-9_.-]+)/.exec(f.body.text)[1];
     assert.deepEqual(verifyClick(SECRET, click, NOW), { ok: true, userId: U1, campaign: 'lapsed_visits', dest: 'project', projectId: P1 });
     assert.ok(f.body.text.includes('5 visits'));
     // recorded and measured
@@ -112,11 +112,11 @@ test('a suppressed person (unsubscribed, bounced, complained) is skipped; if the
 
 test('frequency cap: one email per person per 14 days across campaigns, and one per campaign ever; an unreadable log sends nothing', async () => {
     const recent = new Date(NOW - 5 * 86400_000).toISOString();
-    const db = createFakeMailDb({ return_mail_sends: [{ user_id: U1, campaign: 'lapsed_visits', status: 'sent', created_at: recent }] });
+    const db = createFakeMailDb({ return_mail_sends: [{ user_id: U1, campaign: 'lapsed_visits', status: 'sent', created_at: recent }] }, { now: () => NOW });
     const s = setup({ db });
     let r = await s.rm.run({ campaign: 'lapsed_edit', candidates: [cand()] });
     assert.deepEqual([r.sent, r.skipped.frequency_cap], [0, 1], 'another campaign within 14 days');
-    const old = createFakeMailDb({ return_mail_sends: [{ user_id: U1, campaign: 'lapsed_visits', status: 'sent', created_at: new Date(NOW - 20 * 86400_000).toISOString() }] });
+    const old = createFakeMailDb({ return_mail_sends: [{ user_id: U1, campaign: 'lapsed_visits', status: 'sent', created_at: new Date(NOW - 20 * 86400_000).toISOString() }] }, { now: () => NOW });
     r = await setup({ db: old }).rm.run({ campaign: 'lapsed_visits', candidates: [cand()] });
     assert.deepEqual([r.sent, r.skipped.already_sent], [0, 1], 'the same campaign is never repeated');
     r = await setup({ db: old }).rm.run({ campaign: 'lapsed_edit', candidates: [cand()] });
@@ -159,7 +159,7 @@ test('provider failures: a server error or a dropped connection can be retried l
     assert.deepEqual([r.sent, r.failed], [0, 1]);
     assert.equal(s.db.t.return_mail_sends[0].status, 'failed');
     s.rm; // a later run retries the failed one
-    const ok = createReturnMail({ client: s.db, env: baseEnv(), fetchImpl: async () => new Response(JSON.stringify({ id: 'r2' }), { status: 200 }), now: () => NOW, emit() {}, templates: APPROVED, log: { warn() {}, log() {} } });
+    const ok = createReturnMail({ client: s.db, env: baseEnv(), confirmEmail: async () => ({ ok: true }), fetchImpl: async () => new Response(JSON.stringify({ id: 'r2' }), { status: 200 }), now: () => NOW, emit() {}, templates: APPROVED, log: { warn() {}, log() {} } });
     r = await ok.run({ campaign: 'lapsed_edit', candidates: [cand()] });
     assert.equal(r.sent, 1);
     assert.deepEqual(s.db.t.return_mail_sends.map((x) => x.status), ['sent']);
@@ -186,20 +186,27 @@ test('a run sends at most RETURN_MAIL_MAX_PER_RUN (default 25)', async () => {
 test('dry run: renders the exact html and text to files, masks the address, needs no key, and writes nothing else', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'rm-test-'));
     const db = createFakeMailDb(); const emitted = [];
-    const env = { RETURN_MAIL_MODE: 'dry_run', RETURN_MAIL_SECRET: SECRET, RETURN_MAIL_PUBLIC_BASE: 'https://api.test', WEB_APP_URL: 'https://web.test', RETURN_MAIL_DRYRUN_DIR: dir };
-    const rm = createReturnMail({ client: db, env, fetchImpl: async () => { throw new Error('a dry run never calls the network'); }, now: () => NOW, emit: (e) => emitted.push(e), log: { warn() {}, log() {} } });
+    const env = { RETURN_MAIL_MODE: 'dry_run', RETURN_MAIL_SECRET: SECRET, RETURN_MAIL_PUBLIC_BASE: 'https://api.vibebuild.cc', WEB_APP_URL: 'https://web.test', RETURN_MAIL_DRYRUN_DIR: dir };
+    const rm = createReturnMail({ client: db, env, confirmEmail: async () => ({ ok: true }), fetchImpl: async () => { throw new Error('a dry run never calls the network'); }, now: () => NOW, emit: (e) => emitted.push(e), log: { warn() {}, log() {} } });
     const r = await rm.run({ campaign: 'lapsed_visits', candidates: [cand()] });
     assert.deepEqual([r.mode, r.rendered, r.sent], ['dry_run', 1, 0]);
     assert.match(r.fingerprint, /^[0-9a-f]{64}$/);
     const names = readdirSync(r.dir).sort();
     assert.deepEqual(names.map((n) => n.replace(/-[0-9a-f]{8}\./, '-X.')), ['lapsed_visits-X.html', 'lapsed_visits-X.json', 'lapsed_visits-X.txt']);
     const json = JSON.parse(readFileSync(join(r.dir, names.find((n) => n.endsWith('.json'))), 'utf8'));
-    assert.equal(json.to, 'a***@example.com');
+    assert.equal(json.to, 'a***@***', 'a company or personal domain is not shown');
+    assert.equal(statSync(r.dir).mode & 0o777, 0o700);
+    for (const n of names) assert.equal(statSync(join(r.dir, n)).mode & 0o777, 0o600, n);
     assert.ok(readFileSync(join(r.dir, names.find((n) => n.endsWith('.txt'))), 'utf8').includes('5 visits'));
-    assert.ok(readFileSync(join(r.dir, names.find((n) => n.endsWith('.html'))), 'utf8').includes('<a href="https://api.test/api/return-mail/c/'));
+    assert.ok(readFileSync(join(r.dir, names.find((n) => n.endsWith('.html'))), 'utf8').includes('<a href="https://api.vibebuild.cc/api/return-mail/c/DRYRUN-PLACEHOLDER-TOKEN'));
     assert.deepEqual(db.t.return_mail_sends, [], 'a dry run claims nothing');
     assert.deepEqual(emitted, []);
-    for (const n of names) assert.ok(!readFileSync(join(r.dir, n), 'utf8').includes('alice@'), 'no full address in the files');
+    for (const n of names) {
+        const text = readFileSync(join(r.dir, n), 'utf8');
+        assert.ok(!text.includes('alice@'), 'no full address in the files');
+        assert.ok(!/[?/]([A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,})/.test(text), 'no live signed token in the files');
+        if (!n.endsWith('.json')) assert.ok(text.includes('DRYRUN-PLACEHOLDER-TOKEN'), 'placeholder links instead');
+    }
     // without a secret even a dry run refuses (its links could not be signed)
     assert.equal((await createReturnMail({ client: db, env: { RETURN_MAIL_MODE: 'dry_run' }, log: { warn() {}, log() {} } }).run({ campaign: 'lapsed_edit', candidates: [cand()] })).refused, 'no_secret');
 });
@@ -211,8 +218,10 @@ test('provider events: a permanent bounce or a complaint suppresses the person (
     assert.deepEqual(await s.rm.handleProviderEvent(evt('email.bounced', { to: ['alice@example.com'], tags: { user_id: U1, campaign: 'lapsed_edit' }, bounce: { type: 'Permanent' } })), { handled: true, reason: 'bounced' });
     assert.deepEqual(await s.rm.handleProviderEvent(evt('email.complained', { to: ['bob@example.com'], tags: {} })), { handled: true, reason: 'complained' });
     assert.deepEqual(db.t.return_mail_suppressions.map((x) => [x.user_id, x.reason]), [[U1, 'bounced'], [U2, 'complained']]);
+    assert.ok(db.t.return_mail_suppressions.every((x) => /^[0-9a-f]{64}$/.test(x.email_hash)), 'the address is kept as a hash');
+    assert.equal(JSON.stringify(db.t.return_mail_suppressions).includes('example.com'), false);
     assert.deepEqual(s.emitted.map((e) => [e[0], e[1].userId, e[1].props.mail_reason]), [['return_mail_suppressed', U1, 'bounced'], ['return_mail_suppressed', U2, 'complained']]);
-    for (const e of [evt('email.bounced', { to: ['x@example.com'], tags: { user_id: '11111111-2222-3333-4444-555555555559' }, bounce: { type: 'Transient' } }), evt('email.delivered', { tags: { user_id: U1 } }), evt('email.opened', {}), null, 'x', {}, evt('email.bounced', { to: ['nobody@example.com'], tags: {}, bounce: { type: 'Permanent' } })]) {
+    for (const e of [evt('email.bounced', { to: ['x@example.com'], tags: { user_id: '11111111-2222-3333-4444-555555555559' }, bounce: { type: 'Transient' } }), evt('email.delivered', { tags: { user_id: U1 } }), evt('email.opened', {}), null, 'x', {}, evt('email.bounced', { to: ['not an address'], tags: {}, bounce: { type: 'Permanent' } })]) {
         const r = await s.rm.handleProviderEvent(e);
         assert.equal(r.handled, false);
     }
@@ -285,4 +294,129 @@ test('deleteForUser removes the person from both tables and never throws', async
     assert.deepEqual([db.t.return_mail_sends.length, db.t.return_mail_suppressions.length], [1, 0]);
     db.fail.return_mail_sends = { code: '42P01' };
     assert.equal(await s.rm.deleteForUser(U2), true, 'a missing table (migration not applied) is not an error');
+});
+
+// ---- review fixes -------------------------------------------------------------------------------------------------------
+const twoRunners = (db, o = {}) => {
+    const fetched = [];
+    const mk = () => createReturnMail({ client: db, env: baseEnv(), confirmEmail: async () => ({ ok: true }), fetchImpl: async (u, i) => { fetched.push(JSON.parse(i.body)); await new Promise((r) => setTimeout(r, 5)); return new Response(JSON.stringify({ id: 'r' }), { status: 200 }); }, now: () => NOW, emit() {}, templates: APPROVED, log: { warn() {}, log() {} }, ...o });
+    return { a: mk(), b: mk(), fetched };
+};
+
+test('two campaigns for the same person at the same moment send ONE email (the frequency cap is decided inside the claim)', async () => {
+    const db = createFakeMailDb({}, { now: () => NOW });
+    const { a, b, fetched } = twoRunners(db);
+    const [r1, r2] = await Promise.all([a.run({ campaign: 'lapsed_visits', candidates: [cand()] }), b.run({ campaign: 'lapsed_edit', candidates: [cand()] })]);
+    assert.equal(r1.sent + r2.sent, 1);
+    assert.equal(fetched.length, 1);
+    assert.equal(db.t.return_mail_sends.length, 1);
+});
+
+test('two runners taking back the same failed email send it once (only one can claim it)', async () => {
+    const db = createFakeMailDb({ return_mail_sends: [{ user_id: U1, campaign: 'lapsed_edit', status: 'failed', created_at: new Date(NOW - 3600_000).toISOString(), project_id: P1, visits: null }] }, { now: () => NOW });
+    const { a, b, fetched } = twoRunners(db);
+    const [r1, r2] = await Promise.all([a.run({ campaign: 'lapsed_edit', candidates: [cand()] }), b.run({ campaign: 'lapsed_edit', candidates: [cand()] })]);
+    assert.equal(r1.sent + r2.sent, 1);
+    assert.equal(fetched.length, 1);
+});
+
+test('the claim database call failing, or returning nothing usable, sends nothing', async () => {
+    const down = createFakeMailDb({}, { now: () => NOW }); down.fail.claim = { code: '57P01' };
+    let s = setup({ db: down });
+    let r = await s.rm.run({ campaign: 'lapsed_edit', candidates: [cand()] });
+    assert.deepEqual([r.sent, s.fetched.length, r.skipped.send_log_unreadable], [0, 0, 1]);
+    const missing = createFakeMailDb({}, { now: () => NOW }); delete missing.rpcs.vibebuild_claim_return_mail; // migration not applied: the rpc throws
+    s = setup({ db: missing });
+    r = await s.rm.run({ campaign: 'lapsed_edit', candidates: [cand()] });
+    assert.deepEqual([r.sent, s.fetched.length], [0, 0]);
+});
+
+test('a retry sends exactly the same message as the first attempt (same body, same idempotency key), even when time and the visit count have moved on', async () => {
+    const db = createFakeMailDb({}, { now: () => NOW });
+    const bodies = []; const keys = []; let first = true;
+    const make = (nowMs) => createReturnMail({ client: db, env: baseEnv(), confirmEmail: async () => ({ ok: true }), now: () => nowMs, emit() {}, templates: APPROVED, log: { warn() {}, log() {} },
+        fetchImpl: async (u, i) => { bodies.push(i.body); keys.push(i.headers['Idempotency-Key']); if (first) { first = false; throw new Error('socket hang up'); } return new Response(JSON.stringify({ id: 'r' }), { status: 200 }); } });
+    await make(NOW).run({ campaign: 'lapsed_visits', candidates: [cand({ visits: 5 })] });
+    assert.equal(db.t.return_mail_sends[0].status, 'failed');
+    const r = await make(NOW + 2 * 3600_000).run({ campaign: 'lapsed_visits', candidates: [cand({ visits: 9, projectId: '0a1b2c3d-1111-2222-3333-444455556669' })] });
+    assert.equal(r.sent, 1);
+    assert.equal(bodies.length, 2);
+    assert.equal(bodies[1], bodies[0], 'byte-identical retry');
+    assert.equal(keys[1], keys[0]);
+    assert.ok(JSON.parse(bodies[1]).text.includes('5 visits'));
+});
+
+test('a failed email is only retried for 20 hours; a provider "conflict" answer is left alone (never sent again, never marked final)', async () => {
+    const db = createFakeMailDb({ return_mail_sends: [{ user_id: U1, campaign: 'lapsed_edit', status: 'failed', created_at: new Date(NOW - 21 * 3600_000).toISOString() }] }, { now: () => NOW });
+    let s = setup({ db });
+    let r = await s.rm.run({ campaign: 'lapsed_edit', candidates: [cand()] });
+    assert.deepEqual([r.sent, s.fetched.length], [0, 0]);
+    s = setup({ respond: () => new Response('{"name":"invalid_idempotent_request"}', { status: 409 }) });
+    r = await s.rm.run({ campaign: 'lapsed_edit', candidates: [cand()] });
+    assert.deepEqual([r.sent, r.skipped.provider_conflict], [0, 1]);
+    assert.equal(s.db.t.return_mail_sends[0].status, 'pending');
+    r = await s.rm.run({ campaign: 'lapsed_edit', candidates: [cand()] });
+    assert.equal(s.fetched.length, 1, 'a later run does not send it again');
+});
+
+test('the address must be confirmed: unconfirmed, a different address on file, an unreadable lookup, or no auth client all mean no email', async () => {
+    const authFor = (user, error = null) => ({ ...createFakeMailDb({}, { now: () => NOW }), auth: { admin: { getUserById: async () => ({ data: { user }, error }) } } });
+    const run = async (client) => {
+        const fetched = [];
+        const rm = createReturnMail({ client: Object.assign(createFakeMailDb({}, { now: () => NOW }), client), env: baseEnv(), fetchImpl: async (u, i) => { fetched.push(i.body); return new Response('{"id":"r"}', { status: 200 }); }, now: () => NOW, emit() {}, templates: APPROVED, log: { warn() {}, log() {} } });
+        const r = await rm.run({ campaign: 'lapsed_edit', candidates: [cand()] });
+        return { r, fetched };
+    };
+    let x = await run(authFor({ id: U1, email: 'alice@example.com', email_confirmed_at: '2026-11-01T00:00:00Z' }));
+    assert.deepEqual([x.r.sent, x.fetched.length], [1, 1]);
+    x = await run(authFor({ id: U1, email: 'ALICE@example.com', email_confirmed_at: '2026-11-01T00:00:00Z' }));
+    assert.equal(x.r.sent, 1, 'case does not matter');
+    x = await run(authFor({ id: U1, email: 'alice@example.com', email_confirmed_at: null }));
+    assert.deepEqual([x.r.sent, x.r.skipped.email_unconfirmed], [0, 1]);
+    x = await run(authFor({ id: U1, email: 'someone.else@example.com', email_confirmed_at: '2026-11-01T00:00:00Z' }));
+    assert.deepEqual([x.r.sent, x.r.skipped.email_mismatch], [0, 1]);
+    x = await run(authFor(null, { message: 'down' }));
+    assert.deepEqual([x.r.sent, x.r.skipped.confirm_unreadable], [0, 1]);
+    x = await run({ auth: undefined });
+    assert.deepEqual([x.r.sent, x.r.skipped.confirm_unreadable], [0, 1]);
+    x = await run({ auth: { admin: { getUserById: async () => { throw new Error('boom'); } } } });
+    assert.equal(x.r.sent, 0);
+    assert.equal(x.fetched.length, 0);
+});
+
+test('suppression survives account deletion: the address hash stays, the user id goes, and the same address under a new account is still not mailed', async () => {
+    const db = createFakeMailDb({ users: [{ user_id: U1, email: 'Alice@Example.com' }] }, { now: () => NOW });
+    const s = setup({ db });
+    assert.deepEqual(await s.rm.unsubscribe(U1), { ok: true });
+    assert.equal(db.t.return_mail_suppressions.length, 1);
+    assert.match(db.t.return_mail_suppressions[0].email_hash, /^[0-9a-f]{64}$/);
+    assert.equal(await s.rm.deleteForUser(U1), true);
+    assert.deepEqual(db.t.return_mail_suppressions.map((r) => r.user_id), [null]);
+    const r = await s.rm.run({ campaign: 'lapsed_edit', candidates: [cand({ userId: U2, email: 'alice@example.com' })] });
+    assert.deepEqual([r.sent, r.skipped.suppressed], [0, 1]);
+    assert.equal(s.fetched.length, 0);
+    const dry = setup({ db, env: baseEnv({ RETURN_MAIL_MODE: 'dry_run' }) });
+    const d = await dry.rm.run({ campaign: 'lapsed_edit', candidates: [cand({ userId: U2, email: 'alice@example.com' })] });
+    assert.deepEqual([d.rendered, d.skipped.suppressed, dry.files.length], [0, 1, 0], 'a dry run does not render for a suppressed address either');
+    // a suppression that has no address hash has nothing left to protect and is removed with the account
+    const bare = createFakeMailDb({ return_mail_suppressions: [{ user_id: U1, email_hash: null, reason: 'unsubscribed' }] }, { now: () => NOW });
+    await setup({ db: bare }).rm.deleteForUser(U1);
+    assert.deepEqual(bare.t.return_mail_suppressions, []);
+});
+
+test('links are built from a vibebuild.cc base: no base, the Fly app host, or a look-alike host refuses send mode', async () => {
+    for (const base of [undefined, '', 'https://vibecoder-api.fly.dev', 'https://vibebuild.cc.evil.test', 'https://evilvibebuild.cc', 'http://api.vibebuild.cc']) {
+        const s = setup({ env: baseEnv({ RETURN_MAIL_PUBLIC_BASE: base }) });
+        const r = await s.rm.run({ campaign: 'lapsed_edit', candidates: [cand()] });
+        assert.equal(r.refused, 'bad_config', String(base));
+        assert.deepEqual([s.db.calls.length, s.fetched.length], [0, 0]);
+    }
+    for (const base of ['https://api.vibebuild.cc', 'https://vibebuild.cc']) assert.equal((await setup({ env: baseEnv({ RETURN_MAIL_PUBLIC_BASE: base }) }).rm.run({ campaign: 'lapsed_edit', candidates: [cand()] })).sent, 1, base);
+});
+
+test('a From with a line break or other control character is refused', async () => {
+    for (const from of ['VibeBuild\r\nBcc: x@y.z <updates@send.vibebuild.cc>', 'Vibe\u0000Build <updates@send.vibebuild.cc>']) {
+        const s = setup({ env: baseEnv({ RETURN_MAIL_FROM: from }) });
+        assert.equal((await s.rm.run({ campaign: 'lapsed_edit', candidates: [cand()] })).refused, 'bad_config');
+    }
 });

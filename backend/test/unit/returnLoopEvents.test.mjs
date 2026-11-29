@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
 import { listen } from '../helpers/http.mjs';
-import { buildRow, cleanProps, projectAgeBucket, EVENTS, PROP_KEYS, PROMO_SURFACES } from '../../lib/appEvents.js';
+import { createAppEvents, buildRow, cleanProps, projectAgeBucket, EVENTS, PROP_KEYS, PROMO_SURFACES } from '../../lib/appEvents.js';
 import { createBuildEvents } from '../../lib/buildEvents.js';
 import { createActivityRecorder } from '../../lib/activity.js';
 import { createEventsRouter } from '../../routes/events.routes.js';
@@ -54,17 +54,18 @@ test('app_open carries returned_via only when the header names a known update ca
     }
 });
 
-async function client(opts = {}) {
-    const emitted = [];
-    const app = express(); app.use(express.json());
+async function client({ owned = true, ...opts } = {}) {
+    const emitted = []; const lookups = [];
+    const app = express(); app.use(express.json({ limit: '4kb' }));
     let now = 1000;
-    app.use('/api/events', createEventsRouter({ verifyUser: async (r) => (r.headers.authorization ? USER : null), events: { emit: (e, o) => emitted.push([e, o]), record: async () => ({ ok: true }) }, client: {}, now: () => now, ...opts }));
+    const projects = { from: (t) => ({ select: () => ({ eq: (c1, v1) => ({ eq: (c2, v2) => ({ maybeSingle: async () => { lookups.push([t, v1, v2]); return { data: owned ? { id: v1 } : null, error: null }; } }) }) }) }) };
+    app.use('/api/events', createEventsRouter({ verifyUser: async (r) => { lookups.push(['verify']); return r.headers.authorization ? USER : null; }, events: { emit: (e, o) => emitted.push([e, o]), record: async () => ({ ok: true }) }, client: projects, now: () => now, ...opts }));
     const srv = await listen(app);
     const post = (body, headers = { authorization: 'Bearer x' }) => fetch(`${srv.base}/api/events/client`, { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': 'Mozilla/5.0', ...headers }, body: JSON.stringify(body) });
-    return { emitted, post, srv, tick: (ms) => { now += ms; } };
+    return { emitted, lookups, post, srv, tick: (ms) => { now += ms; }, settle: () => new Promise((r) => setTimeout(r, 15)) };
 }
 
-test('POST /api/events/client: allow-listed events with valid fields are emitted with the verified user', async () => {
+test('POST /api/events/client: valid events are emitted for the verified user, with only the props that event is meant to carry', async () => {
     const c = await client();
     try {
         for (const body of [
@@ -74,10 +75,49 @@ test('POST /api/events/client: allow-listed events with valid fields are emitted
             { event: 'visitor_kit_shown', projectId: PID, visitsBucket: 'zero' },
             { event: 'door_shown', door: 'payments', surface: 'project_page' },
             { event: 'door_clicked', door: 'payments', surface: 'project_page' },
-            { event: 'custom_domain_add_clicked', projectId: PID },
+            { event: 'custom_domain_add_clicked', projectId: PID, surface: 'publish_dialog' },
         ]) { const r = await c.post(body); assert.equal(r.status, 200, JSON.stringify(body)); }
+        await c.settle();
         assert.equal(c.emitted.length, 7);
-        assert.deepEqual(c.emitted[1], ['share_clicked', { userId: USER, props: { project_id: PID, method: 'whatsapp', surface: 'visitor_kit', source: 'web' } }]);
+        const by = Object.fromEntries(c.emitted.map(([e, o]) => [e, o]));
+        assert.deepEqual(by.share_clicked, { userId: USER, pool: 'client', props: { project_id: PID, method: 'whatsapp', surface: 'visitor_kit', source: 'web' } });
+        assert.deepEqual(by.link_copied.props, { surface: 'visitor_kit', source: 'web' }, 'no project id where the funnel does not need it');
+        assert.deepEqual(by.custom_domain_add_clicked.props, { surface: 'publish_dialog', source: 'web' });
+        assert.deepEqual(by.visitor_kit_shown.props, { project_id: PID, visits_bucket: 'zero', source: 'web' });
+    } finally { await c.srv.close(); }
+});
+
+test('POST /api/events/client: a prop the event does not carry is dropped, not stored', async () => {
+    const c = await client();
+    try {
+        await c.post({ event: 'project_opened', projectId: PID, door: 'domain', visitsBucket: '10plus', method: 'qr', surface: 'email' });
+        await c.settle();
+        assert.deepEqual(c.emitted[0][1].props, { project_id: PID, surface: 'email', source: 'web' });
+    } finally { await c.srv.close(); }
+});
+
+test('POST /api/events/client: a project that is not the caller\'s (or does not exist) records nothing', async () => {
+    const c = await client({ owned: false });
+    try {
+        assert.equal((await c.post({ event: 'share_clicked', projectId: PID, method: 'link' })).status, 200, 'the answer does not reveal it');
+        assert.equal((await c.post({ event: 'project_opened', projectId: PID })).status, 200);
+        await c.settle();
+        assert.deepEqual(c.emitted, []);
+        assert.deepEqual(c.lookups.filter((l) => l[0] === 'projects').map((l) => l.slice(1)), [[PID, USER], [PID, USER]], 'checked against the verified user, not a body field');
+        // events with no project need no lookup
+        await c.post({ event: 'door_clicked', door: 'domain' });
+        await c.settle();
+        assert.equal(c.emitted.length, 1);
+        assert.equal(c.lookups.filter((l) => l[0] === 'projects').length, 2);
+    } finally { await c.srv.close(); }
+});
+
+test('POST /api/events/client: a failing ownership lookup records nothing and never errors', async () => {
+    const c = await client({ client: { from: () => { throw new Error('db down'); } } });
+    try {
+        assert.equal((await c.post({ event: 'project_opened', projectId: PID })).status, 200);
+        await c.settle();
+        assert.deepEqual(c.emitted, []);
     } finally { await c.srv.close(); }
 });
 
@@ -91,19 +131,45 @@ test('POST /api/events/client: anonymous, unknown, hostile or incomplete events 
             { event: 'share_clicked', projectId: PID, method: 'sms' }, { event: 'share_clicked', projectId: PID },
             { event: 'door_clicked', door: 'a secret door' },
         ]) assert.equal((await c.post(body)).status, 400, JSON.stringify(body));
+        await c.settle();
         assert.deepEqual(c.emitted, []);
+    } finally { await c.srv.close(); }
+});
+
+test('POST /api/events/client: the address window comes BEFORE the sign-in lookup, so junk tokens cost no lookups', async () => {
+    const c = await client();
+    try {
+        let last;
+        for (let i = 0; i < 130; i++) last = await c.post({ event: 'link_copied' }, { authorization: `Bearer junk-${i}` });
+        assert.equal(last.status, 429);
+        assert.equal(c.lookups.filter((l) => l[0] === 'verify').length, 120, 'at most 120 lookups a minute from one address');
+        c.tick(61_000);
+        assert.equal((await c.post({ event: 'link_copied' })).status, 200);
     } finally { await c.srv.close(); }
 });
 
 test('POST /api/events/client: 60 a minute per person, then 429, then it resets', async () => {
     const c = await client();
     try {
-        for (let i = 0; i < 60; i++) assert.equal((await c.post({ event: 'link_copied', projectId: PID })).status, 200);
-        assert.equal((await c.post({ event: 'link_copied', projectId: PID })).status, 429);
+        for (let i = 0; i < 60; i++) assert.equal((await c.post({ event: 'link_copied' })).status, 200);
+        assert.equal((await c.post({ event: 'link_copied' })).status, 429);
         c.tick(61_000);
-        assert.equal((await c.post({ event: 'link_copied', projectId: PID })).status, 200);
+        assert.equal((await c.post({ event: 'link_copied' })).status, 200);
+        await c.settle();
         assert.equal(c.emitted.length, 61);
     } finally { await c.srv.close(); }
+});
+
+test('client events have their own small slot pool: a stuck client burst cannot starve build events, and the other way round', () => {
+    const inserts = []; let release = () => {};
+    const hang = new Promise((r) => { release = r; });
+    const client = { from: () => ({ insert(row) { inserts.push(row.event); const b = { abortSignal: () => b, then: (a, r) => hang.then(() => ({ error: null })).then(a, r) }; return b; } }) };
+    const ev = createAppEvents({ getClient: () => client, maxInFlight: 3, maxClientInFlight: 2, timeoutMs: 10_000, log: { warn() {} } });
+    for (let i = 0; i < 10; i++) ev.emit('link_copied', { userId: USER, props: { surface: 'visitor_kit' }, pool: 'client' });
+    assert.equal(inserts.length, 2, 'the client pool is bounded');
+    for (let i = 0; i < 10; i++) ev.emit('build_started', { userId: USER, props: {} });
+    assert.equal(inserts.filter((e) => e === 'build_started').length, 3, 'build events still have all their slots');
+    release();
 });
 
 test('projectAgeBucket: only a bucket, and nothing for an unreadable date', () => {
@@ -112,4 +178,12 @@ test('projectAgeBucket: only a bucket, and nothing for an unreadable date', () =
     assert.equal(projectAgeBucket('2026-11-27T12:00:00Z', now), 'd1_3');
     assert.equal(projectAgeBucket('2026-11-01T00:00:00Z', now), 'd4plus');
     for (const bad of [undefined, null, 'x', '']) assert.equal(projectAgeBucket(bad, now), undefined);
+});
+
+test('server.js mounts the small body parser for the client events route before the 50 MB one', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync(new URL('../../server.js', import.meta.url), 'utf8');
+    const small = src.indexOf("app.use('/api/events/client', express.json({ limit: '4kb' }))");
+    const big = src.indexOf("express.json({ limit: '50mb' })");
+    assert.ok(small > 0 && big > 0 && small < big);
 });

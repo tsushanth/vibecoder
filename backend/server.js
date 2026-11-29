@@ -77,6 +77,8 @@ app.use(cors({
     ],
     credentials: true,
 }));
+// Return-loop client events carry under 1 KB: their own 4 KB parser runs before the 50 MB one below, so a large body is refused (413) unread.
+app.use('/api/events/client', express.json({ limit: '4kb' }));
 // Skip JSON parsing for the Stripe and mail-provider webhooks (they need the raw body for signature verification)
 app.use((req, res, next) => {
     if (req.originalUrl === '/api/subscriptions/stripe-webhook' || req.originalUrl === '/api/return-mail/webhook') {

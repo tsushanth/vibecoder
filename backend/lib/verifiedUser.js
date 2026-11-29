@@ -5,10 +5,12 @@ import { supabase as defaultClient } from '../config/database.js';
 
 const BEARER = /^Bearer ([A-Za-z0-9._~+/=-]{1,4096})$/;
 
-// A short positive cache (default client only): the same valid token is not looked up again for 30 s. Only successes are cached,
-// so a revoked or expired token is at most 30 s late and a failed lookup is never remembered.
+// A short cache (default client only): the same valid token is not looked up again for 30 s, so a revoked or expired token is at most
+// 30 s late. A refused token is remembered for 10 s; a failed lookup (Supabase down or slow) is never remembered.
 const CACHE_MS = 30_000; const CACHE_MAX = 2000;
 const cache = new Map(); // sha256(token) -> { user, until }
+// A refused token is also remembered, for 10 s: a script replaying junk tokens costs one Supabase lookup per token, not one per request.
+const NEGATIVE_MS = 10_000;
 const keyOf = (t) => createHash('sha256').update(t).digest('hex');
 /** Tests only. */
 export function _clearAuthCache() { cache.clear(); }
@@ -47,13 +49,14 @@ export async function lookupUser(req, client = defaultClient, env = process.env)
     if (typeof client?.auth?.getUser !== 'function') return { state: 'unavailable' };
     const useCache = client === defaultClient;
     const k = useCache ? keyOf(m[1]) : null;
-    if (k) { const hit = cache.get(k); if (hit && hit.until > Date.now()) return { state: 'ok', user: hit.user }; if (hit) cache.delete(k); }
+    if (k) { const hit = cache.get(k); if (hit && hit.until > Date.now()) return hit.refused ? { state: 'invalid' } : { state: 'ok', user: hit.user }; if (hit) cache.delete(k); }
     try {
         const { data, error } = await client.auth.getUser(m[1]);
         if (error) {
             const status = Number(error.status);
             // 429 (rate limited) and 408 are the sign-in service saying "not now", not "this token is bad": retryable, never a 401.
             const down = error.name === 'AuthRetryableFetchError' || status === 0 || status >= 500 || status === 429 || status === 408;
+            if (!down && k) { cache.set(k, { refused: true, until: Date.now() + NEGATIVE_MS }); while (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value); }
             return { state: down ? 'unavailable' : 'invalid' };
         }
         const user = data?.user;

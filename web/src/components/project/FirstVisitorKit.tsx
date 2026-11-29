@@ -27,7 +27,7 @@ export function FirstVisitorKit({ projectId, liveUrl, visits }: { projectId: str
     track('share_clicked', { projectId, method: 'link', surface: 'visitor_kit' });
     try {
       await navigator.clipboard.writeText(liveUrl);
-      track('link_copied', { projectId, surface: 'visitor_kit' });
+      track('link_copied', { surface: 'visitor_kit' });
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {

@@ -28,8 +28,11 @@ export interface ClientEventFields {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The request body, or null when a project event has no valid project id (the server would refuse it anyway). */
-export function clientEventBody(event: ClientEventName, fields: ClientEventFields = {}): Record<string, string> | null {
-  const needsProject = event !== 'door_shown' && event !== 'door_clicked';
+export function clientEventBody(event: ClientEventName, input: ClientEventFields = {}): Record<string, string> | null {
+  const fields = { ...input };
+  // Only these three carry a project id (the per-project funnel needs it); the others never send one.
+  const needsProject = event === 'project_opened' || event === 'share_clicked' || event === 'visitor_kit_shown';
+  if (!needsProject) delete fields.projectId;
   if (needsProject && !(typeof fields.projectId === 'string' && UUID.test(fields.projectId))) return null;
   const body: Record<string, string> = { event };
   for (const [k, v] of Object.entries(fields)) if (typeof v === 'string' && v) body[k] = v;

@@ -413,7 +413,7 @@ export default function ProjectBuilderPage() {
       }
       track('share_clicked', { projectId: id, method: 'link', surface: 'project_page' });
       await navigator.clipboard.writeText(url);
-      track('link_copied', { projectId: id, surface: 'project_page' });
+      track('link_copied', { surface: 'project_page' });
       setShareNote(ta('addressCopied'));
       setTimeout(() => setShareNote(null), 2500);
     } catch {

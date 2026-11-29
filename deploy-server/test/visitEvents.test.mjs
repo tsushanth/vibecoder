@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BEACON_SCRIPT, BEACON_SCRIPT_V2, OWNER_COOKIE, createVisitCounter, injectBeacon, referrerKind } from "../visits.js";
+import { BEACON_SCRIPT, BEACON_SCRIPT_V2, OWNER_COOKIE, createVisitCounter, injectBeacon, referrerKind, ownerCookieValue } from "../visits.js";
 import { createVisitEventWriter, visitEventRow } from "../visitEvents.js";
 
 const CHROME = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36";
@@ -13,7 +13,7 @@ function setup(opts = {}) {
   const saved = []; const events = [];
   const c = createVisitCounter({ record: async (s) => { saved.push(s); return { error: null }; }, secret: "s", onEvent: (e) => events.push(e), now: () => t, ...opts });
   const hit = async (headers, url) => c.handleBeacon(request(headers, url), response(), "my-app", HOST);
-  return { c, saved, events, hit, forward: (ms) => { t += ms; } };
+  return { c, saved, events, hit, now: () => t, forward: (ms) => { t += ms; } };
 }
 
 test("a counted visit also reports an event: not the owner, with the coarse referrer from the beacon", async () => {
@@ -23,15 +23,42 @@ test("a counted visit also reports an event: not the owner, with the coarse refe
   assert.deepEqual(s.events, [{ subdomain: "my-app", isOwner: false, referrerKind: "messaging" }]);
 });
 
-test("the creator's own browser is still not counted, but is reported as an owner visit (once per 30 minutes)", async () => {
+const signedCookie = (s, secret = "s", sub = "my-app") => `${OWNER_COOKIE}=${ownerCookieValue(secret, sub, s.now())}`;
+
+test("the creator's own browser (a signed cookie) is not counted, and is reported as an owner visit once per 30 minutes", async () => {
   const s = setup();
-  await s.hit({ cookie: `${OWNER_COOKIE}=1` });
-  await s.hit({ cookie: `${OWNER_COOKIE}=1` });
+  const cookie = signedCookie(s);
+  await s.hit({ cookie });
+  await s.hit({ cookie });
   assert.deepEqual(s.saved, []);
   assert.deepEqual(s.events, [{ subdomain: "my-app", isOwner: true, referrerKind: "none" }]);
   s.forward(31 * 60_000);
-  await s.hit({ cookie: `${OWNER_COOKIE}=1` });
+  await s.hit({ cookie: signedCookie(s) });
   assert.equal(s.events.length, 2);
+});
+
+test("a forged or old cookie never produces an owner event: the literal =1 stays silent, a wrong signature is just a visitor, an expired one too", async () => {
+  const s = setup();
+  await s.hit({ cookie: `${OWNER_COOKIE}=1` });
+  assert.deepEqual([s.saved.length, s.events.length], [0, 0], "the old cookie still hides the visit from the count, and says nothing");
+  await s.hit({ cookie: signedCookie(s, "another-secret"), "fly-client-ip": "203.0.113.20" });
+  await s.hit({ cookie: signedCookie(s, "s", "other-app"), "fly-client-ip": "203.0.113.21" });
+  await s.hit({ cookie: `${OWNER_COOKIE}=${Math.floor(s.now() / 1000) - 5}.${"A".repeat(32)}`, "fly-client-ip": "203.0.113.22" });
+  assert.deepEqual(s.events.map((e) => e.isOwner), [false, false, false]);
+  assert.equal(s.saved.length, 3);
+  const expired = signedCookie(s);
+  s.forward(31 * 24 * 3600_000);
+  await s.hit({ cookie: expired, "fly-client-ip": "203.0.113.23" });
+  assert.equal(s.events.at(-1).isOwner, false, "a cookie older than 30 days no longer counts");
+});
+
+test("one address cannot write more than 30 events a day to one app, owner cookie or not", async () => {
+  const s = setup();
+  for (let i = 0; i < 200; i++) await s.hit({ cookie: signedCookie(s), "user-agent": `${CHROME} v${i}` });
+  assert.equal(s.events.length, 30);
+  const t = setup();
+  for (let i = 0; i < 200; i++) await t.hit({ cookie: `${OWNER_COOKIE}=1`, "user-agent": `${CHROME} v${i}` });
+  assert.equal(t.events.length, 0);
 });
 
 test("bots, the app, other origins, repeats and the per-address cap report no event", async () => {
@@ -56,7 +83,7 @@ test("an unknown or hostile referrer value becomes none; a failing event hook ne
 
 test("without an event hook the counter behaves exactly as before (owner visits stay silent)", async () => {
   const s = setup({ onEvent: undefined });
-  await s.hit({ cookie: `${OWNER_COOKIE}=1` });
+  await s.hit({ cookie: signedCookie(s) });
   await s.hit({});
   assert.deepEqual(s.saved, ["my-app"]);
 });
@@ -126,4 +153,23 @@ test("the writer never throws: unknown app, lookup error, insert error, missing 
   await w.write({ subdomain: "my-app", isOwner: false, referrerKind: "none" });
   await w.write({ subdomain: "my-app", isOwner: false, referrerKind: "none" });
   assert.equal(db.log.inserts.length, 1, "second write skipped during the back-off");
+});
+
+test("a hung database cannot hold the writer's slots: each write gives up after the timeout and frees its slot", async () => {
+  const never = new Promise(() => {});
+  const hung = { from: () => ({ select: () => ({ eq: () => ({ eq: () => ({ order: () => ({ limit: () => never }) }) }) }), insert: () => never }) };
+  const w = createVisitEventWriter({ client: hung, enabled: () => true, maxInFlight: 2, timeoutMs: 20 });
+  const started = Date.now();
+  await Promise.all(Array.from({ length: 6 }, () => w.write({ subdomain: "my-app", isOwner: false, referrerKind: "none" })));
+  assert.ok(Date.now() - started < 1000, "returned without waiting for the database");
+  // after the timeouts the slots are free again: a healthy database is used at once
+  const db = fakeDb();
+  const healthy = createVisitEventWriter({ client: db, enabled: () => true, maxInFlight: 2, timeoutMs: 20 });
+  await healthy.write({ subdomain: "my-app", isOwner: false, referrerKind: "none" });
+  assert.equal(db.log.inserts.length, 1);
+  // a slow insert (lookup fine) times out too, and the slot is released
+  const slowInsert = { from: (t) => (t === "deployments" ? fakeDb().from(t) : { insert: () => never }) };
+  const s = createVisitEventWriter({ client: slowInsert, enabled: () => true, maxInFlight: 1, timeoutMs: 20 });
+  await s.write({ subdomain: "my-app", isOwner: false, referrerKind: "none" });
+  await s.write({ subdomain: "my-app", isOwner: false, referrerKind: "none" });
 });

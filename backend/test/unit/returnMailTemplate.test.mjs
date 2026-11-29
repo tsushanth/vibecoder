@@ -53,3 +53,22 @@ test('the preview script renders both samples to a folder, with no network, and 
     assert.match(out, /PLACEHOLDER/);
     assert.match(readFileSync(join(dir, 'lapsed_visits.txt'), 'utf8'), /^Subject: \[PLACEHOLDER\]/);
 });
+
+const approvedBase = { subject: 'Hello', lines: ['Your app has {visits} on its page.'], cta: 'Open' };
+const mark = (patch) => ({ lapsed_visits: { ...approvedBase, ...patch }, lapsed_edit: { ...approvedBase, lines: ['You can change your app.'] } });
+
+test('the placeholder check sees every spelling of the marker: spaces, non-breaking and zero-width characters, fullwidth brackets, case, a split across lines, the cta, and lookalike letters', () => {
+    assert.equal(templateIsPlaceholder(mark({})), false);
+    const spellings = [
+        { subject: '[PLACEHOLDER] x' }, { subject: '[ PLACEHOLDER] x' }, { subject: '[ PLACEHOLDER] x' }, { subject: '[PLACE​HOLDER] x' },
+        { subject: '［PLACEHOLDER］ x' }, { subject: 'place holder' }, { subject: 'Place-Holder' }, { subject: '[plaСeholder]' }, { subject: '[PLАCEHOLDER]' },
+        { lines: ['[PLACE', 'HOLDER]', 'x {visits}'] }, { lines: ['ok {visits}', 'Placeholder text'] }, { cta: '[PLACEHOLDER] Open' }, { cta: 'P L A C E H O L D E R' },
+    ];
+    for (const patch of spellings) assert.equal(templateIsPlaceholder(mark(patch)), true, JSON.stringify(patch));
+});
+
+test('rendering refuses any non-ASCII character in the wording, so lookalike letters cannot be approved by accident', () => {
+    for (const patch of [{ subject: 'Hello — there' }, { lines: ['café {visits}'] }, { cta: 'Open now' }]) {
+        assert.throws(() => renderReturnMail({ ...base, templates: mark(patch) }), /ASCII/, JSON.stringify(patch));
+    }
+});

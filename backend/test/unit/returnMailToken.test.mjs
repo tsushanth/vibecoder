@@ -63,3 +63,25 @@ test('provider webhook signature (Svix format used by the mail provider): valid,
     assert.equal(verifySvixSignature({ secret: '', headers: headers(), rawBody: body, nowMs: ts * 1000 }), false);
     assert.equal(verifySvixSignature({ secret: 'not-a-whsec', headers: headers(), rawBody: body, nowMs: ts * 1000 }), false);
 });
+
+// A correctly signed payload is still checked field by field: the project id ends up in a redirect path.
+const forge = (payload, purpose = 'click') => {
+    const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
+    return `${body}.${createHmac('sha256', SECRET).update(`vb-return-mail:v1:${purpose}:${body}`).digest('base64url')}`;
+};
+
+test('click token: a validly signed payload with a bad project id, destination, campaign or user is still refused', () => {
+    const now = Date.parse('2026-12-01T00:00:00Z');
+    const good = { k: 'c', u: U, c: 'lapsed_visits', d: 'project', p: P, e: now + 1000 };
+    assert.equal(verifyClick(SECRET, forge(good), now).ok, true, 'the forge helper matches the real signer');
+    for (const bad of [{ p: '../../admin' }, { p: '0a1b2c3d' }, { p: undefined }, { d: 'https://evil.test' }, { d: 'dashboard' }, { c: 'free text' }, { u: 'tg:123' }, { e: now - 1 }, { e: 'never' }, { k: 'u' }]) {
+        assert.equal(verifyClick(SECRET, forge({ ...good, ...bad }), now).ok, false, JSON.stringify(bad));
+    }
+});
+
+test('the signature is bound to the purpose: a click payload signed as an unsubscribe token (and the reverse) does not verify', () => {
+    const now = Date.parse('2026-12-01T00:00:00Z');
+    assert.equal(verifyClick(SECRET, forge({ k: 'c', u: U, c: 'lapsed_edit', d: 'home', e: now + 1000 }, 'unsub'), now).ok, false);
+    assert.equal(verifyUnsubscribe(SECRET, forge({ k: 'u', u: U }, 'click')).ok, false);
+    assert.equal(verifyUnsubscribe(SECRET, forge({ k: 'u', u: U }, 'unsub')).ok, true);
+});

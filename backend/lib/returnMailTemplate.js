@@ -37,6 +37,7 @@ function checkLink(url) {
 export function renderReturnMail({ campaign, visits, links, templates = TEMPLATES }) {
     if (!RETURN_CAMPAIGNS.includes(campaign) || !Object.prototype.hasOwnProperty.call(templates, campaign)) throw new Error('return mail: unknown campaign');
     const tpl = templates[campaign];
+    if (/[^\x20-\x7e\n\r\t]/.test(wording(tpl))) throw new Error('return mail: the wording must be ASCII only');
     const open = checkLink(links?.open);
     const unsubscribe = checkLink(links?.unsubscribe);
     const needsVisits = tpl.lines.some((l) => l.includes('{visits}'));
@@ -70,7 +71,17 @@ export function templateFingerprint(templates = TEMPLATES) {
     return h.digest('hex');
 }
 
-/** True while any wording still carries the placeholder marker. */
+const wording = (t) => [t.subject, ...(t.lines || []), t.cta].map(String).join('\n');
+
+/**
+ * True while any wording still reads as the placeholder. Everything is looked at together (subject, every line, the call to action), so
+ * a marker split over two lines still counts; after Unicode compatibility folding (fullwidth brackets become ASCII) all but letters and
+ * digits are dropped, so spaces, non-breaking and zero-width characters, hyphens and case do not hide it. Any character that is still
+ * not ASCII (a lookalike letter from another alphabet) also counts as a placeholder: wording that cannot be proven plain is not approvable.
+ */
 export function templateIsPlaceholder(templates = TEMPLATES) {
-    return Object.values(templates).some((t) => /\[PLACEHOLDER/i.test(t.subject) || t.lines.some((l) => /\[PLACEHOLDER/i.test(l)));
+    return Object.values(templates).some((t) => {
+        const folded = wording(t).normalize('NFKC');
+        return /[^\x20-\x7e\n\r\t]/.test(folded) || folded.toLowerCase().replace(/[^a-z0-9]/g, '').includes('placeholder');
+    });
 }

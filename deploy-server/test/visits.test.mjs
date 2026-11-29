@@ -61,9 +61,12 @@ test("the creator's signed link sets a host-only cookie, redirects to the clean 
   assert.equal(s.c.handleOwnerLink({ originalUrl: `/play?level=2&vb_own=${token}`, headers: {} }, res, "my-app"), true);
   assert.equal(res.code, 302);
   assert.equal(res.location, "/play?level=2");
-  assert.match(res.headers["Set-Cookie"], /^__Host-vb_own=1; Path=\/; Max-Age=\d+; Secure; HttpOnly; SameSite=Lax$/);
-  await s.hit({ cookie: `a=b; ${OWNER_COOKIE}=1` });
+  assert.match(res.headers["Set-Cookie"], /^__Host-vb_own=\d+\.[A-Za-z0-9_-]{32}; Path=\/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax$/);
+  const value = /__Host-vb_own=([^;]+)/.exec(res.headers["Set-Cookie"])[1];
+  await s.hit({ cookie: `a=b; ${OWNER_COOKIE}=${value}` });
   assert.deepEqual(s.saved, []);
+  await s.hit({ cookie: `${OWNER_COOKIE}=1`, "fly-client-ip": "203.0.113.50" });
+  assert.deepEqual(s.saved, [], "the old literal cookie still keeps a browser out of the count");
   assert.equal(s.c.handleOwnerLink({ originalUrl: "/", headers: {} }, response(), "my-app"), false);
 });
 

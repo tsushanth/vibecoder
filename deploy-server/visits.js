@@ -64,7 +64,28 @@ export function injectBeacon(html, script = BEACON_SCRIPT) {
   return at === -1 ? html + script : html.slice(0, at) + script + html.slice(at);
 }
 
-const hasOwnerCookie = (req) => String(req.headers.cookie || "").split(";").some((c) => c.trim() === `${OWNER_COOKIE}=1`);
+// The owner cookie carries a signed expiry (same key as the link that sets it, a different purpose), so it cannot be typed in by hand.
+// The literal value 1 (set before the cookie was signed) still keeps that browser out of the count, but is never trusted for an owner event.
+export const OWNER_COOKIE_TTL_SECONDS = 30 * 24 * 60 * 60;
+const cookieMac = (secret, subdomain, expiresAt) => createHmac("sha256", secret).update(`vb-own-cookie:v1:${subdomain}:${expiresAt}`).digest("base64url").slice(0, 32);
+export function ownerCookieValue(secret, subdomain, nowMs = Date.now()) {
+  const exp = Math.floor(nowMs / 1000) + OWNER_COOKIE_TTL_SECONDS;
+  return `${exp}.${cookieMac(secret, subdomain, exp)}`;
+}
+/** "signed" (valid, unexpired, for this app), "legacy" (the old literal cookie) or null. Anything else is treated as no cookie. */
+function ownerCookieKind(req, secret, subdomain, nowMs) {
+  for (const part of String(req.headers.cookie || "").split(";")) {
+    const c = part.trim();
+    if (!c.startsWith(`${OWNER_COOKIE}=`)) continue;
+    const value = c.slice(OWNER_COOKIE.length + 1);
+    if (value === "1") return "legacy";
+    const m = /^(\d{1,12})\.([A-Za-z0-9_-]{32})$/.exec(value);
+    if (!secret || !m || Number(m[1]) * 1000 < nowMs) continue;
+    const given = Buffer.from(m[2]); const want = Buffer.from(cookieMac(secret, subdomain, m[1]));
+    if (given.length === want.length && timingSafeEqual(given, want)) return "signed";
+  }
+  return null;
+}
 
 // Behind the custom-domain proxy the connection comes from the proxy, which says who the visitor is.
 function addressOf(req) {
@@ -91,7 +112,7 @@ export function createVisitCounter({ record, secret, onResult = () => {}, onEven
     const query = new URLSearchParams(rest.join("?"));
     if (!query.has(OWNER_PARAM)) return false;
     if (isOwnerToken(secret, subdomain, query.get(OWNER_PARAM), now())) {
-      res.setHeader("Set-Cookie", `${OWNER_COOKIE}=1; Path=/; Max-Age=31536000; Secure; HttpOnly; SameSite=Lax`);
+      res.setHeader("Set-Cookie", `${OWNER_COOKIE}=${ownerCookieValue(secret, subdomain, now())}; Path=/; Max-Age=${OWNER_COOKIE_TTL_SECONDS}; Secure; HttpOnly; SameSite=Lax`);
     }
     query.delete(OWNER_PARAM);
     // Always a path on this host: leading slashes and backslashes would otherwise name another site.
@@ -116,17 +137,20 @@ export function createVisitCounter({ record, secret, onResult = () => {}, onEven
     const day = Math.floor(t / DAY_MS);
     if (day !== keyDay) { keyDay = day; key = randomBytes(32); recent.clear(); perAddress.clear(); }
     const address = addressOf(req);
-    if (hasOwnerCookie(req)) {
+    const cookie = ownerCookieKind(req, secret, subdomain, t);
+    if (cookie === "legacy") return null; // out of the count, but nothing is written on the strength of an unsigned cookie
+    const from = digest(address, subdomain);
+    const count = perAddress.get(from) || 0;
+    if (count >= PER_ADDRESS_PER_DAY) return null; // the daily cap per address applies to every kind of beacon
+    if (cookie === "signed") {
       const owner = digest("owner", address, ua, subdomain);
       if (t - (recent.get(owner) ?? -Infinity) < REPEAT_MS) return null;
       keep(recent, owner, t);
+      keep(perAddress, from, count + 1);
       return "owner";
     }
     const visitor = digest(address, ua, subdomain);
     if (t - (recent.get(visitor) ?? -Infinity) < REPEAT_MS) return null;
-    const from = digest(address, subdomain);
-    const count = perAddress.get(from) || 0;
-    if (count >= PER_ADDRESS_PER_DAY) return null;
     keep(recent, visitor, t);
     keep(perAddress, from, count + 1);
     return "visit";

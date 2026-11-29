@@ -211,8 +211,9 @@ const MISSING_TABLE = (error) => error && (error.code === '42P01' || error.code 
 /**
  * @param {{ getClient: () => any, timeoutMs?: number, maxInFlight?: number, backoffMs?: number, enabled?: () => boolean, log?: Console }} deps
  */
-export function createAppEvents({ getClient, timeoutMs = 2000, maxInFlight = 50, backoffMs = 60_000, enabled = () => true, log = console } = {}) {
+export function createAppEvents({ getClient, timeoutMs = 2000, maxInFlight = 50, maxClientInFlight = 10, backoffMs = 60_000, enabled = () => true, log = console } = {}) {
     let inFlight = 0;
+    let clientInFlight = 0; // events reported by the apps (opts.pool = 'client') have their own small pool, so a burst of them cannot crowd out build events
     let backoffUntil = 0;
     let warnedMissing = false;
     let warnedError = false;
@@ -259,10 +260,11 @@ export function createAppEvents({ getClient, timeoutMs = 2000, maxInFlight = 50,
     /** Fire and forget: returns immediately, never throws, never waits for the database. */
     function emit(event, opts) {
         try {
-            if (inFlight >= maxInFlight) return;
+            const fromClient = opts?.pool === 'client';
+            if (fromClient ? clientInFlight >= maxClientInFlight : inFlight >= maxInFlight) return;
             if (!EVENT_SET.has(event) || !enabled()) return;
-            inFlight++;
-            record(event, opts).catch(() => {}).finally(() => { inFlight--; });
+            if (fromClient) clientInFlight++; else inFlight++;
+            record(event, opts).catch(() => {}).finally(() => { if (fromClient) clientInFlight--; else inFlight--; });
         } catch { /* an event must never break the request that produced it */ }
     }
 

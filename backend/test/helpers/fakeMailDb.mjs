@@ -1,14 +1,16 @@
 // A small in-memory stand-in for the tables the return mail service touches, with the unique keys the migration declares.
 // Supports the query shapes the service uses; anything else throws so a test cannot silently pass on an unsupported call.
-export function createFakeMailDb(seed = {}) {
+export function createFakeMailDb(seed = {}, opts = {}) {
     const t = { users: [], projects: [], app_events: [], return_mail_sends: [], return_mail_suppressions: [], ...seed };
     const calls = [];
     const fail = {}; // table -> error to return for every call, to test fail-closed paths
-    let seq = 0;
+    let seq = 1000;
+    for (const rows of Object.values(t)) rows.forEach((r, i) => { if (r.id === undefined) r.id = i + 1; });
+    const nowMs = () => (typeof opts.now === 'function' ? opts.now() : Date.now());
 
     const unique = {
         return_mail_sends: (a, b) => a.user_id === b.user_id && a.campaign === b.campaign,
-        return_mail_suppressions: (a, b) => a.user_id === b.user_id,
+        return_mail_suppressions: (a, b) => (a.user_id && a.user_id === b.user_id) || (a.email_hash && a.email_hash === b.email_hash),
     };
 
     function builder(table) {
@@ -58,6 +60,24 @@ export function createFakeMailDb(seed = {}) {
         });
         return b;
     }
-    const rpcs = {};
+    // The claim function of the migration, step for step, on the in-memory tables. It runs to completion before anything else (like the
+    // per-person lock in the database), so two callers cannot both pass a check.
+    const rpcs = {
+        vibebuild_claim_return_mail: ({ p_user, p_campaign, p_email_hash, p_project, p_visits, p_cap_days, p_cap_count }) => {
+            if (fail.claim) return { data: null, error: fail.claim };
+            const out = (result, extra = {}) => ({ data: [{ result, claimed_at: null, project_id: null, visits: null, ...extra }], error: null });
+            if (t.return_mail_suppressions.some((s) => (s.user_id && s.user_id === p_user) || (p_email_hash && s.email_hash === p_email_hash))) return out('suppressed');
+            const mine = t.return_mail_sends.find((r) => r.user_id === p_user && r.campaign === p_campaign);
+            if (mine) {
+                if (mine.status === 'failed' && Date.parse(mine.created_at) > nowMs() - 20 * 3600_000) { mine.status = 'pending'; return out('claimed', { claimed_at: mine.created_at, project_id: mine.project_id ?? null, visits: mine.visits ?? null }); }
+                return out('already_sent');
+            }
+            const n = t.return_mail_sends.filter((r) => r.user_id === p_user && ['pending', 'sent'].includes(r.status) && Date.parse(r.created_at) >= nowMs() - p_cap_days * 86400_000).length;
+            if (n >= p_cap_count) return out('frequency_cap');
+            const created_at = new Date(nowMs()).toISOString();
+            t.return_mail_sends.push({ id: ++seq, user_id: p_user, campaign: p_campaign, status: 'pending', project_id: p_project, visits: p_visits, created_at });
+            return out('claimed', { claimed_at: created_at, project_id: p_project, visits: p_visits });
+        },
+    };
     return { t, calls, fail, rpcs, from: builder, rpc: async (name, args) => { calls.push({ table: `rpc:${name}`, op: 'rpc', filters: [] }); if (!rpcs[name]) throw new Error(`fake db: rpc ${name}`); return rpcs[name](args); } };
 }

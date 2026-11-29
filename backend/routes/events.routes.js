@@ -24,19 +24,22 @@ const PROMO_ACTIONS = Object.freeze({ impression: 'promo_impression', tap: 'prom
 const APP_PROMO_SURFACES = new Set(PROMO_SURFACES.filter((s) => !s.startsWith('web_'))); // the web surfaces are counted by the website's visit counter, not here
 const PROMO_PER_MINUTE = 30;
 
-// Return-loop actions the clients report (web now, Android later). One closed list of events, each with the props it must carry; the
-// values pass the same validators as every other event (lib/appEvents.js), so nothing free-form is stored. Signed-in only. Fire and
-// forget: the answer never waits for the database and a refused event is never an error the app has to handle.
+// Return-loop actions the clients report (web now, Android later). One closed list of events, each with the only props it may carry and
+// the ones it must carry; values pass the same validators as every other event (lib/appEvents.js), so nothing free-form is stored.
+// Signed-in only. A project id is kept only where a per-project funnel needs it (opened, shared, kit shown) and only when the project is
+// the caller's own (checked against the verified user after the answer is sent). Fire and forget: the answer never waits for the
+// database, and a refused event is never an error the app has to handle.
 const CLIENT_EVENTS = Object.freeze({
-    project_opened: ['project_id'],
-    share_clicked: ['project_id', 'method'],
-    link_copied: ['project_id'],
-    visitor_kit_shown: ['project_id'],
-    door_shown: ['door'],
-    door_clicked: ['door'],
-    custom_domain_add_clicked: ['project_id'],
+    project_opened: { project: true, keys: ['project_id', 'surface'], need: ['project_id'] },
+    share_clicked: { project: true, keys: ['project_id', 'method', 'surface'], need: ['project_id', 'method'] },
+    visitor_kit_shown: { project: true, keys: ['project_id', 'visits_bucket'], need: ['project_id'] },
+    link_copied: { keys: ['surface'], need: [] },
+    door_shown: { keys: ['door', 'surface'], need: ['door'] },
+    door_clicked: { keys: ['door', 'surface'], need: ['door'] },
+    custom_domain_add_clicked: { keys: ['surface'], need: [] },
 });
 const CLIENT_PER_MINUTE = 60;
+const CLIENT_PER_ADDRESS_PER_MINUTE = 120;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -107,20 +110,33 @@ export function createEventsRouter({ verifyUser = verifiedUserId, client = defau
     });
 
     const clientLimit = createWindowLimiter({ windowMs: 60_000, max: CLIENT_PER_MINUTE, now });
+    const clientAddressLimit = createWindowLimiter({ windowMs: 60_000, max: CLIENT_PER_ADDRESS_PER_MINUTE, now });
     router.post('/client', async (req, res) => {
         try {
+            // The address window comes BEFORE the sign-in lookup, so junk tokens cost no lookups.
+            if (!clientAddressLimit.hit(req.ip || 'unknown')) return res.status(429).json({ error: 'Too many events.' });
             const userId = await verifyUser(req);
             if (!userId) return res.status(401).json({ error: 'Sign in again.' });
-            const event = typeof req.body?.event === 'string' && Object.prototype.hasOwnProperty.call(CLIENT_EVENTS, req.body.event) ? req.body.event : null;
+            const b = req.body || {};
+            const event = typeof b.event === 'string' && Object.prototype.hasOwnProperty.call(CLIENT_EVENTS, b.event) ? b.event : null;
             if (!event) return res.status(400).json({ error: 'Unknown event.' });
-            const b = req.body;
-            const props = cleanProps({ project_id: b.projectId, method: b.method, door: b.door, surface: b.surface, visits_bucket: b.visitsBucket, source: sourceFromRequest(req) });
-            if (CLIENT_EVENTS[event].some((k) => props[k] === undefined)) return res.status(400).json({ error: 'Missing or unknown field.' });
+            const spec = CLIENT_EVENTS[event];
+            const all = cleanProps({ project_id: b.projectId, method: b.method, door: b.door, surface: b.surface, visits_bucket: b.visitsBucket });
+            const props = { source: sourceFromRequest(req) };
+            for (const k of spec.keys) if (all[k] !== undefined) props[k] = all[k];
+            if (spec.need.some((k) => props[k] === undefined)) return res.status(400).json({ error: 'Missing or unknown field.' });
             if (!clientLimit.hit(userId)) return res.status(429).json({ error: 'Too many events.' });
-            events.emit(event, { userId, props });
             res.json({ success: true });
+            // Off the response path: a project event counts only for the caller's own project.
+            try {
+                if (spec.project) {
+                    const own = await client.from('projects').select('id').eq('id', props.project_id).eq('creator_id', userId).maybeSingle();
+                    if (own.error || !own.data) return;
+                }
+                events.emit(event, { userId, props, pool: 'client' });
+            } catch { /* nothing to tell the app */ }
         } catch {
-            res.status(500).json({ error: 'Could not save that right now.' });
+            if (!res.headersSent) res.status(500).json({ error: 'Could not save that right now.' });
         }
     });
 

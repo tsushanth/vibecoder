@@ -23,9 +23,16 @@ export function visitEventRow(deployment, { isOwner, referrerKind }) {
   };
 }
 
+// A database that never answers must not hold a slot: every call is raced against a timeout (the slot is released when the race ends).
+function withTimeout(promise, ms) {
+  let timer;
+  const timeout = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("timeout")), ms); timer.unref?.(); });
+  return Promise.race([Promise.resolve(promise), timeout]).finally(() => clearTimeout(timer));
+}
+
 const MISSING = (e) => e && (e.code === "42P01" || e.code === "PGRST205");
 
-export function createVisitEventWriter({ client, enabled = () => process.env.VISIT_EVENTS_ENABLED === "true", now = () => Date.now(), maxInFlight = 20, backoffMs = 60_000, ttlMs = 10 * 60_000, maxKeys = 2000 } = {}) {
+export function createVisitEventWriter({ client, enabled = () => process.env.VISIT_EVENTS_ENABLED === "true", now = () => Date.now(), maxInFlight = 20, timeoutMs = 2000, backoffMs = 60_000, ttlMs = 10 * 60_000, maxKeys = 2000 } = {}) {
   const apps = new Map(); // subdomain -> { dep, at }
   let inFlight = 0;
   let backoffUntil = 0;
@@ -33,7 +40,7 @@ export function createVisitEventWriter({ client, enabled = () => process.env.VIS
   async function deploymentOf(subdomain) {
     const hit = apps.get(subdomain);
     if (hit && now() - hit.at < ttlMs) return hit.dep;
-    const { data } = await client.from("deployments").select("project_id, user_id").eq("subdomain", subdomain).eq("status", "active").order("deployed_at", { ascending: false }).limit(1);
+    const { data } = await withTimeout(client.from("deployments").select("project_id, user_id").eq("subdomain", subdomain).eq("status", "active").order("deployed_at", { ascending: false }).limit(1), timeoutMs);
     const dep = Array.isArray(data) && data[0] ? data[0] : null;
     apps.delete(subdomain);
     apps.set(subdomain, { dep, at: now() });
@@ -49,7 +56,7 @@ export function createVisitEventWriter({ client, enabled = () => process.env.VIS
       try {
         const row = visitEventRow(await deploymentOf(subdomain), { isOwner, referrerKind });
         if (!row) return;
-        const { error } = (await client.from("app_events").insert(row)) || {};
+        const { error } = (await withTimeout(client.from("app_events").insert(row), timeoutMs)) || {};
         if (MISSING(error)) backoffUntil = now() + backoffMs;
       } finally { inFlight--; }
     } catch { /* an analytics failure never affects a page */ }

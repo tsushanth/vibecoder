@@ -15,8 +15,12 @@
 // Apple private-relay addresses, iOS and chat-channel accounts, and anyone on the suppression list (unsubscribed, bounced,
 // complained). If the suppression list or the send log cannot be read, nobody is emailed (fail closed).
 //
-// Each send is claimed in table return_mail_sends BEFORE the provider is called (unique per person and campaign), so a crash or a
-// second run can never send twice; the provider also gets an idempotency key. No address is written to a log, a file or an event.
+// Each send is claimed BEFORE the provider is called, in ONE database call (function vibebuild_claim_return_mail) that checks the
+// suppression list, the per-campaign key and the frequency cap under a per-person lock: two runs, or two campaigns at once, cannot both
+// send, and only one run can take a failed email back. The message of a retry is exactly the first one (project, visit count and link
+// expiry are fixed at the claim), and the provider also gets an idempotency key. A person's address must be CONFIRMED in the auth
+// system. Suppression is also kept by a hash of the address and survives account deletion. No address is written to a log, a file or an
+// event, and dry-run files carry placeholder links, not live ones.
 import { mkdir as fsMkdir, writeFile as fsWriteFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -39,9 +43,10 @@ const MISSING = (e) => e && (e.code === '42P01' || e.code === 'PGRST205');
 const intFrom = (raw, fallback) => { const n = Number(raw); return raw !== undefined && raw !== '' && Number.isInteger(n) && n > 0 ? n : fallback; };
 const chunks = (list, n) => { const out = []; for (let i = 0; i < list.length; i += n) out.push(list.slice(i, i + n)); return out; };
 
+// First letter of the name, and the domain only for the big consumer providers (a company domain can name an employer).
 function maskEmail(email) {
     const [local, domain] = String(email).split('@');
-    return `${(local || '')[0] || '*'}***@${domain || ''}`;
+    return `${(local || '')[0] || '*'}***@${CONSUMER.has(String(domain).toLowerCase()) ? domain : '***'}`;
 }
 
 /** Everything read from the environment, per call (so a changed variable applies without a restart). */
@@ -52,7 +57,8 @@ export function readConfig(env = process.env) {
         apiKey: env.RETURN_MAIL_RESEND_API_KEY || '',
         secret: env.RETURN_MAIL_SECRET || '',
         from: env.RETURN_MAIL_FROM || DEFAULT_FROM,
-        publicBase: String(env.RETURN_MAIL_PUBLIC_BASE || 'https://vibecoder-api.fly.dev').replace(/\/+$/, ''),
+        // No default: links must be on a vibebuild.cc host that reaches this API (send mode refuses anything else).
+        publicBase: String(env.RETURN_MAIL_PUBLIC_BASE || '').replace(/\/+$/, ''),
         webBase: String(env.WEB_APP_URL || 'https://vibebuild.cc').replace(/\/+$/, ''),
         approvedFingerprint: env.RETURN_MAIL_APPROVED_FINGERPRINT || '',
         dryRunDir: env.RETURN_MAIL_DRYRUN_DIR || join(tmpdir(), 'vibebuild-return-mail'),
@@ -65,7 +71,15 @@ export function readConfig(env = process.env) {
 /** True when this process is set up to serve the unsubscribe, click and webhook routes (a signing secret exists). */
 export const routesEnabled = (env = process.env) => typeof env.RETURN_MAIL_SECRET === 'string' && env.RETURN_MAIL_SECRET.length >= MIN_SECRET_LENGTH;
 
+const publicBaseOk = (base) => {
+    try { const u = new URL(base); return u.protocol === 'https:' && (u.hostname === 'vibebuild.cc' || u.hostname.endsWith('.vibebuild.cc')); } catch { return false; }
+};
+
+const emailHash = (email) => createHash('sha256').update(String(email).trim().toLowerCase()).digest('hex');
+const CONSUMER = new Set(['gmail.com', 'googlemail.com', 'outlook.com', 'hotmail.com', 'live.com', 'yahoo.com', 'icloud.com', 'me.com', 'aol.com', 'proton.me', 'protonmail.com']);
+
 const fromDomainOk = (from) => {
+    if (/[\u0000-\u001f\u007f]/.test(from)) return false; // no control characters (a display name with a line break)
     const m = /<([^<>]+)>\s*$/.exec(from) || [null, from];
     const addr = String(m[1]).trim().toLowerCase();
     return EMAIL.test(addr) && addr.endsWith(`@${SENDER_DOMAIN}`);
@@ -73,7 +87,8 @@ const fromDomainOk = (from) => {
 
 export function createReturnMail({
     client, env = process.env, fetchImpl = (...a) => fetch(...a), now = () => Date.now(), emit = () => {}, templates = TEMPLATES,
-    log = console, writeFile = fsWriteFile, mkdir = fsMkdir,
+    log = console, writeFile = (p, c) => fsWriteFile(p, c, { mode: 0o600 }), mkdir = (p, o) => fsMkdir(p, { mode: 0o700, ...o }),
+    confirmEmail = null,
 } = {}) {
     const clickLimit = createWindowLimiter({ windowMs: 10 * 60_000, max: 1, now });
 
@@ -87,26 +102,50 @@ export function createReturnMail({
         return null;
     }
 
-    async function guardrails(userId, campaign) {
+    /** The address must be confirmed in the auth system and be the one on file. Anything unclear is a no. */
+    async function checkConfirmed(c) {
+        try {
+            if (confirmEmail) return await confirmEmail(c);
+            const r = await client.auth?.admin?.getUserById?.(c.userId);
+            const u = r?.data?.user;
+            if (!r || r.error || !u) return { ok: false, reason: 'confirm_unreadable' };
+            if (!u.email_confirmed_at && !u.confirmed_at) return { ok: false, reason: 'email_unconfirmed' };
+            if (String(u.email || '').trim().toLowerCase() !== c.email.trim().toLowerCase()) return { ok: false, reason: 'email_mismatch' };
+            return { ok: true };
+        } catch { return { ok: false, reason: 'confirm_unreadable' }; }
+    }
+
+    /** Read-only checks (the real decision is the atomic claim in send mode); also what a dry run reports. Fails closed. */
+    async function guardrails(c, campaign) {
         const cfg = readConfig(env);
-        const sup = await client.from('return_mail_suppressions').select('user_id').eq('user_id', userId).limit(1);
-        if (sup.error) return { reason: 'suppression_unreadable' };
-        if ((sup.data || []).length) return { reason: 'suppressed' };
-        const log_ = await client.from('return_mail_sends').select('id, campaign, status, created_at').eq('user_id', userId);
-        if (log_.error) return { reason: 'send_log_unreadable' };
-        const rows = log_.data || [];
-        const mine = rows.find((r) => r.campaign === campaign && r.status !== 'failed');
-        if (mine) return { reason: 'already_sent' };
+        const byUser = await client.from('return_mail_suppressions').select('id').eq('user_id', c.userId).limit(1);
+        if (byUser.error) return 'suppression_unreadable';
+        if ((byUser.data || []).length) return 'suppressed';
+        const byHash = await client.from('return_mail_suppressions').select('id').eq('email_hash', emailHash(c.email)).limit(1);
+        if (byHash.error) return 'suppression_unreadable';
+        if ((byHash.data || []).length) return 'suppressed';
+        const sent = await client.from('return_mail_sends').select('id, campaign, status, created_at').eq('user_id', c.userId);
+        if (sent.error) return 'send_log_unreadable';
+        const rows = sent.data || [];
+        if (rows.some((r) => r.campaign === campaign && r.status !== 'failed')) return 'already_sent';
         const since = now() - cfg.capDays * DAY;
-        if (rows.filter((r) => (r.status === 'sent' || r.status === 'pending') && Date.parse(r.created_at) >= since).length >= cfg.capCount) return { reason: 'frequency_cap' };
-        return { retry: rows.find((r) => r.campaign === campaign && r.status === 'failed') || null };
+        if (rows.filter((r) => (r.status === 'sent' || r.status === 'pending') && Date.parse(r.created_at) >= since).length >= cfg.capCount) return 'frequency_cap';
+        return null;
     }
 
     // ---- composing ----------------------------------------------------------------------------------------------------
-    function compose(c, campaign, cfg) {
-        const open = `${cfg.publicBase}/api/return-mail/c/${signClick(cfg.secret, { userId: c.userId, campaign, dest: c.projectId ? 'project' : 'home', projectId: c.projectId, now: now() })}`;
-        const unsubscribe = `${cfg.publicBase}/api/return-mail/unsubscribe?t=${signUnsubscribe(cfg.secret, c.userId)}`;
-        const msg = renderReturnMail({ campaign, visits: campaign === 'lapsed_visits' ? c.visits : undefined, links: { open, unsubscribe }, templates });
+    /** claim = null in a dry run (placeholder links, nothing live); otherwise the fixed values of the claimed row. */
+    function compose(c, campaign, cfg, claim) {
+        const base = cfg.publicBase || 'https://links.example.invalid';
+        const projectId = claim ? claim.projectId : c.projectId;
+        const visits = claim ? claim.visits : c.visits;
+        const open = claim
+            ? `${base}/api/return-mail/c/${signClick(cfg.secret, { userId: c.userId, campaign, dest: projectId ? 'project' : 'home', projectId, now: claim.claimedAt })}`
+            : `${base}/api/return-mail/c/DRYRUN-PLACEHOLDER-TOKEN`;
+        const unsubscribe = claim
+            ? `${base}/api/return-mail/unsubscribe?t=${signUnsubscribe(cfg.secret, c.userId)}`
+            : `${base}/api/return-mail/unsubscribe?t=DRYRUN-PLACEHOLDER-TOKEN`;
+        const msg = renderReturnMail({ campaign, visits: campaign === 'lapsed_visits' ? visits : undefined, links: { open, unsubscribe }, templates });
         return { ...msg, unsubscribe };
     }
 
@@ -123,20 +162,26 @@ export function createReturnMail({
         const bad = eligibility(c);
         if (bad) return { outcome: 'skipped', reason: bad };
         if (campaign === 'lapsed_visits' && !(c.projectId && Number.isInteger(c.visits) && c.visits > 0)) return { outcome: 'skipped', reason: 'no_visits_to_report' };
-        const g = await guardrails(c.userId, campaign);
-        if (g.reason) return { outcome: 'skipped', reason: g.reason };
-        const msg = compose(c, campaign, cfg);
-        if (cfg.mode === 'dry_run') { await writeDryRun(runDir, campaign, c, msg); return { outcome: 'rendered' }; }
+        const g = await guardrails(c, campaign);
+        if (g) return { outcome: 'skipped', reason: g };
+        const ok = await checkConfirmed(c);
+        if (!ok.ok) return { outcome: 'skipped', reason: ok.reason };
+        if (cfg.mode === 'dry_run') { await writeDryRun(runDir, campaign, c, compose(c, campaign, cfg, null)); return { outcome: 'rendered' }; }
 
-        // Claim first: the unique (user, campaign) row means only one run can ever send this email.
-        if (g.retry) {
-            const upd = await client.from('return_mail_sends').update({ status: 'pending' }).eq('id', g.retry.id).eq('status', 'failed');
-            if (upd.error) return { outcome: 'skipped', reason: 'send_log_unreadable' };
-        } else {
-            const ins = await client.from('return_mail_sends').insert({ user_id: c.userId, campaign, status: 'pending', created_at: new Date(now()).toISOString() });
-            if (ins.error) return { outcome: 'skipped', reason: ins.error.code === '23505' ? 'already_sent' : 'send_log_unreadable' };
-        }
-        const settle = (patch) => client.from('return_mail_sends').update(patch).eq('user_id', c.userId).eq('campaign', campaign);
+        // The atomic claim: suppression, the per-campaign key and the frequency cap are decided in one database call under a lock.
+        const claimRes = await client.rpc('vibebuild_claim_return_mail', {
+            p_user: c.userId, p_campaign: campaign, p_email_hash: emailHash(c.email), p_project: c.projectId || null,
+            p_visits: Number.isInteger(c.visits) ? c.visits : null, p_cap_days: cfg.capDays, p_cap_count: cfg.capCount,
+        });
+        const row = Array.isArray(claimRes?.data) ? claimRes.data[0] : claimRes?.data;
+        if (claimRes?.error || !row || typeof row.result !== 'string') return { outcome: 'skipped', reason: 'send_log_unreadable' };
+        if (row.result !== 'claimed') return { outcome: 'skipped', reason: row.result };
+        const claim = { claimedAt: Date.parse(row.claimed_at), projectId: row.project_id || undefined, visits: Number.isInteger(row.visits) ? row.visits : undefined };
+        if (!Number.isFinite(claim.claimedAt)) return { outcome: 'skipped', reason: 'send_log_unreadable' };
+        if (campaign === 'lapsed_visits' && !(claim.projectId && claim.visits > 0)) { await settle(c, campaign, { status: 'skipped' }); return { outcome: 'skipped', reason: 'no_visits_to_report' }; }
+
+        let msg;
+        try { msg = compose(c, campaign, cfg, claim); } catch { await settle(c, campaign, { status: 'skipped' }); return { outcome: 'skipped', reason: 'render_refused' }; }
         let res;
         try {
             res = await fetchImpl(PROVIDER_URL, {
@@ -150,20 +195,26 @@ export function createReturnMail({
                 signal: AbortSignal.timeout(15_000),
             });
         } catch {
-            await settle({ status: 'failed' });
+            await settle(c, campaign, { status: 'failed' });
             return { outcome: 'failed' };
         }
         if (res.ok) {
             const body = await res.json().catch(() => ({}));
-            await settle({ status: 'sent', sent_at: new Date(now()).toISOString(), provider_id: typeof body?.id === 'string' ? body.id.slice(0, 64) : null });
+            await settle(c, campaign, { status: 'sent', sent_at: new Date(now()).toISOString(), provider_id: typeof body?.id === 'string' ? body.id.slice(0, 64) : null });
             emit('return_mail_sent', { userId: c.userId, props: { campaign } });
             return { outcome: 'sent' };
         }
-        if (res.status === 401 || res.status === 403) { await settle({ status: 'failed' }); return { outcome: 'failed', abort: 'provider_auth' }; }
-        if (res.status >= 500 || res.status === 429) { await settle({ status: 'failed' }); return { outcome: 'failed' }; }
-        await settle({ status: 'skipped' }); // the provider refused this message or address: final, not retried
+        if (res.status === 401 || res.status === 403) { await settle(c, campaign, { status: 'failed' }); return { outcome: 'failed', abort: 'provider_auth' }; }
+        // 409: the provider already has this idempotency key (still processing, or accepted earlier). The message is identical by
+        // construction, so the answer is "do not send again": the row stays pending, which no later run takes back.
+        if (res.status === 409) return { outcome: 'skipped', reason: 'provider_conflict' };
+        if (res.status >= 500 || res.status === 429) { await settle(c, campaign, { status: 'failed' }); return { outcome: 'failed' }; }
+        await settle(c, campaign, { status: 'skipped' }); // the provider refused this message or address: final, not retried
         return { outcome: 'skipped', reason: 'provider_refused' };
     }
+
+    // Only the run that holds the claim (status pending) changes the row.
+    const settle = (c, campaign, patch) => client.from('return_mail_sends').update(patch).eq('user_id', c.userId).eq('campaign', campaign).eq('status', 'pending');
 
     /** Who to write to: ready apps made 3 to 30 days ago by people with no activity (and no new app) in the last 3 days. */
     async function findLapsed({ campaign, limit = 100, minDays = 3, maxDays = 30 } = {}) {
@@ -221,7 +272,7 @@ export function createReturnMail({
             if (!cfg.apiKey) return { mode: 'send', refused: 'no_key' };
             if (templateIsPlaceholder(templates)) return { mode: 'send', refused: 'placeholder_wording' };
             if (cfg.approvedFingerprint !== fingerprint) return { mode: 'send', refused: 'wording_not_approved' };
-            if (!cfg.publicBase.startsWith('https://') || !cfg.webBase.startsWith('https://') || !fromDomainOk(cfg.from)) return { mode: 'send', refused: 'bad_config' };
+            if (!publicBaseOk(cfg.publicBase) || !cfg.webBase.startsWith('https://') || !fromDomainOk(cfg.from)) return { mode: 'send', refused: 'bad_config' };
         }
         const list = candidates || await findLapsed({ campaign, limit: limit || cfg.maxPerRun * 4 });
         const result = { mode: cfg.mode, campaign, considered: 0, sent: 0, rendered: 0, failed: 0, skipped: {}, fingerprint };
@@ -243,22 +294,33 @@ export function createReturnMail({
     }
 
     // ---- what happens after a send --------------------------------------------------------------------------------------
-    async function suppress(userId, reason) {
-        if (typeof userId !== 'string' || !UUID.test(userId)) return { ok: false };
-        const existing = await client.from('return_mail_suppressions').select('user_id').eq('user_id', userId).limit(1);
-        if (existing.error) return { ok: false };
-        if ((existing.data || []).length) return { ok: true, already: true };
-        const ins = await client.from('return_mail_suppressions').upsert({ user_id: userId, reason, created_at: new Date(now()).toISOString() }, { onConflict: 'user_id', ignoreDuplicates: true });
-        return ins.error ? { ok: false } : { ok: true };
+    /** Suppresses a person and/or an address. Returns { ok, already }. Safe to repeat. */
+    async function suppress({ userId, email, reason }) {
+        const id = typeof userId === 'string' && UUID.test(userId) ? userId.toLowerCase() : null;
+        const hash = typeof email === 'string' && EMAIL.test(email.trim()) ? emailHash(email) : null;
+        if (!id && !hash) return { ok: false };
+        for (const [col, val] of [['user_id', id], ['email_hash', hash]]) {
+            if (!val) continue;
+            const found = await client.from('return_mail_suppressions').select('id').eq(col, val).limit(1);
+            if (found.error) return { ok: false };
+            if ((found.data || []).length) return { ok: true, already: true };
+        }
+        const ins = await client.from('return_mail_suppressions').insert({ user_id: id, email_hash: hash, reason, created_at: new Date(now()).toISOString() });
+        if (ins.error) return ins.error.code === '23505' ? { ok: true, already: true } : { ok: false };
+        return { ok: true };
     }
 
     async function unsubscribe(userId) {
-        const r = await suppress(userId, 'unsubscribed');
+        if (typeof userId !== 'string' || !UUID.test(userId)) return { ok: false };
+        // The address (known while the account exists) is kept as a hash, so the unsubscribe also covers a later sign-up with it.
+        let email = null;
+        try { const u = await client.from('users').select('email').eq('user_id', userId).limit(1); email = !u.error && u.data?.[0]?.email ? u.data[0].email : null; } catch { /* the person id alone still suppresses */ }
+        const r = await suppress({ userId, email, reason: 'unsubscribed' });
         if (r.ok && !r.already) emit('return_mail_unsubscribed', { userId, props: { mail_reason: 'unsubscribed' } });
         return { ok: r.ok };
     }
 
-    /** A webhook payload from the mail provider. Permanent bounces and complaints suppress the person; everything else is ignored. */
+    /** A webhook payload from the mail provider. Permanent bounces and complaints suppress the person and the address; everything else is ignored. */
     async function handleProviderEvent(evt) {
         try {
             const type = evt?.type;
@@ -268,18 +330,17 @@ export function createReturnMail({
             else if (type === 'email.bounced' && String(data?.bounce?.type || '').toLowerCase() === 'permanent') reason = 'bounced';
             if (!reason) return { handled: false };
             const tags = Array.isArray(data.tags) ? Object.fromEntries(data.tags.filter((x) => x && typeof x.name === 'string').map((x) => [x.name, x.value])) : (data.tags || {});
+            const to = Array.isArray(data.to) ? data.to[0] : data.to;
+            const email = typeof to === 'string' && EMAIL.test(to.trim()) ? to.trim() : null;
             let userId = typeof tags.user_id === 'string' && UUID.test(tags.user_id) ? tags.user_id.toLowerCase() : null;
-            if (!userId) {
-                const to = Array.isArray(data.to) ? data.to[0] : data.to;
-                if (typeof to === 'string' && EMAIL.test(to)) {
-                    const u = await client.from('users').select('user_id').eq('email', to).limit(1);
-                    userId = !u.error && u.data?.[0]?.user_id && UUID.test(u.data[0].user_id) ? u.data[0].user_id : null;
-                }
+            if (!userId && email) {
+                const u = await client.from('users').select('user_id').eq('email', email).limit(1);
+                userId = !u.error && u.data?.[0]?.user_id && UUID.test(u.data[0].user_id) ? u.data[0].user_id : null;
             }
-            if (!userId) return { handled: false };
-            const r = await suppress(userId, reason);
+            if (!userId && !email) return { handled: false };
+            const r = await suppress({ userId, email, reason });
             if (!r.ok) return { handled: false };
-            if (!r.already) emit('return_mail_suppressed', { userId, props: { mail_reason: reason } });
+            if (!r.already && userId) emit('return_mail_suppressed', { userId, props: { mail_reason: reason } });
             return { handled: true, reason };
         } catch { return { handled: false }; }
     }
@@ -298,14 +359,22 @@ export function createReturnMail({
         return { ok: true, location };
     }
 
-    /** Account deletion: the person's rows in both tables. A missing table (migration not applied) is not an error. */
+    /**
+     * Account deletion: the person's send log goes; the suppression keeps its address hash (and loses the user id), so someone who
+     * unsubscribed or bounced and signs up again with the same address is still not written to. A row with no address hash has nothing
+     * left to protect and is deleted. A missing table (migration not applied) is not an error.
+     */
     async function deleteForUser(userId) {
         try {
             if (typeof userId !== 'string' || !UUID.test(userId)) return false;
             let ok = true;
-            for (const table of ['return_mail_sends', 'return_mail_suppressions']) {
-                const { error } = await client.from(table).delete().eq('user_id', userId);
-                if (error && !MISSING(error)) ok = false;
+            const sends = await client.from('return_mail_sends').delete().eq('user_id', userId);
+            if (sends.error && !MISSING(sends.error)) ok = false;
+            const rows = await client.from('return_mail_suppressions').select('id, email_hash').eq('user_id', userId);
+            if (rows.error) return ok && !!MISSING(rows.error);
+            for (const r of rows.data || []) {
+                const res = r.email_hash ? await client.from('return_mail_suppressions').update({ user_id: null }).eq('id', r.id) : await client.from('return_mail_suppressions').delete().eq('id', r.id);
+                if (res.error && !MISSING(res.error)) ok = false;
             }
             return ok;
         } catch { return false; }

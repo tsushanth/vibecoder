@@ -114,7 +114,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
   async function handleAddDomain() {
     setDomainError(null);
     if (!customDomain.trim()) return;
-    track('custom_domain_add_clicked', { projectId, surface: 'publish_dialog' });
+    track('custom_domain_add_clicked', { surface: 'publish_dialog' });
     setIsDomainAdding(true);
     try {
       await api.post<AddDomainResponse>(
