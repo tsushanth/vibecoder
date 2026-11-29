@@ -68,9 +68,46 @@ test('no hidden direction controls or zero-width characters in any string (an Ar
   }
 });
 
-test('these are idea chips, not pack promises: no WhatsApp ordering, payment rail or real-payment wording', () => {
-  const BANNED = /whatsapp|wa\.me|\bupi\b|\bpix\b|qris|m-pesa|stripe|paypal|checkout|carrito|sepet|giỏ hàng|trolley|e-?commerce|\bcart\b|online payment|pago en línea|pagamento online|kartu kredit|credit card|بطاقة|واتساب|व्हाट्सऐप|वॉट्सऐप/i;
-  for (const s of sets) for (const c of s.chips) assert.ok(!BANNED.test(c.prompt) && !BANNED.test(c.label), c.id);
+// Words for taking money, in the languages of the sets, and the names of local payment rails and wallets. "Who still owes / has not paid"
+// is status tracking and is allowed, so the bare verb "pay" is not on the list, but the noun "payment" and a rail or card name are.
+const BANNED_WORDS = [
+  'whatsapp', 'wa\\.me', 'upi', 'pix', 'qris', 'm-pesa', 'mpesa', 'stripe', 'paypal', 'paytm', 'phonepe', 'gpay', 'google pay', 'apple pay', 'gopay', 'ovo',
+  'dana', 'shopeepay', 'linkaja', 'mercado pago', 'picpay', 'boleto', 'checkout', 'cart', 'e-?commerce', 'online payment', 'payments?', 'credit card', 'debit card',
+  'pago', 'pagos', 'pago en línea', 'tarjeta', 'pagamento', 'pagamentos', 'cartão', 'cartao', 'pembayaran', 'kartu kredit', 'kartu debit', 'ödeme', 'odeme', 'kredi kartı',
+  'sepet', 'carrito', 'thanh toán', 'thẻ tín dụng', 'giỏ hàng', 'bhugtan', 'bhugtaan',
+];
+const BANNED = new RegExp(`(?<![\\p{L}\\p{N}])(?:${BANNED_WORDS.join('|')})(?![\\p{L}\\p{N}])`, 'iu');
+const BANNED_NON_LATIN = /الدفع|الدّفع|بطاقة ائتمان|واتساب|भुगतान|पेमेंट|व्हाट्सऐप|वॉट्सऐप|यूपीआई|पेटीएम|फोनपे/u;
+
+test('these are idea chips, not pack promises: no WhatsApp ordering, payment, payment rail, wallet or card wording', () => {
+  for (const s of sets) for (const c of s.chips) {
+    assert.ok(!BANNED.test(c.prompt) && !BANNED.test(c.label), `${c.id}: ${c.prompt.match(BANNED)?.[0]}`);
+    assert.ok(!BANNED_NON_LATIN.test(c.prompt) && !BANNED_NON_LATIN.test(c.label), c.id);
+  }
+});
+
+test('the ban list itself catches the words it is meant to (so it cannot rot into a list that matches nothing)', () => {
+  for (const t of ['Accept payment by card', 'pay with GoPay', 'bayar lewat OVO', 'Paytm or PhonePe', 'Mercado Pago', 'PicPay', 'pagamento online', 'pembayaran', 'ödeme alın', 'thanh toán', 'kredi kartı', 'tarjeta de crédito', 'Stripe', 'WhatsApp order', 'UPI se', 'Pix']) {
+    assert.ok(BANNED.test(t) || BANNED_NON_LATIN.test(t), t);
+  }
+  for (const t of ['who still owes money', 'quem ainda não pagou', 'borcu olan müşteriler', 'which customers have not paid', 'dana pensiun'.replace('dana', 'danau')]) assert.ok(!BANNED.test(t), t);
+  for (const t of ['الدفع', 'भुगतान', 'واتساب']) assert.ok(BANNED_NON_LATIN.test(t), t);
+});
+
+// The generator builds single-device apps (data stays in the visitor's own browser). A chip that says a customer picks, books or sees
+// something, or that the owner changes something customers see, would publish an app that cannot do it. These chips are owner-only tools.
+test('no chip asks for data shared between people or devices; booking and price chips say the data stays on this device', () => {
+  const SHARED = /customers? (?:pick|can|see|choose)|the customer picks|el cliente elige|clientes? pueden|o cliente escolhe|clientes podem|pelanggan memilih|müşteri(?:ler)? (?:seçsin|görsün)|khách chọn|khách xem|يختار (?:الزبون|العميل)|share button|botón (?:para )?compartir|botão (?:para )?compartilhar|tombol bagikan|paylaş düğmesi|nút chia sẻ|زر لمشاركة|शेयर बटन|share karne|customer ko bhejne/iu;
+  for (const s of sets) for (const c of s.chips) assert.ok(!SHARED.test(c.prompt), `${c.id}: ${c.prompt.match(SHARED)?.[0]}`);
+  const LOCAL = /this device|este celular|neste celular|HP ini|isi phone|इसी फ़ोन|هذا الهاتف|bu telefonda|điện thoại này/iu;
+  for (const s of sets) for (const c of s.chips) {
+    const idea = c.id.split('_')[1];
+    if (idea === 'prices' || idea === 'booking') assert.ok(LOCAL.test(c.prompt), `${c.id} must say it stays on this device`);
+  }
+  // the two ledgers (credit book, attendance) keep a debt record in one browser: they offer a copy or print
+  for (const c of [...CHIP_LOCALES.hinglish.chips, ...CHIP_LOCALES.hi.chips].filter((x) => /khata|attendance/.test(x.id))) {
+    assert.ok(/copy|print|कॉपी|प्रिंट/i.test(c.prompt), `${c.id} offers a copy or print`);
+  }
 });
 
 test('every set offers the small-business basics a demand test compares across languages (an order list, a price list)', () => {
