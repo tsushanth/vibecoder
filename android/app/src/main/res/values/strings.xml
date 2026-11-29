@@ -528,4 +528,5 @@
     <string name="visits_card_week">Visits in 7 days: %1$d</string>
     <string name="visits_summary">Visits: %1$d today, %2$d in 7 days, %3$d in total</string>
     <string name="visits_hint">Counted from %1$s. Bots are not counted, and neither are your own visits when you open your app from here.</string>
+    <string name="preview_no_app_for_link">No app found to open this link</string>
 </resources>

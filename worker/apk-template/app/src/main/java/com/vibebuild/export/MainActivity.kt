@@ -7,9 +7,7 @@ import android.widget.FrameLayout
 import android.content.res.Configuration
 import androidx.core.view.ViewCompat
 import android.view.WindowManager
-import android.webkit.WebChromeClient
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.webkit.WebSettings
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -73,21 +71,32 @@ class MainActivity : AppCompatActivity() {
             mediaPlaybackRequiresUserGesture = false
             databaseEnabled = true
             textZoom = 100
+            // window.open and target=_blank reach RoutingChromeClient.onCreateWindow instead of replacing the page.
+            setSupportMultipleWindows(true)
+            javaScriptCanOpenWindowsAutomatically = true
         }
+
+        // Links to anything outside the app (chat apps, phone, mail, other websites) are handed to the system with ACTION_VIEW and
+        // the page stays where it is; only the app's own pages load in this WebView. See UrlPolicy.
+        val router = LinkRouter(
+            appHost = if (served) host else null,
+            fileRoot = if (served) null else "file:///android_asset/",
+            noAppMessage = { "No app found to open this link" }
+        )
 
         if (served) {
             val loader = WebViewAssetLoader.Builder()
                 .setDomain(host)
                 .addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this))
                 .build()
-            webView.webViewClient = object : WebViewClient() {
+            webView.webViewClient = object : RoutingWebViewClient(router) {
                 override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                     loader.shouldInterceptRequest(request.url)
             }
         } else {
-            webView.webViewClient = WebViewClient()
+            webView.webViewClient = RoutingWebViewClient(router)
         }
-        webView.webChromeClient = WebChromeClient()
+        webView.webChromeClient = RoutingChromeClient(router)
         webView.setBackgroundColor(android.graphics.Color.TRANSPARENT)
         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
 

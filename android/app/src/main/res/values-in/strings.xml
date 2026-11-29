@@ -530,4 +530,5 @@
     <string name="visits_card_week">Kunjungan dalam 7 hari: %1$d</string>
     <string name="visits_summary">Kunjungan: %1$d hari ini, %2$d dalam 7 hari, total %3$d</string>
     <string name="visits_hint">Dihitung sejak %1$s. Bot tidak dihitung, begitu juga kunjungan Anda sendiri saat membuka aplikasi dari sini.</string>
+    <string name="preview_no_app_for_link">Tidak ada aplikasi untuk membuka tautan ini</string>
 </resources>

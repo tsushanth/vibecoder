@@ -530,4 +530,5 @@
     <string name="visits_card_week">7 दिनों में विज़िट: %1$d</string>
     <string name="visits_summary">विज़िट: आज %1$d, 7 दिनों में %2$d, कुल %3$d</string>
     <string name="visits_hint">%1$s से गिनती। बॉट नहीं गिने जाते, और यहाँ से अपना ऐप खोलने पर आपकी अपनी विज़िट भी नहीं।</string>
+    <string name="preview_no_app_for_link">इस लिंक को खोलने के लिए कोई ऐप नहीं मिला</string>
 </resources>

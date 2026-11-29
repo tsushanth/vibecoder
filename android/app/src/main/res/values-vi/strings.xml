@@ -528,4 +528,5 @@
     <string name="visits_card_week">Lượt truy cập trong 7 ngày: %1$d</string>
     <string name="visits_summary">Lượt truy cập: hôm nay %1$d, 7 ngày %2$d, tổng %3$d</string>
     <string name="visits_hint">Đếm từ %1$s. Không tính bot, cũng không tính lượt truy cập của chính bạn khi mở ứng dụng từ đây.</string>
+    <string name="preview_no_app_for_link">Không tìm thấy ứng dụng để mở liên kết này</string>
 </resources>

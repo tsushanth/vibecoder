@@ -481,4 +481,5 @@
     <string name="visits_card_week">Besök på 7 dagar: %1$d</string>
     <string name="visits_summary">Besök: %1$d i dag, %2$d på 7 dagar, %3$d totalt</string>
     <string name="visits_hint">Räknas från %1$s. Botar räknas inte, och inte heller dina egna besök när du öppnar appen härifrån.</string>
+    <string name="preview_no_app_for_link">Ingen app hittades för att öppna länken</string>
 </resources>

@@ -528,4 +528,5 @@
     <string name="visits_card_week">7일간 방문: %1$d</string>
     <string name="visits_summary">방문: 오늘 %1$d, 7일간 %2$d, 전체 %3$d</string>
     <string name="visits_hint">%1$s부터 집계합니다. 봇과, 여기에서 내 앱을 연 본인 방문은 제외됩니다.</string>
+    <string name="preview_no_app_for_link">이 링크를 열 수 있는 앱을 찾을 수 없습니다</string>
 </resources>

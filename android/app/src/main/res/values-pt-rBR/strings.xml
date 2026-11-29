@@ -528,4 +528,5 @@
     <string name="visits_card_week">Visitas em 7 dias: %1$d</string>
     <string name="visits_summary">Visitas: %1$d hoje, %2$d em 7 dias, %3$d no total</string>
     <string name="visits_hint">Contadas desde %1$s. Bots não contam, nem as suas próprias visitas quando você abre seu app por aqui.</string>
+    <string name="preview_no_app_for_link">Nenhum app encontrado para abrir este link</string>
 </resources>

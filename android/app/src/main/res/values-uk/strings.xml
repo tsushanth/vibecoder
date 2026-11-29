@@ -481,4 +481,5 @@
     <string name="visits_card_week">Відвідування за 7 днів: %1$d</string>
     <string name="visits_summary">Відвідування: сьогодні %1$d, за 7 днів %2$d, усього %3$d</string>
     <string name="visits_hint">Підрахунок з %1$s. Боти не враховуються, як і ваші власні відвідування, коли ви відкриваєте застосунок звідси.</string>
+    <string name="preview_no_app_for_link">Не знайдено застосунок для відкриття цього посилання</string>
 </resources>

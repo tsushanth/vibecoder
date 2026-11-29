@@ -1,9 +1,8 @@
 package com.kreativekoala.vibecoder.ui.preview
 
 import android.annotation.SuppressLint
-import android.webkit.WebChromeClient
 import android.webkit.WebView
-import android.webkit.WebViewClient
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -12,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import com.kreativekoala.vibecoder.R
 import java.io.File
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -25,6 +25,8 @@ fun WebViewComposable(
     key(bundleDir.absolutePath) {
         AndroidView(
             factory = { context ->
+                // Pages of the bundle stay in the WebView; every other link (chat, phone, mail, other sites) goes to the system.
+                val router = LinkRouter(null, Uri.fromFile(bundleDir).toString().trimEnd('/') + "/") { it.getString(R.string.preview_no_app_for_link) }
                 WebView(context).apply {
                     settings.apply {
                         javaScriptEnabled = true
@@ -39,10 +41,12 @@ fun WebViewComposable(
                         setSupportZoom(true)
                         builtInZoomControls = true
                         displayZoomControls = false
+                        setSupportMultipleWindows(true)
+                        javaScriptCanOpenWindowsAutomatically = true
                     }
 
-                    webViewClient = WebViewClient()
-                    webChromeClient = WebChromeClient()
+                    webViewClient = RoutingWebViewClient(router)
+                    webChromeClient = RoutingChromeClient(router)
 
                     setBackgroundColor(android.graphics.Color.BLACK)
 
@@ -77,6 +81,8 @@ fun UrlWebViewComposable(
     key(url) {
         AndroidView(
             factory = { context ->
+                // The preview's own host stays in the WebView; every other link (chat, phone, mail, other sites) goes to the system.
+                val router = LinkRouter(Uri.parse(url).host, null) { it.getString(R.string.preview_no_app_for_link) }
                 WebView(context).apply {
                     settings.apply {
                         javaScriptEnabled = true
@@ -95,10 +101,12 @@ fun UrlWebViewComposable(
                         cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
                         // Views inside this app are not visits to a published app (the server leaves this marker out).
                         userAgentString = "$userAgentString VibeBuildApp"
+                        setSupportMultipleWindows(true)
+                        javaScriptCanOpenWindowsAutomatically = true
                     }
 
-                    webViewClient = WebViewClient()
-                    webChromeClient = WebChromeClient()
+                    webViewClient = RoutingWebViewClient(router)
+                    webChromeClient = RoutingChromeClient(router)
 
                     setBackgroundColor(android.graphics.Color.BLACK)
 
