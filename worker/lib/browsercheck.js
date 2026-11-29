@@ -32,12 +32,13 @@ export async function serveFromMemory(page, files) {
 }
 
 /** Same check as runtimeProblems, but says whether it actually ran: { problems, status, reason }.
- *  status passed (ran, no problems) | failed (ran, problems found) | skipped (could not run: no browser configured, library missing, launch failed, timed out
- *  without finding a problem, or the harness broke). A skipped check still lets the build through, exactly as before; the status only makes that visible. */
+ *  status passed (ran, no problems) | failed (ran, problems found) | skipped (ran but could not finish for this app: timed out without finding a problem, or the
+ *  harness broke) | unavailable (this builder cannot run the check: no browser configured, library missing, browser would not start; a state of the builder,
+ *  the same for every app until it is fixed). A check that did not run still lets the build through, exactly as before; the status only makes that visible. */
 export async function runtimeCheck(files, { chrome = process.env.CHROME_PATH, timeoutMs = 25000, maxClicks = 40 } = {}) {
-    if (!chrome) return { problems: [], status: 'skipped', reason: 'no_browser_configured' };
+    if (!chrome) return { problems: [], status: 'unavailable', reason: 'no_browser_configured' };
     let puppeteer;
-    try { puppeteer = (await import('puppeteer-core')).default; } catch { console.warn('[browsercheck] puppeteer-core missing, build not checked'); return { problems: [], status: 'skipped', reason: 'browser_library_missing' }; }
+    try { puppeteer = (await import('puppeteer-core')).default; } catch { console.warn('[browsercheck] puppeteer-core missing, build not checked'); return { problems: [], status: 'unavailable', reason: 'browser_library_missing' }; }
     let browser;
     let launched = false;
     const errs = [];
@@ -78,7 +79,7 @@ export async function runtimeCheck(files, { chrome = process.env.CHROME_PATH, ti
         })();
         await Promise.race([work, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), timeoutMs))]);
     } catch (e) {
-        if (!errs.length) { console.warn(`[browsercheck] unavailable, build not checked: ${String(e.message).slice(0, 120)}`); return { problems: [], status: 'skipped', reason: !launched ? 'browser_launch_failed' : e.message === 'timeout' ? 'timeout' : 'harness_error' }; } // harness trouble, not an app bug
+        if (!errs.length) { console.warn(`[browsercheck] unavailable, build not checked: ${String(e.message).slice(0, 120)}`); return !launched ? { problems: [], status: 'unavailable', reason: 'browser_launch_failed' } : { problems: [], status: 'skipped', reason: e.message === 'timeout' ? 'timeout' : 'harness_error' }; } // harness trouble, not an app bug
     } finally {
         try { await browser?.close(); } catch { /* ignore */ }
     }

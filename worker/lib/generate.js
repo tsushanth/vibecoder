@@ -23,7 +23,9 @@ export const BUILD_RULES = `IMPORTANT RULES:
 // Text added to a new-app request when the creator reviewed a plan (flag PLAN_USED_ENABLED). Absent otherwise.
 export function planBlock(plan) {
     if (!plan || !Array.isArray(plan.features) || !plan.features.length) return '';
-    return `\n\nThe creator reviewed this plan before building. Treat it as the list of requirements:\nSummary: ${plan.summary}\nFeatures:\n${plan.features.map((f) => `- ${f}`).join('\n')}\nStyle: ${plan.style}\nImplement every feature that a self-contained single-file web app can really deliver. For anything that cannot be delivered (real payments, push notifications, accounts or shared data unless the platform rules above provide them), build the closest safe self-contained version and say so inside the app instead of faking it.`;
+    // Defence in depth: each item stays on one line whatever the caller passed (buildreport.js guardPlan is what refuses and cleans plans).
+    const line = (v) => String(v ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, ' ').replace(/\s+/g, ' ').trim();
+    return `\n\nThe creator reviewed this plan before building. Treat it as the list of requirements:\nSummary: ${line(plan.summary)}\nFeatures:\n${plan.features.map((f) => `- ${line(f)}`).join('\n')}\nStyle: ${line(plan.style)}\nImplement every feature that a self-contained single-file web app can really deliver. For anything that cannot be delivered (real payments, push notifications, accounts or shared data unless the platform rules above provide them), build the closest safe self-contained version and say so inside the app instead of faking it.`;
 }
 
 const IMAGE_NOTE = '\n\nA reference picture is attached. Use it as visual inspiration for layout, colours and style. Do not embed or link the picture in the app: recreate what you need with CSS, SVG or canvas.';

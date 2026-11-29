@@ -7,7 +7,7 @@ Everything here is behind a flag that is OFF unless the variable is exactly `tru
 | # | Item | Status | Flag(s) |
 |---|------|--------|---------|
 | 1 | Real build progress (queued, generating, checking, repairing, ready, failed with the real reason) | Implemented: worker, backend, web. Android is a spec (below) | worker `BUILD_STAGES_ENABLED`, backend `REAL_PROGRESS_ENABLED` |
-| 2 | The browser check says whether it ran (`passed`, `failed`, `skipped` with a reason), stored on the project, with a plain note for the creator | Implemented: worker, backend, web. Android is a spec | worker `CHECK_STATUS_ENABLED`, backend `BUILD_REPORT_ENABLED` |
+| 2 | The browser check says whether it ran (`passed`, `failed`, `skipped` with a reason, or `unavailable` when the builder has no usable browser), stored on the project, with a plain note for the creator when a check ran out of time | Implemented: worker, backend, web. Android is a spec | worker `CHECK_STATUS_ENABLED`, backend `BUILD_REPORT_ENABLED` |
 | 3 | Plan step | Smaller honest option implemented: the plan the creator reviewed is used by the builder. The larger option is a spec (below) | worker `PLAN_USED_ENABLED`, backend `PLAN_USED_ENABLED` |
 | 4 | Reference picture | Implemented as pass-through to models the operator lists as picture-capable, plus a plain note when the picture was not used. Which models accept pictures is not documented in the repo, so the default list is empty | worker `REFERENCE_IMAGE_ENABLED`, `DIRECT_VISION_MODELS` |
 | 5 | Requirement checklist | Implemented: deterministic extraction and executed browser checks, stored per project | worker `REQUIREMENT_CHECKS_ENABLED`, backend `BUILD_REPORT_ENABLED` |
@@ -53,7 +53,7 @@ The worker adds `report` to the ready callback (and to the `result` event of a s
 
 ```
 { v: 1,
-  check?: { status: "passed" | "failed" | "skipped", reason: string | null },
+  check?: { status: "passed" | "failed" | "skipped" | "unavailable", reason: string | null },
   image?: { used: boolean, reason: string | null },
   plan?: { used: true, items: number },
   requirements?: [{ id, kind, text, source: "prompt" | "plan", status: "pass" | "fail" | "unverified", detail }] }
@@ -65,11 +65,13 @@ The backend checks and clips it, stores `check_status`, `check_reason` and `buil
 { checkStatus, checkReason, notes: [{ code, text }], requirements: [...], planUsed }
 ```
 
-`notes` are plain sentences the backend builds from codes (the worker never sends free text for them): one when the browser check was skipped, one when a reference picture was not used. Skip reasons: `no_browser_configured`, `browser_library_missing`, `browser_launch_failed`, `timeout`, `harness_error`. Picture reasons: `model_without_image_input`, `image_too_large`, `image_unreadable`.
+`notes` are plain sentences the backend builds from codes (the worker never sends free text for them): one when the browser check ran out of time or broke for this app (`skipped`, reasons `timeout`, `harness_error`), one when a reference picture was not used. Picture reasons: `model_without_image_input`, `image_too_large`, `image_unreadable`.
+
+`unavailable` is a state of the builder, not a result for the app: no browser configured (`no_browser_configured`), the browser library missing (`browser_library_missing`), or a browser that will not start (`browser_launch_failed`). It is the same for every build until the operator fixes it, so it produces no note for the creator. It is stored (so the share of builds without a check can be counted), returned as `checkStatus: "unavailable"`, and logged by the worker once per build (`[browsercheck] check unavailable on this builder: <reason>`). A worker that still reports these reasons as `skipped` is read as `unavailable` by the backend.
 
 ### Reviewed plan (flag `PLAN_USED_ENABLED` on backend and worker)
 
-`POST /api/projects/generate` accepts an optional `plan` (`{ summary, features[], style }`, the shape `/plan` returns). With the flag on, the backend normalises it and forwards it to the worker; the worker adds it to the new-app request as the list of requirements and tells the builder to build the closest safe, self-contained version of anything a single-file app cannot deliver (and to say so inside the app). The web client sends the plan when the person presses Build on the plan screen. Tweaks and forks do not use it.
+`POST /api/projects/generate` accepts an optional `plan` (`{ summary, features[], style }`, the shape `/plan` returns). The plan is client-supplied text, so with the flag on each item gets what the prompt gets, on the backend and again on the worker: the pasted-code check, the link check and the credential check (a placeholder like `[SECRET:NAME]` is accepted only when the creator's own prompt holds it). An item that trips one drops the whole plan (a neutral log line names the kind, never the text) and the build goes on without it. Line breaks and a rules-looking header are removed from every item, and the plan is bounded (summary 400, style 200, 8 items of 120 characters). The backend then forwards it to the worker; the worker adds it to the new-app request as the list of requirements and tells the builder to build the closest safe, self-contained version of anything a single-file app cannot deliver (and to say so inside the app). The web client sends the plan when the person presses Build on the plan screen. Tweaks and forks do not use it.
 
 ## Why the plan is used, not just relabelled
 
@@ -100,6 +102,17 @@ A review of generated plans found items the platform cannot deliver (a local pay
   * db: needs the app database enabled for the build (otherwise `unverified`); passes when using the controls makes a `vibe.db` insert, update or delete. An app that never uses the database fails with the plain detail that its data stays on the device.
 * Output is stored per project in `build_report.requirements`: the data a later improvement loop can read (which asks tend to fail, which kinds are never checkable).
 
+## Worker box requirements (browser)
+
+The browser check and the requirement checklist need a Chrome or Chromium binary on the build host and `CHROME_PATH` set to it, plus `puppeteer-core` (an ordinary dependency of `worker/`). Nothing in this repository installs the browser or sets `CHROME_PATH` (`worker/Dockerfile` installs only curl, git and the command-line builder, and the Fly image is not the build host), so a box built from the repository alone has no browser and the check reports `unavailable`. For a new build box:
+
+1. Install Chromium (for example the distribution package `chromium` or `chromium-browser`, or Google Chrome stable), plus the system libraries it needs on a minimal image.
+2. Set `CHROME_PATH` to the binary in the worker's environment (for example `/usr/bin/chromium`) and restart the worker.
+3. Check: build one app with `CHECK_STATUS_ENABLED=true` on a test project and confirm the report says `passed` (or `failed` with problems), not `unavailable`; the worker log shows `[browsercheck] check unavailable on this builder: <reason>` when it cannot run.
+4. The check launches Chrome with `--no-sandbox` and a proxy address that does not exist, so nothing it loads leaves the machine; keep it on a host where that is acceptable, and allow for one extra Chrome process per concurrent build while the checklist runs.
+
+Until step 2 is done on a box, leave `CHECK_STATUS_ENABLED` and `REQUIREMENT_CHECKS_ENABLED` off there or accept `unavailable` in the stored data.
+
 ## Rollout order
 
 1. Apply the migration (needed only for the stored report).
@@ -122,9 +135,13 @@ Everything below is optional for old app versions: they keep working from `phase
 ## Known gaps
 
 * The stage events and the report cover new builds. Tweaks, forks and the Claude CLI path do not emit them (the CLI path is off by default).
+* While the worker has only said "generating", the poll's percent moves from the stage's percent towards a ceiling below the next stage over about two minutes (and the same on the build stream), so the longest stage does not sit at 10%. It is an estimate of effort, not a time. An older worker, which sends no stage, behaves as before.
 * Progress is held in memory on one API machine. With two machines a poll can land on a machine that never saw the events and falls back to the estimated phase, which is labelled as such.
-* The `db` check only sees writes made through `vibe.db` calls made after the page has loaded and the controls were used; an app that holds a table handle from load time can read as a false fail. Results are data, not a gate.
-* The checklist is keyword based and English only. It will miss asks it does not recognise and cannot judge whether a visual or content ask was met.
+* The `db` check counts writes inside the check's stand-in database, so a table handle taken at load time or a destructured function counts. Writes made while the page loads do not count. Results are data, not a gate.
+* The checklist is keyword based and English only. It will miss asks it does not recognise and cannot judge whether a visual or content ask was met. A clause that says the opposite ("no database", "without sign up", "nothing is saved") is skipped, not checked.
+* The whole checklist pass has a hard limit (the 20 s budget plus 5 s); at the limit the browser process is killed and what is undecided stays `unverified`.
 * Which models in the generation chain accept pictures is not documented in the repo and was not checked over the network. Pictures are sent only to models listed in `DIRECT_VISION_MODELS`, capped at 4 MB, with the type checked from the bytes.
 * The plain note texts and the failure messages are new user-facing English wording and need approval before the flags are turned on.
+* Before the reference-picture flag is turned on: sending a picture to a model provider needs a privacy decision (the picture's embedded metadata is kept) and the 4 MB cap is below many real phone photos; both are open.
+* Before the build-report flag is turned on: the failure reason and the ready notes are held in the memory of one API machine (a second machine or a reload shows the old wording or no note), and the notes do not reach the Android app yet.
 * Web checks: the type check passes; a visual check of the notes line was not done.

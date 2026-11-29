@@ -18,6 +18,8 @@ const KINDS = [
     ['storage', /\bsav(?:e|es|ed|ing)\b|\bpersist\w*|\bremember\w*|\blocal ?storage\b|\bstor(?:e|es|ed)\b/i],
     ['db', /\bdatabase\b|\bshared data\b|\bshared (?:between|across|with)\b|\bsync(?:s|ed)? (?:across|between)\b/i],
 ];
+// A clause that says the opposite ("no database", "without sign up", "nothing is saved", "does not need a form") is not an ask, and is not checked.
+const NEGATION = /\b(?:no|not|without|never|nothing|none|don'?t|doesn'?t|isn'?t|aren'?t|won'?t|can'?t|cannot|shouldn'?t|mustn'?t)\b|n['’]t\b/i;
 const LABEL_QUOTED = /["“‘']([^"”’']{1,30})["”’']\s*button|button\s+(?:labell?ed|called|named|saying|that says)\s+["“‘']?([A-Za-z0-9 ]{1,30})["”’']?/i;
 
 const clip = (s) => String(s).replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT);
@@ -28,7 +30,7 @@ export function extractRequirements({ prompt = '', plan = null } = {}) {
     const seen = new Set();
     const add = (text, source) => {
         const t = clip(text);
-        if (t.length < 3) return;
+        if (t.length < 3 || NEGATION.test(t)) return;
         let kinds = KINDS.filter(([, re]) => re.test(t)).map(([k]) => k);
         if (kinds.includes('db')) kinds = kinds.filter((k) => k !== 'storage'); // "store it in a database" asks for the database, not for saving on the device
         if (!kinds.length && !FEATURE_VERB.test(t)) return;
@@ -40,7 +42,7 @@ export function extractRequirements({ prompt = '', plan = null } = {}) {
             out.push({ id: `r${out.length + 1}`, kind, text: t, source, testable: kind !== 'other', ...(label ? { label } : {}) });
         }
     };
-    for (const clause of String(prompt).split(/[.;!?\n]+|,\s*(?:and\s+)?/)) add(clause, 'prompt');
+    for (const clause of String(prompt).split(/[.;!?\n]+|,\s*(?:and\s+)?|\s+but\s+/)) add(clause, 'prompt');
     for (const f of plan?.features || []) add(f, 'plan');
     return out;
 }
@@ -109,12 +111,8 @@ async function probeStorage(H) {
 async function probeDb(H) {
     const db = window.vibe && window.vibe.db;
     if (!db || typeof db.from !== 'function') return { status: 'fail', detail: 'the app does not use the app database (data stays on this device or is not kept)' };
-    const from = db.from.bind(db);
-    db.from = (n) => {
-        const q = from(n);
-        ['insert', 'update', 'delete'].forEach((m) => { if (typeof q[m] === 'function') { const f = q[m].bind(q); q[m] = (...a) => { window.__vbReq.db += 1; return f(...a); }; } });
-        return q;
-    };
+    // Writes are counted inside the check's stand-in database (lib/vibeFake.js), so a table handle taken when the page loaded counts too.
+    window.__vbReq.db = 0; // writes made while the page loaded are not evidence that using the app saves anything
     H.fill();
     for (const b of H.controls().slice(0, 12)) { b.click(); await H.sleep(80); }
     await H.sleep(200);
@@ -130,7 +128,7 @@ const unverified = (r, reason) => ({ id: r.id, kind: r.kind, text: r.text, sourc
  * Returns [{ id, kind, text, source, status: 'pass' | 'fail' | 'unverified', detail }].
  * opts: chrome, vibe (platform database enabled for this build), verify, packs, timeoutMs (whole budget), puppeteer (injected in tests).
  */
-export async function runRequirementChecks(files, requirements, { chrome = process.env.CHROME_PATH, vibe = false, verify = false, packs = false, timeoutMs = 20000, puppeteer = null } = {}) {
+export async function runRequirementChecks(files, requirements, { chrome = process.env.CHROME_PATH, vibe = false, verify = false, packs = false, timeoutMs = 20000, graceMs = 5000, puppeteer = null } = {}) {
     const results = new Map();
     for (const r of requirements) if (!r.testable) results.set(r.id, unverified(r, 'no automatic check exists for this kind of requirement yet'));
     const todo = requirements.filter((r) => r.testable);
@@ -140,25 +138,50 @@ export async function runRequirementChecks(files, requirements, { chrome = proce
     let pp = puppeteer;
     if (!pp) { try { pp = (await import('puppeteer-core')).default; } catch { return finish('the browser check is not available on this builder'); } }
     const deadline = Date.now() + timeoutMs;
-    let browser;
-    try {
-        const runFiles = filesForRun(files, { vibe, packs, verify });
-        browser = await pp.launch({ executablePath: chrome, headless: true, args: LAUNCH_ARGS });
-        const cache = new Map(); // two asks of the same kind and label share one executed check
-        for (const r of todo) {
-            if (Date.now() > deadline) { results.set(r.id, unverified(r, 'the time budget for checks ran out')); continue; }
-            if (r.kind === 'db' && !vibe) { results.set(r.id, unverified(r, 'the app database is not enabled for this build')); continue; }
-            const key = `${r.kind}|${r.label || ''}`;
-            if (!cache.has(key)) cache.set(key, await runOne(browser, runFiles, r, Math.max(1000, deadline - Date.now())));
-            const v = cache.get(key);
-            results.set(r.id, { id: r.id, kind: r.kind, text: r.text, source: r.source, status: v.status, detail: v.detail });
+    const state = { browser: null, over: false };
+    const work = (async () => {
+        try {
+            const runFiles = filesForRun(files, { vibe, packs, verify });
+            state.browser = await pp.launch({ executablePath: chrome, headless: true, args: LAUNCH_ARGS, timeout: 10000 });
+            if (state.over) return;
+            const cache = new Map(); // two asks of the same kind and label share one executed check
+            for (const r of todo) {
+                if (state.over) return;
+                if (Date.now() > deadline) { results.set(r.id, unverified(r, 'the time budget for checks ran out')); continue; }
+                if (r.kind === 'db' && !vibe) { results.set(r.id, unverified(r, 'the app database is not enabled for this build')); continue; }
+                const key = `${r.kind}|${r.label || ''}`;
+                if (!cache.has(key)) cache.set(key, await runOne(state.browser, runFiles, r, Math.max(1000, deadline - Date.now())));
+                const v = cache.get(key);
+                if (!state.over) results.set(r.id, { id: r.id, kind: r.kind, text: r.text, source: r.source, status: v.status, detail: v.detail });
+            }
+        } catch {
+            // harness trouble: whatever is not decided stays unverified
         }
-    } catch {
-        // harness trouble: whatever is not decided stays unverified
-    } finally {
-        try { await browser?.close(); } catch { /* ignore */ }
+    })();
+    // The whole pass has a hard limit (the budget plus a short grace): the build slot is not held by a page that never answers or a browser that
+    // never starts or closes. At the limit the browser process is killed and whatever is not decided stays unverified.
+    let timer;
+    const hardLimit = new Promise((resolve) => { timer = setTimeout(() => resolve('limit'), Math.max(0, timeoutMs) + graceMs); timer.unref?.(); });
+    const outcome = await Promise.race([work.then(() => 'done'), hardLimit]);
+    clearTimeout(timer);
+    state.over = true;
+    await closeBrowser(state.browser, { force: outcome === 'limit' });
+    return finish(outcome === 'limit' ? 'the check timed out' : 'the check could not be completed');
+}
+
+/** Closes the browser and makes sure its process is gone. At the hard limit (force) the process is killed first and nothing waits for it; otherwise a close that does not return in a few seconds is followed by a kill. Never throws. */
+async function closeBrowser(browser, { force = false } = {}) {
+    if (!browser) return;
+    const kill = () => { try { browser.process?.()?.kill('SIGKILL'); } catch { /* already gone */ } };
+    if (force) {
+        kill();
+        try { Promise.resolve(browser.close()).catch(() => {}); } catch { /* ignore */ }
+        return;
     }
-    return finish('the check could not be completed');
+    let timer;
+    try { await Promise.race([browser.close(), new Promise((r) => { timer = setTimeout(r, 3000); timer.unref?.(); })]); } catch { /* ignore */ }
+    clearTimeout(timer);
+    kill();
 }
 
 async function runOne(browser, runFiles, r, budgetMs) {

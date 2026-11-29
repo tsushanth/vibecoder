@@ -47,7 +47,7 @@ import { logFirstBuildStarted } from '../lib/funnel.js';
 import { recordSignupSource } from '../lib/signupSource.js';
 import { noteProjectCreated } from '../lib/outreachEventsInstance.js';
 import { watchBuild, refuse, insertRefusal, reportRefusal } from '../lib/buildRefusal.js';
-import { realProgressOn, buildReportOn, planUsedOn, sanitizeStage, sanitizeReport, notesFor, withRealStage, recordBuildReport, readBuildReport } from '../lib/buildReport.js';
+import { realProgressOn, buildReportOn, planUsedOn, sanitizeStage, sanitizeReport, notesFor, withRealStage, recordBuildReport, readBuildReport, guardPlan, rampFor, rampPercent } from '../lib/buildReport.js';
 import { isCommitSha } from '../lib/commitId.js';
 
 const router = express.Router();
@@ -222,7 +222,7 @@ function progressStart(projectId) {
     buildProgress.set(projectId, { startedAt: Date.now(), phase: null, detail: null, percent: 0, events: [], updatedAt: Date.now() });
 }
 
-function progressRecord(projectId, { phase, message, detail, percent, stage, reason }) {
+function progressRecord(projectId, { phase, message, detail, percent, stage, reason, ramp }) {
     let entry = buildProgress.get(projectId);
     if (!entry) {
         entry = { startedAt: Date.now(), phase: null, detail: null, percent: 0, events: [], updatedAt: Date.now() };
@@ -234,6 +234,7 @@ function progressRecord(projectId, { phase, message, detail, percent, stage, rea
     entry.percent = Math.max(entry.percent, pct); // never go backwards (worker may re-enter 'fix')
     entry.updatedAt = Date.now();
     if (stage) { entry.stage = stage; if (reason) entry.reason = reason; } // only set when REAL_PROGRESS_ENABLED let a checked stage through (see the progress route)
+    if (ramp) entry.ramp = { ...ramp, since: entry.updatedAt }; // set for any event that carries a valid stage, flag or not: it only changes the percent between events (rampPercent)
     entry.events.push({ ts: new Date().toISOString(), phase: entry.phase, message: String(message || entry.detail || '').slice(0, 200) });
     if (entry.events.length > PROGRESS_MAX_EVENTS) entry.events.splice(0, entry.events.length - PROGRESS_MAX_EVENTS);
 }
@@ -255,7 +256,8 @@ function baseProgressPayload({ status, createdAt, entry, now = Date.now() }) {
         return { success: true, status: 'ready', phase: 'ready', detail: 'Your app is ready', percent: 100, startedAt, events: entry?.events || [] };
     }
     if (entry && entry.phase) {
-        return { success: true, status: 'building', phase: entry.phase, detail: entry.detail || '', percent: Math.min(entry.percent, 99), startedAt, events: entry.events };
+        const ramped = entry.ramp ? rampPercent(entry.ramp, now - entry.ramp.since) : 0; // 0 unless the worker reported a stage: older workers' events behave exactly as before
+        return { success: true, status: 'building', phase: entry.phase, detail: entry.detail || '', percent: Math.min(Math.max(entry.percent, ramped), 99), startedAt, events: entry.events };
     }
     const elapsed = Math.max(0, (now - startedMs) / 1000);
     let cur = DERIVED_PHASES[0];
@@ -802,8 +804,10 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         }
         // The plan the creator reviewed goes to the worker only with PLAN_USED_ENABLED; without it the body is exactly as before.
         if (planUsedOn()) {
-            const reviewed = normalizePlan(req.body.plan);
-            if (reviewed) workerBody.plan = normalizePlan({ summary: redactForLog(reviewed.summary), features: reviewed.features.map((f) => redactForLog(f)), style: redactForLog(reviewed.style) });
+            // Untrusted text: the same guards as the prompt (pasted code, links, credentials), no line breaks. An item that trips one drops the plan, never the build.
+            const { plan: reviewed, dropped } = guardPlan(req.body.plan, { prompt });
+            if (reviewed) workerBody.plan = reviewed;
+            else if (dropped) console.warn(`[generate] reviewed plan not used: an item was refused (${dropped})`);
         }
 
         genPhase = 'dispatch';
@@ -1868,8 +1872,9 @@ router.post('/:id/progress', (req, res) => {
     if (!WORKER_SECRET || secret !== WORKER_SECRET) return res.status(401).json({ error: 'Unauthorized' });
     if (!id || id === 'null' || id === 'undefined') return res.status(400).json({ error: 'Missing id' });
     const { phase, message, detail, percent } = req.body || {};
-    const st = realProgressOn() ? sanitizeStage(req.body) : null; // new fields are dropped unless the flag is on
-    progressRecord(id, { phase, message, detail, percent, ...(st ? { stage: st.stage, reason: st.reason } : {}) });
+    const st = sanitizeStage(req.body);
+    // The stage and reason are kept only with REAL_PROGRESS_ENABLED. A valid stage also lets the percent move between events (an older worker sends none).
+    progressRecord(id, { phase, message, detail, percent, ...(st && realProgressOn() ? { stage: st.stage, reason: st.reason } : {}), ...(st ? { ramp: rampFor(st.stage) } : {}) });
     res.json({ success: true });
 });
 

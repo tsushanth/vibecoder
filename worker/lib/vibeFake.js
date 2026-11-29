@@ -85,6 +85,7 @@ export function installFake(w) {
                 },
                 insert: function (rowOrRows) {
                     return q(function () {
+                        if (w.__vbReq) w.__vbReq.db += 1; // only the requirement checklist defines __vbReq; the ordinary check does not
                         var list = Array.isArray(rowOrRows) ? rowOrRows : [rowOrRows];
                         if (!list.length || list.length > 50) throw fail('insert: pass one row object or an array of 1 to 50 rows', 0, 'bad_request');
                         list.forEach(checkSet);
@@ -100,6 +101,7 @@ export function installFake(w) {
                 },
                 update: function (set, where) {
                     return q(function () {
+                        if (w.__vbReq) w.__vbReq.db += 1; // only the requirement checklist defines __vbReq; the ordinary check does not
                         checkSet(set);
                         if (!Object.keys(set).length) throw fail('update: set must not be empty', 0, 'bad_request');
                         var w2 = checkWhere(where, true);
@@ -110,6 +112,7 @@ export function installFake(w) {
                 },
                 delete: function (where) {
                     return q(function () {
+                        if (w.__vbReq) w.__vbReq.db += 1; // only the requirement checklist defines __vbReq; the ordinary check does not
                         var w3 = checkWhere(where, true);
                         var gone = [];
                         for (var i = rows.length - 1; i >= 0; i--) if (match(rows[i], w3)) gone.push({ id: rows.splice(i, 1)[0].id });

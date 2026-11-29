@@ -7,6 +7,7 @@ import { runtimeCheck, runtimeProblems, fullChecks } from '../../lib/browserchec
 import { extractRequirements, runRequirementChecks } from '../../lib/requirements.js';
 
 const CHROME = process.env.CHROME_PATH || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
+delete process.env.CHROME_PATH; // these tests choose their browser explicitly; a developer's shell setting must not change them
 let hasPuppeteer = true;
 try { await import('puppeteer-core'); } catch { hasPuppeteer = false; }
 const real = (n, f) => test(n, { skip: CHROME && hasPuppeteer ? false : 'needs Chrome and puppeteer-core installed' }, f);
@@ -14,15 +15,15 @@ const real = (n, f) => test(n, { skip: CHROME && hasPuppeteer ? false : 'needs C
 const page = (body, head = '') => `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>t</title>${head}</head><body>${body}<!--${'x'.repeat(200)}--></body></html>`;
 
 // ---- browser check status
-test('runtimeCheck: no browser configured is reported as skipped, and runtimeProblems still returns no problems (fails open, unchanged)', async () => {
+test('runtimeCheck: no browser configured is reported as unavailable, and runtimeProblems still returns no problems (fails open, unchanged)', async () => {
     const files = { 'index.html': page('<p>hi</p>') };
-    assert.deepEqual(await runtimeCheck(files, { chrome: undefined }), { problems: [], status: 'skipped', reason: 'no_browser_configured' });
+    assert.deepEqual(await runtimeCheck(files, { chrome: undefined }), { problems: [], status: 'unavailable', reason: 'no_browser_configured' });
     assert.deepEqual(await runtimeProblems(files, { chrome: undefined }), []);
 });
 
-test('runtimeCheck: a browser that will not start is skipped with its own reason', async () => {
+test('runtimeCheck: a browser that will not start is unavailable with its own reason', async () => {
     const r = await runtimeCheck({ 'index.html': page('<p>hi</p>') }, { chrome: '/nonexistent/chrome-binary' });
-    assert.equal(r.status, 'skipped'); assert.equal(r.reason, hasPuppeteer ? 'browser_launch_failed' : 'browser_library_missing'); assert.deepEqual(r.problems, []);
+    assert.equal(r.status, 'unavailable'); assert.equal(r.reason, hasPuppeteer ? 'browser_launch_failed' : 'browser_library_missing'); assert.deepEqual(r.problems, []);
 });
 
 real('runtimeCheck: a clean app is passed, a throwing app is failed with its problem, a check that runs out of time is skipped as a timeout', async () => {
@@ -39,7 +40,7 @@ test('fullChecks: the verdict and the returned object are unchanged unless repor
     const plain = await fullChecks(files, { chrome: undefined });
     assert.deepEqual(plain, { ok: true, hasApp: true, problems: [] });
     const withStatus = await fullChecks(files, { chrome: undefined, reportRuntime: true });
-    assert.deepEqual(withStatus, { ok: true, hasApp: true, problems: [], runtime: { status: 'skipped', reason: 'no_browser_configured' } });
+    assert.deepEqual(withStatus, { ok: true, hasApp: true, problems: [], runtime: { status: 'unavailable', reason: 'no_browser_configured' } });
     const staticFail = await fullChecks({ 'index.html': 'tiny' }, { reportRuntime: true });
     assert.equal(staticFail.ok, false); assert.equal('runtime' in staticFail, false); // the browser never ran, so nothing is claimed about it
 });

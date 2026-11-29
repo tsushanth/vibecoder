@@ -2,6 +2,8 @@
 // real reason), whether the browser check ran, whether a reference picture was used, whether a reviewed plan was used, and the
 // per-requirement check results. Every part is behind its own flag and every flag is OFF unless the variable is exactly "true".
 // With all flags off nothing in this file is called on the build path, so builds are exactly as before.
+import { looksLikePastedCode } from './promptGuard.js';
+import { scrubSecrets } from './scrub.js';
 
 export const FLAG_NAMES = Object.freeze({
     stages: 'BUILD_STAGES_ENABLED',
@@ -28,6 +30,19 @@ const STAGE_INFO = {
     ready: { phase: 'package', percent: 95, message: 'Your app is ready' },
     failed: { phase: 'failed', percent: 0, message: 'The build did not finish' },
 };
+
+// Between two stage events the percent keeps moving (a model call takes a minute or two, and a bar that sits at 10% that long reads as stuck):
+// from the stage's own percent towards a ceiling that stays below the next stage, over the time the stage usually takes. Only an estimate of
+// effort, never shown as a time. The backend keeps the same table (backend/lib/buildReport.js RAMPS).
+const RAMPS = { generating: { to: 65, seconds: 120 }, checking: { to: 78, seconds: 30 }, repairing: { to: 93, seconds: 60 } };
+/** The percent `elapsedMs` into a stage, or null for a stage that has no ramp. */
+export function stagePercentAt(stage, elapsedMs) {
+    const ramp = RAMPS[stage];
+    if (!ramp) return null;
+    const from = STAGE_INFO[stage].percent;
+    const f = Math.max(0, Math.min(1, (Number(elapsedMs) || 0) / (ramp.seconds * 1000)));
+    return Math.round(from + (ramp.to - from) * f);
+}
 
 /** One progress event for the backend / client: { stage, phase, message, detail, percent, reason? }. */
 export function stageEvent(stage, { reason = null, detail = '' } = {}) {
@@ -110,6 +125,52 @@ export function normalizePlan(raw) {
     return { summary, features, style: style || 'Clean, modern, mobile-friendly' };
 }
 
+// The plan is client-supplied text, so each item gets what the build prompt gets: the pasted-code check, the link check and the credential
+// check. An item that trips any of them drops the whole plan (the build goes on without it). Line breaks and a rules-looking header are
+// removed, so an item cannot start a line of its own in the request. Same function, same limits as backend/lib/buildReport.js guardPlan.
+const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g;
+const RULES_HEADER = /\b(?:important\s+)?(?:rules?|instructions?|system(?:\s+prompt)?|assistant|developer)\s*:/gi;
+const LOOSE_CREDENTIAL = /\b(?:api[ _-]?key|secret|token|password|passwd)\b\s*(?:is\b|[:=])\s*(?!\[)\S{6,}/i;
+const PLACEHOLDER = /\[SECRET:([A-Za-z0-9_]{1,64})\]/g;
+const MAX_ITEM_SCAN = 2000; // each item is checked up to here, then clipped for use
+const MAX_ITEMS_SCAN = 50;
+
+const placeholderNames = (text) => new Set([...String(text ?? '').matchAll(PLACEHOLDER)].map((m) => m[1]));
+const oneLine = (v) => (typeof v === 'string' ? v.slice(0, MAX_ITEM_SCAN).replace(CONTROL_CHARS, ' ').replace(/\s+/g, ' ').trim() : '');
+const withoutHeader = (t, n) => t.replace(RULES_HEADER, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+
+function whyNotOk(text, allowed) {
+    if (looksLikePastedCode(text)) return 'code';
+    if (/https?:\/\/\S+/i.test(text)) return 'url';
+    const rest = text.replace(PLACEHOLDER, (m, name) => (allowed.has(name) ? ' ' : m)); // a placeholder the creator's own prompt holds is only a name
+    if (scrubSecrets(rest).count > 0 || LOOSE_CREDENTIAL.test(rest) || /\[SECRET:/i.test(rest)) return 'secret';
+    return null;
+}
+
+/**
+ * { plan, dropped }: the plan to give the builder, or plan null with `dropped` ('code' | 'url' | 'secret') when an item was refused, or null when
+ * there is simply nothing usable. `prompt` is the build prompt: a [SECRET:NAME] placeholder is accepted only if the prompt holds it too.
+ */
+export function guardPlan(raw, { prompt = '' } = {}) {
+    if (!raw || typeof raw !== 'object') return { plan: null, dropped: null };
+    const allowed = placeholderNames(prompt);
+    const summary = oneLine(raw.summary);
+    const style = oneLine(raw.style);
+    const features = Array.isArray(raw.features) ? raw.features.slice(0, MAX_ITEMS_SCAN).map(oneLine).filter(Boolean).slice(0, 8) : [];
+    for (const t of [summary, style, ...features]) {
+        const why = whyNotOk(t, allowed);
+        if (why) return { plan: null, dropped: why };
+    }
+    const plan = normalizePlan({ summary: withoutHeader(summary, 400), style: withoutHeader(style, 200), features: features.map((f) => withoutHeader(f, 120)).filter(Boolean) });
+    return { plan, dropped: null };
+}
+
+/** The plan a build should use: only for a new app, only with the flag on. Same result shape as guardPlan. */
+export function preparePlan(raw, { enabled = false, kind = 'generate', prompt = '' } = {}) {
+    if (!enabled || kind !== 'generate') return { plan: null, dropped: null };
+    return guardPlan(raw, { prompt });
+}
+
 // ---- reference picture
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // what is sent to a model; a phone photo is usually larger, and the model does not need the full size
 
@@ -145,16 +206,35 @@ const cleanCode = (v) => (typeof v === 'string' && REASON_RE.test(v) ? v : null)
 
 /**
  * The report sent with a finished build: { v:1, check?, image?, plan?, requirements? }. null when there is nothing to say.
- *   runtime: { status, reason } from the browser check (flag checkStatus)
+ *   runtime: { status, reason } from the browser check (flag checkStatus). status: passed | failed | skipped (ran, could not finish for this app) |
+ *            unavailable (this builder has no usable browser: a state of the builder, not a result for the app)
  *   imageInfo: { provided, used, reason } (flag referenceImage)
  *   planUsed: number of plan items given to the builder (flag planUsed)
  *   requirements: results from requirements.js (flag requirementChecks)
  */
 export function assembleReport({ runtime = null, imageInfo = null, planUsed = 0, requirements = null } = {}) {
     const r = { v: 1 };
-    if (runtime && ['passed', 'failed', 'skipped'].includes(runtime.status)) r.check = { status: runtime.status, reason: cleanCode(runtime.reason) };
+    if (runtime && ['passed', 'failed', 'skipped', 'unavailable'].includes(runtime.status)) r.check = { status: runtime.status, reason: cleanCode(runtime.reason) };
     if (imageInfo?.provided) r.image = { used: !!imageInfo.used, reason: imageInfo.used ? null : cleanCode(imageInfo.reason) };
     if (planUsed > 0) r.plan = { used: true, items: Math.min(planUsed, 8) };
     if (Array.isArray(requirements) && requirements.length) r.requirements = requirements;
     return Object.keys(r).length > 1 ? r : null;
+}
+
+/**
+ * Builds the report that goes with a finished build (null when no report flag is on or there is nothing to say). The requirement checklist runs
+ * for a new app only, never for an edit; `extract` and `run` are requirements.js extractRequirements / runRequirementChecks, passed in.
+ * A browser that is unavailable on this builder is logged here (once per build) so the operator sees it instead of the creator.
+ */
+export async function finishReport({ flags, kind, prompt, usePlan = null, files, runtime = null, imageInfo = null, imageUsed = false, extract, run, checkOpts = {}, log = console.warn }) {
+    if (!(flags.checkStatus || flags.planUsed || flags.referenceImage || flags.requirementChecks)) return null;
+    if (flags.checkStatus && runtime?.status === 'unavailable') log(`[browsercheck] check unavailable on this builder: ${String(runtime.reason || 'unknown').replace(/[^a-z0-9_]/gi, '').slice(0, 40)}`);
+    let requirements = null;
+    if (flags.requirementChecks && kind === 'generate') {
+        try {
+            const reqs = extract({ prompt, plan: usePlan });
+            if (reqs.length) requirements = await run(files, reqs, checkOpts);
+        } catch { requirements = null; } // data only: never affects delivery
+    }
+    return assembleReport({ runtime: flags.checkStatus ? runtime : null, imageInfo: imageInfo ? { ...imageInfo, used: !!imageUsed } : null, planUsed: usePlan ? usePlan.features.length : 0, requirements });
 }

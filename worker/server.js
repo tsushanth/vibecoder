@@ -33,7 +33,7 @@ import { deleteAppRepo } from './lib/githubRepo.js';
 import { deliverCallback } from './lib/callback.js';
 import { registerGameRoutes } from './lib/gameRoutes.js';
 import { createSlotTracker } from './lib/slots.js';
-import { readFlags, makeStageReporter, makeProgressPoster, progressUrlFor, failureReason, normalizePlan, prepareImage, visionModelSet, assembleReport } from './lib/buildreport.js';
+import { readFlags, makeStageReporter, makeProgressPoster, progressUrlFor, failureReason, preparePlan, prepareImage, visionModelSet, finishReport, stageEvent, stagePercentAt } from './lib/buildreport.js';
 import { extractRequirements, runRequirementChecks } from './lib/requirements.js';
 
 const app = express();
@@ -102,11 +102,9 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     // credentials pasted into a prompt must never reach a model provider or be copied into the app
     const { text: safePrompt, count: scrubbed } = scrubSecrets(prompt);
     // Optional extras, each behind its flag (all absent by default): the plan the creator reviewed, a reference picture, what the browser check did.
-    let usePlan = null;
-    if (FLAGS.planUsed && kind === 'generate') {
-        const p = normalizePlan(plan);
-        if (p) usePlan = normalizePlan({ summary: scrubSecrets(p.summary).text, features: p.features.map((f) => scrubSecrets(f).text), style: scrubSecrets(p.style).text });
-    }
+    // The reviewed plan gets the same guards as the prompt (pasted code, links, credentials; no line breaks); an item that trips one drops the plan, not the build.
+    const { plan: usePlan, dropped: planDropped } = preparePlan(plan, { enabled: FLAGS.planUsed, kind, prompt: safePrompt });
+    if (planDropped) console.warn(`[plan] not used: an item was refused (${planDropped})`);
     let image = null;
     let imageInfo = null;
     if (FLAGS.referenceImage && referenceImage && kind === 'generate') {
@@ -117,18 +115,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     const r = await generateApp({ prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON }), PACK_ON), check: (files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, ...(FLAGS.checkStatus ? { reportRuntime: true } : {}) }), scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10), ...(onEvent ? { onEvent } : {}), ...(usePlan ? { plan: usePlan } : {}), ...(image ? { image, visionModels: VISION_MODELS } : {}) });
     if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed };
     writeFiles(projectDir, injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null }), { hooks: PACK_HOOKS, enabled: PACK_ON }));
-    let report = null;
-    if (FLAGS.checkStatus || FLAGS.planUsed || FLAGS.referenceImage || FLAGS.requirementChecks) {
-        if (imageInfo) imageInfo.used = !!r.imageUsed;
-        let requirements = null;
-        if (FLAGS.requirementChecks && kind === 'generate') {
-            try {
-                const reqs = extractRequirements({ prompt: safePrompt, plan: usePlan });
-                if (reqs.length) requirements = await runRequirementChecks(r.files, reqs, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON });
-            } catch { requirements = null; } // data only: never affects delivery
-        }
-        report = assembleReport({ runtime: FLAGS.checkStatus ? r.runtime : null, imageInfo, planUsed: usePlan ? usePlan.features.length : 0, requirements });
-    }
+    const report = await finishReport({ flags: FLAGS, kind, prompt: safePrompt, usePlan, files: r.files, runtime: r.runtime, imageInfo, imageUsed: r.imageUsed, extract: extractRequirements, run: runRequirementChecks, checkOpts: { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON } });
     return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, ...(report ? { report } : {}) };
 }
 
@@ -569,10 +556,23 @@ app.post('/generate', authMiddleware, async (req, res) => {
 
     // Real stage events (flag BUILD_STAGES_ENABLED): sent to the backend's progress route (callback builds) or onto the build stream.
     const progressPoster = FLAGS.stages && callbackUrl && !isSSE ? makeProgressPoster({ url: progressUrlFor(callbackUrl), secret: callbackSecret }) : null;
+    // On the build stream the percent keeps moving between stage events (a model call takes a minute or two); on a callback build the backend does the same from the stage it was told.
+    let rampStage = null; let rampSince = 0; let sentMax = 0; let rampTimer = null; // sentMax: the bar never goes backwards on the stream (a second builder starts again at the first stage)
+    const writeStatus = (ev) => { sentMax = Math.max(sentMax, ev.percent); res.write(`data: ${JSON.stringify({ type: 'status', ...ev, progressPercent: sentMax, progressEndPct: 95 })}\n\n`); };
+    if (FLAGS.stages && isSSE) {
+        const speed = Number(process.env.STAGE_RAMP_SPEED) > 0 ? Number(process.env.STAGE_RAMP_SPEED) : 1; // tests only: run the clock faster
+        rampTimer = setInterval(() => {
+            const pct = stagePercentAt(rampStage, (Date.now() - rampSince) * speed);
+            if (pct === null || pct <= sentMax) return; // only when the bar actually moves
+            try { writeStatus({ ...stageEvent(rampStage), percent: pct }); } catch { /* the client went away */ }
+        }, parseInt(process.env.STAGE_TICK_MS || '5000', 10));
+        rampTimer.unref?.();
+        res.on('close', () => clearInterval(rampTimer));
+    }
     const stages = makeStageReporter({
         enabled: FLAGS.stages,
         send: (ev) => {
-            if (isSSE) res.write(`data: ${JSON.stringify({ type: 'status', ...ev, progressPercent: ev.percent, progressEndPct: 95 })}\n\n`);
+            if (isSSE) { rampStage = ev.stage; rampSince = Date.now(); writeStatus(ev); }
             else return progressPoster?.post(ev);
         },
     });
