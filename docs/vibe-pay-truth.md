@@ -33,7 +33,7 @@ No defect was found in the signature verification (tolerance, `v0`/`v1`, rolled 
 
 ### What `confirm` answers (flag on)
 
-`confirm` always asks Stripe (`GET /v1/checkout/sessions/<id>?expand[]=payment_intent.latest_charge&expand[]=subscription`) with the creator's key, then answers from Stripe's current fields, cached per session for `PAY_STATE_CACHE_MS` (30 s) so a page that asks on every load does not call Stripe each time:
+`confirm` always asks Stripe (`GET /v1/checkout/sessions/<id>?expand[]=payment_intent.latest_charge&expand[]=subscription`) with the creator's key, then answers from Stripe's current fields, cached per session for `PAY_STATE_CACHE_MS` (30 s, and never longer: a larger setting is lowered to 30 s) so a page that asks on every load does not call Stripe each time:
 
 | Stripe says | Answer |
 |---|---|
@@ -52,7 +52,7 @@ A restricted key needs read on Checkout Sessions, PaymentIntents, Charges and Su
 
 ### Budgets (flag on)
 
-`confirm`: 120 per client per hour and 1200 per app per hour; Stripe lookups for a session this app issued (marked at checkout) or already holds an order for: 60 per session and 600 per app per hour; for any other well-formed id: 5 per client per hour and 20 per app per hour (so random ids cannot use up the budget a real buyer needs; a malformed id costs nothing). A client is the whole IPv4 address or the /64 of an IPv6 one. The SDK polls every 1.5 s for up to 15 s (60 s at most) and stops at once on any state except `pending`.
+`confirm`: 120 per client per hour for every well-formed id; then the app's counter depends on the id: 1200 per app per hour for a session this app issued or already holds an order for, and a separate 300 per app per hour for any other well-formed id, so ids nobody issued never use up the budget a real buyer needs. Stripe lookups for a session this app issued (marked at checkout) or already holds an order for: 60 per session and 600 per app per hour; for any other well-formed id: 5 per client per hour and 20 per app per hour (so random ids cannot use up the budget a real buyer needs; a malformed id costs nothing). A client is the whole IPv4 address or the /64 of an IPv6 one. The SDK polls every 1.5 s for up to 15 s (60 s at most) and stops at once on any state except `pending`.
 
 Findings that are real but **not fixed** here:
 
@@ -68,7 +68,7 @@ Findings that are real but **not fixed** here:
 | Where | Flag | Effect |
 |---|---|---|
 | proxy (Fly) | `PAY_VERIFY_ENABLED=true` | `POST /<app>/pay/confirm`; stale-token refusal on checkout; mode-aware `orders()`; IPv6 /64 bucketing of the pay limits |
-| proxy | `PAY_STATE_CACHE_MS` | how long `confirm` reuses Stripe's answer (default 30000, 0 to 300000) |
+| proxy | `PAY_STATE_CACHE_MS` | how long `confirm` reuses Stripe's answer (default 30000; 0 turns the cache off; any larger value is lowered to 30000) |
 | worker | `PAY_HONEST_ENABLED=true` | rules, SDK `vibe.pay.confirm`, static checks (needs `VIBE_PROXY_ENABLED=true`; turn the proxy flag on first) |
 | worker | `PAY_HONEST_REPORT_ONLY=true` | with the flag above: rules on, checks run, findings only logged (`pay_honest_report`), never sent to the fix pass |
 

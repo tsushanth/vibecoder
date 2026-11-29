@@ -6,7 +6,8 @@ import { CONFIRM_EXPAND, buildCheckoutForm, createCheckoutSession, isSessionId, 
 
 export const SECRET_KEY_NAME = 'STRIPE_SECRET_KEY';
 export const WEBHOOK_SECRET_NAME = 'STRIPE_WEBHOOK_SECRET';
-export const DEFAULT_LIMITS = { checkoutPerAppPerHour: 60, checkoutPerAppPerDay: 500, checkoutPerIpPerHour: 10, webhookPerIpPerMin: 120, confirmPerIpPerHour: 120, confirmPerAppPerHour: 1200, stripeLookupsPerSessionPerHour: 60, stripeLookupsPerAppPerHour: 600, unissuedLookupsPerAppPerHour: 20, unissuedLookupsPerIpPerHour: 5, stateCacheMs: 30_000 };
+export const DEFAULT_LIMITS = { checkoutPerAppPerHour: 60, checkoutPerAppPerDay: 500, checkoutPerIpPerHour: 10, webhookPerIpPerMin: 120, confirmPerIpPerHour: 120, confirmPerAppPerHour: 1200, stripeLookupsPerSessionPerHour: 60, stripeLookupsPerAppPerHour: 600, unissuedLookupsPerAppPerHour: 20, unissuedLookupsPerIpPerHour: 5, unissuedConfirmsPerAppPerHour: 300, stateCacheMs: 30_000 };
+export const MAX_STATE_CACHE_MS = 30_000; // a refund must show within this long, so no setting may keep an answer longer
 const PATH = /^\/[A-Za-z0-9._~\-/]*$/;
 const GATE_STATUS = { app_disabled: 403, limiter_unavailable: 503, bad_request: 400 };
 const STRIPE_STATUS = { stripe_key_invalid: 502, stripe_rate_limited: 503, stripe_rejected: 502, stripe_unavailable: 502, stripe_timeout: 504, stripe_bad_response: 502 };
@@ -48,6 +49,7 @@ const safePath = (p) => typeof p === 'string' && p.length <= 200 && PATH.test(p)
 // still makes the purchase anonymous. On, confirm() exists and a bearer that does not verify is refused instead of silently dropped.
 export function createPayService({ secretStore, limiter, limiterStore, orderStore, auth, fetchImpl, baseDomain, now = () => Date.now(), limits = {}, verify = false }) {
     const lim = { ...DEFAULT_LIMITS, ...limits };
+    lim.stateCacheMs = Math.max(0, Math.min(Number(lim.stateCacheMs) || 0, MAX_STATE_CACHE_MS));
     const stateCache = new Map(); // confirm: the last answer per session for a few seconds, so a page that asks on every load does not call Stripe each time
 
     /** 'none' (no bearer, or nothing to check it with), 'ok', 'invalid' (the token does not verify), 'error' (could not be checked). */
@@ -155,9 +157,19 @@ export function createPayService({ secretStore, limiter, limiterStore, orderStor
             if (!isSessionId(sessionId)) return err(400, 'bad_session'); // malformed ids spend nothing
             const hour = Math.floor(now() / 3_600_000), untilHour = 3600 - (Math.floor(now() / 1000) % 3600), ipb = ipBucket(ip);
             const over = (error) => err(429, error, { 'retry-after': String(untilHour) });
+            // The counters are split by what the id is, so that ids nobody issued can never use up what a real buyer needs:
+            //   every well-formed id: this client's counter (an IPv4 address, or an IPv6 /64)
+            //   an id this app issued, or one we already hold an order for: the app's confirm counter
+            //   any other well-formed id: its own, smaller, app counter (and, further down, its own Stripe lookup budgets)
+            let found, issued;
             try {
                 if ((await limiterStore.incr(`payconfip:${appId}:${ipb}:${hour}`, 7200)) > lim.confirmPerIpPerHour) return over('pay_rate_limited_ip');
-                if ((await limiterStore.incr(`payconf:${appId}:${hour}`, 7200)) > lim.confirmPerAppPerHour) return over('pay_rate_limited_hour');
+            } catch { return err(503, 'limiter_unavailable'); }
+            try { found = await orderStore.getBySession({ appId, sessionId }); } catch { return err(500, 'internal'); }
+            try {
+                issued = !!found || (await limiterStore.get(`payiss:${appId}:${sessionId}`)) > 0;
+                if (issued) { if ((await limiterStore.incr(`payconf:${appId}:${hour}`, 7200)) > lim.confirmPerAppPerHour) return over('pay_rate_limited_hour'); }
+                else if ((await limiterStore.incr(`payconfx:${appId}:${hour}`, 7200)) > lim.unissuedConfirmsPerAppPerHour) return over('pay_rate_limited_hour');
             } catch { return err(503, 'limiter_unavailable'); }
             const who = await resolveBearer(appId, bearer);
             if (who.state === 'error') return err(503, 'unavailable');
@@ -167,8 +179,6 @@ export function createPayService({ secretStore, limiter, limiterStore, orderStor
             const authorize = (ref) => (ref && (!user || user.id !== ref) ? err(user ? 403 : 401, user ? 'forbidden' : 'unauthorized') : null);
             const done = (order, st) => authorize(order.clientReferenceId) || { status: 200, body: st.paid ? shape(order, st) : { paid: false, state: st.state } };
 
-            let found;
-            try { found = await orderStore.getBySession({ appId, sessionId }); } catch { return err(500, 'internal'); }
             if (found) { const denied = authorize(found.clientReferenceId); if (denied) return denied; }
 
             const cacheKey = `${appId}:${sessionId}`, hit = stateCache.get(cacheKey);
@@ -183,8 +193,6 @@ export function createPayService({ secretStore, limiter, limiterStore, orderStor
             // Stripe lookups: ids this app issued (marked at checkout) or that we already hold an order for get the normal budget; any other
             // well-formed id gets a very small one, so random ids cannot use up what a real buyer needs.
             try {
-                let issued = !!found;
-                if (!issued) issued = (await limiterStore.get(`payiss:${appId}:${sessionId}`)) > 0;
                 if (issued) {
                     if ((await limiterStore.incr(`paylook:${appId}:${sessionId}:${hour}`, 7200)) > lim.stripeLookupsPerSessionPerHour) return over('pay_rate_limited_session');
                     if ((await limiterStore.incr(`paylooka:${appId}:${hour}`, 7200)) > lim.stripeLookupsPerAppPerHour) return over('pay_rate_limited_hour');
