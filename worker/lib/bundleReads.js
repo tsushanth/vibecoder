@@ -27,6 +27,21 @@ export function createReadLimiter({ max = 2, maxQueue = 4, waitMs = 8000 } = {})
             });
         },
         stats: () => ({ active, queued: queue.length }),
+        limits: { max, maxQueue, waitMs },
+    };
+}
+
+/**
+ * Two separate lanes so the public code view can never use up the capacity the creator-facing route needs:
+ *  - current:  /bundle/:repoName (publish, app export, GET project, schema plan, GitHub export). Sized generously so that, as
+ *              before the code view existed, a realistic number of simultaneous callers wait their turn instead of being refused.
+ *              Callers give up after 60 s, so the wait stays under that.
+ *  - codeView: /bundle-at/:repoName/:sha (read-only code view and ZIP download): one at a time, a short queue, then 'come back'.
+ */
+export function createBundleLanes() {
+    return {
+        current: createReadLimiter({ max: 2, maxQueue: 40, waitMs: 50000 }),
+        codeView: createReadLimiter({ max: 1, maxQueue: 2, waitMs: 8000 }),
     };
 }
 
@@ -78,3 +93,4 @@ export function createBundleHandler({ mode, gitOps, zipFolder, limiter, hasToken
         }
     };
 }
+

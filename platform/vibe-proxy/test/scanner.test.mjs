@@ -95,6 +95,33 @@ const ADVERSARIAL = {
     'fetch quotes': rep('fetch("', Math.ceil(MB / 7)),
     'many lines': rep('fetch(a)\n', Math.ceil(MB / 9)),
     'many request findings': rep('fetch("https://a.example/x");', Math.ceil(MB / 27)),
+    // the repeat counts are not capped (so padding cannot hide a call): these shapes must still be linear
+    'fetch then 1 MB of whitespace then a paren': `fetch${' '.repeat(MB)}(`,
+    'fetch( then 1 MB of whitespace': `fetch(${' \t\n'.repeat(MB / 3 | 0)}`,
+    'new then 1 MB of whitespace': `new${' '.repeat(MB)}`,
+    'new then 1 MB of whitespace then WebSocket': `new${' '.repeat(MB)}WebSocket`,
+    'repeated new with spaces': rep('new      ', Math.ceil(MB / 9)),
+    'repeated new WebSocket with spaces': rep('new WebSocket      ', Math.ceil(MB / 19)),
+    '.open( then 1 MB of whitespace': `.open(${' '.repeat(MB)}`,
+    '.open("GET" then 1 MB of whitespace': `.open("GET"${' '.repeat(MB)},`,
+    'repeated .open("GET" with spaces': rep('.open("GET"     ', Math.ceil(MB / 16)),
+    'letters after .open("': `.open("${'a'.repeat(MB)}`,
+    'keyword then 1 MB of whitespace': `token${' '.repeat(MB)}=`,
+    'keyword = then 1 MB of whitespace': `token =${' '.repeat(MB)}"`,
+    'repeated keyword with spaces': rep('token     ', Math.ceil(MB / 10)),
+    'repeated keyword assignment': rep('token = "short"; ', Math.ceil(MB / 16)),
+    'script then 1 MB of whitespace': `<script${' '.repeat(MB)}src="//x.example/a.js">`,
+    'script src then 1 MB of whitespace': `<script src${' '.repeat(MB)}`,
+    'repeated script src with spaces': rep('<script src      ', Math.ceil(MB / 17)),
+    'repeated src inside one tag': `<script ${rep(' src   ', Math.ceil(MB / 6))}`,
+    'fetch with alternating quote types': rep('fetch("a);fetch(\'b);fetch(`c);', Math.ceil(MB / 28)),
+    'one 1 MB string literal': `fetch("${'a'.repeat(MB)}")`,
+    'one 1 MB string literal with escapes': `fetch("${'\\"'.repeat(MB / 2 | 0)}")`,
+    // the shape that took 64 s without the run-length guard: a keyword repeated in one word, then an assignment and a long run
+    'token x 20000 then =" and letters': `${rep('token', 20000)}="${'a'.repeat(900_000)}`,
+    'secret x 20000 then : and spaces': `${rep('secret', 20000)} : "${' '.repeat(900_000)}`,
+    'jwt-like chain': rep('eyJabcdefghijk.', Math.ceil(MB / 15)),
+    'dots': rep('a.', Math.ceil(MB / 2)),
 };
 for (const [name, text] of Object.entries(ADVERSARIAL)) {
     test(`runs in linear time on 1 MB: ${name}`, () => {
@@ -132,4 +159,17 @@ test('key-like names are found wherever the keyword sits in the identifier, incl
     const v = 'q8Zr2LmPv9Xc4Tb7Nw1Ed6Hy3';
     for (const line of [`myTokenValue123 = "${v}"`, `x_token_api-key: "${v}"`, `const secretStuff_${'a'.repeat(100)}='${v}'`, `"auth_token":"${v}"`, `{ password : \`${v}\` }`]) assert.deepEqual(problems(page(line)), ['hardcoded_secret'], line);
     for (const line of [`myTokenValue123 = 'short'`, `token_${'a'.repeat(100)} + "${v}"`, `// token is ${v}`]) assert.deepEqual(problems(page(line)), [], line);
+});
+
+test('a keyword repeated inside one identifier is tested once (the run-length guard keeps the scan linear)', () => {
+    const text = `${rep('token', 20000)}="${'a'.repeat(900_000)}`;
+    const t = process.hrtime.bigint();
+    const r = scanSecretsOnly({ 'a.json': text });
+    const ms = Number(process.hrtime.bigint() - t) / 1e6;
+    assert.ok(ms < 1000, `took ${ms.toFixed(0)} ms (64 000 ms without the guard)`);
+    assert.equal(r.ok, true);
+});
+test('a long keyword run followed by a real assignment is still found', () => {
+    const r = scanSecretsOnly({ 'a.json': `${rep('token', 2000)} = "q8Zr2LmPv9Xc4Tb7Nw1Ed6Hy3Ks0Ja5U"` });
+    assert.equal(r.ok, false);
 });

@@ -2,8 +2,9 @@
 // cannot vouch for; it is not a security boundary (a page can reach outside hosts in many ways this does not look for).
 // Findings never include the secret value, only its kind, file and line.
 //
-// Run time is linear in the size of the input: every pattern is anchored on a literal, has a fixed or bounded repeat count, and nothing is
-// re-sliced per finding. The text may come from a stranger (an uploaded site), so one request must not be able to hold a process.
+// Run time is linear in the size of the input: every pattern is anchored on a literal, and nothing is re-sliced per finding. The text may
+// come from a stranger (an uploaded site), so one request must not be able to hold a process. The patterns accept exactly the texts the
+// previous version accepted (no repeat count is capped); test/scanner.differential.test.mjs compares the verdicts with a copy of that version.
 import { isPrivateAddress } from './ssrf.js';
 
 export const MAX_FINDINGS = 50; // per call; the rest is not reported
@@ -16,14 +17,13 @@ const SECRET_PATTERNS = [
 ];
 const KEYWORD = /api[_-]?key|secret|token|passwd|password|auth/gi;
 // After the key-like word (and the rest of the identifier it sits in): an optional quote, then ':' or '=', then a long quoted literal.
-const KEYWORD_TAIL = /["']?\s{0,20}[:=]\s{0,20}(["'`])([A-Za-z0-9_\-+/=.]{24,})\1/y;
+const KEYWORD_TAIL = /["']?\s*[:=]\s*(["'`])([A-Za-z0-9_\-+/=.]{24,})\1/y;
 const WORD_RUN = /\w+/y;
 const SEGMENT = /[A-Za-z0-9_-]+/g;
-const REQUEST_CALLS = [/\bfetch\s{0,200}\(\s{0,200}/g, /\bnew\s{1,50}(?:WebSocket|EventSource)\s{0,200}\(\s{0,200}/g, /\.open\s{0,200}\(\s{0,200}["'`][A-Za-z]{1,20}["'`]\s{0,200},\s{0,200}/g];
-const LITERAL = /(["'`])((?:(?!\1)[^\\\n]|\\.){0,2000})\1/y;
+const REQUEST_CALLS = [/\bfetch\s*\(\s*/g, /\bnew\s+(?:WebSocket|EventSource)\s*\(\s*/g, /\.open\s*\(\s*["'`][A-Za-z]+["'`]\s*,\s*/g];
+const LITERAL = /(["'`])((?:(?!\1)[^\\\n]|\\.)*)\1/y;
 const SCRIPT_OPEN = /<script\b/gi;
-const SCRIPT_SRC = /\ssrc\s{0,50}=\s{0,50}["']?((?:https?:)?\/\/([^"'\s>/]+)[^"'\s>]*)/i;
-const MAX_TAG = 4000;
+const SCRIPT_SRC = /\ssrc\s*=\s*["']?((?:https?:)?\/\/([^"'\s>/]+)[^"'\s>]*)/i;
 
 /** Line numbers by binary search over the line starts; built once per file. */
 function lineIndex(text) {
@@ -129,14 +129,14 @@ export function scanFrontEnd(files, { allowedHosts = [] } = {}) {
                 if (kind) add(kind, m.index, `request to ${url.slice(0, 60).replace(/[?#].*/, '')}`);
             }
         }
-        // Script tags: each tag is read up to its ">", to the next "<script", or MAX_TAG characters, so the text between tags is read once.
+        // Script tags: each tag is read up to its ">" or to the next "<script", so the text between tags is read once.
         SCRIPT_OPEN.lastIndex = 0;
         let gt = -2;
         for (let m = SCRIPT_OPEN.exec(text); m && problems.length < MAX_FINDINGS; ) {
             const start = m.index;
             const next = SCRIPT_OPEN.exec(text);
             if (gt !== -1 && gt < start) gt = text.indexOf('>', start);
-            let end = Math.min(start + MAX_TAG, next ? next.index : text.length);
+            let end = next ? next.index : text.length;
             if (gt !== -1 && gt < end) end = gt;
             const hit = SCRIPT_SRC.exec(text.slice(start, end));
             if (hit && !allowedHosts.includes(hit[2].toLowerCase())) add('external_script', start, `script loaded from ${hit[2]}`);

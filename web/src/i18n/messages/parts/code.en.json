@@ -88,6 +88,7 @@
     "close": "Close",
     "done": "Imported {count, plural, one {# file} other {# files}}.",
     "left": "{count, plural, one {# file was left out} other {# files were left out}} (types that are not allowed, hidden files, or folders such as node_modules).",
+    "reserved": "Not imported, because VibeBuild uses {count, plural, one {this file name} other {these file names}} for its own files: {names}. If your site needs {count, plural, one {it} other {them}}, rename {count, plural, one {the file} other {the files}} and the page that loads {count, plural, one {it} other {them}}, then import again.",
     "open": "Open the app",
     "warnings": "Worth a look",
     "found": "Found: {kind}, in {file} at line {line}",

@@ -105,7 +105,7 @@ export async function loadBundle(project, sha) {
             try {
                 const r = await workerJson(`/bundle/${encodeURIComponent(project.github_repo)}`, 30000);
                 if (r.ok && typeof r.body?.bundle === 'string') { bundleCache.set(project.github_repo, project.updated_at, r.body.bundle); return { bundle: r.body.bundle }; }
-                if (r.status === 429) return { error: 503, code: 'busy' };
+                if (r.status === 429 || (r.status === 503 && r.body?.code === 'busy')) return { error: 503, code: 'busy' };
             } catch { /* fall back to the stored copy */ }
             return null;
         });
@@ -285,7 +285,14 @@ router.post('/import', gate('projectImport'), importLimiter, async (req, res) =>
             play_count: 0, fork_count: 0,
             free_tweaks_remaining: FREE_TWEAKS_DEFAULT,
         });
-        if (dbError) { console.error('[import] Could not save the project row'); return res.status(500).json({ error: 'Failed to save the imported project', code: 'server_error' }); }
+        if (dbError) {
+            console.error('[import] Could not save the project row');
+            // The repo exists but no project points to it: remove it (best effort) and give the booking back.
+            try { await fetch(`${WORKER_URL}/repo/${encodeURIComponent(githubRepo)}`, { method: 'DELETE', headers: { 'x-worker-secret': WORKER_SECRET }, signal: AbortSignal.timeout(15000) }); }
+            catch { console.error('[import] Could not remove the unused repository'); }
+            await cost.release();
+            return res.status(500).json({ error: 'Failed to save the imported project', code: 'server_error' });
+        }
         cost.attach?.(projectId);
         console.log(`[import] project=${projectId} files=${prepared.files.length} skipped=${prepared.skipped.length}`);
         res.json({ success: true, projectId, githubRepo, fileCount: prepared.files.length, skipped: prepared.skipped, warnings: prepared.warnings });

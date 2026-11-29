@@ -112,7 +112,12 @@ test('client.githubStatus: unavailable (flag off, 404) hides the panel; availabl
 
 test('client.importProject: success shape, refusal keeps the scan findings (kind, file, line only), failure maps to keys', async () => {
   const ok = await rig(json(200, { success: true, projectId: PID, fileCount: 4, skipped: [{ path: 'a' }], warnings: ['missing_viewport_meta', 5] })).client.importProject({ creatorId: 'u', html: '<p>' });
-  assert.deepEqual(ok, { ok: true, projectId: PID, fileCount: 4, skipped: 1, warnings: ['missing_viewport_meta'] });
+  assert.deepEqual(ok, { ok: true, projectId: PID, fileCount: 4, skipped: 1, reserved: [], warnings: ['missing_viewport_meta'] });
+  const named = await rig(json(200, { success: true, projectId: PID, fileCount: 4, skipped: [{ path: 'hooks.js', reason: 'reserved_file' }, { path: 'a.exe', reason: 'file_type_not_allowed' }, { path: 'vibe.js', reason: 'reserved_file' }, { path: 5, reason: 'reserved_file' }, { path: 'CLAUDE.md', reason: 'other' }, { path: 'x'.repeat(200) + '.js', reason: 'reserved_file' }], warnings: [] })).client.importProject({ creatorId: 'u', html: '<p>' });
+  assert.ok(named.ok);
+  if (named.ok) { assert.equal(named.skipped, 6); assert.deepEqual(named.reserved.slice(0, 2), ['hooks.js', 'vibe.js']); assert.equal(named.reserved.length, 3); assert.ok(named.reserved[2].length <= 80); }
+  const many = await rig(json(200, { success: true, projectId: PID, fileCount: 1, skipped: Array.from({ length: 20 }, (_, i) => ({ path: `n${i}.js`, reason: 'reserved_file' })), warnings: [] })).client.importProject({ creatorId: 'u', html: '<p>' });
+  if (many.ok) assert.equal(many.reserved.length, 20, 'all are counted, so the "left out" count stays right');
   const refused = await rig(json(422, { code: 'scan_failed', findings: [{ kind: 'hardcoded_secret', file: 'a.js', line: 3 }] })).client.importProject({ creatorId: 'u', zip: 'AA==' });
   assert.deepEqual(refused, { ok: false, errorKey: 'import.error.scan', findings: [{ kind: 'hardcoded_secret', file: 'a.js', line: 3 }] });
   assert.equal((await rig(json(500, {})).client.importProject({ creatorId: 'u', html: 'x' })).ok, false);
@@ -123,7 +128,7 @@ test('every translation key the helpers can return exists in the English copy, a
   const en = JSON.parse(readFileSync(new URL('../i18n/messages/parts/code.en.json', import.meta.url), 'utf8')) as Record<string, unknown>;
   const has = (key: string) => key.split('.').reduce<unknown>((o, k) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[k] : undefined), en) !== undefined;
   for (const k of [...CODE_ERROR_KEYS, ...EXPORT_ERROR_KEYS, ...IMPORT_ERROR_KEYS]) assert.ok(has(k), k);
-  for (const k of ['import.kind.hardcoded_secret', 'import.kind.external_request', 'import.kind.unverifiable_request', 'import.kind.external_script', 'import.kind.private_request', 'import.warn.missing_viewport_meta', 'import.warn.external_resources', 'import.warn.missing_file']) assert.ok(has(k), k);
+  for (const k of ['import.kind.hardcoded_secret', 'import.kind.external_request', 'import.kind.unverifiable_request', 'import.kind.external_script', 'import.kind.private_request', 'import.warn.missing_viewport_meta', 'import.warn.external_resources', 'import.warn.missing_file', 'import.reserved', 'import.left']) assert.ok(has(k), k);
   for (const l of ['de', 'es', 'fr', 'hi', 'it', 'ja', 'ko', 'pt', 'zh', 'zh-HK', 'zh-TW']) JSON.parse(readFileSync(new URL(`../i18n/messages/parts/code.${l}.json`, import.meta.url), 'utf8'));
 });
 

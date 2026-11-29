@@ -31,9 +31,10 @@ const rows = {
 };
 const selects = [];
 const inserts = [];
+let insertFails = false;
 stubSupabase(supabase, (q) => {
     if (q.table === 'users') { const id = eqOf(q, 'user_id'); return { data: id === 'device-1' ? { email: null } : { email: `${id}@example.com` }, error: null }; }
-    if (q.table === 'projects' && q.op === 'insert') { inserts.push(q.payload); return { data: q.payload, error: null }; }
+    if (q.table === 'projects' && q.op === 'insert') { inserts.push(q.payload); return insertFails ? { data: null, error: { code: 'XX000', message: 'db down' } } : { data: q.payload, error: null }; }
     if (q.table === 'projects' && q.single) { selects.push(q.filters.find((f) => f[0] === 'select')?.[1] || ''); const r = rows[eqOf(q, 'id')]; return r ? { data: r, error: null } : { data: null, error: { code: 'PGRST116' } }; }
     return { data: [], error: null };
 });
@@ -48,6 +49,7 @@ const { bundleCache, versionCache } = await import('../../lib/bundleCache.js');
 const { _clearAuthCache } = await import('../../lib/verifiedUser.js');
 
 const realFetch = globalThis.fetch;
+let deleteRepoOk = true;
 let srv, workerCalls, workerBundleStatus, workerVersions, initRepoOk, workerGate;
 before(async () => {
     globalThis.fetch = (url, o = {}) => {
@@ -58,7 +60,8 @@ before(async () => {
         const j = (status, body) => Promise.resolve(new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } }));
         let m;
         if ((m = /^\/bundle-at\/([^/]+)\/([^/]+)$/.exec(u.pathname))) return workerVersions[m[2]] ? j(200, { bundle: workerVersions[m[2]] }) : j(404, { code: 'commit_not_found' });
-        if (/^\/bundle\//.test(u.pathname)) { const reply = () => j(workerBundleStatus, workerBundleStatus === 200 ? { bundle: CURRENT } : { error: 'x' }); return workerGate ? workerGate.then(reply) : reply(); }
+        if (/^\/bundle\//.test(u.pathname)) { const reply = () => j(workerBundleStatus, workerBundleStatus === 200 ? { bundle: CURRENT } : workerBundleStatus === 503 ? { error: 'Busy', code: 'busy' } : { error: 'x' }); return workerGate ? workerGate.then(reply) : reply(); }
+        if (o.method === 'DELETE' && /^\/repo\/[^/]+$/.test(u.pathname)) return j(deleteRepoOk ? 200 : 502, { success: deleteRepoOk });
         if (u.pathname === '/init-repo') return initRepoOk ? j(200, { repoName: 'app-new' }) : j(500, { error: 'x' });
         throw new Error('unexpected worker path ' + u.pathname);
     };
@@ -66,7 +69,7 @@ before(async () => {
     srv = await listen(app);
 });
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
-beforeEach(() => { workerCalls = []; workerBundleStatus = 200; workerVersions = { abc1234: OLD }; initRepoOk = true; workerGate = null; inserts.length = 0; selects.length = 0; bundleCache.clear(); versionCache.clear(); _resetUserWindow(); _clearAuthCache(); delete process.env.CODE_VIEW_ENABLED; delete process.env.PROJECT_IMPORT_ENABLED; delete process.env.VIBEBUILD_KILL_SWITCH; });
+beforeEach(() => { workerCalls = []; workerBundleStatus = 200; workerVersions = { abc1234: OLD }; initRepoOk = true; workerGate = null; insertFails = false; deleteRepoOk = true; inserts.length = 0; selects.length = 0; bundleCache.clear(); versionCache.clear(); _resetUserWindow(); _clearAuthCache(); delete process.env.CODE_VIEW_ENABLED; delete process.env.PROJECT_IMPORT_ENABLED; delete process.env.VIBEBUILD_KILL_SWITCH; });
 
 let ipN = 0;
 const quiet = async (fn) => { const e = console.error, l = console.log, w = console.warn; console.error = console.log = console.warn = () => {}; try { return await fn(); } finally { console.error = e; console.log = l; console.warn = w; } };
@@ -407,4 +410,70 @@ test('import: a ZIP with a file and a folder of the same name is refused before 
     const r = await post('/import', { creatorId: OWNER, zip: zipB64([['index.html', PAGE], ['a.html', 'x'], ['a.html/b.css', 'a{}']]) }, tok(OWNER));
     assert.equal(r.status, 400); assert.equal((await r.json()).code, 'path_conflict');
     assert.equal(workerCalls.length, 0); assert.equal(inserts.length, 0);
+});
+
+// ---------------- review round 2 ----------------
+const { costGuard } = await import('../../lib/costGuard.js');
+/** Counts how many bookings the route took and how many it gave back or kept (attached to a project). */
+function spyBookings() {
+    const orig = costGuard.book; const st = { booked: 0, released: 0, attached: 0 };
+    costGuard.book = async (...a) => {
+        const r = await orig.apply(costGuard, a); if (!r?.ok) return r; st.booked += 1;
+        return { ...r, release: async (...x) => { st.released += 1; return r.release?.(...x); }, attach: (...x) => { st.attached += 1; return r.attach?.(...x); } };
+    };
+    st.stop = () => { costGuard.book = orig; };
+    return st;
+}
+
+test('import: a refused import gives its cost booking back (and a good one keeps it, attached to the new project)', async () => {
+    on(); const spy = spyBookings();
+    try {
+        const KEY = 'sk-' + 'a1B2c3D4e5F6g7H8i9J0k1L2';
+        let r = await post('/import', { creatorId: OWNER, html: `<html><body><script>const k="${KEY}"</script></body></html>` }, tok(OWNER)); await r.text();
+        assert.equal(r.status, 422); assert.deepEqual([spy.booked, spy.released], [1, 1], 'scan refusal');
+        r = await post('/import', { creatorId: OWNER, zip: Buffer.from('not a zip at all').toString('base64') }, tok(OWNER)); await r.text();
+        assert.equal(r.status, 400); assert.deepEqual([spy.booked, spy.released], [2, 2], 'invalid zip');
+        initRepoOk = false;
+        r = await post('/import', { creatorId: OWNER, html: PAGE }, tok(OWNER)); await r.text();
+        assert.equal(r.status, 502); assert.deepEqual([spy.booked, spy.released], [3, 3], 'no place to keep the files');
+        initRepoOk = true;
+        r = await post('/import', { creatorId: OWNER, html: PAGE }, tok(OWNER)); await r.text();
+        assert.equal(r.status, 200); assert.deepEqual([spy.booked, spy.released, spy.attached], [4, 3, 1], 'a good import keeps its booking');
+    } finally { spy.stop(); }
+});
+
+test('import: when the project row cannot be saved, the repo the worker just created is deleted and the booking is given back', async () => {
+    on(); insertFails = true; const spy = spyBookings();
+    try {
+        const r = await post('/import', { creatorId: OWNER, html: PAGE }, tok(OWNER)); const b = await r.json();
+        assert.equal(r.status, 500); assert.equal(b.code, 'server_error');
+        const del = workerCalls.filter((c) => c.method === 'DELETE');
+        assert.deepEqual(del.map((c) => c.path), ['/repo/app-new']); assert.equal(del[0].secret, 'test-worker-secret');
+        assert.deepEqual([spy.booked, spy.released, spy.attached], [1, 1, 0]);
+    } finally { spy.stop(); }
+});
+
+test('import: a failed cleanup call does not change the answer (still a 500 with the booking given back)', async () => {
+    on(); insertFails = true; deleteRepoOk = false; const spy = spyBookings();
+    try {
+        const r = await post('/import', { creatorId: OWNER, html: PAGE }, tok(OWNER)); await r.text();
+        assert.equal(r.status, 500); assert.equal(spy.released, 1);
+    } finally { spy.stop(); }
+});
+
+test('import: a good import deletes nothing', async () => {
+    on();
+    const r = await post('/import', { creatorId: OWNER, html: PAGE }, tok(OWNER)); await r.text();
+    assert.equal(r.status, 200); assert.equal(workerCalls.filter((c) => c.method === 'DELETE').length, 0);
+});
+
+test('code: the worker answering busy (503) for the current files is a 503 busy, not "no files"; 429 too; other failures still use the stored copy', async () => {
+    on();
+    for (const status of [503, 429]) {
+        workerBundleStatus = status; bundleCache.clear();
+        const r = await get(`/${PRIV}/code`, `tok-${OWNER}`); const b = await r.json();
+        assert.equal(r.status, 503, String(status)); assert.equal(b.code, 'busy');
+    }
+    workerBundleStatus = 500; bundleCache.clear();
+    assert.equal((await get(`/${PUB}/code`)).status, 200, 'stored copy still used for other failures');
 });

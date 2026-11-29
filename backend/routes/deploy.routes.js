@@ -120,6 +120,11 @@ router.post('/:projectId/deploy', async (req, res) => {
                     if (bundle) {
                         await supabase.from('projects').update({ bundle }).eq('id', projectId);
                     }
+                } else if (workerRes.status === 503 || workerRes.status === 429) {
+                    // The worker is busy right now: asking again gets the newest files; the stored copy may be an older version.
+                    console.warn(`[deploy] Worker busy (${workerRes.status}), asking the caller to retry`);
+                    res.set('Retry-After', '5');
+                    return res.status(503).json({ error: 'Publishing is busy right now. Please try again in a few seconds.', code: 'busy' });
                 } else {
                     console.warn(`[deploy] Worker bundle fetch failed (${workerRes.status}), falling back to DB bundle`);
                 }

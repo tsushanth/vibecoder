@@ -10,7 +10,7 @@ import { MAX_IMPORT_HTML_BYTES, PROJECT_IMPORT, createCodeClient, formatBytes, t
 interface Props { userId: string; userName?: string; onClose: () => void }
 type Result =
   | { kind: 'error'; text: string; findings?: { kind: string; file: string; line: number }[] }
-  | { kind: 'ok'; projectId: string; count: number; skipped: number; warnings: string[] };
+  | { kind: 'ok'; projectId: string; count: number; skipped: number; reserved: string[]; warnings: string[] };
 
 const KINDS = ['hardcoded_secret', 'external_request', 'unverifiable_request', 'external_script', 'private_request'];
 
@@ -52,7 +52,7 @@ export function ImportDialog({ userId, userName, onClose }: Props) {
       const payload = tab === 'zip' ? { zip: toBase64(await zip!.arrayBuffer()) } : { html };
       const r = await client.importProject({ creatorId: userId, ...(userName ? { creatorName: userName } : {}), ...(name.trim() ? { title: name.trim() } : {}), ...payload });
       if (!r.ok) { setResult({ kind: 'error', text: t(r.errorKey), findings: r.findings }); return; }
-      setResult({ kind: 'ok', projectId: r.projectId, count: r.fileCount, skipped: r.skipped, warnings: r.warnings });
+      setResult({ kind: 'ok', projectId: r.projectId, count: r.fileCount, skipped: r.skipped, reserved: r.reserved, warnings: r.warnings });
     } catch {
       setResult({ kind: 'error', text: t('import.error.network') });
     } finally {
@@ -124,7 +124,8 @@ export function ImportDialog({ userId, userName, onClose }: Props) {
           {result?.kind === 'ok' && (
             <>
               <p className="text-success">{t('import.done', { count: result.count })}</p>
-              {result.skipped > 0 && <p className="text-muted">{t('import.left', { count: result.skipped })}</p>}
+              {result.skipped - result.reserved.length > 0 && <p className="text-muted">{t('import.left', { count: result.skipped - result.reserved.length })}</p>}
+              {result.reserved.length > 0 && <p className="text-muted">{t('import.reserved', { count: result.reserved.length, names: result.reserved.slice(0, 5).join(', ') + (result.reserved.length > 5 ? ', ...' : '') })}</p>}
               {result.warnings.map(warningText).filter(Boolean).length > 0 && (
                 <div>
                   <p className="font-medium text-foreground">{t('import.warnings')}</p>

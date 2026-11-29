@@ -11,7 +11,7 @@ import 'dotenv/config';
 import express from 'express';
 import { spawn, execSync } from 'child_process';
 import { makeGit, isCommitSha, isSafeId, isSafeRepoName, entryPath, InputError } from './lib/gitSafe.js';
-import { createBundleHandler, createReadLimiter } from './lib/bundleReads.js';
+import { createBundleHandler, createBundleLanes } from './lib/bundleReads.js';
 import { initProjectRepo as initRepoFlow } from './lib/repoInit.js';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -921,8 +921,8 @@ registerGameRoutes(app, {
 // GET /bundle/:repoName
 // ============================================
 
-const bundleReads = createReadLimiter({ max: 2, maxQueue: 4, waitMs: 8000 });
-app.get('/bundle/:repoName', authMiddleware, createBundleHandler({ mode: 'current', gitOps, zipFolder: zipProjectFolder, limiter: bundleReads, hasToken: () => !!GITHUB_PAT }));
+const bundleLanes = createBundleLanes();   // creator-facing /bundle and the public code view have separate capacity (lib/bundleReads.js)
+app.get('/bundle/:repoName', authMiddleware, createBundleHandler({ mode: 'current', gitOps, zipFolder: zipProjectFolder, limiter: bundleLanes.current, hasToken: () => !!GITHUB_PAT }));
 
 // ============================================
 // GET /bundle-at/:repoName/:sha
@@ -931,7 +931,7 @@ app.get('/bundle/:repoName', authMiddleware, createBundleHandler({ mode: 'curren
 // (lib/bundleReads.js). 404 { code: 'commit_not_found' } when the repo has no such commit; 503 { code: 'busy' } when too many reads run.
 // ============================================
 
-app.get('/bundle-at/:repoName/:sha', authMiddleware, createBundleHandler({ mode: 'at', gitOps, zipFolder: zipProjectFolder, limiter: bundleReads, hasToken: () => !!GITHUB_PAT }));
+app.get('/bundle-at/:repoName/:sha', authMiddleware, createBundleHandler({ mode: 'at', gitOps, zipFolder: zipProjectFolder, limiter: bundleLanes.codeView, hasToken: () => !!GITHUB_PAT }));
 
 // ============================================
 // DELETE /repo/:repoName  (account deletion)

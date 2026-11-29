@@ -46,6 +46,16 @@ export function codeErrorKey(status: number, code?: unknown): CodeErrorKey {
   return 'code.error.unknown';
 }
 
+/** Names of the files the import left out because VibeBuild keeps those names for itself (each cut to 80 characters). */
+export function reservedNames(skipped: unknown): string[] {
+  if (!Array.isArray(skipped)) return [];
+  const out: string[] = [];
+  for (const x of skipped as { path?: unknown; reason?: unknown }[]) {
+    if (x && x.reason === 'reserved_file' && typeof x.path === 'string' && x.path) out.push(x.path.slice(0, 80));
+  }
+  return out;
+}
+
 const SHA = /^[0-9a-f]{7,40}$/i;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isSha = (s: unknown): s is string => typeof s === 'string' && SHA.test(s);
@@ -224,12 +234,12 @@ export function createCodeClient({ baseUrl, withAuth, fetchImpl = fetch }: CodeC
       } catch { return { ok: false, errorKey: 'code.github.error.unavailable' }; }
     },
     async importProject(a: { creatorId: string; creatorName?: string; title?: string; zip?: string; html?: string }):
-      Promise<{ ok: true; projectId: string; fileCount: number; skipped: number; warnings: string[] } | { ok: false; errorKey: ImportErrorKey; findings?: { kind: string; file: string; line: number }[] }> {
+      Promise<{ ok: true; projectId: string; fileCount: number; skipped: number; reserved: string[]; warnings: string[] } | { ok: false; errorKey: ImportErrorKey; findings?: { kind: string; file: string; line: number }[] }> {
       try {
         const r = await call('/api/projects/import', { method: 'POST', body: JSON.stringify(a) });
         const b = await jsonOrNull(r);
         if (!r.ok) return { ok: false, errorKey: importErrorKey(r.status, b?.code), ...(Array.isArray(b?.findings) ? { findings: b.findings as { kind: string; file: string; line: number }[] } : {}) };
-        return { ok: true, projectId: String(b?.projectId ?? ''), fileCount: Number(b?.fileCount ?? 0), skipped: Array.isArray(b?.skipped) ? b.skipped.length : 0, warnings: Array.isArray(b?.warnings) ? (b.warnings as unknown[]).filter((w): w is string => typeof w === 'string') : [] };
+        return { ok: true, projectId: String(b?.projectId ?? ''), fileCount: Number(b?.fileCount ?? 0), skipped: Array.isArray(b?.skipped) ? b.skipped.length : 0, reserved: reservedNames(b?.skipped), warnings: Array.isArray(b?.warnings) ? (b.warnings as unknown[]).filter((w): w is string => typeof w === 'string') : [] };
       } catch { return { ok: false, errorKey: 'import.error.network' }; }
     },
   };
