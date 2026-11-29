@@ -36,7 +36,10 @@ import { buildInvariants } from './lib/buildInvariantsInstance.js';
 import { startInvariantSweep } from './lib/buildInvariants.js';
 import { buildFailureRate } from './lib/buildFailureRateInstance.js';
 import { startFailureRateSweep } from './lib/buildFailureRate.js';
-import { WORKER_URL, WORKER_SECRET } from './config/constants.js';
+import { WORKER_URL, WORKER_SECRET, DEPLOY_SERVER_URL } from './config/constants.js';
+import { createPreviewRepair, startPreviewRepairSweep } from './lib/previewRepair.js';
+import { deployServerHeaders } from './lib/deployServerAuth.js';
+import { registerDeployedApp } from './services/appRegistry.js';
 import { useSupabaseForSpend, costGuard } from './lib/costGuard.js';
 
 // The global daily spend budget is booked in the database (migration 20261128000200); there is no in-memory fallback outside tests.
@@ -182,3 +185,18 @@ if (process.env.NODE_ENV !== 'test') { const t = setInterval(() => { void costGu
 
 // Invariants on the API's own clock (stuck builds, zero ready in 24 h, daily created/ready/failed counters): the external cleanup cron may not be firing. BUILD_INVARIANT_SWEEP_MS=0 turns it off.
 if (process.env.NODE_ENV !== 'test' && Number(process.env.BUILD_INVARIANT_SWEEP_MS ?? 10 * 60_000) > 0) startInvariantSweep(buildInvariants, Number(process.env.BUILD_INVARIANT_SWEEP_MS ?? 10 * 60_000));
+
+// A finished app whose first preview deploy failed gets one more try (recent projects only, a few per sweep; see lib/previewRepair.js).
+// PREVIEW_REPAIR_SWEEP_MS=0 turns it off.
+if (process.env.NODE_ENV !== 'test' && Number(process.env.PREVIEW_REPAIR_SWEEP_MS ?? 5 * 60_000) > 0) {
+    const previewRepair = createPreviewRepair({
+        supabase,
+        baseDomain: process.env.BASE_DOMAIN || 'vibebuild.cc',
+        deploy: async ({ subdomain, bundle }) => {
+            const r = await fetch(`${DEPLOY_SERVER_URL}/deploy`, { method: 'POST', headers: deployServerHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ subdomain, bundle }), signal: AbortSignal.timeout(30000) });
+            return { ok: r.ok, status: r.status };
+        },
+        register: (subdomain, source) => registerDeployedApp(proxyAdmin, subdomain, undefined, source),
+    });
+    startPreviewRepairSweep(previewRepair, Number(process.env.PREVIEW_REPAIR_SWEEP_MS ?? 5 * 60_000));
+}

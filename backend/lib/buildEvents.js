@@ -59,7 +59,7 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
         return out;
     }
 
-    async function outcome(event, projectIds, { source, code, status, userId } = {}) {
+    async function outcome(event, projectIds, { source, code, status, userId, extra } = {}) {
         try {
             const ids = (Array.isArray(projectIds) ? projectIds : [projectIds]).filter(Boolean);
             const t = now();
@@ -79,6 +79,7 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
                     source: s.source || source,
                     error_code: code,
                     status: Number.isInteger(status) ? status : undefined,
+                    ...(extra && typeof extra === 'object' ? extra : {}), // validated by the allow-list in appEvents.cleanProps
                 } });
             }
         } catch { /* ignore */ }

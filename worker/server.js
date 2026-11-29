@@ -21,6 +21,9 @@ import { cliBuildsEnabled, cliSpawnOptions, CLI_DISABLED_ERROR } from './lib/cli
 import { OpenRouterClient } from './lib/llm.js';
 import { generateApp } from './lib/generate.js';
 import { fullChecks } from './lib/browsercheck.js';
+import { planForBuild } from './lib/capabilities.js';
+import { honestyMode, backendFirstOn, withBackendFirstRules, backendFirstBuildRules } from './lib/backendhonesty.js';
+import { BUILD_RULES } from './lib/generate.js';
 import { readProject, writeFiles } from './lib/files.js';
 import { makeOutcomeLogger } from './lib/outcome.js';
 import { scrubSecrets } from './lib/scrub.js';
@@ -68,6 +71,11 @@ const logOutcome = makeOutcomeLogger({ file: process.env.OUTCOME_LOG || path.joi
 // The vibe.js SDK (vibe.api / vibe.ai through the platform proxy). Off unless VIBE_PROXY_ENABLED is exactly "true": apps must not be told to call a proxy that is not live.
 const VIBE_SDK = loadVibeSdk();
 const VIBE_ON = process.env.VIBE_PROXY_ENABLED === 'true' && !!VIBE_SDK;
+// Honest backend, second layer (lib/backendhonesty.js). Both off unless the value is exactly "true"; with both off every build is exactly as before.
+// BACKEND_HONESTY_CHECKS: "true" detects a pretend backend in the finished app (sign-in form checked in the page, records only in this browser, a hard-coded list as the database) when the request asked for one, sends one fix pass and labels what ships; "report" only records the findings (no fix pass, no label).
+// BACKEND_FIRST_RULES: tell the generator to use vibe.auth / vibe.db first for accounts and data that must follow a person (needs the vibe SDK on).
+const HONESTY = honestyMode(process.env); // 'off' | 'report' | 'act'
+const BACKEND_FIRST_ON = backendFirstOn(process.env) && VIBE_ON;
 // vibe.verify (email checks, business-address finding): OFF unless VIBE_VERIFY_ENABLED is exactly "true" and the proxy is on. Teaches the generator and relaxes the static check; it does not turn the platform side on (VERIFY_ENABLED on vibe-proxy does).
 const VERIFY_SDK = loadVibeVerifySdk();
 const VERIFY_ON = VIBE_ON && process.env.VIBE_VERIFY_ENABLED === 'true' && !!VERIFY_SDK;
@@ -93,10 +101,17 @@ async function runDirect({ kind, prompt, projectDir, projectId }) {
     }
     // credentials pasted into a prompt must never reach a model provider or be copied into the app
     const { text: safePrompt, count: scrubbed } = scrubSecrets(prompt);
-    const r = await generateApp({ prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON }), PACK_ON), check: (files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig }), scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
+    // New apps: decide up front whether the request needs the platform backend (accounts, shared data) or something the platform cannot do
+    // (push, email to others). The plan adds the matching rules, sends one fix pass back when the draft ignored the backend, and puts a
+    // visible notice in the finished app for whatever it does not do (lib/capabilities.js). Edits (customize, tweak) get only the leak guard.
+    const plan = planForBuild({ kind, prompt: safePrompt, vibeOn: VIBE_ON, existing, off: process.env.CAPABILITY_PLAN === 'off', honesty: HONESTY === 'off' ? false : HONESTY }); // CAPABILITY_PLAN=off: previous behaviour (no rules, no leak guard)
+    const smoke = {}; // receives the smoke check result of the last browser run (lib/smoke.js)
+    const baseCheck = (files) => { smoke.smoke = undefined; return fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, needsBackend: !!plan?.needs.backend && VIBE_ON, report: smoke }); };
+    const r = await generateApp({ prompt: safePrompt, kind, existing, llm: plan ? plan.llm(directLlm) : directLlm, models: DIRECT_MODELS, buildRules: BACKEND_FIRST_ON && !(plan?.needs.backend && !plan.requireBackend) ? backendFirstBuildRules(BUILD_RULES) : undefined, rules: withBackendFirstRules(withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON }), PACK_ON), BACKEND_FIRST_ON && !plan?.needs.backend) + (plan ? plan.rules() : ''), check: plan ? async (files) => plan.check(files, await baseCheck(files)) : baseCheck, scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
     if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed };
-    writeFiles(projectDir, injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null }), { hooks: PACK_HOOKS, enabled: PACK_ON }));
-    return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed };
+    const fin = plan ? plan.finish(r.files) : null;
+    writeFiles(projectDir, injectHooks(injectSdk(fin ? fin.files : r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null }), { hooks: PACK_HOOKS, enabled: PACK_ON }));
+    return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, capability: fin?.record, notes: fin?.notes, smoke: smoke.smoke, kept: r.kept };
 }
 
 // One outcome line per build, logged exactly once on every exit path (including the silent error paths).
@@ -114,7 +129,7 @@ function makeOutcome(requestId, kind, direct) {
         else if (r?.error === 'Timeout') result = 'timeout';
         else if (r && !r.success) result = 'cli_no_app';
         else result = 'provider_error';
-        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, latencyMs: Date.now() - t0 });
+        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, capability: r?.capability, smoke: r?.smoke, latencyMs: Date.now() - t0 });
     };
     return ctx;
 }
@@ -534,16 +549,17 @@ app.post('/generate', authMiddleware, async (req, res) => {
         }
     }
 
-    function sendError(error) {
+    // `failure` is { stage, code }: fixed words only, stored by the API as projects.error_reason (never user text).
+    function sendError(error, failure) {
         if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'error', error })}\n\n`); try { res.end(); } catch {} }
         else if (!callbackUrl) { res.status(503).json({ error }); }
-        if (callbackUrl) deliverCallback(callbackUrl, { status: 'failed', error, userId, secret: callbackSecret }, 10000, 'failed');
+        if (callbackUrl) deliverCallback(callbackUrl, { status: 'failed', error, failure, userId, secret: callbackSecret }, 10000, 'failed');
     }
 
     function sendResult(data) {
         if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'result', ...data })}\n\n`); try { res.end(); } catch {} }
         else if (!callbackUrl) { res.json(data); }
-        if (callbackUrl) deliverCallback(callbackUrl, { bundle: data.bundle, status: 'ready', userId, secret: callbackSecret }, 30000, 'ready').then((ok) => { if (ok) console.log(`[${requestId}] Callback sent`); else console.error(`[${requestId}] Callback failed`); });
+        if (callbackUrl) deliverCallback(callbackUrl, { bundle: data.bundle, status: 'ready', capability: data.capability, smoke: data.smoke, notes: data.notes, findings: data.findings, usesPlatform: data.usesPlatform, needsBackend: data.needsBackend, userId, secret: callbackSecret }, 30000, 'ready').then((ok) => { if (ok) console.log(`[${requestId}] Callback sent`); else console.error(`[${requestId}] Callback failed`); });
     }
 
     console.log(`[${requestId}] Building for ${userId}: "${scrubSecrets(String(prompt)).text.slice(0, 200)}"`);
@@ -578,15 +594,15 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
 
         if (!result.success) {
             releaseSlot();
-            if (result.quotaError) return sendError(getQuotaErrorMessage());
-            if (direct && result.cause === 'scan_failed') return sendError(userMessageForCause('scan_failed'));
+            if (result.quotaError) return sendError(getQuotaErrorMessage(), { stage: 'generate', code: 'quota' });
+            if (direct && result.cause === 'scan_failed') return sendError(userMessageForCause('scan_failed'), { stage: 'generate', code: 'scan_failed' });
             // Check if files were created despite non-zero exit
             if (!fs.existsSync(path.join(projectDir, 'index.html'))) {
                 const htmlFiles = fs.readdirSync(projectDir).filter(f => f.endsWith('.html') && f !== 'CLAUDE.md');
                 if (htmlFiles.length > 0) {
                     fs.renameSync(path.join(projectDir, htmlFiles[0]), path.join(projectDir, 'index.html'));
                 } else {
-                    return sendError('No app files were created. Please try again with a different description.');
+                    return sendError('No app files were created. Please try again with a different description.', { stage: 'generate', code: direct ? (result.cause || 'no_files') : 'cli_no_app' });
                 }
             }
         }
@@ -598,7 +614,7 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
                 fs.renameSync(path.join(projectDir, htmlFiles[0]), path.join(projectDir, 'index.html'));
             } else {
                 releaseSlot();
-                return sendError('No app files were created. Please try again with a different description.');
+                return sendError('No app files were created. Please try again with a different description.', { stage: 'generate', code: 'no_files' });
             }
         }
 
@@ -619,12 +635,16 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
             generationTime: elapsed,
             quality: { criticalIssues: 0, warnings: 0, phasesCompleted: 1 },
             generator: direct ? 'direct' : 'claude',
-            model: result.model || null
+            model: result.model || null,
+            capability: result.capability?.mode,
+            usesPlatform: result.capability?.usesPlatform, needsBackend: result.capability?.needsBackend, findings: result.capability?.findings, // measurement: what the app does with the platform and what the detectors saw (codes only)
+            notes: result.notes?.length ? result.notes : undefined, // what the creator is told about what the app does not do (lib/capabilities.js finish)
+            smoke: result.smoke?.status
         });
 
     } catch (error) {
         console.error(`[${requestId}] Error:`, error.message);
-        sendError('Internal worker error. Please try again.');
+        sendError('Internal worker error. Please try again.', { stage: 'worker', code: 'exception' });
     } finally {
         outcome.finish();
         releaseSlot();

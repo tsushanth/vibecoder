@@ -1,3 +1,5 @@
+import { COUNTER_SCRIPT } from './smoke.js';
+
 // In-memory stand-in for vibe.auth, vibe.db, vibe.storage, vibe.pay, vibe.notify and vibe.verify, used only by the headless browser check so that a generated app is
 // never failed for a network error and never talks to the real proxy. installFake runs INSIDE the page (it is serialised with
 // toString), so it must stay self-contained: no imports, no references to anything outside its own body.
@@ -213,7 +215,8 @@ export function installFake(w) {
 }
 
 /** Script text to append to the real vibe.js in a check run: it replaces auth, db and storage with the in-memory fake. */
-export const FAKE_SCRIPT = `\n;(${installFake.toString()})(window);\n`;
+// COUNTER_SCRIPT (smoke.js) goes right after the fake: it counts the calls the app makes, for the smoke check.
+export const FAKE_SCRIPT = `\n;(${installFake.toString()})(window);\n` + COUNTER_SCRIPT;
 
 // In-memory stand-in for vibe.device, for the headless check: every call resolves a harmless value and nothing touches a camera, a
 // position or the network. Same argument rules as the SDK. Self-contained for the same reason as installFake.

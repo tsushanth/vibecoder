@@ -159,6 +159,7 @@ router.post('/:projectId/deploy', async (req, res) => {
         // Update project with published URL and clean up preview
         const url = `https://${subdomain}.vibebuild.cc`;
         const { data: proj } = await supabase.from('projects').select('preview_url').eq('id', projectId).single();
+        const previewApp = proj?.preview_url ? proj.preview_url.replace('https://', '').split('.')[0] : null; // its schema, if one was pushed, counts as the app's previous schema (see appRegistry.js)
         await supabase.from('projects').update({ published_url: url, preview_url: null }).eq('id', projectId);
 
         // Clean up preview deployment files (fire-and-forget)
@@ -175,14 +176,15 @@ router.post('/:projectId/deploy', async (req, res) => {
         // Make the app known to the platform proxy (vibe.api / vibe.ai). Best effort: never fails the deploy.
         // A vibe.schema.json in the bundle is applied to the app's database; destructive changes only when the creator confirmed.
         const result = {};
-        await registerDeployedApp(req.app.locals.proxyAdmin, subdomain, undefined, { projectId, bundle, allowDestructive, result });
+        await registerDeployedApp(req.app.locals.proxyAdmin, subdomain, undefined, { projectId, bundle, allowDestructive, result, priorAppIds: previewApp ? [previewApp] : [] });
         // The plan sets the size of the app's usage caps (Free defaults, Pro and Team larger). Never fails the deploy.
         try { await applyTierLimits(req.app.locals.proxyAdmin, subdomain, (await getSubscriptionStatus(userId)).tier); } catch { /* the periodic sweep corrects it */ }
         // vibe.verify: record that this app uses it and unlock it for a verified creator. No-op unless VIBE_VERIFY_ENABLED is "true". Never fails the deploy.
         try { await syncVerifyForDeploy({ supabase, proxyAdmin: req.app.locals.proxyAdmin, userId, subdomain, bundle }); } catch { /* the periodic sweep corrects the unlock */ }
 
-        appEvents.emit('publish', { userId, props: { source: sourceFromRequest(req) } });
-        res.json({ success: true, url, ...(result.schemaStatus ? { schemaStatus: result.schemaStatus } : {}), ...(result.jobsStatus ? { jobsStatus: result.jobsStatus } : {}), ...(result.schemaStatus === 'needs_confirmation' ? { destructive: result.destructive || [] } : {}) });
+        const madePrivate = Array.isArray(result.authenticatedConverted) ? result.authenticatedConverted : [];
+        appEvents.emit('publish', { userId, props: { source: sourceFromRequest(req), ...(madePrivate.length ? { tables_made_private: madePrivate.length } : {}) } });
+        res.json({ success: true, url, ...(result.schemaStatus ? { schemaStatus: result.schemaStatus } : {}), ...(result.jobsStatus ? { jobsStatus: result.jobsStatus } : {}), ...(madePrivate.length ? { authenticatedConverted: madePrivate } : {}), ...(result.schemaStatus === 'needs_confirmation' ? { destructive: result.destructive || [] } : {}) });
     } catch (error) {
         console.error('Deploy error:', error);
         res.status(500).json({ error: 'Deployment failed' });

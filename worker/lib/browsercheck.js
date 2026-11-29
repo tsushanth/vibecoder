@@ -5,6 +5,7 @@ import { staticChecks } from './checks.js';
 import { injectSdk, loadVibeSdk, loadVibeVerifySdk, usesBackendSdk, usesDeviceSdk } from './vibe.js';
 import { injectHooks, loadPackHooks } from './packhooks.js';
 import { DEVICE_FAKE_SCRIPT, FAKE_SCRIPT } from './vibeFake.js';
+import { BLANK_PROBLEM, blankFailsBuild, pageStats, settledStats, summarizeSmoke } from './smoke.js';
 
 const CONTROLS = 'button,[role=button],input[type=submit],a[href^="#"],[onclick]';
 
@@ -31,12 +32,13 @@ async function serveFromMemory(page, files) {
     });
 }
 
-export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH, timeoutMs = 25000, maxClicks = 40 } = {}) {
-    if (!chrome) return [];
+export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH, timeoutMs = 25000, maxClicks = 40, report = null, needsBackend = false, blankFails = blankFailsBuild() } = {}) {
+    if (!chrome) { if (report) report.smoke = summarizeSmoke(null); return []; }
     let puppeteer;
-    try { puppeteer = (await import('puppeteer-core')).default; } catch { console.warn('[browsercheck] puppeteer-core missing, build not checked'); return []; }
+    try { puppeteer = (await import('puppeteer-core')).default; } catch { console.warn('[browsercheck] puppeteer-core missing, build not checked'); if (report) report.smoke = summarizeSmoke(null); return []; }
     let browser;
     const errs = [];
+    const raw = { loaded: false }; // what the smoke check saw; summarised into report.smoke
     try {
         browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: LAUNCH_ARGS });
         const page = await browser.newPage();
@@ -47,6 +49,7 @@ export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH,
         page.on('dialog', (d) => d.dismiss().catch(() => {}));
         const work = (async () => {
             await page.goto(`${CHECK_ORIGIN}/index.html`, { waitUntil: 'load', timeout: 12000 });
+            raw.loaded = true;
             await new Promise((r) => setTimeout(r, 400));
             await page.evaluate(() => {
                 document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea').forEach((i) => {
@@ -63,6 +66,7 @@ export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH,
             }
             if (files['vibe.js']) {
                 await new Promise((r) => setTimeout(r, 900)); // let in-flight SDK calls settle
+                raw.calls = await page.evaluate(() => window.__vbCalls || null).catch(() => null);
                 for (const m of await page.evaluate(() => window.__vbRej || [])) {
                     if (!/^vibe/i.test(m)) continue;
                     const hinted = `unhandled promise rejection from the vibe SDK: ${m}. Catch errors from vibe.api and vibe.ai (and from vibe.auth, vibe.db, vibe.storage, vibe.pay, vibe.notify and vibe.device calls) and show a friendly message`;
@@ -70,14 +74,19 @@ export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH,
                     if (dup >= 0) errs[dup] = hinted; else errs.push(hinted);
                 }
             }
+            raw.stats = await settledStats(() => page.evaluate(pageStats).catch(() => undefined), blankFails ? undefined : 0);
         })();
         await Promise.race([work, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), timeoutMs))]);
     } catch (e) {
-        if (!errs.length) { console.warn(`[browsercheck] unavailable, build not checked: ${String(e.message).slice(0, 120)}`); return []; } // harness trouble, not an app bug
+        if (!errs.length) { console.warn(`[browsercheck] unavailable, build not checked: ${String(e.message).slice(0, 120)}`); raw.aborted = e?.message === 'timeout' ? 'timeout' : 'harness'; if (report) report.smoke = summarizeSmoke(raw.loaded ? raw : null); return []; } // harness trouble, not an app bug
     } finally {
         try { await browser?.close(); } catch { /* ignore */ }
     }
-    return [...new Set(errs)].slice(0, 3).map((m) => `runtime error when the page loads or a control is clicked: ${m}`);
+    raw.errors = errs.length;
+    const problems = [...new Set(errs)].slice(0, 3).map((m) => `runtime error when the page loads or a control is clicked: ${m}`);
+    if (blankFails && raw.loaded && raw.stats && raw.stats.text === 0 && raw.stats.elements === 0 && !problems.length) problems.push(BLANK_PROBLEM);
+    if (report) report.smoke = summarizeSmoke(raw, { needsBackend });
+    return problems;
 }
 
 /** The files the browser check loads: the app as it will ship, plus the real SDK. Accounts, tables and uploads run against an
@@ -92,7 +101,7 @@ export function filesForRun(files, { vibe = false, sdk = loadVibeSdk(), packs = 
 /** Static checks first (cheap), then the browser check. Async; usable as generateApp's `check`.
  *  opts.vibe: the vibe proxy SDK is enabled. The browser check then runs the app with the real vibe.js injected. */
 export async function fullChecks(files, opts = {}) {
-    const { vibe = false, packs = false, packConfig, verify = false, ...runtimeOpts } = opts;
+    const { vibe = false, packs = false, packConfig, verify = false, ...runtimeOpts } = opts; // runtimeOpts.report: object that receives report.smoke; runtimeOpts.needsBackend: the request needs vibe.auth/vibe.db
     const s = staticChecks(files, { vibe, packs, packConfig, verify });
     if (!s.ok) return s;
     const runFiles = filesForRun(files, { vibe, packs, verify });

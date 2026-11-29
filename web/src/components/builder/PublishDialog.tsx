@@ -500,10 +500,11 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
             </form>
           )}
 
-          {outcome && (outcome.schema || outcome.jobs) && (
+          {outcome && (outcome.schema || outcome.jobs || outcome.madePrivate.length > 0) && (
             <div className="mt-4 space-y-1.5">
               {outcome.schema && <StatusLine heading={t('publish.schema.statusHeading')} text={t(outcome.schema.key)} tone={outcome.schema.tone} />}
               {outcome.jobs && <StatusLine heading={t('publish.jobs.heading')} text={t(outcome.jobs.key)} tone={outcome.jobs.tone} />}
+              {outcome.madePrivate.length > 0 && <StatusLine heading={t('publish.schema.statusHeading')} text={t('publish.schema.madePrivate', { names: outcome.madePrivate.join(', ') })} tone="warning" />}
             </div>
           )}
 

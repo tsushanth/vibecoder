@@ -30,7 +30,7 @@ export const _deps = {
     onFailed: null,
 };
 
-const CONTEXT_KEYS = ['phase', 'httpStatus', 'attempt', 'planTier', 'path', 'errorName', 'count'];
+const CONTEXT_KEYS = ['phase', 'httpStatus', 'attempt', 'planTier', 'path', 'errorName', 'count', 'stage', 'code'];
 const SAFE_VALUE = /^[A-Za-z0-9_.:\- ]{1,40}$/;
 const SNAKE = { httpStatus: 'http_status', planTier: 'plan_tier', errorName: 'error_name' };
 const MAX_REASON = 200;
@@ -100,9 +100,33 @@ export async function markProjectFailed(supabase, ids, cls, info = {}) {
     if (error) return; // nothing was written; do not claim a reason for a project that is not marked failed
     try { _deps.onFailed?.(supabase, ids, klass, info); } catch { /* a usage event must never break a status write */ }
 
-    const detail = sanitizeReason(info.message);
+    // A worker failure that names its stage and code is stored as those two words; the free-text message is only a fallback.
+    const coded = info.stage && info.code ? `${info.stage}/${info.code}` : '';
+    const detail = coded || sanitizeReason(info.message);
     const reason = (detail ? `${klass}: ${detail}` : klass).slice(0, MAX_REASON);
     await writeReason(supabase, ids, reason);
+}
+
+const FAILURE_WORD = /^[a-z][a-z_]{0,23}$/;
+/**
+ * The worker's { stage, code } for a failed build (fixed lowercase words, for example generate / check_failed), or null. Anything
+ * else (free text, a wrong type, an over-long value) is dropped so a bad or hostile callback can never put text into error_reason.
+ */
+export function workerFailure(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const { stage, code } = raw;
+    return typeof stage === 'string' && typeof code === 'string' && FAILURE_WORD.test(stage) && FAILURE_WORD.test(code) ? { stage, code } : null;
+}
+
+/**
+ * A finished app that got no preview address (the deploy server refused, timed out or was unreachable): the code goes in
+ * projects.error_reason as `PREVIEW_DEPLOY: <code>`, so the gap can be counted with SQL instead of guessed. The status stays
+ * 'ready'. `why` is an HTTP status or an error name; anything else is stored as "unknown". Never throws.
+ */
+export async function recordPreviewFailure(supabase, id, why, { retry = false } = {}) {
+    const code = SAFE_VALUE.test(String(why ?? '')) ? String(why).trim() : 'unknown';
+    // The repair sweep retries rows marked PREVIEW_DEPLOY (the request's own failure); its own failure is marked differently so a project is tried by the sweep once.
+    await writeReason(supabase, id, `${retry ? 'PREVIEW_RETRY_FAILED' : 'PREVIEW_DEPLOY'}: ${code}`);
 }
 
 /** Test hook: lets a test see the once-per-process warning again. */

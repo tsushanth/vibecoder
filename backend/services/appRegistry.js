@@ -27,11 +27,44 @@ const UUID_LIKE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 import { schemaFromBundle } from '../lib/bundleSchema.js';
 import { sanitizeDestructive } from '../lib/schemaDestructive.js';
 
-export async function pushAppSchema(proxyAdmin, subdomain, bundle, { allowDestructive = false, log = console.warn, result } = {}) {
+// Defence in depth for the worker's leak guard: no NEW table is ever created readable by every signed-in person ("authenticated":
+// anyone who types an email address reads every row; there is no admin role to limit it). A table counts as already existing, and
+// keeps "authenticated", only when a schema PREVIOUSLY PUSHED holds it that way: the app's own live schema, or the live schema of an
+// app in `priorAppIds` (a project's preview app: its first publish creates a new, empty database, and an unpublished app built before
+// the guard may have a shared list in its preview). Any other table the bundle declares as "authenticated" is pushed as "owner"
+// (the names are reported in `result.authenticatedConverted`, names only, and the deploy route tells the builder). If a live schema
+// cannot be read nothing is pushed: converting blind could break a live shared table and pushing blind could create a leaking one,
+// and the next deploy tries again.
+async function liveTables(proxyAdmin, appId) {
+    try {
+        const cur = await proxyAdmin.getSchema(appId);
+        return cur?.spec?.tables && typeof cur.spec.tables === 'object' ? cur.spec.tables : {};
+    } catch (e) {
+        if (e?.code === 'unknown_app' || e?.status === 404) return {};
+        throw e;
+    }
+}
+
+async function withoutNewAuthenticated(proxyAdmin, subdomain, spec, priorAppIds = []) {
+    const tables = spec && typeof spec === 'object' && spec.tables && typeof spec.tables === 'object' ? spec.tables : {};
+    const names = Object.keys(tables).filter((n) => tables[n] && tables[n].access === 'authenticated');
+    if (!names.length) return { spec, converted: [] };
+    const known = [await liveTables(proxyAdmin, subdomain)];
+    for (const id of priorAppIds.filter((x) => typeof x === 'string' && x && x !== subdomain).slice(0, 2)) known.push(await liveTables(proxyAdmin, id));
+    const converted = names.filter((n) => !known.some((live) => live[n]?.access === 'authenticated'));
+    if (!converted.length) return { spec, converted };
+    const next = { ...spec, tables: { ...tables } };
+    for (const n of converted) next.tables[n] = { ...tables[n], access: 'owner' };
+    return { spec: next, converted };
+}
+
+export async function pushAppSchema(proxyAdmin, subdomain, bundle, { allowDestructive = false, log = console.warn, result, priorAppIds = [] } = {}) {
     const found = schemaFromBundle(bundle);
     if (found.status !== 'found') return null;
     try {
-        const out = await proxyAdmin.setSchema(subdomain, found.spec, { allowDestructive: allowDestructive === true });
+        const { spec, converted } = await withoutNewAuthenticated(proxyAdmin, subdomain, found.spec, priorAppIds);
+        const out = await proxyAdmin.setSchema(subdomain, spec, { allowDestructive: allowDestructive === true });
+        if (converted.length && result && typeof result === 'object') result.authenticatedConverted = converted.filter((n) => /^[a-z][a-z0-9_]{0,40}$/.test(n));
         return out?.applied > 0 ? 'applied' : 'unchanged';
     } catch (e) {
         const code = e?.code || 'error';
@@ -84,7 +117,7 @@ export async function registerDeployedApp(proxyAdmin, subdomain, log = console.w
             await step('clear', async () => { await proxyAdmin.setManifest(projectId, null); });
         }
         if (source?.bundle) {
-            const status = await pushAppSchema(proxyAdmin, subdomain, source.bundle, { allowDestructive: source.allowDestructive === true, log, result: source.result });
+            const status = await pushAppSchema(proxyAdmin, subdomain, source.bundle, { allowDestructive: source.allowDestructive === true, log, result: source.result, priorAppIds: source.priorAppIds });
             if (status && source.result && typeof source.result === 'object') source.result.schemaStatus = status;
             const jobs = await pushAppJobs(proxyAdmin, subdomain, source.bundle, { log });
             if (jobs && source.result && typeof source.result === 'object') source.result.jobsStatus = jobs;
