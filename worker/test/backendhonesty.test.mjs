@@ -199,7 +199,7 @@ test('plan with the flag on: edits are not checked and an app on the real backen
     assert.equal(fin.record.findings, undefined);
 });
 
-test('plan: with the flag off the creator-facing notes still carry the notice the page shows (#171 behaviour)', () => {
+test('plan: with the flag off the creator-facing notes still carry the notice the page shows', () => {
     const plan = planForBuild({ kind: 'generate', prompt: 'Una app de gastos compartidos con amigos, con login', vibeOn: false });
     const fin = plan.finish({ 'index.html': page('<p>hola</p>') });
     assert.deepEqual(fin.notes.map((n) => n.code), ['device']);
