@@ -16,6 +16,7 @@ import telegramRoutes from './routes/telegram.routes.js';
 import { reportCrash } from './lib/failureReporter.js';
 import { flushLlmUsage } from './lib/llmUsageInstance.js';
 import githubRoutes from './routes/github.routes.js';
+import { reconcileDomains } from './services/domainService.js';
 import appdataRoutes from './routes/appdata.routes.js';
 import { createSecretsRouter } from './routes/secrets.routes.js';
 import { createUsageRouter } from './routes/usage.routes.js';
@@ -173,6 +174,9 @@ for (const sig of ['SIGTERM', 'SIGINT']) {
 app.listen(PORT, () => {
     console.log(`VibeCoder backend running on http://localhost:${PORT}`);
 });
+
+// Custom domains still waiting for DNS or a certificate are re-checked on a patient schedule (and dead attempts released); does nothing unless CUSTOM_DOMAINS_V2 is on.
+if (process.env.NODE_ENV !== 'test') { const t = setInterval(() => { void reconcileDomains().catch(() => {}); }, 60_000); t.unref?.(); }
 
 // Failure-rate signal on its own clock too: the cleanup cron is an external scheduler and may not be firing. FAILURE_RATE_SWEEP_MS=0 turns it off.
 if (process.env.NODE_ENV !== 'test' && Number(process.env.FAILURE_RATE_SWEEP_MS ?? 30 * 60_000) > 0) startFailureRateSweep(buildFailureRate, Number(process.env.FAILURE_RATE_SWEEP_MS ?? 30 * 60_000));
