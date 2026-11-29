@@ -31,9 +31,9 @@ Which sets a visitor sees (`chipSetsFor`):
 
 ### The landing page has a control group
 
-Chips on the landing page replace the usual four chips, so half of the visitors keep the usual chips. The split is deterministic: a random id is created once in the visitor's own browser (`vb_lf_id`, never sent anywhere) and an even hash of it decides `chips` or `control`, so a visitor stays in the same arm on every visit. Blocked storage means control (an id that cannot be kept would change every visit). The arm travels with the pending prompt through sign-up and is sent with the first build as `landingArm`, stored as `lf_arm` on `build_started`. This is the one randomised comparison in the design: chips versus no chips for visitors of the same language. The Create page row is **additive** (it sits above the generic ideas for everyone) and is not randomised.
+Chips on the landing page replace the usual four chips, so half of the visitors keep the usual chips. The split is deterministic: a random id is created once in the visitor's own browser (`vb_lf_id`, never sent anywhere) and an even hash of it decides `chips` or `control`, so a visitor stays in the same arm on every visit. Blocked storage means control (an id that cannot be kept would change every visit). The arm travels with the pending prompt through sign-up and is sent with the first build as `landingArm`, stored as `lf_arm` on `build_started`. This is the one randomised comparison in the design, and it measures **landing placement only**: the language chips on the landing page versus the usual chips on the landing page, for visitors of the same language. It is not a test of chips against no chips. The Create page row is **additive** (it sits above the generic ideas for everyone) and is not randomised, so a `control` visitor who signs up sees the same language row on the Create page one step later and can tap it. Report `chip_id` presence in the control arm next to the `chips` arm, and read the difference as "language chips on the landing page versus on the Create page only".
 
-Until the browser language is known the landing page renders a spacer of the same height instead of the usual chips, so a visitor never sees English chips and then a swap. Each row has its own `lang` and `dir` and its own group label (the set's heading, in its language), so a screen reader reads Arabic chips with an Arabic label. Chip buttons on the Create page have no tooltip (the whole prompt as a description is noise). The landing prompt box grows to show a long chip prompt.
+Until the browser language is known the landing page renders a spacer instead of the usual chips, so a visitor never sees English chips and then a swap. Known limit: the layout still shifts. The spacer is 40 px; when the chips appear, one set of four chips wraps to two rows at 360 px wide, so the content below moves down by about 44 px (measured: the Play badge at 657 px in the server render and 701 px after hydration), and by about 136 px for `en-IN`, which gets two sets. Control-arm visitors and visitors without a set also get their usual chips only after hydration, not in the server HTML. Not fixed here (it would be a change to the page); check it before reading engagement numbers. Each row has its own `lang` and `dir` and its own group label (the set's heading, in its language), so a screen reader reads Arabic chips with an Arabic label. Chip buttons on the Create page have no tooltip (the whole prompt as a description is noise). The landing prompt box grows to show a long chip prompt.
 
 Right to left: the Arabic row and its buttons carry `lang="ar" dir="rtl"`, so they read and wrap right to left on a left-to-right page, and the prompt boxes use `dir="auto"` so a filled-in Arabic prompt aligns right. The strings contain no direction marks (a test checks).
 
@@ -128,7 +128,7 @@ Taps per set: distinct people who saw a set and tapped one of its chips, over di
 
 Comparisons, in order of how much to trust them:
 
-1. **Landing page, `chips` versus `control`, same language** (`arm` column): randomised, the only comparison that can say anything about an effect. It still needs the sample sizes below, halved by the split.
+1. **Landing page, `chips` versus `control`, same language** (`arm` column): randomised, the only comparison that can say anything about an effect, and the effect is landing placement (the control arm still gets the chips on the Create page). It still needs the sample sizes below, halved by the split.
 2. **Chip versus typed** (`src` column): self-selected. People who tap a chip may differ from people who type. An association, never an effect. Do not read it as causal and do not randomise it.
 3. **Tap share by chip and set**: descriptive demand, not a preference between ideas that were never shown in turn.
 
@@ -147,7 +147,7 @@ Precision of the share itself: **Wilson 95% intervals**, in percent, for n first
 | 100 | 2.2 to 11.2 | 5.5 to 17.4 | 13.3 to 28.9 | 30.9 to 49.8 |
 | 200 | 2.7 to 9.0 | 6.6 to 14.9 | 15.0 to 26.1 | 33.5 to 46.9 |
 
-If no first build in n comes from a chip, the one-sided 95% upper bound for the true share is 1 - 0.05^(1/n): 14% at n = 20, 5.8% at n = 50, 3.0% at n = 100, 1.5% at n = 200 (the "rule of three", 3 / n, is within a tenth of a point).
+If no first build in n comes from a chip, the one-sided 95% upper bound for the true share is 1 - 0.05^(1/n): 14% at n = 20, 5.8% at n = 50, 3.0% at n = 100, 1.5% at n = 200 (the "rule of three", 3 / n, is a rough shortcut that is too high at small n: 15.0% at n = 20 against 13.9% exact, 6.0% at n = 50 against 5.8%; it is within a tenth of a point only from n = 100).
 
 Creators needed **per arm** to tell two rates apart (equal arms, 5% two-sided, 80% power). The plain normal-approximation figure is optimistic at these sizes; the continuity-corrected figure is closer to what a Fisher exact test needs, so plan on the second column:
 

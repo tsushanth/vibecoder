@@ -32,3 +32,23 @@ test('the docs say success is a working published app, not just a published one,
     assert.doesNotMatch(doc, /plus or minus 5 points/i);
     assert.match(doc, /0\.9 to 23\.6/);
 });
+
+test('the docs call the randomised comparison landing placement, not "chips versus no chips", and own up to the layout shift', () => {
+    assert.doesNotMatch(doc, /chips versus no chips/i, 'the control arm still gets the chips on the Create page');
+    assert.match(doc, /landing placement/i);
+    assert.match(doc, /Create page one step later/);
+    assert.match(doc, /Known limit: the layout still shifts/);
+    assert.match(doc, /44 px/);
+    assert.match(doc, /136 px/);
+});
+
+test('the docs do not claim the rule of three is within a tenth of a point at small n (it is 15.0 against 13.9 at n = 20)', () => {
+    assert.doesNotMatch(doc, /within a tenth of a point\)/);
+    assert.match(doc, /15\.0% at n = 20/);
+    assert.match(doc, /6\.0% at n = 50/);
+    // the numbers themselves
+    const exact = (n) => (1 - 0.05 ** (1 / n)) * 100;
+    assert.equal(exact(20).toFixed(1), '13.9');
+    assert.equal(exact(50).toFixed(1), '5.8');
+    assert.ok(Math.abs(300 / 100 - exact(100)) < 0.1 && Math.abs(300 / 200 - exact(200)) < 0.1);
+});

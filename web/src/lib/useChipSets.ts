@@ -24,7 +24,8 @@ export function useChipSets(siteLocale: string): ChipSets {
   return { ready: true, sets: chipSetsFor(siteLocale, key.slice(1).split(',').filter(Boolean)) };
 }
 
-const armSnapshot = () => landingArm();
+// With the flag off nothing is read or kept: landingArm() would create and store a random id in every visitor's localStorage.
+const armSnapshot = (): LandingArm | '' => (LANGUAGE_FIRST ? landingArm() : '');
 const armServer = (): LandingArm | '' => '';
 
 /** The sets plus the visitor's landing-page arm (`chips` sees the sets, `control` sees the usual chips). */

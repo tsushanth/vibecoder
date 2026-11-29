@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { CHIP_LOCALES, ALL_CHIP_IDS, chipLocaleFor, chipSetsFor, LANGUAGE_FIRST } from './localeChips.ts';
 
 const sets = Object.values(CHIP_LOCALES);
@@ -96,18 +97,73 @@ test('the ban list itself catches the words it is meant to (so it cannot rot int
 
 // The generator builds single-device apps (data stays in the visitor's own browser). A chip that says a customer picks, books or sees
 // something, or that the owner changes something customers see, would publish an app that cannot do it. These chips are owner-only tools.
-test('no chip asks for data shared between people or devices; booking and price chips say the data stays on this device', () => {
-  const SHARED = /customers? (?:pick|can|see|choose)|the customer picks|el cliente elige|clientes? pueden|o cliente escolhe|clientes podem|pelanggan memilih|müşteri(?:ler)? (?:seçsin|görsün)|khách chọn|khách xem|يختار (?:الزبون|العميل)|share button|botón (?:para )?compartir|botão (?:para )?compartilhar|tombol bagikan|paylaş düğmesi|nút chia sẻ|زر لمشاركة|शेयर बटन|share karne|customer ko bhejne/iu;
-  for (const s of sets) for (const c of s.chips) assert.ok(!SHARED.test(c.prompt), `${c.id}: ${c.prompt.match(SHARED)?.[0]}`);
-  const LOCAL = /this device|este celular|neste celular|HP ini|isi phone|इसी फ़ोन|هذا الهاتف|bu telefonda|điện thoại này/iu;
+// A phrase blacklist cannot judge meaning (36 rephrasings such as "the customer books a slot" or "el cliente reserva" passed the old one), so the
+// guards are: (1) the exact approved text of every chip is pinned below, so ANY edit fails loudly and goes through a deliberate re-approval;
+// (2) a few positive rules that name the single-device wording in each chip's own language; (3) a short list of known bad phrases.
+const SNAPSHOT = new URL('./testing/golden/chips.approved.json', import.meta.url);
+const snapshotOf = () => Object.fromEntries(Object.entries(CHIP_LOCALES).map(([k, s]) => [k, {
+  lang: s.lang, code: s.code, dir: s.dir, heading: s.heading,
+  chips: s.chips.map((c) => ({ id: c.id, label: c.label, prompt: c.prompt })),
+}]));
+
+test('every chip is pinned: the heading, label and prompt of all 36 chips equal the approved text, character for character', () => {
+  if (process.env.CHIP_SNAPSHOT_WRITE === '1') writeFileSync(SNAPSHOT, `${JSON.stringify(snapshotOf(), null, 2)}\n`);
+  const approved = JSON.parse(readFileSync(SNAPSHOT, 'utf8')) as ReturnType<typeof snapshotOf>;
+  const now = snapshotOf();
+  assert.equal(Object.values(approved).reduce((n, s) => n + s.chips.length, 0), 36, 'the approved file holds 36 chips');
+  assert.deepEqual(Object.keys(now), Object.keys(approved), 'the same chip sets, in the same order');
+  for (const key of Object.keys(approved) as Array<keyof typeof approved>) {
+    assert.equal(now[key].heading, approved[key].heading, `${key} heading changed`);
+    assert.deepEqual({ ...now[key], chips: undefined }, { ...approved[key], chips: undefined }, `${key} set attributes changed`);
+    assert.deepEqual(now[key].chips.map((c) => c.id), approved[key].chips.map((c) => c.id), `${key}: chip ids changed`);
+    for (const [i, c] of approved[key].chips.entries()) {
+      assert.equal(now[key].chips[i].label, c.label, `${c.id} label changed: chip wording needs re-approval (docs/language-first-chips.md native-review list), then CHIP_SNAPSHOT_WRITE=1 node --test src/lib/localeChips.test.mts`);
+      assert.equal(now[key].chips[i].prompt, c.prompt, `${c.id} prompt changed: chip wording needs re-approval (docs/language-first-chips.md native-review list), then CHIP_SNAPSHOT_WRITE=1 node --test src/lib/localeChips.test.mts`);
+    }
+  }
+});
+
+// The single-device sentence and the owner-only framing, in each set's own language (an English sentence inside an Arabic chip does not count).
+const STAYS_HERE: Record<string, RegExp> = {
+  en: /It stays on this device\./, es419: /Se guarda en este celular\./, ptbr: /Fica salva neste celular\./, id: /Tersimpan di HP ini\./,
+  hinglish: /isi phone me save rahe\./, hi: /इसी फ़ोन में सेव रहे।/, ar: /(?:محفوظة|محفوظًا) على هذا الهاتف\./u, tr: /[Bb]u telefonda kayıtlı kalsın\./, vi: /(?:lưu|Lưu) trên điện thoại này\./u,
+};
+const OWNER_ONLY: Record<string, RegExp> = {
+  en: /only I use/, es419: /solo uso yo/, ptbr: /só para eu usar/, id: /hanya saya pakai/, ar: /أستخدمه وحدي/, tr: /Sadece benim kullandığım/, vi: /chỉ mình tôi dùng/,
+};
+
+test('every price and booking chip says, in its own language, that the data stays on this device; every booking chip says only the owner uses it', () => {
+  let priceOrBooking = 0, booking = 0;
   for (const s of sets) for (const c of s.chips) {
     const idea = c.id.split('_')[1];
-    if (idea === 'prices' || idea === 'booking') assert.ok(LOCAL.test(c.prompt), `${c.id} must say it stays on this device`);
+    if (idea !== 'prices' && idea !== 'booking') continue;
+    priceOrBooking++;
+    assert.match(c.prompt, STAYS_HERE[s.key], `${c.id} must say it stays on this device, in ${s.key}`);
+    if (idea === 'booking') {
+      booking++;
+      assert.match(c.prompt, OWNER_ONLY[s.key], `${c.id} must say only the owner uses it, in ${s.key}`);
+    }
   }
+  assert.equal(priceOrBooking, 15, 'the 8 price and 7 booking chips');
+  assert.equal(booking, 7);
+});
+
+test('no chip promises sharing, customer-facing pages, accounts, sync or messages (known phrases; the pinned text above is the real guard)', () => {
+  const SHARED = /customers? (?:pick|can|see|choose|book)|the customer (?:picks|books)|el cliente (?:elige|reserva)|clientes? pueden|o cliente (?:escolhe|reserva)|clientes podem|pelanggan memilih|müşteri(?:ler)? (?:seçsin|görsün)|khách chọn|khách xem|يختار (?:الزبون|العميل)|share button|botón (?:para )?compartir|botão (?:para )?compartilhar|tombol bagikan|paylaş düğmesi|nút chia sẻ|زر لمشاركة|शेयर बटन|share karne|customer ko bhejne|public link|booking page|sync|log ?in|sign ?in|account|SMS|e-?mail|notification/iu;
+  for (const s of sets) for (const c of s.chips) assert.ok(!SHARED.test(c.prompt), `${c.id}: ${c.prompt.match(SHARED)?.[0]}`);
   // the two ledgers (credit book, attendance) keep a debt record in one browser: they offer a copy or print
   for (const c of [...CHIP_LOCALES.hinglish.chips, ...CHIP_LOCALES.hi.chips].filter((x) => /khata|attendance/.test(x.id))) {
     assert.ok(/copy|print|कॉपी|प्रिंट/i.test(c.prompt), `${c.id} offers a copy or print`);
   }
+});
+
+test('the pinning test itself fails on the rewrite that used to slip through', () => {
+  // the mutant a round-2 review found: en_booking rewritten so a customer books a slot, still ending "It stays on this device."
+  const mutant = 'Build a booking page where the customer books a slot for my small business: name, phone number, service, day and time, and a list of bookings. It stays on this device.';
+  const approved = JSON.parse(readFileSync(SNAPSHOT, 'utf8')).en.chips.find((c: { id: string }) => c.id === 'en_booking');
+  assert.notEqual(mutant, approved.prompt);
+  assert.match(mutant, STAYS_HERE.en, 'the old positive rule alone would have accepted it');
+  assert.doesNotMatch(mutant, OWNER_ONLY.en, 'the owner-only rule rejects it');
 });
 
 test('every set offers the small-business basics a demand test compares across languages (an order list, a price list)', () => {
