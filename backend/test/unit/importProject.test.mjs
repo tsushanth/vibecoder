@@ -127,3 +127,67 @@ test('fileProblem: direct checks', () => {
     assert.equal(fileProblem('.well-known/x.txt', Buffer.from('x')), 'hidden_file');
     assert.equal(fileProblem('Thumbs.db', Buffer.from('x')), 'junk_file');
 });
+
+// ---- run time on hostile input: every pattern, 1 MB, as a pasted page and as index.html in a ZIP
+const MB = 1024 * 1024;
+const rep = (s, n) => s.repeat(Math.ceil(n / s.length));
+const HOSTILE = {
+    'the word token repeated': rep('token', MB - 40),
+    'token with spaces': rep('token  ', MB - 40),
+    'unclosed href': `<a href="${'a'.repeat(MB - 60)}`,
+    'unclosed src': `<img src='${'a'.repeat(MB - 60)}`,
+    'repeated href quotes': rep('<a href="a', MB - 40),
+    'repeated title opens': rep(' <title', MB - 40),
+    'repeated script opens': rep(' <script', MB - 40),
+    'repeated script src': rep('<script src=', MB - 40),
+    'repeated framework-like scripts': rep('<script type="module" ', MB - 40),
+    'fetch calls': rep('fetch(a);', MB - 40),
+    'fetch with spaces': `fetch${' '.repeat(MB - 60)}`,
+    'repeated key heads': rep('eyJ', MB - 40),
+    'repeated sk-': rep('sk-', MB - 40),
+    'src with external urls': rep('<img src="http://a.example/x">', MB - 40),
+};
+for (const [name, body] of Object.entries(HOSTILE)) {
+    test(`1 MB of hostile text is checked in under 100 ms: ${name}`, () => {
+        const page = `<!doctype html><html><head><title>x</title></head><body>${body}`.slice(0, MB - 1);
+        // best of three: a busy machine (the whole suite runs in parallel) can slow one run, but not make a linear scan quadratic
+        const best = (fn) => { let min = Infinity, last; for (let i = 0; i < 3; i++) { const t = process.hrtime.bigint(); last = fn(); min = Math.min(min, Number(process.hrtime.bigint() - t) / 1e6); } return { min, last }; };
+        const pasteRun = best(() => prepareImport({ html: page })); const a = pasteRun.last; const paste = pasteRun.min;
+        const zipBytes = rawZip([{ name: 'index.html', data: page }, { name: 'a.js', data: body.slice(0, MB) }, { name: 'a.json', data: body.slice(0, MB) }]);
+        const zipRun = best(() => prepareImport({ zip: zipBytes })); const b = zipRun.last; const zipMs = zipRun.min;
+        assert.ok(a.ok === true || a.code, name); assert.ok(b.ok === true || b.code, name);
+        assert.ok(paste < 100, `${name} paste: ${paste.toFixed(0)} ms`);
+        assert.ok(zipMs < 200, `${name} zip: ${zipMs.toFixed(0)} ms`);
+    });
+}
+
+test('secrets are found in json, txt, md, xml and webmanifest files too, and reported with the real file name', () => {
+    const KEY = 'sk-' + 'a1B2c3D4e5F6g7H8i9J0k1L2';
+    for (const name of ['data.json', 'notes.txt', 'README.md', 'feed.xml', 'site.webmanifest']) {
+        const body = name.endsWith('json') || name.endsWith('manifest') ? `{"k":"${KEY}"}` : `key: ${KEY}`;
+        const r = prepareImport({ zip: z([['index.html', PAGE], [name, body]]) });
+        assert.equal(r.ok, false, name); assert.equal(r.code, 'scan_failed');
+        assert.deepEqual(r.findings.map((f) => [f.kind, f.file]), [['hardcoded_secret', name]], name);
+    }
+    assert.equal(prepareImport({ zip: z([['index.html', PAGE], ['notes.txt', 'fetch("https://example.com") is fine in prose']]) }).ok, true);
+});
+
+test('the refusal says it is a best-effort check, never that apps may not do something', () => {
+    const r = prepareImport({ html: '<html><body><script>fetch("https://x.example/a")</script></body></html>' });
+    assert.match(r.message, /best-effort/i); assert.match(r.message, /not a guarantee/i); assert.doesNotMatch(r.message, /may not/i);
+});
+
+test('a file and a folder with the same name are refused before anything is stored', () => {
+    for (const entries of [[['index.html', PAGE], ['a.html', 'x'], ['a.html/b.css', 'a{}']], [['index.html', PAGE], ['A.html/b.css', 'a{}'], ['a.HTML', 'x']], [['index.html', PAGE], ['css', 'x'], ['css/app.css', 'a{}']]]) {
+        const r = prepareImport({ zip: z(entries) });
+        assert.deepEqual([r.ok, r.code, r.status], [false, 'path_conflict', 400]);
+    }
+});
+
+test('platform files from a stranger are left out: vibe manifests, injected scripts, CLAUDE.md', () => {
+    const r = prepareImport({ zip: z([['index.html', PAGE], ['vibe.manifest.json', '{}'], ['vibe.schema.json', '{}'], ['vibe.jobs.json', '[]'], ['vibe.js', 'x=1'], ['hooks.js', 'x=1'], ['pack.config.js', 'x=1'], ['js/CLAUDE.md', 'x'], ['CLAUDE.md', 'x'], ['js/hooks.js', 'y=2'], ['app.js', 'z=3']]) });
+    assert.equal(r.ok, true, JSON.stringify(r));
+    assert.deepEqual(names(r).sort(), ['app.js', 'index.html', 'js/hooks.js']);
+    const why = reasons(r);
+    for (const n of ['vibe.manifest.json', 'vibe.schema.json', 'vibe.jobs.json', 'vibe.js', 'hooks.js', 'pack.config.js', 'CLAUDE.md', 'js/CLAUDE.md']) assert.equal(why[n], 'reserved_file', n);
+});

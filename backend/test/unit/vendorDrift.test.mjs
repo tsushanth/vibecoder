@@ -15,3 +15,9 @@ for (const file of ['capture.js', 'vault-capture.js', 'scanner.js', 'ssrf.js']) 
         assert.ok(vendored.equals(source), `vendored ${file} drifted from platform/vibe-proxy/${file}; re-copy it`);
     });
 }
+
+test('backend/lib/vendor/publishFilter.js is byte-identical to deploy-server/publishFilter.js', () => {
+    const vendored = fs.readFileSync(path.join(ROOT, 'backend', 'lib', 'vendor', 'publishFilter.js'));
+    const source = fs.readFileSync(path.join(ROOT, 'deploy-server', 'publishFilter.js'));
+    assert.ok(vendored.equals(source), 'vendored publishFilter.js drifted from deploy-server/publishFilter.js; re-copy it');
+});

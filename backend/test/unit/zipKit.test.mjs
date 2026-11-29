@@ -104,3 +104,24 @@ test('directory entries are ignored', () => {
     const r = readZip(rawZip([{ name: 'css/', data: '' }, ok(), { name: 'css/a.css', data: 'a{}' }]));
     assert.deepEqual(r.files.map((f) => f.path), ['index.html', 'css/a.css']);
 });
+
+test('every inflate is capped at the size the entry declares (memory is bounded before the size check)', async () => {
+    const zlib = (await import('node:zlib')).default;
+    const { mock } = await import('node:test');
+    const spy = mock.method(zlib, 'inflateRawSync');
+    try {
+        readZip(rawZip([ok('a.html', '<p>hello</p>'), { name: 'b.js', data: 'x'.repeat(5000) }]));
+        assert.equal(spy.mock.calls.length, 2);
+        assert.deepEqual(spy.mock.calls.map((c) => c.arguments[1].maxOutputLength), [12, 5000]);
+        spy.mock.resetCalls();
+        // a bomb whose header claims 10 bytes: the inflate is told to stop at 10, so nothing larger is ever built
+        assert.equal(code(() => readZip(rawZip([ok(), { name: 'x.js', data: Buffer.alloc(20_000_000, 97), usize: 10 }]), { limits: { ...IMPORT_LIMITS, maxZipBytes: 30e6 } })), 'corrupt_entry');
+        assert.equal(spy.mock.calls.at(-1).arguments[1].maxOutputLength, 10);
+    } finally { spy.mock.restore(); }
+});
+
+test('a file and a folder with the same path are refused', () => {
+    assert.equal(code(() => readZip(rawZip([ok(), { name: 'a.html', data: 'x' }, { name: 'a.html/b.css', data: 'y' }]))), 'path_conflict');
+    assert.equal(code(() => readZip(rawZip([ok(), { name: 'A/b', data: 'x' }, { name: 'a', data: 'y' }]))), 'path_conflict');
+    assert.equal(code(() => readZip(rawZip([ok(), { name: 'a/b.css', data: 'x' }, { name: 'a/c.css', data: 'y' }, { name: 'ab', data: 'z' }]))), null);
+});

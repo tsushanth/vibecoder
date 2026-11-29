@@ -146,6 +146,11 @@ export function readZip(zip, { limits = IMPORT_LIMITS, onUnsafePath = 'reject' }
         if (crc32(data) !== e.crc) throw new ZipError('corrupt_entry', 'checksum');
         out.push({ path, data });
     }
+    // A file and a folder with the same path ("a.html" and "a.html/b.css") can not both be written to a disk.
+    for (const key of seen) {
+        const parts = key.split('/');
+        for (let i = 1; i < parts.length; i++) if (seen.has(parts.slice(0, i).join('/'))) throw new ZipError('path_conflict', key.slice(0, 120));
+    }
     // Two entries whose bytes overlap are how a small file claims a huge tree; real archives never do this.
     ranges.sort((a, b) => a[0] - b[0]);
     for (let i = 1; i < ranges.length; i++) if (ranges[i][0] < ranges[i - 1][1]) throw new ZipError('overlapping_entries');

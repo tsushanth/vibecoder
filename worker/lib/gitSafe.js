@@ -1,6 +1,7 @@
 // Git helpers for the worker. Every git command is run as a program with an argument list (never through a shell), and the values that
 // come from a request (repository name, commit id, branch, project id) are checked against strict patterns before they are used.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -97,12 +98,18 @@ const safeEnv = () => ({
  * @param {object} o
  * @param {(file:string,args:string[],opts:object)=>any} [o.run] the program runner (execFileSync); replaced in tests
  * @param {(repoName:string)=>string} o.cloneUrl
+ * @param {(file:string,args:string[],opts:object)=>Promise<any>} [o.runAsync] the same, without blocking the process; replaced in tests
  * @param {(dir:string)=>void} [o.verifyRepo] checks a repository folder before a command that reads its config runs; replaced in tests
  */
-export function makeGit({ run = execFileSync, cloneUrl, verifyRepo = assertCleanRepo }) {
+export function makeGit({ run = execFileSync, runAsync = promisify(execFile), cloneUrl, verifyRepo = assertCleanRepo }) {
     const git = (args, opts = {}) => {
         try { return run('git', [...SAFE_CONFIG, ...args], { stdio: ['ignore', 'pipe', 'pipe'], env: safeEnv(), ...opts }); }
         catch (err) { const e = new Error(scrub(err?.message).split('\n').slice(0, 2).join(' | ')); e.status = err?.status; throw e; }
+    };
+    // Same call, without holding the process while git runs (the build worker serves builds from this process).
+    const gitAsync = async (args, opts = {}) => {
+        try { return (await runAsync('git', [...SAFE_CONFIG, ...args], { env: safeEnv(), maxBuffer: 1024 * 1024, ...opts })).stdout; }
+        catch (err) { const e = new Error(scrub(err?.message).split('\n').slice(0, 2).join(' | ')); e.status = err?.code; throw e; }
     };
     const out = (args, opts = {}) => String(git(args, { encoding: 'utf-8', ...opts })).trim();
 
@@ -157,6 +164,22 @@ export function makeGit({ run = execFileSync, cloneUrl, verifyRepo = assertClean
             git(['-C', tempDir, 'remote', 'add', 'origin', cloneUrl(repoName)]);
             git(['-C', tempDir, 'push', '-u', 'origin', 'main'], { timeout: 60000 });
             return out(['-C', tempDir, 'rev-parse', 'HEAD']);
+        },
+        /** Async: the files of one saved commit into targetDir (no .git is left in the working tree check; the caller removes it). Resolves false when the repo has no such commit. */
+        async cloneAtCommit(repoName, sha, targetDir) {
+            need(isSafeRepoName(repoName), 'repository name');
+            need(isCommitSha(sha), 'commit id');
+            const id = sha.toLowerCase();
+            await gitAsync(['clone', '--quiet', '--no-checkout', cloneUrl(repoName), targetDir], { timeout: 60000 });
+            try { await gitAsync(['-C', targetDir, 'cat-file', '-e', `${id}^{commit}`], { timeout: 15000 }); } catch { return false; }
+            verifyRepo(targetDir);
+            await gitAsync(['-C', targetDir, '-c', 'advice.detachedHead=false', 'checkout', '--quiet', '--detach', '--force', id], { timeout: 60000 });
+            return true;
+        },
+        /** Async shallow copy of the latest files. */
+        async shallowCloneAsync(repoName, targetDir) {
+            need(isSafeRepoName(repoName), 'repository name');
+            await gitAsync(['clone', '--quiet', '--depth', '1', cloneUrl(repoName), targetDir], { timeout: 45000 });
         },
         /** Shallow copy of the latest files (no history), for the bundle route. */
         shallowClone(repoName, targetDir) {

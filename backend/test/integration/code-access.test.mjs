@@ -19,16 +19,22 @@ const CURRENT = mkBundle([['index.html', PAGE], ['app.js', 'console.log("current
 const OLD = mkBundle([['index.html', PAGE], ['app.js', 'console.log("old")']]);
 const HOSTILE = rawZip([{ name: 'index.html', data: PAGE }, { name: '../../etc/evil.js', data: 'x' }, { name: 'a\\b.js', data: 'x' }, { name: 'l.js', data: '/etc/passwd', ...SYMLINK }, { name: 'app.js', data: '</script><script>alert(1)</script>' }]).toString('base64');
 
+const PRIV2 = '55555555-5555-4555-8555-555555555555', PRIV3 = '66666666-6666-4666-8666-666666666666', LISTED = '77777777-7777-4777-8777-777777777777';
+const WITH_PLATFORM = rawZip([['index.html', PAGE], ['app.js', 'x=1'], ['vibe.manifest.json', '{"secret":"name"}'], ['vibe.schema.json', '{}'], ['vibe.jobs.json', '[]'], ['data/vibe.jobs.json', '[]'], ['odd[1].js', 'y=2']].map(([name, data]) => ({ name, data }))).toString('base64');
 const rows = {
-    [PRIV]: { id: PRIV, title: 'Cat Clicker!', creator_id: OWNER, is_public: false, github_repo: 'app-priv', bundle: null },
-    [PUB]: { id: PUB, title: 'Public One', creator_id: OWNER, is_public: true, github_repo: null, bundle: CURRENT },
-    [NOREPO]: { id: NOREPO, title: 'Local', creator_id: OWNER, is_public: false, github_repo: null, bundle: HOSTILE },
+    [PRIV]: { id: PRIV, title: 'Cat Clicker!', creator_id: OWNER, is_public: false, github_repo: 'app-priv', bundle: null, updated_at: 't1' },
+    [PRIV2]: { id: PRIV2, title: 'Two', creator_id: OWNER, is_public: false, github_repo: 'app-priv2', bundle: null, updated_at: 't1' },
+    [PRIV3]: { id: PRIV3, title: 'Three', creator_id: OWNER, is_public: false, github_repo: 'app-priv3', bundle: null, updated_at: 't1' },
+    [PUB]: { id: PUB, title: 'Public One', creator_id: OWNER, is_public: true, github_repo: null, bundle: CURRENT, updated_at: 't1' },
+    [LISTED]: { id: LISTED, title: 'Listed Platform', creator_id: OWNER, is_public: true, github_repo: null, bundle: WITH_PLATFORM, updated_at: 't1' },
+    [NOREPO]: { id: NOREPO, title: 'Local', creator_id: OWNER, is_public: false, github_repo: null, bundle: HOSTILE, updated_at: 't1' },
 };
+const selects = [];
 const inserts = [];
 stubSupabase(supabase, (q) => {
     if (q.table === 'users') { const id = eqOf(q, 'user_id'); return { data: id === 'device-1' ? { email: null } : { email: `${id}@example.com` }, error: null }; }
     if (q.table === 'projects' && q.op === 'insert') { inserts.push(q.payload); return { data: q.payload, error: null }; }
-    if (q.table === 'projects' && q.single) { const r = rows[eqOf(q, 'id')]; return r ? { data: r, error: null } : { data: null, error: { code: 'PGRST116' } }; }
+    if (q.table === 'projects' && q.single) { selects.push(q.filters.find((f) => f[0] === 'select')?.[1] || ''); const r = rows[eqOf(q, 'id')]; return r ? { data: r, error: null } : { data: null, error: { code: 'PGRST116' } }; }
     return { data: [], error: null };
 });
 supabase.auth.getUser = async (t) => {
@@ -37,11 +43,12 @@ supabase.auth.getUser = async (t) => {
     if (t.startsWith('down-')) throw new Error('network down');
     return { data: { user: null }, error: { status: 401, message: 'bad token' } };
 };
-const { default: router } = await import('../../routes/codeAccess.routes.js');
+const { default: router, MAX_READS_AT_ONCE, _readsNow, _resetUserWindow } = await import('../../routes/codeAccess.routes.js');
+const { bundleCache, versionCache } = await import('../../lib/bundleCache.js');
 const { _clearAuthCache } = await import('../../lib/verifiedUser.js');
 
 const realFetch = globalThis.fetch;
-let srv, workerCalls, workerBundleStatus, workerVersions, initRepoOk;
+let srv, workerCalls, workerBundleStatus, workerVersions, initRepoOk, workerGate;
 before(async () => {
     globalThis.fetch = (url, o = {}) => {
         const u = new URL(String(url));
@@ -51,7 +58,7 @@ before(async () => {
         const j = (status, body) => Promise.resolve(new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } }));
         let m;
         if ((m = /^\/bundle-at\/([^/]+)\/([^/]+)$/.exec(u.pathname))) return workerVersions[m[2]] ? j(200, { bundle: workerVersions[m[2]] }) : j(404, { code: 'commit_not_found' });
-        if (/^\/bundle\//.test(u.pathname)) return j(workerBundleStatus, workerBundleStatus === 200 ? { bundle: CURRENT } : { error: 'x' });
+        if (/^\/bundle\//.test(u.pathname)) { const reply = () => j(workerBundleStatus, workerBundleStatus === 200 ? { bundle: CURRENT } : { error: 'x' }); return workerGate ? workerGate.then(reply) : reply(); }
         if (u.pathname === '/init-repo') return initRepoOk ? j(200, { repoName: 'app-new' }) : j(500, { error: 'x' });
         throw new Error('unexpected worker path ' + u.pathname);
     };
@@ -59,7 +66,7 @@ before(async () => {
     srv = await listen(app);
 });
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
-beforeEach(() => { workerCalls = []; workerBundleStatus = 200; workerVersions = { abc1234: OLD }; initRepoOk = true; inserts.length = 0; _clearAuthCache(); delete process.env.CODE_VIEW_ENABLED; delete process.env.PROJECT_IMPORT_ENABLED; delete process.env.VIBEBUILD_KILL_SWITCH; });
+beforeEach(() => { workerCalls = []; workerBundleStatus = 200; workerVersions = { abc1234: OLD }; initRepoOk = true; workerGate = null; inserts.length = 0; selects.length = 0; bundleCache.clear(); versionCache.clear(); _resetUserWindow(); _clearAuthCache(); delete process.env.CODE_VIEW_ENABLED; delete process.env.PROJECT_IMPORT_ENABLED; delete process.env.VIBEBUILD_KILL_SWITCH; });
 
 let ipN = 0;
 const quiet = async (fn) => { const e = console.error, l = console.log, w = console.warn; console.error = console.log = console.warn = () => {}; try { return await fn(); } finally { console.error = e; console.log = l; console.warn = w; } };
@@ -143,7 +150,7 @@ test('code: a saved version is read through the worker by commit id only (case-f
     assert.equal(b.sha, 'abc1234'); assert.equal(b.files.find((f) => f.path === 'app.js').content, 'console.log("old")');
     assert.equal(workerCalls[0].path, '/bundle-at/app-priv/abc1234');
     assert.equal((await get(`/${PRIV}/code?sha=deadbee`, `tok-${OWNER}`)).status, 404);
-    assert.equal((await get(`/${PUB}/code?sha=abc1234`)).status, 404, 'a project with no history has no versions');
+    rows[PRIV].github_repo = null; try { assert.equal((await get(`/${PRIV}/code?sha=abc1234`, `tok-${OWNER}`)).status, 404, 'a project with no history has no versions'); } finally { rows[PRIV].github_repo = 'app-priv'; }
 });
 
 test('code: worker down -> falls back to the stored copy for the current version, 502 for an old version', async () => {
@@ -285,4 +292,119 @@ test('import: cost guard - the kill switch pauses imports like saves; per-addres
     let last;
     for (let i = 0; i < 11; i++) last = await post('/import', { creatorId: `u${i}`, html: PAGE }, tok(`u${i}`), '8.8.8.8');
     assert.equal(last.status, 429);
+});
+
+// ---------------- cost: caches, one fetch per key, caps, limits ----------------
+test('the current files are fetched from the worker once inside the cache time, not once per request', async () => {
+    on();
+    for (let i = 0; i < 4; i++) assert.equal((await get(`/${PRIV}/code`, `tok-${OWNER}`)).status, 200);
+    assert.equal((await get(`/${PRIV}/download`, `tok-${OWNER}`)).status, 200);
+    assert.equal(workerCalls.filter((c) => c.path.startsWith('/bundle/')).length, 1);
+    rows[PRIV].updated_at = 't2';
+    try { await (await get(`/${PRIV}/code`, `tok-${OWNER}`)).json(); } finally { rows[PRIV].updated_at = 't1'; }
+    assert.equal(workerCalls.filter((c) => c.path.startsWith('/bundle/')).length, 2, 'a changed updated_at is a different key');
+});
+
+test('a saved version is fetched once per (repo, commit); the same commit is shared by code and download', async () => {
+    on();
+    for (let i = 0; i < 3; i++) assert.equal((await get(`/${PRIV}/code?sha=abc1234`, `tok-${OWNER}`)).status, 200);
+    assert.equal((await get(`/${PRIV}/download?sha=abc1234`, `tok-${OWNER}`)).status, 200);
+    assert.equal(workerCalls.filter((c) => c.path.startsWith('/bundle-at/')).length, 1);
+    workerVersions.def5678 = OLD;
+    await (await get(`/${PRIV}/code?sha=def5678`, `tok-${OWNER}`)).json();
+    assert.equal(workerCalls.filter((c) => c.path.startsWith('/bundle-at/')).length, 2);
+});
+
+test('requests that arrive while a fetch is running share it (one worker call for three readers)', async () => {
+    on();
+    let release; workerGate = new Promise((r) => { release = r; });
+    const calls = [get(`/${PRIV}/code`, `tok-${OWNER}`), get(`/${PRIV}/code`, `tok-${OWNER}`)];
+    await new Promise((r) => setTimeout(r, 50));
+    release();
+    const rs = await Promise.all(calls);
+    assert.deepEqual(rs.map((r) => r.status), [200, 200]);
+    assert.equal(workerCalls.filter((c) => c.path.startsWith('/bundle/')).length, 1);
+});
+
+test('at most two reads run at once in the process; the next is told to come back, and the slot is given back afterwards', async () => {
+    on();
+    assert.equal(MAX_READS_AT_ONCE, 2);
+    let release; workerGate = new Promise((r) => { release = r; });
+    const held = [get(`/${PRIV}/code`, `tok-${OWNER}`), get(`/${PRIV2}/code`, `tok-${OWNER}`)];
+    await new Promise((r) => setTimeout(r, 80));
+    assert.equal(_readsNow(), 2);
+    const third = await get(`/${PRIV3}/code`, `tok-${OWNER}`);
+    assert.equal(third.status, 503); assert.equal((await third.json()).code, 'busy'); assert.equal(third.headers.get('retry-after'), '5');
+    release(); await Promise.all(held);
+    assert.equal(_readsNow(), 0);
+    workerGate = null;
+    assert.equal((await get(`/${PRIV3}/code`, `tok-${OWNER}`)).status, 200);
+});
+
+test('a person is limited to 30 reads a minute whatever address they use; an address is limited too', async () => {
+    on();
+    let last;
+    for (let i = 0; i < 31; i++) last = await get(`/${PUB}/code`, `tok-${OWNER}`, `10.50.${Math.floor(i / 250)}.${i % 250}`);
+    assert.equal(last.status, 429); assert.equal((await last.json()).code, 'rate_limited');
+    _clearAuthCache();
+    let ip; for (let i = 0; i < 32; i++) ip = await get(`/${PUB}/code`, undefined, '10.60.0.1');
+    assert.equal(ip.status, 429);
+});
+
+// ---------------- what is shown to whom ----------------
+test('earlier versions are for the creator only: a listed project answers 403 owner_only to anyone else, before any worker call', async () => {
+    on();
+    for (const token of [undefined, `tok-${STRANGER}`]) for (const route of ['code', 'download']) {
+        const r = await get(`/${PUB}/${route}?sha=abc1234`, token); assert.equal(r.status, 403, route); assert.equal((await r.json()).code, 'owner_only');
+    }
+    assert.equal((await get(`/${PUB}/code?sha=abc1234`, `tok-${OWNER}`)).status, 404, 'the creator gets through to the (missing) history');
+    assert.equal(workerCalls.length, 0);
+});
+
+test('platform files (vibe.manifest.json, vibe.schema.json, vibe.jobs.json) are hidden from everyone but the creator, in the view and in the ZIP', async () => {
+    on();
+    for (const token of [undefined, `tok-${STRANGER}`]) {
+        const b = await (await get(`/${LISTED}/code`, token)).json();
+        assert.deepEqual(b.files.map((f) => f.path), ['index.html', 'app.js']);
+        const files = readZip(Buffer.from(await (await get(`/${LISTED}/download`, token)).arrayBuffer())).files.map((f) => f.path).sort();
+        assert.deepEqual(files, ['app.js', 'index.html']);
+        assert.ok(!JSON.stringify(b).includes('secret'));
+    }
+    const own = await (await get(`/${LISTED}/code`, `tok-${OWNER}`)).json();
+    assert.deepEqual(own.files.map((f) => f.path).sort(), ['app.js', 'data/vibe.jobs.json', 'index.html', 'vibe.jobs.json', 'vibe.manifest.json', 'vibe.schema.json'].sort());
+});
+
+test('files the view and the ZIP cannot carry are reported, not dropped silently', async () => {
+    on();
+    const b = await (await get(`/${LISTED}/code`, `tok-${OWNER}`)).json();
+    assert.equal(b.skippedCount, 1); assert.deepEqual(b.skipped, [{ path: 'odd[1].js', reason: 'unsafe_path' }]);
+    const d = await get(`/${LISTED}/download`, `tok-${OWNER}`);
+    assert.equal(d.headers.get('x-omitted-files'), '1'); assert.match(d.headers.get('access-control-expose-headers'), /X-Omitted-Files/);
+    await d.arrayBuffer();
+    const clean = await get(`/${PUB}/download`); assert.equal(clean.headers.get('x-omitted-files'), '0'); await clean.arrayBuffer();
+});
+
+test('the stored bundle is not read before the access decision (a stranger on a private project never causes a bundle read)', async () => {
+    on();
+    selects.length = 0;
+    assert.equal((await get(`/${PRIV}/code`, `tok-${STRANGER}`)).status, 404);
+    assert.equal((await get(`/${PRIV}/code`)).status, 401);
+    assert.ok(selects.length === 2 && selects.every((c) => !/bundle/.test(c)), JSON.stringify(selects));
+});
+
+// ---------------- each flag gates its own routes (all three) ----------------
+test('with only the import flag on, /code and /download are 404 (neither is gated by the wrong flag)', async () => {
+    process.env.PROJECT_IMPORT_ENABLED = '1';
+    for (const route of ['code', 'download']) { const r = await get(`/${PUB}/${route}`); assert.equal(r.status, 404, route); await r.text(); }
+    assert.equal(workerCalls.length, 0);
+    delete process.env.PROJECT_IMPORT_ENABLED; process.env.CODE_VIEW_ENABLED = '1';
+    for (const route of ['code', 'download']) { const r = await get(`/${PUB}/${route}`); assert.equal(r.status, 200, route); await r.arrayBuffer(); }
+    assert.equal((await post('/import', { creatorId: OWNER, html: PAGE }, `tok-${OWNER}`)).status, 404);
+});
+
+test('import: a ZIP with a file and a folder of the same name is refused before the worker is called', async () => {
+    on();
+    const r = await post('/import', { creatorId: OWNER, zip: zipB64([['index.html', PAGE], ['a.html', 'x'], ['a.html/b.css', 'a{}']]) }, tok(OWNER));
+    assert.equal(r.status, 400); assert.equal((await r.json()).code, 'path_conflict');
+    assert.equal(workerCalls.length, 0); assert.equal(inserts.length, 0);
 });

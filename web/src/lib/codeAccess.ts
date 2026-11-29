@@ -25,16 +25,20 @@ export interface CodeListing {
   omitted: number;
   totalBytes: number;
   sha: string | null;
+  /** How many stored files could not be listed (names the view and the ZIP cannot carry). */
+  skippedCount: number;
 }
 
 export const CODE_ERROR_KEYS = [
-  'code.error.signIn', 'code.error.notFound', 'code.error.noFiles', 'code.error.versionNotFound', 'code.error.unavailable',
+  'code.error.signIn', 'code.error.ownerOnly', 'code.error.busy', 'code.error.notFound', 'code.error.noFiles', 'code.error.versionNotFound', 'code.error.unavailable',
   'code.error.rateLimited', 'code.error.unreadable', 'code.error.network', 'code.error.unknown',
 ] as const;
 export type CodeErrorKey = (typeof CODE_ERROR_KEYS)[number];
 
 export function codeErrorKey(status: number, code?: unknown): CodeErrorKey {
   if (status === 401) return 'code.error.signIn';
+  if (status === 403) return 'code.error.ownerOnly';
+  if (code === 'busy') return 'code.error.busy';
   if (status === 404) return code === 'version_not_found' ? 'code.error.versionNotFound' : code === 'no_files' || code === 'no_history' ? 'code.error.noFiles' : 'code.error.notFound';
   if (status === 429) return 'code.error.rateLimited';
   if (status === 422) return 'code.error.unreadable';
@@ -55,7 +59,7 @@ export function codePath(projectId: string, kind: 'code' | 'download', sha?: str
 
 /** Only well-formed entries; anything else from the server is dropped, never rendered. */
 export function parseListing(raw: unknown): CodeListing | null {
-  const o = raw as { files?: unknown; omitted?: unknown; totalBytes?: unknown; sha?: unknown } | null;
+  const o = raw as { files?: unknown; omitted?: unknown; totalBytes?: unknown; sha?: unknown; skippedCount?: unknown } | null;
   if (!o || !Array.isArray(o.files)) return null;
   const files: CodeFile[] = [];
   for (const f of o.files as Record<string, unknown>[]) {
@@ -65,7 +69,10 @@ export function parseListing(raw: unknown): CodeListing | null {
       ...(typeof f.content === 'string' ? { content: f.content } : {}), ...(f.tooLarge === true ? { tooLarge: true } : {}),
     });
   }
-  return { files, omitted: typeof o.omitted === 'number' ? o.omitted : 0, totalBytes: typeof o.totalBytes === 'number' ? o.totalBytes : 0, sha: typeof o.sha === 'string' ? o.sha : null };
+  return {
+    files, omitted: typeof o.omitted === 'number' ? o.omitted : 0, totalBytes: typeof o.totalBytes === 'number' ? o.totalBytes : 0, sha: typeof o.sha === 'string' ? o.sha : null,
+    skippedCount: typeof o.skippedCount === 'number' && o.skippedCount > 0 ? Math.floor(o.skippedCount) : 0,
+  };
 }
 
 export interface TreeNode { name: string; path: string; dir: boolean; size?: number; children?: TreeNode[] }
@@ -191,11 +198,12 @@ export function createCodeClient({ baseUrl, withAuth, fetchImpl = fetch }: CodeC
         return listing ? { ok: true, listing } : { ok: false, errorKey: 'code.error.unreadable' };
       } catch { return { ok: false, errorKey: 'code.error.network' }; }
     },
-    async download(projectId: string, sha?: string | null): Promise<{ ok: true; blob: Blob } | { ok: false; errorKey: CodeErrorKey }> {
+    async download(projectId: string, sha?: string | null): Promise<{ ok: true; blob: Blob; omitted: number } | { ok: false; errorKey: CodeErrorKey }> {
       try {
         const r = await call(codePath(projectId, 'download', sha));
         if (!r.ok) return { ok: false, errorKey: codeErrorKey(r.status, (await jsonOrNull(r))?.code) };
-        return { ok: true, blob: await r.blob() };
+        const omitted = Number(r.headers.get('x-omitted-files') ?? 0);
+        return { ok: true, blob: await r.blob(), omitted: Number.isFinite(omitted) && omitted > 0 ? Math.floor(omitted) : 0 };
       } catch { return { ok: false, errorKey: 'code.error.network' }; }
     },
     async githubStatus(): Promise<{ available: boolean; oauthConfigured: boolean }> {

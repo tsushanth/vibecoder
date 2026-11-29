@@ -70,6 +70,7 @@ export function CodeSection({ projectId, projectTitle, versions, isOwner, userId
     const r = await client.download(projectId, sha || null);
     setBusy(false);
     if (!r.ok) { setNote({ kind: 'error', text: t(r.errorKey) }); return; }
+    if (r.omitted > 0) setNote({ kind: 'error', text: t('code.zipOmitted', { count: r.omitted }) });
     try {
       const url = URL.createObjectURL(r.blob);
       const a = document.createElement('a');
@@ -95,7 +96,7 @@ export function CodeSection({ projectId, projectTitle, versions, isOwner, userId
       {open && (
         <div className="mt-4">
           <div className="flex flex-wrap items-center gap-2">
-            {versions.length > 1 && (
+            {isOwner && versions.length > 1 && (
               <label className="flex items-center gap-2 text-sm text-muted">
                 <span>{t('code.version')}</span>
                 <select
@@ -131,6 +132,7 @@ export function CodeSection({ projectId, projectTitle, versions, isOwner, userId
           {load.state === 'ready' && load.listing.files.length > 0 && (
             <>
               {load.listing.omitted > 0 && <p className="mt-2 text-sm text-muted">{t('code.omitted', { count: load.listing.omitted })}</p>}
+              {load.listing.skippedCount > 0 && <p className="mt-2 text-sm text-warning">{t('code.skippedNote', { count: load.listing.skippedCount })}</p>}
               {/* Phones: the file list on top, the viewer below. Wide screens: side by side. */}
               <div className="mt-3 grid gap-3 md:grid-cols-[240px_minmax(0,1fr)]">
                 <nav aria-label={t('code.filesLabel')} className="max-h-56 overflow-auto rounded-lg border border-border bg-card p-1.5 md:max-h-[28rem]">

@@ -25,9 +25,10 @@ test('codePath: only a uuid and a hex commit id can make a path', () => {
 });
 
 test('parseListing keeps well-formed files only and never invents content', () => {
-  const l = parseListing({ files: [{ path: 'index.html', size: 5, text: true, language: 'html', content: '<p>' }, { path: 'x.png', size: 9, text: false, language: 'text' }, { path: 5 }, null, { path: 'big.js', size: 9, text: true, tooLarge: true }], omitted: 1, totalBytes: 20, sha: 'abc1234' });
+  const l = parseListing({ skippedCount: 2, files: [{ path: 'index.html', size: 5, text: true, language: 'html', content: '<p>' }, { path: 'x.png', size: 9, text: false, language: 'text' }, { path: 5 }, null, { path: 'big.js', size: 9, text: true, tooLarge: true }], omitted: 1, totalBytes: 20, sha: 'abc1234' });
   assert.deepEqual(l?.files.map((f) => f.path), ['index.html', 'x.png', 'big.js']);
-  assert.equal(l?.files[1].content, undefined); assert.equal(l?.files[2].tooLarge, true); assert.equal(l?.sha, 'abc1234');
+  assert.equal(l?.files[1].content, undefined); assert.equal(l?.files[2].tooLarge, true); assert.equal(l?.sha, 'abc1234'); assert.equal(l?.skippedCount, 2);
+  assert.equal(parseListing({ files: [] })?.skippedCount, 0); assert.equal(parseListing({ files: [], skippedCount: -3 })?.skippedCount, 0);
   assert.equal(parseListing(null), null); assert.equal(parseListing({ files: 'x' }), null);
 });
 
@@ -57,6 +58,7 @@ test('parseGithubRepo accepts owner/repo and github.com URLs only', () => {
 test('error keys: every status maps to a known key, and none is built from server text', () => {
   for (const [s, c] of [[401], [404, 'version_not_found'], [404, 'no_files'], [404], [429], [422], [502], [503], [500]] as [number, string?][]) assert.ok((CODE_ERROR_KEYS as readonly string[]).includes(codeErrorKey(s, c)));
   assert.equal(codeErrorKey(404, 'version_not_found'), 'code.error.versionNotFound');
+  assert.equal(codeErrorKey(403, 'owner_only'), 'code.error.ownerOnly'); assert.equal(codeErrorKey(503, 'busy'), 'code.error.busy'); assert.equal(codeErrorKey(503), 'code.error.unavailable');
   assert.equal(exportErrorKey(401, 'Sign in again to do that.'), 'code.github.error.signIn');
   assert.equal(exportErrorKey(401, 'GitHub rejected the token'), 'code.github.error.tokenRejected');
   assert.equal(exportErrorKey(409, 'Repository is empty. Initialize it'), 'code.github.error.emptyRepo');
@@ -123,4 +125,19 @@ test('every translation key the helpers can return exists in the English copy, a
   for (const k of [...CODE_ERROR_KEYS, ...EXPORT_ERROR_KEYS, ...IMPORT_ERROR_KEYS]) assert.ok(has(k), k);
   for (const k of ['import.kind.hardcoded_secret', 'import.kind.external_request', 'import.kind.unverifiable_request', 'import.kind.external_script', 'import.kind.private_request', 'import.warn.missing_viewport_meta', 'import.warn.external_resources', 'import.warn.missing_file']) assert.ok(has(k), k);
   for (const l of ['de', 'es', 'fr', 'hi', 'it', 'ja', 'ko', 'pt', 'zh', 'zh-HK', 'zh-TW']) JSON.parse(readFileSync(new URL(`../i18n/messages/parts/code.${l}.json`, import.meta.url), 'utf8'));
+});
+
+test('client.download reports how many files the ZIP left out', async () => {
+  const r = rig(new Response('zipbytes', { status: 200, headers: { 'x-omitted-files': '3', 'content-type': 'application/zip' } }));
+  const out = await r.client.download(PID);
+  assert.equal(out.ok, true); if (out.ok) assert.equal(out.omitted, 3);
+  const none = await rig(new Response('z', { status: 200 })).client.download(PID); if (none.ok) assert.equal(none.omitted, 0);
+  const bad = await rig(new Response('z', { status: 200, headers: { 'x-omitted-files': 'abc' } })).client.download(PID); if (bad.ok) assert.equal(bad.omitted, 0);
+});
+
+test('the import wording says best-effort and never promises a boundary', async () => {
+  const { readFileSync } = await import('node:fs');
+  const en = JSON.parse(readFileSync(new URL('../i18n/messages/parts/code.en.json', import.meta.url), 'utf8')) as { import: { intro: string; not: string; error: { scan: string } } };
+  for (const text of [en.import.intro, en.import.not, en.import.error.scan]) assert.doesNotMatch(text, /\bmay not\b|not allowed to call|cannot call|blocked from/i);
+  assert.match(en.import.error.scan, /best-effort/i); assert.match(en.import.error.scan, /not a guarantee/i); assert.match(en.import.intro, /best-effort/i);
 });

@@ -11,6 +11,8 @@ import 'dotenv/config';
 import express from 'express';
 import { spawn, execSync } from 'child_process';
 import { makeGit, isCommitSha, isSafeId, isSafeRepoName, entryPath, InputError } from './lib/gitSafe.js';
+import { createBundleHandler, createReadLimiter } from './lib/bundleReads.js';
+import { initProjectRepo as initRepoFlow } from './lib/repoInit.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
@@ -278,6 +280,7 @@ function zipProjectFolder(projectDir) {
     function walk(dir, prefix = '') {
         for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
             if (entry.name === 'CLAUDE.md' || entry.name === '.claude' || entry.name === '.git') continue;
+            if (entry.isSymbolicLink()) continue; // a link must never make the zip read another file
             const fullPath = path.join(dir, entry.name);
             const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
             if (entry.isDirectory()) walk(fullPath, rel);
@@ -757,23 +760,12 @@ const gitOps = makeGit({ cloneUrl: (r) => getCloneUrl(r) });
 const gitClone = (repoName, targetDir) => gitOps.clone(repoName, targetDir);
 const gitCommitAndPush = (repoDir, message, branch = 'main') => gitOps.commitAndPush(repoDir, message, branch);
 
-async function initProjectRepo(projectId, base64Bundle) {
-    if (!isSafeId(projectId)) throw new InputError('invalid project id');
-    const repoName = getRepoName(projectId);
-    await createGitHubRepo(repoName);
-    const tempDir = path.join(PROJECTS_DIR, `init-${projectId}-${Date.now()}`);
-    fs.mkdirSync(tempDir, { recursive: true });
-    try {
-        gitOps.init(tempDir);
-        fs.writeFileSync(path.join(tempDir, '.gitignore'), 'CLAUDE.md\n.claude/\n');
-        unzipBundle(base64Bundle, tempDir);
-        const claudeMdPath = path.join(tempDir, 'CLAUDE.md');
-        if (fs.existsSync(claudeMdPath)) fs.unlinkSync(claudeMdPath);
-        const sha = gitOps.initialPush(tempDir, repoName);
-        return { success: true, repoName, commitSha: sha };
-    } finally {
-        setTimeout(() => { try { fs.rmSync(tempDir, { recursive: true, force: true }); } catch {} }, 5000);
-    }
+function initProjectRepo(projectId, base64Bundle) {
+    return initRepoFlow({
+        projectId, bundle: base64Bundle, gitOps, unzipBundle, projectsDir: PROJECTS_DIR,
+        createRepo: (repoName) => createGitHubRepo(repoName),
+        deleteRepo: (repoName) => deleteAppRepo({ pat: GITHUB_PAT, org: GITHUB_ORG, repoName }),
+    });
 }
 
 // ============================================
@@ -929,55 +921,17 @@ registerGameRoutes(app, {
 // GET /bundle/:repoName
 // ============================================
 
-app.get('/bundle/:repoName', authMiddleware, async (req, res) => {
-    if (!isSafeRepoName(req.params.repoName)) return res.status(400).json({ error: 'invalid repository name' });
-    if (!GITHUB_PAT) return res.status(503).json({ error: 'Git not configured' });
-    const tmpDir = path.join(os.tmpdir(), `bundle-${crypto.randomUUID()}`);
-    try {
-        fs.mkdirSync(tmpDir, { recursive: true });
-        gitOps.shallowClone(req.params.repoName, `${tmpDir}/project`);
-        const projectDir = path.join(tmpDir, 'project');
-        const gitDir = path.join(projectDir, '.git');
-        if (fs.existsSync(gitDir)) fs.rmSync(gitDir, { recursive: true, force: true });
-        const zip = await zipProjectFolder(projectDir);
-        res.json({ success: true, bundle: zip.base64, bundleSize: zip.sizeBytes });
-    } catch (error) {
-        res.status(500).json({ error: 'Failed to fetch bundle' });
-    } finally {
-        try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
-    }
-});
+const bundleReads = createReadLimiter({ max: 2, maxQueue: 4, waitMs: 8000 });
+app.get('/bundle/:repoName', authMiddleware, createBundleHandler({ mode: 'current', gitOps, zipFolder: zipProjectFolder, limiter: bundleReads, hasToken: () => !!GITHUB_PAT }));
 
 // ============================================
 // GET /bundle-at/:repoName/:sha
 // The files of one saved version, read-only (the code view and the ZIP download). Nothing is committed, pushed or deployed.
-// Only app-<projectId> repos and plain hex commit ids are accepted, and git is run without a shell. 404 { code: 'commit_not_found' }
-// when the repo has no such commit; any other failure is a plain 500 that carries no git output (it would hold the clone URL).
+// Only app-<projectId> repos and plain hex commit ids are accepted; git runs without a shell and without blocking this process
+// (lib/bundleReads.js). 404 { code: 'commit_not_found' } when the repo has no such commit; 503 { code: 'busy' } when too many reads run.
 // ============================================
 
-app.get('/bundle-at/:repoName/:sha', authMiddleware, async (req, res) => {
-    if (!GITHUB_PAT) return res.status(503).json({ error: 'Git not configured' });
-    const { repoName, sha } = req.params;
-    if (!isAppRepoName(repoName) || !isCommitSha(sha)) return res.status(400).json({ error: 'bad repo or commit' });
-    const tmpDir = path.join(os.tmpdir(), `bundle-at-${crypto.randomUUID()}`);
-    try {
-        fs.mkdirSync(tmpDir, { recursive: true });
-        const dir = path.join(tmpDir, 'project');
-        execFileSync('git', ['clone', '--quiet', getCloneUrl(repoName), dir], { stdio: ['ignore', 'ignore', 'ignore'], timeout: 45000 });
-        try { execFileSync('git', ['-C', dir, 'cat-file', '-e', `${sha.toLowerCase()}^{commit}`], { stdio: 'ignore' }); }
-        catch { return res.status(404).json({ error: 'Commit not found', code: 'commit_not_found' }); }
-        execFileSync('git', ['-C', dir, '-c', 'advice.detachedHead=false', 'checkout', '--quiet', '--detach', '--force', sha.toLowerCase()], { stdio: 'ignore', timeout: 30000 });
-        fs.rmSync(path.join(dir, '.git'), { recursive: true, force: true });
-        execFileSync('find', [dir, '-type', 'l', '-delete'], { stdio: 'ignore' }); // a link in an old commit must not make the zip read another file
-        const zip = await zipProjectFolder(dir);
-        if (zip.sizeBytes > 25 * 1024 * 1024) return res.status(413).json({ error: 'Version too large' });
-        res.json({ success: true, bundle: zip.base64, bundleSize: zip.sizeBytes });
-    } catch {
-        res.status(500).json({ error: 'Failed to read that version' });
-    } finally {
-        try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
-    }
-});
+app.get('/bundle-at/:repoName/:sha', authMiddleware, createBundleHandler({ mode: 'at', gitOps, zipFolder: zipProjectFolder, limiter: bundleReads, hasToken: () => !!GITHUB_PAT }));
 
 // ============================================
 // DELETE /repo/:repoName  (account deletion)

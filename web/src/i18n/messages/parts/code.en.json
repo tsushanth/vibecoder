@@ -32,7 +32,9 @@
       "rateLimited": "Too many requests. Try again in a minute.",
       "unreadable": "The stored files could not be read.",
       "network": "Could not reach VibeBuild. Check your connection and try again.",
-      "unknown": "Something went wrong. Try again."
+      "unknown": "Something went wrong. Try again.",
+      "ownerOnly": "Earlier versions can only be seen by the creator of this app.",
+      "busy": "Code is busy right now. Try again in a few seconds."
     },
     "github": {
       "title": "Send to GitHub",
@@ -62,16 +64,18 @@
         "unavailable": "GitHub or VibeBuild did not answer. Try again in a minute.",
         "unknown": "The files were not sent. Try again."
       }
-    }
+    },
+    "skippedNote": "{count, plural, one {# file has a name the viewer and the ZIP cannot carry, so it is not shown} other {# files have names the viewer and the ZIP cannot carry, so they are not shown}}.",
+    "zipOmitted": "The ZIP was downloaded, but it is not complete: {count, plural, one {# file was left out because its name cannot be carried} other {# files were left out because their names cannot be carried}}."
   },
   "import": {
     "button": "Import a project",
     "title": "Import a project",
-    "intro": "Bring in a finished website: a ZIP with an index.html (or a dist, build or out folder), or one pasted HTML page. It becomes a new private app you can preview and publish.",
+    "intro": "Bring in a finished website: a ZIP with an index.html (or a dist, build or out folder), or one pasted HTML page. It becomes a new private app you can preview and publish. VibeBuild runs a best-effort check on it, which is not a guarantee.",
     "worksTitle": "What works",
     "works": "Static websites. Exports from Lovable, Replit, Bolt and similar tools work when they are plain static builds, for example the dist folder.",
     "notTitle": "What does not",
-    "not": "Projects that need a build step (React, Vite or Next.js source), a server or a database, and sites that call outside services or contain keys.",
+    "not": "Projects that need a build step (React, Vite or Next.js source), a server or a database. Sites with an obvious secret key or an obvious call to another site are refused by the check; the check does not catch every way a page can reach other sites.",
     "tabZip": "ZIP file",
     "tabPaste": "Paste HTML",
     "chooseZip": "Choose a ZIP (up to 5 MB)",
@@ -105,7 +109,7 @@
       "badZip": "That could not be read as a ZIP, or it holds files that are not allowed.",
       "noIndex": "No index.html was found. Import a static site with index.html at the top, or in a dist, build or out folder.",
       "framework": "This is an unbuilt project (React, Vite or similar source). Build it, then import the dist or build folder.",
-      "scan": "Not imported: the code has a secret key in it or contacts an outside service, which VibeBuild apps may not do. Remove those and try again.",
+      "scan": "Not imported: a best-effort check found what looks like a secret key, or a call to another site. Remove those and try again. The check is not a guarantee.",
       "rateLimited": "Too many imports. Try again later.",
       "unavailable": "Import is not available right now. Try again later.",
       "network": "Could not reach VibeBuild. Check your connection and try again.",

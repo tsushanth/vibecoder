@@ -18,15 +18,17 @@ The worker needs the new `GET /bundle-at/:repoName/:sha` route (this PR) before 
 
 | Route | Who | Notes |
 |---|---|---|
-| `GET /api/projects/:id/code[?sha=]` | creator, or anyone for a project the creator listed publicly | File list plus text contents as JSON. Text files over 512 KB, or beyond 3 MB in one answer, are listed without content |
-| `GET /api/projects/:id/download[?sha=]` | same | The files re-packed as a ZIP (`attachment`, `nosniff`). 20 per minute per address |
+| `GET /api/projects/:id/code[?sha=]` | creator, or anyone for a project the creator listed publicly (the current files only; `?sha=` is creator only) | File list plus text contents as JSON. Text files over 512 KB, or beyond 3 MB in one answer, are listed without content. `skipped` / `skippedCount` name stored files whose names the view and the ZIP cannot carry |
+| `GET /api/projects/:id/download[?sha=]` | same | The files re-packed as a ZIP (`attachment`, `nosniff`). `X-Omitted-Files` says how many files were left out |
 | `POST /api/projects/import` | the signed-in account named in `creatorId` | See Import |
 | `GET /api/github/status` | anyone, only with the export switch | `{ tokenExport: true, oauth: { configured: false } }` |
 | `POST /api/github/export` | the project's creator | Already existed. Needs the creator's token when the export switch is on |
 
-Read access follows the existing visibility rule: a private project answers 401 without a valid token and 404 to a signed-in stranger; a listed (public) project can be read by anyone, which matches that it can already be remixed. Identity is only ever the verified access token, never an id in the request.
+Read access follows the existing visibility rule: a private project answers 401 without a valid token and 404 to a signed-in stranger; a listed (public) project can be read by anyone, which matches that it can already be remixed. Earlier versions are not part of what a listed project shares (remixing copies the current files only), so `?sha=` is for the creator and answers 403 `owner_only` to everyone else. Platform files (`vibe.manifest.json`, `vibe.schema.json`, `vibe.jobs.json`, the same rule as the publish step) are shown only to the creator. Identity is only ever the verified access token, never an id in the request.
 
-Note on existing routes: `GET /api/projects/:id` and `GET /api/projects/:id/files` already return the stored bundle to any caller who knows the project id, listed or not. These routes were not changed. The new routes enforce the rule above; making the old ones match is a separate, user-visible change.
+Cost and limits for the code view and download: the current files go through the shared bundle cache (keyed by repo and `updated_at`, 60 s); a saved version is cached by (repo, commit) for 10 minutes (a commit never changes); one worker fetch per key at a time; at most 2 reads at once per API process (the rest answer 503 `busy` with `Retry-After`); 30 requests a minute per address and per signed-in person. The worker reads bundles without blocking its process (git runs asynchronously with argument lists, at most 2 at once, a short queue, then 503 `busy`) and removes links before zipping.
+
+Known and unchanged by this work (listed for a separate decision): `GET /api/projects/:id`, `GET /api/projects/:id/files`, `POST /api/projects/:id/fork` and `GET /api/projects/:id/versions` return or copy the stored bundle for any caller who knows the project id, listed or not, so "private" is not binding until those are aligned; and `POST /api/github/export` with the export switch off still trusts the `userId` in the body. The new routes are stricter than all of these.
 
 ## Import
 
@@ -37,10 +39,12 @@ Note on existing routes: `GET /api/projects/:id` and `GET /api/projects/:id/file
 - Refused outright: path traversal, absolute or backslash paths, control characters, duplicate names (also by case), overlapping entries, encrypted entries, ZIP64 or split archives, wrong checksums, zip bombs.
 - Skipped and listed: symlinks and special files, dot-files, `__MACOSX`, `node_modules`, source and server files (anything outside the allowlist: html, css, js, json, svg, txt, md, xml, webmanifest, common images and fonts), and files whose bytes do not match their extension (an HTML page named `.png`).
 - Site root: the top of the ZIP, the single folder GitHub wraps a download in, or a `dist`, `build`, `out`, `docs` or `public` folder inside either.
-- The same secrets and outside-request scan the generator applies to its own output (vendored `scanner.js`, byte-identical, drift-tested). A hard-coded key, a call to an outside host, an outside script or a private address refuses the import and reports kind, file and line only. External images and fonts are warnings.
+- A best-effort check, not a guarantee. The scanner the generator uses on its own output (vendored `scanner.js`, byte-identical, drift-tested) looks for obvious hard-coded keys and obvious calls to other sites (`fetch`, `WebSocket`, `EventSource`, `XMLHttpRequest.open`, outside `<script src>`, private addresses) in html, js, css and svg, and for keys in json, txt, md, xml and webmanifest files. A finding refuses the import and reports kind, file and line only. It does not stop a page from reaching other hosts in ways it does not look for (images, stylesheets, `url()`, `sendBeacon`, dynamic `import()`, built-up strings, iframes, forms, redirects ...), and a key that is split or encoded passes. Published apps have no Content-Security-Policy, so nothing else enforces it. External images and fonts are warnings.
+- The check runs in a worker thread with a 3 second limit and at most 2 at a time (a file that takes longer is refused, and the API keeps serving). Its patterns run in linear time (1 MB inputs are tested under 100 ms).
+- Platform files are not accepted from a ZIP: `vibe.manifest.json`, `vibe.schema.json`, `vibe.jobs.json`, `vibe.js`, `vibedata.js`, `hooks.js`, `pack.config.js` at the top, and `CLAUDE.md` anywhere. A file and a folder with the same path (`a.html` and `a.html/b.css`) refuse the ZIP. The worker unpacks and checks the bundle before the repo is created, and removes a repo it created if the push fails.
 - The project is created private (never listed), owned by the caller, through the same worker call a save uses. The same cost windows as a save apply (per address, per person, daily budget, kill switch), plus 10 imports per hour per address.
 
-What works: static builds. Exports of Lovable, Replit or Bolt projects as GitHub ZIPs work when the ZIP holds a static build (`index.html` at the top or in `dist`/`build`/`out`). What does not: framework source (React, Vite, Next.js before the build step: refused with a specific message), anything that needs a server or a database, apps that call outside services (the scan refuses them), and ZIPs over 5 MB.
+What works: static builds. Exports of Lovable, Replit or Bolt projects as GitHub ZIPs work when the ZIP holds a static build (`index.html` at the top or in `dist`/`build`/`out`). What does not: framework source (React, Vite, Next.js before the build step: refused with a specific message), anything that needs a server or a database, sites with an obvious key or an obvious call to another site (the best-effort check refuses them), and ZIPs over 5 MB.
 
 ## GitHub export
 
