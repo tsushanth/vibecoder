@@ -47,6 +47,7 @@ import { logFirstBuildStarted } from '../lib/funnel.js';
 import { recordSignupSource } from '../lib/signupSource.js';
 import { noteProjectCreated } from '../lib/outreachEventsInstance.js';
 import { watchBuild, refuse, insertRefusal, reportRefusal } from '../lib/buildRefusal.js';
+import { isCommitSha } from '../lib/commitId.js';
 
 const router = express.Router();
 export const MAX_REFERENCE_IMAGE_CHARS = 28_000_000;
@@ -2442,6 +2443,7 @@ router.get('/:id/versions', async (req, res) => {
 router.post('/:id/revert/:sha', async (req, res) => {
     try {
         const { id, sha } = req.params;
+        if (!isCommitSha(sha)) return res.status(400).json({ error: 'Invalid version id' });
         const { userId } = req.body;
 
         console.log(`[revert] User ${userId} reverting project ${id} to commit ${sha.substring(0, 7)}`);

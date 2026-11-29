@@ -9,7 +9,8 @@ import 'dotenv/config';
  */
 
 import express from 'express';
-import { spawn, execSync, execFileSync } from 'child_process';
+import { spawn, execSync } from 'child_process';
+import { makeGit, isCommitSha, isSafeId, isSafeRepoName, entryPath, InputError } from './lib/gitSafe.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
@@ -23,12 +24,12 @@ import { fullChecks } from './lib/browsercheck.js';
 import { readProject, writeFiles } from './lib/files.js';
 import { makeOutcomeLogger } from './lib/outcome.js';
 import { scrubSecrets } from './lib/scrub.js';
-import { loadVibeSdk, injectSdk, withVibeRules } from './lib/vibe.js';
+import { loadVibeSdk, loadVibeVerifySdk, injectSdk, withVibeRules } from './lib/vibe.js';
 import { loadPackHooks, injectHooks, withHooksRules, splitPlatformFiles, packFlagOn } from './lib/packhooks.js';
 import { scanGenerated, allowedHostsFor, userMessageForCause } from './lib/scan.js';
 import { requireSecret } from './lib/requireSecret.js';
 import { reportFailure, installCrashHandlers } from './lib/failureReporter.js';
-import { deleteAppRepo, isAppRepoName, isCommitSha } from './lib/githubRepo.js';
+import { deleteAppRepo, isAppRepoName } from './lib/githubRepo.js';
 import { deliverCallback } from './lib/callback.js';
 import { registerGameRoutes } from './lib/gameRoutes.js';
 import { createSlotTracker } from './lib/slots.js';
@@ -67,6 +68,9 @@ const logOutcome = makeOutcomeLogger({ file: process.env.OUTCOME_LOG || path.joi
 // The vibe.js SDK (vibe.api / vibe.ai through the platform proxy). Off unless VIBE_PROXY_ENABLED is exactly "true": apps must not be told to call a proxy that is not live.
 const VIBE_SDK = loadVibeSdk();
 const VIBE_ON = process.env.VIBE_PROXY_ENABLED === 'true' && !!VIBE_SDK;
+// vibe.verify (email checks, business-address finding): OFF unless VIBE_VERIFY_ENABLED is exactly "true" and the proxy is on. Teaches the generator and relaxes the static check; it does not turn the platform side on (VERIFY_ENABLED on vibe-proxy does).
+const VERIFY_SDK = loadVibeVerifySdk();
+const VERIFY_ON = VIBE_ON && process.env.VIBE_VERIFY_ENABLED === 'true' && !!VERIFY_SDK;
 
 // hooks.js (WhatsApp order link that can only go to the shop owner's configured number, phone normaliser, formatting) and its static checks.
 // Off unless PACK_HOOKS_ENABLED is exactly "true": with it off every build is exactly as before.
@@ -89,9 +93,9 @@ async function runDirect({ kind, prompt, projectDir, projectId }) {
     }
     // credentials pasted into a prompt must never reach a model provider or be copied into the app
     const { text: safePrompt, count: scrubbed } = scrubSecrets(prompt);
-    const r = await generateApp({ prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON), PACK_ON), check: (files) => fullChecks(files, { vibe: VIBE_ON, packs: PACK_ON, packConfig }), scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
+    const r = await generateApp({ prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON }), PACK_ON), check: (files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig }), scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
     if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed };
-    writeFiles(projectDir, injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON }), { hooks: PACK_HOOKS, enabled: PACK_ON }));
+    writeFiles(projectDir, injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null }), { hooks: PACK_HOOKS, enabled: PACK_ON }));
     return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed };
 }
 
@@ -361,8 +365,8 @@ function unzipBundle(base64Bundle, targetDir) {
             const dataOffset = localHeaderOffset + 30 + localNameLength + localExtraLength;
             const compressedData = zipBuffer.subarray(dataOffset, dataOffset + compressedSize);
             const fileContent = compressionMethod === 8 ? zlib.inflateRawSync(compressedData) : compressedData;
-            const outPath = path.join(targetDir, fileName);
-            if (!outPath.startsWith(path.resolve(targetDir))) continue;
+            const outPath = entryPath(targetDir, fileName); // null: outside the folder, or a git metadata path
+            if (!outPath) { offset += 46 + nameLength + extraLength + commentLength; continue; } // skip it and go on with the next entry
             fs.mkdirSync(path.dirname(outPath), { recursive: true });
             fs.writeFileSync(outPath, fileContent);
         }
@@ -749,49 +753,23 @@ async function getGitCommitHistory(repoName, limit = 20) {
     return commits.map(c => ({ sha: c.sha, shortSha: c.sha.substring(0, 7), message: c.commit.message, date: c.commit.author.date, author: c.commit.author.name }));
 }
 
-function gitClone(repoName, targetDir) {
-    const cloneUrl = getCloneUrl(repoName);
-    execSync(`git clone "${cloneUrl}" "${targetDir}"`, { stdio: ['pipe', 'pipe', 'pipe'], timeout: 60000 });
-    execSync(`git -C "${targetDir}" config user.email "bot@vibecoder.com"`, { stdio: 'pipe' });
-    execSync(`git -C "${targetDir}" config user.name "VibeCoder Bot"`, { stdio: 'pipe' });
-}
-
-function gitCommitAndPush(repoDir, message, branch = 'main') {
-    if (branch !== 'main') {
-        try { execSync(`git -C "${repoDir}" checkout ${branch}`, { stdio: 'pipe' }); }
-        catch { execSync(`git -C "${repoDir}" checkout -b ${branch}`, { stdio: 'pipe' }); }
-    }
-    execSync(`git -C "${repoDir}" add -A`, { stdio: 'pipe' });
-    try { execSync(`git -C "${repoDir}" diff --cached --quiet`, { stdio: 'pipe' }); return null; } catch {}
-    try { execSync(`git -C "${repoDir}" reset HEAD CLAUDE.md`, { stdio: 'pipe' }); } catch {}
-    try { execSync(`git -C "${repoDir}" reset HEAD .claude`, { stdio: 'pipe' }); } catch {}
-    const safeMessage = message.replace(/"/g, '\\"').replace(/\$/g, '\\$');
-    execSync(`git -C "${repoDir}" commit -m "${safeMessage}"`, { stdio: 'pipe' });
-    const sha = execSync(`git -C "${repoDir}" rev-parse HEAD`, { encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
-    execSync(`git -C "${repoDir}" push origin ${branch}`, { stdio: 'pipe', timeout: 60000 });
-    return sha;
-}
+const gitOps = makeGit({ cloneUrl: (r) => getCloneUrl(r) });
+const gitClone = (repoName, targetDir) => gitOps.clone(repoName, targetDir);
+const gitCommitAndPush = (repoDir, message, branch = 'main') => gitOps.commitAndPush(repoDir, message, branch);
 
 async function initProjectRepo(projectId, base64Bundle) {
+    if (!isSafeId(projectId)) throw new InputError('invalid project id');
     const repoName = getRepoName(projectId);
     await createGitHubRepo(repoName);
     const tempDir = path.join(PROJECTS_DIR, `init-${projectId}-${Date.now()}`);
     fs.mkdirSync(tempDir, { recursive: true });
     try {
-        execSync(`git init "${tempDir}"`, { stdio: 'pipe' });
-        execSync(`git -C "${tempDir}" config user.email "bot@vibecoder.com"`, { stdio: 'pipe' });
-        execSync(`git -C "${tempDir}" config user.name "VibeCoder Bot"`, { stdio: 'pipe' });
-        execSync(`git -C "${tempDir}" branch -M main`, { stdio: 'pipe' });
+        gitOps.init(tempDir);
         fs.writeFileSync(path.join(tempDir, '.gitignore'), 'CLAUDE.md\n.claude/\n');
         unzipBundle(base64Bundle, tempDir);
         const claudeMdPath = path.join(tempDir, 'CLAUDE.md');
         if (fs.existsSync(claudeMdPath)) fs.unlinkSync(claudeMdPath);
-        execSync(`git -C "${tempDir}" add -A`, { stdio: 'pipe' });
-        execSync(`git -C "${tempDir}" commit -m "Initial app creation"`, { stdio: 'pipe' });
-        const cloneUrl = getCloneUrl(repoName);
-        execSync(`git -C "${tempDir}" remote add origin "${cloneUrl}"`, { stdio: 'pipe' });
-        execSync(`git -C "${tempDir}" push -u origin main`, { stdio: 'pipe', timeout: 60000 });
-        const sha = execSync(`git -C "${tempDir}" rev-parse HEAD`, { encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
+        const sha = gitOps.initialPush(tempDir, repoName);
         return { success: true, repoName, commitSha: sha };
     } finally {
         setTimeout(() => { try { fs.rmSync(tempDir, { recursive: true, force: true }); } catch {} }, 5000);
@@ -805,6 +783,7 @@ async function initProjectRepo(projectId, base64Bundle) {
 app.post('/init-repo', authMiddleware, async (req, res) => {
     const { projectId, bundle } = req.body;
     if (!projectId || !bundle) return res.status(400).json({ error: 'projectId and bundle are required' });
+    if (!isSafeId(projectId)) return res.status(400).json({ error: 'invalid project id' });
     if (!GITHUB_PAT) return res.status(503).json({ error: 'Git not configured' });
     try {
         const result = await initProjectRepo(projectId, bundle);
@@ -822,6 +801,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
     const { projectId, repoName, tweakDescription, stream } = req.body;
     if (!tweakDescription) return res.status(400).json({ error: 'tweakDescription is required' });
     if (!repoName) return res.status(400).json({ error: 'repoName is required' });
+    if (!isSafeRepoName(repoName) || (projectId != null && !isSafeId(projectId))) return res.status(400).json({ error: 'invalid id' });
     if (!GITHUB_PAT) return res.status(503).json({ error: 'Git not configured' });
     if (slots.full()) return res.status(429).json({ error: 'Worker busy.' });
     const direct = useDirect();
@@ -950,19 +930,19 @@ registerGameRoutes(app, {
 // ============================================
 
 app.get('/bundle/:repoName', authMiddleware, async (req, res) => {
+    if (!isSafeRepoName(req.params.repoName)) return res.status(400).json({ error: 'invalid repository name' });
     if (!GITHUB_PAT) return res.status(503).json({ error: 'Git not configured' });
     const tmpDir = path.join(os.tmpdir(), `bundle-${crypto.randomUUID()}`);
     try {
         fs.mkdirSync(tmpDir, { recursive: true });
-        const repoUrl = `https://x-access-token:${GITHUB_PAT}@github.com/${GITHUB_ORG}/${req.params.repoName}.git`;
-        execSync(`git clone --depth 1 ${repoUrl} ${tmpDir}/project`, { stdio: ['pipe', 'pipe', 'pipe'], timeout: 30000 });
+        gitOps.shallowClone(req.params.repoName, `${tmpDir}/project`);
         const projectDir = path.join(tmpDir, 'project');
         const gitDir = path.join(projectDir, '.git');
         if (fs.existsSync(gitDir)) fs.rmSync(gitDir, { recursive: true, force: true });
         const zip = await zipProjectFolder(projectDir);
         res.json({ success: true, bundle: zip.base64, bundleSize: zip.sizeBytes });
     } catch (error) {
-        res.status(500).json({ error: `Failed to fetch bundle: ${error.message}` });
+        res.status(500).json({ error: 'Failed to fetch bundle' });
     } finally {
         try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
     }
@@ -1117,6 +1097,7 @@ app.post('/revert', authMiddleware, async (req, res) => {
     const { repoName, commitSha } = req.body;
     if (!repoName) return res.status(400).json({ error: 'repoName is required' });
     if (!commitSha) return res.status(400).json({ error: 'commitSha is required' });
+    if (!isCommitSha(commitSha) || !isSafeRepoName(repoName)) return res.status(400).json({ error: 'invalid id' });
     if (!GITHUB_PAT) return res.status(503).json({ error: 'Git not configured' });
 
     const requestId = `revert-${repoName.substring(0, 12)}-${Date.now()}`;
@@ -1135,17 +1116,14 @@ app.post('/revert', authMiddleware, async (req, res) => {
         fs.rmSync(repoDir, { recursive: true, force: true });
 
         // Make sure the target sha exists locally.
-        try {
-            execSync(`git -C "${projectDir}" cat-file -e ${commitSha}^{commit}`, { stdio: 'pipe' });
-        } catch {
+        if (!gitOps.hasCommit(projectDir, commitSha)) {
             return res.status(400).json({ error: `Commit ${commitSha.substring(0, 7)} not found in repo` });
         }
 
         // Replay the target tree onto the index + working tree, leaving HEAD on
         // main. The next commit becomes a forward-revert: new commit on main
         // whose tree equals the older version. Avoids destructive history.
-        execSync(`git -C "${projectDir}" checkout main`, { stdio: 'pipe' });
-        execSync(`git -C "${projectDir}" read-tree -u --reset ${commitSha}`, { stdio: 'pipe' });
+        gitOps.restoreTree(projectDir, commitSha);
 
         const short = commitSha.substring(0, 7);
         const newSha = gitCommitAndPush(projectDir, `Revert to ${short}`);

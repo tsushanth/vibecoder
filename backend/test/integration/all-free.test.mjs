@@ -95,10 +95,10 @@ test('private project: a never-subscribed user saves it (was 403 requiring Pro);
 
 test('custom domains: the Pro gate is gone for a never-subscribed user (a bad domain now gets the format 400, not the plan 403); off restores the 403', async () => {
     reset();
-    const a = await call('POST', '/api/domains/dep-1/add', { userId: OWNER, domain: 'not a domain' });
+    const a = await call('POST', '/api/domains/dep-1/add', { userId: OWNER, domain: 'not a domain' }, OWNER);
     assert.equal(a.status, 400);
     reset(); process.env.VIBEBUILD_ALL_FREE = '0';
-    const b = await call('POST', '/api/domains/dep-1/add', { userId: OWNER, domain: 'not a domain' });
+    const b = await call('POST', '/api/domains/dep-1/add', { userId: OWNER, domain: 'not a domain' }, OWNER);
     assert.equal(b.status, 403); assert.equal((await b.json()).upgrade, true);
 });
 

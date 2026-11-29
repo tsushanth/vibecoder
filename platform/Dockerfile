@@ -13,10 +13,11 @@ COPY storage ./storage
 COPY data ./data
 COPY jobs ./jobs
 COPY notify ./notify
+COPY verify ./verify
 COPY pay ./pay
 COPY data ./data
 # tests and fixtures are not needed at run time
-RUN rm -rf vibe-proxy/test proxy-app/test store/test auth/test storage/test data/test jobs/test notify/test pay/test
+RUN rm -rf vibe-proxy/test proxy-app/test store/test auth/test storage/test data/test jobs/test notify/test verify/test pay/test
 USER node
 EXPOSE 8080
 CMD ["node", "proxy-app/index.js"]

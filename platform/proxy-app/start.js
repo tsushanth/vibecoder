@@ -16,6 +16,14 @@ import { createStorageService } from '../storage/service.js';
 import { createNotifyStore } from '../notify/pgStore.js';
 import { createNotifyService } from '../notify/service.js';
 import { createNotifyHttp } from '../notify/http.js';
+import { createVerifyStore } from '../verify/pgStore.js';
+import { createVerifyService } from '../verify/service.js';
+import { createVerifyHttp } from '../verify/http.js';
+import { createVerifyAdmin } from '../verify/admin.js';
+import { createProviders } from '../verify/providers.js';
+import { createCrawler } from '../verify/crawler.js';
+import { createPinnedFetch } from '../verify/pinnedFetch.js';
+import { createSpendGuard } from '../verify/spend.js';
 import { createDataExecutor } from '../data/executor.js';
 import { createJobsStore } from '../jobs/store.js';
 import { createJobsAdmin } from '../jobs/admin.js';
@@ -36,7 +44,9 @@ export function makePool(config) {
     return new pg.Pool({ connectionString: config.secrets.databaseUrl, max: config.dbPoolMax, connectionTimeoutMillis: 5000, idleTimeoutMillis: 30_000 });
 }
 
-export async function startServer(config, { pool: injected, listenPort, jobsTickMs = config.jobsTickMs, resolve = dnsResolve, fetchImpl = globalThis.fetch, log = (l) => console.log(l) } = {}) {
+export async function startServer(config, { pool: injected, listenPort, jobsTickMs = config.jobsTickMs, resolve = dnsResolve, fetchImpl: fetchImplOption, log = (l) => console.log(l) } = {}) {
+    const fetchImpl = fetchImplOption ?? globalThis.fetch;
+    const injectedFetch = Boolean(fetchImplOption);
     const pool = injected || makePool(config);
     const ownsPool = !injected;
     const fail = async (msg) => { if (ownsPool) await pool.end().catch(() => {}); throw new Error(msg); };
@@ -84,11 +94,30 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
             onError: (e) => log(JSON.stringify({ ts: new Date().toISOString(), event: 'jobs_tick_error', code: String(e?.code || e?.name || 'error').slice(0, 40) })),
         });
     }
+    // vibe.verify: off unless VERIFY_ENABLED is "true". The provider adapters exist only when their key is set; without a key the
+    // routes answer {verdict:"unknown", reason:"unavailable"}. Spend is booked in report mode first (see verify/spend.js).
+    let verifyService; let verifyStore; let verifyPurgeTimer = null;
+    if (config.verify.enabled) {
+        for (const w of config.verify.warnings) log(JSON.stringify({ ts: new Date().toISOString(), event: 'verify_config_warning', setting: w }));
+        const providers = createProviders({ secrets: config.verify.secrets, fetchImpl, baseUrls: config.verify.providerUrls });
+        verifyStore = createVerifyStore({ pool });
+        verifyService = createVerifyService({
+            getConfig: () => config.verify, verifier: providers.verifier, searcher: providers.searcher,
+            // websites are fetched through the pinned fetch (connects to the address that was checked); tests that inject a fake fetch keep it
+            crawler: createCrawler({ fetchImpl: injectedFetch ? fetchImpl : createPinnedFetch({ resolve }), resolve, timeoutMs: config.verify.fetchTimeoutMs, userAgent: `VibeBuildVerify/1.0 (+${config.verify.botInfoUrl})` }), resolve, store: verifyStore, limiterStore: stores.limiterStore, appStore: stores.appStore, masterKey: config.secrets.masterKey,
+            spend: createSpendGuard({ getConfig: () => config.verify, limiterStore: stores.limiterStore, log: (m) => log(m) }), log: (m) => log(m),
+        });
+        // retention: address hashes leave the ledger after 90 days and project suppressions expire after 180 (at start, then daily)
+        const purgeVerify = () => verifyStore.purge({ today: new Date().toISOString().slice(0, 10) }).catch(() => {});
+        purgeVerify(); verifyPurgeTimer = setInterval(purgeVerify, 86_400_000); verifyPurgeTimer.unref();
+    }
     const payService = createPayService({ secretStore: stores.secretStore, limiter, limiterStore: stores.limiterStore, orderStore: createOrderStore({ pool }), auth: authService, fetchImpl, baseDomain: config.baseDomain });
     const handler = createHandler({
         jobsAdmin: createJobsAdmin({ store: jobsStore, appStore: stores.appStore }),
         dataExecutor, usage, limitsFor,
         usageAdmin: createUsageAdmin({ appStore: stores.appStore, usageStore: stores, limitsStore: stores.limitsStore, limitsResolver, defaults: limitDefaults, executor: dataExecutor, storageStore: createStorageStore({ pool }), limiterStore: stores.limiterStore }),
+        verifyAdmin: verifyService ? createVerifyAdmin({ svc: verifyService, store: verifyStore, appStore: stores.appStore }) : undefined,
+        verifyHttp: verifyService ? createVerifyHttp({ svc: verifyService, auth: authService, appStore: stores.appStore, limiter, baseDomain: config.baseDomain }) : undefined,
         storageService, authService, notifyHttp: createNotifyHttp({ svc: notifyService, auth: authService, appStore: stores.appStore, limiter, baseDomain: config.baseDomain }), payHttp: createPayHttp({ service: payService, appStore: stores.appStore, baseDomain: config.baseDomain }),
         appStore: stores.appStore, secretStore: stores.secretStore, limiter, globalAiLimiter,
         meter, fetchImpl, resolve, maxInflight: config.maxInflight,
@@ -100,9 +129,9 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
     purge();
     const purgeTimer = setInterval(purge, 86_400_000); purgeTimer.unref();
     const server = http.createServer(handler);
-    try { await new Promise((ok, bad) => { server.once('error', bad); server.listen(listenPort ?? config.port, '0.0.0.0', ok); }); } catch (e) { clearInterval(purgeTimer); await usage.close(); await scheduler?.stop(); throw e; }
+    try { await new Promise((ok, bad) => { server.once('error', bad); server.listen(listenPort ?? config.port, '0.0.0.0', ok); }); } catch (e) { clearInterval(purgeTimer); clearInterval(verifyPurgeTimer); await usage.close(); await scheduler?.stop(); throw e; }
     return {
         server, port: server.address().port, stores, pool, usage, notify: notifyService, scheduler,
-        async close() { clearInterval(purgeTimer); await scheduler?.stop(); await new Promise((r) => server.close(r)); server.closeAllConnections?.(); await usage.close(); if (ownsPool) await pool.end().catch(() => {}); },
+        async close() { clearInterval(purgeTimer); clearInterval(verifyPurgeTimer); await scheduler?.stop(); await new Promise((r) => server.close(r)); server.closeAllConnections?.(); await usage.close(); if (ownsPool) await pool.end().catch(() => {}); },
     };
 }
