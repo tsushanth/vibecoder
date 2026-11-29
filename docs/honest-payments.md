@@ -33,10 +33,10 @@ Reused from the merged pack checks (`lib/packchecks.js` exports its patterns as 
 |---|---|
 | PH01 | a payment success / received message the page cannot know to be true (not when it is a promise: "will be confirmed once ...") |
 | PH02 | a simulated or fake payment screen or message, on a page with a pay button |
-| PH03 | a timer that turns a payment into a success |
-| PH04 | a random approved / declined payment outcome |
-| PH05 | a pay handler (a function named pay, pagar, checkout, ...) that sets the order to paid itself; bill trackers and "mark paid" are not it |
-| PH06 | a card number or `cvv`/`cvc` input |
+| PH03 | a timer that turns a payment into a success (a timer that only moves an order along, "order confirmed" with payment on delivery, is not it) |
+| PH04 | a random approved / declined payment outcome (a game that spends its own coins is not it) |
+| PH05 | a pay handler (a function named pay, pagar, checkout, ...) that sets the order to paid itself; "mark paid" is not it, and neither is a handler named for a bill, rent, loan or invoice on a page that takes no buyer's money (no amount, card, payment method, rail or checkout), or a game that spends its own coins |
+| PH06 | a card number or `cvv`/`cvc` input (an attribute that is only a note, a hint or a help text about one, or a long sentence in a placeholder, is not it) |
 | PH07 | a drawn or generated QR code for a payment |
 | PH08 | a local payment method is offered with no payment-instructions block |
 | PH09 | payment instructions without the "pay, then send proof" step |
@@ -54,7 +54,7 @@ PH10 compares against what the creator wrote (the prompt; for an edit also the e
 ## Limits (these are scanners, not parsers)
 
 - False negatives by design: "Order paid", "Payment accepted", "You have paid", a message built from split strings, a homoglyph spelling and "Your Pix has arrived" are not caught.
-- Heuristics: PH01 and PH05 judge a window of text; a sentence in a language not covered (Arabic, Hindi, Turkish are only partly covered) can slip through; a page can build a message at run time.
+- Heuristics: PH01 and PH05 judge a window of text; the exemptions above (bill-style handler names, game words, order-step timers, note-like attribute names) are evadable by naming, which is acceptable for an advisory warning but means a fake flow written in that shape can pass; a sentence in a language not covered (Arabic, Hindi, Turkish are only partly covered) can slip through; a page can build a message at run time.
 - PH08 triggers on a rail name within 80 characters of a payment word; a loan simulator that lists Pix is left alone.
 - The static checks run in the direct generation path only (like the pack hooks): builds through the Claude CLI path get neither rules nor checks.
 - The instructions block needs the "pay, then send proof" wording to be in the right language; the check only requires that the proof element has text.

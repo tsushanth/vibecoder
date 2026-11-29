@@ -11,7 +11,7 @@ const rep = (u) => u.repeat(Math.ceil(MB / u.length)).slice(0, MB);
 const SHAPES = {
     input: '<input ', inputName: '<input name="x', inputCard: '<input placeholder="card ', svg: '<svg ', pathData: '"M1 2 3 4 5 6 7 8 9 ', dataUri: 'data:a/b,', pixPayload: '000201', email: 'a.b@', upiLink: 'upi://pay?pa=', pixUuid: ' pix 12345678-1234-1234-1234-',
     timeout: 'setTimeout(', confirm: 'vibe.pay.confirm ', anchor: '<a ', button: '<button ', fn: 'function f', payment: 'Payment ', iban: 'GB82 WEST ', digits: '1', paybill: 'pay bill ', account: 'account ',
-    lt: '<', quote: '"', qr: 'QRCode(', random: 'Math.random()', paid: 'paid = ', pay: 'pay ', pix: 'pix ', cc: 'cc-', proof: 'data-pay-proof ', brPhone: '+55 11 ', railPay: 'pix payment ', sim: 'simulat payment ',
+    lt: '<', quote: '"', qr: 'QRCode(', random: 'Math.random()', paid: 'paid = ', pay: 'pay ', pix: 'pix ', cc: 'cc-', proof: 'data-pay-proof ', moneyDigits: '1,', moneySign: '$ 1 ', moneyUnit: '1.5 usd ', timerOrder: 'setTimeout(function(){ textContent = "order confirmed pago en " ', orderStep: 'order has been ', payOn: 'payment on ', cardAttr: '<input id="card number ', cvvAttr: "<input name='cvv ", noteAttr: '<input name="cvv_note ', coins: 'coins payBill() { paid = true ', cartWords: 'credit card cart basket ', trackerFn: 'function payRent(){ paid = true; } ', brPhone: '+55 11 ', railPay: 'pix payment ', sim: 'simulat payment ',
 };
 // the page always has a pay button, so every check that needs one is switched on
 const wrap = (x) => `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width"></head><body><button onclick="pagar()">Pagar</button><script>${x}</script></body></html>`;

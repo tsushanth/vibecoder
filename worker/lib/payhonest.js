@@ -60,6 +60,19 @@ const CLAIM_C = /(?:payment|pagamento|pago|pembayaran|[oö]deme)\s+(?:was\s+|has
 const NOT_A_CLAIM = /\b(?:will|once|after|until|when|if|pending|awaiting|await|waiting|not\s+yet|cannot|can'?t|before|to\s+be|should|esperando|aguardando|aguarde|cuando|quando|depois|luego|despu[eé]s|menunggu|setelah|jika|sampai|bekle\w*|sonra|hen[uü]z)\b/i;
 const SIM_WORD = '(?:simulat\\w*|simula[cç]\\w*|simulad[oa]|simulasi|fake|mock|demo|fict[ií]c\\w*|falso|palsu|sahte)';
 const SIM_PAY = new RegExp(`${SIM_WORD}[\\s\\-:]{0,3}(?:\\w{1,12}\\s+){0,2}(?:payments?|pagamento|pago|pembayaran|[oö]deme|checkout|pix|upi|qris)|(?:payments?|pagamento|pago|pembayaran|[oö]deme|checkout|pix|upi|qris)\\s+(?:\\w{1,12}\\s+){0,2}${SIM_WORD}|in\\s+production,?\\s+(?:integrate|replace|connect)|em\\s+produ[cç][aã]o,?\\s+integre`, 'gi');
+// Narrowing (so that ordinary apps are not sent for a fix pass): a page that takes or pretends to take a buyer's money (an amount, a card, a payment
+// method, a rail, a checkout or a cart) is judged in full; one that only keeps its own records or plays with game coins is not.
+const BUYER_MONEY = /[$\u20ac\u00a3\u20b9\u00a5]\s?\d|\b\d[\d.,]{0,12}\s?(?:usd|eur|gbp|inr|brl|mxn|aud|cad)\b|\b(?:usd|eur|gbp|inr|brl|dollars?|euros?|rupees?|reais|pesos?)\b|\br\$/i;
+const BUYER_FLOW = /\b(?:credit\s+card|debit\s+card|card\s+number|payment\s+methods?|check\s?out|place\s+order|add\s+to\s+(?:cart|basket)|shopping\s+(?:cart|basket)|cart|basket|cart[a\u00e3]o|tarjeta|kartu|paypal|apple\s+pay|google\s+pay)\b/i;
+// a pay handler that only records a bill, rent, loan or invoice the user keeps track of
+const TRACKER_FN = /^(?:pay|paid|pagar|bayar)_?(?:the_?|my_?|a_?)?(?:bills?|rent|invoices?|debts?|loans?|tax(?:es)?|dues?|instal+ments?|emis?|expenses?|mortgage|fines?|utilit(?:y|ies)|contas?|facturas?|faturas?|aluguel|tagihan)(?:_?\w{0,12})?$/i;
+// a timer that moves an ORDER along ("order confirmed") says nothing about the payment unless the same text claims the money arrived
+const ORDER_STEP = /\b(?:order|pedido|pedidos|sipari[sş])\s+(?:has\s+been\s+|was\s+|is\s+|foi\s+|fue\s+)?(?:confirmed|placed|received|sent|ready|complete|completed|confirmado|enviado|recibido|recebido|realizado|feito|hecho)\b|\b(?:confirmed|placed)\s+order\b/i;
+const NOT_PAID_YET = /\b(?:pago|pagamento|payment|pay|paga|pagar)\s+(?:on|at|in|upon|by|later|contra|en|na|no|em|al|a\s+la|when|due)\b[^.!?\n<]{0,30}/gi;
+const PAYMENT_DONE = /\b(?:paid|pago|paga|pagamento\s+(?:aprovado|confirmado|recebido)|payment\s+(?:received|successful|approved|confirmed|complete\w*)|dibayar|lunas|[o\u00f6]dendi|approved|aprovad\w*)\b/i;
+// an attribute that talks ABOUT a card field (a note, a hint, a help text) is not the field
+const NOT_A_FIELD = new Set(['note', 'notes', 'hint', 'help', 'tip', 'tips', 'faq', 'about', 'what', 'why', 'search', 'explain', 'explains', 'learn']);
+const CARD_ATTR = /\b(name|id|placeholder|aria-label)\s*=\s*(?:"([^"]{0,80})"|'([^']{0,80})')/g;
 const FAKE_TIMER = /\bset(?:Timeout|Interval)\s*\(/g;
 const SUCCESS_STATE = /(?:status|state|message|textContent|innerText|innerHTML|title)\s*[=:][^;\n]{0,60}?(?:paid|approved|aprovad\w*|success\w*|confirm\w*|berhasil|lunas|dibayar|[oö]dendi|\bpago\b)/i;
 const RANDOM_OUTCOME = /Math\s*\.\s*random\s*\(\s*\)[^;\n]{0,80}?(?:>|<|>=|<=)|(?:approved|declined|rejected|failed|denied)[^;\n]{0,60}Math\s*\.\s*random/i;
@@ -119,6 +132,19 @@ function each(re, text, fn) {
 }
 const win = (text, i, len, span) => text.slice(Math.max(0, i - span), i + len + span);
 
+/** True when an attribute of this (lower-cased) input tag names a card number or a security code, unless it is only talking about one: a note, a hint, a help text, a long sentence. */
+function cardAttribute(t) {
+    CARD_ATTR.lastIndex = 0;
+    let m, n = 0;
+    while (n++ < 8 && (m = CARD_ATTR.exec(t))) {
+        const v = m[2] ?? m[3] ?? '';
+        if (v.split(/[^a-z0-9]+/).some((w) => NOT_A_FIELD.has(w))) continue;
+        if (/cvv|cvc/.test(v)) return true;
+        if (/card[\s_-]{0,3}(?:number|no\b|num\b)/.test(v) && !((m[1] === 'placeholder' || m[1] === 'aria-label') && v.length > 40)) return true;
+    }
+    return false;
+}
+
 /** Card-number or security-code inputs, by scanning each <input> tag within a bounded window (a plain indexOf walk, linear in the page). An "expiry" field alone is not a card form. */
 function hasCardNumberField(raw) {
     const lower = raw.toLowerCase();
@@ -130,7 +156,7 @@ function hasCardNumberField(raw) {
         let end = lower.indexOf('>', i); if (end < 0 || end - i > 400) end = i + 400;
         const t = lower.slice(i, end);
         if (/autocomplete\s*=\s*["']?cc-(?:number|csc)/.test(t)) return true;
-        if (/(?:name|id|placeholder|aria-label)\s*=\s*["'][^"']{0,80}(?:card[\s_-]{0,3}(?:number|no\b|num\b)|cvv|cvc)/.test(t)) return true;
+        if (cardAttribute(t)) return true;
     }
 }
 
@@ -213,6 +239,9 @@ export function payHonestProblems(files, { enabled = false, knownText = '', chan
     const checkout = /\bvibe\s*\.\s*pay\s*\.\s*checkout\b/.test(all);
     const payAction = app.some((f) => hasPayAction(f.text)); // the app (any file) has a pay button, pay link or pay function
     const near = (text, i, len, re, span = 300) => re.test(win(text, i, len, span));
+    let buyer; // does any file take or pretend to take a buyer's money? (computed once, only when a narrowing needs it)
+    const buyerFlow = () => (buyer ??= BUYER_MONEY.test(all) || BUYER_FLOW.test(all) || RAIL_EXT.test(all));
+    const gameOnly = (text, i, len) => GAME_WORDS.test(win(text, i, len, 300)) && !buyerFlow(); // game coins, no money anywhere on the page
 
     for (const f of app) {
         if (!f.judged) continue;
@@ -230,15 +259,24 @@ export function payHonestProblems(files, { enabled = false, knownText = '', chan
         // PH02 simulated payments (on a page that has a pay button)
         if (payAction && each(SIM_PAY, f.text, (m) => near(f.text, m.index, m[0].length, PAY_CTX, 200))) once('PH02', 'a simulated or fake payment screen or message was found: remove it. A page can neither take nor confirm a payment outside vibe.pay; show the payment instructions instead');
         // PH03 timers that end a payment step with a success
-        if (payAction && each(FAKE_TIMER, f.raw, (m) => { const w = f.raw.slice(m.index, m.index + 500); return (SUCCESS_STATE.test(w) || PAID_STATE.some((re) => re.test(w))) && near(f.raw, m.index, 0, PAY_CTX, 500); })) once('PH03', 'a timer ends a payment step with a success state or message: a payment is not done because time passed. Remove it; show the payment instructions and the "pay, then send proof" step');
+        if (payAction && each(FAKE_TIMER, f.raw, (m) => {
+            const w = f.raw.slice(m.index, m.index + 500);
+            if (!(SUCCESS_STATE.test(w) || PAID_STATE.some((re) => re.test(w))) || !near(f.raw, m.index, 0, PAY_CTX, 500)) return false;
+            if (gameOnly(f.raw, m.index, 0)) return false;
+            return !(ORDER_STEP.test(w) && !PAYMENT_DONE.test(w.replace(NOT_PAID_YET, ''))); // an order step with no claim that money arrived is only a delay
+        })) once('PH03', 'a timer ends a payment step with a success state or message: a payment is not done because time passed. Remove it; show the payment instructions and the "pay, then send proof" step');
         // PH04 random outcomes
         const rnd = payAction ? RANDOM_OUTCOME.exec(f.raw.slice(0, MAX_FILE)) : null;
-        if (rnd && near(f.raw, rnd.index, rnd[0].length, PAY_CTX, 500)) once('PH04', 'a random approved or declined payment result was found: remove it. Payments are never simulated in the page');
+        if (rnd && near(f.raw, rnd.index, rnd[0].length, PAY_CTX, 500) && !gameOnly(f.raw, rnd.index, rnd[0].length)) once('PH04', 'a random approved or declined payment result was found: remove it. Payments are never simulated in the page');
         // PH05 a pay handler that marks the order paid
         if (!checkout) {
             for (const re of PAID_STATE) {
                 const g = new RegExp(re.source, re.flags + 'g');
-                if (each(g, f.raw, (m) => { const fn = enclosingFn(f.raw, m.index); return fn && PAY_FN_NAME.test(fn) && !NOT_A_PAY_FN.test(fn); })) { once('PH05', 'a function that handles the pay button sets the order to paid by itself: only Stripe (read through vibe.pay.confirm) or the shop owner can say a payment arrived. Keep the status "awaiting payment" until then'); break; }
+                if (each(g, f.raw, (m) => {
+                    const fn = enclosingFn(f.raw, m.index);
+                    if (!(fn && PAY_FN_NAME.test(fn) && !NOT_A_PAY_FN.test(fn))) return false;
+                    return !(TRACKER_FN.test(fn) && !buyerFlow()) && !gameOnly(f.raw, m.index, m[0].length);
+                })) { once('PH05', 'a function that handles the pay button sets the order to paid by itself: only Stripe (read through vibe.pay.confirm) or the shop owner can say a payment arrived. Keep the status "awaiting payment" until then'); break; }
             }
         }
         // PH06 card number or security-code inputs
