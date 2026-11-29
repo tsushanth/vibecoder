@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { buildFunnel, buildSql, filterDimension, formatTable, parseSteps, toCsv, assertDimension, assertIdentifier, DEFAULT_STEPS, DIMENSIONS } from './funnelReport.mjs';
 import { readViaPsql } from './funnel-by-dimension.mjs';
 
-// A fixture shaped like the real view vb_growth_funnel_by_segment (backend/supabase/migrations/20261128000100_growth_views.sql):
+// A fixture shaped like the real view vb_growth_funnel_by_segment (backend/supabase/migrations/20261128000400_growth_views.sql):
 // ONE ROW PER (dimension, segment); every person appears once in each dimension, so each dimension sums to the same 100 signups.
 const row = (dimension, segment, signups, created_project, built_ready, built_ready_in_24h, second_project, second_day) =>
   ({ dimension, segment, signups, created_project, built_ready, built_ready_in_24h, second_project, second_day, built_ready_pct: 0, second_project_pct: 0 });

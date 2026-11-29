@@ -6,7 +6,8 @@
 import { supabase as defaultClient } from '../config/database.js';
 import { verifiedUser } from './verifiedUser.js';
 import { recordSignupSource } from './signupSource.js';
-import { appEvents, sourceFromRequest } from './appEventsInstance.js';
+import { appEvents, growth, sourceFromRequest } from './appEventsInstance.js';
+import { clientContext } from './clientContext.js';
 import { noteSignup } from './outreachEventsInstance.js';
 import { reportFailure } from './failureReporter.js';
 
@@ -39,7 +40,8 @@ export function rowFromAuthUser(user, now = new Date()) {
 async function afterCreate(client, req, row) {
     await recordSignupSource(client, row.user_id, req, undefined);
     noteSignup(row.email, undefined);
-    appEvents.emit('signup_completed', { userId: row.user_id, props: { source: sourceFromRequest(req) } });
+    const growthProps = await growth.onUser({ userId: row.user_id, email: row.email, ...clientContext(req), isNew: true });
+    appEvents.emit('signup_completed', { userId: row.user_id, props: { source: sourceFromRequest(req), ...growthProps } });
 }
 
 /**

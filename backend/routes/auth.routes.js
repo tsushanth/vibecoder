@@ -3,7 +3,8 @@ import { supabase, supabaseAdmin } from '../config/database.js';
 import { verifiedUserId } from '../lib/verifiedUser.js';
 import { recordSignupSource } from '../lib/signupSource.js';
 import { removeSites, disableSiteApps, projectSiteSubdomains } from '../lib/siteRemoval.js';
-import { appEvents, buildEvents, sourceFromRequest } from '../lib/appEventsInstance.js';
+import { appEvents, buildEvents, growth, sourceFromRequest } from '../lib/appEventsInstance.js';
+import { clientContext } from '../lib/clientContext.js';
 import { channelEvents } from '../lib/channelEventsInstance.js';
 import { deleteAccountExternalData } from '../lib/accountCleanup.js';
 import { noteSignup } from '../lib/outreachEventsInstance.js';
@@ -117,8 +118,13 @@ router.post('/register', async (req, res) => {
             if (!before && !beforeError) {
                 await recordSignupSource(supabase, userId, req, signupSource);
                 noteSignup(data?.email, signupSource); // outreach metrics: fire and forget, off unless OUTREACH_EVENTS_URL is set
-                appEvents.emit('signup_completed', { userId, props: { source: sourceFromRequest(req) } });
-            } else if (before && buildEvents.loginDue(userId)) {
+                // Locale (the apps' optional `locale` field, else Accept-Language), coarse country (edge header) and the internal flag.
+                const growthProps = await growth.onUser({ userId, email: data?.email, ...clientContext(req), isNew: true });
+                appEvents.emit('signup_completed', { userId, props: { source: sourceFromRequest(req), ...growthProps } });
+            } else if (before) {
+                void growth.onUser({ userId, email: data?.email, ...clientContext(req) }); // fills a locale or country that an older app did not send; never overwrites
+            }
+            if (before && buildEvents.loginDue(userId)) {
                 // The web app registers on every page load with a session, so this is the closest server-side signal to "opened the app".
                 appEvents.emit('login', { userId, props: { source: sourceFromRequest(req) } });
             }
@@ -139,7 +145,8 @@ router.post('/register', async (req, res) => {
             .single();
         if (error) throw error;
         await recordSignupSource(supabase, userId, req, signupSource);
-        appEvents.emit('signup_completed', { userId, props: { source: sourceFromRequest(req) } });
+        const growthProps = await growth.onUser({ userId, email: null, ...clientContext(req), isNew: true });
+        appEvents.emit('signup_completed', { userId, props: { source: sourceFromRequest(req), ...growthProps } });
         res.json({ success: true, user: data });
     } catch (error) {
         console.error('Auth register error:', error);
