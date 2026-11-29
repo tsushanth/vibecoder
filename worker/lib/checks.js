@@ -16,8 +16,9 @@ function syntaxProblem(name, code) {
 }
 
 /** files: { 'index.html': '...', 'js/app.js': '...' }. Returns { ok, hasApp, problems }.
- *  packs: WhatsApp-order and shop-contact checks (lib/packchecks.js), off by default. packConfig: see packProblems (null in generation). */
-export function staticChecks(files, { vibe = false, packs = false, packConfig } = {}) {
+ *  packs: WhatsApp-order and shop-contact checks (lib/packchecks.js), off by default. packConfig: see packProblems (null in generation).
+ *  verify: vibe.verify checks (off by default). */
+export function staticChecks(files, { vibe = false, packs = false, packConfig, verify = false } = {}) {
     const idx = files['index.html'];
     if (!idx || idx.trim().length <= 200) return { ok: false, hasApp: false, problems: ['no usable index.html'] };
     const problems = [];
@@ -37,7 +38,7 @@ export function staticChecks(files, { vibe = false, packs = false, packConfig } 
         const e = syntaxProblem(`index.html inline script ${n}`, m[2]);
         if (e) problems.push(e);
     }
-    problems.push(...vibeProblems(files, { enabled: vibe }));
+    problems.push(...vibeProblems(files, { enabled: vibe, verify }));
     problems.push(...packProblems(files, { enabled: packs, config: packConfig }));
     return { ok: problems.length === 0, hasApp: true, problems };
 }

@@ -1,5 +1,6 @@
 // Reads and validates the proxy's environment. Fails fast with the NAME of the bad setting, never its value.
 import { loadNotifyConfig } from '../notify/config.js';
+import { loadVerifyConfig } from '../verify/config.js';
 const need = (env, name) => {
     const v = env[name];
     if (typeof v !== 'string' || !v.trim()) throw new Error(`missing required setting ${name}`);
@@ -44,6 +45,7 @@ export function loadConfig(env = process.env) {
         },
         authMailFrom,
         notify: loadNotifyConfig(env, baseDomain),
+        verify: loadVerifyConfig(env),                 // vibe.verify: OFF unless VERIFY_ENABLED is exactly "true"; provider keys on verify.secrets (non-enumerable)
         jobsEnabled: env.JOBS_ENABLED === 'true',   // scheduled jobs run only when this is exactly "true"; default off
         jobsTickMs: int(env, 'JOBS_TICK_MS', 30_000, { min: 1000, max: 600_000 }),
         usageFlushMs: int(env, 'USAGE_FLUSH_MS', 5000, { min: 0, max: 60_000 }), // usage events are merged in memory and written this often; 0 writes each one at once
