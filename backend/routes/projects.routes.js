@@ -1942,7 +1942,7 @@ router.post('/:id/export-apk', async (req, res) => {
 
         console.log(`[export-apk] Building APK for project ${id}: "${project.title}"`);
         apkSource = sourceFromRequest(req);
-        appEvents.emit('apk_export_started', { userId, props: { project_id: id, source: apkSource } });
+        appEvents.emit('apk_export_started', { userId, props: { source: apkSource } });
 
         // Forward to worker for APK build (long timeout - Gradle takes ~60s)
         const workerRes = await fetch(`${WORKER_URL}/build-apk`, {
@@ -1963,16 +1963,16 @@ router.post('/:id/export-apk', async (req, res) => {
 
         if (!workerRes.ok) {
             const err = await workerRes.json().catch(() => ({}));
-            appEvents.emit('apk_export_failed', { userId, props: { project_id: id, source: apkSource, status: workerRes.status } });
+            appEvents.emit('apk_export_failed', { userId, props: { source: apkSource, status: workerRes.status } });
             return res.status(500).json({ error: err.error || 'APK build failed' });
         }
 
         const result = await workerRes.json();
         console.log(`[export-apk] APK built: ${result.apkSize} bytes in ${result.buildTime}s`);
-        appEvents.emit('apk_export_ready', { userId, props: { project_id: id, source: apkSource } });
+        appEvents.emit('apk_export_ready', { userId, props: { source: apkSource } });
         res.json(result);
     } catch (error) {
-        if (apkSource) appEvents.emit('apk_export_failed', { userId: req.body?.userId, props: { project_id: req.params?.id, source: apkSource, error_code: 'UNKNOWN' } });
+        if (apkSource) appEvents.emit('apk_export_failed', { userId: req.body?.userId, props: { source: apkSource, error_code: 'UNKNOWN' } });
         console.error(`[export-apk] Error:`, error.message);
         res.status(500).json({ error: `Export failed: ${error.message}` });
     }

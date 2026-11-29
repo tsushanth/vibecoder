@@ -112,6 +112,22 @@ test('POST /api/events/client: a project that is not the caller\'s (or does not 
     } finally { await c.srv.close(); }
 });
 
+test('POST /api/events/client: a hung ownership lookup gives up after a timeout, and only a few can be waiting at once', async () => {
+    const pending = []; const never = new Promise(() => {});
+    const hung = { from: () => ({ select: () => ({ eq: () => ({ eq: () => ({ maybeSingle: () => { pending.push(1); return never; } }) }) }) }) };
+    const c = await client({ client: hung, lookupTimeoutMs: 40, maxLookups: 3 });
+    try {
+        for (let i = 0; i < 10; i++) assert.equal((await c.post({ event: 'project_opened', projectId: PID })).status, 200);
+        await c.settle();
+        assert.equal(pending.length, 3, 'at most 3 lookups wait at once; the rest are dropped');
+        await new Promise((r) => setTimeout(r, 80));
+        for (let i = 0; i < 2; i++) await c.post({ event: 'project_opened', projectId: PID });
+        await c.settle();
+        assert.equal(pending.length, 5, 'after the timeout the slots are free again');
+        assert.deepEqual(c.emitted, []);
+    } finally { await c.srv.close(); }
+});
+
 test('POST /api/events/client: a failing ownership lookup records nothing and never errors', async () => {
     const c = await client({ client: { from: () => { throw new Error('db down'); } } });
     try {

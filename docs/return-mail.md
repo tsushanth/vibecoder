@@ -24,6 +24,11 @@ here runs on its own.** There is no reply path: the email never asks for an answ
 | `RETURN_MAIL_RESEND_API_KEY` | the mail provider key. With no key `send` does nothing |
 | `RETURN_MAIL_FROM` | must be on the verified domain `send.vibebuild.cc` (default `VibeBuild <updates@send.vibebuild.cc>`); another domain is refused |
 | `RETURN_MAIL_PUBLIC_BASE` | https base for the unsubscribe and click links. No default. In `send` mode it must be a `vibebuild.cc` host that reaches this API (not the Fly app domain), or the run is refused. Unsubscribe tokens never expire, so never rotate `RETURN_MAIL_SECRET` after the first send without adding a key id first |
+| `RETURN_MAIL_HASH_KEY` | 32+ characters, dedicated: keys the hash of each suppressed address (HMAC-SHA256), so the suppression table does not hold guessable hashes of addresses. Required for `dry_run` and `send`. Not the link-signing secret, so rotating one does not break the other |
+| `RETURN_MAIL_HASH_KEY_ID` | label stored with each hash (default `k1`; letters, digits, `_`, `-`) |
+| `RETURN_MAIL_HASH_KEY_PREVIOUS`, `RETURN_MAIL_HASH_KEY_PREVIOUS_ID` | during a rotation: the old key, still checked when looking up addresses. Then run `rehashSuppressions()` (rows whose person still has an address move to the new key). Rows of deleted accounts cannot be rehashed, so keep the previous key while any remain |
+| `RETURN_MAIL_CONFIRM_TIMEOUT_MS` | time allowed for the confirmed-address lookup (default 3000); a timeout means no email |
+| `WEB_APP_URL` | where tracked links land: https on a `vibebuild.cc` host (default `https://vibebuild.cc`). Anything else is refused in `send` mode and never used for a redirect |
 | `RETURN_MAIL_WEBHOOK_SECRET` | the provider's webhook signing secret (`whsec_...`); without it the webhook route does not exist |
 | `RETURN_MAIL_APPROVED_FINGERPRINT` | the fingerprint of the approved wording (printed by `preview` and by every run) |
 | `RETURN_MAIL_MAX_PER_RUN`, `RETURN_MAIL_CAP_DAYS`, `RETURN_MAIL_CAP_COUNT` | at most 25 sends per run; at most 1 email per person per 14 days across campaigns (a campaign is also never repeated to one person) |
@@ -37,10 +42,10 @@ here runs on its own.** There is no reply path: the email never asks for an answ
   iOS and chat-channel accounts, anyone suppressed. If the suppression list or the send log cannot be read, nobody is emailed.
 - Each email is claimed before the provider is called, in one database call (`vibebuild_claim_return_mail`) that checks the
   suppression list, the one-per-campaign key and the frequency cap under a per-person lock. Two runs, or two campaigns at once, cannot
-  both send, and only one run can take a failed email back. The function was run against a local PostgreSQL 17 with concurrent callers.
+  both send, and only one run can take a failed email back. `backend/test/db/returnMailClaim.test.mjs` runs it on a real PostgreSQL with concurrent callers (against `DATABASE_URL_TEST` if set, else a throwaway local cluster; skipped when neither exists) and fails if the advisory lock is removed. `npm run test:db`.
 - A retry is byte-identical to the first attempt (project, visit count and link expiry are stored at the claim) and uses the same
-  provider idempotency key. A 5xx or dropped connection is retried for 20 hours (the provider keeps the key 24 hours); a 409 from the
-  provider means "already has it" and is never sent again; a refusal of the message or address is final.
+  provider idempotency key. A 5xx or dropped connection is retried for 20 hours (the provider keeps the key 24 hours), and a retry is held to the same frequency cap; a 409 from the
+  provider means "already has it" and is never sent again (the row stays pending, and after 24 hours closes as `unknown`: terminal, still counted toward the cap); a refusal of the message or address is final.
 - Only addresses confirmed in the auth system, and equal to the address on file, are written to; if that cannot be read, nobody is.
 - The "your app has N visits" email is only for an app with at least one visit; an unknown count is never written as a number.
 - No app name or any typed text is in a message. No address is written to a log, a file or an event. Dry-run files are created readable by the owner only, carry a masked address and placeholder links (never live signed ones).

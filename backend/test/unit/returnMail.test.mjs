@@ -9,13 +9,14 @@ import { verifyClick, verifyUnsubscribe } from '../../lib/returnMailToken.js';
 import { createFakeMailDb } from '../helpers/fakeMailDb.mjs';
 
 const SECRET = 'test-secret-not-for-production-0123456789';
+const HASH_KEY = 'hash-key-not-for-production-0123456789abcdef';
 const U1 = '11111111-2222-3333-4444-555555555551';
 const U2 = '11111111-2222-3333-4444-555555555552';
 const P1 = '0a1b2c3d-1111-2222-3333-444455556661';
 const NOW = Date.parse('2026-12-10T12:00:00Z');
 // Approved wording for the tests only (the shipped template is a placeholder and refuses to send).
 const APPROVED = { lapsed_visits: { subject: 'Hello from VibeBuild', lines: ['Your app has {visits} on its page.'], cta: 'Open your app' }, lapsed_edit: { subject: 'Hello from VibeBuild', lines: ['You can change your app.'], cta: 'Open your app' } };
-const baseEnv = (o = {}) => ({ RETURN_MAIL_MODE: 'send', RETURN_MAIL_RESEND_API_KEY: 're_test_not_a_real_key', RETURN_MAIL_SECRET: SECRET, RETURN_MAIL_PUBLIC_BASE: 'https://api.vibebuild.cc', WEB_APP_URL: 'https://web.test', RETURN_MAIL_APPROVED_FINGERPRINT: templateFingerprint(APPROVED), ...o });
+const baseEnv = (o = {}) => ({ RETURN_MAIL_MODE: 'send', RETURN_MAIL_RESEND_API_KEY: 're_test_not_a_real_key', RETURN_MAIL_SECRET: SECRET, RETURN_MAIL_HASH_KEY: HASH_KEY, RETURN_MAIL_HASH_KEY_ID: 'k1', RETURN_MAIL_PUBLIC_BASE: 'https://api.vibebuild.cc', WEB_APP_URL: 'https://app.vibebuild.cc', RETURN_MAIL_APPROVED_FINGERPRINT: templateFingerprint(APPROVED), ...o });
 const cand = (o = {}) => ({ userId: U1, email: 'alice@example.com', platform: 'android', projectId: P1, visits: 5, ...o });
 
 function setup({ env = baseEnv(), templates = APPROVED, db = createFakeMailDb({}, { now: () => NOW }), confirmEmail = async () => ({ ok: true }), respond = () => new Response(JSON.stringify({ id: 'resend-1' }), { status: 200 }) } = {}) {
@@ -186,7 +187,7 @@ test('a run sends at most RETURN_MAIL_MAX_PER_RUN (default 25)', async () => {
 test('dry run: renders the exact html and text to files, masks the address, needs no key, and writes nothing else', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'rm-test-'));
     const db = createFakeMailDb(); const emitted = [];
-    const env = { RETURN_MAIL_MODE: 'dry_run', RETURN_MAIL_SECRET: SECRET, RETURN_MAIL_PUBLIC_BASE: 'https://api.vibebuild.cc', WEB_APP_URL: 'https://web.test', RETURN_MAIL_DRYRUN_DIR: dir };
+    const env = { RETURN_MAIL_MODE: 'dry_run', RETURN_MAIL_SECRET: SECRET, RETURN_MAIL_HASH_KEY: HASH_KEY, RETURN_MAIL_PUBLIC_BASE: 'https://api.vibebuild.cc', WEB_APP_URL: 'https://app.vibebuild.cc', RETURN_MAIL_DRYRUN_DIR: dir };
     const rm = createReturnMail({ client: db, env, confirmEmail: async () => ({ ok: true }), fetchImpl: async () => { throw new Error('a dry run never calls the network'); }, now: () => NOW, emit: (e) => emitted.push(e), log: { warn() {}, log() {} } });
     const r = await rm.run({ campaign: 'lapsed_visits', candidates: [cand()] });
     assert.deepEqual([r.mode, r.rendered, r.sent], ['dry_run', 1, 0]);
@@ -250,7 +251,7 @@ test('tracked click: a valid link records a passive event for the signed person 
     const token = /\/c\/([A-Za-z0-9_.-]+)/.exec(s.fetched[0].body.text)[1];
     s.emitted.length = 0;
     const r = s.rm.click(token, { userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/130' });
-    assert.deepEqual([r.ok, r.location], [true, `https://web.test/project/${P1}?vb_via=lapsed_edit`]);
+    assert.deepEqual([r.ok, r.location], [true, `https://app.vibebuild.cc/project/${P1}?vb_via=lapsed_edit`]);
     assert.deepEqual(s.emitted, [['tracked_link_clicked', { userId: U1, props: { campaign: 'lapsed_edit', channel: 'email' } }]]);
     // a repeat inside 10 minutes still redirects but is not counted again
     s.emitted.length = 0;
@@ -419,4 +420,107 @@ test('a From with a line break or other control character is refused', async () 
         const s = setup({ env: baseEnv({ RETURN_MAIL_FROM: from }) });
         assert.equal((await s.rm.run({ campaign: 'lapsed_edit', candidates: [cand()] })).refused, 'bad_config');
     }
+});
+
+// ---- round 2 ------------------------------------------------------------------------------------------------------------
+test('R2-1: a failed email is not taken back when another campaign already used the frequency cap', async () => {
+    const db = createFakeMailDb({ return_mail_sends: [
+        { user_id: U1, campaign: 'lapsed_edit', status: 'failed', created_at: new Date(NOW - 3600_000).toISOString() },
+        { user_id: U1, campaign: 'lapsed_visits', status: 'sent', created_at: new Date(NOW - 1800_000).toISOString() },
+    ] }, { now: () => NOW });
+    const s = setup({ db });
+    const r = await s.rm.run({ campaign: 'lapsed_edit', candidates: [cand()] });
+    assert.deepEqual([r.sent, s.fetched.length], [0, 0]);
+    assert.equal(r.skipped.frequency_cap, 1);
+    assert.equal(db.t.return_mail_sends.find((x) => x.campaign === 'lapsed_edit').status, 'failed', 'left as it was');
+});
+
+test('R2-2: a confirmed-email lookup that never answers is a "no" after the timeout, and the run finishes', async () => {
+    const hung = { ...createFakeMailDb({}, { now: () => NOW }), auth: { admin: { getUserById: () => new Promise(() => {}) } } };
+    const fetched = [];
+    const rm = createReturnMail({ client: Object.assign(createFakeMailDb({}, { now: () => NOW }), { auth: hung.auth }), env: baseEnv({ RETURN_MAIL_CONFIRM_TIMEOUT_MS: '30' }), fetchImpl: async (u, i) => { fetched.push(i.body); return new Response('{}', { status: 200 }); }, now: () => NOW, emit() {}, templates: APPROVED, log: { warn() {}, log() {} } });
+    const started = Date.now();
+    const r = await rm.run({ campaign: 'lapsed_edit', candidates: [cand(), cand({ userId: U2, email: 'bob@example.com' })] });
+    assert.ok(Date.now() - started < 1000);
+    assert.deepEqual([r.sent, fetched.length, r.skipped.confirm_unreadable], [0, 0, 2]);
+});
+
+test('R2-3: the suppression address hash is a keyed HMAC under a dedicated key, stored with its key id; no key means no run', async () => {
+    const { createHmac, createHash } = await import('node:crypto');
+    const db = createFakeMailDb({ users: [{ user_id: U1, email: 'Alice@Example.com' }] }, { now: () => NOW });
+    const s = setup({ db });
+    await s.rm.unsubscribe(U1);
+    const row = db.t.return_mail_suppressions[0];
+    assert.equal(row.hash_key_id, 'k1');
+    assert.equal(row.email_hash, createHmac('sha256', HASH_KEY).update('vb-return-mail-address:v1:alice@example.com').digest('hex'));
+    assert.notEqual(row.email_hash, createHash('sha256').update('alice@example.com').digest('hex'), 'not a plain, guessable hash');
+    for (const env of [baseEnv({ RETURN_MAIL_HASH_KEY: undefined }), baseEnv({ RETURN_MAIL_HASH_KEY: 'short' }), baseEnv({ RETURN_MAIL_HASH_KEY_ID: 'bad id!' })]) {
+        const t = setup({ env });
+        const r = await t.rm.run({ campaign: 'lapsed_edit', candidates: [cand()] });
+        assert.deepEqual([r.refused, t.fetched.length], ['no_hash_key', 0]);
+    }
+    // without a key an unsubscribe still records the person, just not the address
+    const bare = createFakeMailDb({ users: [{ user_id: U1, email: 'alice@example.com' }] }, { now: () => NOW });
+    await setup({ db: bare, env: baseEnv({ RETURN_MAIL_HASH_KEY: undefined }) }).rm.unsubscribe(U1);
+    assert.deepEqual(bare.t.return_mail_suppressions.map((r) => [r.user_id, r.email_hash]), [[U1, null]]);
+});
+
+test('R2-3: key rotation: a row under the previous key still suppresses, and rehashing moves the rows whose person still has an address', async () => {
+    const { createHmac } = await import('node:crypto');
+    const OLD = 'old-hash-key-not-for-production-0123456789abc';
+    const oldHash = (e) => createHmac('sha256', OLD).update(`vb-return-mail-address:v1:${e}`).digest('hex');
+    const db = createFakeMailDb({
+        users: [{ user_id: U1, email: 'alice@example.com' }],
+        return_mail_suppressions: [{ user_id: U1, email_hash: oldHash('alice@example.com'), hash_key_id: 'k0', reason: 'unsubscribed' }, { user_id: null, email_hash: oldHash('gone@example.com'), hash_key_id: 'k0', reason: 'bounced' }],
+    }, { now: () => NOW });
+    const rotated = baseEnv({ RETURN_MAIL_HASH_KEY_ID: 'k1', RETURN_MAIL_HASH_KEY_PREVIOUS: OLD, RETURN_MAIL_HASH_KEY_PREVIOUS_ID: 'k0' });
+    const s = setup({ db, env: rotated });
+    const r = await s.rm.run({ campaign: 'lapsed_edit', candidates: [cand({ userId: U2, email: 'gone@example.com' })] });
+    assert.deepEqual([r.sent, r.skipped.suppressed], [0, 1], 'an address hashed under the previous key is still protected');
+    assert.deepEqual(await s.rm.rehashSuppressions(), { rehashed: 1, kept_under_old_key: 1 });
+    assert.deepEqual(db.t.return_mail_suppressions.map((x) => x.hash_key_id), ['k1', 'k0']);
+    const after = await s.rm.run({ campaign: 'lapsed_edit', candidates: [cand({ email: 'alice@example.com' })] });
+    assert.equal(after.skipped.suppressed, 1);
+});
+
+test('R2-3: a suppression made with only the person gains the address hash when a later call knows the address', async () => {
+    const db = createFakeMailDb({ return_mail_suppressions: [{ user_id: U1, email_hash: null, hash_key_id: null, reason: 'unsubscribed' }] }, { now: () => NOW });
+    const s = setup({ db });
+    await s.rm.handleProviderEvent({ type: 'email.complained', data: { to: ['alice@example.com'], tags: { user_id: U1 } } });
+    assert.equal(db.t.return_mail_suppressions.length, 1);
+    assert.match(db.t.return_mail_suppressions[0].email_hash, /^[0-9a-f]{64}$/);
+    assert.equal(db.t.return_mail_suppressions[0].hash_key_id, 'k1');
+});
+
+test('the click redirect target must be https on a vibebuild.cc host: anything else is refused in send mode', async () => {
+    for (const url of ['http://app.vibebuild.cc', 'https://evil.example', 'https://vibebuild.cc.evil.test', 'https://user:pw@vibebuild.cc']) {
+        const s = setup({ env: baseEnv({ WEB_APP_URL: url }) });
+        assert.equal((await s.rm.run({ campaign: 'lapsed_edit', candidates: [cand()] })).refused, 'bad_config', url);
+    }
+    assert.equal((await setup({ env: baseEnv({ WEB_APP_URL: undefined }) }).rm.run({ campaign: 'lapsed_edit', candidates: [cand()] })).sent, 1, 'the default host is fine');
+    // and a click never redirects to a bad configured host
+    const s = setup({ env: baseEnv({ WEB_APP_URL: 'http://evil.example' }) });
+    await s.rm.run({ campaign: 'lapsed_edit', candidates: [cand()] });
+    const tok = /\/c\/([A-Za-z0-9_.-]+)/.exec(JSON.stringify(s.fetched[0]?.body?.text || ''))?.[1];
+    assert.equal(tok, undefined, 'nothing was sent with it');
+    const ok = setup(); await ok.rm.run({ campaign: 'lapsed_edit', candidates: [cand()] });
+    const t2 = /\/c\/([A-Za-z0-9_.-]+)/.exec(ok.fetched[0].body.text)[1];
+    const bad = createReturnMail({ client: ok.db, env: baseEnv({ WEB_APP_URL: 'http://evil.example' }), now: () => NOW, emit() {}, log: { warn() {}, log() {} } });
+    assert.equal(bad.click(t2, { userAgent: 'Mozilla/5.0' }).location.startsWith('https://vibebuild.cc/'), true);
+});
+
+test('a late answer cannot overwrite a finished row: only a pending claim is settled', async () => {
+    const db = createFakeMailDb({}, { now: () => NOW });
+    const s = setup({ db, respond: () => { db.t.return_mail_sends[0].status = 'sent'; db.t.return_mail_sends[0].provider_id = 'other-run'; return new Response('boom', { status: 503 }); } });
+    await s.rm.run({ campaign: 'lapsed_edit', candidates: [cand()] });
+    assert.deepEqual([db.t.return_mail_sends[0].status, db.t.return_mail_sends[0].provider_id], ['sent', 'other-run']);
+});
+
+test('an unsettled claim older than 24 hours closes as unknown, is never resent, and still counts toward the cap', async () => {
+    const db = createFakeMailDb({ return_mail_sends: [{ user_id: U1, campaign: 'lapsed_edit', status: 'pending', created_at: new Date(NOW - 25 * 3600_000).toISOString() }] }, { now: () => NOW });
+    const s = setup({ db });
+    const r1 = await s.rm.run({ campaign: 'lapsed_edit', candidates: [cand()] });
+    assert.deepEqual([r1.sent, r1.skipped.already_sent], [0, 1]);
+    const r2 = await s.rm.run({ campaign: 'lapsed_visits', candidates: [cand()] });
+    assert.deepEqual([r2.sent, s.fetched.length], [0, 0]);
 });

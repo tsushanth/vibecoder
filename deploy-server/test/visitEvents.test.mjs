@@ -47,9 +47,17 @@ test("a forged or old cookie never produces an owner event: the literal =1 stays
   assert.deepEqual(s.events.map((e) => e.isOwner), [false, false, false]);
   assert.equal(s.saved.length, 3);
   const expired = signedCookie(s);
-  s.forward(31 * 24 * 3600_000);
+  s.forward(366 * 24 * 3600_000);
   await s.hit({ cookie: expired, "fly-client-ip": "203.0.113.23" });
-  assert.equal(s.events.at(-1).isOwner, false, "a cookie older than 30 days no longer counts");
+  assert.equal(s.events.at(-1).isOwner, false, "a cookie older than a year no longer counts");
+});
+
+test("owner beacons have their own daily quota: they do not use up the one visitors from the same address share", async () => {
+  const s = setup();
+  for (let i = 0; i < 100; i++) await s.hit({ cookie: signedCookie(s), "user-agent": `${CHROME} owner${i}` });
+  assert.equal(s.events.filter((e) => e.isOwner).length, 30);
+  for (let i = 0; i < 40; i++) await s.hit({ "user-agent": `${CHROME} visitor${i}` });
+  assert.equal(s.saved.length, 30, "all 30 visitor visits from the same address still count");
 });
 
 test("one address cannot write more than 30 events a day to one app, owner cookie or not", async () => {

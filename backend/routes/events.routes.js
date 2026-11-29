@@ -43,7 +43,8 @@ const CLIENT_PER_ADDRESS_PER_MINUTE = 120;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function createEventsRouter({ verifyUser = verifiedUserId, client = defaultClient, events = defaultEvents, now = () => Date.now() } = {}) {
+export function createEventsRouter({ verifyUser = verifiedUserId, client = defaultClient, events = defaultEvents, now = () => Date.now(), lookupTimeoutMs = 2000, maxLookups = 10 } = {}) {
+    let lookups = 0; // ownership checks in flight: bounded, and each one gives up after lookupTimeoutMs
     const router = express.Router();
     const promoLimit = createWindowLimiter({ windowMs: 60_000, max: PROMO_PER_MINUTE, now });
 
@@ -130,8 +131,14 @@ export function createEventsRouter({ verifyUser = verifiedUserId, client = defau
             // Off the response path: a project event counts only for the caller's own project.
             try {
                 if (spec.project) {
-                    const own = await client.from('projects').select('id').eq('id', props.project_id).eq('creator_id', userId).maybeSingle();
-                    if (own.error || !own.data) return;
+                    if (lookups >= maxLookups) return;
+                    lookups++;
+                    let timer;
+                    try {
+                        const timeout = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), lookupTimeoutMs); timer.unref?.(); });
+                        const own = await Promise.race([client.from('projects').select('id').eq('id', props.project_id).eq('creator_id', userId).maybeSingle(), timeout]);
+                        if (own.error || !own.data) return;
+                    } finally { clearTimeout(timer); lookups--; }
                 }
                 events.emit(event, { userId, props, pool: 'client' });
             } catch { /* nothing to tell the app */ }

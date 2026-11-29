@@ -175,10 +175,10 @@ test('project delete, unpublish and publish are recorded; the app name and addre
     assert.equal(of('publish').length, 1); assert.deepEqual(of('publish')[0].props, { source: 'web', project_id: PID, republish: false }); nothingPrivate(); assert.ok(!JSON.stringify(events).includes('my-diary'));
 });
 
-test('export-apk: started then ready (or failed), each with the project id and nothing else about the app', async () => {
+test('export-apk: started then ready (or failed), with no project id and nothing else about the app', async () => {
     worker = (u) => (u.pathname === '/build-apk' ? new Response(JSON.stringify({ success: true, apk: 'QUJD', apkSize: 3, buildTime: 1 }), { status: 200 }) : new Response('{}', { status: 200 }));
     const r = await call('POST', `/api/projects/${PID}/export-apk`, { userId: USER, bundle: 'QUJD' }); assert.equal(r.status, 200); await until(() => of('apk_export_ready').length);
-    assert.deepEqual(names(), ['apk_export_started', 'apk_export_ready']); assert.deepEqual(of('apk_export_started')[0].props, { project_id: PID, source: 'web' }); nothingPrivate();
+    assert.deepEqual(names(), ['apk_export_started', 'apk_export_ready']); assert.deepEqual(of('apk_export_started')[0].props, { source: 'web' }, 'no project id: the count of creators who export is what the question needs'); nothingPrivate();
     events = []; worker = () => new Response('{"error":"gradle said no"}', { status: 500 });
     const f = await call('POST', `/api/projects/${PID}/export-apk`, { userId: USER, bundle: 'QUJD' }); assert.equal(f.status, 500); await until(() => of('apk_export_failed').length);
     assert.deepEqual(names(), ['apk_export_started', 'apk_export_failed']); assert.equal(of('apk_export_failed')[0].props.status, 500); assert.ok(!JSON.stringify(events).includes('gradle'));

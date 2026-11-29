@@ -13,11 +13,11 @@ const P = '0a1b2c3d-1111-2222-3333-444455556661';
 const KEY = Buffer.from('0123456789abcdef0123456789abcdef');
 const WH = `whsec_${KEY.toString('base64')}`;
 
-async function serve({ env = { RETURN_MAIL_SECRET: SECRET, RETURN_MAIL_WEBHOOK_SECRET: WH, WEB_APP_URL: 'https://web.test' }, service = {} } = {}) {
+async function serve({ env = { RETURN_MAIL_SECRET: SECRET, RETURN_MAIL_WEBHOOK_SECRET: WH, WEB_APP_URL: 'https://app.vibebuild.cc' }, service = {} } = {}) {
     const calls = [];
     const svc = {
         unsubscribe: async (id) => { calls.push(['unsubscribe', id]); return { ok: true }; },
-        click: (token, o) => { calls.push(['click', o.userAgent]); return token === 'good' ? { ok: true, location: 'https://web.test/project/x?vb_via=lapsed_edit' } : { ok: false }; },
+        click: (token, o) => { calls.push(['click', o.userAgent]); return token === 'good' ? { ok: true, location: 'https://app.vibebuild.cc/project/x?vb_via=lapsed_edit' } : { ok: false }; },
         handleProviderEvent: async (e) => { calls.push(['event', e?.type]); return { handled: true }; },
         ...service,
     };
@@ -77,7 +77,7 @@ test('tracked link: redirects to the app, passes the user agent for scanner filt
     try {
         const r = await s.get('/api/return-mail/c/good', { headers: { 'user-agent': 'Mozilla/5.0 Chrome/130' } });
         assert.equal(r.status, 302);
-        assert.equal(r.headers.get('location'), 'https://web.test/project/x?vb_via=lapsed_edit');
+        assert.equal(r.headers.get('location'), 'https://app.vibebuild.cc/project/x?vb_via=lapsed_edit');
         assert.match(r.headers.get('cache-control'), /no-store/);
         assert.equal(r.headers.get('referrer-policy'), 'no-referrer');
         assert.deepEqual(s.calls, [['click', 'Mozilla/5.0 Chrome/130']]);
@@ -86,7 +86,7 @@ test('tracked link: redirects to the app, passes the user agent for scanner filt
         assert.deepEqual(s.calls[1], ['click', ''], 'a HEAD request is never counted as a person');
         const bad = await s.get('/api/return-mail/c/forged');
         assert.equal(bad.status, 302);
-        assert.equal(bad.headers.get('location'), 'https://web.test/');
+        assert.equal(bad.headers.get('location'), 'https://app.vibebuild.cc/');
     } finally { await s.close(); }
 });
 

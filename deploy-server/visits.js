@@ -66,7 +66,7 @@ export function injectBeacon(html, script = BEACON_SCRIPT) {
 
 // The owner cookie carries a signed expiry (same key as the link that sets it, a different purpose), so it cannot be typed in by hand.
 // The literal value 1 (set before the cookie was signed) still keeps that browser out of the count, but is never trusted for an owner event.
-export const OWNER_COOKIE_TTL_SECONDS = 30 * 24 * 60 * 60;
+export const OWNER_COOKIE_TTL_SECONDS = 365 * 24 * 60 * 60; // a year, like the old cookie, so a gap or a rollback does not turn creators into visitors
 const cookieMac = (secret, subdomain, expiresAt) => createHmac("sha256", secret).update(`vb-own-cookie:v1:${subdomain}:${expiresAt}`).digest("base64url").slice(0, 32);
 export function ownerCookieValue(secret, subdomain, nowMs = Date.now()) {
   const exp = Math.floor(nowMs / 1000) + OWNER_COOKIE_TTL_SECONDS;
@@ -97,11 +97,12 @@ function addressOf(req) {
 /**
  * @param {{ record: (subdomain: string) => Promise<{ error?: any }>, secret: string, onResult?: (error: any) => void, onEvent?: ((e: { subdomain: string, isOwner: boolean, referrerKind: string }) => void) | null, now?: () => number, maxKeys?: number }} deps
  */
-export function createVisitCounter({ record, secret, onResult = () => {}, onEvent = null, now = () => Date.now(), maxKeys = 50_000 }) {
+export function createVisitCounter({ record, secret, onResult = () => {}, onEvent = null, signedOwnerCookie = () => process.env.VISIT_EVENTS_ENABLED === "true", now = () => Date.now(), maxKeys = 50_000 }) {
   let key = randomBytes(32);
   let keyDay = Math.floor(now() / DAY_MS);
   const recent = new Map(); // digest(address, user agent, app) -> time last counted
   const perAddress = new Map(); // digest(address, app) -> visits counted today
+  const ownerPerAddress = new Map(); // digest(address, app) -> owner events written today (a separate quota, so a creator cannot use up the visitors')
 
   const digest = (...parts) => createHmac("sha256", key).update(parts.join("\n")).digest("base64");
   const keep = (map, k, v) => { map.delete(k); map.set(k, v); while (map.size > maxKeys) map.delete(map.keys().next().value); };
@@ -112,7 +113,9 @@ export function createVisitCounter({ record, secret, onResult = () => {}, onEven
     const query = new URLSearchParams(rest.join("?"));
     if (!query.has(OWNER_PARAM)) return false;
     if (isOwnerToken(secret, subdomain, query.get(OWNER_PARAM), now())) {
-      res.setHeader("Set-Cookie", `${OWNER_COOKIE}=${ownerCookieValue(secret, subdomain, now())}; Path=/; Max-Age=${OWNER_COOKIE_TTL_SECONDS}; Secure; HttpOnly; SameSite=Lax`);
+      // The signed value is only issued while the visit events are on; until then the cookie is exactly what it always was.
+      const value = signedOwnerCookie() ? ownerCookieValue(secret, subdomain, now()) : "1";
+      res.setHeader("Set-Cookie", `${OWNER_COOKIE}=${value}; Path=/; Max-Age=${OWNER_COOKIE_TTL_SECONDS}; Secure; HttpOnly; SameSite=Lax`);
     }
     query.delete(OWNER_PARAM);
     // Always a path on this host: leading slashes and backslashes would otherwise name another site.
@@ -135,20 +138,22 @@ export function createVisitCounter({ record, secret, onResult = () => {}, onEven
     if (isBotUserAgent(ua) || /VibeBuildApp/.test(ua) || h["x-requested-with"] === APP_PACKAGE) return null;
     const t = now();
     const day = Math.floor(t / DAY_MS);
-    if (day !== keyDay) { keyDay = day; key = randomBytes(32); recent.clear(); perAddress.clear(); }
+    if (day !== keyDay) { keyDay = day; key = randomBytes(32); recent.clear(); perAddress.clear(); ownerPerAddress.clear(); }
     const address = addressOf(req);
     const cookie = ownerCookieKind(req, secret, subdomain, t);
     if (cookie === "legacy") return null; // out of the count, but nothing is written on the strength of an unsigned cookie
     const from = digest(address, subdomain);
-    const count = perAddress.get(from) || 0;
-    if (count >= PER_ADDRESS_PER_DAY) return null; // the daily cap per address applies to every kind of beacon
     if (cookie === "signed") {
+      const owned = ownerPerAddress.get(from) || 0;
+      if (owned >= PER_ADDRESS_PER_DAY) return null; // the daily cap per address applies to owner beacons too, on their own quota
       const owner = digest("owner", address, ua, subdomain);
       if (t - (recent.get(owner) ?? -Infinity) < REPEAT_MS) return null;
       keep(recent, owner, t);
-      keep(perAddress, from, count + 1);
+      keep(ownerPerAddress, from, owned + 1);
       return "owner";
     }
+    const count = perAddress.get(from) || 0;
+    if (count >= PER_ADDRESS_PER_DAY) return null;
     const visitor = digest(address, ua, subdomain);
     if (t - (recent.get(visitor) ?? -Infinity) < REPEAT_MS) return null;
     keep(recent, visitor, t);

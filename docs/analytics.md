@@ -41,7 +41,7 @@ Added so that returns, shares and visits can be measured per project. All are `a
 | `link_copied` | the live address was copied | `surface`, `source` (no project id) |
 | `visitor_kit_shown` | the first-visitor kit was on screen (web, flag off by default) | `project_id`, `visits_bucket` (`zero`, `1_9`, `10plus`) |
 | `door_shown`, `door_clicked` | a button for a feature that is not built was shown / tapped. The events and `POST /api/events/client` exist; no such button is built yet. | `door` (`domain`, `play_listing`, `database_login`, `payments`, `whatsapp_notify`, `client_folder`, `apk_export`), `surface` |
-| `apk_export_started`, `apk_export_ready`, `apk_export_failed` | the server asked the worker for an Android export, and how it ended | `project_id`, `source`, `status` / `error_code` on failure |
+| `apk_export_started`, `apk_export_ready`, `apk_export_failed` | the server asked the worker for an Android export, and how it ended | `source`, `status` / `error_code` on failure (no project id) |
 | `custom_domain_add_clicked` | the web publish dialog's "add domain" action | `surface`, `source` (no project id) |
 | `custom_domain_verified` | a custom domain changed to active (once) | none |
 | `app_visit` | a person loaded a published app, or the creator's own browser did (written by the deploy server, off unless `VISIT_EVENTS_ENABLED=true`) | `project_id`, `is_owner`, `referrer_kind` (`none`, `self`, `search`, `social`, `messaging`, `other`; the host of the referrer mapped to one word, nothing else kept), `source`. An owner row carries the creator's user id; a visitor row has none. One row per counted visit, one per 30 minutes for the creator's browser. Messaging apps usually send no referrer, so they mostly read as `none`. |
@@ -49,6 +49,21 @@ Added so that returns, shares and visits can be measured per project. All are `a
 | `tracked_link_clicked`, `return_mail_sent`, `return_mail_unsubscribed`, `return_mail_suppressed` | see `docs/return-mail.md` | `campaign`, `channel`, `mail_reason` |
 
 Client actions arrive at `POST /api/events/client`: signed in only, a closed event list, and each event keeps only the props listed for it. 120 a minute per address (checked before the sign-in lookup) and 60 a minute per person, a 4 KB body limit, and their own small pool of database writes so they cannot crowd out build events. An event that names a project is recorded only when that project belongs to the signed-in person. Turn the web emission off with `NEXT_PUBLIC_CLIENT_EVENTS=0`.
+
+### Which events carry `project_id`, and why
+
+Decided one by one. A project id is kept only where a per-project question needs it; everything else counts people or actions.
+
+| event | `project_id` | why |
+|---|---|---|
+| `build_started`, `build_ready`, `build_failed` | yes | tie a build's outcome and duration to the app (before this, outcomes were matched by order per person and could swap) and to a later return of that app |
+| `tweak_started`, `tweak_ready`, `tweak_failed` | yes | the edit-versus-rebuild question needs to know whether a change went to an app the person had before |
+| `publish` | yes | with `republish` and `age_bucket`, separates a first publish from an update, and links to the app's later visits |
+| `unpublish` | yes | pairs with the publish of the same app (how long it stayed live) |
+| `app_visit` | yes | the visits an app gets, split into the creator's own and others |
+| `project_opened`, `share_clicked`, `visitor_kit_shown` | yes, only for the caller's own project | the per-app share and return funnel |
+| `apk_export_*` | no | the question is how many people export, not which app; the person id is enough |
+| `link_copied`, `custom_domain_add_clicked`, `door_*`, `return_mail_*`, `tracked_link_clicked` | no | counts of people and actions |
 
 ### What is now linkable, in plain language
 
@@ -64,15 +79,18 @@ Not linkable: the text of any prompt or change request, an email address, an IP 
 Not instrumented yet (needs other work): `primitive_used` per generated app (needs the app platform to report), an `is_internal` flag on users (needs a column and a backfill), `error_reason` on every failed build, and the Android emit points (`project_opened` from the home list, `share_clicked`, `door_*`, `apk_export` taps).
 
 ```sql
--- share and visit funnel per published app, last 30 days
-select p.project_id,
+-- share and visit funnel per published app, last 30 days (the predicate `props ? 'project_id'` lets the optional index be used)
+select e.props->>'project_id' as project_id,
        count(*) filter (where e.event = 'publish') as publishes,
        count(*) filter (where e.event = 'share_clicked') as shares,
        count(*) filter (where e.event = 'app_visit' and e.props->>'is_owner' = 'false') as visitor_visits,
        count(*) filter (where e.event = 'app_visit' and e.props->>'is_owner' = 'true') as owner_visits
-from (select distinct props->>'project_id' as project_id from app_events where props ? 'project_id') p
-join app_events e on e.props->>'project_id' = p.project_id and e.created_at > now() - interval '30 days'
-group by 1 order by 4 desc limit 50;
+from app_events e
+where e.props ? 'project_id' and e.created_at > now() - interval '30 days'
+group by 1 order by visitor_visits desc limit 50;
+
+-- one project's events (uses the index app_events_project_id)
+select event, created_at, props from app_events where props ? 'project_id' and props->>'project_id' = '<project id>' order by created_at;
 ```
 
 `source` is `web`, `android`, `ios` or `api` (anything else). It comes from the request's user agent or `X-Client-Platform` header.
@@ -158,7 +176,7 @@ Weekly cohorts are tens of people, so a change of a few points is noise.
 
 Table `vibebuild_app_visits` (`project_id`, `day`, `visits`), one number per published app per UTC day, from 2026-11-26.
 Written by the deploy server when a published page runs in a visible browser tab (`deploy-server/visits.js`): bots, framed
-thumbnails, views inside the VibeBuild app and the creator's own browser (after opening the app from VibeBuild; the browser then carries a signed cookie for 30 days, and the old unsigned cookie still keeps a browser out of the count but is never used to tell a creator's visit from anyone else's) are left out,
+thumbnails, views inside the VibeBuild app and the creator's own browser (after opening the app from VibeBuild; the browser carries a cookie for a year. While `VISIT_EVENTS_ENABLED` is off it is the old plain cookie; with it on it is signed, so a creator's own visit can be told from anyone else's. The old plain cookie keeps a browser out of the count but is never used to tell a creator's visit from anyone else's) are left out,
 and the same browser counts once per 30 minutes. A creator on another device, or who types the address without ever opening
 the app from VibeBuild, is counted. No visitor data is stored. `projects.play_count` is unrelated and still mixes all of these.
 

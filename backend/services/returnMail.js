@@ -22,7 +22,7 @@
 // system. Suppression is also kept by a hash of the address and survives account deletion. No address is written to a log, a file or an
 // event, and dry-run files carry placeholder links, not live ones.
 import { mkdir as fsMkdir, writeFile as fsWriteFile } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { RETURN_CAMPAIGNS } from '../lib/appEvents.js';
@@ -59,7 +59,15 @@ export function readConfig(env = process.env) {
         from: env.RETURN_MAIL_FROM || DEFAULT_FROM,
         // No default: links must be on a vibebuild.cc host that reaches this API (send mode refuses anything else).
         publicBase: String(env.RETURN_MAIL_PUBLIC_BASE || '').replace(/\/+$/, ''),
-        webBase: String(env.WEB_APP_URL || 'https://vibebuild.cc').replace(/\/+$/, ''),
+        // Where tracked links land. Anything that is not https on a vibebuild.cc host is not used for a redirect (the default is), and send mode refuses it.
+        webValid: webBaseOk(String(env.WEB_APP_URL || 'https://vibebuild.cc').replace(/\/+$/, '')),
+        webBase: webBaseOk(String(env.WEB_APP_URL || 'https://vibebuild.cc').replace(/\/+$/, '')) ? String(env.WEB_APP_URL || 'https://vibebuild.cc').replace(/\/+$/, '') : 'https://vibebuild.cc',
+        // The address hash key: dedicated (not the link-signing secret), with an id stored on each row so it can be rotated.
+        hashKey: String(env.RETURN_MAIL_HASH_KEY || ''),
+        hashKeyId: String(env.RETURN_MAIL_HASH_KEY_ID || 'k1'),
+        hashKeyPrevious: String(env.RETURN_MAIL_HASH_KEY_PREVIOUS || ''),
+        hashKeyPreviousId: String(env.RETURN_MAIL_HASH_KEY_PREVIOUS_ID || ''),
+        confirmTimeoutMs: intFrom(env.RETURN_MAIL_CONFIRM_TIMEOUT_MS, 3000),
         approvedFingerprint: env.RETURN_MAIL_APPROVED_FINGERPRINT || '',
         dryRunDir: env.RETURN_MAIL_DRYRUN_DIR || join(tmpdir(), 'vibebuild-return-mail'),
         maxPerRun: intFrom(env.RETURN_MAIL_MAX_PER_RUN, 25),
@@ -72,10 +80,22 @@ export function readConfig(env = process.env) {
 export const routesEnabled = (env = process.env) => typeof env.RETURN_MAIL_SECRET === 'string' && env.RETURN_MAIL_SECRET.length >= MIN_SECRET_LENGTH;
 
 const publicBaseOk = (base) => {
-    try { const u = new URL(base); return u.protocol === 'https:' && (u.hostname === 'vibebuild.cc' || u.hostname.endsWith('.vibebuild.cc')); } catch { return false; }
+    try { const u = new URL(base); return u.protocol === 'https:' && !u.username && !u.password && (u.hostname === 'vibebuild.cc' || u.hostname.endsWith('.vibebuild.cc')); } catch { return false; }
 };
+const webBaseOk = publicBaseOk;
 
-const emailHash = (email) => createHash('sha256').update(String(email).trim().toLowerCase()).digest('hex');
+const KEY_ID = /^[A-Za-z0-9_-]{1,16}$/;
+const MIN_HASH_KEY = 32;
+/** The keys offered for address hashes: the current one first, then the previous one (during a rotation). Empty without a usable key. */
+export function hashKeys(cfg) {
+    const keys = [];
+    if (cfg.hashKey.length >= MIN_HASH_KEY && KEY_ID.test(cfg.hashKeyId)) keys.push({ id: cfg.hashKeyId, key: cfg.hashKey });
+    if (keys.length && cfg.hashKeyPrevious.length >= MIN_HASH_KEY && KEY_ID.test(cfg.hashKeyPreviousId) && cfg.hashKeyPreviousId !== cfg.hashKeyId) keys.push({ id: cfg.hashKeyPreviousId, key: cfg.hashKeyPrevious });
+    return keys;
+}
+/** HMAC-SHA256 of the lowercased address under one key (the address itself is never stored). */
+export const addressHash = (key, email) => createHmac('sha256', key).update(`vb-return-mail-address:v1:${String(email).trim().toLowerCase()}`).digest('hex');
+const withTimeout = (promise, ms) => { let t; return Promise.race([Promise.resolve(promise), new Promise((_, rej) => { t = setTimeout(() => rej(new Error('timeout')), ms); t.unref?.(); })]).finally(() => clearTimeout(t)); };
 const CONSUMER = new Set(['gmail.com', 'googlemail.com', 'outlook.com', 'hotmail.com', 'live.com', 'yahoo.com', 'icloud.com', 'me.com', 'aol.com', 'proton.me', 'protonmail.com']);
 
 const fromDomainOk = (from) => {
@@ -106,7 +126,8 @@ export function createReturnMail({
     async function checkConfirmed(c) {
         try {
             if (confirmEmail) return await confirmEmail(c);
-            const r = await client.auth?.admin?.getUserById?.(c.userId);
+            // A hung auth service must not stall the run: a timeout is a no.
+            const r = await withTimeout(client.auth?.admin?.getUserById?.(c.userId), readConfig(env).confirmTimeoutMs);
             const u = r?.data?.user;
             if (!r || r.error || !u) return { ok: false, reason: 'confirm_unreadable' };
             if (!u.email_confirmed_at && !u.confirmed_at) return { ok: false, reason: 'email_unconfirmed' };
@@ -115,13 +136,15 @@ export function createReturnMail({
         } catch { return { ok: false, reason: 'confirm_unreadable' }; }
     }
 
+    const hashesFor = (cfg, email) => hashKeys(cfg).map((k) => addressHash(k.key, email));
+
     /** Read-only checks (the real decision is the atomic claim in send mode); also what a dry run reports. Fails closed. */
     async function guardrails(c, campaign) {
         const cfg = readConfig(env);
         const byUser = await client.from('return_mail_suppressions').select('id').eq('user_id', c.userId).limit(1);
         if (byUser.error) return 'suppression_unreadable';
         if ((byUser.data || []).length) return 'suppressed';
-        const byHash = await client.from('return_mail_suppressions').select('id').eq('email_hash', emailHash(c.email)).limit(1);
+        const byHash = await client.from('return_mail_suppressions').select('id').in('email_hash', hashesFor(cfg, c.email)).limit(1);
         if (byHash.error) return 'suppression_unreadable';
         if ((byHash.data || []).length) return 'suppressed';
         const sent = await client.from('return_mail_sends').select('id, campaign, status, created_at').eq('user_id', c.userId);
@@ -129,7 +152,7 @@ export function createReturnMail({
         const rows = sent.data || [];
         if (rows.some((r) => r.campaign === campaign && r.status !== 'failed')) return 'already_sent';
         const since = now() - cfg.capDays * DAY;
-        if (rows.filter((r) => (r.status === 'sent' || r.status === 'pending') && Date.parse(r.created_at) >= since).length >= cfg.capCount) return 'frequency_cap';
+        if (rows.filter((r) => ['sent', 'pending', 'unknown'].includes(r.status) && Date.parse(r.created_at) >= since).length >= cfg.capCount) return 'frequency_cap';
         return null;
     }
 
@@ -170,7 +193,7 @@ export function createReturnMail({
 
         // The atomic claim: suppression, the per-campaign key and the frequency cap are decided in one database call under a lock.
         const claimRes = await client.rpc('vibebuild_claim_return_mail', {
-            p_user: c.userId, p_campaign: campaign, p_email_hash: emailHash(c.email), p_project: c.projectId || null,
+            p_user: c.userId, p_campaign: campaign, p_email_hashes: hashesFor(cfg, c.email), p_project: c.projectId || null,
             p_visits: Number.isInteger(c.visits) ? c.visits : null, p_cap_days: cfg.capDays, p_cap_count: cfg.capCount,
         });
         const row = Array.isArray(claimRes?.data) ? claimRes.data[0] : claimRes?.data;
@@ -267,12 +290,13 @@ export function createReturnMail({
         if (cfg.mode === 'off') return { mode: 'off' };
         if (!RETURN_CAMPAIGNS.includes(campaign)) return { mode: cfg.mode, refused: 'bad_campaign' };
         if (cfg.secret.length < MIN_SECRET_LENGTH) return { mode: cfg.mode, refused: 'no_secret' };
+        if (!hashKeys(cfg).length) return { mode: cfg.mode, refused: 'no_hash_key' };
         const fingerprint = templateFingerprint(templates);
         if (cfg.mode === 'send') {
             if (!cfg.apiKey) return { mode: 'send', refused: 'no_key' };
             if (templateIsPlaceholder(templates)) return { mode: 'send', refused: 'placeholder_wording' };
             if (cfg.approvedFingerprint !== fingerprint) return { mode: 'send', refused: 'wording_not_approved' };
-            if (!publicBaseOk(cfg.publicBase) || !cfg.webBase.startsWith('https://') || !fromDomainOk(cfg.from)) return { mode: 'send', refused: 'bad_config' };
+            if (!publicBaseOk(cfg.publicBase) || !cfg.webValid || !fromDomainOk(cfg.from)) return { mode: 'send', refused: 'bad_config' };
         }
         const list = candidates || await findLapsed({ campaign, limit: limit || cfg.maxPerRun * 4 });
         const result = { mode: cfg.mode, campaign, considered: 0, sent: 0, rendered: 0, failed: 0, skipped: {}, fingerprint };
@@ -294,20 +318,54 @@ export function createReturnMail({
     }
 
     // ---- what happens after a send --------------------------------------------------------------------------------------
-    /** Suppresses a person and/or an address. Returns { ok, already }. Safe to repeat. */
+    /**
+     * Suppresses a person and/or an address (stored as a keyed hash under the current key, with the key id). Returns { ok, already }.
+     * Safe to repeat. A row that has only the person gains the address hash when a later call knows the address.
+     */
     async function suppress({ userId, email, reason }) {
+        const cfg = readConfig(env);
         const id = typeof userId === 'string' && UUID.test(userId) ? userId.toLowerCase() : null;
-        const hash = typeof email === 'string' && EMAIL.test(email.trim()) ? emailHash(email) : null;
-        if (!id && !hash) return { ok: false };
-        for (const [col, val] of [['user_id', id], ['email_hash', hash]]) {
-            if (!val) continue;
-            const found = await client.from('return_mail_suppressions').select('id').eq(col, val).limit(1);
+        const valid = typeof email === 'string' && EMAIL.test(email.trim());
+        const current = hashKeys(cfg)[0];
+        const hash = valid && current ? addressHash(current.key, email) : null;
+        const lookups = [['user_id', id ? [id] : null], ['email_hash', valid ? hashesFor(cfg, email) : null]];
+        if (!id && !valid) return { ok: false };
+        if (!id && !hash && valid) return { ok: false }; // an address with no key to hash it under cannot be recorded
+        for (const [col, vals] of lookups) {
+            if (!vals || !vals.length) continue;
+            const found = await client.from('return_mail_suppressions').select('id, email_hash').in(col, vals).limit(1);
             if (found.error) return { ok: false };
-            if ((found.data || []).length) return { ok: true, already: true };
+            const row = (found.data || [])[0];
+            if (row) {
+                if (!row.email_hash && hash) await client.from('return_mail_suppressions').update({ email_hash: hash, hash_key_id: current.id }).eq('id', row.id);
+                return { ok: true, already: true };
+            }
         }
-        const ins = await client.from('return_mail_suppressions').insert({ user_id: id, email_hash: hash, reason, created_at: new Date(now()).toISOString() });
+        const ins = await client.from('return_mail_suppressions').insert({ user_id: id, email_hash: hash, hash_key_id: hash ? current.id : null, reason, created_at: new Date(now()).toISOString() });
         if (ins.error) return ins.error.code === '23505' ? { ok: true, already: true } : { ok: false };
         return { ok: true };
+    }
+
+    /**
+     * Key rotation: rows made under another key whose person still has an address on file are rehashed under the current key. Rows of
+     * deleted accounts cannot be (the address is gone), so the previous key must stay configured while any remain. Returns counts.
+     */
+    async function rehashSuppressions() {
+        const cfg = readConfig(env);
+        const current = hashKeys(cfg)[0];
+        if (!current) return { refused: 'no_hash_key' };
+        const rows = await client.from('return_mail_suppressions').select('id, user_id, email_hash, hash_key_id').neq('hash_key_id', current.id);
+        if (rows.error) return { refused: 'unreadable' };
+        const out = { rehashed: 0, kept_under_old_key: 0 };
+        for (const r of rows.data || []) {
+            if (!r.email_hash || !r.user_id) { if (r.email_hash) out.kept_under_old_key++; continue; }
+            const u = await client.from('users').select('email').eq('user_id', r.user_id).limit(1);
+            const email = !u.error && u.data?.[0]?.email;
+            if (!email) { out.kept_under_old_key++; continue; }
+            const up = await client.from('return_mail_suppressions').update({ email_hash: addressHash(current.key, email), hash_key_id: current.id }).eq('id', r.id);
+            if (up.error) out.kept_under_old_key++; else out.rehashed++;
+        }
+        return out;
     }
 
     async function unsubscribe(userId) {
@@ -380,5 +438,5 @@ export function createReturnMail({
         } catch { return false; }
     }
 
-    return { run, findLapsed, handleProviderEvent, unsubscribe, click, deleteForUser, fingerprint: () => templateFingerprint(templates) };
+    return { run, rehashSuppressions, findLapsed, handleProviderEvent, unsubscribe, click, deleteForUser, fingerprint: () => templateFingerprint(templates) };
 }
