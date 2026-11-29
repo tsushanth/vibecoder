@@ -528,4 +528,5 @@
     <string name="visits_card_week">Odwiedziny w 7 dni: %1$d</string>
     <string name="visits_summary">Odwiedziny: dziś %1$d, w 7 dni %2$d, łącznie %3$d</string>
     <string name="visits_hint">Liczone od %1$s. Nie liczymy botów ani Twoich własnych odwiedzin, gdy otwierasz aplikację stąd.</string>
+    <string name="preview_no_app_for_link">Nie znaleziono aplikacji do otwarcia tego linku</string>
 </resources>

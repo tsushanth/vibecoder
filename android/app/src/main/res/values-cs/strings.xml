@@ -481,4 +481,5 @@
     <string name="visits_card_week">Návštěvy za 7 dní: %1$d</string>
     <string name="visits_summary">Návštěvy: %1$d dnes, %2$d za 7 dní, %3$d celkem</string>
     <string name="visits_hint">Počítá se od %1$s. Nezapočítávají se boti ani vaše vlastní návštěvy, když aplikaci otevřete odsud.</string>
+    <string name="preview_no_app_for_link">Pro otevření tohoto odkazu nebyla nalezena žádná aplikace</string>
 </resources>

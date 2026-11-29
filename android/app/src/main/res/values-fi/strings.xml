@@ -481,4 +481,5 @@
     <string name="visits_card_week">Käynnit 7 päivässä: %1$d</string>
     <string name="visits_summary">Käynnit: %1$d tänään, %2$d 7 päivässä, %3$d yhteensä</string>
     <string name="visits_hint">Laskettu alkaen %1$s. Botteja ei lasketa, eikä omia käyntejäsi, kun avaat sovelluksesi täältä.</string>
+    <string name="preview_no_app_for_link">Tämän linkin avaamiseen ei löytynyt sovellusta</string>
 </resources>

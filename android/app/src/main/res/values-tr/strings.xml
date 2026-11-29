@@ -528,4 +528,5 @@
     <string name="visits_card_week">7 günde ziyaret: %1$d</string>
     <string name="visits_summary">Ziyaretler: bugün %1$d, 7 günde %2$d, toplam %3$d</string>
     <string name="visits_hint">%1$s tarihinden itibaren sayılır. Botlar ve uygulamanızı buradan açtığınızdaki kendi ziyaretleriniz sayılmaz.</string>
+    <string name="preview_no_app_for_link">Bu bağlantıyı açacak uygulama bulunamadı</string>
 </resources>
