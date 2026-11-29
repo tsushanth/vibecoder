@@ -1,13 +1,14 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { useAuthStore } from '@/stores/authStore';
 import { savePendingPrompt } from '@/lib/pendingPrompt';
 import { LANGUAGE_FIRST } from '@/lib/localeChips';
-import { useChipLocale } from '@/lib/useChipLocale';
-import { countChipTap, savePendingChip, type ChipPick } from '@/lib/promptSource';
+import { useLandingChips } from '@/lib/useChipSets';
+import { tapOnce } from '@/lib/landingArm';
+import { countChipSetShown, countChipTap, savePendingLanding, type ChipPick } from '@/lib/promptSource';
 
 // Real starter prompts, matching the labels shipped in the product's own suggestion list (backend/routes/projects.routes.js).
 const CHIPS = [
@@ -24,15 +25,31 @@ export function HeroComposer() {
   const user = useAuthStore((s) => s.user);
   // Language-first flag only (off: never set, the English chips below are shown exactly as before). The chip set for this visitor's
   // language, and the chip the text began as; both go along with the prompt through sign-up.
-  const chipSet = useChipLocale(useLocale());
+  // Half of the visitors (by a hash of a random id kept in their browser) see their language's chips, half see the usual ones.
+  const { ready, sets, arm } = useLandingChips(useLocale());
+  const treated = LANGUAGE_FIRST && ready && sets.length > 0 && arm === 'chips';
   const chipRef = useRef<ChipPick | null>(null);
-
-  const chips: Array<{ id?: string; label: string; prompt: string }> = LANGUAGE_FIRST && chipSet ? chipSet.chips : CHIPS;
+  const tappedOnce = useRef(tapOnce());
+  const shownRef = useRef(false);
+  const taRef = useRef<HTMLTextAreaElement>(null);
+  // the set shown (or, for the control arm, the set that would have been) is counted once per page view: the denominator for chip taps
+  useEffect(() => {
+    if (!LANGUAGE_FIRST || !ready || sets.length === 0 || shownRef.current) return;
+    shownRef.current = true;
+    for (const set of sets) countChipSetShown(set.key, set.code, arm);
+  }, [ready, sets, arm]);
+  // the box grows with a long chip prompt, so the end of it (which says what language the app is in) can be read before Build
+  useEffect(() => {
+    const el = taRef.current;
+    if (!LANGUAGE_FIRST || !el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 320)}px`;
+  }, [prompt]);
 
   function go() {
     const q = prompt.trim();
     savePendingPrompt(q); // kept through signup or login; the Create page starts the build from it
-    if (LANGUAGE_FIRST) savePendingChip(chipRef.current);
+    if (LANGUAGE_FIRST) savePendingLanding({ chip: chipRef.current, arm: sets.length > 0 ? arm : null });
     router.push(user ? '/project/new' : '/signup');
   }
 
@@ -42,6 +59,7 @@ export function HeroComposer() {
         <label htmlFor="hero-prompt" className="sr-only">Describe the app you want</label>
         <textarea
           id="hero-prompt"
+          ref={taRef}
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           onKeyDown={(e) => {
@@ -58,29 +76,44 @@ export function HeroComposer() {
           </button>
         </div>
       </div>
-      <div
-        className="mt-3 flex flex-wrap gap-2"
-        role="group"
-        aria-label="Starting points"
-        // Language-first: the row takes the chip set's own language and direction (Arabic reads right to left)
-        {...(LANGUAGE_FIRST && chipSet ? { lang: chipSet.lang, dir: chipSet.dir } : {})}
-      >
-        {chips.map((c) => (
-          <button
-            key={c.id ?? c.label}
-            onClick={() => {
-              setPrompt(c.prompt);
-              if (LANGUAGE_FIRST && chipSet && c.id) {
-                chipRef.current = { id: c.id, prompt: c.prompt };
-                countChipTap(c.id, chipSet.code);
-              }
-            }}
-            className="rounded-lg border border-border px-3.5 py-2 text-sm text-muted transition hover:border-accent/60 hover:text-foreground"
-          >
-            {c.label}
-          </button>
-        ))}
-      </div>
+      {!LANGUAGE_FIRST || (ready && !treated) ? (
+        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Starting points">
+          {CHIPS.map((c) => (
+            <button
+              key={c.label}
+              onClick={() => setPrompt(c.prompt)}
+              className="rounded-lg border border-border px-3.5 py-2 text-sm text-muted transition hover:border-accent/60 hover:text-foreground"
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+      ) : treated ? (
+        // Language-first, treatment arm: one row per set, each with its own language and direction (Arabic reads right to left) and its
+        // own localised group label.
+        <div className="mt-3 flex flex-col gap-2">
+          {sets.map((set) => (
+            <div key={set.key} className="flex flex-wrap gap-2" role="group" aria-label={set.heading} lang={set.lang} dir={set.dir}>
+              {set.chips.map((c) => (
+                <button
+                  key={c.id}
+                  onClick={() => {
+                    setPrompt(c.prompt);
+                    chipRef.current = { id: c.id, prompt: c.prompt };
+                    if (tappedOnce.current(c.id)) countChipTap(c.id, set.code);
+                  }}
+                  className="rounded-lg border border-border px-3.5 py-2 text-sm text-muted transition hover:border-accent/60 hover:text-foreground"
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+      ) : (
+        // Language-first, before the browser language is known: nothing, but the same height, so the page does not jump.
+        <div className="mt-3 min-h-[2.5rem]" aria-hidden />
+      )}
     </div>
   );
 }

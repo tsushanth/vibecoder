@@ -106,3 +106,36 @@ test('countChipTap sends only the chip id and the language code, and is a no-op 
   assert.equal(countChipTap('ar_booking', 'ar', () => { throw new Error('x'); }), false);
   assert.equal(countChipTap('ar_booking', 'ar'), false, 'no window in node');
 });
+
+test('landing arm travels with the pending chip: saved with or without a chip, taken once, only the two arms accepted', async () => {
+  const { savePendingLanding, takePendingLanding } = await import('./promptSource.ts');
+  const stores = { session: mem(), local: mem() };
+  savePendingLanding({ chip, arm: 'chips' }, stores, 1000);
+  assert.deepEqual(takePendingLanding(stores, 2000), { chip, arm: 'chips' });
+  assert.deepEqual(takePendingLanding(stores, 2000), { chip: null, arm: null });
+  savePendingLanding({ chip: null, arm: 'control' }, stores, 1000);
+  assert.deepEqual(takePendingLanding(stores, 2000), { chip: null, arm: 'control' });
+  savePendingLanding({ chip: null, arm: null }, stores, 1000);
+  assert.equal(stores.session._m.size + stores.local._m.size, 0, 'nothing to remember: nothing stored');
+  stores.session.setItem(PENDING_CHIP_KEY, JSON.stringify({ t: 1000, arm: 'treatment' }));
+  assert.deepEqual(takePendingLanding(stores, 2000), { chip: null, arm: null });
+  stores.session.setItem(PENDING_CHIP_KEY, JSON.stringify({ t: 1000, id: 'x', arm: 'chips' }));
+  assert.deepEqual(takePendingLanding(stores, 2000), { chip: null, arm: 'chips' }, 'a chip without text is dropped, the arm is kept');
+  savePendingLanding({ chip, arm: 'chips' }, stores, 1000);
+  assert.deepEqual(takePendingLanding(stores, 1000 + PENDING_CHIP_TTL_MS + 1), { chip: null, arm: null });
+});
+
+test('promptSourceFields adds landingArm only with the flag on and a known arm', () => {
+  assert.deepEqual(promptSourceFields('x', null, false, 'chips'), {});
+  assert.deepEqual(promptSourceFields('x', null, true, 'control'), { promptSource: 'typed', landingArm: 'control' });
+  assert.deepEqual(promptSourceFields(chip.prompt, chip, true, 'chips'), { promptSource: 'chip', chipId: 'es419_orders', landingArm: 'chips' });
+  assert.deepEqual(promptSourceFields('x', null, true, null), { promptSource: 'typed' });
+});
+
+test('countChipSetShown sends the set, the language code and the arm, nothing else', async () => {
+  const { countChipSetShown } = await import('./promptSource.ts');
+  const calls: unknown[] = [];
+  assert.equal(countChipSetShown('ar', 'ar', 'control', (n, o) => calls.push([n, o])), true);
+  assert.deepEqual(calls, [['Chip Set Shown', { props: { chip_set: 'ar', lang: 'ar', arm: 'control' } }]]);
+  assert.equal(countChipSetShown('ar', 'ar', 'chips', null), false);
+});

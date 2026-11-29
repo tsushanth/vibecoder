@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CHIP_LOCALES, ALL_CHIP_IDS, chipLocaleFor, LANGUAGE_FIRST } from './localeChips.ts';
+import { CHIP_LOCALES, ALL_CHIP_IDS, chipLocaleFor, chipSetsFor, LANGUAGE_FIRST } from './localeChips.ts';
 
 const sets = Object.values(CHIP_LOCALES);
 
@@ -160,4 +160,17 @@ test('chipLocaleFor never throws on odd input and never matches inherited object
     assert.equal(chipLocaleFor(bad, ['en']), null, bad);
   }
   assert.equal(chipLocaleFor('en', [123 as unknown as string]).key, 'en');
+});
+
+test('chipSetsFor: en-IN gets the Hinglish set and the English set; everyone else one set or none', () => {
+  const keys = (site: string, langs?: string[]) => chipSetsFor(site, langs).map((c) => c.key);
+  assert.deepEqual(keys('en', ['en-IN']), ['hinglish', 'en']);
+  assert.deepEqual(keys('en', ['en-IN', 'hi']), ['hinglish', 'en']);
+  assert.deepEqual(keys('en', ['hi-Latn']), ['hinglish']);
+  assert.deepEqual(keys('en', ['en-US']), ['en']);
+  assert.deepEqual(keys('en', ['ar']), ['ar']);
+  assert.deepEqual(keys('fr', ['en-IN']), []);
+  assert.deepEqual(keys('en', ['ru']), []);
+  assert.equal(chipLocaleFor('en', ['en-IN'])?.key, 'hinglish', 'the first set is the primary one');
+  assert.equal(chipLocaleFor('en', ['ru']), null);
 });

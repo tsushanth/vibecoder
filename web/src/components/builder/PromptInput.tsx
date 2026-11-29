@@ -6,7 +6,8 @@ import { api } from '@/lib/api';
 import type { SuggestionsResponse } from '@/types/api';
 import { STARTER_TEMPLATES, templatePrompt, type StarterTemplate } from '@/lib/starterTemplates';
 import { LANGUAGE_FIRST, type ChipLocale, type LocaleChip } from '@/lib/localeChips';
-import { useChipLocale } from '@/lib/useChipLocale';
+import { useChipSets } from '@/lib/useChipSets';
+import { tapOnce } from '@/lib/landingArm';
 import type { ChipPick } from '@/lib/promptSource';
 
 const LOCALE_BCP47: Record<string, string> = {
@@ -92,7 +93,10 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
   const fileRef = useRef<HTMLInputElement>(null);
   const t = useTranslations();
   const locale = useLocale();
-  const chipSet = useChipLocale(locale);
+  const { sets: chipSets } = useChipSets(locale);
+  // one tap report per chip per page view, and the sets shown reported once
+  const tappedOnce = useRef(tapOnce());
+  const shownRef = useRef(false);
 
   useEffect(() => {
     api
@@ -111,6 +115,13 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
   }, [autoFocus]);
 
   useEffect(() => () => recognitionRef.current?.stop(), []);
+
+  // Language-first: which chip sets were shown (the denominator for taps), once per page view.
+  useEffect(() => {
+    if (!LANGUAGE_FIRST || chipSets.length === 0 || shownRef.current) return;
+    shownRef.current = true;
+    for (const set of chipSets) api.post('/api/events/chip', { shown: set.key, lang: set.code }).catch(() => {});
+  }, [chipSets]);
 
   const suggestions = apiSuggestions.length > 0 ? apiSuggestions : SAMPLE_PROMPTS;
   const canBuild = prompt.trim().length > 0 && !isGenerating;
@@ -198,20 +209,22 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
   /** Language-first: remember which chip the text began as and count the tap (signed-in person; fire and forget, never blocks the tap). */
   function noteChip(id: string, text: string, code: string) {
     chipRef.current = { id, prompt: text };
-    api.post('/api/events/chip', { chipId: id, lang: code }).catch(() => {});
+    // generic chips share one id, so they are told apart by their text: a second tap on the same chip in this page view is not reported again
+    const key = id === 'suggested' || id === 'template' ? `${id}:${text}` : id;
+    if (tappedOnce.current(key)) api.post('/api/events/chip', { chipId: id, lang: code }).catch(() => {});
   }
 
   function pickIdea(idea: Idea) {
     const text = idea.prompt.slice(0, MAX_CHARS);
     setPrompt(text);
-    if (LANGUAGE_FIRST) noteChip('suggested', text, chipSet?.code ?? locale);
+    if (LANGUAGE_FIRST) noteChip('suggested', text, chipSets[0]?.code ?? locale);
     textareaRef.current?.focus();
   }
 
   function pickTemplate(template: StarterTemplate) {
     const text = templatePrompt(template);
     setPrompt(text);
-    if (LANGUAGE_FIRST) noteChip('template', text, chipSet?.code ?? locale);
+    if (LANGUAGE_FIRST) noteChip('template', text, chipSets[0]?.code ?? locale);
     textareaRef.current?.focus();
   }
 
@@ -334,18 +347,17 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
         )}
       </form>
 
-      {LANGUAGE_FIRST && chipSet && !isGenerating && (
-        // Language-first starter chips. The row carries its own language and direction, so Arabic chips read right to left
-        // on an otherwise left-to-right page.
-        <section className="mt-8" aria-labelledby="create-locale-chips-title" lang={chipSet.lang} dir={chipSet.dir} data-testid="locale-chips">
-          <h2 id="create-locale-chips-title" className="text-sm font-medium text-muted">{chipSet.heading}</h2>
+      {LANGUAGE_FIRST && !isGenerating && chipSets.map((set) => (
+        // Language-first starter chips, one section per set. Each carries its own language and direction, so Arabic chips read right to
+        // left on an otherwise left-to-right page. No tooltip: the whole prompt as a description is noise for screen readers.
+        <section key={set.key} className="mt-8" aria-labelledby={`create-locale-chips-${set.key}`} lang={set.lang} dir={set.dir} data-testid="locale-chips">
+          <h2 id={`create-locale-chips-${set.key}`} className="text-sm font-medium text-muted">{set.heading}</h2>
           <div className="mt-2 flex flex-wrap gap-2">
-            {chipSet.chips.map((c) => (
+            {set.chips.map((c) => (
               <button
                 key={c.id}
                 type="button"
-                onClick={() => pickLocaleChip(chipSet, c)}
-                title={c.prompt}
+                onClick={() => pickLocaleChip(set, c)}
                 className="min-h-10 rounded-lg border border-accent/40 bg-surface px-3.5 py-2 text-sm text-foreground transition hover:border-accent"
               >
                 {c.label}
@@ -353,7 +365,7 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
             ))}
           </div>
         </section>
-      )}
+      ))}
 
       {!isGenerating && (
         <section className="mt-8" aria-labelledby="create-templates-title">
@@ -406,7 +418,8 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
                 key={`${s.label}-${i}`}
                 type="button"
                 onClick={() => pickIdea(s)}
-                title={s.prompt}
+                // with the flag on the whole prompt is not repeated as a tooltip (it was read out as the button's description)
+                title={LANGUAGE_FIRST ? undefined : s.prompt}
                 className="min-h-10 rounded-lg border border-border bg-surface px-3.5 py-2 text-sm text-foreground transition hover:border-accent/50"
               >
                 {s.label}

@@ -134,26 +134,31 @@ const SITE_LOCALE_SET: Record<string, ChipLocale['key']> = { es: 'es419', pt: 'p
 const BROWSER_SET: Record<string, ChipLocale['key']> = { en: 'en', es: 'es419', pt: 'ptbr', id: 'id', in: 'id', hi: 'hi', ar: 'ar', tr: 'tr', vi: 'vi' };
 
 /**
- * Which chip set to show, or null for none (a site language with no set here, or a browser language outside the list).
+ * The chip sets to show, first one primary; an empty list means none (a site language with no set here, or a browser language outside the list).
  * 0. Hindi in Latin letters (`hi-Latn` first in the browser list) on an English or Hindi site: the Hinglish set.
  * 1. The site language, when it is Spanish, Portuguese or Hindi.
  * 2. A site language we have no set for (French, German, Japanese, Chinese, Korean, Italian): none, so nobody sees English ideas under a French page.
  * 3. English site language: the FIRST browser language decides (the site falls back to English for Arabic, Turkish, Vietnamese and
- *    Indonesian browsers, which is the point). Hindi in Latin letters (`hi-Latn`) and English set to India (`en-IN`) get the Hinglish set.
- *    The en-IN rule is an assumption, not evidence: a person who prefers English there sees Hinglish chips. Tap shares by chip id will show it.
+ *    Indonesian browsers, which is the point). English set to India (`en-IN`) gets the Hinglish set AND the English set: the Hinglish
+ *    guess is not evidence, and an English-first reader there still sees chips they can use.
+ * 4. A browser language with no set (Russian, Persian, ...): none.
  */
-export function chipLocaleFor(siteLocale: string | undefined, languages: readonly string[] | undefined): ChipLocale | null {
+export function chipSetsFor(siteLocale: string | undefined, languages: readonly string[] | undefined): ChipLocale[] {
   const site = (siteLocale || 'en').toLowerCase();
   const first = (languages ?? []).find((l) => typeof l === 'string' && l.trim());
   const tag = first ? first.trim().toLowerCase().replace(/_/g, '-') : '';
-  // Hindi written in Latin letters: the site maps it to Hindi, so check it before the site language
-  if (tag === 'hi-latn' && (site === 'en' || site === 'hi')) return CHIP_LOCALES.hinglish;
-  if (site !== 'en') return Object.hasOwn(SITE_LOCALE_SET, site) ? CHIP_LOCALES[SITE_LOCALE_SET[site]] : null;
-  if (!first) return CHIP_LOCALES.en;
-  if (tag === 'en-in') return CHIP_LOCALES.hinglish;
+  if (tag === 'hi-latn' && (site === 'en' || site === 'hi')) return [CHIP_LOCALES.hinglish];
+  if (site !== 'en') return Object.hasOwn(SITE_LOCALE_SET, site) ? [CHIP_LOCALES[SITE_LOCALE_SET[site]]] : [];
+  if (!first) return [CHIP_LOCALES.en];
+  if (tag === 'en-in') return [CHIP_LOCALES.hinglish, CHIP_LOCALES.en];
   const primary = tag.split('-')[0];
-  if (!Object.hasOwn(BROWSER_SET, primary)) return null;
-  return CHIP_LOCALES[BROWSER_SET[primary]];
+  if (!Object.hasOwn(BROWSER_SET, primary)) return [];
+  return [CHIP_LOCALES[BROWSER_SET[primary]]];
+}
+
+/** The primary chip set, or null (see chipSetsFor). */
+export function chipLocaleFor(siteLocale: string | undefined, languages: readonly string[] | undefined): ChipLocale | null {
+  return chipSetsFor(siteLocale, languages)[0] ?? null;
 }
 
 /** Every chip id in the catalog (the backend test reads the source for these). */

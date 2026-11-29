@@ -26,7 +26,7 @@ import { takePendingPrompt } from '@/lib/pendingPrompt';
 import { shouldAskForPlan } from '@/lib/planPolicy';
 import { browserRequestLocale } from '@/lib/analytics';
 import { LANGUAGE_FIRST } from '@/lib/localeChips';
-import { promptSourceFields, takePendingChip, type ChipPick } from '@/lib/promptSource';
+import { promptSourceFields, takePendingLanding, type ChipPick, type LandingArm } from '@/lib/promptSource';
 
 type Stage = 'idle' | 'planning' | 'planReady' | 'building' | 'ready' | 'failed';
 
@@ -99,6 +99,8 @@ export default function NewProjectPage() {
   const [draft, setDraft] = useState<{ prompt: string; image?: string; chip?: ChipPick | null; focus: boolean; key: number }>({ prompt: '', focus: false, key: 0 });
   // Language-first flag only: the starter chip the current prompt began as (null when typed). Read when a build starts.
   const chipRef = useRef<ChipPick | null>(null);
+  // Language-first flag only: the landing-page arm, for the build that began on the landing page
+  const armRef = useRef<LandingArm | null>(null);
   const [chatPrompt, setChatPrompt] = useState('');
   const [chatImage, setChatImage] = useState<string | undefined>();
   const [plan, setPlan] = useState<BuildPlan | null>(null);
@@ -126,7 +128,8 @@ export default function NewProjectPage() {
     const pending = takePendingPrompt();
     if (!pending) return;
     landingStartRef.current = true;
-    startFlow(pending, undefined, { auto: true, chip: LANGUAGE_FIRST ? takePendingChip() : null });
+    const landing = LANGUAGE_FIRST ? takePendingLanding() : { chip: null, arm: null };
+    startFlow(pending, undefined, { auto: true, chip: landing.chip, arm: landing.arm });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
@@ -212,7 +215,7 @@ export default function NewProjectPage() {
             // Optional language fields (browser language, site language); an older backend ignores them.
             ...browserRequestLocale(),
             // Language-first flag only: chip / edited-chip / typed and the chip id. Nothing is added with the flag off.
-            ...promptSourceFields(prompt, chipRef.current),
+            ...promptSourceFields(prompt, chipRef.current, LANGUAGE_FIRST, armRef.current),
             // Funnel marker for the server log: set when the build started without the person pressing Build (landing prompt).
             ...(opts?.auto ? { autoStart: true, entry: 'landing_prompt' } : {}),
             // The backend defaults to an async queued+poll flow (the mobile app's model); this client only understands the
@@ -330,10 +333,11 @@ export default function NewProjectPage() {
   }
 
   /** `auto`: the prompt came from the landing page, so build straight away. Otherwise a short prompt without an image also skips the plan step. */
-  async function startFlow(prompt: string, referenceImage: string | undefined, { auto, chip }: { auto: boolean; chip?: ChipPick | null }) {
+  async function startFlow(prompt: string, referenceImage: string | undefined, { auto, chip, arm }: { auto: boolean; chip?: ChipPick | null; arm?: LandingArm | null }) {
     if (!user) return;
     const run = ++runRef.current;
     chipRef.current = LANGUAGE_FIRST ? chip ?? null : null;
+    armRef.current = LANGUAGE_FIRST ? arm ?? null : null;
     useProjectStore.getState().reset();
     reset();
     setChatPrompt(prompt);
@@ -392,6 +396,7 @@ export default function NewProjectPage() {
     setPublishedUrl(null);
     setBuildLog([]);
     chipRef.current = null;
+    armRef.current = null;
     setDraft((d) => ({ prompt: '', focus: true, key: d.key + 1 }));
   }
 
