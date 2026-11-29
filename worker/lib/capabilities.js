@@ -77,13 +77,24 @@ const OVERVIEW_TERMS = [
 ];
 // Words that only ask for the person's own data to follow them (not for sharing with other people).
 const SYNC_TERMS = ['syncs?\\b', 'synchroni[sz]', 'in the cloud', 'cloud (database|storage|sync)', 'across (all )?(my )?devices', 'backend\\b', 'sincroniz', 'en la nube', 'na nuvem', 'مزامنة', 'سحابة', 'قاعدة بيانات', 'क्लाउड', 'डेटाबेस', 'облак', 'синхрониз', 'база данных', 'bulut', 'senkron', 'veritaban', 'sinkron', 'basis data', '云端', '同步', '数据库', 'クラウド', '同期', 'データベース', '클라우드', '동기화', '데이터베이스'];
-// Extra wording for "my data must be there on my other devices" (only used with the extended option, see analyzeNeeds). "works on any
-// device" (a responsive page) is deliberately not here: the phrase needs "my" or a move between devices.
-const DEVICE_SYNC_TERMS = [
-    '(on|across|to) (all|every|each|any|both) (of )?(my|our) devices', '(my|our) (other|many|multiple|several) devices', 'between (my|our) (devices|phone and (laptop|computer|tablet|pc))', 'my phone and (my )?(laptop|computer|tablet|pc)\\b', 'my (laptop|computer|tablet|pc) and (my )?phone\\b',
-    '(from|on|to) (another|a different|a second|a new|my other) (device|phone|computer|laptop)', '(see|open|access|get|have|find) (it|them|my [a-z]+|the [a-z]+) (from|on) (any|every|another|other) (device|phone|computer)', 'save (it |them |my [a-z]+ )?online', 'online (backup|storage|database)', 'back ?up (to|in) the cloud',
-    '(lose|lost|change|switch|get a new|buy a new) (my )?phone', 'en (todos|mis) (mis )?dispositivos', 'desde (otro|cualquier) dispositivo', 'em todos os meus dispositivos', 'de (outro|qualquer) dispositivo', 'sur tous mes appareils', 'depuis un autre appareil', 'auf allen meinen ger(ä|a)ten', 'von (einem )?anderen ger(ä|a)t',
+// Extra wording, used only with the extended option (analyzeNeeds): requests the base terms miss. Every term needs a sign of data or of
+// other people; the bare phrases "works on any device", "change phone", "save it online" are NOT signs (they are common in prompts that need nothing).
+const EXT_ACCOUNT_TERMS = ['with (user |their own |personal |separate |individual )?accounts?\\b', 'accounts? (and|&|with) (sync|cloud|backup)'];
+const EXT_SHARED_TERMS = [
+    'all (the )?players', 'players (share|compete|see|join)', '(every|all)(one| of us| the (family|kids|people|players)) .{0,30}(update|edit|add to|check off|see)', 'everyone (in|at) (the|my|our) (house|home|family|team|office|class|group|club)',
+    'users can (post|add|upload|submit|share|write|create|vote|comment)', '(?<!ai )(?<!ai-powered )(?<!bot )chat (app|room|rooms|application)\\b', 'chat (between|with) (users|friends|members|players)',
+    'todos los jugadores', 'los usuarios (pueden|podr(á|a)n) (publicar|subir|compartir)', 'todos os jogadores', 'os usu(á|a)rios podem (postar|publicar|compartilhar)',
 ];
+const EXT_PUBLIC_TERMS = ['leaderboards?', 'high ?scores? (table|board|list)', 'global (ranking|rank|scoreboard|leaderboard)', 'users can post', 'wall of'];
+// "my data on my other devices": a device phrase AND a sign that the person's own data is meant, in the same sentence. Without the data sign
+// ("a calculator that works on both my devices", "my phone and laptop battery tracker", "tips for when I lose my phone") nothing is needed.
+const DEVICE_PHRASE = /(?:\b(?:all|any|every|each|both|other|another|a different|multiple|several|a second|a new)\s+(?:of\s+)?(?:my |our |your )?(?:devices?|phones?|computers?|laptops?|tablets?)\b|\b(?:between|across) (?:my |our |all )?(?:devices|phone and (?:my )?(?:laptop|computer|tablet|pc))|\bmy phone and (?:my )?(?:laptop|computer|tablet|pc)\b|\bmy (?:laptop|computer|tablet|pc) and (?:my )?phone\b|\b(?:to|in|on|from) the cloud\b|\bcloud (?:sync|backup|storage)\b|\bonline backup\b|\bsave (?:my|our) [a-z ]{3,30}? online\b|en (?:todos|mis) (?:mis )?dispositivos|desde (?:otro|cualquier) dispositivo|em todos os meus dispositivos|de (?:outro|qualquer) dispositivo|sur tous mes appareils|auf allen meinen ger(?:ä|a)ten)/iu;
+const OWN_DATA = /\b(?:my|our) (?:own |[a-z]{3,12} )?(?:notes?|data|entries|entry|progress|lists?|tasks?|to-?dos?|habits?|workouts?|journal|diary|recipes?|expenses?|budget|bookmarks?|files?|photos?|documents?|scores?|records?|contacts?|schedule|appointments?|reminders?|logs?|history|playlists?|goals?|streaks?)\b|\b(?:save|store|keep|back ?up|sync) (?:my|our) (?:data|stuff|work)\b|\b(?:data|progress|notes|entries) (?:is |are )?(?:saved|stored|kept|available|synced)\b|\b(?:mis|mi) (?:notas|datos|tareas)\b|\b(?:minhas|meus) (?:notas|dados|tarefas)\b/iu;
+/** True when one sentence both names several devices (or the cloud) and means the person's own data. */
+export function deviceSyncIntent(text) {
+    for (const sentence of String(text).split(/[.!?\n;]+/)) if (sentence.length < 600 && DEVICE_PHRASE.test(sentence) && OWN_DATA.test(sentence)) return true;
+    return false;
+}
 // Content the person clearly wants the world to read.
 const PUBLIC_TERMS = ['guest ?book', 'community', 'message board', 'bulletin board', 'forum\\b', 'visitors? (can )?(leave|post|write)', 'public (feed|board|wall|posts?)', 'everyone can (read|see|post)', 'libro de visitas', 'comunidad', 'foro\\b', 'tablero (de|comunitario)', 'f(ó|o)rum\\b', 'mural\\b', 'comunidade', 'livre d.or', 'communaut', 'g(ä|a)stebuch', 'منتدى', 'مجتمع', 'لوحة (إعلانات|مجتمع|رسائل)', 'سجل الزوار', 'कम्युनिटी', 'बोर्ड', 'फोरम', 'гостевая книга', 'сообщество', 'форум', 'доска (объявлений|сообщений)', 'topluluk', 'komunitas', 'buku tamu', '社区', '留言板', '论坛', '掲示板', 'ゲストブック', '커뮤니티', '게시판', '방명록'];
 
@@ -102,7 +113,7 @@ const MESSAGING_TERMS = [
 
 const R = {
     accounts: word(ACCOUNT_TERMS), shared: word(SHARED_TERMS), customer: word(CUSTOMER), orders: word(ORDERS), student: word(STUDENT), teacher: word(TEACHER),
-    sync: word(SYNC_TERMS), deviceSync: word(DEVICE_SYNC_TERMS), negators: word(NEGATORS), overview: word(OVERVIEW_TERMS), public: word(PUBLIC_TERMS), push: word(PUSH_TERMS), messaging: word(MESSAGING_TERMS),
+    sync: word(SYNC_TERMS), extAccount: word(EXT_ACCOUNT_TERMS), extShared: word(EXT_SHARED_TERMS), extPublic: word(EXT_PUBLIC_TERMS), negators: word(NEGATORS), overview: word(OVERVIEW_TERMS), public: word(PUBLIC_TERMS), push: word(PUSH_TERMS), messaging: word(MESSAGING_TERMS),
 };
 
 const clean = (s) => String(s ?? '').normalize('NFKC').slice(0, 4000);
@@ -117,16 +128,17 @@ const clean = (s) => String(s ?? '').normalize('NFKC').slice(0, 4000);
 export function analyzeNeeds(prompt, { extended = false } = {}) {
     const text = clean(prompt);
     const negated = R.negators.test(text);
-    const accounts = !negated && R.accounts.test(text);
-    // extended (BACKEND_HONESTY_CHECKS): also "available on all my devices" style requests; they are the person's own data (never overview or public)
-    const shared = !negated && (R.shared.test(text) || (extended && R.deviceSync.test(text)) || (R.customer.test(text) && R.orders.test(text)) || (R.student.test(text) && R.teacher.test(text)));
+    // extended (BACKEND_HONESTY_CHECKS=true): also the requests the base terms miss (EXT_* terms and "my data on my other devices", see deviceSyncIntent)
+    const accounts = !negated && (R.accounts.test(text) || (extended && R.extAccount.test(text)));
+    const extShared = extended && R.extShared.test(text);
+    const shared = !negated && (R.shared.test(text) || extShared || (extended && deviceSyncIntent(text)) || (R.customer.test(text) && R.orders.test(text)) || (R.student.test(text) && R.teacher.test(text)));
     const push = R.push.test(text);
     const messaging = R.messaging.test(text);
     const backend = accounts || shared;
     const pairs = (R.customer.test(text) && R.orders.test(text)) || (R.student.test(text) && R.teacher.test(text));
-    const peopleShared = shared && R.shared.test(text.replace(new RegExp(R.sync.source, 'giu'), ' ')) || pairs;
+    const peopleShared = shared && (R.shared.test(text.replace(new RegExp(R.sync.source, 'giu'), ' ')) || extShared) || pairs;
     const groupy = R.overview.test(text) || pairs;
-    const scope = !backend ? 'none' : R.public.test(text) && !groupy ? 'public' : groupy || peopleShared ? 'overview' : 'personal';
+    const scope = !backend ? 'none' : (R.public.test(text) || (extended && R.extPublic.test(text))) && !groupy ? 'public' : groupy || peopleShared ? 'overview' : 'personal';
     return { accounts, shared, backend, scope, push, messaging, unsupported: [...(push ? ['push'] : []), ...(messaging ? ['messaging'] : [])], lang: detectLang(text) };
 }
 
@@ -445,21 +457,26 @@ export const BACKEND_MISSING_PROBLEM = 'the request asks for accounts or data sh
  *   none        the request does not need the backend
  */
 export function createCapabilityPlan(prompt, { vibeOn, kind = 'generate', existing = null, honesty = false }) {
+    // honesty: false/'off', 'report' (findings are recorded, nothing else changes) or true/'act' (a pretend backend in a request that asked for one gets a fix pass and a label)
+    const hmode = honesty === 'report' ? 'report' : honesty ? 'act' : 'off';
     // Edits (customize, tweak) add no rules and never need a notice about the request, but they get the same leak guard, held to
     // what the edit adds or changes: tables the project already has are left alone so existing apps keep working.
     const edit = kind !== 'generate';
     const editLang = (() => { const m = /<html\b[^>]*\blang=["']?([a-z]{2})/i.exec(String(existing?.['index.html'] ?? '')); return m && LANGS.includes(m[1].toLowerCase()) ? m[1].toLowerCase() : detectLang(prompt); })();
-    const needs = edit ? { accounts: false, shared: false, backend: false, scope: 'none', push: false, messaging: false, unsupported: [], lang: editLang } : analyzeNeeds(prompt, { extended: !!honesty });
+    const needs = edit ? { accounts: false, shared: false, backend: false, scope: 'none', push: false, messaging: false, unsupported: [], lang: editLang } : analyzeNeeds(prompt, { extended: hmode === 'act' });
     const old = edit ? schemaEntry(existing || {}) : null;
     const guard = edit ? { baseline: old ? tablesOf(old[1]) : {} } : { scope: needs.scope };
     const requireBackend = needs.backend && vibeOn && needs.scope !== 'overview';
     const platform = vibeOn && needs.scope !== 'overview'; // the app may use vibe.auth / vibe.db at all (honesty findings: what can be acted on depends on it)
+    // What the finished app pretends to be (never for edits). Only a request that asked for accounts or shared data acts on it; otherwise it is recorded.
+    const seen = (files) => (hmode !== 'off' && !edit ? backendFindings(files, { enabled: true }) : []);
+    const acting = (found) => (hmode === 'act' && needs.backend ? actionable(found, { platform }) : []);
     const calls = new Map();
     let lastModel = null;
     const state = { degraded: false, needs };
 
     return {
-        needs, state,
+        needs, state, requireBackend,
         rules() {
             const backendBlock = !needs.backend ? '' : requireBackend ? backendRequiredRules(needs) : DEVICE_ONLY_RULES;
             return backendBlock + unsupportedRules(needs);
@@ -479,14 +496,18 @@ export function createCapabilityPlan(prompt, { vibeOn, kind = 'generate', existi
             const missing = requireBackend && !usesPlatformBackend(files);
             const strayVibe = needs.backend && !usesPlatformBackend(files) && usesAnyVibe(files); // would ship under the device-only notice, which would then be untrue
             // BACKEND_HONESTY_CHECKS: what the draft pretends to be (fake sign-in, records only in this browser, a hard-coded list standing in for a database)
-            const pretend = honesty && !edit ? actionable(backendFindings(files, { requested: needs.backend, enabled: true }), { platform }) : [];
+            const pretend = acting(seen(files));
             if (!leaks.length && !missing && !strayVibe && !pretend.length) return base;
             if ((calls.get(lastModel) || 0) > 1) {
                 state.degraded = true;
                 // A notice that says the data stays on the phone is only allowed on an app that really never calls the platform: no ship, next model.
                 return strayVibe ? { ok: false, hasApp: true, problems: [...(base.problems || []), DEVICE_CALLS_PROBLEM] } : base;
             } // second draft: ship it device-only or, for a leaking table, with the table made private (finish)
-            return { ok: false, hasApp: true, problems: [...(base.problems || []), ...leaks, ...(missing ? [BACKEND_MISSING_PROBLEM] : []), ...(strayVibe ? [DEVICE_CALLS_PROBLEM] : []), ...findingProblems(pretend, { platform })] };
+            const problems = [...(base.problems || []), ...leaks, ...(missing ? [BACKEND_MISSING_PROBLEM] : []), ...(strayVibe ? [DEVICE_CALLS_PROBLEM] : []), ...findingProblems(pretend, { platform })];
+            // soft: only "the app does not use the backend it was asked to" (a missing backend, a pretend one) is wrong with this draft. The draft works, so if the
+            // fix pass does not give back a better one, generateApp ships this one (it is labelled by finish). A leak, a stray vibe call or any other problem is hard.
+            const soft = base.ok !== false && !leaks.length && !strayVibe && (missing || pretend.length > 0);
+            return { ok: false, hasApp: true, ...(soft ? { soft: true } : {}), problems };
         },
         /** Final files and what to record: adds the notice for whatever the finished app does not do. */
         finish(input) {
@@ -494,15 +515,15 @@ export function createCapabilityPlan(prompt, { vibeOn, kind = 'generate', existi
             const files = fixed.files;
             const backend = usesPlatformBackend(files);
             const publicTable = !edit && backend && Object.entries(files).some(([p, c]) => p.split('/').pop() === 'vibe.schema.json' && /"access"\s*:\s*"public_read"/.test(String(c)));
-            const pretend = honesty && !edit ? actionable(backendFindings(files, { requested: needs.backend, enabled: true }), { platform }) : [];
-            const pretends = !backend && pretend.length > 0; // a request the prompt check missed, or a draft that kept a pretend version: the app is labelled as what it is
-            const kinds = [...((needs.backend || pretends) && !backend ? ['device'] : []), ...(fixed.owner || (backend && needs.scope === 'overview') ? ['ownonly'] : []), ...(publicTable ? ['public'] : []), ...needs.unsupported];
-            const mode = !needs.backend && !pretends ? 'none' : backend ? 'platform' : 'device_only';
+            const found = seen(files);
+            const usesAny = usesAnyVibe(files); // decided from the FINAL files: an app that really calls the platform is never labelled "stays on this phone"
+            const kinds = [...(needs.backend && !backend && !usesAny ? ['device'] : []), ...(fixed.owner || (backend && needs.scope === 'overview') ? ['ownonly'] : []), ...(publicTable ? ['public'] : []), ...needs.unsupported];
+            const mode = backend || usesAny ? 'platform' : !needs.backend ? 'none' : 'device_only';
             const out = injectNotice(files, kinds, needs.lang);
             // notes: what the creator is told in the build result (the same words the page shows, in the language of the request); codes plus text, never anything from the app
             const L = NOTICE[needs.lang] || NOTICE.en;
             const notes = [...new Set(kinds)].filter((k) => L[k]).map((code) => ({ code, text: L[code] }));
-            return { files: out, notes, record: { mode, scope: needs.scope, needs: [needs.accounts && 'accounts', needs.shared && 'shared', ...needs.unsupported].filter(Boolean), notice: kinds.length ? kinds : undefined, lang: needs.lang, gateFix: state.degraded || undefined, schemaFixed: fixed.changed || undefined, findings: pretend.length ? pretend.map((f) => f.id) : undefined } };
+            return { files: out, notes, record: { mode, scope: needs.scope, needs: [needs.accounts && 'accounts', needs.shared && 'shared', ...needs.unsupported].filter(Boolean), notice: kinds.length ? kinds : undefined, lang: needs.lang, gateFix: state.degraded || undefined, schemaFixed: fixed.changed || undefined, usesPlatform: usesAny, needsBackend: needs.backend, honesty: hmode === 'off' || edit ? undefined : hmode, findings: found.length ? found.map((f) => f.id) : undefined } };
         },
     };
 }

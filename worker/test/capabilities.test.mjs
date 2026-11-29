@@ -331,7 +331,7 @@ test('customize and tweak: a NEW "authenticated" table is sent back once, then s
         assert.equal(t.notes.access, 'owner', kind);
         assert.equal(t.orders.access, 'authenticated', `${kind}: the project's existing table is not changed behind its back`);
         assert.match(fin.files['index.html'], /You only see your own entries/, kind);
-        assert.equal(fin.record.mode, 'none');
+        assert.equal(fin.record.mode, 'platform'); // the edited app uses the platform: recorded as such even though an edit is not classified
     }
 });
 

@@ -20,22 +20,24 @@ export const BUILD_RULES = `IMPORTANT RULES:
 - A [SECRET:NAME] placeholder in the request stands for a credential the creator stored in the platform vault: never write the placeholder or any key value into the app's code
 - Make sensible assumptions and never ask the user questions; if the request is unsafe or impossible as stated (for example real-money trading or live third-party data), build the closest safe, useful, self-contained version such as a simulator and say so inside the app`;
 
-export function buildMessages({ rules, kind = 'generate', prompt, existing = null }) {
+export function buildMessages({ rules, kind = 'generate', prompt, existing = null, buildRules = BUILD_RULES }) {
     const system = `${rules}${FORMAT}`;
     if (kind === 'generate') {
         return [
             { role: 'system', content: system },
-            { role: 'user', content: `Create a complete web application for this user request: "${String(prompt).trim()}"\n\nRead the project rules above carefully.\n\n${BUILD_RULES}` },
+            { role: 'user', content: `Create a complete web application for this user request: "${String(prompt).trim()}"\n\nRead the project rules above carefully.\n\n${buildRules}` },
         ];
     }
     const current = Object.entries(existing || {}).map(([p, c]) => `<file path="${p}">\n${c}\n</file>`).join('\n');
     return [
         { role: 'system', content: system },
-        { role: 'user', content: `A user wants this change to the existing web application: "${String(prompt).trim()}"\n\nCURRENT FILES:\n${current}\n\nReturn only the files you change or add, each complete, keeping everything that already works.\n\n${BUILD_RULES}` },
+        { role: 'user', content: `A user wants this change to the existing web application: "${String(prompt).trim()}"\n\nCURRENT FILES:\n${current}\n\nReturn only the files you change or add, each complete, keeping everything that already works.\n\n${buildRules}` },
     ];
 }
 
 const fixPrompt = (problems) => `Automated checks found these problems:\n- ${problems.join('\n- ')}\n\nReturn the COMPLETE corrected project in the same <file> block format. Emit all files in full.`;
+
+const size = (files) => Object.values(files || {}).reduce((n, c) => n + String(c).length, 0);
 
 async function evaluate({ text, kind, existing, check, scan }) {
     const { files } = parseFiles(text);
@@ -44,7 +46,11 @@ async function evaluate({ text, kind, existing, check, scan }) {
     }
     const merged = kind === 'generate' ? files : { ...(existing || {}), ...files };
     const c = await check(merged);
-    if (!c.ok) return { ok: false, cause: 'check_failed', problems: c.problems, files, merged };
+    if (!c.ok) {
+        // soft: the draft works but does not do what was asked (see lib/capabilities.js). It is kept as a fallback, so it must also pass the safety scan.
+        if (c.soft && scan) { const s = await scan(merged); if (!s.ok) return { ok: false, cause: 'scan_failed', problems: s.problems, files, merged }; }
+        return { ok: false, cause: 'check_failed', problems: c.problems, files, merged, soft: !!c.soft };
+    }
     // Safety scan (hardcoded secrets, outside requests) runs only on a draft that already passed the normal checks, and its
     // findings (kind, file, line; never values) go through the same fix pass.
     const s = scan ? await scan(merged) : { ok: true };
@@ -55,7 +61,7 @@ async function evaluate({ text, kind, existing, check, scan }) {
  * Returns { ok:true, files, model, attempts, costUsd, fixes } or { ok:false, cause, attempts, costUsd }.
  * `files` is the full project (existing files merged with the model's changes for edits).
  */
-export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now() }) {
+export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, buildRules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now() }) {
     const attempts = [];
     let costUsd = 0;
     let calls = 0;
@@ -64,7 +70,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         if (deadline - now() < 15000) { attempts.push({ model, cause: 'timeout', error: 'build time budget used up' }); break; }
         if (calls >= maxCalls) { attempts.push({ model, cause: 'budget', error: 'call limit reached for this build' }); break; }
         if (llm.isOpen?.(model)) { attempts.push({ model, skipped: 'breaker open' }); continue; }
-        const messages = buildMessages({ rules, kind, prompt, existing });
+        const messages = buildMessages({ rules, kind, prompt, existing, ...(buildRules ? { buildRules } : {}) });
         let res;
         try {
             calls += 1;
@@ -77,6 +83,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         }
         costUsd += res.costUsd || 0;
         let outcome = await evaluate({ text: res.text, kind, existing, check, scan });
+        const firstDraft = outcome.soft ? outcome : null; // a draft that works but misses what was asked: never lost to a failed or worse fix pass
         let fixes = 0;
         while (!outcome.ok && outcome.cause !== 'declined_text' && fixes < maxFixPasses && calls < maxCalls) {
             fixes += 1;
@@ -91,8 +98,10 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             costUsd += res.costUsd || 0;
             outcome = await evaluate({ text: res.text, kind, existing, check, scan });
         }
-        attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), fixes });
-        if (outcome.ok) return { ok: true, files: outcome.merged || outcome.files, model, attempts, costUsd, fixes };
+        let kept;
+        if (firstDraft && (!outcome.ok || size(outcome.merged || outcome.files) * 2 < size(firstDraft.merged || firstDraft.files))) { kept = 'first_draft'; outcome = { ok: true, files: firstDraft.files, merged: firstDraft.merged }; }
+        attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), fixes, ...(kept ? { kept } : {}) });
+        if (outcome.ok) return { ok: true, files: outcome.merged || outcome.files, model, attempts, costUsd, fixes, ...(kept ? { kept } : {}) };
     }
     const causes = attempts.map((a) => a.cause);
     const cause = causes.includes('scan_failed') ? 'scan_failed' : causes.includes('check_failed') ? 'check_failed' : causes.includes('declined_text') ? 'declined_text'
