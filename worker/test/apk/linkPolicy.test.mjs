@@ -14,8 +14,10 @@ const noPackage = (s) => s.replace(/^package .*\n/, '');
 
 for (const [name, a, b] of [
     ['UrlPolicy.kt', `${APP}/UrlPolicy.kt`, `${SHELL}/UrlPolicy.kt`],
+    ['LinkCore.kt', `${APP}/LinkCore.kt`, `${SHELL}/LinkCore.kt`],
     ['LinkRouting.kt', `${APP}/LinkRouting.kt`, `${SHELL}/LinkRouting.kt`],
     ['UrlPolicyTest.kt', `${APP_TEST}/UrlPolicyTest.kt`, `${SHELL_TEST}/UrlPolicyTest.kt`],
+    ['LinkCoreTest.kt', `${APP_TEST}/LinkCoreTest.kt`, `${SHELL_TEST}/LinkCoreTest.kt`],
 ]) {
     test(`${name} is the same in the app and in the APK shell template (only the package line differs)`, () => {
         assert.equal(noPackage(rd(a)), noPackage(rd(b)));
@@ -24,8 +26,17 @@ for (const [name, a, b] of [
     });
 }
 
-test('UrlPolicy.kt stays pure Kotlin (no Android imports) so it runs in JVM unit tests', () => {
+test('UrlPolicy.kt and LinkCore.kt stay pure Kotlin (no Android imports) so they run in JVM unit tests', () => {
     assert.doesNotMatch(rd(`${SHELL}/UrlPolicy.kt`), /^import android\./m);
+    assert.doesNotMatch(rd(`${SHELL}/LinkCore.kt`), /^import android\./m);
+});
+
+test('the Android glue only forwards to LinkCore: gesture, main-frame flag and popup acceptance come from the platform call', () => {
+    const r = rd(`${SHELL}/LinkRouting.kt`);
+    assert.match(r, /onNavigation\(request\.url\.toString\(\), request\.isForMainFrame, request\.hasGesture\(\)\)/);
+    assert.match(r, /if \(!core\.acceptNewWindow\(isUserGesture, transport != null\)\) return false/);
+    assert.match(r, /NewWindowSession\(core\)/);
+    assert.doesNotMatch(r, /main\.loadUrl|UrlPolicy\.decide/);
 });
 
 test('legacy shell: every WebView client goes through the link router, window.open is routed, no bare WebViewClient', () => {

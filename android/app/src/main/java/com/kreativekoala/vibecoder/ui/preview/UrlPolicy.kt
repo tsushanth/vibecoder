@@ -5,8 +5,11 @@ package com.kreativekoala.vibecoder.ui.preview
 // worker/test/apk/linkPolicy.test.mjs fails if the two drift apart.
 
 sealed class UrlAction {
-    /** Let the WebView load it (the app's own pages, in-page schemes, web pages inside a frame). */
+    /** Let the WebView load the URL it was given (the app's own pages, in-page schemes, web pages inside a frame). */
     object LoadInApp : UrlAction()
+
+    /** Load [url] in the app instead of the URL the WebView was given (an intent: link that points at the app's own origin). */
+    data class Navigate(val url: String) : UrlAction()
 
     /** Hand [uri] to the system with ACTION_VIEW; if nothing handles it try [fallbackUri] the same way. */
     data class OpenExternal(val uri: String, val fallbackUri: String? = null) : UrlAction()
@@ -22,6 +25,19 @@ object UrlPolicy {
     private val SYSTEM_SCHEMES = setOf("tel", "mailto", "sms", "smsto", "whatsapp", "upi", "geo")
     private val IN_PAGE_SCHEMES = setOf("about", "javascript", "data", "blob")
     private val SCHEME = Regex("^([A-Za-z][A-Za-z0-9+.-]*):")
+
+    /**
+     * A page asked for a new window (window.open, target=_blank). Same rules, but only http(s) pages and the app's own files may be
+     * loaded into the app's WebView: an app-initiated load of data:, blob:, about: or javascript: would skip the browser's block on
+     * page-initiated top-level data: navigation, so any frame could replace the app page after a tap.
+     */
+    fun decideNewWindow(url: String?, appHost: String?, fileRoot: String?): UrlAction {
+        val a = decide(url, appHost, fileRoot, true)
+        if (a !is UrlAction.LoadInApp) return a
+        val u = url!!.trim()
+        val scheme = SCHEME.find(u)?.groupValues?.get(1)?.lowercase()
+        return if (scheme == "http" || scheme == "https" || scheme == "file") UrlAction.Navigate(u) else UrlAction.Ignore
+    }
 
     /**
      * @param appHost host the app is served from (null in file mode); its https pages stay in the app.
@@ -96,6 +112,7 @@ object UrlPolicy {
         val target = "$s:$rest"
         return when (val a = decide(target, appHost, null, true)) {
             is UrlAction.OpenExternal -> a.copy(fallbackUri = (fallbackAction as? UrlAction.OpenExternal)?.uri ?: a.fallbackUri)
+            is UrlAction.LoadInApp -> UrlAction.Navigate(target) // own origin: load the rebuilt URL, the WebView cannot load intent:
             else -> a
         }
     }
@@ -103,7 +120,11 @@ object UrlPolicy {
     // A browser fallback is honoured only when it is a plain http(s) address.
     private fun webOnly(u: String, appHost: String?): UrlAction? {
         val s = SCHEME.find(u.trim())?.groupValues?.get(1)?.lowercase()
-        return if (s == "http" || s == "https") decide(u, appHost, null, true) else null
+        if (s != "http" && s != "https") return null
+        return when (val a = decide(u, appHost, null, true)) {
+            is UrlAction.LoadInApp -> UrlAction.Navigate(u.trim())
+            else -> a
+        }
     }
 
     private fun decodePercent(s: String): String? {
