@@ -92,14 +92,17 @@ export function ownerFromConfig(config, src = loadPackHooks()) {
     return JSON.parse(JSON.stringify(hooks.config.owner()));
 }
 
+let normalizer = null;
+let normalizerSrc = null;
 const phoneCache = new Map();
-/** { digits, country } when `input` (written with a + or 00) is a valid number for a country the normaliser knows; null for anything else, so ids and barcodes are not numbers. */
+/** { digits, country, warnings } when `input` (written with a + or 00) is a valid number for a country the normaliser knows; null for anything else. hooks.js runs once; lookups are cached. */
 export function phoneInfo(input, src = loadPackHooks()) {
     if (!src || typeof input !== 'string') return null;
     if (phoneCache.has(input)) return phoneCache.get(input);
-    const r = JSON.parse(JSON.stringify(hooksContext({}, src).phone.normalize(input, null)));
-    const out = r.ok && r.country ? { digits: r.digits, country: r.country } : null;
-    if (phoneCache.size > 500) phoneCache.clear();
+    if (normalizerSrc !== src) { normalizer = hooksContext({}, src).phone.normalize; normalizerSrc = src; phoneCache.clear(); }
+    const r = normalizer(input, null);
+    const out = r.ok && r.country ? { digits: r.digits, country: r.country, warnings: Array.from(r.warnings) } : null;
+    if (phoneCache.size > 2000) phoneCache.clear();
     phoneCache.set(input, out);
     return out;
 }

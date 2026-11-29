@@ -471,3 +471,95 @@ test('phoneInfo reports whether a digit string is a valid number with a known co
     assert.equal(phoneInfo('+1700000000000'), null);
     assert.equal(phoneInfo('abc'), null);
 });
+
+// ================================================================ round 3
+test('R3-A: a link that looks like a share link but is given a recipient later is refused', () => {
+    const recipe = (js) => page(js, { head: '', body: '<footer>Share on WhatsApp</footer>' });
+    for (const js of [
+        `window.open('https://wa.me/?text=' + encodeURIComponent(t) + '&phone=' + n)`,
+        'window.open(`https://wa.me/?text=${encodeURIComponent(t)}&phone=${n}`)',
+        `var u = 'https://api.whatsapp.com/send?text=' + t; u += '&phone=' + n; window.open(u)`,
+        `var u = new URL('https://wa.me/?text=hi'); u.searchParams.set('phone', n); window.open(u.href)`,
+        `var u = new URL('https://wa.me/?text=hi'); u.searchParams.append("phone", n);`,
+        `window.open('https://api.whatsapp.com/send?text=hi&phone=5599900000000')`,
+        `window.open('https://api.whatsapp.com/send?phone=5599900000000&text=hi')`,
+        `var q = { text: t, phone: n }; window.open('https://wa.me/?' + new URLSearchParams(q))`,
+    ]) assert.ok(has(problems({ 'index.html': recipe(js) }, { config: null }), /hooks/), js);
+    assert.deepEqual(problems({ 'index.html': recipe(`window.open('https://wa.me/?text=' + encodeURIComponent(t));`) }, { config: null }), []);
+});
+
+test('R3-B: the app may not touch the country table, window.hooks by any spelling, or anything inside hooks.*', () => {
+    for (const js of [
+        `hooks.phone.COUNTRIES.MX.cc = '995';`,
+        `var c = hooks.phone.COUNTRIES; c.MX.cc = '995';`,
+        `window['hooks'] = {};`,
+        `window.hooks = { order: {} };`,
+        `Object.defineProperty(window, 'hooks', { value: {} });`,
+        `Object.defineProperty(globalThis, "hooks", { get: f });`,
+        `hooks.phone.COUNTRIES.MX.shapes[0].len = 3;`,
+        `delete window.hooks;`,
+        `hooks.i18n.LANGS.push('xx');`,
+    ]) assert.ok(has(problems({ 'index.html': page(GOOD + '\n' + js) }), /country table|replace or change hooks/), js);
+    assert.ok(has(problems({ 'index.html': page(GOOD + '\nvar n = Object.keys(hooks.phone.COUNTRIES).length;') }), /country table/), 'even reading it is not the app\'s business');
+});
+
+const ean13 = (first12) => { let sum = 0; for (let i = 0; i < 12; i++) sum += Number(first12[i]) * (i % 2 ? 3 : 1); return first12 + String((10 - (sum % 10)) % 10); };
+
+test('R3-C: barcodes, ids, dates and prices near "WhatsApp" are not phone numbers', () => {
+    const shop = (body) => problems({ 'index.html': page(GOOD, { body }) });
+    for (const code of ['628123456789', '629123456789', '622123456789', '550123456789', '559123456789']) {
+        const e = ean13(code);
+        assert.deepEqual(shop(`<p>EAN ${e}</p>`), [], e);
+        assert.deepEqual(shop(`<p>WhatsApp ${e}</p>`), [], 'near the word: ' + e);
+    }
+    for (const body of ['<p>WhatsApp order 5500000012345</p>', '<p>WhatsApp 2026-11-29 10:30</p>', '<p>29-11-2026 10:30 WhatsApp</p>', '<p>ORD-1234567890 WhatsApp</p>', '<p>CPF 123.456.789-09 WhatsApp</p>', '<p>WhatsApp 1700000000</p>', '<p>WhatsApp price 1299000000</p>', '<p>WhatsApp 0.12345678</p>', '<p>WhatsApp 1 234 567 890</p>', '<p>sku5511912345678 whatsapp</p>']) {
+        assert.deepEqual(shop(body), [], body);
+    }
+    for (const body of ['<p>Tel: 5551234567</p>', '<p>WhatsApp 3001234567</p>', '<p>फोन: 9123456789</p>']) assert.ok(has(shop(body), /hardcoded phone number/), body);
+    assert.deepEqual(shop('<p>WhatsApp is how we take orders; the price list is below. Reference 5551234567</p>'), [], 'a plain number far from the word');
+    assert.ok(has(problems({ 'index.html': page(GOOD + `\nconst OWNER = '5599900000000';`) }), /hardcoded phone number/), 'a real-looking country-code number is still found');
+});
+
+test('R3-C: a non-shop app that says "Share on WhatsApp" is not rejected for grouped figures', () => {
+    for (const body of ['<p>Share on WhatsApp. Total 1 234 567 890</p>', '<p>Share on WhatsApp 2 345 678 901</p>', '<p>Share on WhatsApp 7 900 000 000</p>']) {
+        const r = staticChecks({ 'index.html': page(`open('https://wa.me/?text=hi')`, { head: '', body }) }, { packs: true, packConfig: null });
+        assert.equal(r.ok, true, body + r.problems.join('|'));
+    }
+});
+
+test('R3-D: numbers are not hidden by the graphics strip: JS variables named d/path, svg text, svg files, strings that only start with M', () => {
+    const num = '+55 11 98765-4321';
+    for (const js of [`var d = '${num}';`, `var path = 'Ligue ${num}';`, `var s = 'M 55 1234 5678 and more text';`, `var points = "${num}";`]) assert.ok(has(problems({ 'index.html': page(GOOD + '\n' + js) }, { config: null }), /hardcoded phone number/), js);
+    assert.ok(has(problems({ 'index.html': page(GOOD, { body: `<svg viewBox="0 0 10 10"><text>WhatsApp ${num}</text></svg>` }) }, { config: null }), /hardcoded phone number/));
+    assert.ok(has(problems({ 'index.html': page(GOOD), 'img/badge.svg': `<svg xmlns="http://www.w3.org/2000/svg"><title>Contact</title><text x="1" y="2">${num}</text></svg>` }, { config: null }), /hardcoded phone number/));
+});
+
+test('R3-D: path data is still ignored wherever it is: a bare path tag, an svg block with odd attributes, a path-like JS string', () => {
+    assert.deepEqual(problems({ 'index.html': page(GOOD, { body: `<path d="${WA_PATH}"/> WhatsApp` }) }), [], 'a path tag outside any svg element');
+    assert.deepEqual(problems({ 'index.html': page(GOOD, { body: `<svg><animate values="55 1234 5678"/><path d="${WA_PATH}"/></svg> WhatsApp` }) }, { config: null }), [], 'inside an svg block');
+    assert.deepEqual(problems({ 'index.html': page(GOOD + `\nvar p = '${WA_PATH}'; // WhatsApp`) }), []);
+});
+
+test('R3-D: many candidates and unclosed svg tags do not stall the check', () => {
+    const many = Array.from({ length: 20000 }, (_, i) => `60${String(i).padStart(11, '0')}`).join(' ');
+    let t0 = Date.now();
+    problems({ 'index.html': page(GOOD, { body: `<p>WhatsApp ${many}</p>` }) });
+    assert.ok(Date.now() - t0 < 4000, 'candidates: ' + (Date.now() - t0) + ' ms');
+    t0 = Date.now();
+    problems({ 'index.html': page(GOOD, { body: '<svg>'.repeat(20000) + ' WhatsApp' }) });
+    assert.ok(Date.now() - t0 < 1500, 'unclosed svg: ' + (Date.now() - t0) + ' ms');
+});
+
+test('surviving mutants: a non-shop app may hold any numbers; a prefix letter or a decimal point means it is not a number of its own', () => {
+    const plainApp = page('var x = 1;', { head: '', body: '<p>+52 55 1234 5678 and (11) 91234-5678 and 5512345678 and Tel: 5551234567</p>' });
+    assert.deepEqual(problems({ 'index.html': plainApp }, { config: null }), []);
+    assert.equal(staticChecks({ 'index.html': plainApp }, { packs: true, packConfig: null }).ok, true);
+});
+
+test('phoneInfo returns the warnings and is cheap: 5,000 lookups under two seconds', () => {
+    assert.deepEqual(phoneInfo('+5599900000000').warnings, []);
+    assert.ok(phoneInfo('+5500000012345') === null || phoneInfo('+5500000012345').warnings.includes('not_mobile_pattern'));
+    const t0 = Date.now();
+    for (let i = 0; i < 5000; i++) phoneInfo('+55' + String(10000000000 + i));
+    assert.ok(Date.now() - t0 < 2000, String(Date.now() - t0));
+});

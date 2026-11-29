@@ -427,6 +427,20 @@ test('R2-2: the same text survives the wa.me link and the copy text', () => {
     assert.ok(r.text.includes(family));
 });
 
+// ---------------------------------------------------------------- R3-B: the tables are frozen
+test('R3-B: the country table and every table the hooks use are deeply frozen; a page cannot change where the owner link goes', () => {
+    const cfg = { owner: { whatsapp: '55 1234 5678', country: 'MX' } };
+    const { hooks } = loadHooks({ PACK_CONFIG: cfg });
+    assert.equal(hooks.whatsapp.ownerLink('x').url, 'https://wa.me/525512345678?text=x');
+    assert.throws(() => { hooks.phone.COUNTRIES.MX.cc = '995'; }, TypeError);
+    assert.throws(() => { hooks.phone.COUNTRIES.MX.shapes[0].len = 3; }, TypeError);
+    assert.throws(() => { hooks.phone.COUNTRIES.XX = { cc: '1' }; }, TypeError);
+    assert.throws(() => { hooks.i18n.LANGS.push('xx'); }, /read only|not extensible|Cannot add/);
+    assert.throws(() => { hooks.i18n.KEYS.pop(); }, /read only|Cannot delete/);
+    assert.equal(hooks.whatsapp.ownerLink('x').url, 'https://wa.me/525512345678?text=x');
+    assert.equal(Object.isFrozen(hooks.phone.COUNTRIES) && Object.isFrozen(hooks.phone.COUNTRIES.BR) && Object.isFrozen(hooks.phone.COUNTRIES.BR.shapes[0]), true);
+});
+
 // ---------------------------------------------------------------- formatting
 test('money: locale grouping and symbols from Intl for the pack currencies', () => {
     const { hooks } = loadHooks();

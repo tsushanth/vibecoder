@@ -169,3 +169,11 @@ test('country codes are matched in upper case and unknown names never reach Obje
 test('a number with no plus and no country is refused, even when it is only digits', () => {
     for (const x of ['9876543210', '5511912345678', '98765 43210']) assert.equal(norm(x, null).reason, 'country_required', x);
 });
+
+test('joiners and non-joiners inside a number are removed, so they never change a digit (mutant: ZWJ/ZWNJ no longer stripped)', () => {
+    const ZWJ = String.fromCharCode(0x200d), ZWNJ = String.fromCharCode(0x200c);
+    assert.equal(norm(`+52${ZWJ}55${ZWNJ}1234${ZWJ}5678`, 'MX').digits, '525512345678');
+    assert.equal(norm(`${ZWNJ}+52 55 1234 5678`, 'MX').digits, '525512345678');
+    const arab = '٠٥٠' + ZWJ + '١٢٣' + ZWNJ + '٤٥٦٧';
+    assert.equal(norm(arab, 'SA').digits, '966501234567');
+});

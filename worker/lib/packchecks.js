@@ -47,28 +47,59 @@ function foldDigits(s) {
 /** 'https://wa' + '.me/' becomes 'https://wa.me/': adjacent string literals are joined before looking for links. */
 const joinLiterals = (s) => s.replace(/["'`]\s*\+\s*["'`]/g, '');
 
-/** Page text without graphics: inline SVG, path data, point lists, data: URIs and path-like strings read as long numbers otherwise. */
-function stripGraphics(s) {
-    return s
-        .replace(/<svg\b[\s\S]*?<\/svg>/gi, ' ')
-        .replace(/\b(?:d|points|viewBox|transform|gradientTransform|path)\s*=\s*(["'])[\s\S]*?\1/gi, ' ')
-        .replace(/data:[a-z]+\/[\w.+-]+(?:;[\w=.-]+)*,[^"'\s)]*/gi, ' ')
-        .replace(/(["'`])[Mm][\d.\s,-][^"'`]{20,}\1/g, ' ');
+/** The text inside an svg block (text, tspan, title, desc), which is readable by people; everything else in it is drawing data. */
+const svgText = (block) => [...block.matchAll(/<(?:text|tspan|title|desc)\b[^>]*>([^<]*)</gi)].map((m) => m[1]).join(' ');
+/** Removes svg blocks but keeps their text; linear in the size of the page (an unclosed tag only loses its own opening tag). */
+function stripSvg(s) {
+    const lower = s.toLowerCase();
+    let out = '', pos = 0;
+    for (;;) {
+        const i = lower.indexOf('<svg', pos);
+        if (i < 0) break;
+        out += s.slice(pos, i);
+        const j = lower.indexOf('</svg', i);
+        if (j < 0) { out += s.slice(i).replace(/<svg\b[^>]*>/gi, ' '); pos = s.length; break; }
+        const k = s.indexOf('>', j);
+        out += ' ' + svgText(s.slice(i, j)) + ' ';
+        pos = k < 0 ? s.length : k + 1;
+    }
+    return out + s.slice(pos);
 }
-/** A link with no recipient (wa.me/?text=..., api.whatsapp.com/send?text=...): the person picks the chat, so it cannot misdirect an order. */
-function isShareOnly(after) {
+/** Page text without graphics: svg blocks (their text stays), drawing attributes inside tags, data: URIs and path-data strings read as long numbers otherwise. */
+function stripGraphics(s) {
+    return stripSvg(s)
+        .replace(/<[A-Za-z][^<>]*>/g, (tag) => tag.replace(/\b(?:d|points|viewBox|transform|gradientTransform|values|keyTimes)\s*=\s*(?:"[^"]*"|'[^']*')/gi, ' '))
+        .replace(/data:[a-z]+\/[\w.+-]+(?:;[\w=.-]+)*,[^"'\s)]*/gi, ' ')
+        .replace(/(["'`])[Mm](?=(?:[^A-Za-z"'`]*[A-Za-z]){3})[\dMmLlHhVvCcSsQqTtAaZzeE.\s,+-]{20,}\1/g, ' ');
+}
+/** A link with no recipient (wa.me/?text=..., api.whatsapp.com/send?text=...): the person picks the chat, so it cannot misdirect an order.
+ *  Not when anything later in the file (about 300 characters) gives it a phone parameter. */
+const RECIPIENT_TOKEN = /[?&]phone\b|['"`]phone['"`]|\bphone\s*=|searchParams|&\s*phone/i;
+function isShareOnly(after, window300) {
     const chunk = /^[^'"`\s)]*/.exec(after)[0];
-    return /^(?:\/send|send|\/)?\?text=/.test(chunk) && !/[?&]phone=/.test(chunk);
+    return /^(?:\/send|send|\/)?\?text=/.test(chunk) && !/[?&]phone=/.test(chunk) && !RECIPIENT_TOKEN.test(window300);
 }
 // a written-out number (grouped with spaces or hyphens): 2-5, 3-5 and 3-5 digits, 10 to 13 in all
 const GROUPED = /^\d{2,5}[\s-]\d{3,5}[\s-]\d{3,5}$/;
-function phoneLike(run, near, ownerDigits) {
-    const digits = digitsOf(run), n = digits.length;
+function ean13Ok(d) {
+    if (!/^\d{13}$/.test(d)) return false;
+    let sum = 0;
+    for (let i = 0; i < 12; i++) sum += Number(d[i]) * (i % 2 ? 3 : 1);
+    return (10 - (sum % 10)) % 10 === Number(d[12]);
+}
+const NOT_A_NUMBER = [/^\d{4}-\d{2}-\d{2}/, /^\d{1,2}[.-]\d{1,2}[.-]\d{4}/, /^\d{3}\.\d{3}\.\d{3}-\d{2}$/, /^\d{1,3}(?:\.\d{3}){2,}$/, /^\d{1,3}(?:\s\d{3}){2,}$/, /^\d+\.\d+$/];
+/** ctx: { adjacent: a contact word right before the run, near: one within 60 characters, lookup(digits): phoneInfo with a budget }. */
+function phoneLike(run, ctx, ownerDigits) {
+    const digits = digitsOf(run), n = digits.length, sep = /[\s().-]/.test(run);
     if (ownerDigits && (digits === ownerDigits || (n >= 8 && ownerDigits.endsWith(digits)))) return false; // the configured number shown as text
     if (run.charAt(0) === '+' && n >= 10) return true;
     if (n >= 10 && n <= 13 && GROUPED.test(run)) return true;
-    if (n >= 10 && n <= 15 && digits.charAt(0) !== '0' && phoneInfo('+' + digits)) return true; // a number with a known country code, written with or without separators
-    return near && ((n >= 10 && n <= 11) || (digits.charAt(0) === '0' && n <= 13));
+    if (n >= 10 && n <= 15 && digits.charAt(0) !== '0' && !(!sep && ean13Ok(digits))) { // a number with a known country code; a plain run must also look like a mobile number there
+        const info = ctx.lookup(digits);
+        if (info && (sep || !info.warnings.includes('not_mobile_pattern'))) return true;
+    }
+    if (ctx.adjacent && n >= 10 && n <= 11 && !(n === 10 && digits.charAt(0) === '1')) return true; // ten digits starting 1 are epoch seconds or a price, not a national number
+    return ctx.near && ((digits.charAt(0) === '0' && n >= 10 && n <= 13) || (sep && n >= 10 && n <= 11));
 }
 
 /** A wa.me style link's literal number, or null when the link has none or builds it at run time. */
@@ -146,14 +177,14 @@ export function packProblems(files, { enabled = false, config, hooks = loadPackH
             if (used) { once('hooks.js is provided by the platform: do not write or edit it'); continue; }
         }
         const fold = foldDigits(c);
-        app.push({ path: p, raw: c, fold, joined: joinLiterals(fold), text: /\.svg$/i.test(p) ? '' : stripGraphics(fold) });
+        app.push({ path: p, raw: c, fold, joined: joinLiterals(fold), text: stripGraphics(fold) });
     }
     // ---- 1. WhatsApp links only through hooks.js (any app: a link is a link); a share link with no recipient is fine
     let recipientLink = false;
     for (const f of app) {
         for (const m of f.joined.matchAll(WA_LINK)) {
             const after = f.joined.slice(m.index + m[0].length);
-            if (isShareOnly(after)) continue;
+            if (isShareOnly(after, f.joined.slice(m.index, m.index + 300))) continue;
             recipientLink = true;
             const lit = literalNumber(after);
             if (lit && lit !== ownerDigits) once('a wa.me / WhatsApp link points to a number that is not the configured owner number: orders may go only to the shop owner\'s configured number, so remove the link and send orders with hooks.order.send (never write or invent a number)');
@@ -166,14 +197,17 @@ export function packProblems(files, { enabled = false, config, hooks = loadPackH
     if (!orderLike && !railLike) return problems;
 
     // ---- 2. hardcoded phone numbers
+    let lookups = 0;
+    const ctxBase = { lookup: (d) => (lookups++ < 300 ? phoneInfo('+' + d) : null) }; // a budget: a page full of long numbers cannot stall the check
     for (const f of orderLike ? app : []) {
         let hit = PHONE_PAREN.test(f.text) && !(ownerDigits && ownerDigits.endsWith(digitsOf(PHONE_PAREN.exec(f.text)[0])));
         for (const m of hit ? [] : f.text.matchAll(PHONE_RUN)) {
             const run = m[0].trim();
-            if (/^\d{4}-\d{2}-\d{2}$/.test(run) || /^\d{1,3}(?:\.\d{3}){2,}$/.test(run.replace(/\s/g, ''))) continue; // a date, or a price with thousands dots
-            if (m.index > 0 && /[A-Za-z_.]/.test(f.text.charAt(m.index - 1))) continue; // part of a word or a decimal, not a number of its own
+            if (NOT_A_NUMBER.some((re) => re.test(run))) continue; // a date, a price with thousands separators, a decimal, a CPF
+            if (m.index > 0 && (/[A-Za-z_.]/.test(f.text.charAt(m.index - 1)) || /[A-Za-z]-$/.test(f.text.slice(Math.max(0, m.index - 2), m.index)))) continue; // part of a word, an id like ORD-123 or a decimal
             if (CURRENCY_BEFORE.test(f.text.slice(Math.max(0, m.index - 8), m.index))) continue;
-            if (phoneLike(run, CONTACT_WORD.test(f.text.slice(Math.max(0, m.index - 60), m.index + m[0].length + 60)), ownerDigits)) { hit = true; break; }
+            const ctx = { ...ctxBase, adjacent: CONTACT_WORD.test(f.text.slice(Math.max(0, m.index - 14), m.index)), near: CONTACT_WORD.test(f.text.slice(Math.max(0, m.index - 60), m.index + m[0].length + 60)) };
+            if (phoneLike(run, ctx, ownerDigits)) { hit = true; break; }
         }
         if (hit) { once('a hardcoded phone number is in the page: phone numbers must come from the platform\'s pack config (hooks.config.owner()), never be typed in the code or the text, not even as an example'); break; }
     }
@@ -197,7 +231,13 @@ export function packProblems(files, { enabled = false, config, hooks = loadPackH
         if (storesOwnerNumber(f.raw)) { once('the shop owner\'s WhatsApp number must not be stored in or read from localStorage, sessionStorage or a cookie (a customer\'s browser does not have it): the platform sets it, read it with hooks.config.owner()'); break; }
     }
     if (app.some((f) => /\bPACK_CONFIG\b/.test(f.raw))) once('the app must not read, write or replace window.PACK_CONFIG: the platform owns it, and the owner number is read with hooks.config.owner()');
-    if (used && app.some((f) => /\bhooks(?:\s*\.\s*[A-Za-z_$][\w$]*){0,3}\s*=(?![=>])/.test(f.raw) || /\bObject\s*\.\s*(?:assign|defineProperty|defineProperties|setPrototypeOf)\s*\(\s*(?:window\s*\.\s*)?hooks\b/.test(f.raw))) once('the app must not replace or change hooks.* (the platform provides them): call them as they are');
+    if (used && app.some((f) => /\bCOUNTRIES\b/.test(f.raw))) once('the app must not use the hooks country table (hooks.phone.COUNTRIES): it decides where the owner link goes and belongs to the platform');
+    if (used && app.some((f) => /\bhooks(?:\s*\.\s*[A-Za-z_$][\w$]*|\s*\[[^\]\n]*\]){0,8}\s*=(?![=>])/.test(f.raw)
+        || /\b(?:window|globalThis|self)\s*\[\s*['"]hooks['"]\s*\]\s*=(?![=>])/.test(f.raw)
+        || /\bObject\s*\.\s*(?:assign|defineProperty|defineProperties|setPrototypeOf)\s*\(\s*(?:(?:window|globalThis|self)\s*\.\s*)?hooks\b/.test(f.raw)
+        || /\bObject\s*\.\s*defineProperty\s*\(\s*(?:window|globalThis|self|this)\s*,\s*['"]hooks['"]/.test(f.raw)
+        || /\bdelete\s+(?:(?:window|globalThis|self)\s*\.\s*)?hooks\b/.test(f.raw)
+        || /\bhooks\s*\.\s*(?:i18n|phone)\b[^;\n]*\.\s*(?:push|pop|splice|shift|unshift|sort|reverse|fill|copyWithin)\s*\(/.test(f.raw))) once('the app must not replace or change hooks.* (the platform provides them): call them as they are');
 
     // ---- 6. fallbacks
     if (used) {

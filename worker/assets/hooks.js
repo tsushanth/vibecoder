@@ -487,6 +487,7 @@
     return { ok: false, mode: reason === 'exception' ? 'error' : 'invalid_order', reason: reason, message: message, text: text };
   }
 
+  deepFreeze(COUNTRIES); deepFreeze(STR); deepFreeze(MORE); deepFreeze(LOCALES); deepFreeze(LANGS); deepFreeze(KEYS);
   var api = {
     version: VERSION,
     config: config,
