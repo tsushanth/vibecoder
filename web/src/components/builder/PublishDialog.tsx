@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { api, ApiError } from '@/lib/api';
 import { isValidSubdomain } from '@/lib/utils';
+import { DomainDnsPanel } from './DomainDnsPanel';
 import { deployBody, deployOutcome, describeDestructive, isConfirmationTyped, confirmPhrases, planDestructive, type DeployOutcome, type DestructiveItem, type Tone } from '@/lib/schemaDeploy';
 import type { DeployResponse, DeploymentInfoResponse, DomainStatusResponse, AddDomainResponse, VerifyDomainResponse } from '@/types/api';
 import { effectiveTier } from '@/lib/pricing';
@@ -404,7 +405,8 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
                         <p className="truncate text-foreground">{domainStatus.domain}</p>
                         <p className={`text-sm ${domainStatus.status === 'active' ? 'text-success' : 'text-warning'}`}>
                           {domainStatus.status === 'active' ? ta('domainActive') :
-                           domainStatus.status === 'verified' ? ta('domainVerified') :
+                           domainStatus.status === 'verified' || domainStatus.status === 'ssl_provisioning' ? ta('domainVerified') :
+                           domainStatus.status === 'failed' ? ta('domainFailed') :
                            ta('domainPending')}
                         </p>
                       </div>
@@ -417,22 +419,14 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
                       </button>
                     </div>
 
-                    {domainStatus.status === 'pending' && domainStatus.cnameTarget && (
-                      <>
-                        <p className="mt-3 text-sm text-muted">{ta('dnsIntro')}</p>
-                        <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 rounded-lg bg-surface p-3 text-sm">
-                          <dt className="text-muted">{ta('dnsType')}</dt><dd className="font-mono">CNAME</dd>
-                          <dt className="text-muted">{ta('dnsName')}</dt><dd className="break-all font-mono">{domainStatus.domain}</dd>
-                          <dt className="text-muted">{ta('dnsValue')}</dt><dd className="break-all font-mono text-accent-hover">{domainStatus.cnameTarget}</dd>
-                        </dl>
-                        <button
-                          onClick={handleVerifyDomain}
-                          disabled={isDomainVerifying}
-                          className="mt-3 h-10 w-full rounded-lg border border-border text-sm font-medium transition hover:bg-surface disabled:opacity-60"
-                        >
-                          {isDomainVerifying ? ta('verifying') : ta('verify')}
-                        </button>
-                      </>
+                    {domainStatus.status !== 'active' && domainStatus.cnameTarget && (
+                      <DomainDnsPanel
+                        projectId={projectId}
+                        userId={userId}
+                        status={domainStatus}
+                        onVerify={handleVerifyDomain}
+                        isVerifying={isDomainVerifying}
+                      />
                     )}
                   </div>
                 ) : (
