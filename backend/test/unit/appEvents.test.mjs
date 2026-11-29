@@ -182,6 +182,10 @@ test('language-first events: three names on the allow-list, props from closed li
     for (const t of ['Lista de pedidos para mi negocio', 'jane@example.com', 'es419_orders ', 'ES419_ORDERS', 'Chip', 'TYPED', 'chip ', '']) {
         assert.deepEqual(cleanProps({ chip_id: t, prompt_lang: t, prompt_source: t }), {}, t);
     }
+    assert.ok(EVENTS.includes('chip_set_shown'));
+    assert.deepEqual(cleanProps({ chip_set: 'ar', lf_arm: 'control' }), { chip_set: 'ar', lf_arm: 'control' });
+    assert.deepEqual(cleanProps({ chip_set: 'klingon', lf_arm: 'treatment' }), {});
+    for (const t of ['ES419', 'es-419', 'chips ', 'Control', '']) assert.deepEqual(cleanProps({ chip_set: t, lf_arm: t }), {}, t);
     const row = buildRow({ event: 'chip_tapped', userId: 'u1', props: { chip_id: 'ar_booking', lang: 'ar', prompt: 'x', label: 'y' } });
     assert.deepEqual(row.props, { chip_id: 'ar_booking', lang: 'ar' });
 });

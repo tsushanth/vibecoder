@@ -3,7 +3,7 @@
 //   GET  /api/events/first-build-survey?projectId=...   -> { eligible: boolean }
 //   POST /api/events/first-build-survey { choice }       -> { success: true, recorded: boolean }
 //   POST /api/events/promo { action, surface, lang }     -> { success: true }   (app promotion of the chat channels, see below)
-//   POST /api/events/chip { chipId, lang }               -> { success: true }   (a starter chip was tapped; only with LANGUAGE_FIRST_ENABLED=true, else 404)
+//   POST /api/events/chip { chipId, lang } | { shown, lang } -> { success: true }   (a starter chip was tapped / a chip set was shown; only with LANGUAGE_FIRST_ENABLED=true, else 404)
 //   POST /api/events/push-open { kind }                  -> { success: true }   (an app notification was tapped)
 //
 // Identity is the verified access token only. The answer is one of a fixed list of choices (lib/appEvents.js SURVEY_CHOICES),
@@ -15,7 +15,7 @@ import { verifiedUserId } from '../lib/verifiedUser.js';
 import { appEvents as defaultEvents, sourceFromRequest } from '../lib/appEventsInstance.js';
 import { SURVEY_CHOICES, PROMO_SURFACES, PUSH_KINDS } from '../lib/appEvents.js';
 import { createWindowLimiter } from '../lib/rateWindow.js';
-import { chipTapEvent, languageFirstOn } from '../lib/promptTags.js';
+import { chipEvent, languageFirstOn } from '../lib/promptTags.js';
 
 // Chat-channel promotion events from the app: one of impression | tap | dismiss on one of the closed list of surfaces (banner,
 // create_card, post_build, account_row). The person must be signed in (verified token): anonymous traffic is refused, not stored.
@@ -83,7 +83,7 @@ export function createEventsRouter({ verifyUser = verifiedUserId, client = defau
             if (!languageFirstOn()) return next(); // flag off: the route does not exist
             const userId = await verifyUser(req);
             if (!userId) return res.status(401).json({ error: 'Sign in again.' });
-            const row = chipTapEvent({ body: req.body, source: sourceFromRequest(req) });
+            const row = chipEvent({ body: req.body, source: sourceFromRequest(req) });
             if (!row) return res.status(400).json({ error: 'Unknown chip.' });
             if (!promoLimit.hit(`chip:${userId}`)) return res.status(429).json({ error: 'Too many events.' });
             events.emit(row.event, { userId, props: row.props });

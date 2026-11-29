@@ -12,6 +12,8 @@ export const PROMPT_SOURCES = Object.freeze(['chip', 'typed', 'edited-chip']);
  */
 export const CHIP_LOCALES = Object.freeze(['en', 'es419', 'ptbr', 'id', 'hinglish', 'hi', 'ar', 'tr', 'vi']);
 export const CHIP_IDEAS = Object.freeze(['orders', 'prices', 'booking', 'schedule', 'sales', 'khata', 'attendance']);
+/** Which landing-page arm a visitor was in: `chips` (saw the language set) or `control` (saw the usual chips). Sent with a build that began on the landing page. */
+export const LANDING_ARMS = Object.freeze(['chips', 'control']);
 export const CHIP_IDS = Object.freeze([
     'suggested', 'template',
     ...CHIP_LOCALES.flatMap((l) => CHIP_IDEAS.map((i) => `${l}_${i}`)),
@@ -55,13 +57,22 @@ export function classifyPromptSource({ source, chipId, prompt, isKnownChip } = {
 /** All three tags for a NEW build start, or null when the flag is off (the caller then adds nothing). */
 export function tagsForNewBuild({ env = process.env, body, prompt, isKnownChip } = {}) {
     if (!languageFirstOn(env)) return null;
-    return { ...classifyPromptSource({ source: body?.promptSource, chipId: body?.chipId, prompt, isKnownChip }), prompt_lang: detectPromptLang(prompt) };
+    const tags = { ...classifyPromptSource({ source: body?.promptSource, chipId: body?.chipId, prompt, isKnownChip }), prompt_lang: detectPromptLang(prompt) };
+    if (typeof body?.landingArm === 'string' && LANDING_ARMS.includes(body.landingArm)) tags.lf_arm = body.landingArm;
+    return tags;
 }
 
-/** The chip_tapped row for POST /api/events/chip, or null when the flag is off or the body is not a known chip. `source` is the client platform. */
-export function chipTapEvent({ env = process.env, body, source } = {}) {
+/**
+ * The row for POST /api/events/chip, or null when the flag is off or the body is not usable. Two kinds:
+ *   { chipId }  a chip was tapped            -> chip_tapped   { chip_id, lang, source }
+ *   { shown }   a chip set was shown (once per page view) -> chip_set_shown { chip_set, lang, source }
+ * `source` is the client platform.
+ */
+export function chipEvent({ env = process.env, body, source } = {}) {
     if (!languageFirstOn(env)) return null;
     const chipId = body?.chipId;
-    if (typeof chipId !== 'string' || !CHIP_IDS.includes(chipId)) return null;
-    return { event: 'chip_tapped', props: { chip_id: chipId, lang: body?.lang, source } };
+    if (typeof chipId === 'string' && CHIP_IDS.includes(chipId)) return { event: 'chip_tapped', props: { chip_id: chipId, lang: body?.lang, source } };
+    const shown = body?.shown;
+    if (chipId === undefined && typeof shown === 'string' && CHIP_LOCALES.includes(shown)) return { event: 'chip_set_shown', props: { chip_set: shown, lang: body?.lang, source } };
+    return null;
 }

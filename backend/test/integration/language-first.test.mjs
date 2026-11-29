@@ -76,6 +76,13 @@ test('flag ON: chip route needs a signed-in person, a known chip id, and is rate
     for (const b of bad) assert.equal((await call('POST', '/api/events/chip', b)).status, 400, JSON.stringify(b).slice(0, 40));
     await new Promise((x) => setTimeout(x, 50));
     assert.deepEqual(events, []);
+    // a set shown (the denominator): its own event, closed list
+    events = [];
+    assert.equal((await call('POST', '/api/events/chip', { shown: 'hinglish', lang: 'hi' })).status, 200); await until(() => of('chip_set_shown').length);
+    assert.deepEqual(events, [{ user_id: USER, anon_id: null, event: 'chip_set_shown', props: { chip_set: 'hinglish', lang: 'hi', source: 'web' } }]);
+    events = [];
+    for (const b of [{ shown: 'made_up' }, { shown: '__proto__' }, { shown: { a: 1 } }, { shown: 'x'.repeat(1_000_000) }, { shown: 'ar', chipId: 'made_up' }]) assert.equal((await call('POST', '/api/events/chip', b)).status, 400);
+    await new Promise((x) => setTimeout(x, 50)); assert.deepEqual(events, []);
     // a hostile lang is dropped by the recorder, never stored
     await call('POST', '/api/events/chip', { chipId: 'suggested', lang: 'jane@example.com' }); await until(() => of('chip_tapped').length);
     assert.deepEqual(of('chip_tapped')[0].props, { chip_id: 'suggested', source: 'web' });
@@ -93,6 +100,16 @@ test('flag ON: a new build carries prompt_source, chip_id and prompt_lang, plus 
     assert.deepEqual(of('prompt_source')[0].props, { source: 'web', prompt_source: 'edited-chip', chip_id: 'es419_orders' });
     assert.deepEqual(of('prompt_lang')[0].props, { source: 'web', prompt_lang: 'es' });
     assert.ok(!JSON.stringify(events).includes('pedidos'));
+});
+
+test('flag ON: the landing arm rides on build_started only, and only a known arm', async () => {
+    process.env.LANGUAGE_FIRST_ENABLED = 'true';
+    await build({ prompt: 'Order list app banao', landingArm: 'control', stream: false });
+    assert.equal(of('build_started')[0].props.lf_arm, 'control'); assert.equal(of('prompt_lang')[0].props.lf_arm, undefined);
+    events = []; await build({ prompt: 'Order list app banao', landingArm: 'treatment', stream: false });
+    assert.equal(of('build_started')[0].props.lf_arm, undefined);
+    process.env.LANGUAGE_FIRST_ENABLED = 'false'; events = []; await build({ prompt: 'Order list app banao', landingArm: 'chips', stream: false });
+    assert.equal(of('build_started')[0].props.lf_arm, undefined);
 });
 
 test('flag ON: typed carries no chip id; hostile values are dropped; a client that says nothing leaves the source unset', async () => {

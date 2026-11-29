@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { PROMPT_LANGS, PROMPT_SOURCES, CHIP_IDS, languageFirstOn, detectPromptLang, classifyPromptSource, tagsForNewBuild, chipTapEvent } from '../../lib/promptTags.js';
+import { PROMPT_LANGS, PROMPT_SOURCES, CHIP_IDS, languageFirstOn, detectPromptLang, classifyPromptSource, tagsForNewBuild, chipEvent } from '../../lib/promptTags.js';
 
 test('flag: exactly "true" turns it on', () => {
     assert.equal(languageFirstOn({ LANGUAGE_FIRST_ENABLED: 'true' }), true);
@@ -78,13 +78,30 @@ test('tagsForNewBuild: null with the flag off; with it on, source + language and
     assert.deepEqual(tagsForNewBuild({ env: on, body: undefined, prompt: undefined }), { prompt_lang: 'und' });
 });
 
-test('chipTapEvent: flag off or unknown chip -> nothing; otherwise the closed-list row', () => {
-    assert.equal(chipTapEvent({ env: {}, body: { chipId: 'ar_booking', lang: 'ar' }, source: 'web' }), null);
+test('chipEvent: a set shown is its own row, closed list only; a body with both a bad chip and a set is refused', () => {
     const on = { LANGUAGE_FIRST_ENABLED: 'true' };
-    assert.equal(chipTapEvent({ env: on, body: { chipId: 'made_up' }, source: 'web' }), null);
-    assert.equal(chipTapEvent({ env: on, body: { chipId: 'Lista de pedidos' }, source: 'web' }), null);
-    assert.equal(chipTapEvent({ env: on, body: null, source: 'web' }), null);
-    assert.deepEqual(chipTapEvent({ env: on, body: { chipId: 'ar_booking', lang: 'ar' }, source: 'web' }), { event: 'chip_tapped', props: { chip_id: 'ar_booking', lang: 'ar', source: 'web' } });
+    assert.deepEqual(chipEvent({ env: on, body: { shown: 'es419', lang: 'es' }, source: 'web' }), { event: 'chip_set_shown', props: { chip_set: 'es419', lang: 'es', source: 'web' } });
+    assert.equal(chipEvent({ env: {}, body: { shown: 'es419' }, source: 'web' }), null);
+    for (const shown of ['made_up', '__proto__', 'constructor', ['es419'], { a: 1 }, 5, null, 'x'.repeat(1e6), 'ES419']) assert.equal(chipEvent({ env: on, body: { shown }, source: 'web' }), null, String(shown).slice(0, 20));
+    assert.equal(chipEvent({ env: on, body: { chipId: 'made_up', shown: 'es419' }, source: 'web' }), null);
+    assert.equal(chipEvent({ env: on, body: { chipId: 'es419_orders', shown: 'es419' }, source: 'web' }).event, 'chip_tapped');
+});
+
+test('landingArm: only the two known arms are kept, and only with the flag on', () => {
+    const on = { LANGUAGE_FIRST_ENABLED: 'true' };
+    assert.equal(tagsForNewBuild({ env: on, body: { landingArm: 'chips' }, prompt: 'x' }).lf_arm, 'chips');
+    assert.equal(tagsForNewBuild({ env: on, body: { landingArm: 'control' }, prompt: 'x' }).lf_arm, 'control');
+    for (const a of ['Chips', 'treatment', '__proto__', ['chips'], { x: 1 }, 1, null]) assert.equal(tagsForNewBuild({ env: on, body: { landingArm: a }, prompt: 'x' }).lf_arm, undefined);
+    assert.equal(tagsForNewBuild({ env: {}, body: { landingArm: 'chips' }, prompt: 'x' }), null);
+});
+
+test('chipEvent: flag off or unknown chip -> nothing; otherwise the closed-list row', () => {
+    assert.equal(chipEvent({ env: {}, body: { chipId: 'ar_booking', lang: 'ar' }, source: 'web' }), null);
+    const on = { LANGUAGE_FIRST_ENABLED: 'true' };
+    assert.equal(chipEvent({ env: on, body: { chipId: 'made_up' }, source: 'web' }), null);
+    assert.equal(chipEvent({ env: on, body: { chipId: 'Lista de pedidos' }, source: 'web' }), null);
+    assert.equal(chipEvent({ env: on, body: null, source: 'web' }), null);
+    assert.deepEqual(chipEvent({ env: on, body: { chipId: 'ar_booking', lang: 'ar' }, source: 'web' }), { event: 'chip_tapped', props: { chip_id: 'ar_booking', lang: 'ar', source: 'web' } });
 });
 
 test('vocabularies: no duplicates, ids are lower-case words, sources as specified', () => {
