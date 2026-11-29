@@ -49,3 +49,50 @@ test('an edit of a saved app that trips a check in a file the model did not touc
     assert.equal(r.ok, true); assert.equal(r.warnings, undefined); assert.equal(l.calls.length, 1, 'no fix pass was needed');
     assert.ok(payHonestProblems(existing, { enabled: true }).length > 0, 'the saved app does have a finding; it is simply not judged');
 });
+
+// SF2: the fix pass can only improve on a draft that would have shipped with warnings, never lose it
+const BROKEN = reply(FAKE).replace('</body>', '<script>function (</script></body>');
+const run2 = (texts, extra = {}) => generateApp({ prompt: 'a shop', llm: llm(texts), models: ['m1'], rules: 'R', check, soft: isHonestProblem, ...extra });
+
+test('SF2: a draft with only an honest finding whose fix pass breaks the syntax ships the first draft with its warning', async () => {
+    const r = await run2([reply(FAKE), BROKEN]);
+    assert.equal(r.ok, true); assert.deepEqual(findingIds(r.warnings), ['PH01']);
+    assert.equal(r.files['index.html'], HTML(FAKE), 'the first draft, not the broken one');
+});
+
+test('SF2: the same fall-back when the fix pass returns no files, only prose, or an error', async () => {
+    for (const second of ['Sorry, I cannot do that.', '<file path="index.html">']) {
+        const r = await run2([reply(FAKE), second]);
+        assert.equal(r.ok, true, second.slice(0, 20)); assert.ok(r.files['index.html'].includes('Pagamento aprovado'));
+    }
+    const failing = { async chat() { if (failing.n++ === 0) return { text: reply(FAKE), costUsd: 0 }; throw Object.assign(new Error('provider down'), { name: 'ProviderError' }); }, n: 0 };
+    const r = await generateApp({ prompt: 'a shop', llm: failing, models: ['m1'], rules: 'R', check, soft: isHonestProblem });
+    assert.equal(r.ok, true); assert.deepEqual(findingIds(r.warnings), ['PH01']);
+});
+
+test('SF2: a fix pass that fixes it still ships the fixed draft clean, and one that leaves a finding ships the LATEST draft', async () => {
+    const clean = reply('<button onclick="pagar()">Pagar</button><p>Aguardando pagamento</p>');
+    const a = await run2([reply(FAKE), clean]); assert.equal(a.files['index.html'].includes('Aguardando'), true); assert.equal(a.warnings, undefined);
+    const later = reply(FAKE.replace('Pagar', 'Pagar agora'));
+    const b = await run2([reply(FAKE), later]); assert.equal(b.files['index.html'].includes('Pagar agora'), true); assert.deepEqual(findingIds(b.warnings), ['PH01']);
+});
+
+test('SF2: never for a first draft with a real problem: a syntax error, or any non-honest finding, still fails the build', async () => {
+    const r1 = await run2([BROKEN, BROKEN]); assert.equal(r1.ok, false); assert.equal(r1.cause, 'check_failed');
+    const mixed = (files) => { const s = check(files); return files['index.html'].includes('STRAYVIBE') ? { ok: false, hasApp: true, problems: [...s.problems, 'vibe.db is used but the app has no table'] } : s; };
+    const stray = reply(FAKE + '<!--STRAYVIBE-->');
+    const r2 = await run2([stray, BROKEN], { check: mixed }); assert.equal(r2.ok, false); assert.equal(r2.cause, 'check_failed');
+});
+
+test('SF2: never for a first draft that fails the safety scan (leak, exfiltration, hard-coded key), and the scan still guards what ships', async () => {
+    const seen = [];
+    const scan = async (files) => { seen.push(files['index.html'].includes('Pagamento')); return { ok: false, problems: ['hardcoded secret'] }; };
+    const r = await run2([reply(FAKE), BROKEN], { scan });
+    assert.equal(r.ok, false); assert.equal(r.cause, 'scan_failed');
+    assert.ok(seen.length >= 1);
+    // the first draft is clean for the scan, the fix pass writes a leak into what it returns: the first draft is what ships
+    const leaky = reply(FAKE + '<script>var k="LEAK";</script>');
+    const scan2 = async (files) => (files['index.html'].includes('LEAK') ? { ok: false, problems: ['hardcoded secret'] } : { ok: true });
+    const r2 = await run2([reply(FAKE), leaky], { scan: scan2 });
+    assert.equal(r2.ok, true); assert.equal(r2.files['index.html'].includes('LEAK'), false);
+});

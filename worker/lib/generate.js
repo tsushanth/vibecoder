@@ -79,6 +79,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         }
         costUsd += res.costUsd || 0;
         let outcome = await evaluate({ text: res.text, kind, existing, check, scan });
+        const firstSoft = soft && outcome.cause === 'check_failed' && outcome.merged && outcome.problems?.length && outcome.problems.every(soft) ? outcome : null;
         let fixes = 0;
         while (!outcome.ok && outcome.cause !== 'declined_text' && fixes < maxFixPasses && calls < maxCalls) {
             fixes += 1;
@@ -93,9 +94,18 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             costUsd += res.costUsd || 0;
             outcome = await evaluate({ text: res.text, kind, existing, check, scan });
         }
-        if (!outcome.ok && soft && outcome.cause === 'check_failed' && outcome.merged && outcome.problems?.length && outcome.problems.every(soft)) {
-            const s = scan ? await scan(outcome.merged) : { ok: true };
-            outcome = s.ok ? { ok: true, files: outcome.files, merged: outcome.merged, warnings: outcome.problems } : { ok: false, cause: 'scan_failed', problems: s.problems, files: outcome.files, merged: outcome.merged };
+        if (!outcome.ok && soft) {
+            // A draft whose ONLY problems are soft would have shipped as it was without the advisory check, so the fix pass can only improve on it:
+            // the latest draft ships if it is soft-only, otherwise the first one does. Both still have to pass the safety scan, and a first draft with
+            // any other problem (syntax, stray SDK calls, a leak, a hard-coded key) is never a fall-back.
+            const softOnly = (o) => o && o.cause === 'check_failed' && o.merged && o.problems?.length && o.problems.every(soft);
+            const last = outcome;
+            for (const cand of [last, firstSoft]) {
+                if (!softOnly(cand) || (cand === firstSoft && cand === last)) continue;
+                const s = scan ? await scan(cand.merged) : { ok: true };
+                if (s.ok) { outcome = { ok: true, files: cand.files, merged: cand.merged, warnings: cand.problems }; break; }
+                outcome = { ok: false, cause: 'scan_failed', problems: s.problems, files: cand.files, merged: cand.merged };
+            }
         }
         attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), fixes });
         if (outcome.ok) return { ok: true, files: outcome.merged || outcome.files, model, attempts, costUsd, fixes, ...(outcome.warnings ? { warnings: outcome.warnings } : {}) };
