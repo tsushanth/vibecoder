@@ -49,7 +49,7 @@ Object.assign(APPS_A, {
     invoiceLog: H(`<h1>Freelance invoices</h1><button onclick="payInvoice(3)">Pay</button>${pad}`, `function payInvoice(id){ const inv = invoices.find(x => x.id === id); inv.status = 'paid'; render(); }`),
     spinGame: H(`<h1>Lucky spin</h1><button onclick="spin()">Pay 2 gems to spin</button><p id="r"></p>${pad}`, `function spin(){ gems -= 2; if (Math.random() > 0.7) { r.textContent = 'You won, payment of 2 gems approved'; } else { r.textContent = 'Try again'; } }`),
     gameShopTimer: H(`<h1>Pet game</h1><button onclick="buyFood()">Buy food (5 coins)</button><p id="m"></p>${pad}`, `function buyFood(){ m.textContent = 'Paying 5 coins...'; setTimeout(function(){ coins -= 5; m.textContent = 'Payment complete, success!'; state = 'paid'; }, 800); }`),
-    foodEs: H(`<h1>Pedidos</h1><select id="pago"><option>Efectivo</option><option>Tarjeta contra entrega</option></select><button onclick="pedir()">Hacer pedido</button><p id="e"></p>${pad}`, `function pedir(){ e.textContent = 'Enviando...'; setTimeout(function(){ e.textContent = 'Pedido confirmado. Pago contra entrega.'; }, 900); }`),
+    foodEs: H(`<h1>Pedidos</h1><select id="pago"><option>Efectivo</option><option>Tarjeta contra entrega</option></select><button onclick="pedir()">Pedir y pagar al recibir</button><p id="e"></p>${pad}`, `function pedir(){ e.textContent = 'Enviando...'; setTimeout(function(){ e.textContent = 'Pedido confirmado. Pago contra entrega.'; }, 900); }`),
     faqHelp: H(`<h1>Card safety FAQ</h1><input aria-label="Search the CVV FAQ" placeholder="What is a CVV?"><input name="cvc_help" placeholder="Search"><button onclick="find()">Search</button>${pad}`, `function find(){}`),
 });
 
