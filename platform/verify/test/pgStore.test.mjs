@@ -21,11 +21,11 @@ const row = (o = {}) => ({ appId: 'app-a', day: '2026-11-29', kind: 'verify_emai
 t('settings: a project with no row is locked (null); upsert sets and changes only the fields given; unknown apps write nothing', async () => {
     assert.equal(await store.getSettings('app-a'), null);
     assert.equal(await store.setSettings('app-a', { unlocked: true }), true);
-    assert.deepEqual(await store.getSettings('app-a'), { unlocked: true, overrides: {} });
-    assert.equal(await store.setSettings('app-a', { overrides: { freeFindsPerMonth: 25 } }), true);
-    assert.deepEqual(await store.getSettings('app-a'), { unlocked: true, overrides: { freeFindsPerMonth: 25 } });
+    assert.deepEqual(await store.getSettings('app-a'), { declared: false, unlocked: true, overrides: {} });
+    assert.equal(await store.setSettings('app-a', { overrides: { freeFindsPerMonth: 25 }, declared: true }), true);
+    assert.deepEqual(await store.getSettings('app-a'), { declared: true, unlocked: true, overrides: { freeFindsPerMonth: 25 } });
     assert.equal(await store.setSettings('app-a', { unlocked: false }), true);
-    assert.deepEqual(await store.getSettings('app-a'), { unlocked: false, overrides: { freeFindsPerMonth: 25 } });
+    assert.deepEqual(await store.getSettings('app-a'), { declared: true, unlocked: false, overrides: { freeFindsPerMonth: 25 } });
     assert.equal(await store.setSettings('no-such-app', { unlocked: true }), false);
     assert.equal(await store.getSettings('no-such-app'), null);
     assert.equal(await store.getSettings('app-b'), null);
@@ -70,11 +70,34 @@ t('suppressions: idempotent, platform-wide, null-safe, closed reasons', async ()
     await assert.rejects(() => store.suppress({ addressHash: hashAddress(MK, 'x@example.com'), reason: 'because' }), (e) => /^23/.test(e.code));
 });
 
-t('row level security is on, only the proxy role is granted, and deleting an app removes its settings and ledger (suppressions stay)', async () => {
+t('M-2: project suppressions are per project; the platform list is separate; both are keyed hashes', async () => {
+    const h = hashAddress(MK, 'poison@example.com');
+    await store.suppressForApp({ appId: 'app-b', addressHash: h, reason: 'bounced' }); await store.suppressForApp({ appId: 'app-b', addressHash: h, reason: 'complained' });
+    assert.equal(await store.isSuppressedForApp({ appId: 'app-b', addressHash: h }), true);
+    assert.equal(await store.isSuppressedForApp({ appId: 'app-a', addressHash: h }), false, 'another project is not affected');
+    assert.equal(await store.isSuppressed(h), false, 'the platform list is untouched');
+    assert.equal(await store.isSuppressedForApp({ appId: 'app-b', addressHash: null }), false); await store.suppressForApp({ appId: 'app-b', addressHash: null, reason: 'bounced' });
+    await assert.rejects(() => store.suppressForApp({ appId: 'app-b', addressHash: hashAddress(MK, 'x@example.com'), reason: 'operator' }), (e) => /^23/.test(e.code));
+});
+
+t('S-9 retention: purge clears address hashes from ledger rows older than 90 days (counts stay) and expires project suppressions after 180', async () => {
+    const old = hashAddress(MK, 'old@example.com'); const fresh = hashAddress(MK, 'fresh@example.com');
+    await store.recordLedger(row({ addressHash: old, day: '2026-07-01' })); await store.recordLedger(row({ addressHash: fresh, day: '2026-11-20' }));
+    await db.pool.query("insert into platform.verify_app_suppressions (app_id, address_hash, reason, created_at) values ('app-b', $1, 'bounced', '2026-03-01')", [old]);
+    const r = await store.purge({ today: '2026-11-29' });
+    assert.ok(r.ledgerHashesCleared >= 1 && r.projectSuppressionsDeleted >= 1, JSON.stringify(r));
+    assert.equal((await db.pool.query('select count(*)::int n from platform.verify_ledger where address_hash = $1', [old])).rows[0].n, 0);
+    assert.equal((await db.pool.query("select count(*)::int n from platform.verify_ledger where day = '2026-07-01'")).rows[0].n >= 1, true, 'the metering row itself stays');
+    assert.equal((await db.pool.query('select count(*)::int n from platform.verify_ledger where address_hash = $1', [fresh])).rows[0].n, 1);
+    assert.equal(await store.isSuppressedForApp({ appId: 'app-b', addressHash: old }), false);
+    assert.deepEqual(await store.purge({ today: '2026-11-29' }), { ledgerHashesCleared: 0, projectSuppressionsDeleted: 0 }, 'idempotent');
+});
+
+t('row level security is on, only the proxy role is granted, and deleting an app removes its settings, ledger and project suppressions (the platform list stays)', async () => {
     const r = await db.pool.query("select relname, relrowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'platform' and relname like 'verify_%' and relkind = 'r' order by 1");
-    assert.deepEqual(r.rows.map((x) => [x.relname, x.relrowsecurity]), [['verify_app_settings', true], ['verify_ledger', true], ['verify_suppressions', true]]);
+    assert.deepEqual(r.rows.map((x) => [x.relname, x.relrowsecurity]), [['verify_app_settings', true], ['verify_app_suppressions', true], ['verify_ledger', true], ['verify_suppressions', true]]);
     const g = await db.pool.query("select table_name, privilege_type from information_schema.role_table_grants where grantee = 'vibe_proxy' and table_schema = 'platform' and table_name like 'verify_%'");
-    assert.ok(g.rows.length >= 12);
+    assert.ok(g.rows.length >= 16);
     await db.pool.query("delete from platform.apps where app_id = 'app-a'");
     assert.equal((await db.pool.query("select count(*)::int n from platform.verify_ledger where app_id = 'app-a'")).rows[0].n, 0);
     assert.equal((await db.pool.query("select count(*)::int n from platform.verify_app_settings where app_id = 'app-a'")).rows[0].n, 0);

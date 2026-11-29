@@ -31,7 +31,7 @@ before(async () => {
     for (const a of ['app-a', 'app-b']) await stores.upsertApp({ appId: a, enabled: true });
     srvOff = await startServer(cfg(), { pool: db.pool, listenPort: 0, fetchImpl, resolve });
     srvNoKeys = await startServer(cfg(ON), { pool: db.pool, listenPort: 0, fetchImpl, resolve });
-    srv = await startServer(cfg({ ...ON, MILLIONVERIFIER_API_KEY: 'mv-fake-key-0001', EXA_API_KEY: 'exa-fake-key-0002' }), { pool: db.pool, listenPort: 0, fetchImpl, resolve });
+    srv = await startServer(cfg({ ...ON, VERIFY_EMAIL_API_KEY: 'mv-fake-key-0001', VERIFY_SEARCH_API_KEY: 'exa-fake-key-0002' }), { pool: db.pool, listenPort: 0, fetchImpl, resolve });
 });
 after(async () => { await srvOff?.close(); await srvNoKeys?.close(); await srv?.close(); if (db && !db.unavailable) await db.cleanup(); });
 const t = (n, f) => test(n, async (c) => { if (skip) return c.skip(skip); mails.length = 0; vcalls.length = 0; scalls.length = 0; pageHits.length = 0; await f(c); });
@@ -49,8 +49,14 @@ const signIn = async (s, appId) => {
 };
 const ledger = async (appId) => (await db.pool.query('select kind, outcome, billable_units, est_cost_micros, verifier_calls, search_calls, address_hash, day::text as day from platform.verify_ledger where app_id = $1 order by id', [appId])).rows;
 
-t('feature off (the default): every verify route answers 503 verify_unavailable and no provider or site is contacted', async () => {
-    for (const op of ['email', 'find', 'report']) { const r = await post(srvOff, `/app-a/verify/${op}`, { address: 'a@example.com' }); assert.equal(r.status, 503); assert.deepEqual(await r.json(), { error: 'verify_unavailable' }); }
+t('M-3 feature off (the default): /<app>/verify/* is an ordinary 404 (like any unknown route), is not metered, writes nothing, and contacts nothing', async () => {
+    const usageBefore = (await db.pool.query('select count(*)::int n from platform.usage_daily')).rows[0].n;
+    for (const app of ['app-a', 'no-such-app-xyz']) for (const op of ['email', 'find', 'report']) {
+        const r = await post(srvOff, `/${app}/verify/${op}`, { address: 'a@example.com' }); assert.equal(r.status, 404, `${app} ${op}`); assert.deepEqual(await r.json(), { error: 'not_found' });
+    }
+    const unknownRoute = await post(srvOff, '/app-a/nothing/here', {}); assert.equal(unknownRoute.status, 404); assert.deepEqual(await unknownRoute.json(), { error: 'not_found' }, 'same answer as any other unknown route');
+    await srvOff.usage.flush();
+    assert.equal((await db.pool.query('select count(*)::int n from platform.usage_daily')).rows[0].n, usageBefore, 'nothing was metered');
     assert.equal(vcalls.length + scalls.length + pageHits.length, 0);
     assert.equal((await admin(srvOff, 'app-a/verify')).status, 404);
 });
@@ -59,14 +65,14 @@ t('a project whose creator is not verified is refused (403) until the backend un
     const r = await post(srv, '/app-b/verify/email', { address: 'info@example.com' });
     assert.equal(r.status, 403); assert.deepEqual(await r.json(), { error: 'creator_not_verified' });
     assert.equal((await admin(srv, 'app-a/verify')).status, 200);
-    assert.equal((await admin(srv, 'app-a/verify', 'POST', { unlocked: true })).status, 200);
+    assert.equal((await admin(srv, 'app-a/verify', 'POST', { unlocked: true, declared: true })).status, 200);
     assert.equal((await post(srv, '/app-b/verify/email', { address: 'info@example.com' })).status, 403, 'app-b is still locked');
     assert.equal(vcalls.length, 0);
     assert.equal((await fetch(`${base(srv)}/admin/apps/app-a/verify`, { headers: { authorization: 'Bearer nope' } })).status, 401);
 });
 
 t('no provider key configured: the routes answer unknown/unavailable with 200 and never an error', async () => {
-    await admin(srvNoKeys, 'app-a/verify', 'POST', { unlocked: true });
+    await admin(srvNoKeys, 'app-a/verify', 'POST', { unlocked: true, declared: true });
     const r = await post(srvNoKeys, '/app-a/verify/email', { address: 'info@example.com' });
     assert.equal(r.status, 200); assert.deepEqual(await r.json(), { verdict: 'unknown', reason: 'unavailable' });
     const token = await signIn(srvNoKeys, 'app-a');
@@ -76,7 +82,7 @@ t('no provider key configured: the routes answer unknown/unavailable with 200 an
 });
 
 t('verify.email through the full stack: verdict, one provider call, one ledger row, usage rollup, no address stored anywhere', async () => {
-    await admin(srv, 'app-a/verify', 'POST', { unlocked: true });
+    await admin(srv, 'app-a/verify', 'POST', { unlocked: true, declared: true });
     const before = (await ledger('app-a')).length;
     const r = await post(srv, '/app-a/verify/email', { address: 'Case@Example.com' });
     assert.equal(r.status, 200); assert.deepEqual(await r.json(), { verdict: 'ok', reason: 'deliverable' });
@@ -104,7 +110,7 @@ t('verify.find: signed-in only, returns the address and the page it came from, m
 });
 
 t('quotas through the stack: a per-project override of 1 gives a 429 with a friendly sentence and Retry-After; clearing it restores the default', async () => {
-    await admin(srv, 'app-b/verify', 'POST', { unlocked: true, overrides: { freeVerificationsPerMonth: 1 } });
+    await admin(srv, 'app-b/verify', 'POST', { unlocked: true, declared: true, overrides: { freeVerificationsPerMonth: 1 } });
     assert.equal((await post(srv, '/app-b/verify/email', { address: 'one@example.com' })).status, 200);
     const r = await post(srv, '/app-b/verify/email', { address: 'two@example.com' });
     assert.equal(r.status, 429); assert.ok(Number(r.headers.get('retry-after')) > 0);
@@ -115,18 +121,25 @@ t('quotas through the stack: a per-project override of 1 gives a 429 with a frie
     assert.equal((await admin(srv, 'app-b/verify', 'POST', { overrides: { freeFindsPerMonth: -1 } })).status, 400);
 });
 
-t('bounce feedback: the project must have checked the address; then everyone sees it as invalid (suppressed) and find skips it', async () => {
+t('M-2 bounce feedback: needs a sign-in, only for an address the project checked, and only changes that project (the platform list is written by the operator alone)', async () => {
+    await admin(srv, 'app-b/verify', 'POST', { overrides: {} });
+    const a = await signIn(srv, 'app-a'); const b = await signIn(srv, 'app-b');
     assert.equal((await post(srv, '/app-a/verify/email', { address: 'bounce1@example.com' })).status, 200);       // the fake verifier says invalid for bounce*
-    await post(srv, '/app-a/verify/report', { address: 'bounce1@example.com', outcome: 'bounced' });
-    assert.equal((await db.pool.query('select count(*)::int n from platform.verify_suppressions')).rows[0].n, 1);
-    await post(srv, '/app-a/verify/report', { address: 'never-checked@example.com', outcome: 'bounced' });
-    assert.equal((await db.pool.query('select count(*)::int n from platform.verify_suppressions')).rows[0].n, 1);
+    assert.equal((await post(srv, '/app-a/verify/report', { address: 'bounce1@example.com', outcome: 'bounced' })).status, 401, 'signed out cannot report');
+    await post(srv, '/app-a/verify/report', { address: 'bounce1@example.com', outcome: 'bounced' }, a);
+    await post(srv, '/app-a/verify/report', { address: 'never-checked@example.com', outcome: 'bounced' }, a);
+    assert.equal((await db.pool.query("select count(*)::int n from platform.verify_app_suppressions where app_id = 'app-a'")).rows[0].n, 1);
+    assert.equal((await db.pool.query('select count(*)::int n from platform.verify_suppressions')).rows[0].n, 0, 'no app can write the platform list');
     vcalls.length = 0;
-    const r = await post(srv, '/app-b/verify/email', { address: 'bounce1@example.com' });
-    assert.deepEqual(await r.json(), { verdict: 'invalid', reason: 'suppressed' }); assert.equal(vcalls.length, 0);
-    const s = await admin(srv, 'app-a/verify/suppress', 'POST', { address: 'info@acme.example.com' }); assert.equal(s.status, 200);
-    const token = await signIn(srv, 'app-a');
-    const f = await (await post(srv, '/app-a/verify/find', { business: 'Acme Gym', country: 'NZ', website: 'acme.example.com' }, token)).json();
-    assert.equal(f.address, null); assert.equal(vcalls.length, 0, 'the suppressed address was never sent to the verifier');
+    assert.deepEqual(await (await post(srv, '/app-a/verify/email', { address: 'bounce1@example.com' })).json(), { verdict: 'invalid', reason: 'suppressed' }); assert.equal(vcalls.length, 0);
+    // the poisoning chain: another project checks the same address, reports it, and nothing changes for app-a's other users or for find
+    await post(srv, '/app-b/verify/email', { address: 'info@acme.example.com' }); await post(srv, '/app-b/verify/report', { address: 'info@acme.example.com', outcome: 'bounced' }, b);
+    vcalls.length = 0;
+    const f = await (await post(srv, '/app-a/verify/find', { business: 'Acme Gym', country: 'NZ', website: 'acme.example.com' }, a)).json(); assert.equal(f.address, 'info@acme.example.com');
+    // the operator list: find skips, email answers like a dead mailbox
+    assert.equal((await admin(srv, 'app-a/verify/suppress', 'POST', { address: 'info@acme.example.com' })).status, 200); vcalls.length = 0;
+    const g = await (await post(srv, '/app-a/verify/find', { business: 'Acme Gym', country: 'NZ', website: 'acme.example.com' }, await signIn(srv, 'app-a'))).json();
+    assert.equal(g.address, null); assert.equal(vcalls.length, 0, 'the suppressed address was never sent to the verifier');
+    assert.deepEqual(await (await post(srv, '/app-a/verify/email', { address: 'info@acme.example.com' })).json(), { verdict: 'invalid', reason: 'mailbox_not_found' });
     const l = await (await admin(srv, 'app-a/verify/ledger?days=7')).json(); assert.ok(l.rows.some((x) => x.kind === 'find' && x.outcome === 'ok' && x.billableUnits >= 1));
 });

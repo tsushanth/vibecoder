@@ -27,7 +27,7 @@ function load({ host = 'myapp.vibebuild.cc', win = {}, reply } = {}) {
 const jsonRes = (status, obj, headers = {}) => new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json', ...headers } });
 
 test('exposes only the documented top-level keys', () => {
-    assert.deepEqual(Object.keys(load().vibe).sort(), ['ai', 'api', 'auth', 'db', 'device', 'notify', 'pay', 'storage', 'verify', 'version']);
+    assert.deepEqual(Object.keys(load().vibe).sort(), ['ai', 'api', 'auth', 'db', 'device', 'notify', 'pay', 'storage', 'version']);
     assert.deepEqual(Object.keys(load().vibe.ai).sort(), ['ask', 'chat']);
 });
 

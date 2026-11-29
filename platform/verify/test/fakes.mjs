@@ -18,15 +18,17 @@ export function fakeAppStore(apps = { 'app-a': { enabled: true, domains: [] }, '
 
 /** In-memory stand-in for verify/pgStore.js with the same method names. */
 export function fakeVerifyStore({ unlocked = ['app-a', 'app-b'] } = {}) {
-    const settings = new Map(unlocked.map((a) => [a, { unlocked: true, overrides: {} }]));
-    const ledger = []; const suppressed = new Map();
+    const settings = new Map(unlocked.map((a) => [a, { unlocked: true, declared: true, overrides: {} }]));
+    const ledger = []; const suppressed = new Map(); const appSuppressed = new Map();
     return {
-        settings, ledger, suppressed, failing: false,
+        settings, ledger, suppressed, appSuppressed, failing: false,
         async getSettings(appId) { if (this.failing) throw new Error('db down'); return settings.get(appId) ?? null; },
-        async setSettings(appId, { unlocked: u, overrides }) { const cur = settings.get(appId) ?? { unlocked: false, overrides: {} }; settings.set(appId, { unlocked: u ?? cur.unlocked, overrides: overrides ?? cur.overrides }); return true; },
+        async setSettings(appId, { unlocked: u, declared, overrides }) { const cur = settings.get(appId) ?? { unlocked: false, declared: false, overrides: {} }; settings.set(appId, { unlocked: u ?? cur.unlocked, declared: declared ?? cur.declared, overrides: overrides ?? cur.overrides }); return true; },
         async recordLedger(row) { if (this.failing) throw new Error('db down'); ledger.push({ ...row }); },
         async isSuppressed(h) { return h ? suppressed.has(h) : false; },
         async suppress({ addressHash, reason, appId }) { if (addressHash && !suppressed.has(addressHash)) suppressed.set(addressHash, { reason, appId }); },
+        async suppressForApp({ appId, addressHash, reason }) { if (addressHash) appSuppressed.set(`${appId}|${addressHash}`, reason); },
+        async isSuppressedForApp({ appId, addressHash }) { return addressHash ? appSuppressed.has(`${appId}|${addressHash}`) : false; },
         async hasLedger({ appId, addressHash, sinceDay }) { return ledger.some((r) => r.appId === appId && r.addressHash === addressHash && r.day >= sinceDay); },
         async ledgerSummary(appId) { return ledger.filter((r) => r.appId === appId).map((r) => ({ kind: r.kind, outcome: r.outcome, calls: 1, billableUnits: r.billableUnits, estCostMicros: r.estCostMicros })); },
     };

@@ -1,12 +1,11 @@
-// Per-project free quotas for vibe.verify, kept as DATA. Nothing here charges anyone: the owner rule is "meter everything, charge
-// nothing" until critical mass. The defaults are the free tier from the services study (50 verifications and 10 finds a month,
-// at most 200 finds a day); the operator can change the platform defaults through the environment (see config.js) and a single
-// project through the admin API (verify_app_settings.overrides). The platform's tier multiplier (backend/lib/tierLimits.js) does NOT
-// touch these on purpose: a paid builder tier must not silently multiply a vendor cost, and these caps are not in LIMIT_DEFS.
+// Per-project quotas for vibe.verify, kept as DATA. Nothing here charges anyone; the numbers only bound what one project can use.
+// The operator can change the platform defaults through the environment (see config.js) and a single project through the admin API
+// (verify_app_settings.overrides). The platform's tier multiplier (backend/lib/tierLimits.js) does NOT touch these on purpose: a
+// builder tier must not silently multiply a per-call vendor cost, and these caps are not in LIMIT_DEFS.
 export const QUOTA_DEFS = Object.freeze({
     freeVerificationsPerMonth: { default: 50,  min: 0, max: 1_000_000, label: 'email verifications per month' },
     freeFindsPerMonth:         { default: 10,  min: 0, max: 100_000,   label: 'business address finds per month' },
-    findsPerDay:               { default: 200, min: 0, max: 100_000,   label: 'finds per day (free tier 200, a paid tier later 5000)' },
+    findsPerDay:               { default: 200, min: 0, max: 100_000,   label: 'finds per day' },
     requestsPerDay:            { default: 500, min: 0, max: 10_000_000, label: 'verify requests of every kind per day (request cap)' },
 });
 
@@ -38,7 +37,7 @@ export function resolveQuotas(defaults, overrides) {
     return out;
 }
 
-// What the person sees at a cap. Plain sentences, no upgrade or price wording (no charging yet). `code` is the stable machine name.
+// What the person sees at a cap. Plain sentences, no upgrade or price wording. `code` is the stable machine name.
 export const CAP_MESSAGES = Object.freeze({
     verify_monthly_quota: 'This app has used its free email checks for this month. They renew at the start of next month.',
     find_monthly_quota: 'This app has used its free address lookups for this month. They renew at the start of next month.',

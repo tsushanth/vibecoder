@@ -29,9 +29,9 @@ test('route table: only POST-able verify ops match; everything else is "not mine
     const t = mk(); assert.equal(await go(t, '/app-a/notify/me'), null); assert.equal(await go(t, '/app-a/verify/export'), null);
 });
 
-test('feature off (no service): 503 verify_unavailable, nothing else is touched', async () => {
-    const r = await go(mk({ svc: null }), '/app-a/verify/email');
-    assert.equal(r.status, 503); assert.deepEqual(parse(r), { error: 'verify_unavailable' }); assert.equal(r.appId, 'app-a');
+test('M-3: feature off (no service): the handler answers null for EVERY path, so the proxy gives its ordinary 404 and meters nothing', async () => {
+    const t = mk({ svc: null });
+    for (const p of ['/app-a/verify/email', '/app-a/verify/find', '/app-a/verify/report', '/no-such-app-xyz/verify/email', '/app-a/verify/anything']) assert.equal(await go(t, p), null, p);
 });
 
 test('email: 200 with the verdict; the browser cannot choose who it is (body user ids are ignored) and anonymous callers are allowed', async () => {

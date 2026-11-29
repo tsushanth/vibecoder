@@ -1,6 +1,6 @@
 // find({ business, country, website? }) -> one GENERAL business address with the page it was read from, or nothing.
 //
-// Pipeline (the one measured in the 2026-11-28 pilot, site crawl first, search second):
+// Pipeline (site crawl first, search second):
 //   1. website: the one given, else the best organic result of a search for "<business> <country>" (social networks and directories
 //      are skipped, and the host or title must match the business name).
 //   2. crawl the home page and up to 3 contact/about pages of that site (robots.txt, 1 request per second per host, SSRF guard).
@@ -56,8 +56,18 @@ function matchesBusiness(result, toks) {
  * as a thrown ProviderError for the FIRST call of a kind with nothing found yet (the service turns it into "unknown").
  */
 export function createFinder({ searcher, verifier, crawler, resolve, isSuppressed = async () => false }) {
-    return async function find(input) {
+    /**
+     * opts.signal: the deadline of the whole find; every crawl, search and verification gets it, and the find ends with reason "timeout"
+     * when it fires. A provider failure throws the ProviderError with `calls` (what was attempted) and `failedCall` ("search" or "verify")
+     * attached, so the caller can account for the paid calls that did happen.
+     */
+    return async function find(input, { signal } = {}) {
         const calls = { search: 0, verify: 0, pages: 0 };
+        let current = null;
+        try { return await run(input, signal, calls, (c) => { current = c; }); } catch (e) { if (e && typeof e === 'object') { e.calls = { ...calls }; e.failedCall = current; } throw e; }
+    };
+
+    async function run(input, signal, calls, setCurrent) {
         const done = (r) => ({ address: null, source_url: null, verdict: 'unknown', reason: 'not_found', ...r, calls });
         const v = validateFindInput(input);
         if (!v.ok) return done({ reason: 'invalid_input' });
@@ -65,8 +75,8 @@ export function createFinder({ searcher, verifier, crawler, resolve, isSuppresse
         const toks = tokens(v.business);
 
         if (!site) {
-            calls.search += 1;
-            const results = await searcher.search({ query: `${v.business} ${v.country}`, numResults: 5 });
+            calls.search += 1; setCurrent('search');
+            const results = await searcher.search({ query: `${v.business} ${v.country}`, numResults: 5, signal }); setCurrent(null);
             const hit = results.find((r) => matchesBusiness(r, toks));
             if (!hit) return done({ reason: 'site_not_found' });
             site = `https://${new URL(hit.url).hostname.toLowerCase()}/`;
@@ -82,7 +92,8 @@ export function createFinder({ searcher, verifier, crawler, resolve, isSuppresse
             for (const e of extractEmails(text)) if (isGeneralBusinessAddress(e, host) && !found.has(e)) found.set(e, { source: sourceUrl, rank: generalRank(e.split('@')[0]) });
         };
 
-        const home = await crawler.get(site); calls.pages += 1;
+        if (signal?.aborted) return done({ reason: 'timeout' });
+        const home = await crawler.get(site, { signal }); calls.pages += 1;
         if (home.ok) {
             take(home.text, home.url);
             if (!found.size) {
@@ -96,20 +107,25 @@ export function createFinder({ searcher, verifier, crawler, resolve, isSuppresse
                     if (links.length >= MAX_EXTRA_PAGES) break;
                 }
                 for (const l of links) {
-                    const p = await crawler.get(l); calls.pages += 1;
+                    if (signal?.aborted) return done({ reason: 'timeout' });
+                    const p = await crawler.get(l, { signal }); calls.pages += 1;
                     if (p.ok) take(p.text, p.url);
                     if (found.size) break;
                 }
             }
         }
 
+        if (!found.size && signal?.aborted) return done({ reason: 'timeout' });
         if (!found.size) {
-            calls.search += 1;
+            calls.search += 1; setCurrent('search');
             let results = [];
-            try { results = await searcher.search({ query: `${v.business} contact email`, numResults: 5, includeDomains: [host], withText: true }); } catch (e) { if (!home.ok) throw e; }
+            try { results = await searcher.search({ query: `${v.business} contact email`, numResults: 5, includeDomains: [host], withText: true, signal }); } catch (e) { if (!home.ok) throw e; }
+            setCurrent(null);
             for (const r of results) {
-                let rh; try { rh = siteHostOf(new URL(r.url).hostname); } catch { continue; }
-                if (rh === host || rh.endsWith(`.${host}`)) take(r.text, r.url); // only pages of the business's own domain
+                let ru; try { ru = new URL(r.url); } catch { continue; }
+                const rh = siteHostOf(ru.hostname);
+                if (ru.protocol !== 'https:') continue;                                  // source_url is shown as a link: https only
+                if (rh === host || rh.endsWith(`.${host}`)) take(r.text, ru.toString());  // only pages of the business's own domain
             }
         }
 
@@ -120,14 +136,16 @@ export function createFinder({ searcher, verifier, crawler, resolve, isSuppresse
         for (const [address, meta] of ordered) {
             if (checked >= MAX_VERIFIES_PER_FIND) break;
             if (await isSuppressed(address)) continue;
-            checked += 1; calls.verify += 1;
+            if (signal?.aborted) break;
+            checked += 1; calls.verify += 1; setCurrent('verify');
             let result;
-            try { ({ result } = await verifier.verify(address)); } catch (e) { if (checked === 1) throw e; break; } // keep what an earlier check found
+            try { ({ result } = await verifier.verify(address, { signal })); } catch (e) { if (checked === 1) throw e; setCurrent(null); break; } // keep what an earlier check found
+            setCurrent(null);
             if (result === 'ok') return done({ address, source_url: meta.source, verdict: 'ok', reason: 'deliverable' });
             if ((result === 'catch_all' || result === 'disposable') && !risky) risky = { address, source_url: meta.source };
             if (result === 'invalid') sawInvalid = true;
         }
         if (risky) return done({ ...risky, verdict: 'risky', reason: 'catch_all_or_unconfirmed' });
         return done({ verdict: sawInvalid ? 'invalid' : 'unknown', reason: sawInvalid ? 'published_address_invalid' : 'could_not_verify' });
-    };
+    }
 }

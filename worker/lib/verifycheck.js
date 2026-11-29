@@ -3,7 +3,6 @@
 // exist so the generator is told early, and so an app cannot be built around a call the platform will never have.
 import { callsOf, objectLiteral, uses, safe } from './paynotify.js';
 
-export const VERIFY_ON_REASON = 'vibe.verify is not available here: remove every vibe.verify call and check email addresses with a simple pattern in the page instead (a general business address cannot be looked up)';
 const MEMBERS = ['email', 'find', 'report'];
 const FIND_KEYS = ['business', 'country', 'website'];
 const REPORT_KEYS = ['address', 'outcome'];
@@ -11,9 +10,9 @@ const USES_VERIFY = /\bvibe\.verify\b/;
 const MEMBER_CALL = /\bvibe\.verify\s*\.\s*([A-Za-z_$][\w$]*)/g;
 const DIRECT_CALL = /\bvibe\.verify\s*\(/;
 
-export function verifyProblems(files, { verify = false } = {}) {
+// Only called when the verify flag is on (vibe.js does not call it otherwise).
+export function verifyProblems(files) {
     if (!uses(files, USES_VERIFY)) return [];
-    if (!verify) return [VERIFY_ON_REASON];
     const problems = [];
     const once = (msg) => { if (!problems.includes(msg)) problems.push(msg); };
     const bad = new Set();
@@ -37,6 +36,7 @@ export function verifyProblems(files, { verify = false } = {}) {
         if (!obj) continue;
         for (const { key } of obj.entries) if (!REPORT_KEYS.includes(key)) once(`vibe.verify.report takes only address and outcome: remove "${safe(key)}"`);
     }
+    if (!uses(files, /["']unknown["']/)) once('the app calls vibe.verify but never handles the verdict "unknown": it means the check could not be made (the service is not available, or timed out) and the person must be allowed to continue, so write something like if (r.verdict === "unknown") { /* accept the address */ }');
     if (!uses(files, /\.catch\s*\(|\bcatch\s*[({]/)) once('the app calls vibe.verify but never handles errors: add .catch(...) or try/catch and keep the app working when err.status is 429 (free limit reached) or 403 (the app owner is not verified yet); an answer of verdict "unknown" means let the person continue');
     return problems;
 }

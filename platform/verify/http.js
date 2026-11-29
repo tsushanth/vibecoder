@@ -1,4 +1,5 @@
-// HTTP mapping for vibe.verify. `handle` answers null for any path that is not a verify route, so the proxy mounts it like notify.
+// HTTP mapping for vibe.verify. `handle` answers null for any path that is not a verify route, and for every path while the feature is off,
+// so the proxy mounts it like notify and an off feature is indistinguishable from a route that never existed.
 //   POST /<app>/verify/email    JSON {address}                       -> {verdict, reason}
 //   POST /<app>/verify/find     JSON {business, country, website?}  -> {address, source_url, verdict, reason}   (Bearer session required)
 //   POST /<app>/verify/report   JSON {address, outcome}             -> {ok:true}   (bounce feedback)
@@ -37,7 +38,7 @@ export function createVerifyHttp({ svc, auth, appStore, limiter, baseDomain }) {
             const [, appId, op] = m;
             const out = (status, body, headers = {}) => ({ appId, op, status, headers, body: JSON.stringify(body) });
             const json = (status, obj, headers = {}) => out(status, obj, { 'content-type': 'application/json', ...headers });
-            if (!svc) return json(503, { error: 'verify_unavailable' });
+            if (!svc) return null;   // feature off: the path is not a route at all (the proxy answers its ordinary 404, meters nothing, touches no table)
             const app = await appStore.get(appId);
             if (!app) return json(404, { error: 'unknown_app' });
             const origin = req.headers.origin;

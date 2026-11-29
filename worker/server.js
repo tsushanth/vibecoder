@@ -23,7 +23,7 @@ import { fullChecks } from './lib/browsercheck.js';
 import { readProject, writeFiles } from './lib/files.js';
 import { makeOutcomeLogger } from './lib/outcome.js';
 import { scrubSecrets } from './lib/scrub.js';
-import { loadVibeSdk, injectSdk, withVibeRules } from './lib/vibe.js';
+import { loadVibeSdk, loadVibeVerifySdk, injectSdk, withVibeRules } from './lib/vibe.js';
 import { scanGenerated, allowedHostsFor, userMessageForCause } from './lib/scan.js';
 import { requireSecret } from './lib/requireSecret.js';
 import { reportFailure, installCrashHandlers } from './lib/failureReporter.js';
@@ -67,7 +67,8 @@ const logOutcome = makeOutcomeLogger({ file: process.env.OUTCOME_LOG || path.joi
 const VIBE_SDK = loadVibeSdk();
 const VIBE_ON = process.env.VIBE_PROXY_ENABLED === 'true' && !!VIBE_SDK;
 // vibe.verify (email checks, business-address finding): OFF unless VIBE_VERIFY_ENABLED is exactly "true" and the proxy is on. Teaches the generator and relaxes the static check; it does not turn the platform side on (VERIFY_ENABLED on vibe-proxy does).
-const VERIFY_ON = VIBE_ON && process.env.VIBE_VERIFY_ENABLED === 'true';
+const VERIFY_SDK = loadVibeVerifySdk();
+const VERIFY_ON = VIBE_ON && process.env.VIBE_VERIFY_ENABLED === 'true' && !!VERIFY_SDK;
 
 function useDirect() {
     return !!directLlm && DIRECT_PERCENT > 0 && Math.random() * 100 < DIRECT_PERCENT;
@@ -84,7 +85,7 @@ async function runDirect({ kind, prompt, projectDir, projectId }) {
     const { text: safePrompt, count: scrubbed } = scrubSecrets(prompt);
     const r = await generateApp({ prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON }), check: (files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON }), scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
     if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed };
-    writeFiles(projectDir, injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON }));
+    writeFiles(projectDir, injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null }));
     return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed };
 }
 

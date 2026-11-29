@@ -4,14 +4,16 @@ import { loadVerifyConfig, killSwitchOn, modeOf, HARD_CEILING_USD } from '../con
 import { QUOTA_DEFS, defaultQuotas, validateQuotaOverrides, resolveQuotas, CAP_MESSAGES } from '../quotas.js';
 import { loadConfig } from '../../proxy-app/config.js';
 
-test('defaults: OFF, report mode, the free tier from the services study, no keys', () => {
+test('defaults: OFF, ENFORCE budget with a low ceiling, the free tier, no keys', () => {
     const c = loadVerifyConfig({});
-    assert.equal(c.enabled, false); assert.equal(c.budgetMode, 'report');
+    assert.equal(c.enabled, false); assert.equal(c.budgetMode, 'enforce');
     assert.deepEqual(c.quotas, { freeVerificationsPerMonth: 50, freeFindsPerMonth: 10, findsPerDay: 200, requestsPerDay: 500 });
-    assert.equal(c.dailyBudgetMicros, 1_000_000);
+    assert.equal(c.dailyBudgetMicros, 500_000);
+    assert.deepEqual(c.limits, { ipEmailPerHour: 20, ipFindPerHour: 10, ipGlobalPerHour: 60, userEmailPerHour: 30, userFindPerHour: 5, refundsPerDay: 20 });
+    assert.deepEqual([c.findDeadlineMs, c.fetchTimeoutMs, c.maxConcurrentFinds, c.botInfoUrl], [25_000, 10_000, 4, 'https://vibebuild.cc/verify-bot']);
     assert.deepEqual(c.costsMicros, { verify: 3900, search: 7000 });
     assert.deepEqual(c.warnings, []);
-    assert.deepEqual(c.secrets, { millionVerifierKey: null, exaKey: null });
+    assert.deepEqual(c.secrets, { emailKey: null, searchKey: null });
 });
 
 test('only the exact string "true" enables it', () => {
@@ -20,33 +22,34 @@ test('only the exact string "true" enables it', () => {
 });
 
 test('keys come only from the documented env names and never show up when the config is printed or serialised', () => {
-    const c = loadVerifyConfig({ VERIFY_ENABLED: 'true', MILLIONVERIFIER_API_KEY: ' mv-fake-0001 ', EXA_API_KEY: 'exa-fake-0002' });
-    assert.deepEqual(c.secrets, { millionVerifierKey: 'mv-fake-0001', exaKey: 'exa-fake-0002' });
+    const c = loadVerifyConfig({ VERIFY_ENABLED: 'true', VERIFY_EMAIL_API_KEY: ' mv-fake-0001 ', VERIFY_SEARCH_API_KEY: 'exa-fake-0002' });
+    assert.deepEqual(c.secrets, { emailKey: 'mv-fake-0001', searchKey: 'exa-fake-0002' });
     for (const s of [JSON.stringify(c), JSON.stringify({ ...c }), String(Object.keys(c)), require_inspect(c)]) assert.equal(/fake-000/.test(s), false);
     // other providers' key variables are never read (names built at run time so no scanner mistakes this test for a leaked key)
     const others = { [`OPENAI_${'API_KEY'}`]: 'not-a-real-value', [`ANTHROPIC_${'API_KEY'}`]: 'not-a-real-value' };
-    assert.deepEqual(loadVerifyConfig(others).secrets, { millionVerifierKey: null, exaKey: null });
+    assert.deepEqual(loadVerifyConfig(others).secrets, { emailKey: null, searchKey: null });
 });
 import util from 'node:util';
 const require_inspect = (o) => util.inspect(o, { depth: 5, showHidden: false });
 
 test('caps are adjustable by config, clamped, and a bad value falls back to the default and names the setting (never an outage)', () => {
-    const c = loadVerifyConfig({ VERIFY_FREE_VERIFICATIONS_PER_MONTH: '75', VERIFY_FREE_FINDS_PER_MONTH: '0', VERIFY_FINDS_PER_DAY: 'lots', VERIFY_REQUESTS_PER_DAY: '99999999999', VERIFY_IP_EMAIL_PER_HOUR: '-1', VERIFY_DAILY_BUDGET_USD: 'abc', VERIFY_COST_SEARCH_MICROS: '1.5' });
+    const c = loadVerifyConfig({ VERIFY_FREE_VERIFICATIONS_PER_MONTH: '75', VERIFY_FREE_FINDS_PER_MONTH: '0', VERIFY_FINDS_PER_DAY: 'lots', VERIFY_REQUESTS_PER_DAY: '99999999999', VERIFY_IP_EMAIL_PER_HOUR: '-1', VERIFY_DAILY_BUDGET_USD: 'abc', VERIFY_COST_SEARCH_MICROS: '1.5', VERIFY_BOT_INFO_URL: 'http://insecure.test/', VERIFY_MAX_CONCURRENT_FINDS: '0' });
     assert.equal(c.quotas.freeVerificationsPerMonth, 75); assert.equal(c.quotas.freeFindsPerMonth, 0);
     assert.equal(c.quotas.findsPerDay, 200); assert.equal(c.quotas.requestsPerDay, 500);
-    assert.equal(c.limits.ipEmailPerHour, 20); assert.equal(c.dailyBudgetMicros, 1_000_000); assert.equal(c.costsMicros.search, 7000);
-    assert.deepEqual([...c.warnings].sort(), ['VERIFY_COST_SEARCH_MICROS', 'VERIFY_DAILY_BUDGET_USD', 'VERIFY_FINDS_PER_DAY', 'VERIFY_IP_EMAIL_PER_HOUR', 'VERIFY_REQUESTS_PER_DAY']);
+    assert.equal(c.limits.ipEmailPerHour, 20); assert.equal(c.dailyBudgetMicros, 500_000); assert.equal(c.costsMicros.search, 7000); assert.equal(c.botInfoUrl, 'https://vibebuild.cc/verify-bot'); assert.equal(c.maxConcurrentFinds, 4);
+    assert.deepEqual([...c.warnings].sort(), ['VERIFY_BOT_INFO_URL', 'VERIFY_COST_SEARCH_MICROS', 'VERIFY_DAILY_BUDGET_USD', 'VERIFY_FINDS_PER_DAY', 'VERIFY_IP_EMAIL_PER_HOUR', 'VERIFY_MAX_CONCURRENT_FINDS', 'VERIFY_REQUESTS_PER_DAY']);
     assert.equal(JSON.stringify(c.warnings).includes('lots'), false);
 });
 
 test('the environment can only LOWER the daily ceiling that lives in code', () => {
     assert.equal(loadVerifyConfig({ VERIFY_DAILY_BUDGET_USD: '0.25' }).dailyBudgetMicros, 250_000);
+    assert.equal(loadVerifyConfig({ VERIFY_DAILY_BUDGET_USD: '0' }).dailyBudgetMicros, 0);
     assert.equal(loadVerifyConfig({ VERIFY_DAILY_BUDGET_USD: '500' }).dailyBudgetMicros, HARD_CEILING_USD * 1_000_000);
 });
 
 test('mode words follow the cost guard: off|report|enforce, 0/false/no read as off, a typo reads as enforce', () => {
     const w = [];
-    assert.equal(modeOf('', 'report', 'X', w), 'report'); assert.equal(modeOf('ENFORCE', 'report', 'X', w), 'enforce'); assert.equal(modeOf('off', 'report', 'X', w), 'off');
+    assert.equal(modeOf('', 'report', 'X', w), 'report'); assert.equal(modeOf('report', 'enforce', 'X', w), 'report'); assert.equal(modeOf('ENFORCE', 'report', 'X', w), 'enforce'); assert.equal(modeOf('off', 'report', 'X', w), 'off');
     assert.equal(modeOf('false', 'report', 'X', w), 'off'); assert.equal(modeOf('enfroce', 'report', 'X', w), 'enforce');
     assert.equal(loadVerifyConfig({ VERIFY_BUDGET_MODE: 'enfroce' }).budgetMode, 'enforce');
 });
@@ -81,5 +84,5 @@ test('the proxy config carries the verify settings and stays valid with none of 
     const base = { DATABASE_URL: 'postgres://unused/x', VIBE_MASTER_KEY: 'ab'.repeat(32), OPENROUTER_API_KEY: 'sk-or-v1-FAKE', BASE_DOMAIN: 'vibebuild.cc', PROXY_ADMIN_TOKEN: 'a'.repeat(40) };
     assert.equal(loadConfig(base).verify.enabled, false);
     assert.equal(loadConfig({ ...base, VERIFY_ENABLED: 'true', VERIFY_FREE_FINDS_PER_MONTH: '3' }).verify.quotas.freeFindsPerMonth, 3);
-    assert.equal('verify' in JSON.parse(JSON.stringify(loadConfig({ ...base, EXA_API_KEY: 'exa-fake-9' }))) && /exa-fake-9/.test(JSON.stringify(loadConfig({ ...base, EXA_API_KEY: 'exa-fake-9' }))), false);
+    assert.equal('verify' in JSON.parse(JSON.stringify(loadConfig({ ...base, VERIFY_SEARCH_API_KEY: 'exa-fake-9' }))) && /exa-fake-9/.test(JSON.stringify(loadConfig({ ...base, VERIFY_SEARCH_API_KEY: 'exa-fake-9' }))), false);
 });

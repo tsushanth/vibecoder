@@ -11,8 +11,8 @@ const mk = (env = {}, { store = memoryStore(), clock = fakeClock() } = {}) => {
 };
 const day = (clock) => new Date(clock.now()).toISOString().slice(0, 10);
 
-test('report mode (the default) books the estimate and never refuses for money, even past the ceiling', async () => {
-    const t = mk({ VERIFY_DAILY_BUDGET_USD: '0.01' });
+test('report mode (a dry run: VERIFY_BUDGET_MODE=report) books the estimate and never refuses for money, even past the ceiling', async () => {
+    const t = mk({ VERIFY_BUDGET_MODE: 'report', VERIFY_DAILY_BUDGET_USD: '0.01' });
     const a = await t.g.book({ kind: 'find', micros: 8_000 }); const b = await t.g.book({ kind: 'find', micros: 8_000 });
     assert.equal(a.ok, true); assert.equal(b.ok, true);                                  // 16,000 > 10,000 ceiling, still allowed
     assert.equal(await t.store.get(SPEND_KEY(day(t.clock))), 16_000);
@@ -27,6 +27,12 @@ test('enforce mode refuses what would pass the ceiling and gives the booking bac
     const r = await t.g.book({ kind: 'find', micros: 8_000 });
     assert.deepEqual(r, { ok: false, reason: 'capacity' });
     assert.equal(await t.store.get(SPEND_KEY(day(t.clock))), 8_000);
+});
+
+test('the default mode is enforce with a low ceiling (a service that pays a vendor per call does not start in report-only)', async () => {
+    const t = mk(); assert.equal(t.cfg.budgetMode, 'enforce');
+    assert.equal((await t.g.book({ kind: 'find', micros: 400_000 })).ok, true);
+    assert.deepEqual(await t.g.book({ kind: 'find', micros: 400_000 }), { ok: false, reason: 'capacity' });
 });
 
 test('adjust replaces the up-front estimate with the actual, once, never more than was booked', async () => {
@@ -64,7 +70,7 @@ test('mode off books nothing but still allows the call', async () => {
 
 test('a broken store never blocks the app: report mode allows (and says so), enforce mode skips the provider call', async () => {
     const broken = { async add() { throw new Error('db down'); }, async get() { throw new Error('db down'); } };
-    let t = mk({}, { store: broken });
+    let t = mk({ VERIFY_BUDGET_MODE: 'report' }, { store: broken });
     assert.equal((await t.g.book({ kind: 'find', micros: 1000 })).ok, true);
     assert.ok(t.logs.some((l) => /store unusable.*allowing/.test(l)));
     t = mk({ VERIFY_BUDGET_MODE: 'enforce' }, { store: broken });

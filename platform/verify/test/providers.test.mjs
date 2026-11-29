@@ -12,7 +12,7 @@ test('the adapters refuse to be built without a key (the factory simply builds n
     assert.throws(() => createExaSearch({}));
     const p = createProviders({ secrets: {}, fetchImpl: () => { throw new Error('must not be called'); } });
     assert.deepEqual(p, { verifier: null, searcher: null });
-    const both = createProviders({ secrets: { millionVerifierKey: FAKE_KEY, exaKey: FAKE_KEY }, fetchImpl: fakeFetch() });
+    const both = createProviders({ secrets: { emailKey: FAKE_KEY, searchKey: FAKE_KEY }, fetchImpl: fakeFetch() });
     assert.equal(both.verifier.name, 'millionverifier'); assert.equal(both.searcher.name, 'exa');
 });
 

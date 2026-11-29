@@ -1,18 +1,18 @@
 import './no-network.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createVerifyService } from '../service.js';
+import { createVerifyService, ipKey } from '../service.js';
 import { createCrawler, createHostPacer } from '../crawler.js';
 import { createSpendGuard, SPEND_KEY } from '../spend.js';
 import { loadVerifyConfig } from '../config.js';
 import { hashAddress } from '../address.js';
 import { MK, memoryStore, fakeClock, fakeAppStore, fakeVerifyStore, fakeVerifier, fakeSearcher, fakeFetch, publicResolve, html, ProviderError } from './fakes.mjs';
 
-function mk({ env = {}, verifier = fakeVerifier(), searcher = fakeSearcher(() => []), pages = {}, store = fakeVerifyStore(), apps, noVerifier = false, noSearcher = false } = {}) {
+function mk({ env = {}, verifier = fakeVerifier(), searcher = fakeSearcher(() => []), pages = {}, store = fakeVerifyStore(), apps, noVerifier = false, noSearcher = false, fetchOverride = null } = {}) {
     const clock = fakeClock(); const limiterStore = memoryStore({ now: clock.now });
     const cfg = loadVerifyConfig({ VERIFY_ENABLED: 'true', ...env });
-    const fetchImpl = fakeFetch({ 'https://acme.example.com/robots.txt': { status: 404 }, ...pages });
-    const crawler = createCrawler({ fetchImpl, resolve: publicResolve, pacer: createHostPacer({ sleep: async () => {} }) });
+    const fetchImpl = fetchOverride || fakeFetch({ 'https://acme.example.com/robots.txt': { status: 404 }, ...pages });
+    const crawler = createCrawler({ fetchImpl, resolve: publicResolve, pacer: createHostPacer({ sleep: async () => {} }), timeoutMs: cfg.fetchTimeoutMs });
     const spend = createSpendGuard({ getConfig: () => cfg, limiterStore, now: clock.now });
     const logs = [];
     const svc = createVerifyService({ getConfig: () => cfg, verifier: noVerifier ? null : verifier, searcher: noSearcher ? null : searcher, crawler, resolve: publicResolve, store, limiterStore, appStore: fakeAppStore(apps), masterKey: MK, spend, now: clock.now, log: (m) => logs.push(m) });
@@ -39,9 +39,10 @@ test('gate: unknown app 404, disabled app, and a project whose creator is not ve
     assert.equal((await email(t)).ok, true);                                              // unlocking is all it takes
 });
 
-test('gate: a store failure is "unavailable" (503), never a crash or a free pass', async () => {
+test('gate: a store failure is answered "unknown/unavailable" (fail open, 200), never a crash, never a free provider call', async () => {
     const t = mk(); t.store.failing = true;
-    assert.deepEqual(await email(t), { ok: false, reason: 'unavailable' });
+    assert.deepEqual(await email(t), { ok: true, body: { verdict: 'unknown', reason: 'unavailable' } });
+    assert.deepEqual((await find(t)).body, { address: null, source_url: null, verdict: 'unknown', reason: 'unavailable' });
     assert.equal(t.verifier.calls.length, 0);
 });
 
@@ -56,7 +57,7 @@ test('email: ok verdict, one verifier call, one ledger row with project, kind, o
     assert.equal(row.addressHash, hashAddress(MK, 'info@example.com'));
     assert.equal(JSON.stringify(t.store.ledger).includes('example.com'), false);
     assert.equal(await t.limiterStore.get(monthKey(t, 'email')), 1);
-    assert.equal(await t.limiterStore.get(SPEND_KEY('2026-11-29')), 3900);            // booked in report mode
+    assert.equal(await t.limiterStore.get(SPEND_KEY('2026-11-29')), 3900);            // booked
 });
 
 test('email: the four verdicts, from the verifier\'s own results', async () => {
@@ -80,17 +81,25 @@ test('email: no key configured answers unknown/unavailable (200, never an error)
     assert.deepEqual(t.store.ledger.map((r) => [r.kind, r.outcome, r.estCostMicros]), [['verify_email', 'unavailable', 0]]);
 });
 
-test('email: a provider failure fails open to unknown, gives the quota and the booking back, and logs only the code', async () => {
-    for (const [code, reason] of [['timeout', 'provider_error'], ['http_5xx', 'provider_error'], ['rate_limited', 'provider_error'], ['auth', 'unavailable'], ['credits', 'unavailable']]) {
+test('email: a provider failure fails open to unknown; only a failure that certainly did no work gives the unit and the booking back; a timeout stays booked', async () => {
+    for (const [code, reason, refunded] of [['http_5xx', 'provider_error', true], ['rate_limited', 'provider_error', true], ['auth', 'unavailable', true], ['credits', 'unavailable', true], ['timeout', 'provider_error', false], ['network', 'provider_error', false], ['bad_response', 'provider_error', false]]) {
         const t = mk({ verifier: fakeVerifier({}, 'ok') });
         t.verifier.verify = async () => { throw new ProviderError(code); };
         assert.deepEqual(await email(t), { ok: true, body: { verdict: 'unknown', reason } }, code);
-        assert.equal(await t.limiterStore.get(monthKey(t, 'email')), 0); assert.equal(await t.limiterStore.get(SPEND_KEY('2026-11-29')), 0);
-        assert.equal(t.store.ledger[0].outcome, 'provider_error'); assert.equal(t.store.ledger[0].estCostMicros, 0);
+        assert.equal(await t.limiterStore.get(monthKey(t, 'email')), refunded ? 0 : 1, code); assert.equal(await t.limiterStore.get(SPEND_KEY('2026-11-29')), refunded ? 0 : 3900, code);
+        assert.deepEqual([t.store.ledger[0].outcome, t.store.ledger[0].estCostMicros], ['provider_error', refunded ? 0 : 3900]);
         assert.ok(t.logs.every((l) => !/example\.com/.test(l))); assert.ok(t.logs.some((l) => l.includes(`code=${code}`)));
     }
     const t = mk(); t.verifier.verify = async () => { throw new Error('raw vendor text with secret-ish detail'); };
     assert.equal((await email(t)).body.verdict, 'unknown'); assert.equal(t.logs.some((l) => /secret-ish/.test(l)), false);
+});
+
+test('S-1: refunds are bounded per project per day (a site that makes the provider fail cannot get unlimited free calls)', async () => {
+    const t = mk({ env: { VERIFY_REFUNDS_PER_DAY: '3', VERIFY_IP_EMAIL_PER_HOUR: '1000', VERIFY_IP_GLOBAL_PER_HOUR: '1000' } });
+    t.verifier.verify = async () => { throw new ProviderError('http_5xx'); };
+    for (let i = 0; i < 6; i++) await email(t, { ip: `2.2.${i}.1`, address: `a${i}@example.com` });
+    assert.equal(await t.limiterStore.get(monthKey(t, 'email')), 3, 'only the first 3 failures were given back');
+    assert.equal(await t.limiterStore.get(SPEND_KEY('2026-11-29')), 3 * 3900);
 });
 
 test('email: the free quota is 50 a month per project, then 429 with a friendly message; it renews next month; other projects are unaffected', async () => {
@@ -129,36 +138,50 @@ test('limits: per-project request cap (every kind, even free syntax checks), per
     assert.equal((await email(t, { userId: '22222222-2222-4222-8222-222222222222', ip: '3.3.3.4' })).ok, true);
 });
 
-test('suppression list: a suppressed address is "invalid (suppressed)" with no provider call and no quota', async () => {
-    const t = mk(); t.store.suppressed.set(hashAddress(MK, 'info@example.com'), { reason: 'bounced' });
-    assert.deepEqual(await email(t), { ok: true, body: { verdict: 'invalid', reason: 'suppressed' } });
-    assert.equal(t.verifier.calls.length, 0); assert.equal(await t.limiterStore.get(monthKey(t, 'email')), 0);
-    assert.equal(t.store.ledger[0].outcome, 'suppressed');
-});
-
-test('bounce feedback: only for an address this project checked; then it is suppressed platform-wide; unknown addresses answer ok without effect', async () => {
+test('suppression: a project\'s own report answers "invalid/suppressed" for that project; the platform list answers like a dead mailbox (no oracle); neither calls the provider or uses quota', async () => {
     const t = mk();
-    await email(t, { address: 'info@example.com' });
-    assert.deepEqual(await t.svc.report({ appId: 'app-a', ip: '1.1.1.1', address: 'never-seen@example.com', outcome: 'bounced' }), { ok: true, body: { ok: true } });
-    assert.equal(t.store.suppressed.size, 0, 'no effect for an address the project never checked');
-    assert.deepEqual(await t.svc.report({ appId: 'app-b', ip: '1.1.1.2', address: 'info@example.com', outcome: 'bounced' }), { ok: true, body: { ok: true } });
-    assert.equal(t.store.suppressed.size, 0, 'another project cannot suppress an address it did not check');
-    assert.deepEqual(await t.svc.report({ appId: 'app-a', ip: '1.1.1.3', address: 'Info@Example.com', outcome: 'bounced' }), { ok: true, body: { ok: true } });
-    assert.equal(t.store.suppressed.size, 1);
-    assert.equal(JSON.stringify([...t.store.suppressed]).includes('example.com'), false);
-    assert.equal((await t.svc.email({ appId: 'app-b', ip: '4.4.4.4', address: 'info@example.com' })).body.reason, 'suppressed');   // everyone is protected
-    assert.equal((await t.svc.report({ appId: 'app-a', address: 'info@example.com', outcome: 'meh' })).reason, 'invalid_input');
-    assert.equal((await t.svc.report({ appId: 'app-a', address: 'nope', outcome: 'bounced' })).reason, 'invalid_input');
+    t.store.appSuppressed.set(`app-a|${hashAddress(MK, 'info@example.com')}`, 'bounced'); t.store.suppressed.set(hashAddress(MK, 'sales@example.com'), { reason: 'operator' });
+    assert.deepEqual(await email(t), { ok: true, body: { verdict: 'invalid', reason: 'suppressed' } });
+    assert.deepEqual(await email(t, { address: 'sales@example.com', ip: '9.9.9.9' }), { ok: true, body: { verdict: 'invalid', reason: 'mailbox_not_found' } });
+    assert.equal(t.verifier.calls.length, 0); assert.equal(await t.limiterStore.get(monthKey(t, 'email')), 0);
+    assert.deepEqual(t.store.ledger.map((r) => r.outcome), ['suppressed', 'suppressed']);
+    assert.equal((await t.svc.email({ appId: 'app-b', ip: '4.4.4.4', address: 'info@example.com' })).body.verdict, 'ok', 'another project is not affected by app-a\'s report');
 });
 
-test('operator suppress and describe', async () => {
+test('M-2: bounce feedback needs a signed-in user, only counts for an address THIS project checked, and changes only THIS project\'s answers', async () => {
+    const t = mk(); const rep = (extra) => t.svc.report({ appId: 'app-a', userId: U1, ip: '1.1.1.1', address: 'info@example.com', outcome: 'bounced', ...extra });
+    await email(t, { address: 'info@example.com' });
+    assert.equal((await t.svc.report({ appId: 'app-a', ip: '1.1.1.1', address: 'info@example.com', outcome: 'bounced' })).reason, 'unauthorized', 'a signed-out caller cannot report');
+    assert.equal(t.store.appSuppressed.size, 0);
+    assert.deepEqual(await rep({ address: 'never-seen@example.com' }), { ok: true, body: { ok: true } }); assert.equal(t.store.appSuppressed.size, 0, 'an address the project never checked');
+    assert.deepEqual(await t.svc.report({ appId: 'app-b', userId: U1, ip: '1.1.1.2', address: 'info@example.com', outcome: 'bounced' }), { ok: true, body: { ok: true } });
+    assert.equal(t.store.appSuppressed.size, 0, 'another project cannot suppress an address it did not check');
+    assert.deepEqual(await rep({ address: 'Info@Example.com' }), { ok: true, body: { ok: true } });
+    assert.equal(t.store.appSuppressed.size, 1); assert.equal(t.store.suppressed.size, 0, 'an app can never write the platform-wide list');
+    assert.equal(JSON.stringify([...t.store.appSuppressed]).includes('example.com'), false);
+    assert.equal((await email(t, { ip: '4.4.4.1' })).body.reason, 'suppressed');
+    // the cross-tenant poisoning chain: app-b checks the same address (so it has a ledger row) and is NOT affected by app-a's report
+    const other = await t.svc.email({ appId: 'app-b', ip: '4.4.4.4', address: 'info@example.com' }); assert.equal(other.body.verdict, 'ok');
+    assert.equal((await rep({ outcome: 'meh' })).reason, 'invalid_input'); assert.equal((await rep({ address: 'nope' })).reason, 'invalid_input');
+});
+
+test('M-2: the poisoning chain end to end: an attacker project checks a victim address and reports it; the victim project and find are unaffected', async () => {
+    const t = mk({ pages: withSite('info@acme.example.com') });
+    const evil = await t.svc.email({ appId: 'app-b', ip: '6.6.6.6', address: 'info@acme.example.com' }); assert.equal(evil.body.verdict, 'ok');
+    await t.svc.report({ appId: 'app-b', userId: U1, ip: '6.6.6.7', address: 'info@acme.example.com', outcome: 'bounced' });
+    assert.equal(t.store.suppressed.size, 0);
+    const r = await find(t); assert.equal(r.body.address, 'info@acme.example.com', 'the victim\'s find still returns it');
+    assert.equal((await email(t, { ip: '5.5.5.5', address: 'info@acme.example.com' })).body.verdict, 'ok');
+});
+
+test('operator suppress (platform-wide) and describe', async () => {
     const t = mk();
     assert.deepEqual(await t.svc.suppress({ address: 'Sales@Example.com', reason: 'operator' }), { ok: true });
-    assert.equal((await email(t, { address: 'sales@example.com' })).body.reason, 'suppressed');
+    assert.equal((await email(t, { address: 'sales@example.com' })).body.reason, 'mailbox_not_found');
     assert.equal((await t.svc.suppress({ address: 'bad' })).reason, 'invalid_input');
     await email(t, { address: 'a@example.com', ip: '9.9.9.9' });
     const d = await t.svc.describe('app-a');
-    assert.deepEqual(d, { enabled: true, unlocked: true, overrides: {}, quotas: { freeVerificationsPerMonth: 50, freeFindsPerMonth: 10, findsPerDay: 200, requestsPerDay: 500 }, thisMonth: { verifications: 1, finds: 0 }, today: { finds: 0, requests: 2 }, providers: { verifier: true, search: true } });
+    assert.deepEqual(d, { enabled: true, unlocked: true, declared: true, overrides: {}, quotas: { freeVerificationsPerMonth: 50, freeFindsPerMonth: 10, findsPerDay: 200, requestsPerDay: 500 }, thisMonth: { verifications: 1, finds: 0 }, today: { finds: 0, requests: 2 }, providers: { verifier: true, search: true } });
 });
 
 test('a ledger write failure never breaks the call (metering must not cause an outage)', async () => {
@@ -225,11 +248,20 @@ test('find: with a missing provider key it answers unknown/unavailable and costs
     }
 });
 
-test('find: a provider failure fails open to unknown and gives back the quotas and the booking', async () => {
-    const t = mk({ pages: withSite(), verifier: fakeVerifier({ 'info@acme.example.com': new ProviderError('timeout') }) });
+test('find: a provider failure fails open to unknown. A failure that did no work gives the quotas back; after a paid search the spend stays booked and the ledger shows the real calls', async () => {
+    let t = mk({ pages: withSite(), verifier: fakeVerifier({ 'info@acme.example.com': new ProviderError('http_5xx') }) });
     assert.deepEqual(await find(t), { ok: true, body: { address: null, source_url: null, verdict: 'unknown', reason: 'provider_error' } });
     assert.equal(await t.limiterStore.get(monthKey(t, 'find')), 0); assert.equal(await t.limiterStore.get(SPEND_KEY('2026-11-29')), 0);
     assert.deepEqual([t.store.ledger[0].outcome, t.store.ledger[0].estCostMicros], ['provider_error', 0]);
+    // S-1: the site shows nothing, the search provider is asked (paid), then the verifier fails
+    t = mk({ pages: withSite('nothing here'), searcher: fakeSearcher(() => [{ url: 'https://acme.example.com/team', title: 't', text: 'info@acme.example.com' }]), verifier: fakeVerifier({ 'info@acme.example.com': new ProviderError('http_5xx') }) });
+    const r = await find(t); assert.equal(r.body.reason, 'provider_error');
+    assert.equal(await t.limiterStore.get(SPEND_KEY('2026-11-29')), 7000, 'the paid search stays booked');
+    assert.deepEqual([t.store.ledger[0].estCostMicros, t.store.ledger[0].searchCalls, t.store.ledger[0].verifierCalls], [7000, 1, 0]);
+    assert.equal(await t.limiterStore.get(monthKey(t, 'find')), 1, 'a find that spent money keeps its quota unit');
+    // a timeout is never given back, and the call that timed out is counted
+    t = mk({ pages: withSite(), verifier: fakeVerifier({ 'info@acme.example.com': new ProviderError('timeout') }) });
+    await find(t); assert.equal(await t.limiterStore.get(monthKey(t, 'find')), 1); assert.equal(t.store.ledger[0].estCostMicros, 3900);
 });
 
 test('find: a refused (private) website makes no provider call and uses no quota', async () => {
@@ -255,14 +287,14 @@ test('find: suppressed addresses are never returned', async () => {
     assert.equal(r.body.address, 'contact@acme.example.com'); assert.deepEqual(t.verifier.calls, ['contact@acme.example.com']);
 });
 
-test('spend: the kill switch stops every provider call (apps get "unknown"), the budget is booked in report mode and refuses only in enforce mode', async () => {
+test('spend: the kill switch stops every provider call (apps get "unknown"); a dry run (report mode) books but never refuses; enforce, the default, refuses', async () => {
     let t = mk({ pages: withSite(), env: { VERIFY_KILL_SWITCH: 'on' } });
     assert.deepEqual((await email(t)).body, { verdict: 'unknown', reason: 'paused' });
     assert.deepEqual((await find(t)).body, { address: null, source_url: null, verdict: 'unknown', reason: 'paused' });
     assert.equal(t.verifier.calls.length, 0); assert.equal(t.fetchImpl.log.length, 0); assert.equal(await t.limiterStore.get(monthKey(t, 'email')), 0);
-    t = mk({ pages: withSite(), env: { VERIFY_DAILY_BUDGET_USD: '0.001' } });                          // ceiling below one call, report mode
+    t = mk({ pages: withSite(), env: { VERIFY_DAILY_BUDGET_USD: '0.001', VERIFY_BUDGET_MODE: 'report' } });                          // ceiling below one call, report mode
     assert.equal((await email(t)).body.verdict, 'ok'); assert.equal((await t.spend.snapshot()).decisions.would_capacity, 1);
-    t = mk({ pages: withSite(), env: { VERIFY_DAILY_BUDGET_USD: '0.001', VERIFY_BUDGET_MODE: 'enforce' } });
+    t = mk({ pages: withSite(), env: { VERIFY_DAILY_BUDGET_USD: '0.001' } });
     assert.deepEqual((await email(t)).body, { verdict: 'unknown', reason: 'unavailable' });
     assert.equal(t.verifier.calls.length, 0); assert.equal(await t.limiterStore.get(monthKey(t, 'email')), 0, 'quota given back');
 });
@@ -272,3 +304,42 @@ test('the service refuses to be built without a master key', () => {
 });
 
 test('the network guard is in place: a stray global fetch fails loudly', async () => { await assert.rejects(() => globalThis.fetch('https://api.example.test/x'), /network is forbidden/); });
+
+test('S-4: IPv6 addresses are limited per /64, and one address is limited across ALL apps together', async () => {
+    assert.equal(ipKey('2001:db8:1:2:aaaa:bbbb:cccc:dddd'), '2001:0db8:0001:0002::/64'); assert.equal(ipKey('2001:db8:1:2::1'), ipKey('2001:db8:1:2:ffff::9'));
+    assert.equal(ipKey('::ffff:1.2.3.4'), '1.2.3.4'); assert.equal(ipKey('1.2.3.4'), '1.2.3.4'); assert.equal(ipKey(''), '');
+    let t = mk({ env: { VERIFY_IP_EMAIL_PER_HOUR: '2' } });
+    await email(t, { ip: '2001:db8:1:2::1' }); await email(t, { ip: '2001:db8:1:2:aaaa::2' });
+    assert.equal((await email(t, { ip: '2001:db8:1:2:bbbb::3' })).reason, 'verify_rate_limited_ip', 'rotating inside a /64 does not help');
+    assert.equal((await email(t, { ip: '2001:db8:1:3::1' })).ok, true, 'another /64 is another caller');
+    t = mk({ env: { VERIFY_IP_GLOBAL_PER_HOUR: '3', VERIFY_IP_EMAIL_PER_HOUR: '100' } });
+    for (let i = 0; i < 3; i++) assert.equal((await t.svc.email({ appId: i % 2 ? 'app-a' : 'app-b', ip: '7.7.7.7', address: 'a@example.com' })).ok, true);
+    assert.equal((await t.svc.email({ appId: 'app-a', ip: '7.7.7.7', address: 'a@example.com' })).reason, 'verify_rate_limited_ip', 'switching apps does not reset the address window');
+});
+
+const stalledSite = () => async (u, init) => (String(u).endsWith('/robots.txt') ? new Response('', { status: 404 }) : new Promise((_, rej) => init.signal.addEventListener('abort', () => rej(Object.assign(new Error('aborted'), { name: 'AbortError' })))));
+
+test('M-5: one find has an overall deadline; a stalled site ends it with unknown/timeout and frees the slot', async () => {
+    const t = mk({ env: { VERIFY_FIND_DEADLINE_MS: '1000', VERIFY_FETCH_TIMEOUT_MS: '60000' }, fetchOverride: stalledSite() });
+    const t0 = Date.now(); const r = await find(t); const ms = Date.now() - t0;
+    assert.deepEqual(r.body, { address: null, source_url: null, verdict: 'unknown', reason: 'timeout' }); assert.ok(ms < 4000, `${ms} ms`);
+    assert.equal(t.verifier.calls.length, 0); assert.equal(await t.limiterStore.get(monthKey(t, 'find')), 0, 'no paid call was made: no unit used');
+});
+
+test('M-5: at most VERIFY_MAX_CONCURRENT_FINDS finds run at once in a process; the next one answers unknown/busy at once and uses nothing', async () => {
+    const t = mk({ env: { VERIFY_FIND_DEADLINE_MS: '1000', VERIFY_MAX_CONCURRENT_FINDS: '1', VERIFY_FETCH_TIMEOUT_MS: '60000', VERIFY_IP_FIND_PER_HOUR: '100' }, fetchOverride: stalledSite() });
+    const first = find(t, { ip: '3.3.3.1' });
+    await new Promise((r) => setTimeout(r, 50));
+    const busy = await find(t, { ip: '3.3.3.2', userId: '44444444-4444-4444-8444-444444444444' });
+    assert.deepEqual(busy.body, { address: null, source_url: null, verdict: 'unknown', reason: 'busy' });
+    assert.equal(await t.limiterStore.get(monthKey(t, 'find')), 1, 'only the running find holds a unit');
+    await first;
+    const after = await find(t, { ip: '3.3.3.3', userId: '55555555-5555-4555-8555-555555555555' }); assert.equal(after.body.reason, 'timeout', 'the slot was freed');
+});
+
+test('S-9: a source_url from the search provider must be https (a javascript: or http: URL is never returned)', async () => {
+    for (const url of ['javascript://acme.example.com/%0Aalert(1)', 'http://acme.example.com/team', 'ftp://acme.example.com/x']) {
+        const t = mk({ pages: withSite('nothing'), searcher: fakeSearcher(() => [{ url, title: 't', text: 'info@acme.example.com' }]) });
+        const r = await find(t); assert.equal(r.body.address, null, url); assert.equal(t.verifier.calls.length, 0);
+    }
+});

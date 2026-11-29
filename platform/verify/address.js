@@ -30,7 +30,7 @@ export const GENERAL_LOCAL_PARTS = Object.freeze(new Set([
     'bookings', 'booking', 'reservations', 'sales', 'support', 'help', 'service', 'services', 'team', 'general', 'customerservice',
     'orders', 'shop', 'store', 'studio', 'clinic', 'front', 'frontdesk', 'welcome', 'membership', 'members', 'accounts',
 ]));
-// Best first when several are published (the pilot found info@ and contact@ most often).
+// Best first when several are published.
 const PREFERENCE = ['info', 'contact', 'hello', 'enquiries', 'enquiry', 'inquiries', 'inquiry', 'office', 'reception', 'bookings', 'booking'];
 
 export const isGeneralLocalPart = (local) => GENERAL_LOCAL_PARTS.has(String(local).toLowerCase());

@@ -128,3 +128,34 @@ test('provider failures: the first failing call throws (the service turns it int
     t = setup({ searcher: fakeSearcher(() => boom) });
     await assert.rejects(() => t.find({ business: 'Acme Gym', country: 'NZ' }), (e) => e === boom);
 });
+
+test('S-5: contact links to another host, or on another scheme, are never followed, even when that is the only link and it holds an address', async () => {
+    const t = setup({ pages: { ...home('<a href="https://other.test/contact">c</a> <a href="http://acme.example.com/contact">c2</a> <a href="//evil.test/about">a</a> <a href="https://acme.example.org/contact">org</a>'), 'https://other.test/contact': { body: html('info@acme.example.com') }, 'https://acme.example.org/contact': { body: html('info@acme.example.com') } } });
+    const r = await t.find(BIZ);
+    assert.equal(r.address, null);
+    const hit = t.fetchImpl.log.map((x) => new URL(x.url).host);
+    assert.deepEqual([...new Set(hit)], ['acme.example.com'], `only the business's own host was requested: ${hit.join(',')}`);
+    assert.equal(t.fetchImpl.log.some((x) => x.url.startsWith('http://')), false);
+});
+
+test('S-9: the finder never returns a source_url that is not https', async () => {
+    const searcher = fakeSearcher(() => [{ url: 'http://acme.example.com/team', title: 't', text: 'info@acme.example.com' }, { url: 'javascript://acme.example.com/%0A', title: 't', text: 'contact@acme.example.com' }]);
+    const t = setup({ searcher, pages: home('nothing') });
+    const r = await t.find(BIZ);
+    assert.equal(r.address, null); assert.deepEqual(t.verifier.calls, []);
+});
+
+test('M-5: the whole-find signal ends the find with reason "timeout" (and the calls so far are reported)', async () => {
+    const ctrl = new AbortController(); ctrl.abort();
+    const t = setup({ pages: home('info@acme.example.com') });
+    const r = await t.find(BIZ, { signal: ctrl.signal });
+    assert.equal(r.reason, 'timeout'); assert.equal(r.verdict, 'unknown'); assert.deepEqual(t.verifier.calls, []);
+});
+
+test('M-5: the find deadline is checked between verifications: a find that runs out of time stops asking the verifier (and keeps what it has)', async () => {
+    const ctrl = new AbortController();
+    const verifier = { calls: [], async verify(a) { this.calls.push(a); ctrl.abort(); return { result: 'catch_all' }; } };
+    const t = setup({ pages: home('info@acme.example.com contact@acme.example.com office@acme.example.com'), verifier });
+    const r = await t.find(BIZ, { signal: ctrl.signal });
+    assert.deepEqual(verifier.calls, ['info@acme.example.com']); assert.equal(r.verdict, 'risky'); assert.equal(r.address, 'info@acme.example.com');
+});

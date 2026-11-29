@@ -22,7 +22,7 @@ function mk() {
 test('GET describes a locked project; POST unlocks it (what the backend does for a verified creator) and sets per-project overrides', async () => {
     const t = mk();
     let r = await t.call('app-a', undefined, 'GET'); assert.equal(r.status, 200); assert.equal(r.body.unlocked, false); assert.equal(r.body.quotas.freeFindsPerMonth, 10);
-    r = await t.call('app-a', undefined, 'POST', { unlocked: true }); assert.equal(r.status, 200); assert.equal(r.body.unlocked, true);
+    r = await t.call('app-a', undefined, 'POST', { unlocked: true, declared: true }); assert.equal(r.status, 200); assert.equal(r.body.unlocked, true); assert.equal(r.body.declared, true);
     r = await t.call('app-a', undefined, 'POST', { overrides: { freeFindsPerMonth: 25, findsPerDay: 100 } }); assert.equal(r.body.quotas.freeFindsPerMonth, 25); assert.equal(r.body.unlocked, true, 'overrides alone leave the unlock as it was');
     r = await t.call('app-a', undefined, 'POST', { unlocked: false }); assert.equal(r.body.unlocked, false); assert.equal(r.body.quotas.freeFindsPerMonth, 25, 'unlock alone leaves the overrides');
     r = await t.call('app-a', undefined, 'POST', { overrides: {} }); assert.equal(r.body.quotas.freeFindsPerMonth, 10, '{} clears the overrides');
@@ -31,6 +31,7 @@ test('GET describes a locked project; POST unlocks it (what the backend does for
 test('validation: types, unknown quotas, out-of-range numbers, empty body, oversize body, wrong method, unknown app', async () => {
     const t = mk();
     assert.deepEqual((await t.call('app-a', undefined, 'POST', { unlocked: 'yes' })).body, { error: 'invalid_unlocked' });
+    assert.deepEqual((await t.call('app-a', undefined, 'POST', { declared: 1 })).body, { error: 'invalid_declared' });
     const bad = await t.call('app-a', undefined, 'POST', { overrides: { nope: 1, findsPerDay: -1 } }); assert.equal(bad.status, 400); assert.equal(bad.body.error, 'invalid_quotas'); assert.equal(bad.body.problems.length, 2);
     assert.deepEqual((await t.call('app-a', undefined, 'POST', {})).body, { error: 'nothing_to_set' });
     assert.equal((await t.call('app-a', undefined, 'POST', 'TOOBIG')).status, 413);

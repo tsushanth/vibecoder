@@ -1,6 +1,7 @@
 // Admin handlers for vibe.verify, called by proxy-app/admin.js after the admin bearer token has been checked.
 //   GET  /admin/apps/:app/verify                 -> settings, resolved quotas, this month's counters, which providers are configured
-//   POST /admin/apps/:app/verify                 -> { unlocked?: boolean, overrides?: {quota: integer} }  (the backend sets unlocked once the creator is verified)
+//   POST /admin/apps/:app/verify                 -> { declared?: boolean, unlocked?: boolean, overrides?: {quota: integer} }  (the backend sets declared when the
+//                                                   deployed app uses vibe.verify and unlocked when its creator is also verified)
 //   GET  /admin/apps/:app/verify/ledger?days=N   -> metering rollup by kind and outcome (numbers only)
 //   POST /admin/apps/:app/verify/suppress        -> { address, reason? } add an address to the platform-wide suppression list
 // { appId, name, method, query, readBody } in, { status, body } out. Never returns an address, a hash or a key.
@@ -18,16 +19,17 @@ export function createVerifyAdmin({ svc, store, appStore, now = () => Date.now()
             if (method !== 'POST') return json(405, { error: 'method_not_allowed' });
             const body = await readBody(VERIFY_BODY_LIMIT);
             if (body.error) return json(body.error, { error: body.error === 413 ? 'request_too_large' : 'bad_json' });
-            const { unlocked, overrides } = body.value;
+            const { unlocked, declared, overrides } = body.value;
             if (unlocked !== undefined && typeof unlocked !== 'boolean') return json(400, { error: 'invalid_unlocked' });
+            if (declared !== undefined && typeof declared !== 'boolean') return json(400, { error: 'invalid_declared' });
             let ov;
             if (overrides !== undefined) {
                 const v = validateQuotaOverrides(overrides);
                 if (!v.ok) return json(400, { error: 'invalid_quotas', problems: v.errors });
                 ov = v.overrides;
             }
-            if (unlocked === undefined && ov === undefined) return json(400, { error: 'nothing_to_set' });
-            if (!(await store.setSettings(appId, { unlocked, overrides: ov }))) return json(404, { error: 'unknown_app' });
+            if (unlocked === undefined && declared === undefined && ov === undefined) return json(400, { error: 'nothing_to_set' });
+            if (!(await store.setSettings(appId, { unlocked, declared, overrides: ov }))) return json(404, { error: 'unknown_app' });
             return json(200, await svc.describe(appId));
         }
         if (name === 'ledger') {

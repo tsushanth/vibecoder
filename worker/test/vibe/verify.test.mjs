@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { vibeProblems, VIBE_RULES, VIBE_VERIFY_RULES, withVibeRules, usesVibe, usesBackendSdk } from '../../lib/vibe.js';
-import { verifyProblems, VERIFY_ON_REASON } from '../../lib/verifycheck.js';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { vibeProblems, VIBE_RULES, VIBE_VERIFY_RULES, withVibeRules, usesVibe, usesBackendSdk, injectSdk, loadVibeSdk, loadVibeVerifySdk } from '../../lib/vibe.js';
+import { verifyProblems } from '../../lib/verifycheck.js';
 import { staticChecks } from '../../lib/checks.js';
 import { installFake, FAKE_SCRIPT } from '../../lib/vibeFake.js';
 import { filesForRun } from '../../lib/browsercheck.js';
@@ -9,38 +12,73 @@ import { filesForRun } from '../../lib/browsercheck.js';
 const page = (js, head = '<script src="vibe.js"></script>') => `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width">${head}</head><body><!--${'x'.repeat(250)}--><button onclick="go()">Go</button><script>${js}</script></body></html>`;
 const AUTH = 'vibe.auth.ready.then(function(){ return vibe.auth.user(); });';
 const CATCH = '.catch(function (e) { show(e.status); })';
-const EMAIL = `vibe.verify.email(addr)${'.then(function (r) { show(r.verdict); })'}${CATCH};`;
-const FIND = `vibe.verify.find({ business: name, country: "NZ" })${'.then(function (r) { show(r.address); })'}${CATCH};`;
+const EMAIL = `vibe.verify.email(addr)${'.then(function (r) { if (r.verdict === "unknown") { ok(); } show(r.verdict); })'}${CATCH};`;
+const FIND = `vibe.verify.find({ business: name, country: "NZ" })${'.then(function (r) { if (r.verdict === "unknown") { ok(); } show(r.address); })'}${CATCH};`;
 const app = (js) => ({ 'index.html': page(js) });
 const ON = { enabled: true, verify: true };
-const one = (files, re) => { const p = vibeProblems(files, ON); assert.equal(p.length, 1, p.join(' | ')); assert.match(p[0], re); return p[0]; };
+// the "unknown" branch requirement has its own test; the others judge one problem at a time
+const one = (files, re) => { const p = vibeProblems(files, ON).filter((m) => /never handles the verdict/.test(re.source) || !/never handles the verdict/.test(m)); assert.equal(p.length, 1, p.join(' | ')); assert.match(p[0], re); return p[0]; };
 
-test('FLAG OFF (the default): the rules are unchanged byte for byte and an app that calls vibe.verify is told to remove it', () => {
-    assert.equal(withVibeRules('R', true), `R\n${VIBE_RULES}`);
-    assert.equal(withVibeRules('R', true, { verify: false }), `R\n${VIBE_RULES}`);
+const MAIN_VIBE_JS = (() => { try { return execFileSync('git', ['show', 'origin/main:worker/lib/vibe.js'], { cwd: fileURLToPath(new URL('../../../', import.meta.url)), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 10_000_000 }); } catch { return null; } })();
+const mainRules = () => { const m = /export const VIBE_RULES = `([\s\S]*?)\n`;\n/.exec(MAIN_VIBE_JS); return new Function(`return \`${m[1]}\n\``)(); };
+
+test('FLAG OFF (the default): the rules are byte-identical to the ones on main (compared with main\'s own file, not this branch\'s text)', (t) => {
+    if (!MAIN_VIBE_JS) return t.skip('origin/main is not available in this checkout');
+    assert.equal(VIBE_RULES, mainRules());
+    assert.equal(withVibeRules('R', true), `R\n${mainRules()}`);
+    assert.equal(withVibeRules('R', true, { verify: false }), `R\n${mainRules()}`);
     assert.equal(withVibeRules('R', false, { verify: true }), 'R', 'verify rules never appear without the proxy');
-    assert.equal(VIBE_RULES.includes('vibe.verify'), false, 'the main rules do not mention verify');
-    assert.deepEqual(vibeProblems(app(`${EMAIL}`), { enabled: true }), [VERIFY_ON_REASON]);
-    assert.deepEqual(vibeProblems(app(`${EMAIL}`), { enabled: true, verify: false }), [VERIFY_ON_REASON]);
-    assert.match(vibeProblems(app(`${EMAIL}`), { enabled: false })[0], /not available here/);                 // proxy off: the existing message wins
-    assert.deepEqual(vibeProblems(app('var x = 1;'), { enabled: true }), []);                                // apps that do not use it are untouched
-    assert.equal(staticChecks(app(`${EMAIL}`), { vibe: true }).ok, false);
+    assert.equal(VIBE_RULES.includes('vibe.verify'), false);
+});
+
+test('S-8 FLAG OFF: an app that merely contains the text "vibe.verify" is judged exactly like one without it (no new problem, no SDK injected for it)', () => {
+    const plainApp = app('var note = "docs";');
+    const textApp = app('var note = "docs about vibe.verify.email(addr)";');
+    assert.deepEqual(vibeProblems(textApp, { enabled: true }), vibeProblems(plainApp, { enabled: true }));
+    assert.deepEqual(vibeProblems(textApp, { enabled: true, verify: false }), []);
+    assert.equal(staticChecks(textApp, { vibe: true }).ok, staticChecks(plainApp, { vibe: true }).ok);
+    assert.equal(usesVibe(textApp), false); assert.equal(usesBackendSdk(textApp), false);
+    // an app that really calls it with the flag off is not flagged either (same as today: the flag decides what the generator is taught)
+    assert.deepEqual(vibeProblems(app(EMAIL), { enabled: true }), []);
+});
+
+test('M-4 FLAG OFF: every new build ships exactly the plain vibe.js, whatever the app contains', () => {
+    const sdk = loadVibeSdk();
+    for (const html of [app('vibe.ai.ask("x")'), app(EMAIL), app('var s = "vibe.verify";'), app(`${AUTH}${FIND}`)]) {
+        const out = injectSdk(html, { sdk, enabled: true });
+        if (out['vibe.js'] !== undefined) assert.equal(out['vibe.js'], sdk, 'byte-identical to the plain SDK');
+        const withNullVerify = injectSdk(html, { sdk, enabled: true, verifySdk: null });
+        assert.deepEqual(withNullVerify, out);
+    }
+    assert.equal(injectSdk(app(EMAIL), { sdk, enabled: true })['vibe.js'], undefined, 'an app that only uses vibe.verify gets no SDK at all while the flag is off');
+});
+
+test('M-4 FLAG ON: the verify client is appended to vibe.js only for apps that use vibe.verify; every other app still gets the plain vibe.js', () => {
+    const sdk = loadVibeSdk(); const verifySdk = loadVibeVerifySdk();
+    assert.ok(verifySdk && verifySdk.includes('vibe.verify') === false || verifySdk.includes('v.verify = {'));
+    assert.equal(injectSdk(app('vibe.ai.ask("x")'), { sdk, enabled: true, verifySdk })['vibe.js'], sdk);
+    assert.equal(injectSdk(app('var s = "vibe.verify";'), { sdk, enabled: true, verifySdk })['vibe.js'], `${sdk}\n${verifySdk}`, 'text counts as use once the flag is on');
+    assert.equal(injectSdk(app(EMAIL), { sdk, enabled: true, verifySdk })['vibe.js'], `${sdk}\n${verifySdk}`);
+    assert.equal(injectSdk(app(`vibe.ai.ask("x");${EMAIL}`), { sdk, enabled: true, verifySdk })['vibe.js'], `${sdk}\n${verifySdk}`);
+    assert.equal(injectSdk(app(EMAIL), { sdk, enabled: false, verifySdk })['vibe.js'], undefined, 'never without the proxy');
+    assert.equal(injectSdk({ 'index.html': page(EMAIL), 'vibe.js': 'model written' }, { sdk, enabled: true, verifySdk })['vibe.js'], `${sdk}\n${verifySdk}`, 'a model-written vibe.js is replaced');
 });
 
 test('FLAG ON: the rules carry the verify section with the abuse limits spelled out', () => {
     const r = withVibeRules('R', true, { verify: true });
     assert.ok(r.startsWith(`R\n${VIBE_RULES}`) && r.endsWith(VIBE_VERIFY_RULES));
-    for (const must of ['vibe.verify.email(address)', 'vibe.verify.find({ business, country, website })', '"ok"', '"risky"', '"invalid"', '"unknown"', 'NEVER returns a person', 'never guesses', 'One business at a time', 'Never call find in a loop', 'no bulk call', 'creator_not_verified', 'verify_monthly_quota', 'find_monthly_quota', 'vibe.auth', 'always let the person continue'.replace('always', 'ALWAYS')]) assert.ok(VIBE_VERIFY_RULES.includes(must), must);
+    for (const must of ['vibe.verify.email(address)', 'vibe.verify.find({ business, country, website })', '"ok"', '"risky"', '"invalid"', '"unknown"', 'NEVER returns a person', 'never guesses', 'One business at a time', 'Never call find in a loop', 'no bulk call', 'creator_not_verified', 'verify_monthly_quota', 'find_monthly_quota', 'vibe.auth', 'ALWAYS let the person continue', 'RESOLVE', 'creator_not_verified']) assert.ok(VIBE_VERIFY_RULES.includes(must), must);
     assert.equal(/\$|price|charge|paid|upgrade/i.test(VIBE_VERIFY_RULES), false, 'no pricing or charging language');
     assert.equal(/vendor|millionverifier|exa\b/i.test(VIBE_VERIFY_RULES), false, 'no provider names in what apps are taught');
 });
 
 test('FLAG ON: correct usage passes, and staticChecks agrees', () => {
+    assert.deepEqual(vibeProblems(app(`${EMAIL}`), { enabled: true, verify: true }), []);
     assert.deepEqual(vibeProblems(app(`${EMAIL}`), ON), []);
     assert.deepEqual(vibeProblems(app(`${AUTH}${FIND}`), ON), []);
     assert.deepEqual(vibeProblems(app(`${AUTH}${FIND}${EMAIL}vibe.verify.report({ address: a, outcome: "bounced" })${CATCH};`), ON), []);
     assert.equal(staticChecks(app(`${AUTH}${FIND}`), { vibe: true, verify: true }).ok, true);
-    assert.equal(usesVibe(app(EMAIL)), true); assert.equal(usesBackendSdk(app(EMAIL)), true);
+    assert.equal(usesVibe(app(EMAIL), { verify: true }), true); assert.equal(usesBackendSdk(app(EMAIL), { verify: true }), true);
 });
 
 test('only email, find and report exist: bulk, list, export and per-person calls are problems', () => {
@@ -58,8 +96,8 @@ test('find: general business addresses only: any key besides business, country, 
     }
     one(app(`${AUTH}vibe.verify.find({ country: "NZ" })${CATCH}`), /needs business/);
     one(app(`${AUTH}vibe.verify.find({ business: b })${CATCH}`), /needs country/);
-    assert.deepEqual(vibeProblems(app(`${AUTH}vibe.verify.find({ "business": b, 'country': c, website: w })${CATCH}`), ON), []);
-    assert.deepEqual(vibeProblems(app(`${AUTH}vibe.verify.find(opts)${CATCH}`), ON), [], 'a non-literal argument cannot be judged');
+    assert.deepEqual(vibeProblems(app(`${AUTH}vibe.verify.find({ "business": b, 'country': c, website: w })${CATCH};var u="unknown";`), ON), []);
+    assert.deepEqual(vibeProblems(app(`${AUTH}vibe.verify.find(opts)${CATCH};var u="unknown";`), ON), [], 'a non-literal argument cannot be judged');
 });
 
 test('find needs vibe.auth (a signed-in person); email does not', () => {
@@ -72,15 +110,17 @@ test('report takes only address and outcome', () => {
     one(app(`vibe.verify.report({ address: a, outcome: "bounced", reason: "x" })${CATCH}`), /only address and outcome/);
 });
 
-test('an app that never handles errors is a problem (a 429 or 403 must not break it)', () => {
-    one(app(`${AUTH}vibe.verify.find({ business: b, country: c }).then(show);`), /never handles errors/);
-    assert.deepEqual(vibeProblems(app(`${AUTH}try { await vibe.verify.email(a); } catch (e) { show(e.status); }`), ON), []);
+test('an app that never handles errors is a problem (a 429 must not break it), and so is one that never handles the verdict "unknown"', () => {
+    const msg = (js) => vibeProblems(app(js), ON);
+    assert.match(msg(`${AUTH}vibe.verify.find({ business: b, country: c }).then(function (r) { if (r.verdict === "unknown") { ok(); } });`).join('|'), /never handles errors/);
+    assert.match(msg(`${AUTH}vibe.verify.find({ business: b, country: c }).then(show)${CATCH};`).join('|'), /never handles the verdict "unknown"/);
+    assert.deepEqual(msg(`${AUTH}try { var r = await vibe.verify.email(a); if (r.verdict === 'unknown') { ok(); } } catch (e) { show(e.status); }`), []);
+    assert.equal(msg(`vibe.verify.email(a)`).length, 2, 'both problems are reported');
 });
 
-test('verifyProblems on its own, with no verify usage, is empty whatever the flag', () => {
-    assert.deepEqual(verifyProblems(app('vibe.ai.ask("x")'), { verify: true }), []);
-    assert.deepEqual(verifyProblems(app('vibe.ai.ask("x")'), { verify: false }), []);
-    assert.deepEqual(verifyProblems({}, {}), []);
+test('verifyProblems on its own, with no verify usage, is empty', () => {
+    assert.deepEqual(verifyProblems(app('vibe.ai.ask("x")')), []);
+    assert.deepEqual(verifyProblems({}), []);
 });
 
 // ---- the headless-check fake
@@ -107,6 +147,7 @@ test('fake verify: canned verdicts for both branches, find needs sign-in, same i
 
 test('the browser check installs the fake for apps that only use vibe.verify', () => {
     const w = {}; new Function('window', FAKE_SCRIPT)(w); assert.equal(typeof w.vibe.verify.email, 'function');
-    const out = filesForRun({ 'index.html': '<script src="vibe.js"></script>vibe.verify.email("a@example.test")' }, { vibe: true, sdk: '/*sdk*/' });
-    assert.equal(out['vibe.js'], '/*sdk*/' + FAKE_SCRIPT);
+    const out = filesForRun({ 'index.html': '<script src="vibe.js"></script>vibe.verify.email("a@example.test")' }, { vibe: true, verify: true, sdk: '/*sdk*/', verifySdk: '/*verify*/' });
+    assert.equal(out['vibe.js'], '/*sdk*/\n/*verify*/' + FAKE_SCRIPT);
+    assert.equal(filesForRun({ 'index.html': '<script src="vibe.js"></script>vibe.verify.email("a@example.test")' }, { vibe: true, sdk: '/*sdk*/' })['vibe.js'], undefined, 'flag off: nothing is injected');
 });

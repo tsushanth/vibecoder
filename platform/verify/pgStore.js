@@ -2,19 +2,19 @@
 // No address, business name, IP address or page text is ever stored: addresses appear only as a keyed hash (address.js).
 export function createVerifyStore({ pool }) {
     return {
-        /** { unlocked, overrides } or null when the project has no row yet (that means locked). */
+        /** { declared, unlocked, overrides } or null when the project has no row yet (that means locked). */
         async getSettings(appId) {
-            const r = await pool.query('select unlocked, overrides from platform.verify_app_settings where app_id = $1', [appId]);
-            return r.rows[0] ? { unlocked: r.rows[0].unlocked === true, overrides: r.rows[0].overrides && typeof r.rows[0].overrides === 'object' ? r.rows[0].overrides : {} } : null;
+            const r = await pool.query('select declared, unlocked, overrides from platform.verify_app_settings where app_id = $1', [appId]);
+            return r.rows[0] ? { declared: r.rows[0].declared === true, unlocked: r.rows[0].unlocked === true, overrides: r.rows[0].overrides && typeof r.rows[0].overrides === 'object' ? r.rows[0].overrides : {} } : null;
         },
         /** Upserts; false when the app does not exist. Only the fields given are changed. */
-        async setSettings(appId, { unlocked, overrides }) {
+        async setSettings(appId, { unlocked, declared, overrides }) {
             const r = await pool.query(
-                `insert into platform.verify_app_settings (app_id, unlocked, overrides)
-                 select app_id, coalesce($2::boolean, false), coalesce($3::jsonb, '{}'::jsonb) from platform.apps where app_id = $1
-                 on conflict (app_id) do update set unlocked = coalesce($2::boolean, platform.verify_app_settings.unlocked), overrides = coalesce($3::jsonb, platform.verify_app_settings.overrides), updated_at = now()
+                `insert into platform.verify_app_settings (app_id, declared, unlocked, overrides)
+                 select app_id, coalesce($4::boolean, false), coalesce($2::boolean, false), coalesce($3::jsonb, '{}'::jsonb) from platform.apps where app_id = $1
+                 on conflict (app_id) do update set unlocked = coalesce($2::boolean, platform.verify_app_settings.unlocked), declared = coalesce($4::boolean, platform.verify_app_settings.declared), overrides = coalesce($3::jsonb, platform.verify_app_settings.overrides), updated_at = now()
                  returning app_id`,
-                [appId, typeof unlocked === 'boolean' ? unlocked : null, overrides && typeof overrides === 'object' ? JSON.stringify(overrides) : null],
+                [appId, typeof unlocked === 'boolean' ? unlocked : null, overrides && typeof overrides === 'object' ? JSON.stringify(overrides) : null, typeof declared === 'boolean' ? declared : null],
             );
             return r.rowCount > 0;
         },
@@ -31,6 +31,22 @@ export function createVerifyStore({ pool }) {
         async suppress({ addressHash, reason, appId }) {
             if (!addressHash) return;
             await pool.query('insert into platform.verify_suppressions (address_hash, reason, source_app_id) values ($1, $2, $3) on conflict (address_hash) do nothing', [addressHash, reason, appId ?? null]);
+        },
+        /** An address one project reported: it changes that project's answers only. */
+        async suppressForApp({ appId, addressHash, reason }) {
+            if (!addressHash) return;
+            await pool.query('insert into platform.verify_app_suppressions (app_id, address_hash, reason) values ($1, $2, $3) on conflict (app_id, address_hash) do nothing', [appId, addressHash, reason]);
+        },
+        async isSuppressedForApp({ appId, addressHash }) {
+            if (!addressHash) return false;
+            return (await pool.query('select 1 from platform.verify_app_suppressions where app_id = $1 and address_hash = $2', [appId, addressHash])).rowCount > 0;
+        },
+        /** Retention: address hashes leave the ledger after 90 days (the counts stay), project suppressions expire after 180. Returns the row counts. */
+        async purge({ today }) {
+            const ledgerCut = new Date(Date.parse(`${today}T00:00:00Z`) - 90 * 86_400_000).toISOString().slice(0, 10);
+            const a = await pool.query('update platform.verify_ledger set address_hash = null where address_hash is not null and day < $1', [ledgerCut]);
+            const b = await pool.query("delete from platform.verify_app_suppressions where created_at < $1::date - interval '180 days'", [today]);
+            return { ledgerHashesCleared: a.rowCount, projectSuppressionsDeleted: b.rowCount };
         },
         async hasLedger({ appId, addressHash, sinceDay }) {
             if (!addressHash) return false;
