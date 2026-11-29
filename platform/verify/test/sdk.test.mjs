@@ -28,10 +28,19 @@ const plain = (o) => JSON.parse(JSON.stringify(o));
 test('M-4: vibe.js is byte-identical to the one on main, and so is the worker copy (the verify client is a separate asset)', (t) => {
     let main;
     try { main = execFileSync('git', ['show', 'origin/main:platform/sdk/vibe.js'], { cwd: fileURLToPath(new URL('../../../', import.meta.url)), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 10_000_000 }); } catch { return t.skip('origin/main is not available in this checkout'); }
-    // the optional vibe.pay.confirm and vibe.auth code blocks (other features, each cut out by its worker flag) are not part of this comparison
-    assert.equal(withSdkFlags(VIBE, {}), main, 'platform/sdk/vibe.js must not change with this feature');
-    assert.equal(withSdkFlags(read('../../../worker/assets/vibe.js'), {}), main);
-    assert.equal(/verify/i.test(withSdkFlags(VIBE, {})), false, 'vibe.js does not even mention verify');
+    // The optional vibe.pay.confirm and vibe.auth code blocks (other features, each cut out by its worker flag) are not part of this comparison.
+    // They are cut out of BOTH sides: before those blocks reached main only this checkout carries them, afterwards main carries them too.
+    const base = withSdkFlags(main, {});
+    assert.equal(withSdkFlags(VIBE, {}), base, 'platform/sdk/vibe.js must not change with this feature');
+    assert.equal(withSdkFlags(read('../../../worker/assets/vibe.js'), {}), base);
+    assert.equal(/verify/i.test(base), false, 'vibe.js does not even mention verify');
+    // The optional blocks are no way into the verify client: none of them mentions vibe.verify, and nothing outside them does either.
+    const BLOCK = /\/\* BEGIN (vibe\.pay\.confirm|vibe\.auth\.code) \*\/[\s\S]*?\/\* END \1 \*\//g;
+    for (const sdk of [VIBE, main, read('../../../worker/assets/vibe.js')]) {
+        for (const m of sdk.matchAll(BLOCK)) assert.equal(/vibe\.verify/.test(m[0]), false, `the ${m[1]} block must not mention vibe.verify`);
+        assert.equal(/vibe\.verify/.test(sdk.replace(BLOCK, '')), false);
+    }
+    assert.equal([...VIBE.matchAll(BLOCK)].length, 2, 'the two optional blocks are present in this checkout');
 });
 
 test('the asset is plain ES5, has a byte-identical worker copy, and adds exactly email, find and report to a loaded vibe.js (no bulk, list or export)', () => {
