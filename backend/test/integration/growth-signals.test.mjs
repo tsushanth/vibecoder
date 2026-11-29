@@ -190,13 +190,31 @@ test('generate (caller who did not prove the id, as in report mode): nothing is 
 });
 
 test('generate for the Telegram bot: the internal signature counts as proof', async () => {
-    const { signInternalAuth, INTERNAL_AUTH_HEADER } = await import('../../lib/internalAuth.js');
+    const { signInternalAuth, INTERNAL_AUTH_HEADER, internalKey } = await import('../../lib/internalAuth.js');
     usersRow = { locale: null, country: null, is_internal: false };
     worker = READY;
-    await build('tg_77', { 'x-app-locale': 'es', [INTERNAL_AUTH_HEADER]: signInternalAuth(process.env.WORKER_SECRET, 'tg_77') }, { source: 'telegram' });
+    await build('tg_77', { 'x-app-locale': 'es', [INTERNAL_AUTH_HEADER]: signInternalAuth(internalKey(), 'tg_77') }, { source: 'telegram' });
     await until(() => of('first_project').length);
     assert.equal(of('first_project').length, 1);
     assert.ok(userWrites.some((w) => w.locale === 'es'));
+});
+
+test('save: only the caller who proved the id (their own token) writes onto that person; a body id alone does not', async () => {
+    usersRow = { locale: null, country: null, is_internal: false };
+    worker = READY;
+    const save = (creatorId, headers) => call('POST', '/api/projects/save', { title: 'Tienda', bundle: 'QUJD', creatorId, initialPrompt: PROMPT }, { 'accept-language': 'ru-RU', ...headers });
+    // no proof: the id is only named in the body
+    assert.equal((await save('victim-1', {})).status, 200);
+    await new Promise((x) => setTimeout(x, 150));
+    assert.deepEqual(userWrites.filter((w) => 'locale' in w), [], 'save: an unproved body id gets nothing written onto that person');
+    // someone else's token is not proof either
+    await save('victim-1', bearer('someone-else'));
+    await new Promise((x) => setTimeout(x, 150));
+    assert.deepEqual(userWrites.filter((w) => 'locale' in w), []);
+    // the caller's own token is
+    assert.equal((await save(USER, bearer(USER))).status, 200);
+    await until(() => userWrites.some((w) => 'locale' in w));
+    assert.ok(userWrites.some((w) => w.locale === 'ru-RU'), 'save: a proved caller gets their locale recorded');
 });
 
 test('milestones come at READY: no earlier ready build -> first; one earlier -> second; a build that failed earns none', async () => {

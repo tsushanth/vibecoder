@@ -6,6 +6,8 @@ pattern is needed. The data these read is described in `docs/analytics.md` ("Gro
 
 **Do not read these views until the two backfills have run** (the internal-account backfill and `node backend/scripts/backfill-prompt-lang.mjs --apply`; see "Operating the data"). Before that, internal accounts are still counted and every older project is `unknown` by prompt language.
 
+**Order.** `20261128000200_vibebuild_spend_budget.sql` (cost guard) < `20261128000300_growth_signals.sql` < `20261128000400_growth_views.sql`. Apply 300 before the backend deploys; apply 400 only after the internal-account preview (`backend/supabase/backfill/20261128_growth_internal_preview.sql`) has been read, the backfills have run and `select version()` shows 15 or newer. The backend runs in report mode (cost guard and identity) from the first deploy.
+
 **Requires PostgreSQL 15 or newer** (the views are `security_invoker`). Check before applying `20261128000400_growth_views.sql`:
 
 ```sql

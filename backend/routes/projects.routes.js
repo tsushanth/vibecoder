@@ -27,7 +27,6 @@ import { filterBrowseProjects } from '../services/browseFilter.js';
 import { reportFailure } from '../lib/failureReporter.js';
 import { markProjectFailed, FAIL_CLASS, _deps as failureDeps } from '../lib/buildFailure.js';
 import { appEvents, buildEvents, growth, sourceFromRequest, channelFromRequest } from '../lib/appEventsInstance.js';
-import { isTrustedActor } from '../lib/growth.js';
 import { promptLengthBucket } from '../lib/appEvents.js';
 import { buildFailureRate } from '../lib/buildFailureRateInstance.js';
 import { recordLlm } from '../lib/llmUsageInstance.js';
@@ -58,7 +57,7 @@ costGuard.setDecisionSink(decisionSink(appEvents));
 // Sends the refusal itself and returns { denied: true } when the request must stop; otherwise { denied: false, release } where
 // release() gives the booking and the person's slot back (call it ONLY when the work was rejected before it started).
 // `userId` must be an id the caller has proved (or null).
-async function denyCost(req, res, kind, _bodyUserId, { hold } = {}) {
+async function denyCost(req, res, kind, bodyUserId, { hold } = {}) {
     // The windows are keyed ONLY on an id the caller has proved (the token's own user, answered from the short sign-in cache after the
     // identity check); a body value never names a window, so nobody can burn or escape another person's. Not proved = the address.
     const who = /^Bearer\s+\S/i.test(String(req.headers.authorization || '')) ? await lookupUser(req) : { state: 'none' };
@@ -70,7 +69,9 @@ async function denyCost(req, res, kind, _bodyUserId, { hold } = {}) {
     if (!userPhase.ok) { sendRefusal(res, userPhase, { refuse }); return { denied: true }; }
     const spend = await costGuard.book(kind, { established, req });
     if (!spend.ok) { userPhase.release(); sendRefusal(res, spend, { refuse }); return { denied: true }; }
-    return { denied: false, attach: (projectId) => spend.attach(projectId), release: async () => { userPhase.release(); await spend.release(); } };
+    // `proved`: the caller proved they ARE `bodyUserId` (their own token, or our internal signature). Growth writes use this, never the bare body id.
+    const proved = Boolean(bodyUserId) && ((provedId !== null && provedId === bodyUserId) || isInternalRequest(req, bodyUserId));
+    return { denied: false, proved, attach: (projectId) => spend.attach(projectId), release: async () => { userPhase.release(); await spend.release(); } };
 }
 
 // Short cache of the bundle fetched from GitHub for GET /:id, keyed by repo AND the project's updated_at (a tweak or revert changes it,
@@ -710,7 +711,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         const captured = await captureChatSecrets({ text: prompt, appId: newProjectId, proxyAdmin: req.app.locals.proxyAdmin });
         prompt = captured.text;
         const gctx = growth.requestContext(req, prompt); // locale, coarse country, prompt language and script: no prompt text is kept
-        const proved = isTrustedActor(req, userId); // did the caller prove this id (token or internal signature)? growth writes and milestones need it
+        const proved = who.proved; // the caller proved this id (their token, or our internal signature): growth writes and milestones need it
 
         console.log(`[generate] User ${userId}: "${prompt.substring(0, 80)}"${referenceImage ? ' (with reference image)' : ''}`);
 
@@ -1045,7 +1046,8 @@ router.post('/save', async (req, res) => {
         if (!gate.ok) return sendRefusal(res, gate, { refuse });
         if (generateAuthMode() === 'enforce') { if (await denyUnlessCostActor(req, res, creatorId, {}, 'save')) return; }
         else noteStrictIdentity(req, creatorId, 'save');
-        if ((await denyCost(req, res, 'save', null, { hold: gate })).denied) return;
+        const saveCost = await denyCost(req, res, 'save', creatorId, { hold: gate });
+        if (saveCost.denied) return;
 
         // A client that explicitly asks for a private project still goes through the plan check (free while VIBEBUILD_ALL_FREE is on).
         if (req.body.isPublic === false) {
@@ -1137,7 +1139,7 @@ router.post('/save', async (req, res) => {
 
         console.log(`[save] Project saved: ${projectId} "${safeTitle}" (${bundleSizeKB}KB) repo=${githubRepo}`);
         noteProjectCreated(creatorId, projectId); // outreach metrics: first project, fire and forget, off by default
-        growth.recordProject({ projectId, userId: creatorId, ctx: growth.requestContext(req, initialPrompt), origin: 'save', trusted: isTrustedActor(req, creatorId) });
+        growth.recordProject({ projectId, userId: creatorId, ctx: growth.requestContext(req, initialPrompt), origin: 'save', trusted: saveCost.proved });
 
         refreshBrowseCache();
 
@@ -1224,14 +1226,14 @@ router.post('/:id/retry', watchBuild('retry'), async (req, res) => {
         if (project.creator_id !== userId) return res.status(403).json({ error: 'Forbidden' });
         if (project.status !== 'failed') return res.status(400).json({ error: 'Project is not in failed state' });
         if (!project.initial_prompt) return res.status(400).json({ error: 'No prompt to retry' });
-        const cost = await denyCost(req, res, 'retry', null, { hold: gate });
+        const cost = await denyCost(req, res, 'retry', userId, { hold: gate });
         if (cost.denied) return;
         await cost.attach(id);
 
         // Reset to building
         await supabase.from('projects').update({ status: 'building' }).eq('id', id);
         progressStart(id);
-        buildEvents.buildStarted({ projectId: id, userId, source: sourceFromRequest(req), prompt: project.initial_prompt, kind: 'retry', ctx: growth.requestContext(req, project.initial_prompt), trusted: isTrustedActor(req, userId) });
+        buildEvents.buildStarted({ projectId: id, userId, source: sourceFromRequest(req), prompt: project.initial_prompt, kind: 'retry', ctx: growth.requestContext(req, project.initial_prompt), trusted: cost.proved });
 
         // Fire-and-forget dispatch to worker — worker result updates this same project
         res.json({ success: true, projectId: id });
@@ -2650,7 +2652,8 @@ router.post('/:id/fork', watchBuild('fork'), async (req, res) => {
         }
 
         // Forking writes a stored bundle and a GitHub repo through the build server: per-address and per-person windows, the pause.
-        if ((await denyCost(req, res, 'fork', null, { hold: gate })).denied) return;
+        const forkCost = await denyCost(req, res, 'fork', userId, { hold: gate });
+        if (forkCost.denied) return;
 
         // 3. Check subscription usage limit for forks (forks are allowed for all tiers)
         const limitCheck = await checkUsageLimit(userId, ACTION_TYPES.fork);
@@ -2694,7 +2697,7 @@ router.post('/:id/fork', watchBuild('fork'), async (req, res) => {
             throw insertError;
         }
 
-        growth.recordProject({ projectId: forkId, userId, ctx: growth.requestContext(req, original.initial_prompt), origin: 'fork', trusted: isTrustedActor(req, userId) });
+        growth.recordProject({ projectId: forkId, userId, ctx: growth.requestContext(req, original.initial_prompt), origin: 'fork', trusted: forkCost.proved });
 
         // 6. Increment fork count on original
         await supabase

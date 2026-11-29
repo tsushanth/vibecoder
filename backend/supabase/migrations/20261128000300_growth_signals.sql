@@ -1,6 +1,7 @@
 -- Growth signals: where people come from (device locale, coarse country), what language they write their prompts in, and which
 -- accounts are ours. Additive and idempotent; no table rewrite (every new column is nullable or a constant default), no backfill here.
--- Needs public.app_events (20261110000000_app_events.sql).
+-- Needs public.app_events (20261110000000_app_events.sql). Numbered after 20261128000200_vibebuild_spend_budget.sql (the cost guard's
+-- budget tables): the two share no objects and apply in either order, the numbers only fix the order the files run in.
 -- The Replitor project is shared with SimplyApply: only VibeBuild tables are touched.
 -- Rollback: backend/supabase/rollback/20261128000300_growth_signals.down.sql
 --

@@ -1,7 +1,7 @@
 -- Growth views: funnel, build success, activation and retention by country, locale and prompt language. EVERY view leaves out
 -- internal accounts (users.is_internal), so none of them needs the email patterns the older queries use. Read-only, additive,
 -- re-runnable (create or replace; a later change that drops or retypes a column needs `drop view` first, create or replace cannot).
--- Every view is `security_invoker`, so it runs with the caller's rights, and the browser roles have no grant on any of them. Needs 20261128000300_growth_signals.sql first. Run them as the service role / in the SQL editor.
+-- Every view is `security_invoker`, so it runs with the caller's rights, and the browser roles have no grant on any of them. Needs 20261128000300_growth_signals.sql first, and PostgreSQL 15+ (this file stops with a message on older servers). Apply it only after the internal-account preview (backend/supabase/backfill/20261128_growth_internal_preview.sql) has been read and the backfill run. Run them as the service role / in the SQL editor.
 -- Rollback: backend/supabase/rollback/20261128000400_growth_views.down.sql
 -- Query examples and how to read each view: docs/growth/README.md
 --

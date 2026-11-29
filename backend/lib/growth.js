@@ -16,8 +16,6 @@
 import { clientContext } from './clientContext.js';
 import { promptTags } from './promptLanguage.js';
 import { isMissingColumnError } from './signupSource.js';
-import { verifiedUserId } from './verifiedUser.js';
-import { checkInternalAuth } from './internalAuth.js';
 import { withTimeout } from './withTimeout.js';
 import { pickContext, BURST_MS } from './growthProps.js';
 
@@ -25,18 +23,6 @@ export { withTimeout, pickContext, BURST_MS };
 
 /** Where a project row came from (projects.growth_origin). Rows made before the marker existed are null and count as generated. */
 export const ORIGINS = Object.freeze(['generate', 'save', 'fork']);
-
-/**
- * True when the caller proved they are `userId`: a valid access token for that id, or our own internal signature (the Telegram
- * and SMS bots). Anything else, including an anonymous request that merely names an id, is not trusted.
- */
-export async function isTrustedActor(req, userId, { verify = verifiedUserId, internal = checkInternalAuth } = {}) {
-    try {
-        if (typeof userId !== 'string' || !userId) return false;
-        if (internal(req, userId) === 'valid') return true;
-        return (await verify(req)) === userId;
-    } catch { return false; }
-}
 
 /**
  * @param {{ getClient: () => any, emit?: Function, matcher: { isInternal: Function }, env?: object, now?: () => number,
@@ -145,7 +131,7 @@ export function createGrowth({ getClient, emit = () => {}, matcher, env = proces
     /**
      * A project row was just created: copy the request's context onto it and mark where it came from (`origin`: 'generate', 'save'
      * or 'fork'; see readyMilestones for why). Fire and forget; never throws.
-     * `trusted` (a boolean, or a promise of one, see isTrustedActor): only a proved caller gets the person's own row updated and
+     * `trusted` (a boolean, or a promise of one: the route passes the identity the cost guard already proved, `who.proved` / `denyCost(...).proved`): only a proved caller gets the person's own row updated and
      * the stored locale or country as a fallback. Otherwise only the project row is tagged.
      */
     async function recordProject({ projectId, userId, ctx, origin, trusted = false } = {}) {

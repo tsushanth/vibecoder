@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { createGrowth, pickContext, isTrustedActor } from '../../lib/growth.js';
+import { createGrowth, pickContext } from '../../lib/growth.js';
 import { createAppEvents, buildRow, cleanProps, EVENTS, PROP_KEYS } from '../../lib/appEvents.js';
 import { createBuildEvents } from '../../lib/buildEvents.js';
 
@@ -138,16 +138,6 @@ test('recordProject by a caller who did not prove who they are: only the project
         assert.equal(client.calls.filter((c) => c.table === 'users').length, 0, 'the person\'s row is neither read nor written');
         assert.deepEqual(client.calls.find((c) => c.op === 'update').payload, { locale: 'en-US', country: 'US', prompt_lang: 'es', prompt_script: 'latin', growth_origin: 'generate' });
     }
-});
-
-test('isTrustedActor: a token for that id or a valid internal signature; nothing else', async () => {
-    const yes = await isTrustedActor({}, 'u1', { verify: async () => 'u1', internal: () => 'absent' });
-    const internal = await isTrustedActor({}, 'tg_1', { verify: async () => null, internal: () => 'valid' });
-    const other = await isTrustedActor({}, 'u1', { verify: async () => 'someone-else', internal: () => 'absent' });
-    const none = await isTrustedActor({}, 'u1', { verify: async () => null, internal: () => 'invalid' });
-    const noId = await isTrustedActor({}, '', { verify: async () => 'u1', internal: () => 'valid' });
-    const boom = await isTrustedActor({}, 'u1', { verify: async () => { throw new Error('x'); }, internal: () => 'absent' });
-    assert.deepEqual([yes, internal, other, none, noId, boom], [true, true, false, false, false, false]);
 });
 
 test('database calls are time-boxed: a hanging database cannot hold a signup or a project write', async () => {
