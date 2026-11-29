@@ -47,6 +47,7 @@ import { logFirstBuildStarted } from '../lib/funnel.js';
 import { recordSignupSource } from '../lib/signupSource.js';
 import { noteProjectCreated } from '../lib/outreachEventsInstance.js';
 import { watchBuild, refuse, insertRefusal, reportRefusal } from '../lib/buildRefusal.js';
+import { realProgressOn, buildReportOn, planUsedOn, sanitizeStage, sanitizeReport, notesFor, withRealStage, recordBuildReport, readBuildReport } from '../lib/buildReport.js';
 
 const router = express.Router();
 export const MAX_REFERENCE_IMAGE_CHARS = 28_000_000;
@@ -220,7 +221,7 @@ function progressStart(projectId) {
     buildProgress.set(projectId, { startedAt: Date.now(), phase: null, detail: null, percent: 0, events: [], updatedAt: Date.now() });
 }
 
-function progressRecord(projectId, { phase, message, detail, percent }) {
+function progressRecord(projectId, { phase, message, detail, percent, stage, reason }) {
     let entry = buildProgress.get(projectId);
     if (!entry) {
         entry = { startedAt: Date.now(), phase: null, detail: null, percent: 0, events: [], updatedAt: Date.now() };
@@ -231,12 +232,18 @@ function progressRecord(projectId, { phase, message, detail, percent }) {
     entry.detail = String(detail || message || '').slice(0, 200) || entry.detail;
     entry.percent = Math.max(entry.percent, pct); // never go backwards (worker may re-enter 'fix')
     entry.updatedAt = Date.now();
+    if (stage) { entry.stage = stage; if (reason) entry.reason = reason; } // only set when REAL_PROGRESS_ENABLED let a checked stage through (see the progress route)
     entry.events.push({ ts: new Date().toISOString(), phase: entry.phase, message: String(message || entry.detail || '').slice(0, 200) });
     if (entry.events.length > PROGRESS_MAX_EVENTS) entry.events.splice(0, entry.events.length - PROGRESS_MAX_EVENTS);
 }
 
-// Pure: builds the client payload from project row + optional stored entry.
-function buildProgressPayload({ status, createdAt, entry, now = Date.now() }) {
+// Pure: builds the client payload from project row + optional stored entry. With REAL_PROGRESS_ENABLED the real stage is added (lib/buildReport.js withRealStage).
+function buildProgressPayload(args) {
+    const base = baseProgressPayload(args);
+    return (args.realProgress ?? realProgressOn()) ? withRealStage(base, { entry: args.entry, now: args.now }) : base;
+}
+
+function baseProgressPayload({ status, createdAt, entry, now = Date.now() }) {
     let startedMs = entry?.startedAt || (createdAt ? new Date(createdAt).getTime() : now);
     if (!Number.isFinite(startedMs)) startedMs = now; // invalid created_at must not yield NaN percent
     const startedAt = new Date(startedMs).toISOString();
@@ -546,7 +553,8 @@ async function proxyWorkerSSE(workerResponse, res, {
                                 progressPercent: parsed.progressPercent,
                                 progressEndPct: parsed.progressEndPct,
                                 phaseDurationSeconds: parsed.phaseDurationSeconds,
-                                estimatedSecondsRemaining: parsed.estimatedSecondsRemaining
+                                estimatedSecondsRemaining: parsed.estimatedSecondsRemaining,
+                                ...(realProgressOn() ? sanitizeStage(parsed) : null)
                             })}\n\n`);
                         } else if (parsed.type === 'result') {
                             resultReceived = true;
@@ -791,6 +799,11 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         if (referenceImage && typeof referenceImage === 'string') {
             workerBody.referenceImage = referenceImage;
         }
+        // The plan the creator reviewed goes to the worker only with PLAN_USED_ENABLED; without it the body is exactly as before.
+        if (planUsedOn()) {
+            const reviewed = normalizePlan(req.body.plan);
+            if (reviewed) workerBody.plan = normalizePlan({ summary: redactForLog(reviewed.summary), features: reviewed.features.map((f) => redactForLog(f)), style: redactForLog(reviewed.style) });
+        }
 
         genPhase = 'dispatch';
         const workerResponse = clientWantsStream
@@ -867,6 +880,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
 
                 const generationId = `gen-${Date.now()}-${crypto.randomUUID().split('-')[0]}`;
                 const savedProjectId = placeholderProjectId;
+                const streamReport = buildReportOn() ? sanitizeReport(parsed.report) : null;
 
                 console.log(`[generate] Complete: ${generationId} (${parsed.files?.length} files, ${((parsed.bundleSize || 0) / 1024).toFixed(1)}KB, ${parsed.generationTime}s)`);
 
@@ -880,7 +894,8 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                     bundleSize: parsed.bundleSize,
                     files: parsed.files,
                     generationTime: parsed.generationTime,
-                    quality: parsed.quality
+                    quality: parsed.quality,
+                    ...(streamReport ? { notes: notesFor(streamReport) } : {})
                 })}\n\n`);
 
                 // All backend work runs in background after client gets bundle
@@ -895,6 +910,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                         if (finalProjectId) {
                             const { error: readyErr } = await supabase.from('projects').update({ bundle: parsed.bundle, status: 'ready' }).eq('id', finalProjectId);
                             if (readyErr) reportUnsavedBuild('generate_stream', readyErr.code);
+                            else if (streamReport) recordBuildReport(supabase, finalProjectId, streamReport);
                             console.log(`[generate] Updated project ${finalProjectId} with bundle`);
                         } else {
                             // Fallback: create new project if placeholder wasn't created
@@ -1305,12 +1321,15 @@ router.post('/:id/build-complete', async (req, res) => {
         if (!id) return res.status(400).json({ error: 'Missing id' });
 
         if (bundle && status === 'ready') {
+            const buildReport = buildReportOn() ? sanitizeReport(req.body.report) : null;
+            if (buildReport) { const e = buildProgress.get(id); if (e) { e.notes = notesFor(buildReport); e.checkStatus = buildReport.check?.status || null; } } // in place before the status flips, for the next poll
             const { error: readyErr } = await supabase.from('projects').update({ bundle, status: 'ready' }).eq('id', id);
             if (readyErr) {
                 reportUnsavedBuild('callback', readyErr.code);
                 res.locals.failureReported = true;
                 return res.status(500).json({ error: 'Could not save the build' });
             }
+            if (buildReport) recordBuildReport(supabase, id, buildReport);
             console.log(`[build-complete] Project ${id} ready`);
             buildEvents.buildReady(id, { userId: typeof userId === 'string' ? userId : undefined });
 
@@ -1848,7 +1867,8 @@ router.post('/:id/progress', (req, res) => {
     if (!WORKER_SECRET || secret !== WORKER_SECRET) return res.status(401).json({ error: 'Unauthorized' });
     if (!id || id === 'null' || id === 'undefined') return res.status(400).json({ error: 'Missing id' });
     const { phase, message, detail, percent } = req.body || {};
-    progressRecord(id, { phase, message, detail, percent });
+    const st = realProgressOn() ? sanitizeStage(req.body) : null; // new fields are dropped unless the flag is on
+    progressRecord(id, { phase, message, detail, percent, ...(st ? { stage: st.stage, reason: st.reason } : {}) });
     res.json({ success: true });
 });
 
@@ -2018,6 +2038,8 @@ router.get('/:id', async (req, res) => {
         // Increment play count (fire-and-forget)
         supabase.from('projects').update({ play_count: (data.play_count || 0) + 1 }).eq('id', id).then(() => {}).catch(() => {});
 
+        const buildReport = buildReportOn() ? await readBuildReport(supabase, id) : null; // own query: a missing column cannot break the project read
+
         res.json({
             success: true,
             project: {
@@ -2038,7 +2060,8 @@ router.get('/:id', async (req, res) => {
                 isPublic: data.is_public,
                 publishedUrl: data.published_url,
                 freeTweaksRemaining: data.free_tweaks_remaining ?? FREE_TWEAKS_DEFAULT,
-                initialPrompt: data.initial_prompt
+                initialPrompt: data.initial_prompt,
+                ...(buildReport ? { buildReport } : {})
             }
         });
 

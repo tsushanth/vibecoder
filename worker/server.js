@@ -32,6 +32,8 @@ import { deleteAppRepo } from './lib/githubRepo.js';
 import { deliverCallback } from './lib/callback.js';
 import { registerGameRoutes } from './lib/gameRoutes.js';
 import { createSlotTracker } from './lib/slots.js';
+import { readFlags, makeStageReporter, makeProgressPoster, progressUrlFor, failureReason, normalizePlan, prepareImage, visionModelSet, assembleReport } from './lib/buildreport.js';
+import { extractRequirements, runRequirementChecks } from './lib/requirements.js';
 
 const app = express();
 installCrashHandlers();
@@ -73,11 +75,17 @@ const VIBE_ON = process.env.VIBE_PROXY_ENABLED === 'true' && !!VIBE_SDK;
 const PACK_HOOKS = loadPackHooks();
 const PACK_ON = packFlagOn(process.env, PACK_HOOKS);
 
+// Build reporting (lib/buildreport.js): stage events, browser-check status, reviewed plan, reference picture, requirement checks.
+// Each part is off unless its variable is exactly "true" (BUILD_STAGES_ENABLED, CHECK_STATUS_ENABLED, PLAN_USED_ENABLED, REFERENCE_IMAGE_ENABLED,
+// REQUIREMENT_CHECKS_ENABLED). With all of them off this file behaves exactly as before.
+const FLAGS = readFlags(process.env);
+const VISION_MODELS = visionModelSet(process.env);
+
 function useDirect() {
     return !!directLlm && DIRECT_PERCENT > 0 && Math.random() * 100 < DIRECT_PERCENT;
 }
 
-async function runDirect({ kind, prompt, projectDir, projectId }) {
+async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, plan = null, onEvent = null }) {
     let existing = null;
     let packConfig = null; // generation: there is no platform config; an edit is checked against the project's own
     if (kind !== 'generate') {
@@ -89,10 +97,35 @@ async function runDirect({ kind, prompt, projectDir, projectId }) {
     }
     // credentials pasted into a prompt must never reach a model provider or be copied into the app
     const { text: safePrompt, count: scrubbed } = scrubSecrets(prompt);
-    const r = await generateApp({ prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON), PACK_ON), check: (files) => fullChecks(files, { vibe: VIBE_ON, packs: PACK_ON, packConfig }), scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
+    // Optional extras, each behind its flag (all absent by default): the plan the creator reviewed, a reference picture, what the browser check did.
+    let usePlan = null;
+    if (FLAGS.planUsed && kind === 'generate') {
+        const p = normalizePlan(plan);
+        if (p) usePlan = normalizePlan({ summary: scrubSecrets(p.summary).text, features: p.features.map((f) => scrubSecrets(f).text), style: scrubSecrets(p.style).text });
+    }
+    let image = null;
+    let imageInfo = null;
+    if (FLAGS.referenceImage && referenceImage && kind === 'generate') {
+        const prep = prepareImage(referenceImage);
+        imageInfo = { provided: true, used: false, reason: prep.ok ? 'model_without_image_input' : prep.reason };
+        if (prep.ok && VISION_MODELS.size) image = prep.image;
+    }
+    const r = await generateApp({ prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON), PACK_ON), check: (files) => fullChecks(files, { vibe: VIBE_ON, packs: PACK_ON, packConfig, ...(FLAGS.checkStatus ? { reportRuntime: true } : {}) }), scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10), ...(onEvent ? { onEvent } : {}), ...(usePlan ? { plan: usePlan } : {}), ...(image ? { image, visionModels: VISION_MODELS } : {}) });
     if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed };
     writeFiles(projectDir, injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON }), { hooks: PACK_HOOKS, enabled: PACK_ON }));
-    return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed };
+    let report = null;
+    if (FLAGS.checkStatus || FLAGS.planUsed || FLAGS.referenceImage || FLAGS.requirementChecks) {
+        if (imageInfo) imageInfo.used = !!r.imageUsed;
+        let requirements = null;
+        if (FLAGS.requirementChecks && kind === 'generate') {
+            try {
+                const reqs = extractRequirements({ prompt: safePrompt, plan: usePlan });
+                if (reqs.length) requirements = await runRequirementChecks(r.files, reqs, { vibe: VIBE_ON, packs: PACK_ON });
+            } catch { requirements = null; } // data only: never affects delivery
+        }
+        report = assembleReport({ runtime: FLAGS.checkStatus ? r.runtime : null, imageInfo, planUsed: usePlan ? usePlan.features.length : 0, requirements });
+    }
+    return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, ...(report ? { report } : {}) };
 }
 
 // One outcome line per build, logged exactly once on every exit path (including the silent error paths).
@@ -484,7 +517,7 @@ app.get('/health', (req, res) => {
 // ============================================
 
 app.post('/generate', authMiddleware, async (req, res) => {
-    const { prompt, userId, stream, referenceImage, callbackUrl, callbackSecret, projectId } = req.body;
+    const { prompt, userId, stream, referenceImage, callbackUrl, callbackSecret, projectId, plan } = req.body;
     console.log(`[ENTRY] /generate: userId=${userId}, hasCallback=${!!callbackUrl}, promptLen=${prompt?.length}`);
 
     if (!prompt || typeof prompt !== 'string' || prompt.trim().length === 0) {
@@ -530,16 +563,26 @@ app.post('/generate', authMiddleware, async (req, res) => {
         }
     }
 
+    // Real stage events (flag BUILD_STAGES_ENABLED): sent to the backend's progress route (callback builds) or onto the build stream.
+    const progressPoster = FLAGS.stages && callbackUrl && !isSSE ? makeProgressPoster({ url: progressUrlFor(callbackUrl), secret: callbackSecret }) : null;
+    const stages = makeStageReporter({
+        enabled: FLAGS.stages,
+        send: (ev) => {
+            if (isSSE) res.write(`data: ${JSON.stringify({ type: 'status', ...ev, progressPercent: ev.percent, progressEndPct: 95 })}\n\n`);
+            else return progressPoster?.post(ev);
+        },
+    });
+
     function sendError(error) {
         if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'error', error })}\n\n`); try { res.end(); } catch {} }
         else if (!callbackUrl) { res.status(503).json({ error }); }
         if (callbackUrl) deliverCallback(callbackUrl, { status: 'failed', error, userId, secret: callbackSecret }, 10000, 'failed');
     }
 
-    function sendResult(data) {
-        if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'result', ...data })}\n\n`); try { res.end(); } catch {} }
+    function sendResult(data, report = null) {
+        if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'result', ...data, ...(report ? { report } : {}) })}\n\n`); try { res.end(); } catch {} }
         else if (!callbackUrl) { res.json(data); }
-        if (callbackUrl) deliverCallback(callbackUrl, { bundle: data.bundle, status: 'ready', userId, secret: callbackSecret }, 30000, 'ready').then((ok) => { if (ok) console.log(`[${requestId}] Callback sent`); else console.error(`[${requestId}] Callback failed`); });
+        if (callbackUrl) deliverCallback(callbackUrl, { bundle: data.bundle, status: 'ready', userId, secret: callbackSecret, ...(report ? { report } : {}) }, 30000, 'ready').then((ok) => { if (ok) console.log(`[${requestId}] Callback sent`); else console.error(`[${requestId}] Callback failed`); });
     }
 
     console.log(`[${requestId}] Building for ${userId}: "${scrubSecrets(String(prompt)).text.slice(0, 200)}"`);
@@ -568,12 +611,19 @@ Build the full app now. Create index.html as the entry point plus any needed CSS
 Every feature must be fully implemented and working. No TODOs, no placeholders, no stubs.`;
 
         const result = direct
-            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId })
+            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, plan, onEvent: FLAGS.stages ? stages.onGenerate : null })
             : await runClaudeCommand(claudePath, buildPrompt, projectDir, requestId, 20);
         outcome.run = result;
 
         if (!result.success) {
             releaseSlot();
+            if (FLAGS.stages && direct) {
+                // The real reason, in plain words, on the progress stream first (so it is in place before the failed status is written) and as the error text.
+                const reason = failureReason(result.cause, { scan_failed: userMessageForCause('scan_failed') });
+                stages.emit('failed', { reason });
+                await progressPoster?.flush();
+                return sendError(reason.message);
+            }
             if (result.quotaError) return sendError(getQuotaErrorMessage());
             if (direct && result.cause === 'scan_failed') return sendError(userMessageForCause('scan_failed'));
             // Check if files were created despite non-zero exit
@@ -607,6 +657,7 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
         console.log(`[${requestId}] App complete in ${elapsed}s (${files.length} files, ${(zip.sizeBytes / 1024).toFixed(1)}KB)`);
 
         outcome.delivered = true;
+        await progressPoster?.flush(); // the last stage events land before the result, not after it
         sendResult({
             success: true,
             bundle: zip.base64,
@@ -616,10 +667,11 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
             quality: { criticalIssues: 0, warnings: 0, phasesCompleted: 1 },
             generator: direct ? 'direct' : 'claude',
             model: result.model || null
-        });
+        }, result.report || null);
 
     } catch (error) {
         console.error(`[${requestId}] Error:`, error.message);
+        if (FLAGS.stages) { stages.emit('failed', { reason: failureReason('worker_error') }); await progressPoster?.flush(); }
         sendError('Internal worker error. Please try again.');
     } finally {
         outcome.finish();
