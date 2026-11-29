@@ -25,6 +25,8 @@
 //                         and stay on; the person is identified by the proven id, not by the address.
 //   VIBEBUILD_BUDGET_MODE off | report | enforce  default report (books and counts, never refuses) until the migration is applied and checked.
 //   For both: 0/false/no/off mean off (with a warning); an unrecognised value means enforce (a typo never switches protection off).
+//   VIBEBUILD_BUDGET_FAILURE_MODE closed | open   what ENFORCE budget mode does when the budget store cannot be read. Default closed: refuse
+//                         (503 budget_unavailable). open: allow the call, book nothing, log and alert once per window. Anything else = closed.
 //   VIBEBUILD_KILL_SWITCH unset/0/false/off/no = running; ANY other value = every costed route answers 503 (and a warning is logged).
 //
 // Identity is NOT decided here: lib/generateAuth.js (token / internal signature) and lib/actAs.js do that. This module only counts
@@ -32,6 +34,7 @@
 import { createWindowLimiter } from './rateWindow.js';
 import { reportFailure } from './failureReporter.js';
 import { clientIp, ipLabel } from './clientIp.js';
+import { usageMeterEnabled } from './usageMeterFlag.js';
 
 export const HARD_CEILING_USD = 10;                 // most the product books per UTC day; VIBEBUILD_DAILY_BUDGET_USD can only lower it
 export const USD_MICRO = 1_000_000;
@@ -84,6 +87,15 @@ function usdOf(raw, dflt, min, max) {
     return Math.min(max, Math.max(min, n));
 }
 
+/** What enforce budget mode does when the store cannot be read: 'closed' (refuse, the default) or 'open' (allow, book nothing). Anything unrecognised stays closed. */
+function failureModeOf(raw) {
+    const v = String(raw ?? '').trim().toLowerCase();
+    if (!v || v === 'closed') return 'closed';
+    if (v === 'open') return 'open';
+    warnOnce(`VIBEBUILD_BUDGET_FAILURE_MODE:${v}`, '[cost-guard] unrecognised VIBEBUILD_BUDGET_FAILURE_MODE value, using closed (use closed or open)');
+    return 'closed';
+}
+
 export const killSwitchOn = (raw) => {
     const on = !KILL_OFF_WORDS.has(String(raw ?? '').trim().toLowerCase());
     if (on && !/^(1|on|true|yes)$/i.test(String(raw).trim())) warnOnce(`kill:${raw}`, '[cost-guard] VIBEBUILD_KILL_SWITCH has an unrecognised value and is treated as ON (stopped); use off to run');
@@ -99,6 +111,8 @@ export function costConfig(env = process.env) {
         mode: modeOf(env.COST_GUARD_MODE, 'report', 'COST_GUARD_MODE'),            // the per-ADDRESS windows
         userMode: modeOf(env.COST_USER_MODE, 'enforce', 'COST_USER_MODE'),         // the per-PERSON windows (generate 30/h and plan 20/h were always enforced)
         budgetMode: modeOf(env.VIBEBUILD_BUDGET_MODE, 'report', 'VIBEBUILD_BUDGET_MODE'),
+        budgetFailure: failureModeOf(env.VIBEBUILD_BUDGET_FAILURE_MODE),           // enforce only: closed = refuse when the store is unreadable, open = allow and book nothing
+        budgetFailureAlertMs: intOf(env.COST_BUDGET_FAILURE_ALERT_MINUTES, 30, 1, 1440) * 60_000, // open mode: one alert and one log line per this window per machine
         killSwitch: killSwitchOn(env.VIBEBUILD_KILL_SWITCH),
         ceilingUsd,
         prices,
@@ -289,7 +303,9 @@ const REFUSALS = {
     paused: { status: 503, error: 'Building is paused for a short while. Please try again later.', refusal: 'paused', retryAfter: 600 },
     budget_unavailable: { status: 503, error: 'Building is temporarily unavailable. Please try again in a few minutes.', refusal: 'unavailable', retryAfter: 120 },
 };
-const refusalBody = (decision) => ({ ok: false, decision, status: REFUSALS[decision].status, retryAfter: REFUSALS[decision].retryAfter, refusal: REFUSALS[decision].refusal, body: { error: REFUSALS[decision].error, code: decision } });
+// `resetsAtMs` (only passed when VIBEBUILD_USAGE_METER is on, and only for limits that lift on a clock) adds `resetsAt` (ISO) to the body.
+const refusalBody = (decision, resetsAtMs = null) => ({ ok: false, decision, status: REFUSALS[decision].status, retryAfter: REFUSALS[decision].retryAfter, refusal: REFUSALS[decision].refusal, body: { error: REFUSALS[decision].error, code: decision, ...(Number.isFinite(resetsAtMs) && { resetsAt: new Date(resetsAtMs).toISOString() }) } });
+const nextUtcMidnightMs = (ms) => Date.UTC(new Date(ms).getUTCFullYear(), new Date(ms).getUTCMonth(), new Date(ms).getUTCDate() + 1);
 
 // ---- The guard ---------------------------------------------------------------------------------------------------------------------
 
@@ -308,6 +324,7 @@ export function createCostGuard({
     let resolved = store;
     let sink = onDecision;
     let lastIpLog = -Infinity;
+    let lastOpenAlert = -Infinity;
     const callers = new Map(); // `${kind}|${version}` -> { proved, tokenless, at, lastProved, lastTokenless }
     const getStore = () => {
         if (resolved) return resolved;
@@ -316,6 +333,10 @@ export function createCostGuard({
         return resolved;
     };
     const cfg = () => costConfig(env);
+    // When the meter flag is on, a 429 also says when it lifts: the next UTC midnight for a daily limit, the time the oldest call in the hour
+    // leaves the window for an hourly one. Off: null, and the body is what it always was.
+    const midnightHint = () => (usageMeterEnabled(env) ? nextUtcMidnightMs(now()) : null);
+    const hourlyHint = (key, max) => (usageMeterEnabled(env) ? now() + hourly.retryAfterMs(key, max) : null);
     const note = (kind, decision, mode, req) => {
         stats.record(kind, decision, mode);
         if (decision !== 'allowed' && sink) { try { sink({ kind, decision: decision.replace(/^would_/, ''), mode, req }); } catch { /* never breaks a request */ } }
@@ -376,9 +397,9 @@ export function createCostGuard({
         if (c.killSwitch && KILLABLE.has(kind)) { note(kind, 'paused', 'kill_switch', req); return refusalBody('paused'); }
         if (c.mode === 'off') return { ok: true, release: hold.release, hold };
         const enforce = c.mode === 'enforce';
-        const block = (decision) => {
+        const block = (decision, resetMs = null) => {
             note(kind, enforce ? decision : `would_${decision}`, c.mode, req);
-            if (enforce) { hold.release(); return refusalBody(decision); }
+            if (enforce) { hold.release(); return refusalBody(decision, resetMs); }
             return null;
         };
         if (!internal) {
@@ -388,10 +409,10 @@ export function createCostGuard({
             const identity = IDENTITY_KINDS.has(kind);
             const max = identity ? c.ip.lookupHourly : { ideas: c.ip.ideasHourly, heavy: c.ip.heavyHourly, read: c.ip.readHourly, register: c.ip.registerHourly }[group];
             const key = identity ? `ip:lookup:${ip}` : `ip:${group}:${ip}`;
-            if (!hourly.hit(key, max)) { const r = block('ip_limit'); if (r) return r; } else hold.add(() => hourly.release(key));
+            if (!hourly.hit(key, max)) { const r = block('ip_limit', hourlyHint(key, max)); if (r) return r; } else hold.add(() => hourly.release(key));
             if (!identity && BUDGETED.includes(kind) && group === 'build') { // (none today: kept so a priced kind without identity is never unmetered)
                 const dKey = `ipd:${ip}`; const price = c.prices[kind];
-                if (!dayCount.hit(dKey, c.ipDailyMicro, price)) { const r = block('ip_limit'); if (r) return r; } else hold.add(() => dayCount.release(dKey, price));
+                if (!dayCount.hit(dKey, c.ipDailyMicro, price)) { const r = block('ip_limit', midnightHint()); if (r) return r; } else hold.add(() => dayCount.release(dKey, price));
             }
         }
         return { ok: true, release: hold.release, hold };
@@ -417,35 +438,35 @@ export function createCostGuard({
         if (!proved && !internal && IDENTITY_KINDS.has(kind)) {
             const key = `ua:${kind}:${ip}`;
             const max = group === 'llm' ? c.ip.anonLlmHourly : c.unprovedHourly[kind];
-            if (!hourly.hit(key, max)) { note(kind, 'ip_limit', 'enforce', req); hold.release(); return refusalBody('ip_limit'); }
+            if (!hourly.hit(key, max)) { note(kind, 'ip_limit', 'enforce', req); hold.release(); return refusalBody('ip_limit', hourlyHint(key, max)); }
             hold.add(() => hourly.release(key));
         }
         // The strict address windows (COST_GUARD_MODE): for anyone not proved-and-established.
         if (c.mode !== 'off' && !internal && IDENTITY_KINDS.has(kind) && !(proved && established)) {
             const enforceIp = c.mode === 'enforce';
-            const blockIp = () => { note(kind, enforceIp ? 'ip_limit' : 'would_ip_limit', c.mode, req); if (enforceIp) { hold.release(); return refusalBody('ip_limit'); } return null; };
+            const blockIp = (resetMs = null) => { note(kind, enforceIp ? 'ip_limit' : 'would_ip_limit', c.mode, req); if (enforceIp) { hold.release(); return refusalBody('ip_limit', resetMs); } return null; };
             const max = { build: c.ip.buildHourly, llm: c.ip.llmHourly, heavy: c.ip.heavyHourly }[group];
             const key = `ip:${group}:${ip}`;
-            if (!hourly.hit(key, max)) { const r = blockIp(); if (r) return r; } else hold.add(() => hourly.release(key));
+            if (!hourly.hit(key, max)) { const r = blockIp(hourlyHint(key, max)); if (r) return r; } else hold.add(() => hourly.release(key));
             if (BUDGETED.includes(kind) && group === 'build') {
                 const dKey = `ipd:${ip}`; const price = c.prices[kind];
-                if (!dayCount.hit(dKey, c.ipDailyMicro, price)) { const r = blockIp(); if (r) return r; } else hold.add(() => dayCount.release(dKey, price));
+                if (!dayCount.hit(dKey, c.ipDailyMicro, price)) { const r = blockIp(midnightHint()); if (r) return r; } else hold.add(() => dayCount.release(dKey, price));
             }
         }
         if (c.userMode === 'off') return { ok: true, release: hold.release, hold };
         const enforce = c.userMode === 'enforce';
-        const block = (decision) => {
+        const block = (decision, resetMs = null) => {
             note(kind, enforce ? decision : `would_${decision}`, c.userMode, req);
-            if (enforce) { hold.release(); return refusalBody(decision); }
+            if (enforce) { hold.release(); return refusalBody(decision, resetMs); }
             return null;
         };
         if (proved && USER_HOURLY[kind]) {
             const uKey = `u:${kind}:${userId}`;
-            if (!hourly.hit(uKey, c.userHourly[kind])) { const r = block('user_hourly'); if (r) return r; } else hold.add(() => hourly.release(uKey));
+            if (!hourly.hit(uKey, c.userHourly[kind])) { const r = block('user_hourly', hourlyHint(uKey, c.userHourly[kind])); if (r) return r; } else hold.add(() => hourly.release(uKey));
         }
         if (proved && c.userDaily[kind]) {
             const dKey = `ud:${kind}:${userId}`;
-            if (!dayCount.hit(dKey, c.userDaily[kind])) { const r = block('user_daily'); if (r) return r; } else hold.add(() => dayCount.release(dKey));
+            if (!dayCount.hit(dKey, c.userDaily[kind])) { const r = block('user_daily', midnightHint()); if (r) return r; } else hold.add(() => dayCount.release(dKey));
         }
         return { ok: true, release: hold.release, hold };
     }
@@ -481,6 +502,17 @@ export function createCostGuard({
         let r;
         try { r = await getStore().book(day, micro, capMicro, kind, pool, poolCapMicro); }
         catch (e) {
+            if (enforce && c.budgetFailure === 'open') {
+                // Chosen on purpose: an unreadable budget store must not stop the product. The call is allowed and nothing is booked, so the
+                // day's total (and the pool caps) undercount while the store is down; the kill switch and the in-memory windows still apply.
+                note(kind, 'budget_unavailable_open', c.budgetMode, req);
+                if (now() - lastOpenAlert >= c.budgetFailureAlertMs) {
+                    lastOpenAlert = now();
+                    log(`[cost-guard] budget store unusable, allowing without booking (VIBEBUILD_BUDGET_FAILURE_MODE=open): ${e?.message || 'error'}`);
+                    try { report('capacity:vibebuild_budget_store_open', new Error('VibeBuild budget store unusable: calls allowed without booking'), { mode: c.budgetMode, failure_mode: 'open' }); } catch { /* never throws */ }
+                }
+                return noop;
+            }
             log(`[cost-guard] budget store unusable${enforce ? ', refusing' : ', allowing (report mode)'}: ${e?.message || 'error'}`);
             note(kind, enforce ? 'budget_unavailable' : 'would_budget_unavailable', c.budgetMode, req);
             if (enforce) { try { report('capacity:vibebuild_budget_store', new Error('VibeBuild budget store unusable: builds refused'), { mode: c.budgetMode }); } catch { /* never throws */ } return refusalBody('budget_unavailable'); }
@@ -490,7 +522,7 @@ export function createCostGuard({
             const decision = r.reason === 'paused' ? 'paused' : 'daily_capacity';
             if (decision === 'daily_capacity' && r.reason === 'global_cap') await alert(day, 'alert_cap', 'capacity:vibebuild_budget_ceiling', 'VibeBuild reached its daily spend ceiling: costed routes refuse until the next UTC day', { booked_usd: (r.booked / USD_MICRO).toFixed(2), ceiling_usd: String(c.ceilingUsd) });
             note(kind, enforce ? decision : `would_${decision}`, c.budgetMode, req);
-            return enforce ? refusalBody(decision) : noop;
+            return enforce ? refusalBody(decision, decision === 'daily_capacity' ? midnightHint() : null) : noop;
         }
         stats.record(kind, 'allowed', c.budgetMode);
         if (r.booked >= ceilingMicro * c.alertFraction) await alert(day, 'alert_warn', 'capacity:vibebuild_budget_80pct', `VibeBuild spend reached ${Math.round(c.alertFraction * 100)}% of the daily ceiling`, { booked_usd: (r.booked / USD_MICRO).toFixed(2), ceiling_usd: String(c.ceilingUsd) });
@@ -526,7 +558,7 @@ export function createCostGuard({
         let today = null;
         try { today = await getStore().get(utcDay(now())); } catch { today = null; }
         return {
-            mode: c.mode, budgetMode: c.budgetMode, killSwitch: c.killSwitch, ceilingUsd: c.ceilingUsd,
+            mode: c.mode, budgetMode: c.budgetMode, budgetFailureMode: c.budgetFailure, killSwitch: c.killSwitch, ceilingUsd: c.ceilingUsd,
             prices: Object.fromEntries(Object.entries(c.prices).map(([k, v]) => [k, v / USD_MICRO])),
             ipDailyUsd: c.ipDailyMicro / USD_MICRO, poolCapsUsd: { established: c.ceilingUsd * (1 - c.newReserve), new: c.ceilingUsd * (1 - c.reserveShare), bot: c.ceilingUsd * c.botShare, botAnonymous: c.ceilingUsd * c.botAnonShare },
             today: today && { bookedUsd: today.booked / USD_MICRO, calls: today.calls, byKindUsd: Object.fromEntries(Object.entries(today.byKind).map(([k, v]) => [k, Number(v) / USD_MICRO])), byPoolUsd: Object.fromEntries(Object.entries(today.byPool || {}).map(([k, v]) => [k, Number(v) / USD_MICRO])), paused: today.paused, lateBookings: today.late },

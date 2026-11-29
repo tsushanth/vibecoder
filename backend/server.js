@@ -19,6 +19,7 @@ import githubRoutes from './routes/github.routes.js';
 import appdataRoutes from './routes/appdata.routes.js';
 import { createSecretsRouter } from './routes/secrets.routes.js';
 import { createUsageRouter } from './routes/usage.routes.js';
+import { createUsageMeterRouter } from './routes/usageMeter.routes.js';
 import { createSchemaPlanRouter } from './routes/schemaPlan.routes.js';
 import { createBillingPortalRouter } from './routes/billingPortal.routes.js';
 import { createThumbnailRouter } from './routes/thumbnail.routes.js';
@@ -57,6 +58,7 @@ const WEB_ORIGINS = ['https://vibebuild.cc', 'https://www.vibebuild.cc', 'https:
 const proxyAdmin = createProxyAdmin({ baseUrl: process.env.PROXY_ADMIN_URL, token: process.env.PROXY_ADMIN_TOKEN });
 app.use('/api/projects/:id/secrets', cors({ origin: WEB_ORIGINS }), createSecretsRouter({ proxyAdmin }));
 app.use('/api/projects/:id/usage', cors({ origin: WEB_ORIGINS }), createUsageRouter({ proxyAdmin }));
+app.use('/api/usage', cors({ origin: WEB_ORIGINS }), createUsageMeterRouter()); // the person's own fair-use numbers; 404 unless VIBEBUILD_USAGE_METER is on
 app.use('/api/projects/:id/schema', cors({ origin: WEB_ORIGINS }), createSchemaPlanRouter({ proxyAdmin }));
 // App thumbnails over https (the stored URL is the plain-http screenshot service). Public images: no auth, no CORS needed for <img>.
 app.use('/api/projects/:id/thumbnail', createThumbnailRouter());

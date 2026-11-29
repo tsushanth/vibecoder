@@ -6,7 +6,7 @@
 import { clientVersion } from './generateAuth.js';
 import { sourceFromRequest } from './appEvents.js';
 
-const STATUS = { ip_limit: 429, user_hourly: 429, user_daily: 429, daily_capacity: 429, paused: 503, budget_unavailable: 503, auth_required: 401, identity_mismatch: 403, auth_unavailable: 503 };
+const STATUS = { ip_limit: 429, user_hourly: 429, user_daily: 429, daily_capacity: 429, paused: 503, budget_unavailable: 503, budget_unavailable_open: 200, auth_required: 401, identity_mismatch: 403, auth_unavailable: 503 };
 
 export function decisionSink(events, { now = () => Date.now(), everyMs = 5000 } = {}) {
     const last = new Map(); // key -> { at, pending }

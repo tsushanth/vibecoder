@@ -31,9 +31,10 @@ export function createWindowLimiter({ windowMs, max, maxKeys = 10_000, now = () 
             if (!list.length) events.delete(key);
         },
         count(key) { return prune(key)?.length || 0; },
-        retryAfterMs(key) {
+        /** Milliseconds until `key` has room for one more event under `limit` (default max); 0 when it already has. */
+        retryAfterMs(key, limit = max) {
             const list = prune(key);
-            return list && list.length >= max ? Math.max(0, list[0] + windowMs - now()) : 0;
+            return list && list.length >= limit ? Math.max(0, list[list.length - limit] + windowMs - now()) : 0;
         },
         size() { return events.size; },
         sweep() { for (const key of [...events.keys()]) prune(key); },

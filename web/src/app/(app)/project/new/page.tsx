@@ -2,7 +2,7 @@
 
 import { useRef, useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useAuthStore } from '@/stores/authStore';
 import { useCreatorVisits } from '@/lib/useCreatorVisits';
 import { ownerHref } from '@/lib/visits';
@@ -22,6 +22,8 @@ import { api, ApiError } from '@/lib/api';
 import { planSaveAfterBuild } from '@/lib/buildSave';
 import type { SaveProjectResponse, VersionsResponse, RevertResponse } from '@/types/api';
 import { ALL_FREE, effectiveTier } from '@/lib/pricing';
+import { limitMessageFromError } from '@/lib/limits';
+import { UsageMeter } from '@/components/builder/UsageMeter';
 import { takePendingPrompt } from '@/lib/pendingPrompt';
 import { shouldAskForPlan } from '@/lib/planPolicy';
 import { browserRequestLocale } from '@/lib/analytics';
@@ -82,6 +84,7 @@ function normalizePlan(raw: unknown): BuildPlan | null {
 
 export default function NewProjectPage() {
   const t = useTranslations();
+  const locale = useLocale();
   const { user, subscription } = useAuthStore();
   const router = useRouter();
   const isDesktop = useSyncExternalStore(subscribeDesktop, getDesktop, getDesktopServer);
@@ -305,7 +308,8 @@ export default function NewProjectPage() {
           goToUpgrade();
           return;
         }
-        const message = err instanceof Error ? err.message : t('create.build.failedGeneric');
+        // With the usage-meter flag on, a 429 says which limit was hit and when it lifts, in the person's language.
+        const message = limitMessageFromError(err, t, locale) ?? (err instanceof Error ? err.message : t('create.build.failedGeneric'));
         setError(message);
         setFailure({ message, busy: false });
         setBuildFinishedAt(Date.now());
@@ -315,7 +319,7 @@ export default function NewProjectPage() {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [user, startGeneration, updateProgress, setResult, setError, stopGeneration, setExtractedFiles, setBundle, setPreviewHtml, t]
+    [user, startGeneration, updateProgress, setResult, setError, stopGeneration, setExtractedFiles, setBundle, setPreviewHtml, t, locale]
   );
 
   /** Send: show the prompt in the thread, ask for a short plan, and fall back to building directly if planning is unavailable. */
@@ -451,7 +455,7 @@ export default function NewProjectPage() {
         goToUpgrade();
         return;
       }
-      const message = err instanceof Error ? err.message : t('create.tweak.failedGeneric');
+      const message = limitMessageFromError(err, t, locale) ?? (err instanceof Error ? err.message : t('create.tweak.failedGeneric'));
       setError(message);
       finish(false, message);
     } finally {
@@ -502,6 +506,7 @@ export default function NewProjectPage() {
             initialImage={draft.image}
             autoFocus={draft.focus}
           />
+          <UsageMeter className="mt-3 text-center" />
         </div>
       </div>
     );
@@ -752,6 +757,7 @@ export default function NewProjectPage() {
             }}
             className="shrink-0 border-t border-border px-4 py-3 sm:px-6"
           >
+            <UsageMeter projectId={savedProjectId} refreshKey={tweaks.length} className="mx-auto mb-2 w-full max-w-[680px]" />
             <div className="mx-auto flex w-full max-w-[680px] items-end gap-2 rounded-xl border border-border bg-surface p-1.5 pl-3 transition focus-within:border-accent/70">
               <label htmlFor="create-tweak" className="sr-only">
                 {t('create.tweak.placeholder')}
