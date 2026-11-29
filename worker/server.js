@@ -25,7 +25,7 @@ import { honestyChecksOn, backendFirstOn, withBackendFirstRules } from './lib/ba
 import { readProject, writeFiles } from './lib/files.js';
 import { makeOutcomeLogger } from './lib/outcome.js';
 import { scrubSecrets } from './lib/scrub.js';
-import { loadVibeSdk, injectSdk, withVibeRules } from './lib/vibe.js';
+import { loadVibeSdk, loadVibeVerifySdk, injectSdk, withVibeRules } from './lib/vibe.js';
 import { loadPackHooks, injectHooks, withHooksRules, splitPlatformFiles, packFlagOn } from './lib/packhooks.js';
 import { scanGenerated, allowedHostsFor, userMessageForCause } from './lib/scan.js';
 import { requireSecret } from './lib/requireSecret.js';
@@ -74,6 +74,9 @@ const VIBE_ON = process.env.VIBE_PROXY_ENABLED === 'true' && !!VIBE_SDK;
 // BACKEND_FIRST_RULES: tell the generator to use vibe.auth / vibe.db first for accounts and data that must follow a person (needs the vibe SDK on).
 const HONESTY_ON = honestyChecksOn(process.env);
 const BACKEND_FIRST_ON = backendFirstOn(process.env) && VIBE_ON;
+// vibe.verify (email checks, business-address finding): OFF unless VIBE_VERIFY_ENABLED is exactly "true" and the proxy is on. Teaches the generator and relaxes the static check; it does not turn the platform side on (VERIFY_ENABLED on vibe-proxy does).
+const VERIFY_SDK = loadVibeVerifySdk();
+const VERIFY_ON = VIBE_ON && process.env.VIBE_VERIFY_ENABLED === 'true' && !!VERIFY_SDK;
 
 // hooks.js (WhatsApp order link that can only go to the shop owner's configured number, phone normaliser, formatting) and its static checks.
 // Off unless PACK_HOOKS_ENABLED is exactly "true": with it off every build is exactly as before.
@@ -101,11 +104,11 @@ async function runDirect({ kind, prompt, projectDir, projectId }) {
     // visible notice in the finished app for whatever it does not do (lib/capabilities.js). Edits (customize, tweak) get only the leak guard.
     const plan = planForBuild({ kind, prompt: safePrompt, vibeOn: VIBE_ON, existing, off: process.env.CAPABILITY_PLAN === 'off', honesty: HONESTY_ON }); // CAPABILITY_PLAN=off: previous behaviour (no rules, no leak guard)
     const smoke = {}; // receives the smoke check result of the last browser run (lib/smoke.js)
-    const baseCheck = (files) => { smoke.smoke = undefined; return fullChecks(files, { vibe: VIBE_ON, packs: PACK_ON, packConfig, needsBackend: !!plan?.needs.backend && VIBE_ON, report: smoke }); };
-    const r = await generateApp({ prompt: safePrompt, kind, existing, llm: plan ? plan.llm(directLlm) : directLlm, models: DIRECT_MODELS, rules: withBackendFirstRules(withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON), PACK_ON), BACKEND_FIRST_ON) + (plan ? plan.rules() : ''), check: plan ? async (files) => plan.check(files, await baseCheck(files)) : baseCheck, scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
+    const baseCheck = (files) => { smoke.smoke = undefined; return fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, needsBackend: !!plan?.needs.backend && VIBE_ON, report: smoke }); };
+    const r = await generateApp({ prompt: safePrompt, kind, existing, llm: plan ? plan.llm(directLlm) : directLlm, models: DIRECT_MODELS, rules: withBackendFirstRules(withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON }), PACK_ON), BACKEND_FIRST_ON) + (plan ? plan.rules() : ''), check: plan ? async (files) => plan.check(files, await baseCheck(files)) : baseCheck, scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
     if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed };
     const fin = plan ? plan.finish(r.files) : null;
-    writeFiles(projectDir, injectHooks(injectSdk(fin ? fin.files : r.files, { sdk: VIBE_SDK, enabled: VIBE_ON }), { hooks: PACK_HOOKS, enabled: PACK_ON }));
+    writeFiles(projectDir, injectHooks(injectSdk(fin ? fin.files : r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null }), { hooks: PACK_HOOKS, enabled: PACK_ON }));
     return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, capability: fin?.record, notes: fin?.notes, smoke: smoke.smoke };
 }
 

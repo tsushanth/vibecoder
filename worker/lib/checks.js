@@ -18,10 +18,11 @@ function syntaxProblem(name, code) {
 
 /** files: { 'index.html': '...', 'js/app.js': '...' }. Returns { ok, hasApp, problems }.
  *  packs: WhatsApp-order and shop-contact checks (lib/packchecks.js), off by default. packConfig: see packProblems (null in generation).
+ *  verify: vibe.verify checks (off by default).
  *  honesty: { requested } turns on the pretend-backend checks (lib/backendhonesty.js: fake sign-in, records only in this browser, a hard-coded list standing in
  *  for a database), off by default; `requested` says the request asked for accounts or shared data. The build gate (lib/capabilities.js) uses findings directly
  *  so that a pretend backend never fails a build; this option is for callers that want the findings as problems. */
-export function staticChecks(files, { vibe = false, packs = false, packConfig, honesty = false } = {}) {
+export function staticChecks(files, { vibe = false, packs = false, packConfig, verify = false, honesty = false } = {}) {
     const idx = files['index.html'];
     if (!idx || idx.trim().length <= 200) return { ok: false, hasApp: false, problems: ['no usable index.html'] };
     const problems = [];
@@ -41,7 +42,7 @@ export function staticChecks(files, { vibe = false, packs = false, packConfig, h
         const e = syntaxProblem(`index.html inline script ${n}`, m[2]);
         if (e) problems.push(e);
     }
-    problems.push(...vibeProblems(files, { enabled: vibe }));
+    problems.push(...vibeProblems(files, { enabled: vibe, verify }));
     problems.push(...packProblems(files, { enabled: packs, config: packConfig }));
     if (honesty) problems.push(...findingProblems(backendFindings(files, { requested: !!honesty.requested, enabled: true })));
     return { ok: problems.length === 0, hasApp: true, problems };

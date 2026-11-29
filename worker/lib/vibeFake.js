@@ -1,6 +1,6 @@
 import { COUNTER_SCRIPT } from './smoke.js';
 
-// In-memory stand-in for vibe.auth, vibe.db, vibe.storage, vibe.pay and vibe.notify, used only by the headless browser check so that a generated app is
+// In-memory stand-in for vibe.auth, vibe.db, vibe.storage, vibe.pay, vibe.notify and vibe.verify, used only by the headless browser check so that a generated app is
 // never failed for a network error and never talks to the real proxy. installFake runs INSIDE the page (it is serialised with
 // toString), so it must stay self-contained: no imports, no references to anything outside its own body.
 // It follows the behaviour contract the generator is taught (lib/vibe.js VIBE_RULES): signIn resolves, user() is a signed-in
@@ -148,6 +148,35 @@ export function installFake(w) {
                 if (!o || typeof o !== 'object' || typeof o.subject !== 'string' || !o.subject.trim() || typeof o.text !== 'string' || !o.text.trim()) throw fail('vibe.notify.me({subject, text}): subject and text must be non-empty strings', 0, 'bad_request');
                 if (!signedIn) throw fail('vibe.notify.me: the user must be signed in', 401, 'unauthorized');
                 if (o.subject.length > 120 || o.text.length > 2000) throw fail('subject must be at most 120 and text at most 2000 characters', 400, 'invalid_content');
+                return { ok: true };
+            });
+        }
+    };
+
+    // vibe.verify: answers instantly with canned verdicts and never calls anything. email works signed out, find needs a signed-in user,
+    // the same bad requests are rejected as by the SDK. An address starting "invalid" answers invalid and "risky" answers risky, so both branches can run.
+    v.verify = {
+        email: function (address) {
+            return Promise.resolve().then(function () {
+                if (typeof address !== 'string' || !address.trim()) throw fail('vibe.verify.email(address): address must be a non-empty string', 0, 'bad_request');
+                var a = address.trim().toLowerCase();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a)) return { verdict: 'invalid', reason: 'bad_syntax' };
+                if (a.indexOf('invalid') === 0) return { verdict: 'invalid', reason: 'mailbox_not_found' };
+                if (a.indexOf('risky') === 0) return { verdict: 'risky', reason: 'catch_all' };
+                return { verdict: 'ok', reason: 'deliverable' };
+            });
+        },
+        find: function (o) {
+            return Promise.resolve().then(function () {
+                if (!o || typeof o !== 'object' || typeof o.business !== 'string' || !o.business.trim() || typeof o.country !== 'string' || !o.country.trim()) throw fail('vibe.verify.find({business, country, website}): business and country must be non-empty strings', 0, 'bad_request');
+                if (o.website !== undefined && o.website !== null && typeof o.website !== 'string') throw fail('vibe.verify.find: website must be a string', 0, 'bad_request');
+                if (!signedIn) throw fail('vibe.verify.find: the user must be signed in', 401, 'unauthorized');
+                return { address: 'info@business.example.test', source_url: 'https://business.example.test/contact', verdict: 'ok', reason: 'deliverable' };
+            });
+        },
+        report: function (o) {
+            return Promise.resolve().then(function () {
+                if (!o || typeof o !== 'object' || typeof o.address !== 'string' || !o.address.trim() || typeof o.outcome !== 'string') throw fail('vibe.verify.report({address, outcome}): address and outcome must be strings', 0, 'bad_request');
                 return { ok: true };
             });
         }

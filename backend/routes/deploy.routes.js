@@ -9,6 +9,7 @@ import { WORKER_URL, WORKER_SECRET } from '../config/constants.js';
 import { requireSecret } from '../lib/requireSecret.js';
 import { registerDeployedApp, disableDeployedApp } from '../services/appRegistry.js';
 import { applyTierLimits } from '../services/tierSync.js';
+import { syncVerifyForDeploy } from '../services/verifyUnlock.js';
 import { getSubscriptionStatus } from '../services/subscriptionService.js';
 import { verifiedUserId } from '../lib/verifiedUser.js';
 import { costGuard, sendRefusal } from '../lib/costGuard.js';
@@ -178,6 +179,8 @@ router.post('/:projectId/deploy', async (req, res) => {
         await registerDeployedApp(req.app.locals.proxyAdmin, subdomain, undefined, { projectId, bundle, allowDestructive, result, priorAppIds: previewApp ? [previewApp] : [] });
         // The plan sets the size of the app's usage caps (Free defaults, Pro and Team larger). Never fails the deploy.
         try { await applyTierLimits(req.app.locals.proxyAdmin, subdomain, (await getSubscriptionStatus(userId)).tier); } catch { /* the periodic sweep corrects it */ }
+        // vibe.verify: record that this app uses it and unlock it for a verified creator. No-op unless VIBE_VERIFY_ENABLED is "true". Never fails the deploy.
+        try { await syncVerifyForDeploy({ supabase, proxyAdmin: req.app.locals.proxyAdmin, userId, subdomain, bundle }); } catch { /* the periodic sweep corrects the unlock */ }
 
         const madePrivate = Array.isArray(result.authenticatedConverted) ? result.authenticatedConverted : [];
         appEvents.emit('publish', { userId, props: { source: sourceFromRequest(req), ...(madePrivate.length ? { tables_made_private: madePrivate.length } : {}) } });

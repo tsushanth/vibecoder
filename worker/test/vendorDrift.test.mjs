@@ -37,6 +37,9 @@ test('worker/lib/data/schema.js re-exports exactly the vendored schema module', 
 });
 
 // worker/assets/vibe.js is what the generator ships into apps; platform/sdk/vibe.js is the source the SDK tests run against.
+test('worker/assets/vibe-verify.js is byte-identical to platform/sdk/vibe-verify.js', () => {
+    assert.ok(fs.readFileSync(path.join(ROOT, 'worker', 'assets', 'vibe-verify.js')).equals(fs.readFileSync(path.join(ROOT, 'platform', 'sdk', 'vibe-verify.js'))), 'worker/assets/vibe-verify.js drifted from platform/sdk/vibe-verify.js; re-copy it');
+});
 test('worker/assets/vibe.js is byte-identical to platform/sdk/vibe.js', () => {
     const a = fs.readFileSync(path.join(ROOT, 'worker', 'assets', 'vibe.js'));
     const b = fs.readFileSync(path.join(ROOT, 'platform', 'sdk', 'vibe.js'));

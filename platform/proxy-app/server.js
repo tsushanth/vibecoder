@@ -42,8 +42,8 @@ export async function readRaw(req, max) {
     return size > max ? { error: 413 } : { value: Buffer.concat(chunks) };
 }
 
-export function createHandler({ dataExecutor, storageService, authService, appStore, secretStore, limiter, globalAiLimiter, meter, fetchImpl, resolve, openRouterKey, log = () => {}, baseDomain, adminToken, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, limiterStore, payHttp, notifyHttp, jobsAdmin, usage, usageAdmin, limitsFor, maxInflight = Infinity }) {
-    const admin = adminToken ? createAdmin({ token: adminToken, jobsAdmin, usageAdmin, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, secretStore, limiterStore, baseDomain, dataExecutor }) : null;
+export function createHandler({ dataExecutor, storageService, authService, appStore, secretStore, limiter, globalAiLimiter, meter, fetchImpl, resolve, openRouterKey, log = () => {}, baseDomain, adminToken, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, limiterStore, payHttp, notifyHttp, verifyHttp, verifyAdmin, jobsAdmin, usage, usageAdmin, limitsFor, maxInflight = Infinity }) {
+    const admin = adminToken ? createAdmin({ token: adminToken, jobsAdmin, usageAdmin, verifyAdmin, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, secretStore, limiterStore, baseDomain, dataExecutor }) : null;
     const aiLimiter = {
         async check(a) {
             const r = await limiter.check(a);
@@ -86,6 +86,10 @@ export function createHandler({ dataExecutor, storageService, authService, appSt
             if (notifyHttp) { // end-user notifications (platform/notify): answers null for any other path
                 const nout = await notifyHttp.handle(req, url, req.headers['fly-client-ip'] || req.socket.remoteAddress || '');
                 if (nout) { appId = nout.appId; route = 'notify'; if (url.pathname.endsWith('/notify/me') && req.method === 'POST') ukind = kindForRoute('notify/me'); headers = { ...headers, ...nout.headers }; return send(nout.status, nout.body); }
+            }
+            if (verifyHttp) { // vibe.verify (platform/verify): answers null for any other path; 503 verify_unavailable while the feature is off
+                const vout = await verifyHttp.handle(req, url, req.headers['fly-client-ip'] || req.socket.remoteAddress || '');
+                if (vout) { appId = vout.appId; route = `verify/${vout.op}`; if (req.method === 'POST') ukind = kindForRoute(route); headers = { ...headers, ...vout.headers }; return send(vout.status, vout.body); }
             }
             const pm = payHttp ? PAY_ROUTE.exec(url.pathname) : null; // creator-keyed Stripe checkout: /<app>/pay/{checkout,orders,webhook}
             if (pm) {
