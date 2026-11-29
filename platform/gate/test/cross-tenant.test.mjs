@@ -408,5 +408,5 @@ t('coverage: server.js has exactly the known top-level dispatch sites (a new one
     const notify = fs.readFileSync(`${ROOT}notify/http.js`, 'utf8');
     assert.deepEqual([...new Set([...notify.matchAll(/op === '([a-z]+)'/g)].map((m) => m[1]))], ['unsubscribe']);
     const pay = fs.readFileSync(`${ROOT}pay/http.js`, 'utf8');
-    assert.deepEqual([...pay.matchAll(/op === '([a-z]+)'/g)].map((m) => m[1]).sort(), ['checkout', 'webhook']);
+    assert.deepEqual([...pay.matchAll(/op === '([a-z]+)'/g)].map((m) => m[1]).sort(), ['checkout', 'confirm', 'confirm', 'webhook']);
 });

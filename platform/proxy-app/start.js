@@ -57,7 +57,7 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
     const mailer = config.secrets.resendKey ? createResendMailer({ apiKey: config.secrets.resendKey, from: config.authMailFrom, fetchImpl }) : undefined;
     const authService = mailer ? createAuthService({
         store: createAuthStore({ pool }), limiterStore: stores.limiterStore, masterKey: config.secrets.masterKey,
-        mailer, limitsFor,
+        mailer, limitsFor, codes: config.authCodeEnabled,
         linkFor: async (appId, token) => { const app = await stores.appStore.get(appId); return `https://${app?.domains?.[0] || `${appId}.${config.baseDomain}`}/?vibe_login=${token}`; },
     }) : undefined;
     // End-user notifications share the sender and are on only when it is configured. sendToUser is the in-process entry for scheduled jobs.
@@ -84,12 +84,12 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
             onError: (e) => log(JSON.stringify({ ts: new Date().toISOString(), event: 'jobs_tick_error', code: String(e?.code || e?.name || 'error').slice(0, 40) })),
         });
     }
-    const payService = createPayService({ secretStore: stores.secretStore, limiter, limiterStore: stores.limiterStore, orderStore: createOrderStore({ pool }), auth: authService, fetchImpl, baseDomain: config.baseDomain });
+    const payService = createPayService({ secretStore: stores.secretStore, limiter, limiterStore: stores.limiterStore, orderStore: createOrderStore({ pool }), auth: authService, fetchImpl, baseDomain: config.baseDomain, verify: config.payVerifyEnabled });
     const handler = createHandler({
         jobsAdmin: createJobsAdmin({ store: jobsStore, appStore: stores.appStore }),
         dataExecutor, usage, limitsFor,
         usageAdmin: createUsageAdmin({ appStore: stores.appStore, usageStore: stores, limitsStore: stores.limitsStore, limitsResolver, defaults: limitDefaults, executor: dataExecutor, storageStore: createStorageStore({ pool }), limiterStore: stores.limiterStore }),
-        storageService, authService, notifyHttp: createNotifyHttp({ svc: notifyService, auth: authService, appStore: stores.appStore, limiter, baseDomain: config.baseDomain }), payHttp: createPayHttp({ service: payService, appStore: stores.appStore, baseDomain: config.baseDomain }),
+        storageService, authService, notifyHttp: createNotifyHttp({ svc: notifyService, auth: authService, appStore: stores.appStore, limiter, baseDomain: config.baseDomain }), payHttp: createPayHttp({ service: payService, appStore: stores.appStore, baseDomain: config.baseDomain, verify: config.payVerifyEnabled }),
         appStore: stores.appStore, secretStore: stores.secretStore, limiter, globalAiLimiter,
         meter, fetchImpl, resolve, maxInflight: config.maxInflight,
         openRouterKey: config.secrets.openRouterKey, log, baseDomain: config.baseDomain,

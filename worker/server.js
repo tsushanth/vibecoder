@@ -25,6 +25,8 @@ import { makeOutcomeLogger } from './lib/outcome.js';
 import { scrubSecrets } from './lib/scrub.js';
 import { loadVibeSdk, injectSdk, withVibeRules } from './lib/vibe.js';
 import { loadPackHooks, injectHooks, withHooksRules, splitPlatformFiles, packFlagOn } from './lib/packhooks.js';
+import { withPayHonestRules } from './lib/payhonest.js';
+import { withSdkFlags, withAuthCodeRules, flagOn } from './lib/sdkflags.js';
 import { scanGenerated, allowedHostsFor, userMessageForCause } from './lib/scan.js';
 import { requireSecret } from './lib/requireSecret.js';
 import { reportFailure, installCrashHandlers } from './lib/failureReporter.js';
@@ -65,7 +67,10 @@ const directLlm = process.env.OPENROUTER_API_KEY
 const logOutcome = makeOutcomeLogger({ file: process.env.OUTCOME_LOG || path.join(path.dirname(new URL(import.meta.url).pathname), 'outcomes.jsonl') });
 
 // The vibe.js SDK (vibe.api / vibe.ai through the platform proxy). Off unless VIBE_PROXY_ENABLED is exactly "true": apps must not be told to call a proxy that is not live.
-const VIBE_SDK = loadVibeSdk();
+// Honest payments (PAY_HONEST_ENABLED) and sign-in by code (AUTH_CODE_ENABLED) each add a block to the SDK and to the rules; off, the SDK is cut back to what it was.
+const PAY_HONEST_ON = flagOn(process.env, 'PAY_HONEST_ENABLED');
+const AUTH_CODE_ON = flagOn(process.env, 'AUTH_CODE_ENABLED');
+const VIBE_SDK = withSdkFlags(loadVibeSdk(), { payConfirm: PAY_HONEST_ON, authCode: AUTH_CODE_ON });
 const VIBE_ON = process.env.VIBE_PROXY_ENABLED === 'true' && !!VIBE_SDK;
 
 // hooks.js (WhatsApp order link that can only go to the shop owner's configured number, phone normaliser, formatting) and its static checks.
@@ -89,7 +94,7 @@ async function runDirect({ kind, prompt, projectDir, projectId }) {
     }
     // credentials pasted into a prompt must never reach a model provider or be copied into the app
     const { text: safePrompt, count: scrubbed } = scrubSecrets(prompt);
-    const r = await generateApp({ prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON), PACK_ON), check: (files) => fullChecks(files, { vibe: VIBE_ON, packs: PACK_ON, packConfig }), scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
+    const r = await generateApp({ prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: withAuthCodeRules(withPayHonestRules(withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON), PACK_ON), PAY_HONEST_ON && VIBE_ON), AUTH_CODE_ON && VIBE_ON), check: (files) => fullChecks(files, { vibe: VIBE_ON, packs: PACK_ON, packConfig, payHonest: PAY_HONEST_ON && VIBE_ON, payKnownText: PAY_HONEST_ON ? `${safePrompt}\n${existing ? Object.values(existing).filter((c) => typeof c === 'string').join('\n') : ''}` : '' }), scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
     if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed };
     writeFiles(projectDir, injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON }), { hooks: PACK_HOOKS, enabled: PACK_ON }));
     return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed };

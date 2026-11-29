@@ -77,3 +77,31 @@ export async function createCheckoutSession({ secretKey, body, fetchImpl, timeou
         return { ok: false, code: e?.name === 'AbortError' ? 'stripe_timeout' : 'stripe_unavailable' };
     } finally { clearTimeout(timer); }
 }
+
+const SESSION_ID = /^cs_[A-Za-z0-9_]{6,200}$/;
+export const isSessionId = (v) => typeof v === 'string' && SESSION_ID.test(v);
+
+/** GET /v1/checkout/sessions/:id with the creator's key. The same hardening as createCheckoutSession; Stripe's own text is never returned. */
+export async function retrieveCheckoutSession({ secretKey, id, fetchImpl, timeoutMs = 10_000 }) {
+    if (!isSessionId(id)) return { ok: false, code: 'stripe_not_found' };
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+        const res = await fetchImpl(`${STRIPE_API}/${encodeURIComponent(id)}`, {
+            method: 'GET', headers: { authorization: `Bearer ${secretKey}` }, redirect: 'manual', signal: ctrl.signal,
+        });
+        const s = res.status;
+        if (s === 404) return { ok: false, code: 'stripe_not_found' };
+        if (s === 401 || s === 403) return { ok: false, code: 'stripe_key_invalid' };
+        if (s === 429) return { ok: false, code: 'stripe_rate_limited' };
+        if (s >= 500) return { ok: false, code: 'stripe_unavailable' };
+        if (s >= 400) return { ok: false, code: 'stripe_rejected' };
+        if (s < 200 || s >= 300) return { ok: false, code: 'stripe_bad_response' };
+        const text = await res.text();
+        let j; try { j = text.length <= MAX_RESPONSE ? JSON.parse(text) : null; } catch { j = null; }
+        if (!j || j.object !== 'checkout.session' || j.id !== id) return { ok: false, code: 'stripe_bad_response' };
+        return { ok: true, session: j };
+    } catch (e) {
+        return { ok: false, code: e?.name === 'AbortError' ? 'stripe_timeout' : 'stripe_unavailable' };
+    } finally { clearTimeout(timer); }
+}

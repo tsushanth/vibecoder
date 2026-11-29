@@ -7,6 +7,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadVibeSdk } from '../../lib/vibe.js';
+import { withSdkFlags } from '../../lib/sdkflags.js';
 
 const names = (ev) => ev.files.map((f) => f.path);
 
@@ -75,7 +76,8 @@ test('proxy enabled: health says so, the prompt teaches vibe, and the delivered 
         const ev = await generate(w.base, 'VIBEAPP a bot you can ask questions');
         assert.equal(ev.type, 'result', JSON.stringify(ev).slice(0, 200));
         assert.ok(names(ev).includes('vibe.js') && names(ev).includes('index.html'), names(ev).join(','));
-        assert.equal(ev.files.find((f) => f.path === 'vibe.js').size, Buffer.byteLength(loadVibeSdk()), 'delivered vibe.js must be the real SDK, not the model-written one');
+        assert.equal(ev.files.find((f) => f.path === 'vibe.js').size, Buffer.byteLength(withSdkFlags(loadVibeSdk(), {})), 'delivered vibe.js must be the real SDK (flags off: without the optional blocks), not the model-written one');
+        assert.ok(!calls[0].system.includes('data-pay-instructions') && !calls[0].system.includes('requestCode'), 'flags off: no honest-payments or sign-in-code rules');
         assert.ok(calls[0].system.includes('vibe.ai.ask('), 'the vibe rules must be in the system prompt');
     } finally { w.child.kill(); }
 });
@@ -155,4 +157,15 @@ test('VIBE_PROXY_ENABLED must be exactly "true" to turn the proxy on', async () 
 
 test('the tests never write outcome lines into the repository', () => {
     assert.equal(fs.existsSync(path.join(WORKER_DIR, 'outcomes.jsonl')), false);
+});
+
+test('PAY_HONEST_ENABLED and AUTH_CODE_ENABLED on: the delivered SDK carries both blocks and the prompt teaches both', async () => {
+    const w = await startWorker({ VIBE_PROXY_ENABLED: 'true', PAY_HONEST_ENABLED: 'true', AUTH_CODE_ENABLED: 'true' });
+    try {
+        calls.length = 0;
+        const ev = await generate(w.base, 'VIBEAPP a bot you can ask questions');
+        assert.equal(ev.type, 'result', JSON.stringify(ev).slice(0, 200));
+        assert.equal(ev.files.find((f) => f.path === 'vibe.js').size, Buffer.byteLength(loadVibeSdk()), 'both flags on: the whole SDK');
+        assert.ok(calls[0].system.includes('data-pay-instructions') && calls[0].system.includes('vibe.pay.confirm') && calls[0].system.includes('vibe.auth.requestCode'));
+    } finally { w.child.kill(); }
 });

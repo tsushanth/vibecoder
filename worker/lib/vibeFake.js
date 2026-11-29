@@ -24,7 +24,22 @@ export function installFake(w) {
             listeners.push(fn);
             return function () { var i = listeners.indexOf(fn); if (i >= 0) listeners.splice(i, 1); };
         },
-        ready: Promise.resolve(null)
+        ready: Promise.resolve(null),
+        // sign-in by emailed code (only in the SDK when the worker's AUTH_CODE_ENABLED flag is on): the fake accepts any six-digit code
+        requestCode: function (email) {
+            return Promise.resolve().then(function () {
+                if (typeof email !== 'string' || !email.trim()) throw fail('vibe.auth.requestCode(email): email must be a non-empty string', 0, 'bad_request');
+                return { ok: true };
+            });
+        },
+        verifyCode: function (email, code) {
+            return Promise.resolve().then(function () {
+                if (typeof email !== 'string' || !email.trim()) throw fail('vibe.auth.verifyCode(email, code): email must be a non-empty string', 0, 'bad_request');
+                if (!/^[0-9]{6}$/.test(String(code == null ? '' : code).replace(/\s+/g, ''))) throw fail('vibe.auth.verifyCode(email, code): the code is 6 digits', 0, 'invalid_code');
+                signedIn = true; notify({ id: user.id, email: user.email });
+                return { id: user.id, email: user.email };
+            });
+        }
     };
 
     var tables = {};
@@ -135,6 +150,14 @@ export function installFake(w) {
             return Promise.resolve().then(function () {
                 if (!signedIn) throw fail('vibe.pay.orders: sign in first', 401, 'unauthorized');
                 return [];
+            });
+        },
+        // vibe.pay.confirm (only in the SDK when PAY_HONEST_ENABLED is on): in the check nothing was ever paid, so it answers "not paid", never "paid"
+        confirm: function (o) {
+            return Promise.resolve().then(function () {
+                o = o || {};
+                if (o.sessionId !== undefined && (typeof o.sessionId !== 'string' || !/^cs_[A-Za-z0-9_]{6,200}$/.test(o.sessionId))) throw fail('vibe.pay.confirm: no Checkout Session id', 0, 'bad_request');
+                return { paid: false, state: 'pending' };
             });
         }
     };

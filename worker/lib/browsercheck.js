@@ -92,8 +92,8 @@ export function filesForRun(files, { vibe = false, sdk = loadVibeSdk(), packs = 
 /** Static checks first (cheap), then the browser check. Async; usable as generateApp's `check`.
  *  opts.vibe: the vibe proxy SDK is enabled. The browser check then runs the app with the real vibe.js injected. */
 export async function fullChecks(files, opts = {}) {
-    const { vibe = false, packs = false, packConfig, ...runtimeOpts } = opts;
-    const s = staticChecks(files, { vibe, packs, packConfig });
+    const { vibe = false, packs = false, packConfig, payHonest = false, payKnownText = '', ...runtimeOpts } = opts;
+    const s = staticChecks(files, { vibe, packs, packConfig, payHonest, payKnownText });
     if (!s.ok) return s;
     const runFiles = filesForRun(files, { vibe, packs });
     const problems = await runtimeProblems(runFiles, runtimeOpts);

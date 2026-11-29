@@ -262,6 +262,32 @@
   }
   var pay = { checkout: payCheckout, orders: payOrders };
 
+  /* BEGIN vibe.pay.confirm */
+  // vibe.pay.confirm({sessionId?, waitMs?}) -> {paid, state, order?}: asks the platform whether this Checkout Session was really paid.
+  // With no sessionId it reads session_id from the address bar, but only on a ?vibe_pay=success return. The address bar alone proves
+  // nothing (anyone can type it): unlock or thank only when paid is true. Polls for up to waitMs (default 15000, max 60000) while the
+  // payment is still being confirmed; state is 'paid', 'pending', 'expired' or 'unknown'.
+  function payConfirm(o) {
+    o = o || {};
+    return Promise.resolve().then(function () {
+      var id = o.sessionId, s = typeof location !== 'undefined' && location.search ? location.search : '';
+      if (id === undefined && /[?&]vibe_pay=success(?:&|$)/.test(s)) { var m = /[?&]session_id=([A-Za-z0-9_]+)/.exec(s); id = m ? m[1] : undefined; }
+      if (typeof id !== 'string' || !/^cs_[A-Za-z0-9_]{6,200}$/.test(id)) throw fail('vibe.pay.confirm: no Checkout Session id (call it on the page the buyer returns to after paying)', 0, 'bad_request');
+      var waitMs = typeof o.waitMs === 'number' && o.waitMs >= 0 ? Math.min(o.waitMs, 60000) : 15000, t0 = Date.now();
+      function once() {
+        return post('pay/confirm', { sessionId: id }, getToken() || undefined).then(function (r) {
+          if (r && r.paid === true) return { paid: true, state: 'paid', order: r.order };
+          if (r && (r.state === 'expired' || r.state === 'unknown')) return { paid: false, state: r.state };
+          if (Date.now() - t0 >= waitMs) return { paid: false, state: 'pending' };
+          return new Promise(function (res) { setTimeout(res, 1500); }).then(once);
+        });
+      }
+      return once();
+    });
+  }
+  pay.confirm = payConfirm;
+  /* END vibe.pay.confirm */
+
   // ---- vibe.storage: files for signed-in users (png, jpeg, gif, webp, pdf, mp3, plain text; up to 5 MB) ----
   function needToken(what) {
     var t = getToken();
@@ -494,4 +520,24 @@
   }
   var device = { isNative: devNative, camera: { capture: devCapture }, geolocation: { get: devLocate }, share: devShare, haptics: { tap: devTap } };
   window.vibe = { version: '1', api: api, ai: { chat: chat, ask: ask }, auth: { signIn: signIn, user: user, signOut: signOut, onChange: onChange, ready: ready }, db: { from: from }, pay: pay, storage: storage, notify: notifyApi, device: device };
+  /* BEGIN vibe.auth.code */
+  // Sign in with a one-time code emailed to the person (works inside an app shell where a link cannot reopen the app).
+  //   vibe.auth.requestCode(email)        -> {ok:true}; emails a 6-digit code that works once for 10 minutes
+  //   vibe.auth.verifyCode(email, code)   -> {id, email}; signs the person in (vibe.auth.onChange fires). Wrong code: err.code 'invalid_code';
+  //                                          err.code 'too_many_attempts' (429): 5 tries per code, ask for a new one.
+  window.vibe.auth.requestCode = function (email) {
+    return Promise.resolve().then(function () {
+      if (typeof email !== 'string' || !email.trim()) throw fail('vibe.auth.requestCode(email): email must be a non-empty string', 0, 'bad_request');
+      return post('auth/request', { email: email.trim(), method: 'code' });
+    });
+  };
+  window.vibe.auth.verifyCode = function (email, code) {
+    return Promise.resolve().then(function () {
+      if (typeof email !== 'string' || !email.trim()) throw fail('vibe.auth.verifyCode(email, code): email must be a non-empty string', 0, 'bad_request');
+      code = String(code == null ? '' : code).replace(/\s+/g, '');
+      if (!/^[0-9]{6}$/.test(code)) throw fail('vibe.auth.verifyCode(email, code): the code is 6 digits', 0, 'invalid_code');
+      return post('auth/consume', { email: email.trim(), code: code }).then(function (r) { setToken(r.token); notify(r.user); return r.user; });
+    });
+  };
+  /* END vibe.auth.code */
 })();

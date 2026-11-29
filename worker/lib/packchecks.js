@@ -257,3 +257,6 @@ export function packProblems(files, { enabled = false, config, hooks = loadPackH
     }
     return problems;
 }
+
+// shared with lib/payhonest.js (honest payments): the same patterns, so the two checks cannot drift apart
+export const SHARED = { RAIL, SIMULATION, PAY_WORD, PAY_CLAIM, CARD_INPUT, QR_WORD, codeFiles, foldDigits, stripGraphics };
