@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase';
 import { useAuthStore, type FairUse } from '@/stores/authStore';
 import { api } from '@/lib/api';
 import { captureFirstTouchInBrowser, getSignupSource } from '@/lib/signupSource';
+import { applyOptOutFromUrl, browserRequestLocale } from '@/lib/analytics';
 
 async function loadSubscriptionStatus(userId: string) {
   try {
@@ -30,6 +31,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const supabase = createClient();
     // First visit on this browser: remember where the person came from, so the signup can carry it.
     captureFirstTouchInBrowser();
+    // An internal browser switches itself out of the counts by opening any page once with ?vb_ignore=1 (see lib/analytics.ts).
+    applyOptOutFromUrl();
 
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
@@ -46,6 +49,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               'Anonymous',
             avatarUrl: session.user.user_metadata?.avatar_url,
             signup_source: getSignupSource(),
+            // Optional language fields (device language of the browser, site language); an older backend ignores them.
+            ...browserRequestLocale(),
           })
           .catch(() => {});
 

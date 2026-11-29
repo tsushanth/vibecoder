@@ -14,14 +14,21 @@ export function createWindowLimiter({ windowMs, max, maxKeys = 10_000, now = () 
     };
 
     return {
-        /** Records an event and returns true if it is within the limit; a refused event is not recorded. */
-        hit(key) {
+        /** Records an event and returns true if it is within the limit; a refused event is not recorded. `limit` overrides max for this call. */
+        hit(key, limit = max) {
             const list = prune(key) || [];
-            if (list.length >= max) return false;
+            if (list.length >= limit) return false;
             list.push(now());
             events.delete(key); events.set(key, list); // most recently used last
             while (events.size > maxKeys) events.delete(events.keys().next().value);
             return true;
+        },
+        /** Takes back the newest event of a key (a request that was admitted but never started its work). */
+        release(key) {
+            const list = events.get(key);
+            if (!list) return;
+            list.pop();
+            if (!list.length) events.delete(key);
         },
         count(key) { return prune(key)?.length || 0; },
         retryAfterMs(key) {

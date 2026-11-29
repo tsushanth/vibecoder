@@ -2,6 +2,7 @@
 import vm from 'node:vm';
 import { checkExternalDeps } from '../validators.js';
 import { vibeProblems } from './vibe.js';
+import { packProblems } from './packchecks.js';
 
 const SKIP_SCRIPT_TYPES = /type\s*=\s*["']?(module|importmap|application\/json|application\/ld\+json|text\/template|text\/x-template)/i;
 
@@ -14,8 +15,9 @@ function syntaxProblem(name, code) {
     }
 }
 
-/** files: { 'index.html': '...', 'js/app.js': '...' }. Returns { ok, hasApp, problems }. */
-export function staticChecks(files, { vibe = false } = {}) {
+/** files: { 'index.html': '...', 'js/app.js': '...' }. Returns { ok, hasApp, problems }.
+ *  packs: WhatsApp-order and shop-contact checks (lib/packchecks.js), off by default. packConfig: see packProblems (null in generation). */
+export function staticChecks(files, { vibe = false, packs = false, packConfig } = {}) {
     const idx = files['index.html'];
     if (!idx || idx.trim().length <= 200) return { ok: false, hasApp: false, problems: ['no usable index.html'] };
     const problems = [];
@@ -36,5 +38,6 @@ export function staticChecks(files, { vibe = false } = {}) {
         if (e) problems.push(e);
     }
     problems.push(...vibeProblems(files, { enabled: vibe }));
+    problems.push(...packProblems(files, { enabled: packs, config: packConfig }));
     return { ok: problems.length === 0, hasApp: true, problems };
 }

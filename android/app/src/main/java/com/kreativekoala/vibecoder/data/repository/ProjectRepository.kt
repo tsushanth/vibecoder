@@ -6,6 +6,7 @@ import com.kreativekoala.vibecoder.data.remote.SseStreamReader
 import com.kreativekoala.vibecoder.data.remote.VibeBuildApi
 import com.kreativekoala.vibecoder.util.AppLanguage
 import com.kreativekoala.vibecoder.util.Constants
+import com.kreativekoala.vibecoder.util.RequestLocale
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import kotlinx.coroutines.flow.Flow
@@ -115,7 +116,9 @@ class ProjectRepository @Inject constructor(
                 creatorId = creatorId,
                 creatorName = creatorName,
                 initialPrompt = initialPrompt,
-                isPublic = isPublic
+                isPublic = isPublic,
+                locale = RequestLocale.device(),
+                uiLanguage = RequestLocale.ui()
             )
         )
         return response.projectId
@@ -144,7 +147,9 @@ class ProjectRepository @Inject constructor(
             prompt = prompt,
             userId = userId,
             userName = userName,
-            referenceImage = referenceImage
+            referenceImage = referenceImage,
+            locale = RequestLocale.device(),
+            uiLanguage = RequestLocale.ui()
         )
         val jsonBody = gson.toJson(request)
         return sseStreamReader.stream(

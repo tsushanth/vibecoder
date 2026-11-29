@@ -16,6 +16,9 @@ let generationRows = 0, tweakRows = 0, usageError = null, subRow = null; const w
 stubSupabase(supabase, (q) => {
     if (q.op === 'insert' || q.op === 'update' || q.op === 'upsert') writes.push({ table: q.table, op: q.op, payload: q.payload });
     if (q.table === 'user_subscriptions') return subRow ? { data: subRow, error: null } : { data: null, error: { code: 'PGRST116' } };
+    // The daily reservation inserts its row first and counts afterwards (services/fairUse.js reserveGeneration): the row counts, a delete gives it back.
+    if (q.table === 'subscription_usage' && q.op === 'insert') { if (q.payload?.action_type === 'generation') generationRows += 1; return { data: { id: 'r-new' }, error: null }; }
+    if (q.table === 'subscription_usage' && q.op === 'delete') { generationRows = Math.max(0, generationRows - 1); return { data: null, error: null }; }
     if (q.table === 'subscription_usage' && q.op === 'select') {
         if (usageError) return { data: null, error: usageError };
         const n = eqOf(q, 'action_type') === 'tweak' ? tweakRows : generationRows;

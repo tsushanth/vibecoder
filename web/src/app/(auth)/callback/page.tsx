@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase';
 import { api } from '@/lib/api';
 import { safeRedirect } from '@/lib/safeRedirect';
+import { browserRequestLocale } from '@/lib/analytics';
 
 export default function CallbackPage() {
   const router = useRouter();
@@ -23,6 +24,7 @@ export default function CallbackPage() {
               session.user.email?.split('@')[0] ||
               'Anonymous',
             avatarUrl: session.user.user_metadata?.avatar_url,
+            ...browserRequestLocale(),
           });
         } catch {
           // User may already exist

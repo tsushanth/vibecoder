@@ -47,7 +47,10 @@ before(async () => {
 });
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
 const url = (p) => `${srv.base}/api/projects${p}`;
-const post = (p, body, headers = {}) => realFetch(url(p), { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+// Each call comes from its own address: the per-IP caps (lib/costGuard.js) are not what these tests are about.
+let ipSeq = 0;
+const post = (p, body, headers = {}) => realFetch(url(p), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': `10.7.${(++ipSeq >> 8) & 255}.${ipSeq & 255}`, ...headers }, body: JSON.stringify(body) });
+supabase.auth.getUser = async (t) => (String(t).startsWith('tok-') ? { data: { user: { id: String(t).slice(4) } }, error: null } : { data: { user: null }, error: { message: 'bad token' } });
 const quiet = async (fn) => { const e = console.error, l = console.log; console.error = console.log = () => {}; try { return await fn(); } finally { console.error = e; console.log = l; } };
 const claude = (text, status = 200) => () => new Response(JSON.stringify({ content: [{ type: 'text', text }] }), { status });
 let uid = 0; const user = () => `plan-user-${++uid}`;
@@ -150,12 +153,12 @@ test('plan: one failure = one report (serverErrorReport skips a response plan:ll
     assert.deepEqual(mw, []);
 });
 
-test('plan: 20/hour rate limit per user, other users unaffected', async () => {
+test('plan: 20/hour rate limit per verified person (the token, not the body id), other people unaffected', async () => {
     process.env.ANTHROPIC_API_KEY = 'sk-test-key'; external = claude(GOOD_PLAN);
-    const u = user();
-    for (let i = 0; i < 20; i++) assert.equal((await post('/plan', { prompt: 'a', userId: u })).status, 200);
-    assert.equal((await post('/plan', { prompt: 'a', userId: u })).status, 429);
-    assert.equal((await post('/plan', { prompt: 'a', userId: user() })).status, 200);
+    const u = user(), as = (id) => ({ authorization: `Bearer tok-${id}` });
+    for (let i = 0; i < 20; i++) assert.equal((await post('/plan', { prompt: 'a', userId: 'ignored-body-id' }, as(u))).status, 200);
+    assert.equal((await post('/plan', { prompt: 'a', userId: user() }, as(u))).status, 429); // a fresh body id does not reset it
+    assert.equal((await post('/plan', { prompt: 'a' }, as(user()))).status, 200);
 });
 
 // ---------------- progress ----------------

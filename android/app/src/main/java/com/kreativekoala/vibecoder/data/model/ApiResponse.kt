@@ -7,7 +7,11 @@ data class RegisterRequest(
     val userId: String,
     val email: String?,
     val displayName: String?,
-    val avatarUrl: String?
+    val avatarUrl: String?,
+    /** Device locale, BCP-47 (see RequestLocale). Optional: old backends ignore it. */
+    val locale: String? = null,
+    /** The language the app shows (see RequestLocale). Optional. */
+    val uiLanguage: String? = null
 )
 
 data class RegisterResponse(
@@ -55,7 +59,9 @@ data class SaveProjectRequest(
     val creatorId: String,
     val creatorName: String?,
     val initialPrompt: String?,
-    val isPublic: Boolean = true
+    val isPublic: Boolean = true,
+    val locale: String? = null,
+    val uiLanguage: String? = null
 )
 
 data class SaveProjectResponse(
@@ -177,7 +183,9 @@ data class GenerateRequest(
     val prompt: String,
     val userId: String,
     val userName: String? = null,
-    val referenceImage: String? = null
+    val referenceImage: String? = null,
+    val locale: String? = null,
+    val uiLanguage: String? = null
 )
 
 data class TweakRequest(

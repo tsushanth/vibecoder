@@ -1,4 +1,5 @@
 import express from 'express';
+import { rateLimitKey } from '../lib/clientIp.js';
 import rateLimit from 'express-rate-limit';
 import { supabase as defaultSupabase } from '../config/database.js';
 import { createThumbnailService, neutralPlaceholderPng, thumbnailLabel } from '../lib/thumbnailService.js';
@@ -23,7 +24,7 @@ export function createThumbnailRouter({
     const placeholder = neutralPlaceholderPng();
     const placeholderEtag = '"placeholder-1"';
     const labels = new Map(); // project id -> {label|null, until}; keeps the database out of the hot path
-    router.use(rateLimit({ windowMs: 60_000, limit: maxPerMinute, standardHeaders: false, legacyHeaders: false, message: { error: 'rate_limited' } }));
+    router.use(rateLimit({ keyGenerator: rateLimitKey, windowMs: 60_000, limit: maxPerMinute, standardHeaders: false, legacyHeaders: false, message: { error: 'rate_limited' } }));
 
     const common = (res) => res.set({ 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox", 'Cross-Origin-Resource-Policy': 'cross-origin' });
     const missing = (res, ttl = 60) => res.status(404).set('Cache-Control', `public, max-age=${ttl}`).json({ error: 'not_found' });
