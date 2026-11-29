@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { api, ApiError } from '@/lib/api';
 import { isValidSubdomain } from '@/lib/utils';
+import { track } from '@/lib/track';
 import { deployBody, deployOutcome, describeDestructive, isConfirmationTyped, confirmPhrases, planDestructive, type DeployOutcome, type DestructiveItem, type Tone } from '@/lib/schemaDeploy';
 import type { DeployResponse, DeploymentInfoResponse, DomainStatusResponse, AddDomainResponse, VerifyDomainResponse } from '@/types/api';
 import { effectiveTier } from '@/lib/pricing';
@@ -113,6 +114,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
   async function handleAddDomain() {
     setDomainError(null);
     if (!customDomain.trim()) return;
+    track('custom_domain_add_clicked', { projectId, surface: 'publish_dialog' });
     setIsDomainAdding(true);
     try {
       await api.post<AddDomainResponse>(

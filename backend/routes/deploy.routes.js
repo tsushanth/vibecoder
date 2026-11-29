@@ -16,6 +16,7 @@ import { costGuard, sendRefusal } from '../lib/costGuard.js';
 import { denyUnlessActor } from '../lib/actAs.js';
 import { removeSites, projectSiteSubdomains } from '../lib/siteRemoval.js';
 import { appEvents, sourceFromRequest } from '../lib/appEventsInstance.js';
+import { projectAgeBucket } from '../lib/appEvents.js';
 
 const DEPLOY_SERVER_URL = process.env.DEPLOY_SERVER_URL || 'http://localhost:4000';
 const INTERNAL_SECRET = requireSecret('INTERNAL_SECRET');
@@ -88,7 +89,7 @@ router.post('/:projectId/deploy', async (req, res) => {
         // Get project
         const { data: project, error: projectError } = await supabase
             .from('projects')
-            .select('bundle, creator_id, github_repo')
+            .select('bundle, creator_id, github_repo, published_url, created_at')
             .eq('id', projectId)
             .single();
 
@@ -181,7 +182,7 @@ router.post('/:projectId/deploy', async (req, res) => {
         // vibe.verify: record that this app uses it and unlock it for a verified creator. No-op unless VIBE_VERIFY_ENABLED is "true". Never fails the deploy.
         try { await syncVerifyForDeploy({ supabase, proxyAdmin: req.app.locals.proxyAdmin, userId, subdomain, bundle }); } catch { /* the periodic sweep corrects the unlock */ }
 
-        appEvents.emit('publish', { userId, props: { source: sourceFromRequest(req) } });
+        appEvents.emit('publish', { userId, props: { source: sourceFromRequest(req), project_id: projectId, republish: !!project.published_url, age_bucket: projectAgeBucket(project.created_at) } });
         res.json({ success: true, url, ...(result.schemaStatus ? { schemaStatus: result.schemaStatus } : {}), ...(result.jobsStatus ? { jobsStatus: result.jobsStatus } : {}), ...(result.schemaStatus === 'needs_confirmation' ? { destructive: result.destructive || [] } : {}) });
     } catch (error) {
         console.error('Deploy error:', error);
@@ -211,7 +212,7 @@ router.delete('/:projectId/deploy', async (req, res) => {
 
         // Take the site itself down. A deploy-server failure must not undo the unpublish; the caller is told so it can retry.
         const { failed } = await removeSites(projectSiteSubdomains({ deployments: deployed }));
-        appEvents.emit('unpublish', { userId, props: { source: sourceFromRequest(req) } });
+        appEvents.emit('unpublish', { userId, props: { source: sourceFromRequest(req), project_id: projectId } });
         res.json({ success: true, ...(failed.length ? { siteRemoval: 'failed' } : {}) });
     } catch (error) {
         console.error('Undeploy error:', error);

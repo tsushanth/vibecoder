@@ -1894,6 +1894,7 @@ const UUID_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 // Build an Android APK from the project's web bundle
 // ============================================
 router.post('/:id/export-apk', async (req, res) => {
+    let apkSource = null; // set once the build is requested: the export events are written only from there on
     try {
         const { id } = req.params;
         const { userId, bundle: clientBundle } = req.body;
@@ -1940,6 +1941,8 @@ router.post('/:id/export-apk', async (req, res) => {
         }
 
         console.log(`[export-apk] Building APK for project ${id}: "${project.title}"`);
+        apkSource = sourceFromRequest(req);
+        appEvents.emit('apk_export_started', { userId, props: { project_id: id, source: apkSource } });
 
         // Forward to worker for APK build (long timeout - Gradle takes ~60s)
         const workerRes = await fetch(`${WORKER_URL}/build-apk`, {
@@ -1960,13 +1963,16 @@ router.post('/:id/export-apk', async (req, res) => {
 
         if (!workerRes.ok) {
             const err = await workerRes.json().catch(() => ({}));
+            appEvents.emit('apk_export_failed', { userId, props: { project_id: id, source: apkSource, status: workerRes.status } });
             return res.status(500).json({ error: err.error || 'APK build failed' });
         }
 
         const result = await workerRes.json();
         console.log(`[export-apk] APK built: ${result.apkSize} bytes in ${result.buildTime}s`);
+        appEvents.emit('apk_export_ready', { userId, props: { project_id: id, source: apkSource } });
         res.json(result);
     } catch (error) {
+        if (apkSource) appEvents.emit('apk_export_failed', { userId: req.body?.userId, props: { project_id: req.params?.id, source: apkSource, error_code: 'UNKNOWN' } });
         console.error(`[export-apk] Error:`, error.message);
         res.status(500).json({ error: `Export failed: ${error.message}` });
     }
@@ -2234,12 +2240,12 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         const tweakSource = sourceFromRequest(req);
         const tweakStartedAt = Date.now();
         tweakOutcome = null;
-        appEvents.emit('tweak_started', { userId, props: { source: tweakSource, prompt_length_bucket: promptLengthBucket(tweakDescription.length) } });
+        appEvents.emit('tweak_started', { userId, props: { project_id: id, source: tweakSource, prompt_length_bucket: promptLengthBucket(tweakDescription.length) } });
         const tweakDone = (event, code, status) => {
             if (tweakOutcome) return;
             tweakOutcome = event;
             if (event === 'tweak_failed') reportFailure('tweak_failed', new Error(`TWEAK_FAILED ${code || 'UNKNOWN'}: a change to an app did not complete`), { ...(status && { http_status: String(status) }) });
-            appEvents.emit(event, { userId, props: { duration_ms: Date.now() - tweakStartedAt, source: tweakSource, error_code: code, status } });
+            appEvents.emit(event, { userId, props: { project_id: id, duration_ms: Date.now() - tweakStartedAt, source: tweakSource, error_code: code, status } });
         };
         tweakDoneRef = tweakDone;
 

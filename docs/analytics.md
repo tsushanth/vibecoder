@@ -28,9 +28,45 @@ One row per event: `id`, `user_id` (the existing user id, nullable), `anon_id` (
 | `first_build_survey` | the one-question prompt after a person's first ready build (web) | `choice` (`game_or_fun`, `personal_tool`, `work_or_business`, `learning`, `just_trying`, `something_else`, `dismissed`), `source` |
 | `promo_impression`, `promo_tap`, `promo_dismiss` | the Android app showed / the person tapped / dismissed a Telegram promotion (`POST /api/events/promo`, signed-in only; needs the app release after 2.7.2). See `docs/channels-metrics.md` | `surface` (`banner`, `create_card`, `post_build`, `account_row`), `lang` (two letters), `source` |
 
+## Return loop events
+
+Added so that returns, shares and visits can be measured per project. All are `app_events` rows; every prop passes the same closed validators as above (`backend/lib/appEvents.js`), so none carries free text. A failure to record any of them never affects a build, a request or a page.
+
+| event | written when | props |
+|---|---|---|
+| `build_started`, `build_ready`, `build_failed`, `tweak_started`, `tweak_ready`, `tweak_failed`, `unpublish` | as before | now also `project_id` |
+| `publish` | as before | `project_id`, `republish` (the app was already live), `age_bucket` (`same_day`, `d1_3`, `d4plus`: the app's age when published) |
+| `project_opened` | the web app opened one of the person's own apps (once per tab session) | `project_id`, `surface` (`project_page`, or `email` after a tracked link), `source` |
+| `share_clicked` | a share action on a published app | `project_id`, `method` (`link`, `qr`, `system`, `whatsapp`), `surface`, `source` |
+| `link_copied` | the live address was copied | `project_id`, `surface`, `source` |
+| `visitor_kit_shown` | the first-visitor kit was on screen (web, flag off by default) | `project_id`, `visits_bucket` (`zero`, `1_9`, `10plus`) |
+| `door_shown`, `door_clicked` | a button for a feature that is not built was shown / tapped. The events and `POST /api/events/client` exist; no such button is built yet. | `door` (`domain`, `play_listing`, `database_login`, `payments`, `whatsapp_notify`, `client_folder`, `apk_export`), `surface` |
+| `apk_export_started`, `apk_export_ready`, `apk_export_failed` | the server asked the worker for an Android export, and how it ended | `project_id`, `source`, `status` / `error_code` on failure |
+| `custom_domain_add_clicked` | the web publish dialog's "add domain" action | `project_id`, `surface` |
+| `custom_domain_verified` | a custom domain changed to active (once) | none |
+| `app_visit` | a person loaded a published app, or the creator's own browser did (written by the deploy server, off unless `VISIT_EVENTS_ENABLED=true`) | `project_id`, `is_owner`, `referrer_kind` (`none`, `self`, `search`, `social`, `messaging`, `other`; the host of the referrer mapped to one word, nothing else kept), `source`. An owner row carries the creator's user id; a visitor row has none. One row per counted visit, one per 30 minutes for the creator's browser. Messaging apps usually send no referrer, so they mostly read as `none`. |
+| `app_open` | as before | now also `returned_via` when the request carried `x-vb-via: <campaign>` (the web app sends it for 30 minutes after a tracked link) |
+| `tracked_link_clicked`, `return_mail_sent`, `return_mail_unsubscribed`, `return_mail_suppressed` | see `docs/return-mail.md` | `campaign`, `channel`, `mail_reason` |
+
+Client actions arrive at `POST /api/events/client` (signed in only, 60 a minute per person, closed event list). Turn the web emission off with `NEXT_PUBLIC_CLIENT_EVENTS=0`.
+
+Not instrumented yet (needs other work): `primitive_used` per generated app (needs the app platform to report), an `is_internal` flag on users (needs a column and a backfill), `error_reason` on every failed build, and the Android emit points (`project_opened` from the home list, `share_clicked`, `door_*`, `apk_export` taps).
+
+```sql
+-- share and visit funnel per published app, last 30 days
+select p.project_id,
+       count(*) filter (where e.event = 'publish') as publishes,
+       count(*) filter (where e.event = 'share_clicked') as shares,
+       count(*) filter (where e.event = 'app_visit' and e.props->>'is_owner' = 'false') as visitor_visits,
+       count(*) filter (where e.event = 'app_visit' and e.props->>'is_owner' = 'true') as owner_visits
+from (select distinct props->>'project_id' as project_id from app_events where props ? 'project_id') p
+join app_events e on e.props->>'project_id' = p.project_id and e.created_at > now() - interval '30 days'
+group by 1 order by 4 desc limit 50;
+```
+
 `source` is `web`, `android`, `ios` or `api` (anything else). It comes from the request's user agent or `X-Client-Platform` header.
 
-What is never stored: prompt text, tweak text, email addresses, error messages, project ids or titles, IP addresses. The allow-list is
+What is never stored: prompt text, tweak text, email addresses, error messages, project titles or addresses, IP addresses. Project ids are stored as the `project_id` prop (a uuid) on the events listed under "Return loop events", so an edit, a publish or a return can be tied to one project. The allow-list is
 enforced in `backend/lib/appEvents.js` (an unknown event is dropped; every prop passes a per-key validator, so free text cannot be
 stored even if a caller passes it). When an account is deleted its events are deleted too (best effort), and the `account_deleted`
 row that remains carries no user id.

@@ -8,7 +8,8 @@ import path from "path";
 import { createClient } from "@supabase/supabase-js";
 import { requireSecret } from "./requireSecret.js";
 import { requireInternal } from "./internalAuth.js";
-import { BEACON_PATH, createVisitCounter, injectBeacon } from "./visits.js";
+import { BEACON_PATH, BEACON_SCRIPT, BEACON_SCRIPT_V2, createVisitCounter, injectBeacon } from "./visits.js";
+import { createVisitEventWriter } from "./visitEvents.js";
 import { reportFailure, installCrashHandlers, createStreakGate } from "./failureReporter.js";
 
 installCrashHandlers();
@@ -75,8 +76,13 @@ setInterval(syncDomainMap, 60_000);
 
 // Five failed writes in a row mean the counts creators see are standing still.
 const visitGate = createStreakGate(5, (why) => reportFailure('deploy:visit_count', new Error('Visit counts are not being saved'), { reason: why }));
+// app_visit usage events (who loaded a published app: the creator or someone else, and a coarse referrer class). Off unless
+// VISIT_EVENTS_ENABLED=true; with it off the served pages and the counter are exactly as before.
+const visitEvents = createVisitEventWriter({ client: supabase });
+const beaconScript = () => (process.env.VISIT_EVENTS_ENABLED === "true" ? BEACON_SCRIPT_V2 : BEACON_SCRIPT);
 const visits = createVisitCounter({
   secret: INTERNAL_SECRET,
+  onEvent: (e) => { void visitEvents.write(e); },
   record: (subdomain) => supabase.rpc("vibebuild_record_app_visit", { p_subdomain: subdomain }),
   onResult: (error) => (error ? visitGate.fail(String(error.code || error.name || "error").slice(0, 20)) : visitGate.ok()),
 });
@@ -390,7 +396,7 @@ async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false }
     if (ext === ".html" || ext === ".htm") {
       let html = injectAds(body.toString("utf-8"), "promo", subdomain);
       if (presetAppId) html = injectAppId(html, subdomain);
-      body = Buffer.from(injectBeacon(html));
+      body = Buffer.from(injectBeacon(html, beaconScript()));
     }
 
     res.send(body);
@@ -420,7 +426,7 @@ async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false }
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       res.setHeader("Cache-Control", "no-cache");
       res.setHeader("X-Content-Type-Options", "nosniff");
-      res.send(Buffer.from(injectBeacon(Buffer.from(await data.arrayBuffer()).toString("utf-8"))));
+      res.send(Buffer.from(injectBeacon(Buffer.from(await data.arrayBuffer()).toString("utf-8"), beaconScript())));
       return;
     }
   }

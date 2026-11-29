@@ -1,0 +1,65 @@
+# One-way return emails
+
+Plumbing for a one-way update email to a creator, with a tracked link back to their app. **Nothing is sent by default and nothing
+here runs on its own.** There is no reply path: the email never asks for an answer, and the response signal is passive behaviour
+(a click, then a return).
+
+## What exists
+
+| piece | where |
+|---|---|
+| service (eligibility, caps, claim-then-send, dry run, bounce and complaint handling) | `backend/services/returnMail.js` |
+| wording (a placeholder) and its fingerprint | `backend/lib/returnMailTemplate.js` |
+| signed tokens: unsubscribe, tracked click, webhook signature | `backend/lib/returnMailToken.js` |
+| public routes: unsubscribe, tracked link, provider webhook | `backend/routes/returnMail.routes.js` (mounted at `/api/return-mail`) |
+| tables (migration written, **not applied**) | `backend/supabase/migrations/20261129000000_return_mail.sql`, rollback in `backend/supabase/rollback/` |
+| preview and run tool | `backend/scripts/return-mail.mjs` |
+
+## Switches (all unset by default)
+
+| variable | meaning |
+|---|---|
+| `RETURN_MAIL_MODE` | `off` (default; anything else counts as off), `dry_run`, `send` |
+| `RETURN_MAIL_SECRET` | 32+ characters, signs every link. Until it is set, the three routes answer as if they did not exist |
+| `RETURN_MAIL_RESEND_API_KEY` | the mail provider key. With no key `send` does nothing |
+| `RETURN_MAIL_FROM` | must be on the verified domain `send.vibebuild.cc` (default `VibeBuild <updates@send.vibebuild.cc>`); another domain is refused |
+| `RETURN_MAIL_PUBLIC_BASE` | https base for the unsubscribe and click links (default `https://vibecoder-api.fly.dev`) |
+| `RETURN_MAIL_WEBHOOK_SECRET` | the provider's webhook signing secret (`whsec_...`); without it the webhook route does not exist |
+| `RETURN_MAIL_APPROVED_FINGERPRINT` | the fingerprint of the approved wording (printed by `preview` and by every run) |
+| `RETURN_MAIL_MAX_PER_RUN`, `RETURN_MAIL_CAP_DAYS`, `RETURN_MAIL_CAP_COUNT` | at most 25 sends per run; at most 1 email per person per 14 days across campaigns (a campaign is also never repeated to one person) |
+| `RETURN_MAIL_DRYRUN_DIR` | where `dry_run` writes (default: a folder under the system temp directory) |
+
+## Safeguards in code
+
+- `send` is refused unless: a key, a signing secret, https links, a From on the verified domain, wording without the `[PLACEHOLDER]`
+  marker, and an approved fingerprint equal to the wording being sent (so the text that goes out is the text that was approved).
+- Never emailed: ids that are not real account ids (chat-only, anonymous), people without a valid address, Apple relay addresses,
+  iOS and chat-channel accounts, anyone suppressed. If the suppression list or the send log cannot be read, nobody is emailed.
+- Each email is claimed in `return_mail_sends` (unique per person and campaign) before the provider is called, and the provider
+  gets an idempotency key: two runs cannot send the same email. A 5xx or dropped connection is retried by a later run; a refusal of
+  the message or address is final.
+- The "your app has N visits" email is only for an app with at least one visit; an unknown count is never written as a number.
+- No app name or any typed text is in a message. No address is written to a log, a file (dry-run files carry a masked address) or an event.
+- Every email carries a signed one-click unsubscribe (`List-Unsubscribe` and `List-Unsubscribe-Post: List-Unsubscribe=One-Click`);
+  opening the link in a browser only shows a button (scanners that open links change nothing). Permanent bounces and complaints
+  reported by the provider suppress the person. Account deletion removes the person's rows.
+- Tracked links record `tracked_link_clicked` (once per 10 minutes per link, not for known link scanners, not for HEAD requests),
+  then redirect to the app with `?vb_via=<campaign>`; the web app then marks that day's `app_open` with `returned_via`. Clicks can
+  still include some security scanners that look like browsers: read click rates as an upper bound, and the return as the real signal.
+
+## Approving and starting (owner steps, in order)
+
+1. `node backend/scripts/return-mail.mjs preview` and read the two rendered messages. Replace the placeholder wording in
+   `lib/returnMailTemplate.js` with the approved text (remove every `[PLACEHOLDER` marker) and run `preview` again for the new fingerprint.
+2. Apply the migration. Set the secrets on the API app: `RETURN_MAIL_SECRET`, `RETURN_MAIL_RESEND_API_KEY`,
+   `RETURN_MAIL_WEBHOOK_SECRET`; point the provider's webhook at `/api/return-mail/webhook` for bounce and complaint events.
+3. `RETURN_MAIL_MODE=dry_run`, then `node backend/scripts/return-mail.mjs run lapsed_visits`: reads the real candidates, writes the
+   exact files, sends nothing. Read a few.
+4. Set `RETURN_MAIL_APPROVED_FINGERPRINT` and `RETURN_MAIL_MODE=send`; run one campaign (at most 25 emails).
+
+Switch off at any time: `RETURN_MAIL_MODE` unset. Unsubscribe and click links keep working while it is off.
+
+## Who gets written to
+
+`findLapsed`: apps that finished building 3 to 30 days ago, whose creator has no `app_open`, `login`, build, change or publish in
+the last 3 days and no newer app. The visits campaign picks the creator's most visited published app.

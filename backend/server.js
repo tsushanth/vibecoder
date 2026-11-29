@@ -23,6 +23,7 @@ import { createSchemaPlanRouter } from './routes/schemaPlan.routes.js';
 import { createBillingPortalRouter } from './routes/billingPortal.routes.js';
 import { createThumbnailRouter } from './routes/thumbnail.routes.js';
 import visitsRoutes from './routes/visits.routes.js';
+import returnMailRoutes from './routes/returnMail.routes.js';
 import { createActivityRecorder } from './lib/activity.js';
 import Stripe from 'stripe';
 import { createProxyAdmin } from './services/proxyAdmin.js';
@@ -76,9 +77,9 @@ app.use(cors({
     ],
     credentials: true,
 }));
-// Skip JSON parsing for Stripe webhook (needs raw body for signature verification)
+// Skip JSON parsing for the Stripe and mail-provider webhooks (they need the raw body for signature verification)
 app.use((req, res, next) => {
-    if (req.originalUrl === '/api/subscriptions/stripe-webhook') {
+    if (req.originalUrl === '/api/subscriptions/stripe-webhook' || req.originalUrl === '/api/return-mail/webhook') {
         next();
     } else {
         express.json({ limit: '50mb' })(req, res, next);
@@ -141,6 +142,8 @@ app.get('/api/status', async (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/events', eventsRoutes);
 app.use('/api/visits', visitsRoutes);
+// One-way return emails: unsubscribe, tracked links and bounce reports. Answers as if absent until RETURN_MAIL_SECRET is set.
+app.use('/api/return-mail', returnMailRoutes);
 app.use('/api/generate-auth', generateAuthRoutes);
 app.use('/api/projects', projectsRoutes);
 app.use('/api/subscriptions', subscriptionsRoutes);
