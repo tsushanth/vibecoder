@@ -1,4 +1,5 @@
 import { clientIp } from '../lib/clientIp.js';
+import { resultNotes } from '../lib/buildNotes.js';
 import { deployServerHeaders } from '../lib/deployServerAuth.js';
 import { apkHostFor } from '../lib/apkHost.js';
 import express from 'express';
@@ -881,7 +882,8 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                     bundleSize: parsed.bundleSize,
                     files: parsed.files,
                     generationTime: parsed.generationTime,
-                    quality: parsed.quality
+                    quality: parsed.quality,
+                    ...resultNotes(parsed.notes) // what the app does not do (data stays on this phone, no push, ...): shown to the creator with the result
                 })}\n\n`);
 
                 // All backend work runs in background after client gets bundle
@@ -2347,6 +2349,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                     bundleSize: parsed.bundleSize,
                     commitSha: parsed.commitSha,
                     generationTime: parsed.generationTime,
+                    ...resultNotes(parsed.notes),
                     tier: limitCheck.tier,
                     used: limitCheck.used !== undefined ? limitCheck.used + 1 : undefined,
                     limit: limitCheck.limit,
