@@ -185,3 +185,31 @@ test('language-first events: three names on the allow-list, props from closed li
     const row = buildRow({ event: 'chip_tapped', userId: 'u1', props: { chip_id: 'ar_booking', lang: 'ar', prompt: 'x', label: 'y' } });
     assert.deepEqual(row.props, { chip_id: 'ar_booking', lang: 'ar' });
 });
+
+test('buildEvents: without tags build_started is exactly as before (no extra keys, no extra events); with tags the three props ride along and two events follow', async () => {
+    const out = [];
+    const be = createBuildEvents({ emit: (e, o) => out.push([e, o]), now: () => 5 });
+    be.buildStarted({ projectId: 'p1', userId: 'u1', source: 'web', prompt: 'hello', kind: 'new' });
+    be.buildStarted({ projectId: 'p2', userId: 'u1', source: 'web', prompt: 'hello', kind: 'new', tags: undefined });
+    assert.equal(out.length, 2);
+    for (const [e, o] of out) {
+        assert.equal(e, 'build_started');
+        assert.deepEqual(Object.keys(o.props).sort(), ['build_kind', 'plan_step_skipped', 'prompt_length_bucket', 'source']);
+    }
+    out.length = 0;
+    be.buildStarted({ projectId: 'p3', userId: 'u1', source: 'web', prompt: 'Lista de pedidos', kind: 'new', tags: { prompt_source: 'chip', chip_id: 'es419_orders', prompt_lang: 'es' } });
+    assert.deepEqual(out.map((o) => o[0]), ['build_started', 'prompt_source', 'prompt_lang']);
+    assert.deepEqual([out[0][1].props.prompt_source, out[0][1].props.chip_id, out[0][1].props.prompt_lang], ['chip', 'es419_orders', 'es']);
+    assert.deepEqual(out[1][1].props, { source: 'web', prompt_source: 'chip', chip_id: 'es419_orders' });
+    assert.deepEqual(out[2][1].props, { source: 'web', prompt_lang: 'es' });
+    out.length = 0;
+    be.buildStarted({ projectId: 'p4', userId: 'u1', source: 'android', prompt: 'x', kind: 'new', tags: { prompt_lang: 'en' } }); // source unknown (old client)
+    assert.deepEqual(out.map((o) => o[0]), ['build_started', 'prompt_lang']);
+    // and through the real recorder, only closed-list values are stored
+    const c = fakeClient(); const ev = createAppEvents({ getClient: () => c, log: quietLog });
+    const real = createBuildEvents({ emit: ev.emit, now: () => 5 });
+    real.buildStarted({ projectId: 'p5', userId: 'u1', source: 'web', prompt: 'SECRET PROMPT', kind: 'new', tags: { prompt_source: 'edited-chip', chip_id: 'ar_booking', prompt_lang: 'ar', prompt: 'SECRET PROMPT' } });
+    await tick();
+    assert.deepEqual(c.inserts.map((i) => i.row.event).sort(), ['build_started', 'prompt_lang', 'prompt_source']);
+    assert.ok(!JSON.stringify(c.inserts).includes('SECRET'));
+});
