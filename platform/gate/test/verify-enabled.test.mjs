@@ -8,14 +8,14 @@ const ADMIN_T = 'admin-' + 'z'.repeat(40);
 let P, skip; const outbound = { verify: [], search: [], pages: [] };
 const SITE = { 'https://victim-biz.example.com/robots.txt': '', 'https://victim-biz.example.com/': '<a href="mailto:info@victim-biz.example.com">mail</a>', 'https://attacker-biz.example.com/robots.txt': '', 'https://attacker-biz.example.com/': '<a href="mailto:hello@attacker-biz.example.com">mail</a>' };
 const fetchHook = async (u, init) => {
-    if (u.startsWith('https://api.millionverifier.com/')) { outbound.verify.push(new URL(u).searchParams.get('email')); return new Response(JSON.stringify({ result: 'ok' }), { status: 200, headers: { 'content-type': 'application/json' } }); }
-    if (u === 'https://api.exa.ai/search') { outbound.search.push(JSON.parse(init.body)); return new Response(JSON.stringify({ results: [] }), { status: 200, headers: { 'content-type': 'application/json' } }); }
+    if (u.startsWith('https://verifier.example.test/')) { outbound.verify.push(new URL(u).searchParams.get('email')); return new Response(JSON.stringify({ result: 'ok' }), { status: 200, headers: { 'content-type': 'application/json' } }); }
+    if (u === 'https://search.example.test/search') { outbound.search.push(JSON.parse(init.body)); return new Response(JSON.stringify({ results: [] }), { status: 200, headers: { 'content-type': 'application/json' } }); }
     if (Object.hasOwn(SITE, u)) { outbound.pages.push(u); return u.endsWith('robots.txt') ? new Response('', { status: 404 }) : new Response(SITE[u], { status: 200, headers: { 'content-type': 'text/html' } }); }
     return null;
 };
 let ATT, VIC, LOCKED;
 before(async () => {
-    P = await startPlatform({ env: { PROXY_ADMIN_TOKEN: ADMIN_T, VERIFY_ENABLED: 'true', VERIFY_EMAIL_API_KEY: 'fake-email-key-0001', VERIFY_SEARCH_API_KEY: 'fake-search-key-0002', VERIFY_IP_FIND_PER_HOUR: '1000', VERIFY_IP_EMAIL_PER_HOUR: '1000', VERIFY_IP_GLOBAL_PER_HOUR: '100000', VERIFY_USER_FIND_PER_HOUR: '1000' }, fetchHook });
+    P = await startPlatform({ env: { PROXY_ADMIN_TOKEN: ADMIN_T, VERIFY_ENABLED: 'true', VERIFY_EMAIL_API_BASE: 'https://verifier.example.test', VERIFY_SEARCH_API_BASE: 'https://search.example.test', VERIFY_EMAIL_API_KEY: 'fake-email-key-0001', VERIFY_SEARCH_API_KEY: 'fake-search-key-0002', VERIFY_IP_FIND_PER_HOUR: '1000', VERIFY_IP_EMAIL_PER_HOUR: '1000', VERIFY_IP_GLOBAL_PER_HOUR: '100000', VERIFY_USER_FIND_PER_HOUR: '1000' }, fetchHook });
     if (P.unavailable) { skip = P.unavailable; return; }
     for (const a of ['gate-att', 'gate-vic', 'gate-locked']) await P.stores.upsertApp({ appId: a, enabled: true });
     const set = (app, body) => P.call(`/admin/apps/${app}/verify`, { body, headers: { authorization: `Bearer ${ADMIN_T}` } });
@@ -64,17 +64,20 @@ t('one project using up its monthly quota does not touch another project', async
     await set('gate-att', { overrides: {} });
 });
 
-t('M-2: an attacker project cannot suppress, or read the suppression of, an address for another tenant, and no app can write the platform list', async () => {
+t('M-2/N-1: an end user cannot suppress anyone else\'s address by check-then-report (only their own), and no app can write the platform list', async () => {
     const victimAddr = 'info@victim-biz.example.com';
     await P.call('/gate-att/verify/email', { body: { address: victimAddr } });                       // the attacker "checks" the victim's address so it has a ledger row
     const rep = await P.call('/gate-att/verify/report', { token: ATT.token, body: { address: victimAddr, outcome: 'bounced' } });
     assert.equal(rep.status, 200);
     assert.equal((await P.db.pool.query('select count(*)::int n from platform.verify_suppressions')).rows[0].n, 0, 'the platform list is untouched');
+    assert.equal((await P.db.pool.query("select count(*)::int n from platform.verify_app_suppressions where app_id = 'gate-att'")).rows[0].n, 0, 'not even the attacker project suppresses it');
+    assert.deepEqual((await P.call('/gate-att/verify/email', { body: { address: victimAddr } })).json, { verdict: 'ok', reason: 'deliverable' });
     const vic = await P.call('/gate-vic/verify/email', { body: { address: victimAddr } }); assert.deepEqual(vic.json, { verdict: 'ok', reason: 'deliverable' });
     const f = await P.call('/gate-vic/verify/find', { token: VIC.token, body: FIND('victim-biz.example.com') }); assert.equal(f.json.address, victimAddr);
-    // the attacker's own answers change only for the attacker
-    assert.deepEqual((await P.call('/gate-att/verify/email', { body: { address: victimAddr } })).json, { verdict: 'invalid', reason: 'suppressed' });
-    // anonymous reports are refused
+    // a user's own address does work, for their own project only
+    assert.equal((await P.call('/gate-att/verify/report', { token: ATT.token, body: { address: 'att-user@example.com', outcome: 'unsubscribed' } })).status, 200);
+    assert.deepEqual((await P.call('/gate-att/verify/email', { body: { address: 'att-user@example.com' } })).json, { verdict: 'invalid', reason: 'suppressed' });
+    assert.deepEqual((await P.call('/gate-vic/verify/email', { body: { address: 'att-user@example.com' } })).json, { verdict: 'ok', reason: 'deliverable' });
     assert.equal((await P.call('/gate-vic/verify/report', { body: { address: victimAddr, outcome: 'bounced' } })).status, 401);
 });
 

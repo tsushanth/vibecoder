@@ -48,9 +48,10 @@ export function createVerifyStore({ pool }) {
             const b = await pool.query("delete from platform.verify_app_suppressions where created_at < $1::date - interval '180 days'", [today]);
             return { ledgerHashesCleared: a.rowCount, projectSuppressionsDeleted: b.rowCount };
         },
-        async hasLedger({ appId, addressHash, sinceDay }) {
-            if (!addressHash) return false;
-            return (await pool.query('select 1 from platform.verify_ledger where app_id = $1 and address_hash = $2 and day >= $3 limit 1', [appId, addressHash, sinceDay])).rowCount > 0;
+        /** The address the signed-in end user registered with in this app (the only address they may report), or null. */
+        async endUserEmail({ appId, userId }) {
+            const r = await pool.query('select email from platform.end_users where app_id = $1 and id = $2', [appId, userId]);
+            return r.rows[0]?.email ?? null;
         },
         /** Rollup for the usage screen and the later billing job: per kind and outcome, for one app and a day range. */
         async ledgerSummary(appId, { fromDay, toDay }) {

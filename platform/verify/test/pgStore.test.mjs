@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { scratchDb, masterKey } from '../../store/test/helpers.mjs';
 import { createPgStores } from '../../store/pg.js';
 import { createVerifyStore } from '../pgStore.js';
+import { createAuthStore } from '../../auth/pgStore.js';
 import { hashAddress } from '../address.js';
 
 // Real local Postgres (a throwaway database, like the other store tests); skipped when none is reachable. Never a production database.
@@ -49,14 +50,12 @@ t('ledger constraints: a billable unit exists only for a find that came back ok;
     }
 });
 
-t('hasLedger: a project can only report addresses it checked, within the window', async () => {
-    const h = hashAddress(MK, 'seen@example.com'); const other = hashAddress(MK, 'unseen@example.com');
-    await store.recordLedger(row({ addressHash: h, day: '2026-10-20' }));
-    assert.equal(await store.hasLedger({ appId: 'app-a', addressHash: h, sinceDay: '2026-09-01' }), true);
-    assert.equal(await store.hasLedger({ appId: 'app-a', addressHash: h, sinceDay: '2026-11-01' }), false);
-    assert.equal(await store.hasLedger({ appId: 'app-b', addressHash: h, sinceDay: '2026-09-01' }), false);
-    assert.equal(await store.hasLedger({ appId: 'app-a', addressHash: other, sinceDay: '2026-09-01' }), false);
-    assert.equal(await store.hasLedger({ appId: 'app-a', addressHash: null, sinceDay: '2026-09-01' }), false);
+t('endUserEmail: the address a signed-in user registered with in THIS app, never another app\'s', async () => {
+    const auth = createAuthStore({ pool: db.pool });
+    const ua = await auth.upsertUser({ appId: 'app-b', email: 'reporter@example.com' });
+    assert.equal(await store.endUserEmail({ appId: 'app-b', userId: ua }), 'reporter@example.com');
+    assert.equal(await store.endUserEmail({ appId: 'app-a', userId: ua }), null, 'the id does not exist in another app');
+    assert.equal(await store.endUserEmail({ appId: 'app-b', userId: '00000000-0000-4000-8000-000000000000' }), null);
 });
 
 t('suppressions: idempotent, platform-wide, null-safe, closed reasons', async () => {

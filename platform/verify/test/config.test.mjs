@@ -22,8 +22,8 @@ test('only the exact string "true" enables it', () => {
 });
 
 test('keys come only from the documented env names and never show up when the config is printed or serialised', () => {
-    const c = loadVerifyConfig({ VERIFY_ENABLED: 'true', VERIFY_EMAIL_API_KEY: ' mv-fake-0001 ', VERIFY_SEARCH_API_KEY: 'exa-fake-0002' });
-    assert.deepEqual(c.secrets, { emailKey: 'mv-fake-0001', searchKey: 'exa-fake-0002' });
+    const c = loadVerifyConfig({ VERIFY_ENABLED: 'true', VERIFY_EMAIL_API_KEY: ' email-key-fake-0001 ', VERIFY_SEARCH_API_KEY: 'search-key-fake-0002' });
+    assert.deepEqual(c.secrets, { emailKey: 'email-key-fake-0001', searchKey: 'search-key-fake-0002' });
     for (const s of [JSON.stringify(c), JSON.stringify({ ...c }), String(Object.keys(c)), require_inspect(c)]) assert.equal(/fake-000/.test(s), false);
     // other providers' key variables are never read (names built at run time so no scanner mistakes this test for a leaked key)
     const others = { [`OPENAI_${'API_KEY'}`]: 'not-a-real-value', [`ANTHROPIC_${'API_KEY'}`]: 'not-a-real-value' };
@@ -66,6 +66,12 @@ test('the API\'s VIBEBUILD_KILL_SWITCH also stops provider spend here when it is
     assert.equal(killSwitchOn(loadVerifyConfig({ VIBEBUILD_KILL_SWITCH: 'off', VERIFY_KILL_SWITCH: 'on' }).killSwitchRaw), true);
 });
 
+test('provider hosts can be replaced by https URLs only (a bad value is ignored and named)', () => {
+    assert.deepEqual(loadVerifyConfig({ VERIFY_EMAIL_API_BASE: 'https://verifier.example.test', VERIFY_SEARCH_API_BASE: 'https://search.example.test' }).providerUrls, { email: 'https://verifier.example.test', search: 'https://search.example.test' });
+    const bad = loadVerifyConfig({ VERIFY_EMAIL_API_BASE: 'http://verifier.example.test', VERIFY_SEARCH_API_BASE: 'nope' });
+    assert.deepEqual(bad.providerUrls, {}); assert.deepEqual([...bad.warnings].sort(), ['VERIFY_EMAIL_API_BASE', 'VERIFY_SEARCH_API_BASE']);
+});
+
 test('quota data: definitions, override validation (replaces the whole set), junk in storage ignored', () => {
     assert.deepEqual(defaultQuotas(), { freeVerificationsPerMonth: 50, freeFindsPerMonth: 10, findsPerDay: 200, requestsPerDay: 500 });
     assert.deepEqual(validateQuotaOverrides({ freeFindsPerMonth: 25 }), { ok: true, overrides: { freeFindsPerMonth: 25 } });
@@ -84,5 +90,5 @@ test('the proxy config carries the verify settings and stays valid with none of 
     const base = { DATABASE_URL: 'postgres://unused/x', VIBE_MASTER_KEY: 'ab'.repeat(32), OPENROUTER_API_KEY: 'sk-or-v1-FAKE', BASE_DOMAIN: 'vibebuild.cc', PROXY_ADMIN_TOKEN: 'a'.repeat(40) };
     assert.equal(loadConfig(base).verify.enabled, false);
     assert.equal(loadConfig({ ...base, VERIFY_ENABLED: 'true', VERIFY_FREE_FINDS_PER_MONTH: '3' }).verify.quotas.freeFindsPerMonth, 3);
-    assert.equal('verify' in JSON.parse(JSON.stringify(loadConfig({ ...base, VERIFY_SEARCH_API_KEY: 'exa-fake-9' }))) && /exa-fake-9/.test(JSON.stringify(loadConfig({ ...base, VERIFY_SEARCH_API_KEY: 'exa-fake-9' }))), false);
+    assert.equal('verify' in JSON.parse(JSON.stringify(loadConfig({ ...base, VERIFY_SEARCH_API_KEY: 'search-key-fake-9' }))) && /search-key-fake-9/.test(JSON.stringify(loadConfig({ ...base, VERIFY_SEARCH_API_KEY: 'search-key-fake-9' }))), false);
 });

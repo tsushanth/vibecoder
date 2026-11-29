@@ -2,17 +2,16 @@
 // uses vibe.verify ("declared") and (2) its CREATOR is verified (a confirmed email or a confirmed phone). Only both together set the
 // proxy's `unlocked` for that one app, because the providers behind it (email verification, web search) cost money per call and must not
 // be reachable through every app of a verified creator, nor through a throwaway account.
-//  - at deploy: the bundle is read for vibe.verify and both facts are written (syncVerifyForDeploy);
+//  - at deploy: every code file of the bundle is read (outside comments) for vibe.verify and both facts are written (syncVerifyForDeploy);
 //  - every 15 minutes (tier sweep): `declared` is kept, the creator's verification is re-read, and `unlocked` follows it (syncVerifyUnlockForUser).
 // All of it is OFF unless VIBE_VERIFY_ENABLED is exactly "true" on this API, so today the sweep and the deploy make no extra call.
 // Best effort: a problem is logged by code only and never fails a deploy or the sweep.
-import { readRootFile } from '../lib/bundleZip.js';
+import { readTextFiles } from '../lib/bundleZip.js';
 
 const SUBDOMAIN = /^[a-z0-9][a-z0-9-]{1,60}[a-z0-9]$/;
 const USES_VERIFY = /\bvibe\.verify\b/;
-// Root-level files only (the bundle reader does not walk folders); an app that keeps its code deeper is not detected and stays locked.
-const CODE_FILES = ['index.html', 'app.js', 'script.js', 'main.js', 'index.js'];
-const MAX_FILE_BYTES = 1_000_000;
+const CODE_FILE = /\.(?:html?|js|mjs)$/i;
+const isSdkFile = (name) => /(?:^|\/)vibe(?:-verify)?\.js$/.test(name);   // the platform's own files are not the app's code
 
 export const verifyFlagOn = (env = process.env) => env.VIBE_VERIFY_ENABLED === 'true';
 
@@ -23,13 +22,35 @@ export function creatorIsVerified(user) {
     return Boolean(user.email_confirmed_at) || Boolean(user.phone_confirmed_at);
 }
 
-/** Does the deployed app's code (root files of its zip bundle) mention vibe.verify? */
-export function bundleUsesVerify(bundleBase64) {
-    for (const name of CODE_FILES) {
-        const f = readRootFile(bundleBase64, name, MAX_FILE_BYTES);
-        if (f.status === 'found' && USES_VERIFY.test(f.text)) return true;
+/**
+ * Removes comments from JavaScript or HTML text without touching string contents: // and /* *\/ comments are dropped outside strings
+ * (so "https://x"; vibe.verify.email() on one line still counts), and <!-- --> blocks are dropped first. Single and double quoted
+ * strings end at a line break, so an apostrophe in prose cannot swallow the rest of the file.
+ */
+export function stripComments(text) {
+    const src = String(text).replace(/<!--[\s\S]*?-->/g, ' ');
+    let out = ''; let i = 0; let quote = null;
+    while (i < src.length) {
+        const c = src[i]; const d = src[i + 1];
+        if (quote) {
+            out += c;
+            if (c === '\\') { out += d ?? ''; i += 2; continue; }
+            if (c === quote || (c === '\n' && quote !== '`')) quote = null;
+            i += 1; continue;
+        }
+        if (c === '"' || c === "'" || c === '`') { quote = c; out += c; i += 1; continue; }
+        if (c === '/' && d === '/') { while (i < src.length && src[i] !== '\n') i += 1; continue; }
+        if (c === '/' && d === '*') { const end = src.indexOf('*/', i + 2); i = end < 0 ? src.length : end + 2; out += ' '; continue; }
+        out += c; i += 1;
     }
-    return false;
+    return out;
+}
+
+/** Does the deployed app's own code (every .html, .js and .mjs file in the bundle, in any folder) use vibe.verify outside comments? */
+export function bundleUsesVerify(bundleBase64) {
+    const r = readTextFiles(bundleBase64, (name) => CODE_FILE.test(name) && !isSdkFile(name));
+    if (r.status !== 'ok') return false;   // unreadable: stay locked
+    return r.files.some((f) => USES_VERIFY.test(stripComments(f.text)));
 }
 
 async function creatorVerified(supabase, userId) {

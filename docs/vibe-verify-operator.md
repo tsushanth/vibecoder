@@ -4,7 +4,7 @@ Design and go-live notes for `platform/verify/`. The creator-facing text is `doc
 
 ## What it is
 
-`vibe.verify.email`, `vibe.verify.find` and `vibe.verify.report`, served by `vibe-proxy` (`platform/verify/`): routes `POST /<app>/verify/{email,find,report}`. Usage is metered; nothing is charged. Providers sit behind an injected interface (`providerKit.js`): one adapter for email verification (`millionverifier.js`) and one for web search (`exa.js`); all vendor details are in those two files and the tests run on fakes.
+`vibe.verify.email`, `vibe.verify.find` and `vibe.verify.report`, served by `vibe-proxy` (`platform/verify/`): routes `POST /<app>/verify/{email,find,report}`. Usage is metered; nothing is charged. Providers sit behind an injected interface (`providerKit.js`): one adapter for email verification and one for web search (`platform/verify/emailAdapter.js` and `searchAdapter.js`, which are the only files that know a provider's host, request shape and result vocabulary); the tests run on fakes.
 
 `find`: given a website, or the best organic search result for the business, read the home page and up to 3 contact or about pages, else ask the search provider for pages of that one domain; verify at most 3 candidates; only a role mailbox published on the business's own domain is ever returned. Every fetch goes through `pinnedFetch.js` (the host is resolved once, every answer checked, the connection made to that address), `robots.js` (linear-time matcher, capped rule count and lengths, an unreadable or oversize robots.txt means "do not crawl"), one request per second per host per process, one deadline over headers and body for each request and one deadline for the whole find.
 
@@ -14,6 +14,7 @@ Design and go-live notes for `platform/verify/`. The creator-facing text is `doc
 |---|---|---|---|
 | vibe-proxy | `VERIFY_ENABLED` | unset = off | exactly `true` mounts the service. Off: the verify paths are not routes at all (404 like any unknown path, nothing metered, no table touched) |
 | vibe-proxy | `VERIFY_EMAIL_API_KEY`, `VERIFY_SEARCH_API_KEY` (Fly secrets) | unset | without a key the call answers `unknown/unavailable` |
+| vibe-proxy | `VERIFY_EMAIL_API_BASE`, `VERIFY_SEARCH_API_BASE` | unset | optional https base URLs replacing the providers' default hosts (a sandbox) |
 | vibe-proxy | `VERIFY_BUDGET_MODE` | `enforce` | `enforce` skips a call that would pass the daily ceiling (the app gets `unknown`); `report` books and counts only (dry run); `off` books nothing |
 | vibe-proxy | `VERIFY_DAILY_BUDGET_USD` | 0.5 (max 10 in code) | platform-wide ceiling per UTC day of booked estimates |
 | vibe-proxy | `VERIFY_KILL_SWITCH` (or the API's `VIBEBUILD_KILL_SWITCH` set on this app) | running | any value other than unset/0/false/off/no stops every provider call; apps get `unknown/paused`. Read at start: change it and restart the machines |
@@ -30,7 +31,7 @@ A bad numeric value never stops the proxy: the default is used and the setting n
 
 ## Unlock, per app
 
-An app's calls are answered only when its row in `platform.verify_app_settings` has `unlocked = true`, which needs both `declared` (the deployed app's code mentions `vibe.verify`, read from the root files of its bundle at deploy time) and a verified creator (a confirmed email or phone in Supabase Auth). The deploy hook sets both; the 15-minute sweep keeps `unlocked` in step with the creator's verification and never unlocks an app that did not declare it. An app that keeps its code in sub-folders is not detected and stays locked. Quotas can be overridden per project: `POST /admin/apps/:app/verify {overrides}`.
+An app's calls are answered only when its row in `platform.verify_app_settings` has `unlocked = true`, which needs both `declared` (the deployed app's code mentions `vibe.verify`, read from the root files of its bundle at deploy time) and a verified creator (a confirmed email or phone in Supabase Auth). The deploy hook sets both; the 15-minute sweep keeps `unlocked` in step with the creator's verification and never unlocks an app that did not declare it. Every `.html`, `.js` and `.mjs` file of the bundle in any folder is read (up to 300 files, 1 MB each) and matches inside comments are ignored; an unreadable bundle stays locked. Quotas can be overridden per project: `POST /admin/apps/:app/verify {overrides}`.
 
 ## Metering and spend
 
@@ -40,7 +41,7 @@ Spend is booked in a platform-wide daily counter (`verifyspend:<day>`), in `enfo
 
 ## Suppression and retention
 
-A project's `vibe.verify.report` (signed-in user, only for an address that project checked in the last 90 days) suppresses that address for that project only (`verify_app_suppressions`). The platform-wide list (`verify_suppressions`) is written only by the operator (`POST /admin/apps/:app/verify/suppress`, for removal requests and known hard bounces) or, later, by verified provider bounce data; an app can never write it. `find` never returns a suppressed address, and a platform-wide match answers `email` like any dead mailbox, so the list cannot be read. Addresses are stored only as an HMAC derived from `VIBE_MASTER_KEY`: rotating that key invalidates every stored hash, which empties both lists in effect. Retention: `store.purge` (run at start and daily) clears `address_hash` from ledger rows older than 90 days (the metering counts stay) and drops project suppressions older than 180 days.
+`vibe.verify.report` (signed-in user) suppresses an address for that project only (`verify_app_suppressions`), and only when it is the address that user is registered with in the app: a user report about anyone else's address is accepted and ignored, so check-then-report cannot be used to make an app treat another person's address as dead. Bounces of other people's addresses are a platform signal: the operator admin route today, verified mail-bounce data later. The platform-wide list (`verify_suppressions`) is written only by the operator (`POST /admin/apps/:app/verify/suppress`, for removal requests and known hard bounces) or, later, by verified provider bounce data; an app can never write it. `find` never returns a suppressed address, and a platform-wide match answers `email` like any dead mailbox, so the list cannot be read. Addresses are stored only as an HMAC derived from `VIBE_MASTER_KEY`: rotating that key invalidates every stored hash, which empties both lists in effect. Retention: `store.purge` (run at start and daily) clears `address_hash` from ledger rows older than 90 days (the metering counts stay) and drops project suppressions older than 180 days.
 
 ## Before it can go live
 

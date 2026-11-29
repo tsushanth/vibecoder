@@ -134,7 +134,11 @@ export function createVerifyService({ getConfig, verifier = null, searcher = nul
         const v = validateFindInput(input);
         if (!v.ok) return { ok: false, reason: 'invalid_input', detail: v.detail };
         if (!verifier || !searcher || !crawler) { await ledger({ appId, kind: 'find', outcome: 'unavailable', billableUnits: 0, estCostMicros: 0, verifierCalls: 0, searchCalls: 0, addressHash: null }); return unknownFind({ reason: 'unavailable' }); }
-        if (findsRunning >= g.config.maxConcurrentFinds) return unknownFind({ reason: 'busy' });   // one process never has more than a few finds in flight
+        // The cap is a real cap: the check and the reservation happen in the same synchronous step (no await between them), and the slot
+        // is released in a finally that covers everything after it, so no interleaving of simultaneous finds can pass the limit.
+        if (findsRunning >= g.config.maxConcurrentFinds) return unknownFind({ reason: 'busy' });
+        findsRunning += 1;
+        try {
         const dKey = `verify:qd:${appId}:${day()}:find`; const mKey = `verify:qm:${appId}:${month()}:find`;
         const giveBack = async () => { await give(dKey, DAY_TTL); await give(mKey, MONTH_TTL); };
         try {
@@ -148,7 +152,6 @@ export function createVerifyService({ getConfig, verifier = null, searcher = nul
         const finder = createFinder({ searcher, verifier, crawler, resolve, isSuppressed: (addr) => isSuppressed(appId, hashOf(addr)) });
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), g.config.findDeadlineMs);
-        findsRunning += 1;
         let r;
         try { r = await finder({ business: v.business, country: v.country, website: v.website }, { signal: ctrl.signal }); }
         catch (e) {
@@ -161,18 +164,21 @@ export function createVerifyService({ getConfig, verifier = null, searcher = nul
             if (actual === 0 && (await mayRefund(appId, e))) await giveBack();
             await ledger({ appId, kind: 'find', outcome: 'provider_error', billableUnits: 0, estCostMicros: actual, verifierCalls: Math.max(0, verifies), searchCalls: Math.max(0, searches), addressHash: null });
             return unknownFind({ reason: failReason(e) });
-        } finally { clearTimeout(timer); findsRunning -= 1; }
+        } finally { clearTimeout(timer); }
         const actual = r.calls.search * sCost + r.calls.verify * vCost;
         await booking.adjust(actual);
         if (r.calls.search + r.calls.verify === 0) await giveBack();            // nothing paid was used (for example the site could not be reached): no quota spent
         const outcome = r.verdict === 'unknown' && NOT_FOUND_REASONS.includes(r.reason) ? 'not_found' : r.verdict;
         await ledger({ appId, kind: 'find', outcome, billableUnits: r.verdict === 'ok' ? 1 : 0, estCostMicros: actual, verifierCalls: r.calls.verify, searchCalls: r.calls.search, addressHash: r.address ? hashOf(r.address) : null });
         return { ok: true, body: { address: r.address, source_url: r.source_url, verdict: r.verdict, reason: r.reason } };
+        } finally { findsRunning -= 1; }
     }
 
-    // Bounce feedback from an app. It needs a signed-in end user and it only changes THAT project's own answers: a project can suppress
-    // an address it checked in the last 90 days for itself, never for anyone else. The platform-wide list is written only by the
-    // operator (admin API) or by verified provider bounce data, never by an app.
+    // Bounce feedback. A signed-in end user may report ONLY the address they are registered with in this app ("this address bounces" or
+    // "stop using it"); it then changes that project's own answers for that address. Reports about any other address are accepted and
+    // ignored (the answer is the same, so nothing can be probed), which means an end user cannot make an app treat somebody else's address
+    // as dead by checking it and reporting it. Bounces of other people's addresses are a platform signal (mail bounce data, or the operator
+    // through the admin API), never a user report. The platform-wide list is written only by the operator.
     async function report({ appId, userId = null, ip = '', address, outcome }) {
         const g = await gate({ appId, kind: 'report', userId, ip, needUser: true });
         if (!g.ok) return g;
@@ -180,8 +186,8 @@ export function createVerifyService({ getConfig, verifier = null, searcher = nul
         if (!a || !REPORT_OUTCOMES.includes(outcome)) return { ok: false, reason: 'invalid_input', detail: !a ? 'address' : 'outcome' };
         const h = hashOf(a);
         try {
-            const since = new Date(now() - 90 * 86_400_000).toISOString().slice(0, 10);
-            if (await store.hasLedger({ appId, addressHash: h, sinceDay: since })) await store.suppressForApp({ appId, addressHash: h, reason: outcome });
+            const own = normalizeEmail(await store.endUserEmail({ appId, userId }));
+            if (own && hashOf(own) === h) await store.suppressForApp({ appId, addressHash: h, reason: outcome });
         } catch { return { ok: false, reason: 'unavailable' }; }
         return { ok: true, body: { ok: true } };
     }

@@ -3,7 +3,7 @@
  *
  *   vibe.verify.email(address)                       -> {verdict: 'ok'|'risky'|'invalid'|'unknown', reason}   (works signed out)
  *   vibe.verify.find({business, country, website?})  -> {address, source_url, verdict, reason}                 (signed-in user only; general business addresses only)
- *   vibe.verify.report({address, outcome})           -> {ok: true}   outcome: 'bounced' | 'complained' | 'unsubscribed' (bounce feedback, signed-in user)
+ *   vibe.verify.report({address, outcome})           -> {ok: true}   outcome: 'bounced' | 'complained' | 'unsubscribed' (the signed-in user's OWN address only; reports about other addresses are ignored)
  *
  * Fail open: when the service is not there (not switched on, rolled back, a 5xx, offline, a timeout) or the app's owner is not verified yet,
  * email and find RESOLVE {verdict: 'unknown', reason: 'unavailable' | 'creator_not_verified'} instead of rejecting, so a form never breaks

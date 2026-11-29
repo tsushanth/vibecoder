@@ -22,3 +22,6 @@ export function createMillionVerifier({ apiKey, fetchImpl = globalThis.fetch, ti
         },
     };
 }
+
+/** The neutral name the rest of the code uses. */
+export const createEmailVerifier = createMillionVerifier;

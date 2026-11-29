@@ -99,7 +99,7 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
     let verifyService; let verifyStore; let verifyPurgeTimer = null;
     if (config.verify.enabled) {
         for (const w of config.verify.warnings) log(JSON.stringify({ ts: new Date().toISOString(), event: 'verify_config_warning', setting: w }));
-        const providers = createProviders({ secrets: config.verify.secrets, fetchImpl });
+        const providers = createProviders({ secrets: config.verify.secrets, fetchImpl, baseUrls: config.verify.providerUrls });
         verifyStore = createVerifyStore({ pool });
         verifyService = createVerifyService({
             getConfig: () => config.verify, verifier: providers.verifier, searcher: providers.searcher,

@@ -27,11 +27,29 @@ test('a creator is verified by a confirmed email or a confirmed phone, never by 
     for (const u of [null, undefined, 'x', {}, { email: 'a@example.com' }, { email_confirmed_at: null, phone_confirmed_at: null }, { is_anonymous: true, email_confirmed_at: 'x' }, { app_metadata: { provider: 'anonymous' }, phone_confirmed_at: 'x' }]) assert.equal(creatorIsVerified(u), false, JSON.stringify(u));
 });
 
-test('S-3: an app is "declared" only when its own code (root files) uses vibe.verify', () => {
+test('S-3/N-3: an app is "declared" when ANY of its code files (any folder) uses vibe.verify outside a comment', () => {
     assert.equal(bundleUsesVerify(USES), true); assert.equal(bundleUsesVerify(PLAIN), false);
     assert.equal(bundleUsesVerify(zip([file('index.html', '<html></html>'), file('app.js', 'vibe.verify.find({})')])), true);
-    assert.equal(bundleUsesVerify(zip([file('src/app.js', 'vibe.verify.find({})')])), false, 'nested files are not read: such an app stays locked');
+    assert.equal(bundleUsesVerify(zip([file('index.html', 'x'), file('src/js/deep/app.js', 'vibe.verify.find({})')])), true, 'nested files are read');
+    assert.equal(bundleUsesVerify(zip([file('index.html', 'x'), file('pages/a.html', '<script>vibe.verify.email(a)</script>')])), true);
+    assert.equal(bundleUsesVerify(zip([file('app.mjs', 'vibe.verify.email(a)')])), true);
+    assert.equal(bundleUsesVerify(zip([file('index.html', 'x'), file('vibe.js', 'vibe.verify = {}'), file('vibe-verify.js', 'v.verify = {}; // vibe.verify')])), false, 'the platform\'s own files do not count');
+    assert.equal(bundleUsesVerify(zip([file('notes.txt', 'vibe.verify.email(a)'), file('data.json', '{"a":"vibe.verify"}')])), false, 'only code files');
     for (const bad of [null, undefined, '', 'not a zip', 5]) assert.equal(bundleUsesVerify(bad), false);
+    assert.equal(bundleUsesVerify(zip(Array.from({ length: 301 }, (_, i) => file(`f${i}.js`, 'var a;')))), false, 'more than 300 code files: unreadable, stays locked');
+});
+
+test('N-3: matches inside comments are ignored; strings and URLs do not hide a real call', () => {
+    const only = (js) => bundleUsesVerify(zip([file('app.js', js)]));
+    assert.equal(only('// vibe.verify.email(a)'), false); assert.equal(only('/* vibe.verify.find({}) */ var a;'), false);
+    assert.equal(only('/* multi\nline vibe.verify */\nvar a = 1;'), false);
+    assert.equal(only('var u = "https://x.test/a"; vibe.verify.email(a);'), true, 'a // inside a string is not a comment');
+    assert.equal(only("var s = 'it\\'s'; vibe.verify.email(a);"), true);
+    assert.equal(only('var a = 1; // note\nvibe.verify.email(a);'), true);
+    assert.equal(only('var t = `line1\n// not a comment\n`; vibe.verify.email(a);'), true);
+    assert.equal(bundleUsesVerify(zip([file('index.html', '<!-- vibe.verify.email(a) --><p>hi</p>')])), false);
+    assert.equal(bundleUsesVerify(zip([file('index.html', "<p>don't</p>\n<script>vibe.verify.email(a)</script>")])), true, 'an apostrophe in prose does not swallow the script');
+    assert.equal(only('var x = 1; /* unterminated vibe.verify'), false);
 });
 
 test('applyVerifyState: unlocked = declared AND verified, written only when something changes, never throws', async () => {

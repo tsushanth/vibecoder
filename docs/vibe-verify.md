@@ -37,7 +37,7 @@ const f = await vibe.verify.find({ business: "Harbour Gym", country: "NZ", websi
 ```js
 await vibe.verify.report({ address: "someone@example.com", outcome: "bounced" }); // "bounced" | "complained" | "unsubscribed"
 ```
-Tell the platform when an address bounced or asked to stop (signed-in user). It is then treated as invalid for **your app** from then on. A report only counts for an address your app checked in the last 90 days, and never changes another app's answers.
+Lets the signed-in person say that **their own** address bounces or that they want no more mail (`outcome` `bounced`, `complained` or `unsubscribed`). The address is then treated as invalid for **your app** from then on. A report about any other address is accepted and ignored, and a report never changes another app's answers: bounces of other people's addresses are a platform signal, not a user report.
 
 ## Limits (per app, adjustable by the platform)
 

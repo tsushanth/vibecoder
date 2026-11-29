@@ -138,7 +138,7 @@ test('limits: per-project request cap (every kind, even free syntax checks), per
     assert.equal((await email(t, { userId: '22222222-2222-4222-8222-222222222222', ip: '3.3.3.4' })).ok, true);
 });
 
-test('suppression: a project\'s own report answers "invalid/suppressed" for that project; the platform list answers like a dead mailbox (no oracle); neither calls the provider or uses quota', async () => {
+test('suppression: a project\'s own record answers "invalid/suppressed" for that project; the platform list answers like a dead mailbox (no oracle); neither calls the provider or uses quota', async () => {
     const t = mk();
     t.store.appSuppressed.set(`app-a|${hashAddress(MK, 'info@example.com')}`, 'bounced'); t.store.suppressed.set(hashAddress(MK, 'sales@example.com'), { reason: 'operator' });
     assert.deepEqual(await email(t), { ok: true, body: { verdict: 'invalid', reason: 'suppressed' } });
@@ -148,28 +148,31 @@ test('suppression: a project\'s own report answers "invalid/suppressed" for that
     assert.equal((await t.svc.email({ appId: 'app-b', ip: '4.4.4.4', address: 'info@example.com' })).body.verdict, 'ok', 'another project is not affected by app-a\'s report');
 });
 
-test('M-2: bounce feedback needs a signed-in user, only counts for an address THIS project checked, and changes only THIS project\'s answers', async () => {
-    const t = mk(); const rep = (extra) => t.svc.report({ appId: 'app-a', userId: U1, ip: '1.1.1.1', address: 'info@example.com', outcome: 'bounced', ...extra });
-    await email(t, { address: 'info@example.com' });
-    assert.equal((await t.svc.report({ appId: 'app-a', ip: '1.1.1.1', address: 'info@example.com', outcome: 'bounced' })).reason, 'unauthorized', 'a signed-out caller cannot report');
-    assert.equal(t.store.appSuppressed.size, 0);
-    assert.deepEqual(await rep({ address: 'never-seen@example.com' }), { ok: true, body: { ok: true } }); assert.equal(t.store.appSuppressed.size, 0, 'an address the project never checked');
-    assert.deepEqual(await t.svc.report({ appId: 'app-b', userId: U1, ip: '1.1.1.2', address: 'info@example.com', outcome: 'bounced' }), { ok: true, body: { ok: true } });
-    assert.equal(t.store.appSuppressed.size, 0, 'another project cannot suppress an address it did not check');
-    assert.deepEqual(await rep({ address: 'Info@Example.com' }), { ok: true, body: { ok: true } });
+test('M-2/N-1: a signed-in user can report only THEIR OWN address; reports about anyone else\'s address are accepted and ignored, so check-then-report cannot suppress another person', async () => {
+    const t = mk(); t.store.endUsers.set(`app-a|${U1}`, 'me@example.com');
+    const rep = (extra) => t.svc.report({ appId: 'app-a', userId: U1, ip: '1.1.1.1', address: 'me@example.com', outcome: 'bounced', ...extra });
+    assert.equal((await t.svc.report({ appId: 'app-a', ip: '1.1.1.1', address: 'me@example.com', outcome: 'bounced' })).reason, 'unauthorized', 'signed out cannot report');
+    // the attack: check someone else's address (so it has a ledger row), then report it
+    await email(t, { address: 'victim@example.com' });
+    assert.deepEqual(await rep({ address: 'victim@example.com' }), { ok: true, body: { ok: true } }, 'same answer as a real report: nothing to probe');
+    assert.equal(t.store.appSuppressed.size, 0, 'the victim\'s address is not suppressed');
+    assert.equal((await email(t, { address: 'victim@example.com', ip: '4.4.4.4' })).body.verdict, 'ok');
+    // their own address works, in any spelling, and only for their own project
+    assert.deepEqual(await rep({ address: 'ME@Example.com' }), { ok: true, body: { ok: true } });
     assert.equal(t.store.appSuppressed.size, 1); assert.equal(t.store.suppressed.size, 0, 'an app can never write the platform-wide list');
     assert.equal(JSON.stringify([...t.store.appSuppressed]).includes('example.com'), false);
-    assert.equal((await email(t, { ip: '4.4.4.1' })).body.reason, 'suppressed');
-    // the cross-tenant poisoning chain: app-b checks the same address (so it has a ledger row) and is NOT affected by app-a's report
-    const other = await t.svc.email({ appId: 'app-b', ip: '4.4.4.4', address: 'info@example.com' }); assert.equal(other.body.verdict, 'ok');
+    assert.equal((await email(t, { address: 'me@example.com', ip: '4.4.4.5' })).body.reason, 'suppressed');
+    assert.equal((await t.svc.email({ appId: 'app-b', ip: '4.4.4.6', address: 'me@example.com' })).body.verdict, 'ok', 'another project is unaffected');
     assert.equal((await rep({ outcome: 'meh' })).reason, 'invalid_input'); assert.equal((await rep({ address: 'nope' })).reason, 'invalid_input');
+    const noRecord = await t.svc.report({ appId: 'app-a', userId: '66666666-6666-4666-8666-666666666666', ip: '1.1.1.9', address: 'me@example.com', outcome: 'bounced' });
+    assert.deepEqual(noRecord, { ok: true, body: { ok: true } }); assert.equal(t.store.appSuppressed.size, 1, 'a user with no account record changes nothing');
 });
 
 test('M-2: the poisoning chain end to end: an attacker project checks a victim address and reports it; the victim project and find are unaffected', async () => {
-    const t = mk({ pages: withSite('info@acme.example.com') });
+    const t = mk({ pages: withSite('info@acme.example.com') }); t.store.endUsers.set(`app-b|${U1}`, 'attacker@example.com');
     const evil = await t.svc.email({ appId: 'app-b', ip: '6.6.6.6', address: 'info@acme.example.com' }); assert.equal(evil.body.verdict, 'ok');
     await t.svc.report({ appId: 'app-b', userId: U1, ip: '6.6.6.7', address: 'info@acme.example.com', outcome: 'bounced' });
-    assert.equal(t.store.suppressed.size, 0);
+    assert.equal(t.store.suppressed.size, 0); assert.equal(t.store.appSuppressed.size, 0);
     const r = await find(t); assert.equal(r.body.address, 'info@acme.example.com', 'the victim\'s find still returns it');
     assert.equal((await email(t, { ip: '5.5.5.5', address: 'info@acme.example.com' })).body.verdict, 'ok');
 });
@@ -342,4 +345,21 @@ test('S-9: a source_url from the search provider must be https (a javascript: or
         const t = mk({ pages: withSite('nothing'), searcher: fakeSearcher(() => [{ url, title: 't', text: 'info@acme.example.com' }]) });
         const r = await find(t); assert.equal(r.body.address, null, url); assert.equal(t.verifier.calls.length, 0);
     }
+});
+
+test('S-A: 12 finds started at the same instant never exceed the concurrency cap (the slot is reserved before any await)', async () => {
+    let inFlight = 0; let peak = 0;
+    const slowSite = async (u) => {
+        if (String(u).endsWith('/robots.txt')) return new Response('', { status: 404 });
+        inFlight += 1; peak = Math.max(peak, inFlight);
+        await new Promise((r) => setTimeout(r, 120)); inFlight -= 1;
+        return new Response('<html>info@acme.example.com</html>', { status: 200, headers: { 'content-type': 'text/html' } });
+    };
+    const t = mk({ env: { VERIFY_MAX_CONCURRENT_FINDS: '4', VERIFY_FREE_FINDS_PER_MONTH: '100', VERIFY_IP_FIND_PER_HOUR: '1000', VERIFY_IP_GLOBAL_PER_HOUR: '1000', VERIFY_USER_FIND_PER_HOUR: '1000', VERIFY_DAILY_BUDGET_USD: '5' }, fetchOverride: slowSite });
+    const uid = (i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
+    const results = await Promise.all(Array.from({ length: 12 }, (_, i) => find(t, { userId: uid(i), ip: `8.8.${i}.1` })));
+    const busy = results.filter((r) => r.body?.reason === 'busy').length; const done = results.filter((r) => r.body?.verdict === 'ok').length;
+    assert.ok(peak <= 4, `peak ${peak}`); assert.equal(busy, 8); assert.equal(done, 4);
+    assert.equal(await t.limiterStore.get(monthKey(t, 'find')), 4, 'a busy answer holds no unit');
+    const after = await find(t, { userId: uid(99), ip: '8.9.9.9' }); assert.equal(after.body.verdict, 'ok', 'every slot was released');
 });

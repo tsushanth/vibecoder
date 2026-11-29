@@ -4,6 +4,7 @@
 //   VERIFY_ENABLED                      "true" turns the primitive on. Anything else: the routes do not exist (404 like any unknown path).
 //   VERIFY_EMAIL_API_KEY                Fly secret for the email verification provider. Without it email answers {verdict:"unknown", reason:"unavailable"}.
 //   VERIFY_SEARCH_API_KEY               Fly secret for the search provider. Without it find answers {verdict:"unknown", reason:"unavailable"}.
+//   VERIFY_EMAIL_API_BASE, VERIFY_SEARCH_API_BASE   optional https base URLs replacing the providers' default hosts (a sandbox, or a fake host in tests)
 //   VERIFY_BUDGET_MODE                  off | report | enforce. Default ENFORCE: a call that would pass the daily ceiling is not made.
 //                                       report books and counts only (for a dry run); off books nothing.
 //   VERIFY_DAILY_BUDGET_USD             platform-wide ceiling per UTC day of booked estimates (default 0.5; at most 10).
@@ -62,6 +63,12 @@ export function loadVerifyConfig(env = process.env) {
     ceilingUsd = Math.min(HARD_CEILING_USD, ceilingUsd);   // the environment can only lower the ceiling that lives in code
     let botInfoUrl = (env.VERIFY_BOT_INFO_URL ?? '').trim() || 'https://vibebuild.cc/verify-bot';
     try { if (new URL(botInfoUrl).protocol !== 'https:') throw new Error('x'); } catch { warnings.push('VERIFY_BOT_INFO_URL'); botInfoUrl = 'https://vibebuild.cc/verify-bot'; }
+    const providerUrls = {};
+    for (const [k, name] of [['email', 'VERIFY_EMAIL_API_BASE'], ['search', 'VERIFY_SEARCH_API_BASE']]) {
+        const raw = (env[name] ?? '').trim();
+        if (!raw) continue;
+        try { if (new URL(raw).protocol !== 'https:') throw new Error('x'); providerUrls[k] = raw; } catch { warnings.push(name); }
+    }
     const cfg = {
         enabled,
         budgetMode: modeOf(env.VERIFY_BUDGET_MODE, 'enforce', 'VERIFY_BUDGET_MODE', warnings),
@@ -80,6 +87,7 @@ export function loadVerifyConfig(env = process.env) {
         fetchTimeoutMs: intIn(env, 'VERIFY_FETCH_TIMEOUT_MS', 10_000, 500, 60_000, warnings),
         maxConcurrentFinds: intIn(env, 'VERIFY_MAX_CONCURRENT_FINDS', 4, 1, 100, warnings),
         botInfoUrl,
+        providerUrls,
         costsMicros: {
             verify: intIn(env, 'VERIFY_COST_VERIFY_MICROS', COST_DEFAULTS_MICROS.verify, 0, 1_000_000, warnings),
             search: intIn(env, 'VERIFY_COST_SEARCH_MICROS', COST_DEFAULTS_MICROS.search, 0, 1_000_000, warnings),

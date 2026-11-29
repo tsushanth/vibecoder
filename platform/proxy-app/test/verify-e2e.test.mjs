@@ -13,15 +13,15 @@ const SITE = '<html><body>Write to <a href="mailto:info@acme.example.com">info@a
 const fetchImpl = async (url, init) => {
     const u = String(url);
     if (u.startsWith('https://api.resend.com/')) { mails.push(JSON.parse(init.body)); return new Response('{}', { status: 200 }); }
-    if (u.startsWith('https://api.millionverifier.com/')) { const e = new URL(u).searchParams.get('email'); vcalls.push(e); return new Response(JSON.stringify({ result: e.startsWith('bounce') ? 'invalid' : 'ok' }), { status: 200, headers: { 'content-type': 'application/json' } }); }
-    if (u === 'https://api.exa.ai/search') { scalls.push(JSON.parse(init.body)); return new Response(JSON.stringify({ results: [{ url: 'https://acme.example.com/', title: 'Acme Gym' }] }), { status: 200, headers: { 'content-type': 'application/json' } }); }
+    if (u.startsWith('https://verifier.example.test/')) { const e = new URL(u).searchParams.get('email'); vcalls.push(e); return new Response(JSON.stringify({ result: e.startsWith('bounce') ? 'invalid' : 'ok' }), { status: 200, headers: { 'content-type': 'application/json' } }); }
+    if (u === 'https://search.example.test/search') { scalls.push(JSON.parse(init.body)); return new Response(JSON.stringify({ results: [{ url: 'https://acme.example.com/', title: 'Acme Gym' }] }), { status: 200, headers: { 'content-type': 'application/json' } }); }
     if (u === 'https://acme.example.com/robots.txt') return new Response('', { status: 404 });
     if (u === 'https://acme.example.com/') { pageHits.push(u); return new Response(SITE, { status: 200, headers: { 'content-type': 'text/html' } }); }
     throw new Error(`unexpected outbound request in test: ${u.slice(0, 50)}`);
 };
 const resolve = async () => ['203.0.113.10'];
 const cfg = (extra = {}) => loadConfig({ DATABASE_URL: 'postgres://unused/x', VIBE_MASTER_KEY: MK, OPENROUTER_API_KEY: 'sk-or-v1-FAKE', BASE_DOMAIN: 'vibebuild.cc', PORT: '8080', PROXY_ADMIN_TOKEN: ADMIN_T, RESEND_API_KEY: 're_testkey12345', AUTH_MAIL_FROM: 'Vibe <login@mail.vibebuild.cc>', PER_IP_PER_MIN: '1000', USAGE_FLUSH_MS: '0', ...extra });
-const ON = { VERIFY_ENABLED: 'true', VERIFY_IP_FIND_PER_HOUR: '1000', VERIFY_IP_EMAIL_PER_HOUR: '1000' };
+const ON = { VERIFY_ENABLED: 'true', VERIFY_EMAIL_API_BASE: 'https://verifier.example.test', VERIFY_SEARCH_API_BASE: 'https://search.example.test', VERIFY_IP_FIND_PER_HOUR: '1000', VERIFY_IP_EMAIL_PER_HOUR: '1000' };
 // the "pacer" would really wait one second between requests to a host; the e2e only fetches two pages, so the default (real) pacer is fine
 
 before(async () => {
@@ -31,7 +31,7 @@ before(async () => {
     for (const a of ['app-a', 'app-b']) await stores.upsertApp({ appId: a, enabled: true });
     srvOff = await startServer(cfg(), { pool: db.pool, listenPort: 0, fetchImpl, resolve });
     srvNoKeys = await startServer(cfg(ON), { pool: db.pool, listenPort: 0, fetchImpl, resolve });
-    srv = await startServer(cfg({ ...ON, VERIFY_EMAIL_API_KEY: 'mv-fake-key-0001', VERIFY_SEARCH_API_KEY: 'exa-fake-key-0002' }), { pool: db.pool, listenPort: 0, fetchImpl, resolve });
+    srv = await startServer(cfg({ ...ON, VERIFY_EMAIL_API_KEY: 'email-key-fake-0001', VERIFY_SEARCH_API_KEY: 'search-key-fake-0002' }), { pool: db.pool, listenPort: 0, fetchImpl, resolve });
 });
 after(async () => { await srvOff?.close(); await srvNoKeys?.close(); await srv?.close(); if (db && !db.unavailable) await db.cleanup(); });
 const t = (n, f) => test(n, async (c) => { if (skip) return c.skip(skip); mails.length = 0; vcalls.length = 0; scalls.length = 0; pageHits.length = 0; await f(c); });
@@ -47,6 +47,7 @@ const signIn = async (s, appId) => {
     const r = await (await post(s, `/${appId}/auth/consume`, { token: link })).json();
     return r.token;
 };
+const signInFull = async (s, appId) => { const before = en + 1; const token = await signIn(s, appId); return { token, email: `v${before}@example.com` }; };
 const ledger = async (appId) => (await db.pool.query('select kind, outcome, billable_units, est_cost_micros, verifier_calls, search_calls, address_hash, day::text as day from platform.verify_ledger where app_id = $1 order by id', [appId])).rows;
 
 t('M-3 feature off (the default): /<app>/verify/* is an ordinary 404 (like any unknown route), is not metered, writes nothing, and contacts nothing', async () => {
@@ -121,21 +122,23 @@ t('quotas through the stack: a per-project override of 1 gives a 429 with a frie
     assert.equal((await admin(srv, 'app-b/verify', 'POST', { overrides: { freeFindsPerMonth: -1 } })).status, 400);
 });
 
-t('M-2 bounce feedback: needs a sign-in, only for an address the project checked, and only changes that project (the platform list is written by the operator alone)', async () => {
+t('M-2/N-1 bounce feedback: needs a sign-in, only the user\'s OWN address counts, and only that project changes (the platform list is written by the operator alone)', async () => {
     await admin(srv, 'app-b/verify', 'POST', { overrides: {} });
-    const a = await signIn(srv, 'app-a'); const b = await signIn(srv, 'app-b');
-    assert.equal((await post(srv, '/app-a/verify/email', { address: 'bounce1@example.com' })).status, 200);       // the fake verifier says invalid for bounce*
-    assert.equal((await post(srv, '/app-a/verify/report', { address: 'bounce1@example.com', outcome: 'bounced' })).status, 401, 'signed out cannot report');
-    await post(srv, '/app-a/verify/report', { address: 'bounce1@example.com', outcome: 'bounced' }, a);
-    await post(srv, '/app-a/verify/report', { address: 'never-checked@example.com', outcome: 'bounced' }, a);
+    const a = await signInFull(srv, 'app-a'); const b = (await signInFull(srv, 'app-b')).token;
+    assert.equal((await post(srv, '/app-a/verify/email', { address: 'bounce1@example.com' })).status, 200);
+    assert.equal((await post(srv, '/app-a/verify/report', { address: a.email, outcome: 'bounced' })).status, 401, 'signed out cannot report');
+    await post(srv, '/app-a/verify/report', { address: 'bounce1@example.com', outcome: 'bounced' }, a.token);          // someone else's address: accepted, ignored
+    assert.equal((await db.pool.query("select count(*)::int n from platform.verify_app_suppressions where app_id = 'app-a'")).rows[0].n, 0);
+    assert.equal((await post(srv, '/app-a/verify/report', { address: a.email, outcome: 'unsubscribed' }, a.token)).status, 200);   // their own
     assert.equal((await db.pool.query("select count(*)::int n from platform.verify_app_suppressions where app_id = 'app-a'")).rows[0].n, 1);
     assert.equal((await db.pool.query('select count(*)::int n from platform.verify_suppressions')).rows[0].n, 0, 'no app can write the platform list');
     vcalls.length = 0;
-    assert.deepEqual(await (await post(srv, '/app-a/verify/email', { address: 'bounce1@example.com' })).json(), { verdict: 'invalid', reason: 'suppressed' }); assert.equal(vcalls.length, 0);
+    assert.deepEqual(await (await post(srv, '/app-a/verify/email', { address: a.email })).json(), { verdict: 'invalid', reason: 'suppressed' }); assert.equal(vcalls.length, 0);
+    assert.equal((await (await post(srv, '/app-b/verify/email', { address: a.email })).json()).verdict, 'ok', 'another project is not affected');
     // the poisoning chain: another project checks the same address, reports it, and nothing changes for app-a's other users or for find
     await post(srv, '/app-b/verify/email', { address: 'info@acme.example.com' }); await post(srv, '/app-b/verify/report', { address: 'info@acme.example.com', outcome: 'bounced' }, b);
     vcalls.length = 0;
-    const f = await (await post(srv, '/app-a/verify/find', { business: 'Acme Gym', country: 'NZ', website: 'acme.example.com' }, a)).json(); assert.equal(f.address, 'info@acme.example.com');
+    const f = await (await post(srv, '/app-a/verify/find', { business: 'Acme Gym', country: 'NZ', website: 'acme.example.com' }, a.token)).json(); assert.equal(f.address, 'info@acme.example.com');
     // the operator list: find skips, email answers like a dead mailbox
     assert.equal((await admin(srv, 'app-a/verify/suppress', 'POST', { address: 'info@acme.example.com' })).status, 200); vcalls.length = 0;
     const g = await (await post(srv, '/app-a/verify/find', { business: 'Acme Gym', country: 'NZ', website: 'acme.example.com' }, await signIn(srv, 'app-a'))).json();

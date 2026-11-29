@@ -18,3 +18,6 @@ export function createExaSearch({ apiKey, fetchImpl = globalThis.fetch, timeoutM
         },
     };
 }
+
+/** The neutral name the rest of the code uses. */
+export const createSearchProvider = createExaSearch;

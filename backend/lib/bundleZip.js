@@ -44,3 +44,48 @@ export function readRootFile(bundleBase64, fileName, maxBytes) {
         return { status: 'unreadable' };
     }
 }
+
+/**
+ * Reads every entry whose path passes `wanted(name)` (any folder), with the same limits as readRootFile plus a file count and a total
+ * size cap. Nothing is extracted to disk. @returns {{status:'ok', files:{name:string,text:string}[]} | {status:'unreadable'}}
+ */
+export function readTextFiles(bundleBase64, wanted, { maxBytes = 1_000_000, maxFiles = 300, maxTotalBytes = 8_000_000 } = {}) {
+    try {
+        if (typeof bundleBase64 !== 'string' || !bundleBase64) return { status: 'unreadable' };
+        const zip = Buffer.from(bundleBase64, 'base64');
+        if (zip.length < 22) return { status: 'unreadable' };
+        let eocd = -1;
+        for (let i = zip.length - 22; i >= Math.max(0, zip.length - 22 - 65535); i--) if (zip.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
+        if (eocd < 0) return { status: 'unreadable' };
+        const total = zip.readUInt16LE(eocd + 10);
+        let off = zip.readUInt32LE(eocd + 16);
+        if (total > MAX_ENTRIES) return { status: 'unreadable' };
+        const files = []; let bytes = 0;
+        for (let n = 0; n < total; n++) {
+            if (off + 46 > zip.length || zip.readUInt32LE(off) !== 0x02014b50) return { status: 'unreadable' };
+            const method = zip.readUInt16LE(off + 10);
+            const compSize = zip.readUInt32LE(off + 20);
+            const size = zip.readUInt32LE(off + 24);
+            const nameLen = zip.readUInt16LE(off + 28), extraLen = zip.readUInt16LE(off + 30), commentLen = zip.readUInt16LE(off + 32);
+            const localOff = zip.readUInt32LE(off + 42);
+            const name = zip.subarray(off + 46, off + 46 + nameLen).toString('utf8');
+            off += 46 + nameLen + extraLen + commentLen;
+            if (!wanted(name)) continue;
+            if (files.length >= maxFiles || size > maxBytes || compSize > maxBytes * 2 || bytes + size > maxTotalBytes) return { status: 'unreadable' };
+            if (localOff + 30 > zip.length || zip.readUInt32LE(localOff) !== 0x04034b50) return { status: 'unreadable' };
+            const start = localOff + 30 + zip.readUInt16LE(localOff + 26) + zip.readUInt16LE(localOff + 28);
+            if (start + compSize > zip.length) return { status: 'unreadable' };
+            const data = zip.subarray(start, start + compSize);
+            let text;
+            if (method === 0) text = data;
+            else if (method === 8) text = zlib.inflateRawSync(data, { maxOutputLength: maxBytes + 1 });
+            else return { status: 'unreadable' };
+            if (text.length > maxBytes) return { status: 'unreadable' };
+            bytes += text.length;
+            files.push({ name, text: text.toString('utf8') });
+        }
+        return { status: 'ok', files };
+    } catch {
+        return { status: 'unreadable' };
+    }
+}
