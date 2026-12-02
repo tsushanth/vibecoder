@@ -1,5 +1,10 @@
 # Deployed releases (Play)
 
+## 2026-12-02 Android 2.7.5 (81): raised from 50% to 100% on Google Play production
+- Raised on the owner's go on 2026-12-02 ("just test on my phone and go 100 on all"; the 48 h floors waived by the owner). Play read back after the commit: production 2.7.5 (81) completed, 2.7.4 (80) replaced. Tag `play/2.7.5-81`. The queued 2.7.6 (82) is staged by the release-approvals engine, not by hand.
+- Basis: 2.7.5 could NOT be put on the Pixel 9 Pro (the installed 2.7.4 is a sideload and Play offers no update to it; reinstalling would need an uninstall, which was not done). The installed 2.7.4 launched to the Create screen and went through foreground and background with 0 FATAL or ANR on 2026-12-02. No Play error cluster on the new versionCode (release-approvals evidence, 2026-12-02); Play crash and ANR rates are withheld at our volume, so no rate comparison was possible. The app does not report to the failure reporter.
+
+
 ## Android 2.7.6 (82) 2026-12-01: INTERNAL testing only, production staging waits on 2.7.5 (81)
 - Source: origin/main `b4cbcd6` (#195, version bump on top of a6ef7e3 = #193). NOT tagged `play/2.7.6-82` on purpose: it is not released to production. Built from exactly that commit in a clean detached worktree (`bundleRelease`). AAB sha256 `10d8a789db74c035d740e0477af60426dbc17e756d9b1778bd21ae80f3ff0cf1`, upload-key signature (`jarsigner -verify` ok), uploaded with the Play edit API.
 - Play read back after commit: internal 2.7.6 (82) `completed`; production unchanged: 2.7.5 (81) `inProgress` userFraction 0.5, 2.7.4 (80) `completed`; beta and alpha still 81 `completed`. Nothing was halted or raised.
