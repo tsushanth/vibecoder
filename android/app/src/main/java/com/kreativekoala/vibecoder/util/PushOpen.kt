@@ -11,7 +11,7 @@ object PushOpen {
     const val EXTRA_PROJECT_ID = "projectId" // the server's data keys: a background notice delivers them as intent extras
     const val EXTRA_KIND = "kind"
 
-    private val kinds = setOf("build_ready", "build_failed", "other")
+    private val kinds = setOf("build_ready", "build_failed", "tweak_reminder", "other")
     private val uuid = Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
     /** Null unless the extras are those of one of our notices. Any app can start the activity, so nothing else is accepted. */

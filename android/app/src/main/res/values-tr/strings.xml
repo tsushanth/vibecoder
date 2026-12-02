@@ -528,4 +528,31 @@
     <string name="visits_card_week">7 günde ziyaret: %1$d</string>
     <string name="visits_summary">Ziyaretler: bugün %1$d, 7 günde %2$d, toplam %3$d</string>
     <string name="visits_hint">%1$s tarihinden itibaren sayılır. Botlar ve uygulamanızı buradan açtığınızdaki kendi ziyaretleriniz sayılmaz.</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">Yayınla</string>
+    <string name="next_step_publish_body">Herkesin açabileceği bir bağlantı al. Tek dokunuş, kurulum yok.</string>
+    <string name="next_step_publish_button">Yayınla</string>
+    <string name="next_step_publishing">Yayınlanıyor…</string>
+    <string name="next_step_live_title">Uygulaman yayında</string>
+    <string name="next_step_nudge">Uygulaman hazır ama henüz yayınlanmadı. Yayınla ve bağlantıyı paylaş.</string>
+    <string name="next_step_tweak_title">Ince ayar yap</string>
+    <string name="next_step_tweak_body">Bir fikre dokun, sonra gönder. İstediğin zaman önceki sürüme dönebilirsin.</string>
+    <string name="next_step_tweak_games_1">Puanım yükseldikçe oyunu zorlaştır</string>
+    <string name="next_step_tweak_games_2">Ses efektleri ve bir yüksek skor listesi ekle</string>
+    <string name="next_step_tweak_games_3">Büyük bir oyna düğmesi olan bir başlangıç ekranı ekle</string>
+    <string name="next_step_tweak_tools_1">Bir temizle düğmesi ve karanlık mod ekle</string>
+    <string name="next_step_tweak_tools_2">Telefonda daha iyi görünmesini sağla</string>
+    <string name="next_step_tweak_tools_3">Girdilerimi kaydet ki yarın da burada olsunlar</string>
+    <string name="next_step_tweak_sites_1">En alta bir iletişim formu ekle</string>
+    <string name="next_step_tweak_sites_2">Daha modern renkler ve yazı tipleri kullan</string>
+    <string name="next_step_tweak_sites_3">Bir fotoğraf galerisi bölümü ekle</string>
+    <string name="next_step_tweak_trackers_1">Bu haftaki ilerlememi gösteren bir grafik ekle</string>
+    <string name="next_step_tweak_trackers_2">Girdileri düzenlememe ve silmeme izin ver</string>
+    <string name="next_step_tweak_trackers_3">Bir seri sayacı ve haftalık özet göster</string>
+    <string name="next_step_leave_title">Gitmeden önce yayınlayalım mı?</string>
+    <string name="next_step_leave_body">Uygulaman henüz yayınlanmadı. Tek dokunuşla paylaşılacak bir bağlantı al.</string>
+    <string name="next_step_leave_skip">Şimdi değil</string>
+    <string name="notif_tweak_reminder_title">Uygulaman seni bekliyor</string>
+    <string name="notif_tweak_reminder_body">İlk uygulamanda bir değişiklik dene. Bir dakika sürer.</string>
+    <string name="main_tweak_reminder_banner">İlk uygulaman bir değişikliğe hazır. Ince ayar yapmak için dokun.</string>
 </resources>

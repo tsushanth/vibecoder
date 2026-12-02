@@ -59,7 +59,10 @@ fun LivePreviewScreen(
     showDeployDialog: Boolean,
     onDeployConfirm: (String) -> Unit,
     onDeployDismiss: () -> Unit,
-    onTweak: (String) -> Unit = {},
+    /** The text, and "suggestion" when it is the [initialTweak] idea left unchanged (null when typed). */
+    onTweak: (String, String?) -> Unit = { _, _ -> },
+    /** A suggested tweak to put in the change box when the screen opens (the next-step ideas). The bar opens with it. */
+    initialTweak: String? = null,
     isTweaking: Boolean = false,
     tweakPhase: String = "",
     onFeedback: (String) -> Unit = {},
@@ -71,8 +74,8 @@ fun LivePreviewScreen(
 ) {
     var reloadTrigger by remember { mutableIntStateOf(0) }
     var subdomain by remember { mutableStateOf("") }
-    var tweakText by remember { mutableStateOf("") }
-    var showTweakBar by remember { mutableStateOf(false) }
+    var tweakText by remember { mutableStateOf(initialTweak.orEmpty()) }
+    var showTweakBar by remember { mutableStateOf(initialTweak != null) }
     val tweakFocusRequester = remember { FocusRequester() }
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
@@ -588,7 +591,7 @@ fun LivePreviewScreen(
                                 // Send button
                                 IconButton(
                                     onClick = {
-                                        onTweak(tweakText)
+                                        onTweak(tweakText, if (initialTweak != null && tweakText == initialTweak) "suggestion" else null)
                                         tweakText = ""
                                     },
                                     enabled = tweakText.isNotBlank(),

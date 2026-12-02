@@ -530,4 +530,31 @@
     <string name="visits_card_week">Visites sur 7 jours : %1$d</string>
     <string name="visits_summary">Visites : %1$d aujourd’hui, %2$d sur 7 jours, %3$d au total</string>
     <string name="visits_hint">Comptées depuis le %1$s. Les robots ne sont pas comptés, ni vos propres visites quand vous ouvrez votre appli depuis ici.</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">Publiez-la</string>
+    <string name="next_step_publish_body">Obtenez un lien que tout le monde peut ouvrir. Un seul appui, rien à configurer.</string>
+    <string name="next_step_publish_button">Publier</string>
+    <string name="next_step_publishing">Publication…</string>
+    <string name="next_step_live_title">Votre appli est en ligne</string>
+    <string name="next_step_nudge">Votre appli est créée mais pas encore publiée. Publiez-la et partagez le lien.</string>
+    <string name="next_step_tweak_title">Modifiez-la</string>
+    <string name="next_step_tweak_body">Touchez une idée, puis envoyez-la. Vous pouvez toujours revenir à une version précédente.</string>
+    <string name="next_step_tweak_games_1">Rends le jeu plus difficile quand mon score augmente</string>
+    <string name="next_step_tweak_games_2">Ajoute des effets sonores et une liste des meilleurs scores</string>
+    <string name="next_step_tweak_games_3">Ajoute un écran de démarrage avec un gros bouton jouer</string>
+    <string name="next_step_tweak_tools_1">Ajoute un bouton effacer et un mode sombre</string>
+    <string name="next_step_tweak_tools_2">Améliore son apparence sur téléphone</string>
+    <string name="next_step_tweak_tools_3">Enregistre mes saisies pour qu on les retrouve demain</string>
+    <string name="next_step_tweak_sites_1">Ajoute un formulaire de contact en bas</string>
+    <string name="next_step_tweak_sites_2">Utilise des couleurs et des polices plus modernes</string>
+    <string name="next_step_tweak_sites_3">Ajoute une section galerie de photos</string>
+    <string name="next_step_tweak_trackers_1">Ajoute un graphique qui montre ma progression cette semaine</string>
+    <string name="next_step_tweak_trackers_2">Permets-moi de modifier et de supprimer des entrées</string>
+    <string name="next_step_tweak_trackers_3">Affiche un compteur de série et un résumé hebdomadaire</string>
+    <string name="next_step_leave_title">Publier avant de partir ?</string>
+    <string name="next_step_leave_body">Votre appli n est pas encore publiée. Un seul appui vous donne un lien à partager.</string>
+    <string name="next_step_leave_skip">Pas maintenant</string>
+    <string name="notif_tweak_reminder_title">Votre appli vous attend</string>
+    <string name="notif_tweak_reminder_body">Essayez une modification sur votre première appli. Cela prend une minute.</string>
+    <string name="main_tweak_reminder_banner">Votre première appli est prête pour une modification. Touchez pour la modifier.</string>
 </resources>

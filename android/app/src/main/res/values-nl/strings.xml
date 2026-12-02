@@ -528,4 +528,31 @@
     <string name="visits_card_week">Bezoeken in 7 dagen: %1$d</string>
     <string name="visits_summary">Bezoeken: %1$d vandaag, %2$d in 7 dagen, %3$d totaal</string>
     <string name="visits_hint">Geteld vanaf %1$s. Bots tellen niet mee, en je eigen bezoeken ook niet als je je app vanaf hier opent.</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">Publiceer het</string>
+    <string name="next_step_publish_body">Krijg een link die iedereen kan openen. Eén tik, niets in te stellen.</string>
+    <string name="next_step_publish_button">Publiceer het</string>
+    <string name="next_step_publishing">Publiceren…</string>
+    <string name="next_step_live_title">Je app is live</string>
+    <string name="next_step_nudge">Je app is gebouwd, maar nog niet gepubliceerd. Publiceer hem en deel de link.</string>
+    <string name="next_step_tweak_title">Pas het aan</string>
+    <string name="next_step_tweak_body">Tik op een idee en verstuur het. Je kunt altijd terug naar een eerdere versie.</string>
+    <string name="next_step_tweak_games_1">Maak het moeilijker naarmate mijn score stijgt</string>
+    <string name="next_step_tweak_games_2">Voeg geluidseffecten en een highscorelijst toe</string>
+    <string name="next_step_tweak_games_3">Voeg een startscherm met een grote afspeelknop toe</string>
+    <string name="next_step_tweak_tools_1">Voeg een wisknop en een donkere modus toe</string>
+    <string name="next_step_tweak_tools_2">Laat het er beter uitzien op een telefoon</string>
+    <string name="next_step_tweak_tools_3">Bewaar mijn invoer zodat die morgen nog steeds hier is</string>
+    <string name="next_step_tweak_sites_1">Voeg onderaan een contactformulier toe</string>
+    <string name="next_step_tweak_sites_2">Gebruik modernere kleuren en lettertypen</string>
+    <string name="next_step_tweak_sites_3">Voeg een fotogalerijsectie toe</string>
+    <string name="next_step_tweak_trackers_1">Voeg een grafiek toe die mijn voortgang deze week laat zien</string>
+    <string name="next_step_tweak_trackers_2">Laat me items bewerken en verwijderen</string>
+    <string name="next_step_tweak_trackers_3">Toon een reeksteller en een weekoverzicht</string>
+    <string name="next_step_leave_title">Publiceren voordat je gaat?</string>
+    <string name="next_step_leave_body">Je app is nog niet gepubliceerd. Met één tik krijg je een link om te delen.</string>
+    <string name="next_step_leave_skip">Niet nu</string>
+    <string name="notif_tweak_reminder_title">Je app wacht op je</string>
+    <string name="notif_tweak_reminder_body">Probeer één aanpassing aan je eerste app. Het kost een minuut.</string>
+    <string name="main_tweak_reminder_banner">Je eerste app is klaar voor een aanpassing. Tik om hem aan te passen.</string>
 </resources>

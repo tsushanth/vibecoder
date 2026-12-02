@@ -21,6 +21,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import com.kreativekoala.vibecoder.ui.nextstep.NextStep
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepPrefs
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepSubdomain
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -50,7 +53,9 @@ data class ProjectDetailUiState(
     val deploymentId: String? = null,
     val previewUrl: String? = null,
     val visits: AppVisits? = null,
-    val countingSince: String? = null
+    val countingSince: String? = null,
+    /** A suggested tweak to open the preview with (the next-step ideas); cleared when the preview closes. */
+    val pendingTweak: String? = null
 )
 
 @HiltViewModel
@@ -153,7 +158,33 @@ class ProjectDetailViewModel @Inject constructor(
     }
 
     fun hidePreview() {
-        _uiState.update { it.copy(showPreview = false) }
+        _uiState.update { it.copy(showPreview = false, pendingTweak = null) }
+    }
+
+    /** A tapped tweak idea: open the preview with the idea in the change box (nothing is sent until the person sends it). */
+    fun openPreviewWithTweak(text: String) {
+        _uiState.update { it.copy(pendingTweak = text) }
+        loadPreview()
+    }
+
+    /** [autoNameFrom] set means the name was chosen for the person: if it is taken (HTTP 409) another is tried, up to three more times. */
+    private suspend fun deployWithRetry(projectId: String, userId: String, subdomain: String, via: String?, autoNameFrom: String?): com.kreativekoala.vibecoder.data.model.DeployResponse {
+        var name = subdomain
+        var attempts = 0
+        while (true) {
+            try {
+                return deployRepository.deploy(projectId, userId, name, via)
+            } catch (e: retrofit2.HttpException) {
+                if (autoNameFrom != null && e.code() == 409 && ++attempts <= 3) name = NextStepSubdomain.candidate(autoNameFrom) else throw e
+            }
+        }
+    }
+
+    /** One tap: a name made from the app's own words plus a short random tail (a taken name is retried), then the normal deploy. */
+    fun deployOneTap() {
+        val project = _uiState.value.project ?: return
+        if (_uiState.value.isDeploying) return
+        deployProject(NextStepSubdomain.candidate("${project.title} ${project.initialPrompt.orEmpty()}"), via = NextStep.VIA_NEXT_STEP, autoNameFrom = project.title)
     }
 
     fun showDeployDialog() {
@@ -164,7 +195,7 @@ class ProjectDetailViewModel @Inject constructor(
         _uiState.update { it.copy(showDeployDialog = false) }
     }
 
-    fun deployProject(subdomain: String) {
+    fun deployProject(subdomain: String, via: String? = NextStep.VIA_MANUAL, autoNameFrom: String? = null) {
         val project = _uiState.value.project ?: return
         val userId = authRepository.currentUser?.uid ?: return
 
@@ -172,11 +203,8 @@ class ProjectDetailViewModel @Inject constructor(
             _uiState.update { it.copy(isDeploying = true, showDeployDialog = false) }
 
             try {
-                val response = deployRepository.deploy(
-                    projectId = project.id,
-                    userId = userId,
-                    subdomain = subdomain.trim().lowercase()
-                )
+                val response = deployWithRetry(project.id, userId, subdomain.trim().lowercase(), via, autoNameFrom)
+
                 if (response.success && response.url != null) {
                     _uiState.update {
                         it.copy(
@@ -227,7 +255,7 @@ class ProjectDetailViewModel @Inject constructor(
 
     // MARK: - Tweak
 
-    fun tweakProject(tweakDescription: String) {
+    fun tweakProject(tweakDescription: String, via: String? = null) {
         val desc = tweakDescription.trim()
         if (desc.isEmpty()) return
 
@@ -237,6 +265,7 @@ class ProjectDetailViewModel @Inject constructor(
             return
         }
 
+        NextStepPrefs.markTweaked(appContext) // the next-day reminder is only for people who have not changed their first app
         viewModelScope.launch {
             _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes)) }
 
@@ -244,7 +273,8 @@ class ProjectDetailViewModel @Inject constructor(
                 projectRepository.tweak(
                     projectId = projectId,
                     userId = userId,
-                    tweakDescription = desc
+                    tweakDescription = desc,
+                    via = via
                 ).collect { event ->
                     when (event) {
                         is SseEvent.Queued -> { /* not used for tweaks */ }

@@ -530,4 +530,31 @@
     <string name="visits_card_week">الزيارات خلال 7 أيام: %1$d</string>
     <string name="visits_summary">الزيارات: %1$d اليوم، %2$d خلال 7 أيام، %3$d إجمالاً</string>
     <string name="visits_hint">العدّ منذ %1$s. لا تُحتسب الروبوتات ولا زياراتك أنت عند فتح تطبيقك من هنا.</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">انشره</string>
+    <string name="next_step_publish_body">احصل على رابط يمكن لأي شخص فتحه. لمسة واحدة دون أي إعداد.</string>
+    <string name="next_step_publish_button">انشره</string>
+    <string name="next_step_publishing">جارٍ النشر…</string>
+    <string name="next_step_live_title">تطبيقك أصبح متاحًا على الإنترنت</string>
+    <string name="next_step_nudge">تم بناء تطبيقك لكنه لم يُنشر بعد. انشره وشارك الرابط.</string>
+    <string name="next_step_tweak_title">عدّله</string>
+    <string name="next_step_tweak_body">المس فكرة ثم أرسلها. يمكنك دائمًا الرجوع إلى نسخة سابقة.</string>
+    <string name="next_step_tweak_games_1">اجعل اللعبة أصعب كلما ارتفعت نتيجتي</string>
+    <string name="next_step_tweak_games_2">أضف مؤثرات صوتية وقائمة بأعلى النتائج</string>
+    <string name="next_step_tweak_games_3">أضف شاشة بداية مع زر تشغيل كبير</string>
+    <string name="next_step_tweak_tools_1">أضف زر مسح ووضعًا داكنًا</string>
+    <string name="next_step_tweak_tools_2">حسّن مظهره على الهاتف</string>
+    <string name="next_step_tweak_tools_3">احفظ إدخالاتي لتبقى موجودة غدًا</string>
+    <string name="next_step_tweak_sites_1">أضف نموذج اتصال في الأسفل</string>
+    <string name="next_step_tweak_sites_2">استخدم ألوانًا وخطوطًا أكثر عصرية</string>
+    <string name="next_step_tweak_sites_3">أضف قسم معرض صور</string>
+    <string name="next_step_tweak_trackers_1">أضف رسمًا بيانيًا يعرض تقدمي هذا الأسبوع</string>
+    <string name="next_step_tweak_trackers_2">دعني أعدّل الإدخالات وأحذفها</string>
+    <string name="next_step_tweak_trackers_3">اعرض عداد الالتزام المتواصل وملخصًا أسبوعيًا</string>
+    <string name="next_step_leave_title">هل تنشره قبل أن تغادر؟</string>
+    <string name="next_step_leave_body">تطبيقك لم يُنشر بعد. لمسة واحدة تمنحك رابطًا للمشاركة.</string>
+    <string name="next_step_leave_skip">ليس الآن</string>
+    <string name="notif_tweak_reminder_title">تطبيقك في انتظارك</string>
+    <string name="notif_tweak_reminder_body">جرّب تغييرًا واحدًا على تطبيقك الأول. يستغرق دقيقة فقط.</string>
+    <string name="main_tweak_reminder_banner">تطبيقك الأول جاهز للتعديل. المس لتعديله.</string>
 </resources>

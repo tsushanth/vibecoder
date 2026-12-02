@@ -530,4 +530,31 @@
     <string name="visits_card_week">Kunjungan dalam 7 hari: %1$d</string>
     <string name="visits_summary">Kunjungan: %1$d hari ini, %2$d dalam 7 hari, total %3$d</string>
     <string name="visits_hint">Dihitung sejak %1$s. Bot tidak dihitung, begitu juga kunjungan Anda sendiri saat membuka aplikasi dari sini.</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">Publikasikan</string>
+    <string name="next_step_publish_body">Dapatkan tautan yang bisa dibuka siapa saja. Cukup satu ketukan, tanpa pengaturan.</string>
+    <string name="next_step_publish_button">Publikasikan</string>
+    <string name="next_step_publishing">Memublikasikan…</string>
+    <string name="next_step_live_title">Aplikasimu sudah tayang</string>
+    <string name="next_step_nudge">Aplikasimu sudah jadi tetapi belum dipublikasikan. Publikasikan dan bagikan tautannya.</string>
+    <string name="next_step_tweak_title">Sesuaikan</string>
+    <string name="next_step_tweak_body">Ketuk sebuah ide, lalu kirim. Kamu selalu bisa kembali ke versi sebelumnya.</string>
+    <string name="next_step_tweak_games_1">Buat jadi lebih sulit seiring skorku naik</string>
+    <string name="next_step_tweak_games_2">Tambahkan efek suara dan daftar skor tertinggi</string>
+    <string name="next_step_tweak_games_3">Tambahkan layar awal dengan tombol main yang besar</string>
+    <string name="next_step_tweak_tools_1">Tambahkan tombol hapus dan mode gelap</string>
+    <string name="next_step_tweak_tools_2">Buat tampilannya lebih bagus di ponsel</string>
+    <string name="next_step_tweak_tools_3">Simpan entriku agar masih ada besok</string>
+    <string name="next_step_tweak_sites_1">Tambahkan formulir kontak di bagian bawah</string>
+    <string name="next_step_tweak_sites_2">Gunakan warna dan font yang lebih modern</string>
+    <string name="next_step_tweak_sites_3">Tambahkan bagian galeri foto</string>
+    <string name="next_step_tweak_trackers_1">Tambahkan grafik yang menunjukkan kemajuanku minggu ini</string>
+    <string name="next_step_tweak_trackers_2">Biarkan aku mengedit dan menghapus entri</string>
+    <string name="next_step_tweak_trackers_3">Tampilkan penghitung runtutan dan ringkasan mingguan</string>
+    <string name="next_step_leave_title">Publikasikan sebelum pergi?</string>
+    <string name="next_step_leave_body">Aplikasimu belum dipublikasikan. Satu ketukan memberimu tautan untuk dibagikan.</string>
+    <string name="next_step_leave_skip">Nanti saja</string>
+    <string name="notif_tweak_reminder_title">Aplikasimu menunggu</string>
+    <string name="notif_tweak_reminder_body">Coba satu perubahan pada aplikasi pertamamu. Hanya butuh semenit.</string>
+    <string name="main_tweak_reminder_banner">Aplikasi pertamamu siap diubah. Ketuk untuk menyesuaikannya.</string>
 </resources>

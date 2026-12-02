@@ -530,4 +530,31 @@
     <string name="visits_card_week">Visite in 7 giorni: %1$d</string>
     <string name="visits_summary">Visite: %1$d oggi, %2$d in 7 giorni, %3$d in totale</string>
     <string name="visits_hint">Conteggio dal %1$s. Non contano i bot né le tue visite quando apri la tua app da qui.</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">Pubblicala</string>
+    <string name="next_step_publish_body">Ottieni un link che chiunque può aprire. Un tocco, nessuna configurazione.</string>
+    <string name="next_step_publish_button">Pubblica</string>
+    <string name="next_step_publishing">Pubblicazione in corso…</string>
+    <string name="next_step_live_title">La tua app è online</string>
+    <string name="next_step_nudge">La tua app è pronta ma non ancora pubblicata. Pubblicala e condividi il link.</string>
+    <string name="next_step_tweak_title">Ritoccala</string>
+    <string name="next_step_tweak_body">Tocca un idea, poi inviala. Puoi sempre tornare a una versione precedente.</string>
+    <string name="next_step_tweak_games_1">Rendilo più difficile man mano che il mio punteggio sale</string>
+    <string name="next_step_tweak_games_2">Aggiungi effetti sonori e una classifica dei punteggi migliori</string>
+    <string name="next_step_tweak_games_3">Aggiungi una schermata iniziale con un grande pulsante per giocare</string>
+    <string name="next_step_tweak_tools_1">Aggiungi un pulsante per cancellare e una modalità scura</string>
+    <string name="next_step_tweak_tools_2">Fai in modo che si veda meglio sul telefono</string>
+    <string name="next_step_tweak_tools_3">Salva i miei inserimenti così domani saranno ancora qui</string>
+    <string name="next_step_tweak_sites_1">Aggiungi un modulo di contatto in fondo</string>
+    <string name="next_step_tweak_sites_2">Usa colori e font più moderni</string>
+    <string name="next_step_tweak_sites_3">Aggiungi una sezione con galleria fotografica</string>
+    <string name="next_step_tweak_trackers_1">Aggiungi un grafico che mostri i miei progressi di questa settimana</string>
+    <string name="next_step_tweak_trackers_2">Fammi modificare ed eliminare gli inserimenti</string>
+    <string name="next_step_tweak_trackers_3">Mostra un contatore di serie e un riepilogo settimanale</string>
+    <string name="next_step_leave_title">Pubblichi prima di andare?</string>
+    <string name="next_step_leave_body">La tua app non è ancora pubblicata. Con un tocco ottieni un link da condividere.</string>
+    <string name="next_step_leave_skip">Non ora</string>
+    <string name="notif_tweak_reminder_title">La tua app ti aspetta</string>
+    <string name="notif_tweak_reminder_body">Prova una modifica alla tua prima app. Ci vuole un minuto.</string>
+    <string name="main_tweak_reminder_banner">La tua prima app è pronta per una modifica. Tocca per ritoccarla.</string>
 </resources>

@@ -194,6 +194,10 @@ interface VibeBuildApi {
     @POST("api/events/promo")
     suspend fun promoEvent(@Body body: PromoEventRequest): SuccessResponse
 
+    /** Counts for the next-step card after a build (publish / tweak shown and tapped). Fire and forget, see NextStepEvents. */
+    @POST("api/events/next-step")
+    suspend fun nextStepEvent(@Body body: NextStepEventRequest): SuccessResponse
+
     // System status (for maintenance banner)
     @GET("api/status")
     suspend fun getSystemStatus(): SystemStatusResponse

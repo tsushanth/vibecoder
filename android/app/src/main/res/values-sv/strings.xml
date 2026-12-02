@@ -481,4 +481,31 @@
     <string name="visits_card_week">Besök på 7 dagar: %1$d</string>
     <string name="visits_summary">Besök: %1$d i dag, %2$d på 7 dagar, %3$d totalt</string>
     <string name="visits_hint">Räknas från %1$s. Botar räknas inte, och inte heller dina egna besök när du öppnar appen härifrån.</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">Publicera den</string>
+    <string name="next_step_publish_body">Få en länk som vem som helst kan öppna. Ett tryck, inget att ställa in.</string>
+    <string name="next_step_publish_button">Publicera</string>
+    <string name="next_step_publishing">Publicerar…</string>
+    <string name="next_step_live_title">Din app är live</string>
+    <string name="next_step_nudge">Din app är byggd men inte publicerad än. Publicera den och dela länken.</string>
+    <string name="next_step_tweak_title">Justera den</string>
+    <string name="next_step_tweak_body">Tryck på en idé och skicka den. Du kan alltid gå tillbaka till en tidigare version.</string>
+    <string name="next_step_tweak_games_1">Gör det svårare när min poäng ökar</string>
+    <string name="next_step_tweak_games_2">Lägg till ljudeffekter och en topplista</string>
+    <string name="next_step_tweak_games_3">Lägg till en startskärm med en stor spelknapp</string>
+    <string name="next_step_tweak_tools_1">Lägg till en rensningsknapp och ett mörkt läge</string>
+    <string name="next_step_tweak_tools_2">Gör så att det ser bättre ut på en mobil</string>
+    <string name="next_step_tweak_tools_3">Spara mina inlägg så att de finns kvar i morgon</string>
+    <string name="next_step_tweak_sites_1">Lägg till ett kontaktformulär längst ned</string>
+    <string name="next_step_tweak_sites_2">Använd modernare färger och typsnitt</string>
+    <string name="next_step_tweak_sites_3">Lägg till en fotogalleri-sektion</string>
+    <string name="next_step_tweak_trackers_1">Lägg till ett diagram som visar mina framsteg den här veckan</string>
+    <string name="next_step_tweak_trackers_2">Låt mig redigera och ta bort poster</string>
+    <string name="next_step_tweak_trackers_3">Visa en serieräknare och en veckosammanfattning</string>
+    <string name="next_step_leave_title">Publicera innan du går?</string>
+    <string name="next_step_leave_body">Din app är inte publicerad än. Ett tryck ger dig en länk att dela.</string>
+    <string name="next_step_leave_skip">Inte nu</string>
+    <string name="notif_tweak_reminder_title">Din app väntar</string>
+    <string name="notif_tweak_reminder_body">Testa en ändring i din första app. Det tar en minut.</string>
+    <string name="main_tweak_reminder_banner">Din första app är redo för en ändring. Tryck för att justera den.</string>
 </resources>

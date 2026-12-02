@@ -528,4 +528,31 @@
     <string name="visits_card_week">Lượt truy cập trong 7 ngày: %1$d</string>
     <string name="visits_summary">Lượt truy cập: hôm nay %1$d, 7 ngày %2$d, tổng %3$d</string>
     <string name="visits_hint">Đếm từ %1$s. Không tính bot, cũng không tính lượt truy cập của chính bạn khi mở ứng dụng từ đây.</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">Đăng ngay</string>
+    <string name="next_step_publish_body">Nhận liên kết mà ai cũng mở được. Chỉ một chạm, không cần cài đặt.</string>
+    <string name="next_step_publish_button">Đăng ngay</string>
+    <string name="next_step_publishing">Đang đăng…</string>
+    <string name="next_step_live_title">Ứng dụng của bạn đã trực tuyến</string>
+    <string name="next_step_nudge">Ứng dụng của bạn đã được tạo nhưng chưa được đăng. Hãy đăng và chia sẻ liên kết.</string>
+    <string name="next_step_tweak_title">Tinh chỉnh</string>
+    <string name="next_step_tweak_body">Chạm vào một ý tưởng rồi gửi đi. Bạn luôn có thể quay lại phiên bản trước.</string>
+    <string name="next_step_tweak_games_1">Làm game khó hơn khi điểm của tôi tăng lên</string>
+    <string name="next_step_tweak_games_2">Thêm hiệu ứng âm thanh và danh sách điểm cao</string>
+    <string name="next_step_tweak_games_3">Thêm màn hình bắt đầu có nút chơi lớn</string>
+    <string name="next_step_tweak_tools_1">Thêm nút xóa và chế độ tối</string>
+    <string name="next_step_tweak_tools_2">Làm cho nó hiển thị đẹp hơn trên điện thoại</string>
+    <string name="next_step_tweak_tools_3">Lưu các mục tôi nhập để ngày mai vẫn còn</string>
+    <string name="next_step_tweak_sites_1">Thêm biểu mẫu liên hệ ở cuối trang</string>
+    <string name="next_step_tweak_sites_2">Dùng màu sắc và phông chữ hiện đại hơn</string>
+    <string name="next_step_tweak_sites_3">Thêm phần thư viện ảnh</string>
+    <string name="next_step_tweak_trackers_1">Thêm biểu đồ cho thấy tiến độ của tôi trong tuần này</string>
+    <string name="next_step_tweak_trackers_2">Cho phép tôi sửa và xóa các mục</string>
+    <string name="next_step_tweak_trackers_3">Hiện bộ đếm chuỗi ngày và bản tóm tắt hàng tuần</string>
+    <string name="next_step_leave_title">Đăng trước khi đi?</string>
+    <string name="next_step_leave_body">Ứng dụng của bạn chưa được đăng. Chỉ một chạm là có liên kết để chia sẻ.</string>
+    <string name="next_step_leave_skip">Để sau</string>
+    <string name="notif_tweak_reminder_title">Ứng dụng của bạn đang chờ</string>
+    <string name="notif_tweak_reminder_body">Thử một thay đổi cho ứng dụng đầu tiên của bạn. Chỉ mất một phút.</string>
+    <string name="main_tweak_reminder_banner">Ứng dụng đầu tiên của bạn sẵn sàng để thay đổi. Chạm để tinh chỉnh.</string>
 </resources>

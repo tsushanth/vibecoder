@@ -528,4 +528,31 @@
     <string name="visits_card_week">Mga pagbisita sa 7 araw: %1$d</string>
     <string name="visits_summary">Mga pagbisita: %1$d ngayon, %2$d sa 7 araw, %3$d lahat</string>
     <string name="visits_hint">Binibilang mula %1$s. Hindi kasama ang mga bot, at pati ang sarili mong pagbisita kapag binuksan mo ang app mula rito.</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">I-publish na</string>
+    <string name="next_step_publish_body">Kumuha ng link na mabubuksan ng kahit sino. Isang tap lang, walang kailangang i-set up.</string>
+    <string name="next_step_publish_button">I-publish na</string>
+    <string name="next_step_publishing">Pinapublish…</string>
+    <string name="next_step_live_title">Live na ang app mo</string>
+    <string name="next_step_nudge">Nagawa na ang app mo pero hindi pa naipa-publish. I-publish ito at ibahagi ang link.</string>
+    <string name="next_step_tweak_title">I-tweak ito</string>
+    <string name="next_step_tweak_body">Pumili ng ideya, tapos ipadala. Puwede kang laging bumalik sa naunang bersyon.</string>
+    <string name="next_step_tweak_games_1">Gawin itong mas mahirap habang tumataas ang score ko</string>
+    <string name="next_step_tweak_games_2">Magdagdag ng sound effects at listahan ng high score</string>
+    <string name="next_step_tweak_games_3">Magdagdag ng start screen na may malaking play button</string>
+    <string name="next_step_tweak_tools_1">Magdagdag ng clear button at dark mode</string>
+    <string name="next_step_tweak_tools_2">Gawing mas maganda ang itsura nito sa phone</string>
+    <string name="next_step_tweak_tools_3">I-save ang mga ipinasok ko para nandito pa rin bukas</string>
+    <string name="next_step_tweak_sites_1">Magdagdag ng contact form sa ibaba</string>
+    <string name="next_step_tweak_sites_2">Gumamit ng mas modernong kulay at font</string>
+    <string name="next_step_tweak_sites_3">Magdagdag ng seksyon ng photo gallery</string>
+    <string name="next_step_tweak_trackers_1">Magdagdag ng chart na nagpapakita ng progress ko ngayong linggo</string>
+    <string name="next_step_tweak_trackers_2">Hayaan akong i-edit at i-delete ang mga entry</string>
+    <string name="next_step_tweak_trackers_3">Magpakita ng streak counter at lingguhang buod</string>
+    <string name="next_step_leave_title">I-publish muna bago umalis?</string>
+    <string name="next_step_leave_body">Hindi pa naipa-publish ang app mo. Isang tap lang para makakuha ng link na ibabahagi.</string>
+    <string name="next_step_leave_skip">Huwag muna</string>
+    <string name="notif_tweak_reminder_title">Naghihintay ang app mo</string>
+    <string name="notif_tweak_reminder_body">Subukan ang isang pagbabago sa unang app mo. Isang minuto lang.</string>
+    <string name="main_tweak_reminder_banner">Handa nang baguhin ang unang app mo. I-tap para i-tweak.</string>
 </resources>

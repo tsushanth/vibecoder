@@ -528,4 +528,31 @@
     <string name="visits_card_week">7日間の訪問数: %1$d</string>
     <string name="visits_summary">訪問数: 今日 %1$d、7日間 %2$d、合計 %3$d</string>
     <string name="visits_hint">%1$sから集計しています。ボットと、ここから自分のアプリを開いた訪問は含まれません。</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">公開しましょう</string>
+    <string name="next_step_publish_body">誰でも開けるリンクを取得できます。タップするだけで、設定は不要です。</string>
+    <string name="next_step_publish_button">公開する</string>
+    <string name="next_step_publishing">公開中…</string>
+    <string name="next_step_live_title">アプリが公開されました</string>
+    <string name="next_step_nudge">アプリは完成しましたが、まだ公開されていません。公開してリンクを共有しましょう。</string>
+    <string name="next_step_tweak_title">調整しましょう</string>
+    <string name="next_step_tweak_body">アイデアをタップして送信してください。以前のバージョンにいつでも戻せます。</string>
+    <string name="next_step_tweak_games_1">スコアが上がるにつれて難しくしてください</string>
+    <string name="next_step_tweak_games_2">効果音とハイスコア一覧を追加してください</string>
+    <string name="next_step_tweak_games_3">大きなプレイボタンのあるスタート画面を追加してください</string>
+    <string name="next_step_tweak_tools_1">クリアボタンとダークモードを追加してください</string>
+    <string name="next_step_tweak_tools_2">スマホでもっと見やすくしてください</string>
+    <string name="next_step_tweak_tools_3">入力内容を保存して、明日も残るようにしてください</string>
+    <string name="next_step_tweak_sites_1">下部にお問い合わせフォームを追加してください</string>
+    <string name="next_step_tweak_sites_2">もっと現代的な色とフォントを使ってください</string>
+    <string name="next_step_tweak_sites_3">フォトギャラリーのセクションを追加してください</string>
+    <string name="next_step_tweak_trackers_1">今週の進捗を示すグラフを追加してください</string>
+    <string name="next_step_tweak_trackers_2">記録を編集・削除できるようにしてください</string>
+    <string name="next_step_tweak_trackers_3">連続記録カウンターと週間サマリーを表示してください</string>
+    <string name="next_step_leave_title">離れる前に公開しますか?</string>
+    <string name="next_step_leave_body">アプリはまだ公開されていません。タップひとつで共有用リンクを取得できます。</string>
+    <string name="next_step_leave_skip">今はしない</string>
+    <string name="notif_tweak_reminder_title">アプリがお待ちです</string>
+    <string name="notif_tweak_reminder_body">最初のアプリに変更を1つ加えてみましょう。1分で終わります。</string>
+    <string name="main_tweak_reminder_banner">最初のアプリを変更する準備ができました。タップして調整しましょう。</string>
 </resources>

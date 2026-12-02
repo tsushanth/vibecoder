@@ -12,7 +12,6 @@ import com.kreativekoala.vibecoder.data.remote.VibeBuildApi
 import com.kreativekoala.vibecoder.ui.auth.AuthFailure
 import com.kreativekoala.vibecoder.ui.auth.AuthFailureException
 import com.kreativekoala.vibecoder.util.Constants
-import com.kreativekoala.vibecoder.util.RequestLocale
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.Google
@@ -179,9 +178,7 @@ class AuthRepository @Inject constructor(
             userId = authUser.uid,
             email = authUser.email,
             displayName = authUser.displayName,
-            avatarUrl = authUser.avatarUrl,
-            locale = RequestLocale.device(),
-            uiLanguage = RequestLocale.ui()
+            avatarUrl = authUser.avatarUrl
         )
 
         val response = api.register(request)

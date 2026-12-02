@@ -530,4 +530,31 @@
     <string name="visits_card_week">7 दिनों में विज़िट: %1$d</string>
     <string name="visits_summary">विज़िट: आज %1$d, 7 दिनों में %2$d, कुल %3$d</string>
     <string name="visits_hint">%1$s से गिनती। बॉट नहीं गिने जाते, और यहाँ से अपना ऐप खोलने पर आपकी अपनी विज़िट भी नहीं।</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">इसे पब्लिश करें</string>
+    <string name="next_step_publish_body">ऐसा लिंक पाएं जिसे कोई भी खोल सके। बस एक टैप, कोई सेटअप नहीं।</string>
+    <string name="next_step_publish_button">पब्लिश करें</string>
+    <string name="next_step_publishing">पब्लिश हो रहा है…</string>
+    <string name="next_step_live_title">आपका ऐप लाइव है</string>
+    <string name="next_step_nudge">आपका ऐप बन गया है, पर अभी पब्लिश नहीं हुआ है। इसे पब्लिश करें और लिंक शेयर करें।</string>
+    <string name="next_step_tweak_title">बदलाव करें</string>
+    <string name="next_step_tweak_body">कोई आइडिया टैप करें, फिर भेजें। आप कभी भी पिछले वर्शन पर लौट सकते हैं।</string>
+    <string name="next_step_tweak_games_1">मेरा स्कोर बढ़ने पर गेम को और कठिन बनाओ</string>
+    <string name="next_step_tweak_games_2">साउंड इफ़ेक्ट और हाई स्कोर की सूची जोड़ो</string>
+    <string name="next_step_tweak_games_3">बड़े प्ले बटन वाली स्टार्ट स्क्रीन जोड़ो</string>
+    <string name="next_step_tweak_tools_1">क्लियर बटन और डार्क मोड जोड़ो</string>
+    <string name="next_step_tweak_tools_2">इसे फ़ोन पर बेहतर दिखने लायक बनाओ</string>
+    <string name="next_step_tweak_tools_3">मेरी एंट्रियां सेव करो ताकि वे कल भी यहां रहें</string>
+    <string name="next_step_tweak_sites_1">नीचे एक कॉन्टैक्ट फ़ॉर्म जोड़ो</string>
+    <string name="next_step_tweak_sites_2">ज़्यादा आधुनिक रंग और फ़ॉन्ट इस्तेमाल करो</string>
+    <string name="next_step_tweak_sites_3">फ़ोटो गैलरी सेक्शन जोड़ो</string>
+    <string name="next_step_tweak_trackers_1">इस हफ़्ते की मेरी प्रगति दिखाने वाला चार्ट जोड़ो</string>
+    <string name="next_step_tweak_trackers_2">मुझे एंट्रियां एडिट और डिलीट करने दो</string>
+    <string name="next_step_tweak_trackers_3">स्ट्रीक काउंटर और साप्ताहिक सारांश दिखाओ</string>
+    <string name="next_step_leave_title">जाने से पहले पब्लिश करें?</string>
+    <string name="next_step_leave_body">आपका ऐप अभी पब्लिश नहीं हुआ है। एक टैप में शेयर करने के लिए लिंक मिल जाएगा।</string>
+    <string name="next_step_leave_skip">अभी नहीं</string>
+    <string name="notif_tweak_reminder_title">आपका ऐप इंतज़ार कर रहा है</string>
+    <string name="notif_tweak_reminder_body">अपने पहले ऐप में एक बदलाव आज़माएं। बस एक मिनट लगेगा।</string>
+    <string name="main_tweak_reminder_banner">आपका पहला ऐप बदलाव के लिए तैयार है। बदलने के लिए टैप करें।</string>
 </resources>

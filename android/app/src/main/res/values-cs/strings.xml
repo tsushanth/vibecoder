@@ -481,4 +481,31 @@
     <string name="visits_card_week">Návštěvy za 7 dní: %1$d</string>
     <string name="visits_summary">Návštěvy: %1$d dnes, %2$d za 7 dní, %3$d celkem</string>
     <string name="visits_hint">Počítá se od %1$s. Nezapočítávají se boti ani vaše vlastní návštěvy, když aplikaci otevřete odsud.</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">Zveřejnit</string>
+    <string name="next_step_publish_body">Získejte odkaz, který může otevřít kdokoli. Jedno klepnutí, nic nenastavujete.</string>
+    <string name="next_step_publish_button">Zveřejnit</string>
+    <string name="next_step_publishing">Zveřejňuji…</string>
+    <string name="next_step_live_title">Vaše aplikace je online</string>
+    <string name="next_step_nudge">Vaše aplikace je hotová, ale ještě není zveřejněná. Zveřejněte ji a sdílejte odkaz.</string>
+    <string name="next_step_tweak_title">Upravit</string>
+    <string name="next_step_tweak_body">Klepněte na nápad a odešlete ho. Vždy se můžete vrátit k dřívější verzi.</string>
+    <string name="next_step_tweak_games_1">Udělej hru těžší, když roste moje skóre</string>
+    <string name="next_step_tweak_games_2">Přidej zvukové efekty a seznam nejvyšších skóre</string>
+    <string name="next_step_tweak_games_3">Přidej úvodní obrazovku s velkým tlačítkem hrát</string>
+    <string name="next_step_tweak_tools_1">Přidej tlačítko pro vymazání a tmavý režim</string>
+    <string name="next_step_tweak_tools_2">Uprav vzhled, aby vypadal lépe v telefonu</string>
+    <string name="next_step_tweak_tools_3">Ukládej moje záznamy, ať tu zítra pořád jsou</string>
+    <string name="next_step_tweak_sites_1">Přidej dole kontaktní formulář</string>
+    <string name="next_step_tweak_sites_2">Použij modernější barvy a písma</string>
+    <string name="next_step_tweak_sites_3">Přidej sekci s fotogalerií</string>
+    <string name="next_step_tweak_trackers_1">Přidej graf, který ukazuje můj pokrok za tento týden</string>
+    <string name="next_step_tweak_trackers_2">Umožni mi upravovat a mazat záznamy</string>
+    <string name="next_step_tweak_trackers_3">Zobraz počítadlo série a týdenní shrnutí</string>
+    <string name="next_step_leave_title">Zveřejnit před odchodem?</string>
+    <string name="next_step_leave_body">Vaše aplikace ještě není zveřejněná. Jedním klepnutím získáte odkaz ke sdílení.</string>
+    <string name="next_step_leave_skip">Teď ne</string>
+    <string name="notif_tweak_reminder_title">Vaše aplikace čeká</string>
+    <string name="notif_tweak_reminder_body">Zkuste jednu změnu své první aplikace. Zabere to minutu.</string>
+    <string name="main_tweak_reminder_banner">Vaše první aplikace je připravená na změnu. Klepnutím ji upravíte.</string>
 </resources>

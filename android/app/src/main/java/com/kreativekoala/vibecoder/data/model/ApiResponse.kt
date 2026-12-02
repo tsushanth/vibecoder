@@ -7,11 +7,7 @@ data class RegisterRequest(
     val userId: String,
     val email: String?,
     val displayName: String?,
-    val avatarUrl: String?,
-    /** Device locale, BCP-47 (see RequestLocale). Optional: old backends ignore it. */
-    val locale: String? = null,
-    /** The language the app shows (see RequestLocale). Optional. */
-    val uiLanguage: String? = null
+    val avatarUrl: String?
 )
 
 data class RegisterResponse(
@@ -59,9 +55,7 @@ data class SaveProjectRequest(
     val creatorId: String,
     val creatorName: String?,
     val initialPrompt: String?,
-    val isPublic: Boolean = true,
-    val locale: String? = null,
-    val uiLanguage: String? = null
+    val isPublic: Boolean = true
 )
 
 data class SaveProjectResponse(
@@ -86,6 +80,9 @@ data class ForkResponse(
 )
 
 data class SuccessResponse(val success: Boolean)
+
+/** One next-step event: action = publish_shown | publish_tapped | tweak_shown | tweak_tapped, via = next_step | reminder, category = games | tools | sites | trackers, slot = which idea. */
+data class NextStepEventRequest(val action: String, val via: String, val category: String? = null, val slot: Int? = null)
 
 /** One promotion event: action = impression | tap | dismiss, surface = banner | create_card | post_build | account_row, lang = app language. */
 data class PromoEventRequest(val action: String, val surface: String, val lang: String)
@@ -150,7 +147,9 @@ data class ExportApkResponse(
 // --- Deploy ---
 data class DeployRequest(
     val userId: String,
-    val subdomain: String
+    val subdomain: String,
+    /** Where the tap was (next_step | reminder | manual), for the publish event. Null leaves it out. */
+    val via: String? = null
 )
 
 data class DeployResponse(
@@ -183,14 +182,14 @@ data class GenerateRequest(
     val prompt: String,
     val userId: String,
     val userName: String? = null,
-    val referenceImage: String? = null,
-    val locale: String? = null,
-    val uiLanguage: String? = null
+    val referenceImage: String? = null
 )
 
 data class TweakRequest(
     val userId: String,
-    val tweakDescription: String
+    val tweakDescription: String,
+    /** "suggestion" when the text is one of the suggested tweaks, else null (typed). */
+    val via: String? = null
 )
 
 data class FeedbackRequest(

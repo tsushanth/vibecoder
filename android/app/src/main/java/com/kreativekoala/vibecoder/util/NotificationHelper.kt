@@ -26,6 +26,19 @@ object NotificationHelper {
         manager.createNotificationChannel(channel)
     }
 
+    /** The one reminder to change a first app (sent by the server the day after; text in the app language). Skipped if the person already did. */
+    fun showTweakReminder(context: Context, projectId: String?) {
+        if (com.kreativekoala.vibecoder.ui.nextstep.NextStepPrefs.isTweaked(context)) return
+        com.kreativekoala.vibecoder.ui.nextstep.NextStepPrefs.markReminderDone(context) // the in-app banner would repeat it
+        showGenerationComplete(
+            context,
+            title = context.appString(R.string.notif_tweak_reminder_title),
+            body = context.appString(R.string.notif_tweak_reminder_body),
+            projectId = projectId,
+            kind = "tweak_reminder"
+        )
+    }
+
     fun showGenerationComplete(
         context: Context,
         title: String = context.appString(R.string.notif_generation_ready_title),
