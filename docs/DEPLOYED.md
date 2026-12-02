@@ -1,5 +1,8 @@
 # Deployed releases (Play)
 
+## Android 2.7.6 (82) 2026-12-02: production inProgress 20% (staged by the release-approvals engine; 2.7.5 stays completed)
+- Source: origin/main `b4cbcd6`, tag `play/2.7.6-82`. AAB sha256 `10d8a789db74c035d740e0477af60426dbc17e756d9b1778bd21ae80f3ff0cf1`. [ra-staged play/2.7.6-82]
+- Every step of the rollout (time at each fraction, gate results, who changed it) is in the release-approvals ledger on the Mac mini; the earlier entry for this versionCode below records the internal upload and its checks.
 ## 2026-12-02 Android 2.7.5 (81): raised from 50% to 100% on Google Play production
 - Raised on the owner's go on 2026-12-02 ("just test on my phone and go 100 on all"; the 48 h floors waived by the owner). Play read back after the commit: production 2.7.5 (81) completed, 2.7.4 (80) replaced. Tag `play/2.7.5-81`. The queued 2.7.6 (82) is staged by the release-approvals engine, not by hand.
 - Basis: 2.7.5 could NOT be put on the Pixel 9 Pro (the installed 2.7.4 is a sideload and Play offers no update to it; reinstalling would need an uninstall, which was not done). The installed 2.7.4 launched to the Create screen and went through foreground and background with 0 FATAL or ANR on 2026-12-02. No Play error cluster on the new versionCode (release-approvals evidence, 2026-12-02); Play crash and ANR rates are withheld at our volume, so no rate comparison was possible. The app does not report to the failure reporter.
