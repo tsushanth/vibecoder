@@ -1,5 +1,12 @@
 # Deployed releases (Play)
 
+## Backend v82 2026-12-02: first-build next-step events and the one-per-person next-day reminder (PR #192, main 1059311)
+- Fly `vibecoder-api` v82 (release by t.sushanth), `flyctl deploy --remote-only` from a clean detached worktree of origin/main 1059311 (backend tree identical to main: `git rev-parse HEAD:backend` equal in the worktree and origin/main). Quiet moment checked first (activeBuildCount 0). Backend tests 1055/1055. No migration, no secret or flag change (`FCM_SERVICE_ACCOUNT_JSON` already set; `TWEAK_REMINDER_MODE` unset = on).
+- What: events `first_build_completed` (server, next to the first `build_ready`), `publish_prompt_shown/tapped`, `tweak_prompt_shown/tapped` (`POST /api/events/next-step`, signed in), `tweak_submitted` (with `via`), `via` on `publish`; `lib/tweakReminder.js` sends one data-only Android push the day after a first ready build, only to apps that report notifications allowed (none do until the Android release after 2.7.5), never twice. Funnel numbers, queries and the reading guide: `docs/first-build-next-step.md`.
+- Verified after deploy: release v82 complete, `[push] Android notifications configured` in the log, `/api/health` healthy, `POST /api/events/next-step` signed out answers 401 (route present). Not verified: a signed-in event (no Android client sends it yet), the reminder sweep sending (no eligible person until the Android release).
+- Android half: PR #193, draft, not built (disk full at writing time). Not released.
+- Rollback: `flyctl releases rollback 81 -a vibecoder-api`; reminder only: `flyctl secrets set TWEAK_REMINDER_MODE=off -a vibecoder-api` (a new secret, no overwrite).
+
 ## Backend v80 and v81, worker (Hetzner) 2026-11-29: sign-in on domain routes; commit-id validation and git hardening
 - Fly `vibecoder-api` v80, image deployment-01M8MEK75E91GECVZ73APNGZVF: `flyctl deploy --remote-only` from a clean detached worktree of origin/main 0b1ee00 (PR #182: the domain add, verify, status and remove routes now use the same sign-in check as the project and publish routes; backend tests 1043/1043). Web and Android clients already send the token.
 - Fly `vibecoder-api` v81, image deployment-01M8MG5S24N5K6Q3XDXVQ7R0JZ: from origin/main e896d1c (PR #190: the revert route rejects a version id that is not 7 to 40 hex characters before reading anything or calling the worker). Quiet moment checked first (activeBuildCount 0, no `building` row).
