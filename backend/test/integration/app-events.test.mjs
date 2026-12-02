@@ -73,7 +73,8 @@ test('generate (web stream) -> build_started then build_ready with a duration; n
     worker = () => sse({ type: 'result', bundle: 'QUJD', bundleSize: 3, files: [], generationTime: 5 });
     const r = await call('POST', '/api/projects/generate', { prompt: SECRET, userId: USER, stream: true, userName: 'Jane secretuser@example.com' }); await r.text();
     await until(() => of('build_ready').length && of('push_result').length);
-    assert.deepEqual(names(), ['build_started', 'build_ready', 'push_result']);
+    assert.deepEqual(names().sort(), ['build_ready', 'build_started', 'first_build_completed', 'push_result']);
+    assert.deepEqual(of('first_build_completed')[0], { user_id: USER, anon_id: null, event: 'first_build_completed', props: { build_kind: 'new', source: 'web' } });
     assert.deepEqual(of('push_result')[0].props, { push_kind: 'build_ready', push_outcome: 'no_token' });
     assert.deepEqual(of('build_started')[0], { user_id: USER, anon_id: null, event: 'build_started', props: { source: 'web', build_kind: 'new', prompt_length_bucket: '40_99', plan_step_skipped: true } });
     const ready = of('build_ready')[0]; assert.equal(ready.user_id, USER); assert.equal(ready.props.source, 'web'); assert.ok(ready.props.duration_ms >= 0 && ready.props.duration_ms < 10_000);
@@ -155,10 +156,10 @@ test('retry -> build_started (retry kind) and the failure afterwards', async () 
 test('tweak: started then ready / failed, with duration and codes only', async () => {
     worker = (u) => (u.pathname === '/tweak' ? sse({ type: 'result', bundle: 'QUJD', commitSha: 'abc' }) : new Response('{"repoName":"repo-1"}', { status: 200 }));
     await (await call('POST', `/api/projects/${PID}/tweak`, { userId: USER, tweakDescription: SECRET })).text(); await until(() => of('tweak_ready').length);
-    assert.deepEqual(names(), ['tweak_started', 'tweak_ready']); assert.equal(of('tweak_started')[0].props.prompt_length_bucket, '40_99'); assert.ok(of('tweak_ready')[0].props.duration_ms >= 0); nothingPrivate();
+    assert.deepEqual(names(), ['tweak_started', 'tweak_submitted', 'tweak_ready']); assert.deepEqual(of('tweak_submitted')[0].props, { source: 'web', via: 'typed' }); assert.equal(of('tweak_started')[0].props.prompt_length_bucket, '40_99'); assert.ok(of('tweak_ready')[0].props.duration_ms >= 0); nothingPrivate();
     events = []; worker = (u) => (u.pathname === '/tweak' ? sse({ type: 'error', error: SECRET }) : new Response('{}', { status: 200 }));
     await (await call('POST', `/api/projects/${PID}/tweak`, { userId: USER, tweakDescription: SECRET })).text(); await until(() => of('tweak_failed').length);
-    assert.deepEqual(names(), ['tweak_started', 'tweak_failed']); assert.equal(of('tweak_failed')[0].props.error_code, 'WORKER_ERROR'); nothingPrivate();
+    assert.deepEqual(names(), ['tweak_started', 'tweak_submitted', 'tweak_failed']); assert.equal(of('tweak_failed')[0].props.error_code, 'WORKER_ERROR'); nothingPrivate();
     events = []; worker = (u) => (u.pathname === '/tweak' ? new Response('{"error":"x"}', { status: 500 }) : new Response('{}', { status: 200 }));
     await (await call('POST', `/api/projects/${PID}/tweak`, { userId: USER, tweakDescription: SECRET })).text(); await until(() => of('tweak_failed').length);
     assert.deepEqual(of('tweak_failed')[0].props.error_code, 'WORKER_HTTP'); assert.equal(of('tweak_failed')[0].props.status, 500); assert.equal(of('tweak_failed').length, 1);
@@ -172,6 +173,10 @@ test('project delete, unpublish and publish are recorded; the project id and nam
     events = []; worker = () => new Response('{"bundle":"QUJD"}', { status: 200 });
     const r = await call('POST', `/api/deploy/${PID}/deploy`, { userId: USER, subdomain: 'my-diary-secretuser' }); assert.equal(r.status, 200); await until(() => of('publish').length);
     assert.equal(of('publish').length, 1); assert.deepEqual(of('publish')[0].props, { source: 'web' }); nothingPrivate(); assert.ok(!JSON.stringify(events).includes('my-diary'));
+    events = []; const r2 = await call('POST', `/api/deploy/${PID}/deploy`, { userId: USER, subdomain: 'my-diary-two', via: 'next_step' }); assert.equal(r2.status, 200); await until(() => of('publish').length);
+    assert.deepEqual(of('publish')[0].props, { source: 'web', via: 'next_step' });
+    events = []; await call('POST', `/api/deploy/${PID}/deploy`, { userId: USER, subdomain: 'my-diary-three', via: SECRET }); await until(() => of('publish').length);
+    assert.deepEqual(of('publish')[0].props, { source: 'web' }, 'free text in via is dropped');
 });
 
 test('register: signup_completed for a new account, login (throttled) for a returning one', async () => {
@@ -261,4 +266,22 @@ test('promo events: one person is limited per minute, and a missing table never 
     assert.equal(codes.filter((c) => c === 200).length, 30); assert.equal(codes.at(-1), 429);
     verified = 'another-user'; tableMissing = true;
     assert.equal((await call('POST', '/api/events/promo', { action: 'tap', surface: 'account_row' })).status, 200);
+});
+
+test('next-step events: a signed-in app records publish/tweak prompts shown and tapped with only via, category, slot and source', async () => {
+    const post = (body, headers = { 'user-agent': 'okhttp/4.12.0' }) => call('POST', '/api/events/next-step', body, headers);
+    verified = null;
+    assert.equal((await call('POST', '/api/events/next-step', { action: 'publish_shown' })).status, 401);
+    verified = USER;
+    for (const [action, event] of [['publish_shown', 'publish_prompt_shown'], ['publish_tapped', 'publish_prompt_tapped'], ['tweak_shown', 'tweak_prompt_shown'], ['tweak_tapped', 'tweak_prompt_tapped']]) {
+        const r = await post({ action, via: 'reminder', category: 'games', slot: 2, text: SECRET, prompt: SECRET });
+        assert.equal(r.status, 200); await until(() => of(event).length);
+        assert.deepEqual(of(event)[0], { user_id: USER, anon_id: null, event, props: { via: 'reminder', category: 'games', slot: 2, source: 'android' } });
+    }
+    nothingPrivate();
+    events = [];
+    assert.equal((await post({ action: 'tweak_tapped', via: SECRET, category: 'diary', slot: 99 })).status, 200);
+    await until(() => of('tweak_prompt_tapped').length);
+    assert.deepEqual(of('tweak_prompt_tapped')[0].props, { via: 'next_step', source: 'android' }, 'bad values are dropped; via defaults to next_step');
+    for (const body of [{ action: 'click' }, { action: 'constructor' }, { action: '__proto__' }, {}, { action: ['publish_shown'] }]) assert.equal((await post(body)).status, 400, JSON.stringify(body));
 });

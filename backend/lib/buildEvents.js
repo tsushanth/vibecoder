@@ -59,6 +59,15 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
         return out;
     }
 
+    async function hasNoReadyBuild(userId) {
+        try {
+            const client = getClient();
+            if (!client) return false;
+            const { count, error } = await client.from('app_events').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('event', 'build_ready');
+            return !error && count === 0;
+        } catch { return false; }
+    }
+
     async function outcome(event, projectIds, { source, code, status, userId } = {}) {
         try {
             const ids = (Array.isArray(projectIds) ? projectIds : [projectIds]).filter(Boolean);
@@ -73,6 +82,8 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
             for (const id of ids) {
                 const s = known.get(id) || looked.get(id) || {};
                 const who = s.userId || userId || null;
+                // The person's first ready build, asked before this build_ready row exists (best effort: an unreadable table means no first_build_completed).
+                const first = event === 'build_ready' && who ? await hasNoReadyBuild(who) : false;
                 emit(event, { userId: who, props: {
                     duration_ms: Number.isFinite(s.at) ? t - s.at : undefined,
                     build_kind: s.kind,
@@ -80,6 +91,7 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
                     error_code: code,
                     status: Number.isInteger(status) ? status : undefined,
                 } });
+                if (first) emit('first_build_completed', { userId: who, props: { build_kind: s.kind, source: s.source || source } });
             }
         } catch { /* ignore */ }
     }

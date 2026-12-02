@@ -84,3 +84,23 @@ test('a dead token is cleared only if unchanged; a delivery failure is reported;
     assert.equal(iphone.seen.events.length, 0);
     assert.equal(iphone.seen.mails.length, 0);
 });
+
+test('dataOnly: the FCM message has no notification block and normal priority; the default message is unchanged', async () => {
+    const f = fcm();
+    await f.sendFcm('device', 'T', 'B', { kind: 'tweak_reminder', projectId: 'p1' }, { dataOnly: true });
+    const msg = JSON.parse(f.calls.at(-1)[1].body).message;
+    assert.equal(msg.notification, undefined); assert.deepEqual(msg.data, { kind: 'tweak_reminder', projectId: 'p1' }); assert.deepEqual(msg.android, { priority: 'normal' });
+    await f.sendFcm('device', 'T', 'B', { kind: 'build_ready' });
+    const normal = JSON.parse(f.calls.at(-1)[1].body).message;
+    assert.deepEqual(normal.notification, { title: 'T', body: 'B' }); assert.equal(normal.android.priority, 'high');
+});
+
+test('androidOnly: no iPhone notice and no email fallback; the options reach the FCM sender', async () => {
+    const seen = { apns: 0, mails: 0, opts: null };
+    const client = { from: (t) => ({ select: () => ({ eq: () => ({ single: async () => (t === 'push_tokens' ? { data: { apns_token: 'ios' } } : { data: { fcm_token: 'tok', email: 'a@b.co', platform: 'android' } }) }) }) }) };
+    const send = createPushSender({ client, sendFcm: async (_t, _a, _b, _d, o) => { seen.opts = o; return { outcome: 'failed', status: 500 }; }, sendApns: async () => { seen.apns++; }, sendMail: async () => { seen.mails++; }, events: { emit() {} }, report() {} });
+    await send('u', 'T', 'B', { kind: 'tweak_reminder' }, { androidOnly: true, dataOnly: true });
+    assert.deepEqual(seen, { apns: 0, mails: 0, opts: { dataOnly: true } });
+    await send('u', 'T', 'B', { kind: 'build_ready' });
+    assert.equal(seen.apns, 1, 'the default path still tries the iPhone');
+});

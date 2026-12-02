@@ -36,6 +36,8 @@ import { buildInvariants } from './lib/buildInvariantsInstance.js';
 import { startInvariantSweep } from './lib/buildInvariants.js';
 import { buildFailureRate } from './lib/buildFailureRateInstance.js';
 import { startFailureRateSweep } from './lib/buildFailureRate.js';
+import { createTweakReminder, startTweakReminderSweep } from './lib/tweakReminder.js';
+import { sendPushToUser } from './services/pushService.js';
 import { WORKER_URL, WORKER_SECRET } from './config/constants.js';
 import { useSupabaseForSpend, costGuard } from './lib/costGuard.js';
 
@@ -182,3 +184,6 @@ if (process.env.NODE_ENV !== 'test') { const t = setInterval(() => { void costGu
 
 // Invariants on the API's own clock (stuck builds, zero ready in 24 h, daily created/ready/failed counters): the external cleanup cron may not be firing. BUILD_INVARIANT_SWEEP_MS=0 turns it off.
 if (process.env.NODE_ENV !== 'test' && Number(process.env.BUILD_INVARIANT_SWEEP_MS ?? 10 * 60_000) > 0) startInvariantSweep(buildInvariants, Number(process.env.BUILD_INVARIANT_SWEEP_MS ?? 10 * 60_000));
+
+// One reminder the day after a first ready build (Android push, data only; lib/tweakReminder.js). TWEAK_REMINDER_MODE=off or TWEAK_REMINDER_SWEEP_MS=0 turns it off.
+if (process.env.NODE_ENV !== 'test' && Number(process.env.TWEAK_REMINDER_SWEEP_MS ?? 15 * 60_000) > 0) startTweakReminderSweep(createTweakReminder({ client: supabase, send: sendPushToUser }), Number(process.env.TWEAK_REMINDER_SWEEP_MS ?? 15 * 60_000));

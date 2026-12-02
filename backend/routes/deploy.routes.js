@@ -181,7 +181,7 @@ router.post('/:projectId/deploy', async (req, res) => {
         // vibe.verify: record that this app uses it and unlock it for a verified creator. No-op unless VIBE_VERIFY_ENABLED is "true". Never fails the deploy.
         try { await syncVerifyForDeploy({ supabase, proxyAdmin: req.app.locals.proxyAdmin, userId, subdomain, bundle }); } catch { /* the periodic sweep corrects the unlock */ }
 
-        appEvents.emit('publish', { userId, props: { source: sourceFromRequest(req) } });
+        appEvents.emit('publish', { userId, props: { source: sourceFromRequest(req), via: req.body?.via } }); // via: next_step | reminder | manual (the app says where the tap was)
         res.json({ success: true, url, ...(result.schemaStatus ? { schemaStatus: result.schemaStatus } : {}), ...(result.jobsStatus ? { jobsStatus: result.jobsStatus } : {}), ...(result.schemaStatus === 'needs_confirmation' ? { destructive: result.destructive || [] } : {}) });
     } catch (error) {
         console.error('Deploy error:', error);
