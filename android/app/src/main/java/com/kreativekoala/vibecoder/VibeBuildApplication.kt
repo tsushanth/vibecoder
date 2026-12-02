@@ -39,6 +39,7 @@ class VibeBuildApplication : Application() {
         NotificationHelper.createChannel(this)
         com.kreativekoala.vibecoder.util.RequestLocale.init(this) // phone language for the signup/session/project-create requests
         com.kreativekoala.vibecoder.ui.telegram.PromoEvents.init(api) // Telegram promotion usage counts
+        com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents.init(api) // next-step card (publish, tweak) usage counts
 
         // Initialize Facebook SDK for Meta Ads attribution
         AppEventsLogger.activateApp(this)

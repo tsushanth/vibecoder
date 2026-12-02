@@ -23,6 +23,9 @@ import com.kreativekoala.vibecoder.data.repository.SubscriptionRepository
 import com.kreativekoala.vibecoder.service.FirebaseAnalyticsHelper
 import com.kreativekoala.vibecoder.util.NotificationHelper
 import com.kreativekoala.vibecoder.data.model.OwnerLink
+import com.kreativekoala.vibecoder.ui.nextstep.NextStep
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepPrefs
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepSubdomain
 import kotlinx.coroutines.flow.first
 import com.kreativekoala.vibecoder.util.ZipExtractor
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -772,6 +775,15 @@ class CreateViewModel @Inject constructor(
         // Don't pop the rating dialog over the completion card; arm it for later (only if there is something to preview).
         ratingArmed = dir != null || previewUrl != null
         previewOpened = false
+        // A person's first app (they have one): remember it so the app can remind them the next day to change it once (NextStepPrefs).
+        try {
+            val uid = authRepository.currentUser?.uid
+            if (uid != null && projectRepository.countMyProjects(uid) <= 1) NextStepPrefs.recordFirstBuild(appContext, projectId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // best effort: no reminder is better than a failed build screen
+        }
     }
 
     /** Leave the finished/failed thread and return to a blank composer. */
@@ -915,7 +927,7 @@ class CreateViewModel @Inject constructor(
         _uiState.update { it.copy(showSystemBusyDialog = false) }
     }
 
-    fun tweakProject(tweakDescription: String) {
+    fun tweakProject(tweakDescription: String, via: String? = null) {
         val desc = tweakDescription.trim()
         if (desc.isEmpty()) return
 
@@ -926,6 +938,7 @@ class CreateViewModel @Inject constructor(
         val userName = authRepository.currentUser?.displayName ?: "VibeBuild User"
 
         if (_uiState.value.isTweaking) return
+        NextStepPrefs.markTweaked(appContext) // the next-day reminder is only for people who have not changed their first app
         maybeShowRatingPrompt()
         if (_uiState.value.chatStage == ChatStage.Ready) {
             _uiState.update { it.copy(tweakTurns = it.tweakTurns + TweakTurn(desc)) }
@@ -974,7 +987,8 @@ class CreateViewModel @Inject constructor(
                 projectRepository.tweak(
                     projectId = projectId,
                     userId = userId,
-                    tweakDescription = desc
+                    tweakDescription = desc,
+                    via = via
                 ).collect { event ->
                     when (event) {
                         is SseEvent.Queued -> { /* not used for tweaks */ }
@@ -1067,7 +1081,28 @@ class CreateViewModel @Inject constructor(
         _uiState.update { it.copy(showDeployDialog = false) }
     }
 
-    fun publishProject(subdomain: String) {
+    private suspend fun deployWithRetry(projectId: String, userId: String, subdomain: String, via: String?, autoNameFrom: String?): com.kreativekoala.vibecoder.data.model.DeployResponse {
+        var name = subdomain
+        var attempts = 0
+        while (true) {
+            try {
+                return deployRepository.deploy(projectId, userId, name, via)
+            } catch (e: retrofit2.HttpException) {
+                if (autoNameFrom != null && e.code() == 409 && ++attempts <= 3) name = NextStepSubdomain.candidate(autoNameFrom) else throw e
+            }
+        }
+    }
+
+    /** One tap: a name made from the app's own words plus a short random tail (a taken name is retried), then the normal publish. */
+    fun publishOneTap() {
+        val s = _uiState.value
+        if (s.isDeploying || s.deployedUrl != null) return
+        val words = s.chatPrompt.ifBlank { s.prompt }
+        publishProject(NextStepSubdomain.candidate(words), via = NextStep.VIA_NEXT_STEP, autoNameFrom = words)
+    }
+
+    /** [autoNameFrom] set means the name was chosen for the person: if it is taken (HTTP 409) another is tried, up to three more times. */
+    fun publishProject(subdomain: String, via: String? = NextStep.VIA_MANUAL, autoNameFrom: String? = null) {
         val currentState = _uiState.value
         val userId = authRepository.currentUser?.uid ?: return
         val userName = authRepository.currentUser?.displayName ?: "VibeBuild User"
@@ -1100,7 +1135,7 @@ class CreateViewModel @Inject constructor(
                 }
 
                 // Deploy
-                val response = deployRepository.deploy(projectId, userId, subdomain)
+                val response = deployWithRetry(projectId, userId, subdomain, via, autoNameFrom)
                 _uiState.update {
                     it.copy(
                         isDeploying = false,

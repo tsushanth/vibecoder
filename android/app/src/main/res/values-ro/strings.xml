@@ -481,4 +481,31 @@
     <string name="visits_card_week">Vizite în 7 zile: %1$d</string>
     <string name="visits_summary">Vizite: %1$d azi, %2$d în 7 zile, %3$d în total</string>
     <string name="visits_hint">Numărate din %1$s. Boții nu sunt numărați și nici vizitele tale când îți deschizi aplicația de aici.</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">Publică-l</string>
+    <string name="next_step_publish_body">Primești un link pe care îl poate deschide oricine. O atingere, nimic de configurat.</string>
+    <string name="next_step_publish_button">Publică</string>
+    <string name="next_step_publishing">Se publică…</string>
+    <string name="next_step_live_title">Aplicația ta este online</string>
+    <string name="next_step_nudge">Aplicația ta este creată, dar încă nepublicată. Public-o și distribuie linkul.</string>
+    <string name="next_step_tweak_title">Ajustează-l</string>
+    <string name="next_step_tweak_body">Atinge o idee, apoi trimite-o. Poți reveni oricând la o versiune anterioară.</string>
+    <string name="next_step_tweak_games_1">Fă-l mai dificil pe măsură ce scorul meu crește</string>
+    <string name="next_step_tweak_games_2">Adaugă efecte sonore și o listă cu scoruri maxime</string>
+    <string name="next_step_tweak_games_3">Adaugă un ecran de start cu un buton mare de joc</string>
+    <string name="next_step_tweak_tools_1">Adaugă un buton de ștergere și un mod întunecat</string>
+    <string name="next_step_tweak_tools_2">Fă-l să arate mai bine pe telefon</string>
+    <string name="next_step_tweak_tools_3">Salvează intrările mele ca să fie încă aici mâine</string>
+    <string name="next_step_tweak_sites_1">Adaugă un formular de contact în partea de jos</string>
+    <string name="next_step_tweak_sites_2">Folosește culori și fonturi mai moderne</string>
+    <string name="next_step_tweak_sites_3">Adaugă o secțiune de galerie foto</string>
+    <string name="next_step_tweak_trackers_1">Adaugă un grafic care arată progresul meu din această săptămână</string>
+    <string name="next_step_tweak_trackers_2">Lasă-mă să editez și să șterg intrări</string>
+    <string name="next_step_tweak_trackers_3">Afișează un contor de serie și un rezumat săptămânal</string>
+    <string name="next_step_leave_title">Publici înainte să pleci?</string>
+    <string name="next_step_leave_body">Aplicația ta nu este încă publicată. O atingere îți dă un link de distribuit.</string>
+    <string name="next_step_leave_skip">Nu acum</string>
+    <string name="notif_tweak_reminder_title">Aplicația ta așteaptă</string>
+    <string name="notif_tweak_reminder_body">Încearcă o schimbare la prima ta aplicație. Durează un minut.</string>
+    <string name="main_tweak_reminder_banner">Prima ta aplicație este gata de o schimbare. Atinge pentru a o ajusta.</string>
 </resources>

@@ -528,4 +528,31 @@
     <string name="visits_card_week">การเข้าชมใน 7 วัน: %1$d</string>
     <string name="visits_summary">การเข้าชม: วันนี้ %1$d, ใน 7 วัน %2$d, ทั้งหมด %3$d</string>
     <string name="visits_hint">นับตั้งแต่ %1$s ไม่นับบอต และไม่นับการเข้าชมของคุณเองเมื่อเปิดแอปจากที่นี่</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">เผยแพร่เลย</string>
+    <string name="next_step_publish_body">รับลิงก์ที่ใครก็เปิดได้ แตะครั้งเดียว ไม่ต้องตั้งค่าอะไร</string>
+    <string name="next_step_publish_button">เผยแพร่</string>
+    <string name="next_step_publishing">กำลังเผยแพร่…</string>
+    <string name="next_step_live_title">แอปของคุณออนไลน์แล้ว</string>
+    <string name="next_step_nudge">แอปของคุณสร้างเสร็จแล้วแต่ยังไม่ได้เผยแพร่ เผยแพร่แล้วแชร์ลิงก์ได้เลย</string>
+    <string name="next_step_tweak_title">ปรับแต่ง</string>
+    <string name="next_step_tweak_body">แตะไอเดียแล้วส่งได้เลย คุณย้อนกลับไปใช้เวอร์ชันก่อนหน้าได้เสมอ</string>
+    <string name="next_step_tweak_games_1">ทำให้ยากขึ้นเมื่อคะแนนของฉันสูงขึ้น</string>
+    <string name="next_step_tweak_games_2">เพิ่มเอฟเฟกต์เสียงและรายการคะแนนสูงสุด</string>
+    <string name="next_step_tweak_games_3">เพิ่มหน้าจอเริ่มต้นที่มีปุ่มเล่นขนาดใหญ่</string>
+    <string name="next_step_tweak_tools_1">เพิ่มปุ่มล้างและโหมดมืด</string>
+    <string name="next_step_tweak_tools_2">ทำให้แสดงผลบนโทรศัพท์ได้ดีขึ้น</string>
+    <string name="next_step_tweak_tools_3">บันทึกข้อมูลที่ฉันกรอกไว้ เพื่อให้ยังอยู่ในวันพรุ่งนี้</string>
+    <string name="next_step_tweak_sites_1">เพิ่มแบบฟอร์มติดต่อที่ด้านล่าง</string>
+    <string name="next_step_tweak_sites_2">ใช้สีและฟอนต์ที่ทันสมัยขึ้น</string>
+    <string name="next_step_tweak_sites_3">เพิ่มส่วนแกลเลอรีรูปภาพ</string>
+    <string name="next_step_tweak_trackers_1">เพิ่มแผนภูมิที่แสดงความคืบหน้าของฉันในสัปดาห์นี้</string>
+    <string name="next_step_tweak_trackers_2">ให้ฉันแก้ไขและลบรายการได้</string>
+    <string name="next_step_tweak_trackers_3">แสดงตัวนับสตรีคและสรุปรายสัปดาห์</string>
+    <string name="next_step_leave_title">เผยแพร่ก่อนไปไหม</string>
+    <string name="next_step_leave_body">แอปของคุณยังไม่ได้เผยแพร่ แตะครั้งเดียวก็ได้ลิงก์ไว้แชร์</string>
+    <string name="next_step_leave_skip">ไว้ก่อน</string>
+    <string name="notif_tweak_reminder_title">แอปของคุณรออยู่</string>
+    <string name="notif_tweak_reminder_body">ลองเปลี่ยนแอปแรกของคุณสักอย่าง ใช้เวลาแค่นาทีเดียว</string>
+    <string name="main_tweak_reminder_banner">แอปแรกของคุณพร้อมให้ปรับแต่งแล้ว แตะเพื่อปรับแต่ง</string>
 </resources>

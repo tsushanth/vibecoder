@@ -135,7 +135,7 @@ fun CreateScreen(
                 showDeployDialog = uiState.showDeployDialog,
                 onDeployConfirm = { subdomain -> viewModel.publishProject(subdomain) },
                 onDeployDismiss = { viewModel.dismissDeployDialog() },
-                onTweak = { desc -> viewModel.tweakProject(desc) },
+                onTweak = { desc, via -> viewModel.tweakProject(desc, via) },
                 isTweaking = uiState.isTweaking,
                 tweakPhase = uiState.tweakPhase,
                 onFeedback = { rating -> viewModel.sendFeedback(rating) },
@@ -248,7 +248,8 @@ fun CreateScreen(
                 onOpenPreview = { viewModel.openPreview() },
                 onPublish = { viewModel.openPublish() },
                 onNewApp = { viewModel.newChat() },
-                onTweak = { viewModel.tweakProject(it) },
+                onTweak = { text, via -> viewModel.tweakProject(text, via) },
+                onPublishOneTap = { viewModel.publishOneTap() },
                 onUpgrade = onNavigateToSubscriptions,
                 modifier = Modifier,
                 whileBuilding = { NotifyWhenReady(onAllowed = pushViewModel::onNotificationsAllowed) }

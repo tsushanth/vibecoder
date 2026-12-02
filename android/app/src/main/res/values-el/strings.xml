@@ -481,4 +481,31 @@
     <string name="visits_card_week">Επισκέψεις σε 7 ημέρες: %1$d</string>
     <string name="visits_summary">Επισκέψεις: %1$d σήμερα, %2$d σε 7 ημέρες, %3$d συνολικά</string>
     <string name="visits_hint">Μέτρηση από %1$s. Δεν μετρώνται τα bot ούτε οι δικές σας επισκέψεις όταν ανοίγετε την εφαρμογή σας από εδώ.</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">Δημοσίευσέ την</string>
+    <string name="next_step_publish_body">Πάρε έναν σύνδεσμο που μπορεί να ανοίξει οποιοσδήποτε. Ένα πάτημα, χωρίς ρυθμίσεις.</string>
+    <string name="next_step_publish_button">Δημοσίευσέ την</string>
+    <string name="next_step_publishing">Δημοσίευση…</string>
+    <string name="next_step_live_title">Η εφαρμογή σου είναι ζωντανή</string>
+    <string name="next_step_nudge">Η εφαρμογή σου είναι έτοιμη αλλά δεν έχει δημοσιευτεί ακόμη. Δημοσίευσέ την και μοιράσου τον σύνδεσμο.</string>
+    <string name="next_step_tweak_title">Βελτίωσέ την</string>
+    <string name="next_step_tweak_body">Πάτα μια ιδέα και στείλ\' την. Μπορείς πάντα να γυρίσεις σε προηγούμενη έκδοση.</string>
+    <string name="next_step_tweak_games_1">Κάν\' το πιο δύσκολο όσο ανεβαίνει το σκορ μου</string>
+    <string name="next_step_tweak_games_2">Πρόσθεσε ηχητικά εφέ και λίστα με τα υψηλότερα σκορ</string>
+    <string name="next_step_tweak_games_3">Πρόσθεσε αρχική οθόνη με μεγάλο κουμπί παιχνιδιού</string>
+    <string name="next_step_tweak_tools_1">Πρόσθεσε κουμπί εκκαθάρισης και σκούρο θέμα</string>
+    <string name="next_step_tweak_tools_2">Κάνε την εμφάνιση καλύτερη στο κινητό</string>
+    <string name="next_step_tweak_tools_3">Αποθήκευσε τις καταχωρίσεις μου ώστε να υπάρχουν και αύριο</string>
+    <string name="next_step_tweak_sites_1">Πρόσθεσε φόρμα επικοινωνίας στο κάτω μέρος</string>
+    <string name="next_step_tweak_sites_2">Χρησιμοποίησε πιο μοντέρνα χρώματα και γραμματοσειρές</string>
+    <string name="next_step_tweak_sites_3">Πρόσθεσε ενότητα με συλλογή φωτογραφιών</string>
+    <string name="next_step_tweak_trackers_1">Πρόσθεσε γράφημα που δείχνει την πρόοδό μου αυτή την εβδομάδα</string>
+    <string name="next_step_tweak_trackers_2">Επίτρεψέ μου να επεξεργάζομαι και να διαγράφω καταχωρίσεις</string>
+    <string name="next_step_tweak_trackers_3">Εμφάνισε μετρητή συνεχόμενων ημερών και εβδομαδιαία σύνοψη</string>
+    <string name="next_step_leave_title">Να δημοσιευτεί πριν φύγεις;</string>
+    <string name="next_step_leave_body">Η εφαρμογή σου δεν έχει δημοσιευτεί ακόμη. Με ένα πάτημα παίρνεις σύνδεσμο για κοινοποίηση.</string>
+    <string name="next_step_leave_skip">Όχι τώρα</string>
+    <string name="notif_tweak_reminder_title">Η εφαρμογή σου περιμένει</string>
+    <string name="notif_tweak_reminder_body">Δοκίμασε μία αλλαγή στην πρώτη σου εφαρμογή. Θα πάρει ένα λεπτό.</string>
+    <string name="main_tweak_reminder_banner">Η πρώτη σου εφαρμογή είναι έτοιμη για αλλαγή. Πάτα για να την βελτιώσεις.</string>
 </resources>

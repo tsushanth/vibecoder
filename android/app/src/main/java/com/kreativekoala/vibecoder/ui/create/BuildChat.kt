@@ -26,6 +26,10 @@ import androidx.compose.ui.unit.sp
 import com.kreativekoala.vibecoder.ui.theme.*
 import com.kreativekoala.vibecoder.ui.apps.explore.ExploreListingSection
 import com.kreativekoala.vibecoder.ui.apps.keys.AppKeysSection
+import com.kreativekoala.vibecoder.ui.browse.classifyText
+import com.kreativekoala.vibecoder.ui.nextstep.NextStep
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepCard
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents
 import kotlinx.coroutines.delay
 
 private val Green = Color(0xFF34D399)
@@ -51,7 +55,10 @@ fun BuildChatThread(
     onOpenPreview: () -> Unit,
     onPublish: () -> Unit,
     onNewApp: () -> Unit,
-    onTweak: (String) -> Unit,
+    /** The text, and "suggestion" when it is one of the suggested tweaks (null when typed). */
+    onTweak: (String, String?) -> Unit,
+    /** Publish with a name chosen for the person (one tap). */
+    onPublishOneTap: () -> Unit,
     onUpgrade: () -> Unit,
     modifier: Modifier = Modifier,
     /** Shown under the progress card while a build runs (the "notify me" prompt). */
@@ -61,6 +68,36 @@ fun BuildChatThread(
     val focus = remember { FocusRequester() }
     var tweakText by remember { mutableStateOf("") }
     val stage = state.chatStage
+    // Next step after a build: the tweak idea the person tapped (so its send is marked as a suggestion), a nudge when the finished app
+    // has sat unpublished for a while, and one "publish before you go?" question when they start a new app without publishing.
+    var suggestedText by remember { mutableStateOf<String?>(null) }
+    var nudge by remember(state.buildProjectId) { mutableStateOf(false) }
+    var leaveAsked by remember(state.buildProjectId) { mutableStateOf(false) }
+    var showLeave by remember { mutableStateOf(false) }
+    LaunchedEffect(state.buildProjectId, stage, state.deployedUrl) {
+        if (stage == ChatStage.Ready && state.deployedUrl == null) {
+            delay(NextStep.NUDGE_AFTER_MS)
+            nudge = true
+        }
+    }
+    if (showLeave) {
+        AlertDialog(
+            onDismissRequest = { showLeave = false },
+            title = { Text(stringResource(R.string.next_step_leave_title), color = TextPrimary) },
+            text = { Text(stringResource(R.string.next_step_leave_body), color = TextSecondary) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showLeave = false
+                    NextStepEvents.publishTapped(classifyText(state.chatPrompt), via = NextStep.VIA_NEXT_STEP)
+                    onPublishOneTap()
+                }) { Text(stringResource(R.string.next_step_publish_button), color = VibePurple) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLeave = false; onNewApp() }) { Text(stringResource(R.string.next_step_leave_skip), color = TextSecondary) }
+            },
+            containerColor = DarkSurfaceVariant
+        )
+    }
 
     LaunchedEffect(stage, state.buildEvents.size, state.tweakTurns.size, state.buildPhase) {
         scroll.animateScrollTo(scroll.maxValue)
@@ -169,8 +206,27 @@ fun BuildChatThread(
                         modifier = Modifier.fillMaxWidth()
                     ) { Text(stringResource(R.string.telegram_continue), color = VibePurple) }
                     Spacer(Modifier.height(6.dp))
-                    TextButton(onClick = onNewApp) { Text(stringResource(R.string.build_chat_start_new), color = TextSecondary) }
+                    TextButton(onClick = { if (state.deployedUrl == null && !leaveAsked) { leaveAsked = true; showLeave = true } else onNewApp() }) { Text(stringResource(R.string.build_chat_start_new), color = TextSecondary) }
                 }
+
+                // Publish it (one tap to a link), then Tweak it (three ideas for this kind of app).
+                val category = remember(state.chatPrompt) { classifyText(state.chatPrompt) }
+                Spacer(Modifier.height(8.dp))
+                NextStepCard(
+                    category = category,
+                    eventKey = state.buildProjectId ?: state.savedProjectId ?: "",
+                    publishedUrl = state.deployedUrl,
+                    isPublishing = state.isDeploying,
+                    nudge = nudge,
+                    onPublish = { NextStepEvents.publishTapped(category); onPublishOneTap() },
+                    onIdea = { slot, text ->
+                        NextStepEvents.tweakTapped(category, slot)
+                        tweakText = text
+                        suggestedText = text
+                        focus.requestFocus()
+                    }
+                )
+                Spacer(Modifier.height(8.dp))
 
                 // If the app needs keys (third-party APIs, Stripe) this card shows what is missing, open, right where the build ends;
                 // it shows nothing for an app that needs none.
@@ -223,7 +279,7 @@ fun BuildChatThread(
                 )
                 val canSend = tweakText.isNotBlank() && !state.isTweaking
                 FilledIconButton(
-                    onClick = { onTweak(tweakText); tweakText = "" }, enabled = canSend,
+                    onClick = { onTweak(tweakText, if (tweakText == suggestedText) NextStep.VIA_SUGGESTION else null); tweakText = ""; suggestedText = null }, enabled = canSend,
                     colors = IconButtonDefaults.filledIconButtonColors(containerColor = VibePurple, disabledContainerColor = DarkSurfaceElevated)
                 ) { Icon(Icons.Default.ArrowUpward, contentDescription = stringResource(R.string.build_chat_send_tweak), tint = if (canSend) TextPrimary else TextTertiary) }
             }

@@ -481,4 +481,31 @@
     <string name="visits_card_week">Käynnit 7 päivässä: %1$d</string>
     <string name="visits_summary">Käynnit: %1$d tänään, %2$d 7 päivässä, %3$d yhteensä</string>
     <string name="visits_hint">Laskettu alkaen %1$s. Botteja ei lasketa, eikä omia käyntejäsi, kun avaat sovelluksesi täältä.</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">Julkaise se</string>
+    <string name="next_step_publish_body">Saat linkin, jonka kuka tahansa voi avata. Yksi napautus, ei asetuksia.</string>
+    <string name="next_step_publish_button">Julkaise</string>
+    <string name="next_step_publishing">Julkaistaan…</string>
+    <string name="next_step_live_title">Sovelluksesi on livenä</string>
+    <string name="next_step_nudge">Sovelluksesi on valmis mutta sitä ei ole vielä julkaistu. Julkaise se ja jaa linkki.</string>
+    <string name="next_step_tweak_title">Hienosäädä sitä</string>
+    <string name="next_step_tweak_body">Napauta ideaa ja lähetä se. Voit aina palata aiempaan versioon.</string>
+    <string name="next_step_tweak_games_1">Tee pelistä vaikeampi, kun pisteeni nousevat</string>
+    <string name="next_step_tweak_games_2">Lisää äänitehosteet ja huipputulosluettelo</string>
+    <string name="next_step_tweak_games_3">Lisää aloitusnäyttö ja iso pelaa-painike</string>
+    <string name="next_step_tweak_tools_1">Lisää tyhjennyspainike ja tumma tila</string>
+    <string name="next_step_tweak_tools_2">Tee siitä näyttävämpi puhelimella</string>
+    <string name="next_step_tweak_tools_3">Tallenna syötteeni, jotta ne ovat tallessa huomennakin</string>
+    <string name="next_step_tweak_sites_1">Lisää alaosaan yhteydenottolomake</string>
+    <string name="next_step_tweak_sites_2">Käytä modernimpia värejä ja fontteja</string>
+    <string name="next_step_tweak_sites_3">Lisää valokuvagalleria-osio</string>
+    <string name="next_step_tweak_trackers_1">Lisää kaavio, joka näyttää edistymiseni tällä viikolla</string>
+    <string name="next_step_tweak_trackers_2">Anna minun muokata ja poistaa merkintöjä</string>
+    <string name="next_step_tweak_trackers_3">Näytä putkilaskuri ja viikkoyhteenveto</string>
+    <string name="next_step_leave_title">Julkaistaanko ennen lähtöä?</string>
+    <string name="next_step_leave_body">Sovellustasi ei ole vielä julkaistu. Yhdellä napautuksella saat jaettavan linkin.</string>
+    <string name="next_step_leave_skip">Ei nyt</string>
+    <string name="notif_tweak_reminder_title">Sovelluksesi odottaa</string>
+    <string name="notif_tweak_reminder_body">Kokeile yhtä muutosta ensimmäiseen sovellukseesi. Se vie minuutin.</string>
+    <string name="main_tweak_reminder_banner">Ensimmäinen sovelluksesi on valmis muutettavaksi. Napauta hienosäätääksesi sitä.</string>
 </resources>

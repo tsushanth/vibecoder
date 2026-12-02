@@ -481,4 +481,31 @@
     <string name="visits_card_week">Látogatások 7 nap alatt: %1$d</string>
     <string name="visits_summary">Látogatások: ma %1$d, 7 nap alatt %2$d, összesen %3$d</string>
     <string name="visits_hint">Számolás kezdete: %1$s. A botok nem számítanak bele, és a saját látogatásaid sem, ha innen nyitod meg az alkalmazásodat.</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">Tedd közzé</string>
+    <string name="next_step_publish_body">Kapj egy linket, amelyet bárki megnyithat. Egyetlen koppintás, semmit sem kell beállítani.</string>
+    <string name="next_step_publish_button">Közzététel</string>
+    <string name="next_step_publishing">Közzététel…</string>
+    <string name="next_step_live_title">Az alkalmazásod élő</string>
+    <string name="next_step_nudge">Az alkalmazásod elkészült, de még nincs közzétéve. Told közzé, és oszd meg a linket.</string>
+    <string name="next_step_tweak_title">Finomítsd</string>
+    <string name="next_step_tweak_body">Koppints egy ötletre, majd küldd el. Bármikor visszatérhetsz egy korábbi verzióhoz.</string>
+    <string name="next_step_tweak_games_1">Legyen egyre nehezebb, ahogy nő a pontszámom</string>
+    <string name="next_step_tweak_games_2">Adj hozzá hanghatásokat és egy ranglistát a legjobb pontszámokkal</string>
+    <string name="next_step_tweak_games_3">Adj hozzá egy kezdőképernyőt nagy játék gombbal</string>
+    <string name="next_step_tweak_tools_1">Adj hozzá egy törlés gombot és egy sötét módot</string>
+    <string name="next_step_tweak_tools_2">Nézzen ki jobban telefonon</string>
+    <string name="next_step_tweak_tools_3">Mentsd el a bejegyzéseimet, hogy holnap is megmaradjanak</string>
+    <string name="next_step_tweak_sites_1">Adj hozzá egy kapcsolatfelvételi űrlapot az aljára</string>
+    <string name="next_step_tweak_sites_2">Használj modernebb színeket és betűtípusokat</string>
+    <string name="next_step_tweak_sites_3">Adj hozzá egy fotógaléria szekciót</string>
+    <string name="next_step_tweak_trackers_1">Adj hozzá egy diagramot, amely mutatja a heti haladásomat</string>
+    <string name="next_step_tweak_trackers_2">Hadd szerkeszthessem és törölhessem a bejegyzéseket</string>
+    <string name="next_step_tweak_trackers_3">Mutass egy sorozatszámlálót és egy heti összesítést</string>
+    <string name="next_step_leave_title">Közzéteszed indulás előtt?</string>
+    <string name="next_step_leave_body">Az alkalmazásod még nincs közzétéve. Egy koppintással kapsz egy megosztható linket.</string>
+    <string name="next_step_leave_skip">Most nem</string>
+    <string name="notif_tweak_reminder_title">Az alkalmazásod vár rád</string>
+    <string name="notif_tweak_reminder_body">Próbálj ki egy változtatást az első alkalmazásodon. Csak egy percet vesz igénybe.</string>
+    <string name="main_tweak_reminder_banner">Az első alkalmazásod készen áll a módosításra. Koppints a finomításhoz.</string>
 </resources>

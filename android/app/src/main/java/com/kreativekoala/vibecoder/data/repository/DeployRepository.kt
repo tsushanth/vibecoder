@@ -16,8 +16,8 @@ class DeployRepository @Inject constructor(
     private val api: VibeBuildApi
 ) {
 
-    suspend fun deploy(projectId: String, userId: String, subdomain: String): DeployResponse {
-        return api.deploy(projectId, DeployRequest(userId = userId, subdomain = subdomain))
+    suspend fun deploy(projectId: String, userId: String, subdomain: String, via: String? = null): DeployResponse {
+        return api.deploy(projectId, DeployRequest(userId = userId, subdomain = subdomain, via = via))
     }
 
     suspend fun getDeployStatus(projectId: String): DeployStatusResponse {

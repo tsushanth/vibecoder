@@ -528,4 +528,31 @@
     <string name="visits_card_week">7일간 방문: %1$d</string>
     <string name="visits_summary">방문: 오늘 %1$d, 7일간 %2$d, 전체 %3$d</string>
     <string name="visits_hint">%1$s부터 집계합니다. 봇과, 여기에서 내 앱을 연 본인 방문은 제외됩니다.</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">게시하기</string>
+    <string name="next_step_publish_body">누구나 열 수 있는 링크를 받아 보세요. 한 번만 탭하면 되고, 설정은 필요 없어요.</string>
+    <string name="next_step_publish_button">게시하기</string>
+    <string name="next_step_publishing">게시 중…</string>
+    <string name="next_step_live_title">앱이 게시되었어요</string>
+    <string name="next_step_nudge">앱이 완성되었지만 아직 게시되지 않았어요. 게시하고 링크를 공유해 보세요.</string>
+    <string name="next_step_tweak_title">수정하기</string>
+    <string name="next_step_tweak_body">아이디어를 탭한 다음 보내세요. 언제든 이전 버전으로 돌아갈 수 있어요.</string>
+    <string name="next_step_tweak_games_1">점수가 올라갈수록 더 어렵게 만들어 줘</string>
+    <string name="next_step_tweak_games_2">효과음과 최고 점수 목록을 추가해 줘</string>
+    <string name="next_step_tweak_games_3">큰 플레이 버튼이 있는 시작 화면을 추가해 줘</string>
+    <string name="next_step_tweak_tools_1">지우기 버튼과 다크 모드를 추가해 줘</string>
+    <string name="next_step_tweak_tools_2">휴대폰에서 더 보기 좋게 만들어 줘</string>
+    <string name="next_step_tweak_tools_3">내가 입력한 내용을 저장해서 내일도 남아 있게 해 줘</string>
+    <string name="next_step_tweak_sites_1">아래쪽에 문의 양식을 추가해 줘</string>
+    <string name="next_step_tweak_sites_2">더 현대적인 색상과 글꼴을 사용해 줘</string>
+    <string name="next_step_tweak_sites_3">사진 갤러리 섹션을 추가해 줘</string>
+    <string name="next_step_tweak_trackers_1">이번 주 진행 상황을 보여 주는 차트를 추가해 줘</string>
+    <string name="next_step_tweak_trackers_2">항목을 수정하고 삭제할 수 있게 해 줘</string>
+    <string name="next_step_tweak_trackers_3">연속 기록 카운터와 주간 요약을 보여 줘</string>
+    <string name="next_step_leave_title">가기 전에 게시할까요?</string>
+    <string name="next_step_leave_body">앱이 아직 게시되지 않았어요. 한 번 탭하면 공유할 링크를 받을 수 있어요.</string>
+    <string name="next_step_leave_skip">나중에</string>
+    <string name="notif_tweak_reminder_title">앱이 기다리고 있어요</string>
+    <string name="notif_tweak_reminder_body">첫 앱을 한 가지만 바꿔 보세요. 1분이면 충분해요.</string>
+    <string name="main_tweak_reminder_banner">첫 앱을 수정할 준비가 되었어요. 탭해서 수정해 보세요.</string>
 </resources>

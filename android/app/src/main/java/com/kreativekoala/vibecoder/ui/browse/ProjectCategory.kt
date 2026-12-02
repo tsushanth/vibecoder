@@ -48,9 +48,12 @@ private val gameRegex = wordRegex(gameKeywords)
 private val trackerRegex = wordRegex(trackerKeywords)
 private val siteRegex = wordRegex(siteKeywords)
 
-fun classify(project: Project): ProjectCategory {
-    val text = "${project.title} ${project.description.orEmpty()} ${project.initialPrompt.orEmpty()}"
-        .lowercase()
+fun classify(project: Project): ProjectCategory =
+    classifyText("${project.title} ${project.description.orEmpty()} ${project.initialPrompt.orEmpty()}")
+
+/** The same classification for plain text (a prompt), used before there is a Project object. */
+fun classifyText(raw: String): ProjectCategory {
+    val text = raw.lowercase()
     return when {
         gameRegex.containsMatchIn(text) -> ProjectCategory.GAMES
         trackerRegex.containsMatchIn(text) -> ProjectCategory.TRACKERS

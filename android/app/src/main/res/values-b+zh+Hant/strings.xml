@@ -528,4 +528,31 @@
     <string name="visits_card_week">7 天內造訪次數：%1$d</string>
     <string name="visits_summary">造訪次數：今天 %1$d，7 天內 %2$d，累計 %3$d</string>
     <string name="visits_hint">自 %1$s 起統計。不含機器人造訪，也不含您從這裡開啟自己應用程式的造訪。</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">發布</string>
+    <string name="next_step_publish_body">取得任何人都能開啟的連結。點一下就好,不需要任何設定。</string>
+    <string name="next_step_publish_button">發布</string>
+    <string name="next_step_publishing">發布中…</string>
+    <string name="next_step_live_title">你的應用程式已上線</string>
+    <string name="next_step_nudge">你的應用程式已建立完成,但尚未發布。發布後就能分享連結了。</string>
+    <string name="next_step_tweak_title">微調一下</string>
+    <string name="next_step_tweak_body">點選一個點子,然後傳送。你隨時可以回到之前的版本。</string>
+    <string name="next_step_tweak_games_1">隨著我的分數提高,讓遊戲變得更難</string>
+    <string name="next_step_tweak_games_2">加入音效和高分排行榜</string>
+    <string name="next_step_tweak_games_3">加入有大型開始按鈕的開始畫面</string>
+    <string name="next_step_tweak_tools_1">加入清除按鈕和深色模式</string>
+    <string name="next_step_tweak_tools_2">讓它在手機上看起來更美觀</string>
+    <string name="next_step_tweak_tools_3">儲存我輸入的內容,明天還能看到</string>
+    <string name="next_step_tweak_sites_1">在底部加入聯絡表單</string>
+    <string name="next_step_tweak_sites_2">使用更現代的顏色和字型</string>
+    <string name="next_step_tweak_sites_3">加入相片圖庫區塊</string>
+    <string name="next_step_tweak_trackers_1">加入顯示我本週進度的圖表</string>
+    <string name="next_step_tweak_trackers_2">讓我可以編輯和刪除記錄</string>
+    <string name="next_step_tweak_trackers_3">顯示連續天數計數器和每週摘要</string>
+    <string name="next_step_leave_title">離開前先發布嗎?</string>
+    <string name="next_step_leave_body">你的應用程式尚未發布。點一下就能取得分享連結。</string>
+    <string name="next_step_leave_skip">先不要</string>
+    <string name="notif_tweak_reminder_title">你的應用程式在等你</string>
+    <string name="notif_tweak_reminder_body">試著為你的第一個應用程式做一處修改吧,只需一分鐘。</string>
+    <string name="main_tweak_reminder_banner">你的第一個應用程式可以修改了。點一下即可微調。</string>
 </resources>

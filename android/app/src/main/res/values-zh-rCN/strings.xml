@@ -528,4 +528,31 @@
     <string name="visits_card_week">7 天内访问次数：%1$d</string>
     <string name="visits_summary">访问次数：今天 %1$d，7 天内 %2$d，累计 %3$d</string>
     <string name="visits_hint">自 %1$s 起统计。不含机器人访问，也不含您从这里打开自己应用的访问。</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">发布它</string>
+    <string name="next_step_publish_body">获取一个任何人都能打开的链接。轻点一下,无需任何设置。</string>
+    <string name="next_step_publish_button">发布</string>
+    <string name="next_step_publishing">正在发布…</string>
+    <string name="next_step_live_title">你的应用已上线</string>
+    <string name="next_step_nudge">你的应用已构建完成,但还没有发布。发布后就可以分享链接了。</string>
+    <string name="next_step_tweak_title">调整一下</string>
+    <string name="next_step_tweak_body">点选一个想法,然后发送。你随时可以回到之前的版本。</string>
+    <string name="next_step_tweak_games_1">随着我的分数提高,让游戏变得更难</string>
+    <string name="next_step_tweak_games_2">添加音效和高分榜</string>
+    <string name="next_step_tweak_games_3">添加带有大号开始按钮的开始界面</string>
+    <string name="next_step_tweak_tools_1">添加清除按钮和深色模式</string>
+    <string name="next_step_tweak_tools_2">让它在手机上看起来更好</string>
+    <string name="next_step_tweak_tools_3">保存我输入的内容,明天还能看到</string>
+    <string name="next_step_tweak_sites_1">在底部添加联系表单</string>
+    <string name="next_step_tweak_sites_2">使用更现代的颜色和字体</string>
+    <string name="next_step_tweak_sites_3">添加照片库板块</string>
+    <string name="next_step_tweak_trackers_1">添加一个显示我本周进度的图表</string>
+    <string name="next_step_tweak_trackers_2">让我可以编辑和删除记录</string>
+    <string name="next_step_tweak_trackers_3">显示连续天数计数器和每周总结</string>
+    <string name="next_step_leave_title">离开前先发布吗?</string>
+    <string name="next_step_leave_body">你的应用还没有发布。轻点一下就能获得分享链接。</string>
+    <string name="next_step_leave_skip">以后再说</string>
+    <string name="notif_tweak_reminder_title">你的应用在等你</string>
+    <string name="notif_tweak_reminder_body">给你的第一个应用试试做一处改动吧,只需一分钟。</string>
+    <string name="main_tweak_reminder_banner">你的第一个应用可以改一改了。点按即可调整。</string>
 </resources>

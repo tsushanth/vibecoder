@@ -162,11 +162,13 @@ class ProjectRepository @Inject constructor(
     fun tweak(
         projectId: String,
         userId: String,
-        tweakDescription: String
+        tweakDescription: String,
+        via: String? = null
     ): Flow<SseEvent> {
         val request = TweakRequest(
             userId = userId,
-            tweakDescription = tweakDescription
+            tweakDescription = tweakDescription,
+            via = via
         )
         val jsonBody = gson.toJson(request)
         return sseStreamReader.stream(

@@ -33,6 +33,9 @@ import com.kreativekoala.vibecoder.ui.account.AccountScreen
 import com.kreativekoala.vibecoder.ui.apps.AppsScreen
 import com.kreativekoala.vibecoder.ui.browse.BrowseScreen
 import com.kreativekoala.vibecoder.ui.create.CreateScreen
+import com.kreativekoala.vibecoder.ui.nextstep.NextStep
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepPrefs
 import com.kreativekoala.vibecoder.ui.telegram.TelegramBannerPolicy
 import com.kreativekoala.vibecoder.ui.telegram.PromoEvents
 import com.kreativekoala.vibecoder.ui.telegram.TelegramBot
@@ -85,6 +88,12 @@ fun MainScreen(
             prefs.edit().putLong(PREF_TELEGRAM_BANNER_DISMISSED_AT, dismissedAt).apply()
         }
         mutableStateOf(TelegramBannerPolicy.shouldShow(now, dismissedAt, TelegramBot.hasOpened(context)))
+    }
+
+    // The one in-app reminder to change the first app (the day after the first build, until it is tapped or closed).
+    var reminderProject by remember { mutableStateOf(NextStepPrefs.dueReminderProject(context)) }
+    LaunchedEffect(reminderProject) {
+        reminderProject?.let { NextStepEvents.tweakShown(null, it, via = NextStep.VIA_REMINDER) }
     }
 
     // Usage count: the banner is on screen (not when the maintenance bar replaces it). Once per app launch, see PromoEvents.
@@ -149,9 +158,44 @@ fun MainScreen(
                 }
             }
 
+            // Reminder to change the first app (once; replaces the Telegram banner while it is up)
+            AnimatedVisibility(visible = reminderProject != null && !isSystemDown) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(VibePurple)
+                        .clickable {
+                            val id = reminderProject ?: return@clickable
+                            reminderProject = null
+                            NextStepPrefs.markReminderDone(context)
+                            NextStepEvents.tweakTapped(null, null, via = NextStep.VIA_REMINDER)
+                            onNavigateToProjectDetail(id)
+                        }
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.main_tweak_reminder_banner),
+                        color = Color.White,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(
+                        onClick = {
+                            reminderProject = null
+                            NextStepPrefs.markReminderDone(context)
+                        },
+                        modifier = Modifier.size(24.dp)
+                    ) {
+                        Icon(imageVector = Icons.Filled.Close, contentDescription = stringResource(R.string.close), tint = Color.White, modifier = Modifier.size(16.dp))
+                    }
+                }
+            }
+
             // Telegram banner (dismissible; comes back after a week until the bot has been opened)
             AnimatedVisibility(
-                visible = showTelegramBanner && !isSystemDown,
+                visible = showTelegramBanner && reminderProject == null && !isSystemDown,
                 enter = slideInVertically(initialOffsetY = { -it }),
                 exit = slideOutVertically(targetOffsetY = { -it })
             ) {

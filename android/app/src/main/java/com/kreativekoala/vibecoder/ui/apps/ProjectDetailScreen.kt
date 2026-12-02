@@ -157,7 +157,8 @@ fun ProjectDetailScreen(
             showDeployDialog = uiState.showDeployDialog,
             onDeployConfirm = { subdomain -> viewModel.deployProject(subdomain) },
             onDeployDismiss = { viewModel.dismissDeployDialog() },
-            onTweak = { desc -> viewModel.tweakProject(desc) },
+            onTweak = { desc, via -> viewModel.tweakProject(desc, via) },
+            initialTweak = uiState.pendingTweak,
             isTweaking = uiState.isTweaking,
             tweakPhase = uiState.tweakPhase,
             onFeedback = { rating -> viewModel.sendFeedback(rating) },
@@ -427,6 +428,40 @@ fun ProjectDetailScreen(
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(stringResource(R.string.project_detail_btn_deploy_to_web), fontWeight = FontWeight.SemiBold)
                             }
+                        }
+                    }
+
+                    // Next step: Publish it (one tap) then Tweak it (ideas for this kind of app), until the app has been changed once.
+                    if (liveUrl == null || project.tweakCount == 0) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        val category = remember(project.id) { com.kreativekoala.vibecoder.ui.browse.classify(project) }
+                        if (liveUrl == null) {
+                            com.kreativekoala.vibecoder.ui.nextstep.NextStepCard(
+                                category = category,
+                                eventKey = project.id,
+                                publishedUrl = null,
+                                isPublishing = uiState.isDeploying,
+                                nudge = false,
+                                onPublish = {
+                                    com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents.publishTapped(category)
+                                    viewModel.deployOneTap()
+                                },
+                                onIdea = { slot, text ->
+                                    com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents.tweakTapped(category, slot)
+                                    viewModel.openPreviewWithTweak(text)
+                                }
+                            )
+                        } else {
+                            androidx.compose.runtime.LaunchedEffect(project.id) {
+                                com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents.tweakShown(category, project.id)
+                            }
+                            com.kreativekoala.vibecoder.ui.nextstep.TweakIdeas(
+                                category = category,
+                                onIdea = { slot, text ->
+                                    com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents.tweakTapped(category, slot)
+                                    viewModel.openPreviewWithTweak(text)
+                                }
+                            )
                         }
                     }
 

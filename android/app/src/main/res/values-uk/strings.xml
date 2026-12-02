@@ -481,4 +481,31 @@
     <string name="visits_card_week">Відвідування за 7 днів: %1$d</string>
     <string name="visits_summary">Відвідування: сьогодні %1$d, за 7 днів %2$d, усього %3$d</string>
     <string name="visits_hint">Підрахунок з %1$s. Боти не враховуються, як і ваші власні відвідування, коли ви відкриваєте застосунок звідси.</string>
+    <!-- First build next step: publish it, then tweak it (docs/first-build-next-step.md) -->
+    <string name="next_step_publish_title">Опублікувати</string>
+    <string name="next_step_publish_body">Отримайте посилання, яке може відкрити будь-хто. Один дотик, без налаштувань.</string>
+    <string name="next_step_publish_button">Опублікувати</string>
+    <string name="next_step_publishing">Публікація…</string>
+    <string name="next_step_live_title">Ваш застосунок уже працює</string>
+    <string name="next_step_nudge">Ваш застосунок створено, але ще не опубліковано. Опублікуйте його та поділіться посиланням.</string>
+    <string name="next_step_tweak_title">Змінити</string>
+    <string name="next_step_tweak_body">Торкніться ідеї, а потім надішліть. Ви завжди можете повернутися до попередньої версії.</string>
+    <string name="next_step_tweak_games_1">Роби гру складнішою, коли зростає мій рахунок</string>
+    <string name="next_step_tweak_games_2">Додай звукові ефекти та список рекордів</string>
+    <string name="next_step_tweak_games_3">Додай стартовий екран із великою кнопкою гри</string>
+    <string name="next_step_tweak_tools_1">Додай кнопку очищення та темний режим</string>
+    <string name="next_step_tweak_tools_2">Зроби так, щоб на телефоні це виглядало краще</string>
+    <string name="next_step_tweak_tools_3">Зберігай мої записи, щоб вони лишалися й завтра</string>
+    <string name="next_step_tweak_sites_1">Додай контактну форму внизу</string>
+    <string name="next_step_tweak_sites_2">Використай сучасніші кольори та шрифти</string>
+    <string name="next_step_tweak_sites_3">Додай розділ із фотогалереєю</string>
+    <string name="next_step_tweak_trackers_1">Додай діаграму, що показує мій прогрес за цей тиждень</string>
+    <string name="next_step_tweak_trackers_2">Дай мені змогу редагувати й видаляти записи</string>
+    <string name="next_step_tweak_trackers_3">Покажи лічильник серії та тижневий підсумок</string>
+    <string name="next_step_leave_title">Опублікувати перед виходом?</string>
+    <string name="next_step_leave_body">Ваш застосунок ще не опубліковано. Один дотик дає посилання, яким можна поділитися.</string>
+    <string name="next_step_leave_skip">Не зараз</string>
+    <string name="notif_tweak_reminder_title">Ваш застосунок на вас чекає</string>
+    <string name="notif_tweak_reminder_body">Спробуйте одну зміну у своєму першому застосунку. Це займе хвилину.</string>
+    <string name="main_tweak_reminder_banner">Ваш перший застосунок готовий до змін. Торкніться, щоб змінити його.</string>
 </resources>

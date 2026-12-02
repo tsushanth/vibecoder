@@ -22,6 +22,11 @@ class VibeBuildFirebaseService : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
+        // The next-day reminder to change the first app: data only, so the notice is built here in the person's language.
+        if (message.data[PushOpen.EXTRA_KIND] == "tweak_reminder") {
+            NotificationHelper.showTweakReminder(applicationContext, message.data[PushOpen.EXTRA_PROJECT_ID])
+            return
+        }
         val title = message.notification?.title ?: return
         val body = message.notification?.body ?: return
         Log.d("FCM", "Message received: $title")
