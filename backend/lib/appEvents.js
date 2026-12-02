@@ -38,6 +38,15 @@ export const EVENTS = Object.freeze([
     'push_token_registered',
     'push_result',
     'push_opened',
+    // First-build path to publish and tweak (docs/first-build-next-step.md). first_build_completed: the person's first ready build, written by the
+    // server (lib/buildEvents.js). The *_prompt_* events are the Android next-step card and the next-day reminder, written by POST /api/events/next-step.
+    // tweak_submitted: a change request accepted by the server, with props.via (suggestion | typed). A publish is the existing `publish` event.
+    'first_build_completed',
+    'publish_prompt_shown',
+    'publish_prompt_tapped',
+    'tweak_prompt_shown',
+    'tweak_prompt_tapped',
+    'tweak_submitted',
 ]);
 const EVENT_SET = new Set(EVENTS);
 
@@ -63,7 +72,17 @@ export const ERROR_CODES = Object.freeze([
     'TIMEOUT', 'WORKER_HTTP', 'SAVE_FAILED',
 ]);
 
-export const PUSH_KINDS = Object.freeze(['build_ready', 'build_failed', 'other']);
+export const PUSH_KINDS = Object.freeze(['build_ready', 'build_failed', 'tweak_reminder', 'other']);
+// via: where a next-step prompt or a publish came from (the card under a finished build, or the reminder on a later visit / notification) and
+// whether a tweak was a suggested one or typed. category: which kind of app the suggestions were chosen for.
+export const NEXT_STEP_VIA = Object.freeze(['next_step', 'reminder', 'suggestion', 'typed', 'manual']);
+export const NEXT_STEP_CATEGORIES = Object.freeze(['games', 'tools', 'sites', 'trackers']);
+export const NEXT_STEP_ACTIONS = Object.freeze({
+    publish_shown: 'publish_prompt_shown',
+    publish_tapped: 'publish_prompt_tapped',
+    tweak_shown: 'tweak_prompt_shown',
+    tweak_tapped: 'tweak_prompt_tapped',
+});
 export const PUSH_OUTCOMES = Object.freeze(['sent', 'failed', 'unregistered', 'not_configured', 'no_token']);
 
 const oneOf = (list) => { const s = new Set(list); return (v) => (typeof v === 'string' && s.has(v) ? v : undefined); };
@@ -94,6 +113,9 @@ const PROP_VALIDATORS = Object.freeze({
     push_kind: oneOf(PUSH_KINDS),
     push_outcome: oneOf(PUSH_OUTCOMES),
     notifications_enabled: bool,
+    via: oneOf(NEXT_STEP_VIA),
+    category: oneOf(NEXT_STEP_CATEGORIES),
+    slot: intIn(0, 9), // which of the suggested tweaks (0 to 2 today)
     app_version: (v) => (typeof v === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v) ? v : undefined),
     lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2}|zh-(?:TW|HK))$/.test(v) ? v : undefined), // the UI language the person saw, two letters
 });

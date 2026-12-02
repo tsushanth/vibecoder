@@ -2236,6 +2236,8 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         const tweakStartedAt = Date.now();
         tweakOutcome = null;
         appEvents.emit('tweak_started', { userId, props: { source: tweakSource, prompt_length_bucket: promptLengthBucket(tweakDescription.length) } });
+        // The same moment, with where it came from (the app sends via: suggestion for a tweak picked from the next-step card, typed otherwise).
+        appEvents.emit('tweak_submitted', { userId, props: { source: tweakSource, via: req.body?.via === 'suggestion' ? 'suggestion' : 'typed' } });
         const tweakDone = (event, code, status) => {
             if (tweakOutcome) return;
             tweakOutcome = event;

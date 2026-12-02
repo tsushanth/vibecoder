@@ -189,7 +189,7 @@ export function createFcmSender({ serviceAccount, projectId = FCM_PROJECT_ID, fe
         return accessToken;
     }
 
-    return async function send(fcmToken, title, body, data = {}) {
+    return async function send(fcmToken, title, body, data = {}, { dataOnly = false } = {}) {
         if (!serviceAccount) return { outcome: 'not_configured' };
         try {
             const token = await getAccessToken();
@@ -202,9 +202,10 @@ export function createFcmSender({ serviceAccount, projectId = FCM_PROJECT_ID, fe
                 body: JSON.stringify({
                     message: {
                         token: fcmToken,
-                        notification: { title, body },
+                        // dataOnly: the app builds the notice itself in the person's language (the reminder); an app that does not know the kind shows nothing.
+                        ...(dataOnly ? {} : { notification: { title, body } }),
                         data: strings,
-                        android: {
+                        android: dataOnly ? { priority: 'normal' } : {
                             priority: 'high',
                             // The tag matches the app's own "ready" notice for the same project, so a person sees one, not two.
                             notification: { sound: 'default', channel_id: ANDROID_CHANNEL_ID, ...(strings.projectId && { tag: strings.projectId }) }
@@ -232,7 +233,8 @@ export function createFcmSender({ serviceAccount, projectId = FCM_PROJECT_ID, fe
 const PLATFORMS = new Set(['web', 'android', 'ios']);
 
 export function createPushSender({ client, sendFcm, sendApns, sendMail, events, report }) {
-    return async function sendPushToUser(userId, title, body, data = {}) {
+    // opts.androidOnly: no iPhone notice and no email fallback (the next-day reminder). opts.dataOnly: see createFcmSender.
+    return async function sendPushToUser(userId, title, body, data = {}, { androidOnly = false, dataOnly = false } = {}) {
         let notified = false;
         const kind = data.kind || 'other';
 
@@ -243,7 +245,7 @@ export function createPushSender({ client, sendFcm, sendApns, sendMail, events, 
             .eq('user_id', userId)
             .single();
 
-        if (iosToken?.apns_token) {
+        if (iosToken?.apns_token && !androidOnly) {
             await sendApns(iosToken.apns_token, title, body, data);
             notified = true;
         }
@@ -255,7 +257,7 @@ export function createPushSender({ client, sendFcm, sendApns, sendMail, events, 
             .eq('user_id', userId)
             .single();
 
-        const result = user?.fcm_token ? await sendFcm(user.fcm_token, title, body, data) : { outcome: 'no_token' };
+        const result = user?.fcm_token ? await sendFcm(user.fcm_token, title, body, data, { dataOnly }) : { outcome: 'no_token' };
         if (result.outcome === 'sent') notified = true;
         if (result.outcome === 'unregistered') {
             // A dead token is forgotten (only if it is still the same one); the app uploads a fresh one at its next start.
@@ -269,7 +271,7 @@ export function createPushSender({ client, sendFcm, sendApns, sendMail, events, 
         }
 
         // Fall back to email if nothing was delivered (does nothing unless ALERT_EMAIL_PASS is set)
-        if (!notified && user?.email) {
+        if (!notified && user?.email && !androidOnly) {
             const isAppReady = title.includes('ready') || title.includes('Ready');
             await sendMail(user.email, title, body, isAppReady);
         }

@@ -4,6 +4,7 @@
 //   POST /api/events/first-build-survey { choice }       -> { success: true, recorded: boolean }
 //   POST /api/events/promo { action, surface, lang }     -> { success: true }   (app promotion of the chat channels, see below)
 //   POST /api/events/push-open { kind }                  -> { success: true }   (an app notification was tapped)
+//   POST /api/events/next-step { action, via?, category?, slot? } -> { success: true }   (the next-step card after a first build: publish/tweak prompt shown or tapped)
 //
 // Identity is the verified access token only. The answer is one of a fixed list of choices (lib/appEvents.js SURVEY_CHOICES),
 // stored as the usage event first_build_survey with props.choice. There is no free text. A person is asked once: eligibility
@@ -12,7 +13,7 @@ import express from 'express';
 import { supabase as defaultClient } from '../config/database.js';
 import { verifiedUserId } from '../lib/verifiedUser.js';
 import { appEvents as defaultEvents, sourceFromRequest } from '../lib/appEventsInstance.js';
-import { SURVEY_CHOICES, PROMO_SURFACES, PUSH_KINDS } from '../lib/appEvents.js';
+import { SURVEY_CHOICES, PROMO_SURFACES, PUSH_KINDS, NEXT_STEP_ACTIONS, NEXT_STEP_VIA } from '../lib/appEvents.js';
 import { createWindowLimiter } from '../lib/rateWindow.js';
 
 // Chat-channel promotion events from the app: one of impression | tap | dismiss on one of the closed list of surfaces (banner,
@@ -74,6 +75,23 @@ export function createEventsRouter({ verifyUser = verifiedUserId, client = defau
         if (typeof kind !== 'string' || !PUSH_KINDS.includes(kind)) return res.status(400).json({ error: 'Unknown kind.' });
         if (promoLimit.hit(`open:${userId}`)) events.emit('push_opened', { userId, props: { push_kind: kind, source: sourceFromRequest(req) } });
         res.json({ success: true });
+    });
+
+    // The next-step card (publish it, then tweak it) and the next-day reminder. Closed list of actions; the props go through the same validators
+    // as every other event, so a free-text value is dropped. Signed-in only. Fire and forget, like promo.
+    router.post('/next-step', async (req, res) => {
+        try {
+            const userId = await verifyUser(req);
+            if (!userId) return res.status(401).json({ error: 'Sign in again.' });
+            const event = typeof req.body?.action === 'string' && Object.hasOwn(NEXT_STEP_ACTIONS, req.body.action) ? NEXT_STEP_ACTIONS[req.body.action] : undefined;
+            if (!event) return res.status(400).json({ error: 'Unknown event.' });
+            const via = typeof req.body?.via === 'string' && NEXT_STEP_VIA.includes(req.body.via) ? req.body.via : 'next_step';
+            if (!promoLimit.hit(`next:${userId}`)) return res.status(429).json({ error: 'Too many events.' });
+            events.emit(event, { userId, props: { via, category: req.body?.category, slot: req.body?.slot, source: sourceFromRequest(req) } });
+            res.json({ success: true });
+        } catch {
+            res.status(500).json({ error: 'Could not save that right now.' });
+        }
     });
 
     router.post('/promo', async (req, res) => {

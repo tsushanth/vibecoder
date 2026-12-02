@@ -172,3 +172,20 @@ test('promotion events: names and props are allow-listed (surface from a closed 
     assert.deepEqual(cleanProps({ surface: 'banner', lang: 'zh-XX' }), { surface: 'banner' });
     assert.equal(buildRow({ event: 'promo_tap', userId: 'u1', props: { surface: 'post_build', prompt: 'my diary app' } }).props.prompt, undefined);
 });
+
+test('buildEvents: the first ready build also writes first_build_completed; a later one, or an unreadable table, does not', async () => {
+    const out = []; let readyBefore = 0, fail = false;
+    const client = { from: () => ({ select: () => ({ eq: () => ({ eq: async () => (fail ? { count: null, error: { code: 'x' } } : { count: readyBefore, error: null }) }) }) }) };
+    const be = createBuildEvents({ emit: (e, o) => out.push([e, o]), getClient: () => client, now: () => 1000 });
+    be.buildStarted({ projectId: 'a', userId: 'u1', source: 'android', prompt: 'x', kind: 'new' });
+    await be.buildReady('a', { source: 'android' });
+    assert.deepEqual(out.map((o) => o[0]), ['build_started', 'build_ready', 'first_build_completed']);
+    assert.deepEqual(out.at(-1)[1], { userId: 'u1', props: { build_kind: 'new', source: 'android' } });
+    out.length = 0; readyBefore = 1;
+    be.buildStarted({ projectId: 'b', userId: 'u1', source: 'android', prompt: 'x', kind: 'new' }); await be.buildReady('b', {});
+    assert.ok(!out.some((o) => o[0] === 'first_build_completed'));
+    out.length = 0; readyBefore = 0; fail = true;
+    be.buildStarted({ projectId: 'c', userId: 'u2', source: 'web', prompt: 'x', kind: 'new' }); await be.buildReady('c', {});
+    assert.ok(!out.some((o) => o[0] === 'first_build_completed'), 'an unreadable table means no event, never a wrong one');
+    assert.ok(out.some((o) => o[0] === 'build_ready'));
+});
