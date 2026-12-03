@@ -15,7 +15,7 @@ const USE = /(?:["'`(=]|,\s)\s*(?:[^"'`()<>\s=,]*\/)?reference\.png(?![\w-])/i;
 const isPicture = (name) => name.replace(/\\/g, '/').split('/').pop().toLowerCase() === 'reference.png';
 const mayHoldIt = (zip) => zip.toString('latin1').toLowerCase().includes(NAME.toString());
 
-function entriesOf(zip) {
+export function entriesOf(zip) {
     let eocd = -1;
     for (let i = zip.length - 22; i >= Math.max(0, zip.length - 22 - 65535); i--) if (zip.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
     if (eocd < 0) return null;
@@ -66,6 +66,11 @@ export function withoutReferencePicture(bundle) {
     const { list, start } = read;
     const drop = new Set(list.filter((e) => isPicture(e.name)));
     if (!drop.size || displays(zip, list.filter((e) => !drop.has(e)))) return bundle;
+    return rewriteWithout(zip, list, start, drop);
+}
+
+/** The zip (as base64) without the entries in `drop`. */
+export function rewriteWithout(zip, list, start, drop) {
     // each entry's bytes run to the next entry (or the directory), which covers a trailing data descriptor
     const order = [...list].sort((a, b) => a.local - b.local);
     const parts = [];
