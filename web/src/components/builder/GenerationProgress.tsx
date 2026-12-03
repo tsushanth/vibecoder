@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useGenerationStore } from '@/stores/generationStore';
+import { buildStepIndex } from '@/lib/buildNotes';
 
 // The build pipeline's phases, in order, as the generation SSE `status` events name them.
 const PHASES = ['generating', 'validating', 'fixing', 'polishing', 'verifying'] as const;
@@ -16,8 +17,7 @@ const PHASE_KEYS: Record<(typeof PHASES)[number], string> = {
 
 /** Same rule as Android: match the phase name, else estimate from the overall percentage. */
 function phaseIndex(phase: string, percent: number): number {
-  const p = (phase || '').toLowerCase();
-  const idx = PHASES.findIndex((name) => p.includes(name.slice(0, 5)));
+  const idx = buildStepIndex(phase);
   if (idx >= 0) return idx;
   return Math.min(PHASES.length - 1, Math.max(0, Math.floor((percent / 100) * PHASES.length)));
 }

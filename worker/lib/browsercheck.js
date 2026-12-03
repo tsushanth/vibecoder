@@ -14,9 +14,9 @@ export const CHECK_ORIGIN = 'https://app.check.invalid';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml' };
 // All traffic, loopback included, goes to a proxy that does not exist. This also covers what request interception does not
 // see (WebSockets, pop-ups, workers).
-const LAUNCH_ARGS = ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--proxy-server=http://127.0.0.1:9', '--proxy-bypass-list=<-loopback>', '--force-webrtc-ip-handling-policy=disable_non_proxied_udp'];
+export const LAUNCH_ARGS = ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--proxy-server=http://127.0.0.1:9', '--proxy-bypass-list=<-loopback>', '--force-webrtc-ip-handling-policy=disable_non_proxied_udp'];
 
-async function serveFromMemory(page, files) {
+export async function serveFromMemory(page, files) {
     await page.setRequestInterception(true);
     page.on('request', (req) => {
         const answer = () => {
@@ -31,14 +31,20 @@ async function serveFromMemory(page, files) {
     });
 }
 
-export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH, timeoutMs = 25000, maxClicks = 40 } = {}) {
-    if (!chrome) return [];
+/** Same check as runtimeProblems, but says whether it actually ran: { problems, status, reason }.
+ *  status passed (ran, no problems) | failed (ran, problems found) | skipped (ran but could not finish for this app: timed out without finding a problem, or the
+ *  harness broke) | unavailable (this builder cannot run the check: no browser configured, library missing, browser would not start; a state of the builder,
+ *  the same for every app until it is fixed). A check that did not run still lets the build through, exactly as before; the status only makes that visible. */
+export async function runtimeCheck(files, { chrome = process.env.CHROME_PATH, timeoutMs = 25000, maxClicks = 40 } = {}) {
+    if (!chrome) return { problems: [], status: 'unavailable', reason: 'no_browser_configured' };
     let puppeteer;
-    try { puppeteer = (await import('puppeteer-core')).default; } catch { console.warn('[browsercheck] puppeteer-core missing, build not checked'); return []; }
+    try { puppeteer = (await import('puppeteer-core')).default; } catch { console.warn('[browsercheck] puppeteer-core missing, build not checked'); return { problems: [], status: 'unavailable', reason: 'browser_library_missing' }; }
     let browser;
+    let launched = false;
     const errs = [];
     try {
         browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: LAUNCH_ARGS });
+        launched = true;
         const page = await browser.newPage();
         await serveFromMemory(page, files);
         page.on('pageerror', (e) => errs.push(String(e.message).slice(0, 120)));
@@ -73,11 +79,16 @@ export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH,
         })();
         await Promise.race([work, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), timeoutMs))]);
     } catch (e) {
-        if (!errs.length) { console.warn(`[browsercheck] unavailable, build not checked: ${String(e.message).slice(0, 120)}`); return []; } // harness trouble, not an app bug
+        if (!errs.length) { console.warn(`[browsercheck] unavailable, build not checked: ${String(e.message).slice(0, 120)}`); return !launched ? { problems: [], status: 'unavailable', reason: 'browser_launch_failed' } : { problems: [], status: 'skipped', reason: e.message === 'timeout' ? 'timeout' : 'harness_error' }; } // harness trouble, not an app bug
     } finally {
         try { await browser?.close(); } catch { /* ignore */ }
     }
-    return [...new Set(errs)].slice(0, 3).map((m) => `runtime error when the page loads or a control is clicked: ${m}`);
+    const problems = [...new Set(errs)].slice(0, 3).map((m) => `runtime error when the page loads or a control is clicked: ${m}`);
+    return { problems, status: problems.length ? 'failed' : 'passed', reason: problems.length ? 'app_errors' : null };
+}
+
+export async function runtimeProblems(files, opts) {
+    return (await runtimeCheck(files, opts)).problems;
 }
 
 /** The files the browser check loads: the app as it will ship, plus the real SDK. Accounts, tables and uploads run against an
@@ -92,10 +103,16 @@ export function filesForRun(files, { vibe = false, sdk = loadVibeSdk(), packs = 
 /** Static checks first (cheap), then the browser check. Async; usable as generateApp's `check`.
  *  opts.vibe: the vibe proxy SDK is enabled. The browser check then runs the app with the real vibe.js injected. */
 export async function fullChecks(files, opts = {}) {
-    const { vibe = false, packs = false, packConfig, verify = false, ...runtimeOpts } = opts;
+    const { vibe = false, packs = false, packConfig, verify = false, reportRuntime = false, ...runtimeOpts } = opts;
     const s = staticChecks(files, { vibe, packs, packConfig, verify });
     if (!s.ok) return s;
     const runFiles = filesForRun(files, { vibe, packs, verify });
-    const problems = await runtimeProblems(runFiles, runtimeOpts);
-    return problems.length ? { ok: false, hasApp: true, problems } : s;
+    if (!reportRuntime) {
+        const problems = await runtimeProblems(runFiles, runtimeOpts);
+        return problems.length ? { ok: false, hasApp: true, problems } : s;
+    }
+    // reportRuntime (flag CHECK_STATUS_ENABLED): same verdict, plus what the browser check did, so a check that could not run is visible instead of silent.
+    const r = await runtimeCheck(runFiles, runtimeOpts);
+    const runtime = { status: r.status, reason: r.reason };
+    return r.problems.length ? { ok: false, hasApp: true, problems: r.problems, runtime } : { ...s, runtime };
 }

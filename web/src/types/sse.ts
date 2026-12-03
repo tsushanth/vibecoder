@@ -7,6 +7,9 @@ export interface SSEStatusEvent {
   progressEndPct: number;
   phaseDurationSeconds?: number;
   estimatedSecondsRemaining?: number;
+  /** What the build is really doing (queued, generating, checking, repairing, failed). Present only when the backend sends real stages. */
+  stage?: string;
+  reason?: { code: string; message: string };
 }
 
 /** Sent right after the backend creates the project row for this build. */
@@ -30,6 +33,8 @@ export interface SSEResultEvent {
     warnings: number;
     phasesCompleted: number;
   };
+  /** Plain notes about this build (for example a browser test that could not run). Present only when the backend sends them. */
+  notes?: { code: string; text: string }[];
   commitSha?: string;
   tier?: string;
   used?: number;

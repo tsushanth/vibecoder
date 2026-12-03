@@ -24,6 +24,7 @@ import type { SaveProjectResponse, VersionsResponse, RevertResponse } from '@/ty
 import { ALL_FREE, effectiveTier } from '@/lib/pricing';
 import { takePendingPrompt } from '@/lib/pendingPrompt';
 import { shouldAskForPlan } from '@/lib/planPolicy';
+import { normalizeNotes, type BuildNote } from '@/lib/buildNotes';
 import { browserRequestLocale } from '@/lib/analytics';
 
 type Stage = 'idle' | 'planning' | 'planReady' | 'building' | 'ready' | 'failed';
@@ -101,6 +102,7 @@ export default function NewProjectPage() {
   const [buildStartedAt, setBuildStartedAt] = useState<number | null>(null);
   const [buildFinishedAt, setBuildFinishedAt] = useState<number | null>(null);
   const [buildLog, setBuildLog] = useState<string[]>([]);
+  const [buildNotes, setBuildNotes] = useState<BuildNote[]>([]);
   const [failure, setFailure] = useState<{ message: string; busy: boolean } | null>(null);
   const [tweaks, setTweaks] = useState<TweakTurn[]>([]);
   const [tweakText, setTweakText] = useState('');
@@ -164,7 +166,7 @@ export default function NewProjectPage() {
   }
 
   const beginBuild = useCallback(
-    async (prompt: string, referenceImage?: string, opts?: { auto?: boolean }) => {
+    async (prompt: string, referenceImage?: string, opts?: { auto?: boolean; plan?: BuildPlan | null }) => {
       if (!user) return;
       const run = ++runRef.current;
 
@@ -175,6 +177,7 @@ export default function NewProjectPage() {
       setFailure(null);
       setFeedback(null);
       setBuildLog([]);
+      setBuildNotes([]);
       setBuildStartedAt(Date.now());
       setBuildFinishedAt(null);
       startGeneration();
@@ -205,6 +208,8 @@ export default function NewProjectPage() {
             userName: user.user_metadata?.full_name || user.email?.split('@')[0],
             framework: 'react',
             referenceImage,
+            // The plan the person looked at before pressing Build. A backend that does not use it ignores it.
+            ...(opts?.plan ? { plan: opts.plan } : {}),
             // Optional language fields (browser language, site language); an older backend ignores them.
             ...browserRequestLocale(),
             // Funnel marker for the server log: set when the build started without the person pressing Build (landing prompt).
@@ -237,6 +242,7 @@ export default function NewProjectPage() {
             const line = (event.message || '').trim();
             if (line) setBuildLog((log) => (log[log.length - 1] === line ? log : [...log, line].slice(-8)));
           } else if (event.type === 'result' && event.success) {
+            setBuildNotes(normalizeNotes(event.notes));
             setResult({
               bundle: event.bundle,
               bundleSize: event.bundleSize,
@@ -384,6 +390,7 @@ export default function NewProjectPage() {
     setPreviewOpen(false);
     setPublishedUrl(null);
     setBuildLog([]);
+    setBuildNotes([]);
     setDraft((d) => ({ prompt: '', focus: true, key: d.key + 1 }));
   }
 
@@ -556,7 +563,7 @@ export default function NewProjectPage() {
                 {plan.style && <p className="mt-3 text-sm text-muted">{t('create.plan.style', { style: plan.style })}</p>}
                 {stage === 'planReady' && (
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <button type="button" onClick={() => beginBuild(chatPrompt, chatImage)} className={primaryButton}>
+                    <button type="button" onClick={() => beginBuild(chatPrompt, chatImage, { plan })} className={primaryButton}>
                       {t('create.plan.build')}
                     </button>
                     <button type="button" onClick={() => backToComposer(chatPrompt, chatImage)} className={secondaryButton}>
@@ -575,6 +582,13 @@ export default function NewProjectPage() {
                   finishedAt={buildFinishedAt}
                   log={stage === 'building' ? buildLog.slice(0, -1) : []}
                 />
+                {stage === 'ready' && buildNotes.length > 0 && (
+                  <ul className="mt-3 space-y-1 border-l border-border pl-3 text-sm text-muted">
+                    {buildNotes.map((n, i) => (
+                      <li key={`${n.code}-${i}`}>{n.text}</li>
+                    ))}
+                  </ul>
+                )}
                 <NotifyWhenDone stage={stage === 'building' ? 'building' : stage === 'ready' ? 'ready' : 'failed'} />
               </AssistantTurn>
             )}
