@@ -51,8 +51,10 @@ import { isCommitSha } from '../lib/commitId.js';
 import { needsHostedPreview, hostedPreviewUrl } from '../lib/hostedPreview.js';
 import { mayHoldReferencePicture, withoutReferencePicture } from '../lib/referencePicture.js';
 import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion } from '../lib/askFlow.js';
+import { createTweakGuard } from '../lib/tweakGuard.js';
 
 const router = express.Router();
+const tweakGuard = createTweakGuard();
 export const MAX_REFERENCE_IMAGE_CHARS = 28_000_000;
 
 costGuard.setDecisionSink(decisionSink(appEvents));
@@ -2299,6 +2301,9 @@ router.get('/:id/files', async (req, res) => {
 router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
     let tweakOutcome = null;     // 'tweak_ready' | 'tweak_failed' once recorded, so the usage event is written once
     let tweakDoneRef = null;     // set once the tweak has started; the catch below uses it
+    let run = null;              // this request's claim in the duplicate guard; closed on every way out
+    let clientLeft = false;
+    res.on('close', () => { if (!res.writableEnded) clientLeft = true; });
     try {
         const { id } = req.params;
         let { userId, tweakDescription } = req.body;
@@ -2332,6 +2337,23 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
             console.log(`[tweak] Not owner: user=${userId}, creator=${project.creator_id}`);
             return res.status(403).json({ error: 'Only the project creator can tweak this project' });
         }
+
+        // The same words for the same project while the first request is building, or after its connection dropped: hand back
+        // that result instead of building (and charging) it again. lib/tweakGuard.js
+        const words = tweakDescription;
+        const claimed = tweakGuard.claim(id, words);
+        if (claimed.earlier) {
+            console.log(`[tweak] Same change already requested for project ${id}: waiting for that result`);
+            gate.release?.(); // nothing new is spent
+            setupSSE(res);
+            const earlier = await claimed.earlier;
+            if (clientLeft) return;
+            res.write(`data: ${JSON.stringify(earlier || { type: 'error', error: 'Failed to apply tweak' })}\n\n`);
+            res.end();
+            if (earlier) tweakGuard.delivered(id, words);
+            return;
+        }
+        run = claimed.run;
 
         // 2. Check subscription usage limit for tweaks
         const limitCheck = await checkUsageLimit(userId, ACTION_TYPES.tweak, id);
@@ -2521,7 +2543,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                     console.error(`[tweak] Could not look up project URLs for redeploy: ${e.message}`);
                 }
 
-                res.write(`data: ${JSON.stringify({
+                const result = {
                     type: 'result',
                     success: true,
                     bundle: parsed.bundle,
@@ -2533,7 +2555,10 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                     limit: limitCheck.limit,
                     remaining: limitCheck.remaining !== undefined ? limitCheck.remaining - 1 : undefined,
                     unlimited: limitCheck.unlimited
-                })}\n\n`);
+                };
+                if (clientLeft) console.log(`[tweak] Client left before the result for project ${id}; kept for a repeat of the same change`);
+                run.finish(result, !clientLeft);
+                res.write(`data: ${JSON.stringify(result)}\n\n`);
             }
         });
 
@@ -2550,6 +2575,8 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         } else {
             res.status(500).json({ error: 'Failed to apply tweak' });
         }
+    } finally {
+        run?.close(); // no effect after a result
     }
 });
 
@@ -2658,6 +2685,8 @@ router.post('/:id/revert/:sha', async (req, res) => {
         // A revert rebuilds and republishes through the build server: per-person and per-address windows and a small booking.
         const revertCost = await denyCost(req, res, 'revert', null, { hold: revertGate });
         if (revertCost.denied) return;
+
+        tweakGuard.changed(id); // a result kept for a repeated change no longer describes the app
 
         // Ask worker to checkout the commit and rebuild the bundle
         const workerResponse = await fetch(`${WORKER_URL}/revert`, {
