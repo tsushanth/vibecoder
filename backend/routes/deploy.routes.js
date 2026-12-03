@@ -1,5 +1,6 @@
 import { deployServerHeaders } from '../lib/deployServerAuth.js';
 import { isReservedSubdomain } from '../services/reservedSubdomains.js';
+import { ownPreviewName, ownPreviewTarget } from '../lib/ownPreview.js';
 import express from 'express';
 import crypto from 'crypto';
 import { reportFailure } from '../lib/failureReporter.js';
@@ -64,16 +65,21 @@ router.post('/:projectId/deploy', async (req, res) => {
         const { userId, subdomain } = req.body;
         if (!userId || !subdomain) return res.status(400).json({ error: 'userId and subdomain are required' });
 
+        // The Android app previews a saved project through this route, under the project's own preview name.
+        const isPreview = subdomain === ownPreviewName(projectId);
+
         // The id in the body is not proof (creator ids are public): a real account must send its own token, which must be this user's.
         // Anonymous device ids have no account to protect and still publish without one. Checked before any project is read or deployed.
-        if (await denyUnlessActor(req, res, userId, { verifyUser: req.app.locals.verifyUser || verifiedUserId })) return;
+        // A preview takes only a verified token for that id: the Android app, the one client that asks for it, always sends one.
+        const proof = isPreview ? { verifyUser: req.app.locals.verifyUser, strict: true } : { verifyUser: req.app.locals.verifyUser || verifiedUserId };
+        if (await denyUnlessActor(req, res, userId, proof)) return;
 
         // Validate subdomain
         if (!/^[a-z0-9][a-z0-9-]{1,60}[a-z0-9]$/.test(subdomain)) {
             return res.status(400).json({ error: 'Invalid subdomain. Use lowercase letters, numbers, and hyphens.' });
         }
 
-        if (isReservedSubdomain(subdomain)) return res.status(400).json({ error: 'That name is reserved. Please choose another subdomain.' });
+        if (!isPreview && isReservedSubdomain(subdomain)) return res.status(400).json({ error: 'That name is reserved. Please choose another subdomain.' });
 
         // Check subdomain availability
         const { data: existing } = await supabase
@@ -88,7 +94,7 @@ router.post('/:projectId/deploy', async (req, res) => {
         // Get project
         const { data: project, error: projectError } = await supabase
             .from('projects')
-            .select('bundle, creator_id, github_repo')
+            .select('bundle, creator_id, github_repo, preview_url, published_url')
             .eq('id', projectId)
             .single();
 
@@ -130,16 +136,30 @@ router.post('/:projectId/deploy', async (req, res) => {
 
         if (!bundle) return res.status(400).json({ error: 'No bundle available for this project' });
 
+        const target = isPreview ? ownPreviewTarget(projectId, project.preview_url) : subdomain;
+
         // Send to deploy server
         const deployResponse = await fetch(`${DEPLOY_SERVER_URL}/deploy`, {
             method: 'POST',
             headers: deployServerHeaders({ 'Content-Type': 'application/json' }),
-            body: JSON.stringify({ subdomain, bundle })
+            body: JSON.stringify({ subdomain: target, bundle })
         });
 
         if (!deployResponse.ok) {
             const err = await deployResponse.json().catch(() => ({}));
             return res.status(500).json({ error: err.error || 'Deployment failed' });
+        }
+
+        // A preview is not a publish: no deployment record, published address or publish event. The address is remembered
+        // (so tweaks refresh it and deleting the project removes it) unless it is already the published one.
+        if (isPreview) {
+            const url = `https://${target}.vibebuild.cc`;
+            if (url !== project.published_url && url !== project.preview_url) {
+                const { error: saveError } = await supabase.from('projects').update({ preview_url: url }).eq('id', projectId);
+                if (saveError) console.warn(`[deploy] preview address not saved code=${String(saveError.code ?? '').slice(0, 20)}`);
+            }
+            await registerDeployedApp(req.app.locals.proxyAdmin, target, undefined, { projectId, bundle }); // lets the preview use vibe.api / vibe.ai
+            return res.json({ success: true, url });
         }
 
         // Upsert deployment record (conflict on subdomain which has the UNIQUE constraint)
