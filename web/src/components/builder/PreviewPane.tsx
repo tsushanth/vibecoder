@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { api } from '@/lib/api';
+import { appSiteUrl, pollSiteUrl, usesPlatform, withStorageShim } from '@/lib/previewSource';
+import type { ProjectSiteResponse } from '@/types/api';
 import { useProjectStore } from '@/stores/projectStore';
 import { useUIStore } from '@/stores/uiStore';
 import { cn } from '@/lib/utils';
@@ -31,11 +34,27 @@ interface PreviewPaneProps {
   onClose?: () => void;
   /** Extra controls placed before the device switch (for example the versions menu). */
   actions?: ReactNode;
+  /** The saved project, for its owner: lets an app that uses the platform SDK be shown from its own preview site. */
+  projectId?: string | null;
+  publishedUrl?: string | null;
 }
 
-export function PreviewPane({ onClose, actions }: PreviewPaneProps = {}) {
+/** The project's own site, asked for again whenever the shown build changes. */
+function useProjectSite(projectId: string | null, build: string | null) {
+  const [site, setSite] = useState<{ projectId: string; url: string } | null>(null);
+  useEffect(() => {
+    if (!projectId) return;
+    return pollSiteUrl(
+      () => api.get<ProjectSiteResponse>(`/api/projects/${projectId}/preview-url`),
+      (url) => setSite({ projectId, url })
+    );
+  }, [projectId, build]);
+  return site && site.projectId === projectId ? site.url : null;
+}
+
+export function PreviewPane({ onClose, actions, projectId, publishedUrl }: PreviewPaneProps = {}) {
   const t = useTranslations();
-  const { previewHtml } = useProjectStore();
+  const { previewHtml, extractedFiles } = useProjectStore();
   const { previewDevice, setPreviewDevice } = useUIStore();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -43,6 +62,11 @@ export function PreviewPane({ onClose, actions }: PreviewPaneProps = {}) {
   useEffect(() => {
     setRefreshKey((k) => k + 1);
   }, [previewHtml]);
+
+  const platformApp = usesPlatform(extractedFiles);
+  const published = platformApp ? appSiteUrl(publishedUrl) : null;
+  const projectSite = useProjectSite(platformApp && !published ? projectId ?? null : null, previewHtml);
+  const siteUrl = published ?? (platformApp ? projectSite : null);
 
   const toolButton = 'flex h-10 w-10 items-center justify-center rounded-lg transition';
 
@@ -118,11 +142,14 @@ export function PreviewPane({ onClose, actions }: PreviewPaneProps = {}) {
             }}
           >
             <iframe
-              key={refreshKey}
+              key={`${refreshKey}:${siteUrl ?? ''}`}
               ref={iframeRef}
-              srcDoc={previewHtml}
+              {...(siteUrl
+                ? // the app's own site, a different origin from the builder: it keeps that origin so storage and the SDK work
+                  { src: siteUrl, sandbox: 'allow-scripts allow-same-origin allow-forms' }
+                : // inline copy with no origin: scripts only
+                  { srcDoc: withStorageShim(previewHtml), sandbox: 'allow-scripts' })}
               className="h-full w-full border-0"
-              sandbox="allow-scripts"
               title={t('create.preview.title')}
             />
           </div>
