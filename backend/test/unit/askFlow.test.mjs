@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { askEnabled, normalizeQuestion, askedState, answeredState, composePrompt, mayAskAgain, parseTextReply, textFallback, MAX_ANSWER_CHARS } from '../../lib/askFlow.js';
+import { askEnabled, mayAsk, normalizeQuestion, askedState, answeredState, composePrompt, mayAskAgain } from '../../lib/askFlow.js';
 
 const q = normalizeQuestion({ question: 'Which one?', options: [{ label: 'A', result: 'does a' }, { label: 'B', result: '' }, { label: 'C', result: 'does c' }] });
 const state = askedState(null, 'make me a thing', q);
@@ -33,13 +33,10 @@ test('mayAskAgain: never after a chosen option; after typed answers until the th
     assert.equal(mayAskAgain({ ...answeredState(state, { text: 'x' }), round: 3 }), false);
 });
 
-test('parseTextReply: only the same request with something added', () => {
-    for (const s of ['make me a thing 2', 'make me a thing\n2.', 'make me a thing (2)', 'make me a thing, #2', 'make me a thing ２번']) assert.deepEqual(parseTextReply(s, state), { option: 1 }, s);
-    assert.deepEqual(parseTextReply('make me a thing\nbut only a list', state), { text: 'but only a list' });
-    assert.deepEqual(parseTextReply('make me a thing 4', state), { text: '4' }, 'there is no fourth option');
-    for (const s of ['make me a thing', 'make me a thing ...', 'make me another thing 2', '2', `make me a thing ${'x'.repeat(MAX_ANSWER_CHARS + 1)}`]) assert.equal(parseTextReply(s, state), null, s.slice(0, 40));
-});
-
-test('textFallback numbers the options and always says how to answer', () => {
-    assert.equal(textFallback(state), 'Which one?\n\n1. A: does a\n2. B\n3. C: does c\n\nAdd the number of your choice, or your own wish, to the end of your request and send it again.');
+test('mayAsk needs the switch and a client that says it can show a question', () => {
+    const on = { ASK_THEN_BUILD_ENABLED: 'true' };
+    assert.equal(mayAsk({ body: { capabilities: ['ask'] } }, on), true);
+    assert.equal(mayAsk({ query: { ask: '1' }, body: {} }, on), true);
+    for (const req of [{ body: {}, headers: { 'x-platform': 'android' } }, { body: { capabilities: 'ask' } }, { body: { source: 'telegram' } }]) assert.equal(mayAsk(req, on), false);
+    assert.equal(mayAsk({ body: { capabilities: ['ask'] } }, {}), false);
 });

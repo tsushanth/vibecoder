@@ -18,7 +18,9 @@ interface VibeBuildApi {
     suspend fun getMyProjects(
         @Query("userId") userId: String,
         @Query("limit") limit: Int = 50,
-        @Query("offset") offset: Int = 0
+        @Query("offset") offset: Int = 0,
+        /** This app can show a build that is waiting for an answer (status "question"), so the list includes it. */
+        @Query("ask") ask: Int = 1
     ): MyProjectsResponse
 
     @GET("api/projects/{id}")

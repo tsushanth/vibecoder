@@ -13,7 +13,7 @@ import { BUILD_RULES, buildMessages, generateApp } from '../../lib/generate.js';
 
 const APP = `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>t</title></head><body><button id="b">go</button><div id="o">${'x'.repeat(120)}</div><script>document.getElementById('b').onclick=()=>{document.getElementById('o').textContent='ok'}</script></body></html>`;
 const FILE = `<file path="index.html">\n${APP}\n</file>`;
-const Q = { question: 'I cannot reach your devices. What would help?', options: [{ label: 'Checklist', result: 'Ticked by hand.' }, { label: 'Practice panel', result: 'Made-up devices.' }], reply_hint: 'Add a number and send it again.' };
+const Q = { question: 'I cannot reach your devices. What would help?', options: [{ label: 'Checklist', result: 'Ticked by hand.' }, { label: 'Practice panel', result: 'Made-up devices.' }] };
 const ASK = `<ask>\n${JSON.stringify(Q)}\n</ask>`;
 
 function fakeLlm(replies) {
@@ -48,7 +48,7 @@ test('one call returns either the app or the question', async () => {
     assert.equal(built.r.ok, true); assert.ok(built.r.files['index.html']); assert.equal(built.llm.calls.length, 1);
     const asked = await run([ASK], { ask: true });
     assert.equal(asked.r.ok, true); assert.equal(asked.r.files, undefined); assert.equal(asked.llm.calls.length, 1);
-    assert.deepEqual(asked.r.question, { question: Q.question, options: Q.options, replyHint: Q.reply_hint });
+    assert.deepEqual(asked.r.question, Q);
     const both = await run([`${ASK}\n${FILE}`], { ask: true });
     assert.ok(both.r.question, 'a question wins over files sent with it');
 });

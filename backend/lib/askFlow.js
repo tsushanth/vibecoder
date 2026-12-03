@@ -2,24 +2,20 @@
 // (worker/lib/ask.js). The API stores the question on the project (status 'question', column build_question), shows it to the client,
 // and builds what the person chose. Off unless ASK_THEN_BUILD_ENABLED is exactly "true": then the worker is never asked to ask.
 //
-// Clients that can show a question say so (body capabilities: ["ask"], and ?ask=1 on reads). The Android app and website that cannot
-// (installed versions, old tabs) get the question as the text of a stopped build, and can answer by adding to their request and sending
-// it again. Other callers (iOS, SMS, WhatsApp, scripts) cannot show either, so they are built as before.
+// Only a client that says it can show a question (body capabilities: ["ask"], and ?ask=1 on reads) is ever asked. Every other client
+// (installed Android versions, the website before this change, iOS, SMS, WhatsApp, scripts) is built exactly as without this feature.
 //
 // Abandoned: a question nobody answered for 24 hours is counted once (question_abandoned).
-import { channelFromRequest } from './appEvents.js';
 
 export const MAX_ROUNDS = 3;             // questions per project; after the third, a typed answer is built without asking again
 export const MAX_ANSWER_CHARS = 1000;
-export const REPLY_WINDOW_MS = 60 * 60 * 1000;
 export const ABANDON_AFTER_MS = 24 * 60 * 60 * 1000;
-export const ASK_LIMITS = Object.freeze({ question: 300, label: 80, result: 240, replyHint: 200, minOptions: 2, maxOptions: 4 });
-const DEFAULT_REPLY_HINT = 'Add the number of your choice, or your own wish, to the end of your request and send it again.';
+export const ASK_LIMITS = Object.freeze({ question: 300, label: 80, result: 240, minOptions: 2, maxOptions: 4 });
 
 export const askEnabled = (env = process.env) => env.ASK_THEN_BUILD_ENABLED === 'true';
 export const clientCanAsk = (req) => (Array.isArray(req?.body?.capabilities) && req.body.capabilities.includes('ask')) || req?.query?.ask === '1';
-/** May this build come back as a question? */
-export const mayAsk = (req, env) => askEnabled(env) && (clientCanAsk(req) || ['android', 'web'].includes(channelFromRequest(req)));
+/** May this build come back as a question? Only for a client that can show one. */
+export const mayAsk = (req, env) => askEnabled(env) && clientCanAsk(req);
 
 // Model text shown to the person: one line, no control characters, no links, bounded.
 function clean(v, max) {
@@ -29,7 +25,7 @@ function clean(v, max) {
     return chars.length <= max ? s : `${chars.slice(0, max - 1).join('')}…`;
 }
 
-/** The worker's question, checked again here: { question, options: [{label, result}], replyHint } or null. */
+/** The worker's question, checked again here: { question, options: [{label, result}] } or null. */
 export function normalizeQuestion(raw) {
     if (!raw || typeof raw !== 'object') return null;
     const question = clean(raw.question, ASK_LIMITS.question);
@@ -38,15 +34,12 @@ export function normalizeQuestion(raw) {
         .filter((o) => o.label)
         .slice(0, ASK_LIMITS.maxOptions);
     if (!question || options.length < ASK_LIMITS.minOptions) return null;
-    return { question, options, replyHint: clean(raw.replyHint, ASK_LIMITS.replyHint) };
+    return { question, options };
 }
 
 /** The stored state after a question was asked. `base` is the original request; earlier answers are kept. */
-export function askedState(prev, base, q, { ui, now = Date.now() } = {}) {
-    return {
-        v: 1, base: prev?.base ?? base, question: q.question, options: q.options, replyHint: q.replyHint,
-        round: (prev?.round || 0) + 1, answers: prev?.answers || [], ui: ui === 'text' ? 'text' : 'native', askedAt: new Date(now).toISOString(),
-    };
+export function askedState(prev, base, q, { now = Date.now() } = {}) {
+    return { v: 1, base: prev?.base ?? base, question: q.question, options: q.options, round: (prev?.round || 0) + 1, answers: prev?.answers || [], askedAt: new Date(now).toISOString() };
 }
 
 /** The stored state after the person answered: `option` is an index into the open question, else `text` is their own words. */
@@ -75,27 +68,6 @@ export function mayAskAgain(state) {
 /** What a client that can show the question gets. */
 export const publicQuestion = (state) => ({ question: state.question, options: state.options.map(({ label, result }) => ({ label, result })), round: state.round });
 
-/** The same question as plain text, for a client that can only show the message of a stopped build. */
-export function textFallback(state) {
-    const list = state.options.map((o, i) => `${i + 1}. ${o.label}${o.result ? `: ${o.result}` : ''}`).join('\n');
-    return `${state.question}\n\n${list}\n\n${state.replyHint || DEFAULT_REPLY_HINT}`;
-}
-
-/**
- * Is `prompt` the earlier request with an answer added at the end (how a client without the question screen replies)?
- * Returns { option } for a bare option number, { text } for anything else added, or null.
- */
-export function parseTextReply(prompt, state) {
-    const base = String(state?.base || '').trim();
-    const sent = String(prompt || '').trim();
-    if (!base || !sent.startsWith(base)) return null;
-    const added = sent.slice(base.length).replace(/^[\s.,;:!?\-–—>)\]]+/, '').trim();
-    if (!added || added.length > MAX_ANSWER_CHARS) return null;
-    const n = /^[#([]?\s*([1-4])\s*[.)\]]?\s*(?:번)?$/.exec(added.normalize('NFKC'));
-    if (n && Number(n[1]) <= state.options.length) return { option: Number(n[1]) - 1 };
-    return { text: added };
-}
-
 // ---------------------------------------------------------------- storage
 // Every read fails soft: without the column (migration not applied) there is simply no question.
 
@@ -107,27 +79,6 @@ export async function readQuestion(db, projectId) {
     } catch { return null; }
 }
 
-/** The person's newest question still waiting, if `prompt` is a text reply to it: { projectId, state, reply } or null. */
-export async function findTextReply(db, userId, prompt, now = Date.now()) {
-    try {
-        const { data, error } = await db.from('projects').select('id, build_question').eq('creator_id', userId).eq('status', 'question')
-            .gte('created_at', new Date(now - REPLY_WINDOW_MS).toISOString()).order('created_at', { ascending: false }).limit(5);
-        if (error || !Array.isArray(data)) return null;
-        for (const row of data) {
-            const state = row?.build_question;
-            if (!state || state.closedAt || !Array.isArray(state.options)) continue;
-            const reply = parseTextReply(prompt, state);
-            if (reply) return { projectId: row.id, state, reply };
-        }
-        return null;
-    } catch { return null; }
-}
-
-/** Marks an old question as answered elsewhere, so it is not counted as abandoned or answered twice. Best effort. */
-export async function closeQuestion(db, projectId, state, now = Date.now()) {
-    try { await db.from('projects').update({ build_question: { ...state, closedAt: new Date(now).toISOString() } }).eq('id', projectId).eq('status', 'question'); } catch { /* metrics only */ }
-}
-
 // ---------------------------------------------------------------- abandoned questions
 export function createAskSweep({ client, emit, now = () => Date.now() }) {
     /** Counts each question left unanswered for a day, once. Never throws. Returns the number counted. */
@@ -136,16 +87,16 @@ export function createAskSweep({ client, emit, now = () => Date.now() }) {
         try {
             const cutoff = now() - ABANDON_AFTER_MS;
             const { data, error } = await client.from('projects').select('id, creator_id, build_question').eq('status', 'question')
-                .is('build_question->>abandonedAt', null).is('build_question->>closedAt', null).lt('created_at', new Date(cutoff).toISOString()).limit(100);
+                .is('build_question->>abandonedAt', null).lt('created_at', new Date(cutoff).toISOString()).limit(100);
             if (error || !Array.isArray(data)) return 0;
             for (const row of data) {
                 const s = row?.build_question;
-                if (!s || s.abandonedAt || s.closedAt || !(Date.parse(s.askedAt) < cutoff)) continue;
+                if (!s || s.abandonedAt || !(Date.parse(s.askedAt) < cutoff)) continue;
                 const marked = await client.from('projects').update({ build_question: { ...s, abandonedAt: new Date(now()).toISOString() } })
                     .eq('id', row.id).eq('status', 'question').select('id');
                 if (marked.error || !marked.data?.length) continue;
                 counted++;
-                emit('question_abandoned', { userId: row.creator_id, props: { question_ui: s.ui, option_count: s.options?.length, count: s.round } });
+                emit('question_abandoned', { userId: row.creator_id, props: { option_count: s.options?.length, count: s.round } });
             }
         } catch { /* the sweep must never break anything */ }
         return counted;

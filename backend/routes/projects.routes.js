@@ -48,7 +48,7 @@ import { recordSignupSource } from '../lib/signupSource.js';
 import { noteProjectCreated } from '../lib/outreachEventsInstance.js';
 import { watchBuild, refuse, insertRefusal, reportRefusal } from '../lib/buildRefusal.js';
 import { isCommitSha } from '../lib/commitId.js';
-import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, textFallback, readQuestion, findTextReply, closeQuestion } from '../lib/askFlow.js';
+import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion } from '../lib/askFlow.js';
 
 const router = express.Router();
 export const MAX_REFERENCE_IMAGE_CHARS = 28_000_000;
@@ -258,28 +258,33 @@ function buildProgressPayload({ status, createdAt, entry, now = Date.now() }) {
     return { success: true, status: 'building', phase: cur.phase, detail: cur.detail, percent, startedAt, events: [] };
 }
 
-// A project waiting for an answer. A client that can show the question gets it; any other sees a stopped build whose message is the question.
+// A project waiting for an answer. Only a client that can show the question gets it. A client that cannot was never asked; if it looks at
+// a question asked elsewhere (same account, newer client) it sees an ordinary stopped build.
 function questionProgressPayload({ createdAt, state, canAsk }) {
     const startedAt = new Date(createdAt || Date.now()).toISOString();
-    if (canAsk && state && !state.closedAt) return { success: true, status: 'question', phase: 'question', detail: '', percent: 0, startedAt, events: [], question: publicQuestion(state) };
-    return { success: true, status: 'failed', phase: 'failed', detail: 'Build failed', percent: 0, startedAt, events: [], error: state ? textFallback(state) : 'Build failed. Please retry.' };
+    if (canAsk && state) return { success: true, status: 'question', phase: 'question', detail: '', percent: 0, startedAt, events: [], question: publicQuestion(state) };
+    return { success: true, status: 'failed', phase: 'failed', detail: 'Build failed', percent: 0, startedAt, events: [], error: 'Build failed. Please retry.' };
 }
 
 // The worker asked instead of building: store the question on the project and count it. Returns { state }, or { stale: true } when the
 // project is no longer building (a repeated callback), or { error: true } when it could not be stored.
-async function recordQuestion(projectId, raw, { userId, ui, source } = {}) {
+async function recordQuestion(projectId, raw, { userId, source } = {}) {
     const q = normalizeQuestion(raw);
     if (!q || !projectId) return { error: true };
     const { data: project, error } = await supabase.from('projects').select('initial_prompt, status').eq('id', projectId).maybeSingle();
     if (error || !project) return { error: true };
     if (project.status && project.status !== 'building') return { stale: true };
-    const state = askedState(await readQuestion(supabase, projectId), project.initial_prompt || '', q, { ui });
+    const state = askedState(await readQuestion(supabase, projectId), project.initial_prompt || '', q);
     const { error: saveError } = await supabase.from('projects').update({ status: 'question', build_question: state }).eq('id', projectId);
     if (saveError) { console.error(`[ask] could not store a question code=${saveError.code || 'none'}`); return { error: true }; }
     buildProgress.delete(projectId);
-    void buildEvents.buildAsked(projectId, { userId, source, ui: state.ui, optionCount: state.options.length, round: state.round });
+    void buildEvents.buildAsked(projectId, { userId, source, optionCount: state.options.length, round: state.round });
     return { state };
 }
+
+// A "question waiting" push goes only when the question was asked from the Android app: that app can show it. A question asked on the
+// website or Telegram is not pushed, because the account's phone may still run a version that cannot.
+const questionPushFlag = (req, askThisBuild) => (askThisBuild && channelFromRequest(req) === 'android' ? '?notify=1' : '');
 
 function sweepProgress(now = Date.now()) {
     const cutoff = now - PROGRESS_TTL_MS;
@@ -738,13 +743,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         const captured = await captureChatSecrets({ text: prompt, appId: newProjectId, proxyAdmin: req.app.locals.proxyAdmin });
         prompt = captured.text;
 
-        // Ask, then build (lib/askFlow.js). A client without the question screen answers by sending its request again with a few words
-        // added: that is recognised here and built as the answer.
-        const asking = mayAsk(req);
-        const reply = asking && !clientCanAsk(req) ? await findTextReply(supabase, userId, prompt) : null;
-        const answered = reply ? answeredState(reply.state, reply.reply) : null;
-        const askUi = clientCanAsk(req) ? 'native' : 'text';
-        const askThisBuild = asking && (!answered || mayAskAgain(answered));
+        const askThisBuild = mayAsk(req); // lib/askFlow.js: only a client that can show a question
 
         console.log(`[generate] User ${userId}: "${prompt.substring(0, 80)}"${referenceImage ? ' (with reference image)' : ''}`);
 
@@ -785,11 +784,6 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                     platform: /okhttp/i.test(String(req.get('user-agent') || '')) ? 'android' : 'web',
                 });
                 console.log(`[generate] Placeholder project created: ${placeholderProjectId}`);
-                if (answered) {
-                    await supabase.from('projects').update({ build_question: answered }).eq('id', placeholderProjectId); // so a retry builds the same choice
-                    await closeQuestion(supabase, reply.projectId, reply.state);
-                    appEvents.emit('option' in reply.reply ? 'question_option_chosen' : 'question_free_text', { userId, props: { source: channelFromRequest(req), question_ui: 'text', option_index: reply.reply.option, option_count: reply.state.options.length, count: reply.state.round } });
-                }
             } else {
                 placeholderError = phErr;
                 console.error(`[generate] Placeholder creation failed code=${phErr?.code || 'none'}`);
@@ -808,7 +802,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         }
 
         // Usage event: the build was accepted (rate limits passed and a project row, or the stream path, to carry it). Only the length bucket of the prompt is kept, never the text.
-        buildEvents.buildStarted({ projectId: placeholderProjectId, userId, source: channelFromRequest(req), prompt, kind: answered ? 'answer' : 'new' });
+        buildEvents.buildStarted({ projectId: placeholderProjectId, userId, source: channelFromRequest(req), prompt, kind: 'new' });
 
         // Set up SSE
         setupSSE(res);
@@ -821,9 +815,9 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         // Use async callback path — close SSE after queued event, app polls for result
         // Old app versions (stream:true) still get the SSE proxy path for compatibility
         const clientWantsStream = req.body.stream === true;
-        const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${placeholderProjectId}/build-complete${askThisBuild ? `?ui=${askUi}` : ''}`;
+        const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${placeholderProjectId}/build-complete${questionPushFlag(req, askThisBuild)}`;
         const workerBody = {
-            prompt: answered ? composePrompt(answered) : prompt.trim(),
+            prompt: prompt.trim(),
             userId,
             framework: framework || 'react',
             stream: clientWantsStream,
@@ -907,17 +901,14 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             label: 'generate',
             trace,
             onQuestion: async (parsed, res) => {
-                const saved = await recordQuestion(placeholderProjectId, parsed.question, { userId, ui: askUi, source: channelFromRequest(req) });
+                const saved = await recordQuestion(placeholderProjectId, parsed.question, { userId, source: channelFromRequest(req) });
                 if (userId && !heldDaily) recordUsage(userId, ACTION_TYPES.generation).catch(() => {});
                 if (!saved.state) {
                     if (placeholderProjectId) await markProjectFailed(supabase, placeholderProjectId, FAIL_CLASS.UNKNOWN, { phase: 'question', path: 'generate_stream' }).catch(() => {});
                     try { res.write(`data: ${JSON.stringify({ type: 'error', error: 'Server error. Please try again.' })}\n\n`); } catch {}
                     return;
                 }
-                const event = clientCanAsk(req)
-                    ? { type: 'question', projectId: placeholderProjectId, question: publicQuestion(saved.state) }
-                    : { type: 'error', error: textFallback(saved.state), projectId: placeholderProjectId };
-                try { res.write(`data: ${JSON.stringify(event)}\n\n`); } catch {}
+                try { res.write(`data: ${JSON.stringify({ type: 'question', projectId: placeholderProjectId, question: publicQuestion(saved.state) })}\n\n`); } catch {}
             },
             onResult: async (parsed, res) => {
                 buildEvents.buildReady(placeholderProjectId, { userId, source: sourceFromRequest(req) });
@@ -1295,7 +1286,7 @@ router.post('/:id/retry', watchBuild('retry'), async (req, res) => {
 
         // Dispatch to worker with callback URL — worker POSTs result back when done
         // This avoids Cloud Run killing the long-running SSE stream after response is sent
-        const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${id}/build-complete${askThisBuild ? `?ui=${clientCanAsk(req) ? 'native' : 'text'}` : ''}`;
+        const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${id}/build-complete${questionPushFlag(req, askThisBuild)}`;
         const workerBody = { prompt: retryPrompt, userId, framework: 'react', stream: false, projectId: id, callbackUrl, callbackSecret: WORKER_SECRET, ...(askThisBuild && { ask: true }) };
         console.log(`[retry] Dispatching to worker for ${id}`);
         fetchWorkerWithRetry(`${WORKER_URL}/generate`, {
@@ -1384,7 +1375,7 @@ router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
         const closed = () => res.status(409).json({ error: 'That question has already been answered.', code: 'question_closed' });
         if (project.status !== 'question') return closed();
         const state = await readQuestion(supabase, id);
-        if (!state || state.closedAt || (Number.isInteger(round) && round !== state.round)) return closed();
+        if (!state || (Number.isInteger(round) && round !== state.round)) return closed();
         if (picked && !state.options[option]) return res.status(400).json({ error: 'Unknown option.' });
 
         const pre = costGuard.precheckUser('generate', { req, userId: who.proved ? who.userId : null, internal: who.internal, established: who.established, hold: gate.hold });
@@ -1410,11 +1401,11 @@ router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
         const source = channelFromRequest(req);
         progressStart(id);
         buildEvents.buildStarted({ projectId: id, userId: who.userId, source, prompt, kind: 'answer' });
-        appEvents.emit(picked ? 'question_option_chosen' : 'question_free_text', { userId: who.userId, props: { source, question_ui: 'native', option_index: picked ? option : undefined, option_count: state.options.length, count: state.round } });
+        appEvents.emit(picked ? 'question_option_chosen' : 'question_free_text', { userId: who.userId, props: { source, option_index: picked ? option : undefined, option_count: state.options.length, count: state.round } });
         res.json({ success: true, projectId: id });
 
         const askThisBuild = mayAsk(req) && mayAskAgain(next);
-        const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${id}/build-complete${askThisBuild ? '?ui=native' : ''}`;
+        const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${id}/build-complete${questionPushFlag(req, askThisBuild)}`;
         const workerBody = {
             prompt, userId: who.userId, framework: 'react', stream: false, projectId: id, callbackUrl, callbackSecret: WORKER_SECRET,
             ...(askThisBuild && { ask: true }),
@@ -1452,10 +1443,10 @@ router.post('/:id/build-complete', async (req, res) => {
         if (!id) return res.status(400).json({ error: 'Missing id' });
 
         if (status === 'question') {
-            const saved = await recordQuestion(id, req.body.question, { userId: typeof userId === 'string' ? userId : undefined, ui: req.query.ui });
+            const saved = await recordQuestion(id, req.body.question, { userId: typeof userId === 'string' ? userId : undefined });
             if (saved.state) {
                 console.log(`[build-complete] Project ${id} is waiting for an answer`);
-                if (userId) sendPushToUser(userId, 'VibeBuild', saved.state.question, { kind: 'other' }).catch(() => {});
+                if (userId && req.query.notify === '1') sendPushToUser(userId, 'VibeBuild', saved.state.question, { kind: 'other' }).catch(() => {});
             } else if (!saved.stale) {
                 await markProjectFailed(supabase, id, FAIL_CLASS.UNKNOWN, { phase: 'question', path: 'callback' });
             }
@@ -1970,10 +1961,13 @@ router.get('/my', async (req, res) => {
         const parsedLimit = Math.min(parseInt(limit) || 50, 100);
         const parsedOffset = parseInt(offset) || 0;
 
-        const { data, error, count } = await supabase
+        let query = supabase
             .from('projects')
             .select('id, title, description, creator_id, creator_name, project_type, view_count, play_count, fork_count, like_count, created_at, updated_at, is_public, published_url, preview_url, thumbnail_url, github_repo, status, initial_prompt, creation_method', { count: 'exact' })
-            .eq('creator_id', userId)
+            .eq('creator_id', userId);
+        // a project waiting for an answer has no app yet: a client that cannot show the question does not list it
+        if (!clientCanAsk(req)) query = query.or('status.is.null,status.neq.question');
+        const { data, error, count } = await query
             .order('updated_at', { ascending: false })
             .range(parsedOffset, parsedOffset + parsedLimit - 1);
 
@@ -1982,8 +1976,7 @@ router.get('/my', async (req, res) => {
         const origin = apiOrigin(req);
         res.json({
             success: true,
-            // a project waiting for an answer reads as a stopped build to a client that cannot show the question
-            projects: (data || []).map((p) => withHttpsThumbnail(p.status === 'question' && !clientCanAsk(req) ? { ...p, status: 'failed' } : p, origin)),
+            projects: (data || []).map((p) => withHttpsThumbnail(p, origin)),
             totalCount: count || 0,
             hasMore: (parsedOffset + parsedLimit) < (count || 0)
         });

@@ -49,7 +49,7 @@ export const EVENTS = Object.freeze([
     'tweak_submitted',
     // "Ask, then build" (lib/askFlow.js). question_shown: a new build came back as a question instead of an app. Then one of: an option was
     // chosen (props.option_index), the person typed their own answer, or it was left unanswered for a day. The build that follows an answer
-    // is build_started / build_ready / build_failed with build_kind 'answer'. props.question_ui: native (question screen) or text (old app).
+    // is build_started / build_ready / build_failed with build_kind 'answer'.
     'question_shown',
     'question_option_chosen',
     'question_free_text',
@@ -123,7 +123,6 @@ const PROP_VALIDATORS = Object.freeze({
     via: oneOf(NEXT_STEP_VIA),
     category: oneOf(NEXT_STEP_CATEGORIES),
     slot: intIn(0, 9), // which of the suggested tweaks (0 to 2 today)
-    question_ui: oneOf(['native', 'text']),
     option_count: intIn(2, 4),
     option_index: intIn(0, 3),
     app_version: (v) => (typeof v === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v) ? v : undefined),

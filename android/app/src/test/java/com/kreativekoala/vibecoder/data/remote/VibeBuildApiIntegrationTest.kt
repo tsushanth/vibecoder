@@ -141,7 +141,7 @@ class VibeBuildApiIntegrationTest {
         server.enqueue(json("""{"success":true,"totalCount":5,"hasMore":true,"projects":[{"id":"1","title":"t"}]}"""))
         val r = api.getMyProjects("u1", limit = 10, offset = 20)
         val req = server.takeRequest()
-        assertEquals("/api/projects/my?userId=u1&limit=10&offset=20", req.path)
+        assertEquals("/api/projects/my?userId=u1&limit=10&offset=20&ask=1", req.path)
         assertEquals(5, r.totalCount)
         assertTrue(r.hasMore)
         assertEquals(1, r.projects.size)
@@ -150,7 +150,7 @@ class VibeBuildApiIntegrationTest {
     @Test fun myProjects_defaults_limit50_offset0() = runBlocking {
         server.enqueue(json("""{"success":true,"projects":[]}"""))
         api.getMyProjects("u1")
-        assertEquals("/api/projects/my?userId=u1&limit=50&offset=0", server.takeRequest().path)
+        assertEquals("/api/projects/my?userId=u1&limit=50&offset=0&ask=1", server.takeRequest().path)
     }
 
     private fun page(n: Int, hasMore: Boolean, total: Int): MockResponse {
@@ -166,8 +166,8 @@ class VibeBuildApiIntegrationTest {
         assertEquals(230, repo.countMyProjects("u1"))
         assertEquals(3, server.requestCount)
         server.takeRequest()
-        assertEquals("/api/projects/my?userId=u1&limit=100&offset=100", server.takeRequest().path)
-        assertEquals("/api/projects/my?userId=u1&limit=100&offset=200", server.takeRequest().path)
+        assertEquals("/api/projects/my?userId=u1&limit=100&offset=100&ask=1", server.takeRequest().path)
+        assertEquals("/api/projects/my?userId=u1&limit=100&offset=200&ask=1", server.takeRequest().path)
     }
 
     @Test fun countMyProjects_empty_page_stops_even_if_hasMore() = runBlocking {

@@ -5,6 +5,7 @@ import express from 'express';
 import { listen } from '../helpers/http.mjs';
 import { stubSupabase } from '../helpers/supabaseStub.mjs';
 process.env.APP_EVENTS_TEST = '1';
+process.env.COST_UNPROVED_GENERATE_PER_HOUR = '500'; process.env.COST_GUARD_MODE = 'off'; // many builds from one test address; the windows are covered in cost-guard.test.mjs
 const { supabase } = await import('../../config/database.js');
 const { _deps } = await import('../../lib/buildFailure.js');
 const { createAskSweep } = await import('../../lib/askFlow.js');
@@ -18,6 +19,7 @@ const matches = (row, filters) => filters.every(([op, col, val]) => {
     if (op === 'is') return (valueOf(row, col) ?? null) === val;
     if (op === 'lt') return String(valueOf(row, col)) < String(val);
     if (op === 'gte') return String(valueOf(row, col)) >= String(val);
+    if (op === 'or') return col === 'status.is.null,status.neq.question' && row.status !== 'question';
     return true;
 });
 stubSupabase(supabase, (q) => {
@@ -58,7 +60,7 @@ const until = async (fn) => { for (let i = 0; i < 100 && !fn(); i++) await new P
 const settle = () => new Promise((r) => setTimeout(r, 60));
 let users = 0; const newUser = () => `ask-user-${++users}-abcdef`;
 const REQUEST = 'an app that turns on the lights in my house';
-const QUESTION = { question: 'I cannot reach devices in your house. What would help?', options: [{ label: 'Checklist', result: 'A list you tick by hand; it controls nothing.' }, { label: 'Pretend panel', result: 'A practice panel with made-up lights.' }], replyHint: 'Add the number to your request and send it again.' };
+const QUESTION = { question: 'I cannot reach devices in your house. What would help?', options: [{ label: 'Checklist', result: 'A list you tick by hand; it controls nothing.' }, { label: 'Pretend panel', result: 'A practice panel with made-up lights.' }] };
 const ANDROID_NEW = { headers: { 'x-platform': 'android' }, caps: { capabilities: ['ask'] } };
 const ANDROID_OLD = { headers: { 'x-platform': 'android' }, caps: {} };
 
@@ -85,13 +87,19 @@ test('flag off: the worker is never asked to ask and nothing about the request c
     assert.equal(new URL(g.body.callbackUrl).search, '');
 });
 
-test('who may be asked: capable clients, the Android app and the website; not iOS, SMS or scripts', async () => {
+test('only a client that says it can show a question is asked; every other client builds exactly as with the feature off', async () => {
+    const others = [[ANDROID_OLD, {}], [{ headers: { 'x-platform': 'web' }, caps: {} }, {}], [{ headers: { 'x-platform': 'web' }, caps: {} }, { stream: true }], [{ headers: { 'x-platform': 'ios' }, caps: {} }, {}], [{ headers: {}, caps: {} }, { source: 'sms' }], [{ headers: {}, caps: {} }, {}]];
+    const shape = ({ body }) => ({ ...body, userId: 'U', projectId: 'P', ...(body.callbackUrl && { callbackUrl: body.callbackUrl.replace(body.projectId, 'P') }) });
+    for (const [client, extra] of others) {
+        const on = await generate(newUser(), client, REQUEST, extra);
+        delete process.env.ASK_THEN_BUILD_ENABLED;
+        const off = await generate(newUser(), client, REQUEST, extra);
+        process.env.ASK_THEN_BUILD_ENABLED = 'true';
+        assert.equal('ask' in on.body, false, JSON.stringify([client, extra]));
+        assert.deepEqual(shape(on), shape(off));
+    }
     assert.equal((await generate(newUser(), ANDROID_NEW)).body.ask, true);
-    assert.equal((await generate(newUser(), ANDROID_OLD)).body.ask, true);
-    assert.equal((await generate(newUser(), { headers: { 'x-platform': 'web' }, caps: {} })).body.ask, true);
-    assert.equal((await generate(newUser(), { headers: { 'x-platform': 'ios' }, caps: {} })).body.ask, undefined);
-    assert.equal((await generate(newUser(), { headers: {}, caps: {} }, REQUEST, { source: 'sms' })).body.ask, undefined);
-    assert.equal((await generate(newUser(), { headers: {}, caps: {} })).body.ask, undefined);
+    assert.equal((await generate(newUser(), { headers: { 'x-platform': 'web' }, caps: { capabilities: ['ask'] } })).body.ask, true);
     assert.equal((await generate(newUser(), { headers: {}, caps: { capabilities: ['ask'] } }, REQUEST, { source: 'telegram' })).body.ask, true);
 });
 
@@ -102,37 +110,24 @@ test('a question is stored, counted, and shown to a client that can show it', as
     assert.equal(p.status, 'question'); assert.equal(p.question.round, 1);
     assert.deepEqual(p.question.options, QUESTION.options); assert.equal(p.question.question, QUESTION.question);
     const [shown] = named('question_shown');
-    assert.equal(shown.props.question_ui, 'native'); assert.equal(shown.props.option_count, 2); assert.equal(shown.props.source, 'android');
+    assert.equal(shown.props.option_count, 2); assert.equal(shown.props.source, 'android');
     assert.equal(named('build_failed').length, 0); assert.equal(named('build_ready').length, 0);
     assert.ok(!JSON.stringify(events).includes('lights'), 'no request or question text in events');
 });
 
-test('an installed app that cannot show it sees a stopped build whose message is the question', async () => {
-    const { id, userId } = await asked(newUser(), ANDROID_OLD);
-    const p = await get(`/api/projects/${id}/progress`);
-    assert.equal(p.status, 'failed'); assert.equal(p.question, undefined);
-    assert.equal(p.error, `${QUESTION.question}\n\n1. Checklist: A list you tick by hand; it controls nothing.\n2. Pretend panel: A practice panel with made-up lights.\n\n${QUESTION.replyHint}`);
-    assert.equal((await get(`/api/projects/my?userId=${userId}`)).projects[0].status, 'failed');
+test('an older client on the same account never sees the question: not listed, and no question text if it looks it up', async () => {
+    const { id, userId } = await asked();
+    assert.deepEqual((await get(`/api/projects/my?userId=${userId}`)).projects, []);
     assert.equal((await get(`/api/projects/my?userId=${userId}&ask=1`)).projects[0].status, 'question');
-    assert.equal(named('question_shown')[0].props.question_ui, 'text');
+    const p = await get(`/api/projects/${id}/progress`);
+    assert.equal(p.status, 'failed'); assert.equal(p.question, undefined); assert.equal(p.error, 'Build failed. Please retry.');
+    assert.ok(!JSON.stringify(p).includes('Checklist'));
 });
 
-test('that app answers by adding the option number to its request: that option is built, and nothing more is asked', async () => {
-    const { userId, id } = await asked(newUser(), ANDROID_OLD);
-    const g = await generate(userId, ANDROID_OLD, `${REQUEST}\n2`); await settle();
-    assert.equal(g.body.ask, undefined);
-    assert.match(g.body.prompt, /^an app that turns on the lights in my house\n\nBefore building/);
-    assert.match(g.body.prompt, /The person chose: Pretend panel \(A practice panel with made-up lights\.\)/);
-    assert.ok(rows.get(id).build_question.closedAt);
-    assert.equal(rows.get(g.projectId).build_question.answers.length, 1);
-    assert.equal(named('question_option_chosen')[0].props.option_index, 1);
-    assert.equal(named('build_started').at(-1).props.build_kind, 'answer');
-});
-
-test('a different request from the same person is not taken for an answer', async () => {
-    const { userId, id } = await asked(newUser(), ANDROID_OLD);
-    const g = await generate(userId, ANDROID_OLD, 'a snake game'); await settle();
-    assert.equal(g.body.prompt, 'a snake game'); assert.equal(g.body.ask, true); assert.equal(rows.get(id).build_question.closedAt, undefined);
+test('a "question waiting" push is asked for only when the question came from the Android app', async () => {
+    for (const [client, extra, query] of [[ANDROID_NEW, {}, '?notify=1'], [{ headers: { 'x-platform': 'web' }, caps: { capabilities: ['ask'] } }, {}, ''], [{ headers: {}, caps: { capabilities: ['ask'] } }, { source: 'telegram' }, '']]) {
+        assert.equal(new URL((await generate(newUser(), client, REQUEST, extra)).body.callbackUrl).search, query);
+    }
 });
 
 test('answering with an option builds it in the same project; only one answer wins; the result is counted', async () => {
@@ -207,17 +202,14 @@ test('an unusable question, or no column to keep it in, fails the build instead 
     assert.equal(rows.get(b.projectId).status, 'failed'); assert.equal(named('question_shown').length, 0);
 });
 
-test('stream path (the website): a capable client gets the question event, an old tab gets the text', async () => {
+test('stream path (the website): a capable client gets the question event and nothing is reported failed', async () => {
     worker = () => new Response(`data: ${JSON.stringify({ type: 'question', question: QUESTION })}\n\n`, { status: 200 });
-    for (const caps of [{ capabilities: ['ask'] }, {}]) {
-        const g = await generate(newUser(), { headers: { 'x-platform': 'web' }, caps }, REQUEST, { stream: true });
-        const last = g.lines.at(-1);
-        if (caps.capabilities) { assert.equal(last.type, 'question'); assert.equal(last.projectId, g.projectId); assert.equal(last.question.options.length, 2); }
-        else { assert.equal(last.type, 'error'); assert.match(last.error, /1\. Checklist/); }
-        await settle();
-        assert.equal(rows.get(g.projectId).status, 'question');
-    }
-    assert.equal(named('build_failed').length, 0); assert.equal(named('question_shown').length, 2);
+    const g = await generate(newUser(), { headers: { 'x-platform': 'web' }, caps: { capabilities: ['ask'] } }, REQUEST, { stream: true });
+    const last = g.lines.at(-1);
+    assert.equal(last.type, 'question'); assert.equal(last.projectId, g.projectId); assert.equal(last.question.options.length, 2);
+    await settle();
+    assert.equal(rows.get(g.projectId).status, 'question');
+    assert.equal(named('build_failed').length, 0); assert.equal(named('question_shown').length, 1);
 });
 
 test('a question left unanswered for a day is counted as abandoned once', async () => {

@@ -97,14 +97,14 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
     }
 
     /** The build came back as a question instead of an app: question_shown, with the time it took to ask. */
-    async function buildAsked(projectId, { userId, source, ui, optionCount, round } = {}) {
+    async function buildAsked(projectId, { userId, source, optionCount, round } = {}) {
         try {
             const t = now();
             let s = starts.get(projectId);
             if (s) starts.delete(projectId); else s = (await owners([projectId])).get(projectId) || {};
             emit('question_shown', { userId: s.userId || userId || null, props: {
                 duration_ms: Number.isFinite(s.at) ? t - s.at : undefined, build_kind: s.kind, source: s.source || source,
-                question_ui: ui, option_count: optionCount, count: round,
+                option_count: optionCount, count: round,
             } });
         } catch { /* ignore */ }
     }
