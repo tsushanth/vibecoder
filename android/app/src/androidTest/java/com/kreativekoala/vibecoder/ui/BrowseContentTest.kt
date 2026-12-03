@@ -46,7 +46,8 @@ class BrowseContentTest {
 
     @Test fun all_chips_render_with_ALL_selected() {
         show(BrowseUiState(projects = projects))
-        ProjectCategory.entries.forEach { rule.onNodeWithText(it.label).assertIsDisplayed() }
+        val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        ProjectCategory.entries.forEach { rule.onNodeWithText(context.getString(it.labelRes)).assertIsDisplayed() }
         rule.onNodeWithText("All").assertIsSelected()
         rule.onNodeWithText("Games").assertIsNotSelected()
     }

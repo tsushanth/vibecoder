@@ -1,5 +1,37 @@
 # Deployed releases (Play)
 
+## Backend v86 2026-12-03: leftover reference pictures are left out of copies others receive (PR #214, main 15ce08e)
+- Fly `vibecoder-api` v86, image deployment-01M8YKZZSRDPWY9K8NDX6QFBXV: `flyctl deploy --remote-only` from a clean detached worktree of origin/main 15ce08e (backend tree 47c0ab23, equal to origin/main). Before it: the files running on v85 were hash-compared with 7106d08 (105 files, 0 differing) and the only backend change since is #214. No `building` row and no recent build in the log. Backend tests 1094/1094. No migration, secret or flag change.
+- What: a stored `reference.png` is left out of the project read for anyone but the creator (verified token; never for a remix), of remixes, APK exports and GitHub exports, unless the app's own files use that name as an address. Stored bundles are not changed.
+- Verified after deploy: health and deep health; three listed projects that hold the file, read without a token, return bundles without it that unzip cleanly; the two changed files on the machine hash-equal to main.
+- Not verified live: the creator's own read with a token, a remix, an APK export (covered by route tests).
+- Rollback: `flyctl releases rollback 85 -a vibecoder-api` (hands the pictures out again; 85 keeps the ask-then-build API and the preview fix).
+
+## Deploy server v16 2026-12-03: leftover reference pictures are no longer served (PR #212, main ac8843b)
+- Fly `vibecoder-deploy` v16, image deployment-01M8YKNNE0KFMHQ9MS4JE75HFY: `flyctl deploy --remote-only` from a clean detached worktree of origin/main ac8843b (deploy-server tree f148b87a, equal to origin/main). Before it: the files running on v15 were hash-compared with main (10 files, all equal) and the only change in `deploy-server/` since v15's source is #212. No migration, secret or flag change.
+- Why: the builder had left creators' reference pictures in app files as `reference.png`, so published and preview sites served them.
+- What: any request that could reach a `reference.png` (any folder, letter case or encoding; subdomains, custom domains, `/p/`) answers 404 unless the site's own pages, styles or scripts use that name as an address. Nothing stored was changed or deleted.
+- Verified after deploy: HEAD requests only, on 5 affected sites, subdomain and `/p/` address: 200 image/png before, 404 after; seven other spellings 404 on one of them; its page 200; `server.js` and `referencePhoto.js` on the machine hash-equal to main. Check on the machine reading text files only: 43 sites hold the file, 42 blocked, 1 still serves it because its files use it.
+- Not verified: a custom domain live (covered by route tests). Browsers or proxies may keep an earlier copy for up to an hour.
+- Rollback: `flyctl releases rollback 15 -a vibecoder-deploy` (serves the pictures again).
+- Not done: the stored pictures themselves (owner decision). The builder that creates them is fixed on main (#201) but the build server is not patched by this release.
+
+## Android 2.7.7 (83) 2026-12-03: internal testing only, queued behind 2.7.6 (82)
+- Source: origin/main `192cbac` (#209, version bump on top of 7106d08 = #205). Release tag `play/2.7.7-83` is not created yet; the release-approvals engine creates it when it takes the build to production. AAB sha256 `e74d188a5bfbdb97ccbe7a95b9abde7be0b25069858e3b2daa5afad06bb9325f`, built from exactly that commit in a clean detached worktree (`testDebugUnitTest lintDebug bundleRelease`, no minify), `jarsigner -verify` ok, uploaded with the Play edit API.
+- Checks: `testDebugUnitTest` 281 tests, 0 failures; `lintDebug` passes.
+- Play read back after commit: internal 2.7.7 (83) `completed`; production unchanged: 2.7.6 (82) `inProgress` userFraction 0.2, 2.7.5 (81) `completed`; beta and alpha still 81. Nothing was halted or raised.
+- Contents compared with 2.7.6: #205 only (the app says it can show a question before building, shows the options plus "Something else", and builds the answer; 2 new strings in all 29 locale folders). With the server switch off the app behaves as 2.7.6.
+- NOT verified: any device or emulator run, the Play-signed build, the question screen against a live server.
+- Rollback: internal only, nothing to roll back for users.
+
+## Backend v85 2026-12-03: "ask, then build" code, switch OFF (PR #205, main 7106d08)
+- Fly `vibecoder-api` v85, image deployment-01M8YHYWXFJ937Y4ZAS9G982WD: `flyctl deploy --remote-only` from a clean detached worktree of origin/main 7106d08. Parity: 130 source, JSON and SQL files outside `test/` hash-compared between the machine and that tree, 0 differing, none missing on either side. Quiet moment checked first (activeBuildCount 0, no `building` row in 30 minutes, none created in 3).
+- Migration `20261203000000_projects_build_question.sql` applied by the owner before the deploy (column read back: jsonb, nullable).
+- `ASK_THEN_BUILD_ENABLED` is NOT set, so behaviour is as v84. The build server worker is NOT patched yet: SSH to it timed out from the office network on 12-03 from about 10:17 PT (it answered from outside). Do not set the switch before the worker is patched and `/health` shows `"askSupported":true`.
+- Cloud Build `vibecoder-api-deploy` ran on the merge and failed, as on earlier backend merges (its Cloud Run service has no ready revision); `vibebuild-web-deploy` did not run. Website part: PR #208, not merged.
+- Verified after deploy: release v85, `/api/health` and `/api/health/deep` ready.
+- Rollback: `flyctl releases rollback 84 -a vibecoder-api`. After the switch has ever been on, first run `update projects set status='failed' where status='question';` (older code reads that status as ready).
+
 ## Backend v84 2026-12-03: preview of a saved project works again (PR #203, main 6cc9e91)
 - Fly `vibecoder-api` v84, image deployment-01M8YFT31BAS0Q7WC3NG18FMAP: `flyctl deploy --remote-only` from a clean detached worktree of origin/main 6cc9e91 (backend tree 9bcf15e9, equal to origin/main). Before it: the files running on v83 were hash-compared with 3e2a223 (102 source files compared, 0 differing) and the only backend change between 3e2a223 and 6cc9e91 is #203. Quiet moment checked first (no `building` row in 15 minutes, none created in 2 minutes, worker `activeGenerations` 0). Backend tests 1064/1064. No migration, secret or flag change.
 - What: Android "Preview & Tweak App" on a saved project answered HTTP 400 since `preview-` names were reserved (#12). The publish route now takes exactly the project's own `preview-<first 12 of the id>` name, only with a verified token for the owner (Android 2.6.0 and later send it), as a preview: no deployment record, published address or publish event; an existing `prev-<id8>` site is reused.

@@ -34,7 +34,7 @@ class BuildChatThreadTest {
                     onConfirmPlan = { calls += "confirm" }, onEditPrompt = { calls += "edit" },
                     onCancel = { calls += "cancel" }, onOpenPreview = { calls += "preview" },
                     onPublish = { calls += "publish" }, onNewApp = { calls += "new" },
-                    onTweak = { calls += "tweak:$it" }, onUpgrade = { calls += "upgrade" }
+                    onTweak = { text, _ -> calls += "tweak:$text" }, onPublishOneTap = { calls += "publish-one-tap" }, onUpgrade = { calls += "upgrade" }
                 )
             }
         }

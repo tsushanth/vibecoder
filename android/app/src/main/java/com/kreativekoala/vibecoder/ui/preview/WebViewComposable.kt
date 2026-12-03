@@ -2,6 +2,9 @@ package com.kreativekoala.vibecoder.ui.preview
 
 import android.annotation.SuppressLint
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
@@ -12,58 +15,77 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.webkit.WebViewAssetLoader
 import java.io.File
 
+/**
+ * A project's files, shown on an https origin of their own that only this view answers (nothing leaves the device for it).
+ * The files may be somebody else's code, so the view has no access to local files or content providers: never load them from
+ * file://. [origin] keeps one app's web storage apart from another's: pass the project id for an app the person did not write.
+ */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun WebViewComposable(
     bundleDir: File,
     modifier: Modifier = Modifier,
-    reloadTrigger: Int = 0
+    reloadTrigger: Int = 0,
+    origin: String = PreviewOrigin.OWN
 ) {
     // key on bundleDir path so the WebView is recreated when the bundle changes (e.g. after tweak)
     key(bundleDir.absolutePath) {
+        val host = PreviewOrigin.host(origin)
+        val address = "https://$host/index.html"
         AndroidView(
             factory = { context ->
+                val files = WebViewAssetLoader.Builder()
+                    .setDomain(host)
+                    .addPathHandler("/", WebViewAssetLoader.InternalStoragePathHandler(context, bundleDir))
+                    .build()
                 WebView(context).apply {
                     settings.apply {
                         javaScriptEnabled = true
                         domStorageEnabled = true
-                        allowFileAccess = true
-                        @Suppress("DEPRECATION")
-                        allowFileAccessFromFileURLs = true
-                        @Suppress("DEPRECATION")
-                        allowUniversalAccessFromFileURLs = true
+                        keepOutOfTheApp()
                         loadWithOverviewMode = true
                         useWideViewPort = true
                         setSupportZoom(true)
                         builtInZoomControls = true
                         displayZoomControls = false
+                        // the files are on the device and change under the same address after a tweak
+                        cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
                     }
 
-                    webViewClient = WebViewClient()
+                    webViewClient = object : WebViewClient() {
+                        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                            files.shouldInterceptRequest(request.url)
+                    }
                     webChromeClient = WebChromeClient()
 
                     setBackgroundColor(android.graphics.Color.BLACK)
 
-                    val indexFile = File(bundleDir, "index.html")
-                    if (indexFile.exists()) {
-                        loadUrl("file://${indexFile.absolutePath}")
+                    if (File(bundleDir, "index.html").exists()) {
+                        loadUrl(address)
                     }
                 }
             },
             update = { webView ->
                 // Reload when trigger changes (manual reload button)
-                if (reloadTrigger > 0) {
-                    val indexFile = File(bundleDir, "index.html")
-                    if (indexFile.exists()) {
-                        webView.loadUrl("file://${indexFile.absolutePath}")
-                    }
+                if (reloadTrigger > 0 && File(bundleDir, "index.html").exists()) {
+                    webView.loadUrl(address)
                 }
             },
             modifier = modifier
         )
     }
+}
+
+/** What every view that runs a previewed app is denied: the device's files and this app's content providers. */
+@Suppress("DEPRECATION")
+private fun WebSettings.keepOutOfTheApp() {
+    allowFileAccess = false
+    allowContentAccess = false
+    allowFileAccessFromFileURLs = false
+    allowUniversalAccessFromFileURLs = false
 }
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -81,6 +103,7 @@ fun UrlWebViewComposable(
                     settings.apply {
                         javaScriptEnabled = true
                         domStorageEnabled = true
+                        keepOutOfTheApp() // the default differs by Android version
                         loadWithOverviewMode = true
                         useWideViewPort = true
                         setSupportZoom(true)
