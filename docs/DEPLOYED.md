@@ -1,5 +1,11 @@
 # Deployed releases (Play)
 
+## Backend v90 and deploy server v17 2026-12-03: repository, environment and key files are not served or copied (PR #220, main 09d2831)
+- Fly `vibecoder-deploy` v16 -> v17, image deployment-01M8YQHM3HEQA9MDNVY8M9J9GT (deploy-server tree 10b427af); `vibecoder-api` v89 -> v90, image deployment-01M8YQRTVQB0M9R50C25AX46PD (backend tree 5518fdcb). Both trees equal origin/main; 127 API source files and the four changed or related deploy-server files hash-equal on the machines. v17 was released from the commit that #220 squash-merged right after. Quiet moment checked before each. Backend tests 1118/1118, deploy server 36/36. No migration, secret or flag change. #216 and the reference.png block are unchanged.
+- What: any path in a dot folder or to a dot file (`.well-known` excepted), or to a key or credential file name, in any case or encoding, answers 404 on sites; new deploys leave such files out; the API leaves them out of the project read, file listing, remix, APK export, GitHub export and rename reply. Stored data is not changed.
+- Verified after deploy: HEAD requests on the affected sites answer 404 for those paths and 200 for their pages; the deployed API filter run over every stored bundle leaves no such file in any output.
+- Rollback: not to `vibecoder-deploy` v16 or `vibecoder-api` v89 or earlier without a replacement for this filter.
+
 ## Android 2.7.8 (84) 2026-12-03: internal testing only, queued behind 2.7.7 (83)
 - Source: origin/main `eb2fc29` (#218, version bump on top of #217 and #207). Release tag `play/2.7.8-84` is not created yet; the release-approvals engine creates it when it takes the build to production. AAB sha256 `15c543a79b5e6c9f1016a16a3fa6557ab627920723757ee86cac31145015b975`, built from exactly that commit in a clean detached worktree (no minify), `jarsigner -verify` ok, uploaded with the Play edit API.
 - Checks: `testDebugUnitTest` 299 tests, 0 failures; `lintDebug` passes; `PreviewIsolationTest` 2 of 2 on an API 34 emulator with the network off (built from the same app sources); the release APK of this commit installs and opens to the landing screen on that emulator with no crash.
