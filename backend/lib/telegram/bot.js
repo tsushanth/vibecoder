@@ -10,6 +10,7 @@ import { createWindowLimiter } from '../rateWindow.js';
 import { promptLengthBucket } from '../appEvents.js';
 import { escapeHtml, cleanText, truncate, clampMessage, t, tPlain, progressBar, languageFromCode } from './format.js';
 import { STRINGS, LANGUAGES, NATIVE_NAMES } from './strings.js';
+import { isNotAnAppDescription } from './notAnApp.js';
 
 export const PHASES = Object.freeze(['generate', 'validate', 'fix', 'polish', 'verify', 'package']);
 const PHASE_KEY = { generate: 'generate', validate: 'validate', fix: 'fix', polish: 'polish', verify: 'verify', package: 'pkg' };
@@ -188,6 +189,8 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
         if (cmd) return runCommand(chat, m, cmd, isNew);
         if (!text) { ev('unsupported_message', chat); await send(m.chat.id, t(chat.language, 'textOnly')); return; }
         if (HEX_CODE.test(text)) return doLink(chat, m.from, text);
+        // "delete", "ok", "hello" and the like: show what the bot can do instead of building an app named after the word.
+        if (isNotAnAppDescription(text)) { ev('help', chat, { props: { command: 'text' } }); return send(m.chat.id, t(chat.language, 'help')); }
         return startBuild(chat, m.from, text, 'text');
     }
 

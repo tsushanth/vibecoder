@@ -27,7 +27,8 @@ Files: `backend/lib/telegram/{bot,api,format,metrics,pipeline,strings}.js`, `bac
 | Message | Behaviour |
 |---|---|
 | `/start [payload]` | Greeting and how it works, three localized idea buttons. The first payload (`app`, `app_card`, `app_build`, `app_settings`, `web`, `web_home`, `web_connect`) is stored for install attribution. `/start link_ABC123` links the account. |
-| any text | Treated as the app description: the bot confirms, queues a build, edits its status message through the phases (generate, validate, fix, polish, verify, package) with a progress bar, then sends the live preview link plus an "Open in VibeBuild" button. |
+| a bare management word, greeting or yes/no ("delete", "삭제", "cancel", "ok", "hello", ...; list in `lib/telegram/notAnApp.js`), or only emoji/punctuation | Not built: the bot answers with the help text. Counted as event `help` with `command: text`. |
+| any other text | Treated as the app description: the bot confirms, queues a build, edits its status message through the phases (generate, validate, fix, polish, verify, package) with a progress bar, then sends the live preview link plus an "Open in VibeBuild" button. |
 | `/apps` | The chat's last 5 projects (links for the ready ones). |
 | `/language` | 27-button language picker; the choice is saved and wins over Telegram's `language_code`. |
 | `/link` | Button to `vibebuild.cc/connect?tg_id=<id>&src=tg`: sign in, tap "Open Telegram to finish". Or send the 6-character code (alone, or `/link CODE`). Earlier anonymous builds from the chat move to the account. |
