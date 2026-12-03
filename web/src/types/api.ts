@@ -95,6 +95,13 @@ export interface ProjectDetail {
   initialPrompt: string | null;
 }
 
+/** The addresses a project is served from (GET /api/projects/:id/preview-url). */
+export interface ProjectSiteResponse {
+  success: boolean;
+  previewUrl: string | null;
+  publishedUrl: string | null;
+}
+
 export interface ProjectDetailResponse {
   success: boolean;
   project: ProjectDetail;

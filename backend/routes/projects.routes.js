@@ -2232,6 +2232,26 @@ router.get('/:id', async (req, res) => {
 });
 
 // ============================================
+// GET /api/projects/:id/preview-url
+// Where the project is served from (both addresses are public). The web builder asks after a build, while the preview site is
+// being deployed, so unlike GET /:id it reads two columns and counts no play.
+// ============================================
+router.get('/:id/preview-url', async (req, res) => {
+    try {
+        const readGate = costGuard.precheckIp('read', { req });
+        if (!readGate.ok) return sendRefusal(res, readGate, { refuse });
+        if (!UUID_ID.test(req.params.id)) return res.status(404).json({ error: 'Project not found' });
+        const { data, error } = await supabase.from('projects').select('preview_url, published_url').eq('id', req.params.id).single();
+        if (error?.code === 'PGRST116') return res.status(404).json({ error: 'Project not found' });
+        if (error) throw error;
+        res.json({ success: true, previewUrl: data?.preview_url || null, publishedUrl: data?.published_url || null });
+    } catch (error) {
+        console.error('[preview-url] Error:', error.message);
+        res.status(500).json({ error: 'Failed to fetch the preview address' });
+    }
+});
+
+// ============================================
 // GET /api/projects/:id/files
 // Parse the bundle into a file list (without full content for listing)
 // Returns file names, sizes, and types extracted from the base64 zip bundle
