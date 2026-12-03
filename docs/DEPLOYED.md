@@ -1,5 +1,12 @@
 # Deployed releases (Play)
 
+## Backend v86 2026-12-03: leftover reference pictures are left out of copies others receive (PR #214, main 15ce08e)
+- Fly `vibecoder-api` v86, image deployment-01M8YKZZSRDPWY9K8NDX6QFBXV: `flyctl deploy --remote-only` from a clean detached worktree of origin/main 15ce08e (backend tree 47c0ab23, equal to origin/main). Before it: the files running on v85 were hash-compared with 7106d08 (105 files, 0 differing) and the only backend change since is #214. No `building` row and no recent build in the log. Backend tests 1094/1094. No migration, secret or flag change.
+- What: a stored `reference.png` is left out of the project read for anyone but the creator (verified token; never for a remix), of remixes, APK exports and GitHub exports, unless the app's own files use that name as an address. Stored bundles are not changed.
+- Verified after deploy: health and deep health; three listed projects that hold the file, read without a token, return bundles without it that unzip cleanly; the two changed files on the machine hash-equal to main.
+- Not verified live: the creator's own read with a token, a remix, an APK export (covered by route tests).
+- Rollback: `flyctl releases rollback 85 -a vibecoder-api` (hands the pictures out again; 85 keeps the ask-then-build API and the preview fix).
+
 ## Deploy server v16 2026-12-03: leftover reference pictures are no longer served (PR #212, main ac8843b)
 - Fly `vibecoder-deploy` v16, image deployment-01M8YKNNE0KFMHQ9MS4JE75HFY: `flyctl deploy --remote-only` from a clean detached worktree of origin/main ac8843b (deploy-server tree f148b87a, equal to origin/main). Before it: the files running on v15 were hash-compared with main (10 files, all equal) and the only change in `deploy-server/` since v15's source is #212. No migration, secret or flag change.
 - Why: the builder had left creators' reference pictures in app files as `reference.png`, so published and preview sites served them.
