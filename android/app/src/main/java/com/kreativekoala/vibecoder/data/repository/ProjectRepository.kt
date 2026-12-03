@@ -171,10 +171,15 @@ class ProjectRepository @Inject constructor(
             via = via
         )
         val jsonBody = gson.toJson(request)
-        return sseStreamReader.stream(
-            url = "${Constants.BASE_URL}api/projects/$projectId/tweak",
-            jsonBody = jsonBody,
-            authToken = getAccessToken()
+        return TweakRecovery.recovering(
+            tweak = sseStreamReader.stream(
+                url = "${Constants.BASE_URL}api/projects/$projectId/tweak",
+                jsonBody = jsonBody,
+                authToken = getAccessToken(),
+                requireResult = true
+            ),
+            versions = { api.getVersions(projectId).let { if (it.unavailable) null else it.versions } },
+            bundle = { api.getProject(projectId).project?.bundle }
         )
     }
 

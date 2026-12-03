@@ -159,6 +159,8 @@ fun ProjectDetailScreen(
             onDeployDismiss = { viewModel.dismissDeployDialog() },
             onTweak = { desc, via -> viewModel.tweakProject(desc, via) },
             initialTweak = uiState.pendingTweak,
+            draftTweak = uiState.tweakDraft,
+            onDraftDropped = { viewModel.dropTweakDraft() },
             isTweaking = uiState.isTweaking,
             tweakPhase = uiState.tweakPhase,
             onFeedback = { rating -> viewModel.sendFeedback(rating) },

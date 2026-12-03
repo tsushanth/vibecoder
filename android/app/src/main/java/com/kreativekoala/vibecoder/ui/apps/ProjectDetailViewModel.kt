@@ -1,5 +1,6 @@
 package com.kreativekoala.vibecoder.ui.apps
 
+import com.kreativekoala.vibecoder.data.local.UnsentTweak
 import com.kreativekoala.vibecoder.R
 import com.kreativekoala.vibecoder.util.appString
 import android.content.Context
@@ -55,7 +56,9 @@ data class ProjectDetailUiState(
     val visits: AppVisits? = null,
     val countingSince: String? = null,
     /** A suggested tweak to open the preview with (the next-step ideas); cleared when the preview closes. */
-    val pendingTweak: String? = null
+    val pendingTweak: String? = null,
+    /** The words of a change that did not go through, to put back in the change box. */
+    val tweakDraft: String? = null
 )
 
 @HiltViewModel
@@ -76,7 +79,7 @@ class ProjectDetailViewModel @Inject constructor(
             try {
                 val project = projectRepository.getProject(projectId)
                 Log.d("ProjectDetail", "Loaded project: ${project?.title}, bundle present: ${project?.bundle != null}, bundle length: ${project?.bundle?.length ?: 0}")
-                _uiState.update { it.copy(project = project, isLoading = false) }
+                _uiState.update { it.copy(project = project, isLoading = false, tweakDraft = project?.let { p -> UnsentTweak.of(appContext, p.id) }) }
 
                 // Check deploy status now that project is loaded
                 if (project != null) {
@@ -135,11 +138,11 @@ class ProjectDetailViewModel @Inject constructor(
                 val previewSubdomain = "preview-${project.id.take(12)}"
                 val response = deployRepository.deploy(project.id, userId, previewSubdomain)
                 if (response.success && response.url != null) {
+                    // a preview is not a publish: the published address is left alone
                     _uiState.update {
                         it.copy(
                             isLoadingPreview = false,
                             previewUrl = response.url,
-                            deployedUrl = response.url,
                             showPreview = true
                         )
                     }
@@ -261,13 +264,14 @@ class ProjectDetailViewModel @Inject constructor(
 
         val projectId = _uiState.value.project?.id ?: return
         val userId = authRepository.currentUser?.uid ?: run {
-            _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_sign_in_changes)) }
+            _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_sign_in_changes), tweakDraft = desc) }
             return
         }
 
         NextStepPrefs.markTweaked(appContext) // the next-day reminder is only for people who have not changed their first app
         viewModelScope.launch {
-            _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes)) }
+            _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes), tweakDraft = null) }
+            UnsentTweak.keep(appContext, projectId, desc)
 
             try {
                 projectRepository.tweak(
@@ -287,6 +291,7 @@ class ProjectDetailViewModel @Inject constructor(
                             val bundleDir = withContext(Dispatchers.IO) {
                                 ZipExtractor.extractBundle(event.bundle, appContext.cacheDir)
                             }
+                            UnsentTweak.forget(appContext, projectId)
                             _uiState.update {
                                 it.copy(
                                     isTweaking = false,
@@ -298,17 +303,23 @@ class ProjectDetailViewModel @Inject constructor(
                         }
                         is SseEvent.Error -> {
                             _uiState.update {
-                                it.copy(isTweaking = false, tweakPhase = "", errorMessage = event.error)
+                                it.copy(isTweaking = false, tweakPhase = "", errorMessage = event.error, tweakDraft = desc)
                             }
                         }
                     }
                 }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(isTweaking = false, tweakPhase = "", errorMessage = appContext.appString(R.string.err_failed_reason, e.message ?: ""))
+                    it.copy(isTweaking = false, tweakPhase = "", errorMessage = appContext.appString(R.string.err_failed_reason, e.message ?: ""), tweakDraft = desc)
                 }
             }
         }
+    }
+
+    /** The person emptied the change box: the words that did not go through are no longer wanted. */
+    fun dropTweakDraft() {
+        _uiState.value.project?.id?.let { UnsentTweak.forget(appContext, it) }
+        _uiState.update { it.copy(tweakDraft = null) }
     }
 
     // MARK: - Feedback

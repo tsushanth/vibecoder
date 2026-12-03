@@ -1,5 +1,6 @@
 package com.kreativekoala.vibecoder.ui.create
 
+import com.kreativekoala.vibecoder.data.local.UnsentTweak
 import com.kreativekoala.vibecoder.util.ServerProgressText
 import com.kreativekoala.vibecoder.util.appString
 import android.content.Context
@@ -78,6 +79,8 @@ data class CreateUiState(
     val isLoadingSuggestions: Boolean = false,
     val isTweaking: Boolean = false,
     val tweakPhase: String = "",
+    /** The words of a change that did not go through, to put back in the change box. */
+    val tweakDraft: String? = null,
     val feedbackSent: String? = null,
     val versionNumber: Int = 0,
     val showRatingPrompt: Boolean = false,
@@ -515,7 +518,7 @@ class CreateViewModel @Inject constructor(
                 showPreview = false,
                 bundleDir = null,
                 bundleBase64 = null,
-                savedProjectId = null,
+                savedProjectId = null, tweakDraft = null,
                 previewUrl = null,
                 tweakTurns = emptyList(),
                 versionNumber = 0,
@@ -911,7 +914,7 @@ class CreateViewModel @Inject constructor(
                 chatStage = ChatStage.Idle, chatPrompt = "", chatImageBase64 = null, buildPlan = null,
                 buildProjectId = null, buildEvents = emptyList(), buildFailure = null, buildPhase = "",
                 buildDetail = "", progressPercent = 0.0, previewUrl = null, tweakTurns = emptyList(),
-                showPreview = false, bundleDir = null, bundleBase64 = null, savedProjectId = null,
+                showPreview = false, bundleDir = null, bundleBase64 = null, savedProjectId = null, tweakDraft = null,
                 deployedUrl = null, showDeployDialog = false, isTweaking = false, tweakPhase = "",
                 feedbackSent = null, versionNumber = 0, buildFinishedAtMs = null,
                 buildQuestion = null, isAnswering = false, answerError = null
@@ -1018,7 +1021,7 @@ class CreateViewModel @Inject constructor(
                 bundleBase64 = null,
                 prompt = "",
                 referenceImageBase64 = null,
-                savedProjectId = null,
+                savedProjectId = null, tweakDraft = null,
                 deployedUrl = null,
                 showDeployDialog = false,
                 isDeploying = false,
@@ -1048,12 +1051,13 @@ class CreateViewModel @Inject constructor(
         if (desc.isEmpty()) return
 
         val userId = authRepository.currentUser?.uid ?: run {
-            _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_sign_in_tweak)) }
+            _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_sign_in_tweak), tweakDraft = desc) }
             return
         }
         val userName = authRepository.currentUser?.displayName ?: "VibeBuild User"
 
         if (_uiState.value.isTweaking) return
+        _uiState.update { it.copy(tweakDraft = null) }
         NextStepPrefs.markTweaked(appContext) // the next-day reminder is only for people who have not changed their first app
         maybeShowRatingPrompt()
         if (_uiState.value.chatStage == ChatStage.Ready) {
@@ -1066,7 +1070,7 @@ class CreateViewModel @Inject constructor(
             if (projectId == null) {
                 val currentState = _uiState.value
                 val bundleBase64 = currentState.bundleBase64 ?: run {
-                    _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_no_project_tweak)) }
+                    _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_no_project_tweak), tweakDraft = desc) }
                     return@launch
                 }
                 val title = currentState.prompt.trim()
@@ -1087,17 +1091,18 @@ class CreateViewModel @Inject constructor(
                     )
                     _uiState.update { it.copy(savedProjectId = projectId) }
                 } catch (e: Exception) {
-                    _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_save_before_tweak, e.message ?: "")) }
+                    _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_save_before_tweak, e.message ?: ""), tweakDraft = desc) }
                     return@launch
                 }
             }
 
             if (projectId == null) {
-                _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_save_project)) }
+                _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_save_project), tweakDraft = desc) }
                 return@launch
             }
 
             _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes)) }
+            UnsentTweak.keep(appContext, projectId, desc)
 
             try {
                 projectRepository.tweak(
@@ -1118,6 +1123,7 @@ class CreateViewModel @Inject constructor(
                                 base64Bundle = event.bundle,
                                 cacheDir = appContext.cacheDir
                             )
+                            UnsentTweak.forget(appContext, projectId)
                             _uiState.update {
                                 it.copy(
                                     isTweaking = false,
@@ -1131,17 +1137,23 @@ class CreateViewModel @Inject constructor(
                         }
                         is SseEvent.Error -> {
                             _uiState.update {
-                                it.copy(isTweaking = false, tweakPhase = "", errorMessage = event.error, tweakTurns = markLastTweak(it.tweakTurns, false))
+                                it.copy(isTweaking = false, tweakPhase = "", errorMessage = event.error, tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = desc)
                             }
                         }
                     }
                 }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(isTweaking = false, tweakPhase = "", errorMessage = appContext.appString(R.string.err_tweak_failed, e.message ?: ""), tweakTurns = markLastTweak(it.tweakTurns, false))
+                    it.copy(isTweaking = false, tweakPhase = "", errorMessage = appContext.appString(R.string.err_tweak_failed, e.message ?: ""), tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = desc)
                 }
             }
         }
+    }
+
+    /** The person emptied the change box: the words that did not go through are no longer wanted. */
+    fun dropTweakDraft() {
+        _uiState.value.savedProjectId?.let { UnsentTweak.forget(appContext, it) }
+        _uiState.update { it.copy(tweakDraft = null) }
     }
 
     private fun markLastTweak(turns: List<TweakTurn>, ok: Boolean): List<TweakTurn> {

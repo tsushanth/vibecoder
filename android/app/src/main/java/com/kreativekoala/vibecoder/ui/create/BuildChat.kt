@@ -58,6 +58,8 @@ fun BuildChatThread(
     onNewApp: () -> Unit,
     /** The text, and "suggestion" when it is one of the suggested tweaks (null when typed). */
     onTweak: (String, String?) -> Unit,
+    /** The person emptied the box that held a change which did not go through. */
+    onDraftDropped: () -> Unit = {},
     /** Publish with a name chosen for the person (one tap). */
     onPublishOneTap: () -> Unit,
     onUpgrade: () -> Unit,
@@ -78,6 +80,10 @@ fun BuildChatThread(
     var nudge by remember(state.buildProjectId) { mutableStateOf(false) }
     var leaveAsked by remember(state.buildProjectId) { mutableStateOf(false) }
     var showLeave by remember { mutableStateOf(false) }
+    // A change that did not go through: its words come back to the box.
+    LaunchedEffect(state.tweakDraft) {
+        if (state.tweakDraft != null && tweakText.isBlank()) tweakText = state.tweakDraft
+    }
     LaunchedEffect(state.buildProjectId, stage, state.deployedUrl) {
         if (stage == ChatStage.Ready && state.deployedUrl == null) {
             delay(NextStep.NUDGE_AFTER_MS)
@@ -277,7 +283,7 @@ fun BuildChatThread(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TextField(
-                    value = tweakText, onValueChange = { tweakText = it },
+                    value = tweakText, onValueChange = { tweakText = it; if (it.isBlank() && state.tweakDraft != null) onDraftDropped() },
                     modifier = Modifier.weight(1f).focusRequester(focus),
                     placeholder = { Text(stringResource(R.string.build_chat_tweak_hint), color = TextTertiary) },
                     maxLines = 4,

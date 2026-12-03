@@ -63,6 +63,9 @@ fun LivePreviewScreen(
     onTweak: (String, String?) -> Unit = { _, _ -> },
     /** A suggested tweak to put in the change box when the screen opens (the next-step ideas). The bar opens with it. */
     initialTweak: String? = null,
+    /** Words of a change that did not go through: put back in the box, and reported when the person empties it. */
+    draftTweak: String? = null,
+    onDraftDropped: () -> Unit = {},
     isTweaking: Boolean = false,
     tweakPhase: String = "",
     onFeedback: (String) -> Unit = {},
@@ -108,6 +111,14 @@ fun LivePreviewScreen(
             if (showTweakBar && tweakText.isBlank()) {
                 showTweakBar = false
             }
+        }
+    }
+
+    // A change that did not go through: its words come back to the box (declared after the collapse above so it wins).
+    LaunchedEffect(draftTweak) {
+        if (draftTweak != null && tweakText.isBlank()) {
+            tweakText = draftTweak
+            showTweakBar = true
         }
     }
 
@@ -546,7 +557,7 @@ fun LivePreviewScreen(
                         ) {
                             OutlinedTextField(
                                 value = tweakText,
-                                onValueChange = { tweakText = it },
+                                onValueChange = { tweakText = it; if (it.isBlank() && draftTweak != null) onDraftDropped() },
                                 modifier = Modifier
                                     .weight(1f)
                                     .focusRequester(tweakFocusRequester),

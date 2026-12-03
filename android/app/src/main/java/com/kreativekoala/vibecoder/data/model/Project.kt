@@ -21,7 +21,7 @@ data class Project(
     @SerializedName("github_repo") val githubRepo: String? = null,
     @SerializedName("tweak_count") val tweakCount: Int = 0,
     @SerializedName("free_tweaks_remaining") val freeTweaksRemaining: Int = 3,
-    @SerializedName("published_url") val publishedUrl: String? = null,
+    @SerializedName(value = "published_url", alternate = ["publishedUrl"]) val publishedUrl: String? = null,
     @SerializedName("preview_url") val previewUrl: String? = null,
     @SerializedName("thumbnail_url") val thumbnailUrl: String? = null,
     val status: String? = "ready",
