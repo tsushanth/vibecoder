@@ -1,5 +1,14 @@
 # Deployed releases (Play)
 
+## Backend v84 2026-12-03: preview of a saved project works again (PR #203, main 6cc9e91)
+- Fly `vibecoder-api` v84, image deployment-01M8YFT31BAS0Q7WC3NG18FMAP: `flyctl deploy --remote-only` from a clean detached worktree of origin/main 6cc9e91 (backend tree 9bcf15e9, equal to origin/main). Before it: the files running on v83 were hash-compared with 3e2a223 (102 source files compared, 0 differing) and the only backend change between 3e2a223 and 6cc9e91 is #203. Quiet moment checked first (no `building` row in 15 minutes, none created in 2 minutes, worker `activeGenerations` 0). Backend tests 1064/1064. No migration, secret or flag change.
+- What: Android "Preview & Tweak App" on a saved project answered HTTP 400 since `preview-` names were reserved (#12). The publish route now takes exactly the project's own `preview-<first 12 of the id>` name, only with a verified token for the owner (Android 2.6.0 and later send it), as a preview: no deployment record, published address or publish event; an existing `prev-<id8>` site is reused.
+- Verified after deploy: release v84, `/api/health` and `/api/health/deep` ready, `routes/deploy.routes.js` and `lib/ownPreview.js` on the machine hash-equal to main. Probes that write nothing: own preview name without a token or with a bad one 401 (was 400 "reserved" on v83), another preview name still 400, unknown project under an ordinary name 404.
+- Not verified: a signed-in preview from the app (needs the owner's token; to be checked on the phone).
+- Cloud Build `vibecoder-api-deploy` ran on the merge and failed, as on earlier backend merges; it targets Cloud Run, not Fly.
+- Rollback: `flyctl releases rollback 83 -a vibecoder-api`.
+- Also merged, NOT deployed: #201 (worker: reference picture reaches the builder). The build server is unchanged.
+
 ## Backend v83 2026-12-03: Telegram bot no longer builds a bare management word or greeting (PR #199, main 3e2a223)
 - Fly `vibecoder-api` v83, image deployment-01M8Y9GKYDZED18Z94NW2MM2KT: `flyctl deploy --remote-only` from a clean detached worktree of origin/main 3e2a223 (backend tree 5ac92dc0, equal to origin/main). Quiet moment checked first (activeBuildCount 0, no recent `building` row). Backend tests 1057/1057. No migration, secret or flag change.
 - What: a whole message that is only a management word, greeting or yes/no (list in `backend/lib/telegram/notAnApp.js`), or only emoji/punctuation, gets the existing localized help text instead of starting a build. Counted as `channel_events` event `help` with `command: text`.
