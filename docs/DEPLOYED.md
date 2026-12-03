@@ -1,5 +1,39 @@
 # Deployed releases (Play)
 
+## Android 2.7.8 (84) 2026-12-03: internal testing only, queued behind 2.7.7 (83)
+- Source: origin/main `eb2fc29` (#218, version bump on top of #217 and #207). Release tag `play/2.7.8-84` is not created yet; the release-approvals engine creates it when it takes the build to production. AAB sha256 `15c543a79b5e6c9f1016a16a3fa6557ab627920723757ee86cac31145015b975`, built from exactly that commit in a clean detached worktree (no minify), `jarsigner -verify` ok, uploaded with the Play edit API.
+- Checks: `testDebugUnitTest` 299 tests, 0 failures; `lintDebug` passes; `PreviewIsolationTest` 2 of 2 on an API 34 emulator with the network off (built from the same app sources); the release APK of this commit installs and opens to the landing screen on that emulator with no crash.
+- Play read back after commit: internal 2.7.8 (84) `inProgress` userFraction 0.99 and 2.7.7 (83) `completed` (so 83 stays queueable); production unchanged: 2.7.6 (82) `inProgress` 0.2, 2.7.5 (81) `completed`; beta and alpha still 81.
+- Contents compared with 2.7.7: #217 (a project's files are previewed on an isolated https origin with no file or content access; the app tells the API so) and #207 (typed change kept and the new version looked for after a dropped connection; `publishedUrl` read from the project page). No new permission. #210 is not included.
+- NOT verified: a physical device, the Play-signed build, a signed-in preview or a real dropped connection against the live server.
+- Rollback: internal only, nothing to roll back for users.
+
+## Web v42 2026-12-03: builder preview storage and SDK apps (PR #202), built from the v41 source, NOT from main
+- Fly `vibebuild-web` v41 -> v42, image deployment-01M8YPZXF66VZ0K2S3254YZ06Y: `flyctl deploy --remote-only` from tag `web/v42` (`a6ed591`, web tree fd2a4e29) = the v41 source (`0570a06`) plus only the `web/` part of #202. #202 is merged to main as `d997644`.
+- The deployed web tree differs from origin/main on purpose: main also carries #168 (`e27713a`, language on requests and page views, privacy page text not approved) and the web part of `649f54e` (vibe.verify page). 13 files under `web/` differ; none of them is from #202. Do not deploy the web app from main until those are cleared.
+- Tests on the deployed source: web 224/224, `tsc --noEmit` clean. Verified after deploy: `/`, `/browse`, `/login`, `/signup`, `/dashboard`, `/sms`, `/privacy`, `/terms`, `/project/new` 200; the privacy page text is identical before and after; `/verify-bot` 404 (not shipped); the served scripts contain the new preview code.
+- NOT verified: a signed-in builder session on the live site.
+- CI: the merge started `vibebuild-web-deploy` and `vibecoder-api-deploy` in Cloud Build; both failed. The web one stops at its first step (no Dockerfile at the repository root) and cannot publish anything.
+- Rollback: `flyctl releases rollback 41 -a vibebuild-web`.
+
+## Backend v89 2026-12-03: preview address for the web builder (PR #202, main d997644)
+- Fly `vibecoder-api` v89, image deployment-01M8YPY7HK3CE6YZDER0A9YSB3: `flyctl deploy --remote-only` from a clean detached worktree of origin/main d997644 (backend tree fa5a124c, equal to origin/main). Only backend change since v88: #202 (`GET /api/projects/:id/preview-url`). Quiet moment checked (no `building` row). Backend tests 1115/1115 on the merged tree. No migration, secret or flag change.
+- Verified after deploy: deep health; preview-url answers for one of the owner's projects and 404 for a bad id; 126 source files on the machine hash-equal to main.
+- Rollback: `flyctl releases rollback 88 -a vibecoder-api`.
+
+## Backend v88 2026-12-03: a repeated change after a dropped connection is not applied twice (PR #206, main eb2fc29)
+- Fly `vibecoder-api` v88, image deployment-01M8YPQ76X1243DQYM19H69JBV: `flyctl deploy --remote-only` from a clean detached worktree of origin/main eb2fc29 (backend tree e44061be, equal to origin/main). Only backend change since v87: #206. Waited for a running build to end first. Backend tests 1113/1113. No migration, secret or flag change.
+- #206 as merged also drops a kept result once the project changed another way (another change succeeded, or a version was restored).
+- #201 (reference picture) changes `worker/` only; no API code of it exists, and the build server is not patched.
+- Verified after deploy: health, deep health, 126 source files on the machine hash-equal to main. Not verified live: a dropped connection during a real change.
+- Rollback: `flyctl releases rollback 87 -a vibecoder-api`. Do NOT go back to v86 (see v87).
+
+## Backend v87 2026-12-03: installed Android releases get the hosted address for apps they did not write (PR #216, main 9c04258)
+- Fly `vibecoder-api` v87, image deployment-01M8YMREV9T95V4ESV5AGK4WNN: `flyctl deploy --remote-only` from a clean detached worktree of origin/main 9c04258. Only backend change since v86: #216. No `building` row. Backend tests 1102/1102. No migration, secret or flag change.
+- What: `GET /api/projects/:id` gives an Android release that does not send `x-preview-isolated: 1` no bundle for a project the caller did not write (somebody else's, or a remix); it gets the app's https address under `published_url`. The creator's own token, web and iOS are unchanged. An app with no https address shows "preview unavailable" on those releases.
+- Verified after deploy, on three of the owner's own projects: legacy headers get no bundle and an https address that answers 200; no header and the new header get the bundle.
+- Rollback: not to v86 or earlier without a replacement for #216.
+
 ## Backend v86 2026-12-03: leftover reference pictures are left out of copies others receive (PR #214, main 15ce08e)
 - Fly `vibecoder-api` v86, image deployment-01M8YKZZSRDPWY9K8NDX6QFBXV: `flyctl deploy --remote-only` from a clean detached worktree of origin/main 15ce08e (backend tree 47c0ab23, equal to origin/main). Before it: the files running on v85 were hash-compared with 7106d08 (105 files, 0 differing) and the only backend change since is #214. No `building` row and no recent build in the log. Backend tests 1094/1094. No migration, secret or flag change.
 - What: a stored `reference.png` is left out of the project read for anyone but the creator (verified token; never for a remix), of remixes, APK exports and GitHub exports, unless the app's own files use that name as an address. Stored bundles are not changed.
