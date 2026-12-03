@@ -29,7 +29,6 @@
       "rowTweaks": "アプリごとの調整回数",
       "rowPrivate": "非公開アプリ",
       "rowDomains": "独自ドメイン",
-      "rowPriority": "優先キュー",
       "unlimited": "無制限",
       "included": "含まれます",
       "notIncluded": "含まれません",
@@ -46,7 +45,6 @@
       "manage": "管理",
       "startBuilding": "アプリを作成",
       "manageOpening": "開いています…",
-      "manageNone": "このプランはAndroidまたはiOSアプリで購入されました。Google PlayまたはApp Storeで管理してください。",
       "manageFailed": "現在、請求の管理を利用できません。数分後にもう一度お試しください。"
     },
     "page": {

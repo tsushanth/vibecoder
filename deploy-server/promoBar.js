@@ -22,3 +22,12 @@ export function promoScript(subdomain) {
 <style>#vb-ad a:hover{opacity:0.9}body{padding-bottom:44px!important}</style>
 `;
 }
+
+// What a published page carries when its creator has hidden the bar (see promoBarPolicy.js): no branding and no "Try Free" link, only the
+// small "Report" link, because every public page that hosts user-made content keeps a takedown affordance. No body padding is added.
+export function promoReportOnlyScript() {
+  return `
+<!-- VibeBuild Report -->
+<a id="vb-report" href="#" onclick="event.preventDefault();var u=encodeURIComponent(location.href);location.href='mailto:abuse@kreativekoala.com?subject=Report%20VibeBuild%20page&body=URL%3A%20'+u+'%0A%0AReason%3A%20';" style="position:fixed;bottom:4px;right:6px;z-index:999999;font-family:system-ui;font-size:10px;color:#888;background:rgba(17,17,17,.55);padding:1px 6px;border-radius:8px;text-decoration:underline">Report</a>
+`;
+}

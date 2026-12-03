@@ -29,7 +29,6 @@
       "rowTweaks": "Ajustements par app",
       "rowPrivate": "Apps privées",
       "rowDomains": "Domaines personnalisés",
-      "rowPriority": "File prioritaire",
       "unlimited": "Illimité",
       "included": "Inclus",
       "notIncluded": "Non inclus",
@@ -46,7 +45,6 @@
       "manage": "Gérer",
       "startBuilding": "Créer une app",
       "manageOpening": "Ouverture…",
-      "manageNone": "Votre abonnement a été acheté dans l'app Android ou iOS. Gérez-le dans Google Play ou l'App Store.",
       "manageFailed": "La facturation n'est pas disponible pour le moment. Réessayez dans quelques minutes."
     },
     "page": {

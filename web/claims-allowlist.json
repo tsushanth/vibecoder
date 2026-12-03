@@ -1,0 +1,131 @@
+{
+  "_comment": "Places where a banned claim string may still appear. Each entry names one exact file, a substring of the matching line, and a reason. Checked by src/lib/claims.test.mts; an entry that matches nothing fails the test.",
+  "allow": [
+    {
+      "rule": "price",
+      "file": "web/src/lib/constants.ts",
+      "match": "$9.99/mo",
+      "reason": "Plan table for the dormant paid tiers. Dormant: only rendered when ALL_FREE is false (web/src/lib/pricing.ts); nothing shows it while everything is free."
+    },
+    {
+      "rule": "price",
+      "file": "web/src/lib/constants.ts",
+      "match": "$29.99/mo",
+      "reason": "Plan table for the dormant paid tiers. Dormant: only rendered when ALL_FREE is false (web/src/lib/pricing.ts); nothing shows it while everything is free."
+    },
+    {
+      "rule": "price",
+      "file": "web/src/app/page.tsx",
+      "match": "$9.99",
+      "reason": "Home pricing block inside the ALL_FREE === false branch. Dormant: only rendered when ALL_FREE is false (web/src/lib/pricing.ts); nothing shows it while everything is free."
+    },
+    {
+      "rule": "unlimited",
+      "file": "web/src/app/page.tsx",
+      "match": "Unlimited generations and tweaks",
+      "reason": "Home pricing block inside the ALL_FREE === false branch. Dormant: only rendered when ALL_FREE is false (web/src/lib/pricing.ts); nothing shows it while everything is free."
+    },
+    {
+      "rule": "price",
+      "file": "web/src/app/faq/page.tsx",
+      "match": "Pro ($9.99",
+      "reason": "FAQ answer used only when ALL_FREE is false. Dormant: only rendered when ALL_FREE is false (web/src/lib/pricing.ts); nothing shows it while everything is free."
+    },
+    {
+      "rule": "unlimited",
+      "file": "web/src/app/faq/page.tsx",
+      "match": "adds unlimited tweaks",
+      "reason": "FAQ answer used only when ALL_FREE is false. Dormant: only rendered when ALL_FREE is false (web/src/lib/pricing.ts); nothing shows it while everything is free."
+    },
+    {
+      "rule": "unlimited",
+      "file": "web/src/app/faq/page.tsx",
+      "match": "upgrade to Pro for unlimited generations",
+      "reason": "FAQ answer used only when ALL_FREE is false. Dormant: only rendered when ALL_FREE is false (web/src/lib/pricing.ts); nothing shows it while everything is free."
+    },
+    {
+      "rule": "price",
+      "file": "web/src/components/upgrade/PlanCompare.tsx",
+      "match": "\"$9.99/mo\"",
+      "reason": "Code comment in the upgrade page helper; the page is unreachable while ALL_FREE is on."
+    },
+    {
+      "rule": "unlimited",
+      "file": "web/src/i18n/messages/parts/account.en.json",
+      "match": "Unlimited tweaks, private apps",
+      "reason": "Shown to subscribers on the upgrade page only; there are no subscribers while ALL_FREE is on."
+    },
+    {
+      "rule": "ios-app",
+      "file": "web/src/components/landing/StoreBadges.tsx",
+      "match": "App Store",
+      "reason": "The App Store badge renders only when IOS_APP_STORE_URL is set, and it is empty on purpose (no iOS app exists)."
+    },
+    {
+      "rule": "ios-app",
+      "file": "web/src/lib/storeLinks.ts",
+      "match": "App Store URL",
+      "reason": "Comment explaining why IOS_APP_STORE_URL is empty on purpose."
+    },
+    {
+      "rule": "ios-app",
+      "file": "web/src/app/privacy/page.tsx",
+      "match": "Apple App Store",
+      "reason": "Legal text listing payment processors. Flagged for counsel; not edited here."
+    },
+    {
+      "rule": "priority",
+      "file": "android/app/src/main/res/values/strings.xml",
+      "match": "Pro users get priority access",
+      "reason": "Pro upsell string shown only when Monetization.ALL_FREE is false. Remove with the Pro tier code."
+    },
+    {
+      "rule": "priority",
+      "file": "android/app/src/main/res/values/strings.xml",
+      "match": "unlimited apps, priority builds",
+      "reason": "Pro upsell string shown only when Monetization.ALL_FREE is false. Remove with the Pro tier code."
+    },
+    {
+      "rule": "unlimited",
+      "file": "android/app/src/main/res/values/strings.xml",
+      "match": "unlimited apps, priority builds",
+      "reason": "Pro upsell string shown only when Monetization.ALL_FREE is false. Remove with the Pro tier code."
+    },
+    {
+      "rule": "priority",
+      "file": "android/app/src/main/res/values/strings.xml",
+      "match": "Pro gets you a priority queue",
+      "reason": "Pro upsell string shown only when Monetization.ALL_FREE is false. Remove with the Pro tier code."
+    },
+    {
+      "rule": "price",
+      "file": "docs/DEPLOYED.md",
+      "match": "sms_data",
+      "reason": "An infrastructure cost note for the SMS bot machine, not a price shown to users."
+    },
+    {
+      "rule": "ios-app",
+      "file": "docs/analytics.md",
+      "match": "`source` is `web`",
+      "reason": "Documents the platform values the API accepts, including the legacy `ios` value; not a product claim."
+    },
+    {
+      "rule": "ios-app",
+      "file": "docs/channels-metrics.md",
+      "match": "projects.source_channel",
+      "reason": "Documents the stored channel values, including the legacy `ios` value; not a product claim."
+    },
+    {
+      "rule": "ios-app",
+      "file": "docs/security-generate-auth.md",
+      "match": "byPlatform",
+      "reason": "Response shape sample that lists the legacy `ios` platform key; not a product claim."
+    },
+    {
+      "rule": "ios-app",
+      "file": "docs/security-generate-auth.md",
+      "match": "old iOS flow",
+      "reason": "States that the old iOS flow is no longer maintained."
+    }
+  ]
+}

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 
 // The one moment of motion on the page: an example app assembling itself while the build steps tick over, once on load.
 // It is an illustration of a build, not a screenshot of a real one, and says so. Reduced motion shows the finished state.
-const STEPS = ['Planning the screens', 'Writing the app', 'Checking that it runs', 'Live'];
+const STEPS = ['Reading your description', 'Writing the app', 'Checking that it runs', 'Live'];
 
 const HABITS = [
   { name: 'Drink water', streak: 6, done: true },

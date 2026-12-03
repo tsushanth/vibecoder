@@ -161,6 +161,9 @@ export interface DeploymentInfoResponse {
   subdomain?: string;
   url?: string;
   deployedAt?: string;
+  /** Present (true) only while the API has the "hide the Built with VibeBuild bar" control switched on. */
+  promoBarControl?: boolean;
+  promoBarHidden?: boolean;
 }
 
 // Subscriptions

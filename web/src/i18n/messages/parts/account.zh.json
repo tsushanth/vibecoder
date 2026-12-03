@@ -29,7 +29,6 @@
       "rowTweaks": "每个应用的调整次数",
       "rowPrivate": "私密应用",
       "rowDomains": "自定义域名",
-      "rowPriority": "优先队列",
       "unlimited": "无限",
       "included": "包含",
       "notIncluded": "不包含",
@@ -46,7 +45,6 @@
       "manage": "管理",
       "startBuilding": "创建应用",
       "manageOpening": "正在打开…",
-      "manageNone": "此套餐是在 Android 或 iOS 应用中购买的。请在 Google Play 或 App Store 中管理。",
       "manageFailed": "账单功能暂时无法使用。请几分钟后重试。"
     },
     "page": {

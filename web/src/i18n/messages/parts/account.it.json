@@ -29,7 +29,6 @@
       "rowTweaks": "Modifiche per app",
       "rowPrivate": "App private",
       "rowDomains": "Domini personalizzati",
-      "rowPriority": "Coda prioritaria",
       "unlimited": "Illimitate",
       "included": "Incluso",
       "notIncluded": "Non incluso",
@@ -46,7 +45,6 @@
       "manage": "Gestisci",
       "startBuilding": "Crea un'app",
       "manageOpening": "Apertura…",
-      "manageNone": "Il tuo piano è stato acquistato nell'app Android o iOS. Gestiscilo su Google Play o sull'App Store.",
       "manageFailed": "La fatturazione non è disponibile al momento. Riprova tra qualche minuto."
     },
     "page": {

@@ -1,6 +1,6 @@
 import { injectAppId } from "./appId.js";
 import { stripPrivateFiles } from "./publishFilter.js";
-import { promoScript } from "./promoBar.js";
+import { promoBarControlEnabled, shouldHidePromoBar, createHideLookup, injectPromo } from "./promoBarPolicy.js";
 import express from "express";
 import { Buffer } from "buffer";
 import zlib from "zlib";
@@ -317,12 +317,17 @@ const ADSENSE_SCRIPT = ADSENSE_CLIENT_ID && ADSENSE_AD_SLOT ? `
 <style>body{padding-bottom:60px!important}</style>
 ` : null;
 
-function injectAds(html, mode, subdomain) {
-  const script = (mode === 'adsense' && ADSENSE_SCRIPT) ? ADSENSE_SCRIPT : promoScript(subdomain);
-  if (html.includes('</body>')) {
-    return html.replace('</body>', script + '</body>');
-  }
-  return html + script;
+// Creator control over the bar (off unless VIBEBUILD_PROMO_BAR_CONTROL is on; see promoBarPolicy.js). With it off nothing below runs.
+const PROMO_BAR_CONTROL = promoBarControlEnabled();
+const hideLookup = createHideLookup({
+  read: async (subdomain) => {
+    const { data, error } = await supabase.from('deployments').select('hide_promo_bar').eq('subdomain', subdomain).maybeSingle();
+    return error ? { error } : { hidden: data?.hide_promo_bar === true };
+  },
+});
+
+function injectAds(html, mode, subdomain, { hideBar = false } = {}) {
+  return injectPromo(html, { mode, subdomain, adsenseScript: ADSENSE_SCRIPT, hideBar });
 }
 
 // ---------------------------------------------------------------------------
@@ -353,7 +358,7 @@ setInterval(() => {
     }
 }, 1800000);
 
-async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false } = {}) {
+async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false, customDomain = false } = {}) {
   const normalized = reqPath === "/" || reqPath === ""
     ? "index.html"
     : path.normalize(reqPath).replace(/^\/+/, "");
@@ -388,7 +393,12 @@ async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false }
     // Inject promo banner into all HTML pages
     // When AdSense is approved, switch to: const adMode = await getAdMode(subdomain);
     if (ext === ".html" || ext === ".htm") {
-      let html = injectAds(body.toString("utf-8"), "promo", subdomain);
+      const hideBar = shouldHidePromoBar({
+        controlEnabled: PROMO_BAR_CONTROL,
+        hideSetting: PROMO_BAR_CONTROL ? await hideLookup.isHidden(subdomain) : false,
+        host: customDomain ? "custom" : "subdomain",
+      });
+      let html = injectAds(body.toString("utf-8"), "promo", subdomain, { hideBar });
       if (presetAppId) html = injectAppId(html, subdomain);
       body = Buffer.from(injectBeacon(html));
     }
@@ -657,7 +667,7 @@ app.get("*", async (req, res) => {
     if (!req.path || req.path === "/" || req.path.endsWith(".html")) {
       trackPlay(customSubdomain, ip);
     }
-    return await serveFromStorage(customSubdomain, req.path, res, { presetAppId: true });
+    return await serveFromStorage(customSubdomain, req.path, res, { presetAppId: true, customDomain: true });
   }
 
   const subdomain = subdomainFromHost(rawHost);

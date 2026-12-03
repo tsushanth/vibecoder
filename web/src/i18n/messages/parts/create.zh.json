@@ -63,7 +63,7 @@
       "editRetry": "编辑并重试",
       "newApp": "新应用",
       "busyTitle": "构建服务器已满负荷",
-      "busyBody": "请几分钟后再试。Pro 构建优先排队。",
+      "busyBody": "请几分钟后再试。",
       "tryAgain": "重试",
       "seePro": "了解 Pro",
       "busyBodyFree": "请几分钟后再试。"

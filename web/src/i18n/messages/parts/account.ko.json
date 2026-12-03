@@ -29,7 +29,6 @@
       "rowTweaks": "앱당 수정 횟수",
       "rowPrivate": "비공개 앱",
       "rowDomains": "사용자 지정 도메인",
-      "rowPriority": "우선 대기열",
       "unlimited": "무제한",
       "included": "포함",
       "notIncluded": "미포함",
@@ -46,7 +45,6 @@
       "manage": "관리",
       "startBuilding": "앱 만들기",
       "manageOpening": "여는 중…",
-      "manageNone": "이 요금제는 Android 또는 iOS 앱에서 구매했습니다. Google Play 또는 App Store에서 관리하세요.",
       "manageFailed": "지금은 결제 관리를 사용할 수 없습니다. 몇 분 후에 다시 시도하세요."
     },
     "page": {
