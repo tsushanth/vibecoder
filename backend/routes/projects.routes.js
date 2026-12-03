@@ -2686,6 +2686,8 @@ router.post('/:id/revert/:sha', async (req, res) => {
         const revertCost = await denyCost(req, res, 'revert', null, { hold: revertGate });
         if (revertCost.denied) return;
 
+        tweakGuard.changed(id); // a result kept for a repeated change no longer describes the app
+
         // Ask worker to checkout the commit and rebuild the bundle
         const workerResponse = await fetch(`${WORKER_URL}/revert`, {
             method: 'POST',

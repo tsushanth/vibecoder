@@ -37,3 +37,33 @@ test('the store is bounded, and a running change is never pushed out', () => {
     assert.ok(g.claim('p', 'running').earlier);
     running.close();
 });
+
+test('a kept result is not handed out once the project changed some other way', async () => {
+    const g = createTweakGuard();
+    g.claim('p', 'a').run.finish({ n: 'a' }, false);
+    g.claim('p', 'b').run.finish({ n: 'b' }, true);
+    assert.ok(g.claim('p', 'a').run, 'another change succeeded since');
+    const g2 = createTweakGuard();
+    g2.claim('p', 'a').run.finish({}, false);
+    g2.claim('other', 'a').run.finish({ n: 1 }, false);
+    g2.changed('p');
+    assert.ok(g2.claim('p', 'a').run, 'a version was restored');
+    assert.ok(g2.claim('other', 'a').earlier, 'another project keeps its own');
+});
+
+test('a change still building when the project changes answers who waits on it, and is not kept', async () => {
+    const g = createTweakGuard();
+    const a = g.claim('p', 'a').run;
+    const waiting = g.claim('p', 'a').earlier;
+    g.changed('p');
+    a.finish({ n: 'a' }, false);
+    assert.deepEqual(await waiting, { n: 'a' });
+    assert.equal(g.size(), 0);
+});
+
+test('a change that fails or is refused leaves an earlier kept result in place', async () => {
+    const g = createTweakGuard();
+    g.claim('p', 'a').run.finish({ n: 'a' }, false);
+    g.claim('p', 'b').run.close();
+    assert.deepEqual(await g.claim('p', 'a').earlier, { n: 'a' });
+});

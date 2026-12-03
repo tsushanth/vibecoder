@@ -5,7 +5,9 @@
 //   - while the first is still building, the second waits for it and gets its result;
 //   - if the first finished but its connection had already closed, the second gets that result (for REPLAY_MS).
 // Neither is charged or sent to the builder. A change whose result was delivered can be repeated at once, as before, and a
-// failed one can be retried. Held in memory: one API machine; a restart forgets, which is the old behaviour.
+// failed one can be retried. Once the project is changed some other way (another change succeeds, or a version is
+// restored) an earlier result no longer describes it and is not handed out. Held in memory: one API machine; a restart
+// forgets, which is the old behaviour.
 import { createHash } from 'node:crypto';
 
 export const REPLAY_MS = 10 * 60_000;
@@ -19,6 +21,14 @@ export function createTweakGuard({ now = () => Date.now(), replayMs = REPLAY_MS,
         for (const [k, r] of runs) { if (runs.size <= maxEntries) break; if (r.finishedAt) runs.delete(k); }
     };
 
+    /** The project changed: results kept for it are dropped, and ones still building will not be kept. */
+    function changed(projectId, except) {
+        for (const [k, r] of runs) {
+            if (r === except || !k.startsWith(`${projectId}:`)) continue;
+            if (r.finishedAt) runs.delete(k); else r.stale = true;
+        }
+    }
+
     /**
      * { earlier: Promise<result|null> } when these words are already building or have an undelivered result (null: it failed).
      * Otherwise { run }: call run.finish(result, delivered) on success, and run.close() on every way out.
@@ -29,7 +39,7 @@ export function createTweakGuard({ now = () => Date.now(), replayMs = REPLAY_MS,
         const found = runs.get(key);
         if (found) return { earlier: found.done };
         let resolve;
-        const entry = { done: new Promise((r) => { resolve = r; }), finishedAt: 0 };
+        const entry = { done: new Promise((r) => { resolve = r; }), finishedAt: 0, stale: false };
         runs.set(key, entry);
         let settled = false;
         const drop = () => { if (runs.get(key) === entry) runs.delete(key); };
@@ -39,7 +49,8 @@ export function createTweakGuard({ now = () => Date.now(), replayMs = REPLAY_MS,
                     if (settled) return;
                     settled = true;
                     resolve(result);
-                    if (delivered) drop();
+                    changed(projectId, entry);
+                    if (delivered || entry.stale) drop();
                     else { entry.done = Promise.resolve(result); entry.finishedAt = now(); }
                 },
                 close() { // no result: refused, failed or crashed
@@ -55,5 +66,5 @@ export function createTweakGuard({ now = () => Date.now(), replayMs = REPLAY_MS,
     /** The stored result reached the person: the same words are a new change again. */
     const delivered = (projectId, words) => { runs.delete(keyOf(projectId, words)); };
 
-    return { claim, delivered, size: () => runs.size };
+    return { claim, delivered, changed, size: () => runs.size };
 }
