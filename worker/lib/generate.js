@@ -20,12 +20,18 @@ export const BUILD_RULES = `IMPORTANT RULES:
 - A [SECRET:NAME] placeholder in the request stands for a credential the creator stored in the platform vault: never write the placeholder or any key value into the app's code
 - Make sensible assumptions and never ask the user questions; if the request is unsafe or impossible as stated (for example real-money trading or live third-party data), build the closest safe, useful, self-contained version such as a simulator and say so inside the app`;
 
-export function buildMessages({ rules, kind = 'generate', prompt, existing = null }) {
+const IMAGE_NOTE = '\n\nA reference picture is attached. Use it as visual guidance for layout, colours and style. Do not embed or link the picture in the app: recreate what you need with CSS, SVG or canvas.';
+// the provider refused the request itself (bad or oversized body), not the model failing at the task
+const REFUSED_REQUEST = new Set([400, 413, 415, 422]);
+
+/** image: optional { dataUrl }, only for a new app and a model that accepts pictures. Without it the request is plain text. */
+export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null }) {
     const system = `${rules}${FORMAT}`;
     if (kind === 'generate') {
+        const text = `Create a complete web application for this user request: "${String(prompt).trim()}"${image ? IMAGE_NOTE : ''}\n\nRead the project rules above carefully.\n\n${BUILD_RULES}`;
         return [
             { role: 'system', content: system },
-            { role: 'user', content: `Create a complete web application for this user request: "${String(prompt).trim()}"\n\nRead the project rules above carefully.\n\n${BUILD_RULES}` },
+            { role: 'user', content: image ? [{ type: 'text', text }, { type: 'image_url', image_url: { url: image.dataUrl } }] : text },
         ];
     }
     const current = Object.entries(existing || {}).map(([p, c]) => `<file path="${p}">\n${c}\n</file>`).join('\n');
@@ -54,8 +60,10 @@ async function evaluate({ text, kind, existing, check, scan }) {
 /**
  * Returns { ok:true, files, model, attempts, costUsd, fixes } or { ok:false, cause, attempts, costUsd }.
  * `files` is the full project (existing files merged with the model's changes for edits).
+ * image + visionModels: the creator's reference picture, sent only to the models in visionModels. When a picture was given,
+ * a passing result carries imageUsed (whether the model that built the app received it).
  */
-export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now() }) {
+export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null }) {
     const attempts = [];
     let costUsd = 0;
     let calls = 0;
@@ -64,11 +72,22 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         if (deadline - now() < 15000) { attempts.push({ model, cause: 'timeout', error: 'build time budget used up' }); break; }
         if (calls >= maxCalls) { attempts.push({ model, cause: 'budget', error: 'call limit reached for this build' }); break; }
         if (llm.isOpen?.(model)) { attempts.push({ model, skipped: 'breaker open' }); continue; }
-        const messages = buildMessages({ rules, kind, prompt, existing });
+        let sentImage = image && kind === 'generate' && visionModels?.has(model) ? image : null;
+        let messages = buildMessages({ rules, kind, prompt, existing, image: sentImage });
         let res;
         try {
             calls += 1;
-            res = await llm.chat({ model, messages, deadline });
+            try {
+                res = await llm.chat({ model, messages, deadline });
+            } catch (e) {
+                if (!sentImage || !REFUSED_REQUEST.has(e?.status)) throw e;
+                // a picture the provider will not take must not cost the person their build: same model, words only
+                // (nothing was generated, so this does not count against the call limit)
+                attempts.push({ model, cause: 'picture_refused', error: String(e.message).slice(0, 120) });
+                sentImage = null;
+                messages = buildMessages({ rules, kind, prompt, existing });
+                res = await llm.chat({ model, messages, deadline });
+            }
         } catch (e) {
             const cause = e?.name === 'BudgetExceededError' ? 'budget' : e?.deadline ? 'timeout' : 'provider_error';
             attempts.push({ model, cause, error: String(e.message).slice(0, 120) });
@@ -92,7 +111,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             outcome = await evaluate({ text: res.text, kind, existing, check, scan });
         }
         attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), fixes });
-        if (outcome.ok) return { ok: true, files: outcome.merged || outcome.files, model, attempts, costUsd, fixes };
+        if (outcome.ok) return { ok: true, files: outcome.merged || outcome.files, model, attempts, costUsd, fixes, ...(image ? { imageUsed: !!sentImage } : {}) };
     }
     const causes = attempts.map((a) => a.cause);
     const cause = causes.includes('scan_failed') ? 'scan_failed' : causes.includes('check_failed') ? 'check_failed' : causes.includes('declined_text') ? 'declined_text'
