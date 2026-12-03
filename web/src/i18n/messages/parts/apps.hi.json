@@ -17,6 +17,7 @@
     "emptyExplore": "देखें दूसरों ने क्या बनाया",
     "updated": "{time} अपडेट किया",
     "status": {
+      "question": "आपके जवाब की ज़रूरत है",
       "building": "बन रहा है",
       "buildingHint": "लगभग 5 मिनट",
       "failed": "बनाना विफल रहा",

@@ -96,6 +96,19 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
         } catch { /* ignore */ }
     }
 
+    /** The build came back as a question instead of an app: question_shown, with the time it took to ask. */
+    async function buildAsked(projectId, { userId, source, ui, optionCount, round } = {}) {
+        try {
+            const t = now();
+            let s = starts.get(projectId);
+            if (s) starts.delete(projectId); else s = (await owners([projectId])).get(projectId) || {};
+            emit('question_shown', { userId: s.userId || userId || null, props: {
+                duration_ms: Number.isFinite(s.at) ? t - s.at : undefined, build_kind: s.kind, source: s.source || source,
+                question_ui: ui, option_count: optionCount, count: round,
+            } });
+        } catch { /* ignore */ }
+    }
+
     const buildReady = (projectId, opts) => outcome('build_ready', projectId, opts);
     const buildFailed = (projectIds, opts) => outcome('build_failed', projectIds, opts);
 
@@ -112,5 +125,5 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
         } catch { return false; }
     }
 
-    return { buildStarted, planRequested, buildReady, buildFailed, loginDue, _sizes: () => ({ starts: starts.size, plans: plans.size, logins: logins.size }) };
+    return { buildStarted, planRequested, buildAsked, buildReady, buildFailed, loginDue, _sizes: () => ({ starts: starts.size, plans: plans.size, logins: logins.size }) };
 }

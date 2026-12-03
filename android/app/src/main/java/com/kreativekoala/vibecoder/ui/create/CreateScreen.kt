@@ -252,7 +252,9 @@ fun CreateScreen(
                 onPublishOneTap = { viewModel.publishOneTap() },
                 onUpgrade = onNavigateToSubscriptions,
                 modifier = Modifier,
-                whileBuilding = { NotifyWhenReady(onAllowed = pushViewModel::onNotificationsAllowed) }
+                whileBuilding = { NotifyWhenReady(onAllowed = pushViewModel::onNotificationsAllowed) },
+                onAnswerOption = { viewModel.answerOption(it) },
+                onAnswerText = { viewModel.answerText(it) }
             )
         } else {
         // Input mode

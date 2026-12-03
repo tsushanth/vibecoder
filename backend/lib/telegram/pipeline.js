@@ -21,7 +21,7 @@ export function createLoopbackBuilds({ baseUrl = DEFAULT_BASE, fetchImpl = (...a
             // The bot's userId is not backed by a token (unlinked chats use a bot-owned id), so it proves itself with the internal
             // signature (lib/internalAuth.js). No header is sent when there is no secret: the server then treats the call as public.
             headers: { 'Content-Type': 'application/json', 'x-client-platform': 'api', ...internalHeaders(userId) },
-            body: JSON.stringify({ prompt, userId, userName, stream: false, source: 'telegram' }),
+            body: JSON.stringify({ prompt, userId, userName, stream: false, source: 'telegram', capabilities: ['ask'] }), // the bot can show a question (bot.js)
             signal: AbortSignal.timeout(startTimeoutMs),
         });
         if (!res.ok) {
@@ -41,14 +41,25 @@ export function createLoopbackBuilds({ baseUrl = DEFAULT_BASE, fetchImpl = (...a
         return projectId ? { ok: true, projectId } : { ok: false, status: 502 };
     }
 
-    /** The same payload the apps poll: { status: building|ready|failed, phase, percent, ... } or null. */
+    /** Answers the question a build came back with: an option index or the person's own words. */
+    async function answer({ projectId, userId, option, text, round }) {
+        const res = await fetchImpl(`${base()}/api/projects/${encodeURIComponent(projectId)}/answer`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-client-platform': 'api', ...internalHeaders(userId) },
+            body: JSON.stringify({ userId, option, text, round, source: 'telegram', capabilities: ['ask'] }),
+            signal: AbortSignal.timeout(startTimeoutMs),
+        });
+        return res.ok ? { ok: true, projectId } : { ok: false, status: res.status };
+    }
+
+    /** The same payload the apps poll: { status: building|ready|failed|question, phase, percent, ... } or null. */
     async function progress(projectId, userId) {
-        const q = userId ? `?userId=${encodeURIComponent(userId)}` : '';
+        const q = `?ask=1${userId ? `&userId=${encodeURIComponent(userId)}` : ''}`;
         const res = await fetchImpl(`${base()}/api/projects/${encodeURIComponent(projectId)}/progress${q}`, { signal: AbortSignal.timeout(10_000) });
         return res.ok ? res.json() : null;
     }
 
-    return { start, progress };
+    return { start, answer, progress };
 }
 
 /** Idea buttons come from GET /api/projects/suggestions?lang= (translated and cached by lib/suggestionI18n.js). */

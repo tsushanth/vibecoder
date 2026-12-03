@@ -555,4 +555,6 @@
     <string name="notif_tweak_reminder_title">Apl anda sedang menunggu</string>
     <string name="notif_tweak_reminder_body">Cuba satu perubahan pada apl pertama anda. Ia hanya ambil masa seminit.</string>
     <string name="main_tweak_reminder_banner">Apl pertama anda sedia untuk diubah. Ketik untuk mengubah suai.</string>
+    <string name="ask_something_else">Perkara lain</string>
+    <string name="ask_own_hint">Taip apa yang anda mahu</string>
 </resources>

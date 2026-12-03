@@ -93,7 +93,7 @@ test('pipeline: generate goes through the app endpoint as source=telegram and re
     const b = createLoopbackBuilds({ baseUrl: 'http://api.test', fetchImpl: async (url, init) => { seen.push({ url, body: init.body && JSON.parse(init.body) }); return sse([{ type: 'queued', projectId: 'pid-1' }]); } });
     assert.deepEqual(await b.start({ prompt: 'p', userId: 'tg_1', userName: 'Ann' }), { ok: true, projectId: 'pid-1' });
     assert.equal(seen[0].url, 'http://api.test/api/projects/generate');
-    assert.deepEqual(seen[0].body, { prompt: 'p', userId: 'tg_1', userName: 'Ann', stream: false, source: 'telegram' });
+    assert.deepEqual(seen[0].body, { prompt: 'p', userId: 'tg_1', userName: 'Ann', stream: false, source: 'telegram', capabilities: ['ask'] });
     const refused = createLoopbackBuilds({ baseUrl: 'http://api.test', fetchImpl: async () => res({ error: 'Rate limit exceeded. Try again in an hour.' }, 429) });
     assert.deepEqual(await refused.start({ prompt: 'p', userId: 'u' }), { ok: false, status: 429, error: 'Rate limit exceeded. Try again in an hour.' });
     const busy = createLoopbackBuilds({ baseUrl: 'http://api.test', fetchImpl: async () => sse([{ type: 'queued', projectId: 'x' }, { type: 'error', error: 'busy', systemBusy: true }]) });
@@ -101,7 +101,7 @@ test('pipeline: generate goes through the app endpoint as source=telegram and re
     const none = createLoopbackBuilds({ baseUrl: 'http://api.test', fetchImpl: async () => sse([]) });
     assert.equal((await none.start({ prompt: 'p', userId: 'u' })).ok, false);
     const pr = createLoopbackBuilds({ baseUrl: 'http://api.test', fetchImpl: async (url) => { seen.push({ url }); return res({ status: 'building', phase: 'fix', percent: 40 }); } });
-    assert.equal((await pr.progress('abc', 'tg_1')).phase, 'fix'); assert.equal(seen.at(-1).url, 'http://api.test/api/projects/abc/progress?userId=tg_1');
+    assert.equal((await pr.progress('abc', 'tg_1')).phase, 'fix'); assert.equal(seen.at(-1).url, 'http://api.test/api/projects/abc/progress?ask=1&userId=tg_1');
     const s = createLoopbackSuggestions({ baseUrl: 'http://api.test', fetchImpl: async (url) => { seen.push({ url }); return res({ success: true, suggestions: [{ label: 'a', prompt: 'b' }] }); } });
     assert.equal((await s.fetch('ja', 3)).length, 1); assert.equal(seen.at(-1).url, 'http://api.test/api/projects/suggestions?count=3&lang=ja');
 });

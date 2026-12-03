@@ -37,6 +37,8 @@ import { startInvariantSweep } from './lib/buildInvariants.js';
 import { buildFailureRate } from './lib/buildFailureRateInstance.js';
 import { startFailureRateSweep } from './lib/buildFailureRate.js';
 import { createTweakReminder, startTweakReminderSweep } from './lib/tweakReminder.js';
+import { askEnabled, createAskSweep } from './lib/askFlow.js';
+import { appEvents } from './lib/appEventsInstance.js';
 import { sendPushToUser } from './services/pushService.js';
 import { WORKER_URL, WORKER_SECRET } from './config/constants.js';
 import { useSupabaseForSpend, costGuard } from './lib/costGuard.js';
@@ -187,3 +189,6 @@ if (process.env.NODE_ENV !== 'test' && Number(process.env.BUILD_INVARIANT_SWEEP_
 
 // One reminder the day after a first ready build (Android push, data only; lib/tweakReminder.js). TWEAK_REMINDER_MODE=off or TWEAK_REMINDER_SWEEP_MS=0 turns it off.
 if (process.env.NODE_ENV !== 'test' && Number(process.env.TWEAK_REMINDER_SWEEP_MS ?? 15 * 60_000) > 0) startTweakReminderSweep(createTweakReminder({ client: supabase, send: sendPushToUser }), Number(process.env.TWEAK_REMINDER_SWEEP_MS ?? 15 * 60_000));
+
+// Questions asked before a build and left unanswered for a day are counted once (lib/askFlow.js). Only while the feature is on.
+if (process.env.NODE_ENV !== 'test' && askEnabled()) { const t = setInterval(createAskSweep({ client: supabase, emit: appEvents.emit }), 30 * 60_000); t.unref?.(); }
