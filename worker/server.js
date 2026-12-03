@@ -1,4 +1,4 @@
-import { validApkHost, applyApkHost, applyCapacitorHost } from './lib/apk.js';
+import { validApkHost, applyApkHost, applyCapacitorHost, deviceUse, applyDevicePermissions, APK_CODE_FILE } from './lib/apk.js';
 import { checkApk } from './scripts/check-apk-permissions.mjs';
 import 'dotenv/config';
 /**
@@ -991,6 +991,15 @@ const APK_TEMPLATE_DIR_CAPACITOR = process.env.APK_TEMPLATE_DIR_CAPACITOR || pat
 let activeApkBuilds = 0;
 class BuildInputError extends Error {}
 
+// the text of the bundle's pages and scripts, for the permission scan
+function readCodeFiles(dir, prefix = '') {
+    return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+        const name = prefix ? `${prefix}/${e.name}` : e.name;
+        if (e.isDirectory()) return readCodeFiles(path.join(dir, e.name), name);
+        return e.isFile() && APK_CODE_FILE.test(e.name) ? [{ name, text: fs.readFileSync(path.join(dir, e.name), 'utf-8') }] : [];
+    });
+}
+
 app.post('/build-apk', authMiddleware, async (req, res) => {
     const { projectId, bundle, appName, host, shell } = req.body;
     if (!bundle) return res.status(400).json({ error: 'bundle is required' });
@@ -1019,6 +1028,17 @@ app.post('/build-apk', authMiddleware, async (req, res) => {
             if (!fs.existsSync(path.join(webDir, 'index.html'))) throw new BuildInputError('the bundle has no index.html at its root');
             const cfgPath = path.join(assetsDir, 'capacitor.config.json');
             fs.writeFileSync(cfgPath, applyCapacitorHost(fs.readFileSync(cfgPath, 'utf-8'), host));
+        }
+
+        // the default shell declares camera, microphone or location only for an app that uses them
+        if (!capacitor) {
+            const use = deviceUse(readCodeFiles(webDir));
+            const used = Object.keys(use).filter((k) => use[k]);
+            if (used.length) {
+                const manifestPath = path.join(tmpDir, 'app', 'src', 'main', 'AndroidManifest.xml');
+                fs.writeFileSync(manifestPath, applyDevicePermissions(fs.readFileSync(manifestPath, 'utf-8'), use));
+            }
+            console.log(`[${buildId}] device permissions: ${used.join(',') || 'none'}`);
         }
 
         const stringsPath = path.join(tmpDir, 'app', 'src', 'main', 'res', 'values', 'strings.xml');

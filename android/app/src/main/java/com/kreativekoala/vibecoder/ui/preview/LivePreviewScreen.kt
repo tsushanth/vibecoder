@@ -502,7 +502,8 @@ fun LivePreviewScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                reloadTrigger = reloadTrigger
+                reloadTrigger = reloadTrigger,
+                deviceAccess = true
             )
         } else if (bundleDir != null) {
             WebViewComposable(
@@ -510,7 +511,8 @@ fun LivePreviewScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                reloadTrigger = reloadTrigger
+                reloadTrigger = reloadTrigger,
+                deviceAccess = true
             )
         }
 

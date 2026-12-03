@@ -7,7 +7,6 @@ import android.widget.FrameLayout
 import android.content.res.Configuration
 import androidx.core.view.ViewCompat
 import android.view.WindowManager
-import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.webkit.WebSettings
@@ -87,7 +86,8 @@ class MainActivity : AppCompatActivity() {
         } else {
             webView.webViewClient = WebViewClient()
         }
-        webView.webChromeClient = WebChromeClient()
+        // file inputs, camera, microphone and location, for this app's own pages only (DeviceAccess.kt)
+        webView.webChromeClient = DeviceAccess(this, webView, if (served) "https://$host" else "file:///android_asset/")
         webView.setBackgroundColor(android.graphics.Color.TRANSPARENT)
         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
 

@@ -1,7 +1,6 @@
 package com.kreativekoala.vibecoder.ui.preview
 
 import android.annotation.SuppressLint
-import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
@@ -19,10 +18,13 @@ import java.io.File
 fun WebViewComposable(
     bundleDir: File,
     modifier: Modifier = Modifier,
-    reloadTrigger: Int = 0
+    reloadTrigger: Int = 0,
+    /** Camera, microphone and location for the app's own pages: the creator's own preview only (PreviewDeviceAccess.kt). */
+    deviceAccess: Boolean = false
 ) {
     // key on bundleDir path so the WebView is recreated when the bundle changes (e.g. after tweak)
     key(bundleDir.absolutePath) {
+        val chrome = rememberPreviewChromeClient(PreviewHome.bundle(bundleDir), bundleDir.absolutePath, deviceAccess)
         AndroidView(
             factory = { context ->
                 WebView(context).apply {
@@ -42,7 +44,8 @@ fun WebViewComposable(
                     }
 
                     webViewClient = WebViewClient()
-                    webChromeClient = WebChromeClient()
+                    chrome.webView = this
+                    webChromeClient = chrome
 
                     setBackgroundColor(android.graphics.Color.BLACK)
 
@@ -71,10 +74,12 @@ fun WebViewComposable(
 fun UrlWebViewComposable(
     url: String,
     modifier: Modifier = Modifier,
-    reloadTrigger: Int = 0
+    reloadTrigger: Int = 0,
+    deviceAccess: Boolean = false
 ) {
     var lastReload by remember(url) { mutableIntStateOf(0) }
     key(url) {
+        val chrome = rememberPreviewChromeClient(PreviewHome.site(url), url, deviceAccess)
         AndroidView(
             factory = { context ->
                 WebView(context).apply {
@@ -98,7 +103,8 @@ fun UrlWebViewComposable(
                     }
 
                     webViewClient = WebViewClient()
-                    webChromeClient = WebChromeClient()
+                    chrome.webView = this
+                    webChromeClient = chrome
 
                     setBackgroundColor(android.graphics.Color.BLACK)
 
