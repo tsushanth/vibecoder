@@ -795,13 +795,13 @@ export default function NewProjectPage() {
 
       {showPanel && (
         <aside className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label={t('create.preview.title')}>
-          <PreviewPane onClose={() => setPreviewOpen(false)} actions={versionsMenu} />
+          <PreviewPane onClose={() => setPreviewOpen(false)} actions={versionsMenu} projectId={savedProjectId} publishedUrl={publishedUrl} />
         </aside>
       )}
 
       {showSheet && (
         <div className="fixed inset-0 z-[60] flex flex-col bg-background" role="dialog" aria-modal="true" aria-label={t('create.preview.title')}>
-          <PreviewPane onClose={() => setPreviewOpen(false)} actions={versionsMenu} />
+          <PreviewPane onClose={() => setPreviewOpen(false)} actions={versionsMenu} projectId={savedProjectId} publishedUrl={publishedUrl} />
         </div>
       )}
 
