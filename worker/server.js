@@ -33,6 +33,7 @@ import { deleteAppRepo } from './lib/githubRepo.js';
 import { deliverCallback } from './lib/callback.js';
 import { registerGameRoutes } from './lib/gameRoutes.js';
 import { createSlotTracker } from './lib/slots.js';
+import { prepareImage, visionModelSet } from './lib/refimage.js';
 
 const app = express();
 installCrashHandlers();
@@ -63,6 +64,7 @@ const DIRECT_MODELS = (process.env.DIRECT_MODELS || 'openai/gpt-5.6-luna,moonsho
 const directLlm = process.env.OPENROUTER_API_KEY
     ? new OpenRouterClient({ apiKey: process.env.OPENROUTER_API_KEY, baseUrl: OPENROUTER_BASE_URL, dailyBudgetUsd: parseFloat(process.env.DIRECT_DAILY_BUDGET_USD || '5') })
     : null;
+const VISION_MODELS = visionModelSet();
 const logOutcome = makeOutcomeLogger({ file: process.env.OUTCOME_LOG || path.join(path.dirname(new URL(import.meta.url).pathname), 'outcomes.jsonl') });
 
 // The vibe.js SDK (vibe.api / vibe.ai through the platform proxy). Off unless VIBE_PROXY_ENABLED is exactly "true": apps must not be told to call a proxy that is not live.
@@ -81,7 +83,7 @@ function useDirect() {
     return !!directLlm && DIRECT_PERCENT > 0 && Math.random() * 100 < DIRECT_PERCENT;
 }
 
-async function runDirect({ kind, prompt, projectDir, projectId }) {
+async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null }) {
     let existing = null;
     let packConfig = null; // generation: there is no platform config; an edit is checked against the project's own
     if (kind !== 'generate') {
@@ -93,10 +95,14 @@ async function runDirect({ kind, prompt, projectDir, projectId }) {
     }
     // credentials pasted into a prompt must never reach a model provider or be copied into the app
     const { text: safePrompt, count: scrubbed } = scrubSecrets(prompt);
-    const r = await generateApp({ prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON }), PACK_ON), check: (files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig }), scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
-    if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed };
+    // the picture the creator attached to a new app; `picture` records what happened to it (undefined when there was none)
+    const prepared = kind === 'generate' && typeof referenceImage === 'string' && referenceImage ? prepareImage(referenceImage) : null;
+    if (prepared && !prepared.ok) console.warn(`[reference] picture not sent: ${prepared.reason}`);
+    const r = await generateApp({ image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON }), PACK_ON), check: (files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig }), scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
+    const picture = !prepared ? undefined : !prepared.ok ? prepared.reason : !r.ok ? 'attached' : r.imageUsed ? 'sent' : 'not_sent';
+    if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed, picture };
     writeFiles(projectDir, injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null }), { hooks: PACK_HOOKS, enabled: PACK_ON }));
-    return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed };
+    return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, picture };
 }
 
 // One outcome line per build, logged exactly once on every exit path (including the silent error paths).
@@ -114,7 +120,7 @@ function makeOutcome(requestId, kind, direct) {
         else if (r?.error === 'Timeout') result = 'timeout';
         else if (r && !r.success) result = 'cli_no_app';
         else result = 'provider_error';
-        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, latencyMs: Date.now() - t0 });
+        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, picture: r?.picture, latencyMs: Date.now() - t0 });
     };
     return ctx;
 }
@@ -552,8 +558,9 @@ app.post('/generate', authMiddleware, async (req, res) => {
         const claudePath = direct ? null : findClaudeCLI();
         projectDir = setupProjectFolder(requestId);
 
-        // Save reference image if provided
-        if (referenceImage && typeof referenceImage === 'string') {
+        // The command-line builder reads the reference picture from a file. The direct builder gets it in the request
+        // (runDirect), so it is never written into the project there.
+        if (!direct && referenceImage && typeof referenceImage === 'string') {
             try {
                 fs.writeFileSync(path.join(projectDir, 'reference.png'), Buffer.from(referenceImage, 'base64'));
                 fs.appendFileSync(path.join(projectDir, 'CLAUDE.md'), `\n## Reference Image\nA reference image is at ./reference.png. Read it and use it as visual inspiration. Do NOT embed it — recreate the visual elements with CSS/SVG/Canvas.\n`);
@@ -572,7 +579,7 @@ Build the full app now. Create index.html as the entry point plus any needed CSS
 Every feature must be fully implemented and working. No TODOs, no placeholders, no stubs.`;
 
         const result = direct
-            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId })
+            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage })
             : await runClaudeCommand(claudePath, buildPrompt, projectDir, requestId, 20);
         outcome.run = result;
 
@@ -603,6 +610,9 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
         }
 
         sendStatus('Packaging app', 'Creating bundle', 95);
+
+        // the creator's picture is an input to the build, not one of the app's files
+        if (hasImage) fs.rmSync(path.join(projectDir, 'reference.png'), { force: true });
 
         const zip = await zipProjectFolder(projectDir);
         const files = listProjectFiles(projectDir);
