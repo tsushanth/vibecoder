@@ -45,6 +45,9 @@ export function loadConfig(env = process.env) {
         },
         authMailFrom,
         notify: loadNotifyConfig(env, baseDomain),
+        authCodeEnabled: env.AUTH_CODE_ENABLED === 'true', // sign-in by emailed one-time code next to the link; anything but exactly "true" is off
+        payStateCacheMs: Math.min(int(env, 'PAY_STATE_CACHE_MS', 30_000, { min: 0, max: Number.MAX_SAFE_INTEGER }), 30_000), // how long confirm may reuse Stripe's answer for one session; never more than 30 s (a larger value is lowered), so a refund shows within that long
+        payVerifyEnabled: env.PAY_VERIFY_ENABLED === 'true', // vibe.pay truth fixes (confirm route, stale-token refusal); anything but exactly "true" is off
         verify: loadVerifyConfig(env),                 // vibe.verify: OFF unless VERIFY_ENABLED is exactly "true"; provider keys on verify.secrets (non-enumerable)
         jobsEnabled: env.JOBS_ENABLED === 'true',   // scheduled jobs run only when this is exactly "true"; default off
         jobsTickMs: int(env, 'JOBS_TICK_MS', 30_000, { min: 1000, max: 600_000 }),

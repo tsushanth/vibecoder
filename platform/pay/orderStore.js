@@ -10,6 +10,15 @@ export function createOrderStore({ pool }) {
             );
             return { created: r.rowCount === 1 };
         },
+        /** One order by Checkout Session id, scoped to the app; null when none. */
+        async getBySession({ appId, sessionId }) {
+            const { rows } = await pool.query(
+                'select session_id, item_id, quantity, amount_cents, currency, status, client_reference_id, created_at from platform.orders where app_id = $1 and session_id = $2',
+                [appId, sessionId],
+            );
+            const r = rows[0];
+            return r ? { sessionId: r.session_id, itemId: r.item_id, quantity: r.quantity, amountCents: Number(r.amount_cents), currency: r.currency, status: r.status, clientReferenceId: r.client_reference_id, createdAt: r.created_at } : null;
+        },
         /** The orders attributed to one signed-in end user of one app, newest first. */
         async listForUser({ appId, userId, limit = 100 }) {
             const { rows } = await pool.query(

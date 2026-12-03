@@ -24,7 +24,7 @@ const CURRENCY_BEFORE = /(?:\brp\.?|r\$|\$|€|£|₹|₺|\b(?:usd|idr|brl|mxn|e
 const SIMULATION = /simulat|simula[cç][aã]o|simulaci[oó]n|simulado|simulada|simulasi|sim[uü]lasyon|\bfake\b|fictic|mock payment|demo pay|em produ[cç][aã]o,? integre|in production,? (?:integrate|replace)|محاكاة|وهمي|सिमुलेशन|नकली/gi;
 const PAY_WORD = /\b(?:pix|upi|qris|pagamento|pago|pagar|payment|pay|checkout|bayar|pembayaran|cobro|cobrar|transfer|tarjeta|card)\b|[oö]deme|دفع|भुगतान/i;
 const PAY_CLAIM = /(?:pagamento|payment|pago|pembayaran|[oö]deme)[^\n<]{0,40}?(?:aprovad|approved|successful|success|exitoso|aprobado|berhasil|ba[sş]ar[iı]l[iı]|confirmed|confirmad)|(?:aprovad|approved|confirmad|confirmed)[^\n<]{0,20}?(?:pix|payment|pagamento)/i;
-const CARD_INPUT = /<input\b[^>]*?(?:autocomplete\s*=\s*["']?cc-|\b(?:name|id|placeholder|aria-label)\s*=\s*["'][^"']*(?:card[\s_-]*(?:number|no\b|num\b)|cvv|cvc|security[\s_-]*code|expir)[^"']*["'])/i;
+const CARD_INPUT = /<input\b[^>]{0,300}?(?:autocomplete\s*=\s*["']?cc-|\b(?:name|id|placeholder|aria-label)\s*=\s*["'][^"']*(?:card[\s_-]*(?:number|no\b|num\b)|cvv|cvc|security[\s_-]*code|expir)[^"']*["'])/i;
 const QR_WORD = /\bqr\b|qr[-_ ]?code|qrcode/i;
 // keys that hold the shop owner's number: owner-ish word or "whatsapp" plus a contact word, unless the key says it is the customer's
 const KEY_CONTACT = /whatsapp|phone|number|num\b|tel|telefone|telefono|contact|contacto|nomor|numero|numara|mobile|\bwa\b/i;
@@ -58,7 +58,7 @@ function stripSvg(s) {
         if (i < 0) break;
         out += s.slice(pos, i);
         const j = lower.indexOf('</svg', i);
-        if (j < 0) { out += s.slice(i).replace(/<svg\b[^>]*>/gi, ' '); pos = s.length; break; }
+        if (j < 0) { out += s.slice(i).replace(/<svg\b[^>]{0,300}>/gi, ' '); pos = s.length; break; }
         const k = s.indexOf('>', j);
         out += ' ' + svgText(s.slice(i, j)) + ' ';
         pos = k < 0 ? s.length : k + 1;
@@ -257,3 +257,6 @@ export function packProblems(files, { enabled = false, config, hooks = loadPackH
     }
     return problems;
 }
+
+// shared with lib/payhonest.js (honest payments): the same patterns, so the two checks cannot drift apart
+export const SHARED = { RAIL, SIMULATION, PAY_WORD, PAY_CLAIM, CARD_INPUT, QR_WORD, codeFiles, foldDigits, stripGraphics };

@@ -2,6 +2,8 @@
 // Fails open: if no browser is configured or the harness itself breaks, the build is not blocked.
 import path from 'node:path';
 import { staticChecks } from './checks.js';
+import { isHonestProblem } from './payhonest.js';
+import { withSdkFlags, flagOn } from './sdkflags.js';
 import { injectSdk, loadVibeSdk, loadVibeVerifySdk, usesBackendSdk, usesDeviceSdk } from './vibe.js';
 import { injectHooks, loadPackHooks } from './packhooks.js';
 import { DEVICE_FAKE_SCRIPT, FAKE_SCRIPT } from './vibeFake.js';
@@ -82,7 +84,9 @@ export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH,
 
 /** The files the browser check loads: the app as it will ship, plus the real SDK. Accounts, tables and uploads run against an
  *  in-memory fake in the check, so no network call is made and none can fail the app. vibe.api and vibe.ai stay real. */
-export function filesForRun(files, { vibe = false, sdk = loadVibeSdk(), packs = false, verify = false, verifySdk = verify ? loadVibeVerifySdk() : null } = {}) {
+// the SDK the check runs is the one the build would ship: the optional blocks only when the worker's flags put them in
+const sdkAsShipped = () => withSdkFlags(loadVibeSdk(), { payConfirm: flagOn(process.env, 'PAY_HONEST_ENABLED'), authCode: flagOn(process.env, 'AUTH_CODE_ENABLED') });
+export function filesForRun(files, { vibe = false, sdk = sdkAsShipped(), packs = false, verify = false, verifySdk = verify ? loadVibeVerifySdk() : null } = {}) {
     const out = injectHooks(injectSdk(files, { sdk, enabled: vibe, verifySdk }), { hooks: packs ? loadPackHooks() : null, enabled: packs });
     if (out['vibe.js'] && usesBackendSdk(files, { verify })) out['vibe.js'] += FAKE_SCRIPT;
     if (out['vibe.js'] && usesDeviceSdk(files)) out['vibe.js'] += DEVICE_FAKE_SCRIPT;
@@ -92,10 +96,14 @@ export function filesForRun(files, { vibe = false, sdk = loadVibeSdk(), packs = 
 /** Static checks first (cheap), then the browser check. Async; usable as generateApp's `check`.
  *  opts.vibe: the vibe proxy SDK is enabled. The browser check then runs the app with the real vibe.js injected. */
 export async function fullChecks(files, opts = {}) {
-    const { vibe = false, packs = false, packConfig, verify = false, ...runtimeOpts } = opts;
-    const s = staticChecks(files, { vibe, packs, packConfig, verify });
-    if (!s.ok) return s;
+    const { vibe = false, packs = false, packConfig, verify = false, payHonest = false, payKnownText = '', payChangedPaths, runtime = runtimeProblems, ...runtimeOpts } = opts;
+    const s = staticChecks(files, { vibe, packs, packConfig, verify, payHonest, payKnownText, payChangedPaths });
+    // Honest-payments findings are warnings that ship (generate.js), so a draft whose only static problems are those still gets its browser check:
+    // a load-time error must not slip through just because a warning came first. Any other static problem returns before the browser, as before.
+    const warningsOnly = payHonest && s.hasApp && !s.ok && s.problems.every(isHonestProblem);
+    if (!s.ok && !warningsOnly) return s;
     const runFiles = filesForRun(files, { vibe, packs, verify });
-    const problems = await runtimeProblems(runFiles, runtimeOpts);
-    return problems.length ? { ok: false, hasApp: true, problems } : s;
+    const problems = await runtime(runFiles, runtimeOpts);
+    if (!problems.length) return s;
+    return { ok: false, hasApp: true, problems: [...s.problems, ...problems] };
 }

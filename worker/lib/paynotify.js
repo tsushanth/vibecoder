@@ -12,7 +12,7 @@ const CHECKOUT_KEYS = ['item', 'quantity', 'successPath', 'cancelPath', 'redirec
 const NOTIFY_KEYS = ['subject', 'text'];
 export const MAX_SUBJECT = 120;
 export const MAX_TEXT = 2000;
-const CARD_INPUT = /<input\b[^>]*?(?:autocomplete\s*=\s*["']?cc-|\b(?:name|id|placeholder|aria-label)\s*=\s*["'][^"']*(?:card[\s_-]*(?:number|no\b|num\b)|cvv|cvc|security[\s_-]*code|expir)[^"']*["'])/i;
+const CARD_INPUT = /<input\b[^>]{0,300}?(?:autocomplete\s*=\s*["']?cc-|\b(?:name|id|placeholder|aria-label)\s*=\s*["'][^"']*(?:card[\s_-]*(?:number|no\b|num\b)|cvv|cvc|security[\s_-]*code|expir)[^"']*["'])/i;
 
 export const codeFiles = (files) => Object.entries(files).filter(([p, c]) => TEXT_FILE.test(p) && !isSdk(p) && typeof c === 'string');
 

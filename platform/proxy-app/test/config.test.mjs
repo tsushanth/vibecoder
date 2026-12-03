@@ -96,3 +96,19 @@ test('USAGE_FLUSH_MS defaults to 5000, accepts 0..60000 and rejects the rest', (
     assert.equal(loadConfig({ ...env, USAGE_FLUSH_MS: '60000' }).usageFlushMs, 60000);
     for (const v of ['-1', '60001', 'x', '1.5']) assert.throws(() => loadConfig({ ...env, USAGE_FLUSH_MS: v }), /USAGE_FLUSH_MS/, v);
 });
+
+test('PAY_VERIFY_ENABLED and AUTH_CODE_ENABLED are off unless exactly "true"', () => {
+    const c = loadConfig(base());
+    assert.equal(c.payVerifyEnabled, false); assert.equal(c.authCodeEnabled, false);
+    for (const v of ['1', 'TRUE', ' true', 'yes', '']) { const d = loadConfig({ ...base(), PAY_VERIFY_ENABLED: v, AUTH_CODE_ENABLED: v }); assert.equal(d.payVerifyEnabled, false, v); assert.equal(d.authCodeEnabled, false, v); }
+    const on = loadConfig({ ...base(), PAY_VERIFY_ENABLED: 'true', AUTH_CODE_ENABLED: 'true' });
+    assert.equal(on.payVerifyEnabled, true); assert.equal(on.authCodeEnabled, true);
+});
+
+test('PAY_STATE_CACHE_MS defaults to 30 s, accepts 0, and a larger value is lowered to 30 s (a refund must show within that long)', () => {
+    assert.equal(loadConfig(base()).payStateCacheMs, 30_000);
+    assert.equal(loadConfig({ ...base(), PAY_STATE_CACHE_MS: '0' }).payStateCacheMs, 0);
+    assert.equal(loadConfig({ ...base(), PAY_STATE_CACHE_MS: '10000' }).payStateCacheMs, 10_000);
+    for (const v of ['30000', '30001', '60000', '300000', '3000000', '99999999999']) assert.equal(loadConfig({ ...base(), PAY_STATE_CACHE_MS: v }).payStateCacheMs, 30_000, v);
+    for (const v of ['-1', '1.5', 'abc']) assert.throws(() => loadConfig({ ...base(), PAY_STATE_CACHE_MS: v }), /PAY_STATE_CACHE_MS/, v);
+});

@@ -54,8 +54,10 @@ async function evaluate({ text, kind, existing, check, scan }) {
 /**
  * Returns { ok:true, files, model, attempts, costUsd, fixes } or { ok:false, cause, attempts, costUsd }.
  * `files` is the full project (existing files merged with the model's changes for edits).
+ * soft: optional predicate on a problem text. A draft whose ONLY remaining problems are soft after the fix passes is delivered anyway (it still has to
+ * pass the safety scan) with those problems returned as `warnings`, so an advisory check can never fail a build or an edit of a saved app.
  */
-export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now() }) {
+export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, soft = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now() }) {
     const attempts = [];
     let costUsd = 0;
     let calls = 0;
@@ -77,6 +79,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         }
         costUsd += res.costUsd || 0;
         let outcome = await evaluate({ text: res.text, kind, existing, check, scan });
+        const firstSoft = soft && outcome.cause === 'check_failed' && outcome.merged && outcome.problems?.length && outcome.problems.every(soft) ? outcome : null;
         let fixes = 0;
         while (!outcome.ok && outcome.cause !== 'declined_text' && fixes < maxFixPasses && calls < maxCalls) {
             fixes += 1;
@@ -91,8 +94,21 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             costUsd += res.costUsd || 0;
             outcome = await evaluate({ text: res.text, kind, existing, check, scan });
         }
+        if (!outcome.ok && soft) {
+            // A draft whose ONLY problems are soft would have shipped as it was without the advisory check, so the fix pass can only improve on it:
+            // the latest draft ships if it is soft-only, otherwise the first one does. Both still have to pass the safety scan, and a first draft with
+            // any other problem (syntax, stray SDK calls, a leak, a hard-coded key) is never a fall-back.
+            const softOnly = (o) => o && o.cause === 'check_failed' && o.merged && o.problems?.length && o.problems.every(soft);
+            const last = outcome;
+            for (const cand of [last, firstSoft]) {
+                if (!softOnly(cand) || (cand === firstSoft && cand === last)) continue;
+                const s = scan ? await scan(cand.merged) : { ok: true };
+                if (s.ok) { outcome = { ok: true, files: cand.files, merged: cand.merged, warnings: cand.problems }; break; }
+                outcome = { ok: false, cause: 'scan_failed', problems: s.problems, files: cand.files, merged: cand.merged };
+            }
+        }
         attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), fixes });
-        if (outcome.ok) return { ok: true, files: outcome.merged || outcome.files, model, attempts, costUsd, fixes };
+        if (outcome.ok) return { ok: true, files: outcome.merged || outcome.files, model, attempts, costUsd, fixes, ...(outcome.warnings ? { warnings: outcome.warnings } : {}) };
     }
     const causes = attempts.map((a) => a.cause);
     const cause = causes.includes('scan_failed') ? 'scan_failed' : causes.includes('check_failed') ? 'check_failed' : causes.includes('declined_text') ? 'declined_text'

@@ -38,9 +38,9 @@ test('the snippet is ES5: no arrow functions, let/const, template strings or asy
     assert.doesNotMatch(SNIPPET, /=>|\blet\b|\bconst\b|`|\basync\b|\bawait\b|\.\.\./);
 });
 
-test('vibe.pay exposes exactly checkout and orders, and the other APIs are untouched', () => {
+test('vibe.pay exposes checkout, orders and (the flag-gated block) confirm, and the other APIs are untouched', () => {
     const { vibe } = load();
-    assert.deepEqual(Object.keys(vibe.pay).sort(), ['checkout', 'orders']);
+    assert.deepEqual(Object.keys(vibe.pay).sort(), ['checkout', 'confirm', 'orders']);
     assert.deepEqual(Object.keys(vibe).sort(), ['ai', 'api', 'auth', 'db', 'device', 'notify', 'pay', 'storage', 'version']);
 });
 
@@ -84,7 +84,7 @@ test('bad arguments reject locally with bad_request and never hit the network', 
 });
 
 test('a response URL that is not Stripe Checkout is refused and never navigated to', async () => {
-    for (const url of ['https://evil.example/x', 'http://checkout.stripe.com/x', 'https://checkout.stripe.com.evil.example/', 'javascript:alert(1)', undefined, 5]) {
+    for (const url of ['https://evil.example/x', 'http://checkout.stripe.com/x', 'https://checkout.stripe.com.evil.example/', 'https://evil.example/?u=https://checkout.stripe.com/', 'https://checkout.stripe.com@evil.example/', ' https://checkout.stripe.com/x', 'https://checkout.stripe.com:444/x', 'javascript:alert(1)', undefined, 5]) {
         const { vibe, assigned } = load({ reply: () => jsonRes(200, { url, mode: 'live' }) });
         await assert.rejects(() => vibe.pay.checkout({ item: 'pro' }), (e) => e.code === 'bad_response');
         assert.deepEqual(assigned, []);

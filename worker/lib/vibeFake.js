@@ -5,6 +5,8 @@
 // user, db starts empty and keeps what the app writes, storage returns ids, and the same bad requests are rejected.
 export function installFake(w) {
     var v = w.vibe = w.vibe || {};
+    // the optional SDK blocks (vibe.pay.confirm, vibe.auth.requestCode/verifyCode) exist only when the worker's flags put them in the SDK: the fake offers them only then
+    var hadConfirm = !!(v.pay && typeof v.pay.confirm === 'function'), hadCode = !!(v.auth && typeof v.auth.requestCode === 'function');
     var fail = function (msg, status, code) { var e = new Error('vibe: ' + msg); e.status = status; e.code = code; return e; };
     var user = { id: 'check-user-1', email: 'check@example.test' };
     var signedIn = true;
@@ -26,6 +28,23 @@ export function installFake(w) {
         },
         ready: Promise.resolve(null)
     };
+    if (hadCode) {
+        // sign-in by emailed code: the fake accepts any six-digit code
+        v.auth.requestCode = function (email) {
+            return Promise.resolve().then(function () {
+                if (typeof email !== 'string' || !email.trim()) throw fail('vibe.auth.requestCode(email): email must be a non-empty string', 0, 'bad_request');
+                return { ok: true };
+            });
+        };
+        v.auth.verifyCode = function (email, code) {
+            return Promise.resolve().then(function () {
+                if (typeof email !== 'string' || !email.trim()) throw fail('vibe.auth.verifyCode(email, code): email must be a non-empty string', 0, 'bad_request');
+                if (!/^[0-9]{6}$/.test(String(code == null ? '' : code).replace(/\s+/g, ''))) throw fail('vibe.auth.verifyCode(email, code): the code is 6 digits', 0, 'invalid_code');
+                signedIn = true; notify({ id: user.id, email: user.email });
+                return { id: user.id, email: user.email };
+            });
+        };
+    }
 
     var tables = {};
     var seq = 0;
@@ -138,6 +157,16 @@ export function installFake(w) {
             });
         }
     };
+    if (hadConfirm) {
+        // in the check nothing was ever paid, so confirm answers "not paid", never "paid"
+        v.pay.confirm = function (o) {
+            return Promise.resolve().then(function () {
+                o = o || {};
+                if (o.sessionId !== undefined && (typeof o.sessionId !== 'string' || !/^cs_[A-Za-z0-9_]{6,200}$/.test(o.sessionId))) throw fail('vibe.pay.confirm: no Checkout Session id', 0, 'bad_request');
+                return { paid: false, state: 'pending' };
+            });
+        };
+    }
 
     // vibe.notify: only ever "emails" the signed-in user; the limits are the server's (subject 120, text 2000).
     v.notify = {
