@@ -38,6 +38,8 @@ sealed class SseEvent {
 
     data class Error(
         val error: String,
-        @SerializedName("systemBusy") val systemBusy: Boolean = false
+        @SerializedName("systemBusy") val systemBusy: Boolean = false,
+        /** The connection broke, so what the server did is not known (set by the app, never by the server). */
+        val connectionLost: Boolean = false
     ) : SseEvent()
 }

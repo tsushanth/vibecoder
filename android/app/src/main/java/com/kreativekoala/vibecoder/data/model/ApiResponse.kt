@@ -200,7 +200,9 @@ data class FeedbackRequest(
 // --- Versions ---
 data class VersionsResponse(
     val success: Boolean,
-    val versions: List<AppVersion> = emptyList()
+    val versions: List<AppVersion> = emptyList(),
+    /** The history could not be read just now: [versions] being empty says nothing. */
+    val unavailable: Boolean = false
 )
 
 data class AppVersion(

@@ -500,6 +500,18 @@ class CreateViewModelTest {
         assertFalse(vm.uiState.value.showRatingPrompt)
     }
 
+    @Test fun a_change_that_did_not_go_through_keeps_its_words() = runTest {
+        every { projects.tweak(any(), any(), any()) } returns flowOf(SseEvent.Error("Software caused connection abort", connectionLost = true))
+        val vm = readyVm()
+        vm.tweakProject("  add a dark mode switch "); advanceUntilIdle()
+        assertEquals("add a dark mode switch", vm.uiState.value.tweakDraft)
+        assertFalse(vm.uiState.value.isTweaking)
+        assertEquals("add a dark mode switch", prefs("unsent_tweaks").map["p1"])
+        vm.dropTweakDraft()
+        assertNull(vm.uiState.value.tweakDraft)
+        assertNull(prefs("unsent_tweaks").map["p1"])
+    }
+
     @Test fun rating_not_shown_by_tweak_while_preview_open() = runTest {
         every { projects.tweak(any(), any(), any()) } returns flowOf(SseEvent.Error("nope"))
         val vm = readyVm()
