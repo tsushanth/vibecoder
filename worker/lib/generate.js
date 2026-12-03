@@ -1,6 +1,7 @@
 // Direct generation: a chain of models, one request each, automated checks, one fix pass, next model on failure.
 import { parseFiles } from './files.js';
 import { staticChecks } from './checks.js';
+import { ASK_FIX_PROMPT, parseAsk, withAskRules } from './ask.js';
 
 export const FORMAT = `
 
@@ -24,11 +25,15 @@ const IMAGE_NOTE = '\n\nA reference picture is attached. Use it as visual guidan
 // the provider refused the request itself (bad or oversized body), not the model failing at the task
 const REFUSED_REQUEST = new Set([400, 413, 415, 422]);
 
-/** image: optional { dataUrl }, only for a new app and a model that accepts pictures. Without it the request is plain text. */
-export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null }) {
+/**
+ * image: optional { dataUrl }, only for a new app and a model that accepts pictures. Without it the request is plain text.
+ * ask: the model may reply with a question instead of the app (lib/ask.js). New apps only; false leaves every prompt unchanged.
+ */
+export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null, ask = false }) {
     const system = `${rules}${FORMAT}`;
     if (kind === 'generate') {
-        const text = `Create a complete web application for this user request: "${String(prompt).trim()}"${image ? IMAGE_NOTE : ''}\n\nRead the project rules above carefully.\n\n${BUILD_RULES}`;
+        const buildRules = ask ? withAskRules(BUILD_RULES) : BUILD_RULES;
+        const text = `Create a complete web application for this user request: "${String(prompt).trim()}"${image ? IMAGE_NOTE : ''}\n\nRead the project rules above carefully.\n\n${buildRules}`;
         return [
             { role: 'system', content: system },
             { role: 'user', content: image ? [{ type: 'text', text }, { type: 'image_url', image_url: { url: image.dataUrl } }] : text },
@@ -43,7 +48,12 @@ export function buildMessages({ rules, kind = 'generate', prompt, existing = nul
 
 const fixPrompt = (problems) => `Automated checks found these problems:\n- ${problems.join('\n- ')}\n\nReturn the COMPLETE corrected project in the same <file> block format. Emit all files in full.`;
 
-async function evaluate({ text, kind, existing, check, scan }) {
+async function evaluate({ text, kind, existing, check, scan, ask = false }) {
+    if (ask) {
+        // A question wins over any files sent with it: the model was not sure, so the person decides.
+        const a = parseAsk(text);
+        if (a.present) return a.question ? { ok: true, question: a.question } : { ok: false, cause: 'bad_ask', problems: ['the question block could not be read'], files: {} };
+    }
     const { files } = parseFiles(text);
     if (!Object.keys(files).length) {
         return { ok: false, cause: /<file\b/i.test(text || '') ? 'no_files' : 'declined_text', problems: ['no usable file blocks in the reply'], files };
@@ -62,8 +72,10 @@ async function evaluate({ text, kind, existing, check, scan }) {
  * `files` is the full project (existing files merged with the model's changes for edits).
  * image + visionModels: the creator's reference picture, sent only to the models in visionModels. When a picture was given,
  * a passing result carries imageUsed (whether the model that built the app received it).
+ * With ask:true a new app may instead return { ok:true, question, ... } with no files (lib/ask.js).
  */
-export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null }) {
+export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false }) {
+    const mayAsk = ask && kind === 'generate';
     const attempts = [];
     let costUsd = 0;
     let calls = 0;
@@ -73,7 +85,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         if (calls >= maxCalls) { attempts.push({ model, cause: 'budget', error: 'call limit reached for this build' }); break; }
         if (llm.isOpen?.(model)) { attempts.push({ model, skipped: 'breaker open' }); continue; }
         let sentImage = image && kind === 'generate' && visionModels?.has(model) ? image : null;
-        let messages = buildMessages({ rules, kind, prompt, existing, image: sentImage });
+        let messages = buildMessages({ rules, kind, prompt, existing, image: sentImage, ask: mayAsk });
         let res;
         try {
             calls += 1;
@@ -85,7 +97,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
                 // (nothing was generated, so this does not count against the call limit)
                 attempts.push({ model, cause: 'picture_refused', error: String(e.message).slice(0, 120) });
                 sentImage = null;
-                messages = buildMessages({ rules, kind, prompt, existing });
+                messages = buildMessages({ rules, kind, prompt, existing, ask: mayAsk });
                 res = await llm.chat({ model, messages, deadline });
             }
         } catch (e) {
@@ -95,12 +107,13 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             continue;
         }
         costUsd += res.costUsd || 0;
-        let outcome = await evaluate({ text: res.text, kind, existing, check, scan });
+        let outcome = await evaluate({ text: res.text, kind, existing, check, scan, ask: mayAsk });
         let fixes = 0;
         while (!outcome.ok && outcome.cause !== 'declined_text' && fixes < maxFixPasses && calls < maxCalls) {
             fixes += 1;
             calls += 1;
-            messages.push({ role: 'assistant', content: res.text }, { role: 'user', content: fixPrompt(outcome.problems) });
+            const badAsk = outcome.cause === 'bad_ask'; // only an unreadable question may be asked again; a repair never turns into one
+            messages.push({ role: 'assistant', content: res.text }, { role: 'user', content: badAsk ? ASK_FIX_PROMPT : fixPrompt(outcome.problems) });
             try {
                 res = await llm.chat({ model, messages, deadline });
             } catch (e) {
@@ -108,13 +121,14 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
                 break;
             }
             costUsd += res.costUsd || 0;
-            outcome = await evaluate({ text: res.text, kind, existing, check, scan });
+            outcome = await evaluate({ text: res.text, kind, existing, check, scan, ask: badAsk });
         }
         attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), fixes });
+        if (outcome.question) return { ok: true, question: outcome.question, model, attempts, costUsd, fixes, ...(image ? { imageUsed: !!sentImage } : {}) };
         if (outcome.ok) return { ok: true, files: outcome.merged || outcome.files, model, attempts, costUsd, fixes, ...(image ? { imageUsed: !!sentImage } : {}) };
     }
     const causes = attempts.map((a) => a.cause);
     const cause = causes.includes('scan_failed') ? 'scan_failed' : causes.includes('check_failed') ? 'check_failed' : causes.includes('declined_text') ? 'declined_text'
-        : causes.includes('no_files') ? 'no_files' : causes.includes('timeout') ? 'timeout' : causes.includes('budget') ? 'budget' : 'provider_error';
+        : causes.includes('no_files') || causes.includes('bad_ask') ? 'no_files' : causes.includes('timeout') ? 'timeout' : causes.includes('budget') ? 'budget' : 'provider_error';
     return { ok: false, cause, attempts, costUsd };
 }

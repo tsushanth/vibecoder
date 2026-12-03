@@ -557,4 +557,6 @@
     <string name="notif_tweak_reminder_title">La tua app ti aspetta</string>
     <string name="notif_tweak_reminder_body">Prova una modifica alla tua prima app. Ci vuole un minuto.</string>
     <string name="main_tweak_reminder_banner">La tua prima app è pronta per una modifica. Tocca per ritoccarla.</string>
+    <string name="ask_something_else">Altro</string>
+    <string name="ask_own_hint">Scrivi cosa vuoi</string>
 </resources>

@@ -508,4 +508,6 @@
     <string name="notif_tweak_reminder_title">Az alkalmazásod vár rád</string>
     <string name="notif_tweak_reminder_body">Próbálj ki egy változtatást az első alkalmazásodon. Csak egy percet vesz igénybe.</string>
     <string name="main_tweak_reminder_banner">Az első alkalmazásod készen áll a módosításra. Koppints a finomításhoz.</string>
+    <string name="ask_something_else">Valami más</string>
+    <string name="ask_own_hint">Írd le, mit szeretnél</string>
 </resources>

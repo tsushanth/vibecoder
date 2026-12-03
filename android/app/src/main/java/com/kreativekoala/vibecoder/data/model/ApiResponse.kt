@@ -182,7 +182,8 @@ data class GenerateRequest(
     val prompt: String,
     val userId: String,
     val userName: String? = null,
-    val referenceImage: String? = null
+    val referenceImage: String? = null,
+    val capabilities: List<String> = ASK_CAPABILITIES
 )
 
 data class TweakRequest(

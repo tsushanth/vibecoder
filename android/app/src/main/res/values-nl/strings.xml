@@ -555,4 +555,6 @@
     <string name="notif_tweak_reminder_title">Je app wacht op je</string>
     <string name="notif_tweak_reminder_body">Probeer één aanpassing aan je eerste app. Het kost een minuut.</string>
     <string name="main_tweak_reminder_banner">Je eerste app is klaar voor een aanpassing. Tik om hem aan te passen.</string>
+    <string name="ask_something_else">Iets anders</string>
+    <string name="ask_own_hint">Typ wat je wilt</string>
 </resources>

@@ -555,4 +555,6 @@
     <string name="notif_tweak_reminder_title">你的应用在等你</string>
     <string name="notif_tweak_reminder_body">给你的第一个应用试试做一处改动吧,只需一分钟。</string>
     <string name="main_tweak_reminder_banner">你的第一个应用可以改一改了。点按即可调整。</string>
+    <string name="ask_something_else">其他</string>
+    <string name="ask_own_hint">输入你想要的内容</string>
 </resources>
