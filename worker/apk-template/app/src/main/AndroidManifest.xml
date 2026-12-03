@@ -8,6 +8,16 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.VibeBuild"
         android:usesCleartextTraffic="true">
+        <!-- Hands the camera app a place for a photo the exported app asked for -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.captures"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/captures" />
+        </provider>
         <activity
             android:name=".MainActivity"
             android:exported="true"

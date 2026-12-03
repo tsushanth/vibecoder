@@ -256,3 +256,15 @@ test('/build-apk: a capacitor APK with an extra permission, or one that cannot b
         assert.equal(dead.status, 500); assert.match(dead.body.error, /aapt2/);
     });
 });
+
+test('/build-apk: the default shell declares a device permission only when the bundle uses it', { timeout: 60000 }, async () => {
+    await withServer(async ({ post, home }) => {
+        fs.writeFileSync(path.join(home, 'legacy/app/src/main/AndroidManifest.xml'), '<manifest>\n    <uses-permission android:name="android.permission.INTERNET" />\n</manifest>\n');
+        fs.writeFileSync(path.join(home, 'legacy/gradlew'), '#!/bin/sh\nmkdir -p app/build/outputs/apk/release\ncp app/src/main/AndroidManifest.xml app/build/outputs/apk/release/app-release.apk\n');
+        const manifestFor = async (html) => { const r = await post({ projectId: 'p', bundle: storedZip({ 'index.html': html }), appName: 'App' }); assert.equal(r.status, 200, JSON.stringify(r.body)); return Buffer.from(r.body.apk, 'base64').toString(); };
+        assert.doesNotMatch(await manifestFor('<h1>plain</h1>'), /CAMERA|LOCATION|RECORD_AUDIO/);
+        const located = await manifestFor('<script>navigator.geolocation.getCurrentPosition(f)</script>');
+        assert.match(located, /ACCESS_FINE_LOCATION/);
+        assert.doesNotMatch(located, /CAMERA|RECORD_AUDIO/);
+    });
+});
