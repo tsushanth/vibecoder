@@ -34,7 +34,7 @@ test('ask rules replace the never-ask line and keep every other rule', () => {
     const asking = withAskRules(BUILD_RULES);
     assert.doesNotMatch(asking, /never ask the user questions; if the request is unsafe/);
     for (const line of BUILD_RULES.split('\n').slice(0, -1)) assert.ok(asking.includes(line), line);
-    assert.match(asking, /BUILD is the default/);
+    assert.match(asking, /BUILD, without asking, is the normal case/);
     assert.ok(buildMessages({ rules: 'RULES', prompt: 'x', ask: true })[1].content.endsWith(asking));
 });
 
@@ -74,6 +74,9 @@ test('parseAsk: only a block outside the app files, 2 to 4 usable options', () =
     const many = normalizeQuestion({ question: 'q', options: ['a', 'a', 'b', 'c', 'd', 'e'].map((label) => ({ label })) });
     assert.deepEqual(many.options.map((o) => o.label), ['a', 'b', 'c', 'd']);
     assert.ok(!/http/.test(normalizeQuestion({ question: 'see https://x.test now', options: Q.options }).question));
+    const extra = normalizeQuestion({ question: 'q', options: [{ label: '1. Demo' }, { label: '2) 3D viewer' }, { label: 'Otra cosa' }, { label: '4. 기타 (직접 입력)' }] });
+    assert.deepEqual(extra.options.map((o) => o.label), ['Demo', '3D viewer'], 'numbering and a "something else" option are the app\'s job');
+    assert.deepEqual(normalizeQuestion({ question: 'q', options: [{ label: 'Other apps blocker' }, { label: 'B' }] }).options.length, 2);
 });
 
 // ---------- the real worker process

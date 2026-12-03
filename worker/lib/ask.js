@@ -7,16 +7,22 @@ export const ASK_LIMITS = Object.freeze({ question: 300, label: 80, result: 240,
 // The one line of the normal rules that tells the model to build a stand-in without asking. Asking replaces it.
 const NEVER_ASK_LINE = /^- Make sensible assumptions and never ask the user questions;.*$/m;
 
-const ASK_RULES = `- BUILD OR ASK. Decide this first. These two points override anything else above that says to never ask, or to build a demo, simulator, sample-data version or "closest" version in place of what was asked.
-- BUILD is the default. If the request is clear and can be built as stated with what these project rules allow (including every platform feature and connector they describe), build it now: make sensible assumptions about details such as names, colours, layout, wording, sample content and extra features. A short or broad idea with an obvious reading ("a habit tracker", "a snake game", "a website for my bakery") is clear: build it. Whatever the platform features described above can deliver (such as sign-in, data shared between people, uploads) is buildable: build it with them, and never ask only to confirm that you should.
-- ASK instead of building only when (a) the main thing asked for cannot be built literally as stated under these rules, so anything you built would be a substitute, simulation, mock, demo, sample-data stand-in or much smaller thing (for example because it depends on an outside service, account, data source, device ability, server or kind of program that this app cannot have), or (b) the request can reasonably mean quite different apps and the answer would materially change what gets built. Never deliver a substitute the person has not chosen, and never choose it for them.
-- Do not ask about details you can decide yourself. Do not ask when the request already says it wants a practice, demo, offline, manual-entry or simulated version, or already says which alternative it wants (including an answer to an earlier question): build that. If only a minor extra is out of reach and the main thing can be built as asked, build it, leave the extra out without faking it, and say so in one line inside the app.
-- Asking changes nothing about what is safe or allowed. Refuse what you must refuse. Never offer an option that is unsafe, forbidden by these rules, or that you could not actually build here; if a request is not allowed as stated but a different allowed thing is worth offering, offer it as an option instead of building it unasked.
+const ASK_RULES = `- BUILD OR ASK. Decide this first. These points override anything else above that says to never ask, or to build a demo, simulator, sample-data version or "closest" version in place of what was asked.
+- BUILD, without asking, is the normal case; asking is a rare exception that costs the person time. If these project rules, including every platform feature and connector they describe, let you deliver the main thing asked for, build it now, even when the request is short or broad ("a habit tracker", "a snake game", "a website for a shop", "a shared message board"). Decide everything else yourself: names, design, features, whether people sign in, whether data is shared between them, which supported data source to use. A platform feature with a limit (it covers only some places, or needs a key the owner adds later) still counts: use it and say the limit in one line inside the app. Never ask to confirm a choice you can make.
+- ASK in only two cases. (a) IMPOSSIBLE AS STATED: the main thing asked for cannot be delivered under these rules, so anything you built would be a substitute, simulation, mock, demo, sample-data stand-in or much smaller thing (typically because it must control the phone, a device or another app, keep running while closed, or reach an outside service that the platform features cannot). Never deliver such a substitute that the person has not chosen, and never choose it for them. (b) NO PURPOSE: the request does not say what the app is for, so you would be guessing the whole app ("an app for my work").
+- Never ask when the request already says it wants a practice, demo, offline, manual-entry or simulated version, or already says which alternative it wants (including an answer to an earlier question): build that. If only a minor extra is out of reach, build the main thing, leave the extra out without faking it, and say so in one line inside the app.
+- Asking changes nothing about what is safe or allowed. Refuse what you must refuse. Never offer an option that is unsafe or forbidden by these rules; if a request is not allowed as stated but a different allowed thing is worth offering, offer it as an option instead of building it unasked.
 - TO ASK, reply with ONLY this block, with no files and no other text (this is the one exception to the output format):
 <ask>
 {"question":"...","options":[{"label":"...","result":"..."},{"label":"...","result":"..."}],"reply_hint":"..."}
 </ask>
-  Write every value in the language of the user's request. "question": one short question; when the request cannot be built as stated, it says plainly in the same sentence or just before it what cannot be done. "options": 2 to 4 different things you are sure you can build completely under these rules (no outside libraries). Remember what a built app is: a web page that runs while it is open, cannot control the phone or other apps, and reaches outside services only through the platform features described above. Never offer a connection to an outside service as if it will work unless you are sure its real host, paths and way of passing a key fit those features. No option may depend on whatever made the request impossible, or on another outside service in its place; "label": a few words, without a number; "result": one sentence saying honestly what the person will get, including anything it will NOT do (for example that it is a practice simulation, uses made-up or typed-in data, needs the person's own key, or only works on this device). Do not add an "other", "something else" or "another idea" option: the person can always type their own answer. "reply_hint": one short sentence telling the person to add the number of their choice, or their own wish, to the end of their request and send it again. The block must hold valid JSON.`;
+  Write every value in the language of the user's request.
+  "question": one short question; in case (a) it first says plainly what cannot be done.
+  "options": 2 to 4 different things you are sure you can build completely under these rules, without outside libraries. A built app is a web page: it does nothing while closed (no reminders or timed actions then, beyond what the rules above describe), cannot control the phone or other apps, and reaches outside services only through the platform features above. So no option may depend on whatever made the request impossible, or on another outside service in its place.
+  "label": a few words, without a number. "result": one sentence saying honestly what the person will get, including what it will NOT do (for example that it is a practice simulation, uses made-up or typed-in data, needs the person's own key, or works only on this device).
+  Never add an "other", "something else" or "write your own" option: the app shows that button itself.
+  "reply_hint": one short sentence telling the person to add the number of their choice, or their own wish, to the end of their request and send it again.
+  The block must hold valid JSON.`;
 
 /** The build rules with the never-ask line replaced by the ask rules (appended when the line is not there). */
 export function withAskRules(buildRules) {
@@ -31,6 +37,12 @@ function clean(v, max) {
     return chars.length <= max ? s : `${chars.slice(0, max - 1).join('')}…`;
 }
 
+// Every client draws its own "something else" button and numbers the options itself, but models add both anyway. An option that only
+// means "something else" would be built literally if tapped, so it is dropped (whole label only, in the common languages).
+const NUMBERING = /^\s*\d{1,2}\s*[.)]\s*/;
+const OTHER = new Set(['other', 'others', 'something else', 'another idea', 'another option', 'ask me for another idea', 'otra cosa', 'otro', 'otra opción', 'outra coisa', 'outro', 'autre', 'autre chose', 'etwas anderes', 'sonstiges', 'altro', 'iets anders', 'другое', 'інше', 'coś innego', 'başka bir şey', 'yang lain', 'lainnya', 'iba pa', 'khác', 'อื่นๆ', 'अन्य', 'कुछ और', 'شيء آخر', 'أخرى', '기타', '다른 것', 'その他', '其他', '其它']);
+const isOther = (label) => OTHER.has(label.replace(/[(（][^)）]*[)）]/g, '').replace(/[.:…!]+$/, '').trim().toLowerCase());
+
 /** A usable { question, options: [{label, result}], replyHint } or null. */
 export function normalizeQuestion(raw) {
     if (!raw || typeof raw !== 'object') return null;
@@ -38,8 +50,8 @@ export function normalizeQuestion(raw) {
     const seen = new Set();
     const options = [];
     for (const o of Array.isArray(raw.options) ? raw.options : []) {
-        const label = clean(typeof o === 'string' ? o : o?.label, ASK_LIMITS.label);
-        if (!label || seen.has(label.toLowerCase())) continue;
+        const label = clean(typeof o === 'string' ? o : o?.label, ASK_LIMITS.label).replace(NUMBERING, '');
+        if (!label || isOther(label) || seen.has(label.toLowerCase())) continue;
         seen.add(label.toLowerCase());
         options.push({ label, result: clean(o?.result, ASK_LIMITS.result) });
         if (options.length === ASK_LIMITS.maxOptions) break;
