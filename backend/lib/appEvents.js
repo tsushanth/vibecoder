@@ -47,12 +47,19 @@ export const EVENTS = Object.freeze([
     'tweak_prompt_shown',
     'tweak_prompt_tapped',
     'tweak_submitted',
+    // "Ask, then build" (lib/askFlow.js). question_shown: a new build came back as a question instead of an app. Then one of: an option was
+    // chosen (props.option_index), the person typed their own answer, or it was left unanswered for a day. The build that follows an answer
+    // is build_started / build_ready / build_failed with build_kind 'answer'.
+    'question_shown',
+    'question_option_chosen',
+    'question_free_text',
+    'question_abandoned',
 ]);
 const EVENT_SET = new Set(EVENTS);
 
 export const SOURCES = Object.freeze(['web', 'android', 'ios', 'api', 'telegram', 'sms', 'whatsapp']);
 export const PROMPT_LENGTH_BUCKETS = Object.freeze(['lt40', '40_99', '100_249', '250_799', '800plus']);
-export const BUILD_KINDS = Object.freeze(['new', 'retry', 'tweak', 'fork']);
+export const BUILD_KINDS = Object.freeze(['new', 'retry', 'tweak', 'fork', 'answer']);
 // Which limit was hit (rate_limited) or which plan gate was shown (paywall_or_cap_shown).
 export const CAPS = Object.freeze([
     'hourly_generation', 'daily_generations', 'tweaks_per_project', 'plan_hourly', 'worker_busy', 'worker_quota',
@@ -116,6 +123,8 @@ const PROP_VALIDATORS = Object.freeze({
     via: oneOf(NEXT_STEP_VIA),
     category: oneOf(NEXT_STEP_CATEGORIES),
     slot: intIn(0, 9), // which of the suggested tweaks (0 to 2 today)
+    option_count: intIn(2, 4),
+    option_index: intIn(0, 3),
     app_version: (v) => (typeof v === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v) ? v : undefined),
     lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2}|zh-(?:TW|HK))$/.test(v) ? v : undefined), // the UI language the person saw, two letters
 });

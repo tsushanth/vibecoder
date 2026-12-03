@@ -4,6 +4,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.kreativekoala.vibecoder.MainActivity
 import com.kreativekoala.vibecoder.data.local.UserPreferences
+import com.kreativekoala.vibecoder.data.model.AnswerRequest
+import com.kreativekoala.vibecoder.data.model.AskOption
+import com.kreativekoala.vibecoder.data.model.BuildQuestion
 import com.kreativekoala.vibecoder.data.model.BuildPlan
 import com.kreativekoala.vibecoder.data.model.ProjectProgress
 import com.kreativekoala.vibecoder.data.model.Project
@@ -337,6 +340,90 @@ class CreateViewModelTest {
         assertEquals(ChatStage.Ready, vm.uiState.value.chatStage)
         // After two 404s the progress endpoint is no longer hit.
         coVerify(exactly = 2) { projects.getProgress("p1") }
+        vm.newChat()
+    }
+
+    // ---------- ask, then build ----------
+
+    private val question = BuildQuestion("What would help?", listOf(AskOption("Checklist", "Ticked by hand."), AskOption("Practice panel", "Made-up data.")), 1)
+
+    private fun TestScope.askedVm(vararg after: ProjectProgress): CreateViewModel {
+        generateEmits(SseEvent.Queued("p1"))
+        coEvery { projects.getProgress("p1") } returnsMany listOf(ProjectProgress(status = "question", question = question), *after)
+        val vm = vm(); startBuild(vm, "control my lights")
+        advanceTimeBy(2_100); runCurrent()
+        assertEquals(ChatStage.Question, vm.uiState.value.chatStage)
+        return vm
+    }
+
+    @Test fun a_question_is_shown_and_kept_for_next_time() = runTest {
+        val vm = askedVm()
+        assertEquals(question, vm.uiState.value.buildQuestion)
+        assertNull(vm.uiState.value.buildFailure)
+        assertEquals("Question", snapshot.map["stage"])
+        coVerify { userPrefs.clearPendingGeneration() }
+        advanceTimeBy(60_000) // it waits: no more polling, no timeout
+        coVerify(exactly = 1) { projects.getProgress("p1") }
+        vm.newChat()
+        assertNull(vm.uiState.value.buildQuestion)
+        assertTrue(snapshot.map.isEmpty())
+    }
+
+    @Test fun choosing_an_option_builds_it_in_the_same_project() = runTest {
+        val sent = slot<AnswerRequest>()
+        coEvery { projects.answer("p1", capture(sent)) } just Runs
+        val vm = askedVm(ProjectProgress(status = "ready"))
+        vm.answerOption(5) // no such option
+        vm.answerOption(1); vm.answerOption(1)
+        runCurrent()
+        assertEquals(ChatStage.Building, vm.uiState.value.chatStage)
+        advanceTimeBy(2_100); runCurrent()
+        assertEquals(ChatStage.Ready, vm.uiState.value.chatStage)
+        assertEquals("p1", vm.uiState.value.savedProjectId)
+        coVerify(exactly = 1) { projects.answer(any(), any()) }
+        assertEquals(AnswerRequest("u1", option = 1, text = null, round = 1), sent.captured)
+        vm.newChat()
+    }
+
+    @Test fun own_words_are_checked_and_a_refused_answer_keeps_the_question() = runTest {
+        coEvery { projects.answer(any(), any()) } throws IOException("offline")
+        val vm = askedVm()
+        vm.answerText("  ")
+        vm.answerText("see https://example.com")
+        assertNotNull(vm.uiState.value.answerError)
+        coVerify(exactly = 0) { projects.answer(any(), any()) }
+        vm.answerText("just a diary"); runCurrent()
+        assertEquals(ChatStage.Question, vm.uiState.value.chatStage)
+        assertFalse(vm.uiState.value.isAnswering)
+        assertEquals("res:${com.kreativekoala.vibecoder.R.string.err_build_start}", vm.uiState.value.answerError)
+        vm.editPrompt()
+        assertEquals(ChatStage.Idle, vm.uiState.value.chatStage)
+        assertEquals("control my lights", vm.uiState.value.prompt)
+    }
+
+    @Test fun an_already_answered_question_just_follows_the_build() = runTest {
+        coEvery { projects.answer(any(), any()) } throws HttpException(Response.error<Any>(409, "{}".toResponseBody()))
+        val vm = askedVm(ProjectProgress(status = "ready"))
+        vm.answerOption(0); advanceTimeBy(2_100); runCurrent()
+        assertEquals(ChatStage.Ready, vm.uiState.value.chatStage)
+        vm.newChat()
+    }
+
+    @Test fun a_waiting_question_comes_back_after_the_app_is_closed() = runTest {
+        askedVm()
+        coEvery { projects.getProgress("p1") } returns ProjectProgress(status = "question", question = question)
+        val again = vm(); advanceUntilIdle()
+        assertEquals(ChatStage.Question, again.uiState.value.chatStage)
+        assertEquals("control my lights", again.uiState.value.chatPrompt)
+        again.newChat()
+    }
+
+    @Test fun a_question_that_cannot_be_shown_is_a_failed_build() = runTest {
+        generateEmits(SseEvent.Queued("p1"), thenHang = true)
+        coEvery { projects.getProgress("p1") } returns ProjectProgress(status = "question")
+        val vm = vm(); startBuild(vm)
+        advanceTimeBy(2_100); runCurrent()
+        assertEquals(ChatStage.Failed, vm.uiState.value.chatStage)
         vm.newChat()
     }
 

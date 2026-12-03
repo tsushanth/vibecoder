@@ -555,4 +555,6 @@
     <string name="notif_tweak_reminder_title">Naghihintay ang app mo</string>
     <string name="notif_tweak_reminder_body">Subukan ang isang pagbabago sa unang app mo. Isang minuto lang.</string>
     <string name="main_tweak_reminder_banner">Handa nang baguhin ang unang app mo. I-tap para i-tweak.</string>
+    <string name="ask_something_else">Iba pa</string>
+    <string name="ask_own_hint">I-type ang gusto mo</string>
 </resources>

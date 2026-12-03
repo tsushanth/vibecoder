@@ -555,4 +555,6 @@
     <string name="notif_tweak_reminder_title">Ваше приложение ждёт</string>
     <string name="notif_tweak_reminder_body">Попробуйте внести одно изменение в первое приложение. Это займёт минуту.</string>
     <string name="main_tweak_reminder_banner">Ваше первое приложение готово к изменениям. Нажмите, чтобы доработать его.</string>
+    <string name="ask_something_else">Другое</string>
+    <string name="ask_own_hint">Напишите, что вам нужно</string>
 </resources>

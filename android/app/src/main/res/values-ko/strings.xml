@@ -555,4 +555,6 @@
     <string name="notif_tweak_reminder_title">앱이 기다리고 있어요</string>
     <string name="notif_tweak_reminder_body">첫 앱을 한 가지만 바꿔 보세요. 1분이면 충분해요.</string>
     <string name="main_tweak_reminder_banner">첫 앱을 수정할 준비가 되었어요. 탭해서 수정해 보세요.</string>
+    <string name="ask_something_else">다른 것</string>
+    <string name="ask_own_hint">원하는 것을 입력하세요</string>
 </resources>
