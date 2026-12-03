@@ -1,6 +1,7 @@
 import { injectAppId } from "./appId.js";
 import { stripPrivateFiles } from "./publishFilter.js";
 import { createReferenceCheck, createReferenceGuard } from "./referencePhoto.js";
+import { isHiddenPath } from "./hiddenFiles.js";
 import { promoScript } from "./promoBar.js";
 import express from "express";
 import { Buffer } from "buffer";
@@ -368,6 +369,12 @@ const blockedReferencePicture = createReferenceGuard(siteShowsPicture, () => not
 
 async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false } = {}) {
   if (await blockedReferencePicture(subdomain, reqPath, res)) return;
+  // Before anything is read, so no fallback can hand such a file out (hiddenFiles.js).
+  if (isHiddenPath(reqPath)) {
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    return res.status(404).type("html").send(notFoundPage(null));
+  }
 
   const normalized = reqPath === "/" || reqPath === ""
     ? "index.html"

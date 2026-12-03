@@ -12,6 +12,7 @@
 //    owner/repo/ref/path are validated by strict charset so they cannot alter host or path.
 //  - Every outbound fetch has a timeout and redirect: 'error'.
 import { withoutReferencePicture } from '../lib/referencePicture.js';
+import { withoutHiddenFiles } from '../lib/hiddenFiles.js';
 import express from 'express';
 import zlib from 'zlib';
 import { rateLimitKey } from '../lib/clientIp.js';
@@ -295,7 +296,7 @@ router.post('/export', exportLimiter, async (req, res) => {
             } catch { /* fall through to DB bundle */ }
         }
         // an export can end up in a public repository: it does not carry a leftover reference picture
-        bundle = withoutReferencePicture(bundle || project.bundle);
+        bundle = withoutHiddenFiles(withoutReferencePicture(bundle || project.bundle));
         if (!bundle) return res.status(400).json({ error: 'No bundle available for this project' });
 
         const files = readZip(bundle).map(f => ({ path: safePath(f.path), data: f.data })).filter(f => f.path);

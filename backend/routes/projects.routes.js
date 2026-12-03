@@ -49,6 +49,7 @@ import { noteProjectCreated } from '../lib/outreachEventsInstance.js';
 import { watchBuild, refuse, insertRefusal, reportRefusal } from '../lib/buildRefusal.js';
 import { isCommitSha } from '../lib/commitId.js';
 import { needsHostedPreview, hostedPreviewUrl } from '../lib/hostedPreview.js';
+import { withoutHiddenFiles } from '../lib/hiddenFiles.js';
 import { mayHoldReferencePicture, withoutReferencePicture } from '../lib/referencePicture.js';
 import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion } from '../lib/askFlow.js';
 import { createTweakGuard } from '../lib/tweakGuard.js';
@@ -2097,7 +2098,7 @@ router.post('/:id/export-apk', async (req, res) => {
         }
 
         // an APK is made to be passed around: it does not carry a leftover reference picture
-        bundle = withoutReferencePicture(bundle);
+        bundle = withoutHiddenFiles(withoutReferencePicture(bundle));
         if (!bundle) return res.status(400).json({ error: 'Could not retrieve project bundle. Try previewing the project first.' });
 
         console.log(`[export-apk] Building APK for project ${id}: "${project.title}"`);
@@ -2175,6 +2176,8 @@ router.get('/:id', async (req, res) => {
                 console.error(`[fetch] Bundle fetch error: ${gitErr.message}`);
             }
         }
+
+        bundle = withoutHiddenFiles(bundle); // repository and environment files go to nobody
 
         const byCreator = async () => {
             const caller = await (req.app.locals.verifyUser || verifiedUserId)(req);
@@ -2270,6 +2273,7 @@ router.get('/:id/files', async (req, res) => {
 
         if (error?.code === 'PGRST116') return res.status(404).json({ error: 'Project not found' });
         if (error) throw error;
+        if (data) data.bundle = withoutHiddenFiles(data.bundle);
         if (!data || !data.bundle) return res.status(404).json({ error: 'Project or bundle not found' });
 
         // Proxy to worker which can unzip and list files
@@ -2831,6 +2835,7 @@ router.patch('/:id', async (req, res) => {
             return res.status(500).json({ error: 'Could not save the new title' });
         }
         console.log(`[patch] Project ${id} updated: ${Object.keys(update.fields).join(', ')}`);
+        if (data?.bundle) data.bundle = withoutHiddenFiles(data.bundle);
         if ('is_public' in update.fields) refreshBrowseCache();
         res.json({ success: true, project: data });
     } catch (err) {
@@ -2867,7 +2872,7 @@ router.post('/:id/fork', watchBuild('fork'), async (req, res) => {
         }
 
         // the remix gets the app, not the picture its creator attached when it was built
-        original.bundle = withoutReferencePicture(original.bundle);
+        original.bundle = withoutHiddenFiles(withoutReferencePicture(original.bundle));
         if (!original.bundle) {
             refuse(res, 'no_bundle');
             return res.status(400).json({ error: 'Project has no bundle to fork' });
