@@ -1,5 +1,11 @@
 # Deployed releases (Play)
 
+## Backend v83 2026-12-03: Telegram bot no longer builds a bare management word or greeting (PR #199, main 3e2a223)
+- Fly `vibecoder-api` v83, image deployment-01M8Y9GKYDZED18Z94NW2MM2KT: `flyctl deploy --remote-only` from a clean detached worktree of origin/main 3e2a223 (backend tree 5ac92dc0, equal to origin/main). Quiet moment checked first (activeBuildCount 0, no recent `building` row). Backend tests 1057/1057. No migration, secret or flag change.
+- What: a whole message that is only a management word, greeting or yes/no (list in `backend/lib/telegram/notAnApp.js`), or only emoji/punctuation, gets the existing localized help text instead of starting a build. Counted as `channel_events` event `help` with `command: text`.
+- Verified after deploy: release v83, `/api/health` and `/api/health/deep` ready, webhook with a wrong path secret 401, `bot.js` and `notAnApp.js` on the machine hash-equal to main, the deployed matcher returns true for the listed words and false for real descriptions. Not verified: a real Telegram message.
+- Rollback: `flyctl releases rollback 82 -a vibecoder-api`.
+
 ## Android 2.7.6 (82) 2026-12-02: production inProgress 20% (staged by the release-approvals engine; 2.7.5 stays completed)
 - Source: origin/main `b4cbcd6`, tag `play/2.7.6-82`. AAB sha256 `10d8a789db74c035d740e0477af60426dbc17e756d9b1778bd21ae80f3ff0cf1`. [ra-staged play/2.7.6-82]
 - Every step of the rollout (time at each fraction, gate results, who changed it) is in the release-approvals ledger on the Mac mini; the earlier entry for this versionCode below records the internal upload and its checks.
