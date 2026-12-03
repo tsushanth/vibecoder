@@ -1,10 +1,5 @@
 {
   "create": {
-    "ask": {
-      "somethingElse": "Something else",
-      "ownHint": "Type what you want",
-      "send": "Build this"
-    },
     "hero": {
       "title": "What do you want to build?",
       "help": "Describe what your app should do. You can try it, change it and publish it."

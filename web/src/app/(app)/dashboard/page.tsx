@@ -7,7 +7,6 @@ import { useTranslations } from 'next-intl';
 import { useAuthStore } from '@/stores/authStore';
 import { api, ApiError } from '@/lib/api';
 import { ProjectRow, appStatus, type OwnedProject } from '@/components/project/ProjectCard';
-import { ASK_CAPABILITIES } from '@/lib/askQuestion';
 import type { MyProjectsResponse } from '@/types/api';
 import { canRetry, retryErrorKey, withStatus } from '@/lib/retryBuild';
 import { useCreatorVisits } from '@/lib/useCreatorVisits';
@@ -32,7 +31,7 @@ export default function DashboardPage() {
     if (!user) return;
     if (!quiet) setIsLoading(true);
     try {
-      const data = await api.get<MyProjectsResponse>(`/api/projects/my?userId=${user.id}&ask=1`);
+      const data = await api.get<MyProjectsResponse>(`/api/projects/my?userId=${user.id}`);
       const list = [...(data.projects as OwnedProject[])].sort(
         (a, b) => new Date(b.updated_at || b.created_at).getTime() - new Date(a.updated_at || a.created_at).getTime()
       );
@@ -66,7 +65,7 @@ export default function DashboardPage() {
     });
     setProjects((prev) => withStatus(prev, p.id, 'building'));
     try {
-      await api.post(`/api/projects/${p.id}/retry`, { userId: user.id, capabilities: ASK_CAPABILITIES });
+      await api.post(`/api/projects/${p.id}/retry`, { userId: user.id });
     } catch (err) {
       const key = retryErrorKey(err instanceof ApiError ? err.status : undefined, err instanceof Error ? err.message : undefined);
       // "not failed" means it is already running or done (another tab, or a double tap): show the server's state instead.
@@ -136,7 +135,7 @@ export default function DashboardPage() {
               key={p.id}
               project={p}
               visits={visits.apps[p.id]}
-              onOpen={() => router.push(appStatus(p) === 'question' ? `/project/new?answer=${p.id}` : `/project/${p.id}`)}
+              onOpen={() => router.push(`/project/${p.id}`)}
               onDelete={() => { setDeleteError(null); setPendingDelete(p); }}
               onRetry={() => void retryBuild(p)}
               retryError={retryErrors[p.id]}

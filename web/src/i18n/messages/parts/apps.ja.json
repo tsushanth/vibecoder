@@ -17,7 +17,6 @@
     "emptyExplore": "ほかの人が作ったアプリを見る",
     "updated": "{time}に更新",
     "status": {
-      "question": "回答待ち",
       "building": "作成中",
       "buildingHint": "約5分",
       "failed": "作成に失敗しました",

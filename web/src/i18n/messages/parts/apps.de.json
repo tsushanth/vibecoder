@@ -17,7 +17,6 @@
     "emptyExplore": "Ansehen, was andere gebaut haben",
     "updated": "Aktualisiert {time}",
     "status": {
-      "question": "Wartet auf deine Antwort",
       "building": "Wird gebaut",
       "buildingHint": "Etwa 5 Minuten",
       "failed": "Build fehlgeschlagen",

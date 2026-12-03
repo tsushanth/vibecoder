@@ -53,11 +53,4 @@ export interface SSEProjectFile {
   type: string;
 }
 
-/** The build came back as a question instead of an app (lib/askQuestion.ts). */
-export interface SSEQuestionEvent {
-  type: 'question';
-  projectId: string;
-  question: unknown;
-}
-
-export type SSEEvent = SSEQueuedEvent | SSEStatusEvent | SSEResultEvent | SSEErrorEvent | SSEQuestionEvent;
+export type SSEEvent = SSEQueuedEvent | SSEStatusEvent | SSEResultEvent | SSEErrorEvent;

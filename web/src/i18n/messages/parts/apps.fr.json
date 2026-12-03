@@ -17,7 +17,6 @@
     "emptyExplore": "Voir ce que les autres ont créé",
     "updated": "Mise à jour {time}",
     "status": {
-      "question": "En attente de votre réponse",
       "building": "En construction",
       "buildingHint": "Environ 5 minutes",
       "failed": "Échec de la construction",

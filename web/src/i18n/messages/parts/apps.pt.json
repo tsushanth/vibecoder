@@ -17,7 +17,6 @@
     "emptyExplore": "Ver o que outras pessoas criaram",
     "updated": "Atualizado {time}",
     "status": {
-      "question": "Precisa da sua resposta",
       "building": "Construindo",
       "buildingHint": "Cerca de 5 minutos",
       "failed": "A construção falhou",
