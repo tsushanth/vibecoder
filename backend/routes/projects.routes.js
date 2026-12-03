@@ -36,7 +36,7 @@ import { captureChatSecrets, redactForLog } from '../services/chatSecrets.js';
 import { denyUnlessActor, denyUnlessCostActor, noteStrictIdentity } from '../lib/actAs.js';
 import { resolveGenerateIdentity, generateAuthMode, isInternalRequest } from '../lib/generateAuth.js';
 import { costGuard, sendRefusal, isEstablished } from '../lib/costGuard.js';
-import { lookupUser } from '../lib/verifiedUser.js';
+import { lookupUser, verifiedUserId } from '../lib/verifiedUser.js';
 import { decisionSink } from '../lib/costDecisions.js';
 import { removeSites, disableSiteApps, projectSiteSubdomains } from '../lib/siteRemoval.js';
 import { looksLikePastedCode } from '../lib/promptGuard.js';
@@ -48,6 +48,7 @@ import { recordSignupSource } from '../lib/signupSource.js';
 import { noteProjectCreated } from '../lib/outreachEventsInstance.js';
 import { watchBuild, refuse, insertRefusal, reportRefusal } from '../lib/buildRefusal.js';
 import { isCommitSha } from '../lib/commitId.js';
+import { mayHoldReferencePicture, withoutReferencePicture } from '../lib/referencePicture.js';
 import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion } from '../lib/askFlow.js';
 
 const router = express.Router();
@@ -2092,6 +2093,10 @@ router.post('/:id/export-apk', async (req, res) => {
             return res.status(400).json({ error: 'Could not retrieve project bundle. Try previewing the project first.' });
         }
 
+        // an APK is made to be passed around: it does not carry a leftover reference picture
+        bundle = withoutReferencePicture(bundle);
+        if (!bundle) return res.status(400).json({ error: 'Could not retrieve project bundle. Try previewing the project first.' });
+
         console.log(`[export-apk] Building APK for project ${id}: "${project.title}"`);
 
         // Forward to worker for APK build (long timeout - Gradle takes ~60s)
@@ -2166,6 +2171,12 @@ router.get('/:id', async (req, res) => {
             } catch (gitErr) {
                 console.error(`[fetch] Bundle fetch error: ${gitErr.message}`);
             }
+        }
+
+        // A leftover reference picture goes only to the creator, proved by their own token. A fork's copy came from someone else.
+        if (mayHoldReferencePicture(bundle)) {
+            const own = !String(data.description || '').startsWith('Forked from "') && (await (req.app.locals.verifyUser || verifiedUserId)(req)) === data.creator_id;
+            if (!own) bundle = withoutReferencePicture(bundle);
         }
 
         // Increment play count (fire-and-forget)
@@ -2789,6 +2800,8 @@ router.post('/:id/fork', watchBuild('fork'), async (req, res) => {
             return res.status(404).json({ error: 'Project not found' });
         }
 
+        // the remix gets the app, not the picture its creator attached when it was built
+        original.bundle = withoutReferencePicture(original.bundle);
         if (!original.bundle) {
             refuse(res, 'no_bundle');
             return res.status(400).json({ error: 'Project has no bundle to fork' });
