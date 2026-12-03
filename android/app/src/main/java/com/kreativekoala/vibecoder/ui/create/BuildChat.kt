@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kreativekoala.vibecoder.data.model.BuildQuestion
 import com.kreativekoala.vibecoder.ui.theme.*
 import com.kreativekoala.vibecoder.ui.apps.explore.ExploreListingSection
 import com.kreativekoala.vibecoder.ui.apps.keys.AppKeysSection
@@ -62,7 +63,10 @@ fun BuildChatThread(
     onUpgrade: () -> Unit,
     modifier: Modifier = Modifier,
     /** Shown under the progress card while a build runs (the "notify me" prompt). */
-    whileBuilding: @Composable () -> Unit = {}
+    whileBuilding: @Composable () -> Unit = {},
+    /** The person's answer to a question: one of the options, or their own words. */
+    onAnswerOption: (Int) -> Unit = {},
+    onAnswerText: (String) -> Unit = {}
 ) {
     val scroll = rememberScrollState()
     val focus = remember { FocusRequester() }
@@ -142,6 +146,12 @@ fun BuildChatThread(
             }
 
             if (stage == ChatStage.Building) whileBuilding()
+
+            if (stage == ChatStage.Question) {
+                state.buildQuestion?.let { question ->
+                    QuestionCard(question, state.isAnswering, state.answerError, onAnswerOption, onAnswerText, onEditPrompt, onNewApp)
+                }
+            }
 
             if (stage == ChatStage.Failed) {
                 AssistantCard {
@@ -290,6 +300,58 @@ fun BuildChatThread(
         }
     }
 }
+
+/** The question a build came back with: one button per option (with what it will produce) and "Something else" for own words. */
+@Composable
+private fun QuestionCard(
+    question: BuildQuestion,
+    busy: Boolean,
+    error: String?,
+    onOption: (Int) -> Unit,
+    onText: (String) -> Unit,
+    onEditPrompt: () -> Unit,
+    onNewApp: () -> Unit
+) {
+    var writing by remember(question) { mutableStateOf(false) }
+    var own by remember(question) { mutableStateOf("") }
+    AssistantCard {
+        Text(question.question, color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        question.choices().forEachIndexed { i, option ->
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = { onOption(i) }, enabled = !busy, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(option.label, color = VibePurple, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                    option.result?.takeIf { it.isNotBlank() }?.let { Text(it, color = TextSecondary, fontSize = 12.sp) }
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(onClick = { writing = true }, enabled = !busy, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+            Text(stringResource(R.string.ask_something_else), color = VibePurple, modifier = Modifier.fillMaxWidth(), fontSize = 14.sp)
+        }
+        if (writing) {
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = own, onValueChange = { own = it.take(ANSWER_MAX_CHARS) }, modifier = Modifier.fillMaxWidth(), maxLines = 4,
+                placeholder = { Text(stringResource(R.string.ask_own_hint), color = TextTertiary) },
+                colors = OutlinedTextFieldDefaults.colors(focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary, cursorColor = VibePurple)
+            )
+            Spacer(Modifier.height(8.dp))
+            Button(onClick = { onText(own) }, enabled = !busy && own.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = VibePurple)) {
+                Text(stringResource(R.string.build_chat_build_this))
+            }
+        }
+        if (busy) { Spacer(Modifier.height(8.dp)); LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = VibePurple, trackColor = DarkSurfaceElevated) }
+        error?.let { Spacer(Modifier.height(8.dp)); Text(it, color = Red, fontSize = 13.sp) }
+        Spacer(Modifier.height(4.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = onEditPrompt) { Text(stringResource(R.string.build_chat_edit_prompt), color = TextSecondary) }
+            TextButton(onClick = onNewApp) { Text(stringResource(R.string.build_chat_new_app), color = TextSecondary) }
+        }
+    }
+}
+
+private const val ANSWER_MAX_CHARS = 1000
 
 @Composable
 private fun UserBubble(text: String) {

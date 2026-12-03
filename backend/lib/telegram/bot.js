@@ -42,14 +42,16 @@ export const DEFAULT_CONFIG = Object.freeze({
     userCacheMs: 60 * 1000,
     pruneEveryMs: 6 * 60 * 60 * 1000,
     resumeWindowMs: 15 * 60 * 1000,
+    answerWindowMs: 60 * 60 * 1000, // how long a typed message counts as the answer to the last question (buttons keep working)
 });
+const MAX_ANSWER = 1000;
 
 /**
  * @param {object} deps
  * @param {ReturnType<import('./api.js').createTelegramApi>} deps.api
  * @param {any} deps.db supabase client
  * @param {ReturnType<import('../telegramLink.js').createLinkService>} deps.link
- * @param {{ start: Function, progress: Function }} deps.builds
+ * @param {{ start: Function, answer: Function, progress: Function }} deps.builds
  * @param {{ fetch: Function }} deps.suggestions
  * @param {{ emit: Function }} deps.events
  */
@@ -61,6 +63,7 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
     const active = new Map();          // telegram id -> { projectId, messageId, startedAt, cancelled, lang }
     const ideas = new Map();           // telegram id -> { items, at }
     const floodNotified = new Map();   // telegram id -> ts
+    const questions = new Map();       // telegram id -> { projectId, round, options, at }: the question waiting for this chat's answer
 
     const msgs = createWindowLimiter({ windowMs: 60_000, max: cfg.msgPerMin, now });
     const hourly = createWindowLimiter({ windowMs: 60 * 60 * 1000, max: cfg.chatBuildsPerHour, now });
@@ -189,8 +192,13 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
         if (cmd) return runCommand(chat, m, cmd, isNew);
         if (!text) { ev('unsupported_message', chat); await send(m.chat.id, t(chat.language, 'textOnly')); return; }
         if (HEX_CODE.test(text)) return doLink(chat, m.from, text);
+        // While a question is waiting, what the person types is the answer: an option's number, or their own words.
+        const pending = openQuestion(chat.telegram_id);
+        const n = pending && /^([1-4])[.)]?$/.exec(text);
+        if (n && Number(n[1]) <= pending.options.length) return answerBuild(chat, m.from, pending, { option: Number(n[1]) - 1 }, 'text');
         // "delete", "ok", "hello" and the like: show what the bot can do instead of building an app named after the word.
         if (isNotAnAppDescription(text)) { ev('help', chat, { props: { command: 'text' } }); return send(m.chat.id, t(chat.language, 'help')); }
+        if (pending && text.length <= MAX_ANSWER) return answerBuild(chat, m.from, pending, { text }, 'text');
         return startBuild(chat, m.from, text, 'text');
     }
 
@@ -242,7 +250,7 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
         if (!rows.length) return send(m.chat.id, t(chat.language, 'appsEmpty'));
         const lines = rows.map((p, i) => {
             const title = escapeHtml(truncate(cleanText(p.title || '...'), 60));
-            const icon = p.status === 'ready' ? '✅' : p.status === 'failed' ? '❌' : '⏳';
+            const icon = p.status === 'ready' ? '✅' : p.status === 'failed' ? '❌' : p.status === 'question' ? '\u{2753}' : '⏳';
             const shown = p.status === 'ready' && /^https:\/\//.test(p.preview_url || '') ? `<a href="${escapeHtml(p.preview_url)}">${title}</a>` : title;
             return `${i + 1}. ${icon} ${shown}`;
         });
@@ -310,6 +318,13 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
             if (cq.message?.message_id) await edit(chatId, cq.message.message_id, text); else await send(chatId, text);
             return;
         }
+        if ((mm = /^q:([A-Za-z0-9-]{1,40}):(\d):([0-3]|o)$/.exec(data))) {
+            const [, projectId, round, choice] = mm;
+            const known = questions.get(chat.telegram_id);
+            const pending = { ...(known?.projectId === projectId ? known : { projectId, options: [] }), round: Number(round), at: now() };
+            if (choice === 'o') { questions.set(chat.telegram_id, pending); await send(chatId, t(chat.language, 'askType')); return; }
+            return answerBuild(chat, cq.from, pending, { option: Number(choice) }, 'callback');
+        }
         if ((mm = /^i:(\d)$/.exec(data))) {
             const offered = ideas.get(chat.telegram_id);
             const item = offered && now() - offered.at < 60 * 60 * 1000 ? offered.items[Number(mm[1])] : null;
@@ -351,10 +366,64 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
             return;
         }
         slot.projectId = r.projectId;
+        questions.delete(chatId); // a new build: what is typed next is not an answer to an older question
         hourly.hit(chatId);
         if (!user.linked) { anonDaily.hit(chatId); anonGlobal.hit('all'); }
         patchChat(chat, { active_project_id: r.projectId, active_message_id: slot.messageId, active_started_at: new Date(slot.startedAt).toISOString() });
         ev('build_queued', chat, { userId: user.userId, projectId: r.projectId, props: { prompt_length_bucket: promptLengthBucket(prompt.length), linked: user.linked, command: via === 'idea' ? 'callback' : 'text' } });
+        watch(chat, slot, user).catch(() => {});
+    }
+
+    // ---------------------------------------------------------------- ask, then build
+    function openQuestion(chatId) {
+        const q = questions.get(chatId);
+        if (q && now() - q.at >= cfg.answerWindowMs) { questions.delete(chatId); return null; }
+        return q || null;
+    }
+
+    /** The build came back as a question: the options as buttons, plus "something else" for the person's own words. */
+    async function showQuestion(chat, slot, user, question) {
+        const chatId = chat.telegram_id;
+        const lang = slot.lang;
+        const options = question.options.slice(0, 4);
+        questions.set(chatId, { projectId: slot.projectId, round: question.round, options, at: now() });
+        const key = `q:${slot.projectId}:${question.round}`;
+        const keyboard = options.map((o, i) => [{ text: truncate(cleanText(`${i + 1}. ${o.label}`), 56), callback_data: `${key}:${i}` }]);
+        keyboard.push([{ text: tPlain(lang, 'askOther'), callback_data: `${key}:o` }]);
+        const list = options.map((o, i) => `${i + 1}. <b>${escapeHtml(o.label)}</b>${o.result ? `\n${escapeHtml(o.result)}` : ''}`).join('\n\n');
+        if (slot.messageId) await edit(chatId, slot.messageId, '\u{2753}');
+        // A new message (not an edit) so the person's phone actually notifies them.
+        await send(chatId, `\u{2753} <b>${escapeHtml(question.question)}</b>\n\n${list}\n\n${t(lang, 'askTap')}`, { reply_markup: { inline_keyboard: keyboard } });
+        ev('question_shown', chat, { userId: user?.userId, projectId: slot.projectId, props: { duration_ms: now() - slot.startedAt } });
+    }
+
+    /** Builds the answer in the question's own project. The question already counted against this chat's build caps. */
+    async function answerBuild(chat, from, pending, answer, via) {
+        const chatId = chat.telegram_id;
+        const lang = chat.language;
+        if (active.has(chatId)) { ev('rate_limited', chat, { props: { cap: 'active_build' } }); return send(chatId, t(lang, 'busy')); }
+        const user = await resolveUser(chat);
+        if (active.size >= cfg.maxActiveBuilds) { ev('rate_limited', chat, { userId: user.userId, props: { cap: 'global_active' } }); return send(chatId, escapeHtml(STRINGS[lang]?.capacity || STRINGS.en.capacity)); }
+        const slot = { projectId: null, messageId: null, startedAt: now(), cancelled: false, lang };
+        active.set(chatId, slot);
+        const chosen = answer.text ?? pending.options[answer.option]?.label ?? String(answer.option + 1);
+        const statusMsg = await send(chatId, t(lang, 'confirm', { prompt: truncate(chosen.replace(/\s+/g, ' '), 200) }));
+        slot.messageId = statusMsg?.message_id ?? null;
+        if (!statusMsg) { active.delete(chatId); return; }
+        const r = await safe(() => builds.answer({ projectId: pending.projectId, userId: user.userId, round: pending.round, ...answer }), { ok: false, status: 500 });
+        if (!r?.ok) {
+            active.delete(chatId);
+            const status = Number(r?.status) || 500;
+            if (status === 409 || status === 404 || status === 403) { questions.delete(chatId); await edit(chatId, slot.messageId, t(lang, 'askGone')); return; }
+            const [key, code] = status === 429 ? ['limit', 'LIMIT'] : status === 400 ? ['rejected', 'REJECTED'] : ['failed', 'DISPATCH'];
+            await edit(chatId, slot.messageId, t(lang, key));
+            ev('build_failed', chat, { userId: user.userId, projectId: pending.projectId, props: { error_code: code } });
+            return;
+        }
+        questions.delete(chatId);
+        slot.projectId = pending.projectId;
+        patchChat(chat, { active_project_id: slot.projectId, active_message_id: slot.messageId, active_started_at: new Date(slot.startedAt).toISOString() });
+        ev('question_answered', chat, { userId: user.userId, projectId: slot.projectId, props: { command: answer.text ? 'text' : via } });
         watch(chat, slot, user).catch(() => {});
     }
 
@@ -387,6 +456,11 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
             if (prog.status === 'ready') {
                 finish();
                 await deliver(chat, slot, user);
+                return;
+            }
+            if (prog.status === 'question' && prog.question?.options?.length) {
+                finish();
+                await showQuestion(chat, slot, user, prog.question);
                 return;
             }
             const text = statusText(lang, prog.phase, prog.percent);

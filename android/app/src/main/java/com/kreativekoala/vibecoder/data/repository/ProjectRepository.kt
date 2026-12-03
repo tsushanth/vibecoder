@@ -59,6 +59,11 @@ class ProjectRepository @Inject constructor(
         }
     }
 
+    /** Sends the person's answer. Throws on refusal (409: the question is no longer open). */
+    suspend fun answer(projectId: String, request: AnswerRequest) {
+        api.answerQuestion(projectId, request)
+    }
+
     /** Optional plan step. Returns null on any failure so callers skip straight to building. */
     suspend fun plan(prompt: String): BuildPlan? {
         return try {

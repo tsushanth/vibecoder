@@ -555,4 +555,6 @@
     <string name="notif_tweak_reminder_title">Ứng dụng của bạn đang chờ</string>
     <string name="notif_tweak_reminder_body">Thử một thay đổi cho ứng dụng đầu tiên của bạn. Chỉ mất một phút.</string>
     <string name="main_tweak_reminder_banner">Ứng dụng đầu tiên của bạn sẵn sàng để thay đổi. Chạm để tinh chỉnh.</string>
+    <string name="ask_something_else">Ý khác</string>
+    <string name="ask_own_hint">Nhập điều bạn muốn</string>
 </resources>

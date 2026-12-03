@@ -60,12 +60,31 @@ class VibeBuildApiIntegrationTest {
         assertEquals(false, SupabaseAccessTokenProvider.isApiHost("vibecoder-api.fly.dev.evil.com"))
     }
 
+    @Test fun a_question_is_parsed_and_the_answer_names_one_choice() = runBlocking {
+        server.enqueue(json("""{"success":true,"status":"question","question":{"question":"Which?","round":2,"options":[{"label":"A","result":"a"},{"label":"B"}]}}"""))
+        val p = api.getProgress("abc")
+        server.takeRequest()
+        assertEquals(true, p.question!!.isUsable)
+        assertEquals(2, p.question!!.round)
+        assertEquals(listOf("A", "B"), p.question!!.choices().map { it.label })
+        server.enqueue(json("""{"success":true,"projectId":"abc"}"""))
+        api.answerQuestion("abc", com.kreativekoala.vibecoder.data.model.AnswerRequest("u1", option = 0, round = 2))
+        val req = server.takeRequest()
+        assertEquals("/api/projects/abc/answer", req.path)
+        assertEquals("""{"userId":"u1","option":0,"round":2,"capabilities":["ask"]}""", req.body.readUtf8())
+    }
+
+    @Test fun the_build_request_says_this_app_can_show_a_question() {
+        val sent = gson.toJson(com.kreativekoala.vibecoder.data.model.GenerateRequest(prompt = "p", userId = "u"))
+        assertEquals(true, sent.contains(""""capabilities":["ask"]"""))
+    }
+
     @Test fun progress_parses_and_sends_platform_header() = runBlocking {
         server.enqueue(json("""{"success":true,"status":"building","phase":"Polish","percent":71.0,"events":[{"message":"m"}]}"""))
         val p = api.getProgress("abc")
         val req = server.takeRequest()
         assertEquals("GET", req.method)
-        assertEquals("/api/projects/abc/progress", req.path)
+        assertEquals("/api/projects/abc/progress?ask=1", req.path)
         assertEquals("android", req.getHeader("x-platform"))
         assertEquals("Polish", p.phase)
         assertEquals(71.0, p.percent, 0.0)
@@ -122,7 +141,7 @@ class VibeBuildApiIntegrationTest {
         server.enqueue(json("""{"success":true,"totalCount":5,"hasMore":true,"projects":[{"id":"1","title":"t"}]}"""))
         val r = api.getMyProjects("u1", limit = 10, offset = 20)
         val req = server.takeRequest()
-        assertEquals("/api/projects/my?userId=u1&limit=10&offset=20", req.path)
+        assertEquals("/api/projects/my?userId=u1&limit=10&offset=20&ask=1", req.path)
         assertEquals(5, r.totalCount)
         assertTrue(r.hasMore)
         assertEquals(1, r.projects.size)
@@ -131,7 +150,7 @@ class VibeBuildApiIntegrationTest {
     @Test fun myProjects_defaults_limit50_offset0() = runBlocking {
         server.enqueue(json("""{"success":true,"projects":[]}"""))
         api.getMyProjects("u1")
-        assertEquals("/api/projects/my?userId=u1&limit=50&offset=0", server.takeRequest().path)
+        assertEquals("/api/projects/my?userId=u1&limit=50&offset=0&ask=1", server.takeRequest().path)
     }
 
     private fun page(n: Int, hasMore: Boolean, total: Int): MockResponse {
@@ -147,8 +166,8 @@ class VibeBuildApiIntegrationTest {
         assertEquals(230, repo.countMyProjects("u1"))
         assertEquals(3, server.requestCount)
         server.takeRequest()
-        assertEquals("/api/projects/my?userId=u1&limit=100&offset=100", server.takeRequest().path)
-        assertEquals("/api/projects/my?userId=u1&limit=100&offset=200", server.takeRequest().path)
+        assertEquals("/api/projects/my?userId=u1&limit=100&offset=100&ask=1", server.takeRequest().path)
+        assertEquals("/api/projects/my?userId=u1&limit=100&offset=200&ask=1", server.takeRequest().path)
     }
 
     @Test fun countMyProjects_empty_page_stops_even_if_hasMore() = runBlocking {

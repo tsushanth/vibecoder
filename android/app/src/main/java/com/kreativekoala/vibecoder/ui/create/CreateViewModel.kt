@@ -8,7 +8,10 @@ import androidx.lifecycle.ViewModel
 import com.kreativekoala.vibecoder.MainActivity
 import com.kreativekoala.vibecoder.ui.paywall.GenerationLimit
 import androidx.lifecycle.viewModelScope
+import com.kreativekoala.vibecoder.data.model.AnswerRequest
 import com.kreativekoala.vibecoder.data.model.BuildPlan
+import com.kreativekoala.vibecoder.data.model.BuildQuestion
+import com.kreativekoala.vibecoder.data.remote.SseHttpErrors
 import com.kreativekoala.vibecoder.data.model.ProgressEvent
 import com.kreativekoala.vibecoder.data.model.Project
 import com.kreativekoala.vibecoder.data.model.SseEvent
@@ -44,7 +47,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import javax.inject.Inject
 
-enum class ChatStage { Idle, Planning, PlanReady, Building, Ready, Failed }
+enum class ChatStage { Idle, Planning, PlanReady, Building, Question, Ready, Failed }
 
 /** A follow-up tweak in the chat thread. `done` = null while running, true/false when finished. */
 data class TweakTurn(val text: String, val done: Boolean? = null)
@@ -88,6 +91,10 @@ data class CreateUiState(
     val buildFinishedAtMs: Long? = null,
     val buildEvents: List<ProgressEvent> = emptyList(),
     val buildFailure: String? = null,
+    /** Set in [ChatStage.Question]: the build came back asking what to build. */
+    val buildQuestion: BuildQuestion? = null,
+    val isAnswering: Boolean = false,
+    val answerError: String? = null,
     val previewUrl: String? = null,
     val tweakTurns: List<TweakTurn> = emptyList(),
     val showSystemBusyDialog: Boolean = false,
@@ -218,7 +225,9 @@ class CreateViewModel @Inject constructor(
     }
 
     private fun restoreChatSnapshot() {
-        if (snapshotPrefs.getString("stage", null) != ChatStage.Ready.name) return
+        val saved = snapshotPrefs.getString("stage", null)
+        if (saved == ChatStage.Question.name) { restoreQuestion(); return }
+        if (saved != ChatStage.Ready.name) return
         val projectId = snapshotPrefs.getString("projectId", null)
         val userId = authRepository.currentUser?.uid
         if (projectId == null || userId == null || snapshotPrefs.getString("userId", null) != userId) {
@@ -273,6 +282,33 @@ class CreateViewModel @Inject constructor(
                     buildFinishedAtMs = if (timesKnown) savedFinish else System.currentTimeMillis()
                 )
             }
+        }
+    }
+
+    /** A question that was waiting when the app was closed: read it again from the server. */
+    private fun restoreQuestion() {
+        val projectId = snapshotPrefs.getString("projectId", null)
+        val userId = authRepository.currentUser?.uid
+        if (projectId == null || userId == null || snapshotPrefs.getString("userId", null) != userId) {
+            clearChatSnapshot()
+            return
+        }
+        val prompt = snapshotPrefs.getString("prompt", "") ?: ""
+        viewModelScope.launch {
+            val progress = try {
+                projectRepository.getProgress(projectId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: retrofit2.HttpException) {
+                if (e.code() == 404) clearChatSnapshot()
+                return@launch
+            } catch (e: Exception) {
+                return@launch // offline: keep the snapshot for next time
+            }
+            if (_uiState.value.chatStage != ChatStage.Idle) return@launch
+            val question = progress?.question?.takeIf { progress.status.lowercase() == "question" && it.isUsable }
+            if (question == null) { clearChatSnapshot(); return@launch } // answered somewhere else, or gone
+            _uiState.update { it.copy(chatStage = ChatStage.Question, chatPrompt = prompt, buildProjectId = projectId, buildQuestion = question) }
         }
     }
 
@@ -470,6 +506,9 @@ class CreateViewModel @Inject constructor(
                 buildFinishedAtMs = null,
                 buildEvents = emptyList(),
                 buildFailure = null,
+                buildQuestion = null,
+                isAnswering = false,
+                answerError = null,
                 buildPhase = "",
                 buildDetail = "",
                 progressPercent = 0.0,
@@ -511,13 +550,17 @@ class CreateViewModel @Inject constructor(
     /** Back to the idle composer with the original prompt restored for editing. */
     fun editPrompt() {
         cancelJobs()
+        if (_uiState.value.chatStage == ChatStage.Question) clearChatSnapshot()
         _uiState.update {
             it.copy(
                 chatStage = ChatStage.Idle,
                 prompt = it.chatPrompt,
                 referenceImageBase64 = it.chatImageBase64,
                 buildPlan = null,
-                buildFailure = null
+                buildFailure = null,
+                buildQuestion = null,
+                isAnswering = false,
+                answerError = null
             )
         }
     }
@@ -666,6 +709,7 @@ class CreateViewModel @Inject constructor(
                         when (p.status.lowercase()) {
                             "ready" -> { finishReady(projectId, null, null); return@launch }
                             "failed" -> { failBuild(p.error ?: appContext.appString(R.string.err_build_failed)); return@launch }
+                            "question" -> { showQuestion(projectId, p.question); return@launch }
                         }
                     } else if (tick % 5 == 0) {
                         val project = projectRepository.getProject(projectId)
@@ -728,6 +772,77 @@ class CreateViewModel @Inject constructor(
                 it.copy(chatStage = ChatStage.Failed, buildFailure = message, buildFinishedAtMs = System.currentTimeMillis())
             }
         }
+    }
+
+    /** The build came back with a question: show it and wait for the person. */
+    private suspend fun showQuestion(projectId: String, question: BuildQuestion?) {
+        if (question == null || !question.isUsable) { failBuild(appContext.appString(R.string.err_build_failed)); return }
+        userPreferences.clearPendingGeneration()
+        _uiState.update {
+            it.copy(
+                chatStage = ChatStage.Question, buildProjectId = projectId, buildQuestion = question,
+                isAnswering = false, answerError = null, buildFinishedAtMs = System.currentTimeMillis()
+            )
+        }
+        saveChatSnapshot(ChatStage.Question, projectId)
+    }
+
+    fun answerOption(index: Int) {
+        if (_uiState.value.buildQuestion?.choices()?.getOrNull(index) != null) answer(option = index, text = null)
+    }
+
+    /** "Something else": the person's own words. */
+    fun answerText(text: String) {
+        val words = text.trim()
+        if (words.isEmpty()) return
+        val invalid = validatePrompt(words)
+        if (invalid != null) { _uiState.update { it.copy(answerError = invalid) }; return }
+        answer(option = null, text = words)
+    }
+
+    private fun answer(option: Int?, text: String?) {
+        val s = _uiState.value
+        val question = s.buildQuestion ?: return
+        val projectId = s.buildProjectId ?: return
+        if (s.chatStage != ChatStage.Question || s.isAnswering) return
+        val userId = authRepository.currentUser?.uid ?: run {
+            _uiState.update { it.copy(answerError = appContext.appString(R.string.err_sign_in_generate)) }
+            return
+        }
+        _uiState.update { it.copy(isAnswering = true, answerError = null) }
+        generationJob = viewModelScope.launch {
+            try {
+                projectRepository.answer(projectId, AnswerRequest(userId, option, text, question.round, s.chatImageBase64))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: retrofit2.HttpException) {
+                // 409: already answered (a double tap, another device). Following the build shows whatever is true now.
+                if (e.code() != 409) { answerRefused(e.response()?.errorBody()?.string()); return@launch }
+            } catch (e: Exception) {
+                answerRefused(null)
+                return@launch
+            }
+            finishing = false
+            ratingArmed = false
+            previewOpened = false
+            _uiState.update {
+                it.copy(
+                    chatStage = ChatStage.Building, buildQuestion = null, isAnswering = false,
+                    buildStartedAtMs = System.currentTimeMillis(), buildFinishedAtMs = null, buildEvents = emptyList(),
+                    buildPhase = "Generate", buildDetail = appContext.appString(R.string.progress_starting_build), progressPercent = 0.0
+                )
+            }
+            saveChatSnapshot(ChatStage.Building, projectId)
+            userPreferences.savePendingGeneration(s.chatPrompt)
+            progressJob?.cancel()
+            progressJob = null
+            startProgressPolling(projectId)
+        }
+    }
+
+    private fun answerRefused(body: String?) {
+        val message = body?.let { SseHttpErrors.serverMessage(it) } ?: appContext.appString(R.string.err_build_start)
+        _uiState.update { it.copy(isAnswering = false, answerError = message) }
     }
 
     private suspend fun finishReady(projectId: String, inlineBundle: String?, inlinePreview: String?) {
@@ -798,7 +913,8 @@ class CreateViewModel @Inject constructor(
                 buildDetail = "", progressPercent = 0.0, previewUrl = null, tweakTurns = emptyList(),
                 showPreview = false, bundleDir = null, bundleBase64 = null, savedProjectId = null,
                 deployedUrl = null, showDeployDialog = false, isTweaking = false, tweakPhase = "",
-                feedbackSent = null, versionNumber = 0, buildFinishedAtMs = null
+                feedbackSent = null, versionNumber = 0, buildFinishedAtMs = null,
+                buildQuestion = null, isAnswering = false, answerError = null
             )
         }
         maybeShowRatingPrompt()

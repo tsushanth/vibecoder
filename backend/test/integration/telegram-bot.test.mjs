@@ -331,3 +331,77 @@ test('short and look-alike descriptions still build', async () => {
         assert.equal(t.started[0].prompt, text);
     }
 });
+
+// ---------------------------------------------------------------- ask, then build
+const ASKED = { status: 'question', question: { question: 'I cannot do <that>. What would help?', options: [{ label: 'Checklist', result: 'A list you tick by hand.' }, { label: 'Demo & panel', result: 'Made-up data.' }], round: 1 } };
+function asking({ answer = async () => ({ ok: true }) } = {}) {
+    const answers = []; const started = []; let status = ASKED;
+    const t = setup();
+    const builds = {
+        start: async (a) => { started.push(a); t.db.tables.projects.push({ id: 'p1', creator_id: a.userId, title: 'T', status: 'building', preview_url: null }); return { ok: true, projectId: 'p1' }; },
+        answer: async (a) => { answers.push(a); const r = await answer(a); if (r.ok) { status = { status: 'ready' }; t.db.tables.projects[0].preview_url = PREVIEW; } return r; },
+        progress: async () => status,
+    };
+    const link = createLinkService({ supabase: t.db, now: () => 1_000_000 });
+    let clock = 1_000_000;
+    const bot = createBot({ api: t.api, db: t.db, link, builds, suggestions: { fetch: async () => IDEAS }, events: t.events, config: { pollMs: 1000, editMinMs: 0, previewWaitMs: 2000 }, now: () => clock, sleep: async (ms) => { clock += ms; }, log: { warn() {} } });
+    return { bot, api: t.api, events: t.events, answers, started, tick: (ms) => { clock += ms; } };
+}
+const questionMessage = (t) => t.api.sent().find((c) => c.extra?.reply_markup?.inline_keyboard?.[0]?.[0]?.callback_data?.startsWith('q:'));
+
+test('a question is shown with its options and "something else", escaped, and no failure is reported', async () => {
+    const t = asking(); await t.bot.handleUpdate(msg('control my lights')); await settle();
+    const m = questionMessage(t);
+    assert.ok(m.text.includes('I cannot do &lt;that&gt;.') && m.text.includes('2. <b>Demo &amp; panel</b>\nMade-up data.'));
+    assert.deepEqual(m.extra.reply_markup.inline_keyboard.map((r) => [r[0].text, r[0].callback_data]), [['1. Checklist', 'q:p1:1:0'], ['2. Demo & panel', 'q:p1:1:1'], [STRINGS.en.askOther, 'q:p1:1:o']]);
+    assert.ok(t.events.names().includes('question_shown') && !t.events.names().includes('build_failed'));
+    assert.equal(t.bot._state().active, 0);
+});
+
+test('tapping an option builds it and delivers the app', async () => {
+    const t = asking(); await t.bot.handleUpdate(msg('control my lights')); await settle();
+    await t.bot.handleUpdate(cb('q:p1:1:1')); await settle();
+    assert.deepEqual(t.answers, [{ projectId: 'p1', userId: 'tg_42', round: 1, option: 1 }]);
+    assert.ok(t.api.texts().some((x) => x.includes('Building: Demo &amp; panel')));
+    assert.ok(t.api.texts().some((x) => x.includes(PREVIEW)));
+    assert.equal(t.events.list.find((e) => e.event === 'question_answered').props.command, 'callback');
+    assert.equal(t.started.length, 1);
+});
+
+test('a typed number picks the option, other typed words answer in the person\'s own words', async () => {
+    for (const [typed, expected] of [['2', { option: 1 }], ['just a diary please', { text: 'just a diary please' }], ['7', { text: '7' }]]) {
+        const t = asking(); await t.bot.handleUpdate(msg('control my lights')); await settle();
+        await t.bot.handleUpdate(msg(typed)); await settle();
+        assert.deepEqual(t.answers, [{ projectId: 'p1', userId: 'tg_42', round: 1, ...expected }], typed);
+        assert.equal(t.started.length, 1, 'not a new build');
+    }
+});
+
+test('"something else" asks for words; a greeting is still not an answer; an old message starts a new build', async () => {
+    const t = asking(); await t.bot.handleUpdate(msg('control my lights')); await settle();
+    await t.bot.handleUpdate(cb('q:p1:1:o'));
+    assert.equal(t.api.last().text, STRINGS.en.askType);
+    await t.bot.handleUpdate(msg('hello'));
+    assert.equal(t.answers.length, 0);
+    t.tick(61 * 60 * 1000);
+    await t.bot.handleUpdate(msg('a snake game')); await settle();
+    assert.equal(t.answers.length, 0); assert.equal(t.started.length, 2);
+});
+
+test('a question that was already answered says so', async () => {
+    const t = asking({ answer: async () => ({ ok: false, status: 409 }) });
+    await t.bot.handleUpdate(cb('q:p1:1:0')); await settle();
+    assert.ok(t.api.texts().includes(STRINGS.en.askGone));
+    assert.equal(t.bot._state().active, 0);
+});
+
+test('the loopback adapter says it can show a question and sends the answer', async () => {
+    const { createLoopbackBuilds } = await import('../../lib/telegram/pipeline.js');
+    const calls = [];
+    const b = createLoopbackBuilds({ baseUrl: 'http://x', secret: 's'.repeat(32), fetchImpl: async (url, o = {}) => { calls.push({ url, body: o.body && JSON.parse(o.body) }); return new Response(url.endsWith('/generate') ? 'data: {"type":"queued","projectId":"p9"}\n\n' : '{}', { status: 200 }); } });
+    await b.start({ prompt: 'x', userId: 'u', userName: 'n' }); await b.progress('p9'); await b.answer({ projectId: 'p9', userId: 'u', option: 0, round: 1 });
+    assert.deepEqual(calls[0].body.capabilities, ['ask']);
+    assert.equal(calls[1].url, 'http://x/api/projects/p9/progress?ask=1');
+    assert.equal(calls[2].url, 'http://x/api/projects/p9/answer');
+    assert.deepEqual(calls[2].body, { userId: 'u', option: 0, round: 1, source: 'telegram', capabilities: ['ask'] });
+});

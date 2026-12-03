@@ -48,6 +48,7 @@ import { recordSignupSource } from '../lib/signupSource.js';
 import { noteProjectCreated } from '../lib/outreachEventsInstance.js';
 import { watchBuild, refuse, insertRefusal, reportRefusal } from '../lib/buildRefusal.js';
 import { isCommitSha } from '../lib/commitId.js';
+import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion } from '../lib/askFlow.js';
 import { createTweakGuard } from '../lib/tweakGuard.js';
 
 const router = express.Router();
@@ -258,6 +259,34 @@ function buildProgressPayload({ status, createdAt, entry, now = Date.now() }) {
     const percent = Math.min(95, Math.round(elapsed / 150 * 95));
     return { success: true, status: 'building', phase: cur.phase, detail: cur.detail, percent, startedAt, events: [] };
 }
+
+// A project waiting for an answer. Only a client that can show the question gets it. A client that cannot was never asked; if it looks at
+// a question asked elsewhere (same account, newer client) it sees an ordinary stopped build.
+function questionProgressPayload({ createdAt, state, canAsk }) {
+    const startedAt = new Date(createdAt || Date.now()).toISOString();
+    if (canAsk && state) return { success: true, status: 'question', phase: 'question', detail: '', percent: 0, startedAt, events: [], question: publicQuestion(state) };
+    return { success: true, status: 'failed', phase: 'failed', detail: 'Build failed', percent: 0, startedAt, events: [], error: 'Build failed. Please retry.' };
+}
+
+// The worker asked instead of building: store the question on the project and count it. Returns { state }, or { stale: true } when the
+// project is no longer building (a repeated callback), or { error: true } when it could not be stored.
+async function recordQuestion(projectId, raw, { userId, source } = {}) {
+    const q = normalizeQuestion(raw);
+    if (!q || !projectId) return { error: true };
+    const { data: project, error } = await supabase.from('projects').select('initial_prompt, status').eq('id', projectId).maybeSingle();
+    if (error || !project) return { error: true };
+    if (project.status && project.status !== 'building') return { stale: true };
+    const state = askedState(await readQuestion(supabase, projectId), project.initial_prompt || '', q);
+    const { error: saveError } = await supabase.from('projects').update({ status: 'question', build_question: state }).eq('id', projectId);
+    if (saveError) { console.error(`[ask] could not store a question code=${saveError.code || 'none'}`); return { error: true }; }
+    buildProgress.delete(projectId);
+    void buildEvents.buildAsked(projectId, { userId, source, optionCount: state.options.length, round: state.round });
+    return { state };
+}
+
+// A "question waiting" push goes only when the question was asked from the Android app: that app can show it. A question asked on the
+// website or Telegram is not pushed, because the account's phone may still run a version that cannot.
+const questionPushFlag = (req, askThisBuild) => (askThisBuild && channelFromRequest(req) === 'android' ? '?notify=1' : '');
 
 function sweepProgress(now = Date.now()) {
     const cutoff = now - PROGRESS_TTL_MS;
@@ -495,6 +524,7 @@ async function markSuggestionAsUsed(prompt) {
 async function proxyWorkerSSE(workerResponse, res, {
     onResult = null,
     onError = null,
+    onQuestion = null,
     label = 'proxy',
     trace = null // optional object; receives workerError (the raw worker message, for the failure classifier only)
 } = {}) {
@@ -559,6 +589,9 @@ async function proxyWorkerSSE(workerResponse, res, {
                             } else {
                                 safeWrite(`data: ${JSON.stringify(parsed)}\n\n`);
                             }
+                        } else if (parsed.type === 'question' && onQuestion) {
+                            resultReceived = true; // the build ended with a question: that is a result, not a failure
+                            await onQuestion(parsed, res);
                         } else if (parsed.type === 'error') {
                             // A build the user asked for failed on the worker. Without this the only trace was a log line,
                             // so a multi-day outage (every build dying at startup) went unnoticed.
@@ -712,6 +745,8 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         const captured = await captureChatSecrets({ text: prompt, appId: newProjectId, proxyAdmin: req.app.locals.proxyAdmin });
         prompt = captured.text;
 
+        const askThisBuild = mayAsk(req); // lib/askFlow.js: only a client that can show a question
+
         console.log(`[generate] User ${userId}: "${prompt.substring(0, 80)}"${referenceImage ? ' (with reference image)' : ''}`);
 
         // Create placeholder project in "building" state so it shows in My Projects immediately
@@ -782,13 +817,15 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         // Use async callback path — close SSE after queued event, app polls for result
         // Old app versions (stream:true) still get the SSE proxy path for compatibility
         const clientWantsStream = req.body.stream === true;
-        const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${placeholderProjectId}/build-complete`;
+        const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${placeholderProjectId}/build-complete${questionPushFlag(req, askThisBuild)}`;
         const workerBody = {
             prompt: prompt.trim(),
             userId,
             framework: framework || 'react',
             stream: clientWantsStream,
             projectId: placeholderProjectId,
+            // a question is kept on the project row, so without one the build is not asked to ask
+            ...(askThisBuild && placeholderProjectId && { ask: true }),
             ...(!clientWantsStream && { callbackUrl, callbackSecret: WORKER_SECRET })
         };
         if (referenceImage && typeof referenceImage === 'string') {
@@ -865,6 +902,16 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         const resultReceived = await proxyWorkerSSE(workerResponse, res, {
             label: 'generate',
             trace,
+            onQuestion: async (parsed, res) => {
+                const saved = await recordQuestion(placeholderProjectId, parsed.question, { userId, source: channelFromRequest(req) });
+                if (userId && !heldDaily) recordUsage(userId, ACTION_TYPES.generation).catch(() => {});
+                if (!saved.state) {
+                    if (placeholderProjectId) await markProjectFailed(supabase, placeholderProjectId, FAIL_CLASS.UNKNOWN, { phase: 'question', path: 'generate_stream' }).catch(() => {});
+                    try { res.write(`data: ${JSON.stringify({ type: 'error', error: 'Server error. Please try again.' })}\n\n`); } catch {}
+                    return;
+                }
+                try { res.write(`data: ${JSON.stringify({ type: 'question', projectId: placeholderProjectId, question: publicQuestion(saved.state) })}\n\n`); } catch {}
+            },
             onResult: async (parsed, res) => {
                 buildEvents.buildReady(placeholderProjectId, { userId, source: sourceFromRequest(req) });
 
@@ -1226,6 +1273,11 @@ router.post('/:id/retry', watchBuild('retry'), async (req, res) => {
         if (cost.denied) return;
         await cost.attach(id);
 
+        // A build that followed a question retries with the same answers.
+        const state = await readQuestion(supabase, id);
+        const retryPrompt = state?.answers?.length ? composePrompt(state) : project.initial_prompt;
+        const askThisBuild = mayAsk(req) && mayAskAgain(state);
+
         // Reset to building
         await supabase.from('projects').update({ status: 'building' }).eq('id', id);
         progressStart(id);
@@ -1236,8 +1288,8 @@ router.post('/:id/retry', watchBuild('retry'), async (req, res) => {
 
         // Dispatch to worker with callback URL — worker POSTs result back when done
         // This avoids Cloud Run killing the long-running SSE stream after response is sent
-        const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${id}/build-complete`;
-        const workerBody = { prompt: project.initial_prompt, userId, framework: 'react', stream: false, projectId: id, callbackUrl, callbackSecret: WORKER_SECRET };
+        const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${id}/build-complete${questionPushFlag(req, askThisBuild)}`;
+        const workerBody = { prompt: retryPrompt, userId, framework: 'react', stream: false, projectId: id, callbackUrl, callbackSecret: WORKER_SECRET, ...(askThisBuild && { ask: true }) };
         console.log(`[retry] Dispatching to worker for ${id}`);
         fetchWorkerWithRetry(`${WORKER_URL}/generate`, {
             method: 'POST',
@@ -1296,6 +1348,91 @@ router.post('/:id/feedback', async (req, res) => {
 });
 
 // ============================================
+// POST /api/projects/:id/answer
+// The person answered the question: { userId, option: 0..3 } or { userId, text } builds what they said, in the same project.
+// The question and its answer count as one build against the daily fair-use cap; the rate windows and the budget see both calls.
+// ============================================
+router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { userId, option, round, referenceImage } = req.body || {};
+        const typed = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+        const picked = Number.isInteger(option);
+        if (!userId) return res.status(400).json({ error: 'userId is required' });
+        if (picked === Boolean(typed)) return res.status(400).json({ error: 'Choose one option or type your own answer.' });
+        if (typed.length > MAX_ANSWER_CHARS) return res.status(400).json({ error: `Your answer must be under ${MAX_ANSWER_CHARS} characters` });
+        if (typed && looksLikePastedCode(typed)) { refuse(res, 'prompt_code'); return res.status(400).json({ error: 'Please describe your app idea in plain language instead of pasting code.' }); }
+        if (/https?:\/\/\S+/i.test(typed)) { refuse(res, 'prompt_url'); return res.status(400).json({ error: 'Please describe your app idea in your own words instead of pasting URLs.' }); }
+        if (typeof referenceImage === 'string' && referenceImage.length > MAX_REFERENCE_IMAGE_CHARS) return res.status(413).json({ error: 'That picture is too large. Please choose a smaller one.' });
+
+        const gate = costGuard.precheckIp('generate', { req, internal: isInternalRequest(req, userId) });
+        if (!gate.ok) return sendRefusal(res, gate, { refuse });
+        const who = await resolveGenerateIdentity(req, res, userId);
+        if (who.done) return;
+        if (!who.internal && await denyUnlessCostActor(req, res, who.userId, {}, 'generate')) return;
+
+        const { data: project, error: fetchErr } = await supabase.from('projects').select('id, status, creator_id').eq('id', id).maybeSingle();
+        if (fetchErr || !project) return res.status(404).json({ error: 'Project not found' });
+        if (project.creator_id !== who.userId) return res.status(403).json({ error: 'Forbidden' });
+        const closed = () => res.status(409).json({ error: 'That question has already been answered.', code: 'question_closed' });
+        if (project.status !== 'question') return closed();
+        const state = await readQuestion(supabase, id);
+        if (!state || (Number.isInteger(round) && round !== state.round)) return closed();
+        if (picked && !state.options[option]) return res.status(400).json({ error: 'Unknown option.' });
+
+        const pre = costGuard.precheckUser('generate', { req, userId: who.proved ? who.userId : null, internal: who.internal, established: who.established, hold: gate.hold });
+        if (!pre.ok) return sendRefusal(res, pre, { refuse });
+        const spend = await costGuard.book('generate', { established: who.established, internal: who.internal, anonymousBot: who.internal && /^tg_/.test(String(who.userId)), req });
+        if (!spend.ok) { pre.release(); return sendRefusal(res, spend, { refuse }); }
+        const giveBack = async () => { pre.release(); await spend.release(); };
+
+        let text = typed;
+        if (typed) text = (await captureChatSecrets({ text: typed, appId: id, proxyAdmin: req.app.locals.proxyAdmin })).text;
+        const next = answeredState(state, picked ? { option } : { text });
+
+        // Claim the question: only one answer starts a build (a double tap or a second device gets 409). The build starts now, so
+        // created_at moves too: the stuck-build sweep and the failure-rate signal must measure this build, not the time spent deciding.
+        const stamp = new Date().toISOString();
+        const claim = await supabase.from('projects').update({ status: 'building', build_question: next, created_at: stamp, updated_at: stamp })
+            .eq('id', id).eq('status', 'question').select('id');
+        if (claim.error) { await giveBack(); refuse(res, 'save_failed', claim.error.code); return res.status(500).json({ error: 'Could not start your build. Please try again.' }); }
+        if (!claim.data?.length) { await giveBack(); return closed(); }
+        await spend.attach(id);
+
+        const prompt = composePrompt(next);
+        const source = channelFromRequest(req);
+        progressStart(id);
+        buildEvents.buildStarted({ projectId: id, userId: who.userId, source, prompt, kind: 'answer' });
+        appEvents.emit(picked ? 'question_option_chosen' : 'question_free_text', { userId: who.userId, props: { source, option_index: picked ? option : undefined, option_count: state.options.length, count: state.round } });
+        res.json({ success: true, projectId: id });
+
+        const askThisBuild = mayAsk(req) && mayAskAgain(next);
+        const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${id}/build-complete${questionPushFlag(req, askThisBuild)}`;
+        const workerBody = {
+            prompt, userId: who.userId, framework: 'react', stream: false, projectId: id, callbackUrl, callbackSecret: WORKER_SECRET,
+            ...(askThisBuild && { ask: true }),
+            ...(typeof referenceImage === 'string' && referenceImage && { referenceImage }),
+        };
+        const failed = (info) => markProjectFailed(supabase, id, FAIL_CLASS.DISPATCH_ERROR, { path: 'answer', ...info }).catch(() => {});
+        fetchWorkerWithRetry(`${WORKER_URL}/generate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-worker-secret': WORKER_SECRET },
+            body: JSON.stringify(workerBody)
+        }, { attempts: 3, timeoutMs: 15000, baseDelayMs: 1000, label: 'answer-dispatch' }).then(async (workerRes) => {
+            if (workerRes.ok) return;
+            if (isRefusalStatus(workerRes.status)) await giveBack();
+            await failed({ phase: 'answer_dispatch_http', httpStatus: workerRes.status });
+        }).catch(async (err) => {
+            if (isRejectedDispatch(err)) await giveBack();
+            await failed({ phase: 'answer_dispatch', errorName: err?.name });
+        });
+    } catch (error) {
+        console.error('[answer] Error:', error.message);
+        if (!res.headersSent) res.status(500).json({ error: 'Could not start your build. Please try again.' });
+    }
+});
+
+// ============================================
 // POST /api/projects/:id/build-complete
 // Callback from worker when a retry build finishes
 // ============================================
@@ -1307,7 +1444,15 @@ router.post('/:id/build-complete', async (req, res) => {
         if (secret !== WORKER_SECRET) return res.status(401).json({ error: 'Unauthorized' });
         if (!id) return res.status(400).json({ error: 'Missing id' });
 
-        if (bundle && status === 'ready') {
+        if (status === 'question') {
+            const saved = await recordQuestion(id, req.body.question, { userId: typeof userId === 'string' ? userId : undefined });
+            if (saved.state) {
+                console.log(`[build-complete] Project ${id} is waiting for an answer`);
+                if (userId && req.query.notify === '1') sendPushToUser(userId, 'VibeBuild', saved.state.question, { kind: 'other' }).catch(() => {});
+            } else if (!saved.stale) {
+                await markProjectFailed(supabase, id, FAIL_CLASS.UNKNOWN, { phase: 'question', path: 'callback' });
+            }
+        } else if (bundle && status === 'ready') {
             const { error: readyErr } = await supabase.from('projects').update({ bundle, status: 'ready' }).eq('id', id);
             if (readyErr) {
                 reportUnsavedBuild('callback', readyErr.code);
@@ -1818,10 +1963,13 @@ router.get('/my', async (req, res) => {
         const parsedLimit = Math.min(parseInt(limit) || 50, 100);
         const parsedOffset = parseInt(offset) || 0;
 
-        const { data, error, count } = await supabase
+        let query = supabase
             .from('projects')
             .select('id, title, description, creator_id, creator_name, project_type, view_count, play_count, fork_count, like_count, created_at, updated_at, is_public, published_url, preview_url, thumbnail_url, github_repo, status, initial_prompt, creation_method', { count: 'exact' })
-            .eq('creator_id', userId)
+            .eq('creator_id', userId);
+        // a project waiting for an answer has no app yet: a client that cannot show the question does not list it
+        if (!clientCanAsk(req)) query = query.or('status.is.null,status.neq.question');
+        const { data, error, count } = await query
             .order('updated_at', { ascending: false })
             .range(parsedOffset, parsedOffset + parsedLimit - 1);
 
@@ -1872,6 +2020,10 @@ router.get('/:id/progress', async (req, res) => {
         if (error || !data) return res.status(404).json({ error: 'Project not found' });
         if (userId && data.creator_id && data.creator_id !== userId) {
             return res.status(403).json({ error: 'Not your project' });
+        }
+        if (data.status === 'question') {
+            res.set('Cache-Control', 'no-store');
+            return res.json(questionProgressPayload({ createdAt: data.created_at, state: await readQuestion(supabase, id), canAsk: clientCanAsk(req) }));
         }
         const entry = buildProgress.get(id);
         // For retries the row keeps its old created_at; updated_at is when it went back to 'building'.
@@ -2869,7 +3021,7 @@ router.post('/api/admin/cleanup-stuck-builds', async (req, res) => {
 // Exposed for unit tests only (no runtime use).
 export const _internals = {
     buildProgress, progressStart, progressRecord, buildProgressPayload, sweepProgress, normalizePlan,
-    PROGRESS_TTL_MS, PROGRESS_MAX_EVENTS, DERIVED_PHASES,
+    PROGRESS_TTL_MS, PROGRESS_MAX_EVENTS, DERIVED_PHASES, questionProgressPayload,
 };
 
 export default router;

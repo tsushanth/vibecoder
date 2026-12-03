@@ -161,7 +161,8 @@ fun AppsScreen(
             }
 
             else -> {
-                val visibleProjects = uiState.projects.filter { it.status != "failed" }
+                // a build waiting for an answer has no app yet: its question is on the Create screen
+                val visibleProjects = uiState.projects.filter { it.status != "failed" && it.status != "question" }
                 LazyColumn(
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)

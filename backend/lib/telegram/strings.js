@@ -44,7 +44,7 @@ export const NATIVE_NAMES = Object.freeze({
   "zh-HK": "繁體中文（香港）"
 });
 
-export const KEYS = Object.freeze(["generate","validate","fix","polish","verify","working","ready","preview","capacity","welcome","confirm","pkg","failed","busy","limit","rejected","appsTitle","appsEmpty","langPrompt","langSet","help","linkIntro","linkButton","linkOk","linkBad","stopped","nothingToStop","textOnly","tooLong","slow","slowBuild","ideasExpired","openApp","anonCap","alreadyLinked","privateOnly","about","aboutShort"]);
+export const KEYS = Object.freeze(["generate","validate","fix","polish","verify","working","ready","preview","capacity","welcome","confirm","pkg","failed","busy","limit","rejected","appsTitle","appsEmpty","langPrompt","langSet","help","linkIntro","linkButton","linkOk","linkBad","stopped","nothingToStop","textOnly","tooLong","slow","slowBuild","ideasExpired","openApp","anonCap","alreadyLinked","privateOnly","about","aboutShort","askTap","askOther","askType","askGone"]);
 
 export const STRINGS = Object.freeze({
   en: Object.freeze({
@@ -86,6 +86,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Please message me in a private chat.",
     about: "Build apps from Telegram\n\nChat your idea to our bot in your own language. It builds the app and sends you the link.",
     aboutShort: "Chat your idea to our bot in your own language. It builds the app and sends you the link.",
+    askTap: "Tap an option, or type your own answer.",
+    askOther: "Something else",
+    askType: "Type what you want and I will build it.",
+    askGone: "That question is no longer open. Send your idea again.",
   }),
   ar: Object.freeze({
     generate: "توليد",
@@ -126,6 +130,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "يرجى مراسلتي في محادثة خاصة.",
     about: "ابنِ تطبيقات من Telegram\n\nاكتب فكرتك لروبوتنا بلغتك. يبني التطبيق ويرسل لك الرابط.",
     aboutShort: "اكتب فكرتك لروبوتنا بلغتك. يبني التطبيق ويرسل لك الرابط.",
+    askTap: "اضغط على خيار، أو اكتب إجابتك.",
+    askOther: "شيء آخر",
+    askType: "اكتب ما تريده وسأبنيه.",
+    askGone: "لم يعد هذا السؤال مفتوحًا. أرسل فكرتك مرة أخرى.",
   }),
   cs: Object.freeze({
     generate: "Generování",
@@ -166,6 +174,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Napiš mi prosím v soukromém chatu.",
     about: "Vytvářej aplikace z Telegramu\n\nNapiš svůj nápad našemu botovi ve svém jazyce. Aplikaci vytvoří a pošle ti odkaz.",
     aboutShort: "Napiš svůj nápad našemu botovi ve svém jazyce. Aplikaci vytvoří a pošle ti odkaz.",
+    askTap: "Klepněte na možnost, nebo napište vlastní odpověď.",
+    askOther: "Něco jiného",
+    askType: "Napište, co chcete, a já to postavím.",
+    askGone: "Tato otázka už není otevřená. Pošlete svůj nápad znovu.",
   }),
   de: Object.freeze({
     generate: "Generieren",
@@ -206,6 +218,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Bitte schreibe mir in einem privaten Chat.",
     about: "Apps per Telegram bauen\n\nSchreibe deine Idee in deiner Sprache an unseren Bot. Er baut die App und schickt dir den Link.",
     aboutShort: "Schreibe deine Idee in deiner Sprache an unseren Bot. Er baut die App und schickt dir den Link.",
+    askTap: "Tippe auf eine Option oder schreibe deine eigene Antwort.",
+    askOther: "Etwas anderes",
+    askType: "Schreib, was du möchtest, und ich baue es.",
+    askGone: "Diese Frage ist nicht mehr offen. Sende deine Idee noch einmal.",
   }),
   el: Object.freeze({
     generate: "Δημιουργία",
@@ -246,6 +262,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Στείλε μου μήνυμα σε ιδιωτική συνομιλία.",
     about: "Φτιάξε εφαρμογές από το Telegram\n\nΓράψε την ιδέα σου στο bot μας στη δική σου γλώσσα. Φτιάχνει την εφαρμογή και σου στέλνει τον σύνδεσμο.",
     aboutShort: "Γράψε την ιδέα σου στο bot μας στη δική σου γλώσσα. Φτιάχνει την εφαρμογή και σου στέλνει τον σύνδεσμο.",
+    askTap: "Πατήστε μια επιλογή ή γράψτε τη δική σας απάντηση.",
+    askOther: "Κάτι άλλο",
+    askType: "Γράψτε τι θέλετε και θα το φτιάξω.",
+    askGone: "Αυτή η ερώτηση δεν είναι πια ανοιχτή. Στείλτε ξανά την ιδέα σας.",
   }),
   es: Object.freeze({
     generate: "Generar",
@@ -286,6 +306,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Escríbeme en un chat privado.",
     about: "Crea apps desde Telegram\n\nEscribe tu idea a nuestro bot en tu idioma. Crea la app y te envía el enlace.",
     aboutShort: "Escribe tu idea a nuestro bot en tu idioma. Crea la app y te envía el enlace.",
+    askTap: "Toca una opción o escribe tu propia respuesta.",
+    askOther: "Otra cosa",
+    askType: "Escribe lo que quieres y lo construyo.",
+    askGone: "Esa pregunta ya no está abierta. Envía tu idea de nuevo.",
   }),
   fi: Object.freeze({
     generate: "Luonti",
@@ -326,6 +350,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Lähetä minulle viesti yksityisessä keskustelussa.",
     about: "Rakenna sovelluksia Telegramista\n\nKirjoita ideasi botillemme omalla kielelläsi. Se rakentaa sovelluksen ja lähettää sinulle linkin.",
     aboutShort: "Kirjoita ideasi botillemme omalla kielelläsi. Se rakentaa sovelluksen ja lähettää sinulle linkin.",
+    askTap: "Napauta vaihtoehtoa tai kirjoita oma vastauksesi.",
+    askOther: "Jotain muuta",
+    askType: "Kirjoita, mitä haluat, niin rakennan sen.",
+    askGone: "Tämä kysymys ei ole enää avoinna. Lähetä ideasi uudelleen.",
   }),
   fr: Object.freeze({
     generate: "Génération",
@@ -366,6 +394,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Écris-moi dans une conversation privée.",
     about: "Crée des applis depuis Telegram\n\nÉcris ton idée à notre bot dans ta langue. Il crée l'appli et t'envoie le lien.",
     aboutShort: "Écris ton idée à notre bot dans ta langue. Il crée l'appli et t'envoie le lien.",
+    askTap: "Touchez une option ou écrivez votre propre réponse.",
+    askOther: "Autre chose",
+    askType: "Écrivez ce que vous voulez et je le construirai.",
+    askGone: "Cette question n'est plus ouverte. Renvoyez votre idée.",
   }),
   hi: Object.freeze({
     generate: "बनाना",
@@ -406,6 +438,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "कृपया मुझे निजी चैट में संदेश भेजें।",
     about: "Telegram से ऐप बनाएँ\n\nअपनी भाषा में हमारे बॉट को अपना आइडिया लिखें। वह ऐप बनाकर आपको लिंक भेजेगा।",
     aboutShort: "अपनी भाषा में हमारे बॉट को अपना आइडिया लिखें। वह ऐप बनाकर आपको लिंक भेजेगा।",
+    askTap: "कोई विकल्प चुनें, या अपना जवाब लिखें।",
+    askOther: "कुछ और",
+    askType: "जो चाहिए वह लिखें, मैं उसे बनाऊँगा।",
+    askGone: "यह सवाल अब खुला नहीं है। अपना आइडिया फिर से भेजें।",
   }),
   hu: Object.freeze({
     generate: "Generálás",
@@ -446,6 +482,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Kérlek, privát csevegésben írj nekem.",
     about: "Építs appokat Telegramról\n\nÍrd le az ötletedet a botunknak a saját nyelveden. Megépíti az appot, és elküldi a linket.",
     aboutShort: "Írd le az ötletedet a botunknak a saját nyelveden. Megépíti az appot, és elküldi a linket.",
+    askTap: "Koppints egy lehetőségre, vagy írd be a saját válaszod.",
+    askOther: "Valami más",
+    askType: "Írd le, mit szeretnél, és megépítem.",
+    askGone: "Ez a kérdés már nem nyitott. Küldd el újra az ötleted.",
   }),
   id: Object.freeze({
     generate: "Buat",
@@ -486,6 +526,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Silakan kirim pesan kepada saya di obrolan pribadi.",
     about: "Buat aplikasi dari Telegram\n\nTulis ide Anda ke bot kami dalam bahasa Anda. Bot membuat aplikasinya dan mengirimkan tautannya.",
     aboutShort: "Tulis ide Anda ke bot kami dalam bahasa Anda. Bot membuat aplikasinya dan mengirimkan tautannya.",
+    askTap: "Ketuk salah satu pilihan, atau ketik jawaban Anda sendiri.",
+    askOther: "Yang lain",
+    askType: "Ketik apa yang Anda mau, nanti saya buatkan.",
+    askGone: "Pertanyaan itu sudah tidak aktif. Kirim ide Anda lagi.",
   }),
   it: Object.freeze({
     generate: "Genera",
@@ -526,6 +570,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Scrivimi in una chat privata.",
     about: "Crea app da Telegram\n\nScrivi la tua idea al nostro bot nella tua lingua. Crea l'app e ti invia il link.",
     aboutShort: "Scrivi la tua idea al nostro bot nella tua lingua. Crea l'app e ti invia il link.",
+    askTap: "Tocca un'opzione o scrivi la tua risposta.",
+    askOther: "Altro",
+    askType: "Scrivi cosa vuoi e lo costruisco.",
+    askGone: "Quella domanda non è più aperta. Invia di nuovo la tua idea.",
   }),
   ja: Object.freeze({
     generate: "生成",
@@ -566,6 +614,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "プライベートチャットで私にメッセージを送ってください。",
     about: "Telegramでアプリを作ろう\n\nあなたの言語でボットにアイデアを送るだけ。アプリを作ってリンクを送ります。",
     aboutShort: "あなたの言語でボットにアイデアを送るだけ。アプリを作ってリンクを送ります。",
+    askTap: "選択肢をタップするか、自分の答えを入力してください。",
+    askOther: "その他",
+    askType: "作りたいものを入力してください。それを作ります。",
+    askGone: "その質問はもう受け付けていません。アイデアをもう一度送ってください。",
   }),
   ko: Object.freeze({
     generate: "생성",
@@ -606,6 +658,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "개인 채팅으로 저에게 메시지를 보내 주세요.",
     about: "Telegram으로 앱 만들기\n\n내 언어로 봇에게 아이디어를 보내세요. 앱을 만들어 링크를 보내 드려요.",
     aboutShort: "내 언어로 봇에게 아이디어를 보내세요. 앱을 만들어 링크를 보내 드려요.",
+    askTap: "옵션을 누르거나 직접 답을 입력하세요.",
+    askOther: "다른 것",
+    askType: "원하는 것을 입력하면 만들어 드릴게요.",
+    askGone: "그 질문은 더 이상 열려 있지 않아요. 아이디어를 다시 보내 주세요.",
   }),
   ms: Object.freeze({
     generate: "Jana",
@@ -646,6 +702,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Sila mesej saya dalam sembang peribadi.",
     about: "Bina apl daripada Telegram\n\nTaip idea anda kepada bot kami dalam bahasa anda. Ia membina apl dan menghantar pautan kepada anda.",
     aboutShort: "Taip idea anda kepada bot kami dalam bahasa anda. Ia membina apl dan menghantar pautan kepada anda.",
+    askTap: "Ketik satu pilihan, atau taip jawapan anda sendiri.",
+    askOther: "Perkara lain",
+    askType: "Taip apa yang anda mahu dan saya akan membinanya.",
+    askGone: "Soalan itu sudah tidak dibuka. Hantar idea anda sekali lagi.",
   }),
   nl: Object.freeze({
     generate: "Genereren",
@@ -686,6 +746,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Stuur me een bericht in een privéchat.",
     about: "Bouw apps vanuit Telegram\n\nStuur je idee in je eigen taal naar onze bot. Hij bouwt de app en stuurt je de link.",
     aboutShort: "Stuur je idee in je eigen taal naar onze bot. Hij bouwt de app en stuurt je de link.",
+    askTap: "Tik op een optie of typ je eigen antwoord.",
+    askOther: "Iets anders",
+    askType: "Typ wat je wilt en ik bouw het.",
+    askGone: "Die vraag staat niet meer open. Stuur je idee opnieuw.",
   }),
   pl: Object.freeze({
     generate: "Generowanie",
@@ -726,6 +790,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Napisz do mnie w czacie prywatnym.",
     about: "Twórz aplikacje z Telegrama\n\nNapisz pomysł do naszego bota w swoim języku. Zbuduje aplikację i wyśle Ci link.",
     aboutShort: "Napisz pomysł do naszego bota w swoim języku. Zbuduje aplikację i wyśle Ci link.",
+    askTap: "Wybierz opcję albo wpisz własną odpowiedź.",
+    askOther: "Coś innego",
+    askType: "Napisz, czego chcesz, a ja to zbuduję.",
+    askGone: "To pytanie nie jest już otwarte. Wyślij swój pomysł jeszcze raz.",
   }),
   pt: Object.freeze({
     generate: "Gerar",
@@ -766,6 +834,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Fale comigo em uma conversa privada.",
     about: "Crie apps pelo Telegram\n\nEnvie sua ideia ao nosso bot no seu idioma. Ele cria o app e manda o link para você.",
     aboutShort: "Envie sua ideia ao nosso bot no seu idioma. Ele cria o app e manda o link para você.",
+    askTap: "Toque em uma opção ou escreva sua própria resposta.",
+    askOther: "Outra coisa",
+    askType: "Escreva o que você quer e eu construo.",
+    askGone: "Essa pergunta não está mais aberta. Envie sua ideia novamente.",
   }),
   ro: Object.freeze({
     generate: "Generare",
@@ -806,6 +878,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Scrie-mi într-un chat privat.",
     about: "Construiește aplicații din Telegram\n\nScrie ideea ta botului nostru în limba ta. Construiește aplicația și îți trimite linkul.",
     aboutShort: "Scrie ideea ta botului nostru în limba ta. Construiește aplicația și îți trimite linkul.",
+    askTap: "Atinge o opțiune sau scrie propriul răspuns.",
+    askOther: "Altceva",
+    askType: "Scrie ce vrei și voi construi.",
+    askGone: "Întrebarea nu mai este deschisă. Trimite din nou ideea.",
   }),
   ru: Object.freeze({
     generate: "Создание",
@@ -846,6 +922,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Напишите мне в личном чате.",
     about: "Создавайте приложения в Telegram\n\nНапишите нашему боту свою идею на своём языке. Он создаст приложение и пришлёт ссылку.",
     aboutShort: "Напишите нашему боту свою идею на своём языке. Он создаст приложение и пришлёт ссылку.",
+    askTap: "Нажмите на вариант или напишите свой ответ.",
+    askOther: "Другое",
+    askType: "Напишите, что вам нужно, и я это сделаю.",
+    askGone: "Этот вопрос уже закрыт. Отправьте свою идею ещё раз.",
   }),
   sv: Object.freeze({
     generate: "Generera",
@@ -886,6 +966,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Skriv till mig i en privat chatt.",
     about: "Bygg appar från Telegram\n\nSkriv din idé till vår bot på ditt eget språk. Den bygger appen och skickar länken till dig.",
     aboutShort: "Skriv din idé till vår bot på ditt eget språk. Den bygger appen och skickar länken till dig.",
+    askTap: "Tryck på ett alternativ eller skriv ditt eget svar.",
+    askOther: "Något annat",
+    askType: "Skriv vad du vill ha så bygger jag det.",
+    askGone: "Den frågan är inte längre öppen. Skicka din idé igen.",
   }),
   th: Object.freeze({
     generate: "สร้าง",
@@ -926,6 +1010,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "โปรดส่งข้อความหาฉันในแชตส่วนตัว",
     about: "สร้างแอปจาก Telegram\n\nพิมพ์ไอเดียถึงบอทของเราเป็นภาษาของคุณ บอทจะสร้างแอปและส่งลิงก์ให้",
     aboutShort: "พิมพ์ไอเดียถึงบอทของเราเป็นภาษาของคุณ บอทจะสร้างแอปและส่งลิงก์ให้",
+    askTap: "แตะตัวเลือก หรือพิมพ์คำตอบของคุณเอง",
+    askOther: "อย่างอื่น",
+    askType: "พิมพ์สิ่งที่คุณต้องการ แล้วฉันจะสร้างให้",
+    askGone: "คำถามนี้ปิดไปแล้ว ส่งไอเดียของคุณอีกครั้ง",
   }),
   tl: Object.freeze({
     generate: "Gumawa",
@@ -966,6 +1054,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Pakimessage ako sa private chat.",
     about: "Gumawa ng apps mula sa Telegram\n\nI-chat ang idea mo sa aming bot sa sarili mong wika. Gagawin nito ang app at ipapadala ang link.",
     aboutShort: "I-chat ang idea mo sa aming bot sa sarili mong wika. Gagawin nito ang app at ipapadala ang link.",
+    askTap: "Pumili ng opsyon, o i-type ang sarili mong sagot.",
+    askOther: "Iba pa",
+    askType: "I-type ang gusto mo at gagawin ko ito.",
+    askGone: "Sarado na ang tanong na iyon. Ipadala ulit ang ideya mo.",
   }),
   tr: Object.freeze({
     generate: "Oluştur",
@@ -1006,6 +1098,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Lütfen bana özel sohbetten yaz.",
     about: "Telegram'dan uygulama oluştur\n\nFikrini botumuza kendi dilinde yaz. Uygulamayı oluşturur ve bağlantıyı sana gönderir.",
     aboutShort: "Fikrini botumuza kendi dilinde yaz. Uygulamayı oluşturur ve bağlantıyı sana gönderir.",
+    askTap: "Bir seçeneğe dokunun veya kendi cevabınızı yazın.",
+    askOther: "Başka bir şey",
+    askType: "Ne istediğinizi yazın, ben de yapayım.",
+    askGone: "Bu soru artık açık değil. Fikrinizi tekrar gönderin.",
   }),
   uk: Object.freeze({
     generate: "Генерація",
@@ -1046,6 +1142,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Напишіть мені в приватному чаті.",
     about: "Створюйте застосунки в Telegram\n\nНапишіть нашому боту свою ідею своєю мовою. Він створить застосунок і надішле посилання.",
     aboutShort: "Напишіть нашому боту свою ідею своєю мовою. Він створить застосунок і надішле посилання.",
+    askTap: "Торкніться варіанта або напишіть власну відповідь.",
+    askOther: "Інше",
+    askType: "Напишіть, що вам потрібно, і я це зроблю.",
+    askGone: "Це запитання вже закрите. Надішліть свою ідею ще раз.",
   }),
   vi: Object.freeze({
     generate: "Tạo",
@@ -1086,6 +1186,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "Vui lòng nhắn tin cho tôi trong cuộc trò chuyện riêng.",
     about: "Tạo ứng dụng từ Telegram\n\nNhắn ý tưởng cho bot của chúng tôi bằng ngôn ngữ của bạn. Bot tạo ứng dụng và gửi liên kết cho bạn.",
     aboutShort: "Nhắn ý tưởng cho bot của chúng tôi bằng ngôn ngữ của bạn. Bot tạo ứng dụng và gửi liên kết cho bạn.",
+    askTap: "Chạm vào một lựa chọn hoặc nhập câu trả lời của bạn.",
+    askOther: "Ý khác",
+    askType: "Hãy nhập điều bạn muốn, tôi sẽ tạo nó.",
+    askGone: "Câu hỏi đó không còn mở nữa. Hãy gửi lại ý tưởng của bạn.",
   }),
   zh: Object.freeze({
     generate: "生成",
@@ -1126,6 +1230,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "请在私聊中给我发消息。",
     about: "用 Telegram 制作应用\n\n用你自己的语言把创意发给我们的机器人。它会制作应用并把链接发给你。",
     aboutShort: "用你自己的语言把创意发给我们的机器人。它会制作应用并把链接发给你。",
+    askTap: "点选一个选项，或直接输入你的回答。",
+    askOther: "其他",
+    askType: "输入你想要的内容，我来帮你做。",
+    askGone: "这个问题已经关闭。请重新发送你的想法。",
   }),
 
   "zh-TW": Object.freeze({
@@ -1167,6 +1275,10 @@ export const STRINGS = Object.freeze({
     privateOnly: "請在私聊中給我發訊息。",
     about: "用 Telegram 製作應用\n\n用你自己的語言把創意發給我們的機器人。它會製作應用並把連結發給你。",
     aboutShort: "用你自己的語言把創意發給我們的機器人。它會製作應用並把連結發給你。",
+    askTap: "點選一個選項，或直接輸入你的回答。",
+    askOther: "其他",
+    askType: "輸入你想要的內容，我來幫你做。",
+    askGone: "這個問題已經關閉。請重新傳送你的想法。",
   }),
 
   "zh-HK": Object.freeze({
@@ -1208,5 +1320,9 @@ export const STRINGS = Object.freeze({
     privateOnly: "請在私聊中給我發消息。",
     about: "用 Telegram 製作應用\n\n用你自己的語言把創意發給我們的機器人。它會製作應用並把鏈接發給你。",
     aboutShort: "用你自己的語言把創意發給我們的機器人。它會製作應用並把鏈接發給你。",
+    askTap: "點選一個選項，或直接輸入你的回答。",
+    askOther: "其他",
+    askType: "輸入你想要的內容，我來幫你做。",
+    askGone: "這個問題已經關閉。請重新傳送你的想法。",
   }),
 });

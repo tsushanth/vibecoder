@@ -18,7 +18,9 @@ interface VibeBuildApi {
     suspend fun getMyProjects(
         @Query("userId") userId: String,
         @Query("limit") limit: Int = 50,
-        @Query("offset") offset: Int = 0
+        @Query("offset") offset: Int = 0,
+        /** This app can show a build that is waiting for an answer (status "question"), so the list includes it. */
+        @Query("ask") ask: Int = 1
     ): MyProjectsResponse
 
     @GET("api/projects/{id}")
@@ -53,7 +55,11 @@ interface VibeBuildApi {
 
     /** Live build progress. Backend may not implement this yet (404 -> caller falls back to polling). */
     @GET("api/projects/{id}/progress")
-    suspend fun getProgress(@Path("id") id: String): ProjectProgress
+    suspend fun getProgress(@Path("id") id: String, @Query("ask") ask: Int = 1): ProjectProgress
+
+    /** Answers the question a build came back with; the same project then builds. */
+    @POST("api/projects/{id}/answer")
+    suspend fun answerQuestion(@Path("id") id: String, @Body body: AnswerRequest): SuccessResponse
 
     /** Optional "plan before build" step. */
     @POST("api/projects/plan")

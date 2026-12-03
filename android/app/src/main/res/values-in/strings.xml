@@ -557,4 +557,6 @@
     <string name="notif_tweak_reminder_title">Aplikasimu menunggu</string>
     <string name="notif_tweak_reminder_body">Coba satu perubahan pada aplikasi pertamamu. Hanya butuh semenit.</string>
     <string name="main_tweak_reminder_banner">Aplikasi pertamamu siap diubah. Ketuk untuk menyesuaikannya.</string>
+    <string name="ask_something_else">Yang lain</string>
+    <string name="ask_own_hint">Ketik apa yang Anda mau</string>
 </resources>

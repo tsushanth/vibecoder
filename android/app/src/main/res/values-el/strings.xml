@@ -508,4 +508,6 @@
     <string name="notif_tweak_reminder_title">Η εφαρμογή σου περιμένει</string>
     <string name="notif_tweak_reminder_body">Δοκίμασε μία αλλαγή στην πρώτη σου εφαρμογή. Θα πάρει ένα λεπτό.</string>
     <string name="main_tweak_reminder_banner">Η πρώτη σου εφαρμογή είναι έτοιμη για αλλαγή. Πάτα για να την βελτιώσεις.</string>
+    <string name="ask_something_else">Κάτι άλλο</string>
+    <string name="ask_own_hint">Γράψτε τι θέλετε</string>
 </resources>

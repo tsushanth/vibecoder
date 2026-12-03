@@ -555,4 +555,6 @@
     <string name="notif_tweak_reminder_title">アプリがお待ちです</string>
     <string name="notif_tweak_reminder_body">最初のアプリに変更を1つ加えてみましょう。1分で終わります。</string>
     <string name="main_tweak_reminder_banner">最初のアプリを変更する準備ができました。タップして調整しましょう。</string>
+    <string name="ask_something_else">その他</string>
+    <string name="ask_own_hint">作りたいものを入力してください</string>
 </resources>

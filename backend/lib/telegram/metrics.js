@@ -13,6 +13,8 @@ export const CHANNEL_EVENTS = Object.freeze([
     // The person blocked / unblocked the bot (Telegram my_chat_member update; needs it in the webhook's allowed_updates), and a
     // handler error (props.error_code = HANDLER). Chat-level health, not message content.
     'bot_blocked', 'bot_unblocked', 'bot_error',
+    // "Ask, then build": a build came back as a question; the person answered it (props.command: callback = tapped, text = typed).
+    'question_shown', 'question_answered',
 ]);
 const EVENT_SET = new Set(CHANNEL_EVENTS);
 
