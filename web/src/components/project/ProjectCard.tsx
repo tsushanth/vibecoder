@@ -99,10 +99,11 @@ export function AppThumb({ project, width = 60, building = false }: { project: P
 
 // ---- status
 
-export type AppStatus = 'building' | 'failed' | 'published' | 'ready';
+export type AppStatus = 'building' | 'question' | 'failed' | 'published' | 'ready';
 
 export function appStatus(p: OwnedProject): AppStatus {
   if (p.status === 'building' || p.status === 'pending') return 'building';
+  if (p.status === 'question') return 'question';
   if (p.status === 'failed') return 'failed';
   if (p.published_url) return 'published';
   return 'ready';
@@ -117,6 +118,14 @@ export function StatusLine({ project, visits }: { project: OwnedProject; visits?
         <span className="h-1.5 w-1.5 rounded-full bg-accent-hover" />
         {t('status.building')}
         <span className="text-muted">{t('status.buildingHint')}</span>
+      </p>
+    );
+  }
+  if (s === 'question') {
+    return (
+      <p className="flex items-center gap-2 text-sm text-accent-hover">
+        <span className="h-1.5 w-1.5 rounded-full bg-accent-hover" />
+        {t('status.question')}
       </p>
     );
   }
