@@ -1,5 +1,6 @@
 import { injectAppId } from "./appId.js";
 import { stripPrivateFiles } from "./publishFilter.js";
+import { createReferenceCheck, createReferenceGuard } from "./referencePhoto.js";
 import { promoScript } from "./promoBar.js";
 import express from "express";
 import { Buffer } from "buffer";
@@ -353,7 +354,21 @@ setInterval(() => {
     }
 }, 1800000);
 
+// A creator's reference picture left in a site's files is not served unless the site itself displays it (referencePhoto.js).
+const siteShowsPicture = createReferenceCheck({
+  list: (subdomain) => listAllStoragePaths(subdomain),
+  read: async (storagePath) => {
+    const { data, error } = await supabase.storage.from(STORAGE_BUCKET).download(storagePath);
+    if (error || !data) throw new Error("unreadable");
+    return data.text();
+  },
+});
+
+const blockedReferencePicture = createReferenceGuard(siteShowsPicture, () => notFoundPage(null));
+
 async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false } = {}) {
+  if (await blockedReferencePicture(subdomain, reqPath, res)) return;
+
   const normalized = reqPath === "/" || reqPath === ""
     ? "index.html"
     : path.normalize(reqPath).replace(/^\/+/, "");
