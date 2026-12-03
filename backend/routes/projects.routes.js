@@ -48,6 +48,7 @@ import { recordSignupSource } from '../lib/signupSource.js';
 import { noteProjectCreated } from '../lib/outreachEventsInstance.js';
 import { watchBuild, refuse, insertRefusal, reportRefusal } from '../lib/buildRefusal.js';
 import { isCommitSha } from '../lib/commitId.js';
+import { needsHostedPreview, hostedPreviewUrl } from '../lib/hostedPreview.js';
 import { mayHoldReferencePicture, withoutReferencePicture } from '../lib/referencePicture.js';
 import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion } from '../lib/askFlow.js';
 
@@ -2142,7 +2143,7 @@ router.get('/:id', async (req, res) => {
 
         const { data, error } = await supabase
             .from('projects')
-            .select('id, title, description, bundle, github_repo, creator_id, creator_name, project_type, view_count, play_count, fork_count, like_count, created_at, updated_at, is_public, published_url, free_tweaks_remaining, initial_prompt')
+            .select('id, title, description, bundle, github_repo, creator_id, creator_name, project_type, view_count, play_count, fork_count, like_count, created_at, updated_at, is_public, published_url, preview_url, free_tweaks_remaining, initial_prompt')
             .eq('id', id)
             .single();
 
@@ -2173,9 +2174,22 @@ router.get('/:id', async (req, res) => {
             }
         }
 
+        const byCreator = async () => {
+            const caller = await (req.app.locals.verifyUser || verifiedUserId)(req);
+            return !!caller && caller === data.creator_id;
+        };
+
+        const remix = String(data.description || '').startsWith('Forked from "'); // someone else wrote what a remix holds
+
+        // Installed Android releases must not preview somebody else's files: see lib/hostedPreview.js.
+        const legacy = needsHostedPreview(req);
+        const creator = legacy && await byCreator();
+        const hosted = legacy && (remix || !creator);
+        if (hosted) bundle = null;
+
         // A leftover reference picture goes only to the creator, proved by their own token. A fork's copy came from someone else.
         if (mayHoldReferencePicture(bundle)) {
-            const own = !String(data.description || '').startsWith('Forked from "') && (await (req.app.locals.verifyUser || verifiedUserId)(req)) === data.creator_id;
+            const own = !remix && await byCreator();
             if (!own) bundle = withoutReferencePicture(bundle);
         }
 
@@ -2202,7 +2216,10 @@ router.get('/:id', async (req, res) => {
                 isPublic: data.is_public,
                 publishedUrl: data.published_url,
                 freeTweaksRemaining: data.free_tweaks_remaining ?? FREE_TWEAKS_DEFAULT,
-                initialPrompt: data.initial_prompt
+                initialPrompt: data.initial_prompt,
+                // Those releases read the address only under this name. Their owner can make a preview themselves, so a preview
+                // site is not passed off to them as the published one.
+                ...(hosted ? { published_url: hostedPreviewUrl(data.published_url, creator ? null : data.preview_url) } : {})
             }
         });
 
