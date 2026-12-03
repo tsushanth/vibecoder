@@ -102,6 +102,6 @@ test('git commands are not built as shell strings', () => {
     const server = fs.readFileSync(path.join(here, '..', 'server.js'), 'utf8');
     const helpers = fs.readFileSync(path.join(here, '..', 'lib', 'gitSafe.js'), 'utf8');
     assert.ok(!/execSync\(\s*`[^`]*git /.test(server), 'a git command is built as a string in server.js');
-    assert.ok(!/\bexecSync\b|\bspawn\w*\(/.test(helpers) && /import \{ execFileSync \} from 'node:child_process'/.test(helpers), 'gitSafe.js uses a string runner');
+    assert.ok(!/\bexecSync\b|\bspawn\w*\(/.test(helpers) && /import \{ execFileSync(, execFile)? \} from 'node:child_process'/.test(helpers), 'gitSafe.js uses a string runner');
     assert.ok(!/shell\s*:\s*true/.test(server + helpers));
 });

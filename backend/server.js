@@ -16,6 +16,7 @@ import telegramRoutes from './routes/telegram.routes.js';
 import { reportCrash } from './lib/failureReporter.js';
 import { flushLlmUsage } from './lib/llmUsageInstance.js';
 import githubRoutes from './routes/github.routes.js';
+import codeAccessRoutes from './routes/codeAccess.routes.js';
 import appdataRoutes from './routes/appdata.routes.js';
 import { createSecretsRouter } from './routes/secrets.routes.js';
 import { createUsageRouter } from './routes/usage.routes.js';
@@ -144,6 +145,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/events', eventsRoutes);
 app.use('/api/visits', visitsRoutes);
 app.use('/api/generate-auth', generateAuthRoutes);
+app.use('/api/projects', codeAccessRoutes); // code view, ZIP download, import: each answers next() unless its flag is on
 app.use('/api/projects', projectsRoutes);
 app.use('/api/subscriptions', subscriptionsRoutes);
 app.use('/api/webhooks/revenuecat', revenuecatWebhookRoutes);

@@ -28,6 +28,8 @@ import { UsagePanel } from '@/components/project/UsagePanel';
 import { VersionsPopover } from '@/components/builder/VersionsPopover';
 import { shortAddress, useRelativeTime } from '@/components/project/ProjectCard';
 import { OwnerAppLink } from '@/components/project/OwnerAppLink';
+import { CODE_VIEW } from '@/lib/codeAccess';
+import { CodeSection } from '@/components/project/CodeSection';
 import { useCreatorVisits } from '@/lib/useCreatorVisits';
 import { ownerHref } from '@/lib/visits';
 import type {
@@ -719,6 +721,9 @@ export default function ProjectBuilderPage() {
                 reloadKey={publishOpenCount}
                 onManage={() => setShowPublish(true)}
               />
+            )}
+            {CODE_VIEW && (
+              <CodeSection projectId={id} projectTitle={project.title} versions={store.versions} isOwner={isOwner} userId={user?.id ?? null} />
             )}
             <VersionsSection
               versions={store.versions}

@@ -5,6 +5,9 @@ const REPO_NAME = /^app-[A-Za-z0-9-]{8,64}$/;
 
 export const isAppRepoName = (name) => typeof name === 'string' && REPO_NAME.test(name);
 
+// A commit id as git prints it (7 to 40 hex characters). Anything else never reaches a git command.
+export const isCommitSha = (s) => typeof s === 'string' && /^[0-9a-f]{7,40}$/i.test(s);
+
 /** Resolves { ok: true, alreadyGone } or { ok: false, status } (status 0 = unreachable, 400 = refused name, 503 = not configured). Never throws. */
 export async function deleteAppRepo({ pat, org, repoName, fetchImpl = globalThis.fetch, timeoutMs = 15000 } = {}) {
     if (!isAppRepoName(repoName)) return { ok: false, status: 400 };

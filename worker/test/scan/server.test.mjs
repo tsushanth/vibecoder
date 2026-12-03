@@ -47,13 +47,20 @@ function startWorker(env = {}) {
         const iv = setInterval(async () => { try { const r = await fetch(`http://127.0.0.1:${port}/health`); if (r.ok) { clearInterval(iv); clearTimeout(t); resolve({ child, base: `http://127.0.0.1:${port}` }); } } catch { /* not up yet */ } }, 150);
     });
 }
+// The worker appends the outcome line after it has sent the reply, so a test must wait for the line that belongs to ITS request.
+const outcomeLines = () => { try { return fs.readFileSync(OUTCOMES, 'utf8').split('\n').filter(Boolean); } catch { return []; } };
+let outcomesBefore = 0;
 async function generate(base, prompt, extra = {}) {
+    outcomesBefore = outcomeLines().length;
     const r = await fetch(base + '/generate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-worker-secret': 'test-worker-secret-0123456789' }, body: JSON.stringify({ prompt, userId: 't', stream: true, ...extra }) });
     const text = await r.text(); let ev = null;
     for (const chunk of text.split('\n\n')) { const l = chunk.split('\n').find((x) => x.startsWith('data: ')); if (!l) continue; try { const p = JSON.parse(l.slice(6)); if (p.type === 'result' || p.type === 'error') ev = p; } catch { /* partial */ } }
     return { ev, raw: text };
 }
-const lastOutcome = () => { const lines = fs.readFileSync(OUTCOMES, 'utf8').trim().split('\n'); return JSON.parse(lines.at(-1)); };
+async function lastOutcome() {
+    for (let i = 0; i < 100; i++) { const lines = outcomeLines(); if (lines.length > outcomesBefore) return JSON.parse(lines.at(-1)); await new Promise((r) => setTimeout(r, 50)); }
+    throw new Error('no outcome line was written for this request');
+}
 
 test('a draft with a hardcoded key is sent to the fix pass without the value, and the corrected app is delivered', async () => {
     const w = await startWorker(); seen.length = 0;
@@ -64,7 +71,7 @@ test('a draft with a hardcoded key is sent to the fix pass without the value, an
         assert.match(seen[1].fixRequest, /hardcoded_secret in index\.html line \d+/);
         assert.equal(seen[1].fixRequest.includes(KEY), false, 'the value must not be sent back to the model');
         assert.equal(raw.includes(KEY), false);
-        const o = lastOutcome(); assert.equal(o.result, 'ok'); assert.equal(o.fixes, 1);
+        const o = await lastOutcome(); assert.equal(o.result, 'ok'); assert.equal(o.fixes, 1);
     } finally { w.child.kill(); }
 });
 
@@ -76,7 +83,7 @@ test('a draft that still has the key after the fix pass fails with a clear user-
         assert.match(ev.error, /secret key or contact an outside service/);
         assert.match(ev.error, /try again/i);
         assert.equal(raw.includes(KEY), false);
-        const o = lastOutcome(); assert.equal(o.result, 'scan_failed');
+        const o = await lastOutcome(); assert.equal(o.result, 'scan_failed');
         assert.equal(JSON.stringify(o).includes(KEY), false, 'the outcome record must not carry the value');
         assert.equal(w.child.logs().includes(KEY), false, 'the worker log must not carry the value');
     } finally { w.child.kill(); }
@@ -87,7 +94,7 @@ test('a clean app is delivered with no extra model call', async () => {
     try {
         const { ev } = await generate(w.base, 'a plain counter app', { projectId: 'abcdef12-3456-7890-abcd-ef1234567890' });
         assert.equal(ev.type, 'result'); assert.equal(seen.length, 1);
-        assert.equal(lastOutcome().result, 'ok');
+        assert.equal((await lastOutcome()).result, 'ok');
     } finally { w.child.kill(); }
 });
 
@@ -108,7 +115,7 @@ test('the app\'s own preview domain is allowed only for the project the worker w
         seen.length = 0;
         const other = await generate(w.base, 'OWNXHR app', { projectId: 'ffffffff-3456-7890-abcd-ef1234567890' });
         assert.equal(other.ev.type, 'error', 'another project\'s domain must not be allowed');
-        assert.equal(lastOutcome().result, 'scan_failed');
+        assert.equal((await lastOutcome()).result, 'scan_failed');
         assert.match(seen[1].fixRequest, /external_request/);
         const none = await generate(w.base, 'OWNXHR app');
         assert.equal(none.ev.type, 'error', 'no project id means only the proxy host is allowed');

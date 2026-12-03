@@ -17,6 +17,8 @@ import { rateLimitKey } from '../lib/clientIp.js';
 import rateLimit from 'express-rate-limit';
 import { supabase } from '../config/database.js';
 import { WORKER_URL, WORKER_SECRET } from '../config/constants.js';
+import { denyUnlessActor } from '../lib/actAs.js';
+import { codeAccessFlags } from '../lib/codeAccessFlags.js';
 
 const router = express.Router();
 
@@ -281,6 +283,9 @@ router.post('/export', exportLimiter, async (req, res) => {
         if (!isPlausibleToken(token)) return res.status(400).json({ error: 'A valid GitHub token is required' });
         if (!isValidOwner(owner) || !isValidRepo(repo)) return res.status(400).json({ error: 'invalid owner or repo' });
         if (branch != null && !isValidRef(branch)) return res.status(400).json({ error: 'invalid branch' });
+        // Creator ids are public, so a body userId proves nothing. With the web export panel switched on, the caller must prove the id with
+        // their own sign-in token (switch off = the route behaves exactly as before).
+        if (codeAccessFlags().githubExportUi && await denyUnlessActor(req, res, userId, { strict: true })) return;
 
         const { data: project, error } = await supabase.from('projects').select('id, creator_id, github_repo, bundle').eq('id', projectId).single();
         if (error || !project) return res.status(404).json({ error: 'Project not found' });
@@ -341,6 +346,15 @@ router.post('/export', exportLimiter, async (req, res) => {
         console.error('[github/export] Error:', err.name === 'TimeoutError' ? 'timeout' : 'failed');
         res.status(err.name === 'TimeoutError' ? 504 : 500).json({ error: 'Export failed' });
     }
+});
+
+// GET /api/github/status - what the web export panel can offer. Only with GITHUB_EXPORT_UI_ENABLED; otherwise falls through to the old 404.
+// `oauth.configured` is false until a GitHub App is registered and wired in (see docs/code-access.md); the panel then shows a
+// "not configured" state instead of a Connect button.
+router.get('/status', (req, res, next) => {
+    if (!codeAccessFlags().githubExportUi) return next();
+    res.set('Cache-Control', 'no-store');
+    res.json({ success: true, tokenExport: true, oauth: { configured: false } });
 });
 
 export default router;

@@ -23,7 +23,7 @@ export default getRequestConfig(async () => {
 
 // Each area of the app keeps its new copy in its own file (messages/parts/<part>.<locale>.json) so several people can add strings
 // without editing the same JSON. Anything missing in a language falls back to English, so a half-translated key never shows as a raw key.
-const PARTS = ['landing', 'auth', 'create', 'apps', 'account'] as const;
+const PARTS = ['landing', 'auth', 'create', 'apps', 'account', 'code'] as const;
 type Messages = Record<string, unknown>;
 
 function deepMerge(base: Messages, over: Messages): Messages {

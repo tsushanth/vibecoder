@@ -48,6 +48,7 @@ import { recordSignupSource } from '../lib/signupSource.js';
 import { noteProjectCreated } from '../lib/outreachEventsInstance.js';
 import { watchBuild, refuse, insertRefusal, reportRefusal } from '../lib/buildRefusal.js';
 import { isCommitSha } from '../lib/commitId.js';
+import { bundleCache } from '../lib/bundleCache.js';
 
 const router = express.Router();
 export const MAX_REFERENCE_IMAGE_CHARS = 28_000_000;
@@ -73,20 +74,7 @@ async function denyCost(req, res, kind, _bodyUserId, { hold } = {}) {
     return { denied: false, attach: (projectId) => spend.attach(projectId), release: async () => { userPhase.release(); await spend.release(); } };
 }
 
-// Short cache of the bundle fetched from GitHub for GET /:id, keyed by repo AND the project's updated_at (a tweak or revert changes it,
-// so the cache can never serve an old version of an edited app). 60 s, at most 40 entries, nothing over 2 MB.
-const bundleCache = (() => {
-    const m = new Map();
-    return {
-        get(repo, stamp) { const e = m.get(repo); if (e && e.stamp === String(stamp) && e.until > Date.now()) return e.bundle; if (e) m.delete(repo); return null; },
-        set(repo, stamp, bundle) {
-            if (typeof bundle !== 'string' || bundle.length > 2_000_000) return;
-            m.delete(repo); m.set(repo, { stamp: String(stamp), bundle, until: Date.now() + 60_000 });
-            while (m.size > 40) m.delete(m.keys().next().value);
-        },
-        clear() { m.clear(); },
-    };
-})();
+// (the short bundle cache lives in lib/bundleCache.js, shared with the code view)
 
 // Every build that is marked failed (from any path, including the cleanup sweep) is also recorded as a build_failed usage event.
 failureDeps.onFailed = (_sb, ids, klass, info) => { void buildEvents.buildFailed(ids, { code: klass, status: Number(info?.httpStatus) || undefined }); };
