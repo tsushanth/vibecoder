@@ -1,5 +1,14 @@
 # Deployed releases (Play)
 
+## Deploy server v16 2026-12-03: leftover reference pictures are no longer served (PR #212, main ac8843b)
+- Fly `vibecoder-deploy` v16, image deployment-01M8YKNNE0KFMHQ9MS4JE75HFY: `flyctl deploy --remote-only` from a clean detached worktree of origin/main ac8843b (deploy-server tree f148b87a, equal to origin/main). Before it: the files running on v15 were hash-compared with main (10 files, all equal) and the only change in `deploy-server/` since v15's source is #212. No migration, secret or flag change.
+- Why: the builder had left creators' reference pictures in app files as `reference.png`, so published and preview sites served them.
+- What: any request that could reach a `reference.png` (any folder, letter case or encoding; subdomains, custom domains, `/p/`) answers 404 unless the site's own pages, styles or scripts use that name as an address. Nothing stored was changed or deleted.
+- Verified after deploy: HEAD requests only, on 5 affected sites, subdomain and `/p/` address: 200 image/png before, 404 after; seven other spellings 404 on one of them; its page 200; `server.js` and `referencePhoto.js` on the machine hash-equal to main. Check on the machine reading text files only: 43 sites hold the file, 42 blocked, 1 still serves it because its files use it.
+- Not verified: a custom domain live (covered by route tests). Browsers or proxies may keep an earlier copy for up to an hour.
+- Rollback: `flyctl releases rollback 15 -a vibecoder-deploy` (serves the pictures again).
+- Not done: the stored pictures themselves (owner decision). The builder that creates them is fixed on main (#201) but the build server is not patched by this release.
+
 ## Android 2.7.7 (83) 2026-12-03: internal testing only, queued behind 2.7.6 (82)
 - Source: origin/main `192cbac` (#209, version bump on top of 7106d08 = #205). Release tag `play/2.7.7-83` is not created yet; the release-approvals engine creates it when it takes the build to production. AAB sha256 `e74d188a5bfbdb97ccbe7a95b9abde7be0b25069858e3b2daa5afad06bb9325f`, built from exactly that commit in a clean detached worktree (`testDebugUnitTest lintDebug bundleRelease`, no minify), `jarsigner -verify` ok, uploaded with the Play edit API.
 - Checks: `testDebugUnitTest` 281 tests, 0 failures; `lintDebug` passes.
