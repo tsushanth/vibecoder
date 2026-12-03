@@ -306,3 +306,28 @@ test('a handler error is recorded as bot_error with a code only', async () => {
     const e = t.events.list.find((x) => x.event === 'bot_error');
     assert.ok(e); assert.deepEqual(e.props, { error_code: 'HANDLER' }); assert.equal(JSON.stringify(e).includes('secret'), false);
 });
+
+// ---------------------------------------------------------------- messages that are not an app description
+test('a bare management word, greeting or emoji is answered with help, never built', async () => {
+    for (const [text, lang] of [['삭제', 'ko'], [' 삭제! ', 'ko'], ['지워 줘', 'ko'], ['Ok', 'en'], ['can you talk', 'en'], ['Delete.', 'en'], ['Olá', 'pt-BR'], ['删除', 'zh-hans'], ['👍', 'en'], ['❤️', 'en'], ['??', 'en']]) {
+        const t = setup();
+        await t.bot.handleUpdate(msg(text, { lang })); await settle();
+        assert.equal(t.started.length, 0, `${text} must not start a build`);
+        assert.equal(t.api.sent().length, 1);
+        assert.match(t.api.last().text, /\/apps/, 'the help text lists the commands');
+        const ev = t.events.list.find((e) => e.event === 'help');
+        assert.equal(ev.props.command, 'text');
+        assert.ok(!t.events.names().some((n) => n.startsWith('build')));
+    }
+    const ko = setup(); await ko.bot.handleUpdate(msg('삭제', { lang: 'ko' }));
+    assert.equal(ko.api.last().text, STRINGS.ko.help);
+});
+
+test('short and look-alike descriptions still build', async () => {
+    for (const text of ['계산기', '메모 삭제 기능이 있는 할일 앱', '삭제 도구', 'calculator', '2048', 'snake', 'a hello world page', 'delete duplicate lines tool', 'stopwatch', '仕事']) {
+        const t = setup();
+        await t.bot.handleUpdate(msg(text)); await settle();
+        assert.equal(t.started.length, 1, `${text} must build`);
+        assert.equal(t.started[0].prompt, text);
+    }
+});
