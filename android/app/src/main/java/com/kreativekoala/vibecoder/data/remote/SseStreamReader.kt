@@ -169,6 +169,9 @@ class SseStreamReader @Inject constructor(
     /** The events after which the server has nothing more to say. */
     private fun SseEvent.concludes() = this is SseEvent.Result || this is SseEvent.Reply || this is SseEvent.Error
 
+    /** The build server could not take the request: the app says so in its own words. */
+    private fun JsonObject.saysBusy() = get("systemBusy")?.takeIf { it.isJsonPrimitive }?.asBoolean == true
+
     private fun parseEvent(json: String): SseEvent? {
         return try {
             val obj = gson.fromJson(json, JsonObject::class.java)
@@ -181,14 +184,15 @@ class SseStreamReader @Inject constructor(
                 "reply" -> obj.get("reply")?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.takeIf { it.isNotEmpty() }
                     ?.let { SseEvent.Reply(it) } ?: SseEvent.Error(appContext.appString(R.string.err_unknown))
                 "error" -> SseEvent.Error(
-                    obj.get("error")?.asString ?: appContext.appString(R.string.err_unknown)
+                    obj.get("error")?.asString ?: appContext.appString(R.string.err_unknown),
+                    systemBusy = obj.saysBusy()
                 )
                 else -> {
                     when {
                         obj.has("bundle") -> gson.fromJson(json, SseEvent.Result::class.java)
                         obj.has("phase") || obj.has("progressPercent") || obj.has("progress_percent") || obj.has("message") ->
                             gson.fromJson(json, SseEvent.Status::class.java)
-                        obj.has("error") -> SseEvent.Error(obj.get("error").asString)
+                        obj.has("error") -> SseEvent.Error(obj.get("error").asString, systemBusy = obj.saysBusy())
                         else -> {
                             Log.w("SSE", "Unknown event type: $type, keys: ${obj.keySet()}")
                             null

@@ -681,16 +681,7 @@ class CreateViewModel @Inject constructor(
                         is SseEvent.Error -> {
                             Log.w("Create", "SSE error during generation: ${event.error}")
                             if (event.systemBusy) {
-                                userPreferences.clearPendingGeneration()
-                                cancelJobs()
-                                _uiState.update {
-                                    it.copy(
-                                        chatStage = ChatStage.Idle,
-                                        prompt = it.chatPrompt,
-                                        referenceImageBase64 = it.chatImageBase64,
-                                        showSystemBusyDialog = true
-                                    )
-                                }
+                                showSystemBusy()
                             } else if (queuedProjectId == null) {
                                 failBuild(event.error)
                             }
@@ -765,7 +756,10 @@ class CreateViewModel @Inject constructor(
                         }
                         when (p.status.lowercase()) {
                             "ready" -> { finishReady(projectId, null, null, p.notes); return@launch }
-                            "failed" -> { failBuild(p.error ?: appContext.appString(R.string.err_build_failed)); return@launch }
+                            "failed" -> {
+                                if (p.systemBusy) showSystemBusy() else failBuild(p.error ?: appContext.appString(R.string.err_build_failed))
+                                return@launch
+                            }
                             "question" -> { showQuestion(projectId, p.question); return@launch }
                             "reply" -> { showAnswer(p.reply); return@launch }
                         }
@@ -829,6 +823,16 @@ class CreateViewModel @Inject constructor(
                 com.kreativekoala.ratingkit.RatingKit.reportError() // stay quiet for a while after a failed build
                 it.copy(chatStage = ChatStage.Failed, buildFailure = message, buildFinishedAtMs = System.currentTimeMillis())
             }
+        }
+    }
+
+    /** The build server could not take the build: back to the composer with the words kept, and the busy dialog. */
+    private suspend fun showSystemBusy() {
+        userPreferences.clearPendingGeneration()
+        cancelJobs()
+        clearChatSnapshot()
+        _uiState.update {
+            it.copy(chatStage = ChatStage.Idle, prompt = it.chatPrompt, referenceImageBase64 = it.chatImageBase64, showSystemBusyDialog = true)
         }
     }
 
@@ -1223,7 +1227,11 @@ class CreateViewModel @Inject constructor(
                         }
                         is SseEvent.Error -> {
                             _uiState.update {
-                                it.copy(isTweaking = false, tweakPhase = "", errorMessage = event.error, tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = desc)
+                                it.copy(
+                                    isTweaking = false, tweakPhase = "", tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = desc,
+                                    errorMessage = if (event.systemBusy) null else event.error,
+                                    showSystemBusyDialog = it.showSystemBusyDialog || event.systemBusy
+                                )
                             }
                         }
                     }

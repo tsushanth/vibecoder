@@ -288,6 +288,33 @@ class CreateViewModelTest {
         assertEquals("res:${com.kreativekoala.vibecoder.R.string.err_sign_in_generate}", vm.uiState.value.errorMessage)
     }
 
+    @Test fun a_busy_server_found_by_polling_shows_the_busy_dialog_not_its_english_error() = runTest {
+        generateEmits(SseEvent.Queued("p1"), thenHang = true)
+        coEvery { projects.getProgress("p1") } returns com.kreativekoala.vibecoder.di.AppModule.provideGson()
+            .fromJson("""{"status":"failed","error":"English from the server","systemBusy":true}""", ProjectProgress::class.java)
+        val vm = vm(); startBuild(vm, "idea")
+        advanceTimeBy(2_100); runCurrent()
+        val s = vm.uiState.value
+        assertEquals(ChatStage.Idle, s.chatStage)
+        assertTrue(s.showSystemBusyDialog)
+        assertEquals("idea", s.prompt)
+        assertNull(s.buildFailure)
+        assertTrue(snapshot.map.isEmpty())
+        vm.cancelGeneration()
+    }
+
+    @Test fun a_change_the_busy_server_could_not_take_shows_the_busy_dialog() = runTest {
+        every { projects.tweak(any(), any(), any(), any()) } returns flowOf(SseEvent.Error("English from the server", systemBusy = true))
+        val vm = readyVm()
+        vm.tweakProject("make it blue"); advanceUntilIdle()
+        val s = vm.uiState.value
+        assertTrue(s.showSystemBusyDialog)
+        assertNull(s.errorMessage)
+        assertEquals("make it blue", s.tweakDraft)
+        assertEquals(false, s.tweakTurns.single().done)
+        vm.newChat()
+    }
+
     // ---------- progress polling ----------
 
     @Test fun progress_endpoint_updates_phase_then_ready() = runTest {

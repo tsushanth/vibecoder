@@ -22,6 +22,8 @@ data class ProjectProgress(
     val startedAt: String? = null,
     val events: List<ProgressEvent>? = null,
     val error: String? = null,
+    /** With "failed": the build server could not take the build (busy or down). */
+    val systemBusy: Boolean = false,
     val question: BuildQuestion? = null,
     val reply: String? = null,
     /** With "ready": what the builder said about the build. Absent from older servers and after the server's hour has passed. */

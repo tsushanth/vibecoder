@@ -15,6 +15,7 @@ import com.kreativekoala.vibecoder.data.model.TweakOutcome
 import com.kreativekoala.vibecoder.data.repository.AuthRepository
 import com.kreativekoala.vibecoder.data.repository.DeployRepository
 import com.kreativekoala.vibecoder.data.repository.ProjectRepository
+import com.kreativekoala.vibecoder.util.Monetization
 import com.kreativekoala.vibecoder.util.ZipExtractor
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -312,8 +313,10 @@ class ProjectDetailViewModel @Inject constructor(
                             _uiState.update { it.copy(isTweaking = false, tweakPhase = "", tweakOutcome = TweakOutcome(reply = event.reply)) }
                         }
                         is SseEvent.Error -> {
+                            val busy = if (Monetization.ALL_FREE) R.string.create_busy_body_free else R.string.create_busy_body_pro
+                            val message = if (event.systemBusy) appContext.appString(busy) else event.error
                             _uiState.update {
-                                it.copy(isTweaking = false, tweakPhase = "", errorMessage = event.error, tweakDraft = desc)
+                                it.copy(isTweaking = false, tweakPhase = "", errorMessage = message, tweakDraft = desc)
                             }
                         }
                     }

@@ -42,6 +42,15 @@ class CollaboratorRepliesTest {
         assertFalse(only.connectionLost)
     }
 
+    @Test fun a_busy_server_is_told_apart_from_other_errors() {
+        val busy = stream("""{"type":"error","error":"Builders are busy","systemBusy":true,"projectId":"p1"}""").single() as SseEvent.Error
+        assertTrue(busy.systemBusy)
+        val untyped = stream("""{"error":"Builders are busy","systemBusy":true}""").single() as SseEvent.Error
+        assertTrue(untyped.systemBusy)
+        assertFalse((stream("""{"type":"error","error":"no","systemBusy":false}""").single() as SseEvent.Error).systemBusy)
+        assertFalse((stream("""{"type":"error","error":"no"}""").single() as SseEvent.Error).systemBusy)
+    }
+
     @Test fun a_result_carries_the_notes() {
         val result = stream("""{"type":"result","success":true,"bundle":"B","notes":{"changed":"Blue button.","unchecked":"Not tried.","next":"Add sound."}}""").single() as SseEvent.Result
         assertEquals("Blue button.", result.notes!!.changed)
