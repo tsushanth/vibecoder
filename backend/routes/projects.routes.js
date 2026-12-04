@@ -1,4 +1,5 @@
 import { clientIp } from '../lib/clientIp.js';
+import { isWorkerKey } from '../lib/workerKey.js';
 import { deployServerHeaders } from '../lib/deployServerAuth.js';
 import { apkHostFor } from '../lib/apkHost.js';
 import express from 'express';
@@ -1514,7 +1515,7 @@ router.post('/:id/build-complete', async (req, res) => {
         const { id } = req.params;
         const { bundle, status, error, userId, secret } = req.body;
 
-        if (secret !== WORKER_SECRET) return res.status(401).json({ error: 'Unauthorized' });
+        if (!isWorkerKey(secret, WORKER_SECRET)) return res.status(401).json({ error: 'Unauthorized' });
         if (!id) return res.status(400).json({ error: 'Missing id' });
 
         if (status === 'reply') {
@@ -2075,7 +2076,7 @@ router.get('/my', async (req, res) => {
 router.post('/:id/progress', (req, res) => {
     const { id } = req.params;
     const secret = req.headers['x-worker-secret'] || req.body?.secret;
-    if (!WORKER_SECRET || secret !== WORKER_SECRET) return res.status(401).json({ error: 'Unauthorized' });
+    if (!isWorkerKey(secret, WORKER_SECRET)) return res.status(401).json({ error: 'Unauthorized' });
     if (!id || id === 'null' || id === 'undefined') return res.status(400).json({ error: 'Missing id' });
     const { phase, message, detail, percent } = req.body || {};
     progressRecord(id, { phase, message, detail, percent });
@@ -3160,7 +3161,7 @@ router.delete('/:id', async (req, res) => {
 // ============================================
 router.post('/api/admin/cleanup-stuck-builds', async (req, res) => {
     const secret = req.headers['x-admin-secret'];
-    if (secret !== process.env.WORKER_SECRET) return res.status(401).json({ error: 'Unauthorized' });
+    if (!isWorkerKey(secret, process.env.WORKER_SECRET)) return res.status(401).json({ error: 'Unauthorized' });
 
     // Failure-rate signal (counts only, throttled to one alert per 6 h in-process). Never delays or fails the cleanup.
     void buildFailureRate.check();
