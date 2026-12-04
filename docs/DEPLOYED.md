@@ -1,5 +1,10 @@
 # Deployed releases (Play)
 
+## Screenshot requests carry a service key, 2026-12-04 UTC (PR #244, main 406229d)
+- `vibecoder-api` v100 -> v101, image deployment-01M90XF487S54YV2JF9K98JGSW (`flyctl deploy --remote-only` from origin/main 406229d). New secret `SCREENSHOT_KEY`; `SCREENSHOT_SERVICE_URL` is now the encrypted address. Backend tests 1181/1181. The two changed files running hash-equal to main. No migration.
+- Verified live: the running API rendered through the new address, and three app thumbnails from the public list returned images.
+- Rollback: v100 does not send the key, so thumbnails stop rendering on it unless the build server is reopened first (steps in the private operations notes).
+
 ## A build the server cannot take fails clearly; game rules keep scores on the device, 2026-12-04 UTC (PR #242, main 595ae77)
 - `vibecoder-api` v99 -> v100, image deployment-01M8ZZS8FHH73H87ARGS62M1E3, from a clean detached worktree of origin/main 595ae77; the 110 .js files running hash-equal to it. No migration, no new secret. Backend tests 1180/1180. Rollback: `flyctl releases rollback 99 -a vibecoder-api` (brings back builds stuck in "building" when all slots are busy).
 - Behaviour: all slots busy, worker down (502 from the proxy while the worker also fails to answer), refused or never-made connection: the build or change is marked failed at once, clients get `systemBusy` (their own translated busy text) or, when polling, the English capacity sentence, and the daily count, change count, request windows and budget booking are given back. A timeout, 500, 504, or a 502 from a worker that still answers stays counted.
