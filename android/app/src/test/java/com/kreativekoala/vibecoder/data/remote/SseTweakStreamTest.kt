@@ -40,6 +40,21 @@ class SseTweakStreamTest {
         assertTrue((last as SseEvent.Error).connectionLost)
     }
 
+    @Test fun theEventThatEndsABurstIsNotDroppedWhenTheReaderIsAhead() {
+        server.enqueue(MockResponse().setBody(status.repeat(500) + "data: {\"type\":\"result\",\"bundle\":\"B\"}\n\n"))
+        val seen = runBlocking {
+            val all = mutableListOf<SseEvent>()
+            var first = true
+            SseStreamReader(context).stream(server.url("/t").toString(), "{}", requireResult = true).collect {
+                if (first) { first = false; kotlinx.coroutines.delay(500) }
+                all.add(it)
+            }
+            all
+        }
+        assertEquals(501, seen.size)
+        assertTrue(seen.last() is SseEvent.Result)
+    }
+
     @Test fun aStreamThatEndsWithoutAnAnswerIsLostWhenAnAnswerIsRequired() {
         assertTrue((events(MockResponse().setBody(status)).last() as SseEvent.Error).connectionLost)
         assertTrue(events(MockResponse().setBody(status), requireResult = false).last() is SseEvent.Status)
