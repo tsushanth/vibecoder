@@ -2,7 +2,7 @@
 import { parseFiles } from './files.js';
 import { staticChecks } from './checks.js';
 import { ASK_FIX_PROMPT, parseAsk, withAskRules } from './ask.js';
-import { ANSWER_RULES, HONEST_RULES, NOTES_AGAIN, NOTES_RULES, SCREEN_RULES, parseNotes, parseReply } from './collab.js';
+import { ANSWER_RULES, DIAGNOSE_ASK_RULE, DIAGNOSE_RULES, HONEST_RULES, NOTES_AGAIN, NOTES_RULES, SCREEN_RULES, diagnosisLeads, parseNotes, parseReply } from './collab.js';
 
 export const FORMAT = `
 
@@ -33,10 +33,12 @@ const REFUSED_REQUEST = new Set([400, 413, 415, 422]);
  * screen: adds the rules about broken values on screen, likewise.
  * notes: also ask for what changed, what was not checked and a next step (a passing result may carry `notes`).
  * answer: a greeting or a question may be answered in words (the result is then { ok:true, reply } with no files).
+ * diagnose: changes only. null: as before. A list (what an automatic run of the current app found, maybe empty) adds the
+ * rules about diagnosing a problem report, with those findings as leads.
  */
-export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null, ask = false, honest = false, screen = false, notes = false, answer = false }) {
+export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null }) {
     const system = `${rules}${FORMAT}`;
-    const closing = (base) => [base, screen && SCREEN_RULES, honest && HONEST_RULES, notes && NOTES_RULES, answer && ANSWER_RULES].filter(Boolean).join('\n');
+    const closing = (base) => [base, screen && SCREEN_RULES, honest && HONEST_RULES, notes && NOTES_RULES, answer && ANSWER_RULES, kind !== 'generate' && diagnose && DIAGNOSE_RULES, kind !== 'generate' && diagnose && answer && DIAGNOSE_ASK_RULE].filter(Boolean).join('\n');
     if (kind === 'generate') {
         const buildRules = closing(ask ? withAskRules(BUILD_RULES) : BUILD_RULES);
         const text = `Create a complete web application for this user request: "${String(prompt).trim()}"${image ? IMAGE_NOTE : ''}\n\nRead the project rules above carefully.\n\n${buildRules}`;
@@ -48,7 +50,7 @@ export function buildMessages({ rules, kind = 'generate', prompt, existing = nul
     const current = Object.entries(existing || {}).map(([p, c]) => `<file path="${p}">\n${c}\n</file>`).join('\n');
     return [
         { role: 'system', content: system },
-        { role: 'user', content: `A user wants this change to the existing web application: "${String(prompt).trim()}"\n\nCURRENT FILES:\n${current}\n\nReturn only the files you change or add, each complete, keeping everything that already works.\n\n${closing(BUILD_RULES)}` },
+        { role: 'user', content: `${answer ? 'The maker of the existing web application below sent this message' : 'A user wants this change to the existing web application'}: "${String(prompt).trim()}"\n\nCURRENT FILES:\n${current}\n\nReturn only the files you change or add, each complete, keeping everything that already works.${diagnosisLeads(diagnose)}\n\n${closing(BUILD_RULES)}` },
     ];
 }
 
@@ -84,7 +86,7 @@ async function evaluate({ text, kind, existing, check, scan, ask = false, answer
  * a passing result carries imageUsed (whether the model that built the app received it).
  * With ask:true a new app may instead return { ok:true, question, ... } with no files (lib/ask.js).
  */
-export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false, notes = false, answer = false }) {
+export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null }) {
     const mayAsk = ask && kind === 'generate';
     const attempts = [];
     let costUsd = 0;
@@ -95,7 +97,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         if (calls >= maxCalls) { attempts.push({ model, cause: 'budget', error: 'call limit reached for this build' }); break; }
         if (llm.isOpen?.(model)) { attempts.push({ model, skipped: 'breaker open' }); continue; }
         let sentImage = image && kind === 'generate' && visionModels?.has(model) ? image : null;
-        let messages = buildMessages({ rules, kind, prompt, existing, image: sentImage, ask: mayAsk, honest, screen, notes, answer });
+        let messages = buildMessages({ rules, kind, prompt, existing, image: sentImage, ask: mayAsk, honest, screen, notes, answer, diagnose });
         let res;
         try {
             calls += 1;
@@ -107,7 +109,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
                 // (nothing was generated, so this does not count against the call limit)
                 attempts.push({ model, cause: 'picture_refused', error: String(e.message).slice(0, 120) });
                 sentImage = null;
-                messages = buildMessages({ rules, kind, prompt, existing, ask: mayAsk, honest, screen, notes, answer });
+                messages = buildMessages({ rules, kind, prompt, existing, ask: mayAsk, honest, screen, notes, answer, diagnose });
                 res = await llm.chat({ model, messages, deadline });
             }
         } catch (e) {

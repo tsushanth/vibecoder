@@ -38,3 +38,9 @@ test('worker: a reply goes back on the callback, and on a stream, with no bundle
         assert.match(text, /"type":"reply"/); assert.doesNotMatch(text, /"type":"(result|error)"/);
     });
 });
+
+test('with a reply allowed, a message about an app is not presented as a change order', () => {
+    const a = { rules: 'R', kind: 'tweak', prompt: 'how do I share this?', existing: { 'index.html': APP } };
+    assert.match(buildMessages(a)[1].content, /^A user wants this change/);
+    assert.match(buildMessages({ ...a, answer: true })[1].content, /^The maker of the existing web application below sent this message: "how do I share this\?"/);
+});

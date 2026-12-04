@@ -1,5 +1,9 @@
 # Deployed releases (Play)
 
+## Greetings and questions are answered instead of built, 2026-12-03 (PR #237, main aa20e37)
+- Build server: reply support applied to the server's own copy of the worker (same failures as before on a copy apart from the new test, which passes). `/health` reports `answerSupported`. Rollback: the rollback script kept on the server.
+- `vibecoder-api` v97 -> v98, image deployment-01M8ZXRM8ACT691G631QCN2TJ5, from a clean detached worktree of origin/main aa20e37. New secret `ANSWERS_ENABLED=true`. Only clients that send the capability `answer` are answered: today the Telegram bot. Backend tests 1160/1160. Rollback: set the secret to `false`.
+
 ## After a build or change: what changed, what was not checked, what next, 2026-12-03 (PR #236, main 8ef2250)
 - Build server: worker support for notes applied to the server's own copy (same failures as before on a copy apart from the new tests, which pass). `/health` reports `notesSupported`. Rollback: the rollback script kept on the server.
 - `vibecoder-api` v96 -> v97, image deployment-01M8ZXB7K9XJ6ZZ0BJAWEA45P4, from a clean detached worktree of origin/main 8ef2250. New secret `BUILD_NOTES_ENABLED=true`. Only clients that send the capability `notes` are given them: today the Telegram bot; no released Android or web version asks. Backend tests 1155/1155. Rollback: set the secret to `false`.
