@@ -2,6 +2,7 @@
 import { parseFiles } from './files.js';
 import { staticChecks } from './checks.js';
 import { ASK_FIX_PROMPT, parseAsk, withAskRules } from './ask.js';
+import { HONEST_RULES } from './collab.js';
 
 export const FORMAT = `
 
@@ -28,11 +29,13 @@ const REFUSED_REQUEST = new Set([400, 413, 415, 422]);
 /**
  * image: optional { dataUrl }, only for a new app and a model that accepts pictures. Without it the request is plain text.
  * ask: the model may reply with a question instead of the app (lib/ask.js). New apps only; false leaves every prompt unchanged.
+ * honest: adds the rules about never claiming something happened (lib/collab.js), to new apps and edits.
  */
-export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null, ask = false }) {
+export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null, ask = false, honest = false }) {
     const system = `${rules}${FORMAT}`;
+    const closing = (base) => (honest ? `${base}\n${HONEST_RULES}` : base);
     if (kind === 'generate') {
-        const buildRules = ask ? withAskRules(BUILD_RULES) : BUILD_RULES;
+        const buildRules = closing(ask ? withAskRules(BUILD_RULES) : BUILD_RULES);
         const text = `Create a complete web application for this user request: "${String(prompt).trim()}"${image ? IMAGE_NOTE : ''}\n\nRead the project rules above carefully.\n\n${buildRules}`;
         return [
             { role: 'system', content: system },
@@ -42,7 +45,7 @@ export function buildMessages({ rules, kind = 'generate', prompt, existing = nul
     const current = Object.entries(existing || {}).map(([p, c]) => `<file path="${p}">\n${c}\n</file>`).join('\n');
     return [
         { role: 'system', content: system },
-        { role: 'user', content: `A user wants this change to the existing web application: "${String(prompt).trim()}"\n\nCURRENT FILES:\n${current}\n\nReturn only the files you change or add, each complete, keeping everything that already works.\n\n${BUILD_RULES}` },
+        { role: 'user', content: `A user wants this change to the existing web application: "${String(prompt).trim()}"\n\nCURRENT FILES:\n${current}\n\nReturn only the files you change or add, each complete, keeping everything that already works.\n\n${closing(BUILD_RULES)}` },
     ];
 }
 
@@ -74,7 +77,7 @@ async function evaluate({ text, kind, existing, check, scan, ask = false }) {
  * a passing result carries imageUsed (whether the model that built the app received it).
  * With ask:true a new app may instead return { ok:true, question, ... } with no files (lib/ask.js).
  */
-export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false }) {
+export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false }) {
     const mayAsk = ask && kind === 'generate';
     const attempts = [];
     let costUsd = 0;
@@ -85,7 +88,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         if (calls >= maxCalls) { attempts.push({ model, cause: 'budget', error: 'call limit reached for this build' }); break; }
         if (llm.isOpen?.(model)) { attempts.push({ model, skipped: 'breaker open' }); continue; }
         let sentImage = image && kind === 'generate' && visionModels?.has(model) ? image : null;
-        let messages = buildMessages({ rules, kind, prompt, existing, image: sentImage, ask: mayAsk });
+        let messages = buildMessages({ rules, kind, prompt, existing, image: sentImage, ask: mayAsk, honest });
         let res;
         try {
             calls += 1;
@@ -97,7 +100,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
                 // (nothing was generated, so this does not count against the call limit)
                 attempts.push({ model, cause: 'picture_refused', error: String(e.message).slice(0, 120) });
                 sentImage = null;
-                messages = buildMessages({ rules, kind, prompt, existing, ask: mayAsk });
+                messages = buildMessages({ rules, kind, prompt, existing, ask: mayAsk, honest });
                 res = await llm.chat({ model, messages, deadline });
             }
         } catch (e) {
