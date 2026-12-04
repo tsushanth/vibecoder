@@ -1,15 +1,24 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { MarketingHeader, MarketingFooter } from '@/components/landing/MarketingChrome';
 
-export const metadata: Metadata = {
-  title: 'VibeBuildVerify crawler - VibeBuild',
-  description: 'What the VibeBuildVerify crawler is, what it reads, how it behaves and how to ask us to stop.',
-};
+// The page is switched off: it answers 404 unless the site is built with VERIFY_BOT_PAGE=on.
+const PAGE_ON = process.env.VERIFY_BOT_PAGE === 'on';
+
+export function generateMetadata(): Metadata {
+  return PAGE_ON
+    ? {
+        title: 'VibeBuildVerify crawler - VibeBuild',
+        description: 'What the VibeBuildVerify crawler is, what it reads, how it behaves and how to ask us to stop.',
+      }
+    : {};
+}
 
 // Where removal requests go. Set NEXT_PUBLIC_VERIFY_REMOVAL_CONTACT at build time (an email address or a URL); without it the page points to the site's contact options.
 const CONTACT = (process.env.NEXT_PUBLIC_VERIFY_REMOVAL_CONTACT ?? '').trim();
 
 export default function VerifyBotPage() {
+  if (!PAGE_ON) notFound();
   return (
     <div className="min-h-screen bg-background text-foreground">
       <MarketingHeader />
