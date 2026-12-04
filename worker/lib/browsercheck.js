@@ -103,8 +103,8 @@ export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH,
 
 /** The files the browser check loads: the app as it will ship, plus the real SDK. Accounts, tables and uploads run against an
  *  in-memory fake in the check, so no network call is made and none can fail the app. vibe.api and vibe.ai stay real. */
-export function filesForRun(files, { vibe = false, sdk = loadVibeSdk(), packs = false, verify = false, verifySdk = verify ? loadVibeVerifySdk() : null } = {}) {
-    const out = injectHooks(injectSdk(files, { sdk, enabled: vibe, verifySdk }), { hooks: packs ? loadPackHooks() : null, enabled: packs });
+export function filesForRun(files, { vibe = false, sdk = loadVibeSdk(), packs = false, verify = false, verifySdk = verify ? loadVibeVerifySdk() : null, authCode = false } = {}) {
+    const out = injectHooks(injectSdk(files, { sdk, enabled: vibe, verifySdk, authCode }), { hooks: packs ? loadPackHooks() : null, enabled: packs });
     if (out['vibe.js'] && usesBackendSdk(files, { verify })) out['vibe.js'] += FAKE_SCRIPT;
     if (out['vibe.js'] && usesDeviceSdk(files)) out['vibe.js'] += DEVICE_FAKE_SCRIPT;
     return out;
@@ -113,10 +113,10 @@ export function filesForRun(files, { vibe = false, sdk = loadVibeSdk(), packs = 
 /** Static checks first (cheap), then the browser check. Async; usable as generateApp's `check`.
  *  opts.vibe: the vibe proxy SDK is enabled. The browser check then runs the app with the real vibe.js injected. */
 export async function fullChecks(files, opts = {}) {
-    const { vibe = false, packs = false, packConfig, verify = false, screenValues = false, ...runtimeOpts } = opts;
+    const { vibe = false, packs = false, packConfig, verify = false, screenValues = false, authCode = false, ...runtimeOpts } = opts;
     const s = staticChecks(files, { vibe, packs, packConfig, verify });
     if (!s.ok) return s;
-    const runFiles = filesForRun(files, { vibe, packs, verify });
+    const runFiles = filesForRun(files, { vibe, packs, verify, authCode });
     const screen = screenValues ? [] : null;
     const problems = await runtimeProblems(runFiles, { ...runtimeOpts, screen });
     if (problems.length) return { ok: false, hasApp: true, problems: [...problems, ...(screen || [])] };

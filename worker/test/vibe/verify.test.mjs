@@ -8,6 +8,7 @@ import { verifyProblems } from '../../lib/verifycheck.js';
 import { staticChecks } from '../../lib/checks.js';
 import { installFake, FAKE_SCRIPT } from '../../lib/vibeFake.js';
 import { filesForRun } from '../../lib/browsercheck.js';
+import { withSdkFlags } from '../../lib/sdkflags.js';
 
 const page = (js, head = '<script src="vibe.js"></script>') => `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width">${head}</head><body><!--${'x'.repeat(250)}--><button onclick="go()">Go</button><script>${js}</script></body></html>`;
 const AUTH = 'vibe.auth.ready.then(function(){ return vibe.auth.user(); });';
@@ -43,7 +44,7 @@ test('S-8 FLAG OFF: an app that merely contains the text "vibe.verify" is judged
 });
 
 test('M-4 FLAG OFF: every new build ships exactly the plain vibe.js, whatever the app contains', () => {
-    const sdk = loadVibeSdk();
+    const sdk = withSdkFlags(loadVibeSdk());
     for (const html of [app('vibe.ai.ask("x")'), app(EMAIL), app('var s = "vibe.verify";'), app(`${AUTH}${FIND}`)]) {
         const out = injectSdk(html, { sdk, enabled: true });
         if (out['vibe.js'] !== undefined) assert.equal(out['vibe.js'], sdk, 'byte-identical to the plain SDK');
@@ -54,7 +55,7 @@ test('M-4 FLAG OFF: every new build ships exactly the plain vibe.js, whatever th
 });
 
 test('M-4 FLAG ON: the verify client is appended to vibe.js only for apps that use vibe.verify; every other app still gets the plain vibe.js', () => {
-    const sdk = loadVibeSdk(); const verifySdk = loadVibeVerifySdk();
+    const sdk = withSdkFlags(loadVibeSdk()); const verifySdk = loadVibeVerifySdk();
     assert.ok(verifySdk && verifySdk.includes('vibe.verify') === false || verifySdk.includes('v.verify = {'));
     assert.equal(injectSdk(app('vibe.ai.ask("x")'), { sdk, enabled: true, verifySdk })['vibe.js'], sdk);
     assert.equal(injectSdk(app('var s = "vibe.verify";'), { sdk, enabled: true, verifySdk })['vibe.js'], `${sdk}\n${verifySdk}`, 'text counts as use once the flag is on');
