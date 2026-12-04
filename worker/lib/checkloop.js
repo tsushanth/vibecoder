@@ -1,6 +1,7 @@
 // Check and repair. After a build has passed the normal checks, one model call writes a short checklist of what the request
-// asked for, the checklist is run in the headless browser, and checks that fail get one repair call. The repaired app is
-// kept only if it passes the normal checks, breaks no check that passed, and fails fewer.
+// asked for, the checklist is run in the headless browser, and checks that fail get one repair call. The repair is made as
+// search-and-replace edits (lib/edits.js), and the repaired app is kept only if it passes the normal checks, breaks no check
+// that passed, and fails fewer.
 //
 // Off unless CHECK_LOOP_ENABLED is exactly "true". It raises the cost of a build, so it has hard limits of its own:
 //   - money per build (CHECK_LOOP_MAX_USD): each call's longest possible reply is cut to what is still affordable at the
@@ -10,11 +11,12 @@
 //   - money per day (CHECK_LOOP_DAILY_USD), and it stands aside once most of the builder's daily budget is used.
 // It can only improve a build or leave it as it was: every failure here hands the build back unchanged.
 import { LAUNCH_ARGS, brokenOnScreen, serveFromMemory, CHECK_ORIGIN } from './browsercheck.js';
-import { parseFiles } from './files.js';
-import { FORMAT } from './generate.js';
+import { EDIT_FORMAT, applyEdits, parseEdits } from './edits.js';
 
 const MAX_APP_BYTES = 90_000;
-const MAX_STEPS = 12;
+const REPAIR_TOKENS = 8000; // edits, not files: room for the reasoning and a handful of blocks
+const REPAIR_TOKENS_LEAST = 2000;
+const MAX_STEPS = 20;
 const CHECK_TIMEOUT_MS = 12_000;
 const FIND_MS = 1500;
 const KEYS = new Set(['Enter', 'Escape', 'Tab', 'Backspace', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
@@ -67,14 +69,35 @@ Steps, run in order:
  {"expect":"changes","target":"<css>"}  (its content is no longer what it was just after the page loaded)
  {"expect":"visible","target":"<css>"}   {"expect":"hidden","target":"<css>"}   {"expect":"count","target":"<css>","min":2}
 
-Rules: every check has at least one expect. Test behaviour (press, type, then look), including settings the person can change and what must still be there after a reload. When something is on a screen or panel that is closed at the start, open it first. Never expect exact clock readings, random values, today's date or words you cannot derive from the code. Do not check looks, colours or sound. If the request asks for something the code does not seem to have, still write the check that would show it, so that it fails.` },
+Rules: "type" replaces whatever the field held. At most 15 steps a check. An expectation has "expect" as its key, never {"do":"expect"}. Every check has at least one expect. Test behaviour (press, type, then look), including settings the person can change and what must still be there after a reload. When something is on a screen or panel that is closed at the start, open it first. Never expect exact clock readings, random values, today's date or words you cannot derive from the code. Do not check looks, colours or sound. If the request asks for something the code does not seem to have, still write the check that would show it, so that it fails.` },
     ];
 }
 
+// words copied out of the source are on screen without the HTML spelling
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' };
+const asShown = (v) => v.replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, e) => ENTITIES[e]);
+
 const str = (v, max) => (typeof v === 'string' && v.length > 0 && v.length <= max ? v : null);
 
-function cleanStep(s) {
-    if (!s || typeof s !== 'object') return null;
+/** Models do not keep to the shape asked for: an expectation is often written as a step that does "expect". */
+function expectation(s) {
+    if (s.do !== 'expect' && s.expect === undefined) return s;
+    const out = { ...s, do: undefined, expect: s.expect ?? s.kind ?? s.type };
+    if (out.expect === undefined) {
+        if (out.notText !== undefined) out.expect = 'notText';
+        else if (out.contains !== undefined || (out.target && typeof out.text === 'string')) out.expect = 'text';
+        else if (out.min !== undefined) out.expect = 'count';
+        else if (out.visible === false || out.hidden === true) out.expect = 'hidden';
+        else if (out.target) out.expect = 'visible';
+    }
+    // the words looked for are sometimes put under the kind's own name, or under "text"
+    if ((out.expect === 'text' || out.expect === 'notText') && out.contains === undefined) out.contains = out.notText ?? out.text;
+    return out;
+}
+
+function cleanStep(step) {
+    if (!step || typeof step !== 'object') return null;
+    const s = expectation(step);
     const target = str(s.target, 200);
     const text = str(s.text, 80);
     if (s.do === 'click') return target ? { do: 'click', target } : text ? { do: 'click', text } : null;
@@ -82,7 +105,7 @@ function cleanStep(s) {
     if (s.do === 'press') { const key = str(s.key, 12); return key && (KEYS.has(key) || key.length === 1) ? { do: 'press', key } : null; }
     if (s.do === 'wait') return { do: 'wait', ms: number(s.ms, 500, 0, 3000) };
     if (s.do === 'reload') return { do: 'reload' };
-    if (s.expect === 'text' || s.expect === 'notText') { const contains = str(String(s.contains ?? ''), 200); return contains ? { expect: s.expect, ...(target && { target }), contains } : null; }
+    if (s.expect === 'text' || s.expect === 'notText') { const contains = str(asShown(String(s.contains ?? '')), 200); return contains ? { expect: s.expect, ...(target && { target }), contains } : null; }
     if (s.expect === 'visible' || s.expect === 'hidden') return target ? { expect: s.expect, target } : text ? { expect: s.expect, text } : null;
     if (s.expect === 'changes') return target ? { expect: 'changes', target } : null;
     if (s.expect === 'count') return target ? { expect: 'count', target, min: number(s.min, 1, 0, 1000) } : null;
@@ -125,6 +148,7 @@ function readTarget(selector) {
     const visible = box.width > 0 && box.height > 0 && style.visibility !== 'hidden' && style.display !== 'none';
     let text;
     if (el.tagName === 'SELECT') text = el.selectedOptions[0]?.textContent || '';
+    else if (el.tagName === 'INPUT' && (el.type === 'checkbox' || el.type === 'radio')) text = el.checked ? 'checked' : 'unchecked';
     else if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') text = el.value;
     else {
         const fields = [...el.querySelectorAll('input:not([type=password]):not([type=hidden]),textarea')].map((f) => f.value);
@@ -133,25 +157,46 @@ function readTarget(selector) {
     return { visible, text: text.replace(/\s+/g, ' ').trim(), html: el.innerHTML.slice(0, 20000) };
 }
 
-/** In the page: the visible control with these words (an exact match before a partial one), clicked. */
+/**
+ * In the page: the control a person would press for these words, clicked. What is in front wins over what a dialog or panel
+ * covers, the words on a control over its hidden label, and an exact match over a partial one.
+ */
 function pressByText(words) {
     const norm = (v) => String(v || '').replace(/\s+/g, ' ').trim().toLowerCase();
     const want = norm(words);
-    const all = [...document.querySelectorAll('button,a,label,summary,[role=button],[role=tab],[onclick],input[type=button],input[type=submit]')]
-        .filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height; });
-    const label = (e) => norm(e.innerText || e.value || e.getAttribute('aria-label'));
-    const el = all.find((e) => label(e) === want || norm(e.getAttribute('aria-label')) === want) || all.find((e) => label(e).includes(want));
-    if (!el) return false;
-    el.click();
+    const rank = (e) => {
+        const shown = norm(e.innerText || e.value);
+        const label = norm(e.getAttribute('aria-label'));
+        const match = shown === want ? 0 : label === want ? 1 : shown.includes(want) ? 2 : !shown && label.includes(want) ? 3 : null;
+        if (match === null) return null;
+        const style = getComputedStyle(e);
+        if (style.visibility === 'hidden') return null;
+        e.scrollIntoView({ block: 'center', inline: 'center' });
+        const r = e.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return (hit && (e === hit || e.contains(hit)) ? 0 : 10) + match;
+    };
+    let best = null;
+    for (const e of document.querySelectorAll('button,a,label,summary,[role=button],[role=tab],[onclick],input[type=button],input[type=submit]')) {
+        const r = e.getBoundingClientRect();
+        if (!r.width || !r.height) continue;
+        const score = rank(e);
+        if (score !== null && (!best || score < best.score)) best = { e, score };
+    }
+    if (!best) return false;
+    best.e.scrollIntoView({ block: 'center', inline: 'center' });
+    best.e.click();
     return true;
 }
 
 function act(step) {
-    let el;
-    try { el = document.querySelector(step.target); } catch { return 'bad selector'; }
-    if (!el) return 'missing';
-    const box = el.getBoundingClientRect();
-    if (!box.width && !box.height && !(el.tagName === 'INPUT' && /checkbox|radio/.test(el.type))) return 'not visible';
+    let all;
+    try { all = [...document.querySelectorAll(step.target)]; } catch { return 'bad selector'; }
+    if (!all.length) return 'missing';
+    const shown = (e) => { const r = e.getBoundingClientRect(); return (r.width || r.height) && getComputedStyle(e).visibility !== 'hidden'; };
+    // a switch drawn by its label is often an input with no size of its own
+    const el = all.find(shown) || all.find((e) => e.tagName === 'INPUT' && /checkbox|radio/.test(e.type));
+    if (!el) return 'not visible';
     if (step.do === 'click') { el.click(); return 'ok'; }
     el.focus?.();
     if (step.do === 'select') {
@@ -271,7 +316,7 @@ export async function runChecklist(files, checks, { chrome = process.env.CHROME_
 export function repairMessages({ rules, prompt, files, failures }) {
     const list = failures.map((f, i) => `${i + 1}. Asked: ${f.requirement}\n   Steps run: ${JSON.stringify(f.steps)}\n   Result: ${f.detail}`).join('\n');
     return [
-        { role: 'system', content: `${rules}${FORMAT}` },
+        { role: 'system', content: `${rules}${EDIT_FORMAT}` },
         { role: 'user', content: `A person asked for this web app: "${String(prompt).trim()}"
 
 CURRENT FILES:
@@ -280,7 +325,7 @@ ${asText(files)}
 A program ran these checks in a browser, each on a freshly loaded page with empty storage, and they failed:
 ${list}
 
-For each one, read the code and decide whether the app really falls short of what was asked. Fix only real defects, with the smallest change that does it, and keep everything else exactly as it is. A check can be wrong (a bad selector, a wrong guess about wording or timing): do not bend the app to suit a wrong check. Return only the files you change, each complete. If nothing in the app is really wrong, reply with exactly: NO_CHANGE` },
+For each one, read the code and decide whether the app really falls short of what was asked. Fix only real defects, with the smallest edits that do it. A check can be wrong (a bad selector, a wrong guess about order, wording, rounding or timing): do not bend the app to suit a wrong check. If nothing in the app is really wrong, reply with exactly: NO_CHANGE` },
     ];
 }
 
@@ -353,13 +398,14 @@ export async function checkAndRepair({ prompt, files, llm, rules, check, scan = 
         if (!report.failed) return finish('done');
 
         const failures = report.detail.filter((d) => d.status === 'fail');
-        const largest = Math.max(...Object.values(files).map((c) => Buffer.byteLength(String(c))));
-        const needed = Math.ceil(largest / 3.2) + 800; // a repair returns whole files: a reply cut short would be wasted money
-        const fixed = await call(repairMessages({ rules, prompt, files, failures }), Math.min(24_000, needed + 5000), needed);
+        const fixed = await call(repairMessages({ rules, prompt, files, failures }), REPAIR_TOKENS, REPAIR_TOKENS_LEAST);
         if (fixed.stop) { report.repair = 'skipped'; return finish(fixed.stop); }
-        const changed = parseFiles(fixed.text).files;
-        const merged = { ...files, ...changed };
-        if (!Object.keys(changed).length || Object.entries(changed).every(([p, c]) => String(files[p] ?? '').trim() === c.trim())) { report.repair = 'no_change'; return finish('done'); }
+        const edits = parseEdits(fixed.text);
+        if (edits && !edits.length) { report.repair = 'no_change'; return finish('done'); }
+        const applied = edits ? applyEdits(files, edits) : { ok: false, problem: 'unreadable edit block' };
+        if (!applied.ok) { report.repair = 'rejected_edits'; report.problem = applied.problem; return finish('done'); }
+        const merged = applied.files;
+        if (Object.entries(merged).every(([p, c]) => c === files[p])) { report.repair = 'no_change'; return finish('done'); }
         const gate = await check(merged);
         if (!gate.ok || (scan && !(await scan(merged)).ok)) { report.repair = 'rejected_checks'; return finish('done'); }
         const after = await run(forRun(merged), checks, { deadline: end, now });

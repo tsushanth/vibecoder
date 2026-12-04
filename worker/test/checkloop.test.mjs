@@ -13,7 +13,8 @@ const real = (n, f) => test(n, { skip: CHROME && hasPuppeteer ? false : 'needs C
 
 const ON = loopConfig({ CHECK_LOOP_ENABLED: 'true' });
 const LIST = JSON.stringify({ checks: [{ requirement: 'go says ok', steps: [{ do: 'click', target: '#b' }, { expect: 'text', target: '#o', contains: 'ok' }] }, { requirement: 'a title', steps: [{ expect: 'visible', target: '#b' }] }] });
-const FIXED = FILE.replace('<title>t</title>', '<title>fixed</title>');
+const edit = (find, replace) => `<edit path="index.html">\n<find>\n${find}\n</find>\n<replace>\n${replace}\n</replace>\n</edit>`;
+const FIXED = edit('<title>t</title>', '<title>fixed</title>');
 const FAIL = { status: 'fail', detail: 'saw x' }, PASS = { status: 'pass' };
 
 /** A model that answers in order, and a browser that gives the listed results in order. */
@@ -36,6 +37,17 @@ test('only checks that can be run are kept', () => {
     assert.equal(parseChecklist(`here:\n\`\`\`json\n${LIST}\n\`\`\``).length, 2);
     for (const bad of ['', 'no', '{', '{"checks":5}', '{"checks":[{"requirement":"x","steps":[{"do":"click","target":"#a"}]}]}', '{"checks":[{"requirement":"x","steps":[{"do":"eval","code":"1"},{"expect":"visible","target":"#a"}]}]}', '{"checks":[{"steps":[{"expect":"visible","target":"#a"}]}]}']) assert.deepEqual(parseChecklist(bad), [], bad);
     assert.equal(parseChecklist(JSON.stringify({ checks: Array(20).fill({ requirement: 'r', steps: [{ expect: 'visible', target: '#a' }] }) }), 6).length, 6);
+});
+
+test('expectations written the ways models write them are read', () => {
+    const steps = [{ do: 'expect', target: '#a', contains: 'x' }, { do: 'expect', target: '#a', notText: 'y' }, { do: 'expect', target: '#a', text: 'z' }, { do: 'expect', target: '#a' }, { do: 'expect', target: '#a', visible: false }, { do: 'expect', target: 'li', min: 2 }, { expect: 'notText', target: '#a', text: 'w' }];
+    const [check] = parseChecklist(JSON.stringify({ checks: [{ requirement: 'r', steps }] }));
+    assert.deepEqual(check.steps.map((s) => [s.expect, s.contains ?? s.min ?? '']), [['text', 'x'], ['notText', 'y'], ['text', 'z'], ['visible', ''], ['hidden', ''], ['count', 2], ['notText', 'w']]);
+});
+
+test('words copied from the source are looked for as they show', () => {
+    const [c] = parseChecklist(JSON.stringify({ checks: [{ requirement: 'r', steps: [{ expect: 'text', contains: 'Cut &amp; finish &lt;3 &amp;lt;' }] }] }));
+    assert.equal(c.steps[0].contains, 'Cut & finish <3 &lt;');
 });
 
 test('a repair replaces the build only when nothing that passed is lost and fewer checks fail', () => {
@@ -71,7 +83,9 @@ test('the repair is refused when it fails the normal checks, the safety scan, or
         [{ scan: async () => ({ ok: false, problems: ['x'] }) }, undefined, undefined, 'rejected_checks'],
         [{}, [[FAIL, PASS], [FAIL], [PASS, FAIL]], undefined, 'rejected_not_better'],
         [{}, undefined, [LIST, 'NO_CHANGE'], 'no_change'],
-        [{}, undefined, [LIST, FILE], 'no_change'],
+        [{}, undefined, [LIST, FILE], 'no_change'], // whole files are not a repair
+        [{}, undefined, [LIST, edit('<title>nowhere</title>', 'x')], 'rejected_edits'],
+        [{}, undefined, [LIST, edit('<title>t</title>', '<title>t</title>')], 'no_change'],
     ]) {
         const r = await loop({ extra, ...(runs && { runs }), ...(replies && { replies }) });
         assert.equal(r.report.repair, repair); assert.equal(r.files, r.input);
@@ -102,13 +116,13 @@ test('money: every call is cut to what is affordable at the listed price, which 
         const input = Buffer.byteLength(c.messages.map((m) => m.content).join('')) / 2.5;
         assert.ok((input * 0.2 + c.maxTokens * 1.2) / 1e6 <= ON.maxUsd);
     }
-    assert.ok(first.maxTokens <= 4000 && second.maxTokens <= 24000);
+    assert.ok(first.maxTokens <= 4000 && second.maxTokens <= 8000);
 });
 
 test('money: too little for a call means no call; a failed call is counted at its longest price', async () => {
     const poor = await loop({ config: { ...ON, maxUsd: 0.001 } });
     assert.equal(poor.calls.length, 0); assert.equal(poor.report.stop, 'cost_cap');
-    const halfway = await loop({ config: { ...ON, maxUsd: 0.0029 } });
+    const halfway = await loop({ config: { ...ON, maxUsd: 0.0044 } });
     assert.equal(halfway.report.stop, 'cost_cap'); assert.equal(halfway.report.repair, 'skipped'); assert.equal(halfway.calls.length, 1);
     const lost = await loop({ replies: [new Error('socket hang up')] });
     assert.ok(lost.report.costUsd > 0.004 && lost.report.costUsd <= ON.maxUsd);
@@ -172,6 +186,18 @@ real('in a real browser: the run stops at the deadline', async () => {
     assert.ok(Date.now() - t < 9000); assert.equal(got.length, 6); assert.equal(got.at(-1).status, 'unclear');
 });
 
+real('in a real browser: a switch reads as checked, and the control in front is the one pressed', async () => {
+    const app = page('<input type="checkbox" id="dark"><button aria-label="Delete note" id="card">x</button><div id="modal" hidden style="position:fixed;inset:0;background:#fff"><button id="yes">Delete note</button></div><p id="p">kept</p>', `
+document.getElementById('card').onclick=()=>{document.getElementById('modal').hidden=false};
+document.getElementById('yes').onclick=()=>{document.getElementById('p').textContent='gone';document.getElementById('modal').hidden=true};`);
+    const checks = parseChecklist(JSON.stringify({ checks: [
+        { requirement: 'a switch', steps: [{ do: 'click', target: '#dark' }, { expect: 'changes', target: '#dark' }, { expect: 'text', target: '#dark', contains: 'checked' }] },
+        { requirement: 'delete after asking', steps: [{ do: 'click', text: 'Delete note' }, { do: 'click', text: 'Delete note' }, { expect: 'text', target: '#p', contains: 'gone' }] },
+    ] }));
+    const got = await runChecklist({ 'index.html': app }, checks, { chrome: CHROME });
+    assert.deepEqual(got.map((r) => r.status), ['pass', 'pass'], JSON.stringify(got));
+});
+
 test('no browser: nothing is claimed', async () => {
     assert.equal(await runChecklist({ 'index.html': APP }, [], { chrome: '' }), null);
 });
@@ -187,7 +213,7 @@ test('worker: off by default, a build makes the one model call it made before an
 
 real('worker: switched on, a build is checked, repaired and delivered, and the outcome line carries the numbers', async () => {
     const list = JSON.stringify({ checks: [{ requirement: 'a done label', steps: [{ do: 'click', target: '#b' }, { expect: 'text', target: '#o', contains: 'done' }] }] });
-    const repaired = FILE.replace("textContent='ok'", "textContent='done'");
+    const repaired = edit("textContent='ok'", "textContent='done'");
     await worker([FILE, list, repaired], async (w) => {
         assert.equal((await w.health()).checkLoop.enabled, true);
         await w.generate({ callbackUrl: w.callbackUrl, callbackSecret: 'cb' });
