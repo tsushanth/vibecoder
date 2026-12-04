@@ -92,7 +92,7 @@ function useDirect() {
     return !!directLlm && DIRECT_PERCENT > 0 && Math.random() * 100 < DIRECT_PERCENT;
 }
 
-async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, notes = false, answer = false }) {
+async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, notes = false, answer = false, nochange = false }) {
     let existing = null;
     let packConfig = null; // generation: there is no platform config; an edit is checked against the project's own
     if (kind !== 'generate') {
@@ -113,13 +113,13 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
         const now = await fullChecks(existing, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, screenValues: true }).catch(() => null);
         diagnose = now?.ok === false ? now.problems : [];
     }
-    const r = await generateApp({ diagnose, ask, notes, answer, honest: HONEST_ON, screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON }), PACK_ON), check: (files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, screenValues: SCREEN_ON }), scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
+    const r = await generateApp({ diagnose, ask, notes, answer, nochange, honest: HONEST_ON, screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON }), PACK_ON), check: (files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, screenValues: SCREEN_ON }), scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
     const picture = !prepared ? undefined : !prepared.ok ? prepared.reason : !r.ok ? 'attached' : r.imageUsed ? 'sent' : 'not_sent';
     if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed, picture };
-    if (r.reply) return { success: true, reply: r.reply, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, picture };
+    if (r.reply) return { success: true, ...(r.nothingChanged && { nothingChanged: true }), reply: r.reply, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, picture };
     if (r.question) return { success: true, question: r.question, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, picture };
     writeFiles(projectDir, injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null }), { hooks: PACK_HOOKS, enabled: PACK_ON }));
-    return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, picture, notes: r.notes };
+    return { success: true, ...(r.unchanged && { unchanged: true }), model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, picture, notes: r.notes };
 }
 
 // One outcome line per build, logged exactly once on every exit path (including the silent error paths).
@@ -137,7 +137,7 @@ function makeOutcome(requestId, kind, direct) {
         else if (r?.error === 'Timeout') result = 'timeout';
         else if (r && !r.success) result = 'cli_no_app';
         else result = 'provider_error';
-        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, picture: r?.picture, ...(r?.question && { asked: true }), ...(r?.reply && { answered: true }), latencyMs: Date.now() - t0 });
+        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, picture: r?.picture, ...(r?.question && { asked: true }), ...(r?.reply && { answered: true }), ...(r?.nothingChanged && { nothingChanged: true }), ...(r?.unchanged && { unchanged: true }), latencyMs: Date.now() - t0 });
     };
     return ctx;
 }
@@ -474,7 +474,7 @@ app.get('/ready', authMiddleware, async (req, res) => {
 app.get('/health', (req, res) => {
     let cliAvailable = false, cliPath = '';
     try { cliPath = findClaudeCLI(); cliAvailable = true; } catch {}
-    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)) }, vibe: { enabled: VIBE_ON } });
+    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)) }, vibe: { enabled: VIBE_ON } });
 });
 
 // ============================================
@@ -897,14 +897,14 @@ app.post('/tweak', authMiddleware, async (req, res) => {
         const tweakPrompt = direct && req.body.answer === true ? tweakDescription.trim() : `The creator wants this change to their web app:\n\n"${tweakDescription.trim()}"\n\nRead all existing files first, then make ONLY the changes needed. Keep everything working.`;
 
         const result = direct
-            ? await runDirect({ kind: 'tweak', prompt: tweakPrompt, projectDir, projectId, notes: req.body.notes === true, answer: req.body.answer === true })
+            ? await runDirect({ kind: 'tweak', prompt: tweakPrompt, projectDir, projectId, notes: req.body.notes === true, answer: req.body.answer === true, nochange: req.body.nochange === true })
             : await runClaudeCommand(claudePath, tweakPrompt, projectDir, requestId, 12);
         outcome.run = result;
 
         if (result.reply) {
             outcome.delivered = true;
             releaseSlot();
-            return sendResult({ type: 'reply', reply: result.reply }); // nothing was changed: no commit, no bundle
+            return sendResult({ type: 'reply', reply: result.reply, ...(result.nothingChanged && { nothingChanged: true }) }); // nothing was changed: no commit, no bundle
         }
 
         if (direct && !result.success) {
@@ -927,7 +927,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
         console.log(`[${requestId}] Tweak complete in ${elapsed}s`);
 
         outcome.delivered = true;
-        sendResult({ success: true, bundle: zip.base64, bundleSize: zip.sizeBytes, files, commitSha, generationTime: elapsed, generator: direct ? 'direct' : 'claude', model: result.model || null, ...(result.notes && { notes: result.notes }) });
+        sendResult({ success: true, ...(result.unchanged && { unchanged: true }), bundle: zip.base64, bundleSize: zip.sizeBytes, files, commitSha, generationTime: elapsed, generator: direct ? 'direct' : 'claude', model: result.model || null, ...(result.notes && { notes: result.notes }) });
     } catch (error) {
         console.error(`[${requestId}] Tweak error:`, error.message);
         sendError('Internal error during tweak.');

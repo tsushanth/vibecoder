@@ -77,6 +77,32 @@ export function parseReply(text) {
     return cleanText(raw?.text, REPLY_MAX) || null;
 }
 
+/** Added to changes when the API says it can pass on that nothing needed changing (body.nochange === true). */
+export const NOCHANGE_RULES = `- NOTHING TO CHANGE. Sometimes what the person asks for is already true of the CURRENT FILES: the thing they ask you to add is already there and works, or a value already is what they ask for. Then do not rewrite or restyle anything and never send files back as they were. Reply with ONLY this block (also an exception to returning files): no files, no <notes> block in its place or beside it, no other text:
+<nochange>
+{"text":"..."}
+</nochange>
+  "text": in the language of the person's own words, 1 to 3 short plain sentences saying what is already there, where to find it, and that nothing was changed. You have not run or tried the app: never say you did. Use this only after finding it in the code. If it is missing, only partly there or broken, make the change instead. It is never the answer to a problem report, and never to a request you cannot or will not carry out.`;
+
+export const NOCHANGE_AGAIN = 'You returned no files. If what was asked is already true of the current files, reply with ONLY the <nochange> block described above. Otherwise return the changed files, followed by the <notes> block if you were asked for one.';
+
+/**
+ * null: no <nochange> block, or files came with it. Otherwise the block's words, which may be empty. Models do not keep to the
+ * JSON shape asked for, so another key or plain words inside the block are read too.
+ */
+export function parseNoChange(text) {
+    const reply = String(text || '');
+    if (/<file\s+path="/i.test(reply)) return null;
+    const block = /<nochange>([\s\S]*?)(?:<\/nochange>|$)/i.exec(reply);
+    if (!block) return null;
+    const json = jsonBlock(reply, 'nochange');
+    const said = json ? json.text ?? json.reason ?? json.message : /^\s*\{/.test(block[1]) ? '' : block[1];
+    return cleanText(said, REPLY_MAX);
+}
+
+/** A reply that is only notes: the model wrote about the change and returned nothing, so it is worth asking once what it meant. */
+export const onlyNotes = (text) => !/<file\b/i.test(String(text || '')) && jsonBlock(text, 'notes') !== null;
+
 /** Added to changes when DIAGNOSE_EDITS_ENABLED is "true": a problem report is diagnosed before anything is changed. */
 export const DIAGNOSE_RULES = `- WHEN THE PERSON REPORTS A PROBLEM ("fix it", "it doesn't work", something broken, missing or wrong), diagnose before you change anything: follow each control and screen in the current files to the code that handles it, compare the names values are saved and read under, and find the actual cause. Fix causes only: no redesign, no new features, no change you cannot tie to a defect or to what the person described. If you are asked for notes, "changed" says what was wrong and what you changed to fix it; if you found no defect, say that plainly and never present a cosmetic change as a fix. You did not see what happened to the person: unless their words or an automatic run above show the failure, say what you fixed MAY be their problem, never that it was, and ask them to say what they pressed and saw if it still happens.`;
 
