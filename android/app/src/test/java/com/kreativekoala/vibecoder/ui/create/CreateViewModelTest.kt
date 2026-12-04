@@ -558,7 +558,7 @@ class CreateViewModelTest {
         vm.tweakProject("how do I share this?"); advanceUntilIdle()
         val s = vm.uiState.value
         assertFalse(s.isTweaking)
-        assertEquals(TweakTurn("how do I share this?", done = true, reply = "Press Publish to get a link."), s.tweakTurns.single())
+        assertEquals(TweakTurn("how do I share this?", done = true, reply = "Press Publish to get a link."), s.tweakTurns.single().copy(sentAtMs = 0))
         assertFalse(s.tweakTurns.single().changedApp)
         assertEquals("Press Publish to get a link.", s.tweakOutcome!!.reply)
         assertEquals(0, s.versionNumber)
