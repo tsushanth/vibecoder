@@ -66,6 +66,7 @@ before(async () => {
             modelCalls++;
             return Promise.resolve(new Response(JSON.stringify({ model: 'x', usage: {}, content: [{ text: '{"summary":"A small app.","features":["one","two","three"],"style":"clean"}' }] }), { status: 200, headers: { 'content-type': 'application/json' } }));
         }
+        if (u.pathname === '/health') return Promise.resolve(new Response('{}', { status: 200 })); // the worker is there: a 502 from a dispatch stays unexplained (see worker-unavailable.test.mjs)
         if (u.pathname === '/generate') { workerCalls++; if (workerThrow) return Promise.reject(workerThrow()); }
         if (u.pathname.startsWith('/bundle/')) { bundleFetches++; return Promise.resolve(new Response(JSON.stringify({ bundle: 'QUJD' }), { status: 200, headers: { 'content-type': 'application/json' } })); }
         return Promise.resolve(new Response(workerBody, { status: workerStatus, headers: { 'content-type': workerBody.startsWith('data:') ? 'text/event-stream' : 'application/json' } }));

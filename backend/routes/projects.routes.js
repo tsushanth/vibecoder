@@ -118,9 +118,9 @@ failureDeps.onFailed = (_sb, ids, klass, info) => { void buildEvents.buildFailed
 // ============================================
 const TRANSIENT_STATUS_CODES = new Set([502, 503, 504]);
 
-// Did the worker certainly NOT start the job? Only a refused connection or an unresolvable host proves that. A timeout, an abort or a reset
+// Did the worker certainly NOT start the job? Only a connection that was never made (refused, unresolvable, connect timeout) proves that. A timeout, an abort or a reset
 // may have happened AFTER the worker accepted the job, so those are never treated as "rejected" (the build may be running and spending).
-const NOT_STARTED_CODES = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN']);
+const NOT_STARTED_CODES = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'UND_ERR_CONNECT_TIMEOUT']);
 // An explicit answer that proves the job was not started: a 4xx (except 408, a timeout) or 503 (unavailable). A 500 may be a crash after the
 // job started, and a 502/504 from a gateway in front of the worker may mean the job is running: those are NOT refunded.
 export function isRefusalStatus(status) {
@@ -128,13 +128,30 @@ export function isRefusalStatus(status) {
     return (n >= 400 && n < 500 && n !== 408) || n === 503;
 }
 export function isRejectedDispatch(err) {
-    if (err?.dispatchRejected === true) return true;
+    if (typeof err?.dispatchRejected === 'boolean') return err.dispatchRejected; // the retry loop's verdict over ALL attempts wins over the last error's code
     return NOT_STARTED_CODES.has(err?.cause?.code) || NOT_STARTED_CODES.has(err?.code);
 }
+// The worker sits behind an HTTPS proxy, so a worker that is down no longer refuses the connection: the proxy answers 502. A 502 can also
+// be a connection lost after the job was taken, so the worker is asked once more. Its jobs live in its memory: if it cannot be reached
+// now either, nothing is building. If it answers, the 502 stays unexplained and nothing is refunded.
+async function workerIsDown() {
+    try {
+        const r = await fetch(`${WORKER_URL}/health`, { signal: AbortSignal.timeout(5000) });
+        return r.status === 502;
+    } catch (err) { return isRejectedDispatch(err); }
+}
+/** For an HTTP answer to a dispatch: true when the job certainly is not running, so everything reserved for it is given back. */
+async function neverStarted(status) {
+    return isRefusalStatus(status) || (Number(status) === 502 && await workerIsDown());
+}
+// The answers that mean "the build server cannot take this now": busy, down, or unavailable.
+const CANNOT_TAKE = new Set([429, 502, 503]);
+const capacityMessage = () => whenAllFree('Our builders are at full capacity right now. Please try again in a few minutes.', 'Our builders are at full capacity right now. Pro users get priority access — upgrade to skip the queue.');
 
 async function fetchWorkerWithRetry(url, options, { attempts = 3, timeoutMs = 15000, baseDelayMs = 1000, label = 'worker' } = {}) {
     let lastError = null;
     let maybeStarted = false; // any attempt that timed out or dropped mid-way may have started the job
+    let gateway502 = false;   // the proxy got no answer from the worker: settled below by asking whether the worker is there at all
     for (let attempt = 1; attempt <= attempts; attempt++) {
         try {
             const response = await fetch(url, { ...options, signal: AbortSignal.timeout(timeoutMs) });
@@ -144,7 +161,8 @@ async function fetchWorkerWithRetry(url, options, { attempts = 3, timeoutMs = 15
             }
             lastError = new Error(`${label} returned transient status ${response.status}`);
             lastError.dispatchRejected = isRefusalStatus(response.status); // 503 is an explicit refusal; 502/504 may be a running job
-            if (!lastError.dispatchRejected) maybeStarted = true;
+            if (response.status === 502) gateway502 = true;
+            else if (!lastError.dispatchRejected) maybeStarted = true;
             console.warn(`[${label}] Attempt ${attempt}/${attempts} got transient status ${response.status}`);
         } catch (err) {
             // Network error, DNS failure, connection reset, or AbortSignal timeout — all transient.
@@ -157,7 +175,7 @@ async function fetchWorkerWithRetry(url, options, { attempts = 3, timeoutMs = 15
             await new Promise(r => setTimeout(r, delay));
         }
     }
-    if (lastError && maybeStarted) lastError.dispatchRejected = false;
+    if (lastError && (maybeStarted || gateway502)) lastError.dispatchRejected = !maybeStarted && await workerIsDown();
     throw lastError;
 }
 
@@ -225,6 +243,7 @@ const DERIVED_PHASES = [
 
 function progressStart(projectId) {
     if (!projectId) return;
+    notTaken.delete(projectId);
     buildProgress.set(projectId, { startedAt: Date.now(), phase: null, detail: null, percent: 0, events: [], updatedAt: Date.now() });
 }
 
@@ -266,6 +285,8 @@ function buildProgressPayload({ status, createdAt, entry, now = Date.now() }) {
 
 // What a finished build says about itself (lib/collabFlow.js), kept until the client that can show it has had time to poll.
 const buildNotes = createTtlStore({ ttlMs: NOTES_TTL_MS });
+// Builds the build server could not take (busy or down): a client that polls is told so instead of a bare "Build failed".
+const notTaken = createTtlStore({ ttlMs: NOTES_TTL_MS });
 const answers = createAnswerLedger();
 const plans = createPlanMemory();
 
@@ -889,7 +910,10 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             }, { attempts: 3, timeoutMs: 15000, baseDelayMs: 1000, label: 'generate-dispatch' });
 
         if (!workerResponse.ok) {
-            if (isRefusalStatus(workerResponse.status)) await giveBack(); // the worker refused it: nothing was spent. A 500/502/504 may be a running build: no refund
+            const notStarted = await neverStarted(workerResponse.status);
+            if (notStarted) await giveBack(); // nothing was spent. A 500 or 504, or a 502 from a worker that is still there, may be a running build: no refund
+            const busy = workerResponse.status === 429;
+            const cannotTake = notStarted && CANNOT_TAKE.has(workerResponse.status);
             let errorMsg = `Build server error (${workerResponse.status})`;
             let systemBusy = false;
             try {
@@ -903,18 +927,23 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                         if (placeholderProjectId) markProjectFailed(supabase, placeholderProjectId, FAIL_CLASS.DISPATCH_ERROR, { phase: 'quota_exhausted', httpStatus: workerResponse.status, path: clientWantsStream ? 'generate_stream' : 'generate_async' }).catch(() => {});
                         return;
                     }
-                    if (workerResponse.status === 429) {
-                        systemBusy = true;
-                        appEvents.emit('rate_limited', { userId, props: { cap: 'worker_busy', status: 429, source: sourceFromRequest(req) } });
-                        errorMsg = whenAllFree('Our builders are at full capacity right now. Please try again in a few minutes.', 'Our builders are at full capacity right now. Pro users get priority access — upgrade to skip the queue.');
-                    }
                 }
             } catch {}
-            if (systemBusy) reportRefusal('new', 'worker_busy', { status: workerResponse.status }); // answered on the open stream, so watchBuild sees a 200
-            if (placeholderProjectId && !systemBusy) {
-                markProjectFailed(supabase, placeholderProjectId, FAIL_CLASS.DISPATCH_ERROR, { phase: 'dispatch_http', httpStatus: workerResponse.status, path: clientWantsStream ? 'generate_stream' : 'generate_async' }).catch(() => {});
+            if (cannotTake) {
+                // systemBusy: the apps, the website and the bots show their own translated "builders are busy" text for it
+                systemBusy = true;
+                errorMsg = capacityMessage();
+            }
+            if (busy) {
+                appEvents.emit('rate_limited', { userId, props: { cap: 'worker_busy', status: 429, source: sourceFromRequest(req) } });
+                reportRefusal('new', 'worker_busy', { status: 429 }); // answered on the open stream, so watchBuild sees a 200
+            }
+            // Nothing is queued: the project is marked failed (before the client hears of it) so it never sits in "building".
+            if (placeholderProjectId) {
+                if (cannotTake) notTaken.set(placeholderProjectId, true);
+                await markProjectFailed(supabase, placeholderProjectId, FAIL_CLASS.DISPATCH_ERROR, { phase: busy ? 'worker_busy' : 'dispatch_http', alreadyReported: busy, httpStatus: workerResponse.status, path: clientWantsStream ? 'generate_stream' : 'generate_async' }).catch(() => {});
                 const shortPrompt = prompt.length > 40 ? prompt.substring(0, 40) + '...' : prompt;
-                if (userId) sendPushToUser(userId, 'Builders are overloaded 🔥', whenAllFree(`"${shortPrompt}..." is queued. Please try again in a few minutes.`, `"${shortPrompt}..." is queued. Pro users skip the line — upgrade for priority builds.`), { kind: 'build_failed' }).catch(() => {});
+                if (userId && !busy) sendPushToUser(userId, 'Builders are overloaded 🔥', `"${shortPrompt}..." was not built. Please try again in a few minutes.`, { kind: 'build_failed' }).catch(() => {});
             }
             // safeWrite is local to proxyWorkerSSE; calling it here threw a ReferenceError that fell into the outer catch (double failure write, and a process crash via the catch's own ReferenceError).
             try { res.write(`data: ${JSON.stringify({ type: 'error', error: errorMsg, systemBusy, projectId: placeholderProjectId })}\n\n`); } catch {}
@@ -1089,17 +1118,20 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         console.error('[generate] Error:', error.message);
         // Refund only when the worker certainly did not start the job (nothing reached it, or it refused). A timed-out or dropped dispatch may be
         // a build that is running and spending, so it keeps its slot and its booking; in 'stream' the build had started.
-        if (genPhase === 'setup' || (genPhase === 'dispatch' && isRejectedDispatch(error))) await giveBack();
+        const cannotTake = genPhase === 'dispatch' && isRejectedDispatch(error);
+        if (genPhase === 'setup' || cannotTake) await giveBack();
 
         // Mark placeholder failed on exception
         if (placeholderProjectId) {
-            markProjectFailed(supabase, placeholderProjectId, genPhase === 'dispatch' ? FAIL_CLASS.DISPATCH_ERROR : FAIL_CLASS.UNKNOWN, { phase: genPhase, attempt: genPhase === 'dispatch' && req.body?.stream !== true ? 3 : undefined, errorName: error?.name, message: error?.name === 'TimeoutError' ? 'timeout' : (genPhase === 'dispatch' ? 'dispatch failed' : undefined), path: req.body?.stream === true ? 'generate_stream' : 'generate_async' }).catch(() => {});
+            if (cannotTake) notTaken.set(placeholderProjectId, true);
+            await markProjectFailed(supabase, placeholderProjectId, genPhase === 'dispatch' ? FAIL_CLASS.DISPATCH_ERROR : FAIL_CLASS.UNKNOWN, { phase: genPhase, attempt: genPhase === 'dispatch' && req.body?.stream !== true ? 3 : undefined, errorName: error?.name, message: error?.name === 'TimeoutError' ? 'timeout' : (genPhase === 'dispatch' ? 'dispatch failed' : undefined), path: req.body?.stream === true ? 'generate_stream' : 'generate_async' }).catch(() => {});
             const shortPrompt = prompt.length > 40 ? prompt.substring(0, 40) + '...' : prompt;
             if (userId) sendPushToUser(userId, 'Builders are overloaded 🔥', whenAllFree(`"${shortPrompt}..." hit a snag. Please try again in a few minutes.`, `"${shortPrompt}..." hit a snag. Pro users get priority — upgrade to skip the queue.`), { kind: 'build_failed' }).catch(() => {});
         }
 
         if (res.headersSent) {
-            try { res.write(`data: ${JSON.stringify({ type: 'error', error: 'Server error. Please try again.' })}\n\n`); res.end(); } catch {}
+            const event = cannotTake ? { type: 'error', error: capacityMessage(), systemBusy: true, projectId: placeholderProjectId } : { type: 'error', error: 'Server error. Please try again.' };
+            try { res.write(`data: ${JSON.stringify(event)}\n\n`); res.end(); } catch {}
         } else {
             refuse(res, error.name === 'TimeoutError' ? 'worker_timeout' : 'server_error', error.name);
             if (error.name === 'TimeoutError') {
@@ -1336,20 +1368,19 @@ router.post('/:id/retry', watchBuild('retry'), async (req, res) => {
         }, { attempts: 3, timeoutMs: 15000, baseDelayMs: 1000, label: 'retry-dispatch' }).then(async (workerRes) => {
             console.log(`[retry] Worker accepted: ${workerRes.status} for ${id}`);
             if (!workerRes.ok) {
-                if (isRefusalStatus(workerRes.status)) await cost.release(); // the worker refused it before starting: nothing was spent
+                const notStarted = await neverStarted(workerRes.status);
+                if (notStarted) await cost.release(); // nothing was spent
                 const errText = await workerRes.text().catch(() => '');
-                if (workerRes.status === 429) {
-                    reportRefusal('retry', 'worker_busy', { status: 429 });
-                    console.log(`[retry] Worker busy for ${id} — build stays in building state, will poll`);
-                    // Leave as building — cleanup cron will reset if it gets stuck
-                    return;
-                }
+                const busy = workerRes.status === 429;
+                if (busy) reportRefusal('retry', 'worker_busy', { status: 429 });
                 console.error(`[retry] Worker error ${workerRes.status}: ${errText.substring(0, 200)}`);
-                await markProjectFailed(supabase, id, FAIL_CLASS.RETRY_EXHAUSTED, { phase: 'retry_dispatch_http', httpStatus: workerRes.status, attempt: 3, path: 'retry' }).catch(() => {}); // own catch: the outer .catch must not report the same failure twice
+                if (notStarted && CANNOT_TAKE.has(workerRes.status)) notTaken.set(id, true);
+                // nothing queues a refused retry, so it must not stay "building"
+                await markProjectFailed(supabase, id, FAIL_CLASS.RETRY_EXHAUSTED, { phase: busy ? 'worker_busy' : 'retry_dispatch_http', alreadyReported: busy, httpStatus: workerRes.status, attempt: busy ? 1 : 3, path: 'retry' }).catch(() => {}); // own catch: the outer .catch must not report the same failure twice
             }
         }).catch(async (err) => {
             console.error(`[retry] Worker fetch error: ${err.message}`);
-            if (isRejectedDispatch(err)) await cost.release(); // refused or unreachable: not started. A timeout may be a running build: no refund
+            if (isRejectedDispatch(err)) { await cost.release(); notTaken.set(id, true); } // refused or unreachable: not started. A timeout may be a running build: no refund
             await markProjectFailed(supabase, id, FAIL_CLASS.RETRY_EXHAUSTED, { phase: 'retry_dispatch', attempt: 3, errorName: err?.name, path: 'retry' }).catch(() => {});
         });
 
@@ -1459,10 +1490,12 @@ router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
             body: JSON.stringify(workerBody)
         }, { attempts: 3, timeoutMs: 15000, baseDelayMs: 1000, label: 'answer-dispatch' }).then(async (workerRes) => {
             if (workerRes.ok) return;
-            if (isRefusalStatus(workerRes.status)) await giveBack();
+            const notStarted = await neverStarted(workerRes.status);
+            if (notStarted) await giveBack();
+            if (notStarted && CANNOT_TAKE.has(workerRes.status)) notTaken.set(id, true);
             await failed({ phase: 'answer_dispatch_http', httpStatus: workerRes.status });
         }).catch(async (err) => {
-            if (isRejectedDispatch(err)) await giveBack();
+            if (isRejectedDispatch(err)) { await giveBack(); notTaken.set(id, true); }
             await failed({ phase: 'answer_dispatch', errorName: err?.name });
         });
     } catch (error) {
@@ -2081,6 +2114,7 @@ router.get('/:id/progress', async (req, res) => {
         const started = (data.status === 'building' && data.updated_at && new Date(data.updated_at) > new Date(data.created_at))
             ? data.updated_at : data.created_at;
         const payload = buildProgressPayload({ status: data.status, createdAt: started, entry });
+        if (data.status === 'failed' && notTaken.get(id)) Object.assign(payload, { error: capacityMessage(), systemBusy: true });
         const told = data.status === 'ready' && clientCan(req, 'notes') ? buildNotes.get(id) : null;
         if (told) payload.notes = told;
         if (data.status !== 'building' && entry) buildProgress.delete(id);
@@ -2503,6 +2537,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 console.log(`[tweak] Repo initialized: ${repoName}`);
             } catch (initErr) {
                 console.error(`[tweak] Repo init exception:`, initErr.message);
+                await cost.release(); // no change was started
                 refuse(res, 'repo_init_failed', initErr?.name);
                 return res.status(500).json({ error: 'Failed to initialize project repository' });
             }
@@ -2511,6 +2546,12 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         // 4. Record usage for subscription tracking
         const mayAnswerHere = answers.may(req, userId);
         const used = await recordUsage(userId, ACTION_TYPES.tweak, id);
+        const uncount = async () => {
+            if (!used?.usageId) return;
+            const { error } = await supabase.from('subscription_usage').delete().eq('id', used.usageId);
+            if (error) console.warn(`[tweak] change not given back code=${error.code || 'none'}`);
+        };
+        const notCounted = async () => { await cost.release(); await uncount(); };
         console.log(`[tweak] Usage recorded for user ${userId} on project ${id}`);
         const tweakSource = sourceFromRequest(req);
         const tweakStartedAt = Date.now();
@@ -2531,7 +2572,8 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
 
         console.log(`[tweak] Proxying to worker: repo=${repoName}`);
 
-        const workerResponse = await fetch(`${WORKER_URL}/tweak`, {
+        let workerResponse;
+        const dispatch = () => fetch(`${WORKER_URL}/tweak`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -2547,17 +2589,31 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
             }),
             signal: AbortSignal.timeout(600000)
         });
+        try {
+            workerResponse = await dispatch();
+        } catch (err) {
+            if (!isRejectedDispatch(err)) throw err; // a timeout or a dropped connection may be a running change: it stays counted
+            await notCounted();
+            tweakDone('tweak_failed', 'UNKNOWN');
+            res.write(`data: ${JSON.stringify({ type: 'error', error: capacityMessage(), systemBusy: true })}\n\n`);
+            res.end();
+            return;
+        }
 
         if (!workerResponse.ok) {
             let errorMsg = `Build server error (${workerResponse.status})`;
+            let quotaExhausted = false;
             try {
                 const err = await workerResponse.json();
                 errorMsg = err.error || errorMsg;
+                quotaExhausted = Boolean(err.quotaExhausted);
             } catch {}
 
-            if (isRefusalStatus(workerResponse.status)) await cost.release(); // the worker refused it before starting
+            const notStarted = await neverStarted(workerResponse.status);
+            if (notStarted) await notCounted(); // nothing was changed and nothing was spent
+            const cannotTake = notStarted && !quotaExhausted && CANNOT_TAKE.has(workerResponse.status);
             tweakDone('tweak_failed', 'WORKER_HTTP', workerResponse.status);
-            res.write(`data: ${JSON.stringify({ type: 'error', error: errorMsg })}\n\n`);
+            res.write(`data: ${JSON.stringify(cannotTake ? { type: 'error', error: capacityMessage(), systemBusy: true } : { type: 'error', error: errorMsg })}\n\n`);
             res.end();
             return;
         }
@@ -2574,10 +2630,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 tweakOutcome = 'answer_shown';
                 appEvents.emit('answer_shown', { userId, props: { source: tweakSource, build_kind: 'tweak', duration_ms: Date.now() - tweakStartedAt } });
                 answers.count(userId);
-                if (used?.usageId) {
-                    const { error } = await supabase.from('subscription_usage').delete().eq('id', used.usageId);
-                    if (error) console.warn(`[tweak] answered change not given back code=${error.code || 'none'}`);
-                }
+                await uncount();
                 res.write(`data: ${JSON.stringify({ type: 'reply', success: true, reply: text, used: limitCheck.used, limit: limitCheck.limit, remaining: limitCheck.remaining, unlimited: limitCheck.unlimited })}\n\n`);
             } : null,
             onResult: async (parsed, res) => {
