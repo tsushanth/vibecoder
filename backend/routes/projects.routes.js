@@ -51,6 +51,7 @@ import { isCommitSha } from '../lib/commitId.js';
 import { needsHostedPreview, hostedPreviewUrl, legacyPreviewAddress } from '../lib/hostedPreview.js';
 import { withoutHiddenFiles } from '../lib/hiddenFiles.js';
 import { mayHoldReferencePicture, withoutReferencePicture } from '../lib/referencePicture.js';
+import { NOTES_TTL_MS, clientCan, mayNote, normalizeNotes, createTtlStore } from '../lib/collabFlow.js';
 import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion } from '../lib/askFlow.js';
 import { createTweakGuard } from '../lib/tweakGuard.js';
 
@@ -262,6 +263,9 @@ function buildProgressPayload({ status, createdAt, entry, now = Date.now() }) {
     const percent = Math.min(95, Math.round(elapsed / 150 * 95));
     return { success: true, status: 'building', phase: cur.phase, detail: cur.detail, percent, startedAt, events: [] };
 }
+
+// What a finished build says about itself (lib/collabFlow.js), kept until the client that can show it has had time to poll.
+const buildNotes = createTtlStore({ ttlMs: NOTES_TTL_MS });
 
 // A project waiting for an answer. Only a client that can show the question gets it. A client that cannot was never asked; if it looks at
 // a question asked elsewhere (same account, newer client) it sees an ordinary stopped build.
@@ -829,6 +833,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             projectId: placeholderProjectId,
             // a question is kept on the project row, so without one the build is not asked to ask
             ...(askThisBuild && placeholderProjectId && { ask: true }),
+            ...(mayNote(req) && { notes: true }),
             ...(!clientWantsStream && { callbackUrl, callbackSecret: WORKER_SECRET })
         };
         if (referenceImage && typeof referenceImage === 'string') {
@@ -1292,7 +1297,7 @@ router.post('/:id/retry', watchBuild('retry'), async (req, res) => {
         // Dispatch to worker with callback URL — worker POSTs result back when done
         // This avoids Cloud Run killing the long-running SSE stream after response is sent
         const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${id}/build-complete${questionPushFlag(req, askThisBuild)}`;
-        const workerBody = { prompt: retryPrompt, userId, framework: 'react', stream: false, projectId: id, callbackUrl, callbackSecret: WORKER_SECRET, ...(askThisBuild && { ask: true }) };
+        const workerBody = { prompt: retryPrompt, userId, framework: 'react', stream: false, projectId: id, callbackUrl, callbackSecret: WORKER_SECRET, ...(askThisBuild && { ask: true }), ...(mayNote(req) && { notes: true }) };
         console.log(`[retry] Dispatching to worker for ${id}`);
         fetchWorkerWithRetry(`${WORKER_URL}/generate`, {
             method: 'POST',
@@ -1414,6 +1419,7 @@ router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
         const workerBody = {
             prompt, userId: who.userId, framework: 'react', stream: false, projectId: id, callbackUrl, callbackSecret: WORKER_SECRET,
             ...(askThisBuild && { ask: true }),
+            ...(mayNote(req) && { notes: true }),
             ...(typeof referenceImage === 'string' && referenceImage && { referenceImage }),
         };
         const failed = (info) => markProjectFailed(supabase, id, FAIL_CLASS.DISPATCH_ERROR, { path: 'answer', ...info }).catch(() => {});
@@ -1456,6 +1462,8 @@ router.post('/:id/build-complete', async (req, res) => {
                 await markProjectFailed(supabase, id, FAIL_CLASS.UNKNOWN, { phase: 'question', path: 'callback' });
             }
         } else if (bundle && status === 'ready') {
+            const told = normalizeNotes(req.body.notes);
+            if (told) buildNotes.set(id, told); else buildNotes.delete(id); // before the row reads as ready
             const { error: readyErr } = await supabase.from('projects').update({ bundle, status: 'ready' }).eq('id', id);
             if (readyErr) {
                 reportUnsavedBuild('callback', readyErr.code);
@@ -2033,6 +2041,8 @@ router.get('/:id/progress', async (req, res) => {
         const started = (data.status === 'building' && data.updated_at && new Date(data.updated_at) > new Date(data.created_at))
             ? data.updated_at : data.created_at;
         const payload = buildProgressPayload({ status: data.status, createdAt: started, entry });
+        const told = data.status === 'ready' && clientCan(req, 'notes') ? buildNotes.get(id) : null;
+        if (told) payload.notes = told;
         if (data.status !== 'building' && entry) buildProgress.delete(id);
         res.set('Cache-Control', 'no-store');
         res.json(payload);
@@ -2490,7 +2500,8 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 projectId: id,
                 repoName,
                 tweakDescription: tweakDescription.trim(),
-                stream: true
+                stream: true,
+                ...(mayNote(req) && { notes: true })
             }),
             signal: AbortSignal.timeout(600000)
         });
@@ -2581,7 +2592,8 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                     used: limitCheck.used !== undefined ? limitCheck.used + 1 : undefined,
                     limit: limitCheck.limit,
                     remaining: limitCheck.remaining !== undefined ? limitCheck.remaining - 1 : undefined,
-                    unlimited: limitCheck.unlimited
+                    unlimited: limitCheck.unlimited,
+                    ...(mayNote(req) && normalizeNotes(parsed.notes) && { notes: normalizeNotes(parsed.notes) })
                 };
                 if (clientLeft) console.log(`[tweak] Client left before the result for project ${id}; kept for a repeat of the same change`);
                 run.finish(result, !clientLeft);
