@@ -111,6 +111,13 @@
       "openPreview": "プレビューを開く"
     },
     "preview": {
+      "error": {
+        "title": "このアプリでエラーが発生しました",
+        "fix": "修正する",
+        "dismiss": "閉じる",
+        "count": "{count, plural, other {エラー#件}}",
+        "request": "プレビューのこのエラーを修正してください: {error}"
+      },
       "title": "ライブプレビュー",
       "close": "プレビューを閉じる",
       "reload": "プレビューを再読み込み",

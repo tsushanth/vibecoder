@@ -111,6 +111,13 @@
       "openPreview": "Abrir vista previa"
     },
     "preview": {
+      "error": {
+        "title": "Esta app tuvo un error",
+        "fix": "Corregir",
+        "dismiss": "Descartar",
+        "count": "{count, plural, one {# error} other {# errores}}",
+        "request": "Corrige este error de la vista previa: {error}"
+      },
       "title": "Vista previa en vivo",
       "close": "Cerrar vista previa",
       "reload": "Recargar vista previa",

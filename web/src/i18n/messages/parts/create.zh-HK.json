@@ -111,6 +111,13 @@
       "openPreview": "打開預覽"
     },
     "preview": {
+      "error": {
+        "title": "此應用程式發生錯誤",
+        "fix": "修正",
+        "dismiss": "關閉",
+        "count": "{count, plural, other {# 個錯誤}}",
+        "request": "請修正預覽中的這個錯誤：{error}"
+      },
       "title": "實時預覽",
       "close": "關閉預覽",
       "reload": "重新加載預覽",

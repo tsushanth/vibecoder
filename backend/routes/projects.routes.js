@@ -55,6 +55,7 @@ import { isFixRequest } from '../lib/fixRequest.js';
 import { NOTES_TTL_MS, clientCan, mayNote, normalizeNotes, createTtlStore, createAnswerLedger, cleanReply, createPlanMemory, planEnabled, withPlan, PLAN_SYSTEM } from '../lib/collabFlow.js';
 import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion } from '../lib/askFlow.js';
 import { createTweakGuard } from '../lib/tweakGuard.js';
+import { cleanRuntimeErrors, withRuntimeErrors, withoutRuntimeErrors } from '../lib/runtimeErrors.js';
 
 const router = express.Router();
 const tweakGuard = createTweakGuard();
@@ -2463,7 +2464,9 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
 
         // The same words for the same project while the first request is building, or after its connection dropped: hand back
         // that result instead of building (and charging) it again. lib/tweakGuard.js
-        const words = tweakDescription;
+        // Errors the app threw in the preview, sent with a "Fix this" (lib/runtimeErrors.js). Part of what makes this change this change.
+        const runtimeErrors = cleanRuntimeErrors(req.body.runtimeErrors);
+        const words = withRuntimeErrors(tweakDescription, runtimeErrors);
         const claimed = tweakGuard.claim(id, words);
         if (claimed.earlier) {
             console.log(`[tweak] Same change already requested for project ${id}: waiting for that result`);
@@ -2570,12 +2573,13 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         tweakOutcome = null;
         appEvents.emit('tweak_started', { userId, props: { source: tweakSource, prompt_length_bucket: promptLengthBucket(tweakDescription.length) } });
         // The same moment, with where it came from (the app sends via: suggestion for a tweak picked from the next-step card, typed otherwise).
-        appEvents.emit('tweak_submitted', { userId, props: { source: tweakSource, via: req.body?.via === 'suggestion' ? 'suggestion' : 'typed', fix_request: isFixRequest(tweakDescription) } });
+        const fixVia = runtimeErrors.length ? { via: 'fix_error' } : {}; // carried to the result, so fixes can be counted apart
+        appEvents.emit('tweak_submitted', { userId, props: { source: tweakSource, via: req.body?.via === 'suggestion' ? 'suggestion' : 'typed', ...fixVia, fix_request: runtimeErrors.length > 0 || isFixRequest(tweakDescription) } });
         const tweakDone = (event, code, status) => {
             if (tweakOutcome) return;
             tweakOutcome = event;
             if (event === 'tweak_failed') reportFailure('tweak_failed', new Error(`TWEAK_FAILED ${code || 'UNKNOWN'}: a change to an app did not complete`), { ...(status && { http_status: String(status) }) });
-            appEvents.emit(event, { userId, props: { duration_ms: Date.now() - tweakStartedAt, source: tweakSource, error_code: code, status } });
+            appEvents.emit(event, { userId, props: { duration_ms: Date.now() - tweakStartedAt, source: tweakSource, error_code: code, status, ...fixVia } });
         };
         tweakDoneRef = tweakDone;
 
@@ -2594,7 +2598,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
             body: JSON.stringify({
                 projectId: id,
                 repoName,
-                tweakDescription: tweakDescription.trim(),
+                tweakDescription: withRuntimeErrors(tweakDescription.trim(), runtimeErrors),
                 stream: true,
                 ...(mayNote(req) && { notes: true }),
                 ...(mayAnswerHere && { answer: true })
@@ -2795,7 +2799,7 @@ router.get('/:id/versions', async (req, res) => {
 
         res.json({
             success: true,
-            versions: data.versions || [],
+            versions: (data.versions || []).map((v) => ({ ...v, message: withoutRuntimeErrors(v.message) })),
             hasRepo: true
         });
 

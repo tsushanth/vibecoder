@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { api } from '@/lib/api';
 import { appSiteUrl, pollSiteUrl, usesPlatform, withStorageShim } from '@/lib/previewSource';
+import { PREVIEW_HELLO, reportingUrl, shortError, withErrorReporter, type PreviewError } from '@/lib/previewErrors';
+import { usePreviewErrors } from '@/lib/usePreviewErrors';
 import type { ProjectSiteResponse } from '@/types/api';
 import { useProjectStore } from '@/stores/projectStore';
 import { useUIStore } from '@/stores/uiStore';
@@ -37,6 +39,10 @@ interface PreviewPaneProps {
   /** The saved project, for its owner: lets an app that uses the platform SDK be shown from its own preview site. */
   projectId?: string | null;
   publishedUrl?: string | null;
+  /** For the app's owner: errors the app throws in this frame are shown under it with "Fix this". Without it nothing is captured. */
+  onFixErrors?: (errors: PreviewError[]) => void;
+  /** A change is running or the app is not saved yet. */
+  fixDisabled?: boolean;
 }
 
 /** The project's own site, asked for again whenever the shown build changes. */
@@ -52,7 +58,12 @@ function useProjectSite(projectId: string | null, build: string | null) {
   return site && site.projectId === projectId ? site.url : null;
 }
 
-export function PreviewPane({ onClose, actions, projectId, publishedUrl }: PreviewPaneProps = {}) {
+function inlineDocument(html: string, capture: boolean) {
+  const shimmed = withStorageShim(html);
+  return capture && typeof window !== 'undefined' ? withErrorReporter(shimmed, window.location.origin) : shimmed;
+}
+
+export function PreviewPane({ onClose, actions, projectId, publishedUrl, onFixErrors, fixDisabled }: PreviewPaneProps = {}) {
   const t = useTranslations();
   const { previewHtml, extractedFiles } = useProjectStore();
   const { previewDevice, setPreviewDevice } = useUIStore();
@@ -67,6 +78,9 @@ export function PreviewPane({ onClose, actions, projectId, publishedUrl }: Previ
   const published = platformApp ? appSiteUrl(publishedUrl) : null;
   const projectSite = useProjectSite(platformApp && !published ? projectId ?? null : null, previewHtml);
   const siteUrl = published ?? (platformApp ? projectSite : null);
+  const capture = !!onFixErrors;
+  const frameKey = `${refreshKey}:${siteUrl ?? ''}`;
+  const { errors, dismiss } = usePreviewErrors(iframeRef, frameKey, capture, projectId ?? null);
 
   const toolButton = 'flex h-10 w-10 items-center justify-center rounded-lg transition';
 
@@ -142,13 +156,17 @@ export function PreviewPane({ onClose, actions, projectId, publishedUrl }: Previ
             }}
           >
             <iframe
-              key={`${refreshKey}:${siteUrl ?? ''}`}
+              key={frameKey}
               ref={iframeRef}
               {...(siteUrl
                 ? // the app's own site, a different origin from the builder: it keeps that origin so storage and the SDK work
-                  { src: siteUrl, sandbox: 'allow-scripts allow-same-origin allow-forms' }
+                  { src: capture ? reportingUrl(siteUrl) : siteUrl, sandbox: 'allow-scripts allow-same-origin allow-forms' }
                 : // inline copy with no origin: scripts only
-                  { srcDoc: withStorageShim(previewHtml), sandbox: 'allow-scripts' })}
+                  { srcDoc: inlineDocument(previewHtml, capture), sandbox: 'allow-scripts' })}
+              onLoad={() => {
+                // the reporter in the frame keeps what it saw until it is greeted; the inline copy has no origin to name
+                if (capture) iframeRef.current?.contentWindow?.postMessage(PREVIEW_HELLO, siteUrl ? new URL(siteUrl).origin : '*');
+              }}
               className="h-full w-full border-0"
               title={t('create.preview.title')}
             />
@@ -159,6 +177,41 @@ export function PreviewPane({ onClose, actions, projectId, publishedUrl }: Previ
           </div>
         )}
       </div>
+
+      {onFixErrors && previewHtml && errors.length > 0 && (
+        // under the app, not over it: the bar never hides the app's own controls
+        <div role="status" className="flex shrink-0 items-center gap-2 border-t border-border bg-surface py-2 pl-3 pr-2">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-foreground">{t('create.preview.error.title')}</p>
+            <p className="truncate font-mono text-xs text-muted" title={errors.map((e) => e.message).join('\n')}>
+              {errors.length > 1 && `${t('create.preview.error.count', { count: errors.length })} · `}
+              {shortError(errors[0])}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={fixDisabled}
+            onClick={() => {
+              dismiss();
+              onFixErrors(errors);
+            }}
+            className="h-9 shrink-0 rounded-lg bg-accent px-3 text-sm font-semibold text-white transition hover:bg-accent-deep disabled:opacity-50"
+          >
+            {t('create.preview.error.fix')}
+          </button>
+          <button
+            type="button"
+            onClick={dismiss}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted transition hover:bg-card hover:text-foreground"
+            aria-label={t('create.preview.error.dismiss')}
+            title={t('create.preview.error.dismiss')}
+          >
+            <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      )}
     </div>
   );
 }

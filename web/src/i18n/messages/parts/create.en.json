@@ -111,6 +111,13 @@
       "openPreview": "Open preview"
     },
     "preview": {
+      "error": {
+        "title": "This app ran into an error",
+        "fix": "Fix this",
+        "dismiss": "Dismiss",
+        "count": "{count, plural, one {# error} other {# errors}}",
+        "request": "Fix this error from the preview: {error}"
+      },
       "title": "Live preview",
       "close": "Close preview",
       "reload": "Reload preview",
