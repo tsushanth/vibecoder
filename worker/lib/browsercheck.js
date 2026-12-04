@@ -14,9 +14,9 @@ export const CHECK_ORIGIN = 'https://app.check.invalid';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml' };
 // All traffic, loopback included, goes to a proxy that does not exist. This also covers what request interception does not
 // see (WebSockets, pop-ups, workers).
-const LAUNCH_ARGS = ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--proxy-server=http://127.0.0.1:9', '--proxy-bypass-list=<-loopback>', '--force-webrtc-ip-handling-policy=disable_non_proxied_udp'];
+export const LAUNCH_ARGS = ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--proxy-server=http://127.0.0.1:9', '--proxy-bypass-list=<-loopback>', '--force-webrtc-ip-handling-policy=disable_non_proxied_udp'];
 
-async function serveFromMemory(page, files) {
+export async function serveFromMemory(page, files) {
     await page.setRequestInterception(true);
     page.on('request', (req) => {
         const answer = () => {
@@ -34,7 +34,7 @@ async function serveFromMemory(page, files) {
 // A broken value a person can see: the app runs without an error and still shows it (a timer reading NaN:NaN).
 const BROKEN_VALUE = String.raw`[^\n]{0,40}(?<![A-Za-z])(?:NaN(?![oO])|Invalid Date|\[object Object\])[^\n]{0,20}`;
 
-async function brokenOnScreen(page) {
+export async function brokenOnScreen(page) {
     return page.evaluate((source) => {
         const m = `${document.title}\n${document.body ? document.body.innerText : ''}`.match(new RegExp(source));
         return m ? m[0].trim().slice(0, 60) : null;
