@@ -1,5 +1,13 @@
 # Deployed releases (Play)
 
+## API to build server over HTTPS, 2026-12-03 (API v95)
+- Build server: Caddy 2.11.9 (official package) in front of the worker with a Let's Encrypt certificate that renews itself, on a hostname under a company domain (DNS record only, not proxied). Request headers are removed from Caddy's logs (checked with a made-up header). The Caddy configuration lives on the server (`/etc/caddy/Caddyfile`), not in this repository. The worker was not changed or restarted for this.
+- API: `WORKER_URL` secret changed to the HTTPS address, v94 -> v95, same image. Rollback: set `WORKER_URL` back to its previous value with `flyctl secrets set ... -a vibecoder-api`.
+- Verified after the change with a throwaway account, removed afterwards: worker health and an authenticated readiness call from the API machine (wrong secret answers 401), deep health, one new build with its preview, one edit with a new version and the version list.
+- Not changed: the screenshot service address, which receives public preview addresses only.
+- Behaviour difference: if the worker process is down, the API now gets a 502 from Caddy instead of a refused connection, which it treats as a build that may be running (no refund of the booked slot).
+- NOT verified: APK export, restore of a version and a build longer than five minutes over the new address; certificate renewal (due about two months from now).
+
 ## Ask, then build: turned on 2026-12-03 (build server worker patched, API v94)
 - Build server: the worker part of #205 was applied to the server's own copy of the worker, which is older than main and was not replaced. `lib/ask.js` equals main. `lib/generate.js` differs from main only by #201, which is not included. `server.js` was adapted to the server's code (a question is posted back with a plain request; the existing `finally` block frees the build slot). md5 after the change: `server.js` 2ff7ea4e1dfce80c91de517541a3c49c, `lib/generate.js` f9b85a58580ee53b2e59280b771d1890, `lib/ask.js` a226e736f9cc4a0417e0df405aa4cfea. A rollback script is kept on the server; it was run once (previous files and health confirmed) before the change was applied again.
 - Tests on a copy of the server's code: `ask.test.mjs` 9 of 10 (the tenth needs #201); the worker suite without the APK tests has the same 23 failures before and after (tests for features that copy does not have). One server scan test failed once in the full run and passed on three reruns.
