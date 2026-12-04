@@ -2,7 +2,7 @@
 import { parseFiles } from './files.js';
 import { staticChecks } from './checks.js';
 import { ASK_FIX_PROMPT, parseAsk, withAskRules } from './ask.js';
-import { ANSWER_RULES, DIAGNOSE_ASK_RULE, DIAGNOSE_RULES, HONEST_RULES, NOTES_AGAIN, NOTES_EDIT_RULE, NOTES_RULES, SCREEN_RULES, diagnosisLeads, parseNotes, parseReply } from './collab.js';
+import { ANSWER_RULES, DIAGNOSE_ASK_RULE, DIAGNOSE_RULES, HONEST_RULES, NOTES_AGAIN, NOTES_EDIT_RULE, NOTES_RULES, SCREEN_RULES, diagnosisLeads, parseNotes, parseReply, NOCHANGE_AGAIN, NOCHANGE_RULES, onlyNotes, parseNoChange } from './collab.js';
 
 export const FORMAT = `
 
@@ -36,9 +36,9 @@ const REFUSED_REQUEST = new Set([400, 413, 415, 422]);
  * diagnose: changes only. null: as before. A list (what an automatic run of the current app found, maybe empty) adds the
  * rules about diagnosing a problem report, with those findings as leads.
  */
-export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null }) {
+export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false }) {
     const system = `${rules}${FORMAT}`;
-    const closing = (base) => [base, screen && SCREEN_RULES, honest && HONEST_RULES, notes && NOTES_RULES, notes && kind !== 'generate' && NOTES_EDIT_RULE, answer && ANSWER_RULES, kind !== 'generate' && diagnose && DIAGNOSE_RULES, kind !== 'generate' && diagnose && answer && DIAGNOSE_ASK_RULE].filter(Boolean).join('\n');
+    const closing = (base) => [base, screen && SCREEN_RULES, honest && HONEST_RULES, notes && NOTES_RULES, notes && kind !== 'generate' && NOTES_EDIT_RULE, answer && ANSWER_RULES, kind !== 'generate' && diagnose && DIAGNOSE_RULES, kind !== 'generate' && diagnose && answer && DIAGNOSE_ASK_RULE, kind !== 'generate' && nochange && NOCHANGE_RULES].filter(Boolean).join('\n');
     if (kind === 'generate') {
         const buildRules = closing(ask ? withAskRules(BUILD_RULES) : BUILD_RULES);
         const text = `Create a complete web application for this user request: "${String(prompt).trim()}"${image ? IMAGE_NOTE : ''}\n\nRead the project rules above carefully.\n\n${buildRules}`;
@@ -56,9 +56,12 @@ export function buildMessages({ rules, kind = 'generate', prompt, existing = nul
 
 const fixPrompt = (problems) => `Automated checks found these problems:\n- ${problems.join('\n- ')}\n\nReturn the COMPLETE corrected project in the same <file> block format. Emit all files in full.`;
 
-async function evaluate({ text, kind, existing, check, scan, ask = false, answer = false }) {
+async function evaluate({ text, kind, existing, check, scan, ask = false, answer = false, nochange = false, said = null }) {
     const reply = answer ? parseReply(text) : null;
     if (reply) return { ok: true, reply };
+    const block = nochange ? parseNoChange(text) : null;
+    const same = block === null ? null : block || said; // an empty block after notes: the notes are what it had to say
+    if (same) return { ok: true, reply: same, nothingChanged: true };
     if (ask) {
         // A question wins over any files sent with it: the model was not sure, so the person decides.
         const a = parseAsk(text);
@@ -66,7 +69,7 @@ async function evaluate({ text, kind, existing, check, scan, ask = false, answer
     }
     const { files } = parseFiles(text);
     if (!Object.keys(files).length) {
-        return { ok: false, cause: /<file\b/i.test(text || '') ? 'no_files' : 'declined_text', problems: ['no usable file blocks in the reply'], files };
+        return { ok: false, cause: /<file\b/i.test(text || '') ? 'no_files' : 'declined_text', problems: ['no usable file blocks in the reply'], files, askAgain: nochange && onlyNotes(text) };
     }
     const merged = kind === 'generate' ? files : { ...(existing || {}), ...files };
     const c = await check(merged);
@@ -86,8 +89,9 @@ async function evaluate({ text, kind, existing, check, scan, ask = false, answer
  * a passing result carries imageUsed (whether the model that built the app received it).
  * With ask:true a new app may instead return { ok:true, question, ... } with no files (lib/ask.js).
  */
-export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null }) {
+export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false }) {
     const mayAsk = ask && kind === 'generate';
+    const maySayNoChange = nochange && kind !== 'generate';
     const attempts = [];
     let costUsd = 0;
     let calls = 0;
@@ -119,15 +123,17 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             continue;
         }
         costUsd += res.costUsd || 0;
-        let outcome = await evaluate({ text: res.text, kind, existing, check, scan, ask: mayAsk, answer });
+        let outcome = await evaluate({ text: res.text, kind, existing, check, scan, ask: mayAsk, answer, nochange: maySayNoChange });
         let fixes = 0;
         let written = notes ? parseNotes(res.text) : null; // goes with the draft that is handed over
         let usable = outcome.soft ? { ...outcome, notes: written } : null; // the latest draft that can be handed over if no repair does better
-        while (!outcome.ok && outcome.cause !== 'declined_text' && fixes < maxFixPasses && calls < maxCalls) {
+        while (!outcome.ok && (outcome.cause !== 'declined_text' || outcome.askAgain) && fixes < maxFixPasses && calls < maxCalls) {
             fixes += 1;
             calls += 1;
             const badAsk = outcome.cause === 'bad_ask'; // only an unreadable question may be asked again; a repair never turns into one
-            messages.push({ role: 'assistant', content: res.text }, { role: 'user', content: badAsk ? ASK_FIX_PROMPT : `${fixPrompt(outcome.problems)}${notes ? NOTES_AGAIN : ''}` });
+            const again = outcome.askAgain === true; // notes and no files: ask what was meant (likewise, a repair never turns into "nothing to change")
+            const sayings = again ? parseNotes(res.text)?.changed ?? null : null;
+            messages.push({ role: 'assistant', content: res.text }, { role: 'user', content: badAsk ? ASK_FIX_PROMPT : again ? NOCHANGE_AGAIN : `${fixPrompt(outcome.problems)}${notes ? NOTES_AGAIN : ''}` });
             try {
                 res = await llm.chat({ model, messages, deadline });
             } catch (e) {
@@ -135,20 +141,20 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
                 break;
             }
             costUsd += res.costUsd || 0;
-            outcome = await evaluate({ text: res.text, kind, existing, check, scan, ask: badAsk });
+            outcome = await evaluate({ text: res.text, kind, existing, check, scan, ask: badAsk, answer: again && answer, nochange: again, said: again ? sayings : null });
             if (notes) written = parseNotes(res.text) || written;
             if (outcome.soft) usable = { ...outcome, notes: written };
         }
         attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), fixes });
         if (!outcome.ok && usable) { outcome = { ok: true, files: usable.files, merged: usable.merged, unresolved: usable.problems }; written = usable.notes; }
-        if (outcome.reply) return { ok: true, reply: outcome.reply, model, attempts, costUsd, fixes };
+        if (outcome.reply) return { ok: true, reply: outcome.reply, model, attempts, costUsd, fixes, ...(outcome.nothingChanged && { nothingChanged: true }) };
         if (outcome.question) return { ok: true, question: outcome.question, model, attempts, costUsd, fixes, ...(image ? { imageUsed: !!sentImage } : {}) };
         if (outcome.ok) {
             const built = outcome.merged || outcome.files;
             // an edit that left every file as it was must not be described as a change
             const unchanged = kind !== 'generate' && Object.entries(built).every(([p, c]) => String(existing?.[p] ?? '').trim() === String(c).trim());
             const told = written && (unchanged ? { unchecked: written.unchecked, next: written.next, unchanged: true } : written);
-            return { ok: true, files: built, model, attempts, costUsd, fixes, ...(told && { notes: told }), ...(outcome.unresolved && { unresolved: outcome.unresolved }), ...(image ? { imageUsed: !!sentImage } : {}) };
+            return { ok: true, files: built, model, attempts, costUsd, fixes, ...(unchanged && { unchanged: true }), ...(told && { notes: told }), ...(outcome.unresolved && { unresolved: outcome.unresolved }), ...(image ? { imageUsed: !!sentImage } : {}) };
         }
     }
     const causes = attempts.map((a) => a.cause);

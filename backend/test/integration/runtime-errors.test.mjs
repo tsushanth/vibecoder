@@ -50,7 +50,7 @@ const named = (name) => events.filter((e) => e.event === name);
 test('without errors the builder gets exactly the words, as before', async () => {
     await tweak({});
     assert.equal(sent[0].tweakDescription, 'Fix this error from the preview: x is null');
-    assert.deepEqual(Object.keys(sent[0]).sort(), ['projectId', 'repoName', 'stream', 'tweakDescription']);
+    assert.deepEqual(Object.keys(sent[0]).sort(), ['nochange', 'projectId', 'repoName', 'stream', 'tweakDescription']);
     await until(() => named('tweak_ready').length);
     assert.equal(named('tweak_submitted')[0].props.via, 'typed');
     assert.equal('via' in named('tweak_ready')[0].props, false);

@@ -72,6 +72,8 @@ export function createAnswerLedger({ now = () => Date.now(), perDay = FREE_ANSWE
     return {
         may(req, userId, env = process.env) { return env.ANSWERS_ENABLED === 'true' && clientCan(req, 'answer') && Boolean(userId) && given.count(String(userId)) < perDay; },
         hold(projectId, release) { if (release) holds.set(projectId, release); },
+        /** Whether one more request that built nothing is still given back today. */
+        free(userId) { return given.count(String(userId)) < perDay; },
         count(userId) { given.hit(String(userId)); },
         async giveBack(projectId) {
             const release = holds.get(projectId);
