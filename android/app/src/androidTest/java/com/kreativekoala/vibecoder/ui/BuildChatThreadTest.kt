@@ -124,7 +124,7 @@ class BuildChatThreadTest {
 
     @Test fun ready_shows_published_url() {
         show(ready().copy(deployedUrl = "https://my.vibebuild.app"))
-        rule.onNodeWithText("Published: https://my.vibebuild.app").assertIsDisplayed()
+        rule.onNodeWithText("Published: https://my.vibebuild.app").performScrollTo().assertIsDisplayed() // the thread opens scrolled to its end
     }
 
     @Test fun ready_tweak_composer_sends_text() {

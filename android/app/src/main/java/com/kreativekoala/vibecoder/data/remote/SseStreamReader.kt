@@ -11,8 +11,10 @@ import com.kreativekoala.vibecoder.util.Constants
 import com.kreativekoala.vibecoder.util.appString
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOn
 import okhttp3.MediaType.Companion.toMediaType
@@ -164,7 +166,9 @@ class SseStreamReader @Inject constructor(
 
         close()
         awaitClose { call.cancel() }
-    }.flowOn(Dispatchers.IO)
+        // Unbounded: events are sent with trySend, so a bounded buffer drops whatever arrives while it is full, and in a burst that
+        // can be the result or the error that ends the stream.
+    }.buffer(Channel.UNLIMITED).flowOn(Dispatchers.IO)
 
     /** The events after which the server has nothing more to say. */
     private fun SseEvent.concludes() = this is SseEvent.Result || this is SseEvent.Reply || this is SseEvent.Error
