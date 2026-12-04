@@ -1,5 +1,10 @@
 {
   "create": {
+    "ask": {
+      "somethingElse": "其他",
+      "ownHint": "输入你想要的内容",
+      "send": "按这个生成"
+    },
     "hero": {
       "title": "你想做什么？",
       "help": "描述你的应用要做什么。你可以试用、修改并发布它。"

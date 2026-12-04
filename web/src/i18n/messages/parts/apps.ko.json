@@ -17,6 +17,7 @@
     "emptyExplore": "다른 사람이 만든 앱 보기",
     "updated": "{time} 업데이트",
     "status": {
+      "question": "답변이 필요해요",
       "building": "만드는 중",
       "buildingHint": "약 5분",
       "failed": "만들기 실패",
