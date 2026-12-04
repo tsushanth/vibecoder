@@ -1,6 +1,8 @@
 package com.kreativekoala.vibecoder.ui.create
 
+import com.kreativekoala.vibecoder.data.local.SentChange
 import com.kreativekoala.vibecoder.data.local.UnsentTweak
+import com.kreativekoala.vibecoder.data.repository.ChangeNews
 import com.kreativekoala.vibecoder.util.ServerProgressText
 import com.kreativekoala.vibecoder.util.appString
 import android.content.Context
@@ -50,13 +52,15 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import javax.inject.Inject
 
+private const val KEY_TURNS = "turns"
+
 enum class ChatStage { Idle, Planning, PlanReady, Building, Question, Answered, Ready, Failed }
 
 /**
  * A follow-up in the chat thread. `done` = null while running, true/false when finished. [reply] is set when it was a question
  * that was answered in words (nothing changed); [notes] is what the builder said about a change.
  */
-data class TweakTurn(val text: String, val done: Boolean? = null, val reply: String? = null, val notes: BuildNotes? = null) {
+data class TweakTurn(val text: String, val done: Boolean? = null, val reply: String? = null, val notes: BuildNotes? = null, val sentAtMs: Long = 0L) {
     /** Whether this turn made a new version of the app. */
     val changedApp: Boolean get() = done == true && reply == null && notes?.unchanged != true
 }
@@ -214,6 +218,7 @@ class CreateViewModel @Inject constructor(
     private var previewOpened = false
     private var planJob: Job? = null
     private var progressJob: Job? = null
+    private var followJob: Job? = null // a change from before the app was closed
 
     init {
         loadSuggestions()
@@ -238,7 +243,15 @@ class CreateViewModel @Inject constructor(
             .putString("notesChanged", s.buildNotes?.changed)
             .putString("notesUnchecked", s.buildNotes?.unchecked)
             .putString("notesNext", s.buildNotes?.next)
+            .putString(KEY_TURNS, TurnStore.write(s.tweakTurns))
             .apply()
+    }
+
+    /** The changes shown under a finished build outlive the app being closed, including one that is still running. */
+    private fun saveTurns() {
+        if (snapshotPrefs.getString("stage", null) == ChatStage.Ready.name) {
+            snapshotPrefs.edit().putString(KEY_TURNS, TurnStore.write(_uiState.value.tweakTurns)).apply()
+        }
     }
 
     private fun clearChatSnapshot() {
@@ -267,6 +280,7 @@ class CreateViewModel @Inject constructor(
             unchecked = snapshotPrefs.getString("notesUnchecked", null),
             next = snapshotPrefs.getString("notesNext", null)
         ).takeIf { it.hasContent }
+        val turns = TurnStore.read(snapshotPrefs.getString(KEY_TURNS, null))
         viewModelScope.launch {
             val project = try {
                 projectRepository.getProject(projectId)
@@ -299,6 +313,7 @@ class CreateViewModel @Inject constructor(
                     chatPrompt = prompt,
                     buildPlan = summary?.let { s -> BuildPlan(summary = s) },
                     buildNotes = notes,
+                    tweakTurns = turns,
                     buildProjectId = projectId,
                     savedProjectId = projectId,
                     bundleDir = dir,
@@ -310,8 +325,64 @@ class CreateViewModel @Inject constructor(
                     buildFinishedAtMs = if (timesKnown) savedFinish else System.currentTimeMillis()
                 )
             }
+            turns.lastOrNull { it.done == null }?.let { followInterrupted(projectId, userId, SentChange(it.text, it.sentAtMs)) }
         }
     }
+
+    /** A change that was running when the app was closed: show that it still is, or what became of it. */
+    private fun followInterrupted(projectId: String, userId: String, change: SentChange) {
+        if (_uiState.value.chatStage != ChatStage.Ready) return
+        _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes), tweakDraft = null) }
+        followJob?.cancel()
+        followJob = viewModelScope.launch {
+            try {
+                projectRepository.followChange(projectId, userId, change).collect { news ->
+                    when (news) {
+                        is ChangeNews.StillRunning -> Unit
+                        is ChangeNews.Applied -> showApplied(projectId, news)
+                        is ChangeNews.Answered -> {
+                            UnsentTweak.forget(appContext, projectId)
+                            _uiState.update {
+                                it.copy(isTweaking = false, tweakPhase = "", tweakTurns = markLastTweak(it.tweakTurns, true, reply = news.reply), tweakOutcome = TweakOutcome(reply = news.reply))
+                            }
+                            saveTurns()
+                        }
+                        is ChangeNews.Failed -> {
+                            UnsentTweak.settled(appContext, projectId)
+                            _uiState.update { it.copy(isTweaking = false, tweakPhase = "", tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = change.words) }
+                            saveTurns()
+                        }
+                        // nothing is claimed either way; the saved turn stays open, so the next start asks again
+                        is ChangeNews.Unconfirmed -> _uiState.update { it.copy(isTweaking = false, tweakPhase = "", tweakTurns = it.tweakTurns.filter { t -> t.done != null }, tweakDraft = change.words) }
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("Create", "Could not follow the earlier change: ${e.message}")
+                _uiState.update { it.copy(isTweaking = false, tweakPhase = "", tweakTurns = it.tweakTurns.filter { t -> t.done != null }, tweakDraft = change.words) }
+            }
+        }
+    }
+
+    private suspend fun showApplied(projectId: String, news: ChangeNews.Applied) {
+        UnsentTweak.forget(appContext, projectId)
+        val bundle = try { projectRepository.getProject(projectId)?.bundle?.takeIf { it.isNotBlank() } } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+        val dir = bundle?.let {
+            try { withContext(Dispatchers.IO) { ZipExtractor.extractBundle(base64Bundle = it, cacheDir = appContext.cacheDir) } } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+        }
+        _uiState.update {
+            it.copy(
+                isTweaking = false, tweakPhase = "", tweakDraft = null,
+                tweakTurns = markLastTweak(it.tweakTurns, true, notes = news.notes),
+                tweakOutcome = news.notes?.let { n -> TweakOutcome(notes = n) },
+                bundleDir = dir ?: it.bundleDir,
+                bundleBase64 = bundle ?: it.bundleBase64
+            )
+        }
+        saveTurns()
+    }
+
 
     /** An answer in words that was on screen when the app was closed. There is no project behind it, so it is kept on the phone. */
     private fun restoreAnswer() {
@@ -704,6 +775,7 @@ class CreateViewModel @Inject constructor(
     @Volatile private var finishing = false
 
     private fun cancelJobs() {
+        followJob?.cancel()
         planJob?.cancel()
         generationJob?.cancel()
         progressJob?.cancel()
@@ -1137,8 +1209,9 @@ class CreateViewModel @Inject constructor(
         _uiState.update { it.copy(tweakDraft = null) }
         NextStepPrefs.markTweaked(appContext) // the next-day reminder is only for people who have not changed their first app
         maybeShowRatingPrompt()
+        followJob?.cancel()
         if (_uiState.value.chatStage == ChatStage.Ready) {
-            _uiState.update { it.copy(tweakTurns = it.tweakTurns + TweakTurn(desc)) }
+            _uiState.update { it.copy(tweakTurns = it.tweakTurns.filter { t -> t.done != null } + TweakTurn(desc, sentAtMs = System.currentTimeMillis())) }
         }
 
         viewModelScope.launch {
@@ -1180,6 +1253,7 @@ class CreateViewModel @Inject constructor(
 
             _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes), tweakOutcome = null) }
             UnsentTweak.keep(appContext, projectId, desc)
+            saveTurns()
 
             try {
                 projectRepository.tweak(
@@ -1213,6 +1287,7 @@ class CreateViewModel @Inject constructor(
                                     versionNumber = if (notes?.unchanged == true) it.versionNumber else it.versionNumber + 1
                                 )
                             }
+                            saveTurns()
                         }
                         is SseEvent.Reply -> {
                             // A question about the app: answered in words, nothing changed.
@@ -1224,8 +1299,11 @@ class CreateViewModel @Inject constructor(
                                     tweakOutcome = TweakOutcome(reply = event.reply)
                                 )
                             }
+                            saveTurns()
                         }
                         is SseEvent.Error -> {
+                            // a dropped connection may be a change still building: it stays open, to be asked about on the next start
+                            if (!event.connectionLost) UnsentTweak.settled(appContext, projectId)
                             _uiState.update {
                                 it.copy(
                                     isTweaking = false, tweakPhase = "", tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = desc,
@@ -1233,13 +1311,18 @@ class CreateViewModel @Inject constructor(
                                     showSystemBusyDialog = it.showSystemBusyDialog || event.systemBusy
                                 )
                             }
+                            if (!event.connectionLost) saveTurns()
                         }
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
+                UnsentTweak.settled(appContext, projectId)
                 _uiState.update {
                     it.copy(isTweaking = false, tweakPhase = "", errorMessage = appContext.appString(R.string.err_tweak_failed, e.message ?: ""), tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = desc)
                 }
+                saveTurns()
             }
         }
     }

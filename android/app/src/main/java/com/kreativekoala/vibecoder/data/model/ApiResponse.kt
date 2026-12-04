@@ -199,6 +199,17 @@ data class FeedbackRequest(
     val rating: String
 )
 
+/** Body of POST api/projects/{id}/change-status: what became of the change with these words? */
+data class ChangeStatusRequest(val userId: String, val tweakDescription: String)
+
+/** [state]: running, applied, unchanged, answered, failed or unknown. */
+data class ChangeStatus(
+    val success: Boolean = true,
+    val state: String = "unknown",
+    val notes: BuildNotes? = null,
+    val reply: String? = null
+)
+
 // --- Versions ---
 data class VersionsResponse(
     val success: Boolean,

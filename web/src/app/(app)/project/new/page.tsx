@@ -28,6 +28,7 @@ import { shouldAskForPlan } from '@/lib/planPolicy';
 import { browserRequestLocale } from '@/lib/analytics';
 import { COLLAB_CAPABILITIES, changedApp, readNotes, readReply, versionAfter, type BuildNotes } from '@/lib/collaborator';
 import { BuildNotesView } from '@/components/builder/BuildNotesView';
+import { clearChange, keepChange } from '@/lib/pendingChange';
 
 type Stage = 'idle' | 'planning' | 'planReady' | 'building' | 'answered' | 'ready' | 'failed';
 
@@ -455,10 +456,13 @@ export default function NewProjectPage() {
     setTweaks((list) => [...list, { id: turnId, text: desc, done: null }]);
     setIsTweaking(true);
     startGeneration();
+    keepChange(projectId, desc); // until its end is seen: a reload during it is followed up on the app's page
     abortRef.current = new AbortController();
 
-    const finish = (done: boolean, extra: Partial<TweakTurn> = {}) =>
+    const finish = (done: boolean, extra: Partial<TweakTurn> = {}) => {
+      clearChange(projectId);
       setTweaks((list) => list.map((turn) => (turn.id === turnId ? { ...turn, ...extra, done } : turn)));
+    };
 
     try {
       const stream = streamSSE(
@@ -505,6 +509,7 @@ export default function NewProjectPage() {
       if ((err as Error).name === 'AbortError' || run !== runRef.current) return;
       if (isPlanLimit(err)) {
         // Drop the turn and keep the text, then go to the Upgrade screen.
+        clearChange(projectId);
         setTweaks((list) => list.filter((turn) => turn.id !== turnId));
         if (!errors) setTweakText(desc);
         goToUpgrade();
@@ -512,7 +517,9 @@ export default function NewProjectPage() {
       }
       const message = err instanceof Error ? err.message : t('create.tweak.failedGeneric');
       setError(message);
-      finish(false, { error: message });
+      // a dropped connection (TypeError) may be a change still building: it stays remembered
+      if (err instanceof TypeError) setTweaks((list) => list.map((turn) => (turn.id === turnId ? { ...turn, done: false, error: message } : turn)));
+      else finish(false, { error: message });
     } finally {
       if (run === runRef.current) {
         stopGeneration();

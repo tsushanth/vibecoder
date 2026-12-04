@@ -2,10 +2,13 @@ package com.kreativekoala.vibecoder.ui.apps
 
 import android.content.Context
 import com.kreativekoala.vibecoder.R
+import com.kreativekoala.vibecoder.data.model.BuildNotes
 import com.kreativekoala.vibecoder.data.model.Project
+import com.kreativekoala.vibecoder.data.model.TweakOutcome
 import com.kreativekoala.vibecoder.data.model.SseEvent
 import com.kreativekoala.vibecoder.data.repository.AuthRepository
 import com.kreativekoala.vibecoder.data.repository.AuthUser
+import com.kreativekoala.vibecoder.data.repository.ChangeNews
 import com.kreativekoala.vibecoder.data.repository.DeployRepository
 import com.kreativekoala.vibecoder.data.repository.ProjectRepository
 import com.kreativekoala.vibecoder.ui.create.FakePrefs
@@ -16,6 +19,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.*
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -44,5 +49,25 @@ class ProjectDetailBusyTest {
         vm.tweakProject("make it blue"); advanceUntilIdle()
         assertEquals("res:${R.string.create_busy_body_free}", vm.uiState.value.errorMessage)
         assertEquals("make it blue", vm.uiState.value.tweakDraft)
+    }
+
+    @Test fun opened_after_being_closed_during_a_change_shows_what_became_of_it_without_the_old_words() = runTest {
+        prefs.getOrPut("unsent_tweaks") { FakePrefs() }.map.putAll(mapOf("p1" to "make it green", "sent:p1" to 5_000L))
+        val notes = BuildNotes(changed = "It is green.")
+        every { projects.followChange("p1", "u1", any()) } returns flowOf(ChangeNews.StillRunning, ChangeNews.Applied(notes))
+        val vm = ProjectDetailViewModel(context, projects, auth, mockk<DeployRepository>(relaxed = true))
+        vm.loadProject("p1"); advanceUntilIdle()
+        assertNull(vm.uiState.value.tweakDraft)
+        assertEquals(TweakOutcome(notes = notes), vm.uiState.value.tweakOutcome)
+        assertEquals(false, vm.uiState.value.isTweaking)
+        assertTrue(prefs.getValue("unsent_tweaks").map.isEmpty())
+    }
+
+    @Test fun words_left_after_a_known_failure_are_still_offered_and_nothing_is_asked() = runTest {
+        prefs.getOrPut("unsent_tweaks") { FakePrefs() }.map["p1"] = "make it green"
+        val vm = ProjectDetailViewModel(context, projects, auth, mockk<DeployRepository>(relaxed = true))
+        vm.loadProject("p1"); advanceUntilIdle()
+        assertEquals("make it green", vm.uiState.value.tweakDraft)
+        verify(exactly = 0) { projects.followChange(any(), any(), any()) }
     }
 }
