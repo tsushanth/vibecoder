@@ -17,6 +17,7 @@
 - NOT verified: a physical device, the Play-signed build, a newer WebView, a signed-in preview inside the full app. One photo (the first picked from the Android photo picker) could not be read by the page; six later picks, including that same file, read fine.
 - Seen, not changed: in these preview views CSS viewport-height units come out as 0, so a page sized only in `vh` collapses.
 - Rollback: internal only, nothing to roll back for users.
+- Later 2026-12-03 19:23 PT: 2.7.7 (83) was removed from the release queue (release-approvals #16) and the internal track changed to this build `inProgress` userFraction 0.99 and 2.7.8 `completed`; production, beta and alpha read back unchanged. The change by hand described above is no longer needed. Play's validation (nothing committed) refuses putting 2.7.7 back on the internal track as `completed`, with or without a staged release.
 
 ## Backend v90 and deploy server v17 2026-12-03: repository, environment and key files are not served or copied (PR #220, main 09d2831)
 - Fly `vibecoder-deploy` v16 -> v17, image deployment-01M8YQHM3HEQA9MDNVY8M9J9GT (deploy-server tree 10b427af); `vibecoder-api` v89 -> v90, image deployment-01M8YQRTVQB0M9R50C25AX46PD (backend tree 5518fdcb). Both trees equal origin/main; 127 API source files and the four changed or related deploy-server files hash-equal on the machines. v17 was released from the commit that #220 squash-merged right after. Quiet moment checked before each. Backend tests 1118/1118, deploy server 36/36. No migration, secret or flag change. #216 and the reference.png block are unchanged.
@@ -31,6 +32,7 @@
 - Contents compared with 2.7.7: #217 (a project's files are previewed on an isolated https origin with no file or content access; the app tells the API so) and #207 (typed change kept and the new version looked for after a dropped connection; `publishedUrl` read from the project page). No new permission. #210 is not included.
 - NOT verified: a physical device, the Play-signed build, a signed-in preview or a real dropped connection against the live server.
 - Rollback: internal only, nothing to roll back for users.
+- Later 2026-12-03: next in line for production after 2.7.6. 2.7.7 was removed from the release queue because this build contains it, and this build is now `completed` on the internal track.
 
 ## Web v42 2026-12-03: builder preview storage and SDK apps (PR #202), built from the v41 source, NOT from main
 - Fly `vibebuild-web` v41 -> v42, image deployment-01M8YPZXF66VZ0K2S3254YZ06Y: `flyctl deploy --remote-only` from tag `web/v42` (`a6ed591`, web tree fd2a4e29) = the v41 source (`0570a06`) plus only the `web/` part of #202. #202 is merged to main as `d997644`.
@@ -81,6 +83,7 @@
 - Contents compared with 2.7.6: #205 only (the app says it can show a question before building, shows the options plus "Something else", and builds the answer; 2 new strings in all 29 locale folders). With the server switch off the app behaves as 2.7.6.
 - NOT verified: any device or emulator run, the Play-signed build, the question screen against a live server.
 - Rollback: internal only, nothing to roll back for users.
+- Later 2026-12-03: removed from the release queue and from the internal track; 2.7.8 (84) contains this build. It never reached production.
 
 ## Backend v85 2026-12-03: "ask, then build" code, switch OFF (PR #205, main 7106d08)
 - Fly `vibecoder-api` v85, image deployment-01M8YHYWXFJ937Y4ZAS9G982WD: `flyctl deploy --remote-only` from a clean detached worktree of origin/main 7106d08. Parity: 130 source, JSON and SQL files outside `test/` hash-compared between the machine and that tree, 0 differing, none missing on either side. Quiet moment checked first (activeBuildCount 0, no `building` row in 30 minutes, none created in 3).
