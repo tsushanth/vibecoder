@@ -2566,6 +2566,10 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
 
         // 4. Record usage for subscription tracking
         const mayAnswerHere = answers.may(req, userId);
+        // The builder may say that nothing needed changing instead of failing. Every client is told: as an answer where it can show
+        // one, otherwise as the message of an uncounted change. NOTHING_TO_CHANGE_ENABLED=false turns it off.
+        const mayChangeNothing = process.env.NOTHING_TO_CHANGE_ENABLED !== 'false';
+        const showsAnswers = process.env.ANSWERS_ENABLED === 'true' && clientCan(req, 'answer');
         const used = await recordUsage(userId, ACTION_TYPES.tweak, id);
         const uncount = async () => {
             if (!used?.usageId) return;
@@ -2609,7 +2613,8 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 tweakDescription: withRuntimeErrors(tweakDescription.trim(), runtimeErrors),
                 stream: true,
                 ...(mayNote(req) && { notes: true }),
-                ...(mayAnswerHere && { answer: true })
+                ...(mayAnswerHere && { answer: true }),
+                ...(mayChangeNothing && { nochange: true })
             }),
             signal: AbortSignal.timeout(600000)
         });
@@ -2642,15 +2647,43 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
             return;
         }
 
+        // A request that changed nothing is given back, up to the day's free answers; beyond that it counts like any change.
+        const giveBackUnchanged = async () => {
+            const free = answers.free(userId);
+            answers.count(userId);
+            if (free) await uncount();
+            return free;
+        };
+        const unchangedEvent = () => {
+            if (tweakOutcome) return;
+            tweakOutcome = 'tweak_unchanged';
+            appEvents.emit('tweak_unchanged', { userId, props: { duration_ms: Date.now() - tweakStartedAt, source: tweakSource, ...fixVia } });
+        };
+        const allowance = (counted) => ({
+            used: counted && limitCheck.used !== undefined ? limitCheck.used + 1 : limitCheck.used,
+            limit: limitCheck.limit,
+            remaining: counted && limitCheck.remaining !== undefined ? limitCheck.remaining - 1 : limitCheck.remaining,
+            unlimited: limitCheck.unlimited
+        });
+
         // Stream SSE from worker to client
         const tweakTrace = {};
         const resultReceived = await proxyWorkerSSE(workerResponse, res, {
             label: 'tweak',
             trace: tweakTrace,
             // A question about the app: answered, nothing changed, and the change it was counted as is given back.
-            onReply: mayAnswerHere ? async (parsed, res) => {
+            onReply: mayAnswerHere || mayChangeNothing ? async (parsed, res) => {
                 const text = cleanReply(parsed.reply);
-                if (!text) { tweakDone('tweak_failed', 'NO_RESULT'); res.write(`data: ${JSON.stringify({ type: 'error', error: 'Could not apply the change. Please try again.' })}\n\n`); return; }
+                const nothingChanged = mayChangeNothing && parsed.nothingChanged === true;
+                if (!text || !(nothingChanged || mayAnswerHere)) { tweakDone('tweak_failed', 'NO_RESULT'); res.write(`data: ${JSON.stringify({ type: 'error', error: 'Could not apply the change. Please try again.' })}\n\n`); return; }
+                if (nothingChanged) {
+                    unchangedEvent();
+                    const free = await giveBackUnchanged();
+                    if (showsAnswers) change.answered(text); // for a client that comes back later, the same answer
+                    // a client that cannot show an answer gets the same words as the message of a change that did not happen
+                    res.write(`data: ${JSON.stringify(showsAnswers ? { type: 'reply', success: true, reply: text, nothingChanged: true, ...allowance(!free) } : { type: 'error', error: text, nothingChanged: true })}\n\n`);
+                    return;
+                }
                 tweakOutcome = 'answer_shown';
                 appEvents.emit('answer_shown', { userId, props: { source: tweakSource, build_kind: 'tweak', duration_ms: Date.now() - tweakStartedAt } });
                 answers.count(userId);
@@ -2659,7 +2692,15 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 res.write(`data: ${JSON.stringify({ type: 'reply', success: true, reply: text, used: limitCheck.used, limit: limitCheck.limit, remaining: limitCheck.remaining, unlimited: limitCheck.unlimited })}\n\n`);
             } : null,
             onResult: async (parsed, res) => {
-                tweakDone('tweak_ready');
+                // the files came back as they were
+                const unchanged = mayChangeNothing && parsed.unchanged === true;
+                let givenBack = false;
+                if (unchanged) {
+                    unchangedEvent();
+                    givenBack = await giveBackUnchanged();
+                } else {
+                    tweakDone('tweak_ready');
+                }
                 // Update the project's bundle in DB
                 const updateData = {
                     bundle: parsed.bundle,
@@ -2723,10 +2764,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                     commitSha: parsed.commitSha,
                     generationTime: parsed.generationTime,
                     tier: limitCheck.tier,
-                    used: limitCheck.used !== undefined ? limitCheck.used + 1 : undefined,
-                    limit: limitCheck.limit,
-                    remaining: limitCheck.remaining !== undefined ? limitCheck.remaining - 1 : undefined,
-                    unlimited: limitCheck.unlimited,
+                    ...allowance(!givenBack),
                     ...(mayNote(req) && normalizeNotes(parsed.notes) && { notes: normalizeNotes(parsed.notes) })
                 };
                 if (result.notes) appEvents.emit('notes_sent', { userId, props: { source: tweakSource, build_kind: 'tweak', unchanged: result.notes.unchanged === true } });

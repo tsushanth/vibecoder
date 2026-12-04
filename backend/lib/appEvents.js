@@ -62,6 +62,8 @@ export const EVENTS = Object.freeze([
     // The maker saw an error their app threw in the preview (POST /api/events/preview-error). A tap on "Fix this" is the change itself:
     // tweak_submitted / tweak_ready / tweak_failed with props.via fix_error. No error text is stored.
     'preview_error_shown',
+    // A change that needed none: the builder said so, or sent the files back as they were. Not a failure, and given back.
+    'tweak_unchanged',
 ]);
 const EVENT_SET = new Set(EVENTS);
 

@@ -66,10 +66,17 @@ export default function PrivacyPage() {
             <h2 className="font-display text-xl font-semibold text-foreground mb-3">4. Data Sharing</h2>
             <p>We do not sell your personal information. We may share data with:</p>
             <ul className="list-disc pl-6 mt-2 space-y-1">
-              <li><strong className="text-foreground">Service providers</strong> — hosting (Fly.io), database and file storage (Supabase), sign-in and push notifications (Google, Firebase), purchase management (RevenueCat), and analytics and attribution partners (Google Firebase Analytics, Meta, TikTok) that help us operate the Service</li>
+              <li><strong className="text-foreground">Service providers</strong> — hosting (Fly.io), database and file storage (Supabase), sign-in and push notifications (Google, Firebase), purchase management (RevenueCat), email delivery for apps made with VibeBuild (Resend), and analytics and attribution partners (Google Firebase Analytics, Meta, TikTok) that help us operate the Service</li>
               <li><strong className="text-foreground">AI providers</strong> — your app prompts and, when you edit an app, its files are sent to AI model providers to build it. Our build server sends builds to models offered through OpenRouter from OpenAI, Moonshot AI and DeepSeek, and can also run builds with Anthropic (Claude); short &quot;plan&quot; and &quot;ideas&quot; requests, which contain only your prompt, go to Anthropic. These providers process the text under their own terms. We try to remove passwords and API keys that you paste into a prompt before it is sent on, but this only catches common formats, so do not put personal information or secrets in prompts</li>
               <li><strong className="text-foreground">Legal requirements</strong> — when required by law, court order, or governmental authority</li>
             </ul>
+          </section>
+
+          <section>
+            <h2 className="font-display text-xl font-semibold text-foreground mb-3">Apps made with VibeBuild</h2>
+            <p>
+              People who make apps with VibeBuild can add sign-in, saved data, file uploads, emails, payments, AI features and connections to other online services to them. If you use such an app and sign in, we store your email address, your sign-in session and what you save or upload in that app, using our database and file storage providers (Supabase and Cloudflare) and servers hosted by Fly.io. We send sign-in links, sign-in codes and the app&apos;s messages to you through our email provider (Resend). We use your IP address to limit abuse. Text you send to an AI feature inside an app goes through OpenRouter to AI model providers. When an app connects to another online service, what the app sends goes to that service. If you pay inside an app, Stripe handles the payment on the app maker&apos;s own account, and we keep a record of the order, which can include your email address. The person who made the app decides what it asks you for. To have your data from an app removed, email support@vibebuild.cc.
+            </p>
           </section>
 
           <section>

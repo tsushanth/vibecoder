@@ -1,5 +1,29 @@
 # Deployed releases (Play)
 
+## The build server key can be changed without failed builds; key changed, 2026-12-04 UTC (PR #253, main 4d4d299)
+- `vibecoder-api` v102 carried the code (deployed with #252 from origin/main 3adec67; image deployment-01M91C71HB4GHNXY2JEA48KAA5). v103 and v104 are settings only on that image: the new `WORKER_SECRET` with `WORKER_SECRET_PREVIOUS` set, then the previous one removed. Later releases keep the setting.
+- Build server: the same code applied to the server's own copy of the worker. Other callers of the key were switched in the same window (RiddleVerse backend, the build canary).
+- Checks: backend 1196/1196, worker 699 tests (some server tests are timing sensitive under a full parallel run, with and without this change). Running files for the change hash-equal to main at v102.
+- Verified live: the new key is accepted and the old one refused on the worker and on the API routes that take it; one build from a throwaway account through the API, and one game build over the RiddleVerse path.
+- Rollback: steps are in the private operations notes. Any API release works with the current setting.
+
+## Interrupted changes are followed up on return, 2026-12-04 UTC (PR #256, main 5eeb1de)
+- `vibecoder-api` v104 -> v105, image deployment-01M91CWVZJ4VJ9J47AW5SF159E, `flyctl deploy --remote-only` from a clean detached worktree of origin/main 5eeb1de; the 241 .js/.mjs files running hash-equal to it. No migration, no new secret, no `building` row before.
+- What: `POST /api/projects/:id/change-status` (owner, own sign-in) says what became of the last change with these words: running, applied (with notes), unchanged, answered, failed or unknown. In memory, one machine, a day.
+- Android (merged, NOT released: no version bump, no Play upload): a change that was running when the app was closed is shown as still applying or with its result and notes, and the old words are dropped; changes under a finished build survive a restart.
+- Website (merged, NOT deployed): the same on an app's page after a reload or a closed tab.
+- Checks: backend 1207/1207, web 266/266 and `tsc`, headless Chrome at desktop and phone width; Android `testDebugUnitTest`, `lintDebug`, `assembleDebug`. Live: the route answers 401 without a sign-in; `/api/status` operational.
+- NOT verified: Android on an emulator or device (no room on the build machine); a real interrupted change against the live service.
+- Rollback: `flyctl releases rollback 104 -a vibecoder-api` (apps that ask get "not found" and fall back to the version history).
+
+## Answers and build notes on the open-stream path; counts for the collaborator behaviour, 2026-12-04 UTC (PR #252, main 3adec67)
+- `vibecoder-api` v101 -> v102, image deployment-01M91C71HB4GHNXY2JEA48KAA5, from a clean detached worktree of origin/main 3adec67; the 239 .js/.mjs files running hash-equal to it. Also carries the API parts of #251 and #253. No migration, no new secret. v103 and v104 are the same image with setting changes made by other work.
+- What: a build on an open stream (the website) can be answered in words and carries the notes; `notes_sent` event; `tweak_submitted.fix_request` (yes or no, never the words); the before/after report `scripts/growth/collaborator-report.sh` (see `docs/analytics.md`).
+- Website screens are merged and NOT deployed (the privacy wording that a website release would publish is not approved yet).
+- Checks: backend 1199/1199, web 259/259, `tsc`, production build, headless Chrome at desktop and phone width in all site languages.
+- Baseline read after the release (outside creators, 2026-11-10 to 2026-12-04 08:00 UTC): first builds followed within a day by a change or a publish 33 of 52; within a week 26 of 38; "fix it" changes 23 of 270 applied changes, in 6 of 54 changed apps; questions, answers and notes 0 (not live before).
+- Rollback: `flyctl releases rollback 101 -a vibecoder-api`.
+
 ## vibe-proxy: sign-in by emailed code, platform half (off); first proxy release since 10-06, 2026-12-04 UTC (PR #254, main 5167eb6)
 - `vibe-proxy` v12 -> v13, image deployment-01M91CM204EKQ9A2E58237WQ1H, `flyctl deploy --remote-only --ha=false` from a clean detached worktree of origin/main 5167eb6 (`platform` tree 1b11f69). The 85 source files running are hash-equal to main. One machine, health check passing. No migration, secret or flag change.
 - Carries #254 (sign-in by emailed code: off unless `AUTH_CODE_ENABLED` is `"true"`, which is not set) and the platform changes of #175 (vibe.verify stays off; migration 010 is not applied). The worker is not wired for codes.
