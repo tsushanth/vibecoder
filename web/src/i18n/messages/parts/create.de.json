@@ -35,6 +35,16 @@
       "tabReady": "App fertig",
       "tabFailed": "Build gestoppt"
     },
+    "notes": {
+      "built": "Was die App macht",
+      "changed": "Was sich geändert hat",
+      "unchanged": "An der App wurde nichts geändert.",
+      "unchecked": "Noch nicht geprüft",
+      "next": "Nächster Schritt"
+    },
+    "answer": {
+      "hint": "Antworte oder beschreibe eine App"
+    },
     "thread": {
       "label": "Build-Verlauf"
     },

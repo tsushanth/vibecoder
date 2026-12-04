@@ -35,6 +35,16 @@
       "tabReady": "アプリ完成",
       "tabFailed": "ビルド停止"
     },
+    "notes": {
+      "built": "できること",
+      "changed": "変更した内容",
+      "unchanged": "アプリは何も変更されていません。",
+      "unchecked": "未確認の点",
+      "next": "次のステップ"
+    },
+    "answer": {
+      "hint": "返信するか、作りたいアプリを説明"
+    },
     "thread": {
       "label": "作成の会話"
     },

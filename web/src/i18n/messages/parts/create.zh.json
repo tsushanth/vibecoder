@@ -35,6 +35,16 @@
       "tabReady": "应用已完成",
       "tabFailed": "构建已停止"
     },
+    "notes": {
+      "built": "功能说明",
+      "changed": "改动内容",
+      "unchanged": "应用没有任何改动。",
+      "unchecked": "尚未检查",
+      "next": "下一步"
+    },
+    "answer": {
+      "hint": "回复，或描述想构建的应用"
+    },
     "thread": {
       "label": "构建对话"
     },

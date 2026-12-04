@@ -156,7 +156,7 @@ test('retry -> build_started (retry kind) and the failure afterwards', async () 
 test('tweak: started then ready / failed, with duration and codes only', async () => {
     worker = (u) => (u.pathname === '/tweak' ? sse({ type: 'result', bundle: 'QUJD', commitSha: 'abc' }) : new Response('{"repoName":"repo-1"}', { status: 200 }));
     await (await call('POST', `/api/projects/${PID}/tweak`, { userId: USER, tweakDescription: SECRET })).text(); await until(() => of('tweak_ready').length);
-    assert.deepEqual(names(), ['tweak_started', 'tweak_submitted', 'tweak_ready']); assert.deepEqual(of('tweak_submitted')[0].props, { source: 'web', via: 'typed' }); assert.equal(of('tweak_started')[0].props.prompt_length_bucket, '40_99'); assert.ok(of('tweak_ready')[0].props.duration_ms >= 0); nothingPrivate();
+    assert.deepEqual(names(), ['tweak_started', 'tweak_submitted', 'tweak_ready']); assert.deepEqual(of('tweak_submitted')[0].props, { source: 'web', via: 'typed', fix_request: false }); assert.equal(of('tweak_started')[0].props.prompt_length_bucket, '40_99'); assert.ok(of('tweak_ready')[0].props.duration_ms >= 0); nothingPrivate();
     events = []; worker = (u) => (u.pathname === '/tweak' ? sse({ type: 'error', error: SECRET }) : new Response('{}', { status: 200 }));
     await (await call('POST', `/api/projects/${PID}/tweak`, { userId: USER, tweakDescription: SECRET })).text(); await until(() => of('tweak_failed').length);
     assert.deepEqual(names(), ['tweak_started', 'tweak_submitted', 'tweak_failed']); assert.equal(of('tweak_failed')[0].props.error_code, 'WORKER_ERROR'); nothingPrivate();

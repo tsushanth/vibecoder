@@ -35,6 +35,16 @@
       "tabReady": "앱 준비 완료",
       "tabFailed": "빌드 중단됨"
     },
+    "notes": {
+      "built": "앱 기능",
+      "changed": "변경된 내용",
+      "unchanged": "앱에서 변경된 것이 없습니다.",
+      "unchecked": "아직 확인하지 않은 것",
+      "next": "다음 단계"
+    },
+    "answer": {
+      "hint": "답장하거나 만들 앱을 설명하세요"
+    },
     "thread": {
       "label": "빌드 대화"
     },

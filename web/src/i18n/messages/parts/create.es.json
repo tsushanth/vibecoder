@@ -35,6 +35,16 @@
       "tabReady": "App lista",
       "tabFailed": "Compilación detenida"
     },
+    "notes": {
+      "built": "Qué hace",
+      "changed": "Qué cambió",
+      "unchanged": "No se cambió nada en la app.",
+      "unchecked": "Aún sin comprobar",
+      "next": "Siguiente paso"
+    },
+    "answer": {
+      "hint": "Responde o describe una app para crear"
+    },
     "thread": {
       "label": "Conversación de creación"
     },

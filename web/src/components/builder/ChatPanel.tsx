@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { useProjectStore } from '@/stores/projectStore';
 import { useGenerationStore } from '@/stores/generationStore';
+import { BuildNotesView } from '@/components/builder/BuildNotesView';
 
 interface ChatPanelProps {
   onTweak: (description: string) => void;
@@ -100,7 +101,15 @@ export function ChatPanel({ onTweak, disabled }: ChatPanelProps) {
             return null;
           }
 
-          if (msg.role === 'assistant' && msg.content.startsWith('Error:')) {
+          if (msg.notes) {
+            return (
+              <div key={msg.id} className="max-w-[85%]">
+                <BuildNotesView notes={msg.notes} isChange />
+              </div>
+            );
+          }
+
+          if (msg.role === 'assistant' && (msg.kind === 'error' || (!msg.kind && msg.content.startsWith('Error:')))) {
             return (
               <p key={msg.id} className="max-w-[85%] text-sm text-danger">
                 {msg.content}
@@ -110,7 +119,7 @@ export function ChatPanel({ onTweak, disabled }: ChatPanelProps) {
 
           if (msg.role === 'assistant') {
             return (
-              <p key={msg.id} className="max-w-[85%] text-sm text-foreground">
+              <p key={msg.id} dir="auto" className="max-w-[85%] whitespace-pre-wrap break-words text-sm text-foreground">
                 {msg.content}
               </p>
             );

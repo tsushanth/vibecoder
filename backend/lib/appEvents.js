@@ -56,6 +56,9 @@ export const EVENTS = Object.freeze([
     'question_abandoned',
     // A greeting or a question was answered in words (lib/collabFlow.js): nothing was built or changed, and nothing was counted.
     'answer_shown',
+    // A finished build or change went out with the builder's notes (what it did, what was not checked, a next step) to a client
+    // that can show them. props.unchanged: a change that left every file as it was. The words are never stored.
+    'notes_sent',
     // The maker saw an error their app threw in the preview (POST /api/events/preview-error). A tap on "Fix this" is the change itself:
     // tweak_submitted / tweak_ready / tweak_failed with props.via fix_error. No error text is stored.
     'preview_error_shown',
@@ -130,6 +133,8 @@ const PROP_VALIDATORS = Object.freeze({
     slot: intIn(0, 9), // which of the suggested tweaks (0 to 2 today)
     option_count: intIn(2, 4),
     option_index: intIn(0, 3),
+    unchanged: bool,
+    fix_request: bool, // the change asked for read as a repair (lib/fixRequest.js); only this yes or no is kept
     app_version: (v) => (typeof v === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v) ? v : undefined),
     lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2}|zh-(?:TW|HK))$/.test(v) ? v : undefined), // the UI language the person saw, two letters
 });

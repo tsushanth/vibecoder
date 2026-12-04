@@ -119,7 +119,7 @@ const answerBack = (body, reply) => post(new URL(body.callbackUrl).pathname, { s
 const counted = (userId) => usage.filter((u) => u.user_id === userId).length;
 
 test('answers: asked for only with the switch on and a client that can show one', async () => {
-    for (const [flag, client, extra, wanted] of [[undefined, ANSWERABLE, {}, false], ['true', ANDROID_OLD, {}, false], ['true', ANDROID_NEW, {}, false], ['true', CAPABLE, {}, false], ['true', ANSWERABLE, { stream: true }, false], ['true', ANSWERABLE, {}, true]]) {
+    for (const [flag, client, extra, wanted] of [[undefined, ANSWERABLE, {}, false], ['true', ANDROID_OLD, {}, false], ['true', ANDROID_NEW, {}, false], ['true', CAPABLE, {}, false], ['true', ANSWERABLE, { stream: true }, true], ['true', ANSWERABLE, {}, true]]) {
         if (flag === undefined) delete process.env.ANSWERS_ENABLED; else process.env.ANSWERS_ENABLED = flag;
         const g = await generate(newUser(), client, 'hi, what can you do?', extra);
         assert.equal(g.body.answer === true, wanted, JSON.stringify([flag, client.caps, extra]));
@@ -174,6 +174,54 @@ test('answers on a change: a question changes nothing and is given back; a chang
     assert.equal(tweaks(), 1); assert.equal(rows.get(g.projectId).bundle, 'AFTER');
     const old = await tweakWith({ type: 'reply', reply: 'x' }, {});
     assert.equal(asked.answer, undefined); assert.doesNotMatch(old, /"type":"reply"/);
+});
+
+test('the website builds on an open stream: it gets the answer there, nothing is counted and no project is left', async () => {
+    process.env.ANSWERS_ENABLED = 'true';
+    const userId = newUser();
+    worker = () => new Response(`data: ${JSON.stringify({ type: 'reply', reply: 'I make web apps. http://x.test' })}\n\n`, { status: 200 });
+    const g = await generate(userId, { headers: {}, caps: { capabilities: ['answer'] } }, 'hi, what can you do?', { stream: true });
+    assert.equal(g.body.answer, true); assert.equal(g.body.stream, true); assert.ok(!('callbackUrl' in g.body));
+    assert.deepEqual(g.lines.at(-1), { type: 'reply', success: true, reply: 'I make web apps.' });
+    assert.equal(counted(userId), 0); assert.ok(!rows.has(g.projectId));
+    await until(() => named('answer_shown').length === 1);
+    assert.equal(named('answer_shown')[0].props.build_kind, 'new');
+});
+
+test('an open stream with an empty reply ends in an error, not silence', async () => {
+    process.env.ANSWERS_ENABLED = 'true';
+    worker = () => new Response(`data: ${JSON.stringify({ type: 'reply', reply: '   ' })}\n\n`, { status: 200 });
+    const g = await generate(newUser(), { headers: {}, caps: { capabilities: ['answer'] } }, 'hi there', { stream: true });
+    assert.equal(g.lines.at(-1).type, 'error');
+    assert.equal(rows.get(g.projectId).status, 'failed');
+});
+
+test('the website gets the notes with a build on an open stream, and only if it asked', async () => {
+    process.env.BUILD_NOTES_ENABLED = 'true';
+    worker = () => new Response(`data: ${JSON.stringify({ type: 'result', success: true, bundle: 'UEs', notes: NOTES })}\n\n`, { status: 200 });
+    const told = await generate(newUser(), { headers: {}, caps: { capabilities: ['notes'] } }, 'a salon page', { stream: true });
+    const result = told.lines.find((e) => e.type === 'result');
+    assert.deepEqual(result.notes, { changed: 'A booking form saved on this device.', unchecked: NOTES.unchecked, next: NOTES.next });
+    await until(() => named('notes_sent').length === 1);
+    assert.deepEqual([named('notes_sent')[0].props.build_kind, named('notes_sent')[0].props.unchanged], ['new', false]);
+    const quietOne = await generate(newUser(), { headers: {}, caps: {} }, 'a salon page', { stream: true });
+    assert.ok(!('notes' in quietOne.lines.find((e) => e.type === 'result')));
+    await settle(); assert.equal(named('notes_sent').length, 1);
+});
+
+test('measurement: notes are counted without their words, and a change records only whether it read as a repair', async () => {
+    process.env.BUILD_NOTES_ENABLED = 'true';
+    const userId = newUser();
+    const g = await generate(userId, CAPABLE, 'a salon page');
+    await done(g.body, { notes: NOTES }); await settle();
+    await until(() => named('notes_sent').length === 1);
+    Object.assign(rows.get(g.projectId), { github_repo: 'app-y', bundle: 'BEFORE' });
+    tweakWorker = () => new Response(`data: ${JSON.stringify({ type: 'result', success: true, bundle: 'AFTER', notes: { ...NOTES, unchanged: true } })}\n\n`, { status: 200 });
+    await (await post(`/api/projects/${g.projectId}/tweak`, { userId, tweakDescription: 'the save button does not work', capabilities: ['notes'] })).text();
+    await until(() => named('notes_sent').length === 2);
+    assert.deepEqual([named('notes_sent')[1].props.build_kind, named('notes_sent')[1].props.unchanged], ['tweak', true]);
+    assert.equal(named('tweak_submitted')[0].props.fix_request, true);
+    assert.doesNotMatch(JSON.stringify(events), /save button|booking form/);
 });
 
 test('plan: the outline a person was shown goes to the builder with their words, only theirs, only with the switch on', async (t) => {

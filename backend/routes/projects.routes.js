@@ -52,6 +52,7 @@ import { isCommitSha } from '../lib/commitId.js';
 import { needsHostedPreview, hostedPreviewUrl, legacyPreviewAddress } from '../lib/hostedPreview.js';
 import { withoutHiddenFiles } from '../lib/hiddenFiles.js';
 import { mayHoldReferencePicture, withoutReferencePicture } from '../lib/referencePicture.js';
+import { isFixRequest } from '../lib/fixRequest.js';
 import { NOTES_TTL_MS, clientCan, mayNote, normalizeNotes, createTtlStore, createAnswerLedger, cleanReply, createPlanMemory, planEnabled, withPlan, PLAN_SYSTEM } from '../lib/collabFlow.js';
 import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion } from '../lib/askFlow.js';
 import { createTweakGuard } from '../lib/tweakGuard.js';
@@ -884,7 +885,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             // a question is kept on the project row, so without one the build is not asked to ask
             ...(askThisBuild && placeholderProjectId && { ask: true }),
             ...(mayNote(req) && { notes: true }),
-            ...(!clientWantsStream && placeholderProjectId && answers.may(req, userId) && { answer: true }),
+            ...(placeholderProjectId && answers.may(req, userId) && { answer: true }),
             ...(!clientWantsStream && { callbackUrl, callbackSecret: WORKER_SECRET })
         };
         if (referenceImage && typeof referenceImage === 'string') {
@@ -971,6 +972,13 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         const resultReceived = await proxyWorkerSSE(workerResponse, res, {
             label: 'generate',
             trace,
+            // A greeting or a question: answered in words on the open stream. Nothing is built or counted, and the placeholder goes.
+            onReply: workerBody.answer ? async (parsed, res) => {
+                const kept = await recordReply(placeholderProjectId, parsed.reply, { userId, source: channelFromRequest(req) });
+                if (!kept) await markProjectFailed(supabase, placeholderProjectId, FAIL_CLASS.NO_RESULT, { phase: 'reply', path: 'generate_stream' }).catch(() => {});
+                const event = kept ? { type: 'reply', success: true, reply: cleanReply(parsed.reply) } : { type: 'error', error: 'Server error. Please try again.' };
+                try { res.write(`data: ${JSON.stringify(event)}\n\n`); } catch {}
+            } : null,
             onQuestion: async (parsed, res) => {
                 const saved = await recordQuestion(placeholderProjectId, parsed.question, { userId, source: channelFromRequest(req) });
                 if (userId && !heldDaily) recordUsage(userId, ACTION_TYPES.generation).catch(() => {});
@@ -982,6 +990,8 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                 try { res.write(`data: ${JSON.stringify({ type: 'question', projectId: placeholderProjectId, question: publicQuestion(saved.state) })}\n\n`); } catch {}
             },
             onResult: async (parsed, res) => {
+                const told = mayNote(req) ? normalizeNotes(parsed.notes) : null; // what it does, what nobody checked, a next step
+                if (told) buildEvents.notesSent(placeholderProjectId, { userId, source: sourceFromRequest(req), unchanged: told.unchanged });
                 buildEvents.buildReady(placeholderProjectId, { userId, source: sourceFromRequest(req) });
 
                 const generationId = `gen-${Date.now()}-${crypto.randomUUID().split('-')[0]}`;
@@ -999,7 +1009,8 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                     bundleSize: parsed.bundleSize,
                     files: parsed.files,
                     generationTime: parsed.generationTime,
-                    quality: parsed.quality
+                    quality: parsed.quality,
+                    ...(told && { notes: told })
                 })}\n\n`);
 
                 // All backend work runs in background after client gets bundle
@@ -1539,6 +1550,7 @@ router.post('/:id/build-complete', async (req, res) => {
                 return res.status(500).json({ error: 'Could not save the build' });
             }
             console.log(`[build-complete] Project ${id} ready`);
+            if (told) buildEvents.notesSent(id, { userId: typeof userId === 'string' ? userId : undefined, unchanged: told.unchanged });
             buildEvents.buildReady(id, { userId: typeof userId === 'string' ? userId : undefined });
 
             // Auto-deploy preview + capture thumbnail
@@ -2563,7 +2575,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         appEvents.emit('tweak_started', { userId, props: { source: tweakSource, prompt_length_bucket: promptLengthBucket(tweakDescription.length) } });
         // The same moment, with where it came from (the app sends via: suggestion for a tweak picked from the next-step card, typed otherwise).
         const fixVia = runtimeErrors.length ? { via: 'fix_error' } : {}; // carried to the result, so fixes can be counted apart
-        appEvents.emit('tweak_submitted', { userId, props: { source: tweakSource, via: req.body?.via === 'suggestion' ? 'suggestion' : 'typed', ...fixVia } });
+        appEvents.emit('tweak_submitted', { userId, props: { source: tweakSource, via: req.body?.via === 'suggestion' ? 'suggestion' : 'typed', ...fixVia, fix_request: runtimeErrors.length > 0 || isFixRequest(tweakDescription) } });
         const tweakDone = (event, code, status) => {
             if (tweakOutcome) return;
             tweakOutcome = event;
@@ -2708,6 +2720,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                     unlimited: limitCheck.unlimited,
                     ...(mayNote(req) && normalizeNotes(parsed.notes) && { notes: normalizeNotes(parsed.notes) })
                 };
+                if (result.notes) appEvents.emit('notes_sent', { userId, props: { source: tweakSource, build_kind: 'tweak', unchanged: result.notes.unchanged === true } });
                 if (clientLeft) console.log(`[tweak] Client left before the result for project ${id}; kept for a repeat of the same change`);
                 run.finish(result, !clientLeft);
                 res.write(`data: ${JSON.stringify(result)}\n\n`);
