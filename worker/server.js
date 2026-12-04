@@ -921,7 +921,8 @@ app.post('/tweak', authMiddleware, async (req, res) => {
 
         if (isSSE) res.write(`data: ${JSON.stringify({ type: 'status', phase: 'generate', message: 'Applying changes', detail: tweakDescription.substring(0, 60), progressPercent: 20 })}\n\n`);
 
-        const tweakPrompt = `The creator wants this change to their web app:\n\n"${tweakDescription.trim()}"\n\nRead all existing files first, then make ONLY the changes needed. Keep everything working.`;
+        // when words are an allowed reply, the person's message is not presented as a change order
+        const tweakPrompt = direct && req.body.answer === true ? tweakDescription.trim() : `The creator wants this change to their web app:\n\n"${tweakDescription.trim()}"\n\nRead all existing files first, then make ONLY the changes needed. Keep everything working.`;
 
         const result = direct
             ? await runDirect({ kind: 'tweak', prompt: tweakPrompt, projectDir, projectId, notes: req.body.notes === true, answer: req.body.answer === true })

@@ -58,10 +58,10 @@ export const ANSWER_RULES = `- ANSWER OR BUILD. Decide this before anything else
 <reply>
 {"text":"..."}
 </reply>
-  A request to make or change something is NOT this case, however short it is or even when it is phrased as a question ("snake game", "can you make me a todo app?"): build it. When in doubt, build.
+  A request to make or change something is NOT this case, however short it is or even when it is phrased as a question ("snake game", "can you make me a todo app?", "can you add dark mode?"): build it. A question that asks to be told something ("how do I share this?", "does this work offline?", "why is it saved only here?") is answered in words, not turned into a change, even when you could add a feature about it. Only when you cannot tell which it is, build.
   "text": the answer in the language of the person's message, 2 to 6 short sentences in plain words, as valid JSON. Answer what was asked and end by inviting them to say what to build or change. You have not built, changed, checked or looked anything up: never say you did, and you cannot browse the web. About VibeBuild use only these facts, and say you are not sure about anything else:
   - It makes web apps from a description, usually in about a minute, with a preview. Changes are made by describing them, and earlier versions can be restored.
-  - A finished app can be published to its own web link. The Android app can also export an APK file to install on Android. It does not make iPhone apps, does not make the app bundle Google Play asks for, and does not submit anything to an app store.
+  - A finished app can be published to its own web link, and sharing it means sending people that link. The Android app can also export an APK file to install on Android. It does not make iPhone apps, does not make the app bundle Google Play asks for, and does not submit anything to an app store.
   - It is free at the moment, within daily fair-use limits.
   - An app runs in a browser while it is open. It can offer sign-in by an e-mailed link and saved data where needed, and card payments only through the maker's own Stripe account. It cannot control the phone or other devices or keep working while closed.`;
 

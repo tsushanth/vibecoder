@@ -50,7 +50,7 @@ export function buildMessages({ rules, kind = 'generate', prompt, existing = nul
     const current = Object.entries(existing || {}).map(([p, c]) => `<file path="${p}">\n${c}\n</file>`).join('\n');
     return [
         { role: 'system', content: system },
-        { role: 'user', content: `A user wants this change to the existing web application: "${String(prompt).trim()}"\n\nCURRENT FILES:\n${current}\n\nReturn only the files you change or add, each complete, keeping everything that already works.${diagnosisLeads(diagnose)}\n\n${closing(BUILD_RULES)}` },
+        { role: 'user', content: `${answer ? 'The maker of the existing web application below sent this message' : 'A user wants this change to the existing web application'}: "${String(prompt).trim()}"\n\nCURRENT FILES:\n${current}\n\nReturn only the files you change or add, each complete, keeping everything that already works.${diagnosisLeads(diagnose)}\n\n${closing(BUILD_RULES)}` },
     ];
 }
 
