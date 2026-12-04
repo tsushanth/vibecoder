@@ -14,14 +14,14 @@ export const SCREEN_RULES = `- NO BROKEN VALUES ON SCREEN. Read every setting, f
 /** Added when the API asks for notes (body.notes === true): what changed, what nobody checked, and a next step. */
 export const NOTES_RULES = `- AFTER THE LAST FILE add one <notes> block (the one exception to "no text outside the <file> blocks"):
 <notes>
-{"changed":"...","unchecked":"...","next":"..."}
+{"language":"...","changed":"...","unchecked":"...","next":"..."}
 </notes>
-  Write all three in the language of the person's own request (not the language of these instructions), in plain words for someone who does not program, one or two short sentences each, as valid JSON.
+  "language": the name of the language the person's own request (the quoted words) is written in. Write the other three in that language and no other (an English request gets English), in plain words for someone who does not program, one or two short sentences each, as valid JSON.
   "changed": what the app you built does, or for an edit what you changed (and, for a problem report, what was wrong). Only what is really in the files you return. If something asked for is left out, works differently or stays on this device only, say that here.
   "unchecked": what has NOT been checked. Nobody has tried this app by hand, including you: after your reply an automatic run only loads it and presses its controls looking for errors. Begin by saying it has not been tried, then name the one or two things the person should try themselves. Never write that anything was tested, tried, verified or confirmed to work.
   "next": one sensible next step the person can ask you for, that can be built under these rules.`;
 
-export const NOTES_AGAIN = ' After the files, add the <notes> block again, describing the corrected project.';
+export const NOTES_AGAIN = ' After the files, add the <notes> block again. Describe the project against what the person had before this request (nothing, for a new app): they never saw your earlier draft, so do not mention these checks or what you repaired because of them.';
 
 const NOTE_KEYS = ['changed', 'unchecked', 'next'];
 const NOTE_MAX = 400;
@@ -73,3 +73,14 @@ export function parseReply(text) {
     const raw = jsonBlock(text, 'reply');
     return cleanText(raw?.text, REPLY_MAX) || null;
 }
+
+/** Added to changes when DIAGNOSE_EDITS_ENABLED is "true": a problem report is diagnosed before anything is changed. */
+export const DIAGNOSE_RULES = `- WHEN THE PERSON REPORTS A PROBLEM ("fix it", "it doesn't work", something broken, missing or wrong), diagnose before you change anything: follow each control and screen in the current files to the code that handles it, compare the names values are saved and read under, and find the actual cause. Fix causes only: no redesign, no new features, no change you cannot tie to a defect or to what the person described. If you are asked for notes, "changed" says what was wrong and what you changed to fix it; if you found no defect, say that plainly and never present a cosmetic change as a fix.`;
+
+/** With a client that can show a reply: a vague complaint with no findable cause gets a question back, not an invented fix. */
+export const DIAGNOSE_ASK_RULE = `  If the report does not say what happens and you find no cause in the code, change nothing: reply with only a <reply> block (as described above) saying what you looked at and asking what they pressed and what they saw.`;
+
+/** What an automatic run of the app as it is found, as leads for the change. */
+export const diagnosisLeads = (problems) => (problems?.length
+    ? `\n\nBefore this change, an automatic run of the app as it is (loading it and pressing its controls) found:\n- ${problems.slice(0, 3).join('\n- ')}\nIf the person reports a problem, start from these.`
+    : '');

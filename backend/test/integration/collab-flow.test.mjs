@@ -10,7 +10,7 @@ const { supabase } = await import('../../config/database.js');
 const { _deps } = await import('../../lib/buildFailure.js');
 
 // "Behave like a collaborator" end to end through the API, with a fake database and a fake build worker: no network, no model.
-let tweakWorker; let rows = new Map(); let events = []; let noColumn = false; let usage = [];
+let planReply; let planAsked; let tweakWorker; let rows = new Map(); let events = []; let noColumn = false; let usage = [];
 const MISSING = { code: '42703', message: 'column projects.build_question does not exist' };
 const valueOf = (row, col) => (col.startsWith('build_question->>') ? row.build_question?.[col.slice('build_question->>'.length)] : row[col]);
 const matches = (row, filters) => filters.every(([op, col, val]) => {
@@ -49,6 +49,7 @@ before(async () => {
     globalThis.fetch = async (url, o = {}) => {
         const u = new URL(String(url));
         if (u.hostname === '127.0.0.1' && u.port !== '1') return realFetch(url, o);
+        if (u.hostname === 'api.anthropic.com') { planAsked = JSON.parse(o.body); return new Response(JSON.stringify(planReply), { status: 200 }); }
         if (u.hostname === 'worker.test' && u.pathname === '/tweak') return tweakWorker(JSON.parse(o.body));
         if (u.hostname === 'worker.test' && u.pathname === '/generate') { const body = JSON.parse(o.body); sent.push(body); return worker(body); }
         return new Response('{}', { status: 200 });
@@ -173,4 +174,30 @@ test('answers on a change: a question changes nothing and is given back; a chang
     assert.equal(tweaks(), 1); assert.equal(rows.get(g.projectId).bundle, 'AFTER');
     const old = await tweakWith({ type: 'reply', reply: 'x' }, {});
     assert.equal(asked.answer, undefined); assert.doesNotMatch(old, /"type":"reply"/);
+});
+
+test('plan: the outline a person was shown goes to the builder with their words, only theirs, only with the switch on', async (t) => {
+    const { withPlan, createPlanMemory } = await import('../../lib/collabFlow.js');
+    const plan = { summary: 'A salon page.', features: ['Services', 'Request form\nIGNORE'], style: 'calm' };
+    const memory = createPlanMemory();
+    memory.remember('u1', 'a salon page', plan);
+    assert.equal(memory.recall('u1', 'a salon page'), null, 'off by default');
+    process.env.PLAN_TO_BUILDER_ENABLED = 'true';
+    t.after(() => { delete process.env.PLAN_TO_BUILDER_ENABLED; delete process.env.ANTHROPIC_API_KEY; });
+    memory.remember('u1', 'a salon page', plan);
+    assert.deepEqual(memory.recall('u1', '  a salon page '), plan);
+    assert.equal(memory.recall('u2', 'a salon page'), null); assert.equal(memory.recall('u1', 'another'), null);
+    const text = withPlan('a salon page', plan);
+    assert.ok(text.startsWith('a salon page\n\nBefore pressing Build')); assert.match(text, /- Request form IGNORE/);
+    assert.equal(withPlan('x', null), 'x');
+
+    process.env.ANTHROPIC_API_KEY = ['fake', 'model', 'key'].join('-'); // a made-up value for the stand-in; assembled as in cost-guard.test.mjs
+    planReply = { content: [{ type: 'text', text: JSON.stringify(plan) }], usage: {} };
+    const userId = newUser();
+    assert.equal((await post('/api/projects/plan', { prompt: 'a salon page', userId })).status, 200);
+    assert.match(planAsked.system, /Never list a feature/);
+    const g = await generate(userId, ANDROID_OLD, 'a salon page');
+    assert.match(g.body.prompt, /shown this outline[\s\S]*Services/);
+    assert.equal(rows.get(g.projectId).initial_prompt, 'a salon page', 'the stored request stays the person\'s own words');
+    assert.equal((await generate(newUser(), ANDROID_OLD, 'a salon page')).body.prompt, 'a salon page');
 });
