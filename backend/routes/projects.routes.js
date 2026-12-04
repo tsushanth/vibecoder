@@ -22,7 +22,7 @@ import { checkUsageLimit, recordUsage, ACTION_TYPES } from '../services/subscrip
 import { allFreeEnabled, whenAllFree } from '../lib/allFree.js';
 import { fairUseBody, reportIfDailyBuildsHigh, reserveGeneration } from '../services/fairUse.js';
 import { sendPushToUser, sendAPNsPush } from '../services/pushService.js';
-import { withHttpsThumbnail } from '../lib/thumbnailService.js';
+import { screenshotHeaders, storedScreenshotUrl, withHttpsThumbnail } from '../lib/thumbnailService.js';
 import { filterBrowseProjects } from '../services/browseFilter.js';
 import { reportFailure } from '../lib/failureReporter.js';
 import { markProjectFailed, FAIL_CLASS, _deps as failureDeps } from '../lib/buildFailure.js';
@@ -1047,7 +1047,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
 
                                     // Thumbnail capture in background
                                     const screenshotServiceUrl = process.env.SCREENSHOT_SERVICE_URL || 'http://178.156.231.255:3465';
-                                    fetch(`${screenshotServiceUrl}/screenshot?url=${encodeURIComponent(previewUrl)}&width=390&height=844`)
+                                    fetch(`${screenshotServiceUrl}/screenshot?url=${encodeURIComponent(previewUrl)}&width=390&height=844`, { headers: screenshotHeaders(), redirect: 'error' })
                                         .then(async (sr) => {
                                             if (sr.ok) {
                                                 const imgBuffer = await sr.arrayBuffer();
@@ -1060,7 +1060,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                                                     await supabase.from('projects').update({ thumbnail_url: publicUrl }).eq('id', finalProjectId);
                                                     console.log(`[generate] Thumbnail captured: ${publicUrl}`);
                                                 } else {
-                                                    const thumbnailUrl = `${screenshotServiceUrl}/screenshot?url=${encodeURIComponent(previewUrl)}&width=390&height=844`;
+                                                    const thumbnailUrl = storedScreenshotUrl(previewUrl);
                                                     await supabase.from('projects').update({ thumbnail_url: thumbnailUrl }).eq('id', finalProjectId);
                                                 }
                                             }
@@ -1560,7 +1560,7 @@ router.post('/:id/build-complete', async (req, res) => {
                     await registerDeployedApp(req.app.locals.proxyAdmin, previewSubdomain, undefined, { projectId: id, bundle }); // lets the preview use vibe.api / vibe.ai
                     // Capture thumbnail in background
                     const screenshotServiceUrl = process.env.SCREENSHOT_SERVICE_URL || 'http://178.156.231.255:3465';
-                    fetch(`${screenshotServiceUrl}/screenshot?url=${encodeURIComponent(previewUrl)}&width=390&height=844`)
+                    fetch(`${screenshotServiceUrl}/screenshot?url=${encodeURIComponent(previewUrl)}&width=390&height=844`, { headers: screenshotHeaders(), redirect: 'error' })
                         .then(async (sr) => {
                             if (!sr.ok) return;
                             const imgBuffer = await sr.arrayBuffer();
@@ -1573,7 +1573,7 @@ router.post('/:id/build-complete', async (req, res) => {
                                 await supabase.from('projects').update({ thumbnail_url: publicUrl }).eq('id', id);
                                 console.log(`[build-complete] Thumbnail captured: ${publicUrl}`);
                             } else {
-                                const thumbnailUrl = `${screenshotServiceUrl}/screenshot?url=${encodeURIComponent(previewUrl)}&width=390&height=844`;
+                                const thumbnailUrl = storedScreenshotUrl(previewUrl);
                                 await supabase.from('projects').update({ thumbnail_url: thumbnailUrl }).eq('id', id);
                             }
                         })

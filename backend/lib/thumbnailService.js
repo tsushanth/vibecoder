@@ -13,6 +13,19 @@ const LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
 const HOSTNAME = /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/;
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
+/** What the screenshot service asks of its callers. Nothing is added while SCREENSHOT_KEY is unset. */
+export function screenshotHeaders(key = process.env.SCREENSHOT_KEY) {
+    return key ? { 'x-screenshot-key': key } : {};
+}
+
+/**
+ * What a project row stores when its picture could not be uploaded: a marker naming the app to render, in the form rows already
+ * hold. Clients get this API's thumbnail route instead of it (withHttpsThumbnail), so it does not follow the configured service address.
+ */
+export function storedScreenshotUrl(appUrl) {
+    return `http://178.156.231.255:3465/screenshot?url=${encodeURIComponent(appUrl)}&width=390&height=844`;
+}
+
 /** The app label (the part before the base domain) of an https app URL, or null when the URL is not exactly https://<label>.<baseDomain>. */
 export function appLabel(rawUrl, baseDomain) {
     if (typeof rawUrl !== 'string' || rawUrl.length === 0 || rawUrl.length > 2000) return null;
@@ -145,7 +158,7 @@ export function createThumbnailService({
         const url = `${origin}/screenshot?url=${encodeURIComponent(target)}&width=390&height=844`;
         let res;
         try {
-            res = await fetchImpl(url, { redirect: 'error', cache: 'no-store', headers: { accept: 'image/*' }, signal: AbortSignal.timeout(upstreamTimeoutMs) });
+            res = await fetchImpl(url, { redirect: 'error', cache: 'no-store', headers: { accept: 'image/*', ...screenshotHeaders() }, signal: AbortSignal.timeout(upstreamTimeoutMs) });
         } catch (e) { e.serviceDown = true; throw e; } // could not get an answer at all: the service, not the app, is the problem
         if (!res.ok) throw new Error(`upstream ${res.status}`);
         const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { appLabel, thumbnailLabel, withHttpsThumbnail, isScreenshotThumbnail, neutralPlaceholderPng, createThumbnailService } from '../../lib/thumbnailService.js';
+import { appLabel, thumbnailLabel, withHttpsThumbnail, isScreenshotThumbnail, neutralPlaceholderPng, createThumbnailService, screenshotHeaders, storedScreenshotUrl } from '../../lib/thumbnailService.js';
 
 const B = 'vibebuild.cc';
 const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200, 1)]);
@@ -63,6 +63,26 @@ test('get: renders once, then serves from cache; asks the service for the valida
     assert.equal(b.state, 'hit'); assert.equal(calls.length, 1);
     assert.equal(calls[0].u, `http://svc.test:3465/screenshot?url=${encodeURIComponent('https://prev-a1.vibebuild.cc')}&width=390&height=844`);
     assert.equal(calls[0].o.redirect, 'error');
+});
+
+test('the service key goes in a header, only when one is set, and never into the stored address', async () => {
+    assert.deepEqual(screenshotHeaders(''), {});
+    assert.deepEqual(screenshotHeaders('k1'), { 'x-screenshot-key': 'k1' });
+    const before = process.env.SCREENSHOT_KEY;
+    process.env.SCREENSHOT_KEY = 'k2';
+    try {
+        const calls = [];
+        const svc = createThumbnailService({ serviceUrl: 'https://svc.test', fetchImpl: async (u, o) => { calls.push({ u, o }); return img(); } });
+        await svc.get('prev-a1');
+        assert.equal(calls[0].o.headers['x-screenshot-key'], 'k2');
+        assert.ok(!calls[0].u.includes('k2'));
+    } finally {
+        if (before === undefined) delete process.env.SCREENSHOT_KEY; else process.env.SCREENSHOT_KEY = before;
+    }
+    // whatever address the service is reached at, a stored row keeps the form that clients are given the API route for
+    const stored = storedScreenshotUrl('https://prev-a1.vibebuild.cc');
+    assert.equal(isScreenshotThumbnail(stored), true);
+    assert.equal(thumbnailLabel({ thumbnail_url: stored }, B), 'prev-a1');
 });
 
 test('get: refuses labels that are not a single DNS label, without calling the service', async () => {
