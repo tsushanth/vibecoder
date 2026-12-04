@@ -1,0 +1,24 @@
+{
+  "limits": {
+    "hit": {
+      "dailyBuilds": "You have used all {limit} builds for today. Your builds come back at {time}.",
+      "dailyBuildsNoTime": "You have used all {limit} builds for today. Your builds come back tomorrow.",
+      "projectTweaks": "You have used all {limit} tweaks on this project. Start a new project to keep building.",
+      "dailyAction": "You have reached the daily limit for this action. It resets at {time}.",
+      "dailyActionNoTime": "You have reached the daily limit for this action. It resets tomorrow.",
+      "hourly": "You are going a little fast: this action is limited each hour. You can try again at {time}.",
+      "hourlyNoTime": "You are going a little fast: this action is limited each hour. You can try again in under an hour.",
+      "network": "There have been too many requests from your network. You can try again at {time}.",
+      "networkNoTime": "There have been too many requests from your network. You can try again in a while.",
+      "capacity": "We have reached the overall build capacity for today. It resets at {time}.",
+      "capacityNoTime": "We have reached the overall build capacity for today. It resets tomorrow."
+    },
+    "meter": {
+      "builds": "{left} of {limit} builds left today",
+      "buildsNone": "No builds left today. They come back at {time}.",
+      "resets": "Resets at {time}.",
+      "tweaks": "{left} of {limit} tweaks left on this project",
+      "tweaksNone": "All {limit} tweaks on this project are used. Start a new project to keep building."
+    }
+  }
+}

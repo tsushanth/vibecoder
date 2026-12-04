@@ -14,6 +14,7 @@ import { useProjectStore } from '@/stores/projectStore';
 import { useGenerationStore } from '@/stores/generationStore';
 import { api, ApiError } from '@/lib/api';
 import { streamSSE } from '@/lib/sse';
+import { limitMessageFromError } from '@/lib/limits';
 import { cn } from '@/lib/utils';
 import {
   extractBundle,
@@ -128,6 +129,7 @@ function suggestSubdomain(title: string) {
 
 export default function ProjectBuilderPage() {
   const t = useTranslations();
+  const locale = useLocale();
   const ta = useTranslations('apps');
   const ago = useRelativeTime();
   const { id } = useParams<{ id: string }>();
@@ -283,11 +285,13 @@ export default function ProjectBuilderPage() {
         }
       } catch (err) {
         if ((err as Error).name !== 'AbortError') {
+          // With the usage-meter flag on, a 429 says which limit was hit and when it lifts, in the person's language.
+          const friendly = limitMessageFromError(err, t, locale);
           const msg =
-            err instanceof Error ? err.message : 'Tweak failed';
+            friendly ?? (err instanceof Error ? err.message : 'Tweak failed');
 
           // Detect usage limit errors from backend 403
-          if (msg.includes('limited to') || msg.includes('limit') || msg.includes('Upgrade')) {
+          if (friendly || msg.includes('limited to') || msg.includes('limit') || msg.includes('Upgrade')) {
             setUsageLimitError(msg);
             genStore.reset();
             // Remove the optimistic user message
@@ -305,7 +309,7 @@ export default function ProjectBuilderPage() {
         }
       }
     },
-    [user, id, store, genStore]
+    [user, id, store, genStore, t, locale]
   );
 
   const handleLoadVersion = useCallback(
@@ -347,7 +351,6 @@ export default function ProjectBuilderPage() {
   const [remixError, setRemixError] = useState<string | null>(null);
 
   const isOwner = store.project?.creatorId === user?.id;
-  const locale = useLocale();
   const visits = useCreatorVisits(isOwner ? user?.id : null, `${publishOpenCount}:${store.project?.publishedUrl ?? ''}`);
 
   // Surface a one-time nudge right after a successful generation finishes,

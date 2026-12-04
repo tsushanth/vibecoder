@@ -23,7 +23,7 @@ Every route that can spend money passes the same checks, cheapest first:
    count, delete the row if over the limit) taken before the worker is called.
 5. **Global daily budget** in the database (migration `20261128000200_vibebuild_spend_budget.sql`), following the Audexa radio budget pattern:
    ceiling in code (`HARD_CEILING_USD`; `VIBEBUILD_DAILY_BUDGET_USD` can only lower it), booked list prices that the environment can only raise
-   above a floor, counters shared by all machines, fails closed in enforce mode when the store is unusable, no in-memory store outside tests,
+   above a floor, counters shared by all machines, fails closed in enforce mode when the store is unusable (unless `VIBEBUILD_BUDGET_FAILURE_MODE=open`), no in-memory store outside tests,
    one alert at 80% and one at the ceiling per day, and an operator pause flag in the database that also stops the unpriced routes
    (APK export, save, fork, revert). The ceiling is split into **pool caps**, not reservations: established accounts may book up to
    `1 - COST_NEW_RESERVE` of it, new accounts (created less than `COST_ESTABLISHED_DAYS` ago, or anonymous sign-ins) up to
@@ -60,6 +60,10 @@ build that started and then failed, a stream that ends without a result, or a dr
 because the hourly caps on generate and plan existed before and stay on; the person is identified by the proven id, not by the address. `0/false/no` read as `off` (with a warning); any other unrecognised
 value reads as `enforce`, so a typo never switches protection off. `GENERATE_AUTH_MODE` is unchanged (`report` by default).
 
+`VIBEBUILD_BUDGET_FAILURE_MODE` (`closed` | `open`, default `closed`) decides what **enforce** budget mode does when the budget store cannot be read
+or written (the database is down, the call times out, the migration is missing). See "When the budget store cannot be read" below. Anything
+other than `open` reads as `closed`, with a warning.
+
 In report mode the guard logs, at most once a minute, the hashed address it chose next to `fly-client-ip` and `req.ip`
 (`[cost-guard] ip-check chosen=... fly_client_ip=... req_ip=...`), so the address the buckets see can be checked before enforcing.
 
@@ -78,6 +82,87 @@ select props->>'route' as route, props->>'cap' as cap, props->>'mode' as mode, p
 
 Live counters (this machine since its last restart, plus today's budget from the database) are on `GET /api/generate-auth/stats` behind the
 worker secret (`costGuard` field).
+
+## When the budget store cannot be read
+
+The daily budget lives in the database, so every costed call in enforce mode depends on one extra round trip. When that round trip fails
+(error, malformed answer, or no answer within `COST_BUDGET_RPC_TIMEOUT_MS`) there are only two honest choices, and
+`VIBEBUILD_BUDGET_FAILURE_MODE` picks one. It applies only when `VIBEBUILD_BUDGET_MODE=enforce`; in report mode a failure already means
+"allow and log".
+
+| | `closed` (default) | `open` |
+|---|---|---|
+| The call | refused, 503 `budget_unavailable`, `Retry-After: 120` | allowed |
+| The booking | none | none: the day's total and the pool caps **undercount** while the store is down |
+| Worst case | building stops for everyone for as long as the store is unreadable, including when the store is a side dependency that is down on its own | spend can pass the daily ceiling by what the other limits admit in that time |
+| Still applied | everything | kill switch, per-address and per-person windows, the per-person daily build cap, identity checks |
+| Alert | `capacity:vibebuild_budget_store` through the failure reporter on every refusal (the reporter de-duplicates) | `capacity:vibebuild_budget_store_open`, **once per `COST_BUDGET_FAILURE_ALERT_MINUTES` (default 30) per machine**, with one log line; every pass-through is counted as `budget_unavailable_open` in the stats and written as a `rate_limited` row with `cap=budget_unavailable_open`, `mode=enforce`, `status=200` |
+
+What `open` costs, in plain terms:
+
+- **The ceiling is not a hard limit during an outage.** The bound is the in-memory per-address and per-person windows (per machine, reset on
+  restart) and the database-backed per-person daily build cap, which is a separate read that already fails open. With the defaults one proved
+  person can start at most 30 builds a day (the daily cap), and at most 30 in any hour; the number of people multiplies that. Size that against the booked list price
+  (about 0.10 a build) before choosing `open`.
+- **The operator pause flag cannot be honoured**, because it lives in the same store. The kill switch (`VIBEBUILD_KILL_SWITCH`, an
+  environment value) still works and is the way to stop spending during an outage.
+- **Bookings made while the store is down are never recorded**, so after recovery the day's total is lower than the real list-price spend. The
+  next day starts clean.
+- **A slow store still costs time.** A failing call waits up to `COST_BUDGET_RPC_TIMEOUT_MS` (default 2.5 s) before it is allowed; `open` removes
+  the refusal, not the wait. There is no circuit breaker yet, so during an outage every costed call pays that wait.
+- **A missing database setting reads as an outage.** A process with no spend store wired at all takes the same path; the log line then says
+  "no spend store configured". Do not use `open` to paper over a deploy that lost its database settings.
+- The alert window is per machine and in memory: two machines each alert once per window, a restart alerts again.
+
+`closed` suits a spend limit that must hold (a model bill with no other cap). `open` suits a spend limit that is a safety net behind other
+limits, where an unreadable counter should degrade the safety net and not the product. The default is unchanged (`closed`); nothing changes
+until the variable is set.
+
+## Usage meter and plain 429 messages (flag `VIBEBUILD_USAGE_METER`, default off)
+
+`GET /api/usage[?projectId=<id>]` returns the signed-in person's own fair-use numbers so the app can show them before a limit is hit:
+
+```json
+{ "ok": true, "now": "...", "builds": { "used": 4, "limit": 30, "left": 26, "resetsAt": "2026-11-30T00:00:00.000Z" },
+  "tweaks": { "used": 7, "limit": 50, "left": 43 } }
+```
+
+- Off by default: with the variable unset the route answers 404, as if it did not exist. It also answers 404 when `VIBEBUILD_ALL_FREE` is
+  off, because the numbers describe the fair-use caps, which are the only caps while everything is free.
+- Identity is the verified access token only (a `userId` in the query is ignored). No token or a bad token is 401, a sign-in outage is 503.
+  Chat-channel visitors without an account token get nothing: their limits are per chat and in memory, not a per-person count.
+- One source of truth: the counts come from `services/fairUse.js` (`countTodayUsage`, `countProjectTweaks`), the same rows and the same
+  configured limits (`VIBEBUILD_FAIR_USE_DAILY_GENERATIONS`, `VIBEBUILD_FAIR_USE_TWEAKS_PER_PROJECT`) that the limits themselves use. A failed
+  lookup is returned as `used: null` (unknown), never as zero. `tweaks` is present only with `projectId`, has no reset time (the limit is for
+  the life of the project), and the answer contains no user id and no project id.
+- The meter shows the daily build count and the per-project tweak count. It does not show the hourly windows or the global daily budget:
+  those are per machine or shared by everyone, not a per-person number.
+- With the same flag on, the guard's 429 bodies for limits that lift on a clock also carry `resetsAt` (ISO time): the next UTC midnight
+  for `user_daily` and `daily_capacity`, the time the oldest call in the hour leaves the window for `user_hourly` and `ip_limit`. With the flag
+  off the bodies are exactly what they were. The fair-use 429s (`fair_use_limit`) already carry `scope`, `limit` and, for the daily one,
+  `resetsAt`.
+- The web app reads these fields (build flag `NEXT_PUBLIC_USAGE_METER=1`) to say which limit was hit and when it lifts, in the person's
+  language. Old clients ignore the extra fields and keep showing the server sentence.
+
+## Soak read-out (report mode)
+
+`scripts/cost-guard/soak-readout.mjs` summarises what report mode did over the last N hours so the enforce decision rests on numbers. It
+is read-only: the query is a single SELECT (checked in code before it runs), the session is made read-only by the server
+(`default_transaction_read_only=on`), and the query returns aggregates only, so no user id, address, token or prompt can be printed.
+
+```
+node scripts/cost-guard/soak-readout.mjs --psql --hours 24 [--logs fly-logs.txt]     # psql with the PG* variables of your shell
+node scripts/cost-guard/soak-readout.mjs --print-sql --hours 24                     # the one SELECT, for the SQL editor
+node scripts/cost-guard/soak-readout.mjs --input result.json --hours 24             # a saved result, needs no credentials
+```
+
+It prints: `rate_limited` rows by route, cap and mode (with the number of decisions each throttled row stands for), the clients (source and app
+version) behind the would-be refusals, distinct people named on the rows against people who started a build, and each day's booked list price
+against the ceiling with every pool against its own cap. With `--logs` (text from `flyctl logs`) it adds counts from the `ip-check` and `callers`
+lines: whether the chosen address equals `fly_client_ip`, and the tokenless share per route and app version (no address is kept).
+
+What it cannot tell you: the guard writes its decisions without a person id, so how many distinct people a would-block affects is not
+countable; only the older per-route caps carry one.
 
 ## What the app sees
 
@@ -111,7 +196,8 @@ A token is only as strong as sign-up. Confirm in the Supabase dashboard for the 
 3. Watch at least 24 h with the persisted decisions (query above) and the `ip-check` log lines: the chosen address must differ between callers
    and equal `fly_client_ip` on Fly.
 4. `COST_GUARD_MODE=enforce` only once step 3 proved the address is the caller's.
-5. `VIBEBUILD_BUDGET_MODE=enforce` once the partition numbers look right (`would_daily_capacity` about 0).
+5. `VIBEBUILD_BUDGET_MODE=enforce` once the partition numbers look right (`would_daily_capacity` about 0). Decide
+   `VIBEBUILD_BUDGET_FAILURE_MODE` (closed or open) before this step: it sets what an unreadable store does in enforce mode.
 6. `GENERATE_AUTH_MODE=enforce` last, after seven days with about zero `no_token` / `token_invalid` from current app versions, and the checklist above.
 7. After each flip watch, for 24 h: the 429 mix by cap, the 401/403/503 mix by app version, `build_refused` events, builds per day, and the
    `capacity:vibebuild_budget_*` alerts. Record the main SHA and the Fly release in `docs/DEPLOYED.md`.
@@ -122,6 +208,7 @@ Every control is an environment value or a code rollback; nothing in the data mo
 
 - identity too strict: `GENERATE_AUTH_MODE=report`; address/person windows too tight: raise the `COST_*` values or `COST_GUARD_MODE=report`;
   budget refusing wrongly: `VIBEBUILD_BUDGET_MODE=report`;
+- store outage refusing builds: `VIBEBUILD_BUDGET_FAILURE_MODE=open` (or `VIBEBUILD_BUDGET_MODE=report`); `VIBEBUILD_USAGE_METER` unset removes the meter route and the `resetsAt` fields;
 - full rollback: `flyctl releases rollback <previous> -a vibecoder-api`; the migration can stay unused, or run
   `backend/supabase/rollback/20261128000200_vibebuild_spend_budget.down.sql` after setting the budget mode to report or off.
 

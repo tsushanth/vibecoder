@@ -67,7 +67,7 @@ export const CAPS = Object.freeze([
     'hourly_generation', 'daily_generations', 'tweaks_per_project', 'plan_hourly', 'worker_busy', 'worker_quota',
     'tweak_tier', 'private_tier', 'fork_tier',
     // Cost guard (lib/costGuard.js, lib/costDecisions.js): refused in enforce mode, WOULD be refused in report mode (props.mode).
-    'ip_limit', 'user_hourly', 'user_daily', 'daily_capacity', 'paused', 'budget_unavailable', 'auth_required', 'identity_mismatch', 'auth_unavailable', 'plan',
+    'ip_limit', 'user_hourly', 'user_daily', 'daily_capacity', 'paused', 'budget_unavailable', 'budget_unavailable_open', 'auth_required', 'identity_mismatch', 'auth_unavailable', 'plan',
 ]);
 export const GUARD_ROUTES = Object.freeze(['generate', 'retry', 'tweak', 'plan', 'ideas', 'apk', 'revert', 'save', 'fork', 'read', 'preview', 'register']);
 export const GUARD_MODES = Object.freeze(['report', 'enforce']);
