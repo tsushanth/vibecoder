@@ -67,7 +67,7 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
     const mailer = config.secrets.resendKey ? createResendMailer({ apiKey: config.secrets.resendKey, from: config.authMailFrom, fetchImpl }) : undefined;
     const authService = mailer ? createAuthService({
         store: createAuthStore({ pool }), limiterStore: stores.limiterStore, masterKey: config.secrets.masterKey,
-        mailer, limitsFor,
+        mailer, limitsFor, codes: config.authCodeEnabled,
         linkFor: async (appId, token) => { const app = await stores.appStore.get(appId); return `https://${app?.domains?.[0] || `${appId}.${config.baseDomain}`}/?vibe_login=${token}`; },
     }) : undefined;
     // End-user notifications share the sender and are on only when it is configured. sendToUser is the in-process entry for scheduled jobs.
