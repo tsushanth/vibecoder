@@ -557,4 +557,10 @@
     <string name="main_tweak_reminder_banner">Handa nang baguhin ang unang app mo. I-tap para i-tweak.</string>
     <string name="ask_something_else">Iba pa</string>
     <string name="ask_own_hint">I-type ang gusto mo</string>
+    <string name="build_notes_built">Ano ang ginagawa nito</string>
+    <string name="build_notes_changed">Ano ang nagbago</string>
+    <string name="build_notes_unchanged">Walang binago sa app.</string>
+    <string name="build_notes_unchecked">Hindi pa nasusuri</string>
+    <string name="build_notes_next">Susunod na hakbang</string>
+    <string name="answer_reply_hint">Sumagot, o ilarawan ang app na gagawin</string>
 </resources>

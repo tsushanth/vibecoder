@@ -510,4 +510,10 @@
     <string name="main_tweak_reminder_banner">Ensimmäinen sovelluksesi on valmis muutettavaksi. Napauta hienosäätääksesi sitä.</string>
     <string name="ask_something_else">Jotain muuta</string>
     <string name="ask_own_hint">Kirjoita, mitä haluat</string>
+    <string name="build_notes_built">Mitä sovellus tekee</string>
+    <string name="build_notes_changed">Mitä muuttui</string>
+    <string name="build_notes_unchanged">Sovelluksessa ei muutettu mitään.</string>
+    <string name="build_notes_unchecked">Ei vielä tarkistettu</string>
+    <string name="build_notes_next">Seuraava askel</string>
+    <string name="answer_reply_hint">Vastaa tai kuvaile rakennettava sovellus</string>
 </resources>

@@ -559,4 +559,10 @@
     <string name="main_tweak_reminder_banner">La tua prima app è pronta per una modifica. Tocca per ritoccarla.</string>
     <string name="ask_something_else">Altro</string>
     <string name="ask_own_hint">Scrivi cosa vuoi</string>
+    <string name="build_notes_built">Cosa fa</string>
+    <string name="build_notes_changed">Cosa è cambiato</string>
+    <string name="build_notes_unchanged">Nell’app non è stato modificato nulla.</string>
+    <string name="build_notes_unchecked">Non ancora controllato</string>
+    <string name="build_notes_next">Prossimo passo</string>
+    <string name="answer_reply_hint">Rispondi o descrivi un’app da creare</string>
 </resources>

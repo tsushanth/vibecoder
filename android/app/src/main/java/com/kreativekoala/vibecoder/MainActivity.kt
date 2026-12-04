@@ -70,6 +70,13 @@ class MainActivity : AppCompatActivity() {
             Log.d(TAG, "Generation count incremented to ${current + 1}")
         }
 
+        /** A message that was answered in words built nothing: it is not one of the person's builds. */
+        fun refundGenerationCount(context: Context) {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val current = prefs.getInt(KEY_GENERATION_COUNT, 0)
+            if (current > 0) prefs.edit().putInt(KEY_GENERATION_COUNT, current - 1).apply()
+        }
+
         fun getGenerationCount(context: Context): Int {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             return prefs.getInt(KEY_GENERATION_COUNT, 0)

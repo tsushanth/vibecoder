@@ -33,8 +33,13 @@ sealed class SseEvent {
         @SerializedName("bundleSize") val bundleSizeAlt: Int? = null,
         val files: List<ProjectFile>? = null,
         @SerializedName("generation_time") val generationTime: String? = null,
-        @SerializedName("generationTime") val generationTimeAlt: String? = null
+        @SerializedName("generationTime") val generationTimeAlt: String? = null,
+        /** What the builder said about this build or change. Absent from older servers. */
+        val notes: BuildNotes? = null
     ) : SseEvent()
+
+    /** A question about the app was answered in words: nothing was built or changed. */
+    data class Reply(val reply: String) : SseEvent()
 
     data class Error(
         val error: String,

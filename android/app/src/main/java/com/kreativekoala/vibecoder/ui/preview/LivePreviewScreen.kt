@@ -40,6 +40,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kreativekoala.vibecoder.R
+import com.kreativekoala.vibecoder.data.model.TweakOutcome
+import com.kreativekoala.vibecoder.ui.components.TweakOutcomeCard
 import com.kreativekoala.vibecoder.ui.theme.*
 import com.kreativekoala.vibecoder.util.rememberSpeechRecognizer
 import java.io.File
@@ -73,7 +75,10 @@ fun LivePreviewScreen(
     versionNumber: Int = 0,
     onVersionHistoryClick: () -> Unit = {},
     /** [deployedUrl] as its creator should open it, so the visit is not counted. The plain address is what is shown and shared. */
-    openUrl: String? = null
+    openUrl: String? = null,
+    /** What the last change came back with: an answer in words, or the builder's notes. */
+    tweakOutcome: TweakOutcome? = null,
+    onTweakOutcomeDismissed: () -> Unit = {}
 ) {
     var reloadTrigger by remember { mutableIntStateOf(0) }
     var subdomain by remember { mutableStateOf("") }
@@ -107,9 +112,12 @@ fun LivePreviewScreen(
         } else if (wasTweaking) {
             // tweak just transitioned true → false: success path.
             wasTweaking = false
-            reloadTrigger++
-            if (showTweakBar && tweakText.isBlank()) {
-                showTweakBar = false
+            // An answer in words changed nothing: keep the app as the person left it, and the box open to reply.
+            if (tweakOutcome?.reply == null) {
+                reloadTrigger++
+                if (showTweakBar && tweakText.isBlank()) {
+                    showTweakBar = false
+                }
             }
         }
     }
@@ -524,6 +532,8 @@ fun LivePreviewScreen(
                 reloadTrigger = reloadTrigger
             )
         }
+
+        tweakOutcome?.let { TweakOutcomeCard(it, onTweakOutcomeDismissed, Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) }
 
         // Bottom area: either expanded tweak bar or collapsed "Improve" FAB
         Box(

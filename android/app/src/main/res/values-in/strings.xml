@@ -559,4 +559,10 @@
     <string name="main_tweak_reminder_banner">Aplikasi pertamamu siap diubah. Ketuk untuk menyesuaikannya.</string>
     <string name="ask_something_else">Yang lain</string>
     <string name="ask_own_hint">Ketik apa yang Anda mau</string>
+    <string name="build_notes_built">Apa fungsinya</string>
+    <string name="build_notes_changed">Apa yang berubah</string>
+    <string name="build_notes_unchanged">Tidak ada yang diubah di aplikasi.</string>
+    <string name="build_notes_unchecked">Belum diperiksa</string>
+    <string name="build_notes_next">Langkah berikutnya</string>
+    <string name="answer_reply_hint">Balas, atau jelaskan aplikasi yang ingin dibuat</string>
 </resources>

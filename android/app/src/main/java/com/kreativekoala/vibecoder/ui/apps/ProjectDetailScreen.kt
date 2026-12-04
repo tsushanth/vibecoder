@@ -37,6 +37,7 @@ import com.kreativekoala.vibecoder.ui.preview.VersionHistorySheet
 import com.kreativekoala.vibecoder.ui.apps.domain.CustomDomainSection
 import com.kreativekoala.vibecoder.ui.apps.explore.ExploreListingSection
 import com.kreativekoala.vibecoder.ui.apps.keys.AppKeysSection
+import com.kreativekoala.vibecoder.ui.components.TweakOutcomeCard
 import com.kreativekoala.vibecoder.ui.theme.*
 import com.kreativekoala.vibecoder.util.DateUtil
 import com.kreativekoala.vibecoder.util.VisitDates
@@ -167,7 +168,9 @@ fun ProjectDetailScreen(
             feedbackSent = uiState.feedbackSent,
             versionNumber = uiState.versionNumber,
             onVersionHistoryClick = { viewModel.showVersionHistory() },
-            openUrl = (uiState.deployedUrl ?: uiState.project?.publishedUrl)?.let { OwnerLink.forUrl(it, uiState.visits) }
+            openUrl = (uiState.deployedUrl ?: uiState.project?.publishedUrl)?.let { OwnerLink.forUrl(it, uiState.visits) },
+            tweakOutcome = uiState.tweakOutcome,
+            onTweakOutcomeDismissed = { viewModel.dismissTweakOutcome() }
         )
         return
     }
@@ -269,6 +272,12 @@ fun ProjectDetailScreen(
                     )
 
                     Spacer(modifier = Modifier.height(24.dp))
+
+                    // A change sent from the preview can finish after it was closed: its answer or notes are shown here too.
+                    uiState.tweakOutcome?.let {
+                        TweakOutcomeCard(it, { viewModel.dismissTweakOutcome() })
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
 
                     // Preview button
                     Button(

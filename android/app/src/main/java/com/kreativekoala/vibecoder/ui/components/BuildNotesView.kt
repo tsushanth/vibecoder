@@ -1,0 +1,71 @@
+package com.kreativekoala.vibecoder.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.kreativekoala.vibecoder.R
+import com.kreativekoala.vibecoder.data.model.BuildNotes
+import com.kreativekoala.vibecoder.data.model.TweakOutcome
+import com.kreativekoala.vibecoder.ui.theme.*
+
+/**
+ * What the builder said after a build or a change: what it did, what nobody checked, a next step. The words come from the
+ * server in the language of the request; only the headings are the app's. [isChange]: the notes are about a change.
+ */
+@Composable
+fun BuildNotesView(notes: BuildNotes, isChange: Boolean, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (notes.unchanged) {
+            Text(stringResource(R.string.build_notes_unchanged), color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        } else {
+            NoteLine(stringResource(if (isChange) R.string.build_notes_changed else R.string.build_notes_built), notes.changed)
+        }
+        NoteLine(stringResource(R.string.build_notes_unchecked), notes.unchecked)
+        NoteLine(stringResource(R.string.build_notes_next), notes.next)
+    }
+}
+
+@Composable
+private fun NoteLine(heading: String, words: String?) {
+    if (words.isNullOrBlank()) return
+    Column {
+        Text(heading, color = TextTertiary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text(words, color = TextSecondary, fontSize = 13.sp)
+    }
+}
+
+/** What the last change came back with, shown where the change was typed outside the build chat. Long text scrolls. */
+@Composable
+fun TweakOutcomeCard(outcome: TweakOutcome, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth().heightIn(max = 220.dp).clip(RoundedCornerShape(16.dp)).background(DarkSurfaceVariant)
+            .border(1.dp, DarkBorder, RoundedCornerShape(16.dp)).padding(start = 14.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 12.dp)) {
+            val reply = outcome.reply
+            if (reply != null) SelectionContainer { Text(reply, color = TextPrimary, fontSize = 14.sp) }
+            else outcome.notes?.let { BuildNotesView(it, isChange = true) }
+        }
+        IconButton(onClick = onDismiss) {
+            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close), tint = TextTertiary, modifier = Modifier.size(18.dp))
+        }
+    }
+}

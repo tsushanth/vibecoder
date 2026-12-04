@@ -183,14 +183,15 @@ data class GenerateRequest(
     val userId: String,
     val userName: String? = null,
     val referenceImage: String? = null,
-    val capabilities: List<String> = ASK_CAPABILITIES
+    val capabilities: List<String> = BUILD_CAPABILITIES
 )
 
 data class TweakRequest(
     val userId: String,
     val tweakDescription: String,
     /** "suggestion" when the text is one of the suggested tweaks, else null (typed). */
-    val via: String? = null
+    val via: String? = null,
+    val capabilities: List<String> = TWEAK_CAPABILITIES
 )
 
 data class FeedbackRequest(

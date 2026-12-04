@@ -510,4 +510,10 @@
     <string name="main_tweak_reminder_banner">Vaše první aplikace je připravená na změnu. Klepnutím ji upravíte.</string>
     <string name="ask_something_else">Něco jiného</string>
     <string name="ask_own_hint">Napište, co chcete</string>
+    <string name="build_notes_built">Co aplikace dělá</string>
+    <string name="build_notes_changed">Co se změnilo</string>
+    <string name="build_notes_unchanged">V aplikaci se nic nezměnilo.</string>
+    <string name="build_notes_unchecked">Zatím nezkontrolováno</string>
+    <string name="build_notes_next">Další krok</string>
+    <string name="answer_reply_hint">Odpovězte nebo popište aplikaci k vytvoření</string>
 </resources>

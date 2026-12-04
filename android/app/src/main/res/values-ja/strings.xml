@@ -557,4 +557,10 @@
     <string name="main_tweak_reminder_banner">最初のアプリを変更する準備ができました。タップして調整しましょう。</string>
     <string name="ask_something_else">その他</string>
     <string name="ask_own_hint">作りたいものを入力してください</string>
+    <string name="build_notes_built">できること</string>
+    <string name="build_notes_changed">変更した内容</string>
+    <string name="build_notes_unchanged">アプリは何も変更されていません。</string>
+    <string name="build_notes_unchecked">未確認の点</string>
+    <string name="build_notes_next">次のステップ</string>
+    <string name="answer_reply_hint">返信するか、作りたいアプリを説明</string>
 </resources>

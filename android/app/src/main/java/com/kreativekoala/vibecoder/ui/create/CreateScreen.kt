@@ -142,7 +142,9 @@ fun CreateScreen(
                 tweakPhase = uiState.tweakPhase,
                 onFeedback = { rating -> viewModel.sendFeedback(rating) },
                 feedbackSent = uiState.feedbackSent,
-                versionNumber = uiState.versionNumber
+                versionNumber = uiState.versionNumber,
+                tweakOutcome = uiState.tweakOutcome,
+                onTweakOutcomeDismissed = { viewModel.dismissTweakOutcome() }
             )
 
             if (showSaveSuccess && uiState.deployedUrl == null) {
@@ -257,7 +259,9 @@ fun CreateScreen(
                 modifier = Modifier,
                 whileBuilding = { NotifyWhenReady(onAllowed = pushViewModel::onNotificationsAllowed) },
                 onAnswerOption = { viewModel.answerOption(it) },
-                onAnswerText = { viewModel.answerText(it) }
+                onAnswerText = { viewModel.answerText(it) },
+                onPromptChange = { viewModel.updatePrompt(it) },
+                onSendPrompt = { viewModel.startGeneration() }
             )
         } else {
         // Input mode

@@ -71,12 +71,12 @@ class VibeBuildApiIntegrationTest {
         api.answerQuestion("abc", com.kreativekoala.vibecoder.data.model.AnswerRequest("u1", option = 0, round = 2))
         val req = server.takeRequest()
         assertEquals("/api/projects/abc/answer", req.path)
-        assertEquals("""{"userId":"u1","option":0,"round":2,"capabilities":["ask"]}""", req.body.readUtf8())
+        assertEquals("""{"userId":"u1","option":0,"round":2,"capabilities":["ask","notes"]}""", req.body.readUtf8())
     }
 
-    @Test fun the_build_request_says_this_app_can_show_a_question() {
+    @Test fun the_build_request_says_what_this_app_can_show() {
         val sent = gson.toJson(com.kreativekoala.vibecoder.data.model.GenerateRequest(prompt = "p", userId = "u"))
-        assertEquals(true, sent.contains(""""capabilities":["ask"]"""))
+        assertEquals(true, sent.contains(""""capabilities":["ask","notes","answer"]"""))
     }
 
     @Test fun progress_parses_and_sends_platform_header() = runBlocking {
@@ -84,7 +84,7 @@ class VibeBuildApiIntegrationTest {
         val p = api.getProgress("abc")
         val req = server.takeRequest()
         assertEquals("GET", req.method)
-        assertEquals("/api/projects/abc/progress?ask=1", req.path)
+        assertEquals("/api/projects/abc/progress?ask=1&notes=1&answer=1", req.path)
         assertEquals("android", req.getHeader("x-platform"))
         assertEquals("Polish", p.phase)
         assertEquals(71.0, p.percent, 0.0)
