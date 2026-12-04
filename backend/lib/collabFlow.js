@@ -2,6 +2,9 @@
 // needs the client to say it can show the result, so installed apps get exactly what they got before.
 //
 //   BUILD_NOTES_ENABLED="true"  + capability "notes":  after a build or change, what changed, what was not checked, a next step.
+//   ANSWERS_ENABLED="true"      + capability "answer": a greeting or a question is answered in words. Nothing is built, and the
+//                               answer does not count against the person's daily builds or an app's changes.
+import { createWindowLimiter } from './rateWindow.js';
 
 export const NOTES_TTL_MS = 60 * 60 * 1000;
 const NOTE_KEYS = ['changed', 'unchecked', 'next'];
@@ -46,5 +49,33 @@ export function createTtlStore({ ttlMs, max = 5000, now = () => Date.now() }) {
         get: (key) => live(key)?.value ?? null,
         delete: (key) => { entries.delete(key); },
         size: () => entries.size,
+    };
+}
+
+export const REPLY_TTL_MS = 60 * 60 * 1000;
+export const REPLY_MAX = 1200;
+export const FREE_ANSWERS_PER_DAY = 20; // after this many, messages are builds again (and counted), so free answers cannot be farmed
+
+export const cleanReply = (v) => cleanText(v, REPLY_MAX) || null;
+
+/**
+ * Who may be answered, and giving back what the answer had reserved. In memory on one machine: after a restart the worst case is
+ * one answer counted as a build.
+ */
+export function createAnswerLedger({ now = () => Date.now(), perDay = FREE_ANSWERS_PER_DAY } = {}) {
+    const given = createWindowLimiter({ windowMs: 24 * 60 * 60 * 1000, max: perDay, now });
+    const holds = createTtlStore({ ttlMs: REPLY_TTL_MS, now });   // projectId -> give back the daily build that was reserved
+    const replies = createTtlStore({ ttlMs: REPLY_TTL_MS, now }); // projectId -> { userId, text, startedAt }
+    return {
+        may(req, userId, env = process.env) { return env.ANSWERS_ENABLED === 'true' && clientCan(req, 'answer') && Boolean(userId) && given.count(String(userId)) < perDay; },
+        hold(projectId, release) { if (release) holds.set(projectId, release); },
+        count(userId) { given.hit(String(userId)); },
+        async giveBack(projectId) {
+            const release = holds.get(projectId);
+            holds.delete(projectId);
+            if (release) { try { await release(); } catch { /* one extra counted build at worst */ } }
+        },
+        keep(projectId, reply) { replies.set(projectId, reply); },
+        read: (projectId) => replies.get(projectId),
     };
 }

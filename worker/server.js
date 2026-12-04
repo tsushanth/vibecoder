@@ -88,7 +88,7 @@ function useDirect() {
     return !!directLlm && DIRECT_PERCENT > 0 && Math.random() * 100 < DIRECT_PERCENT;
 }
 
-async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, notes = false }) {
+async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, notes = false, answer = false }) {
     let existing = null;
     let packConfig = null; // generation: there is no platform config; an edit is checked against the project's own
     if (kind !== 'generate') {
@@ -103,9 +103,10 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     // the picture the creator attached to a new app; `picture` records what happened to it (undefined when there was none)
     const prepared = kind === 'generate' && typeof referenceImage === 'string' && referenceImage ? prepareImage(referenceImage) : null;
     if (prepared && !prepared.ok) console.warn(`[reference] picture not sent: ${prepared.reason}`);
-    const r = await generateApp({ ask, notes, honest: HONEST_ON, screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON }), PACK_ON), check: (files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, screenValues: SCREEN_ON }), scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
+    const r = await generateApp({ ask, notes, answer, honest: HONEST_ON, screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON }), PACK_ON), check: (files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, screenValues: SCREEN_ON }), scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
     const picture = !prepared ? undefined : !prepared.ok ? prepared.reason : !r.ok ? 'attached' : r.imageUsed ? 'sent' : 'not_sent';
     if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed, picture };
+    if (r.reply) return { success: true, reply: r.reply, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, picture };
     if (r.question) return { success: true, question: r.question, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, picture };
     writeFiles(projectDir, injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null }), { hooks: PACK_HOOKS, enabled: PACK_ON }));
     return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, picture, notes: r.notes };
@@ -126,7 +127,7 @@ function makeOutcome(requestId, kind, direct) {
         else if (r?.error === 'Timeout') result = 'timeout';
         else if (r && !r.success) result = 'cli_no_app';
         else result = 'provider_error';
-        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, picture: r?.picture, ...(r?.question && { asked: true }), latencyMs: Date.now() - t0 });
+        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, picture: r?.picture, ...(r?.question && { asked: true }), ...(r?.reply && { answered: true }), latencyMs: Date.now() - t0 });
     };
     return ctx;
 }
@@ -492,7 +493,7 @@ app.get('/ready', authMiddleware, async (req, res) => {
 app.get('/health', (req, res) => {
     let cliAvailable = false, cliPath = '';
     try { cliPath = findClaudeCLI(); cliAvailable = true; } catch {}
-    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)) }, vibe: { enabled: VIBE_ON } });
+    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)) }, vibe: { enabled: VIBE_ON } });
 });
 
 // ============================================
@@ -504,6 +505,7 @@ app.post('/generate', authMiddleware, async (req, res) => {
     // The API asks for it per build (ask === true): the model may answer with a question instead of the app. Direct builds only.
     const ask = req.body.ask === true;
     const notes = req.body.notes === true; // likewise: what changed, what was not checked, a next step
+    const answer = req.body.answer === true; // likewise: a greeting or a question may be answered instead of built
     console.log(`[ENTRY] /generate: userId=${userId}, hasCallback=${!!callbackUrl}, promptLen=${prompt?.length}`);
 
     if (!prompt || typeof prompt !== 'string' || prompt.trim().length === 0) {
@@ -561,6 +563,13 @@ app.post('/generate', authMiddleware, async (req, res) => {
         if (callbackUrl) deliverCallback(callbackUrl, { bundle: data.bundle, status: 'ready', userId, secret: callbackSecret, ...(data.notes && { notes: data.notes }) }, 30000, 'ready').then((ok) => { if (ok) console.log(`[${requestId}] Callback sent`); else console.error(`[${requestId}] Callback failed`); });
     }
 
+    // No files and no bundle either: words go back by the same route.
+    function sendReply(reply) {
+        if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'reply', reply })}\n\n`); try { res.end(); } catch {} }
+        else if (!callbackUrl) { res.json({ success: true, reply }); }
+        if (callbackUrl) deliverCallback(callbackUrl, { status: 'reply', reply, userId, secret: callbackSecret }, 15000, 'reply');
+    }
+
     // No files and no bundle: the question goes back by the same route a result would.
     function sendQuestion(question) {
         if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'question', question })}\n\n`); try { res.end(); } catch {} }
@@ -595,9 +604,16 @@ Build the full app now. Create index.html as the entry point plus any needed CSS
 Every feature must be fully implemented and working. No TODOs, no placeholders, no stubs.`;
 
         const result = direct
-            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, notes })
+            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, notes, answer })
             : await runClaudeCommand(claudePath, buildPrompt, projectDir, requestId, 20);
         outcome.run = result;
+
+        if (result.reply) {
+            console.log(`[${requestId}] Answered in words, nothing built`);
+            outcome.delivered = true;
+            releaseSlot();
+            return sendReply(result.reply);
+        }
 
         if (result.question) {
             console.log(`[${requestId}] Asking before building (${result.question.options.length} options)`);
@@ -899,9 +915,15 @@ app.post('/tweak', authMiddleware, async (req, res) => {
         const tweakPrompt = `The creator wants this change to their web app:\n\n"${tweakDescription.trim()}"\n\nRead all existing files first, then make ONLY the changes needed. Keep everything working.`;
 
         const result = direct
-            ? await runDirect({ kind: 'tweak', prompt: tweakPrompt, projectDir, projectId, notes: req.body.notes === true })
+            ? await runDirect({ kind: 'tweak', prompt: tweakPrompt, projectDir, projectId, notes: req.body.notes === true, answer: req.body.answer === true })
             : await runClaudeCommand(claudePath, tweakPrompt, projectDir, requestId, 12);
         outcome.run = result;
+
+        if (result.reply) {
+            outcome.delivered = true;
+            releaseSlot();
+            return sendResult({ type: 'reply', reply: result.reply }); // nothing was changed: no commit, no bundle
+        }
 
         if (direct && !result.success) {
             releaseSlot();

@@ -54,6 +54,8 @@ export const EVENTS = Object.freeze([
     'question_option_chosen',
     'question_free_text',
     'question_abandoned',
+    // A greeting or a question was answered in words (lib/collabFlow.js): nothing was built or changed, and nothing was counted.
+    'answer_shown',
 ]);
 const EVENT_SET = new Set(EVENTS);
 

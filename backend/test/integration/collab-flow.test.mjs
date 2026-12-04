@@ -10,7 +10,7 @@ const { supabase } = await import('../../config/database.js');
 const { _deps } = await import('../../lib/buildFailure.js');
 
 // "Behave like a collaborator" end to end through the API, with a fake database and a fake build worker: no network, no model.
-let rows = new Map(); let events = []; let noColumn = false;
+let tweakWorker; let rows = new Map(); let events = []; let noColumn = false; let usage = [];
 const MISSING = { code: '42703', message: 'column projects.build_question does not exist' };
 const valueOf = (row, col) => (col.startsWith('build_question->>') ? row.build_question?.[col.slice('build_question->>'.length)] : row[col]);
 const matches = (row, filters) => filters.every(([op, col, val]) => {
@@ -26,11 +26,18 @@ stubSupabase(supabase, (q) => {
         if (q.op === 'insert') events.push(q.payload);
         return { data: [], error: null, count: 0 };
     }
+    if (q.table === 'subscription_usage') {
+        if (q.op === 'insert') { const row = { id: `use-${usage.length + 1}-${Math.random()}`, ...q.payload }; usage.push(row); return { data: { id: row.id }, error: null }; }
+        if (q.op === 'delete') { usage = usage.filter((u) => !matches(u, q.filters)); return { data: [], error: null }; }
+        const mine = usage.filter((u) => matches(u, q.filters));
+        return { data: mine, error: null, count: mine.length };
+    }
     if (q.table !== 'projects') return { data: null, error: null, count: 0 };
     const usesColumn = (q.payload && 'build_question' in q.payload) || q.filters.some((f) => String(f[1]).includes('build_question'));
     if (noColumn && usesColumn) return { data: null, error: MISSING };
     if (q.op === 'insert') { rows.set(q.payload.id, { created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...q.payload }); return { data: { id: q.payload.id }, error: null }; }
     const hit = [...rows.values()].filter((r) => matches(r, q.filters));
+    if (q.op === 'delete') { hit.forEach((r) => rows.delete(r.id)); return { data: [], error: null }; }
     if (q.op === 'update') { hit.forEach((r) => Object.assign(r, structuredClone(q.payload))); return { data: hit.map((r) => ({ id: r.id })), error: null }; }
     if (q.single) return hit[0] ? { data: structuredClone(hit[0]), error: null } : { data: null, error: q.maybe ? null : { code: 'PGRST116' } };
     return { data: structuredClone(hit), error: null, count: hit.length };
@@ -42,6 +49,7 @@ before(async () => {
     globalThis.fetch = async (url, o = {}) => {
         const u = new URL(String(url));
         if (u.hostname === '127.0.0.1' && u.port !== '1') return realFetch(url, o);
+        if (u.hostname === 'worker.test' && u.pathname === '/tweak') return tweakWorker(JSON.parse(o.body));
         if (u.hostname === 'worker.test' && u.pathname === '/generate') { const body = JSON.parse(o.body); sent.push(body); return worker(body); }
         return new Response('{}', { status: 200 });
     };
@@ -50,7 +58,7 @@ before(async () => {
     await new Promise((r) => setTimeout(r, 100));
 });
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
-beforeEach(() => { rows = new Map(); events = []; sent = []; noColumn = false; worker = () => new Response('{}', { status: 202 }); process.env.ASK_THEN_BUILD_ENABLED = 'true'; delete process.env.BUILD_NOTES_ENABLED; });
+beforeEach(() => { rows = new Map(); events = []; sent = []; noColumn = false; worker = () => new Response('{}', { status: 202 }); process.env.ASK_THEN_BUILD_ENABLED = 'true'; delete process.env.BUILD_NOTES_ENABLED; delete process.env.ANSWERS_ENABLED; usage = []; });
 
 const quiet = async (fn) => { const { error, log, warn } = console; console.error = console.log = console.warn = () => {}; try { return await fn(); } finally { Object.assign(console, { error, log, warn }); } };
 const post = (p, body, headers = {}) => quiet(() => realFetch(`${srv.base}${p}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) }));
@@ -102,4 +110,67 @@ test('notes: a build without them, or with rubbish, reads as before', async () =
         await done(g.body, { notes }); await settle();
         assert.ok(!('notes' in await get(`/api/projects/${g.projectId}/progress?notes=1`)));
     }
+});
+
+const named = (name) => events.filter((e) => e.event === name);
+const ANSWERABLE = { headers: { 'x-platform': 'android' }, caps: { capabilities: ['answer'] } };
+const answerBack = (body, reply) => post(new URL(body.callbackUrl).pathname, { status: 'reply', reply, userId: body.userId, secret: body.callbackSecret });
+const counted = (userId) => usage.filter((u) => u.user_id === userId).length;
+
+test('answers: asked for only with the switch on and a client that can show one', async () => {
+    for (const [flag, client, extra, wanted] of [[undefined, ANSWERABLE, {}, false], ['true', ANDROID_OLD, {}, false], ['true', ANDROID_NEW, {}, false], ['true', CAPABLE, {}, false], ['true', ANSWERABLE, { stream: true }, false], ['true', ANSWERABLE, {}, true]]) {
+        if (flag === undefined) delete process.env.ANSWERS_ENABLED; else process.env.ANSWERS_ENABLED = flag;
+        const g = await generate(newUser(), client, 'hi, what can you do?', extra);
+        assert.equal(g.body.answer === true, wanted, JSON.stringify([flag, client.caps, extra]));
+    }
+});
+
+test('answers: a reply leaves no project, is shown to the poll, and is not counted; a build is', async () => {
+    process.env.ANSWERS_ENABLED = 'true';
+    const userId = newUser();
+    const built = await generate(userId, ANSWERABLE, 'a todo list');
+    await done(built.body, {}); await settle();
+    assert.equal(counted(userId), 1);
+    const g = await generate(userId, ANSWERABLE, 'hi, what can you do?');
+    assert.equal(counted(userId), 2, 'reserved while it runs');
+    assert.equal((await answerBack(g.body, 'I make web apps. What shall I build?')).status, 200); await settle();
+    assert.equal(counted(userId), 1, 'given back');
+    assert.ok(!rows.has(g.projectId), 'no empty project is left');
+    const p = await get(`/api/projects/${g.projectId}/progress?answer=1&userId=${userId}`);
+    assert.equal(p.status, 'reply'); assert.equal(p.reply, 'I make web apps. What shall I build?');
+    assert.equal((await quiet(() => realFetch(`${srv.base}/api/projects/${g.projectId}/progress?answer=1&userId=somebody`))).status, 403);
+    assert.equal((await quiet(() => realFetch(`${srv.base}/api/projects/${g.projectId}/progress`))).status, 404);
+    assert.equal(named('answer_shown').length, 1);
+    assert.equal((await answerBack(g.body, 'again')).status, 200); await settle();
+    assert.equal(counted(userId), 1, 'a repeated callback gives nothing more back');
+});
+
+test('answers: after twenty in a day, messages are builds again', async () => {
+    process.env.ANSWERS_ENABLED = 'true';
+    const userId = newUser();
+    for (let i = 0; i < 20; i++) { const g = await generate(userId, ANSWERABLE, 'hello there friend'); assert.equal(g.body.answer, true, String(i)); await answerBack(g.body, 'Hello.'); await settle(); }
+    assert.equal((await generate(userId, ANSWERABLE, 'hello there friend')).body.answer, undefined);
+});
+
+test('answers on a change: a question changes nothing and is given back; a change is counted', async () => {
+    process.env.ANSWERS_ENABLED = 'true';
+    const userId = newUser();
+    const g = await generate(userId, ANSWERABLE, 'a todo list');
+    await done(g.body, {}); await settle();
+    Object.assign(rows.get(g.projectId), { github_repo: 'app-x', bundle: 'BEFORE' });
+    const sse = (event) => new Response(`data: ${JSON.stringify(event)}\n\n`, { status: 200 });
+    let asked;
+    const tweakWith = async (event, caps) => {
+        tweakWorker = (body) => { asked = body; return sse(event); };
+        return (await (await post(`/api/projects/${g.projectId}/tweak`, { userId, tweakDescription: `how do I publish this? ${Math.random()}`, ...caps }, { 'x-platform': 'android' })).text());
+    };
+    const tweaks = () => usage.filter((u) => u.action_type === 'tweak').length;
+    const answered = await tweakWith({ type: 'reply', reply: 'Press Publish.' }, { capabilities: ['answer'] });
+    assert.equal(asked.answer, true);
+    assert.match(answered, /"type":"reply"/); assert.match(answered, /Press Publish\./); assert.doesNotMatch(answered, /"type":"result"/);
+    assert.equal(tweaks(), 0); assert.equal(rows.get(g.projectId).bundle, 'BEFORE');
+    await tweakWith({ type: 'result', success: true, bundle: 'AFTER' }, { capabilities: ['answer'] });
+    assert.equal(tweaks(), 1); assert.equal(rows.get(g.projectId).bundle, 'AFTER');
+    const old = await tweakWith({ type: 'reply', reply: 'x' }, {});
+    assert.equal(asked.answer, undefined); assert.doesNotMatch(old, /"type":"reply"/);
 });

@@ -14,7 +14,7 @@ export const CHANNEL_EVENTS = Object.freeze([
     // handler error (props.error_code = HANDLER). Chat-level health, not message content.
     'bot_blocked', 'bot_unblocked', 'bot_error',
     // "Ask, then build": a build came back as a question; the person answered it (props.command: callback = tapped, text = typed).
-    'question_shown', 'question_answered',
+    'question_shown', 'question_answered', 'answer_shown',
 ]);
 const EVENT_SET = new Set(CHANNEL_EVENTS);
 

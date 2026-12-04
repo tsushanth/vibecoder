@@ -1,5 +1,10 @@
 # Deployed releases (Play)
 
+## After a build or change: what changed, what was not checked, what next, 2026-12-03 (PR #236, main 8ef2250)
+- Build server: worker support for notes applied to the server's own copy (same failures as before on a copy apart from the new tests, which pass). `/health` reports `notesSupported`. Rollback: the rollback script kept on the server.
+- `vibecoder-api` v96 -> v97, image deployment-01M8ZXB7K9XJ6ZZ0BJAWEA45P4, from a clean detached worktree of origin/main 8ef2250. New secret `BUILD_NOTES_ENABLED=true`. Only clients that send the capability `notes` are given them: today the Telegram bot; no released Android or web version asks. Backend tests 1155/1155. Rollback: set the secret to `false`.
+- Verified live with 2 builds (Spanish, English) and 1 Korean edit from a throwaway account: notes came back in the request's language, none claimed anything had been tested, and the edit that asked for automatic text messages said the message app opens and the person has to press send. NOT verified: the Telegram message itself.
+
 ## Broken values on screen, page bar over app controls, preview shown as "Deployed", 2026-12-03 (PR #235, main 6a0e3f4)
 - `vibecoder-deploy` v18 -> v19, image deployment-01M8ZWNT3MCYXV4GA04NC06C2Q (`flyctl deploy --remote-only` from a clean detached worktree of origin/main 6a0e3f4). The bar on published pages moves bottom-anchored controls above itself; `BAR_KEEP_CLEAR=false` restores the old bar. Verified live on a generated app whose three bottom tabs were all covered before: none covered after. Rollback: `flyctl releases rollback 18 -a vibecoder-deploy`.
 - `vibecoder-api` v95 -> v96, image deployment-01M8ZWQKYF08YNRX06PBH4JHBW (same worktree). New secret `ANDROID_PREVIEW_ADDRESS_ENABLED=true`: the creator's own project read from an Android release up to 2.7.7 carries the preview address, so the release opens it without publishing a preview and without labelling it "Deployed". Covered by route tests; NOT verified on a device or with a signed-in account. Backend tests 1151/1151. Rollback: set the secret to `false`.

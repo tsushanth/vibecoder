@@ -2,7 +2,7 @@
 import { parseFiles } from './files.js';
 import { staticChecks } from './checks.js';
 import { ASK_FIX_PROMPT, parseAsk, withAskRules } from './ask.js';
-import { HONEST_RULES, NOTES_AGAIN, NOTES_RULES, SCREEN_RULES, parseNotes } from './collab.js';
+import { ANSWER_RULES, HONEST_RULES, NOTES_AGAIN, NOTES_RULES, SCREEN_RULES, parseNotes, parseReply } from './collab.js';
 
 export const FORMAT = `
 
@@ -32,10 +32,11 @@ const REFUSED_REQUEST = new Set([400, 413, 415, 422]);
  * honest: adds the rules about never claiming something happened (lib/collab.js), to new apps and edits.
  * screen: adds the rules about broken values on screen, likewise.
  * notes: also ask for what changed, what was not checked and a next step (a passing result may carry `notes`).
+ * answer: a greeting or a question may be answered in words (the result is then { ok:true, reply } with no files).
  */
-export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null, ask = false, honest = false, screen = false, notes = false }) {
+export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null, ask = false, honest = false, screen = false, notes = false, answer = false }) {
     const system = `${rules}${FORMAT}`;
-    const closing = (base) => [base, screen && SCREEN_RULES, honest && HONEST_RULES, notes && NOTES_RULES].filter(Boolean).join('\n');
+    const closing = (base) => [base, screen && SCREEN_RULES, honest && HONEST_RULES, notes && NOTES_RULES, answer && ANSWER_RULES].filter(Boolean).join('\n');
     if (kind === 'generate') {
         const buildRules = closing(ask ? withAskRules(BUILD_RULES) : BUILD_RULES);
         const text = `Create a complete web application for this user request: "${String(prompt).trim()}"${image ? IMAGE_NOTE : ''}\n\nRead the project rules above carefully.\n\n${buildRules}`;
@@ -53,7 +54,9 @@ export function buildMessages({ rules, kind = 'generate', prompt, existing = nul
 
 const fixPrompt = (problems) => `Automated checks found these problems:\n- ${problems.join('\n- ')}\n\nReturn the COMPLETE corrected project in the same <file> block format. Emit all files in full.`;
 
-async function evaluate({ text, kind, existing, check, scan, ask = false }) {
+async function evaluate({ text, kind, existing, check, scan, ask = false, answer = false }) {
+    const reply = answer ? parseReply(text) : null;
+    if (reply) return { ok: true, reply };
     if (ask) {
         // A question wins over any files sent with it: the model was not sure, so the person decides.
         const a = parseAsk(text);
@@ -81,7 +84,7 @@ async function evaluate({ text, kind, existing, check, scan, ask = false }) {
  * a passing result carries imageUsed (whether the model that built the app received it).
  * With ask:true a new app may instead return { ok:true, question, ... } with no files (lib/ask.js).
  */
-export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false, notes = false }) {
+export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false, notes = false, answer = false }) {
     const mayAsk = ask && kind === 'generate';
     const attempts = [];
     let costUsd = 0;
@@ -92,7 +95,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         if (calls >= maxCalls) { attempts.push({ model, cause: 'budget', error: 'call limit reached for this build' }); break; }
         if (llm.isOpen?.(model)) { attempts.push({ model, skipped: 'breaker open' }); continue; }
         let sentImage = image && kind === 'generate' && visionModels?.has(model) ? image : null;
-        let messages = buildMessages({ rules, kind, prompt, existing, image: sentImage, ask: mayAsk, honest, screen, notes });
+        let messages = buildMessages({ rules, kind, prompt, existing, image: sentImage, ask: mayAsk, honest, screen, notes, answer });
         let res;
         try {
             calls += 1;
@@ -104,7 +107,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
                 // (nothing was generated, so this does not count against the call limit)
                 attempts.push({ model, cause: 'picture_refused', error: String(e.message).slice(0, 120) });
                 sentImage = null;
-                messages = buildMessages({ rules, kind, prompt, existing, ask: mayAsk, honest, screen, notes });
+                messages = buildMessages({ rules, kind, prompt, existing, ask: mayAsk, honest, screen, notes, answer });
                 res = await llm.chat({ model, messages, deadline });
             }
         } catch (e) {
@@ -114,7 +117,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             continue;
         }
         costUsd += res.costUsd || 0;
-        let outcome = await evaluate({ text: res.text, kind, existing, check, scan, ask: mayAsk });
+        let outcome = await evaluate({ text: res.text, kind, existing, check, scan, ask: mayAsk, answer });
         let fixes = 0;
         let written = notes ? parseNotes(res.text) : null; // goes with the draft that is handed over
         let usable = outcome.soft ? { ...outcome, notes: written } : null; // the latest draft that can be handed over if no repair does better
@@ -136,6 +139,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         }
         attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), fixes });
         if (!outcome.ok && usable) { outcome = { ok: true, files: usable.files, merged: usable.merged, unresolved: usable.problems }; written = usable.notes; }
+        if (outcome.reply) return { ok: true, reply: outcome.reply, model, attempts, costUsd, fixes };
         if (outcome.question) return { ok: true, question: outcome.question, model, attempts, costUsd, fixes, ...(image ? { imageUsed: !!sentImage } : {}) };
         if (outcome.ok) {
             const built = outcome.merged || outcome.files;

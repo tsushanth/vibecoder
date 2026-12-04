@@ -109,6 +109,18 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
         } catch { /* ignore */ }
     }
 
+    /** The message was answered in words: answer_shown ends what build_started (or tweak_started) began. */
+    async function buildAnswered(projectId, { userId, source, kind } = {}) {
+        try {
+            const t = now();
+            let s = starts.get(projectId);
+            if (s) starts.delete(projectId); else s = (await owners([projectId])).get(projectId) || {};
+            emit('answer_shown', { userId: s.userId || userId || null, props: {
+                duration_ms: Number.isFinite(s.at) ? t - s.at : undefined, build_kind: kind || s.kind, source: s.source || source,
+            } });
+        } catch { /* ignore */ }
+    }
+
     const buildReady = (projectId, opts) => outcome('build_ready', projectId, opts);
     const buildFailed = (projectIds, opts) => outcome('build_failed', projectIds, opts);
 
@@ -125,5 +137,5 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
         } catch { return false; }
     }
 
-    return { buildStarted, planRequested, buildAsked, buildReady, buildFailed, loginDue, _sizes: () => ({ starts: starts.size, plans: plans.size, logins: logins.size }) };
+    return { buildStarted, planRequested, buildAsked, buildAnswered, buildReady, buildFailed, loginDue, _sizes: () => ({ starts: starts.size, plans: plans.size, logins: logins.size }) };
 }

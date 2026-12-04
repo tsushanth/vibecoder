@@ -51,7 +51,7 @@ import { isCommitSha } from '../lib/commitId.js';
 import { needsHostedPreview, hostedPreviewUrl, legacyPreviewAddress } from '../lib/hostedPreview.js';
 import { withoutHiddenFiles } from '../lib/hiddenFiles.js';
 import { mayHoldReferencePicture, withoutReferencePicture } from '../lib/referencePicture.js';
-import { NOTES_TTL_MS, clientCan, mayNote, normalizeNotes, createTtlStore } from '../lib/collabFlow.js';
+import { NOTES_TTL_MS, clientCan, mayNote, normalizeNotes, createTtlStore, createAnswerLedger, cleanReply } from '../lib/collabFlow.js';
 import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion } from '../lib/askFlow.js';
 import { createTweakGuard } from '../lib/tweakGuard.js';
 
@@ -266,6 +266,28 @@ function buildProgressPayload({ status, createdAt, entry, now = Date.now() }) {
 
 // What a finished build says about itself (lib/collabFlow.js), kept until the client that can show it has had time to poll.
 const buildNotes = createTtlStore({ ttlMs: NOTES_TTL_MS });
+const answers = createAnswerLedger();
+
+// The worker answered in words instead of building. The placeholder project goes (there is no app), the reply waits for the next
+// poll, and the build reserved against the person's day is given back. Returns false when there was nothing usable to keep.
+async function recordReply(projectId, raw, { userId, source } = {}) {
+    const text = cleanReply(raw);
+    if (!text || !projectId) return false;
+    const { data: project, error } = await supabase.from('projects').select('creator_id, status, created_at').eq('id', projectId).maybeSingle();
+    if (error || !project) return Boolean(answers.read(projectId)); // a repeated callback: already answered
+    if (project.status && project.status !== 'building') return true;
+    answers.keep(projectId, { userId: project.creator_id, text, startedAt: project.created_at });
+    void buildEvents.buildAnswered(projectId, { userId, source });
+    const gone = await supabase.from('projects').delete().eq('id', projectId).eq('status', 'building');
+    if (gone?.error) {
+        console.error(`[answer-reply] placeholder not removed code=${gone.error.code || 'none'}`);
+        await supabase.from('projects').update({ status: 'failed' }).eq('id', projectId);
+    }
+    buildProgress.delete(projectId);
+    answers.count(project.creator_id);
+    await answers.giveBack(projectId);
+    return true;
+}
 
 // A project waiting for an answer. Only a client that can show the question gets it. A client that cannot was never asked; if it looks at
 // a question asked elsewhere (same account, newer client) it sees an ordinary stopped build.
@@ -532,6 +554,7 @@ async function proxyWorkerSSE(workerResponse, res, {
     onResult = null,
     onError = null,
     onQuestion = null,
+    onReply = null,
     label = 'proxy',
     trace = null // optional object; receives workerError (the raw worker message, for the failure classifier only)
 } = {}) {
@@ -599,6 +622,9 @@ async function proxyWorkerSSE(workerResponse, res, {
                         } else if (parsed.type === 'question' && onQuestion) {
                             resultReceived = true; // the build ended with a question: that is a result, not a failure
                             await onQuestion(parsed, res);
+                        } else if (parsed.type === 'reply' && onReply) {
+                            resultReceived = true; // answered in words: a result, not a failure
+                            await onReply(parsed, res);
                         } else if (parsed.type === 'error') {
                             // A build the user asked for failed on the worker. Without this the only trace was a log line,
                             // so a multi-day outage (every build dying at startup) went unnoticed.
@@ -834,11 +860,14 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             // a question is kept on the project row, so without one the build is not asked to ask
             ...(askThisBuild && placeholderProjectId && { ask: true }),
             ...(mayNote(req) && { notes: true }),
+            ...(!clientWantsStream && placeholderProjectId && answers.may(req, userId) && { answer: true }),
             ...(!clientWantsStream && { callbackUrl, callbackSecret: WORKER_SECRET })
         };
         if (referenceImage && typeof referenceImage === 'string') {
             workerBody.referenceImage = referenceImage;
         }
+
+        if (workerBody.answer) answers.hold(placeholderProjectId, admission?.daily?.release); // before dispatch: the reply can be quick
 
         genPhase = 'dispatch';
         const workerResponse = clientWantsStream
@@ -1453,7 +1482,10 @@ router.post('/:id/build-complete', async (req, res) => {
         if (secret !== WORKER_SECRET) return res.status(401).json({ error: 'Unauthorized' });
         if (!id) return res.status(400).json({ error: 'Missing id' });
 
-        if (status === 'question') {
+        if (status === 'reply') {
+            const kept = await recordReply(id, req.body.reply, { userId: typeof userId === 'string' ? userId : undefined });
+            if (!kept) await markProjectFailed(supabase, id, FAIL_CLASS.NO_RESULT, { phase: 'reply', path: 'callback' });
+        } else if (status === 'question') {
             const saved = await recordQuestion(id, req.body.question, { userId: typeof userId === 'string' ? userId : undefined });
             if (saved.state) {
                 console.log(`[build-complete] Project ${id} is waiting for an answer`);
@@ -2023,6 +2055,12 @@ router.get('/:id/progress', async (req, res) => {
     try {
         const { id } = req.params;
         const { userId } = req.query;
+        const answered = clientCan(req, 'answer') ? answers.read(id) : null;
+        if (answered) {
+            if (userId && answered.userId && answered.userId !== userId) return res.status(403).json({ error: 'Not your project' });
+            res.set('Cache-Control', 'no-store');
+            return res.json({ success: true, status: 'reply', phase: 'reply', detail: '', percent: 0, startedAt: new Date(answered.startedAt || Date.now()).toISOString(), events: [], reply: answered.text });
+        }
         const { data, error } = await supabase
             .from('projects')
             .select('id, creator_id, status, created_at, updated_at')
@@ -2469,7 +2507,8 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         }
 
         // 4. Record usage for subscription tracking
-        await recordUsage(userId, ACTION_TYPES.tweak, id);
+        const mayAnswerHere = answers.may(req, userId);
+        const used = await recordUsage(userId, ACTION_TYPES.tweak, id);
         console.log(`[tweak] Usage recorded for user ${userId} on project ${id}`);
         const tweakSource = sourceFromRequest(req);
         const tweakStartedAt = Date.now();
@@ -2501,7 +2540,8 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 repoName,
                 tweakDescription: tweakDescription.trim(),
                 stream: true,
-                ...(mayNote(req) && { notes: true })
+                ...(mayNote(req) && { notes: true }),
+                ...(mayAnswerHere && { answer: true })
             }),
             signal: AbortSignal.timeout(600000)
         });
@@ -2525,6 +2565,19 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         const resultReceived = await proxyWorkerSSE(workerResponse, res, {
             label: 'tweak',
             trace: tweakTrace,
+            // A question about the app: answered, nothing changed, and the change it was counted as is given back.
+            onReply: mayAnswerHere ? async (parsed, res) => {
+                const text = cleanReply(parsed.reply);
+                if (!text) { tweakDone('tweak_failed', 'NO_RESULT'); res.write(`data: ${JSON.stringify({ type: 'error', error: 'Could not apply the change. Please try again.' })}\n\n`); return; }
+                tweakOutcome = 'answer_shown';
+                appEvents.emit('answer_shown', { userId, props: { source: tweakSource, build_kind: 'tweak', duration_ms: Date.now() - tweakStartedAt } });
+                answers.count(userId);
+                if (used?.usageId) {
+                    const { error } = await supabase.from('subscription_usage').delete().eq('id', used.usageId);
+                    if (error) console.warn(`[tweak] answered change not given back code=${error.code || 'none'}`);
+                }
+                res.write(`data: ${JSON.stringify({ type: 'reply', success: true, reply: text, used: limitCheck.used, limit: limitCheck.limit, remaining: limitCheck.remaining, unlimited: limitCheck.unlimited })}\n\n`);
+            } : null,
             onResult: async (parsed, res) => {
                 tweakDone('tweak_ready');
                 // Update the project's bundle in DB

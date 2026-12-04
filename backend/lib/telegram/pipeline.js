@@ -21,7 +21,7 @@ export function createLoopbackBuilds({ baseUrl = DEFAULT_BASE, fetchImpl = (...a
             // The bot's userId is not backed by a token (unlinked chats use a bot-owned id), so it proves itself with the internal
             // signature (lib/internalAuth.js). No header is sent when there is no secret: the server then treats the call as public.
             headers: { 'Content-Type': 'application/json', 'x-client-platform': 'api', ...internalHeaders(userId) },
-            body: JSON.stringify({ prompt, userId, userName, stream: false, source: 'telegram', capabilities: ['ask', 'notes'] }), // the bot can show a question and the build's notes (bot.js)
+            body: JSON.stringify({ prompt, userId, userName, stream: false, source: 'telegram', capabilities: ['ask', 'notes', 'answer'] }), // the bot can show a question, notes and a reply in words (bot.js)
             signal: AbortSignal.timeout(startTimeoutMs),
         });
         if (!res.ok) {
@@ -54,7 +54,7 @@ export function createLoopbackBuilds({ baseUrl = DEFAULT_BASE, fetchImpl = (...a
 
     /** The same payload the apps poll: { status: building|ready|failed|question, phase, percent, ... } or null. */
     async function progress(projectId, userId) {
-        const q = `?ask=1&notes=1${userId ? `&userId=${encodeURIComponent(userId)}` : ''}`;
+        const q = `?ask=1&notes=1&answer=1${userId ? `&userId=${encodeURIComponent(userId)}` : ''}`;
         const res = await fetchImpl(`${base()}/api/projects/${encodeURIComponent(projectId)}/progress${q}`, { signal: AbortSignal.timeout(10_000) });
         return res.ok ? res.json() : null;
     }
