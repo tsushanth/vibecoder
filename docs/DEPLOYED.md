@@ -1,5 +1,14 @@
 # Deployed releases (Play)
 
+## vibe-proxy: sign-in by emailed code switched on, 2026-12-04 UTC (PR #259, main 1f95189)
+- Code: `vibe-proxy` v14 -> v15, image deployment-01M91DFK2PD0TWNW4RV1043R9K, `flyctl deploy --remote-only --ha=false` from a clean detached worktree of origin/main 1f95189 (`platform` tree b9279db). The 85 source files running are hash-equal to main. The only runtime change since v14 is the wording of the sign-in code email. Platform tests 1129/1129 on that tree.
+- Switch: v16 is the same image with the new secret `AUTH_CODE_ENABLED=true`. One machine, health check passing. No migration.
+- OFF SWITCH: `flyctl secrets unset AUTH_CODE_ENABLED -a vibe-proxy` (restarts the machine; a request for a code then sends the usual link and a typed code answers `invalid_link`).
+- Rollback to v14: unset the secret first, because older images send an earlier wording of the email, then from `platform/` on main `flyctl deploy -a vibe-proxy --ha=false --image registry.fly.io/vibe-proxy:deployment-01M91CZC7FFNXSYRHHKCKW4NVH` (not rehearsed).
+- Verified live on a temporary app with one test mailbox, 3 emails, app and its rows removed afterwards: the code email matches the approved text; the code signs in once and is refused the second time; after 5 wrong tries the right code is refused; a sign-in link still signs in once.
+- Generated apps do not use codes yet: the worker half is not wired.
+- Privacy page wording for apps made with VibeBuild (PR #258) is merged and NOT deployed. The next website deploy publishes it along with every other unreleased change under `web/`.
+
 ## Publishing confirms access changes and checks app names; the site list route takes the internal secret, 2026-12-04 UTC (PR #257, main b2dbb1b)
 - `vibecoder-api` v105 -> v106, image deployment-01M91D1MVC6NFZEGPEH2V86XED, from a clean detached worktree of origin/main b2dbb1b; the 123 .js/.mjs files running hash-equal to it. v107 and v108 are later releases from main and include it. No migration, no new secret.
 - `vibe-proxy` v13 -> v14, image deployment-01M91CZC7FFNXSYRHHKCKW4NVH, same commit (`platform` tree 320e143), `flyctl deploy --remote-only --ha=false`; the 83 source files running hash-equal to it. One machine, health check passing. vibe.verify stays off.
