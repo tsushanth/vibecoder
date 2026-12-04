@@ -1,5 +1,14 @@
 # Deployed releases (Play)
 
+## vibe-proxy: sign-in by emailed code, platform half (off); first proxy release since 10-06, 2026-12-04 UTC (PR #254, main 5167eb6)
+- `vibe-proxy` v12 -> v13, image deployment-01M91CM204EKQ9A2E58237WQ1H, `flyctl deploy --remote-only --ha=false` from a clean detached worktree of origin/main 5167eb6 (`platform` tree 1b11f69). The 85 source files running are hash-equal to main. One machine, health check passing. No migration, secret or flag change.
+- Carries #254 (sign-in by emailed code: off unless `AUTH_CODE_ENABLED` is `"true"`, which is not set) and the platform changes of #175 (vibe.verify stays off; migration 010 is not applied). The worker is not wired for codes.
+- Checks before: platform tests 1124/1124 (local Postgres), worker tests 696 passed, 3 skipped. 31 requests run against the v12 source and this tree, each on a local database with migrations 001-009: same responses, mail and row counts; the entry point starts without 010.
+- Verified live on a temporary app, removed afterwards, with no email sent: a typed code answers `invalid_link`; a verify route answers 404; a link sign-in (link row placed directly) works once, then `me`, sign-out and 401.
+- Not verified: sending a real email through v13, a scheduled job run, a live connector or upload call, the rollback below.
+- Rollback: from `platform/` on main, `flyctl deploy -a vibe-proxy --ha=false --image registry.fly.io/vibe-proxy:deployment-01M493BAGMTCBZBECZNR1F6XNZ` (v12). Anything deployed to the proxy after v13 should roll back to v13.
+- Turning codes on waits for approval of the email text.
+
 ## Android 2.7.10 (86) 2026-12-04: uploaded to the internal track as a draft, queued behind 2.7.9 (85)
 - Source: origin/main `e017ce0` (#249, version bump on top of #248). Release tag `play/2.7.10-86` is not created yet; the release-approvals engine creates it when it takes the build to production. AAB sha256 `f77f92b49dfa2df1bc6ce9b1b192e9972edad44257f7834dbe34508836254131`, built from exactly that commit in a clean detached checkout (`testDebugUnitTest lintDebug lintRelease bundleRelease assembleRelease`, no minify), `jarsigner -verify` ok, uploaded with the Play edit API (bundle and release notes only; no listing text or images).
 - Contents compared with 2.7.9: #246 (answers that need no build, and the notes after a build or change), #247 (the translated busy message), #230 (preview views get a real height), #248 (tests only). The manifest differs from a build of 2.7.9's commit only in the version and resource ids; no new permission.
