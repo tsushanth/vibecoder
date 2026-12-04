@@ -4,6 +4,8 @@
 //   - the app keys stored in the data proxy's vault (under the project-id app and under each site's subdomain app).
 // Every step is idempotent (something already gone counts as done), runs for all items even if one fails, never throws, and logs
 // only counts and status codes: no user id, project id, repo name or key name. `failed` names the steps that need a retry.
+// `left` names a step the build server answered with an error: asking again may never succeed, so it does not hold the account
+// deletion back; the repo can still be found later, since its name carries the id of a project that no longer exists.
 import { WORKER_URL, WORKER_SECRET } from '../config/constants.js';
 import { ownRepoName } from './deletionTargets.js';
 
@@ -45,7 +47,8 @@ export async function deleteProjectRepos(repoNames, { recorded = [], fetchImpl =
     // The worker only looks in its own organisation, so "already gone" for a repo a project recorded can also mean it is elsewhere.
     const missing = results.filter((r) => r.missing).length;
     if (missing) log(`[account-cleanup] github repos: ${missing} recorded repo(s) not found by the build server`);
-    return { total: repoNames.length, failed: bad.length, ...(missing ? { missing } : {}) };
+    const unanswered = bad.filter((r) => r.why === 'timeout' || r.why === 'unreachable').length;
+    return { total: repoNames.length, failed: bad.length, ...(unanswered ? { unanswered } : {}), ...(missing ? { missing } : {}) };
 }
 
 /** Removes the stored screenshot of each project. Removing a missing object is not an error in storage. */
@@ -88,14 +91,16 @@ export async function deleteAppKeys(appIds, proxyAdmin, { log = console.warn } =
 }
 
 /** All three, for one account. `repos` are the repo names shown to be these projects' own (default: all that follow from their
- *  ids). Returns { failed: ['github'|'screenshots'|'keys', ...] } (empty = everything removed). Never throws. */
+ *  ids). Returns { failed: ['github'|'screenshots'|'keys', ...], left: [] | ['github'] } (both empty = everything removed). A repo
+ *  step is `failed` when the build server could not be reached (retry) and `left` when it answered with an error. Never throws. */
 export async function deleteAccountExternalData({ projects, repos: repoNames = repoNamesFor(projects), subdomains = [], proxyAdmin, storage, fetchImpl, log = console.warn } = {}) {
-    const failed = [];
+    const failed = []; const left = [];
     const ids = (projects || []).map((p) => p?.id).filter(Boolean);
     try {
         const recorded = (projects || []).map((p) => p?.github_repo).filter(Boolean);
         const repos = await deleteProjectRepos(repoNames, { recorded, fetchImpl, log });
-        if (repos.failed) failed.push('github');
+        if (repos.unanswered) failed.push('github');
+        else if (repos.failed) left.push('github');
     } catch { failed.push('github'); }
     try {
         const shots = await deleteThumbnails(ids, storage, { log });
@@ -105,5 +110,5 @@ export async function deleteAccountExternalData({ projects, repos: repoNames = r
         const keys = await deleteAppKeys([...ids, ...subdomains], proxyAdmin, { log });
         if (keys.failed) failed.push('keys');
     } catch { failed.push('keys'); }
-    return { failed };
+    return { failed, left };
 }
