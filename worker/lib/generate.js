@@ -2,7 +2,7 @@
 import { parseFiles } from './files.js';
 import { staticChecks } from './checks.js';
 import { ASK_FIX_PROMPT, parseAsk, withAskRules } from './ask.js';
-import { HONEST_RULES } from './collab.js';
+import { HONEST_RULES, SCREEN_RULES } from './collab.js';
 
 export const FORMAT = `
 
@@ -30,10 +30,11 @@ const REFUSED_REQUEST = new Set([400, 413, 415, 422]);
  * image: optional { dataUrl }, only for a new app and a model that accepts pictures. Without it the request is plain text.
  * ask: the model may reply with a question instead of the app (lib/ask.js). New apps only; false leaves every prompt unchanged.
  * honest: adds the rules about never claiming something happened (lib/collab.js), to new apps and edits.
+ * screen: adds the rules about broken values on screen, likewise.
  */
-export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null, ask = false, honest = false }) {
+export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null, ask = false, honest = false, screen = false }) {
     const system = `${rules}${FORMAT}`;
-    const closing = (base) => (honest ? `${base}\n${HONEST_RULES}` : base);
+    const closing = (base) => [base, screen && SCREEN_RULES, honest && HONEST_RULES].filter(Boolean).join('\n');
     if (kind === 'generate') {
         const buildRules = closing(ask ? withAskRules(BUILD_RULES) : BUILD_RULES);
         const text = `Create a complete web application for this user request: "${String(prompt).trim()}"${image ? IMAGE_NOTE : ''}\n\nRead the project rules above carefully.\n\n${buildRules}`;
@@ -63,11 +64,13 @@ async function evaluate({ text, kind, existing, check, scan, ask = false }) {
     }
     const merged = kind === 'generate' ? files : { ...(existing || {}), ...files };
     const c = await check(merged);
-    if (!c.ok) return { ok: false, cause: 'check_failed', problems: c.problems, files, merged };
+    // soft: the app runs but shows something broken. It is repaired like any failure, but never costs the person their app.
+    if (!c.ok && !c.soft) return { ok: false, cause: 'check_failed', problems: c.problems, files, merged };
     // Safety scan (hardcoded secrets, outside requests) runs only on a draft that already passed the normal checks, and its
     // findings (kind, file, line; never values) go through the same fix pass.
     const s = scan ? await scan(merged) : { ok: true };
-    return s.ok ? { ok: true, files, merged } : { ok: false, cause: 'scan_failed', problems: s.problems, files, merged };
+    if (!s.ok) return { ok: false, cause: 'scan_failed', problems: s.problems, files, merged };
+    return c.ok ? { ok: true, files, merged } : { ok: false, soft: true, cause: 'screen_check', problems: c.problems, files, merged };
 }
 
 /**
@@ -77,7 +80,7 @@ async function evaluate({ text, kind, existing, check, scan, ask = false }) {
  * a passing result carries imageUsed (whether the model that built the app received it).
  * With ask:true a new app may instead return { ok:true, question, ... } with no files (lib/ask.js).
  */
-export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false }) {
+export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false }) {
     const mayAsk = ask && kind === 'generate';
     const attempts = [];
     let costUsd = 0;
@@ -88,7 +91,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         if (calls >= maxCalls) { attempts.push({ model, cause: 'budget', error: 'call limit reached for this build' }); break; }
         if (llm.isOpen?.(model)) { attempts.push({ model, skipped: 'breaker open' }); continue; }
         let sentImage = image && kind === 'generate' && visionModels?.has(model) ? image : null;
-        let messages = buildMessages({ rules, kind, prompt, existing, image: sentImage, ask: mayAsk, honest });
+        let messages = buildMessages({ rules, kind, prompt, existing, image: sentImage, ask: mayAsk, honest, screen });
         let res;
         try {
             calls += 1;
@@ -100,7 +103,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
                 // (nothing was generated, so this does not count against the call limit)
                 attempts.push({ model, cause: 'picture_refused', error: String(e.message).slice(0, 120) });
                 sentImage = null;
-                messages = buildMessages({ rules, kind, prompt, existing, ask: mayAsk, honest });
+                messages = buildMessages({ rules, kind, prompt, existing, ask: mayAsk, honest, screen });
                 res = await llm.chat({ model, messages, deadline });
             }
         } catch (e) {
@@ -112,6 +115,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         costUsd += res.costUsd || 0;
         let outcome = await evaluate({ text: res.text, kind, existing, check, scan, ask: mayAsk });
         let fixes = 0;
+        let usable = outcome.soft ? outcome : null; // the latest draft that can be handed over if no repair does better
         while (!outcome.ok && outcome.cause !== 'declined_text' && fixes < maxFixPasses && calls < maxCalls) {
             fixes += 1;
             calls += 1;
@@ -125,10 +129,12 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             }
             costUsd += res.costUsd || 0;
             outcome = await evaluate({ text: res.text, kind, existing, check, scan, ask: badAsk });
+            if (outcome.soft) usable = outcome;
         }
         attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), fixes });
+        if (!outcome.ok && usable) outcome = { ok: true, files: usable.files, merged: usable.merged, unresolved: usable.problems };
         if (outcome.question) return { ok: true, question: outcome.question, model, attempts, costUsd, fixes, ...(image ? { imageUsed: !!sentImage } : {}) };
-        if (outcome.ok) return { ok: true, files: outcome.merged || outcome.files, model, attempts, costUsd, fixes, ...(image ? { imageUsed: !!sentImage } : {}) };
+        if (outcome.ok) return { ok: true, files: outcome.merged || outcome.files, model, attempts, costUsd, fixes, ...(outcome.unresolved && { unresolved: outcome.unresolved }), ...(image ? { imageUsed: !!sentImage } : {}) };
     }
     const causes = attempts.map((a) => a.cause);
     const cause = causes.includes('scan_failed') ? 'scan_failed' : causes.includes('check_failed') ? 'check_failed' : causes.includes('declined_text') ? 'declined_text'

@@ -81,3 +81,24 @@ test('the address helper takes https only', () => {
     assert.equal(hostedPreviewUrl('http://a.example', 'https://b.example'), 'https://b.example');
     assert.equal(needsHostedPreview({ headers: {} }), false);
 });
+
+test('switch on: the creator on an installed release is given the preview address, so the app need not publish one', async (t) => {
+    row.id = PID;
+    row.preview_url = `https://prev-01234567.vibebuild.cc`;
+    assert.ok(!('preview_url' in await read(android, 'tok-owner')), 'off by default');
+    process.env.ANDROID_PREVIEW_ADDRESS_ENABLED = 'true';
+    t.after(() => { delete process.env.ANDROID_PREVIEW_ADDRESS_ENABLED; });
+    const mine = await read(android, 'tok-owner');
+    assert.equal(mine.preview_url, row.preview_url); assert.equal(mine.bundle, BUNDLE); assert.ok(!('published_url' in mine));
+    row.published_url = 'https://todo.vibebuild.cc';
+    assert.equal((await read(android, 'tok-owner')).preview_url, 'https://todo.vibebuild.cc');
+    row.published_url = null;
+    for (const other of ['https://somebody.vibebuild.cc', 'http://prev-01234567.vibebuild.cc', null]) {
+        row.preview_url = other;
+        assert.ok(!('preview_url' in await read(android, 'tok-owner')), String(other));
+    }
+    row.preview_url = `https://prev-01234567.vibebuild.cc`;
+    assert.ok(!('preview_url' in await read(android, 'tok-stranger')));
+    assert.ok(!('preview_url' in await read({ ...android, 'x-preview-isolated': '1' }, 'tok-owner')));
+    assert.ok(!('preview_url' in await read({}, 'tok-owner')));
+});

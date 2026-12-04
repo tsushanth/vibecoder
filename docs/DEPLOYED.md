@@ -1,5 +1,11 @@
 # Deployed releases (Play)
 
+## Build server: apps must not say something happened when it did not, 2026-12-03 (PR #233, main 8b938a8)
+- Build server only, applied to the server's own copy of the worker (older than main, not replaced). `lib/collab.js` equalled main's; `lib/generate.js` and `server.js` got the same small hunks. New switch in the worker environment: `HONEST_RULES_ENABLED=true`; `/health` reports `honestRules`.
+- Tests on a copy of the server's code before and after: the same failures (tests for features that copy does not have), plus the 4 new tests passing. Worker suite on main without the APK tests: 646/646.
+- Verified live with 3 builds from a throwaway account: a salon booking page, a Korean bakery order page and an edit asking for a "the salon has it covered" message all say the request is saved on this device only and was not sent.
+- Rollback: delete the `HONEST_RULES_ENABLED` line from the worker `.env` and restart, or run the rollback script kept on the server.
+
 ## API to build server over HTTPS, 2026-12-03 (API v95)
 - Build server: Caddy 2.11.9 (official package) in front of the worker with a Let's Encrypt certificate that renews itself, on a hostname under a company domain (DNS record only, not proxied). Request headers are removed from Caddy's logs (checked with a made-up header). The Caddy configuration lives on the server (`/etc/caddy/Caddyfile`), not in this repository. The worker was not changed or restarted for this.
 - API: `WORKER_URL` secret changed to the HTTPS address, v94 -> v95, same image. Rollback: set `WORKER_URL` back to its previous value with `flyctl secrets set ... -a vibecoder-api`.

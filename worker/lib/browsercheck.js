@@ -31,7 +31,18 @@ async function serveFromMemory(page, files) {
     });
 }
 
-export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH, timeoutMs = 25000, maxClicks = 40 } = {}) {
+// A broken value a person can see: the app runs without an error and still shows it (a timer reading NaN:NaN).
+const BROKEN_VALUE = String.raw`[^\n]{0,40}(?<![A-Za-z])(?:NaN(?![oO])|Invalid Date|\[object Object\])[^\n]{0,20}`;
+
+async function brokenOnScreen(page) {
+    return page.evaluate((source) => {
+        const m = `${document.title}\n${document.body ? document.body.innerText : ''}`.match(new RegExp(source));
+        return m ? m[0].trim().slice(0, 60) : null;
+    }, BROKEN_VALUE).catch(() => null);
+}
+
+/** screen: an array to collect broken values seen on screen (nothing is looked for without it). */
+export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH, timeoutMs = 25000, maxClicks = 40, screen = null } = {}) {
     if (!chrome) return [];
     let puppeteer;
     try { puppeteer = (await import('puppeteer-core')).default; } catch { console.warn('[browsercheck] puppeteer-core missing, build not checked'); return []; }
@@ -48,6 +59,15 @@ export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH,
         const work = (async () => {
             await page.goto(`${CHECK_ORIGIN}/index.html`, { waitUntil: 'load', timeout: 12000 });
             await new Promise((r) => setTimeout(r, 400));
+            const seen = new Set();
+            const look = async (when) => {
+                if (!screen || screen.length >= 2) return;
+                const value = await brokenOnScreen(page);
+                if (!value || seen.has(value)) return;
+                seen.add(value);
+                screen.push(`the screen shows "${value}" ${when}. Fix the cause: a value read under the wrong name, or used without being checked (if that text is meant to be there, leave it)`);
+            };
+            await look('when the page loads');
             await page.evaluate(() => {
                 document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea').forEach((i) => {
                     const t = i.type;
@@ -58,8 +78,9 @@ export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH,
             });
             const total = await page.evaluate((sel) => document.querySelectorAll(sel).length, CONTROLS);
             for (let i = 0; i < Math.min(total, maxClicks); i++) {
-                await page.evaluate((sel, i) => { const e = document.querySelectorAll(sel)[i]; const r = e && e.getBoundingClientRect(); if (r && r.width && r.height) e.click(); }, CONTROLS, i).catch(() => {});
+                const pressed = await page.evaluate((sel, i) => { const e = document.querySelectorAll(sel)[i]; const r = e && e.getBoundingClientRect(); if (!r || !r.width || !r.height) return null; const label = (e.getAttribute('aria-label') || e.innerText || e.value || e.id || 'a control').trim().slice(0, 40); e.click(); return label; }, CONTROLS, i).catch(() => null);
                 await new Promise((r) => setTimeout(r, 50));
+                if (pressed !== null) await look(`after pressing "${pressed}"`);
             }
             if (files['vibe.js']) {
                 await new Promise((r) => setTimeout(r, 900)); // let in-flight SDK calls settle
@@ -92,10 +113,12 @@ export function filesForRun(files, { vibe = false, sdk = loadVibeSdk(), packs = 
 /** Static checks first (cheap), then the browser check. Async; usable as generateApp's `check`.
  *  opts.vibe: the vibe proxy SDK is enabled. The browser check then runs the app with the real vibe.js injected. */
 export async function fullChecks(files, opts = {}) {
-    const { vibe = false, packs = false, packConfig, verify = false, ...runtimeOpts } = opts;
+    const { vibe = false, packs = false, packConfig, verify = false, screenValues = false, ...runtimeOpts } = opts;
     const s = staticChecks(files, { vibe, packs, packConfig, verify });
     if (!s.ok) return s;
     const runFiles = filesForRun(files, { vibe, packs, verify });
-    const problems = await runtimeProblems(runFiles, runtimeOpts);
-    return problems.length ? { ok: false, hasApp: true, problems } : s;
+    const screen = screenValues ? [] : null;
+    const problems = await runtimeProblems(runFiles, { ...runtimeOpts, screen });
+    if (problems.length) return { ok: false, hasApp: true, problems: [...problems, ...(screen || [])] };
+    return screen?.length ? { ok: false, soft: true, hasApp: true, problems: screen } : s;
 }

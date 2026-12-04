@@ -48,7 +48,7 @@ import { recordSignupSource } from '../lib/signupSource.js';
 import { noteProjectCreated } from '../lib/outreachEventsInstance.js';
 import { watchBuild, refuse, insertRefusal, reportRefusal } from '../lib/buildRefusal.js';
 import { isCommitSha } from '../lib/commitId.js';
-import { needsHostedPreview, hostedPreviewUrl } from '../lib/hostedPreview.js';
+import { needsHostedPreview, hostedPreviewUrl, legacyPreviewAddress } from '../lib/hostedPreview.js';
 import { withoutHiddenFiles } from '../lib/hiddenFiles.js';
 import { mayHoldReferencePicture, withoutReferencePicture } from '../lib/referencePicture.js';
 import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion } from '../lib/askFlow.js';
@@ -2192,6 +2192,8 @@ router.get('/:id', async (req, res) => {
         const hosted = legacy && (remix || !creator);
         if (hosted) bundle = null;
 
+        const ownAddress = creator ? legacyPreviewAddress(data) : null;
+
         // A leftover reference picture goes only to the creator, proved by their own token. A fork's copy came from someone else.
         if (mayHoldReferencePicture(bundle)) {
             const own = !remix && await byCreator();
@@ -2224,7 +2226,8 @@ router.get('/:id', async (req, res) => {
                 initialPrompt: data.initial_prompt,
                 // Those releases read the address only under this name. Their owner can make a preview themselves, so a preview
                 // site is not passed off to them as the published one.
-                ...(hosted ? { published_url: hostedPreviewUrl(data.published_url, creator ? null : data.preview_url) } : {})
+                ...(hosted ? { published_url: hostedPreviewUrl(data.published_url, creator ? null : data.preview_url) } : {}),
+                ...(ownAddress ? { preview_url: ownAddress } : {})
             }
         });
 

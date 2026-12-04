@@ -3,7 +3,7 @@ import { stripPrivateFiles } from "./publishFilter.js";
 import { createReferenceCheck, createReferenceGuard } from "./referencePhoto.js";
 import { isHiddenPath } from "./hiddenFiles.js";
 import { removeSiteFiles } from "./removeSite.js";
-import { promoScript } from "./promoBar.js";
+import { injectBar, promoScript } from "./promoBar.js";
 import express from "express";
 import { Buffer } from "buffer";
 import zlib from "zlib";
@@ -313,10 +313,7 @@ const ADSENSE_SCRIPT = ADSENSE_CLIENT_ID && ADSENSE_AD_SLOT ? `
 
 function injectAds(html, mode, subdomain) {
   const script = (mode === 'adsense' && ADSENSE_SCRIPT) ? ADSENSE_SCRIPT : promoScript(subdomain);
-  if (html.includes('</body>')) {
-    return html.replace('</body>', script + '</body>');
-  }
-  return html + script;
+  return injectBar(html, script);
 }
 
 // ---------------------------------------------------------------------------
