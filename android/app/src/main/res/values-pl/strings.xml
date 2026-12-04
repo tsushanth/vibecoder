@@ -563,4 +563,8 @@
     <string name="build_notes_unchecked">Jeszcze niesprawdzone</string>
     <string name="build_notes_next">Następny krok</string>
     <string name="answer_reply_hint">Odpowiedz lub opisz aplikację do zbudowania</string>
+    <string name="preview_error_title">W tej aplikacji wystąpił błąd</string>
+    <string name="preview_error_fix">Napraw</string>
+    <string name="preview_error_dismiss">Odrzuć</string>
+    <string name="preview_error_request">Napraw ten błąd z podglądu: %1$s</string>
 </resources>

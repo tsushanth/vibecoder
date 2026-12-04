@@ -563,4 +563,8 @@
     <string name="build_notes_unchecked">Henüz kontrol edilmedi</string>
     <string name="build_notes_next">Sonraki adım</string>
     <string name="answer_reply_hint">Yanıtlayın veya yapılacak uygulamayı anlatın</string>
+    <string name="preview_error_title">Bu uygulamada bir hata oluştu</string>
+    <string name="preview_error_fix">Düzelt</string>
+    <string name="preview_error_dismiss">Kapat</string>
+    <string name="preview_error_request">Önizlemedeki bu hatayı düzelt: %1$s</string>
 </resources>

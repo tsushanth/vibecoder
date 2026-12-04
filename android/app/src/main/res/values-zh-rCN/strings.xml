@@ -563,4 +563,8 @@
     <string name="build_notes_unchecked">尚未检查</string>
     <string name="build_notes_next">下一步</string>
     <string name="answer_reply_hint">回复，或描述想构建的应用</string>
+    <string name="preview_error_title">此应用出现了错误</string>
+    <string name="preview_error_fix">修复</string>
+    <string name="preview_error_dismiss">忽略</string>
+    <string name="preview_error_request">请修复预览中的这个错误：%1$s</string>
 </resources>

@@ -563,4 +563,8 @@
     <string name="build_notes_unchecked">Not checked yet</string>
     <string name="build_notes_next">Next step</string>
     <string name="answer_reply_hint">Reply, or describe an app to build</string>
+    <string name="preview_error_title">This app ran into an error</string>
+    <string name="preview_error_fix">Fix this</string>
+    <string name="preview_error_dismiss">Dismiss</string>
+    <string name="preview_error_request">Fix this error from the preview: %1$s</string>
 </resources>

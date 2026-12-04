@@ -516,4 +516,8 @@
     <string name="build_notes_unchecked">Zatím nezkontrolováno</string>
     <string name="build_notes_next">Další krok</string>
     <string name="answer_reply_hint">Odpovězte nebo popište aplikaci k vytvoření</string>
+    <string name="preview_error_title">V této aplikaci došlo k chybě</string>
+    <string name="preview_error_fix">Opravit</string>
+    <string name="preview_error_dismiss">Zavřít</string>
+    <string name="preview_error_request">Oprav tuto chybu z náhledu: %1$s</string>
 </resources>

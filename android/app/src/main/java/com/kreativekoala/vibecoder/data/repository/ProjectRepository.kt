@@ -164,12 +164,14 @@ class ProjectRepository @Inject constructor(
         projectId: String,
         userId: String,
         tweakDescription: String,
-        via: String? = null
+        via: String? = null,
+        runtimeErrors: List<String> = emptyList()
     ): Flow<SseEvent> {
         val request = TweakRequest(
             userId = userId,
             tweakDescription = tweakDescription,
-            via = via
+            via = via,
+            runtimeErrors = runtimeErrors.map(::RuntimeError).takeIf { it.isNotEmpty() }
         )
         val jsonBody = gson.toJson(request)
         return TweakRecovery.recovering(

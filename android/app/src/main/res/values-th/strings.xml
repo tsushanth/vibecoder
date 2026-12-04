@@ -563,4 +563,8 @@
     <string name="build_notes_unchecked">ยังไม่ได้ตรวจสอบ</string>
     <string name="build_notes_next">ขั้นตอนถัดไป</string>
     <string name="answer_reply_hint">ตอบกลับ หรืออธิบายแอปที่อยากสร้าง</string>
+    <string name="preview_error_title">แอปนี้พบข้อผิดพลาด</string>
+    <string name="preview_error_fix">แก้ไข</string>
+    <string name="preview_error_dismiss">ปิด</string>
+    <string name="preview_error_request">แก้ข้อผิดพลาดนี้จากหน้าตัวอย่าง: %1$s</string>
 </resources>

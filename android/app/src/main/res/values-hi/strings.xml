@@ -565,4 +565,8 @@
     <string name="build_notes_unchecked">अभी जाँचा नहीं गया</string>
     <string name="build_notes_next">अगला कदम</string>
     <string name="answer_reply_hint">जवाब दें, या बनाने के लिए ऐप बताएँ</string>
+    <string name="preview_error_title">इस ऐप में एक गड़बड़ी हुई</string>
+    <string name="preview_error_fix">इसे ठीक करें</string>
+    <string name="preview_error_dismiss">हटाएँ</string>
+    <string name="preview_error_request">प्रीव्यू की यह गड़बड़ी ठीक करें: %1$s</string>
 </resources>

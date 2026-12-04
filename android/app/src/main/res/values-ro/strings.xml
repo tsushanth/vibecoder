@@ -516,4 +516,8 @@
     <string name="build_notes_unchecked">Încă neverificat</string>
     <string name="build_notes_next">Pasul următor</string>
     <string name="answer_reply_hint">Răspunde sau descrie o aplicație de creat</string>
+    <string name="preview_error_title">Aplicația a întâmpinat o eroare</string>
+    <string name="preview_error_fix">Repară</string>
+    <string name="preview_error_dismiss">Închide</string>
+    <string name="preview_error_request">Repară această eroare din previzualizare: %1$s</string>
 </resources>

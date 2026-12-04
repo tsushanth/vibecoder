@@ -214,6 +214,10 @@ interface VibeBuildApi {
     @POST("api/events/next-step")
     suspend fun nextStepEvent(@Body body: NextStepEventRequest): SuccessResponse
 
+    /** The preview showed an error the app threw (a count only), see NextStepEvents. */
+    @POST("api/events/preview-error")
+    suspend fun previewErrorShown(): SuccessResponse
+
     // System status (for maintenance banner)
     @GET("api/status")
     suspend fun getSystemStatus(): SystemStatusResponse

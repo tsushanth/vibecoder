@@ -563,4 +563,8 @@
     <string name="build_notes_unchecked">Belum disemak</string>
     <string name="build_notes_next">Langkah seterusnya</string>
     <string name="answer_reply_hint">Balas, atau terangkan aplikasi untuk dibina</string>
+    <string name="preview_error_title">Aplikasi ini mengalami ralat</string>
+    <string name="preview_error_fix">Baiki</string>
+    <string name="preview_error_dismiss">Tutup</string>
+    <string name="preview_error_request">Baiki ralat daripada pratonton ini: %1$s</string>
 </resources>

@@ -516,4 +516,8 @@
     <string name="build_notes_unchecked">Még nincs ellenőrizve</string>
     <string name="build_notes_next">Következő lépés</string>
     <string name="answer_reply_hint">Válaszoljon, vagy írja le a kívánt alkalmazást</string>
+    <string name="preview_error_title">Hiba történt az alkalmazásban</string>
+    <string name="preview_error_fix">Javítás</string>
+    <string name="preview_error_dismiss">Elvetés</string>
+    <string name="preview_error_request">Javítsd ki ezt az előnézeti hibát: %1$s</string>
 </resources>

@@ -169,6 +169,7 @@ fun CreateScreen(
                 onDeployConfirm = { subdomain -> viewModel.publishProject(subdomain) },
                 onDeployDismiss = { viewModel.dismissDeployDialog() },
                 onTweak = { desc, via -> viewModel.tweakProject(desc, via) },
+                onFixErrors = { desc, errors -> viewModel.tweakProject(desc, runtimeErrors = errors) },
                 draftTweak = uiState.tweakDraft,
                 onDraftDropped = { viewModel.dropTweakDraft() },
                 isTweaking = uiState.isTweaking,
