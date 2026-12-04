@@ -210,12 +210,18 @@
       "confirmTypeHint": "To confirm, type DELETE or one of these table names: {names}",
       "confirmPlaceholder": "Type to confirm",
       "confirmButton": "Delete and publish",
+      "needsAccessConfirmation": "इस अपडेट से ज़्यादा लोग सहेजा हुआ डेटा पढ़ सकेंगे। आपकी पुष्टि तक डेटाबेस में कुछ नहीं बदला गया है।",
+      "accessTitle": "ज़्यादा पहुँच की पुष्टि करें",
+      "accessIntro": "यह अपडेट प्रकाशित करने पर आपके लाइव डेटाबेस में पहले से सहेजा गया डेटा ज़्यादा लोग पढ़ सकेंगे:",
+      "accessTypeHint": "पुष्टि के लिए इनमें से किसी एक टेबल का नाम लिखें: {names}",
+      "accessButton": "अनुमति दें और प्रकाशित करें",
       "cancel": "Cancel",
       "kind": {
         "drop_table": "Table {table} will be deleted with all its rows",
         "drop_column": "Column {column} of table {table} will be deleted with its data",
         "change_type": "Column {column} of table {table} will change type; values that do not fit may be lost",
-        "make_required": "Column {column} of table {table} will become required; rows without a value will be affected"
+        "make_required": "Column {column} of table {table} will become required; rows without a value will be affected",
+        "widen_access": "टेबल {table} में पहले से सहेजी गई पंक्तियाँ ज़्यादा लोग पढ़ सकेंगे"
       }
     },
     "jobs": {

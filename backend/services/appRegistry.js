@@ -19,7 +19,8 @@ const UUID_LIKE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 // Schemas (vibe.schema.json) work differently from keys: the data lives in a per-app database keyed by the app id the browser calls,
 // i.e. the subdomain app, so there is nothing to hold under the project-id app and nothing to copy. The schema is pushed to each
 // subdomain app being deployed (so a preview and the published app have separate databases and a preview can never touch live data).
-// It is never destructive unless `source.allowDestructive === true` (the creator confirmed). A bundle without a schema, or one that
+// It is never destructive unless `source.allowDestructive === true`, and never lets more people read an existing table unless
+// `source.allowWiderAccess === true` (in both cases the creator confirmed). A bundle without a schema, or one that
 // cannot be read, leaves the existing database alone. A failed push never fails the deploy and is logged by code only; its outcome
 // is written to `source.result.schemaStatus` ('applied' | 'unchanged' | 'invalid' | 'needs_confirmation' | 'failed') when a result
 // object is given. Absent when the bundle has no readable schema. On 'needs_confirmation' the result also gets `destructive`
@@ -27,11 +28,11 @@ const UUID_LIKE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 import { schemaFromBundle } from '../lib/bundleSchema.js';
 import { sanitizeDestructive } from '../lib/schemaDestructive.js';
 
-export async function pushAppSchema(proxyAdmin, subdomain, bundle, { allowDestructive = false, log = console.warn, result } = {}) {
+export async function pushAppSchema(proxyAdmin, subdomain, bundle, { allowDestructive = false, allowWiderAccess = false, log = console.warn, result } = {}) {
     const found = schemaFromBundle(bundle);
     if (found.status !== 'found') return null;
     try {
-        const out = await proxyAdmin.setSchema(subdomain, found.spec, { allowDestructive: allowDestructive === true });
+        const out = await proxyAdmin.setSchema(subdomain, found.spec, { allowDestructive: allowDestructive === true, ...(allowWiderAccess === true ? { allowWiderAccess: true } : {}) });
         return out?.applied > 0 ? 'applied' : 'unchanged';
     } catch (e) {
         const code = e?.code || 'error';
@@ -84,7 +85,7 @@ export async function registerDeployedApp(proxyAdmin, subdomain, log = console.w
             await step('clear', async () => { await proxyAdmin.setManifest(projectId, null); });
         }
         if (source?.bundle) {
-            const status = await pushAppSchema(proxyAdmin, subdomain, source.bundle, { allowDestructive: source.allowDestructive === true, log, result: source.result });
+            const status = await pushAppSchema(proxyAdmin, subdomain, source.bundle, { allowDestructive: source.allowDestructive === true, allowWiderAccess: source.allowWiderAccess === true, log, result: source.result });
             if (status && source.result && typeof source.result === 'object') source.result.schemaStatus = status;
             const jobs = await pushAppJobs(proxyAdmin, subdomain, source.bundle, { log });
             if (jobs && source.result && typeof source.result === 'object') source.result.jobsStatus = jobs;

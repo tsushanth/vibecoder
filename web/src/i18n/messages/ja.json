@@ -210,12 +210,18 @@
       "confirmTypeHint": "To confirm, type DELETE or one of these table names: {names}",
       "confirmPlaceholder": "Type to confirm",
       "confirmButton": "Delete and publish",
+      "needsAccessConfirmation": "この更新を適用すると、保存済みのデータをより多くの人が読めるようになります。確認するまでデータベースは変更されません。",
+      "accessTitle": "公開範囲の拡大を確認",
+      "accessIntro": "この更新を公開すると、公開中のデータベースに保存済みの内容をより多くの人が読めるようになります：",
+      "accessTypeHint": "確認するには、次のいずれかのテーブル名を入力してください：{names}",
+      "accessButton": "許可して公開",
       "cancel": "Cancel",
       "kind": {
         "drop_table": "Table {table} will be deleted with all its rows",
         "drop_column": "Column {column} of table {table} will be deleted with its data",
         "change_type": "Column {column} of table {table} will change type; values that do not fit may be lost",
-        "make_required": "Column {column} of table {table} will become required; rows without a value will be affected"
+        "make_required": "Column {column} of table {table} will become required; rows without a value will be affected",
+        "widen_access": "テーブル {table} に保存済みの行を、より多くの人が読めるようになります"
       }
     },
     "jobs": {

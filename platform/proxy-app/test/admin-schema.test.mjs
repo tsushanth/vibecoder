@@ -48,6 +48,19 @@ test('allowDestructive is passed through only when it is literally true', async 
     }
 });
 
+test('allowWiderAccess is its own flag: passed through only when literally true, anything but a boolean refused', async () => {
+    for (const [v, want] of [[true, true], [false, false], [undefined, false]]) {
+        const r = rig(); await r.req('POST', '/admin/apps/app1/schema', { spec: GOOD, allowWiderAccess: v });
+        assert.equal(r.calls[0][1].allowWiderAccess, want, String(v)); assert.equal(r.calls[0][1].allowDestructive, false);
+    }
+    const only = rig(); await only.req('POST', '/admin/apps/app1/schema', { spec: GOOD, allowDestructive: true });
+    assert.equal(only.calls[0][1].allowWiderAccess, false);
+    for (const bad of ['true', 1, null, {}]) {
+        const r = rig(); const out = await r.req('POST', '/admin/apps/app1/schema', { spec: GOOD, allowWiderAccess: bad });
+        assert.equal(out.status, 400, String(bad)); assert.equal(r.calls.length, 0);
+    }
+});
+
 test('an invalid spec is 400 invalid_schema with code-only errors and never reaches the executor', async () => {
     const r = rig();
     const out = await r.req('POST', '/admin/apps/app1/schema', { spec: { version: 1, tables: { 'Bad Name': { columns: {} } } } });

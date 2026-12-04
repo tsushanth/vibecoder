@@ -6,6 +6,8 @@ import { createHash } from 'node:crypto';
 export const NAME = /^[a-z][a-z0-9_]{0,40}$/;
 export const TYPES = { text: 'text', integer: 'bigint', number: 'double precision', boolean: 'boolean', timestamp: 'timestamptz', json: 'jsonb' };
 export const ACCESS = ['owner', 'public_read', 'authenticated', 'private'];
+// How many people each access mode lets read a table: a higher number is a wider audience.
+const AUDIENCE = { private: 0, owner: 1, authenticated: 2, public_read: 3 };
 const IMPLICIT = new Set(['id', 'user_id', 'created_at']);
 export const LIMITS = { tables: 20, columns: 30, indexesPerTable: 3, indexColumns: 3, defaultText: 200 };
 
@@ -88,9 +90,12 @@ const sameIdx = (a, b) => a.join(',') === b.join(',');
 /**
  * Plans the DDL from `current` (a validated spec or null) to `next` (a validated spec). Returns
  * { ok: true, statements: [sql...], destructive: [{ kind, table, column? }] } or { ok: false, errors }.
- * Destructive changes (drop table/column, type change, tightening to required) are only planned when allowDestructive is true.
+ * Changes that need the creator's confirmation are listed in `destructive`. Dropping a table or column, changing a type and tightening
+ * to required are only planned when allowDestructive is true. Widening who can read an existing table (widen_access) is only accepted
+ * when allowWiderAccess is true: confirming a data change is not a confirmation of an access change. A refusal lists what is still
+ * unconfirmed. Narrowing access needs no confirmation.
  */
-export function planMigration(current, next, { allowDestructive = false } = {}) {
+export function planMigration(current, next, { allowDestructive = false, allowWiderAccess = false } = {}) {
     const cur = current?.tables || {};
     const statements = [];
     const destructive = [];
@@ -105,6 +110,7 @@ export function planMigration(current, next, { allowDestructive = false } = {}) 
             for (const ix of def.indexes) statements.push(`create index ${q(indexName(t, ix))} on ${q(t)} (${ix.map(q).join(', ')})`);
             continue;
         }
+        if (AUDIENCE[def.access] > AUDIENCE[old.access ?? 'owner']) dangerous('widen_access', t);
         for (const [c, cd] of Object.entries(def.columns)) {
             const oc = old.columns[c];
             if (!oc) {
@@ -129,6 +135,7 @@ export function planMigration(current, next, { allowDestructive = false } = {}) 
     }
     for (const t of Object.keys(cur)) if (!next.tables[t]) { dangerous('drop_table', t); if (allowDestructive) statements.push(`drop table ${q(t)}`); }
     if (errors.length) return { ok: false, errors };
-    if (destructive.length && !allowDestructive) return { ok: false, errors: [{ code: 'destructive_change_needs_confirmation' }], destructive };
+    const unconfirmed = destructive.filter((d) => !(d.kind === 'widen_access' ? allowWiderAccess : allowDestructive));
+    if (unconfirmed.length) return { ok: false, errors: [{ code: 'destructive_change_needs_confirmation' }], destructive: unconfirmed };
     return { ok: true, statements, destructive };
 }

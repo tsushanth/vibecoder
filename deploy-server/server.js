@@ -622,7 +622,7 @@ app.post("/cleanup", requireInternal(INTERNAL_SECRET), async (req, res) => {
 // GET /deployments
 // ---------------------------------------------------------------------------
 
-app.get("/deployments", async (_req, res) => {
+app.get("/deployments", requireInternal(INTERNAL_SECRET), async (_req, res) => {
   const { data, error } = await supabase.storage.from(STORAGE_BUCKET).list("", { limit: 1000 });
   if (error) return res.status(500).json({ error: "Failed to list deployments" });
   res.json({

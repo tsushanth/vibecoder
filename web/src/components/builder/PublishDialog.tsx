@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { api, ApiError } from '@/lib/api';
 import { isValidSubdomain } from '@/lib/utils';
-import { deployBody, deployOutcome, describeDestructive, isConfirmationTyped, confirmPhrases, planDestructive, type DeployOutcome, type DestructiveItem, type Tone } from '@/lib/schemaDeploy';
+import { deployBody, deployOutcome, describeDestructive, isConfirmationTyped, confirmCopy, confirmPhrases, planDestructive, type DeployOutcome, type DestructiveItem, type Tone } from '@/lib/schemaDeploy';
 import type { DeployResponse, DeploymentInfoResponse, DomainStatusResponse, AddDomainResponse, VerifyDomainResponse } from '@/types/api';
 import { effectiveTier } from '@/lib/pricing';
 import { useCreatorVisits } from '@/lib/useCreatorVisits';
@@ -161,7 +161,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
     }
   }
 
-  async function handleDeploy(allowDestructive = false) {
+  async function handleDeploy(confirmed?: DestructiveItem[]) {
     setError(null);
     setOutcome(null);
     const trimmed = subdomain.trim().toLowerCase();
@@ -171,8 +171,8 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
       return;
     }
 
-    // Updating an app that is already live: look first (read-only) at what the new schema would drop, and ask before deploying.
-    if (!allowDestructive && isDeployed) {
+    // Updating an app that is already live: look first (read-only) at what the new schema would drop or open up, and ask before deploying.
+    if (!confirmed && isDeployed) {
       setIsPlanning(true);
       try {
         const plan = await api.get<unknown>(`/api/projects/${projectId}/schema/plan?subdomain=${encodeURIComponent(trimmed)}`);
@@ -183,7 +183,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
           return;
         }
       } catch {
-        // The check is advisory: the server still refuses destructive changes that were not confirmed.
+        // The check is advisory: the server still refuses changes that were not confirmed.
       } finally {
         setIsPlanning(false);
       }
@@ -193,7 +193,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
     try {
       const result = await api.post<DeployResponse>(
         `/api/deploy/${projectId}/deploy`,
-        deployBody(userId, trimmed, allowDestructive)
+        deployBody(userId, trimmed, confirmed)
       );
       setIsDeployed(true);
       setLiveUrl(result.url);
@@ -225,7 +225,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
     if (!confirmItems || !isConfirmationTyped(typed, confirmItems)) return;
     setConfirmItems(null);
     setTyped('');
-    void handleDeploy(true);
+    void handleDeploy(confirmItems);
   }
 
   async function handleUndeploy() {
@@ -515,15 +515,15 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
         <div className="absolute inset-0 z-10 flex items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="schema-confirm-title">
           <div className="absolute inset-0 bg-background/80" onClick={handleCancelConfirm} />
           <div className="relative max-h-[90dvh] w-full max-w-md space-y-3 overflow-y-auto rounded-xl border border-danger/40 bg-card p-5">
-            <h3 id="schema-confirm-title" className="font-display text-lg font-semibold text-danger">{t('publish.schema.confirmTitle')}</h3>
-            <p className="text-muted">{t('publish.schema.confirmIntro')}</p>
+            <h3 id="schema-confirm-title" className="font-display text-lg font-semibold text-danger">{t(confirmCopy(confirmItems).title)}</h3>
+            <p className="text-muted">{t(confirmCopy(confirmItems).intro)}</p>
             <ul className="list-disc space-y-1 pl-5 text-sm text-foreground">
               {confirmItems.map((item, i) => {
                 const d = describeDestructive(item);
                 return <li key={`${item.kind}-${item.table}-${item.column ?? ''}-${i}`}>{t(d.key, d.values)}</li>;
               })}
             </ul>
-            <p className="text-sm text-muted">{t('publish.schema.confirmTypeHint', { names: confirmPhrases(confirmItems).join(', ') })}</p>
+            <p className="text-sm text-muted">{t(confirmCopy(confirmItems).hint, { names: confirmPhrases(confirmItems).join(', ') })}</p>
             <input
               type="text"
               value={typed}
@@ -543,7 +543,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
                 disabled={!isConfirmationTyped(typed, confirmItems)}
                 className="h-10 rounded-lg bg-danger px-4 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {t('publish.schema.confirmButton')}
+                {t(confirmCopy(confirmItems).button)}
               </button>
             </div>
           </div>

@@ -6,6 +6,7 @@ import { scratchDb, masterKey } from '../../store/test/helpers.mjs';
 import { startServer } from '../start.js';
 import { loadConfig } from '../config.js';
 import { createDataExecutor } from '../../data/executor.js';
+import { handleDb } from '../../data/routes.js';
 
 const ADMIN_T = 'admin-' + 'q'.repeat(40);
 const TODO = { version: 1, tables: { todos: { access: 'owner', columns: { title: { type: 'text', required: true }, n: { type: 'integer' } } } } };
@@ -54,6 +55,29 @@ t('a destructive change is 409 with data intact; with allowDestructive it applie
     const ok = await call('POST', '/admin/apps/shop-a/schema', { spec: TODO_DROP_N, allowDestructive: true });
     assert.equal(ok.status, 200);
     assert.equal((await rows('shop-a', 'select "n" from "todos"')).ok, false);
+});
+
+t('wider table access is 409 until confirmed, and applies once confirmed', async () => {
+    const at = (access) => ({ version: 1, tables: { notes: { access, columns: { body: { type: 'text' } } } } });
+    const executor = createDataExecutor({ pool: proxyPool });
+    const signedOut = () => handleDb({ body: { op: 'select', table: 'notes' }, appId: 'shop-c', auth: {}, executor });
+    await call('POST', '/admin/apps/shop-c/ensure');
+    assert.equal((await call('POST', '/admin/apps/shop-c/schema', { spec: at('owner') })).status, 200);
+    assert.equal((await rows('shop-c', 'insert into "notes" ("body") values ($1) returning "body"', ['stored'])).ok, true);
+    assert.equal((await signedOut()).status, 401);
+    for (const extra of [{}, { allowDestructive: true }]) {
+        const r = await call('POST', '/admin/apps/shop-c/schema', { spec: at('public_read'), ...extra });
+        assert.equal(r.status, 409);
+        assert.deepEqual(await r.json(), { error: 'destructive_change_needs_confirmation', destructive: [{ kind: 'widen_access', table: 'notes' }] });
+        assert.equal((await signedOut()).status, 401);
+    }
+    const plan = await (await call('POST', '/admin/apps/shop-c/schema/plan', { spec: at('public_read') })).json();
+    assert.deepEqual(plan.destructive, [{ kind: 'widen_access', table: 'notes' }]);
+    const ok = await call('POST', '/admin/apps/shop-c/schema', { spec: at('public_read'), allowWiderAccess: true });
+    assert.equal(ok.status, 200); assert.equal((await ok.json()).applied, 1);
+    assert.equal((await signedOut()).status, 200);
+    assert.equal((await call('POST', '/admin/apps/shop-c/schema', { spec: at('owner') })).status, 200, 'narrowing needs no confirmation');
+    assert.equal((await signedOut()).status, 401);
 });
 
 t('an invalid spec is 400 invalid_schema and changes nothing', async () => {

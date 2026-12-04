@@ -210,12 +210,18 @@
       "confirmTypeHint": "To confirm, type DELETE or one of these table names: {names}",
       "confirmPlaceholder": "Type to confirm",
       "confirmButton": "Delete and publish",
+      "needsAccessConfirmation": "Esta actualización permitiría que más personas lean datos guardados. No se cambia nada en tu base de datos hasta que confirmes.",
+      "accessTitle": "Confirmar acceso más amplio",
+      "accessIntro": "Al publicar esta actualización, más personas podrán leer lo que ya está guardado en tu base de datos activa:",
+      "accessTypeHint": "Para confirmar, escribe uno de estos nombres de tabla: {names}",
+      "accessButton": "Permitir y publicar",
       "cancel": "Cancel",
       "kind": {
         "drop_table": "Table {table} will be deleted with all its rows",
         "drop_column": "Column {column} of table {table} will be deleted with its data",
         "change_type": "Column {column} of table {table} will change type; values that do not fit may be lost",
-        "make_required": "Column {column} of table {table} will become required; rows without a value will be affected"
+        "make_required": "Column {column} of table {table} will become required; rows without a value will be affected",
+        "widen_access": "Las filas ya guardadas en la tabla {table} podrán ser leídas por más personas"
       }
     },
     "jobs": {

@@ -33,6 +33,7 @@ stubSupabase(supabase, (q) => {
         if (q.maybe) return id === PID && eqOf(q, 'creator_id') === projectOwner ? { data: { id: PID }, error: null } : { data: null, error: null };
         return { data: { id: PID, creator_id: projectOwner, bundle: 'QUJD', github_repo: 'repo-1', preview_url: null, initial_prompt: SECRET, status: 'failed' }, error: null };
     }
+    if (q.table === 'projects' && q.op === 'select' && q.filters.some((f) => f[0] === 'in' && f[1] === 'published_url')) return { data: [], error: null }; // publish: no other project shows the address
     if (q.table === 'projects' && q.op === 'select') return { data: otherReady ? [{ id: 'other' }] : (q.filters.some((f) => f[0] === 'in') ? [{ id: PID, creator_id: USER, created_at: new Date(Date.now() - 30 * 60_000).toISOString() }] : []), error: null };
     if (q.single) return { data: null, error: { code: 'PGRST116' } };
     return { data: [], error: null };

@@ -115,10 +115,11 @@ export function createAdmin({ token, appStore, upsertApp, ensureApp, setEnabled,
             const body = await req.readBody(SCHEMA_BODY_LIMIT);
             if (body.error) return json(body.error, { error: body.error === 413 ? 'request_too_large' : 'bad_json' });
             const allow = body.value.allowDestructive === undefined ? false : body.value.allowDestructive;
-            if (typeof allow !== 'boolean') return json(400, { error: 'invalid_allow_destructive' });
+            const wider = body.value.allowWiderAccess === undefined ? false : body.value.allowWiderAccess;
+            if (typeof allow !== 'boolean' || typeof wider !== 'boolean') return json(400, { error: 'invalid_allow_destructive' });
             const v = validateSpec(body.value.spec);
             if (!v.ok) return json(400, { error: 'invalid_schema', errors: v.errors.slice(0, MAX_SCHEMA_ERRORS) });
-            const out = await dataExecutor.applySchema({ appId, spec: v.spec, allowDestructive: allow });
+            const out = await dataExecutor.applySchema({ appId, spec: v.spec, allowDestructive: allow, allowWiderAccess: wider });
             if (out.ok) return json(200, { version: out.version, applied: out.applied });
             const errors = out.errors || [];
             if (errors.some((e) => e.code === 'destructive_change_needs_confirmation')) return json(409, { error: 'destructive_change_needs_confirmation', destructive: out.destructive || [] });
