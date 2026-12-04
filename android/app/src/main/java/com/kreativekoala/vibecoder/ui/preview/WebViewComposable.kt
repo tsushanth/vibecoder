@@ -1,6 +1,7 @@
 package com.kreativekoala.vibecoder.ui.preview
 
 import android.annotation.SuppressLint
+import android.view.ViewGroup
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -42,6 +43,7 @@ fun WebViewComposable(
                     .addPathHandler("/", WebViewAssetLoader.InternalStoragePathHandler(context, bundleDir))
                     .build()
                 WebView(context).apply {
+                    fillWhatItIsGiven()
                     settings.apply {
                         javaScriptEnabled = true
                         domStorageEnabled = true
@@ -79,6 +81,14 @@ fun WebViewComposable(
     }
 }
 
+/**
+ * Without this, a view Compose hosts is given a wrap-content height, and a WebView with one lays every page out in a viewport
+ * of no height: vh and percentage heights come to zero, however large the view is on screen.
+ */
+private fun WebView.fillWhatItIsGiven() {
+    layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+}
+
 /** What every view that runs a previewed app is denied: the device's files and this app's content providers. */
 @Suppress("DEPRECATION")
 private fun WebSettings.keepOutOfTheApp() {
@@ -101,6 +111,7 @@ fun UrlWebViewComposable(
         AndroidView(
             factory = { context ->
                 WebView(context).apply {
+                    fillWhatItIsGiven()
                     settings.apply {
                         javaScriptEnabled = true
                         domStorageEnabled = true

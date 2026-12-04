@@ -68,7 +68,6 @@ class PreviewFilePickerDeviceTest {
         made.forEach { context.contentResolver.delete(it, null, null) }
     }
 
-    // sized in pixels: in these views, as the app creates them, viewport units come out as zero
     private val page = """<!doctype html><html><head><meta name="viewport" content="width=device-width"></head><body>
         <input type="file" id="f" style="position:fixed;left:0;top:0;width:100%;height:2000px;background:#fff">
         <script>
