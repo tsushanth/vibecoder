@@ -3220,6 +3220,10 @@ router.delete('/:id', async (req, res) => {
 
         if (deleteError) throw deleteError;
 
+        // Ratings of the app go with it (no foreign key removes them). A failure is logged and never undoes the delete.
+        const { error: feedbackError } = await supabase.from('project_feedback').delete().eq('project_id', id);
+        if (feedbackError) console.warn(`[delete] Project ${id}: ratings not removed (${feedbackError.code || 'error'})`);
+
         // The sites, the private repo and the preview screenshot must not outlive the project. Only after the rows are gone, so a
         // failed delete leaves them in place; a failure here is recorded and reported but never blocks the delete.
         const cleanup = await cleanUpDeletedProject({

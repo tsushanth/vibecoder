@@ -59,6 +59,12 @@ router.delete('/account', async (req, res) => {
             leftOutside.push(...(external.left || []));
         }
         await run('project_chats', (q) => q.delete().eq('user_id', userId));
+        // Ratings: the person's own, and those left on their apps. Nothing else removes them (no foreign key), and the ratings of their
+        // apps go while the project list can still be read, so a retry finds them.
+        await run('project_feedback', (q) => q.delete().eq('user_id', userId));
+        if (projectIds.length) await run('project_feedback', (q) => q.delete().in('project_id', projectIds));
+        // The device address notifications were sent to (iOS; the Android one is a column of the users row deleted below).
+        await run('push_tokens', (q) => q.delete().eq('user_id', userId));
         if (projectIds.length) await run('deployments', (q) => q.delete().in('project_id', projectIds));
         await run('projects', (q) => q.delete().eq('creator_id', userId));
         // Once the projects are gone nothing names their sites any more, so take them down now, even if a later step fails and the

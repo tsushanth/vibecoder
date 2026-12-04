@@ -9,9 +9,9 @@ const { supabase } = await import('../../config/database.js');
 // Account deletion removes the private GitHub repos, the preview screenshots and the stored app keys, in a safe order:
 // outside data first (a failure stops the request with the rows intact), database rows next, the login LAST. All external calls are mocks.
 const USER = 'user-1'; const P1 = '0123abcd-0123-4abc-8def-0123456789ab'; const P2 = '9999abcd-0123-4abc-8def-0123456789ab';
-const order = []; let projectsSelectError = null; let deploymentsSelectError = null; let ownershipError = null; let sharedRepo = null;
+const order = []; const seen = []; let failTable = null; let projectsSelectError = null; let deploymentsSelectError = null; let ownershipError = null; let sharedRepo = null;
 stubSupabase(supabase, (q) => {
-    if (q.op === 'delete') order.push(`db:${q.table}`);
+    if (q.op === 'delete') { order.push(`db:${q.table}`); seen.push({ table: q.table, filters: q.filters }); if (failTable === q.table) return { data: null, error: { message: 'nope' } }; }
     const lookup = q.filters.some((f) => f[0] === 'or' || (f[0] === 'in' && f[1] !== 'project_id'));   // lib/deletionTargets.js
     if (q.op === 'select' && lookup && ownershipError) return { data: null, error: ownershipError };
     if (sharedRepo && q.filters.some((f) => f[0] === 'in' && f[1] === 'github_repo')) return { data: [{ id: 'somebody-else', github_repo: sharedRepo }], error: null };
@@ -61,7 +61,7 @@ before(async () => {
     srv = await listen(app);
 });
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
-const reset = () => { order.length = 0; worker.length = 0; removed.length = 0; keyDeletes.length = 0; logs.length = 0; workerStatus = 200; workerThrows = false; workerBody = '{"success":true}'; storageError = null; proxyDown = false; projectsSelectError = null; deploymentsSelectError = null; ownershipError = null; sharedRepo = null; authDeletes.length = 0; reports.length = 0; };
+const reset = () => { seen.length = 0; failTable = null; order.length = 0; worker.length = 0; removed.length = 0; keyDeletes.length = 0; logs.length = 0; workerStatus = 200; workerThrows = false; workerBody = '{"success":true}'; storageError = null; proxyDown = false; projectsSelectError = null; deploymentsSelectError = null; ownershipError = null; sharedRepo = null; authDeletes.length = 0; reports.length = 0; };
 const del = async () => { const log = console.log; const warn = console.warn; console.log = console.warn = () => {}; try { return await realFetch(`${srv.base}/api/auth/account`, { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: '{}' }); } finally { console.log = log; console.warn = warn; } };
 
 test('happy path (a repo the worker reports as already gone is a 200 too): repos, screenshots and keys are removed for every project, before any row, and all calls are the mocked ones', async () => {
@@ -146,4 +146,22 @@ test('must NOT delete: a repo another person\'s project also records; the accoun
     const r = await del(); const body = await r.json();
     assert.equal(r.status, 200); assert.deepEqual(body.cleanup, { failed: [], kept: 1 });
     assert.deepEqual(worker.map((w) => w.path), [`/repo/app-${P2}`]);
+});
+
+test('ratings (the person\'s own and those on their apps) and the device token row are removed, before the login', async () => {
+    reset(); const r = await del(); assert.equal(r.status, 200); await r.text();
+    assert.equal(order.filter((o) => o === 'db:project_feedback').length, 2);
+    assert.ok(order.includes('db:push_tokens'));
+    assert.ok(order.lastIndexOf('db:project_feedback') < order.indexOf('db:projects'), 'ratings of the apps go while the project list can still be read');
+    assert.ok(order.lastIndexOf('db:push_tokens') < order.indexOf('auth:deleteUser'));
+    assert.deepEqual(seen.filter((q) => q.table === 'project_feedback').map((q) => q.filters), [[['eq', 'user_id', USER]], [['in', 'project_id', [P1, P2]]]]);
+    assert.deepEqual(seen.filter((q) => q.table === 'push_tokens').map((q) => q.filters), [[['eq', 'user_id', USER]]]);
+});
+
+test('a ratings or token row that cannot be deleted keeps the login, so the deletion can be retried', async () => {
+    for (const table of ['project_feedback', 'push_tokens']) {
+        reset(); failTable = table;
+        const r = await del(); const body = await r.json();
+        assert.equal(r.status, 500); assert.ok(body.failed.includes(table)); assert.deepEqual(authDeletes, []);
+    }
 });
