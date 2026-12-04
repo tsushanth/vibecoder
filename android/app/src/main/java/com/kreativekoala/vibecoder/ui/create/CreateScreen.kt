@@ -107,6 +107,39 @@ fun CreateScreen(
         prevSaving = uiState.isSaving
     }
 
+    if (uiState.showSystemBusyDialog) {
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissSystemBusyDialog() },
+            title = { Text(stringResource(R.string.create_busy_title)) },
+            text = {
+                Text(
+                    if (Monetization.ALL_FREE) stringResource(R.string.create_busy_body_free)
+                    else stringResource(R.string.create_busy_body_pro)
+                )
+            },
+            confirmButton = {
+                if (Monetization.ALL_FREE) {
+                    TextButton(onClick = { viewModel.dismissSystemBusyDialog() }) { Text(stringResource(R.string.ok)) }
+                } else {
+                    TextButton(onClick = {
+                        viewModel.dismissSystemBusyDialog()
+                        onNavigateToSubscriptions()
+                    }) {
+                        Text(stringResource(R.string.create_busy_upgrade), color = VibePurple)
+                    }
+                }
+            },
+            dismissButton = {
+                if (!Monetization.ALL_FREE) {
+                    TextButton(onClick = { viewModel.dismissSystemBusyDialog() }) {
+                        Text(stringResource(R.string.ok))
+                    }
+                }
+            },
+            containerColor = DarkSurfaceVariant
+        )
+    }
+
     // Show preview overlay
     var showClosePublishPrompt by remember { mutableStateOf(false) }
 
@@ -199,39 +232,6 @@ fun CreateScreen(
             confirmButton = {
                 TextButton(onClick = { viewModel.clearError() }) {
                     Text(stringResource(R.string.ok), color = VibePurple)
-                }
-            },
-            containerColor = DarkSurfaceVariant
-        )
-    }
-
-    if (uiState.showSystemBusyDialog) {
-        AlertDialog(
-            onDismissRequest = { viewModel.dismissSystemBusyDialog() },
-            title = { Text(stringResource(R.string.create_busy_title)) },
-            text = {
-                Text(
-                    if (Monetization.ALL_FREE) stringResource(R.string.create_busy_body_free)
-                    else stringResource(R.string.create_busy_body_pro)
-                )
-            },
-            confirmButton = {
-                if (Monetization.ALL_FREE) {
-                    TextButton(onClick = { viewModel.dismissSystemBusyDialog() }) { Text(stringResource(R.string.ok)) }
-                } else {
-                    TextButton(onClick = {
-                        viewModel.dismissSystemBusyDialog()
-                        onNavigateToSubscriptions()
-                    }) {
-                        Text(stringResource(R.string.create_busy_upgrade), color = VibePurple)
-                    }
-                }
-            },
-            dismissButton = {
-                if (!Monetization.ALL_FREE) {
-                    TextButton(onClick = { viewModel.dismissSystemBusyDialog() }) {
-                        Text(stringResource(R.string.ok))
-                    }
                 }
             },
             containerColor = DarkSurfaceVariant
