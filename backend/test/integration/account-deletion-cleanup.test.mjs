@@ -28,7 +28,7 @@ const reporter = await import('../../lib/failureReporter.js');
 const reports = []; reporter._setSink((r) => reports.push(r));
 
 const realFetch = globalThis.fetch; let srv;
-const worker = []; let workerStatus = 200; let workerThrows = false;
+const worker = []; let workerStatus = 200; let workerThrows = false; let workerBody = '{"success":true}';
 const removed = []; let storageError = null;
 const store = { [P1]: ['KEY_A'], 'my-app': ['KEY_A'] }; let proxyDown = false; const keyDeletes = [];
 const proxy = {
@@ -47,7 +47,7 @@ before(async () => {
         if (u.origin === 'http://worker.test:3456') {
             order.push('github:delete'); worker.push({ method: opts.method, path: u.pathname, secret: opts.headers?.['x-worker-secret'] });
             if (workerThrows) return Promise.reject(new Error('ECONNREFUSED'));
-            return Promise.resolve(new Response('{"success":true}', { status: workerStatus }));
+            return Promise.resolve(new Response(workerBody, { status: workerStatus }));
         }
         return Promise.resolve(new Response('{}', { status: 200 })); // deploy server
     };
@@ -61,7 +61,7 @@ before(async () => {
     srv = await listen(app);
 });
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
-const reset = () => { order.length = 0; worker.length = 0; removed.length = 0; keyDeletes.length = 0; logs.length = 0; workerStatus = 200; workerThrows = false; storageError = null; proxyDown = false; projectsSelectError = null; deploymentsSelectError = null; ownershipError = null; sharedRepo = null; authDeletes.length = 0; reports.length = 0; };
+const reset = () => { order.length = 0; worker.length = 0; removed.length = 0; keyDeletes.length = 0; logs.length = 0; workerStatus = 200; workerThrows = false; workerBody = '{"success":true}'; storageError = null; proxyDown = false; projectsSelectError = null; deploymentsSelectError = null; ownershipError = null; sharedRepo = null; authDeletes.length = 0; reports.length = 0; };
 const del = async () => { const log = console.log; const warn = console.warn; console.log = console.warn = () => {}; try { return await realFetch(`${srv.base}/api/auth/account`, { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: '{}' }); } finally { console.log = log; console.warn = warn; } };
 
 test('happy path (a repo the worker reports as already gone is a 200 too): repos, screenshots and keys are removed for every project, before any row, and all calls are the mocked ones', async () => {
@@ -80,6 +80,12 @@ test('a build server that cannot be reached stops the request before any row or 
     assert.equal(r.status, 500); assert.deepEqual(body.failed, ['github']);
     assert.ok(!order.some((o) => o.startsWith('db:') || o.startsWith('auth:')), order.join(','));
     reset(); r = await del(); assert.equal(r.status, 200); await r.text();   // retry succeeds
+});
+
+test('a recorded repo the build server does not find does not hold the account deletion back, and is not reported as a clean success', async () => {
+    reset(); workerBody = '{"success":true,"deleted":false,"alreadyGone":true}';
+    const r = await del(); const body = await r.json();
+    assert.equal(r.status, 200); assert.deepEqual(body.cleanup, { failed: ['github_not_found'], kept: 0 }); assert.deepEqual(authDeletes, [USER]);
 });
 
 for (const status of [502, 404]) {
