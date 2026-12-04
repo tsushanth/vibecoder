@@ -14,6 +14,7 @@ import { GenerationProgress } from '@/components/builder/GenerationProgress';
 import { NotifyWhenDone } from '@/components/builder/NotifyWhenDone';
 import { FirstBuildSurvey } from '@/components/builder/FirstBuildSurvey';
 import { PreviewPane } from '@/components/builder/PreviewPane';
+import { shortError, type PreviewError } from '@/lib/previewErrors';
 import { PublishDialog } from '@/components/builder/PublishDialog';
 import { VersionsPopover } from '@/components/builder/VersionsPopover';
 import { streamSSE } from '@/lib/sse';
@@ -394,13 +395,14 @@ export default function NewProjectPage() {
       .catch(() => {});
   }, []);
 
-  async function handleTweak() {
-    const desc = tweakText.trim();
+  /** The change typed in the box, or "Fix this" on errors the preview reported. */
+  async function handleTweak(errors?: PreviewError[]) {
+    const desc = errors ? t('create.preview.error.request', { error: shortError(errors[0]) }) : tweakText.trim();
     if (!desc || !user || !savedProjectId || isTweaking) return;
     const projectId = savedProjectId;
     const run = runRef.current;
     const turnId = `t-${Date.now()}`;
-    setTweakText('');
+    if (!errors) setTweakText(''); // a fix leaves what is being typed alone
     setTweaks((list) => [...list, { id: turnId, text: desc, done: null }]);
     setIsTweaking(true);
     startGeneration();
@@ -410,7 +412,11 @@ export default function NewProjectPage() {
       setTweaks((list) => list.map((turn) => (turn.id === turnId ? { ...turn, done, error } : turn)));
 
     try {
-      const stream = streamSSE(`/api/projects/${projectId}/tweak`, { userId: user.id, tweakDescription: desc }, abortRef.current.signal);
+      const stream = streamSSE(
+        `/api/projects/${projectId}/tweak`,
+        { userId: user.id, tweakDescription: desc, ...(errors && { runtimeErrors: errors }) },
+        abortRef.current.signal
+      );
       for await (const event of stream) {
         if (run !== runRef.current) return;
         if (event.type === 'status') {
@@ -447,7 +453,7 @@ export default function NewProjectPage() {
       if (isPlanLimit(err)) {
         // Drop the turn and keep the text, then go to the Upgrade screen.
         setTweaks((list) => list.filter((turn) => turn.id !== turnId));
-        setTweakText(desc);
+        if (!errors) setTweakText(desc);
         goToUpgrade();
         return;
       }
@@ -512,6 +518,11 @@ export default function NewProjectPage() {
   const showPanel = isDesktop && previewOpen && hasPreview;
   const showSheet = !isDesktop && previewOpen && hasPreview;
   const canAct = !!savedProjectId;
+  const fixErrors = (errors: PreviewError[]) => {
+    if (!isDesktop) setPreviewOpen(false); // back to the conversation, where the fix runs
+    handleTweak(errors);
+  };
+  const fixDisabled = !canAct || isTweaking || isReverting;
   const versionsMenu =
     versions.length > 0 ? (
       <VersionsPopover
@@ -795,13 +806,13 @@ export default function NewProjectPage() {
 
       {showPanel && (
         <aside className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label={t('create.preview.title')}>
-          <PreviewPane onClose={() => setPreviewOpen(false)} actions={versionsMenu} projectId={savedProjectId} publishedUrl={publishedUrl} />
+          <PreviewPane onClose={() => setPreviewOpen(false)} actions={versionsMenu} projectId={savedProjectId} publishedUrl={publishedUrl} onFixErrors={fixErrors} fixDisabled={fixDisabled} />
         </aside>
       )}
 
       {showSheet && (
         <div className="fixed inset-0 z-[60] flex flex-col bg-background" role="dialog" aria-modal="true" aria-label={t('create.preview.title')}>
-          <PreviewPane onClose={() => setPreviewOpen(false)} actions={versionsMenu} projectId={savedProjectId} publishedUrl={publishedUrl} />
+          <PreviewPane onClose={() => setPreviewOpen(false)} actions={versionsMenu} projectId={savedProjectId} publishedUrl={publishedUrl} onFixErrors={fixErrors} fixDisabled={fixDisabled} />
         </div>
       )}
 

@@ -101,6 +101,13 @@
       "openPreview": "미리보기 열기"
     },
     "preview": {
+      "error": {
+        "title": "앱에서 오류가 발생했습니다",
+        "fix": "고치기",
+        "dismiss": "닫기",
+        "count": "{count, plural, other {오류 #개}}",
+        "request": "미리보기에서 발생한 이 오류를 고쳐 주세요: {error}"
+      },
       "title": "라이브 미리보기",
       "close": "미리보기 닫기",
       "reload": "미리보기 새로고침",

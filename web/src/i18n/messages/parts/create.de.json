@@ -101,6 +101,13 @@
       "openPreview": "Vorschau öffnen"
     },
     "preview": {
+      "error": {
+        "title": "Diese App hat einen Fehler",
+        "fix": "Beheben",
+        "dismiss": "Ausblenden",
+        "count": "{count, plural, one {# Fehler} other {# Fehler}}",
+        "request": "Behebe diesen Fehler aus der Vorschau: {error}"
+      },
       "title": "Live-Vorschau",
       "close": "Vorschau schließen",
       "reload": "Vorschau neu laden",

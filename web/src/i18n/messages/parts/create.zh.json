@@ -101,6 +101,13 @@
       "openPreview": "打开预览"
     },
     "preview": {
+      "error": {
+        "title": "此应用出现了错误",
+        "fix": "修复",
+        "dismiss": "忽略",
+        "count": "{count, plural, other {# 个错误}}",
+        "request": "请修复预览中的这个错误：{error}"
+      },
       "title": "实时预览",
       "close": "关闭预览",
       "reload": "重新加载预览",

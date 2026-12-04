@@ -101,6 +101,13 @@
       "openPreview": "Ouvrir l'aperçu"
     },
     "preview": {
+      "error": {
+        "title": "Cette application a rencontré une erreur",
+        "fix": "Corriger",
+        "dismiss": "Ignorer",
+        "count": "{count, plural, one {# erreur} other {# erreurs}}",
+        "request": "Corrige cette erreur de l'aperçu : {error}"
+      },
       "title": "Aperçu en direct",
       "close": "Fermer l'aperçu",
       "reload": "Recharger l'aperçu",

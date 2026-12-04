@@ -4,6 +4,7 @@
 //   POST /api/events/first-build-survey { choice }       -> { success: true, recorded: boolean }
 //   POST /api/events/promo { action, surface, lang }     -> { success: true }   (app promotion of the chat channels, see below)
 //   POST /api/events/push-open { kind }                  -> { success: true }   (an app notification was tapped)
+//   POST /api/events/preview-error                       -> { success: true }   (the maker was shown an error from the preview; no text)
 //   POST /api/events/next-step { action, via?, category?, slot? } -> { success: true }   (the next-step card after a first build: publish/tweak prompt shown or tapped)
 //
 // Identity is the verified access token only. The answer is one of a fixed list of choices (lib/appEvents.js SURVEY_CHOICES),
@@ -74,6 +75,14 @@ export function createEventsRouter({ verifyUser = verifiedUserId, client = defau
         const kind = req.body?.kind;
         if (typeof kind !== 'string' || !PUSH_KINDS.includes(kind)) return res.status(400).json({ error: 'Unknown kind.' });
         if (promoLimit.hit(`open:${userId}`)) events.emit('push_opened', { userId, props: { push_kind: kind, source: sourceFromRequest(req) } });
+        res.json({ success: true });
+    });
+
+    // The maker was shown an error their app threw in the preview. Only the fact and the client are recorded, never the error.
+    router.post('/preview-error', async (req, res) => {
+        const userId = await verifyUser(req).catch(() => null);
+        if (!userId) return res.status(401).json({ error: 'Sign in again.' });
+        if (promoLimit.hit(`error:${userId}`)) events.emit('preview_error_shown', { userId, props: { source: sourceFromRequest(req) } });
         res.json({ success: true });
     });
 
