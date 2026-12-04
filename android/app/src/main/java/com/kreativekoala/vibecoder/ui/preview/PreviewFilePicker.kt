@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
+import android.webkit.ConsoleMessage
 import android.webkit.MimeTypeMap
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -23,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
  * - only content: addresses of other apps' providers are handed over ([mayHandToPage]);
  * - the view itself stays without file and content access.
  * Camera, microphone and location are not offered; an input that asks for a capture gets the same file picker.
+ * It also passes on the errors the previewed app throws ([onError], [PreviewErrors]).
  */
 class FilePickerChromeClient(
     /** Where the previewed app lives. */
@@ -34,6 +36,17 @@ class FilePickerChromeClient(
 ) : WebChromeClient() {
     /** Starts the picker; set by the screen. */
     var launch: ((Intent) -> Unit)? = null
+
+    /** Told what the app threw; set by a screen that offers to fix it. */
+    var onError: ((String) -> Unit)? = null
+
+    override fun onConsoleMessage(consoleMessage: ConsoleMessage): Boolean {
+        val tell = onError ?: return false
+        PreviewErrors.fromConsole(
+            consoleMessage.messageLevel() == ConsoleMessage.MessageLevel.ERROR, consoleMessage.message(), consoleMessage.sourceId(), homeUrl
+        )?.let(tell)
+        return false // the line is still logged as before
+    }
 
     private class Waiting(val view: WebView, val callback: ValueCallback<Array<Uri>>, val multiple: Boolean)
 

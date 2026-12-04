@@ -565,4 +565,8 @@
     <string name="build_notes_unchecked">Belum diperiksa</string>
     <string name="build_notes_next">Langkah berikutnya</string>
     <string name="answer_reply_hint">Balas, atau jelaskan aplikasi yang ingin dibuat</string>
+    <string name="preview_error_title">Aplikasi ini mengalami error</string>
+    <string name="preview_error_fix">Perbaiki</string>
+    <string name="preview_error_dismiss">Tutup</string>
+    <string name="preview_error_request">Perbaiki error ini dari pratinjau: %1$s</string>
 </resources>

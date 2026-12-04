@@ -516,4 +516,8 @@
     <string name="build_notes_unchecked">Ei vielä tarkistettu</string>
     <string name="build_notes_next">Seuraava askel</string>
     <string name="answer_reply_hint">Vastaa tai kuvaile rakennettava sovellus</string>
+    <string name="preview_error_title">Sovelluksessa tapahtui virhe</string>
+    <string name="preview_error_fix">Korjaa</string>
+    <string name="preview_error_dismiss">Sulje</string>
+    <string name="preview_error_request">Korjaa tämä esikatselun virhe: %1$s</string>
 </resources>

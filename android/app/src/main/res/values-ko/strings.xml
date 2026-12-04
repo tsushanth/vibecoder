@@ -563,4 +563,8 @@
     <string name="build_notes_unchecked">아직 확인하지 않은 것</string>
     <string name="build_notes_next">다음 단계</string>
     <string name="answer_reply_hint">답장하거나 만들 앱을 설명하세요</string>
+    <string name="preview_error_title">앱에서 오류가 발생했습니다</string>
+    <string name="preview_error_fix">고치기</string>
+    <string name="preview_error_dismiss">닫기</string>
+    <string name="preview_error_request">미리보기에서 발생한 이 오류를 고쳐 주세요: %1$s</string>
 </resources>

@@ -565,4 +565,8 @@
     <string name="build_notes_unchecked">لم يُفحص بعد</string>
     <string name="build_notes_next">الخطوة التالية</string>
     <string name="answer_reply_hint">رُدّ، أو صف تطبيقًا لبنائه</string>
+    <string name="preview_error_title">حدث خطأ في هذا التطبيق</string>
+    <string name="preview_error_fix">أصلح هذا</string>
+    <string name="preview_error_dismiss">إغلاق</string>
+    <string name="preview_error_request">أصلح هذا الخطأ الظاهر في المعاينة: %1$s</string>
 </resources>

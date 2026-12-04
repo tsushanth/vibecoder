@@ -516,4 +516,8 @@
     <string name="build_notes_unchecked">Inte kontrollerat än</string>
     <string name="build_notes_next">Nästa steg</string>
     <string name="answer_reply_hint">Svara eller beskriv en app att bygga</string>
+    <string name="preview_error_title">Ett fel uppstod i appen</string>
+    <string name="preview_error_fix">Åtgärda</string>
+    <string name="preview_error_dismiss">Stäng</string>
+    <string name="preview_error_request">Åtgärda det här felet från förhandsvisningen: %1$s</string>
 </resources>

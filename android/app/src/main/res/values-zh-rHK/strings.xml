@@ -563,4 +563,8 @@
     <string name="build_notes_unchecked">尚未檢查</string>
     <string name="build_notes_next">下一步</string>
     <string name="answer_reply_hint">回覆，或描述想建立的應用程式</string>
+    <string name="preview_error_title">此應用程式發生錯誤</string>
+    <string name="preview_error_fix">修正</string>
+    <string name="preview_error_dismiss">關閉</string>
+    <string name="preview_error_request">請修正預覽中的這個錯誤：%1$s</string>
 </resources>

@@ -565,4 +565,8 @@
     <string name="build_notes_unchecked">Non ancora controllato</string>
     <string name="build_notes_next">Prossimo passo</string>
     <string name="answer_reply_hint">Rispondi o descrivi un’app da creare</string>
+    <string name="preview_error_title">Questa app ha avuto un errore</string>
+    <string name="preview_error_fix">Correggi</string>
+    <string name="preview_error_dismiss">Ignora</string>
+    <string name="preview_error_request">Correggi questo errore dell\'anteprima: %1$s</string>
 </resources>

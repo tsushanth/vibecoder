@@ -516,4 +516,8 @@
     <string name="build_notes_unchecked">Ще не перевірено</string>
     <string name="build_notes_next">Наступний крок</string>
     <string name="answer_reply_hint">Відповідайте або опишіть застосунок</string>
+    <string name="preview_error_title">У застосунку сталася помилка</string>
+    <string name="preview_error_fix">Виправити</string>
+    <string name="preview_error_dismiss">Закрити</string>
+    <string name="preview_error_request">Виправ цю помилку з попереднього перегляду: %1$s</string>
 </resources>

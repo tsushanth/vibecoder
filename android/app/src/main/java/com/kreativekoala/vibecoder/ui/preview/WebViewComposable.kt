@@ -29,13 +29,15 @@ fun WebViewComposable(
     bundleDir: File,
     modifier: Modifier = Modifier,
     reloadTrigger: Int = 0,
-    origin: String = PreviewOrigin.OWN
+    origin: String = PreviewOrigin.OWN,
+    onRuntimeError: ((String) -> Unit)? = null
 ) {
     // key on bundleDir path so the WebView is recreated when the bundle changes (e.g. after tweak)
     key(bundleDir.absolutePath) {
         val host = PreviewOrigin.host(origin)
         val address = "https://$host/index.html"
         val chrome = rememberFilePickerChromeClient(address)
+        chrome.onError = onRuntimeError
         AndroidView(
             factory = { context ->
                 val files = WebViewAssetLoader.Builder()
@@ -103,11 +105,13 @@ private fun WebSettings.keepOutOfTheApp() {
 fun UrlWebViewComposable(
     url: String,
     modifier: Modifier = Modifier,
-    reloadTrigger: Int = 0
+    reloadTrigger: Int = 0,
+    onRuntimeError: ((String) -> Unit)? = null
 ) {
     var lastReload by remember(url) { mutableIntStateOf(0) }
     key(url) {
         val chrome = rememberFilePickerChromeClient(url)
+        chrome.onError = onRuntimeError
         AndroidView(
             factory = { context ->
                 WebView(context).apply {

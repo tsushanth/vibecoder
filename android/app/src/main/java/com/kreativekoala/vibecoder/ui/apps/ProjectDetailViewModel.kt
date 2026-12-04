@@ -321,7 +321,8 @@ class ProjectDetailViewModel @Inject constructor(
         }
     }
 
-    fun tweakProject(tweakDescription: String, via: String? = null) {
+    /** [runtimeErrors]: what the app threw in the preview, when the change is a "Fix this". */
+    fun tweakProject(tweakDescription: String, via: String? = null, runtimeErrors: List<String> = emptyList()) {
         val desc = tweakDescription.trim()
         if (desc.isEmpty()) return
 
@@ -333,6 +334,7 @@ class ProjectDetailViewModel @Inject constructor(
 
         NextStepPrefs.markTweaked(appContext) // the next-day reminder is only for people who have not changed their first app
         followJob?.cancel()
+        if (runtimeErrors.isNotEmpty()) com.kreativekoala.ratingkit.RatingKit.reportError() // a broken app: no rating prompt now
         viewModelScope.launch {
             _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes), tweakDraft = null, tweakOutcome = null) }
             UnsentTweak.keep(appContext, projectId, desc)
@@ -342,7 +344,8 @@ class ProjectDetailViewModel @Inject constructor(
                     projectId = projectId,
                     userId = userId,
                     tweakDescription = desc,
-                    via = via
+                    via = via,
+                    runtimeErrors = runtimeErrors
                 ).collect { event ->
                     when (event) {
                         is SseEvent.Queued -> { /* not used for tweaks */ }

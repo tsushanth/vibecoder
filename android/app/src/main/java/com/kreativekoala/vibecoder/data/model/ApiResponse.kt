@@ -191,8 +191,12 @@ data class TweakRequest(
     val tweakDescription: String,
     /** "suggestion" when the text is one of the suggested tweaks, else null (typed). */
     val via: String? = null,
-    val capabilities: List<String> = TWEAK_CAPABILITIES
+    val capabilities: List<String> = TWEAK_CAPABILITIES,
+    /** What the app threw in the preview, with a "Fix this"; left out otherwise. */
+    val runtimeErrors: List<RuntimeError>? = null
 )
+
+data class RuntimeError(val message: String)
 
 data class FeedbackRequest(
     val userId: String,

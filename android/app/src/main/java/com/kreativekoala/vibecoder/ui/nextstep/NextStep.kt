@@ -160,6 +160,19 @@ object NextStepEvents {
 
     fun tweakTapped(category: ProjectCategory?, slot: Int?, via: String = NextStep.VIA_NEXT_STEP) = send("tweak_tapped", via, category, slot)
 
+    /** The person was shown an error their app threw in the preview. A count only (POST api/events/preview-error), never the error. */
+    fun previewErrorShown(key: String) {
+        if (!seen.add("preview_error:$key")) return
+        val client = api ?: return
+        scope.launch {
+            try {
+                client.previewErrorShown()
+            } catch (e: Exception) {
+                // analytics only
+            }
+        }
+    }
+
     private fun send(action: String, via: String, category: ProjectCategory?, slot: Int?) {
         val client = api ?: return
         scope.launch {

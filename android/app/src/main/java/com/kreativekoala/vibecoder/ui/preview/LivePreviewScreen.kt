@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.kreativekoala.vibecoder.R
 import com.kreativekoala.vibecoder.data.model.TweakOutcome
 import com.kreativekoala.vibecoder.ui.components.TweakOutcomeCard
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents
 import com.kreativekoala.vibecoder.ui.theme.*
 import com.kreativekoala.vibecoder.util.rememberSpeechRecognizer
 import java.io.File
@@ -78,9 +79,15 @@ fun LivePreviewScreen(
     openUrl: String? = null,
     /** What the last change came back with: an answer in words, or the builder's notes. */
     tweakOutcome: TweakOutcome? = null,
-    onTweakOutcomeDismissed: () -> Unit = {}
+    onTweakOutcomeDismissed: () -> Unit = {},
+    /** "Fix this" on errors the app threw here: the change to send, and the errors. Without it none are collected. */
+    onFixErrors: ((String, List<String>) -> Unit)? = null
 ) {
     var reloadTrigger by remember { mutableIntStateOf(0) }
+    // what the app on screen has thrown; a reload or a new build starts clean
+    var runtimeErrors by remember(bundleDir?.absolutePath, previewUrl, reloadTrigger) { mutableStateOf(emptyList<String>()) }
+    var errorsPutAway by remember(bundleDir?.absolutePath, previewUrl, reloadTrigger) { mutableStateOf(false) } // a repeating error must not bring the card back
+    val onRuntimeError: ((String) -> Unit)? = if (onFixErrors == null) null else { error -> runtimeErrors = PreviewErrors.add(runtimeErrors, error) }
     var subdomain by remember { mutableStateOf("") }
     var tweakText by remember { mutableStateOf(initialTweak.orEmpty()) }
     var showTweakBar by remember { mutableStateOf(initialTweak != null) }
@@ -521,7 +528,8 @@ fun LivePreviewScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                reloadTrigger = reloadTrigger
+                reloadTrigger = reloadTrigger,
+                onRuntimeError = onRuntimeError
             )
         } else if (bundleDir != null) {
             WebViewComposable(
@@ -529,7 +537,25 @@ fun LivePreviewScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                reloadTrigger = reloadTrigger
+                reloadTrigger = reloadTrigger,
+                onRuntimeError = onRuntimeError
+            )
+        }
+
+        if (onFixErrors != null && runtimeErrors.isNotEmpty() && !errorsPutAway && !isTweaking) {
+            val errors = runtimeErrors
+            val request = stringResource(R.string.preview_error_request, PreviewErrors.short(errors.first()))
+            LaunchedEffect(Unit) { NextStepEvents.previewErrorShown(previewUrl ?: bundleDir?.absolutePath.orEmpty()) }
+            PreviewErrorCard(
+                errors = errors,
+                enabled = !isTweaking,
+                onFix = {
+                    errorsPutAway = true
+                    showTweakBar = true
+                    onFixErrors(request, errors)
+                },
+                onDismiss = { errorsPutAway = true },
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
             )
         }
 

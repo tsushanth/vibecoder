@@ -563,4 +563,8 @@
     <string name="build_notes_unchecked">未確認の点</string>
     <string name="build_notes_next">次のステップ</string>
     <string name="answer_reply_hint">返信するか、作りたいアプリを説明</string>
+    <string name="preview_error_title">このアプリでエラーが発生しました</string>
+    <string name="preview_error_fix">修正する</string>
+    <string name="preview_error_dismiss">閉じる</string>
+    <string name="preview_error_request">プレビューのこのエラーを修正してください: %1$s</string>
 </resources>

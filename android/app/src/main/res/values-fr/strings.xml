@@ -565,4 +565,8 @@
     <string name="build_notes_unchecked">Pas encore vérifié</string>
     <string name="build_notes_next">Étape suivante</string>
     <string name="answer_reply_hint">Répondez ou décrivez une appli à créer</string>
+    <string name="preview_error_title">Cette application a rencontré une erreur</string>
+    <string name="preview_error_fix">Corriger</string>
+    <string name="preview_error_dismiss">Ignorer</string>
+    <string name="preview_error_request">Corrige cette erreur de l\'aperçu : %1$s</string>
 </resources>

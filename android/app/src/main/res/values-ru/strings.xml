@@ -563,4 +563,8 @@
     <string name="build_notes_unchecked">Ещё не проверено</string>
     <string name="build_notes_next">Следующий шаг</string>
     <string name="answer_reply_hint">Ответьте или опишите приложение</string>
+    <string name="preview_error_title">В приложении произошла ошибка</string>
+    <string name="preview_error_fix">Исправить</string>
+    <string name="preview_error_dismiss">Скрыть</string>
+    <string name="preview_error_request">Исправь эту ошибку из предпросмотра: %1$s</string>
 </resources>

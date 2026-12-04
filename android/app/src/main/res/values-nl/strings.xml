@@ -563,4 +563,8 @@
     <string name="build_notes_unchecked">Nog niet gecontroleerd</string>
     <string name="build_notes_next">Volgende stap</string>
     <string name="answer_reply_hint">Reageer of beschrijf een app om te bouwen</string>
+    <string name="preview_error_title">Er ging iets mis in deze app</string>
+    <string name="preview_error_fix">Repareren</string>
+    <string name="preview_error_dismiss">Sluiten</string>
+    <string name="preview_error_request">Repareer deze fout uit het voorbeeld: %1$s</string>
 </resources>

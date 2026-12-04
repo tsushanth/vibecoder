@@ -516,4 +516,8 @@
     <string name="build_notes_unchecked">Δεν έχει ελεγχθεί ακόμη</string>
     <string name="build_notes_next">Επόμενο βήμα</string>
     <string name="answer_reply_hint">Απαντήστε ή περιγράψτε μια εφαρμογή</string>
+    <string name="preview_error_title">Η εφαρμογή αντιμετώπισε σφάλμα</string>
+    <string name="preview_error_fix">Διόρθωση</string>
+    <string name="preview_error_dismiss">Απόρριψη</string>
+    <string name="preview_error_request">Διόρθωσε αυτό το σφάλμα από την προεπισκόπηση: %1$s</string>
 </resources>

@@ -563,4 +563,8 @@
     <string name="build_notes_unchecked">Hindi pa nasusuri</string>
     <string name="build_notes_next">Susunod na hakbang</string>
     <string name="answer_reply_hint">Sumagot, o ilarawan ang app na gagawin</string>
+    <string name="preview_error_title">Nagkaroon ng error ang app na ito</string>
+    <string name="preview_error_fix">Ayusin</string>
+    <string name="preview_error_dismiss">Isara</string>
+    <string name="preview_error_request">Ayusin ang error na ito mula sa preview: %1$s</string>
 </resources>
