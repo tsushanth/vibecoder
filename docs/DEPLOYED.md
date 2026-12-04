@@ -1,5 +1,16 @@
 # Deployed releases (Play)
 
+## Publishing confirms access changes and checks app names; the site list route takes the internal secret, 2026-12-04 UTC (PR #257, main b2dbb1b)
+- `vibecoder-api` v105 -> v106, image deployment-01M91D1MVC6NFZEGPEH2V86XED, from a clean detached worktree of origin/main b2dbb1b; the 123 .js/.mjs files running hash-equal to it. v107 and v108 are later releases from main and include it. No migration, no new secret.
+- `vibe-proxy` v13 -> v14, image deployment-01M91CZC7FFNXSYRHHKCKW4NVH, same commit (`platform` tree 320e143), `flyctl deploy --remote-only --ha=false`; the 83 source files running hash-equal to it. One machine, health check passing. vibe.verify stays off.
+- `vibecoder-deploy` v19 -> v20, image deployment-01M91D97JX8SXEBVND6JBCRKC7, same commit (`deploy-server` tree 59c8645, equal to main at deploy time); the 13 files running hash-equal to it. It also carries the deploy server part of #251 (preview error reporter, only for pages asked for with the builder's parameter).
+- Build server: not changed (its copy of the schema module is not patched). Web: not deployed; the new confirmation wording ships with the next web deploy.
+- Behaviour: letting more people read an existing table needs a confirmation of its own. Until the web ships there is no dialog for it, so such a publish or change keeps the old database (other schema changes in the same file wait too). A publish under a name the project does not hold is refused if the name is in use or was used before, and asks for a retry if that cannot be checked.
+- Checks: backend 1220/1220, platform 1128/1128 (local Postgres), deploy server 55/55, web 260/260 and typecheck, worker drift test.
+- Verified live with throwaway ids and test apps, removed afterwards: publish, change and republish of a table's access (`needs_confirmation`, signed-out reads still refused, confirmation without a verified owner 403); a deleted project's name refused to another id; a fresh name publishes and republishes; verify routes 404. Deploy server: a published page and a preview page byte-identical before and after, `/health` 200, site list 401 without the secret and 200 with it.
+- Not verified: the confirmation dialog in a browser, a confirmed change by a signed-in owner on the live service (covered by tests), a table holding rows on the live service (covered by a local run), the rollbacks below.
+- Rollback: proxy to v13 `flyctl deploy -a vibe-proxy --ha=false --image registry.fly.io/vibe-proxy:deployment-01M91CM204EKQ9A2E58237WQ1H` (from `platform/`). Deploy server `flyctl releases rollback 19 -a vibecoder-deploy` (the list route returns to its earlier behaviour; never below v17). API: revert #257 on main and deploy; an older image also drops later changes (never below v101 without the build server step).
+
 ## A change that needed none is remembered as answered, 2026-12-04 UTC (PR #264, main 38afbec)
 - `vibecoder-api` v107 -> v108, image deployment-01M91D9SYXH3XDKD382R776CD0, from a clean detached worktree of origin/main 38afbec; the 244 .js/.mjs files running hash-equal to it. Before it, only the two files of #264 differed between the live files and main. No migration, no secret change, no `building` row.
 - Checks: backend 1227/1227. `/api/status` operational after.
