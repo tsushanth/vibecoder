@@ -1,7 +1,6 @@
 package com.kreativekoala.vibecoder.ui.preview
 
 import android.annotation.SuppressLint
-import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -35,6 +34,7 @@ fun WebViewComposable(
     key(bundleDir.absolutePath) {
         val host = PreviewOrigin.host(origin)
         val address = "https://$host/index.html"
+        val chrome = rememberFilePickerChromeClient(address)
         AndroidView(
             factory = { context ->
                 val files = WebViewAssetLoader.Builder()
@@ -59,7 +59,7 @@ fun WebViewComposable(
                         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                             files.shouldInterceptRequest(request.url)
                     }
-                    webChromeClient = WebChromeClient()
+                    webChromeClient = chrome
 
                     setBackgroundColor(android.graphics.Color.BLACK)
 
@@ -97,6 +97,7 @@ fun UrlWebViewComposable(
 ) {
     var lastReload by remember(url) { mutableIntStateOf(0) }
     key(url) {
+        val chrome = rememberFilePickerChromeClient(url)
         AndroidView(
             factory = { context ->
                 WebView(context).apply {
@@ -121,7 +122,7 @@ fun UrlWebViewComposable(
                     }
 
                     webViewClient = WebViewClient()
-                    webChromeClient = WebChromeClient()
+                    webChromeClient = chrome
 
                     setBackgroundColor(android.graphics.Color.BLACK)
 
