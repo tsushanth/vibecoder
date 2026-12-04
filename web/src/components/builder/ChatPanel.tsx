@@ -12,11 +12,18 @@ interface ChatPanelProps {
   // keep the callback in the props so parent wiring doesn't have to change.
   onLoadVersion: (sha: string) => void;
   disabled?: boolean;
+  /** Words to put back in the box: an earlier change that did not go through. */
+  draft?: string;
 }
 
-export function ChatPanel({ onTweak, disabled }: ChatPanelProps) {
+export function ChatPanel({ onTweak, disabled, draft }: ChatPanelProps) {
   const t = useTranslations();
   const [input, setInput] = useState('');
+  const [seenDraft, setSeenDraft] = useState<string | undefined>();
+  if (draft !== seenDraft) {
+    setSeenDraft(draft);
+    if (draft && !input) setInput(draft);
+  }
   const { chatMessages, isReverting } = useProjectStore();
   const { isGenerating, phase, progressPercent, message } = useGenerationStore();
   const messagesEndRef = useRef<HTMLDivElement>(null);

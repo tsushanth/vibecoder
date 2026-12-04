@@ -42,6 +42,7 @@ import type {
 import type { ChatMessage } from '@/types/project';
 import { ALL_FREE, effectiveTier } from '@/lib/pricing';
 import { COLLAB_CAPABILITIES, readNotes, readReply } from '@/lib/collaborator';
+import { clearChange, followChange, keepChange, readChange, type PendingChange } from '@/lib/pendingChange';
 
 function buildChatFromVersions(
   versions: ProjectVersion[],
@@ -139,17 +140,21 @@ export default function ProjectBuilderPage() {
   const genStore = useGenerationStore();
   const abortRef = useRef<AbortController | null>(null);
   const nothingChanged = useRef(false); // the last message was answered in words, or changed no file: nothing new to publish
+  const followRun = useRef(0); // bumps to stop following a change from before a reload
+  const [changeDraft, setChangeDraft] = useState<string | undefined>(); // words of an earlier change that did not go through
 
   useEffect(() => {
     if (!id || !user) return;
     loadProject();
     return () => {
+      followRun.current++;
       store.reset();
       genStore.reset();
     };
   }, [id, user]);
 
   async function loadProject() {
+    const opened = followRun.current; // moves on if the page is left, reloaded for someone else, or a new change is sent
     store.setLoading(true);
     try {
       const data = await api.get<ProjectDetailResponse>(
@@ -191,10 +196,63 @@ export default function ProjectBuilderPage() {
           ]);
         }
       }
+      // A change sent from this browser before a reload, whose end was never seen.
+      const pending = data.project.creatorId === user?.id && opened === followRun.current ? readChange(id) : null;
+      if (pending) void followEarlier(pending);
     } catch (err) {
       console.error('Failed to load project:', err);
     } finally {
       store.setLoading(false);
+    }
+  }
+
+  /** Shows a change that was running when the page was left: still applying, applied (with its notes), or not gone through. */
+  async function followEarlier(change: PendingChange) {
+    if (!user) return;
+    const run = ++followRun.current;
+    const current = () => run === followRun.current;
+    setMode('build');
+    const asked = useProjectStore.getState().chatMessages.filter((m) => m.role === 'user').at(-1)?.content;
+    if (asked?.trim() !== change.words.trim()) store.addChatMessage({ id: `user-${change.sentAt}`, role: 'user', content: change.words, timestamp: change.sentAt });
+    const say = (extra: Partial<ChatMessage>) => store.addChatMessage({ id: `earlier-${Date.now()}`, role: 'assistant', content: '', timestamp: Date.now(), ...extra });
+    const news = await followChange({
+      change,
+      status: () => api.post<{ state?: string; notes?: unknown; reply?: unknown }>(`/api/projects/${id}/change-status`, { userId: user.id, tweakDescription: change.words }),
+      versions: async () => (await api.get<VersionsResponse>(`/api/projects/${id}/versions?limit=50`)).versions,
+      stopped: () => !current(),
+      onRunning: () => genStore.startGeneration(),
+    });
+    if (news.kind === 'stopped') return;
+    nothingChanged.current = news.kind !== 'applied' || !!news.notes?.unchanged;
+    if (news.kind === 'applied') {
+      clearChange(id);
+      try {
+        const data = await api.get<ProjectDetailResponse>(`/api/projects/${id}`);
+        if (!current()) return;
+        if (data.project.bundle) {
+          const files = await extractBundle(data.project.bundle);
+          store.setExtractedFiles(files, buildFileTree(files));
+          store.setBundle(data.project.bundle);
+          store.setPreviewHtml(createPreviewHtml(files));
+        }
+        const v = await api.get<VersionsResponse>(`/api/projects/${id}/versions?limit=50`);
+        store.setVersions(v.versions);
+      } catch (err) {
+        console.error('Failed to reload after a change:', err);
+      }
+      genStore.stopGeneration();
+      say(news.notes ? { notes: news.notes } : { content: t('project.changesApplied') });
+    } else if (news.kind === 'answered') {
+      clearChange(id);
+      genStore.stopGeneration();
+      say({ content: news.reply, kind: 'reply' });
+    } else {
+      if (news.kind === 'failed') {
+        clearChange(id);
+        say({ content: t('create.tweak.failedGeneric'), kind: 'error' });
+      }
+      genStore.stopGeneration();
+      setChangeDraft(change.words);
     }
   }
 
@@ -211,6 +269,9 @@ export default function ProjectBuilderPage() {
 
       genStore.startGeneration();
       nothingChanged.current = false;
+      followRun.current++; // a new change takes over from one being followed
+      setChangeDraft(undefined);
+      keepChange(id, description);
       abortRef.current = new AbortController();
 
       try {
@@ -237,6 +298,7 @@ export default function ProjectBuilderPage() {
               estimatedSecondsRemaining: event.estimatedSecondsRemaining,
             });
           } else if (event.type === 'result' && event.success) {
+            clearChange(id);
             genStore.setResult({
               bundle: event.bundle,
               bundleSize: event.bundleSize,
@@ -290,11 +352,13 @@ export default function ProjectBuilderPage() {
             // A question about the app: answered in words, nothing changed.
             const words = readReply(event.reply);
             if (words) {
+              clearChange(id);
               nothingChanged.current = true;
               genStore.stopGeneration();
               store.addChatMessage({ id: `reply-${Date.now()}`, role: 'assistant', content: words, timestamp: Date.now(), kind: 'reply' });
             }
           } else if (event.type === 'error') {
+            clearChange(id);
             genStore.setError(event.error, event.systemBusy);
             store.addChatMessage({
               id: `error-${Date.now()}`,
@@ -310,6 +374,8 @@ export default function ProjectBuilderPage() {
         }
       } catch (err) {
         if ((err as Error).name !== 'AbortError') {
+          // a dropped connection (TypeError) may be a change still building: it stays remembered, to be asked about on reload
+          if (!(err instanceof TypeError)) clearChange(id);
           const msg =
             err instanceof Error ? err.message : 'Tweak failed';
 
@@ -610,7 +676,7 @@ export default function ProjectBuilderPage() {
             </Panel>
             <Separator className="h-1 bg-border hover:bg-accent transition" />
             <Panel defaultSize="45%" minSize="25%" maxSize="75%">
-              <ChatPanel onTweak={handleTweak} onLoadVersion={handleLoadVersion} disabled={!isOwner} />
+              <ChatPanel onTweak={handleTweak} onLoadVersion={handleLoadVersion} disabled={!isOwner} draft={changeDraft} />
             </Panel>
           </Group>
         </div>
@@ -621,7 +687,7 @@ export default function ProjectBuilderPage() {
             <PreviewPane projectId={isOwner ? id : null} publishedUrl={project.publishedUrl} onFixErrors={isOwner ? fixErrors : undefined} fixDisabled={genStore.isGenerating || store.isReverting} />
           </div>
           <div className="shrink-0 h-[45vh] border-t border-border flex flex-col">
-            <ChatPanel onTweak={handleTweak} onLoadVersion={handleLoadVersion} disabled={!isOwner} />
+            <ChatPanel onTweak={handleTweak} onLoadVersion={handleLoadVersion} disabled={!isOwner} draft={changeDraft} />
           </div>
         </div>
 

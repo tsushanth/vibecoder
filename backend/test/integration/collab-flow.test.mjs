@@ -55,7 +55,7 @@ before(async () => {
         return new Response('{}', { status: 200 });
     };
     _deps.report = () => {};
-    const app = express(); app.set('trust proxy', true); app.use(express.json()); app.use('/api/projects', projects); srv = await listen(app);
+    const app = express(); app.set('trust proxy', true); app.use(express.json()); app.locals.verifyUser = async (req) => req.get('x-test-user') || null; app.use('/api/projects', projects); srv = await listen(app);
     await new Promise((r) => setTimeout(r, 100));
 });
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
@@ -222,6 +222,55 @@ test('measurement: notes are counted without their words, and a change records o
     assert.deepEqual([named('notes_sent')[1].props.build_kind, named('notes_sent')[1].props.unchanged], ['tweak', true]);
     assert.equal(named('tweak_submitted')[0].props.fix_request, true);
     assert.doesNotMatch(JSON.stringify(events), /save button|booking form/);
+});
+
+test('a change the app was closed during: its owner can ask what became of it, and gets the notes', async () => {
+    process.env.BUILD_NOTES_ENABLED = 'true'; process.env.ANSWERS_ENABLED = 'true';
+    const userId = newUser();
+    const g = await generate(userId, ANSWERABLE, 'a counter');
+    await done(g.body, {}); await settle();
+    Object.assign(rows.get(g.projectId), { github_repo: 'app-z', bundle: 'BEFORE' });
+    const words = 'Make the Plus button green';
+    const status = async (extra = {}, who = userId) => {
+        const r = await post(`/api/projects/${g.projectId}/change-status`, { userId, tweakDescription: words, ...extra }, who ? { 'x-test-user': who } : {});
+        return { code: r.status, ...(await r.json()) };
+    };
+    assert.equal((await status()).state, 'unknown', 'nothing was asked yet');
+    let release; const building = new Promise((r) => { release = r; });
+    tweakWorker = async () => { await building; return new Response(`data: ${JSON.stringify({ type: 'result', success: true, bundle: 'AFTER', notes: NOTES })}\n\n`, { status: 200 }); };
+    const gone = new AbortController();
+    const sent = quiet(() => realFetch(`${srv.base}/api/projects/${g.projectId}/tweak`, { method: 'POST', signal: gone.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ userId, tweakDescription: `  ${words} `, capabilities: ['notes'] }) }).then((r) => r.text()));
+    const noop = () => {};
+    for (let i = 0; i < 100 && (await status()).state !== 'running'; i++) await settle();
+    assert.equal((await status()).state, 'running');
+    gone.abort(); await sent.catch(noop); // the app is closed while it builds
+    release();
+    for (let i = 0; i < 100 && (await status()).state === 'running'; i++) await settle();
+    const after = await status();
+    assert.deepEqual([after.code, after.state, after.notes?.next], [200, 'applied', NOTES.next]);
+    assert.equal(rows.get(g.projectId).bundle, 'AFTER');
+    assert.equal((await status({ tweakDescription: 'something else' })).state, 'unknown');
+    assert.equal((await status({}, null)).code, 401);
+    assert.equal((await status({}, 'somebody-else-123')).code, 403);
+    assert.equal((await status({ userId: 'somebody-else-123' }, 'somebody-else-123')).code, 403, 'not their project');
+    assert.doesNotMatch(JSON.stringify(after), /Plus button/);
+});
+
+test('change status: a failed change and an answered question are told apart', async () => {
+    process.env.ANSWERS_ENABLED = 'true';
+    const userId = newUser();
+    const g = await generate(userId, ANSWERABLE, 'a counter');
+    await done(g.body, {}); await settle();
+    Object.assign(rows.get(g.projectId), { github_repo: 'app-w', bundle: 'BEFORE' });
+    const run = async (words, event, status = 200) => {
+        tweakWorker = () => new Response(status === 200 ? `data: ${JSON.stringify(event)}\n\n` : '{"error":"x"}', { status });
+        await (await post(`/api/projects/${g.projectId}/tweak`, { userId, tweakDescription: words, capabilities: ['answer'] })).text();
+        return (await post(`/api/projects/${g.projectId}/change-status`, { userId, tweakDescription: words }, { 'x-test-user': userId })).json();
+    };
+    assert.equal((await run('add sound', { type: 'error', error: 'boom' })).state, 'failed');
+    assert.equal((await run('add colour', null, 500)).state, 'failed');
+    assert.equal((await run('add timer', { type: 'status', message: 'x' })).state, 'failed', 'a stream that ends with nothing');
+    assert.deepEqual(await run('how do I share it?', { type: 'reply', reply: 'Press Publish.' }), { success: true, state: 'answered', reply: 'Press Publish.' });
 });
 
 test('plan: the outline a person was shown goes to the builder with their words, only theirs, only with the switch on', async (t) => {

@@ -1,6 +1,8 @@
 package com.kreativekoala.vibecoder.ui.apps
 
+import com.kreativekoala.vibecoder.data.local.SentChange
 import com.kreativekoala.vibecoder.data.local.UnsentTweak
+import com.kreativekoala.vibecoder.data.repository.ChangeNews
 import com.kreativekoala.vibecoder.R
 import com.kreativekoala.vibecoder.util.appString
 import android.content.Context
@@ -19,7 +21,9 @@ import com.kreativekoala.vibecoder.util.Monetization
 import com.kreativekoala.vibecoder.util.ZipExtractor
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -76,6 +80,8 @@ class ProjectDetailViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ProjectDetailUiState())
     val uiState: StateFlow<ProjectDetailUiState> = _uiState.asStateFlow()
 
+    private var followJob: Job? = null
+
     fun loadProject(projectId: String) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
@@ -83,7 +89,10 @@ class ProjectDetailViewModel @Inject constructor(
             try {
                 val project = projectRepository.getProject(projectId)
                 Log.d("ProjectDetail", "Loaded project: ${project?.title}, bundle present: ${project?.bundle != null}, bundle length: ${project?.bundle?.length ?: 0}")
-                _uiState.update { it.copy(project = project, isLoading = false, tweakDraft = project?.let { p -> UnsentTweak.of(appContext, p.id) }) }
+                // A change sent earlier whose end was never seen (the app was closed): ask about it instead of offering the words again.
+                val interrupted = project?.let { p -> UnsentTweak.inFlight(appContext, p.id) }
+                _uiState.update { it.copy(project = project, isLoading = false, tweakDraft = if (interrupted != null) null else project?.let { p -> UnsentTweak.of(appContext, p.id) }) }
+                if (project != null && interrupted != null && !_uiState.value.isTweaking) followInterrupted(project.id, interrupted)
 
                 // Check deploy status now that project is loaded
                 if (project != null) {
@@ -262,6 +271,56 @@ class ProjectDetailViewModel @Inject constructor(
 
     // MARK: - Tweak
 
+    /** Shows a change that was sent before the app was closed: still applying, applied (with its notes), or not gone through. */
+    private fun followInterrupted(projectId: String, change: SentChange) {
+        val userId = authRepository.currentUser?.uid ?: return
+        _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes), tweakDraft = null) }
+        followJob?.cancel()
+        followJob = viewModelScope.launch {
+            try {
+                projectRepository.followChange(projectId, userId, change).collect { news ->
+                    when (news) {
+                        is ChangeNews.StillRunning -> Unit
+                        is ChangeNews.Applied -> showApplied(projectId, news)
+                        is ChangeNews.Answered -> {
+                            UnsentTweak.forget(appContext, projectId)
+                            _uiState.update { it.copy(isTweaking = false, tweakPhase = "", tweakOutcome = TweakOutcome(reply = news.reply)) }
+                        }
+                        is ChangeNews.Failed -> {
+                            UnsentTweak.settled(appContext, projectId)
+                            _uiState.update { it.copy(isTweaking = false, tweakPhase = "", tweakDraft = change.words, errorMessage = appContext.appString(R.string.build_chat_tweak_failed)) }
+                        }
+                        is ChangeNews.Unconfirmed -> _uiState.update { it.copy(isTweaking = false, tweakPhase = "", tweakDraft = change.words) }
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("ProjectDetail", "Could not follow the earlier change: ${e.message}")
+                _uiState.update { it.copy(isTweaking = false, tweakPhase = "", tweakDraft = change.words) }
+            }
+        }
+    }
+
+    private suspend fun showApplied(projectId: String, news: ChangeNews.Applied) {
+        UnsentTweak.forget(appContext, projectId)
+        val fresh = try { projectRepository.getProject(projectId) } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+        // an open preview of local files is given the new ones
+        val dir = fresh?.bundle?.takeIf { it.isNotBlank() && _uiState.value.bundleDir != null }?.let { b ->
+            try { withContext(Dispatchers.IO) { ZipExtractor.extractBundle(b, appContext.cacheDir) } } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+        }
+        val count = try { projectRepository.getVersions(projectId).size } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+        _uiState.update {
+            it.copy(
+                isTweaking = false, tweakPhase = "", tweakDraft = null,
+                project = fresh ?: it.project,
+                bundleDir = dir ?: it.bundleDir,
+                versionNumber = count ?: it.versionNumber,
+                tweakOutcome = TweakOutcome(notes = news.notes) // without notes the card says the preview was updated
+            )
+        }
+    }
+
     fun tweakProject(tweakDescription: String, via: String? = null) {
         val desc = tweakDescription.trim()
         if (desc.isEmpty()) return
@@ -273,6 +332,7 @@ class ProjectDetailViewModel @Inject constructor(
         }
 
         NextStepPrefs.markTweaked(appContext) // the next-day reminder is only for people who have not changed their first app
+        followJob?.cancel()
         viewModelScope.launch {
             _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes), tweakDraft = null, tweakOutcome = null) }
             UnsentTweak.keep(appContext, projectId, desc)
@@ -313,6 +373,8 @@ class ProjectDetailViewModel @Inject constructor(
                             _uiState.update { it.copy(isTweaking = false, tweakPhase = "", tweakOutcome = TweakOutcome(reply = event.reply)) }
                         }
                         is SseEvent.Error -> {
+                            // a dropped connection may be a change still building: leave it to be asked about on return
+                            if (!event.connectionLost) UnsentTweak.settled(appContext, projectId)
                             val busy = if (Monetization.ALL_FREE) R.string.create_busy_body_free else R.string.create_busy_body_pro
                             val message = if (event.systemBusy) appContext.appString(busy) else event.error
                             _uiState.update {
@@ -321,7 +383,10 @@ class ProjectDetailViewModel @Inject constructor(
                         }
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e // the screen is closing: the change is still to be asked about
             } catch (e: Exception) {
+                UnsentTweak.settled(appContext, projectId)
                 _uiState.update {
                     it.copy(isTweaking = false, tweakPhase = "", errorMessage = appContext.appString(R.string.err_failed_reason, e.message ?: ""), tweakDraft = desc)
                 }

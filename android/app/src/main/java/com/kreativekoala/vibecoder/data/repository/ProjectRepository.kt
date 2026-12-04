@@ -1,6 +1,7 @@
 package com.kreativekoala.vibecoder.data.repository
 
 import com.google.gson.Gson
+import com.kreativekoala.vibecoder.data.local.SentChange
 import com.kreativekoala.vibecoder.data.model.*
 import com.kreativekoala.vibecoder.data.remote.SseStreamReader
 import com.kreativekoala.vibecoder.data.remote.VibeBuildApi
@@ -182,6 +183,13 @@ class ProjectRepository @Inject constructor(
             bundle = { api.getProject(projectId).project?.bundle }
         )
     }
+
+    /** Watches a change this phone sent and did not see end. */
+    fun followChange(projectId: String, userId: String, change: SentChange): Flow<ChangeNews> = ChangeFollow.follow(
+        change = change,
+        status = { api.getChangeStatus(projectId, ChangeStatusRequest(userId, change.words)) },
+        versions = { api.getVersions(projectId).let { if (it.unavailable) null else it.versions } }
+    )
 
     suspend fun sendFeedback(projectId: String, userId: String, rating: String) {
         api.sendFeedback(projectId, FeedbackRequest(userId, rating))

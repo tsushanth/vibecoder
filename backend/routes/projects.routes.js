@@ -53,6 +53,7 @@ import { needsHostedPreview, hostedPreviewUrl, legacyPreviewAddress } from '../l
 import { withoutHiddenFiles } from '../lib/hiddenFiles.js';
 import { mayHoldReferencePicture, withoutReferencePicture } from '../lib/referencePicture.js';
 import { isFixRequest } from '../lib/fixRequest.js';
+import { createChangeLog } from '../lib/changeLog.js';
 import { NOTES_TTL_MS, clientCan, mayNote, normalizeNotes, createTtlStore, createAnswerLedger, cleanReply, createPlanMemory, planEnabled, withPlan, PLAN_SYSTEM } from '../lib/collabFlow.js';
 import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion } from '../lib/askFlow.js';
 import { createTweakGuard } from '../lib/tweakGuard.js';
@@ -293,6 +294,8 @@ const buildNotes = createTtlStore({ ttlMs: NOTES_TTL_MS });
 const notTaken = createTtlStore({ ttlMs: NOTES_TTL_MS });
 const answers = createAnswerLedger();
 const plans = createPlanMemory();
+// What became of each project's last change, for a client that was closed while it ran (lib/changeLog.js).
+const changeLog = createChangeLog();
 
 // The worker answered in words instead of building. The placeholder project goes (there is no app), the reply waits for the next
 // poll, and the build reserved against the person's day is given back. Returns false when there was nothing usable to keep.
@@ -2427,6 +2430,7 @@ router.get('/:id/files', async (req, res) => {
 router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
     let tweakOutcome = null;     // 'tweak_ready' | 'tweak_failed' once recorded, so the usage event is written once
     let tweakDoneRef = null;     // set once the tweak has started; the catch below uses it
+    let change = null;           // this change in the change log, once it has started
     let run = null;              // this request's claim in the duplicate guard; closed on every way out
     let clientLeft = false;
     res.on('close', () => { if (!res.writableEnded) clientLeft = true; });
@@ -2569,6 +2573,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
             if (error) console.warn(`[tweak] change not given back code=${error.code || 'none'}`);
         };
         const notCounted = async () => { await cost.release(); await uncount(); };
+        change = changeLog.started(id, req.body.tweakDescription);
         console.log(`[tweak] Usage recorded for user ${userId} on project ${id}`);
         const tweakSource = sourceFromRequest(req);
         const tweakStartedAt = Date.now();
@@ -2580,6 +2585,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         const tweakDone = (event, code, status) => {
             if (tweakOutcome) return;
             tweakOutcome = event;
+            if (event === 'tweak_failed') change.failed();
             if (event === 'tweak_failed') reportFailure('tweak_failed', new Error(`TWEAK_FAILED ${code || 'UNKNOWN'}: a change to an app did not complete`), { ...(status && { http_status: String(status) }) });
             appEvents.emit(event, { userId, props: { duration_ms: Date.now() - tweakStartedAt, source: tweakSource, error_code: code, status, ...fixVia } });
         };
@@ -2649,6 +2655,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 appEvents.emit('answer_shown', { userId, props: { source: tweakSource, build_kind: 'tweak', duration_ms: Date.now() - tweakStartedAt } });
                 answers.count(userId);
                 await uncount();
+                change.answered(text);
                 res.write(`data: ${JSON.stringify({ type: 'reply', success: true, reply: text, used: limitCheck.used, limit: limitCheck.limit, remaining: limitCheck.remaining, unlimited: limitCheck.unlimited })}\n\n`);
             } : null,
             onResult: async (parsed, res) => {
@@ -2725,6 +2732,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 if (result.notes) appEvents.emit('notes_sent', { userId, props: { source: tweakSource, build_kind: 'tweak', unchanged: result.notes.unchanged === true } });
                 if (clientLeft) console.log(`[tweak] Client left before the result for project ${id}; kept for a repeat of the same change`);
                 run.finish(result, !clientLeft);
+                change.applied(result.notes);
                 res.write(`data: ${JSON.stringify(result)}\n\n`);
             }
         });
@@ -2744,6 +2752,35 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         }
     } finally {
         run?.close(); // no effect after a result
+        change?.failed(); // likewise: no effect once it was applied or answered
+    }
+});
+
+// ============================================
+// POST /api/projects/:id/change-status   { userId, tweakDescription }
+// What became of the change with these words: for a client that was closed while it ran. Owner only, with their own sign-in (the
+// answer can carry the builder's words about the app). state: running | applied | unchanged | answered | failed | unknown.
+// ============================================
+router.post('/:id/change-status', async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { userId, tweakDescription } = req.body || {};
+        if (!UUID_ID.test(id)) return res.status(404).json({ error: 'Project not found' });
+        if (!userId || typeof tweakDescription !== 'string' || !tweakDescription.trim() || tweakDescription.length > 2000) return res.status(400).json({ error: 'userId and tweakDescription are required' });
+        const readGate = costGuard.precheckIp('read', { req }); // before the sign-in lookup, so junk tokens cost no lookups
+        if (!readGate.ok) return sendRefusal(res, readGate, { refuse });
+        const caller = await (req.app.locals.verifyUser || verifiedUserId)(req);
+        if (!caller) return res.status(401).json({ error: 'Sign in again.' });
+        if (caller !== userId) return res.status(403).json({ error: 'Forbidden' });
+        const { data: project, error } = await supabase.from('projects').select('creator_id').eq('id', id).maybeSingle();
+        if (error) throw error;
+        if (!project) return res.status(404).json({ error: 'Project not found' });
+        if (project.creator_id !== caller) return res.status(403).json({ error: 'Not your project' });
+        res.set('Cache-Control', 'no-store');
+        res.json({ success: true, ...changeLog.read(id, tweakDescription) });
+    } catch (error) {
+        console.error('[change-status] Error:', error.message);
+        res.status(500).json({ error: 'Could not look up the change' });
     }
 });
 

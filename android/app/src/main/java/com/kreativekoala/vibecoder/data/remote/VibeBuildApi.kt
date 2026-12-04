@@ -105,6 +105,10 @@ interface VibeBuildApi {
         @Body body: RevertRequest
     ): RevertResponse
 
+    /** What became of a change that was sent before the app was closed (owner only, identity from the access token). */
+    @POST("api/projects/{id}/change-status")
+    suspend fun getChangeStatus(@Path("id") id: String, @Body body: ChangeStatusRequest): ChangeStatus
+
     // Subscriptions
     @GET("api/subscriptions/status")
     suspend fun getSubscriptionStatus(
