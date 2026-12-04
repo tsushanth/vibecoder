@@ -204,7 +204,7 @@ index.html is the entry point (REQUIRED). CSS and JS can be inline or in separat
 - No external dependencies: no CDNs, no external APIs, no external fonts/images
 - No node_modules: pure browser project
 - Mobile-first: responsive design, touch-friendly, viewport meta required
-- Self-contained: must work offline (except the leaderboard fetch below)
+- Self-contained: must work offline
 
 ## Must include in index.html
 - <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -225,39 +225,10 @@ Do NOT leave TODO comments, empty functions, or placeholder text.
 - Show a distinct "Game Over", "You Win", or "Level Complete" screen when the game ends
 - The player must always be able to reach the end state through normal play
 
-## Leaderboard Integration (REQUIRED for games)
-When the game ends (win OR lose), submit the score and show the leaderboard.
-Read userId and userName from the URL query params:
-
-\`\`\`javascript
-const params = new URLSearchParams(location.search);
-const userId = params.get('userId') || 'anonymous';
-const userName = params.get('userName') || 'Player';
-const gameId = 'GAME_ID_PLACEHOLDER'; // do not change this literal
-
-// Call this when game ends:
-async function submitScoreAndShowLeaderboard(finalScore, secondsPlayed) {
-  let leaderboard = [], userRank = null;
-  try {
-    const res = await fetch('https://puzzleverseai.com/api/leaderboard/custom/' + gameId, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId, userName, score: finalScore, timePlayed: secondsPlayed })
-    });
-    const data = await res.json();
-    leaderboard = data.leaderboard || [];
-    userRank = data.userRank;
-  } catch(e) { /* offline — skip leaderboard */ }
-
-  // Show leaderboard overlay (styled to match your game's theme)
-  // Display rank 1-10 with: rank, userName, score, timePlayed
-  // Highlight the current user's row
-  // Show userRank even if user is outside top 10
-  // Include a "Play Again" button that resets the game
-}
-\`\`\`
-
-If the game has no score (pure puzzle/completion), pass score=0 and use timePlayed as the ranking metric.
+## Scores (REQUIRED for games)
+When the game ends (win OR lose), show the result with the best results so far and a "Play Again" button that resets the game.
+- Keep the best scores (for a puzzle without points, the best completion times) in localStorage and label them as this device's own. Never invent other players, names or ranks.
+- Never send a score, a name or an id to an outside service. A leaderboard shared between players is possible only with a platform data feature described in these rules; without one, show only this device's results.
 `;
 
 // ============================================
