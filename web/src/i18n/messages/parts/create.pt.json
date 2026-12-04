@@ -101,6 +101,13 @@
       "openPreview": "Abrir prévia"
     },
     "preview": {
+      "error": {
+        "title": "Este app teve um erro",
+        "fix": "Corrigir",
+        "dismiss": "Dispensar",
+        "count": "{count, plural, one {# erro} other {# erros}}",
+        "request": "Corrija este erro da pré-visualização: {error}"
+      },
       "title": "Prévia ao vivo",
       "close": "Fechar prévia",
       "reload": "Recarregar prévia",

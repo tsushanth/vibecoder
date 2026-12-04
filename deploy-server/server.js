@@ -4,6 +4,7 @@ import { createReferenceCheck, createReferenceGuard } from "./referencePhoto.js"
 import { isHiddenPath } from "./hiddenFiles.js";
 import { removeSiteFiles } from "./removeSite.js";
 import { injectBar, promoScript } from "./promoBar.js";
+import { PREVIEW_PARAM, builderOrigins, injectEarly, reporterScript } from "./previewErrors.js";
 import express from "express";
 import { Buffer } from "buffer";
 import zlib from "zlib";
@@ -32,6 +33,8 @@ const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:8080";
 // Cloud Run copy that has no such route, so it has its own setting.
 const DOMAIN_MAP_URL = process.env.DOMAIN_MAP_URL || "https://vibecoder-api.fly.dev";
 const INTERNAL_SECRET = requireSecret("INTERNAL_SECRET");
+// Who a preview frame may report an app's errors to (previewErrors.js).
+const PREVIEW_REPORTER = reporterScript(builderOrigins(process.env.BUILDER_ORIGINS));
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -356,7 +359,7 @@ const siteShowsPicture = createReferenceCheck({
 
 const blockedReferencePicture = createReferenceGuard(siteShowsPicture, () => notFoundPage(null));
 
-async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false } = {}) {
+async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false, reportErrors = false } = {}) {
   if (await blockedReferencePicture(subdomain, reqPath, res)) return;
   // Before anything is read, so no fallback can hand such a file out (hiddenFiles.js).
   if (isHiddenPath(reqPath)) {
@@ -401,6 +404,7 @@ async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false }
     if (ext === ".html" || ext === ".htm") {
       let html = injectAds(body.toString("utf-8"), "promo", subdomain);
       if (presetAppId) html = injectAppId(html, subdomain);
+      if (reportErrors) html = injectEarly(html, PREVIEW_REPORTER);
       body = Buffer.from(injectBeacon(html));
     }
 
@@ -431,7 +435,8 @@ async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false }
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       res.setHeader("Cache-Control", "no-cache");
       res.setHeader("X-Content-Type-Options", "nosniff");
-      res.send(Buffer.from(injectBeacon(Buffer.from(await data.arrayBuffer()).toString("utf-8"))));
+      const nestedHtml = Buffer.from(await data.arrayBuffer()).toString("utf-8");
+      res.send(Buffer.from(injectBeacon(reportErrors ? injectEarly(nestedHtml, PREVIEW_REPORTER) : nestedHtml)));
       return;
     }
   }
@@ -675,7 +680,7 @@ app.get("*", async (req, res) => {
     if (!req.path || req.path === "/" || req.path.endsWith(".html")) {
       trackPlay(customSubdomain, ip);
     }
-    return await serveFromStorage(customSubdomain, req.path, res, { presetAppId: true });
+    return await serveFromStorage(customSubdomain, req.path, res, { presetAppId: true, reportErrors: req.query[PREVIEW_PARAM] === "1" });
   }
 
   const subdomain = subdomainFromHost(rawHost);
@@ -687,7 +692,7 @@ app.get("*", async (req, res) => {
     trackPlay(subdomain, ip);
   }
 
-  await serveFromStorage(subdomain, req.path, res);
+  await serveFromStorage(subdomain, req.path, res, { reportErrors: req.query[PREVIEW_PARAM] === "1" });
 });
 
 // ---------------------------------------------------------------------------

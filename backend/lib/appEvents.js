@@ -40,7 +40,7 @@ export const EVENTS = Object.freeze([
     'push_opened',
     // First-build path to publish and tweak (docs/first-build-next-step.md). first_build_completed: the person's first ready build, written by the
     // server (lib/buildEvents.js). The *_prompt_* events are the Android next-step card and the next-day reminder, written by POST /api/events/next-step.
-    // tweak_submitted: a change request accepted by the server, with props.via (suggestion | typed). A publish is the existing `publish` event.
+    // tweak_submitted: a change request accepted by the server, with props.via (suggestion | typed | fix_error). A publish is the existing `publish` event.
     'first_build_completed',
     'publish_prompt_shown',
     'publish_prompt_tapped',
@@ -56,6 +56,9 @@ export const EVENTS = Object.freeze([
     'question_abandoned',
     // A greeting or a question was answered in words (lib/collabFlow.js): nothing was built or changed, and nothing was counted.
     'answer_shown',
+    // The maker saw an error their app threw in the preview (POST /api/events/preview-error). A tap on "Fix this" is the change itself:
+    // tweak_submitted / tweak_ready / tweak_failed with props.via fix_error. No error text is stored.
+    'preview_error_shown',
 ]);
 const EVENT_SET = new Set(EVENTS);
 
@@ -83,8 +86,8 @@ export const ERROR_CODES = Object.freeze([
 
 export const PUSH_KINDS = Object.freeze(['build_ready', 'build_failed', 'tweak_reminder', 'other']);
 // via: where a next-step prompt or a publish came from (the card under a finished build, or the reminder on a later visit / notification) and
-// whether a tweak was a suggested one or typed. category: which kind of app the suggestions were chosen for.
-export const NEXT_STEP_VIA = Object.freeze(['next_step', 'reminder', 'suggestion', 'typed', 'manual']);
+// whether a tweak was a suggested one, typed, or a "Fix this" on a preview error. category: which kind of app the suggestions were chosen for.
+export const NEXT_STEP_VIA = Object.freeze(['next_step', 'reminder', 'suggestion', 'typed', 'manual', 'fix_error']);
 export const NEXT_STEP_CATEGORIES = Object.freeze(['games', 'tools', 'sites', 'trackers']);
 export const NEXT_STEP_ACTIONS = Object.freeze({
     publish_shown: 'publish_prompt_shown',

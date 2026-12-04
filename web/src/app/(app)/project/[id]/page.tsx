@@ -21,6 +21,7 @@ import {
   createPreviewHtml,
 } from '@/lib/zip';
 import { PreviewPane } from '@/components/builder/PreviewPane';
+import { shortError, type PreviewError } from '@/lib/previewErrors';
 import { ChatPanel } from '@/components/builder/ChatPanel';
 import { PublishDialog } from '@/components/builder/PublishDialog';
 import { SecretsPanel } from '@/components/project/SecretsPanel';
@@ -196,7 +197,7 @@ export default function ProjectBuilderPage() {
   }
 
   const handleTweak = useCallback(
-    async (description: string) => {
+    async (description: string, runtimeErrors?: PreviewError[]) => {
       if (!user || !id) return;
 
       store.addChatMessage({
@@ -215,6 +216,7 @@ export default function ProjectBuilderPage() {
           {
             userId: user.id,
             tweakDescription: description,
+            ...(runtimeErrors && { runtimeErrors }),
           },
           abortRef.current.signal
         );
@@ -306,6 +308,12 @@ export default function ProjectBuilderPage() {
       }
     },
     [user, id, store, genStore]
+  );
+
+  /** "Fix this" under the preview: an ordinary change that also carries what the app reported. */
+  const fixErrors = useCallback(
+    (errors: PreviewError[]) => handleTweak(t('create.preview.error.request', { error: shortError(errors[0]) }), errors),
+    [handleTweak, t]
   );
 
   const handleLoadVersion = useCallback(
@@ -572,7 +580,7 @@ export default function ProjectBuilderPage() {
         <div className="hidden md:flex flex-1 min-h-0">
           <Group orientation="vertical" className="w-full">
             <Panel defaultSize="55%" minSize="25%">
-              <PreviewPane projectId={isOwner ? id : null} publishedUrl={project.publishedUrl} />
+              <PreviewPane projectId={isOwner ? id : null} publishedUrl={project.publishedUrl} onFixErrors={isOwner ? fixErrors : undefined} fixDisabled={genStore.isGenerating || store.isReverting} />
             </Panel>
             <Separator className="h-1 bg-border hover:bg-accent transition" />
             <Panel defaultSize="45%" minSize="25%" maxSize="75%">
@@ -584,7 +592,7 @@ export default function ProjectBuilderPage() {
         {/* Phones: preview on top, the change box fixed below. */}
         <div className="flex md:hidden flex-1 min-h-0 flex-col">
           <div className="flex-1 min-h-0">
-            <PreviewPane projectId={isOwner ? id : null} publishedUrl={project.publishedUrl} />
+            <PreviewPane projectId={isOwner ? id : null} publishedUrl={project.publishedUrl} onFixErrors={isOwner ? fixErrors : undefined} fixDisabled={genStore.isGenerating || store.isReverting} />
           </div>
           <div className="shrink-0 h-[45vh] border-t border-border flex flex-col">
             <ChatPanel onTweak={handleTweak} onLoadVersion={handleLoadVersion} disabled={!isOwner} />

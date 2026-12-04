@@ -101,6 +101,13 @@
       "openPreview": "Apri anteprima"
     },
     "preview": {
+      "error": {
+        "title": "Questa app ha avuto un errore",
+        "fix": "Correggi",
+        "dismiss": "Ignora",
+        "count": "{count, plural, one {# errore} other {# errori}}",
+        "request": "Correggi questo errore dell'anteprima: {error}"
+      },
       "title": "Anteprima dal vivo",
       "close": "Chiudi anteprima",
       "reload": "Ricarica anteprima",
