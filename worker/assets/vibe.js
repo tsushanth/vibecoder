@@ -494,4 +494,25 @@
   }
   var device = { isNative: devNative, camera: { capture: devCapture }, geolocation: { get: devLocate }, share: devShare, haptics: { tap: devTap } };
   window.vibe = { version: '1', api: api, ai: { chat: chat, ask: ask }, auth: { signIn: signIn, user: user, signOut: signOut, onChange: onChange, ready: ready }, db: { from: from }, pay: pay, storage: storage, notify: notifyApi, device: device };
+  /* BEGIN vibe.auth.code */
+  // Sign in with a one-time code emailed to the person (works inside an app shell where a link cannot reopen the app).
+  //   vibe.auth.requestCode(email)        -> {ok:true}; emails a 6-digit code that works once for 10 minutes
+  //   vibe.auth.verifyCode(email, code)   -> {id, email}; signs the person in (vibe.auth.onChange fires). A code that is wrong, expired,
+  //                                          used or tried 5 times: err.code 'invalid_code' (ask for a new one). Too many wrong tries from one
+  //                                          network: err.code 'rate_limited' (429).
+  window.vibe.auth.requestCode = function (email) {
+    return Promise.resolve().then(function () {
+      if (typeof email !== 'string' || !email.trim()) throw fail('vibe.auth.requestCode(email): email must be a non-empty string', 0, 'bad_request');
+      return post('auth/request', { email: email.trim(), method: 'code' });
+    });
+  };
+  window.vibe.auth.verifyCode = function (email, code) {
+    return Promise.resolve().then(function () {
+      if (typeof email !== 'string' || !email.trim()) throw fail('vibe.auth.verifyCode(email, code): email must be a non-empty string', 0, 'bad_request');
+      code = String(code == null ? '' : code).replace(/\s+/g, '');
+      if (!/^[0-9]{6}$/.test(code)) throw fail('vibe.auth.verifyCode(email, code): the code is 6 digits', 0, 'invalid_code');
+      return post('auth/consume', { email: email.trim(), code: code }).then(function (r) { setToken(r.token); notify(r.user); return r.user; });
+    });
+  };
+  /* END vibe.auth.code */
 })();

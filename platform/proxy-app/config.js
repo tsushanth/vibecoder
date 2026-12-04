@@ -45,6 +45,7 @@ export function loadConfig(env = process.env) {
         },
         authMailFrom,
         notify: loadNotifyConfig(env, baseDomain),
+        authCodeEnabled: env.AUTH_CODE_ENABLED === 'true', // sign-in by emailed one-time code next to the link; anything but exactly "true" is off
         verify: loadVerifyConfig(env),                 // vibe.verify: OFF unless VERIFY_ENABLED is exactly "true"; provider keys on verify.secrets (non-enumerable)
         jobsEnabled: env.JOBS_ENABLED === 'true',   // scheduled jobs run only when this is exactly "true"; default off
         jobsTickMs: int(env, 'JOBS_TICK_MS', 30_000, { min: 1000, max: 600_000 }),

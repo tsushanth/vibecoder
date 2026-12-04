@@ -26,6 +26,10 @@ export function createResendMailer({ apiKey, from, fetchImpl = globalThis.fetch,
             const text = `Use this link to sign in to ${appId}. It works once and expires in 15 minutes.\n\n${link}\n\nIf you did not ask for this, you can ignore this email.`;
             await post({ to: [to], subject, text });
         },
+        async sendCode({ to, appId, code }) {
+            if (!/^\d{6}$/.test(String(code))) throw new Error('mailer needs a six-digit code');
+            await post({ to: [to], subject: 'Your sign-in code', text: `Your sign-in code for ${appId} is ${code}. It works once and expires in 10 minutes.\n\nIf you did not ask for this, you can ignore this email and nobody can sign in without the code.` });
+        },
         // A general message with optional extra headers. Refuses anything that could add a recipient or a header.
         async sendMessage({ to, subject, text, headers }) {
             if (typeof to !== 'string' || !ONE_ADDRESS.test(to)) throw new Error('mailer needs one recipient address');
