@@ -8,18 +8,24 @@ const { supabase } = await import('../../config/database.js');
 
 // Unpublish needs the owner's own token; unpublish, project delete and account delete take the site off the deploy server.
 const ACCOUNTS = { owner: 'owner@example.com', other: 'other@example.com', 'device-1': null };
+const PID = '01234567-89ab-4cde-8f01-23456789abcd';
+const PREV = 'prev-01234567'; const PREVIEW = 'preview-01234567-89a';
 let projectOwner = 'owner'; let deployRows = []; let previewUrl = null; let deploymentsDeleteFails = false; let projectsDeleteFails = false;
 const writes = [];
 stubSupabase(supabase, (q) => {
     if (q.op !== 'select') writes.push({ table: q.table, op: q.op });
     if (q.table === 'users' && q.op === 'select') { const id = eqOf(q, 'user_id'); return { data: id in ACCOUNTS ? { email: ACCOUNTS[id] } : null, error: null }; }
-    if (q.table === 'projects' && q.op === 'select' && q.single) return { data: { id: 'p1', creator_id: projectOwner, github_repo: null, preview_url: previewUrl }, error: null };
-    if (q.table === 'projects' && q.op === 'select') return { data: [{ id: 'p1', preview_url: previewUrl }], error: null };
+    if (q.table === 'projects' && q.op === 'select' && q.single) return { data: { id: PID, creator_id: projectOwner, github_repo: null, preview_url: previewUrl }, error: null };
+    if (q.table === 'projects' && q.op === 'select' && eqOf(q, 'creator_id')) return { data: [{ id: PID, preview_url: previewUrl }], error: null };
+    // ownership lookups (lib/deletionTargets.js): no other project refers to anything here
+    if (q.table === 'projects' && q.op === 'select') return { data: [], error: null };
+    if (q.table === 'deployments' && q.op === 'select' && q.filters.some((f) => f[0] === 'in' && f[1] === 'subdomain')) return { data: [], error: null };
     if (q.table === 'deployments' && q.op === 'select') return { data: deployRows, error: null };
     if (q.table === 'deployments' && q.op === 'delete' && deploymentsDeleteFails) return { data: null, error: { message: 'fk' } };
     if (q.table === 'projects' && q.op === 'delete' && projectsDeleteFails) return { data: null, error: { message: 'fk' } };
     return { data: null, error: null };
 });
+supabase.storage.from = () => ({ remove: async () => ({ data: [], error: null }) });
 supabase.auth.getUser = async (t) => (String(t).startsWith('tok-') ? { data: { user: { id: String(t).slice(4) } }, error: null } : { data: { user: null }, error: { message: 'bad token' } });
 const { default: deployRouter } = await import('../../routes/deploy.routes.js');
 const { default: projects } = await import('../../routes/projects.routes.js');
@@ -49,6 +55,7 @@ const call = async (method, path, body, token) => {
     try { return await realFetch(`${srv.base}${path}`, { method, headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) }); }
     finally { Object.assign(console, origLog); }
 };
+const sites = () => deployServer.filter((c) => c.path.startsWith('/deploy/')).map((c) => `${c.method} ${c.path}`).sort();
 const unpublish = (body, token) => call('DELETE', '/api/deploy/p1/deploy', body, token);
 
 test('unpublish: a real account with no token gets 401 and nothing is written or removed', async () => {
@@ -101,11 +108,11 @@ test('unpublish: a deploy-server failure does not undo the unpublish, is flagged
 });
 
 test('project delete: removes the published site and the preview after the rows are deleted', async () => {
-    reset(); previewUrl = 'https://preview-0123456789ab.vibebuild.cc'; deployRows = [{ subdomain: 'my-app' }, { subdomain: 'second-app' }];
+    reset(); previewUrl = `https://${PREV}.vibebuild.cc`; deployRows = [{ subdomain: 'my-app' }, { subdomain: 'second-app' }];
     const r = await call('DELETE', '/api/projects/p1', { userId: 'owner' }, 'tok-owner');
     assert.equal(r.status, 200);
-    assert.deepEqual(deployServer.map((c) => `${c.method} ${c.path}`), ['DELETE /deploy/my-app', 'DELETE /deploy/second-app', 'DELETE /deploy/preview-0123456789ab']);
-    assert.ok(deployServer.every((c) => c.secret === process.env.INTERNAL_SECRET));
+    assert.deepEqual(sites(), ['DELETE /deploy/my-app', 'DELETE /deploy/second-app', `DELETE /deploy/${PREV}`, `DELETE /deploy/${PREVIEW}`].sort());
+    assert.ok(deployServer.every((c) => c.path.startsWith('/repo/') || c.secret === process.env.INTERNAL_SECRET));
 });
 
 test('project delete: a deploy-server outage does not block the delete', async () => {
@@ -127,10 +134,10 @@ test('project delete: someone else\'s project removes nothing', async () => {
 });
 
 test('account delete: removes every published site and preview of the account\'s projects', async () => {
-    reset(); previewUrl = 'https://preview-0123456789ab.vibebuild.cc'; deployRows = [{ subdomain: 'my-app' }];
+    reset(); deployRows = [{ subdomain: 'my-app' }];
     const r = await call('DELETE', '/api/auth/account', {}, 'tok-owner'); await r.text();
     assert.equal(r.status, 200);
-    assert.deepEqual(deployServer.map((c) => c.path).sort(), ['/deploy/my-app', '/deploy/preview-0123456789ab']);
+    assert.deepEqual(deployServer.map((c) => c.path).sort(), ['/deploy/my-app', `/deploy/${PREV}`, `/deploy/${PREVIEW}`].sort());
     assert.ok(deployServer.every((c) => c.method === 'DELETE' && c.secret === process.env.INTERNAL_SECRET));
 });
 
@@ -159,11 +166,9 @@ test('removeSites: idempotent (404 counts as removed), skips invalid names, neve
     assert.deepEqual(await removeSites(['my-app'], { log: quiet }), { removed: [], failed: ['my-app'] });
 });
 
-test('projectSiteSubdomains: deployment rows plus only a preview- name under our own domain', () => {
-    assert.deepEqual(projectSiteSubdomains({ deployments: [{ subdomain: 'My-App' }, { subdomain: null }, { subdomain: 'my-app' }], previewUrl: 'https://preview-abc123.vibebuild.cc' }, 'vibebuild.cc'), ['my-app', 'preview-abc123']);
-    assert.deepEqual(projectSiteSubdomains({ previewUrl: 'https://other-app.vibebuild.cc' }, 'vibebuild.cc'), []);
-    assert.deepEqual(projectSiteSubdomains({ previewUrl: 'https://preview-abc123.evil.com' }, 'vibebuild.cc'), []);
-    assert.deepEqual(projectSiteSubdomains({ previewUrl: 'garbage' }, 'vibebuild.cc'), []);
+test('projectSiteSubdomains: the deployment rows only, normalised and without repeats', () => {
+    assert.deepEqual(projectSiteSubdomains({ deployments: [{ subdomain: 'My-App' }, { subdomain: null }, { subdomain: 'my-app' }, { subdomain: '../etc' }] }), ['my-app']);
+    assert.deepEqual(projectSiteSubdomains({}), []);
 });
 
 test('removeSites: an unreachable deploy server is tried once, not once per site', async () => {
@@ -173,16 +178,16 @@ test('removeSites: an unreachable deploy server is tried once, not once per site
 });
 
 test('project delete: the data-proxy apps of the site and the preview are switched off, before the site is removed', async () => {
-    reset(); previewUrl = 'https://preview-0123456789ab.vibebuild.cc'; deployRows = [{ subdomain: 'my-app' }, { subdomain: 'second-app' }];
+    reset(); deployRows = [{ subdomain: 'my-app' }, { subdomain: 'second-app' }];
     const r = await call('DELETE', '/api/projects/p1', { userId: 'owner' }, 'tok-owner'); await r.text();
     assert.equal(r.status, 200);
-    assert.deepEqual(proxyCalls, [['my-app', false], ['second-app', false], ['preview-0123456789ab', false]]);
+    assert.deepEqual(proxyCalls, [['my-app', false], ['second-app', false], [PREV, false], [PREVIEW, false]]);
 });
 
 test('project delete: a proxy outage does not block the delete or the site removal; a refused or foreign delete disables nothing', async () => {
     reset(); proxyFails = true;
     let r = await call('DELETE', '/api/projects/p1', { userId: 'owner' }, 'tok-owner'); await r.text();
-    assert.equal(r.status, 200); assert.equal(deployServer.length, 1);
+    assert.equal(r.status, 200); assert.equal(sites().length, 3);
     reset();
     r = await call('DELETE', '/api/projects/p1', { userId: 'other' }, 'tok-other'); await r.text();
     assert.equal(r.status, 403); assert.deepEqual(proxyCalls, []);
@@ -192,9 +197,9 @@ test('project delete: a proxy outage does not block the delete or the site remov
 });
 
 test('account delete: the data-proxy apps of every site and preview are switched off; nothing without the account\'s token', async () => {
-    reset(); previewUrl = 'https://preview-0123456789ab.vibebuild.cc'; deployRows = [{ subdomain: 'my-app' }];
+    reset(); deployRows = [{ subdomain: 'my-app' }];
     let r = await call('DELETE', '/api/auth/account', {}, 'tok-owner'); await r.text();
-    assert.equal(r.status, 200); assert.deepEqual(proxyCalls.map((c) => c.join(':')).sort(), ['my-app:false', 'preview-0123456789ab:false']);
+    assert.equal(r.status, 200); assert.deepEqual(proxyCalls.map((c) => c.join(':')).sort(), ['my-app:false', `${PREV}:false`, `${PREVIEW}:false`].sort());
     reset(); r = await call('DELETE', '/api/auth/account', {}); await r.text();
     assert.equal(r.status, 401); assert.deepEqual(proxyCalls, []);
     reset(); projectsDeleteFails = true; r = await call('DELETE', '/api/auth/account', {}, 'tok-owner'); await r.text();

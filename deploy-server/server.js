@@ -2,6 +2,7 @@ import { injectAppId } from "./appId.js";
 import { stripPrivateFiles } from "./publishFilter.js";
 import { createReferenceCheck, createReferenceGuard } from "./referencePhoto.js";
 import { isHiddenPath } from "./hiddenFiles.js";
+import { removeSiteFiles } from "./removeSite.js";
 import { promoScript } from "./promoBar.js";
 import express from "express";
 import { Buffer } from "buffer";
@@ -253,15 +254,6 @@ async function listAllStoragePaths(prefix) {
     }
   }
   return paths;
-}
-
-async function deleteSubdomainFromStorage(subdomain) {
-  const paths = await listAllStoragePaths(subdomain);
-  if (!paths.length) return;
-  // Delete in batches of 100 (Supabase limit)
-  for (let i = 0; i < paths.length; i += 100) {
-    await supabase.storage.from(STORAGE_BUCKET).remove(paths.slice(i, i + 100));
-  }
 }
 
 async function findNestedIndexHtml(subdomain) {
@@ -565,7 +557,9 @@ app.post("/deploy", requireInternal(INTERNAL_SECRET), async (req, res) => {
       return res.status(400).json({ error: "Failed to extract ZIP bundle", details: err.message });
     }
 
-    await deleteSubdomainFromStorage(normalizedSubdomain);
+    // A redeploy goes ahead even if the old files cannot be cleared: the new ones overwrite them.
+    await removeSiteFiles(supabase.storage.from(STORAGE_BUCKET), normalizedSubdomain)
+      .catch((err) => console.warn(`Old files of "${normalizedSubdomain}" not cleared: ${err.message}`));
     await uploadFilesToStorage(normalizedSubdomain, files);
 
     console.log(`Deployed "${normalizedSubdomain}" — ${files.length} file(s) to Supabase Storage`);
@@ -589,9 +583,14 @@ app.post("/deploy", requireInternal(INTERNAL_SECRET), async (req, res) => {
 app.delete("/deploy/:subdomain", requireInternal(INTERNAL_SECRET), async (req, res) => {
   const subdomain = req.params.subdomain.toLowerCase().trim();
   if (!isValidSubdomain(subdomain)) return res.status(400).json({ error: "Invalid subdomain" });
-  await deleteSubdomainFromStorage(subdomain);
-  console.log(`Removed deployment "${subdomain}"`);
-  return res.json({ ok: true, subdomain, message: "Deployment removed" });
+  try {
+    const count = await removeSiteFiles(supabase.storage.from(STORAGE_BUCKET), subdomain);
+    console.log(`Removed deployment "${subdomain}" (${count} file(s))`);
+    return res.json({ ok: true, subdomain, message: "Deployment removed" });
+  } catch (err) {
+    console.error(`Removal of "${subdomain}" failed: ${err.message}`);
+    return res.status(502).json({ error: "Removal failed" });
+  }
 });
 
 // ---------------------------------------------------------------------------
