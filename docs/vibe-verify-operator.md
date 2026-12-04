@@ -50,7 +50,7 @@ Spend is booked in a platform-wide daily counter (`verifyspend:<day>`), in `enfo
 3. Set `VERIFY_ENABLED=true` on vibe-proxy, deploy from main, watch `verify_config_warning` and the `[verify-spend]` log lines; `GET /admin/apps/<app>/verify` shows quotas and counters.
 4. Set `VIBE_VERIFY_ENABLED=true` on the API (deploy hook and sweep), then on the worker once the first live call works.
 5. One live smoke call per provider; confirm how each reports a bad key or no credit (the adapters map the documented error statuses and an `error` field in a 200 to short codes); read both providers' resale terms.
-6. Deploy the web page `/verify-bot` with `NEXT_PUBLIC_VERIFY_REMOVAL_CONTACT` set to a mailbox that is read, before the crawler can run.
+6. Deploy the web page `/verify-bot` with `NEXT_PUBLIC_VERIFY_REMOVAL_CONTACT` set to a mailbox that is read, before the crawler can run. The page answers 404 until the website has `VERIFY_BOT_PAGE=on`.
 7. Drills: the kill switch (restart after changing it), and a generated app that uses `vibe.verify` kept working with the feature off (it answers 404, the SDK resolves `unknown`).
 
 ## Rollback
