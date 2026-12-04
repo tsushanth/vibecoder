@@ -96,3 +96,9 @@ test('USAGE_FLUSH_MS defaults to 5000, accepts 0..60000 and rejects the rest', (
     assert.equal(loadConfig({ ...env, USAGE_FLUSH_MS: '60000' }).usageFlushMs, 60000);
     for (const v of ['-1', '60001', 'x', '1.5']) assert.throws(() => loadConfig({ ...env, USAGE_FLUSH_MS: v }), /USAGE_FLUSH_MS/, v);
 });
+
+test('AUTH_CODE_ENABLED is off unless exactly "true"', () => {
+    assert.equal(loadConfig(base()).authCodeEnabled, false);
+    for (const v of ['1', 'TRUE', ' true', 'yes', '']) assert.equal(loadConfig({ ...base(), AUTH_CODE_ENABLED: v }).authCodeEnabled, false, v);
+    assert.equal(loadConfig({ ...base(), AUTH_CODE_ENABLED: 'true' }).authCodeEnabled, true);
+});
