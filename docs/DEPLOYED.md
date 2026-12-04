@@ -1,5 +1,10 @@
 # Deployed releases (Play)
 
+## A change that needed none is remembered as answered, 2026-12-04 UTC (PR #264, main 38afbec)
+- `vibecoder-api` v107 -> v108, image deployment-01M91D9SYXH3XDKD382R776CD0, from a clean detached worktree of origin/main 38afbec; the 244 .js/.mjs files running hash-equal to it. Before it, only the two files of #264 differed between the live files and main. No migration, no secret change, no `building` row.
+- Checks: backend 1227/1227. `/api/status` operational after.
+- Rollback: `flyctl releases rollback 107 -a vibecoder-api` (a change that needed none then reads as failed to a client that comes back to it).
+
 ## The build server key can be changed without failed builds; key changed, 2026-12-04 UTC (PR #253, main 4d4d299)
 - `vibecoder-api` v102 carried the code (deployed with #252 from origin/main 3adec67; image deployment-01M91C71HB4GHNXY2JEA48KAA5). v103 and v104 are settings only on that image: the new `WORKER_SECRET` with `WORKER_SECRET_PREVIOUS` set, then the previous one removed. Later releases keep the setting.
 - Build server: the same code applied to the server's own copy of the worker. Other callers of the key were switched in the same window (RiddleVerse backend, the build canary).
