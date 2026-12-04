@@ -1,5 +1,9 @@
 # Deployed releases (Play)
 
+## Android preview viewport fix, 2026-12-03: merged, not released
+- Both preview web views now set match-parent layout params, so `vh` and percentage heights are no longer zero. Ships with the next Android release; no version change and no Play upload. This closes the `vh` line seen under 2.7.9 (85).
+- Emulator (Android 14, WebView 113, debug build): new device tests 4 of 4 pass; unit tests and lint pass. Not tested on a physical device or a release build.
+
 ## Backend v91 to v93 and deploy server v18 2026-12-03: deletion cleanup (PRs #222, #225, #226, main 1d94052)
 - Fly `vibecoder-deploy` v17 -> v18, image deployment-01M8ZG26ZYFQV06DYQ7H85WZSE (deploy-server tree f5b027dc). `vibecoder-api` v90 -> v91 (#222, deployment-01M8ZG3GWXNQC9H6E95QYAQEXY) -> v92 (#225, deployment-01M8ZGCTDH44FBXB67HSE66R87) -> v93 (#226, deployment-01M8ZGRM39SYV9GVAHVRHZFTSW, backend tree b6b8ff06). Each deployed with `flyctl deploy --remote-only` from a clean detached worktree of origin/main. Before v91 and v18 the running files were hash-compared with f91624f (128 and 12 files, 0 differing); after v93, 130 and 13 files equal origin/main, 0 differing. No `building` row. Backend tests 1150/1150, deploy server 41/41. No migration, secret or flag change.
 - What: deleting a project or an account removes the sites of its deployment rows, both preview names made from the project id and the repository named after it, only when no other project refers to them. A step that fails is logged, reported and returned as `cleanup`; it does not block deleting a project. Account deletion still stops for a retry when the build server cannot be reached, or screenshots or stored keys cannot be removed; it goes ahead when the build server answers a repository delete with an error or does not find a recorded repository. The deploy server answers 502 when stored files could not be removed.
