@@ -1,5 +1,10 @@
 # Deployed releases (Play)
 
+## Build server: wording for changes and vague complaints, 2026-12-03 (PRs #239, #240, main 5ea5505)
+- Build server only (`lib/collab.js`, `lib/generate.js`), under the existing switches. `lib/collab.js` equals main. md5 on the server now: `server.js` 00c6dfb6cc6ef028307ad9bbeff56cbf, `lib/generate.js` ea2abea94fbf46096b291d943130a211, `lib/collab.js` 3654cf80aee28082b58ee27bcae28e50, `lib/browsercheck.js` 832800e3772496bd9bfa6bda30bdb09a. The server copy still differs from main (it is older, and does not include #201). Each step has its own rollback script on the server; run them newest first.
+- Notes for a change name only the change. A vague "it doesn't work" with no clear fault gets a question back from clients that can show one (verified live in Korean, not counted). A fix for a failure nobody saw is described as a possible cause. An earlier live run, before the last wording, answered a vague complaint with a defensive change; the question is what the model usually should do, not a guarantee.
+- State checked after the last step: the files running on `vibecoder-api` v99 (110 .js) and `vibecoder-deploy` v19 (13) hash-equal to main 5ea5505. All test projects, their repositories and the throwaway account's rows were removed.
+
 ## Diagnose a problem report first; the reviewed plan reaches the builder, 2026-12-03 (PR #238, main 2c92a96)
 - Build server: applied to the server's own copy of the worker (same failures as before on a copy apart from the new tests, which pass). New switch `DIAGNOSE_EDITS_ENABLED=true`; `/health` reports `diagnoseEdits`. Rollback: delete the line in the worker `.env` and restart, or the rollback script kept on the server.
 - `vibecoder-api` v98 -> v99, image deployment-01M8ZYFJ8MJTGQCCXJ89WQ1V6M, from a clean detached worktree of origin/main 2c92a96. New secret `PLAN_TO_BUILDER_ENABLED=true`: the outline shown before Build goes to the builder (works for installed apps), and the planning instruction forbids features that cannot be built. Backend tests 1161/1161. Rollback: set the secret to `false`.
