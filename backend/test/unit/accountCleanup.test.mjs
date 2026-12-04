@@ -30,7 +30,7 @@ test('repos: a worker 404 (route not deployed), 502 or a network error is a fail
         return new Response('{}', { status: 200 });
     };
     const out = await deleteProjectRepos([`app-${P1}`, `app-${P2}`, 'app-ffffffff-0000'], { fetchImpl, workerUrl: 'http://w.test', workerSecret: 's', log });
-    assert.deepEqual(out, { total: 3, failed: 2 });
+    assert.deepEqual(out, { total: 3, failed: 2, unanswered: 1 });
     assert.equal(l.length, 1);
     assert.ok(!l[0].includes(P1) && !l[0].includes(P2) && !l[0].includes('app-'), l[0]);
 });
@@ -90,6 +90,16 @@ test('all together: reports exactly which steps failed and never throws', async 
         proxyAdmin: { configured: true, listSecrets: async () => [], deleteSecret: async () => {} },
         log: quiet,
     });
-    assert.deepEqual(out, { failed: ['github', 'screenshots'] });
+    assert.deepEqual(out, { failed: ['screenshots'], left: ['github'] });
     void ok;
+});
+
+test('all together: a build server that does not answer is a step to retry, even when other repos were refused', async () => {
+    const out = await deleteAccountExternalData({
+        projects: [{ id: P1 }, { id: P2 }],
+        fetchImpl: async (url) => { if (String(url).endsWith(P1)) throw new Error('ECONNREFUSED'); return new Response('x', { status: 502 }); },
+        storage: { from: () => ({ remove: async () => ({ data: [], error: null }) }) },
+        proxyAdmin: { configured: false }, log: quiet,
+    });
+    assert.deepEqual(out, { failed: ['github'], left: [] });
 });

@@ -24,6 +24,8 @@ stubSupabase(supabase, (q) => {
 const authDeletes = [];
 const fakeAdmin = { auth: { admin: { deleteUser: async (id) => { order.push('auth:deleteUser'); authDeletes.push(id); return { error: null }; } } } };
 const { createAuthRouter } = await import('../../routes/auth.routes.js');
+const reporter = await import('../../lib/failureReporter.js');
+const reports = []; reporter._setSink((r) => reports.push(r));
 
 const realFetch = globalThis.fetch; let srv;
 const worker = []; let workerStatus = 200; let workerThrows = false;
@@ -59,7 +61,7 @@ before(async () => {
     srv = await listen(app);
 });
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
-const reset = () => { order.length = 0; worker.length = 0; removed.length = 0; keyDeletes.length = 0; logs.length = 0; workerStatus = 200; workerThrows = false; storageError = null; proxyDown = false; projectsSelectError = null; deploymentsSelectError = null; ownershipError = null; sharedRepo = null; authDeletes.length = 0; };
+const reset = () => { order.length = 0; worker.length = 0; removed.length = 0; keyDeletes.length = 0; logs.length = 0; workerStatus = 200; workerThrows = false; storageError = null; proxyDown = false; projectsSelectError = null; deploymentsSelectError = null; ownershipError = null; sharedRepo = null; authDeletes.length = 0; reports.length = 0; };
 const del = async () => { const log = console.log; const warn = console.warn; console.log = console.warn = () => {}; try { return await realFetch(`${srv.base}/api/auth/account`, { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: '{}' }); } finally { console.log = log; console.warn = warn; } };
 
 test('happy path (a repo the worker reports as already gone is a 200 too): repos, screenshots and keys are removed for every project, before any row, and all calls are the mocked ones', async () => {
@@ -72,19 +74,25 @@ test('happy path (a repo the worker reports as already gone is a 200 too): repos
     for (const step of ['github:delete', 'shots:remove', 'keys:delete']) assert.ok(order.lastIndexOf(step) < firstRow, `${step} runs before any row is deleted`);
 });
 
-test('a GitHub failure stops the request before any row or the login is touched, names the step, and a retry can run again', async () => {
-    reset(); workerStatus = 502;
+test('a build server that cannot be reached stops the request before any row or the login is touched, and a retry can run again', async () => {
+    reset(); workerThrows = true;
     let r = await del(); const body = await r.json();
     assert.equal(r.status, 500); assert.deepEqual(body.failed, ['github']);
     assert.ok(!order.some((o) => o.startsWith('db:') || o.startsWith('auth:')), order.join(','));
     reset(); r = await del(); assert.equal(r.status, 200); await r.text();   // retry succeeds
 });
 
-test('a worker that does not have the route yet (404) is a failure, not a silent skip', async () => {
-    reset(); workerStatus = 404;
-    const r = await del(); const body = await r.json(); assert.equal(r.status, 500); assert.deepEqual(body.failed, ['github']);
-    assert.ok(!order.some((o) => o.startsWith('db:')));
-});
+for (const status of [502, 404]) {
+    test(`a repo the build server answers ${status} for does not hold the account deletion back, and is not reported as a clean success`, async () => {
+        reset(); workerStatus = status;
+        const r = await del(); const body = await r.json();
+        assert.equal(r.status, 200); assert.deepEqual(body.cleanup, { failed: ['github'], kept: 0 });
+        assert.notEqual(body.message, 'Account deleted successfully');
+        assert.deepEqual(authDeletes, [USER]); assert.ok(order.includes('db:projects') && order.includes('shots:remove') && order.includes('keys:delete'));
+        assert.ok(logs.some((m) => m.includes(`http_${status}`)));
+        assert.ok(reports.some((x) => x.flow === 'delete:cleanup' && x.context.failed === 'github'), JSON.stringify(reports));
+    });
+}
 
 test('a screenshot-storage failure and a key-vault outage each stop the request with rows intact', async () => {
     reset(); storageError = { statusCode: '500' };
@@ -101,7 +109,7 @@ test('when the project list cannot be read nothing is deleted anywhere', async (
 
 test('failure logs carry counts and codes only: no user id, project id, repo name or key name', async () => {
     reset(); workerStatus = 502; storageError = { statusCode: '500' }; proxyDown = true;
-    const r = await del(); await r.text();
+    const r = await del(); const body = await r.json(); assert.deepEqual(body.failed, ['screenshots', 'keys']);
     assert.ok(logs.length >= 3);
     for (const m of logs) for (const secret of [USER, P1, P2, 'my-app', 'KEY_A', 'app-']) assert.ok(!m.includes(secret), `${secret} in: ${m}`);
 });
@@ -111,7 +119,7 @@ test('the login is deleted LAST, after the external data and every database row;
     assert.equal(r.status, 200); assert.deepEqual(authDeletes, [USER]);
     assert.equal(order[order.length - 1], 'auth:deleteUser');
     assert.ok(order.lastIndexOf('github:delete') < order.indexOf('db:projects'));
-    reset(); workerStatus = 502; r = await del(); await r.text();
+    reset(); workerThrows = true; r = await del(); await r.text();
     assert.equal(r.status, 500); assert.deepEqual(authDeletes, []);
 });
 

@@ -50,10 +50,13 @@ router.delete('/account', async (req, res) => {
         const targets = projectIds.length ? await resolve() : { sites: [], repos: [], kept: [], unchecked: [] };
         if (targets.unchecked.length) return res.status(500).json({ error: 'Could not delete all account data. Please try again.', failed: ['ownership'] });
         // The private GitHub repos, preview screenshots and stored app keys are removed FIRST, while the rows that name them still exist: if
-        // any step fails the request stops here with everything else intact, and a retry finds the same list (each step is idempotent).
+        // a step fails the request stops here with everything else intact, and a retry finds the same list (each step is idempotent).
+        // A repo the build server refuses to delete does not stop it (`left`): it is recorded below and the account is still deleted.
+        const leftOutside = [];
         if (projectIds.length) {
             const external = await externalCleanup({ projects: mine, repos: targets.repos, subdomains: targets.sites, proxyAdmin: req.app.locals.proxyAdmin });
             if (external.failed.length) return res.status(500).json({ error: 'Could not delete all account data. Please try again.', failed: external.failed });
+            leftOutside.push(...(external.left || []));
         }
         await run('project_chats', (q) => q.delete().eq('user_id', userId));
         if (projectIds.length) await run('deployments', (q) => q.delete().in('project_id', projectIds));
@@ -61,19 +64,19 @@ router.delete('/account', async (req, res) => {
         // Once the projects are gone nothing names their sites any more, so take them down now, even if a later step fails and the
         // user retries. A deploy-server failure is logged and reported but never blocks the deletion. Ownership is checked again
         // first: with the rows gone a name is free, and one that somebody has taken since is no longer ours to remove.
-        const siteFailures = [];
+        const leftovers = [...leftOutside];
         if (!failed.includes('projects') && targets.sites.length) {
             const now = await resolve();
             const sites = targets.sites.filter((s) => now.sites.includes(s));
-            if (now.unchecked.includes('sites')) siteFailures.push('sites');
+            if (now.unchecked.includes('sites')) leftovers.push('sites');
             const apps = await disableSiteApps(req.app.locals.proxyAdmin, sites);
-            if (apps.failed.length && req.app.locals.proxyAdmin?.configured) siteFailures.push('proxy');
-            if ((await removeSites(sites)).failed.length && !siteFailures.includes('sites')) siteFailures.push('sites');
+            if (apps.failed.length && req.app.locals.proxyAdmin?.configured) leftovers.push('proxy');
+            if ((await removeSites(sites)).failed.length && !leftovers.includes('sites')) leftovers.push('sites');
         }
-        const leftBehind = siteFailures.length || targets.kept.length;
+        const leftBehind = leftovers.length || targets.kept.length;
         if (leftBehind) {
-            console.warn(`[delete-account] cleanup incomplete, failed=${siteFailures.join(',') || 'none'} kept=${targets.kept.length}`);
-            reportFailure('delete:cleanup', new Error('a deleted account left something outside the database'), { failed: siteFailures.join(',') || 'none', kept: String(targets.kept.length) });
+            console.warn(`[delete-account] cleanup incomplete, failed=${leftovers.join(',') || 'none'} kept=${targets.kept.length}`);
+            reportFailure('delete:cleanup', new Error('a deleted account left something outside the database'), { failed: leftovers.join(',') || 'none', kept: String(targets.kept.length) });
         }
         await run('coin_transactions', (q) => q.delete().eq('user_id', userId));
         await run('user_coins', (q) => q.delete().eq('user_id', userId));
@@ -94,7 +97,8 @@ router.delete('/account', async (req, res) => {
 
         // Kept without the user id, so deletions can still be counted.
         appEvents.emit('account_deleted', { props: { source: sourceFromRequest(req) } });
-        res.json({ success: true, message: 'Account deleted successfully', ...(leftBehind ? { cleanup: { failed: siteFailures, kept: targets.kept.length } } : {}) });
+        const message = leftovers.length ? 'Account deleted. Some stored copies could not be removed yet.' : 'Account deleted successfully';
+        res.json({ success: true, message, ...(leftBehind ? { cleanup: { failed: leftovers, kept: targets.kept.length } } : {}) });
     } catch (error) {
         console.error('Account deletion error:', error);
         res.status(500).json({ error: 'Failed to delete account' });
