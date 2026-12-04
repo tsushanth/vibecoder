@@ -21,7 +21,12 @@ const HOSTILE = rawZip([{ name: 'index.html', data: PAGE }, { name: '../../etc/e
 
 const PRIV2 = '55555555-5555-4555-8555-555555555555', PRIV3 = '66666666-6666-4666-8666-666666666666', LISTED = '77777777-7777-4777-8777-777777777777';
 const WITH_PLATFORM = rawZip([['index.html', PAGE], ['app.js', 'x=1'], ['vibe.manifest.json', '{"secret":"name"}'], ['vibe.schema.json', '{}'], ['vibe.jobs.json', '[]'], ['data/vibe.jobs.json', '[]'], ['odd[1].js', 'y=2']].map(([name, data]) => ({ name, data }))).toString('base64');
+const EXTRAS = '88888888-8888-4888-8888-888888888888';
+const APP_FILES = ['index.html', 'app.js', '.well-known/site.txt'];
+const NOT_APP_FILES = ['.git/config', '.env', 'src/.env.local', '.GitHub/x.yml', 'keys/id_rsa', 'cert.pem', 'credentials.json'];
+const WITH_EXTRAS = rawZip([...APP_FILES, ...NOT_APP_FILES].map((name) => ({ name, data: name === 'index.html' ? PAGE : 'placeholder' }))).toString('base64');
 const rows = {
+    [EXTRAS]: { id: EXTRAS, title: 'Extras', creator_id: OWNER, is_public: true, github_repo: null, bundle: WITH_EXTRAS, updated_at: 't1' },
     [PRIV]: { id: PRIV, title: 'Cat Clicker!', creator_id: OWNER, is_public: false, github_repo: 'app-priv', bundle: null, updated_at: 't1' },
     [PRIV2]: { id: PRIV2, title: 'Two', creator_id: OWNER, is_public: false, github_repo: 'app-priv2', bundle: null, updated_at: 't1' },
     [PRIV3]: { id: PRIV3, title: 'Three', creator_id: OWNER, is_public: false, github_repo: 'app-priv3', bundle: null, updated_at: 't1' },
@@ -135,6 +140,17 @@ for (const route of ['code', 'download']) {
 }
 
 // ---------------- the code view ----------------
+test('code and download carry only app files, for the creator and for everyone else', async () => {
+    on();
+    for (const token of [undefined, `tok-${OWNER}`]) {
+        const code = await (await get(`/${EXTRAS}/code`, token)).json();
+        assert.deepEqual(code.files.map((f) => f.path).sort(), [...APP_FILES].sort(), String(token));
+        for (const name of NOT_APP_FILES) assert.equal(JSON.stringify(code).includes(name), false, name);
+        const zip = Buffer.from(await (await get(`/${EXTRAS}/download`, token)).arrayBuffer());
+        assert.deepEqual(readZip(zip).files.map((f) => f.path).sort(), [...APP_FILES].sort(), String(token));
+    }
+});
+
 test('code: lists the current files with their text, language and size; index.html first; binaries are listed without content', async () => {
     on();
     const r = await get(`/${PRIV}/code`, `tok-${OWNER}`); const b = await r.json();

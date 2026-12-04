@@ -24,7 +24,7 @@ import { lookupUser } from '../lib/verifiedUser.js';
 import { denyUnlessActor } from '../lib/actAs.js';
 import { costGuard, sendRefusal, isEstablished } from '../lib/costGuard.js';
 import { codeAccessFlags } from '../lib/codeAccessFlags.js';
-import { readZip, writeZip, ZipError, STORED_LIMITS } from '../lib/zipKit.js';
+import { readZip, writeZip, isHiddenName, ZipError, STORED_LIMITS } from '../lib/zipKit.js';
 import { MAX_PASTE_BYTES } from '../lib/importProject.js';
 import { runPrepareImport } from '../lib/importRunner.js';
 import { bundleCache, versionCache } from '../lib/bundleCache.js';
@@ -167,7 +167,8 @@ async function readFiles(auth, sha) {
     let read;
     try { read = readZip(Buffer.from(b.bundle, 'base64'), { limits: STORED_LIMITS, onUnsafePath: 'skip' }); }
     catch (err) { if (err instanceof ZipError) return { error: 422, code: 'unreadable_bundle' }; throw err; }
-    return { files: visibleFiles(read.files, auth.isOwner), skipped: read.skipped };
+    // Dot files and key files are left out for everyone, the creator included, and are not named among the skipped files.
+    return { files: visibleFiles(read.files.filter((f) => !isHiddenName(f.path)), auth.isOwner), skipped: read.skipped.filter((s) => !isHiddenName(s.path)) };
 }
 const failText = (code, what) => (code === 'no_files' || code === 'no_history' || code === 'version_not_found' ? `No files to ${what} for this version` : code === 'busy' ? 'Code is busy right now. Try again in a few seconds.' : code === 'unreadable_bundle' ? 'The stored files could not be read' : 'Code is not available right now');
 

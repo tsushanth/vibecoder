@@ -46,6 +46,15 @@ export function crc32(buf) { let c = 0xFFFFFFFF; for (let i = 0; i < buf.length;
 const SIG_EOCD = 0x06054b50, SIG_CEN = 0x02014b50, SIG_LOC = 0x04034b50;
 const S_IFMT = 0o170000, S_IFLNK = 0o120000, S_IFREG = 0o100000, S_IFDIR = 0o040000;
 
+// Files that never leave with a copy of an app: anything in a dot folder or named with a leading dot (.well-known excepted), and key
+// or credential files. The same rule the other copies of an app follow.
+const SECRET_NAME = /^(?:id_(?:rsa|dsa|ecdsa|ed25519)|credentials\.json|secrets\.json|service[-_]?account[^/]*\.json|[^/]*firebase-adminsdk[^/]*\.json|[^/]*\.(?:pem|key|p12|pfx|jks|keystore))$/;
+const hiddenSegment = (segment) => {
+    const s = segment.replace(/^ +|[ .]+$/g, '');
+    return (s.startsWith('.') && s !== '.well-known') || SECRET_NAME.test(s);
+};
+export const isHiddenName = (name) => String(name).replace(/[\u0000-\u001f\u007f]/g, '').toLowerCase().split(/[/\\]/).some(hiddenSegment);
+
 /**
  * A path inside the archive is acceptable only when it is plainly relative and plain. Returns the path or null.
  * Deliberately narrow: the same shape the GitHub import already allows, plus a few more characters that real static sites use.
