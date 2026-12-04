@@ -8,6 +8,7 @@ import { KNOWN_CONNECTORS, MANIFEST_FILE, declaredCatalog, parseManifestFile, ra
 import { SCHEMA_FILE, normalisedSchema, schemaProblems } from './dataschema.js';
 import { JOBS_FILE, jobConnectorNames, jobsProblems, normalisedJobs } from './jobsfile.js';
 import { notifyProblems, payProblems } from './paynotify.js';
+import { usesAuthCode, withSdkFlags } from './sdkflags.js';
 import { verifyProblems } from './verifycheck.js';
 
 // Built-in connector names the proxy offers every app (see platform/vibe-proxy/builtins.js). Keep in sync (lib/connectors.js).
@@ -125,7 +126,7 @@ export function vibeProblems(files, { enabled, verify = false }) {
  * Returns a copy of files with the real vibe.js added when the app uses it, any model-written vibe.js removed, and the
  * connector manifest and table schema replaced by their validated, normalised forms (dropped when invalid, empty, misplaced or the proxy is off).
  */
-export function injectSdk(files, { sdk, enabled, verifySdk = null }) {
+export function injectSdk(files, { sdk, enabled, verifySdk = null, authCode = false }) {
     const out = {};
     for (const [p, c] of Object.entries(files)) {
         if (isVibeSdkFile(p)) continue;
@@ -148,7 +149,11 @@ export function injectSdk(files, { sdk, enabled, verifySdk = null }) {
         out[p] = c;
     }
     // verifySdk is passed only when the verify flag is on; an app that does not use vibe.verify still gets exactly the plain vibe.js
-    if (enabled && sdk && usesVibe(out, { verify: Boolean(verifySdk) })) out['vibe.js'] = verifySdk && usesVerify(out) ? `${sdk}\n${verifySdk}` : sdk;
+    if (enabled && sdk && usesVibe(out, { verify: Boolean(verifySdk) })) {
+        // the code sign-in calls are part of an app's SDK only when switched on, or when the app already calls them
+        const own = withSdkFlags(sdk, { authCode: authCode || usesAuthCode(out) });
+        out['vibe.js'] = verifySdk && usesVerify(out) ? `${own}\n${verifySdk}` : own;
+    }
     return out;
 }
 

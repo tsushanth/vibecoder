@@ -136,6 +136,7 @@ const PROP_VALIDATORS = Object.freeze({
     option_count: intIn(2, 4),
     option_index: intIn(0, 3),
     unchanged: bool,
+    uses_backend: bool, // build_ready: the finished app signs people in or keeps records on the platform (lib/bundleBackend.js)
     fix_request: bool, // the change asked for read as a repair (lib/fixRequest.js); only this yes or no is kept
     app_version: (v) => (typeof v === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v) ? v : undefined),
     lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2}|zh-(?:TW|HK))$/.test(v) ? v : undefined), // the UI language the person saw, two letters

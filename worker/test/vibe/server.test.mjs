@@ -7,6 +7,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadVibeSdk } from '../../lib/vibe.js';
+import { withSdkFlags } from '../../lib/sdkflags.js';
 
 const names = (ev) => ev.files.map((f) => f.path);
 
@@ -75,7 +76,7 @@ test('proxy enabled: health says so, the prompt teaches vibe, and the delivered 
         const ev = await generate(w.base, 'VIBEAPP a bot you can ask questions');
         assert.equal(ev.type, 'result', JSON.stringify(ev).slice(0, 200));
         assert.ok(names(ev).includes('vibe.js') && names(ev).includes('index.html'), names(ev).join(','));
-        assert.equal(ev.files.find((f) => f.path === 'vibe.js').size, Buffer.byteLength(loadVibeSdk()), 'delivered vibe.js must be the real SDK, not the model-written one');
+        assert.equal(ev.files.find((f) => f.path === 'vibe.js').size, Buffer.byteLength(withSdkFlags(loadVibeSdk())), 'delivered vibe.js must be the real SDK, not the model-written one');
         assert.ok(calls[0].system.includes('vibe.ai.ask('), 'the vibe rules must be in the system prompt');
     } finally { w.child.kill(); }
 });

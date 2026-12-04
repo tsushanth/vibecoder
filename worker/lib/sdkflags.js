@@ -1,12 +1,17 @@
 // The browser SDK (assets/vibe.js) carries an optional block that only makes sense when the matching platform feature is switched on:
 //   vibe.auth.requestCode / verifyCode  (AUTH_CODE_ENABLED: the proxy's AUTH_CODE_ENABLED must be on too)
-// With the flag off the block is cut out, so the SDK an app ships with is byte-for-byte the one it shipped with before the block existed.
-// The worker does not call this yet: it is wired in with the build rules.
+// With the flag off the block is cut out, so the SDK an app ships with is byte-for-byte the one it shipped with before the block
+// existed. An app that already calls them keeps the block either way: a change must never take its sign-in away.
 const AUTH_CODE = /  \/\* BEGIN vibe\.auth\.code \*\/[\s\S]*?\/\* END vibe\.auth\.code \*\/\n/;
+const AUTH_CODE_CALL = /\bvibe\.auth\.(?:requestCode|verifyCode)\b/;
 
 export function withSdkFlags(sdk, { authCode = false } = {}) {
     if (typeof sdk !== 'string') return sdk;
     return authCode ? sdk : sdk.replace(AUTH_CODE, '');
+}
+
+export function usesAuthCode(files) {
+    return Object.entries(files || {}).some(([p, c]) => /\.(html?|js|mjs)$/i.test(p) && p.split('/').pop() !== 'vibe.js' && typeof c === 'string' && AUTH_CODE_CALL.test(c));
 }
 
 /** Exactly "true" turns a flag on; anything else (unset, "1", "TRUE", " true") is off. */

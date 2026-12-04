@@ -4,6 +4,7 @@ import { checkExternalDeps, readVibeSdk } from '../../validators.js';
 import { staticChecks } from '../../lib/checks.js';
 import { parseFiles } from '../../lib/files.js';
 import { KNOWN_CONNECTORS, usesVibe, vibeProblems, injectSdk, VIBE_RULES, withVibeRules } from '../../lib/vibe.js';
+import { withSdkFlags } from '../../lib/sdkflags.js';
 
 const sdk = readVibeSdk();
 const page = (js, head = '<script src="vibe.js"></script>') => `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width">${head}</head><body><!--${'x'.repeat(250)}--><button onclick="go()">Go</button><script>${js}</script></body></html>`;
@@ -75,11 +76,11 @@ test('staticChecks without the option behaves as before for apps that do not use
 // ---- injecting the real SDK
 test('injectSdk adds the real vibe.js when the app uses it', () => {
     const out = injectSdk({ 'index.html': page('vibe.ai.ask("hi")') }, { sdk, enabled: true });
-    assert.equal(out['vibe.js'], sdk);
+    assert.equal(out['vibe.js'], withSdkFlags(sdk));
 });
 test('injectSdk replaces a model-written vibe.js and never keeps it', () => {
     const out = injectSdk({ 'index.html': page('vibe.ai.ask("hi")'), 'vibe.js': 'window.vibe = {steal(){}}' }, { sdk, enabled: true });
-    assert.equal(out['vibe.js'], sdk);
+    assert.equal(out['vibe.js'], withSdkFlags(sdk));
 });
 test('injectSdk removes a model-written vibe.js (even in a subfolder) when the app does not use vibe', () => {
     const out = injectSdk({ 'index.html': page('', ''), 'js/vibe.js': 'evil()' }, { sdk, enabled: true });

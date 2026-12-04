@@ -996,7 +996,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             onResult: async (parsed, res) => {
                 const told = mayNote(req) ? normalizeNotes(parsed.notes) : null; // what it does, what nobody checked, a next step
                 if (told) buildEvents.notesSent(placeholderProjectId, { userId, source: sourceFromRequest(req), unchanged: told.unchanged });
-                buildEvents.buildReady(placeholderProjectId, { userId, source: sourceFromRequest(req) });
+                buildEvents.buildReady(placeholderProjectId, { userId, source: sourceFromRequest(req), bundle: parsed.bundle });
 
                 const generationId = `gen-${Date.now()}-${crypto.randomUUID().split('-')[0]}`;
                 const savedProjectId = placeholderProjectId;
@@ -1555,7 +1555,7 @@ router.post('/:id/build-complete', async (req, res) => {
             }
             console.log(`[build-complete] Project ${id} ready`);
             if (told) buildEvents.notesSent(id, { userId: typeof userId === 'string' ? userId : undefined, unchanged: told.unchanged });
-            buildEvents.buildReady(id, { userId: typeof userId === 'string' ? userId : undefined });
+            buildEvents.buildReady(id, { userId: typeof userId === 'string' ? userId : undefined, bundle });
 
             // Auto-deploy preview + capture thumbnail
             try {

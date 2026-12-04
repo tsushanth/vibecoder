@@ -35,10 +35,11 @@ const REFUSED_REQUEST = new Set([400, 413, 415, 422]);
  * answer: a greeting or a question may be answered in words (the result is then { ok:true, reply } with no files).
  * diagnose: changes only. null: as before. A list (what an automatic run of the current app found, maybe empty) adds the
  * rules about diagnosing a problem report, with those findings as leads.
+ * data: null, or { replace: [line, line], rule } (lib/backendplan.js) for a request that asks for accounts or saved data.
  */
-export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false }) {
+export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null }) {
     const system = `${rules}${FORMAT}`;
-    const closing = (base) => [base, screen && SCREEN_RULES, honest && HONEST_RULES, notes && NOTES_RULES, notes && kind !== 'generate' && NOTES_EDIT_RULE, answer && ANSWER_RULES, kind !== 'generate' && diagnose && DIAGNOSE_RULES, kind !== 'generate' && diagnose && answer && DIAGNOSE_ASK_RULE, kind !== 'generate' && nochange && NOCHANGE_RULES].filter(Boolean).join('\n');
+    const closing = (base) => [data ? base.replace(data.replace[0], data.replace[1]) : base, screen && SCREEN_RULES, honest && HONEST_RULES, notes && NOTES_RULES, notes && kind !== 'generate' && NOTES_EDIT_RULE, answer && ANSWER_RULES, kind !== 'generate' && diagnose && DIAGNOSE_RULES, kind !== 'generate' && diagnose && answer && DIAGNOSE_ASK_RULE, kind !== 'generate' && nochange && NOCHANGE_RULES, data?.rule].filter(Boolean).join('\n');
     if (kind === 'generate') {
         const buildRules = closing(ask ? withAskRules(BUILD_RULES) : BUILD_RULES);
         const text = `Create a complete web application for this user request: "${String(prompt).trim()}"${image ? IMAGE_NOTE : ''}\n\nRead the project rules above carefully.\n\n${buildRules}`;
@@ -56,7 +57,7 @@ export function buildMessages({ rules, kind = 'generate', prompt, existing = nul
 
 const fixPrompt = (problems) => `Automated checks found these problems:\n- ${problems.join('\n- ')}\n\nReturn the COMPLETE corrected project in the same <file> block format. Emit all files in full.`;
 
-async function evaluate({ text, kind, existing, check, scan, ask = false, answer = false, nochange = false, said = null }) {
+async function evaluate({ text, kind, existing, check, scan, ask = false, answer = false, nochange = false, said = null, pass = 0 }) {
     const reply = answer ? parseReply(text) : null;
     if (reply) return { ok: true, reply };
     const block = nochange ? parseNoChange(text) : null;
@@ -72,7 +73,7 @@ async function evaluate({ text, kind, existing, check, scan, ask = false, answer
         return { ok: false, cause: /<file\b/i.test(text || '') ? 'no_files' : 'declined_text', problems: ['no usable file blocks in the reply'], files, askAgain: nochange && onlyNotes(text) };
     }
     const merged = kind === 'generate' ? files : { ...(existing || {}), ...files };
-    const c = await check(merged);
+    const c = await check(merged, { pass }); // pass: 0 for a first draft, 1 and up after a repair
     // soft: the app runs but shows something broken. It is repaired like any failure, but never costs the person their app.
     if (!c.ok && !c.soft) return { ok: false, cause: 'check_failed', problems: c.problems, files, merged };
     // Safety scan (hardcoded secrets, outside requests) runs only on a draft that already passed the normal checks, and its
@@ -89,7 +90,7 @@ async function evaluate({ text, kind, existing, check, scan, ask = false, answer
  * a passing result carries imageUsed (whether the model that built the app received it).
  * With ask:true a new app may instead return { ok:true, question, ... } with no files (lib/ask.js).
  */
-export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false }) {
+export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null }) {
     const mayAsk = ask && kind === 'generate';
     const maySayNoChange = nochange && kind !== 'generate';
     const attempts = [];
@@ -101,7 +102,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         if (calls >= maxCalls) { attempts.push({ model, cause: 'budget', error: 'call limit reached for this build' }); break; }
         if (llm.isOpen?.(model)) { attempts.push({ model, skipped: 'breaker open' }); continue; }
         let sentImage = image && kind === 'generate' && visionModels?.has(model) ? image : null;
-        let messages = buildMessages({ rules, kind, prompt, existing, image: sentImage, ask: mayAsk, honest, screen, notes, answer, diagnose });
+        let messages = buildMessages({ rules, kind, prompt, existing, image: sentImage, ask: mayAsk, honest, screen, notes, answer, diagnose, data });
         let res;
         try {
             calls += 1;
@@ -113,7 +114,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
                 // (nothing was generated, so this does not count against the call limit)
                 attempts.push({ model, cause: 'picture_refused', error: String(e.message).slice(0, 120) });
                 sentImage = null;
-                messages = buildMessages({ rules, kind, prompt, existing, ask: mayAsk, honest, screen, notes, answer, diagnose });
+                messages = buildMessages({ rules, kind, prompt, existing, ask: mayAsk, honest, screen, notes, answer, diagnose, data });
                 res = await llm.chat({ model, messages, deadline });
             }
         } catch (e) {
@@ -141,7 +142,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
                 break;
             }
             costUsd += res.costUsd || 0;
-            outcome = await evaluate({ text: res.text, kind, existing, check, scan, ask: badAsk, answer: again && answer, nochange: again, said: again ? sayings : null });
+            outcome = await evaluate({ text: res.text, kind, existing, check, scan, ask: badAsk, answer: again && answer, nochange: again, said: again ? sayings : null, pass: fixes });
             if (notes) written = parseNotes(res.text) || written;
             if (outcome.soft) usable = { ...outcome, notes: written };
         }

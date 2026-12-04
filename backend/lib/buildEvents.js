@@ -2,6 +2,7 @@
 // carry a duration, decides plan_step_skipped, throttles `login`, and looks up the owner of a project when a callback has only an id.
 // Pure in-memory bookkeeping (bounded, TTL) plus fire-and-forget emits; nothing here can throw into a route.
 import { promptLengthBucket } from './appEvents.js';
+import { bundleUsesBackend } from './bundleBackend.js';
 
 const START_TTL_MS = 60 * 60 * 1000;
 const MAX_ENTRIES = 5000;
@@ -68,8 +69,9 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
         } catch { return false; }
     }
 
-    async function outcome(event, projectIds, { source, code, status, userId } = {}) {
+    async function outcome(event, projectIds, { source, code, status, userId, bundle } = {}) {
         try {
+            const usesBackend = bundle === undefined ? undefined : bundleUsesBackend(bundle); // yes or no, nothing from the app
             const ids = (Array.isArray(projectIds) ? projectIds : [projectIds]).filter(Boolean);
             const t = now();
             const known = new Map();
@@ -90,6 +92,7 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
                     source: s.source || source,
                     error_code: code,
                     status: Number.isInteger(status) ? status : undefined,
+                    ...(usesBackend !== undefined && { uses_backend: usesBackend }),
                 } });
                 if (first) emit('first_build_completed', { userId: who, props: { build_kind: s.kind, source: s.source || source } });
             }
