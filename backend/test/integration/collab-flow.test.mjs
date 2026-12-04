@@ -271,6 +271,7 @@ test('change status: a failed change and an answered question are told apart', a
     assert.equal((await run('add colour', null, 500)).state, 'failed');
     assert.equal((await run('add timer', { type: 'status', message: 'x' })).state, 'failed', 'a stream that ends with nothing');
     assert.deepEqual(await run('how do I share it?', { type: 'reply', reply: 'Press Publish.' }), { success: true, state: 'answered', reply: 'Press Publish.' });
+    assert.deepEqual(await run('add a title', { type: 'reply', reply: 'It already has one.', nothingChanged: true }), { success: true, state: 'answered', reply: 'It already has one.' });
 });
 
 test('plan: the outline a person was shown goes to the builder with their words, only theirs, only with the switch on', async (t) => {

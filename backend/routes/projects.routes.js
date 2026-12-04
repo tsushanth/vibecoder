@@ -2679,6 +2679,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 if (nothingChanged) {
                     unchangedEvent();
                     const free = await giveBackUnchanged();
+                    if (showsAnswers) change.answered(text); // for a client that comes back later, the same answer
                     // a client that cannot show an answer gets the same words as the message of a change that did not happen
                     res.write(`data: ${JSON.stringify(showsAnswers ? { type: 'reply', success: true, reply: text, nothingChanged: true, ...allowance(!free) } : { type: 'error', error: text, nothingChanged: true })}\n\n`);
                     return;
