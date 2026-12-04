@@ -154,6 +154,7 @@ export default function ProjectBuilderPage() {
   }, [id, user]);
 
   async function loadProject() {
+    const opened = followRun.current; // moves on if the page is left, reloaded for someone else, or a new change is sent
     store.setLoading(true);
     try {
       const data = await api.get<ProjectDetailResponse>(
@@ -196,7 +197,7 @@ export default function ProjectBuilderPage() {
         }
       }
       // A change sent from this browser before a reload, whose end was never seen.
-      const pending = data.project.creatorId === user?.id ? readChange(id) : null;
+      const pending = data.project.creatorId === user?.id && opened === followRun.current ? readChange(id) : null;
       if (pending) void followEarlier(pending);
     } catch (err) {
       console.error('Failed to load project:', err);
