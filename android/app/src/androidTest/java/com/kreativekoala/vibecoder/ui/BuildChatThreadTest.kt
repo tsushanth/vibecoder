@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.onNodeWithContentDescription
 import com.kreativekoala.vibecoder.data.model.BuildPlan
@@ -97,11 +98,12 @@ class BuildChatThreadTest {
     }
 
     private fun ready(previewUrl: String? = "https://x.test/p", dir: File? = null) =
-        base(ChatStage.Ready).copy(previewUrl = previewUrl, bundleDir = dir, buildFinishedAtMs = 65_000L)
+        base(ChatStage.Ready).copy(previewUrl = previewUrl, bundleDir = dir, buildStartedAtMs = 1_000L, buildFinishedAtMs = 66_000L) // a start of 0 means unknown: no timer
 
     @Test fun ready_with_preview_shows_actions() {
         show(ready())
-        rule.onNodeWithText("Build complete").assertIsDisplayed()
+        // the thread opens scrolled to its end, which leaves the progress card above the screen
+        rule.onNodeWithText("Build complete").performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Your app is ready").assertIsDisplayed()
         rule.onNodeWithText("1:05").assertIsDisplayed()
         rule.onNodeWithText("Open live preview").assertIsDisplayed().performClick()
@@ -109,6 +111,7 @@ class BuildChatThreadTest {
         rule.onNodeWithText("Tweak").assertIsDisplayed()
         rule.onNodeWithText("Saved").assertIsNotEnabled()
         rule.onNodeWithText("Start a new app").performClick()
+        rule.onNodeWithText("Not now").performClick() // an app that is not published yet is asked about once before it is left
         assertEquals(listOf("preview", "publish", "new"), calls)
     }
 
