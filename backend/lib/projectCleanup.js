@@ -5,7 +5,8 @@ import { resolveDeletionTargets } from './deletionTargets.js';
 import { removeSites, disableSiteApps } from './siteRemoval.js';
 import { deleteProjectRepos, deleteThumbnails } from './accountCleanup.js';
 
-/** Resolves { failed: ['ownership'|'proxy'|'sites'|'github'|'screenshots', ...], kept: [{ kind, why, name }] }. */
+/** Resolves { failed: ['ownership'|'proxy'|'sites'|'github'|'github_not_found'|'screenshots', ...], kept: [{ kind, why, name }] }.
+ *  'github_not_found': the project had recorded a repo and the build server did not find it, so its removal is not confirmed. */
 export async function cleanUpDeletedProject({ project, deployments = [], db, storage, proxyAdmin, fetchImpl, log = console.warn } = {}) {
     const failed = new Set(); let kept = [];
     const step = async (name, fn) => { try { await fn(); } catch { failed.add(name); } };
@@ -24,6 +25,7 @@ export async function cleanUpDeletedProject({ project, deployments = [], db, sto
         step('github', async () => {
             const out = await deleteProjectRepos(targets.repos, { recorded: [project.github_repo].filter(Boolean), fetchImpl, log, timeoutMs: 10000 });
             if (out.failed) failed.add('github');
+            if (out.missing) failed.add('github_not_found');
         }),
         step('screenshots', async () => {
             if ((await deleteThumbnails([project.id], storage, { log })).failed) failed.add('screenshots');

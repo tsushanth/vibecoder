@@ -69,9 +69,17 @@ test('removes the repo through the route the build server has, both preview site
     assert.deepEqual(ids(), [B]); assert.deepEqual(reports, []);
 });
 
-test('a repo whose name was never saved is still deleted by the project id', async () => {
-    reset({ a: { github_repo: null } });
-    await del();
+test('a recorded repo the build server does not find is not reported as deleted', async () => {
+    reset(); worker.body = '{"success":true,"deleted":false,"alreadyGone":true}';
+    const r = await del();
+    assert.deepEqual([r.status, r.body], [200, { success: true, cleanup: { failed: ['github_not_found'], kept: 0 } }]);
+    assert.ok(logs.some((m) => m.includes(A) && m.includes('github_not_found')));
+    assert.ok(reports.some((x) => x.flow === 'delete:cleanup'));
+});
+
+test('a repo whose name was never saved is still deleted by the project id, and its absence is not a problem', async () => {
+    reset({ a: { github_repo: null } }); worker.body = '{"success":true,"deleted":false,"alreadyGone":true}';
+    assert.deepEqual((await del()).body, { success: true });
     assert.ok(calls.includes(`DELETE worker/repo/app-${A}`));
 });
 

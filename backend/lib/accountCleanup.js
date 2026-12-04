@@ -4,8 +4,9 @@
 //   - the app keys stored in the data proxy's vault (under the project-id app and under each site's subdomain app).
 // Every step is idempotent (something already gone counts as done), runs for all items even if one fails, never throws, and logs
 // only counts and status codes: no user id, project id, repo name or key name. `failed` names the steps that need a retry.
-// `left` names a step the build server answered with an error: asking again may never succeed, so it does not hold the account
-// deletion back; the repo can still be found later, since its name carries the id of a project that no longer exists.
+// `left` names a repo step that asking again may never complete, so it does not hold the account deletion back: the build server
+// answered with an error ('github'), or did not find a repo a project had recorded ('github_not_found'). Such a repo can still
+// be found later, since its name carries the id of a project that no longer exists.
 import { WORKER_URL, WORKER_SECRET } from '../config/constants.js';
 import { ownRepoName } from './deletionTargets.js';
 
@@ -91,8 +92,8 @@ export async function deleteAppKeys(appIds, proxyAdmin, { log = console.warn } =
 }
 
 /** All three, for one account. `repos` are the repo names shown to be these projects' own (default: all that follow from their
- *  ids). Returns { failed: ['github'|'screenshots'|'keys', ...], left: [] | ['github'] } (both empty = everything removed). A repo
- *  step is `failed` when the build server could not be reached (retry) and `left` when it answered with an error. Never throws. */
+ *  ids). Returns { failed: ['github'|'screenshots'|'keys', ...], left: ['github'|'github_not_found', ...] } (both empty = everything
+ *  removed). The repo step is `failed` when the build server could not be reached (retry), otherwise `left`. Never throws. */
 export async function deleteAccountExternalData({ projects, repos: repoNames = repoNamesFor(projects), subdomains = [], proxyAdmin, storage, fetchImpl, log = console.warn } = {}) {
     const failed = []; const left = [];
     const ids = (projects || []).map((p) => p?.id).filter(Boolean);
@@ -101,6 +102,7 @@ export async function deleteAccountExternalData({ projects, repos: repoNames = r
         const repos = await deleteProjectRepos(repoNames, { recorded, fetchImpl, log });
         if (repos.unanswered) failed.push('github');
         else if (repos.failed) left.push('github');
+        if (repos.missing) left.push('github_not_found');
     } catch { failed.push('github'); }
     try {
         const shots = await deleteThumbnails(ids, storage, { log });
