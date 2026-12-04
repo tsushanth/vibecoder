@@ -35,6 +35,16 @@
       "tabReady": "應用已完成",
       "tabFailed": "構建已停止"
     },
+    "notes": {
+      "built": "功能說明",
+      "changed": "更改內容",
+      "unchanged": "應用程式沒有任何更改。",
+      "unchecked": "尚未檢查",
+      "next": "下一步"
+    },
+    "answer": {
+      "hint": "回覆，或描述想建立的應用程式"
+    },
     "thread": {
       "label": "構建對話"
     },

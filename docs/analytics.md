@@ -27,7 +27,10 @@ One row per event: `id`, `user_id` (the existing user id, nullable), `anon_id` (
 | `account_deleted` | an account was deleted. Written without `user_id`. | `source` |
 | `first_build_survey` | the one-question prompt after a person's first ready build (web) | `choice` (`game_or_fun`, `personal_tool`, `work_or_business`, `learning`, `just_trying`, `something_else`, `dismissed`), `source` |
 | `promo_impression`, `promo_tap`, `promo_dismiss` | the Android app showed / the person tapped / dismissed a Telegram promotion (`POST /api/events/promo`, signed-in only; needs the app release after 2.7.2). See `docs/channels-metrics.md` | `surface` (`banner`, `create_card`, `post_build`, `account_row`), `lang` (two letters), `source` |
-| `first_build_completed`, `publish_prompt_shown`, `publish_prompt_tapped`, `tweak_prompt_shown`, `tweak_prompt_tapped`, `tweak_submitted` | the first ready build (server); the next-step card and the next-day reminder (app, `POST /api/events/next-step`); a change request accepted (server). Details and queries: `docs/first-build-next-step.md`. | `via`, `category`, `slot`, `build_kind`, `source` |
+| `question_shown`, `question_option_chosen`, `question_free_text`, `question_abandoned` | a new build came back as a question; what became of it (abandoned: unanswered for a day) | `source`, `option_count`, `option_index`, `count` |
+| `answer_shown` | a greeting or a question was answered in words; nothing was built or changed | `source`, `build_kind` (`new`, `tweak`), `duration_ms` |
+| `notes_sent` | a finished build or change went out with the builder's notes to a client that can show them | `source`, `build_kind`, `unchanged` |
+| `first_build_completed`, `publish_prompt_shown`, `publish_prompt_tapped`, `tweak_prompt_shown`, `tweak_prompt_tapped`, `tweak_submitted` | the first ready build (server); the next-step card and the next-day reminder (app, `POST /api/events/next-step`); a change request accepted (server). Details and queries: `docs/first-build-next-step.md`. | `via`, `category`, `slot`, `build_kind`, `source`; `tweak_submitted` also `fix_request` (yes or no: the change read as a repair, `backend/lib/fixRequest.js`; the words are not stored) |
 
 `source` is `web`, `android`, `ios` or `api` (anything else). It comes from the request's user agent or `X-Client-Platform` header.
 
@@ -42,6 +45,22 @@ Limits to keep in mind when reading numbers:
 - Writes are fire and forget with a 2 second timeout and a cap on pending inserts. Under a database outage events are dropped, not retried, so counts are a slight under-estimate.
 - `build_started` has no project id, so a build's outcome is matched to a start by order per person (see query 2), not by id. Two builds running at once for one person can swap outcomes.
 - Test and owner accounts are excluded in the queries by an email pattern, as in the retention report. Adjust the pattern if you add more.
+
+## Did behaving like a collaborator work
+
+Before and after numbers (outside creators only, counts only, read-only): first builds followed by an edit or a publish within a day
+and within a week, questions asked and abandoned, messages answered without a build, what people did after the builder's notes,
+and "fix it" changes. "Before" is 2026-11-10 to 2026-12-04 08:00 UTC unless `--from` / `--cutover` say otherwise. Store ratings come
+from the Play reports and need the reporting service account file on this machine (PLAY_REPORT_KEY, PLAY_REPORT_BUCKET).
+
+```bash
+scripts/growth/collaborator-report.sh                       # both parts
+flyctl ssh console -a vibecoder-api -C "node /app/scripts/collaborator-report.mjs --history"
+node scripts/growth/play-ratings.mjs --key <service account json> --bucket <report bucket>
+```
+
+Read with care: samples are small; deleted apps are gone from the tables; "fix it" is a word list, not a judgement; the screens that
+show answers and notes reach a person only once their app version or the website carries them.
 
 ## Do new creators come back (the measure for return work)
 

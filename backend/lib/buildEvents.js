@@ -121,6 +121,14 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
         } catch { /* ignore */ }
     }
 
+    /** The builder's notes went out with a build. Call before buildReady, which forgets how the build started. */
+    function notesSent(projectId, { userId, source, unchanged } = {}) {
+        try {
+            const s = starts.get(projectId) || {};
+            emit('notes_sent', { userId: s.userId || userId || null, props: { source: s.source || source, build_kind: s.kind, unchanged: unchanged === true } });
+        } catch { /* ignore */ }
+    }
+
     const buildReady = (projectId, opts) => outcome('build_ready', projectId, opts);
     const buildFailed = (projectIds, opts) => outcome('build_failed', projectIds, opts);
 
@@ -137,5 +145,5 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
         } catch { return false; }
     }
 
-    return { buildStarted, planRequested, buildAsked, buildAnswered, buildReady, buildFailed, loginDue, _sizes: () => ({ starts: starts.size, plans: plans.size, logins: logins.size }) };
+    return { buildStarted, planRequested, buildAsked, buildAnswered, notesSent, buildReady, buildFailed, loginDue, _sizes: () => ({ starts: starts.size, plans: plans.size, logins: logins.size }) };
 }

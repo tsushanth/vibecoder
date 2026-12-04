@@ -1,3 +1,5 @@
+import type { BuildNotes } from '@/lib/collaborator';
+
 export interface SSEStatusEvent {
   type: 'status';
   phase: string;
@@ -36,6 +38,15 @@ export interface SSEResultEvent {
   limit?: number;
   remaining?: number;
   unlimited?: boolean;
+  /** What the builder said about it. Only sent to a client that asked for notes. */
+  notes?: BuildNotes;
+}
+
+/** A greeting or a question answered in words: nothing was built or changed. Only sent to a client that asked for answers. */
+export interface SSEReplyEvent {
+  type: 'reply';
+  success?: boolean;
+  reply: string;
 }
 
 export interface SSEErrorEvent {
@@ -53,4 +64,4 @@ export interface SSEProjectFile {
   type: string;
 }
 
-export type SSEEvent = SSEQueuedEvent | SSEStatusEvent | SSEResultEvent | SSEErrorEvent;
+export type SSEEvent = SSEQueuedEvent | SSEStatusEvent | SSEResultEvent | SSEReplyEvent | SSEErrorEvent;

@@ -40,6 +40,7 @@ import type {
 } from '@/types/api';
 import type { ChatMessage } from '@/types/project';
 import { ALL_FREE, effectiveTier } from '@/lib/pricing';
+import { COLLAB_CAPABILITIES, readNotes, readReply } from '@/lib/collaborator';
 
 function buildChatFromVersions(
   versions: ProjectVersion[],
@@ -136,6 +137,7 @@ export default function ProjectBuilderPage() {
   const store = useProjectStore();
   const genStore = useGenerationStore();
   const abortRef = useRef<AbortController | null>(null);
+  const nothingChanged = useRef(false); // the last message was answered in words, or changed no file: nothing new to publish
 
   useEffect(() => {
     if (!id || !user) return;
@@ -207,6 +209,7 @@ export default function ProjectBuilderPage() {
       });
 
       genStore.startGeneration();
+      nothingChanged.current = false;
       abortRef.current = new AbortController();
 
       try {
@@ -215,6 +218,7 @@ export default function ProjectBuilderPage() {
           {
             userId: user.id,
             tweakDescription: description,
+            capabilities: COLLAB_CAPABILITIES,
           },
           abortRef.current.signal
         );
@@ -245,20 +249,29 @@ export default function ProjectBuilderPage() {
 
             store.setPreviewHtml(createPreviewHtml(files));
 
-            // Determine new version number
-            const currentVersionCount = useProjectStore.getState().chatMessages
-              .filter((m) => m.versionSha)
-              .length;
-            const newVersionNum = currentVersionCount + 1;
+            const notes = readNotes(event.notes);
+            nothingChanged.current = !!notes?.unchanged;
 
-            store.addChatMessage({
-              id: `version-${event.commitSha || Date.now()}`,
-              role: 'assistant',
-              content: `Changes applied${event.generationTime ? ` in ${event.generationTime}s` : ''}`,
-              timestamp: Date.now(),
-              versionSha: event.commitSha,
-              versionNumber: newVersionNum,
-            });
+            // A change that left every file as it was made no new version.
+            if (!notes?.unchanged) {
+              // Determine new version number
+              const currentVersionCount = useProjectStore.getState().chatMessages
+                .filter((m) => m.versionSha)
+                .length;
+              const newVersionNum = currentVersionCount + 1;
+
+              store.addChatMessage({
+                id: `version-${event.commitSha || Date.now()}`,
+                role: 'assistant',
+                content: `Changes applied${event.generationTime ? ` in ${event.generationTime}s` : ''}`,
+                timestamp: Date.now(),
+                versionSha: event.commitSha,
+                versionNumber: newVersionNum,
+              });
+            }
+            if (notes) {
+              store.addChatMessage({ id: `notes-${Date.now()}`, role: 'assistant', content: '', timestamp: Date.now(), notes });
+            }
 
             if (event.commitSha) {
               store.setActiveVersion(event.commitSha);
@@ -271,13 +284,25 @@ export default function ProjectBuilderPage() {
               )
               .then((v) => store.setVersions(v.versions))
               .catch(() => {});
+          } else if (event.type === 'reply') {
+            // A question about the app: answered in words, nothing changed.
+            const words = readReply(event.reply);
+            if (words) {
+              nothingChanged.current = true;
+              genStore.stopGeneration();
+              store.addChatMessage({ id: `reply-${Date.now()}`, role: 'assistant', content: words, timestamp: Date.now(), kind: 'reply' });
+            }
           } else if (event.type === 'error') {
             genStore.setError(event.error, event.systemBusy);
             store.addChatMessage({
               id: `error-${Date.now()}`,
               role: 'assistant',
-              content: `Error: ${event.error}`,
+              // the build server could not take it: the translated "at capacity" message, not the server's English sentence
+              content: event.systemBusy
+                ? `${t('create.build.busyTitle')}. ${ALL_FREE ? t('create.build.busyBodyFree') : t('create.build.busyBody')}`
+                : `Error: ${event.error}`,
               timestamp: Date.now(),
+              kind: 'error',
             });
           }
         }
@@ -305,7 +330,7 @@ export default function ProjectBuilderPage() {
         }
       }
     },
-    [user, id, store, genStore]
+    [user, id, store, genStore, t]
   );
 
   const handleLoadVersion = useCallback(
@@ -360,6 +385,7 @@ export default function ProjectBuilderPage() {
       wasGenerating.current &&
       !genStore.isGenerating &&
       !genStore.error &&
+      !nothingChanged.current &&
       isOwner &&
       !store.project?.publishedUrl
     ) {

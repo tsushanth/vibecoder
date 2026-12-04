@@ -35,6 +35,16 @@
       "tabReady": "App pronta",
       "tabFailed": "Creazione interrotta"
     },
+    "notes": {
+      "built": "Cosa fa",
+      "changed": "Cosa è cambiato",
+      "unchanged": "Nell’app non è stato modificato nulla.",
+      "unchecked": "Non ancora controllato",
+      "next": "Prossimo passo"
+    },
+    "answer": {
+      "hint": "Rispondi o descrivi un’app da creare"
+    },
     "thread": {
       "label": "Conversazione di creazione"
     },

@@ -25,8 +25,10 @@ import { ALL_FREE, effectiveTier } from '@/lib/pricing';
 import { takePendingPrompt } from '@/lib/pendingPrompt';
 import { shouldAskForPlan } from '@/lib/planPolicy';
 import { browserRequestLocale } from '@/lib/analytics';
+import { COLLAB_CAPABILITIES, changedApp, readNotes, readReply, versionAfter, type BuildNotes } from '@/lib/collaborator';
+import { BuildNotesView } from '@/components/builder/BuildNotesView';
 
-type Stage = 'idle' | 'planning' | 'planReady' | 'building' | 'ready' | 'failed';
+type Stage = 'idle' | 'planning' | 'planReady' | 'building' | 'answered' | 'ready' | 'failed';
 
 interface BuildPlan {
   summary: string;
@@ -40,6 +42,19 @@ interface TweakTurn {
   /** null while running, true when applied, false when it failed */
   done: boolean | null;
   error?: string;
+  /** The build server could not take it: shown as the translated "at capacity" message. */
+  busy?: boolean;
+  /** It was a question, answered in words; nothing changed. */
+  reply?: string;
+  /** What the builder said about the change. */
+  notes?: BuildNotes | null;
+}
+
+/** A message that was answered in words, kept above the follow-up. */
+interface Exchange {
+  prompt: string;
+  image?: string;
+  reply: string;
 }
 
 const PLAN_TIMEOUT_MS = 10_000;
@@ -109,6 +124,10 @@ export default function NewProjectPage() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [reply, setReply] = useState<string | null>(null);
+  const [earlier, setEarlier] = useState<Exchange[]>([]);
+  const [replyText, setReplyText] = useState('');
+  const [buildNotes, setBuildNotes] = useState<BuildNotes | null>(null);
   const [showPublish, setShowPublish] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState<string | null>(null);
   const visits = useCreatorVisits(publishedUrl ? user?.id : null, publishedUrl ?? '');
@@ -131,7 +150,7 @@ export default function NewProjectPage() {
 
   useEffect(() => {
     threadEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [stage, plan, buildLog.length, tweaks, savedProjectId, saveError]);
+  }, [stage, plan, buildLog.length, tweaks, savedProjectId, saveError, reply, buildNotes]);
 
   useEffect(() => {
     if (!previewOpen || isDesktop) return;
@@ -174,6 +193,8 @@ export default function NewProjectPage() {
       setSaveError(null);
       setFailure(null);
       setFeedback(null);
+      setReply(null);
+      setBuildNotes(null);
       setBuildLog([]);
       setBuildStartedAt(Date.now());
       setBuildFinishedAt(null);
@@ -205,6 +226,8 @@ export default function NewProjectPage() {
             userName: user.user_metadata?.full_name || user.email?.split('@')[0],
             framework: 'react',
             referenceImage,
+            // What this page can show besides an app: an answer in words, and notes about the build.
+            capabilities: COLLAB_CAPABILITIES,
             // Optional language fields (browser language, site language); an older backend ignores them.
             ...browserRequestLocale(),
             // Funnel marker for the server log: set when the build started without the person pressing Build (landing prompt).
@@ -219,6 +242,7 @@ export default function NewProjectPage() {
 
         // The backend creates the project row when the build is queued and fills it in when the build finishes.
         let queuedProjectId: string | null = null;
+        let answered = false;
 
         for await (const event of stream) {
           if (run !== runRef.current) return;
@@ -236,6 +260,14 @@ export default function NewProjectPage() {
             });
             const line = (event.message || '').trim();
             if (line) setBuildLog((log) => (log[log.length - 1] === line ? log : [...log, line].slice(-8)));
+          } else if (event.type === 'reply') {
+            // Answered in words: nothing was built, nothing was counted, and the server keeps no project for it.
+            const words = readReply(event.reply);
+            if (!words) continue;
+            answered = true;
+            stopGeneration();
+            setReply(words);
+            setStage('answered');
           } else if (event.type === 'result' && event.success) {
             setResult({
               bundle: event.bundle,
@@ -243,6 +275,7 @@ export default function NewProjectPage() {
               generationTime: event.generationTime,
               generationId: event.generationId,
             });
+            setBuildNotes(readNotes(event.notes));
 
             try {
               const files = await extractBundle(event.bundle);
@@ -293,7 +326,7 @@ export default function NewProjectPage() {
           }
         }
         // The stream ended without a result or an error: say so instead of spinning forever.
-        if (run === runRef.current && useGenerationStore.getState().bundle === null && !useGenerationStore.getState().error) {
+        if (!answered && run === runRef.current && useGenerationStore.getState().bundle === null && !useGenerationStore.getState().error) {
           setFailure({ message: t('create.build.endedEarly'), busy: false });
           setBuildFinishedAt(Date.now());
           setStage('failed');
@@ -320,7 +353,17 @@ export default function NewProjectPage() {
 
   /** Send: show the prompt in the thread, ask for a short plan, and fall back to building directly if planning is unavailable. */
   function handleSubmit(prompt: string, referenceImage?: string) {
+    setEarlier([]);
     return startFlow(prompt, referenceImage, { auto: false });
+  }
+
+  /** The next message after an answer in words: the exchange stays on screen and the new message starts its own build. */
+  function handleReply() {
+    const text = replyText.trim();
+    if (!text || !reply) return;
+    setEarlier((list) => [...list, { prompt: chatPrompt, image: chatImage, reply }]);
+    setReplyText('');
+    void startFlow(text, chatImage, { auto: false }); // a picture attached to the first message goes with the follow-up, and is shown there
   }
 
   /** `auto`: the prompt came from the landing page, so build straight away. Otherwise a short prompt without an image also skips the plan step. */
@@ -332,6 +375,8 @@ export default function NewProjectPage() {
     setChatPrompt(prompt);
     setChatImage(referenceImage);
     setPlan(null);
+    setReply(null);
+    setBuildNotes(null);
     setTweaks([]);
     setPublishedUrl(null);
     setPreviewOpen(false);
@@ -384,6 +429,10 @@ export default function NewProjectPage() {
     setPreviewOpen(false);
     setPublishedUrl(null);
     setBuildLog([]);
+    setReply(null);
+    setReplyText('');
+    setEarlier([]);
+    setBuildNotes(null);
     setDraft((d) => ({ prompt: '', focus: true, key: d.key + 1 }));
   }
 
@@ -406,11 +455,11 @@ export default function NewProjectPage() {
     startGeneration();
     abortRef.current = new AbortController();
 
-    const finish = (done: boolean, error?: string) =>
-      setTweaks((list) => list.map((turn) => (turn.id === turnId ? { ...turn, done, error } : turn)));
+    const finish = (done: boolean, extra: Partial<TweakTurn> = {}) =>
+      setTweaks((list) => list.map((turn) => (turn.id === turnId ? { ...turn, ...extra, done } : turn)));
 
     try {
-      const stream = streamSSE(`/api/projects/${projectId}/tweak`, { userId: user.id, tweakDescription: desc }, abortRef.current.signal);
+      const stream = streamSSE(`/api/projects/${projectId}/tweak`, { userId: user.id, tweakDescription: desc, capabilities: COLLAB_CAPABILITIES }, abortRef.current.signal);
       for await (const event of stream) {
         if (run !== runRef.current) return;
         if (event.type === 'status') {
@@ -436,10 +485,14 @@ export default function NewProjectPage() {
           }
           if (event.commitSha) useProjectStore.getState().setActiveVersion(event.commitSha);
           refreshVersions(projectId);
-          finish(true);
+          finish(true, { notes: readNotes(event.notes) });
+        } else if (event.type === 'reply') {
+          // A question about the app: answered in words, nothing changed.
+          const words = readReply(event.reply);
+          if (words) finish(true, { reply: words });
         } else if (event.type === 'error') {
           setError(event.error, event.systemBusy);
-          finish(false, event.error);
+          finish(false, { error: event.error, busy: !!event.systemBusy });
         }
       }
     } catch (err) {
@@ -453,7 +506,7 @@ export default function NewProjectPage() {
       }
       const message = err instanceof Error ? err.message : t('create.tweak.failedGeneric');
       setError(message);
-      finish(false, message);
+      finish(false, { error: message });
     } finally {
       if (run === runRef.current) {
         stopGeneration();
@@ -531,6 +584,15 @@ export default function NewProjectPage() {
       >
         <div className="min-h-0 flex-1 overflow-auto">
           <div className="mx-auto w-full max-w-[680px] space-y-6 px-4 py-6 sm:px-6">
+            {earlier.map((x, i) => (
+              <div key={i} className="space-y-6">
+                <UserMessage text={x.prompt} image={x.image} />
+                <AssistantTurn>
+                  <Reply text={x.reply} />
+                </AssistantTurn>
+              </div>
+            ))}
+
             <UserMessage text={chatPrompt} image={chatImage} />
 
             {stage === 'planning' && (
@@ -576,6 +638,17 @@ export default function NewProjectPage() {
                   log={stage === 'building' ? buildLog.slice(0, -1) : []}
                 />
                 <NotifyWhenDone stage={stage === 'building' ? 'building' : stage === 'ready' ? 'ready' : 'failed'} />
+              </AssistantTurn>
+            )}
+
+            {stage === 'answered' && reply && (
+              <AssistantTurn>
+                <div aria-live="polite">
+                  <Reply text={reply} />
+                </div>
+                <button type="button" onClick={handleNewApp} className={`${quietButton} -ml-2.5 mt-2`}>
+                  {t('create.build.newApp')}
+                </button>
               </AssistantTurn>
             )}
 
@@ -703,25 +776,45 @@ export default function NewProjectPage() {
                   </div>
                 </div>
 
+                {/* What the builder says about this build: what it does, what nobody has checked, a next step. */}
+                {buildNotes && (
+                  <AssistantTurn>
+                    <BuildNotesView notes={buildNotes} isChange={false} />
+                  </AssistantTurn>
+                )}
+
                 <FirstBuildSurvey projectId={savedProjectId} />
 
                 {tweaks.map((turn, i) => (
                   <div key={turn.id} className="space-y-6">
                     <UserMessage text={turn.text} />
                     <AssistantTurn>
-                      {turn.done === null ? (
+                      {turn.reply ? (
+                        <Reply text={turn.reply} />
+                      ) : turn.done === null ? (
                         <WorkingLine text={genDetail || genMessage || t('create.tweak.working')} />
                       ) : turn.done ? (
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                          <p className="text-success">
-                            {i === tweaks.length - 1 ? t('create.tweak.done') : t('create.tweak.doneVersion', { version: i + 2 })}
-                          </p>
-                          {i === tweaks.length - 1 && hasPreview && !showPanel && (
-                            <button type="button" onClick={() => setPreviewOpen(true)} className={quietButton}>
-                              {t('create.tweak.openPreview')}
-                            </button>
+                        <div className="space-y-3">
+                          {/* a change that left every file as it was says so in its notes instead of "applied" */}
+                          {changedApp(turn) && (
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                              <p className="text-success">
+                                {i === tweaks.length - 1 ? t('create.tweak.done') : t('create.tweak.doneVersion', { version: versionAfter(tweaks, i) })}
+                              </p>
+                              {i === tweaks.length - 1 && hasPreview && !showPanel && (
+                                <button type="button" onClick={() => setPreviewOpen(true)} className={quietButton}>
+                                  {t('create.tweak.openPreview')}
+                                </button>
+                              )}
+                            </div>
                           )}
+                          {turn.notes && <BuildNotesView notes={turn.notes} isChange />}
                         </div>
+                      ) : turn.busy ? (
+                        <>
+                          <p className="font-medium text-foreground">{t('create.build.busyTitle')}</p>
+                          <p className="mt-1 max-w-[65ch] text-muted">{ALL_FREE ? t('create.build.busyBodyFree') : t('create.build.busyBody')}</p>
+                        </>
                       ) : (
                         <p className="max-w-[65ch] text-danger">
                           {turn.error ? t('create.tweak.failed', { error: turn.error }) : t('create.tweak.failedGeneric')}
@@ -742,6 +835,48 @@ export default function NewProjectPage() {
               {t('create.build.cancel')}
             </button>
           </div>
+        )}
+
+        {stage === 'answered' && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleReply();
+            }}
+            className="shrink-0 border-t border-border px-4 py-3 sm:px-6"
+          >
+            <div className="mx-auto flex w-full max-w-[680px] items-end gap-2 rounded-xl border border-border bg-surface p-1.5 pl-3 transition focus-within:border-accent/70">
+              <label htmlFor="create-reply" className="sr-only">
+                {t('create.answer.hint')}
+              </label>
+              <textarea
+                id="create-reply"
+                value={replyText}
+                onChange={(e) => setReplyText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    handleReply();
+                  }
+                }}
+                rows={1}
+                maxLength={2000}
+                placeholder={t('create.answer.hint')}
+                className="max-h-32 min-h-10 flex-1 resize-none bg-transparent py-2 text-foreground outline-none placeholder:text-subtle"
+              />
+              <button
+                type="submit"
+                disabled={!replyText.trim()}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent text-white transition hover:bg-accent-deep disabled:bg-card disabled:text-subtle"
+                aria-label={t('common.send')}
+                title={t('common.send')}
+              >
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 19V5m0 0l-7 7m7-7l7 7" />
+                </svg>
+              </button>
+            </div>
+          </form>
         )}
 
         {stage === 'ready' && (
@@ -824,6 +959,15 @@ const secondaryButton =
   'inline-flex min-h-10 items-center justify-center rounded-lg border border-border px-4 font-medium text-foreground transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50';
 const quietButton =
   'inline-flex min-h-10 items-center rounded-lg px-2.5 text-sm font-medium text-accent-hover transition hover:bg-surface';
+
+/** An answer in words, in the language of the message. */
+function Reply({ text }: { text: string }) {
+  return (
+    <p dir="auto" className="max-w-[65ch] whitespace-pre-wrap break-words text-foreground">
+      {text}
+    </p>
+  );
+}
 
 function UserMessage({ text, image }: { text: string; image?: string }) {
   return (

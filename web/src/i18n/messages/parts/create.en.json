@@ -35,6 +35,16 @@
       "tabReady": "App ready",
       "tabFailed": "Build stopped"
     },
+    "notes": {
+      "built": "What it does",
+      "changed": "What changed",
+      "unchanged": "Nothing in the app was changed.",
+      "unchecked": "Not checked yet",
+      "next": "Next step"
+    },
+    "answer": {
+      "hint": "Reply, or describe an app to build"
+    },
     "thread": {
       "label": "Build conversation"
     },

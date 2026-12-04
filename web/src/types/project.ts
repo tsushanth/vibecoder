@@ -1,3 +1,5 @@
+import type { BuildNotes } from '@/lib/collaborator';
+
 export interface ExtractedFile {
   path: string;
   content: string;
@@ -20,4 +22,7 @@ export interface ChatMessage {
   timestamp: number;
   versionSha?: string;
   versionNumber?: number;
+  /** Notes about a change, shown under the message that asked for it. */
+  notes?: BuildNotes;
+  kind?: 'reply' | 'error';
 }
