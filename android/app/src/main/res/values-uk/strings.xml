@@ -510,4 +510,10 @@
     <string name="main_tweak_reminder_banner">Ваш перший застосунок готовий до змін. Торкніться, щоб змінити його.</string>
     <string name="ask_something_else">Інше</string>
     <string name="ask_own_hint">Напишіть, що вам потрібно</string>
+    <string name="build_notes_built">Що робить застосунок</string>
+    <string name="build_notes_changed">Що змінилося</string>
+    <string name="build_notes_unchanged">У застосунку нічого не змінено.</string>
+    <string name="build_notes_unchecked">Ще не перевірено</string>
+    <string name="build_notes_next">Наступний крок</string>
+    <string name="answer_reply_hint">Відповідайте або опишіть застосунок</string>
 </resources>

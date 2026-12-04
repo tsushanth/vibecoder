@@ -557,4 +557,10 @@
     <string name="main_tweak_reminder_banner">Apl pertama anda sedia untuk diubah. Ketik untuk mengubah suai.</string>
     <string name="ask_something_else">Perkara lain</string>
     <string name="ask_own_hint">Taip apa yang anda mahu</string>
+    <string name="build_notes_built">Apa fungsinya</string>
+    <string name="build_notes_changed">Apa yang berubah</string>
+    <string name="build_notes_unchanged">Tiada apa-apa diubah dalam aplikasi.</string>
+    <string name="build_notes_unchecked">Belum disemak</string>
+    <string name="build_notes_next">Langkah seterusnya</string>
+    <string name="answer_reply_hint">Balas, atau terangkan aplikasi untuk dibina</string>
 </resources>

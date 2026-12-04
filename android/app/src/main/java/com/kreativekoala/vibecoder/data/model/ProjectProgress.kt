@@ -10,7 +10,8 @@ data class ProgressEvent(
 /**
  * Response of GET api/projects/{id}/progress. Every field is defaulted so a
  * partially-populated payload from the backend never crashes the client.
- * status: "building" | "ready" | "failed" | "question" (the build came back with a question, see [BuildQuestion]).
+ * status: "building" | "ready" | "failed" | "question" (the build came back with a question, see [BuildQuestion]) | "reply" (a
+ * greeting or a question was answered in words in [reply]; nothing was built and there is no project).
  */
 data class ProjectProgress(
     val success: Boolean = true,
@@ -21,8 +22,27 @@ data class ProjectProgress(
     val startedAt: String? = null,
     val events: List<ProgressEvent>? = null,
     val error: String? = null,
-    val question: BuildQuestion? = null
+    val question: BuildQuestion? = null,
+    val reply: String? = null,
+    /** With "ready": what the builder said about the build. Absent from older servers and after the server's hour has passed. */
+    val notes: BuildNotes? = null
 )
+
+/**
+ * What the builder says after a build or a change, in the language of the request: what changed, what nobody checked, and a next
+ * step. [unchanged] is true when a change left every file as it was (then there is no [changed]).
+ */
+data class BuildNotes(
+    val changed: String? = null,
+    val unchecked: String? = null,
+    val next: String? = null,
+    val unchanged: Boolean = false
+) {
+    val hasContent: Boolean get() = unchanged || listOf(changed, unchecked, next).any { !it.isNullOrBlank() }
+}
+
+/** What a change came back with: an answer in words (nothing changed), or the builder's notes about the change. */
+data class TweakOutcome(val reply: String? = null, val notes: BuildNotes? = null)
 
 /** "Ask, then build": one thing the person can choose, and honestly what it will produce. */
 data class AskOption(
@@ -41,8 +61,14 @@ data class BuildQuestion(
     val isUsable: Boolean get() = question.isNotBlank() && choices().size >= 2 && choices().all { it.label.isNotBlank() }
 }
 
-/** Tells the API this app can show a question instead of an app. */
-val ASK_CAPABILITIES = listOf("ask")
+// What this app can show besides an app. The API only sends each of these to a client that says so:
+// "ask" a question instead of an app, "notes" the builder's notes, "answer" a reply in words instead of a build.
+/** A new build. */
+val BUILD_CAPABILITIES = listOf("ask", "notes", "answer")
+/** Answering a question: it may ask again, and the build that follows has notes. */
+val ANSWER_CAPABILITIES = listOf("ask", "notes")
+/** A change to an app that exists. */
+val TWEAK_CAPABILITIES = listOf("notes", "answer")
 
 /** Body of POST api/projects/{id}/answer: exactly one of [option] (index) and [text]. */
 data class AnswerRequest(
@@ -51,7 +77,7 @@ data class AnswerRequest(
     val text: String? = null,
     val round: Int,
     val referenceImage: String? = null,
-    val capabilities: List<String> = ASK_CAPABILITIES
+    val capabilities: List<String> = ANSWER_CAPABILITIES
 )
 
 data class PlanRequest(val prompt: String)

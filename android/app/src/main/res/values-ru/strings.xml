@@ -557,4 +557,10 @@
     <string name="main_tweak_reminder_banner">Ваше первое приложение готово к изменениям. Нажмите, чтобы доработать его.</string>
     <string name="ask_something_else">Другое</string>
     <string name="ask_own_hint">Напишите, что вам нужно</string>
+    <string name="build_notes_built">Что делает приложение</string>
+    <string name="build_notes_changed">Что изменилось</string>
+    <string name="build_notes_unchanged">В приложении ничего не изменено.</string>
+    <string name="build_notes_unchecked">Ещё не проверено</string>
+    <string name="build_notes_next">Следующий шаг</string>
+    <string name="answer_reply_hint">Ответьте или опишите приложение</string>
 </resources>

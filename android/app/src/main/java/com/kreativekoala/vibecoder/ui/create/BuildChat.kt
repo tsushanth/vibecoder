@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
@@ -28,6 +29,7 @@ import com.kreativekoala.vibecoder.ui.theme.*
 import com.kreativekoala.vibecoder.ui.apps.explore.ExploreListingSection
 import com.kreativekoala.vibecoder.ui.apps.keys.AppKeysSection
 import com.kreativekoala.vibecoder.ui.browse.classifyText
+import com.kreativekoala.vibecoder.ui.components.BuildNotesView
 import com.kreativekoala.vibecoder.ui.nextstep.NextStep
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepCard
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents
@@ -68,7 +70,10 @@ fun BuildChatThread(
     whileBuilding: @Composable () -> Unit = {},
     /** The person's answer to a question: one of the options, or their own words. */
     onAnswerOption: (Int) -> Unit = {},
-    onAnswerText: (String) -> Unit = {}
+    onAnswerText: (String) -> Unit = {},
+    /** After a message was answered in words: the next message is typed here (it is [CreateUiState.prompt]) and sent. */
+    onPromptChange: (String) -> Unit = {},
+    onSendPrompt: () -> Unit = {}
 ) {
     val scroll = rememberScrollState()
     val focus = remember { FocusRequester() }
@@ -109,7 +114,7 @@ fun BuildChatThread(
         )
     }
 
-    LaunchedEffect(stage, state.buildEvents.size, state.tweakTurns.size, state.buildPhase) {
+    LaunchedEffect(stage, state.buildEvents.size, state.tweakTurns.size, state.tweakTurns.lastOrNull()?.done, state.buildPhase) {
         scroll.animateScrollTo(scroll.maxValue)
     }
 
@@ -156,6 +161,16 @@ fun BuildChatThread(
             if (stage == ChatStage.Question) {
                 state.buildQuestion?.let { question ->
                     QuestionCard(question, state.isAnswering, state.answerError, onAnswerOption, onAnswerText, onEditPrompt, onNewApp)
+                }
+            }
+
+            if (stage == ChatStage.Answered) {
+                state.chatReply?.let { reply ->
+                    AssistantCard {
+                        SelectionContainer { Text(reply, color = TextPrimary, fontSize = 14.sp) }
+                        Spacer(Modifier.height(4.dp))
+                        TextButton(onClick = onNewApp) { Text(stringResource(R.string.build_chat_new_app), color = TextSecondary) }
+                    }
                 }
             }
 
@@ -225,6 +240,9 @@ fun BuildChatThread(
                     TextButton(onClick = { if (state.deployedUrl == null && !leaveAsked) { leaveAsked = true; showLeave = true } else onNewApp() }) { Text(stringResource(R.string.build_chat_start_new), color = TextSecondary) }
                 }
 
+                // What the builder says about this build: what it does, what nobody has checked, a next step.
+                state.buildNotes?.let { notes -> AssistantCard { BuildNotesView(notes, isChange = false) } }
+
                 // Publish it (one tap to a link), then Tweak it (three ideas for this kind of app).
                 val category = remember(state.chatPrompt) { classifyText(state.chatPrompt) }
                 Spacer(Modifier.height(8.dp))
@@ -257,15 +275,24 @@ fun BuildChatThread(
                 state.tweakTurns.forEachIndexed { i, turn ->
                     UserBubble(turn.text)
                     AssistantCard {
-                        when (turn.done) {
-                            null -> WorkingLine(state.tweakPhase.ifBlank { stringResource(R.string.build_chat_tweak_applying) })
-                            true -> Text(
-                                if (i == state.tweakTurns.lastIndex) stringResource(R.string.build_chat_tweak_done) else stringResource(R.string.build_chat_tweak_done_version, i + 2),
+                        val reply = turn.reply
+                        when {
+                            reply != null -> SelectionContainer { Text(reply, color = TextPrimary, fontSize = 14.sp) }
+                            turn.done == null -> WorkingLine(state.tweakPhase.ifBlank { stringResource(R.string.build_chat_tweak_applying) })
+                            turn.done == false -> Text(stringResource(R.string.build_chat_tweak_failed), color = Red, fontSize = 13.sp)
+                            turn.changedApp -> Text(
+                                // v1 is the first build; only changes that made a new version count
+                                if (i == state.tweakTurns.lastIndex) stringResource(R.string.build_chat_tweak_done)
+                                else stringResource(R.string.build_chat_tweak_done_version, 1 + state.tweakTurns.take(i + 1).count { it.changedApp }),
                                 color = Green, fontSize = 13.sp
                             )
-                            false -> Text(stringResource(R.string.build_chat_tweak_failed), color = Red, fontSize = 13.sp)
+                            // else: nothing was changed, and the notes below say so
                         }
-                        if (turn.done == true && i == state.tweakTurns.lastIndex && (state.bundleDir != null || state.previewUrl != null)) {
+                        turn.notes?.let {
+                            if (turn.changedApp) Spacer(Modifier.height(8.dp))
+                            BuildNotesView(it, isChange = true)
+                        }
+                        if (turn.changedApp && i == state.tweakTurns.lastIndex && (state.bundleDir != null || state.previewUrl != null)) {
                             TextButton(onClick = onOpenPreview) { Text(stringResource(R.string.build_chat_open_preview), color = VibePurple) }
                         }
                     }
@@ -298,6 +325,29 @@ fun BuildChatThread(
                     onClick = { onTweak(tweakText, if (tweakText == suggestedText) NextStep.VIA_SUGGESTION else null); tweakText = ""; suggestedText = null }, enabled = canSend,
                     colors = IconButtonDefaults.filledIconButtonColors(containerColor = VibePurple, disabledContainerColor = DarkSurfaceElevated)
                 ) { Icon(Icons.Default.ArrowUpward, contentDescription = stringResource(R.string.build_chat_send_tweak), tint = if (canSend) TextPrimary else TextTertiary) }
+            }
+            ChatStage.Answered -> Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
+                    .clip(RoundedCornerShape(16.dp)).background(DarkSurfaceVariant)
+                    .border(1.dp, DarkBorder, RoundedCornerShape(16.dp)).padding(start = 4.dp, end = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextField(
+                    value = state.prompt, onValueChange = onPromptChange,
+                    modifier = Modifier.weight(1f),
+                    placeholder = { Text(stringResource(R.string.answer_reply_hint), color = TextTertiary) },
+                    maxLines = 4,
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+                        cursorColor = VibePurple, focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary
+                    )
+                )
+                val canSend = state.prompt.isNotBlank()
+                FilledIconButton(
+                    onClick = onSendPrompt, enabled = canSend,
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = VibePurple, disabledContainerColor = DarkSurfaceElevated)
+                ) { Icon(Icons.Default.ArrowUpward, contentDescription = stringResource(R.string.start_generating), tint = if (canSend) TextPrimary else TextTertiary) }
             }
             ChatStage.Building, ChatStage.Planning -> Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
                 OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.build_chat_cancel), color = TextSecondary) }

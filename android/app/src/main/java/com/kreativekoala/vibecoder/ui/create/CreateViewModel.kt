@@ -10,6 +10,8 @@ import com.kreativekoala.vibecoder.MainActivity
 import com.kreativekoala.vibecoder.ui.paywall.GenerationLimit
 import androidx.lifecycle.viewModelScope
 import com.kreativekoala.vibecoder.data.model.AnswerRequest
+import com.kreativekoala.vibecoder.data.model.BuildNotes
+import com.kreativekoala.vibecoder.data.model.TweakOutcome
 import com.kreativekoala.vibecoder.data.model.BuildPlan
 import com.kreativekoala.vibecoder.data.model.BuildQuestion
 import com.kreativekoala.vibecoder.data.remote.SseHttpErrors
@@ -48,10 +50,16 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import javax.inject.Inject
 
-enum class ChatStage { Idle, Planning, PlanReady, Building, Question, Ready, Failed }
+enum class ChatStage { Idle, Planning, PlanReady, Building, Question, Answered, Ready, Failed }
 
-/** A follow-up tweak in the chat thread. `done` = null while running, true/false when finished. */
-data class TweakTurn(val text: String, val done: Boolean? = null)
+/**
+ * A follow-up in the chat thread. `done` = null while running, true/false when finished. [reply] is set when it was a question
+ * that was answered in words (nothing changed); [notes] is what the builder said about a change.
+ */
+data class TweakTurn(val text: String, val done: Boolean? = null, val reply: String? = null, val notes: BuildNotes? = null) {
+    /** Whether this turn made a new version of the app. */
+    val changedApp: Boolean get() = done == true && reply == null && notes?.unchanged != true
+}
 
 data class CreateUiState(
     val isGenerating: Boolean = false,
@@ -98,6 +106,12 @@ data class CreateUiState(
     val buildQuestion: BuildQuestion? = null,
     val isAnswering: Boolean = false,
     val answerError: String? = null,
+    /** Set in [ChatStage.Answered]: the message was answered in words and nothing was built. */
+    val chatReply: String? = null,
+    /** What the builder said about the build shown in [ChatStage.Ready]. */
+    val buildNotes: BuildNotes? = null,
+    /** What the last change came back with, for the preview screen (the chat thread keeps its own in [tweakTurns]). */
+    val tweakOutcome: TweakOutcome? = null,
     val previewUrl: String? = null,
     val tweakTurns: List<TweakTurn> = emptyList(),
     val showSystemBusyDialog: Boolean = false,
@@ -209,7 +223,7 @@ class CreateViewModel @Inject constructor(
 
     // ---- Chat snapshot (survives process death / activity recreation) ----
 
-    /** Building snapshots are recovered by [checkPendingGeneration]; Ready snapshots are reloaded here. */
+    /** Building snapshots are recovered by [checkPendingGeneration]; Question, Answered and Ready snapshots are restored here. */
     private fun saveChatSnapshot(stage: ChatStage, projectId: String?) {
         val s = _uiState.value
         snapshotPrefs.edit()
@@ -220,6 +234,10 @@ class CreateViewModel @Inject constructor(
             .putString("planSummary", s.buildPlan?.summary)
             .putLong("startedAtMs", s.buildStartedAtMs)
             .putLong("finishedAtMs", s.buildFinishedAtMs ?: 0L)
+            .putString("reply", s.chatReply)
+            .putString("notesChanged", s.buildNotes?.changed)
+            .putString("notesUnchecked", s.buildNotes?.unchecked)
+            .putString("notesNext", s.buildNotes?.next)
             .apply()
     }
 
@@ -230,6 +248,7 @@ class CreateViewModel @Inject constructor(
     private fun restoreChatSnapshot() {
         val saved = snapshotPrefs.getString("stage", null)
         if (saved == ChatStage.Question.name) { restoreQuestion(); return }
+        if (saved == ChatStage.Answered.name) { restoreAnswer(); return }
         if (saved != ChatStage.Ready.name) return
         val projectId = snapshotPrefs.getString("projectId", null)
         val userId = authRepository.currentUser?.uid
@@ -243,6 +262,11 @@ class CreateViewModel @Inject constructor(
         val savedStart = snapshotPrefs.getLong("startedAtMs", 0L)
         val savedFinish = snapshotPrefs.getLong("finishedAtMs", 0L)
         val timesKnown = savedStart > 0L && savedFinish >= savedStart
+        val notes = BuildNotes(
+            changed = snapshotPrefs.getString("notesChanged", null),
+            unchecked = snapshotPrefs.getString("notesUnchecked", null),
+            next = snapshotPrefs.getString("notesNext", null)
+        ).takeIf { it.hasContent }
         viewModelScope.launch {
             val project = try {
                 projectRepository.getProject(projectId)
@@ -274,6 +298,7 @@ class CreateViewModel @Inject constructor(
                     chatStage = ChatStage.Ready,
                     chatPrompt = prompt,
                     buildPlan = summary?.let { s -> BuildPlan(summary = s) },
+                    buildNotes = notes,
                     buildProjectId = projectId,
                     savedProjectId = projectId,
                     bundleDir = dir,
@@ -286,6 +311,18 @@ class CreateViewModel @Inject constructor(
                 )
             }
         }
+    }
+
+    /** An answer in words that was on screen when the app was closed. There is no project behind it, so it is kept on the phone. */
+    private fun restoreAnswer() {
+        val userId = authRepository.currentUser?.uid
+        val reply = snapshotPrefs.getString("reply", null)
+        if (reply.isNullOrBlank() || userId == null || snapshotPrefs.getString("userId", null) != userId) {
+            clearChatSnapshot()
+            return
+        }
+        val prompt = snapshotPrefs.getString("prompt", "") ?: ""
+        _uiState.update { it.copy(chatStage = ChatStage.Answered, chatPrompt = prompt, chatReply = reply) }
     }
 
     /** A question that was waiting when the app was closed: read it again from the server. */
@@ -348,7 +385,17 @@ class CreateViewModel @Inject constructor(
                             progressPercent = 0.0
                         )
                     }
-                    pollForCompletedProject(userId)
+                    // Knowing the project, follow it: it may have come back as an answer, which leaves no project to find by its words.
+                    val knownId = snapshotPrefs.getString("projectId", null)?.takeIf {
+                        snapshotPrefs.getString("stage", null) == ChatStage.Building.name &&
+                            snapshotPrefs.getString("userId", null) == userId && snapshotPrefs.getString("prompt", null) == pendingPrompt
+                    }
+                    if (knownId != null) {
+                        _uiState.update { it.copy(buildProjectId = knownId) }
+                        startProgressPolling(knownId)
+                    } else {
+                        pollForCompletedProject(userId)
+                    }
                 } else {
                     // Too old — clear it
                     userPreferences.clearPendingGeneration()
@@ -496,6 +543,7 @@ class CreateViewModel @Inject constructor(
         if (stage == ChatStage.Planning || stage == ChatStage.PlanReady || stage == ChatStage.Building) return
 
         finishing = false
+        if (stage == ChatStage.Answered) clearChatSnapshot()
         _uiState.update {
             it.copy(
                 chatStage = ChatStage.Planning,
@@ -512,6 +560,9 @@ class CreateViewModel @Inject constructor(
                 buildQuestion = null,
                 isAnswering = false,
                 answerError = null,
+                chatReply = null,
+                buildNotes = null,
+                tweakOutcome = null,
                 buildPhase = "",
                 buildDetail = "",
                 progressPercent = 0.0,
@@ -553,7 +604,7 @@ class CreateViewModel @Inject constructor(
     /** Back to the idle composer with the original prompt restored for editing. */
     fun editPrompt() {
         cancelJobs()
-        if (_uiState.value.chatStage == ChatStage.Question) clearChatSnapshot()
+        if (_uiState.value.chatStage == ChatStage.Question || _uiState.value.chatStage == ChatStage.Answered) clearChatSnapshot()
         _uiState.update {
             it.copy(
                 chatStage = ChatStage.Idle,
@@ -563,7 +614,8 @@ class CreateViewModel @Inject constructor(
                 buildFailure = null,
                 buildQuestion = null,
                 isAnswering = false,
-                answerError = null
+                answerError = null,
+                chatReply = null
             )
         }
     }
@@ -614,6 +666,7 @@ class CreateViewModel @Inject constructor(
                         is SseEvent.Queued -> {
                             queuedProjectId = event.projectId
                             _uiState.update { it.copy(buildProjectId = event.projectId) }
+                            saveChatSnapshot(ChatStage.Building, event.projectId) // so a restart can follow this very build
                             Log.d("Create", "Build queued: projectId=${event.projectId}")
                             startProgressPolling(event.projectId)
                         }
@@ -621,9 +674,10 @@ class CreateViewModel @Inject constructor(
                         is SseEvent.Result -> {
                             val pid = event.projectId ?: queuedProjectId
                             if (pid != null) {
-                                finishReady(pid, event.bundle, event.previewUrl)
+                                finishReady(pid, event.bundle, event.previewUrl, event.notes)
                             }
                         }
+                        is SseEvent.Reply -> showAnswer(event.reply)
                         is SseEvent.Error -> {
                             Log.w("Create", "SSE error during generation: ${event.error}")
                             if (event.systemBusy) {
@@ -710,9 +764,10 @@ class CreateViewModel @Inject constructor(
                             )
                         }
                         when (p.status.lowercase()) {
-                            "ready" -> { finishReady(projectId, null, null); return@launch }
+                            "ready" -> { finishReady(projectId, null, null, p.notes); return@launch }
                             "failed" -> { failBuild(p.error ?: appContext.appString(R.string.err_build_failed)); return@launch }
                             "question" -> { showQuestion(projectId, p.question); return@launch }
+                            "reply" -> { showAnswer(p.reply); return@launch }
                         }
                     } else if (tick % 5 == 0) {
                         val project = projectRepository.getProject(projectId)
@@ -790,6 +845,21 @@ class CreateViewModel @Inject constructor(
         saveChatSnapshot(ChatStage.Question, projectId)
     }
 
+    /** The message was a greeting or a question: show the answer. Nothing was built and the server keeps no project for it. */
+    private suspend fun showAnswer(reply: String?) {
+        val words = reply?.trim().orEmpty()
+        if (words.isEmpty()) { failBuild(appContext.appString(R.string.err_build_failed)); return }
+        userPreferences.clearPendingGeneration()
+        MainActivity.refundGenerationCount(appContext)
+        _uiState.update {
+            it.copy(
+                chatStage = ChatStage.Answered, chatReply = words, buildPlan = null, buildProjectId = null, savedProjectId = null,
+                buildFinishedAtMs = System.currentTimeMillis()
+            )
+        }
+        saveChatSnapshot(ChatStage.Answered, null)
+    }
+
     fun answerOption(index: Int) {
         if (_uiState.value.buildQuestion?.choices()?.getOrNull(index) != null) answer(option = index, text = null)
     }
@@ -848,7 +918,7 @@ class CreateViewModel @Inject constructor(
         _uiState.update { it.copy(isAnswering = false, answerError = message) }
     }
 
-    private suspend fun finishReady(projectId: String, inlineBundle: String?, inlinePreview: String?) {
+    private suspend fun finishReady(projectId: String, inlineBundle: String?, inlinePreview: String?, notes: BuildNotes? = null) {
         if (finishing) return
         finishing = true
         var bundle = inlineBundle?.takeIf { it.isNotBlank() }
@@ -884,6 +954,7 @@ class CreateViewModel @Inject constructor(
                 bundleDir = dir,
                 bundleBase64 = bundle,
                 previewUrl = previewUrl,
+                buildNotes = notes?.takeIf { n -> n.hasContent },
                 progressPercent = 100.0,
                 buildPhase = "Complete",
                 buildFinishedAtMs = System.currentTimeMillis()
@@ -917,7 +988,8 @@ class CreateViewModel @Inject constructor(
                 showPreview = false, bundleDir = null, bundleBase64 = null, savedProjectId = null, tweakDraft = null,
                 deployedUrl = null, showDeployDialog = false, isTweaking = false, tweakPhase = "",
                 feedbackSent = null, versionNumber = 0, buildFinishedAtMs = null,
-                buildQuestion = null, isAnswering = false, answerError = null
+                buildQuestion = null, isAnswering = false, answerError = null,
+                chatReply = null, buildNotes = null, tweakOutcome = null
             )
         }
         maybeShowRatingPrompt()
@@ -925,18 +997,18 @@ class CreateViewModel @Inject constructor(
 
     fun openPreview() {
         previewOpened = true
-        _uiState.update { it.copy(showPreview = true) }
+        _uiState.update { it.copy(showPreview = true, tweakOutcome = null) }
     }
 
     /** Close the preview overlay but keep the chat thread intact. */
     fun closePreview() {
-        _uiState.update { it.copy(showPreview = false, showDeployDialog = false) }
+        _uiState.update { it.copy(showPreview = false, showDeployDialog = false, tweakOutcome = null) }
         if (previewOpened) maybeShowRatingPrompt()
     }
 
     fun openPublish() {
         previewOpened = true
-        _uiState.update { it.copy(showPreview = true, showDeployDialog = true) }
+        _uiState.update { it.copy(showPreview = true, showDeployDialog = true, tweakOutcome = null) }
     }
 
     /** Called after a successful purchase from the hard paywall — re-checks the
@@ -1027,6 +1099,7 @@ class CreateViewModel @Inject constructor(
                 isDeploying = false,
                 isTweaking = false,
                 tweakPhase = "",
+                tweakOutcome = null,
                 feedbackSent = null,
                 errorMessage = null
             )
@@ -1101,7 +1174,7 @@ class CreateViewModel @Inject constructor(
                 return@launch
             }
 
-            _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes)) }
+            _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes), tweakOutcome = null) }
             UnsentTweak.keep(appContext, projectId, desc)
 
             try {
@@ -1124,14 +1197,27 @@ class CreateViewModel @Inject constructor(
                                 cacheDir = appContext.cacheDir
                             )
                             UnsentTweak.forget(appContext, projectId)
+                            val notes = event.notes?.takeIf { it.hasContent }
                             _uiState.update {
                                 it.copy(
                                     isTweaking = false,
                                     tweakPhase = "",
-                                    tweakTurns = markLastTweak(it.tweakTurns, true),
+                                    tweakTurns = markLastTweak(it.tweakTurns, true, notes = notes),
+                                    tweakOutcome = notes?.let { n -> TweakOutcome(notes = n) },
                                     bundleDir = bundleDir,
                                     bundleBase64 = event.bundle,
-                                    versionNumber = it.versionNumber + 1
+                                    versionNumber = if (notes?.unchanged == true) it.versionNumber else it.versionNumber + 1
+                                )
+                            }
+                        }
+                        is SseEvent.Reply -> {
+                            // A question about the app: answered in words, nothing changed.
+                            UnsentTweak.forget(appContext, projectId)
+                            _uiState.update {
+                                it.copy(
+                                    isTweaking = false, tweakPhase = "",
+                                    tweakTurns = markLastTweak(it.tweakTurns, true, reply = event.reply),
+                                    tweakOutcome = TweakOutcome(reply = event.reply)
                                 )
                             }
                         }
@@ -1156,10 +1242,14 @@ class CreateViewModel @Inject constructor(
         _uiState.update { it.copy(tweakDraft = null) }
     }
 
-    private fun markLastTweak(turns: List<TweakTurn>, ok: Boolean): List<TweakTurn> {
+    fun dismissTweakOutcome() {
+        _uiState.update { it.copy(tweakOutcome = null) }
+    }
+
+    private fun markLastTweak(turns: List<TweakTurn>, ok: Boolean, reply: String? = null, notes: BuildNotes? = null): List<TweakTurn> {
         if (!ok) com.kreativekoala.ratingkit.RatingKit.reportError() // visible "tweak didn't go through": stay quiet for a while
         val i = turns.indexOfLast { it.done == null }
-        return if (i < 0) turns else turns.toMutableList().also { it[i] = it[i].copy(done = ok) }
+        return if (i < 0) turns else turns.toMutableList().also { it[i] = it[i].copy(done = ok, reply = reply, notes = notes) }
     }
 
     fun sendFeedback(rating: String) {

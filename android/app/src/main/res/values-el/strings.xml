@@ -510,4 +510,10 @@
     <string name="main_tweak_reminder_banner">Η πρώτη σου εφαρμογή είναι έτοιμη για αλλαγή. Πάτα για να την βελτιώσεις.</string>
     <string name="ask_something_else">Κάτι άλλο</string>
     <string name="ask_own_hint">Γράψτε τι θέλετε</string>
+    <string name="build_notes_built">Τι κάνει</string>
+    <string name="build_notes_changed">Τι άλλαξε</string>
+    <string name="build_notes_unchanged">Δεν άλλαξε τίποτα στην εφαρμογή.</string>
+    <string name="build_notes_unchecked">Δεν έχει ελεγχθεί ακόμη</string>
+    <string name="build_notes_next">Επόμενο βήμα</string>
+    <string name="answer_reply_hint">Απαντήστε ή περιγράψτε μια εφαρμογή</string>
 </resources>

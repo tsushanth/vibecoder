@@ -557,4 +557,10 @@
     <string name="main_tweak_reminder_banner">Your first app is ready for a change. Tap to tweak it.</string>
     <string name="ask_something_else">Something else</string>
     <string name="ask_own_hint">Type what you want</string>
+    <string name="build_notes_built">What it does</string>
+    <string name="build_notes_changed">What changed</string>
+    <string name="build_notes_unchanged">Nothing in the app was changed.</string>
+    <string name="build_notes_unchecked">Not checked yet</string>
+    <string name="build_notes_next">Next step</string>
+    <string name="answer_reply_hint">Reply, or describe an app to build</string>
 </resources>

@@ -557,4 +557,10 @@
     <string name="main_tweak_reminder_banner">İlk uygulaman bir değişikliğe hazır. Ince ayar yapmak için dokun.</string>
     <string name="ask_something_else">Başka bir şey</string>
     <string name="ask_own_hint">Ne istediğinizi yazın</string>
+    <string name="build_notes_built">Ne yapıyor</string>
+    <string name="build_notes_changed">Neler değişti</string>
+    <string name="build_notes_unchanged">Uygulamada hiçbir şey değiştirilmedi.</string>
+    <string name="build_notes_unchecked">Henüz kontrol edilmedi</string>
+    <string name="build_notes_next">Sonraki adım</string>
+    <string name="answer_reply_hint">Yanıtlayın veya yapılacak uygulamayı anlatın</string>
 </resources>

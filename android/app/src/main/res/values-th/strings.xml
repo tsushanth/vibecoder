@@ -557,4 +557,10 @@
     <string name="main_tweak_reminder_banner">แอปแรกของคุณพร้อมให้ปรับแต่งแล้ว แตะเพื่อปรับแต่ง</string>
     <string name="ask_something_else">อย่างอื่น</string>
     <string name="ask_own_hint">พิมพ์สิ่งที่คุณต้องการ</string>
+    <string name="build_notes_built">แอปทำอะไรได้</string>
+    <string name="build_notes_changed">สิ่งที่เปลี่ยนไป</string>
+    <string name="build_notes_unchanged">ไม่มีการเปลี่ยนแปลงใด ๆ ในแอป</string>
+    <string name="build_notes_unchecked">ยังไม่ได้ตรวจสอบ</string>
+    <string name="build_notes_next">ขั้นตอนถัดไป</string>
+    <string name="answer_reply_hint">ตอบกลับ หรืออธิบายแอปที่อยากสร้าง</string>
 </resources>

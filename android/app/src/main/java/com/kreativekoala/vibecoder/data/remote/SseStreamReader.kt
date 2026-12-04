@@ -71,7 +71,7 @@ class SseStreamReader @Inject constructor(
 
     private val gson = Gson()
 
-    /** [requireResult]: a stream that ends without a result or an error counts as a lost connection. */
+    /** [requireResult]: a stream that ends without a result, a reply or an error counts as a lost connection. */
     fun stream(url: String, jsonBody: String, authToken: String? = null, requireResult: Boolean = false): Flow<SseEvent> = callbackFlow {
         val requestBody = jsonBody.toRequestBody("application/json".toMediaType())
         val requestBuilder = Request.Builder()
@@ -124,7 +124,7 @@ class SseStreamReader @Inject constructor(
                         val event = parseEvent(jsonStr)
                         if (event != null) {
                             trySend(event)
-                            if (event is SseEvent.Result || event is SseEvent.Error) {
+                            if (event.concludes()) {
                                 concluded = true
                                 break
                             }
@@ -140,7 +140,7 @@ class SseStreamReader @Inject constructor(
                         val event = parseEvent(jsonStr)
                         if (event != null) {
                             trySend(event)
-                            if (event is SseEvent.Result || event is SseEvent.Error) {
+                            if (event.concludes()) {
                                 concluded = true
                                 break
                             }
@@ -166,6 +166,9 @@ class SseStreamReader @Inject constructor(
         awaitClose { call.cancel() }
     }.flowOn(Dispatchers.IO)
 
+    /** The events after which the server has nothing more to say. */
+    private fun SseEvent.concludes() = this is SseEvent.Result || this is SseEvent.Reply || this is SseEvent.Error
+
     private fun parseEvent(json: String): SseEvent? {
         return try {
             val obj = gson.fromJson(json, JsonObject::class.java)
@@ -175,6 +178,8 @@ class SseStreamReader @Inject constructor(
                 "queued" -> gson.fromJson(json, SseEvent.Queued::class.java)
                 "status" -> gson.fromJson(json, SseEvent.Status::class.java)
                 "result" -> gson.fromJson(json, SseEvent.Result::class.java)
+                "reply" -> obj.get("reply")?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.takeIf { it.isNotEmpty() }
+                    ?.let { SseEvent.Reply(it) } ?: SseEvent.Error(appContext.appString(R.string.err_unknown))
                 "error" -> SseEvent.Error(
                     obj.get("error")?.asString ?: appContext.appString(R.string.err_unknown)
                 )

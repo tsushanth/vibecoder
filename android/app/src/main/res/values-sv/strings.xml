@@ -510,4 +510,10 @@
     <string name="main_tweak_reminder_banner">Din första app är redo för en ändring. Tryck för att justera den.</string>
     <string name="ask_something_else">Något annat</string>
     <string name="ask_own_hint">Skriv vad du vill ha</string>
+    <string name="build_notes_built">Vad appen gör</string>
+    <string name="build_notes_changed">Vad som ändrades</string>
+    <string name="build_notes_unchanged">Inget i appen ändrades.</string>
+    <string name="build_notes_unchecked">Inte kontrollerat än</string>
+    <string name="build_notes_next">Nästa steg</string>
+    <string name="answer_reply_hint">Svara eller beskriv en app att bygga</string>
 </resources>

@@ -11,6 +11,7 @@ import com.kreativekoala.vibecoder.data.model.AppVersion
 import com.kreativekoala.vibecoder.data.model.AppVisits
 import com.kreativekoala.vibecoder.data.model.Project
 import com.kreativekoala.vibecoder.data.model.SseEvent
+import com.kreativekoala.vibecoder.data.model.TweakOutcome
 import com.kreativekoala.vibecoder.data.repository.AuthRepository
 import com.kreativekoala.vibecoder.data.repository.DeployRepository
 import com.kreativekoala.vibecoder.data.repository.ProjectRepository
@@ -58,7 +59,9 @@ data class ProjectDetailUiState(
     /** A suggested tweak to open the preview with (the next-step ideas); cleared when the preview closes. */
     val pendingTweak: String? = null,
     /** The words of a change that did not go through, to put back in the change box. */
-    val tweakDraft: String? = null
+    val tweakDraft: String? = null,
+    /** What the last change came back with: an answer in words, or the builder's notes. */
+    val tweakOutcome: TweakOutcome? = null
 )
 
 @HiltViewModel
@@ -270,7 +273,7 @@ class ProjectDetailViewModel @Inject constructor(
 
         NextStepPrefs.markTweaked(appContext) // the next-day reminder is only for people who have not changed their first app
         viewModelScope.launch {
-            _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes), tweakDraft = null) }
+            _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes), tweakDraft = null, tweakOutcome = null) }
             UnsentTweak.keep(appContext, projectId, desc)
 
             try {
@@ -292,14 +295,21 @@ class ProjectDetailViewModel @Inject constructor(
                                 ZipExtractor.extractBundle(event.bundle, appContext.cacheDir)
                             }
                             UnsentTweak.forget(appContext, projectId)
+                            val notes = event.notes?.takeIf { it.hasContent }
                             _uiState.update {
                                 it.copy(
                                     isTweaking = false,
                                     tweakPhase = "",
+                                    tweakOutcome = notes?.let { n -> TweakOutcome(notes = n) },
                                     bundleDir = bundleDir,
-                                    versionNumber = it.versionNumber + 1
+                                    versionNumber = if (notes?.unchanged == true) it.versionNumber else it.versionNumber + 1
                                 )
                             }
+                        }
+                        is SseEvent.Reply -> {
+                            // A question about the app: answered in words, nothing changed.
+                            UnsentTweak.forget(appContext, projectId)
+                            _uiState.update { it.copy(isTweaking = false, tweakPhase = "", tweakOutcome = TweakOutcome(reply = event.reply)) }
                         }
                         is SseEvent.Error -> {
                             _uiState.update {
@@ -314,6 +324,10 @@ class ProjectDetailViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun dismissTweakOutcome() {
+        _uiState.update { it.copy(tweakOutcome = null) }
     }
 
     /** The person emptied the change box: the words that did not go through are no longer wanted. */

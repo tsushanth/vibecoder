@@ -557,4 +557,10 @@
     <string name="main_tweak_reminder_banner">Ứng dụng đầu tiên của bạn sẵn sàng để thay đổi. Chạm để tinh chỉnh.</string>
     <string name="ask_something_else">Ý khác</string>
     <string name="ask_own_hint">Nhập điều bạn muốn</string>
+    <string name="build_notes_built">Ứng dụng làm gì</string>
+    <string name="build_notes_changed">Đã thay đổi gì</string>
+    <string name="build_notes_unchanged">Không có gì trong ứng dụng bị thay đổi.</string>
+    <string name="build_notes_unchecked">Chưa được kiểm tra</string>
+    <string name="build_notes_next">Bước tiếp theo</string>
+    <string name="answer_reply_hint">Trả lời, hoặc mô tả ứng dụng cần tạo</string>
 </resources>

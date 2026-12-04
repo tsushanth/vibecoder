@@ -510,4 +510,10 @@
     <string name="main_tweak_reminder_banner">Prima ta aplicație este gata de o schimbare. Atinge pentru a o ajusta.</string>
     <string name="ask_something_else">Altceva</string>
     <string name="ask_own_hint">Scrie ce vrei</string>
+    <string name="build_notes_built">Ce face</string>
+    <string name="build_notes_changed">Ce s-a schimbat</string>
+    <string name="build_notes_unchanged">Nu s-a schimbat nimic în aplicație.</string>
+    <string name="build_notes_unchecked">Încă neverificat</string>
+    <string name="build_notes_next">Pasul următor</string>
+    <string name="answer_reply_hint">Răspunde sau descrie o aplicație de creat</string>
 </resources>

@@ -557,4 +557,10 @@
     <string name="main_tweak_reminder_banner">첫 앱을 수정할 준비가 되었어요. 탭해서 수정해 보세요.</string>
     <string name="ask_something_else">다른 것</string>
     <string name="ask_own_hint">원하는 것을 입력하세요</string>
+    <string name="build_notes_built">앱 기능</string>
+    <string name="build_notes_changed">변경된 내용</string>
+    <string name="build_notes_unchanged">앱에서 변경된 것이 없습니다.</string>
+    <string name="build_notes_unchecked">아직 확인하지 않은 것</string>
+    <string name="build_notes_next">다음 단계</string>
+    <string name="answer_reply_hint">답장하거나 만들 앱을 설명하세요</string>
 </resources>

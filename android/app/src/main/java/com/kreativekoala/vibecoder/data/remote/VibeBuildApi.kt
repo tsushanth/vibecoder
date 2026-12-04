@@ -55,7 +55,13 @@ interface VibeBuildApi {
 
     /** Live build progress. Backend may not implement this yet (404 -> caller falls back to polling). */
     @GET("api/projects/{id}/progress")
-    suspend fun getProgress(@Path("id") id: String, @Query("ask") ask: Int = 1): ProjectProgress
+    suspend fun getProgress(
+        @Path("id") id: String,
+        /** This app can show a question, the builder's notes and a reply in words (see BUILD_CAPABILITIES). */
+        @Query("ask") ask: Int = 1,
+        @Query("notes") notes: Int = 1,
+        @Query("answer") answer: Int = 1
+    ): ProjectProgress
 
     /** Answers the question a build came back with; the same project then builds. */
     @POST("api/projects/{id}/answer")

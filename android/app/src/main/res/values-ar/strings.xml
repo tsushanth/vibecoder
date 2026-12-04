@@ -559,4 +559,10 @@
     <string name="main_tweak_reminder_banner">تطبيقك الأول جاهز للتعديل. المس لتعديله.</string>
     <string name="ask_something_else">شيء آخر</string>
     <string name="ask_own_hint">اكتب ما تريده</string>
+    <string name="build_notes_built">ما يفعله</string>
+    <string name="build_notes_changed">ما الذي تغيّر</string>
+    <string name="build_notes_unchanged">لم يتغيّر شيء في التطبيق.</string>
+    <string name="build_notes_unchecked">لم يُفحص بعد</string>
+    <string name="build_notes_next">الخطوة التالية</string>
+    <string name="answer_reply_hint">رُدّ، أو صف تطبيقًا لبنائه</string>
 </resources>
