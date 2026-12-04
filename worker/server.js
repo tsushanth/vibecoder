@@ -28,6 +28,7 @@ import { loadVibeSdk, loadVibeVerifySdk, injectSdk, withVibeRules } from './lib/
 import { loadPackHooks, injectHooks, withHooksRules, splitPlatformFiles, packFlagOn } from './lib/packhooks.js';
 import { scanGenerated, allowedHostsFor, userMessageForCause } from './lib/scan.js';
 import { requireSecret } from './lib/requireSecret.js';
+import { isWorkerKey } from './lib/workerKey.js';
 import { reportFailure, installCrashHandlers } from './lib/failureReporter.js';
 import { deleteAppRepo } from './lib/githubRepo.js';
 import { deliverCallback } from './lib/callback.js';
@@ -459,7 +460,7 @@ function runClaudeCommand(claudePath, prompt, cwd, requestId, maxTurns = 20) {
 // ============================================
 
 function authMiddleware(req, res, next) {
-    if (req.headers['x-worker-secret'] !== WORKER_SECRET) return res.status(401).json({ error: 'Unauthorized' });
+    if (!isWorkerKey(req.headers['x-worker-secret'], WORKER_SECRET)) return res.status(401).json({ error: 'Unauthorized' });
     next();
 }
 
@@ -1151,7 +1152,8 @@ app.post('/revert', authMiddleware, async (req, res) => {
     }
 });
 
-app.listen(PORT, () => {
+// WORKER_HOST=127.0.0.1 keeps the worker behind the proxy on the same machine; unset listens on every interface.
+app.listen(PORT, process.env.WORKER_HOST || undefined, () => {
     let cliPath = 'NOT FOUND';
     try { cliPath = findClaudeCLI(); } catch {}
     console.log(`VibeCoder Worker running on http://localhost:${PORT}`);

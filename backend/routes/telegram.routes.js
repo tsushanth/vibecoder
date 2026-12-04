@@ -3,6 +3,7 @@ import express from 'express';
 import crypto from 'crypto';
 import { supabase as defaultSupabase } from '../config/database.js';
 import { WORKER_SECRET } from '../config/constants.js';
+import { isWorkerKey } from '../lib/workerKey.js';
 import { createWindowLimiter } from '../lib/rateWindow.js';
 import { createLinkService } from '../lib/telegramLink.js';
 import { verifiedUserId } from '../lib/verifiedUser.js';
@@ -58,7 +59,7 @@ export function createTelegramRouter({ supabase = defaultSupabase, workerSecret 
 
     // GET /api/telegram/stats?days=7 - channel funnel numbers (worker secret). The same numbers as docs/channels-metrics.md, for a quick look.
     router.get('/stats', async (req, res) => {
-        if (!safeEqual(String(req.headers['x-worker-secret'] || ''), workerSecret)) return res.status(401).json({ error: 'Unauthorized' });
+        if (!isWorkerKey(req.headers['x-worker-secret'], workerSecret)) return res.status(401).json({ error: 'Unauthorized' });
         try {
             const days = Math.max(1, Math.min(90, parseInt(req.query.days, 10) || 7));
             const since = new Date(now() - days * 86_400_000).toISOString();
@@ -181,8 +182,7 @@ export function createTelegramRouter({ supabase = defaultSupabase, workerSecret 
 
     // POST /api/telegram/notify - Send notification to a user's Telegram (called by backend/build-monitor)
     router.post('/notify', async (req, res) => {
-        const sent = req.headers['x-worker-secret'];
-        if (!workerSecret || typeof sent !== 'string' || !crypto.timingSafeEqual(digest(sent), digest(workerSecret))) {
+        if (!isWorkerKey(req.headers['x-worker-secret'], workerSecret)) {
             return res.status(401).json({ error: 'Unauthorized' });
         }
         try {
