@@ -1,5 +1,12 @@
 # Deployed releases (Play)
 
+## The build server key can be changed without failed builds; key changed, 2026-12-04 UTC (PR #253, main 4d4d299)
+- `vibecoder-api` v102 carried the code (deployed with #252 from origin/main 3adec67; image deployment-01M91C71HB4GHNXY2JEA48KAA5). v103 and v104 are settings only on that image: the new `WORKER_SECRET` with `WORKER_SECRET_PREVIOUS` set, then the previous one removed. Later releases keep the setting.
+- Build server: the same code applied to the server's own copy of the worker. Other callers of the key were switched in the same window (RiddleVerse backend, the build canary).
+- Checks: backend 1196/1196, worker 699 tests (some server tests are timing sensitive under a full parallel run, with and without this change). Running files for the change hash-equal to main at v102.
+- Verified live: the new key is accepted and the old one refused on the worker and on the API routes that take it; one build from a throwaway account through the API, and one game build over the RiddleVerse path.
+- Rollback: steps are in the private operations notes. Any API release works with the current setting.
+
 ## Interrupted changes are followed up on return, 2026-12-04 UTC (PR #256, main 5eeb1de)
 - `vibecoder-api` v104 -> v105, image deployment-01M91CWVZJ4VJ9J47AW5SF159E, `flyctl deploy --remote-only` from a clean detached worktree of origin/main 5eeb1de; the 241 .js/.mjs files running hash-equal to it. No migration, no new secret, no `building` row before.
 - What: `POST /api/projects/:id/change-status` (owner, own sign-in) says what became of the last change with these words: running, applied (with notes), unchanged, answered, failed or unknown. In memory, one machine, a day.
