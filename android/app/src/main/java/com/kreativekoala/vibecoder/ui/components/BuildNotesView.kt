@@ -61,8 +61,12 @@ fun TweakOutcomeCard(outcome: TweakOutcome, onDismiss: () -> Unit, modifier: Mod
     ) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 12.dp)) {
             val reply = outcome.reply
-            if (reply != null) SelectionContainer { Text(reply, color = TextPrimary, fontSize = 14.sp) }
-            else outcome.notes?.let { BuildNotesView(it, isChange = true) }
+            val notes = outcome.notes
+            when {
+                reply != null -> SelectionContainer { Text(reply, color = TextPrimary, fontSize = 14.sp) }
+                notes != null -> BuildNotesView(notes, isChange = true)
+                else -> Text(stringResource(R.string.build_chat_tweak_done), color = TextPrimary, fontSize = 14.sp)
+            }
         }
         IconButton(onClick = onDismiss) {
             Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close), tint = TextTertiary, modifier = Modifier.size(18.dp))

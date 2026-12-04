@@ -15,6 +15,7 @@ import com.kreativekoala.vibecoder.data.model.Project
 import com.kreativekoala.vibecoder.data.model.SseEvent
 import com.kreativekoala.vibecoder.data.repository.AuthRepository
 import com.kreativekoala.vibecoder.data.repository.AuthUser
+import com.kreativekoala.vibecoder.data.repository.ChangeNews
 import com.kreativekoala.vibecoder.data.repository.DeployRepository
 import com.kreativekoala.vibecoder.data.repository.ProjectRepository
 import com.kreativekoala.vibecoder.data.repository.SubscriptionRepository
@@ -587,6 +588,65 @@ class CreateViewModelTest {
         assertNull(vm.uiState.value.tweakTurns.last().notes)
         assertEquals(2, vm.uiState.value.versionNumber)
         vm.newChat()
+    }
+
+    // ---------- a change that was running when the app was closed ----------
+
+    private fun closedDuringAChange() {
+        snapshot.map.putAll(mapOf("stage" to "Ready", "userId" to "u1", "projectId" to "p1", "prompt" to "a counter", "notesChanged" to "A counter.",
+            "turns" to TurnStore.write(listOf(TweakTurn("Make the Plus button green", sentAtMs = 5_000L)))))
+        prefs("unsent_tweaks").map.putAll(mapOf("p1" to "Make the Plus button green", "sent:p1" to 5_000L))
+    }
+
+    @Test fun reopened_during_a_change_shows_it_running_then_its_notes_and_drops_the_draft() = runTest {
+        closedDuringAChange()
+        val done = CompletableDeferred<Unit>()
+        val notes = BuildNotes(changed = "The Plus button is green.")
+        every { projects.followChange("p1", "u1", any()) } returns flow { emit(ChangeNews.StillRunning); done.await(); emit(ChangeNews.Applied(notes)) }
+        val vm = vm(); advanceUntilIdle()
+        assertTrue(vm.uiState.value.isTweaking)
+        assertNull(vm.uiState.value.tweakTurns.single().done)
+        assertNull(vm.uiState.value.tweakDraft)
+        done.complete(Unit); advanceUntilIdle()
+        assertFalse(vm.uiState.value.isTweaking)
+        assertEquals(notes, vm.uiState.value.tweakTurns.single().notes)
+        assertEquals(true, vm.uiState.value.tweakTurns.single().done)
+        assertTrue(prefs("unsent_tweaks").map.isEmpty())
+        // and it is still there after the next start, with nothing left to ask
+        clearMocks(projects, answers = false, recordedCalls = true)
+        val again = vm(); advanceUntilIdle()
+        assertEquals(notes, again.uiState.value.tweakTurns.single().notes)
+        verify(exactly = 0) { projects.followChange(any(), any(), any()) }
+    }
+
+    @Test fun reopened_after_a_change_that_did_not_go_through_puts_the_words_back() = runTest {
+        closedDuringAChange()
+        every { projects.followChange("p1", "u1", any()) } returns flowOf(ChangeNews.Failed)
+        val vm = vm(); advanceUntilIdle()
+        assertEquals(false, vm.uiState.value.tweakTurns.single().done)
+        assertEquals("Make the Plus button green", vm.uiState.value.tweakDraft)
+        assertNull(prefs("unsent_tweaks").map["sent:p1"])
+    }
+
+    @Test fun reopened_offline_claims_nothing_and_asks_again_next_time() = runTest {
+        closedDuringAChange()
+        every { projects.followChange("p1", "u1", any()) } returns flowOf(ChangeNews.Unconfirmed)
+        val vm = vm(); advanceUntilIdle()
+        assertTrue(vm.uiState.value.tweakTurns.isEmpty())
+        assertFalse(vm.uiState.value.isTweaking)
+        vm(); advanceUntilIdle()
+        verify(exactly = 2) { projects.followChange(any(), any(), any()) }
+    }
+
+    @Test fun a_change_that_succeeds_normally_keeps_its_notes_after_a_restart() = runTest {
+        val vm = readyVm()
+        val notes = BuildNotes(changed = "Now blue.")
+        every { projects.tweak(any(), any(), any(), any()) } returns flowOf(SseEvent.Result(bundle = "", notes = notes))
+        mockkObject(com.kreativekoala.vibecoder.util.ZipExtractor)
+        every { com.kreativekoala.vibecoder.util.ZipExtractor.extractBundle(any(), any()) } returns java.io.File("x")
+        vm.tweakProject("make it blue"); advanceUntilIdle()
+        assertEquals(notes, TurnStore.read(snapshot.map["turns"] as String).single().notes)
+        assertTrue(prefs("unsent_tweaks").map.isEmpty())
     }
 
     // ---------- snapshot ----------
