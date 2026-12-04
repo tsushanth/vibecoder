@@ -400,8 +400,17 @@ test('the loopback adapter says it can show a question and sends the answer', as
     const calls = [];
     const b = createLoopbackBuilds({ baseUrl: 'http://x', secret: 's'.repeat(32), fetchImpl: async (url, o = {}) => { calls.push({ url, body: o.body && JSON.parse(o.body) }); return new Response(url.endsWith('/generate') ? 'data: {"type":"queued","projectId":"p9"}\n\n' : '{}', { status: 200 }); } });
     await b.start({ prompt: 'x', userId: 'u', userName: 'n' }); await b.progress('p9'); await b.answer({ projectId: 'p9', userId: 'u', option: 0, round: 1 });
-    assert.deepEqual(calls[0].body.capabilities, ['ask']);
-    assert.equal(calls[1].url, 'http://x/api/projects/p9/progress?ask=1');
+    assert.deepEqual(calls[0].body.capabilities, ['ask', 'notes']);
+    assert.equal(calls[1].url, 'http://x/api/projects/p9/progress?ask=1&notes=1');
     assert.equal(calls[2].url, 'http://x/api/projects/p9/answer');
-    assert.deepEqual(calls[2].body, { userId: 'u', option: 0, round: 1, source: 'telegram', capabilities: ['ask'] });
+    assert.deepEqual(calls[2].body, { userId: 'u', option: 0, round: 1, source: 'telegram', capabilities: ['ask', 'notes'] });
+});
+
+test('a finished build says what it did, what was not checked and what next, in the builder\'s own words', async () => {
+    const t = setup({ script: [{ status: 'ready', notes: { changed: 'A <booking> form.', unchecked: 'Not tried yet: press Save.', next: 'Send me your number.' } }] });
+    await t.bot.handleUpdate(msg('a booking page for my salon'));
+    for (let i = 0; i < 100 && !t.api.sent().some((m) => /Not tried yet/.test(m.text)); i++) await settle();
+    const text = t.api.sent().map((m) => m.text).find((x) => /Not tried yet/.test(x));
+    assert.ok(text.includes('A &lt;booking&gt; form.')); assert.match(text, /Send me your number\./);
+    assert.ok(text.indexOf(PREVIEW) < text.indexOf('Not tried yet'));
 });

@@ -455,7 +455,7 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
             }
             if (prog.status === 'ready') {
                 finish();
-                await deliver(chat, slot, user);
+                await deliver(chat, slot, user, prog.notes);
                 return;
             }
             if (prog.status === 'question' && prog.question?.options?.length) {
@@ -483,7 +483,13 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
         return 'UNKNOWN';
     }
 
-    async function deliver(chat, slot, user) {
+    // The builder's own words, already in the language of the request, so no labels are translated: changed, not checked, next.
+    function notesText(notes) {
+        const lines = [['\u{1F6E0}', notes?.changed], ['\u{2754}', notes?.unchecked], ['\u{27A1}\u{FE0F}', notes?.next]];
+        return lines.filter(([, v]) => typeof v === 'string' && v.trim()).map(([icon, v]) => `${icon} ${escapeHtml(truncate(cleanText(v), 400))}`).join('\n\n');
+    }
+
+    async function deliver(chat, slot, user, notes) {
         const chatId = chat.telegram_id;
         const lang = slot.lang;
         let row = null;
@@ -501,7 +507,7 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
         buttons.push([{ text: tPlain(lang, 'openApp'), url: `${cfg.webBase}/project/${encodeURIComponent(slot.projectId)}` }]);
         if (slot.messageId) await edit(chatId, slot.messageId, `✅ <b>${escapeHtml(STRINGS[lang]?.ready || STRINGS.en.ready)}</b>`);
         // A new message (not an edit) so the person's phone actually notifies them.
-        await send(chatId, `\u{1F389} <b>${escapeHtml(STRINGS[lang]?.ready || STRINGS.en.ready)}</b>${title ? `\n${title}` : ''}${preview ? `\n\n${escapeHtml(preview)}` : ''}`, { reply_markup: { inline_keyboard: buttons } });
+        await send(chatId, `\u{1F389} <b>${escapeHtml(STRINGS[lang]?.ready || STRINGS.en.ready)}</b>${title ? `\n${title}` : ''}${preview ? `\n\n${escapeHtml(preview)}` : ''}${notesText(notes) ? `\n\n${notesText(notes)}` : ''}`, { reply_markup: { inline_keyboard: buttons } });
         ev('build_finished', chat, { userId: user?.userId, projectId: slot.projectId, props: { duration_ms: now() - slot.startedAt, linked: !!user?.linked } });
     }
 
