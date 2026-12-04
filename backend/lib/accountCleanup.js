@@ -5,10 +5,10 @@
 // Every step is idempotent (something already gone counts as done), runs for all items even if one fails, never throws, and logs
 // only counts and status codes: no user id, project id, repo name or key name. `failed` names the steps that need a retry.
 import { WORKER_URL, WORKER_SECRET } from '../config/constants.js';
+import { ownRepoName } from './deletionTargets.js';
 
 const THUMBNAIL_BUCKET = 'project-assets';
 const REMOVE_BATCH = 100;
-const REPO_NAME = /^app-[A-Za-z0-9-]{8,64}$/;
 
 // Runs fn over items with at most `limit` in flight; results keep the item order.
 async function mapLimit(items, limit, fn) {
@@ -19,23 +19,22 @@ async function mapLimit(items, limit, fn) {
     return out;
 }
 
-/** The repo names to delete: the stored one plus the one the worker names after every project (covers a repo whose name never got saved). */
+/** The repo names that follow from the projects' ids: the worker names every repo after its project, so this also covers a repo
+ *  whose name never got saved. A stored name is not used: it is not proof that the repo is this project's (lib/deletionTargets.js). */
 export function repoNamesFor(projects) {
-    const names = new Set();
-    for (const p of projects || []) {
-        if (typeof p?.github_repo === 'string' && REPO_NAME.test(p.github_repo)) names.add(p.github_repo);
-        if (typeof p?.id === 'string') { const n = `app-${p.id}`; if (REPO_NAME.test(n)) names.add(n); }
-    }
-    return [...names];
+    return [...new Set((projects || []).map((p) => ownRepoName(p?.id)).filter(Boolean))];
 }
 
 /** Deletes each repo through the worker. 2xx (including "already gone") is success; anything else, including a worker that
  *  does not know the route yet (404), is a failure, so an old worker never makes this silently do nothing. */
-export async function deleteProjectRepos(repoNames, { fetchImpl = globalThis.fetch, workerUrl = WORKER_URL, workerSecret = WORKER_SECRET, log = console.warn, timeoutMs = 30000 } = {}) {
+export async function deleteProjectRepos(repoNames, { recorded = [], fetchImpl = globalThis.fetch, workerUrl = WORKER_URL, workerSecret = WORKER_SECRET, log = console.warn, timeoutMs = 30000 } = {}) {
     const results = await mapLimit(repoNames, 4, async (name) => {
         try {
             const r = await fetchImpl(`${workerUrl}/repo/${encodeURIComponent(name)}`, { method: 'DELETE', headers: { 'x-worker-secret': workerSecret }, signal: AbortSignal.timeout(timeoutMs) });
-            if (r.ok) return { ok: true };
+            if (r.ok) {
+                const body = await r.json().catch(() => null);
+                return { ok: true, missing: body?.alreadyGone === true && recorded.includes(name) };
+            }
             return { ok: false, why: `http_${r.status}` };
         } catch (e) {
             return { ok: false, why: e?.name === 'TimeoutError' ? 'timeout' : 'unreachable' };
@@ -43,7 +42,10 @@ export async function deleteProjectRepos(repoNames, { fetchImpl = globalThis.fet
     });
     const bad = results.filter((r) => !r.ok);
     if (bad.length) log(`[account-cleanup] github repos: ${bad.length} of ${repoNames.length} not deleted (${[...new Set(bad.map((b) => b.why))].join(',')})`);
-    return { total: repoNames.length, failed: bad.length };
+    // The worker only looks in its own organisation, so "already gone" for a repo a project recorded can also mean it is elsewhere.
+    const missing = results.filter((r) => r.missing).length;
+    if (missing) log(`[account-cleanup] github repos: ${missing} recorded repo(s) not found by the build server`);
+    return { total: repoNames.length, failed: bad.length, ...(missing ? { missing } : {}) };
 }
 
 /** Removes the stored screenshot of each project. Removing a missing object is not an error in storage. */
@@ -85,12 +87,14 @@ export async function deleteAppKeys(appIds, proxyAdmin, { log = console.warn } =
     return { total: ids.length, failed: bad.length, deleted };
 }
 
-/** All three, for one account. Returns { failed: ['github'|'screenshots'|'keys', ...] } (empty = everything removed). Never throws. */
-export async function deleteAccountExternalData({ projects, subdomains = [], proxyAdmin, storage, fetchImpl, log = console.warn } = {}) {
+/** All three, for one account. `repos` are the repo names shown to be these projects' own (default: all that follow from their
+ *  ids). Returns { failed: ['github'|'screenshots'|'keys', ...] } (empty = everything removed). Never throws. */
+export async function deleteAccountExternalData({ projects, repos: repoNames = repoNamesFor(projects), subdomains = [], proxyAdmin, storage, fetchImpl, log = console.warn } = {}) {
     const failed = [];
     const ids = (projects || []).map((p) => p?.id).filter(Boolean);
     try {
-        const repos = await deleteProjectRepos(repoNamesFor(projects), { fetchImpl, log });
+        const recorded = (projects || []).map((p) => p?.github_repo).filter(Boolean);
+        const repos = await deleteProjectRepos(repoNames, { recorded, fetchImpl, log });
         if (repos.failed) failed.push('github');
     } catch { failed.push('github'); }
     try {

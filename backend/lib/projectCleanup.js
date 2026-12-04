@@ -1,0 +1,33 @@
+// What a single deleted project leaves outside the main database: its sites, the private repo the build server made for it and its
+// preview screenshot. Runs AFTER the rows are gone and never throws, so a failure here never undoes or blocks the delete; each one
+// is returned in `failed` so the caller can record it. What may be touched is decided by lib/deletionTargets.js.
+import { resolveDeletionTargets } from './deletionTargets.js';
+import { removeSites, disableSiteApps } from './siteRemoval.js';
+import { deleteProjectRepos, deleteThumbnails } from './accountCleanup.js';
+
+/** Resolves { failed: ['ownership'|'proxy'|'sites'|'github'|'screenshots', ...], kept: [{ kind, why, name }] }. */
+export async function cleanUpDeletedProject({ project, deployments = [], db, storage, proxyAdmin, fetchImpl, log = console.warn } = {}) {
+    const failed = new Set(); let kept = [];
+    const step = async (name, fn) => { try { await fn(); } catch { failed.add(name); } };
+    let targets = { sites: [], repos: [] };
+    await step('ownership', async () => {
+        targets = await resolveDeletionTargets({ db, projects: [project], deployments, log });
+        kept = targets.kept;
+        if (targets.unchecked.length) failed.add('ownership');
+    });
+    await Promise.all([
+        step('sites', async () => {
+            const apps = await disableSiteApps(proxyAdmin, targets.sites, { log });
+            if (apps.failed.length && proxyAdmin?.configured) failed.add('proxy');
+            if ((await removeSites(targets.sites, { log })).failed.length) failed.add('sites');
+        }),
+        step('github', async () => {
+            const out = await deleteProjectRepos(targets.repos, { recorded: [project.github_repo].filter(Boolean), fetchImpl, log, timeoutMs: 10000 });
+            if (out.failed) failed.add('github');
+        }),
+        step('screenshots', async () => {
+            if ((await deleteThumbnails([project.id], storage, { log })).failed) failed.add('screenshots');
+        }),
+    ]);
+    return { failed: [...failed], kept };
+}

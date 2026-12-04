@@ -2,7 +2,7 @@ import { clientIp } from '../lib/clientIp.js';
 import { deployServerHeaders } from '../lib/deployServerAuth.js';
 import { apkHostFor } from '../lib/apkHost.js';
 import express from 'express';
-import { supabase } from '../config/database.js';
+import { supabase, supabaseAdmin } from '../config/database.js';
 import {
     WORKER_URL,
     WORKER_SECRET,
@@ -38,7 +38,7 @@ import { resolveGenerateIdentity, generateAuthMode, isInternalRequest } from '..
 import { costGuard, sendRefusal, isEstablished } from '../lib/costGuard.js';
 import { lookupUser, verifiedUserId } from '../lib/verifiedUser.js';
 import { decisionSink } from '../lib/costDecisions.js';
-import { removeSites, disableSiteApps, projectSiteSubdomains } from '../lib/siteRemoval.js';
+import { cleanUpDeletedProject } from '../lib/projectCleanup.js';
 import { looksLikePastedCode } from '../lib/promptGuard.js';
 import { deriveTitle } from '../lib/projectTitle.js';
 import { publicCreatorName, withPublicCreator } from '../lib/creatorHandle.js';
@@ -2968,7 +2968,7 @@ router.delete('/:id', async (req, res) => {
         // Verify ownership
         const { data: project, error: projectError } = await supabase
             .from('projects')
-            .select('id, creator_id, github_repo, preview_url')
+            .select('id, creator_id, github_repo, preview_url, published_url')
             .eq('id', id)
             .single();
 
@@ -2980,9 +2980,10 @@ router.delete('/:id', async (req, res) => {
             return res.status(403).json({ error: 'Only the project creator can delete this project' });
         }
 
-        // The sites to take off the deploy server, read now because the rows that name them are deleted next.
-        const { data: siteRows } = await supabase.from('deployments').select('subdomain').eq('project_id', id);
-        const sites = projectSiteSubdomains({ deployments: siteRows, previewUrl: project.preview_url });
+        // The sites to take off the deploy server, read now because the rows that name them are deleted next. Without them a
+        // published site could never be found again, so a failed read stops here with nothing deleted.
+        const { data: siteRows, error: siteReadError } = await supabase.from('deployments').select('subdomain').eq('project_id', id);
+        if (siteReadError) throw siteReadError;
 
         // Remove the project's deployments first: they reference the project, so leaving the row (even marked deleted) made
         // deleting any published project fail with a foreign key error.
@@ -3000,21 +3001,17 @@ router.delete('/:id', async (req, res) => {
 
         if (deleteError) throw deleteError;
 
-        // The published site and the preview must not outlive the project. Only after the rows are gone, so a failed delete leaves
-        // the site up; a deploy-server failure is logged and reported but never blocks the delete.
-        await disableSiteApps(req.app.locals.proxyAdmin, sites);
-        await removeSites(sites);
-
-        // If project had a GitHub repo, notify worker to clean up (fire-and-forget)
-        if (project.github_repo) {
-            fetch(`${WORKER_URL}/delete-repo`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'x-worker-secret': WORKER_SECRET
-                },
-                body: JSON.stringify({ repoName: project.github_repo })
-            }).catch(err => console.warn('[delete] Repo cleanup failed:', err.message));
+        // The sites, the private repo and the preview screenshot must not outlive the project. Only after the rows are gone, so a
+        // failed delete leaves them in place; a failure here is recorded and reported but never blocks the delete.
+        const cleanup = await cleanUpDeletedProject({
+            project, deployments: siteRows, db: supabase,
+            storage: req.app.locals.storage || (supabaseAdmin || supabase).storage,
+            proxyAdmin: req.app.locals.proxyAdmin,
+        });
+        const leftBehind = cleanup.failed.length || cleanup.kept.length;
+        if (leftBehind) {
+            console.warn(`[delete] Project ${id}: cleanup incomplete, failed=${cleanup.failed.join(',') || 'none'} kept=${cleanup.kept.map((k) => `${k.kind}:${k.why}`).join(',') || 'none'}`);
+            reportFailure('delete:cleanup', new Error('a deleted project left something outside the database'), { failed: cleanup.failed.join(',') || 'none', kept: String(cleanup.kept.length) });
         }
 
         // Refresh cache
@@ -3023,7 +3020,7 @@ router.delete('/:id', async (req, res) => {
         console.log(`[delete] Project ${id} deleted by user ${userId}`);
         appEvents.emit('project_deleted', { userId, props: { source: sourceFromRequest(req) } });
 
-        res.json({ success: true });
+        res.json({ success: true, ...(leftBehind ? { cleanup: { failed: cleanup.failed, kept: cleanup.kept.length } } : {}) });
 
     } catch (error) {
         console.error('[delete] Error:', error.message);

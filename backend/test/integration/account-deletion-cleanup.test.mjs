@@ -9,11 +9,15 @@ const { supabase } = await import('../../config/database.js');
 // Account deletion removes the private GitHub repos, the preview screenshots and the stored app keys, in a safe order:
 // outside data first (a failure stops the request with the rows intact), database rows next, the login LAST. All external calls are mocks.
 const USER = 'user-1'; const P1 = '0123abcd-0123-4abc-8def-0123456789ab'; const P2 = '9999abcd-0123-4abc-8def-0123456789ab';
-const order = []; let projectsSelectError = null;
+const order = []; let projectsSelectError = null; let deploymentsSelectError = null; let ownershipError = null; let sharedRepo = null;
 stubSupabase(supabase, (q) => {
     if (q.op === 'delete') order.push(`db:${q.table}`);
+    const lookup = q.filters.some((f) => f[0] === 'or' || (f[0] === 'in' && f[1] !== 'project_id'));   // lib/deletionTargets.js
+    if (q.op === 'select' && lookup && ownershipError) return { data: null, error: ownershipError };
+    if (sharedRepo && q.filters.some((f) => f[0] === 'in' && f[1] === 'github_repo')) return { data: [{ id: 'somebody-else', github_repo: sharedRepo }], error: null };
+    if (q.table === 'deployments' && q.op === 'select' && !lookup && deploymentsSelectError) return { data: null, error: deploymentsSelectError };
     if (q.table === 'projects' && q.op === 'select') return projectsSelectError ? { data: null, error: projectsSelectError } : { data: [{ id: P1, preview_url: null, github_repo: `app-${P1}` }, { id: P2, preview_url: null, github_repo: null }], error: null };
-    if (q.table === 'deployments' && q.op === 'select') return { data: [{ subdomain: 'my-app' }], error: null };
+    if (q.table === 'deployments' && q.op === 'select') return { data: [{ project_id: P1, subdomain: 'my-app' }], error: null };
     return { data: null, error: null };
 });
 // the real login deletion is a mock too
@@ -55,7 +59,7 @@ before(async () => {
     srv = await listen(app);
 });
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
-const reset = () => { order.length = 0; worker.length = 0; removed.length = 0; keyDeletes.length = 0; logs.length = 0; workerStatus = 200; workerThrows = false; storageError = null; proxyDown = false; projectsSelectError = null; authDeletes.length = 0; };
+const reset = () => { order.length = 0; worker.length = 0; removed.length = 0; keyDeletes.length = 0; logs.length = 0; workerStatus = 200; workerThrows = false; storageError = null; proxyDown = false; projectsSelectError = null; deploymentsSelectError = null; ownershipError = null; sharedRepo = null; authDeletes.length = 0; };
 const del = async () => { const log = console.log; const warn = console.warn; console.log = console.warn = () => {}; try { return await realFetch(`${srv.base}/api/auth/account`, { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: '{}' }); } finally { console.log = log; console.warn = warn; } };
 
 test('happy path (a repo the worker reports as already gone is a 200 too): repos, screenshots and keys are removed for every project, before any row, and all calls are the mocked ones', async () => {
@@ -109,4 +113,23 @@ test('the login is deleted LAST, after the external data and every database row;
     assert.ok(order.lastIndexOf('github:delete') < order.indexOf('db:projects'));
     reset(); workerStatus = 502; r = await del(); await r.text();
     assert.equal(r.status, 500); assert.deepEqual(authDeletes, []);
+});
+
+test('a failed read of the deployment rows stops the request with everything intact', async () => {
+    reset(); deploymentsSelectError = { message: 'down' };
+    const r = await del(); const body = await r.json();
+    assert.equal(r.status, 500); assert.deepEqual(body.failed, ['deployments']); assert.deepEqual(order, []);
+});
+
+test('when ownership cannot be checked nothing is removed anywhere and the account is kept for a retry', async () => {
+    reset(); ownershipError = { code: '57014' };
+    const r = await del(); const body = await r.json();
+    assert.equal(r.status, 500); assert.deepEqual(body.failed, ['ownership']); assert.deepEqual(order, []); assert.deepEqual(authDeletes, []);
+});
+
+test('must NOT delete: a repo another person\'s project also records; the account is deleted and the answer says something was kept', async () => {
+    reset(); sharedRepo = `app-${P1}`;
+    const r = await del(); const body = await r.json();
+    assert.equal(r.status, 200); assert.deepEqual(body.cleanup, { failed: [], kept: 1 });
+    assert.deepEqual(worker.map((w) => w.path), [`/repo/app-${P2}`]);
 });
