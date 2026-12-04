@@ -21,6 +21,9 @@ export const NOTES_RULES = `- AFTER THE LAST FILE add one <notes> block (the one
   "unchecked": what has NOT been checked. Nobody has tried this app by hand, including you: after your reply an automatic run only loads it and presses its controls looking for errors. Begin by saying it has not been tried, then name the one or two things the person should try themselves. Never write that anything was tested, tried, verified or confirmed to work.
   "next": one sensible next step the person can ask you for, that can be built under these rules.`;
 
+/** Added after NOTES_RULES for a change to an app that already exists. */
+export const NOTES_EDIT_RULE = `  This is a change to an app the person already has: "changed" names only what you changed this time (and, for a problem report, what was wrong). Do not describe the whole app and never say you built it.`;
+
 export const NOTES_AGAIN = ' After the files, add the <notes> block again. Describe the project against what the person had before this request (nothing, for a new app): they never saw your earlier draft, so do not mention these checks or what you repaired because of them.';
 
 const NOTE_KEYS = ['changed', 'unchecked', 'next'];
@@ -78,7 +81,7 @@ export function parseReply(text) {
 export const DIAGNOSE_RULES = `- WHEN THE PERSON REPORTS A PROBLEM ("fix it", "it doesn't work", something broken, missing or wrong), diagnose before you change anything: follow each control and screen in the current files to the code that handles it, compare the names values are saved and read under, and find the actual cause. Fix causes only: no redesign, no new features, no change you cannot tie to a defect or to what the person described. If you are asked for notes, "changed" says what was wrong and what you changed to fix it; if you found no defect, say that plainly and never present a cosmetic change as a fix.`;
 
 /** With a client that can show a reply: a vague complaint with no findable cause gets a question back, not an invented fix. */
-export const DIAGNOSE_ASK_RULE = `  If the report does not say what happens and you find no cause in the code, change nothing: reply with only a <reply> block (as described above) saying what you looked at and asking what they pressed and what they saw.`;
+export const DIAGNOSE_ASK_RULE = `  If the report does not say what happens ("fix it", "it doesn't work"), change files only for a defect you can point to in the code that a person using the app would actually run into; a precaution, a rare edge case or a polish is not that. Without such a defect, change nothing: reply with only a <reply> block (as described above) saying that you read the code and found no clear fault, and asking what they pressed and what they saw.`;
 
 /** What an automatic run of the app as it is found, as leads for the change. */
 export const diagnosisLeads = (problems) => (problems?.length

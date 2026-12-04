@@ -1,5 +1,10 @@
 # Deployed releases (Play)
 
+## Diagnose a problem report first; the reviewed plan reaches the builder, 2026-12-03 (PR #238, main 2c92a96)
+- Build server: applied to the server's own copy of the worker (same failures as before on a copy apart from the new tests, which pass). New switch `DIAGNOSE_EDITS_ENABLED=true`; `/health` reports `diagnoseEdits`. Rollback: delete the line in the worker `.env` and restart, or the rollback script kept on the server.
+- `vibecoder-api` v98 -> v99, image deployment-01M8ZYFJ8MJTGQCCXJ89WQ1V6M, from a clean detached worktree of origin/main 2c92a96. New secret `PLAN_TO_BUILDER_ENABLED=true`: the outline shown before Build goes to the builder (works for installed apps), and the planning instruction forbids features that cannot be built. Backend tests 1161/1161. Rollback: set the secret to `false`.
+- Verified live from a throwaway account: "This doesn't work, fix it" on a made-up broken timer fixed the one wrong line, with and without the new capabilities; "how do I share this with my friends?" was answered in words and not counted; a planned build reached the builder with its outline.
+
 ## Greetings and questions are answered instead of built, 2026-12-03 (PR #237, main aa20e37)
 - Build server: reply support applied to the server's own copy of the worker (same failures as before on a copy apart from the new test, which passes). `/health` reports `answerSupported`. Rollback: the rollback script kept on the server.
 - `vibecoder-api` v97 -> v98, image deployment-01M8ZXRM8ACT691G631QCN2TJ5, from a clean detached worktree of origin/main aa20e37. New secret `ANSWERS_ENABLED=true`. Only clients that send the capability `answer` are answered: today the Telegram bot. Backend tests 1160/1160. Rollback: set the secret to `false`.

@@ -1,7 +1,7 @@
 // After a build or change: what changed, what was not checked, a next step.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { NOTES_RULES, parseNotes } from '../../lib/collab.js';
+import { NOTES_EDIT_RULE, NOTES_RULES, parseNotes } from '../../lib/collab.js';
 import { buildMessages, generateApp } from '../../lib/generate.js';
 import { APP, FILE, worker } from './harness.mjs';
 
@@ -50,4 +50,10 @@ test('worker: notes travel with the callback and the stream result only when ask
         assert.match(text, /"notes":\{"changed"/);
         assert.doesNotMatch(await (await w.generate({ stream: true })).text(), /"notes"/);
     });
+});
+
+test('a change is described as a change, not as the whole app', () => {
+    const a = { rules: 'R', prompt: 'x', notes: true };
+    assert.ok(!buildMessages(a)[1].content.includes(NOTES_EDIT_RULE));
+    assert.ok(buildMessages({ ...a, kind: 'tweak', existing: {} })[1].content.includes(`${NOTES_RULES}\n${NOTES_EDIT_RULE}`));
 });
