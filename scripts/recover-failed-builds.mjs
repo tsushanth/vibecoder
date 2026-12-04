@@ -18,7 +18,7 @@ import { requireSecret } from '../backend/lib/requireSecret.js';
 // ── Config ────────────────────────────────────────────────────────────────────
 const SUPABASE_URL    = process.env.SUPABASE_URL    || 'https://owvvrljdfnhntwedepkl.supabase.co';
 const SUPABASE_KEY    = process.env.SUPABASE_SERVICE_KEY; // must be service role
-const WORKER_URL      = process.env.WORKER_URL      || 'http://178.156.231.255:3456';
+const WORKER_URL      = process.env.WORKER_URL      || 'https://vb-build.kreativekoala.llc';
 const WORKER_SECRET   = requireSecret('WORKER_SECRET');
 
 // Local machine workers (connected via reverse SSH tunnel from VM)
