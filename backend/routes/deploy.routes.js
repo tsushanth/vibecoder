@@ -1,5 +1,6 @@
 import { deployServerHeaders } from '../lib/deployServerAuth.js';
 import { isReservedSubdomain } from '../services/reservedSubdomains.js';
+import { checkAppName } from '../lib/appName.js';
 import { ownPreviewName, ownPreviewTarget } from '../lib/ownPreview.js';
 import express from 'express';
 import crypto from 'crypto';
@@ -22,6 +23,8 @@ const DEPLOY_SERVER_URL = process.env.DEPLOY_SERVER_URL || 'http://localhost:400
 const INTERNAL_SECRET = requireSecret('INTERNAL_SECRET');
 
 const router = express.Router();
+
+const NAME_TAKEN = 'This subdomain is already taken by another project. If it\'s yours, remove it first from that project, then try again.';
 
 // Preview deploy - creates a temporary deployment for iOS preview (no DB record)
 router.post('/preview', async (req, res) => {
@@ -82,14 +85,15 @@ router.post('/:projectId/deploy', async (req, res) => {
         if (!isPreview && isReservedSubdomain(subdomain)) return res.status(400).json({ error: 'That name is reserved. Please choose another subdomain.' });
 
         // Check subdomain availability
-        const { data: existing } = await supabase
+        const { data: existing, error: existingError } = await supabase
             .from('deployments')
             .select('id')
             .eq('subdomain', subdomain)
             .neq('project_id', projectId)
             .single();
 
-        if (existing) return res.status(409).json({ error: 'This subdomain is already taken by another project. If it\'s yours, remove it first from that project, then try again.' });
+        if (existing) return res.status(409).json({ error: NAME_TAKEN });
+        if (existingError && existingError.code !== 'PGRST116') return res.status(503).json({ error: 'Deployment failed. Please try again.' });
 
         // Get project
         const { data: project, error: projectError } = await supabase
@@ -101,13 +105,22 @@ router.post('/:projectId/deploy', async (req, res) => {
         if (projectError || !project) return res.status(404).json({ error: 'Project not found' });
         if (project.creator_id !== userId) return res.status(403).json({ error: 'Not authorized' });
 
-        // Confirming a destructive schema change (dropping tables or columns) needs more than the body's userId: the caller's verified
-        // Supabase token must belong to the project's owner. Refused before anything is deployed.
-        let allowDestructive = false;
-        if (req.body.allowDestructiveSchema === true) {
+        // Confirming a schema change that needs it (dropping tables or columns, or letting more people read a table) needs more than
+        // the body's userId: the caller's verified Supabase token must belong to the project's owner. Refused before anything is deployed.
+        const allowDestructive = req.body.allowDestructiveSchema === true;
+        const allowWiderAccess = req.body.allowWiderAccessSchema === true;
+        if (allowDestructive || allowWiderAccess) {
             const verified = await (req.app.locals.verifyUser || verifiedUserId)(req);
             if (!verified || verified !== project.creator_id) return res.status(403).json({ error: 'destructive_confirmation_requires_owner' });
-            allowDestructive = true;
+        }
+
+        // A name this project does not hold yet must be unused. Checked before anything is deployed.
+        let holdsName = false;
+        if (!isPreview) {
+            const name = await checkAppName({ db: supabase, proxyAdmin: req.app.locals.proxyAdmin, projectId, subdomain, publishedUrl: project.published_url });
+            if (name.status === 'taken') return res.status(409).json({ error: NAME_TAKEN });
+            if (name.status === 'unavailable') return res.status(503).json({ error: 'Deployment failed. Please try again.' });
+            holdsName = name.holds;
         }
 
         // Always fetch latest bundle from git if repo exists, fallback to DB bundle
@@ -193,13 +206,16 @@ router.post('/:projectId/deploy', async (req, res) => {
         }
 
         // Make the app known to the platform proxy (vibe.api / vibe.ai). Best effort: never fails the deploy.
-        // A vibe.schema.json in the bundle is applied to the app's database; destructive changes only when the creator confirmed.
+        // A vibe.schema.json in the bundle is applied to the app's database; destructive and wider-access changes only when the creator confirmed.
+        // Not for a new name whose record could not be saved: registered without a record it would be refused on the retry.
         const result = {};
-        await registerDeployedApp(req.app.locals.proxyAdmin, subdomain, undefined, { projectId, bundle, allowDestructive, result });
-        // The plan sets the size of the app's usage caps (Free defaults, Pro and Team larger). Never fails the deploy.
-        try { await applyTierLimits(req.app.locals.proxyAdmin, subdomain, (await getSubscriptionStatus(userId)).tier); } catch { /* the periodic sweep corrects it */ }
-        // vibe.verify: record that this app uses it and unlock it for a verified creator. No-op unless VIBE_VERIFY_ENABLED is "true". Never fails the deploy.
-        try { await syncVerifyForDeploy({ supabase, proxyAdmin: req.app.locals.proxyAdmin, userId, subdomain, bundle }); } catch { /* the periodic sweep corrects the unlock */ }
+        if (!upsertError || holdsName) {
+            await registerDeployedApp(req.app.locals.proxyAdmin, subdomain, undefined, { projectId, bundle, allowDestructive, allowWiderAccess, result });
+            // The plan sets the size of the app's usage caps (Free defaults, Pro and Team larger). Never fails the deploy.
+            try { await applyTierLimits(req.app.locals.proxyAdmin, subdomain, (await getSubscriptionStatus(userId)).tier); } catch { /* the periodic sweep corrects it */ }
+            // vibe.verify: record that this app uses it and unlock it for a verified creator. No-op unless VIBE_VERIFY_ENABLED is "true". Never fails the deploy.
+            try { await syncVerifyForDeploy({ supabase, proxyAdmin: req.app.locals.proxyAdmin, userId, subdomain, bundle }); } catch { /* the periodic sweep corrects the unlock */ }
+        }
 
         appEvents.emit('publish', { userId, props: { source: sourceFromRequest(req), via: req.body?.via } }); // via: next_step | reminder | manual (the app says where the tap was)
         res.json({ success: true, url, ...(result.schemaStatus ? { schemaStatus: result.schemaStatus } : {}), ...(result.jobsStatus ? { jobsStatus: result.jobsStatus } : {}), ...(result.schemaStatus === 'needs_confirmation' ? { destructive: result.destructive || [] } : {}) });

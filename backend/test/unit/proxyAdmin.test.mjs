@@ -125,6 +125,19 @@ test('planSchema POSTs the spec to /schema/plan and resolves the plan', async ()
     assert.deepEqual(calls[0].body, { spec: { version: 1, tables: {} } });
 });
 
+test('setSchema sends allowWiderAccess only when it is literally true', async () => {
+    for (const [opts, want] of [[undefined, { spec: {}, allowDestructive: false }], [{ allowWiderAccess: 'true' }, { spec: {}, allowDestructive: false }], [{ allowWiderAccess: true }, { spec: {}, allowDestructive: false, allowWiderAccess: true }]]) {
+        const { admin, calls } = rig(res(200, { version: 1, applied: 0 }));
+        await admin.setSchema('my-app', {}, opts);
+        assert.deepEqual(JSON.parse(calls[0].init.body), want);
+    }
+});
+
+test('a 409 wider-access answer keeps the table name on the error', async () => {
+    const { admin } = rig(res(409, { error: 'destructive_change_needs_confirmation', destructive: [{ kind: 'widen_access', table: 'notes', column: 'x', row: 'SECRET' }, { kind: 'widen_access', table: 'a; drop' }] }));
+    await assert.rejects(() => admin.setSchema('my-app', {}), (e) => JSON.stringify(e.destructive) === JSON.stringify([{ kind: 'widen_access', table: 'notes' }]));
+});
+
 test('a 409 destructive answer keeps only identifier names of the destructive list on the error', async () => {
     const { admin } = rig(res(409, { error: 'destructive_change_needs_confirmation', destructive: [{ kind: 'drop_column', table: 'todos', column: 'n', row: 'SECRET' }, { kind: 'drop_table', table: 'a; drop' }, 'junk'] }));
     await assert.rejects(() => admin.setSchema('my-app', {}), (e) => e.code === 'destructive_change_needs_confirmation' && JSON.stringify(e.destructive) === JSON.stringify([{ kind: 'drop_column', table: 'todos', column: 'n' }]));

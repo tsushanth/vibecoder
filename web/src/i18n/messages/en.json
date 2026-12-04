@@ -215,12 +215,18 @@
       "confirmTypeHint": "To confirm, type DELETE or one of these table names: {names}",
       "confirmPlaceholder": "Type to confirm",
       "confirmButton": "Delete and publish",
+      "needsAccessConfirmation": "This update would let more people read saved data. Nothing was changed in your database until you confirm.",
+      "accessTitle": "Confirm wider access",
+      "accessIntro": "Publishing this update lets more people read what is already saved in your live database:",
+      "accessTypeHint": "To confirm, type one of these table names: {names}",
+      "accessButton": "Allow and publish",
       "cancel": "Cancel",
       "kind": {
         "drop_table": "Table {table} will be deleted with all its rows",
         "drop_column": "Column {column} of table {table} will be deleted with its data",
         "change_type": "Column {column} of table {table} will change type; values that do not fit may be lost",
-        "make_required": "Column {column} of table {table} will become required; rows without a value will be affected"
+        "make_required": "Column {column} of table {table} will become required; rows without a value will be affected",
+        "widen_access": "Rows already saved in table {table} will become readable by more people"
       }
     },
     "jobs": {

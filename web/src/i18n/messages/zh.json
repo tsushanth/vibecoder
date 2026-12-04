@@ -210,12 +210,18 @@
       "confirmTypeHint": "To confirm, type DELETE or one of these table names: {names}",
       "confirmPlaceholder": "Type to confirm",
       "confirmButton": "Delete and publish",
+      "needsAccessConfirmation": "此更新会让更多人能读取已保存的数据。在你确认之前，数据库不会有任何更改。",
+      "accessTitle": "确认扩大访问范围",
+      "accessIntro": "发布此更新后，更多人将能读取你线上数据库中已保存的内容：",
+      "accessTypeHint": "如需确认，请输入以下任一表名：{names}",
+      "accessButton": "允许并发布",
       "cancel": "Cancel",
       "kind": {
         "drop_table": "Table {table} will be deleted with all its rows",
         "drop_column": "Column {column} of table {table} will be deleted with its data",
         "change_type": "Column {column} of table {table} will change type; values that do not fit may be lost",
-        "make_required": "Column {column} of table {table} will become required; rows without a value will be affected"
+        "make_required": "Column {column} of table {table} will become required; rows without a value will be affected",
+        "widen_access": "表 {table} 中已保存的行将可被更多人读取"
       }
     },
     "jobs": {

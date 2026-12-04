@@ -58,6 +58,7 @@ import { NOTES_TTL_MS, clientCan, mayNote, normalizeNotes, createTtlStore, creat
 import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion } from '../lib/askFlow.js';
 import { createTweakGuard } from '../lib/tweakGuard.js';
 import { cleanRuntimeErrors, withRuntimeErrors, withoutRuntimeErrors } from '../lib/runtimeErrors.js';
+import { heldByAnotherProject } from '../lib/appName.js';
 
 const router = express.Router();
 const tweakGuard = createTweakGuard();
@@ -2693,6 +2694,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                     }
                     for (const sub of subdomains) {
                         try {
+                            if (await heldByAnotherProject(supabase, sub, id)) { console.warn(`[tweak] Redeploy skipped for ${id}: the stored address is held by another project`); continue; }
                             const dr = await fetch(`${DEPLOY_SERVER_URL}/deploy`, {
                                 method: 'POST',
                                 headers: deployServerHeaders({ 'Content-Type': 'application/json' }),
@@ -2944,6 +2946,7 @@ router.post('/:id/revert/:sha', async (req, res) => {
             }
             for (const sub of subdomains) {
                 try {
+                    if (await heldByAnotherProject(supabase, sub, id)) { console.warn(`[revert] Redeploy skipped for ${id}: the stored address is held by another project`); continue; }
                     const dr = await fetch(`${DEPLOY_SERVER_URL}/deploy`, {
                         method: 'POST',
                         headers: deployServerHeaders({ 'Content-Type': 'application/json' }),

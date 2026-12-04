@@ -29,7 +29,7 @@ const { default: router } = await import('../../routes/deploy.routes.js');
 
 const realFetch = globalThis.fetch; let deployStatus = 200;
 const calls = []; const limitCalls = []; let behavior = {};
-const fakeProxy = (configured = true) => ({ configured, getLimits: async (a) => { limitCalls.push(['limits-get', a]); return { defaults: { rowCap: 20000, dailyCalls: 5000 }, overrides: behavior.overrides || {} }; }, setLimits: async (a, o) => { limitCalls.push(['limits-set', a, o]); if (behavior.limitsErr) throw behavior.limitsErr; }, ensureApp: async (a) => { calls.push(['ensure', a]); if (behavior.ensure) throw behavior.ensure; }, setEnabled: async (a, e) => { calls.push(['enabled', a, e]); if (behavior.enabled) throw behavior.enabled; }, setManifest: async (a, m) => { calls.push(['manifest', a, m]); }, copySecrets: async (to, from, o) => { calls.push(['copy', to, from, o]); return { copied: 0 }; }, setSchema: async (a, spec, o) => { calls.push(['schema', a, spec, o]); if (behavior.schema) throw behavior.schema; return behavior.schemaOut || { version: 1, applied: 2 }; }, setJobs: async (a, spec) => { calls.push(['jobs', a, spec]); if (behavior.jobs) throw behavior.jobs; return { jobs: 1, warnings: [] }; } });
+const fakeProxy = (configured = true) => ({ configured, getApp: async () => { throw new ProxyAdminError(404, 'unknown_app'); }, getLimits: async (a) => { limitCalls.push(['limits-get', a]); return { defaults: { rowCap: 20000, dailyCalls: 5000 }, overrides: behavior.overrides || {} }; }, setLimits: async (a, o) => { limitCalls.push(['limits-set', a, o]); if (behavior.limitsErr) throw behavior.limitsErr; }, ensureApp: async (a) => { calls.push(['ensure', a]); if (behavior.ensure) throw behavior.ensure; }, setEnabled: async (a, e) => { calls.push(['enabled', a, e]); if (behavior.enabled) throw behavior.enabled; }, setManifest: async (a, m) => { calls.push(['manifest', a, m]); }, copySecrets: async (to, from, o) => { calls.push(['copy', to, from, o]); return { copied: 0 }; }, setSchema: async (a, spec, o) => { calls.push(['schema', a, spec, o]); if (behavior.schema) throw behavior.schema; return behavior.schemaOut || { version: 1, applied: 2 }; }, setJobs: async (a, spec) => { calls.push(['jobs', a, spec]); if (behavior.jobs) throw behavior.jobs; return { jobs: 1, warnings: [] }; } });
 let srv, srvNoProxy;
 before(async () => {
     globalThis.fetch = (url, opts = {}) => { const u = new URL(String(url)); if (u.hostname === '127.0.0.1') return realFetch(url, opts); return Promise.resolve(new Response(deployStatus === 200 ? '{}' : '{"error":"boom"}', { status: deployStatus, headers: { 'content-type': 'application/json' } })); };
@@ -163,6 +163,23 @@ test('a schema that needs confirmation or fails does not fail the deploy but is 
     r = await quiet(() => post(srv, { userId: 'owner-1', subdomain: 'my-app' }, 'proj-schema'));
     assert.equal(r.status, 200); assert.equal((await r.json()).schemaStatus, 'failed');
     assert.deepEqual(calls.at(-1), ['enabled', 'my-app', true]);
+});
+
+test('wider access is confirmed by its own field, only from the verified owner, and is not implied by the destructive one', async () => {
+    reset();
+    await quiet(() => post(srv, { userId: 'owner-1', subdomain: 'my-app', allowDestructiveSchema: true }, 'proj-schema', 'tok-owner'));
+    assert.deepEqual(calls.find((c) => c[0] === 'schema')[3], { allowDestructive: true });
+    reset();
+    await quiet(() => post(srv, { userId: 'owner-1', subdomain: 'my-app', allowWiderAccessSchema: true }, 'proj-schema', 'tok-owner'));
+    assert.deepEqual(calls.find((c) => c[0] === 'schema')[3], { allowDestructive: false, allowWiderAccess: true });
+    reset();
+    await quiet(() => post(srv, { userId: 'owner-1', subdomain: 'my-app', allowWiderAccessSchema: 'true' }, 'proj-schema', 'tok-owner'));
+    assert.deepEqual(calls.find((c) => c[0] === 'schema')[3], { allowDestructive: false });
+    for (const token of [undefined, 'tok-bogus', 'tok-other']) {
+        reset();
+        const r = await quiet(() => post(srv, { userId: 'owner-1', subdomain: 'my-app', allowWiderAccessSchema: true }, 'proj-schema', token));
+        assert.equal(r.status, 403, String(token)); assert.deepEqual(calls, [], String(token));
+    }
 });
 
 test('a bundle without a schema answers exactly as before (no schemaStatus key)', async () => {
