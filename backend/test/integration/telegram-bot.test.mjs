@@ -400,8 +400,8 @@ test('the loopback adapter says it can show a question and sends the answer', as
     const calls = [];
     const b = createLoopbackBuilds({ baseUrl: 'http://x', secret: 's'.repeat(32), fetchImpl: async (url, o = {}) => { calls.push({ url, body: o.body && JSON.parse(o.body) }); return new Response(url.endsWith('/generate') ? 'data: {"type":"queued","projectId":"p9"}\n\n' : '{}', { status: 200 }); } });
     await b.start({ prompt: 'x', userId: 'u', userName: 'n' }); await b.progress('p9'); await b.answer({ projectId: 'p9', userId: 'u', option: 0, round: 1 });
-    assert.deepEqual(calls[0].body.capabilities, ['ask', 'notes']);
-    assert.equal(calls[1].url, 'http://x/api/projects/p9/progress?ask=1&notes=1');
+    assert.deepEqual(calls[0].body.capabilities, ['ask', 'notes', 'answer']);
+    assert.equal(calls[1].url, 'http://x/api/projects/p9/progress?ask=1&notes=1&answer=1');
     assert.equal(calls[2].url, 'http://x/api/projects/p9/answer');
     assert.deepEqual(calls[2].body, { userId: 'u', option: 0, round: 1, source: 'telegram', capabilities: ['ask', 'notes'] });
 });
@@ -413,4 +413,15 @@ test('a finished build says what it did, what was not checked and what next, in 
     const text = t.api.sent().map((m) => m.text).find((x) => /Not tried yet/.test(x));
     assert.ok(text.includes('A &lt;booking&gt; form.')); assert.match(text, /Send me your number\./);
     assert.ok(text.indexOf(PREVIEW) < text.indexOf('Not tried yet'));
+});
+
+test('a question is answered in words: no app, and nothing counted against the chat\'s builds', async () => {
+    const t = setup({ script: [{ status: 'reply', reply: 'I make <web> apps. What shall I build?' }], config: { chatBuildsPerHour: 1, anonBuildsPerDay: 1 } });
+    const answered = () => t.events.names().filter((n) => n === 'answer_shown').length;
+    for (const n of [1, 2, 3]) {
+        await t.bot.handleUpdate(msg('what can you make for my shop?'));
+        for (let i = 0; i < 100 && answered() < n; i++) await settle();
+        assert.equal(answered(), n); assert.equal(t.started.length, n, 'a reply never uses up the chat\'s builds');
+    }
+    assert.match(JSON.stringify(t.api), /I make &lt;web&gt; apps/);
 });

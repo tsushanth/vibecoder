@@ -458,6 +458,16 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
                 await deliver(chat, slot, user, prog.notes);
                 return;
             }
+            if (prog.status === 'reply' && prog.reply) {
+                finish();
+                // Nothing was built, so nothing is counted against this chat's builds.
+                hourly.release(chatId);
+                if (!user?.linked) { anonDaily.release(chatId); anonGlobal.release('all'); }
+                const words = escapeHtml(truncate(cleanText(prog.reply), 1200));
+                if (slot.messageId) await edit(chatId, slot.messageId, words); else await send(chatId, words);
+                ev('answer_shown', chat, { userId: user?.userId, projectId: slot.projectId, props: { duration_ms: now() - slot.startedAt } });
+                return;
+            }
             if (prog.status === 'question' && prog.question?.options?.length) {
                 finish();
                 await showQuestion(chat, slot, user, prog.question);

@@ -52,3 +52,24 @@ export function parseNotes(text) {
     const notes = Object.fromEntries(NOTE_KEYS.map((k) => [k, cleanText(raw?.[k], NOTE_MAX)]).filter(([, v]) => v));
     return Object.keys(notes).length ? notes : null;
 }
+
+/** Added when the API says the client can show a reply that is not an app (body.answer === true). */
+export const ANSWER_RULES = `- ANSWER OR BUILD. Decide this before anything else, including any rule above about asking or building. When the message does not ask for something to be made or changed (a greeting, thanks, a question about what you can do, how something works or publishing, or a request for advice), build nothing: reply with ONLY this block, with no files and no other text:
+<reply>
+{"text":"..."}
+</reply>
+  A request to make or change something is NOT this case, however short it is or even when it is phrased as a question ("snake game", "can you make me a todo app?"): build it. When in doubt, build.
+  "text": the answer in the language of the person's message, 2 to 6 short sentences in plain words, as valid JSON. Answer what was asked and end by inviting them to say what to build or change. You have not built, changed, checked or looked anything up: never say you did, and you cannot browse the web. About VibeBuild use only these facts, and say you are not sure about anything else:
+  - It makes web apps from a description, usually in about a minute, with a preview. Changes are made by describing them, and earlier versions can be restored.
+  - A finished app can be published to its own web link. The Android app can also export an APK file to install on Android. It does not make iPhone apps, does not make the app bundle Google Play asks for, and does not submit anything to an app store.
+  - It is free at the moment, within daily fair-use limits.
+  - An app runs in a browser while it is open. It can offer sign-in by an e-mailed link and saved data where needed, and card payments only through the maker's own Stripe account. It cannot control the phone or other devices or keep working while closed.`;
+
+export const REPLY_MAX = 1200;
+
+/** The text of a <reply> block written without any app file, or null. */
+export function parseReply(text) {
+    if (/<file\s+path="/i.test(String(text || ''))) return null;
+    const raw = jsonBlock(text, 'reply');
+    return cleanText(raw?.text, REPLY_MAX) || null;
+}
