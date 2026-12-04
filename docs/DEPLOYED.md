@@ -1,5 +1,13 @@
 # Deployed releases (Play)
 
+## Ask, then build: turned on 2026-12-03 (build server worker patched, API v94)
+- Build server: the worker part of #205 was applied to the server's own copy of the worker, which is older than main and was not replaced. `lib/ask.js` equals main. `lib/generate.js` differs from main only by #201, which is not included. `server.js` was adapted to the server's code (a question is posted back with a plain request; the existing `finally` block frees the build slot). md5 after the change: `server.js` 2ff7ea4e1dfce80c91de517541a3c49c, `lib/generate.js` f9b85a58580ee53b2e59280b771d1890, `lib/ask.js` a226e736f9cc4a0417e0df405aa4cfea. A rollback script is kept on the server; it was run once (previous files and health confirmed) before the change was applied again.
+- Tests on a copy of the server's code: `ask.test.mjs` 9 of 10 (the tenth needs #201); the worker suite without the APK tests has the same 23 failures before and after (tests for features that copy does not have). One server scan test failed once in the full run and passed on three reruns.
+- API: `ASK_THEN_BUILD_ENABLED=true` on `vibecoder-api`, v93 -> v94, same image deployment-01M8ZGRM39SYV9GVAHVRHZFTSW. Only clients that say they can show a question are asked (Telegram, Android 2.7.7 and later). Rollback: `flyctl secrets set ASK_THEN_BUILD_ENABLED=false -a vibecoder-api`. Never below release v90.
+- Verified live with 12 builds from a throwaway account, all projects and the account deleted afterwards: 5 requests that cannot be built as stated were all asked, in the request's language, and none of their 15 options promised something the builder cannot do (judged by reading); 6 clear requests were all built without a question; 1 chosen option was built, and picking and listing a video file in it worked in desktop Chrome.
+- Seen, not changed: one clear request (a hair salon site) built a booking form that keeps bookings only on the visitor's device but tells the visitor the request was received.
+- NOT verified: Telegram, a device or emulator, push delivery, the unanswered-question sweep against real data, file picking in the app's preview or an exported APK for the built video app.
+
 ## Android preview viewport fix, 2026-12-03: merged, not released
 - Both preview web views now set match-parent layout params, so `vh` and percentage heights are no longer zero. Ships with the next Android release; no version change and no Play upload. This closes the `vh` line seen under 2.7.9 (85).
 - Emulator (Android 14, WebView 113, debug build): new device tests 4 of 4 pass; unit tests and lint pass. Not tested on a physical device or a release build.
