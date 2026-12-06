@@ -1,5 +1,12 @@
 # Deployed releases (Play)
 
+## Android 2.7.12 (88) 2026-12-06: built, NOT uploaded to Play
+- Source: origin/main `274b3f7` (#277 the 20 added languages, #278 version bump). 2.7.11 (87) was built but never uploaded, so this build takes the next versionCode instead of reusing it; 88 carries everything 87 has plus the languages. AAB sha256 `db98efca26f2387b7bee8a84f9d85f6f51a44e9f9faeec7dc6cc8fe83fb1e9ea`, built from exactly that commit in a clean detached worktree with `:app:testDebugUnitTest :app:bundleRelease`, upload-key signature (same certificate as the other apps' builds), `jarsigner -verify` ok, no minify, manifest 2.7.12 (88), the manifest was not changed since 87 (same permissions, no READ_MEDIA), bundle config reads back as language splitting off. `android/` tree `cf207f71525e7a130d9afa4b09ec6d8439907b44` equals origin/main at that commit.
+- Contents compared with 2.7.11 (87): 20 more UI languages (he, da, nb, bg, hr, sk, sl, sr (Cyrillic), lt, lv, ca, bn, ta, te, mr, gu, kn, ml, fa, sw), machine translated and without native-speaker review; listed in `locales_config.xml` and offered in the account language picker. Template text and idea suggestions stay English for these languages.
+- Checks: `testDebugUnitTest` 353 tests, 0 failures. Not run: lint, instrumented tests, any device.
+- Not uploaded: 84, 85 and 86 are still queued and the internal track has no free place (internal holds 84 completed, 85 staged, 86 draft). Play read 2026-12-06 13:10 PT: production 2.7.6 (82) inProgress 50% + 2.7.5 (81) completed; alpha and beta 81. Nothing was changed on Play. No queue entry in release-approvals yet: its rules need the build on the internal track. Release tag `play/2.7.12-88` is not created.
+- Not verified: a device run, the quality of the translations, the download-size effect of shipping every language.
+
 ## Android 2.7.11 (87) 2026-12-04: built, NOT uploaded to Play
 - Source: origin/main `875ad55` (#275). AAB sha256 `2d83b4921b67c2b5f9df73afccc4cffdd4aa1baabb2f053c61abba8d4800cb72`, built from exactly that commit, upload-key signature (same certificate as 86), `jarsigner -verify` ok, no minify, same permissions as 86.
 - Contents compared with 2.7.10 (86): #256 (a change that was running when the app closed is followed up on return), #268 (errors the previewed app throws, with "Fix this"), #275 (the unused plain-HTTP exception is gone from the network security config; stream events that arrive in a burst are no longer dropped).
