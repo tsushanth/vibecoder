@@ -24,6 +24,8 @@ import { planSaveAfterBuild } from '@/lib/buildSave';
 import type { SaveProjectResponse, VersionsResponse, RevertResponse } from '@/types/api';
 import { ALL_FREE, effectiveTier } from '@/lib/pricing';
 import { takePendingPrompt } from '@/lib/pendingPrompt';
+import { takePendingScreenshot } from '@/lib/pendingScreenshot';
+import { buildPrompt } from '@/lib/screenshotImage';
 import { shouldAskForPlan } from '@/lib/planPolicy';
 import { browserRequestLocale } from '@/lib/analytics';
 import { COLLAB_CAPABILITIES, changedApp, readNotes, readReply, versionAfter, type BuildNotes } from '@/lib/collaborator';
@@ -147,6 +149,21 @@ export default function NewProjectPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
+  // A picture added on /from-screenshot (before or after sign-up): the build starts from it as the reference picture, through the
+  // same startFlow and the same /api/projects/generate request as a picture attached in the composer. The person already pressed
+  // the build button there, after reading the consent text, so there is no second press and no plan step.
+  const screenshotStartRef = useRef(false);
+  useEffect(() => {
+    if (!user || screenshotStartRef.current || landingStartRef.current) return;
+    screenshotStartRef.current = true;
+    void takePendingScreenshot().then((pending) => {
+      if (!pending || landingStartRef.current) return;
+      landingStartRef.current = true;
+      startFlow(buildPrompt(pending.note), pending.image, { auto: true, entry: 'screenshot' });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
   // Leaving the page stops a running build stream.
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -185,7 +202,7 @@ export default function NewProjectPage() {
   }
 
   const beginBuild = useCallback(
-    async (prompt: string, referenceImage?: string, opts?: { auto?: boolean }) => {
+    async (prompt: string, referenceImage?: string, opts?: { auto?: boolean; entry?: 'screenshot' }) => {
       if (!user) return;
       const run = ++runRef.current;
 
@@ -233,7 +250,7 @@ export default function NewProjectPage() {
             // Optional language fields (browser language, site language); an older backend ignores them.
             ...browserRequestLocale(),
             // Funnel marker for the server log: set when the build started without the person pressing Build (landing prompt).
-            ...(opts?.auto ? { autoStart: true, entry: 'landing_prompt' } : {}),
+            ...(opts?.auto ? { autoStart: true, entry: opts.entry ?? 'landing_prompt' } : {}),
             // The backend defaults to an async queued+poll flow (the mobile app's model); this client only understands the
             // held-open SSE stream, which the backend still proxies when asked. Without this, generate silently returns to
             // idle after a single "queued" event with no progress and no error.
@@ -369,7 +386,7 @@ export default function NewProjectPage() {
   }
 
   /** `auto`: the prompt came from the landing page, so build straight away. Otherwise a short prompt without an image also skips the plan step. */
-  async function startFlow(prompt: string, referenceImage: string | undefined, { auto }: { auto: boolean }) {
+  async function startFlow(prompt: string, referenceImage: string | undefined, { auto, entry }: { auto: boolean; entry?: 'screenshot' }) {
     if (!user) return;
     const run = ++runRef.current;
     useProjectStore.getState().reset();
@@ -384,7 +401,7 @@ export default function NewProjectPage() {
     setPreviewOpen(false);
 
     if (auto || !shouldAskForPlan(prompt, !!referenceImage)) {
-      void beginBuild(prompt, referenceImage, { auto });
+      void beginBuild(prompt, referenceImage, { auto, entry });
       return;
     }
     setStage('planning');

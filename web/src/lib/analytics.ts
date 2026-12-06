@@ -23,7 +23,7 @@ export const ANALYTICS_DOMAIN = 'vibebuild.cc';
 /** The pageview-props + exclusions variant of the tag: page views carry the `event-*` attributes as props; `data-include` limits the pages. */
 export const GAUGEMINT_SCRIPT_URL = 'https://guagemint.com/js/script.pageview-props.exclusions.js';
 /** The public pages that are counted (Gaugemint pattern syntax: `*` is one path segment). Everything else, signed-in routes included, is not. */
-export const COUNTED_PATHS = ['/', '/about', '/faq', '/blog', '/blog/*', '/browse', '/terms', '/privacy', '/sms', '/delete-account', '/connect'] as const;
+export const COUNTED_PATHS = ['/', '/about', '/faq', '/blog', '/blog/*', '/browse', '/terms', '/privacy', '/sms', '/delete-account', '/connect', '/from-screenshot'] as const;
 
 /** localStorage key the Gaugemint script reads; value "true" means this browser is not counted. */
 export const OPT_OUT_KEY = 'plausible_ignore';
