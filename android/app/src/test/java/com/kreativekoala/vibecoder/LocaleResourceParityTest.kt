@@ -95,7 +95,7 @@ class LocaleResourceParityTest {
             doc.getElementsByTagName("locale").item(it).attributes.getNamedItem("android:name").nodeValue.lowercase()
         }.toSet()
         fun tag(dir: String): String = when (val q = dir.removePrefix("values-")) {
-            "in" -> "id"; "zh-rCN" -> "zh-hans"; "zh-rTW", "b+zh+Hant" -> "zh-tw"; else -> q.replace("-r", "-").lowercase()
+            "in" -> "id"; "iw" -> "he"; "zh-rCN" -> "zh-hans"; "zh-rTW", "b+zh+Hant" -> "zh-tw"; else -> q.replace("-r", "-").lowercase()
         }
         val shipped = localeDirs.map { tag(it.name) }.toSet() + "en"
         assertEquals("locales_config.xml vs shipped values-* folders", shipped.sorted(), listed.map { if (it == "zh-cn") "zh-hans" else it }.toSet().sorted())

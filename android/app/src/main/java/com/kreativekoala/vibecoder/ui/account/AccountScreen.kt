@@ -65,6 +65,7 @@ fun AccountScreen(
         "en", "es", "fr", "de", "ja", "zh-CN", "zh-TW", "zh-HK", "ko", "pt-BR", "it", "hi",
         "ar", "id", "ms", "nl", "pl", "ru", "th", "tl", "tr", "vi",
         "cs", "el", "fi", "hu", "ro", "sv", "uk",
+        "he", "da", "nb", "bg", "hr", "sk", "sl", "sr", "lt", "lv", "ca", "bn", "ta", "te", "mr", "gu", "kn", "ml", "fa", "sw",
     )
 
     val currentLocale = AppCompatDelegate.getApplicationLocales().toLanguageTags().ifEmpty { "en" }
@@ -487,5 +488,10 @@ private fun languageEndonym(code: String): String {
 /** True when the language tags [a] (first one of a list) and [b] are the same shipped language; zh-CN, zh-TW and zh-HK are three different ones. */
 private fun sameLanguage(a: String, b: String): Boolean {
     val x = AppLanguage.tagFor(java.util.Locale.forLanguageTag(a.substringBefore(',')))
-    return x != null && x == AppLanguage.tagFor(java.util.Locale.forLanguageTag(b))
+    if (x != null) return x == AppLanguage.tagFor(java.util.Locale.forLanguageTag(b))
+    // Wave-1 languages (he, da, nb, ...) are UI-only: AppLanguage does not know them, so compare the base language ("iw" is "he", "no" is "nb").
+    fun base(tag: String) = when (val l = java.util.Locale.forLanguageTag(tag).language) { "iw" -> "he"; "no" -> "nb"; else -> l }
+    return base(b) in UI_ONLY_LANGUAGES && base(a.substringBefore(',')) == base(b)
 }
+
+private val UI_ONLY_LANGUAGES = setOf("he", "da", "nb", "bg", "hr", "sk", "sl", "sr", "lt", "lv", "ca", "bn", "ta", "te", "mr", "gu", "kn", "ml", "fa", "sw")
