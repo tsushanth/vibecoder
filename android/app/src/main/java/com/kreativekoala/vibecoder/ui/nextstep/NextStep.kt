@@ -173,6 +173,18 @@ object NextStepEvents {
         }
     }
 
+    /** The export download link was opened in the browser. A count only (POST api/events/export-opened). */
+    fun exportOpened() {
+        val client = api ?: return
+        scope.launch {
+            try {
+                client.exportOpened()
+            } catch (e: Exception) {
+                // analytics only
+            }
+        }
+    }
+
     private fun send(action: String, via: String, category: ProjectCategory?, slot: Int?) {
         val client = api ?: return
         scope.launch {
