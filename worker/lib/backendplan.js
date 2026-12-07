@@ -200,6 +200,14 @@ export function closeSchema(files, guard = {}) {
     return closed ? { files: { ...files, [p]: JSON.stringify(spec) }, closed } : { files, closed: 0 };
 }
 
+/** True when the schema has tables and not one of them lets anyone but the author read (so a board or guestbook would show each person only their own entries). */
+function noSharedTable(files) {
+    const p = schemaPath(files);
+    const defs = p ? Object.values(tablesOf(files[p])) : [];
+    return defs.length > 0 && defs.every((d) => d?.access === 'owner' || d?.access === 'private');
+}
+export const NOT_SHARED_PROBLEM = 'the request is for something everyone can read (posts, messages, a shared list), but every table uses access "owner" or "private", so each person would see only their own entries and never what others wrote. Use "public_read" for the table that holds what everyone should see (never put contact details in it), and keep "owner" for private records';
+
 export const BACKEND_MISSING_PROBLEM = 'the request asks for accounts or saved data on a server, but the app keeps everything on this device. Build it on the platform: load <script src="vibe.js"></script>, write vibe.schema.json, sign people in with vibe.auth and keep those records with vibe.db, as the "THIS REQUEST NEEDS THE PLATFORM BACKEND" section shows. Keep everything else working';
 
 /**
@@ -234,11 +242,13 @@ export function createBackendPlan({ enabled, vibeOn, kind = 'generate', words, e
         check(files, base, pass) {
             const found = issuesOf(files, guard);
             const missing = required && pass === 0 && !usesPlatformBackend(files);
+            // the request wants other people to read what one person wrote, and no table lets them (what a second signed-in person would see)
+            const unshared = !missing && required && needs.scope === 'public' && pass === 0 && noSharedTable(files);
             // after a repair the open tables are closed by finish(); a forbidden column cannot be, so it still fails
             const refuse = pass > 0 ? found.filter((x) => x.issue.kind === 'forbidden') : found;
-            if (!refuse.length && !missing) return base;
-            const problems = [...(base.ok ? [] : base.problems || []), ...refuse.map((x) => SAY[x.issue.kind](clip(x.name), x.issue)), ...(missing ? [BACKEND_MISSING_PROBLEM] : [])];
-            // soft: only the missing backend is wrong, so the draft works and is delivered if the repair does no better
+            if (!refuse.length && !missing && !unshared) return base;
+            const problems = [...(base.ok ? [] : base.problems || []), ...refuse.map((x) => SAY[x.issue.kind](clip(x.name), x.issue)), ...(missing ? [BACKEND_MISSING_PROBLEM] : []), ...(unshared ? [NOT_SHARED_PROBLEM] : [])];
+            // soft: only the missing backend (or the sharing) is wrong, so the draft works and is delivered if the repair does no better
             return { ok: false, hasApp: true, problems, ...(!refuse.length && (base.ok || base.soft) && { soft: true }) };
         },
         /** The files to deliver, and what to record (codes and counts only). */
