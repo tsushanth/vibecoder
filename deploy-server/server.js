@@ -13,6 +13,7 @@ import { createClient } from "@supabase/supabase-js";
 import { requireSecret } from "./requireSecret.js";
 import { requireInternal } from "./internalAuth.js";
 import { BEACON_PATH, createVisitCounter, injectBeacon } from "./visits.js";
+import { siteFor, subdomainFromHost as hostSubdomain } from "./hostRouting.js";
 import { reportFailure, installCrashHandlers, createStreakGate } from "./failureReporter.js";
 
 installCrashHandlers();
@@ -448,16 +449,7 @@ async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false, 
 // Helpers
 // ---------------------------------------------------------------------------
 
-function subdomainFromHost(host) {
-  if (!host) return null;
-  const hostname = host.split(":")[0];
-  if (hostname === BASE_DOMAIN) return null;
-  if (hostname.endsWith(`.${BASE_DOMAIN}`)) {
-    const sub = hostname.slice(0, -(BASE_DOMAIN.length + 1));
-    if (/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/i.test(sub)) return sub.toLowerCase();
-  }
-  return null;
-}
+const subdomainFromHost = (host) => hostSubdomain(host, BASE_DOMAIN);
 
 function isValidSubdomain(s) {
   return typeof s === "string" && /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(s) && s.length <= 63;
@@ -658,9 +650,8 @@ app.get("/p/:subdomain", (req, res) => {
 // ---------------------------------------------------------------------------
 
 app.post(BEACON_PATH, (req, res) => {
-  const rawHost = req.headers["x-forwarded-host"] || req.headers.host || "";
-  const host = rawHost.split(":")[0].toLowerCase();
-  visits.handleBeacon(req, res, domainMap.get(host) || subdomainFromHost(rawHost), host);
+  const site = siteFor(req.headers, domainMap, BASE_DOMAIN);
+  visits.handleBeacon(req, res, site.subdomain, site.host);
 });
 
 // ---------------------------------------------------------------------------

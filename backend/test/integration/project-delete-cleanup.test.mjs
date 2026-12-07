@@ -128,3 +128,15 @@ test('a failed read of the deployment rows stops before anything is deleted, so 
     const r = await del();
     assert.equal(r.status, 500); assert.deepEqual(ids(), [A, B]); assert.deepEqual(calls, []);
 });
+
+test('a custom address goes with the project: its certificate is asked to be removed and its row is deleted', async () => {
+    process.env.FLY_API_TOKEN = 'FlyV1 fm2_test';
+    try {
+        reset({ a: { preview_url: null, published_url: url('my-app') }, deployments: [{ id: 'dep-a', project_id: A, subdomain: 'my-app' }] });
+        tables.custom_domains = [{ id: 'cd-1', deployment_id: 'dep-a', user_id: 'owner', domain: 'www.shop.example', ssl_certificate_id: 'www.shop.example', verification_status: 'active' }];
+        const r = await del();
+        assert.equal(r.status, 200);
+        assert.ok(calls.some((c) => c === 'DELETE sites/v1/apps/vibecoder-deploy/certificates/www.shop.example'), calls.join(' | '));
+        assert.deepEqual(tables.custom_domains, []);
+    } finally { delete process.env.FLY_API_TOKEN; }
+});

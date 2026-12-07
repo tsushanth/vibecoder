@@ -18,6 +18,7 @@ import { costGuard, sendRefusal } from '../lib/costGuard.js';
 import { denyUnlessActor } from '../lib/actAs.js';
 import { removeSites, projectSiteSubdomains } from '../lib/siteRemoval.js';
 import { appEvents, sourceFromRequest } from '../lib/appEventsInstance.js';
+import { releaseDomainsForProjects } from '../services/domainService.js';
 
 const DEPLOY_SERVER_URL = process.env.DEPLOY_SERVER_URL || 'http://localhost:4000';
 const INTERNAL_SECRET = requireSecret('INTERNAL_SECRET');
@@ -237,6 +238,9 @@ router.delete('/:projectId/deploy', async (req, res) => {
         const { data: project, error: projectError } = await supabase.from('projects').select('creator_id').eq('id', projectId).single();
         if (projectError || !project) return res.status(404).json({ error: 'Project not found' });
         if (project.creator_id !== userId) return res.status(403).json({ error: 'Only the project creator can unpublish this project' });
+
+        // A custom address goes with the site: its certificate, its row and its proxy entry (never blocks the unpublish).
+        await releaseDomainsForProjects([projectId]);
 
         // Rows of any status are read, so repeating an unpublish that could not reach the deploy server tries the removal again.
         const { data: deployed } = await supabase.from('deployments').select('subdomain').eq('project_id', projectId).eq('user_id', userId);

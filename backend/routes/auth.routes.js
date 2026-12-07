@@ -5,6 +5,7 @@ import { recordSignupSource } from '../lib/signupSource.js';
 import { removeSites, disableSiteApps } from '../lib/siteRemoval.js';
 import { resolveDeletionTargets } from '../lib/deletionTargets.js';
 import { appEvents, buildEvents, sourceFromRequest } from '../lib/appEventsInstance.js';
+import { releaseDomainsForProjects } from '../services/domainService.js';
 import { channelEvents } from '../lib/channelEventsInstance.js';
 import { deleteAccountExternalData } from '../lib/accountCleanup.js';
 import { noteSignup } from '../lib/outreachEventsInstance.js';
@@ -65,6 +66,7 @@ router.delete('/account', async (req, res) => {
         if (projectIds.length) await run('project_feedback', (q) => q.delete().in('project_id', projectIds));
         // The device address notifications were sent to (iOS; the Android one is a column of the users row deleted below).
         await run('push_tokens', (q) => q.delete().eq('user_id', userId));
+        if (projectIds.length) await releaseDomainsForProjects(projectIds); // custom addresses first: the deployment rows name them
         if (projectIds.length) await run('deployments', (q) => q.delete().in('project_id', projectIds));
         await run('projects', (q) => q.delete().eq('creator_id', userId));
         // Once the projects are gone nothing names their sites any more, so take them down now, even if a later step fails and the
