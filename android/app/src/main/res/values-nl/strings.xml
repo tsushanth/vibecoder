@@ -567,4 +567,45 @@
     <string name="preview_error_fix">Repareren</string>
     <string name="preview_error_dismiss">Sluiten</string>
     <string name="preview_error_request">Repareer deze fout uit het voorbeeld: %1$s</string>
+
+    <!-- Collected data: English until translated (draft wording, not yet approved) -->
+    <string name="app_data_title">Collected data</string>
+    <string name="app_data_hint">What people sent to your published app. Only you can see this.</string>
+    <string name="app_data_show">Show data</string>
+    <string name="app_data_hide">Hide data</string>
+    <string name="app_data_loading">Loading the data…</string>
+    <string name="app_data_retry">Try again</string>
+    <string name="app_data_empty">Nothing has been collected yet.</string>
+    <string name="app_data_target_published">Published app</string>
+    <string name="app_data_target_preview">Preview (test data)</string>
+    <string name="app_data_table_line">%1$s · Rows: %2$d</string>
+    <string name="app_data_access_owner">Each person reads their own entries</string>
+    <string name="app_data_access_public_read">Everyone, signed in or not</string>
+    <string name="app_data_access_authenticated">Everyone who is signed in</string>
+    <string name="app_data_access_private">Nobody in the app</string>
+    <string name="app_data_access_inbox">You, and each person for their own entries</string>
+    <string name="app_data_not_shown">These entries belong to each person, so they are not shown here.</string>
+    <string name="app_data_view">View rows</string>
+    <string name="app_data_close">Close</string>
+    <string name="app_data_no_rows">This table has no rows.</string>
+    <string name="app_data_submitter">Sent by</string>
+    <string name="app_data_created_at">Added</string>
+    <string name="app_data_cut_note">Long text is shortened here.</string>
+    <string name="app_data_page">Page %1$d</string>
+    <string name="app_data_previous">Previous</string>
+    <string name="app_data_next">Next</string>
+    <string name="app_data_delete">Delete</string>
+    <string name="app_data_delete_person">Delete everything from this person</string>
+    <string name="app_data_delete_row_title">Delete this row?</string>
+    <string name="app_data_delete_row_message">This cannot be undone.</string>
+    <string name="app_data_delete_person_title">Delete everything from this person?</string>
+    <string name="app_data_delete_person_message">This deletes their entries in every table, their uploaded files and their sign-in. It cannot be undone.</string>
+    <string name="app_data_row_deleted">The row was deleted.</string>
+    <string name="app_data_person_deleted">Everything from that person was deleted.</string>
+    <string name="app_data_error_unauthorized">Sign in again to see the data.</string>
+    <string name="app_data_error_forbidden">Only the person who made this app can see its data.</string>
+    <string name="app_data_error_rate_limited">Too many requests. Wait a minute and try again.</string>
+    <string name="app_data_error_too_large">This is too large to show here.</string>
+    <string name="app_data_error_network">The connection failed. Check your internet and try again.</string>
+    <string name="app_data_error_other">Something went wrong. Try again.</string>
 </resources>

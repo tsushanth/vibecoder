@@ -78,7 +78,8 @@ export function createDataRouter({ supabase = defaultSupabase, verifyUser = veri
         try {
             const out = await proxyAdmin.getData(ctx.app);
             const tables = (out?.tables || []).map((t) => ({ name: t.name, access: t.access, rows: t.rows, viewable: !!t.viewable, ...(t.people ? { people: true } : {}), columns: t.columns }));
-            emit('data_panel_opened', ctx, tables.length ? { count: tables.length } : {});
+            // ?peek=1 asks only whether there is anything to show (the Android card decides whether to appear); it is not the panel being opened
+            if (req.query.peek !== '1') emit('data_panel_opened', ctx, tables.length ? { count: tables.length } : {});
             res.json({ ...base, tables });
         } catch (e) {
             if (e?.code === 'unknown_app' || e?.code === 'no_schema') return res.json({ ...base, tables: [] }); // nothing collected yet

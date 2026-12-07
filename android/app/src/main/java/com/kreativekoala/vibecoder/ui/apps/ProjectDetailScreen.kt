@@ -36,6 +36,7 @@ import com.kreativekoala.vibecoder.ui.preview.LivePreviewScreen
 import com.kreativekoala.vibecoder.ui.preview.VersionHistorySheet
 import com.kreativekoala.vibecoder.ui.apps.domain.CustomDomainSection
 import com.kreativekoala.vibecoder.ui.apps.explore.ExploreListingSection
+import com.kreativekoala.vibecoder.ui.apps.data.DataSection
 import com.kreativekoala.vibecoder.ui.apps.keys.AppKeysSection
 import com.kreativekoala.vibecoder.ui.components.TweakOutcomeCard
 import com.kreativekoala.vibecoder.ui.theme.*
@@ -509,6 +510,10 @@ fun ProjectDetailScreen(
                     // Keys the generated app needs (third-party APIs, Stripe); the card hides itself when the app needs none
                     Spacer(modifier = Modifier.height(12.dp))
                     AppKeysSection(projectId = project.id)
+
+                    // What people sent to the published app (creator only); hides itself while the server's data view is off
+                    Spacer(modifier = Modifier.height(12.dp))
+                    DataSection(projectId = project.id)
 
                     // Off by default: a new build stays unlisted on Explore until the creator turns this on
                     Spacer(modifier = Modifier.height(12.dp))
