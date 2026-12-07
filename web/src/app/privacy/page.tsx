@@ -14,7 +14,7 @@ export default function PrivacyPage() {
 
       <div className="max-w-3xl mx-auto px-6 py-12">
         <h1 className="font-display text-4xl font-bold mb-2">Privacy Policy</h1>
-        <p className="text-sm text-subtle mb-10">Last updated: December 4, 2026</p>
+        <p className="text-sm text-subtle mb-10">Last updated: December 7, 2026</p>
 
         <div className="space-y-8 text-muted leading-relaxed text-sm">
           <section>
@@ -78,7 +78,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="font-display text-xl font-semibold text-foreground mb-3">Apps made with VibeBuild</h2>
             <p>
-              People who make apps with VibeBuild can add sign-in, saved data, file uploads, emails, payments, AI features and connections to other online services to them. If you use such an app and sign in, we store your email address, your sign-in session and what you save or upload in that app, using our database and file storage providers (Supabase and Cloudflare) and servers hosted by Fly.io. We send sign-in links, sign-in codes and the app&apos;s messages to you through our email provider (Resend). We use your IP address to limit abuse. Text you send to an AI feature inside an app goes through OpenRouter to AI model providers. When an app connects to another online service, what the app sends goes to that service. If you pay inside an app, Stripe handles the payment on the app maker&apos;s own account, and we keep a record of the order, which can include your email address. The person who made the app decides what it asks you for. To have your data from an app removed, email support@vibebuild.cc.
+              People who make apps with VibeBuild can add sign-in, saved data, file uploads, emails, payments, AI features and connections to other online services to them. If you use such an app and sign in, we store your email address, your sign-in session and what you save or upload in that app, using our database and file storage providers (Supabase and Cloudflare) and servers hosted by Fly.io. We send sign-in links, sign-in codes and the app&apos;s messages to you through our email provider (Resend). We use your IP address to limit abuse. Text you send to an AI feature inside an app goes through OpenRouter to AI model providers. When an app connects to another online service, what the app sends goes to that service. If you pay inside an app, Stripe handles the payment on the app maker&apos;s own account, and we keep a record of the order, which can include your email address. The person who made the app decides what it asks you for. In apps that collect messages or orders for their maker, the maker can read what you send and the email address you signed in with, and can export or delete it. To have your data from an app removed, email support@vibebuild.cc.
             </p>
           </section>
 
