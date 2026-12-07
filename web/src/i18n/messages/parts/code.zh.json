@@ -1,1 +1,31 @@
-{}
+{
+  "code": {
+    "title": "代码",
+    "hint": "你的应用的文件。你可以在这里查看和下载，但不能在这里修改。",
+    "show": "显示代码",
+    "hide": "隐藏代码",
+    "download": "下载为 ZIP",
+    "downloading": "正在准备 ZIP...",
+    "downloaded": "你的 ZIP 已下载。",
+    "downloadedOmitted": "你的 ZIP 已下载。其中不包含 {count, plural, other {# 个文件}}，因为它无法承载这些文件的名称。",
+    "loading": "正在加载代码...",
+    "retry": "重试",
+    "files": "文件",
+    "pickFile": "选择一个文件进行查看。",
+    "fileLabel": "{name} 的内容",
+    "tooLarge": "此文件太大，无法在这里显示。它在 ZIP 中。",
+    "notText": "此文件不是文本。它在 ZIP 中。",
+    "skipped": "{count, plural, other {# 个文件}}因名称问题无法列出。",
+    "error": {
+      "signIn": "请重新登录以查看代码。",
+      "notFound": "找不到此应用。",
+      "noFiles": "暂时没有可显示的文件。",
+      "busy": "代码当前繁忙。请几秒钟后重试。",
+      "unavailable": "代码当前不可用。请稍后重试。",
+      "rateLimited": "请求过多。请一分钟后重试。",
+      "unreadable": "无法读取已存储的文件。",
+      "network": "无法连接到 VibeBuild。请检查你的网络连接后重试。",
+      "unknown": "出了点问题。请重试。"
+    }
+  }
+}

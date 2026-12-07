@@ -1,1 +1,56 @@
-{}
+{
+  "data": {
+    "title": "Gesammelte Daten",
+    "hint": "Was Personen an deine veröffentlichte App gesendet haben. Nur du kannst das sehen.",
+    "show": "Daten anzeigen",
+    "hide": "Daten ausblenden",
+    "loading": "Daten werden geladen...",
+    "retry": "Erneut versuchen",
+    "empty": "Es wurde noch nichts gesammelt.",
+    "app": {
+      "published": "Veröffentlichte App",
+      "preview": "Vorschau (Testdaten)"
+    },
+    "tableName": "Tabelle",
+    "access": {
+      "label": "Wer es lesen kann",
+      "owner": "Jede Person liest ihre eigenen Einträge",
+      "public_read": "Alle, angemeldet oder nicht",
+      "authenticated": "Alle, die angemeldet sind",
+      "private": "Niemand in der App",
+      "inbox": "Du und jede Person für ihre eigenen Einträge"
+    },
+    "rows": "{count, plural, one {# Zeile} other {# Zeilen}}",
+    "notShown": "Diese Einträge gehören jeweils einer Person und werden hier deshalb nicht angezeigt.",
+    "view": "Zeilen ansehen",
+    "close": "Schließen",
+    "noRows": "Diese Tabelle hat keine Zeilen.",
+    "submitter": "Gesendet von",
+    "createdAt": "Hinzugefügt",
+    "cutNote": "Langer Text wird hier gekürzt. Der Export enthält ihn vollständig.",
+    "page": "Seite {page}",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "exportCsv": "CSV exportieren",
+    "exportJson": "JSON exportieren",
+    "exporting": "Datei wird vorbereitet...",
+    "exported": "Deine Datei wurde heruntergeladen.",
+    "exportedPartly": "Deine Datei wurde heruntergeladen. Sie enthält nur die ersten {count, plural, one {# Zeile} other {# Zeilen}}.",
+    "deleteRow": "Löschen",
+    "deleteRowConfirm": "Diese Zeile löschen? Das kann nicht rückgängig gemacht werden.",
+    "deleteRowDone": "Die Zeile wurde gelöscht.",
+    "deletePerson": "Alles von dieser Person löschen",
+    "deletePersonConfirm": "Alles löschen, was diese Person in dieser App hat: ihre Einträge in jeder Tabelle, ihre hochgeladenen Dateien und ihre Anmeldung? Das kann nicht rückgängig gemacht werden.",
+    "deletePersonDone": "Alles von dieser Person wurde gelöscht.",
+    "error": {
+      "signIn": "Melde dich erneut an, um die Daten zu sehen.",
+      "forbidden": "Nur die Person, die diese App erstellt hat, kann ihre Daten sehen.",
+      "notFound": "Für diese App gibt es keine Daten zum Anzeigen.",
+      "unavailable": "Die Daten sind gerade nicht erreichbar. Versuche es gleich noch einmal.",
+      "rateLimited": "Zu viele Anfragen. Warte eine Minute und versuche es erneut.",
+      "tooLarge": "Das ist zu groß, um hier angezeigt zu werden.",
+      "network": "Die Verbindung ist fehlgeschlagen. Prüfe deine Internetverbindung und versuche es erneut.",
+      "unknown": "Etwas ist schiefgelaufen. Versuche es erneut."
+    }
+  }
+}

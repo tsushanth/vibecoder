@@ -1,1 +1,56 @@
-{}
+{
+  "data": {
+    "title": "Dados coletados",
+    "hint": "O que as pessoas enviaram para o seu app publicado. Só você pode ver isto.",
+    "show": "Mostrar dados",
+    "hide": "Ocultar dados",
+    "loading": "Carregando os dados...",
+    "retry": "Tentar novamente",
+    "empty": "Nada foi coletado ainda.",
+    "app": {
+      "published": "App publicado",
+      "preview": "Prévia (dados de teste)"
+    },
+    "tableName": "Tabela",
+    "access": {
+      "label": "Quem pode ler",
+      "owner": "Cada pessoa lê as próprias entradas",
+      "public_read": "Todos, com ou sem login",
+      "authenticated": "Todos que entraram na conta",
+      "private": "Ninguém no app",
+      "inbox": "Você, e cada pessoa as próprias entradas"
+    },
+    "rows": "{count, plural, one {# linha} other {# linhas}}",
+    "notShown": "Estas entradas pertencem a cada pessoa, por isso não são mostradas aqui.",
+    "view": "Ver linhas",
+    "close": "Fechar",
+    "noRows": "Esta tabela não tem linhas.",
+    "submitter": "Enviado por",
+    "createdAt": "Adicionado",
+    "cutNote": "Textos longos são encurtados aqui. A exportação tem tudo.",
+    "page": "Página {page}",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "exportCsv": "Exportar CSV",
+    "exportJson": "Exportar JSON",
+    "exporting": "Preparando o arquivo...",
+    "exported": "Seu arquivo foi baixado.",
+    "exportedPartly": "Seu arquivo foi baixado. Ele contém apenas {count, plural, one {a primeira # linha} other {as primeiras # linhas}}.",
+    "deleteRow": "Excluir",
+    "deleteRowConfirm": "Excluir esta linha? Isso não pode ser desfeito.",
+    "deleteRowDone": "A linha foi excluída.",
+    "deletePerson": "Excluir tudo desta pessoa",
+    "deletePersonConfirm": "Excluir tudo o que esta pessoa tem neste app: as entradas dela em todas as tabelas, os arquivos enviados e o login? Isso não pode ser desfeito.",
+    "deletePersonDone": "Tudo dessa pessoa foi excluído.",
+    "error": {
+      "signIn": "Entre novamente para ver os dados.",
+      "forbidden": "Somente a pessoa que criou este app pode ver os dados dele.",
+      "notFound": "Não há dados para mostrar deste app.",
+      "unavailable": "Não é possível acessar os dados no momento. Tente novamente em instantes.",
+      "rateLimited": "Solicitações demais. Aguarde um minuto e tente novamente.",
+      "tooLarge": "Isto é grande demais para ser mostrado aqui.",
+      "network": "A conexão falhou. Verifique sua internet e tente novamente.",
+      "unknown": "Algo deu errado. Tente novamente."
+    }
+  }
+}

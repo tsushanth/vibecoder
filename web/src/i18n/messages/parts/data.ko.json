@@ -1,1 +1,56 @@
-{}
+{
+  "data": {
+    "title": "수집된 데이터",
+    "hint": "사용자가 게시된 앱으로 보낸 내용입니다. 나만 볼 수 있습니다.",
+    "show": "데이터 보기",
+    "hide": "데이터 숨기기",
+    "loading": "데이터 불러오는 중...",
+    "retry": "다시 시도",
+    "empty": "아직 수집된 내용이 없습니다.",
+    "app": {
+      "published": "게시된 앱",
+      "preview": "미리보기(테스트 데이터)"
+    },
+    "tableName": "테이블",
+    "access": {
+      "label": "읽을 수 있는 사람",
+      "owner": "각자 자신의 항목을 읽음",
+      "public_read": "로그인 여부와 관계없이 모두",
+      "authenticated": "로그인한 모든 사람",
+      "private": "앱 내 아무도 없음",
+      "inbox": "나와, 각자 자신의 항목"
+    },
+    "rows": "{count, plural, other {#개 행}}",
+    "notShown": "이 항목은 각 사용자의 것이므로 여기에 표시되지 않습니다.",
+    "view": "행 보기",
+    "close": "닫기",
+    "noRows": "이 테이블에는 행이 없습니다.",
+    "submitter": "보낸 사람",
+    "createdAt": "추가됨",
+    "cutNote": "긴 텍스트는 여기에서 줄여서 표시됩니다. 내보내기에는 전체가 들어 있습니다.",
+    "page": "{page}페이지",
+    "previous": "이전",
+    "next": "다음",
+    "exportCsv": "CSV 내보내기",
+    "exportJson": "JSON 내보내기",
+    "exporting": "파일 준비 중...",
+    "exported": "파일을 다운로드했습니다.",
+    "exportedPartly": "파일을 다운로드했습니다. 처음 {count, plural, other {#개 행}}만 들어 있습니다.",
+    "deleteRow": "삭제",
+    "deleteRowConfirm": "이 행을 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
+    "deleteRowDone": "행을 삭제했습니다.",
+    "deletePerson": "이 사용자의 모든 데이터 삭제",
+    "deletePersonConfirm": "이 앱에 있는 이 사용자의 모든 데이터(모든 테이블의 항목, 업로드한 파일, 로그인 정보)를 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
+    "deletePersonDone": "해당 사용자의 모든 데이터를 삭제했습니다.",
+    "error": {
+      "signIn": "데이터를 보려면 다시 로그인하세요.",
+      "forbidden": "이 앱을 만든 사람만 데이터를 볼 수 있습니다.",
+      "notFound": "이 앱에 표시할 데이터가 없습니다.",
+      "unavailable": "지금은 데이터에 접근할 수 없습니다. 잠시 후 다시 시도하세요.",
+      "rateLimited": "요청이 너무 많습니다. 1분 기다린 후 다시 시도하세요.",
+      "tooLarge": "너무 커서 여기에 표시할 수 없습니다.",
+      "network": "연결에 실패했습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
+      "unknown": "문제가 발생했습니다. 다시 시도하세요."
+    }
+  }
+}

@@ -1,1 +1,56 @@
-{}
+{
+  "data": {
+    "title": "Dati raccolti",
+    "hint": "Ciò che le persone hanno inviato alla tua app pubblicata. Solo tu puoi vederlo.",
+    "show": "Mostra i dati",
+    "hide": "Nascondi i dati",
+    "loading": "Caricamento dei dati...",
+    "retry": "Riprova",
+    "empty": "Non è ancora stato raccolto nulla.",
+    "app": {
+      "published": "App pubblicata",
+      "preview": "Anteprima (dati di prova)"
+    },
+    "tableName": "Tabella",
+    "access": {
+      "label": "Chi può leggerli",
+      "owner": "Ogni persona legge solo i propri inserimenti",
+      "public_read": "Tutti, con o senza accesso",
+      "authenticated": "Tutti coloro che hanno effettuato l'accesso",
+      "private": "Nessuno nell'app",
+      "inbox": "Tu e ogni persona per i propri inserimenti"
+    },
+    "rows": "{count, plural, one {# riga} other {# righe}}",
+    "notShown": "Questi inserimenti appartengono a ciascuna persona, quindi non vengono mostrati qui.",
+    "view": "Vedi le righe",
+    "close": "Chiudi",
+    "noRows": "Questa tabella non contiene righe.",
+    "submitter": "Inviato da",
+    "createdAt": "Aggiunto",
+    "cutNote": "Qui i testi lunghi vengono abbreviati. L'esportazione li contiene per intero.",
+    "page": "Pagina {page}",
+    "previous": "Precedente",
+    "next": "Successiva",
+    "exportCsv": "Esporta CSV",
+    "exportJson": "Esporta JSON",
+    "exporting": "Preparazione del file...",
+    "exported": "Il tuo file è stato scaricato.",
+    "exportedPartly": "Il tuo file è stato scaricato. Contiene solo {count, plural, one {la prima # riga} other {le prime # righe}}.",
+    "deleteRow": "Elimina",
+    "deleteRowConfirm": "Eliminare questa riga? L'operazione non può essere annullata.",
+    "deleteRowDone": "La riga è stata eliminata.",
+    "deletePerson": "Elimina tutto di questa persona",
+    "deletePersonConfirm": "Eliminare tutto ciò che questa persona ha in questa app: i suoi inserimenti in ogni tabella, i file caricati e il suo accesso? L'operazione non può essere annullata.",
+    "deletePersonDone": "Tutto ciò che riguardava quella persona è stato eliminato.",
+    "error": {
+      "signIn": "Accedi di nuovo per vedere i dati.",
+      "forbidden": "Solo la persona che ha creato questa app può vederne i dati.",
+      "notFound": "Non ci sono dati da mostrare per questa app.",
+      "unavailable": "Al momento non è possibile raggiungere i dati. Riprova tra un momento.",
+      "rateLimited": "Troppe richieste. Aspetta un minuto e riprova.",
+      "tooLarge": "Questo è troppo grande per essere mostrato qui.",
+      "network": "La connessione non è riuscita. Controlla internet e riprova.",
+      "unknown": "Qualcosa è andato storto. Riprova."
+    }
+  }
+}

@@ -1,1 +1,56 @@
-{}
+{
+  "data": {
+    "title": "收集的数据",
+    "hint": "人们发送到你已发布应用的内容。只有你能看到。",
+    "show": "显示数据",
+    "hide": "隐藏数据",
+    "loading": "正在加载数据...",
+    "retry": "重试",
+    "empty": "尚未收集到任何内容。",
+    "app": {
+      "published": "已发布的应用",
+      "preview": "预览（测试数据）"
+    },
+    "tableName": "表",
+    "access": {
+      "label": "谁可以读取",
+      "owner": "每个人只能读取自己的条目",
+      "public_read": "所有人，无论是否已登录",
+      "authenticated": "所有已登录的人",
+      "private": "应用内任何人都不能",
+      "inbox": "你，以及每个人读取自己的条目"
+    },
+    "rows": "{count, plural, other {# 行}}",
+    "notShown": "这些条目属于每个人，因此不在这里显示。",
+    "view": "查看行",
+    "close": "关闭",
+    "noRows": "此表没有行。",
+    "submitter": "发送者",
+    "createdAt": "添加时间",
+    "cutNote": "长文本在这里已被缩短。导出的文件包含全部内容。",
+    "page": "第 {page} 页",
+    "previous": "上一页",
+    "next": "下一页",
+    "exportCsv": "导出 CSV",
+    "exportJson": "导出 JSON",
+    "exporting": "正在准备文件...",
+    "exported": "你的文件已下载。",
+    "exportedPartly": "你的文件已下载。其中仅包含前 {count, plural, other {# 行}}。",
+    "deleteRow": "删除",
+    "deleteRowConfirm": "删除这一行？此操作无法撤销。",
+    "deleteRowDone": "该行已删除。",
+    "deletePerson": "删除此人的所有内容",
+    "deletePersonConfirm": "删除此人在这个应用中的所有内容：他们在每个表中的条目、上传的文件和登录信息？此操作无法撤销。",
+    "deletePersonDone": "此人的所有内容已删除。",
+    "error": {
+      "signIn": "请重新登录以查看数据。",
+      "forbidden": "只有创建此应用的人才能查看其数据。",
+      "notFound": "此应用没有可显示的数据。",
+      "unavailable": "当前无法访问数据。请稍后重试。",
+      "rateLimited": "请求过多。请等待一分钟后重试。",
+      "tooLarge": "内容太大，无法在这里显示。",
+      "network": "连接失败。请检查你的网络后重试。",
+      "unknown": "出了点问题。请重试。"
+    }
+  }
+}
