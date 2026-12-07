@@ -180,6 +180,8 @@ test('when the data cannot be removed the project is still deleted and the answe
 test('when ownership cannot be looked up no app data is removed on a guess', async () => {
     reset(); fail = (q) => (q.op === 'select' && q.filters.some((f) => f[0] === 'in' || f[0] === 'or') ? { code: '57014' } : null);
     await withPurge(async () => { await del(); assert.deepEqual(events, []); });
+});
+
 test('a custom address goes with the project: its certificate is asked to be removed and its row is deleted', async () => {
     process.env.FLY_API_TOKEN = 'FlyV1 fm2_test';
     try {
