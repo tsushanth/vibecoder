@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { analyzeNeeds } from '../../lib/backendneeds.js';
-import { BACKEND_MISSING_PROBLEM, BUILD_LINE, BUILD_LINE_BACKEND, BUILD_LINE_EITHER, DECIDE_RULE, EITHER_LINES, LOCAL_LINES, REFERENCE_HTML, REFERENCE_SCHEMA, closeSchema, createBackendPlan, isContactColumn, isForbiddenColumn, schemaAccessProblems, usesPlatformBackend } from '../../lib/backendplan.js';
+import { BACKEND_MISSING_PROBLEM, NOT_SHARED_PROBLEM, BUILD_LINE, BUILD_LINE_BACKEND, BUILD_LINE_EITHER, DECIDE_RULE, EITHER_LINES, LOCAL_LINES, REFERENCE_HTML, REFERENCE_SCHEMA, closeSchema, createBackendPlan, isContactColumn, isForbiddenColumn, schemaAccessProblems, usesPlatformBackend } from '../../lib/backendplan.js';
 import { BUILD_RULES, buildMessages, generateApp } from '../../lib/generate.js';
 import { staticChecks } from '../../lib/checks.js';
 import { worker, FILE, APP } from '../collab/harness.mjs';
@@ -132,6 +132,21 @@ test('check: a missing backend is soft and asked for once; an open table is hard
     const broken = { ok: false, hasApp: true, problems: ['boom'] };
     assert.equal(plan.check(local, broken, 0).soft, undefined, 'a broken draft stays hard');
     assert.deepEqual(plan.check(local, broken, 0).problems, ['boom', BACKEND_MISSING_PROBLEM]);
+});
+
+test('check: a board whose every table is private to its author is asked about once, softly; a shared table, a personal request and later passes are left alone', () => {
+    const board = on('A guestbook where visitors leave a message and everyone can read all the messages');
+    assert.equal(board.needs.scope, 'public');
+    const hidden = { ...PLATFORM, 'vibe.schema.json': schema({ posts: table('owner'), settings: table('private') }) };
+    const found = board.check(hidden, OK, 0);
+    assert.deepEqual([found.ok, found.soft, found.problems], [false, true, [NOT_SHARED_PROBLEM]]);
+    assert.equal(board.check(hidden, OK, 1), OK, 'asked once only');
+    assert.equal(board.check(hidden, OK, undefined), OK, 'other callers are not asked');
+    assert.equal(board.check(PLATFORM, OK, 0), OK, 'a public_read table is what was asked');
+    const mixed = { ...PLATFORM, 'vibe.schema.json': schema({ posts: table('public_read'), drafts: table('owner') }) };
+    assert.equal(board.check(mixed, OK, 0), OK);
+    const mine = on('Todo list with login so my tasks are saved in the cloud');
+    assert.equal(mine.check({ ...PLATFORM, 'vibe.schema.json': schema({ todos: table('owner') }) }, OK, 0), OK, 'a personal request wants owner tables');
 });
 
 const llmOf = (...texts) => { const calls = []; return { calls, chat: async ({ messages }) => { calls.push(messages.map((m) => m.content)); return { text: texts[Math.min(calls.length - 1, texts.length - 1)], costUsd: 0.001 }; } }; };
