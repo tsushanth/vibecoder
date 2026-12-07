@@ -2,14 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Exactly these permissions and no others. scripts/check-apk-permissions.mjs verifies the built APK. -->
+    <!-- Always these two. Camera and location are filled in per app by the worker (lib/apkPermissions.js) only when the app's own files
+         call them. scripts/check-apk-permissions.mjs verifies the built APK against exactly that set. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.VIBRATE" />
-
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- VIBE_PERMISSIONS -->
 
     <!-- Never ship storage or media permissions, whatever a plugin upgrade tries to add. -->
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove" />
