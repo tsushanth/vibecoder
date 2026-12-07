@@ -1,1 +1,31 @@
-{}
+{
+  "code": {
+    "title": "Code",
+    "hint": "Die Dateien deiner App. Du kannst sie hier lesen und herunterladen. Hier können sie nicht geändert werden.",
+    "show": "Code anzeigen",
+    "hide": "Code ausblenden",
+    "download": "Als ZIP herunterladen",
+    "downloading": "ZIP wird vorbereitet...",
+    "downloaded": "Deine ZIP-Datei wurde heruntergeladen.",
+    "downloadedOmitted": "Deine ZIP-Datei wurde heruntergeladen. Sie lässt {count, plural, one {# Datei} other {# Dateien}} aus, deren Namen sie nicht enthalten kann.",
+    "loading": "Code wird geladen...",
+    "retry": "Erneut versuchen",
+    "files": "Dateien",
+    "pickFile": "Wähle eine Datei aus, um sie zu lesen.",
+    "fileLabel": "Inhalt von {name}",
+    "tooLarge": "Diese Datei ist zu groß, um hier angezeigt zu werden. Sie ist in der ZIP-Datei enthalten.",
+    "notText": "Diese Datei ist kein Text. Sie ist in der ZIP-Datei enthalten.",
+    "skipped": "{count, plural, one {# Datei konnte} other {# Dateien konnten}} wegen ihrer Namen nicht aufgelistet werden.",
+    "error": {
+      "signIn": "Melde dich erneut an, um den Code zu sehen.",
+      "notFound": "Wir konnten diese App nicht finden.",
+      "noFiles": "Es gibt noch keine Dateien zum Anzeigen.",
+      "busy": "Der Code ist gerade ausgelastet. Versuche es in ein paar Sekunden erneut.",
+      "unavailable": "Der Code ist gerade nicht verfügbar. Versuche es später erneut.",
+      "rateLimited": "Zu viele Anfragen. Versuche es in einer Minute erneut.",
+      "unreadable": "Die gespeicherten Dateien konnten nicht gelesen werden.",
+      "network": "Wir konnten VibeBuild nicht erreichen. Prüfe deine Verbindung und versuche es erneut.",
+      "unknown": "Etwas ist schiefgelaufen. Versuche es erneut."
+    }
+  }
+}

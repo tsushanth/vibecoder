@@ -1,1 +1,31 @@
-{}
+{
+  "code": {
+    "title": "코드",
+    "hint": "앱의 파일입니다. 여기에서 읽고 다운로드할 수 있습니다. 여기에서는 변경할 수 없습니다.",
+    "show": "코드 보기",
+    "hide": "코드 숨기기",
+    "download": "ZIP으로 다운로드",
+    "downloading": "ZIP 준비 중...",
+    "downloaded": "ZIP을 다운로드했습니다.",
+    "downloadedOmitted": "ZIP을 다운로드했습니다. 이름을 담을 수 없는 {count, plural, other {#개 파일}}은 제외되었습니다.",
+    "loading": "코드 불러오는 중...",
+    "retry": "다시 시도",
+    "files": "파일",
+    "pickFile": "파일을 선택하면 내용을 읽을 수 있습니다.",
+    "fileLabel": "{name}의 내용",
+    "tooLarge": "이 파일은 너무 커서 여기에 표시할 수 없습니다. ZIP에 들어 있습니다.",
+    "notText": "이 파일은 텍스트가 아닙니다. ZIP에 들어 있습니다.",
+    "skipped": "{count, plural, other {#개 파일}}은 이름 때문에 목록에 표시할 수 없습니다.",
+    "error": {
+      "signIn": "코드를 보려면 다시 로그인하세요.",
+      "notFound": "이 앱을 찾을 수 없습니다.",
+      "noFiles": "아직 표시할 파일이 없습니다.",
+      "busy": "지금 코드가 사용 중입니다. 몇 초 후에 다시 시도하세요.",
+      "unavailable": "지금은 코드를 사용할 수 없습니다. 나중에 다시 시도하세요.",
+      "rateLimited": "요청이 너무 많습니다. 1분 후에 다시 시도하세요.",
+      "unreadable": "저장된 파일을 읽을 수 없습니다.",
+      "network": "VibeBuild에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도하세요.",
+      "unknown": "문제가 발생했습니다. 다시 시도하세요."
+    }
+  }
+}

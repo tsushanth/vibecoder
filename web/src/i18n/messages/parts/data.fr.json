@@ -1,1 +1,56 @@
-{}
+{
+  "data": {
+    "title": "Données collectées",
+    "hint": "Ce que les gens ont envoyé à votre app publiée. Vous seul pouvez le voir.",
+    "show": "Afficher les données",
+    "hide": "Masquer les données",
+    "loading": "Chargement des données...",
+    "retry": "Réessayer",
+    "empty": "Rien n'a encore été collecté.",
+    "app": {
+      "published": "App publiée",
+      "preview": "Aperçu (données de test)"
+    },
+    "tableName": "Table",
+    "access": {
+      "label": "Qui peut la lire",
+      "owner": "Chaque personne lit ses propres entrées",
+      "public_read": "Tout le monde, connecté ou non",
+      "authenticated": "Toutes les personnes connectées",
+      "private": "Personne dans l'app",
+      "inbox": "Vous, et chaque personne pour ses propres entrées"
+    },
+    "rows": "{count, plural, one {# ligne} other {# lignes}}",
+    "notShown": "Ces entrées appartiennent à chaque personne, elles ne sont donc pas affichées ici.",
+    "view": "Voir les lignes",
+    "close": "Fermer",
+    "noRows": "Cette table ne contient aucune ligne.",
+    "submitter": "Envoyé par",
+    "createdAt": "Ajouté",
+    "cutNote": "Les textes longs sont raccourcis ici. L'export les contient en entier.",
+    "page": "Page {page}",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "exportCsv": "Exporter en CSV",
+    "exportJson": "Exporter en JSON",
+    "exporting": "Préparation du fichier...",
+    "exported": "Votre fichier a été téléchargé.",
+    "exportedPartly": "Votre fichier a été téléchargé. Il ne contient que {count, plural, one {# ligne} other {# premières lignes}}.",
+    "deleteRow": "Supprimer",
+    "deleteRowConfirm": "Supprimer cette ligne ? Cette action est irréversible.",
+    "deleteRowDone": "La ligne a été supprimée.",
+    "deletePerson": "Supprimer tout ce qui vient de cette personne",
+    "deletePersonConfirm": "Supprimer tout ce que cette personne a dans cette app : ses entrées dans chaque table, ses fichiers importés et sa connexion ? Cette action est irréversible.",
+    "deletePersonDone": "Tout ce qui venait de cette personne a été supprimé.",
+    "error": {
+      "signIn": "Reconnectez-vous pour voir les données.",
+      "forbidden": "Seule la personne qui a créé cette app peut voir ses données.",
+      "notFound": "Il n'y a aucune donnée à afficher pour cette app.",
+      "unavailable": "Les données sont inaccessibles pour le moment. Réessayez dans un instant.",
+      "rateLimited": "Trop de requêtes. Patientez une minute et réessayez.",
+      "tooLarge": "C'est trop volumineux pour être affiché ici.",
+      "network": "La connexion a échoué. Vérifiez votre connexion internet et réessayez.",
+      "unknown": "Une erreur s'est produite. Réessayez."
+    }
+  }
+}

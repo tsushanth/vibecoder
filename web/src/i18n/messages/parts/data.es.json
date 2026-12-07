@@ -1,1 +1,56 @@
-{}
+{
+  "data": {
+    "title": "Datos recopilados",
+    "hint": "Lo que las personas enviaron a tu app publicada. Solo tú puedes verlo.",
+    "show": "Mostrar datos",
+    "hide": "Ocultar datos",
+    "loading": "Cargando los datos...",
+    "retry": "Intentar de nuevo",
+    "empty": "Aún no se ha recopilado nada.",
+    "app": {
+      "published": "App publicada",
+      "preview": "Vista previa (datos de prueba)"
+    },
+    "tableName": "Tabla",
+    "access": {
+      "label": "Quién puede leerlo",
+      "owner": "Cada persona lee sus propias entradas",
+      "public_read": "Todos, hayan iniciado sesión o no",
+      "authenticated": "Todos los que han iniciado sesión",
+      "private": "Nadie en la app",
+      "inbox": "Tú, y cada persona sus propias entradas"
+    },
+    "rows": "{count, plural, one {# fila} other {# filas}}",
+    "notShown": "Estas entradas pertenecen a cada persona, por lo que no se muestran aquí.",
+    "view": "Ver filas",
+    "close": "Cerrar",
+    "noRows": "Esta tabla no tiene filas.",
+    "submitter": "Enviado por",
+    "createdAt": "Agregado",
+    "cutNote": "El texto largo se acorta aquí. La exportación lo incluye completo.",
+    "page": "Página {page}",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "exportCsv": "Exportar CSV",
+    "exportJson": "Exportar JSON",
+    "exporting": "Preparando el archivo...",
+    "exported": "Se descargó tu archivo.",
+    "exportedPartly": "Se descargó tu archivo. Contiene solo {count, plural, one {la primera # fila} other {las primeras # filas}}.",
+    "deleteRow": "Eliminar",
+    "deleteRowConfirm": "¿Eliminar esta fila? Esta acción no se puede deshacer.",
+    "deleteRowDone": "Se eliminó la fila.",
+    "deletePerson": "Eliminar todo lo de esta persona",
+    "deletePersonConfirm": "¿Eliminar todo lo que esta persona tiene en esta app: sus entradas en todas las tablas, sus archivos subidos y su inicio de sesión? Esta acción no se puede deshacer.",
+    "deletePersonDone": "Se eliminó todo lo de esa persona.",
+    "error": {
+      "signIn": "Inicia sesión de nuevo para ver los datos.",
+      "forbidden": "Solo la persona que creó esta app puede ver sus datos.",
+      "notFound": "No hay datos que mostrar para esta app.",
+      "unavailable": "No se puede acceder a los datos en este momento. Inténtalo de nuevo en un momento.",
+      "rateLimited": "Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo.",
+      "tooLarge": "Esto es demasiado grande para mostrarlo aquí.",
+      "network": "Falló la conexión. Revisa tu internet e inténtalo de nuevo.",
+      "unknown": "Algo salió mal. Inténtalo de nuevo."
+    }
+  }
+}

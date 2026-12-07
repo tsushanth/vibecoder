@@ -1,1 +1,31 @@
-{}
+{
+  "code": {
+    "title": "程式碼",
+    "hint": "你應用的檔案。你可以在這裡閱讀和下載，但無法在這裡修改。",
+    "show": "顯示程式碼",
+    "hide": "隱藏程式碼",
+    "download": "下載為 ZIP",
+    "downloading": "正在準備 ZIP...",
+    "downloaded": "已下載你的 ZIP。",
+    "downloadedOmitted": "你的 ZIP 已下載。其中不包含 {count, plural, other {# 個檔案}}，因為無法處理這些檔案的名稱。",
+    "loading": "正在載入程式碼...",
+    "retry": "重試",
+    "files": "檔案",
+    "pickFile": "選擇一個檔案即可閱讀。",
+    "fileLabel": "{name} 的內容",
+    "tooLarge": "此檔案太大，無法在這裡顯示。它在 ZIP 中。",
+    "notText": "此檔案不是文字檔。它在 ZIP 中。",
+    "skipped": "{count, plural, other {# 個檔案}}因名稱問題而無法列出。",
+    "error": {
+      "signIn": "請重新登入以查看程式碼。",
+      "notFound": "找不到此應用。",
+      "noFiles": "暫時沒有可顯示的檔案。",
+      "busy": "程式碼目前繁忙，請幾秒後再試。",
+      "unavailable": "程式碼目前無法使用，請稍後再試。",
+      "rateLimited": "請求太多，請一分鐘後再試。",
+      "unreadable": "無法讀取已儲存的檔案。",
+      "network": "無法連接 VibeBuild。請檢查你的網絡連線，然後再試。",
+      "unknown": "出了點問題，請重試。"
+    }
+  }
+}

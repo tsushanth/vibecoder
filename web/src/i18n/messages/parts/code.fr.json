@@ -1,1 +1,31 @@
-{}
+{
+  "code": {
+    "title": "Code",
+    "hint": "Les fichiers de votre app. Vous pouvez les lire ici et les télécharger. Ils ne peuvent pas être modifiés ici.",
+    "show": "Afficher le code",
+    "hide": "Masquer le code",
+    "download": "Télécharger en ZIP",
+    "downloading": "Préparation du ZIP...",
+    "downloaded": "Votre ZIP a été téléchargé.",
+    "downloadedOmitted": "Votre ZIP a été téléchargé. Il omet {count, plural, one {# fichier} other {# fichiers}} dont il ne peut pas conserver les noms.",
+    "loading": "Chargement du code...",
+    "retry": "Réessayer",
+    "files": "Fichiers",
+    "pickFile": "Choisissez un fichier pour le lire.",
+    "fileLabel": "Contenu de {name}",
+    "tooLarge": "Ce fichier est trop volumineux pour être affiché ici. Il se trouve dans le ZIP.",
+    "notText": "Ce fichier n'est pas du texte. Il se trouve dans le ZIP.",
+    "skipped": "{count, plural, one {# fichier n'a pas pu être listé} other {# fichiers n'ont pas pu être listés}} à cause de leurs noms.",
+    "error": {
+      "signIn": "Reconnectez-vous pour voir le code.",
+      "notFound": "Nous n'avons pas trouvé cette app.",
+      "noFiles": "Il n'y a pas encore de fichiers à afficher.",
+      "busy": "Le code est occupé en ce moment. Réessayez dans quelques secondes.",
+      "unavailable": "Le code n'est pas disponible pour le moment. Réessayez plus tard.",
+      "rateLimited": "Trop de requêtes. Réessayez dans une minute.",
+      "unreadable": "Les fichiers stockés n'ont pas pu être lus.",
+      "network": "Nous n'avons pas pu joindre VibeBuild. Vérifiez votre connexion et réessayez.",
+      "unknown": "Une erreur s'est produite. Réessayez."
+    }
+  }
+}
