@@ -284,11 +284,11 @@ test('export-apk: 400 without userId, 404 unknown, 403 for non-owner (worker nev
     assert.equal(workerCalls, 0);
 });
 
-test('export-apk: owner with client bundle is forwarded to worker with the secret; worker failure -> 500', async () => {
-    projectRow = { id: 'pa', creator_id: 'owner', title: 'My App', github_repo: null };
+test('export-apk: the stored bundle (never the one the client sends) is forwarded to worker with the secret; worker failure -> 500', async () => {
+    projectRow = { id: 'pa', creator_id: 'owner', title: 'My App', github_repo: null, bundle: 'QUJD' };
     let seen;
     external = (u, o) => { seen = { u, o }; return new Response(JSON.stringify({ success: true, apkSize: 5 })); };
-    const r = await quiet(() => post('/pa/export-apk', { userId: 'owner', bundle: 'QUJD' }));
+    const r = await quiet(() => post('/pa/export-apk', { userId: 'owner', bundle: 'RVZJTA==' }));
     assert.equal(r.status, 200); assert.equal((await r.json()).apkSize, 5);
     assert.equal(seen.u.href, 'http://worker.test:3456/build-apk');
     assert.equal(seen.o.headers['x-worker-secret'], 'test-worker-secret');
@@ -302,7 +302,7 @@ test('export-apk: owner with client bundle is forwarded to worker with the secre
 test('export-apk: the worker is told which https origin to serve the app from (published wins, preview next, none for foreign urls)', async () => {
     strictSelect = true;
     const send = async (extra) => {
-        projectRow = { id: 'pa', creator_id: 'owner', title: 'My App', github_repo: null, ...extra };
+        projectRow = { id: 'pa', creator_id: 'owner', title: 'My App', github_repo: null, bundle: 'QUJD', ...extra };
         let body; external = (u, o) => { body = JSON.parse(o.body); return new Response(JSON.stringify({ success: true, apkSize: 5 })); };
         assert.equal((await quiet(() => post('/pa/export-apk', { userId: 'owner', bundle: 'QUJD' }))).status, 200); return body;
     };
@@ -313,10 +313,10 @@ test('export-apk: the worker is told which https origin to serve the app from (p
     strictSelect = false;
 });
 
-test('export-apk: no bundle anywhere -> 400', async () => {
+test('export-apk: no stored bundle anywhere -> 400, even when the client sends one', async () => {
     projectRow = { id: 'pa', creator_id: 'owner', title: 'T', github_repo: null };
     external = () => new Response('{}');
-    const r = await quiet(() => post('/pa/export-apk', { userId: 'owner' }));
+    const r = await quiet(() => post('/pa/export-apk', { userId: 'owner', bundle: 'QUJD' }));
     assert.equal(r.status, 400);
 });
 
