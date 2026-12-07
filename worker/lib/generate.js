@@ -30,7 +30,7 @@ const REFUSED_REQUEST = new Set([400, 413, 415, 422]);
 /**
  * image: optional { dataUrl }, only for a new app and a model that accepts pictures. Without it the request is plain text.
  * ask: the model may reply with a question instead of the app (lib/ask.js). New apps only; false leaves every prompt unchanged.
- * honest: adds the rules about never claiming something happened (lib/collab.js), to new apps and edits.
+ * honest: adds the rules about never claiming something happened (lib/collab.js), to new apps and edits. A string is used as the rules text (HONEST_RULES_INBOX).
  * screen: adds the rules about broken values on screen, likewise.
  * notes: also ask for what changed, what was not checked and a next step (a passing result may carry `notes`).
  * answer: a greeting or a question may be answered in words (the result is then { ok:true, reply } with no files).
@@ -41,7 +41,7 @@ const REFUSED_REQUEST = new Set([400, 413, 415, 422]);
 export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null, edits = false }) {
     const asEdits = edits && kind !== 'generate';
     const system = `${rules}${asEdits ? EDIT_FORMAT : FORMAT}`;
-    const closing = (base) => [data ? base.replace(data.replace[0], data.replace[1]) : base, screen && SCREEN_RULES, honest && HONEST_RULES, notes && NOTES_RULES, notes && kind !== 'generate' && NOTES_EDIT_RULE, answer && ANSWER_RULES, kind !== 'generate' && diagnose && DIAGNOSE_RULES, kind !== 'generate' && diagnose && answer && DIAGNOSE_ASK_RULE, kind !== 'generate' && nochange && NOCHANGE_RULES, data?.rule].filter(Boolean).join('\n');
+    const closing = (base) => [data ? base.replace(data.replace[0], data.replace[1]) : base, screen && SCREEN_RULES, honest && (typeof honest === 'string' ? honest : HONEST_RULES), notes && NOTES_RULES, notes && kind !== 'generate' && NOTES_EDIT_RULE, answer && ANSWER_RULES, kind !== 'generate' && diagnose && DIAGNOSE_RULES, kind !== 'generate' && diagnose && answer && DIAGNOSE_ASK_RULE, kind !== 'generate' && nochange && NOCHANGE_RULES, data?.rule].filter(Boolean).join('\n');
     if (kind === 'generate') {
         const buildRules = closing(ask ? withAskRules(BUILD_RULES) : BUILD_RULES);
         const text = `Create a complete web application for this user request: "${String(prompt).trim()}"${image ? IMAGE_NOTE : ''}\n\nRead the project rules above carefully.\n\n${buildRules}`;

@@ -4,6 +4,7 @@
 // The proxy validates again when the schema is applied, so this is the early, fixable check, not the only one.
 // Problem texts contain only table and column names (and only when they look like names), never other model-written content.
 import { validateSpec } from './vendor/schema.js';
+import { NOTICE_MISSING_PROBLEM, inboxOn, inboxTableNames, INBOX_SEND_NOTICE } from './inbox.js';
 
 export const SCHEMA_FILE = 'vibe.schema.json';
 const MAX_BYTES = 16384;
@@ -20,6 +21,7 @@ const MESSAGES = {
     bad_table_name: 'has a table name that is not lowercase letters, digits and _ starting with a letter (max 41 characters, not starting with pg_, not "sql")',
     bad_table: 'a table definition must be an object',
     bad_access: 'access must be one of owner, public_read, authenticated, private',
+    sensitive_column: 'an inbox table cannot have a column for passwords, card numbers, government id numbers or health records',
     no_columns: 'needs a non-empty "columns" object',
     too_many_columns: 'has too many columns (max 30)',
     bad_column_name: 'has a column name that is not lowercase letters, digits and _ starting with a letter',
@@ -39,7 +41,7 @@ export function parseSchemaFile(text) {
     if (Buffer.byteLength(text) > MAX_BYTES) return fail(`${SCHEMA_FILE} is too large (max ${MAX_BYTES} bytes)`);
     let raw;
     try { raw = JSON.parse(text); } catch { return fail(`${SCHEMA_FILE} is not valid JSON`); }
-    const v = validateSpec(raw);
+    const v = validateSpec(raw, { allowInbox: inboxOn() });
     if (v.ok) return { ok: true, spec: v.spec, problems: [] };
     const out = new Set();
     for (const e of v.errors) {
@@ -193,6 +195,7 @@ export function schemaProblems(files) {
         return problems;
     }
     if (!spec) return problems; // the schema is invalid: fix that first, name checks would only add noise
+    if (inboxTableNames(spec).length && !code.some((c) => c.includes(INBOX_SEND_NOTICE))) problems.push(NOTICE_MISSING_PROBLEM);
     const declared = Object.keys(spec.tables);
     const usedTables = new Set();
     const reported = new Set();
