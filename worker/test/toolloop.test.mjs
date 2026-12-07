@@ -409,3 +409,13 @@ test('what luna-style replies do: repeated blocks run once, an edit without its 
     const fourth = await run([asks, tool('finish')], { existing: big, config: { ...config, maxSteps: 2 } });
     assert.match(fourth.calls[1].messages.at(-1).content, /result left out/);
 });
+
+test('a reply with many reads, then an edit and finish: the edit still runs and finish waits for the next reply', async () => {
+    const reads = Array.from({ length: 12 }, (_, i) => tool('search', { query: `word${i}` })).join('');
+    const reply = `${reads}${edit('index.html', 'button { color: blue; }', 'button { color: red; }')}${tool('finish')}`;
+    const r = await run([reply, tool('finish')], { config: { ...config, maxSteps: 3 } });
+    assert.match(r.calls[1].messages.at(-1).content, /block\(s\) skipped/);
+    assert.equal(r.out.ok, true);
+    assert.equal(r.out.report.edits, 1);
+    assert.equal(r.out.report.steps, 2);
+});
