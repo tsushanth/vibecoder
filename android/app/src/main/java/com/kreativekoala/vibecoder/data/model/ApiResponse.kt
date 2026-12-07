@@ -133,7 +133,9 @@ data class PlansResponse(
 // --- Export APK ---
 data class ExportApkRequest(
     val userId: String,
-    val bundle: String? = null
+    // "link": the server stores the file and answers with a short-lived download link, which the app opens in the browser
+    // (the system download and install flow). The server builds from the stored project, so no bundle is sent.
+    val delivery: String = "link"
 )
 
 data class ExportApkResponse(
@@ -141,6 +143,9 @@ data class ExportApkResponse(
     val apk: String? = null,
     @SerializedName("apkSize") val apkSize: Int? = null,
     @SerializedName("buildTime") val buildTime: Double? = null,
+    val downloadUrl: String? = null,
+    val expiresAt: String? = null,
+    val fileName: String? = null,
     val error: String? = null
 )
 
