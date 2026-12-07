@@ -51,6 +51,7 @@ const MAX_CONTEXT_BYTES = 400_000;
 const MAX_NUDGES = 2;
 const MAX_REPLY_RESULT_CHARS = 24_000;
 const MAX_INVALID = 4;
+const READ_ONLY = new Set(['list_files', 'read_file', 'search', 'read_console']);
 const MIN_REPLY_TOKENS = 1200;
 
 export const toolFormat = (config) => `
@@ -83,7 +84,7 @@ Rules for the tools:
 - Only files the project already shows or files you create can be used. There is no shell, no network and no package manager.`;
 
 // what the rules above say about "files" means the tools here
-const TOOL_NOTE = 'In this task, wherever the rules say to return files, change the project with the tools instead. A <notes> block goes in the same reply as finish. A <reply> or <nochange> block, when the rules allow one, is your whole reply, without any tool block.';
+const TOOL_NOTE = 'Any instruction above to read all existing files first does not apply here: read only what the change needs (a few reads, then the edit), never the whole project. In this task, wherever the rules say to return files, change the project with the tools instead. A <notes> block goes in the same reply as finish. A <reply> or <nochange> block, when the rules allow one, is your whole reply, without any tool block.';
 
 const closingRules = ({ honest, screen, notes, answer, diagnose, nochange, data }) => [
     data ? BUILD_RULES.replace(data.replace[0], data.replace[1]) : BUILD_RULES,
@@ -216,14 +217,15 @@ export async function runToolLoop({
                 const key = JSON.stringify([c.name, c.args]);
                 if (seen.has(key)) { skipped += 1; report.duplicates = (report.duplicates || 0) + 1; continue; }
                 seen.add(key);
-                if (ran >= MAX_CALLS_PER_REPLY) { skipped += 1; continue; }
-                ran += 1;
+                // only reads are limited per reply: an edit or a check written after many reads must still run
+                if (READ_ONLY.has(c.name)) { if (ran >= MAX_CALLS_PER_REPLY) { skipped += 1; continue; } ran += 1; }
                 const r = await box.run(c);
                 // what one reply may bring back is bounded, so a model that asks for the whole project in pieces cannot fill the context
                 if (resultChars + r.text.length > MAX_REPLY_RESULT_CHARS) results.push(resultBlock(c.name, { ok: false, text: 'result left out: this reply asked for too much at once; ask for less' }));
                 else { resultChars += r.text.length; results.push(resultBlock(c.name, r)); }
             }
-            if (skipped) results.push(resultBlock('reply', { ok: false, text: `${skipped} block(s) skipped: repeated, or more than ${MAX_CALLS_PER_REPLY} different ones in one reply` }));
+            if (skipped) finishing = false; // work was left out of this reply: the end of it cannot be judged yet
+            if (skipped) results.push(resultBlock('reply', { ok: false, text: `${skipped} block(s) skipped: repeated, or more than ${MAX_CALLS_PER_REPLY} different reads in one reply (finish was not run: ask again for what you still need, then finish)` }));
             if (unreadable) { results.push(resultBlock('reply', { ok: false, text: 'a block could not be read and was not run (check the form: edits end with </replace>, tool blocks with </tool>)' })); finishing = false; }
             if (box.counts.invalid >= MAX_INVALID) return stop('invalid_calls');
 
