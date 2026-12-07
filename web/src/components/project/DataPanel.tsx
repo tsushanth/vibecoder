@@ -102,6 +102,7 @@ export function DataPanel({ projectId, reloadKey }: Props) {
 
   const data = load.state === 'ready' ? load.data : null;
   const table: DataTable | undefined = data?.tables.find((x) => x.name === viewing);
+  const columnLabel = (name: string) => (name === 'submitter' ? t('data.submitter') : name === 'created_at' ? t('data.createdAt') : name);
 
   return (
     <section className="border-t border-border py-6" aria-labelledby="data-title">
@@ -178,31 +179,32 @@ export function DataPanel({ projectId, reloadKey }: Props) {
               {rows.state === 'ready' && (
                 <>
                   {rows.data.rows.length === 0 ? <p className="mt-2 text-muted">{t('data.noRows')}</p> : (
-                    <div className="mt-2 max-h-[28rem] overflow-auto rounded-lg border border-border bg-card">
-                      <table className="min-w-full text-left text-sm">
-                        <thead className="sticky top-0 bg-surface text-xs text-muted">
-                          <tr>
+                    // Narrow card: each row is its own block with the column name above each value. Wide card: a table. Long values wrap in both, so nothing needs sideways scrolling.
+                    <div className="@container mt-2 max-h-[28rem] overflow-y-auto overflow-x-hidden rounded-lg border border-border bg-card">
+                      <table className="block w-full text-left text-sm @xl:table">
+                        <thead className="sr-only @xl:not-sr-only @xl:table-header-group @xl:sticky @xl:top-0 @xl:bg-surface @xl:text-xs @xl:text-muted">
+                          <tr className="@xl:table-row">
                             {rows.data.columns.filter((c) => c.name !== 'id').map((c) => (
-                              <th key={c.name} scope="col" className="px-3 py-2 font-medium">{c.name === 'submitter' ? t('data.submitter') : c.name === 'created_at' ? t('data.createdAt') : c.name}</th>
+                              <th key={c.name} scope="col" className="px-3 py-2 font-medium">{columnLabel(c.name)}</th>
                             ))}
                             <th scope="col" className="px-3 py-2" />
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-border">
+                        <tbody className="block divide-y divide-border @xl:table-row-group">
                           {rows.data.rows.map((row, i) => {
                             const id = typeof row.id === 'string' ? row.id : '';
                             return (
-                              <tr key={id || i} className="align-top">
+                              <tr key={id || i} className="block px-3 py-2 align-top @xl:table-row @xl:p-0">
                                 {rows.data.columns.filter((c) => c.name !== 'id').map((c) => (
                                   // A text node in a cell: a value holding markup, a link or an image address is shown as characters.
-                                  <td key={c.name} className="max-w-[20rem] whitespace-pre-wrap break-words px-3 py-2">{cellText(row[c.name])}</td>
+                                  <td key={c.name} data-label={columnLabel(c.name)} className="block min-w-0 whitespace-pre-wrap py-1 [overflow-wrap:anywhere] before:block before:text-xs before:text-muted before:content-[attr(data-label)] @xl:table-cell @xl:px-3 @xl:py-2 @xl:before:hidden">{cellText(row[c.name])}</td>
                                 ))}
-                                <td className="whitespace-nowrap px-3 py-2 text-right">
+                                <td className="block py-1 @xl:table-cell @xl:px-3 @xl:py-2 @xl:text-right">
                                   {id && (
-                                    <>
+                                    <div className="flex flex-wrap gap-1 @xl:justify-end">
                                       <button onClick={() => void removeRow(table.name, id, false)} disabled={busy} className="rounded px-2 py-1 text-danger transition hover:bg-surface disabled:opacity-60">{t('data.deleteRow')}</button>
                                       {table.people && <button onClick={() => void removeRow(table.name, id, true)} disabled={busy} className="rounded px-2 py-1 text-danger transition hover:bg-surface disabled:opacity-60">{t('data.deletePerson')}</button>}
-                                    </>
+                                    </div>
                                   )}
                                 </td>
                               </tr>
