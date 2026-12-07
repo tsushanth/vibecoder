@@ -14,6 +14,7 @@ import { requireSecret } from "./requireSecret.js";
 import { requireInternal } from "./internalAuth.js";
 import { BEACON_PATH, createVisitCounter, injectBeacon } from "./visits.js";
 import { siteFor, subdomainFromHost as hostSubdomain } from "./hostRouting.js";
+import { injectPwa, mountPwa, pwaEnabledFor } from "./pwa.js";
 import { reportFailure, installCrashHandlers, createStreakGate } from "./failureReporter.js";
 
 installCrashHandlers();
@@ -360,7 +361,7 @@ const siteShowsPicture = createReferenceCheck({
 
 const blockedReferencePicture = createReferenceGuard(siteShowsPicture, () => notFoundPage(null));
 
-async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false, reportErrors = false } = {}) {
+async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false, reportErrors = false, installable = false } = {}) {
   if (await blockedReferencePicture(subdomain, reqPath, res)) return;
   // Before anything is read, so no fallback can hand such a file out (hiddenFiles.js).
   if (isHiddenPath(reqPath)) {
@@ -406,6 +407,8 @@ async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false, 
       let html = injectAds(body.toString("utf-8"), "promo", subdomain);
       if (presetAppId) html = injectAppId(html, subdomain);
       if (reportErrors) html = injectEarly(html, PREVIEW_REPORTER);
+      // "Add to home screen": only a published app's own address, never a preview or the builder's frame (pwa.js; off unless PWA_INSTALL is set).
+      if (installable && !reportErrors && pwaEnabledFor(subdomain)) html = injectPwa(html);
       body = Buffer.from(injectBeacon(html));
     }
 
@@ -649,6 +652,15 @@ app.get("/p/:subdomain", (req, res) => {
 // Visit beacon from a published page
 // ---------------------------------------------------------------------------
 
+mountPwa(app, {
+  siteFor: (req) => siteFor(req.headers, domainMap, BASE_DOMAIN),
+  readIndex: async (subdomain) => {
+    const { data, error } = await supabase.storage.from(STORAGE_BUCKET).download(`${subdomain}/index.html`);
+    return error || !data ? null : data.text();
+  },
+  record: () => supabase.from("app_events").insert({ event: "pwa_installed", props: {} }),
+});
+
 app.post(BEACON_PATH, (req, res) => {
   const site = siteFor(req.headers, domainMap, BASE_DOMAIN);
   visits.handleBeacon(req, res, site.subdomain, site.host);
@@ -671,7 +683,7 @@ app.get("*", async (req, res) => {
     if (!req.path || req.path === "/" || req.path.endsWith(".html")) {
       trackPlay(customSubdomain, ip);
     }
-    return await serveFromStorage(customSubdomain, req.path, res, { presetAppId: true, reportErrors: req.query[PREVIEW_PARAM] === "1" });
+    return await serveFromStorage(customSubdomain, req.path, res, { presetAppId: true, reportErrors: req.query[PREVIEW_PARAM] === "1", installable: true });
   }
 
   const subdomain = subdomainFromHost(rawHost);
@@ -683,7 +695,7 @@ app.get("*", async (req, res) => {
     trackPlay(subdomain, ip);
   }
 
-  await serveFromStorage(subdomain, req.path, res, { reportErrors: req.query[PREVIEW_PARAM] === "1" });
+  await serveFromStorage(subdomain, req.path, res, { reportErrors: req.query[PREVIEW_PARAM] === "1", installable: true });
 });
 
 // ---------------------------------------------------------------------------
