@@ -29,8 +29,9 @@ before(async () => {
     app.locals.verifyUser = async (req) => ({ 'Bearer tok-owner': 'owner-1', 'Bearer tok-other': 'other-2' })[req.headers.authorization] || null;
     app.use('/api/domains', router);
     srv = await listen(app);
+    process.env.CUSTOM_DOMAINS_V2 = '1';
 });
-after(async () => { await srv.close(); });
+after(async () => { delete process.env.CUSTOM_DOMAINS_V2; await srv.close(); });
 
 const call = (method, path, { token, body } = {}) => fetch(`${srv.base}/api/domains/${path}`, {
     method,
@@ -44,6 +45,7 @@ const routes = {
     add: (userId, token) => call('POST', 'dep-1/add', { token, body: { userId, domain: 'www.shop.example' } }),
     verify: (userId, token) => call('POST', 'dep-1/verify', { token, body: { userId } }),
     status: (userId, token) => call('GET', `dep-1?userId=${userId}`, { token }),
+    check: (userId, token) => call('GET', `dep-1/check?userId=${userId}`, { token }),
     remove: (userId, token) => call('DELETE', 'dep-1', { token, body: { userId } }),
 };
 
@@ -89,4 +91,12 @@ test('domain routes: anonymous device ids keep working without a token, as on th
 test('domain routes: a missing user id is still a 400, not a sign-in error', async () => {
     const r = await quiet(() => call('POST', 'dep-1/verify', { body: {} }));
     assert.equal(r.status, 400);
+});
+
+test('domain check route stays hidden while the reworked flow is off', async () => {
+    delete process.env.CUSTOM_DOMAINS_V2;
+    try {
+        const r = await quiet(() => routes.check('owner-1', 'tok-owner'));
+        assert.equal(r.status, 404);
+    } finally { process.env.CUSTOM_DOMAINS_V2 = '1'; }
 });
