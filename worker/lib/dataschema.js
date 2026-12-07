@@ -21,7 +21,7 @@ const MESSAGES = {
     bad_table_name: 'has a table name that is not lowercase letters, digits and _ starting with a letter (max 41 characters, not starting with pg_, not "sql")',
     bad_table: 'a table definition must be an object',
     bad_access: 'access must be one of owner, public_read, authenticated, private',
-    sensitive_column: 'an inbox table cannot have a column for passwords, card numbers, government id numbers or health records',
+    sensitive_column: 'an inbox table cannot have a column for passwords, card numbers, government id numbers',
     no_columns: 'needs a non-empty "columns" object',
     too_many_columns: 'has too many columns (max 30)',
     bad_column_name: 'has a column name that is not lowercase letters, digits and _ starting with a letter',

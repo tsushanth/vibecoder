@@ -138,6 +138,19 @@ interface VibeBuildApi {
     @DELETE("api/projects/{id}/secrets/{name}")
     suspend fun deleteSecret(@Path("id") id: String, @Path("name") name: String)
 
+    // What a published app collected, for its creator only (identity from the access token; answers 404 while the server switch is off)
+    @GET("api/projects/{id}/data")
+    suspend fun getData(@Path("id") id: String, @Query("app") app: String?): DataOverviewResponse
+
+    @GET("api/projects/{id}/data/{table}")
+    suspend fun getDataPage(@Path("id") id: String, @Path("table") table: String, @Query("page") page: Int, @Query("app") app: String?): DataPageResponse
+
+    @DELETE("api/projects/{id}/data/{table}/rows/{rowId}")
+    suspend fun deleteDataRow(@Path("id") id: String, @Path("table") table: String, @Path("rowId") rowId: String, @Query("app") app: String?)
+
+    @DELETE("api/projects/{id}/data/{table}/people/{rowId}")
+    suspend fun deleteDataPerson(@Path("id") id: String, @Path("table") table: String, @Path("rowId") rowId: String, @Query("app") app: String?)
+
     // Export APK
     @POST("api/projects/{id}/export-apk")
     suspend fun exportApk(
