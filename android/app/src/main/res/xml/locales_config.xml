@@ -67,4 +67,11 @@
     <locale android:name="si" />
     <locale android:name="sq" />
     <locale android:name="ur" />
+    <locale android:name="zu" />
+    <locale android:name="my" />
+    <locale android:name="km" />
+    <locale android:name="lo" />
+    <locale android:name="am" />
+    <locale android:name="ky" />
+    <locale android:name="uz" />
 </locale-config>
