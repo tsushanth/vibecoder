@@ -25,7 +25,7 @@ test("title and colour come out as plain text, bounded, and the manifest is buil
   assert.equal(themeColorOf('<meta name="theme-color" content="#7c3aed">'), "#7c3aed");
   assert.equal(themeColorOf('<meta name="theme-color" content="red;}</style>">'), null);
   const m = buildManifest({ subdomain: "my-app", html: `<title>${"x".repeat(100)}"</script></title>` });
-  assert.ok(m.name.length <= 45); assert.ok(m.short_name.length <= 12);
+  assert.ok(m.name.length <= 45); assert.ok(m.short_name.length <= 12); assert.ok(!m.short_name.includes("…"));
   assert.doesNotThrow(() => JSON.parse(JSON.stringify(m)));
   assert.equal(buildManifest({ subdomain: "my-app", html: "" }).name, "my-app");
   assert.deepEqual(m.icons.map((i) => i.sizes), ["192x192", "512x512"]);

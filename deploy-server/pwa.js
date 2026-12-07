@@ -53,7 +53,7 @@ export function buildManifest({ subdomain, html = "" }) {
   const color = themeColorOf(html) || "#111111";
   return {
     name,
-    short_name: cut(name, 12),
+    short_name: name.slice(0, 12).trimEnd(), // the launcher cuts the label itself; no ellipsis of ours
     start_url: "/",
     scope: "/",
     display: "standalone",
