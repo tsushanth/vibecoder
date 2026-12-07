@@ -1,5 +1,8 @@
 # Deployed releases (Play)
 
+## Android 2.7.6 (82) 2026-12-07: production completed 100% (raised by the release-approvals engine on its normal 48 h ladder)
+- Source: origin/main `b4cbcd6`, tag `play/2.7.6-82`. AAB sha256 `10d8a789db74c035d740e0477af60426dbc17e756d9b1778bd21ae80f3ff0cf1`. [ra-completed play/2.7.6-82]
+- Every step of the rollout (time at each fraction, gate results, who changed it) is in the release-approvals ledger on the Mac mini; the earlier entry for this versionCode below records the internal upload and its checks.
 ## Builder: sign-in and saved data switched on; changes as edit blocks switched on, build server only, 2026-12-07 UTC (PRs #274, #292, #296)
 - What: the build server's worker now runs with `BACKEND_RULES_ENABLED=true`, `AUTH_CODE_ENABLED=true` (the code from #274, applied 12-04 with both off) and `EDIT_CHANGES_ENABLED=true` (#292). `/health` shows `backendRules`, `signInCode` and `editChanges` true. The proxy already had `AUTH_CODE_ENABLED=true` since 12-04. No API, proxy or web release; no migration.
 - Files on the server: `lib/generate.js` (md5 e59365c5feec85a69cac129ee486cdc1) and new `lib/edits.js` (f4fba2d781b22fa5be9c040cfebfb8aa) equal main (9fec135 and later); `server.js` has five small lines for the edit switch (the rest of the server's `server.js` is the server's own; it also carries another package's APK change made at 07:01 PT). `lib/backendplan.js` stays at d9bdc7f0 (the #274 version): main's copy now imports `lib/inbox.js` (#306) and #296's sharing check is not on the server yet; both come with the inbox step.
