@@ -22,6 +22,13 @@ object PromptLimit {
         return Result((new.substring(0, head) + added + new.substring(new.length - tail)).takeWhole(max), cut = true)
     }
 
+    /** Dictated [spoken] text goes after what is already typed, one space between; pass the result through [apply]. */
+    fun withDictation(current: String, spoken: String): String {
+        val said = spoken.trim()
+        if (said.isEmpty()) return current
+        return if (current.isBlank()) said else current.trimEnd() + " " + said
+    }
+
     private fun String.takeWhole(n: Int): String {
         val cut = take(n.coerceAtLeast(0))
         return if (cut.length < length && cut.isNotEmpty() && cut.last().isHighSurrogate()) cut.dropLast(1) else cut

@@ -554,6 +554,8 @@
     <string name="progress_building_android">Building Android app...</string>
     <string name="progress_saving_apk">Saving APK...</string>
     <string name="stt_prompt">Describe your app idea...</string>
+    <!-- English only for now: shown just on the rare device with no speech recognition app. -->
+    <string name="stt_unavailable" translatable="false">Voice input isn\'t available on this device.</string>
     <string name="err_rate_limit">You\'ve reached the limit for now. Please try again a little later.</string>
     <string name="err_stream_empty">Empty response body</string>
     <string name="err_stream_error">Stream error</string>
