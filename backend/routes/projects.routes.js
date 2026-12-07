@@ -28,6 +28,7 @@ import { filterBrowseProjects } from '../services/browseFilter.js';
 import { reportFailure } from '../lib/failureReporter.js';
 import { markProjectFailed, FAIL_CLASS, _deps as failureDeps } from '../lib/buildFailure.js';
 import { appEvents, buildEvents, sourceFromRequest, channelFromRequest } from '../lib/appEventsInstance.js';
+import { releaseDomainsForProjects } from '../services/domainService.js';
 import { promptLengthBucket } from '../lib/appEvents.js';
 import { buildFailureRate } from '../lib/buildFailureRateInstance.js';
 import { recordLlm } from '../lib/llmUsageInstance.js';
@@ -3209,6 +3210,8 @@ router.delete('/:id', async (req, res) => {
         // A custom domain is removed (certificate, record, the proxy's allowed address) while the deployment row that names it still
         // exists: deleting the row takes the domain record with it, and an unremoved certificate would stay. Only with APP_DATA_PURGE=on.
         const domainStep = await removeCustomDomains({ db: supabase, deploymentIds: (siteRows || []).map((d) => d.id), removeDomain: req.app.locals.removeDomain || removeCustomDomain });
+        // Whatever is left (the purge switch is off, or its removal failed) goes now, so no certificate outlives its app.
+        await releaseDomainsForProjects([id]);
 
         // Remove the project's deployments first: they reference the project, so leaving the row (even marked deleted) made
         // deleting any published project fail with a foreign key error.
