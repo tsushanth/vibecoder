@@ -131,7 +131,7 @@ export function validateJobs(input, ctx = {}) {
                 }
                 if (tableOk && hasTables) {
                     for (const [col, def] of Object.entries(ctx.tables[s.table].columns)) if (def.required && def.default === undefined && !own(s.map, col)) bad('missing_required_column', { table: s.table, column: col });
-                    if (ctx.tables[s.table].access === 'owner' && good) warnings.push({ code: 'owner_table_rows_have_no_owner', job: jobId, table: s.table });
+                    if ((ctx.tables[s.table].access === 'owner' || ctx.tables[s.table].access === 'inbox') && good) warnings.push({ code: 'owner_table_rows_have_no_owner', job: jobId, table: s.table });
                 }
                 if (tableOk) save = { table: s.table, map };
             }

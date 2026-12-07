@@ -16,14 +16,14 @@ const digest = (s) => createHash('sha256').update(String(s)).digest();
 const json = (status, body) => ({ status, body });
 const noBody = (status) => ({ status });
 
-export const ADMIN_SUBS = ['secrets', 'ensure', 'enabled', 'domains', 'manifest', 'copy-secrets', 'schema', 'jobs', 'usage', 'limits', 'verify'];
+export const ADMIN_SUBS = ['secrets', 'ensure', 'enabled', 'domains', 'manifest', 'copy-secrets', 'schema', 'jobs', 'usage', 'limits', 'verify', 'data'];
 export const ADMIN_PATH = new RegExp(`^/admin/apps/([^/]+)(?:/(${ADMIN_SUBS.join('|')})(?:/([^/]+))?)?$`);
 export const ADMIN_BODY_LIMIT = 8192;
 // a full schema (20 tables x 30 columns) is bigger than the other admin payloads; the backend caps the schema file it reads at 64 KB, so this leaves room for the wrapper and for a direct caller
 export const SCHEMA_BODY_LIMIT = 131072;
 const MAX_SCHEMA_ERRORS = 20;
 
-export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, secretStore, limiterStore, baseDomain, dataExecutor, jobsAdmin, usageAdmin, verifyAdmin, now = () => Date.now() }) {
+export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, secretStore, limiterStore, baseDomain, dataExecutor, jobsAdmin, usageAdmin, verifyAdmin, dataAdmin, inboxEnabled = false, now = () => Date.now() }) {
     const expected = digest(token);
     const minute = () => Math.floor(now() / 60_000);
     const validDomains = (domains) => Array.isArray(domains) && domains.length <= MAX_DOMAINS && domains.every((d) => typeof d === 'string' && HOSTNAME.test(d) && !d.endsWith(`.${baseDomain}`) && d !== baseDomain);
@@ -106,7 +106,7 @@ export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, s
             if (!(await appStore.get(appId))) return json(404, { error: 'unknown_app' });
             const body = await req.readBody(SCHEMA_BODY_LIMIT);
             if (body.error) return json(body.error, { error: body.error === 413 ? 'request_too_large' : 'bad_json' });
-            const v = validateSpec(body.value.spec);
+            const v = validateSpec(body.value.spec, { allowInbox: inboxEnabled });
             if (!v.ok) return json(400, { error: 'invalid_schema', errors: v.errors.slice(0, MAX_SCHEMA_ERRORS) });
             const out = await dataExecutor.planSchema({ appId, spec: v.spec });
             if (!out.ok) return json(400, { error: 'invalid_schema', errors: (out.errors || []).slice(0, MAX_SCHEMA_ERRORS) });
@@ -127,7 +127,7 @@ export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, s
             const allow = body.value.allowDestructive === undefined ? false : body.value.allowDestructive;
             const wider = body.value.allowWiderAccess === undefined ? false : body.value.allowWiderAccess;
             if (typeof allow !== 'boolean' || typeof wider !== 'boolean') return json(400, { error: 'invalid_allow_destructive' });
-            const v = validateSpec(body.value.spec);
+            const v = validateSpec(body.value.spec, { allowInbox: inboxEnabled });
             if (!v.ok) return json(400, { error: 'invalid_schema', errors: v.errors.slice(0, MAX_SCHEMA_ERRORS) });
             const out = await dataExecutor.applySchema({ appId, spec: v.spec, allowDestructive: allow, allowWiderAccess: wider });
             if (out.ok) return json(200, { version: out.version, applied: out.applied });
@@ -144,6 +144,11 @@ export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, s
         if (sub === 'usage' || sub === 'limits') {
             if (name !== undefined || !usageAdmin) return json(404, { error: 'not_found' });
             return usageAdmin({ appId, sub, method: req.method, query: req.query, readBody: req.readBody });   // see ../vibe-proxy/usage-admin.js
+        }
+
+        if (sub === 'data') {
+            if (!dataAdmin) return json(404, { error: 'not_found' });   // see ../data/adminData.js
+            return dataAdmin({ appId, name, method: req.method, query: req.query });
         }
 
         if (sub === 'verify') {

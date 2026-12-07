@@ -12,7 +12,7 @@ const CODE = /^\d{6}$/;
 const sha = (t) => createHash('sha256').update(t).digest();
 
 // codes: one-time sign-in codes by email (AUTH_CODE_ENABLED). Off, request({method:'code'}) still sends a link and nothing else changes.
-export function createAuthService({ store, limiterStore, mailer, linkFor, masterKey, now = () => Date.now(), limits = {}, limitsFor, codes = false }) {
+export function createAuthService({ store, limiterStore, mailer, linkFor, masterKey, now = () => Date.now(), limits = {}, limitsFor, codes = false, noticeFor }) {
     const L = { perEmailPerHour: 5, perIpPerHour: 20, perAppPerDay: 200, codeTriesPerCode: 5, codeFailsPerIpPerHour: 30, codeFailsPerAddressPer6h: 10, ...limits };
     const key = (appId) => deriveAppKey(masterKey, appId);
     const hour = () => Math.floor(now() / 3_600_000);
@@ -43,18 +43,20 @@ export function createAuthService({ store, limiterStore, mailer, linkFor, master
                 if ((await limiterStore.incr(`authip:${appId}:${ip}:${hour()}`, 7200)) > L.perIpPerHour) return { ok: false, reason: 'rate_limited' };
                 if ((await limiterStore.incr(`authapp:${appId}:${day()}`, 26 * 3600)) > appCap) return { ok: false, reason: 'rate_limited' };
             } catch { return { ok: false, reason: 'unavailable' }; }
+            let notice = null; // a fixed sentence for apps whose maker reads what people send (data/inboxNotice.js); a lookup failure sends none
+            if (noticeFor) { try { notice = (await noticeFor(appId)) || null; } catch { notice = null; } }
             if (codes && method === 'code') { // the same email, hourly, per-address and daily caps as a link: asking for a code cannot be used to get around them
                 const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
                 try {
                     await store.addCode({ codeHash: codeHash(appId, e, code), appId, email: e, expiresAt: now() + CODE_TTL_MS });
-                    await mailer.sendCode({ to: e, appId, code });
+                    await mailer.sendCode({ to: e, appId, code, ...(notice ? { notice } : {}) });
                 } catch { return { ok: false, reason: 'send_failed' }; }
                 return { ok: true };
             }
             const token = randomBytes(32).toString('base64url');
             try {
                 await store.addLink({ tokenHash: sha(token), appId, email: e, expiresAt: now() + LINK_TTL_MS });
-                await mailer.send({ to: e, appId, link: await linkFor(appId, token) });
+                await mailer.send({ to: e, appId, link: await linkFor(appId, token), ...(notice ? { notice } : {}) });
             } catch { return { ok: false, reason: 'send_failed' }; }
             return { ok: true };
         },

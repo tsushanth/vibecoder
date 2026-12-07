@@ -21,6 +21,7 @@ import { reconcileDomains } from './services/domainService.js';
 import appdataRoutes from './routes/appdata.routes.js';
 import { createSecretsRouter } from './routes/secrets.routes.js';
 import { createUsageRouter } from './routes/usage.routes.js';
+import { createDataRouter } from './routes/data.routes.js';
 import { createSchemaPlanRouter } from './routes/schemaPlan.routes.js';
 import { createBillingPortalRouter } from './routes/billingPortal.routes.js';
 import { createThumbnailRouter } from './routes/thumbnail.routes.js';
@@ -64,6 +65,8 @@ const WEB_ORIGINS = ['https://vibebuild.cc', 'https://www.vibebuild.cc', 'https:
 const proxyAdmin = createProxyAdmin({ baseUrl: process.env.PROXY_ADMIN_URL, token: process.env.PROXY_ADMIN_TOKEN });
 app.use('/api/projects/:id/secrets', cors({ origin: WEB_ORIGINS }), createSecretsRouter({ proxyAdmin }));
 app.use('/api/projects/:id/usage', cors({ origin: WEB_ORIGINS }), createUsageRouter({ proxyAdmin }));
+// What a published app collected, for its maker (off until DATA_VIEW=on): token-authenticated, creator only, its own CORS.
+app.use('/api/projects/:id/data', cors({ origin: WEB_ORIGINS, exposedHeaders: ['Content-Disposition', 'X-Export-Rows', 'X-Export-Truncated'] }), createDataRouter({ proxyAdmin }));
 app.use('/api/projects/:id/schema', cors({ origin: WEB_ORIGINS }), createSchemaPlanRouter({ proxyAdmin }));
 // App thumbnails over https (the stored URL is the plain-http screenshot service). Public images: no auth, no CORS needed for <img>.
 app.use('/api/projects/:id/thumbnail', createThumbnailRouter());

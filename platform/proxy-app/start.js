@@ -25,6 +25,8 @@ import { createCrawler } from '../verify/crawler.js';
 import { createPinnedFetch } from '../verify/pinnedFetch.js';
 import { createSpendGuard } from '../verify/spend.js';
 import { createDataExecutor } from '../data/executor.js';
+import { createDataAdmin } from '../data/adminData.js';
+import { INBOX_SIGNIN_NOTICE, hasInboxTable } from '../data/inboxNotice.js';
 import { createAppPurger } from '../store/purge.js';
 import { createJobsStore } from '../jobs/store.js';
 import { createJobsAdmin } from '../jobs/admin.js';
@@ -69,6 +71,7 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
     const authService = mailer ? createAuthService({
         store: createAuthStore({ pool }), limiterStore: stores.limiterStore, masterKey: config.secrets.masterKey,
         mailer, limitsFor, codes: config.authCodeEnabled,
+        noticeFor: config.inboxEnabled ? async (appId) => (hasInboxTable((await dataExecutor.peekSpec(appId)).spec) ? INBOX_SIGNIN_NOTICE : null) : undefined,
         linkFor: async (appId, token) => { const app = await stores.appStore.get(appId); return `https://${app?.domains?.[0] || `${appId}.${config.baseDomain}`}/?vibe_login=${token}`; },
     }) : undefined;
     // End-user notifications share the sender and are on only when it is configured. sendToUser is the in-process entry for scheduled jobs.
@@ -113,9 +116,21 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
         purgeVerify(); verifyPurgeTimer = setInterval(purgeVerify, 86_400_000); verifyPurgeTimer.unref();
     }
     const payService = createPayService({ secretStore: stores.secretStore, limiter, limiterStore: stores.limiterStore, orderStore: createOrderStore({ pool }), auth: authService, fetchImpl, baseDomain: config.baseDomain });
+    // The maker's dashboard names the person behind a row of an `inbox` table, and can remove everything one person has in the app.
+    const peopleStorage = createStorageStore({ pool });
+    const people = {
+        async emailsFor(appId, ids) { return new Map((await pool.query('select id, email from platform.end_users where app_id = $1 and id = any($2::uuid[])', [appId, ids])).rows.map((r) => [r.id, r.email])); },
+        async erase(appId, userId) {
+            let files = 0;
+            if (storageService) { const out = await storageService.removeAll({ appId, userId }); files = out.files; if (!out.ok) return { ok: false, code: 'files_not_removed' }; }
+            else if ((await peopleStorage.keys({ appId, userId, limit: 1 })).length) return { ok: false, code: 'storage_unavailable' };
+            await pool.query('delete from platform.end_users where app_id = $1 and id = $2', [appId, userId]); // their sessions, file records and opt-outs go with it
+            return { ok: true, files };
+        },
+    };
     const purgeApp = createAppPurger({ stores, executor: dataExecutor, storageService, storageStore: createStorageStore({ pool }) });
     const handler = createHandler({
-        purgeApp,
+        inboxEnabled: config.inboxEnabled, purgeApp, dataAdmin: createDataAdmin({ appStore: stores.appStore, executor: dataExecutor, people }),
         jobsAdmin: createJobsAdmin({ store: jobsStore, appStore: stores.appStore }),
         dataExecutor, usage, limitsFor,
         usageAdmin: createUsageAdmin({ appStore: stores.appStore, usageStore: stores, limitsStore: stores.limitsStore, limitsResolver, defaults: limitDefaults, executor: dataExecutor, storageStore: createStorageStore({ pool }), limiterStore: stores.limiterStore }),
