@@ -66,6 +66,7 @@ fun AccountScreen(
         "ar", "id", "ms", "nl", "pl", "ru", "th", "tl", "tr", "vi",
         "cs", "el", "fi", "hu", "ro", "sv", "uk",
         "he", "da", "nb", "bg", "hr", "sk", "sl", "sr", "lt", "lv", "ca", "bn", "ta", "te", "mr", "gu", "kn", "ml", "fa", "sw",
+        "af", "az", "be", "bs", "et", "eu", "gl", "hy", "is", "ka", "kk", "mk", "mn", "ne", "pa", "si", "sq", "ur",
     )
 
     val currentLocale = AppCompatDelegate.getApplicationLocales().toLanguageTags().ifEmpty { "en" }
@@ -494,4 +495,5 @@ private fun sameLanguage(a: String, b: String): Boolean {
     return base(b) in UI_ONLY_LANGUAGES && base(a.substringBefore(',')) == base(b)
 }
 
-private val UI_ONLY_LANGUAGES = setOf("he", "da", "nb", "bg", "hr", "sk", "sl", "sr", "lt", "lv", "ca", "bn", "ta", "te", "mr", "gu", "kn", "ml", "fa", "sw")
+private val UI_ONLY_LANGUAGES = setOf("he", "da", "nb", "bg", "hr", "sk", "sl", "sr", "lt", "lv", "ca", "bn", "ta", "te", "mr", "gu", "kn", "ml", "fa", "sw",
+    "af", "az", "be", "bs", "et", "eu", "gl", "hy", "is", "ka", "kk", "mk", "mn", "ne", "pa", "si", "sq", "ur")
