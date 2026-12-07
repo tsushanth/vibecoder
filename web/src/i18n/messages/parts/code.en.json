@@ -1,0 +1,31 @@
+{
+  "code": {
+    "title": "Code",
+    "hint": "The files of your app. You can read them here and download them. They cannot be changed here.",
+    "show": "Show the code",
+    "hide": "Hide the code",
+    "download": "Download as ZIP",
+    "downloading": "Preparing the ZIP...",
+    "downloaded": "Your ZIP was downloaded.",
+    "downloadedOmitted": "Your ZIP was downloaded. It leaves out {count, plural, one {# file} other {# files}} whose names it cannot carry.",
+    "loading": "Loading the code...",
+    "retry": "Try again",
+    "files": "Files",
+    "pickFile": "Choose a file to read it.",
+    "fileLabel": "Contents of {name}",
+    "tooLarge": "This file is too large to show here. It is in the ZIP.",
+    "notText": "This file is not text. It is in the ZIP.",
+    "skipped": "{count, plural, one {# file} other {# files}} could not be listed because of their names.",
+    "error": {
+      "signIn": "Sign in again to see the code.",
+      "notFound": "We could not find this app.",
+      "noFiles": "There are no files to show yet.",
+      "busy": "The code is busy right now. Try again in a few seconds.",
+      "unavailable": "The code is not available right now. Try again later.",
+      "rateLimited": "Too many requests. Try again in a minute.",
+      "unreadable": "The stored files could not be read.",
+      "network": "We could not reach VibeBuild. Check your connection and try again.",
+      "unknown": "Something went wrong. Try again."
+    }
+  }
+}

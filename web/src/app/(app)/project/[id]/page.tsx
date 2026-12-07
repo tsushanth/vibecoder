@@ -26,6 +26,8 @@ import { ChatPanel } from '@/components/builder/ChatPanel';
 import { PublishDialog } from '@/components/builder/PublishDialog';
 import { SecretsPanel } from '@/components/project/SecretsPanel';
 import { UsagePanel } from '@/components/project/UsagePanel';
+import { CodeSection } from '@/components/project/CodeSection';
+import { CODE_VIEW } from '@/lib/codeAccess';
 import { VersionsPopover } from '@/components/builder/VersionsPopover';
 import { shortAddress, useRelativeTime } from '@/components/project/ProjectCard';
 import { OwnerAppLink } from '@/components/project/OwnerAppLink';
@@ -811,6 +813,7 @@ export default function ProjectBuilderPage() {
           <div className="mt-8">
             {isOwner && user && <SecretsPanel projectId={id} reloadKey={panelsReloadKey} />}
             {isOwner && user && <UsagePanel projectId={id} reloadKey={panelsReloadKey} />}
+            {CODE_VIEW && isOwner && user && <CodeSection projectId={id} projectTitle={project.title} />}
             {isOwner && user && (
               <DomainSection
                 projectId={id}
