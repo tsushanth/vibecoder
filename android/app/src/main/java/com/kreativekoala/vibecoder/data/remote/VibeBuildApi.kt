@@ -140,7 +140,7 @@ interface VibeBuildApi {
 
     // What a published app collected, for its creator only (identity from the access token; answers 404 while the server switch is off)
     @GET("api/projects/{id}/data")
-    suspend fun getData(@Path("id") id: String, @Query("app") app: String?): DataOverviewResponse
+    suspend fun getData(@Path("id") id: String, @Query("app") app: String?, @Query("peek") peek: String?): DataOverviewResponse
 
     @GET("api/projects/{id}/data/{table}")
     suspend fun getDataPage(@Path("id") id: String, @Path("table") table: String, @Query("page") page: Int, @Query("app") app: String?): DataPageResponse

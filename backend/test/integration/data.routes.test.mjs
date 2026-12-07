@@ -72,6 +72,13 @@ test('answers are never cached, never sniffed, and carry no cookie', async () =>
     assert.equal(r.headers.get('cache-control'), 'no-store'); assert.equal(r.headers.get('x-content-type-options'), 'nosniff'); assert.equal(r.headers.get('set-cookie'), null);
 });
 
+test('a peek (does the card show?) answers the same but is not counted as the panel being opened', async () => {
+    reset();
+    const r = await req('GET', `${PID}/data?peek=1`);
+    assert.equal(r.status, 200); assert.equal((await r.json()).tables.length, 2);
+    assert.deepEqual(emitted, []);
+});
+
 test('overview: the published app by default, the preview on request, tables as the proxy reports them; one measured event with a count only', async () => {
     reset();
     const r = await req('GET', `${PID}/data`); const b = await r.json();
