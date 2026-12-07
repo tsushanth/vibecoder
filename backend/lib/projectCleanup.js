@@ -4,11 +4,14 @@
 import { resolveDeletionTargets } from './deletionTargets.js';
 import { removeSites, disableSiteApps } from './siteRemoval.js';
 import { deleteProjectRepos, deleteThumbnails } from './accountCleanup.js';
+import { purgeAppData } from './appDataPurge.js';
 
-/** Resolves { failed: ['ownership'|'proxy'|'sites'|'github'|'github_not_found'|'screenshots', ...], kept: [{ kind, why, name }] }.
+/** Resolves { failed: ['ownership'|'proxy'|'sites'|'github'|'github_not_found'|'screenshots'|'data', ...], kept: [{ kind, why, name }] }.
+ *  `earlyFailed` carries steps the caller already ran before the rows were deleted (such as 'domains'). 'data' is the app's stored
+ *  end-user data (lib/appDataPurge.js; only with APP_DATA_PURGE=on).
  *  'github_not_found': the project had recorded a repo and the build server did not find it, so its removal is not confirmed. */
-export async function cleanUpDeletedProject({ project, deployments = [], db, storage, proxyAdmin, fetchImpl, log = console.warn } = {}) {
-    const failed = new Set(); let kept = [];
+export async function cleanUpDeletedProject({ project, deployments = [], db, storage, proxyAdmin, fetchImpl, log = console.warn, earlyFailed = [], purge = purgeAppData } = {}) {
+    const failed = new Set(earlyFailed); let kept = [];
     const step = async (name, fn) => { try { await fn(); } catch { failed.add(name); } };
     let targets = { sites: [], repos: [] };
     await step('ownership', async () => {
@@ -31,5 +34,11 @@ export async function cleanUpDeletedProject({ project, deployments = [], db, sto
             if ((await deleteThumbnails([project.id], storage, { log })).failed) failed.add('screenshots');
         }),
     ]);
+    // After the sites are off: the apps' own data. Only the names shown to be this project's alone, and the project-id app.
+    await step('data', async () => {
+        if (failed.has('ownership')) return; // sites unknown: nothing is removed on a guess
+        const out = await purge([...targets.sites, project.id], proxyAdmin, { log });
+        if (out.failed) failed.add('data');
+    });
     return { failed: [...failed], kept };
 }

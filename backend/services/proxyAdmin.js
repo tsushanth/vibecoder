@@ -56,6 +56,9 @@ export function createProxyAdmin({ baseUrl, token, fetchImpl = globalThis.fetch,
         setEnabled: (appId, enabled) => call('POST', `/admin/apps/${enc(appId)}/enabled`, { enabled: !!enabled }),
         setDomains: (appId, domains) => call('POST', `/admin/apps/${enc(appId)}/domains`, { domains }),
         getApp: (appId) => call('GET', `/admin/apps/${enc(appId)}`),
+        // Removes the app and what its end users stored (files, database, accounts, jobs). Rejects with unknown_app when it is not registered,
+        // files_not_removed or storage_unavailable (nothing was dropped; safe to repeat).
+        purgeApp: (appId) => call('DELETE', `/admin/apps/${enc(appId)}`),
         setManifest: (appId, manifest) => call('POST', `/admin/apps/${enc(appId)}/manifest`, { manifest }),
         // Applies a vibe.schema.json spec to the app's own database. Resolves { version, applied }; rejects with code invalid_schema,
         // destructive_change_needs_confirmation (nothing changed), migration_failed or unknown_app. allowWiderAccess is the separate

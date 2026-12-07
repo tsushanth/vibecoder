@@ -58,6 +58,24 @@ export function createPgStores({ pool, masterKey, now = () => Date.now() }) {
         return rowCount > 0;
     }
 
+    /**
+     * Removes an app's registry row. Everything keyed to it by a foreign key (keys, sign-in accounts and sessions, file records, orders,
+     * jobs and their runs, limits, verify records, the schema record) goes with it; the usage event log has no foreign key, so it is
+     * removed here. The per-app Postgres schema and the stored objects are removed by the caller first (store/purge.js).
+     * Returns true when the app existed.
+     */
+    async function purgeApp(appId) {
+        if (!APP_ID.test(String(appId))) throw new Error('invalid app id');
+        const c = await pool.connect();
+        try {
+            await c.query('begin');
+            await c.query('delete from platform.usage_events where app_id = $1', [appId]);
+            const { rowCount } = await c.query('delete from platform.apps where app_id = $1', [appId]);
+            await c.query('commit');
+            return rowCount > 0;
+        } catch (e) { await c.query('rollback').catch(() => {}); throw e; } finally { c.release(); }
+    }
+
     const secretStore = {
         async set(appId, name, value) {
             if (!SECRET_NAME.test(String(name))) throw new Error('invalid secret name');
@@ -176,5 +194,5 @@ export function createPgStores({ pool, masterKey, now = () => Date.now() }) {
         },
     };
 
-    return { usageDailySink, usageDaily, purgeUsageDaily, limitsStore, appStore, upsertApp, ensureApp, setManifest, copySecrets, setEnabled, setDomains, secretStore, limiterStore, usageSink, usageSummary };
+    return { purgeApp, usageDailySink, usageDaily, purgeUsageDaily, limitsStore, appStore, upsertApp, ensureApp, setManifest, copySecrets, setEnabled, setDomains, secretStore, limiterStore, usageSink, usageSummary };
 }

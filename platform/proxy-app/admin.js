@@ -23,7 +23,7 @@ export const ADMIN_BODY_LIMIT = 8192;
 export const SCHEMA_BODY_LIMIT = 131072;
 const MAX_SCHEMA_ERRORS = 20;
 
-export function createAdmin({ token, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, secretStore, limiterStore, baseDomain, dataExecutor, jobsAdmin, usageAdmin, verifyAdmin, now = () => Date.now() }) {
+export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, secretStore, limiterStore, baseDomain, dataExecutor, jobsAdmin, usageAdmin, verifyAdmin, now = () => Date.now() }) {
     const expected = digest(token);
     const minute = () => Math.floor(now() / 60_000);
     const validDomains = (domains) => Array.isArray(domains) && domains.length <= MAX_DOMAINS && domains.every((d) => typeof d === 'string' && HOSTNAME.test(d) && !d.endsWith(`.${baseDomain}`) && d !== baseDomain);
@@ -54,6 +54,16 @@ export function createAdmin({ token, appStore, upsertApp, ensureApp, setEnabled,
             // and, when it sells things, how many catalog items: a count only (the key-entry screen asks for the Stripe keys on that basis)
             const catalog = app.manifest?.pay?.catalog;
             return json(200, { enabled: app.enabled, connectors, ...(Array.isArray(catalog) ? { pay: { items: catalog.length } } : {}) });
+        }
+
+        if (!sub && req.method === 'DELETE') {
+            // Removes the app and everything of its end users: stored files, its database, accounts, jobs, limits. Called by the VibeBuild
+            // backend when a project or account is deleted. Answers 404 for an app that is not registered (nothing to remove).
+            if (!purgeApp) return json(503, { error: 'purge_unavailable' });
+            const out = await purgeApp(appId);
+            if (!out.ok) return json(503, { error: out.code || 'purge_failed' });
+            if (!out.existed) return json(404, { error: 'unknown_app' });
+            return json(200, { purged: true, files: out.files, schema: out.schema });
         }
 
         if (!sub) {

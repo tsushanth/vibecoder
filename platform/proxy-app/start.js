@@ -25,6 +25,7 @@ import { createCrawler } from '../verify/crawler.js';
 import { createPinnedFetch } from '../verify/pinnedFetch.js';
 import { createSpendGuard } from '../verify/spend.js';
 import { createDataExecutor } from '../data/executor.js';
+import { createAppPurger } from '../store/purge.js';
 import { createJobsStore } from '../jobs/store.js';
 import { createJobsAdmin } from '../jobs/admin.js';
 import { createActionRunner } from '../jobs/actions.js';
@@ -112,7 +113,9 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
         purgeVerify(); verifyPurgeTimer = setInterval(purgeVerify, 86_400_000); verifyPurgeTimer.unref();
     }
     const payService = createPayService({ secretStore: stores.secretStore, limiter, limiterStore: stores.limiterStore, orderStore: createOrderStore({ pool }), auth: authService, fetchImpl, baseDomain: config.baseDomain });
+    const purgeApp = createAppPurger({ stores, executor: dataExecutor, storageService, storageStore: createStorageStore({ pool }) });
     const handler = createHandler({
+        purgeApp,
         jobsAdmin: createJobsAdmin({ store: jobsStore, appStore: stores.appStore }),
         dataExecutor, usage, limitsFor,
         usageAdmin: createUsageAdmin({ appStore: stores.appStore, usageStore: stores, limitsStore: stores.limitsStore, limitsResolver, defaults: limitDefaults, executor: dataExecutor, storageStore: createStorageStore({ pool }), limiterStore: stores.limiterStore }),
