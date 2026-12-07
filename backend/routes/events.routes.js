@@ -4,6 +4,7 @@
 //   POST /api/events/first-build-survey { choice }       -> { success: true, recorded: boolean }
 //   POST /api/events/promo { action, surface, lang }     -> { success: true }   (app promotion of the chat channels, see below)
 //   POST /api/events/push-open { kind }                  -> { success: true }   (an app notification was tapped)
+//   POST /api/events/export-opened                      -> { success: true }   (the app opened an APK export download link; no content)
 //   POST /api/events/preview-error                       -> { success: true }   (the maker was shown an error from the preview; no text)
 //   POST /api/events/next-step { action, via?, category?, slot? } -> { success: true }   (the next-step card after a first build: publish/tweak prompt shown or tapped)
 //
@@ -101,6 +102,14 @@ export function createEventsRouter({ verifyUser = verifiedUserId, client = defau
         } catch {
             res.status(500).json({ error: 'Could not save that right now.' });
         }
+    });
+
+    // The Android app opened an export download link in the browser. Only the fact and the client are recorded. Signed-in only.
+    router.post('/export-opened', async (req, res) => {
+        const userId = await verifyUser(req).catch(() => null);
+        if (!userId) return res.status(401).json({ error: 'Sign in again.' });
+        if (promoLimit.hit(`export:${userId}`)) events.emit('export_opened', { userId, props: { source: sourceFromRequest(req) } });
+        res.json({ success: true });
     });
 
     router.post('/promo', async (req, res) => {
