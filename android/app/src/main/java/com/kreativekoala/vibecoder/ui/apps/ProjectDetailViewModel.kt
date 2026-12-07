@@ -17,6 +17,7 @@ import com.kreativekoala.vibecoder.data.model.TweakOutcome
 import com.kreativekoala.vibecoder.data.repository.AuthRepository
 import com.kreativekoala.vibecoder.data.repository.DeployRepository
 import com.kreativekoala.vibecoder.data.repository.ProjectRepository
+import com.kreativekoala.vibecoder.util.ApkExport
 import com.kreativekoala.vibecoder.util.Monetization
 import com.kreativekoala.vibecoder.util.ZipExtractor
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import com.kreativekoala.vibecoder.ui.nextstep.NextStep
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepPrefs
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepSubdomain
 import kotlinx.coroutines.launch
@@ -532,39 +534,24 @@ class ProjectDetailViewModel @Inject constructor(
             _uiState.update { it.copy(isExportingApk = true, apkExportProgress = appContext.appString(R.string.progress_building_android)) }
 
             try {
-                val response = projectRepository.exportApk(project.id, userId, project.bundle)
-                if (response.success && response.apk != null) {
-                    _uiState.update { it.copy(apkExportProgress = appContext.appString(R.string.progress_saving_apk)) }
-
-                    // Save APK to Downloads
-                    val bytes = android.util.Base64.decode(response.apk, android.util.Base64.DEFAULT)
-                    // Latin letters and digits only; a title in another script (Thai, Arabic, CJK) would otherwise give a nameless ".apk"
-                    val fileName = "${project.title.replace(Regex("[^a-zA-Z0-9 ]"), "").trim().replace(" ", "_").ifBlank { "app" }}.apk" // i18n-ok: file name
-                    val downloadsDir = appContext.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS)
-                    val apkFile = java.io.File(downloadsDir, fileName)
-                    apkFile.writeBytes(bytes)
-
-                    Log.d("ProjectDetail", "APK saved: ${apkFile.absolutePath} (${bytes.size} bytes)")
-
+                // The server builds from the stored project and answers with a short-lived download link. The app does not write the
+                // file or call the installer itself: the browser's download and install flow does that, so the app needs no
+                // install permission.
+                val response = projectRepository.exportApk(project.id, userId)
+                val link = ApkExport.downloadLink(response)
+                if (link == null) {
                     _uiState.update {
                         it.copy(
                             isExportingApk = false,
                             apkExportProgress = "",
-                            errorMessage = null
+                            errorMessage = response.error?.let { e -> appContext.appString(R.string.err_export_failed, e) }
+                                ?: appContext.appString(R.string.err_export_failed, "")
                         )
                     }
-
-                    // Trigger install
-                    installApk(apkFile)
-                } else {
-                    _uiState.update {
-                        it.copy(
-                            isExportingApk = false,
-                            apkExportProgress = "",
-                            errorMessage = response.error ?: "APK build failed"
-                        )
-                    }
+                    return@launch
                 }
+                _uiState.update { it.copy(isExportingApk = false, apkExportProgress = "", errorMessage = null) }
+                openInBrowser(link)
             } catch (e: Exception) {
                 Log.e("ProjectDetail", "APK export failed: ${e.message}", e)
                 _uiState.update {
@@ -578,22 +565,13 @@ class ProjectDetailViewModel @Inject constructor(
         }
     }
 
-    private fun installApk(apkFile: java.io.File) {
+    private fun openInBrowser(url: String) {
         try {
-            val uri = androidx.core.content.FileProvider.getUriForFile(
-                appContext,
-                "${appContext.packageName}.fileprovider",
-                apkFile
-            )
-            val intent = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, "application/vnd.android.package-archive")
-                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            appContext.startActivity(intent)
+            appContext.startActivity(ApkExport.viewIntent(url))
+            NextStepEvents.exportOpened()
         } catch (e: Exception) {
-            Log.e("ProjectDetail", "Install APK failed: ${e.message}", e)
-            _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_apk_installer)) }
+            Log.e("ProjectDetail", "Opening the export link failed: ${e.message}", e)
+            _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_export_failed, e.message ?: "")) }
         }
     }
 }
