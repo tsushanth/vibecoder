@@ -12,7 +12,7 @@ import { costGuard, sendRefusal } from '../lib/costGuard.js';
 import { reportFailure } from '../lib/failureReporter.js';
 
 // `externalCleanup` removes what lives outside the main database (GitHub repos, screenshots, stored keys); injectable for tests.
-const defaultExternalCleanup = (args) => deleteAccountExternalData({ ...args, storage: (supabaseAdmin || supabase).storage });
+const defaultExternalCleanup = async (args) => deleteAccountExternalData({ ...args, removeDomain: args.removeDomain || (await import('../services/domainService.js')).removeDomain, storage: (supabaseAdmin || supabase).storage });
 
 export function createAuthRouter({ verifyUser = verifiedUserId, externalCleanup = defaultExternalCleanup, admin = supabaseAdmin, events = appEvents } = {}) {
 const router = express.Router();
@@ -41,7 +41,7 @@ router.delete('/account', async (req, res) => {
         // The sites to take off the deploy server, read now because the rows that name them are deleted next.
         let siteRows = [];
         if (projectIds.length) {
-            const { data, error } = await supabase.from('deployments').select('subdomain').in('project_id', projectIds);
+            const { data, error } = await supabase.from('deployments').select('id, subdomain').in('project_id', projectIds);
             if (error) return res.status(500).json({ error: 'Could not delete all account data. Please try again.', failed: ['deployments'] });
             siteRows = data || [];
         }
@@ -54,7 +54,7 @@ router.delete('/account', async (req, res) => {
         // A repo the build server refuses to delete does not stop it (`left`): it is recorded below and the account is still deleted.
         const leftOutside = [];
         if (projectIds.length) {
-            const external = await externalCleanup({ projects: mine, repos: targets.repos, subdomains: targets.sites, proxyAdmin: req.app.locals.proxyAdmin });
+            const external = await externalCleanup({ projects: mine, repos: targets.repos, subdomains: targets.sites, deploymentIds: siteRows.map((d) => d.id).filter(Boolean), db: supabase, removeDomain: req.app.locals.removeDomain, proxyAdmin: req.app.locals.proxyAdmin });
             if (external.failed.length) return res.status(500).json({ error: 'Could not delete all account data. Please try again.', failed: external.failed });
             leftOutside.push(...(external.left || []));
         }

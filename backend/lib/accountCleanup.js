@@ -9,6 +9,7 @@
 // be found later, since its name carries the id of a project that no longer exists.
 import { WORKER_URL, WORKER_SECRET } from '../config/constants.js';
 import { ownRepoName } from './deletionTargets.js';
+import { purgeAppData, removeCustomDomains } from './appDataPurge.js';
 
 const THUMBNAIL_BUCKET = 'project-assets';
 const REMOVE_BATCH = 100;
@@ -91,10 +92,10 @@ export async function deleteAppKeys(appIds, proxyAdmin, { log = console.warn } =
     return { total: ids.length, failed: bad.length, deleted };
 }
 
-/** All three, for one account. `repos` are the repo names shown to be these projects' own (default: all that follow from their
+/** All of these, for one account (and, with APP_DATA_PURGE=on, the custom domains and the stored end-user data of its apps). `repos` are the repo names shown to be these projects' own (default: all that follow from their
  *  ids). Returns { failed: ['github'|'screenshots'|'keys', ...], left: ['github'|'github_not_found', ...] } (both empty = everything
  *  removed). The repo step is `failed` when the build server could not be reached (retry), otherwise `left`. Never throws. */
-export async function deleteAccountExternalData({ projects, repos: repoNames = repoNamesFor(projects), subdomains = [], proxyAdmin, storage, fetchImpl, log = console.warn } = {}) {
+export async function deleteAccountExternalData({ projects, repos: repoNames = repoNamesFor(projects), subdomains = [], deploymentIds = [], db, removeDomain, proxyAdmin, storage, fetchImpl, log = console.warn } = {}) {
     const failed = []; const left = [];
     const ids = (projects || []).map((p) => p?.id).filter(Boolean);
     try {
@@ -112,5 +113,14 @@ export async function deleteAccountExternalData({ projects, repos: repoNames = r
         const keys = await deleteAppKeys([...ids, ...subdomains], proxyAdmin, { log });
         if (keys.failed) failed.push('keys');
     } catch { failed.push('keys'); }
+    // Domains first: removing one tells the proxy, which would register the app again after its data was removed.
+    try {
+        const domains = await removeCustomDomains({ db, deploymentIds, removeDomain, log });
+        if (domains.failed) failed.push('domains');
+        else {
+            const data = await purgeAppData([...ids, ...subdomains], proxyAdmin, { log });
+            if (data.failed) failed.push('data');
+        }
+    } catch { failed.push('data'); }
     return { failed, left };
 }

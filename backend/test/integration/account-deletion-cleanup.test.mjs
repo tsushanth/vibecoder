@@ -36,7 +36,9 @@ const proxy = {
     setEnabled: async () => {},
     listSecrets: async (id) => { if (proxyDown) throw Object.assign(new Error('x'), { code: 'unreachable' }); if (!(id in store)) throw Object.assign(new Error('x'), { code: 'unknown_app', status: 404 }); order.push('keys:list'); return store[id].map((name) => ({ name })); },
     deleteSecret: async (id, name) => { order.push('keys:delete'); keyDeletes.push(`${id}/${name}`); },
+    purgeApp: async (id) => { if (purgeDown) throw Object.assign(new Error('x'), { code: 'files_not_removed' }); order.push('data:purge'); purged.push(id); },
 };
+const purged = []; let purgeDown = false;
 const storage = { from: (b) => ({ remove: async (paths) => { order.push('shots:remove'); if (storageError) return { data: null, error: storageError }; removed.push({ b, paths }); return { data: [], error: null }; } }) };
 const logs = [];
 
@@ -164,4 +166,26 @@ test('a ratings or token row that cannot be deleted keeps the login, so the dele
         const r = await del(); const body = await r.json();
         assert.equal(r.status, 500); assert.ok(body.failed.includes(table)); assert.deepEqual(authDeletes, []);
     }
+});
+
+test('with APP_DATA_PURGE on, the apps of every project and their sites are purged before any row is deleted; with it off nothing is purged', async () => {
+    reset(); purged.length = 0;
+    let r = await del(); assert.equal(r.status, 200); await r.text();
+    assert.deepEqual(purged, []);
+    reset(); purged.length = 0; process.env.APP_DATA_PURGE = 'on';
+    try {
+        r = await del(); assert.equal(r.status, 200); await r.text();
+        assert.deepEqual(purged.sort(), [P1, P2, 'my-app', 'prev-0123abcd', 'prev-9999abcd', 'preview-0123abcd-012', 'preview-9999abcd-012'].sort());
+        const firstRow = order.findIndex((o) => o.startsWith('db:'));
+        assert.ok(order.lastIndexOf('data:purge') < firstRow, 'data is purged before any row is deleted');
+    } finally { delete process.env.APP_DATA_PURGE; }
+});
+
+test('with APP_DATA_PURGE on, a purge that fails stops the request before any row is touched, so a retry can run again', async () => {
+    reset(); purged.length = 0; purgeDown = true; process.env.APP_DATA_PURGE = 'on';
+    try {
+        const r = await del(); const body = await r.json();
+        assert.equal(r.status, 500); assert.deepEqual(body.failed, ['data']);
+        assert.equal(order.some((o) => o.startsWith('db:')), false); assert.deepEqual(authDeletes, []);
+    } finally { delete process.env.APP_DATA_PURGE; purgeDown = false; }
 });

@@ -42,8 +42,8 @@ export async function readRaw(req, max) {
     return size > max ? { error: 413 } : { value: Buffer.concat(chunks) };
 }
 
-export function createHandler({ dataExecutor, storageService, authService, appStore, secretStore, limiter, globalAiLimiter, meter, fetchImpl, resolve, openRouterKey, log = () => {}, baseDomain, adminToken, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, limiterStore, payHttp, notifyHttp, verifyHttp, verifyAdmin, jobsAdmin, usage, usageAdmin, limitsFor, maxInflight = Infinity }) {
-    const admin = adminToken ? createAdmin({ token: adminToken, jobsAdmin, usageAdmin, verifyAdmin, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, secretStore, limiterStore, baseDomain, dataExecutor }) : null;
+export function createHandler({ purgeApp, dataExecutor, storageService, authService, appStore, secretStore, limiter, globalAiLimiter, meter, fetchImpl, resolve, openRouterKey, log = () => {}, baseDomain, adminToken, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, limiterStore, payHttp, notifyHttp, verifyHttp, verifyAdmin, jobsAdmin, usage, usageAdmin, limitsFor, maxInflight = Infinity }) {
+    const admin = adminToken ? createAdmin({ purgeApp, token: adminToken, jobsAdmin, usageAdmin, verifyAdmin, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, secretStore, limiterStore, baseDomain, dataExecutor }) : null;
     const aiLimiter = {
         async check(a) {
             const r = await limiter.check(a);

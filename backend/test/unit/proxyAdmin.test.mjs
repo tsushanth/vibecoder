@@ -66,7 +66,7 @@ test('redirects are not followed and the base URL must be https', async () => {
 test('the client never exposes the token or a way to read a secret value', () => {
     const { admin } = rig(res(204));
     assert.equal(JSON.stringify(admin).includes(TOKEN), false);
-    assert.deepEqual(Object.keys(admin).sort(), ['configured', 'copySecrets', 'deleteSecret', 'ensureApp', 'getApp', 'getJobs', 'getLimits', 'getSchema', 'getUsage', 'getVerify', 'listSecrets', 'planSchema', 'registerApp', 'setDomains', 'setEnabled', 'setJobs', 'setLimits', 'setManifest', 'setSchema', 'setSecret', 'setVerify']);
+    assert.deepEqual(Object.keys(admin).sort(), ['configured', 'copySecrets', 'deleteSecret', 'ensureApp', 'getApp', 'getJobs', 'getLimits', 'getSchema', 'getUsage', 'getVerify', 'listSecrets', 'planSchema', 'purgeApp', 'registerApp', 'setDomains', 'setEnabled', 'setJobs', 'setLimits', 'setManifest', 'setSchema', 'setSecret', 'setVerify']);
 });
 
 test('ensureApp posts to the ensure endpoint with no body, and setEnabled posts the flag', async () => {
@@ -167,4 +167,12 @@ test('getLimits reads GET /limits and setLimits POSTs the whole override set, wi
     assert.equal(b.calls[0].url, 'https://proxy.test/admin/apps/my-app/limits'); assert.equal(b.calls[0].init.method, 'POST'); assert.deepEqual(b.calls[0].body, { overrides: { rowCap: 100000 } });
     await assert.rejects(() => rig(res(400, { error: 'invalid_limits' })).admin.setLimits('x', {}), (e) => e.status === 400 && e.code === 'invalid_limits');
     await assert.rejects(() => rig(res(404, { error: 'unknown_app' })).admin.getLimits('x'), (e) => e.code === 'unknown_app');
+});
+
+test('purgeApp sends DELETE to the app and passes the failure codes through', async () => {
+    const a = rig(res(200, { purged: true, files: 2, schema: true }));
+    assert.deepEqual(await a.admin.purgeApp('my-app'), { purged: true, files: 2, schema: true });
+    assert.equal(a.calls[0].init.method, 'DELETE'); assert.equal(a.calls[0].url, 'https://proxy.test/admin/apps/my-app');
+    await assert.rejects(rig(res(404, { error: 'unknown_app' })).admin.purgeApp('x'), { code: 'unknown_app' });
+    await assert.rejects(rig(res(503, { error: 'files_not_removed' })).admin.purgeApp('x'), { code: 'files_not_removed' });
 });

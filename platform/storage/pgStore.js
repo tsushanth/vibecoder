@@ -26,6 +26,11 @@ export function createStorageStore({ pool }) {
             const r = await pool.query('delete from platform.files where app_id = $1 and id = $2 and user_id = $3 returning object_key', [appId, id, userId]);
             return r.rows[0]?.object_key ?? null;
         },
+        /** Up to `limit` stored files of an app (any user), for removing the app. */
+        async keys({ appId, limit = 100 }) {
+            return (await pool.query('select id, object_key from platform.files where app_id = $1 order by created_at limit $2', [appId, limit])).rows;
+        },
+        async removeRow({ appId, id }) { await pool.query('delete from platform.files where app_id = $1 and id = $2', [appId, id]); },
         async release({ appId, id }) { await pool.query('delete from platform.files where app_id = $1 and id = $2', [appId, id]); },
         async usage({ appId }) {
             const r = (await pool.query('select coalesce(sum(bytes), 0)::bigint as b, count(*)::int as n from platform.files where app_id = $1', [appId])).rows[0];

@@ -40,6 +40,8 @@ import { costGuard, sendRefusal, isEstablished } from '../lib/costGuard.js';
 import { lookupUser, verifiedUserId } from '../lib/verifiedUser.js';
 import { decisionSink } from '../lib/costDecisions.js';
 import { cleanUpDeletedProject } from '../lib/projectCleanup.js';
+import { removeCustomDomains } from '../lib/appDataPurge.js';
+import { removeDomain as removeCustomDomain } from '../services/domainService.js';
 import { looksLikePastedCode } from '../lib/promptGuard.js';
 import { deriveTitle } from '../lib/projectTitle.js';
 import { publicCreatorName, withPublicCreator } from '../lib/creatorHandle.js';
@@ -3201,8 +3203,12 @@ router.delete('/:id', async (req, res) => {
 
         // The sites to take off the deploy server, read now because the rows that name them are deleted next. Without them a
         // published site could never be found again, so a failed read stops here with nothing deleted.
-        const { data: siteRows, error: siteReadError } = await supabase.from('deployments').select('subdomain').eq('project_id', id);
+        const { data: siteRows, error: siteReadError } = await supabase.from('deployments').select('id, subdomain').eq('project_id', id);
         if (siteReadError) throw siteReadError;
+
+        // A custom domain is removed (certificate, record, the proxy's allowed address) while the deployment row that names it still
+        // exists: deleting the row takes the domain record with it, and an unremoved certificate would stay. Only with APP_DATA_PURGE=on.
+        const domainStep = await removeCustomDomains({ db: supabase, deploymentIds: (siteRows || []).map((d) => d.id), removeDomain: req.app.locals.removeDomain || removeCustomDomain });
 
         // Remove the project's deployments first: they reference the project, so leaving the row (even marked deleted) made
         // deleting any published project fail with a foreign key error.
@@ -3230,6 +3236,7 @@ router.delete('/:id', async (req, res) => {
             project, deployments: siteRows, db: supabase,
             storage: req.app.locals.storage || (supabaseAdmin || supabase).storage,
             proxyAdmin: req.app.locals.proxyAdmin,
+            earlyFailed: domainStep.failed ? ['domains'] : [],
         });
         const leftBehind = cleanup.failed.length || cleanup.kept.length;
         if (leftBehind) {
