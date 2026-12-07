@@ -64,6 +64,14 @@ export const EVENTS = Object.freeze([
     'preview_error_shown',
     // A change that needed none: the builder said so, or sent the files back as they were. Not a failure, and given back.
     'tweak_unchanged',
+    // Reach (names only, no content). code_viewed / zip_downloaded: a project's files were opened in the code view or downloaded as a ZIP
+    // (routes/codeAccess.routes.js). domain_added: a custom address was added to a project. domain_verified: its address checked out and
+    // it went live. pwa_installed: a visitor installed a published app to their home screen (the app's own page reports it).
+    'code_viewed',
+    'zip_downloaded',
+    'domain_added',
+    'domain_verified',
+    'pwa_installed',
 ]);
 const EVENT_SET = new Set(EVENTS);
 

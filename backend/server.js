@@ -12,6 +12,7 @@ import authRoutes from './routes/auth.routes.js';
 import eventsRoutes from './routes/events.routes.js';
 import deployRoutes from './routes/deploy.routes.js';
 import domainsRoutes from './routes/domains.routes.js';
+import codeAccessRoutes from './routes/codeAccess.routes.js';
 import telegramRoutes from './routes/telegram.routes.js';
 import { reportCrash } from './lib/failureReporter.js';
 import { flushLlmUsage } from './lib/llmUsageInstance.js';
@@ -147,6 +148,7 @@ app.use('/api/events', eventsRoutes);
 app.use('/api/visits', visitsRoutes);
 app.use('/api/generate-auth', generateAuthRoutes);
 app.use('/api/projects', projectsRoutes);
+app.use('/api/projects', codeAccessRoutes); // code view and ZIP download; each route steps aside unless its switch is on
 app.use('/api/subscriptions', subscriptionsRoutes);
 app.use('/api/webhooks/revenuecat', revenuecatWebhookRoutes);
 app.use('/api/deploy', deployRoutes);
