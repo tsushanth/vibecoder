@@ -1,5 +1,8 @@
 # Deployed releases (Play)
 
+## Android 2.7.8 (84) 2026-12-07: production inProgress 20% (staged by the release-approvals engine; 2.7.6 stays completed)
+- Source: origin/main `eb2fc29`, tag `play/2.7.8-84`. AAB sha256 `15c543a79b5e6c9f1016a16a3fa6557ab627920723757ee86cac31145015b975`. [ra-staged play/2.7.8-84]
+- Every step of the rollout (time at each fraction, gate results, who changed it) is in the release-approvals ledger on the Mac mini; the earlier entry for this versionCode below records the internal upload and its checks.
 ## Android 2.7.6 (82) 2026-12-07: production completed 100% (raised by the release-approvals engine on its normal 48 h ladder)
 - Source: origin/main `b4cbcd6`, tag `play/2.7.6-82`. AAB sha256 `10d8a789db74c035d740e0477af60426dbc17e756d9b1778bd21ae80f3ff0cf1`. [ra-completed play/2.7.6-82]
 - Every step of the rollout (time at each fraction, gate results, who changed it) is in the release-approvals ledger on the Mac mini; the earlier entry for this versionCode below records the internal upload and its checks.
