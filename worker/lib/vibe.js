@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import { KNOWN_CONNECTORS, MANIFEST_FILE, declaredCatalog, parseManifestFile, rawConnectorNames } from './connectors.js';
 import { SCHEMA_FILE, normalisedSchema, schemaProblems } from './dataschema.js';
+import { VIBE_INBOX_RULE } from './inbox.js';
 import { JOBS_FILE, jobConnectorNames, jobsProblems, normalisedJobs } from './jobsfile.js';
 import { notifyProblems, payProblems } from './paynotify.js';
 import { usesAuthCode, withSdkFlags } from './sdkflags.js';
@@ -258,4 +259,4 @@ WHEN TO USE: vibe.verify.email only when the app collects an email address from 
 - A vibe.verify app that never writes the "unknown" branch, vibe.verify.find without vibe.auth, a find with any key besides business, country and website, any vibe.verify member other than email, find and report, and an app that never handles errors are errors that will be sent back to you.
 `;
 
-export const withVibeRules = (rules, enabled, { verify = false } = {}) => (enabled ? `${rules}\n${VIBE_RULES}${verify ? VIBE_VERIFY_RULES : ''}` : rules);
+export const withVibeRules = (rules, enabled, { verify = false, inbox = false } = {}) => (enabled ? `${rules}\n${VIBE_RULES}${inbox ? VIBE_INBOX_RULE : ''}${verify ? VIBE_VERIFY_RULES : ''}` : rules);

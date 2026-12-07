@@ -107,7 +107,7 @@ const R = {
 
 const clean = (s) => String(s ?? '').normalize('NFKC').slice(0, 4000);
 
-/** @returns {{ accounts: boolean, shared: boolean, backend: boolean, scope: 'none'|'personal'|'public'|'overview' }} backend is false when the request says it must work without accounts or a server. */
+/** @returns {{ accounts: boolean, shared: boolean, backend: boolean, scope: 'none'|'personal'|'public'|'overview', pairs: boolean }} pairs: people send things to one other person (customers and orders, students and a teacher) backend is false when the request says it must work without accounts or a server. */
 export function analyzeNeeds(prompt) {
     const text = clean(prompt);
     const negated = R.negators.test(text);
@@ -119,5 +119,5 @@ export function analyzeNeeds(prompt) {
     const peopleShared = shared && (R.shared.test(text.replace(new RegExp(R.sync.source, 'giu'), ' ')) || extShared) || pairs;
     const groupy = R.overview.test(text) || pairs;
     const scope = !backend ? 'none' : (R.public.test(text) || R.extPublic.test(text)) && !groupy ? 'public' : groupy || peopleShared ? 'overview' : 'personal';
-    return { accounts, shared, backend, scope };
+    return { accounts, shared, backend, scope, pairs: !!pairs && backend };
 }

@@ -8,6 +8,12 @@ export const HONEST_RULES = `- NEVER SAY SOMETHING HAPPENED WHEN IT DID NOT. Thi
   - Say that something succeeded only after the work was really done, and show the failure when it failed. No pretend sending, syncing, uploading, payment, verification, connection or live status, and no timers that act as if a server answered. Example or made-up data is marked as an example where it is shown; never present invented reviews, customers, availability, ratings or results as real. Prices, times or a name you made up for a real business are marked as examples to replace.
   - In an edit, if a screen you are changing already claims something that does not happen, correct that wording too.`;
 
+/** The same rules for a build where the "inbox" access level is on: one sentence about who can read a table is replaced (lib/inbox.js). */
+export const HONEST_RULES_INBOX = HONEST_RULES.replace(
+    "the app's maker cannot read it.",
+    'the app\'s maker cannot read it. A table with access "inbox" is different: its rows can be read by the person who made the app, in the VibeBuild dashboard and nowhere else, so say that plainly (the person who made this app can see it), and still never say anyone was notified, will reply or will deliver anything.',
+);
+
 /** Added when SCREEN_CHECKS_ENABLED is "true": timers, totals and settings must never put a broken value on screen. */
 export const SCREEN_RULES = `- NO BROKEN VALUES ON SCREEN. Read every setting, field and stored value under exactly the name it is saved under; when a mode, tab or option picks a setting, map its name to the setting's name explicitly. Check every number from a field or from storage and keep the previous or default value when it is missing or invalid. When a setting changes, recompute everything that depends on it, including a stopped or running timer, a total or a chart. The screen never shows NaN, undefined, Infinity, Invalid Date or [object Object]. In an edit, check the controls that already exist against the values your change touches.`;
 

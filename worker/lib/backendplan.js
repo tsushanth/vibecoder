@@ -10,6 +10,7 @@
 //      passwords, card numbers or government id numbers. These are checks on names, so they will miss cases.
 import { analyzeNeeds } from './backendneeds.js';
 import { SCHEMA_FILE } from './dataschema.js';
+import { INBOX_ACCESS_RULE, NO_INBOX_PROBLEM } from './inbox.js';
 
 const TEXT_FILE = /\.(html?|js|mjs)$/i;
 const isSdk = (p) => p.split('/').pop() === 'vibe.js';
@@ -89,11 +90,11 @@ export const DECIDE_RULE = '- WHERE DATA LIVES: only when this request asks for 
 export const BUILD_LINE_BACKEND = '- Keep the records this request asks to save or share in platform tables (vibe.db); localStorage only for settings on this device';
 export const TURN_RULE = '- THIS REQUEST ASKS FOR ACCOUNTS OR SAVED DATA: follow "THIS REQUEST NEEDS THE PLATFORM BACKEND" in the project rules (sign-in with vibe.auth, records in vibe.db, tables in vibe.schema.json). A version that keeps those records only in localStorage does not do what was asked.';
 
-export function backendRequiredRules(needs) {
+export function backendRequiredRules(needs, { inbox = false } = {}) {
     const scope = needs.scope === 'public' ? 'public' : 'personal';
     const open = scope === 'public';
     const what = open ? 'posts everyone can read' : needs.accounts ? "accounts (sign-in) with the person's own saved data" : "the person's own data kept on a server";
-    const access = open
+    const access = inbox && needs.scope === 'overview' ? INBOX_ACCESS_RULE : open
         ? `- Access: posts, comments and guestbook messages that are meant for everyone use "public_read" (anyone, signed in or not, reads all rows; only a row's author changes or deletes it). Any table holding something private (settings, drafts, saved items) uses "owner" (only its author sees it). NEVER use "authenticated": every signed-in person, which means anyone with an email address, could read every row. NEVER put a phone number, email address, street address, card or ID number, or a real full name in a "public_read" table: store only a display name the person typed into a field for the post (never the part of their email before the @, which is usually their real name), and tell them in the app that posts are public.`
         : `- Access: EVERY table uses "owner": the platform lets each signed-in person read and change only their own rows, and nobody can read anyone else's. NEVER use "authenticated" or "public_read" for this app: there is no admin role, so a table readable by everyone signed in would show each person's data to every other person who signs in with any email address. If the request also wants one person (a shop owner, a teacher, a group) to read other people's entries, that cannot be done here: do not fake it, and do not build an "all orders" or "all students" screen; each person sees only their own entries.`;
     return `
@@ -154,6 +155,8 @@ function tableIssue(name, def, { scope, baseline }) {
     const forbidden = columnsOf(def).filter((c) => isForbiddenColumn(c) && !kept(c));
     if (forbidden.length) return { kind: 'forbidden', columns: forbidden };
     const same = !!was && was.access === def.access;
+    // an existing table never becomes readable by the app's maker: its rows were saved as private
+    if (def.access === 'inbox' && was && was.access !== 'inbox') return { kind: 'inbox_existing', to: was.access };
     // an existing table is never opened further: rows already stored in it would become readable by more people
     if (was && own(RANK, def.access) && own(RANK, was.access) && RANK[def.access] > RANK[was.access]) return { kind: 'widened', to: was.access };
     if (def.access === 'authenticated') return same ? null : { kind: 'authenticated' };
@@ -172,6 +175,7 @@ function tableIssue(name, def, { scope, baseline }) {
 const clip = (c) => (/^[A-Za-z0-9_]{1,41}$/.test(c) ? c : '(invalid name)');
 const SAY = {
     forbidden: (n, i) => `table "${n}" has a column for passwords, card numbers or government id numbers (${i.columns.slice(0, 3).map(clip).join(', ')}): apps made here must never store these. Remove the column and every input that fills it (sign-in is vibe.auth, payments are vibe.pay)`,
+    inbox_existing: (n, i) => `table "${n}" would become readable by the person who made the app: rows people already saved were private. Keep its access "${i.to}", and put what people send to the maker in a NEW table with access "inbox"`,
     widened: (n, i) => `table "${n}" would become readable by more people than before: rows people already saved would be exposed. Keep its access "${i.to}"`,
     authenticated: (n) => `table "${n}" uses access "authenticated": every signed-in person, which means anyone with an email address, can read and change ALL its rows. Use "owner" (each person sees only their own rows) or, for posts meant for the whole world, "public_read"`,
     contact: (n, i) => `public table "${n}" has columns with contact or personal details (${i.columns.slice(0, 3).map(clip).join(', ')}): anyone, even signed out, can read every row of a "public_read" table. Remove those columns or make the table "owner"`,
@@ -194,13 +198,18 @@ export function closeSchema(files, guard = {}) {
     let closed = 0;
     for (const { name, issue } of issuesOf(files, guard)) {
         if (issue.kind === 'forbidden') continue;
-        spec.tables[name].access = issue.kind === 'widened' ? issue.to : 'owner';
+        spec.tables[name].access = issue.kind === 'widened' || issue.kind === 'inbox_existing' ? issue.to : 'owner';
         closed++;
     }
     return closed ? { files: { ...files, [p]: JSON.stringify(spec) }, closed } : { files, closed: 0 };
 }
 
 /** True when the schema has tables and not one of them lets anyone but the author read (so a board or guestbook would show each person only their own entries). */
+function hasInboxTable(files) {
+    const p = schemaPath(files);
+    return !!p && Object.values(tablesOf(files[p])).some((d) => d?.access === 'inbox');
+}
+
 function noSharedTable(files) {
     const p = schemaPath(files);
     const defs = p ? Object.values(tablesOf(files[p])) : [];
@@ -214,13 +223,15 @@ export const BACKEND_MISSING_PROBLEM = 'the request asks for accounts or saved d
  * One build's plan, or null when the switch or the platform is off.
  * kind/existing: a change is held to what the app already has. words: the person's own words (for a change, without the wrapper).
  */
-export function createBackendPlan({ enabled, vibeOn, kind = 'generate', words, existing = null }) {
+export function createBackendPlan({ enabled, vibeOn, kind = 'generate', words, existing = null, inbox = false }) {
     if (!enabled || !vibeOn) return null;
     const needs = analyzeNeeds(words);
     const edit = kind !== 'generate';
     const before = edit ? schemaPath(existing || {}) : null;
     const guard = { scope: needs.scope, baseline: edit ? (before ? tablesOf(existing[before]) : {}) : null };
-    const required = needs.backend && needs.scope !== 'overview';
+    // someone must read what other people entered: with the inbox level that is built (in the dashboard), without it it is only explained
+    const inboxed = inbox && needs.backend && needs.scope === 'overview' && needs.pairs;
+    const required = needs.backend && (needs.scope !== 'overview' || inboxed);
     const state = { closed: 0 };
     return {
         needs,
@@ -228,7 +239,7 @@ export function createBackendPlan({ enabled, vibeOn, kind = 'generate', words, e
         /** The project rules (system prompt). */
         rules(base) {
             const swap = (lines) => Object.entries(lines).reduce((s, [from, to]) => s.replace(from, to), base);
-            if (required) return `${swap(LOCAL_LINES)}\n${backendRequiredRules(needs)}`;
+            if (required) return `${swap(LOCAL_LINES)}\n${backendRequiredRules(needs, { inbox: inboxed })}`;
             if (needs.backend) return `${base}\n${OVERVIEW_RULES}`;
             return edit ? base : swap(EITHER_LINES);
         },
@@ -242,12 +253,13 @@ export function createBackendPlan({ enabled, vibeOn, kind = 'generate', words, e
         check(files, base, pass) {
             const found = issuesOf(files, guard);
             const missing = required && pass === 0 && !usesPlatformBackend(files);
+            const noInbox = !missing && inboxed && pass === 0 && !hasInboxTable(files);
             // the request wants other people to read what one person wrote, and no table lets them (what a second signed-in person would see)
             const unshared = !missing && required && needs.scope === 'public' && pass === 0 && noSharedTable(files);
             // after a repair the open tables are closed by finish(); a forbidden column cannot be, so it still fails
             const refuse = pass > 0 ? found.filter((x) => x.issue.kind === 'forbidden') : found;
-            if (!refuse.length && !missing && !unshared) return base;
-            const problems = [...(base.ok ? [] : base.problems || []), ...refuse.map((x) => SAY[x.issue.kind](clip(x.name), x.issue)), ...(missing ? [BACKEND_MISSING_PROBLEM] : []), ...(unshared ? [NOT_SHARED_PROBLEM] : [])];
+            if (!refuse.length && !missing && !unshared && !noInbox) return base;
+            const problems = [...(base.ok ? [] : base.problems || []), ...refuse.map((x) => SAY[x.issue.kind](clip(x.name), x.issue)), ...(missing ? [BACKEND_MISSING_PROBLEM] : []), ...(unshared ? [NOT_SHARED_PROBLEM] : []), ...(noInbox ? [NO_INBOX_PROBLEM] : [])];
             // soft: only the missing backend (or the sharing) is wrong, so the draft works and is delivered if the repair does no better
             return { ok: false, hasApp: true, problems, ...(!refuse.length && (base.ok || base.soft) && { soft: true }) };
         },
@@ -255,7 +267,7 @@ export function createBackendPlan({ enabled, vibeOn, kind = 'generate', words, e
         finish(files) {
             const out = closeSchema(files, guard);
             state.closed = out.closed;
-            return { files: out.files, record: { scope: needs.scope, asked: needs.backend, used: usesPlatformBackend(out.files), ...(out.closed && { closed: out.closed }) } };
+            return { files: out.files, record: { scope: needs.scope, asked: needs.backend, used: usesPlatformBackend(out.files), ...(inboxed && { inbox: hasInboxTable(out.files) }), ...(out.closed && { closed: out.closed }) } };
         },
     };
 }
