@@ -18,8 +18,8 @@ android {
     signingConfigs {
         create("release") {
             // The release key is NOT in this repository. The build host provides it through APK_KEYSTORE_PATH,
-            // APK_KEYSTORE_PASSWORD and (optionally) APK_KEY_ALIAS. Without them the build falls back to the legacy
-            // key file that older hosts still carry next to this file, so builds keep working during the switch.
+            // APK_KEYSTORE_PASSWORD and (optionally) APK_KEY_ALIAS. There is no fallback key: a release build without
+            // them fails (see the check below) instead of producing an APK signed with an old or throwaway key.
             val ksPath = System.getenv("APK_KEYSTORE_PATH")
             val ksPassword = System.getenv("APK_KEYSTORE_PASSWORD")
             if (!ksPath.isNullOrBlank() && !ksPassword.isNullOrBlank()) {
@@ -27,11 +27,6 @@ android {
                 storePassword = ksPassword
                 keyAlias = System.getenv("APK_KEY_ALIAS") ?: "vibebuild-export"
                 keyPassword = ksPassword
-            } else {
-                storeFile = file("debug.keystore")
-                storePassword = "android"
-                keyAlias = "androiddebugkey"
-                keyPassword = "android"
             }
         }
     }
@@ -49,6 +44,13 @@ android {
     }
     kotlinOptions {
         jvmTarget = "17"
+    }
+}
+
+gradle.taskGraph.whenReady {
+    val releasing = allTasks.any { it.name.contains("Release") && it.project == project }
+    if (releasing && (System.getenv("APK_KEYSTORE_PATH").isNullOrBlank() || System.getenv("APK_KEYSTORE_PASSWORD").isNullOrBlank())) {
+        throw GradleException("APK_KEYSTORE_PATH and APK_KEYSTORE_PASSWORD must be set to build a release APK")
     }
 }
 

@@ -10,7 +10,7 @@ android {
         applicationId = "com.vibebuild.export"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
+        versionCode = 2 // above the legacy template's 1, so an export over an older export of the same app is an update, never a downgrade
         versionName = "1.0"
         aaptOptions {
             // Same pattern Capacitor's own template uses: keep dot-files out of the packaged assets.
