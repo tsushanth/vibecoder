@@ -1,9 +1,11 @@
-# /from-screenshot wording: DRAFT, needs owner approval
+# /from-screenshot wording: APPROVED by the owner 2026-12-06
 
-Status: **not approved**. Nothing here is final. The page reads every visible string from one file,
+Status: **approved** on 2026-12-06 (owner: "approve the wording and the pictures note"): sections 1 to 4 as written, with the
+noStorageLine kept, consent as text above the button (no ticked box), providers not named, and the pictures note added to section 2.
+Section 5 items are still not wired. The page reads every visible string from one file,
 `web/src/lib/fromScreenshotCopy.ts`; to change wording, edit that file and this one together (a test,
 `web/src/lib/fromScreenshotCopy.test.mts`, fails if a string in the file is missing from this document or the other way round
-for the quoted strings below). Do not ship the page before this is approved or replaced.
+for the quoted strings below). Any change needs the owner's OK.
 
 Rules applied: no vendor names (the disclosure says "AI model companies"); the privacy facts follow the 12-04 approved privacy
 text (the picture is not stored in the database or in the app's files; a copy of the code can stay in a private repository until
@@ -32,6 +34,7 @@ code copy. Keep, soften, or drop?
 | metaDescription | Paste or upload a screenshot and VibeBuild builds a web page that looks like it. |
 | title | Recreate a page from a screenshot |
 | subtitle | Paste, drop or choose a picture of a page or a sketch. VibeBuild builds a web app that looks like it. |
+| picturesNote | Pictures are not carried over. Check the text. |
 | dropPrompt | Paste a screenshot (Ctrl+V or Cmd+V), drop a picture here, or |
 | chooseFile | choose a file |
 | dropActive | Drop the picture to add it |

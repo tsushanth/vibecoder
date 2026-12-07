@@ -90,6 +90,7 @@ export function FromScreenshot() {
     <div className="mx-auto w-full max-w-2xl">
       <h1 className="font-display text-[32px] font-bold leading-[1.1] text-foreground sm:text-[44px]">{COPY.title}</h1>
       <p className="mt-3 max-w-[60ch] text-muted">{COPY.subtitle}</p>
+      <p className="mt-2 max-w-[60ch] text-sm text-muted">{COPY.picturesNote}</p>
 
       <div
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}

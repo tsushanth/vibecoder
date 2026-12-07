@@ -1,15 +1,15 @@
 // ALL visible wording of the /from-screenshot page lives in this one file, so it can be swapped in one place.
 //
-// STATUS: DRAFT. None of this is approved. The owner approves customer-facing text, and the same strings are written out in
-// docs/from-screenshot-copy-DRAFT.md for that review (a test keeps the two in step). Do not present any of it as final, and do
-// not ship the page before the wording is approved or replaced here. English only; the translations (the site's other
-// languages, and the Chrome extension listing) come after approval.
+// STATUS: APPROVED by the owner on 2026-12-06 (sections 1 to 4 of docs/from-screenshot-copy-DRAFT.md as written, plus the
+// pictures note). The same strings are written out in that document (a test keeps the two in step); change both together and
+// get the owner's OK for any change. English only; the translations (the site's other languages, and the Chrome extension
+// listing) come later.
 //
 // Rules this wording follows: no vendor names (the provider disclosure says "AI model companies"); no claim the product does not
 // keep (the picture is not stored by us after a build, per the 12-04 approved privacy text, but the provider retention is unknown,
 // and the text says so); no promise about price.
 
-export const COPY_STATUS = 'DRAFT - not approved' as const;
+export const COPY_STATUS = 'APPROVED 2026-12-06' as const;
 
 export const SCREENSHOT_COPY = {
   // Page metadata
@@ -19,6 +19,9 @@ export const SCREENSHOT_COPY = {
   // Heading area
   title: 'Recreate a page from a screenshot',
   subtitle: 'Paste, drop or choose a picture of a page or a sketch. VibeBuild builds a web app that looks like it.',
+
+  // Expectation note under the subtitle (owner approved 2026-12-06)
+  picturesNote: 'Pictures are not carried over. Check the text.',
 
   // Drop zone
   dropPrompt: 'Paste a screenshot (Ctrl+V or Cmd+V), drop a picture here, or',

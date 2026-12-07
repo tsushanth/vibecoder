@@ -10,9 +10,9 @@ const drafts = readFileSync(join(here, '../../../docs/from-screenshot-copy-DRAFT
 // In a markdown table a literal pipe is written \| .
 const draftText = drafts.replace(/\\\|/g, '|');
 
-test('the copy is marked as a draft', () => {
-  assert.match(COPY_STATUS, /DRAFT/);
-  assert.match(drafts, /not approved/i);
+test('the copy is marked as approved by the owner', () => {
+  assert.match(COPY_STATUS, /APPROVED/);
+  assert.match(drafts, /Status: \*\*approved/i);
 });
 
 test('every string the page can show is written out in the drafts file for approval', () => {
