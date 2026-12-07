@@ -94,11 +94,15 @@ function validate(name, args) {
 
 // A reply holds tool blocks. JSON for the small ones; an edit or a new file uses the plain blocks the models already write well, so
 // that code never has to be escaped inside JSON.
-const BLOCK = /<invoke\s+name="([A-Za-z_]+)"\s*>([\s\S]*?)<\/invoke>|<tool\s+name="([A-Za-z_]+)"\s*>([\s\S]*?)<\/tool>|<edit\s+path="([^"]+)"\s*>\s*<find>\r?\n?([\s\S]*?)\r?\n?<\/find>\s*<replace>\r?\n?([\s\S]*?)\r?\n?<\/replace>\s*<\/edit>|<create\s+path="([^"]+)"\s*>\r?\n?([\s\S]*?)\r?\n?<\/create>/g;
+const BLOCK = /<invoke\s+name="([A-Za-z_]+)"\s*>([\s\S]*?)<\/invoke>|<tool\s+name="([A-Za-z_]+)"\s*>([\s\S]*?)<\/tool>|<edit\s+path="([^"]+)"\s*>\s*<find>\r?\n?([\s\S]*?)\r?\n?<\/find>\s*<replace>\r?\n?([\s\S]*?)\r?\n?<\/replace>(?:\s*<\/edit>)?|<create\s+path="([^"]+)"\s*>\r?\n?([\s\S]*?)\r?\n?<\/create>/g;
 const OPENERS = /<invoke\s+name=|<tool\s+name=|<edit\s+path=|<create\s+path=/g;
 const PARAM = /<parameter\s+name="([A-Za-z_]+)"\s*>([\s\S]*?)<\/parameter>/g;
 
-/** { calls: [{ name, args }], problem }: the calls in a reply, in order. A reply with a block that cannot be read has no calls. */
+/**
+ * { calls: [{ name, args, problem? }], unreadable }: the calls in a reply, in order. A block that cannot be read does not cost the
+ * ones that can: a tool block with arguments that are not JSON becomes a call that fails with its reason, and `unreadable` counts
+ * the blocks that could not be matched at all (the loop then does not let such a reply finish the work).
+ */
 export function parseTurn(text) {
     const s = String(text || '');
     const calls = [];
@@ -111,18 +115,18 @@ export function parseTurn(text) {
         } else if (m[3] !== undefined) {
             const body = m[4].trim();
             let args = {};
+            let problem;
             if (body) {
-                try { args = JSON.parse(body); } catch { return { calls: [], problem: `the arguments of ${m[3].slice(0, 30)} are not valid JSON` }; }
+                try { args = JSON.parse(body); } catch { problem = 'the arguments are not valid JSON'; }
             }
-            calls.push({ name: m[3], args });
+            calls.push({ name: m[3], args, ...(problem && { problem }) });
         } else if (m[5] !== undefined) {
             calls.push({ name: 'edit', args: { path: m[5].trim(), find: m[6], replace: m[7] } });
         } else {
             calls.push({ name: 'create_file', args: { path: m[8].trim(), content: m[9] } });
         }
     }
-    if (calls.length !== (s.match(OPENERS) || []).length) return { calls: [], problem: 'a block could not be read (check the form of every block)' };
-    return { calls };
+    return { calls, unreadable: Math.max(0, (s.match(OPENERS) || []).length - calls.length) };
 }
 
 /**
@@ -263,8 +267,10 @@ export function createToolbox({ files, check, scan = null, maxChecks = 3, maxCal
             return null;
         },
         /** One tool call: { ok, text }. Never throws for a bad call; a bad call is counted and its reason is returned. */
-        async run({ name, args }) {
+        async run(call) {
+            const { name, args } = call;
             counts.calls += 1;
+            if (call.problem) return bad(`bad call: ${call.problem}`);
             if (counts.calls > maxCalls) return bad('too many tool calls for this change; finish now', 'refused');
             if (name === 'edit') return edit(args || {});
             if (name === 'create_file') return createFile(args || {});
