@@ -10,6 +10,7 @@ primary_region = "iad"
     NEXT_PUBLIC_API_URL = "https://vibecoder-api.fly.dev"
     NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY = ""
     NEXT_PUBLIC_DATA_VIEW = "1"
+    NEXT_PUBLIC_CODE_VIEW = "1"
 
 [http_service]
   internal_port = 8080
