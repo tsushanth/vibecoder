@@ -227,6 +227,10 @@ interface VibeBuildApi {
     @POST("api/events/next-step")
     suspend fun nextStepEvent(@Body body: NextStepEventRequest): SuccessResponse
 
+    /** The export download link was opened in the browser (a count only), see ApkExport. */
+    @POST("api/events/export-opened")
+    suspend fun exportOpened(): SuccessResponse
+
     /** The preview showed an error the app threw (a count only), see NextStepEvents. */
     @POST("api/events/preview-error")
     suspend fun previewErrorShown(): SuccessResponse

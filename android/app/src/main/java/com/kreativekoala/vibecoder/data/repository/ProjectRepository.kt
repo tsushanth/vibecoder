@@ -206,7 +206,7 @@ class ProjectRepository @Inject constructor(
         return api.revertToVersion(projectId, sha, RevertRequest(userId))
     }
 
-    suspend fun exportApk(projectId: String, userId: String, bundle: String? = null): ExportApkResponse {
-        return api.exportApk(projectId, ExportApkRequest(userId, bundle))
+    suspend fun exportApk(projectId: String, userId: String): ExportApkResponse {
+        return api.exportApk(projectId, ExportApkRequest(userId))
     }
 }

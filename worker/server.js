@@ -1,5 +1,7 @@
 import { validApkHost, applyApkHost, applyCapacitorHost } from './lib/apk.js';
 import { checkApk } from './scripts/check-apk-permissions.mjs';
+import { detectDeviceUse, applyManifestPermissions } from './lib/apkPermissions.js';
+import { verifySigner } from './lib/apkSigner.js';
 import 'dotenv/config';
 /**
  * VibeCoder Worker — Single-Pass Build
@@ -1075,6 +1077,7 @@ app.post('/build-apk', authMiddleware, async (req, res) => {
     activeApkBuilds++;
     const buildId = `apk-${(projectId || 'x').substring(0, 8)}`;
     const tmpDir = path.join(os.tmpdir(), `apk-build-${crypto.randomUUID()}`);
+    let needs = { camera: false, location: false };
 
     try {
         fs.mkdirSync(tmpDir, { recursive: true });
@@ -1089,6 +1092,10 @@ app.post('/build-apk', authMiddleware, async (req, res) => {
             if (!fs.existsSync(path.join(webDir, 'index.html'))) throw new BuildInputError('the bundle has no index.html at its root');
             const cfgPath = path.join(assetsDir, 'capacitor.config.json');
             fs.writeFileSync(cfgPath, applyCapacitorHost(fs.readFileSync(cfgPath, 'utf-8'), host));
+            // Camera and location are declared only when the app's own files call them.
+            needs = detectDeviceUse(webDir);
+            const manifestPath = path.join(tmpDir, 'app', 'src', 'main', 'AndroidManifest.xml');
+            fs.writeFileSync(manifestPath, applyManifestPermissions(fs.readFileSync(manifestPath, 'utf-8'), needs));
         }
 
         const stringsPath = path.join(tmpDir, 'app', 'src', 'main', 'res', 'values', 'strings.xml');
@@ -1111,8 +1118,10 @@ app.post('/build-apk', authMiddleware, async (req, res) => {
         if (!fs.existsSync(apkPath)) throw new Error('APK not found after build');
         if (capacitor) {
             // Fails closed: an APK whose permissions cannot be read, or that has any beyond the allow-list, is not returned.
-            const perms = checkApk(apkPath);
+            const perms = checkApk(apkPath, process.env, needs);
             if (!perms.ok) throw new Error(`permission check failed: ${perms.violations.join('; ')}`);
+            // And who signed it: one signer, the export key when its fingerprint is configured (APK_SIGNER_SHA256).
+            verifySigner(apkPath);
         }
         const apkBuffer = fs.readFileSync(apkPath);
         console.log(`[${buildId}] APK ready: ${(apkBuffer.length / 1024 / 1024).toFixed(1)}MB`);
