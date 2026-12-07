@@ -155,11 +155,11 @@ test('cap: money per day, and the builder stands aside near its own daily budget
 });
 
 test('cap: tool calls, replies with too many blocks, check runs', async () => {
-    const many = Array.from({ length: 12 }, () => tool('list_files')).join('');
+    const many = Array.from({ length: 12 }, (_, i) => tool('read_file', { path: 'index.html', start: i + 1, end: i + 2 })).join('');
     const { out, calls } = await run([many, many, many], { config: { ...config, maxToolCalls: 10, maxSteps: 4 } });
     assert.equal(out.ok, false);
     assert.ok(out.report.refused > 0);
-    assert.match(calls[1].messages.at(-1).content, /only the first 8 blocks/);
+    assert.match(calls[1].messages.at(-1).content, /4 block\(s\) skipped/);
     const box = createToolbox({ files: existing, check, maxChecks: 2 });
     await box.run({ name: 'edit', args: { path: 'index.html', find: 'color: blue', replace: 'color: red' } });
     assert.equal((await box.run({ name: 'run_checks', args: {} })).ok, true);
@@ -186,9 +186,9 @@ test('invalid tool arguments are refused with a reason; the model may recover; t
         assert.match(r.text, /bad call|refused|no such file/);
     }
     assert.equal(box.counts.invalid, bad.length - 0);
-    assert.deepEqual(parseTurn('<tool name="read_file">{not json}</tool>').calls, []);
-    assert.match(parseTurn('<tool name="read_file">{not json}</tool>').problem, /not valid JSON/);
-    assert.match(parseTurn('<edit path="a.html"><find>x</find></edit>').problem, /could not be read/);
+    assert.match(parseTurn('<tool name="read_file">{not json}</tool>').calls[0].problem, /not valid JSON/);
+    assert.equal(parseTurn('<edit path="a.html"><find>x</find></edit>').unreadable, 1);
+    assert.equal(parseTurn('<tool name="list_files">{}</tool><edit path="a.html"><find>x</find></edit>').calls.length, 1);
     // the model recovers
     const { out, calls } = await run([
         '<tool name="read_file">{broken</tool>',
@@ -196,7 +196,7 @@ test('invalid tool arguments are refused with a reason; the model may recover; t
         `${edit('index.html', 'button { color: blue; }', 'button { color: red; }')}${tool('finish')}`,
     ]);
     assert.equal(out.ok, true); assert.ok(out.report.invalid >= 1);
-    assert.match(calls[1].messages.at(-1).content, /not run: .*not valid JSON/);
+    assert.match(calls[1].messages.at(-1).content, /bad call: the arguments are not valid JSON/);
     // a model that only sends bad calls is stopped
     const hopeless = await run(['<tool name="read_file">{broken</tool>'], { config: { ...config, maxSteps: 8 } });
     assert.equal(hopeless.out.ok, false); assert.equal(hopeless.out.reason, 'invalid_calls'); assert.equal(hopeless.calls.length, 4);
@@ -385,4 +385,27 @@ test('the <invoke name="..."><parameter name="..."> form models write on their o
     assert.equal((await box.run({ name: 'read_file', args: { path: '../x', start: 1 } })).ok, false);
     const { out } = await run([`<invoke name="read_file">\n<parameter name="path">index.html</parameter>\n</invoke>`, `${edit('index.html', 'button { color: blue; }', 'button { color: red; }')}<invoke name="finish">\n</invoke>`]);
     assert.equal(out.ok, true); assert.equal(out.report.steps, 2); assert.equal(out.report.invalid, 0);
+});
+
+test('what luna-style replies do: repeated blocks run once, an edit without its closing tag is read, an unreadable block cannot end the work', async () => {
+    const t = parseTurn('<edit path="index.html">\n<find>\nbutton { color: blue; }\n</find>\n<replace>\nbutton { color: red; }\n</replace>\n<edit path="style.css">\n<find>\nmargin: 0\n</find>\n<replace>\nmargin: 1px\n</replace>');
+    assert.equal(t.calls.length, 2); assert.equal(t.unreadable, 0);
+    // identical blocks in one reply: one result, the rest counted as skipped
+    const rd = tool('read_file', { path: 'index.html', start: 1, end: 3 });
+    const first = await run([`${rd}${rd}${rd}`, `${edit('index.html', 'button { color: blue; }', 'button { color: red; }')}${tool('finish')}`]);
+    assert.equal(first.out.ok, true); assert.equal(first.out.report.reads, 1); assert.equal(first.out.report.duplicates, 2);
+    assert.match(first.calls[1].messages.at(-1).content, /2 block\(s\) skipped/);
+    // a broken edit beside a finish: the finish is not honoured, the model is told, and it can send the edit again
+    const broken = '<edit path="index.html">\n<find>\nbutton { color: blue; }\n</find>\n';
+    const second = await run([`${rd}`, `${broken}${tool('finish')}`, `${edit('index.html', 'button { color: blue; }', 'button { color: red; }')}${tool('finish')}`]);
+    assert.equal(second.out.ok, true); assert.equal(second.out.report.steps, 3);
+    assert.match(second.calls[2].messages.at(-1).content, /could not be read and was not run/);
+    // an unreadable reply with nothing else is answered, not nudged for tool blocks
+    const third = await run(['<edit path="index.html"><find>x</find>', `${edit('index.html', 'button { color: blue; }', 'button { color: red; }')}${tool('finish')}`]);
+    assert.equal(third.out.ok, true);
+    // one reply cannot bring back more than the limit
+    const big = { 'index.html': HTML, 'big.js': Array.from({ length: 900 }, (_, i) => `var v${i} = "${'q'.repeat(60)}";`).join('\n') };
+    const asks = [0, 1, 2, 3, 4].map((i) => tool('read_file', { path: 'big.js', start: 1 + i * 170, end: 170 + i * 170 })).join('');
+    const fourth = await run([asks, tool('finish')], { existing: big, config: { ...config, maxSteps: 2 } });
+    assert.match(fourth.calls[1].messages.at(-1).content, /result left out/);
 });
