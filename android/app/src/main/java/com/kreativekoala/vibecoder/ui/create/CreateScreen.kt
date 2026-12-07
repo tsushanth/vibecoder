@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Base64
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -39,6 +40,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.kreativekoala.vibecoder.MainActivity
 import com.kreativekoala.vibecoder.ui.paywall.GenerationLimit
 import com.kreativekoala.vibecoder.util.Monetization
+import com.kreativekoala.vibecoder.util.ReferenceImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.kreativekoala.vibecoder.R
 import com.kreativekoala.vibecoder.ui.preview.LivePreviewScreen
 import com.kreativekoala.vibecoder.ui.telegram.TelegramPromoCard
@@ -81,20 +86,17 @@ fun CreateScreen(
         }
     }
 
-    // Image picker
+    // Image picker: downscale off the main thread so a large photo can't exhaust memory
+    val pickScope = rememberCoroutineScope()
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
         uri?.let {
-            try {
-                val inputStream = context.contentResolver.openInputStream(it)
-                val bytes = inputStream?.readBytes()
-                inputStream?.close()
-                if (bytes != null) {
-                    val base64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
-                    viewModel.setReferenceImage(base64)
-                }
-            } catch (_: Exception) {}
+            pickScope.launch {
+                val base64 = withContext(Dispatchers.IO) { ReferenceImage.loadAsBase64(context, it) }
+                if (base64 != null) viewModel.setReferenceImage(base64)
+                else Toast.makeText(context, R.string.build_chat_failed_default, Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -335,11 +337,15 @@ fun CreateScreen(
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(DarkBackground)
                         ) {
-                            val bytes = Base64.decode(uiState.referenceImageBase64, Base64.DEFAULT)
-                            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                            val bitmap = remember(uiState.referenceImageBase64) {
+                                runCatching {
+                                    val bytes = Base64.decode(uiState.referenceImageBase64, Base64.DEFAULT)
+                                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+                                }.getOrNull()
+                            }
                             if (bitmap != null) {
                                 androidx.compose.foundation.Image(
-                                    bitmap = bitmap.asImageBitmap(),
+                                    bitmap = bitmap,
                                     contentDescription = stringResource(R.string.create_cd_reference_image),
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = ContentScale.Fit
