@@ -173,7 +173,7 @@
     <string name="publish_sheet_subtitle">გაუზიარეთ მსოფლიოს და დაიწყეთ შემოსავლის მიღება თქვენს აპში რეკლამის განთავსებით.</string>
     <string name="publish_sheet_open_browser">ბრაუზერში გახსნა</string>
     <string name="publish_sheet_share">აპის გაზიარება</string>
-    <string name="publish_sheet_monetize">რეკლამით монетизации ჩართვა →</string>
+    <string name="publish_sheet_monetize">რეკლამით მონეტიზაციის ჩართვა →</string>
     <string name="publish_sheet_done">მზადაა</string>
     <string name="publish_sheet_share_text">ნახეთ აპი, რომელიც VibeBuild-ით შევქმენი! %s</string>
     <string name="version_history">ვერსიების ისტორია</string>

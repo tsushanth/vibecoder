@@ -277,7 +277,7 @@
     <string name="build_phase_generate">Generiranje</string>
     <string name="build_phase_validate">Provjera valjanosti</string>
     <string name="build_phase_fix">Ispravak</string>
-    <string name="build_phase_polish">Doradа</string>
+    <string name="build_phase_polish">Doterivanje</string>
     <string name="build_phase_verify">Provjera</string>
     <string name="build_chat_plan_title">Evo mog plana</string>
     <string name="build_chat_build_this">Izradi ovo</string>
@@ -477,7 +477,7 @@
     <string name="next_step_live_title">Vaša je aplikacija objavljena</string>
     <string name="next_step_nudge">Vaša je aplikacija izrađena, ali još nije objavljena. Objavite je i podijelite poveznicu.</string>
     <string name="next_step_tweak_title">Doradite je</string>
-    <string name="next_step_tweak_body">Dodirnite ideju, a zatim je pošaljite. Uvijek se možete vratiti na ranију verziju.</string>
+    <string name="next_step_tweak_body">Dodirnite ideju, a zatim je pošaljite. Uvijek se možete vratiti na raniju verziju.</string>
     <string name="next_step_tweak_games_1">Neka bude teže kako mi rezultat raste</string>
     <string name="next_step_tweak_games_2">Dodaj zvučne efekte i popis najboljih rezultata</string>
     <string name="next_step_tweak_games_3">Dodaj početni zaslon s velikom tipkom za igranje</string>
