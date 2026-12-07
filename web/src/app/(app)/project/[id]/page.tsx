@@ -28,6 +28,8 @@ import { SecretsPanel } from '@/components/project/SecretsPanel';
 import { UsagePanel } from '@/components/project/UsagePanel';
 import { CodeSection } from '@/components/project/CodeSection';
 import { CODE_VIEW } from '@/lib/codeAccess';
+import { DATA_VIEW } from '@/lib/dataView';
+import { DataPanel } from '@/components/project/DataPanel';
 import { VersionsPopover } from '@/components/builder/VersionsPopover';
 import { shortAddress, useRelativeTime } from '@/components/project/ProjectCard';
 import { OwnerAppLink } from '@/components/project/OwnerAppLink';
@@ -813,6 +815,7 @@ export default function ProjectBuilderPage() {
           <div className="mt-8">
             {isOwner && user && <SecretsPanel projectId={id} reloadKey={panelsReloadKey} />}
             {isOwner && user && <UsagePanel projectId={id} reloadKey={panelsReloadKey} />}
+            {DATA_VIEW && isOwner && user && <DataPanel projectId={id} reloadKey={panelsReloadKey} />}
             {CODE_VIEW && isOwner && user && <CodeSection projectId={id} projectTitle={project.title} />}
             {isOwner && user && (
               <DomainSection
