@@ -14,7 +14,7 @@ export default function TermsPage() {
 
       <div className="max-w-3xl mx-auto px-6 py-12">
         <h1 className="font-display text-4xl font-bold mb-2">Terms of Service</h1>
-        <p className="text-sm text-subtle mb-10">Last updated: March 1, 2026</p>
+        <p className="text-sm text-subtle mb-10">Last updated: December 7, 2026</p>
 
         <div className="space-y-8 text-muted leading-relaxed text-sm">
           <section>
@@ -48,6 +48,9 @@ export default function TermsPage() {
               You retain ownership of the apps and content you create using VibeBuild. By making a project public,
               you grant other users the right to view, fork, and build upon your project. You are solely responsible
               for the content of your apps and must ensure they do not violate any laws or third-party rights.
+            </p>
+            <p className="mt-3">
+              If your app collects information from other people, you are responsible for telling them what you collect and why, using it only for that, deleting it when asked, and following the privacy laws that apply to you. Do not use VibeBuild apps to collect passwords, payment card numbers, government ID numbers or health records.
             </p>
           </section>
 
