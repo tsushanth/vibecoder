@@ -21,7 +21,7 @@ export function DomainDnsPanel({ projectId, userId, status, onVerify, isVerifyin
   const [isChecking, setIsChecking] = useState(false);
   const poll = useRef({ polls: 0 });
   const verifyRef = useRef(onVerify);
-  verifyRef.current = onVerify;
+  useEffect(() => { verifyRef.current = onVerify; }, [onVerify]);
 
   const waitingForCertificate = isWaitingForCertificate(status);
 
