@@ -2,6 +2,7 @@ import { clientIp } from '../lib/clientIp.js';
 import { isWorkerKey } from '../lib/workerKey.js';
 import { deployServerHeaders } from '../lib/deployServerAuth.js';
 import { apkHostFor } from '../lib/apkHost.js';
+import { wantsLink, linkDeliveryEnabled, storeApk, downloadLink, sweepExports, exportFileName } from '../lib/apkExport.js';
 import express from 'express';
 import { supabase, supabaseAdmin } from '../config/database.js';
 import {
@@ -2157,9 +2158,17 @@ const UUID_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 // Build an Android APK from the project's web bundle
 // ============================================
 router.post('/:id/export-apk', async (req, res) => {
+    const startedAt = Date.now();
+    const source = sourceFromRequest(req);
+    let tracked = null; // set once the person is known: who the export_* events belong to
+    const fail = (status, error, code, extra = {}) => {
+        if (tracked) appEvents.emit('export_failed', { userId: tracked, props: { source, error_code: code, duration_ms: Date.now() - startedAt, ...extra } });
+        return res.status(status).json({ error });
+    };
     try {
         const { id } = req.params;
-        const { userId, bundle: clientBundle } = req.body;
+        // A bundle sent by the client is never used: the app is built from what the server holds for the project.
+        const { userId } = req.body;
 
         if (!userId) return res.status(400).json({ error: 'userId is required' });
         const gate = costGuard.precheckIp('apk', { req }); // the address window comes BEFORE the sign-in lookup, so junk tokens cost no lookups
@@ -2176,13 +2185,13 @@ router.post('/:id/export-apk', async (req, res) => {
         if (error || !project) return res.status(404).json({ error: 'Project not found' });
         if (project.creator_id !== userId) return res.status(403).json({ error: 'Not your project' });
         if ((await denyCost(req, res, 'apk', null, { hold: gate })).denied) return;
+        tracked = userId;
+        appEvents.emit('export_started', { userId, props: { source } });
 
-        // Get bundle: try client-provided bundle first, then DB bundle, then github repo
-        let bundle = clientBundle || null;
-        if (!bundle) {
-            const { data: fullProject } = await supabase.from('projects').select('bundle').eq('id', id).single();
-            if (fullProject?.bundle) bundle = fullProject.bundle;
-        }
+        // Get bundle: the stored copy first (kept current by every build, change and restore), then the project's repository
+        let bundle = null;
+        const { data: fullProject } = await supabase.from('projects').select('bundle').eq('id', id).single();
+        if (fullProject?.bundle) bundle = fullProject.bundle;
         if (!bundle && project.github_repo) {
             try {
                 const bundleRes = await fetch(`${WORKER_URL}/bundle/${project.github_repo}`, {
@@ -2199,16 +2208,17 @@ router.post('/:id/export-apk', async (req, res) => {
         }
 
         if (!bundle) {
-            return res.status(400).json({ error: 'Could not retrieve project bundle. Try previewing the project first.' });
+            return fail(400, 'Could not retrieve project bundle. Try previewing the project first.', 'NO_RESULT');
         }
 
         // an APK is made to be passed around: it does not carry a leftover reference picture
         bundle = withoutHiddenFiles(withoutReferencePicture(bundle));
-        if (!bundle) return res.status(400).json({ error: 'Could not retrieve project bundle. Try previewing the project first.' });
+        if (!bundle) return fail(400, 'Could not retrieve project bundle. Try previewing the project first.', 'NO_RESULT');
 
         console.log(`[export-apk] Building APK for project ${id}: "${project.title}"`);
 
         // Forward to worker for APK build (long timeout - Gradle takes ~60s)
+        const host = apkHostFor(project);
         const workerRes = await fetch(`${WORKER_URL}/build-apk`, {
             method: 'POST',
             headers: {
@@ -2220,21 +2230,38 @@ router.post('/:id/export-apk', async (req, res) => {
                 bundle,
                 appName: project.title || 'VibeBuild App',
                 // serve the app from its own https origin so the platform proxy accepts its requests (omitted = legacy file:// shell)
-                ...(apkHostFor(project) ? { host: apkHostFor(project) } : {})
+                ...(host ? { host } : {}),
+                // the newer shell needs that origin; a project without one keeps the legacy shell
+                ...(host && process.env.APK_SHELL_CAPACITOR === 'true' ? { shell: 'capacitor' } : {})
             }),
             signal: AbortSignal.timeout(180000) // 3 min timeout
         });
 
         if (!workerRes.ok) {
             const err = await workerRes.json().catch(() => ({}));
-            return res.status(500).json({ error: err.error || 'APK build failed' });
+            return fail(500, err.error || 'APK build failed', 'WORKER_HTTP', { status: workerRes.status });
         }
 
         const result = await workerRes.json();
         console.log(`[export-apk] APK built: ${result.apkSize} bytes in ${result.buildTime}s`);
+
+        // Android releases that ask for a link get one (when switched on); every other caller gets the file inline, as before.
+        if (wantsLink(req) && linkDeliveryEnabled() && result.apk) {
+            const storage = req.app.locals.storage || (supabaseAdmin || supabase).storage;
+            void sweepExports(storage);
+            const stored = await storeApk(storage, Buffer.from(result.apk, 'base64'));
+            const link = stored.path ? await downloadLink(storage, stored.path, exportFileName(project.title)) : stored;
+            if (!link.url) return fail(500, 'Export failed: could not prepare the download', 'SAVE_FAILED');
+            res.set('Cache-Control', 'no-store');
+            appEvents.emit('export_ready', { userId, props: { source, duration_ms: Date.now() - startedAt } });
+            return res.json({ success: true, downloadUrl: link.url, expiresAt: link.expiresAt, fileName: exportFileName(project.title), apkSize: result.apkSize });
+        }
+        appEvents.emit('export_ready', { userId, props: { source, duration_ms: Date.now() - startedAt } });
         res.json(result);
     } catch (error) {
         console.error(`[export-apk] Error:`, error.message);
+        const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
+        if (tracked) appEvents.emit('export_failed', { userId: tracked, props: { source, error_code: timedOut ? 'TIMEOUT' : 'UNKNOWN', duration_ms: Date.now() - startedAt } });
         res.status(500).json({ error: `Export failed: ${error.message}` });
     }
 });

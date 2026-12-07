@@ -72,6 +72,11 @@ export const EVENTS = Object.freeze([
     'domain_added',
     'domain_verified',
     'pwa_installed',
+    // Android app export (POST /api/projects/:id/export-apk). export_opened: the app opened the download link (POST /api/events/export-opened). Names and a few codes only.
+    'export_started',
+    'export_ready',
+    'export_failed',
+    'export_opened',
 ]);
 const EVENT_SET = new Set(EVENTS);
 
