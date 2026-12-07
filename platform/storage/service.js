@@ -44,13 +44,13 @@ export function createStorageService({ store, r2, fetchImpl = globalThis.fetch, 
         async list({ appId, userId }) { return { ok: true, files: (await store.list({ appId, userId })).map((f) => ({ id: f.id, name: f.name, contentType: f.content_type, bytes: Number(f.bytes), isPublic: f.is_public, createdAt: f.created_at })) }; },
 
         /**
-         * Deletes every stored file of an app: the object first, then its record, so a failure leaves the record and a retry finds it.
+         * Deletes every stored file of an app (or, with userId, of one person of it): the object first, then its record, so a failure leaves the record and a retry finds it.
          * An object that is already gone counts as removed (the object store answers 204 or 404). Returns { ok: true, files } or { ok: false }.
          */
-        async removeAll({ appId, maxBatches = 200 }) {
+        async removeAll({ appId, userId = null, maxBatches = 200 }) {
             let files = 0;
             for (let b = 0; b < maxBatches; b++) {
-                const rows = await store.keys({ appId, limit: 100 });
+                const rows = await store.keys({ appId, userId, limit: 100 });
                 if (!rows.length) return { ok: true, files };
                 for (const row of rows) {
                     try {

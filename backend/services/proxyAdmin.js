@@ -59,6 +59,12 @@ export function createProxyAdmin({ baseUrl, token, fetchImpl = globalThis.fetch,
         // Removes the app and what its end users stored (files, database, accounts, jobs). Rejects with unknown_app when it is not registered,
         // files_not_removed or storage_unavailable (nothing was dropped; safe to repeat).
         purgeApp: (appId) => call('DELETE', `/admin/apps/${enc(appId)}`),
+        // The maker's dashboard (platform/data/adminData.js): tables with row counts, one page of rows of a viewable table, one row removed,
+        // everything one person has removed (found through a row of an inbox table). Rows of owner and private tables are never returned.
+        getData: (appId) => call('GET', `/admin/apps/${enc(appId)}/data`),
+        getDataPage: (appId, table, { offset = 0, limit = 50, cut } = {}) => call('GET', `/admin/apps/${enc(appId)}/data/${enc(table)}?offset=${Number(offset) | 0}&limit=${Number(limit) | 0}${cut ? `&cut=${Number(cut) | 0}` : ''}`),
+        deleteDataRow: (appId, table, id) => call('DELETE', `/admin/apps/${enc(appId)}/data/${enc(table)}?id=${enc(id)}`),
+        deleteDataPerson: (appId, table, id) => call('DELETE', `/admin/apps/${enc(appId)}/data/_person?table=${enc(table)}&id=${enc(id)}`),
         setManifest: (appId, manifest) => call('POST', `/admin/apps/${enc(appId)}/manifest`, { manifest }),
         // Applies a vibe.schema.json spec to the app's own database. Resolves { version, applied }; rejects with code invalid_schema,
         // destructive_change_needs_confirmation (nothing changed), migration_failed or unknown_app. allowWiderAccess is the separate

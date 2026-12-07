@@ -45,6 +45,7 @@ export function loadConfig(env = process.env) {
         },
         authMailFrom,
         notify: loadNotifyConfig(env, baseDomain),
+        inboxEnabled: env.INBOX_ENABLED === 'true', // the `inbox` table access level (the maker reads the rows in the VibeBuild dashboard); anything but exactly "true" is off
         authCodeEnabled: env.AUTH_CODE_ENABLED === 'true', // sign-in by emailed one-time code next to the link; anything but exactly "true" is off
         verify: loadVerifyConfig(env),                 // vibe.verify: OFF unless VERIFY_ENABLED is exactly "true"; provider keys on verify.secrets (non-enumerable)
         jobsEnabled: env.JOBS_ENABLED === 'true',   // scheduled jobs run only when this is exactly "true"; default off

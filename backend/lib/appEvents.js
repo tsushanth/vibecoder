@@ -77,6 +77,11 @@ export const EVENTS = Object.freeze([
     'export_ready',
     'export_failed',
     'export_opened',
+    // The maker's data view of a published app (routes/data.routes.js). Counts only: props.count is tables opened, rows exported or rows removed,
+    // props.format csv or json. Nothing of what the rows contain is stored.
+    'data_panel_opened',
+    'data_export',
+    'data_row_deleted',
 ]);
 const EVENT_SET = new Set(EVENTS);
 
@@ -138,6 +143,7 @@ const PROP_VALIDATORS = Object.freeze({
     route: oneOf(GUARD_ROUTES),
     mode: oneOf(GUARD_MODES),
     count: intIn(1, 1_000_000),
+    format: oneOf(['csv', 'json']),
     choice: oneOf(SURVEY_CHOICES),
     surface: oneOf(PROMO_SURFACES),
     push_kind: oneOf(PUSH_KINDS),
