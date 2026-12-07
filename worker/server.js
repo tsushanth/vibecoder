@@ -94,6 +94,10 @@ const AUTH_CODE_ON = VIBE_ON && flagOn(process.env, 'AUTH_CODE_ENABLED');
 // to a floor (lib/backendplan.js). Off unless exactly "true": it can add a repair call to those builds.
 const BACKEND_RULES_ON = process.env.BACKEND_RULES_ENABLED === 'true';
 
+// A change is asked for as search-and-replace edit blocks instead of whole files (lib/edits.js); a reply whose edits do not apply gets one
+// retry asking for whole files. Off unless exactly "true".
+const EDIT_CHANGES_ON = process.env.EDIT_CHANGES_ENABLED === 'true';
+
 // A change starts from what an automatic run of the current app finds, and a problem report is diagnosed. Off unless exactly "true".
 const DIAGNOSE_ON = process.env.DIAGNOSE_EDITS_ENABLED === 'true';
 
@@ -136,7 +140,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     const scan = (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) });
     const deadlineMs = parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10);
     const deadline = Date.now() + deadlineMs;
-    const r = await generateApp({ diagnose, ask, notes, answer, nochange, honest: HONEST_ON, screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules, data: plan?.turn ?? null, check, scan, deadlineMs });
+    const r = await generateApp({ diagnose, ask, notes, answer, nochange, honest: HONEST_ON, screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules, data: plan?.turn ?? null, edits: EDIT_CHANGES_ON, check, scan, deadlineMs });
     const picture = !prepared ? undefined : !prepared.ok ? prepared.reason : !r.ok ? 'attached' : r.imageUsed ? 'sent' : 'not_sent';
     if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed, picture };
     if (r.reply) return { success: true, ...(r.nothingChanged && { nothingChanged: true }), reply: r.reply, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, picture };
@@ -152,7 +156,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     const done = plan?.finish(r.files); // after any repair: what ships never has a table open wider than the floor allows
     if (done) r.files = done.files;
     writeFiles(projectDir, injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null, authCode: AUTH_CODE_ON }), { hooks: PACK_HOOKS, enabled: PACK_ON }));
-    return { success: true, ...(r.unchanged && { unchanged: true }), model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, checkLoop, picture, notes: r.notes, data: done?.record };
+    return { success: true, ...(r.unchanged && { unchanged: true }), model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, checkLoop, picture, notes: r.notes, data: done?.record, edits: r.edits };
 }
 
 // One outcome line per build, logged exactly once on every exit path (including the silent error paths).
@@ -170,7 +174,7 @@ function makeOutcome(requestId, kind, direct) {
         else if (r?.error === 'Timeout') result = 'timeout';
         else if (r && !r.success) result = 'cli_no_app';
         else result = 'provider_error';
-        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, picture: r?.picture, ...(r?.question && { asked: true }), ...(r?.reply && { answered: true }), ...(r?.checkLoop && { checkLoop: r.checkLoop }), ...(r?.nothingChanged && { nothingChanged: true }), ...(r?.unchanged && { unchanged: true }), ...(r?.data && { data: r.data }), latencyMs: Date.now() - t0 });
+        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, picture: r?.picture, ...(r?.question && { asked: true }), ...(r?.reply && { answered: true }), ...(r?.checkLoop && { checkLoop: r.checkLoop }), ...(r?.nothingChanged && { nothingChanged: true }), ...(r?.unchanged && { unchanged: true }), ...(r?.data && { data: r.data }), ...(r?.edits && { edits: r.edits }), latencyMs: Date.now() - t0 });
     };
     return ctx;
 }
@@ -507,7 +511,7 @@ app.get('/ready', authMiddleware, async (req, res) => {
 app.get('/health', (req, res) => {
     let cliAvailable = false, cliPath = '';
     try { cliPath = findClaudeCLI(); cliAvailable = true; } catch {}
-    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, signInCode: AUTH_CODE_ON, backendRules: BACKEND_RULES_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)) }, vibe: { enabled: VIBE_ON } });
+    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, signInCode: AUTH_CODE_ON, backendRules: BACKEND_RULES_ON, editChanges: EDIT_CHANGES_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)) }, vibe: { enabled: VIBE_ON } });
 });
 
 // ============================================

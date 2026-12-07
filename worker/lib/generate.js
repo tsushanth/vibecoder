@@ -2,6 +2,7 @@
 import { parseFiles } from './files.js';
 import { staticChecks } from './checks.js';
 import { ASK_FIX_PROMPT, parseAsk, withAskRules } from './ask.js';
+import { EDIT_FORMAT, applyEdits, parseEdits } from './edits.js';
 import { ANSWER_RULES, DIAGNOSE_ASK_RULE, DIAGNOSE_RULES, HONEST_RULES, NOTES_AGAIN, NOTES_EDIT_RULE, NOTES_RULES, SCREEN_RULES, diagnosisLeads, parseNotes, parseReply, NOCHANGE_AGAIN, NOCHANGE_RULES, onlyNotes, parseNoChange } from './collab.js';
 
 export const FORMAT = `
@@ -37,8 +38,9 @@ const REFUSED_REQUEST = new Set([400, 413, 415, 422]);
  * rules about diagnosing a problem report, with those findings as leads.
  * data: null, or { replace: [line, line], rule } (lib/backendplan.js) for a request that asks for accounts or saved data.
  */
-export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null }) {
-    const system = `${rules}${FORMAT}`;
+export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null, edits = false }) {
+    const asEdits = edits && kind !== 'generate';
+    const system = `${rules}${asEdits ? EDIT_FORMAT : FORMAT}`;
     const closing = (base) => [data ? base.replace(data.replace[0], data.replace[1]) : base, screen && SCREEN_RULES, honest && HONEST_RULES, notes && NOTES_RULES, notes && kind !== 'generate' && NOTES_EDIT_RULE, answer && ANSWER_RULES, kind !== 'generate' && diagnose && DIAGNOSE_RULES, kind !== 'generate' && diagnose && answer && DIAGNOSE_ASK_RULE, kind !== 'generate' && nochange && NOCHANGE_RULES, data?.rule].filter(Boolean).join('\n');
     if (kind === 'generate') {
         const buildRules = closing(ask ? withAskRules(BUILD_RULES) : BUILD_RULES);
@@ -51,13 +53,18 @@ export function buildMessages({ rules, kind = 'generate', prompt, existing = nul
     const current = Object.entries(existing || {}).map(([p, c]) => `<file path="${p}">\n${c}\n</file>`).join('\n');
     return [
         { role: 'system', content: system },
-        { role: 'user', content: `${answer ? 'The maker of the existing web application below sent this message' : 'A user wants this change to the existing web application'}: "${String(prompt).trim()}"\n\nCURRENT FILES:\n${current}\n\nReturn only the files you change or add, each complete, keeping everything that already works.${diagnosisLeads(diagnose)}\n\n${closing(BUILD_RULES)}` },
+        { role: 'user', content: `${answer ? 'The maker of the existing web application below sent this message' : 'A user wants this change to the existing web application'}: "${String(prompt).trim()}"\n\nCURRENT FILES:\n${current}\n\n${asEdits ? EDIT_ASK : 'Return only the files you change or add, each complete, keeping everything that already works.'}${diagnosisLeads(diagnose)}\n\n${closing(BUILD_RULES)}` },
     ];
 }
 
+// Changes asked for as edit blocks (EDIT_CHANGES_ENABLED). A new file, or a file that is better sent whole, still goes in a <file> block.
+const EDIT_ASK = 'Make the change with edit blocks, as the output format says, keeping everything that already works. A new file goes in a <file> block, complete. Do not return files you did not change.';
+const EDIT_AGAIN = (problem) => `Your edit blocks could not be applied (${problem}). Return every file you change in full instead, each as a complete <file> block, keeping everything that already works.`;
+
+const fixPromptEdits = (problems) => `Automated checks found these problems:\n- ${problems.join('\n- ')}\n\nReturn every file that still needs to change, each as a complete <file> block (the files as they stand after your edits, corrected). Do not return files that are right as they are.`;
 const fixPrompt = (problems) => `Automated checks found these problems:\n- ${problems.join('\n- ')}\n\nReturn the COMPLETE corrected project in the same <file> block format. Emit all files in full.`;
 
-async function evaluate({ text, kind, existing, check, scan, ask = false, answer = false, nochange = false, said = null, pass = 0 }) {
+async function evaluate({ text, kind, existing, check, scan, ask = false, answer = false, nochange = false, said = null, pass = 0, edits = false }) {
     const reply = answer ? parseReply(text) : null;
     if (reply) return { ok: true, reply };
     const block = nochange ? parseNoChange(text) : null;
@@ -68,11 +75,19 @@ async function evaluate({ text, kind, existing, check, scan, ask = false, answer
         const a = parseAsk(text);
         if (a.present) return a.question ? { ok: true, question: a.question } : { ok: false, cause: 'bad_ask', problems: ['the question block could not be read'], files: {} };
     }
-    const { files } = parseFiles(text);
+    let { files } = parseFiles(text);
+    let edited = null; // the project with this reply's edit blocks applied (EDIT_CHANGES_ENABLED, changes only)
+    if (edits && kind !== 'generate' && /<edit\s+path=/.test(text || '')) {
+        const parsed = parseEdits(text);
+        const done = parsed ? applyEdits(existing || {}, parsed) : { ok: false, problem: 'an edit block could not be read' };
+        if (!done.ok) return { ok: false, cause: 'edit_failed', problems: [done.problem], files: {}, editProblem: done.problem };
+        edited = { ...done.files, ...files }; // a <file> block in the same reply replaces or adds a whole file
+        files = Object.fromEntries(Object.entries(edited).filter(([p, c]) => c !== (existing || {})[p]));
+    }
     if (!Object.keys(files).length) {
         return { ok: false, cause: /<file\b/i.test(text || '') ? 'no_files' : 'declined_text', problems: ['no usable file blocks in the reply'], files, askAgain: nochange && onlyNotes(text) };
     }
-    const merged = kind === 'generate' ? files : { ...(existing || {}), ...files };
+    const merged = kind === 'generate' ? files : edited || { ...(existing || {}), ...files };
     const c = await check(merged, { pass }); // pass: 0 for a first draft, 1 and up after a repair
     // soft: the app runs but shows something broken. It is repaired like any failure, but never costs the person their app.
     if (!c.ok && !c.soft) return { ok: false, cause: 'check_failed', problems: c.problems, files, merged };
@@ -80,7 +95,8 @@ async function evaluate({ text, kind, existing, check, scan, ask = false, answer
     // findings (kind, file, line; never values) go through the same fix pass.
     const s = scan ? await scan(merged) : { ok: true };
     if (!s.ok) return { ok: false, cause: 'scan_failed', problems: s.problems, files, merged };
-    return c.ok ? { ok: true, files, merged } : { ok: false, soft: true, cause: 'screen_check', problems: c.problems, files, merged };
+    const via = edited ? { viaEdits: true } : {};
+    return c.ok ? { ok: true, files, merged, ...via } : { ok: false, soft: true, cause: 'screen_check', problems: c.problems, files, merged, ...via };
 }
 
 /**
@@ -90,7 +106,7 @@ async function evaluate({ text, kind, existing, check, scan, ask = false, answer
  * a passing result carries imageUsed (whether the model that built the app received it).
  * With ask:true a new app may instead return { ok:true, question, ... } with no files (lib/ask.js).
  */
-export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null }) {
+export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null, edits = false }) {
     const mayAsk = ask && kind === 'generate';
     const maySayNoChange = nochange && kind !== 'generate';
     const attempts = [];
@@ -102,7 +118,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         if (calls >= maxCalls) { attempts.push({ model, cause: 'budget', error: 'call limit reached for this build' }); break; }
         if (llm.isOpen?.(model)) { attempts.push({ model, skipped: 'breaker open' }); continue; }
         let sentImage = image && kind === 'generate' && visionModels?.has(model) ? image : null;
-        let messages = buildMessages({ rules, kind, prompt, existing, image: sentImage, ask: mayAsk, honest, screen, notes, answer, diagnose, data });
+        let messages = buildMessages({ rules, kind, prompt, existing, image: sentImage, ask: mayAsk, honest, screen, notes, answer, diagnose, data, edits });
         let res;
         try {
             calls += 1;
@@ -114,7 +130,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
                 // (nothing was generated, so this does not count against the call limit)
                 attempts.push({ model, cause: 'picture_refused', error: String(e.message).slice(0, 120) });
                 sentImage = null;
-                messages = buildMessages({ rules, kind, prompt, existing, ask: mayAsk, honest, screen, notes, answer, diagnose, data });
+                messages = buildMessages({ rules, kind, prompt, existing, ask: mayAsk, honest, screen, notes, answer, diagnose, data, edits });
                 res = await llm.chat({ model, messages, deadline });
             }
         } catch (e) {
@@ -124,8 +140,10 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             continue;
         }
         costUsd += res.costUsd || 0;
-        let outcome = await evaluate({ text: res.text, kind, existing, check, scan, ask: mayAsk, answer, nochange: maySayNoChange });
+        let outcome = await evaluate({ text: res.text, kind, existing, check, scan, ask: mayAsk, answer, nochange: maySayNoChange, edits });
+        let draft = existing; // the project a repair's files or edits are laid over: the last draft that could be checked (edit mode only)
         let fixes = 0;
+        let editsFailed = outcome.cause === 'edit_failed'; // an edit reply that could not be applied (measured; no text kept)
         let written = notes ? parseNotes(res.text) : null; // goes with the draft that is handed over
         let usable = outcome.soft ? { ...outcome, notes: written } : null; // the latest draft that can be handed over if no repair does better
         while (!outcome.ok && (outcome.cause !== 'declined_text' || outcome.askAgain) && fixes < maxFixPasses && calls < maxCalls) {
@@ -134,7 +152,10 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             const badAsk = outcome.cause === 'bad_ask'; // only an unreadable question may be asked again; a repair never turns into one
             const again = outcome.askAgain === true; // notes and no files: ask what was meant (likewise, a repair never turns into "nothing to change")
             const sayings = again ? parseNotes(res.text)?.changed ?? null : null;
-            messages.push({ role: 'assistant', content: res.text }, { role: 'user', content: badAsk ? ASK_FIX_PROMPT : again ? NOCHANGE_AGAIN : `${fixPrompt(outcome.problems)}${notes ? NOTES_AGAIN : ''}` });
+            if (edits && outcome.merged) draft = outcome.merged;
+            if (outcome.cause === 'edit_failed') editsFailed = true;
+            const fixText = outcome.cause === 'edit_failed' ? EDIT_AGAIN(outcome.editProblem) : edits && kind !== 'generate' ? fixPromptEdits(outcome.problems) : fixPrompt(outcome.problems);
+            messages.push({ role: 'assistant', content: res.text }, { role: 'user', content: badAsk ? ASK_FIX_PROMPT : again ? NOCHANGE_AGAIN : `${fixText}${notes ? NOTES_AGAIN : ''}` });
             try {
                 res = await llm.chat({ model, messages, deadline });
             } catch (e) {
@@ -142,7 +163,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
                 break;
             }
             costUsd += res.costUsd || 0;
-            outcome = await evaluate({ text: res.text, kind, existing, check, scan, ask: badAsk, answer: again && answer, nochange: again, said: again ? sayings : null, pass: fixes });
+            outcome = await evaluate({ text: res.text, kind, existing: draft, check, scan, ask: badAsk, answer: again && answer, nochange: again, said: again ? sayings : null, pass: fixes, edits });
             if (notes) written = parseNotes(res.text) || written;
             if (outcome.soft) usable = { ...outcome, notes: written };
         }
@@ -155,11 +176,11 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             // an edit that left every file as it was must not be described as a change
             const unchanged = kind !== 'generate' && Object.entries(built).every(([p, c]) => String(existing?.[p] ?? '').trim() === String(c).trim());
             const told = written && (unchanged ? { unchecked: written.unchecked, next: written.next, unchanged: true } : written);
-            return { ok: true, files: built, model, attempts, costUsd, fixes, ...(unchanged && { unchanged: true }), ...(told && { notes: told }), ...(outcome.unresolved && { unresolved: outcome.unresolved }), ...(image ? { imageUsed: !!sentImage } : {}) };
+            return { ok: true, files: built, model, attempts, costUsd, fixes, ...(unchanged && { unchanged: true }), ...(edits && kind !== 'generate' && { edits: outcome.viaEdits && !editsFailed ? 'applied' : editsFailed ? 'fallback' : 'whole' }), ...(told && { notes: told }), ...(outcome.unresolved && { unresolved: outcome.unresolved }), ...(image ? { imageUsed: !!sentImage } : {}) };
         }
     }
     const causes = attempts.map((a) => a.cause);
     const cause = causes.includes('scan_failed') ? 'scan_failed' : causes.includes('check_failed') ? 'check_failed' : causes.includes('declined_text') ? 'declined_text'
-        : causes.includes('no_files') || causes.includes('bad_ask') ? 'no_files' : causes.includes('timeout') ? 'timeout' : causes.includes('budget') ? 'budget' : 'provider_error';
+        : causes.includes('no_files') || causes.includes('bad_ask') || causes.includes('edit_failed') ? 'no_files' : causes.includes('timeout') ? 'timeout' : causes.includes('budget') ? 'budget' : 'provider_error';
     return { ok: false, cause, attempts, costUsd };
 }

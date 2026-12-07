@@ -1,0 +1,81 @@
+// Changes asked for as edit blocks (EDIT_CHANGES_ENABLED): prompts with the switch off are what they were, edits apply, an edit that does
+// not apply costs one retry for whole files, and a repair is laid over the first draft. No model is called.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { EDIT_FORMAT } from '../lib/edits.js';
+import { FORMAT, buildMessages, generateApp } from '../lib/generate.js';
+
+const HTML = `<!doctype html><html><head><meta name="viewport" content="width=device-width"><title>t</title><style>body{background:#fff}</style></head><body><button id="b">go</button><p id="o">${'x'.repeat(200)}</p><script>document.getElementById('b').onclick=function(){document.getElementById('o').textContent='ok'}</script></body></html>`;
+const CSS = 'p { margin: 0 }\nh1 { color: red }\n';
+const existing = { 'index.html': HTML, 'style.css': CSS };
+const edit = (path, find, replace) => `<edit path="${path}">\n<find>\n${find}\n</find>\n<replace>\n${replace}\n</replace>\n</edit>`;
+const run = (replies, extra = {}) => {
+    const calls = [];
+    const llm = { isOpen: () => false, chat: async ({ model, messages }) => { calls.push({ model, messages: messages.map((m) => ({ ...m })) }); return { text: replies[Math.min(calls.length - 1, replies.length - 1)], costUsd: 0.001 }; } };
+    return generateApp({ kind: 'tweak', prompt: 'darker background', existing, rules: 'R', models: ['a', 'b'], llm, edits: true, ...extra }).then((r) => ({ r, calls }));
+};
+
+test('off: the prompts are exactly what they were', () => {
+    const change = { rules: 'R', kind: 'tweak', prompt: 'x', existing };
+    assert.deepEqual(buildMessages({ ...change, edits: false }), buildMessages(change));
+    assert.ok(buildMessages(change)[0].content.endsWith(FORMAT));
+    assert.ok(!JSON.stringify(buildMessages(change)).includes('<edit path'));
+    // a new app never changes, whatever the switch says
+    assert.deepEqual(buildMessages({ rules: 'R', prompt: 'x', edits: true }), buildMessages({ rules: 'R', prompt: 'x' }));
+});
+
+test('on: a change is asked for with edit blocks and the files are still shown', () => {
+    const m = buildMessages({ rules: 'R', kind: 'tweak', prompt: 'x', existing, edits: true });
+    assert.ok(m[0].content.endsWith(EDIT_FORMAT));
+    assert.ok(!m[0].content.includes('Reply with ONLY the project files'));
+    assert.match(m[1].content, /edit blocks/);
+    assert.match(m[1].content, /<file path="style.css">/);
+});
+
+test('on: edits are applied, only changed files come back as changed, one call', async () => {
+    const { r, calls } = await run([edit('index.html', 'background:#fff', 'background:#111')]);
+    assert.equal(r.ok, true); assert.equal(calls.length, 1); assert.equal(r.fixes, 0); assert.equal(r.edits, 'applied');
+    assert.ok(r.files['index.html'].includes('background:#111')); assert.equal(r.files['style.css'], CSS);
+    assert.ok(!r.unchanged);
+});
+
+test('on: an edit block and a whole new file in the same reply', async () => {
+    const { r } = await run([`${edit('index.html', 'background:#fff', 'background:#111')}\n<file path="extra.js">\nconsole.log(1)\n</file>`]);
+    assert.equal(r.ok, true); assert.equal(r.files['extra.js'], 'console.log(1)'); assert.ok(r.files['index.html'].includes('#111'));
+});
+
+test('on: an edit that does not apply gets one retry for whole files, and it is delivered', async () => {
+    const whole = `<file path="index.html">\n${HTML.replace('#fff', '#111')}\n</file>`;
+    const { r, calls } = await run([edit('index.html', 'not in the file', 'x'), whole]);
+    assert.equal(r.ok, true); assert.equal(calls.length, 2); assert.equal(r.fixes, 1); assert.equal(r.edits, 'fallback');
+    assert.match(calls[1].messages.at(-1).content, /could not be applied \(quoted text is not in the file\)/);
+    assert.ok(r.files['index.html'].includes('#111'));
+});
+
+test('on: a quote that occurs twice, a missing file and an unreadable block all fail the same way', async () => {
+    for (const bad of [edit('index.html', 'o', 'x'), edit('nope.html', 'a', 'b'), '<edit path="index.html">\n<find>\nx\n</find>\n</edit>']) {
+        const { r, calls } = await run([bad, bad]);
+        assert.equal(r.ok, false, bad); assert.equal(r.cause, 'no_files'); assert.equal(calls.length, 2 * 2); // both models, one retry each
+    }
+});
+
+test('on: a failed check is repaired over the first draft, so edits to other files are not lost', async () => {
+    let n = 0;
+    const check = async (files) => (n++ === 0 ? { ok: false, problems: ['css broken'] } : files['index.html'].includes('#111') && files['style.css'].includes('blue') ? { ok: true } : { ok: false, problems: ['lost an edit'] });
+    const first = `${edit('index.html', 'background:#fff', 'background:#111')}`;
+    const second = '<file path="style.css">\np { margin: 0 }\nh1 { color: blue }\n</file>';
+    const { r, calls } = await run([first, second], { check });
+    assert.equal(r.ok, true, JSON.stringify(r.attempts)); assert.equal(calls.length, 2); assert.equal(r.fixes, 1);
+    assert.match(calls[1].messages.at(-1).content, /every file that still needs to change/);
+    assert.ok(r.files['index.html'].includes('#111')); assert.ok(r.files['style.css'].includes('blue'));
+});
+
+test('on: whole-file replies still work (the model ignored the format)', async () => {
+    const { r } = await run([`<file path="index.html">\n${HTML.replace('#fff', '#111')}\n</file>`]);
+    assert.equal(r.ok, true); assert.equal(r.edits, 'whole'); assert.ok(r.files['index.html'].includes('#111'));
+});
+
+test('off: a reply of edit blocks is not read as edits', async () => {
+    const { r } = await run([edit('index.html', 'background:#fff', 'background:#111')], { edits: false });
+    assert.equal(r.ok, false); assert.equal(r.edits, undefined);
+});
