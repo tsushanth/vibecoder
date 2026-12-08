@@ -58,7 +58,7 @@ import { withoutHiddenFiles } from '../lib/hiddenFiles.js';
 import { mayHoldReferencePicture, withoutReferencePicture } from '../lib/referencePicture.js';
 import { isFixRequest } from '../lib/fixRequest.js';
 import { createChangeLog } from '../lib/changeLog.js';
-import { NOTES_TTL_MS, clientCan, mayNote, normalizeNotes, createTtlStore, createAnswerLedger, cleanReply, createPlanMemory, planEnabled, withPlan, PLAN_SYSTEM } from '../lib/collabFlow.js';
+import { NOTES_TTL_MS, clientCan, mayNote, mayNextSteps, nextStepsPayload, normalizeNotes, createTtlStore, createAnswerLedger, cleanReply, createPlanMemory, planEnabled, withPlan, PLAN_SYSTEM } from '../lib/collabFlow.js';
 import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion } from '../lib/askFlow.js';
 import { createTweakGuard } from '../lib/tweakGuard.js';
 import { cleanRuntimeErrors, withRuntimeErrors, withoutRuntimeErrors } from '../lib/runtimeErrors.js';
@@ -294,6 +294,11 @@ function buildProgressPayload({ status, createdAt, entry, now = Date.now() }) {
 
 // What a finished build says about itself (lib/collabFlow.js), kept until the client that can show it has had time to poll.
 const buildNotes = createTtlStore({ ttlMs: NOTES_TTL_MS });
+// The next-step suggestions of a finished build (same life as the notes), and when a project's were last handed out: a change request within
+// 10 minutes of that is counted as their follow-up (event next_steps_followup).
+const buildNextSteps = createTtlStore({ ttlMs: NOTES_TTL_MS });
+const NEXT_STEPS_FOLLOWUP_MS = 10 * 60 * 1000;
+const nextStepsHandedOut = createTtlStore({ ttlMs: NEXT_STEPS_FOLLOWUP_MS });
 // Builds the build server could not take (busy or down): a client that polls is told so instead of a bare "Build failed".
 const notTaken = createTtlStore({ ttlMs: NOTES_TTL_MS });
 const answers = createAnswerLedger();
@@ -893,6 +898,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             // a question is kept on the project row, so without one the build is not asked to ask
             ...(askThisBuild && placeholderProjectId && { ask: true }),
             ...(mayNote(req) && { notes: true }),
+            ...(mayNextSteps(req) && { nextSteps: true }),
             ...(placeholderProjectId && answers.may(req, userId) && { answer: true }),
             ...(!clientWantsStream && { callbackUrl, callbackSecret: WORKER_SECRET })
         };
@@ -1000,6 +1006,8 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             onResult: async (parsed, res) => {
                 const told = mayNote(req) ? normalizeNotes(parsed.notes) : null; // what it does, what nobody checked, a next step
                 if (told) buildEvents.notesSent(placeholderProjectId, { userId, source: sourceFromRequest(req), unchanged: told.unchanged });
+                const steps = mayNextSteps(req) ? nextStepsPayload(parsed) : null; // up to 3 ideas to tap, chosen by the worker
+                if (steps) { nextStepsHandedOut.set(placeholderProjectId, true); buildEvents.nextStepsSent(placeholderProjectId, { userId, source: sourceFromRequest(req), count: steps.nextSteps.length }); }
                 buildEvents.buildReady(placeholderProjectId, { userId, source: sourceFromRequest(req), bundle: parsed.bundle });
 
                 const generationId = `gen-${Date.now()}-${crypto.randomUUID().split('-')[0]}`;
@@ -1018,7 +1026,8 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                     files: parsed.files,
                     generationTime: parsed.generationTime,
                     quality: parsed.quality,
-                    ...(told && { notes: told })
+                    ...(told && { notes: told }),
+                    ...(steps && steps)
                 })}\n\n`);
 
                 // All backend work runs in background after client gets bundle
@@ -1502,6 +1511,7 @@ router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
             prompt, userId: who.userId, framework: 'react', stream: false, projectId: id, callbackUrl, callbackSecret: WORKER_SECRET,
             ...(askThisBuild && { ask: true }),
             ...(mayNote(req) && { notes: true }),
+            ...(mayNextSteps(req) && { nextSteps: true }),
             ...(typeof referenceImage === 'string' && referenceImage && { referenceImage }),
         };
         const failed = (info) => markProjectFailed(supabase, id, FAIL_CLASS.DISPATCH_ERROR, { path: 'answer', ...info }).catch(() => {});
@@ -1551,6 +1561,8 @@ router.post('/:id/build-complete', async (req, res) => {
         } else if (bundle && status === 'ready') {
             const told = normalizeNotes(req.body.notes);
             if (told) buildNotes.set(id, told); else buildNotes.delete(id); // before the row reads as ready
+            const steps = nextStepsPayload(req.body); // the worker only sends them when this API asked (switch on, client able)
+            if (steps) buildNextSteps.set(id, steps); else buildNextSteps.delete(id);
             const { error: readyErr } = await supabase.from('projects').update({ bundle, status: 'ready' }).eq('id', id);
             if (readyErr) {
                 reportUnsavedBuild('callback', readyErr.code);
@@ -1559,6 +1571,7 @@ router.post('/:id/build-complete', async (req, res) => {
             }
             console.log(`[build-complete] Project ${id} ready`);
             if (told) buildEvents.notesSent(id, { userId: typeof userId === 'string' ? userId : undefined, unchanged: told.unchanged });
+            if (steps) { nextStepsHandedOut.set(id, true); buildEvents.nextStepsSent(id, { userId: typeof userId === 'string' ? userId : undefined, count: steps.nextSteps.length }); }
             buildEvents.buildReady(id, { userId: typeof userId === 'string' ? userId : undefined, bundle });
 
             // Auto-deploy preview + capture thumbnail
@@ -2139,6 +2152,8 @@ router.get('/:id/progress', async (req, res) => {
         if (data.status === 'failed' && notTaken.get(id)) Object.assign(payload, { error: capacityMessage(), systemBusy: true });
         const told = data.status === 'ready' && clientCan(req, 'notes') ? buildNotes.get(id) : null;
         if (told) payload.notes = told;
+        const steps = data.status === 'ready' && clientCan(req, 'nextSteps') ? buildNextSteps.get(id) : null;
+        if (steps) Object.assign(payload, steps);
         if (data.status !== 'building' && entry) buildProgress.delete(id);
         res.set('Cache-Control', 'no-store');
         res.json(payload);
@@ -2615,7 +2630,10 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         appEvents.emit('tweak_started', { userId, props: { source: tweakSource, prompt_length_bucket: promptLengthBucket(tweakDescription.length) } });
         // The same moment, with where it came from (the app sends via: suggestion for a tweak picked from the next-step card, typed otherwise).
         const fixVia = runtimeErrors.length ? { via: 'fix_error' } : {}; // carried to the result, so fixes can be counted apart
-        appEvents.emit('tweak_submitted', { userId, props: { source: tweakSource, via: req.body?.via === 'suggestion' ? 'suggestion' : 'typed', ...fixVia, fix_request: runtimeErrors.length > 0 || isFixRequest(tweakDescription) } });
+        const tweakVia = req.body?.via === 'suggestion' ? 'suggestion' : req.body?.via === 'next_step_chip' ? 'next_step_chip' : 'typed';
+        appEvents.emit('tweak_submitted', { userId, props: { source: tweakSource, via: tweakVia, ...fixVia, fix_request: runtimeErrors.length > 0 || isFixRequest(tweakDescription) } });
+        // A change request within 10 minutes of the project's next-step suggestions being handed out: counted, tapped or typed.
+        if (nextStepsHandedOut.get(id)) { nextStepsHandedOut.delete(id); appEvents.emit('next_steps_followup', { userId, props: { source: tweakSource, via: tweakVia === 'next_step_chip' ? 'next_step_chip' : 'typed' } }); }
         const tweakDone = (event, code, status) => {
             if (tweakOutcome) return;
             tweakOutcome = event;
@@ -2643,6 +2661,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 tweakDescription: withRuntimeErrors(tweakDescription.trim(), runtimeErrors),
                 stream: true,
                 ...(mayNote(req) && { notes: true }),
+            ...(mayNextSteps(req) && { nextSteps: true }),
                 ...(mayAnswerHere && { answer: true }),
                 ...(mayChangeNothing && { nochange: true })
             }),
@@ -2795,8 +2814,10 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                     generationTime: parsed.generationTime,
                     tier: limitCheck.tier,
                     ...allowance(!givenBack),
-                    ...(mayNote(req) && normalizeNotes(parsed.notes) && { notes: normalizeNotes(parsed.notes) })
+                    ...(mayNote(req) && normalizeNotes(parsed.notes) && { notes: normalizeNotes(parsed.notes) }),
+                    ...(mayNextSteps(req) && nextStepsPayload(parsed))
                 };
+                if (result.nextSteps) { nextStepsHandedOut.set(id, true); appEvents.emit('next_steps_sent', { userId, props: { source: tweakSource, build_kind: 'tweak', count: result.nextSteps.length } }); }
                 if (result.notes) appEvents.emit('notes_sent', { userId, props: { source: tweakSource, build_kind: 'tweak', unchanged: result.notes.unchanged === true } });
                 if (clientLeft) console.log(`[tweak] Client left before the result for project ${id}; kept for a repeat of the same change`);
                 run.finish(result, !clientLeft);

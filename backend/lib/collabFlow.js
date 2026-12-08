@@ -2,6 +2,8 @@
 // needs the client to say it can show the result, so installed apps get exactly what they got before.
 //
 //   BUILD_NOTES_ENABLED="true"  + capability "notes":  after a build or change, what changed, what was not checked, a next step.
+//   NEXT_STEPS_ENABLED="true"   + capability "nextSteps": up to 3 next-step suggestions (and a one-line summary) the person can tap to send as
+//                               their next change. Chosen by the worker (worker/lib/nextsteps.js), no model call.
 //   ANSWERS_ENABLED="true"      + capability "answer": a greeting or a question is answered in words. Nothing is built, and the
 //                               answer does not count against the person's daily builds or an app's changes.
 //   PLAN_TO_BUILDER_ENABLED="true": the outline the person was shown before pressing Build goes to the builder with their words.
@@ -18,6 +20,8 @@ export const clientCan = (req, name) => (Array.isArray(req?.body?.capabilities) 
 
 export const mayNote = (req, env = process.env) => env.BUILD_NOTES_ENABLED === 'true' && clientCan(req, 'notes');
 
+export const mayNextSteps = (req, env = process.env) => env.NEXT_STEPS_ENABLED === 'true' && clientCan(req, 'nextSteps');
+
 /** Model text shown to the person: one line, no control characters, no links, bounded. */
 export function cleanText(v, max) {
     if (typeof v !== 'string') return '';
@@ -33,6 +37,35 @@ export function normalizeNotes(raw) {
     if (!Object.keys(out).length) return null;
     if (raw.unchanged === true) { delete out.changed; out.unchanged = true; }
     return out;
+}
+
+const IDEA_ID = /^[a-z][a-z_]{1,31}$/;
+
+/**
+ * The worker's suggestions, checked again here: [{ id, label, prompt }] (at most 3, each with a known-shaped id and plain one-line words) or [].
+ * Words go through the same cleaning as notes, so no link or control character reaches a client.
+ */
+export function normalizeNextSteps(raw) {
+    if (!Array.isArray(raw)) return [];
+    const out = [];
+    for (const item of raw) {
+        if (out.length >= 3) break;
+        if (!item || typeof item !== 'object' || typeof item.id !== 'string' || !IDEA_ID.test(item.id) || out.some((o) => o.id === item.id)) continue;
+        const label = cleanText(item.label, 60);
+        const prompt = cleanText(item.prompt, 200);
+        if (label && prompt) out.push({ id: item.id, label, prompt });
+    }
+    return out;
+}
+
+export const normalizeSummary = (raw) => cleanText(raw, 300) || undefined;
+
+/** What the API carries for a client that asked: { nextSteps, summary? } or null when there is nothing to show. */
+export function nextStepsPayload(body) {
+    const nextSteps = normalizeNextSteps(body?.nextSteps);
+    if (!nextSteps.length) return null;
+    const summary = normalizeSummary(body?.summary);
+    return { nextSteps, ...(summary && { summary }) };
 }
 
 /** A small in-memory store with a time limit, for what a callback brings and the client reads on its next poll. */

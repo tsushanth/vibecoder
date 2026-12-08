@@ -286,3 +286,18 @@ test('next-step events: a signed-in app records publish/tweak prompts shown and 
     assert.deepEqual(of('tweak_prompt_tapped')[0].props, { via: 'next_step', source: 'android' }, 'bad values are dropped; via defaults to next_step');
     for (const body of [{ action: 'click' }, { action: 'constructor' }, { action: '__proto__' }, {}, { action: ['publish_shown'] }]) assert.equal((await post(body)).status, 400, JSON.stringify(body));
 });
+
+test('next-step chips: shown and tapped keep only the closed idea id, slot, count, via and source', async () => {
+    const post = (body) => call('POST', '/api/events/next-step', body, { 'user-agent': 'okhttp/4.12.0' });
+    verified = USER; events = [];
+    assert.equal((await post({ action: 'suggest_shown', via: 'next_step_chip', count: 3, text: SECRET })).status, 200);
+    assert.equal((await post({ action: 'suggest_tapped', via: 'next_step_chip', slot: 1, idea: 'dark_mode', prompt: SECRET })).status, 200);
+    await until(() => of('next_step_tapped').length && of('next_steps_shown').length);
+    assert.deepEqual(of('next_steps_shown')[0].props, { via: 'next_step_chip', count: 3, source: 'android' });
+    assert.deepEqual(of('next_step_tapped')[0].props, { via: 'next_step_chip', slot: 1, idea: 'dark_mode', source: 'android' });
+    nothingPrivate();
+    events = [];
+    assert.equal((await post({ action: 'suggest_tapped', idea: 'Add a dark mode <b>', count: 99 })).status, 200);
+    await until(() => of('next_step_tapped').length);
+    assert.deepEqual(of('next_step_tapped')[0].props, { via: 'next_step', source: 'android' }, 'free text and out-of-range values are dropped');
+});

@@ -299,3 +299,85 @@ test('plan: the outline a person was shown goes to the builder with their words,
     assert.equal(rows.get(g.projectId).initial_prompt, 'a salon page', 'the stored request stays the person\'s own words');
     assert.equal((await generate(newUser(), ANDROID_OLD, 'a salon page')).body.prompt, 'a salon page');
 });
+
+// ---- next-step suggestions (worker/lib/nextsteps.js picks them; the API only relays them to clients that said they can show them) ----
+const STEPS = [
+    { id: 'chart', label: 'Add a chart', prompt: 'Add a chart of my entries over time' },
+    { id: 'export_csv', label: 'Export to CSV', prompt: 'Let me export my entries to a CSV file http://x.test' },
+    { id: 'dark_mode', label: 'Add a dark mode', prompt: 'Add a dark mode with a switch that remembers my choice' },
+    { id: 'extra', label: 'A fourth', prompt: 'is dropped' },
+];
+const STEPS_CLEAN = [STEPS[0], { ...STEPS[1], prompt: 'Let me export my entries to a CSV file' }, STEPS[2]];
+const STEPS_CLIENT = { headers: { 'x-platform': 'android' }, caps: { capabilities: ['notes', 'nextSteps'] } };
+
+test('next steps: asked of the worker only with the switch on and a client that can show them', async () => {
+    for (const [flag, client, wanted] of [[undefined, STEPS_CLIENT, false], ['yes', STEPS_CLIENT, false], ['true', CAPABLE, false], ['true', ANDROID_OLD, false], ['true', STEPS_CLIENT, true]]) {
+        if (flag === undefined) delete process.env.NEXT_STEPS_ENABLED; else process.env.NEXT_STEPS_ENABLED = flag;
+        const g = await generate(newUser(), client, 'a salon page');
+        assert.equal(g.body.nextSteps === true, wanted, JSON.stringify([flag, client.caps]));
+    }
+    delete process.env.NEXT_STEPS_ENABLED;
+});
+
+test('next steps: carried from the callback to the poll of a client that asked, cleaned to 3, counted without words, and to nobody else', async () => {
+    process.env.NEXT_STEPS_ENABLED = 'true';
+    const g = await generate(newUser(), STEPS_CLIENT, 'a salon page');
+    await done(g.body, { nextSteps: STEPS, summary: 'Built a page. Not tried yet.' }); await settle();
+    const p = await get(`/api/projects/${g.projectId}/progress?nextSteps=1`);
+    assert.equal(p.status, 'ready');
+    assert.deepEqual(p.nextSteps, STEPS_CLEAN); assert.equal(p.summary, 'Built a page. Not tried yet.');
+    assert.deepEqual((await get(`/api/projects/${g.projectId}/progress?nextSteps=1`)).nextSteps, STEPS_CLEAN, 'a second poll still has them');
+    assert.ok(!('nextSteps' in await get(`/api/projects/${g.projectId}/progress`)));
+    assert.ok(!('nextSteps' in await get(`/api/projects/${g.projectId}/progress?notes=1`)));
+    await until(() => named('next_steps_sent').length === 1);
+    assert.equal(named('next_steps_sent')[0].props.count, 3);
+    assert.doesNotMatch(JSON.stringify(events), /chart of my entries|Built a page/);
+    delete process.env.NEXT_STEPS_ENABLED;
+});
+
+test('next steps: rubbish from the worker is dropped and the build reads as before', async () => {
+    process.env.NEXT_STEPS_ENABLED = 'true';
+    for (const nextSteps of [undefined, 'x', [], [{ id: 'Bad Id!', label: 'a', prompt: 'b' }, { id: 'ok', label: '', prompt: 'b' }, null, 7]]) {
+        const g = await generate(newUser(), STEPS_CLIENT, 'a salon page');
+        await done(g.body, { nextSteps, summary: 'x' }); await settle();
+        const p = await get(`/api/projects/${g.projectId}/progress?nextSteps=1`);
+        assert.equal(p.status, 'ready'); assert.ok(!('nextSteps' in p) && !('summary' in p));
+    }
+    delete process.env.NEXT_STEPS_ENABLED;
+});
+
+test('next steps: the website gets them with a build on an open stream, only if it asked', async () => {
+    process.env.NEXT_STEPS_ENABLED = 'true';
+    worker = () => new Response(`data: ${JSON.stringify({ type: 'result', success: true, bundle: 'UEs', nextSteps: STEPS, summary: 'One line.' })}\n\n`, { status: 200 });
+    const told = await generate(newUser(), { headers: {}, caps: { capabilities: ['nextSteps'] } }, 'a salon page', { stream: true });
+    const result = told.lines.find((e) => e.type === 'result');
+    assert.deepEqual(result.nextSteps, STEPS_CLEAN); assert.equal(result.summary, 'One line.');
+    const quietOne = await generate(newUser(), { headers: {}, caps: { capabilities: ['notes'] } }, 'a salon page', { stream: true });
+    const r2 = quietOne.lines.find((e) => e.type === 'result');
+    assert.ok(!('nextSteps' in r2) && !('summary' in r2));
+    delete process.env.NEXT_STEPS_ENABLED;
+});
+
+test('next steps: a change carries them, and a change within 10 minutes counts as the follow-up (tapped or typed); off means nothing', async () => {
+    process.env.NEXT_STEPS_ENABLED = 'true';
+    const userId = newUser();
+    const g = await generate(userId, STEPS_CLIENT, 'a salon page');
+    await done(g.body, {}); await settle();
+    Object.assign(rows.get(g.projectId), { github_repo: 'app-z', bundle: 'BEFORE' });
+    let asked;
+    tweakWorker = (b) => { asked = b; return new Response(`data: ${JSON.stringify({ type: 'result', success: true, bundle: 'AFTER', nextSteps: STEPS })}\n\n`, { status: 200 }); };
+    const first = await (await post(`/api/projects/${g.projectId}/tweak`, { userId, tweakDescription: 'make the title bigger', capabilities: ['nextSteps'] })).text();
+    assert.equal(asked.nextSteps, true);
+    assert.match(first, /"nextSteps":\[\{"id":"chart"/);
+    await until(() => named('next_steps_sent').length === 1);
+    assert.equal(named('next_steps_sent')[0].props.build_kind, 'tweak');
+    assert.equal(named('next_steps_followup').length, 0, 'the change that brought them is not a follow-up of its own result');
+    await (await post(`/api/projects/${g.projectId}/tweak`, { userId, tweakDescription: STEPS[0].prompt, via: 'next_step_chip', capabilities: ['nextSteps'] })).text();
+    await until(() => named('next_steps_followup').length === 1);
+    assert.equal(named('next_steps_followup')[0].props.via, 'next_step_chip');
+    assert.equal(named('tweak_submitted').at(-1).props.via, 'next_step_chip');
+    process.env.NEXT_STEPS_ENABLED = 'off';
+    const off = await (await post(`/api/projects/${g.projectId}/tweak`, { userId, tweakDescription: 'x', capabilities: ['nextSteps'] })).text();
+    assert.equal(asked.nextSteps, undefined);
+    delete process.env.NEXT_STEPS_ENABLED;
+});
