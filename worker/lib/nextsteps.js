@@ -125,8 +125,11 @@ export function kindOf(request, source) {
     return 'other';
 }
 
-/** [{ id, label, prompt }] for the app in `files` (path -> text), at most `max`. `request` is the person's own words for this build or change. */
-export function suggestNextSteps({ files, request = '', max = MAX_NEXT_STEPS } = {}) {
+/**
+ * [{ id, label, prompt }] for the app in `files` (path -> text), at most `max`. `request` is the person's own words for this build or change.
+ * `exclude`: idea ids to leave out (ones already shown for this app, e.g. in an earlier notification).
+ */
+export function suggestNextSteps({ files, request = '', max = MAX_NEXT_STEPS, exclude = [] } = {}) {
     const own = Object.entries(files || {}).filter(([p, c]) => OWN_FILE(p) && typeof c === 'string' && /\.(html?|css|js|mjs|json|svg)$/i.test(p));
     const source = own.map(([, c]) => c).join('\n').slice(0, SOURCE_CAP).toLowerCase();
     if (!source.trim()) return [];
@@ -138,6 +141,7 @@ export function suggestNextSteps({ files, request = '', max = MAX_NEXT_STEPS } =
     for (const id of [...BY_KIND[kind], ...BY_KIND.other]) {
         if (picked.length >= max) break;
         if (picked.includes(id) || !IDEAS[id]) continue;
+        if (exclude.includes(id)) continue; // shown before
         if (HAS[id](source, facts)) continue; // the app already has it
         if (said && IDEAS[id].asked.test(said)) continue; // the person just asked for it
         picked.push(id);

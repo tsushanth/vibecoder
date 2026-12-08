@@ -122,3 +122,13 @@ test('worker: suggestions travel with the callback and the stream result only wi
         assert.doesNotMatch(await (await w.generate({ stream: true, nextSteps: true })).text(), /nextSteps|summary/, 'the switch is off');
     });
 });
+
+test('exclude: ideas already shown for the app are left out and the next ones fill the places', () => {
+    const files = { 'index.html': '<html><head><meta name="viewport" content="width=device-width"></head><body><canvas></canvas><script src="g.js"></script></body></html>', 'g.js': 'requestAnimationFrame(loop); score++; lives--; document.addEventListener("keydown", f)' };
+    const first = suggestNextSteps({ files, request: 'a snake game' }).map((i) => i.id);
+    assert.equal(first.length, 3);
+    const next = suggestNextSteps({ files, request: 'a snake game', exclude: first }).map((i) => i.id);
+    assert.equal(next.length, 3); assert.ok(next.every((id) => !first.includes(id)));
+    assert.deepEqual(suggestNextSteps({ files, request: 'a snake game', exclude: [] }).map((i) => i.id), first, 'an empty list changes nothing');
+    assert.deepEqual(suggestNextSteps({ files, request: 'a snake game', exclude: Object.keys(IDEAS) }), []);
+});

@@ -67,6 +67,12 @@ export const EVENTS = Object.freeze([
     'next_steps_shown',
     'next_step_tapped',
     'next_steps_followup',
+    // Notifications that suggest next steps for an existing project (scripts/next-step-notify.mjs, routes/suggestions.routes.js). _sent: one was
+    // sent (props.channel push or email, count of ideas); _opened: the person tapped it (first time only); next_step_switch: a switch was turned
+    // on or off (props.scope account or project, enabled, switch_via app, email_link or push_action). Ids and closed codes only, never words.
+    'next_step_notification_sent',
+    'next_step_notification_opened',
+    'next_step_switch',
     // The maker saw an error their app threw in the preview (POST /api/events/preview-error). A tap on "Fix this" is the change itself:
     // tweak_submitted / tweak_ready / tweak_failed with props.via fix_error. No error text is stored.
     'preview_error_shown',
@@ -128,6 +134,9 @@ export const NEXT_STEP_ACTIONS = Object.freeze({
     suggest_shown: 'next_steps_shown',
     suggest_tapped: 'next_step_tapped',
 });
+export const NOTIFY_CHANNELS = Object.freeze(['push', 'email']);
+export const SWITCH_SCOPES = Object.freeze(['account', 'project']);
+export const SWITCH_VIA = Object.freeze(['app', 'email_link', 'push_action']);
 export const PUSH_OUTCOMES = Object.freeze(['sent', 'failed', 'unregistered', 'not_configured', 'no_token']);
 
 const oneOf = (list) => { const s = new Set(list); return (v) => (typeof v === 'string' && s.has(v) ? v : undefined); };
@@ -159,6 +168,10 @@ const PROP_VALIDATORS = Object.freeze({
     push_kind: oneOf(PUSH_KINDS),
     push_outcome: oneOf(PUSH_OUTCOMES),
     notifications_enabled: bool,
+    channel: oneOf(NOTIFY_CHANNELS),
+    scope: oneOf(SWITCH_SCOPES),
+    enabled: bool,
+    switch_via: oneOf(SWITCH_VIA),
     via: oneOf(NEXT_STEP_VIA),
     category: oneOf(NEXT_STEP_CATEGORIES),
     idea: (v) => (typeof v === 'string' && /^[a-z][a-z_]{1,31}$/.test(v) ? v : undefined), // which next-step idea (a closed list in the worker)

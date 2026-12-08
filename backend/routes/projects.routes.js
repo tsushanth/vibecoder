@@ -58,6 +58,7 @@ import { withoutHiddenFiles } from '../lib/hiddenFiles.js';
 import { mayHoldReferencePicture, withoutReferencePicture } from '../lib/referencePicture.js';
 import { isFixRequest } from '../lib/fixRequest.js';
 import { createChangeLog } from '../lib/changeLog.js';
+import { suggestionPrefs } from '../lib/suggestionPrefsInstance.js';
 import { NOTES_TTL_MS, clientCan, mayNote, mayNextSteps, nextStepsPayload, normalizeNotes, createTtlStore, createAnswerLedger, cleanReply, createPlanMemory, planEnabled, withPlan, PLAN_SYSTEM } from '../lib/collabFlow.js';
 import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion } from '../lib/askFlow.js';
 import { createTweakGuard } from '../lib/tweakGuard.js';
@@ -888,6 +889,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         // Use async callback path — close SSE after queued event, app polls for result
         // Old app versions (stream:true) still get the SSE proxy path for compatibility
         const clientWantsStream = req.body.stream === true;
+        const wantNextSteps = mayNextSteps(req) && await suggestionPrefs.allowed(userId, placeholderProjectId); // off for the account or the app: no ideas
         const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${placeholderProjectId}/build-complete${questionPushFlag(req, askThisBuild)}`;
         const workerBody = {
             prompt: withPlan(prompt.trim(), plans.recall(userId, req.body.prompt)),
@@ -898,7 +900,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             // a question is kept on the project row, so without one the build is not asked to ask
             ...(askThisBuild && placeholderProjectId && { ask: true }),
             ...(mayNote(req) && { notes: true }),
-            ...(mayNextSteps(req) && { nextSteps: true }),
+            ...(wantNextSteps && { nextSteps: true }),
             ...(placeholderProjectId && answers.may(req, userId) && { answer: true }),
             ...(!clientWantsStream && { callbackUrl, callbackSecret: WORKER_SECRET })
         };
@@ -1006,7 +1008,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             onResult: async (parsed, res) => {
                 const told = mayNote(req) ? normalizeNotes(parsed.notes) : null; // what it does, what nobody checked, a next step
                 if (told) buildEvents.notesSent(placeholderProjectId, { userId, source: sourceFromRequest(req), unchanged: told.unchanged });
-                const steps = mayNextSteps(req) ? nextStepsPayload(parsed) : null; // up to 3 ideas to tap, chosen by the worker
+                const steps = wantNextSteps ? nextStepsPayload(parsed) : null; // up to 3 ideas to tap, chosen by the worker
                 if (steps) { nextStepsHandedOut.set(placeholderProjectId, true); buildEvents.nextStepsSent(placeholderProjectId, { userId, source: sourceFromRequest(req), count: steps.nextSteps.length }); }
                 buildEvents.buildReady(placeholderProjectId, { userId, source: sourceFromRequest(req), bundle: parsed.bundle });
 
@@ -1506,12 +1508,13 @@ router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
         res.json({ success: true, projectId: id });
 
         const askThisBuild = mayAsk(req) && mayAskAgain(next);
+        const wantNextSteps = mayNextSteps(req) && await suggestionPrefs.allowed(who.userId, id);
         const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${id}/build-complete${questionPushFlag(req, askThisBuild)}`;
         const workerBody = {
             prompt, userId: who.userId, framework: 'react', stream: false, projectId: id, callbackUrl, callbackSecret: WORKER_SECRET,
             ...(askThisBuild && { ask: true }),
             ...(mayNote(req) && { notes: true }),
-            ...(mayNextSteps(req) && { nextSteps: true }),
+            ...(wantNextSteps && { nextSteps: true }),
             ...(typeof referenceImage === 'string' && referenceImage && { referenceImage }),
         };
         const failed = (info) => markProjectFailed(supabase, id, FAIL_CLASS.DISPATCH_ERROR, { path: 'answer', ...info }).catch(() => {});
@@ -2152,7 +2155,7 @@ router.get('/:id/progress', async (req, res) => {
         if (data.status === 'failed' && notTaken.get(id)) Object.assign(payload, { error: capacityMessage(), systemBusy: true });
         const told = data.status === 'ready' && clientCan(req, 'notes') ? buildNotes.get(id) : null;
         if (told) payload.notes = told;
-        const steps = data.status === 'ready' && clientCan(req, 'nextSteps') ? buildNextSteps.get(id) : null;
+        const steps = data.status === 'ready' && clientCan(req, 'nextSteps') && await suggestionPrefs.allowed(data.creator_id, id) ? buildNextSteps.get(id) : null;
         if (steps) Object.assign(payload, steps);
         if (data.status !== 'building' && entry) buildProgress.delete(id);
         res.set('Cache-Control', 'no-store');
@@ -2648,6 +2651,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
 
         console.log(`[tweak] Proxying to worker: repo=${repoName}`);
 
+        const wantNextSteps = mayNextSteps(req) && await suggestionPrefs.allowed(userId, id);
         let workerResponse;
         const dispatch = () => fetch(`${WORKER_URL}/tweak`, {
             method: 'POST',
@@ -2661,7 +2665,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 tweakDescription: withRuntimeErrors(tweakDescription.trim(), runtimeErrors),
                 stream: true,
                 ...(mayNote(req) && { notes: true }),
-            ...(mayNextSteps(req) && { nextSteps: true }),
+            ...(wantNextSteps && { nextSteps: true }),
                 ...(mayAnswerHere && { answer: true }),
                 ...(mayChangeNothing && { nochange: true })
             }),
@@ -2815,7 +2819,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                     tier: limitCheck.tier,
                     ...allowance(!givenBack),
                     ...(mayNote(req) && normalizeNotes(parsed.notes) && { notes: normalizeNotes(parsed.notes) }),
-                    ...(mayNextSteps(req) && nextStepsPayload(parsed))
+                    ...(wantNextSteps && nextStepsPayload(parsed))
                 };
                 if (result.nextSteps) { nextStepsHandedOut.set(id, true); appEvents.emit('next_steps_sent', { userId, props: { source: tweakSource, build_kind: 'tweak', count: result.nextSteps.length } }); }
                 if (result.notes) appEvents.emit('notes_sent', { userId, props: { source: tweakSource, build_kind: 'tweak', unchanged: result.notes.unchanged === true } });
