@@ -45,6 +45,36 @@
     "answer": {
       "hint": "Reply, or describe an app to build"
     },
+    "nextSteps": {
+      "title": "What next?",
+      "ideas": {
+        "dark_mode": "Add a dark mode with a switch that remembers my choice",
+        "save_here": "Save my entries on this device so they are still here next time",
+        "export_csv": "Let me export my entries to a CSV file",
+        "chart": "Add a chart of my entries over time",
+        "search": "Add a search box and filters to the list",
+        "edit_delete": "Let me edit and delete entries",
+        "categories": "Let me sort entries into categories",
+        "stats": "Show totals, averages and streaks",
+        "goal": "Let me set a goal and show my progress",
+        "sound": "Add sound effects with a mute button",
+        "best_score": "Keep my best score on this device",
+        "levels": "Add easy, medium and hard levels",
+        "touch_controls": "Add on-screen touch controls",
+        "pause": "Add a pause button",
+        "share": "Add a button to share my result",
+        "mobile": "Make the layout fit small phone screens better",
+        "animations": "Add smooth animations",
+        "print": "Add a print button with a clean layout",
+        "undo": "Add an undo button",
+        "settings": "Let me change the settings, like times and colors",
+        "contact": "Add a button that opens my email app to contact me",
+        "faq": "Add a questions and answers section",
+        "colors": "Let me pick the accent color",
+        "reset": "Add a reset button that asks before clearing",
+        "quiz_more": "Add more questions and a final score screen"
+      }
+    },
     "thread": {
       "label": "Build conversation"
     },

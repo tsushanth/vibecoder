@@ -28,8 +28,9 @@ import { takePendingScreenshot } from '@/lib/pendingScreenshot';
 import { buildPrompt } from '@/lib/screenshotImage';
 import { shouldAskForPlan } from '@/lib/planPolicy';
 import { browserRequestLocale } from '@/lib/analytics';
-import { COLLAB_CAPABILITIES, changedApp, readNotes, readReply, versionAfter, type BuildNotes } from '@/lib/collaborator';
+import { COLLAB_CAPABILITIES, changedApp, readNextSteps, readNotes, readReply, readSummary, versionAfter, type BuildNotes, type NextStep } from '@/lib/collaborator';
 import { BuildNotesView } from '@/components/builder/BuildNotesView';
+import { NextStepChips } from '@/components/builder/NextStepChips';
 import { clearChange, keepChange } from '@/lib/pendingChange';
 
 type Stage = 'idle' | 'planning' | 'planReady' | 'building' | 'answered' | 'ready' | 'failed';
@@ -52,6 +53,16 @@ interface TweakTurn {
   reply?: string;
   /** What the builder said about the change. */
   notes?: BuildNotes | null;
+  /** Ideas for the next change, when the server sent them. */
+  nextSteps?: NextStep[];
+  summary?: string;
+}
+
+/** The ideas that came with a finished build. `key` names this set so "shown" is counted once. */
+interface BuildFollowUp {
+  key: string;
+  nextSteps: NextStep[];
+  summary?: string;
 }
 
 /** A message that was answered in words, kept above the follow-up. */
@@ -132,6 +143,7 @@ export default function NewProjectPage() {
   const [earlier, setEarlier] = useState<Exchange[]>([]);
   const [replyText, setReplyText] = useState('');
   const [buildNotes, setBuildNotes] = useState<BuildNotes | null>(null);
+  const [buildFollowUp, setBuildFollowUp] = useState<BuildFollowUp | null>(null);
   const [showPublish, setShowPublish] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState<string | null>(null);
   const visits = useCreatorVisits(publishedUrl ? user?.id : null, publishedUrl ?? '');
@@ -214,6 +226,7 @@ export default function NewProjectPage() {
       setFeedback(null);
       setReply(null);
       setBuildNotes(null);
+    setBuildFollowUp(null);
       setBuildLog([]);
       setBuildStartedAt(Date.now());
       setBuildFinishedAt(null);
@@ -295,6 +308,8 @@ export default function NewProjectPage() {
               generationId: event.generationId,
             });
             setBuildNotes(readNotes(event.notes));
+            const nextSteps = readNextSteps(event.nextSteps);
+            setBuildFollowUp(nextSteps.length ? { key: `build-${run}-${Date.now()}`, nextSteps, summary: readSummary(event.summary) } : null);
 
             try {
               const files = await extractBundle(event.bundle);
@@ -396,6 +411,7 @@ export default function NewProjectPage() {
     setPlan(null);
     setReply(null);
     setBuildNotes(null);
+    setBuildFollowUp(null);
     setTweaks([]);
     setPublishedUrl(null);
     setPreviewOpen(false);
@@ -452,6 +468,7 @@ export default function NewProjectPage() {
     setReplyText('');
     setEarlier([]);
     setBuildNotes(null);
+    setBuildFollowUp(null);
     setDraft((d) => ({ prompt: '', focus: true, key: d.key + 1 }));
   }
 
@@ -462,14 +479,14 @@ export default function NewProjectPage() {
       .catch(() => {});
   }, []);
 
-  /** The change typed in the box, or "Fix this" on errors the preview reported. */
-  async function handleTweak(errors?: PreviewError[]) {
-    const desc = errors ? t('create.preview.error.request', { error: shortError(errors[0]) }) : tweakText.trim();
+  /** The change typed in the box, or "Fix this" on errors the preview reported, or a next-step chip (`chip`: its words and how they got here). */
+  async function handleTweak(errors?: PreviewError[], chip?: { text: string; via: string }) {
+    const desc = errors ? t('create.preview.error.request', { error: shortError(errors[0]) }) : chip ? chip.text.trim() : tweakText.trim();
     if (!desc || !user || !savedProjectId || isTweaking) return;
     const projectId = savedProjectId;
     const run = runRef.current;
     const turnId = `t-${Date.now()}`;
-    if (!errors) setTweakText(''); // a fix leaves what is being typed alone
+    if (!errors && !chip) setTweakText(''); // a fix or a chip leaves what is being typed alone
     setTweaks((list) => [...list, { id: turnId, text: desc, done: null }]);
     setIsTweaking(true);
     startGeneration();
@@ -484,7 +501,7 @@ export default function NewProjectPage() {
     try {
       const stream = streamSSE(
         `/api/projects/${projectId}/tweak`,
-        { userId: user.id, tweakDescription: desc, capabilities: COLLAB_CAPABILITIES, ...(errors && { runtimeErrors: errors }) },
+        { userId: user.id, tweakDescription: desc, capabilities: COLLAB_CAPABILITIES, ...(errors && { runtimeErrors: errors }), ...(chip && { via: chip.via }) },
         abortRef.current.signal
       );
       for await (const event of stream) {
@@ -512,7 +529,7 @@ export default function NewProjectPage() {
           }
           if (event.commitSha) useProjectStore.getState().setActiveVersion(event.commitSha);
           refreshVersions(projectId);
-          finish(true, { notes: readNotes(event.notes) });
+          finish(true, { notes: readNotes(event.notes), nextSteps: readNextSteps(event.nextSteps), summary: readSummary(event.summary) });
         } else if (event.type === 'reply') {
           // A question about the app: answered in words, nothing changed.
           const words = readReply(event.reply);
@@ -528,7 +545,7 @@ export default function NewProjectPage() {
         // Drop the turn and keep the text, then go to the Upgrade screen.
         clearChange(projectId);
         setTweaks((list) => list.filter((turn) => turn.id !== turnId));
-        if (!errors) setTweakText(desc);
+        if (!errors && !chip) setTweakText(desc);
         goToUpgrade();
         return;
       }
@@ -600,6 +617,7 @@ export default function NewProjectPage() {
     handleTweak(errors);
   };
   const fixDisabled = !canAct || isTweaking || isReverting;
+  const sendChip = (text: string, via: string) => handleTweak(undefined, { text, via });
   const versionsMenu =
     versions.length > 0 ? (
       <VersionsPopover
@@ -812,9 +830,13 @@ export default function NewProjectPage() {
                 </div>
 
                 {/* What the builder says about this build: what it does, what nobody has checked, a next step. */}
-                {buildNotes && (
+                {(buildNotes || (buildFollowUp && tweaks.length === 0)) && (
                   <AssistantTurn>
-                    <BuildNotesView notes={buildNotes} isChange={false} />
+                    {buildNotes && <BuildNotesView notes={buildNotes} isChange={false} />}
+                    {/* only the newest set is offered: the first one goes once a change has been asked for */}
+                    {buildFollowUp && tweaks.length === 0 && (
+                      <NextStepChips setKey={buildFollowUp.key} steps={buildFollowUp.nextSteps} disabled={!canAct || isTweaking || isReverting} onPick={sendChip} />
+                    )}
                   </AssistantTurn>
                 )}
 
@@ -844,6 +866,9 @@ export default function NewProjectPage() {
                             </div>
                           )}
                           {turn.notes && <BuildNotesView notes={turn.notes} isChange />}
+                          {i === tweaks.length - 1 && turn.nextSteps && turn.nextSteps.length > 0 && (
+                            <NextStepChips setKey={`turn-${turn.id}`} steps={turn.nextSteps} disabled={!canAct || isTweaking || isReverting} onPick={sendChip} />
+                          )}
                         </div>
                       ) : turn.busy ? (
                         <>

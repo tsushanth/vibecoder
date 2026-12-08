@@ -45,6 +45,36 @@
     "answer": {
       "hint": "Responda ou descreva um app para criar"
     },
+    "nextSteps": {
+      "title": "Qual o próximo passo?",
+      "ideas": {
+        "dark_mode": "Adicione um modo escuro com um botão que lembre da minha escolha",
+        "save_here": "Salve meus registros neste dispositivo para que continuem aqui na próxima vez",
+        "export_csv": "Permita que eu exporte meus registros para um arquivo CSV",
+        "chart": "Adicione um gráfico dos meus registros ao longo do tempo",
+        "search": "Adicione uma caixa de busca e filtros à lista",
+        "edit_delete": "Permita que eu edite e exclua registros",
+        "categories": "Permita que eu organize os registros em categorias",
+        "stats": "Mostre totais, médias e sequências",
+        "goal": "Permita que eu defina uma meta e mostre meu progresso",
+        "sound": "Adicione efeitos sonoros com um botão de silenciar",
+        "best_score": "Guarde minha melhor pontuação neste dispositivo",
+        "levels": "Adicione os níveis fácil, médio e difícil",
+        "touch_controls": "Adicione controles de toque na tela",
+        "pause": "Adicione um botão de pausa",
+        "share": "Adicione um botão para compartilhar meu resultado",
+        "mobile": "Ajuste o layout para caber melhor em telas pequenas de celular",
+        "animations": "Adicione animações suaves",
+        "print": "Adicione um botão de imprimir com um layout limpo",
+        "undo": "Adicione um botão de desfazer",
+        "settings": "Permita que eu altere as configurações, como tempos e cores",
+        "contact": "Adicione um botão que abra meu app de e-mail para entrar em contato comigo",
+        "faq": "Adicione uma seção de perguntas e respostas",
+        "colors": "Permita que eu escolha a cor de destaque",
+        "reset": "Adicione um botão de redefinir que pergunte antes de apagar",
+        "quiz_more": "Adicione mais perguntas e uma tela de pontuação final"
+      }
+    },
     "thread": {
       "label": "Conversa de criação"
     },

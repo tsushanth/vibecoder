@@ -5,9 +5,12 @@ import { useTranslations } from 'next-intl';
 import { useProjectStore } from '@/stores/projectStore';
 import { useGenerationStore } from '@/stores/generationStore';
 import { BuildNotesView } from '@/components/builder/BuildNotesView';
+import { NextStepChips } from '@/components/builder/NextStepChips';
 
 interface ChatPanelProps {
   onTweak: (description: string) => void;
+  /** A next-step chip was tapped: the words to send as the change and how they got there. Chips only show when this is given. */
+  onNextStep?: (text: string, via: string) => void;
   // Version load is handled by VersionsPopover in the toolbar now, but we
   // keep the callback in the props so parent wiring doesn't have to change.
   onLoadVersion: (sha: string) => void;
@@ -16,7 +19,7 @@ interface ChatPanelProps {
   draft?: string;
 }
 
-export function ChatPanel({ onTweak, disabled, draft }: ChatPanelProps) {
+export function ChatPanel({ onTweak, onNextStep, disabled, draft }: ChatPanelProps) {
   const t = useTranslations();
   const [input, setInput] = useState('');
   const [seenDraft, setSeenDraft] = useState<string | undefined>();
@@ -102,16 +105,21 @@ export function ChatPanel({ onTweak, disabled, draft }: ChatPanelProps) {
         {chatMessages.length === 0 && !isGenerating && (
           <p className="py-4 text-center text-sm text-muted">{t('chat.emptyHint')}</p>
         )}
-        {chatMessages.map((msg) => {
+        {chatMessages.map((msg, index) => {
           // Version-bearing assistant messages live in the Versions menu; skip them here to keep the chat on the conversation.
           if (msg.role === 'assistant' && msg.versionSha) {
             return null;
           }
 
-          if (msg.notes) {
+          if (msg.notes || msg.nextSteps) {
+            // only the newest set is offered: anything asked or answered after it takes it away
+            const offerNext = !!onNextStep && !!msg.nextSteps?.length && index === chatMessages.length - 1;
             return (
               <div key={msg.id} className="max-w-[85%]">
-                <BuildNotesView notes={msg.notes} isChange />
+                {msg.notes && <BuildNotesView notes={msg.notes} isChange />}
+                {offerNext && msg.nextSteps && (
+                  <NextStepChips setKey={msg.id} steps={msg.nextSteps} disabled={isGenerating || !!disabled || isReverting} onPick={onNextStep} />
+                )}
               </div>
             );
           }

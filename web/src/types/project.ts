@@ -1,4 +1,4 @@
-import type { BuildNotes } from '@/lib/collaborator';
+import type { BuildNotes, NextStep } from '@/lib/collaborator';
 
 export interface ExtractedFile {
   path: string;
@@ -24,5 +24,7 @@ export interface ChatMessage {
   versionNumber?: number;
   /** Notes about a change, shown under the message that asked for it. */
   notes?: BuildNotes;
+  /** Ideas for the next change, shown under the notes while this is the last message of the thread. */
+  nextSteps?: NextStep[];
   kind?: 'reply' | 'error';
 }
