@@ -33,7 +33,11 @@ stubSupabase(supabase, (q) => {
         const row = log[get(q, 'id')];
         const ok = row && row.user_id === get(q, 'user_id') && !row.opened_at;
         if (ok) Object.assign(row, q.payload);
-        return { data: ok ? [{ channel: row.channel }] : [], error: null };
+        return { data: ok ? [{ channel: row.channel, idea_ids: row.idea_ids, project_id: row.project_id }] : [], error: null };
+    }
+    if (q.table === 'next_step_notifications' && q.op === 'select') {
+        const row = log[get(q, 'id')];
+        return { data: row && row.user_id === get(q, 'user_id') ? { channel: row.channel, idea_ids: row.idea_ids, project_id: row.project_id } : null, error: null };
     }
     return { data: [], error: null };
 });
@@ -49,7 +53,7 @@ after(async () => { await srv.close(); });
 beforeEach(() => {
     users = { [ME]: { suggestion_notifications_enabled: true }, [OTHER]: { suggestion_notifications_enabled: true } };
     projects = { [P1]: { creator_id: ME, suggestions_enabled: true }, [P2]: { creator_id: OTHER, suggestions_enabled: true } };
-    log = { [N1]: { user_id: ME, channel: 'email', opened_at: null } };
+    log = { [N1]: { user_id: ME, channel: 'email', opened_at: null, project_id: P1, idea_ids: ['dark_mode', 'chart', 'sound'] } };
     emitted.length = 0; missingColumns = false; who = ME; clock = Date.parse('2026-12-10T12:00:00Z');
 });
 const call = (m, p, body, auth = true) => fetch(`${srv.base}${p}`, { method: m, headers: { 'content-type': 'application/json', ...(auth && { authorization: 'Bearer t' }) }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -140,11 +144,11 @@ test('no secret configured: the stop links answer 503 and change nothing', async
 
 test('open record: the signed token marks the first tap only, with no login; a second tap, another person\'s notification or a stop token records nothing', async () => {
     const open = tok({ scope: 'open', userId: ME, projectId: P1, notificationId: N1 });
-    assert.deepEqual(await (await call('POST', '/api/suggestions/opened', { t: open }, false)).json(), { success: true, recorded: true });
+    assert.deepEqual(await (await call('POST', '/api/suggestions/opened', { t: open }, false)).json(), { success: true, recorded: true, ideas: ['dark_mode', 'chart', 'sound'] });
     assert.ok(log[N1].opened_at);
     assert.deepEqual(emitted.at(-1), ['next_step_notification_opened', { userId: ME, props: { channel: 'email', source: 'api' } }]);
     const again = await (await call('POST', '/api/suggestions/opened', { t: open }, false)).json();
-    assert.equal(again.recorded, false); assert.equal(emitted.filter(([e]) => e === 'next_step_notification_opened').length, 1);
+    assert.equal(again.recorded, false); assert.deepEqual(again.ideas, ['dark_mode', 'chart', 'sound'], 'a reload still gets the ideas'); assert.equal(emitted.filter(([e]) => e === 'next_step_notification_opened').length, 1);
     log[N1].opened_at = null;
     assert.equal((await call('POST', '/api/suggestions/opened', { t: tok({ scope: 'open', userId: OTHER, projectId: P1, notificationId: N1 }) }, false)).status === 200, true);
     assert.equal(log[N1].opened_at, null, 'a token for another person does not match the row');
@@ -157,4 +161,18 @@ test('the event rows hold no words, ids of notifications or addresses', async ()
     await call('POST', '/api/suggestions/opened', { t: tok({ scope: 'open', userId: ME, projectId: P1, notificationId: N1 }) }, false);
     const { buildRow } = await import('../../lib/appEvents.js');
     for (const [e, o] of emitted) { const row = buildRow({ event: e, userId: o.userId, props: o.props }); assert.ok(row, e); assert.doesNotMatch(JSON.stringify(row), /@|00000000-0000/); }
+});
+
+test('open record: with the account or the app switch off the ideas come back empty (the tap is still recorded)', async () => {
+    const open = tok({ scope: 'open', userId: ME, projectId: P1, notificationId: N1 });
+    projects[P1].suggestions_enabled = false;
+    const r = await (await call('POST', '/api/suggestions/opened', { t: open }, false)).json();
+    assert.deepEqual([r.recorded, r.ideas], [true, []]);
+    projects[P1].suggestions_enabled = true; users[ME].suggestion_notifications_enabled = false;
+    assert.deepEqual((await (await call('POST', '/api/suggestions/opened', { t: open }, false)).json()).ideas, []);
+    users[ME].suggestion_notifications_enabled = true;
+    assert.deepEqual((await (await call('POST', '/api/suggestions/opened', { t: open }, false)).json()).ideas, ['dark_mode', 'chart', 'sound']);
+    // a token whose project is not the notification's project gets no ideas
+    const mismatch = tok({ scope: 'open', userId: ME, projectId: P2, notificationId: N1 });
+    assert.deepEqual((await (await call('POST', '/api/suggestions/opened', { t: mismatch }, false)).json()).ideas, []);
 });

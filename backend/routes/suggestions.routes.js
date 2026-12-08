@@ -6,7 +6,7 @@
 //   PUT  /api/suggestions/projects/:id { enabled }  -> { success, enabled }
 //   GET|POST /api/suggestions/unsubscribe?t=TOKEN   -> turns the account switch off. No login: the signed token is the proof.
 //   GET|POST /api/suggestions/stop-project?t=TOKEN  -> turns one project's switch off. No login.
-//   POST /api/suggestions/opened { t }              -> records the first tap on a notification or email button. No login.
+//   POST /api/suggestions/opened { t }              -> { success, recorded, ideas }  records the first tap on a notification or email button and returns the idea ids it carried (none when a switch is off). No login.
 //
 // Tokens: lib/nextStepToken.js (HMAC, expiry, scope). GET works as well as POST on the two stop routes because a mail program's
 // one-click unsubscribe sends POST while the link in the body is opened with GET, and switching suggestions off by mistake is harmless
@@ -109,11 +109,17 @@ export function createSuggestionsRouter({ verifyUser = verifiedUserId, client = 
             try { t = verifyToken(String(req.body?.t || ''), { scope: 'open', now: now(), env }); } catch (e) {
                 return res.status(e instanceof TokenError && e.code === 'no_secret' ? 503 : 400).json({ error: 'Invalid link.' });
             }
-            const { data, error } = await client.from('next_step_notifications').update({ opened_at: new Date(now()).toISOString() })
-                .eq('id', t.notificationId).eq('user_id', t.userId).is('opened_at', null).select('channel');
-            if (error) return res.status(503).json({ error: 'Could not save that right now.' });
-            if (data?.length) events.emit('next_step_notification_opened', { userId: t.userId, props: { channel: data[0].channel, source: sourceFromRequest(req) } });
-            res.json({ success: true, recorded: !!data?.length });
+            const first = await client.from('next_step_notifications').update({ opened_at: new Date(now()).toISOString() })
+                .eq('id', t.notificationId).eq('user_id', t.userId).is('opened_at', null).select('channel, idea_ids, project_id');
+            if (first.error) return res.status(503).json({ error: 'Could not save that right now.' });
+            let row = first.data?.[0];
+            const recorded = !!row;
+            if (recorded) events.emit('next_step_notification_opened', { userId: t.userId, props: { channel: row.channel, source: sourceFromRequest(req) } });
+            // A later visit to the same link (a reload, a second device) still gets the ideas, but is not counted again.
+            if (!row) row = (await client.from('next_step_notifications').select('channel, idea_ids, project_id').eq('id', t.notificationId).eq('user_id', t.userId).maybeSingle()).data || undefined;
+            // The ideas the notification carried, for the page it opens. Empty when either switch has since been turned off.
+            const ideas = row && row.project_id === t.projectId && await prefs.allowed(t.userId, t.projectId) ? (Array.isArray(row.idea_ids) ? row.idea_ids.filter((i) => typeof i === 'string' && /^[a-z][a-z_]{1,31}$/.test(i)).slice(0, 3) : []) : [];
+            res.json({ success: true, recorded, ideas });
         } catch {
             res.status(500).json({ error: 'Could not save that right now.' });
         }
