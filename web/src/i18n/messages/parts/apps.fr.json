@@ -178,6 +178,14 @@
     "fairUseTitle": "Limite d'usage raisonnable atteinte",
     "statusBanner": {
       "default": "La création d'applications est temporairement indisponible. Revenez bientôt."
+    },
+    "suggestions": {
+      "title": "Suggestions pour cette app",
+      "detail": "Recevez de temps en temps une notification avec des idées de ce que vous pourriez ajouter ensuite, et consultez des idées sous les builds de cette app.",
+      "error": "Impossible d'enregistrer. Réessayez.",
+      "offInSettings": "Les suggestions sont désactivées pour toutes vos apps.",
+      "openSettings": "Ouvrir les paramètres",
+      "fromLink": "Voici des idées de ce que vous pourriez ajouter ensuite à cette app."
     }
   }
 }

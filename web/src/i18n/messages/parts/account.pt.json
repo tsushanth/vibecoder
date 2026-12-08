@@ -82,7 +82,10 @@
       "freeForNow": "Grátis por enquanto",
       "freeForNowDetail": "Todos os recursos incluídos, sem cartão de crédito. Grátis enquanto crescemos.",
       "fairUseBuildsToday": "Builds hoje",
-      "fairUseTweaks": "Ajustes por projeto"
+      "fairUseTweaks": "Ajustes por projeto",
+      "suggestionNotifications": "Notificações de sugestões",
+      "suggestionNotificationsDetail": "Receba uma notificação de vez em quando com ideias do que adicionar aos seus apps. Isso também ativa ou desativa as ideias abaixo das suas versões.",
+      "suggestionsError": "Não foi possível salvar. Tente novamente."
     }
   }
 }

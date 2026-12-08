@@ -178,6 +178,14 @@
     "fairUseTitle": "Fair-Use-Limit erreicht",
     "statusBanner": {
       "default": "Builds sind vorübergehend nicht verfügbar. Schau bald wieder vorbei."
+    },
+    "suggestions": {
+      "title": "Vorschläge für diese App",
+      "detail": "Erhalte hin und wieder eine Benachrichtigung mit Ideen, was du als Nächstes hinzufügen kannst, und sieh dir Ideen unter den Builds dieser App an.",
+      "error": "Das konnte nicht gespeichert werden. Versuche es erneut.",
+      "offInSettings": "Vorschläge sind für alle deine Apps ausgeschaltet.",
+      "openSettings": "Einstellungen öffnen",
+      "fromLink": "Hier sind Ideen, was du dieser App als Nächstes hinzufügen kannst."
     }
   }
 }

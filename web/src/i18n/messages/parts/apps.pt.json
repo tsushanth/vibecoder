@@ -178,6 +178,14 @@
     "fairUseTitle": "Limite de uso justo atingido",
     "statusBanner": {
       "default": "A criação de apps está temporariamente indisponível. Volte em breve."
+    },
+    "suggestions": {
+      "title": "Sugestões para este app",
+      "detail": "Receba uma notificação de vez em quando com ideias do que adicionar a seguir e veja ideias abaixo das versões deste app.",
+      "error": "Não foi possível salvar. Tente novamente.",
+      "offInSettings": "As sugestões estão desativadas para todos os seus apps.",
+      "openSettings": "Abrir configurações",
+      "fromLink": "Aqui estão ideias do que adicionar a seguir a este app."
     }
   }
 }

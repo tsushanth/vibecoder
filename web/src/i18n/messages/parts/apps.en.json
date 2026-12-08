@@ -178,6 +178,14 @@
     "fairUseTitle": "Fair-use limit reached",
     "statusBanner": {
       "default": "Builds are temporarily unavailable. Check back soon."
+    },
+    "suggestions": {
+      "title": "Suggestions for this app",
+      "detail": "Get a notification now and then with ideas for what to add next, and see ideas under this app's builds.",
+      "error": "Could not save that. Try again.",
+      "offInSettings": "Suggestions are turned off for all your apps.",
+      "openSettings": "Open settings",
+      "fromLink": "Here are ideas for what to add to this app next."
     }
   }
 }

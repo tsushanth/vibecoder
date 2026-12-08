@@ -26,6 +26,9 @@ import { ChatPanel } from '@/components/builder/ChatPanel';
 import { PublishDialog } from '@/components/builder/PublishDialog';
 import { SecretsPanel } from '@/components/project/SecretsPanel';
 import { UsagePanel } from '@/components/project/UsagePanel';
+import { SuggestionsPanel } from '@/components/project/SuggestionsPanel';
+import { NextStepChips } from '@/components/builder/NextStepChips';
+import { linkToken, openedFromLink, withoutLinkParams } from '@/lib/suggestions';
 import { CodeSection } from '@/components/project/CodeSection';
 import { CODE_VIEW } from '@/lib/codeAccess';
 import { DATA_VIEW } from '@/lib/dataView';
@@ -45,7 +48,7 @@ import type {
 } from '@/types/api';
 import type { ChatMessage } from '@/types/project';
 import { ALL_FREE, effectiveTier } from '@/lib/pricing';
-import { COLLAB_CAPABILITIES, readNextSteps, readNotes, readReply } from '@/lib/collaborator';
+import { COLLAB_CAPABILITIES, readNextSteps, readNotes, readReply, type NextStep } from '@/lib/collaborator';
 import { clearChange, followChange, keepChange, readChange, type PendingChange } from '@/lib/pendingChange';
 
 function buildChatFromVersions(
@@ -136,6 +139,7 @@ function suggestSubdomain(title: string) {
 export default function ProjectBuilderPage() {
   const t = useTranslations();
   const ta = useTranslations('apps');
+  const tsg = useTranslations('apps.suggestions');
   const ago = useRelativeTime();
   const { id } = useParams<{ id: string }>();
   const { user, subscription } = useAuthStore();
@@ -448,6 +452,16 @@ export default function ProjectBuilderPage() {
   );
 
   const [mode, setMode] = useState<'overview' | 'build'>('overview');
+  // Ideas carried by a notification or email link (?chips=1&ns=<token>): the tap is recorded, the ideas show once at the top of the app's page.
+  const [linkedIdeas, setLinkedIdeas] = useState<NextStep[]>([]);
+  const linkHandled = useRef<string | null>(null);
+  useEffect(() => {
+    const token = linkToken(window.location.search);
+    if (!token || linkHandled.current === token) return;
+    linkHandled.current = token;
+    window.history.replaceState({}, '', withoutLinkParams(window.location.href)); // a reload does not repeat the record
+    void openedFromLink(api, token).then(setLinkedIdeas);
+  }, []);
   const [showPublish, setShowPublish] = useState(false);
   const [publishOpenCount, setPublishOpenCount] = useState(0); // re-reads the domain status after the dialog closes
   const [usageLimitError, setUsageLimitError] = useState<string | null>(null);
@@ -768,6 +782,22 @@ export default function ProjectBuilderPage() {
             </div>
           )}
 
+          {isOwner && linkedIdeas.length > 0 && (
+            <section className="mt-6 rounded-xl border border-border bg-card p-4" aria-label={tsg('fromLink')}>
+              <p className="text-[15px]">{tsg('fromLink')}</p>
+              <NextStepChips
+                setKey={`link-${id}`}
+                steps={linkedIdeas}
+                disabled={genStore.isGenerating || store.isReverting}
+                onPick={(text, via) => {
+                  setLinkedIdeas([]);
+                  setMode('build');
+                  handleTweak(text, undefined, via);
+                }}
+              />
+            </section>
+          )}
+
           <div className="mt-6 flex flex-wrap gap-2">
             <button
               onClick={() => setMode('build')}
@@ -824,6 +854,7 @@ export default function ProjectBuilderPage() {
           <div className="mt-8">
             {isOwner && user && <SecretsPanel projectId={id} reloadKey={panelsReloadKey} />}
             {isOwner && user && <UsagePanel projectId={id} reloadKey={panelsReloadKey} />}
+            {isOwner && user && <SuggestionsPanel projectId={id} />}
             {DATA_VIEW && isOwner && user && <DataPanel projectId={id} reloadKey={panelsReloadKey} />}
             {CODE_VIEW && isOwner && user && <CodeSection projectId={id} projectTitle={project.title} />}
             {isOwner && user && (
