@@ -8,8 +8,10 @@ process.env.APP_EVENTS_TEST = '1';
 process.env.COST_UNPROVED_GENERATE_PER_HOUR = '500'; process.env.COST_GUARD_MODE = 'off'; // many builds from one test address; the windows are covered in cost-guard.test.mjs
 const { supabase } = await import('../../config/database.js');
 const { _deps } = await import('../../lib/buildFailure.js');
+const { suggestionPrefs } = await import('../../lib/suggestionPrefsInstance.js');
 
 // "Behave like a collaborator" end to end through the API, with a fake database and a fake build worker: no network, no model.
+let userRows = {};
 let planReply; let planAsked; let tweakWorker; let rows = new Map(); let events = []; let noColumn = false; let usage = [];
 const MISSING = { code: '42703', message: 'column projects.build_question does not exist' };
 const valueOf = (row, col) => (col.startsWith('build_question->>') ? row.build_question?.[col.slice('build_question->>'.length)] : row[col]);
@@ -32,6 +34,7 @@ stubSupabase(supabase, (q) => {
         const mine = usage.filter((u) => matches(u, q.filters));
         return { data: mine, error: null, count: mine.length };
     }
+    if (q.table === 'users') { const r = userRows[q.filters.find((f) => f[0] === 'eq' && f[1] === 'user_id')?.[2]]; return { data: r ?? null, error: null }; }
     if (q.table !== 'projects') return { data: null, error: null, count: 0 };
     const usesColumn = (q.payload && 'build_question' in q.payload) || q.filters.some((f) => String(f[1]).includes('build_question'));
     if (noColumn && usesColumn) return { data: null, error: MISSING };
@@ -59,7 +62,7 @@ before(async () => {
     await new Promise((r) => setTimeout(r, 100));
 });
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
-beforeEach(() => { rows = new Map(); events = []; sent = []; noColumn = false; worker = () => new Response('{}', { status: 202 }); process.env.ASK_THEN_BUILD_ENABLED = 'true'; delete process.env.BUILD_NOTES_ENABLED; delete process.env.ANSWERS_ENABLED; usage = []; });
+beforeEach(() => { userRows = {}; suggestionPrefs._clear(); rows = new Map(); events = []; sent = []; noColumn = false; worker = () => new Response('{}', { status: 202 }); process.env.ASK_THEN_BUILD_ENABLED = 'true'; delete process.env.BUILD_NOTES_ENABLED; delete process.env.ANSWERS_ENABLED; usage = []; });
 
 const quiet = async (fn) => { const { error, log, warn } = console; console.error = console.log = console.warn = () => {}; try { return await fn(); } finally { Object.assign(console, { error, log, warn }); } };
 const post = (p, body, headers = {}) => quiet(() => realFetch(`${srv.base}${p}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) }));
@@ -379,5 +382,50 @@ test('next steps: a change carries them, and a change within 10 minutes counts a
     process.env.NEXT_STEPS_ENABLED = 'off';
     const off = await (await post(`/api/projects/${g.projectId}/tweak`, { userId, tweakDescription: 'x', capabilities: ['nextSteps'] })).text();
     assert.equal(asked.nextSteps, undefined);
+    delete process.env.NEXT_STEPS_ENABLED;
+});
+
+// ---- the switches (lib/suggestionPrefs.js): off at the account or the project means no ideas asked for, relayed or shown ----
+test('next steps switches: account off -> a new build does not ask the worker, and the worker\'s ideas are not relayed', async () => {
+    process.env.NEXT_STEPS_ENABLED = 'true';
+    const userId = newUser(); userRows[userId] = { suggestion_notifications_enabled: false };
+    const g = await generate(userId, STEPS_CLIENT, 'a salon page');
+    assert.equal(g.body.nextSteps, undefined, 'the worker is not asked');
+    await done(g.body, { nextSteps: STEPS, summary: 'x' }); await settle();
+    const p = await get(`/api/projects/${g.projectId}/progress?nextSteps=1`);
+    assert.equal(p.status, 'ready'); assert.ok(!('nextSteps' in p) && !('summary' in p));
+    const other = await generate(newUser(), STEPS_CLIENT, 'a salon page');
+    assert.equal(other.body.nextSteps, true, 'another account is unaffected');
+    delete process.env.NEXT_STEPS_ENABLED;
+});
+
+test('next steps switches: switching off after the build hides them on the next poll; switching on brings them back', async () => {
+    process.env.NEXT_STEPS_ENABLED = 'true';
+    const userId = newUser();
+    const g = await generate(userId, STEPS_CLIENT, 'a salon page');
+    await done(g.body, { nextSteps: STEPS }); await settle();
+    assert.ok((await get(`/api/projects/${g.projectId}/progress?nextSteps=1`)).nextSteps);
+    rows.get(g.projectId).suggestions_enabled = false; suggestionPrefs._clear();
+    assert.ok(!('nextSteps' in await get(`/api/projects/${g.projectId}/progress?nextSteps=1`)), 'project off');
+    rows.get(g.projectId).suggestions_enabled = true; userRows[userId] = { suggestion_notifications_enabled: false }; suggestionPrefs._clear();
+    assert.ok(!('nextSteps' in await get(`/api/projects/${g.projectId}/progress?nextSteps=1`)), 'account off');
+    userRows[userId] = { suggestion_notifications_enabled: true }; suggestionPrefs._clear();
+    assert.ok((await get(`/api/projects/${g.projectId}/progress?nextSteps=1`)).nextSteps, 'on again');
+    delete process.env.NEXT_STEPS_ENABLED;
+});
+
+test('next steps switches: a change to a project with its switch off asks for no ideas and the stream result carries none', async () => {
+    process.env.NEXT_STEPS_ENABLED = 'true';
+    const userId = newUser();
+    const g = await generate(userId, STEPS_CLIENT, 'a salon page');
+    await done(g.body, {}); await settle();
+    Object.assign(rows.get(g.projectId), { github_repo: 'app-z', bundle: 'BEFORE', suggestions_enabled: false }); suggestionPrefs._clear();
+    let asked;
+    tweakWorker = (b) => { asked = b; return new Response(`data: ${JSON.stringify({ type: 'result', success: true, bundle: 'AFTER', nextSteps: STEPS })}\n\n`, { status: 200 }); };
+    const text = await (await post(`/api/projects/${g.projectId}/tweak`, { userId, tweakDescription: 'make the title bigger', capabilities: ['nextSteps'] })).text();
+    assert.equal(asked.nextSteps, undefined); assert.doesNotMatch(text, /nextSteps/);
+    rows.get(g.projectId).suggestions_enabled = true; suggestionPrefs._clear();
+    const on = await (await post(`/api/projects/${g.projectId}/tweak`, { userId, tweakDescription: 'make the title smaller', capabilities: ['nextSteps'] })).text();
+    assert.equal(asked.nextSteps, true); assert.match(on, /"nextSteps"/);
     delete process.env.NEXT_STEPS_ENABLED;
 });
