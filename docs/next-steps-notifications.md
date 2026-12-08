@@ -39,6 +39,8 @@ node scripts/next-step-notify.mjs --simulate-days 7 --any-hour --suppression-has
 ```
 Prints counts by channel, why people were skipped, one line per would-send (8-character salted hashes of the person and the app, closed idea ids). Never prints an address, token, id or app text.
 
+- Clients (separate PRs): web #339, Android #340. Android handles the data-only push `next_step_suggest` (fields `projectId`, `ideas`, `t`, `ts`, `ta`), writes the notice in the app language, offers "Stop for this app" / "Stop all" buttons that POST the `ts` / `ta` tokens to the stop endpoints with `via=push`, and on a tap asks `/opened` with `t` to show the ideas as chips. Set `NEXT_STEPS_PUSH_MIN_VERSION` to the first Android version that includes it, otherwise an older app drops the message silently and the person gets nothing.
+
 ## Switching it on (nothing below has been done)
 1. Owner approves the wording below. `node scripts/next-step-notify.mjs --wording` prints the fingerprint; the sender refuses to run unless `NEXT_STEPS_WORDING_OK` equals it, so editing a word needs a new approval.
 2. Apply the migration to the production database, then deploy the API (the switches and the stop links work from then on; with `NEXT_STEPS_TOKEN_SECRET` set on the API).
