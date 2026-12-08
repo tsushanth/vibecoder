@@ -178,6 +178,14 @@
     "fairUseTitle": "Límite de uso justo alcanzado",
     "statusBanner": {
       "default": "Las compilaciones no están disponibles por ahora. Vuelve pronto."
+    },
+    "suggestions": {
+      "title": "Sugerencias para esta app",
+      "detail": "Recibe una notificación de vez en cuando con ideas de qué añadir a continuación y ve ideas debajo de las compilaciones de esta app.",
+      "error": "No se pudo guardar. Inténtalo de nuevo.",
+      "offInSettings": "Las sugerencias están desactivadas para todas tus apps.",
+      "openSettings": "Abrir ajustes",
+      "fromLink": "Aquí tienes ideas de qué añadir a esta app a continuación."
     }
   }
 }

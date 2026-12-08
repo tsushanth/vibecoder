@@ -175,6 +175,14 @@
     "fairUseTitle": "已达到合理使用上限",
     "statusBanner": {
       "default": "构建功能暂时不可用，请稍后再来。"
+    },
+    "suggestions": {
+      "title": "此应用的建议",
+      "detail": "不定期收到通知，了解接下来可以添加什么，并在此应用的构建结果下方查看建议。",
+      "error": "无法保存。请重试。",
+      "offInSettings": "你所有应用的建议均已关闭。",
+      "openSettings": "打开设置",
+      "fromLink": "以下是接下来可以为此应用添加的建议。"
     }
   }
 }

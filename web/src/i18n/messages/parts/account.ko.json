@@ -82,7 +82,10 @@
       "freeForNow": "당분간 무료",
       "freeForNowDetail": "모든 기능 포함, 신용카드 불필요. 성장하는 동안 무료입니다.",
       "fairUseBuildsToday": "오늘의 빌드",
-      "fairUseTweaks": "프로젝트당 수정 횟수"
+      "fairUseTweaks": "프로젝트당 수정 횟수",
+      "suggestionNotifications": "제안 알림",
+      "suggestionNotificationsDetail": "앱에 추가할 아이디어를 가끔 알림으로 받으세요. 빌드 아래에 표시되는 아이디어도 함께 켜지거나 꺼집니다.",
+      "suggestionsError": "저장하지 못했습니다. 다시 시도하세요."
     }
   }
 }

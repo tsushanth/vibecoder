@@ -82,7 +82,10 @@
       "freeForNow": "Free for now",
       "freeForNowDetail": "Every feature is included, no credit card. Free while we grow.",
       "fairUseBuildsToday": "Builds today",
-      "fairUseTweaks": "Tweaks per project"
+      "fairUseTweaks": "Tweaks per project",
+      "suggestionNotifications": "Suggestion notifications",
+      "suggestionNotificationsDetail": "Get a notification now and then with ideas for what to add to your apps. This also turns the ideas under your builds on or off.",
+      "suggestionsError": "Could not save that. Try again."
     }
   }
 }

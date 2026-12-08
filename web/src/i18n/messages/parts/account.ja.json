@@ -82,7 +82,10 @@
       "freeForNow": "当面は無料",
       "freeForNowDetail": "すべての機能が利用可能で、クレジットカードは不要です。成長するまで無料です。",
       "fairUseBuildsToday": "今日のビルド数",
-      "fairUseTweaks": "プロジェクトあたりの修正回数"
+      "fairUseTweaks": "プロジェクトあたりの修正回数",
+      "suggestionNotifications": "提案の通知",
+      "suggestionNotificationsDetail": "アプリに追加するアイデアの通知を時々受け取ります。ビルドの下に表示されるアイデアのオン/オフも切り替わります。",
+      "suggestionsError": "保存できませんでした。もう一度お試しください。"
     }
   }
 }

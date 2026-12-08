@@ -13,6 +13,8 @@ import { SUPPORTED_LOCALES } from '@/i18n/locales';
 import { cn } from '@/lib/utils';
 import { Spinner } from '@/components/upgrade/Spinner';
 import { ManageBillingButton } from '@/components/upgrade/ManageBillingButton';
+import { SuggestionSwitch } from '@/components/project/SuggestionSwitch';
+import { readAccountSetting, saveAccountSetting, type AccountSetting } from '@/lib/suggestions';
 
 const LANGUAGE_NAMES: Record<string, string> = {
   en: 'English',
@@ -122,6 +124,9 @@ function AccountScreen() {
   const [dialog, setDialog] = useState<null | 'signOut' | 'delete'>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<AccountSetting | null>(null);
+  const [suggestionsBusy, setSuggestionsBusy] = useState(false);
+  const [suggestionsFailed, setSuggestionsFailed] = useState(false);
 
   const currentTier = subscription?.tier || 'free';
   const tierInfo = SUBSCRIPTION_TIERS[currentTier as keyof typeof SUBSCRIPTION_TIERS] || SUBSCRIPTION_TIERS.free;
@@ -170,6 +175,25 @@ function AccountScreen() {
       alive = false;
     };
   }, [user?.id]);
+
+  // The switch for suggestion notifications (and the ideas under builds). Left out until the server has the setting.
+  useEffect(() => {
+    if (!user?.id) return;
+    let alive = true;
+    readAccountSetting(api).then((s) => alive && setSuggestions(s));
+    return () => {
+      alive = false;
+    };
+  }, [user?.id]);
+
+  async function handleSuggestions(next: boolean) {
+    setSuggestionsBusy(true);
+    setSuggestionsFailed(false);
+    const saved = await saveAccountSetting(api, next);
+    if (saved === null) setSuggestionsFailed(true);
+    else setSuggestions((s) => (s ? { ...s, enabled: saved } : s));
+    setSuggestionsBusy(false);
+  }
 
   async function handleSignOut() {
     const supabase = createClient();
@@ -283,6 +307,16 @@ function AccountScreen() {
               <span className="text-muted">{tierInfo.name}</span>
               <Chevron />
             </Link>
+          )}
+          {suggestions?.available && (
+            <SuggestionSwitch
+              label={t('suggestionNotifications')}
+              detail={t('suggestionNotificationsDetail')}
+              checked={suggestions.enabled}
+              busy={suggestionsBusy}
+              error={suggestionsFailed ? t('suggestionsError') : null}
+              onChange={handleSuggestions}
+            />
           )}
           <label className={cn(rowClass, 'cursor-pointer')}>
             <span className="flex-1">{t('language')}</span>
