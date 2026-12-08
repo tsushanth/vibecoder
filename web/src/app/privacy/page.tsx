@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { MarketingHeader, MarketingFooter } from '@/components/landing/MarketingChrome';
 import { ALL_FREE } from '@/lib/pricing';
+import { posthogPrivacy } from '@/lib/posthogPrivacy';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy - VibeBuild',
@@ -8,6 +9,8 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPage() {
+  // Present only in a build where PostHog is switched on (NEXT_PUBLIC_POSTHOG_KEY set); see lib/posthogPrivacy.ts.
+  const posthog = posthogPrivacy(process.env.NEXT_PUBLIC_POSTHOG_KEY);
   return (
     <div className="min-h-screen bg-background text-foreground">
       <MarketingHeader />
@@ -47,6 +50,13 @@ export default function PrivacyPage() {
 
             <h3 className="text-base font-semibold text-foreground mt-4 mb-2">Advertising Identifier and Attribution (mobile apps)</h3>
             <p>The Android app includes analytics and attribution software from Google (Firebase Analytics), Meta (Facebook SDK) and TikTok (TikTok Business SDK). They receive app-install and in-app events, for example sign-up and purchase events, together with device identifiers such as the Android advertising ID, so that we can measure which ads and links lead to installs. The app declares the advertising ID permission. You can reset or delete your advertising ID, or opt out of ads personalization, in Android Settings under Google, then Ads. The VibeBuild website does not run advertising trackers. Its public pages (home, about, FAQ, blog, browse, terms, privacy, SMS and delete-account, and the Telegram start page) use Gaugemint, our own visit counter at guagemint.com. It sets no cookies and does not store your IP address. It records the page you viewed, the page you came from and any campaign tags in the link, how far you scrolled and how long you stayed, the language of your browser (the language code only, for example &quot;pt&quot;) and of the site, and whether you pressed the button that opens our Telegram bot. It uses your IP address and browser details to work out your approximate location (country, region, city), browser, operating system and type of device, and to make an identifier that changes every day; the IP address itself is not stored. Visit records are kept for 90 days. It counts only the pages listed here, not your apps, projects or account screens, and it does nothing if your browser sends Do Not Track or Global Privacy Control.</p>
+
+            {posthog && (
+              <>
+                <h3 className="text-base font-semibold text-foreground mt-4 mb-2">{posthog.heading}</h3>
+                <p>{posthog.text}</p>
+              </>
+            )}
 
             <h3 className="text-base font-semibold text-foreground mt-4 mb-2">Payment Information</h3>
             <p>Payment processing is handled by third-party providers (Apple App Store, Google Play Store, or Stripe). We do not store your credit card information directly.</p>
