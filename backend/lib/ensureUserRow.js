@@ -12,7 +12,7 @@ import { reportFailure } from './failureReporter.js';
 
 // Write requests that act for a signed-in person. Left out on purpose: /api/auth/register (it creates the row itself and records
 // first-touch attribution), account deletion, and webhooks (no user token).
-const NEEDS_ROW = /^\/api\/(projects|events|deploy|domains|github|subscriptions|telegram\/link|auth\/push-token)(\/|$)/i;
+const NEEDS_ROW = /^\/api\/(projects|events|suggestions|deploy|domains|github|subscriptions|telegram\/link|auth\/push-token)(\/|$)/i;
 const NEEDS_ROW_GET = /^\/api\/telegram\/connect\/?$/i; // a GET that links a chat to the account, which updates the row
 const WRITES = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 

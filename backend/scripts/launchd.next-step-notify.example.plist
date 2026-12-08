@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- TEMPLATE ONLY. Not installed, not loaded. Copy to ~/Library/LaunchAgents only after the switch-on steps in docs/next-steps-notifications.md.
+     Runs the job hourly; every run is still a dry run until --send is added AND every gate in the script is open. -->
+<plist version="1.0"><dict>
+<key>Label</key><string>com.kreativekoala.vibebuild-next-step-notify</string>
+<key>ProgramArguments</key><array>
+  <string>/bin/bash</string><string>-lc</string>
+  <string>cd "$HOME/vibecoder/backend" &amp;&amp; set -a &amp;&amp; . "$HOME/.vibebuild-nextsteps-notify/env" &amp;&amp; set +a &amp;&amp; node scripts/next-step-notify.mjs</string>
+</array>
+<key>StartCalendarInterval</key><dict><key>Minute</key><integer>17</integer></dict>
+<key>StandardOutPath</key><string>/Users/CHANGE_ME/.vibebuild-nextsteps-notify/launchd.out</string>
+<key>StandardErrorPath</key><string>/Users/CHANGE_ME/.vibebuild-nextsteps-notify/launchd.err</string>
+</dict></plist>

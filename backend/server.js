@@ -10,6 +10,7 @@ import projectsRoutes from './routes/projects.routes.js';
 import generateAuthRoutes from './routes/generateAuth.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import eventsRoutes from './routes/events.routes.js';
+import suggestionsRoutes from './routes/suggestions.routes.js';
 import deployRoutes from './routes/deploy.routes.js';
 import domainsRoutes from './routes/domains.routes.js';
 import codeAccessRoutes from './routes/codeAccess.routes.js';
@@ -150,6 +151,7 @@ app.get('/api/status', async (req, res) => {
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/events', eventsRoutes);
+app.use('/api/suggestions', suggestionsRoutes);
 app.use('/api/visits', visitsRoutes);
 app.use('/api/generate-auth', generateAuthRoutes);
 app.use('/api/projects', projectsRoutes);
