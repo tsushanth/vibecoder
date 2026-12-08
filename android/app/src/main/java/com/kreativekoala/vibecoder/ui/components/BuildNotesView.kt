@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -57,7 +58,7 @@ private fun NoteLine(heading: String, words: String?) {
     }
 }
 
-/** What the last change came back with, shown where the change was typed outside the build chat. Long text scrolls. */
+/** What the last change came back with, shown where the change was typed outside the build chat. Long words scroll; the suggestions under them always show in full. */
 @Composable
 fun TweakOutcomeCard(
     outcome: TweakOutcome,
@@ -67,26 +68,30 @@ fun TweakOutcomeCard(
     onNextStep: ((String) -> Unit)? = null,
     /** False while a change is running: the chips are shown but cannot be tapped. */
     chipsEnabled: Boolean = true,
-    /** Names this outcome for the "shown" count (the project, when known). */
-    eventKey: String = "",
 ) {
     // The suggestions belong to this outcome only: a tap uses them up, and the next outcome is a new set.
     var used by remember(outcome) { mutableStateOf(false) }
-    val chipKey = remember(outcome) { "$eventKey:outcome:${System.nanoTime()}" }
+    // One key per outcome (not per time the card enters the screen), so closing the preview onto the detail screen, or turning
+    // the phone, does not count the same chips as shown a second time.
+    val chipKey = remember(outcome) { "outcome:${outcome.id}" }
+    // Only the words scroll, and only when they are long: the suggestions below them are never cut off or scrolled to.
+    val wordsMaxHeight = (LocalConfiguration.current.screenHeightDp * 0.3f).dp.coerceAtLeast(120.dp)
     Row(
-        modifier = modifier.fillMaxWidth().heightIn(max = 220.dp).clip(RoundedCornerShape(16.dp)).background(DarkSurfaceVariant)
+        modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DarkSurfaceVariant)
             .border(1.dp, DarkBorder, RoundedCornerShape(16.dp)).padding(start = 14.dp),
         verticalAlignment = Alignment.Top
     ) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 12.dp)) {
-            val reply = outcome.reply
-            val notes = outcome.notes
-            when {
-                reply != null -> SelectionContainer { Text(reply, color = TextPrimary, fontSize = 14.sp) }
-                notes != null -> BuildNotesView(notes, isChange = true)
-                else -> Text(stringResource(R.string.build_chat_tweak_done), color = TextPrimary, fontSize = 14.sp)
+        Column(Modifier.weight(1f).padding(vertical = 12.dp)) {
+            Column(Modifier.heightIn(max = wordsMaxHeight).verticalScroll(rememberScrollState())) {
+                val reply = outcome.reply
+                val notes = outcome.notes
+                when {
+                    reply != null -> SelectionContainer { Text(reply, color = TextPrimary, fontSize = 14.sp) }
+                    notes != null -> BuildNotesView(notes, isChange = true)
+                    else -> Text(stringResource(R.string.build_chat_tweak_done), color = TextPrimary, fontSize = 14.sp)
+                }
             }
-            if (onNextStep != null && !used && reply == null && outcome.nextSteps.isNotEmpty()) {
+            if (onNextStep != null && !used && outcome.reply == null && outcome.nextSteps.isNotEmpty()) {
                 Spacer(Modifier.height(12.dp))
                 NextStepChips(
                     eventKey = chipKey,
