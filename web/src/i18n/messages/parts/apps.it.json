@@ -178,6 +178,14 @@
     "fairUseTitle": "Limite di uso equo raggiunto",
     "statusBanner": {
       "default": "La creazione di app non è disponibile al momento. Riprova a breve."
+    },
+    "suggestions": {
+      "title": "Suggerimenti per questa app",
+      "detail": "Ricevi ogni tanto una notifica con idee su cosa aggiungere in seguito e vedi le idee sotto le build di questa app.",
+      "error": "Impossibile salvare. Riprova.",
+      "offInSettings": "I suggerimenti sono disattivati per tutte le tue app.",
+      "openSettings": "Apri le impostazioni",
+      "fromLink": "Ecco alcune idee su cosa aggiungere ora a questa app."
     }
   }
 }

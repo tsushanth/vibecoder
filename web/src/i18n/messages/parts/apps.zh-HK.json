@@ -175,6 +175,14 @@
     "fairUseTitle": "已達到合理使用上限",
     "statusBanner": {
       "default": "構建功能暫時不可用，請稍後再來。"
+    },
+    "suggestions": {
+      "title": "此應用的建議",
+      "detail": "不時收到通知，獲取接下來可添加內容的想法，並在此應用的構建結果下方查看想法。",
+      "error": "無法保存。請再試一次。",
+      "offInSettings": "你所有應用的建議都已關閉。",
+      "openSettings": "打開設定",
+      "fromLink": "以下是接下來可添加到此應用的想法。"
     }
   }
 }

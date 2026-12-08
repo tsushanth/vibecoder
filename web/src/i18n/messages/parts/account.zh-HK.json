@@ -82,7 +82,10 @@
       "freeForNow": "目前免費",
       "freeForNowDetail": "包含所有功能，無需信用卡。在我們成長期間免費。",
       "fairUseBuildsToday": "今日構建次數",
-      "fairUseTweaks": "每個項目的修改次數"
+      "fairUseTweaks": "每個項目的修改次數",
+      "suggestionNotifications": "建議通知",
+      "suggestionNotificationsDetail": "不時收到通知，獲取可添加到你的應用的想法。這也會開啟或關閉你的構建結果下方的想法。",
+      "suggestionsError": "無法保存。請再試一次。"
     }
   }
 }
