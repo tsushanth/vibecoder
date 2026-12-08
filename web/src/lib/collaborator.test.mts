@@ -1,11 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { COLLAB_CAPABILITIES, changedApp, readNotes, readReply, versionAfter } from './collaborator.ts';
+import { COLLAB_CAPABILITIES, changedApp, readNextSteps, readNotes, readReply, readSummary, versionAfter } from './collaborator.ts';
 import { SUPPORTED_LOCALES } from '../i18n/locales.ts';
 
-test('the site says it can show notes and an answer, and nothing it cannot', () => {
-  assert.deepEqual([...COLLAB_CAPABILITIES], ['notes', 'answer']);
+test('the site says it can show notes, an answer and next steps, and nothing it cannot', () => {
+  assert.deepEqual([...COLLAB_CAPABILITIES], ['notes', 'answer', 'nextSteps']);
+});
+
+const step = (id: string) => ({ id, label: `Label ${id}`, prompt: `Prompt ${id}` });
+
+test('next steps: well-formed items only, trimmed, at most three, no repeated id', () => {
+  assert.deepEqual(readNextSteps([{ id: ' dark_mode ', label: ' Add a dark mode ', prompt: ' Add it. ', extra: 1 }]), [{ id: 'dark_mode', label: 'Add a dark mode', prompt: 'Add it.' }]);
+  assert.deepEqual(readNextSteps([step('a'), step('b'), step('c'), step('d'), step('e')]), [step('a'), step('b'), step('c')]);
+  // malformed items are dropped before the cap, so three good ones after bad ones still show
+  const bad = [null, 7, 'x', [], {}, { id: 'a' }, { id: '', label: 'l', prompt: 'p' }, { id: 'a', label: '  ', prompt: 'p' }, { id: 'a', label: 'l', prompt: '' }, { id: 1, label: 'l', prompt: 'p' }, { id: 'a', label: 'l', prompt: 2 }];
+  assert.deepEqual(readNextSteps([...bad, step('x'), step('y'), step('z'), step('w')]), [step('x'), step('y'), step('z')]);
+  assert.deepEqual(readNextSteps([step('a'), step('a'), step('b')]), [step('a'), step('b')]);
+});
+
+test('next steps: nothing, or something that is not a list, is an empty list and never throws', () => {
+  for (const raw of [undefined, null, '', 'text', 7, {}, { 0: step('a') }, [], [null]]) assert.deepEqual(readNextSteps(raw), [], JSON.stringify(raw));
+});
+
+test('summary: real words or nothing', () => {
+  assert.equal(readSummary(' One line. '), 'One line.');
+  for (const raw of [undefined, null, '', '  ', 4, {}]) assert.equal(readSummary(raw), undefined);
 });
 
 test('notes: only real words are kept; an unchanged app has no "what changed"', () => {

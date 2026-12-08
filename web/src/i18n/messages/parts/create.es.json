@@ -45,6 +45,36 @@
     "answer": {
       "hint": "Responde o describe una app para crear"
     },
+    "nextSteps": {
+      "title": "¿Qué sigue?",
+      "ideas": {
+        "dark_mode": "Añade un modo oscuro con un interruptor que recuerde mi elección",
+        "save_here": "Guarda mis entradas en este dispositivo para que sigan aquí la próxima vez",
+        "export_csv": "Permíteme exportar mis entradas a un archivo CSV",
+        "chart": "Añade un gráfico de mis entradas a lo largo del tiempo",
+        "search": "Añade un cuadro de búsqueda y filtros a la lista",
+        "edit_delete": "Permíteme editar y eliminar entradas",
+        "categories": "Permíteme ordenar las entradas por categorías",
+        "stats": "Muestra totales, promedios y rachas",
+        "goal": "Permíteme fijar una meta y muestra mi progreso",
+        "sound": "Añade efectos de sonido con un botón de silencio",
+        "best_score": "Guarda mi mejor puntuación en este dispositivo",
+        "levels": "Añade niveles fácil, medio y difícil",
+        "touch_controls": "Añade controles táctiles en pantalla",
+        "pause": "Añade un botón de pausa",
+        "share": "Añade un botón para compartir mi resultado",
+        "mobile": "Haz que el diseño se adapte mejor a las pantallas pequeñas de móvil",
+        "animations": "Añade animaciones suaves",
+        "print": "Añade un botón de imprimir con un diseño limpio",
+        "undo": "Añade un botón de deshacer",
+        "settings": "Permíteme cambiar los ajustes, como los tiempos y los colores",
+        "contact": "Añade un botón que abra mi aplicación de correo para contactarme",
+        "faq": "Añade una sección de preguntas y respuestas",
+        "colors": "Permíteme elegir el color de énfasis",
+        "reset": "Añade un botón de reinicio que pregunte antes de borrar",
+        "quiz_more": "Añade más preguntas y una pantalla de puntuación final"
+      }
+    },
     "thread": {
       "label": "Conversación de creación"
     },

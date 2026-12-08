@@ -45,6 +45,36 @@
     "answer": {
       "hint": "Répondez ou décrivez une appli à créer"
     },
+    "nextSteps": {
+      "title": "Et ensuite ?",
+      "ideas": {
+        "dark_mode": "Ajoute un mode sombre avec un interrupteur qui mémorise mon choix",
+        "save_here": "Enregistre mes saisies sur cet appareil pour qu'elles soient toujours là la prochaine fois",
+        "export_csv": "Permets-moi d'exporter mes saisies dans un fichier CSV",
+        "chart": "Ajoute un graphique de mes saisies au fil du temps",
+        "search": "Ajoute une zone de recherche et des filtres à la liste",
+        "edit_delete": "Permets-moi de modifier et de supprimer des saisies",
+        "categories": "Permets-moi de classer mes saisies par catégories",
+        "stats": "Affiche les totaux, les moyennes et les séries",
+        "goal": "Permets-moi de définir un objectif et affiche ma progression",
+        "sound": "Ajoute des effets sonores avec un bouton pour couper le son",
+        "best_score": "Garde mon meilleur score sur cet appareil",
+        "levels": "Ajoute des niveaux facile, moyen et difficile",
+        "touch_controls": "Ajoute des commandes tactiles à l'écran",
+        "pause": "Ajoute un bouton pause",
+        "share": "Ajoute un bouton pour partager mon résultat",
+        "mobile": "Adapte mieux la mise en page aux petits écrans de téléphone",
+        "animations": "Ajoute des animations fluides",
+        "print": "Ajoute un bouton d'impression avec une mise en page propre",
+        "undo": "Ajoute un bouton pour annuler",
+        "settings": "Permets-moi de modifier les réglages, comme les durées et les couleurs",
+        "contact": "Ajoute un bouton qui ouvre mon application de messagerie pour me contacter",
+        "faq": "Ajoute une section de questions et réponses",
+        "colors": "Permets-moi de choisir la couleur d'accentuation",
+        "reset": "Ajoute un bouton de réinitialisation qui demande confirmation avant d'effacer",
+        "quiz_more": "Ajoute plus de questions et un écran de score final"
+      }
+    },
     "thread": {
       "label": "Conversation de création"
     },

@@ -40,6 +40,9 @@ export interface SSEResultEvent {
   unlimited?: boolean;
   /** What the builder said about it. Only sent to a client that asked for notes. */
   notes?: BuildNotes;
+  /** Up to three ideas for the next change (read with readNextSteps) and a one-line summary. Only sent to a client that asked. */
+  nextSteps?: unknown;
+  summary?: unknown;
 }
 
 /** A greeting or a question answered in words: nothing was built or changed. Only sent to a client that asked for answers. */

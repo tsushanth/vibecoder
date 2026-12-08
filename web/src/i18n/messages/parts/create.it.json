@@ -45,6 +45,36 @@
     "answer": {
       "hint": "Rispondi o descrivi un’app da creare"
     },
+    "nextSteps": {
+      "title": "Cosa facciamo ora?",
+      "ideas": {
+        "dark_mode": "Aggiungi una modalità scura con un interruttore che ricordi la mia scelta",
+        "save_here": "Salva le mie voci su questo dispositivo così le ritrovo la prossima volta",
+        "export_csv": "Fammi esportare le mie voci in un file CSV",
+        "chart": "Aggiungi un grafico delle mie voci nel tempo",
+        "search": "Aggiungi una casella di ricerca e dei filtri all'elenco",
+        "edit_delete": "Fammi modificare ed eliminare le voci",
+        "categories": "Fammi organizzare le voci in categorie",
+        "stats": "Mostra totali, medie e serie consecutive",
+        "goal": "Fammi impostare un obiettivo e mostra i miei progressi",
+        "sound": "Aggiungi effetti sonori con un pulsante per disattivare l'audio",
+        "best_score": "Conserva il mio punteggio migliore su questo dispositivo",
+        "levels": "Aggiungi i livelli facile, medio e difficile",
+        "touch_controls": "Aggiungi i controlli touch sullo schermo",
+        "pause": "Aggiungi un pulsante di pausa",
+        "share": "Aggiungi un pulsante per condividere il mio risultato",
+        "mobile": "Adatta meglio il layout agli schermi piccoli dei telefoni",
+        "animations": "Aggiungi animazioni fluide",
+        "print": "Aggiungi un pulsante di stampa con un layout pulito",
+        "undo": "Aggiungi un pulsante per annullare",
+        "settings": "Fammi cambiare le impostazioni, come i tempi e i colori",
+        "contact": "Aggiungi un pulsante che apra la mia app di posta per contattarmi",
+        "faq": "Aggiungi una sezione di domande e risposte",
+        "colors": "Fammi scegliere il colore di risalto",
+        "reset": "Aggiungi un pulsante di reset che chieda conferma prima di cancellare",
+        "quiz_more": "Aggiungi altre domande e una schermata con il punteggio finale"
+      }
+    },
     "thread": {
       "label": "Conversazione di creazione"
     },
