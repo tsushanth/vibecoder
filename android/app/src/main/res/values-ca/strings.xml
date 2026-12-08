@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Deixa\'m triar el color d\'èmfasi</string>
     <string name="nxt_idea_reset">Afegeix un botó de restabliment que pregunti abans d\'esborrar</string>
     <string name="nxt_idea_quiz_more">Afegeix més preguntes i una pantalla de puntuació final</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Suggeriments per a les meves aplicacions</string>
+    <string name="nsug_settings_subtitle">Rep de tant en tant un avís amb idees sobre què afegir a una aplicació que has creat. Això s\'aplica a totes les teves aplicacions.</string>
+    <string name="nsug_project_title">Suggeriments per a aquesta aplicació</string>
+    <string name="nsug_project_subtitle">Rep un avís amb idees sobre què afegir a aquesta aplicació.</string>
+    <string name="nsug_project_off_account">Els suggeriments estan desactivats per a totes les teves aplicacions. Activa\'ls a Compte.</string>
+    <string name="nsug_save_failed">No s\'ha pogut desar. Torna-ho a provar.</string>
+    <string name="nsug_channel_name">Idees per a les teves aplicacions</string>
+    <string name="nsug_channel_desc">Idees ocasionals sobre què afegir a una aplicació que has creat</string>
+    <string name="nsug_notice_title">Idees per a la teva aplicació</string>
+    <string name="nsug_notice_body_one">Una idea sobre què afegir a continuació. Toca per veure-la.</string>
+    <string name="nsug_notice_body_many">%1$d idees sobre què afegir a continuació. Toca per veure-les.</string>
+    <string name="nsug_action_stop_app">Atura per a aquesta aplicació</string>
+    <string name="nsug_action_stop_all">Atura-ho tot</string>
+    <string name="nsug_stopped_app">Aturat per a aquesta aplicació.</string>
+    <string name="nsug_stopped_all">Aturat per a totes les teves aplicacions.</string>
 </resources>

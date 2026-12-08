@@ -44,7 +44,7 @@ class ProjectDetailBusyTest {
 
     @Test fun a_change_the_busy_server_could_not_take_is_explained_in_the_app_language() = runTest {
         every { projects.tweak(any(), any(), any(), any()) } returns flowOf(SseEvent.Error("English from the server", systemBusy = true))
-        val vm = ProjectDetailViewModel(context, projects, auth, mockk<DeployRepository>(relaxed = true))
+        val vm = ProjectDetailViewModel(context, projects, auth, mockk<DeployRepository>(relaxed = true), mockk<com.kreativekoala.vibecoder.data.repository.SuggestionRepository>(relaxed = true))
         vm.loadProject("p1"); advanceUntilIdle()
         vm.tweakProject("make it blue"); advanceUntilIdle()
         assertEquals("res:${R.string.create_busy_body_free}", vm.uiState.value.errorMessage)
@@ -55,7 +55,7 @@ class ProjectDetailBusyTest {
         prefs.getOrPut("unsent_tweaks") { FakePrefs() }.map.putAll(mapOf("p1" to "make it green", "sent:p1" to 5_000L))
         val notes = BuildNotes(changed = "It is green.")
         every { projects.followChange("p1", "u1", any()) } returns flowOf(ChangeNews.StillRunning, ChangeNews.Applied(notes))
-        val vm = ProjectDetailViewModel(context, projects, auth, mockk<DeployRepository>(relaxed = true))
+        val vm = ProjectDetailViewModel(context, projects, auth, mockk<DeployRepository>(relaxed = true), mockk<com.kreativekoala.vibecoder.data.repository.SuggestionRepository>(relaxed = true))
         vm.loadProject("p1"); advanceUntilIdle()
         assertNull(vm.uiState.value.tweakDraft)
         assertEquals(TweakOutcome(notes = notes), vm.uiState.value.tweakOutcome)
@@ -65,7 +65,7 @@ class ProjectDetailBusyTest {
 
     @Test fun words_left_after_a_known_failure_are_still_offered_and_nothing_is_asked() = runTest {
         prefs.getOrPut("unsent_tweaks") { FakePrefs() }.map["p1"] = "make it green"
-        val vm = ProjectDetailViewModel(context, projects, auth, mockk<DeployRepository>(relaxed = true))
+        val vm = ProjectDetailViewModel(context, projects, auth, mockk<DeployRepository>(relaxed = true), mockk<com.kreativekoala.vibecoder.data.repository.SuggestionRepository>(relaxed = true))
         vm.loadProject("p1"); advanceUntilIdle()
         assertEquals("make it green", vm.uiState.value.tweakDraft)
         verify(exactly = 0) { projects.followChange(any(), any(), any()) }

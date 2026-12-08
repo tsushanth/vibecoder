@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Ngivumele ngikhethe umbala oyinhloko</string>
     <string name="nxt_idea_reset">Faka inkinobho yokusetha kabusha ebuza ngaphambi kokususa</string>
     <string name="nxt_idea_quiz_more">Faka eminye imibuzo nesikrini samaphuzu okugcina</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Iziphakamiso zezinhlelo zami</string>
+    <string name="nsug_settings_subtitle">Thola isaziso ngezikhathi ezithile esinemibono yokuthi yini ongayengeza ohlelweni owenzile. Lokhu kusebenza ezinhlelweni zakho zonke.</string>
+    <string name="nsug_project_title">Iziphakamiso zalolu hlelo</string>
+    <string name="nsug_project_subtitle">Thola isaziso esinemibono yokuthi yini ongayengeza kulolu hlelo.</string>
+    <string name="nsug_project_off_account">Iziphakamiso zivaliwe ezinhlelweni zakho zonke. Zivule ku-Akhawunti.</string>
+    <string name="nsug_save_failed">Ayikwazanga ukulondoloza. Zama futhi.</string>
+    <string name="nsug_channel_name">Imibono yezinhlelo zakho</string>
+    <string name="nsug_channel_desc">Imibono ngezikhathi ezithile yokuthi yini ongayengeza ohlelweni owenzile</string>
+    <string name="nsug_notice_title">Imibono yohlelo lwakho</string>
+    <string name="nsug_notice_body_one">Umbono owodwa wokuthi yini ongayengeza ngokulandelayo. Thepha ukuwubona.</string>
+    <string name="nsug_notice_body_many">Imibono engu-%1$d yokuthi yini ongayengeza ngokulandelayo. Thepha ukuyibona.</string>
+    <string name="nsug_action_stop_app">Yima kulolu hlelo</string>
+    <string name="nsug_action_stop_all">Yima konke</string>
+    <string name="nsug_stopped_app">Kumiswe kulolu hlelo.</string>
+    <string name="nsug_stopped_all">Kumiswe ezinhlelweni zakho zonke.</string>
 </resources>

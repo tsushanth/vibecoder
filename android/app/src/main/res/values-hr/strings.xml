@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Omogući mi odabir naglašene boje</string>
     <string name="nxt_idea_reset">Dodaj gumb za resetiranje koji pita prije brisanja</string>
     <string name="nxt_idea_quiz_more">Dodaj više pitanja i zaslon s konačnim rezultatom</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Prijedlozi za moje aplikacije</string>
+    <string name="nsug_settings_subtitle">Povremeno primite obavijest s idejama što dodati aplikaciji koju ste izradili. Ovo vrijedi za sve vaše aplikacije.</string>
+    <string name="nsug_project_title">Prijedlozi za ovu aplikaciju</string>
+    <string name="nsug_project_subtitle">Primajte obavijest s idejama što dodati ovoj aplikaciji.</string>
+    <string name="nsug_project_off_account">Prijedlozi su isključeni za sve vaše aplikacije. Uključite ih u Računu.</string>
+    <string name="nsug_save_failed">Spremanje nije uspjelo. Pokušajte ponovno.</string>
+    <string name="nsug_channel_name">Ideje za vaše aplikacije</string>
+    <string name="nsug_channel_desc">Povremene ideje što dodati aplikaciji koju ste izradili</string>
+    <string name="nsug_notice_title">Ideje za vašu aplikaciju</string>
+    <string name="nsug_notice_body_one">Jedna ideja što dodati sljedeće. Dodirnite da je vidite.</string>
+    <string name="nsug_notice_body_many">Ideje što dodati sljedeće: %1$d. Dodirnite da ih vidite.</string>
+    <string name="nsug_action_stop_app">Zaustavi za ovu aplikaciju</string>
+    <string name="nsug_action_stop_all">Zaustavi sve</string>
+    <string name="nsug_stopped_app">Zaustavljeno za ovu aplikaciju.</string>
+    <string name="nsug_stopped_all">Zaustavljeno za sve vaše aplikacije.</string>
 </resources>

@@ -636,4 +636,21 @@
     <string name="nxt_idea_colors">Vurgu rengini seçmeme izin ver</string>
     <string name="nxt_idea_reset">Temizlemeden önce soran bir sıfırla düğmesi ekle</string>
     <string name="nxt_idea_quiz_more">Daha fazla soru ve bir final skor ekranı ekle</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Uygulamalarım için öneriler</string>
+    <string name="nsug_settings_subtitle">Oluşturduğunuz bir uygulamaya neler ekleyebileceğinize dair fikirlerin yer aldığı bildirimleri ara sıra alın. Bu ayar tüm uygulamalarınız için geçerlidir.</string>
+    <string name="nsug_project_title">Bu uygulama için öneriler</string>
+    <string name="nsug_project_subtitle">Bu uygulamaya neler ekleyebileceğinize dair fikirlerin yer aldığı bildirimler alın.</string>
+    <string name="nsug_project_off_account">Öneriler tüm uygulamalarınız için kapalı. Hesap bölümünden açabilirsiniz.</string>
+    <string name="nsug_save_failed">Kaydedilemedi. Tekrar deneyin.</string>
+    <string name="nsug_channel_name">Uygulamalarınız için fikirler</string>
+    <string name="nsug_channel_desc">Oluşturduğunuz bir uygulamaya neler ekleyebileceğinize dair ara sıra gelen fikirler</string>
+    <string name="nsug_notice_title">Uygulamanız için fikirler</string>
+    <string name="nsug_notice_body_one">Sırada neler ekleyebileceğinize dair bir fikir. Görmek için dokunun.</string>
+    <string name="nsug_notice_body_many">Sırada neler ekleyebileceğinize dair %1$d fikir. Görmek için dokunun.</string>
+    <string name="nsug_action_stop_app">Bu uygulama için durdur</string>
+    <string name="nsug_action_stop_all">Tümünü durdur</string>
+    <string name="nsug_stopped_app">Bu uygulama için durduruldu.</string>
+    <string name="nsug_stopped_all">Tüm uygulamalarınız için durduruldu.</string>
 </resources>

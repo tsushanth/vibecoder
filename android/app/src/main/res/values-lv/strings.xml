@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Ļauj man izvēlēties akcenta krāsu</string>
     <string name="nxt_idea_reset">Pievieno atiestatīšanas pogu, kas pirms notīrīšanas pajautā apstiprinājumu</string>
     <string name="nxt_idea_quiz_more">Pievieno vairāk jautājumu un noslēguma rezultāta ekrānu</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Ieteikumi manām lietotnēm</string>
+    <string name="nsug_settings_subtitle">Laiku pa laikam saņemiet paziņojumu ar idejām, ko pievienot jūsu izveidotai lietotnei. Tas attiecas uz visām jūsu lietotnēm.</string>
+    <string name="nsug_project_title">Ieteikumi šai lietotnei</string>
+    <string name="nsug_project_subtitle">Saņemiet paziņojumu ar idejām, ko pievienot šai lietotnei.</string>
+    <string name="nsug_project_off_account">Ieteikumi ir izslēgti visām jūsu lietotnēm. Ieslēdziet tos sadaļā Konts.</string>
+    <string name="nsug_save_failed">Neizdevās saglabāt. Mēģiniet vēlreiz.</string>
+    <string name="nsug_channel_name">Idejas jūsu lietotnēm</string>
+    <string name="nsug_channel_desc">Reizēm idejas, ko pievienot jūsu izveidotai lietotnei</string>
+    <string name="nsug_notice_title">Idejas jūsu lietotnei</string>
+    <string name="nsug_notice_body_one">Viena ideja, ko pievienot nākamo. Pieskarieties, lai to skatītu.</string>
+    <string name="nsug_notice_body_many">%1$d idejas, ko pievienot nākamās. Pieskarieties, lai tās skatītu.</string>
+    <string name="nsug_action_stop_app">Apturēt šai lietotnei</string>
+    <string name="nsug_action_stop_all">Apturēt visiem</string>
+    <string name="nsug_stopped_app">Apturēts šai lietotnei.</string>
+    <string name="nsug_stopped_all">Apturēts visām jūsu lietotnēm.</string>
 </resources>

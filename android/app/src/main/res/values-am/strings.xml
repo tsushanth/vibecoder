@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">የማድመቂያ ቀለሙን እንድመርጥ ፍቀድልኝ</string>
     <string name="nxt_idea_reset">ከማጽዳቱ በፊት የሚጠይቅ ዳግም ማስጀመሪያ አዝራር ጨምር</string>
     <string name="nxt_idea_quiz_more">ተጨማሪ ጥያቄዎችንና የመጨረሻ ውጤት ማያ ገጽ ጨምር</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">ለመተግበሪያዎቼ የሚሰጡ ጥቆማዎች</string>
+    <string name="nsug_settings_subtitle">ለሠሩት መተግበሪያ ምን ማከል እንደሚችሉ የሚጠቁሙ ሐሳቦችን የያዘ ማሳወቂያ አልፎ አልፎ ያግኙ። ይህ ለሁሉም መተግበሪያዎችዎ ይሠራል።</string>
+    <string name="nsug_project_title">ለዚህ መተግበሪያ የሚሰጡ ጥቆማዎች</string>
+    <string name="nsug_project_subtitle">ለዚህ መተግበሪያ ምን ማከል እንደሚችሉ የሚጠቁሙ ሐሳቦችን የያዘ ማሳወቂያ ያግኙ።</string>
+    <string name="nsug_project_off_account">ጥቆማዎች ለሁሉም መተግበሪያዎችዎ ጠፍተዋል። በመለያ ውስጥ ያብሯቸው።</string>
+    <string name="nsug_save_failed">ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ።</string>
+    <string name="nsug_channel_name">ለመተግበሪያዎችዎ ሐሳቦች</string>
+    <string name="nsug_channel_desc">ለሠሩት መተግበሪያ ምን ማከል እንደሚችሉ አልፎ አልፎ የሚሰጡ ሐሳቦች</string>
+    <string name="nsug_notice_title">ለመተግበሪያዎ ሐሳቦች</string>
+    <string name="nsug_notice_body_one">ቀጥሎ ለመጨመር አንድ ሐሳብ። ለማየት ይንኩ።</string>
+    <string name="nsug_notice_body_many">ቀጥሎ ለመጨመር %1$d ሐሳቦች። ለማየት ይንኩ።</string>
+    <string name="nsug_action_stop_app">ለዚህ መተግበሪያ አቁም</string>
+    <string name="nsug_action_stop_all">ሁሉንም አቁም</string>
+    <string name="nsug_stopped_app">ለዚህ መተግበሪያ ቆሟል።</string>
+    <string name="nsug_stopped_all">ለሁሉም መተግበሪያዎችዎ ቆሟል።</string>
 </resources>

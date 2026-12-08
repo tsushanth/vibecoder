@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">مجھے نمایاں رنگ منتخب کرنے دیں</string>
     <string name="nxt_idea_reset">ری سیٹ بٹن شامل کریں جو صاف کرنے سے پہلے پوچھے</string>
     <string name="nxt_idea_quiz_more">مزید سوالات اور حتمی اسکور اسکرین شامل کریں</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">میری ایپس کے لیے تجاویز</string>
+    <string name="nsug_settings_subtitle">آپ کی بنائی ہوئی ایپ میں کیا شامل کیا جائے، اس بارے میں وقتاً فوقتاً آئیڈیاز کے ساتھ اطلاع حاصل کریں۔ یہ آپ کی تمام ایپس پر لاگو ہوتا ہے۔</string>
+    <string name="nsug_project_title">اس ایپ کے لیے تجاویز</string>
+    <string name="nsug_project_subtitle">اس ایپ میں کیا شامل کیا جائے، اس بارے میں آئیڈیاز کے ساتھ اطلاع حاصل کریں۔</string>
+    <string name="nsug_project_off_account">آپ کی تمام ایپس کے لیے تجاویز بند ہیں۔ انہیں اکاؤنٹ میں آن کریں۔</string>
+    <string name="nsug_save_failed">محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔</string>
+    <string name="nsug_channel_name">آپ کی ایپس کے لیے آئیڈیاز</string>
+    <string name="nsug_channel_desc">آپ کی بنائی ہوئی ایپ میں کیا شامل کیا جائے، اس بارے میں کبھی کبھار آئیڈیاز</string>
+    <string name="nsug_notice_title">آپ کی ایپ کے لیے آئیڈیاز</string>
+    <string name="nsug_notice_body_one">آگے کیا شامل کیا جائے، اس کا ایک آئیڈیا۔ دیکھنے کے لیے تھپتھپائیں۔</string>
+    <string name="nsug_notice_body_many">آگے کیا شامل کیا جائے، اس کے %1$d آئیڈیاز۔ دیکھنے کے لیے تھپتھپائیں۔</string>
+    <string name="nsug_action_stop_app">اس ایپ کے لیے روکیں</string>
+    <string name="nsug_action_stop_all">سب روکیں</string>
+    <string name="nsug_stopped_app">اس ایپ کے لیے روک دیا گیا۔</string>
+    <string name="nsug_stopped_all">آپ کی تمام ایپس کے لیے روک دیا گیا۔</string>
 </resources>

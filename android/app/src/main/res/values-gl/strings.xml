@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Permíteme escoller a cor de destaque</string>
     <string name="nxt_idea_reset">Engade un botón de restablecer que pregunte antes de borrar</string>
     <string name="nxt_idea_quiz_more">Engade máis preguntas e unha pantalla de puntuación final</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Suxestións para as miñas apps</string>
+    <string name="nsug_settings_subtitle">Recibe un aviso de vez en cando con ideas sobre o que engadir a unha app que creaches. Isto aplícase a todas as túas apps.</string>
+    <string name="nsug_project_title">Suxestións para esta app</string>
+    <string name="nsug_project_subtitle">Recibe un aviso con ideas sobre o que engadir a esta app.</string>
+    <string name="nsug_project_off_account">As suxestións están desactivadas para todas as túas apps. Actívaas en Conta.</string>
+    <string name="nsug_save_failed">Non se puido gardar. Téntao de novo.</string>
+    <string name="nsug_channel_name">Ideas para as túas apps</string>
+    <string name="nsug_channel_desc">Ideas ocasionais sobre o que engadir a unha app que creaches</string>
+    <string name="nsug_notice_title">Ideas para a túa app</string>
+    <string name="nsug_notice_body_one">Unha idea sobre o que engadir a continuación. Toca para vela.</string>
+    <string name="nsug_notice_body_many">%1$d ideas sobre o que engadir a continuación. Toca para velas.</string>
+    <string name="nsug_action_stop_app">Parar para esta app</string>
+    <string name="nsug_action_stop_all">Parar todo</string>
+    <string name="nsug_stopped_app">Paradas para esta app.</string>
+    <string name="nsug_stopped_all">Paradas para todas as túas apps.</string>
 </resources>

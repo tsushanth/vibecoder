@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Акценттик түстү тандоого мүмкүнчүлүк бер</string>
     <string name="nxt_idea_reset">Тазалоодон мурун сураган баштапкы абалга келтирүү баскычын кошуп бер</string>
     <string name="nxt_idea_quiz_more">Көбүрөөк суроолорду жана акыркы упай экранын кошуп бер</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Колдонмолорум үчүн сунуштар</string>
+    <string name="nsug_settings_subtitle">Өзүңүз түзгөн колдонмого эмнени кошсо болорун айтып, мезгил-мезгили менен билдирме алыңыз. Бул бардык колдонмолоруңузга тиешелүү.</string>
+    <string name="nsug_project_title">Бул колдонмо үчүн сунуштар</string>
+    <string name="nsug_project_subtitle">Бул колдонмого эмнени кошсо болорун айткан билдирме алыңыз.</string>
+    <string name="nsug_project_off_account">Сунуштар бардык колдонмолоруңуз үчүн өчүрүлгөн. Аларды Каттоо эсебинен күйгүзүңүз.</string>
+    <string name="nsug_save_failed">Сакталган жок. Кайра аракет кылыңыз.</string>
+    <string name="nsug_channel_name">Колдонмолоруңуз үчүн идеялар</string>
+    <string name="nsug_channel_desc">Өзүңүз түзгөн колдонмого эмнени кошсо болорун айткан кээде келүүчү идеялар</string>
+    <string name="nsug_notice_title">Колдонмоңуз үчүн идеялар</string>
+    <string name="nsug_notice_body_one">Кийинки жолу эмнени кошсо болорун айткан бир идея. Көрүү үчүн тийиңиз.</string>
+    <string name="nsug_notice_body_many">Кийинки жолу эмнени кошсо болорун айткан идеялар: %1$d. Көрүү үчүн тийиңиз.</string>
+    <string name="nsug_action_stop_app">Бул колдонмо үчүн токтотуу</string>
+    <string name="nsug_action_stop_all">Баарын токтотуу</string>
+    <string name="nsug_stopped_app">Бул колдонмо үчүн токтотулду.</string>
+    <string name="nsug_stopped_all">Бардык колдонмолоруңуз үчүн токтотулду.</string>
 </resources>

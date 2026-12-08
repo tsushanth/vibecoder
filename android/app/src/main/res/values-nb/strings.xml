@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">La meg velge uthevingsfargen</string>
     <string name="nxt_idea_reset">Legg til en tilbakestillingsknapp som spør før den tømmer</string>
     <string name="nxt_idea_quiz_more">Legg til flere spørsmål og en sluttskjerm med poengsum</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Forslag til appene mine</string>
+    <string name="nsug_settings_subtitle">Få et varsel av og til med ideer til hva du kan legge til i en app du har laget. Dette gjelder alle appene dine.</string>
+    <string name="nsug_project_title">Forslag til denne appen</string>
+    <string name="nsug_project_subtitle">Få et varsel med ideer til hva du kan legge til i denne appen.</string>
+    <string name="nsug_project_off_account">Forslag er slått av for alle appene dine. Slå dem på under Konto.</string>
+    <string name="nsug_save_failed">Kunne ikke lagre. Prøv igjen.</string>
+    <string name="nsug_channel_name">Ideer til appene dine</string>
+    <string name="nsug_channel_desc">Av og til ideer til hva du kan legge til i en app du har laget</string>
+    <string name="nsug_notice_title">Ideer til appen din</string>
+    <string name="nsug_notice_body_one">én idé til hva du kan legge til neste gang. Trykk for å se den.</string>
+    <string name="nsug_notice_body_many">%1$d ideer til hva du kan legge til neste gang. Trykk for å se dem.</string>
+    <string name="nsug_action_stop_app">Stopp for denne appen</string>
+    <string name="nsug_action_stop_all">Stopp alle</string>
+    <string name="nsug_stopped_app">Stoppet for denne appen.</string>
+    <string name="nsug_stopped_all">Stoppet for alle appene dine.</string>
 </resources>

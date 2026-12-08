@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">ആക്സന്റ് നിറം തിരഞ്ഞെടുക്കാൻ എന്നെ അനുവദിക്കുക</string>
     <string name="nxt_idea_reset">മായ്ക്കുന്നതിന് മുമ്പ് ചോദിക്കുന്ന ഒരു റീസെറ്റ് ബട്ടൺ ചേർക്കുക</string>
     <string name="nxt_idea_quiz_more">കൂടുതൽ ചോദ്യങ്ങളും അവസാന സ്കോർ സ്ക്രീനും ചേർക്കുക</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">എന്റെ ആപ്പുകൾക്കുള്ള നിർദ്ദേശങ്ങൾ</string>
+    <string name="nsug_settings_subtitle">നിങ്ങൾ നിർമ്മിച്ച ആപ്പിൽ എന്തൊക്കെ ചേർക്കാമെന്ന ആശയങ്ങളുമായി ഇടയ്ക്കിടെ ഒരു അറിയിപ്പ് നേടുക. ഇത് നിങ്ങളുടെ എല്ലാ ആപ്പുകൾക്കും ബാധകമാണ്.</string>
+    <string name="nsug_project_title">ഈ ആപ്പിനുള്ള നിർദ്ദേശങ്ങൾ</string>
+    <string name="nsug_project_subtitle">ഈ ആപ്പിൽ എന്തൊക്കെ ചേർക്കാമെന്ന ആശയങ്ങളുമായി ഒരു അറിയിപ്പ് നേടുക.</string>
+    <string name="nsug_project_off_account">നിങ്ങളുടെ എല്ലാ ആപ്പുകൾക്കും നിർദ്ദേശങ്ങൾ ഓഫാക്കിയിരിക്കുന്നു. അക്കൗണ്ടിൽ അവ ഓണാക്കുക.</string>
+    <string name="nsug_save_failed">സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="nsug_channel_name">നിങ്ങളുടെ ആപ്പുകൾക്കുള്ള ആശയങ്ങൾ</string>
+    <string name="nsug_channel_desc">നിങ്ങൾ നിർമ്മിച്ച ആപ്പിൽ എന്തൊക്കെ ചേർക്കാമെന്നതിനെക്കുറിച്ചുള്ള ഇടയ്ക്കിടെയുള്ള ആശയങ്ങൾ</string>
+    <string name="nsug_notice_title">നിങ്ങളുടെ ആപ്പിനുള്ള ആശയങ്ങൾ</string>
+    <string name="nsug_notice_body_one">അടുത്തതായി ചേർക്കാൻ ഒരു ആശയം. കാണാൻ ടാപ്പ് ചെയ്യുക.</string>
+    <string name="nsug_notice_body_many">അടുത്തതായി ചേർക്കാൻ %1$d ആശയങ്ങൾ. കാണാൻ ടാപ്പ് ചെയ്യുക.</string>
+    <string name="nsug_action_stop_app">ഈ ആപ്പിന് നിർത്തുക</string>
+    <string name="nsug_action_stop_all">എല്ലാം നിർത്തുക</string>
+    <string name="nsug_stopped_app">ഈ ആപ്പിന് നിർത്തി.</string>
+    <string name="nsug_stopped_all">നിങ്ങളുടെ എല്ലാ ആപ്പുകൾക്കും നിർത്തി.</string>
 </resources>

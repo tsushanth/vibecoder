@@ -589,4 +589,21 @@
     <string name="nxt_idea_colors">Engedd, hogy kiválaszthassam a kiemelőszínt</string>
     <string name="nxt_idea_reset">Adj hozzá visszaállítás gombot, amely törlés előtt rákérdez</string>
     <string name="nxt_idea_quiz_more">Adj hozzá több kérdést és egy záró pontszám-képernyőt</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Javaslatok az alkalmazásaimhoz</string>
+    <string name="nsug_settings_subtitle">Időnként értesítést kaphat ötletekkel arról, mivel bővíthetné az elkészített alkalmazásait. Ez az összes alkalmazására vonatkozik.</string>
+    <string name="nsug_project_title">Javaslatok ehhez az alkalmazáshoz</string>
+    <string name="nsug_project_subtitle">Kapjon értesítést ötletekkel arról, mivel bővíthetné ezt az alkalmazást.</string>
+    <string name="nsug_project_off_account">A javaslatok az összes alkalmazásánál ki vannak kapcsolva. Kapcsolja be őket a Fiókban.</string>
+    <string name="nsug_save_failed">Nem sikerült menteni. Próbálja újra.</string>
+    <string name="nsug_channel_name">Ötletek az alkalmazásaihoz</string>
+    <string name="nsug_channel_desc">Alkalmanként ötletek arról, mivel bővíthetne egy elkészített alkalmazást</string>
+    <string name="nsug_notice_title">Ötletek az alkalmazásához</string>
+    <string name="nsug_notice_body_one">Egy ötlet a következő bővítéshez. Koppintson a megtekintéséhez.</string>
+    <string name="nsug_notice_body_many">%1$d ötlet a következő bővítéshez. Koppintson a megtekintésükhöz.</string>
+    <string name="nsug_action_stop_app">Leállítás ennél az alkalmazásnál</string>
+    <string name="nsug_action_stop_all">Összes leállítása</string>
+    <string name="nsug_stopped_app">Leállítva ennél az alkalmazásnál.</string>
+    <string name="nsug_stopped_all">Leállítva az összes alkalmazásánál.</string>
 </resources>

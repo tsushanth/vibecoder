@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">मला ॲक्सेंट रंग निवडू द्या</string>
     <string name="nxt_idea_reset">साफ करण्यापूर्वी विचारणारे रीसेट बटण जोडा</string>
     <string name="nxt_idea_quiz_more">आणखी प्रश्न आणि अंतिम स्कोअर स्क्रीन जोडा</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">माझ्या अ‍ॅप्ससाठी सूचना</string>
+    <string name="nsug_settings_subtitle">तुम्ही बनवलेल्या अ‍ॅपमध्ये काय जोडता येईल याच्या कल्पनांसह अधूनमधून सूचना मिळवा. हे तुमच्या सर्व अ‍ॅप्सना लागू होते.</string>
+    <string name="nsug_project_title">या अ‍ॅपसाठी सूचना</string>
+    <string name="nsug_project_subtitle">या अ‍ॅपमध्ये काय जोडता येईल याच्या कल्पनांसह सूचना मिळवा.</string>
+    <string name="nsug_project_off_account">तुमच्या सर्व अ‍ॅप्ससाठी सूचना बंद आहेत. त्या खाते मध्ये चालू करा.</string>
+    <string name="nsug_save_failed">जतन करता आले नाही. पुन्हा प्रयत्न करा.</string>
+    <string name="nsug_channel_name">तुमच्या अ‍ॅप्ससाठी कल्पना</string>
+    <string name="nsug_channel_desc">तुम्ही बनवलेल्या अ‍ॅपमध्ये काय जोडता येईल याच्या अधूनमधून कल्पना</string>
+    <string name="nsug_notice_title">तुमच्या अ‍ॅपसाठी कल्पना</string>
+    <string name="nsug_notice_body_one">पुढे काय जोडता येईल याची एक कल्पना. पाहण्यासाठी टॅप करा.</string>
+    <string name="nsug_notice_body_many">पुढे काय जोडता येईल याच्या %1$d कल्पना. पाहण्यासाठी टॅप करा.</string>
+    <string name="nsug_action_stop_app">या अ‍ॅपसाठी थांबवा</string>
+    <string name="nsug_action_stop_all">सर्व थांबवा</string>
+    <string name="nsug_stopped_app">या अ‍ॅपसाठी थांबवले.</string>
+    <string name="nsug_stopped_all">तुमच्या सर्व अ‍ॅप्ससाठी थांबवले.</string>
 </resources>

@@ -638,4 +638,21 @@
     <string name="nxt_idea_colors">Lass mich die Akzentfarbe auswählen</string>
     <string name="nxt_idea_reset">Füge eine Zurücksetzen-Schaltfläche hinzu, die vor dem Löschen nachfragt</string>
     <string name="nxt_idea_quiz_more">Füge weitere Fragen und einen Bildschirm mit der Endpunktzahl hinzu</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Vorschläge für meine Apps</string>
+    <string name="nsug_settings_subtitle">Erhalte ab und zu eine Benachrichtigung mit Ideen, was du zu einer von dir erstellten App hinzufügen kannst. Das gilt für alle deine Apps.</string>
+    <string name="nsug_project_title">Vorschläge für diese App</string>
+    <string name="nsug_project_subtitle">Erhalte eine Benachrichtigung mit Ideen, was du zu dieser App hinzufügen kannst.</string>
+    <string name="nsug_project_off_account">Vorschläge sind für alle deine Apps deaktiviert. Aktiviere sie unter „Konto“.</string>
+    <string name="nsug_save_failed">Speichern nicht möglich. Versuche es erneut.</string>
+    <string name="nsug_channel_name">Ideen für deine Apps</string>
+    <string name="nsug_channel_desc">Gelegentliche Ideen, was du zu einer von dir erstellten App hinzufügen kannst</string>
+    <string name="nsug_notice_title">Ideen für deine App</string>
+    <string name="nsug_notice_body_one">Eine Idee, was du als Nächstes hinzufügen kannst. Tippe, um sie anzusehen.</string>
+    <string name="nsug_notice_body_many">%1$d Ideen, was du als Nächstes hinzufügen kannst. Tippe, um sie anzusehen.</string>
+    <string name="nsug_action_stop_app">Für diese App stoppen</string>
+    <string name="nsug_action_stop_all">Alle stoppen</string>
+    <string name="nsug_stopped_app">Für diese App gestoppt.</string>
+    <string name="nsug_stopped_all">Für alle deine Apps gestoppt.</string>
 </resources>

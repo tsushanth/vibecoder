@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Laat my die aksentkleur kies</string>
     <string name="nxt_idea_reset">Voeg \'n terugstel-knoppie by wat vra voordat dit uitvee</string>
     <string name="nxt_idea_quiz_more">Voeg meer vrae en \'n eindtelling-skerm by</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Voorstelle vir my programme</string>
+    <string name="nsug_settings_subtitle">Kry van tyd tot tyd \'n kennisgewing met idees oor wat om by \'n program by te voeg wat jy gemaak het. Dit geld vir al jou programme.</string>
+    <string name="nsug_project_title">Voorstelle vir hierdie program</string>
+    <string name="nsug_project_subtitle">Kry \'n kennisgewing met idees oor wat om by hierdie program by te voeg.</string>
+    <string name="nsug_project_off_account">Voorstelle is vir al jou programme afgeskakel. Skakel dit aan in Rekening.</string>
+    <string name="nsug_save_failed">Kon nie stoor nie. Probeer weer.</string>
+    <string name="nsug_channel_name">Idees vir jou programme</string>
+    <string name="nsug_channel_desc">Af en toe idees oor wat om by \'n program by te voeg wat jy gemaak het</string>
+    <string name="nsug_notice_title">Idees vir jou program</string>
+    <string name="nsug_notice_body_one">Een idee oor wat om volgende by te voeg. Tik om dit te sien.</string>
+    <string name="nsug_notice_body_many">%1$d idees oor wat om volgende by te voeg. Tik om dit te sien.</string>
+    <string name="nsug_action_stop_app">Stop vir hierdie program</string>
+    <string name="nsug_action_stop_all">Stop alles</string>
+    <string name="nsug_stopped_app">Vir hierdie program gestop.</string>
+    <string name="nsug_stopped_all">Vir al jou programme gestop.</string>
 </resources>

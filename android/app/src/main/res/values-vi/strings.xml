@@ -636,4 +636,21 @@
     <string name="nxt_idea_colors">Cho phép tôi chọn màu nhấn</string>
     <string name="nxt_idea_reset">Thêm nút đặt lại có hỏi xác nhận trước khi xóa</string>
     <string name="nxt_idea_quiz_more">Thêm nhiều câu hỏi hơn và màn hình điểm số cuối cùng</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Gợi ý cho ứng dụng của tôi</string>
+    <string name="nsug_settings_subtitle">Thỉnh thoảng nhận thông báo với ý tưởng về những gì có thể thêm vào ứng dụng bạn đã tạo. Cài đặt này áp dụng cho tất cả ứng dụng của bạn.</string>
+    <string name="nsug_project_title">Gợi ý cho ứng dụng này</string>
+    <string name="nsug_project_subtitle">Nhận thông báo với ý tưởng về những gì có thể thêm vào ứng dụng này.</string>
+    <string name="nsug_project_off_account">Gợi ý đã bị tắt cho tất cả ứng dụng của bạn. Hãy bật lại trong Tài khoản.</string>
+    <string name="nsug_save_failed">Không thể lưu. Vui lòng thử lại.</string>
+    <string name="nsug_channel_name">Ý tưởng cho ứng dụng của bạn</string>
+    <string name="nsug_channel_desc">Thỉnh thoảng có ý tưởng về những gì có thể thêm vào ứng dụng bạn đã tạo</string>
+    <string name="nsug_notice_title">Ý tưởng cho ứng dụng của bạn</string>
+    <string name="nsug_notice_body_one">Một ý tưởng về những gì nên thêm tiếp theo. Chạm để xem.</string>
+    <string name="nsug_notice_body_many">%1$d ý tưởng về những gì nên thêm tiếp theo. Chạm để xem.</string>
+    <string name="nsug_action_stop_app">Dừng cho ứng dụng này</string>
+    <string name="nsug_action_stop_all">Dừng tất cả</string>
+    <string name="nsug_stopped_app">Đã dừng cho ứng dụng này.</string>
+    <string name="nsug_stopped_all">Đã dừng cho tất cả ứng dụng của bạn.</string>
 </resources>

@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Omogoči mi izbiro poudarjene barve</string>
     <string name="nxt_idea_reset">Dodaj gumb za ponastavitev, ki vpraša pred brisanjem</string>
     <string name="nxt_idea_quiz_more">Dodaj več vprašanj in zaslon z končnim rezultatom</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Predlogi za moje aplikacije</string>
+    <string name="nsug_settings_subtitle">Občasno prejmite obvestilo z idejami, kaj dodati aplikaciji, ki ste jo ustvarili. To velja za vse vaše aplikacije.</string>
+    <string name="nsug_project_title">Predlogi za to aplikacijo</string>
+    <string name="nsug_project_subtitle">Prejmite obvestilo z idejami, kaj dodati tej aplikaciji.</string>
+    <string name="nsug_project_off_account">Predlogi so izklopljeni za vse vaše aplikacije. Vklopite jih v Računu.</string>
+    <string name="nsug_save_failed">Shranjevanje ni uspelo. Poskusite znova.</string>
+    <string name="nsug_channel_name">Ideje za vaše aplikacije</string>
+    <string name="nsug_channel_desc">Občasne ideje, kaj dodati aplikaciji, ki ste jo ustvarili</string>
+    <string name="nsug_notice_title">Ideje za vašo aplikacijo</string>
+    <string name="nsug_notice_body_one">Ena ideja, kaj dodati naslednje. Tapnite za ogled.</string>
+    <string name="nsug_notice_body_many">%1$d idej, kaj dodati naslednje. Tapnite za ogled.</string>
+    <string name="nsug_action_stop_app">Ustavi za to aplikacijo</string>
+    <string name="nsug_action_stop_all">Ustavi vse</string>
+    <string name="nsug_stopped_app">Ustavljeno za to aplikacijo.</string>
+    <string name="nsug_stopped_all">Ustavljeno za vse vaše aplikacije.</string>
 </resources>

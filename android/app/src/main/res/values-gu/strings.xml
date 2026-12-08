@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">મને એક્સેન્ટ કલર પસંદ કરવા દો</string>
     <string name="nxt_idea_reset">સાફ કરતા પહેલાં પૂછતું રીસેટ બટન ઉમેરો</string>
     <string name="nxt_idea_quiz_more">વધુ પ્રશ્નો અને અંતિમ સ્કોર સ્ક્રીન ઉમેરો</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">મારી એપ્સ માટે સૂચનો</string>
+    <string name="nsug_settings_subtitle">તમે બનાવેલી એપમાં શું ઉમેરવું તેના વિચારો સાથેની સૂચના સમયાંતરે મેળવો. આ તમારી બધી એપ્સ પર લાગુ પડે છે.</string>
+    <string name="nsug_project_title">આ એપ માટે સૂચનો</string>
+    <string name="nsug_project_subtitle">આ એપમાં શું ઉમેરવું તેના વિચારો સાથેની સૂચના મેળવો.</string>
+    <string name="nsug_project_off_account">તમારી બધી એપ્સ માટે સૂચનો બંધ છે. તેને એકાઉન્ટમાં ચાલુ કરો.</string>
+    <string name="nsug_save_failed">સાચવી શકાયું નથી. ફરી પ્રયાસ કરો.</string>
+    <string name="nsug_channel_name">તમારી એપ્સ માટે વિચારો</string>
+    <string name="nsug_channel_desc">તમે બનાવેલી એપમાં શું ઉમેરવું તેના પ્રસંગોપાત વિચારો</string>
+    <string name="nsug_notice_title">તમારી એપ માટે વિચારો</string>
+    <string name="nsug_notice_body_one">આગળ શું ઉમેરવું તે માટે એક વિચાર. જોવા માટે ટેપ કરો.</string>
+    <string name="nsug_notice_body_many">આગળ શું ઉમેરવું તે માટે %1$d વિચારો. જોવા માટે ટેપ કરો.</string>
+    <string name="nsug_action_stop_app">આ એપ માટે બંધ કરો</string>
+    <string name="nsug_action_stop_all">બધું બંધ કરો</string>
+    <string name="nsug_stopped_app">આ એપ માટે બંધ કર્યું.</string>
+    <string name="nsug_stopped_all">તમારી બધી એપ્સ માટે બંધ કર્યું.</string>
 </resources>

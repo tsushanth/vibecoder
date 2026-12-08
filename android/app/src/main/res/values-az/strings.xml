@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Vurğu rəngini seçməyə icazə ver</string>
     <string name="nxt_idea_reset">Təmizləməzdən əvvəl soruşan sıfırlama düyməsi əlavə et</string>
     <string name="nxt_idea_quiz_more">Daha çox sual və yekun nəticə ekranı əlavə et</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Tətbiqlərim üçün təkliflər</string>
+    <string name="nsug_settings_subtitle">Yaratdığınız tətbiqə nələr əlavə edə biləcəyiniz barədə vaxtaşırı ideyalarla bildiriş alın. Bu, bütün tətbiqlərinizə aiddir.</string>
+    <string name="nsug_project_title">Bu tətbiq üçün təkliflər</string>
+    <string name="nsug_project_subtitle">Bu tətbiqə nələr əlavə edə biləcəyiniz barədə ideyalarla bildiriş alın.</string>
+    <string name="nsug_project_off_account">Təkliflər bütün tətbiqləriniz üçün söndürülüb. Onları Hesab bölməsində aktiv edin.</string>
+    <string name="nsug_save_failed">Yadda saxlamaq alınmadı. Yenidən cəhd edin.</string>
+    <string name="nsug_channel_name">Tətbiqləriniz üçün ideyalar</string>
+    <string name="nsug_channel_desc">Yaratdığınız tətbiqə nələr əlavə edə biləcəyiniz barədə ara-sıra ideyalar</string>
+    <string name="nsug_notice_title">Tətbiqiniz üçün ideyalar</string>
+    <string name="nsug_notice_body_one">Növbəti addımda nə əlavə etmək barədə bir ideya. Görmək üçün toxunun.</string>
+    <string name="nsug_notice_body_many">Növbəti addımda nə əlavə etmək barədə %1$d ideya. Görmək üçün toxunun.</string>
+    <string name="nsug_action_stop_app">Bu tətbiq üçün dayandır</string>
+    <string name="nsug_action_stop_all">Hamısını dayandır</string>
+    <string name="nsug_stopped_app">Bu tətbiq üçün dayandırıldı.</string>
+    <string name="nsug_stopped_all">Bütün tətbiqləriniz üçün dayandırıldı.</string>
 </resources>

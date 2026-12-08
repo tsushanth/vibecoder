@@ -638,4 +638,21 @@
     <string name="nxt_idea_colors">Permets-moi de choisir la couleur d\'accentuation</string>
     <string name="nxt_idea_reset">Ajoute un bouton de réinitialisation qui demande confirmation avant d\'effacer</string>
     <string name="nxt_idea_quiz_more">Ajoute plus de questions et un écran de score final</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Suggestions pour mes applis</string>
+    <string name="nsug_settings_subtitle">Recevez de temps en temps une notification avec des idées de fonctionnalités à ajouter à une appli que vous avez créée. Cela s\'applique à toutes vos applis.</string>
+    <string name="nsug_project_title">Suggestions pour cette appli</string>
+    <string name="nsug_project_subtitle">Recevez une notification avec des idées de fonctionnalités à ajouter à cette appli.</string>
+    <string name="nsug_project_off_account">Les suggestions sont désactivées pour toutes vos applis. Activez-les dans Compte.</string>
+    <string name="nsug_save_failed">Échec de l\'enregistrement. Réessayez.</string>
+    <string name="nsug_channel_name">Idées pour vos applis</string>
+    <string name="nsug_channel_desc">Des idées occasionnelles de fonctionnalités à ajouter à une appli que vous avez créée</string>
+    <string name="nsug_notice_title">Idées pour votre appli</string>
+    <string name="nsug_notice_body_one">Une idée de fonctionnalité à ajouter ensuite. Touchez pour la voir.</string>
+    <string name="nsug_notice_body_many">%1$d idées de fonctionnalités à ajouter ensuite. Touchez pour les voir.</string>
+    <string name="nsug_action_stop_app">Arrêter pour cette appli</string>
+    <string name="nsug_action_stop_all">Tout arrêter</string>
+    <string name="nsug_stopped_app">Arrêté pour cette appli.</string>
+    <string name="nsug_stopped_all">Arrêté pour toutes vos applis.</string>
 </resources>

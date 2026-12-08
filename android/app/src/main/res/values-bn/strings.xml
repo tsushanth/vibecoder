@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">আমাকে অ্যাকসেন্ট রং বেছে নিতে দাও</string>
     <string name="nxt_idea_reset">মুছে ফেলার আগে নিশ্চিতকরণ চায় এমন একটি রিসেট বোতাম যোগ করো</string>
     <string name="nxt_idea_quiz_more">আরও প্রশ্ন এবং একটি চূড়ান্ত স্কোর স্ক্রিন যোগ করো</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">আমার অ্যাপের জন্য পরামর্শ</string>
+    <string name="nsug_settings_subtitle">আপনার তৈরি করা অ্যাপে কী যোগ করা যায়, সে বিষয়ে মাঝে মাঝে আইডিয়াসহ নোটিশ পান। এটি আপনার সব অ্যাপের জন্য প্রযোজ্য।</string>
+    <string name="nsug_project_title">এই অ্যাপের জন্য পরামর্শ</string>
+    <string name="nsug_project_subtitle">এই অ্যাপে কী যোগ করা যায়, সে বিষয়ে আইডিয়াসহ নোটিশ পান।</string>
+    <string name="nsug_project_off_account">আপনার সব অ্যাপের জন্য পরামর্শ বন্ধ করা আছে। অ্যাকাউন্টে গিয়ে চালু করুন।</string>
+    <string name="nsug_save_failed">সেভ করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="nsug_channel_name">আপনার অ্যাপের জন্য আইডিয়া</string>
+    <string name="nsug_channel_desc">আপনার তৈরি করা অ্যাপে কী যোগ করা যায়, সে বিষয়ে মাঝে মাঝে আইডিয়া</string>
+    <string name="nsug_notice_title">আপনার অ্যাপের জন্য আইডিয়া</string>
+    <string name="nsug_notice_body_one">পরবর্তীতে কী যোগ করা যায়, তার একটি আইডিয়া। দেখতে ট্যাপ করুন।</string>
+    <string name="nsug_notice_body_many">পরবর্তীতে কী যোগ করা যায়, তার %1$d টি আইডিয়া। দেখতে ট্যাপ করুন।</string>
+    <string name="nsug_action_stop_app">এই অ্যাপের জন্য বন্ধ করুন</string>
+    <string name="nsug_action_stop_all">সব বন্ধ করুন</string>
+    <string name="nsug_stopped_app">এই অ্যাপের জন্য বন্ধ করা হয়েছে।</string>
+    <string name="nsug_stopped_all">আপনার সব অ্যাপের জন্য বন্ধ করা হয়েছে।</string>
 </resources>

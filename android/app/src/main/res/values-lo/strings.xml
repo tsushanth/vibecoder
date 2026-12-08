@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">ໃຫ້ຂ້ອຍເລືອກສີເນັ້ນໄດ້</string>
     <string name="nxt_idea_reset">ເພີ່ມປຸ່ມຣີເຊັດທີ່ຖາມກ່ອນລ້າງ</string>
     <string name="nxt_idea_quiz_more">ເພີ່ມຄຳຖາມອີກ ແລະ ໜ້າຈໍຄະແນນສຸດທ້າຍ</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">ຄຳແນະນຳສຳລັບແອັບຂອງຂ້ອຍ</string>
+    <string name="nsug_settings_subtitle">ຮັບການແຈ້ງເຕືອນເປັນບາງຄັ້ງພ້ອມໄອເດຍວ່າຄວນເພີ່ມຫຍັງໃສ່ແອັບທີ່ທ່ານສ້າງ. ການຕັ້ງຄ່ານີ້ໃຊ້ກັບທຸກແອັບຂອງທ່ານ.</string>
+    <string name="nsug_project_title">ຄຳແນະນຳສຳລັບແອັບນີ້</string>
+    <string name="nsug_project_subtitle">ຮັບການແຈ້ງເຕືອນພ້ອມໄອເດຍວ່າຄວນເພີ່ມຫຍັງໃສ່ແອັບນີ້.</string>
+    <string name="nsug_project_off_account">ຄຳແນະນຳຖືກປິດສຳລັບທຸກແອັບຂອງທ່ານ. ເປີດໄດ້ໃນບັນຊີ.</string>
+    <string name="nsug_save_failed">ບໍ່ສາມາດບັນທຶກໄດ້. ກະລຸນາລອງໃໝ່.</string>
+    <string name="nsug_channel_name">ໄອເດຍສຳລັບແອັບຂອງທ່ານ</string>
+    <string name="nsug_channel_desc">ໄອເດຍເປັນບາງຄັ້ງວ່າຄວນເພີ່ມຫຍັງໃສ່ແອັບທີ່ທ່ານສ້າງ</string>
+    <string name="nsug_notice_title">ໄອເດຍສຳລັບແອັບຂອງທ່ານ</string>
+    <string name="nsug_notice_body_one">ມີ 1 ໄອເດຍວ່າຄວນເພີ່ມຫຍັງຕໍ່ໄປ. ແຕະເພື່ອເບິ່ງ.</string>
+    <string name="nsug_notice_body_many">%1$d ໄອເດຍວ່າຄວນເພີ່ມຫຍັງຕໍ່ໄປ. ແຕະເພື່ອເບິ່ງ.</string>
+    <string name="nsug_action_stop_app">ຢຸດສຳລັບແອັບນີ້</string>
+    <string name="nsug_action_stop_all">ຢຸດທັງໝົດ</string>
+    <string name="nsug_stopped_app">ຢຸດສຳລັບແອັບນີ້ແລ້ວ.</string>
+    <string name="nsug_stopped_all">ຢຸດສຳລັບທຸກແອັບຂອງທ່ານແລ້ວ.</string>
 </resources>

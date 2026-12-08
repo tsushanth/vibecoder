@@ -636,4 +636,21 @@
     <string name="nxt_idea_colors">Дай мне выбирать акцентный цвет</string>
     <string name="nxt_idea_reset">Добавь кнопку сброса, которая спрашивает подтверждение перед очисткой</string>
     <string name="nxt_idea_quiz_more">Добавь больше вопросов и экран с итоговым результатом</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Подсказки для моих приложений</string>
+    <string name="nsug_settings_subtitle">Время от времени получайте уведомления с идеями, что добавить в созданное вами приложение. Это относится ко всем вашим приложениям.</string>
+    <string name="nsug_project_title">Подсказки для этого приложения</string>
+    <string name="nsug_project_subtitle">Получайте уведомления с идеями, что добавить в это приложение.</string>
+    <string name="nsug_project_off_account">Подсказки отключены для всех ваших приложений. Включите их в разделе «Аккаунт».</string>
+    <string name="nsug_save_failed">Не удалось сохранить. Повторите попытку.</string>
+    <string name="nsug_channel_name">Идеи для ваших приложений</string>
+    <string name="nsug_channel_desc">Периодические идеи о том, что добавить в созданное вами приложение</string>
+    <string name="nsug_notice_title">Идеи для вашего приложения</string>
+    <string name="nsug_notice_body_one">Одна идея, что добавить дальше. Нажмите, чтобы посмотреть.</string>
+    <string name="nsug_notice_body_many">Идей, что добавить дальше: %1$d. Нажмите, чтобы посмотреть.</string>
+    <string name="nsug_action_stop_app">Отключить для этого приложения</string>
+    <string name="nsug_action_stop_all">Отключить все</string>
+    <string name="nsug_stopped_app">Отключено для этого приложения.</string>
+    <string name="nsug_stopped_all">Отключено для всех ваших приложений.</string>
 </resources>

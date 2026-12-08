@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">მომეცი აქცენტის ფერის არჩევის საშუალება</string>
     <string name="nxt_idea_reset">დაამატე გასუფთავების ღილაკი, რომელიც გასუფთავებამდე მკითხავს</string>
     <string name="nxt_idea_quiz_more">დაამატე მეტი კითხვა და საბოლოო ანგარიშის ეკრანი</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">შეთავაზებები ჩემი აპებისთვის</string>
+    <string name="nsug_settings_subtitle">დროდადრო მიიღეთ შეტყობინება იდეებით, რა დაამატოთ თქვენ მიერ შექმნილ აპს. ეს ეხება თქვენს ყველა აპს.</string>
+    <string name="nsug_project_title">შეთავაზებები ამ აპისთვის</string>
+    <string name="nsug_project_subtitle">მიიღეთ შეტყობინება იდეებით, რა დაამატოთ ამ აპს.</string>
+    <string name="nsug_project_off_account">შეთავაზებები გამორთულია თქვენი ყველა აპისთვის. ჩართეთ ისინი ანგარიშში.</string>
+    <string name="nsug_save_failed">შენახვა ვერ მოხერხდა. სცადეთ ხელახლა.</string>
+    <string name="nsug_channel_name">იდეები თქვენი აპებისთვის</string>
+    <string name="nsug_channel_desc">დროდადრო იდეები იმის შესახებ, რა დაამატოთ თქვენ მიერ შექმნილ აპს</string>
+    <string name="nsug_notice_title">იდეები თქვენი აპისთვის</string>
+    <string name="nsug_notice_body_one">ერთი იდეა იმის შესახებ, რა დაამატოთ შემდეგ. შეეხეთ სანახავად.</string>
+    <string name="nsug_notice_body_many">%1$d იდეა იმის შესახებ, რა დაამატოთ შემდეგ. შეეხეთ სანახავად.</string>
+    <string name="nsug_action_stop_app">ამ აპისთვის შეწყვეტა</string>
+    <string name="nsug_action_stop_all">ყველასთვის შეწყვეტა</string>
+    <string name="nsug_stopped_app">ამ აპისთვის შეწყდა.</string>
+    <string name="nsug_stopped_all">თქვენი ყველა აპისთვის შეწყდა.</string>
 </resources>

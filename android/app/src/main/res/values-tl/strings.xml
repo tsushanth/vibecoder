@@ -636,4 +636,21 @@
     <string name="nxt_idea_colors">Payagan akong pumili ng accent color</string>
     <string name="nxt_idea_reset">Magdagdag ng reset button na magtatanong muna bago mag-clear</string>
     <string name="nxt_idea_quiz_more">Magdagdag ng mas maraming tanong at screen ng huling score</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Mga mungkahi para sa mga app ko</string>
+    <string name="nsug_settings_subtitle">Makatanggap paminsan-minsan ng abiso na may mga ideya kung ano ang idaragdag sa app na ginawa mo. Naaangkop ito sa lahat ng iyong app.</string>
+    <string name="nsug_project_title">Mga mungkahi para sa app na ito</string>
+    <string name="nsug_project_subtitle">Makatanggap ng abiso na may mga ideya kung ano ang idaragdag sa app na ito.</string>
+    <string name="nsug_project_off_account">Naka-off ang mga mungkahi para sa lahat ng iyong app. I-on ang mga ito sa Account.</string>
+    <string name="nsug_save_failed">Hindi na-save. Subukan ulit.</string>
+    <string name="nsug_channel_name">Mga ideya para sa iyong mga app</string>
+    <string name="nsug_channel_desc">Paminsan-minsang mga ideya kung ano ang idaragdag sa app na ginawa mo</string>
+    <string name="nsug_notice_title">Mga ideya para sa iyong app</string>
+    <string name="nsug_notice_body_one">May isang ideya kung ano ang idaragdag sa susunod. I-tap para makita.</string>
+    <string name="nsug_notice_body_many">%1$d ideya kung ano ang idaragdag sa susunod. I-tap para makita.</string>
+    <string name="nsug_action_stop_app">Ihinto para sa app na ito</string>
+    <string name="nsug_action_stop_all">Ihinto lahat</string>
+    <string name="nsug_stopped_app">Inihinto para sa app na ito.</string>
+    <string name="nsug_stopped_all">Inihinto para sa lahat ng iyong app.</string>
 </resources>

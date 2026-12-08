@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Leisk man pasirinkti akcento spalvą</string>
     <string name="nxt_idea_reset">Pridėk atstatymo mygtuką, kuris paklausia prieš išvalydamas</string>
     <string name="nxt_idea_quiz_more">Pridėk daugiau klausimų ir galutinio rezultato ekraną</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Pasiūlymai mano programėlėms</string>
+    <string name="nsug_settings_subtitle">Retkarčiais gaukite pranešimą su idėjomis, ką pridėti prie jūsų sukurtos programėlės. Tai taikoma visoms jūsų programėlėms.</string>
+    <string name="nsug_project_title">Pasiūlymai šiai programėlei</string>
+    <string name="nsug_project_subtitle">Gaukite pranešimą su idėjomis, ką pridėti prie šios programėlės.</string>
+    <string name="nsug_project_off_account">Pasiūlymai išjungti visoms jūsų programėlėms. Įjunkite juos skiltyje Paskyra.</string>
+    <string name="nsug_save_failed">Nepavyko išsaugoti. Bandykite dar kartą.</string>
+    <string name="nsug_channel_name">Idėjos jūsų programėlėms</string>
+    <string name="nsug_channel_desc">Retkarčiais pateikiamos idėjos, ką pridėti prie jūsų sukurtos programėlės</string>
+    <string name="nsug_notice_title">Idėjos jūsų programėlei</string>
+    <string name="nsug_notice_body_one">Viena idėja, ką pridėti toliau. Palieskite, kad pamatytumėte.</string>
+    <string name="nsug_notice_body_many">Idėjų, ką pridėti toliau: %1$d. Palieskite, kad pamatytumėte.</string>
+    <string name="nsug_action_stop_app">Stabdyti šiai programėlei</string>
+    <string name="nsug_action_stop_all">Stabdyti visiems</string>
+    <string name="nsug_stopped_app">Sustabdyta šiai programėlei.</string>
+    <string name="nsug_stopped_all">Sustabdyta visoms jūsų programėlėms.</string>
 </resources>

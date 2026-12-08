@@ -636,4 +636,21 @@
     <string name="nxt_idea_colors">アクセントカラーを選べるようにして</string>
     <string name="nxt_idea_reset">消去する前に確認するリセットボタンを追加して</string>
     <string name="nxt_idea_quiz_more">問題を増やして、最終スコア画面を追加して</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">アプリへの提案</string>
+    <string name="nsug_settings_subtitle">作成したアプリに追加するアイデアを、ときどき通知でお届けします。この設定はすべてのアプリに適用されます。</string>
+    <string name="nsug_project_title">このアプリへの提案</string>
+    <string name="nsug_project_subtitle">このアプリに追加するアイデアを通知で受け取ります。</string>
+    <string name="nsug_project_off_account">すべてのアプリで提案がオフになっています。アカウントでオンにしてください。</string>
+    <string name="nsug_save_failed">保存できませんでした。もう一度お試しください。</string>
+    <string name="nsug_channel_name">アプリのアイデア</string>
+    <string name="nsug_channel_desc">作成したアプリに追加するアイデアをときどきお知らせします</string>
+    <string name="nsug_notice_title">アプリのアイデア</string>
+    <string name="nsug_notice_body_one">次に追加するアイデアが1件あります。タップして確認してください。</string>
+    <string name="nsug_notice_body_many">次に追加するアイデアが%1$d件あります。タップして確認してください。</string>
+    <string name="nsug_action_stop_app">このアプリは停止</string>
+    <string name="nsug_action_stop_all">すべて停止</string>
+    <string name="nsug_stopped_app">このアプリの提案を停止しました。</string>
+    <string name="nsug_stopped_all">すべてのアプリの提案を停止しました。</string>
 </resources>
