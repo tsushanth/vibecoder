@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">זה גדול מדי להצגה כאן.</string>
     <string name="app_data_error_network">החיבור נכשל. בדוק את החיבור לאינטרנט ונסה שוב.</string>
     <string name="app_data_error_other">משהו השתבש. נסה שוב.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">מה הלאה?</string>
+    <string name="nxt_idea_dark_mode">הוסף מצב כהה עם מתג שזוכר את הבחירה שלי</string>
+    <string name="nxt_idea_save_here">שמור את הרשומות שלי במכשיר הזה כדי שיהיו כאן גם בפעם הבאה</string>
+    <string name="nxt_idea_export_csv">אפשר לי לייצא את הרשומות שלי לקובץ CSV</string>
+    <string name="nxt_idea_chart">הוסף תרשים של הרשומות שלי לאורך זמן</string>
+    <string name="nxt_idea_search">הוסף לרשימה תיבת חיפוש ומסננים</string>
+    <string name="nxt_idea_edit_delete">אפשר לי לערוך ולמחוק רשומות</string>
+    <string name="nxt_idea_categories">אפשר לי למיין רשומות לקטגוריות</string>
+    <string name="nxt_idea_stats">הצג סכומים, ממוצעים ורצפים</string>
+    <string name="nxt_idea_goal">אפשר לי להגדיר יעד והצג את ההתקדמות שלי</string>
+    <string name="nxt_idea_sound">הוסף אפקטי קול עם כפתור השתקה</string>
+    <string name="nxt_idea_best_score">שמור את התוצאה הטובה ביותר שלי במכשיר הזה</string>
+    <string name="nxt_idea_levels">הוסף רמות קל, בינוני וקשה</string>
+    <string name="nxt_idea_touch_controls">הוסף בקרי מגע על המסך</string>
+    <string name="nxt_idea_pause">הוסף כפתור השהיה</string>
+    <string name="nxt_idea_share">הוסף כפתור לשיתוף התוצאה שלי</string>
+    <string name="nxt_idea_mobile">התאם את הפריסה טוב יותר למסכי טלפון קטנים</string>
+    <string name="nxt_idea_animations">הוסף אנימציות חלקות</string>
+    <string name="nxt_idea_print">הוסף כפתור הדפסה עם פריסה נקייה</string>
+    <string name="nxt_idea_undo">הוסף כפתור ביטול פעולה</string>
+    <string name="nxt_idea_settings">אפשר לי לשנות את ההגדרות, כמו זמנים וצבעים</string>
+    <string name="nxt_idea_contact">הוסף כפתור שפותח את אפליקציית האימייל שלי כדי ליצור איתי קשר</string>
+    <string name="nxt_idea_faq">הוסף אזור של שאלות ותשובות</string>
+    <string name="nxt_idea_colors">אפשר לי לבחור את צבע ההדגשה</string>
+    <string name="nxt_idea_reset">הוסף כפתור איפוס ששואל לפני המחיקה</string>
+    <string name="nxt_idea_quiz_more">הוסף עוד שאלות ומסך ציון סופי</string>
 </resources>

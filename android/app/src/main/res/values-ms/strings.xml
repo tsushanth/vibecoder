@@ -608,4 +608,32 @@
     <string name="app_data_error_too_large">Ini terlalu besar untuk dipaparkan di sini.</string>
     <string name="app_data_error_network">Sambungan gagal. Semak internet anda dan cuba lagi.</string>
     <string name="app_data_error_other">Sesuatu telah berlaku. Cuba lagi.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Apa seterusnya?</string>
+    <string name="nxt_idea_dark_mode">Tambah mod gelap dengan suis yang mengingati pilihan saya</string>
+    <string name="nxt_idea_save_here">Simpan entri saya pada peranti ini supaya masih ada pada kali seterusnya</string>
+    <string name="nxt_idea_export_csv">Benarkan saya mengeksport entri saya ke fail CSV</string>
+    <string name="nxt_idea_chart">Tambah carta entri saya dari semasa ke semasa</string>
+    <string name="nxt_idea_search">Tambah kotak carian dan penapis pada senarai</string>
+    <string name="nxt_idea_edit_delete">Benarkan saya mengedit dan memadam entri</string>
+    <string name="nxt_idea_categories">Benarkan saya mengisih entri ke dalam kategori</string>
+    <string name="nxt_idea_stats">Tunjukkan jumlah, purata dan rentetan berturut-turut</string>
+    <string name="nxt_idea_goal">Benarkan saya menetapkan matlamat dan tunjukkan kemajuan saya</string>
+    <string name="nxt_idea_sound">Tambah kesan bunyi dengan butang senyap</string>
+    <string name="nxt_idea_best_score">Simpan skor terbaik saya pada peranti ini</string>
+    <string name="nxt_idea_levels">Tambah tahap mudah, sederhana dan sukar</string>
+    <string name="nxt_idea_touch_controls">Tambah kawalan sentuh pada skrin</string>
+    <string name="nxt_idea_pause">Tambah butang jeda</string>
+    <string name="nxt_idea_share">Tambah butang untuk berkongsi keputusan saya</string>
+    <string name="nxt_idea_mobile">Jadikan susun atur lebih sesuai dengan skrin telefon yang kecil</string>
+    <string name="nxt_idea_animations">Tambah animasi yang lancar</string>
+    <string name="nxt_idea_print">Tambah butang cetak dengan susun atur yang kemas</string>
+    <string name="nxt_idea_undo">Tambah butang buat asal</string>
+    <string name="nxt_idea_settings">Benarkan saya menukar tetapan, seperti masa dan warna</string>
+    <string name="nxt_idea_contact">Tambah butang yang membuka aplikasi e-mel saya untuk menghubungi saya</string>
+    <string name="nxt_idea_faq">Tambah bahagian soalan dan jawapan</string>
+    <string name="nxt_idea_colors">Benarkan saya memilih warna aksen</string>
+    <string name="nxt_idea_reset">Tambah butang tetap semula yang bertanya sebelum memadam</string>
+    <string name="nxt_idea_quiz_more">Tambah lebih banyak soalan dan skrin skor akhir</string>
 </resources>

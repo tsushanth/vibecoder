@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">یہ یہاں دکھانے کے لیے بہت بڑا ہے۔</string>
     <string name="app_data_error_network">کنکشن ناکام ہو گیا۔ اپنا انٹرنیٹ چیک کریں اور دوبارہ کوشش کریں۔</string>
     <string name="app_data_error_other">کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">آگے کیا؟</string>
+    <string name="nxt_idea_dark_mode">ڈارک موڈ شامل کریں جس میں ایسا سوئچ ہو جو میری پسند یاد رکھے</string>
+    <string name="nxt_idea_save_here">میری اندراجات اس ڈیوائس پر محفوظ کریں تاکہ اگلی بار بھی موجود رہیں</string>
+    <string name="nxt_idea_export_csv">مجھے اپنی اندراجات CSV فائل میں ایکسپورٹ کرنے دیں</string>
+    <string name="nxt_idea_chart">وقت کے ساتھ میری اندراجات کا چارٹ شامل کریں</string>
+    <string name="nxt_idea_search">فہرست میں سرچ باکس اور فلٹرز شامل کریں</string>
+    <string name="nxt_idea_edit_delete">مجھے اندراجات میں ترمیم کرنے اور انہیں حذف کرنے دیں</string>
+    <string name="nxt_idea_categories">مجھے اندراجات کو زمروں میں ترتیب دینے دیں</string>
+    <string name="nxt_idea_stats">کل، اوسط اور مسلسل سلسلے دکھائیں</string>
+    <string name="nxt_idea_goal">مجھے ہدف مقرر کرنے دیں اور میری پیش رفت دکھائیں</string>
+    <string name="nxt_idea_sound">میوٹ بٹن کے ساتھ ساؤنڈ ایفیکٹس شامل کریں</string>
+    <string name="nxt_idea_best_score">میرا بہترین اسکور اس ڈیوائس پر محفوظ رکھیں</string>
+    <string name="nxt_idea_levels">آسان، درمیانے اور مشکل لیولز شامل کریں</string>
+    <string name="nxt_idea_touch_controls">اسکرین پر ٹچ کنٹرولز شامل کریں</string>
+    <string name="nxt_idea_pause">توقف کا بٹن شامل کریں</string>
+    <string name="nxt_idea_share">میرا نتیجہ شیئر کرنے کا بٹن شامل کریں</string>
+    <string name="nxt_idea_mobile">لے آؤٹ کو چھوٹی فون اسکرینوں پر بہتر طور پر فٹ کریں</string>
+    <string name="nxt_idea_animations">ہموار اینیمیشنز شامل کریں</string>
+    <string name="nxt_idea_print">صاف لے آؤٹ کے ساتھ پرنٹ بٹن شامل کریں</string>
+    <string name="nxt_idea_undo">کالعدم کرنے کا بٹن شامل کریں</string>
+    <string name="nxt_idea_settings">مجھے سیٹنگز تبدیل کرنے دیں، جیسے اوقات اور رنگ</string>
+    <string name="nxt_idea_contact">ایسا بٹن شامل کریں جو مجھ سے رابطہ کرنے کے لیے میری ای میل ایپ کھولے</string>
+    <string name="nxt_idea_faq">سوالات اور جوابات کا سیکشن شامل کریں</string>
+    <string name="nxt_idea_colors">مجھے نمایاں رنگ منتخب کرنے دیں</string>
+    <string name="nxt_idea_reset">ری سیٹ بٹن شامل کریں جو صاف کرنے سے پہلے پوچھے</string>
+    <string name="nxt_idea_quiz_more">مزید سوالات اور حتمی اسکور اسکرین شامل کریں</string>
 </resources>

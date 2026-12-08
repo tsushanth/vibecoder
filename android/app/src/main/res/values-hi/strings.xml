@@ -610,4 +610,32 @@
     <string name="app_data_error_too_large">यह यहाँ दिखाने के लिए बहुत बड़ा है।</string>
     <string name="app_data_error_network">कनेक्शन विफल रहा। अपना इंटरनेट जाँचें और फिर कोशिश करें।</string>
     <string name="app_data_error_other">कुछ गड़बड़ हो गई। फिर कोशिश करें।</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">आगे क्या?</string>
+    <string name="nxt_idea_dark_mode">डार्क मोड जोड़ें, जिसमें ऐसा स्विच हो जो मेरी पसंद याद रखे</string>
+    <string name="nxt_idea_save_here">मेरी एंट्री इस डिवाइस पर सेव करें, ताकि अगली बार भी यहीं मिलें</string>
+    <string name="nxt_idea_export_csv">मुझे अपनी एंट्री CSV फ़ाइल में एक्सपोर्ट करने दें</string>
+    <string name="nxt_idea_chart">समय के साथ मेरी एंट्री का चार्ट जोड़ें</string>
+    <string name="nxt_idea_search">सूची में सर्च बॉक्स और फ़िल्टर जोड़ें</string>
+    <string name="nxt_idea_edit_delete">मुझे एंट्री बदलने और हटाने दें</string>
+    <string name="nxt_idea_categories">मुझे एंट्री को श्रेणियों में बाँटने दें</string>
+    <string name="nxt_idea_stats">कुल, औसत और लगातार सिलसिले दिखाएँ</string>
+    <string name="nxt_idea_goal">मुझे लक्ष्य तय करने दें और मेरी प्रगति दिखाएँ</string>
+    <string name="nxt_idea_sound">म्यूट बटन के साथ साउंड इफ़ेक्ट जोड़ें</string>
+    <string name="nxt_idea_best_score">मेरा सर्वश्रेष्ठ स्कोर इस डिवाइस पर रखें</string>
+    <string name="nxt_idea_levels">आसान, मध्यम और कठिन लेवल जोड़ें</string>
+    <string name="nxt_idea_touch_controls">स्क्रीन पर टच कंट्रोल जोड़ें</string>
+    <string name="nxt_idea_pause">पॉज़ बटन जोड़ें</string>
+    <string name="nxt_idea_share">मेरा नतीजा शेयर करने के लिए एक बटन जोड़ें</string>
+    <string name="nxt_idea_mobile">लेआउट को छोटी फ़ोन स्क्रीन पर बेहतर ढंग से फ़िट करें</string>
+    <string name="nxt_idea_animations">smooth एनिमेशन जोड़ें</string>
+    <string name="nxt_idea_print">साफ़ लेआउट वाला प्रिंट बटन जोड़ें</string>
+    <string name="nxt_idea_undo">अनडू बटन जोड़ें</string>
+    <string name="nxt_idea_settings">मुझे सेटिंग बदलने दें, जैसे समय और रंग</string>
+    <string name="nxt_idea_contact">ऐसा बटन जोड़ें जो मुझसे संपर्क करने के लिए मेरा ईमेल ऐप खोले</string>
+    <string name="nxt_idea_faq">सवाल और जवाब वाला सेक्शन जोड़ें</string>
+    <string name="nxt_idea_colors">मुझे एक्सेंट रंग चुनने दें</string>
+    <string name="nxt_idea_reset">रीसेट बटन जोड़ें, जो साफ़ करने से पहले पूछे</string>
+    <string name="nxt_idea_quiz_more">और सवाल और अंतिम स्कोर स्क्रीन जोड़ें</string>
 </resources>

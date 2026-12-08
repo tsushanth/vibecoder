@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">See on siin kuvamiseks liiga suur.</string>
     <string name="app_data_error_network">Ühendus ebaõnnestus. Kontrollige internetti ja proovige uuesti.</string>
     <string name="app_data_error_other">Midagi läks valesti. Proovige uuesti.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Mis edasi?</string>
+    <string name="nxt_idea_dark_mode">Lisa tume režiim lülitiga, mis jätab minu valiku meelde</string>
+    <string name="nxt_idea_save_here">Salvesta minu kirjed sellesse seadmesse, et need oleksid järgmisel korral alles</string>
+    <string name="nxt_idea_export_csv">Lase mul oma kirjed CSV-faili eksportida</string>
+    <string name="nxt_idea_chart">Lisa diagramm minu kirjetest aja jooksul</string>
+    <string name="nxt_idea_search">Lisa loendisse otsingukast ja filtrid</string>
+    <string name="nxt_idea_edit_delete">Lase mul kirjeid muuta ja kustutada</string>
+    <string name="nxt_idea_categories">Lase mul kirjeid kategooriatesse sorteerida</string>
+    <string name="nxt_idea_stats">Näita kogusummasid, keskmisi ja katkematuid seeriaid</string>
+    <string name="nxt_idea_goal">Lase mul seada eesmärk ja näita minu edenemist</string>
+    <string name="nxt_idea_sound">Lisa heliefektid vaigistusnupuga</string>
+    <string name="nxt_idea_best_score">Hoia minu parimat tulemust selles seadmes</string>
+    <string name="nxt_idea_levels">Lisa lihtne, keskmine ja raske tase</string>
+    <string name="nxt_idea_touch_controls">Lisa ekraanile puutejuhtnupud</string>
+    <string name="nxt_idea_pause">Lisa pausinupp</string>
+    <string name="nxt_idea_share">Lisa nupp minu tulemuse jagamiseks</string>
+    <string name="nxt_idea_mobile">Tee paigutus väikestele telefoniekraanidele sobivamaks</string>
+    <string name="nxt_idea_animations">Lisa sujuvad animatsioonid</string>
+    <string name="nxt_idea_print">Lisa printimisnupp selge paigutusega</string>
+    <string name="nxt_idea_undo">Lisa tagasivõtmisnupp</string>
+    <string name="nxt_idea_settings">Lase mul muuta seadeid, näiteks aegu ja värve</string>
+    <string name="nxt_idea_contact">Lisa nupp, mis avab minu meilirakenduse minuga ühenduse võtmiseks</string>
+    <string name="nxt_idea_faq">Lisa küsimuste ja vastuste jaotis</string>
+    <string name="nxt_idea_colors">Lase mul valida rõhuvärv</string>
+    <string name="nxt_idea_reset">Lisa lähtestusnupp, mis küsib enne tühjendamist kinnitust</string>
+    <string name="nxt_idea_quiz_more">Lisa rohkem küsimusi ja lõpptulemuse ekraan</string>
 </resources>

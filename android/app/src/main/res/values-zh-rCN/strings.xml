@@ -608,4 +608,32 @@
     <string name="app_data_error_too_large">内容过大,无法在此显示。</string>
     <string name="app_data_error_network">连接失败。请检查网络后重试。</string>
     <string name="app_data_error_other">出错了。请重试。</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">接下来做什么?</string>
+    <string name="nxt_idea_dark_mode">添加深色模式,并用开关记住我的选择</string>
+    <string name="nxt_idea_save_here">把我的记录保存在此设备上,下次打开时仍然可以看到</string>
+    <string name="nxt_idea_export_csv">让我可以将记录导出为 CSV 文件</string>
+    <string name="nxt_idea_chart">添加记录随时间变化的图表</string>
+    <string name="nxt_idea_search">为列表添加搜索框和筛选功能</string>
+    <string name="nxt_idea_edit_delete">让我可以编辑和删除记录</string>
+    <string name="nxt_idea_categories">让我可以把记录分到不同类别</string>
+    <string name="nxt_idea_stats">显示总数、平均值和连续记录天数</string>
+    <string name="nxt_idea_goal">让我设定目标并显示我的进度</string>
+    <string name="nxt_idea_sound">添加音效,并提供静音按钮</string>
+    <string name="nxt_idea_best_score">在此设备上保存我的最高分</string>
+    <string name="nxt_idea_levels">添加简单、中等和困难三个难度</string>
+    <string name="nxt_idea_touch_controls">添加屏幕触控按键</string>
+    <string name="nxt_idea_pause">添加暂停按钮</string>
+    <string name="nxt_idea_share">添加分享我的成绩的按钮</string>
+    <string name="nxt_idea_mobile">让布局更适合小屏幕手机</string>
+    <string name="nxt_idea_animations">添加流畅的动画效果</string>
+    <string name="nxt_idea_print">添加打印按钮,并使用整洁的版面</string>
+    <string name="nxt_idea_undo">添加撤销按钮</string>
+    <string name="nxt_idea_settings">让我可以更改设置,例如时间和颜色</string>
+    <string name="nxt_idea_contact">添加一个按钮,点击后打开我的邮件应用来联系我</string>
+    <string name="nxt_idea_faq">添加问答板块</string>
+    <string name="nxt_idea_colors">让我可以选择强调色</string>
+    <string name="nxt_idea_reset">添加重置按钮,清除前先询问我</string>
+    <string name="nxt_idea_quiz_more">添加更多题目和最终得分页面</string>
 </resources>

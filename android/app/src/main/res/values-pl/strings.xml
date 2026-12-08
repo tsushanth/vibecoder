@@ -608,4 +608,32 @@
     <string name="app_data_error_too_large">To jest zbyt duże, aby wyświetlić tutaj.</string>
     <string name="app_data_error_network">Połączenie nie powiodło się. Sprawdź internet i spróbuj ponownie.</string>
     <string name="app_data_error_other">Coś poszło nie tak. Spróbuj ponownie.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Co dalej?</string>
+    <string name="nxt_idea_dark_mode">Dodaj tryb ciemny z przełącznikiem, który zapamięta mój wybór</string>
+    <string name="nxt_idea_save_here">Zapisz moje wpisy na tym urządzeniu, żeby były tu także następnym razem</string>
+    <string name="nxt_idea_export_csv">Pozwól mi wyeksportować moje wpisy do pliku CSV</string>
+    <string name="nxt_idea_chart">Dodaj wykres moich wpisów w czasie</string>
+    <string name="nxt_idea_search">Dodaj do listy pole wyszukiwania i filtry</string>
+    <string name="nxt_idea_edit_delete">Pozwól mi edytować i usuwać wpisy</string>
+    <string name="nxt_idea_categories">Pozwól mi sortować wpisy według kategorii</string>
+    <string name="nxt_idea_stats">Pokaż sumy, średnie i serie</string>
+    <string name="nxt_idea_goal">Pozwól mi ustawić cel i pokaż mój postęp</string>
+    <string name="nxt_idea_sound">Dodaj efekty dźwiękowe z przyciskiem wyciszania</string>
+    <string name="nxt_idea_best_score">Zapamiętaj mój najlepszy wynik na tym urządzeniu</string>
+    <string name="nxt_idea_levels">Dodaj łatwy, średni i trudny poziom</string>
+    <string name="nxt_idea_touch_controls">Dodaj sterowanie dotykowe na ekranie</string>
+    <string name="nxt_idea_pause">Dodaj przycisk pauzy</string>
+    <string name="nxt_idea_share">Dodaj przycisk udostępniania mojego wyniku</string>
+    <string name="nxt_idea_mobile">Lepiej dopasuj układ do małych ekranów telefonów</string>
+    <string name="nxt_idea_animations">Dodaj płynne animacje</string>
+    <string name="nxt_idea_print">Dodaj przycisk drukowania z czytelnym układem</string>
+    <string name="nxt_idea_undo">Dodaj przycisk cofania</string>
+    <string name="nxt_idea_settings">Pozwól mi zmieniać ustawienia, takie jak czasy i kolory</string>
+    <string name="nxt_idea_contact">Dodaj przycisk, który otworzy moją aplikację poczty, aby się ze mną skontaktować</string>
+    <string name="nxt_idea_faq">Dodaj sekcję z pytaniami i odpowiedziami</string>
+    <string name="nxt_idea_colors">Pozwól mi wybrać kolor wyróżniający</string>
+    <string name="nxt_idea_reset">Dodaj przycisk resetowania, który zapyta przed wyczyszczeniem</string>
+    <string name="nxt_idea_quiz_more">Dodaj więcej pytań i ekran z wynikiem końcowym</string>
 </resources>

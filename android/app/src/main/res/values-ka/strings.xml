@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">ეს ძალიან დიდია აქ საჩვენებლად.</string>
     <string name="app_data_error_network">კავშირი ვერ დამყარდა. შეამოწმეთ ინტერნეტი და სცადეთ ხელახლა.</string>
     <string name="app_data_error_other">რაღაც არასწორად წავიდა. სცადეთ ხელახლა.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">რა შემდეგ?</string>
+    <string name="nxt_idea_dark_mode">დაამატე მუქი რეჟიმი გადამრთველით, რომელიც დაიმახსოვრებს ჩემს არჩევანს</string>
+    <string name="nxt_idea_save_here">შეინახე ჩემი ჩანაწერები ამ მოწყობილობაზე, რომ შემდეგ ჯერზეც აქ იყოს</string>
+    <string name="nxt_idea_export_csv">მომეცი ჩემი ჩანაწერების CSV ფაილში ექსპორტის საშუალება</string>
+    <string name="nxt_idea_chart">დაამატე ჩემი ჩანაწერების დიაგრამა დროის მიხედვით</string>
+    <string name="nxt_idea_search">დაამატე სიას საძიებო ველი და ფილტრები</string>
+    <string name="nxt_idea_edit_delete">მომეცი ჩანაწერების რედაქტირებისა და წაშლის საშუალება</string>
+    <string name="nxt_idea_categories">მომეცი ჩანაწერების კატეგორიებად დალაგების საშუალება</string>
+    <string name="nxt_idea_stats">აჩვენე ჯამები, საშუალო მაჩვენებლები და უწყვეტი სერიები</string>
+    <string name="nxt_idea_goal">მომეცი მიზნის დასახვის საშუალება და აჩვენე ჩემი პროგრესი</string>
+    <string name="nxt_idea_sound">დაამატე ხმოვანი ეფექტები დადუმების ღილაკით</string>
+    <string name="nxt_idea_best_score">შეინახე ჩემი საუკეთესო ანგარიში ამ მოწყობილობაზე</string>
+    <string name="nxt_idea_levels">დაამატე მარტივი, საშუალო და რთული დონეები</string>
+    <string name="nxt_idea_touch_controls">დაამატე ეკრანზე სენსორული მართვის ღილაკები</string>
+    <string name="nxt_idea_pause">დაამატე პაუზის ღილაკი</string>
+    <string name="nxt_idea_share">დაამატე ჩემი შედეგის გაზიარების ღილაკი</string>
+    <string name="nxt_idea_mobile">მოარგე განლაგება პატარა ტელეფონის ეკრანებს უკეთ</string>
+    <string name="nxt_idea_animations">დაამატე გლუვი ანიმაციები</string>
+    <string name="nxt_idea_print">დაამატე დაბეჭდვის ღილაკი სუფთა განლაგებით</string>
+    <string name="nxt_idea_undo">დაამატე გაუქმების ღილაკი</string>
+    <string name="nxt_idea_settings">მომეცი პარამეტრების შეცვლის საშუალება, როგორიცაა დრო და ფერები</string>
+    <string name="nxt_idea_contact">დაამატე ღილაკი, რომელიც გახსნის ჩემს ელფოსტის აპს ჩემთან დასაკავშირებლად</string>
+    <string name="nxt_idea_faq">დაამატე კითხვებისა და პასუხების განყოფილება</string>
+    <string name="nxt_idea_colors">მომეცი აქცენტის ფერის არჩევის საშუალება</string>
+    <string name="nxt_idea_reset">დაამატე გასუფთავების ღილაკი, რომელიც გასუფთავებამდე მკითხავს</string>
+    <string name="nxt_idea_quiz_more">დაამატე მეტი კითხვა და საბოლოო ანგარიშის ეკრანი</string>
 </resources>

@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">Isto é demasiado grande para mostralo aquí.</string>
     <string name="app_data_error_network">Fallou a conexión. Comproba a túa conexión a internet e téntao de novo.</string>
     <string name="app_data_error_other">Algo saíu mal. Téntao de novo.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">E agora que?</string>
+    <string name="nxt_idea_dark_mode">Engade un modo escuro cun interruptor que lembre a miña escolla</string>
+    <string name="nxt_idea_save_here">Garda as miñas entradas neste dispositivo para que sigan aquí a próxima vez</string>
+    <string name="nxt_idea_export_csv">Permíteme exportar as miñas entradas a un ficheiro CSV</string>
+    <string name="nxt_idea_chart">Engade un gráfico das miñas entradas ao longo do tempo</string>
+    <string name="nxt_idea_search">Engade un cadro de busca e filtros á lista</string>
+    <string name="nxt_idea_edit_delete">Permíteme editar e eliminar entradas</string>
+    <string name="nxt_idea_categories">Permíteme ordenar as entradas por categorías</string>
+    <string name="nxt_idea_stats">Mostra totais, medias e rachas</string>
+    <string name="nxt_idea_goal">Permíteme fixar unha meta e mostra o meu progreso</string>
+    <string name="nxt_idea_sound">Engade efectos de son cun botón para silenciar</string>
+    <string name="nxt_idea_best_score">Garda a miña mellor puntuación neste dispositivo</string>
+    <string name="nxt_idea_levels">Engade niveis fácil, medio e difícil</string>
+    <string name="nxt_idea_touch_controls">Engade controis táctiles en pantalla</string>
+    <string name="nxt_idea_pause">Engade un botón de pausa</string>
+    <string name="nxt_idea_share">Engade un botón para compartir o meu resultado</string>
+    <string name="nxt_idea_mobile">Fai que o deseño se adapte mellor ás pantallas pequenas de móbil</string>
+    <string name="nxt_idea_animations">Engade animacións suaves</string>
+    <string name="nxt_idea_print">Engade un botón de imprimir cun deseño limpo</string>
+    <string name="nxt_idea_undo">Engade un botón para desfacer</string>
+    <string name="nxt_idea_settings">Permíteme cambiar os axustes, como as horas e as cores</string>
+    <string name="nxt_idea_contact">Engade un botón que abra a miña aplicación de correo para contactar comigo</string>
+    <string name="nxt_idea_faq">Engade unha sección de preguntas e respostas</string>
+    <string name="nxt_idea_colors">Permíteme escoller a cor de destaque</string>
+    <string name="nxt_idea_reset">Engade un botón de restablecer que pregunte antes de borrar</string>
+    <string name="nxt_idea_quiz_more">Engade máis preguntas e unha pantalla de puntuación final</string>
 </resources>

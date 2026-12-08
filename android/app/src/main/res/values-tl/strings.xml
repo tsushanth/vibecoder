@@ -608,4 +608,32 @@
     <string name="app_data_error_too_large">Masyadong malaki ito para ipakita rito.</string>
     <string name="app_data_error_network">Nabigo ang koneksyon. Tingnan ang internet mo at subukan ulit.</string>
     <string name="app_data_error_other">May nangyaring mali. Subukan ulit.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Ano\'ng susunod?</string>
+    <string name="nxt_idea_dark_mode">Magdagdag ng dark mode na may switch na naaalala ang pinili ko</string>
+    <string name="nxt_idea_save_here">I-save ang mga entry ko sa device na ito para nandito pa rin ang mga ito sa susunod</string>
+    <string name="nxt_idea_export_csv">Payagan akong i-export ang mga entry ko sa CSV file</string>
+    <string name="nxt_idea_chart">Magdagdag ng chart ng mga entry ko sa paglipas ng panahon</string>
+    <string name="nxt_idea_search">Magdagdag ng search box at mga filter sa listahan</string>
+    <string name="nxt_idea_edit_delete">Payagan akong mag-edit at magbura ng mga entry</string>
+    <string name="nxt_idea_categories">Payagan akong pagpangkat-pangkatin ang mga entry sa mga kategorya</string>
+    <string name="nxt_idea_stats">Ipakita ang mga kabuuan, average, at streak</string>
+    <string name="nxt_idea_goal">Payagan akong magtakda ng layunin at ipakita ang progreso ko</string>
+    <string name="nxt_idea_sound">Magdagdag ng mga sound effect na may mute button</string>
+    <string name="nxt_idea_best_score">Itago ang pinakamataas kong score sa device na ito</string>
+    <string name="nxt_idea_levels">Magdagdag ng madali, katamtaman, at mahirap na mga level</string>
+    <string name="nxt_idea_touch_controls">Magdagdag ng mga touch control sa screen</string>
+    <string name="nxt_idea_pause">Magdagdag ng pause button</string>
+    <string name="nxt_idea_share">Magdagdag ng button para ibahagi ang resulta ko</string>
+    <string name="nxt_idea_mobile">Gawing mas akma ang layout sa maliliit na screen ng telepono</string>
+    <string name="nxt_idea_animations">Magdagdag ng makinis na mga animation</string>
+    <string name="nxt_idea_print">Magdagdag ng print button na may malinis na layout</string>
+    <string name="nxt_idea_undo">Magdagdag ng undo button</string>
+    <string name="nxt_idea_settings">Payagan akong baguhin ang mga setting, tulad ng oras at mga kulay</string>
+    <string name="nxt_idea_contact">Magdagdag ng button na magbubukas ng email app ko para makontak ako</string>
+    <string name="nxt_idea_faq">Magdagdag ng seksyon ng mga tanong at sagot</string>
+    <string name="nxt_idea_colors">Payagan akong pumili ng accent color</string>
+    <string name="nxt_idea_reset">Magdagdag ng reset button na magtatanong muna bago mag-clear</string>
+    <string name="nxt_idea_quiz_more">Magdagdag ng mas maraming tanong at screen ng huling score</string>
 </resources>

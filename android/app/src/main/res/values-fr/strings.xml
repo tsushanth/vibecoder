@@ -610,4 +610,32 @@
     <string name="app_data_error_too_large">Le contenu est trop volumineux pour être affiché ici.</string>
     <string name="app_data_error_network">La connexion a échoué. Vérifiez votre connexion internet et réessayez.</string>
     <string name="app_data_error_other">Une erreur s\'est produite. Réessayez.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Et ensuite ?</string>
+    <string name="nxt_idea_dark_mode">Ajoute un mode sombre avec un interrupteur qui mémorise mon choix</string>
+    <string name="nxt_idea_save_here">Enregistre mes entrées sur cet appareil pour les retrouver la prochaine fois</string>
+    <string name="nxt_idea_export_csv">Permets-moi d\'exporter mes entrées dans un fichier CSV</string>
+    <string name="nxt_idea_chart">Ajoute un graphique de mes entrées au fil du temps</string>
+    <string name="nxt_idea_search">Ajoute une zone de recherche et des filtres à la liste</string>
+    <string name="nxt_idea_edit_delete">Permets-moi de modifier et de supprimer des entrées</string>
+    <string name="nxt_idea_categories">Permets-moi de classer mes entrées par catégories</string>
+    <string name="nxt_idea_stats">Affiche les totaux, les moyennes et les séries</string>
+    <string name="nxt_idea_goal">Permets-moi de définir un objectif et affiche ma progression</string>
+    <string name="nxt_idea_sound">Ajoute des effets sonores avec un bouton pour couper le son</string>
+    <string name="nxt_idea_best_score">Garde mon meilleur score sur cet appareil</string>
+    <string name="nxt_idea_levels">Ajoute des niveaux facile, moyen et difficile</string>
+    <string name="nxt_idea_touch_controls">Ajoute des commandes tactiles à l\'écran</string>
+    <string name="nxt_idea_pause">Ajoute un bouton pause</string>
+    <string name="nxt_idea_share">Ajoute un bouton pour partager mon résultat</string>
+    <string name="nxt_idea_mobile">Adapte mieux la mise en page aux petits écrans de téléphone</string>
+    <string name="nxt_idea_animations">Ajoute des animations fluides</string>
+    <string name="nxt_idea_print">Ajoute un bouton d\'impression avec une mise en page propre</string>
+    <string name="nxt_idea_undo">Ajoute un bouton pour annuler</string>
+    <string name="nxt_idea_settings">Permets-moi de modifier les réglages, comme les durées et les couleurs</string>
+    <string name="nxt_idea_contact">Ajoute un bouton qui ouvre mon application de messagerie pour me contacter</string>
+    <string name="nxt_idea_faq">Ajoute une section de questions et réponses</string>
+    <string name="nxt_idea_colors">Permets-moi de choisir la couleur d\'accentuation</string>
+    <string name="nxt_idea_reset">Ajoute un bouton de réinitialisation qui demande confirmation avant d\'effacer</string>
+    <string name="nxt_idea_quiz_more">Ajoute plus de questions et un écran de score final</string>
 </resources>

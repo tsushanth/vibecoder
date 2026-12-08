@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">حجم این مورد برای نمایش در اینجا بیش از حد است.</string>
     <string name="app_data_error_network">اتصال برقرار نشد. اینترنت خود را بررسی کنید و دوباره تلاش کنید.</string>
     <string name="app_data_error_other">مشکلی پیش آمد. دوباره تلاش کنید.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">قدم بعدی چیست؟</string>
+    <string name="nxt_idea_dark_mode">یک حالت تاریک با کلیدی اضافه کن که انتخاب من را به خاطر بسپارد</string>
+    <string name="nxt_idea_save_here">ورودی‌هایم را روی این دستگاه ذخیره کن تا دفعه بعد هم همین‌جا باشند</string>
+    <string name="nxt_idea_export_csv">بگذار ورودی‌هایم را به فایل CSV خروجی بگیرم</string>
+    <string name="nxt_idea_chart">نموداری از ورودی‌هایم در طول زمان اضافه کن</string>
+    <string name="nxt_idea_search">یک کادر جستجو و فیلترها به فهرست اضافه کن</string>
+    <string name="nxt_idea_edit_delete">بگذار ورودی‌ها را ویرایش و حذف کنم</string>
+    <string name="nxt_idea_categories">بگذار ورودی‌ها را در دسته‌بندی‌ها مرتب کنم</string>
+    <string name="nxt_idea_stats">مجموع‌ها، میانگین‌ها و روزهای پیاپی را نشان بده</string>
+    <string name="nxt_idea_goal">بگذار یک هدف تعیین کنم و پیشرفتم را نشان بده</string>
+    <string name="nxt_idea_sound">جلوه‌های صوتی را با دکمه بی‌صدا اضافه کن</string>
+    <string name="nxt_idea_best_score">بهترین امتیازم را روی این دستگاه نگه دار</string>
+    <string name="nxt_idea_levels">سطح‌های آسان، متوسط و سخت اضافه کن</string>
+    <string name="nxt_idea_touch_controls">کنترل‌های لمسی روی صفحه اضافه کن</string>
+    <string name="nxt_idea_pause">یک دکمه توقف اضافه کن</string>
+    <string name="nxt_idea_share">دکمه‌ای برای هم‌رسانی نتیجه‌ام اضافه کن</string>
+    <string name="nxt_idea_mobile">چیدمان را بهتر با صفحه‌های کوچک گوشی سازگار کن</string>
+    <string name="nxt_idea_animations">انیمیشن‌های روان اضافه کن</string>
+    <string name="nxt_idea_print">یک دکمه چاپ با چیدمان مرتب اضافه کن</string>
+    <string name="nxt_idea_undo">یک دکمه واگرد اضافه کن</string>
+    <string name="nxt_idea_settings">بگذار تنظیمات، مثل زمان‌ها و رنگ‌ها را تغییر دهم</string>
+    <string name="nxt_idea_contact">دکمه‌ای اضافه کن که برنامه ایمیل من را برای تماس با من باز کند</string>
+    <string name="nxt_idea_faq">بخش پرسش و پاسخ اضافه کن</string>
+    <string name="nxt_idea_colors">بگذار رنگ تأکیدی را انتخاب کنم</string>
+    <string name="nxt_idea_reset">یک دکمه بازنشانی اضافه کن که پیش از پاک کردن بپرسد</string>
+    <string name="nxt_idea_quiz_more">پرسش‌های بیشتر و یک صفحه امتیاز نهایی اضافه کن</string>
 </resources>

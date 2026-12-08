@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">Tai per didelė, kad būtų rodoma čia.</string>
     <string name="app_data_error_network">Nepavyko prisijungti. Patikrinkite interneto ryšį ir bandykite dar kartą.</string>
     <string name="app_data_error_other">Kažkas nepavyko. Bandykite dar kartą.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Kas toliau?</string>
+    <string name="nxt_idea_dark_mode">Pridėk tamsųjį režimą su jungikliu, kuris įsimena mano pasirinkimą</string>
+    <string name="nxt_idea_save_here">Išsaugok mano įrašus šiame įrenginyje, kad kitą kartą jie vis dar būtų čia</string>
+    <string name="nxt_idea_export_csv">Leisk man eksportuoti savo įrašus į CSV failą</string>
+    <string name="nxt_idea_chart">Pridėk mano įrašų diagramą laikui bėgant</string>
+    <string name="nxt_idea_search">Pridėk paieškos laukelį ir filtrus prie sąrašo</string>
+    <string name="nxt_idea_edit_delete">Leisk man redaguoti ir ištrinti įrašus</string>
+    <string name="nxt_idea_categories">Leisk man rūšiuoti įrašus į kategorijas</string>
+    <string name="nxt_idea_stats">Rodyk sumas, vidurkius ir serijas</string>
+    <string name="nxt_idea_goal">Leisk man nustatyti tikslą ir rodyk mano pažangą</string>
+    <string name="nxt_idea_sound">Pridėk garso efektus su nutildymo mygtuku</string>
+    <string name="nxt_idea_best_score">Išsaugok mano geriausią rezultatą šiame įrenginyje</string>
+    <string name="nxt_idea_levels">Pridėk lengvą, vidutinį ir sunkų lygius</string>
+    <string name="nxt_idea_touch_controls">Pridėk ekrane rodomus jutiminius valdiklius</string>
+    <string name="nxt_idea_pause">Pridėk pauzės mygtuką</string>
+    <string name="nxt_idea_share">Pridėk mygtuką mano rezultatui bendrinti</string>
+    <string name="nxt_idea_mobile">Padaryk, kad maketas geriau tilptų mažuose telefonų ekranuose</string>
+    <string name="nxt_idea_animations">Pridėk sklandžias animacijas</string>
+    <string name="nxt_idea_print">Pridėk spausdinimo mygtuką su tvarkingu maketu</string>
+    <string name="nxt_idea_undo">Pridėk atšaukimo mygtuką</string>
+    <string name="nxt_idea_settings">Leisk man keisti nustatymus, pavyzdžiui, laikus ir spalvas</string>
+    <string name="nxt_idea_contact">Pridėk mygtuką, kuris atidaro mano el. pašto programėlę, kad su manimi susisiektų</string>
+    <string name="nxt_idea_faq">Pridėk klausimų ir atsakymų skyrių</string>
+    <string name="nxt_idea_colors">Leisk man pasirinkti akcento spalvą</string>
+    <string name="nxt_idea_reset">Pridėk atstatymo mygtuką, kuris paklausia prieš išvalydamas</string>
+    <string name="nxt_idea_quiz_more">Pridėk daugiau klausimų ir galutinio rezultato ekraną</string>
 </resources>

@@ -81,8 +81,19 @@ data class ForkResponse(
 
 data class SuccessResponse(val success: Boolean)
 
-/** One next-step event: action = publish_shown | publish_tapped | tweak_shown | tweak_tapped, via = next_step | reminder, category = games | tools | sites | trackers, slot = which idea. */
-data class NextStepEventRequest(val action: String, val via: String, val category: String? = null, val slot: Int? = null)
+/**
+ * One next-step event: action = publish_shown | publish_tapped | tweak_shown | tweak_tapped | suggest_shown | suggest_tapped,
+ * via = next_step | reminder | next_step_chip, category = games | tools | sites | trackers, slot = which idea.
+ * Only for the suggestions chips: [idea] (the id, tapped only) and [count] (how many were shown, shown only).
+ */
+data class NextStepEventRequest(
+    val action: String,
+    val via: String,
+    val category: String? = null,
+    val slot: Int? = null,
+    val idea: String? = null,
+    val count: Int? = null
+)
 
 /** One promotion event: action = impression | tap | dismiss, surface = banner | create_card | post_build | account_row, lang = app language. */
 data class PromoEventRequest(val action: String, val surface: String, val lang: String)
@@ -194,7 +205,7 @@ data class GenerateRequest(
 data class TweakRequest(
     val userId: String,
     val tweakDescription: String,
-    /** "suggestion" when the text is one of the suggested tweaks, else null (typed). */
+    /** "suggestion" (an old static idea) or "next_step_chip" (a server suggestion) when the text came from one, else null (typed). */
     val via: String? = null,
     val capabilities: List<String> = TWEAK_CAPABILITIES,
     /** What the app threw in the preview, with a "Fix this"; left out otherwise. */

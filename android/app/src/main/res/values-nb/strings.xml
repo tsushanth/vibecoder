@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">Dette er for stort til å vises her.</string>
     <string name="app_data_error_network">Tilkoblingen mislyktes. Sjekk internettforbindelsen og prøv igjen.</string>
     <string name="app_data_error_other">Noe gikk galt. Prøv igjen.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Hva nå?</string>
+    <string name="nxt_idea_dark_mode">Legg til mørk modus med en bryter som husker valget mitt</string>
+    <string name="nxt_idea_save_here">Lagre oppføringene mine på denne enheten, slik at de fortsatt er her neste gang</string>
+    <string name="nxt_idea_export_csv">La meg eksportere oppføringene mine til en CSV-fil</string>
+    <string name="nxt_idea_chart">Legg til et diagram over oppføringene mine over tid</string>
+    <string name="nxt_idea_search">Legg til et søkefelt og filtre i listen</string>
+    <string name="nxt_idea_edit_delete">La meg redigere og slette oppføringer</string>
+    <string name="nxt_idea_categories">La meg sortere oppføringene i kategorier</string>
+    <string name="nxt_idea_stats">Vis totaler, gjennomsnitt og rekker</string>
+    <string name="nxt_idea_goal">La meg sette et mål og vise fremgangen min</string>
+    <string name="nxt_idea_sound">Legg til lydeffekter med en demp-knapp</string>
+    <string name="nxt_idea_best_score">Behold den beste poengsummen min på denne enheten</string>
+    <string name="nxt_idea_levels">Legg til lett, middels og vanskelig nivå</string>
+    <string name="nxt_idea_touch_controls">Legg til berøringskontroller på skjermen</string>
+    <string name="nxt_idea_pause">Legg til en pauseknapp</string>
+    <string name="nxt_idea_share">Legg til en knapp for å dele resultatet mitt</string>
+    <string name="nxt_idea_mobile">Tilpass oppsettet bedre til små mobilskjermer</string>
+    <string name="nxt_idea_animations">Legg til myke animasjoner</string>
+    <string name="nxt_idea_print">Legg til en utskriftsknapp med et ryddig oppsett</string>
+    <string name="nxt_idea_undo">Legg til en angreknapp</string>
+    <string name="nxt_idea_settings">La meg endre innstillingene, som tider og farger</string>
+    <string name="nxt_idea_contact">Legg til en knapp som åpner e-postappen min for å kontakte meg</string>
+    <string name="nxt_idea_faq">Legg til en seksjon med spørsmål og svar</string>
+    <string name="nxt_idea_colors">La meg velge uthevingsfargen</string>
+    <string name="nxt_idea_reset">Legg til en tilbakestillingsknapp som spør før den tømmer</string>
+    <string name="nxt_idea_quiz_more">Legg til flere spørsmål og en sluttskjerm med poengsum</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.kreativekoala.vibecoder.data.model
 
+import com.google.gson.JsonElement
+
 /** One entry in the server-side build log (GET api/projects/{id}/progress). */
 data class ProgressEvent(
     val ts: String? = null,
@@ -27,7 +29,11 @@ data class ProjectProgress(
     val question: BuildQuestion? = null,
     val reply: String? = null,
     /** With "ready": what the builder said about the build. Absent from older servers and after the server's hour has passed. */
-    val notes: BuildNotes? = null
+    val notes: BuildNotes? = null,
+    /** With "ready", only when the app said it can show them ([BUILD_CAPABILITIES]) and the server switch is on: raw JSON, read with [NextStepsParser]. */
+    val nextSteps: JsonElement? = null,
+    /** One plain line that repeats [notes]; never shown. */
+    val summary: String? = null
 )
 
 /**
@@ -44,7 +50,7 @@ data class BuildNotes(
 }
 
 /** What a change came back with: an answer in words (nothing changed), or the builder's notes about the change. */
-data class TweakOutcome(val reply: String? = null, val notes: BuildNotes? = null)
+data class TweakOutcome(val reply: String? = null, val notes: BuildNotes? = null, val nextSteps: List<NextStepItem> = emptyList())
 
 /** "Ask, then build": one thing the person can choose, and honestly what it will produce. */
 data class AskOption(
@@ -64,13 +70,13 @@ data class BuildQuestion(
 }
 
 // What this app can show besides an app. The API only sends each of these to a client that says so:
-// "ask" a question instead of an app, "notes" the builder's notes, "answer" a reply in words instead of a build.
+// "ask" a question instead of an app, "notes" the builder's notes, "answer" a reply in words instead of a build, "nextSteps" up to three suggested next changes.
 /** A new build. */
-val BUILD_CAPABILITIES = listOf("ask", "notes", "answer")
+val BUILD_CAPABILITIES = listOf("ask", "notes", "answer", "nextSteps")
 /** Answering a question: it may ask again, and the build that follows has notes. */
-val ANSWER_CAPABILITIES = listOf("ask", "notes")
+val ANSWER_CAPABILITIES = listOf("ask", "notes", "nextSteps")
 /** A change to an app that exists. */
-val TWEAK_CAPABILITIES = listOf("notes", "answer")
+val TWEAK_CAPABILITIES = listOf("notes", "answer", "nextSteps")
 
 /** Body of POST api/projects/{id}/answer: exactly one of [option] (index) and [text]. */
 data class AnswerRequest(

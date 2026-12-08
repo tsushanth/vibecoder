@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">Kjo është shumë e madhe për t\'u shfaqur këtu.</string>
     <string name="app_data_error_network">Lidhja dështoi. Kontrolloni internetin dhe provoni përsëri.</string>
     <string name="app_data_error_other">Diçka shkoi keq. Provoni përsëri.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Çfarë më pas?</string>
+    <string name="nxt_idea_dark_mode">Shto një modalitet të errët me një ndërprerës që e mban mend zgjedhjen time</string>
+    <string name="nxt_idea_save_here">Ruaji regjistrimet e mia në këtë pajisje që të jenë aty edhe herën tjetër</string>
+    <string name="nxt_idea_export_csv">Më lër t\'i eksportoj regjistrimet e mia në një skedar CSV</string>
+    <string name="nxt_idea_chart">Shto një grafik të regjistrimeve të mia me kalimin e kohës</string>
+    <string name="nxt_idea_search">Shto një kuti kërkimi dhe filtra te lista</string>
+    <string name="nxt_idea_edit_delete">Më lër t\'i modifikoj dhe t\'i fshij regjistrimet</string>
+    <string name="nxt_idea_categories">Më lër t\'i ndaj regjistrimet në kategori</string>
+    <string name="nxt_idea_stats">Shfaq totalet, mesataret dhe vargjet e vazhdueshme</string>
+    <string name="nxt_idea_goal">Më lër të vendos një synim dhe shfaq progresin tim</string>
+    <string name="nxt_idea_sound">Shto efekte zanore me një buton për ta heshtur zërin</string>
+    <string name="nxt_idea_best_score">Ruaje rezultatin tim më të mirë në këtë pajisje</string>
+    <string name="nxt_idea_levels">Shto nivele të lehta, mesatare dhe të vështira</string>
+    <string name="nxt_idea_touch_controls">Shto kontrolle me prekje në ekran</string>
+    <string name="nxt_idea_pause">Shto një buton pauze</string>
+    <string name="nxt_idea_share">Shto një buton për ta ndarë rezultatin tim</string>
+    <string name="nxt_idea_mobile">Bëje faqosjen të përshtatet më mirë me ekranet e vogla të telefonit</string>
+    <string name="nxt_idea_animations">Shto animacione të buta</string>
+    <string name="nxt_idea_print">Shto një buton printimi me faqosje të pastër</string>
+    <string name="nxt_idea_undo">Shto një buton për zhbërje</string>
+    <string name="nxt_idea_settings">Më lër t\'i ndryshoj cilësimet, si orët dhe ngjyrat</string>
+    <string name="nxt_idea_contact">Shto një buton që hap aplikacionin tim të email-it për të më kontaktuar</string>
+    <string name="nxt_idea_faq">Shto një seksion pyetjesh dhe përgjigjesh</string>
+    <string name="nxt_idea_colors">Më lër ta zgjedh ngjyrën theksuese</string>
+    <string name="nxt_idea_reset">Shto një buton rivendosjeje që pyet para se të pastrojë</string>
+    <string name="nxt_idea_quiz_more">Shto më shumë pyetje dhe një ekran me rezultatin përfundimtar</string>
 </resources>

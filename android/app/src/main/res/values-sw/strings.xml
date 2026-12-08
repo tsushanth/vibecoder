@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">Hii ni kubwa mno kuonyeshwa hapa.</string>
     <string name="app_data_error_network">Muunganisho umeshindwa. Angalia intaneti yako kisha ujaribu tena.</string>
     <string name="app_data_error_other">Hitilafu imetokea. Jaribu tena.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Nini kinafuata?</string>
+    <string name="nxt_idea_dark_mode">Ongeza hali ya giza yenye swichi inayokumbuka chaguo langu</string>
+    <string name="nxt_idea_save_here">Hifadhi rekodi zangu kwenye kifaa hiki ili ziwepo wakati ujao</string>
+    <string name="nxt_idea_export_csv">Niruhusu nihamishe rekodi zangu kwenye faili la CSV</string>
+    <string name="nxt_idea_chart">Ongeza chati ya rekodi zangu kadiri muda unavyopita</string>
+    <string name="nxt_idea_search">Ongeza kisanduku cha kutafuta na vichujio kwenye orodha</string>
+    <string name="nxt_idea_edit_delete">Niruhusu nihariri na kufuta rekodi</string>
+    <string name="nxt_idea_categories">Niruhusu nipange rekodi katika kategoria</string>
+    <string name="nxt_idea_stats">Onyesha jumla, wastani na mfululizo</string>
+    <string name="nxt_idea_goal">Niruhusu niweke lengo na kuonyesha maendeleo yangu</string>
+    <string name="nxt_idea_sound">Ongeza athari za sauti zenye kitufe cha kunyamazisha</string>
+    <string name="nxt_idea_best_score">Hifadhi alama zangu bora kwenye kifaa hiki</string>
+    <string name="nxt_idea_levels">Ongeza viwango vya rahisi, vya kati na vigumu</string>
+    <string name="nxt_idea_touch_controls">Ongeza vidhibiti vya kugusa kwenye skrini</string>
+    <string name="nxt_idea_pause">Ongeza kitufe cha kusitisha</string>
+    <string name="nxt_idea_share">Ongeza kitufe cha kushiriki matokeo yangu</string>
+    <string name="nxt_idea_mobile">Fanya mpangilio ufae vizuri zaidi skrini ndogo za simu</string>
+    <string name="nxt_idea_animations">Ongeza uhuishaji laini</string>
+    <string name="nxt_idea_print">Ongeza kitufe cha kuchapisha chenye mpangilio safi</string>
+    <string name="nxt_idea_undo">Ongeza kitufe cha kutendua</string>
+    <string name="nxt_idea_settings">Niruhusu nibadilishe mipangilio, kama nyakati na rangi</string>
+    <string name="nxt_idea_contact">Ongeza kitufe kinachofungua programu yangu ya barua pepe ili kuwasiliana nami</string>
+    <string name="nxt_idea_faq">Ongeza sehemu ya maswali na majibu</string>
+    <string name="nxt_idea_colors">Niruhusu nichague rangi ya msisitizo</string>
+    <string name="nxt_idea_reset">Ongeza kitufe cha kuweka upya kinachouliza kabla ya kufuta</string>
+    <string name="nxt_idea_quiz_more">Ongeza maswali zaidi na skrini ya alama za mwisho</string>
 </resources>

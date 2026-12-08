@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">To je preveliko za prikaz tukaj.</string>
     <string name="app_data_error_network">Povezava ni uspela. Preverite internetno povezavo in poskusite znova.</string>
     <string name="app_data_error_other">Nekaj je šlo narobe. Poskusite znova.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Kaj sledi?</string>
+    <string name="nxt_idea_dark_mode">Dodaj temni način s stikalom, ki si zapomni mojo izbiro</string>
+    <string name="nxt_idea_save_here">Shrani moje vnose v to napravo, da bodo tu tudi naslednjič</string>
+    <string name="nxt_idea_export_csv">Omogoči mi izvoz vnosov v datoteko CSV</string>
+    <string name="nxt_idea_chart">Dodaj grafikon mojih vnosov skozi čas</string>
+    <string name="nxt_idea_search">Dodaj iskalno polje in filtre na seznam</string>
+    <string name="nxt_idea_edit_delete">Omogoči mi urejanje in brisanje vnosov</string>
+    <string name="nxt_idea_categories">Omogoči mi razvrščanje vnosov v kategorije</string>
+    <string name="nxt_idea_stats">Prikaži vsote, povprečja in zaporedja</string>
+    <string name="nxt_idea_goal">Omogoči mi, da si postavim cilj, in prikaži moj napredek</string>
+    <string name="nxt_idea_sound">Dodaj zvočne učinke z gumbom za izklop zvoka</string>
+    <string name="nxt_idea_best_score">Ohrani moj najboljši rezultat v tej napravi</string>
+    <string name="nxt_idea_levels">Dodaj lahko, srednjo in težko stopnjo</string>
+    <string name="nxt_idea_touch_controls">Dodaj zaslonske kontrole na dotik</string>
+    <string name="nxt_idea_pause">Dodaj gumb za premor</string>
+    <string name="nxt_idea_share">Dodaj gumb za deljenje mojega rezultata</string>
+    <string name="nxt_idea_mobile">Prilagodi postavitev, da bo bolje ustrezala majhnim zaslonom telefonov</string>
+    <string name="nxt_idea_animations">Dodaj gladke animacije</string>
+    <string name="nxt_idea_print">Dodaj gumb za tiskanje s čisto postavitvijo</string>
+    <string name="nxt_idea_undo">Dodaj gumb za razveljavitev</string>
+    <string name="nxt_idea_settings">Omogoči mi spreminjanje nastavitev, na primer časov in barv</string>
+    <string name="nxt_idea_contact">Dodaj gumb, ki odpre mojo e-poštno aplikacijo za stik z mano</string>
+    <string name="nxt_idea_faq">Dodaj razdelek z vprašanji in odgovori</string>
+    <string name="nxt_idea_colors">Omogoči mi izbiro poudarjene barve</string>
+    <string name="nxt_idea_reset">Dodaj gumb za ponastavitev, ki vpraša pred brisanjem</string>
+    <string name="nxt_idea_quiz_more">Dodaj več vprašanj in zaslon z končnim rezultatom</string>
 </resources>

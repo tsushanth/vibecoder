@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">Ово је превелико да би се овде приказало.</string>
     <string name="app_data_error_network">Веза није успела. Проверите интернет и покушајте поново.</string>
     <string name="app_data_error_other">Нешто је пошло наопако. Покушајте поново.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Шта даље?</string>
+    <string name="nxt_idea_dark_mode">Додај тамну тему са прекидачем који памти мој избор</string>
+    <string name="nxt_idea_save_here">Сачувај моје unose на овом уређају да буду ту и следећи пут</string>
+    <string name="nxt_idea_export_csv">Дозволи ми да извезем своје уносе у CSV датотеку</string>
+    <string name="nxt_idea_chart">Додај графикон мојих уноса током времена</string>
+    <string name="nxt_idea_search">Додај поље за претрагу и филтере на листу</string>
+    <string name="nxt_idea_edit_delete">Дозволи ми да уређујем и бришем уносе</string>
+    <string name="nxt_idea_categories">Дозволи ми да разврстам уносе у категорије</string>
+    <string name="nxt_idea_stats">Прикажи збирове, просеке и серије</string>
+    <string name="nxt_idea_goal">Дозволи ми да поставим циљ и прикажи мој напредак</string>
+    <string name="nxt_idea_sound">Додај звучне ефекте са дугметом за искључивање звука</string>
+    <string name="nxt_idea_best_score">Чувај мој најбољи резултат на овом уређају</string>
+    <string name="nxt_idea_levels">Додај лак, средњи и тежак ниво</string>
+    <string name="nxt_idea_touch_controls">Додај контроле на додир на екрану</string>
+    <string name="nxt_idea_pause">Додај дугме за паузу</string>
+    <string name="nxt_idea_share">Додај дугме за дељење мог резултата</string>
+    <string name="nxt_idea_mobile">Прилагоди распоред да боље стане на мале екране телефона</string>
+    <string name="nxt_idea_animations">Додај глатке анимације</string>
+    <string name="nxt_idea_print">Додај дугме за штампање са уредним распоредом</string>
+    <string name="nxt_idea_undo">Додај дугме за поништавање</string>
+    <string name="nxt_idea_settings">Дозволи ми да мењам подешавања, као што су времена и боје</string>
+    <string name="nxt_idea_contact">Додај дугме које отвара моју имејл апликацију да ме контактирају</string>
+    <string name="nxt_idea_faq">Додај одељак са питањима и одговорима</string>
+    <string name="nxt_idea_colors">Дозволи ми да изаберем боју акцента</string>
+    <string name="nxt_idea_reset">Додај дугме за ресетовање које пита пре брисања</string>
+    <string name="nxt_idea_quiz_more">Додај још питања и екран са коначним резултатом</string>
 </resources>

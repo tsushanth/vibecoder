@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">ይህ እዚህ ለማሳየት በጣም ትልቅ ነው።</string>
     <string name="app_data_error_network">ግንኙነቱ አልተሳካም። ኢንተርኔትዎን ያረጋግጡና እንደገና ይሞክሩ።</string>
     <string name="app_data_error_other">የሆነ ችግር ተፈጥሯል። እንደገና ይሞክሩ።</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">ቀጥሎ ምን?</string>
+    <string name="nxt_idea_dark_mode">ምርጫዬን የሚያስታውስ ማብሪያ ያለው ጨለማ ሁነታ ጨምር</string>
+    <string name="nxt_idea_save_here">ግብዓቶቼን በዚህ መሣሪያ ላይ አስቀምጥ፣ በሚቀጥለው ጊዜም እዚሁ እንዲኖሩ</string>
+    <string name="nxt_idea_export_csv">ግብዓቶቼን ወደ CSV ፋይል እንድልክ ፍቀድልኝ</string>
+    <string name="nxt_idea_chart">የግብዓቶቼን የጊዜ ሂደት የሚያሳይ ቻርት ጨምር</string>
+    <string name="nxt_idea_search">በዝርዝሩ ላይ የፍለጋ ሳጥንና ማጣሪያዎች ጨምር</string>
+    <string name="nxt_idea_edit_delete">ግብዓቶችን እንዳርምና እንድሰርዝ ፍቀድልኝ</string>
+    <string name="nxt_idea_categories">ግብዓቶችን በምድቦች እንድከፋፍል ፍቀድልኝ</string>
+    <string name="nxt_idea_stats">ድምሮችን፣ አማካዮችንና ተከታታይ ቀናትን አሳይ</string>
+    <string name="nxt_idea_goal">ግብ እንዳዘጋጅና ሂደቴን እንድታሳይ ፍቀድልኝ</string>
+    <string name="nxt_idea_sound">የድምፅ effects ከድምፅ ማጥፊያ አዝራር ጋር ጨምር</string>
+    <string name="nxt_idea_best_score">ምርጥ ውጤቴን በዚህ መሣሪያ ላይ አስቀምጥ</string>
+    <string name="nxt_idea_levels">ቀላል፣ መካከለኛና ከባድ ደረጃዎችን ጨምር</string>
+    <string name="nxt_idea_touch_controls">በማያ ገጹ ላይ የንክኪ መቆጣጠሪያዎችን ጨምር</string>
+    <string name="nxt_idea_pause">የማቆም አዝራር ጨምር</string>
+    <string name="nxt_idea_share">ውጤቴን የማጋሪያ አዝራር ጨምር</string>
+    <string name="nxt_idea_mobile">አቀማመጡ በትናንሽ የስልክ ማያ ገጾች ላይ በተሻለ እንዲገጥም አድርግ</string>
+    <string name="nxt_idea_animations">ለስላሳ እነማዎችን ጨምር</string>
+    <string name="nxt_idea_print">ንጹሕ አቀማመጥ ያለው የማተሚያ አዝራር ጨምር</string>
+    <string name="nxt_idea_undo">የመቀልበሻ አዝራር ጨምር</string>
+    <string name="nxt_idea_settings">እንደ ጊዜና ቀለማት ያሉ ቅንብሮችን እንድቀይር ፍቀድልኝ</string>
+    <string name="nxt_idea_contact">እኔን ለማግኘት የኢሜይል መተግበሪያዬን የሚከፍት አዝራር ጨምር</string>
+    <string name="nxt_idea_faq">የጥያቄና መልስ ክፍል ጨምር</string>
+    <string name="nxt_idea_colors">የማድመቂያ ቀለሙን እንድመርጥ ፍቀድልኝ</string>
+    <string name="nxt_idea_reset">ከማጽዳቱ በፊት የሚጠይቅ ዳግም ማስጀመሪያ አዝራር ጨምር</string>
+    <string name="nxt_idea_quiz_more">ተጨማሪ ጥያቄዎችንና የመጨረሻ ውጤት ማያ ገጽ ጨምር</string>
 </resources>

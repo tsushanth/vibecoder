@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">Dit is te groot om hier te wys.</string>
     <string name="app_data_error_network">Die verbinding het misluk. Gaan jou internet na en probeer weer.</string>
     <string name="app_data_error_other">Iets het fout gegaan. Probeer weer.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Wat volgende?</string>
+    <string name="nxt_idea_dark_mode">Voeg \'n donkermodus by met \'n skakelaar wat my keuse onthou</string>
+    <string name="nxt_idea_save_here">Stoor my inskrywings op hierdie toestel sodat dit volgende keer steeds hier is</string>
+    <string name="nxt_idea_export_csv">Laat my my inskrywings na \'n CSV-lêer uitvoer</string>
+    <string name="nxt_idea_chart">Voeg \'n grafiek van my inskrywings oor tyd by</string>
+    <string name="nxt_idea_search">Voeg \'n soekkassie en filters by die lys</string>
+    <string name="nxt_idea_edit_delete">Laat my inskrywings wysig en uitvee</string>
+    <string name="nxt_idea_categories">Laat my inskrywings in kategorieë indeel</string>
+    <string name="nxt_idea_stats">Wys totale, gemiddeldes en reekse</string>
+    <string name="nxt_idea_goal">Laat my \'n doelwit stel en wys my vordering</string>
+    <string name="nxt_idea_sound">Voeg klankeffekte met \'n demp-knoppie by</string>
+    <string name="nxt_idea_best_score">Hou my beste telling op hierdie toestel</string>
+    <string name="nxt_idea_levels">Voeg maklike, medium en moeilike vlakke by</string>
+    <string name="nxt_idea_touch_controls">Voeg aanraakkontroles op die skerm by</string>
+    <string name="nxt_idea_pause">Voeg \'n pouse-knoppie by</string>
+    <string name="nxt_idea_share">Voeg \'n knoppie by om my resultaat te deel</string>
+    <string name="nxt_idea_mobile">Laat die uitleg beter op klein foonskerms pas</string>
+    <string name="nxt_idea_animations">Voeg gladde animasies by</string>
+    <string name="nxt_idea_print">Voeg \'n druk-knoppie met \'n skoon uitleg by</string>
+    <string name="nxt_idea_undo">Voeg \'n ontdoen-knoppie by</string>
+    <string name="nxt_idea_settings">Laat my die instellings verander, soos tye en kleure</string>
+    <string name="nxt_idea_contact">Voeg \'n knoppie by wat my e-pos-app oopmaak om my te kontak</string>
+    <string name="nxt_idea_faq">Voeg \'n afdeling met vrae en antwoorde by</string>
+    <string name="nxt_idea_colors">Laat my die aksentkleur kies</string>
+    <string name="nxt_idea_reset">Voeg \'n terugstel-knoppie by wat vra voordat dit uitvee</string>
+    <string name="nxt_idea_quiz_more">Voeg meer vrae en \'n eindtelling-skerm by</string>
 </resources>

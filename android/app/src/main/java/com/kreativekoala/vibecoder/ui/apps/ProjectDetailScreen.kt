@@ -277,7 +277,12 @@ fun ProjectDetailScreen(
 
                     // A change sent from the preview can finish after it was closed: its answer or notes are shown here too.
                     uiState.tweakOutcome?.let {
-                        TweakOutcomeCard(it, { viewModel.dismissTweakOutcome() })
+                        TweakOutcomeCard(
+                            it, { viewModel.dismissTweakOutcome() },
+                            onNextStep = { text -> viewModel.tweakProject(text, com.kreativekoala.vibecoder.ui.nextstep.NextStep.VIA_CHIP) },
+                            chipsEnabled = !uiState.isTweaking,
+                            eventKey = project.id
+                        )
                         Spacer(modifier = Modifier.height(12.dp))
                     }
 

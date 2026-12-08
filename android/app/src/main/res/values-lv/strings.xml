@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">Tas ir pārāk liels, lai to šeit parādītu.</string>
     <string name="app_data_error_network">Savienojums neizdevās. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz.</string>
     <string name="app_data_error_other">Radās kļūda. Mēģiniet vēlreiz.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Kas tālāk?</string>
+    <string name="nxt_idea_dark_mode">Pievieno tumšo režīmu ar slēdzi, kas atceras manu izvēli</string>
+    <string name="nxt_idea_save_here">Saglabā manus ierakstus šajā ierīcē, lai tie būtu pieejami arī nākamreiz</string>
+    <string name="nxt_idea_export_csv">Ļauj man eksportēt savus ierakstus CSV failā</string>
+    <string name="nxt_idea_chart">Pievieno manu ierakstu diagrammu laika gaitā</string>
+    <string name="nxt_idea_search">Pievieno sarakstam meklēšanas lauku un filtrus</string>
+    <string name="nxt_idea_edit_delete">Ļauj man rediģēt un dzēst ierakstus</string>
+    <string name="nxt_idea_categories">Ļauj man sakārtot ierakstus kategorijās</string>
+    <string name="nxt_idea_stats">Rādi kopsummas, vidējos rādītājus un sērijas</string>
+    <string name="nxt_idea_goal">Ļauj man izvirzīt mērķi un rādi manu progresu</string>
+    <string name="nxt_idea_sound">Pievieno skaņas efektus ar izslēgšanas pogu</string>
+    <string name="nxt_idea_best_score">Saglabā manu labāko rezultātu šajā ierīcē</string>
+    <string name="nxt_idea_levels">Pievieno vieglu, vidēju un grūtu līmeni</string>
+    <string name="nxt_idea_touch_controls">Pievieno skārienvadības elementus ekrānā</string>
+    <string name="nxt_idea_pause">Pievieno pauzes pogu</string>
+    <string name="nxt_idea_share">Pievieno pogu, lai kopīgotu manu rezultātu</string>
+    <string name="nxt_idea_mobile">Pielāgo izkārtojumu, lai tas labāk ietilptu mazos tālruņa ekrānos</string>
+    <string name="nxt_idea_animations">Pievieno vienmērīgas animācijas</string>
+    <string name="nxt_idea_print">Pievieno drukāšanas pogu ar kārtīgu izkārtojumu</string>
+    <string name="nxt_idea_undo">Pievieno atsaukšanas pogu</string>
+    <string name="nxt_idea_settings">Ļauj man mainīt iestatījumus, piemēram, laikus un krāsas</string>
+    <string name="nxt_idea_contact">Pievieno pogu, kas atver manu e-pasta lietotni, lai ar mani sazinātos</string>
+    <string name="nxt_idea_faq">Pievieno jautājumu un atbilžu sadaļu</string>
+    <string name="nxt_idea_colors">Ļauj man izvēlēties akcenta krāsu</string>
+    <string name="nxt_idea_reset">Pievieno atiestatīšanas pogu, kas pirms notīrīšanas pajautā apstiprinājumu</string>
+    <string name="nxt_idea_quiz_more">Pievieno vairāk jautājumu un noslēguma rezultāta ekrānu</string>
 </resources>

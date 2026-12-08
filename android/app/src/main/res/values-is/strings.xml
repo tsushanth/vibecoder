@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">Þetta er of stórt til að sýna hér.</string>
     <string name="app_data_error_network">Tenging mistókst. Athugaðu netsambandið og reyndu aftur.</string>
     <string name="app_data_error_other">Eitthvað fór úrskeiðis. Reyndu aftur.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Hvað næst?</string>
+    <string name="nxt_idea_dark_mode">Bættu við dökkri stillingu með rofa sem man valið mitt</string>
+    <string name="nxt_idea_save_here">Vistaðu færslurnar mínar í þessu tæki svo þær séu enn til staðar næst</string>
+    <string name="nxt_idea_export_csv">Leyfðu mér að flytja færslurnar mínar út í CSV-skrá</string>
+    <string name="nxt_idea_chart">Bættu við línuriti yfir færslurnar mínar yfir tíma</string>
+    <string name="nxt_idea_search">Bættu leitarreit og síum við listann</string>
+    <string name="nxt_idea_edit_delete">Leyfðu mér að breyta og eyða færslum</string>
+    <string name="nxt_idea_categories">Leyfðu mér að flokka færslur í flokka</string>
+    <string name="nxt_idea_stats">Sýndu heildartölur, meðaltöl og samfelldar runur</string>
+    <string name="nxt_idea_goal">Leyfðu mér að setja markmið og sýndu framvindu mína</string>
+    <string name="nxt_idea_sound">Bættu við hljóðbrellum með hljóðleysishnapp</string>
+    <string name="nxt_idea_best_score">Geymdu besta árangurinn minn í þessu tæki</string>
+    <string name="nxt_idea_levels">Bættu við auðveldu, miðlungs og erfiðu erfiðleikastigi</string>
+    <string name="nxt_idea_touch_controls">Bættu við snertistjórntökkum á skjánum</string>
+    <string name="nxt_idea_pause">Bættu við hléhnappi</string>
+    <string name="nxt_idea_share">Bættu við hnappi til að deila niðurstöðunni minni</string>
+    <string name="nxt_idea_mobile">Láttu útlitið passa betur á litla símaskjái</string>
+    <string name="nxt_idea_animations">Bættu við mjúkum hreyfimyndum</string>
+    <string name="nxt_idea_print">Bættu við prenthnappi með hreinu útliti</string>
+    <string name="nxt_idea_undo">Bættu við afturkallahnappi</string>
+    <string name="nxt_idea_settings">Leyfðu mér að breyta stillingum, eins og tímum og litum</string>
+    <string name="nxt_idea_contact">Bættu við hnappi sem opnar tölvupóstforritið mitt til að hafa samband við mig</string>
+    <string name="nxt_idea_faq">Bættu við kafla með spurningum og svörum</string>
+    <string name="nxt_idea_colors">Leyfðu mér að velja áherslulitinn</string>
+    <string name="nxt_idea_reset">Bættu við endurstillingarhnappi sem spyr áður en hreinsað er</string>
+    <string name="nxt_idea_quiz_more">Bættu við fleiri spurningum og lokaskjá með heildarstigum</string>
 </resources>

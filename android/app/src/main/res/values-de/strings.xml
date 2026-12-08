@@ -610,4 +610,32 @@
     <string name="app_data_error_too_large">Das ist zu groß, um es hier anzuzeigen.</string>
     <string name="app_data_error_network">Die Verbindung ist fehlgeschlagen. Prüfe deine Internetverbindung und versuche es erneut.</string>
     <string name="app_data_error_other">Etwas ist schiefgelaufen. Versuche es erneut.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Wie geht es weiter?</string>
+    <string name="nxt_idea_dark_mode">Füge einen dunklen Modus mit einem Schalter hinzu, der meine Auswahl speichert</string>
+    <string name="nxt_idea_save_here">Speichere meine Einträge auf diesem Gerät, damit sie beim nächsten Mal noch da sind</string>
+    <string name="nxt_idea_export_csv">Lass mich meine Einträge als CSV-Datei exportieren</string>
+    <string name="nxt_idea_chart">Füge ein Diagramm meiner Einträge im Zeitverlauf hinzu</string>
+    <string name="nxt_idea_search">Füge der Liste ein Suchfeld und Filter hinzu</string>
+    <string name="nxt_idea_edit_delete">Lass mich Einträge bearbeiten und löschen</string>
+    <string name="nxt_idea_categories">Lass mich Einträge in Kategorien einordnen</string>
+    <string name="nxt_idea_stats">Zeige Summen, Durchschnittswerte und Serien an</string>
+    <string name="nxt_idea_goal">Lass mich ein Ziel festlegen und zeige meinen Fortschritt an</string>
+    <string name="nxt_idea_sound">Füge Soundeffekte mit einer Stummschalttaste hinzu</string>
+    <string name="nxt_idea_best_score">Speichere meine Bestleistung auf diesem Gerät</string>
+    <string name="nxt_idea_levels">Füge die Schwierigkeitsstufen leicht, mittel und schwer hinzu</string>
+    <string name="nxt_idea_touch_controls">Füge Touch-Steuerung auf dem Bildschirm hinzu</string>
+    <string name="nxt_idea_pause">Füge eine Pause-Taste hinzu</string>
+    <string name="nxt_idea_share">Füge eine Schaltfläche zum Teilen meines Ergebnisses hinzu</string>
+    <string name="nxt_idea_mobile">Passe das Layout besser an kleine Smartphone-Bildschirme an</string>
+    <string name="nxt_idea_animations">Füge flüssige Animationen hinzu</string>
+    <string name="nxt_idea_print">Füge eine Drucken-Schaltfläche mit übersichtlichem Layout hinzu</string>
+    <string name="nxt_idea_undo">Füge eine Rückgängig-Schaltfläche hinzu</string>
+    <string name="nxt_idea_settings">Lass mich die Einstellungen ändern, zum Beispiel Zeiten und Farben</string>
+    <string name="nxt_idea_contact">Füge eine Schaltfläche hinzu, die meine E-Mail-App öffnet, um mich zu kontaktieren</string>
+    <string name="nxt_idea_faq">Füge einen Bereich mit Fragen und Antworten hinzu</string>
+    <string name="nxt_idea_colors">Lass mich die Akzentfarbe auswählen</string>
+    <string name="nxt_idea_reset">Füge eine Zurücksetzen-Schaltfläche hinzu, die vor dem Löschen nachfragt</string>
+    <string name="nxt_idea_quiz_more">Füge weitere Fragen und einen Bildschirm mit der Endpunktzahl hinzu</string>
 </resources>

@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">Bu, burada göstərmək üçün çox böyükdür.</string>
     <string name="app_data_error_network">Bağlantı alınmadı. İnternetinizi yoxlayın və yenidən cəhd edin.</string>
     <string name="app_data_error_other">Nəsə xəta baş verdi. Yenidən cəhd edin.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Sonra nə edək?</string>
+    <string name="nxt_idea_dark_mode">Seçimimi yadda saxlayan açarla tünd rejim əlavə et</string>
+    <string name="nxt_idea_save_here">Qeydlərimi bu cihazda saxla ki, növbəti dəfə də burada olsun</string>
+    <string name="nxt_idea_export_csv">Qeydlərimi CSV faylına ixrac etməyə icazə ver</string>
+    <string name="nxt_idea_chart">Qeydlərimin zamana görə diaqramını əlavə et</string>
+    <string name="nxt_idea_search">Siyahıya axtarış xanası və filtrlər əlavə et</string>
+    <string name="nxt_idea_edit_delete">Qeydləri redaktə etməyə və silməyə icazə ver</string>
+    <string name="nxt_idea_categories">Qeydləri kateqoriyalara ayırmağa icazə ver</string>
+    <string name="nxt_idea_stats">Cəmləri, ortalamaları və ardıcıl günləri göstər</string>
+    <string name="nxt_idea_goal">Məqsəd təyin etməyə icazə ver və irəliləyişimi göstər</string>
+    <string name="nxt_idea_sound">Səssiz düyməsi ilə səs effektləri əlavə et</string>
+    <string name="nxt_idea_best_score">Ən yaxşı nəticəmi bu cihazda saxla</string>
+    <string name="nxt_idea_levels">Asan, orta və çətin səviyyələr əlavə et</string>
+    <string name="nxt_idea_touch_controls">Ekranda toxunma idarəetmələri əlavə et</string>
+    <string name="nxt_idea_pause">Fasilə düyməsi əlavə et</string>
+    <string name="nxt_idea_share">Nəticəmi paylaşmaq üçün düymə əlavə et</string>
+    <string name="nxt_idea_mobile">Düzülüşü kiçik telefon ekranlarına daha yaxşı uyğunlaşdır</string>
+    <string name="nxt_idea_animations">Hamar animasiyalar əlavə et</string>
+    <string name="nxt_idea_print">Səliqəli düzülüşlü çap düyməsi əlavə et</string>
+    <string name="nxt_idea_undo">Geri al düyməsi əlavə et</string>
+    <string name="nxt_idea_settings">Vaxt və rənglər kimi ayarları dəyişməyə icazə ver</string>
+    <string name="nxt_idea_contact">Mənimlə əlaqə üçün e-poçt tətbiqimi açan düymə əlavə et</string>
+    <string name="nxt_idea_faq">Sual-cavab bölməsi əlavə et</string>
+    <string name="nxt_idea_colors">Vurğu rəngini seçməyə icazə ver</string>
+    <string name="nxt_idea_reset">Təmizləməzdən əvvəl soruşan sıfırlama düyməsi əlavə et</string>
+    <string name="nxt_idea_quiz_more">Daha çox sual və yekun nəticə ekranı əlavə et</string>
 </resources>

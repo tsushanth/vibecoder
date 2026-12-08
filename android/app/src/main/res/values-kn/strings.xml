@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">ಇದನ್ನು ಇಲ್ಲಿ ತೋರಿಸಲು ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ.</string>
     <string name="app_data_error_network">ಸಂಪರ್ಕ ವಿಫಲವಾಯಿತು. ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="app_data_error_other">ಏನೋ ತಪ್ಪಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">ಮುಂದೆ ಏನು?</string>
+    <string name="nxt_idea_dark_mode">ನನ್ನ ಆಯ್ಕೆಯನ್ನು ನೆನಪಿಟ್ಟುಕೊಳ್ಳುವ ಸ್ವಿಚ್‌ನೊಂದಿಗೆ ಡಾರ್ಕ್ ಮೋಡ್ ಸೇರಿಸಿ</string>
+    <string name="nxt_idea_save_here">ನನ್ನ ನಮೂದುಗಳನ್ನು ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಿ, ಮುಂದಿನ ಬಾರಿಯೂ ಅವು ಇಲ್ಲೇ ಇರಲಿ</string>
+    <string name="nxt_idea_export_csv">ನನ್ನ ನಮೂದುಗಳನ್ನು CSV ಫೈಲ್‌ಗೆ ರಫ್ತು ಮಾಡಲು ಅವಕಾಶ ನೀಡಿ</string>
+    <string name="nxt_idea_chart">ನನ್ನ ನಮೂದುಗಳ ಕಾಲಾನುಕ್ರಮದ ಚಾರ್ಟ್ ಸೇರಿಸಿ</string>
+    <string name="nxt_idea_search">ಪಟ್ಟಿಗೆ ಹುಡುಕಾಟ ಪೆಟ್ಟಿಗೆ ಮತ್ತು ಫಿಲ್ಟರ್‌ಗಳನ್ನು ಸೇರಿಸಿ</string>
+    <string name="nxt_idea_edit_delete">ನಮೂದುಗಳನ್ನು ತಿದ್ದಲು ಮತ್ತು ಅಳಿಸಲು ಅವಕಾಶ ನೀಡಿ</string>
+    <string name="nxt_idea_categories">ನಮೂದುಗಳನ್ನು ವರ್ಗಗಳಾಗಿ ವಿಂಗಡಿಸಲು ಅವಕಾಶ ನೀಡಿ</string>
+    <string name="nxt_idea_stats">ಒಟ್ಟು ಮೊತ್ತ, ಸರಾಸರಿ ಮತ್ತು ನಿರಂತರ ದಿನಗಳನ್ನು ತೋರಿಸಿ</string>
+    <string name="nxt_idea_goal">ಗುರಿಯನ್ನು ಹೊಂದಿಸಲು ಅವಕಾಶ ನೀಡಿ ಮತ್ತು ನನ್ನ ಪ್ರಗತಿಯನ್ನು ತೋರಿಸಿ</string>
+    <string name="nxt_idea_sound">ಮ್ಯೂಟ್ ಬಟನ್‌ನೊಂದಿಗೆ ಧ್ವನಿ ಪರಿಣಾಮಗಳನ್ನು ಸೇರಿಸಿ</string>
+    <string name="nxt_idea_best_score">ನನ್ನ ಅತ್ಯುತ್ತಮ ಸ್ಕೋರ್ ಅನ್ನು ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಿಕೊಳ್ಳಿ</string>
+    <string name="nxt_idea_levels">ಸುಲಭ, ಮಧ್ಯಮ ಮತ್ತು ಕಠಿಣ ಹಂತಗಳನ್ನು ಸೇರಿಸಿ</string>
+    <string name="nxt_idea_touch_controls">ಪರದೆಯ ಮೇಲೆ ಟಚ್ ನಿಯಂತ್ರಣಗಳನ್ನು ಸೇರಿಸಿ</string>
+    <string name="nxt_idea_pause">ವಿರಾಮ ಬಟನ್ ಸೇರಿಸಿ</string>
+    <string name="nxt_idea_share">ನನ್ನ ಫಲಿತಾಂಶವನ್ನು ಹಂಚಿಕೊಳ್ಳಲು ಬಟನ್ ಸೇರಿಸಿ</string>
+    <string name="nxt_idea_mobile">ಲೇಔಟ್ ಸಣ್ಣ ಫೋನ್ ಪರದೆಗಳಿಗೆ ಉತ್ತಮವಾಗಿ ಹೊಂದುವಂತೆ ಮಾಡಿ</string>
+    <string name="nxt_idea_animations">ಸುಗಮ ಅನಿಮೇಷನ್‌ಗಳನ್ನು ಸೇರಿಸಿ</string>
+    <string name="nxt_idea_print">ಸ್ವಚ್ಛ ಲೇಔಟ್‌ನೊಂದಿಗೆ ಪ್ರಿಂಟ್ ಬಟನ್ ಸೇರಿಸಿ</string>
+    <string name="nxt_idea_undo">ರದ್ದುಗೊಳಿಸುವ ಬಟನ್ ಸೇರಿಸಿ</string>
+    <string name="nxt_idea_settings">ಸಮಯ ಮತ್ತು ಬಣ್ಣಗಳಂತಹ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಬದಲಾಯಿಸಲು ಅವಕಾಶ ನೀಡಿ</string>
+    <string name="nxt_idea_contact">ನನ್ನನ್ನು ಸಂಪರ್ಕಿಸಲು ನನ್ನ ಇಮೇಲ್ ಆ್ಯಪ್ ತೆರೆಯುವ ಬಟನ್ ಸೇರಿಸಿ</string>
+    <string name="nxt_idea_faq">ಪ್ರಶ್ನೆಗಳು ಮತ್ತು ಉತ್ತರಗಳ ವಿಭಾಗವನ್ನು ಸೇರಿಸಿ</string>
+    <string name="nxt_idea_colors">ಆಕ್ಸೆಂಟ್ ಬಣ್ಣವನ್ನು ಆರಿಸಲು ಅವಕಾಶ ನೀಡಿ</string>
+    <string name="nxt_idea_reset">ಅಳಿಸುವ ಮೊದಲು ಕೇಳುವ ರೀಸೆಟ್ ಬಟನ್ ಸೇರಿಸಿ</string>
+    <string name="nxt_idea_quiz_more">ಇನ್ನಷ್ಟು ಪ್ರಶ್ನೆಗಳನ್ನು ಮತ್ತು ಅಂತಿಮ ಸ್ಕೋರ್ ಪರದೆಯನ್ನು ಸೇರಿಸಿ</string>
 </resources>

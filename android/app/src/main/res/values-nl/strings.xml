@@ -608,4 +608,32 @@
     <string name="app_data_error_too_large">Dit is te groot om hier te tonen.</string>
     <string name="app_data_error_network">De verbinding is mislukt. Controleer je internet en probeer het opnieuw.</string>
     <string name="app_data_error_other">Er ging iets mis. Probeer het opnieuw.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Wat nu?</string>
+    <string name="nxt_idea_dark_mode">Voeg een donkere modus toe met een schakelaar die mijn keuze onthoudt</string>
+    <string name="nxt_idea_save_here">Sla mijn invoer op dit apparaat op, zodat die er de volgende keer nog is</string>
+    <string name="nxt_idea_export_csv">Laat me mijn invoer exporteren naar een CSV-bestand</string>
+    <string name="nxt_idea_chart">Voeg een grafiek van mijn invoer in de loop van de tijd toe</string>
+    <string name="nxt_idea_search">Voeg een zoekvak en filters aan de lijst toe</string>
+    <string name="nxt_idea_edit_delete">Laat me invoer bewerken en verwijderen</string>
+    <string name="nxt_idea_categories">Laat me invoer in categorieën indelen</string>
+    <string name="nxt_idea_stats">Toon totalen, gemiddelden en reeksen</string>
+    <string name="nxt_idea_goal">Laat me een doel instellen en toon mijn voortgang</string>
+    <string name="nxt_idea_sound">Voeg geluidseffecten toe met een dempknop</string>
+    <string name="nxt_idea_best_score">Bewaar mijn beste score op dit apparaat</string>
+    <string name="nxt_idea_levels">Voeg makkelijke, gemiddelde en moeilijke niveaus toe</string>
+    <string name="nxt_idea_touch_controls">Voeg aanraakbediening op het scherm toe</string>
+    <string name="nxt_idea_pause">Voeg een pauzeknop toe</string>
+    <string name="nxt_idea_share">Voeg een knop toe om mijn resultaat te delen</string>
+    <string name="nxt_idea_mobile">Laat de indeling beter passen op kleine telefoonschermen</string>
+    <string name="nxt_idea_animations">Voeg vloeiende animaties toe</string>
+    <string name="nxt_idea_print">Voeg een printknop met een nette opmaak toe</string>
+    <string name="nxt_idea_undo">Voeg een knop voor ongedaan maken toe</string>
+    <string name="nxt_idea_settings">Laat me de instellingen wijzigen, zoals tijden en kleuren</string>
+    <string name="nxt_idea_contact">Voeg een knop toe die mijn e-mailapp opent om contact met me op te nemen</string>
+    <string name="nxt_idea_faq">Voeg een sectie met vragen en antwoorden toe</string>
+    <string name="nxt_idea_colors">Laat me de accentkleur kiezen</string>
+    <string name="nxt_idea_reset">Voeg een resetknop toe die om bevestiging vraagt voordat er iets wordt gewist</string>
+    <string name="nxt_idea_quiz_more">Voeg meer vragen en een scherm met de eindscore toe</string>
 </resources>

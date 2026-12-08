@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">এটি এখানে দেখানোর জন্য অনেক বড়।</string>
     <string name="app_data_error_network">সংযোগ ব্যর্থ হয়েছে। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।</string>
     <string name="app_data_error_other">কিছু ভুল হয়েছে। আবার চেষ্টা করুন।</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">এরপর কী?</string>
+    <string name="nxt_idea_dark_mode">একটি ডার্ক মোড যোগ করো, যাতে এমন একটি সুইচ থাকবে যা আমার পছন্দ মনে রাখে</string>
+    <string name="nxt_idea_save_here">আমার এন্ট্রিগুলো এই ডিভাইসে সেভ করো, যাতে পরের বারও সেগুলো থাকে</string>
+    <string name="nxt_idea_export_csv">আমাকে আমার এন্ট্রিগুলো একটি CSV ফাইলে এক্সপোর্ট করতে দাও</string>
+    <string name="nxt_idea_chart">সময়ের সাথে আমার এন্ট্রিগুলোর একটি চার্ট যোগ করো</string>
+    <string name="nxt_idea_search">তালিকায় একটি সার্চ বক্স ও ফিল্টার যোগ করো</string>
+    <string name="nxt_idea_edit_delete">আমাকে এন্ট্রি এডিট ও ডিলিট করতে দাও</string>
+    <string name="nxt_idea_categories">আমাকে এন্ট্রিগুলো বিভিন্ন ক্যাটাগরিতে সাজাতে দাও</string>
+    <string name="nxt_idea_stats">মোট, গড় ও টানা ধারার হিসাব দেখাও</string>
+    <string name="nxt_idea_goal">আমাকে একটি লক্ষ্য ঠিক করতে দাও এবং আমার অগ্রগতি দেখাও</string>
+    <string name="nxt_idea_sound">মিউট বোতামসহ সাউন্ড ইফেক্ট যোগ করো</string>
+    <string name="nxt_idea_best_score">আমার সেরা স্কোর এই ডিভাইসে রেখে দাও</string>
+    <string name="nxt_idea_levels">সহজ, মাঝারি ও কঠিন লেভেল যোগ করো</string>
+    <string name="nxt_idea_touch_controls">স্ক্রিনে টাচ কন্ট্রোল যোগ করো</string>
+    <string name="nxt_idea_pause">একটি পজ বোতাম যোগ করো</string>
+    <string name="nxt_idea_share">আমার ফলাফল শেয়ার করার জন্য একটি বোতাম যোগ করো</string>
+    <string name="nxt_idea_mobile">ছোট ফোনের স্ক্রিনে লেআউট আরও ভালোভাবে মানানসই করো</string>
+    <string name="nxt_idea_animations">মসৃণ অ্যানিমেশন যোগ করো</string>
+    <string name="nxt_idea_print">পরিচ্ছন্ন লেআউটসহ একটি প্রিন্ট বোতাম যোগ করো</string>
+    <string name="nxt_idea_undo">একটি আনডু বোতাম যোগ করো</string>
+    <string name="nxt_idea_settings">আমাকে সময় ও রঙের মতো সেটিংস বদলাতে দাও</string>
+    <string name="nxt_idea_contact">এমন একটি বোতাম যোগ করো যা আমার ইমেইল অ্যাপ খুলে আমার সাথে যোগাযোগ করতে দেয়</string>
+    <string name="nxt_idea_faq">একটি প্রশ্নোত্তর বিভাগ যোগ করো</string>
+    <string name="nxt_idea_colors">আমাকে অ্যাকসেন্ট রং বেছে নিতে দাও</string>
+    <string name="nxt_idea_reset">মুছে ফেলার আগে নিশ্চিতকরণ চায় এমন একটি রিসেট বোতাম যোগ করো</string>
+    <string name="nxt_idea_quiz_more">আরও প্রশ্ন এবং একটি চূড়ান্ত স্কোর স্ক্রিন যোগ করো</string>
 </resources>

@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">Això és massa gran per mostrar-ho aquí.</string>
     <string name="app_data_error_network">La connexió ha fallat. Comprova la connexió a internet i torna-ho a provar.</string>
     <string name="app_data_error_other">Alguna cosa ha anat malament. Torna-ho a provar.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Què següent?</string>
+    <string name="nxt_idea_dark_mode">Afegeix un mode fosc amb un interruptor que recordi la meva elecció</string>
+    <string name="nxt_idea_save_here">Desa les meves entrades en aquest dispositiu perquè hi siguin la propera vegada</string>
+    <string name="nxt_idea_export_csv">Deixa\'m exportar les meves entrades a un fitxer CSV</string>
+    <string name="nxt_idea_chart">Afegeix un gràfic de les meves entrades al llarg del temps</string>
+    <string name="nxt_idea_search">Afegeix un quadre de cerca i filtres a la llista</string>
+    <string name="nxt_idea_edit_delete">Deixa\'m editar i eliminar entrades</string>
+    <string name="nxt_idea_categories">Deixa\'m classificar les entrades en categories</string>
+    <string name="nxt_idea_stats">Mostra totals, mitjanes i ratxes</string>
+    <string name="nxt_idea_goal">Deixa\'m fixar un objectiu i mostra el meu progrés</string>
+    <string name="nxt_idea_sound">Afegeix efectes de so amb un botó per silenciar</string>
+    <string name="nxt_idea_best_score">Guarda la meva millor puntuació en aquest dispositiu</string>
+    <string name="nxt_idea_levels">Afegeix nivells fàcil, mitjà i difícil</string>
+    <string name="nxt_idea_touch_controls">Afegeix controls tàctils a la pantalla</string>
+    <string name="nxt_idea_pause">Afegeix un botó de pausa</string>
+    <string name="nxt_idea_share">Afegeix un botó per compartir el meu resultat</string>
+    <string name="nxt_idea_mobile">Fes que el disseny s\'adapti millor a pantalles de mòbil petites</string>
+    <string name="nxt_idea_animations">Afegeix animacions suaus</string>
+    <string name="nxt_idea_print">Afegeix un botó d\'impressió amb un disseny net</string>
+    <string name="nxt_idea_undo">Afegeix un botó per desfer</string>
+    <string name="nxt_idea_settings">Deixa\'m canviar la configuració, com ara els horaris i els colors</string>
+    <string name="nxt_idea_contact">Afegeix un botó que obri la meva aplicació de correu per contactar amb mi</string>
+    <string name="nxt_idea_faq">Afegeix una secció de preguntes i respostes</string>
+    <string name="nxt_idea_colors">Deixa\'m triar el color d\'èmfasi</string>
+    <string name="nxt_idea_reset">Afegeix un botó de restabliment que pregunti abans d\'esborrar</string>
+    <string name="nxt_idea_quiz_more">Afegeix més preguntes i una pantalla de puntuació final</string>
 </resources>

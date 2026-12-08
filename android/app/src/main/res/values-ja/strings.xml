@@ -608,4 +608,32 @@
     <string name="app_data_error_too_large">大きすぎるため、ここには表示できません。</string>
     <string name="app_data_error_network">接続に失敗しました。インターネット接続を確認して、もう一度お試しください。</string>
     <string name="app_data_error_other">問題が発生しました。もう一度お試しください。</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">次は何をしますか?</string>
+    <string name="nxt_idea_dark_mode">選択を記憶する切り替えスイッチ付きのダークモードを追加して</string>
+    <string name="nxt_idea_save_here">入力内容をこの端末に保存して、次回も残るようにして</string>
+    <string name="nxt_idea_export_csv">入力内容をCSVファイルに書き出せるようにして</string>
+    <string name="nxt_idea_chart">入力内容の推移を表すグラフを追加して</string>
+    <string name="nxt_idea_search">リストに検索ボックスとフィルターを追加して</string>
+    <string name="nxt_idea_edit_delete">入力内容を編集したり削除したりできるようにして</string>
+    <string name="nxt_idea_categories">入力内容をカテゴリに分類できるようにして</string>
+    <string name="nxt_idea_stats">合計、平均、連続記録を表示して</string>
+    <string name="nxt_idea_goal">目標を設定して、進捗を表示できるようにして</string>
+    <string name="nxt_idea_sound">ミュートボタン付きの効果音を追加して</string>
+    <string name="nxt_idea_best_score">ベストスコアをこの端末に保存して</string>
+    <string name="nxt_idea_levels">かんたん、ふつう、むずかしいのレベルを追加して</string>
+    <string name="nxt_idea_touch_controls">画面上にタッチ操作ボタンを追加して</string>
+    <string name="nxt_idea_pause">一時停止ボタンを追加して</string>
+    <string name="nxt_idea_share">結果を共有するボタンを追加して</string>
+    <string name="nxt_idea_mobile">小さいスマートフォンの画面にもっと合うようにレイアウトを調整して</string>
+    <string name="nxt_idea_animations">なめらかなアニメーションを追加して</string>
+    <string name="nxt_idea_print">きれいなレイアウトで印刷できる印刷ボタンを追加して</string>
+    <string name="nxt_idea_undo">元に戻すボタンを追加して</string>
+    <string name="nxt_idea_settings">時間や色などの設定を変更できるようにして</string>
+    <string name="nxt_idea_contact">タップするとメールアプリが開いて連絡できるボタンを追加して</string>
+    <string name="nxt_idea_faq">よくある質問と回答のセクションを追加して</string>
+    <string name="nxt_idea_colors">アクセントカラーを選べるようにして</string>
+    <string name="nxt_idea_reset">消去する前に確認するリセットボタンを追加して</string>
+    <string name="nxt_idea_quiz_more">問題を増やして、最終スコア画面を追加して</string>
 </resources>

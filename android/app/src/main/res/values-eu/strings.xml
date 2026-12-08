@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">Hau handiegia da hemen erakusteko.</string>
     <string name="app_data_error_network">Konexioak huts egin du. Egiaztatu internet-konexioa eta saiatu berriro.</string>
     <string name="app_data_error_other">Arazoren bat izan da. Saiatu berriro.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Zer egingo dugu orain?</string>
+    <string name="nxt_idea_dark_mode">Gehitu modu iluna, nire aukera gogoratzen duen etengailu batekin</string>
+    <string name="nxt_idea_save_here">Gorde nire sarrerak gailu honetan, hurrengoan ere hemen egon daitezen</string>
+    <string name="nxt_idea_export_csv">Utzi nire sarrerak CSV fitxategi batera esportatzen</string>
+    <string name="nxt_idea_chart">Gehitu nire sarreren grafiko bat denboran zehar</string>
+    <string name="nxt_idea_search">Gehitu bilaketa-koadro bat eta iragazkiak zerrendari</string>
+    <string name="nxt_idea_edit_delete">Utzi sarrerak editatzen eta ezabatzen</string>
+    <string name="nxt_idea_categories">Utzi sarrerak kategoriatan sailkatzen</string>
+    <string name="nxt_idea_stats">Erakutsi guztizkoak, batez bestekoak eta bolada onak</string>
+    <string name="nxt_idea_goal">Utzi helburu bat ezartzen eta erakutsi nire aurrerapena</string>
+    <string name="nxt_idea_sound">Gehitu soinu-efektuak mututzeko botoi batekin</string>
+    <string name="nxt_idea_best_score">Gorde nire puntuazio onena gailu honetan</string>
+    <string name="nxt_idea_levels">Gehitu maila errazak, ertainak eta zailak</string>
+    <string name="nxt_idea_touch_controls">Gehitu ukipen-aginteak pantailan</string>
+    <string name="nxt_idea_pause">Gehitu pausatzeko botoi bat</string>
+    <string name="nxt_idea_share">Gehitu nire emaitza partekatzeko botoi bat</string>
+    <string name="nxt_idea_mobile">Egokitu diseinua telefono-pantaila txikietara hobeto</string>
+    <string name="nxt_idea_animations">Gehitu animazio leunak</string>
+    <string name="nxt_idea_print">Gehitu inprimatzeko botoi bat diseinu garbi batekin</string>
+    <string name="nxt_idea_undo">Gehitu desegiteko botoi bat</string>
+    <string name="nxt_idea_settings">Utzi ezarpenak aldatzen, adibidez orduak eta koloreak</string>
+    <string name="nxt_idea_contact">Gehitu botoi bat nire posta elektronikoko aplikazioa irekitzen duena nirekin harremanetan jartzeko</string>
+    <string name="nxt_idea_faq">Gehitu galdera eta erantzunen atal bat</string>
+    <string name="nxt_idea_colors">Utzi nabarmentze-kolorea aukeratzen</string>
+    <string name="nxt_idea_reset">Gehitu berrezartzeko botoi bat, garbitu aurretik galdetzen duena</string>
+    <string name="nxt_idea_quiz_more">Gehitu galdera gehiago eta azken puntuazioaren pantaila bat</string>
 </resources>

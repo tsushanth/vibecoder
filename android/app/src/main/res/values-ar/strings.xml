@@ -610,4 +610,32 @@
     <string name="app_data_error_too_large">هذا كبير جدًا بحيث لا يمكن عرضه هنا.</string>
     <string name="app_data_error_network">فشل الاتصال. تحقق من الإنترنت وحاول مرة أخرى.</string>
     <string name="app_data_error_other">حدث خطأ ما. حاول مرة أخرى.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">ما التالي؟</string>
+    <string name="nxt_idea_dark_mode">أضف الوضع الداكن مع مفتاح يتذكر اختياري</string>
+    <string name="nxt_idea_save_here">احفظ إدخالاتي على هذا الجهاز لتبقى موجودة في المرة القادمة</string>
+    <string name="nxt_idea_export_csv">دعني أصدّر إدخالاتي إلى ملف CSV</string>
+    <string name="nxt_idea_chart">أضف مخططًا لإدخالاتي عبر الزمن</string>
+    <string name="nxt_idea_search">أضف مربع بحث ومرشحات إلى القائمة</string>
+    <string name="nxt_idea_edit_delete">دعني أعدّل الإدخالات وأحذفها</string>
+    <string name="nxt_idea_categories">دعني أصنّف الإدخالات في فئات</string>
+    <string name="nxt_idea_stats">اعرض الإجماليات والمتوسطات والمواظبة المتتالية</string>
+    <string name="nxt_idea_goal">دعني أحدد هدفًا واعرض تقدمي</string>
+    <string name="nxt_idea_sound">أضف مؤثرات صوتية مع زر لكتم الصوت</string>
+    <string name="nxt_idea_best_score">احتفظ بأفضل نتيجة لي على هذا الجهاز</string>
+    <string name="nxt_idea_levels">أضف مستويات سهلة ومتوسطة وصعبة</string>
+    <string name="nxt_idea_touch_controls">أضف عناصر تحكم باللمس على الشاشة</string>
+    <string name="nxt_idea_pause">أضف زر إيقاف مؤقت</string>
+    <string name="nxt_idea_share">أضف زرًا لمشاركة نتيجتي</string>
+    <string name="nxt_idea_mobile">اجعل التصميم يناسب شاشات الهواتف الصغيرة بشكل أفضل</string>
+    <string name="nxt_idea_animations">أضف حركات انتقالية سلسة</string>
+    <string name="nxt_idea_print">أضف زر طباعة بتخطيط نظيف</string>
+    <string name="nxt_idea_undo">أضف زر تراجع</string>
+    <string name="nxt_idea_settings">دعني أغيّر الإعدادات، مثل الأوقات والألوان</string>
+    <string name="nxt_idea_contact">أضف زرًا يفتح تطبيق البريد لديّ للتواصل معي</string>
+    <string name="nxt_idea_faq">أضف قسمًا للأسئلة والأجوبة</string>
+    <string name="nxt_idea_colors">دعني أختار لون التمييز</string>
+    <string name="nxt_idea_reset">أضف زر إعادة ضبط يسأل قبل المسح</string>
+    <string name="nxt_idea_quiz_more">أضف المزيد من الأسئلة وشاشة للنتيجة النهائية</string>
 </resources>

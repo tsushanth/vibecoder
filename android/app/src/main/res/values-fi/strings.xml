@@ -561,4 +561,32 @@
     <string name="app_data_error_too_large">Tämä on liian suuri näytettäväksi tässä.</string>
     <string name="app_data_error_network">Yhteys epäonnistui. Tarkista internetyhteytesi ja yritä uudelleen.</string>
     <string name="app_data_error_other">Jokin meni pieleen. Yritä uudelleen.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Mitä seuraavaksi?</string>
+    <string name="nxt_idea_dark_mode">Lisää tumma tila ja kytkin, joka muistaa valintani</string>
+    <string name="nxt_idea_save_here">Tallenna merkintäni tälle laitteelle, jotta ne ovat tallessa myös ensi kerralla</string>
+    <string name="nxt_idea_export_csv">Anna minun viedä merkintäni CSV-tiedostoon</string>
+    <string name="nxt_idea_chart">Lisää kaavio merkinnöistäni ajan mittaan</string>
+    <string name="nxt_idea_search">Lisää listaan hakukenttä ja suodattimet</string>
+    <string name="nxt_idea_edit_delete">Anna minun muokata ja poistaa merkintöjä</string>
+    <string name="nxt_idea_categories">Anna minun lajitella merkinnät luokkiin</string>
+    <string name="nxt_idea_stats">Näytä summat, keskiarvot ja putket</string>
+    <string name="nxt_idea_goal">Anna minun asettaa tavoite ja näytä edistymiseni</string>
+    <string name="nxt_idea_sound">Lisää äänitehosteet ja mykistyspainike</string>
+    <string name="nxt_idea_best_score">Säilytä parhaat pisteeni tällä laitteella</string>
+    <string name="nxt_idea_levels">Lisää helppo, keskivaikea ja vaikea taso</string>
+    <string name="nxt_idea_touch_controls">Lisää näytölle kosketusohjaimet</string>
+    <string name="nxt_idea_pause">Lisää taukopainike</string>
+    <string name="nxt_idea_share">Lisää painike tulokseni jakamista varten</string>
+    <string name="nxt_idea_mobile">Sovita asettelu paremmin pienille puhelimen näytöille</string>
+    <string name="nxt_idea_animations">Lisää sulavat animaatiot</string>
+    <string name="nxt_idea_print">Lisää tulostuspainike selkeällä asettelulla</string>
+    <string name="nxt_idea_undo">Lisää kumoa-painike</string>
+    <string name="nxt_idea_settings">Anna minun muuttaa asetuksia, kuten aikoja ja värejä</string>
+    <string name="nxt_idea_contact">Lisää painike, joka avaa sähköpostisovelluksen yhteydenottoa varten</string>
+    <string name="nxt_idea_faq">Lisää kysymykset ja vastaukset -osio</string>
+    <string name="nxt_idea_colors">Anna minun valita korostusväri</string>
+    <string name="nxt_idea_reset">Lisää nollauspainike, joka kysyy vahvistuksen ennen tyhjennystä</string>
+    <string name="nxt_idea_quiz_more">Lisää kysymyksiä ja lopputulosnäyttö</string>
 </resources>

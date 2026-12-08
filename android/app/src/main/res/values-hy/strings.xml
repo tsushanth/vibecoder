@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">Սա չափազանց մեծ է այստեղ ցուցադրելու համար։</string>
     <string name="app_data_error_network">Կապը ձախողվեց։ Ստուգեք ինտերնետ կապը և կրկին փորձեք։</string>
     <string name="app_data_error_other">Ինչ-որ բան սխալ ընթացավ։ Կրկին փորձեք։</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Ի՞նչ հաջորդը</string>
+    <string name="nxt_idea_dark_mode">Ավելացրու մութ ռեժիմ՝ անջատիչով, որը հիշում է իմ ընտրությունը</string>
+    <string name="nxt_idea_save_here">Պահիր իմ գրառումները այս սարքում, որպեսզի հաջորդ անգամ էլ այստեղ լինեն</string>
+    <string name="nxt_idea_export_csv">Թույլ տուր արտահանել իմ գրառումները CSV ֆայլով</string>
+    <string name="nxt_idea_chart">Ավելացրու իմ գրառումների գրաֆիկը ըստ ժամանակի</string>
+    <string name="nxt_idea_search">Ավելացրու որոնման դաշտ և զտիչներ ցանկում</string>
+    <string name="nxt_idea_edit_delete">Թույլ տուր խմբագրել և ջնջել գրառումները</string>
+    <string name="nxt_idea_categories">Թույլ տուր դասավորել գրառումները կատեգորիաների մեջ</string>
+    <string name="nxt_idea_stats">Ցույց տուր ընդհանուր գումարները, միջինները և անընդմեջ շարքերը</string>
+    <string name="nxt_idea_goal">Թույլ տուր նպատակ սահմանել և ցույց տուր իմ առաջընթացը</string>
+    <string name="nxt_idea_sound">Ավելացրու ձայնային էֆեկտներ՝ անջատման կոճակով</string>
+    <string name="nxt_idea_best_score">Պահիր իմ լավագույն արդյունքը այս սարքում</string>
+    <string name="nxt_idea_levels">Ավելացրու հեշտ, միջին և դժվար մակարդակներ</string>
+    <string name="nxt_idea_touch_controls">Ավելացրու էկրանի հպման կառավարում</string>
+    <string name="nxt_idea_pause">Ավելացրու դադարի կոճակ</string>
+    <string name="nxt_idea_share">Ավելացրու կոճակ՝ իմ արդյունքով կիսվելու համար</string>
+    <string name="nxt_idea_mobile">Դարձրու դասավորությունը ավելի հարմար փոքր հեռախոսի էկրանների համար</string>
+    <string name="nxt_idea_animations">Ավելացրու հարթ անիմացիաներ</string>
+    <string name="nxt_idea_print">Ավելացրու տպելու կոճակ՝ մաքուր դասավորությամբ</string>
+    <string name="nxt_idea_undo">Ավելացրու հետ շրջելու կոճակ</string>
+    <string name="nxt_idea_settings">Թույլ տուր փոխել կարգավորումները, օրինակ՝ ժամերը և գույները</string>
+    <string name="nxt_idea_contact">Ավելացրու կոճակ, որը բացում է իմ էլ. փոստի հավելվածը՝ ինձ հետ կապվելու համար</string>
+    <string name="nxt_idea_faq">Ավելացրու հարցերի և պատասխանների բաժին</string>
+    <string name="nxt_idea_colors">Թույլ տուր ընտրել շեշտադրման գույնը</string>
+    <string name="nxt_idea_reset">Ավելացրու վերակայման կոճակ, որը մաքրելուց առաջ հարցնում է</string>
+    <string name="nxt_idea_quiz_more">Ավելացրու ավելի շատ հարցեր և վերջնական արդյունքի էկրան</string>
 </resources>

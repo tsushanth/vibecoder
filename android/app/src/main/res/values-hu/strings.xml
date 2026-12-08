@@ -561,4 +561,32 @@
     <string name="app_data_error_too_large">Ez túl nagy ahhoz, hogy itt megjelenjen.</string>
     <string name="app_data_error_network">A kapcsolat megszakadt. Ellenőrizd az internetkapcsolatot, és próbáld újra.</string>
     <string name="app_data_error_other">Hiba történt. Próbáld újra.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Mi legyen a következő?</string>
+    <string name="nxt_idea_dark_mode">Adj hozzá sötét módot egy kapcsolóval, amely megjegyzi a választásomat</string>
+    <string name="nxt_idea_save_here">Mentsd el a bejegyzéseimet ezen az eszközön, hogy legközelebb is itt legyenek</string>
+    <string name="nxt_idea_export_csv">Engedd, hogy CSV-fájlba exportáljam a bejegyzéseimet</string>
+    <string name="nxt_idea_chart">Adj hozzá egy diagramot a bejegyzéseimről az idő függvényében</string>
+    <string name="nxt_idea_search">Adj hozzá keresőmezőt és szűrőket a listához</string>
+    <string name="nxt_idea_edit_delete">Engedd, hogy szerkeszthessem és törölhessem a bejegyzéseket</string>
+    <string name="nxt_idea_categories">Engedd, hogy kategóriákba rendezzem a bejegyzéseket</string>
+    <string name="nxt_idea_stats">Mutasd az összegeket, az átlagokat és a sorozatokat</string>
+    <string name="nxt_idea_goal">Engedd, hogy célt tűzzek ki, és mutasd a haladásomat</string>
+    <string name="nxt_idea_sound">Adj hozzá hangeffektusokat némítógombbal</string>
+    <string name="nxt_idea_best_score">Tartsd meg a legjobb eredményemet ezen az eszközön</string>
+    <string name="nxt_idea_levels">Adj hozzá könnyű, közepes és nehéz szinteket</string>
+    <string name="nxt_idea_touch_controls">Adj hozzá képernyőn megjelenő érintésvezérlést</string>
+    <string name="nxt_idea_pause">Adj hozzá szünet gombot</string>
+    <string name="nxt_idea_share">Adj hozzá egy gombot az eredményem megosztásához</string>
+    <string name="nxt_idea_mobile">Igazítsd úgy az elrendezést, hogy jobban illeszkedjen a kis telefonképernyőkhöz</string>
+    <string name="nxt_idea_animations">Adj hozzá finom animációkat</string>
+    <string name="nxt_idea_print">Adj hozzá nyomtatás gombot letisztult elrendezéssel</string>
+    <string name="nxt_idea_undo">Adj hozzá visszavonás gombot</string>
+    <string name="nxt_idea_settings">Engedd, hogy módosítsam a beállításokat, például az időket és a színeket</string>
+    <string name="nxt_idea_contact">Adj hozzá egy gombot, amely megnyitja az e-mail alkalmazásomat, hogy kapcsolatba léphessenek velem</string>
+    <string name="nxt_idea_faq">Adj hozzá egy kérdések és válaszok részt</string>
+    <string name="nxt_idea_colors">Engedd, hogy kiválaszthassam a kiemelőszínt</string>
+    <string name="nxt_idea_reset">Adj hozzá visszaállítás gombot, amely törlés előtt rákérdez</string>
+    <string name="nxt_idea_quiz_more">Adj hozzá több kérdést és egy záró pontszám-képernyőt</string>
 </resources>

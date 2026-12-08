@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">Toto je príliš veľké na zobrazenie.</string>
     <string name="app_data_error_network">Pripojenie zlyhalo. Skontrolujte internet a skúste to znova.</string>
     <string name="app_data_error_other">Niečo sa pokazilo. Skúste to znova.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Čo ďalej?</string>
+    <string name="nxt_idea_dark_mode">Pridaj tmavý režim s prepínačom, ktorý si zapamätá moju voľbu</string>
+    <string name="nxt_idea_save_here">Ulož moje záznamy v tomto zariadení, aby tu boli aj nabudúce</string>
+    <string name="nxt_idea_export_csv">Umožni mi exportovať moje záznamy do súboru CSV</string>
+    <string name="nxt_idea_chart">Pridaj graf mojich záznamov v čase</string>
+    <string name="nxt_idea_search">Pridaj do zoznamu vyhľadávacie pole a filtre</string>
+    <string name="nxt_idea_edit_delete">Umožni mi upravovať a mazať záznamy</string>
+    <string name="nxt_idea_categories">Umožni mi triediť záznamy do kategórií</string>
+    <string name="nxt_idea_stats">Zobraz súčty, priemery a série</string>
+    <string name="nxt_idea_goal">Umožni mi nastaviť si cieľ a zobraz môj pokrok</string>
+    <string name="nxt_idea_sound">Pridaj zvukové efekty s tlačidlom na stlmenie</string>
+    <string name="nxt_idea_best_score">Uchovaj moje najlepšie skóre v tomto zariadení</string>
+    <string name="nxt_idea_levels">Pridaj ľahkú, strednú a ťažkú úroveň</string>
+    <string name="nxt_idea_touch_controls">Pridaj dotykové ovládanie na obrazovke</string>
+    <string name="nxt_idea_pause">Pridaj tlačidlo pozastavenia</string>
+    <string name="nxt_idea_share">Pridaj tlačidlo na zdieľanie môjho výsledku</string>
+    <string name="nxt_idea_mobile">Prispôsob rozloženie lepšie malým obrazovkám telefónov</string>
+    <string name="nxt_idea_animations">Pridaj plynulé animácie</string>
+    <string name="nxt_idea_print">Pridaj tlačidlo tlače s prehľadným rozložením</string>
+    <string name="nxt_idea_undo">Pridaj tlačidlo späť</string>
+    <string name="nxt_idea_settings">Umožni mi meniť nastavenia, napríklad časy a farby</string>
+    <string name="nxt_idea_contact">Pridaj tlačidlo, ktoré otvorí moju e-mailovú aplikáciu na kontaktovanie</string>
+    <string name="nxt_idea_faq">Pridaj sekciu s otázkami a odpoveďami</string>
+    <string name="nxt_idea_colors">Umožni mi vybrať akcentovú farbu</string>
+    <string name="nxt_idea_reset">Pridaj tlačidlo na obnovenie, ktoré sa pred vymazaním opýta</string>
+    <string name="nxt_idea_quiz_more">Pridaj viac otázok a obrazovku s konečným skóre</string>
 </resources>

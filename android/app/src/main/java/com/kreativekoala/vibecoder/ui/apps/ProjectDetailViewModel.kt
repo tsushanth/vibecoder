@@ -362,11 +362,12 @@ class ProjectDetailViewModel @Inject constructor(
                             }
                             UnsentTweak.forget(appContext, projectId)
                             val notes = event.notes?.takeIf { it.hasContent }
+                            val nextSteps = com.kreativekoala.vibecoder.data.model.NextStepsParser.parse(event.nextSteps)
                             _uiState.update {
                                 it.copy(
                                     isTweaking = false,
                                     tweakPhase = "",
-                                    tweakOutcome = notes?.let { n -> TweakOutcome(notes = n) },
+                                    tweakOutcome = if (notes != null || nextSteps.isNotEmpty()) TweakOutcome(notes = notes, nextSteps = nextSteps) else null,
                                     bundleDir = bundleDir,
                                     versionNumber = if (notes?.unchanged == true) it.versionNumber else it.versionNumber + 1
                                 )

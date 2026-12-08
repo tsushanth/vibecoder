@@ -608,4 +608,32 @@
     <string name="app_data_error_too_large">ข้อมูลมีขนาดใหญ่เกินกว่าจะแสดงที่นี่</string>
     <string name="app_data_error_network">การเชื่อมต่อล้มเหลว โปรดตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง</string>
     <string name="app_data_error_other">เกิดข้อผิดพลาดบางอย่าง โปรดลองอีกครั้ง</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">ต่อไปทำอะไรดี?</string>
+    <string name="nxt_idea_dark_mode">เพิ่มโหมดมืดพร้อมสวิตช์ที่จำตัวเลือกของฉัน</string>
+    <string name="nxt_idea_save_here">บันทึกรายการของฉันไว้ในอุปกรณ์เครื่องนี้ เพื่อให้ยังอยู่ในครั้งถัดไป</string>
+    <string name="nxt_idea_export_csv">ให้ฉันส่งออกรายการเป็นไฟล์ CSV ได้</string>
+    <string name="nxt_idea_chart">เพิ่มแผนภูมิแสดงรายการของฉันตามช่วงเวลา</string>
+    <string name="nxt_idea_search">เพิ่มช่องค้นหาและตัวกรองในรายการ</string>
+    <string name="nxt_idea_edit_delete">ให้ฉันแก้ไขและลบรายการได้</string>
+    <string name="nxt_idea_categories">ให้ฉันจัดรายการเป็นหมวดหมู่ได้</string>
+    <string name="nxt_idea_stats">แสดงยอดรวม ค่าเฉลี่ย และสถิติต่อเนื่อง</string>
+    <string name="nxt_idea_goal">ให้ฉันตั้งเป้าหมายและแสดงความคืบหน้าของฉัน</string>
+    <string name="nxt_idea_sound">เพิ่มเอฟเฟกต์เสียงพร้อมปุ่มปิดเสียง</string>
+    <string name="nxt_idea_best_score">เก็บคะแนนที่ดีที่สุดของฉันไว้ในอุปกรณ์เครื่องนี้</string>
+    <string name="nxt_idea_levels">เพิ่มระดับง่าย ปานกลาง และยาก</string>
+    <string name="nxt_idea_touch_controls">เพิ่มปุ่มควบคุมแบบสัมผัสบนหน้าจอ</string>
+    <string name="nxt_idea_pause">เพิ่มปุ่มหยุดชั่วคราว</string>
+    <string name="nxt_idea_share">เพิ่มปุ่มสำหรับแชร์ผลลัพธ์ของฉัน</string>
+    <string name="nxt_idea_mobile">ปรับเลย์เอาต์ให้พอดีกับหน้าจอโทรศัพท์ขนาดเล็กมากขึ้น</string>
+    <string name="nxt_idea_animations">เพิ่มแอนิเมชันที่ลื่นไหล</string>
+    <string name="nxt_idea_print">เพิ่มปุ่มพิมพ์พร้อมเลย์เอาต์ที่สะอาดตา</string>
+    <string name="nxt_idea_undo">เพิ่มปุ่มเลิกทำ</string>
+    <string name="nxt_idea_settings">ให้ฉันเปลี่ยนการตั้งค่า เช่น เวลาและสี</string>
+    <string name="nxt_idea_contact">เพิ่มปุ่มที่เปิดแอปอีเมลของฉันเพื่อติดต่อฉัน</string>
+    <string name="nxt_idea_faq">เพิ่มส่วนถามตอบ</string>
+    <string name="nxt_idea_colors">ให้ฉันเลือกสีเน้นได้</string>
+    <string name="nxt_idea_reset">เพิ่มปุ่มรีเซ็ตที่ถามยืนยันก่อนล้างข้อมูล</string>
+    <string name="nxt_idea_quiz_more">เพิ่มคำถามอีกและหน้าจอคะแนนสุดท้าย</string>
 </resources>

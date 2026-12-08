@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">இது இங்கே காட்ட முடியாத அளவு பெரியது.</string>
     <string name="app_data_error_network">இணைப்பு தோல்வியடைந்தது. இணையத்தைச் சரிபார்த்து மீண்டும் முயலவும்.</string>
     <string name="app_data_error_other">ஏதோ தவறு ஏற்பட்டது. மீண்டும் முயலவும்.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">அடுத்து என்ன?</string>
+    <string name="nxt_idea_dark_mode">என் தேர்வை நினைவில் வைத்திருக்கும் ஸ்விட்சுடன் டார்க் மோடைச் சேர்</string>
+    <string name="nxt_idea_save_here">என் பதிவுகளை இந்தச் சாதனத்தில் சேமி, அடுத்த முறையும் அவை இங்கேயே இருக்கட்டும்</string>
+    <string name="nxt_idea_export_csv">என் பதிவுகளை CSV கோப்பாக ஏற்றுமதி செய்ய அனுமதி</string>
+    <string name="nxt_idea_chart">காலப்போக்கில் என் பதிவுகளின் வரைபடத்தைச் சேர்</string>
+    <string name="nxt_idea_search">பட்டியலில் தேடல் பெட்டியையும் வடிகட்டிகளையும் சேர்</string>
+    <string name="nxt_idea_edit_delete">பதிவுகளைத் திருத்தவும் நீக்கவும் அனுமதி</string>
+    <string name="nxt_idea_categories">பதிவுகளை வகைகளாகப் பிரிக்க அனுமதி</string>
+    <string name="nxt_idea_stats">மொத்தங்கள், சராசரிகள், தொடர் நாட்களைக் காட்டு</string>
+    <string name="nxt_idea_goal">இலக்கை அமைக்க அனுமதித்து, என் முன்னேற்றத்தைக் காட்டு</string>
+    <string name="nxt_idea_sound">ஒலியடக்க பொத்தானுடன் ஒலி விளைவுகளைச் சேர்</string>
+    <string name="nxt_idea_best_score">என் சிறந்த மதிப்பெண்ணை இந்தச் சாதனத்தில் வைத்திரு</string>
+    <string name="nxt_idea_levels">எளிது, நடுத்தரம், கடினம் ஆகிய நிலைகளைச் சேர்</string>
+    <string name="nxt_idea_touch_controls">திரையில் தொடு கட்டுப்பாடுகளைச் சேர்</string>
+    <string name="nxt_idea_pause">இடைநிறுத்த பொத்தானைச் சேர்</string>
+    <string name="nxt_idea_share">என் முடிவைப் பகிர ஒரு பொத்தானைச் சேர்</string>
+    <string name="nxt_idea_mobile">சிறிய ஃபோன் திரைகளுக்கு அமைப்பு இன்னும் நன்றாகப் பொருந்தும்படி மாற்று</string>
+    <string name="nxt_idea_animations">மென்மையான அனிமேஷன்களைச் சேர்</string>
+    <string name="nxt_idea_print">தெளிவான அமைப்புடன் அச்சிடும் பொத்தானைச் சேர்</string>
+    <string name="nxt_idea_undo">செயலைத் திரும்பப் பெறும் பொத்தானைச் சேர்</string>
+    <string name="nxt_idea_settings">நேரம், நிறங்கள் போன்ற அமைப்புகளை மாற்ற அனுமதி</string>
+    <string name="nxt_idea_contact">என்னைத் தொடர்புகொள்ள என் மின்னஞ்சல் ஆப்ஸைத் திறக்கும் பொத்தானைச் சேர்</string>
+    <string name="nxt_idea_faq">கேள்வி பதில் பகுதியைச் சேர்</string>
+    <string name="nxt_idea_colors">முக்கிய நிறத்தை நான் தேர்ந்தெடுக்க அனுமதி</string>
+    <string name="nxt_idea_reset">அழிக்கும் முன் கேட்கும் மீட்டமை பொத்தானைச் சேர்</string>
+    <string name="nxt_idea_quiz_more">மேலும் கேள்விகளையும் இறுதி மதிப்பெண் திரையையும் சேர்</string>
 </resources>

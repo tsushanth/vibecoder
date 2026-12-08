@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">Bu bu yerda ko\'rsatish uchun juda katta.</string>
     <string name="app_data_error_network">Ulanishda xatolik. Internetni tekshirib, qayta urinib ko\'ring.</string>
     <string name="app_data_error_other">Xatolik yuz berdi. Qayta urinib ko\'ring.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Keyin nima?</string>
+    <string name="nxt_idea_dark_mode">Tanlovimni eslab qoladigan o\'tkazgichli tungi rejim qo\'shing</string>
+    <string name="nxt_idea_save_here">Yozuvlarimni shu qurilmada saqlang, keyingi safar ham shu yerda bo\'lsin</string>
+    <string name="nxt_idea_export_csv">Yozuvlarimni CSV faylga eksport qilishga ruxsat bering</string>
+    <string name="nxt_idea_chart">Yozuvlarimning vaqt bo\'yicha diagrammasini qo\'shing</string>
+    <string name="nxt_idea_search">Ro\'yxatga qidiruv maydoni va filtrlar qo\'shing</string>
+    <string name="nxt_idea_edit_delete">Yozuvlarni tahrirlash va o\'chirishga ruxsat bering</string>
+    <string name="nxt_idea_categories">Yozuvlarni toifalarga ajratishga ruxsat bering</string>
+    <string name="nxt_idea_stats">Jami, o\'rtacha qiymatlar va ketma-ket kunlarni ko\'rsating</string>
+    <string name="nxt_idea_goal">Maqsad belgilashga ruxsat bering va yutuqlarimni ko\'rsating</string>
+    <string name="nxt_idea_sound">Ovozni o\'chirish tugmasi bilan ovoz effektlarini qo\'shing</string>
+    <string name="nxt_idea_best_score">Eng yaxshi natijamni shu qurilmada saqlang</string>
+    <string name="nxt_idea_levels">Oson, o\'rta va qiyin darajalarni qo\'shing</string>
+    <string name="nxt_idea_touch_controls">Ekranda sensorli boshqaruv tugmalarini qo\'shing</string>
+    <string name="nxt_idea_pause">Pauza tugmasini qo\'shing</string>
+    <string name="nxt_idea_share">Natijamni ulashish tugmasini qo\'shing</string>
+    <string name="nxt_idea_mobile">Maket kichik telefon ekranlariga yaxshiroq sig\'sin</string>
+    <string name="nxt_idea_animations">Yumshoq animatsiyalar qo\'shing</string>
+    <string name="nxt_idea_print">Toza maketli chop etish tugmasini qo\'shing</string>
+    <string name="nxt_idea_undo">Bekor qilish tugmasini qo\'shing</string>
+    <string name="nxt_idea_settings">Sozlamalarni, masalan vaqt va ranglarni o\'zgartirishga ruxsat bering</string>
+    <string name="nxt_idea_contact">Men bilan bog\'lanish uchun elektron pochta ilovamni ochadigan tugma qo\'shing</string>
+    <string name="nxt_idea_faq">Savol-javoblar bo\'limini qo\'shing</string>
+    <string name="nxt_idea_colors">Asosiy rangni tanlashga ruxsat bering</string>
+    <string name="nxt_idea_reset">Tozalashdan oldin so\'raydigan qayta o\'rnatish tugmasini qo\'shing</string>
+    <string name="nxt_idea_quiz_more">Ko\'proq savollar va yakuniy natija ekranini qo\'shing</string>
 </resources>

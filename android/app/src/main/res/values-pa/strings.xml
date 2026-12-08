@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">ਇਹ ਇੱਥੇ ਦਿਖਾਉਣ ਲਈ ਬਹੁਤ ਵੱਡਾ ਹੈ।</string>
     <string name="app_data_error_network">ਕਨੈਕਸ਼ਨ ਨਾਕਾਮ ਰਿਹਾ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="app_data_error_other">ਕੁਝ ਗਲਤ ਹੋ ਗਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">ਅੱਗੇ ਕੀ?</string>
+    <string name="nxt_idea_dark_mode">ਇੱਕ ਡਾਰਕ ਮੋਡ ਜੋੜੋ, ਜਿਸ ਦੇ ਸਵਿੱਚ ਨਾਲ ਮੇਰੀ ਚੋਣ ਯਾਦ ਰਹੇ</string>
+    <string name="nxt_idea_save_here">ਮੇਰੀਆਂ ਐਂਟਰੀਆਂ ਇਸ ਡੀਵਾਈਸ \'ਤੇ ਸੰਭਾਲੋ, ਤਾਂ ਜੋ ਅਗਲੀ ਵਾਰ ਵੀ ਇੱਥੇ ਮਿਲਣ</string>
+    <string name="nxt_idea_export_csv">ਮੈਨੂੰ ਮੇਰੀਆਂ ਐਂਟਰੀਆਂ CSV ਫ਼ਾਈਲ ਵਿੱਚ ਐਕਸਪੋਰਟ ਕਰਨ ਦਿਓ</string>
+    <string name="nxt_idea_chart">ਮੇਰੀਆਂ ਐਂਟਰੀਆਂ ਦਾ ਸਮੇਂ ਦੇ ਨਾਲ ਚਾਰਟ ਜੋੜੋ</string>
+    <string name="nxt_idea_search">ਸੂਚੀ ਵਿੱਚ ਖੋਜ ਬਾਕਸ ਅਤੇ ਫ਼ਿਲਟਰ ਜੋੜੋ</string>
+    <string name="nxt_idea_edit_delete">ਮੈਨੂੰ ਐਂਟਰੀਆਂ ਸੰਪਾਦਿਤ ਕਰਨ ਅਤੇ ਹਟਾਉਣ ਦਿਓ</string>
+    <string name="nxt_idea_categories">ਮੈਨੂੰ ਐਂਟਰੀਆਂ ਨੂੰ ਸ਼੍ਰੇਣੀਆਂ ਵਿੱਚ ਵੰਡਣ ਦਿਓ</string>
+    <string name="nxt_idea_stats">ਕੁੱਲ, ਔਸਤ ਅਤੇ ਲਗਾਤਾਰ ਦਿਨਾਂ ਦੀਆਂ ਲੜੀਆਂ ਦਿਖਾਓ</string>
+    <string name="nxt_idea_goal">ਮੈਨੂੰ ਟੀਚਾ ਤੈਅ ਕਰਨ ਦਿਓ ਅਤੇ ਮੇਰੀ ਤਰੱਕੀ ਦਿਖਾਓ</string>
+    <string name="nxt_idea_sound">ਮਿਊਟ ਬਟਨ ਨਾਲ ਧੁਨੀ ਪ੍ਰਭਾਵ ਜੋੜੋ</string>
+    <string name="nxt_idea_best_score">ਮੇਰਾ ਸਭ ਤੋਂ ਵਧੀਆ ਸਕੋਰ ਇਸ ਡੀਵਾਈਸ \'ਤੇ ਸੰਭਾਲ ਕੇ ਰੱਖੋ</string>
+    <string name="nxt_idea_levels">ਆਸਾਨ, ਦਰਮਿਆਨੇ ਅਤੇ ਔਖੇ ਪੱਧਰ ਜੋੜੋ</string>
+    <string name="nxt_idea_touch_controls">ਸਕ੍ਰੀਨ \'ਤੇ ਟੱਚ ਕੰਟਰੋਲ ਜੋੜੋ</string>
+    <string name="nxt_idea_pause">ਇੱਕ ਪਾਜ਼ ਬਟਨ ਜੋੜੋ</string>
+    <string name="nxt_idea_share">ਮੇਰਾ ਨਤੀਜਾ ਸਾਂਝਾ ਕਰਨ ਲਈ ਇੱਕ ਬਟਨ ਜੋੜੋ</string>
+    <string name="nxt_idea_mobile">ਲੇਆਉਟ ਨੂੰ ਛੋਟੀਆਂ ਫ਼ੋਨ ਸਕ੍ਰੀਨਾਂ ਵਿੱਚ ਬਿਹਤਰ ਢੰਗ ਨਾਲ ਫਿੱਟ ਕਰੋ</string>
+    <string name="nxt_idea_animations">ਸੁਚਾਰੂ ਐਨੀਮੇਸ਼ਨ ਜੋੜੋ</string>
+    <string name="nxt_idea_print">ਸਾਫ਼-ਸੁਥਰੇ ਲੇਆਉਟ ਵਾਲਾ ਪ੍ਰਿੰਟ ਬਟਨ ਜੋੜੋ</string>
+    <string name="nxt_idea_undo">ਇੱਕ ਅਣਡੂ ਬਟਨ ਜੋੜੋ</string>
+    <string name="nxt_idea_settings">ਮੈਨੂੰ ਸੈਟਿੰਗਾਂ ਬਦਲਣ ਦਿਓ, ਜਿਵੇਂ ਸਮਾਂ ਅਤੇ ਰੰਗ</string>
+    <string name="nxt_idea_contact">ਇੱਕ ਅਜਿਹਾ ਬਟਨ ਜੋੜੋ ਜੋ ਮੇਰੇ ਨਾਲ ਸੰਪਰਕ ਕਰਨ ਲਈ ਮੇਰੀ ਈਮੇਲ ਐਪ ਖੋਲ੍ਹੇ</string>
+    <string name="nxt_idea_faq">ਸਵਾਲਾਂ ਅਤੇ ਜਵਾਬਾਂ ਦਾ ਇੱਕ ਭਾਗ ਜੋੜੋ</string>
+    <string name="nxt_idea_colors">ਮੈਨੂੰ ਐਕਸੈਂਟ ਰੰਗ ਚੁਣਨ ਦਿਓ</string>
+    <string name="nxt_idea_reset">ਇੱਕ ਰੀਸੈੱਟ ਬਟਨ ਜੋੜੋ ਜੋ ਸਾਫ਼ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਪੁੱਛੇ</string>
+    <string name="nxt_idea_quiz_more">ਹੋਰ ਸਵਾਲ ਅਤੇ ਅੰਤਿਮ ਸਕੋਰ ਸਕ੍ਰੀਨ ਜੋੜੋ</string>
 </resources>

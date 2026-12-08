@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">Энэ нь энд харуулахад хэт том байна.</string>
     <string name="app_data_error_network">Холболт амжилтгүй боллоо. Интернэтээ шалгаад дахин оролдоно уу.</string>
     <string name="app_data_error_other">Алдаа гарлаа. Дахин оролдоно уу.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Дараа нь юу хийх вэ?</string>
+    <string name="nxt_idea_dark_mode">Миний сонголтыг санадаг унтраалгатай харанхуй горим нэм</string>
+    <string name="nxt_idea_save_here">Миний оруулсан бичилтүүдийг энэ төхөөрөмжид хадгал, ингэснээр дараагийн удаа ч байх болно</string>
+    <string name="nxt_idea_export_csv">Миний бичилтүүдийг CSV файл руу экспортлох боломж олго</string>
+    <string name="nxt_idea_chart">Миний бичилтүүдийн цаг хугацааны явцыг харуулсан график нэм</string>
+    <string name="nxt_idea_search">Жагсаалтад хайлтын талбар болон шүүлтүүр нэм</string>
+    <string name="nxt_idea_edit_delete">Бичилтүүдийг засах, устгах боломж олго</string>
+    <string name="nxt_idea_categories">Бичилтүүдийг ангилалд хуваах боломж олго</string>
+    <string name="nxt_idea_stats">Нийт дүн, дундаж болон тасралтгүй цувааг харуул</string>
+    <string name="nxt_idea_goal">Зорилго тавьж, ахицыг минь харуулах боломж олго</string>
+    <string name="nxt_idea_sound">Дууг хаах товчтой дууны эффект нэм</string>
+    <string name="nxt_idea_best_score">Миний шилдэг оноог энэ төхөөрөмжид хадгал</string>
+    <string name="nxt_idea_levels">Хөнгөн, дунд, хүнд түвшин нэм</string>
+    <string name="nxt_idea_touch_controls">Дэлгэц дээрх хүрэлтийн удирдлага нэм</string>
+    <string name="nxt_idea_pause">Түр зогсоох товч нэм</string>
+    <string name="nxt_idea_share">Миний үр дүнг хуваалцах товч нэм</string>
+    <string name="nxt_idea_mobile">Бүдүүвчийг жижиг утасны дэлгэцэнд илүү сайн тохируул</string>
+    <string name="nxt_idea_animations">Жигд анимаци нэм</string>
+    <string name="nxt_idea_print">Цэвэрхэн бүдүүвчтэй хэвлэх товч нэм</string>
+    <string name="nxt_idea_undo">Буцаах товч нэм</string>
+    <string name="nxt_idea_settings">Цаг, өнгө зэрэг тохиргоог өөрчлөх боломж олго</string>
+    <string name="nxt_idea_contact">Надтай холбогдохын тулд миний имэйл апп-ыг нээдэг товч нэм</string>
+    <string name="nxt_idea_faq">Асуулт хариултын хэсэг нэм</string>
+    <string name="nxt_idea_colors">Тодотгол өнгийг сонгох боломж олго</string>
+    <string name="nxt_idea_reset">Арилгахын өмнө асуудаг шинэчлэх товч нэм</string>
+    <string name="nxt_idea_quiz_more">Илүү олон асуулт болон эцсийн онооны дэлгэц нэм</string>
 </resources>

@@ -561,4 +561,32 @@
     <string name="app_data_error_too_large">Este prea mare pentru a fi afișat aici.</string>
     <string name="app_data_error_network">Conexiunea a eșuat. Verifică internetul și încearcă din nou.</string>
     <string name="app_data_error_other">Ceva nu a funcționat. Încearcă din nou.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Și acum?</string>
+    <string name="nxt_idea_dark_mode">Adaugă un mod întunecat, cu un comutator care îmi reține alegerea</string>
+    <string name="nxt_idea_save_here">Salvează intrările mele pe acest dispozitiv, ca să fie aici și data viitoare</string>
+    <string name="nxt_idea_export_csv">Lasă-mă să export intrările într-un fișier CSV</string>
+    <string name="nxt_idea_chart">Adaugă un grafic cu intrările mele în timp</string>
+    <string name="nxt_idea_search">Adaugă o casetă de căutare și filtre pentru listă</string>
+    <string name="nxt_idea_edit_delete">Lasă-mă să editez și să șterg intrările</string>
+    <string name="nxt_idea_categories">Lasă-mă să sortez intrările pe categorii</string>
+    <string name="nxt_idea_stats">Afișează totaluri, medii și serii consecutive</string>
+    <string name="nxt_idea_goal">Lasă-mă să îmi stabilesc un obiectiv și afișează-mi progresul</string>
+    <string name="nxt_idea_sound">Adaugă efecte sonore, cu un buton de oprire a sunetului</string>
+    <string name="nxt_idea_best_score">Păstrează cel mai bun scor al meu pe acest dispozitiv</string>
+    <string name="nxt_idea_levels">Adaugă niveluri ușor, mediu și dificil</string>
+    <string name="nxt_idea_touch_controls">Adaugă comenzi tactile pe ecran</string>
+    <string name="nxt_idea_pause">Adaugă un buton de pauză</string>
+    <string name="nxt_idea_share">Adaugă un buton pentru a-mi distribui rezultatul</string>
+    <string name="nxt_idea_mobile">Adaptează mai bine aspectul la ecranele mici de telefon</string>
+    <string name="nxt_idea_animations">Adaugă animații fluide</string>
+    <string name="nxt_idea_print">Adaugă un buton de imprimare cu un aspect curat</string>
+    <string name="nxt_idea_undo">Adaugă un buton de anulare</string>
+    <string name="nxt_idea_settings">Lasă-mă să modific setările, precum orele și culorile</string>
+    <string name="nxt_idea_contact">Adaugă un buton care deschide aplicația mea de e-mail pentru a mă contacta</string>
+    <string name="nxt_idea_faq">Adaugă o secțiune de întrebări și răspunsuri</string>
+    <string name="nxt_idea_colors">Lasă-mă să aleg culoarea de accent</string>
+    <string name="nxt_idea_reset">Adaugă un buton de resetare care îmi cere confirmarea înainte de ștergere</string>
+    <string name="nxt_idea_quiz_more">Adaugă mai multe întrebări și un ecran final cu scorul</string>
 </resources>

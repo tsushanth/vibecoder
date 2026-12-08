@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">Ова е преголемо за да се прикаже овде.</string>
     <string name="app_data_error_network">Врската не успеа. Проверете го интернетот и обидете се повторно.</string>
     <string name="app_data_error_other">Нешто тргна наопаку. Обидете се повторно.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Што следи?</string>
+    <string name="nxt_idea_dark_mode">Додај темен режим со прекинувач што го помни мојот избор</string>
+    <string name="nxt_idea_save_here">Зачувај ги моите записи на овој уред за да ги има и следниот пат</string>
+    <string name="nxt_idea_export_csv">Дозволи ми да ги извезам моите записи во CSV датотека</string>
+    <string name="nxt_idea_chart">Додај графикон на моите записи низ времето</string>
+    <string name="nxt_idea_search">Додај поле за пребарување и филтри во списокот</string>
+    <string name="nxt_idea_edit_delete">Дозволи ми да ги уредувам и бришам записите</string>
+    <string name="nxt_idea_categories">Дозволи ми да ги сортирам записите во категории</string>
+    <string name="nxt_idea_stats">Прикажи збирови, просеци и серии</string>
+    <string name="nxt_idea_goal">Дозволи ми да поставам цел и прикажи ми го напредокот</string>
+    <string name="nxt_idea_sound">Додај звучни ефекти со копче за исклучување на звукот</string>
+    <string name="nxt_idea_best_score">Чувај го мојот најдобар резултат на овој уред</string>
+    <string name="nxt_idea_levels">Додај лесно, средно и тешко ниво</string>
+    <string name="nxt_idea_touch_controls">Додај контроли на допир на екранот</string>
+    <string name="nxt_idea_pause">Додај копче за пауза</string>
+    <string name="nxt_idea_share">Додај копче за споделување на мојот резултат</string>
+    <string name="nxt_idea_mobile">Прилагоди го распоредот подобро за мали екрани на телефон</string>
+    <string name="nxt_idea_animations">Додај мазни анимации</string>
+    <string name="nxt_idea_print">Додај копче за печатење со прегледен распоред</string>
+    <string name="nxt_idea_undo">Додај копче за враќање на последната акција</string>
+    <string name="nxt_idea_settings">Дозволи ми да ги менувам поставките, како времиња и бои</string>
+    <string name="nxt_idea_contact">Додај копче што ја отвора мојата апликација за е-пошта за контакт со мене</string>
+    <string name="nxt_idea_faq">Додај дел со прашања и одговори</string>
+    <string name="nxt_idea_colors">Дозволи ми да ја изберам акцентната боја</string>
+    <string name="nxt_idea_reset">Додај копче за ресетирање што прашува пред да избрише</string>
+    <string name="nxt_idea_quiz_more">Додај повеќе прашања и екран со конечен резултат</string>
 </resources>

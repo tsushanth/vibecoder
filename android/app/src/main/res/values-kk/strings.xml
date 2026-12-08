@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">Бұл мұнда көрсету үшін тым үлкен.</string>
     <string name="app_data_error_network">Байланыс орнамады. Интернетті тексеріп, қайталап көріңіз.</string>
     <string name="app_data_error_other">Бірдеңе дұрыс болмады. Қайталап көріңіз.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Енді не істейміз?</string>
+    <string name="nxt_idea_dark_mode">Таңдауымды есте сақтайтын қосқышы бар қараңғы режимді қосыңыз</string>
+    <string name="nxt_idea_save_here">Жазбаларымды осы құрылғыда сақтаңыз, келесі жолы да осында болсын</string>
+    <string name="nxt_idea_export_csv">Жазбаларымды CSV файлына экспорттауға мүмкіндік беріңіз</string>
+    <string name="nxt_idea_chart">Жазбаларымның уақыт бойынша диаграммасын қосыңыз</string>
+    <string name="nxt_idea_search">Тізімге іздеу жолағы мен сүзгілерді қосыңыз</string>
+    <string name="nxt_idea_edit_delete">Жазбаларды өңдеуге және жоюға мүмкіндік беріңіз</string>
+    <string name="nxt_idea_categories">Жазбаларды санаттарға бөлуге мүмкіндік беріңіз</string>
+    <string name="nxt_idea_stats">Жалпы сомаларды, орташа мәндерді және үздіксіз қатарларды көрсетіңіз</string>
+    <string name="nxt_idea_goal">Мақсат қоюға мүмкіндік беріп, жетістігімді көрсетіңіз</string>
+    <string name="nxt_idea_sound">Дыбысты өшіру түймесі бар дыбыс әсерлерін қосыңыз</string>
+    <string name="nxt_idea_best_score">Үздік нәтижемді осы құрылғыда сақтаңыз</string>
+    <string name="nxt_idea_levels">Оңай, орташа және қиын деңгейлерді қосыңыз</string>
+    <string name="nxt_idea_touch_controls">Экранға сенсорлық басқару элементтерін қосыңыз</string>
+    <string name="nxt_idea_pause">Кідірту түймесін қосыңыз</string>
+    <string name="nxt_idea_share">Нәтижемен бөлісу түймесін қосыңыз</string>
+    <string name="nxt_idea_mobile">Макетті шағын телефон экрандарына жақсырақ бейімдеңіз</string>
+    <string name="nxt_idea_animations">Жұмсақ анимацияларды қосыңыз</string>
+    <string name="nxt_idea_print">Таза макеті бар басып шығару түймесін қосыңыз</string>
+    <string name="nxt_idea_undo">Әрекетті болдырмау түймесін қосыңыз</string>
+    <string name="nxt_idea_settings">Уақыт пен түстер сияқты параметрлерді өзгертуге мүмкіндік беріңіз</string>
+    <string name="nxt_idea_contact">Маған хабарласу үшін электрондық пошта қолданбасын ашатын түйме қосыңыз</string>
+    <string name="nxt_idea_faq">Сұрақтар мен жауаптар бөлімін қосыңыз</string>
+    <string name="nxt_idea_colors">Акцент түсін таңдауға мүмкіндік беріңіз</string>
+    <string name="nxt_idea_reset">Тазалау алдында сұрайтын қалпына келтіру түймесін қосыңыз</string>
+    <string name="nxt_idea_quiz_more">Көбірек сұрақ пен қорытынды нәтиже экранын қосыңыз</string>
 </resources>

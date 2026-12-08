@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">Бул бул жерде көрсөтүүгө өтө чоң.</string>
     <string name="app_data_error_network">Туташуу ишке ашкан жок. Интернетти текшерип, кайра аракет кылыңыз.</string>
     <string name="app_data_error_other">Бир нерсе туура эмес болду. Кайра аракет кылыңыз.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Кийинки кадам?</string>
+    <string name="nxt_idea_dark_mode">Тандоомду эстеп калган которгучу бар караңгы режим кошуп бер</string>
+    <string name="nxt_idea_save_here">Жазууларымды ушул түзмөккө сактап бер, кийинки жолу да ошол бойдон турсун</string>
+    <string name="nxt_idea_export_csv">Жазууларымды CSV файлына экспорттоого мүмкүнчүлүк бер</string>
+    <string name="nxt_idea_chart">Жазууларымдын убакыт боюнча диаграммасын кошуп бер</string>
+    <string name="nxt_idea_search">Тизмеге издөө талаасын жана чыпкаларды кошуп бер</string>
+    <string name="nxt_idea_edit_delete">Жазууларды түзөтүп жана өчүрүүгө мүмкүнчүлүк бер</string>
+    <string name="nxt_idea_categories">Жазууларды категорияларга бөлүүгө мүмкүнчүлүк бер</string>
+    <string name="nxt_idea_stats">Жалпы суммаларды, орточо мааниилерди жана удаа жеңиштерди көрсөт</string>
+    <string name="nxt_idea_goal">Максат коюуга мүмкүнчүлүк бер жана ийгилигимди көрсөт</string>
+    <string name="nxt_idea_sound">Үнсүздөтүү баскычы бар үн эффекттерин кошуп бер</string>
+    <string name="nxt_idea_best_score">Мыкты упайымды ушул түзмөктө сактап бер</string>
+    <string name="nxt_idea_levels">Жеңил, орто жана оор деңгээлдерди кошуп бер</string>
+    <string name="nxt_idea_touch_controls">Экранга сенсордук башкаруу баскычтарын кошуп бер</string>
+    <string name="nxt_idea_pause">Тыным баскычын кошуп бер</string>
+    <string name="nxt_idea_share">Жыйынтыгымды бөлүшүү баскычын кошуп бер</string>
+    <string name="nxt_idea_mobile">Макетти кичине телефон экрандарына жакшыраак ылайыкташтыр</string>
+    <string name="nxt_idea_animations">Жумшак анимацияларды кошуп бер</string>
+    <string name="nxt_idea_print">Тыкан макети бар басып чыгаруу баскычын кошуп бер</string>
+    <string name="nxt_idea_undo">Аракетти жокко чыгаруу баскычын кошуп бер</string>
+    <string name="nxt_idea_settings">Убакыт жана түстөр сыяктуу жөндөөлөрдү өзгөртүүгө мүмкүнчүлүк бер</string>
+    <string name="nxt_idea_contact">Мен менен байланышуу үчүн электрондук почта колдонмосун ачуучу баскыч кошуп бер</string>
+    <string name="nxt_idea_faq">Суроолор жана жооптор бөлүмүн кошуп бер</string>
+    <string name="nxt_idea_colors">Акценттик түстү тандоого мүмкүнчүлүк бер</string>
+    <string name="nxt_idea_reset">Тазалоодон мурун сураган баштапкы абалга келтирүү баскычын кошуп бер</string>
+    <string name="nxt_idea_quiz_more">Көбүрөөк суроолорду жана акыркы упай экранын кошуп бер</string>
 </resources>

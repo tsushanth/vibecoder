@@ -549,4 +549,32 @@
     <string name="app_data_error_too_large">මෙය මෙහි පෙන්වීමට ඉතා විශාලයි.</string>
     <string name="app_data_error_network">සම්බන්ධතාව අසාර්ථක විය. ඔබේ අන්තර්ජාලය පරීක්ෂා කර නැවත උත්සාහ කරන්න.</string>
     <string name="app_data_error_other">මොකක්දෝ වැරැද්දක් සිදු විය. නැවත උත්සාහ කරන්න.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">මීළඟට කුමක්ද?</string>
+    <string name="nxt_idea_dark_mode">මගේ තේරීම මතක තබාගන්නා ස්විචයක් සහිත අඳුරු මාදිලියක් එක් කරන්න</string>
+    <string name="nxt_idea_save_here">මගේ සටහන් මෙම උපාංගයේ සුරකින්න, එවිට ඊළඟ වතාවේත් ඒවා මෙහි තිබේ</string>
+    <string name="nxt_idea_export_csv">මගේ සටහන් CSV ගොනුවකට අපනයනය කිරීමට ඉඩ දෙන්න</string>
+    <string name="nxt_idea_chart">කාලයත් සමග මගේ සටහන් පෙන්වන ප්‍රස්තාරයක් එක් කරන්න</string>
+    <string name="nxt_idea_search">ලැයිස්තුවට සෙවුම් කොටුවක් සහ පෙරහන් එක් කරන්න</string>
+    <string name="nxt_idea_edit_delete">සටහන් සංස්කරණය කිරීමට සහ මැකීමට ඉඩ දෙන්න</string>
+    <string name="nxt_idea_categories">සටහන් ප්‍රවර්ග වලට වර්ග කිරීමට ඉඩ දෙන්න</string>
+    <string name="nxt_idea_stats">එකතු, සාමාන්‍ය සහ අඛණ්ඩ දින පෙන්වන්න</string>
+    <string name="nxt_idea_goal">ඉලක්කයක් සැකසීමට ඉඩ දී මගේ ප්‍රගතිය පෙන්වන්න</string>
+    <string name="nxt_idea_sound">නිශ්ශබ්ද බොත්තමක් සහිත ශබ්ද ප්‍රයෝග එක් කරන්න</string>
+    <string name="nxt_idea_best_score">මගේ ඉහළම ලකුණු මෙම උපාංගයේ තබාගන්න</string>
+    <string name="nxt_idea_levels">පහසු, මධ්‍යම සහ අමාරු මට්ටම් එක් කරන්න</string>
+    <string name="nxt_idea_touch_controls">තිරය මත ස්පර්ශ පාලන එක් කරන්න</string>
+    <string name="nxt_idea_pause">විරාම බොත්තමක් එක් කරන්න</string>
+    <string name="nxt_idea_share">මගේ ප්‍රතිඵලය බෙදාගැනීමට බොත්තමක් එක් කරන්න</string>
+    <string name="nxt_idea_mobile">කුඩා දුරකථන තිරවලට පිරිසැලසුම වඩා හොඳින් ගැළපෙන්න සලස්වන්න</string>
+    <string name="nxt_idea_animations">සුමට ඇනිමේෂන් එක් කරන්න</string>
+    <string name="nxt_idea_print">පිරිසිදු පිරිසැලසුමක් සහිත මුද්‍රණ බොත්තමක් එක් කරන්න</string>
+    <string name="nxt_idea_undo">පසුගමන බොත්තමක් එක් කරන්න</string>
+    <string name="nxt_idea_settings">වේලාවන් සහ වර්ණ වැනි සැකසුම් වෙනස් කිරීමට ඉඩ දෙන්න</string>
+    <string name="nxt_idea_contact">මා අමතන්න මගේ ඊමේල් යෙදුම විවෘත කරන බොත්තමක් එක් කරන්න</string>
+    <string name="nxt_idea_faq">ප්‍රශ්න සහ පිළිතුරු කොටසක් එක් කරන්න</string>
+    <string name="nxt_idea_colors">උච්චාරණ වර්ණය තේරීමට ඉඩ දෙන්න</string>
+    <string name="nxt_idea_reset">හිස් කිරීමට පෙර ඇසෙන යළි සැකසීමේ බොත්තමක් එක් කරන්න</string>
+    <string name="nxt_idea_quiz_more">තවත් ප්‍රශ්න සහ අවසාන ලකුණු තිරයක් එක් කරන්න</string>
 </resources>

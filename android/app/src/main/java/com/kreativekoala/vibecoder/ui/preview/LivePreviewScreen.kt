@@ -62,7 +62,7 @@ fun LivePreviewScreen(
     showDeployDialog: Boolean,
     onDeployConfirm: (String) -> Unit,
     onDeployDismiss: () -> Unit,
-    /** The text, and "suggestion" when it is the [initialTweak] idea left unchanged (null when typed). */
+    /** The text, and "suggestion" when it is the [initialTweak] idea left unchanged, "next_step_chip" for a suggestion chip (null when typed). */
     onTweak: (String, String?) -> Unit = { _, _ -> },
     /** A suggested tweak to put in the change box when the screen opens (the next-step ideas). The bar opens with it. */
     initialTweak: String? = null,
@@ -559,7 +559,13 @@ fun LivePreviewScreen(
             )
         }
 
-        tweakOutcome?.let { TweakOutcomeCard(it, onTweakOutcomeDismissed, Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) }
+        tweakOutcome?.let {
+            TweakOutcomeCard(
+                it, onTweakOutcomeDismissed, Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                onNextStep = { text -> onTweak(text, com.kreativekoala.vibecoder.ui.nextstep.NextStep.VIA_CHIP) },
+                chipsEnabled = !isTweaking
+            )
+        }
 
         // Bottom area: either expanded tweak bar or collapsed "Improve" FAB
         Box(

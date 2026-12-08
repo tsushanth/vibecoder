@@ -608,4 +608,32 @@
     <string name="app_data_error_too_large">Слишком большой объём, чтобы показать здесь.</string>
     <string name="app_data_error_network">Не удалось подключиться. Проверьте интернет и повторите попытку.</string>
     <string name="app_data_error_other">Что-то пошло не так. Повторите попытку.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Что дальше?</string>
+    <string name="nxt_idea_dark_mode">Добавь тёмную тему с переключателем, который запоминает мой выбор</string>
+    <string name="nxt_idea_save_here">Сохраняй мои записи на этом устройстве, чтобы они были на месте в следующий раз</string>
+    <string name="nxt_idea_export_csv">Дай мне экспортировать мои записи в файл CSV</string>
+    <string name="nxt_idea_chart">Добавь график моих записей по времени</string>
+    <string name="nxt_idea_search">Добавь в список поиск и фильтры</string>
+    <string name="nxt_idea_edit_delete">Дай мне редактировать и удалять записи</string>
+    <string name="nxt_idea_categories">Дай мне распределять записи по категориям</string>
+    <string name="nxt_idea_stats">Покажи итоги, средние значения и серии</string>
+    <string name="nxt_idea_goal">Дай мне задать цель и показывай мой прогресс</string>
+    <string name="nxt_idea_sound">Добавь звуковые эффекты с кнопкой отключения звука</string>
+    <string name="nxt_idea_best_score">Храни мой лучший результат на этом устройстве</string>
+    <string name="nxt_idea_levels">Добавь лёгкий, средний и сложный уровни</string>
+    <string name="nxt_idea_touch_controls">Добавь экранные сенсорные кнопки управления</string>
+    <string name="nxt_idea_pause">Добавь кнопку паузы</string>
+    <string name="nxt_idea_share">Добавь кнопку, чтобы поделиться моим результатом</string>
+    <string name="nxt_idea_mobile">Сделай так, чтобы макет лучше подходил для маленьких экранов телефонов</string>
+    <string name="nxt_idea_animations">Добавь плавную анимацию</string>
+    <string name="nxt_idea_print">Добавь кнопку печати с аккуратным макетом</string>
+    <string name="nxt_idea_undo">Добавь кнопку отмены действия</string>
+    <string name="nxt_idea_settings">Дай мне менять настройки, например время и цвета</string>
+    <string name="nxt_idea_contact">Добавь кнопку, которая открывает мою почту, чтобы связаться со мной</string>
+    <string name="nxt_idea_faq">Добавь раздел с вопросами и ответами</string>
+    <string name="nxt_idea_colors">Дай мне выбирать акцентный цвет</string>
+    <string name="nxt_idea_reset">Добавь кнопку сброса, которая спрашивает подтверждение перед очисткой</string>
+    <string name="nxt_idea_quiz_more">Добавь больше вопросов и экран с итоговым результатом</string>
 </resources>
