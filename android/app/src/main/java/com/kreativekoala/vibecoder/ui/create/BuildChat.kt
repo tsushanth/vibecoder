@@ -29,9 +29,12 @@ import com.kreativekoala.vibecoder.ui.theme.*
 import com.kreativekoala.vibecoder.ui.apps.explore.ExploreListingSection
 import com.kreativekoala.vibecoder.ui.apps.keys.AppKeysSection
 import com.kreativekoala.vibecoder.ui.browse.classifyText
+import com.kreativekoala.vibecoder.data.model.NextStepItem
 import com.kreativekoala.vibecoder.ui.components.BuildNotesView
 import com.kreativekoala.vibecoder.ui.nextstep.NextStep
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepCard
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepChips
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepChipsSpec
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents
 import kotlinx.coroutines.delay
 
@@ -58,7 +61,7 @@ fun BuildChatThread(
     onOpenPreview: () -> Unit,
     onPublish: () -> Unit,
     onNewApp: () -> Unit,
-    /** The text, and "suggestion" when it is one of the suggested tweaks (null when typed). */
+    /** The text, and "suggestion" (static idea) or "next_step_chip" (server suggestion) when it came from one (null when typed). */
     onTweak: (String, String?) -> Unit,
     /** The person emptied the box that held a change which did not go through. */
     onDraftDropped: () -> Unit = {},
@@ -82,6 +85,14 @@ fun BuildChatThread(
     // Next step after a build: the tweak idea the person tapped (so its send is marked as a suggestion), a nudge when the finished app
     // has sat unpublished for a while, and one "publish before you go?" question when they start a new app without publishing.
     var suggestedText by remember { mutableStateOf<String?>(null) }
+    // The server's suggestion chips already tapped in this thread (a set is gone once used); a new build starts over.
+    var usedChips by remember(state.buildProjectId) { mutableStateOf(emptySet<String>()) }
+    val chipsProject = state.buildProjectId ?: state.savedProjectId ?: ""
+    val sendChip: (String, Int, NextStepItem, String) -> Unit = { key, slot, item, text ->
+        NextStepEvents.suggestTapped(slot, item.id)
+        usedChips = usedChips + key
+        onTweak(text, NextStep.VIA_CHIP) // the same path as the send button; the change box is left as it is
+    }
     var nudge by remember(state.buildProjectId) { mutableStateOf(false) }
     var leaveAsked by remember(state.buildProjectId) { mutableStateOf(false) }
     var showLeave by remember { mutableStateOf(false) }
@@ -253,6 +264,16 @@ fun BuildChatThread(
                     isPublishing = state.isDeploying,
                     nudge = nudge,
                     onPublish = { NextStepEvents.publishTapped(category); onPublishOneTap() },
+                    chips = if (state.buildNextSteps.isEmpty()) null else {
+                        val key = "$chipsProject:build"
+                        NextStepChipsSpec(
+                            eventKey = key,
+                            // only under the latest finished build: once a change was sent (or a chip tapped) they are old
+                            items = if (state.tweakTurns.isEmpty() && key !in usedChips) state.buildNextSteps else emptyList(),
+                            enabled = !state.isTweaking,
+                            onTap = { slot, item, text -> sendChip(key, slot, item, text) }
+                        )
+                    },
                     onIdea = { slot, text ->
                         NextStepEvents.tweakTapped(category, slot)
                         tweakText = text
@@ -291,6 +312,16 @@ fun BuildChatThread(
                         turn.notes?.let {
                             if (turn.changedApp) Spacer(Modifier.height(8.dp))
                             BuildNotesView(it, isChange = true)
+                        }
+                        val chipKey = "$chipsProject:turn$i:${turn.sentAtMs}"
+                        if (turn.done == true && i == state.tweakTurns.lastIndex && turn.nextSteps.isNotEmpty() && chipKey !in usedChips) {
+                            Spacer(Modifier.height(12.dp))
+                            NextStepChips(
+                                eventKey = chipKey,
+                                items = turn.nextSteps,
+                                enabled = !state.isTweaking,
+                                onTap = { slot, item, text -> sendChip(chipKey, slot, item, text) }
+                            )
                         }
                         if (turn.changedApp && i == state.tweakTurns.lastIndex && (state.bundleDir != null || state.previewUrl != null)) {
                             TextButton(onClick = onOpenPreview) { Text(stringResource(R.string.build_chat_open_preview), color = VibePurple) }

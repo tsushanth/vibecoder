@@ -13,6 +13,8 @@ import com.kreativekoala.vibecoder.ui.paywall.GenerationLimit
 import androidx.lifecycle.viewModelScope
 import com.kreativekoala.vibecoder.data.model.AnswerRequest
 import com.kreativekoala.vibecoder.data.model.BuildNotes
+import com.kreativekoala.vibecoder.data.model.NextStepItem
+import com.kreativekoala.vibecoder.data.model.NextStepsParser
 import com.kreativekoala.vibecoder.data.model.TweakOutcome
 import com.kreativekoala.vibecoder.data.model.BuildPlan
 import com.kreativekoala.vibecoder.data.model.BuildQuestion
@@ -60,7 +62,15 @@ enum class ChatStage { Idle, Planning, PlanReady, Building, Question, Answered, 
  * A follow-up in the chat thread. `done` = null while running, true/false when finished. [reply] is set when it was a question
  * that was answered in words (nothing changed); [notes] is what the builder said about a change.
  */
-data class TweakTurn(val text: String, val done: Boolean? = null, val reply: String? = null, val notes: BuildNotes? = null, val sentAtMs: Long = 0L) {
+data class TweakTurn(
+    val text: String,
+    val done: Boolean? = null,
+    val reply: String? = null,
+    val notes: BuildNotes? = null,
+    val sentAtMs: Long = 0L,
+    /** Suggested next changes the server sent with this change (not kept when the app is closed). */
+    val nextSteps: List<NextStepItem> = emptyList()
+) {
     /** Whether this turn made a new version of the app. */
     val changedApp: Boolean get() = done == true && reply == null && notes?.unchanged != true
 }
@@ -114,6 +124,8 @@ data class CreateUiState(
     val chatReply: String? = null,
     /** What the builder said about the build shown in [ChatStage.Ready]. */
     val buildNotes: BuildNotes? = null,
+    /** The server's suggested next changes for the build shown in [ChatStage.Ready]; empty when it sent none (then the static ideas show). */
+    val buildNextSteps: List<NextStepItem> = emptyList(),
     /** What the last change came back with, for the preview screen (the chat thread keeps its own in [tweakTurns]). */
     val tweakOutcome: TweakOutcome? = null,
     val previewUrl: String? = null,
@@ -633,6 +645,7 @@ class CreateViewModel @Inject constructor(
                 answerError = null,
                 chatReply = null,
                 buildNotes = null,
+                buildNextSteps = emptyList(),
                 tweakOutcome = null,
                 buildPhase = "",
                 buildDetail = "",
@@ -745,7 +758,7 @@ class CreateViewModel @Inject constructor(
                         is SseEvent.Result -> {
                             val pid = event.projectId ?: queuedProjectId
                             if (pid != null) {
-                                finishReady(pid, event.bundle, event.previewUrl, event.notes)
+                                finishReady(pid, event.bundle, event.previewUrl, event.notes, NextStepsParser.parse(event.nextSteps))
                             }
                         }
                         is SseEvent.Reply -> showAnswer(event.reply)
@@ -827,7 +840,7 @@ class CreateViewModel @Inject constructor(
                             )
                         }
                         when (p.status.lowercase()) {
-                            "ready" -> { finishReady(projectId, null, null, p.notes); return@launch }
+                            "ready" -> { finishReady(projectId, null, null, p.notes, NextStepsParser.parse(p.nextSteps)); return@launch }
                             "failed" -> {
                                 if (p.systemBusy) showSystemBusy() else failBuild(p.error ?: appContext.appString(R.string.err_build_failed))
                                 return@launch
@@ -994,7 +1007,7 @@ class CreateViewModel @Inject constructor(
         _uiState.update { it.copy(isAnswering = false, answerError = message) }
     }
 
-    private suspend fun finishReady(projectId: String, inlineBundle: String?, inlinePreview: String?, notes: BuildNotes? = null) {
+    private suspend fun finishReady(projectId: String, inlineBundle: String?, inlinePreview: String?, notes: BuildNotes? = null, nextSteps: List<NextStepItem> = emptyList()) {
         if (finishing) return
         finishing = true
         var bundle = inlineBundle?.takeIf { it.isNotBlank() }
@@ -1031,6 +1044,7 @@ class CreateViewModel @Inject constructor(
                 bundleBase64 = bundle,
                 previewUrl = previewUrl,
                 buildNotes = notes?.takeIf { n -> n.hasContent },
+                buildNextSteps = nextSteps,
                 progressPercent = 100.0,
                 buildPhase = "Complete",
                 buildFinishedAtMs = System.currentTimeMillis()
@@ -1065,7 +1079,7 @@ class CreateViewModel @Inject constructor(
                 deployedUrl = null, showDeployDialog = false, isTweaking = false, tweakPhase = "",
                 feedbackSent = null, versionNumber = 0, buildFinishedAtMs = null,
                 buildQuestion = null, isAnswering = false, answerError = null,
-                chatReply = null, buildNotes = null, tweakOutcome = null
+                chatReply = null, buildNotes = null, buildNextSteps = emptyList(), tweakOutcome = null
             )
         }
         maybeShowRatingPrompt()
@@ -1279,12 +1293,13 @@ class CreateViewModel @Inject constructor(
                             )
                             UnsentTweak.forget(appContext, projectId)
                             val notes = event.notes?.takeIf { it.hasContent }
+                            val nextSteps = NextStepsParser.parse(event.nextSteps)
                             _uiState.update {
                                 it.copy(
                                     isTweaking = false,
                                     tweakPhase = "",
-                                    tweakTurns = markLastTweak(it.tweakTurns, true, notes = notes),
-                                    tweakOutcome = notes?.let { n -> TweakOutcome(notes = n) },
+                                    tweakTurns = markLastTweak(it.tweakTurns, true, notes = notes, nextSteps = nextSteps),
+                                    tweakOutcome = if (notes != null || nextSteps.isNotEmpty()) TweakOutcome(notes = notes, nextSteps = nextSteps) else null,
                                     bundleDir = bundleDir,
                                     bundleBase64 = event.bundle,
                                     versionNumber = if (notes?.unchanged == true) it.versionNumber else it.versionNumber + 1
@@ -1340,10 +1355,10 @@ class CreateViewModel @Inject constructor(
         _uiState.update { it.copy(tweakOutcome = null) }
     }
 
-    private fun markLastTweak(turns: List<TweakTurn>, ok: Boolean, reply: String? = null, notes: BuildNotes? = null): List<TweakTurn> {
+    private fun markLastTweak(turns: List<TweakTurn>, ok: Boolean, reply: String? = null, notes: BuildNotes? = null, nextSteps: List<NextStepItem> = emptyList()): List<TweakTurn> {
         if (!ok) com.kreativekoala.ratingkit.RatingKit.reportError() // visible "tweak didn't go through": stay quiet for a while
         val i = turns.indexOfLast { it.done == null }
-        return if (i < 0) turns else turns.toMutableList().also { it[i] = it[i].copy(done = ok, reply = reply, notes = notes) }
+        return if (i < 0) turns else turns.toMutableList().also { it[i] = it[i].copy(done = ok, reply = reply, notes = notes, nextSteps = nextSteps) }
     }
 
     fun sendFeedback(rating: String) {

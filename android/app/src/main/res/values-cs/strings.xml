@@ -561,4 +561,32 @@
     <string name="app_data_error_too_large">Je to příliš velké na zobrazení.</string>
     <string name="app_data_error_network">Připojení selhalo. Zkontrolujte internet a zkuste to znovu.</string>
     <string name="app_data_error_other">Něco se pokazilo. Zkuste to znovu.</string>
+
+    <!-- Next steps: English until translated -->
+    <string name="nxt_title">What next?</string>
+    <string name="nxt_idea_dark_mode">Add a dark mode with a switch that remembers my choice</string>
+    <string name="nxt_idea_save_here">Save my entries on this device so they are still here next time</string>
+    <string name="nxt_idea_export_csv">Let me export my entries to a CSV file</string>
+    <string name="nxt_idea_chart">Add a chart of my entries over time</string>
+    <string name="nxt_idea_search">Add a search box and filters to the list</string>
+    <string name="nxt_idea_edit_delete">Let me edit and delete entries</string>
+    <string name="nxt_idea_categories">Let me sort entries into categories</string>
+    <string name="nxt_idea_stats">Show totals, averages and streaks</string>
+    <string name="nxt_idea_goal">Let me set a goal and show my progress</string>
+    <string name="nxt_idea_sound">Add sound effects with a mute button</string>
+    <string name="nxt_idea_best_score">Keep my best score on this device</string>
+    <string name="nxt_idea_levels">Add easy, medium and hard levels</string>
+    <string name="nxt_idea_touch_controls">Add on-screen touch controls</string>
+    <string name="nxt_idea_pause">Add a pause button</string>
+    <string name="nxt_idea_share">Add a button to share my result</string>
+    <string name="nxt_idea_mobile">Make the layout fit small phone screens better</string>
+    <string name="nxt_idea_animations">Add smooth animations</string>
+    <string name="nxt_idea_print">Add a print button with a clean layout</string>
+    <string name="nxt_idea_undo">Add an undo button</string>
+    <string name="nxt_idea_settings">Let me change the settings, like times and colors</string>
+    <string name="nxt_idea_contact">Add a button that opens my email app to contact me</string>
+    <string name="nxt_idea_faq">Add a questions and answers section</string>
+    <string name="nxt_idea_colors">Let me pick the accent color</string>
+    <string name="nxt_idea_reset">Add a reset button that asks before clearing</string>
+    <string name="nxt_idea_quiz_more">Add more questions and a final score screen</string>
 </resources>

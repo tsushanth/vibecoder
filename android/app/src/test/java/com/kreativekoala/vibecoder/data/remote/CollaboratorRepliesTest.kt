@@ -81,8 +81,8 @@ class CollaboratorRepliesTest {
 
     @Test fun each_request_says_what_this_app_can_show() {
         fun sent(body: Any) = gson.toJson(body).substringAfter("\"capabilities\":").substringBefore("]") + "]"
-        assertEquals("""["ask","notes","answer"]""", sent(GenerateRequest(prompt = "p", userId = "u")))
-        assertEquals("""["ask","notes"]""", sent(AnswerRequest("u", option = 0, round = 1)))
-        assertEquals("""["notes","answer"]""", sent(TweakRequest("u", "make it blue")))
+        assertEquals("""["ask","notes","answer","nextSteps"]""", sent(GenerateRequest(prompt = "p", userId = "u")))
+        assertEquals("""["ask","notes","nextSteps"]""", sent(AnswerRequest("u", option = 0, round = 1)))
+        assertEquals("""["notes","answer","nextSteps"]""", sent(TweakRequest("u", "make it blue")))
     }
 }

@@ -13,6 +13,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,6 +27,8 @@ import androidx.compose.ui.unit.sp
 import com.kreativekoala.vibecoder.R
 import com.kreativekoala.vibecoder.data.model.BuildNotes
 import com.kreativekoala.vibecoder.data.model.TweakOutcome
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepChips
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents
 import com.kreativekoala.vibecoder.ui.theme.*
 
 /**
@@ -53,7 +59,20 @@ private fun NoteLine(heading: String, words: String?) {
 
 /** What the last change came back with, shown where the change was typed outside the build chat. Long text scrolls. */
 @Composable
-fun TweakOutcomeCard(outcome: TweakOutcome, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun TweakOutcomeCard(
+    outcome: TweakOutcome,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** Sends a suggestion chip's text as the next change request; without it no chips are shown. */
+    onNextStep: ((String) -> Unit)? = null,
+    /** False while a change is running: the chips are shown but cannot be tapped. */
+    chipsEnabled: Boolean = true,
+    /** Names this outcome for the "shown" count (the project, when known). */
+    eventKey: String = "",
+) {
+    // The suggestions belong to this outcome only: a tap uses them up, and the next outcome is a new set.
+    var used by remember(outcome) { mutableStateOf(false) }
+    val chipKey = remember(outcome) { "$eventKey:outcome:${System.nanoTime()}" }
     Row(
         modifier = modifier.fillMaxWidth().heightIn(max = 220.dp).clip(RoundedCornerShape(16.dp)).background(DarkSurfaceVariant)
             .border(1.dp, DarkBorder, RoundedCornerShape(16.dp)).padding(start = 14.dp),
@@ -66,6 +85,19 @@ fun TweakOutcomeCard(outcome: TweakOutcome, onDismiss: () -> Unit, modifier: Mod
                 reply != null -> SelectionContainer { Text(reply, color = TextPrimary, fontSize = 14.sp) }
                 notes != null -> BuildNotesView(notes, isChange = true)
                 else -> Text(stringResource(R.string.build_chat_tweak_done), color = TextPrimary, fontSize = 14.sp)
+            }
+            if (onNextStep != null && !used && reply == null && outcome.nextSteps.isNotEmpty()) {
+                Spacer(Modifier.height(12.dp))
+                NextStepChips(
+                    eventKey = chipKey,
+                    items = outcome.nextSteps,
+                    enabled = chipsEnabled,
+                    onTap = { slot, item, text ->
+                        NextStepEvents.suggestTapped(slot, item.id)
+                        used = true
+                        onNextStep(text)
+                    }
+                )
             }
         }
         IconButton(onClick = onDismiss) {

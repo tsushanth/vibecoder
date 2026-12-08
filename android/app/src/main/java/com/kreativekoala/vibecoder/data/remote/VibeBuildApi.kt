@@ -60,7 +60,8 @@ interface VibeBuildApi {
         /** This app can show a question, the builder's notes and a reply in words (see BUILD_CAPABILITIES). */
         @Query("ask") ask: Int = 1,
         @Query("notes") notes: Int = 1,
-        @Query("answer") answer: Int = 1
+        @Query("answer") answer: Int = 1,
+        @Query("nextSteps") nextSteps: Int = 1
     ): ProjectProgress
 
     /** Answers the question a build came back with; the same project then builds. */

@@ -1,5 +1,6 @@
 package com.kreativekoala.vibecoder.data.model
 
+import com.google.gson.JsonElement
 import com.google.gson.annotations.SerializedName
 
 sealed class SseEvent {
@@ -35,7 +36,11 @@ sealed class SseEvent {
         @SerializedName("generation_time") val generationTime: String? = null,
         @SerializedName("generationTime") val generationTimeAlt: String? = null,
         /** What the builder said about this build or change. Absent from older servers. */
-        val notes: BuildNotes? = null
+        val notes: BuildNotes? = null,
+        /** Up to three suggested next changes (raw JSON, read with [NextStepsParser]). Absent unless asked for and switched on. */
+        val nextSteps: JsonElement? = null,
+        /** One plain line that repeats [notes]; never shown. */
+        val summary: String? = null
     ) : SseEvent()
 
     /** A question about the app was answered in words: nothing was built or changed. */
