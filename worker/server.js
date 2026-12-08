@@ -187,7 +187,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     const done = plan?.finish(r.files); // after any repair: what ships never has a table open wider than the floor allows
     if (done) r.files = done.files;
     writeFiles(projectDir, injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null, authCode: AUTH_CODE_ON }), { hooks: PACK_HOOKS, enabled: PACK_ON }));
-    return { success: true, ...(r.unchanged && { unchanged: true }), model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, checkLoop, picture, notes: r.notes, data: done?.record, edits: r.edits, toolLoop: r.toolLoop };
+    return { success: true, ...(r.unchanged && { unchanged: true }), model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, checkLoop, picture, notes: r.notes, data: done?.record, edits: r.edits, toolLoop: r.toolLoop, unresolved: r.unresolved };
 }
 
 // One outcome line per build, logged exactly once on every exit path (including the silent error paths).
@@ -205,7 +205,7 @@ function makeOutcome(requestId, kind, direct) {
         else if (r?.error === 'Timeout') result = 'timeout';
         else if (r && !r.success) result = 'cli_no_app';
         else result = 'provider_error';
-        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, picture: r?.picture, ...(r?.question && { asked: true }), ...(r?.reply && { answered: true }), ...(r?.checkLoop && { checkLoop: r.checkLoop }), ...(r?.nothingChanged && { nothingChanged: true }), ...(r?.unchanged && { unchanged: true }), ...(r?.data && { data: r.data }), ...(r?.edits && { edits: r.edits }), ...(r?.toolLoop && { toolLoop: r.toolLoop }), latencyMs: Date.now() - t0 });
+        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, picture: r?.picture, ...(r?.question && { asked: true }), ...(r?.reply && { answered: true }), ...(r?.checkLoop && { checkLoop: r.checkLoop }), ...(r?.nothingChanged && { nothingChanged: true }), ...(r?.unchanged && { unchanged: true }), ...(r?.data && { data: r.data }), ...(r?.edits && { edits: r.edits }), ...(r?.toolLoop && { toolLoop: r.toolLoop }), ...(r?.unresolved?.length && { unresolved: r.unresolved.length, unresolvedWhy: r.unresolved.slice(0, 3).map((p) => String(p).slice(0, 120)) }), latencyMs: Date.now() - t0 });
     };
     return ctx;
 }
