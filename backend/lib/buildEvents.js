@@ -132,6 +132,14 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
         } catch { /* ignore */ }
     }
 
+    /** Next-step suggestions went out with a build (count only, never the words). Call before buildReady, like notesSent. */
+    function nextStepsSent(projectId, { userId, source, count } = {}) {
+        try {
+            const s = starts.get(projectId) || {};
+            emit('next_steps_sent', { userId: s.userId || userId || null, props: { source: s.source || source, build_kind: s.kind, count } });
+        } catch { /* ignore */ }
+    }
+
     const buildReady = (projectId, opts) => outcome('build_ready', projectId, opts);
     const buildFailed = (projectIds, opts) => outcome('build_failed', projectIds, opts);
 
@@ -148,5 +156,5 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
         } catch { return false; }
     }
 
-    return { buildStarted, planRequested, buildAsked, buildAnswered, notesSent, buildReady, buildFailed, loginDue, _sizes: () => ({ starts: starts.size, plans: plans.size, logins: logins.size }) };
+    return { buildStarted, planRequested, buildAsked, buildAnswered, notesSent, nextStepsSent, buildReady, buildFailed, loginDue, _sizes: () => ({ starts: starts.size, plans: plans.size, logins: logins.size }) };
 }

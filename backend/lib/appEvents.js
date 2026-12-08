@@ -59,6 +59,14 @@ export const EVENTS = Object.freeze([
     // A finished build or change went out with the builder's notes (what it did, what was not checked, a next step) to a client
     // that can show them. props.unchanged: a change that left every file as it was. The words are never stored.
     'notes_sent',
+    // Next-step suggestions after a build or change (lib/collabFlow.js, worker/lib/nextsteps.js). next_steps_sent: the API gave them to a client
+    // that can show them (props.count, source, build_kind); next_steps_shown / next_step_tapped: the client showed them / the person tapped one
+    // (POST /api/events/next-step; props.slot, idea); next_steps_followup: a change request arrived for the project within 10 minutes of
+    // sending them (props.via next_step_chip or typed). The words are never stored, only the closed idea id.
+    'next_steps_sent',
+    'next_steps_shown',
+    'next_step_tapped',
+    'next_steps_followup',
     // The maker saw an error their app threw in the preview (POST /api/events/preview-error). A tap on "Fix this" is the change itself:
     // tweak_submitted / tweak_ready / tweak_failed with props.via fix_error. No error text is stored.
     'preview_error_shown',
@@ -110,13 +118,15 @@ export const ERROR_CODES = Object.freeze([
 export const PUSH_KINDS = Object.freeze(['build_ready', 'build_failed', 'tweak_reminder', 'other']);
 // via: where a next-step prompt or a publish came from (the card under a finished build, or the reminder on a later visit / notification) and
 // whether a tweak was a suggested one, typed, or a "Fix this" on a preview error. category: which kind of app the suggestions were chosen for.
-export const NEXT_STEP_VIA = Object.freeze(['next_step', 'reminder', 'suggestion', 'typed', 'manual', 'fix_error']);
+export const NEXT_STEP_VIA = Object.freeze(['next_step', 'reminder', 'suggestion', 'typed', 'manual', 'fix_error', 'next_step_chip']);
 export const NEXT_STEP_CATEGORIES = Object.freeze(['games', 'tools', 'sites', 'trackers']);
 export const NEXT_STEP_ACTIONS = Object.freeze({
     publish_shown: 'publish_prompt_shown',
     publish_tapped: 'publish_prompt_tapped',
     tweak_shown: 'tweak_prompt_shown',
     tweak_tapped: 'tweak_prompt_tapped',
+    suggest_shown: 'next_steps_shown',
+    suggest_tapped: 'next_step_tapped',
 });
 export const PUSH_OUTCOMES = Object.freeze(['sent', 'failed', 'unregistered', 'not_configured', 'no_token']);
 
@@ -151,6 +161,7 @@ const PROP_VALIDATORS = Object.freeze({
     notifications_enabled: bool,
     via: oneOf(NEXT_STEP_VIA),
     category: oneOf(NEXT_STEP_CATEGORIES),
+    idea: (v) => (typeof v === 'string' && /^[a-z][a-z_]{1,31}$/.test(v) ? v : undefined), // which next-step idea (a closed list in the worker)
     slot: intIn(0, 9), // which of the suggested tweaks (0 to 2 today)
     option_count: intIn(2, 4),
     option_index: intIn(0, 3),

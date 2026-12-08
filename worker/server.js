@@ -33,6 +33,7 @@ import { loadVibeSdk, loadVibeVerifySdk, injectSdk, withVibeRules } from './lib/
 import { flagOn, withAuthCodeRules } from './lib/sdkflags.js';
 import { createBackendPlan } from './lib/backendplan.js';
 import { inboxOn } from './lib/inbox.js';
+import { nextStepsOn, nextStepsFor } from './lib/nextsteps.js';
 import { HONEST_RULES_INBOX } from './lib/collab.js';
 import { loadPackHooks, injectHooks, withHooksRules, splitPlatformFiles, packFlagOn } from './lib/packhooks.js';
 import { scanGenerated, allowedHostsFor, userMessageForCause } from './lib/scan.js';
@@ -102,6 +103,18 @@ const BACKEND_RULES_ON = process.env.BACKEND_RULES_ENABLED === 'true';
 // The "inbox" access level (lib/inbox.js): a table people send things into for the person who made the app, read by them in the dashboard only.
 // Off unless exactly "true"; the platform proxy has a switch of its own.
 const INBOX_ON = VIBE_ON && inboxOn();
+
+// Up to 3 next-step suggestions and a one-line summary with a finished build or change (lib/nextsteps.js): no model call, no cost, chosen from
+// what the app is and has. Off unless exactly "true"; the API also has to ask per request (body.nextSteps === true).
+const NEXT_STEPS_ON = nextStepsOn();
+// The suggestions for the app now in `dir`; empty on any failure, so a build never waits on or fails because of them.
+function nextStepsOf(dir, { requested, request, notes }) {
+    if (!NEXT_STEPS_ON || requested !== true) return {};
+    try {
+        const p = readProject(dir, { maxBytes: 600000 });
+        return nextStepsFor({ on: NEXT_STEPS_ON, requested, files: p.files, request, notes });
+    } catch { return {}; }
+}
 
 // A change is asked for as search-and-replace edit blocks instead of whole files (lib/edits.js); a reply whose edits do not apply gets one
 // retry asking for whole files. Off unless exactly "true".
@@ -529,7 +542,7 @@ app.get('/ready', authMiddleware, async (req, res) => {
 app.get('/health', (req, res) => {
     let cliAvailable = false, cliPath = '';
     try { cliPath = findClaudeCLI(); cliAvailable = true; } catch {}
-    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, signInCode: AUTH_CODE_ON, backendRules: BACKEND_RULES_ON, editChanges: EDIT_CHANGES_ON, toolLoop: TOOL_LOOP.enabled ? { enabled: true, model: TOOL_LOOP.model, maxSteps: TOOL_LOOP.maxSteps, maxUsd: TOOL_LOOP.maxUsd, maxMs: TOOL_LOOP.maxMs } : { enabled: false }, inbox: INBOX_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)) }, vibe: { enabled: VIBE_ON } });
+    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, signInCode: AUTH_CODE_ON, backendRules: BACKEND_RULES_ON, editChanges: EDIT_CHANGES_ON, toolLoop: TOOL_LOOP.enabled ? { enabled: true, model: TOOL_LOOP.model, maxSteps: TOOL_LOOP.maxSteps, maxUsd: TOOL_LOOP.maxUsd, maxMs: TOOL_LOOP.maxMs } : { enabled: false }, inbox: INBOX_ON, nextSteps: NEXT_STEPS_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)) }, vibe: { enabled: VIBE_ON } });
 });
 
 // ============================================
@@ -596,7 +609,7 @@ app.post('/generate', authMiddleware, async (req, res) => {
     function sendResult(data) {
         if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'result', ...data })}\n\n`); try { res.end(); } catch {} }
         else if (!callbackUrl) { res.json(data); }
-        if (callbackUrl) deliverCallback(callbackUrl, { bundle: data.bundle, status: 'ready', userId, secret: callbackSecret, ...(data.notes && { notes: data.notes }) }, 30000, 'ready').then((ok) => { if (ok) console.log(`[${requestId}] Callback sent`); else console.error(`[${requestId}] Callback failed`); });
+        if (callbackUrl) deliverCallback(callbackUrl, { bundle: data.bundle, status: 'ready', userId, secret: callbackSecret, ...(data.notes && { notes: data.notes }), ...(data.nextSteps && { nextSteps: data.nextSteps }), ...(data.summary && { summary: data.summary }) }, 30000, 'ready').then((ok) => { if (ok) console.log(`[${requestId}] Callback sent`); else console.error(`[${requestId}] Callback failed`); });
     }
 
     // No files and no bundle either: words go back by the same route.
@@ -705,7 +718,8 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
             quality: { criticalIssues: 0, warnings: 0, phasesCompleted: 1 },
             generator: direct ? 'direct' : 'claude',
             model: result.model || null,
-            ...(result.notes && { notes: result.notes })
+            ...(result.notes && { notes: result.notes }),
+            ...nextStepsOf(projectDir, { requested: req.body.nextSteps === true, request: prompt, notes: result.notes })
         });
 
     } catch (error) {
@@ -982,7 +996,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
         console.log(`[${requestId}] Tweak complete in ${elapsed}s`);
 
         outcome.delivered = true;
-        sendResult({ success: true, ...(result.unchanged && { unchanged: true }), bundle: zip.base64, bundleSize: zip.sizeBytes, files, commitSha, generationTime: elapsed, generator: direct ? 'direct' : 'claude', model: result.model || null, ...(result.notes && { notes: result.notes }) });
+        sendResult({ success: true, ...(result.unchanged && { unchanged: true }), bundle: zip.base64, bundleSize: zip.sizeBytes, files, commitSha, generationTime: elapsed, generator: direct ? 'direct' : 'claude', model: result.model || null, ...(result.notes && { notes: result.notes }), ...nextStepsOf(projectDir, { requested: req.body.nextSteps === true, request: tweakDescription, notes: result.notes }) });
     } catch (error) {
         console.error(`[${requestId}] Tweak error:`, error.message);
         sendError('Internal error during tweak.');
