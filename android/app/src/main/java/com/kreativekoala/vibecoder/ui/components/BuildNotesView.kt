@@ -68,21 +68,28 @@ fun TweakOutcomeCard(
     onNextStep: ((String) -> Unit)? = null,
     /** False while a change is running: the chips are shown but cannot be tapped. */
     chipsEnabled: Boolean = true,
+    /** True where the card shares the screen with the preview: the words then scroll after about a fifth of the screen height. */
+    compact: Boolean = false,
 ) {
     // The suggestions belong to this outcome only: a tap uses them up, and the next outcome is a new set.
     var used by remember(outcome) { mutableStateOf(false) }
     // One key per outcome (not per time the card enters the screen), so closing the preview onto the detail screen, or turning
     // the phone, does not count the same chips as shown a second time.
     val chipKey = remember(outcome) { "outcome:${outcome.id}" }
-    // Only the words scroll, and only when they are long: the suggestions below them are never cut off or scrolled to.
-    val wordsMaxHeight = (LocalConfiguration.current.screenHeightDp * 0.3f).dp.coerceAtLeast(120.dp)
+    // Only the words scroll, and only when they are long: the suggestions below them are never cut off or scrolled to. On the
+    // preview screen the card shares the column with the preview, so the words are kept short enough to leave it some room;
+    // on the detail page, which scrolls as a whole, they are shown in full.
+    val screenHeightDp = LocalConfiguration.current.screenHeightDp
+    val wordsMaxHeight = (screenHeightDp * 0.18f).dp.coerceAtLeast(120.dp)
     Row(
         modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DarkSurfaceVariant)
             .border(1.dp, DarkBorder, RoundedCornerShape(16.dp)).padding(start = 14.dp),
         verticalAlignment = Alignment.Top
     ) {
         Column(Modifier.weight(1f).padding(vertical = 12.dp)) {
-            Column(Modifier.heightIn(max = wordsMaxHeight).verticalScroll(rememberScrollState())) {
+            // (Not scrollable when not compact: the page around it scrolls, and a scroll inside a scroll cannot measure its height.)
+            val wordsModifier = if (compact) Modifier.heightIn(max = wordsMaxHeight).verticalScroll(rememberScrollState()) else Modifier
+            Column(wordsModifier) {
                 val reply = outcome.reply
                 val notes = outcome.notes
                 when {
