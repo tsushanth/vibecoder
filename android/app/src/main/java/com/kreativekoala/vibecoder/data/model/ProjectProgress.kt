@@ -50,7 +50,14 @@ data class BuildNotes(
 }
 
 /** What a change came back with: an answer in words (nothing changed), or the builder's notes about the change. */
-data class TweakOutcome(val reply: String? = null, val notes: BuildNotes? = null, val nextSteps: List<NextStepItem> = emptyList())
+data class TweakOutcome(val reply: String? = null, val notes: BuildNotes? = null, val nextSteps: List<NextStepItem> = emptyList()) {
+    /** Names this outcome for the "suggestions shown" count, so every screen that shows it counts it once. Not part of equality. */
+    val id: Long = nextId.incrementAndGet()
+
+    private companion object {
+        val nextId = java.util.concurrent.atomic.AtomicLong()
+    }
+}
 
 /** "Ask, then build": one thing the person can choose, and honestly what it will produce. */
 data class AskOption(

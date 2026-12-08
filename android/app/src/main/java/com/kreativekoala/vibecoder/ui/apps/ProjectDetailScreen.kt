@@ -286,8 +286,7 @@ fun ProjectDetailScreen(
                         TweakOutcomeCard(
                             it, { viewModel.dismissTweakOutcome() },
                             onNextStep = { text -> viewModel.tweakProject(text, com.kreativekoala.vibecoder.ui.nextstep.NextStep.VIA_CHIP) },
-                            chipsEnabled = !uiState.isTweaking,
-                            eventKey = project.id
+                            chipsEnabled = !uiState.isTweaking
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                     }

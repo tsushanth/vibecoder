@@ -563,7 +563,8 @@ fun LivePreviewScreen(
             TweakOutcomeCard(
                 it, onTweakOutcomeDismissed, Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 onNextStep = { text -> onTweak(text, com.kreativekoala.vibecoder.ui.nextstep.NextStep.VIA_CHIP) },
-                chipsEnabled = !isTweaking
+                chipsEnabled = !isTweaking,
+                compact = true
             )
         }
 
