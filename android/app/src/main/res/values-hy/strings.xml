@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Թույլ տուր ընտրել շեշտադրման գույնը</string>
     <string name="nxt_idea_reset">Ավելացրու վերակայման կոճակ, որը մաքրելուց առաջ հարցնում է</string>
     <string name="nxt_idea_quiz_more">Ավելացրու ավելի շատ հարցեր և վերջնական արդյունքի էկրան</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Առաջարկներ իմ հավելվածների համար</string>
+    <string name="nsug_settings_subtitle">Ժամանակ առ ժամանակ ծանուցում ստացեք ձեր ստեղծած հավելվածին ավելացնելու գաղափարներով։ Սա վերաբերում է ձեր բոլոր հավելվածներին։</string>
+    <string name="nsug_project_title">Առաջարկներ այս հավելվածի համար</string>
+    <string name="nsug_project_subtitle">Ստացեք ծանուցում այս հավելվածին ավելացնելու գաղափարներով։</string>
+    <string name="nsug_project_off_account">Առաջարկները անջատված են ձեր բոլոր հավելվածների համար։ Միացրեք դրանք Հաշիվ բաժնում։</string>
+    <string name="nsug_save_failed">Չհաջողվեց պահել։ Կրկին փորձեք։</string>
+    <string name="nsug_channel_name">Գաղափարներ ձեր հավելվածների համար</string>
+    <string name="nsug_channel_desc">Երբեմն գաղափարներ՝ ձեր ստեղծած հավելվածին ինչ ավելացնել</string>
+    <string name="nsug_notice_title">Գաղափարներ ձեր հավելվածի համար</string>
+    <string name="nsug_notice_body_one">Մեկ գաղափար՝ ինչ ավելացնել հաջորդիվ։ Հպեք՝ տեսնելու համար։</string>
+    <string name="nsug_notice_body_many">%1$d գաղափար՝ ինչ ավելացնել հաջորդիվ։ Հպեք՝ տեսնելու համար։</string>
+    <string name="nsug_action_stop_app">Դադարեցնել այս հավելվածի համար</string>
+    <string name="nsug_action_stop_all">Դադարեցնել բոլորը</string>
+    <string name="nsug_stopped_app">Դադարեցվեց այս հավելվածի համար։</string>
+    <string name="nsug_stopped_all">Դադարեցվեց ձեր բոլոր հավելվածների համար։</string>
 </resources>

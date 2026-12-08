@@ -636,4 +636,21 @@
     <string name="nxt_idea_colors">Pozwól mi wybrać kolor wyróżniający</string>
     <string name="nxt_idea_reset">Dodaj przycisk resetowania, który zapyta przed wyczyszczeniem</string>
     <string name="nxt_idea_quiz_more">Dodaj więcej pytań i ekran z wynikiem końcowym</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Sugestie dla moich aplikacji</string>
+    <string name="nsug_settings_subtitle">Od czasu do czasu otrzymuj powiadomienie z pomysłami, co dodać do stworzonej przez Ciebie aplikacji. Dotyczy to wszystkich Twoich aplikacji.</string>
+    <string name="nsug_project_title">Sugestie dla tej aplikacji</string>
+    <string name="nsug_project_subtitle">Otrzymuj powiadomienie z pomysłami, co dodać do tej aplikacji.</string>
+    <string name="nsug_project_off_account">Sugestie są wyłączone dla wszystkich Twoich aplikacji. Włącz je w sekcji Konto.</string>
+    <string name="nsug_save_failed">Nie udało się zapisać. Spróbuj ponownie.</string>
+    <string name="nsug_channel_name">Pomysły dla Twoich aplikacji</string>
+    <string name="nsug_channel_desc">Okazjonalne pomysły, co dodać do stworzonej przez Ciebie aplikacji</string>
+    <string name="nsug_notice_title">Pomysły dla Twojej aplikacji</string>
+    <string name="nsug_notice_body_one">Jeden pomysł na kolejną funkcję. Dotknij, aby go zobaczyć.</string>
+    <string name="nsug_notice_body_many">Pomysły na kolejne funkcje: %1$d. Dotknij, aby je zobaczyć.</string>
+    <string name="nsug_action_stop_app">Wyłącz dla tej aplikacji</string>
+    <string name="nsug_action_stop_all">Wyłącz wszystkie</string>
+    <string name="nsug_stopped_app">Wyłączono dla tej aplikacji.</string>
+    <string name="nsug_stopped_all">Wyłączono dla wszystkich Twoich aplikacji.</string>
 </resources>

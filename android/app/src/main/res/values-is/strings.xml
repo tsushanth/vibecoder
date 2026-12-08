@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Leyfðu mér að velja áherslulitinn</string>
     <string name="nxt_idea_reset">Bættu við endurstillingarhnappi sem spyr áður en hreinsað er</string>
     <string name="nxt_idea_quiz_more">Bættu við fleiri spurningum og lokaskjá með heildarstigum</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Tillögur fyrir forritin mín</string>
+    <string name="nsug_settings_subtitle">Fáðu öðru hverju tilkynningu með hugmyndum að því sem hægt er að bæta við forrit sem þú bjóst til. Þetta gildir um öll forritin þín.</string>
+    <string name="nsug_project_title">Tillögur fyrir þetta forrit</string>
+    <string name="nsug_project_subtitle">Fáðu tilkynningu með hugmyndum að því sem hægt er að bæta við þetta forrit.</string>
+    <string name="nsug_project_off_account">Slökkt er á tillögum fyrir öll forritin þín. Kveiktu á þeim undir Reikningur.</string>
+    <string name="nsug_save_failed">Ekki tókst að vista. Reyndu aftur.</string>
+    <string name="nsug_channel_name">Hugmyndir fyrir forritin þín</string>
+    <string name="nsug_channel_desc">Stöku hugmyndir að því sem hægt er að bæta við forrit sem þú bjóst til</string>
+    <string name="nsug_notice_title">Hugmyndir fyrir forritið þitt</string>
+    <string name="nsug_notice_body_one">Ein hugmynd að því sem hægt er að bæta við næst. Ýttu til að sjá hana.</string>
+    <string name="nsug_notice_body_many">%1$d hugmyndir að því sem hægt er að bæta við næst. Ýttu til að sjá þær.</string>
+    <string name="nsug_action_stop_app">Hætta fyrir þetta forrit</string>
+    <string name="nsug_action_stop_all">Hætta öllu</string>
+    <string name="nsug_stopped_app">Hætt fyrir þetta forrit.</string>
+    <string name="nsug_stopped_all">Hætt fyrir öll forritin þín.</string>
 </resources>

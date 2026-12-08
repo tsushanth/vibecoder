@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">អនុញ្ញាតឱ្យខ្ញុំជ្រើសរើសពណ៌ចម្បង</string>
     <string name="nxt_idea_reset">បន្ថែមប៊ូតុងកំណត់ឡើងវិញដែលសួរមុនពេលសម្អាត</string>
     <string name="nxt_idea_quiz_more">បន្ថែមសំណួរបន្ថែមទៀត និងអេក្រង់ពិន្ទុចុងក្រោយ</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">ការណែនាំសម្រាប់កម្មវិធីរបស់ខ្ញុំ</string>
+    <string name="nsug_settings_subtitle">ទទួលការជូនដំណឹងម្ដងម្កាលអំពីគំនិតសម្រាប់អ្វីដែលអាចបន្ថែមទៅកម្មវិធីដែលអ្នកបានបង្កើត។ ការកំណត់នេះអនុវត្តចំពោះកម្មវិធីទាំងអស់របស់អ្នក។</string>
+    <string name="nsug_project_title">ការណែនាំសម្រាប់កម្មវិធីនេះ</string>
+    <string name="nsug_project_subtitle">ទទួលការជូនដំណឹងអំពីគំនិតសម្រាប់អ្វីដែលអាចបន្ថែមទៅកម្មវិធីនេះ។</string>
+    <string name="nsug_project_off_account">ការណែនាំត្រូវបានបិទសម្រាប់កម្មវិធីទាំងអស់របស់អ្នក។ បើកវាឡើងវិញនៅក្នុងគណនី។</string>
+    <string name="nsug_save_failed">មិនអាចរក្សាទុកបានទេ។ សូមព្យាយាមម្ដងទៀត។</string>
+    <string name="nsug_channel_name">គំនិតសម្រាប់កម្មវិធីរបស់អ្នក</string>
+    <string name="nsug_channel_desc">គំនិតម្ដងម្កាលអំពីអ្វីដែលអាចបន្ថែមទៅកម្មវិធីដែលអ្នកបានបង្កើត</string>
+    <string name="nsug_notice_title">គំនិតសម្រាប់កម្មវិធីរបស់អ្នក</string>
+    <string name="nsug_notice_body_one">មានគំនិតមួយអំពីអ្វីដែលអាចបន្ថែមបន្ទាប់។ ចុចដើម្បីមើល។</string>
+    <string name="nsug_notice_body_many">មាន %1$d គំនិតអំពីអ្វីដែលអាចបន្ថែមបន្ទាប់។ ចុចដើម្បីមើល។</string>
+    <string name="nsug_action_stop_app">បញ្ឈប់សម្រាប់កម្មវិធីនេះ</string>
+    <string name="nsug_action_stop_all">បញ្ឈប់ទាំងអស់</string>
+    <string name="nsug_stopped_app">បានបញ្ឈប់សម្រាប់កម្មវិធីនេះ។</string>
+    <string name="nsug_stopped_all">បានបញ្ឈប់សម្រាប់កម្មវិធីទាំងអស់របស់អ្នក។</string>
 </resources>

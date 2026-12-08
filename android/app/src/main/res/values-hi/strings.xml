@@ -638,4 +638,21 @@
     <string name="nxt_idea_colors">मुझे एक्सेंट रंग चुनने दें</string>
     <string name="nxt_idea_reset">रीसेट बटन जोड़ें, जो साफ़ करने से पहले पूछे</string>
     <string name="nxt_idea_quiz_more">और सवाल और अंतिम स्कोर स्क्रीन जोड़ें</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">मेरे ऐप्स के लिए सुझाव</string>
+    <string name="nsug_settings_subtitle">आपके बनाए ऐप में क्या जोड़ें, इसके आइडिया वाली सूचना समय-समय पर पाएँ। यह आपके सभी ऐप्स पर लागू होता है।</string>
+    <string name="nsug_project_title">इस ऐप के लिए सुझाव</string>
+    <string name="nsug_project_subtitle">इस ऐप में क्या जोड़ें, इसके आइडिया वाली सूचना पाएँ।</string>
+    <string name="nsug_project_off_account">आपके सभी ऐप्स के लिए सुझाव बंद हैं। इन्हें खाते में चालू करें।</string>
+    <string name="nsug_save_failed">सहेजा नहीं जा सका। फिर से कोशिश करें।</string>
+    <string name="nsug_channel_name">आपके ऐप्स के लिए आइडिया</string>
+    <string name="nsug_channel_desc">आपके बनाए ऐप में क्या जोड़ें, इसके कभी-कभार आने वाले आइडिया</string>
+    <string name="nsug_notice_title">आपके ऐप के लिए आइडिया</string>
+    <string name="nsug_notice_body_one">आगे क्या जोड़ें, इसका एक आइडिया। देखने के लिए टैप करें।</string>
+    <string name="nsug_notice_body_many">आगे क्या जोड़ें, इसके %1$d आइडिया। देखने के लिए टैप करें।</string>
+    <string name="nsug_action_stop_app">इस ऐप के लिए बंद करें</string>
+    <string name="nsug_action_stop_all">सभी बंद करें</string>
+    <string name="nsug_stopped_app">इस ऐप के लिए बंद कर दिया गया।</string>
+    <string name="nsug_stopped_all">आपके सभी ऐप्स के लिए बंद कर दिया गया।</string>
 </resources>

@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Позволи ми да избера акцентния цвят</string>
     <string name="nxt_idea_reset">Добави бутон за нулиране, който пита, преди да изчисти</string>
     <string name="nxt_idea_quiz_more">Добави още въпроси и екран с крайния резултат</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Предложения за моите приложения</string>
+    <string name="nsug_settings_subtitle">Получавайте от време на време известие с идеи какво да добавите към приложение, което сте създали. Това важи за всичките ви приложения.</string>
+    <string name="nsug_project_title">Предложения за това приложение</string>
+    <string name="nsug_project_subtitle">Получавайте известие с идеи какво да добавите към това приложение.</string>
+    <string name="nsug_project_off_account">Предложенията са изключени за всичките ви приложения. Включете ги в Профил.</string>
+    <string name="nsug_save_failed">Запазването не беше успешно. Опитайте отново.</string>
+    <string name="nsug_channel_name">Идеи за вашите приложения</string>
+    <string name="nsug_channel_desc">Понякога идеи какво да добавите към приложение, което сте създали</string>
+    <string name="nsug_notice_title">Идеи за вашето приложение</string>
+    <string name="nsug_notice_body_one">Една идея какво да добавите нататък. Докоснете, за да я видите.</string>
+    <string name="nsug_notice_body_many">%1$d идеи какво да добавите нататък. Докоснете, за да ги видите.</string>
+    <string name="nsug_action_stop_app">Спиране за това приложение</string>
+    <string name="nsug_action_stop_all">Спиране на всички</string>
+    <string name="nsug_stopped_app">Спряно за това приложение.</string>
+    <string name="nsug_stopped_all">Спряно за всичките ви приложения.</string>
 </resources>

@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">యాక్సెంట్ రంగును ఎంచుకోనివ్వండి</string>
     <string name="nxt_idea_reset">క్లియర్ చేసే ముందు అడిగే రీసెట్ బటన్‌ను జోడించండి</string>
     <string name="nxt_idea_quiz_more">మరిన్ని ప్రశ్నలను, చివరి స్కోర్ స్క్రీన్‌ను జోడించండి</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">నా యాప్‌ల కోసం సూచనలు</string>
+    <string name="nsug_settings_subtitle">మీరు రూపొందించిన యాప్‌కు ఏమి జోడించవచ్చో తెలిపే ఆలోచనలతో అప్పుడప్పుడు నోటీసు పొందండి. ఇది మీ అన్ని యాప్‌లకు వర్తిస్తుంది.</string>
+    <string name="nsug_project_title">ఈ యాప్ కోసం సూచనలు</string>
+    <string name="nsug_project_subtitle">ఈ యాప్‌కు ఏమి జోడించవచ్చో తెలిపే ఆలోచనలతో నోటీసు పొందండి.</string>
+    <string name="nsug_project_off_account">మీ అన్ని యాప్‌లకు సూచనలు ఆఫ్ చేయబడ్డాయి. ఖాతాలో వాటిని ఆన్ చేయండి.</string>
+    <string name="nsug_save_failed">సేవ్ చేయడం సాధ్యపడలేదు. మళ్లీ ప్రయత్నించండి.</string>
+    <string name="nsug_channel_name">మీ యాప్‌ల కోసం ఆలోచనలు</string>
+    <string name="nsug_channel_desc">మీరు రూపొందించిన యాప్‌కు ఏమి జోడించవచ్చో తెలిపే అప్పుడప్పుడు ఆలోచనలు</string>
+    <string name="nsug_notice_title">మీ యాప్ కోసం ఆలోచనలు</string>
+    <string name="nsug_notice_body_one">తర్వాత ఏమి జోడించాలో ఒక ఆలోచన. చూడటానికి నొక్కండి.</string>
+    <string name="nsug_notice_body_many">తర్వాత ఏమి జోడించాలో %1$d ఆలోచనలు. చూడటానికి నొక్కండి.</string>
+    <string name="nsug_action_stop_app">ఈ యాప్‌కు ఆపండి</string>
+    <string name="nsug_action_stop_all">అన్నింటినీ ఆపండి</string>
+    <string name="nsug_stopped_app">ఈ యాప్‌కు ఆపివేయబడింది.</string>
+    <string name="nsug_stopped_all">మీ అన్ని యాప్‌లకు ఆపివేయబడింది.</string>
 </resources>

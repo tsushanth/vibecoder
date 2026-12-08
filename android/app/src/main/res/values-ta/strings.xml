@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">முக்கிய நிறத்தை நான் தேர்ந்தெடுக்க அனுமதி</string>
     <string name="nxt_idea_reset">அழிக்கும் முன் கேட்கும் மீட்டமை பொத்தானைச் சேர்</string>
     <string name="nxt_idea_quiz_more">மேலும் கேள்விகளையும் இறுதி மதிப்பெண் திரையையும் சேர்</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">எனது ஆப்ஸுக்கான பரிந்துரைகள்</string>
+    <string name="nsug_settings_subtitle">நீங்கள் உருவாக்கிய ஆப்ஸில் என்ன சேர்க்கலாம் என்ற யோசனைகளுடன் அவ்வப்போது அறிவிப்பைப் பெறுங்கள். இது உங்கள் எல்லா ஆப்ஸுக்கும் பொருந்தும்.</string>
+    <string name="nsug_project_title">இந்த ஆப்ஸுக்கான பரிந்துரைகள்</string>
+    <string name="nsug_project_subtitle">இந்த ஆப்ஸில் என்ன சேர்க்கலாம் என்ற யோசனைகளுடன் அறிவிப்பைப் பெறுங்கள்.</string>
+    <string name="nsug_project_off_account">உங்கள் எல்லா ஆப்ஸுக்கும் பரிந்துரைகள் முடக்கப்பட்டுள்ளன. கணக்கு பகுதியில் அவற்றை இயக்கவும்.</string>
+    <string name="nsug_save_failed">சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="nsug_channel_name">உங்கள் ஆப்ஸுக்கான யோசனைகள்</string>
+    <string name="nsug_channel_desc">நீங்கள் உருவாக்கிய ஆப்ஸில் என்ன சேர்க்கலாம் என்பதற்கான அவ்வப்போதைய யோசனைகள்</string>
+    <string name="nsug_notice_title">உங்கள் ஆப்ஸுக்கான யோசனைகள்</string>
+    <string name="nsug_notice_body_one">அடுத்து என்ன சேர்க்கலாம் என்பதற்கு ஒரு யோசனை. பார்க்க தட்டவும்.</string>
+    <string name="nsug_notice_body_many">அடுத்து என்ன சேர்க்கலாம் என்பதற்கு %1$d யோசனைகள். பார்க்க தட்டவும்.</string>
+    <string name="nsug_action_stop_app">இந்த ஆப்ஸுக்கு நிறுத்து</string>
+    <string name="nsug_action_stop_all">அனைத்தையும் நிறுத்து</string>
+    <string name="nsug_stopped_app">இந்த ஆப்ஸுக்கு நிறுத்தப்பட்டது.</string>
+    <string name="nsug_stopped_all">உங்கள் எல்லா ஆப்ஸுக்கும் நிறுத்தப்பட்டது.</string>
 </resources>

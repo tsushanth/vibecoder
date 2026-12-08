@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Asosiy rangni tanlashga ruxsat bering</string>
     <string name="nxt_idea_reset">Tozalashdan oldin so\'raydigan qayta o\'rnatish tugmasini qo\'shing</string>
     <string name="nxt_idea_quiz_more">Ko\'proq savollar va yakuniy natija ekranini qo\'shing</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Ilovalarim uchun takliflar</string>
+    <string name="nsug_settings_subtitle">Yaratgan ilovangizga nimalar qo\'shish mumkinligi haqida ora-sira bildirishnoma oling. Bu barcha ilovalaringizga tegishli.</string>
+    <string name="nsug_project_title">Bu ilova uchun takliflar</string>
+    <string name="nsug_project_subtitle">Bu ilovaga nimalar qo\'shish mumkinligi haqida g\'oyalar bilan bildirishnoma oling.</string>
+    <string name="nsug_project_off_account">Takliflar barcha ilovalaringiz uchun o\'chirilgan. Ularni Hisob bo\'limida yoqing.</string>
+    <string name="nsug_save_failed">Saqlab bo\'lmadi. Qayta urinib ko\'ring.</string>
+    <string name="nsug_channel_name">Ilovalaringiz uchun g\'oyalar</string>
+    <string name="nsug_channel_desc">Yaratgan ilovangizga nimalar qo\'shish bo\'yicha vaqti-vaqti bilan g\'oyalar</string>
+    <string name="nsug_notice_title">Ilovangiz uchun g\'oyalar</string>
+    <string name="nsug_notice_body_one">Keyingi qo\'shish uchun bitta g\'oya. Ko\'rish uchun bosing.</string>
+    <string name="nsug_notice_body_many">Keyingi qo\'shish uchun %1$d ta g\'oya. Ko\'rish uchun bosing.</string>
+    <string name="nsug_action_stop_app">Bu ilova uchun to\'xtatish</string>
+    <string name="nsug_action_stop_all">Hammasini to\'xtatish</string>
+    <string name="nsug_stopped_app">Bu ilova uchun to\'xtatildi.</string>
+    <string name="nsug_stopped_all">Barcha ilovalaringiz uchun to\'xtatildi.</string>
 </resources>

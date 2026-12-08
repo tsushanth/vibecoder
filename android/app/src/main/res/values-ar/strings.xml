@@ -638,4 +638,21 @@
     <string name="nxt_idea_colors">دعني أختار لون التمييز</string>
     <string name="nxt_idea_reset">أضف زر إعادة ضبط يسأل قبل المسح</string>
     <string name="nxt_idea_quiz_more">أضف المزيد من الأسئلة وشاشة للنتيجة النهائية</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">اقتراحات لتطبيقاتي</string>
+    <string name="nsug_settings_subtitle">احصل على إشعار بين الحين والآخر بأفكار لما يمكنك إضافته إلى تطبيق أنشأته. ينطبق هذا على جميع تطبيقاتك.</string>
+    <string name="nsug_project_title">اقتراحات لهذا التطبيق</string>
+    <string name="nsug_project_subtitle">احصل على إشعار بأفكار لما يمكنك إضافته إلى هذا التطبيق.</string>
+    <string name="nsug_project_off_account">الاقتراحات متوقفة لجميع تطبيقاتك. فعّلها من الحساب.</string>
+    <string name="nsug_save_failed">تعذر الحفظ. حاول مرة أخرى.</string>
+    <string name="nsug_channel_name">أفكار لتطبيقاتك</string>
+    <string name="nsug_channel_desc">أفكار من حين لآخر لما يمكنك إضافته إلى تطبيق أنشأته</string>
+    <string name="nsug_notice_title">أفكار لتطبيقك</string>
+    <string name="nsug_notice_body_one">فكرة واحدة لما يمكنك إضافته لاحقًا. اضغط لعرضها.</string>
+    <string name="nsug_notice_body_many">%1$d أفكار لما يمكنك إضافته لاحقًا. اضغط لعرضها.</string>
+    <string name="nsug_action_stop_app">إيقاف لهذا التطبيق</string>
+    <string name="nsug_action_stop_all">إيقاف الكل</string>
+    <string name="nsug_stopped_app">تم الإيقاف لهذا التطبيق.</string>
+    <string name="nsug_stopped_all">تم الإيقاف لجميع تطبيقاتك.</string>
 </resources>

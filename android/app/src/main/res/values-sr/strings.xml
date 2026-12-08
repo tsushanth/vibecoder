@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Дозволи ми да изаберем боју акцента</string>
     <string name="nxt_idea_reset">Додај дугме за ресетовање које пита пре брисања</string>
     <string name="nxt_idea_quiz_more">Додај још питања и екран са коначним резултатом</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Предлози за моје апликације</string>
+    <string name="nsug_settings_subtitle">Повремено добијајте обавештење са идејама шта да додате апликацији коју сте направили. Ово важи за све ваше апликације.</string>
+    <string name="nsug_project_title">Предлози за ову апликацију</string>
+    <string name="nsug_project_subtitle">Добијајте обавештење са идејама шта да додате овој апликацији.</string>
+    <string name="nsug_project_off_account">Предлози су искључени за све ваше апликације. Укључите их у одељку Налог.</string>
+    <string name="nsug_save_failed">Чување није успело. Покушајте поново.</string>
+    <string name="nsug_channel_name">Идеје за ваше апликације</string>
+    <string name="nsug_channel_desc">Повремене идеје шта да додате апликацији коју сте направили</string>
+    <string name="nsug_notice_title">Идеје за вашу апликацију</string>
+    <string name="nsug_notice_body_one">Једна идеја шта даље да додате. Додирните да је видите.</string>
+    <string name="nsug_notice_body_many">%1$d идеја шта даље да додате. Додирните да их видите.</string>
+    <string name="nsug_action_stop_app">Заустави за ову апликацију</string>
+    <string name="nsug_action_stop_all">Заустави све</string>
+    <string name="nsug_stopped_app">Заустављено за ову апликацију.</string>
+    <string name="nsug_stopped_all">Заустављено за све ваше апликације.</string>
 </resources>

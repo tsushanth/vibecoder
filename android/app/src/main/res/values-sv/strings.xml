@@ -589,4 +589,21 @@
     <string name="nxt_idea_colors">Låt mig välja accentfärg</string>
     <string name="nxt_idea_reset">Lägg till en återställningsknapp som frågar innan den rensar</string>
     <string name="nxt_idea_quiz_more">Lägg till fler frågor och en slutskärm med poäng</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Förslag för mina appar</string>
+    <string name="nsug_settings_subtitle">Få en avisering då och då med idéer för vad du kan lägga till i en app du har skapat. Det gäller alla dina appar.</string>
+    <string name="nsug_project_title">Förslag för den här appen</string>
+    <string name="nsug_project_subtitle">Få en avisering med idéer för vad du kan lägga till i den här appen.</string>
+    <string name="nsug_project_off_account">Förslag är avstängda för alla dina appar. Slå på dem under Konto.</string>
+    <string name="nsug_save_failed">Det gick inte att spara. Försök igen.</string>
+    <string name="nsug_channel_name">Idéer för dina appar</string>
+    <string name="nsug_channel_desc">Enstaka idéer för vad du kan lägga till i en app du har skapat</string>
+    <string name="nsug_notice_title">Idéer för din app</string>
+    <string name="nsug_notice_body_one">En idé för vad du kan lägga till härnäst. Tryck för att se den.</string>
+    <string name="nsug_notice_body_many">%1$d idéer för vad du kan lägga till härnäst. Tryck för att se dem.</string>
+    <string name="nsug_action_stop_app">Stoppa för den här appen</string>
+    <string name="nsug_action_stop_all">Stoppa alla</string>
+    <string name="nsug_stopped_app">Stoppad för den här appen.</string>
+    <string name="nsug_stopped_all">Stoppad för alla dina appar.</string>
 </resources>

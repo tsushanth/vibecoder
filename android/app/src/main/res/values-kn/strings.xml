@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">ಆಕ್ಸೆಂಟ್ ಬಣ್ಣವನ್ನು ಆರಿಸಲು ಅವಕಾಶ ನೀಡಿ</string>
     <string name="nxt_idea_reset">ಅಳಿಸುವ ಮೊದಲು ಕೇಳುವ ರೀಸೆಟ್ ಬಟನ್ ಸೇರಿಸಿ</string>
     <string name="nxt_idea_quiz_more">ಇನ್ನಷ್ಟು ಪ್ರಶ್ನೆಗಳನ್ನು ಮತ್ತು ಅಂತಿಮ ಸ್ಕೋರ್ ಪರದೆಯನ್ನು ಸೇರಿಸಿ</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">ನನ್ನ ಆ್ಯಪ್‌ಗಳಿಗೆ ಸಲಹೆಗಳು</string>
+    <string name="nsug_settings_subtitle">ನೀವು ರಚಿಸಿದ ಆ್ಯಪ್‌ಗೆ ಏನು ಸೇರಿಸಬಹುದು ಎಂಬ ಐಡಿಯಾಗಳ ಸೂಚನೆಯನ್ನು ಆಗಾಗ ಪಡೆಯಿರಿ. ಇದು ನಿಮ್ಮ ಎಲ್ಲಾ ಆ್ಯಪ್‌ಗಳಿಗೆ ಅನ್ವಯಿಸುತ್ತದೆ.</string>
+    <string name="nsug_project_title">ಈ ಆ್ಯಪ್‌ಗೆ ಸಲಹೆಗಳು</string>
+    <string name="nsug_project_subtitle">ಈ ಆ್ಯಪ್‌ಗೆ ಏನು ಸೇರಿಸಬಹುದು ಎಂಬ ಐಡಿಯಾಗಳ ಸೂಚನೆಯನ್ನು ಪಡೆಯಿರಿ.</string>
+    <string name="nsug_project_off_account">ನಿಮ್ಮ ಎಲ್ಲಾ ಆ್ಯಪ್‌ಗಳಿಗೆ ಸಲಹೆಗಳನ್ನು ಆಫ್ ಮಾಡಲಾಗಿದೆ. ಖಾತೆಯಲ್ಲಿ ಆನ್ ಮಾಡಿ.</string>
+    <string name="nsug_save_failed">ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="nsug_channel_name">ನಿಮ್ಮ ಆ್ಯಪ್‌ಗಳಿಗೆ ಐಡಿಯಾಗಳು</string>
+    <string name="nsug_channel_desc">ನೀವು ರಚಿಸಿದ ಆ್ಯಪ್‌ಗೆ ಏನು ಸೇರಿಸಬಹುದು ಎಂಬುದರ ಕುರಿತು ಸಾಂದರ್ಭಿಕ ಐಡಿಯಾಗಳು</string>
+    <string name="nsug_notice_title">ನಿಮ್ಮ ಆ್ಯಪ್‌ಗೆ ಐಡಿಯಾಗಳು</string>
+    <string name="nsug_notice_body_one">ಮುಂದೆ ಏನು ಸೇರಿಸಬಹುದು ಎಂಬುದರ ಬಗ್ಗೆ ಒಂದು ಐಡಿಯಾ. ನೋಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
+    <string name="nsug_notice_body_many">ಮುಂದೆ ಏನು ಸೇರಿಸಬಹುದು ಎಂಬುದರ ಬಗ್ಗೆ %1$d ಐಡಿಯಾಗಳು. ನೋಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
+    <string name="nsug_action_stop_app">ಈ ಆ್ಯಪ್‌ಗೆ ನಿಲ್ಲಿಸಿ</string>
+    <string name="nsug_action_stop_all">ಎಲ್ಲವನ್ನೂ ನಿಲ್ಲಿಸಿ</string>
+    <string name="nsug_stopped_app">ಈ ಆ್ಯಪ್‌ಗೆ ನಿಲ್ಲಿಸಲಾಗಿದೆ.</string>
+    <string name="nsug_stopped_all">ನಿಮ್ಮ ಎಲ್ಲಾ ಆ್ಯಪ್‌ಗಳಿಗೆ ನಿಲ್ಲಿಸಲಾಗಿದೆ.</string>
 </resources>

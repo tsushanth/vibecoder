@@ -589,4 +589,21 @@
     <string name="nxt_idea_colors">Άσε με να διαλέγω το χρώμα έμφασης</string>
     <string name="nxt_idea_reset">Πρόσθεσε κουμπί επαναφοράς που ζητά επιβεβαίωση πριν από τον καθαρισμό</string>
     <string name="nxt_idea_quiz_more">Πρόσθεσε περισσότερες ερωτήσεις και οθόνη τελικού σκορ</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Προτάσεις για τις εφαρμογές μου</string>
+    <string name="nsug_settings_subtitle">Λάβετε μια ειδοποίηση πού και πού με ιδέες για το τι να προσθέσετε σε μια εφαρμογή που δημιουργήσατε. Αυτό ισχύει για όλες τις εφαρμογές σας.</string>
+    <string name="nsug_project_title">Προτάσεις για αυτή την εφαρμογή</string>
+    <string name="nsug_project_subtitle">Λάβετε μια ειδοποίηση με ιδέες για το τι να προσθέσετε σε αυτή την εφαρμογή.</string>
+    <string name="nsug_project_off_account">Οι προτάσεις είναι απενεργοποιημένες για όλες τις εφαρμογές σας. Ενεργοποιήστε τις στον Λογαριασμό.</string>
+    <string name="nsug_save_failed">Δεν ήταν δυνατή η αποθήκευση. Δοκιμάστε ξανά.</string>
+    <string name="nsug_channel_name">Ιδέες για τις εφαρμογές σας</string>
+    <string name="nsug_channel_desc">Περιστασιακές ιδέες για το τι να προσθέσετε σε μια εφαρμογή που δημιουργήσατε</string>
+    <string name="nsug_notice_title">Ιδέες για την εφαρμογή σας</string>
+    <string name="nsug_notice_body_one">Μία ιδέα για το τι να προσθέσετε στη συνέχεια. Πατήστε για να τη δείτε.</string>
+    <string name="nsug_notice_body_many">%1$d ιδέες για το τι να προσθέσετε στη συνέχεια. Πατήστε για να τις δείτε.</string>
+    <string name="nsug_action_stop_app">Διακοπή για αυτή την εφαρμογή</string>
+    <string name="nsug_action_stop_all">Διακοπή όλων</string>
+    <string name="nsug_stopped_app">Διακόπηκε για αυτή την εφαρμογή.</string>
+    <string name="nsug_stopped_all">Διακόπηκε για όλες τις εφαρμογές σας.</string>
 </resources>

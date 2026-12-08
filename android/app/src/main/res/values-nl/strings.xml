@@ -636,4 +636,21 @@
     <string name="nxt_idea_colors">Laat me de accentkleur kiezen</string>
     <string name="nxt_idea_reset">Voeg een resetknop toe die om bevestiging vraagt voordat er iets wordt gewist</string>
     <string name="nxt_idea_quiz_more">Voeg meer vragen en een scherm met de eindscore toe</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Suggesties voor mijn apps</string>
+    <string name="nsug_settings_subtitle">Ontvang af en toe een melding met ideeën voor wat je kunt toevoegen aan een app die je hebt gemaakt. Dit geldt voor al je apps.</string>
+    <string name="nsug_project_title">Suggesties voor deze app</string>
+    <string name="nsug_project_subtitle">Ontvang een melding met ideeën voor wat je aan deze app kunt toevoegen.</string>
+    <string name="nsug_project_off_account">Suggesties staan uit voor al je apps. Zet ze aan bij Account.</string>
+    <string name="nsug_save_failed">Opslaan mislukt. Probeer het opnieuw.</string>
+    <string name="nsug_channel_name">Ideeën voor je apps</string>
+    <string name="nsug_channel_desc">Af en toe ideeën voor wat je kunt toevoegen aan een app die je hebt gemaakt</string>
+    <string name="nsug_notice_title">Ideeën voor je app</string>
+    <string name="nsug_notice_body_one">Eén idee voor wat je hierna kunt toevoegen. Tik om het te bekijken.</string>
+    <string name="nsug_notice_body_many">%1$d ideeën voor wat je hierna kunt toevoegen. Tik om ze te bekijken.</string>
+    <string name="nsug_action_stop_app">Stop voor deze app</string>
+    <string name="nsug_action_stop_all">Alles stoppen</string>
+    <string name="nsug_stopped_app">Gestopt voor deze app.</string>
+    <string name="nsug_stopped_all">Gestopt voor al je apps.</string>
 </resources>

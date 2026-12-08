@@ -61,6 +61,12 @@ fun ProjectDetailScreen(
         viewModel.loadProject(projectId)
     }
 
+    // An idea notice for this app was tapped (the app was closed, or this screen was already open): show its ideas as chips.
+    val linkedTap by com.kreativekoala.vibecoder.ui.nextstep.NextStepLink.pending.collectAsState()
+    LaunchedEffect(linkedTap, projectId) {
+        if (linkedTap?.projectId == projectId) viewModel.showLinkedIdeas(projectId)
+    }
+
     // Track APK export success as a rating-prompt action peak
     var wasExportingApk by remember { mutableStateOf(false) }
     LaunchedEffect(uiState.isExportingApk) {
@@ -515,6 +521,10 @@ fun ProjectDetailScreen(
                     // Keys the generated app needs (third-party APIs, Stripe); the card hides itself when the app needs none
                     Spacer(modifier = Modifier.height(12.dp))
                     AppKeysSection(projectId = project.id)
+
+                    // Idea notices for this app only (the card stays out until the server has the setting)
+                    Spacer(modifier = Modifier.height(12.dp))
+                    com.kreativekoala.vibecoder.ui.suggestions.SuggestionProjectSwitch(projectId = project.id)
 
                     // What people sent to the published app (creator only); hides itself while the server's data view is off
                     Spacer(modifier = Modifier.height(12.dp))

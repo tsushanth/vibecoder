@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Дай мне выбраць акцэнтны колер</string>
     <string name="nxt_idea_reset">Дадай кнопку скіду, якая пытаецца перад ачысткай</string>
     <string name="nxt_idea_quiz_more">Дадай больш пытанняў і экран з канчатковым вынікам</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Прапановы для маіх праграм</string>
+    <string name="nsug_settings_subtitle">Час ад часу атрымлівайце апавяшчэнні з ідэямі, што дадаць у створаную вамі праграму. Гэта датычыцца ўсіх вашых праграм.</string>
+    <string name="nsug_project_title">Прапановы для гэтай праграмы</string>
+    <string name="nsug_project_subtitle">Атрымлівайце апавяшчэнні з ідэямі, што дадаць у гэтую праграму.</string>
+    <string name="nsug_project_off_account">Прапановы выключаны для ўсіх вашых праграм. Уключыце іх у раздзеле «Уліковы запіс».</string>
+    <string name="nsug_save_failed">Не ўдалося захаваць. Паспрабуйце яшчэ раз.</string>
+    <string name="nsug_channel_name">Ідэі для вашых праграм</string>
+    <string name="nsug_channel_desc">Час ад часу ідэі, што дадаць у створаную вамі праграму</string>
+    <string name="nsug_notice_title">Ідэі для вашай праграмы</string>
+    <string name="nsug_notice_body_one">Адна ідэя, што дадаць далей. Націсніце, каб паглядзець.</string>
+    <string name="nsug_notice_body_many">Ідэй, што дадаць далей: %1$d. Націсніце, каб паглядзець.</string>
+    <string name="nsug_action_stop_app">Спыніць для гэтай праграмы</string>
+    <string name="nsug_action_stop_all">Спыніць усе</string>
+    <string name="nsug_stopped_app">Спынена для гэтай праграмы.</string>
+    <string name="nsug_stopped_all">Спынена для ўсіх вашых праграм.</string>
 </resources>

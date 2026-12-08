@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Lase mul valida rõhuvärv</string>
     <string name="nxt_idea_reset">Lisa lähtestusnupp, mis küsib enne tühjendamist kinnitust</string>
     <string name="nxt_idea_quiz_more">Lisa rohkem küsimusi ja lõpptulemuse ekraan</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Soovitused minu rakendustele</string>
+    <string name="nsug_settings_subtitle">Saate aeg-ajalt teavituse ideedega, mida oma loodud rakendusele lisada. See kehtib kõigi teie rakenduste kohta.</string>
+    <string name="nsug_project_title">Soovitused sellele rakendusele</string>
+    <string name="nsug_project_subtitle">Saate teavituse ideedega, mida sellele rakendusele lisada.</string>
+    <string name="nsug_project_off_account">Soovitused on kõigi teie rakenduste jaoks välja lülitatud. Lülitage need sisse jaotises Konto.</string>
+    <string name="nsug_save_failed">Salvestamine ebaõnnestus. Proovige uuesti.</string>
+    <string name="nsug_channel_name">Ideid teie rakendustele</string>
+    <string name="nsug_channel_desc">Aeg-ajalt ideid, mida oma loodud rakendusele lisada</string>
+    <string name="nsug_notice_title">Ideid teie rakendusele</string>
+    <string name="nsug_notice_body_one">Üks idee, mida järgmisena lisada. Puudutage selle nägemiseks.</string>
+    <string name="nsug_notice_body_many">%1$d ideed, mida järgmisena lisada. Puudutage nende nägemiseks.</string>
+    <string name="nsug_action_stop_app">Lõpeta selle rakenduse jaoks</string>
+    <string name="nsug_action_stop_all">Lõpeta kõik</string>
+    <string name="nsug_stopped_app">Selle rakenduse jaoks lõpetatud.</string>
+    <string name="nsug_stopped_all">Kõigi teie rakenduste jaoks lõpetatud.</string>
 </resources>

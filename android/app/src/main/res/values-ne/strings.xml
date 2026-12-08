@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">मलाई एक्सेन्ट रङ छान्न दिनुहोस्</string>
     <string name="nxt_idea_reset">खाली गर्नुअघि सोध्ने रिसेट बटन थप्नुहोस्</string>
     <string name="nxt_idea_quiz_more">थप प्रश्नहरू र अन्तिम स्कोर स्क्रिन थप्नुहोस्</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">मेरा एपहरूका लागि सुझावहरू</string>
+    <string name="nsug_settings_subtitle">तपाईंले बनाएको एपमा के थप्ने भन्ने विचारहरूसहितको सूचना बेलाबेला पाउनुहोस्। यो तपाईंका सबै एपहरूमा लागू हुन्छ।</string>
+    <string name="nsug_project_title">यो एपका लागि सुझावहरू</string>
+    <string name="nsug_project_subtitle">यो एपमा के थप्ने भन्ने विचारहरूसहितको सूचना पाउनुहोस्।</string>
+    <string name="nsug_project_off_account">तपाईंका सबै एपहरूका लागि सुझावहरू बन्द छन्। खातामा गएर यिनलाई खोल्नुहोस्।</string>
+    <string name="nsug_save_failed">सुरक्षित गर्न सकिएन। फेरि प्रयास गर्नुहोस्।</string>
+    <string name="nsug_channel_name">तपाईंका एपहरूका लागि विचारहरू</string>
+    <string name="nsug_channel_desc">तपाईंले बनाएको एपमा के थप्ने भन्ने बारेमा कहिलेकाहीँ आउने विचारहरू</string>
+    <string name="nsug_notice_title">तपाईंको एपका लागि विचारहरू</string>
+    <string name="nsug_notice_body_one">आगे के थप्ने भन्ने एउटा विचार। हेर्न ट्याप गर्नुहोस्।</string>
+    <string name="nsug_notice_body_many">आगे के थप्ने भन्ने %1$d वटा विचार। हेर्न ट्याप गर्नुहोस्।</string>
+    <string name="nsug_action_stop_app">यो एपका लागि रोक्नुहोस्</string>
+    <string name="nsug_action_stop_all">सबै रोक्नुहोस्</string>
+    <string name="nsug_stopped_app">यो एपका लागि रोकियो।</string>
+    <string name="nsug_stopped_all">तपाईंका सबै एपहरूका लागि रोकियो।</string>
 </resources>

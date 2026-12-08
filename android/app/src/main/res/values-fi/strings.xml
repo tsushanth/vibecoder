@@ -589,4 +589,21 @@
     <string name="nxt_idea_colors">Anna minun valita korostusväri</string>
     <string name="nxt_idea_reset">Lisää nollauspainike, joka kysyy vahvistuksen ennen tyhjennystä</string>
     <string name="nxt_idea_quiz_more">Lisää kysymyksiä ja lopputulosnäyttö</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Ehdotuksia sovelluksilleni</string>
+    <string name="nsug_settings_subtitle">Saat silloin tällöin ilmoituksen, jossa on ideoita siitä, mitä voisit lisätä tekemääsi sovellukseen. Tämä koskee kaikkia sovelluksiasi.</string>
+    <string name="nsug_project_title">Ehdotuksia tälle sovellukselle</string>
+    <string name="nsug_project_subtitle">Saat ilmoituksen, jossa on ideoita siitä, mitä voisit lisätä tähän sovellukseen.</string>
+    <string name="nsug_project_off_account">Ehdotukset on poistettu käytöstä kaikissa sovelluksissasi. Ota ne käyttöön Tilissä.</string>
+    <string name="nsug_save_failed">Tallennus epäonnistui. Yritä uudelleen.</string>
+    <string name="nsug_channel_name">Ideoita sovelluksillesi</string>
+    <string name="nsug_channel_desc">Satunnaisia ideoita siitä, mitä voisit lisätä tekemääsi sovellukseen</string>
+    <string name="nsug_notice_title">Ideoita sovellukseesi</string>
+    <string name="nsug_notice_body_one">Yksi idea siitä, mitä lisätä seuraavaksi. Napauta nähdäksesi sen.</string>
+    <string name="nsug_notice_body_many">%1$d ideaa siitä, mitä lisätä seuraavaksi. Napauta nähdäksesi ne.</string>
+    <string name="nsug_action_stop_app">Lopeta tämän sovelluksen osalta</string>
+    <string name="nsug_action_stop_all">Lopeta kaikki</string>
+    <string name="nsug_stopped_app">Lopetettu tämän sovelluksen osalta.</string>
+    <string name="nsug_stopped_all">Lopetettu kaikkien sovellustesi osalta.</string>
 </resources>

@@ -589,4 +589,21 @@
     <string name="nxt_idea_colors">Umožni mi vybrat zvýrazňovací barvu</string>
     <string name="nxt_idea_reset">Přidej tlačítko pro obnovení, které se před vymazáním zeptá</string>
     <string name="nxt_idea_quiz_more">Přidej další otázky a obrazovku s konečným skóre</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Návrhy pro moje aplikace</string>
+    <string name="nsug_settings_subtitle">Občas vám pošleme oznámení s nápady, co do vytvořené aplikace přidat. Platí pro všechny vaše aplikace.</string>
+    <string name="nsug_project_title">Návrhy pro tuto aplikaci</string>
+    <string name="nsug_project_subtitle">Dostávejte oznámení s nápady, co do této aplikace přidat.</string>
+    <string name="nsug_project_off_account">Návrhy jsou vypnuté pro všechny vaše aplikace. Zapnete je v části Účet.</string>
+    <string name="nsug_save_failed">Uložení se nezdařilo. Zkuste to znovu.</string>
+    <string name="nsug_channel_name">Nápady pro vaše aplikace</string>
+    <string name="nsug_channel_desc">Občasné nápady, co do vytvořené aplikace přidat</string>
+    <string name="nsug_notice_title">Nápady pro vaši aplikaci</string>
+    <string name="nsug_notice_body_one">Jeden nápad, co přidat dál. Klepnutím si ho zobrazíte.</string>
+    <string name="nsug_notice_body_many">Počet nápadů, co přidat dál: %1$d. Klepnutím si je zobrazíte.</string>
+    <string name="nsug_action_stop_app">Zastavit pro tuto aplikaci</string>
+    <string name="nsug_action_stop_all">Zastavit vše</string>
+    <string name="nsug_stopped_app">Zastaveno pro tuto aplikaci.</string>
+    <string name="nsug_stopped_all">Zastaveno pro všechny vaše aplikace.</string>
 </resources>

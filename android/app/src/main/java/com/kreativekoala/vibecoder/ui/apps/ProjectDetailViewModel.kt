@@ -76,7 +76,8 @@ class ProjectDetailViewModel @Inject constructor(
     @ApplicationContext private val appContext: Context,
     private val projectRepository: ProjectRepository,
     private val authRepository: AuthRepository,
-    private val deployRepository: DeployRepository
+    private val deployRepository: DeployRepository,
+    private val suggestions: com.kreativekoala.vibecoder.data.repository.SuggestionRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProjectDetailUiState())
@@ -123,6 +124,21 @@ class ProjectDetailViewModel @Inject constructor(
                     it.copy(isLoading = false, errorMessage = e.message)
                 }
             }
+        }
+    }
+
+    /**
+     * The person tapped an idea notice for this app: ask the server for the ideas it carried (this also records the tap) and show them as
+     * chips, like the ones after a change. No ideas (a switch was turned off since, a bad or old token, offline): the screen is as before.
+     */
+    fun showLinkedIdeas(projectId: String) {
+        val tap = com.kreativekoala.vibecoder.ui.nextstep.NextStepLink.take(projectId) ?: return
+        viewModelScope.launch {
+            val items = suggestions.opened(tap.token).map { id ->
+                val words = id.replace('_', ' ').replaceFirstChar { it.uppercase() }
+                com.kreativekoala.vibecoder.data.model.NextStepItem(id, words, words) // the app's own text for the id is used when shown
+            }
+            if (items.isNotEmpty() && !_uiState.value.isTweaking) _uiState.update { it.copy(tweakOutcome = TweakOutcome(nextSteps = items)) }
         }
     }
 

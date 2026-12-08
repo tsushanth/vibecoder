@@ -638,4 +638,21 @@
     <string name="nxt_idea_colors">Permíteme elegir el color de énfasis</string>
     <string name="nxt_idea_reset">Añade un botón de restablecer que pregunte antes de borrar</string>
     <string name="nxt_idea_quiz_more">Añade más preguntas y una pantalla de puntuación final</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Sugerencias para mis apps</string>
+    <string name="nsug_settings_subtitle">Recibe un aviso de vez en cuando con ideas de qué añadir a una app que hayas creado. Se aplica a todas tus apps.</string>
+    <string name="nsug_project_title">Sugerencias para esta app</string>
+    <string name="nsug_project_subtitle">Recibe un aviso con ideas de qué añadir a esta app.</string>
+    <string name="nsug_project_off_account">Las sugerencias están desactivadas para todas tus apps. Actívalas en Cuenta.</string>
+    <string name="nsug_save_failed">No se pudo guardar. Inténtalo de nuevo.</string>
+    <string name="nsug_channel_name">Ideas para tus apps</string>
+    <string name="nsug_channel_desc">Ideas ocasionales de qué añadir a una app que hayas creado</string>
+    <string name="nsug_notice_title">Ideas para tu app</string>
+    <string name="nsug_notice_body_one">Una idea de qué añadir a continuación. Toca para verla.</string>
+    <string name="nsug_notice_body_many">%1$d ideas de qué añadir a continuación. Toca para verlas.</string>
+    <string name="nsug_action_stop_app">Detener para esta app</string>
+    <string name="nsug_action_stop_all">Detener todo</string>
+    <string name="nsug_stopped_app">Detenido para esta app.</string>
+    <string name="nsug_stopped_all">Detenido para todas tus apps.</string>
 </resources>

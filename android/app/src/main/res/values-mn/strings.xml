@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Тодотгол өнгийг сонгох боломж олго</string>
     <string name="nxt_idea_reset">Арилгахын өмнө асуудаг шинэчлэх товч нэм</string>
     <string name="nxt_idea_quiz_more">Илүү олон асуулт болон эцсийн онооны дэлгэц нэм</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Миний аппуудад зориулсан санал</string>
+    <string name="nsug_settings_subtitle">Таны бүтээсэн аппад юу нэмэх талаар үе үе санаа бүхий мэдэгдэл аваарай. Энэ нь таны бүх аппад хамаарна.</string>
+    <string name="nsug_project_title">Энэ аппад зориулсан санал</string>
+    <string name="nsug_project_subtitle">Энэ аппад юу нэмэх талаар санаа бүхий мэдэгдэл аваарай.</string>
+    <string name="nsug_project_off_account">Таны бүх аппын санал унтраастай байна. Тэдгээрийг Бүртгэл хэсгээс асаана уу.</string>
+    <string name="nsug_save_failed">Хадгалж чадсангүй. Дахин оролдоно уу.</string>
+    <string name="nsug_channel_name">Таны аппуудын санаанууд</string>
+    <string name="nsug_channel_desc">Таны бүтээсэн аппад юу нэмэх талаарх хааяа ирэх санаанууд</string>
+    <string name="nsug_notice_title">Таны аппын санаанууд</string>
+    <string name="nsug_notice_body_one">Дараа нь юу нэмэх талаар нэг санаа байна. Үзэхийн тулд товшино уу.</string>
+    <string name="nsug_notice_body_many">Дараа нь юу нэмэх талаар %1$d санаа байна. Үзэхийн тулд товшино уу.</string>
+    <string name="nsug_action_stop_app">Энэ аппад зогсоох</string>
+    <string name="nsug_action_stop_all">Бүгдийг зогсоох</string>
+    <string name="nsug_stopped_app">Энэ аппад зогссон.</string>
+    <string name="nsug_stopped_all">Таны бүх аппад зогссон.</string>
 </resources>

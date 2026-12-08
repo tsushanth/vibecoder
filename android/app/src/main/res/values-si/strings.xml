@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">උච්චාරණ වර්ණය තේරීමට ඉඩ දෙන්න</string>
     <string name="nxt_idea_reset">හිස් කිරීමට පෙර ඇසෙන යළි සැකසීමේ බොත්තමක් එක් කරන්න</string>
     <string name="nxt_idea_quiz_more">තවත් ප්‍රශ්න සහ අවසාන ලකුණු තිරයක් එක් කරන්න</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">මගේ යෙදුම් සඳහා යෝජනා</string>
+    <string name="nsug_settings_subtitle">ඔබ සෑදූ යෙදුමකට එක් කළ හැකි දේ පිළිබඳ අදහස් සහිත දැනුම්දීමක් වරින් වර ලබාගන්න. මෙය ඔබේ සියලු යෙදුම්වලට අදාළ වේ.</string>
+    <string name="nsug_project_title">මෙම යෙදුම සඳහා යෝජනා</string>
+    <string name="nsug_project_subtitle">මෙම යෙදුමට එක් කළ හැකි දේ පිළිබඳ අදහස් සහිත දැනුම්දීමක් ලබාගන්න.</string>
+    <string name="nsug_project_off_account">ඔබේ සියලු යෙදුම් සඳහා යෝජනා ක්‍රියාවිරහිත කර ඇත. ඒවා ගිණුම තුළ ක්‍රියාත්මක කරන්න.</string>
+    <string name="nsug_save_failed">සුරැකීමට නොහැකි විය. නැවත උත්සාහ කරන්න.</string>
+    <string name="nsug_channel_name">ඔබේ යෙදුම් සඳහා අදහස්</string>
+    <string name="nsug_channel_desc">ඔබ සෑදූ යෙදුමකට එක් කළ හැකි දේ පිළිබඳ ඉඳහිට ලැබෙන අදහස්</string>
+    <string name="nsug_notice_title">ඔබේ යෙදුම සඳහා අදහස්</string>
+    <string name="nsug_notice_body_one">ඊළඟට එක් කළ හැකි දේ පිළිබඳ අදහසක්. එය බැලීමට තට්ටු කරන්න.</string>
+    <string name="nsug_notice_body_many">ඊළඟට එක් කළ හැකි දේ පිළිබඳ අදහස් %1$d ක්. ඒවා බැලීමට තට්ටු කරන්න.</string>
+    <string name="nsug_action_stop_app">මෙම යෙදුම සඳහා නවත්වන්න</string>
+    <string name="nsug_action_stop_all">සියල්ල නවත්වන්න</string>
+    <string name="nsug_stopped_app">මෙම යෙදුම සඳහා නවත්වන ලදී.</string>
+    <string name="nsug_stopped_all">ඔබේ සියලු යෙදුම් සඳහා නවත්වන ලදී.</string>
 </resources>

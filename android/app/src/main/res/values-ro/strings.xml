@@ -589,4 +589,21 @@
     <string name="nxt_idea_colors">Lasă-mă să aleg culoarea de accent</string>
     <string name="nxt_idea_reset">Adaugă un buton de resetare care îmi cere confirmarea înainte de ștergere</string>
     <string name="nxt_idea_quiz_more">Adaugă mai multe întrebări și un ecran final cu scorul</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Sugestii pentru aplicațiile mele</string>
+    <string name="nsug_settings_subtitle">Primești din când în când o notificare cu idei despre ce să adaugi într-o aplicație creată de tine. Se aplică tuturor aplicațiilor tale.</string>
+    <string name="nsug_project_title">Sugestii pentru această aplicație</string>
+    <string name="nsug_project_subtitle">Primești o notificare cu idei despre ce să adaugi în această aplicație.</string>
+    <string name="nsug_project_off_account">Sugestiile sunt dezactivate pentru toate aplicațiile tale. Activează-le în Cont.</string>
+    <string name="nsug_save_failed">Nu s-a putut salva. Încearcă din nou.</string>
+    <string name="nsug_channel_name">Idei pentru aplicațiile tale</string>
+    <string name="nsug_channel_desc">Idei ocazionale despre ce să adaugi într-o aplicație creată de tine</string>
+    <string name="nsug_notice_title">Idei pentru aplicația ta</string>
+    <string name="nsug_notice_body_one">O idee despre ce să adaugi în continuare. Atinge pentru a o vedea.</string>
+    <string name="nsug_notice_body_many">%1$d idei despre ce să adaugi în continuare. Atinge pentru a le vedea.</string>
+    <string name="nsug_action_stop_app">Oprește pentru această aplicație</string>
+    <string name="nsug_action_stop_all">Oprește tot</string>
+    <string name="nsug_stopped_app">Oprit pentru această aplicație.</string>
+    <string name="nsug_stopped_all">Oprit pentru toate aplicațiile tale.</string>
 </resources>

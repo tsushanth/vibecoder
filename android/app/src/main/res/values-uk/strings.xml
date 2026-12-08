@@ -589,4 +589,21 @@
     <string name="nxt_idea_colors">Дай мені змогу вибрати акцентний колір</string>
     <string name="nxt_idea_reset">Додай кнопку скидання, яка запитує підтвердження перед очищенням</string>
     <string name="nxt_idea_quiz_more">Додай більше запитань і екран з підсумковим результатом</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Підказки для моїх додатків</string>
+    <string name="nsug_settings_subtitle">Час від часу отримуйте сповіщення з ідеями, що додати до створеного вами додатка. Це стосується всіх ваших додатків.</string>
+    <string name="nsug_project_title">Підказки для цього додатка</string>
+    <string name="nsug_project_subtitle">Отримуйте сповіщення з ідеями, що додати до цього додатка.</string>
+    <string name="nsug_project_off_account">Підказки вимкнено для всіх ваших додатків. Увімкніть їх в обліковому записі.</string>
+    <string name="nsug_save_failed">Не вдалося зберегти. Спробуйте ще раз.</string>
+    <string name="nsug_channel_name">Ідеї для ваших додатків</string>
+    <string name="nsug_channel_desc">Періодичні ідеї, що додати до створеного вами додатка</string>
+    <string name="nsug_notice_title">Ідеї для вашого додатка</string>
+    <string name="nsug_notice_body_one">Одна ідея, що додати далі. Торкніться, щоб переглянути.</string>
+    <string name="nsug_notice_body_many">Ідей, що додати далі: %1$d. Торкніться, щоб переглянути.</string>
+    <string name="nsug_action_stop_app">Вимкнути для цього додатка</string>
+    <string name="nsug_action_stop_all">Вимкнути все</string>
+    <string name="nsug_stopped_app">Вимкнено для цього додатка.</string>
+    <string name="nsug_stopped_all">Вимкнено для всіх ваших додатків.</string>
 </resources>

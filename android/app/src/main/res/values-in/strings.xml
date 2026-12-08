@@ -638,4 +638,21 @@
     <string name="nxt_idea_colors">Biarkan saya memilih warna aksen</string>
     <string name="nxt_idea_reset">Tambahkan tombol atur ulang yang meminta konfirmasi sebelum menghapus</string>
     <string name="nxt_idea_quiz_more">Tambahkan lebih banyak pertanyaan dan layar skor akhir</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Saran untuk aplikasi saya</string>
+    <string name="nsug_settings_subtitle">Dapatkan notifikasi sesekali berisi ide tentang apa yang bisa ditambahkan ke aplikasi yang Anda buat. Ini berlaku untuk semua aplikasi Anda.</string>
+    <string name="nsug_project_title">Saran untuk aplikasi ini</string>
+    <string name="nsug_project_subtitle">Dapatkan notifikasi berisi ide tentang apa yang bisa ditambahkan ke aplikasi ini.</string>
+    <string name="nsug_project_off_account">Saran dinonaktifkan untuk semua aplikasi Anda. Aktifkan di Akun.</string>
+    <string name="nsug_save_failed">Tidak dapat menyimpan. Coba lagi.</string>
+    <string name="nsug_channel_name">Ide untuk aplikasi Anda</string>
+    <string name="nsug_channel_desc">Ide sesekali tentang apa yang bisa ditambahkan ke aplikasi yang Anda buat</string>
+    <string name="nsug_notice_title">Ide untuk aplikasi Anda</string>
+    <string name="nsug_notice_body_one">Satu ide tentang apa yang bisa ditambahkan berikutnya. Ketuk untuk melihatnya.</string>
+    <string name="nsug_notice_body_many">%1$d ide tentang apa yang bisa ditambahkan berikutnya. Ketuk untuk melihatnya.</string>
+    <string name="nsug_action_stop_app">Berhenti untuk aplikasi ini</string>
+    <string name="nsug_action_stop_all">Hentikan semua</string>
+    <string name="nsug_stopped_app">Dihentikan untuk aplikasi ini.</string>
+    <string name="nsug_stopped_all">Dihentikan untuk semua aplikasi Anda.</string>
 </resources>

@@ -42,6 +42,11 @@
             </intent-filter>
         </service>
 
+        <!-- The buttons on an idea notice: stop for this app / stop all -->
+        <receiver
+            android:name=".service.NextStepStopReceiver"
+            android:exported="false" />
+
         <!-- Notices that arrive while the app is closed go to the app's own channel -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"

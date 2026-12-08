@@ -638,4 +638,21 @@
     <string name="nxt_idea_colors">Fammi scegliere il colore di accento</string>
     <string name="nxt_idea_reset">Aggiungi un pulsante di reimpostazione che chiede conferma prima di cancellare</string>
     <string name="nxt_idea_quiz_more">Aggiungi altre domande e una schermata con il punteggio finale</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Suggerimenti per le mie app</string>
+    <string name="nsug_settings_subtitle">Ricevi ogni tanto una notifica con idee su cosa aggiungere a un\'app che hai creato. Vale per tutte le tue app.</string>
+    <string name="nsug_project_title">Suggerimenti per questa app</string>
+    <string name="nsug_project_subtitle">Ricevi una notifica con idee su cosa aggiungere a questa app.</string>
+    <string name="nsug_project_off_account">I suggerimenti sono disattivati per tutte le tue app. Attivali in Account.</string>
+    <string name="nsug_save_failed">Impossibile salvare. Riprova.</string>
+    <string name="nsug_channel_name">Idee per le tue app</string>
+    <string name="nsug_channel_desc">Idee occasionali su cosa aggiungere a un\'app che hai creato</string>
+    <string name="nsug_notice_title">Idee per la tua app</string>
+    <string name="nsug_notice_body_one">Un\'idea su cosa aggiungere ora. Tocca per vederla.</string>
+    <string name="nsug_notice_body_many">%1$d idee su cosa aggiungere ora. Tocca per vederle.</string>
+    <string name="nsug_action_stop_app">Disattiva per questa app</string>
+    <string name="nsug_action_stop_all">Disattiva tutto</string>
+    <string name="nsug_stopped_app">Disattivati per questa app.</string>
+    <string name="nsug_stopped_all">Disattivati per tutte le tue app.</string>
 </resources>

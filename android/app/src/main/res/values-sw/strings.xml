@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Niruhusu nichague rangi ya msisitizo</string>
     <string name="nxt_idea_reset">Ongeza kitufe cha kuweka upya kinachouliza kabla ya kufuta</string>
     <string name="nxt_idea_quiz_more">Ongeza maswali zaidi na skrini ya alama za mwisho</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Mapendekezo kwa programu zangu</string>
+    <string name="nsug_settings_subtitle">Pata arifa mara kwa mara yenye mawazo ya cha kuongeza kwenye programu uliyotengeneza. Hii inatumika kwa programu zako zote.</string>
+    <string name="nsug_project_title">Mapendekezo kwa programu hii</string>
+    <string name="nsug_project_subtitle">Pata arifa yenye mawazo ya cha kuongeza kwenye programu hii.</string>
+    <string name="nsug_project_off_account">Mapendekezo yamezimwa kwa programu zako zote. Yawashe kwenye Akaunti.</string>
+    <string name="nsug_save_failed">Imeshindwa kuhifadhi. Jaribu tena.</string>
+    <string name="nsug_channel_name">Mawazo kwa programu zako</string>
+    <string name="nsug_channel_desc">Mawazo ya hapa na pale ya cha kuongeza kwenye programu uliyotengeneza</string>
+    <string name="nsug_notice_title">Mawazo kwa programu yako</string>
+    <string name="nsug_notice_body_one">Wazo moja la cha kuongeza baadaye. Gusa kulitazama.</string>
+    <string name="nsug_notice_body_many">Mawazo %1$d ya cha kuongeza baadaye. Gusa kuyatazama.</string>
+    <string name="nsug_action_stop_app">Acha kwa programu hii</string>
+    <string name="nsug_action_stop_all">Acha zote</string>
+    <string name="nsug_stopped_app">Imeachwa kwa programu hii.</string>
+    <string name="nsug_stopped_all">Imeachwa kwa programu zako zote.</string>
 </resources>

@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Më lër ta zgjedh ngjyrën theksuese</string>
     <string name="nxt_idea_reset">Shto një buton rivendosjeje që pyet para se të pastrojë</string>
     <string name="nxt_idea_quiz_more">Shto më shumë pyetje dhe një ekran me rezultatin përfundimtar</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Sugjerime për aplikacionet e mia</string>
+    <string name="nsug_settings_subtitle">Merrni herë pas here një njoftim me ide për çfarë të shtoni te një aplikacion që keni krijuar. Kjo vlen për të gjitha aplikacionet tuaja.</string>
+    <string name="nsug_project_title">Sugjerime për këtë aplikacion</string>
+    <string name="nsug_project_subtitle">Merrni një njoftim me ide për çfarë të shtoni te ky aplikacion.</string>
+    <string name="nsug_project_off_account">Sugjerimet janë çaktivizuar për të gjitha aplikacionet tuaja. Aktivizojini te Llogaria.</string>
+    <string name="nsug_save_failed">Nuk u ruajt. Provoni përsëri.</string>
+    <string name="nsug_channel_name">Ide për aplikacionet tuaja</string>
+    <string name="nsug_channel_desc">Ide të rastësishme për çfarë të shtoni te një aplikacion që keni krijuar</string>
+    <string name="nsug_notice_title">Ide për aplikacionin tuaj</string>
+    <string name="nsug_notice_body_one">Një ide për çfarë të shtoni më pas. Trokitni për ta parë.</string>
+    <string name="nsug_notice_body_many">%1$d ide për çfarë të shtoni më pas. Trokitni për t\'i parë.</string>
+    <string name="nsug_action_stop_app">Ndalo për këtë aplikacion</string>
+    <string name="nsug_action_stop_all">Ndalo të gjitha</string>
+    <string name="nsug_stopped_app">U ndalua për këtë aplikacion.</string>
+    <string name="nsug_stopped_all">U ndalua për të gjitha aplikacionet tuaja.</string>
 </resources>

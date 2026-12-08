@@ -636,4 +636,21 @@
     <string name="nxt_idea_colors">Let me pick the accent color</string>
     <string name="nxt_idea_reset">Add a reset button that asks before clearing</string>
     <string name="nxt_idea_quiz_more">Add more questions and a final score screen</string>
+
+    <!-- Next-step suggestion notices -->
+    <string name="nsug_settings_title">Suggestions for my apps</string>
+    <string name="nsug_settings_subtitle">Get a notice now and then with ideas for what to add to an app you made. This applies to all your apps.</string>
+    <string name="nsug_project_title">Suggestions for this app</string>
+    <string name="nsug_project_subtitle">Get a notice with ideas for what to add to this app.</string>
+    <string name="nsug_project_off_account">Suggestions are turned off for all your apps. Turn them on in Account.</string>
+    <string name="nsug_save_failed">Could not save. Try again.</string>
+    <string name="nsug_channel_name">Ideas for your apps</string>
+    <string name="nsug_channel_desc">Occasional ideas for what to add to an app you made</string>
+    <string name="nsug_notice_title">Ideas for your app</string>
+    <string name="nsug_notice_body_one">One idea for what to add next. Tap to see it.</string>
+    <string name="nsug_notice_body_many">%1$d ideas for what to add next. Tap to see them.</string>
+    <string name="nsug_action_stop_app">Stop for this app</string>
+    <string name="nsug_action_stop_all">Stop all</string>
+    <string name="nsug_stopped_app">Stopped for this app.</string>
+    <string name="nsug_stopped_all">Stopped for all your apps.</string>
 </resources>

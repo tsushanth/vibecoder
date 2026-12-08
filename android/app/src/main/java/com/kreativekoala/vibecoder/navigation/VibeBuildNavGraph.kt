@@ -75,7 +75,12 @@ fun VibeBuildNavGraph() {
     LaunchedEffect(pushTap, currentRoute, isAuthenticated) {
         if (pushTap == null || !isAuthenticated || currentRoute == null || currentRoute in beforeTheApp) return@LaunchedEffect
         val tap = PushOpen.take() ?: return@LaunchedEffect
-        pushViewModel.onOpened(tap.kind)
+        if (tap.kind == com.kreativekoala.vibecoder.data.repository.NextStepPush.KIND) {
+            // An idea notice: its tap is recorded with its own token when the app's screen asks for the ideas.
+            if (tap.projectId != null && tap.token != null) com.kreativekoala.vibecoder.ui.nextstep.NextStepLink.offer(com.kreativekoala.vibecoder.ui.nextstep.NextStepLinkTap(tap.projectId, tap.token))
+        } else {
+            pushViewModel.onOpened(tap.kind)
+        }
         tap.projectId?.let { id ->
             navController.navigate(Screen.ProjectDetail.createRoute(id)) { launchSingleTop = true }
         }

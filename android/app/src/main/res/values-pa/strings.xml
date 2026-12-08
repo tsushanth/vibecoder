@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">ਮੈਨੂੰ ਐਕਸੈਂਟ ਰੰਗ ਚੁਣਨ ਦਿਓ</string>
     <string name="nxt_idea_reset">ਇੱਕ ਰੀਸੈੱਟ ਬਟਨ ਜੋੜੋ ਜੋ ਸਾਫ਼ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਪੁੱਛੇ</string>
     <string name="nxt_idea_quiz_more">ਹੋਰ ਸਵਾਲ ਅਤੇ ਅੰਤਿਮ ਸਕੋਰ ਸਕ੍ਰੀਨ ਜੋੜੋ</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">ਮੇਰੀਆਂ ਐਪਾਂ ਲਈ ਸੁਝਾਅ</string>
+    <string name="nsug_settings_subtitle">ਤੁਹਾਡੀ ਬਣਾਈ ਕਿਸੇ ਐਪ ਵਿੱਚ ਕੀ ਜੋੜਨਾ ਹੈ, ਇਸ ਬਾਰੇ ਵਿਚਾਰਾਂ ਵਾਲੀ ਸੂਚਨਾ ਕਦੇ-ਕਦੇ ਪ੍ਰਾਪਤ ਕਰੋ। ਇਹ ਤੁਹਾਡੀਆਂ ਸਾਰੀਆਂ ਐਪਾਂ \'ਤੇ ਲਾਗੂ ਹੁੰਦਾ ਹੈ।</string>
+    <string name="nsug_project_title">ਇਸ ਐਪ ਲਈ ਸੁਝਾਅ</string>
+    <string name="nsug_project_subtitle">ਇਸ ਐਪ ਵਿੱਚ ਕੀ ਜੋੜਨਾ ਹੈ, ਇਸ ਬਾਰੇ ਵਿਚਾਰਾਂ ਵਾਲੀ ਸੂਚਨਾ ਪ੍ਰਾਪਤ ਕਰੋ।</string>
+    <string name="nsug_project_off_account">ਤੁਹਾਡੀਆਂ ਸਾਰੀਆਂ ਐਪਾਂ ਲਈ ਸੁਝਾਅ ਬੰਦ ਹਨ। ਇਨ੍ਹਾਂ ਨੂੰ ਖਾਤੇ ਵਿੱਚ ਚਾਲੂ ਕਰੋ।</string>
+    <string name="nsug_save_failed">ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="nsug_channel_name">ਤੁਹਾਡੀਆਂ ਐਪਾਂ ਲਈ ਵਿਚਾਰ</string>
+    <string name="nsug_channel_desc">ਤੁਹਾਡੀ ਬਣਾਈ ਕਿਸੇ ਐਪ ਵਿੱਚ ਕੀ ਜੋੜਨਾ ਹੈ, ਇਸ ਬਾਰੇ ਕਦੇ-ਕਦੇ ਆਉਣ ਵਾਲੇ ਵਿਚਾਰ</string>
+    <string name="nsug_notice_title">ਤੁਹਾਡੀ ਐਪ ਲਈ ਵਿਚਾਰ</string>
+    <string name="nsug_notice_body_one">ਅੱਗੇ ਕੀ ਜੋੜਨਾ ਹੈ, ਇਸ ਬਾਰੇ ਇੱਕ ਵਿਚਾਰ। ਦੇਖਣ ਲਈ ਟੈਪ ਕਰੋ।</string>
+    <string name="nsug_notice_body_many">ਅੱਗੇ ਕੀ ਜੋੜਨਾ ਹੈ, ਇਸ ਬਾਰੇ %1$d ਵਿਚਾਰ। ਦੇਖਣ ਲਈ ਟੈਪ ਕਰੋ।</string>
+    <string name="nsug_action_stop_app">ਇਸ ਐਪ ਲਈ ਬੰਦ ਕਰੋ</string>
+    <string name="nsug_action_stop_all">ਸਭ ਬੰਦ ਕਰੋ</string>
+    <string name="nsug_stopped_app">ਇਸ ਐਪ ਲਈ ਬੰਦ ਕੀਤਾ ਗਿਆ।</string>
+    <string name="nsug_stopped_all">ਤੁਹਾਡੀਆਂ ਸਾਰੀਆਂ ਐਪਾਂ ਲਈ ਬੰਦ ਕੀਤਾ ਗਿਆ।</string>
 </resources>

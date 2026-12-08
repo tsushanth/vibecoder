@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Акцент түсін таңдауға мүмкіндік беріңіз</string>
     <string name="nxt_idea_reset">Тазалау алдында сұрайтын қалпына келтіру түймесін қосыңыз</string>
     <string name="nxt_idea_quiz_more">Көбірек сұрақ пен қорытынды нәтиже экранын қосыңыз</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Қолданбаларыма арналған ұсыныстар</string>
+    <string name="nsug_settings_subtitle">Жасаған қолданбаңызға не қосуға болатыны туралы идеялары бар хабарландыруды анда-санда алып тұрыңыз. Бұл барлық қолданбаңызға қолданылады.</string>
+    <string name="nsug_project_title">Осы қолданбаға арналған ұсыныстар</string>
+    <string name="nsug_project_subtitle">Осы қолданбаға не қосуға болатыны туралы идеялары бар хабарландыру алыңыз.</string>
+    <string name="nsug_project_off_account">Ұсыныстар барлық қолданбаңыз үшін өшірулі. Оларды Аккаунт бөлімінде қосыңыз.</string>
+    <string name="nsug_save_failed">Сақтау мүмкін болмады. Қайталап көріңіз.</string>
+    <string name="nsug_channel_name">Қолданбаларыңызға арналған идеялар</string>
+    <string name="nsug_channel_desc">Жасаған қолданбаңызға не қосуға болатыны туралы анда-санда келетін идеялар</string>
+    <string name="nsug_notice_title">Қолданбаңызға арналған идеялар</string>
+    <string name="nsug_notice_body_one">Келесі қадамда не қосуға болатыны туралы бір идея. Көру үшін түртіңіз.</string>
+    <string name="nsug_notice_body_many">Келесі қадамда не қосуға болатыны туралы %1$d идея. Көру үшін түртіңіз.</string>
+    <string name="nsug_action_stop_app">Осы қолданба үшін тоқтату</string>
+    <string name="nsug_action_stop_all">Барлығын тоқтату</string>
+    <string name="nsug_stopped_app">Осы қолданба үшін тоқтатылды.</string>
+    <string name="nsug_stopped_all">Барлық қолданбаңыз үшін тоқтатылды.</string>
 </resources>

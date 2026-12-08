@@ -636,4 +636,21 @@
     <string name="nxt_idea_colors">ให้ฉันเลือกสีเน้นได้</string>
     <string name="nxt_idea_reset">เพิ่มปุ่มรีเซ็ตที่ถามยืนยันก่อนล้างข้อมูล</string>
     <string name="nxt_idea_quiz_more">เพิ่มคำถามอีกและหน้าจอคะแนนสุดท้าย</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">คำแนะนำสำหรับแอปของฉัน</string>
+    <string name="nsug_settings_subtitle">รับการแจ้งเตือนเป็นครั้งคราวพร้อมไอเดียว่าควรเพิ่มอะไรให้แอปที่คุณสร้าง การตั้งค่านี้ใช้กับแอปทั้งหมดของคุณ</string>
+    <string name="nsug_project_title">คำแนะนำสำหรับแอปนี้</string>
+    <string name="nsug_project_subtitle">รับการแจ้งเตือนพร้อมไอเดียว่าควรเพิ่มอะไรให้แอปนี้</string>
+    <string name="nsug_project_off_account">คำแนะนำปิดอยู่สำหรับแอปทั้งหมดของคุณ เปิดได้ในบัญชี</string>
+    <string name="nsug_save_failed">บันทึกไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="nsug_channel_name">ไอเดียสำหรับแอปของคุณ</string>
+    <string name="nsug_channel_desc">ไอเดียเป็นครั้งคราวว่าควรเพิ่มอะไรให้แอปที่คุณสร้าง</string>
+    <string name="nsug_notice_title">ไอเดียสำหรับแอปของคุณ</string>
+    <string name="nsug_notice_body_one">มี 1 ไอเดียว่าควรเพิ่มอะไรต่อไป แตะเพื่อดู</string>
+    <string name="nsug_notice_body_many">มี %1$d ไอเดียว่าควรเพิ่มอะไรต่อไป แตะเพื่อดู</string>
+    <string name="nsug_action_stop_app">หยุดสำหรับแอปนี้</string>
+    <string name="nsug_action_stop_all">หยุดทั้งหมด</string>
+    <string name="nsug_stopped_app">หยุดสำหรับแอปนี้แล้ว</string>
+    <string name="nsug_stopped_all">หยุดสำหรับแอปทั้งหมดของคุณแล้ว</string>
 </resources>

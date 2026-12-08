@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">بگذار رنگ تأکیدی را انتخاب کنم</string>
     <string name="nxt_idea_reset">یک دکمه بازنشانی اضافه کن که پیش از پاک کردن بپرسد</string>
     <string name="nxt_idea_quiz_more">پرسش‌های بیشتر و یک صفحه امتیاز نهایی اضافه کن</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">پیشنهادها برای برنامه‌های من</string>
+    <string name="nsug_settings_subtitle">هرازگاهی اعلانی با ایده‌هایی برای افزودن به برنامه‌ای که ساخته‌اید دریافت کنید. این تنظیم برای همه برنامه‌های شما اعمال می‌شود.</string>
+    <string name="nsug_project_title">پیشنهادها برای این برنامه</string>
+    <string name="nsug_project_subtitle">اعلانی با ایده‌هایی برای افزودن به این برنامه دریافت کنید.</string>
+    <string name="nsug_project_off_account">پیشنهادها برای همه برنامه‌های شما خاموش است. آن را در حساب کاربری روشن کنید.</string>
+    <string name="nsug_save_failed">ذخیره نشد. دوباره تلاش کنید.</string>
+    <string name="nsug_channel_name">ایده‌هایی برای برنامه‌های شما</string>
+    <string name="nsug_channel_desc">ایده‌هایی گاه‌به‌گاه برای افزودن به برنامه‌ای که ساخته‌اید</string>
+    <string name="nsug_notice_title">ایده‌هایی برای برنامه شما</string>
+    <string name="nsug_notice_body_one">یک ایده برای افزودن بعدی. برای دیدن آن بزنید.</string>
+    <string name="nsug_notice_body_many">%1$d ایده برای افزودن بعدی. برای دیدن آن‌ها بزنید.</string>
+    <string name="nsug_action_stop_app">توقف برای این برنامه</string>
+    <string name="nsug_action_stop_all">توقف همه</string>
+    <string name="nsug_stopped_app">برای این برنامه متوقف شد.</string>
+    <string name="nsug_stopped_all">برای همه برنامه‌های شما متوقف شد.</string>
 </resources>

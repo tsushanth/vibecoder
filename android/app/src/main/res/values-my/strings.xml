@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">အဓိကအရောင်ကို ရွေးခွင့်ပေးပါ</string>
     <string name="nxt_idea_reset">ရှင်းလင်းမည့်အခါ မေးမြန်းသော ပြန်လည်သတ်မှတ်ခလုတ် ထည့်ပါ</string>
     <string name="nxt_idea_quiz_more">မေးခွန်းများ ပိုထည့်ပြီး နောက်ဆုံးရမှတ်ပြမျက်နှာပြင် ထည့်ပါ</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">ကျွန်ုပ်၏ အက်ပ်များအတွက် အကြံပြုချက်များ</string>
+    <string name="nsug_settings_subtitle">သင်ပြုလုပ်ထားသော အက်ပ်တစ်ခုတွင် ထပ်ထည့်ရန် စိတ်ကူးများပါသည့် အသိပေးချက်ကိုရံဖန်ရံခါ ရယူပါ။ ၎င်းသည် သင့်အက်ပ်အားလုံးနှင့် သက်ဆိုင်ပါသည်။</string>
+    <string name="nsug_project_title">ဤအက်ပ်အတွက် အကြံပြုချက်များ</string>
+    <string name="nsug_project_subtitle">ဤအက်ပ်တွင် ထပ်ထည့်ရန် စိတ်ကူးများပါသည့် အသိပေးချက်ကို ရယူပါ။</string>
+    <string name="nsug_project_off_account">သင့်အက်ပ်အားလုံးအတွက် အကြံပြုချက်များကို ပိတ်ထားသည်။ အကောင့်တွင် ပြန်ဖွင့်ပါ။</string>
+    <string name="nsug_save_failed">သိမ်းမရခဲ့ပါ။ ထပ်စမ်းကြည့်ပါ။</string>
+    <string name="nsug_channel_name">သင့်အက်ပ်များအတွက် စိတ်ကူးများ</string>
+    <string name="nsug_channel_desc">သင်ပြုလုပ်ထားသော အက်ပ်တစ်ခုတွင် ထပ်ထည့်ရန် ရံဖန်ရံခါ စိတ်ကူးများ</string>
+    <string name="nsug_notice_title">သင့်အက်ပ်အတွက် စိတ်ကူးများ</string>
+    <string name="nsug_notice_body_one">နောက်ထပ်ထည့်ရန် စိတ်ကူးတစ်ခု။ ကြည့်ရန် တို့ပါ။</string>
+    <string name="nsug_notice_body_many">နောက်ထပ်ထည့်ရန် စိတ်ကူး %1$d ခု။ ကြည့်ရန် တို့ပါ။</string>
+    <string name="nsug_action_stop_app">ဤအက်ပ်အတွက် ရပ်ပါ</string>
+    <string name="nsug_action_stop_all">အားလုံး ရပ်ပါ</string>
+    <string name="nsug_stopped_app">ဤအက်ပ်အတွက် ရပ်ထားသည်။</string>
+    <string name="nsug_stopped_all">သင့်အက်ပ်အားလုံးအတွက် ရပ်ထားသည်။</string>
 </resources>

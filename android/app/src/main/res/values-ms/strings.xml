@@ -636,4 +636,21 @@
     <string name="nxt_idea_colors">Benarkan saya memilih warna aksen</string>
     <string name="nxt_idea_reset">Tambah butang tetap semula yang bertanya sebelum memadam</string>
     <string name="nxt_idea_quiz_more">Tambah lebih banyak soalan dan skrin skor akhir</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Cadangan untuk apl saya</string>
+    <string name="nsug_settings_subtitle">Terima pemberitahuan sekali-sekala dengan idea tentang apa yang boleh ditambah pada apl yang anda buat. Ini terpakai untuk semua apl anda.</string>
+    <string name="nsug_project_title">Cadangan untuk apl ini</string>
+    <string name="nsug_project_subtitle">Terima pemberitahuan dengan idea tentang apa yang boleh ditambah pada apl ini.</string>
+    <string name="nsug_project_off_account">Cadangan dimatikan untuk semua apl anda. Hidupkannya dalam Akaun.</string>
+    <string name="nsug_save_failed">Tidak dapat menyimpan. Cuba lagi.</string>
+    <string name="nsug_channel_name">Idea untuk apl anda</string>
+    <string name="nsug_channel_desc">Idea sekali-sekala tentang apa yang boleh ditambah pada apl yang anda buat</string>
+    <string name="nsug_notice_title">Idea untuk apl anda</string>
+    <string name="nsug_notice_body_one">Satu idea tentang apa yang boleh ditambah seterusnya. Ketik untuk melihatnya.</string>
+    <string name="nsug_notice_body_many">%1$d idea tentang apa yang boleh ditambah seterusnya. Ketik untuk melihatnya.</string>
+    <string name="nsug_action_stop_app">Henti untuk apl ini</string>
+    <string name="nsug_action_stop_all">Henti semua</string>
+    <string name="nsug_stopped_app">Dihentikan untuk apl ini.</string>
+    <string name="nsug_stopped_all">Dihentikan untuk semua apl anda.</string>
 </resources>

@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">אפשר לי לבחור את צבע ההדגשה</string>
     <string name="nxt_idea_reset">הוסף כפתור איפוס ששואל לפני המחיקה</string>
     <string name="nxt_idea_quiz_more">הוסף עוד שאלות ומסך ציון סופי</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">הצעות לאפליקציות שלי</string>
+    <string name="nsug_settings_subtitle">קבלו מדי פעם התראה עם רעיונות למה להוסיף לאפליקציה שיצרתם. ההגדרה חלה על כל האפליקציות שלכם.</string>
+    <string name="nsug_project_title">הצעות לאפליקציה הזו</string>
+    <string name="nsug_project_subtitle">קבלו התראה עם רעיונות למה להוסיף לאפליקציה הזו.</string>
+    <string name="nsug_project_off_account">ההצעות כבויות לכל האפליקציות שלכם. אפשר להפעיל אותן בחשבון.</string>
+    <string name="nsug_save_failed">השמירה נכשלה. נסו שוב.</string>
+    <string name="nsug_channel_name">רעיונות לאפליקציות שלכם</string>
+    <string name="nsug_channel_desc">רעיונות מדי פעם למה להוסיף לאפליקציה שיצרתם</string>
+    <string name="nsug_notice_title">רעיונות לאפליקציה שלכם</string>
+    <string name="nsug_notice_body_one">רעיון אחד למה להוסיף בהמשך. הקישו כדי לראות אותו.</string>
+    <string name="nsug_notice_body_many">%1$d רעיונות למה להוסיף בהמשך. הקישו כדי לראות אותם.</string>
+    <string name="nsug_action_stop_app">הפסקה לאפליקציה הזו</string>
+    <string name="nsug_action_stop_all">הפסקת הכול</string>
+    <string name="nsug_stopped_app">ההצעות הופסקו לאפליקציה הזו.</string>
+    <string name="nsug_stopped_all">ההצעות הופסקו לכל האפליקציות שלכם.</string>
 </resources>

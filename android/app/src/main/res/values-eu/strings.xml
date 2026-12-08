@@ -577,4 +577,21 @@
     <string name="nxt_idea_colors">Utzi nabarmentze-kolorea aukeratzen</string>
     <string name="nxt_idea_reset">Gehitu berrezartzeko botoi bat, garbitu aurretik galdetzen duena</string>
     <string name="nxt_idea_quiz_more">Gehitu galdera gehiago eta azken puntuazioaren pantaila bat</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Nire aplikazioetarako iradokizunak</string>
+    <string name="nsug_settings_subtitle">Jaso jakinarazpen bat noizean behin, sortu duzun aplikazio bati gehitzeko ideiekin. Honek zure aplikazio guztiei eragiten die.</string>
+    <string name="nsug_project_title">Aplikazio honetarako iradokizunak</string>
+    <string name="nsug_project_subtitle">Jaso jakinarazpen bat aplikazio honi gehitzeko ideiekin.</string>
+    <string name="nsug_project_off_account">Iradokizunak desaktibatuta daude zure aplikazio guztietarako. Aktibatu itzazu Kontua atalean.</string>
+    <string name="nsug_save_failed">Ezin izan da gorde. Saiatu berriro.</string>
+    <string name="nsug_channel_name">Zure aplikazioetarako ideiak</string>
+    <string name="nsug_channel_desc">Noizean behingo ideiak, sortu duzun aplikazio bati zer gehitu</string>
+    <string name="nsug_notice_title">Zure aplikaziorako ideiak</string>
+    <string name="nsug_notice_body_one">Ideia bat hurrengo urratsean zer gehitzeko. Sakatu ikusteko.</string>
+    <string name="nsug_notice_body_many">%1$d ideia hurrengo urratsean zer gehitzeko. Sakatu ikusteko.</string>
+    <string name="nsug_action_stop_app">Gelditu aplikazio honetarako</string>
+    <string name="nsug_action_stop_all">Gelditu guztiak</string>
+    <string name="nsug_stopped_app">Aplikazio honetarako geldituta.</string>
+    <string name="nsug_stopped_all">Zure aplikazio guztietarako geldituta.</string>
 </resources>

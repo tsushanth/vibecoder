@@ -636,4 +636,21 @@
     <string name="nxt_idea_colors">讓我選擇強調色</string>
     <string name="nxt_idea_reset">加入重設按鈕,清除前先詢問我</string>
     <string name="nxt_idea_quiz_more">加入更多問題和最終得分畫面</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">應用程式建議</string>
+    <string name="nsug_settings_subtitle">不時收到通知，獲得可為你所製作的應用程式新增功能的構想。此設定適用於你的所有應用程式。</string>
+    <string name="nsug_project_title">此應用程式的建議</string>
+    <string name="nsug_project_subtitle">收到通知，獲得可為此應用程式新增功能的構想。</string>
+    <string name="nsug_project_off_account">已為你的所有應用程式關閉建議。請在「帳戶」中開啟。</string>
+    <string name="nsug_save_failed">無法儲存。請再試一次。</string>
+    <string name="nsug_channel_name">應用程式構想</string>
+    <string name="nsug_channel_desc">不定時提供可為你所製作的應用程式新增功能的構想</string>
+    <string name="nsug_notice_title">你的應用程式構想</string>
+    <string name="nsug_notice_body_one">有 1 個下一步新增功能的構想。輕按即可查看。</string>
+    <string name="nsug_notice_body_many">有 %1$d 個下一步新增功能的構想。輕按即可查看。</string>
+    <string name="nsug_action_stop_app">停止此應用程式的建議</string>
+    <string name="nsug_action_stop_all">全部停止</string>
+    <string name="nsug_stopped_app">已停止此應用程式的建議。</string>
+    <string name="nsug_stopped_all">已停止所有應用程式的建議。</string>
 </resources>
