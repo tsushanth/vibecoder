@@ -594,4 +594,8 @@
     <string name="nsug_action_stop_all">توقف همه</string>
     <string name="nsug_stopped_app">برای این برنامه متوقف شد.</string>
     <string name="nsug_stopped_all">برای همه برنامه‌های شما متوقف شد.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">به‌روزرسانی آماده است</string>
+    <string name="update_restart">راه‌اندازی مجدد</string>
 </resources>

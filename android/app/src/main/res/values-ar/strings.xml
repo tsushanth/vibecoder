@@ -655,4 +655,8 @@
     <string name="nsug_action_stop_all">إيقاف الكل</string>
     <string name="nsug_stopped_app">تم الإيقاف لهذا التطبيق.</string>
     <string name="nsug_stopped_all">تم الإيقاف لجميع تطبيقاتك.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">التحديث جاهز</string>
+    <string name="update_restart">إعادة التشغيل</string>
 </resources>

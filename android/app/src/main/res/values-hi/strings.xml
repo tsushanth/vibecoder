@@ -655,4 +655,8 @@
     <string name="nsug_action_stop_all">सभी बंद करें</string>
     <string name="nsug_stopped_app">इस ऐप के लिए बंद कर दिया गया।</string>
     <string name="nsug_stopped_all">आपके सभी ऐप्स के लिए बंद कर दिया गया।</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">अपडेट तैयार है</string>
+    <string name="update_restart">पुनः प्रारंभ करें</string>
 </resources>

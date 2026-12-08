@@ -594,4 +594,8 @@
     <string name="nsug_action_stop_all">എല്ലാം നിർത്തുക</string>
     <string name="nsug_stopped_app">ഈ ആപ്പിന് നിർത്തി.</string>
     <string name="nsug_stopped_all">നിങ്ങളുടെ എല്ലാ ആപ്പുകൾക്കും നിർത്തി.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">അപ്ഡേറ്റ് തയ്യാർ</string>
+    <string name="update_restart">പുനരാരംഭിക്കുക</string>
 </resources>

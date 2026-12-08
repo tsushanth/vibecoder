@@ -594,4 +594,8 @@
     <string name="nsug_action_stop_all">Zaustavi sve</string>
     <string name="nsug_stopped_app">Zaustavljeno za ovu aplikaciju.</string>
     <string name="nsug_stopped_all">Zaustavljeno za sve vaše aplikacije.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Ažuriranje je spremno</string>
+    <string name="update_restart">Ponovo pokreni</string>
 </resources>

@@ -606,4 +606,8 @@
     <string name="nsug_action_stop_all">Διακοπή όλων</string>
     <string name="nsug_stopped_app">Διακόπηκε για αυτή την εφαρμογή.</string>
     <string name="nsug_stopped_all">Διακόπηκε για όλες τις εφαρμογές σας.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Η ενημέρωση είναι έτοιμη</string>
+    <string name="update_restart">Επανεκκίνηση</string>
 </resources>

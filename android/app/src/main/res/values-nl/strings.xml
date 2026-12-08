@@ -653,4 +653,8 @@
     <string name="nsug_action_stop_all">Alles stoppen</string>
     <string name="nsug_stopped_app">Gestopt voor deze app.</string>
     <string name="nsug_stopped_all">Gestopt voor al je apps.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Update klaar</string>
+    <string name="update_restart">Opnieuw starten</string>
 </resources>

@@ -594,4 +594,8 @@
     <string name="nsug_action_stop_all">Барлығын тоқтату</string>
     <string name="nsug_stopped_app">Осы қолданба үшін тоқтатылды.</string>
     <string name="nsug_stopped_all">Барлық қолданбаңыз үшін тоқтатылды.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Жаңарту дайын</string>
+    <string name="update_restart">Қайта іске қосу</string>
 </resources>

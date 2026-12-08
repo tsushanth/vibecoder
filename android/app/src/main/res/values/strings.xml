@@ -653,4 +653,8 @@
     <string name="nsug_action_stop_all">Stop all</string>
     <string name="nsug_stopped_app">Stopped for this app.</string>
     <string name="nsug_stopped_all">Stopped for all your apps.</string>
+
+    <!-- Google Play in-app update (flexible) -->
+    <string name="update_ready">Update ready</string>
+    <string name="update_restart">Restart</string>
 </resources>

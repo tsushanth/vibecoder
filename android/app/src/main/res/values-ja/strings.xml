@@ -653,4 +653,8 @@
     <string name="nsug_action_stop_all">すべて停止</string>
     <string name="nsug_stopped_app">このアプリの提案を停止しました。</string>
     <string name="nsug_stopped_all">すべてのアプリの提案を停止しました。</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">アップデートの準備ができました</string>
+    <string name="update_restart">再起動</string>
 </resources>

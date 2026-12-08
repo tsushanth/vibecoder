@@ -594,4 +594,8 @@
     <string name="nsug_action_stop_all">Yima konke</string>
     <string name="nsug_stopped_app">Kumiswe kulolu hlelo.</string>
     <string name="nsug_stopped_all">Kumiswe ezinhlelweni zakho zonke.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Isibuyekezo silungile</string>
+    <string name="update_restart">Qala kabusha</string>
 </resources>

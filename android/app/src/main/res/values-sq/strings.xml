@@ -594,4 +594,8 @@
     <string name="nsug_action_stop_all">Ndalo të gjitha</string>
     <string name="nsug_stopped_app">U ndalua për këtë aplikacion.</string>
     <string name="nsug_stopped_all">U ndalua për të gjitha aplikacionet tuaja.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Përditësimi është gati</string>
+    <string name="update_restart">Rinis</string>
 </resources>

@@ -655,4 +655,8 @@
     <string name="nsug_action_stop_all">Detener todo</string>
     <string name="nsug_stopped_app">Detenido para esta app.</string>
     <string name="nsug_stopped_all">Detenido para todas tus apps.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Actualización lista</string>
+    <string name="update_restart">Reiniciar</string>
 </resources>

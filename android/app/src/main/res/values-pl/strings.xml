@@ -653,4 +653,8 @@
     <string name="nsug_action_stop_all">Wyłącz wszystkie</string>
     <string name="nsug_stopped_app">Wyłączono dla tej aplikacji.</string>
     <string name="nsug_stopped_all">Wyłączono dla wszystkich Twoich aplikacji.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Aktualizacja gotowa</string>
+    <string name="update_restart">Uruchom ponownie</string>
 </resources>

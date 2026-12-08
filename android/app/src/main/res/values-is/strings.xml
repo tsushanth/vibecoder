@@ -594,4 +594,8 @@
     <string name="nsug_action_stop_all">Hætta öllu</string>
     <string name="nsug_stopped_app">Hætt fyrir þetta forrit.</string>
     <string name="nsug_stopped_all">Hætt fyrir öll forritin þín.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Uppfærsla tilbúin</string>
+    <string name="update_restart">Endurræsa</string>
 </resources>

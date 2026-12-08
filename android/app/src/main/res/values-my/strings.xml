@@ -594,4 +594,8 @@
     <string name="nsug_action_stop_all">အားလုံး ရပ်ပါ</string>
     <string name="nsug_stopped_app">ဤအက်ပ်အတွက် ရပ်ထားသည်။</string>
     <string name="nsug_stopped_all">သင့်အက်ပ်အားလုံးအတွက် ရပ်ထားသည်။</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">အပ်ဒိတ် အဆင်သင့်ဖြစ်ပါပြီ</string>
+    <string name="update_restart">ပြန်စတင်ပါ</string>
 </resources>

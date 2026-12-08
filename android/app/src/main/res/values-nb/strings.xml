@@ -594,4 +594,8 @@
     <string name="nsug_action_stop_all">Stopp alle</string>
     <string name="nsug_stopped_app">Stoppet for denne appen.</string>
     <string name="nsug_stopped_all">Stoppet for alle appene dine.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Oppdatering klar</string>
+    <string name="update_restart">Start på nytt</string>
 </resources>

@@ -606,4 +606,8 @@
     <string name="nsug_action_stop_all">Összes leállítása</string>
     <string name="nsug_stopped_app">Leállítva ennél az alkalmazásnál.</string>
     <string name="nsug_stopped_all">Leállítva az összes alkalmazásánál.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Frissítés kész</string>
+    <string name="update_restart">Újraindítás</string>
 </resources>

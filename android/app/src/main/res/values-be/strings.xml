@@ -594,4 +594,8 @@
     <string name="nsug_action_stop_all">Спыніць усе</string>
     <string name="nsug_stopped_app">Спынена для гэтай праграмы.</string>
     <string name="nsug_stopped_all">Спынена для ўсіх вашых праграм.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Абнаўленне гатова</string>
+    <string name="update_restart">Перазапусціць</string>
 </resources>
