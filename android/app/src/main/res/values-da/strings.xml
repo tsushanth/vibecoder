@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">Egne domæner er en Pro-funktion</string>
     <string name="live_preview_monetize_soon">Tjen penge (kommer snart)</string>
     <string name="live_preview_change_hint">Hvad vil du gerne ændre?</string>
+    <string name="live_preview_change_hint_after_down">Hvad skal ændres?</string>
     <string name="live_preview_feedback_thanks">Tak for din feedback!</string>
     <string name="live_preview_feedback_ask">Hvad synes du?</string>
     <string name="cd_thumbs_up">Tommel op</string>

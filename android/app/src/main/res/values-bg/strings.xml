@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">Собствените домейни са функция на Pro</string>
     <string name="live_preview_monetize_soon">Монетизиране (скоро)</string>
     <string name="live_preview_change_hint">Какво искате да промените?</string>
+    <string name="live_preview_change_hint_after_down">Какво трябва да се промени?</string>
     <string name="live_preview_feedback_thanks">Благодарим за отзива!</string>
     <string name="live_preview_feedback_ask">Как ви се струва?</string>
     <string name="cd_thumbs_up">Харесвам</string>

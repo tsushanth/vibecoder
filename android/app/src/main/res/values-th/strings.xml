@@ -402,6 +402,7 @@
     <string name="custom_domain_pro_feature">โดเมนของคุณเองเป็นฟีเจอร์ของ Pro</string>
     <string name="live_preview_monetize_soon">สร้างรายได้ (เร็วๆ นี้)</string>
     <string name="live_preview_change_hint">คุณอยากเปลี่ยนอะไร?</string>
+    <string name="live_preview_change_hint_after_down">ควรเปลี่ยนอะไร?</string>
     <string name="live_preview_feedback_thanks">ขอบคุณสำหรับความคิดเห็น!</string>
     <string name="live_preview_feedback_ask">เป็นอย่างไรบ้าง?</string>
     <string name="cd_thumbs_up">ถูกใจ</string>

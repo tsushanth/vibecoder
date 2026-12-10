@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">අභිරුචි ඩොමේන Pro විශේෂාංගයකි</string>
     <string name="live_preview_monetize_soon">මුදල් ඉපයීම (ඉක්මනින්)</string>
     <string name="live_preview_change_hint">ඔබට කුමක් වෙනස් කිරීමට අවශ්‍යද?</string>
+    <string name="live_preview_change_hint_after_down">වෙනස් කළ යුත්තේ කුමක්ද?</string>
     <string name="live_preview_feedback_thanks">ඔබේ ප්‍රතිපෝෂණයට ස්තූතියි!</string>
     <string name="live_preview_feedback_ask">මෙය කොහොමද?</string>
     <string name="cd_thumbs_up">අනුමත කරමි</string>

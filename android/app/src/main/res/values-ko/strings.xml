@@ -402,6 +402,7 @@
     <string name="custom_domain_pro_feature">사용자 지정 도메인은 Pro 기능이에요</string>
     <string name="live_preview_monetize_soon">수익화 (곧 출시)</string>
     <string name="live_preview_change_hint">무엇을 바꾸고 싶으세요?</string>
+    <string name="live_preview_change_hint_after_down">무엇을 바꿔야 할까요?</string>
     <string name="live_preview_feedback_thanks">의견 감사합니다!</string>
     <string name="live_preview_feedback_ask">어떠세요?</string>
     <string name="cd_thumbs_up">좋아요</string>

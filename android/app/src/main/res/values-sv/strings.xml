@@ -355,6 +355,7 @@
     <string name="custom_domain_pro_feature">Egna domäner är en Pro-funktion</string>
     <string name="live_preview_monetize_soon">Tjäna pengar (kommer snart)</string>
     <string name="live_preview_change_hint">Vad vill du ändra?</string>
+    <string name="live_preview_change_hint_after_down">Vad borde ändras?</string>
     <string name="live_preview_feedback_thanks">Tack för din feedback!</string>
     <string name="live_preview_feedback_ask">Vad tycker du?</string>
     <string name="cd_thumbs_up">Tummen upp</string>

@@ -402,6 +402,7 @@
     <string name="custom_domain_pro_feature">Ang mga custom domain ay feature ng Pro</string>
     <string name="live_preview_monetize_soon">Monetize (Malapit Na)</string>
     <string name="live_preview_change_hint">Ano ang gusto mong baguhin?</string>
+    <string name="live_preview_change_hint_after_down">Ano ang dapat baguhin?</string>
     <string name="live_preview_feedback_thanks">Salamat sa feedback mo!</string>
     <string name="live_preview_feedback_ask">Kumusta ito?</string>
     <string name="cd_thumbs_up">Thumbs up</string>

@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">Eie domeine is \'n Pro-funksie</string>
     <string name="live_preview_monetize_soon">Verdien geld (binnekort)</string>
     <string name="live_preview_change_hint">Wat wil jy verander?</string>
+    <string name="live_preview_change_hint_after_down">Wat moet verander?</string>
     <string name="live_preview_feedback_thanks">Dankie vir jou terugvoer!</string>
     <string name="live_preview_feedback_ask">Hoe lyk dit?</string>
     <string name="cd_thumbs_up">Duim op</string>

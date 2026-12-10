@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">საკუთარი დომენები Pro ფუნქციაა</string>
     <string name="live_preview_monetize_soon">მონეტიზაცია (მალე)</string>
     <string name="live_preview_change_hint">რისი შეცვლა გსურთ?</string>
+    <string name="live_preview_change_hint_after_down">რა უნდა შეიცვალოს?</string>
     <string name="live_preview_feedback_thanks">გმადლობთ გამოხმაურებისთვის!</string>
     <string name="live_preview_feedback_ask">როგორია?</string>
     <string name="cd_thumbs_up">მაგარია</string>

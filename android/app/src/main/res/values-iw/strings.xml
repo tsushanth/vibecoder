@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">דומיינים מותאמים אישית הם תכונת Pro</string>
     <string name="live_preview_monetize_soon">מונטיזציה (בקרוב)</string>
     <string name="live_preview_change_hint">מה תרצו לשנות?</string>
+    <string name="live_preview_change_hint_after_down">מה צריך לשנות?</string>
     <string name="live_preview_feedback_thanks">תודה על המשוב!</string>
     <string name="live_preview_feedback_ask">איך זה?</string>
     <string name="cd_thumbs_up">אגודל למעלה</string>

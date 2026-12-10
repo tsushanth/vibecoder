@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">Os dominios personalizados son unha función de Pro</string>
     <string name="live_preview_monetize_soon">Monetizar (Próximamente)</string>
     <string name="live_preview_change_hint">Que che gustaría cambiar?</string>
+    <string name="live_preview_change_hint_after_down">Que debería cambiar?</string>
     <string name="live_preview_feedback_thanks">Grazas polos teus comentarios!</string>
     <string name="live_preview_feedback_ask">Que che parece?</string>
     <string name="cd_thumbs_up">Polgar cara arriba</string>

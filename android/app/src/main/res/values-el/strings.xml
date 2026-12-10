@@ -355,6 +355,7 @@
     <string name="custom_domain_pro_feature">Οι προσαρμοσμένοι τομείς είναι δυνατότητα Pro</string>
     <string name="live_preview_monetize_soon">Χρηματοποίηση (σύντομα)</string>
     <string name="live_preview_change_hint">Τι θα θέλατε να αλλάξετε;</string>
+    <string name="live_preview_change_hint_after_down">Τι πρέπει να αλλάξει;</string>
     <string name="live_preview_feedback_thanks">Ευχαριστούμε για τα σχόλιά σας!</string>
     <string name="live_preview_feedback_ask">Πώς σας φαίνεται;</string>
     <string name="cd_thumbs_up">Αντίχειρας επάνω</string>

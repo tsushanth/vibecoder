@@ -404,6 +404,7 @@
     <string name="custom_domain_pro_feature">कस्टम डोमेन Pro फ़ीचर हैं</string>
     <string name="live_preview_monetize_soon">मुद्रीकरण (जल्द आ रहा है)</string>
     <string name="live_preview_change_hint">आप क्या बदलना चाहेंगे?</string>
+    <string name="live_preview_change_hint_after_down">क्या बदलना चाहिए?</string>
     <string name="live_preview_feedback_thanks">आपकी प्रतिक्रिया के लिए धन्यवाद!</string>
     <string name="live_preview_feedback_ask">यह कैसा लगा?</string>
     <string name="cd_thumbs_up">थम्ब्स अप</string>

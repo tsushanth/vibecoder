@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">Vlastné domény sú funkcia Pro</string>
     <string name="live_preview_monetize_soon">Speňažiť (čoskoro)</string>
     <string name="live_preview_change_hint">Čo by ste chceli zmeniť?</string>
+    <string name="live_preview_change_hint_after_down">Čo by sa malo zmeniť?</string>
     <string name="live_preview_feedback_thanks">Ďakujeme za spätnú väzbu!</string>
     <string name="live_preview_feedback_ask">Ako sa vám to páči?</string>
     <string name="cd_thumbs_up">Palec hore</string>

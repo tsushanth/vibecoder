@@ -402,6 +402,7 @@
     <string name="custom_domain_pro_feature">Domain tersuai ialah ciri Pro</string>
     <string name="live_preview_monetize_soon">Pengewangan (Akan Datang)</string>
     <string name="live_preview_change_hint">Apa yang anda mahu ubah?</string>
+    <string name="live_preview_change_hint_after_down">Apa yang perlu diubah?</string>
     <string name="live_preview_feedback_thanks">Terima kasih atas maklum balas anda!</string>
     <string name="live_preview_feedback_ask">Bagaimana dengan ini?</string>
     <string name="cd_thumbs_up">Ibu jari ke atas</string>

@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">Vlastite domene Pro su značajka</string>
     <string name="live_preview_monetize_soon">Zarada (uskoro)</string>
     <string name="live_preview_change_hint">Što želite promijeniti?</string>
+    <string name="live_preview_change_hint_after_down">Što treba promijeniti?</string>
     <string name="live_preview_feedback_thanks">Hvala na povratnim informacijama!</string>
     <string name="live_preview_feedback_ask">Kako vam se čini?</string>
     <string name="cd_thumbs_up">Palac gore</string>
