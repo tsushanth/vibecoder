@@ -40,6 +40,7 @@ import com.kreativekoala.vibecoder.ui.apps.data.DataSection
 import com.kreativekoala.vibecoder.ui.apps.keys.AppKeysSection
 import com.kreativekoala.vibecoder.ui.components.TweakOutcomeCard
 import com.kreativekoala.vibecoder.ui.theme.*
+import com.kreativekoala.vibecoder.util.CopyFeedback
 import com.kreativekoala.vibecoder.util.DateUtil
 import com.kreativekoala.vibecoder.util.VisitDates
 import com.kreativekoala.vibecoder.data.model.OwnerLink
@@ -389,6 +390,7 @@ fun ProjectDetailScreen(
                                     OutlinedButton(
                                         onClick = {
                                             clipboardManager.setText(AnnotatedString(liveUrl))
+                                            CopyFeedback.show(context)
                                         },
                                         modifier = Modifier.weight(1f),
                                         shape = RoundedCornerShape(12.dp),

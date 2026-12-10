@@ -44,6 +44,7 @@ import com.kreativekoala.vibecoder.data.model.TweakOutcome
 import com.kreativekoala.vibecoder.ui.components.TweakOutcomeCard
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents
 import com.kreativekoala.vibecoder.ui.theme.*
+import com.kreativekoala.vibecoder.util.CopyFeedback
 import com.kreativekoala.vibecoder.util.rememberSpeechRecognizer
 import java.io.File
 
@@ -445,6 +446,7 @@ fun LivePreviewScreen(
                         IconButton(
                             onClick = {
                                 clipboardManager.setText(AnnotatedString(deployedUrl))
+                                CopyFeedback.show(context)
                             },
                             modifier = Modifier.size(32.dp)
                         ) {
