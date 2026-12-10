@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.kreativekoala.ratingkit.RatingKit
 import com.kreativekoala.vibecoder.R
+import com.kreativekoala.vibecoder.service.FirebaseAnalyticsHelper
 import com.kreativekoala.vibecoder.ui.preview.LivePreviewScreen
 import com.kreativekoala.vibecoder.ui.preview.VersionHistorySheet
 import com.kreativekoala.vibecoder.ui.apps.domain.CustomDomainSection
@@ -406,6 +407,7 @@ fun ProjectDetailScreen(
                                                 type = "text/plain"
                                             }
                                             context.startActivity(Intent.createChooser(sendIntent, shareTitle))
+                                            FirebaseAnalyticsHelper.logProjectShared()
                                         },
                                         modifier = Modifier.weight(1f),
                                         shape = RoundedCornerShape(12.dp),
