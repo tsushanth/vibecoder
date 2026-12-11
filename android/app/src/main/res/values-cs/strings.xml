@@ -606,4 +606,28 @@
     <string name="nsug_action_stop_all">Zastavit vše</string>
     <string name="nsug_stopped_app">Zastaveno pro tuto aplikaci.</string>
     <string name="nsug_stopped_all">Zastaveno pro všechny vaše aplikace.</string>
+
+    <string name="lc_consent_title">Pomůžete nám opravovat problémy?</string>
+    <string name="lc_consent_body">Povolte aplikaci VibeBuild jednou denně odesílat anonymní údaje o používání na náš vlastní server: náhodné ID aplikace, verzi aplikace, model telefonu, verzi Androidu, zemi, jazyk a poslední obrazovku nebo typ chyby. Pokud odpovíte na otázku, kterou položíme po problému, odešleme vaši odpověď a případnou poznámku, kterou napíšete. Používáme to k nalezení a opravě problémů. Nikdy neodesíláme vaše nápady na aplikace, zadání ani aplikace, které vytvoříte, a náhodné ID není propojeno s vaším účtem. Můžete to kdykoli vypnout v části Účet.</string>
+    <string name="lc_consent_allow">Povolit</string>
+    <string name="lc_consent_decline">Ne, děkuji</string>
+    <string name="lc_settings_title">Anonymní údaje o používání</string>
+    <string name="lc_settings_subtitle">Odesílat aplikaci VibeBuild denní anonymní záznam a odpovídat na krátké otázky po problémech</string>
+    <string name="lc_prompt_send">Odeslat</string>
+    <string name="lc_prompt_not_now">Teď ne</string>
+    <string name="lc_prompt_never">Znovu se neptat</string>
+    <string name="lc_prompt_note_hint">Něco dalšího? (volitelné, bez osobních údajů)</string>
+    <string name="lc_q_build_failed">Sestavení nefungovalo. Co se stalo?</string>
+    <string name="lc_q_build_slow">Sestavení trvalo velmi dlouho. Co se stalo?</string>
+    <string name="lc_q_preview_failed">Náhled se nenačetl. Co se stalo?</string>
+    <string name="lc_q_publish_failed">Zveřejnění nefungovalo. Co se stalo?</string>
+    <string name="lc_q_return">Vítejte zpět. Co vás drželo stranou?</string>
+    <string name="lc_o_broke">Zobrazila se chyba nebo se to zastavilo</string>
+    <string name="lc_o_slow">Bylo to příliš pomalé</string>
+    <string name="lc_o_wrong">Výsledek neodpovídal mému zadání</string>
+    <string name="lc_o_other">Něco jiného</string>
+    <string name="lc_r_not_working">Nefungovalo to dobře</string>
+    <string name="lc_r_forgot">Zapomněl(a) jsem na to</string>
+    <string name="lc_r_other_tool">Použil(a) jsem jiný nástroj</string>
+    <string name="lc_r_busy">Jen jsem neměl(a) čas</string>
 </resources>

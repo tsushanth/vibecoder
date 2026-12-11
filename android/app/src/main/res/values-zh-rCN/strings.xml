@@ -653,4 +653,28 @@
     <string name="nsug_action_stop_all">全部停止</string>
     <string name="nsug_stopped_app">已停止此应用的建议。</string>
     <string name="nsug_stopped_all">已停止所有应用的建议。</string>
+
+    <string name="lc_consent_title">帮助我们修复问题？</string>
+    <string name="lc_consent_body">允许 VibeBuild 每天向我们自己的服务器发送一次匿名使用信息：随机应用 ID、应用版本、手机型号、Android 版本、国家/地区、语言，以及最后停留的界面或错误类型。如果您回答我们在出现问题后提出的问题，我们会发送您的回答以及您输入的任何备注。我们用这些信息来发现并修复问题。我们绝不会发送您的应用创意、提示词或您构建的应用，并且该随机 ID 不会与您的账号关联。您可以随时在“账号”中关闭此功能。</string>
+    <string name="lc_consent_allow">允许</string>
+    <string name="lc_consent_decline">不用了</string>
+    <string name="lc_settings_title">匿名使用信息</string>
+    <string name="lc_settings_subtitle">向 VibeBuild 发送每日匿名记录，并在出现问题后回答简短问题</string>
+    <string name="lc_prompt_send">发送</string>
+    <string name="lc_prompt_not_now">以后再说</string>
+    <string name="lc_prompt_never">不再询问</string>
+    <string name="lc_prompt_note_hint">还有其他内容吗？（可选，请勿填写个人信息）</string>
+    <string name="lc_q_build_failed">您的构建没有成功。发生了什么？</string>
+    <string name="lc_q_build_slow">您的构建花了很长时间。发生了什么？</string>
+    <string name="lc_q_preview_failed">预览未能加载。发生了什么？</string>
+    <string name="lc_q_publish_failed">发布没有成功。发生了什么？</string>
+    <string name="lc_q_return">欢迎回来。是什么让您离开了？</string>
+    <string name="lc_o_broke">显示了错误或停止了</string>
+    <string name="lc_o_slow">太慢了</string>
+    <string name="lc_o_wrong">结果不是我想要的</string>
+    <string name="lc_o_other">其他原因</string>
+    <string name="lc_r_not_working">用起来不太好</string>
+    <string name="lc_r_forgot">我忘了</string>
+    <string name="lc_r_other_tool">我用了其他工具</string>
+    <string name="lc_r_busy">只是太忙了</string>
 </resources>

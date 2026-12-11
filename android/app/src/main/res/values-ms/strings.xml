@@ -653,4 +653,28 @@
     <string name="nsug_action_stop_all">Henti semua</string>
     <string name="nsug_stopped_app">Dihentikan untuk apl ini.</string>
     <string name="nsug_stopped_all">Dihentikan untuk semua apl anda.</string>
+
+    <string name="lc_consent_title">Bantu kami membetulkan masalah?</string>
+    <string name="lc_consent_body">Benarkan VibeBuild menghantar maklumat penggunaan tanpa nama ke pelayan kami sendiri sekali sehari: ID apl rawak, versi apl, model telefon, versi Android, negara, bahasa dan skrin terakhir atau jenis ralat. Jika anda menjawab soalan yang kami tanya selepas berlaku masalah, kami akan menghantar jawapan anda dan sebarang nota yang anda taip. Kami menggunakannya untuk mengesan dan membetulkan masalah. Kami tidak pernah menghantar idea apl, gesaan atau apl yang anda bina, dan ID rawak itu tidak dipautkan kepada akaun anda. Anda boleh mematikan ini dalam Akaun pada bila-bila masa.</string>
+    <string name="lc_consent_allow">Benarkan</string>
+    <string name="lc_consent_decline">Tidak, terima kasih</string>
+    <string name="lc_settings_title">Maklumat penggunaan tanpa nama</string>
+    <string name="lc_settings_subtitle">Hantar rekod harian tanpa nama kepada VibeBuild dan jawab soalan ringkas selepas berlaku masalah</string>
+    <string name="lc_prompt_send">Hantar</string>
+    <string name="lc_prompt_not_now">Bukan sekarang</string>
+    <string name="lc_prompt_never">Jangan tanya lagi</string>
+    <string name="lc_prompt_note_hint">Ada apa-apa lagi? (pilihan, tanpa butiran peribadi)</string>
+    <string name="lc_q_build_failed">Binaan anda tidak berfungsi. Apa yang berlaku?</string>
+    <string name="lc_q_build_slow">Binaan anda mengambil masa yang sangat lama. Apa yang berlaku?</string>
+    <string name="lc_q_preview_failed">Pratonton tidak dimuatkan. Apa yang berlaku?</string>
+    <string name="lc_q_publish_failed">Penerbitan tidak berfungsi. Apa yang berlaku?</string>
+    <string name="lc_q_return">Selamat kembali. Apa yang membuat anda tidak datang?</string>
+    <string name="lc_o_broke">Ia menunjukkan ralat atau berhenti</string>
+    <string name="lc_o_slow">Ia terlalu perlahan</string>
+    <string name="lc_o_wrong">Hasilnya bukan seperti yang saya minta</string>
+    <string name="lc_o_other">Sesuatu yang lain</string>
+    <string name="lc_r_not_working">Ia tidak berfungsi dengan baik</string>
+    <string name="lc_r_forgot">Saya terlupa tentangnya</string>
+    <string name="lc_r_other_tool">Saya menggunakan alat lain</string>
+    <string name="lc_r_busy">Sibuk sahaja</string>
 </resources>

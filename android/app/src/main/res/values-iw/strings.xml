@@ -594,4 +594,28 @@
     <string name="nsug_action_stop_all">הפסקת הכול</string>
     <string name="nsug_stopped_app">ההצעות הופסקו לאפליקציה הזו.</string>
     <string name="nsug_stopped_all">ההצעות הופסקו לכל האפליקציות שלכם.</string>
+
+    <string name="lc_consent_title">רוצים לעזור לנו לתקן בעיות?</string>
+    <string name="lc_consent_body">לאפשר ל-VibeBuild לשלוח פעם ביום מידע שימוש אנונימי לשרת שלנו: מזהה אפליקציה אקראי, גרסת האפליקציה, דגם הטלפון, גרסת Android, מדינה, שפה, והמסך האחרון או סוג השגיאה. אם תענו על שאלה שנשאל לאחר בעיה, נשלח את התשובה שלכם ואת ההערה שתקלידו, אם תקלידו. אנחנו משתמשים בזה כדי למצוא ולתקן בעיות. אנחנו לעולם לא שולחים את רעיונות האפליקציות שלכם, את ההנחיות (prompts) או את האפליקציות שאתם בונים, והמזהה האקראי אינו מקושר לחשבון שלכם. אפשר לכבות זאת בכל עת במסך חשבון.</string>
+    <string name="lc_consent_allow">אפשר</string>
+    <string name="lc_consent_decline">לא, תודה</string>
+    <string name="lc_settings_title">מידע שימוש אנונימי</string>
+    <string name="lc_settings_subtitle">שליחת רשומה אנונימית יומית ל-VibeBuild ומענה על שאלות קצרות לאחר בעיות</string>
+    <string name="lc_prompt_send">שליחה</string>
+    <string name="lc_prompt_not_now">לא עכשיו</string>
+    <string name="lc_prompt_never">אל תשאלו שוב</string>
+    <string name="lc_prompt_note_hint">עוד משהו? (אופציונלי, בלי פרטים אישיים)</string>
+    <string name="lc_q_build_failed">הבנייה לא הצליחה. מה קרה?</string>
+    <string name="lc_q_build_slow">הבנייה ארכה זמן רב מאוד. מה קרה?</string>
+    <string name="lc_q_preview_failed">התצוגה המקדימה לא נטענה. מה קרה?</string>
+    <string name="lc_q_publish_failed">הפרסום לא הצליח. מה קרה?</string>
+    <string name="lc_q_return">ברוכים השבים. מה הרחיק אתכם?</string>
+    <string name="lc_o_broke">הוצגה שגיאה או שזה נעצר</string>
+    <string name="lc_o_slow">זה היה איטי מדי</string>
+    <string name="lc_o_wrong">התוצאה לא הייתה מה שביקשתי</string>
+    <string name="lc_o_other">משהו אחר</string>
+    <string name="lc_r_not_working">זה לא עבד טוב</string>
+    <string name="lc_r_forgot">שכחתי מזה</string>
+    <string name="lc_r_other_tool">השתמשתי בכלי אחר</string>
+    <string name="lc_r_busy">פשוט הייתי עסוק</string>
 </resources>

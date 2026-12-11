@@ -594,4 +594,28 @@
     <string name="nsug_action_stop_all">Zaustavi sve</string>
     <string name="nsug_stopped_app">Zaustavljeno za ovu aplikaciju.</string>
     <string name="nsug_stopped_all">Zaustavljeno za sve vaše aplikacije.</string>
+
+    <string name="lc_consent_title">Želite li nam pomoći da popravimo probleme?</string>
+    <string name="lc_consent_body">Dopuštate li da VibeBuild jednom dnevno šalje anonimne podatke o korištenju na naš vlastiti poslužitelj: nasumični ID aplikacije, verziju aplikacije, model telefona, verziju Androida, državu, jezik te posljednji zaslon ili vrstu pogreške. Ako odgovorite na pitanje koje postavimo nakon problema, šaljemo vaš odgovor i bilješku koju upišete. To koristimo za pronalaženje i popravljanje problema. Nikada ne šaljemo vaše ideje za aplikacije, upite ni aplikacije koje izradite, a nasumični ID nije povezan s vašim računom. To možete isključiti u odjeljku Račun u bilo kojem trenutku.</string>
+    <string name="lc_consent_allow">Dopusti</string>
+    <string name="lc_consent_decline">Ne, hvala</string>
+    <string name="lc_settings_title">Anonimni podaci o korištenju</string>
+    <string name="lc_settings_subtitle">Šaljite VibeBuildu dnevni anonimni zapis i odgovarajte na kratka pitanja nakon problema</string>
+    <string name="lc_prompt_send">Pošalji</string>
+    <string name="lc_prompt_not_now">Ne sada</string>
+    <string name="lc_prompt_never">Ne pitaj ponovno</string>
+    <string name="lc_prompt_note_hint">Još nešto? (neobavezno, bez osobnih podataka)</string>
+    <string name="lc_q_build_failed">Vaša izrada nije uspjela. Što se dogodilo?</string>
+    <string name="lc_q_build_slow">Vaša je izrada trajala jako dugo. Što se dogodilo?</string>
+    <string name="lc_q_preview_failed">Pregled se nije učitao. Što se dogodilo?</string>
+    <string name="lc_q_publish_failed">Objava nije uspjela. Što se dogodilo?</string>
+    <string name="lc_q_return">Dobro došli natrag. Što vas je držalo podalje?</string>
+    <string name="lc_o_broke">Prikazala je pogrešku ili se zaustavila</string>
+    <string name="lc_o_slow">Bilo je presporo</string>
+    <string name="lc_o_wrong">Rezultat nije bio ono što sam tražio/la</string>
+    <string name="lc_o_other">Nešto drugo</string>
+    <string name="lc_r_not_working">Nije dobro radilo</string>
+    <string name="lc_r_forgot">Izletjelo mi je iz glave</string>
+    <string name="lc_r_other_tool">Koristio/la sam drugi alat</string>
+    <string name="lc_r_busy">Bio/la sam samo zauzet/a</string>
 </resources>

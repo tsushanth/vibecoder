@@ -594,4 +594,28 @@
     <string name="nsug_action_stop_all">အားလုံး ရပ်ပါ</string>
     <string name="nsug_stopped_app">ဤအက်ပ်အတွက် ရပ်ထားသည်။</string>
     <string name="nsug_stopped_all">သင့်အက်ပ်အားလုံးအတွက် ရပ်ထားသည်။</string>
+
+    <string name="lc_consent_title">ပြဿနာများကို ပြုပြင်ရန် ကူညီပေးမလား။</string>
+    <string name="lc_consent_body">VibeBuild မှ တစ်နေ့လျှင် တစ်ကြိမ် အမည်မဖော်ထားသော အသုံးပြုမှုအချက်အလက်များကို ကျွန်ုပ်တို့၏ ကိုယ်ပိုင်ဆာဗာသို့ ပို့ရန် ခွင့်ပြုပါ: ကျပန်းအက်ပ် ID၊ အက်ပ်ဗားရှင်း၊ ဖုန်းမော်ဒယ်၊ Android ဗားရှင်း၊ နိုင်ငံ၊ ဘာသာစကား နှင့် နောက်ဆုံးမျက်နှာပြင် သို့မဟုတ် အမှားအမျိုးအစား။ ပြဿနာတစ်ခု ဖြစ်ပြီးနောက် ကျွန်ုပ်တို့မေးသော မေးခွန်းကို သင်ဖြေလျှင် သင့်အဖြေနှင့် သင်ရိုက်ထည့်သော မှတ်ချက်ကို ပို့ပါမည်။ ပြဿနာများကို ရှာဖွေပြုပြင်ရန် ၎င်းကို အသုံးပြုသည်။ သင့်အက်ပ်စိတ်ကူးများ၊ ညွှန်ကြားချက်များ သို့မဟုတ် သင်တည်ဆောက်သောအက်ပ်များကို ဘယ်တော့မှ မပို့ပါ၊ ကျပန်း ID သည် သင့်အကောင့်နှင့် ချိတ်ဆက်ထားခြင်း မရှိပါ။ ဤအရာကို အကောင့်တွင် မည်သည့်အချိန်တွင်မဆို ပိတ်နိုင်သည်။</string>
+    <string name="lc_consent_allow">ခွင့်ပြုသည်</string>
+    <string name="lc_consent_decline">မလိုပါ</string>
+    <string name="lc_settings_title">အမည်မဖော်ထားသော အသုံးပြုမှုအချက်အလက်</string>
+    <string name="lc_settings_subtitle">VibeBuild သို့ နေ့စဉ် အမည်မဖော်ထားသော မှတ်တမ်း ပို့ပြီး ပြဿနာများအပြီး မေးခွန်းတိုများကို ဖြေပါ</string>
+    <string name="lc_prompt_send">ပို့မည်</string>
+    <string name="lc_prompt_not_now">ယခု မလုပ်သေးပါ</string>
+    <string name="lc_prompt_never">ထပ်မမေးပါနှင့်</string>
+    <string name="lc_prompt_note_hint">အခြားတစ်ခုခု ရှိပါသလား။ (မဖြည့်လည်းရ၊ ကိုယ်ရေးအချက်အလက် မထည့်ပါနှင့်)</string>
+    <string name="lc_q_build_failed">သင့်တည်ဆောက်မှု အလုပ်မလုပ်ပါ။ ဘာဖြစ်ခဲ့လဲ။</string>
+    <string name="lc_q_build_slow">သင့်တည်ဆောက်မှု အချိန်အလွန်ကြာခဲ့သည်။ ဘာဖြစ်ခဲ့လဲ။</string>
+    <string name="lc_q_preview_failed">နမူနာကြည့်ရှုမှု မတက်လာပါ။ ဘာဖြစ်ခဲ့လဲ။</string>
+    <string name="lc_q_publish_failed">ထုတ်ဝေမှု အလုပ်မလုပ်ပါ။ ဘာဖြစ်ခဲ့လဲ။</string>
+    <string name="lc_q_return">ပြန်လာတာ ကြိုဆိုပါတယ်။ ဘာကြောင့် မလာဖြစ်ခဲ့တာလဲ။</string>
+    <string name="lc_o_broke">အမှားပြခဲ့သည် သို့မဟုတ် ရပ်သွားသည်</string>
+    <string name="lc_o_slow">အရမ်းနှေးသည်</string>
+    <string name="lc_o_wrong">ရလဒ်သည် ကျွန်ုပ်တောင်းဆိုထားသလို မဟုတ်ပါ</string>
+    <string name="lc_o_other">တခြားတစ်ခု</string>
+    <string name="lc_r_not_working">ကောင်းကောင်း အလုပ်မလုပ်ပါ</string>
+    <string name="lc_r_forgot">မေ့သွားသည်</string>
+    <string name="lc_r_other_tool">အခြားကိရိယာတစ်ခု သုံးခဲ့သည်</string>
+    <string name="lc_r_busy">အလုပ်ရှုပ်နေခဲ့သည်</string>
 </resources>

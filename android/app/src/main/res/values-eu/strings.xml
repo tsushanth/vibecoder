@@ -594,4 +594,28 @@
     <string name="nsug_action_stop_all">Gelditu guztiak</string>
     <string name="nsug_stopped_app">Aplikazio honetarako geldituta.</string>
     <string name="nsug_stopped_all">Zure aplikazio guztietarako geldituta.</string>
+
+    <string name="lc_consent_title">Arazoak konpontzen lagunduko diguzu?</string>
+    <string name="lc_consent_body">Baimendu VibeBuild-ek erabilera-informazio anonimoa gure zerbitzarira bidal dezan egunean behin: aplikazioaren ausazko ID bat, aplikazioaren bertsioa, telefono-eredua, Android bertsioa, herrialdea, hizkuntza eta azken pantaila edo errore-mota. Arazo baten ondoren egiten dugun galdera erantzuten baduzu, zure erantzuna eta idazten duzun oharra bidaliko ditugu. Hori arazoak aurkitzeko eta konpontzeko erabiltzen dugu. Ez dugu inoiz bidaltzen zure aplikazio-ideiarik, prompt-ik edo eraikitzen dituzun aplikaziorik, eta ausazko IDa ez dago zure kontuarekin lotuta. Edonoiz desaktiba dezakezu Kontua atalean.</string>
+    <string name="lc_consent_allow">Baimendu</string>
+    <string name="lc_consent_decline">Ez, eskerrik asko</string>
+    <string name="lc_settings_title">Erabilera-informazio anonimoa</string>
+    <string name="lc_settings_subtitle">Bidali VibeBuild-i eguneroko erregistro anonimo bat eta erantzun galdera laburrei arazoen ondoren</string>
+    <string name="lc_prompt_send">Bidali</string>
+    <string name="lc_prompt_not_now">Orain ez</string>
+    <string name="lc_prompt_never">Ez galdetu berriro</string>
+    <string name="lc_prompt_note_hint">Beste zerbait? (aukerakoa, datu pertsonalik gabe)</string>
+    <string name="lc_q_build_failed">Zure eraikuntzak ez du funtzionatu. Zer gertatu da?</string>
+    <string name="lc_q_build_slow">Zure eraikuntzak oso denbora luzea behar izan du. Zer gertatu da?</string>
+    <string name="lc_q_preview_failed">Aurrebista ez da kargatu. Zer gertatu da?</string>
+    <string name="lc_q_publish_failed">Argitaratzeak ez du funtzionatu. Zer gertatu da?</string>
+    <string name="lc_q_return">Ongi etorri berriro. Zerk eduki zaitu urrun?</string>
+    <string name="lc_o_broke">Errore bat erakutsi du edo gelditu da</string>
+    <string name="lc_o_slow">Motelegia izan da</string>
+    <string name="lc_o_wrong">Emaitza ez zen eskatu nuena</string>
+    <string name="lc_o_other">Beste zerbait</string>
+    <string name="lc_r_not_working">Ez zebilen ondo</string>
+    <string name="lc_r_forgot">Ahaztu egin zitzaidan</string>
+    <string name="lc_r_other_tool">Beste tresna bat erabili dut</string>
+    <string name="lc_r_busy">Lanpetuta nengoen besterik ez</string>
 </resources>

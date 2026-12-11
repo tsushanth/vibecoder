@@ -653,4 +653,28 @@
     <string name="nsug_action_stop_all">すべて停止</string>
     <string name="nsug_stopped_app">このアプリの提案を停止しました。</string>
     <string name="nsug_stopped_all">すべてのアプリの提案を停止しました。</string>
+
+    <string name="lc_consent_title">問題の修正にご協力いただけますか？</string>
+    <string name="lc_consent_body">VibeBuildが、匿名の利用情報を1日1回、当社のサーバーに送信することを許可してください。送信するのは、ランダムなアプリID、アプリのバージョン、スマートフォンの機種、Androidのバージョン、国、言語、最後に表示した画面またはエラーの種類です。問題の後にお尋ねする質問に回答した場合は、その回答と入力したメモも送信されます。これらは問題の発見と修正に使用します。アプリのアイデア、プロンプト、作成したアプリは一切送信されず、ランダムなIDがお客様のアカウントに紐付けられることもありません。この設定は、アカウントからいつでもオフにできます。</string>
+    <string name="lc_consent_allow">許可</string>
+    <string name="lc_consent_decline">いいえ、結構です</string>
+    <string name="lc_settings_title">匿名の利用情報</string>
+    <string name="lc_settings_subtitle">VibeBuildに匿名の記録を毎日送信し、問題の後の簡単な質問に回答します</string>
+    <string name="lc_prompt_send">送信</string>
+    <string name="lc_prompt_not_now">今はしない</string>
+    <string name="lc_prompt_never">今後は表示しない</string>
+    <string name="lc_prompt_note_hint">ほかにありますか？（任意・個人情報は含めないでください）</string>
+    <string name="lc_q_build_failed">ビルドが正常に完了しませんでした。何が起きましたか？</string>
+    <string name="lc_q_build_slow">ビルドに非常に時間がかかりました。何が起きましたか？</string>
+    <string name="lc_q_preview_failed">プレビューが読み込まれませんでした。何が起きましたか？</string>
+    <string name="lc_q_publish_failed">公開できませんでした。何が起きましたか？</string>
+    <string name="lc_q_return">おかえりなさい。しばらく使わなかった理由は何ですか？</string>
+    <string name="lc_o_broke">エラーが表示された、または止まった</string>
+    <string name="lc_o_slow">遅すぎた</string>
+    <string name="lc_o_wrong">依頼した内容と違う結果だった</string>
+    <string name="lc_o_other">その他</string>
+    <string name="lc_r_not_working">うまく動かなかった</string>
+    <string name="lc_r_forgot">忘れていた</string>
+    <string name="lc_r_other_tool">別のツールを使った</string>
+    <string name="lc_r_busy">忙しかっただけ</string>
 </resources>

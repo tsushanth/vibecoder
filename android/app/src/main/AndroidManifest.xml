@@ -7,6 +7,11 @@
     <uses-permission android:name="com.android.vending.BILLING" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+    <!-- WorkManager (the optional daily record, lifecycle/) declares these two in its own manifest. The app does not use them: the daily job is a
+         plain network-constrained job (JobScheduler, which survives a reboot at minSdk 26) and no foreground service. Removed so the app's
+         permission list is unchanged. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
 
     <application
         android:name=".VibeBuildApplication"

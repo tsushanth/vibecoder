@@ -594,4 +594,28 @@
     <string name="nsug_action_stop_all">എല്ലാം നിർത്തുക</string>
     <string name="nsug_stopped_app">ഈ ആപ്പിന് നിർത്തി.</string>
     <string name="nsug_stopped_all">നിങ്ങളുടെ എല്ലാ ആപ്പുകൾക്കും നിർത്തി.</string>
+
+    <string name="lc_consent_title">പ്രശ്നങ്ങൾ പരിഹരിക്കാൻ ഞങ്ങളെ സഹായിക്കാമോ?</string>
+    <string name="lc_consent_body">ദിവസത്തിൽ ഒരിക്കൽ അജ്ഞാത ഉപയോഗ വിവരങ്ങൾ ഞങ്ങളുടെ സ്വന്തം സെർവറിലേക്ക് അയയ്ക്കാൻ VibeBuild-നെ അനുവദിക്കുക: ഒരു റാൻഡം ആപ്പ് ID, ആപ്പ് പതിപ്പ്, ഫോൺ മോഡൽ, Android പതിപ്പ്, രാജ്യം, ഭാഷ, അവസാനത്തെ സ്ക്രീൻ അല്ലെങ്കിൽ പിശകിന്റെ തരം. ഒരു പ്രശ്നത്തിന് ശേഷം ഞങ്ങൾ ചോദിക്കുന്ന ചോദ്യത്തിന് നിങ്ങൾ ഉത്തരം നൽകിയാൽ, നിങ്ങളുടെ ഉത്തരവും നിങ്ങൾ ടൈപ്പ് ചെയ്യുന്ന കുറിപ്പും ഞങ്ങൾ അയയ്ക്കും. പ്രശ്നങ്ങൾ കണ്ടെത്തി പരിഹരിക്കാൻ ഇത് ഉപയോഗിക്കുന്നു. നിങ്ങളുടെ ആപ്പ് ആശയങ്ങളോ പ്രോംപ്റ്റുകളോ നിങ്ങൾ നിർമ്മിക്കുന്ന ആപ്പുകളോ ഞങ്ങൾ ഒരിക്കലും അയയ്ക്കില്ല, റാൻഡം ID നിങ്ങളുടെ അക്കൗണ്ടുമായി ബന്ധിപ്പിച്ചിട്ടില്ല. ഇത് എപ്പോൾ വേണമെങ്കിലും അക്കൗണ്ട് വിഭാഗത്തിൽ ഓഫ് ചെയ്യാം.</string>
+    <string name="lc_consent_allow">അനുവദിക്കുക</string>
+    <string name="lc_consent_decline">വേണ്ട, നന്ദി</string>
+    <string name="lc_settings_title">അജ്ഞാത ഉപയോഗ വിവരങ്ങൾ</string>
+    <string name="lc_settings_subtitle">VibeBuild-ന് ദിവസേന അജ്ഞാത റെക്കോർഡ് അയയ്ക്കുകയും പ്രശ്നങ്ങൾക്ക് ശേഷം ചെറിയ ചോദ്യങ്ങൾക്ക് ഉത്തരം നൽകുകയും ചെയ്യുക</string>
+    <string name="lc_prompt_send">അയയ്ക്കുക</string>
+    <string name="lc_prompt_not_now">ഇപ്പോൾ വേണ്ട</string>
+    <string name="lc_prompt_never">ഇനി ചോദിക്കരുത്</string>
+    <string name="lc_prompt_note_hint">മറ്റെന്തെങ്കിലും? (ഓപ്ഷണൽ, വ്യക്തിഗത വിവരങ്ങൾ വേണ്ട)</string>
+    <string name="lc_q_build_failed">നിങ്ങളുടെ ബിൽഡ് പ്രവർത്തിച്ചില്ല. എന്താണ് സംഭവിച്ചത്?</string>
+    <string name="lc_q_build_slow">നിങ്ങളുടെ ബിൽഡിന് വളരെയധികം സമയമെടുത്തു. എന്താണ് സംഭവിച്ചത്?</string>
+    <string name="lc_q_preview_failed">പ്രിവ്യൂ ലോഡ് ആയില്ല. എന്താണ് സംഭവിച്ചത്?</string>
+    <string name="lc_q_publish_failed">പ്രസിദ്ധീകരണം പ്രവർത്തിച്ചില്ല. എന്താണ് സംഭവിച്ചത്?</string>
+    <string name="lc_q_return">വീണ്ടും സ്വാഗതം. നിങ്ങളെ അകറ്റി നിർത്തിയത് എന്താണ്?</string>
+    <string name="lc_o_broke">പിശക് കാണിച്ചു അല്ലെങ്കിൽ നിന്നുപോയി</string>
+    <string name="lc_o_slow">വളരെ മന്ദഗതിയിലായിരുന്നു</string>
+    <string name="lc_o_wrong">ഫലം ഞാൻ ചോദിച്ചതുപോലെ ആയിരുന്നില്ല</string>
+    <string name="lc_o_other">മറ്റെന്തെങ്കിലും</string>
+    <string name="lc_r_not_working">ഇത് നന്നായി പ്രവർത്തിച്ചിരുന്നില്ല</string>
+    <string name="lc_r_forgot">ഞാൻ ഇത് മറന്നുപോയി</string>
+    <string name="lc_r_other_tool">ഞാൻ മറ്റൊരു ടൂൾ ഉപയോഗിച്ചു</string>
+    <string name="lc_r_busy">തിരക്കിലായിരുന്നു</string>
 </resources>

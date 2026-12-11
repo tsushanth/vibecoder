@@ -594,4 +594,28 @@
     <string name="nsug_action_stop_all">সব বন্ধ করুন</string>
     <string name="nsug_stopped_app">এই অ্যাপের জন্য বন্ধ করা হয়েছে।</string>
     <string name="nsug_stopped_all">আপনার সব অ্যাপের জন্য বন্ধ করা হয়েছে।</string>
+
+    <string name="lc_consent_title">সমস্যা ঠিক করতে আমাদের সাহায্য করবেন?</string>
+    <string name="lc_consent_body">VibeBuild-কে দিনে একবার আমাদের নিজস্ব সার্ভারে বেনামি ব্যবহারের তথ্য পাঠানোর অনুমতি দিন: একটি এলোমেলো অ্যাপ ID, অ্যাপের সংস্করণ, ফোনের মডেল, Android সংস্করণ, দেশ, ভাষা এবং শেষ স্ক্রিন বা ত্রুটির ধরন। কোনো সমস্যার পর আমরা যে প্রশ্ন করি তার উত্তর দিলে, আমরা আপনার উত্তর এবং আপনার লেখা যেকোনো নোট পাঠাব। সমস্যা খুঁজে বের করে ঠিক করতে আমরা এটি ব্যবহার করি। আপনার অ্যাপের আইডিয়া, প্রম্পট বা আপনার তৈরি অ্যাপ আমরা কখনও পাঠাই না, এবং এলোমেলো ID আপনার অ্যাকাউন্টের সঙ্গে যুক্ত নয়। আপনি যেকোনো সময় অ্যাকাউন্ট-এ গিয়ে এটি বন্ধ করতে পারেন।</string>
+    <string name="lc_consent_allow">অনুমতি দিন</string>
+    <string name="lc_consent_decline">না, ধন্যবাদ</string>
+    <string name="lc_settings_title">বেনামি ব্যবহারের তথ্য</string>
+    <string name="lc_settings_subtitle">VibeBuild-কে দৈনিক বেনামি রেকর্ড পাঠান এবং সমস্যার পর সংক্ষিপ্ত প্রশ্নের উত্তর দিন</string>
+    <string name="lc_prompt_send">পাঠান</string>
+    <string name="lc_prompt_not_now">এখন নয়</string>
+    <string name="lc_prompt_never">আর জিজ্ঞাসা করবেন না</string>
+    <string name="lc_prompt_note_hint">আর কিছু? (ঐচ্ছিক, ব্যক্তিগত তথ্য দেবেন না)</string>
+    <string name="lc_q_build_failed">আপনার বিল্ড কাজ করেনি। কী হয়েছিল?</string>
+    <string name="lc_q_build_slow">আপনার বিল্ড অনেক সময় নিয়েছে। কী হয়েছিল?</string>
+    <string name="lc_q_preview_failed">প্রিভিউ লোড হয়নি। কী হয়েছিল?</string>
+    <string name="lc_q_publish_failed">প্রকাশ করা কাজ করেনি। কী হয়েছিল?</string>
+    <string name="lc_q_return">আবার স্বাগতম। কী কারণে দূরে ছিলেন?</string>
+    <string name="lc_o_broke">ত্রুটি দেখিয়েছে বা বন্ধ হয়ে গেছে</string>
+    <string name="lc_o_slow">খুব ধীর ছিল</string>
+    <string name="lc_o_wrong">ফলাফলটি আমি যা চেয়েছিলাম তা ছিল না</string>
+    <string name="lc_o_other">অন্য কিছু</string>
+    <string name="lc_r_not_working">ঠিকমতো কাজ করছিল না</string>
+    <string name="lc_r_forgot">আমি ভুলে গিয়েছিলাম</string>
+    <string name="lc_r_other_tool">আমি অন্য টুল ব্যবহার করেছি</string>
+    <string name="lc_r_busy">শুধু ব্যস্ত ছিলাম</string>
 </resources>

@@ -594,4 +594,28 @@
     <string name="nsug_action_stop_all">ਸਭ ਬੰਦ ਕਰੋ</string>
     <string name="nsug_stopped_app">ਇਸ ਐਪ ਲਈ ਬੰਦ ਕੀਤਾ ਗਿਆ।</string>
     <string name="nsug_stopped_all">ਤੁਹਾਡੀਆਂ ਸਾਰੀਆਂ ਐਪਾਂ ਲਈ ਬੰਦ ਕੀਤਾ ਗਿਆ।</string>
+
+    <string name="lc_consent_title">ਸਮੱਸਿਆਵਾਂ ਠੀਕ ਕਰਨ ਵਿੱਚ ਸਾਡੀ ਮਦਦ ਕਰੋਗੇ?</string>
+    <string name="lc_consent_body">VibeBuild ਨੂੰ ਦਿਨ ਵਿੱਚ ਇੱਕ ਵਾਰ ਸਾਡੇ ਆਪਣੇ ਸਰਵਰ ਨੂੰ ਗੁਮਨਾਮ ਵਰਤੋਂ ਜਾਣਕਾਰੀ ਭੇਜਣ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ: ਇੱਕ ਬੇਤਰਤੀਬ ਐਪ ID, ਐਪ ਵਰਜ਼ਨ, ਫ਼ੋਨ ਮਾਡਲ, Android ਵਰਜ਼ਨ, ਦੇਸ਼, ਭਾਸ਼ਾ, ਅਤੇ ਆਖਰੀ ਸਕ੍ਰੀਨ ਜਾਂ ਗਲਤੀ ਦੀ ਕਿਸਮ। ਜੇ ਤੁਸੀਂ ਕਿਸੇ ਸਮੱਸਿਆ ਤੋਂ ਬਾਅਦ ਸਾਡੇ ਵੱਲੋਂ ਪੁੱਛੇ ਗਏ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦਿੰਦੇ ਹੋ, ਤਾਂ ਅਸੀਂ ਤੁਹਾਡਾ ਜਵਾਬ ਅਤੇ ਤੁਹਾਡੇ ਵੱਲੋਂ ਲਿਖਿਆ ਕੋਈ ਵੀ ਨੋਟ ਭੇਜਦੇ ਹਾਂ। ਅਸੀਂ ਇਸ ਦੀ ਵਰਤੋਂ ਸਮੱਸਿਆਵਾਂ ਲੱਭਣ ਅਤੇ ਠੀਕ ਕਰਨ ਲਈ ਕਰਦੇ ਹਾਂ। ਅਸੀਂ ਤੁਹਾਡੇ ਐਪ ਵਿਚਾਰ, ਪ੍ਰੌਂਪਟ ਜਾਂ ਤੁਹਾਡੀਆਂ ਬਣਾਈਆਂ ਐਪਾਂ ਕਦੇ ਨਹੀਂ ਭੇਜਦੇ, ਅਤੇ ਬੇਤਰਤੀਬ ID ਤੁਹਾਡੇ ਖਾਤੇ ਨਾਲ ਜੁੜੀ ਨਹੀਂ ਹੁੰਦੀ। ਤੁਸੀਂ ਕਿਸੇ ਵੀ ਸਮੇਂ ਖਾਤਾ ਵਿੱਚ ਜਾ ਕੇ ਇਸਨੂੰ ਬੰਦ ਕਰ ਸਕਦੇ ਹੋ।</string>
+    <string name="lc_consent_allow">ਇਜਾਜ਼ਤ ਦਿਓ</string>
+    <string name="lc_consent_decline">ਨਹੀਂ, ਧੰਨਵਾਦ</string>
+    <string name="lc_settings_title">ਗੁਮਨਾਮ ਵਰਤੋਂ ਜਾਣਕਾਰੀ</string>
+    <string name="lc_settings_subtitle">VibeBuild ਨੂੰ ਰੋਜ਼ਾਨਾ ਗੁਮਨਾਮ ਰਿਕਾਰਡ ਭੇਜੋ ਅਤੇ ਸਮੱਸਿਆਵਾਂ ਤੋਂ ਬਾਅਦ ਛੋਟੇ ਸਵਾਲਾਂ ਦੇ ਜਵਾਬ ਦਿਓ</string>
+    <string name="lc_prompt_send">ਭੇਜੋ</string>
+    <string name="lc_prompt_not_now">ਹੁਣ ਨਹੀਂ</string>
+    <string name="lc_prompt_never">ਦੁਬਾਰਾ ਨਾ ਪੁੱਛੋ</string>
+    <string name="lc_prompt_note_hint">ਹੋਰ ਕੁਝ? (ਵਿਕਲਪਿਕ, ਨਿੱਜੀ ਵੇਰਵੇ ਨਾ ਲਿਖੋ)</string>
+    <string name="lc_q_build_failed">ਤੁਹਾਡੀ ਬਿਲਡ ਨਹੀਂ ਚੱਲੀ। ਕੀ ਹੋਇਆ?</string>
+    <string name="lc_q_build_slow">ਤੁਹਾਡੀ ਬਿਲਡ ਵਿੱਚ ਬਹੁਤ ਲੰਮਾ ਸਮਾਂ ਲੱਗਿਆ। ਕੀ ਹੋਇਆ?</string>
+    <string name="lc_q_preview_failed">ਪ੍ਰੀਵਿਊ ਲੋਡ ਨਹੀਂ ਹੋਇਆ। ਕੀ ਹੋਇਆ?</string>
+    <string name="lc_q_publish_failed">ਪ੍ਰਕਾਸ਼ਿਤ ਕਰਨਾ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਕੀ ਹੋਇਆ?</string>
+    <string name="lc_q_return">ਮੁੜ ਜੀ ਆਇਆਂ ਨੂੰ। ਤੁਸੀਂ ਕਿਉਂ ਦੂਰ ਰਹੇ?</string>
+    <string name="lc_o_broke">ਇਸ ਨੇ ਗਲਤੀ ਦਿਖਾਈ ਜਾਂ ਰੁਕ ਗਿਆ</string>
+    <string name="lc_o_slow">ਇਹ ਬਹੁਤ ਹੌਲੀ ਸੀ</string>
+    <string name="lc_o_wrong">ਨਤੀਜਾ ਉਹ ਨਹੀਂ ਸੀ ਜੋ ਮੈਂ ਮੰਗਿਆ ਸੀ</string>
+    <string name="lc_o_other">ਕੁਝ ਹੋਰ</string>
+    <string name="lc_r_not_working">ਇਹ ਠੀਕ ਤਰ੍ਹਾਂ ਕੰਮ ਨਹੀਂ ਕਰ ਰਿਹਾ ਸੀ</string>
+    <string name="lc_r_forgot">ਮੈਂ ਇਸ ਬਾਰੇ ਭੁੱਲ ਗਿਆ</string>
+    <string name="lc_r_other_tool">ਮੈਂ ਕੋਈ ਹੋਰ ਟੂਲ ਵਰਤਿਆ</string>
+    <string name="lc_r_busy">ਬੱਸ ਰੁੱਝਿਆ ਹੋਇਆ ਸੀ</string>
 </resources>

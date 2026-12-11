@@ -653,4 +653,28 @@
     <string name="nsug_action_stop_all">Ihinto lahat</string>
     <string name="nsug_stopped_app">Inihinto para sa app na ito.</string>
     <string name="nsug_stopped_all">Inihinto para sa lahat ng iyong app.</string>
+
+    <string name="lc_consent_title">Tulungan kaming ayusin ang mga problema?</string>
+    <string name="lc_consent_body">Payagan ang VibeBuild na magpadala ng anonymous na impormasyon sa paggamit sa sarili naming server isang beses sa isang araw: isang random na app ID, bersyon ng app, modelo ng telepono, bersyon ng Android, bansa, wika, at ang huling screen o uri ng error. Kung sasagutin mo ang tanong na itatanong namin pagkatapos ng problema, ipapadala namin ang iyong sagot at anumang tala na tina-type mo. Ginagamit namin ito para hanapin at ayusin ang mga problema. Hindi namin kailanman ipinapadala ang iyong mga ideya sa app, mga prompt, o ang mga app na ginawa mo, at ang random na ID ay hindi nakakabit sa iyong account. Maaari mo itong i-off sa Account anumang oras.</string>
+    <string name="lc_consent_allow">Payagan</string>
+    <string name="lc_consent_decline">Hindi, salamat</string>
+    <string name="lc_settings_title">Anonymous na impormasyon sa paggamit</string>
+    <string name="lc_settings_subtitle">Magpadala sa VibeBuild ng pang-araw-araw na anonymous na tala at sagutin ang maiikling tanong pagkatapos ng mga problema</string>
+    <string name="lc_prompt_send">Ipadala</string>
+    <string name="lc_prompt_not_now">Hindi pa ngayon</string>
+    <string name="lc_prompt_never">Huwag nang magtanong muli</string>
+    <string name="lc_prompt_note_hint">May iba pa ba? (opsyonal, walang personal na detalye)</string>
+    <string name="lc_q_build_failed">Hindi gumana ang iyong build. Ano ang nangyari?</string>
+    <string name="lc_q_build_slow">Napakatagal ng iyong build. Ano ang nangyari?</string>
+    <string name="lc_q_preview_failed">Hindi nag-load ang preview. Ano ang nangyari?</string>
+    <string name="lc_q_publish_failed">Hindi gumana ang pag-publish. Ano ang nangyari?</string>
+    <string name="lc_q_return">Welcome back. Ano ang naging dahilan ng pagkawala mo?</string>
+    <string name="lc_o_broke">Nagpakita ito ng error o huminto</string>
+    <string name="lc_o_slow">Masyadong mabagal</string>
+    <string name="lc_o_wrong">Hindi ito ang hiniling ko</string>
+    <string name="lc_o_other">Iba pa</string>
+    <string name="lc_r_not_working">Hindi ito gumagana nang maayos</string>
+    <string name="lc_r_forgot">Nakalimutan ko ito</string>
+    <string name="lc_r_other_tool">Gumamit ako ng ibang tool</string>
+    <string name="lc_r_busy">Abala lang</string>
 </resources>

@@ -653,4 +653,28 @@
     <string name="nsug_action_stop_all">Alles stoppen</string>
     <string name="nsug_stopped_app">Gestopt voor deze app.</string>
     <string name="nsug_stopped_all">Gestopt voor al je apps.</string>
+
+    <string name="lc_consent_title">Help je ons problemen op te lossen?</string>
+    <string name="lc_consent_body">Sta toe dat VibeBuild eenmaal per dag anonieme gebruiksgegevens naar onze eigen server stuurt: een willekeurig app-ID, de appversie, het telefoonmodel, de Android-versie, het land, de taal en het laatste scherm of de laatste foutsoort. Als je een vraag beantwoordt die we na een probleem stellen, sturen we je antwoord en een eventuele opmerking die je typt. We gebruiken dit om problemen te vinden en op te lossen. We sturen nooit je app-ideeën, prompts of de apps die je bouwt, en het willekeurige ID is niet gekoppeld aan je account. Je kunt dit op elk moment uitschakelen onder Account.</string>
+    <string name="lc_consent_allow">Toestaan</string>
+    <string name="lc_consent_decline">Nee, bedankt</string>
+    <string name="lc_settings_title">Anonieme gebruiksgegevens</string>
+    <string name="lc_settings_subtitle">Stuur VibeBuild dagelijks een anonieme registratie en beantwoord korte vragen na problemen</string>
+    <string name="lc_prompt_send">Verzenden</string>
+    <string name="lc_prompt_not_now">Niet nu</string>
+    <string name="lc_prompt_never">Niet meer vragen</string>
+    <string name="lc_prompt_note_hint">Nog iets? (optioneel, geen persoonlijke gegevens)</string>
+    <string name="lc_q_build_failed">Je build werkte niet. Wat is er gebeurd?</string>
+    <string name="lc_q_build_slow">Je build duurde erg lang. Wat is er gebeurd?</string>
+    <string name="lc_q_preview_failed">De voorvertoning is niet geladen. Wat is er gebeurd?</string>
+    <string name="lc_q_publish_failed">Publiceren is niet gelukt. Wat is er gebeurd?</string>
+    <string name="lc_q_return">Welkom terug. Wat hield je weg?</string>
+    <string name="lc_o_broke">Er verscheen een fout of het stopte</string>
+    <string name="lc_o_slow">Het was te traag</string>
+    <string name="lc_o_wrong">Het resultaat was niet wat ik had gevraagd</string>
+    <string name="lc_o_other">Iets anders</string>
+    <string name="lc_r_not_working">Het werkte niet goed</string>
+    <string name="lc_r_forgot">Ik was het vergeten</string>
+    <string name="lc_r_other_tool">Ik gebruikte een andere tool</string>
+    <string name="lc_r_busy">Gewoon druk</string>
 </resources>

@@ -653,4 +653,28 @@
     <string name="nsug_action_stop_all">Отключить все</string>
     <string name="nsug_stopped_app">Отключено для этого приложения.</string>
     <string name="nsug_stopped_all">Отключено для всех ваших приложений.</string>
+
+    <string name="lc_consent_title">Поможете нам исправлять проблемы?</string>
+    <string name="lc_consent_body">Разрешите VibeBuild раз в день отправлять анонимные данные об использовании на наш собственный сервер: случайный ID приложения, версию приложения, модель телефона, версию Android, страну, язык и последний экран или тип ошибки. Если вы ответите на вопрос, который мы задаём после возникновения проблемы, мы отправим ваш ответ и любую заметку, которую вы введёте. Мы используем это, чтобы находить и исправлять проблемы. Мы никогда не отправляем ваши идеи приложений, промпты и создаваемые вами приложения, а случайный ID не связан с вашим аккаунтом. Вы можете отключить это в любой момент в разделе «Аккаунт».</string>
+    <string name="lc_consent_allow">Разрешить</string>
+    <string name="lc_consent_decline">Нет, спасибо</string>
+    <string name="lc_settings_title">Анонимные данные об использовании</string>
+    <string name="lc_settings_subtitle">Отправлять VibeBuild ежедневную анонимную запись и отвечать на короткие вопросы после проблем</string>
+    <string name="lc_prompt_send">Отправить</string>
+    <string name="lc_prompt_not_now">Не сейчас</string>
+    <string name="lc_prompt_never">Больше не спрашивать</string>
+    <string name="lc_prompt_note_hint">Что-нибудь ещё? (необязательно, без личных данных)</string>
+    <string name="lc_q_build_failed">Сборка не удалась. Что произошло?</string>
+    <string name="lc_q_build_slow">Сборка заняла очень много времени. Что произошло?</string>
+    <string name="lc_q_preview_failed">Предпросмотр не загрузился. Что произошло?</string>
+    <string name="lc_q_publish_failed">Публикация не удалась. Что произошло?</string>
+    <string name="lc_q_return">С возвращением. Что вас останавливало?</string>
+    <string name="lc_o_broke">Показало ошибку или остановилось</string>
+    <string name="lc_o_slow">Работало слишком медленно</string>
+    <string name="lc_o_wrong">Результат не соответствовал моему запросу</string>
+    <string name="lc_o_other">Что-то другое</string>
+    <string name="lc_r_not_working">Работало плохо</string>
+    <string name="lc_r_forgot">Я забыл(а) об этом</string>
+    <string name="lc_r_other_tool">Я использовал(а) другой инструмент</string>
+    <string name="lc_r_busy">Просто был(а) занят(а)</string>
 </resources>

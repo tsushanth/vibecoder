@@ -594,4 +594,28 @@
     <string name="nsug_action_stop_all">ყველასთვის შეწყვეტა</string>
     <string name="nsug_stopped_app">ამ აპისთვის შეწყდა.</string>
     <string name="nsug_stopped_all">თქვენი ყველა აპისთვის შეწყდა.</string>
+
+    <string name="lc_consent_title">დაგვეხმარებით პრობლემების გამოსწორებაში?</string>
+    <string name="lc_consent_body">ნება დართეთ VibeBuild-ს დღეში ერთხელ გააგზავნოს ანონიმური გამოყენების ინფორმაცია ჩვენს სერვერზე: შემთხვევითი აპის ID, აპის ვერსია, ტელეფონის მოდელი, Android-ის ვერსია, ქვეყანა, ენა და ბოლო ეკრანი ან შეცდომის ტიპი. თუ პრობლემის შემდეგ დასმულ კითხვას უპასუხებთ, გამოვაგზავნით თქვენს პასუხს და თქვენ მიერ აკრეფილ ნებისმიერ შენიშვნას. ამას ვიყენებთ პრობლემების მოსაძებნად და გამოსასწორებლად. ჩვენ არასოდეს ვაგზავნით თქვენი აპების იდეებს, მოთხოვნებს (prompt-ებს) ან თქვენ მიერ შექმნილ აპებს, ხოლო შემთხვევითი ID არ არის დაკავშირებული თქვენს ანგარიშთან. მის გამორთვა ნებისმიერ დროს შეგიძლიათ ანგარიშში.</string>
+    <string name="lc_consent_allow">დაშვება</string>
+    <string name="lc_consent_decline">არა, გმადლობთ</string>
+    <string name="lc_settings_title">ანონიმური გამოყენების ინფორმაცია</string>
+    <string name="lc_settings_subtitle">VibeBuild-ისთვის ყოველდღიური ანონიმური ჩანაწერის გაგზავნა და პრობლემების შემდეგ მოკლე კითხვებზე პასუხი</string>
+    <string name="lc_prompt_send">გაგზავნა</string>
+    <string name="lc_prompt_not_now">ახლა არა</string>
+    <string name="lc_prompt_never">ხელახლა ნუ მკითხავთ</string>
+    <string name="lc_prompt_note_hint">კიდევ რამე? (არასავალდებულო, პირადი მონაცემების გარეშე)</string>
+    <string name="lc_q_build_failed">თქვენი აგება ვერ მოხერხდა. რა მოხდა?</string>
+    <string name="lc_q_build_slow">თქვენს აგებას ძალიან დიდი დრო დასჭირდა. რა მოხდა?</string>
+    <string name="lc_q_preview_failed">გადახედვა არ ჩაიტვირთა. რა მოხდა?</string>
+    <string name="lc_q_publish_failed">გამოქვეყნება ვერ მოხერხდა. რა მოხდა?</string>
+    <string name="lc_q_return">კეთილი იყოს თქვენი დაბრუნება. რამ დაგაშორათ?</string>
+    <string name="lc_o_broke">აჩვენა შეცდომა ან გაჩერდა</string>
+    <string name="lc_o_slow">ძალიან ნელი იყო</string>
+    <string name="lc_o_wrong">შედეგი არ იყო ის, რასაც ვითხოვდი</string>
+    <string name="lc_o_other">სხვა რამ</string>
+    <string name="lc_r_not_working">კარგად არ მუშაობდა</string>
+    <string name="lc_r_forgot">დამავიწყდა</string>
+    <string name="lc_r_other_tool">სხვა ხელსაწყო გამოვიყენე</string>
+    <string name="lc_r_busy">უბრალოდ დაკავებული ვიყავი</string>
 </resources>

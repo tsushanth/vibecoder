@@ -594,4 +594,28 @@
     <string name="nsug_action_stop_all">Ndalo të gjitha</string>
     <string name="nsug_stopped_app">U ndalua për këtë aplikacion.</string>
     <string name="nsug_stopped_all">U ndalua për të gjitha aplikacionet tuaja.</string>
+
+    <string name="lc_consent_title">Na ndihmoni të rregullojmë problemet?</string>
+    <string name="lc_consent_body">Lejoni VibeBuild të dërgojë një herë në ditë informacion anonim përdorimi te serveri ynë: një ID të rastësishme aplikacioni, versionin e aplikacionit, modelin e telefonit, versionin e Android, shtetin, gjuhën dhe ekranin e fundit ose llojin e gabimit. Nëse i përgjigjeni një pyetjeje që bëjmë pas një problemi, dërgojmë përgjigjen tuaj dhe çdo shënim që shkruani. E përdorim këtë për të gjetur dhe rregulluar problemet. Nuk dërgojmë kurrë idetë tuaja për aplikacione, prompt-et ose aplikacionet që ndërtoni, dhe ID-ja e rastësishme nuk lidhet me llogarinë tuaj. Mund ta çaktivizoni në çdo kohë te Llogaria.</string>
+    <string name="lc_consent_allow">Lejo</string>
+    <string name="lc_consent_decline">Jo, faleminderit</string>
+    <string name="lc_settings_title">Informacion anonim përdorimi</string>
+    <string name="lc_settings_subtitle">Dërgojini VibeBuild një regjistrim ditor anonim dhe përgjigjuni pyetjeve të shkurtra pas problemeve</string>
+    <string name="lc_prompt_send">Dërgo</string>
+    <string name="lc_prompt_not_now">Jo tani</string>
+    <string name="lc_prompt_never">Mos pyet më</string>
+    <string name="lc_prompt_note_hint">Diçka tjetër? (opsionale, pa të dhëna personale)</string>
+    <string name="lc_q_build_failed">Ndërtimi juaj nuk funksionoi. Çfarë ndodhi?</string>
+    <string name="lc_q_build_slow">Ndërtimi juaj zgjati shumë. Çfarë ndodhi?</string>
+    <string name="lc_q_preview_failed">Pamja paraprake nuk u ngarkua. Çfarë ndodhi?</string>
+    <string name="lc_q_publish_failed">Publikimi nuk funksionoi. Çfarë ndodhi?</string>
+    <string name="lc_q_return">Mirë se u riktheni. Çfarë ju mbajti larg?</string>
+    <string name="lc_o_broke">Shfaqi një gabim ose u ndal</string>
+    <string name="lc_o_slow">Ishte shumë i ngadaltë</string>
+    <string name="lc_o_wrong">Rezultati nuk ishte ai që kërkova</string>
+    <string name="lc_o_other">Diçka tjetër</string>
+    <string name="lc_r_not_working">Nuk po funksiononte mirë</string>
+    <string name="lc_r_forgot">E harrova</string>
+    <string name="lc_r_other_tool">Përdora një mjet tjetër</string>
+    <string name="lc_r_busy">Thjesht kisha shumë punë</string>
 </resources>

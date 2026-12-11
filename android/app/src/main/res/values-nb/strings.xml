@@ -594,4 +594,28 @@
     <string name="nsug_action_stop_all">Stopp alle</string>
     <string name="nsug_stopped_app">Stoppet for denne appen.</string>
     <string name="nsug_stopped_all">Stoppet for alle appene dine.</string>
+
+    <string name="lc_consent_title">Hjelp oss med å rette problemer?</string>
+    <string name="lc_consent_body">Tillat at VibeBuild sender anonym bruksinformasjon til vår egen server én gang om dagen: en tilfeldig app-ID, appversjon, telefonmodell, Android-versjon, land, språk og siste skjermbilde eller feiltype. Hvis du svarer på et spørsmål vi stiller etter et problem, sender vi svaret ditt og eventuelle notater du skriver. Vi bruker dette til å finne og rette problemer. Vi sender aldri appideene dine, prompter eller appene du bygger, og den tilfeldige ID-en er ikke koblet til kontoen din. Du kan slå dette av under Konto når som helst.</string>
+    <string name="lc_consent_allow">Tillat</string>
+    <string name="lc_consent_decline">Nei takk</string>
+    <string name="lc_settings_title">Anonym bruksinformasjon</string>
+    <string name="lc_settings_subtitle">Send VibeBuild en daglig anonym registrering og svar på korte spørsmål etter problemer</string>
+    <string name="lc_prompt_send">Send</string>
+    <string name="lc_prompt_not_now">Ikke nå</string>
+    <string name="lc_prompt_never">Ikke spør igjen</string>
+    <string name="lc_prompt_note_hint">Noe mer? (valgfritt, ingen personopplysninger)</string>
+    <string name="lc_q_build_failed">Byggingen fungerte ikke. Hva skjedde?</string>
+    <string name="lc_q_build_slow">Byggingen tok veldig lang tid. Hva skjedde?</string>
+    <string name="lc_q_preview_failed">Forhåndsvisningen ble ikke lastet. Hva skjedde?</string>
+    <string name="lc_q_publish_failed">Publiseringen fungerte ikke. Hva skjedde?</string>
+    <string name="lc_q_return">Velkommen tilbake. Hva har holdt deg unna?</string>
+    <string name="lc_o_broke">Den viste en feil eller stoppet</string>
+    <string name="lc_o_slow">Den var for treg</string>
+    <string name="lc_o_wrong">Resultatet var ikke det jeg ba om</string>
+    <string name="lc_o_other">Noe annet</string>
+    <string name="lc_r_not_working">Den fungerte ikke bra</string>
+    <string name="lc_r_forgot">Jeg glemte den</string>
+    <string name="lc_r_other_tool">Jeg brukte et annet verktøy</string>
+    <string name="lc_r_busy">Bare opptatt</string>
 </resources>

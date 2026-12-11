@@ -594,4 +594,28 @@
     <string name="nsug_action_stop_all">Դադարեցնել բոլորը</string>
     <string name="nsug_stopped_app">Դադարեցվեց այս հավելվածի համար։</string>
     <string name="nsug_stopped_all">Դադարեցվեց ձեր բոլոր հավելվածների համար։</string>
+
+    <string name="lc_consent_title">Օգնե՞ք մեզ շտկել խնդիրները</string>
+    <string name="lc_consent_body">Թույլ տվեք VibeBuild-ին օրը մեկ անգամ անանուն օգտագործման տվյալներ ուղարկել մեր սեփական սերվերին՝ պատահական հավելվածի ID, հավելվածի տարբերակ, հեռախոսի մոդել, Android-ի տարբերակ, երկիր, լեզու և վերջին էկրանը կամ սխալի տեսակը։ Եթե պատասխանեք խնդրից հետո մեր տված հարցին, մենք կուղարկենք ձեր պատասխանը և ձեր գրած ցանկացած նշում։ Սա օգտագործում ենք խնդիրները գտնելու և շտկելու համար։ Մենք երբեք չենք ուղարկում ձեր հավելվածների գաղափարները, հուշումները (prompts) կամ ձեր ստեղծած հավելվածները, իսկ պատահական ID-ն կապված չէ ձեր հաշվի հետ։ Դա կարող եք ցանկացած պահի անջատել «Հաշիվ» բաժնում։</string>
+    <string name="lc_consent_allow">Թույլատրել</string>
+    <string name="lc_consent_decline">Ոչ, շնորհակալություն</string>
+    <string name="lc_settings_title">Անանուն օգտագործման տվյալներ</string>
+    <string name="lc_settings_subtitle">Ամեն օր ուղարկել VibeBuild-ին անանուն գրառում և պատասխանել խնդիրներից հետո տրվող կարճ հարցերին</string>
+    <string name="lc_prompt_send">Ուղարկել</string>
+    <string name="lc_prompt_not_now">Հիմա ոչ</string>
+    <string name="lc_prompt_never">Այլևս չհարցնել</string>
+    <string name="lc_prompt_note_hint">Ուրիշ բան կա՞։ (ըստ ցանկության, առանց անձնական տվյալների)</string>
+    <string name="lc_q_build_failed">Ձեր կառուցումը չաշխատեց։ Ի՞նչ եղավ։</string>
+    <string name="lc_q_build_slow">Ձեր կառուցումը շատ երկար տևեց։ Ի՞նչ եղավ։</string>
+    <string name="lc_q_preview_failed">Նախադիտումը չբեռնվեց։ Ի՞նչ եղավ։</string>
+    <string name="lc_q_publish_failed">Հրապարակումը չաշխատեց։ Ի՞նչ եղավ։</string>
+    <string name="lc_q_return">Բարի վերադարձ։ Ի՞նչն էր ձեզ հեռու պահել։</string>
+    <string name="lc_o_broke">Ցույց տվեց սխալ կամ կանգ առավ</string>
+    <string name="lc_o_slow">Չափազանց դանդաղ էր</string>
+    <string name="lc_o_wrong">Արդյունքը այն չէր, ինչ խնդրել էի</string>
+    <string name="lc_o_other">Այլ բան</string>
+    <string name="lc_r_not_working">Լավ չէր աշխատում</string>
+    <string name="lc_r_forgot">Մոռացել էի այդ մասին</string>
+    <string name="lc_r_other_tool">Օգտագործել եմ այլ գործիք</string>
+    <string name="lc_r_busy">Պարզապես զբաղված էի</string>
 </resources>

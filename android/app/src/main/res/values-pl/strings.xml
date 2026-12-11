@@ -653,4 +653,28 @@
     <string name="nsug_action_stop_all">Wyłącz wszystkie</string>
     <string name="nsug_stopped_app">Wyłączono dla tej aplikacji.</string>
     <string name="nsug_stopped_all">Wyłączono dla wszystkich Twoich aplikacji.</string>
+
+    <string name="lc_consent_title">Pomożesz nam naprawiać problemy?</string>
+    <string name="lc_consent_body">Zezwól VibeBuild na wysyłanie raz dziennie anonimowych informacji o użytkowaniu na nasz własny serwer: losowego identyfikatora aplikacji, wersji aplikacji, modelu telefonu, wersji Androida, kraju, języka oraz ostatniego ekranu lub typu błędu. Jeśli odpowiesz na pytanie zadane po wystąpieniu problemu, wyślemy Twoją odpowiedź i wszelkie wpisane przez Ciebie notatki. Używamy tego do znajdowania i naprawiania problemów. Nigdy nie wysyłamy Twoich pomysłów na aplikacje, promptów ani tworzonych przez Ciebie aplikacji, a losowy identyfikator nie jest powiązany z Twoim kontem. Możesz to w każdej chwili wyłączyć w sekcji Konto.</string>
+    <string name="lc_consent_allow">Zezwól</string>
+    <string name="lc_consent_decline">Nie, dziękuję</string>
+    <string name="lc_settings_title">Anonimowe informacje o użytkowaniu</string>
+    <string name="lc_settings_subtitle">Wysyłaj do VibeBuild codzienny anonimowy raport i odpowiadaj na krótkie pytania po problemach</string>
+    <string name="lc_prompt_send">Wyślij</string>
+    <string name="lc_prompt_not_now">Nie teraz</string>
+    <string name="lc_prompt_never">Nie pytaj ponownie</string>
+    <string name="lc_prompt_note_hint">Coś jeszcze? (opcjonalnie, bez danych osobowych)</string>
+    <string name="lc_q_build_failed">Kompilacja nie powiodła się. Co się stało?</string>
+    <string name="lc_q_build_slow">Kompilacja trwała bardzo długo. Co się stało?</string>
+    <string name="lc_q_preview_failed">Podgląd się nie załadował. Co się stało?</string>
+    <string name="lc_q_publish_failed">Publikowanie nie powiodło się. Co się stało?</string>
+    <string name="lc_q_return">Witamy ponownie. Co Cię powstrzymywało?</string>
+    <string name="lc_o_broke">Pokazał błąd lub się zatrzymał</string>
+    <string name="lc_o_slow">Działał zbyt wolno</string>
+    <string name="lc_o_wrong">Wynik nie odpowiadał temu, o co prosiłem(-am)</string>
+    <string name="lc_o_other">Coś innego</string>
+    <string name="lc_r_not_working">Nie działało dobrze</string>
+    <string name="lc_r_forgot">Zapomniałem(-am) o tym</string>
+    <string name="lc_r_other_tool">Użyłem(-am) innego narzędzia</string>
+    <string name="lc_r_busy">Po prostu byłem(-am) zajęty(-a)</string>
 </resources>

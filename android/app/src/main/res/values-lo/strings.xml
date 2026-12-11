@@ -594,4 +594,28 @@
     <string name="nsug_action_stop_all">ຢຸດທັງໝົດ</string>
     <string name="nsug_stopped_app">ຢຸດສຳລັບແອັບນີ້ແລ້ວ.</string>
     <string name="nsug_stopped_all">ຢຸດສຳລັບທຸກແອັບຂອງທ່ານແລ້ວ.</string>
+
+    <string name="lc_consent_title">ຊ່ວຍພວກເຮົາແກ້ໄຂບັນຫາບໍ?</string>
+    <string name="lc_consent_body">ອະນຸຍາດໃຫ້ VibeBuild ສົ່ງຂໍ້ມູນການໃຊ້ງານແບບບໍ່ລະບຸຕົວຕົນໄປຍັງເຊີບເວີຂອງພວກເຮົາເອງມື້ລະຄັ້ງ: ID ແອັບແບບສຸ່ມ, ເວີຊັນແອັບ, ລຸ້ນໂທລະສັບ, ເວີຊັນ Android, ປະເທດ, ພາສາ ແລະ ໜ້າຈໍສຸດທ້າຍ ຫຼື ປະເພດຂໍ້ຜິດພາດ. ຖ້າທ່ານຕອບຄຳຖາມທີ່ພວກເຮົາຖາມຫຼັງເກີດບັນຫາ, ພວກເຮົາຈະສົ່ງຄຳຕອບຂອງທ່ານ ແລະ ບັນທຶກໃດໆທີ່ທ່ານພິມ. ພວກເຮົາໃຊ້ຂໍ້ມູນນີ້ເພື່ອຊອກຫາ ແລະ ແກ້ໄຂບັນຫາ. ພວກເຮົາບໍ່ເຄີຍສົ່ງແນວຄິດແອັບ, ຄຳສັ່ງ ຫຼື ແອັບທີ່ທ່ານສ້າງ, ແລະ ID ສຸ່ມບໍ່ໄດ້ເຊື່ອມໂຍງກັບບັນຊີຂອງທ່ານ. ທ່ານສາມາດປິດສິ່ງນີ້ໄດ້ໃນບັນຊີທຸກເວລາ.</string>
+    <string name="lc_consent_allow">ອະນຸຍາດ</string>
+    <string name="lc_consent_decline">ບໍ່, ຂອບໃຈ</string>
+    <string name="lc_settings_title">ຂໍ້ມູນການໃຊ້ງານແບບບໍ່ລະບຸຕົວຕົນ</string>
+    <string name="lc_settings_subtitle">ສົ່ງບັນທຶກແບບບໍ່ລະບຸຕົວຕົນລາຍວັນໃຫ້ VibeBuild ແລະ ຕອບຄຳຖາມສັ້ນໆຫຼັງເກີດບັນຫາ</string>
+    <string name="lc_prompt_send">ສົ່ງ</string>
+    <string name="lc_prompt_not_now">ຍັງບໍ່ຕອນນີ້</string>
+    <string name="lc_prompt_never">ຢ່າຖາມອີກ</string>
+    <string name="lc_prompt_note_hint">ມີຫຍັງອີກບໍ? (ບໍ່ບັງຄັບ, ບໍ່ມີຂໍ້ມູນສ່ວນຕົວ)</string>
+    <string name="lc_q_build_failed">ການສ້າງຂອງທ່ານບໍ່ເຮັດວຽກ. ເກີດຫຍັງຂຶ້ນ?</string>
+    <string name="lc_q_build_slow">ການສ້າງຂອງທ່ານໃຊ້ເວລາດົນຫຼາຍ. ເກີດຫຍັງຂຶ້ນ?</string>
+    <string name="lc_q_preview_failed">ການເບິ່ງຕົວຢ່າງບໍ່ໂຫຼດ. ເກີດຫຍັງຂຶ້ນ?</string>
+    <string name="lc_q_publish_failed">ການເຜີຍແຜ່ບໍ່ເຮັດວຽກ. ເກີດຫຍັງຂຶ້ນ?</string>
+    <string name="lc_q_return">ຍິນດີຕ້ອນຮັບກັບມາ. ຫຍັງເຮັດໃຫ້ທ່ານຫາຍໄປ?</string>
+    <string name="lc_o_broke">ມັນສະແດງຂໍ້ຜິດພາດ ຫຼື ຢຸດເຮັດວຽກ</string>
+    <string name="lc_o_slow">ມັນຊ້າເກີນໄປ</string>
+    <string name="lc_o_wrong">ຜົນລັບບໍ່ແມ່ນສິ່ງທີ່ຂ້ອຍຂໍ</string>
+    <string name="lc_o_other">ອັນອື່ນ</string>
+    <string name="lc_r_not_working">ມັນເຮັດວຽກບໍ່ດີ</string>
+    <string name="lc_r_forgot">ຂ້ອຍລືມມັນ</string>
+    <string name="lc_r_other_tool">ຂ້ອຍໃຊ້ເຄື່ອງມືອື່ນ</string>
+    <string name="lc_r_busy">ພຽງແຕ່ບໍ່ຫວ່າງ</string>
 </resources>

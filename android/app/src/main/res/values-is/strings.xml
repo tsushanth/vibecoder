@@ -594,4 +594,28 @@
     <string name="nsug_action_stop_all">Hætta öllu</string>
     <string name="nsug_stopped_app">Hætt fyrir þetta forrit.</string>
     <string name="nsug_stopped_all">Hætt fyrir öll forritin þín.</string>
+
+    <string name="lc_consent_title">Viltu hjálpa okkur að laga vandamál?</string>
+    <string name="lc_consent_body">Viltu leyfa VibeBuild að senda nafnlausar notkunarupplýsingar á okkar eigin netþjón einu sinni á dag: tilviljanakennt forritsauðkenni (ID), útgáfu forrits, gerð símans, Android-útgáfu, land, tungumál og síðasta skjá eða tegund villu. Ef þú svarar spurningu sem við spyrjum eftir vandamál sendum við svarið þitt og athugasemd sem þú skrifar. Við notum þetta til að finna og laga vandamál. Við sendum aldrei hugmyndir þínar að forritum, fyrirmæli eða forritin sem þú býrð til, og tilviljanakennda auðkennið er ekki tengt reikningnum þínum. Þú getur slökkt á þessu undir Reikningur hvenær sem er.</string>
+    <string name="lc_consent_allow">Leyfa</string>
+    <string name="lc_consent_decline">Nei takk</string>
+    <string name="lc_settings_title">Nafnlausar notkunarupplýsingar</string>
+    <string name="lc_settings_subtitle">Senda VibeBuild nafnlausa skrá daglega og svara stuttum spurningum eftir vandamál</string>
+    <string name="lc_prompt_send">Senda</string>
+    <string name="lc_prompt_not_now">Ekki núna</string>
+    <string name="lc_prompt_never">Ekki spyrja aftur</string>
+    <string name="lc_prompt_note_hint">Eitthvað fleira? (valfrjálst, engar persónuupplýsingar)</string>
+    <string name="lc_q_build_failed">Smíðin tókst ekki. Hvað gerðist?</string>
+    <string name="lc_q_build_slow">Smíðin tók mjög langan tíma. Hvað gerðist?</string>
+    <string name="lc_q_preview_failed">Forskoðunin hlóðst ekki. Hvað gerðist?</string>
+    <string name="lc_q_publish_failed">Birtingin tókst ekki. Hvað gerðist?</string>
+    <string name="lc_q_return">Velkomin aftur. Hvað hélt þér frá?</string>
+    <string name="lc_o_broke">Hún sýndi villu eða stöðvaðist</string>
+    <string name="lc_o_slow">Hún var of hæg</string>
+    <string name="lc_o_wrong">Niðurstaðan var ekki það sem ég bað um</string>
+    <string name="lc_o_other">Eitthvað annað</string>
+    <string name="lc_r_not_working">Hún virkaði ekki vel</string>
+    <string name="lc_r_forgot">Ég gleymdi henni</string>
+    <string name="lc_r_other_tool">Ég notaði annað verkfæri</string>
+    <string name="lc_r_busy">Ég hafði bara nóg að gera</string>
 </resources>

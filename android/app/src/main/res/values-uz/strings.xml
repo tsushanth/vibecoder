@@ -594,4 +594,28 @@
     <string name="nsug_action_stop_all">Hammasini to\'xtatish</string>
     <string name="nsug_stopped_app">Bu ilova uchun to\'xtatildi.</string>
     <string name="nsug_stopped_all">Barcha ilovalaringiz uchun to\'xtatildi.</string>
+
+    <string name="lc_consent_title">Muammolarni tuzatishga yordam berasizmi?</string>
+    <string name="lc_consent_body">VibeBuild kuniga bir marta oʻzimizning serverga anonim foydalanish maʼlumotlarini yuborishiga ruxsat bering: tasodifiy ilova ID, ilova versiyasi, telefon modeli, Android versiyasi, mamlakat, til hamda oxirgi ekran yoki xato turi. Muammodan keyin soʻragan savolimizga javob bersangiz, javobingiz va yozgan izohingizni yuboramiz. Buni muammolarni topish va tuzatish uchun ishlatamiz. Ilova gʻoyalaringiz, soʻrovlaringiz (prompt) yoki yaratgan ilovalaringizni hech qachon yubormaymiz, tasodifiy ID esa hisobingizga bogʻlanmagan. Buni istalgan vaqtda Hisob boʻlimida oʻchirib qoʻyishingiz mumkin.</string>
+    <string name="lc_consent_allow">Ruxsat berish</string>
+    <string name="lc_consent_decline">Yoʻq, rahmat</string>
+    <string name="lc_settings_title">Anonim foydalanish maʼlumotlari</string>
+    <string name="lc_settings_subtitle">VibeBuild uchun kundalik anonim yozuv yuborish va muammolardan keyin qisqa savollarga javob berish</string>
+    <string name="lc_prompt_send">Yuborish</string>
+    <string name="lc_prompt_not_now">Hozir emas</string>
+    <string name="lc_prompt_never">Boshqa soʻramang</string>
+    <string name="lc_prompt_note_hint">Yana nimadir bormi? (ixtiyoriy, shaxsiy maʼlumotlarsiz)</string>
+    <string name="lc_q_build_failed">Ilovani yaratish ishlamadi. Nima boʻldi?</string>
+    <string name="lc_q_build_slow">Ilovani yaratish juda uzoq davom etdi. Nima boʻldi?</string>
+    <string name="lc_q_preview_failed">Oldindan koʻrish yuklanmadi. Nima boʻldi?</string>
+    <string name="lc_q_publish_failed">Eʼlon qilish ishlamadi. Nima boʻldi?</string>
+    <string name="lc_q_return">Xush kelibsiz. Sizni nima uzoqlashtirdi?</string>
+    <string name="lc_o_broke">Xato koʻrsatdi yoki toʻxtab qoldi</string>
+    <string name="lc_o_slow">Juda sekin ishladi</string>
+    <string name="lc_o_wrong">Natija men soʻraganimdek emas edi</string>
+    <string name="lc_o_other">Boshqa narsa</string>
+    <string name="lc_r_not_working">U yaxshi ishlamadi</string>
+    <string name="lc_r_forgot">Men uni unutib qoʻydim</string>
+    <string name="lc_r_other_tool">Boshqa vositadan foydalandim</string>
+    <string name="lc_r_busy">Shunchaki band edim</string>
 </resources>

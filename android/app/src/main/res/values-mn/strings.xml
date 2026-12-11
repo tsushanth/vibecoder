@@ -594,4 +594,28 @@
     <string name="nsug_action_stop_all">Бүгдийг зогсоох</string>
     <string name="nsug_stopped_app">Энэ аппад зогссон.</string>
     <string name="nsug_stopped_all">Таны бүх аппад зогссон.</string>
+
+    <string name="lc_consent_title">Асуудлыг засахад тусалж өгөх үү?</string>
+    <string name="lc_consent_body">VibeBuild-д өдөрт нэг удаа нэрээ нууцалсан хэрэглээний мэдээллийг манай өөрийн сервер рүү илгээхийг зөвшөөрнө үү: санамсаргүй аппын ID, аппын хувилбар, утасны загвар, Android хувилбар, улс, хэл болон сүүлийн дэлгэц эсвэл алдааны төрөл. Асуудал гарсны дараа бидний асуух асуултад хариулбал таны хариулт болон таны бичсэн тэмдэглэлийг илгээнэ. Үүнийг бид асуудлыг олж засахад ашигладаг. Бид таны аппын санаа, зааврыг эсвэл таны бүтээсэн аппуудыг хэзээ ч илгээдэггүй бөгөөд санамсаргүй ID нь таны бүртгэлтэй холбогдоогүй. Та үүнийг хүссэн үедээ Бүртгэл хэсгээс унтрааж болно.</string>
+    <string name="lc_consent_allow">Зөвшөөрөх</string>
+    <string name="lc_consent_decline">Үгүй, баярлалаа</string>
+    <string name="lc_settings_title">Нэрээ нууцалсан хэрэглээний мэдээлэл</string>
+    <string name="lc_settings_subtitle">VibeBuild-д өдөр бүр нэрээ нууцалсан тэмдэглэл илгээж, асуудлын дараа богино асуултад хариулах</string>
+    <string name="lc_prompt_send">Илгээх</string>
+    <string name="lc_prompt_not_now">Одоохондоо үгүй</string>
+    <string name="lc_prompt_never">Дахин битгий асуу</string>
+    <string name="lc_prompt_note_hint">Өөр юм байна уу? (заавал биш, хувийн мэдээлэлгүй)</string>
+    <string name="lc_q_build_failed">Таны бүтээлт ажилласангүй. Юу болсон бэ?</string>
+    <string name="lc_q_build_slow">Таны бүтээлт маш удаан үргэлжилсэн. Юу болсон бэ?</string>
+    <string name="lc_q_preview_failed">Урьдчилан харах ачаалагдсангүй. Юу болсон бэ?</string>
+    <string name="lc_q_publish_failed">Нийтлэх ажилласангүй. Юу болсон бэ?</string>
+    <string name="lc_q_return">Тавтай морилно уу. Таныг юу холдуулсан бэ?</string>
+    <string name="lc_o_broke">Алдаа харуулсан эсвэл зогссон</string>
+    <string name="lc_o_slow">Хэтэрхий удаан байсан</string>
+    <string name="lc_o_wrong">Үр дүн миний хүссэн зүйл биш байсан</string>
+    <string name="lc_o_other">Өөр зүйл</string>
+    <string name="lc_r_not_working">Сайн ажиллаагүй</string>
+    <string name="lc_r_forgot">Мартсан</string>
+    <string name="lc_r_other_tool">Өөр хэрэгсэл ашигласан</string>
+    <string name="lc_r_busy">Зүгээр л завгүй байсан</string>
 </resources>

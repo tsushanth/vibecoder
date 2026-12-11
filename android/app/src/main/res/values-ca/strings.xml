@@ -594,4 +594,28 @@
     <string name="nsug_action_stop_all">Atura-ho tot</string>
     <string name="nsug_stopped_app">Aturat per a aquesta aplicació.</string>
     <string name="nsug_stopped_all">Aturat per a totes les teves aplicacions.</string>
+
+    <string name="lc_consent_title">Ens ajudeu a solucionar problemes?</string>
+    <string name="lc_consent_body">Permeteu que VibeBuild enviï un cop al dia informació d\'ús anònima al nostre propi servidor: un ID aleatori de l\'aplicació, la versió de l\'aplicació, el model del telèfon, la versió d\'Android, el país, l\'idioma i l\'última pantalla o el tipus d\'error. Si respongueu una pregunta que us fem després d\'un problema, enviem la vostra resposta i qualsevol nota que escriviu. Ho fem servir per trobar i solucionar problemes. Mai no enviem les vostres idees d\'aplicacions, les instruccions ni les aplicacions que creeu, i l\'ID aleatori no està vinculat al vostre compte. Ho podeu desactivar en qualsevol moment a Compte.</string>
+    <string name="lc_consent_allow">Permet</string>
+    <string name="lc_consent_decline">No, gràcies</string>
+    <string name="lc_settings_title">Informació d\'ús anònima</string>
+    <string name="lc_settings_subtitle">Envieu a VibeBuild un registre anònim diari i responeu preguntes breus després de problemes</string>
+    <string name="lc_prompt_send">Envia</string>
+    <string name="lc_prompt_not_now">Ara no</string>
+    <string name="lc_prompt_never">No ho tornis a preguntar</string>
+    <string name="lc_prompt_note_hint">Algun comentari més? (opcional, sense dades personals)</string>
+    <string name="lc_q_build_failed">La compilació no ha funcionat. Què ha passat?</string>
+    <string name="lc_q_build_slow">La compilació ha trigat molt. Què ha passat?</string>
+    <string name="lc_q_preview_failed">La previsualització no s\'ha carregat. Què ha passat?</string>
+    <string name="lc_q_publish_failed">La publicació no ha funcionat. Què ha passat?</string>
+    <string name="lc_q_return">Us donem la benvinguda de nou. Què us ha mantingut lluny?</string>
+    <string name="lc_o_broke">Ha mostrat un error o s\'ha aturat</string>
+    <string name="lc_o_slow">Era massa lent</string>
+    <string name="lc_o_wrong">El resultat no era el que havia demanat</string>
+    <string name="lc_o_other">Una altra cosa</string>
+    <string name="lc_r_not_working">No funcionava bé</string>
+    <string name="lc_r_forgot">Me n\'havia oblidat</string>
+    <string name="lc_r_other_tool">He fet servir una altra eina</string>
+    <string name="lc_r_busy">Estava ocupat/ada</string>
 </resources>

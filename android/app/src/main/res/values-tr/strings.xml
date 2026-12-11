@@ -653,4 +653,28 @@
     <string name="nsug_action_stop_all">Tümünü durdur</string>
     <string name="nsug_stopped_app">Bu uygulama için durduruldu.</string>
     <string name="nsug_stopped_all">Tüm uygulamalarınız için durduruldu.</string>
+
+    <string name="lc_consent_title">Sorunları düzeltmemize yardım eder misiniz?</string>
+    <string name="lc_consent_body">VibeBuild uygulamasının kendi sunucumuza günde bir kez anonim kullanım bilgisi göndermesine izin verin: rastgele bir uygulama kimliği, uygulama sürümü, telefon modeli, Android sürümü, ülke, dil ve son ekran veya hata türü. Bir sorundan sonra sorduğumuz soruyu yanıtlarsanız, yanıtınızı ve yazdığınız notu göndeririz. Bunu sorunları bulup düzeltmek için kullanırız. Uygulama fikirlerinizi, istemlerinizi veya oluşturduğunuz uygulamaları asla göndermeyiz ve rastgele kimlik hesabınıza bağlı değildir. Bunu istediğiniz zaman Hesap bölümünden kapatabilirsiniz.</string>
+    <string name="lc_consent_allow">İzin ver</string>
+    <string name="lc_consent_decline">Hayır, teşekkürler</string>
+    <string name="lc_settings_title">Anonim kullanım bilgisi</string>
+    <string name="lc_settings_subtitle">VibeBuild uygulamasına günlük anonim kayıt gönderin ve sorunlardan sonra kısa soruları yanıtlayın</string>
+    <string name="lc_prompt_send">Gönder</string>
+    <string name="lc_prompt_not_now">Şimdi değil</string>
+    <string name="lc_prompt_never">Bir daha sorma</string>
+    <string name="lc_prompt_note_hint">Başka bir şey var mı? (isteğe bağlı, kişisel bilgi yok)</string>
+    <string name="lc_q_build_failed">Derlemeniz çalışmadı. Ne oldu?</string>
+    <string name="lc_q_build_slow">Derlemeniz çok uzun sürdü. Ne oldu?</string>
+    <string name="lc_q_preview_failed">Önizleme yüklenmedi. Ne oldu?</string>
+    <string name="lc_q_publish_failed">Yayınlama çalışmadı. Ne oldu?</string>
+    <string name="lc_q_return">Tekrar hoş geldiniz. Sizi ne uzak tuttu?</string>
+    <string name="lc_o_broke">Hata gösterdi veya durdu</string>
+    <string name="lc_o_slow">Çok yavaştı</string>
+    <string name="lc_o_wrong">Sonuç istediğim gibi değildi</string>
+    <string name="lc_o_other">Başka bir şey</string>
+    <string name="lc_r_not_working">İyi çalışmıyordu</string>
+    <string name="lc_r_forgot">Unuttum</string>
+    <string name="lc_r_other_tool">Başka bir araç kullandım</string>
+    <string name="lc_r_busy">Sadece meşguldüm</string>
 </resources>
