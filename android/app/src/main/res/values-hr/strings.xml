@@ -598,7 +598,6 @@
     <string name="lc_consent_title">Želite li nam pomoći da popravimo probleme?</string>
     <string name="lc_consent_body">Dopuštate li da VibeBuild jednom dnevno šalje anonimne podatke o korištenju na naš vlastiti poslužitelj: nasumični ID aplikacije, verziju aplikacije, model telefona, verziju Androida, državu, jezik te posljednji zaslon ili vrstu pogreške. Ako odgovorite na pitanje koje postavimo nakon problema, šaljemo vaš odgovor i bilješku koju upišete. To koristimo za pronalaženje i popravljanje problema. Nikada ne šaljemo vaše ideje za aplikacije, upite ni aplikacije koje izradite, a nasumični ID nije povezan s vašim računom. To možete isključiti u odjeljku Račun u bilo kojem trenutku.</string>
     <string name="lc_consent_allow">Dopusti</string>
-    <string name="lc_consent_decline">Ne, hvala</string>
     <string name="lc_settings_title">Anonimni podaci o korištenju</string>
     <string name="lc_settings_subtitle">Šaljite VibeBuildu dnevni anonimni zapis i odgovarajte na kratka pitanja nakon problema</string>
     <string name="lc_prompt_send">Pošalji</string>
@@ -618,4 +617,7 @@
     <string name="lc_r_forgot">Izletjelo mi je iz glave</string>
     <string name="lc_r_other_tool">Koristio/la sam drugi alat</string>
     <string name="lc_r_busy">Bio/la sam samo zauzet/a</string>
+    <string name="lc_notice_body">VibeBuild jednom dnevno šalje anonimne podatke o korištenju na naš vlastiti poslužitelj: nasumični ID aplikacije, verziju aplikacije, model telefona, verziju Androida, državu, jezik te posljednji zaslon ili vrstu pogreške. Ako odgovorite na pitanje koje postavimo nakon problema, šaljemo vaš odgovor i bilješku koju upišete. To koristimo za pronalaženje i popravljanje problema. Nikada ne šaljemo vaše ideje za aplikacije, upite ni aplikacije koje izradite, a nasumični ID nije povezan s vašim računom. To možete isključiti u odjeljku Račun u bilo kojem trenutku.</string>
+    <string name="lc_notice_ok">Razumijem</string>
+    <string name="lc_notice_turn_off">Isključi</string>
 </resources>

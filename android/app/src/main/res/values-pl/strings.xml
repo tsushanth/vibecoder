@@ -657,7 +657,6 @@
     <string name="lc_consent_title">Pomożesz nam naprawiać problemy?</string>
     <string name="lc_consent_body">Zezwól VibeBuild na wysyłanie raz dziennie anonimowych informacji o użytkowaniu na nasz własny serwer: losowego identyfikatora aplikacji, wersji aplikacji, modelu telefonu, wersji Androida, kraju, języka oraz ostatniego ekranu lub typu błędu. Jeśli odpowiesz na pytanie zadane po wystąpieniu problemu, wyślemy Twoją odpowiedź i wszelkie wpisane przez Ciebie notatki. Używamy tego do znajdowania i naprawiania problemów. Nigdy nie wysyłamy Twoich pomysłów na aplikacje, promptów ani tworzonych przez Ciebie aplikacji, a losowy identyfikator nie jest powiązany z Twoim kontem. Możesz to w każdej chwili wyłączyć w sekcji Konto.</string>
     <string name="lc_consent_allow">Zezwól</string>
-    <string name="lc_consent_decline">Nie, dziękuję</string>
     <string name="lc_settings_title">Anonimowe informacje o użytkowaniu</string>
     <string name="lc_settings_subtitle">Wysyłaj do VibeBuild codzienny anonimowy raport i odpowiadaj na krótkie pytania po problemach</string>
     <string name="lc_prompt_send">Wyślij</string>
@@ -677,4 +676,7 @@
     <string name="lc_r_forgot">Zapomniałem(-am) o tym</string>
     <string name="lc_r_other_tool">Użyłem(-am) innego narzędzia</string>
     <string name="lc_r_busy">Po prostu byłem(-am) zajęty(-a)</string>
+    <string name="lc_notice_body">VibeBuild wysyła raz dziennie anonimowe informacje o użytkowaniu na nasz własny serwer: losowy identyfikator aplikacji, wersję aplikacji, model telefonu, wersję Androida, kraj, język oraz ostatni ekran lub typ błędu. Jeśli odpowiesz na pytanie zadane po wystąpieniu problemu, wyślemy Twoją odpowiedź i wszelkie wpisane przez Ciebie notatki. Używamy tego do znajdowania i naprawiania problemów. Nigdy nie wysyłamy Twoich pomysłów na aplikacje, promptów ani tworzonych przez Ciebie aplikacji, a losowy identyfikator nie jest powiązany z Twoim kontem. Możesz to w każdej chwili wyłączyć w sekcji Konto.</string>
+    <string name="lc_notice_ok">Rozumiem</string>
+    <string name="lc_notice_turn_off">Wyłącz</string>
 </resources>

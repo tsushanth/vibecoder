@@ -25,8 +25,9 @@ import java.util.concurrent.TimeUnit
  * Entry point for the install lifecycle record: session count, last screen, last error, and a heartbeat sent at most once per
  * UTC day by WorkManager (network required, never on the main thread, failures are silent and back off).
  *
- * Does nothing at all unless [LifecycleGate] says so: endpoint + key compiled in, the switch on (default OFF), and the person's
- * Allow. Declining or withdrawing deletes the on-phone record and stops the work. Why this cannot see an uninstall itself:
+ * Does nothing at all unless [LifecycleGate] says so: endpoint + key compiled in, the switch on (default OFF), then a one-time notice
+ * outside the EEA, UK and Switzerland or the person's Allow inside them. Turning it off deletes the on-phone record and stops the work.
+ * Why this cannot see an uninstall itself:
  * Android sends the app no signal when it is removed, so "gone" is inferred server-side from missing heartbeats
  * (see docs/uninstall-capture.md).
  */
@@ -40,15 +41,27 @@ object LifecycleReporter {
     @Volatile private var recorder: LifecycleRecorder? = null
     @Volatile private var on = false
     @Volatile private var switchedOn = false
+    @Volatile private var requiresAllow = true
     private val _consent = MutableStateFlow(ConsentState.UNSET)
+    private val _noticeDone = MutableStateFlow(false)
+    private val _active = MutableStateFlow(false)
 
-    /** The person's answer, for the consent dialog and the Account switch. */
+    /** The person's explicit choice (UNSET until they use Allow or the Account switch). */
     val consent: StateFlow<ConsentState> = _consent.asStateFlow()
+
+    /** The one-time notice has been dealt with (tapped, dismissed or answered). */
+    val noticeDone: StateFlow<Boolean> = _noticeDone.asStateFlow()
+
+    /** What the Account switch shows: the feature is really running. */
+    val activeFlow: StateFlow<Boolean> = _active.asStateFlow()
+
+    /** This phone must tap Allow first (EEA, UK, Switzerland, or country unknown). */
+    val needsAllow: Boolean get() = requiresAllow
 
     /** Everything holds and the feature is running. */
     val enabled: Boolean get() = on
 
-    /** The switch (flag, endpoint, key) is on, whatever the person has said: the consent question and the Account row appear then. */
+    /** The switch (flag, endpoint, key) is on, whatever the person has said: the notice and the Account row appear then. */
     val featureOn: Boolean get() = switchedOn
 
     /** Call once from Application.onCreate. Cheap; never throws. */
@@ -62,8 +75,11 @@ object LifecycleReporter {
         val c = appCtx ?: return
         try {
             _consent.value = ConsentState.of(prefs(c).getInt("consent", 0))
+            _noticeDone.value = prefs(c).getBoolean("notice_done", false)
+            requiresAllow = RegionGate.requiresAllow(countrySignals(c))
             switchedOn = LifecycleGate.featureOn(BuildConfig.LIFECYCLE_BASE_URL, BuildConfig.LIFECYCLE_APP_KEY, opt(c, "override"), BuildConfig.LIFECYCLE_DEFAULT)
-            on = LifecycleGate.active(switchedOn, _consent.value)
+            on = LifecycleGate.active(switchedOn, _consent.value, requiresAllow, prefs(c).getBoolean("notice_shown", false))
+            _active.value = on
             val wm = WorkManager.getInstance(c)
             if (on) {
                 wm.enqueueUniquePeriodicWork(
@@ -82,11 +98,30 @@ object LifecycleReporter {
         }
     }
 
-    /** The person answered the consent question (dialog or Account switch). Declining or withdrawing deletes the record on the phone. */
+    /**
+     * The notice is on screen for the first time. Outside the EEA, UK and Switzerland the daily record may start from here; inside them
+     * nothing changes until Allow. Safe to call repeatedly.
+     */
+    fun onNoticeShown() {
+        val c = appCtx ?: return
+        if (!switchedOn || prefs(c).getBoolean("notice_shown", false)) return
+        prefs(c).edit().putBoolean("notice_shown", true).apply()
+        refresh()
+    }
+
+    /** The person dealt with the notice (tapped Got it, closed it, or Not now on a phone that must Allow): it is not shown again. */
+    fun onNoticeDone() {
+        val c = appCtx ?: return
+        if (!switchedOn) return
+        prefs(c).edit().putBoolean("notice_done", true).apply()
+        refresh()
+    }
+
+    /** The person chose: Allow / the Account switch on (true), or Turn off / the Account switch off (false). Off deletes the record on the phone. */
     fun setConsent(granted: Boolean) {
         val c = appCtx ?: return
-        if (!switchedOn) return // the question is never asked while the feature is off
-        prefs(c).edit().putInt("consent", (if (granted) ConsentState.GRANTED else ConsentState.DECLINED).stored).apply()
+        if (!switchedOn) return // never offered while the feature is off
+        prefs(c).edit().putInt("consent", (if (granted) ConsentState.GRANTED else ConsentState.DECLINED).stored).putBoolean("notice_done", true).apply()
         if (!granted) {
             recorder?.wipe() ?: LifecycleRecorder(FileJsonStore(stateFile(c))).wipe()
             RiskPrompts.wipe(c)
@@ -134,12 +169,23 @@ object LifecycleReporter {
         if (!r.heartbeatDue(now)) return
         val sender = LifecycleSender(BuildConfig.LIFECYCLE_BASE_URL, BuildConfig.LIFECYCLE_APP_KEY)
         if (!sender.configured) return
-        val body = HeartbeatPayload.build(r.snapshot(), facts(c))
+        val basis = if (_consent.value == ConsentState.GRANTED) HeartbeatPayload.BASIS_ALLOW else HeartbeatPayload.BASIS_NOTICE
+        val body = HeartbeatPayload.build(r.snapshot(), facts(c), basis)
         when (sender.post(LifecycleSender.HEARTBEAT, body)) {
             SendOutcome.SENT -> r.markHeartbeatSent(now)
             SendOutcome.RETRY_LATER, SendOutcome.DROP -> r.markHeartbeatFailed(now)
         }
         RiskPrompts.flushPending(c)
+    }
+
+    /** SIM country, network country and the phone's region setting. All are free to read (no permission); a missing one is null. */
+    private fun countrySignals(c: Context): List<String?> {
+        val tm = try { c.getSystemService(Context.TELEPHONY_SERVICE) as? android.telephony.TelephonyManager } catch (e: Exception) { null }
+        return listOf(
+            try { tm?.simCountryIso } catch (e: Exception) { null },
+            try { tm?.networkCountryIso } catch (e: Exception) { null },
+            Locale.getDefault().country,
+        )
     }
 
     private fun facts(c: Context): DeviceFacts {

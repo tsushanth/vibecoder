@@ -610,7 +610,6 @@
     <string name="lc_consent_title">Ne ajutați să remediem problemele?</string>
     <string name="lc_consent_body">Permiteți ca VibeBuild să trimită o dată pe zi informații anonime de utilizare către propriul nostru server: un ID aleatoriu al aplicației, versiunea aplicației, modelul telefonului, versiunea Android, țara, limba și ultimul ecran sau tipul de eroare. Dacă răspundeți la o întrebare pe care o punem după o problemă, trimitem răspunsul dvs. și orice notă pe care o scrieți. Folosim aceste date pentru a găsi și a remedia problemele. Nu trimitem niciodată ideile dvs. de aplicații, prompturile sau aplicațiile pe care le creați, iar ID-ul aleatoriu nu este asociat contului dvs. Puteți dezactiva oricând această opțiune în Cont.</string>
     <string name="lc_consent_allow">Permite</string>
-    <string name="lc_consent_decline">Nu, mulțumesc</string>
     <string name="lc_settings_title">Informații anonime de utilizare</string>
     <string name="lc_settings_subtitle">Trimiteți către VibeBuild o înregistrare zilnică anonimă și răspundeți la întrebări scurte după probleme</string>
     <string name="lc_prompt_send">Trimite</string>
@@ -630,4 +629,7 @@
     <string name="lc_r_forgot">Am uitat de el</string>
     <string name="lc_r_other_tool">Am folosit alt instrument</string>
     <string name="lc_r_busy">Am fost doar ocupat(ă)</string>
+    <string name="lc_notice_body">VibeBuild trimite o dată pe zi informații anonime de utilizare către propriul nostru server: un ID aleatoriu al aplicației, versiunea aplicației, modelul telefonului, versiunea Android, țara, limba și ultimul ecran sau tipul de eroare. Dacă răspundeți la o întrebare pe care o punem după o problemă, trimitem răspunsul dvs. și orice notă pe care o scrieți. Folosim aceste date pentru a găsi și a remedia problemele. Nu trimitem niciodată ideile dvs. de aplicații, prompturile sau aplicațiile pe care le creați, iar ID-ul aleatoriu nu este asociat contului dvs. Puteți dezactiva oricând această opțiune în Cont.</string>
+    <string name="lc_notice_ok">Am înțeles</string>
+    <string name="lc_notice_turn_off">Dezactivează</string>
 </resources>

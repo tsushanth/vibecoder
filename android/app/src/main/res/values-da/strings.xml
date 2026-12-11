@@ -598,7 +598,6 @@
     <string name="lc_consent_title">Vil du hjælpe os med at rette fejl?</string>
     <string name="lc_consent_body">Tillad, at VibeBuild sender anonyme brugsoplysninger til vores egen server én gang om dagen: et tilfældigt app-ID, appversion, telefonmodel, Android-version, land, sprog og den sidste skærm eller fejltype. Hvis du svarer på et spørgsmål, vi stiller efter et problem, sender vi dit svar og en eventuel note, du skriver. Vi bruger det til at finde og rette problemer. Vi sender aldrig dine appidéer, prompts eller de apps, du bygger, og det tilfældige ID er ikke knyttet til din konto. Du kan til enhver tid slå dette fra under Konto.</string>
     <string name="lc_consent_allow">Tillad</string>
-    <string name="lc_consent_decline">Nej tak</string>
     <string name="lc_settings_title">Anonyme brugsoplysninger</string>
     <string name="lc_settings_subtitle">Send VibeBuild en daglig anonym registrering, og besvar korte spørgsmål efter problemer</string>
     <string name="lc_prompt_send">Send</string>
@@ -618,4 +617,7 @@
     <string name="lc_r_forgot">Jeg glemte det</string>
     <string name="lc_r_other_tool">Jeg brugte et andet værktøj</string>
     <string name="lc_r_busy">Bare travlt</string>
+    <string name="lc_notice_body">VibeBuild sender anonyme brugsoplysninger til vores egen server én gang om dagen: et tilfældigt app-ID, appversion, telefonmodel, Android-version, land, sprog og den sidste skærm eller fejltype. Hvis du svarer på et spørgsmål, vi stiller efter et problem, sender vi dit svar og en eventuel note, du skriver. Vi bruger det til at finde og rette problemer. Vi sender aldrig dine appidéer, prompts eller de apps, du bygger, og det tilfældige ID er ikke knyttet til din konto. Du kan til enhver tid slå dette fra under Konto.</string>
+    <string name="lc_notice_ok">Forstået</string>
+    <string name="lc_notice_turn_off">Slå fra</string>
 </resources>

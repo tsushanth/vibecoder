@@ -659,7 +659,6 @@
     <string name="lc_consent_title">Bantu kami memperbaiki masalah?</string>
     <string name="lc_consent_body">Izinkan VibeBuild mengirim informasi penggunaan anonim ke server kami sendiri sekali sehari: ID aplikasi acak, versi aplikasi, model ponsel, versi Android, negara, bahasa, serta layar terakhir atau jenis error. Jika Anda menjawab pertanyaan yang kami ajukan setelah terjadi masalah, kami mengirim jawaban Anda dan catatan apa pun yang Anda ketik. Kami menggunakannya untuk menemukan dan memperbaiki masalah. Kami tidak pernah mengirim ide aplikasi, prompt, atau aplikasi yang Anda buat, dan ID acak tidak ditautkan ke akun Anda. Anda dapat menonaktifkannya di Akun kapan saja.</string>
     <string name="lc_consent_allow">Izinkan</string>
-    <string name="lc_consent_decline">Tidak, terima kasih</string>
     <string name="lc_settings_title">Informasi penggunaan anonim</string>
     <string name="lc_settings_subtitle">Kirim catatan anonim harian ke VibeBuild dan jawab pertanyaan singkat setelah terjadi masalah</string>
     <string name="lc_prompt_send">Kirim</string>
@@ -679,4 +678,7 @@
     <string name="lc_r_forgot">Saya lupa</string>
     <string name="lc_r_other_tool">Saya memakai alat lain</string>
     <string name="lc_r_busy">Hanya sedang sibuk</string>
+    <string name="lc_notice_body">VibeBuild mengirim informasi penggunaan anonim ke server kami sendiri sekali sehari: ID aplikasi acak, versi aplikasi, model ponsel, versi Android, negara, bahasa, serta layar terakhir atau jenis error. Jika Anda menjawab pertanyaan yang kami ajukan setelah terjadi masalah, kami mengirim jawaban Anda dan catatan apa pun yang Anda ketik. Kami menggunakannya untuk menemukan dan memperbaiki masalah. Kami tidak pernah mengirim ide aplikasi, prompt, atau aplikasi yang Anda buat, dan ID acak tidak ditautkan ke akun Anda. Anda dapat menonaktifkannya di Akun kapan saja.</string>
+    <string name="lc_notice_ok">Mengerti</string>
+    <string name="lc_notice_turn_off">Matikan</string>
 </resources>

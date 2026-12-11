@@ -610,7 +610,6 @@
     <string name="lc_consent_title">Segít a hibák javításában?</string>
     <string name="lc_consent_body">Engedélyezi, hogy a VibeBuild naponta egyszer névtelen használati adatokat küldjön a saját szerverünkre: egy véletlenszerű alkalmazásazonosítót (ID), az alkalmazás verzióját, a telefon típusát, az Android-verziót, az országot, a nyelvet, valamint az utolsó képernyőt vagy a hiba típusát. Ha egy probléma után feltett kérdésünkre válaszol, elküldjük a válaszát és az esetleg beírt megjegyzését. Ezt a hibák megtalálására és javítására használjuk. Soha nem küldjük el az alkalmazásötleteit, a promptjait vagy az Ön által készített alkalmazásokat, és a véletlenszerű azonosító nincs a fiókjához kapcsolva. Ezt bármikor kikapcsolhatja a Fiók részben.</string>
     <string name="lc_consent_allow">Engedélyezés</string>
-    <string name="lc_consent_decline">Köszönöm, nem</string>
     <string name="lc_settings_title">Névtelen használati adatok</string>
     <string name="lc_settings_subtitle">Napi névtelen adatküldés a VibeBuildnek, és válasz rövid kérdésekre probléma után</string>
     <string name="lc_prompt_send">Küldés</string>
@@ -630,4 +629,7 @@
     <string name="lc_r_forgot">Elfelejtettem</string>
     <string name="lc_r_other_tool">Másik eszközt használtam</string>
     <string name="lc_r_busy">Csak sok dolgom volt</string>
+    <string name="lc_notice_body">A VibeBuild naponta egyszer névtelen használati adatokat küld a saját szerverünkre: egy véletlenszerű alkalmazásazonosítót (ID), az alkalmazás verzióját, a telefon típusát, az Android-verziót, az országot, a nyelvet, valamint az utolsó képernyőt vagy a hiba típusát. Ha egy probléma után feltett kérdésünkre válaszol, elküldjük a válaszát és az esetleg beírt megjegyzését. Ezt a hibák megtalálására és javítására használjuk. Soha nem küldjük el az alkalmazásötleteit, a promptjait vagy az Ön által készített alkalmazásokat, és a véletlenszerű azonosító nincs a fiókjához kapcsolva. Ezt bármikor kikapcsolhatja a Fiók részben.</string>
+    <string name="lc_notice_ok">Értettem</string>
+    <string name="lc_notice_turn_off">Kikapcsolás</string>
 </resources>

@@ -598,7 +598,6 @@
     <string name="lc_consent_title">Muammolarni tuzatishga yordam berasizmi?</string>
     <string name="lc_consent_body">VibeBuild kuniga bir marta oʻzimizning serverga anonim foydalanish maʼlumotlarini yuborishiga ruxsat bering: tasodifiy ilova ID, ilova versiyasi, telefon modeli, Android versiyasi, mamlakat, til hamda oxirgi ekran yoki xato turi. Muammodan keyin soʻragan savolimizga javob bersangiz, javobingiz va yozgan izohingizni yuboramiz. Buni muammolarni topish va tuzatish uchun ishlatamiz. Ilova gʻoyalaringiz, soʻrovlaringiz (prompt) yoki yaratgan ilovalaringizni hech qachon yubormaymiz, tasodifiy ID esa hisobingizga bogʻlanmagan. Buni istalgan vaqtda Hisob boʻlimida oʻchirib qoʻyishingiz mumkin.</string>
     <string name="lc_consent_allow">Ruxsat berish</string>
-    <string name="lc_consent_decline">Yoʻq, rahmat</string>
     <string name="lc_settings_title">Anonim foydalanish maʼlumotlari</string>
     <string name="lc_settings_subtitle">VibeBuild uchun kundalik anonim yozuv yuborish va muammolardan keyin qisqa savollarga javob berish</string>
     <string name="lc_prompt_send">Yuborish</string>
@@ -618,4 +617,7 @@
     <string name="lc_r_forgot">Men uni unutib qoʻydim</string>
     <string name="lc_r_other_tool">Boshqa vositadan foydalandim</string>
     <string name="lc_r_busy">Shunchaki band edim</string>
+    <string name="lc_notice_body">VibeBuild kuniga bir marta oʻzimizning serverga anonim foydalanish maʼlumotlarini yuboradi: tasodifiy ilova ID, ilova versiyasi, telefon modeli, Android versiyasi, mamlakat, til hamda oxirgi ekran yoki xato turi. Muammodan keyin soʻragan savolimizga javob bersangiz, javobingiz va yozgan izohingizni yuboramiz. Buni muammolarni topish va tuzatish uchun ishlatamiz. Ilova gʻoyalaringiz, soʻrovlaringiz (prompt) yoki yaratgan ilovalaringizni hech qachon yubormaymiz, tasodifiy ID esa hisobingizga bogʻlanmagan. Buni istalgan vaqtda Hisob boʻlimida oʻchirib qoʻyishingiz mumkin.</string>
+    <string name="lc_notice_ok">Tushunarli</string>
+    <string name="lc_notice_turn_off">Oʻchirish</string>
 </resources>

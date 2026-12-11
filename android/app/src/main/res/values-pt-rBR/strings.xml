@@ -657,7 +657,6 @@
     <string name="lc_consent_title">Quer nos ajudar a corrigir problemas?</string>
     <string name="lc_consent_body">Permita que o VibeBuild envie informações anônimas de uso ao nosso próprio servidor uma vez por dia: um ID de app aleatório, versão do app, modelo do celular, versão do Android, país, idioma e a última tela ou o tipo de erro. Se você responder a uma pergunta que fazemos após um problema, enviamos sua resposta e qualquer observação que você digitar. Usamos isso para encontrar e corrigir problemas. Nunca enviamos suas ideias de apps, prompts ou os apps que você cria, e o ID aleatório não é vinculado à sua conta. Você pode desativar isso a qualquer momento em Conta.</string>
     <string name="lc_consent_allow">Permitir</string>
-    <string name="lc_consent_decline">Não, obrigado</string>
     <string name="lc_settings_title">Informações anônimas de uso</string>
     <string name="lc_settings_subtitle">Envie ao VibeBuild um registro anônimo diário e responda a perguntas curtas após problemas</string>
     <string name="lc_prompt_send">Enviar</string>
@@ -677,4 +676,7 @@
     <string name="lc_r_forgot">Esqueci dele</string>
     <string name="lc_r_other_tool">Usei outra ferramenta</string>
     <string name="lc_r_busy">Só estava ocupado(a)</string>
+    <string name="lc_notice_body">O VibeBuild envia informações anônimas de uso ao nosso próprio servidor uma vez por dia: um ID de app aleatório, versão do app, modelo do celular, versão do Android, país, idioma e a última tela ou o tipo de erro. Se você responder a uma pergunta que fazemos após um problema, enviamos sua resposta e qualquer observação que você digitar. Usamos isso para encontrar e corrigir problemas. Nunca enviamos suas ideias de apps, prompts ou os apps que você cria, e o ID aleatório não é vinculado à sua conta. Você pode desativar isso a qualquer momento em Conta.</string>
+    <string name="lc_notice_ok">Entendi</string>
+    <string name="lc_notice_turn_off">Desativar</string>
 </resources>

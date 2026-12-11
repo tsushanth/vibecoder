@@ -657,7 +657,6 @@
     <string name="lc_consent_title">Sorunları düzeltmemize yardım eder misiniz?</string>
     <string name="lc_consent_body">VibeBuild uygulamasının kendi sunucumuza günde bir kez anonim kullanım bilgisi göndermesine izin verin: rastgele bir uygulama kimliği, uygulama sürümü, telefon modeli, Android sürümü, ülke, dil ve son ekran veya hata türü. Bir sorundan sonra sorduğumuz soruyu yanıtlarsanız, yanıtınızı ve yazdığınız notu göndeririz. Bunu sorunları bulup düzeltmek için kullanırız. Uygulama fikirlerinizi, istemlerinizi veya oluşturduğunuz uygulamaları asla göndermeyiz ve rastgele kimlik hesabınıza bağlı değildir. Bunu istediğiniz zaman Hesap bölümünden kapatabilirsiniz.</string>
     <string name="lc_consent_allow">İzin ver</string>
-    <string name="lc_consent_decline">Hayır, teşekkürler</string>
     <string name="lc_settings_title">Anonim kullanım bilgisi</string>
     <string name="lc_settings_subtitle">VibeBuild uygulamasına günlük anonim kayıt gönderin ve sorunlardan sonra kısa soruları yanıtlayın</string>
     <string name="lc_prompt_send">Gönder</string>
@@ -677,4 +676,7 @@
     <string name="lc_r_forgot">Unuttum</string>
     <string name="lc_r_other_tool">Başka bir araç kullandım</string>
     <string name="lc_r_busy">Sadece meşguldüm</string>
+    <string name="lc_notice_body">VibeBuild, kendi sunucumuza günde bir kez anonim kullanım bilgisi gönderir: rastgele bir uygulama kimliği, uygulama sürümü, telefon modeli, Android sürümü, ülke, dil ve son ekran veya hata türü. Bir sorundan sonra sorduğumuz soruyu yanıtlarsanız, yanıtınızı ve yazdığınız notu göndeririz. Bunu sorunları bulup düzeltmek için kullanırız. Uygulama fikirlerinizi, istemlerinizi veya oluşturduğunuz uygulamaları asla göndermeyiz ve rastgele kimlik hesabınıza bağlı değildir. Bunu istediğiniz zaman Hesap bölümünden kapatabilirsiniz.</string>
+    <string name="lc_notice_ok">Anladım</string>
+    <string name="lc_notice_turn_off">Kapat</string>
 </resources>

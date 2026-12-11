@@ -659,7 +659,6 @@
     <string name="lc_consent_title">Nous aider à corriger les problèmes ?</string>
     <string name="lc_consent_body">Autoriser VibeBuild à envoyer une fois par jour des informations d\'utilisation anonymes à notre propre serveur : un identifiant d\'application aléatoire, la version de l\'application, le modèle du téléphone, la version d\'Android, le pays, la langue, ainsi que le dernier écran ou le type d\'erreur. Si vous répondez à une question posée après un problème, nous envoyons votre réponse et la remarque que vous saisissez éventuellement. Nous utilisons ces informations pour détecter et corriger les problèmes. Nous n\'envoyons jamais vos idées d\'applications, vos instructions ni les applications que vous créez, et l\'identifiant aléatoire n\'est pas lié à votre compte. Vous pouvez désactiver cette option à tout moment dans Compte.</string>
     <string name="lc_consent_allow">Autoriser</string>
-    <string name="lc_consent_decline">Non merci</string>
     <string name="lc_settings_title">Informations d\'utilisation anonymes</string>
     <string name="lc_settings_subtitle">Envoyer à VibeBuild un relevé anonyme quotidien et répondre à de courtes questions après un problème</string>
     <string name="lc_prompt_send">Envoyer</string>
@@ -679,4 +678,7 @@
     <string name="lc_r_forgot">J\'ai oublié</string>
     <string name="lc_r_other_tool">J\'ai utilisé un autre outil</string>
     <string name="lc_r_busy">J\'étais simplement occupé</string>
+    <string name="lc_notice_body">VibeBuild envoie une fois par jour des informations d\'utilisation anonymes à notre propre serveur : un identifiant d\'application aléatoire, la version de l\'application, le modèle du téléphone, la version d\'Android, le pays, la langue, ainsi que le dernier écran ou le type d\'erreur. Si vous répondez à une question posée après un problème, nous envoyons votre réponse et la remarque que vous saisissez éventuellement. Nous utilisons ces informations pour détecter et corriger les problèmes. Nous n\'envoyons jamais vos idées d\'applications, vos instructions ni les applications que vous créez, et l\'identifiant aléatoire n\'est pas lié à votre compte. Vous pouvez désactiver cette option à tout moment dans Compte.</string>
+    <string name="lc_notice_ok">Compris</string>
+    <string name="lc_notice_turn_off">Désactiver</string>
 </resources>

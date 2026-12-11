@@ -657,7 +657,6 @@
     <string name="lc_consent_title">協助我們修正問題？</string>
     <string name="lc_consent_body">允許 VibeBuild 每日向我們自己的伺服器傳送一次匿名使用資訊：隨機應用程式 ID、應用程式版本、手機型號、Android 版本、國家／地區、語言，以及最後停留的畫面或錯誤類型。如果你回答我們在發生問題後提出的問題，我們會傳送你的回答及你輸入的任何備註。我們會用這些資訊來找出並修正問題。我們絕不會傳送你的應用程式構思、提示詞或你建立的應用程式，而且該隨機 ID 不會與你的帳戶連結。你可隨時在「帳戶」中關閉此功能。</string>
     <string name="lc_consent_allow">允許</string>
-    <string name="lc_consent_decline">不用了，謝謝</string>
     <string name="lc_settings_title">匿名使用資訊</string>
     <string name="lc_settings_subtitle">向 VibeBuild 傳送每日匿名記錄，並在發生問題後回答簡短問題</string>
     <string name="lc_prompt_send">傳送</string>
@@ -677,4 +676,7 @@
     <string name="lc_r_forgot">我忘記了</string>
     <string name="lc_r_other_tool">我用了其他工具</string>
     <string name="lc_r_busy">只是太忙了</string>
+    <string name="lc_notice_body">VibeBuild 每日向我們自己的伺服器傳送一次匿名使用資訊：隨機應用程式 ID、應用程式版本、手機型號、Android 版本、國家／地區、語言，以及最後停留的畫面或錯誤類型。如果你回答我們在發生問題後提出的問題，我們會傳送你的回答及你輸入的任何備註。我們會用這些資訊來找出並修正問題。我們絕不會傳送你的應用程式構思、提示詞或你建立的應用程式，而且該隨機 ID 不會與你的帳戶連結。你可隨時在「帳戶」中關閉此功能。</string>
+    <string name="lc_notice_ok">知道了</string>
+    <string name="lc_notice_turn_off">關閉</string>
 </resources>

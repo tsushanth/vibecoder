@@ -598,7 +598,6 @@
     <string name="lc_consent_title">Palīdziet mums labot problēmas?</string>
     <string name="lc_consent_body">Atļaujiet VibeBuild reizi dienā nosūtīt anonīmu lietošanas informāciju uz mūsu pašu serveri: nejaušu lietotnes ID, lietotnes versiju, tālruņa modeli, Android versiju, valsti, valodu un pēdējo ekrānu vai kļūdas veidu. Ja atbildēsit uz jautājumu, ko uzdodam pēc problēmas, mēs nosūtīsim jūsu atbildi un jebkuru jūsu ierakstīto piezīmi. Mēs to izmantojam, lai atrastu un labotu problēmas. Mēs nekad nesūtām jūsu lietotņu idejas, uzvednes vai jūsu izveidotās lietotnes, un nejaušais ID nav saistīts ar jūsu kontu. To varat izslēgt sadaļā Konts jebkurā laikā.</string>
     <string name="lc_consent_allow">Atļaut</string>
-    <string name="lc_consent_decline">Nē, paldies</string>
     <string name="lc_settings_title">Anonīma lietošanas informācija</string>
     <string name="lc_settings_subtitle">Sūtīt VibeBuild ikdienas anonīmu ierakstu un atbildēt uz īsiem jautājumiem pēc problēmām</string>
     <string name="lc_prompt_send">Sūtīt</string>
@@ -618,4 +617,7 @@
     <string name="lc_r_forgot">Es par to aizmirsu</string>
     <string name="lc_r_other_tool">Es izmantoju citu rīku</string>
     <string name="lc_r_busy">Man vienkārši nebija laika</string>
+    <string name="lc_notice_body">VibeBuild reizi dienā nosūta anonīmu lietošanas informāciju uz mūsu pašu serveri: nejaušu lietotnes ID, lietotnes versiju, tālruņa modeli, Android versiju, valsti, valodu un pēdējo ekrānu vai kļūdas veidu. Ja atbildēsit uz jautājumu, ko uzdodam pēc problēmas, mēs nosūtīsim jūsu atbildi un jebkuru jūsu ierakstīto piezīmi. Mēs to izmantojam, lai atrastu un labotu problēmas. Mēs nekad nesūtām jūsu lietotņu idejas, uzvednes vai jūsu izveidotās lietotnes, un nejaušais ID nav saistīts ar jūsu kontu. To varat izslēgt sadaļā Konts jebkurā laikā.</string>
+    <string name="lc_notice_ok">Sapratu</string>
+    <string name="lc_notice_turn_off">Izslēgt</string>
 </resources>

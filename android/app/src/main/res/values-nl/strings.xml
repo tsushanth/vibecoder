@@ -657,7 +657,6 @@
     <string name="lc_consent_title">Help je ons problemen op te lossen?</string>
     <string name="lc_consent_body">Sta toe dat VibeBuild eenmaal per dag anonieme gebruiksgegevens naar onze eigen server stuurt: een willekeurig app-ID, de appversie, het telefoonmodel, de Android-versie, het land, de taal en het laatste scherm of de laatste foutsoort. Als je een vraag beantwoordt die we na een probleem stellen, sturen we je antwoord en een eventuele opmerking die je typt. We gebruiken dit om problemen te vinden en op te lossen. We sturen nooit je app-ideeën, prompts of de apps die je bouwt, en het willekeurige ID is niet gekoppeld aan je account. Je kunt dit op elk moment uitschakelen onder Account.</string>
     <string name="lc_consent_allow">Toestaan</string>
-    <string name="lc_consent_decline">Nee, bedankt</string>
     <string name="lc_settings_title">Anonieme gebruiksgegevens</string>
     <string name="lc_settings_subtitle">Stuur VibeBuild dagelijks een anonieme registratie en beantwoord korte vragen na problemen</string>
     <string name="lc_prompt_send">Verzenden</string>
@@ -677,4 +676,7 @@
     <string name="lc_r_forgot">Ik was het vergeten</string>
     <string name="lc_r_other_tool">Ik gebruikte een andere tool</string>
     <string name="lc_r_busy">Gewoon druk</string>
+    <string name="lc_notice_body">VibeBuild stuurt eenmaal per dag anonieme gebruiksgegevens naar onze eigen server: een willekeurig app-ID, de appversie, het telefoonmodel, de Android-versie, het land, de taal en het laatste scherm of de laatste foutsoort. Als je een vraag beantwoordt die we na een probleem stellen, sturen we je antwoord en een eventuele opmerking die je typt. We gebruiken dit om problemen te vinden en op te lossen. We sturen nooit je app-ideeën, prompts of de apps die je bouwt, en het willekeurige ID is niet gekoppeld aan je account. Je kunt dit op elk moment uitschakelen onder Account.</string>
+    <string name="lc_notice_ok">Begrepen</string>
+    <string name="lc_notice_turn_off">Uitschakelen</string>
 </resources>

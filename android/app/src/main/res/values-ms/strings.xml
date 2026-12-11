@@ -657,7 +657,6 @@
     <string name="lc_consent_title">Bantu kami membetulkan masalah?</string>
     <string name="lc_consent_body">Benarkan VibeBuild menghantar maklumat penggunaan tanpa nama ke pelayan kami sendiri sekali sehari: ID apl rawak, versi apl, model telefon, versi Android, negara, bahasa dan skrin terakhir atau jenis ralat. Jika anda menjawab soalan yang kami tanya selepas berlaku masalah, kami akan menghantar jawapan anda dan sebarang nota yang anda taip. Kami menggunakannya untuk mengesan dan membetulkan masalah. Kami tidak pernah menghantar idea apl, gesaan atau apl yang anda bina, dan ID rawak itu tidak dipautkan kepada akaun anda. Anda boleh mematikan ini dalam Akaun pada bila-bila masa.</string>
     <string name="lc_consent_allow">Benarkan</string>
-    <string name="lc_consent_decline">Tidak, terima kasih</string>
     <string name="lc_settings_title">Maklumat penggunaan tanpa nama</string>
     <string name="lc_settings_subtitle">Hantar rekod harian tanpa nama kepada VibeBuild dan jawab soalan ringkas selepas berlaku masalah</string>
     <string name="lc_prompt_send">Hantar</string>
@@ -677,4 +676,7 @@
     <string name="lc_r_forgot">Saya terlupa tentangnya</string>
     <string name="lc_r_other_tool">Saya menggunakan alat lain</string>
     <string name="lc_r_busy">Sibuk sahaja</string>
+    <string name="lc_notice_body">VibeBuild menghantar maklumat penggunaan tanpa nama ke pelayan kami sendiri sekali sehari: ID apl rawak, versi apl, model telefon, versi Android, negara, bahasa dan skrin terakhir atau jenis ralat. Jika anda menjawab soalan yang kami tanya selepas berlaku masalah, kami akan menghantar jawapan anda dan sebarang nota yang anda taip. Kami menggunakannya untuk mengesan dan membetulkan masalah. Kami tidak pernah menghantar idea apl, gesaan atau apl yang anda bina, dan ID rawak itu tidak dipautkan kepada akaun anda. Anda boleh mematikan ini dalam Akaun pada bila-bila masa.</string>
+    <string name="lc_notice_ok">Faham</string>
+    <string name="lc_notice_turn_off">Matikan</string>
 </resources>

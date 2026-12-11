@@ -610,7 +610,6 @@
     <string name="lc_consent_title">Autatko meitä korjaamaan ongelmia?</string>
     <string name="lc_consent_body">Sallitko, että VibeBuild lähettää kerran päivässä nimetöntä käyttötietoa omalle palvelimellemme: satunnainen sovellus-ID, sovelluksen versio, puhelimen malli, Androidin versio, maa, kieli sekä viimeisin näkymä tai virheen tyyppi. Jos vastaat ongelman jälkeen esitettävään kysymykseen, lähetämme vastauksesi ja kirjoittamasi lisähuomautuksen. Käytämme tietoja ongelmien löytämiseen ja korjaamiseen. Emme koskaan lähetä sovellusideoitasi, kehotteitasi emmekä rakentamiasi sovelluksia, eikä satunnaista tunnusta ole yhdistetty tiliisi. Voit poistaa tämän käytöstä milloin tahansa Tili-osiossa.</string>
     <string name="lc_consent_allow">Salli</string>
-    <string name="lc_consent_decline">Ei kiitos</string>
     <string name="lc_settings_title">Nimetön käyttötieto</string>
     <string name="lc_settings_subtitle">Lähetä VibeBuildille päivittäinen nimetön tieto ja vastaa lyhyisiin kysymyksiin ongelmien jälkeen</string>
     <string name="lc_prompt_send">Lähetä</string>
@@ -630,4 +629,7 @@
     <string name="lc_r_forgot">Unohdin sen</string>
     <string name="lc_r_other_tool">Käytin toista työkalua</string>
     <string name="lc_r_busy">Minulla oli vain kiire</string>
+    <string name="lc_notice_body">VibeBuild lähettää kerran päivässä nimetöntä käyttötietoa omalle palvelimellemme: satunnainen sovellus-ID, sovelluksen versio, puhelimen malli, Androidin versio, maa, kieli sekä viimeisin näkymä tai virheen tyyppi. Jos vastaat ongelman jälkeen esitettävään kysymykseen, lähetämme vastauksesi ja kirjoittamasi lisähuomautuksen. Käytämme tietoja ongelmien löytämiseen ja korjaamiseen. Emme koskaan lähetä sovellusideoitasi, kehotteitasi emmekä rakentamiasi sovelluksia, eikä satunnaista tunnusta ole yhdistetty tiliisi. Voit poistaa tämän käytöstä milloin tahansa Tili-osiossa.</string>
+    <string name="lc_notice_ok">Selvä</string>
+    <string name="lc_notice_turn_off">Poista käytöstä</string>
 </resources>

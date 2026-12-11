@@ -598,7 +598,6 @@
     <string name="lc_consent_title">Utatusaidia kurekebisha matatizo?</string>
     <string name="lc_consent_body">Ruhusu VibeBuild itume taarifa za matumizi zisizotambulisha mara moja kwa siku kwenye seva yetu wenyewe: kitambulisho (ID) cha programu cha nasibu, toleo la programu, modeli ya simu, toleo la Android, nchi, lugha, na skrini ya mwisho au aina ya hitilafu. Ukijibu swali tunalouliza baada ya tatizo, tunatuma jibu lako na dokezo lolote unaloandika. Tunatumia hii kutafuta na kurekebisha matatizo. Hatutumi kamwe mawazo yako ya programu, prompti au programu unazounda, na ID ya nasibu haijaunganishwa na akaunti yako. Unaweza kuzima hii wakati wowote katika Akaunti.</string>
     <string name="lc_consent_allow">Ruhusu</string>
-    <string name="lc_consent_decline">Hapana, asante</string>
     <string name="lc_settings_title">Taarifa zisizotambulisha za matumizi</string>
     <string name="lc_settings_subtitle">Tuma rekodi ya kila siku isiyotambulisha kwa VibeBuild na ujibu maswali mafupi baada ya matatizo</string>
     <string name="lc_prompt_send">Tuma</string>
@@ -618,4 +617,7 @@
     <string name="lc_r_forgot">Niliisahau</string>
     <string name="lc_r_other_tool">Nilitumia zana nyingine</string>
     <string name="lc_r_busy">Nilikuwa na shughuli tu</string>
+    <string name="lc_notice_body">VibeBuild hutuma taarifa za matumizi zisizotambulisha mara moja kwa siku kwenye seva yetu wenyewe: kitambulisho (ID) cha programu cha nasibu, toleo la programu, modeli ya simu, toleo la Android, nchi, lugha, na skrini ya mwisho au aina ya hitilafu. Ukijibu swali tunalouliza baada ya tatizo, tunatuma jibu lako na dokezo lolote unaloandika. Tunatumia hii kutafuta na kurekebisha matatizo. Hatutumi kamwe mawazo yako ya programu, prompti au programu unazounda, na ID ya nasibu haijaunganishwa na akaunti yako. Unaweza kuzima hii wakati wowote katika Akaunti.</string>
+    <string name="lc_notice_ok">Nimeelewa</string>
+    <string name="lc_notice_turn_off">Zima</string>
 </resources>

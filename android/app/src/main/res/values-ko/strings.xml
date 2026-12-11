@@ -657,7 +657,6 @@
     <string name="lc_consent_title">문제 해결에 도움을 주시겠어요?</string>
     <string name="lc_consent_body">VibeBuild가 하루에 한 번 익명 사용 정보를 당사 자체 서버로 보내도록 허용하시겠어요? 전송 항목: 임의의 앱 ID, 앱 버전, 휴대전화 모델, Android 버전, 국가, 언어, 마지막 화면 또는 오류 유형. 문제가 생긴 뒤 드리는 질문에 답하시면 답변과 직접 입력하신 메모도 함께 전송됩니다. 이 정보는 문제를 찾아 해결하는 데 사용합니다. 앱 아이디어, 프롬프트, 만드신 앱은 절대 전송하지 않으며, 임의의 ID는 회원님의 계정과 연결되지 않습니다. 계정 메뉴에서 언제든지 끌 수 있습니다.</string>
     <string name="lc_consent_allow">허용</string>
-    <string name="lc_consent_decline">아니요</string>
     <string name="lc_settings_title">익명 사용 정보</string>
     <string name="lc_settings_subtitle">VibeBuild에 하루 한 번 익명 기록을 보내고 문제 발생 후 짧은 질문에 답합니다</string>
     <string name="lc_prompt_send">보내기</string>
@@ -677,4 +676,7 @@
     <string name="lc_r_forgot">잊고 있었어요</string>
     <string name="lc_r_other_tool">다른 도구를 사용했어요</string>
     <string name="lc_r_busy">그냥 바빴어요</string>
+    <string name="lc_notice_body">VibeBuild는 하루에 한 번 익명 사용 정보를 당사 자체 서버로 전송합니다. 전송 항목: 임의의 앱 ID, 앱 버전, 휴대전화 모델, Android 버전, 국가, 언어, 마지막 화면 또는 오류 유형. 문제가 생긴 뒤 드리는 질문에 답하시면 답변과 직접 입력하신 메모도 함께 전송됩니다. 이 정보는 문제를 찾아 해결하는 데 사용합니다. 앱 아이디어, 프롬프트, 만드신 앱은 절대 전송하지 않으며, 임의의 ID는 회원님의 계정과 연결되지 않습니다. 계정 메뉴에서 언제든지 끌 수 있습니다.</string>
+    <string name="lc_notice_ok">확인했어요</string>
+    <string name="lc_notice_turn_off">끄기</string>
 </resources>

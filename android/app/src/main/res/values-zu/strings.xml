@@ -598,7 +598,6 @@
     <string name="lc_consent_title">Ungasisiza silungise izinkinga?</string>
     <string name="lc_consent_body">Vumela i-VibeBuild ithumele ulwazi lokusebenzisa olungaziwa ukuthi ngolwabani kuseva yethu kanye ngosuku: i-ID yohlelo lokusebenza eyenziwe ngokungahleliwe, inguqulo yohlelo lokusebenza, imodeli yefoni, inguqulo ye-Android, izwe, ulimi, kanye nesikrini sokugcina noma uhlobo lwephutha. Uma uphendula umbuzo esiwubuza ngemva kwenkinga, sithumela impendulo yakho nanoma yini oyibhalayo njengenothi. Sikusebenzisela ukuthola nokulungisa izinkinga. Asilokothi sithumele imibono yakho yezinhlelo zokusebenza, imiyalo noma izinhlelo zokusebenza ozakhayo, futhi i-ID eyenziwe ngokungahleliwe ayixhunyiwe ku-akhawunti yakho. Ungakuvala lokhu ku-Akhawunti noma inini.</string>
     <string name="lc_consent_allow">Vumela</string>
-    <string name="lc_consent_decline">Cha ngiyabonga</string>
     <string name="lc_settings_title">Ulwazi lokusebenzisa olungaziwa ukuthi ngolwabani</string>
     <string name="lc_settings_subtitle">Thumela i-VibeBuild irekhodi yansuku zonke engaziwa ukuthi ngeyabani bese uphendula imibuzo emifushane ngemva kwezinkinga</string>
     <string name="lc_prompt_send">Thumela</string>
@@ -618,4 +617,7 @@
     <string name="lc_r_forgot">Ngikhohliwe ngakho</string>
     <string name="lc_r_other_tool">Ngisebenzise esinye isisetshenziswa</string>
     <string name="lc_r_busy">Bengimatasa nje</string>
+    <string name="lc_notice_body">I-VibeBuild ithumela ulwazi lokusebenzisa olungaziwa ukuthi ngolwabani kuseva yethu kanye ngosuku: i-ID yohlelo lokusebenza eyenziwe ngokungahleliwe, inguqulo yohlelo lokusebenza, imodeli yefoni, inguqulo ye-Android, izwe, ulimi, kanye nesikrini sokugcina noma uhlobo lwephutha. Uma uphendula umbuzo esiwubuza ngemva kwenkinga, sithumela impendulo yakho nanoma yini oyibhalayo njengenothi. Sikusebenzisela ukuthola nokulungisa izinkinga. Asilokothi sithumele imibono yakho yezinhlelo zokusebenza, imiyalo noma izinhlelo zokusebenza ozakhayo, futhi i-ID eyenziwe ngokungahleliwe ayixhunyiwe ku-akhawunti yakho. Ungakuvala lokhu ku-Akhawunti noma inini.</string>
+    <string name="lc_notice_ok">Ngiyezwa</string>
+    <string name="lc_notice_turn_off">Vala</string>
 </resources>

@@ -598,7 +598,6 @@
     <string name="lc_consent_title">Axúdasnos a corrixir problemas?</string>
     <string name="lc_consent_body">Permites que VibeBuild envíe unha vez ao día información de uso anónima ao noso propio servidor: un ID de aplicación aleatorio, a versión da aplicación, o modelo do teléfono, a versión de Android, o país, o idioma e a última pantalla ou o tipo de erro. Se respondes a unha pregunta que che facemos despois dun problema, enviamos a túa resposta e calquera nota que escribas. Usamos isto para atopar e corrixir problemas. Nunca enviamos as túas ideas de aplicacións, as túas instrucións nin as aplicacións que creas, e o ID aleatorio non está vinculado á túa conta. Podes desactivalo en Conta en calquera momento.</string>
     <string name="lc_consent_allow">Permitir</string>
-    <string name="lc_consent_decline">Non, grazas</string>
     <string name="lc_settings_title">Información de uso anónima</string>
     <string name="lc_settings_subtitle">Enviar a VibeBuild un rexistro anónimo diario e responder preguntas curtas despois dun problema</string>
     <string name="lc_prompt_send">Enviar</string>
@@ -618,4 +617,7 @@
     <string name="lc_r_forgot">Esqueceume</string>
     <string name="lc_r_other_tool">Usei outra ferramenta</string>
     <string name="lc_r_busy">Só tiña moito que facer</string>
+    <string name="lc_notice_body">VibeBuild envía unha vez ao día información de uso anónima ao noso propio servidor: un ID de aplicación aleatorio, a versión da aplicación, o modelo do teléfono, a versión de Android, o país, o idioma e a última pantalla ou o tipo de erro. Se respondes a unha pregunta que che facemos despois dun problema, enviamos a túa resposta e calquera nota que escribas. Usamos isto para atopar e corrixir problemas. Nunca enviamos as túas ideas de aplicacións, as túas instrucións nin as aplicacións que creas, e o ID aleatorio non está vinculado á túa conta. Podes desactivalo en Conta en calquera momento.</string>
+    <string name="lc_notice_ok">Entendido</string>
+    <string name="lc_notice_turn_off">Desactivar</string>
 </resources>

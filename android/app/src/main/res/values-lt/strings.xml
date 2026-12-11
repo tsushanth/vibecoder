@@ -598,7 +598,6 @@
     <string name="lc_consent_title">Padėkite mums taisyti problemas?</string>
     <string name="lc_consent_body">Leiskite VibeBuild kartą per dieną siųsti anoniminę naudojimo informaciją į mūsų pačių serverį: atsitiktinį programos ID, programos versiją, telefono modelį, Android versiją, šalį, kalbą ir paskutinį ekraną arba klaidos tipą. Jei atsakysite į klausimą, kurį užduodame įvykus problemai, išsiųsime jūsų atsakymą ir bet kokią įvestą pastabą. Tai naudojame problemoms rasti ir taisyti. Niekada nesiunčiame jūsų programų idėjų, užklausų ar jūsų sukurtų programų, o atsitiktinis ID nesusietas su jūsų paskyra. Tai galite bet kada išjungti skiltyje Paskyra.</string>
     <string name="lc_consent_allow">Leisti</string>
-    <string name="lc_consent_decline">Ne, ačiū</string>
     <string name="lc_settings_title">Anoniminė naudojimo informacija</string>
     <string name="lc_settings_subtitle">Siųsti VibeBuild kasdienį anoniminį įrašą ir atsakyti į trumpus klausimus įvykus problemoms</string>
     <string name="lc_prompt_send">Siųsti</string>
@@ -618,4 +617,7 @@
     <string name="lc_r_forgot">Pamiršau apie ją</string>
     <string name="lc_r_other_tool">Naudojau kitą įrankį</string>
     <string name="lc_r_busy">Tiesiog nebuvo laiko</string>
+    <string name="lc_notice_body">VibeBuild kartą per dieną siunčia anoniminę naudojimo informaciją į mūsų pačių serverį: atsitiktinį programos ID, programos versiją, telefono modelį, Android versiją, šalį, kalbą ir paskutinį ekraną arba klaidos tipą. Jei atsakysite į klausimą, kurį užduodame įvykus problemai, išsiųsime jūsų atsakymą ir bet kokią įvestą pastabą. Tai naudojame problemoms rasti ir taisyti. Niekada nesiunčiame jūsų programų idėjų, užklausų ar jūsų sukurtų programų, o atsitiktinis ID nesusietas su jūsų paskyra. Tai galite bet kada išjungti skiltyje Paskyra.</string>
+    <string name="lc_notice_ok">Supratau</string>
+    <string name="lc_notice_turn_off">Išjungti</string>
 </resources>

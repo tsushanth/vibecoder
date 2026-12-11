@@ -6,7 +6,7 @@ Why it exists: Android sends an app no signal when it is uninstalled and gives i
 
 ## What is collected (exactly)
 
-Only if the person pressed Allow. Heartbeat, `POST {base}/v1/heartbeat`, at most once per UTC day. A unit test pins this key list (`HeartbeatPayload.KEYS`):
+Only while the feature is on and the person has not turned it off (and, inside the EEA, UK and Switzerland, only after Allow). Heartbeat, `POST {base}/v1/heartbeat`, at most once per UTC day. A unit test pins this key list (`HeartbeatPayload.KEYS`):
 
 | Key | Content |
 |---|---|
@@ -21,7 +21,7 @@ Only if the person pressed Allow. Heartbeat, `POST {base}/v1/heartbeat`, at most
 | `sessions` | how many times the app has been opened (counted on the phone) |
 | `last_screen` | a fixed id: `create`, `apps`, `browse`, `account`, or a route name such as `project`, `preview`, `subscriptions`. Route arguments (project ids) never leave the phone |
 | `last_error` | one of `build_failed`, `build_slow`, `preview_failed`, `publish_failed` |
-| `basis` | `lifecycle_opt_in` |
+| `basis` | `allow` or `notice` (how it came to be sent) |
 
 Questions, `POST {base}/v1/signal` (server accepts `type` = `answer` or `event`):
 
@@ -44,19 +44,25 @@ Only these moments (`Moment`), found in the code:
 
 Limits (`PromptPolicy`, all unit tested): one question per app launch; at least 3 days between questions; 14 days of quiet after "Not now" or closing; "Don't ask again" is final; each moment at most twice; at most 6 questions per install in total. The dialog is never shown before sign-in and onboarding, and is dropped if the app goes to the background. The server adds its own backstop (5 answers per install per week, daily caps per app). One question, four fixed answers, an optional note.
 
-Even when no question is asked, the moment is remembered as `last_error` for the next daily record.
+A question is asked only while the feature is running for that phone. Even when no question is asked, the moment is remembered as `last_error` for the next daily record.
 
-## Switch and consent
+## Switch and notice (owner decision 2026-12-11: notice-only, with an EEA/UK/Switzerland exception)
 
 All of these must hold before anything runs (`LifecycleGate`):
 
 1. `LIFECYCLE_BASE_URL` (https) and `LIFECYCLE_APP_KEY` compiled in. Empty by default.
 2. `LIFECYCLE_DEFAULT` true (or the debug override). False by default.
-3. The person pressed Allow on the wording that names what is sent (`lc_consent_body`), or turned on the Account switch.
+3. Then, depending on where the phone is (`RegionGate`, from the SIM country, the network country and the locale region; all free to read, no permission):
+   - **Outside the EEA, UK and Switzerland:** ON by default. A one-time, dismissible, non-blocking notice (a floating card, not a dialog) appears after sign-in and says what is sent, why, and that it can be turned off in Account. The daily record can start once the notice has been shown. Buttons: "Got it" or "Turn off". The Account switch shows ON and can be turned off at any time.
+   - **Inside the EEA, UK or Switzerland, or country unknown (fails closed):** OFF until the person taps **Allow** on that same notice (buttons: "Allow" / "Not now"; "Not now" leaves it off and the notice is not shown again; the Account switch can still turn it on). If any one signal is one of those countries the phone counts as inside, even when another signal says otherwise.
+   - Turning it off (the notice's "Turn off" or the Account switch) stops the daily job and deletes the install id, counters and anything waiting to be sent on the phone. The choice is final until the person turns it on again.
+   - The heartbeat's `basis` field says which path: `allow` (Allow or the Account switch turned on) or `notice`.
 
-**VibeBuild has no analytics opt-in to reuse.** Firebase Analytics, the Meta SDK and the TikTok SDK start with the app and the privacy policy says there is no switch. So this feature has its own consent (`ConsentState` in `lifecycle_flags` shared preferences, not backed up), asked once the feature is on, after sign-in and onboarding, and changeable in Account (`LifecycleAccountSwitch`). While the feature is off, neither the dialog nor the Account row exists. Declining or turning it off cancels the daily work and deletes the on-phone id, counters and anything waiting to be sent. This feature does not change what the existing SDKs do.
+VibeBuild has no analytics opt-in to reuse (Firebase Analytics, the Meta SDK and the TikTok SDK start with the app and the privacy policy says there is no switch), so this feature has its own choice (`ConsentState` in `lifecycle_flags` shared preferences, not backed up). While the feature is off, neither the notice nor the Account row exists. This feature does not change what the existing SDKs do.
 
-Consent text, Account row, 5 questions and 11 answers: 23 strings (`lc_*`) in English and all 74 shipped languages. **The 73 non-English texts are machine translations and need a native read before the feature is turned on.**
+Countries that must Allow (`RegionGate.ALLOW_REQUIRED`): the 27 EU members, Iceland, Liechtenstein, Norway, the UK (GB/UK) and its Crown dependencies (IM, JE, GG), Switzerland, and the EU's French overseas regions (GF, GP, MQ, RE, YT). Other territories of EEA states (for example Greenland, Aruba) are not listed. **This is a conservative engineering list, not legal advice.**
+
+Strings: 25 (`lc_*`) in English and all 74 shipped languages. `lc_consent_*` is the Allow wording used inside the EEA/UK/Switzerland, `lc_notice_*` is the notice used elsewhere. **The 73 non-English texts are machine translations and need a native read before the feature is turned on** (the short buttons "Got it" and "Turn off" were chosen without any existing wording to reuse, so they are the likeliest to need a fix).
 
 ## Build flags
 
@@ -81,14 +87,16 @@ Not yet submitted. The placement of items in Play Console's form is my best matc
 
 | Data (what we send) | Play type | Collected | Shared | Required or optional | Purposes |
 |---|---|---|---|---|---|
-| Random install id, sent daily and with answers | Device or other IDs | Yes | No (our own database, Supabase is our processor) | Optional (only after Allow; can be turned off in Account) | Analytics; App functionality |
-| Screens used (last screen) and number of app opens | App activity: App interactions | Yes | No | Optional | Analytics |
-| Last problem code (`build_failed` and so on) | App info and performance: Diagnostics | Yes | No | Optional | Analytics; App functionality |
-| App version, phone model, Android version, country and language from the phone's settings | App info and performance: Diagnostics | Yes | No | Optional | Analytics |
-| Answer choice to a question | App activity: Other actions | Yes, only if the person answers | No | Optional | App functionality; Analytics |
-| Optional typed note | App activity: Other user-generated content | Yes, only if the person types one | No | Optional | App functionality |
+| Random install id, sent daily and with answers | Device or other IDs | Yes | No (our own database, Supabase is our processor) | Optional: on by default after a notice outside the EEA, UK and Switzerland, only after Allow inside them; can be turned off in Account | Analytics; App functionality |
+| Screens used (last screen) and number of app opens | App activity: App interactions | Yes | No | Optional (same as above) | Analytics |
+| Last problem code (`build_failed` and so on) | App info and performance: Diagnostics | Yes | No | Optional (same as above) | Analytics; App functionality |
+| App version, phone model, Android version, country and language from the phone's settings | App info and performance: Diagnostics | Yes | No | Optional (same as above) | Analytics |
+| Answer choice to a question | App activity: Other actions | Yes, only if the person answers | No | Optional (same as above) | App functionality; Analytics |
+| Optional typed note | App activity: Other user-generated content | Yes, only if the person types one | No | Optional (same as above) | App functionality |
 
 Country is the phone's region setting, not a location, and the server does not store the IP address: do not declare it as Location for this feature.
+
+Required vs optional: the daily record is on by default outside the EEA, UK and Switzerland (after a one-time notice) and can be turned off in Account, with the app fully usable either way, so "Optional" is the honest answer in my reading. Play's reviewers may read a default-on collection differently; if Play asks, the alternative is to declare it as not optional. Check the current Play wording before submitting.
 
 Form answers that follow:
 - Encrypted in transit: Yes (https only; the app also blocks cleartext).
@@ -99,9 +107,9 @@ Form answers that follow:
 ## Turn-on checklist (owner decisions, in order)
 
 1. Decide the privacy text and publish it with the flag: draft PR in kreative-koala-legal (section 28). Do not merge before the flag is on.
-2. Native read of the 73 translated `lc_*` strings (at least the consent body).
+2. Native read of the 73 translated `lc_*` strings (at least the notice, the Allow text and the two buttons).
 3. Register the app in Supabase (`app_lifecycle.apps`, id `vibebuild`, its own key) only when you say go. Not done.
 4. Decide how the switch reaches phones: a release built with the three Gradle properties, or a new remote flag.
 5. Submit the Data safety changes in Play Console before or with the release.
 6. Decide whether to add a delete-by-install-id path (show the id in Account) before this goes to many users.
-7. Test on the phone: consent dialog, Account switch, one forced failure, one welcome-back (clear data and move the clock), airplane-mode answer then reconnect. Not done (no device use in this task).
+7. Test on the phone: the notice in both paths (a non-EEA SIM/locale and an EEA one), Account switch, one forced failure, one welcome-back (clear data and move the clock), airplane-mode answer then reconnect. Not done (no device use in this task).

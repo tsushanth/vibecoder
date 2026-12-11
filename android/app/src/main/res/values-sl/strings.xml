@@ -598,7 +598,6 @@
     <string name="lc_consent_title">Nam pomagate odpraviti težave?</string>
     <string name="lc_consent_body">Aplikaciji VibeBuild dovolite, da enkrat na dan pošlje anonimne podatke o uporabi na naš lastni strežnik: naključni ID aplikacije, različico aplikacije, model telefona, različico Androida, državo, jezik ter zadnji zaslon ali vrsto napake. Če odgovorite na vprašanje, ki ga zastavimo po težavi, pošljemo vaš odgovor in morebitno opombo, ki jo vnesete. To uporabljamo za iskanje in odpravljanje težav. Nikoli ne pošiljamo vaših zamisli za aplikacije, pozivov ali aplikacij, ki jih ustvarite, naključni ID pa ni povezan z vašim računom. To lahko kadar koli izklopite v razdelku Račun.</string>
     <string name="lc_consent_allow">Dovoli</string>
-    <string name="lc_consent_decline">Ne, hvala</string>
     <string name="lc_settings_title">Anonimni podatki o uporabi</string>
     <string name="lc_settings_subtitle">Pošiljajte aplikaciji VibeBuild dnevni anonimni zapis in odgovarjajte na kratka vprašanja po težavah</string>
     <string name="lc_prompt_send">Pošlji</string>
@@ -618,4 +617,7 @@
     <string name="lc_r_forgot">Pozabil(a) sem nanj</string>
     <string name="lc_r_other_tool">Uporabil(a) sem drugo orodje</string>
     <string name="lc_r_busy">Preprosto sem bil(a) zaseden(a)</string>
+    <string name="lc_notice_body">VibeBuild enkrat na dan pošlje anonimne podatke o uporabi na naš lastni strežnik: naključni ID aplikacije, različico aplikacije, model telefona, različico Androida, državo, jezik ter zadnji zaslon ali vrsto napake. Če odgovorite na vprašanje, ki ga zastavimo po težavi, pošljemo vaš odgovor in morebitno opombo, ki jo vnesete. To uporabljamo za iskanje in odpravljanje težav. Nikoli ne pošiljamo vaših zamisli za aplikacije, pozivov ali aplikacij, ki jih ustvarite, naključni ID pa ni povezan z vašim računom. To lahko kadar koli izklopite v razdelku Račun.</string>
+    <string name="lc_notice_ok">Razumem</string>
+    <string name="lc_notice_turn_off">Izklopi</string>
 </resources>

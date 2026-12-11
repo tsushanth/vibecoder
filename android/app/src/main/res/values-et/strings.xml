@@ -598,7 +598,6 @@
     <string name="lc_consent_title">Kas aitate meil probleeme parandada?</string>
     <string name="lc_consent_body">Lubage VibeBuildil saata kord päevas meie enda serverisse anonüümset kasutusteavet: juhuslik rakenduse ID, rakenduse versioon, telefonimudel, Androidi versioon, riik, keel ning viimane ekraanivaade või veatüüp. Kui vastate küsimusele, mille pärast probleemi esitame, saadame teie vastuse ja kõik märkused, mille kirjutate. Kasutame seda probleemide leidmiseks ja parandamiseks. Me ei saada kunagi teie rakendusideid, sisestatud käske ega teie loodud rakendusi ning juhuslik ID ei ole teie kontoga seotud. Saate selle igal ajal Konto all välja lülitada.</string>
     <string name="lc_consent_allow">Luba</string>
-    <string name="lc_consent_decline">Ei, aitäh</string>
     <string name="lc_settings_title">Anonüümne kasutusteave</string>
     <string name="lc_settings_subtitle">Saada VibeBuildile iga päev anonüümne kirje ja vasta pärast probleeme lühikestele küsimustele</string>
     <string name="lc_prompt_send">Saada</string>
@@ -618,4 +617,7 @@
     <string name="lc_r_forgot">Unustasin selle ära</string>
     <string name="lc_r_other_tool">Kasutasin teist tööriista</string>
     <string name="lc_r_busy">Lihtsalt kiire</string>
+    <string name="lc_notice_body">VibeBuild saadab kord päevas meie enda serverisse anonüümset kasutusteavet: juhuslik rakenduse ID, rakenduse versioon, telefonimudel, Androidi versioon, riik, keel ning viimane ekraanivaade või veatüüp. Kui vastate küsimusele, mille pärast probleemi esitame, saadame teie vastuse ja kõik märkused, mille kirjutate. Kasutame seda probleemide leidmiseks ja parandamiseks. Me ei saada kunagi teie rakendusideid, sisestatud käske ega teie loodud rakendusi ning juhuslik ID ei ole teie kontoga seotud. Saate selle igal ajal Konto all välja lülitada.</string>
+    <string name="lc_notice_ok">Selge</string>
+    <string name="lc_notice_turn_off">Lülita välja</string>
 </resources>

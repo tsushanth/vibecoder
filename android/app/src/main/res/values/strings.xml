@@ -654,11 +654,13 @@
     <string name="nsug_stopped_app">Stopped for this app.</string>
     <string name="nsug_stopped_all">Stopped for all your apps.</string>
 
-    <!-- Install lifecycle record + short questions after a problem (OFF by default; see docs/uninstall-capture.md). Machine-translated: needs a native read before the feature is turned on. -->
+    <!-- Install lifecycle record + short questions after a problem (OFF by default; see docs/uninstall-capture.md). lc_consent_* is the Allow wording for the EEA, UK and Switzerland; lc_notice_* is the one-time notice elsewhere. Machine-translated: needs a native read before the feature is turned on. -->
     <string name="lc_consent_title">Help us fix problems?</string>
     <string name="lc_consent_body">Allow VibeBuild to send anonymous usage information to our own server once a day: a random app ID, app version, phone model, Android version, country, language, and the last screen or error type. If you answer a question we ask after a problem, we send your answer and any note you type. We use this to find and fix problems. We never send your app ideas, prompts or the apps you build, and the random ID is not linked to your account. You can turn this off in Account at any time.</string>
     <string name="lc_consent_allow">Allow</string>
-    <string name="lc_consent_decline">No thanks</string>
+    <string name="lc_notice_body">VibeBuild sends anonymous usage information to our own server once a day: a random app ID, app version, phone model, Android version, country, language, and the last screen or error type. If you answer a question we ask after a problem, we send your answer and any note you type. We use this to find and fix problems. We never send your app ideas, prompts or the apps you build, and the random ID is not linked to your account. You can turn this off in Account at any time.</string>
+    <string name="lc_notice_ok">Got it</string>
+    <string name="lc_notice_turn_off">Turn off</string>
     <string name="lc_settings_title">Anonymous usage information</string>
     <string name="lc_settings_subtitle">Send VibeBuild a daily anonymous record and answer short questions after problems</string>
     <string name="lc_prompt_send">Send</string>

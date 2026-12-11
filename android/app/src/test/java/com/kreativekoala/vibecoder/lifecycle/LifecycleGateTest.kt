@@ -34,19 +34,40 @@ class LifecycleGateTest {
         assertFalse(LifecycleGate.featureOn("", "", true, true))
     }
 
-    @Test fun `active needs the person's Allow`() {
-        assertTrue(LifecycleGate.active(true, ConsentState.GRANTED))
-        assertFalse(LifecycleGate.active(true, ConsentState.UNSET))
-        assertFalse(LifecycleGate.active(true, ConsentState.DECLINED))
-        assertFalse(LifecycleGate.active(false, ConsentState.GRANTED))
+    private val S = ConsentState.UNSET
+    private val ON = ConsentState.GRANTED
+    private val OFF = ConsentState.DECLINED
+
+    @Test fun `outside the EEA the record starts once the notice was shown, and not before`() {
+        assertFalse("notice not shown yet", LifecycleGate.active(true, S, requiresAllow = false, noticeShown = false))
+        assertTrue(LifecycleGate.active(true, S, requiresAllow = false, noticeShown = true))
     }
 
-    @Test fun `the consent question is asked only while the feature is on, unanswered, and past sign-in`() {
-        assertTrue(LifecycleGate.shouldAskConsent(true, ConsentState.UNSET, true))
-        assertFalse("feature off: never asked", LifecycleGate.shouldAskConsent(false, ConsentState.UNSET, true))
-        assertFalse("not past sign-in", LifecycleGate.shouldAskConsent(true, ConsentState.UNSET, false))
-        assertFalse("already allowed", LifecycleGate.shouldAskConsent(true, ConsentState.GRANTED, true))
-        assertFalse("declined is final until they use the Account switch", LifecycleGate.shouldAskConsent(true, ConsentState.DECLINED, true))
+    @Test fun `inside the EEA, UK and Switzerland nothing runs until Allow, notice shown or not`() {
+        assertFalse(LifecycleGate.active(true, S, requiresAllow = true, noticeShown = false))
+        assertFalse(LifecycleGate.active(true, S, requiresAllow = true, noticeShown = true))
+        assertTrue("Allow tapped", LifecycleGate.active(true, ON, requiresAllow = true, noticeShown = true))
+    }
+
+    @Test fun `turning it off in Account wins in both groups`() {
+        for (eea in listOf(true, false)) for (shown in listOf(true, false)) assertFalse(LifecycleGate.active(true, OFF, eea, shown))
+    }
+
+    @Test fun `the Account switch on works before the notice and in both groups`() {
+        for (eea in listOf(true, false)) for (shown in listOf(true, false)) assertTrue(LifecycleGate.active(true, ON, eea, shown))
+    }
+
+    @Test fun `with the feature off nothing runs whatever the choice`() {
+        for (c in ConsentState.values()) for (eea in listOf(true, false)) for (shown in listOf(true, false)) assertFalse(LifecycleGate.active(false, c, eea, shown))
+    }
+
+    @Test fun `the notice appears once, after sign-in, only while the feature is on and nothing was chosen`() {
+        assertTrue(LifecycleGate.shouldShowNotice(true, S, noticeDone = false, inApp = true))
+        assertFalse("feature off: never shown", LifecycleGate.shouldShowNotice(false, S, false, true))
+        assertFalse("not past sign-in", LifecycleGate.shouldShowNotice(true, S, false, false))
+        assertFalse("already dealt with", LifecycleGate.shouldShowNotice(true, S, true, true))
+        assertFalse("already chose on", LifecycleGate.shouldShowNotice(true, ON, false, true))
+        assertFalse("already chose off", LifecycleGate.shouldShowNotice(true, OFF, false, true))
     }
 
     @Test fun `consent state round trips through its stored number`() {

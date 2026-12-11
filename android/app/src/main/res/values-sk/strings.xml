@@ -598,7 +598,6 @@
     <string name="lc_consent_title">Pomôžete nám opraviť problémy?</string>
     <string name="lc_consent_body">Povoľte aplikácii VibeBuild raz denne odosielať anonymné informácie o používaní na náš vlastný server: náhodné ID aplikácie, verziu aplikácie, model telefónu, verziu Androidu, krajinu, jazyk a poslednú obrazovku alebo typ chyby. Ak odpoviete na otázku, ktorú položíme po probléme, odošleme vašu odpoveď a každú poznámku, ktorú napíšete. Používame to na nájdenie a opravu problémov. Nikdy neodosielame vaše nápady na aplikácie, prompty ani aplikácie, ktoré vytvoríte, a náhodné ID nie je prepojené s vaším účtom. Môžete to kedykoľvek vypnúť v sekcii Účet.</string>
     <string name="lc_consent_allow">Povoliť</string>
-    <string name="lc_consent_decline">Nie, ďakujem</string>
     <string name="lc_settings_title">Anonymné informácie o používaní</string>
     <string name="lc_settings_subtitle">Odosielať aplikácii VibeBuild denný anonymný záznam a odpovedať na krátke otázky po problémoch</string>
     <string name="lc_prompt_send">Odoslať</string>
@@ -618,4 +617,7 @@
     <string name="lc_r_forgot">Zabudol(a) som na to</string>
     <string name="lc_r_other_tool">Použil(a) som iný nástroj</string>
     <string name="lc_r_busy">Len som mal(a) veľa práce</string>
+    <string name="lc_notice_body">VibeBuild raz denne odosiela anonymné informácie o používaní na náš vlastný server: náhodné ID aplikácie, verziu aplikácie, model telefónu, verziu Androidu, krajinu, jazyk a poslednú obrazovku alebo typ chyby. Ak odpoviete na otázku, ktorú položíme po probléme, odošleme vašu odpoveď a každú poznámku, ktorú napíšete. Používame to na nájdenie a opravu problémov. Nikdy neodosielame vaše nápady na aplikácie, prompty ani aplikácie, ktoré vytvoríte, a náhodné ID nie je prepojené s vaším účtom. Môžete to kedykoľvek vypnúť v sekcii Účet.</string>
+    <string name="lc_notice_ok">Rozumiem</string>
+    <string name="lc_notice_turn_off">Vypnúť</string>
 </resources>

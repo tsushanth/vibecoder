@@ -657,7 +657,6 @@
     <string name="lc_consent_title">Tulungan kaming ayusin ang mga problema?</string>
     <string name="lc_consent_body">Payagan ang VibeBuild na magpadala ng anonymous na impormasyon sa paggamit sa sarili naming server isang beses sa isang araw: isang random na app ID, bersyon ng app, modelo ng telepono, bersyon ng Android, bansa, wika, at ang huling screen o uri ng error. Kung sasagutin mo ang tanong na itatanong namin pagkatapos ng problema, ipapadala namin ang iyong sagot at anumang tala na tina-type mo. Ginagamit namin ito para hanapin at ayusin ang mga problema. Hindi namin kailanman ipinapadala ang iyong mga ideya sa app, mga prompt, o ang mga app na ginawa mo, at ang random na ID ay hindi nakakabit sa iyong account. Maaari mo itong i-off sa Account anumang oras.</string>
     <string name="lc_consent_allow">Payagan</string>
-    <string name="lc_consent_decline">Hindi, salamat</string>
     <string name="lc_settings_title">Anonymous na impormasyon sa paggamit</string>
     <string name="lc_settings_subtitle">Magpadala sa VibeBuild ng pang-araw-araw na anonymous na tala at sagutin ang maiikling tanong pagkatapos ng mga problema</string>
     <string name="lc_prompt_send">Ipadala</string>
@@ -677,4 +676,7 @@
     <string name="lc_r_forgot">Nakalimutan ko ito</string>
     <string name="lc_r_other_tool">Gumamit ako ng ibang tool</string>
     <string name="lc_r_busy">Abala lang</string>
+    <string name="lc_notice_body">Nagpapadala ang VibeBuild ng anonymous na impormasyon sa paggamit sa sarili naming server isang beses sa isang araw: isang random na app ID, bersyon ng app, modelo ng telepono, bersyon ng Android, bansa, wika, at ang huling screen o uri ng error. Kung sasagutin mo ang tanong na itatanong namin pagkatapos ng problema, ipapadala namin ang iyong sagot at anumang tala na tina-type mo. Ginagamit namin ito para hanapin at ayusin ang mga problema. Hindi namin kailanman ipinapadala ang iyong mga ideya sa app, mga prompt, o ang mga app na ginawa mo, at ang random na ID ay hindi nakakabit sa iyong account. Maaari mo itong i-off sa Account anumang oras.</string>
+    <string name="lc_notice_ok">Sige, naiintindihan ko</string>
+    <string name="lc_notice_turn_off">I-off</string>
 </resources>
