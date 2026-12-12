@@ -611,6 +611,7 @@ class CreateViewModel @Inject constructor(
         // the limit was only checked when AppContentWithPaywallGate first mounted,
         // so a user could keep building indefinitely once their session started.
         if (GenerationLimit.isOverLimit(MainActivity.isPremiumUser(appContext), MainActivity.getGenerationCount(appContext))) {
+            FirebaseAnalyticsHelper.logDailyLimitReached()
             _uiState.update { it.copy(showHardPaywall = true) }
             return
         }
@@ -780,7 +781,7 @@ class CreateViewModel @Inject constructor(
             }
             // Stream closed. Without a projectId we can never learn the outcome.
             if (queuedProjectId == null && _uiState.value.chatStage == ChatStage.Building) {
-                failBuild(appContext.appString(R.string.err_build_start))
+                failBuild(appContext.appString(R.string.err_build_start), category = "start_failed")
             }
         }
     }
@@ -820,7 +821,7 @@ class CreateViewModel @Inject constructor(
             var tick = 0
             while (_uiState.value.chatStage == ChatStage.Building) {
                 if (System.currentTimeMillis() - started > 12 * 60_000L) {
-                    failBuild(appContext.appString(R.string.err_build_maybe_running))
+                    failBuild(appContext.appString(R.string.err_build_maybe_running), category = "timeout")
                     return@launch
                 }
                 delay(2_000)
@@ -895,17 +896,19 @@ class CreateViewModel @Inject constructor(
                     Log.d("Create", "Poll attempt $attempt failed: ${e.message}")
                 }
             }
-            failBuild(appContext.appString(R.string.err_build_maybe_running))
+            failBuild(appContext.appString(R.string.err_build_maybe_running), category = "timeout")
         }
     }
 
-    private fun failBuild(message: String) {
+    /** [category] is a short fixed label for analytics; the message itself is never logged. */
+    private fun failBuild(message: String, category: String = "build_failed") {
         clearChatSnapshot()
         viewModelScope.launch { userPreferences.clearPendingGeneration() }
         _uiState.update {
             if (it.chatStage == ChatStage.Ready) it
             else {
                 com.kreativekoala.ratingkit.RatingKit.reportError() // stay quiet for a while after a failed build
+                FirebaseAnalyticsHelper.logGenerationFailed(category)
                 it.copy(chatStage = ChatStage.Failed, buildFailure = message, buildFinishedAtMs = System.currentTimeMillis())
             }
         }
@@ -1051,6 +1054,7 @@ class CreateViewModel @Inject constructor(
             )
         }
         saveChatSnapshot(ChatStage.Ready, projectId)
+        FirebaseAnalyticsHelper.logGenerationCompleted()
         // Don't pop the rating dialog over the completion card; arm it for later (only if there is something to preview).
         ratingArmed = dir != null || previewUrl != null
         previewOpened = false

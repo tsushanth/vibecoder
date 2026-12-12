@@ -44,6 +44,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.kreativekoala.vibecoder.R
 import com.kreativekoala.vibecoder.data.model.TweakOutcome
+import com.kreativekoala.vibecoder.service.FirebaseAnalyticsHelper
 import com.kreativekoala.vibecoder.ui.components.TweakOutcomeCard
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents
 import com.kreativekoala.vibecoder.ui.theme.*
@@ -98,6 +99,8 @@ fun LivePreviewScreen(
     val tweakFocusRequester = remember { FocusRequester() }
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
+
+    LaunchedEffect(Unit) { FirebaseAnalyticsHelper.logLivePreviewOpened() }
 
     // Voice input
     val (_, launchSpeech) = rememberSpeechRecognizer { spokenText ->
@@ -217,6 +220,7 @@ fun LivePreviewScreen(
                             putExtra(Intent.EXTRA_TEXT, shareText)
                         }
                         context.startActivity(Intent.createChooser(intent, shareLabel))
+                        FirebaseAnalyticsHelper.logProjectShared()
                     },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
@@ -472,6 +476,7 @@ fun LivePreviewScreen(
                                     putExtra(Intent.EXTRA_TEXT, shareText)
                                 }
                                 context.startActivity(Intent.createChooser(intent, shareLabel))
+                                FirebaseAnalyticsHelper.logProjectShared()
                             },
                             modifier = Modifier.size(32.dp)
                         ) {
