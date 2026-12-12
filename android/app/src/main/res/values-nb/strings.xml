@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">Bruk ditt eget domene, ikke en vibebuild.cc-adresse</string>
     <string name="custom_domain_unavailable">Egne domener er ikke tilgjengelige akkurat nå. Prøv igjen senere.</string>
     <string name="custom_domain_pro_feature">Egne domener er en Pro-funksjon</string>
-    <string name="live_preview_monetize_soon">Tjen penger (kommer snart)</string>
     <string name="live_preview_change_hint">Hva vil du endre?</string>
     <string name="live_preview_change_hint_after_down">Hva bør endres?</string>
     <string name="live_preview_feedback_thanks">Takk for tilbakemeldingen!</string>

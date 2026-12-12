@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">Erabili zure domeinua, ez vibebuild.cc helbide bat</string>
     <string name="custom_domain_unavailable">Domeinu pertsonalizatuak ez daude erabilgarri orain. Saiatu berriro geroago.</string>
     <string name="custom_domain_pro_feature">Domeinu pertsonalizatuak Pro funtzio bat dira</string>
-    <string name="live_preview_monetize_soon">Dirua atera (Laster)</string>
     <string name="live_preview_change_hint">Zer aldatu nahiko zenuke?</string>
     <string name="live_preview_change_hint_after_down">Zer aldatu behar da?</string>
     <string name="live_preview_feedback_thanks">Eskerrik asko zure iritziagatik!</string>

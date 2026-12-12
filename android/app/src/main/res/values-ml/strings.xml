@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">നിങ്ങളുടെ സ്വന്തം ഡൊമെയ്ൻ ഉപയോഗിക്കുക, vibebuild.cc വിലാസം അല്ല</string>
     <string name="custom_domain_unavailable">കസ്റ്റം ഡൊമെയ്‌നുകൾ ഇപ്പോൾ ലഭ്യമല്ല. ദയവായി പിന്നീട് വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="custom_domain_pro_feature">കസ്റ്റം ഡൊമെയ്‌നുകൾ Pro സവിശേഷതയാണ്</string>
-    <string name="live_preview_monetize_soon">വരുമാനം നേടുക (ഉടൻ വരുന്നു)</string>
     <string name="live_preview_change_hint">എന്താണ് മാറ്റാൻ ആഗ്രഹിക്കുന്നത്?</string>
     <string name="live_preview_change_hint_after_down">എന്താണ് മാറ്റേണ്ടത്?</string>
     <string name="live_preview_feedback_thanks">നിങ്ങളുടെ അഭിപ്രായത്തിന് നന്ദി!</string>

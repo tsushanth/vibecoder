@@ -353,7 +353,6 @@
     <string name="domain_invalid_own_address">Použijte vlastní doménu, ne adresu vibebuild.cc</string>
     <string name="custom_domain_unavailable">Vlastní domény teď nejsou dostupné. Zkuste to prosím později.</string>
     <string name="custom_domain_pro_feature">Vlastní domény jsou funkce Pro</string>
-    <string name="live_preview_monetize_soon">Monetizace (již brzy)</string>
     <string name="live_preview_change_hint">Co byste chtěli změnit?</string>
     <string name="live_preview_change_hint_after_down">Co by se mělo změnit?</string>
     <string name="live_preview_feedback_thanks">Děkujeme za zpětnou vazbu!</string>

@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">Използвайте свой домейн, а не адрес от vibebuild.cc</string>
     <string name="custom_domain_unavailable">Собствените домейни в момента не са налични. Моля, опитайте отново по-късно.</string>
     <string name="custom_domain_pro_feature">Собствените домейни са функция на Pro</string>
-    <string name="live_preview_monetize_soon">Монетизиране (скоро)</string>
     <string name="live_preview_change_hint">Какво искате да промените?</string>
     <string name="live_preview_change_hint_after_down">Какво трябва да се промени?</string>
     <string name="live_preview_feedback_thanks">Благодарим за отзива!</string>

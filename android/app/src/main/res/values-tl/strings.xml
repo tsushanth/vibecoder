@@ -400,7 +400,6 @@
     <string name="domain_invalid_own_address">Gamitin ang sarili mong domain, hindi ang vibebuild.cc address</string>
     <string name="custom_domain_unavailable">Hindi available ang mga custom domain ngayon. Pakisubukan ulit mamaya.</string>
     <string name="custom_domain_pro_feature">Ang mga custom domain ay feature ng Pro</string>
-    <string name="live_preview_monetize_soon">Monetize (Malapit Na)</string>
     <string name="live_preview_change_hint">Ano ang gusto mong baguhin?</string>
     <string name="live_preview_change_hint_after_down">Ano ang dapat baguhin?</string>
     <string name="live_preview_feedback_thanks">Salamat sa feedback mo!</string>

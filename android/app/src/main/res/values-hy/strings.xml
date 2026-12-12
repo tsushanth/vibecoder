@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">Օգտագործեք ձեր սեփական դոմենը, ոչ թե vibebuild.cc հասցե</string>
     <string name="custom_domain_unavailable">Անհատական դոմեններն այս պահին հասանելի չեն: Խնդրում ենք փորձել ավելի ուշ:</string>
     <string name="custom_domain_pro_feature">Անհատական դոմենները Pro հնարավորություն են</string>
-    <string name="live_preview_monetize_soon">Եկամտաբերում (շուտով)</string>
     <string name="live_preview_change_hint">Ի՞նչ կուզենայիք փոխել:</string>
     <string name="live_preview_change_hint_after_down">Ի՞նչը պետք է փոխել:</string>
     <string name="live_preview_feedback_thanks">Շնորհակալություն արձագանքի համար!</string>

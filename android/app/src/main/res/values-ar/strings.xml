@@ -402,7 +402,6 @@
     <string name="domain_invalid_own_address">استخدم نطاقك الخاص، وليس عنوان vibebuild.cc</string>
     <string name="custom_domain_unavailable">النطاقات المخصصة غير متاحة حاليًا. يرجى المحاولة لاحقًا.</string>
     <string name="custom_domain_pro_feature">النطاقات المخصصة ميزة في Pro</string>
-    <string name="live_preview_monetize_soon">تحقيق الدخل (قريبًا)</string>
     <string name="live_preview_change_hint">ماذا تريد أن تغيّر؟</string>
     <string name="live_preview_change_hint_after_down">ما الذي يجب تغييره؟</string>
     <string name="live_preview_feedback_thanks">شكرًا على ملاحظاتك!</string>

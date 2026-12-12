@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">ਆਪਣਾ ਡੋਮੇਨ ਵਰਤੋ, vibebuild.cc ਪਤਾ ਨਹੀਂ</string>
     <string name="custom_domain_unavailable">ਕਸਟਮ ਡੋਮੇਨ ਇਸ ਵੇਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹਨ। ਕਿਰਪਾ ਕਰਕੇ ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="custom_domain_pro_feature">ਕਸਟਮ ਡੋਮੇਨ Pro ਫੀਚਰ ਹਨ</string>
-    <string name="live_preview_monetize_soon">ਕਮਾਈ ਕਰੋ (ਜਲਦੀ ਆ ਰਿਹਾ ਹੈ)</string>
     <string name="live_preview_change_hint">ਤੁਸੀਂ ਕੀ ਬਦਲਣਾ ਚਾਹੋਗੇ?</string>
     <string name="live_preview_change_hint_after_down">ਕੀ ਬਦਲਣਾ ਚਾਹੀਦਾ ਹੈ?</string>
     <string name="live_preview_feedback_thanks">ਤੁਹਾਡੇ ਫੀਡਬੈਕ ਲਈ ਧੰਨਵਾਦ!</string>

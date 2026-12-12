@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">Өз доменіңізді қолданыңыз, vibebuild.cc мекенжайын емес</string>
     <string name="custom_domain_unavailable">Жеке домендер қазір қолжетімсіз. Кейінірек қайталап көріңіз.</string>
     <string name="custom_domain_pro_feature">Жеке домендер — Pro мүмкіндігі</string>
-    <string name="live_preview_monetize_soon">Монетизация (жақында)</string>
     <string name="live_preview_change_hint">Нені өзгерткіңіз келеді?</string>
     <string name="live_preview_change_hint_after_down">Нені өзгерту керек?</string>
     <string name="live_preview_feedback_thanks">Пікіріңіз үшін рахмет!</string>

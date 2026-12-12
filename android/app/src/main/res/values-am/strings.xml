@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">የራስዎን ዶሜይን ይጠቀሙ፣ የvibebuild.cc አድራሻ አይሁን</string>
     <string name="custom_domain_unavailable">ብጁ ዶሜይኖች አሁን አይገኙም። እባክዎ ቆይተው እንደገና ይሞክሩ።</string>
     <string name="custom_domain_pro_feature">ብጁ ዶሜይኖች የPro ባህሪ ናቸው</string>
-    <string name="live_preview_monetize_soon">ገቢ ፍጠር (በቅርቡ ይመጣል)</string>
     <string name="live_preview_change_hint">ምን መቀየር ይፈልጋሉ?</string>
     <string name="live_preview_change_hint_after_down">ምን መቀየር አለበት?</string>
     <string name="live_preview_feedback_thanks">ለአስተያየትዎ እናመሰግናለን!</string>

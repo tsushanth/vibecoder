@@ -353,7 +353,6 @@
     <string name="domain_invalid_own_address">Χρησιμοποιήστε τον δικό σας τομέα, όχι διεύθυνση vibebuild.cc</string>
     <string name="custom_domain_unavailable">Οι προσαρμοσμένοι τομείς δεν είναι διαθέσιμοι αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα.</string>
     <string name="custom_domain_pro_feature">Οι προσαρμοσμένοι τομείς είναι δυνατότητα Pro</string>
-    <string name="live_preview_monetize_soon">Χρηματοποίηση (σύντομα)</string>
     <string name="live_preview_change_hint">Τι θα θέλατε να αλλάξετε;</string>
     <string name="live_preview_change_hint_after_down">Τι πρέπει να αλλάξει;</string>
     <string name="live_preview_feedback_thanks">Ευχαριστούμε για τα σχόλιά σας!</string>

@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">Öz domeninizdən istifadə edin, vibebuild.cc ünvanından yox</string>
     <string name="custom_domain_unavailable">Fərdi domenlər hazırda əlçatan deyil. Daha sonra yenidən cəhd edin.</string>
     <string name="custom_domain_pro_feature">Fərdi domenlər Pro xüsusiyyətidir</string>
-    <string name="live_preview_monetize_soon">Gəlir əldə et (Tezliklə)</string>
     <string name="live_preview_change_hint">Nəyi dəyişmək istəyirsiniz?</string>
     <string name="live_preview_change_hint_after_down">Nə dəyişməlidir?</string>
     <string name="live_preview_feedback_thanks">Rəyiniz üçün təşəkkürlər!</string>
