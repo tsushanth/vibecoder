@@ -353,7 +353,6 @@
     <string name="domain_invalid_own_address">Käytä omaa verkkotunnustasi, ei vibebuild.cc-osoitetta</string>
     <string name="custom_domain_unavailable">Omat verkkotunnukset eivät ole nyt käytettävissä. Yritä myöhemmin uudelleen.</string>
     <string name="custom_domain_pro_feature">Omat verkkotunnukset ovat Pro-ominaisuus</string>
-    <string name="live_preview_monetize_soon">Tulonhankinta (tulossa pian)</string>
     <string name="live_preview_change_hint">Mitä haluaisit muuttaa?</string>
     <string name="live_preview_change_hint_after_down">Mitä pitäisi muuttaa?</string>
     <string name="live_preview_feedback_thanks">Kiitos palautteestasi!</string>

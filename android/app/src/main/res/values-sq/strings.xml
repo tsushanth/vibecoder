@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">Përdorni domenin tuaj, jo një adresë vibebuild.cc</string>
     <string name="custom_domain_unavailable">Domenet e personalizuara nuk janë të disponueshme tani. Ju lutemi provoni përsëri më vonë.</string>
     <string name="custom_domain_pro_feature">Domenet e personalizuara janë një veçori Pro</string>
-    <string name="live_preview_monetize_soon">Monetizo (Së shpejti)</string>
     <string name="live_preview_change_hint">Çfarë dëshironi të ndryshoni?</string>
     <string name="live_preview_change_hint_after_down">Çfarë duhet ndryshuar?</string>
     <string name="live_preview_feedback_thanks">Faleminderit për komentin!</string>

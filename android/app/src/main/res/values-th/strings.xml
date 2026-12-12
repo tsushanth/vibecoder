@@ -400,7 +400,6 @@
     <string name="domain_invalid_own_address">ใช้โดเมนของคุณเอง ไม่ใช่ที่อยู่ vibebuild.cc</string>
     <string name="custom_domain_unavailable">โดเมนของคุณเองยังใช้งานไม่ได้ในขณะนี้ โปรดลองอีกครั้งภายหลัง</string>
     <string name="custom_domain_pro_feature">โดเมนของคุณเองเป็นฟีเจอร์ของ Pro</string>
-    <string name="live_preview_monetize_soon">สร้างรายได้ (เร็วๆ นี้)</string>
     <string name="live_preview_change_hint">คุณอยากเปลี่ยนอะไร?</string>
     <string name="live_preview_change_hint_after_down">ควรเปลี่ยนอะไร?</string>
     <string name="live_preview_feedback_thanks">ขอบคุณสำหรับความคิดเห็น!</string>

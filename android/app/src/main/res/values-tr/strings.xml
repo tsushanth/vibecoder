@@ -400,7 +400,6 @@
     <string name="domain_invalid_own_address">vibebuild.cc adresi değil, kendi alan adınızı kullanın</string>
     <string name="custom_domain_unavailable">Özel alan adları şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.</string>
     <string name="custom_domain_pro_feature">Özel alan adları bir Pro özelliğidir</string>
-    <string name="live_preview_monetize_soon">Gelir elde et (Yakında)</string>
     <string name="live_preview_change_hint">Neyi değiştirmek istersiniz?</string>
     <string name="live_preview_change_hint_after_down">Ne değişmeli?</string>
     <string name="live_preview_feedback_thanks">Geri bildiriminiz için teşekkürler!</string>

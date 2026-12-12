@@ -353,7 +353,6 @@
     <string name="domain_invalid_own_address">Använd din egen domän, inte en vibebuild.cc-adress</string>
     <string name="custom_domain_unavailable">Egna domäner är inte tillgängliga just nu. Försök igen senare.</string>
     <string name="custom_domain_pro_feature">Egna domäner är en Pro-funktion</string>
-    <string name="live_preview_monetize_soon">Tjäna pengar (kommer snart)</string>
     <string name="live_preview_change_hint">Vad vill du ändra?</string>
     <string name="live_preview_change_hint_after_down">Vad borde ändras?</string>
     <string name="live_preview_feedback_thanks">Tack för din feedback!</string>

@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">اپنا ڈومین استعمال کریں، vibebuild.cc کا پتا نہیں</string>
     <string name="custom_domain_unavailable">حسب ضرورت ڈومینز اس وقت دستیاب نہیں ہیں۔ براہ کرم بعد میں دوبارہ کوشش کریں۔</string>
     <string name="custom_domain_pro_feature">حسب ضرورت ڈومینز Pro فیچر ہیں</string>
-    <string name="live_preview_monetize_soon">کمائی (جلد آ رہا ہے)</string>
     <string name="live_preview_change_hint">آپ کیا تبدیل کرنا چاہیں گے؟</string>
     <string name="live_preview_change_hint_after_down">کیا تبدیل ہونا چاہیے؟</string>
     <string name="live_preview_feedback_thanks">آپ کے فیڈ بیک کا شکریہ!</string>

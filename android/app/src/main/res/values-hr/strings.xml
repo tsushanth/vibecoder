@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">Upotrijebite vlastitu domenu, a ne vibebuild.cc adresu</string>
     <string name="custom_domain_unavailable">Vlastite domene trenutačno nisu dostupne. Pokušajte ponovno kasnije.</string>
     <string name="custom_domain_pro_feature">Vlastite domene Pro su značajka</string>
-    <string name="live_preview_monetize_soon">Zarada (uskoro)</string>
     <string name="live_preview_change_hint">Što želite promijeniti?</string>
     <string name="live_preview_change_hint_after_down">Što treba promijeniti?</string>
     <string name="live_preview_feedback_thanks">Hvala na povratnim informacijama!</string>

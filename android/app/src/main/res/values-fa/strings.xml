@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">از دامنه خودتان استفاده کنید، نه نشانی vibebuild.cc</string>
     <string name="custom_domain_unavailable">دامنه‌های سفارشی در حال حاضر در دسترس نیستند. لطفاً بعداً دوباره امتحان کنید.</string>
     <string name="custom_domain_pro_feature">دامنه‌های سفارشی یک قابلیت Pro هستند</string>
-    <string name="live_preview_monetize_soon">کسب درآمد (به‌زودی)</string>
     <string name="live_preview_change_hint">چه چیزی را می‌خواهید تغییر دهید؟</string>
     <string name="live_preview_change_hint_after_down">چه چیزی باید تغییر کند؟</string>
     <string name="live_preview_feedback_thanks">از بازخورد شما سپاسگزاریم!</string>

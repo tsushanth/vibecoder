@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">உங்கள் சொந்த டொமைனைப் பயன்படுத்தவும், vibebuild.cc முகவரியை அல்ல</string>
     <string name="custom_domain_unavailable">தனிப்பயன் டொமைன்கள் இப்போது கிடைக்கவில்லை. பிறகு மீண்டும் முயலவும்.</string>
     <string name="custom_domain_pro_feature">தனிப்பயன் டொமைன்கள் Pro அம்சமாகும்</string>
-    <string name="live_preview_monetize_soon">வருமானம் ஈட்டு (விரைவில்)</string>
     <string name="live_preview_change_hint">என்ன மாற்ற விரும்புகிறீர்கள்?</string>
     <string name="live_preview_change_hint_after_down">எதை மாற்ற வேண்டும்?</string>
     <string name="live_preview_feedback_thanks">உங்கள் கருத்துக்கு நன்றி!</string>

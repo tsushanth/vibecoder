@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.ThumbUp
-import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.*
@@ -226,22 +225,6 @@ fun LivePreviewScreen(
                     Icon(Icons.Default.Share, contentDescription = null, tint = VibePurple, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.publish_sheet_share), color = VibePurple, fontWeight = FontWeight.SemiBold)
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Monetize CTA (coming soon)
-                OutlinedButton(
-                    onClick = { /* Monetization coming soon */ },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, VibeGreen.copy(alpha = 0.5f)),
-                    contentPadding = PaddingValues(vertical = 14.dp),
-                    enabled = false
-                ) {
-                    Icon(Icons.Default.TrendingUp, contentDescription = null, tint = VibeGreen.copy(alpha = 0.5f), modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.live_preview_monetize_soon), color = VibeGreen.copy(alpha = 0.5f), fontWeight = FontWeight.SemiBold)
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))

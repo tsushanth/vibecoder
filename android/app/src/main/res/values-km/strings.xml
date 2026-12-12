@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">សូមប្រើដែនផ្ទាល់ខ្លួនរបស់អ្នក មិនមែនអាសយដ្ឋាន vibebuild.cc ទេ</string>
     <string name="custom_domain_unavailable">ដែនផ្ទាល់ខ្លួនមិនអាចប្រើបានទេនៅពេលនេះ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។</string>
     <string name="custom_domain_pro_feature">ដែនផ្ទាល់ខ្លួនគឺជាមុខងារ Pro</string>
-    <string name="live_preview_monetize_soon">រកប្រាក់ (ឆាប់ៗនេះ)</string>
     <string name="live_preview_change_hint">តើអ្នកចង់ផ្លាស់ប្តូរអ្វី?</string>
     <string name="live_preview_change_hint_after_down">តើគួរផ្លាស់ប្តូរអ្វី?</string>
     <string name="live_preview_feedback_thanks">អរគុណសម្រាប់មតិកែលម្អរបស់អ្នក!</string>

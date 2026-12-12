@@ -400,7 +400,6 @@
     <string name="domain_invalid_own_address">vibebuild.cc 주소가 아닌 나만의 도메인을 사용하세요</string>
     <string name="custom_domain_unavailable">지금은 사용자 지정 도메인을 사용할 수 없어요. 나중에 다시 시도해 주세요.</string>
     <string name="custom_domain_pro_feature">사용자 지정 도메인은 Pro 기능이에요</string>
-    <string name="live_preview_monetize_soon">수익화 (곧 출시)</string>
     <string name="live_preview_change_hint">무엇을 바꾸고 싶으세요?</string>
     <string name="live_preview_change_hint_after_down">무엇을 바꿔야 할까요?</string>
     <string name="live_preview_feedback_thanks">의견 감사합니다!</string>

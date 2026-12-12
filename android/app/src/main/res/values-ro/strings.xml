@@ -353,7 +353,6 @@
     <string name="domain_invalid_own_address">Folosește propriul domeniu, nu o adresă vibebuild.cc</string>
     <string name="custom_domain_unavailable">Domeniile personalizate nu sunt disponibile momentan. Încearcă din nou mai târziu.</string>
     <string name="custom_domain_pro_feature">Domeniile personalizate sunt o funcție Pro</string>
-    <string name="live_preview_monetize_soon">Monetizare (în curând)</string>
     <string name="live_preview_change_hint">Ce ai vrea să schimbi?</string>
     <string name="live_preview_change_hint_after_down">Ce ar trebui schimbat?</string>
     <string name="live_preview_feedback_thanks">Mulțumim pentru feedback!</string>

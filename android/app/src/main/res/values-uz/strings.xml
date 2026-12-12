@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">O\'z domeningizdan foydalaning, vibebuild.cc manzilidan emas</string>
     <string name="custom_domain_unavailable">Maxsus domenlar hozir mavjud emas. Keyinroq qayta urinib ko\'ring.</string>
     <string name="custom_domain_pro_feature">Maxsus domenlar — Pro imkoniyati</string>
-    <string name="live_preview_monetize_soon">Daromad olish (Tez orada)</string>
     <string name="live_preview_change_hint">Nimani o\'zgartirmoqchisiz?</string>
     <string name="live_preview_change_hint_after_down">Nimani o\'zgartirish kerak?</string>
     <string name="live_preview_feedback_thanks">Fikringiz uchun rahmat!</string>

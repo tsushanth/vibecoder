@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">Izmantojiet savu domēnu, nevis vibebuild.cc adresi</string>
     <string name="custom_domain_unavailable">Pielāgoti domēni pašlaik nav pieejami. Lūdzu, mēģiniet vēlāk.</string>
     <string name="custom_domain_pro_feature">Pielāgoti domēni ir Pro funkcija</string>
-    <string name="live_preview_monetize_soon">Monetizēt (drīzumā)</string>
     <string name="live_preview_change_hint">Ko vēlaties mainīt?</string>
     <string name="live_preview_change_hint_after_down">Ko vajadzētu mainīt?</string>
     <string name="live_preview_feedback_thanks">Paldies par atsauksmi!</string>
