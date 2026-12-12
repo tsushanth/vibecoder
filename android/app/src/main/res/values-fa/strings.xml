@@ -594,4 +594,40 @@
     <string name="nsug_action_stop_all">توقف همه</string>
     <string name="nsug_stopped_app">برای این برنامه متوقف شد.</string>
     <string name="nsug_stopped_all">برای همه برنامه‌های شما متوقف شد.</string>
+
+    <string name="lc_consent_title">به ما در رفع مشکلات کمک می‌کنید؟</string>
+    <string name="lc_consent_body">به VibeBuild اجازه دهید روزی یک بار اطلاعات استفاده ناشناس را به سرور خودمان ارسال کند: یک شناسه (ID) تصادفی برنامه، نسخه برنامه، مدل گوشی، نسخه اندروید، کشور، زبان و آخرین صفحه یا نوع خطا. اگر به پرسشی که پس از بروز مشکل می‌پرسیم پاسخ دهید، پاسخ شما و هر یادداشتی که بنویسید را ارسال می‌کنیم. از این اطلاعات برای پیدا کردن و رفع مشکلات استفاده می‌کنیم. ما هرگز ایده‌های برنامه، دستورها (پرامپت‌ها) یا برنامه‌هایی که می‌سازید را ارسال نمی‌کنیم و شناسه تصادفی به حساب شما مرتبط نیست. هر زمان می‌توانید این گزینه را در بخش حساب کاربری خاموش کنید.</string>
+    <string name="lc_consent_allow">اجازه دادن</string>
+    <string name="lc_settings_title">اطلاعات استفاده ناشناس</string>
+    <string name="lc_settings_subtitle">ارسال یک گزارش ناشناس روزانه به VibeBuild و پاسخ به پرسش‌های کوتاه پس از بروز مشکل</string>
+    <string name="lc_prompt_send">ارسال</string>
+    <string name="lc_prompt_not_now">حالا نه</string>
+    <string name="lc_prompt_never">دیگر نپرس</string>
+    <string name="lc_prompt_note_hint">چیز دیگری هست؟ (اختیاری، بدون اطلاعات شخصی)</string>
+    <string name="lc_q_build_failed">ساخت برنامه شما انجام نشد. چه اتفاقی افتاد؟</string>
+    <string name="lc_q_build_slow">ساخت برنامه شما خیلی طول کشید. چه اتفاقی افتاد؟</string>
+    <string name="lc_q_preview_failed">پیش‌نمایش بارگذاری نشد. چه اتفاقی افتاد؟</string>
+    <string name="lc_q_publish_failed">انتشار انجام نشد. چه اتفاقی افتاد؟</string>
+    <string name="lc_q_return">خوش آمدید. چه چیزی شما را دور نگه داشت؟</string>
+    <string name="lc_o_broke">خطا نشان داد یا متوقف شد</string>
+    <string name="lc_o_slow">خیلی کند بود</string>
+    <string name="lc_o_wrong">نتیجه آن چیزی نبود که خواستم</string>
+    <string name="lc_o_other">مورد دیگر</string>
+    <string name="lc_r_not_working">خوب کار نمی‌کرد</string>
+    <string name="lc_r_forgot">فراموشش کردم</string>
+    <string name="lc_r_other_tool">از ابزار دیگری استفاده کردم</string>
+    <string name="lc_r_busy">فقط سرم شلوغ بود</string>
+    <string name="lc_notice_body">VibeBuild روزی یک بار اطلاعات استفاده ناشناس را به سرور خودمان ارسال می‌کند: یک شناسه (ID) تصادفی برنامه، نسخه برنامه، مدل گوشی، نسخه اندروید، کشور، زبان و آخرین صفحه یا نوع خطا. اگر به پرسشی که پس از بروز مشکل می‌پرسیم پاسخ دهید، پاسخ شما و هر یادداشتی که بنویسید را ارسال می‌کنیم. از این اطلاعات برای پیدا کردن و رفع مشکلات استفاده می‌کنیم. ما هرگز ایده‌های برنامه، دستورها (پرامپت‌ها) یا برنامه‌هایی که می‌سازید را ارسال نمی‌کنیم و شناسه تصادفی به حساب شما مرتبط نیست. هر زمان می‌توانید این گزینه را در بخش حساب کاربری خاموش کنید.</string>
+    <string name="lc_notice_ok">متوجه شدم</string>
+    <string name="lc_notice_turn_off">خاموش کردن</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">حذف داده‌های استفاده من</string>
+    <string name="lifecycle_delete_subtitle">سابقهٔ ناشناس استفاده را که برای این نصب نگه می‌داریم حذف می‌کند و اشتراک‌گذاری استفاده را خاموش می‌کند.</string>
+    <string name="lifecycle_delete_id">شناسهٔ نصب: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">داده‌های استفاده حذف شود؟</string>
+    <string name="lifecycle_delete_confirm_body">این کار سابقهٔ استفاده و هر پاسخی را که برای شناسهٔ نصب %1$s روی سرور ما نگه می‌داریم حذف می‌کند و اشتراک‌گذاری استفاده را در این گوشی خاموش می‌کند. این کار قابل بازگشت نیست.</string>
+    <string name="lifecycle_delete_confirm_ok">حذف</string>
+    <string name="lifecycle_delete_cancel">لغو</string>
+    <string name="lifecycle_delete_done">داده‌های استفادهٔ شما حذف شد. اشتراک‌گذاری استفاده خاموش است.</string>
+    <string name="lifecycle_delete_failed">اکنون حذف ممکن نبود. چیزی تغییر نکرد. لطفاً بعداً دوباره امتحان کنید.</string>
 </resources>

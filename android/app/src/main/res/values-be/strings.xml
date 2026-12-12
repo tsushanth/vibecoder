@@ -594,4 +594,40 @@
     <string name="nsug_action_stop_all">Спыніць усе</string>
     <string name="nsug_stopped_app">Спынена для гэтай праграмы.</string>
     <string name="nsug_stopped_all">Спынена для ўсіх вашых праграм.</string>
+
+    <string name="lc_consent_title">Дапамажыце нам выпраўляць праблемы?</string>
+    <string name="lc_consent_body">Дазвольце VibeBuild адзін раз на дзень адпраўляць на наш уласны сервер ананімныя звесткі пра выкарыстанне: выпадковы ідэнтыфікатар (ID) праграмы, версію праграмы, мадэль тэлефона, версію Android, краіну, мову і апошні экран або тып памылкі. Калі вы адкажаце на пытанне, якое мы задаём пасля праблемы, мы адправім ваш адказ і любую нататку, якую вы ўвядзеце. Мы выкарыстоўваем гэта, каб знаходзіць і выпраўляць праблемы. Мы ніколі не адпраўляем вашы ідэі праграм, запыты або праграмы, якія вы ствараеце, а выпадковы ID не звязаны з вашым уліковым запісам. Вы можаце выключыць гэта ў раздзеле «Уліковы запіс» у любы час.</string>
+    <string name="lc_consent_allow">Дазволіць</string>
+    <string name="lc_settings_title">Ананімныя звесткі пра выкарыстанне</string>
+    <string name="lc_settings_subtitle">Адпраўляць VibeBuild штодзённы ананімны запіс і адказваць на кароткія пытанні пасля праблем</string>
+    <string name="lc_prompt_send">Адправіць</string>
+    <string name="lc_prompt_not_now">Не зараз</string>
+    <string name="lc_prompt_never">Больш не пытацца</string>
+    <string name="lc_prompt_note_hint">Што-небудзь яшчэ? (неабавязкова, без асабістых даных)</string>
+    <string name="lc_q_build_failed">Ваша зборка не спрацавала. Што адбылося?</string>
+    <string name="lc_q_build_slow">Ваша зборка заняла вельмі шмат часу. Што адбылося?</string>
+    <string name="lc_q_preview_failed">Папярэдні прагляд не загрузіўся. Што адбылося?</string>
+    <string name="lc_q_publish_failed">Публікацыя не спрацавала. Што адбылося?</string>
+    <string name="lc_q_return">З вяртаннем. Што вам перашкаджала?</string>
+    <string name="lc_o_broke">Паказалася памылка або ўсё спынілася</string>
+    <string name="lc_o_slow">Было занадта марудна</string>
+    <string name="lc_o_wrong">Вынік не адпавядаў майму запыту</string>
+    <string name="lc_o_other">Нешта іншае</string>
+    <string name="lc_r_not_working">Працавала дрэнна</string>
+    <string name="lc_r_forgot">Я забыўся(-лася) пра гэта</string>
+    <string name="lc_r_other_tool">Я карыстаўся(-лася) іншым інструментам</string>
+    <string name="lc_r_busy">Проста не было часу</string>
+    <string name="lc_notice_body">VibeBuild адзін раз на дзень адпраўляе на наш уласны сервер ананімныя звесткі пра выкарыстанне: выпадковы ідэнтыфікатар (ID) праграмы, версію праграмы, мадэль тэлефона, версію Android, краіну, мову і апошні экран або тып памылкі. Калі вы адкажаце на пытанне, якое мы задаём пасля праблемы, мы адправім ваш адказ і любую нататку, якую вы ўвядзеце. Мы выкарыстоўваем гэта, каб знаходзіць і выпраўляць праблемы. Мы ніколі не адпраўляем вашы ідэі праграм, запыты або праграмы, якія вы ствараеце, а выпадковы ID не звязаны з вашым уліковым запісам. Вы можаце выключыць гэта ў раздзеле «Уліковы запіс» у любы час.</string>
+    <string name="lc_notice_ok">Зразумела</string>
+    <string name="lc_notice_turn_off">Выключыць</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Выдаліць мае даныя пра выкарыстанне</string>
+    <string name="lifecycle_delete_subtitle">Выдаляе ананімны запіс выкарыстання, які мы захоўваем для гэтай устаноўкі, і выключае абмен данымі пра выкарыстанне.</string>
+    <string name="lifecycle_delete_id">ID устаноўкі: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Выдаліць даныя пра выкарыстанне?</string>
+    <string name="lifecycle_delete_confirm_body">Гэта выдаліць з нашага сервера запіс выкарыстання і ўсе адказы, якія мы захоўваем для ID устаноўкі %1$s, і выключыць абмен данымі пра выкарыстанне на гэтым тэлефоне. Гэта нельга адмяніць.</string>
+    <string name="lifecycle_delete_confirm_ok">Выдаліць</string>
+    <string name="lifecycle_delete_cancel">Скасаваць</string>
+    <string name="lifecycle_delete_done">Вашы даныя пра выкарыстанне выдалены. Абмен данымі выключаны.</string>
+    <string name="lifecycle_delete_failed">Зараз выдаліць не атрымалася. Нічога не змянілася. Паспрабуйце пазней.</string>
 </resources>

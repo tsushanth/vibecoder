@@ -653,4 +653,40 @@
     <string name="nsug_action_stop_all">Alles stoppen</string>
     <string name="nsug_stopped_app">Gestopt voor deze app.</string>
     <string name="nsug_stopped_all">Gestopt voor al je apps.</string>
+
+    <string name="lc_consent_title">Help je ons problemen op te lossen?</string>
+    <string name="lc_consent_body">Sta toe dat VibeBuild eenmaal per dag anonieme gebruiksgegevens naar onze eigen server stuurt: een willekeurig app-ID, de appversie, het telefoonmodel, de Android-versie, het land, de taal en het laatste scherm of de laatste foutsoort. Als je een vraag beantwoordt die we na een probleem stellen, sturen we je antwoord en een eventuele opmerking die je typt. We gebruiken dit om problemen te vinden en op te lossen. We sturen nooit je app-ideeën, prompts of de apps die je bouwt, en het willekeurige ID is niet gekoppeld aan je account. Je kunt dit op elk moment uitschakelen onder Account.</string>
+    <string name="lc_consent_allow">Toestaan</string>
+    <string name="lc_settings_title">Anonieme gebruiksgegevens</string>
+    <string name="lc_settings_subtitle">Stuur VibeBuild dagelijks een anonieme registratie en beantwoord korte vragen na problemen</string>
+    <string name="lc_prompt_send">Verzenden</string>
+    <string name="lc_prompt_not_now">Niet nu</string>
+    <string name="lc_prompt_never">Niet meer vragen</string>
+    <string name="lc_prompt_note_hint">Nog iets? (optioneel, geen persoonlijke gegevens)</string>
+    <string name="lc_q_build_failed">Je build werkte niet. Wat is er gebeurd?</string>
+    <string name="lc_q_build_slow">Je build duurde erg lang. Wat is er gebeurd?</string>
+    <string name="lc_q_preview_failed">De voorvertoning is niet geladen. Wat is er gebeurd?</string>
+    <string name="lc_q_publish_failed">Publiceren is niet gelukt. Wat is er gebeurd?</string>
+    <string name="lc_q_return">Welkom terug. Wat hield je weg?</string>
+    <string name="lc_o_broke">Er verscheen een fout of het stopte</string>
+    <string name="lc_o_slow">Het was te traag</string>
+    <string name="lc_o_wrong">Het resultaat was niet wat ik had gevraagd</string>
+    <string name="lc_o_other">Iets anders</string>
+    <string name="lc_r_not_working">Het werkte niet goed</string>
+    <string name="lc_r_forgot">Ik was het vergeten</string>
+    <string name="lc_r_other_tool">Ik gebruikte een andere tool</string>
+    <string name="lc_r_busy">Gewoon druk</string>
+    <string name="lc_notice_body">VibeBuild stuurt eenmaal per dag anonieme gebruiksgegevens naar onze eigen server: een willekeurig app-ID, de appversie, het telefoonmodel, de Android-versie, het land, de taal en het laatste scherm of de laatste foutsoort. Als je een vraag beantwoordt die we na een probleem stellen, sturen we je antwoord en een eventuele opmerking die je typt. We gebruiken dit om problemen te vinden en op te lossen. We sturen nooit je app-ideeën, prompts of de apps die je bouwt, en het willekeurige ID is niet gekoppeld aan je account. Je kunt dit op elk moment uitschakelen onder Account.</string>
+    <string name="lc_notice_ok">Begrepen</string>
+    <string name="lc_notice_turn_off">Uitschakelen</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Mijn gebruiksgegevens verwijderen</string>
+    <string name="lifecycle_delete_subtitle">Verwijdert het anonieme gebruiksrecord dat we voor deze installatie bewaren en schakelt het delen van gebruik uit.</string>
+    <string name="lifecycle_delete_id">Installatie-ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Gebruiksgegevens verwijderen?</string>
+    <string name="lifecycle_delete_confirm_body">Hiermee worden het gebruiksrecord en eventuele antwoorden die we voor installatie-ID %1$s op onze server bewaren verwijderd en wordt het delen van gebruik op deze telefoon uitgeschakeld. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="lifecycle_delete_confirm_ok">Verwijderen</string>
+    <string name="lifecycle_delete_cancel">Annuleren</string>
+    <string name="lifecycle_delete_done">Je gebruiksgegevens zijn verwijderd. Het delen van gebruik staat uit.</string>
+    <string name="lifecycle_delete_failed">Verwijderen lukt nu niet. Er is niets gewijzigd. Probeer het later opnieuw.</string>
 </resources>

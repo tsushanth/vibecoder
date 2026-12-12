@@ -655,4 +655,40 @@
     <string name="nsug_action_stop_all">إيقاف الكل</string>
     <string name="nsug_stopped_app">تم الإيقاف لهذا التطبيق.</string>
     <string name="nsug_stopped_all">تم الإيقاف لجميع تطبيقاتك.</string>
+
+    <string name="lc_consent_title">هل تساعدنا في إصلاح المشكلات؟</string>
+    <string name="lc_consent_body">اسمح لـ VibeBuild بإرسال معلومات استخدام مجهولة إلى خادمنا مرة واحدة يوميًا: معرّف عشوائي للتطبيق (ID)، وإصدار التطبيق، وطراز الهاتف، وإصدار Android، والبلد، واللغة، وآخر شاشة أو نوع الخطأ. إذا أجبت عن سؤال نطرحه بعد حدوث مشكلة، فسنرسل إجابتك وأي ملاحظة تكتبها. نستخدم ذلك لاكتشاف المشكلات وإصلاحها. لا نرسل أبدًا أفكار تطبيقاتك أو أوامرك أو التطبيقات التي تنشئها، والمعرّف العشوائي غير مرتبط بحسابك. يمكنك إيقاف ذلك في الحساب في أي وقت.</string>
+    <string name="lc_consent_allow">السماح</string>
+    <string name="lc_settings_title">معلومات الاستخدام المجهولة</string>
+    <string name="lc_settings_subtitle">إرسال سجل يومي مجهول إلى VibeBuild والإجابة عن أسئلة قصيرة بعد حدوث مشكلات</string>
+    <string name="lc_prompt_send">إرسال</string>
+    <string name="lc_prompt_not_now">ليس الآن</string>
+    <string name="lc_prompt_never">لا تسأل مرة أخرى</string>
+    <string name="lc_prompt_note_hint">هل من شيء آخر؟ (اختياري، دون تفاصيل شخصية)</string>
+    <string name="lc_q_build_failed">لم ينجح البناء. ماذا حدث؟</string>
+    <string name="lc_q_build_slow">استغرق البناء وقتًا طويلًا جدًا. ماذا حدث؟</string>
+    <string name="lc_q_preview_failed">تعذّر تحميل المعاينة. ماذا حدث؟</string>
+    <string name="lc_q_publish_failed">لم ينجح النشر. ماذا حدث؟</string>
+    <string name="lc_q_return">مرحبًا بعودتك. ما الذي أبعدك؟</string>
+    <string name="lc_o_broke">ظهر خطأ أو توقف</string>
+    <string name="lc_o_slow">كان بطيئًا جدًا</string>
+    <string name="lc_o_wrong">لم تكن النتيجة ما طلبته</string>
+    <string name="lc_o_other">شيء آخر</string>
+    <string name="lc_r_not_working">لم يكن يعمل جيدًا</string>
+    <string name="lc_r_forgot">نسيته</string>
+    <string name="lc_r_other_tool">استخدمت أداة أخرى</string>
+    <string name="lc_r_busy">كنت مشغولًا فقط</string>
+    <string name="lc_notice_body">يرسل VibeBuild معلومات استخدام مجهولة إلى خادمنا مرة واحدة يوميًا: معرّف عشوائي للتطبيق (ID)، وإصدار التطبيق، وطراز الهاتف، وإصدار Android، والبلد، واللغة، وآخر شاشة أو نوع الخطأ. إذا أجبت عن سؤال نطرحه بعد حدوث مشكلة، فسنرسل إجابتك وأي ملاحظة تكتبها. نستخدم ذلك لاكتشاف المشكلات وإصلاحها. لا نرسل أبدًا أفكار تطبيقاتك أو أوامرك أو التطبيقات التي تنشئها، والمعرّف العشوائي غير مرتبط بحسابك. يمكنك إيقاف ذلك في الحساب في أي وقت.</string>
+    <string name="lc_notice_ok">حسنًا، فهمت</string>
+    <string name="lc_notice_turn_off">إيقاف</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">حذف بيانات استخدامي</string>
+    <string name="lifecycle_delete_subtitle">يزيل سجل الاستخدام المجهول الذي نحتفظ به لهذا التثبيت ويوقف مشاركة الاستخدام.</string>
+    <string name="lifecycle_delete_id">معرّف التثبيت: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">حذف بيانات الاستخدام؟</string>
+    <string name="lifecycle_delete_confirm_body">سيؤدي هذا إلى حذف سجل الاستخدام وأي إجابات نحتفظ بها لمعرّف التثبيت %1$s من خادمنا وإيقاف مشاركة الاستخدام على هذا الهاتف. لا يمكن التراجع عن ذلك.</string>
+    <string name="lifecycle_delete_confirm_ok">حذف</string>
+    <string name="lifecycle_delete_cancel">إلغاء</string>
+    <string name="lifecycle_delete_done">تم حذف بيانات استخدامك. مشاركة الاستخدام متوقفة.</string>
+    <string name="lifecycle_delete_failed">تعذر الحذف الآن. لم يتغير شيء. يُرجى المحاولة لاحقًا.</string>
 </resources>

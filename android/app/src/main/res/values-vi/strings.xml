@@ -653,4 +653,40 @@
     <string name="nsug_action_stop_all">Dừng tất cả</string>
     <string name="nsug_stopped_app">Đã dừng cho ứng dụng này.</string>
     <string name="nsug_stopped_all">Đã dừng cho tất cả ứng dụng của bạn.</string>
+
+    <string name="lc_consent_title">Giúp chúng tôi khắc phục sự cố?</string>
+    <string name="lc_consent_body">Cho phép VibeBuild gửi thông tin sử dụng ẩn danh đến máy chủ riêng của chúng tôi mỗi ngày một lần: ID ứng dụng ngẫu nhiên, phiên bản ứng dụng, kiểu điện thoại, phiên bản Android, quốc gia, ngôn ngữ và màn hình cuối cùng hoặc loại lỗi. Nếu bạn trả lời câu hỏi chúng tôi đặt ra sau một sự cố, chúng tôi sẽ gửi câu trả lời và mọi ghi chú bạn nhập. Chúng tôi dùng thông tin này để tìm và khắc phục sự cố. Chúng tôi không bao giờ gửi ý tưởng ứng dụng, câu lệnh hay các ứng dụng bạn tạo, và ID ngẫu nhiên không liên kết với tài khoản của bạn. Bạn có thể tắt tính năng này trong Tài khoản bất cứ lúc nào.</string>
+    <string name="lc_consent_allow">Cho phép</string>
+    <string name="lc_settings_title">Thông tin sử dụng ẩn danh</string>
+    <string name="lc_settings_subtitle">Gửi cho VibeBuild bản ghi ẩn danh hằng ngày và trả lời các câu hỏi ngắn sau sự cố</string>
+    <string name="lc_prompt_send">Gửi</string>
+    <string name="lc_prompt_not_now">Để sau</string>
+    <string name="lc_prompt_never">Đừng hỏi lại</string>
+    <string name="lc_prompt_note_hint">Còn gì nữa không? (không bắt buộc, không ghi thông tin cá nhân)</string>
+    <string name="lc_q_build_failed">Bản dựng của bạn không hoạt động. Đã xảy ra chuyện gì?</string>
+    <string name="lc_q_build_slow">Bản dựng của bạn mất rất nhiều thời gian. Đã xảy ra chuyện gì?</string>
+    <string name="lc_q_preview_failed">Bản xem trước không tải được. Đã xảy ra chuyện gì?</string>
+    <string name="lc_q_publish_failed">Việc xuất bản không thành công. Đã xảy ra chuyện gì?</string>
+    <string name="lc_q_return">Chào mừng bạn trở lại. Điều gì đã khiến bạn vắng mặt?</string>
+    <string name="lc_o_broke">Hiện lỗi hoặc bị dừng</string>
+    <string name="lc_o_slow">Quá chậm</string>
+    <string name="lc_o_wrong">Kết quả không đúng như tôi yêu cầu</string>
+    <string name="lc_o_other">Lý do khác</string>
+    <string name="lc_r_not_working">Hoạt động không tốt</string>
+    <string name="lc_r_forgot">Tôi đã quên mất</string>
+    <string name="lc_r_other_tool">Tôi dùng công cụ khác</string>
+    <string name="lc_r_busy">Chỉ là bận</string>
+    <string name="lc_notice_body">VibeBuild gửi thông tin sử dụng ẩn danh đến máy chủ riêng của chúng tôi mỗi ngày một lần: ID ứng dụng ngẫu nhiên, phiên bản ứng dụng, kiểu điện thoại, phiên bản Android, quốc gia, ngôn ngữ và màn hình cuối cùng hoặc loại lỗi. Nếu bạn trả lời câu hỏi chúng tôi đặt ra sau một sự cố, chúng tôi sẽ gửi câu trả lời và mọi ghi chú bạn nhập. Chúng tôi dùng thông tin này để tìm và khắc phục sự cố. Chúng tôi không bao giờ gửi ý tưởng ứng dụng, câu lệnh hay các ứng dụng bạn tạo, và ID ngẫu nhiên không liên kết với tài khoản của bạn. Bạn có thể tắt tính năng này trong Tài khoản bất cứ lúc nào.</string>
+    <string name="lc_notice_ok">Đã hiểu</string>
+    <string name="lc_notice_turn_off">Tắt</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Xóa dữ liệu sử dụng của tôi</string>
+    <string name="lifecycle_delete_subtitle">Xóa bản ghi sử dụng ẩn danh mà chúng tôi lưu cho lần cài đặt này và tắt chia sẻ dữ liệu sử dụng.</string>
+    <string name="lifecycle_delete_id">ID cài đặt: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Xóa dữ liệu sử dụng?</string>
+    <string name="lifecycle_delete_confirm_body">Thao tác này xóa khỏi máy chủ của chúng tôi bản ghi sử dụng và mọi câu trả lời được lưu cho ID cài đặt %1$s, đồng thời tắt chia sẻ dữ liệu sử dụng trên điện thoại này. Không thể hoàn tác.</string>
+    <string name="lifecycle_delete_confirm_ok">Xóa</string>
+    <string name="lifecycle_delete_cancel">Hủy</string>
+    <string name="lifecycle_delete_done">Dữ liệu sử dụng của bạn đã được xóa. Chia sẻ dữ liệu sử dụng đang tắt.</string>
+    <string name="lifecycle_delete_failed">Hiện không thể xóa. Không có gì thay đổi. Vui lòng thử lại sau.</string>
 </resources>

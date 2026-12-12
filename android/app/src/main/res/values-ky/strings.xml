@@ -594,4 +594,40 @@
     <string name="nsug_action_stop_all">Баарын токтотуу</string>
     <string name="nsug_stopped_app">Бул колдонмо үчүн токтотулду.</string>
     <string name="nsug_stopped_all">Бардык колдонмолоруңуз үчүн токтотулду.</string>
+
+    <string name="lc_consent_title">Көйгөйлөрдү оңдоого жардам бересизби?</string>
+    <string name="lc_consent_body">VibeBuild колдонмосуна күнүнө бир жолу өзүбүздүн серверге аноним колдонуу маалыматын жөнөтүүгө уруксат бериңиз: кокус колдонмо ID, колдонмонун версиясы, телефондун модели, Android версиясы, өлкө, тил жана акыркы экран же ката түрү. Көйгөй болгондон кийин бере турган сурообузга жооп берсеңиз, жообуңузду жана терген эскертмеңизди жөнөтөбүз. Муну көйгөйлөрдү табуу жана оңдоо үчүн колдонобуз. Колдонмо идеяларыңызды, көрсөтмөлөрүңүздү же түзгөн колдонмолоруңузду эч качан жөнөтпөйбүз, ал эми кокус ID эсебиңизге байланыштырылган эмес. Муну каалаган убакта Эсеп бөлүмүндө өчүрсөңүз болот.</string>
+    <string name="lc_consent_allow">Уруксат берүү</string>
+    <string name="lc_settings_title">Аноним колдонуу маалыматы</string>
+    <string name="lc_settings_subtitle">VibeBuild колдонмосуна күн сайын аноним жазуу жөнөтүп, көйгөйдөн кийин кыска суроолорго жооп бериңиз</string>
+    <string name="lc_prompt_send">Жөнөтүү</string>
+    <string name="lc_prompt_not_now">Азыр эмес</string>
+    <string name="lc_prompt_never">Дагы сурабоо</string>
+    <string name="lc_prompt_note_hint">Дагы бир нерсе барбы? (милдеттүү эмес, жеке маалыматсыз)</string>
+    <string name="lc_q_build_failed">Куруу иштеген жок. Эмне болду?</string>
+    <string name="lc_q_build_slow">Куруу өтө узакка созулду. Эмне болду?</string>
+    <string name="lc_q_preview_failed">Алдын ала көрүү жүктөлгөн жок. Эмне болду?</string>
+    <string name="lc_q_publish_failed">Жарыялоо иштеген жок. Эмне болду?</string>
+    <string name="lc_q_return">Кайра кош келиңиз. Сизди эмне алыстатты?</string>
+    <string name="lc_o_broke">Ката көрсөттү же токтоп калды</string>
+    <string name="lc_o_slow">Өтө жай болду</string>
+    <string name="lc_o_wrong">Натыйжа мен сураган нерсе болгон жок</string>
+    <string name="lc_o_other">Башка бир нерсе</string>
+    <string name="lc_r_not_working">Жакшы иштеген жок</string>
+    <string name="lc_r_forgot">Унутуп калдым</string>
+    <string name="lc_r_other_tool">Башка куралды колдондум</string>
+    <string name="lc_r_busy">Жөн эле бош эмес элем</string>
+    <string name="lc_notice_body">VibeBuild колдонмосу күнүнө бир жолу өзүбүздүн серверге аноним колдонуу маалыматын жөнөтөт: кокус колдонмо ID, колдонмонун версиясы, телефондун модели, Android версиясы, өлкө, тил жана акыркы экран же ката түрү. Көйгөй болгондон кийин бере турган сурообузга жооп берсеңиз, жообуңузду жана терген эскертмеңизди жөнөтөбүз. Муну көйгөйлөрдү табуу жана оңдоо үчүн колдонобуз. Колдонмо идеяларыңызды, көрсөтмөлөрүңүздү же түзгөн колдонмолоруңузду эч качан жөнөтпөйбүз, ал эми кокус ID эсебиңизге байланыштырылган эмес. Муну каалаган убакта Эсеп бөлүмүндө өчүрсөңүз болот.</string>
+    <string name="lc_notice_ok">Түшүндүм</string>
+    <string name="lc_notice_turn_off">Өчүрүү</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Колдонуу маалыматтарымды өчүрүү</string>
+    <string name="lifecycle_delete_subtitle">Ушул орнотуу үчүн сакталган анонимдүү колдонуу жазуусун өчүрүп, колдонуу маалыматтарын бөлүшүүнү өчүрөт.</string>
+    <string name="lifecycle_delete_id">Орнотуу ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Колдонуу маалыматтары өчүрүлсүнбү?</string>
+    <string name="lifecycle_delete_confirm_body">Бул серверибизден %1$s орнотуу ID үчүн сакталган колдонуу жазуусун жана бардык жоопторду өчүрүп, ушул телефондо колдонуу маалыматтарын бөлүшүүнү өчүрөт. Муну артка кайтарууга болбойт.</string>
+    <string name="lifecycle_delete_confirm_ok">Өчүрүү</string>
+    <string name="lifecycle_delete_cancel">Жокко чыгаруу</string>
+    <string name="lifecycle_delete_done">Колдонуу маалыматтарыңыз өчүрүлдү. Бөлүшүү өчүк.</string>
+    <string name="lifecycle_delete_failed">Азыр өчүрүү мүмкүн болбоду. Эч нерсе өзгөргөн жок. Кийинирээк кайра аракет кылыңыз.</string>
 </resources>

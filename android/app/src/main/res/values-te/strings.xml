@@ -594,4 +594,40 @@
     <string name="nsug_action_stop_all">అన్నింటినీ ఆపండి</string>
     <string name="nsug_stopped_app">ఈ యాప్‌కు ఆపివేయబడింది.</string>
     <string name="nsug_stopped_all">మీ అన్ని యాప్‌లకు ఆపివేయబడింది.</string>
+
+    <string name="lc_consent_title">సమస్యలను పరిష్కరించడంలో సహాయం చేస్తారా?</string>
+    <string name="lc_consent_body">VibeBuild రోజుకు ఒకసారి మా స్వంత సర్వర్‌కు అజ్ఞాత వినియోగ సమాచారాన్ని పంపడానికి అనుమతించండి: యాదృచ్ఛిక యాప్ ID, యాప్ వెర్షన్, ఫోన్ మోడల్, Android వెర్షన్, దేశం, భాష, చివరి స్క్రీన్ లేదా లోపం రకం. సమస్య తర్వాత మేము అడిగే ప్రశ్నకు మీరు సమాధానం ఇస్తే, మీ సమాధానాన్ని మరియు మీరు టైప్ చేసే ఏదైనా గమనికను పంపుతాము. సమస్యలను కనుగొని పరిష్కరించడానికి దీన్ని ఉపయోగిస్తాము. మీ యాప్ ఆలోచనలను, ప్రాంప్ట్‌లను లేదా మీరు రూపొందించే యాప్‌లను మేము ఎప్పటికీ పంపము, మరియు యాదృచ్ఛిక ID మీ ఖాతాకు లింక్ చేయబడదు. మీరు దీన్ని ఎప్పుడైనా ఖాతాలో ఆఫ్ చేయవచ్చు.</string>
+    <string name="lc_consent_allow">అనుమతించు</string>
+    <string name="lc_settings_title">అజ్ఞాత వినియోగ సమాచారం</string>
+    <string name="lc_settings_subtitle">VibeBuild కు రోజువారీ అజ్ఞాత రికార్డ్ పంపండి మరియు సమస్యల తర్వాత చిన్న ప్రశ్నలకు సమాధానం ఇవ్వండి</string>
+    <string name="lc_prompt_send">పంపు</string>
+    <string name="lc_prompt_not_now">ఇప్పుడు కాదు</string>
+    <string name="lc_prompt_never">మళ్లీ అడగవద్దు</string>
+    <string name="lc_prompt_note_hint">ఇంకేమైనా ఉందా? (ఐచ్ఛికం, వ్యక్తిగత వివరాలు వద్దు)</string>
+    <string name="lc_q_build_failed">మీ బిల్డ్ పని చేయలేదు. ఏమి జరిగింది?</string>
+    <string name="lc_q_build_slow">మీ బిల్డ్‌కు చాలా సమయం పట్టింది. ఏమి జరిగింది?</string>
+    <string name="lc_q_preview_failed">ప్రివ్యూ లోడ్ కాలేదు. ఏమి జరిగింది?</string>
+    <string name="lc_q_publish_failed">పబ్లిష్ చేయడం పని చేయలేదు. ఏమి జరిగింది?</string>
+    <string name="lc_q_return">మళ్లీ స్వాగతం. మిమ్మల్ని ఏది దూరంగా ఉంచింది?</string>
+    <string name="lc_o_broke">లోపం చూపింది లేదా ఆగిపోయింది</string>
+    <string name="lc_o_slow">చాలా నెమ్మదిగా ఉంది</string>
+    <string name="lc_o_wrong">ఫలితం నేను కోరినది కాదు</string>
+    <string name="lc_o_other">మరేదైనా</string>
+    <string name="lc_r_not_working">ఇది సరిగా పని చేయలేదు</string>
+    <string name="lc_r_forgot">నేను దీన్ని మర్చిపోయాను</string>
+    <string name="lc_r_other_tool">నేను మరొక సాధనం ఉపయోగించాను</string>
+    <string name="lc_r_busy">కేవలం బిజీగా ఉన్నాను</string>
+    <string name="lc_notice_body">VibeBuild రోజుకు ఒకసారి మా స్వంత సర్వర్‌కు అజ్ఞాత వినియోగ సమాచారాన్ని పంపుతుంది: యాదృచ్ఛిక యాప్ ID, యాప్ వెర్షన్, ఫోన్ మోడల్, Android వెర్షన్, దేశం, భాష, చివరి స్క్రీన్ లేదా లోపం రకం. సమస్య తర్వాత మేము అడిగే ప్రశ్నకు మీరు సమాధానం ఇస్తే, మీ సమాధానాన్ని మరియు మీరు టైప్ చేసే ఏదైనా గమనికను పంపుతాము. సమస్యలను కనుగొని పరిష్కరించడానికి దీన్ని ఉపయోగిస్తాము. మీ యాప్ ఆలోచనలను, ప్రాంప్ట్‌లను లేదా మీరు రూపొందించే యాప్‌లను మేము ఎప్పటికీ పంపము, మరియు యాదృచ్ఛిక ID మీ ఖాతాకు లింక్ చేయబడదు. మీరు దీన్ని ఎప్పుడైనా ఖాతాలో ఆఫ్ చేయవచ్చు.</string>
+    <string name="lc_notice_ok">అర్థమైంది</string>
+    <string name="lc_notice_turn_off">ఆఫ్ చేయి</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">నా వినియోగ డేటాను తొలగించు</string>
+    <string name="lifecycle_delete_subtitle">ఈ ఇన్‌స్టాల్ కోసం మా వద్ద ఉన్న అనామక వినియోగ రికార్డును తొలగించి, వినియోగ షేరింగ్‌ను ఆఫ్ చేస్తుంది.</string>
+    <string name="lifecycle_delete_id">ఇన్‌స్టాల్ ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">వినియోగ డేటాను తొలగించాలా?</string>
+    <string name="lifecycle_delete_confirm_body">ఇది ఇన్‌స్టాల్ ID %1$s కోసం మా సర్వర్‌లో ఉన్న వినియోగ రికార్డును మరియు ఏవైనా సమాధానాలను తొలగించి, ఈ ఫోన్‌లో వినియోగ షేరింగ్‌ను ఆఫ్ చేస్తుంది. దీన్ని రద్దు చేయలేరు.</string>
+    <string name="lifecycle_delete_confirm_ok">తొలగించు</string>
+    <string name="lifecycle_delete_cancel">రద్దు చేయి</string>
+    <string name="lifecycle_delete_done">మీ వినియోగ డేటా తొలగించబడింది. వినియోగ షేరింగ్ ఆఫ్‌లో ఉంది.</string>
+    <string name="lifecycle_delete_failed">ఇప్పుడు తొలగించడం సాధ్యపడలేదు. ఏదీ మారలేదు. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.</string>
 </resources>

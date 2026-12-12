@@ -594,4 +594,40 @@
     <string name="nsug_action_stop_all">அனைத்தையும் நிறுத்து</string>
     <string name="nsug_stopped_app">இந்த ஆப்ஸுக்கு நிறுத்தப்பட்டது.</string>
     <string name="nsug_stopped_all">உங்கள் எல்லா ஆப்ஸுக்கும் நிறுத்தப்பட்டது.</string>
+
+    <string name="lc_consent_title">சிக்கல்களைச் சரிசெய்ய எங்களுக்கு உதவுவீர்களா?</string>
+    <string name="lc_consent_body">VibeBuild ஒரு நாளுக்கு ஒருமுறை எங்கள் சொந்த சேவையகத்துக்கு பெயர் குறிப்பிடாத பயன்பாட்டுத் தகவலை அனுப்ப அனுமதியுங்கள்: சீரற்ற ஆப் ID, ஆப் பதிப்பு, தொலைபேசி மாடல், Android பதிப்பு, நாடு, மொழி, மற்றும் கடைசித் திரை அல்லது பிழை வகை. சிக்கலுக்குப் பிறகு நாங்கள் கேட்கும் கேள்விக்கு நீங்கள் பதிலளித்தால், உங்கள் பதிலையும் நீங்கள் தட்டச்சு செய்யும் குறிப்பையும் அனுப்புவோம். சிக்கல்களைக் கண்டறிந்து சரிசெய்ய இதைப் பயன்படுத்துகிறோம். உங்கள் ஆப் யோசனைகள், ப்ராம்ப்ட்கள் அல்லது நீங்கள் உருவாக்கும் ஆப்களை நாங்கள் ஒருபோதும் அனுப்புவதில்லை, மேலும் சீரற்ற ID உங்கள் கணக்குடன் இணைக்கப்படவில்லை. இதை எப்போது வேண்டுமானாலும் கணக்கு பகுதியில் முடக்கலாம்.</string>
+    <string name="lc_consent_allow">அனுமதி</string>
+    <string name="lc_settings_title">பெயர் குறிப்பிடாத பயன்பாட்டுத் தகவல்</string>
+    <string name="lc_settings_subtitle">VibeBuild-க்கு தினசரி பெயர் குறிப்பிடாத பதிவை அனுப்பி, சிக்கல்களுக்குப் பிறகு குறுகிய கேள்விகளுக்குப் பதிலளியுங்கள்</string>
+    <string name="lc_prompt_send">அனுப்பு</string>
+    <string name="lc_prompt_not_now">இப்போது இல்லை</string>
+    <string name="lc_prompt_never">மீண்டும் கேட்க வேண்டாம்</string>
+    <string name="lc_prompt_note_hint">வேறு ஏதேனும்? (விருப்பம், தனிப்பட்ட விவரங்கள் வேண்டாம்)</string>
+    <string name="lc_q_build_failed">உங்கள் பில்டு வேலை செய்யவில்லை. என்ன நடந்தது?</string>
+    <string name="lc_q_build_slow">உங்கள் பில்டு மிக நீண்ட நேரம் எடுத்தது. என்ன நடந்தது?</string>
+    <string name="lc_q_preview_failed">முன்னோட்டம் ஏற்றப்படவில்லை. என்ன நடந்தது?</string>
+    <string name="lc_q_publish_failed">வெளியிடுவது வேலை செய்யவில்லை. என்ன நடந்தது?</string>
+    <string name="lc_q_return">மீண்டும் வருக. உங்களை எது விலக்கி வைத்தது?</string>
+    <string name="lc_o_broke">பிழையைக் காட்டியது அல்லது நின்றுவிட்டது</string>
+    <string name="lc_o_slow">மிகவும் மெதுவாக இருந்தது</string>
+    <string name="lc_o_wrong">முடிவு நான் கேட்டதுபோல இல்லை</string>
+    <string name="lc_o_other">வேறு ஏதோ</string>
+    <string name="lc_r_not_working">சரியாக வேலை செய்யவில்லை</string>
+    <string name="lc_r_forgot">அதை மறந்துவிட்டேன்</string>
+    <string name="lc_r_other_tool">வேறொரு கருவியைப் பயன்படுத்தினேன்</string>
+    <string name="lc_r_busy">வெறும் பிஸியாக இருந்தேன்</string>
+    <string name="lc_notice_body">VibeBuild ஒரு நாளுக்கு ஒருமுறை எங்கள் சொந்த சேவையகத்துக்கு பெயர் குறிப்பிடாத பயன்பாட்டுத் தகவலை அனுப்புகிறது: சீரற்ற ஆப் ID, ஆப் பதிப்பு, தொலைபேசி மாடல், Android பதிப்பு, நாடு, மொழி, மற்றும் கடைசித் திரை அல்லது பிழை வகை. சிக்கலுக்குப் பிறகு நாங்கள் கேட்கும் கேள்விக்கு நீங்கள் பதிலளித்தால், உங்கள் பதிலையும் நீங்கள் தட்டச்சு செய்யும் குறிப்பையும் அனுப்புவோம். சிக்கல்களைக் கண்டறிந்து சரிசெய்ய இதைப் பயன்படுத்துகிறோம். உங்கள் ஆப் யோசனைகள், ப்ராம்ப்ட்கள் அல்லது நீங்கள் உருவாக்கும் ஆப்களை நாங்கள் ஒருபோதும் அனுப்புவதில்லை, மேலும் சீரற்ற ID உங்கள் கணக்குடன் இணைக்கப்படவில்லை. இதை எப்போது வேண்டுமானாலும் கணக்கு பகுதியில் முடக்கலாம்.</string>
+    <string name="lc_notice_ok">சரி, புரிந்தது</string>
+    <string name="lc_notice_turn_off">முடக்கு</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">எனது பயன்பாட்டுத் தரவை நீக்கு</string>
+    <string name="lifecycle_delete_subtitle">இந்த நிறுவலுக்காக எங்களிடம் உள்ள அடையாளமற்ற பயன்பாட்டுப் பதிவை நீக்கி, பயன்பாட்டுப் பகிர்வை அணைக்கிறது.</string>
+    <string name="lifecycle_delete_id">நிறுவல் ஐடி: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">பயன்பாட்டுத் தரவை நீக்கவா?</string>
+    <string name="lifecycle_delete_confirm_body">இது நிறுவல் ஐடி %1$s க்காக எங்கள் சேவையகத்தில் உள்ள பயன்பாட்டுப் பதிவையும் பதில்களையும் நீக்கி, இந்த மொபைலில் பயன்பாட்டுப் பகிர்வை அணைக்கும். இதைத் திரும்பப் பெற முடியாது.</string>
+    <string name="lifecycle_delete_confirm_ok">நீக்கு</string>
+    <string name="lifecycle_delete_cancel">ரத்துசெய்</string>
+    <string name="lifecycle_delete_done">உங்கள் பயன்பாட்டுத் தரவு நீக்கப்பட்டது. பயன்பாட்டுப் பகிர்வு அணைக்கப்பட்டுள்ளது.</string>
+    <string name="lifecycle_delete_failed">இப்போது நீக்க முடியவில்லை. எதுவும் மாற்றப்படவில்லை. பிறகு மீண்டும் முயலவும்.</string>
 </resources>

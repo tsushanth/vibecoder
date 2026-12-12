@@ -606,4 +606,40 @@
     <string name="nsug_action_stop_all">Διακοπή όλων</string>
     <string name="nsug_stopped_app">Διακόπηκε για αυτή την εφαρμογή.</string>
     <string name="nsug_stopped_all">Διακόπηκε για όλες τις εφαρμογές σας.</string>
+
+    <string name="lc_consent_title">Θα μας βοηθήσετε να διορθώνουμε προβλήματα;</string>
+    <string name="lc_consent_body">Επιτρέψτε στο VibeBuild να στέλνει ανώνυμες πληροφορίες χρήσης στον δικό μας διακομιστή μία φορά την ημέρα: ένα τυχαίο ID εφαρμογής, την έκδοση της εφαρμογής, το μοντέλο του τηλεφώνου, την έκδοση του Android, τη χώρα, τη γλώσσα και την τελευταία οθόνη ή τον τύπο σφάλματος. Αν απαντήσετε σε μια ερώτηση που κάνουμε μετά από ένα πρόβλημα, στέλνουμε την απάντησή σας και οποιαδήποτε σημείωση πληκτρολογήσετε. Τα χρησιμοποιούμε για να εντοπίζουμε και να διορθώνουμε προβλήματα. Δεν στέλνουμε ποτέ τις ιδέες σας για εφαρμογές, τις εντολές (prompts) ή τις εφαρμογές που δημιουργείτε, και το τυχαίο ID δεν συνδέεται με τον λογαριασμό σας. Μπορείτε να το απενεργοποιήσετε ανά πάσα στιγμή στον Λογαριασμό.</string>
+    <string name="lc_consent_allow">Να επιτρέπεται</string>
+    <string name="lc_settings_title">Ανώνυμες πληροφορίες χρήσης</string>
+    <string name="lc_settings_subtitle">Στείλτε στο VibeBuild μια ημερήσια ανώνυμη εγγραφή και απαντήστε σε σύντομες ερωτήσεις μετά από προβλήματα</string>
+    <string name="lc_prompt_send">Αποστολή</string>
+    <string name="lc_prompt_not_now">Όχι τώρα</string>
+    <string name="lc_prompt_never">Να μη ρωτηθώ ξανά</string>
+    <string name="lc_prompt_note_hint">Κάτι άλλο; (προαιρετικό, χωρίς προσωπικά στοιχεία)</string>
+    <string name="lc_q_build_failed">Η δημιουργία δεν λειτούργησε. Τι συνέβη;</string>
+    <string name="lc_q_build_slow">Η δημιουργία πήρε πολύ χρόνο. Τι συνέβη;</string>
+    <string name="lc_q_preview_failed">Η προεπισκόπηση δεν φορτώθηκε. Τι συνέβη;</string>
+    <string name="lc_q_publish_failed">Η δημοσίευση δεν λειτούργησε. Τι συνέβη;</string>
+    <string name="lc_q_return">Καλώς ήρθατε ξανά. Τι σας κράτησε μακριά;</string>
+    <string name="lc_o_broke">Εμφάνισε σφάλμα ή σταμάτησε</string>
+    <string name="lc_o_slow">Ήταν πολύ αργό</string>
+    <string name="lc_o_wrong">Το αποτέλεσμα δεν ήταν αυτό που ζήτησα</string>
+    <string name="lc_o_other">Κάτι άλλο</string>
+    <string name="lc_r_not_working">Δεν λειτουργούσε καλά</string>
+    <string name="lc_r_forgot">Το ξέχασα</string>
+    <string name="lc_r_other_tool">Χρησιμοποίησα άλλο εργαλείο</string>
+    <string name="lc_r_busy">Απλώς είχα δουλειά</string>
+    <string name="lc_notice_body">Το VibeBuild στέλνει ανώνυμες πληροφορίες χρήσης στον δικό μας διακομιστή μία φορά την ημέρα: ένα τυχαίο ID εφαρμογής, την έκδοση της εφαρμογής, το μοντέλο του τηλεφώνου, την έκδοση του Android, τη χώρα, τη γλώσσα και την τελευταία οθόνη ή τον τύπο σφάλματος. Αν απαντήσετε σε μια ερώτηση που κάνουμε μετά από ένα πρόβλημα, στέλνουμε την απάντησή σας και οποιαδήποτε σημείωση πληκτρολογήσετε. Τα χρησιμοποιούμε για να εντοπίζουμε και να διορθώνουμε προβλήματα. Δεν στέλνουμε ποτέ τις ιδέες σας για εφαρμογές, τις εντολές (prompts) ή τις εφαρμογές που δημιουργείτε, και το τυχαίο ID δεν συνδέεται με τον λογαριασμό σας. Μπορείτε να το απενεργοποιήσετε ανά πάσα στιγμή στον Λογαριασμό.</string>
+    <string name="lc_notice_ok">Το κατάλαβα</string>
+    <string name="lc_notice_turn_off">Απενεργοποίηση</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Διαγραφή των δεδομένων χρήσης μου</string>
+    <string name="lifecycle_delete_subtitle">Αφαιρεί την ανώνυμη εγγραφή χρήσης που διατηρούμε για αυτή την εγκατάσταση και απενεργοποιεί την κοινοποίηση χρήσης.</string>
+    <string name="lifecycle_delete_id">Αναγνωριστικό εγκατάστασης: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Διαγραφή δεδομένων χρήσης;</string>
+    <string name="lifecycle_delete_confirm_body">Αυτό διαγράφει από τον διακομιστή μας την εγγραφή χρήσης και τυχόν απαντήσεις που διατηρούμε για το αναγνωριστικό εγκατάστασης %1$s και απενεργοποιεί την κοινοποίηση χρήσης σε αυτό το τηλέφωνο. Δεν μπορεί να αναιρεθεί.</string>
+    <string name="lifecycle_delete_confirm_ok">Διαγραφή</string>
+    <string name="lifecycle_delete_cancel">Ακύρωση</string>
+    <string name="lifecycle_delete_done">Τα δεδομένα χρήσης σας διαγράφηκαν. Η κοινοποίηση χρήσης είναι απενεργοποιημένη.</string>
+    <string name="lifecycle_delete_failed">Δεν ήταν δυνατή η διαγραφή αυτή τη στιγμή. Δεν άλλαξε τίποτα. Δοκιμάστε ξανά αργότερα.</string>
 </resources>

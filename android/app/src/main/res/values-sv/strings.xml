@@ -606,4 +606,40 @@
     <string name="nsug_action_stop_all">Stoppa alla</string>
     <string name="nsug_stopped_app">Stoppad för den här appen.</string>
     <string name="nsug_stopped_all">Stoppad för alla dina appar.</string>
+
+    <string name="lc_consent_title">Vill du hjälpa oss att åtgärda problem?</string>
+    <string name="lc_consent_body">Tillåt att VibeBuild skickar anonym användningsinformation till vår egen server en gång om dagen: ett slumpmässigt app-ID, appversion, telefonmodell, Android-version, land, språk och den senaste skärmen eller feltypen. Om du svarar på en fråga vi ställer efter ett problem skickar vi ditt svar och eventuell anteckning du skriver. Vi använder detta för att hitta och åtgärda problem. Vi skickar aldrig dina appidéer, prompter eller de appar du bygger, och det slumpmässiga ID:t är inte kopplat till ditt konto. Du kan stänga av detta när som helst under Konto.</string>
+    <string name="lc_consent_allow">Tillåt</string>
+    <string name="lc_settings_title">Anonym användningsinformation</string>
+    <string name="lc_settings_subtitle">Skicka en daglig anonym post till VibeBuild och svara på korta frågor efter problem</string>
+    <string name="lc_prompt_send">Skicka</string>
+    <string name="lc_prompt_not_now">Inte nu</string>
+    <string name="lc_prompt_never">Fråga inte igen</string>
+    <string name="lc_prompt_note_hint">Något mer? (valfritt, inga personuppgifter)</string>
+    <string name="lc_q_build_failed">Bygget fungerade inte. Vad hände?</string>
+    <string name="lc_q_build_slow">Bygget tog väldigt lång tid. Vad hände?</string>
+    <string name="lc_q_preview_failed">Förhandsgranskningen laddades inte. Vad hände?</string>
+    <string name="lc_q_publish_failed">Publiceringen fungerade inte. Vad hände?</string>
+    <string name="lc_q_return">Välkommen tillbaka. Vad höll dig borta?</string>
+    <string name="lc_o_broke">Det visade ett fel eller stannade</string>
+    <string name="lc_o_slow">Det var för långsamt</string>
+    <string name="lc_o_wrong">Resultatet blev inte som jag bad om</string>
+    <string name="lc_o_other">Något annat</string>
+    <string name="lc_r_not_working">Det fungerade inte bra</string>
+    <string name="lc_r_forgot">Jag glömde bort det</string>
+    <string name="lc_r_other_tool">Jag använde ett annat verktyg</string>
+    <string name="lc_r_busy">Jag var bara upptagen</string>
+    <string name="lc_notice_body">VibeBuild skickar anonym användningsinformation till vår egen server en gång om dagen: ett slumpmässigt app-ID, appversion, telefonmodell, Android-version, land, språk och den senaste skärmen eller feltypen. Om du svarar på en fråga vi ställer efter ett problem skickar vi ditt svar och eventuell anteckning du skriver. Vi använder detta för att hitta och åtgärda problem. Vi skickar aldrig dina appidéer, prompter eller de appar du bygger, och det slumpmässiga ID:t är inte kopplat till ditt konto. Du kan stänga av detta när som helst under Konto.</string>
+    <string name="lc_notice_ok">Uppfattat</string>
+    <string name="lc_notice_turn_off">Stäng av</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Radera mina användningsdata</string>
+    <string name="lifecycle_delete_subtitle">Tar bort den anonyma användningsposten vi har för den här installationen och stänger av delning av användning.</string>
+    <string name="lifecycle_delete_id">Installations-ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Radera användningsdata?</string>
+    <string name="lifecycle_delete_confirm_body">Detta raderar användningsposten och eventuella svar vi har för installations-ID %1$s på vår server och stänger av delning av användning på den här telefonen. Det går inte att ångra.</string>
+    <string name="lifecycle_delete_confirm_ok">Radera</string>
+    <string name="lifecycle_delete_cancel">Avbryt</string>
+    <string name="lifecycle_delete_done">Dina användningsdata har raderats. Delning av användning är avstängd.</string>
+    <string name="lifecycle_delete_failed">Det gick inte att radera just nu. Inget har ändrats. Försök igen senare.</string>
 </resources>

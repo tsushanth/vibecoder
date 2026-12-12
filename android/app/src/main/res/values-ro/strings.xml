@@ -606,4 +606,40 @@
     <string name="nsug_action_stop_all">Oprește tot</string>
     <string name="nsug_stopped_app">Oprit pentru această aplicație.</string>
     <string name="nsug_stopped_all">Oprit pentru toate aplicațiile tale.</string>
+
+    <string name="lc_consent_title">Ne ajutați să remediem problemele?</string>
+    <string name="lc_consent_body">Permiteți ca VibeBuild să trimită o dată pe zi informații anonime de utilizare către propriul nostru server: un ID aleatoriu al aplicației, versiunea aplicației, modelul telefonului, versiunea Android, țara, limba și ultimul ecran sau tipul de eroare. Dacă răspundeți la o întrebare pe care o punem după o problemă, trimitem răspunsul dvs. și orice notă pe care o scrieți. Folosim aceste date pentru a găsi și a remedia problemele. Nu trimitem niciodată ideile dvs. de aplicații, prompturile sau aplicațiile pe care le creați, iar ID-ul aleatoriu nu este asociat contului dvs. Puteți dezactiva oricând această opțiune în Cont.</string>
+    <string name="lc_consent_allow">Permite</string>
+    <string name="lc_settings_title">Informații anonime de utilizare</string>
+    <string name="lc_settings_subtitle">Trimiteți către VibeBuild o înregistrare zilnică anonimă și răspundeți la întrebări scurte după probleme</string>
+    <string name="lc_prompt_send">Trimite</string>
+    <string name="lc_prompt_not_now">Nu acum</string>
+    <string name="lc_prompt_never">Nu mai întreba</string>
+    <string name="lc_prompt_note_hint">Altceva? (opțional, fără date personale)</string>
+    <string name="lc_q_build_failed">Build-ul dvs. nu a funcționat. Ce s-a întâmplat?</string>
+    <string name="lc_q_build_slow">Build-ul dvs. a durat foarte mult. Ce s-a întâmplat?</string>
+    <string name="lc_q_preview_failed">Previzualizarea nu s-a încărcat. Ce s-a întâmplat?</string>
+    <string name="lc_q_publish_failed">Publicarea nu a funcționat. Ce s-a întâmplat?</string>
+    <string name="lc_q_return">Bine ați revenit. Ce v-a ținut departe?</string>
+    <string name="lc_o_broke">A afișat o eroare sau s-a oprit</string>
+    <string name="lc_o_slow">A fost prea lent</string>
+    <string name="lc_o_wrong">Rezultatul nu a fost ce am cerut</string>
+    <string name="lc_o_other">Altceva</string>
+    <string name="lc_r_not_working">Nu funcționa bine</string>
+    <string name="lc_r_forgot">Am uitat de el</string>
+    <string name="lc_r_other_tool">Am folosit alt instrument</string>
+    <string name="lc_r_busy">Am fost doar ocupat(ă)</string>
+    <string name="lc_notice_body">VibeBuild trimite o dată pe zi informații anonime de utilizare către propriul nostru server: un ID aleatoriu al aplicației, versiunea aplicației, modelul telefonului, versiunea Android, țara, limba și ultimul ecran sau tipul de eroare. Dacă răspundeți la o întrebare pe care o punem după o problemă, trimitem răspunsul dvs. și orice notă pe care o scrieți. Folosim aceste date pentru a găsi și a remedia problemele. Nu trimitem niciodată ideile dvs. de aplicații, prompturile sau aplicațiile pe care le creați, iar ID-ul aleatoriu nu este asociat contului dvs. Puteți dezactiva oricând această opțiune în Cont.</string>
+    <string name="lc_notice_ok">Am înțeles</string>
+    <string name="lc_notice_turn_off">Dezactivează</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Șterge datele mele de utilizare</string>
+    <string name="lifecycle_delete_subtitle">Elimină înregistrarea anonimă de utilizare pe care o păstrăm pentru această instalare și dezactivează partajarea datelor de utilizare.</string>
+    <string name="lifecycle_delete_id">ID instalare: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Ștergi datele de utilizare?</string>
+    <string name="lifecycle_delete_confirm_body">Aceasta șterge de pe serverul nostru înregistrarea de utilizare și răspunsurile păstrate pentru ID-ul de instalare %1$s și dezactivează partajarea datelor de utilizare pe acest telefon. Nu poate fi anulată.</string>
+    <string name="lifecycle_delete_confirm_ok">Șterge</string>
+    <string name="lifecycle_delete_cancel">Anulează</string>
+    <string name="lifecycle_delete_done">Datele tale de utilizare au fost șterse. Partajarea este dezactivată.</string>
+    <string name="lifecycle_delete_failed">Acum nu s-a putut șterge. Nu s-a modificat nimic. Încearcă din nou mai târziu.</string>
 </resources>

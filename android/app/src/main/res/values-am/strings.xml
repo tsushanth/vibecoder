@@ -594,4 +594,40 @@
     <string name="nsug_action_stop_all">ሁሉንም አቁም</string>
     <string name="nsug_stopped_app">ለዚህ መተግበሪያ ቆሟል።</string>
     <string name="nsug_stopped_all">ለሁሉም መተግበሪያዎችዎ ቆሟል።</string>
+
+    <string name="lc_consent_title">ችግሮችን እንድናስተካክል ይረዱን?</string>
+    <string name="lc_consent_body">VibeBuild በቀን አንድ ጊዜ ስም-አልባ የአጠቃቀም መረጃ ወደ የራሳችን አገልጋይ እንዲልክ ይፍቀዱ፦ የዘፈቀደ የመተግበሪያ መታወቂያ (ID)፣ የመተግበሪያ ስሪት፣ የስልክ ሞዴል፣ የAndroid ስሪት፣ አገር፣ ቋንቋ እና የመጨረሻው ማያ ገጽ ወይም የስህተት ዓይነት። ከችግር በኋላ የምንጠይቅዎትን ጥያቄ ከመለሱ፣ መልስዎን እና የጻፉትን ማስታወሻ እንልካለን። ይህንን ችግሮችን ለማግኘትና ለማስተካከል እንጠቀምበታለን። የመተግበሪያ ሃሳቦችዎን፣ የሚጽፏቸውን ትዕዛዞች (prompts) ወይም የሚገነቧቸውን መተግበሪያዎች በጭራሽ አንልክም፣ የዘፈቀደው መታወቂያም ከመለያዎ ጋር አልተገናኘም። ይህንን በማንኛውም ጊዜ በመለያ ክፍል ውስጥ ማጥፋት ይችላሉ።</string>
+    <string name="lc_consent_allow">ፍቀድ</string>
+    <string name="lc_settings_title">ስም-አልባ የአጠቃቀም መረጃ</string>
+    <string name="lc_settings_subtitle">ለVibeBuild ዕለታዊ ስም-አልባ መዝገብ ይላኩ እና ከችግሮች በኋላ አጫጭር ጥያቄዎችን ይመልሱ</string>
+    <string name="lc_prompt_send">ላክ</string>
+    <string name="lc_prompt_not_now">አሁን አይደለም</string>
+    <string name="lc_prompt_never">ዳግም አትጠይቅ</string>
+    <string name="lc_prompt_note_hint">ሌላ ነገር አለ? (አማራጭ፣ የግል ዝርዝሮች አያስገቡ)</string>
+    <string name="lc_q_build_failed">ግንባታዎ አልሰራም። ምን ሆነ?</string>
+    <string name="lc_q_build_slow">ግንባታዎ በጣም ረጅም ጊዜ ወሰደ። ምን ሆነ?</string>
+    <string name="lc_q_preview_failed">ቅድመ እይታው አልተጫነም። ምን ሆነ?</string>
+    <string name="lc_q_publish_failed">ማተም አልሰራም። ምን ሆነ?</string>
+    <string name="lc_q_return">እንኳን ደህና መጡ። ምን አራቀዎት?</string>
+    <string name="lc_o_broke">ስህተት አሳየ ወይም ቆመ</string>
+    <string name="lc_o_slow">በጣም ዝግ ነበር</string>
+    <string name="lc_o_wrong">ውጤቱ የጠየቅሁት አልነበረም</string>
+    <string name="lc_o_other">ሌላ ነገር</string>
+    <string name="lc_r_not_working">በደንብ አልሰራም ነበር</string>
+    <string name="lc_r_forgot">ረስቼው ነበር</string>
+    <string name="lc_r_other_tool">ሌላ መሳሪያ ተጠቀምኩ</string>
+    <string name="lc_r_busy">ዝም ብዬ ስራ በዝቶብኝ ነበር</string>
+    <string name="lc_notice_body">VibeBuild በቀን አንድ ጊዜ ስም-አልባ የአጠቃቀም መረጃ ወደ የራሳችን አገልጋይ ይልካል፦ የዘፈቀደ የመተግበሪያ መታወቂያ (ID)፣ የመተግበሪያ ስሪት፣ የስልክ ሞዴል፣ የAndroid ስሪት፣ አገር፣ ቋንቋ እና የመጨረሻው ማያ ገጽ ወይም የስህተት ዓይነት። ከችግር በኋላ የምንጠይቅዎትን ጥያቄ ከመለሱ፣ መልስዎን እና የጻፉትን ማስታወሻ እንልካለን። ይህንን ችግሮችን ለማግኘትና ለማስተካከል እንጠቀምበታለን። የመተግበሪያ ሃሳቦችዎን፣ የሚጽፏቸውን ትዕዛዞች (prompts) ወይም የሚገነቧቸውን መተግበሪያዎች በጭራሽ አንልክም፣ የዘፈቀደው መታወቂያም ከመለያዎ ጋር አልተገናኘም። ይህንን በማንኛውም ጊዜ በመለያ ክፍል ውስጥ ማጥፋት ይችላሉ።</string>
+    <string name="lc_notice_ok">ገባኝ</string>
+    <string name="lc_notice_turn_off">አጥፋ</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">የአጠቃቀም ውሂቤን ሰርዝ</string>
+    <string name="lifecycle_delete_subtitle">ለዚህ ጭነት የያዝነውን ስም-አልባ የአጠቃቀም መዝገብ ያስወግዳል እና የአጠቃቀም ማጋራትን ያጠፋል።</string>
+    <string name="lifecycle_delete_id">የጭነት መለያ፦ %1$s</string>
+    <string name="lifecycle_delete_confirm_title">የአጠቃቀም ውሂብ ይሰረዝ?</string>
+    <string name="lifecycle_delete_confirm_body">ይህ ለጭነት መለያ %1$s በአገልጋያችን ላይ የያዝነውን የአጠቃቀም መዝገብ እና ማንኛውንም መልስ ይሰርዛል፣ በዚህ ስልክ ላይ የአጠቃቀም ማጋራትንም ያጠፋል። ይህ ሊመለስ አይችልም።</string>
+    <string name="lifecycle_delete_confirm_ok">ሰርዝ</string>
+    <string name="lifecycle_delete_cancel">ሰርዝ ተው</string>
+    <string name="lifecycle_delete_done">የአጠቃቀም ውሂብዎ ተሰርዟል። የአጠቃቀም ማጋራት ጠፍቷል።</string>
+    <string name="lifecycle_delete_failed">አሁን መሰረዝ አልተቻለም። ምንም አልተቀየረም። እባክዎ ቆይተው እንደገና ይሞክሩ።</string>
 </resources>

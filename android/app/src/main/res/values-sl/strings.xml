@@ -594,4 +594,40 @@
     <string name="nsug_action_stop_all">Ustavi vse</string>
     <string name="nsug_stopped_app">Ustavljeno za to aplikacijo.</string>
     <string name="nsug_stopped_all">Ustavljeno za vse vaše aplikacije.</string>
+
+    <string name="lc_consent_title">Nam pomagate odpraviti težave?</string>
+    <string name="lc_consent_body">Aplikaciji VibeBuild dovolite, da enkrat na dan pošlje anonimne podatke o uporabi na naš lastni strežnik: naključni ID aplikacije, različico aplikacije, model telefona, različico Androida, državo, jezik ter zadnji zaslon ali vrsto napake. Če odgovorite na vprašanje, ki ga zastavimo po težavi, pošljemo vaš odgovor in morebitno opombo, ki jo vnesete. To uporabljamo za iskanje in odpravljanje težav. Nikoli ne pošiljamo vaših zamisli za aplikacije, pozivov ali aplikacij, ki jih ustvarite, naključni ID pa ni povezan z vašim računom. To lahko kadar koli izklopite v razdelku Račun.</string>
+    <string name="lc_consent_allow">Dovoli</string>
+    <string name="lc_settings_title">Anonimni podatki o uporabi</string>
+    <string name="lc_settings_subtitle">Pošiljajte aplikaciji VibeBuild dnevni anonimni zapis in odgovarjajte na kratka vprašanja po težavah</string>
+    <string name="lc_prompt_send">Pošlji</string>
+    <string name="lc_prompt_not_now">Ne zdaj</string>
+    <string name="lc_prompt_never">Ne vprašaj več</string>
+    <string name="lc_prompt_note_hint">Še kaj? (neobvezno, brez osebnih podatkov)</string>
+    <string name="lc_q_build_failed">Vaša gradnja ni delovala. Kaj se je zgodilo?</string>
+    <string name="lc_q_build_slow">Vaša gradnja je trajala zelo dolgo. Kaj se je zgodilo?</string>
+    <string name="lc_q_preview_failed">Predogled se ni naložil. Kaj se je zgodilo?</string>
+    <string name="lc_q_publish_failed">Objava ni uspela. Kaj se je zgodilo?</string>
+    <string name="lc_q_return">Dobrodošli nazaj. Kaj vas je zadrževalo?</string>
+    <string name="lc_o_broke">Prikazala se je napaka ali se je ustavilo</string>
+    <string name="lc_o_slow">Bilo je prepočasno</string>
+    <string name="lc_o_wrong">Rezultat ni bil tak, kot sem zahteval(a)</string>
+    <string name="lc_o_other">Nekaj drugega</string>
+    <string name="lc_r_not_working">Ni delovalo dobro</string>
+    <string name="lc_r_forgot">Pozabil(a) sem nanj</string>
+    <string name="lc_r_other_tool">Uporabil(a) sem drugo orodje</string>
+    <string name="lc_r_busy">Preprosto sem bil(a) zaseden(a)</string>
+    <string name="lc_notice_body">VibeBuild enkrat na dan pošlje anonimne podatke o uporabi na naš lastni strežnik: naključni ID aplikacije, različico aplikacije, model telefona, različico Androida, državo, jezik ter zadnji zaslon ali vrsto napake. Če odgovorite na vprašanje, ki ga zastavimo po težavi, pošljemo vaš odgovor in morebitno opombo, ki jo vnesete. To uporabljamo za iskanje in odpravljanje težav. Nikoli ne pošiljamo vaših zamisli za aplikacije, pozivov ali aplikacij, ki jih ustvarite, naključni ID pa ni povezan z vašim računom. To lahko kadar koli izklopite v razdelku Račun.</string>
+    <string name="lc_notice_ok">Razumem</string>
+    <string name="lc_notice_turn_off">Izklopi</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Izbriši moje podatke o uporabi</string>
+    <string name="lifecycle_delete_subtitle">Odstrani anonimni zapis o uporabi, ki ga hranimo za to namestitev, in izklopi deljenje podatkov o uporabi.</string>
+    <string name="lifecycle_delete_id">ID namestitve: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Želite izbrisati podatke o uporabi?</string>
+    <string name="lifecycle_delete_confirm_body">S tem se z našega strežnika izbrišeta zapis o uporabi in vsi odgovori, shranjeni za ID namestitve %1$s, na tem telefonu pa se izklopi deljenje podatkov o uporabi. Tega ni mogoče razveljaviti.</string>
+    <string name="lifecycle_delete_confirm_ok">Izbriši</string>
+    <string name="lifecycle_delete_cancel">Prekliči</string>
+    <string name="lifecycle_delete_done">Vaši podatki o uporabi so izbrisani. Deljenje je izklopljeno.</string>
+    <string name="lifecycle_delete_failed">Trenutno brisanje ni uspelo. Nič ni spremenjeno. Poskusite znova pozneje.</string>
 </resources>

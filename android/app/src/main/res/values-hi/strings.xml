@@ -655,4 +655,40 @@
     <string name="nsug_action_stop_all">सभी बंद करें</string>
     <string name="nsug_stopped_app">इस ऐप के लिए बंद कर दिया गया।</string>
     <string name="nsug_stopped_all">आपके सभी ऐप्स के लिए बंद कर दिया गया।</string>
+
+    <string name="lc_consent_title">समस्याएँ ठीक करने में हमारी मदद करें?</string>
+    <string name="lc_consent_body">VibeBuild को दिन में एक बार हमारे अपने सर्वर पर गुमनाम उपयोग की जानकारी भेजने दें: एक रैंडम ऐप ID, ऐप वर्शन, फ़ोन मॉडल, Android वर्शन, देश, भाषा, और आखिरी स्क्रीन या त्रुटि का प्रकार। अगर किसी समस्या के बाद हम कोई सवाल पूछें और आप उसका जवाब दें, तो हम आपका जवाब और आपके लिखे नोट को भेजते हैं। हम इसका उपयोग समस्याओं को खोजने और ठीक करने के लिए करते हैं। हम आपके ऐप आइडिया, प्रॉम्प्ट या आपके बनाए ऐप कभी नहीं भेजते, और रैंडम ID आपके खाते से जुड़ी नहीं होती। आप इसे कभी भी खाता में जाकर बंद कर सकते हैं।</string>
+    <string name="lc_consent_allow">अनुमति दें</string>
+    <string name="lc_settings_title">गुमनाम उपयोग की जानकारी</string>
+    <string name="lc_settings_subtitle">VibeBuild को रोज़ाना एक गुमनाम रिकॉर्ड भेजें और समस्याओं के बाद छोटे सवालों के जवाब दें</string>
+    <string name="lc_prompt_send">भेजें</string>
+    <string name="lc_prompt_not_now">अभी नहीं</string>
+    <string name="lc_prompt_never">दोबारा न पूछें</string>
+    <string name="lc_prompt_note_hint">कुछ और? (वैकल्पिक, कोई निजी जानकारी नहीं)</string>
+    <string name="lc_q_build_failed">आपका बिल्ड काम नहीं किया। क्या हुआ?</string>
+    <string name="lc_q_build_slow">आपके बिल्ड में बहुत ज़्यादा समय लगा। क्या हुआ?</string>
+    <string name="lc_q_preview_failed">प्रीव्यू लोड नहीं हुआ। क्या हुआ?</string>
+    <string name="lc_q_publish_failed">पब्लिश करना काम नहीं किया। क्या हुआ?</string>
+    <string name="lc_q_return">वापसी पर स्वागत है। आपको किस वजह से दूर रहना पड़ा?</string>
+    <string name="lc_o_broke">त्रुटि दिखी या यह रुक गया</string>
+    <string name="lc_o_slow">यह बहुत धीमा था</string>
+    <string name="lc_o_wrong">नतीजा वैसा नहीं था जैसा मैंने माँगा था</string>
+    <string name="lc_o_other">कुछ और</string>
+    <string name="lc_r_not_working">यह ठीक से काम नहीं कर रहा था</string>
+    <string name="lc_r_forgot">मैं इसे भूल गया</string>
+    <string name="lc_r_other_tool">मैंने दूसरे टूल का उपयोग किया</string>
+    <string name="lc_r_busy">बस व्यस्त था</string>
+    <string name="lc_notice_body">VibeBuild दिन में एक बार हमारे अपने सर्वर पर गुमनाम उपयोग की जानकारी भेजता है: एक रैंडम ऐप ID, ऐप वर्शन, फ़ोन मॉडल, Android वर्शन, देश, भाषा, और आखिरी स्क्रीन या त्रुटि का प्रकार। अगर किसी समस्या के बाद हम कोई सवाल पूछें और आप उसका जवाब दें, तो हम आपका जवाब और आपके लिखे नोट को भेजते हैं। हम इसका उपयोग समस्याओं को खोजने और ठीक करने के लिए करते हैं। हम आपके ऐप आइडिया, प्रॉम्प्ट या आपके बनाए ऐप कभी नहीं भेजते, और रैंडम ID आपके खाते से जुड़ी नहीं होती। आप इसे कभी भी खाता में जाकर बंद कर सकते हैं।</string>
+    <string name="lc_notice_ok">समझ गया</string>
+    <string name="lc_notice_turn_off">बंद करें</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">मेरा उपयोग डेटा हटाएं</string>
+    <string name="lifecycle_delete_subtitle">इस इंस्टॉल के लिए हमारे पास मौजूद गुमनाम उपयोग रिकॉर्ड को हटाता है और उपयोग साझा करना बंद कर देता है।</string>
+    <string name="lifecycle_delete_id">इंस्टॉल आईडी: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">उपयोग डेटा हटाएं?</string>
+    <string name="lifecycle_delete_confirm_body">इससे इंस्टॉल आईडी %1$s के लिए हमारे सर्वर पर मौजूद उपयोग रिकॉर्ड और कोई भी उत्तर हट जाएंगे, और इस फ़ोन पर उपयोग साझा करना बंद हो जाएगा। इसे पूर्ववत नहीं किया जा सकता।</string>
+    <string name="lifecycle_delete_confirm_ok">हटाएं</string>
+    <string name="lifecycle_delete_cancel">रद्द करें</string>
+    <string name="lifecycle_delete_done">आपका उपयोग डेटा हटा दिया गया। उपयोग साझा करना बंद है।</string>
+    <string name="lifecycle_delete_failed">अभी हटाया नहीं जा सका। कुछ भी नहीं बदला। कृपया बाद में फिर प्रयास करें।</string>
 </resources>

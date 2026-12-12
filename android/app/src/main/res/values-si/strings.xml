@@ -594,4 +594,40 @@
     <string name="nsug_action_stop_all">සියල්ල නවත්වන්න</string>
     <string name="nsug_stopped_app">මෙම යෙදුම සඳහා නවත්වන ලදී.</string>
     <string name="nsug_stopped_all">ඔබේ සියලු යෙදුම් සඳහා නවත්වන ලදී.</string>
+
+    <string name="lc_consent_title">ගැටලු විසඳීමට අපට උදව් කරනවාද?</string>
+    <string name="lc_consent_body">දිනකට වරක් අපගේම සේවාදායකයට නිර්නාමික භාවිත තොරතුරු යැවීමට VibeBuild වෙත ඉඩ දෙන්න: අහඹු යෙදුම් ID එකක්, යෙදුම් අනුවාදය, දුරකථන මාදිලිය, Android අනුවාදය, රට, භාෂාව, සහ අවසාන තිරය හෝ දෝෂ වර්ගය. ගැටලුවකින් පසු අප ඇසූ ප්‍රශ්නයකට ඔබ පිළිතුරු දෙන්නේ නම්, ඔබගේ පිළිතුර සහ ඔබ ටයිප් කරන ඕනෑම සටහනක් අපි යවමු. ගැටලු සොයා ඒවා විසඳීමට අපි මෙය භාවිත කරමු. ඔබේ යෙදුම් අදහස්, ප්‍රොම්ප්ට් හෝ ඔබ සාදන යෙදුම් අපි කිසිවිටෙක නොයවමු, අහඹු ID එක ඔබේ ගිණුමට සම්බන්ධ කර නැත. ඔබට ඕනෑම වේලාවක ගිණුම තුළ මෙය ක්‍රියාවිරහිත කළ හැක.</string>
+    <string name="lc_consent_allow">ඉඩ දෙන්න</string>
+    <string name="lc_settings_title">නිර්නාමික භාවිත තොරතුරු</string>
+    <string name="lc_settings_subtitle">VibeBuild වෙත දෛනික නිර්නාමික වාර්තාවක් යවා ගැටලුවලින් පසු කෙටි ප්‍රශ්නවලට පිළිතුරු දෙන්න</string>
+    <string name="lc_prompt_send">යවන්න</string>
+    <string name="lc_prompt_not_now">දැන් නොවේ</string>
+    <string name="lc_prompt_never">නැවත අසන්න එපා</string>
+    <string name="lc_prompt_note_hint">තවත් යමක්? (විකල්ප, පුද්ගලික තොරතුරු නැතිව)</string>
+    <string name="lc_q_build_failed">ඔබේ බිල්ඩ් එක ක්‍රියා නොකළා. මොකද වුණේ?</string>
+    <string name="lc_q_build_slow">ඔබේ බිල්ඩ් එකට බොහෝ වේලාවක් ගත විය. මොකද වුණේ?</string>
+    <string name="lc_q_preview_failed">පෙරදසුන පූරණය නොවීය. මොකද වුණේ?</string>
+    <string name="lc_q_publish_failed">ප්‍රකාශනය ක්‍රියා නොකළා. මොකද වුණේ?</string>
+    <string name="lc_q_return">නැවත සාදරයෙන් පිළිගනිමු. ඔබව ඇත්කර තැබුවේ කුමක්ද?</string>
+    <string name="lc_o_broke">දෝෂයක් පෙන්වා හෝ නතර විය</string>
+    <string name="lc_o_slow">එය ඉතා මන්දගාමී විය</string>
+    <string name="lc_o_wrong">ප්‍රතිඵලය මා ඉල්ලූ දේ නොවීය</string>
+    <string name="lc_o_other">වෙනත් යමක්</string>
+    <string name="lc_r_not_working">එය හොඳින් ක්‍රියා කළේ නැත</string>
+    <string name="lc_r_forgot">මට එය අමතක විය</string>
+    <string name="lc_r_other_tool">මම වෙනත් මෙවලමක් භාවිත කළා</string>
+    <string name="lc_r_busy">නිකම්ම කාර්යබහුල විය</string>
+    <string name="lc_notice_body">VibeBuild දිනකට වරක් අපගේම සේවාදායකයට නිර්නාමික භාවිත තොරතුරු යවයි: අහඹු යෙදුම් ID එකක්, යෙදුම් අනුවාදය, දුරකථන මාදිලිය, Android අනුවාදය, රට, භාෂාව, සහ අවසාන තිරය හෝ දෝෂ වර්ගය. ගැටලුවකින් පසු අප ඇසූ ප්‍රශ්නයකට ඔබ පිළිතුරු දෙන්නේ නම්, ඔබගේ පිළිතුර සහ ඔබ ටයිප් කරන ඕනෑම සටහනක් අපි යවමු. ගැටලු සොයා ඒවා විසඳීමට අපි මෙය භාවිත කරමු. ඔබේ යෙදුම් අදහස්, ප්‍රොම්ප්ට් හෝ ඔබ සාදන යෙදුම් අපි කිසිවිටෙක නොයවමු, අහඹු ID එක ඔබේ ගිණුමට සම්බන්ධ කර නැත. ඔබට ඕනෑම වේලාවක ගිණුම තුළ මෙය ක්‍රියාවිරහිත කළ හැක.</string>
+    <string name="lc_notice_ok">තේරුණා</string>
+    <string name="lc_notice_turn_off">ක්‍රියාවිරහිත කරන්න</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">මගේ භාවිත දත්ත මකන්න</string>
+    <string name="lifecycle_delete_subtitle">මෙම ස්ථාපනය සඳහා අප සතුව ඇති නිර්නාමික භාවිත වාර්තාව ඉවත් කර භාවිත බෙදාගැනීම ක්‍රියාවිරහිත කරයි.</string>
+    <string name="lifecycle_delete_id">ස්ථාපන හැඳුනුම: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">භාවිත දත්ත මකන්නද?</string>
+    <string name="lifecycle_delete_confirm_body">මෙය ස්ථාපන හැඳුනුම %1$s සඳහා අපගේ සේවාදායකයේ ඇති භාවිත වාර්තාව සහ පිළිතුරු මකා මෙම දුරකථනයේ භාවිත බෙදාගැනීම ක්‍රියාවිරහිත කරයි. මෙය ආපසු හැරවිය නොහැක.</string>
+    <string name="lifecycle_delete_confirm_ok">මකන්න</string>
+    <string name="lifecycle_delete_cancel">අවලංගු කරන්න</string>
+    <string name="lifecycle_delete_done">ඔබේ භාවිත දත්ත මකා දමන ලදී. භාවිත බෙදාගැනීම ක්‍රියාවිරහිතයි.</string>
+    <string name="lifecycle_delete_failed">දැන් මැකීමට නොහැකි විය. කිසිවක් වෙනස් නොවීය. කරුණාකර පසුව නැවත උත්සාහ කරන්න.</string>
 </resources>

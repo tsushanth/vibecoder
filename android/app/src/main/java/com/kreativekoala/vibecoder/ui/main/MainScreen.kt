@@ -71,6 +71,10 @@ fun MainScreen(
     )
 
     var selectedTabIndex by remember { mutableIntStateOf(1) }
+    // Install lifecycle (no-op while the feature is off): which tab the person is on.
+    LaunchedEffect(selectedTabIndex) {
+        com.kreativekoala.vibecoder.lifecycle.LifecycleReporter.onScreen(listOf("apps", "create", "browse", "account").getOrNull(selectedTabIndex))
+    }
 
     val isSystemDown by viewModel.isSystemDown.collectAsState()
     val systemMessage by viewModel.systemMessage.collectAsState()

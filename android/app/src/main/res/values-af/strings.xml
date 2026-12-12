@@ -594,4 +594,40 @@
     <string name="nsug_action_stop_all">Stop alles</string>
     <string name="nsug_stopped_app">Vir hierdie program gestop.</string>
     <string name="nsug_stopped_all">Vir al jou programme gestop.</string>
+
+    <string name="lc_consent_title">Help ons om probleme reg te stel?</string>
+    <string name="lc_consent_body">Laat VibeBuild toe om een keer per dag anonieme gebruiksinligting na ons eie bediener te stuur: \'n ewekansige toep-ID, toepweergawe, foonmodel, Android-weergawe, land, taal, en die laaste skerm of tipe fout. As jy \'n vraag beantwoord wat ons ná \'n probleem vra, stuur ons jou antwoord en enige nota wat jy tik. Ons gebruik dit om probleme te vind en reg te stel. Ons stuur nooit jou toep-idees, opdragte of die toepassings wat jy bou nie, en die ewekansige ID is nie aan jou rekening gekoppel nie. Jy kan dit enige tyd in Rekening afskakel.</string>
+    <string name="lc_consent_allow">Laat toe</string>
+    <string name="lc_settings_title">Anonieme gebruiksinligting</string>
+    <string name="lc_settings_subtitle">Stuur \'n daaglikse anonieme rekord na VibeBuild en beantwoord kort vrae ná probleme</string>
+    <string name="lc_prompt_send">Stuur</string>
+    <string name="lc_prompt_not_now">Nie nou nie</string>
+    <string name="lc_prompt_never">Moenie weer vra nie</string>
+    <string name="lc_prompt_note_hint">Enigiets anders? (opsioneel, geen persoonlike besonderhede)</string>
+    <string name="lc_q_build_failed">Jou bou het nie gewerk nie. Wat het gebeur?</string>
+    <string name="lc_q_build_slow">Jou bou het baie lank geneem. Wat het gebeur?</string>
+    <string name="lc_q_preview_failed">Die voorskou het nie gelaai nie. Wat het gebeur?</string>
+    <string name="lc_q_publish_failed">Publisering het nie gewerk nie. Wat het gebeur?</string>
+    <string name="lc_q_return">Welkom terug. Wat het jou weggehou?</string>
+    <string name="lc_o_broke">Dit het \'n fout gewys of gestop</string>
+    <string name="lc_o_slow">Dit was te stadig</string>
+    <string name="lc_o_wrong">Die resultaat was nie wat ek gevra het nie</string>
+    <string name="lc_o_other">Iets anders</string>
+    <string name="lc_r_not_working">Dit het nie goed gewerk nie</string>
+    <string name="lc_r_forgot">Ek het daarvan vergeet</string>
+    <string name="lc_r_other_tool">Ek het \'n ander hulpmiddel gebruik</string>
+    <string name="lc_r_busy">Net besig</string>
+    <string name="lc_notice_body">VibeBuild stuur een keer per dag anonieme gebruiksinligting na ons eie bediener: \'n ewekansige toep-ID, toepweergawe, foonmodel, Android-weergawe, land, taal, en die laaste skerm of tipe fout. As jy \'n vraag beantwoord wat ons ná \'n probleem vra, stuur ons jou antwoord en enige nota wat jy tik. Ons gebruik dit om probleme te vind en reg te stel. Ons stuur nooit jou toep-idees, opdragte of die toepassings wat jy bou nie, en die ewekansige ID is nie aan jou rekening gekoppel nie. Jy kan dit enige tyd in Rekening afskakel.</string>
+    <string name="lc_notice_ok">Verstaan</string>
+    <string name="lc_notice_turn_off">Skakel af</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Vee my gebruiksdata uit</string>
+    <string name="lifecycle_delete_subtitle">Verwyder die anonieme gebruiksrekord wat ons vir hierdie installasie hou en skakel die deel van gebruik af.</string>
+    <string name="lifecycle_delete_id">Installasie-ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Gebruiksdata uitvee?</string>
+    <string name="lifecycle_delete_confirm_body">Dit vee die gebruiksrekord en enige antwoorde wat ons vir installasie-ID %1$s op ons bediener hou uit en skakel die deel van gebruik op hierdie foon af. Dit kan nie ongedaan gemaak word nie.</string>
+    <string name="lifecycle_delete_confirm_ok">Vee uit</string>
+    <string name="lifecycle_delete_cancel">Kanselleer</string>
+    <string name="lifecycle_delete_done">Jou gebruiksdata is uitgevee. Die deel van gebruik is af.</string>
+    <string name="lifecycle_delete_failed">Kon nie nou uitvee nie. Niks is verander nie. Probeer asseblief later weer.</string>
 </resources>

@@ -594,4 +594,40 @@
     <string name="nsug_action_stop_all">បញ្ឈប់ទាំងអស់</string>
     <string name="nsug_stopped_app">បានបញ្ឈប់សម្រាប់កម្មវិធីនេះ។</string>
     <string name="nsug_stopped_all">បានបញ្ឈប់សម្រាប់កម្មវិធីទាំងអស់របស់អ្នក។</string>
+
+    <string name="lc_consent_title">ជួយយើងដោះស្រាយបញ្ហាឬទេ?</string>
+    <string name="lc_consent_body">អនុញ្ញាតឱ្យ VibeBuild ផ្ញើព័ត៌មានប្រើប្រាស់អនាមិកទៅកាន់ម៉ាស៊ីនមេរបស់យើងផ្ទាល់មួយដងក្នុងមួយថ្ងៃ៖ លេខសម្គាល់កម្មវិធី (ID) ចៃដន្យ កំណែកម្មវិធី ម៉ូដែលទូរសព្ទ កំណែ Android ប្រទេស ភាសា និងអេក្រង់ចុងក្រោយ ឬប្រភេទកំហុស។ ប្រសិនបើអ្នកឆ្លើយសំណួរដែលយើងសួរបន្ទាប់ពីមានបញ្ហា យើងនឹងផ្ញើចម្លើយរបស់អ្នក និងកំណត់ចំណាំណាមួយដែលអ្នកវាយ។ យើងប្រើវាដើម្បីស្វែងរក និងដោះស្រាយបញ្ហា។ យើងមិនដែលផ្ញើគំនិតកម្មវិធី ពាក្យបញ្ជា ឬកម្មវិធីដែលអ្នកបង្កើតឡើយ ហើយ ID ចៃដន្យមិនត្រូវបានភ្ជាប់ទៅគណនីរបស់អ្នកទេ។ អ្នកអាចបិទវាបានក្នុងគណនី គ្រប់ពេលវេលា។</string>
+    <string name="lc_consent_allow">អនុញ្ញាត</string>
+    <string name="lc_settings_title">ព័ត៌មានប្រើប្រាស់អនាមិក</string>
+    <string name="lc_settings_subtitle">ផ្ញើកំណត់ត្រាអនាមិករាល់ថ្ងៃទៅ VibeBuild និងឆ្លើយសំណួរខ្លីៗបន្ទាប់ពីមានបញ្ហា</string>
+    <string name="lc_prompt_send">ផ្ញើ</string>
+    <string name="lc_prompt_not_now">មិនមែនឥឡូវ</string>
+    <string name="lc_prompt_never">កុំសួរម្ដងទៀត</string>
+    <string name="lc_prompt_note_hint">មានអ្វីផ្សេងទៀតទេ? (ស្រេចចិត្ត គ្មានព័ត៌មានផ្ទាល់ខ្លួន)</string>
+    <string name="lc_q_build_failed">ការបង្កើតរបស់អ្នកមិនដំណើរការទេ។ តើមានអ្វីកើតឡើង?</string>
+    <string name="lc_q_build_slow">ការបង្កើតរបស់អ្នកចំណាយពេលយូរណាស់។ តើមានអ្វីកើតឡើង?</string>
+    <string name="lc_q_preview_failed">ការមើលជាមុនមិនបានផ្ទុកទេ។ តើមានអ្វីកើតឡើង?</string>
+    <string name="lc_q_publish_failed">ការផ្សព្វផ្សាយមិនដំណើរការទេ។ តើមានអ្វីកើតឡើង?</string>
+    <string name="lc_q_return">សូមស្វាគមន៍ការត្រឡប់មកវិញ។ តើអ្វីធ្វើឱ្យអ្នកបាត់ទៅ?</string>
+    <string name="lc_o_broke">វាបង្ហាញកំហុស ឬឈប់ដំណើរការ</string>
+    <string name="lc_o_slow">វាយឺតពេក</string>
+    <string name="lc_o_wrong">លទ្ធផលមិនដូចអ្វីដែលខ្ញុំបានស្នើទេ</string>
+    <string name="lc_o_other">អ្វីផ្សេងទៀត</string>
+    <string name="lc_r_not_working">វាដំណើរការមិនល្អ</string>
+    <string name="lc_r_forgot">ខ្ញុំភ្លេចអំពីវា</string>
+    <string name="lc_r_other_tool">ខ្ញុំបានប្រើឧបករណ៍ផ្សេង</string>
+    <string name="lc_r_busy">គ្រាន់តែរវល់</string>
+    <string name="lc_notice_body">VibeBuild ផ្ញើព័ត៌មានប្រើប្រាស់អនាមិកទៅកាន់ម៉ាស៊ីនមេរបស់យើងផ្ទាល់មួយដងក្នុងមួយថ្ងៃ៖ លេខសម្គាល់កម្មវិធី (ID) ចៃដន្យ កំណែកម្មវិធី ម៉ូដែលទូរសព្ទ កំណែ Android ប្រទេស ភាសា និងអេក្រង់ចុងក្រោយ ឬប្រភេទកំហុស។ ប្រសិនបើអ្នកឆ្លើយសំណួរដែលយើងសួរបន្ទាប់ពីមានបញ្ហា យើងនឹងផ្ញើចម្លើយរបស់អ្នក និងកំណត់ចំណាំណាមួយដែលអ្នកវាយ។ យើងប្រើវាដើម្បីស្វែងរក និងដោះស្រាយបញ្ហា។ យើងមិនដែលផ្ញើគំនិតកម្មវិធី ពាក្យបញ្ជា ឬកម្មវិធីដែលអ្នកបង្កើតឡើយ ហើយ ID ចៃដន្យមិនត្រូវបានភ្ជាប់ទៅគណនីរបស់អ្នកទេ។ អ្នកអាចបិទវាបានក្នុងគណនី គ្រប់ពេលវេលា។</string>
+    <string name="lc_notice_ok">យល់ហើយ</string>
+    <string name="lc_notice_turn_off">បិទ</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">លុបទិន្នន័យការប្រើប្រាស់របស់ខ្ញុំ</string>
+    <string name="lifecycle_delete_subtitle">លុបកំណត់ត្រាការប្រើប្រាស់អនាមិកដែលយើងរក្សាទុកសម្រាប់ការដំឡើងនេះ ហើយបិទការចែករំលែកការប្រើប្រាស់។</string>
+    <string name="lifecycle_delete_id">លេខសម្គាល់ការដំឡើង៖ %1$s</string>
+    <string name="lifecycle_delete_confirm_title">លុបទិន្នន័យការប្រើប្រាស់?</string>
+    <string name="lifecycle_delete_confirm_body">វានឹងលុបកំណត់ត្រាការប្រើប្រាស់ និងចម្លើយណាមួយដែលយើងរក្សាទុកសម្រាប់លេខសម្គាល់ការដំឡើង %1$s ពីម៉ាស៊ីនមេរបស់យើង ហើយបិទការចែករំលែកការប្រើប្រាស់លើទូរសព្ទនេះ។ មិនអាចត្រឡប់វិញបានទេ។</string>
+    <string name="lifecycle_delete_confirm_ok">លុប</string>
+    <string name="lifecycle_delete_cancel">បោះបង់</string>
+    <string name="lifecycle_delete_done">ទិន្នន័យការប្រើប្រាស់របស់អ្នកត្រូវបានលុប។ ការចែករំលែកការប្រើប្រាស់ត្រូវបានបិទ។</string>
+    <string name="lifecycle_delete_failed">មិនអាចលុបបានឥឡូវនេះទេ។ គ្មានអ្វីត្រូវបានផ្លាស់ប្តូរទេ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។</string>
 </resources>

@@ -594,4 +594,40 @@
     <string name="nsug_action_stop_all">Gelditu guztiak</string>
     <string name="nsug_stopped_app">Aplikazio honetarako geldituta.</string>
     <string name="nsug_stopped_all">Zure aplikazio guztietarako geldituta.</string>
+
+    <string name="lc_consent_title">Arazoak konpontzen lagunduko diguzu?</string>
+    <string name="lc_consent_body">Baimendu VibeBuild-ek erabilera-informazio anonimoa gure zerbitzarira bidal dezan egunean behin: aplikazioaren ausazko ID bat, aplikazioaren bertsioa, telefono-eredua, Android bertsioa, herrialdea, hizkuntza eta azken pantaila edo errore-mota. Arazo baten ondoren egiten dugun galdera erantzuten baduzu, zure erantzuna eta idazten duzun oharra bidaliko ditugu. Hori arazoak aurkitzeko eta konpontzeko erabiltzen dugu. Ez dugu inoiz bidaltzen zure aplikazio-ideiarik, prompt-ik edo eraikitzen dituzun aplikaziorik, eta ausazko IDa ez dago zure kontuarekin lotuta. Edonoiz desaktiba dezakezu Kontua atalean.</string>
+    <string name="lc_consent_allow">Baimendu</string>
+    <string name="lc_settings_title">Erabilera-informazio anonimoa</string>
+    <string name="lc_settings_subtitle">Bidali VibeBuild-i eguneroko erregistro anonimo bat eta erantzun galdera laburrei arazoen ondoren</string>
+    <string name="lc_prompt_send">Bidali</string>
+    <string name="lc_prompt_not_now">Orain ez</string>
+    <string name="lc_prompt_never">Ez galdetu berriro</string>
+    <string name="lc_prompt_note_hint">Beste zerbait? (aukerakoa, datu pertsonalik gabe)</string>
+    <string name="lc_q_build_failed">Zure eraikuntzak ez du funtzionatu. Zer gertatu da?</string>
+    <string name="lc_q_build_slow">Zure eraikuntzak oso denbora luzea behar izan du. Zer gertatu da?</string>
+    <string name="lc_q_preview_failed">Aurrebista ez da kargatu. Zer gertatu da?</string>
+    <string name="lc_q_publish_failed">Argitaratzeak ez du funtzionatu. Zer gertatu da?</string>
+    <string name="lc_q_return">Ongi etorri berriro. Zerk eduki zaitu urrun?</string>
+    <string name="lc_o_broke">Errore bat erakutsi du edo gelditu da</string>
+    <string name="lc_o_slow">Motelegia izan da</string>
+    <string name="lc_o_wrong">Emaitza ez zen eskatu nuena</string>
+    <string name="lc_o_other">Beste zerbait</string>
+    <string name="lc_r_not_working">Ez zebilen ondo</string>
+    <string name="lc_r_forgot">Ahaztu egin zitzaidan</string>
+    <string name="lc_r_other_tool">Beste tresna bat erabili dut</string>
+    <string name="lc_r_busy">Lanpetuta nengoen besterik ez</string>
+    <string name="lc_notice_body">VibeBuild-ek erabilera-informazio anonimoa bidaltzen du gure zerbitzarira egunean behin: aplikazioaren ausazko ID bat, aplikazioaren bertsioa, telefono-eredua, Android bertsioa, herrialdea, hizkuntza eta azken pantaila edo errore-mota. Arazo baten ondoren egiten dugun galdera erantzuten baduzu, zure erantzuna eta idazten duzun oharra bidaliko ditugu. Hori arazoak aurkitzeko eta konpontzeko erabiltzen dugu. Ez dugu inoiz bidaltzen zure aplikazio-ideiarik, prompt-ik edo eraikitzen dituzun aplikaziorik, eta ausazko IDa ez dago zure kontuarekin lotuta. Edonoiz desaktiba dezakezu Kontua atalean.</string>
+    <string name="lc_notice_ok">Ulertu dut</string>
+    <string name="lc_notice_turn_off">Desaktibatu</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Ezabatu nire erabilera-datuak</string>
+    <string name="lifecycle_delete_subtitle">Instalazio honetarako dugun erabilera-erregistro anonimoa kentzen du eta erabileraren partekatzea desaktibatzen du.</string>
+    <string name="lifecycle_delete_id">Instalazio IDa: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Erabilera-datuak ezabatu?</string>
+    <string name="lifecycle_delete_confirm_body">Honek %1$s instalazio IDarentzat zerbitzarian dugun erabilera-erregistroa eta erantzunak ezabatzen ditu, eta telefono honetan erabileraren partekatzea desaktibatzen du. Ezin da desegin.</string>
+    <string name="lifecycle_delete_confirm_ok">Ezabatu</string>
+    <string name="lifecycle_delete_cancel">Utzi</string>
+    <string name="lifecycle_delete_done">Zure erabilera-datuak ezabatu dira. Erabileraren partekatzea desaktibatuta dago.</string>
+    <string name="lifecycle_delete_failed">Ezin izan da orain ezabatu. Ez da ezer aldatu. Saiatu berriro geroago.</string>
 </resources>

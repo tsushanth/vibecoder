@@ -655,4 +655,40 @@
     <string name="nsug_action_stop_all">Detener todo</string>
     <string name="nsug_stopped_app">Detenido para esta app.</string>
     <string name="nsug_stopped_all">Detenido para todas tus apps.</string>
+
+    <string name="lc_consent_title">¿Nos ayudas a solucionar problemas?</string>
+    <string name="lc_consent_body">Permite que VibeBuild envíe a nuestro propio servidor, una vez al día, información de uso anónima: un ID de aplicación aleatorio, la versión de la aplicación, el modelo del teléfono, la versión de Android, el país, el idioma y la última pantalla o el tipo de error. Si respondes a una pregunta que te hacemos después de un problema, enviamos tu respuesta y cualquier nota que escribas. Lo usamos para encontrar y solucionar problemas. Nunca enviamos tus ideas de aplicaciones, tus instrucciones ni las aplicaciones que creas, y el ID aleatorio no está vinculado a tu cuenta. Puedes desactivarlo en Cuenta en cualquier momento.</string>
+    <string name="lc_consent_allow">Permitir</string>
+    <string name="lc_settings_title">Información de uso anónima</string>
+    <string name="lc_settings_subtitle">Envía a VibeBuild un registro diario anónimo y responde preguntas breves después de problemas</string>
+    <string name="lc_prompt_send">Enviar</string>
+    <string name="lc_prompt_not_now">Ahora no</string>
+    <string name="lc_prompt_never">No volver a preguntar</string>
+    <string name="lc_prompt_note_hint">¿Algo más? (opcional, sin datos personales)</string>
+    <string name="lc_q_build_failed">Tu compilación no funcionó. ¿Qué pasó?</string>
+    <string name="lc_q_build_slow">Tu compilación tardó mucho. ¿Qué pasó?</string>
+    <string name="lc_q_preview_failed">La vista previa no se cargó. ¿Qué pasó?</string>
+    <string name="lc_q_publish_failed">La publicación no funcionó. ¿Qué pasó?</string>
+    <string name="lc_q_return">Te damos la bienvenida de nuevo. ¿Qué te alejó?</string>
+    <string name="lc_o_broke">Mostró un error o se detuvo</string>
+    <string name="lc_o_slow">Fue demasiado lento</string>
+    <string name="lc_o_wrong">El resultado no era lo que pedí</string>
+    <string name="lc_o_other">Otra cosa</string>
+    <string name="lc_r_not_working">No funcionaba bien</string>
+    <string name="lc_r_forgot">Me olvidé</string>
+    <string name="lc_r_other_tool">Usé otra herramienta</string>
+    <string name="lc_r_busy">Simplemente estaba ocupado/a</string>
+    <string name="lc_notice_body">VibeBuild envía a nuestro propio servidor, una vez al día, información de uso anónima: un ID de aplicación aleatorio, la versión de la aplicación, el modelo del teléfono, la versión de Android, el país, el idioma y la última pantalla o el tipo de error. Si respondes a una pregunta que te hacemos después de un problema, enviamos tu respuesta y cualquier nota que escribas. Lo usamos para encontrar y solucionar problemas. Nunca enviamos tus ideas de aplicaciones, tus instrucciones ni las aplicaciones que creas, y el ID aleatorio no está vinculado a tu cuenta. Puedes desactivarlo en Cuenta en cualquier momento.</string>
+    <string name="lc_notice_ok">Entendido</string>
+    <string name="lc_notice_turn_off">Desactivar</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Eliminar mis datos de uso</string>
+    <string name="lifecycle_delete_subtitle">Elimina el registro de uso anónimo que tenemos de esta instalación y desactiva el uso compartido de datos de uso.</string>
+    <string name="lifecycle_delete_id">ID de instalación: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">¿Eliminar los datos de uso?</string>
+    <string name="lifecycle_delete_confirm_body">Esto elimina de nuestro servidor el registro de uso y las respuestas que tenemos para el ID de instalación %1$s, y desactiva el uso compartido de datos de uso en este teléfono. No se puede deshacer.</string>
+    <string name="lifecycle_delete_confirm_ok">Eliminar</string>
+    <string name="lifecycle_delete_cancel">Cancelar</string>
+    <string name="lifecycle_delete_done">Tus datos de uso se han eliminado. El uso compartido está desactivado.</string>
+    <string name="lifecycle_delete_failed">No se pudo eliminar ahora. No se cambió nada. Inténtalo de nuevo más tarde.</string>
 </resources>

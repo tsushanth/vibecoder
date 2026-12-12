@@ -655,4 +655,40 @@
     <string name="nsug_action_stop_all">Tout arrêter</string>
     <string name="nsug_stopped_app">Arrêté pour cette appli.</string>
     <string name="nsug_stopped_all">Arrêté pour toutes vos applis.</string>
+
+    <string name="lc_consent_title">Nous aider à corriger les problèmes ?</string>
+    <string name="lc_consent_body">Autoriser VibeBuild à envoyer une fois par jour des informations d\'utilisation anonymes à notre propre serveur : un identifiant d\'application aléatoire, la version de l\'application, le modèle du téléphone, la version d\'Android, le pays, la langue, ainsi que le dernier écran ou le type d\'erreur. Si vous répondez à une question posée après un problème, nous envoyons votre réponse et la remarque que vous saisissez éventuellement. Nous utilisons ces informations pour détecter et corriger les problèmes. Nous n\'envoyons jamais vos idées d\'applications, vos instructions ni les applications que vous créez, et l\'identifiant aléatoire n\'est pas lié à votre compte. Vous pouvez désactiver cette option à tout moment dans Compte.</string>
+    <string name="lc_consent_allow">Autoriser</string>
+    <string name="lc_settings_title">Informations d\'utilisation anonymes</string>
+    <string name="lc_settings_subtitle">Envoyer à VibeBuild un relevé anonyme quotidien et répondre à de courtes questions après un problème</string>
+    <string name="lc_prompt_send">Envoyer</string>
+    <string name="lc_prompt_not_now">Pas maintenant</string>
+    <string name="lc_prompt_never">Ne plus demander</string>
+    <string name="lc_prompt_note_hint">Autre chose ? (facultatif, sans données personnelles)</string>
+    <string name="lc_q_build_failed">Votre création n\'a pas abouti. Que s\'est-il passé ?</string>
+    <string name="lc_q_build_slow">Votre création a pris très longtemps. Que s\'est-il passé ?</string>
+    <string name="lc_q_preview_failed">L\'aperçu ne s\'est pas chargé. Que s\'est-il passé ?</string>
+    <string name="lc_q_publish_failed">La publication n\'a pas fonctionné. Que s\'est-il passé ?</string>
+    <string name="lc_q_return">Content de vous revoir. Qu\'est-ce qui vous a tenu à l\'écart ?</string>
+    <string name="lc_o_broke">Une erreur s\'est affichée ou cela s\'est arrêté</string>
+    <string name="lc_o_slow">C\'était trop lent</string>
+    <string name="lc_o_wrong">Le résultat ne correspondait pas à ma demande</string>
+    <string name="lc_o_other">Autre chose</string>
+    <string name="lc_r_not_working">Cela ne fonctionnait pas bien</string>
+    <string name="lc_r_forgot">J\'ai oublié</string>
+    <string name="lc_r_other_tool">J\'ai utilisé un autre outil</string>
+    <string name="lc_r_busy">J\'étais simplement occupé</string>
+    <string name="lc_notice_body">VibeBuild envoie une fois par jour des informations d\'utilisation anonymes à notre propre serveur : un identifiant d\'application aléatoire, la version de l\'application, le modèle du téléphone, la version d\'Android, le pays, la langue, ainsi que le dernier écran ou le type d\'erreur. Si vous répondez à une question posée après un problème, nous envoyons votre réponse et la remarque que vous saisissez éventuellement. Nous utilisons ces informations pour détecter et corriger les problèmes. Nous n\'envoyons jamais vos idées d\'applications, vos instructions ni les applications que vous créez, et l\'identifiant aléatoire n\'est pas lié à votre compte. Vous pouvez désactiver cette option à tout moment dans Compte.</string>
+    <string name="lc_notice_ok">Compris</string>
+    <string name="lc_notice_turn_off">Désactiver</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Supprimer mes données d\'utilisation</string>
+    <string name="lifecycle_delete_subtitle">Supprime l\'enregistrement d\'utilisation anonyme que nous détenons pour cette installation et désactive le partage des données d\'utilisation.</string>
+    <string name="lifecycle_delete_id">ID d\'installation : %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Supprimer les données d\'utilisation ?</string>
+    <string name="lifecycle_delete_confirm_body">Cela supprime de notre serveur l\'enregistrement d\'utilisation et les réponses que nous détenons pour l\'ID d\'installation %1$s, et désactive le partage des données d\'utilisation sur ce téléphone. Cette action est irréversible.</string>
+    <string name="lifecycle_delete_confirm_ok">Supprimer</string>
+    <string name="lifecycle_delete_cancel">Annuler</string>
+    <string name="lifecycle_delete_done">Vos données d\'utilisation ont été supprimées. Le partage est désactivé.</string>
+    <string name="lifecycle_delete_failed">Suppression impossible pour le moment. Rien n\'a été modifié. Réessayez plus tard.</string>
 </resources>

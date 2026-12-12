@@ -136,7 +136,13 @@ fun UrlWebViewComposable(
                         userAgentString = "$userAgentString VibeBuildApp"
                     }
 
-                    webViewClient = WebViewClient()
+                    webViewClient = object : WebViewClient() {
+                        // The page itself (not a picture or script on it) could not be loaded: one of the moments the optional question may be asked.
+                        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
+                            super.onReceivedError(view, request, error)
+                            if (request.isForMainFrame) com.kreativekoala.vibecoder.lifecycle.RiskPrompts.onMoment(view.context.applicationContext, com.kreativekoala.vibecoder.lifecycle.Moment.PREVIEW_FAILED)
+                        }
+                    }
                     webChromeClient = chrome
 
                     setBackgroundColor(android.graphics.Color.BLACK)

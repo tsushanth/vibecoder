@@ -606,4 +606,40 @@
     <string name="nsug_action_stop_all">Вимкнути все</string>
     <string name="nsug_stopped_app">Вимкнено для цього додатка.</string>
     <string name="nsug_stopped_all">Вимкнено для всіх ваших додатків.</string>
+
+    <string name="lc_consent_title">Допоможете нам виправляти проблеми?</string>
+    <string name="lc_consent_body">Дозвольте VibeBuild раз на день надсилати анонімні дані про використання на наш власний сервер: випадковий ідентифікатор додатка, версію додатка, модель телефона, версію Android, країну, мову та останній екран або тип помилки. Якщо ви відповісте на запитання, яке ми поставимо після проблеми, ми надішлемо вашу відповідь і будь-яку нотатку, яку ви введете. Ми використовуємо це, щоб знаходити й виправляти проблеми. Ми ніколи не надсилаємо ваші ідеї додатків, запити або додатки, які ви створюєте, а випадковий ідентифікатор не пов’язаний з вашим обліковим записом. Ви можете вимкнути це в розділі «Обліковий запис» у будь-який час.</string>
+    <string name="lc_consent_allow">Дозволити</string>
+    <string name="lc_settings_title">Анонімні дані про використання</string>
+    <string name="lc_settings_subtitle">Надсилати VibeBuild щоденний анонімний запис і відповідати на короткі запитання після проблем</string>
+    <string name="lc_prompt_send">Надіслати</string>
+    <string name="lc_prompt_not_now">Не зараз</string>
+    <string name="lc_prompt_never">Більше не питати</string>
+    <string name="lc_prompt_note_hint">Ще щось? (необов’язково, без особистих даних)</string>
+    <string name="lc_q_build_failed">Ваша збірка не спрацювала. Що сталося?</string>
+    <string name="lc_q_build_slow">Ваша збірка тривала дуже довго. Що сталося?</string>
+    <string name="lc_q_preview_failed">Попередній перегляд не завантажився. Що сталося?</string>
+    <string name="lc_q_publish_failed">Публікація не спрацювала. Що сталося?</string>
+    <string name="lc_q_return">З поверненням. Що вас стримувало?</string>
+    <string name="lc_o_broke">З’явилася помилка або все зупинилося</string>
+    <string name="lc_o_slow">Було надто повільно</string>
+    <string name="lc_o_wrong">Результат не відповідає моєму запиту</string>
+    <string name="lc_o_other">Щось інше</string>
+    <string name="lc_r_not_working">Працювало погано</string>
+    <string name="lc_r_forgot">Я забув(-ла) про це</string>
+    <string name="lc_r_other_tool">Я користувався(-лася) іншим інструментом</string>
+    <string name="lc_r_busy">Просто не було часу</string>
+    <string name="lc_notice_body">VibeBuild раз на день надсилає анонімні дані про використання на наш власний сервер: випадковий ідентифікатор додатка, версію додатка, модель телефона, версію Android, країну, мову та останній екран або тип помилки. Якщо ви відповісте на запитання, яке ми поставимо після проблеми, ми надішлемо вашу відповідь і будь-яку нотатку, яку ви введете. Ми використовуємо це, щоб знаходити й виправляти проблеми. Ми ніколи не надсилаємо ваші ідеї додатків, запити або додатки, які ви створюєте, а випадковий ідентифікатор не пов’язаний з вашим обліковим записом. Ви можете вимкнути це в розділі «Обліковий запис» у будь-який час.</string>
+    <string name="lc_notice_ok">Зрозуміло</string>
+    <string name="lc_notice_turn_off">Вимкнути</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Видалити мої дані про використання</string>
+    <string name="lifecycle_delete_subtitle">Видаляє анонімний запис про використання, який ми зберігаємо для цього встановлення, і вимикає передавання даних про використання.</string>
+    <string name="lifecycle_delete_id">ID встановлення: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Видалити дані про використання?</string>
+    <string name="lifecycle_delete_confirm_body">Це видалить з нашого сервера запис про використання та всі відповіді, які ми зберігаємо для ID встановлення %1$s, і вимкне передавання даних про використання на цьому телефоні. Цю дію не можна скасувати.</string>
+    <string name="lifecycle_delete_confirm_ok">Видалити</string>
+    <string name="lifecycle_delete_cancel">Скасувати</string>
+    <string name="lifecycle_delete_done">Ваші дані про використання видалено. Передавання вимкнено.</string>
+    <string name="lifecycle_delete_failed">Зараз видалити не вдалося. Нічого не змінено. Спробуйте пізніше.</string>
 </resources>

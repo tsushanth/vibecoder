@@ -594,4 +594,40 @@
     <string name="nsug_action_stop_all">Apturēt visiem</string>
     <string name="nsug_stopped_app">Apturēts šai lietotnei.</string>
     <string name="nsug_stopped_all">Apturēts visām jūsu lietotnēm.</string>
+
+    <string name="lc_consent_title">Palīdziet mums labot problēmas?</string>
+    <string name="lc_consent_body">Atļaujiet VibeBuild reizi dienā nosūtīt anonīmu lietošanas informāciju uz mūsu pašu serveri: nejaušu lietotnes ID, lietotnes versiju, tālruņa modeli, Android versiju, valsti, valodu un pēdējo ekrānu vai kļūdas veidu. Ja atbildēsit uz jautājumu, ko uzdodam pēc problēmas, mēs nosūtīsim jūsu atbildi un jebkuru jūsu ierakstīto piezīmi. Mēs to izmantojam, lai atrastu un labotu problēmas. Mēs nekad nesūtām jūsu lietotņu idejas, uzvednes vai jūsu izveidotās lietotnes, un nejaušais ID nav saistīts ar jūsu kontu. To varat izslēgt sadaļā Konts jebkurā laikā.</string>
+    <string name="lc_consent_allow">Atļaut</string>
+    <string name="lc_settings_title">Anonīma lietošanas informācija</string>
+    <string name="lc_settings_subtitle">Sūtīt VibeBuild ikdienas anonīmu ierakstu un atbildēt uz īsiem jautājumiem pēc problēmām</string>
+    <string name="lc_prompt_send">Sūtīt</string>
+    <string name="lc_prompt_not_now">Ne tagad</string>
+    <string name="lc_prompt_never">Vairs nejautāt</string>
+    <string name="lc_prompt_note_hint">Vēl kas? (neobligāti, bez personas datiem)</string>
+    <string name="lc_q_build_failed">Jūsu veidošana nenostrādāja. Kas notika?</string>
+    <string name="lc_q_build_slow">Jūsu veidošana ilga ļoti ilgi. Kas notika?</string>
+    <string name="lc_q_preview_failed">Priekšskatījums neielādējās. Kas notika?</string>
+    <string name="lc_q_publish_failed">Publicēšana nenostrādāja. Kas notika?</string>
+    <string name="lc_q_return">Laipni lūdzam atpakaļ. Kas jūs aizkavēja?</string>
+    <string name="lc_o_broke">Tā parādīja kļūdu vai apstājās</string>
+    <string name="lc_o_slow">Tā bija pārāk lēna</string>
+    <string name="lc_o_wrong">Rezultāts nebija tāds, kādu es prasīju</string>
+    <string name="lc_o_other">Kaut kas cits</string>
+    <string name="lc_r_not_working">Tā nedarbojās labi</string>
+    <string name="lc_r_forgot">Es par to aizmirsu</string>
+    <string name="lc_r_other_tool">Es izmantoju citu rīku</string>
+    <string name="lc_r_busy">Man vienkārši nebija laika</string>
+    <string name="lc_notice_body">VibeBuild reizi dienā nosūta anonīmu lietošanas informāciju uz mūsu pašu serveri: nejaušu lietotnes ID, lietotnes versiju, tālruņa modeli, Android versiju, valsti, valodu un pēdējo ekrānu vai kļūdas veidu. Ja atbildēsit uz jautājumu, ko uzdodam pēc problēmas, mēs nosūtīsim jūsu atbildi un jebkuru jūsu ierakstīto piezīmi. Mēs to izmantojam, lai atrastu un labotu problēmas. Mēs nekad nesūtām jūsu lietotņu idejas, uzvednes vai jūsu izveidotās lietotnes, un nejaušais ID nav saistīts ar jūsu kontu. To varat izslēgt sadaļā Konts jebkurā laikā.</string>
+    <string name="lc_notice_ok">Sapratu</string>
+    <string name="lc_notice_turn_off">Izslēgt</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Dzēst manus lietojuma datus</string>
+    <string name="lifecycle_delete_subtitle">Noņem anonīmo lietojuma ierakstu, ko glabājam par šo instalāciju, un izslēdz lietojuma datu kopīgošanu.</string>
+    <string name="lifecycle_delete_id">Instalācijas ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Vai dzēst lietojuma datus?</string>
+    <string name="lifecycle_delete_confirm_body">Tas no mūsu servera izdzēš lietojuma ierakstu un visas atbildes, ko glabājam par instalācijas ID %1$s, un izslēdz lietojuma datu kopīgošanu šajā tālrunī. To nevar atsaukt.</string>
+    <string name="lifecycle_delete_confirm_ok">Dzēst</string>
+    <string name="lifecycle_delete_cancel">Atcelt</string>
+    <string name="lifecycle_delete_done">Jūsu lietojuma dati ir izdzēsti. Kopīgošana ir izslēgta.</string>
+    <string name="lifecycle_delete_failed">Šobrīd dzēst neizdevās. Nekas nav mainīts. Lūdzu, vēlāk mēģiniet vēlreiz.</string>
 </resources>

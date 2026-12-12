@@ -653,4 +653,41 @@
     <string name="nsug_action_stop_all">Stop all</string>
     <string name="nsug_stopped_app">Stopped for this app.</string>
     <string name="nsug_stopped_all">Stopped for all your apps.</string>
+
+    <!-- Install lifecycle record + short questions after a problem (OFF by default; see docs/uninstall-capture.md). lc_consent_* is the Allow wording for the EEA, UK and Switzerland; lc_notice_* is the one-time notice elsewhere. Machine-translated: needs a native read before the feature is turned on. -->
+    <string name="lc_consent_title">Help us fix problems?</string>
+    <string name="lc_consent_body">Allow VibeBuild to send anonymous usage information to our own server once a day: a random app ID, app version, phone model, Android version, country, language, and the last screen or error type. If you answer a question we ask after a problem, we send your answer and any note you type. We use this to find and fix problems. We never send your app ideas, prompts or the apps you build, and the random ID is not linked to your account. You can turn this off in Account at any time.</string>
+    <string name="lc_consent_allow">Allow</string>
+    <string name="lc_notice_body">VibeBuild sends anonymous usage information to our own server once a day: a random app ID, app version, phone model, Android version, country, language, and the last screen or error type. If you answer a question we ask after a problem, we send your answer and any note you type. We use this to find and fix problems. We never send your app ideas, prompts or the apps you build, and the random ID is not linked to your account. You can turn this off in Account at any time.</string>
+    <string name="lc_notice_ok">Got it</string>
+    <string name="lc_notice_turn_off">Turn off</string>
+    <string name="lc_settings_title">Anonymous usage information</string>
+    <string name="lc_settings_subtitle">Send VibeBuild a daily anonymous record and answer short questions after problems</string>
+    <string name="lc_prompt_send">Send</string>
+    <string name="lc_prompt_not_now">Not now</string>
+    <string name="lc_prompt_never">Don\'t ask again</string>
+    <string name="lc_prompt_note_hint">Anything else? (optional, no personal details)</string>
+    <string name="lc_q_build_failed">Your build did not work. What happened?</string>
+    <string name="lc_q_build_slow">Your build took a very long time. What happened?</string>
+    <string name="lc_q_preview_failed">The preview did not load. What happened?</string>
+    <string name="lc_q_publish_failed">Publishing did not work. What happened?</string>
+    <string name="lc_q_return">Welcome back. What kept you away?</string>
+    <string name="lc_o_broke">It showed an error or stopped</string>
+    <string name="lc_o_slow">It was too slow</string>
+    <string name="lc_o_wrong">The result was not what I asked for</string>
+    <string name="lc_o_other">Something else</string>
+    <string name="lc_r_not_working">It was not working well</string>
+    <string name="lc_r_forgot">I forgot about it</string>
+    <string name="lc_r_other_tool">I used another tool</string>
+    <string name="lc_r_busy">Just busy</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Delete my usage data</string>
+    <string name="lifecycle_delete_subtitle">Removes the anonymous usage record we hold for this install and turns usage sharing off.</string>
+    <string name="lifecycle_delete_id">Install ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Delete usage data?</string>
+    <string name="lifecycle_delete_confirm_body">This deletes the usage record and any answers we hold for install ID %1$s from our server and turns usage sharing off on this phone. It cannot be undone.</string>
+    <string name="lifecycle_delete_confirm_ok">Delete</string>
+    <string name="lifecycle_delete_cancel">Cancel</string>
+    <string name="lifecycle_delete_done">Your usage data was deleted. Usage sharing is off.</string>
+    <string name="lifecycle_delete_failed">Could not delete right now. Nothing was changed. Please try again later.</string>
 </resources>

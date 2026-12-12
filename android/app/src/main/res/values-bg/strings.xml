@@ -594,4 +594,40 @@
     <string name="nsug_action_stop_all">Спиране на всички</string>
     <string name="nsug_stopped_app">Спряно за това приложение.</string>
     <string name="nsug_stopped_all">Спряно за всичките ви приложения.</string>
+
+    <string name="lc_consent_title">Ще ни помогнете ли да поправяме проблеми?</string>
+    <string name="lc_consent_body">Позволете на VibeBuild да изпраща анонимна информация за използването до нашия собствен сървър веднъж дневно: случаен ID на приложението, версия на приложението, модел на телефона, версия на Android, държава, език и последния екран или типа грешка. Ако отговорите на въпрос, който задаваме след проблем, ще изпратим вашия отговор и всяка бележка, която въведете. Използваме това, за да откриваме и поправяме проблеми. Никога не изпращаме идеите ви за приложения, подканите ви или приложенията, които създавате, а случайният ID не е свързан с акаунта ви. Можете да изключите това по всяко време в Акаунт.</string>
+    <string name="lc_consent_allow">Разрешаване</string>
+    <string name="lc_settings_title">Анонимна информация за използването</string>
+    <string name="lc_settings_subtitle">Изпращане на ежедневен анонимен запис до VibeBuild и отговори на кратки въпроси след проблеми</string>
+    <string name="lc_prompt_send">Изпращане</string>
+    <string name="lc_prompt_not_now">Не сега</string>
+    <string name="lc_prompt_never">Не питай отново</string>
+    <string name="lc_prompt_note_hint">Нещо друго? (по избор, без лични данни)</string>
+    <string name="lc_q_build_failed">Създаването не проработи. Какво се случи?</string>
+    <string name="lc_q_build_slow">Създаването отне много дълго. Какво се случи?</string>
+    <string name="lc_q_preview_failed">Визуализацията не се зареди. Какво се случи?</string>
+    <string name="lc_q_publish_failed">Публикуването не проработи. Какво се случи?</string>
+    <string name="lc_q_return">Добре дошли отново. Какво ви държеше настрана?</string>
+    <string name="lc_o_broke">Показа грешка или спря</string>
+    <string name="lc_o_slow">Беше твърде бавно</string>
+    <string name="lc_o_wrong">Резултатът не беше това, което поисках</string>
+    <string name="lc_o_other">Нещо друго</string>
+    <string name="lc_r_not_working">Не работеше добре</string>
+    <string name="lc_r_forgot">Забравих за него</string>
+    <string name="lc_r_other_tool">Използвах друг инструмент</string>
+    <string name="lc_r_busy">Просто бях зает</string>
+    <string name="lc_notice_body">VibeBuild изпраща анонимна информация за използването до нашия собствен сървър веднъж дневно: случаен ID на приложението, версия на приложението, модел на телефона, версия на Android, държава, език и последния екран или типа грешка. Ако отговорите на въпрос, който задаваме след проблем, ще изпратим вашия отговор и всяка бележка, която въведете. Използваме това, за да откриваме и поправяме проблеми. Никога не изпращаме идеите ви за приложения, подканите ви или приложенията, които създавате, а случайният ID не е свързан с акаунта ви. Можете да изключите това по всяко време в Акаунт.</string>
+    <string name="lc_notice_ok">Разбрах</string>
+    <string name="lc_notice_turn_off">Изключване</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Изтрий данните ми за използване</string>
+    <string name="lifecycle_delete_subtitle">Премахва анонимния запис за използване, който съхраняваме за тази инсталация, и изключва споделянето на данни за използване.</string>
+    <string name="lifecycle_delete_id">ИД на инсталацията: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Да се изтрият ли данните за използване?</string>
+    <string name="lifecycle_delete_confirm_body">Това изтрива от нашия сървър записа за използване и всички отговори, които съхраняваме за ИД на инсталацията %1$s, и изключва споделянето на данни за използване на този телефон. Действието не може да бъде отменено.</string>
+    <string name="lifecycle_delete_confirm_ok">Изтрий</string>
+    <string name="lifecycle_delete_cancel">Отказ</string>
+    <string name="lifecycle_delete_done">Данните ви за използване бяха изтрити. Споделянето е изключено.</string>
+    <string name="lifecycle_delete_failed">В момента не може да се изтрие. Нищо не е променено. Опитайте отново по-късно.</string>
 </resources>

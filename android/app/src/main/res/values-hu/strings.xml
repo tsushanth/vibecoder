@@ -606,4 +606,40 @@
     <string name="nsug_action_stop_all">Összes leállítása</string>
     <string name="nsug_stopped_app">Leállítva ennél az alkalmazásnál.</string>
     <string name="nsug_stopped_all">Leállítva az összes alkalmazásánál.</string>
+
+    <string name="lc_consent_title">Segít a hibák javításában?</string>
+    <string name="lc_consent_body">Engedélyezi, hogy a VibeBuild naponta egyszer névtelen használati adatokat küldjön a saját szerverünkre: egy véletlenszerű alkalmazásazonosítót (ID), az alkalmazás verzióját, a telefon típusát, az Android-verziót, az országot, a nyelvet, valamint az utolsó képernyőt vagy a hiba típusát. Ha egy probléma után feltett kérdésünkre válaszol, elküldjük a válaszát és az esetleg beírt megjegyzését. Ezt a hibák megtalálására és javítására használjuk. Soha nem küldjük el az alkalmazásötleteit, a promptjait vagy az Ön által készített alkalmazásokat, és a véletlenszerű azonosító nincs a fiókjához kapcsolva. Ezt bármikor kikapcsolhatja a Fiók részben.</string>
+    <string name="lc_consent_allow">Engedélyezés</string>
+    <string name="lc_settings_title">Névtelen használati adatok</string>
+    <string name="lc_settings_subtitle">Napi névtelen adatküldés a VibeBuildnek, és válasz rövid kérdésekre probléma után</string>
+    <string name="lc_prompt_send">Küldés</string>
+    <string name="lc_prompt_not_now">Most nem</string>
+    <string name="lc_prompt_never">Ne kérdezzen újra</string>
+    <string name="lc_prompt_note_hint">Bármi más? (nem kötelező, személyes adatok nélkül)</string>
+    <string name="lc_q_build_failed">A létrehozás nem sikerült. Mi történt?</string>
+    <string name="lc_q_build_slow">A létrehozás nagyon sokáig tartott. Mi történt?</string>
+    <string name="lc_q_preview_failed">Az előnézet nem töltődött be. Mi történt?</string>
+    <string name="lc_q_publish_failed">A közzététel nem sikerült. Mi történt?</string>
+    <string name="lc_q_return">Üdv újra itt! Mi tartotta távol?</string>
+    <string name="lc_o_broke">Hibát jelzett, vagy leállt</string>
+    <string name="lc_o_slow">Túl lassú volt</string>
+    <string name="lc_o_wrong">Az eredmény nem az volt, amit kértem</string>
+    <string name="lc_o_other">Valami más</string>
+    <string name="lc_r_not_working">Nem működött jól</string>
+    <string name="lc_r_forgot">Elfelejtettem</string>
+    <string name="lc_r_other_tool">Másik eszközt használtam</string>
+    <string name="lc_r_busy">Csak sok dolgom volt</string>
+    <string name="lc_notice_body">A VibeBuild naponta egyszer névtelen használati adatokat küld a saját szerverünkre: egy véletlenszerű alkalmazásazonosítót (ID), az alkalmazás verzióját, a telefon típusát, az Android-verziót, az országot, a nyelvet, valamint az utolsó képernyőt vagy a hiba típusát. Ha egy probléma után feltett kérdésünkre válaszol, elküldjük a válaszát és az esetleg beírt megjegyzését. Ezt a hibák megtalálására és javítására használjuk. Soha nem küldjük el az alkalmazásötleteit, a promptjait vagy az Ön által készített alkalmazásokat, és a véletlenszerű azonosító nincs a fiókjához kapcsolva. Ezt bármikor kikapcsolhatja a Fiók részben.</string>
+    <string name="lc_notice_ok">Értettem</string>
+    <string name="lc_notice_turn_off">Kikapcsolás</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Használati adataim törlése</string>
+    <string name="lifecycle_delete_subtitle">Eltávolítja a telepítéshez tárolt névtelen használati rekordot, és kikapcsolja a használati adatok megosztását.</string>
+    <string name="lifecycle_delete_id">Telepítési azonosító: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Törli a használati adatokat?</string>
+    <string name="lifecycle_delete_confirm_body">Ez törli a szerverünkről a(z) %1$s telepítési azonosítóhoz tárolt használati rekordot és minden választ, és kikapcsolja a használati adatok megosztását ezen a telefonon. Ez nem vonható vissza.</string>
+    <string name="lifecycle_delete_confirm_ok">Törlés</string>
+    <string name="lifecycle_delete_cancel">Mégse</string>
+    <string name="lifecycle_delete_done">A használati adataid törölve lettek. A megosztás ki van kapcsolva.</string>
+    <string name="lifecycle_delete_failed">Most nem sikerült törölni. Semmi sem változott. Próbáld újra később.</string>
 </resources>

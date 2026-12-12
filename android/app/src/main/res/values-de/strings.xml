@@ -655,4 +655,40 @@
     <string name="nsug_action_stop_all">Alle stoppen</string>
     <string name="nsug_stopped_app">Für diese App gestoppt.</string>
     <string name="nsug_stopped_all">Für alle deine Apps gestoppt.</string>
+
+    <string name="lc_consent_title">Helfen Sie uns, Probleme zu beheben?</string>
+    <string name="lc_consent_body">Erlauben Sie VibeBuild, einmal täglich anonyme Nutzungsinformationen an unseren eigenen Server zu senden: eine zufällige App-ID, App-Version, Handymodell, Android-Version, Land, Sprache und den letzten Bildschirm oder Fehlertyp. Wenn Sie eine Frage beantworten, die wir nach einem Problem stellen, senden wir Ihre Antwort und jede Notiz, die Sie eingeben. Wir nutzen dies, um Probleme zu finden und zu beheben. Wir senden niemals Ihre App-Ideen, Prompts oder die Apps, die Sie erstellen, und die zufällige ID ist nicht mit Ihrem Konto verknüpft. Sie können dies jederzeit unter „Konto“ ausschalten.</string>
+    <string name="lc_consent_allow">Erlauben</string>
+    <string name="lc_settings_title">Anonyme Nutzungsinformationen</string>
+    <string name="lc_settings_subtitle">Täglich einen anonymen Datensatz an VibeBuild senden und nach Problemen kurze Fragen beantworten</string>
+    <string name="lc_prompt_send">Senden</string>
+    <string name="lc_prompt_not_now">Jetzt nicht</string>
+    <string name="lc_prompt_never">Nicht mehr fragen</string>
+    <string name="lc_prompt_note_hint">Noch etwas? (optional, keine persönlichen Angaben)</string>
+    <string name="lc_q_build_failed">Ihr Build hat nicht funktioniert. Was ist passiert?</string>
+    <string name="lc_q_build_slow">Ihr Build hat sehr lange gedauert. Was ist passiert?</string>
+    <string name="lc_q_preview_failed">Die Vorschau wurde nicht geladen. Was ist passiert?</string>
+    <string name="lc_q_publish_failed">Das Veröffentlichen hat nicht funktioniert. Was ist passiert?</string>
+    <string name="lc_q_return">Willkommen zurück. Was hat Sie ferngehalten?</string>
+    <string name="lc_o_broke">Es zeigte einen Fehler oder blieb stehen</string>
+    <string name="lc_o_slow">Es war zu langsam</string>
+    <string name="lc_o_wrong">Das Ergebnis war nicht das, worum ich gebeten hatte</string>
+    <string name="lc_o_other">Etwas anderes</string>
+    <string name="lc_r_not_working">Es hat nicht gut funktioniert</string>
+    <string name="lc_r_forgot">Ich habe es vergessen</string>
+    <string name="lc_r_other_tool">Ich habe ein anderes Tool verwendet</string>
+    <string name="lc_r_busy">Einfach beschäftigt</string>
+    <string name="lc_notice_body">VibeBuild sendet einmal täglich anonyme Nutzungsinformationen an unseren eigenen Server: eine zufällige App-ID, App-Version, Handymodell, Android-Version, Land, Sprache und den letzten Bildschirm oder Fehlertyp. Wenn Sie eine Frage beantworten, die wir nach einem Problem stellen, senden wir Ihre Antwort und jede Notiz, die Sie eingeben. Wir nutzen dies, um Probleme zu finden und zu beheben. Wir senden niemals Ihre App-Ideen, Prompts oder die Apps, die Sie erstellen, und die zufällige ID ist nicht mit Ihrem Konto verknüpft. Sie können dies jederzeit unter „Konto“ ausschalten.</string>
+    <string name="lc_notice_ok">Verstanden</string>
+    <string name="lc_notice_turn_off">Ausschalten</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Meine Nutzungsdaten löschen</string>
+    <string name="lifecycle_delete_subtitle">Entfernt den anonymen Nutzungsdatensatz, den wir für diese Installation speichern, und schaltet die Weitergabe von Nutzungsdaten aus.</string>
+    <string name="lifecycle_delete_id">Installations-ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Nutzungsdaten löschen?</string>
+    <string name="lifecycle_delete_confirm_body">Dadurch werden der Nutzungsdatensatz und alle Antworten, die wir für die Installations-ID %1$s auf unserem Server speichern, gelöscht und die Weitergabe von Nutzungsdaten auf diesem Telefon ausgeschaltet. Das lässt sich nicht rückgängig machen.</string>
+    <string name="lifecycle_delete_confirm_ok">Löschen</string>
+    <string name="lifecycle_delete_cancel">Abbrechen</string>
+    <string name="lifecycle_delete_done">Deine Nutzungsdaten wurden gelöscht. Die Weitergabe ist ausgeschaltet.</string>
+    <string name="lifecycle_delete_failed">Löschen ist gerade nicht möglich. Es wurde nichts geändert. Bitte versuche es später erneut.</string>
 </resources>

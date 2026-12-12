@@ -606,4 +606,40 @@
     <string name="nsug_action_stop_all">Lopeta kaikki</string>
     <string name="nsug_stopped_app">Lopetettu tämän sovelluksen osalta.</string>
     <string name="nsug_stopped_all">Lopetettu kaikkien sovellustesi osalta.</string>
+
+    <string name="lc_consent_title">Autatko meitä korjaamaan ongelmia?</string>
+    <string name="lc_consent_body">Sallitko, että VibeBuild lähettää kerran päivässä nimetöntä käyttötietoa omalle palvelimellemme: satunnainen sovellus-ID, sovelluksen versio, puhelimen malli, Androidin versio, maa, kieli sekä viimeisin näkymä tai virheen tyyppi. Jos vastaat ongelman jälkeen esitettävään kysymykseen, lähetämme vastauksesi ja kirjoittamasi lisähuomautuksen. Käytämme tietoja ongelmien löytämiseen ja korjaamiseen. Emme koskaan lähetä sovellusideoitasi, kehotteitasi emmekä rakentamiasi sovelluksia, eikä satunnaista tunnusta ole yhdistetty tiliisi. Voit poistaa tämän käytöstä milloin tahansa Tili-osiossa.</string>
+    <string name="lc_consent_allow">Salli</string>
+    <string name="lc_settings_title">Nimetön käyttötieto</string>
+    <string name="lc_settings_subtitle">Lähetä VibeBuildille päivittäinen nimetön tieto ja vastaa lyhyisiin kysymyksiin ongelmien jälkeen</string>
+    <string name="lc_prompt_send">Lähetä</string>
+    <string name="lc_prompt_not_now">Ei nyt</string>
+    <string name="lc_prompt_never">Älä kysy uudelleen</string>
+    <string name="lc_prompt_note_hint">Haluatko lisätä jotain? (valinnainen, ei henkilötietoja)</string>
+    <string name="lc_q_build_failed">Rakennuksesi ei onnistunut. Mitä tapahtui?</string>
+    <string name="lc_q_build_slow">Rakennuksesi kesti hyvin kauan. Mitä tapahtui?</string>
+    <string name="lc_q_preview_failed">Esikatselu ei latautunut. Mitä tapahtui?</string>
+    <string name="lc_q_publish_failed">Julkaisu ei onnistunut. Mitä tapahtui?</string>
+    <string name="lc_q_return">Tervetuloa takaisin. Mikä piti sinut poissa?</string>
+    <string name="lc_o_broke">Se näytti virheen tai pysähtyi</string>
+    <string name="lc_o_slow">Se oli liian hidas</string>
+    <string name="lc_o_wrong">Tulos ei ollut sitä, mitä pyysin</string>
+    <string name="lc_o_other">Jokin muu</string>
+    <string name="lc_r_not_working">Se ei toiminut kunnolla</string>
+    <string name="lc_r_forgot">Unohdin sen</string>
+    <string name="lc_r_other_tool">Käytin toista työkalua</string>
+    <string name="lc_r_busy">Minulla oli vain kiire</string>
+    <string name="lc_notice_body">VibeBuild lähettää kerran päivässä nimetöntä käyttötietoa omalle palvelimellemme: satunnainen sovellus-ID, sovelluksen versio, puhelimen malli, Androidin versio, maa, kieli sekä viimeisin näkymä tai virheen tyyppi. Jos vastaat ongelman jälkeen esitettävään kysymykseen, lähetämme vastauksesi ja kirjoittamasi lisähuomautuksen. Käytämme tietoja ongelmien löytämiseen ja korjaamiseen. Emme koskaan lähetä sovellusideoitasi, kehotteitasi emmekä rakentamiasi sovelluksia, eikä satunnaista tunnusta ole yhdistetty tiliisi. Voit poistaa tämän käytöstä milloin tahansa Tili-osiossa.</string>
+    <string name="lc_notice_ok">Selvä</string>
+    <string name="lc_notice_turn_off">Poista käytöstä</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Poista käyttötietoni</string>
+    <string name="lifecycle_delete_subtitle">Poistaa tästä asennuksesta säilyttämämme anonyymin käyttötietueen ja poistaa käyttötietojen jakamisen käytöstä.</string>
+    <string name="lifecycle_delete_id">Asennuksen tunnus: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Poistetaanko käyttötiedot?</string>
+    <string name="lifecycle_delete_confirm_body">Tämä poistaa palvelimeltamme asennuksen tunnuksen %1$s käyttötietueen ja mahdolliset vastaukset sekä poistaa käyttötietojen jakamisen käytöstä tässä puhelimessa. Tätä ei voi peruuttaa.</string>
+    <string name="lifecycle_delete_confirm_ok">Poista</string>
+    <string name="lifecycle_delete_cancel">Peruuta</string>
+    <string name="lifecycle_delete_done">Käyttötietosi poistettiin. Käyttötietojen jakaminen on pois päältä.</string>
+    <string name="lifecycle_delete_failed">Poistaminen ei onnistunut juuri nyt. Mitään ei muutettu. Yritä myöhemmin uudelleen.</string>
 </resources>

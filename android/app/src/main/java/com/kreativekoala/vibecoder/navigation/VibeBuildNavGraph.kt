@@ -86,6 +86,16 @@ fun VibeBuildNavGraph() {
         }
     }
 
+    // Install lifecycle (no-ops while the feature is off): the screen the person was last on, the one-time notice and the one
+    // optional question, which appear only once they are past sign-in and the first-run screens.
+    LaunchedEffect(currentRoute) {
+        // The main route is skipped: its tabs report themselves (create, apps, browse, account).
+        if (currentRoute != null && currentRoute != Screen.Main.route) com.kreativekoala.vibecoder.lifecycle.LifecycleReporter.onScreen(currentRoute)
+    }
+    val inApp = isAuthenticated && currentRoute != null && currentRoute !in beforeTheApp
+    com.kreativekoala.vibecoder.ui.lifecycle.LifecycleDialogs(inApp = inApp)
+    com.kreativekoala.vibecoder.ui.lifecycle.LifecycleNotice(inApp = inApp)
+
     NavHost(
         navController = navController,
         startDestination = startDestination
