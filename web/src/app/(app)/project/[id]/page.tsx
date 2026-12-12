@@ -50,6 +50,7 @@ import type { ChatMessage } from '@/types/project';
 import { ALL_FREE, effectiveTier } from '@/lib/pricing';
 import { COLLAB_CAPABILITIES, readNextSteps, readNotes, readReply, type NextStep } from '@/lib/collaborator';
 import { clearChange, followChange, keepChange, readChange, type PendingChange } from '@/lib/pendingChange';
+import { trackFailure } from '@/lib/posthog';
 
 function buildChatFromVersions(
   versions: ProjectVersion[],
@@ -376,6 +377,7 @@ export default function ProjectBuilderPage() {
             }
           } else if (event.type === 'error') {
             clearChange(id);
+            trackFailure('tweak', event.systemBusy ? 'worker_busy' : 'error');
             genStore.setError(event.error, event.systemBusy);
             store.addChatMessage({
               id: `error-${Date.now()}`,
@@ -404,6 +406,7 @@ export default function ProjectBuilderPage() {
             const messages = useProjectStore.getState().chatMessages;
             store.setChatMessages(messages.slice(0, -1));
           } else {
+            if (!(err instanceof TypeError)) trackFailure('tweak', 'error');
             genStore.setError(msg);
             store.addChatMessage({
               id: `error-${Date.now()}`,
@@ -509,6 +512,7 @@ export default function ProjectBuilderPage() {
       downloadBase64(r.apk, `${name}.apk`, 'application/vnd.android.package-archive');
       setExportNote({ kind: 'ok', text: ta('exportDone') });
     } catch (err) {
+      trackFailure('export', 'error');
       const detail = err instanceof Error ? err.message : '';
       setExportNote({ kind: 'error', text: detail ? ta('exportFailedWith', { error: detail }) : ta('exportFailed') });
     } finally {
