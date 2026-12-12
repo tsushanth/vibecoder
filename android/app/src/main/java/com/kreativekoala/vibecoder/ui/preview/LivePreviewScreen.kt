@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -38,12 +39,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.kreativekoala.vibecoder.R
 import com.kreativekoala.vibecoder.data.model.TweakOutcome
 import com.kreativekoala.vibecoder.ui.components.TweakOutcomeCard
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents
 import com.kreativekoala.vibecoder.ui.theme.*
+import com.kreativekoala.vibecoder.util.CopyFeedback
 import com.kreativekoala.vibecoder.util.rememberSpeechRecognizer
 import java.io.File
 
@@ -445,6 +449,7 @@ fun LivePreviewScreen(
                         IconButton(
                             onClick = {
                                 clipboardManager.setText(AnnotatedString(deployedUrl))
+                                CopyFeedback.show(context)
                             },
                             modifier = Modifier.size(32.dp)
                         ) {
@@ -507,7 +512,13 @@ fun LivePreviewScreen(
                     )
                 }
                 IconButton(
-                    onClick = { onFeedback("down") },
+                    onClick = {
+                        onFeedback("down")
+                        // Give the next step: open the change box with the keyboard, unless a change is already running.
+                        if (!isTweaking) {
+                            if (showTweakBar) tweakFocusRequester.requestFocus() else showTweakBar = true
+                        }
+                    },
                     enabled = feedbackSent == null,
                     modifier = Modifier.size(36.dp)
                 ) {
@@ -596,7 +607,7 @@ fun LivePreviewScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.Bottom // the buttons stay by the last line as the box grows
                         ) {
                             OutlinedTextField(
                                 value = tweakText,
@@ -605,10 +616,16 @@ fun LivePreviewScreen(
                                     .weight(1f)
                                     .focusRequester(tweakFocusRequester),
                                 placeholder = {
-                                    Text(stringResource(R.string.live_preview_change_hint), color = TextTertiary)
+                                    Text(
+                                        stringResource(if (feedbackSent == "down" && tweakText.isEmpty()) R.string.live_preview_change_hint_after_down else R.string.live_preview_change_hint),
+                                        color = TextTertiary
+                                    )
                                 },
                                 enabled = !isTweaking,
-                                singleLine = true,
+                                // a change is a sentence or two: it wraps (up to 4 lines, so the preview keeps its room), Enter adds a line
+                                singleLine = false,
+                                maxLines = 4,
+                                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Default),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = VibePurple,
                                     unfocusedBorderColor = DarkBorder,

@@ -404,6 +404,7 @@
     <string name="custom_domain_pro_feature">النطاقات المخصصة ميزة في Pro</string>
     <string name="live_preview_monetize_soon">تحقيق الدخل (قريبًا)</string>
     <string name="live_preview_change_hint">ماذا تريد أن تغيّر؟</string>
+    <string name="live_preview_change_hint_after_down">ما الذي يجب تغييره؟</string>
     <string name="live_preview_feedback_thanks">شكرًا على ملاحظاتك!</string>
     <string name="live_preview_feedback_ask">ما رأيك في هذا؟</string>
     <string name="cd_thumbs_up">إبهام لأعلى</string>

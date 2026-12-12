@@ -355,6 +355,7 @@
     <string name="custom_domain_pro_feature">Az egyéni domainek Pro funkciók</string>
     <string name="live_preview_monetize_soon">Bevételszerzés (hamarosan)</string>
     <string name="live_preview_change_hint">Mit szeretnél módosítani?</string>
+    <string name="live_preview_change_hint_after_down">Min kellene változtatni?</string>
     <string name="live_preview_feedback_thanks">Köszönjük a visszajelzést!</string>
     <string name="live_preview_feedback_ask">Tetszik?</string>
     <string name="cd_thumbs_up">Hüvelykujj felfelé</string>

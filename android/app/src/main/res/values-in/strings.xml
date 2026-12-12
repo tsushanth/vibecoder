@@ -404,6 +404,7 @@
     <string name="custom_domain_pro_feature">Domain kustom adalah fitur Pro</string>
     <string name="live_preview_monetize_soon">Monetisasi (Segera Hadir)</string>
     <string name="live_preview_change_hint">Apa yang ingin Anda ubah?</string>
+    <string name="live_preview_change_hint_after_down">Apa yang perlu diubah?</string>
     <string name="live_preview_feedback_thanks">Terima kasih atas masukan Anda!</string>
     <string name="live_preview_feedback_ask">Bagaimana menurut Anda?</string>
     <string name="cd_thumbs_up">Jempol ke atas</string>

@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">Хувийн домэйн нь Pro боломж юм</string>
     <string name="live_preview_monetize_soon">Орлого олох (Тун удахгүй)</string>
     <string name="live_preview_change_hint">Та юуг өөрчлөхийг хүсэж байна?</string>
+    <string name="live_preview_change_hint_after_down">Юуг өөрчлөх ёстой вэ?</string>
     <string name="live_preview_feedback_thanks">Санал хүсэлтэд баярлалаа!</string>
     <string name="live_preview_feedback_ask">Энэ ямар байна?</string>
     <string name="cd_thumbs_up">Лайк</string>

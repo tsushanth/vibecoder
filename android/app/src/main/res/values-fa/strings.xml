@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">دامنه‌های سفارشی یک قابلیت Pro هستند</string>
     <string name="live_preview_monetize_soon">کسب درآمد (به‌زودی)</string>
     <string name="live_preview_change_hint">چه چیزی را می‌خواهید تغییر دهید؟</string>
+    <string name="live_preview_change_hint_after_down">چه چیزی باید تغییر کند؟</string>
     <string name="live_preview_feedback_thanks">از بازخورد شما سپاسگزاریم!</string>
     <string name="live_preview_feedback_ask">نظرتان درباره این چیست؟</string>
     <string name="cd_thumbs_up">پسندیدن</string>

@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">Vikoa maalum ni kipengele cha Pro</string>
     <string name="live_preview_monetize_soon">Pata mapato (Inakuja Hivi Karibuni)</string>
     <string name="live_preview_change_hint">Ungependa kubadilisha nini?</string>
+    <string name="live_preview_change_hint_after_down">Nini kinapaswa kubadilishwa?</string>
     <string name="live_preview_feedback_thanks">Asante kwa maoni yako!</string>
     <string name="live_preview_feedback_ask">Je, hii ikoje?</string>
     <string name="cd_thumbs_up">Kidole gumba juu</string>

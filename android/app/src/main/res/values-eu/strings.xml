@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">Domeinu pertsonalizatuak Pro funtzio bat dira</string>
     <string name="live_preview_monetize_soon">Dirua atera (Laster)</string>
     <string name="live_preview_change_hint">Zer aldatu nahiko zenuke?</string>
+    <string name="live_preview_change_hint_after_down">Zer aldatu behar da?</string>
     <string name="live_preview_feedback_thanks">Eskerrik asko zure iritziagatik!</string>
     <string name="live_preview_feedback_ask">Zer iruditzen zaizu?</string>
     <string name="cd_thumbs_up">Erpuru gora</string>

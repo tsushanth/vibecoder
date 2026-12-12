@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">Pasirinktiniai domenai yra Pro funkcija</string>
     <string name="live_preview_monetize_soon">Monetizuoti (netrukus)</string>
     <string name="live_preview_change_hint">Ką norėtumėte pakeisti?</string>
+    <string name="live_preview_change_hint_after_down">Ką reikėtų pakeisti?</string>
     <string name="live_preview_feedback_thanks">Ačiū už atsiliepimą!</string>
     <string name="live_preview_feedback_ask">Kaip jums?</string>
     <string name="cd_thumbs_up">Nykštys aukštyn</string>

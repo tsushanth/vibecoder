@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">Прилагођени домени су Pro функција</string>
     <string name="live_preview_monetize_soon">Монетизација (ускоро)</string>
     <string name="live_preview_change_hint">Шта желите да промените?</string>
+    <string name="live_preview_change_hint_after_down">Шта треба променити?</string>
     <string name="live_preview_feedback_thanks">Хвала на повратним информацијама!</string>
     <string name="live_preview_feedback_ask">Како вам се чини?</string>
     <string name="cd_thumbs_up">Палац горе</string>

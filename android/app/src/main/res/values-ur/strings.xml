@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">حسب ضرورت ڈومینز Pro فیچر ہیں</string>
     <string name="live_preview_monetize_soon">کمائی (جلد آ رہا ہے)</string>
     <string name="live_preview_change_hint">آپ کیا تبدیل کرنا چاہیں گے؟</string>
+    <string name="live_preview_change_hint_after_down">کیا تبدیل ہونا چاہیے؟</string>
     <string name="live_preview_feedback_thanks">آپ کے فیڈ بیک کا شکریہ!</string>
     <string name="live_preview_feedback_ask">یہ کیسا ہے؟</string>
     <string name="cd_thumbs_up">پسندیدہ</string>

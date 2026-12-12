@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">ដែនផ្ទាល់ខ្លួនគឺជាមុខងារ Pro</string>
     <string name="live_preview_monetize_soon">រកប្រាក់ (ឆាប់ៗនេះ)</string>
     <string name="live_preview_change_hint">តើអ្នកចង់ផ្លាស់ប្តូរអ្វី?</string>
+    <string name="live_preview_change_hint_after_down">តើគួរផ្លាស់ប្តូរអ្វី?</string>
     <string name="live_preview_feedback_thanks">អរគុណសម្រាប់មតិកែលម្អរបស់អ្នក!</string>
     <string name="live_preview_feedback_ask">តើមើលទៅយ៉ាងម៉េចដែរ?</string>
     <string name="cd_thumbs_up">ចូលចិត្ត</string>

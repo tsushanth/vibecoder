@@ -402,6 +402,7 @@
     <string name="custom_domain_pro_feature">Özel alan adları bir Pro özelliğidir</string>
     <string name="live_preview_monetize_soon">Gelir elde et (Yakında)</string>
     <string name="live_preview_change_hint">Neyi değiştirmek istersiniz?</string>
+    <string name="live_preview_change_hint_after_down">Ne değişmeli?</string>
     <string name="live_preview_feedback_thanks">Geri bildiriminiz için teşekkürler!</string>
     <string name="live_preview_feedback_ask">Nasıl buldunuz?</string>
     <string name="cd_thumbs_up">Beğen</string>

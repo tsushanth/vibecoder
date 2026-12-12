@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">Domene po meri so funkcija Pro</string>
     <string name="live_preview_monetize_soon">Zaslužek (kmalu)</string>
     <string name="live_preview_change_hint">Kaj bi radi spremenili?</string>
+    <string name="live_preview_change_hint_after_down">Kaj bi bilo treba spremeniti?</string>
     <string name="live_preview_feedback_thanks">Hvala za povratne informacije!</string>
     <string name="live_preview_feedback_ask">Kako se vam zdi?</string>
     <string name="cd_thumbs_up">Palec gor</string>

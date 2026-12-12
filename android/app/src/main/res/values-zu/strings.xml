@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">Izizinda zakho kuyisici se-Pro</string>
     <string name="live_preview_monetize_soon">Thola imali (Kuyeza Maduze)</string>
     <string name="live_preview_change_hint">Ungathanda ukushintsha ini?</string>
+    <string name="live_preview_change_hint_after_down">Yini okufanele ishintshe?</string>
     <string name="live_preview_feedback_thanks">Siyabonga ngempendulo yakho!</string>
     <string name="live_preview_feedback_ask">Kunjani lokhu?</string>
     <string name="cd_thumbs_up">Isithupha phezulu</string>

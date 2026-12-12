@@ -402,6 +402,7 @@
     <string name="custom_domain_pro_feature">Domínios personalizados são um recurso do Pro</string>
     <string name="live_preview_monetize_soon">Monetizar (em breve)</string>
     <string name="live_preview_change_hint">O que você gostaria de mudar?</string>
+    <string name="live_preview_change_hint_after_down">O que deveria mudar?</string>
     <string name="live_preview_feedback_thanks">Obrigado pelo seu feedback!</string>
     <string name="live_preview_feedback_ask">O que achou?</string>
     <string name="cd_thumbs_up">Joinha para cima</string>

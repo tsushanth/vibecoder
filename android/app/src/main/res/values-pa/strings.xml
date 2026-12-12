@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">ਕਸਟਮ ਡੋਮੇਨ Pro ਫੀਚਰ ਹਨ</string>
     <string name="live_preview_monetize_soon">ਕਮਾਈ ਕਰੋ (ਜਲਦੀ ਆ ਰਿਹਾ ਹੈ)</string>
     <string name="live_preview_change_hint">ਤੁਸੀਂ ਕੀ ਬਦਲਣਾ ਚਾਹੋਗੇ?</string>
+    <string name="live_preview_change_hint_after_down">ਕੀ ਬਦਲਣਾ ਚਾਹੀਦਾ ਹੈ?</string>
     <string name="live_preview_feedback_thanks">ਤੁਹਾਡੇ ਫੀਡਬੈਕ ਲਈ ਧੰਨਵਾਦ!</string>
     <string name="live_preview_feedback_ask">ਇਹ ਕਿਵੇਂ ਲੱਗਿਆ?</string>
     <string name="cd_thumbs_up">ਅੰਗੂਠਾ ਉੱਪਰ</string>

@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">Уласныя дамены даступныя ў Pro</string>
     <string name="live_preview_monetize_soon">Манетызацыя (хутка)</string>
     <string name="live_preview_change_hint">Што вы хочаце змяніць?</string>
+    <string name="live_preview_change_hint_after_down">Што трэба змяніць?</string>
     <string name="live_preview_feedback_thanks">Дзякуй за водгук!</string>
     <string name="live_preview_feedback_ask">Як вам гэта?</string>
     <string name="cd_thumbs_up">Падабаецца</string>

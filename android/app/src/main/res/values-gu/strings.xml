@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">કસ્ટમ ડોમેન એ Pro સુવિધા છે</string>
     <string name="live_preview_monetize_soon">કમાણી કરો (ટૂંક સમયમાં)</string>
     <string name="live_preview_change_hint">તમે શું બદલવા માંગો છો?</string>
+    <string name="live_preview_change_hint_after_down">શું બદલવું જોઈએ?</string>
     <string name="live_preview_feedback_thanks">તમારા પ્રતિભાવ બદલ આભાર!</string>
     <string name="live_preview_feedback_ask">આ કેવું લાગ્યું?</string>
     <string name="cd_thumbs_up">થમ્બ્સ અપ</string>

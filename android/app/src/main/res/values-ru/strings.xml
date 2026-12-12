@@ -402,6 +402,7 @@
     <string name="custom_domain_pro_feature">Собственные домены доступны в Pro</string>
     <string name="live_preview_monetize_soon">Монетизация (скоро)</string>
     <string name="live_preview_change_hint">Что бы вы хотели изменить?</string>
+    <string name="live_preview_change_hint_after_down">Что нужно изменить?</string>
     <string name="live_preview_feedback_thanks">Спасибо за отзыв!</string>
     <string name="live_preview_feedback_ask">Как вам?</string>
     <string name="cd_thumbs_up">Нравится</string>
