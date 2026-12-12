@@ -19,6 +19,8 @@ import com.kreativekoala.vibecoder.data.model.TweakOutcome
 import com.kreativekoala.vibecoder.data.model.BuildPlan
 import com.kreativekoala.vibecoder.data.model.BuildQuestion
 import com.kreativekoala.vibecoder.data.remote.SseHttpErrors
+import com.kreativekoala.vibecoder.lifecycle.Moment
+import com.kreativekoala.vibecoder.lifecycle.RiskPrompts
 import com.kreativekoala.vibecoder.data.model.ProgressEvent
 import com.kreativekoala.vibecoder.data.model.Project
 import com.kreativekoala.vibecoder.data.model.SseEvent
@@ -820,7 +822,7 @@ class CreateViewModel @Inject constructor(
             var tick = 0
             while (_uiState.value.chatStage == ChatStage.Building) {
                 if (System.currentTimeMillis() - started > 12 * 60_000L) {
-                    failBuild(appContext.appString(R.string.err_build_maybe_running))
+                    failBuild(appContext.appString(R.string.err_build_maybe_running), Moment.BUILD_SLOW)
                     return@launch
                 }
                 delay(2_000)
@@ -895,20 +897,24 @@ class CreateViewModel @Inject constructor(
                     Log.d("Create", "Poll attempt $attempt failed: ${e.message}")
                 }
             }
-            failBuild(appContext.appString(R.string.err_build_maybe_running))
+            failBuild(appContext.appString(R.string.err_build_maybe_running), Moment.BUILD_SLOW)
         }
     }
 
-    private fun failBuild(message: String) {
+    /** [moment]: which failure this is for the install record and the optional question (a build that ran out of patience is [Moment.BUILD_SLOW]). */
+    private fun failBuild(message: String, moment: String = Moment.BUILD_FAILED) {
         clearChatSnapshot()
         viewModelScope.launch { userPreferences.clearPendingGeneration() }
+        var failed = false
         _uiState.update {
-            if (it.chatStage == ChatStage.Ready) it
+            failed = it.chatStage != ChatStage.Ready
+            if (!failed) it
             else {
                 com.kreativekoala.ratingkit.RatingKit.reportError() // stay quiet for a while after a failed build
                 it.copy(chatStage = ChatStage.Failed, buildFailure = message, buildFinishedAtMs = System.currentTimeMillis())
             }
         }
+        if (failed) RiskPrompts.onMoment(appContext, moment) // no-op unless the lifecycle feature is on and agreed to
     }
 
     /** The build server could not take the build: back to the composer with the words kept, and the busy dialog. */
@@ -1483,6 +1489,7 @@ class CreateViewModel @Inject constructor(
                         errorMessage = appContext.getString(R.string.create_error_publish_failed, e.message ?: "")
                     )
                 }
+                RiskPrompts.onMoment(appContext, Moment.PUBLISH_FAILED)
             }
         }
     }

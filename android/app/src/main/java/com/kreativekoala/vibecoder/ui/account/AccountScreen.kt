@@ -388,6 +388,8 @@ fun AccountScreen(
                 HorizontalDivider(color = DarkBorder)
                 // Idea notices: one switch for every app (the row stays out until the server has the setting)
                 com.kreativekoala.vibecoder.ui.suggestions.SuggestionAccountSwitch()
+                // Daily anonymous record + short questions after a problem: the row exists only while that feature is switched on
+                com.kreativekoala.vibecoder.ui.lifecycle.LifecycleAccountSwitch()
                 // Usage count: the Telegram row is on screen (once per app launch)
                 LaunchedEffect(Unit) { com.kreativekoala.vibecoder.ui.telegram.PromoEvents.impression(com.kreativekoala.vibecoder.ui.telegram.PromoEvents.Surface.ACCOUNT_ROW) }
                 SettingsRow(

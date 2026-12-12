@@ -15,6 +15,8 @@ import com.kreativekoala.vibecoder.data.model.Project
 import com.kreativekoala.vibecoder.data.model.SseEvent
 import com.kreativekoala.vibecoder.data.model.TweakOutcome
 import com.kreativekoala.vibecoder.data.repository.AuthRepository
+import com.kreativekoala.vibecoder.lifecycle.Moment
+import com.kreativekoala.vibecoder.lifecycle.RiskPrompts
 import com.kreativekoala.vibecoder.data.repository.DeployRepository
 import com.kreativekoala.vibecoder.data.repository.ProjectRepository
 import com.kreativekoala.vibecoder.util.ApkExport
@@ -181,12 +183,14 @@ class ProjectDetailViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(isLoadingPreview = false, errorMessage = appContext.appString(R.string.err_preview_create))
                     }
+                    RiskPrompts.onMoment(appContext, Moment.PREVIEW_FAILED)
                 }
             } catch (e: Exception) {
                 Log.e("ProjectDetail", "Auto-deploy preview failed: ${e.message}", e)
                 _uiState.update {
                     it.copy(isLoadingPreview = false, errorMessage = appContext.appString(R.string.err_preview_failed, e.message ?: ""))
                 }
+                RiskPrompts.onMoment(appContext, Moment.PREVIEW_FAILED)
             }
         }
     }
@@ -255,6 +259,7 @@ class ProjectDetailViewModel @Inject constructor(
                             errorMessage = appContext.appString(R.string.err_deploy_retry)
                         )
                     }
+                    RiskPrompts.onMoment(appContext, Moment.PUBLISH_FAILED)
                 }
             } catch (e: Exception) {
                 Log.e("ProjectDetail", appContext.appString(R.string.err_deploy_failed, e.message ?: ""), e)
@@ -264,6 +269,7 @@ class ProjectDetailViewModel @Inject constructor(
                         errorMessage = appContext.appString(R.string.err_deploy_failed, e.message ?: "")
                     )
                 }
+                RiskPrompts.onMoment(appContext, Moment.PUBLISH_FAILED)
             }
         }
     }
