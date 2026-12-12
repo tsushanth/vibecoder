@@ -21,6 +21,7 @@ import githubRoutes from './routes/github.routes.js';
 import { reconcileDomains } from './services/domainService.js';
 import appdataRoutes from './routes/appdata.routes.js';
 import { createSecretsRouter } from './routes/secrets.routes.js';
+import { createCollaborationRouter } from './routes/collaboration.routes.js';
 import { createUsageRouter } from './routes/usage.routes.js';
 import { createDataRouter } from './routes/data.routes.js';
 import { createSchemaPlanRouter } from './routes/schemaPlan.routes.js';
@@ -154,6 +155,7 @@ app.use('/api/events', eventsRoutes);
 app.use('/api/suggestions', suggestionsRoutes);
 app.use('/api/visits', visitsRoutes);
 app.use('/api/generate-auth', generateAuthRoutes);
+app.use('/api/projects', createCollaborationRouter()); // project collaboration: falls through untouched unless PROJECT_COLLAB=on
 app.use('/api/projects', projectsRoutes);
 app.use('/api/projects', codeAccessRoutes); // code view and ZIP download; each route steps aside unless its switch is on
 app.use('/api/subscriptions', subscriptionsRoutes);
