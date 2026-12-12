@@ -30,6 +30,7 @@ import com.kreativekoala.vibecoder.data.model.NextStepEventRequest
 import com.kreativekoala.vibecoder.data.model.NextStepItem
 import com.kreativekoala.vibecoder.data.model.NextStepsParser
 import com.kreativekoala.vibecoder.data.remote.VibeBuildApi
+import com.kreativekoala.vibecoder.service.FirebaseAnalyticsHelper
 import com.kreativekoala.vibecoder.ui.browse.ProjectCategory
 import com.kreativekoala.vibecoder.ui.theme.DarkBorder
 import com.kreativekoala.vibecoder.ui.theme.DarkSurfaceVariant
@@ -281,6 +282,7 @@ fun NextStepCard(
                     onClick = {
                         val intent = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, shareText) }
                         context.startActivity(Intent.createChooser(intent, shareLabel))
+                        FirebaseAnalyticsHelper.logProjectShared()
                     },
                     modifier = Modifier.fillMaxWidth(),
                     border = BorderStroke(1.dp, VibePurple)
