@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild gündə bir dəfə öz serverimizə anonim istifadə məlumatı göndərir: təsadüfi tətbiq ID-si, tətbiq versiyası, telefon modeli, Android versiyası, ölkə, dil və son ekran və ya xəta növü. Problemdən sonra verdiyimiz suala cavab versəniz, cavabınızı və yazdığınız qeydi göndəririk. Bundan problemləri tapmaq və həll etmək üçün istifadə edirik. Tətbiq ideyalarınızı, sorğularınızı və qurduğunuz tətbiqləri heç vaxt göndərmirik, təsadüfi ID hesabınızla əlaqələndirilmir. Bunu istənilən vaxt Hesab bölməsində söndürə bilərsiniz.</string>
     <string name="lc_notice_ok">Anladım</string>
     <string name="lc_notice_turn_off">Söndür</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">İstifadə məlumatlarımı sil</string>
+    <string name="lifecycle_delete_subtitle">Bu quraşdırma üçün saxladığımız anonim istifadə qeydini silir və istifadə paylaşımını söndürür.</string>
+    <string name="lifecycle_delete_id">Quraşdırma ID-si: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">İstifadə məlumatları silinsin?</string>
+    <string name="lifecycle_delete_confirm_body">Bu, %1$s quraşdırma ID-si üçün serverimizdə saxladığımız istifadə qeydini və cavabları silir və bu telefonda istifadə paylaşımını söndürür. Bunu geri qaytarmaq olmaz.</string>
+    <string name="lifecycle_delete_confirm_ok">Sil</string>
+    <string name="lifecycle_delete_cancel">Ləğv et</string>
+    <string name="lifecycle_delete_done">İstifadə məlumatlarınız silindi. İstifadə paylaşımı söndürülüb.</string>
+    <string name="lifecycle_delete_failed">İndi silmək mümkün olmadı. Heç nə dəyişmədi. Zəhmət olmasa sonra yenidən cəhd edin.</string>
 </resources>

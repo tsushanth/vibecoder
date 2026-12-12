@@ -679,4 +679,14 @@
     <string name="lc_notice_body">VibeBuild ส่งข้อมูลการใช้งานแบบไม่ระบุตัวตนไปยังเซิร์ฟเวอร์ของเราเองวันละครั้ง ได้แก่ รหัสแอปแบบสุ่ม เวอร์ชันแอป รุ่นโทรศัพท์ เวอร์ชัน Android ประเทศ ภาษา และหน้าจอสุดท้ายหรือประเภทข้อผิดพลาด หากคุณตอบคำถามที่เราถามหลังเกิดปัญหา เราจะส่งคำตอบของคุณและบันทึกที่คุณพิมพ์ เราใช้ข้อมูลนี้เพื่อค้นหาและแก้ไขปัญหา เราจะไม่ส่งไอเดียแอป พรอมต์ หรือแอปที่คุณสร้าง และรหัสแบบสุ่มนี้ไม่ได้เชื่อมโยงกับบัญชีของคุณ คุณปิดการส่งข้อมูลนี้ได้ทุกเมื่อในบัญชี</string>
     <string name="lc_notice_ok">รับทราบ</string>
     <string name="lc_notice_turn_off">ปิด</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">ลบข้อมูลการใช้งานของฉัน</string>
+    <string name="lifecycle_delete_subtitle">ลบบันทึกการใช้งานแบบไม่ระบุตัวตนที่เราเก็บไว้สำหรับการติดตั้งนี้ และปิดการแชร์ข้อมูลการใช้งาน</string>
+    <string name="lifecycle_delete_id">รหัสการติดตั้ง: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">ลบข้อมูลการใช้งานหรือไม่</string>
+    <string name="lifecycle_delete_confirm_body">การดำเนินการนี้จะลบบันทึกการใช้งานและคำตอบใดๆ ที่เราเก็บไว้สำหรับรหัสการติดตั้ง %1$s ออกจากเซิร์ฟเวอร์ของเรา และปิดการแชร์ข้อมูลการใช้งานบนโทรศัพท์เครื่องนี้ ไม่สามารถย้อนกลับได้</string>
+    <string name="lifecycle_delete_confirm_ok">ลบ</string>
+    <string name="lifecycle_delete_cancel">ยกเลิก</string>
+    <string name="lifecycle_delete_done">ลบข้อมูลการใช้งานของคุณแล้ว การแชร์ข้อมูลการใช้งานปิดอยู่</string>
+    <string name="lifecycle_delete_failed">ไม่สามารถลบได้ในขณะนี้ ไม่มีการเปลี่ยนแปลงใดๆ โปรดลองอีกครั้งในภายหลัง</string>
 </resources>

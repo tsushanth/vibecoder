@@ -79,7 +79,11 @@ A release that should turn it on needs those three properties set where the rele
 
 `android/app/src/main/java/com/kreativekoala/vibecoder/lifecycle/`: `LifecycleState.kt` (state, recorder, ids), `Heartbeat.kt` (payload), `Http.kt` (sender), `LifecycleGate.kt` (switch and consent logic), `RiskPrompts.kt` (moments, policy, answer payloads), `RiskPromptsHost.kt` (app glue and sending), `LifecycleReporter.kt` (WorkManager, entry point). UI: `ui/lifecycle/LifecycleDialogs.kt`. Hooks: `VibeBuildApplication`, `MainActivity`, `VibeBuildNavGraph`, `MainScreen` (tab ids), `AccountScreen`, `CreateViewModel`, `ProjectDetailViewModel`, `WebViewComposable`.
 
-No new permission. Adding WorkManager would have merged two (`RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`); the app manifest removes both with `tools:node="remove"` (the daily job is a plain network-constrained job; JobScheduler jobs survive a reboot at minSdk 26). Checked: the merged debug manifest's permission list is identical to main's. WorkManager's own services and receivers (not permissions) are added to the merged manifest.
+Permissions (owner decision 2026-12-11): WorkManager merges `RECEIVE_BOOT_COMPLETED` and `FOREGROUND_SERVICE`. `RECEIVE_BOOT_COMPLETED` is now ALLOWED (declared explicitly: a normal permission, no prompt) so the daily check-in is rescheduled after a reboot; `FOREGROUND_SERVICE` stays removed with `tools:node="remove"` (no foreground work). `DataDeletionTest` pins both. WorkManager's own services and receivers (not permissions) are added to the merged manifest.
+
+## Delete my usage data (decided 2026-12-11)
+
+Account, under the switch, only while capture is on: shows the install id (selectable, to copy or email us), asks to confirm, then `POST {base}/v1/delete {"app","iid"}` with `X-Report-Key`. The server deletes the install row and every answer for that id, answers 200 (also on a repeat, so it is idempotent) and refuses the id afterwards (HTTP 410 `{"ok":false,"deleted":true}` on the heartbeat and on answers). Only when the server confirms does the app switch capture off (`LifecycleReporter.setConsent(false)`: wipes the local id, counters and waiting answers). A failure changes nothing and can be retried. A 410 on the heartbeat or an answer does the same, so an id deleted by email also stops sending. Switching on again later creates a new random id with no link to the old one. Not covered: aggregate counts that carry no install id. Owner-only path by id: `sql/admin_delete_by_install_id.sql` in the report folder. Strings `lifecycle_delete_*` in English and all shipped locales (machine-translated, no native read).
 
 ## Play Data safety (draft, for when the switch is turned on)
 
@@ -100,7 +104,7 @@ Required vs optional: the daily record is on by default outside the EEA, UK and 
 
 Form answers that follow:
 - Encrypted in transit: Yes (https only; the app also blocks cleartext).
-- Users can request deletion: answer truthfully for now. Account deletion in the app does not delete this record (it is not linked to the account) and the app does not show the install id, so a person cannot yet ask for a specific record to be deleted. Records expire 400 days after the last daily record (answers 540 days). Do not tick "Yes" until a delete-by-install-id path and an install id shown in Account exist.
+- Users can request deletion: Yes, in the app (Account > Delete my usage data) and by email with the install id; the privacy text says how. Records also expire 400 days after the last daily record (answers 540 days). Aggregate counts with no install id are not deletable and are not personal data.
 - Not sold, not used for advertising: Yes. This feature reads no advertising id. (The existing SDKs are a separate declaration.)
 - Independent security review: unchanged.
 
@@ -111,5 +115,5 @@ Form answers that follow:
 3. Register the app in Supabase (`app_lifecycle.apps`, id `vibebuild`, its own key) only when you say go. Not done.
 4. Decide how the switch reaches phones: a release built with the three Gradle properties, or a new remote flag.
 5. Submit the Data safety changes in Play Console before or with the release.
-6. Decide whether to add a delete-by-install-id path (show the id in Account) before this goes to many users.
+6. Done 2026-12-11: delete-by-install-id path (id shown in Account, server route live). Remaining: phone test of the Delete flow.
 7. Test on the phone: the notice in both paths (a non-EEA SIM/locale and an EEA one), Account switch, one forced failure, one welcome-back (clear data and move the clock), airplane-mode answer then reconnect. Not done (no device use in this task).

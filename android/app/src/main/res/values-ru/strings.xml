@@ -679,4 +679,14 @@
     <string name="lc_notice_body">VibeBuild раз в день отправляет анонимные данные об использовании на наш собственный сервер: случайный ID приложения, версию приложения, модель телефона, версию Android, страну, язык и последний экран или тип ошибки. Если вы ответите на вопрос, который мы задаём после возникновения проблемы, мы отправим ваш ответ и любую заметку, которую вы введёте. Мы используем это, чтобы находить и исправлять проблемы. Мы никогда не отправляем ваши идеи приложений, промпты и создаваемые вами приложения, а случайный ID не связан с вашим аккаунтом. Вы можете отключить это в любой момент в разделе «Аккаунт».</string>
     <string name="lc_notice_ok">Понятно</string>
     <string name="lc_notice_turn_off">Отключить</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Удалить мои данные об использовании</string>
+    <string name="lifecycle_delete_subtitle">Удаляет анонимную запись об использовании, которую мы храним для этой установки, и отключает передачу данных об использовании.</string>
+    <string name="lifecycle_delete_id">ID установки: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Удалить данные об использовании?</string>
+    <string name="lifecycle_delete_confirm_body">Это удалит с нашего сервера запись об использовании и все ответы, которые мы храним для ID установки %1$s, и отключит передачу данных об использовании на этом телефоне. Это действие нельзя отменить.</string>
+    <string name="lifecycle_delete_confirm_ok">Удалить</string>
+    <string name="lifecycle_delete_cancel">Отмена</string>
+    <string name="lifecycle_delete_done">Ваши данные об использовании удалены. Передача отключена.</string>
+    <string name="lifecycle_delete_failed">Сейчас удалить не удалось. Ничего не изменилось. Повторите попытку позже.</string>
 </resources>

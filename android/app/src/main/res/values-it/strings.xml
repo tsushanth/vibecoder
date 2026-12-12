@@ -681,4 +681,14 @@
     <string name="lc_notice_body">VibeBuild invia una volta al giorno informazioni di utilizzo anonime al nostro server: un ID app casuale, la versione dell\'app, il modello del telefono, la versione di Android, il paese, la lingua e l\'ultima schermata o il tipo di errore. Se rispondi a una domanda che ti poniamo dopo un problema, inviamo la tua risposta e l\'eventuale nota che scrivi. Usiamo questi dati per individuare e risolvere i problemi. Non inviamo mai le tue idee per le app, i prompt o le app che crei, e l\'ID casuale non è collegato al tuo account. Puoi disattivarlo in qualsiasi momento in Account.</string>
     <string name="lc_notice_ok">Ho capito</string>
     <string name="lc_notice_turn_off">Disattiva</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Elimina i miei dati di utilizzo</string>
+    <string name="lifecycle_delete_subtitle">Rimuove il record di utilizzo anonimo che conserviamo per questa installazione e disattiva la condivisione dei dati di utilizzo.</string>
+    <string name="lifecycle_delete_id">ID installazione: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Eliminare i dati di utilizzo?</string>
+    <string name="lifecycle_delete_confirm_body">Questa azione elimina dal nostro server il record di utilizzo e le eventuali risposte che conserviamo per l\'ID installazione %1$s e disattiva la condivisione dei dati di utilizzo su questo telefono. Non può essere annullata.</string>
+    <string name="lifecycle_delete_confirm_ok">Elimina</string>
+    <string name="lifecycle_delete_cancel">Annulla</string>
+    <string name="lifecycle_delete_done">I tuoi dati di utilizzo sono stati eliminati. La condivisione è disattivata.</string>
+    <string name="lifecycle_delete_failed">Impossibile eliminare in questo momento. Non è cambiato nulla. Riprova più tardi.</string>
 </resources>

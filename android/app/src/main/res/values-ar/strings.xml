@@ -681,4 +681,14 @@
     <string name="lc_notice_body">يرسل VibeBuild معلومات استخدام مجهولة إلى خادمنا مرة واحدة يوميًا: معرّف عشوائي للتطبيق (ID)، وإصدار التطبيق، وطراز الهاتف، وإصدار Android، والبلد، واللغة، وآخر شاشة أو نوع الخطأ. إذا أجبت عن سؤال نطرحه بعد حدوث مشكلة، فسنرسل إجابتك وأي ملاحظة تكتبها. نستخدم ذلك لاكتشاف المشكلات وإصلاحها. لا نرسل أبدًا أفكار تطبيقاتك أو أوامرك أو التطبيقات التي تنشئها، والمعرّف العشوائي غير مرتبط بحسابك. يمكنك إيقاف ذلك في الحساب في أي وقت.</string>
     <string name="lc_notice_ok">حسنًا، فهمت</string>
     <string name="lc_notice_turn_off">إيقاف</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">حذف بيانات استخدامي</string>
+    <string name="lifecycle_delete_subtitle">يزيل سجل الاستخدام المجهول الذي نحتفظ به لهذا التثبيت ويوقف مشاركة الاستخدام.</string>
+    <string name="lifecycle_delete_id">معرّف التثبيت: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">حذف بيانات الاستخدام؟</string>
+    <string name="lifecycle_delete_confirm_body">سيؤدي هذا إلى حذف سجل الاستخدام وأي إجابات نحتفظ بها لمعرّف التثبيت %1$s من خادمنا وإيقاف مشاركة الاستخدام على هذا الهاتف. لا يمكن التراجع عن ذلك.</string>
+    <string name="lifecycle_delete_confirm_ok">حذف</string>
+    <string name="lifecycle_delete_cancel">إلغاء</string>
+    <string name="lifecycle_delete_done">تم حذف بيانات استخدامك. مشاركة الاستخدام متوقفة.</string>
+    <string name="lifecycle_delete_failed">تعذر الحذف الآن. لم يتغير شيء. يُرجى المحاولة لاحقًا.</string>
 </resources>

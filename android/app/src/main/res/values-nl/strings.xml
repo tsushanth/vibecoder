@@ -679,4 +679,14 @@
     <string name="lc_notice_body">VibeBuild stuurt eenmaal per dag anonieme gebruiksgegevens naar onze eigen server: een willekeurig app-ID, de appversie, het telefoonmodel, de Android-versie, het land, de taal en het laatste scherm of de laatste foutsoort. Als je een vraag beantwoordt die we na een probleem stellen, sturen we je antwoord en een eventuele opmerking die je typt. We gebruiken dit om problemen te vinden en op te lossen. We sturen nooit je app-ideeën, prompts of de apps die je bouwt, en het willekeurige ID is niet gekoppeld aan je account. Je kunt dit op elk moment uitschakelen onder Account.</string>
     <string name="lc_notice_ok">Begrepen</string>
     <string name="lc_notice_turn_off">Uitschakelen</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Mijn gebruiksgegevens verwijderen</string>
+    <string name="lifecycle_delete_subtitle">Verwijdert het anonieme gebruiksrecord dat we voor deze installatie bewaren en schakelt het delen van gebruik uit.</string>
+    <string name="lifecycle_delete_id">Installatie-ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Gebruiksgegevens verwijderen?</string>
+    <string name="lifecycle_delete_confirm_body">Hiermee worden het gebruiksrecord en eventuele antwoorden die we voor installatie-ID %1$s op onze server bewaren verwijderd en wordt het delen van gebruik op deze telefoon uitgeschakeld. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="lifecycle_delete_confirm_ok">Verwijderen</string>
+    <string name="lifecycle_delete_cancel">Annuleren</string>
+    <string name="lifecycle_delete_done">Je gebruiksgegevens zijn verwijderd. Het delen van gebruik staat uit.</string>
+    <string name="lifecycle_delete_failed">Verwijderen lukt nu niet. Er is niets gewijzigd. Probeer het later opnieuw.</string>
 </resources>

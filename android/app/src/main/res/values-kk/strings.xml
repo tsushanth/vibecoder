@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild қолданбасы күніне бір рет біздің өз серверімізге анонимді пайдалану ақпаратын жібереді: кездейсоқ қолданба ID, қолданба нұсқасы, телефон үлгісі, Android нұсқасы, ел, тіл және соңғы экран немесе қате түрі. Ақау болғаннан кейін қоятын сұрағымызға жауап берсеңіз, жауабыңызды және жазған кез келген ескертпеңізді жібереміз. Мұны мәселелерді табу және түзету үшін қолданамыз. Біз қолданба идеяларыңызды, нұсқауларыңызды немесе жасаған қолданбаларыңызды ешқашан жібермейміз, ал кездейсоқ ID есептік жазбаңызбен байланыстырылмаған. Мұны кез келген уақытта Есептік жазба бөлімінде өшіруге болады.</string>
     <string name="lc_notice_ok">Түсінікті</string>
     <string name="lc_notice_turn_off">Өшіру</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Пайдалану деректерімді жою</string>
+    <string name="lifecycle_delete_subtitle">Осы орнатуға арналған біз сақтайтын анонимді пайдалану жазбасын жояды және пайдалану деректерін бөлісуді өшіреді.</string>
+    <string name="lifecycle_delete_id">Орнату ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Пайдалану деректері жойылсын ба?</string>
+    <string name="lifecycle_delete_confirm_body">Бұл серверімізден %1$s орнату ID үшін сақталған пайдалану жазбасын және барлық жауаптарды жояды және осы телефонда пайдалану деректерін бөлісуді өшіреді. Мұны қайтару мүмкін емес.</string>
+    <string name="lifecycle_delete_confirm_ok">Жою</string>
+    <string name="lifecycle_delete_cancel">Бас тарту</string>
+    <string name="lifecycle_delete_done">Пайдалану деректеріңіз жойылды. Бөлісу өшірулі.</string>
+    <string name="lifecycle_delete_failed">Қазір жою мүмкін болмады. Ештеңе өзгермеді. Кейінірек қайталап көріңіз.</string>
 </resources>

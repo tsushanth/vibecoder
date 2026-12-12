@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild envía unha vez ao día información de uso anónima ao noso propio servidor: un ID de aplicación aleatorio, a versión da aplicación, o modelo do teléfono, a versión de Android, o país, o idioma e a última pantalla ou o tipo de erro. Se respondes a unha pregunta que che facemos despois dun problema, enviamos a túa resposta e calquera nota que escribas. Usamos isto para atopar e corrixir problemas. Nunca enviamos as túas ideas de aplicacións, as túas instrucións nin as aplicacións que creas, e o ID aleatorio non está vinculado á túa conta. Podes desactivalo en Conta en calquera momento.</string>
     <string name="lc_notice_ok">Entendido</string>
     <string name="lc_notice_turn_off">Desactivar</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Eliminar os meus datos de uso</string>
+    <string name="lifecycle_delete_subtitle">Elimina o rexistro de uso anónimo que temos desta instalación e desactiva o uso compartido de datos de uso.</string>
+    <string name="lifecycle_delete_id">ID de instalación: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Eliminar os datos de uso?</string>
+    <string name="lifecycle_delete_confirm_body">Isto elimina do noso servidor o rexistro de uso e as respostas que temos para o ID de instalación %1$s e desactiva o uso compartido de datos de uso neste teléfono. Non se pode desfacer.</string>
+    <string name="lifecycle_delete_confirm_ok">Eliminar</string>
+    <string name="lifecycle_delete_cancel">Cancelar</string>
+    <string name="lifecycle_delete_done">Eliminaronse os teus datos de uso. O uso compartido está desactivado.</string>
+    <string name="lifecycle_delete_failed">Agora non se puido eliminar. Non se cambiou nada. Téntao de novo máis tarde.</string>
 </resources>

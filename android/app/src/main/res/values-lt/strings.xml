@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild kartą per dieną siunčia anoniminę naudojimo informaciją į mūsų pačių serverį: atsitiktinį programos ID, programos versiją, telefono modelį, Android versiją, šalį, kalbą ir paskutinį ekraną arba klaidos tipą. Jei atsakysite į klausimą, kurį užduodame įvykus problemai, išsiųsime jūsų atsakymą ir bet kokią įvestą pastabą. Tai naudojame problemoms rasti ir taisyti. Niekada nesiunčiame jūsų programų idėjų, užklausų ar jūsų sukurtų programų, o atsitiktinis ID nesusietas su jūsų paskyra. Tai galite bet kada išjungti skiltyje Paskyra.</string>
     <string name="lc_notice_ok">Supratau</string>
     <string name="lc_notice_turn_off">Išjungti</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Ištrinti mano naudojimo duomenis</string>
+    <string name="lifecycle_delete_subtitle">Pašalina anoniminį naudojimo įrašą, kurį saugome apie šį įdiegimą, ir išjungia naudojimo duomenų bendrinimą.</string>
+    <string name="lifecycle_delete_id">Įdiegimo ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Ištrinti naudojimo duomenis?</string>
+    <string name="lifecycle_delete_confirm_body">Tai ištrina mūsų serveryje saugomą naudojimo įrašą ir visus atsakymus, susijusius su įdiegimo ID %1$s, ir išjungia naudojimo duomenų bendrinimą šiame telefone. Šio veiksmo atšaukti negalima.</string>
+    <string name="lifecycle_delete_confirm_ok">Ištrinti</string>
+    <string name="lifecycle_delete_cancel">Atšaukti</string>
+    <string name="lifecycle_delete_done">Jūsų naudojimo duomenys ištrinti. Bendrinimas išjungtas.</string>
+    <string name="lifecycle_delete_failed">Šiuo metu ištrinti nepavyko. Niekas nepakeista. Bandykite vėliau.</string>
 </resources>

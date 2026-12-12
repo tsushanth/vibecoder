@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild দিনে একবার আমাদের নিজস্ব সার্ভারে বেনামি ব্যবহারের তথ্য পাঠায়: একটি এলোমেলো অ্যাপ ID, অ্যাপের সংস্করণ, ফোনের মডেল, Android সংস্করণ, দেশ, ভাষা এবং শেষ স্ক্রিন বা ত্রুটির ধরন। কোনো সমস্যার পর আমরা যে প্রশ্ন করি তার উত্তর দিলে, আমরা আপনার উত্তর এবং আপনার লেখা যেকোনো নোট পাঠাব। সমস্যা খুঁজে বের করে ঠিক করতে আমরা এটি ব্যবহার করি। আপনার অ্যাপের আইডিয়া, প্রম্পট বা আপনার তৈরি অ্যাপ আমরা কখনও পাঠাই না, এবং এলোমেলো ID আপনার অ্যাকাউন্টের সঙ্গে যুক্ত নয়। আপনি যেকোনো সময় অ্যাকাউন্ট-এ গিয়ে এটি বন্ধ করতে পারেন।</string>
     <string name="lc_notice_ok">বুঝেছি</string>
     <string name="lc_notice_turn_off">বন্ধ করুন</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">আমার ব্যবহারের ডেটা মুছুন</string>
+    <string name="lifecycle_delete_subtitle">এই ইনস্টলের জন্য আমাদের কাছে থাকা বেনামি ব্যবহার রেকর্ড মুছে দেয় এবং ব্যবহার শেয়ার করা বন্ধ করে।</string>
+    <string name="lifecycle_delete_id">ইনস্টল আইডি: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">ব্যবহারের ডেটা মুছবেন?</string>
+    <string name="lifecycle_delete_confirm_body">এটি ইনস্টল আইডি %1$s-এর জন্য আমাদের সার্ভারে থাকা ব্যবহার রেকর্ড ও যেকোনো উত্তর মুছে দেবে এবং এই ফোনে ব্যবহার শেয়ার করা বন্ধ করবে। এটি পূর্বাবস্থায় ফেরানো যাবে না।</string>
+    <string name="lifecycle_delete_confirm_ok">মুছুন</string>
+    <string name="lifecycle_delete_cancel">বাতিল</string>
+    <string name="lifecycle_delete_done">আপনার ব্যবহারের ডেটা মুছে ফেলা হয়েছে। ব্যবহার শেয়ার করা বন্ধ আছে।</string>
+    <string name="lifecycle_delete_failed">এখন মুছতে পারা যায়নি। কিছুই পরিবর্তিত হয়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।</string>
 </resources>

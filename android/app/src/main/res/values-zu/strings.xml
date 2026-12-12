@@ -620,4 +620,14 @@
     <string name="lc_notice_body">I-VibeBuild ithumela ulwazi lokusebenzisa olungaziwa ukuthi ngolwabani kuseva yethu kanye ngosuku: i-ID yohlelo lokusebenza eyenziwe ngokungahleliwe, inguqulo yohlelo lokusebenza, imodeli yefoni, inguqulo ye-Android, izwe, ulimi, kanye nesikrini sokugcina noma uhlobo lwephutha. Uma uphendula umbuzo esiwubuza ngemva kwenkinga, sithumela impendulo yakho nanoma yini oyibhalayo njengenothi. Sikusebenzisela ukuthola nokulungisa izinkinga. Asilokothi sithumele imibono yakho yezinhlelo zokusebenza, imiyalo noma izinhlelo zokusebenza ozakhayo, futhi i-ID eyenziwe ngokungahleliwe ayixhunyiwe ku-akhawunti yakho. Ungakuvala lokhu ku-Akhawunti noma inini.</string>
     <string name="lc_notice_ok">Ngiyezwa</string>
     <string name="lc_notice_turn_off">Vala</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Susa idatha yami yokusetshenziswa</string>
+    <string name="lifecycle_delete_subtitle">Isusa irekhodi lokusetshenziswa elingaziwa esiligcinele lokhu kufakwa futhi icishe ukwabelana ngokusetshenziswa.</string>
+    <string name="lifecycle_delete_id">I-ID yokufaka: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Susa idatha yokusetshenziswa?</string>
+    <string name="lifecycle_delete_confirm_body">Lokhu kususa irekhodi lokusetshenziswa nanoma yiziphi izimpendulo esizigcinele ku-ID yokufaka %1$s kusevisi yethu futhi kucishe ukwabelana ngokusetshenziswa kule foni. Akunakuhlehliswa.</string>
+    <string name="lifecycle_delete_confirm_ok">Susa</string>
+    <string name="lifecycle_delete_cancel">Khansela</string>
+    <string name="lifecycle_delete_done">Idatha yakho yokusetshenziswa isusiwe. Ukwabelana ngokusetshenziswa kuvaliwe.</string>
+    <string name="lifecycle_delete_failed">Ayikwazanga ukususwa manje. Akukho okushintshiwe. Sicela uzame futhi emuva kwesikhathi.</string>
 </resources>

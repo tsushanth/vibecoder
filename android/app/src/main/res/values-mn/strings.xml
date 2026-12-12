@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild өдөрт нэг удаа нэрээ нууцалсан хэрэглээний мэдээллийг манай өөрийн сервер рүү илгээдэг: санамсаргүй аппын ID, аппын хувилбар, утасны загвар, Android хувилбар, улс, хэл болон сүүлийн дэлгэц эсвэл алдааны төрөл. Асуудал гарсны дараа бидний асуух асуултад хариулбал таны хариулт болон таны бичсэн тэмдэглэлийг илгээнэ. Үүнийг бид асуудлыг олж засахад ашигладаг. Бид таны аппын санаа, зааврыг эсвэл таны бүтээсэн аппуудыг хэзээ ч илгээдэггүй бөгөөд санамсаргүй ID нь таны бүртгэлтэй холбогдоогүй. Та үүнийг хүссэн үедээ Бүртгэл хэсгээс унтрааж болно.</string>
     <string name="lc_notice_ok">Ойлголоо</string>
     <string name="lc_notice_turn_off">Унтраах</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Миний ашиглалтын өгөгдлийг устгах</string>
+    <string name="lifecycle_delete_subtitle">Энэ суулгацад зориулж хадгалсан нэргүй ашиглалтын бүртгэлийг устгаж, ашиглалтын өгөгдөл хуваалцахыг унтраана.</string>
+    <string name="lifecycle_delete_id">Суулгацын ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Ашиглалтын өгөгдлийг устгах уу?</string>
+    <string name="lifecycle_delete_confirm_body">Энэ нь манай серверээс суулгацын ID %1$s-д хадгалсан ашиглалтын бүртгэл болон бүх хариултыг устгаж, энэ утсан дээр ашиглалтын өгөгдөл хуваалцахыг унтраана. Үүнийг буцаах боломжгүй.</string>
+    <string name="lifecycle_delete_confirm_ok">Устгах</string>
+    <string name="lifecycle_delete_cancel">Цуцлах</string>
+    <string name="lifecycle_delete_done">Таны ашиглалтын өгөгдөл устгагдлаа. Хуваалцах унтарсан.</string>
+    <string name="lifecycle_delete_failed">Одоо устгаж чадсангүй. Юу ч өөрчлөгдөөгүй. Дараа дахин оролдоно уу.</string>
 </resources>

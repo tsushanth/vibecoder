@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild envia un cop al dia informació d\'ús anònima al nostre propi servidor: un ID aleatori de l\'aplicació, la versió de l\'aplicació, el model del telèfon, la versió d\'Android, el país, l\'idioma i l\'última pantalla o el tipus d\'error. Si respongueu una pregunta que us fem després d\'un problema, enviem la vostra resposta i qualsevol nota que escriviu. Ho fem servir per trobar i solucionar problemes. Mai no enviem les vostres idees d\'aplicacions, les instruccions ni les aplicacions que creeu, i l\'ID aleatori no està vinculat al vostre compte. Ho podeu desactivar en qualsevol moment a Compte.</string>
     <string name="lc_notice_ok">Entesos</string>
     <string name="lc_notice_turn_off">Desactiva</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Elimina les meves dades d\'ús</string>
+    <string name="lifecycle_delete_subtitle">Elimina el registre d\'ús anònim que tenim d\'aquesta instal·lació i desactiva l\'intercanvi de dades d\'ús.</string>
+    <string name="lifecycle_delete_id">ID d\'instal·lació: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Vols eliminar les dades d\'ús?</string>
+    <string name="lifecycle_delete_confirm_body">Això elimina del nostre servidor el registre d\'ús i les respostes que tenim per a l\'ID d\'instal·lació %1$s i desactiva l\'intercanvi de dades d\'ús en aquest telèfon. No es pot desfer.</string>
+    <string name="lifecycle_delete_confirm_ok">Elimina</string>
+    <string name="lifecycle_delete_cancel">Cancel·la</string>
+    <string name="lifecycle_delete_done">S\'han eliminat les teves dades d\'ús. L\'intercanvi d\'ús està desactivat.</string>
+    <string name="lifecycle_delete_failed">Ara no s\'ha pogut eliminar. No s\'ha canviat res. Torna-ho a provar més tard.</string>
 </resources>

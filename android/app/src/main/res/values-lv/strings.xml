@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild reizi dienā nosūta anonīmu lietošanas informāciju uz mūsu pašu serveri: nejaušu lietotnes ID, lietotnes versiju, tālruņa modeli, Android versiju, valsti, valodu un pēdējo ekrānu vai kļūdas veidu. Ja atbildēsit uz jautājumu, ko uzdodam pēc problēmas, mēs nosūtīsim jūsu atbildi un jebkuru jūsu ierakstīto piezīmi. Mēs to izmantojam, lai atrastu un labotu problēmas. Mēs nekad nesūtām jūsu lietotņu idejas, uzvednes vai jūsu izveidotās lietotnes, un nejaušais ID nav saistīts ar jūsu kontu. To varat izslēgt sadaļā Konts jebkurā laikā.</string>
     <string name="lc_notice_ok">Sapratu</string>
     <string name="lc_notice_turn_off">Izslēgt</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Dzēst manus lietojuma datus</string>
+    <string name="lifecycle_delete_subtitle">Noņem anonīmo lietojuma ierakstu, ko glabājam par šo instalāciju, un izslēdz lietojuma datu kopīgošanu.</string>
+    <string name="lifecycle_delete_id">Instalācijas ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Vai dzēst lietojuma datus?</string>
+    <string name="lifecycle_delete_confirm_body">Tas no mūsu servera izdzēš lietojuma ierakstu un visas atbildes, ko glabājam par instalācijas ID %1$s, un izslēdz lietojuma datu kopīgošanu šajā tālrunī. To nevar atsaukt.</string>
+    <string name="lifecycle_delete_confirm_ok">Dzēst</string>
+    <string name="lifecycle_delete_cancel">Atcelt</string>
+    <string name="lifecycle_delete_done">Jūsu lietojuma dati ir izdzēsti. Kopīgošana ir izslēgta.</string>
+    <string name="lifecycle_delete_failed">Šobrīd dzēst neizdevās. Nekas nav mainīts. Lūdzu, vēlāk mēģiniet vēlreiz.</string>
 </resources>

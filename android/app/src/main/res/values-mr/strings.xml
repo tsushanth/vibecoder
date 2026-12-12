@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild दिवसातून एकदा आमच्या स्वतःच्या सर्व्हरवर निनावी वापर माहिती पाठवते: यादृच्छिक ॲप ID, ॲप आवृत्ती, फोन मॉडेल, Android आवृत्ती, देश, भाषा आणि शेवटची स्क्रीन किंवा त्रुटीचा प्रकार. समस्येनंतर आम्ही विचारलेल्या प्रश्नाला तुम्ही उत्तर दिल्यास, तुमचे उत्तर आणि तुम्ही टाइप केलेली कोणतीही टीप आम्ही पाठवतो. समस्या शोधून त्या सोडवण्यासाठी आम्ही याचा वापर करतो. तुमच्या ॲपच्या कल्पना, प्रॉम्प्ट किंवा तुम्ही बनवलेली ॲप्स आम्ही कधीही पाठवत नाही, आणि यादृच्छिक ID तुमच्या खात्याशी जोडलेला नाही. तुम्ही हे कधीही खाते विभागात बंद करू शकता.</string>
     <string name="lc_notice_ok">समजले</string>
     <string name="lc_notice_turn_off">बंद करा</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">माझा वापर डेटा हटवा</string>
+    <string name="lifecycle_delete_subtitle">या इन्स्टॉलसाठी आमच्याकडे असलेला अनामिक वापर रेकॉर्ड काढून टाकते आणि वापर शेअरिंग बंद करते.</string>
+    <string name="lifecycle_delete_id">इन्स्टॉल आयडी: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">वापर डेटा हटवायचा?</string>
+    <string name="lifecycle_delete_confirm_body">हे इन्स्टॉल आयडी %1$s साठी आमच्या सर्व्हरवर असलेला वापर रेकॉर्ड आणि कोणतीही उत्तरे हटवते आणि या फोनवर वापर शेअरिंग बंद करते. हे पूर्ववत करता येत नाही.</string>
+    <string name="lifecycle_delete_confirm_ok">हटवा</string>
+    <string name="lifecycle_delete_cancel">रद्द करा</string>
+    <string name="lifecycle_delete_done">तुमचा वापर डेटा हटवला गेला. वापर शेअरिंग बंद आहे.</string>
+    <string name="lifecycle_delete_failed">आत्ता हटवता आले नाही. काहीही बदललेले नाही. कृपया नंतर पुन्हा प्रयत्न करा.</string>
 </resources>

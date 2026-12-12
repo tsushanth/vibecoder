@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild روزی یک بار اطلاعات استفاده ناشناس را به سرور خودمان ارسال می‌کند: یک شناسه (ID) تصادفی برنامه، نسخه برنامه، مدل گوشی، نسخه اندروید، کشور، زبان و آخرین صفحه یا نوع خطا. اگر به پرسشی که پس از بروز مشکل می‌پرسیم پاسخ دهید، پاسخ شما و هر یادداشتی که بنویسید را ارسال می‌کنیم. از این اطلاعات برای پیدا کردن و رفع مشکلات استفاده می‌کنیم. ما هرگز ایده‌های برنامه، دستورها (پرامپت‌ها) یا برنامه‌هایی که می‌سازید را ارسال نمی‌کنیم و شناسه تصادفی به حساب شما مرتبط نیست. هر زمان می‌توانید این گزینه را در بخش حساب کاربری خاموش کنید.</string>
     <string name="lc_notice_ok">متوجه شدم</string>
     <string name="lc_notice_turn_off">خاموش کردن</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">حذف داده‌های استفاده من</string>
+    <string name="lifecycle_delete_subtitle">سابقهٔ ناشناس استفاده را که برای این نصب نگه می‌داریم حذف می‌کند و اشتراک‌گذاری استفاده را خاموش می‌کند.</string>
+    <string name="lifecycle_delete_id">شناسهٔ نصب: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">داده‌های استفاده حذف شود؟</string>
+    <string name="lifecycle_delete_confirm_body">این کار سابقهٔ استفاده و هر پاسخی را که برای شناسهٔ نصب %1$s روی سرور ما نگه می‌داریم حذف می‌کند و اشتراک‌گذاری استفاده را در این گوشی خاموش می‌کند. این کار قابل بازگشت نیست.</string>
+    <string name="lifecycle_delete_confirm_ok">حذف</string>
+    <string name="lifecycle_delete_cancel">لغو</string>
+    <string name="lifecycle_delete_done">داده‌های استفادهٔ شما حذف شد. اشتراک‌گذاری استفاده خاموش است.</string>
+    <string name="lifecycle_delete_failed">اکنون حذف ممکن نبود. چیزی تغییر نکرد. لطفاً بعداً دوباره امتحان کنید.</string>
 </resources>

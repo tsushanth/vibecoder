@@ -679,4 +679,14 @@
     <string name="lc_notice_body">VibeBuildは、匿名の利用情報を1日1回、当社のサーバーに送信します。送信するのは、ランダムなアプリID、アプリのバージョン、スマートフォンの機種、Androidのバージョン、国、言語、最後に表示した画面またはエラーの種類です。問題の後にお尋ねする質問に回答した場合は、その回答と入力したメモも送信されます。これらは問題の発見と修正に使用します。アプリのアイデア、プロンプト、作成したアプリは一切送信されず、ランダムなIDがお客様のアカウントに紐付けられることもありません。この設定は、アカウントからいつでもオフにできます。</string>
     <string name="lc_notice_ok">了解</string>
     <string name="lc_notice_turn_off">オフにする</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">使用データを削除</string>
+    <string name="lifecycle_delete_subtitle">このインストールについて保管している匿名の使用記録を削除し、使用データの共有をオフにします。</string>
+    <string name="lifecycle_delete_id">インストール ID：%1$s</string>
+    <string name="lifecycle_delete_confirm_title">使用データを削除しますか？</string>
+    <string name="lifecycle_delete_confirm_body">インストール ID %1$s について当社サーバーに保管している使用記録と回答をすべて削除し、この端末での使用データの共有をオフにします。この操作は元に戻せません。</string>
+    <string name="lifecycle_delete_confirm_ok">削除</string>
+    <string name="lifecycle_delete_cancel">キャンセル</string>
+    <string name="lifecycle_delete_done">使用データを削除しました。使用データの共有はオフです。</string>
+    <string name="lifecycle_delete_failed">現在は削除できません。何も変更されていません。後でもう一度お試しください。</string>
 </resources>

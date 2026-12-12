@@ -679,4 +679,14 @@
     <string name="lc_notice_body">VibeBuild 每天向我们自己的服务器发送一次匿名使用信息：随机应用 ID、应用版本、手机型号、Android 版本、国家/地区、语言，以及最后停留的界面或错误类型。如果您回答我们在出现问题后提出的问题，我们会发送您的回答以及您输入的任何备注。我们用这些信息来发现并修复问题。我们绝不会发送您的应用创意、提示词或您构建的应用，并且该随机 ID 不会与您的账号关联。您可以随时在“账号”中关闭此功能。</string>
     <string name="lc_notice_ok">知道了</string>
     <string name="lc_notice_turn_off">关闭</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">删除我的使用数据</string>
+    <string name="lifecycle_delete_subtitle">删除我们为此次安装保存的匿名使用记录，并关闭使用数据共享。</string>
+    <string name="lifecycle_delete_id">安装 ID：%1$s</string>
+    <string name="lifecycle_delete_confirm_title">要删除使用数据吗？</string>
+    <string name="lifecycle_delete_confirm_body">这会从我们的服务器删除安装 ID %1$s 的使用记录和我们保存的所有回答，并在此手机上关闭使用数据共享。此操作无法撤销。</string>
+    <string name="lifecycle_delete_confirm_ok">删除</string>
+    <string name="lifecycle_delete_cancel">取消</string>
+    <string name="lifecycle_delete_done">你的使用数据已删除，使用数据共享已关闭。</string>
+    <string name="lifecycle_delete_failed">目前无法删除，没有任何更改。请稍后再试。</string>
 </resources>

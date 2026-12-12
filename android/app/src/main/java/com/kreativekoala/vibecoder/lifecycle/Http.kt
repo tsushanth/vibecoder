@@ -39,7 +39,8 @@ object UrlConnectionPoster : HttpPoster {
     }
 }
 
-enum class SendOutcome { SENT, RETRY_LATER, DROP }
+/** DELETED: HTTP 410, the server says this install id was deleted; the caller switches capture off on the device. */
+enum class SendOutcome { SENT, RETRY_LATER, DROP, DELETED }
 
 /**
  * POST {baseUrl}{path} with X-Report-Key. Never throws. https only (http for localhost tests); an empty URL or key means the
@@ -67,6 +68,7 @@ class LifecycleSender(
             when {
                 r.code in 200..299 -> SendOutcome.SENT
                 r.code == 408 || r.code == 429 || r.code in 500..599 -> SendOutcome.RETRY_LATER
+                r.code == 410 -> SendOutcome.DELETED
                 else -> SendOutcome.DROP
             }
         } catch (e: IOException) {
@@ -79,6 +81,7 @@ class LifecycleSender(
     companion object {
         const val HEARTBEAT = "/v1/heartbeat"
         const val SIGNAL = "/v1/signal"
+        const val DELETE = "/v1/delete"
         const val MAX_BODY_BYTES = 4096
 
         /** The base URL without a trailing slash, or null when it is empty or not https (http only for localhost). */

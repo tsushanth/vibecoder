@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild በቀን አንድ ጊዜ ስም-አልባ የአጠቃቀም መረጃ ወደ የራሳችን አገልጋይ ይልካል፦ የዘፈቀደ የመተግበሪያ መታወቂያ (ID)፣ የመተግበሪያ ስሪት፣ የስልክ ሞዴል፣ የAndroid ስሪት፣ አገር፣ ቋንቋ እና የመጨረሻው ማያ ገጽ ወይም የስህተት ዓይነት። ከችግር በኋላ የምንጠይቅዎትን ጥያቄ ከመለሱ፣ መልስዎን እና የጻፉትን ማስታወሻ እንልካለን። ይህንን ችግሮችን ለማግኘትና ለማስተካከል እንጠቀምበታለን። የመተግበሪያ ሃሳቦችዎን፣ የሚጽፏቸውን ትዕዛዞች (prompts) ወይም የሚገነቧቸውን መተግበሪያዎች በጭራሽ አንልክም፣ የዘፈቀደው መታወቂያም ከመለያዎ ጋር አልተገናኘም። ይህንን በማንኛውም ጊዜ በመለያ ክፍል ውስጥ ማጥፋት ይችላሉ።</string>
     <string name="lc_notice_ok">ገባኝ</string>
     <string name="lc_notice_turn_off">አጥፋ</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">የአጠቃቀም ውሂቤን ሰርዝ</string>
+    <string name="lifecycle_delete_subtitle">ለዚህ ጭነት የያዝነውን ስም-አልባ የአጠቃቀም መዝገብ ያስወግዳል እና የአጠቃቀም ማጋራትን ያጠፋል።</string>
+    <string name="lifecycle_delete_id">የጭነት መለያ፦ %1$s</string>
+    <string name="lifecycle_delete_confirm_title">የአጠቃቀም ውሂብ ይሰረዝ?</string>
+    <string name="lifecycle_delete_confirm_body">ይህ ለጭነት መለያ %1$s በአገልጋያችን ላይ የያዝነውን የአጠቃቀም መዝገብ እና ማንኛውንም መልስ ይሰርዛል፣ በዚህ ስልክ ላይ የአጠቃቀም ማጋራትንም ያጠፋል። ይህ ሊመለስ አይችልም።</string>
+    <string name="lifecycle_delete_confirm_ok">ሰርዝ</string>
+    <string name="lifecycle_delete_cancel">ሰርዝ ተው</string>
+    <string name="lifecycle_delete_done">የአጠቃቀም ውሂብዎ ተሰርዟል። የአጠቃቀም ማጋራት ጠፍቷል።</string>
+    <string name="lifecycle_delete_failed">አሁን መሰረዝ አልተቻለም። ምንም አልተቀየረም። እባክዎ ቆይተው እንደገና ይሞክሩ።</string>
 </resources>

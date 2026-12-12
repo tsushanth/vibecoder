@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild адзін раз на дзень адпраўляе на наш уласны сервер ананімныя звесткі пра выкарыстанне: выпадковы ідэнтыфікатар (ID) праграмы, версію праграмы, мадэль тэлефона, версію Android, краіну, мову і апошні экран або тып памылкі. Калі вы адкажаце на пытанне, якое мы задаём пасля праблемы, мы адправім ваш адказ і любую нататку, якую вы ўвядзеце. Мы выкарыстоўваем гэта, каб знаходзіць і выпраўляць праблемы. Мы ніколі не адпраўляем вашы ідэі праграм, запыты або праграмы, якія вы ствараеце, а выпадковы ID не звязаны з вашым уліковым запісам. Вы можаце выключыць гэта ў раздзеле «Уліковы запіс» у любы час.</string>
     <string name="lc_notice_ok">Зразумела</string>
     <string name="lc_notice_turn_off">Выключыць</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Выдаліць мае даныя пра выкарыстанне</string>
+    <string name="lifecycle_delete_subtitle">Выдаляе ананімны запіс выкарыстання, які мы захоўваем для гэтай устаноўкі, і выключае абмен данымі пра выкарыстанне.</string>
+    <string name="lifecycle_delete_id">ID устаноўкі: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Выдаліць даныя пра выкарыстанне?</string>
+    <string name="lifecycle_delete_confirm_body">Гэта выдаліць з нашага сервера запіс выкарыстання і ўсе адказы, якія мы захоўваем для ID устаноўкі %1$s, і выключыць абмен данымі пра выкарыстанне на гэтым тэлефоне. Гэта нельга адмяніць.</string>
+    <string name="lifecycle_delete_confirm_ok">Выдаліць</string>
+    <string name="lifecycle_delete_cancel">Скасаваць</string>
+    <string name="lifecycle_delete_done">Вашы даныя пра выкарыстанне выдалены. Абмен данымі выключаны.</string>
+    <string name="lifecycle_delete_failed">Зараз выдаліць не атрымалася. Нічога не змянілася. Паспрабуйце пазней.</string>
 </resources>

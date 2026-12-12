@@ -679,4 +679,14 @@
     <string name="lc_notice_body">VibeBuild, kendi sunucumuza günde bir kez anonim kullanım bilgisi gönderir: rastgele bir uygulama kimliği, uygulama sürümü, telefon modeli, Android sürümü, ülke, dil ve son ekran veya hata türü. Bir sorundan sonra sorduğumuz soruyu yanıtlarsanız, yanıtınızı ve yazdığınız notu göndeririz. Bunu sorunları bulup düzeltmek için kullanırız. Uygulama fikirlerinizi, istemlerinizi veya oluşturduğunuz uygulamaları asla göndermeyiz ve rastgele kimlik hesabınıza bağlı değildir. Bunu istediğiniz zaman Hesap bölümünden kapatabilirsiniz.</string>
     <string name="lc_notice_ok">Anladım</string>
     <string name="lc_notice_turn_off">Kapat</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Kullanım verilerimi sil</string>
+    <string name="lifecycle_delete_subtitle">Bu yükleme için tuttuğumuz anonim kullanım kaydını kaldırır ve kullanım paylaşımını kapatır.</string>
+    <string name="lifecycle_delete_id">Yükleme kimliği: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Kullanım verileri silinsin mi?</string>
+    <string name="lifecycle_delete_confirm_body">Bu işlem, %1$s yükleme kimliği için sunucumuzda tuttuğumuz kullanım kaydını ve yanıtları siler ve bu telefonda kullanım paylaşımını kapatır. Geri alınamaz.</string>
+    <string name="lifecycle_delete_confirm_ok">Sil</string>
+    <string name="lifecycle_delete_cancel">İptal</string>
+    <string name="lifecycle_delete_done">Kullanım verileriniz silindi. Kullanım paylaşımı kapalı.</string>
+    <string name="lifecycle_delete_failed">Şu anda silinemedi. Hiçbir şey değişmedi. Lütfen daha sonra tekrar deneyin.</string>
 </resources>

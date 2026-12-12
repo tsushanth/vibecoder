@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild שולחת פעם ביום מידע שימוש אנונימי לשרת שלנו: מזהה אפליקציה אקראי, גרסת האפליקציה, דגם הטלפון, גרסת Android, מדינה, שפה, והמסך האחרון או סוג השגיאה. אם תענו על שאלה שנשאל לאחר בעיה, נשלח את התשובה שלכם ואת ההערה שתקלידו, אם תקלידו. אנחנו משתמשים בזה כדי למצוא ולתקן בעיות. אנחנו לעולם לא שולחים את רעיונות האפליקציות שלכם, את ההנחיות (prompts) או את האפליקציות שאתם בונים, והמזהה האקראי אינו מקושר לחשבון שלכם. אפשר לכבות זאת בכל עת במסך חשבון.</string>
     <string name="lc_notice_ok">הבנתי</string>
     <string name="lc_notice_turn_off">כיבוי</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">מחק את נתוני השימוש שלי</string>
+    <string name="lifecycle_delete_subtitle">מסיר את רשומת השימוש האנונימית שאנו שומרים עבור ההתקנה הזו ומכבה את שיתוף נתוני השימוש.</string>
+    <string name="lifecycle_delete_id">מזהה התקנה: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">למחוק את נתוני השימוש?</string>
+    <string name="lifecycle_delete_confirm_body">פעולה זו מוחקת מהשרת שלנו את רשומת השימוש וכל תשובה ששמרנו עבור מזהה ההתקנה %1$s, ומכבה את שיתוף נתוני השימוש בטלפון הזה. אי אפשר לבטל פעולה זו.</string>
+    <string name="lifecycle_delete_confirm_ok">מחק</string>
+    <string name="lifecycle_delete_cancel">ביטול</string>
+    <string name="lifecycle_delete_done">נתוני השימוש שלך נמחקו. שיתוף נתוני השימוש כבוי.</string>
+    <string name="lifecycle_delete_failed">לא ניתן למחוק כרגע. דבר לא השתנה. נסה שוב מאוחר יותר.</string>
 </resources>

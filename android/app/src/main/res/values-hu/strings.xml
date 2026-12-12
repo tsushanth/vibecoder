@@ -632,4 +632,14 @@
     <string name="lc_notice_body">A VibeBuild naponta egyszer névtelen használati adatokat küld a saját szerverünkre: egy véletlenszerű alkalmazásazonosítót (ID), az alkalmazás verzióját, a telefon típusát, az Android-verziót, az országot, a nyelvet, valamint az utolsó képernyőt vagy a hiba típusát. Ha egy probléma után feltett kérdésünkre válaszol, elküldjük a válaszát és az esetleg beírt megjegyzését. Ezt a hibák megtalálására és javítására használjuk. Soha nem küldjük el az alkalmazásötleteit, a promptjait vagy az Ön által készített alkalmazásokat, és a véletlenszerű azonosító nincs a fiókjához kapcsolva. Ezt bármikor kikapcsolhatja a Fiók részben.</string>
     <string name="lc_notice_ok">Értettem</string>
     <string name="lc_notice_turn_off">Kikapcsolás</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Használati adataim törlése</string>
+    <string name="lifecycle_delete_subtitle">Eltávolítja a telepítéshez tárolt névtelen használati rekordot, és kikapcsolja a használati adatok megosztását.</string>
+    <string name="lifecycle_delete_id">Telepítési azonosító: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Törli a használati adatokat?</string>
+    <string name="lifecycle_delete_confirm_body">Ez törli a szerverünkről a(z) %1$s telepítési azonosítóhoz tárolt használati rekordot és minden választ, és kikapcsolja a használati adatok megosztását ezen a telefonon. Ez nem vonható vissza.</string>
+    <string name="lifecycle_delete_confirm_ok">Törlés</string>
+    <string name="lifecycle_delete_cancel">Mégse</string>
+    <string name="lifecycle_delete_done">A használati adataid törölve lettek. A megosztás ki van kapcsolva.</string>
+    <string name="lifecycle_delete_failed">Most nem sikerült törölni. Semmi sem változott. Próbáld újra később.</string>
 </resources>

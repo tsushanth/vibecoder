@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild dërgon një herë në ditë informacion anonim përdorimi te serveri ynë: një ID të rastësishme aplikacioni, versionin e aplikacionit, modelin e telefonit, versionin e Android, shtetin, gjuhën dhe ekranin e fundit ose llojin e gabimit. Nëse i përgjigjeni një pyetjeje që bëjmë pas një problemi, dërgojmë përgjigjen tuaj dhe çdo shënim që shkruani. E përdorim këtë për të gjetur dhe rregulluar problemet. Nuk dërgojmë kurrë idetë tuaja për aplikacione, prompt-et ose aplikacionet që ndërtoni, dhe ID-ja e rastësishme nuk lidhet me llogarinë tuaj. Mund ta çaktivizoni në çdo kohë te Llogaria.</string>
     <string name="lc_notice_ok">E kuptova</string>
     <string name="lc_notice_turn_off">Çaktivizo</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Fshi të dhënat e mia të përdorimit</string>
+    <string name="lifecycle_delete_subtitle">Heq regjistrimin anonim të përdorimit që mbajmë për këtë instalim dhe çaktivizon ndarjen e përdorimit.</string>
+    <string name="lifecycle_delete_id">ID e instalimit: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Të fshihen të dhënat e përdorimit?</string>
+    <string name="lifecycle_delete_confirm_body">Kjo fshin nga serveri ynë regjistrimin e përdorimit dhe çdo përgjigje që mbajmë për ID-në e instalimit %1$s dhe çaktivizon ndarjen e përdorimit në këtë telefon. Nuk mund të zhbëhet.</string>
+    <string name="lifecycle_delete_confirm_ok">Fshi</string>
+    <string name="lifecycle_delete_cancel">Anulo</string>
+    <string name="lifecycle_delete_done">Të dhënat e tua të përdorimit u fshinë. Ndarja e përdorimit është çaktivizuar.</string>
+    <string name="lifecycle_delete_failed">Tani nuk u fshi dot. Asgjë nuk u ndryshua. Provo përsëri më vonë.</string>
 </resources>

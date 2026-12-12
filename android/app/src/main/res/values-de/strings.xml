@@ -681,4 +681,14 @@
     <string name="lc_notice_body">VibeBuild sendet einmal täglich anonyme Nutzungsinformationen an unseren eigenen Server: eine zufällige App-ID, App-Version, Handymodell, Android-Version, Land, Sprache und den letzten Bildschirm oder Fehlertyp. Wenn Sie eine Frage beantworten, die wir nach einem Problem stellen, senden wir Ihre Antwort und jede Notiz, die Sie eingeben. Wir nutzen dies, um Probleme zu finden und zu beheben. Wir senden niemals Ihre App-Ideen, Prompts oder die Apps, die Sie erstellen, und die zufällige ID ist nicht mit Ihrem Konto verknüpft. Sie können dies jederzeit unter „Konto“ ausschalten.</string>
     <string name="lc_notice_ok">Verstanden</string>
     <string name="lc_notice_turn_off">Ausschalten</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Meine Nutzungsdaten löschen</string>
+    <string name="lifecycle_delete_subtitle">Entfernt den anonymen Nutzungsdatensatz, den wir für diese Installation speichern, und schaltet die Weitergabe von Nutzungsdaten aus.</string>
+    <string name="lifecycle_delete_id">Installations-ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Nutzungsdaten löschen?</string>
+    <string name="lifecycle_delete_confirm_body">Dadurch werden der Nutzungsdatensatz und alle Antworten, die wir für die Installations-ID %1$s auf unserem Server speichern, gelöscht und die Weitergabe von Nutzungsdaten auf diesem Telefon ausgeschaltet. Das lässt sich nicht rückgängig machen.</string>
+    <string name="lifecycle_delete_confirm_ok">Löschen</string>
+    <string name="lifecycle_delete_cancel">Abbrechen</string>
+    <string name="lifecycle_delete_done">Deine Nutzungsdaten wurden gelöscht. Die Weitergabe ist ausgeschaltet.</string>
+    <string name="lifecycle_delete_failed">Löschen ist gerade nicht möglich. Es wurde nichts geändert. Bitte versuche es später erneut.</string>
 </resources>

@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild sendir nafnlausar notkunarupplýsingar á okkar eigin netþjón einu sinni á dag: tilviljanakennt forritsauðkenni (ID), útgáfu forrits, gerð símans, Android-útgáfu, land, tungumál og síðasta skjá eða tegund villu. Ef þú svarar spurningu sem við spyrjum eftir vandamál sendum við svarið þitt og athugasemd sem þú skrifar. Við notum þetta til að finna og laga vandamál. Við sendum aldrei hugmyndir þínar að forritum, fyrirmæli eða forritin sem þú býrð til, og tilviljanakennda auðkennið er ekki tengt reikningnum þínum. Þú getur slökkt á þessu undir Reikningur hvenær sem er.</string>
     <string name="lc_notice_ok">Skil það</string>
     <string name="lc_notice_turn_off">Slökkva</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Eyða notkunargögnum mínum</string>
+    <string name="lifecycle_delete_subtitle">Fjarlægir nafnlausu notkunarskrána sem við geymum fyrir þessa uppsetningu og slekkur á deilingu notkunar.</string>
+    <string name="lifecycle_delete_id">Auðkenni uppsetningar: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Eyða notkunargögnum?</string>
+    <string name="lifecycle_delete_confirm_body">Þetta eyðir notkunarskránni og svörum sem við geymum fyrir auðkenni uppsetningar %1$s á netþjóni okkar og slekkur á deilingu notkunar í þessum síma. Ekki er hægt að afturkalla þetta.</string>
+    <string name="lifecycle_delete_confirm_ok">Eyða</string>
+    <string name="lifecycle_delete_cancel">Hætta við</string>
+    <string name="lifecycle_delete_done">Notkunargögnunum þínum var eytt. Slökkt er á deilingu notkunar.</string>
+    <string name="lifecycle_delete_failed">Ekki tókst að eyða núna. Engu var breytt. Reyndu aftur síðar.</string>
 </resources>

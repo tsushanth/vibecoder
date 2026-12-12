@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild დღეში ერთხელ აგზავნის ანონიმური გამოყენების ინფორმაციას ჩვენს სერვერზე: შემთხვევითი აპის ID, აპის ვერსია, ტელეფონის მოდელი, Android-ის ვერსია, ქვეყანა, ენა და ბოლო ეკრანი ან შეცდომის ტიპი. თუ პრობლემის შემდეგ დასმულ კითხვას უპასუხებთ, გამოვაგზავნით თქვენს პასუხს და თქვენ მიერ აკრეფილ ნებისმიერ შენიშვნას. ამას ვიყენებთ პრობლემების მოსაძებნად და გამოსასწორებლად. ჩვენ არასოდეს ვაგზავნით თქვენი აპების იდეებს, მოთხოვნებს (prompt-ებს) ან თქვენ მიერ შექმნილ აპებს, ხოლო შემთხვევითი ID არ არის დაკავშირებული თქვენს ანგარიშთან. მის გამორთვა ნებისმიერ დროს შეგიძლიათ ანგარიშში.</string>
     <string name="lc_notice_ok">გასაგებია</string>
     <string name="lc_notice_turn_off">გამორთვა</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">ჩემი გამოყენების მონაცემების წაშლა</string>
+    <string name="lifecycle_delete_subtitle">შლის ამ ინსტალაციისთვის ჩვენს მიერ შენახულ ანონიმურ გამოყენების ჩანაწერს და გამორთავს გამოყენების გაზიარებას.</string>
+    <string name="lifecycle_delete_id">ინსტალაციის ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">წაიშალოს გამოყენების მონაცემები?</string>
+    <string name="lifecycle_delete_confirm_body">ეს წაშლის ჩვენს სერვერზე ინსტალაციის ID %1$s-ისთვის შენახულ გამოყენების ჩანაწერს და ყველა პასუხს და ამ ტელეფონზე გამორთავს გამოყენების გაზიარებას. ამის გაუქმება შეუძლებელია.</string>
+    <string name="lifecycle_delete_confirm_ok">წაშლა</string>
+    <string name="lifecycle_delete_cancel">გაუქმება</string>
+    <string name="lifecycle_delete_done">თქვენი გამოყენების მონაცემები წაიშალა. გაზიარება გამორთულია.</string>
+    <string name="lifecycle_delete_failed">ახლა წაშლა ვერ მოხერხდა. არაფერი შეცვლილა. სცადეთ მოგვიანებით.</string>
 </resources>

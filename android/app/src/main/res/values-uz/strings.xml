@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild kuniga bir marta oʻzimizning serverga anonim foydalanish maʼlumotlarini yuboradi: tasodifiy ilova ID, ilova versiyasi, telefon modeli, Android versiyasi, mamlakat, til hamda oxirgi ekran yoki xato turi. Muammodan keyin soʻragan savolimizga javob bersangiz, javobingiz va yozgan izohingizni yuboramiz. Buni muammolarni topish va tuzatish uchun ishlatamiz. Ilova gʻoyalaringiz, soʻrovlaringiz (prompt) yoki yaratgan ilovalaringizni hech qachon yubormaymiz, tasodifiy ID esa hisobingizga bogʻlanmagan. Buni istalgan vaqtda Hisob boʻlimida oʻchirib qoʻyishingiz mumkin.</string>
     <string name="lc_notice_ok">Tushunarli</string>
     <string name="lc_notice_turn_off">Oʻchirish</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Foydalanish maʼlumotlarimni oʻchirish</string>
+    <string name="lifecycle_delete_subtitle">Ushbu oʻrnatish uchun saqlanayotgan anonim foydalanish yozuvini oʻchiradi va foydalanish maʼlumotlarini ulashishni oʻchiradi.</string>
+    <string name="lifecycle_delete_id">Oʻrnatish ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Foydalanish maʼlumotlari oʻchirilsinmi?</string>
+    <string name="lifecycle_delete_confirm_body">Bu serverimizdagi %1$s oʻrnatish ID uchun saqlangan foydalanish yozuvi va barcha javoblarni oʻchiradi hamda ushbu telefonda foydalanish maʼlumotlarini ulashishni oʻchiradi. Buni bekor qilib boʻlmaydi.</string>
+    <string name="lifecycle_delete_confirm_ok">Oʻchirish</string>
+    <string name="lifecycle_delete_cancel">Bekor qilish</string>
+    <string name="lifecycle_delete_done">Foydalanish maʼlumotlaringiz oʻchirildi. Ulashish oʻchiq.</string>
+    <string name="lifecycle_delete_failed">Hozir oʻchirib boʻlmadi. Hech narsa oʻzgarmadi. Keyinroq qayta urinib koʻring.</string>
 </resources>

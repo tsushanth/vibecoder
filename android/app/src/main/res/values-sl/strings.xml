@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild enkrat na dan pošlje anonimne podatke o uporabi na naš lastni strežnik: naključni ID aplikacije, različico aplikacije, model telefona, različico Androida, državo, jezik ter zadnji zaslon ali vrsto napake. Če odgovorite na vprašanje, ki ga zastavimo po težavi, pošljemo vaš odgovor in morebitno opombo, ki jo vnesete. To uporabljamo za iskanje in odpravljanje težav. Nikoli ne pošiljamo vaših zamisli za aplikacije, pozivov ali aplikacij, ki jih ustvarite, naključni ID pa ni povezan z vašim računom. To lahko kadar koli izklopite v razdelku Račun.</string>
     <string name="lc_notice_ok">Razumem</string>
     <string name="lc_notice_turn_off">Izklopi</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Izbriši moje podatke o uporabi</string>
+    <string name="lifecycle_delete_subtitle">Odstrani anonimni zapis o uporabi, ki ga hranimo za to namestitev, in izklopi deljenje podatkov o uporabi.</string>
+    <string name="lifecycle_delete_id">ID namestitve: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Želite izbrisati podatke o uporabi?</string>
+    <string name="lifecycle_delete_confirm_body">S tem se z našega strežnika izbrišeta zapis o uporabi in vsi odgovori, shranjeni za ID namestitve %1$s, na tem telefonu pa se izklopi deljenje podatkov o uporabi. Tega ni mogoče razveljaviti.</string>
+    <string name="lifecycle_delete_confirm_ok">Izbriši</string>
+    <string name="lifecycle_delete_cancel">Prekliči</string>
+    <string name="lifecycle_delete_done">Vaši podatki o uporabi so izbrisani. Deljenje je izklopljeno.</string>
+    <string name="lifecycle_delete_failed">Trenutno brisanje ni uspelo. Nič ni spremenjeno. Poskusite znova pozneje.</string>
 </resources>

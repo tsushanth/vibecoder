@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild hutuma taarifa za matumizi zisizotambulisha mara moja kwa siku kwenye seva yetu wenyewe: kitambulisho (ID) cha programu cha nasibu, toleo la programu, modeli ya simu, toleo la Android, nchi, lugha, na skrini ya mwisho au aina ya hitilafu. Ukijibu swali tunalouliza baada ya tatizo, tunatuma jibu lako na dokezo lolote unaloandika. Tunatumia hii kutafuta na kurekebisha matatizo. Hatutumi kamwe mawazo yako ya programu, prompti au programu unazounda, na ID ya nasibu haijaunganishwa na akaunti yako. Unaweza kuzima hii wakati wowote katika Akaunti.</string>
     <string name="lc_notice_ok">Nimeelewa</string>
     <string name="lc_notice_turn_off">Zima</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Futa data yangu ya matumizi</string>
+    <string name="lifecycle_delete_subtitle">Huondoa rekodi ya matumizi isiyo na jina tunayoshikilia kwa usakinishaji huu na kuzima kushiriki matumizi.</string>
+    <string name="lifecycle_delete_id">Kitambulisho cha usakinishaji: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Ufute data ya matumizi?</string>
+    <string name="lifecycle_delete_confirm_body">Hii inafuta rekodi ya matumizi na majibu yoyote tunayoshikilia kwa kitambulisho cha usakinishaji %1$s kutoka kwenye seva yetu na kuzima kushiriki matumizi kwenye simu hii. Haiwezi kutenduliwa.</string>
+    <string name="lifecycle_delete_confirm_ok">Futa</string>
+    <string name="lifecycle_delete_cancel">Ghairi</string>
+    <string name="lifecycle_delete_done">Data yako ya matumizi imefutwa. Kushiriki matumizi kumezimwa.</string>
+    <string name="lifecycle_delete_failed">Haikuweza kufuta sasa. Hakuna kilichobadilishwa. Tafadhali jaribu tena baadaye.</string>
 </resources>

@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild ਦਿਨ ਵਿੱਚ ਇੱਕ ਵਾਰ ਸਾਡੇ ਆਪਣੇ ਸਰਵਰ ਨੂੰ ਗੁਮਨਾਮ ਵਰਤੋਂ ਜਾਣਕਾਰੀ ਭੇਜਦਾ ਹੈ: ਇੱਕ ਬੇਤਰਤੀਬ ਐਪ ID, ਐਪ ਵਰਜ਼ਨ, ਫ਼ੋਨ ਮਾਡਲ, Android ਵਰਜ਼ਨ, ਦੇਸ਼, ਭਾਸ਼ਾ, ਅਤੇ ਆਖਰੀ ਸਕ੍ਰੀਨ ਜਾਂ ਗਲਤੀ ਦੀ ਕਿਸਮ। ਜੇ ਤੁਸੀਂ ਕਿਸੇ ਸਮੱਸਿਆ ਤੋਂ ਬਾਅਦ ਸਾਡੇ ਵੱਲੋਂ ਪੁੱਛੇ ਗਏ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦਿੰਦੇ ਹੋ, ਤਾਂ ਅਸੀਂ ਤੁਹਾਡਾ ਜਵਾਬ ਅਤੇ ਤੁਹਾਡੇ ਵੱਲੋਂ ਲਿਖਿਆ ਕੋਈ ਵੀ ਨੋਟ ਭੇਜਦੇ ਹਾਂ। ਅਸੀਂ ਇਸ ਦੀ ਵਰਤੋਂ ਸਮੱਸਿਆਵਾਂ ਲੱਭਣ ਅਤੇ ਠੀਕ ਕਰਨ ਲਈ ਕਰਦੇ ਹਾਂ। ਅਸੀਂ ਤੁਹਾਡੇ ਐਪ ਵਿਚਾਰ, ਪ੍ਰੌਂਪਟ ਜਾਂ ਤੁਹਾਡੀਆਂ ਬਣਾਈਆਂ ਐਪਾਂ ਕਦੇ ਨਹੀਂ ਭੇਜਦੇ, ਅਤੇ ਬੇਤਰਤੀਬ ID ਤੁਹਾਡੇ ਖਾਤੇ ਨਾਲ ਜੁੜੀ ਨਹੀਂ ਹੁੰਦੀ। ਤੁਸੀਂ ਕਿਸੇ ਵੀ ਸਮੇਂ ਖਾਤਾ ਵਿੱਚ ਜਾ ਕੇ ਇਸਨੂੰ ਬੰਦ ਕਰ ਸਕਦੇ ਹੋ।</string>
     <string name="lc_notice_ok">ਸਮਝ ਗਿਆ</string>
     <string name="lc_notice_turn_off">ਬੰਦ ਕਰੋ</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">ਮੇਰਾ ਵਰਤੋਂ ਡੇਟਾ ਮਿਟਾਓ</string>
+    <string name="lifecycle_delete_subtitle">ਇਸ ਇੰਸਟਾਲ ਲਈ ਸਾਡੇ ਕੋਲ ਮੌਜੂਦ ਅਗਿਆਤ ਵਰਤੋਂ ਰਿਕਾਰਡ ਨੂੰ ਹਟਾਉਂਦਾ ਹੈ ਅਤੇ ਵਰਤੋਂ ਸਾਂਝੀ ਕਰਨਾ ਬੰਦ ਕਰਦਾ ਹੈ।</string>
+    <string name="lifecycle_delete_id">ਇੰਸਟਾਲ ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">ਵਰਤੋਂ ਡੇਟਾ ਮਿਟਾਉਣਾ ਹੈ?</string>
+    <string name="lifecycle_delete_confirm_body">ਇਹ ਇੰਸਟਾਲ ID %1$s ਲਈ ਸਾਡੇ ਸਰਵਰ \'ਤੇ ਮੌਜੂਦ ਵਰਤੋਂ ਰਿਕਾਰਡ ਅਤੇ ਕੋਈ ਵੀ ਜਵਾਬ ਮਿਟਾਉਂਦਾ ਹੈ ਅਤੇ ਇਸ ਫ਼ੋਨ \'ਤੇ ਵਰਤੋਂ ਸਾਂਝੀ ਕਰਨਾ ਬੰਦ ਕਰਦਾ ਹੈ। ਇਸਨੂੰ ਵਾਪਸ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।</string>
+    <string name="lifecycle_delete_confirm_ok">ਮਿਟਾਓ</string>
+    <string name="lifecycle_delete_cancel">ਰੱਦ ਕਰੋ</string>
+    <string name="lifecycle_delete_done">ਤੁਹਾਡਾ ਵਰਤੋਂ ਡੇਟਾ ਮਿਟਾ ਦਿੱਤਾ ਗਿਆ ਹੈ। ਵਰਤੋਂ ਸਾਂਝੀ ਕਰਨਾ ਬੰਦ ਹੈ।</string>
+    <string name="lifecycle_delete_failed">ਹੁਣ ਮਿਟਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਕੁਝ ਵੀ ਨਹੀਂ ਬਦਲਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
 </resources>

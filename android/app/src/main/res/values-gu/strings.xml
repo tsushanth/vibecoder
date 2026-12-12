@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild દિવસમાં એક વાર અમારા પોતાના સર્વર પર અનામી ઉપયોગની માહિતી મોકલે છે: એક રેન્ડમ એપ ID, એપ વર્ઝન, ફોન મોડેલ, Android વર્ઝન, દેશ, ભાષા અને છેલ્લી સ્ક્રીન અથવા ભૂલનો પ્રકાર. સમસ્યા પછી અમે જે પ્રશ્ન પૂછીએ તેનો તમે જવાબ આપો, તો અમે તમારો જવાબ અને તમે લખેલી કોઈપણ નોંધ મોકલીએ છીએ. અમે આનો ઉપયોગ સમસ્યાઓ શોધવા અને ઠીક કરવા માટે કરીએ છીએ. અમે તમારા એપ આઇડિયા, પ્રોમ્પ્ટ કે તમે બનાવેલી એપ ક્યારેય મોકલતા નથી, અને રેન્ડમ ID તમારા એકાઉન્ટ સાથે જોડાયેલું નથી. તમે ગમે ત્યારે એકાઉન્ટમાં જઈને આ બંધ કરી શકો છો.</string>
     <string name="lc_notice_ok">સમજાઈ ગયું</string>
     <string name="lc_notice_turn_off">બંધ કરો</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">મારો ઉપયોગ ડેટા કાઢી નાખો</string>
+    <string name="lifecycle_delete_subtitle">આ ઇન્સ્ટોલ માટે અમારી પાસે રહેલો અનામી ઉપયોગ રેકોર્ડ દૂર કરે છે અને ઉપયોગ શેરિંગ બંધ કરે છે.</string>
+    <string name="lifecycle_delete_id">ઇન્સ્ટોલ ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">ઉપયોગ ડેટા કાઢી નાખીએ?</string>
+    <string name="lifecycle_delete_confirm_body">આ ઇન્સ્ટોલ ID %1$s માટે અમારા સર્વર પર રહેલો ઉપયોગ રેકોર્ડ અને કોઈપણ જવાબો કાઢી નાખશે અને આ ફોન પર ઉપયોગ શેરિંગ બંધ કરશે. આને પાછું લાવી શકાતું નથી.</string>
+    <string name="lifecycle_delete_confirm_ok">કાઢી નાખો</string>
+    <string name="lifecycle_delete_cancel">રદ કરો</string>
+    <string name="lifecycle_delete_done">તમારો ઉપયોગ ડેટા કાઢી નાખ્યો છે. ઉપયોગ શેરિંગ બંધ છે.</string>
+    <string name="lifecycle_delete_failed">હમણાં કાઢી શકાયું નથી. કંઈ બદલાયું નથી. કૃપા કરીને પછી ફરી પ્રયાસ કરો.</string>
 </resources>

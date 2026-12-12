@@ -74,7 +74,11 @@ object RiskPrompts {
         if (!sender.configured) return
         val now = System.currentTimeMillis()
         for (item in p.takePending(now)) {
-            if (sender.post(LifecycleSender.SIGNAL, item.body) == SendOutcome.RETRY_LATER) p.enqueue(item.body, item.createdMs)
+            when (sender.post(LifecycleSender.SIGNAL, item.body)) {
+                SendOutcome.RETRY_LATER -> p.enqueue(item.body, item.createdMs)
+                SendOutcome.DELETED -> { LifecycleReporter.onServerDeleted(); return }
+                else -> {}
+            }
         }
     }
 
@@ -90,7 +94,11 @@ object RiskPrompts {
         if (!sender.configured) return
         Thread {
             try {
-                if (sender.post(LifecycleSender.SIGNAL, body) == SendOutcome.RETRY_LATER) p.enqueue(body, System.currentTimeMillis())
+                when (sender.post(LifecycleSender.SIGNAL, body)) {
+                    SendOutcome.RETRY_LATER -> p.enqueue(body, System.currentTimeMillis())
+                    SendOutcome.DELETED -> LifecycleReporter.onServerDeleted()
+                    else -> {}
+                }
             } catch (_: Throwable) {
             }
         }.apply { isDaemon = true }.start()

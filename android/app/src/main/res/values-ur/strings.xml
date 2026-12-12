@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild دن میں ایک بار ہمارے اپنے سرور پر گمنام استعمال کی معلومات بھیجتا ہے: ایک بے ترتیب ایپ ID، ایپ ورژن، فون ماڈل، Android ورژن، ملک، زبان، اور آخری اسکرین یا خرابی کی قسم۔ اگر آپ کسی مسئلے کے بعد ہمارے پوچھے گئے سوال کا جواب دیتے ہیں تو ہم آپ کا جواب اور آپ کا لکھا ہوا کوئی بھی نوٹ بھیجتے ہیں۔ ہم اسے مسائل تلاش کرنے اور حل کرنے کے لیے استعمال کرتے ہیں۔ ہم آپ کے ایپ کے آئیڈیاز، پرومپٹس یا آپ کی بنائی ہوئی ایپس کبھی نہیں بھیجتے، اور بے ترتیب ID آپ کے اکاؤنٹ سے منسلک نہیں ہے۔ آپ اسے کسی بھی وقت اکاؤنٹ میں بند کر سکتے ہیں۔</string>
     <string name="lc_notice_ok">سمجھ گیا</string>
     <string name="lc_notice_turn_off">بند کریں</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">میرا استعمال کا ڈیٹا حذف کریں</string>
+    <string name="lifecycle_delete_subtitle">اس انسٹال کے لیے ہمارے پاس موجود گمنام استعمال کا ریکارڈ ہٹاتا ہے اور استعمال کا اشتراک بند کرتا ہے۔</string>
+    <string name="lifecycle_delete_id">انسٹال آئی ڈی: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">استعمال کا ڈیٹا حذف کریں؟</string>
+    <string name="lifecycle_delete_confirm_body">یہ انسٹال آئی ڈی %1$s کے لیے ہمارے سرور پر موجود استعمال کا ریکارڈ اور کوئی بھی جوابات حذف کرتا ہے اور اس فون پر استعمال کا اشتراک بند کرتا ہے۔ اسے واپس نہیں کیا جا سکتا۔</string>
+    <string name="lifecycle_delete_confirm_ok">حذف کریں</string>
+    <string name="lifecycle_delete_cancel">منسوخ کریں</string>
+    <string name="lifecycle_delete_done">آپ کا استعمال کا ڈیٹا حذف کر دیا گیا ہے۔ استعمال کا اشتراک بند ہے۔</string>
+    <string name="lifecycle_delete_failed">ابھی حذف نہیں ہو سکا۔ کچھ تبدیل نہیں ہوا۔ براہ کرم بعد میں دوبارہ کوشش کریں۔</string>
 </resources>

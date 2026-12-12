@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild sender anonyme brugsoplysninger til vores egen server én gang om dagen: et tilfældigt app-ID, appversion, telefonmodel, Android-version, land, sprog og den sidste skærm eller fejltype. Hvis du svarer på et spørgsmål, vi stiller efter et problem, sender vi dit svar og en eventuel note, du skriver. Vi bruger det til at finde og rette problemer. Vi sender aldrig dine appidéer, prompts eller de apps, du bygger, og det tilfældige ID er ikke knyttet til din konto. Du kan til enhver tid slå dette fra under Konto.</string>
     <string name="lc_notice_ok">Forstået</string>
     <string name="lc_notice_turn_off">Slå fra</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Slet mine brugsdata</string>
+    <string name="lifecycle_delete_subtitle">Fjerner den anonyme brugspost, vi har for denne installation, og slår deling af brug fra.</string>
+    <string name="lifecycle_delete_id">Installations-ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Slet brugsdata?</string>
+    <string name="lifecycle_delete_confirm_body">Dette sletter brugsposten og eventuelle svar, vi har for installations-ID %1$s på vores server, og slår deling af brug fra på denne telefon. Det kan ikke fortrydes.</string>
+    <string name="lifecycle_delete_confirm_ok">Slet</string>
+    <string name="lifecycle_delete_cancel">Annuller</string>
+    <string name="lifecycle_delete_done">Dine brugsdata er slettet. Deling af brug er slået fra.</string>
+    <string name="lifecycle_delete_failed">Kunne ikke slette lige nu. Intet er ændret. Prøv igen senere.</string>
 </resources>

@@ -171,12 +171,22 @@ object LifecycleReporter {
         if (!sender.configured) return
         val basis = if (_consent.value == ConsentState.GRANTED) HeartbeatPayload.BASIS_ALLOW else HeartbeatPayload.BASIS_NOTICE
         val body = HeartbeatPayload.build(r.snapshot(), facts(c), basis)
-        when (sender.post(LifecycleSender.HEARTBEAT, body)) {
-            SendOutcome.SENT -> r.markHeartbeatSent(now)
-            SendOutcome.RETRY_LATER, SendOutcome.DROP -> r.markHeartbeatFailed(now)
-        }
-        RiskPrompts.flushPending(c)
+        LifecycleDeletion.afterHeartbeat(sender.post(LifecycleSender.HEARTBEAT, body), r, now, ::onServerDeleted)
+        if (on) RiskPrompts.flushPending(c)
     }
+
+    /**
+     * Account > "Delete my usage data". Blocking network call: run it off the main thread. Asks the server to delete every record for this
+     * install id; only when the server confirms does capture switch off (the local id, counters and waiting answers are wiped).
+     * A failure changes nothing, so the person can try again.
+     */
+    fun deleteMyData(): DeleteOutcome {
+        val sender = LifecycleSender(BuildConfig.LIFECYCLE_BASE_URL, BuildConfig.LIFECYCLE_APP_KEY)
+        return LifecycleDeletion.deleteMyData(on, recorder()?.snapshot()?.installId?.takeIf { it.isNotEmpty() }, { sender.post(LifecycleSender.DELETE, it) }, ::onServerDeleted)
+    }
+
+    /** The server holds nothing more for this install (the person's delete, or an HTTP 410 on a heartbeat or an answer): capture off, local record wiped. */
+    internal fun onServerDeleted() = setConsent(false)
 
     /** SIM country, network country and the phone's region setting. All are free to read (no permission); a missing one is null. */
     private fun countrySignals(c: Context): List<String?> {

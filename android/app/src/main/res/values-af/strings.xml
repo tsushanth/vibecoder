@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild stuur een keer per dag anonieme gebruiksinligting na ons eie bediener: \'n ewekansige toep-ID, toepweergawe, foonmodel, Android-weergawe, land, taal, en die laaste skerm of tipe fout. As jy \'n vraag beantwoord wat ons ná \'n probleem vra, stuur ons jou antwoord en enige nota wat jy tik. Ons gebruik dit om probleme te vind en reg te stel. Ons stuur nooit jou toep-idees, opdragte of die toepassings wat jy bou nie, en die ewekansige ID is nie aan jou rekening gekoppel nie. Jy kan dit enige tyd in Rekening afskakel.</string>
     <string name="lc_notice_ok">Verstaan</string>
     <string name="lc_notice_turn_off">Skakel af</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Vee my gebruiksdata uit</string>
+    <string name="lifecycle_delete_subtitle">Verwyder die anonieme gebruiksrekord wat ons vir hierdie installasie hou en skakel die deel van gebruik af.</string>
+    <string name="lifecycle_delete_id">Installasie-ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Gebruiksdata uitvee?</string>
+    <string name="lifecycle_delete_confirm_body">Dit vee die gebruiksrekord en enige antwoorde wat ons vir installasie-ID %1$s op ons bediener hou uit en skakel die deel van gebruik op hierdie foon af. Dit kan nie ongedaan gemaak word nie.</string>
+    <string name="lifecycle_delete_confirm_ok">Vee uit</string>
+    <string name="lifecycle_delete_cancel">Kanselleer</string>
+    <string name="lifecycle_delete_done">Jou gebruiksdata is uitgevee. Die deel van gebruik is af.</string>
+    <string name="lifecycle_delete_failed">Kon nie nou uitvee nie. Niks is verander nie. Probeer asseblief later weer.</string>
 </resources>

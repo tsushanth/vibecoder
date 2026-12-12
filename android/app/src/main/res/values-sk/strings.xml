@@ -620,4 +620,14 @@
     <string name="lc_notice_body">VibeBuild raz denne odosiela anonymné informácie o používaní na náš vlastný server: náhodné ID aplikácie, verziu aplikácie, model telefónu, verziu Androidu, krajinu, jazyk a poslednú obrazovku alebo typ chyby. Ak odpoviete na otázku, ktorú položíme po probléme, odošleme vašu odpoveď a každú poznámku, ktorú napíšete. Používame to na nájdenie a opravu problémov. Nikdy neodosielame vaše nápady na aplikácie, prompty ani aplikácie, ktoré vytvoríte, a náhodné ID nie je prepojené s vaším účtom. Môžete to kedykoľvek vypnúť v sekcii Účet.</string>
     <string name="lc_notice_ok">Rozumiem</string>
     <string name="lc_notice_turn_off">Vypnúť</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Odstrániť moje údaje o používaní</string>
+    <string name="lifecycle_delete_subtitle">Odstráni anonymný záznam o používaní, ktorý o tejto inštalácii uchovávame, a vypne zdieľanie údajov o používaní.</string>
+    <string name="lifecycle_delete_id">ID inštalácie: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Odstrániť údaje o používaní?</string>
+    <string name="lifecycle_delete_confirm_body">Týmto sa z nášho servera odstráni záznam o používaní a všetky odpovede uchovávané pre ID inštalácie %1$s a vypne sa zdieľanie údajov o používaní v tomto telefóne. Nedá sa to vrátiť späť.</string>
+    <string name="lifecycle_delete_confirm_ok">Odstrániť</string>
+    <string name="lifecycle_delete_cancel">Zrušiť</string>
+    <string name="lifecycle_delete_done">Vaše údaje o používaní boli odstránené. Zdieľanie je vypnuté.</string>
+    <string name="lifecycle_delete_failed">Teraz sa nepodarilo odstrániť. Nič sa nezmenilo. Skúste to prosím neskôr.</string>
 </resources>
