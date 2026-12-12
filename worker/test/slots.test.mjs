@@ -36,3 +36,11 @@ test('server.js no longer decrements the counter by hand anywhere', () => {
     assert.ok(!/Math\.max\(0,\s*activeGenerations/.test(src));
     assert.match(src, /createSlotTracker\(/);
 });
+
+// Soft failures (a repair that did no better, the working draft delivered) must leave a trace in the outcome log: runDirect hands
+// `unresolved` on and the outcome line counts it. Source check, like the one above, because server.js starts the server on import.
+test('the outcome line records unresolved problems of a delivered draft', () => {
+    const src = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'server.js'), 'utf8');
+    assert.match(src, /toolLoop: r\.toolLoop, unresolved: r\.unresolved \}/, 'runDirect passes unresolved on');
+    assert.match(src, /r\?\.unresolved\?\.length && \{ unresolved: r\.unresolved\.length, unresolvedWhy:/, 'the outcome line counts and names them');
+});
