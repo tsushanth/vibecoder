@@ -40,6 +40,23 @@ class PromptLimitTest {
         assertFalse(PromptLimit.apply("", "😀".repeat(1500)).text.last().isHighSurrogate())
     }
 
+    @Test fun dictationFillsAnEmptyBox() {
+        assertEquals("a todo app", PromptLimit.withDictation("", " a todo app "))
+        assertEquals("a todo app", PromptLimit.withDictation("  ", "a todo app"))
+    }
+
+    @Test fun dictationIsAddedAfterWhatWasTyped() {
+        assertEquals("Build a todo app with dark mode", PromptLimit.withDictation("Build a todo app ", "with dark mode"))
+        assertEquals("keep me", PromptLimit.withDictation("keep me", "  "))
+    }
+
+    @Test fun dictationOverTheLimitKeepsTheTypedTextAndCutsTheRest() {
+        val typed = "a".repeat(1995)
+        val result = PromptLimit.apply(typed, PromptLimit.withDictation(typed, "hello world"))
+        assertEquals(typed + " hell", result.text)
+        assertTrue(result.cut)
+    }
+
     @Test fun deletingFromAFullBoxIsAllowed() {
         assertEquals(PromptLimit.Result("a".repeat(1990), cut = false), PromptLimit.apply("a".repeat(2000), "a".repeat(1990)))
     }

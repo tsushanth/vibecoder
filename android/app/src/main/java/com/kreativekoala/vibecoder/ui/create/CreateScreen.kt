@@ -57,6 +57,9 @@ fun CreateScreen(
     val appLanguage = com.kreativekoala.vibecoder.util.AppLanguage.current()
     LaunchedEffect(appLanguage) { viewModel.onAppLanguage(appLanguage) }
     val context = LocalContext.current
+    val (_, launchDictation) = com.kreativekoala.vibecoder.util.rememberSpeechRecognizer { spoken ->
+        viewModel.updatePrompt(PromptLimit.withDictation(viewModel.uiState.value.prompt, spoken))
+    }
 
     // Triggered when startGeneration() blocks the free-build cap. Navigates to
     // the non-dismissible paywall and immediately clears the flag — if the user
@@ -372,8 +375,8 @@ fun CreateScreen(
                                 )
                             }
 
-                            // Mic button (placeholder for Phase 3)
-                            IconButton(onClick = { /* Phase 3 */ }) {
+                            // Mic button: dictation is added after what is typed, within the prompt limit.
+                            IconButton(onClick = launchDictation) {
                                 Icon(
                                     Icons.Default.Mic,
                                     contentDescription = stringResource(R.string.create_cd_voice_input),
