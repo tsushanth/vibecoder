@@ -595,4 +595,8 @@
     <string name="nsug_action_stop_all">הפסקת הכול</string>
     <string name="nsug_stopped_app">ההצעות הופסקו לאפליקציה הזו.</string>
     <string name="nsug_stopped_all">ההצעות הופסקו לכל האפליקציות שלכם.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">העדכון מוכן</string>
+    <string name="update_restart">הפעלה מחדש</string>
 </resources>

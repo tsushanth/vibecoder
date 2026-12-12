@@ -595,4 +595,8 @@
     <string name="nsug_action_stop_all">सबै रोक्नुहोस्</string>
     <string name="nsug_stopped_app">यो एपका लागि रोकियो।</string>
     <string name="nsug_stopped_all">तपाईंका सबै एपहरूका लागि रोकियो।</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">अपडेट तयार छ</string>
+    <string name="update_restart">पुनः सुरु गर्नुहोस्</string>
 </resources>

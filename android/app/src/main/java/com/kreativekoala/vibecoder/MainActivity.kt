@@ -12,6 +12,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -22,6 +23,14 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.kreativekoala.ratingkit.RatingKit
@@ -34,6 +43,8 @@ import com.kreativekoala.vibecoder.util.Monetization
 import com.kreativekoala.vibecoder.util.PushOpen
 import com.kreativekoala.vibecoder.data.repository.AuthRepository
 import com.kreativekoala.vibecoder.data.repository.ProjectRepository
+import com.kreativekoala.vibecoder.update.InAppUpdateManager
+import com.kreativekoala.vibecoder.update.UpdateInterruptGuard
 import javax.inject.Inject
 import com.kreativekoala.vibecoder.ui.theme.VibePurple
 import com.kreativekoala.vibecoder.ui.theme.VibeBuildTheme
@@ -53,6 +64,10 @@ class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var projectRepository: ProjectRepository
     @Inject lateinit var authRepository: AuthRepository
+
+    // Google Play in-app update (flexible). Bumped each time an update is downloaded and waiting for a restart.
+    private var updateReadyTick by mutableIntStateOf(0)
+    private lateinit var inAppUpdate: InAppUpdateManager
 
     companion object {
         private const val TAG = "MainActivity"
@@ -112,14 +127,38 @@ class MainActivity : AppCompatActivity() {
 
         RatingKit.trackAppOpen(this)
 
+        inAppUpdate = InAppUpdateManager(
+            activity = this,
+            canInterrupt = { UpdateInterruptGuard.canInterrupt() },
+            onDownloaded = { updateReadyTick++ },
+        )
+
         // Only on a real start: a recreated activity still carries the notification's intent.
         if (savedInstanceState == null) noteNotificationTap(intent)
 
         setContent {
             VibeBuildTheme {
-                AppContentWithPaywallGate()
+                Box(Modifier.fillMaxSize()) {
+                    AppContentWithPaywallGate()
+                    UpdateReadySnackbar(updateReadyTick, onRestart = { inAppUpdate.completeUpdate() })
+                }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        inAppUpdate.onResume()
+    }
+
+    override fun onPause() {
+        inAppUpdate.onPause()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        inAppUpdate.onDestroy()
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -132,6 +171,22 @@ class MainActivity : AppCompatActivity() {
         // Reopened from the recent-apps list: the old notification's extras are still on the intent.
         if (intent != null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         PushOpen.offer(PushOpen.parse(intent?.getStringExtra(PushOpen.EXTRA_PROJECT_ID), intent?.getStringExtra(PushOpen.EXTRA_KIND), intent?.getStringExtra(PushOpen.EXTRA_TOKEN)))
+    }
+
+    /** "Update ready" with a Restart action, shown when Play has finished downloading an update (again on each resume while it waits). */
+    @Composable
+    private fun BoxScope.UpdateReadySnackbar(tick: Int, onRestart: () -> Unit) {
+        val host = remember { SnackbarHostState() }
+        val message = stringResource(R.string.update_ready)
+        val action = stringResource(R.string.update_restart)
+        LaunchedEffect(tick) {
+            if (tick > 0) {
+                val result = host.showSnackbar(message, actionLabel = action, duration = SnackbarDuration.Indefinite)
+                if (result == SnackbarResult.ActionPerformed) onRestart()
+            }
+        }
+        // Sits above the bottom navigation bar of the main screen.
+        SnackbarHost(host, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 80.dp))
     }
 
     @Composable

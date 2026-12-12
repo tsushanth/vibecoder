@@ -595,4 +595,8 @@
     <string name="nsug_action_stop_all">Դադարեցնել բոլորը</string>
     <string name="nsug_stopped_app">Դադարեցվեց այս հավելվածի համար։</string>
     <string name="nsug_stopped_all">Դադարեցվեց ձեր բոլոր հավելվածների համար։</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Թարմացումը պատրաստ է</string>
+    <string name="update_restart">Վերագործարկել</string>
 </resources>

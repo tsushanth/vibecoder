@@ -654,4 +654,8 @@
     <string name="nsug_action_stop_all">Parar tudo</string>
     <string name="nsug_stopped_app">Desativado para este app.</string>
     <string name="nsug_stopped_all">Desativado para todos os seus apps.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Atualização pronta</string>
+    <string name="update_restart">Reiniciar</string>
 </resources>

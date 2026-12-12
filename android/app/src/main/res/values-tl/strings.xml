@@ -654,4 +654,8 @@
     <string name="nsug_action_stop_all">Ihinto lahat</string>
     <string name="nsug_stopped_app">Inihinto para sa app na ito.</string>
     <string name="nsug_stopped_all">Inihinto para sa lahat ng iyong app.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Handa na ang update</string>
+    <string name="update_restart">I-restart</string>
 </resources>

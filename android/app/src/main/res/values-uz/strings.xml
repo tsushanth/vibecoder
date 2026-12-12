@@ -595,4 +595,8 @@
     <string name="nsug_action_stop_all">Hammasini to\'xtatish</string>
     <string name="nsug_stopped_app">Bu ilova uchun to\'xtatildi.</string>
     <string name="nsug_stopped_all">Barcha ilovalaringiz uchun to\'xtatildi.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Yangilanish tayyor</string>
+    <string name="update_restart">Qayta ishga tushirish</string>
 </resources>

@@ -654,4 +654,8 @@
     <string name="nsug_action_stop_all">全部停止</string>
     <string name="nsug_stopped_app">已停止此应用的建议。</string>
     <string name="nsug_stopped_all">已停止所有应用的建议。</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">更新已准备好</string>
+    <string name="update_restart">重启</string>
 </resources>

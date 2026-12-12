@@ -595,4 +595,8 @@
     <string name="nsug_action_stop_all">ყველასთვის შეწყვეტა</string>
     <string name="nsug_stopped_app">ამ აპისთვის შეწყდა.</string>
     <string name="nsug_stopped_all">თქვენი ყველა აპისთვის შეწყდა.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">განახლება მზადაა</string>
+    <string name="update_restart">გადატვირთვა</string>
 </resources>

@@ -595,4 +595,8 @@
     <string name="nsug_action_stop_all">Atura-ho tot</string>
     <string name="nsug_stopped_app">Aturat per a aquesta aplicació.</string>
     <string name="nsug_stopped_all">Aturat per a totes les teves aplicacions.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Actualització preparada</string>
+    <string name="update_restart">Reinicia</string>
 </resources>

@@ -595,4 +595,8 @@
     <string name="nsug_action_stop_all">ሁሉንም አቁም</string>
     <string name="nsug_stopped_app">ለዚህ መተግበሪያ ቆሟል።</string>
     <string name="nsug_stopped_all">ለሁሉም መተግበሪያዎችዎ ቆሟል።</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">ዝማኔ ዝግጁ ነው</string>
+    <string name="update_restart">እንደገና ጀምር</string>
 </resources>

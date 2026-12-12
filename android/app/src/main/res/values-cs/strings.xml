@@ -607,4 +607,8 @@
     <string name="nsug_action_stop_all">Zastavit vše</string>
     <string name="nsug_stopped_app">Zastaveno pro tuto aplikaci.</string>
     <string name="nsug_stopped_all">Zastaveno pro všechny vaše aplikace.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Aktualizace je připravena</string>
+    <string name="update_restart">Restartovat</string>
 </resources>

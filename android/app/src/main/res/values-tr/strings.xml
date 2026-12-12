@@ -654,4 +654,8 @@
     <string name="nsug_action_stop_all">Tümünü durdur</string>
     <string name="nsug_stopped_app">Bu uygulama için durduruldu.</string>
     <string name="nsug_stopped_all">Tüm uygulamalarınız için durduruldu.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Güncelleme hazır</string>
+    <string name="update_restart">Yeniden başlat</string>
 </resources>

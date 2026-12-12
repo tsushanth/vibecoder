@@ -595,4 +595,8 @@
     <string name="nsug_action_stop_all">Ustavi vse</string>
     <string name="nsug_stopped_app">Ustavljeno za to aplikacijo.</string>
     <string name="nsug_stopped_all">Ustavljeno za vse vaše aplikacije.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Posodobitev je pripravljena</string>
+    <string name="update_restart">Znova zaženi</string>
 </resources>

@@ -595,4 +595,8 @@
     <string name="nsug_action_stop_all">Бүгдийг зогсоох</string>
     <string name="nsug_stopped_app">Энэ аппад зогссон.</string>
     <string name="nsug_stopped_all">Таны бүх аппад зогссон.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Шинэчлэлт бэлэн</string>
+    <string name="update_restart">Дахин эхлүүлэх</string>
 </resources>

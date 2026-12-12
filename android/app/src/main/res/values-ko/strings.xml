@@ -654,4 +654,8 @@
     <string name="nsug_action_stop_all">모두 중지</string>
     <string name="nsug_stopped_app">이 앱의 추천을 중지했습니다.</string>
     <string name="nsug_stopped_all">모든 앱의 추천을 중지했습니다.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">업데이트 준비 완료</string>
+    <string name="update_restart">다시 시작</string>
 </resources>

@@ -29,6 +29,7 @@ import com.kreativekoala.vibecoder.ui.browse.BrowseScreen
 import com.kreativekoala.vibecoder.ui.browse.ProjectPreviewScreen
 import com.kreativekoala.vibecoder.ui.create.PushViewModel
 import com.kreativekoala.vibecoder.util.PushOpen
+import com.kreativekoala.vibecoder.update.UpdateInterruptGuard
 import com.kreativekoala.vibecoder.ui.landing.LandingScreen
 import com.kreativekoala.vibecoder.ui.main.MainScreen
 import com.kreativekoala.vibecoder.ui.onboarding.OnboardingScreen
@@ -72,6 +73,8 @@ fun VibeBuildNavGraph() {
     val pushViewModel: PushViewModel = hiltViewModel()
     val pushTap by PushOpen.pending.collectAsState()
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
+    // Tells the in-app update prompt where the person is (no update dialog on sign-in, onboarding or a paywall).
+    LaunchedEffect(currentRoute) { UpdateInterruptGuard.route = currentRoute }
     LaunchedEffect(pushTap, currentRoute, isAuthenticated) {
         if (pushTap == null || !isAuthenticated || currentRoute == null || currentRoute in beforeTheApp) return@LaunchedEffect
         val tap = PushOpen.take() ?: return@LaunchedEffect

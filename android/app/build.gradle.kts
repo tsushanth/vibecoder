@@ -178,6 +178,9 @@ dependencies {
     implementation("com.google.android.play:review:2.0.1")
     implementation("com.google.android.play:review-ktx:2.0.1")
 
+    // In-App Update (flexible; Play delivers new versions without leaving the app)
+    implementation("com.google.android.play:app-update-ktx:2.1.0")
+
     implementation(project(":crosspromokit"))
 
     // RatingKit

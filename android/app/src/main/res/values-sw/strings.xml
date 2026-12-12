@@ -595,4 +595,8 @@
     <string name="nsug_action_stop_all">Acha zote</string>
     <string name="nsug_stopped_app">Imeachwa kwa programu hii.</string>
     <string name="nsug_stopped_all">Imeachwa kwa programu zako zote.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Sasisho liko tayari</string>
+    <string name="update_restart">Anzisha upya</string>
 </resources>

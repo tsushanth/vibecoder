@@ -607,4 +607,8 @@
     <string name="nsug_action_stop_all">Lopeta kaikki</string>
     <string name="nsug_stopped_app">Lopetettu tämän sovelluksen osalta.</string>
     <string name="nsug_stopped_all">Lopetettu kaikkien sovellustesi osalta.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Päivitys valmis</string>
+    <string name="update_restart">Käynnistä uudelleen</string>
 </resources>

@@ -595,4 +595,8 @@
     <string name="nsug_action_stop_all">Спиране на всички</string>
     <string name="nsug_stopped_app">Спряно за това приложение.</string>
     <string name="nsug_stopped_all">Спряно за всичките ви приложения.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Актуализацията е готова</string>
+    <string name="update_restart">Рестартиране</string>
 </resources>

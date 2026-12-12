@@ -654,4 +654,8 @@
     <string name="nsug_action_stop_all">หยุดทั้งหมด</string>
     <string name="nsug_stopped_app">หยุดสำหรับแอปนี้แล้ว</string>
     <string name="nsug_stopped_all">หยุดสำหรับแอปทั้งหมดของคุณแล้ว</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">อัปเดตพร้อมแล้ว</string>
+    <string name="update_restart">รีสตาร์ท</string>
 </resources>

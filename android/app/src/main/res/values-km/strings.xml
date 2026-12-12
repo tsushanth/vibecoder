@@ -595,4 +595,8 @@
     <string name="nsug_action_stop_all">បញ្ឈប់ទាំងអស់</string>
     <string name="nsug_stopped_app">បានបញ្ឈប់សម្រាប់កម្មវិធីនេះ។</string>
     <string name="nsug_stopped_all">បានបញ្ឈប់សម្រាប់កម្មវិធីទាំងអស់របស់អ្នក។</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">ការអាប់ដេតរួចរាល់</string>
+    <string name="update_restart">ចាប់ផ្តើមឡើងវិញ</string>
 </resources>

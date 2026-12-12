@@ -595,4 +595,8 @@
     <string name="nsug_action_stop_all">Gelditu guztiak</string>
     <string name="nsug_stopped_app">Aplikazio honetarako geldituta.</string>
     <string name="nsug_stopped_all">Zure aplikazio guztietarako geldituta.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Eguneraketa prest dago</string>
+    <string name="update_restart">Berrabiarazi</string>
 </resources>

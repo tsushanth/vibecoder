@@ -166,6 +166,16 @@ object FirebaseAnalyticsHelper {
 
     // Core Logging
 
+    // In-app update (Google Play) funnel: no parameters, no personal data.
+    const val UPDATE_PROMPT_SHOWN = "update_prompt_shown"
+    const val UPDATE_ACCEPTED = "update_accepted"
+    const val UPDATE_DOWNLOADED = "update_downloaded"
+    const val UPDATE_COMPLETED = "update_completed"
+
+    fun logUpdateEvent(eventName: String) {
+        logEvent(eventName)
+    }
+
     private fun logEvent(eventName: String, params: Bundle? = null) {
         if (!isInitialized) {
             Log.w(TAG, "Firebase Analytics not initialized, skipping event: $eventName")

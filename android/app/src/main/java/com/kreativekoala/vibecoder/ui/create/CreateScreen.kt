@@ -58,6 +58,13 @@ fun CreateScreen(
     LaunchedEffect(appLanguage) { viewModel.onAppLanguage(appLanguage) }
     val context = LocalContext.current
 
+    // A build, a change or a plan waiting for an answer is in progress: the in-app update dialog waits.
+    val busy = uiState.isGenerating || uiState.isTweaking || uiState.chatStage in setOf(ChatStage.Planning, ChatStage.PlanReady, ChatStage.Building, ChatStage.Question)
+    DisposableEffect(busy) {
+        com.kreativekoala.vibecoder.update.UpdateInterruptGuard.buildRunning = busy
+        onDispose { com.kreativekoala.vibecoder.update.UpdateInterruptGuard.buildRunning = false }
+    }
+
     // Triggered when startGeneration() blocks the free-build cap. Navigates to
     // the non-dismissible paywall and immediately clears the flag — if the user
     // comes back without purchasing, the next generation attempt re-blocks and

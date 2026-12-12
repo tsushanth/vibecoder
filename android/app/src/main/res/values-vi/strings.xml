@@ -654,4 +654,8 @@
     <string name="nsug_action_stop_all">Dừng tất cả</string>
     <string name="nsug_stopped_app">Đã dừng cho ứng dụng này.</string>
     <string name="nsug_stopped_all">Đã dừng cho tất cả ứng dụng của bạn.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Bản cập nhật đã sẵn sàng</string>
+    <string name="update_restart">Khởi động lại</string>
 </resources>

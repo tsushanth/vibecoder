@@ -595,4 +595,8 @@
     <string name="nsug_action_stop_all">Lõpeta kõik</string>
     <string name="nsug_stopped_app">Selle rakenduse jaoks lõpetatud.</string>
     <string name="nsug_stopped_all">Kõigi teie rakenduste jaoks lõpetatud.</string>
+
+    <!-- Google Play in-app update (flexible); machine translation, not reviewed by native speakers -->
+    <string name="update_ready">Värskendus on valmis</string>
+    <string name="update_restart">Taaskäivita</string>
 </resources>
