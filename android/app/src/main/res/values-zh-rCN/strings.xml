@@ -400,7 +400,6 @@
     <string name="domain_invalid_own_address">请使用你自己的域名，而不是 vibebuild.cc 地址</string>
     <string name="custom_domain_unavailable">自定义域名暂时不可用，请稍后再试。</string>
     <string name="custom_domain_pro_feature">自定义域名是 Pro 功能</string>
-    <string name="live_preview_monetize_soon">变现（即将推出）</string>
     <string name="live_preview_change_hint">你想修改什么？</string>
     <string name="live_preview_change_hint_after_down">应该修改什么？</string>
     <string name="live_preview_feedback_thanks">感谢你的反馈！</string>

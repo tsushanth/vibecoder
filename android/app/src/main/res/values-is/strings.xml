@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">Notaðu þitt eigið lén, ekki vibebuild.cc vistfang</string>
     <string name="custom_domain_unavailable">Sérstök lén eru ekki í boði núna. Vinsamlegast reyndu aftur síðar.</string>
     <string name="custom_domain_pro_feature">Sérstök lén eru eiginleiki í Pro</string>
-    <string name="live_preview_monetize_soon">Afla tekna (væntanlegt)</string>
     <string name="live_preview_change_hint">Hverju viltu breyta?</string>
     <string name="live_preview_change_hint_after_down">Hverju ætti að breyta?</string>
     <string name="live_preview_feedback_thanks">Takk fyrir ábendinguna!</string>

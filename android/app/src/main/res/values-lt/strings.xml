@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">Naudokite savo domeną, o ne vibebuild.cc adresą</string>
     <string name="custom_domain_unavailable">Pasirinktiniai domenai šiuo metu nepasiekiami. Bandykite vėliau.</string>
     <string name="custom_domain_pro_feature">Pasirinktiniai domenai yra Pro funkcija</string>
-    <string name="live_preview_monetize_soon">Monetizuoti (netrukus)</string>
     <string name="live_preview_change_hint">Ką norėtumėte pakeisti?</string>
     <string name="live_preview_change_hint_after_down">Ką reikėtų pakeisti?</string>
     <string name="live_preview_feedback_thanks">Ačiū už atsiliepimą!</string>

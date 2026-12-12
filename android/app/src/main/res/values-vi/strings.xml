@@ -400,7 +400,6 @@
     <string name="domain_invalid_own_address">Hãy dùng tên miền của riêng bạn, không phải địa chỉ vibebuild.cc</string>
     <string name="custom_domain_unavailable">Tên miền riêng hiện chưa khả dụng. Vui lòng thử lại sau.</string>
     <string name="custom_domain_pro_feature">Tên miền riêng là tính năng của Pro</string>
-    <string name="live_preview_monetize_soon">Kiếm tiền (Sắp ra mắt)</string>
     <string name="live_preview_change_hint">Bạn muốn thay đổi điều gì?</string>
     <string name="live_preview_change_hint_after_down">Nên thay đổi điều gì?</string>
     <string name="live_preview_feedback_thanks">Cảm ơn phản hồi của bạn!</string>

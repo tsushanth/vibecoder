@@ -353,7 +353,6 @@
     <string name="domain_invalid_own_address">Saját domaint használj, ne vibebuild.cc címet</string>
     <string name="custom_domain_unavailable">Az egyéni domainek jelenleg nem érhetők el. Kérjük, próbáld újra később.</string>
     <string name="custom_domain_pro_feature">Az egyéni domainek Pro funkciók</string>
-    <string name="live_preview_monetize_soon">Bevételszerzés (hamarosan)</string>
     <string name="live_preview_change_hint">Mit szeretnél módosítani?</string>
     <string name="live_preview_change_hint_after_down">Min kellene változtatni?</string>
     <string name="live_preview_feedback_thanks">Köszönjük a visszajelzést!</string>

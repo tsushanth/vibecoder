@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">आफ्नै डोमेन प्रयोग गर्नुहोस्, vibebuild.cc ठेगाना होइन</string>
     <string name="custom_domain_unavailable">कस्टम डोमेन अहिले उपलब्ध छैन। कृपया पछि फेरि प्रयास गर्नुहोस्।</string>
     <string name="custom_domain_pro_feature">कस्टम डोमेन Pro सुविधा हो</string>
-    <string name="live_preview_monetize_soon">कमाइ (छिट्टै आउँदैछ)</string>
     <string name="live_preview_change_hint">तपाईं के परिवर्तन गर्न चाहनुहुन्छ?</string>
     <string name="live_preview_change_hint_after_down">के परिवर्तन गर्नुपर्छ?</string>
     <string name="live_preview_feedback_thanks">प्रतिक्रियाका लागि धन्यवाद!</string>

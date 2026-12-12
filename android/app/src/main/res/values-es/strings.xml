@@ -402,7 +402,6 @@
     <string name="domain_invalid_own_address">Usa tu propio dominio, no una dirección de vibebuild.cc</string>
     <string name="custom_domain_unavailable">Los dominios personalizados no están disponibles ahora mismo. Inténtalo de nuevo más tarde.</string>
     <string name="custom_domain_pro_feature">Los dominios personalizados son una función Pro</string>
-    <string name="live_preview_monetize_soon">Monetizar (próximamente)</string>
     <string name="live_preview_change_hint">¿Qué te gustaría cambiar?</string>
     <string name="live_preview_change_hint_after_down">¿Qué debería cambiar?</string>
     <string name="live_preview_feedback_thanks">¡Gracias por tus comentarios!</string>

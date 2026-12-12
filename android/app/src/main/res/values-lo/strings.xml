@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">ໃຊ້ໂດເມນຂອງທ່ານເອງ, ບໍ່ແມ່ນທີ່ຢູ່ vibebuild.cc</string>
     <string name="custom_domain_unavailable">ໂດເມນກຳນົດເອງບໍ່ພ້ອມໃຊ້ງານໃນຕອນນີ້. ກະລຸນາລອງໃໝ່ພາຍຫຼັງ.</string>
     <string name="custom_domain_pro_feature">ໂດເມນກຳນົດເອງແມ່ນຄຸນສົມບັດ Pro</string>
-    <string name="live_preview_monetize_soon">ສ້າງລາຍຮັບ (ເຕັມໆ ເຮົາກຳລັງຈະມາ)</string>
     <string name="live_preview_change_hint">ທ່ານຢາກປ່ຽນແປງຫຍັງ?</string>
     <string name="live_preview_change_hint_after_down">ຄວນປ່ຽນແປງຫຍັງ?</string>
     <string name="live_preview_feedback_thanks">ຂອບໃຈສຳລັບຄຳຕິຊົມຂອງທ່ານ!</string>

@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">Kasutage oma domeeni, mitte vibebuild.cc aadressi</string>
     <string name="custom_domain_unavailable">Kohandatud domeenid ei ole praegu saadaval. Proovige hiljem uuesti.</string>
     <string name="custom_domain_pro_feature">Kohandatud domeenid on Pro funktsioon</string>
-    <string name="live_preview_monetize_soon">Teeni tulu (varsti)</string>
     <string name="live_preview_change_hint">Mida soovite muuta?</string>
     <string name="live_preview_change_hint_after_down">Mida tuleks muuta?</string>
     <string name="live_preview_feedback_thanks">Aitäh tagasiside eest!</string>

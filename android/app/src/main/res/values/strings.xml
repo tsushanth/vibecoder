@@ -441,7 +441,6 @@
     <string name="domain_invalid_own_address">Use your own domain, not a vibebuild.cc address</string>
     <string name="custom_domain_unavailable">Custom domains aren\'t available right now. Please try again later.</string>
     <string name="custom_domain_pro_feature">Custom domains are a Pro feature</string>
-    <string name="live_preview_monetize_soon">Monetize (Coming Soon)</string>
     <string name="live_preview_change_hint">What would you like to change?</string>
     <string name="live_preview_change_hint_after_down">What should change?</string>
     <string name="live_preview_feedback_thanks">Thanks for your feedback!</string>

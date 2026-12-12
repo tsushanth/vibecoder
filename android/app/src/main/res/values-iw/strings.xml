@@ -351,7 +351,6 @@
     <string name="domain_invalid_own_address">השתמשו בדומיין משלכם, לא בכתובת vibebuild.cc</string>
     <string name="custom_domain_unavailable">דומיינים מותאמים אישית אינם זמינים כרגע. נסו שוב מאוחר יותר.</string>
     <string name="custom_domain_pro_feature">דומיינים מותאמים אישית הם תכונת Pro</string>
-    <string name="live_preview_monetize_soon">מונטיזציה (בקרוב)</string>
     <string name="live_preview_change_hint">מה תרצו לשנות?</string>
     <string name="live_preview_change_hint_after_down">מה צריך לשנות?</string>
     <string name="live_preview_feedback_thanks">תודה על המשוב!</string>
