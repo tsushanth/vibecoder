@@ -355,6 +355,7 @@
     <string name="custom_domain_pro_feature">Власні домени доступні в Pro</string>
     <string name="live_preview_monetize_soon">Монетизація (скоро)</string>
     <string name="live_preview_change_hint">Що б ви хотіли змінити?</string>
+    <string name="live_preview_change_hint_after_down">Що варто змінити?</string>
     <string name="live_preview_feedback_thanks">Дякуємо за відгук!</string>
     <string name="live_preview_feedback_ask">Як вам?</string>
     <string name="cd_thumbs_up">Подобається</string>

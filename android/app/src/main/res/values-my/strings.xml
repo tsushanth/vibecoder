@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">စိတ်ကြိုက်ဒိုမိန်းများသည် Pro လုပ်ဆောင်ချက်ဖြစ်သည်</string>
     <string name="live_preview_monetize_soon">ဝင်ငွေရှာရန် (မကြာမီ လာမည်)</string>
     <string name="live_preview_change_hint">ဘာကို ပြောင်းလိုပါသလဲ။</string>
+    <string name="live_preview_change_hint_after_down">ဘာကို ပြောင်းသင့်သလဲ။</string>
     <string name="live_preview_feedback_thanks">သင့်အကြံပြုချက်အတွက် ကျေးဇူးတင်ပါသည်!</string>
     <string name="live_preview_feedback_ask">ဒါကို ဘယ်လိုထင်လဲ။</string>
     <string name="cd_thumbs_up">လိုက်ခ်</string>

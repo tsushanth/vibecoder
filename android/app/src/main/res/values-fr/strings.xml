@@ -404,6 +404,7 @@
     <string name="custom_domain_pro_feature">Les domaines personnalisés sont une fonctionnalité Pro</string>
     <string name="live_preview_monetize_soon">Monétiser (bientôt disponible)</string>
     <string name="live_preview_change_hint">Que souhaitez-vous modifier ?</string>
+    <string name="live_preview_change_hint_after_down">Que faudrait-il changer ?</string>
     <string name="live_preview_feedback_thanks">Merci pour votre avis !</string>
     <string name="live_preview_feedback_ask">Qu\'en pensez-vous ?</string>
     <string name="cd_thumbs_up">Pouce vers le haut</string>

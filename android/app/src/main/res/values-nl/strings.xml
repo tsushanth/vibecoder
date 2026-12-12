@@ -402,6 +402,7 @@
     <string name="custom_domain_pro_feature">Eigen domeinen zijn een Pro-functie</string>
     <string name="live_preview_monetize_soon">Monetariseren (binnenkort)</string>
     <string name="live_preview_change_hint">Wat wilt u wijzigen?</string>
+    <string name="live_preview_change_hint_after_down">Wat moet er veranderen?</string>
     <string name="live_preview_feedback_thanks">Bedankt voor uw feedback!</string>
     <string name="live_preview_feedback_ask">Wat vindt u ervan?</string>
     <string name="cd_thumbs_up">Duim omhoog</string>

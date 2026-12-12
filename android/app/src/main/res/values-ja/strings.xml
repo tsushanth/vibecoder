@@ -402,6 +402,7 @@
     <string name="custom_domain_pro_feature">カスタムドメインはProの機能です</string>
     <string name="live_preview_monetize_soon">収益化（近日公開）</string>
     <string name="live_preview_change_hint">どこを変更しますか？</string>
+    <string name="live_preview_change_hint_after_down">何を変えればよいですか？</string>
     <string name="live_preview_feedback_thanks">フィードバックありがとうございます！</string>
     <string name="live_preview_feedback_ask">いかがですか？</string>
     <string name="cd_thumbs_up">高評価</string>

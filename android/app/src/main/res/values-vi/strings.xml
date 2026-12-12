@@ -402,6 +402,7 @@
     <string name="custom_domain_pro_feature">Tên miền riêng là tính năng của Pro</string>
     <string name="live_preview_monetize_soon">Kiếm tiền (Sắp ra mắt)</string>
     <string name="live_preview_change_hint">Bạn muốn thay đổi điều gì?</string>
+    <string name="live_preview_change_hint_after_down">Nên thay đổi điều gì?</string>
     <string name="live_preview_feedback_thanks">Cảm ơn phản hồi của bạn!</string>
     <string name="live_preview_feedback_ask">Bạn thấy thế nào?</string>
     <string name="cd_thumbs_up">Thích</string>

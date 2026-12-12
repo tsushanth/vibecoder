@@ -353,6 +353,7 @@
     <string name="custom_domain_pro_feature">Kohandatud domeenid on Pro funktsioon</string>
     <string name="live_preview_monetize_soon">Teeni tulu (varsti)</string>
     <string name="live_preview_change_hint">Mida soovite muuta?</string>
+    <string name="live_preview_change_hint_after_down">Mida tuleks muuta?</string>
     <string name="live_preview_feedback_thanks">Aitäh tagasiside eest!</string>
     <string name="live_preview_feedback_ask">Kuidas see tundub?</string>
     <string name="cd_thumbs_up">Pöial üles</string>
