@@ -7,6 +7,10 @@
     <uses-permission android:name="com.android.vending.BILLING" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+    <!-- WorkManager (the optional daily record, lifecycle/) declares these two in its own manifest. Owner decision 2026-12-11: ALLOW the boot
+         one, so the daily check-in is rescheduled after a reboot. FOREGROUND_SERVICE stays removed (no foreground work). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
 
     <application
         android:name=".VibeBuildApplication"

@@ -112,6 +112,15 @@ class MainActivity : AppCompatActivity() {
 
         RatingKit.trackAppOpen(this)
 
+        // Install lifecycle (no-op while the feature is off). A rotation is not a new session. A long absence is one of the moments
+        // a short question may be asked (the screen shows it only once the person is past sign-in).
+        if (savedInstanceState == null) {
+            val daysAway = com.kreativekoala.vibecoder.lifecycle.LifecycleReporter.onSessionStart()
+            if (daysAway != null && daysAway >= com.kreativekoala.vibecoder.lifecycle.Moment.RETURN_AFTER_DAYS) {
+                com.kreativekoala.vibecoder.lifecycle.RiskPrompts.onMoment(this, com.kreativekoala.vibecoder.lifecycle.Moment.RETURN, daysAway)
+            }
+        }
+
         // Only on a real start: a recreated activity still carries the notification's intent.
         if (savedInstanceState == null) noteNotificationTap(intent)
 
@@ -120,6 +129,12 @@ class MainActivity : AppCompatActivity() {
                 AppContentWithPaywallGate()
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // A question is never left waiting for later.
+        com.kreativekoala.vibecoder.lifecycle.RiskPrompts.clearPending()
     }
 
     override fun onNewIntent(intent: Intent) {
