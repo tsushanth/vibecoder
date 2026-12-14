@@ -1,5 +1,8 @@
 # Deployed releases (Play)
 
+## Android 2.7.8 (84) 2026-12-14: production completed 100% (raised by the release-approvals engine on its normal 48 h ladder)
+- Source: origin/main `eb2fc29`, tag `play/2.7.8-84`. AAB sha256 `15c543a79b5e6c9f1016a16a3fa6557ab627920723757ee86cac31145015b975`. [ra-completed play/2.7.8-84]
+- Every step of the rollout (time at each fraction, gate results, who changed it) is in the release-approvals ledger on the Mac mini; the earlier entry for this versionCode below records the internal upload and its checks.
 ## Android 2.7.17 (93) 2026-12-12: anonymous usage information (switch on in this build), uploaded to the internal track, queued behind 2.7.8 (84) (tag `play/2.7.17-93`)
 
 - NOT released. Uploaded to the Play internal track on 2026-12-12 as a 0.99 release next to 2.7.9 (85) completed; production is 2.7.8 (84) at 50% plus 2.7.6 (82) completed and was not touched. Queued in release-approvals, which takes it to production only after 84 is completed there, then the normal 48 h ladder. Owner approval 2026-12-12: "ok release the 4 to play then".
