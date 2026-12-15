@@ -56,8 +56,9 @@ export class OpenRouterClient {
     /**
      * Returns { text, finish, costUsd, usage }. Throws ProviderError or BudgetExceededError.
      * maxAttempts: tries for this call. breaker:false: a failure here does not count against the model. extra: more body fields.
+     * retryTimeouts:false: a call that ran into timeoutMs is not asked again, so the caller can turn to another model while there is time.
      */
-    async chat({ model, messages, maxTokens = 24000, temperature = 0.4, timeoutMs = 150000, deadline = Infinity, maxAttempts = this.maxAttempts, breaker = true, extra = null }) {
+    async chat({ model, messages, maxTokens = 24000, temperature = 0.4, timeoutMs = 150000, deadline = Infinity, maxAttempts = this.maxAttempts, breaker = true, retryTimeouts = true, extra = null }) {
         this.rollDay();
         if (this.spentToday > this.dailyBudgetUsd) throw new BudgetExceededError(`daily budget of $${this.dailyBudgetUsd} reached`);
         let tokens = maxTokens;
@@ -102,6 +103,7 @@ export class OpenRouterClient {
             } catch (e) {
                 if (e instanceof ProviderError && (!e.retryable || e.deadline)) throw e;
                 lastErr = e instanceof ProviderError ? e : new ProviderError(e?.name === 'AbortError' ? 'timeout' : String(e?.message || e), { retryable: true });
+                if (e?.name === 'AbortError' && !retryTimeouts) break;
                 if (!last) { await this.sleep(this.backoffMs(i)); continue; }
             } finally {
                 clearTimeout(timer);
