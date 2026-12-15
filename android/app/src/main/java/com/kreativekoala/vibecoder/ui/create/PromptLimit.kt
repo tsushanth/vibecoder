@@ -2,13 +2,16 @@ package com.kreativekoala.vibecoder.ui.create
 
 /**
  * The longest app description the server takes: POST /api/projects/generate refuses `prompt.length > 2000`, counted in UTF-16
- * units, which is what Kotlin's `length` counts too.
+ * units, which is what Kotlin's `length` counts too. A change (POST /api/projects/:id/tweak) has the same limit.
  */
 object PromptLimit {
     const val MAX_CHARS = 2000
 
     /** What the box holds after an edit; [cut] when some of what was typed or pasted did not fit. */
     data class Result(val text: String, val cut: Boolean)
+
+    /** A change box is small, so its counter only shows when the text is close to the limit. */
+    fun nearLimit(length: Int, max: Int = MAX_CHARS): Boolean = length > max * 8 / 10
 
     /** Text already in the box stays: only the newly added part of [new] is shortened to what still fits. */
     fun apply(old: String, new: String, max: Int = MAX_CHARS): Result {

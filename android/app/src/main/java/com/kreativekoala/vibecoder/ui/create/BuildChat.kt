@@ -81,6 +81,7 @@ fun BuildChatThread(
     val scroll = rememberScrollState()
     val focus = remember { FocusRequester() }
     var tweakText by remember { mutableStateOf("") }
+    var tweakCut by remember { mutableStateOf(false) } // the last edit did not fit (PromptLimit)
     val stage = state.chatStage
     // Next step after a build: the tweak idea the person tapped (so its send is marked as a suggestion), a nudge when the finished app
     // has sat unpublished for a while, and one "publish before you go?" question when they start a new app without publishing.
@@ -333,6 +334,7 @@ fun BuildChatThread(
         }
 
         // Bottom bar
+        if (stage == ChatStage.Ready && (tweakCut || PromptLimit.nearLimit(tweakText.length))) PromptCounter(tweakText.length, tweakCut)
         when (stage) {
             ChatStage.Ready -> Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
@@ -341,7 +343,13 @@ fun BuildChatThread(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TextField(
-                    value = tweakText, onValueChange = { tweakText = it; if (it.isBlank() && state.tweakDraft != null) onDraftDropped() },
+                    value = tweakText,
+                    onValueChange = {
+                        val limited = PromptLimit.apply(tweakText, it)
+                        tweakCut = limited.cut
+                        tweakText = limited.text
+                        if (limited.text.isBlank() && state.tweakDraft != null) onDraftDropped()
+                    },
                     modifier = Modifier.weight(1f).focusRequester(focus),
                     placeholder = { Text(stringResource(R.string.build_chat_tweak_hint), color = TextTertiary) },
                     maxLines = 4,
@@ -353,7 +361,7 @@ fun BuildChatThread(
                 )
                 val canSend = tweakText.isNotBlank() && !state.isTweaking
                 FilledIconButton(
-                    onClick = { onTweak(tweakText, if (tweakText == suggestedText) NextStep.VIA_SUGGESTION else null); tweakText = ""; suggestedText = null }, enabled = canSend,
+                    onClick = { onTweak(tweakText, if (tweakText == suggestedText) NextStep.VIA_SUGGESTION else null); tweakText = ""; tweakCut = false; suggestedText = null }, enabled = canSend,
                     colors = IconButtonDefaults.filledIconButtonColors(containerColor = VibePurple, disabledContainerColor = DarkSurfaceElevated)
                 ) { Icon(Icons.Default.ArrowUpward, contentDescription = stringResource(R.string.build_chat_send_tweak), tint = if (canSend) TextPrimary else TextTertiary) }
             }
