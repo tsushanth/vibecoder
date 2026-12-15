@@ -1,5 +1,13 @@
 # Deployed releases (Play)
 
+## Failed changes, remix and refusal reasons: API v121, web v49, build server, 2026-12-15 UTC (PRs #368, #369, #370, #371)
+- `vibecoder-api` v121, image registry.fly.io/vibecoder-api:deployment-01M9XN92H080FBRGERQDWTAAKM; `vibebuild-web` v49, image registry.fly.io/vibebuild-web:deployment-01M9XNB05ZY2RFWHG3PW46KB9J; both `flyctl deploy --remote-only` from a clean clone of origin/main c2ef2d8. No secret, migration or `fly.toml` change.
+- Build server (`box231`): `lib/generate.js` now equals main (md5 0b81ecc02091838b76d8cfdc64f6a0ee); `lib/llm.js` got only the #368 change (md5 850974d1da43b7d1e1f794947b4d34b5; it is still behind main otherwise). Applied by `/root/apply-timeout-step.sh`: backup in `/root/timeout-step.bak.1797365429`, a self-test with a hanging model (asked a, b, c once each), restart while idle. Rollback: `/root/rollback-timeout-step.sh`.
+- Why: in `outcomes.jsonl`, 30 of the 33 outcomes over 400 s since 1 December failed. In the ones read, the first model's change did not pass the checks, the second (`moonshotai/kimi-k2.7-code`) timed out three times, and the third was refused because the 480 s were used up. The person waited 8 minutes and got an error.
+- Remix no longer fails when an emoji falls on the 500th character; the web change box stops at 2,000 characters with a counter; refusals for empty or too long text and too large pictures now record a reason.
+- Tests: worker 826 pass, 4 skipped; backend 1430 pass; web 356 pass as reported in #370. `/api/health` 200, the site 200, worker `/health` healthy after the restart.
+- NOT verified: a real slow change after the fix (watch `outcomes.jsonl` for results over 400 s), the remix of the affected app, the change box in a browser. Android #372 is a draft and not built.
+
 ## Android 2.7.8 (84) 2026-12-14: production completed 100% (raised by the release-approvals engine on its normal 48 h ladder)
 - Source: origin/main `eb2fc29`, tag `play/2.7.8-84`. AAB sha256 `15c543a79b5e6c9f1016a16a3fa6557ab627920723757ee86cac31145015b975`. [ra-completed play/2.7.8-84]
 - Every step of the rollout (time at each fraction, gate results, who changed it) is in the release-approvals ledger on the Mac mini; the earlier entry for this versionCode below records the internal upload and its checks.
