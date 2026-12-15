@@ -744,11 +744,13 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
 
         // A request refused for its own content spent nothing: its address slot is given back.
         if (!prompt || typeof prompt !== 'string' || prompt.trim().length === 0) {
+            refuse(res, 'text_missing');
             ipHold.release();
             return res.status(400).json({ error: 'Project description is required' });
         }
 
         if (prompt.length > 2000) {
+            refuse(res, 'text_too_long');
             ipHold.release();
             return res.status(400).json({ error: 'Description must be under 2000 characters' });
         }
@@ -756,6 +758,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         // Base64 is 4/3 of the file: a 12 MP JPEG (3-6 MB) is 4-8 MB of text, a 50 MP JPEG or HEIC (10-18 MB) is 14-24 MB. The cap is 28 million
         // characters (a 21 MB file), still under the 50 MB body limit in server.js, so every real phone photo goes through and only absurd bodies stop.
         if (typeof referenceImage === 'string' && referenceImage.length > MAX_REFERENCE_IMAGE_CHARS) {
+            refuse(res, 'picture_too_large');
             ipHold.release();
             return res.status(413).json({ error: 'That picture is too large. Please choose a smaller one.' });
         }
@@ -1461,10 +1464,10 @@ router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
         const picked = Number.isInteger(option);
         if (!userId) return res.status(400).json({ error: 'userId is required' });
         if (picked === Boolean(typed)) return res.status(400).json({ error: 'Choose one option or type your own answer.' });
-        if (typed.length > MAX_ANSWER_CHARS) return res.status(400).json({ error: `Your answer must be under ${MAX_ANSWER_CHARS} characters` });
+        if (typed.length > MAX_ANSWER_CHARS) { refuse(res, 'text_too_long'); return res.status(400).json({ error: `Your answer must be under ${MAX_ANSWER_CHARS} characters` }); }
         if (typed && looksLikePastedCode(typed)) { refuse(res, 'prompt_code'); return res.status(400).json({ error: 'Please describe your app idea in plain language instead of pasting code.' }); }
         if (/https?:\/\/\S+/i.test(typed)) { refuse(res, 'prompt_url'); return res.status(400).json({ error: 'Please describe your app idea in your own words instead of pasting URLs.' }); }
-        if (typeof referenceImage === 'string' && referenceImage.length > MAX_REFERENCE_IMAGE_CHARS) return res.status(413).json({ error: 'That picture is too large. Please choose a smaller one.' });
+        if (typeof referenceImage === 'string' && referenceImage.length > MAX_REFERENCE_IMAGE_CHARS) { refuse(res, 'picture_too_large'); return res.status(413).json({ error: 'That picture is too large. Please choose a smaller one.' }); }
 
         const gate = costGuard.precheckIp('generate', { req, internal: isInternalRequest(req, userId) });
         if (!gate.ok) return sendRefusal(res, gate, { refuse });
@@ -2489,6 +2492,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         console.log(`[tweak] Request: user=${userId}, project=${id}, desc="${redactForLog(tweakDescription).substring(0, 80)}"`);
 
         if (!userId || !tweakDescription || tweakDescription.trim().length === 0) {
+            if (userId) refuse(res, 'text_missing');
             return res.status(400).json({ error: 'userId and tweakDescription are required' });
         }
         const gate = costGuard.precheckIp('tweak', { req }); // the address window comes BEFORE the sign-in lookup, so junk tokens cost no lookups
@@ -2496,6 +2500,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         if (await denyUnlessCostActor(req, res, userId, {}, 'tweak')) return;
 
         if (tweakDescription.length > 2000) {
+            refuse(res, 'text_too_long');
             return res.status(400).json({ error: 'Tweak description must be under 2000 characters' });
         }
 
