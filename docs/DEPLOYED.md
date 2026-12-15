@@ -1,5 +1,12 @@
 # Deployed releases (Play)
 
+## Whose build keeps failing: API v122, 2026-12-15 UTC (PR #375)
+- `vibecoder-api` v122, image registry.fly.io/vibecoder-api:deployment-01M9XX9M8GZYT31ZM518BGMTNS, `flyctl deploy --remote-only` from a clean clone of origin/main e13765a (`backend` tree cfcf636e18c50f4f4059a74ffa91e6e38db1d790; the running .js files are hash-equal). Nothing else under `backend/` had changed since v121. No secret, migration or `fly.toml` change.
+- Refused and failed builds, changes and exports, and other refused write requests of a signed-in caller, are recorded in app-failure-reporter, which mails none of them. `REPORT_USER_REF` is NOT set, so no account id is sent: both privacy texts must name it first.
+- Tests: backend 1435 pass, 0 fail. No build was running. `/api/health` 200; `/api/projects/my`, `/api/projects/generate` (empty body) and `/api/subscriptions/plans` answer as before (400, 400, 200).
+- NOT verified live: a report from a real refused build.
+- Rollback image: v121 registry.fly.io/vibecoder-api:deployment-01M9XN92H080FBRGERQDWTAAKM.
+
 ## Check failures put right or better explained: build server, 2026-12-15 UTC (PR #377)
 - Build server (`box231`): `lib/autofix.js` (new, md5 2cbdef9edaf52a3c02ce9815ae5e0059), `lib/dataschema.js` (093d7bd96a6259d195fa4049840f11e6), `lib/edits.js` (33b025375eb3969efc8c8c2232ae3670) and `lib/generate.js` (59b25f3765d390e4357beaa4afbbf20c) equal main c4428f9. `lib/browsercheck.js` was already different on the server and got only this PR's diff (now 1ed99be2b2bc1656bba94f71a1e7a326). Applied by `/root/apply-rescue-step.sh` while idle; `/health` healthy. Backup `/root/rescue-step.bak.1797371169`. Rollback: `/root/rollback-rescue-step.sh` (keeps #368 and #374).
 - Tests on a copy of the server's own files: the 22 new tests pass; the same 14 tests fail with and without the change (most need files outside `worker/`).
