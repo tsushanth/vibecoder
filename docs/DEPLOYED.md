@@ -1,5 +1,12 @@
 # Deployed releases (Play)
 
+## Privacy page names the account identifier in error reports: web v50, 2026-12-15 UTC (PR #382)
+- `vibebuild-web` v50, image registry.fly.io/vibebuild-web:deployment-01M9XYW21RBKHN0YR6EZ0VR0WF, `flyctl deploy --remote-only` from a clean clone of origin/main 656ca4f (`web` tree 002d21a06736150ff6525bc368a7fa116bb84651). Only `web/src/app/privacy/page.tsx` differs from v49.
+- The owner-approved sentence (2026-12-15) is under "Device Information". kreativekoala.llc/privacy section 28 carries it too and no longer says "no account ID".
+- `REPORT_USER_REF` stays unset on `vibecoder-api` until the owner has added the purpose Analytics to User IDs in the Play data safety form.
+- Tests: web 356 pass. Verified: the sentence and "Last updated: December 15, 2026" on vibebuild.cc/privacy; `/`, `/browse`, `/terms`, `/faq` 200.
+- Rollback image: v49 registry.fly.io/vibebuild-web:deployment-01M9XNB05ZY2RFWHG3PW46KB9J.
+
 ## Daily AI budget books the measured price: API v123, 2026-12-15 UTC (PR #380)
 - `vibecoder-api` v123, image registry.fly.io/vibecoder-api:deployment-01M9XYC0Q9NRACD6E4XMKDTTBW, `flyctl deploy --remote-only` from a clean clone of origin/main 619e228 (`backend` tree 081cde925ec04d0abeeb9c66ba818f4674e357b1; `lib/costGuard.js` and `server.js` on the machine are hash-equal). Nothing else under `backend/` had changed since v122. No secret, migration or `fly.toml` change.
 - A build, a retry and a change are booked at $0.03 (before: $0.10, $0.10, $0.05). Measured in `outcomes.jsonl`, 1 to 15 December: build mean $0.0102, 95th percentile $0.0206 (428); change mean $0.0112, 95th percentile $0.0237 (418), failures and repairs included. Timed-out attempts are recorded there as $0.
