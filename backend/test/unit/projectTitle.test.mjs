@@ -41,3 +41,7 @@ test('empty, blank and non-string input fall back to My App', () => {
 test('title is at most 50 characters', () => {
     assert.ok(deriveTitle('Supercalifragilisticexpialidocious '.repeat(3)).length <= 50);
 });
+
+test('a title cut at its length limit never ends in half of an emoji (the database refuses such a row)', () => {
+    for (let pad = 45; pad < 52; pad++) assert.ok(deriveTitle(`${'字'.repeat(pad)}😀${'字'.repeat(20)}`).isWellFormed(), `emoji at ${pad}`);
+});

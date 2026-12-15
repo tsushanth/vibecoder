@@ -52,6 +52,7 @@ import { logFirstBuildStarted } from '../lib/funnel.js';
 import { recordSignupSource } from '../lib/signupSource.js';
 import { noteProjectCreated } from '../lib/outreachEventsInstance.js';
 import { watchBuild, refuse, insertRefusal, reportRefusal } from '../lib/buildRefusal.js';
+import { cutText } from '../lib/cutText.js';
 import { isCommitSha } from '../lib/commitId.js';
 import { needsHostedPreview, hostedPreviewUrl, legacyPreviewAddress } from '../lib/hostedPreview.js';
 import { withoutHiddenFiles } from '../lib/hiddenFiles.js';
@@ -1211,7 +1212,7 @@ router.post('/save', async (req, res) => {
 
         // Truncate title to fit DB varchar constraint
         const redactedTitle = redactForLog(title);
-        const safeTitle = redactedTitle.length > 180 ? redactedTitle.substring(0, 180).trim() + '...' : redactedTitle;
+        const safeTitle = redactedTitle.length > 180 ? cutText(redactedTitle, 180).trim() + '...' : redactedTitle;
 
         const projectId = crypto.randomUUID();
         // This text is stored on a project that may later be listed publicly and reused as the retry prompt: keep only the redacted version.
@@ -3186,7 +3187,7 @@ router.post('/:id/fork', watchBuild('fork'), async (req, res) => {
             .insert({
                 id: forkId,
                 title: forkTitle,
-                description: `Forked from "${original.title}" by ${publicCreatorName(original.creator_name, original.creator_id)}. ${original.description || ''}`.substring(0, 500),
+                description: cutText(`Forked from "${original.title}" by ${publicCreatorName(original.creator_name, original.creator_id)}. ${original.description || ''}`, 500),
                 bundle: original.bundle,
                 creator_id: userId,
                 creator_name: userName || 'Anonymous',
