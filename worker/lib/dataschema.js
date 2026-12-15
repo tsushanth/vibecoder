@@ -55,7 +55,7 @@ export function parseSchemaFile(text) {
 const TEXT_FILE = /\.(html?|js|mjs)$/i;
 const isSdk = (p) => p.split('/').pop() === 'vibe.js';
 
-function skipString(s, i) {
+export function skipString(s, i) {
     const q = s[i];
     for (let j = i + 1; j < s.length; j++) {
         if (s[j] === '\\') { j++; continue; }
@@ -114,11 +114,12 @@ const COL_REF = /\bcol\s*:\s*(["'])([^"'\\]*)\1/g;
 
 /**
  * Finds every vibe.db.from('table') call with what can be read statically about it.
- * Returns { calls: [{ table, reads:[col], writes:[col], rows:[{keys,spread}], ops:[name] }], nonLiteral, used }
+ * Returns { calls: [{ table, reads:[col], writes:[col], rows:[{keys,spread}], ops:[name] }], nonLiteral, dynamic: [{ file, line }], used }
  */
 export function scanDbUse(files) {
     const calls = [];
     let nonLiteral = false;
+    const dynamic = []; // where those are
     let used = false;
     for (const [p, c] of Object.entries(files)) {
         if (!TEXT_FILE.test(p) || isSdk(p)) continue;
@@ -128,7 +129,7 @@ export function scanDbUse(files) {
             const close = matching(c, open);
             const argText = close < 0 ? '' : c.slice(open + 1, close).trim();
             const lit = /^(["'])([^"'\\$`]*)\1$/.exec(argText);
-            if (!lit) { nonLiteral = true; continue; }
+            if (!lit) { nonLiteral = true; dynamic.push({ file: p, line: c.slice(0, m.index).split('\n').length }); continue; }
             const call = { table: lit[2], reads: [], writes: [], rows: [], ops: [] };
             let i = close + 1;
             for (;;) {
@@ -158,7 +159,7 @@ export function scanDbUse(files) {
             calls.push(call);
         }
     }
-    return { calls, nonLiteral, used };
+    return { calls, nonLiteral, dynamic, used };
 }
 
 const list = (a) => a.map((x) => `"${x}"`).join(', ');
@@ -189,7 +190,7 @@ export function schemaProblems(files) {
         if (paths.length) problems.push(`${SCHEMA_FILE} is present but the app never calls vibe.db: remove the file (a purely local app should keep its data in localStorage), or use the tables with vibe.db.from("name")`);
         return problems;
     }
-    if (scan.nonLiteral) problems.push('the argument of vibe.db.from must be a string literal table name, for example vibe.db.from("todos")');
+    if (scan.nonLiteral) problems.push(`the argument of vibe.db.from must be a string literal table name, for example vibe.db.from("todos"), and is something else in ${scan.dynamic.slice(0, 3).map((d) => `${d.file.slice(0, 60)} line ${d.line}`).join(', ')}. To pick a table while the app runs, write one literal call per table and choose between them: const tables = { todos: () => vibe.db.from("todos"), notes: () => vibe.db.from("notes") }; tables[name]().select()`);
     if (typeof text !== 'string') {
         problems.push(`the app uses vibe.db but has no ${SCHEMA_FILE} at the project root: add it, declaring every table the app uses`);
         return problems;

@@ -41,6 +41,13 @@ export async function brokenOnScreen(page) {
     }, BROKEN_VALUE).catch(() => null);
 }
 
+/** " (index.html line 12)" for an error thrown by one of the app's own files, or ''. */
+export function placeInApp(e, files) {
+    const at = String(e?.stack || '').split(`${CHECK_ORIGIN}/`)[1]?.match(/^([\w./-]*):(\d+):\d+/);
+    const name = at && (at[1] || 'index.html');
+    return name && !/^vibe(data|-hooks)?\.js$/.test(name) && Object.hasOwn(files, name) ? ` (${name} line ${at[2]})` : '';
+}
+
 /** screen: an array to collect broken values seen on screen (nothing is looked for without it). */
 export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH, timeoutMs = 25000, maxClicks = 40, screen = null } = {}) {
     if (!chrome) return [];
@@ -52,7 +59,7 @@ export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH,
         browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: LAUNCH_ARGS });
         const page = await browser.newPage();
         await serveFromMemory(page, files);
-        page.on('pageerror', (e) => errs.push(String(e.message).slice(0, 120)));
+        page.on('pageerror', (e) => errs.push(`${String(e.message).slice(0, 120)}${placeInApp(e, files)}`));
         // unhandled promise rejections from the vibe SDK (e.g. an unguarded vibe.ai.ask) are real bugs; other rejections (audio.play and friends) are not reported
         await page.evaluateOnNewDocument(() => { window.__vbRej = []; window.addEventListener('unhandledrejection', (e) => { window.__vbRej.push(String((e.reason && e.reason.message) || e.reason).slice(0, 120)); }); });
         page.on('dialog', (d) => d.dismiss().catch(() => {}));
