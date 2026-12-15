@@ -82,6 +82,7 @@ class CreateViewModelTest {
     private val deploy = mockk<DeployRepository>(relaxed = true)
     private val userPrefs = mockk<UserPreferences>(relaxed = true)
     private val templates = mockk<TemplateRepository>(relaxed = true)
+    private var draft: Pair<String, String>? = null // (userId, text)
 
     private fun prefs(name: String) = prefsByName.getOrPut(name) { FakePrefs() }
     private val snapshot get() = prefs("chat_snapshot")
@@ -98,6 +99,10 @@ class CreateViewModelTest {
         every { templates.all() } returns emptyList()
         every { userPrefs.pendingGenerationPrompt } returns flowOf(null)
         every { userPrefs.pendingGenerationTime } returns flowOf(null)
+        // the unsent description, kept in memory like DataStore would
+        coEvery { userPrefs.createDraft(any()) } answers { draft?.takeIf { it.first == firstArg<String>() }?.second }
+        coEvery { userPrefs.saveCreateDraft(any(), any()) } answers { draft = firstArg<String>() to secondArg<String>() }
+        coEvery { userPrefs.clearCreateDraft() } answers { draft = null }
         coEvery { projects.getSuggestions() } returns emptyList()
         coEvery { projects.plan(any()) } returns null
         coEvery { projects.getProject(any()) } answers {
@@ -190,6 +195,48 @@ class CreateViewModelTest {
         assertEquals(PromptLimit.MAX_CHARS, vm.uiState.value.chatPrompt.length)
         verify { projects.generate(match { it.length == PromptLimit.MAX_CHARS }, any(), any(), any()) }
         vm.cancelGeneration()
+    }
+
+    // ---------- unsent description ----------
+
+    @Test fun an_unsent_description_comes_back_after_the_app_is_closed() = runTest {
+        val vm = vm(); advanceUntilIdle()
+        vm.updatePrompt("a habit tracker")
+        vm.updatePrompt("a habit tracker with streaks")
+        advanceTimeBy(300)
+        assertNull(draft) // not written on every keystroke
+        advanceUntilIdle()
+        coVerify(exactly = 1) { userPrefs.saveCreateDraft("u1", "a habit tracker with streaks") }
+        val again = vm(); advanceUntilIdle()
+        assertEquals("a habit tracker with streaks", again.uiState.value.prompt)
+    }
+
+    @Test fun starting_a_build_or_a_new_chat_clears_the_draft() = runTest {
+        generateEmits(SseEvent.Queued("p1"), thenHang = true)
+        val vm = vm(); advanceUntilIdle()
+        vm.updatePrompt("A pomodoro timer"); advanceUntilIdle()
+        assertNotNull(draft)
+        vm.startGeneration(); runCurrent()
+        assertNull(draft)
+        vm.cancelGeneration(); advanceUntilIdle()
+        assertEquals("", vm().also { advanceUntilIdle() }.uiState.value.prompt)
+
+        vm.updatePrompt("another idea"); advanceUntilIdle()
+        vm.newChat(); advanceUntilIdle()
+        assertNull(draft)
+    }
+
+    @Test fun a_draft_never_replaces_typed_text_or_another_users_words() = runTest {
+        val gate = CompletableDeferred<String?>()
+        coEvery { userPrefs.createDraft(any()) } coAnswers { gate.await() }
+        val vm = vm(); runCurrent()
+        vm.updatePrompt("typed first")
+        gate.complete("old draft"); advanceUntilIdle()
+        assertEquals("typed first", vm.uiState.value.prompt)
+
+        coEvery { userPrefs.createDraft(any()) } answers { draft?.takeIf { it.first == firstArg<String>() }?.second }
+        draft = "someone-else" to "their idea"
+        assertEquals("", vm().also { advanceUntilIdle() }.uiState.value.prompt)
     }
 
     @Test fun confirmPlan_ignored_unless_planReady() = runTest {

@@ -57,6 +57,7 @@ import java.io.File
 import javax.inject.Inject
 
 private const val KEY_TURNS = "turns"
+private const val DRAFT_SAVE_DELAY_MS = 500L
 
 enum class ChatStage { Idle, Planning, PlanReady, Building, Question, Answered, Ready, Failed }
 
@@ -233,11 +234,42 @@ class CreateViewModel @Inject constructor(
     private var planJob: Job? = null
     private var progressJob: Job? = null
     private var followJob: Job? = null // a change from before the app was closed
+    private var draftJob: Job? = null // the pending save of the unsent description
 
     init {
         loadSuggestions()
         checkPendingGeneration()
         restoreChatSnapshot()
+        restoreDraft()
+    }
+
+    // ---- Unsent description (survives the app being closed) ----
+
+    /** Puts back the description that was typed and not sent, unless something is already in the box. */
+    private fun restoreDraft() {
+        val userId = authRepository.currentUser?.uid ?: return
+        viewModelScope.launch {
+            val draft = try { userPreferences.createDraft(userId) } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+            if (draft.isNullOrBlank()) return@launch
+            _uiState.update { if (it.prompt.isNotEmpty()) it else it.copy(prompt = PromptLimit.apply("", draft).text) }
+        }
+    }
+
+    /** Saved after a short pause in typing, not on every keystroke. */
+    private fun saveDraftSoon(text: String) {
+        val userId = authRepository.currentUser?.uid ?: return
+        draftJob?.cancel()
+        draftJob = viewModelScope.launch {
+            delay(DRAFT_SAVE_DELAY_MS)
+            try { userPreferences.saveCreateDraft(userId, text) } catch (e: CancellationException) { throw e } catch (e: Exception) { Log.w("Create", "Saving the draft failed: ${e.message}") }
+        }
+    }
+
+    private fun forgetDraft() {
+        draftJob?.cancel()
+        viewModelScope.launch {
+            try { userPreferences.clearCreateDraft() } catch (e: CancellationException) { throw e } catch (e: Exception) { Log.w("Create", "Clearing the draft failed: ${e.message}") }
+        }
     }
 
     // ---- Chat snapshot (survives process death / activity recreation) ----
@@ -546,6 +578,7 @@ class CreateViewModel @Inject constructor(
             val cut = limited.cut || (it.promptCut && limited.text.length >= PromptLimit.MAX_CHARS)
             it.copy(prompt = limited.text, promptCut = cut)
         }
+        saveDraftSoon(_uiState.value.prompt)
     }
 
     fun setReferenceImage(base64: String?) {
@@ -664,6 +697,7 @@ class CreateViewModel @Inject constructor(
                 deployedUrl = null
             )
         }
+        forgetDraft() // the description is now the build's (chatPrompt); the next session opens with an empty box
 
         // A short prompt without an image skips the plan step: one tap, straight to the build.
         if (!PlanPolicy.shouldAskForPlan(prompt, image != null)) {
@@ -1082,6 +1116,7 @@ class CreateViewModel @Inject constructor(
         cancelJobs()
         finishing = false
         clearChatSnapshot()
+        forgetDraft()
         _uiState.update {
             it.copy(
                 chatStage = ChatStage.Idle, chatPrompt = "", chatImageBase64 = null, buildPlan = null,

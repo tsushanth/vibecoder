@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -25,6 +26,29 @@ class UserPreferences @Inject constructor(
         val KEY_HAS_SHOWN_RATING_PROMPT = booleanPreferencesKey("has_shown_rating_prompt")
         val KEY_PENDING_GENERATION_PROMPT = stringPreferencesKey("pending_generation_prompt")
         val KEY_PENDING_GENERATION_TIME = stringPreferencesKey("pending_generation_time")
+        val KEY_CREATE_DRAFT_PROMPT = stringPreferencesKey("create_draft_prompt")
+        val KEY_CREATE_DRAFT_USER = stringPreferencesKey("create_draft_user")
+    }
+
+    /** The app description typed on the Create screen and not sent yet, only if [userId] typed it. Cleared with [clearUser]. */
+    suspend fun createDraft(userId: String): String? {
+        val prefs = dataStore.data.first()
+        return prefs[KEY_CREATE_DRAFT_PROMPT]?.takeIf { prefs[KEY_CREATE_DRAFT_USER] == userId && it.isNotBlank() }
+    }
+
+    suspend fun saveCreateDraft(userId: String, text: String) {
+        if (text.isBlank()) return clearCreateDraft()
+        dataStore.edit {
+            it[KEY_CREATE_DRAFT_PROMPT] = text
+            it[KEY_CREATE_DRAFT_USER] = userId
+        }
+    }
+
+    suspend fun clearCreateDraft() {
+        dataStore.edit {
+            it.remove(KEY_CREATE_DRAFT_PROMPT)
+            it.remove(KEY_CREATE_DRAFT_USER)
+        }
     }
 
     val userId: Flow<String?> = dataStore.data.map { it[KEY_USER_ID] }
