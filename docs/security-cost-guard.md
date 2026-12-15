@@ -129,7 +129,8 @@ Every control is an environment value or a code rollback; nothing in the data mo
 
 - The address and hourly windows are per machine and reset on restart; the daily per-person cap and the budget are exact (database).
 - Two parallel requests at a person's last daily slot may both be refused (safe side).
-- The booked price is a list price, not metered spend.
+- The booked price is a list price, not metered spend: $0.03 for a build, a retry or a change since 2026-12-15 (before: $0.10 and $0.05).
+  Measured on the build server, 1 to 15 December 2026: a build costs $0.010 on average (95th percentile $0.021), a change $0.011 ($0.024).
 - Several addresses behind one carrier or campus network share one bucket per /64 or per IPv4.
 
 ## vibe.verify spend (platform proxy)

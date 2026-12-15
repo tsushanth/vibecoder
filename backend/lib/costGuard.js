@@ -36,8 +36,15 @@ import { clientIp, ipLabel } from './clientIp.js';
 export const HARD_CEILING_USD = 10;                 // most the product books per UTC day; VIBEBUILD_DAILY_BUDGET_USD can only lower it
 export const USD_MICRO = 1_000_000;
 export const toMicro = (usd) => Math.round(usd * USD_MICRO);
-/** List prices booked per call, in USD: the worst case (the direct generator costs about 0.01 a build; a Sonnet-class model about 0.10). The environment can only raise them. */
-export const PRICE_FLOOR_USD = Object.freeze({ generate: 0.10, retry: 0.10, tweak: 0.05, revert: 0.01, plan: 0.004, ideas: 0.004 });
+/**
+ * List prices booked per call, in USD. The environment can only raise them.
+ * generate / retry / tweak: measured on the build server's outcomes.jsonl, 1 to 15 December 2026 (428 builds, 418 changes; failures, repairs and
+ * fallback models included): mean 0.010 and 0.011, 95th percentile 0.021 and 0.024. Booked at 0.03, which leaves room for the extra repair
+ * (one repair costs about 0.01) and for timed-out attempts, which are recorded as 0. About 1% of builds and 3% of changes cost more (the worst
+ * since October: 0.14, a fallback model); the day's sum is still booked at about 3 times what is spent.
+ * If the worker goes back to a Sonnet-class generator (about 0.10 a build), raise VIBEBUILD_PRICE_*_USD first.
+ */
+export const PRICE_FLOOR_USD = Object.freeze({ generate: 0.03, retry: 0.03, tweak: 0.03, revert: 0.01, plan: 0.004, ideas: 0.004 });
 export const BUDGETED = Object.freeze(Object.keys(PRICE_FLOOR_USD));
 
 const MODES = ['off', 'report', 'enforce'];

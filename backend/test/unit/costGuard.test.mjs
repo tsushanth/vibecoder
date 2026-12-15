@@ -4,11 +4,13 @@ import assert from 'node:assert/strict';
 const { costConfig, killSwitchOn, createCostGuard, createCostStats, MemorySpendStore, createSupabaseSpendStore, isEstablished, _setWarnLog, HARD_CEILING_USD, PRICE_FLOOR_USD, toMicro } = await import('../../lib/costGuard.js');
 
 const clock = (t = Date.UTC(2026, 10, 28, 12)) => ({ now: () => t, advance: (ms) => { t += ms; } });
+// Round prices, so the limits below are easy to count; the real defaults have their own tests.
+const ROUND_PRICES = { VIBEBUILD_PRICE_GENERATE_USD: '0.10', VIBEBUILD_PRICE_RETRY_USD: '0.10', VIBEBUILD_PRICE_TWEAK_USD: '0.05' };
 const mk = (env = {}, extra = {}) => {
     const c = clock();
     const reports = [];
     const store = extra.store ?? new MemorySpendStore();
-    const g = createCostGuard({ env: { COST_GUARD_MODE: 'enforce', COST_ESTABLISHED_RESERVE: '0', ...env }, store, now: c.now, report: (flow, e, ctx) => reports.push({ flow, msg: e.message, ctx }), log: () => {}, stats: createCostStats({ now: c.now, log: () => {} }) });
+    const g = createCostGuard({ env: { COST_GUARD_MODE: 'enforce', COST_ESTABLISHED_RESERVE: '0', ...ROUND_PRICES, ...env }, store, now: c.now, report: (flow, e, ctx) => reports.push({ flow, msg: e.message, ctx }), log: () => {}, stats: createCostStats({ now: c.now, log: () => {} }) });
     return { g, c, store, reports };
 };
 const req = (ip = '1.1.1.1') => ({ ip, headers: {} });
@@ -26,8 +28,20 @@ test('config: booked prices can only be raised above the floor', () => {
     assert.equal(costConfig({ VIBEBUILD_PRICE_GENERATE_USD: '0' }).prices.generate, toMicro(PRICE_FLOOR_USD.generate));
     assert.equal(costConfig({ VIBEBUILD_PRICE_GENERATE_USD: '0.0001' }).prices.generate, toMicro(PRICE_FLOOR_USD.generate));
     assert.equal(costConfig({ VIBEBUILD_PRICE_GENERATE_USD: '0.2' }).prices.generate, toMicro(0.2));
-    assert.equal(PRICE_FLOOR_USD.generate, 0.10); assert.equal(PRICE_FLOOR_USD.tweak, 0.05);
     assert.equal(costConfig({ VIBEBUILD_PRICE_GENERATE_USD: 'x' }).prices.generate, toMicro(PRICE_FLOOR_USD.generate));
+});
+
+test('booked prices: above the measured 95th percentile of a build (0.021) and a change (0.024), and not the old 0.10 / 0.05', () => {
+    assert.deepEqual([PRICE_FLOOR_USD.generate, PRICE_FLOOR_USD.retry, PRICE_FLOOR_USD.tweak], [0.03, 0.03, 0.03]);
+    const { prices } = costConfig({});
+    assert.deepEqual([prices.generate, prices.retry, prices.tweak], [30000, 30000, 30000]);
+});
+
+test('booked prices: the default mode still only counts; a day over the ceiling refuses nothing', async () => {
+    const store = new MemorySpendStore();
+    const g = createCostGuard({ env: { VIBEBUILD_DAILY_BUDGET_USD: '0.06' }, store, log: () => {}, report: () => {} });
+    for (const kind of ['generate', 'tweak', 'generate', 'retry']) assert.equal((await g.book(kind, { established: true })).ok, true);
+    assert.equal(costConfig({}).budgetMode, 'report');
 });
 
 test('config: BOTH modes default to report (nothing refuses until switched on), and a typo never switches protection off', () => {
