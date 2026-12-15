@@ -5,12 +5,16 @@
  * The account id goes out only when sendRef() is true (default: REPORT_USER_REF=1). Nothing here can throw into a request.
  */
 const NOT_AN_ACTION = /(^|[/_-])(webhooks?|health|admin|internal|cron|analytics|metrics|telemetry)([/_-]|$)/i;
-const REF = /^[A-Za-z0-9._-]{8,64}$/;
+const REF = /^(?!00000000-0000-)[A-Za-z0-9._-]{8,64}$/; // all-zero ids are shared stand-ins for "not signed in", never one person
 const CODE = /^[A-Za-z][A-Za-z0-9_.:-]{1,59}$/;
 const HOUR = 3_600_000;
 const FORGET_AFTER = 7 * 24 * HOUR;
 const MAX_REMEMBERED = 5000;
 const MAX_PER_HOUR = 10; // of one person's one action: someone pressing a button in anger must not flood the reporter
+/** Our own accounts and Google's automated testers (first.last.12345@gmail.com). Keep in step with OWNER_EMAIL_REGEX in worker/checks/lib.mjs. */
+const TEST_EMAIL = /sushanth|puzzleverse|kreativekoala|sendsmiles|supravoice|calldesk\.tech|cloudtestlab|(^|[._+@-])test([._+@0-9-]|$)|@example\.com$|\.\d{5}@gmail\.com$/i;
+/** For `userOf`: the account id, or undefined for a test account. The address is only looked at here, never sent. */
+export const personOf = (user) => (user?.id && !TEST_EMAIL.test(user.email?.trim() ?? '') ? user.id : undefined);
 const isId = (s) => /^\d+$/.test(s) || /^[0-9a-f]{8}-[0-9a-f-]+$/i.test(s) || (s.length >= 12 && /\d/.test(s) && !/^v\d/.test(s));
 /** Route template of a finished express request, or undefined when no route matched. The mount path comes from the URL, not req.baseUrl: express
  *  has already cleared that when a handler ended in next(err). */
@@ -80,7 +84,9 @@ export function createUserFailures(opts) {
     }
     /** One finished answer. */
     function note(a) {
-        if (!a.route || a.method === 'GET' || a.method === 'HEAD' || a.method === 'OPTIONS')
+        if (!a.route || a.method === 'HEAD' || a.method === 'OPTIONS')
+            return;
+        if (a.method === 'GET' && (!opts.reads || a.status === 404))
             return;
         if (!valid(a.userRef) || NOT_AN_ACTION.test(a.route) || opts.skip?.test(a.route))
             return;
@@ -93,7 +99,7 @@ export function createUserFailures(opts) {
         }
         if (a.status === 401)
             return; // an expired session: the app signs in again by itself
-        if (a.status >= 500)
+        if (a.status >= 500 && !(opts.tell5xx && sendRef()))
             return failed(a.userRef, flow);
         refused(a.userRef, flow, `HTTP ${a.status}${a.code ? ` ${a.code}` : ''}`, { status: String(a.status), ...(a.code ? { code: a.code } : {}), ...(a.limit ? { limit: a.limit } : {}), ...(a.field ? { field: a.field } : {}) });
     }
