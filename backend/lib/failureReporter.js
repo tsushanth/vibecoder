@@ -12,15 +12,19 @@ let sink = null;
 /** Tests only: capture reports instead of sending (also bypasses the silent-in-tests switch). */
 export function _setSink(fn) { sink = fn; }
 
-async function post(kind, flow, err, context, timeoutMs) {
-  if (sink) { const e = err instanceof Error ? err : new Error(String(err)); sink({ kind, flow, message: e.message, context }); return; }
+/** The affected person's account id (opaque, never an email). Sent only with REPORT_USER_REF=1: the privacy policy says today that error
+ *  reports carry no account ID, so its text has to change before the switch is turned on. */
+const userField = (ref) => (ref && process.env.REPORT_USER_REF === '1' ? { user: { ref } } : {});
+
+async function post(kind, flow, err, context, timeoutMs, userRef) {
+  if (sink) { const e = err instanceof Error ? err : new Error(String(err)); sink({ kind, flow, message: e.message, context, ...userField(userRef) }); return; }
   if (DISABLED) return;
   try {
     const e = err instanceof Error ? err : new Error(String(err));
     await fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Report-Key': KEY },
-      body: JSON.stringify({ kind, platform: 'backend', version: APP_VERSION, flow, message: e.message || e.name, stack: e.stack ?? '', context }),
+      body: JSON.stringify({ kind, platform: 'backend', version: APP_VERSION, flow, message: e.message || e.name, stack: e.stack ?? '', context, ...userField(userRef) }),
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch { /* reporting must never cause a failure of its own */ }
@@ -34,13 +38,13 @@ export function routeOf(req) {
 /** A handled server error (5xx). Path only: never log query strings, they can carry tokens. */
 export function reportBackendError(req, err, statusCode) {
   if (statusCode < 500) return;
-  void post('backend_error', `${req.method} ${routeOf(req)}`, err, { status: String(statusCode) }, 5000);
+  void post('backend_error', `${req.method} ${routeOf(req)}`, err, { status: String(statusCode) }, 5000, req.authUserId);
 }
 
 /** A 5xx that a route returned itself (no thrown error): stable message per status, flow = method + route pattern. */
-export function reportRouteError(method, route, statusCode) {
+export function reportRouteError(method, route, statusCode, userRef) {
   if (statusCode < 500) return;
-  void post('backend_error', `${method} ${route}`, new Error(`HTTP ${statusCode}`), { status: String(statusCode) }, 5000);
+  void post('backend_error', `${method} ${route}`, new Error(`HTTP ${statusCode}`), { status: String(statusCode) }, 5000, userRef);
 }
 
 /** Daily counters for the reporter dashboard (idempotent per day+metric). items: [{metric, value, day?}]. Never throws. */
@@ -59,6 +63,11 @@ export async function reportUsage(items) {
 /** A background job or flow failed (worker, queue, cron). */
 export function reportFailure(flow, err, context = {}) {
   void post('failure', flow, err, context, 5000);
+}
+
+/** A person's action we refused, or one that worked after failing (lib/userFailures.js). The reporter stores these and never mails them one by one. */
+export function reportUserFailure(r) {
+  void post(r.kind, r.flow, Object.assign(new Error(r.message), { stack: '' }), r.context, 5000, r.userRef);
 }
 
 /** Process is about to die: await this before process.exit so the email actually goes out. */

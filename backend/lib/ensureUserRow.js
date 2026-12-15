@@ -50,6 +50,7 @@ export function createUserRowEnsurer({ client = defaultClient, verify = (req) =>
     async function ensure(req) {
         const user = await verify(req);
         if (!user) return 'unverified';
+        req.authUserId = user.id; // for lib/personalFailures.js and the error reports; routes verify the caller themselves
         const row = rowFromAuthUser(user);
         // One statement: insert, or do nothing when the row is there. Only a row this call created comes back.
         const { data, error } = await client.from('users').upsert(row, { onConflict: 'user_id', ignoreDuplicates: true }).select('user_id');
