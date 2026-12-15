@@ -17,6 +17,7 @@ Emit every file in full (no ellipsis, no placeholders). index.html is required f
 export const BUILD_RULES = `IMPORTANT RULES:
 - index.html is the entry point; every function fully implemented, no stubs or TODOs
 - All assets inline (SVG, CSS, canvas), no external resources
+- A link the visitor clicks may go to an outside site: <a href="https://..." target="_blank" rel="noopener">. An outside page, video or map cannot be embedded (no iframe): link to it instead
 - Wire up EVERY button, link and interactive element with working handlers
 - Complete game loops, full form validation and result display where relevant
 - Use localStorage to persist user data where it makes sense
