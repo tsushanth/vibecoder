@@ -1,5 +1,11 @@
 # Deployed releases (Play)
 
+## Check failures put right or better explained: build server, 2026-12-15 UTC (PR #377)
+- Build server (`box231`): `lib/autofix.js` (new, md5 2cbdef9edaf52a3c02ce9815ae5e0059), `lib/dataschema.js` (093d7bd96a6259d195fa4049840f11e6), `lib/edits.js` (33b025375eb3969efc8c8c2232ae3670) and `lib/generate.js` (59b25f3765d390e4357beaa4afbbf20c) equal main c4428f9. `lib/browsercheck.js` was already different on the server and got only this PR's diff (now 1ed99be2b2bc1656bba94f71a1e7a326). Applied by `/root/apply-rescue-step.sh` while idle; `/health` healthy. Backup `/root/rescue-step.bak.1797371169`. Rollback: `/root/rollback-rescue-step.sh` (keeps #368 and #374).
+- Tests on a copy of the server's own files: the 22 new tests pass; the same 14 tests fail with and without the change (most need files outside `worker/`).
+- Known difference: the server's `lib/llm.js` ignores `maxAttempts`, so the extra repair may be asked again after a quick provider error. Timeouts are not retried and the build deadline still applies.
+- NOT verified: no model was called, so how many failed builds this rescues is unknown. The outcome log now has `auto`, `loose`, `editWhy`, `repairMs` and `extraRepair` to measure it.
+
 ## Plain links to outside sites allowed: build server, 2026-12-15 UTC (PR #374)
 - Build server (`box231`): `validators.js` (md5 c485c709d90101f700f81e046e06f9ee) and `lib/generate.js` (md5 9311e45f48c9946bb58963cbf1bac1e2) now equal main b763806; before, both equalled main without #374. Applied by `/root/apply-links-step.sh` with a self-test on the server (a clicked link passes; an iframe, an outside stylesheet and an outside image are refused), restart while idle, `/health` healthy. Backup `/root/links-step.bak.1797368361`. Rollback: `/root/rollback-links-step.sh` (it also keeps #368).
 - Why: on 12 December a change that only linked to GitHub, LinkedIn and X in a footer was refused after 8 minutes.
