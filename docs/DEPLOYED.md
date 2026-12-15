@@ -1,5 +1,10 @@
 # Deployed releases (Play)
 
+## Plain links to outside sites allowed: build server, 2026-12-15 UTC (PR #374)
+- Build server (`box231`): `validators.js` (md5 c485c709d90101f700f81e046e06f9ee) and `lib/generate.js` (md5 9311e45f48c9946bb58963cbf1bac1e2) now equal main b763806; before, both equalled main without #374. Applied by `/root/apply-links-step.sh` with a self-test on the server (a clicked link passes; an iframe, an outside stylesheet and an outside image are refused), restart while idle, `/health` healthy. Backup `/root/links-step.bak.1797368361`. Rollback: `/root/rollback-links-step.sh` (it also keeps #368).
+- Why: on 12 December a change that only linked to GitHub, LinkedIn and X in a footer was refused after 8 minutes.
+- Tests: validators and direct builder 67 pass. NOT verified: a live build with the new rule line; how an outside link opens in the Android preview.
+
 ## Failed changes, remix and refusal reasons: API v121, web v49, build server, 2026-12-15 UTC (PRs #368, #369, #370, #371)
 - `vibecoder-api` v121, image registry.fly.io/vibecoder-api:deployment-01M9XN92H080FBRGERQDWTAAKM; `vibebuild-web` v49, image registry.fly.io/vibebuild-web:deployment-01M9XNB05ZY2RFWHG3PW46KB9J; both `flyctl deploy --remote-only` from a clean clone of origin/main c2ef2d8. No secret, migration or `fly.toml` change.
 - Build server (`box231`): `lib/generate.js` now equals main (md5 0b81ecc02091838b76d8cfdc64f6a0ee); `lib/llm.js` got only the #368 change (md5 850974d1da43b7d1e1f794947b4d34b5; it is still behind main otherwise). Applied by `/root/apply-timeout-step.sh`: backup in `/root/timeout-step.bak.1797365429`, a self-test with a hanging model (asked a, b, c once each), restart while idle. Rollback: `/root/rollback-timeout-step.sh`.
