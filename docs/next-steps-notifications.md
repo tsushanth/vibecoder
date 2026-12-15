@@ -52,7 +52,9 @@ Prints counts by channel, why people were skipped, one line per would-send (8-ch
 
 The job is written to run on the Mac mini like the other jobs (own environment file, stop files, a local sends ledger with hashes only). The earlier outreach plan preferred keeping the service key and the push key off the mini and sending from the API; the job needs both on whichever machine runs it. The same script can run as a one-off Fly machine instead.
 
-## Wording (DRAFT, not approved)
+## Wording (push and email: DRAFT, not approved; app and website switches: approved 2026-12-14)
+The owner approved the two switches on the website with their current wording on 2026-12-14. That covers the "App screens" text below only. It does not approve the push or email text and does not switch sending on.
+
 Everything a person reads is below. Plain words, no vendor names, no promise about earnings, store approval or results. Android writes its notice in the person's language from its own strings (the push carries only ids); the English text is what iPhone and email show.
 
 Push (Android shows the matching app strings; iPhone shows this):
