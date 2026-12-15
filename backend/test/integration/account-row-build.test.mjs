@@ -166,6 +166,24 @@ test('a refusal for the prompt is counted with its reason', async () => {
     assert.match(reports[0].message, /new prompt_url/);
 });
 
+test('a text or picture the API will not take is counted under its own reason, not "invalid request"', async () => {
+    const id = '11111111-2222-3333-4444-555555555555', long = 'a'.repeat(2001);
+    for (const [path, body, reason] of [
+        ['generate', { prompt: long }, 'text_too_long'],
+        ['generate', { prompt: '  ' }, 'text_missing'],
+        [`${id}/tweak`, { tweakDescription: long }, 'text_too_long'],
+        [`${id}/tweak`, { tweakDescription: ' ' }, 'text_missing'],
+        [`${id}/answer`, { text: 'b'.repeat(5000) }, 'text_too_long'],
+    ]) {
+        events = []; reports = [];
+        const u = uid();
+        const r = await post(`/api/projects/${path}`, { ...body, userId: u }, bearer(u));
+        assert.equal(r.status, 400, r.text);
+        assert.equal(named('build_refused')[0].props.reason, reason, `${path}: ${r.text}`);
+        assert.doesNotMatch(JSON.stringify(reports), /aaaa|bbbb/); // the text itself is never reported
+    }
+});
+
 test('a probe without a user id is not counted or alerted', async () => {
     assert.equal((await post('/api/projects/generate', {})).status, 400);
     assert.equal(reports.length, 0);
