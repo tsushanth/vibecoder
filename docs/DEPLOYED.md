@@ -1,5 +1,14 @@
 # Deployed releases (Play)
 
+## Daily AI budget books the measured price: API v123, 2026-12-15 UTC (PR #380)
+- `vibecoder-api` v123, image registry.fly.io/vibecoder-api:deployment-01M9XYC0Q9NRACD6E4XMKDTTBW, `flyctl deploy --remote-only` from a clean clone of origin/main 619e228 (`backend` tree 081cde925ec04d0abeeb9c66ba818f4674e357b1; `lib/costGuard.js` and `server.js` on the machine are hash-equal). Nothing else under `backend/` had changed since v122. No secret, migration or `fly.toml` change.
+- A build, a retry and a change are booked at $0.03 (before: $0.10, $0.10, $0.05). Measured in `outcomes.jsonl`, 1 to 15 December: build mean $0.0102, 95th percentile $0.0206 (428); change mean $0.0112, 95th percentile $0.0237 (418), failures and repairs included. Timed-out attempts are recorded there as $0.
+- The budget still only counts: no budget or price variable is set on the machine, so the mode is the default, report. The $10 a day ceiling is unchanged, so the 80% notice now needs about 267 builds and changes a day (before: 80 to 160).
+- Tests: backend 1437 pass, 0 fail. `/api/health` 200; `/api/projects/my`, `/api/projects/generate` (empty body) and `/api/subscriptions/plans` answer as before (400, 400, 200).
+- Verified live: a real build at 22:51 UTC, a minute after the release, was booked at 30000 micro-dollars ($0.03) in `vibebuild_spend_holds`.
+- NOT verified: the cost of the extra repair (#377), which no recorded build has used yet.
+- Rollback image: v122 registry.fly.io/vibecoder-api:deployment-01M9XX9M8GZYT31ZM518BGMTNS.
+
 ## Whose build keeps failing: API v122, 2026-12-15 UTC (PR #375)
 - `vibecoder-api` v122, image registry.fly.io/vibecoder-api:deployment-01M9XX9M8GZYT31ZM518BGMTNS, `flyctl deploy --remote-only` from a clean clone of origin/main e13765a (`backend` tree cfcf636e18c50f4f4059a74ffa91e6e38db1d790; the running .js files are hash-equal). Nothing else under `backend/` had changed since v121. No secret, migration or `fly.toml` change.
 - Refused and failed builds, changes and exports, and other refused write requests of a signed-in caller, are recorded in app-failure-reporter, which mails none of them. `REPORT_USER_REF` is NOT set, so no account id is sent: both privacy texts must name it first.
