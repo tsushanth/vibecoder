@@ -547,6 +547,7 @@
     <string name="err_prompt_looks_like_code">Your prompt looks like code, not an app description. Please describe the app you\'d like to build in plain language.</string>
     <string name="err_prompt_no_code">Please describe your app idea in plain language instead of code.</string>
     <string name="err_prompt_no_urls">Please describe your app idea in your own words instead of pasting URLs.</string>
+    <string name="create_remove_links_and_build" translatable="false">Remove links and build</string>
     <string name="progress_checking_app">Checking for your app...</string>
     <string name="progress_may_still_build">Your app may still be building</string>
     <string name="progress_starting_build">Starting your build...</string>

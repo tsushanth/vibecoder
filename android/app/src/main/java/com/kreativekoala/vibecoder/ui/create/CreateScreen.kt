@@ -234,10 +234,23 @@ fun CreateScreen(
             title = { Text(stringResource(R.string.error)) },
             text = { Text(uiState.errorMessage ?: "") },
             confirmButton = {
-                TextButton(onClick = { viewModel.clearError() }) {
-                    Text(stringResource(R.string.ok), color = VibePurple)
+                if (uiState.urlBlocked) {
+                    TextButton(onClick = { viewModel.stripUrlsAndStart() }) {
+                        Text(stringResource(R.string.create_remove_links_and_build), color = VibePurple)
+                    }
+                } else {
+                    TextButton(onClick = { viewModel.clearError() }) {
+                        Text(stringResource(R.string.ok), color = VibePurple)
+                    }
                 }
             },
+            dismissButton = if (uiState.urlBlocked) {
+                {
+                    TextButton(onClick = { viewModel.clearError() }) {
+                        Text(stringResource(R.string.ok))
+                    }
+                }
+            } else null,
             containerColor = DarkSurfaceVariant
         )
     }
