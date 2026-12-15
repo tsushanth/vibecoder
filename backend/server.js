@@ -35,6 +35,7 @@ import { linkDeliveryEnabled, startExportSweep } from './lib/apkExport.js';
 import { startTierSweep } from './services/tierSync.js';
 import { getSubscriptionStatus } from './services/subscriptionService.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { personalFailures } from './lib/personalFailures.js';
 import { serverErrorReport } from './middleware/serverErrorReport.js';
 import { userRowMiddleware } from './lib/ensureUserRow.js';
 import { buildInvariants } from './lib/buildInvariantsInstance.js';
@@ -98,6 +99,8 @@ app.use((req, res, next) => {
 
 // A signed-in write request creates the account's missing users row before the route needs it (every build references it).
 app.use(userRowMiddleware());
+// Refusals (4xx) of a signed-in person's own action, and the success after them.
+app.use(personalFailures.express());
 
 // Health
 app.get('/api/health', (req, res) => {

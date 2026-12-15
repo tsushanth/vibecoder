@@ -56,7 +56,7 @@ const { serverErrorReport } = await import('../../middleware/serverErrorReport.j
 
 const realFetch = globalThis.fetch; let srv;
 before(async () => {
-    _setSink((r) => reports.push(r));
+    _setSink((r) => { if (r.kind !== 'refusal') reports.push(r); }); // refusals are only recorded (lib/personalFailures.js), never an alert
     globalThis.fetch = (url, o = {}) => {
         if (new URL(String(url)).hostname === '127.0.0.1') return realFetch(url, o);
         return Promise.resolve(new Response('{"ok":true}', { status: 200, headers: { 'content-type': 'application/json' } }));
