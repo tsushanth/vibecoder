@@ -246,3 +246,43 @@ test('generate: an async check that fails once feeds its problem back and the fi
     assert.equal(r.fixes, 1);
     assert.deepEqual(seen, [2, 4]);
 });
+
+// ---------- a model that hangs must not use up the time of the models after it
+// A fetch that never answers the models in `hangs` (the call's own timer aborts it) and answers the rest at once.
+// Time is faked: an aborted call moves the clock by the call's timeout, so the test runs in milliseconds.
+function hangingClient(hangs) {
+    const clock = { t: 0 };
+    const asked = [];
+    const client = new OpenRouterClient({ apiKey: 'k', now: () => clock.t, sleep: async (ms) => { clock.t += ms; }, fetchImpl: async (_u, o) => {
+        const { model } = JSON.parse(o.body);
+        asked.push(model);
+        if (hangs.includes(model)) { clock.t += 150100; const e = new Error('aborted'); e.name = 'AbortError'; throw e; }
+        return { ok: true, status: 200, text: async () => JSON.stringify(okBody(block('index.html', GOOD_HTML.replace('go', 'went')))) };
+    } });
+    return { client, asked, clock };
+}
+test('generate: when the first model hangs, the next one is asked within the same build', async () => {
+    const { client, asked, clock } = hangingClient(['a']);
+    const r = await generateApp({ prompt: 'x', kind: 'tweak', existing: { 'index.html': GOOD_HTML }, llm: client, models: ['a', 'b', 'c'], rules: 'r', deadlineMs: 480000, now: () => clock.t });
+    assert.deepEqual(asked, ['a', 'b']);
+    assert.equal(r.ok, true);
+    assert.equal(r.model, 'b');
+    assert.ok(clock.t < 200000, `took ${clock.t} ms`);
+});
+test('generate: the last model keeps its retries after a timeout', async () => {
+    const { client, asked, clock } = hangingClient(['a']);
+    const r = await generateApp({ prompt: 'x', llm: client, models: ['a'], rules: 'r', deadlineMs: 480000, now: () => clock.t });
+    assert.equal(r.ok, false);
+    assert.equal(asked.length, 3);
+});
+test('llm still retries a rate limit when told not to retry a timeout', async () => {
+    const f = fakeFetch([resp(429, {}), resp(200, okBody('hi'))]);
+    assert.equal((await mk(f).chat({ model: 'm', messages: [], retryTimeouts: false })).text, 'hi');
+});
+test('generate: a repair call may not retry a timeout either while another model is left', async () => {
+    const seen = [];
+    const llm = { isOpen: () => false, chat: async (o) => { seen.push([o.model, o.retryTimeouts]); return { text: block('index.html', o.model === 'b' ? GOOD_HTML : '<p>x</p>'), costUsd: 0 }; } };
+    const r = await generateApp({ prompt: 'x', llm, models: ['a', 'b'], rules: 'r' });
+    assert.equal(r.model, 'b');
+    assert.deepEqual(seen, [['a', false], ['a', false], ['b', true]]);
+});

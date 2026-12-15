@@ -19,6 +19,9 @@ interface ChatPanelProps {
   draft?: string;
 }
 
+/** The longest change the server takes (POST /api/projects/:id/tweak answers 400 above it). */
+const MAX_CHARS = 2000;
+
 export function ChatPanel({ onTweak, onNextStep, disabled, draft }: ChatPanelProps) {
   const t = useTranslations();
   const [input, setInput] = useState('');
@@ -62,6 +65,8 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft }: ChatPanelPro
           id="chat-tweak"
           type="text"
           value={input}
+          maxLength={MAX_CHARS}
+          aria-describedby="chat-tweak-count"
           onChange={(e) => setInput(e.target.value)}
           placeholder={disabled ? t('chat.readOnlyPlaceholder') : t('chat.placeholder')}
           disabled={isGenerating || disabled || isReverting}
@@ -79,6 +84,10 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft }: ChatPanelPro
           </svg>
         </button>
       </form>
+      {/* Text over the limit is cut by the box, so say how much fits before and when that happens. */}
+      <p id="chat-tweak-count" aria-live="polite" className={input.length > MAX_CHARS * 0.8 ? 'shrink-0 px-3 py-1 text-sm text-muted' : 'sr-only'}>
+        {input.length > MAX_CHARS * 0.8 ? t('create.composer.count', { count: input.length, max: MAX_CHARS }) : ''}
+      </p>
 
       {/* Pinned generation status: sits between the input and the history while a tweak is in flight, so the person always
           sees what is happening without scrolling. */}
