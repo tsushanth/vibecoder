@@ -14,7 +14,7 @@ export default function PrivacyPage() {
 
       <div className="max-w-3xl mx-auto px-6 py-12">
         <h1 className="font-display text-4xl font-bold mb-2">Privacy Policy</h1>
-        <p className="text-sm text-subtle mb-10">Last updated: December 7, 2026</p>
+        <p className="text-sm text-subtle mb-10">Last updated: December 15, 2026</p>
 
         <div className="space-y-8 text-muted leading-relaxed text-sm">
           <section>
@@ -38,6 +38,7 @@ export default function PrivacyPage() {
 
             <h3 className="text-base font-semibold text-foreground mt-4 mb-2">Device Information</h3>
             <p>We collect standard technical information such as browser type, operating system, device type, and IP address for analytics and security purposes.</p>
+            <p className="mt-2">Error reports include a random account identifier, so that we can find and help you if something keeps failing. They never include your name or email.</p>
 
             <h3 className="text-base font-semibold text-foreground mt-4 mb-2">Voice Input (Android app)</h3>
             <p>If you tap the microphone button to dictate a prompt, the app asks for the microphone permission and uses Android&apos;s speech recognition to turn your speech into text. We receive only the text you then submit, not an audio recording.</p>
