@@ -439,6 +439,7 @@
     <string name="err_export_failed">ការនាំចេញបរាជ័យ៖ %1$s</string>
     <string name="err_apk_installer">បានរក្សាទុក APK ប៉ុន្តែមិនអាចបើកកម្មវិធីដំឡើងបានទេ។ សូមពិនិត្យថត Downloads របស់អ្នក។</string>
     <string name="err_sign_in_generate">សូមចូលគណនីដើម្បីបង្កើតគម្រោង</string>
+    <string name="create_image_attach_failed">មិនអាចភ្ជាប់រូបភាពនោះបានទេ។ សូមសាកល្បងរូបផ្សេងទៀត។</string>
     <string name="err_sign_in_tweak">សូមចូលគណនីដើម្បីកែសម្រួលគម្រោង</string>
     <string name="err_no_project_tweak">គ្មានគម្រោងដើម្បីកែសម្រួលទេ</string>
     <string name="err_save_before_tweak">រក្សាទុកមិនបានមុនពេលកែសម្រួល៖ %1$s</string>

@@ -439,6 +439,7 @@
     <string name="err_export_failed">Izvoz ni uspel: %1$s</string>
     <string name="err_apk_installer">APK je shranjen, vendar namestitvenega programa ni bilo mogoče odpreti. Preverite mapo Prenosi.</string>
     <string name="err_sign_in_generate">Prijavite se, če želite ustvarjati projekte</string>
+    <string name="create_image_attach_failed">Te slike ni bilo mogoče priložiti. Poskusite z drugo.</string>
     <string name="err_sign_in_tweak">Prijavite se, če želite prilagajati projekte</string>
     <string name="err_no_project_tweak">Ni projekta za prilagoditev</string>
     <string name="err_save_before_tweak">Shranjevanje pred prilagoditvijo ni uspelo: %1$s</string>

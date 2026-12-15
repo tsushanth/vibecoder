@@ -497,6 +497,7 @@
     <string name="err_export_failed">Export fehlgeschlagen: %1$s</string>
     <string name="err_apk_installer">APK gespeichert, aber Installer konnte nicht geöffnet werden. Prüfe deinen Downloads-Ordner.</string>
     <string name="err_sign_in_generate">Bitte anmelden, um Projekte zu erstellen</string>
+    <string name="create_image_attach_failed">Dieses Bild konnte nicht angehängt werden. Versuche ein anderes.</string>
     <string name="err_sign_in_tweak">Bitte anmelden, um Projekte anzupassen</string>
     <string name="err_no_project_tweak">Kein Projekt zum Anpassen</string>
     <string name="err_save_before_tweak">Speichern vor Anpassung fehlgeschlagen: %1$s</string>

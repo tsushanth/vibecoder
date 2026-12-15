@@ -439,6 +439,7 @@
     <string name="err_export_failed">ಎಕ್ಸ್‌ಪೋರ್ಟ್ ವಿಫಲವಾಗಿದೆ: %1$s</string>
     <string name="err_apk_installer">APK ಉಳಿಸಲಾಗಿದೆ, ಆದರೆ ಇನ್‌ಸ್ಟಾಲರ್ ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಡೌನ್‌ಲೋಡ್ಸ್ ಫೋಲ್ಡರ್ ಪರಿಶೀಲಿಸಿ.</string>
     <string name="err_sign_in_generate">ಪ್ರಾಜೆಕ್ಟ್‌ಗಳನ್ನು ರಚಿಸಲು ದಯವಿಟ್ಟು ಸೈನ್ ಇನ್ ಮಾಡಿ</string>
+    <string name="create_image_attach_failed">ಆ ಚಿತ್ರವನ್ನು ಲಗತ್ತಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಬೇರೊಂದನ್ನು ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="err_sign_in_tweak">ಪ್ರಾಜೆಕ್ಟ್‌ಗಳನ್ನು ಟ್ವೀಕ್ ಮಾಡಲು ದಯವಿಟ್ಟು ಸೈನ್ ಇನ್ ಮಾಡಿ</string>
     <string name="err_no_project_tweak">ಟ್ವೀಕ್ ಮಾಡಲು ಯಾವುದೇ ಪ್ರಾಜೆಕ್ಟ್ ಇಲ್ಲ</string>
     <string name="err_save_before_tweak">ಟ್ವೀಕ್ ಮಾಡುವ ಮೊದಲು ಉಳಿಸಲು ವಿಫಲವಾಗಿದೆ: %1$s</string>

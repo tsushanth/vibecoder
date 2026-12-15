@@ -439,6 +439,7 @@
     <string name="err_export_failed">Արտահանումը ձախողվեց՝ %1$s</string>
     <string name="err_apk_installer">APK-ն պահվեց, բայց չհաջողվեց բացել տեղադրիչը։ Ստուգեք ձեր «Ներբեռնումներ» պանակը։</string>
     <string name="err_sign_in_generate">Նախագծեր ստեղծելու համար խնդրում ենք մուտք գործել</string>
+    <string name="create_image_attach_failed">Չհաջողվեց կցել այդ պատկերը։ Փորձեք մեկ ուրիշը։</string>
     <string name="err_sign_in_tweak">Նախագծերը փոփոխելու համար խնդրում ենք մուտք գործել</string>
     <string name="err_no_project_tweak">Փոփոխելու նախագիծ չկա</string>
     <string name="err_save_before_tweak">Չհաջողվեց պահել փոփոխելուց առաջ՝ %1$s</string>

@@ -495,6 +495,7 @@
     <string name="err_export_failed">Dışa aktarma başarısız: %1$s</string>
     <string name="err_apk_installer">APK kaydedildi ancak yükleyici açılamadı. İndirilenler klasörünüzü kontrol edin.</string>
     <string name="err_sign_in_generate">Proje oluşturmak için lütfen giriş yapın</string>
+    <string name="create_image_attach_failed">Bu görsel eklenemedi. Başka bir tane deneyin.</string>
     <string name="err_sign_in_tweak">Projeleri ayarlamak için lütfen giriş yapın</string>
     <string name="err_no_project_tweak">Ayarlanacak proje yok</string>
     <string name="err_save_before_tweak">Ayarlamadan önce kaydetme başarısız: %1$s</string>

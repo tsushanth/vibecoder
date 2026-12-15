@@ -497,6 +497,7 @@
     <string name="err_export_failed">Ekspor gagal: %1$s</string>
     <string name="err_apk_installer">APK tersimpan tetapi tidak dapat membuka penginstal. Periksa folder Unduhan Anda.</string>
     <string name="err_sign_in_generate">Silakan masuk untuk membuat proyek</string>
+    <string name="create_image_attach_failed">Gambar itu tidak dapat dilampirkan. Coba gambar lain.</string>
     <string name="err_sign_in_tweak">Silakan masuk untuk mengubah proyek</string>
     <string name="err_no_project_tweak">Tidak ada proyek untuk diubah</string>
     <string name="err_save_before_tweak">Gagal menyimpan sebelum mengubah: %1$s</string>

@@ -439,6 +439,7 @@
     <string name="err_export_failed">Извоз није успео: %1$s</string>
     <string name="err_apk_installer">APK је сачуван, али није могуће отворити инсталер. Проверите фасциклу Преузимања.</string>
     <string name="err_sign_in_generate">Пријавите се да бисте правили пројекте</string>
+    <string name="create_image_attach_failed">Та слика није могла да се приложи. Пробајте другу.</string>
     <string name="err_sign_in_tweak">Пријавите се да бисте дорађивали пројекте</string>
     <string name="err_no_project_tweak">Нема пројекта за дораду</string>
     <string name="err_save_before_tweak">Чување пре дораде није успело: %1$s</string>

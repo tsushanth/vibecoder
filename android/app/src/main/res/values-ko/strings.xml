@@ -495,6 +495,7 @@
     <string name="err_export_failed">내보내기 실패: %1$s</string>
     <string name="err_apk_installer">APK는 저장되었지만 설치 관리자를 열 수 없습니다. 다운로드 폴더를 확인하세요.</string>
     <string name="err_sign_in_generate">프로젝트를 생성하려면 로그인하세요</string>
+    <string name="create_image_attach_failed">이미지를 첨부할 수 없습니다. 다른 이미지를 선택해 보세요.</string>
     <string name="err_sign_in_tweak">프로젝트를 수정하려면 로그인하세요</string>
     <string name="err_no_project_tweak">수정할 프로젝트가 없습니다</string>
     <string name="err_save_before_tweak">수정 전 저장 실패: %1$s</string>

@@ -439,6 +439,7 @@
     <string name="err_export_failed">Eksportimine ebaõnnestus: %1$s</string>
     <string name="err_apk_installer">APK salvestati, kuid installijat ei saanud avada. Vaata kausta Allalaadimised.</string>
     <string name="err_sign_in_generate">Projektide loomiseks logi sisse</string>
+    <string name="create_image_attach_failed">Seda pilti ei õnnestunud lisada. Proovi mõnda teist.</string>
     <string name="err_sign_in_tweak">Projektide kohandamiseks logi sisse</string>
     <string name="err_no_project_tweak">Pole projekti, mida kohandada</string>
     <string name="err_save_before_tweak">Salvestamine enne kohandamist ebaõnnestus: %1$s</string>

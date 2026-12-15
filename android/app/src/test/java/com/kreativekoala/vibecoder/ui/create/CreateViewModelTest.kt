@@ -282,6 +282,15 @@ class CreateViewModelTest {
         assertNotNull(vm.uiState.value.errorMessage)
     }
 
+    @Test fun unreadable_reference_image_shows_an_error_and_a_good_one_does_not() = runTest {
+        val vm = vm(); advanceUntilIdle()
+        vm.setReferenceImage("aGVsbG8=")
+        assertEquals("aGVsbG8=", vm.uiState.value.referenceImageBase64)
+        assertNull(vm.uiState.value.errorMessage)
+        vm.setImageError()
+        assertEquals("res:${com.kreativekoala.vibecoder.R.string.create_image_attach_failed}", vm.uiState.value.errorMessage)
+    }
+
     @Test fun signedOut_cannotGenerate() = runTest {
         every { auth.currentUser } returns null
         val vm = vm(); startBuild(vm)

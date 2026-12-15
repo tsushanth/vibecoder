@@ -439,6 +439,7 @@
     <string name="err_export_failed">Экспорт сәтсіз аяқталды: %1$s</string>
     <string name="err_apk_installer">APK сақталды, бірақ орнатқышты ашу мүмкін болмады. Жүктемелер қалтасын тексеріңіз.</string>
     <string name="err_sign_in_generate">Жобаларды жасау үшін жүйеге кіріңіз</string>
+    <string name="create_image_attach_failed">Бұл суретті тіркеу мүмкін болмады. Басқасын көріңіз.</string>
     <string name="err_sign_in_tweak">Жобаларды түзету үшін жүйеге кіріңіз</string>
     <string name="err_no_project_tweak">Түзететін жоба жоқ</string>
     <string name="err_save_before_tweak">Түзету алдында сақтау мүмкін болмады: %1$s</string>

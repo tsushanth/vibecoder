@@ -439,6 +439,7 @@
     <string name="err_export_failed">ఎగుమతి విఫలమైంది: %1$s</string>
     <string name="err_apk_installer">APK సేవ్ అయింది కానీ ఇన్‌స్టాలర్‌ను తెరవలేకపోయాం. మీ డౌన్‌లోడ్స్ ఫోల్డర్‌ను చూడండి.</string>
     <string name="err_sign_in_generate">ప్రాజెక్ట్‌లను రూపొందించడానికి దయచేసి సైన్ ఇన్ చేయండి</string>
+    <string name="create_image_attach_failed">ఆ చిత్రాన్ని జోడించడం సాధ్యం కాలేదు. మరొకటి ప్రయత్నించండి.</string>
     <string name="err_sign_in_tweak">ప్రాజెక్ట్‌లను ట్వీక్ చేయడానికి దయచేసి సైన్ ఇన్ చేయండి</string>
     <string name="err_no_project_tweak">ట్వీక్ చేయడానికి ప్రాజెక్ట్ లేదు</string>
     <string name="err_save_before_tweak">ట్వీక్ చేయడానికి ముందు సేవ్ చేయడం విఫలమైంది: %1$s</string>

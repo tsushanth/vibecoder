@@ -439,6 +439,7 @@
     <string name="err_export_failed">Eksporten mislykkedes: %1$s</string>
     <string name="err_apk_installer">APK\'en er gemt, men installationsprogrammet kunne ikke åbnes. Tjek din mappe Downloads.</string>
     <string name="err_sign_in_generate">Log ind for at generere projekter</string>
+    <string name="create_image_attach_failed">Billedet kunne ikke vedhæftes. Prøv et andet.</string>
     <string name="err_sign_in_tweak">Log ind for at justere projekter</string>
     <string name="err_no_project_tweak">Intet projekt at justere</string>
     <string name="err_save_before_tweak">Kunne ikke gemme før justering: %1$s</string>

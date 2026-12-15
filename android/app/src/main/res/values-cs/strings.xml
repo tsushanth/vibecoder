@@ -448,6 +448,7 @@
     <string name="err_export_failed">Export selhal: %1$s</string>
     <string name="err_apk_installer">APK uložen, ale instalátor se nepodařilo otevřít. Zkontrolujte složku Stažené soubory.</string>
     <string name="err_sign_in_generate">Pro generování projektů se prosím přihlaste</string>
+    <string name="create_image_attach_failed">Tento obrázek nelze připojit. Zkuste jiný.</string>
     <string name="err_sign_in_tweak">Pro úpravy projektů se prosím přihlaste</string>
     <string name="err_no_project_tweak">Žádný projekt k úpravě</string>
     <string name="err_save_before_tweak">Uložení před úpravou selhalo: %1$s</string>

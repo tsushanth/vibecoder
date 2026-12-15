@@ -439,6 +439,7 @@
     <string name="err_export_failed">Export zlyhal: %1$s</string>
     <string name="err_apk_installer">APK je uložený, ale inštalátor sa nepodarilo otvoriť. Skontrolujte priečinok Stiahnuté súbory.</string>
     <string name="err_sign_in_generate">Ak chcete vytvárať projekty, prihláste sa</string>
+    <string name="create_image_attach_failed">Tento obrázok sa nepodarilo pripojiť. Skúste iný.</string>
     <string name="err_sign_in_tweak">Ak chcete upravovať projekty, prihláste sa</string>
     <string name="err_no_project_tweak">Žiadny projekt na úpravu</string>
     <string name="err_save_before_tweak">Pred úpravou sa nepodarilo uložiť: %1$s</string>

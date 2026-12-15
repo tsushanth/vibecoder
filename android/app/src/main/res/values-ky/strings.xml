@@ -439,6 +439,7 @@
     <string name="err_export_failed">Экспорттоо ишке ашкан жок: %1$s</string>
     <string name="err_apk_installer">APK сакталды, бирок орнотуучуну ачуу мүмкүн болгон жок. Жүктөлмөлөр папкасын текшериңиз.</string>
     <string name="err_sign_in_generate">Долбоорлорду түзүү үчүн аккаунтка кириңиз</string>
+    <string name="create_image_attach_failed">Бул сүрөттү тиркөө мүмкүн болгон жок. Башкасын байкап көрүңүз.</string>
     <string name="err_sign_in_tweak">Долбоорлорду өзгөртүү үчүн аккаунтка кириңиз</string>
     <string name="err_no_project_tweak">Өзгөртүү үчүн долбоор жок</string>
     <string name="err_save_before_tweak">Өзгөртүү алдында сактоо ишке ашкан жок: %1$s</string>

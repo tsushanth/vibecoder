@@ -439,6 +439,7 @@
     <string name="err_export_failed">Eksportuoti nepavyko: %1$s</string>
     <string name="err_apk_installer">APK išsaugotas, bet nepavyko atidaryti diegimo programos. Patikrinkite aplanką Atsisiuntimai.</string>
     <string name="err_sign_in_generate">Prisijunkite, kad galėtumėte kurti projektus</string>
+    <string name="create_image_attach_failed">Šio paveikslėlio pridėti nepavyko. Pabandykite kitą.</string>
     <string name="err_sign_in_tweak">Prisijunkite, kad galėtumėte tobulinti projektus</string>
     <string name="err_no_project_tweak">Nėra projekto, kurį būtų galima tobulinti</string>
     <string name="err_save_before_tweak">Nepavyko išsaugoti prieš tobulinant: %1$s</string>

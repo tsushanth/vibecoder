@@ -439,6 +439,7 @@
     <string name="err_export_failed">Eksportēšana neizdevās: %1$s</string>
     <string name="err_apk_installer">APK saglabāts, bet neizdevās atvērt instalētāju. Pārbaudiet mapi Lejupielādes.</string>
     <string name="err_sign_in_generate">Lūdzu, pierakstieties, lai izveidotu projektus</string>
+    <string name="create_image_attach_failed">Šo attēlu nevarēja pievienot. Mēģiniet citu.</string>
     <string name="err_sign_in_tweak">Lūdzu, pierakstieties, lai pielāgotu projektus</string>
     <string name="err_no_project_tweak">Nav projekta, ko pielāgot</string>
     <string name="err_save_before_tweak">Neizdevās saglabāt pirms pielāgošanas: %1$s</string>

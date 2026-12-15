@@ -439,6 +439,7 @@
     <string name="err_export_failed">Uitvoer het misluk: %1$s</string>
     <string name="err_apk_installer">APK is gestoor, maar kon nie die installeerder oopmaak nie. Kyk in jou Downloads-vouer.</string>
     <string name="err_sign_in_generate">Meld asseblief aan om projekte te genereer</string>
+    <string name="create_image_attach_failed">Daardie prent kon nie aangeheg word nie. Probeer ’n ander een.</string>
     <string name="err_sign_in_tweak">Meld asseblief aan om projekte aan te pas</string>
     <string name="err_no_project_tweak">Geen projek om aan te pas nie</string>
     <string name="err_save_before_tweak">Kon nie stoor voor aanpassing nie: %1$s</string>

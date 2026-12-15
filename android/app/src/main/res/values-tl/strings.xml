@@ -495,6 +495,7 @@
     <string name="err_export_failed">Nabigo ang pag-export: %1$s</string>
     <string name="err_apk_installer">Na-save ang APK pero hindi mabuksan ang installer. Tingnan ang Downloads folder.</string>
     <string name="err_sign_in_generate">Mag-sign in para gumawa ng projects</string>
+    <string name="create_image_attach_failed">Hindi ma-attach ang larawang iyon. Sumubok ng iba.</string>
     <string name="err_sign_in_tweak">Mag-sign in para mag-tweak ng projects</string>
     <string name="err_no_project_tweak">Walang project na ite-tweak</string>
     <string name="err_save_before_tweak">Nabigo ang pag-save bago mag-tweak: %1$s</string>

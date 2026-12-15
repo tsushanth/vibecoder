@@ -495,6 +495,7 @@
     <string name="err_export_failed">导出失败：%1$s</string>
     <string name="err_apk_installer">APK 已保存但无法打开安装程序。请检查下载文件夹。</string>
     <string name="err_sign_in_generate">请登录以生成项目</string>
+    <string name="create_image_attach_failed">无法附加该图片。请换一张试试。</string>
     <string name="err_sign_in_tweak">请登录以调整项目</string>
     <string name="err_no_project_tweak">没有可调整的项目</string>
     <string name="err_save_before_tweak">调整前保存失败：%1$s</string>

@@ -439,6 +439,7 @@
     <string name="err_export_failed">Kusafirisha kumeshindwa: %1$s</string>
     <string name="err_apk_installer">APK imehifadhiwa lakini imeshindwa kufungua kisakinishi. Angalia folda yako ya Vipakuliwa.</string>
     <string name="err_sign_in_generate">Tafadhali ingia ili uunde miradi</string>
+    <string name="create_image_attach_failed">Picha hiyo haikuweza kuambatishwa. Jaribu nyingine.</string>
     <string name="err_sign_in_tweak">Tafadhali ingia ili urekebishe miradi</string>
     <string name="err_no_project_tweak">Hakuna mradi wa kurekebisha</string>
     <string name="err_save_before_tweak">Imeshindwa kuhifadhi kabla ya kurekebisha: %1$s</string>

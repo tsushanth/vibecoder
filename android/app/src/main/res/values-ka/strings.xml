@@ -439,6 +439,7 @@
     <string name="err_export_failed">ექსპორტი ვერ მოხერხდა: %1$s</string>
     <string name="err_apk_installer">APK შენახულია, მაგრამ ინსტალერის გახსნა ვერ მოხერხდა. შეამოწმეთ ჩამოტვირთვების საქაღალდე.</string>
     <string name="err_sign_in_generate">პროექტების შესაქმნელად გთხოვთ, შეხვიდეთ ანგარიშში</string>
+    <string name="create_image_attach_failed">ამ სურათის მიმაგრება ვერ მოხერხდა. სცადეთ სხვა.</string>
     <string name="err_sign_in_tweak">პროექტების დასახვეწად გთხოვთ, შეხვიდეთ ანგარიშში</string>
     <string name="err_no_project_tweak">დასახვეწი პროექტი არ არის</string>
     <string name="err_save_before_tweak">დახვეწამდე შენახვა ვერ მოხერხდა: %1$s</string>

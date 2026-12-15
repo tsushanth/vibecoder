@@ -497,6 +497,7 @@
     <string name="err_export_failed">Error al exportar: %1$s</string>
     <string name="err_apk_installer">APK guardado pero no se pudo abrir el instalador. Revisa tu carpeta Descargas.</string>
     <string name="err_sign_in_generate">Inicia sesión para generar proyectos</string>
+    <string name="create_image_attach_failed">No se pudo adjuntar esa imagen. Prueba con otra.</string>
     <string name="err_sign_in_tweak">Inicia sesión para modificar proyectos</string>
     <string name="err_no_project_tweak">No hay proyecto para modificar</string>
     <string name="err_save_before_tweak">Error al guardar antes de modificar: %1$s</string>

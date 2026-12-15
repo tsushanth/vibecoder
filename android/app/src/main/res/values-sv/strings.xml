@@ -448,6 +448,7 @@
     <string name="err_export_failed">Export misslyckades: %1$s</string>
     <string name="err_apk_installer">APK sparad men installationsprogrammet kunde inte öppnas. Kontrollera mappen Hämtningar.</string>
     <string name="err_sign_in_generate">Logga in för att generera projekt</string>
+    <string name="create_image_attach_failed">Bilden kunde inte bifogas. Prova en annan.</string>
     <string name="err_sign_in_tweak">Logga in för att justera projekt</string>
     <string name="err_no_project_tweak">Inget projekt att justera</string>
     <string name="err_save_before_tweak">Sparning innan justering misslyckades: %1$s</string>
