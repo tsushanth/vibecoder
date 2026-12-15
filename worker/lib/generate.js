@@ -113,7 +113,9 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
     let costUsd = 0;
     let calls = 0;
     const deadline = now() + deadlineMs;
-    for (const model of models) {
+    for (const [i, model] of models.entries()) {
+        // Three timeouts of one model are the whole build time: a model is asked again after one only when no other is left.
+        const retryTimeouts = !models.slice(i + 1).some((m) => !llm.isOpen?.(m));
         if (deadline - now() < 15000) { attempts.push({ model, cause: 'timeout', error: 'build time budget used up' }); break; }
         if (calls >= maxCalls) { attempts.push({ model, cause: 'budget', error: 'call limit reached for this build' }); break; }
         if (llm.isOpen?.(model)) { attempts.push({ model, skipped: 'breaker open' }); continue; }
@@ -123,7 +125,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         try {
             calls += 1;
             try {
-                res = await llm.chat({ model, messages, deadline });
+                res = await llm.chat({ model, messages, deadline, retryTimeouts });
             } catch (e) {
                 if (!sentImage || !REFUSED_REQUEST.has(e?.status)) throw e;
                 // a picture the provider will not take must not cost the person their build: same model, words only
@@ -131,7 +133,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
                 attempts.push({ model, cause: 'picture_refused', error: String(e.message).slice(0, 120) });
                 sentImage = null;
                 messages = buildMessages({ rules, kind, prompt, existing, ask: mayAsk, honest, screen, notes, answer, diagnose, data, edits });
-                res = await llm.chat({ model, messages, deadline });
+                res = await llm.chat({ model, messages, deadline, retryTimeouts });
             }
         } catch (e) {
             const cause = e?.name === 'BudgetExceededError' ? 'budget' : e?.deadline ? 'timeout' : 'provider_error';
@@ -157,7 +159,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             const fixText = outcome.cause === 'edit_failed' ? EDIT_AGAIN(outcome.editProblem) : edits && kind !== 'generate' ? fixPromptEdits(outcome.problems) : fixPrompt(outcome.problems);
             messages.push({ role: 'assistant', content: res.text }, { role: 'user', content: badAsk ? ASK_FIX_PROMPT : again ? NOCHANGE_AGAIN : `${fixText}${notes ? NOTES_AGAIN : ''}` });
             try {
-                res = await llm.chat({ model, messages, deadline });
+                res = await llm.chat({ model, messages, deadline, retryTimeouts });
             } catch (e) {
                 outcome = { ok: false, cause: e?.deadline ? 'timeout' : 'provider_error', problems: [String(e.message).slice(0, 120)] };
                 break;
