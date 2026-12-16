@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. 先用测试密钥（以 sk_test_ 开头），用 Stripe 测试卡试着购买一次。</string>
     <string name="pay_banner_step3">3. 在 Stripe（Developers → Webhooks）中添加下方显示的 Webhook 地址，再粘贴其签名密钥，这样已付款的订单才会被记录。</string>
     <string name="pay_banner_action">添加我的 Stripe 密钥</string>
+    <string name="pay_connect_body">连接你的 Stripe 账户，买家才能付款。在此之前，他们会看到错误。</string>
+    <string name="pay_connect_action">连接 Stripe</string>
+    <string name="pay_connect_pending">Stripe 还需要一些信息，才能开始收款。</string>
+    <string name="pay_connect_connected">已连接 Stripe：买家的款项会付到你的 Stripe 账户。</string>
+    <string name="pay_connect_test_mode">（测试模式）</string>
+    <string name="pay_connect_disconnect">断开连接</string>
+    <string name="pay_connect_disconnect_title">要断开 Stripe 吗？</string>
+    <string name="pay_connect_disconnect_message">在你重新连接之前，买家无法付款。你的 Stripe 账户本身不会改变。</string>
 </resources>

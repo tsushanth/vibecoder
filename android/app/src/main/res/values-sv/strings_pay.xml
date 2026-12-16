@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Börja med en testnyckel (den börjar med sk_test_) och prova ett köp med ett Stripe-testkort.</string>
     <string name="pay_banner_step3">3. Lägg till webhook-adressen nedan i Stripe (Developers → Webhooks) och klistra in dess signeringshemlighet, så att betalda beställningar registreras.</string>
     <string name="pay_banner_action">Lägg till min Stripe-nyckel</string>
+    <string name="pay_connect_body">Anslut ditt Stripe-konto så att köpare kan betala. Tills dess ser de ett fel.</string>
+    <string name="pay_connect_action">Anslut med Stripe</string>
+    <string name="pay_connect_pending">Stripe behöver fortfarande några uppgifter innan betalningar kan börja.</string>
+    <string name="pay_connect_connected">Stripe anslutet: köpare betalar till ditt Stripe-konto.</string>
+    <string name="pay_connect_test_mode">(testläge)</string>
+    <string name="pay_connect_disconnect">Koppla från</string>
+    <string name="pay_connect_disconnect_title">Koppla från Stripe?</string>
+    <string name="pay_connect_disconnect_message">Köpare kan inte betala förrän du ansluter igen. Själva ditt Stripe-konto ändras inte.</string>
 </resources>

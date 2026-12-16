@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. ਟੈਸਟ ਕੁੰਜੀ (sk_test_ ਨਾਲ ਸ਼ੁਰੂ) ਨਾਲ ਸ਼ੁਰੂ ਕਰੋ ਅਤੇ Stripe ਟੈਸਟ ਕਾਰਡ ਨਾਲ ਖਰੀਦ ਅਜ਼ਮਾਓ।</string>
     <string name="pay_banner_step3">3. ਹੇਠਾਂ ਦਿਖਾਇਆ ਵੈੱਬਹੁੱਕ ਪਤਾ Stripe (Developers → Webhooks) ਵਿੱਚ ਜੋੜੋ ਅਤੇ ਇਸਦਾ ਸਾਈਨਿੰਗ ਸੀਕਰੇਟ ਪੇਸਟ ਕਰੋ, ਤਾਂ ਜੋ ਭੁਗਤਾਨ ਕੀਤੇ ਆਰਡਰ ਦਰਜ ਹੋਣ।</string>
     <string name="pay_banner_action">ਮੇਰੀ Stripe ਕੁੰਜੀ ਜੋੜੋ</string>
+    <string name="pay_connect_body">ਖਰੀਦਦਾਰ ਭੁਗਤਾਨ ਕਰ ਸਕਣ, ਇਸ ਲਈ ਆਪਣਾ Stripe ਖਾਤਾ ਜੋੜੋ। ਉਦੋਂ ਤੱਕ ਉਹਨਾਂ ਨੂੰ ਇੱਕ ਗੜਬੜ ਦਿਖਾਈ ਦੇਵੇਗੀ।</string>
+    <string name="pay_connect_action">Stripe ਨਾਲ ਜੋੜੋ</string>
+    <string name="pay_connect_pending">ਭੁਗਤਾਨ ਸ਼ੁਰੂ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ Stripe ਨੂੰ ਅਜੇ ਕੁਝ ਹੋਰ ਵੇਰਵੇ ਚਾਹੀਦੇ ਹਨ।</string>
+    <string name="pay_connect_connected">Stripe ਜੁੜ ਗਿਆ: ਖਰੀਦਦਾਰ ਤੁਹਾਡੇ Stripe ਖਾਤੇ ਵਿੱਚ ਭੁਗਤਾਨ ਕਰਦੇ ਹਨ।</string>
+    <string name="pay_connect_test_mode">(ਟੈਸਟ ਮੋਡ)</string>
+    <string name="pay_connect_disconnect">ਡਿਸਕਨੈਕਟ ਕਰੋ</string>
+    <string name="pay_connect_disconnect_title">ਕੀ Stripe ਡਿਸਕਨੈਕਟ ਕਰਨਾ ਹੈ?</string>
+    <string name="pay_connect_disconnect_message">ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਦੁਬਾਰਾ ਨਹੀਂ ਜੋੜਦੇ, ਖਰੀਦਦਾਰ ਭੁਗਤਾਨ ਨਹੀਂ ਕਰ ਸਕਣਗੇ। ਤੁਹਾਡਾ Stripe ਖਾਤਾ ਆਪਣੇ ਆਪ ਨਹੀਂ ਬਦਲਦਾ।</string>
 </resources>

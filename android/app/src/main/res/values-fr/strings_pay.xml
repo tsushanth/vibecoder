@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Commencez avec une clé de test (elle commence par sk_test_) et faites un achat avec une carte de test Stripe.</string>
     <string name="pay_banner_step3">3. Ajoutez dans Stripe (Developers → Webhooks) l\'adresse de webhook affichée ci-dessous, puis collez son secret de signature, pour que les commandes payées soient enregistrées.</string>
     <string name="pay_banner_action">Ajouter ma clé Stripe</string>
+    <string name="pay_connect_body">Connectez votre compte Stripe pour que les acheteurs puissent payer. En attendant, ils voient une erreur.</string>
+    <string name="pay_connect_action">Se connecter avec Stripe</string>
+    <string name="pay_connect_pending">Stripe a encore besoin de quelques informations avant que les paiements puissent commencer.</string>
+    <string name="pay_connect_connected">Stripe connecté : les acheteurs paient sur votre compte Stripe.</string>
+    <string name="pay_connect_test_mode">(mode test)</string>
+    <string name="pay_connect_disconnect">Déconnecter</string>
+    <string name="pay_connect_disconnect_title">Déconnecter Stripe ?</string>
+    <string name="pay_connect_disconnect_message">Les acheteurs ne pourront pas payer tant que vous ne vous reconnectez pas. Votre compte Stripe lui-même n\'est pas modifié.</string>
 </resources>

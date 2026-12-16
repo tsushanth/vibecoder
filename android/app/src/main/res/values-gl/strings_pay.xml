@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Comeza cunha clave de proba (comeza por sk_test_) e fai unha compra cunha tarxeta de proba de Stripe.</string>
     <string name="pay_banner_step3">3. Engade en Stripe (Developers → Webhooks) o enderezo do webhook que aparece abaixo e pega o seu segredo de sinatura, para que se rexistren os pedidos pagados.</string>
     <string name="pay_banner_action">Engadir a miña clave de Stripe</string>
+    <string name="pay_connect_body">Conecta a túa conta de Stripe para que os compradores poidan pagar. Ata entón, verán un erro.</string>
+    <string name="pay_connect_action">Conectar con Stripe</string>
+    <string name="pay_connect_pending">Stripe aínda necesita algúns datos antes de que poidan comezar os pagamentos.</string>
+    <string name="pay_connect_connected">Stripe conectado: os compradores pagan na túa conta de Stripe.</string>
+    <string name="pay_connect_test_mode">(modo de proba)</string>
+    <string name="pay_connect_disconnect">Desconectar</string>
+    <string name="pay_connect_disconnect_title">Desconectar Stripe?</string>
+    <string name="pay_connect_disconnect_message">Os compradores non poderán pagar ata que volvas conectar. A túa conta de Stripe non cambia.</string>
 </resources>

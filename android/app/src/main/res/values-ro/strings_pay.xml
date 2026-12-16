@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Începe cu o cheie de test (începe cu sk_test_) și încearcă o cumpărare cu un card de test Stripe.</string>
     <string name="pay_banner_step3">3. Adaugă în Stripe (Developers → Webhooks) adresa de webhook afișată mai jos și lipește secretul de semnare, ca să fie înregistrate comenzile plătite.</string>
     <string name="pay_banner_action">Adaugă cheia mea Stripe</string>
+    <string name="pay_connect_body">Conectează-ți contul Stripe ca cumpărătorii să poată plăti. Până atunci, ei văd o eroare.</string>
+    <string name="pay_connect_action">Conectează-te cu Stripe</string>
+    <string name="pay_connect_pending">Stripe mai are nevoie de câteva detalii înainte ca plățile să poată începe.</string>
+    <string name="pay_connect_connected">Stripe conectat: cumpărătorii plătesc în contul tău Stripe.</string>
+    <string name="pay_connect_test_mode">(mod de test)</string>
+    <string name="pay_connect_disconnect">Deconectează</string>
+    <string name="pay_connect_disconnect_title">Deconectezi Stripe?</string>
+    <string name="pay_connect_disconnect_message">Cumpărătorii nu vor putea plăti până nu te conectezi din nou. Contul tău Stripe în sine nu se schimbă.</string>
 </resources>

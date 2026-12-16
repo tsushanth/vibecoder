@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Bắt đầu với khóa thử nghiệm (bắt đầu bằng sk_test_) và thử mua bằng thẻ thử nghiệm của Stripe.</string>
     <string name="pay_banner_step3">3. Thêm địa chỉ webhook hiển thị bên dưới vào Stripe (Developers → Webhooks) và dán bí mật ký của nó, để các đơn hàng đã thanh toán được ghi lại.</string>
     <string name="pay_banner_action">Thêm khóa Stripe của tôi</string>
+    <string name="pay_connect_body">Kết nối tài khoản Stripe của bạn để người mua có thể thanh toán. Cho đến lúc đó, họ sẽ thấy lỗi.</string>
+    <string name="pay_connect_action">Kết nối với Stripe</string>
+    <string name="pay_connect_pending">Stripe vẫn cần thêm vài thông tin trước khi có thể bắt đầu nhận thanh toán.</string>
+    <string name="pay_connect_connected">Đã kết nối Stripe: người mua thanh toán vào tài khoản Stripe của bạn.</string>
+    <string name="pay_connect_test_mode">(chế độ thử nghiệm)</string>
+    <string name="pay_connect_disconnect">Ngắt kết nối</string>
+    <string name="pay_connect_disconnect_title">Ngắt kết nối Stripe?</string>
+    <string name="pay_connect_disconnect_message">Người mua không thể thanh toán cho đến khi bạn kết nối lại. Bản thân tài khoản Stripe của bạn không thay đổi.</string>
 </resources>

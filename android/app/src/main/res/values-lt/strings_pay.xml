@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Pradėkite nuo bandomojo rakto (prasideda sk_test_) ir išbandykite pirkimą Stripe bandomąja kortele.</string>
     <string name="pay_banner_step3">3. Pridėkite žemiau rodomą webhook adresą Stripe (Developers → Webhooks) ir įklijuokite jo pasirašymo paslaptį, kad apmokėti užsakymai būtų įrašomi.</string>
     <string name="pay_banner_action">Pridėti mano Stripe raktą</string>
+    <string name="pay_connect_body">Prijunkite savo Stripe paskyrą, kad pirkėjai galėtų mokėti. Iki tol jie mato klaidą.</string>
+    <string name="pay_connect_action">Prisijungti per Stripe</string>
+    <string name="pay_connect_pending">Stripe dar reikia kelių duomenų, kad mokėjimai galėtų prasidėti.</string>
+    <string name="pay_connect_connected">Stripe prijungtas: pirkėjai moka į jūsų Stripe paskyrą.</string>
+    <string name="pay_connect_test_mode">(bandomasis režimas)</string>
+    <string name="pay_connect_disconnect">Atjungti</string>
+    <string name="pay_connect_disconnect_title">Atjungti Stripe?</string>
+    <string name="pay_connect_disconnect_message">Pirkėjai negalės mokėti, kol vėl neprisijungsite. Pati jūsų Stripe paskyra nekeičiama.</string>
 </resources>

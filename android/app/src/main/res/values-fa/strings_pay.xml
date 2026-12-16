@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. با یک کلید آزمایشی (با sk_test_ شروع می‌شود) شروع کنید و با کارت آزمایشی Stripe یک خرید امتحان کنید.</string>
     <string name="pay_banner_step3">3. نشانی وب‌هوک زیر را در Stripe (Developers → Webhooks) اضافه کنید و رمز امضای آن را بچسبانید تا سفارش‌های پرداخت‌شده ثبت شوند.</string>
     <string name="pay_banner_action">افزودن کلید Stripe من</string>
+    <string name="pay_connect_body">حساب Stripe خود را وصل کنید تا خریداران بتوانند پرداخت کنند. تا آن زمان، خطا می‌بینند.</string>
+    <string name="pay_connect_action">اتصال به Stripe</string>
+    <string name="pay_connect_pending">Stripe هنوز پیش از شروع پرداخت‌ها به چند جزئیات دیگر نیاز دارد.</string>
+    <string name="pay_connect_connected">Stripe وصل شد: خریداران به حساب Stripe شما پرداخت می‌کنند.</string>
+    <string name="pay_connect_test_mode">(حالت آزمایشی)</string>
+    <string name="pay_connect_disconnect">قطع اتصال</string>
+    <string name="pay_connect_disconnect_title">اتصال Stripe قطع شود؟</string>
+    <string name="pay_connect_disconnect_message">تا دوباره وصل نشوید، خریداران نمی‌توانند پرداخت کنند. خود حساب Stripe شما تغییر نمی‌کند.</string>
 </resources>

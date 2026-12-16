@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Hasi proba-gako batekin (sk_test_ hasiera du) eta egin erosketa bat Stripe proba-txartel batekin.</string>
     <string name="pay_banner_step3">3. Gehitu Stripe-n (Developers → Webhooks) behean ageri den webhook helbidea eta itsatsi bere sinadura-sekretua, ordaindutako eskaerak erregistra daitezen.</string>
     <string name="pay_banner_action">Gehitu nire Stripe gakoa</string>
+    <string name="pay_connect_body">Konektatu zure Stripe kontua erosleek ordaindu ahal izateko. Ordura arte, errore bat ikusiko dute.</string>
+    <string name="pay_connect_action">Konektatu Stripe-rekin</string>
+    <string name="pay_connect_pending">Stripe-k xehetasun batzuk behar ditu oraindik ordainketak hasi aurretik.</string>
+    <string name="pay_connect_connected">Stripe konektatuta: erosleek zure Stripe kontura ordaintzen dute.</string>
+    <string name="pay_connect_test_mode">(proba modua)</string>
+    <string name="pay_connect_disconnect">Deskonektatu</string>
+    <string name="pay_connect_disconnect_title">Stripe deskonektatu?</string>
+    <string name="pay_connect_disconnect_message">Erosleek ezin izango dute ordaindu berriro konektatu arte. Zure Stripe kontua bera ez da aldatzen.</string>
 </resources>

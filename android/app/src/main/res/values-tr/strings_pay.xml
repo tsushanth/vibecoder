@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Bir test anahtarıyla başlayın (sk_test_ ile başlar) ve bir Stripe test kartıyla satın almayı deneyin.</string>
     <string name="pay_banner_step3">3. Aşağıda gösterilen webhook adresini Stripe\'a (Developers → Webhooks) ekleyin ve imzalama gizlisini yapıştırın; böylece ödenen siparişler kaydedilir.</string>
     <string name="pay_banner_action">Stripe anahtarımı ekle</string>
+    <string name="pay_connect_body">Alıcıların ödeme yapabilmesi için Stripe hesabını bağla. O zamana kadar bir hata görürler.</string>
+    <string name="pay_connect_action">Stripe ile bağlan</string>
+    <string name="pay_connect_pending">Ödemelerin başlayabilmesi için Stripe\'ın hâlâ birkaç bilgiye ihtiyacı var.</string>
+    <string name="pay_connect_connected">Stripe bağlandı: alıcılar Stripe hesabına ödeme yapar.</string>
+    <string name="pay_connect_test_mode">(test modu)</string>
+    <string name="pay_connect_disconnect">Bağlantıyı kes</string>
+    <string name="pay_connect_disconnect_title">Stripe bağlantısı kesilsin mi?</string>
+    <string name="pay_connect_disconnect_message">Yeniden bağlanana kadar alıcılar ödeme yapamaz. Stripe hesabının kendisi değişmez.</string>
 </resources>

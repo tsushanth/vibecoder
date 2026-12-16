@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Сынақ кілтінен бастаңыз (sk_test_ деп басталады) және Stripe сынақ картасымен сатып алып көріңіз.</string>
     <string name="pay_banner_step3">3. Төменде көрсетілген webhook мекенжайын Stripe-қа (Developers → Webhooks) қосып, оның қолтаңба құпиясын қойыңыз, сонда төленген тапсырыстар жазылады.</string>
     <string name="pay_banner_action">Stripe кілтімді қосу</string>
+    <string name="pay_connect_body">Сатып алушылар төлей алуы үшін Stripe аккаунтыңызды қосыңыз. Оған дейін олар қате көреді.</string>
+    <string name="pay_connect_action">Stripe арқылы қосылу</string>
+    <string name="pay_connect_pending">Төлемдер басталмас бұрын Stripe-қа тағы бірнеше мәлімет керек.</string>
+    <string name="pay_connect_connected">Stripe қосылды: сатып алушылар Stripe аккаунтыңызға төлейді.</string>
+    <string name="pay_connect_test_mode">(тест режимі)</string>
+    <string name="pay_connect_disconnect">Ажырату</string>
+    <string name="pay_connect_disconnect_title">Stripe ажыратылсын ба?</string>
+    <string name="pay_connect_disconnect_message">Қайта қосылмайынша сатып алушылар төлей алмайды. Stripe аккаунтыңыздың өзі өзгермейді.</string>
 </resources>

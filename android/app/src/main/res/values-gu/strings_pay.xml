@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. ટેસ્ટ કી (sk_test_ થી શરૂ થાય છે) થી શરૂ કરો અને Stripe ટેસ્ટ કાર્ડ વડે ખરીદી અજમાવો.</string>
     <string name="pay_banner_step3">3. નીચે બતાવેલું વેબહુક સરનામું Stripe (Developers → Webhooks) માં ઉમેરો અને તેનું સાઇનિંગ સિક્રેટ પેસ્ટ કરો, જેથી ચૂકવેલા ઑર્ડર નોંધાય.</string>
     <string name="pay_banner_action">મારી Stripe કી ઉમેરો</string>
+    <string name="pay_connect_body">ખરીદદારો ચુકવણી કરી શકે તે માટે તમારું Stripe એકાઉન્ટ કનેક્ટ કરો. ત્યાં સુધી તેમને ભૂલ દેખાશે.</string>
+    <string name="pay_connect_action">Stripe સાથે કનેક્ટ કરો</string>
+    <string name="pay_connect_pending">ચુકવણીઓ શરૂ થાય તે પહેલાં Stripe ને હજી થોડી વિગતોની જરૂર છે.</string>
+    <string name="pay_connect_connected">Stripe કનેક્ટ થયું: ખરીદદારો તમારા Stripe એકાઉન્ટમાં ચુકવણી કરે છે.</string>
+    <string name="pay_connect_test_mode">(ટેસ્ટ મોડ)</string>
+    <string name="pay_connect_disconnect">ડિસ્કનેક્ટ કરો</string>
+    <string name="pay_connect_disconnect_title">Stripe ડિસ્કનેક્ટ કરીએ?</string>
+    <string name="pay_connect_disconnect_message">તમે ફરી કનેક્ટ ન કરો ત્યાં સુધી ખરીદદારો ચુકવણી કરી શકશે નહીં. તમારું Stripe એકાઉન્ટ પોતે બદલાતું નથી.</string>
 </resources>

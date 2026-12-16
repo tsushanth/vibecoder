@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Սկսեք թեստային բանալիով (սկսվում է sk_test_-ով) և փորձեք գնում Stripe-ի թեստային քարտով։</string>
     <string name="pay_banner_step3">3. Ավելացրեք ստորև ցուցադրված webhook-ի հասցեն Stripe-ում (Developers → Webhooks) և տեղադրեք դրա ստորագրման գաղտնիքը, որպեսզի վճարված պատվերները գրանցվեն։</string>
     <string name="pay_banner_action">Ավելացնել իմ Stripe բանալին</string>
+    <string name="pay_connect_body">Միացրեք ձեր Stripe հաշիվը, որպեսզի գնորդները կարողանան վճարել։ Մինչ այդ նրանք սխալ են տեսնում։</string>
+    <string name="pay_connect_action">Միանալ Stripe-ին</string>
+    <string name="pay_connect_pending">Stripe-ին դեռ մի քանի տվյալ է պետք, մինչև վճարումները կսկսվեն։</string>
+    <string name="pay_connect_connected">Stripe-ը միացված է․ գնորդները վճարում են ձեր Stripe հաշվին։</string>
+    <string name="pay_connect_test_mode">(փորձնական ռեժիմ)</string>
+    <string name="pay_connect_disconnect">Անջատել</string>
+    <string name="pay_connect_disconnect_title">Անջատե՞լ Stripe-ը</string>
+    <string name="pay_connect_disconnect_message">Գնորդները չեն կարող վճարել, մինչև նորից չմիանաք։ Ձեր Stripe հաշիվն ինքնին չի փոխվում։</string>
 </resources>

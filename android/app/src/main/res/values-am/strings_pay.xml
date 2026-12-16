@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. በሙከራ ቁልፍ (በsk_test_ ይጀምራል) ይጀምሩና በStripe የሙከራ ካርድ ግዢ ይሞክሩ።</string>
     <string name="pay_banner_step3">3. ከታች የሚታየውን የwebhook አድራሻ በStripe (Developers → Webhooks) ያክሉና የመፈረሚያ ሚስጥሩን ይለጥፉ፣ የተከፈሉ ትዕዛዞች እንዲመዘገቡ።</string>
     <string name="pay_banner_action">የStripe ቁልፌን አክል</string>
+    <string name="pay_connect_body">ገዢዎች እንዲከፍሉ የStripe መለያዎን ያገናኙ። እስከዚያ ድረስ ስህተት ያያሉ።</string>
+    <string name="pay_connect_action">ከStripe ጋር ያገናኙ</string>
+    <string name="pay_connect_pending">ክፍያዎች ከመጀመራቸው በፊት Stripe ጥቂት ተጨማሪ ዝርዝሮች ያስፈልጉታል።</string>
+    <string name="pay_connect_connected">Stripe ተገናኝቷል፦ ገዢዎች ወደ Stripe መለያዎ ይከፍላሉ።</string>
+    <string name="pay_connect_test_mode">(የሙከራ ሁነታ)</string>
+    <string name="pay_connect_disconnect">ያላቅቁ</string>
+    <string name="pay_connect_disconnect_title">Stripeን ያላቅቁ?</string>
+    <string name="pay_connect_disconnect_message">እንደገና እስኪያገናኙ ድረስ ገዢዎች መክፈል አይችሉም። የStripe መለያዎ ራሱ አይቀየርም።</string>
 </resources>

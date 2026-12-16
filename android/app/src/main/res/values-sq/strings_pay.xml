@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Fillo me një çelës testimi (fillon me sk_test_) dhe provo një blerje me një kartë testimi të Stripe.</string>
     <string name="pay_banner_step3">3. Shto adresën e webhook që shfaqet më poshtë në Stripe (Developers → Webhooks) dhe ngjit sekretin e saj të nënshkrimit, që porositë e paguara të regjistrohen.</string>
     <string name="pay_banner_action">Shto çelësin tim të Stripe</string>
+    <string name="pay_connect_body">Lidhni llogarinë tuaj Stripe që blerësit të mund të paguajnë. Deri atëherë ata shohin një gabim.</string>
+    <string name="pay_connect_action">Lidhu me Stripe</string>
+    <string name="pay_connect_pending">Stripe ka ende nevojë për disa të dhëna para se pagesat të nisin.</string>
+    <string name="pay_connect_connected">Stripe u lidh: blerësit paguajnë në llogarinë tuaj Stripe.</string>
+    <string name="pay_connect_test_mode">(modaliteti i testimit)</string>
+    <string name="pay_connect_disconnect">Shkëput</string>
+    <string name="pay_connect_disconnect_title">Të shkëputet Stripe?</string>
+    <string name="pay_connect_disconnect_message">Blerësit nuk mund të paguajnë derisa të lidheni përsëri. Vetë llogaria juaj Stripe nuk ndryshon.</string>
 </resources>

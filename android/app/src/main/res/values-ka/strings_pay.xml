@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. დაიწყეთ სატესტო გასაღებით (იწყება sk_test_-ით) და სცადეთ ყიდვა Stripe-ის სატესტო ბარათით.</string>
     <string name="pay_banner_step3">3. დაამატეთ ქვემოთ ნაჩვენები webhook-ის მისამართი Stripe-ში (Developers → Webhooks) და ჩასვით მისი ხელმოწერის საიდუმლო, რომ გადახდილი შეკვეთები დარეგისტრირდეს.</string>
     <string name="pay_banner_action">ჩემი Stripe გასაღების დამატება</string>
+    <string name="pay_connect_body">დააკავშირეთ თქვენი Stripe ანგარიში, რომ მყიდველებმა გადახდა შეძლონ. მანამდე ისინი შეცდომას ხედავენ.</string>
+    <string name="pay_connect_action">Stripe-თან დაკავშირება</string>
+    <string name="pay_connect_pending">გადახდების დაწყებამდე Stripe-ს ჯერ კიდევ რამდენიმე მონაცემი სჭირდება.</string>
+    <string name="pay_connect_connected">Stripe დაკავშირებულია: მყიდველები იხდიან თქვენს Stripe ანგარიშზე.</string>
+    <string name="pay_connect_test_mode">(სატესტო რეჟიმი)</string>
+    <string name="pay_connect_disconnect">გათიშვა</string>
+    <string name="pay_connect_disconnect_title">გაითიშოს Stripe?</string>
+    <string name="pay_connect_disconnect_message">მყიდველები ვერ გადაიხდიან, სანამ ხელახლა არ დააკავშირებთ. თავად თქვენი Stripe ანგარიში არ იცვლება.</string>
 </resources>
