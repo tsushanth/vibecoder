@@ -257,3 +257,49 @@ test('a prompt that is English on the first try and translated on the retry is u
     const out = await make(api).localize(ITEMS, 'zh');
     assert.deepEqual(out, ITEMS.map((s) => ({ label: `T:${s.label}`, prompt: `T:${s.prompt}` })));
 });
+
+// pt-BR: the built-in chips have a hand-written Brazilian Portuguese translation, so pt never depends on a model call.
+test('pt: every built-in chip has a current hand-written translation (an English edit orphans it and fails here)', async () => {
+    const { BUILT_IN_SUGGESTIONS } = await import('../../lib/builtInSuggestions.js');
+    const { suggestionHash, loadStaticTranslations } = await import('../../lib/suggestionI18n.js');
+    const pt = loadStaticTranslations().pt;
+    assert.ok(Array.isArray(pt), 'lib/suggestionTranslations/pt.json loads');
+    const bySrc = new Map(pt.map((r) => [r.src, r]));
+    for (const s of BUILT_IN_SUGGESTIONS) {
+        const r = bySrc.get(suggestionHash(s));
+        assert.ok(r, `no current pt translation for "${s.label}"`);
+        assert.notEqual(r.prompt, s.prompt, `pt prompt for "${s.label}" is still English`);
+        assert.ok(!/^\s*Build\b/.test(r.prompt), `pt prompt for "${s.label}" starts in English`);
+        assert.ok(r.label.length <= 28, `pt label "${r.label}" is too long for a chip`);
+    }
+    assert.equal(pt.length, BUILT_IN_SUGGESTIONS.length, 'no orphaned pt entries');
+});
+
+test('pt: built-in chips are answered from the file with no model call, even with no key or a failing model', async () => {
+    const { BUILT_IN_SUGGESTIONS } = await import('../../lib/builtInSuggestions.js');
+    const items = BUILT_IN_SUGGESTIONS.slice(0, 10);
+    for (const lang of ['pt', 'pt-BR', 'pt_BR']) {
+        const api = fakeApi({ throwErr: new Error('network down') });
+        const t = createSuggestionTranslator({ getApiKey: () => '', fetchImpl: api.fetchImpl, recordLlm: () => {}, log: () => {} });
+        const out = await t.localize(items, lang);
+        assert.equal(api.calls.length, 0, lang);
+        out.forEach((o, i) => {
+            assert.notEqual(o.prompt, items[i].prompt, `${lang}: "${items[i].label}" came back English`);
+            assert.equal(t.englishPromptFor(o.prompt), items[i].prompt); // "mark suggestion used" still matches
+        });
+    }
+    // Brand names are kept as they are (owner, 2026-12-16).
+    const t = createSuggestionTranslator({ getApiKey: () => '', recordLlm: () => {}, log: () => {} });
+    const [movie] = await t.localize(BUILT_IN_SUGGESTIONS.filter((s) => s.label === 'Movie Browser'), 'pt');
+    assert.match(movie.prompt, /Netflix/);
+});
+
+test('pt: an item not in the file (e.g. a DB suggestion) still goes through the model; other languages are unchanged', async () => {
+    const api = fakeApi();
+    const t = make(api);
+    const out = await t.localize(ITEMS, 'pt');
+    assert.equal(out[0].prompt, `T:${ITEMS[0].prompt}`);
+    assert.equal(api.calls.length, 1);
+    const de = await t.localize(ITEMS, 'de');
+    assert.equal(de[1].label, `T:${ITEMS[1].label}`);
+});
