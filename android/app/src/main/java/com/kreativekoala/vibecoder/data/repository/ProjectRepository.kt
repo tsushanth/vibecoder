@@ -95,12 +95,12 @@ class ProjectRepository @Inject constructor(
     }
 
     suspend fun getSuggestions(): List<Suggestion> {
-        val response = api.getSuggestions(lang = AppLanguage.current())
+        val response = api.getSuggestions(lang = AppLanguage.chips())
         return response.suggestions
     }
 
     suspend fun suggestNewIdeas(): List<Suggestion> {
-        val response = api.suggestNewIdeas(SuggestIdeasRequest(AppLanguage.current()))
+        val response = api.suggestNewIdeas(SuggestIdeasRequest(AppLanguage.chips()))
         return response.suggestions
     }
 
