@@ -26,8 +26,14 @@ function fakeApi({ status = 200, text, throwErr } = {}) {
 }
 const make = (api, extra = {}) => createSuggestionTranslator({ getApiKey: () => 'k', fetchImpl: api.fetchImpl, recordLlm: () => {}, log: () => {}, ...extra });
 
-test('whitelist: the 26 app languages, aliases for Android codes, everything else is English', () => {
-    assert.equal(SUPPORTED_LANGS.length, 28);
+test('whitelist: every app language, aliases for Android codes, everything else is English', () => {
+    assert.equal(SUPPORTED_LANGS.length, 73);
+    assert.equal(normalizeLang('iw'), 'he'); // Android's legacy Hebrew code
+    assert.equal(normalizeLang('iw-IL'), 'he');
+    assert.equal(normalizeLang('no'), 'nb');
+    assert.equal(normalizeLang('nb-NO'), 'nb');
+    assert.equal(normalizeLang('sr-RS'), 'sr');
+    for (const t of SUPPORTED_LANGS) assert.notEqual(languageName(t), 'English', t);
     for (const t of SUPPORTED_LANGS) assert.equal(normalizeLang(t), t);
     assert.equal(normalizeLang('in'), 'id');
     assert.equal(normalizeLang('pt-BR'), 'pt');
@@ -259,7 +265,7 @@ test('a prompt that is English on the first try and translated on the retry is u
 });
 
 // Every app language has a hand-written translation of the built-in chips, so no language depends on a model call for them.
-const FILE_LANGS = SUPPORTED_LANGS; // all 28 non-English tags the app sends
+const FILE_LANGS = SUPPORTED_LANGS; // every non-English tag the app sends (one per values-* folder)
 
 test('every app language has a translations file with a current entry for every built-in chip (an English edit fails here)', async () => {
     const { BUILT_IN_SUGGESTIONS } = await import('../../lib/builtInSuggestions.js');
@@ -288,7 +294,7 @@ test('every app language has a translations file with a current entry for every 
 
 test('every app language: built-in chips are answered from the file with no model call, even with no key or a failing model', async () => {
     const { BUILT_IN_SUGGESTIONS } = await import('../../lib/builtInSuggestions.js');
-    const tags = [...FILE_LANGS, 'pt-BR', 'pt_BR', 'in', 'fil', 'zh-CN', 'zh-Hant', 'ja-JP', 'sv-SE', 'cs-CZ', 'nl-NL', 'it-IT', 'hi-IN'];
+    const tags = [...FILE_LANGS, 'pt-BR', 'pt_BR', 'in', 'fil', 'iw', 'no', 'nb-NO', 'sr-RS', 'zh-CN', 'zh-Hant', 'ja-JP', 'sv-SE', 'cs-CZ', 'nl-NL', 'it-IT', 'hi-IN', 'da-DK', 'sw-KE'];
     for (const tag of tags) {
         const api = fakeApi({ throwErr: new Error('network down') });
         const t = createSuggestionTranslator({ getApiKey: () => '', fetchImpl: api.fetchImpl, recordLlm: () => {}, log: () => {} });
