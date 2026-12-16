@@ -5,6 +5,7 @@
  *   node scripts/next-step-notify.mjs                       DRY RUN (the default): prints who would get what and why others are skipped. No sends, no writes.
  *   node scripts/next-step-notify.mjs --simulate-days 7     the same, repeated for 7 days against an in-memory log: the first week at the current caps
  *   node scripts/next-step-notify.mjs --send                REAL SEND, only when all gates below are open
+ *   node scripts/next-step-notify.mjs --auto                what the API's hourly sweep runs: a real send when every gate is open, else one line of counts
  *   node scripts/next-step-notify.mjs --wording             prints the fingerprint of the wording (for NEXT_STEPS_WORDING_OK) and exits
  *   node scripts/next-step-notify.mjs --visitors-wording    prints the fingerprint of the weekly visitor summary wording (for WEEKLY_VISITORS_WORDING_OK)
  *
@@ -14,14 +15,14 @@
  * gates closed the next-step send behaves exactly as before. Android push for the summary only from WEEKLY_VISITORS_PUSH_MIN_VERSION.
  *
  * Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (a read-only key is enough for the dry run). Options: --limit N (per run), --daily-cap N,
- * --push-min-version X.Y.Z (Android app version that handles the notice; unset = no Android push), --any-hour (ignore the usual-building-hours
+ * --push-min-version X.Y.Z (Android app version that handles the notice; default 2.7.17, "none" = no Android push), --assume-email (dry run as if email were on), --any-hour (ignore the usual-building-hours
  * check), --suppression-hashes FILE (20-hex prefixes of sha256(lower(trim(email))), comma or line separated), --json.
  *
  * Gates for --send (any closed gate stops the run before a single send, exit 3, and says which):
- *   1. the --send flag; 2. NEXT_STEPS_NOTIFY_ENABLED=true; 3. none of STOP, STOPPED, PAUSE, OFF in the state folder
+ *   1. the --send (or --auto) flag; 2. NEXT_STEPS_NOTIFY_ENABLED=true or an ISO start time that has passed; 3. none of STOP, STOPPED, PAUSE, OFF in the state folder
  *   (NEXT_STEPS_NOTIFY_DIR, default ~/.vibebuild-nextsteps-notify; checked again before every send); 4. NEXT_STEPS_TOKEN_SECRET set;
- *   5. NEXT_STEPS_WORDING_OK equal to the wording fingerprint (the owner approved exactly this text); 6. NEXT_STEPS_POSTAL_ADDRESS set;
- *   7. a suppression list was loaded (SUPPRESSION_SUPABASE_URL + SUPPRESSION_SUPABASE_SERVICE_KEY, or --suppression-hashes); 8. migration
+ *   5. the wording fingerprint equals APPROVED_WORDING_HASH (or NEXT_STEPS_WORDING_OK when set); 6. (removed: the footer address has a default);
+ *   7. while email is on (RESEND_API_KEY), a suppression list was loaded (SUPPRESSION_SUPABASE_URL + SUPPRESSION_SUPABASE_SERVICE_KEY, or --suppression-hashes); 8. migration
  *   20261208000000 applied; 9. today's total (all runs) under the daily cap. Email needs RESEND_API_KEY; Android push needs
  *   FCM_SERVICE_ACCOUNT_JSON; iPhone push needs APNS_PRIVATE_KEY. No model call is made anywhere.
  *
@@ -32,11 +33,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
-import { DEFAULT_POLICY, SKIP } from './lib/nextStepNotify/policy.mjs';
+import { DEFAULT_POLICY, SKIP, DEFAULT_PUSH_MIN_VERSION, sendWindow } from './lib/nextStepNotify/policy.mjs';
 import { planRun, simulate } from './lib/nextStepNotify/plan.mjs';
 import { supabaseStore } from './lib/nextStepNotify/store.mjs';
 import { deliverOne, resendSender } from './lib/nextStepNotify/deliver.mjs';
-import { wordingHash } from './lib/nextStepNotify/wording.mjs';
+import { wordingHash, APPROVED_WORDING_HASH } from './lib/nextStepNotify/wording.mjs';
 import { VISITORS_POLICY, VISITORS_SKIP, KIND as VISITORS_KIND, planVisitors, deliverVisitors, visitorsGates, visitorsWordingHash } from './lib/nextStepNotify/weeklyVisitors.mjs';
 import { loadSuppressions } from './lib/unsubscribe.mjs';
 import { tokensConfigured } from '../lib/nextStepToken.js';
@@ -47,10 +48,12 @@ const SALT = 'nsnotify1';
 const hid = (id) => createHash('sha256').update(`${SALT}|${id}`).digest('hex').slice(0, 8);
 
 export function parseArgs(argv) {
-    const a = { send: false, json: false, anyHour: false, wording: false, visitorsWording: false, simulateDays: 0 };
+    const a = { send: false, auto: false, json: false, anyHour: false, wording: false, visitorsWording: false, simulateDays: 0, assumeEmail: false };
     for (let i = 0; i < argv.length; i++) {
         const k = argv[i]; const v = () => argv[++i];
         if (k === '--send') a.send = true;
+        else if (k === '--auto') a.auto = true;
+        else if (k === '--assume-email') a.assumeEmail = true;
         else if (k === '--json') a.json = true;
         else if (k === '--any-hour') a.anyHour = true;
         else if (k === '--wording') a.wording = true;
@@ -69,15 +72,15 @@ export const stateDir = (env = process.env) => env.NEXT_STEPS_NOTIFY_DIR || path
 export const stopFile = (env = process.env) => STOP_FILES.map((f) => path.join(stateDir(env), f)).find((f) => fs.existsSync(f)) || null;
 
 /** The list of closed gates for a real send, as plain sentences. Empty when every gate is open. */
-export function closedGates({ args, env, wording = wordingHash(), schema, suppressionLoaded, sentToday, dailyCap }) {
+export function closedGates({ args, env, wording = wordingHash(), schema, suppressionLoaded, sentToday, dailyCap, emailEnabled = true, now = Date.now() }) {
     const g = [];
-    if (!args.send) g.push('the --send flag is not given');
-    if (env.NEXT_STEPS_NOTIFY_ENABLED !== 'true') g.push('NEXT_STEPS_NOTIFY_ENABLED is not "true"');
+    if (!args.send && !args.auto) g.push('the --send flag is not given');
+    const win = sendWindow(env.NEXT_STEPS_NOTIFY_ENABLED, now);
+    if (!win.allowed) g.push(win.startsAt ? `NEXT_STEPS_NOTIFY_ENABLED starts sending at ${new Date(win.startsAt).toISOString()}` : 'NEXT_STEPS_NOTIFY_ENABLED is not "true" or a start time');
     const stop = stopFile(env); if (stop) g.push(`a stop file exists (${path.basename(stop)})`);
     if (!tokensConfigured(env)) g.push('NEXT_STEPS_TOKEN_SECRET is missing or too short');
-    if (env.NEXT_STEPS_WORDING_OK !== wording) g.push('NEXT_STEPS_WORDING_OK does not match the wording fingerprint (the owner has not approved this text)');
-    if (!String(env.NEXT_STEPS_POSTAL_ADDRESS || '').trim()) g.push('NEXT_STEPS_POSTAL_ADDRESS is not set');
-    if (!suppressionLoaded) g.push('no suppression list was loaded');
+    if ((env.NEXT_STEPS_WORDING_OK || APPROVED_WORDING_HASH) !== wording) g.push('the wording fingerprint does not match the approved one (APPROVED_WORDING_HASH / NEXT_STEPS_WORDING_OK): the owner has not approved this text');
+    if (emailEnabled && !suppressionLoaded) g.push('no suppression list was loaded (needed while email is on)');
     if (schema && !(schema.userColumn && schema.projectColumn && schema.logTable)) g.push('the migration 20261208000000 is not applied');
     if (sentToday >= dailyCap) g.push(`the daily cap (${dailyCap}) is already used today`);
     return g;
@@ -103,13 +106,12 @@ async function loadSuppressionCheck(args, env) {
 const tally = (o, names = SKIP) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, n]) => `  ${String(n).padStart(5)}  ${names[k] || k}`).join('\n') || '  (none)';
 
 /** Gates every message type shares (stop files, token secret, postal address, suppression list, the send flag). */
-export function sharedGates({ args, env, suppressionLoaded }) {
+export function sharedGates({ args, env, suppressionLoaded, emailEnabled = true }) {
     const g = [];
-    if (!args.send) g.push('the --send flag is not given');
+    if (!args.send && !args.auto) g.push('the --send flag is not given');
     const stop = stopFile(env); if (stop) g.push(`a stop file exists (${path.basename(stop)})`);
     if (!tokensConfigured(env)) g.push('NEXT_STEPS_TOKEN_SECRET is missing or too short');
-    if (!String(env.NEXT_STEPS_POSTAL_ADDRESS || '').trim()) g.push('NEXT_STEPS_POSTAL_ADDRESS is not set');
-    if (!suppressionLoaded) g.push('no suppression list was loaded');
+    if (emailEnabled && !suppressionLoaded) g.push('no suppression list was loaded (needed while email is on)');
     return g;
 }
 
@@ -130,31 +132,38 @@ export async function main(argv = process.argv.slice(2), env = process.env, out 
     if (!deps.store && (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY)) { out('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required.'); return 2; }
 
     const policy = { ...DEFAULT_POLICY, ...(args.limit > 0 && { perRunLimit: args.limit }), ...(args.dailyCap > 0 && { dailyCap: args.dailyCap }) };
-    const sending = args.send;
+    let sending = args.send;
     const client = deps.store ? null : createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
-    const store = deps.store || supabaseStore(client, { readOnly: !sending });
+    const store = deps.store || supabaseStore(client, { readOnly: !(sending || args.auto) });
     const now = Date.now();
-    const pushMinVersion = args.pushMinVersion || env.NEXT_STEPS_PUSH_MIN_VERSION || undefined;
+    const rawMin = args.pushMinVersion || env.NEXT_STEPS_PUSH_MIN_VERSION || DEFAULT_PUSH_MIN_VERSION;
+    const pushMinVersion = /^none$/i.test(rawMin) ? undefined : rawMin; // "none" = no Android push
+    const emailEnabled = args.assumeEmail || Boolean(deps.senders ? deps.senders.email : env.RESEND_API_KEY);
     const sup = await loadSuppressionCheck(args, env);
     const schema = await store.schema();
     const midnight = new Date(now); midnight.setUTCHours(0, 0, 0, 0);
     const sentToday = schema.logTable ? await store.countSince(midnight.toISOString(), 'next_step') : 0;
     const visitorsToday = schema.logTable && schema.kindColumn ? await store.countSince(midnight.toISOString(), VISITORS_KIND) : 0;
-    const visitorsClosed = sending ? [...sharedGates({ args, env, suppressionLoaded: sup.loaded }), ...visitorsGates({ env, schema, sentToday: visitorsToday })] : ['dry run'];
+    const visitorsClosed = (args.send || args.auto) ? [...sharedGates({ args, env, suppressionLoaded: sup.loaded, emailEnabled }), ...visitorsGates({ env, schema, sentToday: visitorsToday })] : ['dry run'];
 
-    let nextStepsOpen = !sending;
-    if (sending) {
-        const gates = closedGates({ args, env, wording, schema, suppressionLoaded: sup.loaded, sentToday, dailyCap: policy.dailyCap });
-        nextStepsOpen = gates.length === 0;
+    let closed = [];
+    let nextStepsOpen = true; // a dry run plans the next-step notices to report them
+    if (args.send) {
+        closed = closedGates({ args, env, wording, schema, suppressionLoaded: sup.loaded, sentToday, dailyCap: policy.dailyCap, emailEnabled, now });
+        nextStepsOpen = closed.length === 0;
         if (!nextStepsOpen && visitorsClosed.length) {
-            out(`NOT SENDING. Closed gates:\n${gates.map((x) => `  - ${x}`).join('\n')}\nWeekly visitor summary, closed gates:\n${visitorsClosed.map((x) => `  - ${x}`).join('\n')}`);
+            out(`NOT SENDING. Closed gates:\n${closed.map((x) => `  - ${x}`).join('\n')}\nWeekly visitor summary, closed gates:\n${visitorsClosed.map((x) => `  - ${x}`).join('\n')}`);
             return 3;
         }
-        if (!nextStepsOpen) out(`Next-step notices NOT sent. Closed gates:\n${gates.map((x) => `  - ${x}`).join('\n')}`);
+        if (!nextStepsOpen) out(`Next-step notices NOT sent. Closed gates:\n${closed.map((x) => `  - ${x}`).join('\n')}`);
         if (visitorsClosed.length) out(`Weekly visitor summary NOT sent. Closed gates:\n${visitorsClosed.map((x) => `  - ${x}`).join('\n')}`);
+    } else if (args.auto) {
+        // the API's hourly run: a real send when either message type has every gate open, else a dry run that logs counts
+        closed = closedGates({ args, env, wording, schema, suppressionLoaded: sup.loaded, sentToday, dailyCap: policy.dailyCap, emailEnabled, now });
+        if (!closed.length || !visitorsClosed.length) { sending = true; nextStepsOpen = closed.length === 0; }
     }
 
-    const common = { store, now, policy, isSuppressed: sup.isSuppressed, pushMinVersion, respectWindow: !args.anyHour };
+    const common = { store, now, policy, isSuppressed: sup.isSuppressed, pushMinVersion, respectWindow: !args.anyHour, emailEnabled };
     const res = nextStepsOpen ? await planRun({ ...common, alreadyToday: sentToday }) : { decisions: [], users: {}, projects: {}, channels: { push_android: 0, push_ios: 0, email: 0 } };
     const sends = res.decisions.filter((d) => d.decision === 'send');
     const visitorsPushMin = env.WEEKLY_VISITORS_PUSH_MIN_VERSION || undefined;
@@ -164,7 +173,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, out 
     const visitors = sending ? null : await planV();
     const report = {
         mode: sending ? 'SEND' : 'DRY RUN (nothing is sent or written)',
-        wordingFingerprint: wording, schema, suppressionEntries: sup.size, pushMinVersion: pushMinVersion || null, sentToday, policy,
+        wordingFingerprint: wording, wordingApproved: (env.NEXT_STEPS_WORDING_OK || APPROVED_WORDING_HASH) === wording, emailEnabled, closedGates: closed, schema, suppressionEntries: sup.size, pushMinVersion: pushMinVersion || null, sentToday, policy,
         people: res.decisions.length, wouldSend: sends.length, channels: res.channels, skippedByPerson: res.users, skippedByProject: res.projects,
         lines: sends.map((d) => ({ person: hid(d.userId), project: hid(d.projectId), channel: d.pushKind, ideas: d.ideas.map((i) => i.id), ignoredStreak: d.ignoredStreak })),
         ...(visitors && { weeklyVisitors: summarizeVisitors(visitors) }),
@@ -172,6 +181,10 @@ export async function main(argv = process.argv.slice(2), env = process.env, out 
     if (args.simulateDays) report.simulation = await simulate({ ...common, days: args.simulateDays });
 
     if (!sending) {
+        if (args.auto) { // the API's hourly run: counts only, one line, never a person or project hash
+            out(`[next-step-notify] dry run (${closed.join('; ') || 'no gate closed'}): people ${report.people}, would notify ${sends.length} (push android ${res.channels.push_android}, email ${res.channels.email}); skipped ${JSON.stringify(res.users)}`);
+            return 0;
+        }
         if (args.json) out(JSON.stringify(report, null, 1));
         else {
             out(`${report.mode}\nwording fingerprint ${wording}; migration: ${schema.userColumn && schema.projectColumn && schema.logTable ? 'applied' : 'NOT applied'}; suppression entries: ${sup.size}; android push from version: ${pushMinVersion || 'none (no Android push)'}`);

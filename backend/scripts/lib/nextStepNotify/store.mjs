@@ -40,7 +40,7 @@ export function supabaseStore(client, { readOnly = true } = {}) {
         },
 
         async projects({ sinceIso }) {
-            const cols = (withSwitch) => `id, creator_id, created_at, updated_at${withSwitch ? ', suggestions_enabled' : ''}`;
+            const cols = (withSwitch) => `id, creator_id, title, created_at, updated_at${withSwitch ? ', suggestions_enabled' : ''}`;
             const run = (withSwitch) => paged(() => client.from('projects').select(cols(withSwitch)).eq('status', 'ready').gte('updated_at', sinceIso).not('bundle', 'is', null).order('updated_at', { ascending: false }));
             let r = await run(true);
             if (r.error && MISSING_COLUMN(r.error)) r = await run(false); // before the migration every project counts as on
@@ -67,6 +67,20 @@ export function supabaseStore(client, { readOnly = true } = {}) {
             for (const batch of chunks(ids)) {
                 const rows = must(await paged(() => client.from('app_events').select('user_id, props, created_at').eq('event', 'push_token_registered').in('user_id', batch).gte('created_at', since).order('created_at', { ascending: false })), 'push events');
                 for (const r of rows) if (!out.has(r.user_id)) out.set(r.user_id, { enabled: r.props?.notifications_enabled, version: r.props?.app_version });
+            }
+            return out;
+        },
+
+        /** user -> { lang, tz }: the newest UI language (props.lang) and time zone (props.tz, IANA) any event reported in the last 90 days. */
+        async prefs(ids) {
+            const since = new Date(Date.now() - 90 * 86_400_000).toISOString();
+            const out = new Map();
+            for (const batch of chunks(ids)) {
+                for (const key of ['lang', 'tz']) {
+                    const { data, error } = await paged(() => client.from('app_events').select('user_id, props, created_at').in('user_id', batch).not(`props->>${key}`, 'is', null).gte('created_at', since).order('created_at', { ascending: false }));
+                    if (error) continue; // language and zone are optional: English and the usual-hours window
+                    for (const r of data) { const e = out.get(r.user_id) || {}; if (e[key] === undefined && typeof r.props?.[key] === 'string') { e[key] = r.props[key]; out.set(r.user_id, e); } }
+                }
             }
             return out;
         },

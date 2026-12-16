@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { planVisitors, deliverVisitors, buildVisitorsEmail, visitorsWordingHash, visitorsGates, tallyVisits, changeLine, visitorsDedupeKey, VISITORS_WORDING, KIND } from '../../scripts/lib/nextStepNotify/weeklyVisitors.mjs';
-import { wordingHash } from '../../scripts/lib/nextStepNotify/wording.mjs';
+import { wordingHash, APPROVED_WORDING_HASH } from '../../scripts/lib/nextStepNotify/wording.mjs';
 import { planRun } from '../../scripts/lib/nextStepNotify/plan.mjs';
 import { main } from '../../scripts/next-step-notify.mjs';
 import { makeStore, project, emailUser, NOW, iso, H, D, pid } from '../helpers/notifyStore.mjs';
@@ -14,7 +14,7 @@ const row = (user, ago, extra = {}) => ({ id: `r${Math.random()}`, user_id: user
 const SECRET = { NEXT_STEPS_TOKEN_SECRET: 'x'.repeat(40), NEXT_STEPS_POSTAL_ADDRESS: '1 Main St' };
 
 test('the existing next-step wording fingerprint is unchanged by the new message type', () => {
-    assert.equal(wordingHash(), '7398e8e6b96abd61');
+    assert.equal(wordingHash(), APPROVED_WORDING_HASH); // the next-step text approved 2026-12-16
     assert.notEqual(visitorsWordingHash(), wordingHash());
     assert.match(visitorsWordingHash(), /^[0-9a-f]{16}$/);
 });
@@ -123,9 +123,9 @@ const jobStore = (o) => Object.assign(makeStore({ projects: [project(1, 'u1')], 
 
 test('job dry run shows the summary; --visitors-wording prints its fingerprint', async () => {
     const lines = []; const out = (l) => lines.push(l);
-    assert.equal(await main(['--any-hour'], {}, out, { store: jobStore({ active: ['u1'] }) }), 0); // active: no next-step notice for u1
+    assert.equal(await main(['--any-hour'], { RESEND_API_KEY: 'test' }, out, { store: jobStore({ active: ['u1'] }) }), 0); // active: no next-step notice for u1
     assert.ok(lines.some((l) => /weekly visitor summary .*would be sent now 1/.test(l)));
-    const both = []; await main(['--any-hour'], {}, (l) => both.push(l), { store: jobStore() }); // next-step notice planned -> summary waits
+    const both = []; await main(['--any-hour'], { RESEND_API_KEY: 'test' }, (l) => both.push(l), { store: jobStore() }); // next-step notice planned -> summary waits
     assert.ok(both.some((l) => /would be notified now: 1/.test(l)) && both.some((l) => /weekly visitor summary .*would be sent now 0/.test(l)));
     const fp = []; await main(['--visitors-wording'], {}, (l) => fp.push(l), { store: jobStore() });
     assert.deepEqual(fp, [visitorsWordingHash()]);
@@ -148,7 +148,7 @@ test('job send: with only the summary gates closed the next-step send is unchang
     // next-step open, summary closed: the next-step notice goes out, no summary
     const s1 = jobStore();
     assert.equal(await main(argv2, { ...common, ...nsOpen }, () => {}, deps(s1)), 0);
-    assert.deepEqual(sent, ['Ideas for what to add to your app']);
+    assert.deepEqual(sent, ['Ideas for your app']);
     assert.ok(s1.inserts.every((r) => r.kind === undefined));
     // summary open, next-step closed: only the summary
     sent.length = 0;
@@ -159,6 +159,6 @@ test('job send: with only the summary gates closed the next-step send is unchang
     sent.length = 0;
     const s3 = jobStore();
     assert.equal(await main(argv2, { ...common, ...nsOpen, ...wvOpen }, () => {}, deps(s3)), 0);
-    assert.deepEqual(sent, ['Ideas for what to add to your app']);
+    assert.deepEqual(sent, ['Ideas for your app']);
     fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(hashes, { force: true });
 });

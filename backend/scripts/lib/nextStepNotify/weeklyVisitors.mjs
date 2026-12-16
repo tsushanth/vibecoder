@@ -11,6 +11,7 @@
 // Counts come from vibebuild_app_visits (one number per published app per UTC day, no visitor data).
 import { createHash } from 'node:crypto';
 import { signToken } from '../../../lib/nextStepToken.js';
+import { POSTAL_ADDRESS } from '../unsubscribe.mjs';
 import { channelFor, emailUsable, withinDays, insideWindow, usualHourUtc, counted, DAY, HOUR } from './policy.mjs';
 
 export const KIND = 'weekly_visitors';
@@ -184,7 +185,7 @@ export async function deliverVisitors({ decision, contact, store, senders, event
             outcome = r.outcome === 'sent' ? 'sent' : 'failed'; detail = r.outcome;
             if (r.outcome === 'unregistered') await store.clearFcmToken(decision.userId, contact.fcmToken);
         } else {
-            const mail = buildVisitorsEmail({ total: decision.total, previous: decision.previous, apps: decision.apps, openUrl, stopAllUrl, postalAddress: env.NEXT_STEPS_POSTAL_ADDRESS });
+            const mail = buildVisitorsEmail({ total: decision.total, previous: decision.previous, apps: decision.apps, openUrl, stopAllUrl, postalAddress: String(env.NEXT_STEPS_POSTAL_ADDRESS || '').trim() || POSTAL_ADDRESS });
             const r = await senders.email({ to: contact.email, subject: mail.subject, text: mail.text, html: mail.html, headers: { 'List-Unsubscribe': `<${stopAllUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } });
             outcome = r.ok ? 'sent' : 'failed'; detail = r.ok ? undefined : `email ${r.status || 'error'}`;
         }

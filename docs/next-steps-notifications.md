@@ -1,6 +1,6 @@
 # Notifications that suggest next steps for an existing app
 
-People who finished an app get a short notice with ideas for what to add next. They can switch it off for the whole account or for one app. Built with sending OFF: nothing is sent until every gate below is opened by hand.
+People who finished an app get a short notice with ideas for what to add next. They can switch it off for the whole account or for one app. Sending starts 2026-12-17 17:00 UTC (see Live setup).
 
 ## What a person sees
 - A push on their phone (Android, iPhone) or, for people without a usable push, an email. At most 1 per person per 7 days and 1 per app per 14 days.
@@ -41,39 +41,32 @@ Prints counts by channel, why people were skipped, one line per would-send (8-ch
 
 - Clients (separate PRs): web #339, Android #340. Android handles the data-only push `next_step_suggest` (fields `projectId`, `ideas`, `t`, `ts`, `ta`), writes the notice in the app language, offers "Stop for this app" / "Stop all" buttons that POST the `ts` / `ta` tokens to the stop endpoints with `via=push`, and on a tap asks `/opened` with `t` to show the ideas as chips. Set `NEXT_STEPS_PUSH_MIN_VERSION` to the first Android version that includes it, otherwise an older app drops the message silently and the person gets nothing.
 
-## Switching it on (nothing below has been done)
-1. Owner approves the wording below. `node scripts/next-step-notify.mjs --wording` prints the fingerprint; the sender refuses to run unless `NEXT_STEPS_WORDING_OK` equals it, so editing a word needs a new approval.
-2. Apply the migration to the production database, then deploy the API (the switches and the stop links work from then on; with `NEXT_STEPS_TOKEN_SECRET` set on the API).
-3. Set `NEXT_STEPS_TOKEN_SECRET` (random, 32+ characters) on the API and in the job's environment (the same value).
-4. Owner provides the postal address for the footer: `NEXT_STEPS_POSTAL_ADDRESS`. Privacy page sentence published.
-5. Job environment on the machine that runs it: `SUPABASE_URL`, the service key (`SUPABASE_SERVICE_ROLE_KEY`), `RESEND_API_KEY` (email), `FCM_SERVICE_ACCOUNT_JSON` (Android push), `SUPPRESSION_SUPABASE_URL` + `SUPPRESSION_SUPABASE_SERVICE_KEY` (the project holding `outreach_suppressions`) or `--suppression-hashes`, `NEXT_STEPS_NOTIFY_ENABLED=true`, `NEXT_STEPS_WORDING_OK`, `NEXT_STEPS_POSTAL_ADDRESS`, `NEXT_STEPS_TOKEN_SECRET`. State folder `~/.vibebuild-nextsteps-notify` (`NEXT_STEPS_NOTIFY_DIR`): create a file named `STOP`, `STOPPED`, `PAUSE` or `OFF` in it to stop at once (also checked before every single send).
-6. First real run by hand: `node scripts/next-step-notify.mjs --send --limit 10`, show the owner the 10, then widen. `backend/scripts/launchd.next-step-notify.example.plist` is a template; it is not installed.
-7. Switch off: create the `STOP` file, or unset `NEXT_STEPS_NOTIFY_ENABLED`. The in-app ideas follow the existing `NEXT_STEPS_ENABLED` switch and each person's own switches.
+## Live setup (owner answer 88, 2026-12-16)
+- **Where it runs:** inside `vibecoder-api`, on the API's own clock like the other sweeps (`lib/nextStepNotifySweep.js`, started from `server.js`): once an hour at minute 17 UTC (`NEXT_STEPS_NOTIFY_MINUTE`). Each run is `scripts/next-step-notify.mjs --auto`: a real send only when every gate is open, otherwise a dry run that logs one line of counts (`[next-step-notify] dry run (...)`). The idea list is vendored as `backend/lib/vendor/nextsteps.js` (the API image has no `worker/`), kept byte-identical to `worker/lib/nextsteps.js` by `test/unit/vendorDrift.test.mjs`.
+- **Start time:** `NEXT_STEPS_NOTIFY_ENABLED` is `true` (send now), an ISO time (send from then on; set to `2026-12-17T17:00:00Z`, 9am PT), `dry` (hourly dry runs only), or `off`/unset (the sweep does not start).
+- **Stop with one command:** `flyctl secrets set NEXT_STEPS_NOTIFY_ENABLED=off -a vibecoder-api` (the machine restarts; nothing more is sent). Stop links and in-app switches keep working.
+- **Wording:** approved 2026-12-16. `APPROVED_WORDING_HASH` in `wording.mjs` is the fingerprint of the approved English; a test fails and the send refuses if a word changes without a new approval. `NEXT_STEPS_WORDING_OK`, if set, overrides it.
+- **Languages:** every notice is in the person's app language (the newest `lang` the app reported; English otherwise), with the Android app's own strings for 74 languages (`scripts/lib/nextStepNotify/strings.json`, generated from `android/app/src/main/res` by `node scripts/gen-next-step-strings.mjs`; a test fails when it is out of date). No new machine translation.
+- **Android push:** from app version 2.7.17 (`DEFAULT_PUSH_MIN_VERSION`; override with `NEXT_STEPS_PUSH_MIN_VERSION`, `none` = no Android push). 2.7.16 and older do not know the notice.
+- **Email:** only when `RESEND_API_KEY` is set on the API (it is not, as of 2026-12-16), and then only with a suppression list loaded (`SUPPRESSION_SUPABASE_URL` + `SUPPRESSION_SUPABASE_SERVICE_KEY`). Without it, people reachable only by email are skipped as `email_off`. The footer address defaults to the company address every other VibeBuild email uses (`scripts/lib/unsubscribe.mjs`); `NEXT_STEPS_POSTAL_ADDRESS` overrides it.
+- **Rules added 2026-12-16:** a person whose last 3 notifications (any app) were all ignored gets no more; nothing between 21:00 and 08:00 in the person's time zone when one is known (`props.tz` on an event; none is reported today, so the usual-building-hours window is what keeps sends in the daytime). At most one per person per 7 days (stricter than "at most one a day").
+- **Secrets on `vibecoder-api`:** `NEXT_STEPS_TOKEN_SECRET` (random, staged 2026-12-16) and `NEXT_STEPS_NOTIFY_ENABLED` (`2026-12-17T17:00:00Z`, staged 2026-12-16).
+- **Dry run by hand** (counts and hashes only): `node scripts/next-step-notify.mjs --any-hour --simulate-days 7 [--assume-email]`.
 
-The job is written to run on the Mac mini like the other jobs (own environment file, stop files, a local sends ledger with hashes only). The earlier outreach plan preferred keeping the service key and the push key off the mini and sending from the API; the job needs both on whichever machine runs it. The same script can run as a one-off Fly machine instead.
+## Wording (approved 2026-12-16)
+Shown in the person's app language from the app's own strings. The English:
 
-## Wording (push and email: DRAFT, not approved; app and website switches: approved 2026-12-14)
-The owner approved the two switches on the website with their current wording on 2026-12-14. That covers the "App screens" text below only. It does not approve the push or email text and does not switch sending on.
-
-Everything a person reads is below. Plain words, no vendor names, no promise about earnings, store approval or results. Android writes its notice in the person's language from its own strings (the push carries only ids); the English text is what iPhone and email show.
-
-Push (Android shows the matching app strings; iPhone shows this):
+Push (Android builds it from its strings; the push carries only ids):
 - Title: `Ideas for your app`
-- Body: `3 ideas for what to add next. Tap to see them.` (1 idea: `1 idea for what to add next. Tap to see it.`)
-- Android buttons: `Stop for this app`, `Stop all`
+- Body: `3 ideas for what to add next. Tap to see them.` (1 idea: `One idea for what to add next. Tap to see it.`)
+- Buttons: `Stop for this app`, `Stop all`
 
 Email:
-- Subject: `Ideas for what to add to your app`
-- Text: `Here are 3 things you could add to your VibeBuild app next:` then the 3 idea labels (for example `Add a dark mode`), then `Tap an idea in the app and VibeBuild will make the change for you.` then the button `Open your app`.
-- Footer: `You get this because you made an app on VibeBuild.` / `Stop these for this app` / `Unsubscribe from all of them` / the postal address.
-- The footer follows the approved outreach footer; "Stop these for this app" and the link layout are new.
+- Subject: `Ideas for your app: {app name}` (the app's title, one line, no links, at most 40 characters; with no title just `Ideas for your app`)
+- Body: the app name, then `3 ideas for what to add next. Tap to see them.`, the ideas as the app's own chip sentences (for example `Add a dark mode with a switch that remembers my choice`), then the button `Open`.
+- Footer: `Occasional ideas for what to add to an app you made` / `Stop for this app` · `Stop all` / the postal address. One-click unsubscribe header as before.
 
-App screens (all supported languages, machine translated, no native review):
-- Settings: `Suggestion notifications` / `Get ideas for what to add to your apps. You can turn this off at any time.`
-- App menu: `Suggestions for this app` (on or off)
-- The same switch also hides the ideas under a finished build.
-
-Differences from the approved outreach email (`approval-record.md`, 2026-12-07): ideas are the closed list of 25 (English labels in the email), not model-written text in the creator's language; one button; the link is `https://vibebuild.cc/project/{id}?utm_source=nextstep&utm_medium=email&chips=1&ns={token}`.
+App screens (unchanged, approved 2026-12-14): Settings `Suggestions for my apps`; app menu `Suggestions for this app`.
 
 ## Second message type: weekly visitor summary (DRAFT, sending off)
 Added 2026-12-17 (`backend/scripts/lib/nextStepNotify/weeklyVisitors.mjs`). Same job, same log table, separate switch and separate approval, so it changes nothing about the next-step notices above.
@@ -90,7 +83,7 @@ Added 2026-12-17 (`backend/scripts/lib/nextStepNotify/weeklyVisitors.mjs`). Same
 
 Content: total visits, the change against the 7 days before, and up to 3 apps (the creator's own titles) with their counts, most visited first. The button opens the most visited app with an `ns` open token, so opens are recorded in the same `opened_at` column.
 
-Gates for a real send of the summary: the shared ones (`--send`, no stop file, `NEXT_STEPS_TOKEN_SECRET`, `NEXT_STEPS_POSTAL_ADDRESS`, a suppression list) plus `WEEKLY_VISITORS_ENABLED=true`, `WEEKLY_VISITORS_WORDING_OK` equal to `node scripts/next-step-notify.mjs --visitors-wording`, and migration `20261217000000_notification_kind.sql` applied (adds `next_step_notifications.kind`, default `next_step`, check `next_step|weekly_visitors`, index on kind and time). With those closed the job behaves exactly as before for next-step notices; with the next-step gates closed and these open, only summaries go out. The next-step wording fingerprint is unchanged (a test pins it).
+Gates for a real send of the summary: the shared ones (`--send` or the API's hourly `--auto`, no stop file, `NEXT_STEPS_TOKEN_SECRET`, a suppression list while email is on; the footer address defaults to the company address) plus `WEEKLY_VISITORS_ENABLED=true`, `WEEKLY_VISITORS_WORDING_OK` equal to `node scripts/next-step-notify.mjs --visitors-wording`, and migration `20261217000000_notification_kind.sql` applied (adds `next_step_notifications.kind`, default `next_step`, check `next_step|weekly_visitors`, index on kind and time). With those closed the job behaves exactly as before for next-step notices; with the next-step gates closed and these open, only summaries go out. The next-step wording is pinned by `APPROVED_WORDING_HASH` (a test checks it).
 
 Wording (English only, like the next-step email; DRAFT, needs the owner's approval):
 - Subject: `Your apps had 7 visits this week` (1: `Your app had 1 visit this week`)
@@ -102,5 +95,6 @@ Wording (English only, like the next-step email; DRAFT, needs the owner's approv
 ## Not covered
 - Ideas shown inside the app are not tied to an app in `app_events` (no project id is stored), so "skip ideas already shown" covers ideas sent in notifications only.
 - Unsubscribing here turns the account switch off. It does not add the address to the shared `outreach_suppressions` list used by the promo mail; the job reads that list but does not write it.
-- Email is English only. People with a project whose prompt is in another language still get English labels.
+- The language is the app's UI language as last reported; people who never reported one get English.
+- The Android notice does not name the app (2.7.17's strings have no place for it); the email does.
 - iPhone: no client change in this repo; a push opens the app on the project (existing handling) but not with the ideas showing.
