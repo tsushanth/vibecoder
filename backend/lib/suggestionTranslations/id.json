@@ -1,0 +1,302 @@
+[
+  {
+    "en": "Portfolio Site",
+    "src": "2e263e5519b3543d",
+    "label": "Situs Portofolio",
+    "prompt": "Buat situs web portofolio pribadi dengan tema gelap, bagian hero beranimasi, galeri proyek dengan efek hover, bagian keahlian, dan formulir kontak yang berfungsi"
+  },
+  {
+    "en": "Task Manager",
+    "src": "f8c4e3d8bec9a3df",
+    "label": "Pengelola Tugas",
+    "prompt": "Buat pengelola tugas bergaya Kanban dengan kolom drag and drop (Akan Dikerjakan, Sedang Dikerjakan, Selesai), kemampuan menambah/mengedit/menghapus tugas, label prioritas, dan penyimpanan persisten di local storage"
+  },
+  {
+    "en": "E-Commerce Store",
+    "src": "150a722d884c01db",
+    "label": "Toko Online",
+    "prompt": "Buat halaman produk e-commerce modern dengan galeri gambar, pemilih ukuran, tombol tambah ke keranjang, bagian ulasan pelanggan, dan tata letak seluler yang responsif"
+  },
+  {
+    "en": "Analytics Dashboard",
+    "src": "23bcc1dad93a6812",
+    "label": "Dasbor Analitik",
+    "prompt": "Buat dasbor analitik dengan navigasi sidebar, kartu grafik yang menampilkan metrik pendapatan/pengguna/pesanan, tabel data yang bisa diurutkan, dan tema gelap yang profesional"
+  },
+  {
+    "en": "Restaurant Menu",
+    "src": "072b402da1d563c5",
+    "label": "Menu Restoran",
+    "prompt": "Buat situs web restoran dengan gambar hero, menu interaktif dengan kategori dan filter, formulir reservasi, galeri foto, dan placeholder untuk sematan Google Maps"
+  },
+  {
+    "en": "Quiz Game",
+    "src": "f9c1a69d374c389a",
+    "label": "Game Kuis",
+    "prompt": "Buat game kuis interaktif dengan soal pilihan ganda, pelacakan skor, timer, bilah progres, layar hasil dengan tombol bagikan, dan animasi penuh warna"
+  },
+  {
+    "en": "Recipe Finder",
+    "src": "06ce23414f45c27d",
+    "label": "Pencari Resep",
+    "prompt": "Buat aplikasi pencarian resep dengan filter berdasarkan bahan, petunjuk memasak langkah demi langkah, fitur simpan favorit, dan desain hangat bertema dapur"
+  },
+  {
+    "en": "Weather Dashboard",
+    "src": "c4b52aa791c6e4b9",
+    "label": "Dasbor Cuaca",
+    "prompt": "Buat aplikasi cuaca yang menampilkan kondisi saat ini dan prakiraan 5 hari menggunakan geolokasi, dengan suhu, kelembapan, kecepatan angin, ikon cuaca, dan tata letak kartu yang bersih"
+  },
+  {
+    "en": "Habit Tracker",
+    "src": "321862943db7e012",
+    "label": "Pelacak Kebiasaan",
+    "prompt": "Buat aplikasi pelacak kebiasaan di mana setiap kebiasaan menumbuhkan tanaman virtual berdasarkan konsistensi, dengan penghitung streak, grafik progres mingguan, dan estetika taman"
+  },
+  {
+    "en": "Mood Journal",
+    "src": "1ca9e27ac6acec0d",
+    "label": "Jurnal Suasana Hati",
+    "prompt": "Buat jurnal pelacak suasana hati tempat pengguna mencatat emosi harian dengan entri berkode warna, menulis refleksi, melihat tren suasana hati dari waktu ke waktu, dan mengekspor riwayat mereka"
+  },
+  {
+    "en": "Pomodoro Timer",
+    "src": "678f882834981c01",
+    "label": "Timer Pomodoro",
+    "prompt": "Buat timer produktivitas Pomodoro dengan interval kerja/istirahat yang dapat diatur, penghitung sesi, integrasi daftar tugas, suara latar ambient, dan desain minimalis yang fokus"
+  },
+  {
+    "en": "Budget Planner",
+    "src": "94a05d30b83d72a0",
+    "label": "Perencana Anggaran",
+    "prompt": "Buat perencana anggaran pribadi dengan pencatatan pemasukan dan pengeluaran, rincian per kategori dengan diagram lingkaran, ringkasan bulanan, target tabungan, dan UI modern yang bersih"
+  },
+  {
+    "en": "Flashcard App",
+    "src": "69eaac4cdd8742a2",
+    "label": "Aplikasi Flashcard",
+    "prompt": "Buat aplikasi flashcard dengan spaced repetition, pembuatan dek, animasi balik kartu, penilaian tingkat kesulitan, pelacakan progres, dan penghitung streak belajar"
+  },
+  {
+    "en": "Music Player",
+    "src": "c61d6dc106a0a12f",
+    "label": "Pemutar Musik",
+    "prompt": "Buat UI pemutar musik dengan tampilan sampul album, kontrol pemutaran, pengelolaan playlist, visualisasi equalizer, dan tema gradien gelap yang elegan"
+  },
+  {
+    "en": "Travel Planner",
+    "src": "47fbd6d7985d9f18",
+    "label": "Perencana Perjalanan",
+    "prompt": "Buat aplikasi perencanaan perjalanan dengan pencarian destinasi, penyusun itinerary dengan hari yang bisa di-drag-and-drop, daftar periksa barang bawaan, pelacak anggaran, dan desain bertema peta"
+  },
+  {
+    "en": "Fitness Logger",
+    "src": "f78a0145e13b1a71",
+    "label": "Catatan Kebugaran",
+    "prompt": "Buat pelacak latihan dengan pustaka gerakan, pencatatan set/repetisi, grafik progres, rekor pribadi, timer istirahat, dan desain energik bertema olahraga"
+  },
+  {
+    "en": "Landing Page",
+    "src": "9ecac21f8da32c1b",
+    "label": "Landing Page",
+    "prompt": "Buat landing page SaaS dengan hero beranimasi, kartu fitur, tabel harga, carousel testimoni, akordeon FAQ, dan ajakan bertindak dengan pendaftaran email"
+  },
+  {
+    "en": "Chat Interface",
+    "src": "72f9699fc2744788",
+    "label": "Antarmuka Chat",
+    "prompt": "Buat antarmuka chat real-time dengan gelembung pesan, indikator sedang mengetik, pemilih emoji, pratinjau lampiran file, dan desain bersih yang terinspirasi WhatsApp"
+  },
+  {
+    "en": "Notes App",
+    "src": "9a631b5d046dadbe",
+    "label": "Aplikasi Catatan",
+    "prompt": "Buat aplikasi catatan markdown dengan navigasi sidebar, pengeditan rich text, pengelompokan berbasis tag, fitur pencarian, dan desain minimalis yang terinspirasi Notion"
+  },
+  {
+    "en": "Photo Gallery",
+    "src": "35ecf3a9cc53b369",
+    "label": "Galeri Foto",
+    "prompt": "Buat galeri foto dengan tata letak grid masonry, penampil lightbox, pengelompokan per album, unggah drag-and-drop, dan animasi transisi yang halus"
+  },
+  {
+    "en": "Booking System",
+    "src": "64d2f3131361884f",
+    "label": "Sistem Pemesanan",
+    "prompt": "Buat aplikasi pemesanan layanan dengan pemilih tanggal kalender, pilihan slot waktu, menu layanan, konfirmasi pemesanan, dan desain bersih yang profesional"
+  },
+  {
+    "en": "Social Feed",
+    "src": "0df681629aa7ab95",
+    "label": "Feed Sosial",
+    "prompt": "Buat feed media sosial dengan kartu postingan, interaksi suka/komentar, avatar pengguna, infinite scroll, bilah stories di bagian atas, dan tata letak modern yang terinspirasi Instagram"
+  },
+  {
+    "en": "Code Playground",
+    "src": "2d5fd52684dc5bf3",
+    "label": "Playground Kode",
+    "prompt": "Buat editor kode live dengan tab HTML/CSS/JS, panel pratinjau real-time, syntax highlighting, fitur berbagi kode, dan tema gelap yang terinspirasi VS Code"
+  },
+  {
+    "en": "Movie Browser",
+    "src": "f302b23dcfd3448a",
+    "label": "Penjelajah Film",
+    "prompt": "Buat aplikasi penemuan film dengan carousel trending, filter genre, kartu detail film dengan rating, fitur watchlist, dan tema gelap yang terinspirasi Netflix"
+  },
+  {
+    "en": "Resume Builder",
+    "src": "8c2bdcf229022dda",
+    "label": "Pembuat CV",
+    "prompt": "Buat pembuat CV dengan bagian formulir untuk pengalaman, pendidikan, dan keahlian, pratinjau langsung, beberapa pilihan template, dan tampilan ekspor bergaya PDF"
+  },
+  {
+    "en": "Countdown Timer",
+    "src": "371e3012669aaa4c",
+    "label": "Hitung Mundur",
+    "prompt": "Buat aplikasi hitung mundur acara dengan banyak hitung mundur sekaligus, gambar latar kustom untuk setiap acara, fitur berbagi, dan angka beranimasi bergaya jam flip"
+  },
+  {
+    "en": "Drawing Canvas",
+    "src": "50ebfe58215a68e5",
+    "label": "Kanvas Gambar",
+    "prompt": "Buat aplikasi menggambar dengan alat kuas, pemilih warna, undo/redo, dukungan layer, ubah ukuran kanvas, dan kemampuan menyimpan karya sebagai PNG"
+  },
+  {
+    "en": "Crypto Tracker",
+    "src": "c9ac4f983ca6d3e0",
+    "label": "Pelacak Kripto",
+    "prompt": "Buat dasbor mata uang kripto dengan kartu harga live, grafik sparkline, pelacak portofolio, watchlist, pengaturan peringatan harga, dan tema gelap futuristik"
+  },
+  {
+    "en": "Survey Builder",
+    "src": "4aa02084f5835e1f",
+    "label": "Pembuat Survei",
+    "prompt": "Buat pembuat formulir/survei dengan jenis pertanyaan drag-and-drop, mode pratinjau, ringkasan respons, dan desain bersih yang terinspirasi Typeform"
+  },
+  {
+    "en": "Podcast Player",
+    "src": "60e3c72c37d1cdb8",
+    "label": "Pemutar Podcast",
+    "prompt": "Buat pemutar podcast dengan daftar episode, kontrol kecepatan putar, penanda bab, pengelolaan antrean, dan desain minimalis yang berfokus pada audio"
+  },
+  {
+    "en": "Grocery List",
+    "src": "89cff335db6b397c",
+    "label": "Daftar Belanja",
+    "prompt": "Buat aplikasi daftar belanja pintar dengan pengelompokan per kategori, pengatur jumlah, centang item, saran barang yang sering dibeli, dan desain bertema sayur dan buah segar"
+  },
+  {
+    "en": "Color Palette",
+    "src": "75b851640887eaf2",
+    "label": "Palet Warna",
+    "prompt": "Buat generator palet warna dengan pembuatan palet acak, aturan harmoni warna, salin kode hex, simpan palet, dan pratinjau gradien yang halus"
+  },
+  {
+    "en": "Blog Platform",
+    "src": "0b31b043cfbe8714",
+    "label": "Platform Blog",
+    "prompt": "Buat blog dengan daftar artikel, estimasi waktu baca, filter tag, tombol mode gelap/terang, dan desain bersih yang terinspirasi Medium dan berfokus pada tipografi"
+  },
+  {
+    "en": "Meditation App",
+    "src": "79b0f20cee5217e5",
+    "label": "Aplikasi Meditasi",
+    "prompt": "Buat timer meditasi dengan animasi panduan pernapasan, suara alam yang menenangkan, riwayat sesi, pelacakan streak, dan desain tenang yang terinspirasi zen"
+  },
+  {
+    "en": "Typing Speed",
+    "src": "5a42222f07efa8ee",
+    "label": "Kecepatan Mengetik",
+    "prompt": "Buat tes kecepatan mengetik dengan potongan teks acak, penghitung WPM live, pelacakan akurasi, papan skor tertinggi, dan desain retro bergaya terminal"
+  },
+  {
+    "en": "Event Board",
+    "src": "9fc6ac4a45eff69d",
+    "label": "Papan Acara",
+    "prompt": "Buat papan acara komunitas dengan kartu acara, filter tanggal, tag kategori, tombol RSVP, pratinjau lokasi di peta, dan desain bergaya poster yang semarak"
+  },
+  {
+    "en": "Invoice Maker",
+    "src": "848b4386d21f407a",
+    "label": "Pembuat Faktur",
+    "prompt": "Buat generator faktur dengan formulir detail klien, tabel item, perhitungan pajak, pratinjau PDF, dan desain profesional bertema bisnis"
+  },
+  {
+    "en": "Reading List",
+    "src": "777f3a3785311f76",
+    "label": "Daftar Bacaan",
+    "prompt": "Buat aplikasi pelacak buku dengan status membaca, rating bintang, catatan per buku, statistik membaca, dan desain hangat bertema perpustakaan"
+  },
+  {
+    "en": "Password Gen",
+    "src": "3559775718afa062",
+    "label": "Pembuat Kata Sandi",
+    "prompt": "Buat generator kata sandi dengan slider panjang, toggle jenis karakter, indikator kekuatan, tombol salin, riwayat kata sandi, dan desain gelap bertema keamanan"
+  },
+  {
+    "en": "Pet Dashboard",
+    "src": "ce3d3564a1847e13",
+    "label": "Dasbor Hewan Peliharaan",
+    "prompt": "Buat pelacak perawatan hewan peliharaan dengan jadwal makan, kalender janji dokter hewan, pengingat obat, galeri foto per hewan, dan desain ceria bertema jejak kaki"
+  },
+  {
+    "en": "Kanban Board",
+    "src": "5cfe206e8cf5db89",
+    "label": "Papan Kanban",
+    "prompt": "Buat papan manajemen proyek dengan kolom yang dapat diatur, kartu tugas dengan label dan tenggat waktu, drag and drop, avatar anggota, dan desain yang terinspirasi Trello"
+  },
+  {
+    "en": "Language Cards",
+    "src": "95221a29fab84abf",
+    "label": "Kartu Bahasa",
+    "prompt": "Buat aplikasi flashcard belajar bahasa dengan dek kosakata, panduan pelafalan, spaced repetition, target harian, dan desain edukatif yang penuh warna"
+  },
+  {
+    "en": "Meal Planner",
+    "src": "ffb68b8342075fa3",
+    "label": "Perencana Menu",
+    "prompt": "Buat aplikasi perencanaan menu mingguan dengan slot resep drag-and-drop, daftar belanja yang dibuat otomatis, ringkasan nutrisi, dan desain segar yang terinspirasi fotografi makanan"
+  },
+  {
+    "en": "Pixel Art Editor",
+    "src": "e400f99ba6660a20",
+    "label": "Editor Pixel Art",
+    "prompt": "Buat editor pixel art dengan kanvas grid, palet warna, alat kuas dan isi warna, frame animasi, ekspor sebagai sprite sheet, dan antarmuka retro bertema 8-bit"
+  },
+  {
+    "en": "Expense Splitter",
+    "src": "38ae736eb7ef853b",
+    "label": "Bagi Tagihan",
+    "prompt": "Buat aplikasi patungan tagihan untuk grup dengan pengeluaran per item, pembagian rata atau kustom, saldo berjalan, pelacakan pelunasan, dan desain sosial yang ramah"
+  },
+  {
+    "en": "Mood Playlist",
+    "src": "a262d4f3a4181c81",
+    "label": "Playlist Mood",
+    "prompt": "Buat pembuat playlist berdasarkan mood di mana pengguna memilih emosi dari sebuah roda, mendapatkan saran lagu dengan sampul album, membuat playlist yang bisa dibagikan, dan UI gelap yang terinspirasi Spotify"
+  },
+  {
+    "en": "Daily Standup",
+    "src": "8049cfdee8b5df06",
+    "label": "Daily Standup",
+    "prompt": "Buat pelacak daily standup tempat anggota tim mencatat pekerjaan kemarin, hari ini, dan hambatan, dengan tampilan riwayat, ringkasan tim, dan desain bersih yang terinspirasi Slack"
+  },
+  {
+    "en": "Emoji Kitchen",
+    "src": "8643d7ec35e1b1d7",
+    "label": "Emoji Kitchen",
+    "prompt": "Buat aplikasi pencampur emoji yang seru tempat pengguna menggabungkan dua emoji untuk membuat desain mashup, menjelajahi kombinasi, membagikan hasil, dan antarmuka ceria yang penuh warna"
+  },
+  {
+    "en": "Plant Identifier",
+    "src": "953a5932b100ed87",
+    "label": "Pengenal Tanaman",
+    "prompt": "Buat aplikasi perawatan tanaman dengan pustaka tanaman, pengingat jadwal penyiraman, jurnal foto pertumbuhan, tips perawatan, dan desain botani hijau yang rimbun"
+  },
+  {
+    "en": "Debate Timer",
+    "src": "6768ce2f1312bca9",
+    "label": "Timer Debat",
+    "prompt": "Buat timer debat/pidato dengan ronde yang dapat diatur, pelacakan pembicara, suara bel, kartu skor, dan desain gelap profesional bertema podium"
+  }
+]

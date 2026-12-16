@@ -445,18 +445,24 @@ test('GET /suggestions: no lang (old app versions) and lang=en are English and n
     assert.equal(calls.length, 0);
 });
 
-test('GET /suggestions?lang=de returns translated items; a failing model returns English, never an error', async () => {
+test('GET /suggestions?lang=de returns the hand-written translations with no model call; a failing model changes nothing', async () => {
     process.env.ANTHROPIC_API_KEY = 'sk-test-key';
+    const { BUILT_IN_SUGGESTIONS } = await import('../../lib/builtInSuggestions.js');
+    const de = JSON.parse(await import('node:fs').then((fs) => fs.readFileSync(new URL('../../lib/suggestionTranslations/de.json', import.meta.url), 'utf8')));
+    const dePrompts = new Set(de.map((r) => r.prompt));
     const calls = []; external = echoTranslate(calls);
     const r = await getJson('/suggestions?lang=de&count=4');
     assert.equal(r.suggestions.length, 4);
-    for (const s of r.suggestions) { assert.match(s.label, /^DE /); assert.match(s.prompt, /^DE Build/); }
-    assert.match(calls[0].messages[0].content, /German/);
+    for (const s of r.suggestions) assert.ok(dePrompts.has(s.prompt), s.prompt);
+    assert.equal(calls.length, 0);
     external = () => { throw new TypeError('fetch failed'); };
-    const f = await quiet(() => getJson('/suggestions?lang=fr'));
+    const f = await getJson('/suggestions?lang=fr');
     assert.equal(f.success, true);
     assert.equal(f.suggestions.length, 6);
-    for (const s of f.suggestions) assert.match(s.prompt, /^Build /);
+    const enPrompts = new Set(BUILT_IN_SUGGESTIONS.map((s) => s.prompt));
+    for (const s of f.suggestions) assert.ok(!enPrompts.has(s.prompt), `fr came back English: ${s.prompt}`);
+    const en = await getJson('/suggestions');
+    for (const s of en.suggestions) assert.ok(enPrompts.has(s.prompt));
 });
 
 test('POST /suggest-ideas: language asks the model for that language; no language leaves the request as before', async () => {
