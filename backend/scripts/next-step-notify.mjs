@@ -8,6 +8,10 @@
  *   node scripts/next-step-notify.mjs --auto                what the API's hourly sweep runs: a real send when every gate is open, else one line of counts
  *   node scripts/next-step-notify.mjs --wording             prints the fingerprint of the wording (for NEXT_STEPS_WORDING_OK) and exits
  *   node scripts/next-step-notify.mjs --visitors-wording    prints the fingerprint of the weekly visitor summary wording (for WEEKLY_VISITORS_WORDING_OK)
+ *   node scripts/next-step-notify.mjs --autopilot-wording   prints the fingerprint of the Autopilot email wording (for AUTOPILOT_WORDING_OK)
+ *
+ * Third message type: Autopilot proposals (lib/nextStepNotify/autopilot.mjs), with its own gates (AUTOPILOT_ENABLED on; AUTOPILOT_WORDING_OK for
+ * everyone, or the person on AUTOPILOT_ALLOWLIST before that approval). It never affects whether the other two send.
  *
  * Second message type: the weekly visitor summary (lib/nextStepNotify/weeklyVisitors.mjs). Planned in every run and shown in the dry run;
  * it sends only when the shared gates (3, 4, 6, 7 below) are open AND WEEKLY_VISITORS_ENABLED=true (or a start time that has passed) AND WEEKLY_VISITORS_WORDING_OK equals its
@@ -39,6 +43,7 @@ import { supabaseStore } from './lib/nextStepNotify/store.mjs';
 import { deliverOne, resendSender } from './lib/nextStepNotify/deliver.mjs';
 import { wordingHash, APPROVED_WORDING_HASH } from './lib/nextStepNotify/wording.mjs';
 import { VISITORS_POLICY, VISITORS_SKIP, KIND as VISITORS_KIND, planVisitors, deliverVisitors, visitorsGates, visitorsWordingHash } from './lib/nextStepNotify/weeklyVisitors.mjs';
+import { KIND as AUTOPILOT_KIND, AUTOPILOT_SKIP, planAutopilot, deliverAutopilot, autopilotGates, autopilotWordingHash } from './lib/nextStepNotify/autopilot.mjs';
 import { loadSuppressions } from './lib/unsubscribe.mjs';
 import { tokensConfigured } from '../lib/nextStepToken.js';
 import { createAppEvents } from '../lib/appEvents.js';
@@ -58,6 +63,7 @@ export function parseArgs(argv) {
         else if (k === '--any-hour') a.anyHour = true;
         else if (k === '--wording') a.wording = true;
         else if (k === '--visitors-wording') a.visitorsWording = true;
+        else if (k === '--autopilot-wording') a.autopilotWording = true;
         else if (k === '--simulate-days') a.simulateDays = Math.max(1, Math.min(30, Number(v()) || 7));
         else if (k === '--limit') a.limit = Number(v());
         else if (k === '--daily-cap') a.dailyCap = Number(v());
@@ -129,6 +135,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, out 
     const wording = wordingHash();
     if (args.wording) { out(wording); return 0; }
     if (args.visitorsWording) { out(visitorsWordingHash()); return 0; }
+    if (args.autopilotWording) { out(autopilotWordingHash()); return 0; }
     if (!deps.store && (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY)) { out('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required.'); return 2; }
 
     const policy = { ...DEFAULT_POLICY, ...(args.limit > 0 && { perRunLimit: args.limit }), ...(args.dailyCap > 0 && { dailyCap: args.dailyCap }) };
@@ -145,13 +152,17 @@ export async function main(argv = process.argv.slice(2), env = process.env, out 
     const sentToday = schema.logTable ? await store.countSince(midnight.toISOString(), 'next_step') : 0;
     const visitorsToday = schema.logTable && schema.kindColumn ? await store.countSince(midnight.toISOString(), VISITORS_KIND) : 0;
     const visitorsClosed = (args.send || args.auto) ? [...sharedGates({ args, env, suppressionLoaded: sup.loaded, emailEnabled }), ...visitorsGates({ env, schema, sentToday: visitorsToday, now })] : ['dry run'];
+    // Third type: Autopilot proposals (lib/nextStepNotify/autopilot.mjs). Own gates; never affects the other two.
+    const autopilotToday = schema.logTable && schema.kindColumn ? await store.countSince(midnight.toISOString(), AUTOPILOT_KIND) : 0;
+    const autopilotClosed = (args.send || args.auto) ? [...sharedGates({ args, env, suppressionLoaded: sup.loaded, emailEnabled }), ...autopilotGates({ env, schema })] : ['dry run'];
+    const autopilotWordingOk = env.AUTOPILOT_WORDING_OK === autopilotWordingHash();
 
     let closed = [];
     let nextStepsOpen = true; // a dry run plans the next-step notices to report them
     if (args.send) {
         closed = closedGates({ args, env, wording, schema, suppressionLoaded: sup.loaded, sentToday, dailyCap: policy.dailyCap, emailEnabled, now });
         nextStepsOpen = closed.length === 0;
-        if (!nextStepsOpen && visitorsClosed.length) {
+        if (!nextStepsOpen && visitorsClosed.length && autopilotClosed.length) {
             out(`NOT SENDING. Closed gates:\n${closed.map((x) => `  - ${x}`).join('\n')}\nWeekly visitor summary, closed gates:\n${visitorsClosed.map((x) => `  - ${x}`).join('\n')}`);
             return 3;
         }
@@ -160,7 +171,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, out 
     } else if (args.auto) {
         // the API's hourly run: a real send when either message type has every gate open, else a dry run that logs counts
         closed = closedGates({ args, env, wording, schema, suppressionLoaded: sup.loaded, sentToday, dailyCap: policy.dailyCap, emailEnabled, now });
-        if (!closed.length || !visitorsClosed.length) { sending = true; nextStepsOpen = closed.length === 0; }
+        if (!closed.length || !visitorsClosed.length || !autopilotClosed.length) { sending = true; nextStepsOpen = closed.length === 0; }
     }
 
     const common = { store, now, policy, isSuppressed: sup.isSuppressed, pushMinVersion, respectWindow: !args.anyHour, emailEnabled };
@@ -195,6 +206,8 @@ export async function main(argv = process.argv.slice(2), env = process.env, out 
             out(`weekly visitor summary (wording fingerprint ${visitorsWordingHash()}; ${sendWindow(env.WEEKLY_VISITORS_ENABLED, Date.now()).allowed ? 'enabled' : 'NOT enabled'}; migration 20261217000000: ${schema.kindColumn ? 'applied' : 'NOT applied'}): people with visits in the last 7 days ${v.people}; would be sent now ${v.wouldSend} (push android ${v.channels.push_android}, email ${v.channels.email})`);
             out(`why people are skipped for the summary:\n${tally(v.skipped, VISITORS_SKIP)}`);
             for (const l of v.lines) out(`  would send summary  person ${l.person}  apps ${l.apps}  visits ${l.visits} (week before ${l.previous})  via ${l.channel}`);
+            const ap = await planAutopilot({ store, now, env, isSuppressed: sup.isSuppressed, wordingApproved: autopilotWordingOk, emailEnabled, alreadyToday: autopilotToday });
+            out(`autopilot notices (email wording fingerprint ${autopilotWordingHash()}; ${autopilotWordingOk ? 'approved' : 'NOT approved: allowlisted accounts only'}): would send ${ap.decisions.filter((d) => d.decision === 'send').length} (push android ${ap.channels.push_android}, email ${ap.channels.email})\n${tally(ap.users, AUTOPILOT_SKIP)}`);
             if (report.simulation) out(`first ${report.simulation.days} days at these caps (no one opens anything): ${report.simulation.people} people, ${report.simulation.projects} projects; push android ${report.simulation.channels.push_android}, push ios ${report.simulation.channels.push_ios}, email ${report.simulation.channels.email}; per day ${report.simulation.perDay.map((d) => d.sends).join(', ')}`);
         }
         return 0;
@@ -243,7 +256,24 @@ export async function main(argv = process.argv.slice(2), env = process.env, out 
         }
         out(`SEND weekly visitor summary finished: ${JSON.stringify(vdone)}; skipped ${vplan.decisions.length - vsends.length}`);
     }
-    return done.failed + done.error + vdone.failed + vdone.error > 0 ? 1 : 0;
+    // ---- Autopilot notices: only with their own gates open ---------------------------------------------------------------------------------
+    const adone = { sent: 0, failed: 0, duplicate: 0, error: 0 };
+    if (!autopilotClosed.length && !stopFile(env)) {
+        const aplan = await planAutopilot({ store, now: Date.now(), env, isSuppressed: sup.isSuppressed, wordingApproved: autopilotWordingOk, emailEnabled, alreadyToday: autopilotToday });
+        const asends = aplan.decisions.filter((d) => d.decision === 'send');
+        const ausers = await store.users([...new Set(asends.map((d) => d.userId))]);
+        for (const d of asends) {
+            if (stopFile(env)) { out('Stop file appeared; ending the run.'); break; }
+            if (d.pushKind === 'email' && !email) { adone.error++; continue; }
+            const u = ausers.get(d.userId);
+            const r = await deliverAutopilot({ decision: d, contact: { email: u?.email, fcmToken: u?.fcm_token }, store, events, now: Date.now(), env, senders: { fcm, email } });
+            adone[r.status] = (adone[r.status] || 0) + 1;
+            fs.appendFileSync(ledger, `${JSON.stringify({ at: new Date().toISOString(), kind: AUTOPILOT_KIND, person: hid(d.userId), project: hid(d.projectId), channel: d.pushKind, status: r.status, detail: r.detail })}\n`);
+            await (deps.sleep || ((ms) => new Promise((res3) => setTimeout(res3, ms))))(1500 + Math.floor(Math.random() * 2500));
+        }
+        if (aplan.decisions.length) out(`SEND autopilot notices finished: ${JSON.stringify(adone)}; skipped ${JSON.stringify(aplan.users)}`);
+    }
+    return done.failed + done.error + vdone.failed + vdone.error + adone.failed + adone.error > 0 ? 1 : 0;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main().then((c) => process.exit(c), (e) => { console.error(`next-step-notify failed: ${e?.message || 'error'}`); process.exit(1); });

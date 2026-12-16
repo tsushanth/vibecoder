@@ -135,6 +135,18 @@ export function supabaseStore(client, { readOnly = true } = {}) {
             return out;
         },
 
+        // ---- Autopilot notices (autopilot.mjs) ----
+        /** Open, not yet notified proposals made since `sinceIso`, with the app's name. [] before migration 20261218000000. */
+        async autopilotPending({ sinceIso }) {
+            const { data, error } = await client.from('vibebuild_autopilot_proposals').select('id, project_id, user_id, change_text, reason, lang, created_at')
+                .eq('status', 'proposed').is('notified_at', null).gte('created_at', sinceIso).order('created_at').limit(500);
+            if (error) { if (MISSING_TABLE(error)) return []; throw new Error('autopilot read failed'); }
+            if (!data.length) return [];
+            const titles = new Map((await inBatches([...new Set(data.map((r) => r.project_id))], async (batch) => must(await client.from('projects').select('id, title').in('id', batch), 'projects'))).map((p) => [p.id, p.title]));
+            return data.map((r) => ({ ...r, title: titles.get(r.project_id) || '' }));
+        },
+        async markAutopilotNotified(id, at) { guard(); await client.from('vibebuild_autopilot_proposals').update({ notified_at: at }).eq('id', id).is('notified_at', null); },
+
         async bundle(projectId) {
             const { data, error } = await client.from('projects').select('bundle, initial_prompt').eq('id', projectId).maybeSingle();
             return error ? null : data;

@@ -71,6 +71,7 @@ create or replace function public.vibebuild_autopilot_metric(p_project uuid, p_f
 returns jsonb
 language plpgsql
 stable
+security definer   -- reads platform.end_users, which service_role cannot (same as 20261217000300); executable by service_role only
 set search_path = public, pg_temp
 as $$
 declare
