@@ -57,9 +57,10 @@ export const toMicro = (usd) => Math.round(usd * USD_MICRO);
  * October: 0.14, a fallback model) average out over a day.
  * revert: no model call (a git revert on the build server); 0.01 kept as a small booking for the build-server work.
  * plan / ideas: one short model call each, 0.004 (#380).
+ * autopilot: one weekly proposal call per app with Autopilot on (lib/autopilot.js), about 4,500 tokens in and 300 out on claude-haiku-4-5: 0.008.
  * If the worker goes back to a Sonnet-class generator (about 0.10 a build), raise VIBEBUILD_PRICE_*_USD first.
  */
-export const PRICE_FLOOR_USD = Object.freeze({ generate: 0.011, retry: 0.011, tweak: 0.012, revert: 0.01, plan: 0.004, ideas: 0.004 });
+export const PRICE_FLOOR_USD = Object.freeze({ generate: 0.011, retry: 0.011, tweak: 0.012, revert: 0.01, plan: 0.004, ideas: 0.004, autopilot: 0.008 });
 export const BUDGETED = Object.freeze(Object.keys(PRICE_FLOOR_USD));
 
 const MODES = ['off', 'report', 'enforce'];
@@ -68,7 +69,7 @@ const KILL_OFF_WORDS = new Set(['', '0', 'false', 'off', 'no']);
 const WINDOW_MS = 60 * 60 * 1000;
 
 // Which IP bucket a kind belongs to, and the per-person hourly cap of each kind (before env clamping).
-const GROUP = { generate: 'build', retry: 'build', tweak: 'build', plan: 'llm', ideas: 'ideas', apk: 'heavy', revert: 'heavy', save: 'heavy', fork: 'heavy', read: 'read', preview: 'heavy', register: 'register' };
+const GROUP = { generate: 'build', retry: 'build', tweak: 'build', plan: 'llm', ideas: 'ideas', apk: 'heavy', revert: 'heavy', save: 'heavy', fork: 'heavy', read: 'read', preview: 'heavy', register: 'register', autopilot: 'ideas' };
 const USER_HOURLY = { generate: 30, retry: 30, tweak: 60, plan: 20, apk: 20, revert: 20, save: 60, fork: 30 }; // ideas: IP only
 export const KINDS = Object.freeze(Object.keys(GROUP));
 // The kill switch stops what SPENDS: model calls and build-server work. Viewing apps (read), sign-up (register) and viewing a preview
@@ -77,7 +78,7 @@ export const KINDS = Object.freeze(Object.keys(GROUP));
 //   retry     POST /api/projects/:id/retry       tweak  POST /api/projects/:id/tweak   fork   POST /api/projects/:id/fork
 //   apk       POST /api/projects/:id/export-apk  save   POST /api/projects/save        preview POST /api/deploy/preview (upload)
 //   revert    POST /api/projects/:id/revert/:sha
-export const KILLABLE = Object.freeze(new Set(['generate', 'retry', 'tweak', 'plan', 'ideas', 'apk', 'revert', 'save', 'fork', 'preview']));
+export const KILLABLE = Object.freeze(new Set(['generate', 'retry', 'tweak', 'plan', 'ideas', 'apk', 'revert', 'save', 'fork', 'preview', 'autopilot']));
 
 const warned = new Set();
 let warnLog = (m) => console.warn(m);

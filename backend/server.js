@@ -30,6 +30,9 @@ import { createThumbnailRouter } from './routes/thumbnail.routes.js';
 import visitsRoutes from './routes/visits.routes.js';
 import { createApkUsageRouter } from './routes/apkUsage.routes.js';
 import { createAppAnalyticsRouter } from './routes/appAnalytics.routes.js';
+import { createAutopilotRouter, createAutopilotAdminRouter } from './routes/autopilot.routes.js';
+import { autopilot, autopilotStore } from './lib/autopilotInstance.js';
+import { startAutopilotSweep } from './lib/autopilot.js';
 import { createActivityRecorder } from './lib/activity.js';
 import Stripe from 'stripe';
 import { createProxyAdmin } from './services/proxyAdmin.js';
@@ -76,6 +79,9 @@ app.use('/api/projects/:id/data', cors({ origin: WEB_ORIGINS, exposedHeaders: ['
 app.use('/api/projects/:id/schema', cors({ origin: WEB_ORIGINS }), createSchemaPlanRouter({ proxyAdmin }));
 // Visitor analytics of a published app (page views, unique and returning visitors, sign-ups, top events), creator only.
 app.use('/api/projects/:id/analytics', cors({ origin: WEB_ORIGINS }), createAppAnalyticsRouter());
+// Autopilot (docs/AUTOPILOT.md): creator card (token only, its own CORS) and the owner's log (worker key). Off unless AUTOPILOT_ENABLED is set.
+app.use('/api/projects/:id/autopilot', cors({ origin: WEB_ORIGINS }), createAutopilotRouter({ autopilot }));
+app.use('/api/admin/autopilot', createAutopilotAdminRouter({ autopilot, store: autopilotStore }));
 // Exported Android apps: anonymous first/daily open pings and counted APK download links (lib/apkUsage.js). No CORS: the app's
 // no-cors ping never reads the answer, and the download link is opened by the browser.
 app.use('/api/apk', createApkUsageRouter());
@@ -224,6 +230,9 @@ if (process.env.NODE_ENV !== 'test' && linkDeliveryEnabled()) startExportSweep((
 // Next-step notifications (scripts/next-step-notify.mjs --auto), hourly. Not started unless NEXT_STEPS_NOTIFY_ENABLED is set; real sends only
 // when every gate in the script is open (a start time in NEXT_STEPS_NOTIFY_ENABLED holds them until then). See lib/nextStepNotifySweep.js.
 if (process.env.NODE_ENV !== 'test') startNextStepNotifySweep();
+
+// Autopilot: expire, measure and propose once an hour (lib/autopilot.js). Not started unless AUTOPILOT_ENABLED is "allowlist" or "true".
+if (process.env.NODE_ENV !== 'test') startAutopilotSweep(autopilot);
 
 // Questions asked before a build and left unanswered for a day are counted once (lib/askFlow.js). Only while the feature is on.
 if (process.env.NODE_ENV !== 'test' && askEnabled()) { const t = setInterval(createAskSweep({ client: supabase, emit: appEvents.emit }), 30 * 60_000); t.unref?.(); }
