@@ -287,9 +287,9 @@ WHEN TO USE: vibe.verify.email only when the app collects an email address from 
 // section does not depend on the proxy switch. It is not a network call the app makes: the platform's own beacon sends the name.
 // On by default; VIBE_TRACK_RULES=off on the worker removes it. Kept separate from VIBE_RULES so the main rules (and their tests) do not move.
 export const VIBE_TRACK_RULES = `
-## Usage events (window.vibeTrack)
+## Usage events (window.vibeTrack) - REQUIRED in every app that has buttons, forms or other actions
 The published app has a tiny platform function, window.vibeTrack(name), that counts how often something happens so the creator can see which parts of the app are used. It sends only the name: no values, no text the person typed, no email, no ids. It does not exist in previews or the exported Android app, so ALWAYS call it guarded, exactly like this: if (window.vibeTrack) vibeTrack("save_note"). Never define vibeTrack yourself, never wait for it and never let it change what the app does.
-- Call it on the 2 to 6 actions that show the app is really used, at the moment the action SUCCEEDED (after the save resolved, after the result is shown), never on page load, on every keystroke, in a loop or on a timer.
+- You MUST add these calls: put a guarded vibeTrack call in the handler of each of the 2 to 6 main actions (the actions that show the app is really used), at the moment the action SUCCEEDED (after the save resolved, after the result is shown), never on page load, on every keystroke, in a loop or on a timer.
 - Names: lowercase English words joined by _, at most 40 characters, fixed text in the code (never built from user input), describing the action: for example "start_game", "finish_quiz", "add_item", "save_note", "send_message", "generate_result", "share", "start_checkout".
 - If the app uses vibe.auth: call vibeTrack("sign_in") once after vibe.auth.user() first returns a user following a sign-in, and vibeTrack("sign_up") when the person's first own row is saved (or, without tables, together with "sign_in").
 - If the app uses vibe.pay: call vibeTrack("start_checkout") right before vibe.pay.checkout, and vibeTrack("purchase_done") when the page opens with ?vibe_pay=success.
