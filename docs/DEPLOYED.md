@@ -1,5 +1,15 @@
 # Deployed releases (Play)
 
+## vibe-proxy: keyless trading/brokerage scraping hosts refused, v19, 2026-12-16 22:36 UTC (PR #396)
+- `vibe-proxy` v18 -> v19, image registry.fly.io/vibe-proxy:deployment-01MA0FY5BD64TB44W5V53YR6TE, `flyctl deploy --remote-only --ha=false` from a clean detached worktree of origin/main 20a9215 (`platform` tree 064565ae26f47c5e79657401ddae37b5d62ec0b9, still equal to main's after #397). `platform/` had no change between v17's source (657990b) and #396, so only #396 rides. No secret, migration, DB or `fly.toml` change.
+- What changed: `platform/vibe-proxy/hostpolicy.js` lists hosts refused for app-declared connectors with NO creator key: finance.yahoo.com, finance.naver.com, stock.naver.com, finance.daum.net, kiwoom.com, investing.com, tradingview.com (host or true subdomain, case-insensitive). Such a call gets `403 {"error":"connector_blocked","message":"This service does not allow unofficial access. Use its official API with your own key instead."}` and nothing is sent upstream. Keyed connectors and built-ins are unaffected. Jobs record `connector_blocked`. Still allowed keyless: api.gateio.ws, api.bithumb.com, gutendex.com, api.open-meteo.com, nws.
+- NOT done: the worker static check and prompt (build box fork), so the model can still declare these hosts; the manifest is accepted at publish and refused at call time.
+- Apps affected: 3 enabled preview apps (one each for Yahoo, Naver, Kiwoom), none of which made a call in the last 30 days.
+- claudevin deploy-notes listed only the same six Android-only PRs (#330, #349, #350, #351, #352, #355). `agentctl deployed` was NOT run, so they stay `cv:merged`.
+- Tests: platform 1158 pass, 0 fail.
+- Verified live: Yahoo (`preview-133197a1-cf2`), Naver (`prev-37f7dea5`) and Kiwoom (`prev-b35b74ad`) connectors answer 403 `connector_blocked`; app `111` gets 200 from built-in nws and from keyless gateio. These five test calls are in `platform.usage_events`.
+- NOT verified: file hashes on the machine (`flyctl ssh console` timed out on the Fly API tunnel again). Parity rests on the clean-tree deploy and the live behaviour above.
+- Rollback: `flyctl deploy -a vibe-proxy --image registry.fly.io/vibe-proxy:deployment-01M98HB9SXFAP8C7S5FRS9XQQY` (v18 image).
 ## Android 2.7.17 (93) 2026-12-16: production inProgress 20% (staged by the release-approvals engine; 2.7.8 stays completed)
 - Source: origin/main `91d8f0f`, tag `play/2.7.17-93`. AAB sha256 `c2713313117cc7058d1f4c2e5b843c4ede0b02919f642bb5372cd948679f08ed`. [ra-staged play/2.7.17-93]
 - Every step of the rollout (time at each fraction, gate results, who changed it) is in the release-approvals ledger on the Mac mini; the earlier entry for this versionCode below records the internal upload and its checks.
