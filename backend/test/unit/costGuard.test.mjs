@@ -31,22 +31,23 @@ test('config: booked prices can only be raised above the floor', () => {
     assert.equal(costConfig({ VIBEBUILD_PRICE_GENERATE_USD: 'x' }).prices.generate, toMicro(PRICE_FLOOR_USD.generate));
 });
 
-test('booked prices: above the measured 95th percentile of a build (0.021) and a change (0.024), and not the old 0.10 / 0.05', () => {
-    assert.deepEqual([PRICE_FLOOR_USD.generate, PRICE_FLOOR_USD.retry, PRICE_FLOOR_USD.tweak], [0.03, 0.03, 0.03]);
+test('booked prices: the measured averages (0.010 a build, 0.011 a change) plus about 10%, not the old 0.03', () => {
+    assert.deepEqual([PRICE_FLOOR_USD.generate, PRICE_FLOOR_USD.retry, PRICE_FLOOR_USD.tweak], [0.011, 0.011, 0.012]);
     const { prices } = costConfig({});
-    assert.deepEqual([prices.generate, prices.retry, prices.tweak], [30000, 30000, 30000]);
+    assert.deepEqual([prices.generate, prices.retry, prices.tweak], [11000, 11000, 12000]);
 });
 
-test('booked prices: the default mode still only counts; a day over the ceiling refuses nothing', async () => {
-    const store = new MemorySpendStore();
-    const g = createCostGuard({ env: { VIBEBUILD_DAILY_BUDGET_USD: '0.06' }, store, log: () => {}, report: () => {} });
-    for (const kind of ['generate', 'tweak', 'generate', 'retry']) assert.equal((await g.book(kind, { established: true })).ok, true);
-    assert.equal(costConfig({}).budgetMode, 'report');
+test('budget: the default mode ENFORCES (answer 87); VIBEBUILD_BUDGET_MODE=report is the one-value rollback that refuses nothing', async () => {
+    assert.equal(costConfig({}).budgetMode, 'enforce');
+    const enforced = createCostGuard({ env: { VIBEBUILD_DAILY_BUDGET_USD: '0.03' }, store: new MemorySpendStore(), log: () => {}, report: () => {} });
+    assert.deepEqual(await Promise.all(['generate', 'generate', 'generate'].map(async (k) => (await enforced.book(k, { established: true })).ok)).then((x) => x), [true, true, false]);
+    const rolledBack = createCostGuard({ env: { VIBEBUILD_DAILY_BUDGET_USD: '0.03', VIBEBUILD_BUDGET_MODE: 'report' }, store: new MemorySpendStore(), log: () => {}, report: () => {} });
+    for (const kind of ['generate', 'tweak', 'generate', 'retry']) assert.equal((await rolledBack.book(kind, { established: true })).ok, true);
 });
 
-test('config: BOTH modes default to report (nothing refuses until switched on), and a typo never switches protection off', () => {
+test('config: the address windows default to report, the budget to enforce, and a typo never switches protection off', () => {
     assert.equal(costConfig({}).mode, 'report');
-    assert.equal(costConfig({}).budgetMode, 'report');
+    assert.equal(costConfig({}).budgetMode, 'enforce');
     assert.equal(costConfig({ COST_GUARD_MODE: 'off' }).mode, 'off');
     assert.equal(costConfig({ COST_GUARD_MODE: 'Report' }).mode, 'report');
     assert.equal(costConfig({ COST_GUARD_MODE: 'enforce' }).mode, 'enforce');
@@ -189,21 +190,30 @@ test('budget: the day rolls over at UTC midnight', async () => {
     assert.ok((await g.book('generate')).ok);
 });
 
-test('budget fails CLOSED in enforce mode when the store is down, and open (with a log) in report mode', async () => {
+test('budget FAILS OPEN when the store is down (answer 87): allowed, logged, and one alert to the owner per 10 minutes', async () => {
     const store = new MemorySpendStore(); store.failing = true;
-    const enforce = mk({ VIBEBUILD_BUDGET_MODE: 'enforce' }, { store });
-    const r = await enforce.g.book('generate');
-    assert.equal(r.ok, false); assert.equal(r.status, 503); assert.equal(r.body.code, 'budget_unavailable');
-    assert.equal(enforce.reports[0].flow, 'capacity:vibebuild_budget_store');
-    const report = mk({ VIBEBUILD_BUDGET_MODE: 'report' }, { store });
-    assert.equal((await report.g.book('generate')).ok, true);
-    assert.equal(report.g.stats.snapshot().totals.would_budget_unavailable, 1);
+    for (const mode of ['enforce', 'report']) {
+        const lines = [];
+        const reports = [];
+        const c = clock();
+        const g = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: mode }, store, now: c.now, log: (l) => lines.push(l), report: (flow, e) => reports.push({ flow, msg: e.message }) });
+        for (let i = 0; i < 5; i++) assert.equal((await g.book('generate')).ok, true);
+        assert.ok(lines.some((l) => /fail open/.test(l)));
+        assert.deepEqual(reports.map((r) => r.flow), ['capacity:vibebuild_budget_store']);
+        assert.match(reports[0].msg, /ALLOWED/);
+        c.advance(11 * 60_000);
+        await g.book('generate');
+        assert.equal(reports.length, 2);
+        assert.equal(g.stats.snapshot().totals.allowed_fail_open, 6);
+        assert.equal(g.stats.snapshot().totals.budget_unavailable, undefined);
+    }
 });
 
-test('budget fails closed when no store is wired at all (there is no in-memory fallback outside tests)', async () => {
-    const g = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: 'enforce' }, log: () => {}, report: () => {} });
-    const r = await g.book('generate');
-    assert.equal(r.ok, false); assert.equal(r.body.code, 'budget_unavailable');
+test('budget fails open when no store is wired at all (still no in-memory fallback outside tests)', async () => {
+    const reports = [];
+    const g = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: 'enforce' }, log: () => {}, report: (flow) => reports.push(flow) });
+    assert.equal((await g.book('generate')).ok, true);
+    assert.deepEqual(reports, ['capacity:vibebuild_budget_store']);
 });
 
 test('budget in report mode books and counts but never refuses, even past the ceiling', async () => {
@@ -221,7 +231,7 @@ test('budget off: nothing booked; kinds without a price (apk, save, fork) cost n
     store.paused = true;
     for (const k of ['apk', 'save', 'fork']) { const r = await g.book(k); assert.equal(r.ok, false); assert.equal(r.status, 503); assert.equal(r.body.code, 'paused'); }
     store.paused = false; store.failing = true;
-    assert.equal((await g.book('save')).body.code, 'budget_unavailable');
+    assert.equal((await g.book('save')).ok, true); // a dead store fails open
 });
 
 test('operator pause (database flag) refuses with 503 in enforce mode', async () => {
@@ -411,7 +421,7 @@ test('NOBODY ELSE CAN BURN A WINDOW: an unproved caller is keyed on the address,
     assert.equal(fresh.precheck('save', { req: req('55.5.5.5'), userId: 'victim-id', established: true }).ok, true);
 });
 
-test('RPC TIMEOUT: a budget call that never answers is a refusal in enforce mode and an allow (reported) in report mode, within the timeout', async () => {
+test('RPC TIMEOUT: a budget call that never answers is an allow (fail open, reported) in every mode, within the timeout', async () => {
     const never = { rpc: () => new Promise(() => {}) };
     const store = createSupabaseSpendStore(never, { timeoutMs: 40 });
     const t0 = Date.now();
@@ -419,9 +429,10 @@ test('RPC TIMEOUT: a budget call that never answers is a refusal in enforce mode
     assert.ok(Date.now() - t0 < 1000);
     const c = clock();
     const enforce = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: 'enforce' }, store, now: c.now, log: () => {}, report: () => {} });
+    const t1 = Date.now();
     const r = await enforce.book('generate');
-    assert.equal(r.ok, false); assert.equal(r.status, 503); assert.equal(r.body.code, 'budget_unavailable');
-    const report = createCostGuard({ env: {}, store, now: c.now, log: () => {}, report: () => {} });
+    assert.equal(r.ok, true); assert.ok(Date.now() - t1 < 1000);
+    const report = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: 'report' }, store, now: c.now, log: () => {}, report: () => {} });
     assert.equal((await report.book('generate')).ok, true);
     await assert.doesNotReject((async () => { const ok = new MemorySpendStore(); const g = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: 'enforce' }, store: ok, now: c.now, log: () => {}, report: () => {} }); const b = await g.book('generate'); await b.release(); })());
 });
