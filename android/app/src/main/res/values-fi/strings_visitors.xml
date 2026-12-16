@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Tärkeimmät tapahtumat</string>
     <string name="app_visitors_empty">Ei vielä käyntejä. Jaa sovelluksesi linkki.</string>
     <string name="app_visitors_error">Kävijämääriä ei voitu ladata.</string>
+    <string name="app_visitors_apk_title">Android-sovellus (APK)</string>
+    <string name="app_visitors_apk_installs">Asennukset</string>
+    <string name="app_visitors_apk_active">Aktiiviset asennukset</string>
+    <string name="app_visitors_apk_opens">Avaukset</string>
+    <string name="app_visitors_apk_downloads">Lataukset</string>
+    <string name="app_visitors_apk_hint">Android-vienneistä 17.12.2026 alkaen. Nimettömät määrät.</string>
 </resources>

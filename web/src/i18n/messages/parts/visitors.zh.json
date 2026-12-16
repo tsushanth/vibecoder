@@ -16,6 +16,14 @@
     "stripLabel": "每日访客，最近 {days} 天",
     "events": "热门事件",
     "noEvents": "还没有事件。你的应用可以用 vibe.track(\"name\") 记录一次点击。",
-    "since": "自 {date} 起统计"
+    "since": "自 {date} 起统计",
+    "apk": {
+      "title": "Android 应用（APK）",
+      "installs": "安装数",
+      "active": "活跃安装",
+      "opens": "打开次数",
+      "downloads": "下载数",
+      "hint": "统计 2026 年 12 月 17 日起导出的 Android 应用：首次打开、每部手机每天一次打开，以及你下载的 APK 文件。匿名，不含个人数据。"
+    }
   }
 }

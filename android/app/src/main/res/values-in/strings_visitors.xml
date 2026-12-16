@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Peristiwa teratas</string>
     <string name="app_visitors_empty">Belum ada kunjungan. Bagikan tautan aplikasimu.</string>
     <string name="app_visitors_error">Jumlah pengunjung gagal dimuat.</string>
+    <string name="app_visitors_apk_title">Aplikasi Android (APK)</string>
+    <string name="app_visitors_apk_installs">Pemasangan</string>
+    <string name="app_visitors_apk_active">Pemasangan aktif</string>
+    <string name="app_visitors_apk_opens">Dibuka</string>
+    <string name="app_visitors_apk_downloads">Unduhan</string>
+    <string name="app_visitors_apk_hint">Dari ekspor Android sejak 17 Des 2026. Hitungan anonim.</string>
 </resources>

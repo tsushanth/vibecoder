@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Glavni dogodki</string>
     <string name="app_visitors_empty">Obiskov še ni. Delite povezavo do aplikacije.</string>
     <string name="app_visitors_error">Števila obiskovalcev ni bilo mogoče naložiti.</string>
+    <string name="app_visitors_apk_title">Aplikacija za Android (APK)</string>
+    <string name="app_visitors_apk_installs">Namestitve</string>
+    <string name="app_visitors_apk_active">Aktivne namestitve</string>
+    <string name="app_visitors_apk_opens">Odpiranja</string>
+    <string name="app_visitors_apk_downloads">Prenosi</string>
+    <string name="app_visitors_apk_hint">Iz izvozov za Android od 17. dec. 2026. Anonimna štetja.</string>
 </resources>

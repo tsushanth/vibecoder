@@ -11,4 +11,10 @@
     <string name="app_visitors_events">मुख्य इवेंट</string>
     <string name="app_visitors_empty">अभी तक कोई विज़िट नहीं। अपने ऐप का लिंक शेयर करें।</string>
     <string name="app_visitors_error">विज़िटर लोड नहीं हुए।</string>
+    <string name="app_visitors_apk_title">Android ऐप (APK)</string>
+    <string name="app_visitors_apk_installs">इंस्टॉल</string>
+    <string name="app_visitors_apk_active">सक्रिय इंस्टॉल</string>
+    <string name="app_visitors_apk_opens">खोले गए</string>
+    <string name="app_visitors_apk_downloads">डाउनलोड</string>
+    <string name="app_visitors_apk_hint">17 दिसं 2026 से बने Android एक्सपोर्ट से। गुमनाम गिनती।</string>
 </resources>

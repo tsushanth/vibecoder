@@ -11,4 +11,10 @@
     <string name="app_visitors_events">اہم ایونٹس</string>
     <string name="app_visitors_empty">ابھی کوئی وزٹ نہیں۔ اپنی ایپ کا لنک شیئر کریں۔</string>
     <string name="app_visitors_error">وزیٹرز کی تعداد لوڈ نہیں ہوئی۔</string>
+    <string name="app_visitors_apk_title">Android ایپ (APK)</string>
+    <string name="app_visitors_apk_installs">انسٹالز</string>
+    <string name="app_visitors_apk_active">فعال انسٹالز</string>
+    <string name="app_visitors_apk_opens">کھولے گئے</string>
+    <string name="app_visitors_apk_downloads">ڈاؤن لوڈز</string>
+    <string name="app_visitors_apk_hint">17 دسمبر 2026 سے کیے گئے Android ایکسپورٹس سے۔ گمنام گنتی۔</string>
 </resources>

@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Viktigste hendelser</string>
     <string name="app_visitors_empty">Ingen besøk ennå. Del lenken til appen din.</string>
     <string name="app_visitors_error">Antall besøkende ble ikke lastet inn.</string>
+    <string name="app_visitors_apk_title">Android-app (APK)</string>
+    <string name="app_visitors_apk_installs">Installasjoner</string>
+    <string name="app_visitors_apk_active">Aktive installasjoner</string>
+    <string name="app_visitors_apk_opens">Åpninger</string>
+    <string name="app_visitors_apk_downloads">Nedlastinger</string>
+    <string name="app_visitors_apk_hint">Fra Android-eksporter siden 17. des. 2026. Anonyme tall.</string>
 </resources>

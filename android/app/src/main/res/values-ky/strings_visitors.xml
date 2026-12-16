@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Негизги окуялар</string>
     <string name="app_visitors_empty">Азырынча келүү жок. Колдонмонун шилтемесин бөлүшүңүз.</string>
     <string name="app_visitors_error">Келүүчүлөрдүн саны жүктөлгөн жок.</string>
+    <string name="app_visitors_apk_title">Android колдонмосу (APK)</string>
+    <string name="app_visitors_apk_installs">Орнотуулар</string>
+    <string name="app_visitors_apk_active">Активдүү орнотуулар</string>
+    <string name="app_visitors_apk_opens">Ачуулар</string>
+    <string name="app_visitors_apk_downloads">Жүктөөлөр</string>
+    <string name="app_visitors_apk_hint">2026-жылдын 17-декабрынан бери Android экспортторунан. Аноним сандар.</string>
 </resources>

@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Matukio makuu</string>
     <string name="app_visitors_empty">Bado hakuna ziara. Shiriki kiungo cha programu yako.</string>
     <string name="app_visitors_error">Idadi ya wageni haikupakia.</string>
+    <string name="app_visitors_apk_title">Programu ya Android (APK)</string>
+    <string name="app_visitors_apk_installs">Usakinishaji</string>
+    <string name="app_visitors_apk_active">Usakinishaji hai</string>
+    <string name="app_visitors_apk_opens">Mara zilizofunguliwa</string>
+    <string name="app_visitors_apk_downloads">Vipakuliwa</string>
+    <string name="app_visitors_apk_hint">Kutoka kwa uhamishaji wa Android tangu 17 Des 2026. Hesabu bila majina.</string>
 </resources>

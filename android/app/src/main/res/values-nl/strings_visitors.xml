@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Belangrijkste gebeurtenissen</string>
     <string name="app_visitors_empty">Nog geen bezoeken. Deel de link van je app.</string>
     <string name="app_visitors_error">Bezoekersaantallen zijn niet geladen.</string>
+    <string name="app_visitors_apk_title">Android-app (APK)</string>
+    <string name="app_visitors_apk_installs">Installaties</string>
+    <string name="app_visitors_apk_active">Actieve installaties</string>
+    <string name="app_visitors_apk_opens">Keer geopend</string>
+    <string name="app_visitors_apk_downloads">Gedownload</string>
+    <string name="app_visitors_apk_hint">Uit Android-exports sinds 17 dec. 2026. Anonieme aantallen.</string>
 </resources>

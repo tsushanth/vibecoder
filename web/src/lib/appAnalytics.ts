@@ -10,7 +10,26 @@ export type AppAnalytics = {
   totals: Record<Metric, number>;
   series: Record<Metric, DayValue[]>;
   events: { name: string; count: number }[];
+  /** Exported Android app (APK): absent when the server has no such numbers. */
+  apk: ApkUsage | null;
 };
+
+export const APK_METRICS = ['installs', 'active', 'opens', 'downloads'] as const;
+export type ApkMetric = (typeof APK_METRICS)[number];
+export type ApkUsage = { totals: Record<ApkMetric, number> };
+
+/** The exported-app block, or null when it is missing or any number in it is not a count. */
+export function parseApk(raw: unknown): ApkUsage | null {
+  const t = raw && typeof raw === 'object' ? ((raw as Record<string, unknown>).totals as Record<string, unknown> | undefined) : undefined;
+  if (!t || typeof t !== 'object') return null;
+  const totals = {} as Record<ApkMetric, number>;
+  for (const m of APK_METRICS) {
+    const n = count(t[m]);
+    if (n === null) return null;
+    totals[m] = n;
+  }
+  return { totals };
+}
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const EVENT = /^[a-z0-9_-]{1,40}$/;
@@ -40,7 +59,7 @@ export function parseAppAnalytics(body: unknown): AppAnalytics | null {
     .map((e) => ({ name: e.name as string, count: e.count as number }));
   const days = count(b.days) ?? 7;
   const since = typeof b.since === 'string' && DAY.test(b.since) ? b.since : null;
-  return { days, since, totals, series, events };
+  return { days, since, totals, series, events, apk: parseApk(b.apk) };
 }
 
 /** One value per day from `from` to `to` (inclusive, UTC), zero where the series has no row: for a small bar strip. */

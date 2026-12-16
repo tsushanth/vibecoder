@@ -11,4 +11,10 @@
     <string name="app_visitors_events">أبرز الأحداث</string>
     <string name="app_visitors_empty">لا زيارات بعد. شارك رابط تطبيقك.</string>
     <string name="app_visitors_error">تعذّر تحميل أعداد الزوار.</string>
+    <string name="app_visitors_apk_title">تطبيق Android (APK)</string>
+    <string name="app_visitors_apk_installs">عمليات التثبيت</string>
+    <string name="app_visitors_apk_active">التثبيتات النشطة</string>
+    <string name="app_visitors_apk_opens">مرات الفتح</string>
+    <string name="app_visitors_apk_downloads">التنزيلات</string>
+    <string name="app_visitors_apk_hint">من تصديرات Android منذ 17 ديسمبر 2026. أعداد مجهولة الهوية.</string>
 </resources>

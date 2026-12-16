@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Evenimente principale</string>
     <string name="app_visitors_empty">Încă nu există vizite. Distribuie linkul aplicației.</string>
     <string name="app_visitors_error">Numărul de vizitatori nu s-a încărcat.</string>
+    <string name="app_visitors_apk_title">Aplicație Android (APK)</string>
+    <string name="app_visitors_apk_installs">Instalări</string>
+    <string name="app_visitors_apk_active">Instalări active</string>
+    <string name="app_visitors_apk_opens">Deschideri</string>
+    <string name="app_visitors_apk_downloads">Descărcări</string>
+    <string name="app_visitors_apk_hint">Din exporturile Android din 17 dec. 2026. Numărători anonime.</string>
 </resources>

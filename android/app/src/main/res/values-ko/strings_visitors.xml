@@ -11,4 +11,10 @@
     <string name="app_visitors_events">주요 이벤트</string>
     <string name="app_visitors_empty">아직 방문이 없어요. 앱 링크를 공유해 보세요.</string>
     <string name="app_visitors_error">방문자 수를 불러오지 못했어요.</string>
+    <string name="app_visitors_apk_title">Android 앱 (APK)</string>
+    <string name="app_visitors_apk_installs">설치</string>
+    <string name="app_visitors_apk_active">활성 설치</string>
+    <string name="app_visitors_apk_opens">실행</string>
+    <string name="app_visitors_apk_downloads">다운로드</string>
+    <string name="app_visitors_apk_hint">2026년 12월 17일 이후 Android 내보내기 기준. 익명 집계입니다.</string>
 </resources>

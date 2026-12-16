@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Հիմնական իրադարձություններ</string>
     <string name="app_visitors_empty">Դեռ այցելություններ չկան։ Կիսվեք հավելվածի հղումով։</string>
     <string name="app_visitors_error">Այցելուների թվերը չբեռնվեցին։</string>
+    <string name="app_visitors_apk_title">Android հավելված (APK)</string>
+    <string name="app_visitors_apk_installs">Տեղադրումներ</string>
+    <string name="app_visitors_apk_active">Ակտիվ տեղադրումներ</string>
+    <string name="app_visitors_apk_opens">Բացումներ</string>
+    <string name="app_visitors_apk_downloads">Ներբեռնումներ</string>
+    <string name="app_visitors_apk_hint">Android արտահանումներից՝ 2026 դեկ 17-ից։ Անանուն թվեր։</string>
 </resources>

@@ -16,6 +16,14 @@
     "stripLabel": "Besucher pro Tag, letzte {days} Tage",
     "events": "Häufigste Ereignisse",
     "noEvents": "Noch keine Ereignisse. Deine App kann einen Tipp mit vibe.track(\"name\") zählen.",
-    "since": "Gezählt seit {date}"
+    "since": "Gezählt seit {date}",
+    "apk": {
+      "title": "Android-App (APK)",
+      "installs": "Installationen",
+      "active": "Aktive Installationen",
+      "opens": "Öffnungen",
+      "downloads": "Heruntergeladen",
+      "hint": "Gezählt für Android-Exporte ab dem 17. Dez. 2026: erste Starts, ein Start pro Handy und Tag und die APK-Dateien, die du heruntergeladen hast. Anonym, keine persönlichen Daten."
+    }
   }
 }

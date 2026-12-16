@@ -18,7 +18,7 @@ import com.kreativekoala.vibecoder.ui.theme.*
 
 /**
  * "Visitors" card on a project, for its creator: visitors, page views, returning visitors and sign-ups of the published app over the last
- * 7 or 30 days, and its most counted events. Counts and event names only. Hidden when the server says the project is not this creator's.
+ * 7 or 30 days, its most counted events, and the exported Android app's installs, opens and downloads. Counts and event names only. Hidden when the server says the project is not this creator's.
  */
 @Composable
 fun VisitorsSection(projectId: String, modifier: Modifier = Modifier, viewModel: VisitorsViewModel = hiltViewModel()) {
@@ -69,6 +69,18 @@ private fun Ready(st: VisitorsState.Ready) {
     }
     if ((t.pageviews ?: 0) == 0) {
         Text(stringResource(R.string.app_visitors_empty), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+    }
+    st.data.apkTotals?.let { apk ->
+        Text(stringResource(R.string.app_visitors_apk_title), style = MaterialTheme.typography.labelMedium, color = TextTertiary)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Metric(stringResource(R.string.app_visitors_apk_installs), apk.installs ?: 0, Modifier.weight(1f))
+            Metric(stringResource(R.string.app_visitors_apk_active), apk.active ?: 0, Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Metric(stringResource(R.string.app_visitors_apk_opens), apk.opens ?: 0, Modifier.weight(1f))
+            Metric(stringResource(R.string.app_visitors_apk_downloads), apk.downloads ?: 0, Modifier.weight(1f))
+        }
+        Text(stringResource(R.string.app_visitors_apk_hint), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
     }
     val events = st.data.topEvents()
     if (events.isNotEmpty()) {

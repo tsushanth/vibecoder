@@ -11,4 +11,10 @@
     <string name="app_visitors_events">მთავარი მოვლენები</string>
     <string name="app_visitors_empty">ვიზიტები ჯერ არ არის. გააზიარეთ აპის ბმული.</string>
     <string name="app_visitors_error">ვიზიტორების რაოდენობა ვერ ჩაიტვირთა.</string>
+    <string name="app_visitors_apk_title">Android აპი (APK)</string>
+    <string name="app_visitors_apk_installs">ინსტალაციები</string>
+    <string name="app_visitors_apk_active">აქტიური ინსტალაციები</string>
+    <string name="app_visitors_apk_opens">გახსნები</string>
+    <string name="app_visitors_apk_downloads">ჩამოტვირთვები</string>
+    <string name="app_visitors_apk_hint">Android ექსპორტებიდან 2026 წლის 17 დეკ-დან. ანონიმური რიცხვები.</string>
 </resources>

@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Ngjarjet kryesore</string>
     <string name="app_visitors_empty">Ende nuk ka vizita. Ndaje lidhjen e aplikacionit.</string>
     <string name="app_visitors_error">Numri i vizitorëve nuk u ngarkua.</string>
+    <string name="app_visitors_apk_title">Aplikacion Android (APK)</string>
+    <string name="app_visitors_apk_installs">Instalime</string>
+    <string name="app_visitors_apk_active">Instalime aktive</string>
+    <string name="app_visitors_apk_opens">Hapje</string>
+    <string name="app_visitors_apk_downloads">Shkarkime</string>
+    <string name="app_visitors_apk_hint">Nga eksportet Android që nga 17 dhj 2026. Numërime anonime.</string>
 </resources>

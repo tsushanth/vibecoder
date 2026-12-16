@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Häufigste Ereignisse</string>
     <string name="app_visitors_empty">Noch keine Besuche. Teile den Link deiner App.</string>
     <string name="app_visitors_error">Die Besucherzahlen wurden nicht geladen.</string>
+    <string name="app_visitors_apk_title">Android-App (APK)</string>
+    <string name="app_visitors_apk_installs">Installationen</string>
+    <string name="app_visitors_apk_active">Aktive Installationen</string>
+    <string name="app_visitors_apk_opens">Öffnungen</string>
+    <string name="app_visitors_apk_downloads">Heruntergeladen</string>
+    <string name="app_visitors_apk_hint">Aus Android-Exporten seit 17. Dez. 2026. Anonyme Zahlen.</string>
 </resources>

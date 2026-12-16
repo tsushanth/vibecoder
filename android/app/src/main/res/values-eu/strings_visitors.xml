@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Gertaera nagusiak</string>
     <string name="app_visitors_empty">Oraindik ez dago bisitarik. Partekatu zure aplikazioaren esteka.</string>
     <string name="app_visitors_error">Ezin izan dira bisitariak kargatu.</string>
+    <string name="app_visitors_apk_title">Android aplikazioa (APK)</string>
+    <string name="app_visitors_apk_installs">Instalazioak</string>
+    <string name="app_visitors_apk_active">Instalazio aktiboak</string>
+    <string name="app_visitors_apk_opens">Irekiera</string>
+    <string name="app_visitors_apk_downloads">Deskargak</string>
+    <string name="app_visitors_apk_hint">2026ko abenduaren 17tik aurrerako Android esportazioetatik. Zenbaketa anonimoak.</string>
 </resources>

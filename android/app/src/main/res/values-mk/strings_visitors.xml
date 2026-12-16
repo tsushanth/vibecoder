@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Главни настани</string>
     <string name="app_visitors_empty">Сè уште нема посети. Споделете ја врската до апликацијата.</string>
     <string name="app_visitors_error">Бројот на посетители не се вчита.</string>
+    <string name="app_visitors_apk_title">Апликација за Android (APK)</string>
+    <string name="app_visitors_apk_installs">Инсталации</string>
+    <string name="app_visitors_apk_active">Активни инсталации</string>
+    <string name="app_visitors_apk_opens">Отворања</string>
+    <string name="app_visitors_apk_downloads">Преземања</string>
+    <string name="app_visitors_apk_hint">Од извози за Android од 17 дек 2026. Анонимни бројки.</string>
 </resources>

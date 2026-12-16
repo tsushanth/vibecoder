@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Əsas hadisələr</string>
     <string name="app_visitors_empty">Hələ ziyarət yoxdur. Tətbiqinizin linkini paylaşın.</string>
     <string name="app_visitors_error">Ziyarətçi sayları yüklənmədi.</string>
+    <string name="app_visitors_apk_title">Android tətbiqi (APK)</string>
+    <string name="app_visitors_apk_installs">Quraşdırmalar</string>
+    <string name="app_visitors_apk_active">Aktiv quraşdırmalar</string>
+    <string name="app_visitors_apk_opens">Açılışlar</string>
+    <string name="app_visitors_apk_downloads">Endirmələr</string>
+    <string name="app_visitors_apk_hint">17 dek 2026-dan bəri Android ixraclarından. Anonim saylar.</string>
 </resources>

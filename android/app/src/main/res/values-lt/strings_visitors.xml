@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Pagrindiniai įvykiai</string>
     <string name="app_visitors_empty">Apsilankymų dar nėra. Pasidalykite programėlės nuoroda.</string>
     <string name="app_visitors_error">Lankytojų skaičiai neįkelti.</string>
+    <string name="app_visitors_apk_title">Android programa (APK)</string>
+    <string name="app_visitors_apk_installs">Įdiegimai</string>
+    <string name="app_visitors_apk_active">Aktyvūs įdiegimai</string>
+    <string name="app_visitors_apk_opens">Atidarymai</string>
+    <string name="app_visitors_apk_downloads">Atsisiuntimai</string>
+    <string name="app_visitors_apk_hint">Iš Android eksportų nuo 2026 m. gruod. 17 d. Anoniminiai skaičiai.</string>
 </resources>

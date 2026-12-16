@@ -16,6 +16,14 @@
     "stripLabel": "Visitors per day, last {days} days",
     "events": "Top events",
     "noEvents": "No events yet. Your app can count a tap with vibe.track(\"name\").",
-    "since": "Counted since {date}"
+    "since": "Counted since {date}",
+    "apk": {
+      "title": "Android app (APK)",
+      "installs": "Installs",
+      "active": "Active installs",
+      "opens": "Opens",
+      "downloads": "Downloads",
+      "hint": "Counted from Android exports made from 17 Dec 2026 on: first opens, one open per phone per day, and APK files you downloaded. Anonymous, no personal data."
+    }
   }
 }

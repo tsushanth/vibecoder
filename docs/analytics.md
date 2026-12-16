@@ -158,6 +158,26 @@ last visit (opportunistically, inside `vibebuild_record_app_view`).
   Data panel. Metrics `pageviews`, `visitors`, `returning`, `signups` (new rows in `platform.end_users` for the app's published
   names), each as totals plus a daily series; the window totals for visitors and returning are distinct over the window.
 
+## Exported Android apps (APKs)
+
+Migration `20261217000200_apk_usage.sql`. An exported APK loads its pages from inside the APK, so the visit beacon above never fires.
+- Opens: the API adds a script to the bundle's root `index.html` before the build worker packs it (`backend/lib/apkUsage.js`,
+  `withApkPing`), so the legacy shell and the Capacitor shell both carry it; nothing changes on the build box. First open makes a random
+  32-hex install id in the WebView's localStorage (`__vb_iid`); a few seconds after start, at most once per UTC day (`__vb_iid_day`,
+  set only once the post went out), it sends a no-cors `POST https://vibecoder-api.fly.dev/api/apk/open` with `p=<project id>&i=<id>`.
+  Offline or blocked: nothing, next open retries. `APK_OPEN_PING=off` on vibecoder-api stops adding it to new exports.
+- `vibebuild_app_installs` (`project_id`, `install_hash` = first 32 hex of `sha256(project_id:apk:id)`, `first_day`, `last_day`;
+  deleted 180 days after the last open) and `vibebuild_app_apk_daily` (`project_id`, `day`, `installs` = first opens, `opens` =
+  distinct installs that opened that day, `downloads`). Cap: 300 opens per address per app per day (in-memory keyed digest).
+- Downloads: every APK file the API hands out. The link form now returns `/api/apk/download/<signed token>` (HMAC with
+  `INTERNAL_SECRET`, same 10-minute life), which counts once per link and redirects to a fresh 60-second storage link; the inline
+  form counts on delivery. These are the creator's own downloads: nobody else gets an APK from us, so installs on other phones show
+  up only as installs/opens.
+- Read: the `apk` block of `GET /api/projects/:id/analytics` (RPC `vibebuild_app_apk_usage`): totals `installs`, `active` (distinct
+  installs that opened in the window), `opens`, `downloads`. Shown under Visitors in the web Data panel and the Android Visitors card.
+- Only exports made after this ships carry the script. Exports whose app has a Content-Security-Policy without
+  `connect-src https://vibecoder-api.fly.dev` will not report.
+
 ## Notices
 
 ```sql

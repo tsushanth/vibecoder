@@ -11,4 +11,10 @@
     <string name="app_visitors_events">よく使われたイベント</string>
     <string name="app_visitors_empty">まだ訪問はありません。アプリのリンクを共有しましょう。</string>
     <string name="app_visitors_error">訪問者数を読み込めませんでした。</string>
+    <string name="app_visitors_apk_title">Android アプリ（APK）</string>
+    <string name="app_visitors_apk_installs">インストール</string>
+    <string name="app_visitors_apk_active">アクティブなインストール</string>
+    <string name="app_visitors_apk_opens">起動回数</string>
+    <string name="app_visitors_apk_downloads">ダウンロード</string>
+    <string name="app_visitors_apk_hint">2026年12月17日以降の Android エクスポートから。匿名の集計です。</string>
 </resources>

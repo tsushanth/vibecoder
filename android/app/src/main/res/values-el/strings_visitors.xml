@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Κορυφαία συμβάντα</string>
     <string name="app_visitors_empty">Δεν υπάρχουν επισκέψεις ακόμα. Μοιραστείτε τον σύνδεσμο της εφαρμογής.</string>
     <string name="app_visitors_error">Οι αριθμοί επισκεπτών δεν φορτώθηκαν.</string>
+    <string name="app_visitors_apk_title">Εφαρμογή Android (APK)</string>
+    <string name="app_visitors_apk_installs">Εγκαταστάσεις</string>
+    <string name="app_visitors_apk_active">Ενεργές εγκαταστάσεις</string>
+    <string name="app_visitors_apk_opens">Ανοίγματα</string>
+    <string name="app_visitors_apk_downloads">Λήψεις</string>
+    <string name="app_visitors_apk_hint">Από εξαγωγές Android από 17 Δεκ 2026. Ανώνυμες μετρήσεις.</string>
 </resources>

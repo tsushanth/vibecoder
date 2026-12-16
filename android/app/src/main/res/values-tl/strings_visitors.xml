@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Nangungunang event</string>
     <string name="app_visitors_empty">Wala pang bisita. I-share ang link ng app mo.</string>
     <string name="app_visitors_error">Hindi na-load ang bilang ng bisita.</string>
+    <string name="app_visitors_apk_title">App sa Android (APK)</string>
+    <string name="app_visitors_apk_installs">Mga install</string>
+    <string name="app_visitors_apk_active">Mga aktibong install</string>
+    <string name="app_visitors_apk_opens">Mga pagbukas</string>
+    <string name="app_visitors_apk_downloads">Mga download</string>
+    <string name="app_visitors_apk_hint">Mula sa mga Android export mula 17 Dis 2026. Hindi kilalang bilang.</string>
 </resources>

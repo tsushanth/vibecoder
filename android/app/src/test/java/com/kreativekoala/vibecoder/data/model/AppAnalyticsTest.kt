@@ -30,4 +30,14 @@ class AppAnalyticsTest {
         assertEquals(VisitorsState.Hidden, VisitorsViewModel.stateFor(401))
         assertEquals(VisitorsState.Error, VisitorsViewModel.stateFor(503))
     }
+
+    @Test fun apk_block_is_read_when_complete_and_dropped_otherwise() {
+        val ok = gson.fromJson("""{"totals":{"pageviews":1,"visitors":1,"returning":0,"signups":0},"apk":{"totals":{"installs":3,"active":4,"opens":9,"downloads":2}}}""", AppAnalyticsResponse::class.java)
+        assertEquals(AppApkTotals(3, 4, 9, 2), ok.apkTotals)
+        val none = gson.fromJson("""{"totals":{"pageviews":1,"visitors":1,"returning":0,"signups":0}}""", AppAnalyticsResponse::class.java)
+        assertNull(none.apkTotals)
+        assertTrue(none.isComplete)
+        val broken = gson.fromJson("""{"totals":{"pageviews":1,"visitors":1,"returning":0,"signups":0},"apk":{"totals":{"installs":3,"opens":9,"downloads":2}}}""", AppAnalyticsResponse::class.java)
+        assertNull(broken.apkTotals)
+    }
 }

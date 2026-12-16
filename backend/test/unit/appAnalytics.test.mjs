@@ -2,7 +2,7 @@ import '../helpers/env.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
-import { createAppAnalyticsRouter, shapeAnalytics } from '../../routes/appAnalytics.routes.js';
+import { createAppAnalyticsRouter, shapeAnalytics, shapeApk } from '../../routes/appAnalytics.routes.js';
 import { listen } from '../helpers/http.mjs';
 
 const P = '11111111-1111-4111-8111-111111111111';
@@ -13,12 +13,18 @@ const RAW = {
     events: [{ name: 'signup_click', count: 4 }, { name: '<b>bad</b>', count: 9 }],
 };
 
-async function serve({ user = 'u1', data = RAW, error = null } = {}) {
-    const calls = []; const reports = [];
+const APK = { totals: { installs: 3, active: 4, opens: 9, downloads: 2 }, series: { installs: [{ day: '2026-12-16', value: 3 }], opens: [{ day: '2026-12-16', value: 9 }], downloads: [] } };
+
+async function serve({ user = 'u1', data = RAW, error = null, apk = { data: APK, error: null } } = {}) {
+    const calls = []; const reports = []; const apkCalls = [];
     const app = express();
-    app.use('/api/projects/:id/analytics', createAppAnalyticsRouter({ verifyUser: async () => user, report: (f) => reports.push(f), client: { rpc: async (...a) => { calls.push(a); return { data, error }; } } }));
+    const rpc = async (name, args) => {
+        if (name === 'vibebuild_app_apk_usage') { apkCalls.push([name, args]); if (apk instanceof Error) throw apk; return apk; }
+        calls.push([name, args]); return { data, error };
+    };
+    app.use('/api/projects/:id/analytics', createAppAnalyticsRouter({ verifyUser: async () => user, report: (f) => reports.push(f), client: { rpc } }));
     const s = await listen(app);
-    return { calls, reports, get: (path) => fetch(`${s.base}/api/projects/${path}`), close: s.close };
+    return { calls, apkCalls, reports, get: (path) => fetch(`${s.base}/api/projects/${path}`), close: s.close };
 }
 
 test('the creator gets totals, daily series per metric and top events; identity comes from the token', async () => {
@@ -65,4 +71,32 @@ test('shapeAnalytics tolerates an empty answer', () => {
     assert.deepEqual(b.totals, { pageviews: 0, visitors: 0, returning: 0, signups: 0 });
     assert.deepEqual(b.series.visitors, []);
     assert.equal(b.since, null);
+});
+
+test('the exported-app block (installs, active installs, opens, downloads) rides along; same identity and days', async () => {
+    const s = await serve();
+    const body = await (await s.get(`${P}/analytics?days=30`)).json();
+    await s.close();
+    assert.deepEqual(s.apkCalls, [['vibebuild_app_apk_usage', { p_project: P, p_user: 'u1', p_days: 30 }]]);
+    assert.deepEqual(body.apk.totals, { installs: 3, active: 4, opens: 9, downloads: 2 });
+    assert.deepEqual(body.apk.series.opens, [{ day: '2026-12-16', value: 9 }]);
+});
+
+test('when the APK numbers fail (migration missing) the visitor answer still comes, without an apk block, and it is reported', async () => {
+    for (const apk of [{ data: null, error: { code: '42883' } }, new Error('down')]) {
+        const s = await serve({ apk });
+        const r = await s.get(`${P}/analytics`);
+        const body = await r.json();
+        await s.close();
+        assert.equal(r.status, 200);
+        assert.equal(body.apk, undefined);
+        assert.deepEqual(body.totals, { pageviews: 12, visitors: 5, returning: 2, signups: 1 });
+        assert.deepEqual(s.reports, ['analytics:apk']);
+    }
+});
+
+test('shapeApk: null for nothing, clean counts otherwise', () => {
+    assert.equal(shapeApk(null), null);
+    assert.equal(shapeApk({}), null);
+    assert.deepEqual(shapeApk({ totals: { installs: '2', active: -1 } }), { totals: { installs: 2, active: 0, opens: 0, downloads: 0 }, series: { installs: [], opens: [], downloads: [] } });
 });

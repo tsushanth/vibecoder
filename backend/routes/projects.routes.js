@@ -3,6 +3,22 @@ import { isWorkerKey } from '../lib/workerKey.js';
 import { deployServerHeaders } from '../lib/deployServerAuth.js';
 import { apkHostFor } from '../lib/apkHost.js';
 import { wantsLink, linkDeliveryEnabled, storeApk, downloadLink, sweepExports, exportFileName } from '../lib/apkExport.js';
+import { withApkPing, downloadToken } from '../lib/apkUsage.js';
+import { recordDownload as recordApkDownload } from './apkUsage.routes.js';
+import { requireSecret as requireApkSecret } from '../lib/requireSecret.js';
+
+// A download address on this API that counts the fetch (routes/apkUsage.routes.js); null (use the plain storage link) when it
+// cannot be made, e.g. no INTERNAL_SECRET.
+function countedDownloadUrl(projectId, path, fileName, expiresAt) {
+    try {
+        const expiresAtSec = Math.floor(Date.parse(expiresAt) / 1000);
+        if (!Number.isInteger(expiresAtSec)) return null;
+        const token = downloadToken(requireApkSecret('INTERNAL_SECRET'), { projectId, path, fileName, expiresAtSec });
+        return `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/apk/download/${token}`;
+    } catch {
+        return null;
+    }
+}
 import express from 'express';
 import { supabase, supabaseAdmin } from '../config/database.js';
 import {
@@ -2197,6 +2213,8 @@ router.post('/:id/export-apk', async (req, res) => {
         // an APK is made to be passed around: it does not carry a leftover reference picture
         bundle = withoutHiddenFiles(withoutReferencePicture(bundle));
         if (!bundle) return fail(400, 'Could not retrieve project bundle. Try previewing the project first.', 'NO_RESULT');
+        // anonymous first/daily open ping, in the one file both shells load (lib/apkUsage.js); unchanged bundle if it cannot be added
+        if (process.env.APK_OPEN_PING !== 'off') bundle = withApkPing(bundle, id, { log: console.warn });
 
         console.log(`[export-apk] Building APK for project ${id}: "${project.title}"`);
 
@@ -2237,9 +2255,12 @@ router.post('/:id/export-apk', async (req, res) => {
             if (!link.url) return fail(500, 'Export failed: could not prepare the download', 'SAVE_FAILED');
             res.set('Cache-Control', 'no-store');
             appEvents.emit('export_ready', { userId, props: { source, duration_ms: Date.now() - startedAt } });
-            return res.json({ success: true, downloadUrl: link.url, expiresAt: link.expiresAt, fileName: exportFileName(project.title), apkSize: result.apkSize });
+            // the link handed out counts the download when it is fetched, then redirects to a fresh storage link
+            const counted = countedDownloadUrl(id, stored.path, exportFileName(project.title), link.expiresAt);
+            return res.json({ success: true, downloadUrl: counted || link.url, expiresAt: link.expiresAt, fileName: exportFileName(project.title), apkSize: result.apkSize });
         }
         appEvents.emit('export_ready', { userId, props: { source, duration_ms: Date.now() - startedAt } });
+        if (result?.apk) recordApkDownload(supabase, id);
         res.json(result);
     } catch (error) {
         console.error(`[export-apk] Error:`, error.message);
