@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Anza na ufunguo wa majaribio (unaanza na sk_test_) na ujaribu ununuzi kwa kadi ya majaribio ya Stripe.</string>
     <string name="pay_banner_step3">3. Ongeza anwani ya webhook iliyoonyeshwa hapa chini kwenye Stripe (Developers → Webhooks) na ubandike siri yake ya kusaini, ili maagizo yaliyolipwa yarekodiwe.</string>
     <string name="pay_banner_action">Ongeza ufunguo wangu wa Stripe</string>
+    <string name="pay_connect_body">Unganisha akaunti yako ya Stripe ili wanunuzi waweze kulipa. Hadi wakati huo, wataona hitilafu.</string>
+    <string name="pay_connect_action">Unganisha na Stripe</string>
+    <string name="pay_connect_pending">Stripe bado inahitaji maelezo machache kabla malipo hayajaanza.</string>
+    <string name="pay_connect_connected">Stripe imeunganishwa: wanunuzi hulipa kwenye akaunti yako ya Stripe.</string>
+    <string name="pay_connect_test_mode">(hali ya majaribio)</string>
+    <string name="pay_connect_disconnect">Tenganisha</string>
+    <string name="pay_connect_disconnect_title">Utenganishe Stripe?</string>
+    <string name="pay_connect_disconnect_message">Wanunuzi hawawezi kulipa hadi uunganishe tena. Akaunti yako ya Stripe yenyewe haibadiliki.</string>
 </resources>

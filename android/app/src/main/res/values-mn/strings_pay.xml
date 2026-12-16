@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Туршилтын түлхүүрээр эхэлж (sk_test_-ээр эхэлнэ) Stripe-ийн туршилтын картаар худалдан авалт хийж үзээрэй.</string>
     <string name="pay_banner_step3">3. Доор харуулсан webhook хаягийг Stripe-д (Developers → Webhooks) нэмж, гарын үсгийн нууцыг нь буулгавал төлөгдсөн захиалгууд бүртгэгдэнэ.</string>
     <string name="pay_banner_action">Миний Stripe түлхүүрийг нэмэх</string>
+    <string name="pay_connect_body">Худалдан авагчид төлбөр төлөх боломжтой болохын тулд Stripe бүртгэлээ холбоно уу. Тэр болтол тэд алдаа харна.</string>
+    <string name="pay_connect_action">Stripe-тэй холбох</string>
+    <string name="pay_connect_pending">Төлбөр эхлэхээс өмнө Stripe-д хэдэн мэдээлэл дутуу байна.</string>
+    <string name="pay_connect_connected">Stripe холбогдсон: худалдан авагчид таны Stripe бүртгэлд төлнө.</string>
+    <string name="pay_connect_test_mode">(туршилтын горим)</string>
+    <string name="pay_connect_disconnect">Салгах</string>
+    <string name="pay_connect_disconnect_title">Stripe-г салгах уу?</string>
+    <string name="pay_connect_disconnect_message">Та дахин холбох хүртэл худалдан авагчид төлбөр төлөх боломжгүй. Таны Stripe бүртгэл өөрөө өөрчлөгдөхгүй.</string>
 </resources>

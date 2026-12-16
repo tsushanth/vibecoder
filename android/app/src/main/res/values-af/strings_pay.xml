@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Begin met \'n toetssleutel (dit begin met sk_test_) en probeer \'n aankoop met \'n Stripe-toetskaart.</string>
     <string name="pay_banner_step3">3. Voeg die webhook-adres hieronder in Stripe by (Developers → Webhooks) en plak sy ondertekeningsgeheim, sodat betaalde bestellings aangeteken word.</string>
     <string name="pay_banner_action">Voeg my Stripe-sleutel by</string>
+    <string name="pay_connect_body">Koppel jou Stripe-rekening sodat kopers kan betaal. Tot dan sien hulle \'n fout.</string>
+    <string name="pay_connect_action">Koppel met Stripe</string>
+    <string name="pay_connect_pending">Stripe het nog \'n paar besonderhede nodig voordat betalings kan begin.</string>
+    <string name="pay_connect_connected">Stripe gekoppel: kopers betaal in jou Stripe-rekening.</string>
+    <string name="pay_connect_test_mode">(toetsmodus)</string>
+    <string name="pay_connect_disconnect">Ontkoppel</string>
+    <string name="pay_connect_disconnect_title">Ontkoppel Stripe?</string>
+    <string name="pay_connect_disconnect_message">Kopers kan nie betaal voordat jy weer koppel nie. Jou Stripe-rekening self word nie verander nie.</string>
 </resources>

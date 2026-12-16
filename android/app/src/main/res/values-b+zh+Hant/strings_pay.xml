@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. 先用測試金鑰（以 sk_test_ 開頭），用 Stripe 測試卡試著購買一次。</string>
     <string name="pay_banner_step3">3. 在 Stripe（Developers → Webhooks）加入下方顯示的 Webhook 位址，再貼上其簽署密鑰，已付款的訂單才會被記錄。</string>
     <string name="pay_banner_action">加入我的 Stripe 金鑰</string>
+    <string name="pay_connect_body">連結你的 Stripe 帳戶，買家才能付款。在此之前，他們會看到錯誤。</string>
+    <string name="pay_connect_action">連結 Stripe</string>
+    <string name="pay_connect_pending">Stripe 還需要一些資料，才能開始收款。</string>
+    <string name="pay_connect_connected">已連結 Stripe：買家的款項會付到你的 Stripe 帳戶。</string>
+    <string name="pay_connect_test_mode">（測試模式）</string>
+    <string name="pay_connect_disconnect">中斷連結</string>
+    <string name="pay_connect_disconnect_title">要中斷連結 Stripe 嗎？</string>
+    <string name="pay_connect_disconnect_message">在你重新連結之前，買家無法付款。你的 Stripe 帳戶本身不會變更。</string>
 </resources>

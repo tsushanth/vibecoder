@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. ابدأ بمفتاح تجريبي (يبدأ بـ sk_test_) وجرّب عملية شراء ببطاقة Stripe التجريبية.</string>
     <string name="pay_banner_step3">3. أضف عنوان الويب هوك الظاهر أدناه في Stripe (Developers → Webhooks) والصق سر التوقيع الخاص به، حتى تُسجَّل الطلبات المدفوعة.</string>
     <string name="pay_banner_action">إضافة مفتاح Stripe</string>
+    <string name="pay_connect_body">اربط حسابك في Stripe ليتمكن المشترون من الدفع. حتى ذلك الحين سيرون خطأ.</string>
+    <string name="pay_connect_action">الربط مع Stripe</string>
+    <string name="pay_connect_pending">لا يزال Stripe يحتاج إلى بعض التفاصيل قبل أن تبدأ المدفوعات.</string>
+    <string name="pay_connect_connected">تم ربط Stripe: يدفع المشترون إلى حسابك في Stripe.</string>
+    <string name="pay_connect_test_mode">(وضع الاختبار)</string>
+    <string name="pay_connect_disconnect">إلغاء الربط</string>
+    <string name="pay_connect_disconnect_title">إلغاء ربط Stripe؟</string>
+    <string name="pay_connect_disconnect_message">لن يتمكن المشترون من الدفع حتى تعيد الربط. لن يتغير حسابك في Stripe نفسه.</string>
 </resources>

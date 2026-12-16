@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key; pay_connect_* replace the 3 steps when the server offers Stripe Connect. -->
 <resources>
     <string name="pay_banner_title">Payments are off: connect Stripe to get paid</string>
     <string name="pay_banner_body">Your app has a buy button, but no money can come in until you add your own Stripe secret key. Until then, buyers see an error.</string>
@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Start with a test key (it begins with sk_test_) and try a purchase with a Stripe test card.</string>
     <string name="pay_banner_step3">3. Add the webhook address shown below in Stripe (Developers → Webhooks) and paste its signing secret, so paid orders are recorded.</string>
     <string name="pay_banner_action">Add my Stripe key</string>
+    <string name="pay_connect_body">Connect your Stripe account so buyers can pay. Until then, they see an error.</string>
+    <string name="pay_connect_action">Connect with Stripe</string>
+    <string name="pay_connect_pending">Stripe still needs a few details before payments can start.</string>
+    <string name="pay_connect_connected">Stripe connected: buyers pay into your Stripe account.</string>
+    <string name="pay_connect_test_mode">(test mode)</string>
+    <string name="pay_connect_disconnect">Disconnect</string>
+    <string name="pay_connect_disconnect_title">Disconnect Stripe?</string>
+    <string name="pay_connect_disconnect_message">Buyers cannot pay until you connect again. Your Stripe account itself is not changed.</string>
 </resources>

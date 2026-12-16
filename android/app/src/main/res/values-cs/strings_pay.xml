@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Začněte testovacím klíčem (začíná sk_test_) a zkuste nákup testovací kartou Stripe.</string>
     <string name="pay_banner_step3">3. Přidejte adresu webhooku zobrazenou níže do Stripe (Developers → Webhooks) a vložte jeho podpisový klíč, aby se zaplacené objednávky zaznamenávaly.</string>
     <string name="pay_banner_action">Přidat můj klíč Stripe</string>
+    <string name="pay_connect_body">Připojte svůj účet Stripe, aby kupující mohli platit. Do té doby uvidí chybu.</string>
+    <string name="pay_connect_action">Připojit Stripe</string>
+    <string name="pay_connect_pending">Stripe ještě potřebuje několik údajů, než bude možné přijímat platby.</string>
+    <string name="pay_connect_connected">Stripe připojen: kupující platí na váš účet Stripe.</string>
+    <string name="pay_connect_test_mode">(testovací režim)</string>
+    <string name="pay_connect_disconnect">Odpojit</string>
+    <string name="pay_connect_disconnect_title">Odpojit Stripe?</string>
+    <string name="pay_connect_disconnect_message">Kupující nebudou moci platit, dokud se znovu nepřipojíte. Váš samotný účet Stripe se nemění.</string>
 </resources>

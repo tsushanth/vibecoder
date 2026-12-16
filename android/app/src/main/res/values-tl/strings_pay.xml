@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Magsimula sa test key (nagsisimula sa sk_test_) at subukang bumili gamit ang Stripe test card.</string>
     <string name="pay_banner_step3">3. Idagdag sa Stripe (Developers → Webhooks) ang webhook address na nasa ibaba at i-paste ang signing secret nito, para maitala ang mga bayad na order.</string>
     <string name="pay_banner_action">Idagdag ang Stripe key ko</string>
+    <string name="pay_connect_body">Ikonekta ang iyong Stripe account para makapagbayad ang mga mamimili. Hanggang doon, makakakita sila ng error.</string>
+    <string name="pay_connect_action">Kumonekta sa Stripe</string>
+    <string name="pay_connect_pending">Kailangan pa ng Stripe ng ilang detalye bago makapagsimula ang mga bayad.</string>
+    <string name="pay_connect_connected">Nakakonekta ang Stripe: nagbabayad ang mga mamimili sa iyong Stripe account.</string>
+    <string name="pay_connect_test_mode">(test mode)</string>
+    <string name="pay_connect_disconnect">Idiskonekta</string>
+    <string name="pay_connect_disconnect_title">Idiskonekta ang Stripe?</string>
+    <string name="pay_connect_disconnect_message">Hindi makakapagbayad ang mga mamimili hanggang kumonekta ka ulit. Hindi nababago ang mismong Stripe account mo.</string>
 </resources>

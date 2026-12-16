@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Začnite s testnim ključem (začne se s sk_test_) in poskusite nakup s testno kartico Stripe.</string>
     <string name="pay_banner_step3">3. Dodajte spodaj prikazani naslov webhooka v Stripe (Developers → Webhooks) in prilepite njegovo skrivnost za podpisovanje, da se plačana naročila beležijo.</string>
     <string name="pay_banner_action">Dodaj moj ključ Stripe</string>
+    <string name="pay_connect_body">Povežite svoj račun Stripe, da bodo kupci lahko plačali. Do takrat vidijo napako.</string>
+    <string name="pay_connect_action">Poveži s Stripe</string>
+    <string name="pay_connect_pending">Stripe potrebuje še nekaj podatkov, preden se lahko plačila začnejo.</string>
+    <string name="pay_connect_connected">Stripe povezan: kupci plačujejo na vaš račun Stripe.</string>
+    <string name="pay_connect_test_mode">(preizkusni način)</string>
+    <string name="pay_connect_disconnect">Prekini povezavo</string>
+    <string name="pay_connect_disconnect_title">Prekinem povezavo s Stripe?</string>
+    <string name="pay_connect_disconnect_message">Kupci ne bodo mogli plačati, dokler se znova ne povežete. Sam vaš račun Stripe se ne spremeni.</string>
 </resources>

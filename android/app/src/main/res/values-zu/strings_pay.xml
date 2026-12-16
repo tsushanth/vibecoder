@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Qala ngokhiye wokuhlola (uqala ngo-sk_test_) bese uzama ukuthenga ngekhadi lokuhlola le-Stripe.</string>
     <string name="pay_banner_step3">3. Engeza ikheli le-webhook elikhonjiswe ngezansi ku-Stripe (Developers → Webhooks) bese unamathisela imfihlo yalo yokusayina, ukuze ama-oda akhokhelwe aqoshwe.</string>
     <string name="pay_banner_action">Engeza ukhiye wami we-Stripe</string>
+    <string name="pay_connect_body">Xhuma i-akhawunti yakho ye-Stripe ukuze abathengi bakwazi ukukhokha. Kuze kube yileso sikhathi, babona iphutha.</string>
+    <string name="pay_connect_action">Xhuma nge-Stripe</string>
+    <string name="pay_connect_pending">I-Stripe isadinga imininingwane embalwa ngaphambi kokuthi izinkokhelo ziqale.</string>
+    <string name="pay_connect_connected">I-Stripe ixhunyiwe: abathengi bakhokhela ku-akhawunti yakho ye-Stripe.</string>
+    <string name="pay_connect_test_mode">(imodi yokuhlola)</string>
+    <string name="pay_connect_disconnect">Nqamula</string>
+    <string name="pay_connect_disconnect_title">Nqamula i-Stripe?</string>
+    <string name="pay_connect_disconnect_message">Abathengi ngeke bakwazi ukukhokha uze uxhume futhi. I-akhawunti yakho ye-Stripe ngokwayo ayishintshwa.</string>
 </resources>

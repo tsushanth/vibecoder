@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Test kalitidan boshlang (sk_test_ bilan boshlanadi) va Stripe test kartasi bilan xarid qilib koʻring.</string>
     <string name="pay_banner_step3">3. Quyida koʻrsatilgan webhook manzilini Stripe’ga (Developers → Webhooks) qoʻshing va uning imzo sirini joylang, shunda toʻlangan buyurtmalar qayd etiladi.</string>
     <string name="pay_banner_action">Stripe kalitimni qoʻshish</string>
+    <string name="pay_connect_body">Xaridorlar toʻlay olishi uchun Stripe hisobingizni ulang. Ungacha ular xatoni koʻradi.</string>
+    <string name="pay_connect_action">Stripe bilan ulash</string>
+    <string name="pay_connect_pending">Toʻlovlar boshlanishidan oldin Stripe-ga yana bir nechta maʼlumot kerak.</string>
+    <string name="pay_connect_connected">Stripe ulandi: xaridorlar Stripe hisobingizga toʻlaydi.</string>
+    <string name="pay_connect_test_mode">(test rejimi)</string>
+    <string name="pay_connect_disconnect">Uzish</string>
+    <string name="pay_connect_disconnect_title">Stripe uzilsinmi?</string>
+    <string name="pay_connect_disconnect_message">Qayta ulanmaguningizcha xaridorlar toʻlay olmaydi. Stripe hisobingizning oʻzi oʻzgarmaydi.</string>
 </resources>

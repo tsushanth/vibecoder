@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. ٹیسٹ کلید (sk_test_ سے شروع) سے شروع کریں اور Stripe ٹیسٹ کارڈ سے خریداری آزمائیں۔</string>
     <string name="pay_banner_step3">3. نیچے دکھایا گیا ویب ہک پتہ Stripe (Developers → Webhooks) میں شامل کریں اور اس کا سائننگ سیکرٹ پیسٹ کریں، تاکہ ادا شدہ آرڈر درج ہوں۔</string>
     <string name="pay_banner_action">میری Stripe کلید شامل کریں</string>
+    <string name="pay_connect_body">اپنا Stripe اکاؤنٹ جوڑیں تاکہ خریدار ادائیگی کر سکیں۔ تب تک انہیں ایک خرابی نظر آئے گی۔</string>
+    <string name="pay_connect_action">Stripe سے جوڑیں</string>
+    <string name="pay_connect_pending">ادائیگیاں شروع ہونے سے پہلے Stripe کو ابھی کچھ تفصیلات درکار ہیں۔</string>
+    <string name="pay_connect_connected">Stripe جڑ گیا: خریدار آپ کے Stripe اکاؤنٹ میں ادائیگی کرتے ہیں۔</string>
+    <string name="pay_connect_test_mode">(ٹیسٹ موڈ)</string>
+    <string name="pay_connect_disconnect">منقطع کریں</string>
+    <string name="pay_connect_disconnect_title">Stripe منقطع کریں؟</string>
+    <string name="pay_connect_disconnect_message">دوبارہ جوڑنے تک خریدار ادائیگی نہیں کر سکیں گے۔ آپ کا Stripe اکاؤنٹ خود تبدیل نہیں ہوتا۔</string>
 </resources>

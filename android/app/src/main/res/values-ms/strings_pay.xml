@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Mulakan dengan kunci ujian (bermula dengan sk_test_) dan cuba pembelian dengan kad ujian Stripe.</string>
     <string name="pay_banner_step3">3. Tambah alamat webhook di bawah dalam Stripe (Developers → Webhooks) dan tampal rahsia tandatangannya, supaya pesanan yang dibayar direkodkan.</string>
     <string name="pay_banner_action">Tambah kunci Stripe saya</string>
+    <string name="pay_connect_body">Sambungkan akaun Stripe anda supaya pembeli boleh membayar. Sehingga itu, mereka nampak ralat.</string>
+    <string name="pay_connect_action">Sambung dengan Stripe</string>
+    <string name="pay_connect_pending">Stripe masih memerlukan beberapa butiran sebelum pembayaran boleh bermula.</string>
+    <string name="pay_connect_connected">Stripe disambungkan: pembeli membayar ke akaun Stripe anda.</string>
+    <string name="pay_connect_test_mode">(mod ujian)</string>
+    <string name="pay_connect_disconnect">Putuskan sambungan</string>
+    <string name="pay_connect_disconnect_title">Putuskan sambungan Stripe?</string>
+    <string name="pay_connect_disconnect_message">Pembeli tidak boleh membayar sehingga anda menyambung semula. Akaun Stripe anda sendiri tidak berubah.</string>
 </resources>

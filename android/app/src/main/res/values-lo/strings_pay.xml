@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. ເລີ່ມດ້ວຍກະແຈທົດສອບ (ເລີ່ມດ້ວຍ sk_test_) ແລະລອງຊື້ດ້ວຍບັດທົດສອບ Stripe.</string>
     <string name="pay_banner_step3">3. ເພີ່ມທີ່ຢູ່ webhook ທີ່ສະແດງຂ້າງລຸ່ມໃນ Stripe (Developers → Webhooks) ແລ້ວວາງຄວາມລັບການລົງນາມຂອງມັນ ເພື່ອໃຫ້ຄຳສັ່ງຊື້ທີ່ຈ່າຍແລ້ວຖືກບັນທຶກ.</string>
     <string name="pay_banner_action">ເພີ່ມກະແຈ Stripe ຂອງຂ້ອຍ</string>
+    <string name="pay_connect_body">ເຊື່ອມຕໍ່ບັນຊີ Stripe ຂອງທ່ານເພື່ອໃຫ້ຜູ້ຊື້ຈ່າຍເງິນໄດ້. ຈົນກວ່າຈະຮອດຕອນນັ້ນ ພວກເຂົາຈະເຫັນຂໍ້ຜິດພາດ.</string>
+    <string name="pay_connect_action">ເຊື່ອມຕໍ່ກັບ Stripe</string>
+    <string name="pay_connect_pending">Stripe ຍັງຕ້ອງການລາຍລະອຽດອີກໜ້ອຍໜຶ່ງ ກ່ອນທີ່ການຈ່າຍເງິນຈະເລີ່ມໄດ້.</string>
+    <string name="pay_connect_connected">ເຊື່ອມຕໍ່ Stripe ແລ້ວ: ຜູ້ຊື້ຈ່າຍເງິນເຂົ້າບັນຊີ Stripe ຂອງທ່ານ.</string>
+    <string name="pay_connect_test_mode">(ໂໝດທົດສອບ)</string>
+    <string name="pay_connect_disconnect">ຕັດການເຊື່ອມຕໍ່</string>
+    <string name="pay_connect_disconnect_title">ຕັດການເຊື່ອມຕໍ່ Stripe ບໍ?</string>
+    <string name="pay_connect_disconnect_message">ຜູ້ຊື້ຈະຈ່າຍເງິນບໍ່ໄດ້ຈົນກວ່າທ່ານຈະເຊື່ອມຕໍ່ອີກຄັ້ງ. ບັນຊີ Stripe ຂອງທ່ານເອງບໍ່ມີການປ່ຽນແປງ.</string>
 </resources>

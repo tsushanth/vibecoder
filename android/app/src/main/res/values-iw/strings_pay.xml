@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. התחילו עם מפתח בדיקה (מתחיל ב-sk_test_) ונסו רכישה עם כרטיס בדיקה של Stripe.</string>
     <string name="pay_banner_step3">3. הוסיפו ב-Stripe (Developers → Webhooks) את כתובת ה-webhook שמוצגת למטה והדביקו את סוד החתימה שלה, כדי שהזמנות ששולמו יירשמו.</string>
     <string name="pay_banner_action">הוספת מפתח ה-Stripe שלי</string>
+    <string name="pay_connect_body">חברו את חשבון ה-Stripe שלכם כדי שקונים יוכלו לשלם. עד אז הם יראו שגיאה.</string>
+    <string name="pay_connect_action">התחברות עם Stripe</string>
+    <string name="pay_connect_pending">Stripe עדיין צריך כמה פרטים לפני שאפשר להתחיל לקבל תשלומים.</string>
+    <string name="pay_connect_connected">Stripe מחובר: הקונים משלמים לחשבון ה-Stripe שלכם.</string>
+    <string name="pay_connect_test_mode">(מצב בדיקה)</string>
+    <string name="pay_connect_disconnect">ניתוק</string>
+    <string name="pay_connect_disconnect_title">לנתק את Stripe?</string>
+    <string name="pay_connect_disconnect_message">קונים לא יוכלו לשלם עד שתתחברו שוב. חשבון ה-Stripe עצמו לא משתנה.</string>
 </resources>

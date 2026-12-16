@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Ξεκινήστε με κλειδί δοκιμής (αρχίζει με sk_test_) και δοκιμάστε μια αγορά με δοκιμαστική κάρτα Stripe.</string>
     <string name="pay_banner_step3">3. Προσθέστε τη διεύθυνση webhook που φαίνεται παρακάτω στο Stripe (Developers → Webhooks) και επικολλήστε το μυστικό υπογραφής της, ώστε να καταγράφονται οι πληρωμένες παραγγελίες.</string>
     <string name="pay_banner_action">Προσθήκη του κλειδιού Stripe</string>
+    <string name="pay_connect_body">Συνδέστε τον λογαριασμό σας Stripe ώστε οι αγοραστές να μπορούν να πληρώσουν. Μέχρι τότε βλέπουν σφάλμα.</string>
+    <string name="pay_connect_action">Σύνδεση με Stripe</string>
+    <string name="pay_connect_pending">Το Stripe χρειάζεται ακόμη μερικά στοιχεία πριν ξεκινήσουν οι πληρωμές.</string>
+    <string name="pay_connect_connected">Το Stripe συνδέθηκε: οι αγοραστές πληρώνουν στον λογαριασμό σας Stripe.</string>
+    <string name="pay_connect_test_mode">(λειτουργία δοκιμής)</string>
+    <string name="pay_connect_disconnect">Αποσύνδεση</string>
+    <string name="pay_connect_disconnect_title">Αποσύνδεση του Stripe;</string>
+    <string name="pay_connect_disconnect_message">Οι αγοραστές δεν μπορούν να πληρώσουν μέχρι να συνδεθείτε ξανά. Ο ίδιος ο λογαριασμός σας Stripe δεν αλλάζει.</string>
 </resources>

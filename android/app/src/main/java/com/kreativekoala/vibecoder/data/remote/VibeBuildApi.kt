@@ -139,6 +139,13 @@ interface VibeBuildApi {
     @DELETE("api/projects/{id}/secrets/{name}")
     suspend fun deleteSecret(@Path("id") id: String, @Path("name") name: String)
 
+    // Stripe Connect for a creator's app (owner only; 404 connect_disabled while the server switch is off)
+    @POST("api/projects/{id}/stripe-connect/start")
+    suspend fun startStripeConnect(@Path("id") id: String, @Body body: StripeConnectStartRequest): StripeConnectStartResponse
+
+    @DELETE("api/projects/{id}/stripe-connect")
+    suspend fun disconnectStripeConnect(@Path("id") id: String)
+
     // What a published app collected, for its creator only (identity from the access token; answers 404 while the server switch is off)
     @GET("api/projects/{id}/data")
     suspend fun getData(@Path("id") id: String, @Query("app") app: String?, @Query("peek") peek: String?): DataOverviewResponse

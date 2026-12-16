@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. परीक्षण कुञ्जी (sk_test_ बाट सुरु) बाट सुरु गर्नुहोस् र Stripe परीक्षण कार्डले खरिद गरेर हेर्नुहोस्।</string>
     <string name="pay_banner_step3">3. तल देखाइएको वेबहुक ठेगाना Stripe (Developers → Webhooks) मा थप्नुहोस् र यसको साइनिङ गोप्य टाँस्नुहोस्, ताकि भुक्तानी गरिएका अर्डर दर्ता होऊन्।</string>
     <string name="pay_banner_action">मेरो Stripe कुञ्जी थप्नुहोस्</string>
+    <string name="pay_connect_body">खरिदकर्ताले भुक्तानी गर्न सकून् भनेर आफ्नो Stripe खाता जोड्नुहोस्। त्यतिन्जेल उनीहरूले त्रुटि देख्छन्।</string>
+    <string name="pay_connect_action">Stripe सँग जोड्नुहोस्</string>
+    <string name="pay_connect_pending">भुक्तानी सुरु हुनुअघि Stripe लाई अझै केही विवरण चाहिन्छ।</string>
+    <string name="pay_connect_connected">Stripe जोडियो: खरिदकर्ताले तपाईंको Stripe खातामा भुक्तानी गर्छन्।</string>
+    <string name="pay_connect_test_mode">(परीक्षण मोड)</string>
+    <string name="pay_connect_disconnect">विच्छेद गर्नुहोस्</string>
+    <string name="pay_connect_disconnect_title">Stripe विच्छेद गर्ने?</string>
+    <string name="pay_connect_disconnect_message">तपाईं फेरि नजोडेसम्म खरिदकर्ताले भुक्तानी गर्न सक्दैनन्। तपाईंको Stripe खाता आफैं परिवर्तन हुँदैन।</string>
 </resources>

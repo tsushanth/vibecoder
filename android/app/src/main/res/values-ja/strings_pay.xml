@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. まずテストキー（sk_test_ で始まります）で、Stripe のテストカードを使って購入を試してください。</string>
     <string name="pay_banner_step3">3. 下に表示される Webhook アドレスを Stripe（Developers → Webhooks）に追加し、署名シークレットを貼り付けると、支払い済みの注文が記録されます。</string>
     <string name="pay_banner_action">Stripe キーを追加</string>
+    <string name="pay_connect_body">購入者が支払えるように Stripe アカウントを接続してください。それまで購入者にはエラーが表示されます。</string>
+    <string name="pay_connect_action">Stripe と接続</string>
+    <string name="pay_connect_pending">支払いを開始するには、Stripe にあといくつかの情報が必要です。</string>
+    <string name="pay_connect_connected">Stripe 接続済み：購入者はあなたの Stripe アカウントに支払います。</string>
+    <string name="pay_connect_test_mode">（テストモード）</string>
+    <string name="pay_connect_disconnect">接続を解除</string>
+    <string name="pay_connect_disconnect_title">Stripe の接続を解除しますか？</string>
+    <string name="pay_connect_disconnect_message">再接続するまで購入者は支払えません。Stripe アカウント自体は変更されません。</string>
 </resources>

@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Kezdje tesztkulccsal (sk_test_ kezdetű), és próbáljon vásárolni egy Stripe tesztkártyával.</string>
     <string name="pay_banner_step3">3. Adja hozzá a lent látható webhook-címet a Stripe-ban (Developers → Webhooks), és illessze be az aláírási titkát, hogy a kifizetett rendelések rögzüljenek.</string>
     <string name="pay_banner_action">Stripe-kulcs hozzáadása</string>
+    <string name="pay_connect_body">Kapcsold össze a Stripe-fiókodat, hogy a vásárlók fizetni tudjanak. Addig hibát látnak.</string>
+    <string name="pay_connect_action">Kapcsolódás a Stripe-hoz</string>
+    <string name="pay_connect_pending">A Stripe-nak még néhány adatra van szüksége, mielőtt a fizetések elindulhatnak.</string>
+    <string name="pay_connect_connected">Stripe csatlakoztatva: a vásárlók a Stripe-fiókodba fizetnek.</string>
+    <string name="pay_connect_test_mode">(tesztmód)</string>
+    <string name="pay_connect_disconnect">Leválasztás</string>
+    <string name="pay_connect_disconnect_title">Leválasztod a Stripe-ot?</string>
+    <string name="pay_connect_disconnect_message">A vásárlók nem tudnak fizetni, amíg újra nem csatlakozol. Maga a Stripe-fiókod nem változik.</string>
 </resources>

@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Започнете со тест-клуч (почнува со sk_test_) и пробајте купување со тест-картичка од Stripe.</string>
     <string name="pay_banner_step3">3. Додадете ја webhook адресата прикажана подолу во Stripe (Developers → Webhooks) и залепете ја нејзината тајна за потпишување, за платените нарачки да се евидентираат.</string>
     <string name="pay_banner_action">Додај го мојот клуч за Stripe</string>
+    <string name="pay_connect_body">Поврзете ја вашата Stripe сметка за купувачите да можат да плаќаат. Дотогаш гледаат грешка.</string>
+    <string name="pay_connect_action">Поврзи се со Stripe</string>
+    <string name="pay_connect_pending">На Stripe му требаат уште неколку податоци пред да почнат плаќањата.</string>
+    <string name="pay_connect_connected">Stripe е поврзан: купувачите плаќаат на вашата Stripe сметка.</string>
+    <string name="pay_connect_test_mode">(тест режим)</string>
+    <string name="pay_connect_disconnect">Прекини врска</string>
+    <string name="pay_connect_disconnect_title">Да се прекине врската со Stripe?</string>
+    <string name="pay_connect_disconnect_message">Купувачите не можат да плаќаат додека не се поврзете повторно. Самата ваша Stripe сметка не се менува.</string>
 </resources>

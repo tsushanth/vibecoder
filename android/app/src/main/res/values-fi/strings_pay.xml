@@ -8,4 +8,12 @@
     <string name="pay_banner_step2">2. Aloita testiavaimella (alkaa sk_test_) ja kokeile ostoa Stripen testikortilla.</string>
     <string name="pay_banner_step3">3. Lisää alla näkyvä webhook-osoite Stripeen (Developers → Webhooks) ja liitä sen allekirjoitussalaisuus, jotta maksetut tilaukset tallentuvat.</string>
     <string name="pay_banner_action">Lisää Stripe-avaimeni</string>
+    <string name="pay_connect_body">Yhdistä Stripe-tilisi, jotta ostajat voivat maksaa. Siihen asti he näkevät virheen.</string>
+    <string name="pay_connect_action">Yhdistä Stripeen</string>
+    <string name="pay_connect_pending">Stripe tarvitsee vielä muutaman tiedon ennen kuin maksut voivat alkaa.</string>
+    <string name="pay_connect_connected">Stripe yhdistetty: ostajat maksavat Stripe-tilillesi.</string>
+    <string name="pay_connect_test_mode">(testitila)</string>
+    <string name="pay_connect_disconnect">Katkaise yhteys</string>
+    <string name="pay_connect_disconnect_title">Katkaistaanko Stripe-yhteys?</string>
+    <string name="pay_connect_disconnect_message">Ostajat eivät voi maksaa ennen kuin yhdistät uudelleen. Itse Stripe-tilisi ei muutu.</string>
 </resources>
