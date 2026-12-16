@@ -1,6 +1,9 @@
 # Autopilot v1: design
 
-Status: DESIGN ONLY, nothing built. Owner decision 2026-12-16 (answer 90): Autopilot v1 has the creator approve each change.
+Status: v1 BEING BUILT (owner said yes 2026-12-16). Backend slice 1 (data model, API, weekly proposer, approve/skip/undo, measurement, owner's log) in `backend/lib/autopilot.js`,
+`backend/routes/autopilot.routes.js`, migration `20261218000000_autopilot.sql`; behind `AUTOPILOT_ENABLED` (off / `allowlist` with `AUTOPILOT_ALLOWLIST` / `true`).
+Pro gate: `AUTOPILOT_PRO_GATE=true` (OFF: v1 ships free for everyone while charging is off). No automatic mode in v1.
+Was: DESIGN ONLY. Owner decision 2026-12-16 (answer 90): Autopilot v1 has the creator approve each change.
 Pricing (docs/PRICING.md, answer 89): Autopilot is a Pro feature ($9.99 a month), and charging starts only when Autopilot ships.
 Phase 2 (PRs #399, #400, #402, #403, #407, #409) built the measurement this design reads.
 
