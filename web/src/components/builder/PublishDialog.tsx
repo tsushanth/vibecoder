@@ -13,6 +13,7 @@ import { effectiveTier } from '@/lib/pricing';
 import { useCreatorVisits } from '@/lib/useCreatorVisits';
 import { ownerHref } from '@/lib/visits';
 import { OwnerAppLink } from '@/components/project/OwnerAppLink';
+import { ShareKit } from '@/components/project/ShareKit';
 
 interface Props {
   projectId: string;
@@ -344,6 +345,10 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
                 >
                   {ta('share')}
                 </button>
+              </div>
+
+              <div className="mt-4">
+                <ShareKit url={liveUrl} visits={visits.apps[projectId]} countingSince={visits.countingSince} withLink={false} />
               </div>
 
               <div className="mt-5 border-t border-border pt-5">

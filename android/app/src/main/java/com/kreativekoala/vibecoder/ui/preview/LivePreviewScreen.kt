@@ -1,5 +1,6 @@
 package com.kreativekoala.vibecoder.ui.preview
 
+import com.kreativekoala.vibecoder.ui.apps.share.FirstVisitorKit
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.animateContentSize
@@ -230,6 +231,10 @@ fun LivePreviewScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.publish_sheet_share), color = VibePurple, fontWeight = FontWeight.SemiBold)
                 }
+
+                Spacer(modifier = Modifier.height(20.dp))
+                // just published: no visits yet, so only the QR code and the WhatsApp / Telegram buttons
+                FirstVisitorKit(url = deployedUrl, visits = null, showVisits = false)
 
                 Spacer(modifier = Modifier.height(16.dp))
 
