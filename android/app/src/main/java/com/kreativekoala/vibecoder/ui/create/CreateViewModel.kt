@@ -500,7 +500,7 @@ class CreateViewModel @Inject constructor(
     private fun loadSuggestions() {
         // English: show random 6 from the full pool immediately. Another language: the server returns the ideas translated, so
         // wait for it rather than flash English chips first; the English list below is the offline fallback.
-        val lang = AppLanguage.current()
+        val lang = AppLanguage.chips()
         loadedLanguage = lang
         val english = lang == "en"
         if (english) _uiState.update { it.copy(suggestions = getRandomSuggestions()) }

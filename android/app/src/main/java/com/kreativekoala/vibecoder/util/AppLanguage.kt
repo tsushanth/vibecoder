@@ -47,9 +47,37 @@ object AppLanguage {
 
     /** The language the app is showing now: the per-app language if one is set, else the system language list. */
     fun current(): String = try {
-        val list = AppCompatDelegate.getApplicationLocales().takeIf { !it.isEmpty } ?: LocaleListCompat.getAdjustedDefault()
-        forLocales((0 until list.size()).mapNotNull { list.get(it) })
+        forLocales(appLocales())
     } catch (e: Exception) {
         "en" // a language lookup must never break a screen
+    }
+
+    // UI languages that have app strings (res/values-*) but no localized templates or progress text. The server has idea chips
+    // for them too, so the Create-screen chips use them; everything else keeps using current(). "iw" is Hebrew, "no" Bokmål.
+    private val CHIP_ONLY = setOf(
+        "af", "am", "az", "be", "bg", "bn", "bs", "ca", "da", "et", "eu", "fa", "gl", "gu", "he", "hr", "hy", "is", "ka", "kk", "km", "kn", "ky",
+        "lo", "lt", "lv", "mk", "ml", "mn", "mr", "my", "nb", "ne", "pa", "si", "sk", "sl", "sq", "sr", "sw", "ta", "te", "ur", "uz", "zu",
+    )
+
+    /** The idea-chip tag for one locale: [tagFor], else one of the UI-only languages, else null (the next locale applies). */
+    fun chipTagFor(locale: Locale): String? = tagFor(locale) ?: when (val l = locale.language.lowercase()) {
+        "iw" -> "he"
+        "no" -> "nb"
+        else -> l
+    }.takeIf { it in CHIP_ONLY }
+
+    /** The first locale in [locales] that has idea chips in its own language, mirroring how Android picks resources; "en" when none. */
+    fun chipsForLocales(locales: List<Locale>): String = locales.firstNotNullOfOrNull { chipTagFor(it) } ?: "en"
+
+    /** The language to ask the server for idea chips in: the real UI language, including the UI-only languages above. */
+    fun chips(): String = try {
+        chipsForLocales(appLocales())
+    } catch (e: Exception) {
+        "en" // a language lookup must never break a screen
+    }
+
+    private fun appLocales(): List<Locale> {
+        val list = AppCompatDelegate.getApplicationLocales().takeIf { !it.isEmpty } ?: LocaleListCompat.getAdjustedDefault()
+        return (0 until list.size()).mapNotNull { list.get(it) }
     }
 }

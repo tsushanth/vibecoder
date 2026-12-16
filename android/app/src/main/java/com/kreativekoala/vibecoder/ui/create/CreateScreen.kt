@@ -54,7 +54,8 @@ fun CreateScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     // The view model outlives a language change; reload the idea chips and templates in the new language.
-    val appLanguage = com.kreativekoala.vibecoder.util.AppLanguage.current()
+    // chips() also changes with the UI-only languages, so a switch between two of them reloads the chips as well.
+    val appLanguage = com.kreativekoala.vibecoder.util.AppLanguage.chips()
     LaunchedEffect(appLanguage) { viewModel.onAppLanguage(appLanguage) }
     val context = LocalContext.current
     val (_, launchDictation) = com.kreativekoala.vibecoder.util.rememberSpeechRecognizer { spoken ->
