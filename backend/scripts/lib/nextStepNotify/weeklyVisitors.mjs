@@ -1,7 +1,10 @@
 // Second message type of the notification job: a weekly "your apps got N visitors" summary for creators whose published apps had at
 // least one visit in the last 7 days. It has its OWN wording, its own approval fingerprint (WEEKLY_VISITORS_WORDING_OK) and its own
 // switch (WEEKLY_VISITORS_ENABLED), so adding it changes neither the next-step wording fingerprint nor whether next-step notices send.
-// DRAFT: nothing here is approved by the owner; with the defaults it is only shown in the dry run.
+// DRAFT: nothing here is approved by the owner; with the defaults it is only shown in the dry run. Wording polished 2026-12-16 (short, names the
+// creator's most visited app). English only: there are no app strings for it yet, so it is not translated.
+// WEEKLY_VISITORS_ENABLED takes "true" or an ISO start time (like NEXT_STEPS_NOTIFY_ENABLED); WEEKLY_VISITORS_WORDING_OK must equal
+// visitorsWordingHash() (the owner's approval of exactly this text).
 //
 // It shares the job's log table (next_step_notifications, column `kind` = 'weekly_visitors', migration 20261217000000), the account switch
 // (users.suggestion_notifications_enabled), the app switch (projects.suggestions_enabled: an app switched off is left out of the counts),
@@ -12,7 +15,7 @@
 import { createHash } from 'node:crypto';
 import { signToken } from '../../../lib/nextStepToken.js';
 import { POSTAL_ADDRESS } from '../unsubscribe.mjs';
-import { channelFor, emailUsable, withinDays, insideWindow, usualHourUtc, counted, DAY, HOUR } from './policy.mjs';
+import { channelFor, emailUsable, withinDays, insideWindow, usualHourUtc, counted, sendWindow, DAY, HOUR } from './policy.mjs';
 
 export const KIND = 'weekly_visitors';
 
@@ -38,19 +41,21 @@ export const VISITORS_SKIP = Object.freeze({
     daily_cap: 'the daily cap is reached',
 });
 
+const visits = (n) => (n === 1 ? '1 visit' : `${n} visits`);
+/** `app` is the creator's most visited app (cleaned title) or empty: the headline names it when known. */
 export const VISITORS_WORDING = Object.freeze({
-    pushTitle: (n) => (n === 1 ? 'Your app had 1 visit this week' : `Your apps had ${n} visits this week`),
-    pushBody: 'Tap to see which app people opened.',
-    emailSubject: (n) => (n === 1 ? 'Your app had 1 visit this week' : `Your apps had ${n} visits this week`),
-    emailIntro: (n) => (n === 1 ? 'People opened your VibeBuild apps 1 time in the last 7 days.' : `People opened your VibeBuild apps ${n} times in the last 7 days.`),
-    changeUp: (d) => `That is ${d} more than the week before.`,
-    changeDown: (d) => `That is ${d} fewer than the week before.`,
-    changeSame: 'That is the same as the week before.',
-    appLine: (n) => (n === 1 ? '1 visit' : `${n} visits`),
-    emailTip: 'Sharing the link again is the quickest way to get more visitors.',
+    pushTitle: (n, app) => (app ? `${app}: ${visits(n)} this week` : `Your apps: ${visits(n)} this week`),
+    pushBody: 'Tap to see your app.',
+    emailSubject: (n, app) => (app ? `${app}: ${visits(n)} this week` : `Your apps: ${visits(n)} this week`),
+    emailIntro: (n) => (n === 1 ? 'Your apps were opened 1 time in the last 7 days.' : `Your apps were opened ${n} times in the last 7 days.`),
+    changeUp: (d) => `${d} more than the week before.`,
+    changeDown: (d) => `${d} fewer than the week before.`,
+    changeSame: 'The same as the week before.',
+    appLine: visits,
+    emailTip: 'Share the link again to get more visitors.',
     emailButton: 'See your app',
-    footerWhy: 'You get this because you published an app on VibeBuild.',
-    footerStopAll: 'Unsubscribe from all of them',
+    footerWhy: 'Sent at most once a week because you published an app on VibeBuild.',
+    footerStopAll: 'Stop these emails',
 });
 
 /** Fingerprint of every word above (functions with sample arguments). Separate from wordingHash() in wording.mjs. */
@@ -61,6 +66,12 @@ export function visitorsWordingHash() {
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const cleanTitle = (t) => String(t || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'Your app';
+/** The most visited app's name for a headline: one line, no links, at most 40 characters; '' when unknown. */
+export function headlineApp(apps) {
+    const t = String(apps?.[0]?.title || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/https?:\/\/\S+|www\.\S+/gi, ' ').replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    return [...t].length > 40 ? `${[...t].slice(0, 39).join('').trim()}…` : t;
+}
 
 export function changeLine(total, previous) {
     if (!Number.isInteger(previous)) return null;
@@ -84,7 +95,7 @@ export function buildVisitorsEmail({ total, previous, apps, openUrl, stopAllUrl,
         + `<a href="${esc(openUrl)}" style="display:inline-block;background:#6366f1;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">${esc(VISITORS_WORDING.emailButton)}</a>`
         + `<p style="margin-top:28px;font-size:12px;line-height:1.5;color:#6b7280">${esc(VISITORS_WORDING.footerWhy)}<br>`
         + `<a href="${esc(stopAllUrl)}">${esc(VISITORS_WORDING.footerStopAll)}</a><br>${esc(postalAddress)}</p></div>`;
-    return { subject: VISITORS_WORDING.emailSubject(total), text, html };
+    return { subject: VISITORS_WORDING.emailSubject(total, headlineApp(apps)), text, html };
 }
 
 const isoWeek = (now) => {
@@ -181,7 +192,7 @@ export async function deliverVisitors({ decision, contact, store, senders, event
         const stopAllUrl = `${api}/api/suggestions/unsubscribe?t=${all}`;
         if (decision.pushKind === 'push_android') {
             // A plain notification (kind 'other' opens the project in every app version); English until the app has its own strings.
-            const r = await senders.fcm(contact.fcmToken, VISITORS_WORDING.pushTitle(decision.total), VISITORS_WORDING.pushBody, { kind: 'other', projectId: decision.projectId });
+            const r = await senders.fcm(contact.fcmToken, VISITORS_WORDING.pushTitle(decision.total, headlineApp(decision.apps)), VISITORS_WORDING.pushBody, { kind: 'other', projectId: decision.projectId });
             outcome = r.outcome === 'sent' ? 'sent' : 'failed'; detail = r.outcome;
             if (r.outcome === 'unregistered') await store.clearFcmToken(decision.userId, contact.fcmToken);
         } else {
@@ -196,9 +207,10 @@ export async function deliverVisitors({ decision, contact, store, senders, event
 }
 
 /** Closed gates for sending summaries (the shared ones are checked by the caller). Empty when open. */
-export function visitorsGates({ env, schema, sentToday, dailyCap = VISITORS_POLICY.dailyCap, wording = visitorsWordingHash() }) {
+export function visitorsGates({ env, schema, sentToday, dailyCap = VISITORS_POLICY.dailyCap, wording = visitorsWordingHash(), now = Date.now() }) {
     const g = [];
-    if (env.WEEKLY_VISITORS_ENABLED !== 'true') g.push('WEEKLY_VISITORS_ENABLED is not "true"');
+    const win = sendWindow(env.WEEKLY_VISITORS_ENABLED, now);
+    if (!win.allowed) g.push(win.startsAt ? `WEEKLY_VISITORS_ENABLED starts sending at ${new Date(win.startsAt).toISOString()}` : 'WEEKLY_VISITORS_ENABLED is not "true" or a start time');
     if (env.WEEKLY_VISITORS_WORDING_OK !== wording) g.push('WEEKLY_VISITORS_WORDING_OK does not match the summary wording fingerprint (the owner has not approved this text)');
     if (schema && !schema.kindColumn) g.push('the migration 20261217000000 (notification kind) is not applied');
     if (sentToday >= dailyCap) g.push(`the summary daily cap (${dailyCap}) is already used today`);
