@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MIG = join(HERE, '../../supabase/migrations/20261216000000_app_visitor_analytics.sql');
 const ROLLBACK = join(HERE, '../../supabase/rollback/20261216000000_app_visitor_analytics.down.sql');
+const DEFINER = join(HERE, '../../supabase/migrations/20261217000300_app_analytics_definer.sql');
 const dirs = ['/opt/homebrew/opt/postgresql@17/bin', '/opt/homebrew/opt/postgresql@16/bin', '/usr/lib/postgresql/16/bin', '/usr/lib/postgresql/15/bin', ...String(process.env.PATH).split(':')];
 const bin = dirs.find((d) => existsSync(join(d, 'initdb')) && existsSync(join(d, 'psql')) && existsSync(join(d, 'pg_ctl')));
 
@@ -76,6 +77,13 @@ test('visitor analytics migration on a throwaway Postgres', { skip: bin ? false 
         assert.equal(q(`select has_function_privilege('authenticated', 'public.vibebuild_record_app_view(text, text)', 'execute')`), 'f');
         assert.equal(q(`select has_table_privilege('anon', 'public.vibebuild_app_visitors', 'select')`), 'f');
         assert.equal(q(`select has_function_privilege('service_role', 'public.vibebuild_record_app_event(text, text)', 'execute')`), 't');
+
+        // Production calls it as service_role, which has no USAGE on schema platform (42501 before 20261217000300).
+        q(`grant usage on schema public to service_role; grant select on all tables in schema public to service_role`);
+        const asService = () => psql(['-c', `set role service_role; select (public.vibebuild_app_analytics('${P1}', 'owner1', 7)->'totals'->>'signups')`]);
+        assert.notEqual(asService().status, 0, 'without the definer fix service_role cannot read platform');
+        assert.equal(psql(['-f', DEFINER]).status, 0);
+        const fixed = asService(); assert.equal(fixed.status, 0, fixed.stderr); assert.equal(fixed.stdout.trim().split('\n').pop(), '2');
 
         assert.equal(psql(['-f', ROLLBACK]).status, 0);
         assert.equal(q(`select count(*) from pg_class where relname like 'vibebuild_app_%'`), '0');
