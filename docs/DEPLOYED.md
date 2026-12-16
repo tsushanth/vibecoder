@@ -1,5 +1,21 @@
 # Deployed releases (Play)
 
+## Stripe webhook ignores other apps' events: API v124, 2026-12-15 UTC (PR #384)
+- `vibecoder-api` v124, image registry.fly.io/vibecoder-api:deployment-01M9Y2259FZ9Q53CHYKVQV8DVE, `flyctl deploy --remote-only` from a clean clone of origin/main 8fcc04c (`backend` tree 309f745b251ccb48f6ff0882d241067db29ac6cd). On the machine, `services/stripeWebhook.js` and `routes/subscriptions.routes.js` are hash-equal to main. Since v123 (619e228) only this PR changed `backend/`. No secret, migration or `fly.toml` change.
+- The Stripe account is shared. A Scribe AI Premium trial (sub_1Un4Cf…) had created a VibeBuild Pro row for user dbd94e74, who is not in VibeBuild auth. What changed:
+  - Checkout events now apply only with `metadata.app='vibebuild'` (now set by create-checkout) or a VibeBuild price in the line items.
+  - Subscription events apply only for `STRIPE_PRO_PRICE_ID` or `STRIPE_TEAM_PRICE_ID`. One exception: ending access on a row the subscription already holds.
+  - An unknown price no longer means Pro.
+- Data: that row was set to free/cancelled; it was not deleted. Old values: tier pro, status active, expires_at 2026-12-22 22:28:13Z, product_id and receipt_data unchanged.
+- Checked before the deploy: the one live VibeBuild subscriber (91daec15) is on the configured Pro price.
+- Tests: backend 1441 pass, 0 fail.
+- Verified live:
+  - `/api/health` 200, `/api/subscriptions/plans` 200, an unsigned webhook 400.
+  - At 00:06:42 UTC a real `customer.subscription.updated` for sub_1Un4Cf… was logged "ignored: not VibeBuild" (`ignored:not_vibebuild` in `vibebuild_billing_events`).
+  - No signed test webhook was sent: that needs the webhook secret.
+- NOT verified live: a VibeBuild checkout or renewal under v124. The subscriber's 23:54 renewal was handled by v123.
+- Rollback image: v123 registry.fly.io/vibecoder-api:deployment-01M9XYC0Q9NRACD6E4XMKDTTBW.
+
 ## Privacy page names the account identifier in error reports: web v50, 2026-12-15 UTC (PR #382)
 - `vibebuild-web` v50, image registry.fly.io/vibebuild-web:deployment-01M9XYW21RBKHN0YR6EZ0VR0WF, `flyctl deploy --remote-only` from a clean clone of origin/main 656ca4f (`web` tree 002d21a06736150ff6525bc368a7fa116bb84651). Only `web/src/app/privacy/page.tsx` differs from v49.
 - The owner-approved sentence (2026-12-15) is under "Device Information". kreativekoala.llc/privacy section 28 carries it too and no longer says "no account ID".
