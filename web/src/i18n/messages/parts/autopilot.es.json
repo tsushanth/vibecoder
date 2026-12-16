@@ -1,0 +1,69 @@
+{
+  "autopilot": {
+    "title": "Autopilot",
+    "hint": "Una vez por semana, un pequeño cambio para ayudar a tu app a alcanzar su objetivo. No cambia nada hasta que lo apruebes.",
+    "goalLabel": "Objetivo",
+    "goal": {
+      "visitors": "Más visitantes",
+      "signups": "Más registros",
+      "returning": "Más visitantes que vuelven"
+    },
+    "metric": {
+      "visitors": "visitantes",
+      "signups": "registros",
+      "returning": "visitantes que vuelven"
+    },
+    "now": "Últimos 7 días: {count} {metric}",
+    "turnOn": "Activar Autopilot",
+    "turnOff": "Desactivar",
+    "waiting": "La próxima idea llega en una semana como máximo. Una app sin visitantes todavía no recibe ideas: comparte primero tu enlace.",
+    "proposal": {
+      "title": "Idea de esta semana",
+      "why": "Por qué: {reason}"
+    },
+    "risk": {
+      "copy": "Texto",
+      "layout": "Diseño",
+      "feature": "Función nueva"
+    },
+    "approve": "Aprobar y hacer el cambio",
+    "approveNote": "Cuenta como uno de tus cambios y puedes deshacerlo con un toque.",
+    "skip": "Omitir",
+    "expires": "Abierta hasta el {date}.",
+    "making": "Haciendo el cambio. Tarda alrededor de un minuto.",
+    "made": "Publicado desde el {date}.",
+    "undo": "Deshacer este cambio",
+    "undoConfirm": "Cambiaste la app después de esto. Deshacerlo también quita esos cambios posteriores. ¿Deshacer de todos modos?",
+    "failed": "No se pudo hacer el cambio. No se publicó nada.",
+    "reverted": "deshecho el {date}",
+    "result": {
+      "pending": "Resultados el {date}: {metric} la semana anterior y la semana posterior.",
+      "tooFew": "{metric}: {before} la semana anterior, {after} la semana posterior. Muy pocos visitantes para saber si ayudó.",
+      "early": "{metric}: {before} la semana anterior, {after} la semana posterior ({percent}). Primera señal: todavía hay pocos visitantes.",
+      "clear": "{metric}: {before} la semana anterior, {after} la semana posterior ({percent}).",
+      "manual": "También cambiaste la app esa semana, así que la comparación mezcla ambos cambios."
+    },
+    "historyTitle": "Ideas anteriores",
+    "status": {
+      "proposed": "Esperando tu respuesta",
+      "making": "En curso",
+      "made": "Publicado",
+      "skipped": "Omitida",
+      "expired": "Caducada",
+      "failed": "Falló",
+      "reverted": "Deshecho",
+      "measured": "Medido"
+    },
+    "errors": {
+      "not_published": "Publica la app primero: Autopilot funciona con apps publicadas.",
+      "no_sign_in": "Los registros solo pueden ser el objetivo en apps con inicio de sesión.",
+      "needs_pro": "Autopilot es parte de Pro.",
+      "later_changes": "También se desharían los cambios posteriores.",
+      "expired": "Esta idea caducó.",
+      "not_open": "Esta idea ya no está abierta.",
+      "cannot_undo": "Este cambio ya no se puede deshacer aquí. Usa la lista de versiones.",
+      "revert_failed": "No se pudo deshacer. Inténtalo de nuevo o usa la lista de versiones.",
+      "generic": "Algo salió mal. Inténtalo de nuevo."
+    }
+  }
+}
