@@ -149,3 +149,49 @@ test('merge and excerpt helpers', () => {
     assert.ok(codeExcerpt(BUNDLE, 50).length <= 50);
     assert.match(userMessage({ request: 'r', code: 'c' }), /Do NOT suggest sign-in/);
 });
+
+test('prepare: a new app starts the call from its request while it builds; the build then gets tailored chips without waiting', async () => {
+    const db = fakeDb(); const f = fakeFetch(REPLY, { delay: 30 }); const g = guard();
+    const t = mk({ db, fetch: f, guard: g, env: { NEXT_STEPS_ENABLED: 'true', NEXT_STEPS_TAILORED_WAIT_MS: '0' } });
+    t.prepare({ projectId: PID, request: 'a plant watering tracker' });
+    await new Promise((r) => setTimeout(r, 80)); // the "build" takes longer than the call
+    assert.equal(f.calls.length, 1);
+    assert.match(f.calls[0].body.messages[0].content, /being built from exactly this request/);
+    assert.doesNotMatch(f.calls[0].body.messages[0].content, /<code>/);
+    const r = await t.forBuild({ projectId: PID, bundle: BUNDLE, fixed: FIXED });
+    assert.equal(r.tailored, true, 'ready before the build finished, even with a 0 ms wait');
+    assert.equal(r.nextSteps[0].id, 'tailored_a');
+    assert.equal(f.calls.length, 1, 'still one call for the day');
+    assert.equal(g.books, 1);
+});
+
+test('prepare: a build that finishes while the call runs still waits only the usual time', async () => {
+    const f = fakeFetch(REPLY, { delay: 300 });
+    const t = mk({ fetch: f, env: { NEXT_STEPS_ENABLED: 'true', NEXT_STEPS_TAILORED_WAIT_MS: '20' } });
+    t.prepare({ projectId: PID, request: 'a plant watering tracker' });
+    const r = await t.forBuild({ projectId: PID, bundle: BUNDLE, fixed: FIXED });
+    assert.equal(r.tailored, false);
+    assert.equal(f.calls.length, 1);
+});
+
+test('prepare: a change starts from the current code; once a day; off, no project or no request does nothing', async () => {
+    const db = fakeDb(); const f = fakeFetch(REPLY);
+    const t = mk({ db, fetch: f });
+    t.prepare({ projectId: PID, bundle: BUNDLE });
+    await new Promise((r) => setTimeout(r, 20));
+    assert.match(f.calls[0].body.messages[0].content, /<code>[\s\S]*Plant watering log/);
+    t.prepare({ projectId: PID, bundle: BUNDLE });
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(f.calls.length, 1, 'one call per project per day');
+    const f2 = fakeFetch(REPLY);
+    mk({ fetch: f2, env: { NEXT_STEPS_ENABLED: 'true', NEXT_STEPS_TAILORED: 'off' } }).prepare({ projectId: PID, request: 'x app' });
+    mk({ fetch: f2 }).prepare({});
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(f2.calls.length, 0);
+});
+
+test('userMessage without code asks for ideas beyond the request', () => {
+    const m = userMessage({ request: 'a quiz app', code: '' });
+    assert.match(m, /BEYOND what the request already asks for/);
+    assert.doesNotMatch(m, /<code>/);
+});

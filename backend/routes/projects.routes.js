@@ -868,6 +868,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         // Old app versions (stream:true) still get the SSE proxy path for compatibility
         const clientWantsStream = req.body.stream === true;
         const wantNextSteps = mayNextSteps(req) && await suggestionPrefs.allowed(userId, placeholderProjectId); // off for the account or the app: no ideas
+        if (wantNextSteps) tailoredSteps.prepare({ projectId: placeholderProjectId, request: req.body?.prompt }); // chips written while the app builds
         const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${placeholderProjectId}/build-complete${questionPushFlag(req, askThisBuild)}`;
         const workerBody = {
             prompt: withPlan(prompt.trim(), plans.recall(userId, req.body.prompt)),
@@ -1487,6 +1488,7 @@ router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
 
         const askThisBuild = mayAsk(req) && mayAskAgain(next);
         const wantNextSteps = mayNextSteps(req) && await suggestionPrefs.allowed(who.userId, id);
+        if (wantNextSteps) tailoredSteps.prepare({ projectId: id }); // a retry: today's call, if not made yet, from the request
         const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${id}/build-complete${questionPushFlag(req, askThisBuild)}`;
         const workerBody = {
             prompt, userId: who.userId, framework: 'react', stream: false, projectId: id, callbackUrl, callbackSecret: WORKER_SECRET,
@@ -2640,6 +2642,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         console.log(`[tweak] Proxying to worker: repo=${repoName}`);
 
         const wantNextSteps = mayNextSteps(req) && await suggestionPrefs.allowed(userId, id);
+        if (wantNextSteps) tailoredSteps.prepare({ projectId: id, bundle: project.bundle }); // chips written while the change runs
         let workerResponse;
         const dispatch = () => fetch(`${WORKER_URL}/tweak`, {
             method: 'POST',
