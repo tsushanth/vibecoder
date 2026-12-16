@@ -258,48 +258,63 @@ test('a prompt that is English on the first try and translated on the retry is u
     assert.deepEqual(out, ITEMS.map((s) => ({ label: `T:${s.label}`, prompt: `T:${s.prompt}` })));
 });
 
-// pt-BR: the built-in chips have a hand-written Brazilian Portuguese translation, so pt never depends on a model call.
-test('pt: every built-in chip has a current hand-written translation (an English edit orphans it and fails here)', async () => {
+// Every app language has a hand-written translation of the built-in chips, so no language depends on a model call for them.
+const FILE_LANGS = SUPPORTED_LANGS; // all 28 non-English tags the app sends
+
+test('every app language has a translations file with a current entry for every built-in chip (an English edit fails here)', async () => {
     const { BUILT_IN_SUGGESTIONS } = await import('../../lib/builtInSuggestions.js');
     const { suggestionHash, loadStaticTranslations } = await import('../../lib/suggestionI18n.js');
-    const pt = loadStaticTranslations().pt;
-    assert.ok(Array.isArray(pt), 'lib/suggestionTranslations/pt.json loads');
-    const bySrc = new Map(pt.map((r) => [r.src, r]));
-    for (const s of BUILT_IN_SUGGESTIONS) {
-        const r = bySrc.get(suggestionHash(s));
-        assert.ok(r, `no current pt translation for "${s.label}"`);
-        assert.notEqual(r.prompt, s.prompt, `pt prompt for "${s.label}" is still English`);
-        assert.ok(!/^\s*Build\b/.test(r.prompt), `pt prompt for "${s.label}" starts in English`);
-        assert.ok(r.label.length <= 28, `pt label "${r.label}" is too long for a chip`);
+    const files = loadStaticTranslations();
+    assert.deepEqual(Object.keys(files).sort(), [...FILE_LANGS].sort(), 'one file per supported language, no stray file');
+    for (const lang of FILE_LANGS) {
+        const rows = files[lang];
+        const bySrc = new Map(rows.map((r) => [r.src, r]));
+        assert.equal(bySrc.size, rows.length, `${lang}: duplicate entries`);
+        for (const s of BUILT_IN_SUGGESTIONS) {
+            const r = bySrc.get(suggestionHash(s));
+            assert.ok(r, `${lang}: no current translation for "${s.label}"`);
+            assert.notEqual(r.prompt, s.prompt, `${lang}: prompt for "${s.label}" is still English`);
+            assert.ok(!/^\s*Build\b/.test(r.prompt), `${lang}: prompt for "${s.label}" starts in English`);
+            assert.ok(r.label.length <= 28, `${lang}: label "${r.label}" is too long for a chip`);
+            assert.ok(r.prompt.length <= 2 * s.prompt.length, `${lang}: prompt for "${s.label}" is far longer than the English`);
+            // Brand names are kept as they are (owner, 2026-12-16).
+            for (const b of ['Netflix', 'Instagram', 'Spotify', 'WhatsApp', 'Notion', 'Typeform', 'Medium', 'Trello', 'Slack', 'VS Code', 'Google Maps']) {
+                if (s.prompt.includes(b)) assert.ok(r.prompt.includes(b), `${lang}: "${s.label}" lost the name ${b}`);
+            }
+        }
+        assert.equal(rows.length, BUILT_IN_SUGGESTIONS.length, `${lang}: orphaned entries`);
     }
-    assert.equal(pt.length, BUILT_IN_SUGGESTIONS.length, 'no orphaned pt entries');
 });
 
-test('pt: built-in chips are answered from the file with no model call, even with no key or a failing model', async () => {
+test('every app language: built-in chips are answered from the file with no model call, even with no key or a failing model', async () => {
     const { BUILT_IN_SUGGESTIONS } = await import('../../lib/builtInSuggestions.js');
-    const items = BUILT_IN_SUGGESTIONS.slice(0, 10);
-    for (const lang of ['pt', 'pt-BR', 'pt_BR']) {
+    const tags = [...FILE_LANGS, 'pt-BR', 'pt_BR', 'in', 'fil', 'zh-CN', 'zh-Hant', 'ja-JP', 'sv-SE', 'cs-CZ', 'nl-NL', 'it-IT', 'hi-IN'];
+    for (const tag of tags) {
         const api = fakeApi({ throwErr: new Error('network down') });
         const t = createSuggestionTranslator({ getApiKey: () => '', fetchImpl: api.fetchImpl, recordLlm: () => {}, log: () => {} });
-        const out = await t.localize(items, lang);
-        assert.equal(api.calls.length, 0, lang);
+        const out = await t.localize(BUILT_IN_SUGGESTIONS, tag);
+        assert.equal(api.calls.length, 0, tag);
         out.forEach((o, i) => {
-            assert.notEqual(o.prompt, items[i].prompt, `${lang}: "${items[i].label}" came back English`);
-            assert.equal(t.englishPromptFor(o.prompt), items[i].prompt); // "mark suggestion used" still matches
+            assert.notEqual(o.prompt, BUILT_IN_SUGGESTIONS[i].prompt, `${tag}: "${BUILT_IN_SUGGESTIONS[i].label}" came back English`);
+            assert.equal(t.englishPromptFor(o.prompt), BUILT_IN_SUGGESTIONS[i].prompt); // "mark suggestion used" still matches
         });
     }
-    // Brand names are kept as they are (owner, 2026-12-16).
+    // zh, zh-TW and zh-HK are different files.
     const t = createSuggestionTranslator({ getApiKey: () => '', recordLlm: () => {}, log: () => {} });
-    const [movie] = await t.localize(BUILT_IN_SUGGESTIONS.filter((s) => s.label === 'Movie Browser'), 'pt');
-    assert.match(movie.prompt, /Netflix/);
+    const one = BUILT_IN_SUGGESTIONS.slice(0, 1);
+    const [zh] = await t.localize(one, 'zh'); const [tw] = await t.localize(one, 'zh-TW'); const [hk] = await t.localize(one, 'zh-HK');
+    assert.notEqual(zh.prompt, tw.prompt); assert.notEqual(tw.prompt, hk.prompt);
+    // English is untouched.
+    assert.deepEqual(await t.localize(one, 'en'), one);
 });
 
-test('pt: an item not in the file (e.g. a DB suggestion) still goes through the model; other languages are unchanged', async () => {
-    const api = fakeApi();
-    const t = make(api);
-    const out = await t.localize(ITEMS, 'pt');
-    assert.equal(out[0].prompt, `T:${ITEMS[0].prompt}`);
-    assert.equal(api.calls.length, 1);
-    const de = await t.localize(ITEMS, 'de');
-    assert.equal(de[1].label, `T:${ITEMS[1].label}`);
+test('an item not in the files (e.g. a DB suggestion) still goes through the model, in every language', async () => {
+    for (const lang of ['pt', 'de', 'ja', 'zh-HK']) {
+        const api = fakeApi();
+        const t = make(api);
+        const out = await t.localize(ITEMS, lang);
+        assert.equal(out[0].prompt, `T:${ITEMS[0].prompt}`, lang);
+        assert.equal(out[1].label, `T:${ITEMS[1].label}`, lang);
+        assert.equal(api.calls.length, 1, lang);
+    }
 });

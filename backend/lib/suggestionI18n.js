@@ -45,10 +45,10 @@ const hashOf = (s) => createHash('sha1').update(`${s.label}\u0000${s.prompt}`).d
 /** The key a translation of an English item is stored under (also the `src` field of lib/suggestionTranslations/*.json). */
 export const suggestionHash = hashOf;
 
-// Hand-written translations of the built-in chips, one JSON file per language tag (pt.json = Brazilian Portuguese). An item
+// Hand-written translations of the built-in chips, one JSON file per language tag (pt.json = Brazilian Portuguese, zh-TW.json, ...). An item
 // listed there is answered from the file and never sent to the model, so that language cannot fall back to English for it
 // when a model call fails or times out (seen for pt-BR). `src` is suggestionHash() of the English item: an English edit
-// orphans the entry (the item then goes through the model again) and the unit test flags it.
+// orphans the entry (the item then goes through the model again) and the unit test flags it. Every supported language has a file.
 const TRANSLATIONS_DIR = new URL('./suggestionTranslations/', import.meta.url);
 export function loadStaticTranslations(dir = TRANSLATIONS_DIR) {
     const out = {};
