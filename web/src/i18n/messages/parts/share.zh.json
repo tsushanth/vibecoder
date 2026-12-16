@@ -1,0 +1,13 @@
+{
+  "share": {
+    "title": "获得第一批访客",
+    "hint": "把链接发给朋友，或让别人扫码在手机上打开应用。",
+    "link": "应用链接",
+    "qrAlt": "{url} 的二维码",
+    "qrHint": "用手机相机扫描即可打开应用。",
+    "whatsapp": "WhatsApp",
+    "telegram": "Telegram",
+    "message": "来看看我的应用",
+    "noVisits": "还没有访问。分享链接，迎来第一位访客。"
+  }
+}

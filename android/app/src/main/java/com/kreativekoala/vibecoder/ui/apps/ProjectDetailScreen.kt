@@ -40,6 +40,7 @@ import com.kreativekoala.vibecoder.ui.apps.explore.ExploreListingSection
 import com.kreativekoala.vibecoder.ui.apps.data.DataSection
 import com.kreativekoala.vibecoder.ui.apps.visitors.VisitorsSection
 import com.kreativekoala.vibecoder.ui.apps.keys.AppKeysSection
+import com.kreativekoala.vibecoder.ui.apps.share.FirstVisitorKit
 import com.kreativekoala.vibecoder.ui.components.TweakOutcomeCard
 import com.kreativekoala.vibecoder.ui.theme.*
 import com.kreativekoala.vibecoder.util.CopyFeedback
@@ -421,6 +422,8 @@ fun ProjectDetailScreen(
                                         Text(stringResource(R.string.share), color = VibePurple, maxLines = 1)
                                     }
                                 }
+                                Spacer(modifier = Modifier.height(16.dp))
+                                FirstVisitorKit(url = liveUrl, visits = uiState.visits)
                             }
                         }
                         uiState.deploymentId?.let { depId ->

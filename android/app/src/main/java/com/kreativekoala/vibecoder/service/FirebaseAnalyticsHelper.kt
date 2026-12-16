@@ -146,6 +146,11 @@ object FirebaseAnalyticsHelper {
         logEvent("project_shared")
     }
 
+    /** First-visitor kit on a published app: [channel] is one of whatsapp, telegram, qr_shown. No address or text is sent. */
+    fun logShareChannel(channel: String) {
+        logEvent("project_share_channel", Bundle().apply { putString("channel", channel) })
+    }
+
     fun logProjectDeleted() {
         logEvent("project_deleted")
     }

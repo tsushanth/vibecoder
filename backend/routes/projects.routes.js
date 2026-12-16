@@ -61,6 +61,7 @@ import { mayHoldReferencePicture, withoutReferencePicture } from '../lib/referen
 import { isFixRequest } from '../lib/fixRequest.js';
 import { createChangeLog } from '../lib/changeLog.js';
 import { suggestionPrefs } from '../lib/suggestionPrefsInstance.js';
+import { createTailoredNextSteps } from '../lib/tailoredNextSteps.js';
 import { NOTES_TTL_MS, clientCan, mayNote, mayNextSteps, nextStepsPayload, normalizeNotes, createTtlStore, createAnswerLedger, cleanReply, createPlanMemory, planEnabled, withPlan, PLAN_SYSTEM } from '../lib/collabFlow.js';
 import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion } from '../lib/askFlow.js';
 import { createTweakGuard } from '../lib/tweakGuard.js';
@@ -302,6 +303,14 @@ const buildNotes = createTtlStore({ ttlMs: NOTES_TTL_MS });
 const buildNextSteps = createTtlStore({ ttlMs: NOTES_TTL_MS });
 const NEXT_STEPS_FOLLOWUP_MS = 10 * 60 * 1000;
 const nextStepsHandedOut = createTtlStore({ ttlMs: NEXT_STEPS_FOLLOWUP_MS });
+// Chips written for each app (one small model call per project per day, cached; the worker's fixed ideas otherwise). lib/tailoredNextSteps.js
+const tailoredSteps = createTailoredNextSteps({ supabase, costGuard, recordLlm });
+/** The worker's ideas for a finished build, with tailored ones in front when available. null when there is nothing to show. */
+async function withTailored(payload, { projectId, bundle, request, used }) {
+    if (!payload) return null;
+    const r = await tailoredSteps.forBuild({ projectId, bundle, request, used, fixed: payload.nextSteps });
+    return r.tailored ? { ...payload, nextSteps: r.nextSteps } : payload;
+}
 // Builds the build server could not take (busy or down): a client that polls is told so instead of a bare "Build failed".
 const notTaken = createTtlStore({ ttlMs: NOTES_TTL_MS });
 const answers = createAnswerLedger();
@@ -961,7 +970,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             onResult: async (parsed, res) => {
                 const told = mayNote(req) ? normalizeNotes(parsed.notes) : null; // what it does, what nobody checked, a next step
                 if (told) buildEvents.notesSent(placeholderProjectId, { userId, source: sourceFromRequest(req), unchanged: told.unchanged });
-                const steps = wantNextSteps ? nextStepsPayload(parsed) : null; // up to 3 ideas to tap, chosen by the worker
+                const steps = wantNextSteps ? await withTailored(nextStepsPayload(parsed), { projectId: placeholderProjectId, bundle: parsed.bundle, request: req.body?.prompt }) : null; // up to 3 ideas to tap: tailored for the app, else the worker's
                 if (steps) { nextStepsHandedOut.set(placeholderProjectId, true); buildEvents.nextStepsSent(placeholderProjectId, { userId, source: sourceFromRequest(req), count: steps.nextSteps.length }); }
                 buildEvents.buildReady(placeholderProjectId, { userId, source: sourceFromRequest(req), bundle: parsed.bundle });
 
@@ -1517,7 +1526,7 @@ router.post('/:id/build-complete', async (req, res) => {
         } else if (bundle && status === 'ready') {
             const told = normalizeNotes(req.body.notes);
             if (told) buildNotes.set(id, told); else buildNotes.delete(id); // before the row reads as ready
-            const steps = nextStepsPayload(req.body); // the worker only sends them when this API asked (switch on, client able)
+            const steps = await withTailored(nextStepsPayload(req.body), { projectId: id, bundle }); // the worker only sends them when this API asked (switch on, client able)
             if (steps) buildNextSteps.set(id, steps); else buildNextSteps.delete(id);
             const { error: readyErr } = await supabase.from('projects').update({ bundle, status: 'ready' }).eq('id', id);
             if (readyErr) {
@@ -2777,7 +2786,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                     tier: limitCheck.tier,
                     ...allowance(!givenBack),
                     ...(mayNote(req) && normalizeNotes(parsed.notes) && { notes: normalizeNotes(parsed.notes) }),
-                    ...(wantNextSteps && nextStepsPayload(parsed))
+                    ...(wantNextSteps && await withTailored(nextStepsPayload(parsed), { projectId: id, bundle: parsed.bundle, used: tweakDescription }))
                 };
                 if (result.nextSteps) { nextStepsHandedOut.set(id, true); appEvents.emit('next_steps_sent', { userId, props: { source: tweakSource, build_kind: 'tweak', count: result.nextSteps.length } }); }
                 if (result.notes) appEvents.emit('notes_sent', { userId, props: { source: tweakSource, build_kind: 'tweak', unchanged: result.notes.unchanged === true } });

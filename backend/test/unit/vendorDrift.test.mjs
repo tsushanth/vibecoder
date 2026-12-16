@@ -15,3 +15,11 @@ for (const file of ['capture.js', 'vault-capture.js']) {
         assert.ok(vendored.equals(source), `vendored ${file} drifted from platform/vibe-proxy/${file}; re-copy it`);
     });
 }
+
+// The next-step idea list: the notification job (scripts/lib/nextStepNotify/plan.mjs) runs inside the API image, which has no worker/.
+// If this fails, re-copy:  cp worker/lib/nextsteps.js backend/lib/vendor/nextsteps.js
+test('backend/lib/vendor/nextsteps.js is byte-identical to worker/lib/nextsteps.js', () => {
+    const vendored = fs.readFileSync(path.join(ROOT, 'backend', 'lib', 'vendor', 'nextsteps.js'));
+    const source = fs.readFileSync(path.join(ROOT, 'worker', 'lib', 'nextsteps.js'));
+    assert.ok(vendored.equals(source), 'vendored nextsteps.js drifted from worker/lib/nextsteps.js; re-copy it');
+});

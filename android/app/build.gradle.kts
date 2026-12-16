@@ -156,6 +156,9 @@ dependencies {
     // Image loading
     implementation("io.coil-kt:coil-compose:2.7.0")
 
+    // QR code of a published app's address (first-visitor kit); pure Java, no Android dependencies
+    implementation("com.google.zxing:core:3.5.3")
+
     // DataStore
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 

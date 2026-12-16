@@ -44,6 +44,7 @@ import { startInvariantSweep } from './lib/buildInvariants.js';
 import { buildFailureRate } from './lib/buildFailureRateInstance.js';
 import { startFailureRateSweep } from './lib/buildFailureRate.js';
 import { createTweakReminder, startTweakReminderSweep } from './lib/tweakReminder.js';
+import { startNextStepNotifySweep } from './lib/nextStepNotifySweep.js';
 import { askEnabled, createAskSweep } from './lib/askFlow.js';
 import { appEvents } from './lib/appEventsInstance.js';
 import { sendPushToUser } from './services/pushService.js';
@@ -210,6 +211,10 @@ if (process.env.NODE_ENV !== 'test' && Number(process.env.TWEAK_REMINDER_SWEEP_M
 
 // Stored APK exports are removed an hour after they are made, on the API's own clock too (every export also sweeps). Only while link delivery is on.
 if (process.env.NODE_ENV !== 'test' && linkDeliveryEnabled()) startExportSweep(() => app.locals.storage || (supabaseAdmin || supabase).storage);
+
+// Next-step notifications (scripts/next-step-notify.mjs --auto), hourly. Not started unless NEXT_STEPS_NOTIFY_ENABLED is set; real sends only
+// when every gate in the script is open (a start time in NEXT_STEPS_NOTIFY_ENABLED holds them until then). See lib/nextStepNotifySweep.js.
+if (process.env.NODE_ENV !== 'test') startNextStepNotifySweep();
 
 // Questions asked before a build and left unanswered for a day are counted once (lib/askFlow.js). Only while the feature is on.
 if (process.env.NODE_ENV !== 'test' && askEnabled()) { const t = setInterval(createAskSweep({ client: supabase, emit: appEvents.emit }), 30 * 60_000); t.unref?.(); }

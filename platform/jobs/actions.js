@@ -16,7 +16,7 @@ const q = (id) => `"${id}"`;
 // Denials from the shared limiter are not the job's fault: they skip the run without counting as a failure.
 const SKIP_CODES = new Set(['app_disabled', 'rate_limited_ip', 'rate_limited_app', 'daily_call_cap', 'spend_cap', 'limiter_unavailable']);
 // Codes the platform proxy itself can answer with. An upstream API's own error text is never trusted as a code.
-const PLATFORM_CODES = new Set(['unknown_connector', 'method_not_allowed', 'path_not_allowed', 'request_too_large', 'secret_missing', 'bad_body', 'blocked_host', 'redirect_blocked', 'response_too_large', 'upstream_timeout', 'upstream_error']);
+const PLATFORM_CODES = new Set(['unknown_connector', 'method_not_allowed', 'path_not_allowed', 'request_too_large', 'secret_missing', 'bad_body', 'blocked_host', 'connector_blocked', 'redirect_blocked', 'response_too_large', 'upstream_timeout', 'upstream_error']);
 
 /** RFC 6901 lookup. Own properties only. Returns { found, value }. */
 export function resolvePointer(doc, pointer) {

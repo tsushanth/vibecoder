@@ -1,0 +1,13 @@
+{
+  "share": {
+    "title": "獲得第一批訪客",
+    "hint": "把連結傳給朋友，或讓別人掃描條碼在手機上開啟應用程式。",
+    "link": "應用程式連結",
+    "qrAlt": "{url} 的 QR 碼",
+    "qrHint": "用手機相機掃描即可開啟應用程式。",
+    "whatsapp": "WhatsApp",
+    "telegram": "Telegram",
+    "message": "來看看我的應用程式",
+    "noVisits": "還沒有造訪。分享連結，迎來第一位訪客。"
+  }
+}
