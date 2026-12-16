@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Галоўныя падзеі</string>
     <string name="app_visitors_empty">Наведванняў пакуль няма. Падзяліцеся спасылкай на праграму.</string>
     <string name="app_visitors_error">Не ўдалося загрузіць лічбы наведвальнікаў.</string>
+    <string name="app_visitors_apk_title">Праграма Android (APK)</string>
+    <string name="app_visitors_apk_installs">Усталёўкі</string>
+    <string name="app_visitors_apk_active">Актыўныя ўсталёўкі</string>
+    <string name="app_visitors_apk_opens">Адкрыцці</string>
+    <string name="app_visitors_apk_downloads">Спампоўкі</string>
+    <string name="app_visitors_apk_hint">З экспартаў Android з 17 сне 2026. Ананімныя лічбы.</string>
 </resources>

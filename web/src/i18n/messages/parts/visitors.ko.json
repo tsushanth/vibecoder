@@ -16,6 +16,14 @@
     "stripLabel": "일별 방문자, 최근 {days}일",
     "events": "주요 이벤트",
     "noEvents": "아직 이벤트가 없어요. 앱에서 vibe.track(\"name\")으로 탭을 셀 수 있어요.",
-    "since": "{date}부터 집계"
+    "since": "{date}부터 집계",
+    "apk": {
+      "title": "Android 앱 (APK)",
+      "installs": "설치",
+      "active": "활성 설치",
+      "opens": "실행",
+      "downloads": "다운로드",
+      "hint": "2026년 12월 17일 이후 만든 Android 내보내기에서 집계: 첫 실행, 휴대폰당 하루 한 번 실행, 내려받은 APK 파일. 익명이며 개인 정보는 없습니다."
+    }
   }
 }

@@ -11,4 +11,10 @@
     <string name="app_visitors_events">मुख्य इव्हेंट</string>
     <string name="app_visitors_empty">अजून भेटी नाहीत. तुमच्या अ‍ॅपची लिंक शेअर करा.</string>
     <string name="app_visitors_error">अभ्यागतांची संख्या लोड झाली नाही.</string>
+    <string name="app_visitors_apk_title">Android ॲप (APK)</string>
+    <string name="app_visitors_apk_installs">इंस्टॉल</string>
+    <string name="app_visitors_apk_active">सक्रिय इंस्टॉल</string>
+    <string name="app_visitors_apk_opens">उघडले</string>
+    <string name="app_visitors_apk_downloads">डाउनलोड</string>
+    <string name="app_visitors_apk_hint">17 डिसें 2026 पासूनच्या Android एक्सपोर्टमधून. निनावी मोजणी.</string>
 </resources>

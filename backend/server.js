@@ -28,6 +28,7 @@ import { createSchemaPlanRouter } from './routes/schemaPlan.routes.js';
 import { createBillingPortalRouter } from './routes/billingPortal.routes.js';
 import { createThumbnailRouter } from './routes/thumbnail.routes.js';
 import visitsRoutes from './routes/visits.routes.js';
+import { createApkUsageRouter } from './routes/apkUsage.routes.js';
 import { createAppAnalyticsRouter } from './routes/appAnalytics.routes.js';
 import { createActivityRecorder } from './lib/activity.js';
 import Stripe from 'stripe';
@@ -75,6 +76,9 @@ app.use('/api/projects/:id/data', cors({ origin: WEB_ORIGINS, exposedHeaders: ['
 app.use('/api/projects/:id/schema', cors({ origin: WEB_ORIGINS }), createSchemaPlanRouter({ proxyAdmin }));
 // Visitor analytics of a published app (page views, unique and returning visitors, sign-ups, top events), creator only.
 app.use('/api/projects/:id/analytics', cors({ origin: WEB_ORIGINS }), createAppAnalyticsRouter());
+// Exported Android apps: anonymous first/daily open pings and counted APK download links (lib/apkUsage.js). No CORS: the app's
+// no-cors ping never reads the answer, and the download link is opened by the browser.
+app.use('/api/apk', createApkUsageRouter());
 // App thumbnails over https (the stored URL is the plain-http screenshot service). Public images: no auth, no CORS needed for <img>.
 app.use('/api/projects/:id/thumbnail', createThumbnailRouter());
 // Stripe customer portal (cancel, card, invoices) for the caller's own web subscription. Token-authenticated, its own CORS, no body.

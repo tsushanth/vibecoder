@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Hlavní události</string>
     <string name="app_visitors_empty">Zatím žádné návštěvy. Sdílejte odkaz na aplikaci.</string>
     <string name="app_visitors_error">Počty návštěvníků se nenačetly.</string>
+    <string name="app_visitors_apk_title">Aplikace pro Android (APK)</string>
+    <string name="app_visitors_apk_installs">Instalace</string>
+    <string name="app_visitors_apk_active">Aktivní instalace</string>
+    <string name="app_visitors_apk_opens">Otevření</string>
+    <string name="app_visitors_apk_downloads">Stažení</string>
+    <string name="app_visitors_apk_hint">Z exportů pro Android od 17. pro 2026. Anonymní počty.</string>
 </resources>

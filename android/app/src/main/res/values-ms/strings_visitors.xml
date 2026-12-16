@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Peristiwa utama</string>
     <string name="app_visitors_empty">Belum ada lawatan. Kongsi pautan apl anda.</string>
     <string name="app_visitors_error">Bilangan pelawat gagal dimuatkan.</string>
+    <string name="app_visitors_apk_title">Apl Android (APK)</string>
+    <string name="app_visitors_apk_installs">Pemasangan</string>
+    <string name="app_visitors_apk_active">Pemasangan aktif</string>
+    <string name="app_visitors_apk_opens">Dibuka</string>
+    <string name="app_visitors_apk_downloads">Muat turun</string>
+    <string name="app_visitors_apk_hint">Daripada eksport Android sejak 17 Dis 2026. Kiraan tanpa nama.</string>
 </resources>

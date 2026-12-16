@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Glavni događaji</string>
     <string name="app_visitors_empty">Još nema posjeta. Podijelite link aplikacije.</string>
     <string name="app_visitors_error">Broj posjetilaca se nije učitao.</string>
+    <string name="app_visitors_apk_title">Android aplikacija (APK)</string>
+    <string name="app_visitors_apk_installs">Instalacije</string>
+    <string name="app_visitors_apk_active">Aktivne instalacije</string>
+    <string name="app_visitors_apk_opens">Otvaranja</string>
+    <string name="app_visitors_apk_downloads">Preuzimanja</string>
+    <string name="app_visitors_apk_hint">Iz Android izvoza od 17. dec. 2026. Anonimni brojevi.</string>
 </resources>

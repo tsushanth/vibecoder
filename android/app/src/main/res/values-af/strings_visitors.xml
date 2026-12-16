@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Topgebeure</string>
     <string name="app_visitors_empty">Nog geen besoeke nie. Deel jou app se skakel.</string>
     <string name="app_visitors_error">Besoekersgetalle het nie gelaai nie.</string>
+    <string name="app_visitors_apk_title">Android-app (APK)</string>
+    <string name="app_visitors_apk_installs">Installasies</string>
+    <string name="app_visitors_apk_active">Aktiewe installasies</string>
+    <string name="app_visitors_apk_opens">Oopmaak</string>
+    <string name="app_visitors_apk_downloads">Aflaaie</string>
+    <string name="app_visitors_apk_hint">Van Android-uitvoere sedert 17 Des. 2026. Anonieme tellings.</string>
 </resources>

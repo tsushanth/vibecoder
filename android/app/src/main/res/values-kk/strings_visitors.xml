@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Басты оқиғалар</string>
     <string name="app_visitors_empty">Әзірге кіру жоқ. Қолданба сілтемесімен бөлісіңіз.</string>
     <string name="app_visitors_error">Келушілер саны жүктелмеді.</string>
+    <string name="app_visitors_apk_title">Android қолданбасы (APK)</string>
+    <string name="app_visitors_apk_installs">Орнатулар</string>
+    <string name="app_visitors_apk_active">Белсенді орнатулар</string>
+    <string name="app_visitors_apk_opens">Ашылулар</string>
+    <string name="app_visitors_apk_downloads">Жүктеулер</string>
+    <string name="app_visitors_apk_hint">2026 жылғы 17 желтоқсаннан бергі Android экспорттарынан. Анонимді сандар.</string>
 </resources>

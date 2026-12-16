@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Top events</string>
     <string name="app_visitors_empty">No visits yet. Share your app\'s link.</string>
     <string name="app_visitors_error">Visitor numbers did not load.</string>
+    <string name="app_visitors_apk_title">Android app (APK)</string>
+    <string name="app_visitors_apk_installs">Installs</string>
+    <string name="app_visitors_apk_active">Active installs</string>
+    <string name="app_visitors_apk_opens">Opens</string>
+    <string name="app_visitors_apk_downloads">Downloads</string>
+    <string name="app_visitors_apk_hint">From Android exports made since 17 Dec 2026. Anonymous counts.</string>
 </resources>

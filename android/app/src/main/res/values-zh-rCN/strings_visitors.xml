@@ -11,4 +11,10 @@
     <string name="app_visitors_events">热门事件</string>
     <string name="app_visitors_empty">还没有访问。分享你的应用链接。</string>
     <string name="app_visitors_error">访客数据加载失败。</string>
+    <string name="app_visitors_apk_title">Android 应用（APK）</string>
+    <string name="app_visitors_apk_installs">安装数</string>
+    <string name="app_visitors_apk_active">活跃安装</string>
+    <string name="app_visitors_apk_opens">打开次数</string>
+    <string name="app_visitors_apk_downloads">下载数</string>
+    <string name="app_visitors_apk_hint">来自 2026 年 12 月 17 日起的 Android 导出。匿名统计。</string>
 </resources>

@@ -7,8 +7,13 @@ data class AppAnalyticsResponse(
     @SerializedName("days") val days: Int? = null,
     @SerializedName("since") val since: String? = null,
     @SerializedName("totals") val totals: AppAnalyticsTotals? = null,
-    @SerializedName("events") val events: List<AppAnalyticsEvent>? = null
+    @SerializedName("events") val events: List<AppAnalyticsEvent>? = null,
+    /** Exported Android app (APK) numbers; absent when the server has none. */
+    @SerializedName("apk") val apk: AppApkUsage? = null
 ) {
+    /** The APK numbers when every one of them is a count, else null (not shown, rather than shown as zeros). */
+    val apkTotals: AppApkTotals? get() = apk?.totals?.takeIf { it.isComplete }
+
     /** Gson leaves missing fields null: such an answer is not shown, rather than shown as zeros. */
     val isComplete: Boolean get() = totals?.isComplete == true
 
@@ -32,3 +37,15 @@ data class AppAnalyticsEvent(
     @SerializedName("name") val name: String? = null,
     @SerializedName("count") val count: Int? = null
 )
+
+data class AppApkUsage(@SerializedName("totals") val totals: AppApkTotals? = null)
+
+/** installs: first opens; active: phones that opened the app in the window; opens: one per phone per day; downloads: APK files handed out. */
+data class AppApkTotals(
+    @SerializedName("installs") val installs: Int? = null,
+    @SerializedName("active") val active: Int? = null,
+    @SerializedName("opens") val opens: Int? = null,
+    @SerializedName("downloads") val downloads: Int? = null
+) {
+    val isComplete: Boolean get() = listOf(installs, active, opens, downloads).all { it != null && it >= 0 }
+}

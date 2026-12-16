@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Esdeveniments principals</string>
     <string name="app_visitors_empty">Encara no hi ha visites. Comparteix l\'enllaç de la teva app.</string>
     <string name="app_visitors_error">No s\'han pogut carregar els visitants.</string>
+    <string name="app_visitors_apk_title">App d\'Android (APK)</string>
+    <string name="app_visitors_apk_installs">Instal·lacions</string>
+    <string name="app_visitors_apk_active">Instal·lacions actives</string>
+    <string name="app_visitors_apk_opens">Obertures</string>
+    <string name="app_visitors_apk_downloads">Baixades</string>
+    <string name="app_visitors_apk_hint">De les exportacions d\'Android des del 17 de des. de 2026. Recomptes anònims.</string>
 </resources>

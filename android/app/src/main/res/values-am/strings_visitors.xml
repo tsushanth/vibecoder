@@ -11,4 +11,10 @@
     <string name="app_visitors_events">ዋና ክስተቶች</string>
     <string name="app_visitors_empty">እስካሁን ጉብኝት የለም። የመተግበሪያዎን አገናኝ ያጋሩ።</string>
     <string name="app_visitors_error">የጎብኚ ቁጥሮች አልተጫኑም።</string>
+    <string name="app_visitors_apk_title">የAndroid መተግበሪያ (APK)</string>
+    <string name="app_visitors_apk_installs">ጭነቶች</string>
+    <string name="app_visitors_apk_active">ንቁ ጭነቶች</string>
+    <string name="app_visitors_apk_opens">መክፈቻዎች</string>
+    <string name="app_visitors_apk_downloads">ውርዶች</string>
+    <string name="app_visitors_apk_hint">ከ17 ዲሴ 2026 ጀምሮ ከተሰሩ የAndroid ወደ ውጭ መላኪያዎች። ስም-አልባ ቆጠራ።</string>
 </resources>

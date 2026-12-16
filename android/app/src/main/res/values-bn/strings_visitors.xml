@@ -11,4 +11,10 @@
     <string name="app_visitors_events">শীর্ষ ইভেন্ট</string>
     <string name="app_visitors_empty">এখনো কোনো ভিজিট নেই। আপনার অ্যাপের লিংক শেয়ার করুন।</string>
     <string name="app_visitors_error">ভিজিটরের সংখ্যা লোড হয়নি।</string>
+    <string name="app_visitors_apk_title">Android অ্যাপ (APK)</string>
+    <string name="app_visitors_apk_installs">ইনস্টল</string>
+    <string name="app_visitors_apk_active">সক্রিয় ইনস্টল</string>
+    <string name="app_visitors_apk_opens">খোলা হয়েছে</string>
+    <string name="app_visitors_apk_downloads">ডাউনলোড</string>
+    <string name="app_visitors_apk_hint">১৭ ডিসে ২০২৬ থেকে করা Android এক্সপোর্ট থেকে। নাম-পরিচয়হীন গণনা।</string>
 </resources>

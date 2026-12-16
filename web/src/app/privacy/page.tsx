@@ -14,7 +14,7 @@ export default function PrivacyPage() {
 
       <div className="max-w-3xl mx-auto px-6 py-12">
         <h1 className="font-display text-4xl font-bold mb-2">Privacy Policy</h1>
-        <p className="text-sm text-subtle mb-10">Last updated: December 16, 2026</p>
+        <p className="text-sm text-subtle mb-10">Last updated: December 17, 2026</p>
 
         <div className="space-y-8 text-muted leading-relaxed text-sm">
           <section>
@@ -83,6 +83,9 @@ export default function PrivacyPage() {
             </p>
             <p className="mt-3">
               When you open a published app, it counts your visit for the app&apos;s maker: it keeps a random identifier in your browser&apos;s storage for that app, and we store only a coded form of it that differs for every app, together with counts of page views and of the named actions the app chooses to count. We do not store your name, email address, IP address or browser details for this, and the counts are shown only to the person who made the app. Coded identifiers are deleted 90 days after your last visit.
+            </p>
+            <p className="mt-3">
+              An Android app exported from VibeBuild (an APK file) makes a random identifier on your phone the first time you open it and sends it with the app&apos;s project number at most once a day, so its maker can see how many phones installed and opened it. We store only a coded form of that identifier that differs for every app, and daily counts. We do not store your name, email address, IP address or device details for this. Coded identifiers are deleted 180 days after the app was last opened.
             </p>
           </section>
 

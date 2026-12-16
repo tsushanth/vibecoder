@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { api, ApiError } from '@/lib/api';
-import { fillDays, parseAppAnalytics, type AppAnalytics, type Metric } from '@/lib/appAnalytics';
+import { APK_METRICS, fillDays, parseAppAnalytics, type AppAnalytics, type Metric } from '@/lib/appAnalytics';
 
 type Load = { state: 'loading' } | { state: 'ready'; data: AppAnalytics } | { state: 'hidden' } | { state: 'error' };
 
@@ -77,6 +77,20 @@ export function VisitorsSection({ projectId, reloadKey }: { projectId: string; r
               {strip.map((d) => (
                 <div key={d.day} title={`${d.day}: ${d.value}`} className="flex-1 rounded-t bg-accent/70" style={{ height: `${Math.max(4, (d.value / peak) * 100)}%`, opacity: d.value ? 1 : 0.25 }} />
               ))}
+            </div>
+          )}
+          {data.apk && (
+            <div className="mt-3">
+              <h4 className="text-xs font-medium text-muted">{t('apk.title')}</h4>
+              <dl className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {APK_METRICS.map((m) => (
+                  <div key={m} className="rounded-lg bg-surface px-3 py-2">
+                    <dt className="text-xs text-muted">{t(`apk.${m}`)}</dt>
+                    <dd className="font-display text-xl font-semibold tabular-nums">{data.apk!.totals[m]}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-1 text-xs text-muted">{t('apk.hint')}</p>
             </div>
           )}
           <div className="mt-3">

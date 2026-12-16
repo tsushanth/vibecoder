@@ -1,6 +1,7 @@
 // GET /api/projects/:id/analytics?days=7|30 -> visitor analytics for one published app, for its creator only.
 //   { success, since (first day with a page view, or null), days, from, to, totals: { pageviews, visitors, returning, signups },
-//     series: { <metric>: [{ day, value }] }, events: [{ name, count }] }
+//     series: { <metric>: [{ day, value }] }, events: [{ name, count }],
+//     apk?: { totals: { installs, active, opens, downloads }, series: { installs, opens, downloads } } }  (exported Android app)
 // Written by the deploy server's page beacon (deploy-server/visits.js) and read through the RPC vibebuild_app_analytics, which
 // also checks ownership. Metrics are generic (name -> daily series) so goal-based features (docs/AUTOPILOT.md) can read them.
 // Nothing here identifies a visitor: counts and event names only. Days are UTC. Identity is the verified access token only.
@@ -26,6 +27,18 @@ export function shapeAnalytics(raw, days) {
     return { success: true, since: DAY.test(String(raw?.since)) ? String(raw.since) : null, days, from: String(raw?.from || ''), to: String(raw?.to || ''), totals, series: out, events };
 }
 
+export const APK_METRICS = ['installs', 'active', 'opens', 'downloads'];
+const APK_SERIES = ['installs', 'opens', 'downloads'];
+
+/** The exported-app block: { totals: { installs, active, opens, downloads }, series: { installs, opens, downloads } }, or null. */
+export function shapeApk(raw) {
+    if (!raw || typeof raw !== 'object' || !raw.totals) return null;
+    const totals = {}; const out = {};
+    for (const m of APK_METRICS) totals[m] = count(raw.totals[m]);
+    for (const m of APK_SERIES) out[m] = series(raw.series?.[m]);
+    return { totals, series: out };
+}
+
 export function createAppAnalyticsRouter({ verifyUser = verifiedUserId, client = defaultClient, report = reportFailure } = {}) {
     const router = express.Router({ mergeParams: true });
     router.get('/', async (req, res) => {
@@ -36,14 +49,21 @@ export function createAppAnalyticsRouter({ verifyUser = verifiedUserId, client =
             const id = String(req.params.id || '');
             if (!UUID.test(id)) return res.status(404).json({ error: 'not_found' });
             const days = ALLOWED_DAYS.has(Number(req.query.days)) ? Number(req.query.days) : 7;
-            const { data, error } = await client.rpc('vibebuild_app_analytics', { p_project: id, p_user: userId, p_days: days });
+            // The APK numbers (installs, opens, downloads) come from their own RPC; when it fails the answer just has no "apk" block.
+            const [{ data, error }, apkAnswer] = await Promise.all([
+                client.rpc('vibebuild_app_analytics', { p_project: id, p_user: userId, p_days: days }),
+                Promise.resolve(client.rpc('vibebuild_app_apk_usage', { p_project: id, p_user: userId, p_days: days })).catch((e) => ({ error: e })),
+            ]);
+            if (apkAnswer?.error) report('analytics:apk', new Error('apk usage could not be read'), { code: String(apkAnswer.error.code || apkAnswer.error.name || 'none').slice(0, 20) });
             if (error) {
                 report('analytics:read', new Error('app visitor analytics could not be read'), { code: String(error.code || 'none').slice(0, 20) });
                 return res.status(503).json({ error: 'Visitor numbers are not available right now.' });
             }
             // null: not this creator's project (or no such project). Same answer for both, so ids cannot be probed.
             if (!data) return res.status(404).json({ error: 'not_found' });
-            res.json(shapeAnalytics(data, days));
+            const body = shapeAnalytics(data, days);
+            const apk = apkAnswer?.error ? null : shapeApk(apkAnswer?.data);
+            res.json(apk ? { ...body, apk } : body);
         } catch (e) {
             report('analytics:read', new Error('app visitor analytics could not be read'), { error_name: String(e?.name || 'none') });
             res.status(503).json({ error: 'Visitor numbers are not available right now.' });

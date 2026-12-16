@@ -11,4 +11,10 @@
     <string name="app_visitors_events">ප්‍රධාන සිදුවීම්</string>
     <string name="app_visitors_empty">තවම පැමිණීම් නැත. ඔබේ යෙදුමේ සබැඳිය බෙදාගන්න.</string>
     <string name="app_visitors_error">අමුත්තන් ගණන පූරණය නොවීය.</string>
+    <string name="app_visitors_apk_title">Android යෙදුම (APK)</string>
+    <string name="app_visitors_apk_installs">ස්ථාපන</string>
+    <string name="app_visitors_apk_active">සක්‍රිය ස්ථාපන</string>
+    <string name="app_visitors_apk_opens">විවෘත කිරීම්</string>
+    <string name="app_visitors_apk_downloads">බාගැනීම්</string>
+    <string name="app_visitors_apk_hint">2026 දෙසැ 17 සිට Android අපනයනවලින්. නිර්නාමික ගණන්.</string>
 </resources>

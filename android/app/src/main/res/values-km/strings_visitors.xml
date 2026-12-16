@@ -11,4 +11,10 @@
     <string name="app_visitors_events">ព្រឹត្តិការណ៍កំពូល</string>
     <string name="app_visitors_empty">មិនទាន់មានការចូលមើលទេ។ ចែករំលែកតំណកម្មវិធីរបស់អ្នក។</string>
     <string name="app_visitors_error">មិនអាចផ្ទុកចំនួនអ្នកទស្សនាបានទេ។</string>
+    <string name="app_visitors_apk_title">កម្មវិធី Android (APK)</string>
+    <string name="app_visitors_apk_installs">ការដំឡើង</string>
+    <string name="app_visitors_apk_active">ការដំឡើងសកម្ម</string>
+    <string name="app_visitors_apk_opens">ការបើក</string>
+    <string name="app_visitors_apk_downloads">ការទាញយក</string>
+    <string name="app_visitors_apk_hint">ពីការនាំចេញ Android ចាប់ពី 17 ធ្នូ 2026។ ការរាប់អនាមិក។</string>
 </resources>

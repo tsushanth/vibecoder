@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Helstu atburðir</string>
     <string name="app_visitors_empty">Engar heimsóknir enn. Deildu tengli appsins.</string>
     <string name="app_visitors_error">Ekki tókst að hlaða gestatölum.</string>
+    <string name="app_visitors_apk_title">Android-forrit (APK)</string>
+    <string name="app_visitors_apk_installs">Uppsetningar</string>
+    <string name="app_visitors_apk_active">Virkar uppsetningar</string>
+    <string name="app_visitors_apk_opens">Opnanir</string>
+    <string name="app_visitors_apk_downloads">Niðurhal</string>
+    <string name="app_visitors_apk_hint">Úr Android-útflutningi frá 17. des. 2026. Nafnlausar tölur.</string>
 </resources>

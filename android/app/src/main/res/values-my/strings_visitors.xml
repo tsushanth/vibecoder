@@ -11,4 +11,10 @@
     <string name="app_visitors_events">ထိပ်တန်းဖြစ်ရပ်များ</string>
     <string name="app_visitors_empty">ဝင်ရောက်မှု မရှိသေးပါ။ သင့်အက်ပ်လင့်ခ်ကို မျှဝေပါ။</string>
     <string name="app_visitors_error">ဝင်ရောက်သူ အရေအတွက် မဖွင့်နိုင်ပါ။</string>
+    <string name="app_visitors_apk_title">Android အက်ပ် (APK)</string>
+    <string name="app_visitors_apk_installs">ထည့်သွင်းမှုများ</string>
+    <string name="app_visitors_apk_active">အသုံးပြုနေသော ထည့်သွင်းမှုများ</string>
+    <string name="app_visitors_apk_opens">ဖွင့်မှုများ</string>
+    <string name="app_visitors_apk_downloads">ဒေါင်းလုဒ်များ</string>
+    <string name="app_visitors_apk_hint">၂၀၂၆ ဒီ ၁၇ မှစ၍ Android ထုတ်ယူမှုများမှ။ အမည်မဖော်သော အရေအတွက်။</string>
 </resources>

@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Главные события</string>
     <string name="app_visitors_empty">Посещений пока нет. Поделитесь ссылкой на приложение.</string>
     <string name="app_visitors_error">Не удалось загрузить число посетителей.</string>
+    <string name="app_visitors_apk_title">Приложение Android (APK)</string>
+    <string name="app_visitors_apk_installs">Установки</string>
+    <string name="app_visitors_apk_active">Активные установки</string>
+    <string name="app_visitors_apk_opens">Открытия</string>
+    <string name="app_visitors_apk_downloads">Скачивания</string>
+    <string name="app_visitors_apk_hint">Из экспортов Android с 17 дек 2026. Анонимные цифры.</string>
 </resources>

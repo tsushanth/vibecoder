@@ -16,6 +16,14 @@
     "stripLabel": "Visiteurs par jour, {days} derniers jours",
     "events": "Événements principaux",
     "noEvents": "Aucun événement pour l'instant. Votre app peut compter un appui avec vibe.track(\"nom\").",
-    "since": "Compté depuis le {date}"
+    "since": "Compté depuis le {date}",
+    "apk": {
+      "title": "Appli Android (APK)",
+      "installs": "Installations",
+      "active": "Installations actives",
+      "opens": "Ouvertures",
+      "downloads": "Téléchargements",
+      "hint": "Compté pour les exports Android faits à partir du 17 déc. 2026 : premières ouvertures, une ouverture par téléphone et par jour, et les fichiers APK que tu as téléchargés. Anonyme, aucune donnée personnelle."
+    }
   }
 }

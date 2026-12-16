@@ -11,4 +11,10 @@
     <string name="app_visitors_events">முக்கிய நிகழ்வுகள்</string>
     <string name="app_visitors_empty">இன்னும் வருகைகள் இல்லை. உங்கள் ஆப்ஸ் இணைப்பைப் பகிருங்கள்.</string>
     <string name="app_visitors_error">பார்வையாளர் எண்ணிக்கை ஏற்றப்படவில்லை.</string>
+    <string name="app_visitors_apk_title">Android ஆப் (APK)</string>
+    <string name="app_visitors_apk_installs">நிறுவல்கள்</string>
+    <string name="app_visitors_apk_active">செயலில் உள்ள நிறுவல்கள்</string>
+    <string name="app_visitors_apk_opens">திறப்புகள்</string>
+    <string name="app_visitors_apk_downloads">பதிவிறக்கங்கள்</string>
+    <string name="app_visitors_apk_hint">17 டிச 2026 முதல் செய்த Android ஏற்றுமதிகளிலிருந்து. அநாமதேய எண்ணிக்கை.</string>
 </resources>

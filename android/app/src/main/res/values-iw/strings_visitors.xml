@@ -11,4 +11,10 @@
     <string name="app_visitors_events">אירועים מובילים</string>
     <string name="app_visitors_empty">אין עדיין ביקורים. שתפו את הקישור לאפליקציה.</string>
     <string name="app_visitors_error">מספרי המבקרים לא נטענו.</string>
+    <string name="app_visitors_apk_title">אפליקציית Android ‏(APK)</string>
+    <string name="app_visitors_apk_installs">התקנות</string>
+    <string name="app_visitors_apk_active">התקנות פעילות</string>
+    <string name="app_visitors_apk_opens">פתיחות</string>
+    <string name="app_visitors_apk_downloads">הורדות</string>
+    <string name="app_visitors_apk_hint">מייצואי Android מאז 17 בדצמ׳ 2026. ספירה אנונימית.</string>
 </resources>

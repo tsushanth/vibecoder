@@ -11,4 +11,10 @@
     <string name="app_visitors_events">പ്രധാന ഇവന്റുകൾ</string>
     <string name="app_visitors_empty">ഇതുവരെ സന്ദർശനങ്ങളില്ല. നിങ്ങളുടെ ആപ്പിന്റെ ലിങ്ക് പങ്കിടുക.</string>
     <string name="app_visitors_error">സന്ദർശകരുടെ എണ്ണം ലോഡ് ചെയ്തില്ല.</string>
+    <string name="app_visitors_apk_title">Android ആപ്പ് (APK)</string>
+    <string name="app_visitors_apk_installs">ഇൻസ്റ്റാളുകൾ</string>
+    <string name="app_visitors_apk_active">സജീവ ഇൻസ്റ്റാളുകൾ</string>
+    <string name="app_visitors_apk_opens">തുറന്നത്</string>
+    <string name="app_visitors_apk_downloads">ഡൗൺലോഡുകൾ</string>
+    <string name="app_visitors_apk_hint">17 ഡിസം 2026 മുതലുള്ള Android എക്‌സ്‌പോർട്ടുകളിൽ നിന്ന്. അജ്ഞാത എണ്ണം.</string>
 </resources>

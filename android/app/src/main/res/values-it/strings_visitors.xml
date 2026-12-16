@@ -11,4 +11,10 @@
     <string name="app_visitors_events">Eventi principali</string>
     <string name="app_visitors_empty">Ancora nessuna visita. Condividi il link della tua app.</string>
     <string name="app_visitors_error">I visitatori non sono stati caricati.</string>
+    <string name="app_visitors_apk_title">App Android (APK)</string>
+    <string name="app_visitors_apk_installs">Installazioni</string>
+    <string name="app_visitors_apk_active">Installazioni attive</string>
+    <string name="app_visitors_apk_opens">Aperture</string>
+    <string name="app_visitors_apk_downloads">Download effettuati</string>
+    <string name="app_visitors_apk_hint">Da esportazioni Android dal 17 dic 2026. Conteggi anonimi.</string>
 </resources>
