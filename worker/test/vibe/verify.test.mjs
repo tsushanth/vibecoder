@@ -26,9 +26,9 @@ const mainRules = () => { const m = /export const VIBE_RULES = `([\s\S]*?)\n`;\n
 test('FLAG OFF (the default): the rules are byte-identical to the ones on main (compared with main\'s own file, not this branch\'s text)', (t) => {
     if (!MAIN_VIBE_JS) return t.skip('origin/main is not available in this checkout');
     assert.equal(VIBE_RULES, mainRules());
-    assert.equal(withVibeRules('R', true), `R\n${mainRules()}`);
-    assert.equal(withVibeRules('R', true, { verify: false }), `R\n${mainRules()}`);
-    assert.equal(withVibeRules('R', false, { verify: true }), 'R', 'verify rules never appear without the proxy');
+    assert.equal(withVibeRules('R', true, { track: false }), `R\n${mainRules()}`);
+    assert.equal(withVibeRules('R', true, { verify: false, track: false }), `R\n${mainRules()}`);
+    assert.equal(withVibeRules('R', false, { verify: true, track: false }), 'R', 'verify rules never appear without the proxy');
     assert.equal(VIBE_RULES.includes('vibe.verify'), false);
 });
 
@@ -66,7 +66,7 @@ test('M-4 FLAG ON: the verify client is appended to vibe.js only for apps that u
 });
 
 test('FLAG ON: the rules carry the verify section with the abuse limits spelled out', () => {
-    const r = withVibeRules('R', true, { verify: true });
+    const r = withVibeRules('R', true, { verify: true, track: false });
     assert.ok(r.startsWith(`R\n${VIBE_RULES}`) && r.endsWith(VIBE_VERIFY_RULES));
     for (const must of ['vibe.verify.email(address)', 'vibe.verify.find({ business, country, website })', '"ok"', '"risky"', '"invalid"', '"unknown"', 'NEVER returns a person', 'never guesses', 'One business at a time', 'Never call find in a loop', 'no bulk call', 'creator_not_verified', 'verify_monthly_quota', 'find_monthly_quota', 'vibe.auth', 'ALWAYS let the person continue', 'RESOLVE', 'creator_not_verified']) assert.ok(VIBE_VERIFY_RULES.includes(must), must);
     assert.equal(/\$|price|charge|paid|upgrade/i.test(VIBE_VERIFY_RULES), false, 'no pricing or charging language');
