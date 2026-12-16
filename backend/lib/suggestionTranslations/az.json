@@ -1,0 +1,302 @@
+[
+  {
+    "en": "Portfolio Site",
+    "src": "2e263e5519b3543d",
+    "label": "Portfolio Saytı",
+    "prompt": "Tünd mövzulu, animasiyalı hero bölməsi, üzərinə gələndə effekt göstərən layihə qalereyası, bacarıqlar bölməsi və işlək əlaqə forması olan şəxsi portfolio veb-saytı yarat"
+  },
+  {
+    "en": "Task Manager",
+    "src": "f8c4e3d8bec9a3df",
+    "label": "Tapşırıq Meneceri",
+    "prompt": "Sürüklə-burax sütunları (Ediləcək, İcrada, Hazır), tapşırıq əlavə etmək/redaktə etmək/silmək imkanı, prioritet etiketləri və lokal yaddaşda saxlanma olan Kanban tipli tapşırıq meneceri yarat"
+  },
+  {
+    "en": "E-Commerce Store",
+    "src": "150a722d884c01db",
+    "label": "Onlayn Mağaza",
+    "prompt": "Şəkil qalereyası, ölçü seçicisi, səbətə əlavə et düyməsi, müştəri rəyləri bölməsi və responsiv mobil düzümü olan müasir e-ticarət məhsul səhifəsi yarat"
+  },
+  {
+    "en": "Analytics Dashboard",
+    "src": "23bcc1dad93a6812",
+    "label": "Analitika Paneli",
+    "prompt": "Yan panel naviqasiyası, gəlir/istifadəçi/sifariş metriklərini göstərən qrafik kartları, sıralana bilən məlumat cədvəli və tünd peşəkar mövzusu olan analitika paneli yarat"
+  },
+  {
+    "en": "Restaurant Menu",
+    "src": "072b402da1d563c5",
+    "label": "Restoran Menyusu",
+    "prompt": "Əsas şəkli, kateqoriyalar və filtrləmə ilə interaktiv menyusu, rezervasiya forması, foto qalereyası və Google Maps üçün yer tutucusu olan restoran veb-saytı yarat"
+  },
+  {
+    "en": "Quiz Game",
+    "src": "f9c1a69d374c389a",
+    "label": "Viktorina Oyunu",
+    "prompt": "Çoxseçimli suallar, xal izləmə, taymer, irəliləyiş zolağı, paylaşma düyməli nəticələr ekranı və rəngarəng animasiyaları olan interaktiv viktorina oyunu yarat"
+  },
+  {
+    "en": "Recipe Finder",
+    "src": "06ce23414f45c27d",
+    "label": "Resept Axtarışı",
+    "prompt": "İnqrediyentlərə görə filtrləmə, addım-addım bişirmə təlimatları, sevimliləri yadda saxlama imkanı və isti mətbəx mövzulu dizaynı olan resept axtarışı tətbiqi yarat"
+  },
+  {
+    "en": "Weather Dashboard",
+    "src": "c4b52aa791c6e4b9",
+    "label": "Hava Paneli",
+    "prompt": "Geolokasiyadan istifadə edərək cari hava şəraitini və 5 günlük proqnozu göstərən, temperatur, rütubət, külək sürəti, hava ikonları və səliqəli kart düzümü olan hava tətbiqi yarat"
+  },
+  {
+    "en": "Habit Tracker",
+    "src": "321862943db7e012",
+    "label": "Vərdiş İzləyici",
+    "prompt": "Hər vərdişin ardıcıllığa görə virtual bitki böyütdüyü, seriya sayğacları, həftəlik irəliləyiş qrafikləri və bağ estetikası olan vərdiş izləmə tətbiqi yarat"
+  },
+  {
+    "en": "Mood Journal",
+    "src": "1ca9e27ac6acec0d",
+    "label": "Əhval Gündəliyi",
+    "prompt": "İstifadəçilərin gündəlik emosiyalarını rənglə kodlanmış qeydlərlə yazdığı, düşüncələrini qələmə aldığı, zamanla əhval meyillərinə baxdığı və tarixçəsini ixrac etdiyi əhval izləmə gündəliyi yarat"
+  },
+  {
+    "en": "Pomodoro Timer",
+    "src": "678f882834981c01",
+    "label": "Pomodoro Taymeri",
+    "prompt": "Fərdiləşdirilə bilən iş/fasilə intervalları, seans sayğacı, tapşırıq siyahısı inteqrasiyası, fon səsləri və minimal, diqqəti cəmləyən dizaynı olan Pomodoro məhsuldarlıq taymeri yarat"
+  },
+  {
+    "en": "Budget Planner",
+    "src": "94a05d30b83d72a0",
+    "label": "Büdcə Planlayıcısı",
+    "prompt": "Gəlir və xərc izləmə, dairəvi diaqramlarla kateqoriya bölgüsü, aylıq xülasələr, qənaət hədəfləri və səliqəli müasir UI olan şəxsi büdcə planlayıcısı yarat"
+  },
+  {
+    "en": "Flashcard App",
+    "src": "69eaac4cdd8742a2",
+    "label": "Fləşkart Tətbiqi",
+    "prompt": "Dəstə yaratma, çevrilmə animasiyaları, çətinlik qiymətləndirməsi, irəliləyiş izləmə və öyrənmə seriyası sayğacı olan aralıqlı təkrar əsaslı fləşkart tətbiqi yarat"
+  },
+  {
+    "en": "Music Player",
+    "src": "c61d6dc106a0a12f",
+    "label": "Musiqi Pleyeri",
+    "prompt": "Albom üzlüyünün göstərilməsi, oxutma idarəetmələri, pleylist idarəsi, ekvalayzer vizuallaşdırması və zərif tünd qradiyent mövzusu olan musiqi pleyeri interfeysi yarat"
+  },
+  {
+    "en": "Travel Planner",
+    "src": "47fbd6d7985d9f18",
+    "label": "Səyahət Planlayıcısı",
+    "prompt": "Məkan axtarışı, günləri sürüklə-burax ilə düzülən marşrut qurucusu, əşya siyahısı, büdcə izləyicisi və xəritə mövzulu dizaynı olan səyahət planlama tətbiqi yarat"
+  },
+  {
+    "en": "Fitness Logger",
+    "src": "f78a0145e13b1a71",
+    "label": "Məşq Jurnalı",
+    "prompt": "Məşq kitabxanası, set/təkrar qeydiyyatı, irəliləyiş qrafikləri, şəxsi rekordlar, istirahət taymeri və enerjili idman mövzulu dizaynı olan məşq izləyicisi yarat"
+  },
+  {
+    "en": "Landing Page",
+    "src": "9ecac21f8da32c1b",
+    "label": "Açılış Səhifəsi",
+    "prompt": "Animasiyalı hero, xüsusiyyət kartları, qiymət cədvəli, rəy karuseli, FAQ akkordeonu və e-poçtla qeydiyyatlı fəaliyyətə çağırış bölməsi olan SaaS açılış səhifəsi yarat"
+  },
+  {
+    "en": "Chat Interface",
+    "src": "72f9699fc2744788",
+    "label": "Çat İnterfeysi",
+    "prompt": "Mesaj baloncukları, yazır göstəriciləri, emoji seçicisi, fayl əlavələrinin önizləməsi və WhatsApp-dan ilhamlanmış səliqəli dizaynı olan real vaxt çat interfeysi yarat"
+  },
+  {
+    "en": "Notes App",
+    "src": "9a631b5d046dadbe",
+    "label": "Qeydlər Tətbiqi",
+    "prompt": "Yan panel naviqasiyası, zəngin mətn redaktəsi, teqlərlə təşkil, axtarış funksiyası və Notion-dan ilhamlanmış minimal dizaynı olan markdown qeydlər tətbiqi yarat"
+  },
+  {
+    "en": "Photo Gallery",
+    "src": "35ecf3a9cc53b369",
+    "label": "Foto Qalereya",
+    "prompt": "Masonry tor düzümü, lightbox baxış pəncərəsi, albomlara görə təşkil, sürüklə-burax yükləmə və hamar keçid animasiyaları olan foto qalereyası yarat"
+  },
+  {
+    "en": "Booking System",
+    "src": "64d2f3131361884f",
+    "label": "Rezervasiya Sistemi",
+    "prompt": "Təqvimdən tarix seçimi, vaxt aralığı seçimi, xidmət menyusu, rezervasiya təsdiqi və peşəkar səliqəli dizaynı olan xidmət rezervasiyası tətbiqi yarat"
+  },
+  {
+    "en": "Social Feed",
+    "src": "0df681629aa7ab95",
+    "label": "Sosial Lent",
+    "prompt": "Paylaşım kartları, bəyənmə/şərh imkanları, istifadəçi avatarları, sonsuz sürüşdürmə, yuxarıda hekayələr zolağı və Instagram-dan ilhamlanmış müasir düzümü olan sosial media lenti yarat"
+  },
+  {
+    "en": "Code Playground",
+    "src": "2d5fd52684dc5bf3",
+    "label": "Kod Meydançası",
+    "prompt": "HTML/CSS/JS tabları, real vaxt önizləmə paneli, sintaksis vurğulanması, kod paylaşımı və VS Code-dan ilhamlanmış tünd mövzusu olan canlı kod redaktoru yarat"
+  },
+  {
+    "en": "Movie Browser",
+    "src": "f302b23dcfd3448a",
+    "label": "Film Bələdçisi",
+    "prompt": "Trend karuseli, janra görə filtrləmə, reytinqli film detal kartları, baxış siyahısı funksiyası və Netflix-dən ilhamlanmış tünd mövzusu olan film kəşfi tətbiqi yarat"
+  },
+  {
+    "en": "Resume Builder",
+    "src": "8c2bdcf229022dda",
+    "label": "CV Qurucusu",
+    "prompt": "Təcrübə, təhsil və bacarıqlar üçün forma bölmələri, canlı önizləmə, bir neçə şablon seçimi və PDF üslubunda ixrac görünüşü olan CV qurucusu yarat"
+  },
+  {
+    "en": "Countdown Timer",
+    "src": "371e3012669aaa4c",
+    "label": "Geri Sayım Taymeri",
+    "prompt": "Bir neçə geri sayım, hər tədbir üçün fərdi fon şəkilləri, paylaşma funksiyası və animasiyalı flip-saat üslubunda rəqəmləri olan tədbir geri sayımı tətbiqi yarat"
+  },
+  {
+    "en": "Drawing Canvas",
+    "src": "50ebfe58215a68e5",
+    "label": "Rəsm Kətanı",
+    "prompt": "Fırça alətləri, rəng seçicisi, geri al/təkrarla, qat dəstəyi, kətan ölçüsünü dəyişmə və əsəri PNG kimi yadda saxlama imkanı olan rəsm tətbiqi yarat"
+  },
+  {
+    "en": "Crypto Tracker",
+    "src": "c9ac4f983ca6d3e0",
+    "label": "Kripto İzləyici",
+    "prompt": "Canlı qiymət kartları, sparkline qrafikləri, portfel izləyicisi, izləmə siyahısı, qiymət bildirişlərinin qurulması və futuristik tünd mövzusu olan kriptovalyuta paneli yarat"
+  },
+  {
+    "en": "Survey Builder",
+    "src": "4aa02084f5835e1f",
+    "label": "Sorğu Qurucusu",
+    "prompt": "Sürüklə-burax sual tipləri, önizləmə rejimi, cavabların xülasəsi və Typeform-dan ilhamlanmış səliqəli dizaynı olan forma/sorğu qurucusu yarat"
+  },
+  {
+    "en": "Podcast Player",
+    "src": "60e3c72c37d1cdb8",
+    "label": "Podkast Pleyeri",
+    "prompt": "Epizod siyahısı, oxutma sürəti idarəetmələri, fəsil işarələri, növbə idarəsi və audioya fokuslanmış minimal dizaynı olan podkast pleyeri yarat"
+  },
+  {
+    "en": "Grocery List",
+    "src": "89cff335db6b397c",
+    "label": "Alış-veriş Siyahısı",
+    "prompt": "Kateqoriyalara görə qruplaşdırma, miqdar tənzimləyiciləri, işarələnə bilən məhsullar, tez-tez alınanlar üzrə təkliflər və təzə meyvə-tərəvəz mövzulu dizaynı olan ağıllı alış-veriş siyahısı tətbiqi yarat"
+  },
+  {
+    "en": "Color Palette",
+    "src": "75b851640887eaf2",
+    "label": "Rəng Palitrası",
+    "prompt": "Təsadüfi palitra yaratma, rəng harmoniyası qaydaları, hex kodlarını kopyalama, palitraları yadda saxlama və hamar qradiyent önizləmələri olan rəng palitrası generatoru yarat"
+  },
+  {
+    "en": "Blog Platform",
+    "src": "0b31b043cfbe8714",
+    "label": "Bloq Platforması",
+    "prompt": "Məqalə siyahısı, təxmini oxu müddəti, teqlərə görə filtrləmə, tünd/açıq rejim keçidi və Medium-dan ilhamlanmış, tipoqrafiyaya fokuslanmış səliqəli dizaynı olan bloq yarat"
+  },
+  {
+    "en": "Meditation App",
+    "src": "79b0f20cee5217e5",
+    "label": "Meditasiya Tətbiqi",
+    "prompt": "Bələdçili nəfəs animasiyası, təbiət fon səsləri, seans tarixçəsi, seriya izləmə və zen ruhunda sakitləşdirici dizaynı olan meditasiya taymeri yarat"
+  },
+  {
+    "en": "Typing Speed",
+    "src": "5a42222f07efa8ee",
+    "label": "Yazı Sürəti",
+    "prompt": "Təsadüfi mətn parçaları, canlı WPM sayğacı, dəqiqlik izləmə, rekordlar cədvəli və retro terminal üslubunda dizaynı olan yazı sürəti testi yarat"
+  },
+  {
+    "en": "Event Board",
+    "src": "9fc6ac4a45eff69d",
+    "label": "Tədbir Lövhəsi",
+    "prompt": "Tədbir kartları, tarixə görə filtrləmə, kateqoriya teqləri, RSVP düymələri, xəritədə məkan önizləmələri və canlı afişa üslubunda dizaynı olan icma tədbirləri lövhəsi yarat"
+  },
+  {
+    "en": "Invoice Maker",
+    "src": "848b4386d21f407a",
+    "label": "Faktura Yaradıcı",
+    "prompt": "Müştəri məlumatları forması, mövqelər cədvəli, vergi hesablamaları, PDF önizləməsi və peşəkar biznes mövzulu dizaynı olan faktura generatoru yarat"
+  },
+  {
+    "en": "Reading List",
+    "src": "777f3a3785311f76",
+    "label": "Oxu Siyahısı",
+    "prompt": "Oxu statusu, ulduzlu reytinqlər, hər kitab üçün qeydlər, oxu statistikası və isti kitabxana mövzulu dizaynı olan kitab izləmə tətbiqi yarat"
+  },
+  {
+    "en": "Password Gen",
+    "src": "3559775718afa062",
+    "label": "Parol Generatoru",
+    "prompt": "Uzunluq sürgüsü, simvol növü açarları, möhkəmlik göstəricisi, kopyala düyməsi, parol tarixçəsi və təhlükəsizlik mövzulu tünd dizaynı olan parol generatoru yarat"
+  },
+  {
+    "en": "Pet Dashboard",
+    "src": "ce3d3564a1847e13",
+    "label": "Ev Heyvanı Paneli",
+    "prompt": "Yemləmə cədvəlləri, baytar qəbulu təqvimi, dərman xatırlatmaları, hər heyvan üçün foto qalereyası və pəncə izi mövzulu oynaq dizaynı olan ev heyvanı qulluğu izləyicisi yarat"
+  },
+  {
+    "en": "Kanban Board",
+    "src": "5cfe206e8cf5db89",
+    "label": "Kanban Lövhəsi",
+    "prompt": "Fərdiləşdirilə bilən sütunlar, etiketli və son tarixli tapşırıq kartları, sürüklə-burax, üzv avatarları və Trello-dan ilhamlanmış dizaynı olan layihə idarəetmə lövhəsi yarat"
+  },
+  {
+    "en": "Language Cards",
+    "src": "95221a29fab84abf",
+    "label": "Dil Kartları",
+    "prompt": "Lüğət dəstələri, tələffüz bələdçisi, aralıqlı təkrar, gündəlik hədəflər və rəngarəng təhsil dizaynı olan dil öyrənmə fləşkart tətbiqi yarat"
+  },
+  {
+    "en": "Meal Planner",
+    "src": "ffb68b8342075fa3",
+    "label": "Yemək Planlayıcısı",
+    "prompt": "Sürüklə-burax resept yuvaları, avtomatik yaradılan alış-veriş siyahıları, qidalanma xülasələri və yemək fotoqrafiyasından ilhamlanmış təzə dizaynı olan həftəlik yemək planlama tətbiqi yarat"
+  },
+  {
+    "en": "Pixel Art Editor",
+    "src": "e400f99ba6660a20",
+    "label": "Piksel Art Redaktoru",
+    "prompt": "Tor kətan, rəng palitrası, fırça və doldurma alətləri, animasiya kadrları, sprite sheet kimi ixrac və retro 8-bit mövzulu interfeysi olan piksel art redaktoru yarat"
+  },
+  {
+    "en": "Expense Splitter",
+    "src": "38ae736eb7ef853b",
+    "label": "Xərc Bölücü",
+    "prompt": "Qruplar üçün maddələr üzrə xərclər, bərabər və ya fərdi bölgü, cari balanslar, hesablaşma izləmə və mehriban sosial dizaynı olan hesab bölüşdürmə tətbiqi yarat"
+  },
+  {
+    "en": "Mood Playlist",
+    "src": "a262d4f3a4181c81",
+    "label": "Əhvala Görə Pleylist",
+    "prompt": "İstifadəçilərin çarxdan emosiya seçdiyi, albom üzlükləri ilə mahnı təklifləri aldığı və paylaşıla bilən pleylistlər yaratdığı, Spotify-dan ilhamlanmış tünd UI-lı əhvala əsaslanan pleylist tətbiqi yarat"
+  },
+  {
+    "en": "Daily Standup",
+    "src": "8049cfdee8b5df06",
+    "label": "Gündəlik Stendap",
+    "prompt": "Komanda üzvlərinin dünən, bu gün və maneələri qeyd etdiyi, tarixçə görünüşü, komanda icmalı və Slack-dən ilhamlanmış səliqəli dizaynı olan gündəlik stendap izləyicisi yarat"
+  },
+  {
+    "en": "Emoji Kitchen",
+    "src": "8643d7ec35e1b1d7",
+    "label": "Emoji Kitchen",
+    "prompt": "İstifadəçilərin iki emojini birləşdirərək qarışıq dizaynlar yaratdığı, kombinasiyalara baxdığı və nəticələri paylaşdığı, oynaq və rəngarəng interfeysli əyləncəli emoji qarışdırma tətbiqi yarat"
+  },
+  {
+    "en": "Plant Identifier",
+    "src": "953a5932b100ed87",
+    "label": "Bitki Tanıyıcı",
+    "prompt": "Bitki kitabxanası, suvarma cədvəli xatırlatmaları, böyümə foto gündəliyi, qulluq məsləhətləri və gur yaşıl botanika mövzulu dizaynı olan bitki qulluğu tətbiqi yarat"
+  },
+  {
+    "en": "Debate Timer",
+    "src": "6768ce2f1312bca9",
+    "label": "Debat Taymeri",
+    "prompt": "Tənzimlənə bilən raundlar, natiq izləmə, zəng səsləri, xal kartları və peşəkar tribuna mövzulu tünd dizaynı olan debat/çıxış taymeri yarat"
+  }
+]

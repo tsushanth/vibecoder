@@ -1,0 +1,302 @@
+[
+  {
+    "en": "Portfolio Site",
+    "src": "2e263e5519b3543d",
+    "label": "Isayithi ye-Portfolio",
+    "prompt": "Yakha iwebhusayithi ye-portfolio yomuntu siqu enetimu emnyama, isigaba esiyinhloko esinopopayi, igalari yamaphrojekthi enemiphumela uma ukhomba ngegundane, isigaba samakhono, kanye nefomu yokuxhumana esebenzayo"
+  },
+  {
+    "en": "Task Manager",
+    "src": "f8c4e3d8bec9a3df",
+    "label": "Umphathi Wemisebenzi",
+    "prompt": "Yakha umphathi wemisebenzi wesitayela se-Kanban onamakholomu okudonsa nokuyeka (Okufanele Kwenziwe, Kuyaqhubeka, Kuqediwe), ikhono lokwengeza/lokuhlela/lokususa imisebenzi, amalebula okubaluleka, kanye nokugcina idatha kusitoreji sendawo"
+  },
+  {
+    "en": "E-Commerce Store",
+    "src": "150a722d884c01db",
+    "label": "Isitolo Se-inthanethi",
+    "prompt": "Yakha ikhasi lomkhiqizo le-e-commerce lesimanje elinegalari yezithombe, isikhethi sosayizi, inkinobho yokwengeza enqoleni, isigaba sokubuyekezwa kwamakhasimende, kanye nesakhiwo esivumelana namaselula"
+  },
+  {
+    "en": "Analytics Dashboard",
+    "src": "23bcc1dad93a6812",
+    "label": "Ideshibhodi Yokuhlaziya",
+    "prompt": "Yakha ideshibhodi yokuhlaziya enokuzulazula eceleni, amakhadi amashadi abonisa izilinganiso zemali engenayo/abasebenzisi/ama-oda, ithebula ledatha elingahlelwa, kanye netimu emnyama yobungcweti"
+  },
+  {
+    "en": "Restaurant Menu",
+    "src": "072b402da1d563c5",
+    "label": "Imenyu Yerestshurenti",
+    "prompt": "Yakha iwebhusayithi yerestshurenti enesithombe esiyinhloko, imenyu esebenzisanayo enezigaba nokuhlunga, ifomu yokubhuka, igalari yezithombe, kanye nendawo egcinelwe ukufaka i-Google Maps"
+  },
+  {
+    "en": "Quiz Game",
+    "src": "f9c1a69d374c389a",
+    "label": "Umdlalo Wemibuzo",
+    "prompt": "Yakha umdlalo wemibuzo osebenzisanayo onemibuzo yokukhetha impendulo, ukulandelela amaphuzu, isibali-sikhathi, ibha yenqubekela phambili, isikrini semiphumela esinenkinobho yokwabelana, kanye nopopayi abanemibala"
+  },
+  {
+    "en": "Recipe Finder",
+    "src": "06ce23414f45c27d",
+    "label": "Umtholi Wamaresiphi",
+    "prompt": "Yakha i-app yokusesha amaresiphi enokuhlunga ngokwezithako, imiyalelo yokupheka isinyathelo ngesinyathelo, ukulondoloza izintandokazi, kanye nedizayini efudumele enetimu yasekhishini"
+  },
+  {
+    "en": "Weather Dashboard",
+    "src": "c4b52aa791c6e4b9",
+    "label": "Ideshibhodi Yesimo Sezulu",
+    "prompt": "Yakha i-app yesimo sezulu ebonisa isimo samanje nesibikezelo sezinsuku ezi-5 isebenzisa indawo okuyo, enokushisa, umswakama, isivinini somoya, izithonjana zesimo sezulu, kanye nesakhiwo samakhadi esihlanzekile"
+  },
+  {
+    "en": "Habit Tracker",
+    "src": "321862943db7e012",
+    "label": "Umlandeleli Wemikhuba",
+    "prompt": "Yakha i-app yokulandelela imikhuba lapho umkhuba ngamunye ukhulisa isitshalo sedijithali ngokuya ngokungaguquguquki, enezibali zochungechunge, amashadi enqubekela phambili yamasonto onke, kanye nobuhle bensimu"
+  },
+  {
+    "en": "Mood Journal",
+    "src": "1ca9e27ac6acec0d",
+    "label": "Ijenali Yemizwa",
+    "prompt": "Yakha ijenali yokulandelela imizwa lapho abasebenzisi bebhala imizwa yansuku zonke ngokufakwayo okunemibala ehlukene, babhale imicabango, babuke ukuthi imizwa ishintsha kanjani ngokuhamba kwesikhathi, futhi bakhiphe umlando wabo"
+  },
+  {
+    "en": "Pomodoro Timer",
+    "src": "678f882834981c01",
+    "label": "Ithayima ye-Pomodoro",
+    "prompt": "Yakha ithayima yokukhiqiza ye-Pomodoro enezikhathi zomsebenzi/zekhefu ongazilungisa, isibali samaseshini, ukuxhumana nohlu lwemisebenzi, imisindo yendawo, kanye nedizayini elula egxile ekugxiliseni ingqondo"
+  },
+  {
+    "en": "Budget Planner",
+    "src": "94a05d30b83d72a0",
+    "label": "Umhleli Wesabelomali",
+    "prompt": "Yakha umhleli wesabelomali somuntu siqu onokulandelela imali engenayo nezindleko, ukuhlukaniswa ngezigaba ngamashadi ophayi, izifinyezo zanyanga zonke, imigomo yokonga, kanye ne-UI yesimanje ehlanzekile"
+  },
+  {
+    "en": "Flashcard App",
+    "src": "69eaac4cdd8742a2",
+    "label": "Amakhadi Okufunda",
+    "prompt": "Yakha i-app yamakhadi okufunda esebenzisa ukuphinda okuhlelwe ngezikhathi, enokwakha amaqoqo amakhadi, opopayi bokuphenya amakhadi, ukukala ubunzima, ukulandelela inqubekela phambili, kanye nesibali sochungechunge lokufunda"
+  },
+  {
+    "en": "Music Player",
+    "src": "c61d6dc106a0a12f",
+    "label": "Isidlali Somculo",
+    "prompt": "Yakha i-UI yesidlali somculo ebonisa isithombe se-albhamu, izilawuli zokudlala, ukuphatha uhlu lwezingoma, ukubonakaliswa kwe-equalizer, kanye netimu emnyama ye-gradient ecwebezelayo"
+  },
+  {
+    "en": "Travel Planner",
+    "src": "47fbd6d7985d9f18",
+    "label": "Umhleli Wohambo",
+    "prompt": "Yakha i-app yokuhlela uhambo enokusesha izindawo, umakhi wohlelo lohambo onezinsuku zokudonsa nokuyeka, uhlu lokupakisha, umlandeleli wesabelomali, kanye nedizayini enetimu yemephu"
+  },
+  {
+    "en": "Fitness Logger",
+    "src": "f78a0145e13b1a71",
+    "label": "Irekhodi Lokuzivocavoca",
+    "prompt": "Yakha umlandeleli wokuzivocavoca onomtapo wezivivinyo, ukurekhoda amasethi/ukuphinda, amashadi enqubekela phambili, amarekhodi omuntu siqu, isibali-sikhathi sokuphumula, kanye nedizayini enamandla enetimu yezemidlalo"
+  },
+  {
+    "en": "Landing Page",
+    "src": "9ecac21f8da32c1b",
+    "label": "Ikhasi Lokufika",
+    "prompt": "Yakha ikhasi lokufika le-SaaS elinesigaba esiyinhloko esinopopayi, amakhadi ezici, ithebula lamanani, i-carousel yobufakazi bamakhasimende, i-FAQ evulekayo nevaleka, kanye nesimemo sokuthatha isinyathelo esinokubhalisa nge-imeyili"
+  },
+  {
+    "en": "Chat Interface",
+    "src": "72f9699fc2744788",
+    "label": "Isikrini Sengxoxo",
+    "prompt": "Yakha isikrini sengxoxo sesikhathi sangempela esinamabhamuza emilayezo, izinkomba zokuthayipha, isikhethi se-emoji, ukubuka kuqala amafayela anamathiselwe, kanye nedizayini ehlanzekile egqugquzelwe yi-WhatsApp"
+  },
+  {
+    "en": "Notes App",
+    "src": "9a631b5d046dadbe",
+    "label": "I-app Yamanothi",
+    "prompt": "Yakha i-app yamanothi e-markdown enokuzulazula eceleni, ukuhlela umbhalo ocebile, ukuhlela ngamathegi, umsebenzi wokusesha, kanye nedizayini elula egqugquzelwe yi-Notion"
+  },
+  {
+    "en": "Photo Gallery",
+    "src": "35ecf3a9cc53b369",
+    "label": "Igalari Yezithombe",
+    "prompt": "Yakha igalari yezithombe enesakhiwo segridi se-masonry, isibukeli se-lightbox, ukuhlela ngama-albhamu, ukulayisha ngokudonsa nokuyeka, kanye nopopayi bokushintsha abushelelezi"
+  },
+  {
+    "en": "Booking System",
+    "src": "64d2f3131361884f",
+    "label": "Uhlelo Lokubhuka",
+    "prompt": "Yakha i-app yokubhuka izinsizakalo enesikhethi sosuku sekhalenda, ukukhetha isikhathi, imenyu yezinsizakalo, ukuqinisekiswa kokubhuka, kanye nedizayini ehlanzekile yobungcweti"
+  },
+  {
+    "en": "Social Feed",
+    "src": "0df681629aa7ab95",
+    "label": "I-feed Yezenhlalo",
+    "prompt": "Yakha i-feed yezinkundla zokuxhumana enamakhadi okuthunyelwe, ukuthanda/ukuphawula, izithombe zabasebenzisi, ukuskrola okungapheli, ibha yezindaba phezulu, kanye nesakhiwo sesimanje esigqugquzelwe yi-Instagram"
+  },
+  {
+    "en": "Code Playground",
+    "src": "2d5fd52684dc5bf3",
+    "label": "Inkundla Yekhodi",
+    "prompt": "Yakha isihleli sekhodi esibukhoma esinamathebhu e-HTML/CSS/JS, iphaneli yokubuka kuqala yesikhathi sangempela, ukugqamisa i-syntax, ukwabelana ngekhodi, kanye netimu emnyama egqugquzelwe yi-VS Code"
+  },
+  {
+    "en": "Movie Browser",
+    "src": "f302b23dcfd3448a",
+    "label": "Isiphequluli Samamuvi",
+    "prompt": "Yakha i-app yokuthola amamuvi ene-carousel yamamuvi athandwayo manje, ukuhlunga ngohlobo, amakhadi emininingwane yamamuvi anezilinganiso, isici sohlu lokubuka, kanye netimu emnyama egqugquzelwe yi-Netflix"
+  },
+  {
+    "en": "Resume Builder",
+    "src": "8c2bdcf229022dda",
+    "label": "Umakhi we-CV",
+    "prompt": "Yakha umakhi we-CV onezigaba zefomu zolwazi lomsebenzi, imfundo, namakhono, ukubuka kuqala bukhoma, ukukhetha phakathi kwezifanekiso eziningi, kanye nokubuka kokukhipha okufana ne-PDF"
+  },
+  {
+    "en": "Countdown Timer",
+    "src": "371e3012669aaa4c",
+    "label": "Ithayima Yokubala Emuva",
+    "prompt": "Yakha i-app yokubala emuva kwemicimbi enokubala okuningi, izithombe zangemuva ozikhethela zomcimbi ngamunye, umsebenzi wokwabelana, kanye nezinombolo ezinopopayi zesitayela sewashi eliphenyekayo"
+  },
+  {
+    "en": "Drawing Canvas",
+    "src": "50ebfe58215a68e5",
+    "label": "Indwangu Yokudweba",
+    "prompt": "Yakha i-app yokudweba enamathuluzi amabhulashi, isikhethi sombala, ukuhlehlisa/ukwenza futhi, ukwesekwa kwezendlalelo, ukushintsha usayizi wendwangu, kanye nekhono lokulondoloza umsebenzi wobuciko njenge-PNG"
+  },
+  {
+    "en": "Crypto Tracker",
+    "src": "c9ac4f983ca6d3e0",
+    "label": "Umlandeleli we-Crypto",
+    "prompt": "Yakha ideshibhodi ye-cryptocurrency enamakhadi amanani abukhoma, amashadi e-sparkline, umlandeleli we-portfolio, uhlu lokubheka, ukusetha izexwayiso zamanani, kanye netimu emnyama yekusasa"
+  },
+  {
+    "en": "Survey Builder",
+    "src": "4aa02084f5835e1f",
+    "label": "Umakhi Wenhlolovo",
+    "prompt": "Yakha umakhi wamafomu/wezinhlolovo onezinhlobo zemibuzo zokudonsa nokuyeka, imodi yokubuka kuqala, isifinyezo sezimpendulo, kanye nedizayini ehlanzekile egqugquzelwe yi-Typeform"
+  },
+  {
+    "en": "Podcast Player",
+    "src": "60e3c72c37d1cdb8",
+    "label": "Isidlali Se-podcast",
+    "prompt": "Yakha isidlali se-podcast esinohlu lweziqephu, izilawuli zesivinini sokudlala, izimpawu zezahluko, ukuphatha ulayini wokudlala, kanye nedizayini elula egxile kumsindo"
+  },
+  {
+    "en": "Grocery List",
+    "src": "89cff335db6b397c",
+    "label": "Uhlu Lokuthenga",
+    "prompt": "Yakha i-app ehlakaniphile yohlu lokuthenga enokuqoqa ngezigaba, izilungisi zobuningi, ukuphawula izinto ezithengiwe, iziphakamiso zezinto ezithengwa njalo, kanye nedizayini enetimu yemikhiqizo emisha yasepulazini"
+  },
+  {
+    "en": "Color Palette",
+    "src": "75b851640887eaf2",
+    "label": "Iphalethi Yemibala",
+    "prompt": "Yakha ithuluzi lokwenza amaphalethi emibala elinokwakha amaphalethi ngokungahleliwe, imithetho yokuvumelana kwemibala, ukukopisha amakhodi e-hex, ukulondoloza amaphalethi, kanye nokubuka kuqala kwe-gradient okubushelelezi"
+  },
+  {
+    "en": "Blog Platform",
+    "src": "0b31b043cfbe8714",
+    "label": "Inkundla Yebhulogi",
+    "prompt": "Yakha ibhulogi enohlu lwama-athikili, izilinganiso zesikhathi sokufunda, ukuhlunga ngamathegi, iswishi yemodi emnyama/ekhanyayo, kanye nedizayini ehlanzekile egxile kuhlobo lwamagama egqugquzelwe yi-Medium"
+  },
+  {
+    "en": "Meditation App",
+    "src": "79b0f20cee5217e5",
+    "label": "I-app Yokuzindla",
+    "prompt": "Yakha ithayima yokuzindla enopopayi bokuphefumula okuqondisiwe, imisindo yemvelo yendawo, umlando wamaseshini, ukulandelela uchungechunge, kanye nedizayini ezolile egqugquzelwe yi-zen"
+  },
+  {
+    "en": "Typing Speed",
+    "src": "5a42222f07efa8ee",
+    "label": "Ijubane Lokuthayipha",
+    "prompt": "Yakha isivivinyo sejubane lokuthayipha esinezindima zombhalo ezingahleliwe, isibali se-WPM esibukhoma, ukulandelela ukunemba, ibhodi lamaphuzu aphezulu, kanye nedizayini ye-retro yesitayela se-terminal"
+  },
+  {
+    "en": "Event Board",
+    "src": "9fc6ac4a45eff69d",
+    "label": "Ibhodi Lemicimbi",
+    "prompt": "Yakha ibhodi lemicimbi yomphakathi elinamakhadi emicimbi, ukuhlunga ngosuku, amathegi ezigaba, izinkinobho ze-RSVP, ukubuka kuqala indawo emephini, kanye nedizayini egqamile yesitayela sephosta"
+  },
+  {
+    "en": "Invoice Maker",
+    "src": "848b4386d21f407a",
+    "label": "Umenzi we-Invoyisi",
+    "prompt": "Yakha ijeneretha yama-invoyisi enefomu yemininingwane yekhasimende, ithebula lezinto, ukubalwa kwentela, ukubuka kuqala kwe-PDF, kanye nedizayini yobungcweti enetimu yebhizinisi"
+  },
+  {
+    "en": "Reading List",
+    "src": "777f3a3785311f76",
+    "label": "Uhlu Lokufunda",
+    "prompt": "Yakha i-app yokulandelela izincwadi enesimo sokufunda, ukukala ngezinkanyezi, amanothi encwadi ngayinye, izibalo zokufunda, kanye nedizayini efudumele enetimu yomtapo wolwazi"
+  },
+  {
+    "en": "Password Gen",
+    "src": "3559775718afa062",
+    "label": "Ijeneretha Yephasiwedi",
+    "prompt": "Yakha ijeneretha yamaphasiwedi enesislayida sobude, amaswishi ezinhlobo zezinhlamvu, isikali samandla, inkinobho yokukopisha, umlando wamaphasiwedi, kanye nedizayini emnyama enetimu yezokuphepha"
+  },
+  {
+    "en": "Pet Dashboard",
+    "src": "ce3d3564a1847e13",
+    "label": "Ideshibhodi Yezilwane",
+    "prompt": "Yakha umlandeleli wokunakekela izilwane ezifuywayo onezinhlelo zokudla, ikhalenda yama-aphoyintimenti kadokotela wezilwane, izikhumbuzi zemithi, igalari yezithombe yesilwane ngasinye, kanye nedizayini edlalayo enetimu yemizila yezinyawo"
+  },
+  {
+    "en": "Kanban Board",
+    "src": "5cfe206e8cf5db89",
+    "label": "Ibhodi le-Kanban",
+    "prompt": "Yakha ibhodi lokuphatha amaphrojekthi elinamakholomu ongawalungisa, amakhadi emisebenzi anamalebula nezinsuku zokuphela, ukudonsa nokuyeka, izithombe zamalungu, kanye nedizayini egqugquzelwe yi-Trello"
+  },
+  {
+    "en": "Language Cards",
+    "src": "95221a29fab84abf",
+    "label": "Amakhadi Olimi",
+    "prompt": "Yakha i-app yamakhadi okufunda izilimi enamaqoqo amagama, umhlahlandlela wokubiza, ukuphinda okuhlelwe ngezikhathi, imigomo yansuku zonke, kanye nedizayini yezemfundo enemibala"
+  },
+  {
+    "en": "Meal Planner",
+    "src": "ffb68b8342075fa3",
+    "label": "Umhleli Wokudla",
+    "prompt": "Yakha i-app yokuhlela ukudla kwamasonto onke enezikhala zamaresiphi zokudonsa nokuyeka, uhlu lokuthenga olwenziwa ngokuzenzakalelayo, izifinyezo zomsoco, kanye nedizayini entsha egqugquzelwe ukuthwebula izithombe zokudla"
+  },
+  {
+    "en": "Pixel Art Editor",
+    "src": "e400f99ba6660a20",
+    "label": "Isihleli se-Pixel Art",
+    "prompt": "Yakha isihleli se-pixel art esinendwangu yegridi, iphalethi yemibala, amathuluzi ebhulashi nokugcwalisa, amafreyimu opopayi, ukukhipha njenge-sprite sheet, kanye nesikhombimsebenzisi se-retro esinetimu ye-8-bit"
+  },
+  {
+    "en": "Expense Splitter",
+    "src": "38ae736eb7ef853b",
+    "label": "Ukwabelana Ngezindleko",
+    "prompt": "Yakha i-app yokuhlukanisa izikweletu yamaqembu enezindleko ezibhalwe into ngayinye, ukuhlukanisa ngokulinganayo noma ngendlela ozikhethela yona, amabhalansi aqhubekayo, ukulandelela ukukhokhelana, kanye nedizayini yomphakathi enobungane"
+  },
+  {
+    "en": "Mood Playlist",
+    "src": "a262d4f3a4181c81",
+    "label": "I-playlist Yemizwa",
+    "prompt": "Yakha umakhi wama-playlist ngokwemizwa lapho abasebenzisi bekhetha imizwa esondweni, bathole iziphakamiso zezingoma nezithombe ze-albhamu, bakhe ama-playlist angabelwana ngawo, kanye ne-UI emnyama egqugquzelwe yi-Spotify"
+  },
+  {
+    "en": "Daily Standup",
+    "src": "8049cfdee8b5df06",
+    "label": "I-standup Yansuku Zonke",
+    "prompt": "Yakha umlandeleli we-standup wansuku zonke lapho amalungu eqembu ebhala okwenziwe izolo, okwenziwa namuhla, nezithiyo, onokubuka umlando, umbono jikelele weqembu, kanye nedizayini ehlanzekile egqugquzelwe yi-Slack"
+  },
+  {
+    "en": "Emoji Kitchen",
+    "src": "8643d7ec35e1b1d7",
+    "label": "Emoji Kitchen",
+    "prompt": "Yakha i-app ejabulisayo yokuxuba ama-emoji lapho abasebenzisi behlanganisa ama-emoji amabili ukuze bakhe imiklamo exubile, baphequlule izinhlanganisela, babelane ngemiphumela, kanye nesikhombimsebenzisi esidlalayo esinemibala"
+  },
+  {
+    "en": "Plant Identifier",
+    "src": "953a5932b100ed87",
+    "label": "Ukuhlonza Izitshalo",
+    "prompt": "Yakha i-app yokunakekela izitshalo enomtapo wezitshalo, izikhumbuzi zohlelo lokunisela, ijenali yezithombe zokukhula, amathiphu okunakekela, kanye nedizayini enetimu eluhlaza yezitshalo ezichumayo"
+  },
+  {
+    "en": "Debate Timer",
+    "src": "6768ce2f1312bca9",
+    "label": "Ithayima Yempikiswano",
+    "prompt": "Yakha ithayima yempikiswano/yenkulumo enemizuliswano elungisekayo, ukulandelela izikhulumi, imisindo yensimbi, amakhadi amaphuzu, kanye nedizayini emnyama yobungcweti enetimu yesiteji sokukhuluma"
+  }
+]

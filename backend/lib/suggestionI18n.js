@@ -8,20 +8,31 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { recordLlm as defaultRecordLlm } from './llmUsageInstance.js';
 import { chineseTag } from './langTag.js';
 
-// The UI languages the Android app ships. `id` is Indonesian (Android's legacy resource code is `in`), `zh` is
-// Simplified Chinese, `zh-TW` and `zh-HK` are Traditional Chinese (Taiwan, Hong Kong), `pt` is Brazilian Portuguese.
+// The UI languages the Android app ships (one per res/values-* folder). `id` is Indonesian (Android's legacy resource code is
+// `in`), `he` is Hebrew (legacy `iw`), `nb` is Norwegian Bokmål, `zh` is Simplified Chinese, `zh-TW` and `zh-HK` are Traditional
+// Chinese (Taiwan, Hong Kong), `pt` is Brazilian Portuguese, `sr` is Serbian in Cyrillic (as the app's Serbian UI).
 export const SUPPORTED_LANGS = Object.freeze([
-    'ar', 'cs', 'de', 'el', 'es', 'fi', 'fr', 'hi', 'hu', 'id', 'it', 'ja', 'ko', 'ms', 'nl', 'pl', 'pt', 'ro', 'ru', 'sv', 'th', 'tl', 'tr', 'uk', 'vi', 'zh', 'zh-TW', 'zh-HK',
+    'af', 'am', 'ar', 'az', 'be', 'bg', 'bn', 'bs', 'ca', 'cs', 'da', 'de', 'el', 'es', 'et', 'eu', 'fa', 'fi', 'fr', 'gl', 'gu', 'he',
+    'hi', 'hr', 'hu', 'hy', 'id', 'is', 'it', 'ja', 'ka', 'kk', 'km', 'kn', 'ko', 'ky', 'lo', 'lt', 'lv', 'mk', 'ml', 'mn', 'mr', 'ms',
+    'my', 'nb', 'ne', 'nl', 'pa', 'pl', 'pt', 'ro', 'ru', 'si', 'sk', 'sl', 'sq', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk',
+    'ur', 'uz', 'vi', 'zh', 'zh-TW', 'zh-HK', 'zu',
 ]);
 
 const LANG_NAMES = Object.freeze({
-    ar: 'Arabic', cs: 'Czech', de: 'German', el: 'Greek', es: 'Spanish', fi: 'Finnish', fr: 'French', hi: 'Hindi', hu: 'Hungarian',
-    id: 'Indonesian', it: 'Italian', ja: 'Japanese', ko: 'Korean', ms: 'Malay', nl: 'Dutch', pl: 'Polish', pt: 'Brazilian Portuguese',
-    ro: 'Romanian', ru: 'Russian', sv: 'Swedish', th: 'Thai', tl: 'Filipino (Tagalog)', tr: 'Turkish', uk: 'Ukrainian', vi: 'Vietnamese',
-    zh: 'Simplified Chinese', 'zh-TW': 'Traditional Chinese (Taiwan)', 'zh-HK': 'Traditional Chinese (Hong Kong)',
+    af: 'Afrikaans', am: 'Amharic', ar: 'Arabic', az: 'Azerbaijani (Latin script)', be: 'Belarusian', bg: 'Bulgarian', bn: 'Bengali',
+    bs: 'Bosnian (Latin script)', ca: 'Catalan', cs: 'Czech', da: 'Danish', de: 'German', el: 'Greek', es: 'Spanish', et: 'Estonian',
+    eu: 'Basque', fa: 'Persian', fi: 'Finnish', fr: 'French', gl: 'Galician', gu: 'Gujarati', he: 'Hebrew', hi: 'Hindi', hr: 'Croatian',
+    hu: 'Hungarian', hy: 'Armenian', id: 'Indonesian', is: 'Icelandic', it: 'Italian', ja: 'Japanese', ka: 'Georgian', kk: 'Kazakh',
+    km: 'Khmer', kn: 'Kannada', ko: 'Korean', ky: 'Kyrgyz', lo: 'Lao', lt: 'Lithuanian', lv: 'Latvian', mk: 'Macedonian',
+    ml: 'Malayalam', mn: 'Mongolian (Cyrillic script)', mr: 'Marathi', ms: 'Malay', my: 'Burmese', nb: 'Norwegian Bokmål', ne: 'Nepali',
+    nl: 'Dutch', pa: 'Punjabi (Gurmukhi script)', pl: 'Polish', pt: 'Brazilian Portuguese', ro: 'Romanian', ru: 'Russian', si: 'Sinhala',
+    sk: 'Slovak', sl: 'Slovenian', sq: 'Albanian', sr: 'Serbian (Cyrillic script)', sv: 'Swedish', sw: 'Swahili', ta: 'Tamil',
+    te: 'Telugu', th: 'Thai', tl: 'Filipino (Tagalog)', tr: 'Turkish', uk: 'Ukrainian', ur: 'Urdu', uz: 'Uzbek (Latin script)',
+    vi: 'Vietnamese', zh: 'Simplified Chinese', 'zh-TW': 'Traditional Chinese (Taiwan)', 'zh-HK': 'Traditional Chinese (Hong Kong)',
+    zu: 'Zulu',
 });
 
-const ALIASES = { in: 'id', fil: 'tl' };
+const ALIASES = { in: 'id', fil: 'tl', iw: 'he', no: 'nb' };
 
 /** Maps whatever the client sent to a whitelisted primary tag, or 'en' (the default, also for anything unknown). */
 export function normalizeLang(raw) {
