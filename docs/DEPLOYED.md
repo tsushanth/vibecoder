@@ -1,5 +1,8 @@
 # Deployed releases (Play)
 
+## Android 2.7.17 (93) 2026-12-16: production inProgress 20% (staged by the release-approvals engine; 2.7.8 stays completed)
+- Source: origin/main `91d8f0f`, tag `play/2.7.17-93`. AAB sha256 `c2713313117cc7058d1f4c2e5b843c4ede0b02919f642bb5372cd948679f08ed`. [ra-staged play/2.7.17-93]
+- Every step of the rollout (time at each fraction, gate results, who changed it) is in the release-approvals ledger on the Mac mini; the earlier entry for this versionCode below records the internal upload and its checks.
 ## Stripe webhook ignores other apps' events: API v124, 2026-12-15 UTC (PR #384)
 - `vibecoder-api` v124, image registry.fly.io/vibecoder-api:deployment-01M9Y2259FZ9Q53CHYKVQV8DVE, `flyctl deploy --remote-only` from a clean clone of origin/main 8fcc04c (`backend` tree 309f745b251ccb48f6ff0882d241067db29ac6cd). On the machine, `services/stripeWebhook.js` and `routes/subscriptions.routes.js` are hash-equal to main. Since v123 (619e228) only this PR changed `backend/`. No secret, migration or `fly.toml` change.
 - The Stripe account is shared. A Scribe AI Premium trial (sub_1Un4Cf…) had created a VibeBuild Pro row for user dbd94e74, who is not in VibeBuild auth. What changed:
