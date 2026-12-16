@@ -87,14 +87,19 @@ test('limits: per-run limit and the daily cap', async () => {
 });
 
 test('wording: counts, change vs the week before, titles escaped, one-click unsubscribe only', () => {
-    assert.equal(changeLine(7, 3), 'That is 4 more than the week before.');
-    assert.equal(changeLine(2, 5), 'That is 3 fewer than the week before.');
-    assert.equal(changeLine(4, 4), 'That is the same as the week before.');
+    assert.equal(changeLine(7, 3), '4 more than the week before.');
+    assert.equal(changeLine(2, 5), '3 fewer than the week before.');
+    assert.equal(changeLine(4, 4), 'The same as the week before.');
     const m = buildVisitorsEmail({ total: 7, previous: 3, apps: [{ title: '<b>Quiz</b>', visits: 5 }, { title: 'Snake', visits: 2 }], openUrl: 'https://vibebuild.cc/project/x', stopAllUrl: 'https://api/stop', postalAddress: '1 Main St' });
-    assert.equal(m.subject, 'Your apps had 7 visits this week');
+    assert.equal(m.subject, 'b Quiz /b: 7 visits this week'); // angle brackets never reach a subject line
     assert.match(m.text, /- <b>Quiz<\/b>: 5 visits/); assert.match(m.html, /&lt;b&gt;Quiz&lt;\/b&gt;: 5 visits/);
     assert.match(m.text, /4 more than the week before/); assert.match(m.text, /1 Main St/);
-    assert.equal(VISITORS_WORDING.emailSubject(1), 'Your app had 1 visit this week');
+    assert.equal(VISITORS_WORDING.emailSubject(1), 'Your apps: 1 visit this week');
+    assert.equal(VISITORS_WORDING.emailSubject(12, 'Snake Arcade'), 'Snake Arcade: 12 visits this week');
+    const schemaOk = { kindColumn: true }; const ok = visitorsWordingHash();
+    const start = '2026-12-17T17:00:00Z';
+    assert.match(visitorsGates({ env: { WEEKLY_VISITORS_ENABLED: start, WEEKLY_VISITORS_WORDING_OK: ok }, schema: schemaOk, sentToday: 0, now: Date.parse(start) - 1 })[0], /starts sending at 2026-12-17T17:00:00/);
+    assert.deepEqual(visitorsGates({ env: { WEEKLY_VISITORS_ENABLED: start, WEEKLY_VISITORS_WORDING_OK: ok }, schema: schemaOk, sentToday: 0, now: Date.parse(start) }), []);
 });
 
 test('deliver: log row first with kind and a weekly key; a second run the same week sends nothing', async () => {
@@ -154,7 +159,7 @@ test('job send: with only the summary gates closed the next-step send is unchang
     sent.length = 0;
     const s2 = jobStore();
     assert.equal(await main(argv2, { ...common, ...wvOpen }, () => {}, deps(s2)), 0);
-    assert.deepEqual(sent, ['Your app had 3 visits this week'.replace('app had', 'apps had')]);
+    assert.deepEqual(sent, ['App 01: 3 visits this week']);
     // both open: the next-step notice goes out and the summary waits (same day)
     sent.length = 0;
     const s3 = jobStore();

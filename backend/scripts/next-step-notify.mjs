@@ -10,7 +10,7 @@
  *   node scripts/next-step-notify.mjs --visitors-wording    prints the fingerprint of the weekly visitor summary wording (for WEEKLY_VISITORS_WORDING_OK)
  *
  * Second message type: the weekly visitor summary (lib/nextStepNotify/weeklyVisitors.mjs). Planned in every run and shown in the dry run;
- * it sends only when the shared gates (3, 4, 6, 7 below) are open AND WEEKLY_VISITORS_ENABLED=true AND WEEKLY_VISITORS_WORDING_OK equals its
+ * it sends only when the shared gates (3, 4, 6, 7 below) are open AND WEEKLY_VISITORS_ENABLED=true (or a start time that has passed) AND WEEKLY_VISITORS_WORDING_OK equals its
  * own fingerprint AND migration 20261217000000 is applied. Its gates never affect the next-step notices, and the reverse: with the summary
  * gates closed the next-step send behaves exactly as before. Android push for the summary only from WEEKLY_VISITORS_PUSH_MIN_VERSION.
  *
@@ -144,7 +144,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, out 
     const midnight = new Date(now); midnight.setUTCHours(0, 0, 0, 0);
     const sentToday = schema.logTable ? await store.countSince(midnight.toISOString(), 'next_step') : 0;
     const visitorsToday = schema.logTable && schema.kindColumn ? await store.countSince(midnight.toISOString(), VISITORS_KIND) : 0;
-    const visitorsClosed = (args.send || args.auto) ? [...sharedGates({ args, env, suppressionLoaded: sup.loaded, emailEnabled }), ...visitorsGates({ env, schema, sentToday: visitorsToday })] : ['dry run'];
+    const visitorsClosed = (args.send || args.auto) ? [...sharedGates({ args, env, suppressionLoaded: sup.loaded, emailEnabled }), ...visitorsGates({ env, schema, sentToday: visitorsToday, now })] : ['dry run'];
 
     let closed = [];
     let nextStepsOpen = true; // a dry run plans the next-step notices to report them
@@ -192,7 +192,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, out 
             out(`why people are skipped:\n${tally(res.users)}\nwhy individual projects were passed over:\n${tally(res.projects)}`);
             for (const l of report.lines) out(`  would send  person ${l.person}  project ${l.project}  via ${l.channel}  ideas ${l.ideas.join(',')}`);
             const v = report.weeklyVisitors;
-            out(`weekly visitor summary (wording fingerprint ${visitorsWordingHash()}; ${env.WEEKLY_VISITORS_ENABLED === 'true' ? 'enabled' : 'NOT enabled'}; migration 20261217000000: ${schema.kindColumn ? 'applied' : 'NOT applied'}): people with visits in the last 7 days ${v.people}; would be sent now ${v.wouldSend} (push android ${v.channels.push_android}, email ${v.channels.email})`);
+            out(`weekly visitor summary (wording fingerprint ${visitorsWordingHash()}; ${sendWindow(env.WEEKLY_VISITORS_ENABLED, Date.now()).allowed ? 'enabled' : 'NOT enabled'}; migration 20261217000000: ${schema.kindColumn ? 'applied' : 'NOT applied'}): people with visits in the last 7 days ${v.people}; would be sent now ${v.wouldSend} (push android ${v.channels.push_android}, email ${v.channels.email})`);
             out(`why people are skipped for the summary:\n${tally(v.skipped, VISITORS_SKIP)}`);
             for (const l of v.lines) out(`  would send summary  person ${l.person}  apps ${l.apps}  visits ${l.visits} (week before ${l.previous})  via ${l.channel}`);
             if (report.simulation) out(`first ${report.simulation.days} days at these caps (no one opens anything): ${report.simulation.people} people, ${report.simulation.projects} projects; push android ${report.simulation.channels.push_android}, push ios ${report.simulation.channels.push_ios}, email ${report.simulation.channels.email}; per day ${report.simulation.perDay.map((d) => d.sends).join(', ')}`);
