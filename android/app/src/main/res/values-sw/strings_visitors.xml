@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Wageni</string>
+    <string name="app_visitors_hint">Idadi tu, hakuna data binafsi.</string>
+    <string name="app_visitors_range">Siku %1$d</string>
+    <string name="app_visitors_visitors">Wageni</string>
+    <string name="app_visitors_pageviews">Mitazamo ya kurasa</string>
+    <string name="app_visitors_returning">Wanaorudi</string>
+    <string name="app_visitors_signups">Usajili</string>
+    <string name="app_visitors_events">Matukio makuu</string>
+    <string name="app_visitors_empty">Bado hakuna ziara. Shiriki kiungo cha programu yako.</string>
+    <string name="app_visitors_error">Idadi ya wageni haikupakia.</string>
+</resources>

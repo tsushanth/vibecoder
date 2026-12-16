@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Posjetioci</string>
+    <string name="app_visitors_hint">Samo brojevi, bez ličnih podataka.</string>
+    <string name="app_visitors_range">%1$d dana</string>
+    <string name="app_visitors_visitors">Posjetioci</string>
+    <string name="app_visitors_pageviews">Pregledi stranica</string>
+    <string name="app_visitors_returning">Povratni</string>
+    <string name="app_visitors_signups">Registracije</string>
+    <string name="app_visitors_events">Glavni događaji</string>
+    <string name="app_visitors_empty">Još nema posjeta. Podijelite link aplikacije.</string>
+    <string name="app_visitors_error">Broj posjetilaca se nije učitao.</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">സന്ദർശകർ</string>
+    <string name="app_visitors_hint">എണ്ണം മാത്രം, വ്യക്തിഗത ഡാറ്റയില്ല.</string>
+    <string name="app_visitors_range">%1$d ദിവസം</string>
+    <string name="app_visitors_visitors">സന്ദർശകർ</string>
+    <string name="app_visitors_pageviews">പേജ് കാഴ്ചകൾ</string>
+    <string name="app_visitors_returning">തിരിച്ചെത്തിയവർ</string>
+    <string name="app_visitors_signups">സൈൻ-അപ്പുകൾ</string>
+    <string name="app_visitors_events">പ്രധാന ഇവന്റുകൾ</string>
+    <string name="app_visitors_empty">ഇതുവരെ സന്ദർശനങ്ങളില്ല. നിങ്ങളുടെ ആപ്പിന്റെ ലിങ്ക് പങ്കിടുക.</string>
+    <string name="app_visitors_error">സന്ദർശകരുടെ എണ്ണം ലോഡ് ചെയ്തില്ല.</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Ziyarətçilər</string>
+    <string name="app_visitors_hint">Yalnız saylar, şəxsi məlumat yoxdur.</string>
+    <string name="app_visitors_range">%1$d gün</string>
+    <string name="app_visitors_visitors">Ziyarətçilər</string>
+    <string name="app_visitors_pageviews">Səhifə baxışları</string>
+    <string name="app_visitors_returning">Qayıdanlar</string>
+    <string name="app_visitors_signups">Qeydiyyatlar</string>
+    <string name="app_visitors_events">Əsas hadisələr</string>
+    <string name="app_visitors_empty">Hələ ziyarət yoxdur. Tətbiqinizin linkini paylaşın.</string>
+    <string name="app_visitors_error">Ziyarətçi sayları yüklənmədi.</string>
+</resources>

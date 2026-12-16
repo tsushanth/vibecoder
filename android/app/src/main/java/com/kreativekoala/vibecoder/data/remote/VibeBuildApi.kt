@@ -220,6 +220,10 @@ interface VibeBuildApi {
     @GET("api/visits")
     suspend fun getVisits(): VisitsResponse
 
+    /** Visitor analytics of one published app (page views, unique and returning visitors, sign-ups, top events), creator only. */
+    @GET("api/projects/{id}/analytics")
+    suspend fun getAppAnalytics(@Path("id") id: String, @Query("days") days: Int): AppAnalyticsResponse
+
     /** Usage count for the Telegram promotion (impression / tap / dismiss on one surface). Fire and forget, see PromoEvents. */
     @POST("api/events/promo")
     suspend fun promoEvent(@Body body: PromoEventRequest): SuccessResponse

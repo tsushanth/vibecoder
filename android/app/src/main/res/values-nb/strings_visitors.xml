@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Besøkende</string>
+    <string name="app_visitors_hint">Bare tall, ingen personopplysninger.</string>
+    <string name="app_visitors_range">%1$d dager</string>
+    <string name="app_visitors_visitors">Besøkende</string>
+    <string name="app_visitors_pageviews">Sidevisninger</string>
+    <string name="app_visitors_returning">Tilbakevendende</string>
+    <string name="app_visitors_signups">Registreringer</string>
+    <string name="app_visitors_events">Viktigste hendelser</string>
+    <string name="app_visitors_empty">Ingen besøk ennå. Del lenken til appen din.</string>
+    <string name="app_visitors_error">Antall besøkende ble ikke lastet inn.</string>
+</resources>

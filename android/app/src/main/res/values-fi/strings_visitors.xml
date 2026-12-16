@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Kävijät</string>
+    <string name="app_visitors_hint">Vain lukuja, ei henkilötietoja.</string>
+    <string name="app_visitors_range">%1$d päivää</string>
+    <string name="app_visitors_visitors">Kävijät</string>
+    <string name="app_visitors_pageviews">Sivunäytöt</string>
+    <string name="app_visitors_returning">Palaavat</string>
+    <string name="app_visitors_signups">Rekisteröitymiset</string>
+    <string name="app_visitors_events">Tärkeimmät tapahtumat</string>
+    <string name="app_visitors_empty">Ei vielä käyntejä. Jaa sovelluksesi linkki.</string>
+    <string name="app_visitors_error">Kävijämääriä ei voitu ladata.</string>
+</resources>

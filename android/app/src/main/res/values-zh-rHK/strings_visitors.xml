@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">訪客</string>
+    <string name="app_visitors_hint">只有數字，沒有個人資料。</string>
+    <string name="app_visitors_range">%1$d 日</string>
+    <string name="app_visitors_visitors">訪客</string>
+    <string name="app_visitors_pageviews">頁面瀏覽</string>
+    <string name="app_visitors_returning">回訪</string>
+    <string name="app_visitors_signups">註冊</string>
+    <string name="app_visitors_events">熱門事件</string>
+    <string name="app_visitors_empty">仲未有到訪。分享你的應用程式連結。</string>
+    <string name="app_visitors_error">訪客資料載入失敗。</string>
+</resources>

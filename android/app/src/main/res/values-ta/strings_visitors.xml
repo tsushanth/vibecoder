@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">பார்வையாளர்கள்</string>
+    <string name="app_visitors_hint">எண்ணிக்கை மட்டும், தனிப்பட்ட தரவு இல்லை.</string>
+    <string name="app_visitors_range">%1$d நாட்கள்</string>
+    <string name="app_visitors_visitors">பார்வையாளர்கள்</string>
+    <string name="app_visitors_pageviews">பக்கப் பார்வைகள்</string>
+    <string name="app_visitors_returning">திரும்பி வந்தவர்கள்</string>
+    <string name="app_visitors_signups">பதிவுகள்</string>
+    <string name="app_visitors_events">முக்கிய நிகழ்வுகள்</string>
+    <string name="app_visitors_empty">இன்னும் வருகைகள் இல்லை. உங்கள் ஆப்ஸ் இணைப்பைப் பகிருங்கள்.</string>
+    <string name="app_visitors_error">பார்வையாளர் எண்ணிக்கை ஏற்றப்படவில்லை.</string>
+</resources>

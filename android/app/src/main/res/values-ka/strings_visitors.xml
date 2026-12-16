@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">ვიზიტორები</string>
+    <string name="app_visitors_hint">მხოლოდ რიცხვები, პირადი მონაცემების გარეშე.</string>
+    <string name="app_visitors_range">%1$d დღე</string>
+    <string name="app_visitors_visitors">ვიზიტორები</string>
+    <string name="app_visitors_pageviews">გვერდის ნახვები</string>
+    <string name="app_visitors_returning">დაბრუნებულები</string>
+    <string name="app_visitors_signups">რეგისტრაციები</string>
+    <string name="app_visitors_events">მთავარი მოვლენები</string>
+    <string name="app_visitors_empty">ვიზიტები ჯერ არ არის. გააზიარეთ აპის ბმული.</string>
+    <string name="app_visitors_error">ვიზიტორების რაოდენობა ვერ ჩაიტვირთა.</string>
+</resources>

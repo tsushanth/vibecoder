@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">ጎብኚዎች</string>
+    <string name="app_visitors_hint">ቁጥሮች ብቻ፣ የግል መረጃ የለም።</string>
+    <string name="app_visitors_range">%1$d ቀናት</string>
+    <string name="app_visitors_visitors">ጎብኚዎች</string>
+    <string name="app_visitors_pageviews">የገጽ እይታዎች</string>
+    <string name="app_visitors_returning">ተመላሾች</string>
+    <string name="app_visitors_signups">ምዝገባዎች</string>
+    <string name="app_visitors_events">ዋና ክስተቶች</string>
+    <string name="app_visitors_empty">እስካሁን ጉብኝት የለም። የመተግበሪያዎን አገናኝ ያጋሩ።</string>
+    <string name="app_visitors_error">የጎብኚ ቁጥሮች አልተጫኑም።</string>
+</resources>

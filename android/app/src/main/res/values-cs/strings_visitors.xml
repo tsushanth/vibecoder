@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Návštěvníci</string>
+    <string name="app_visitors_hint">Jen čísla, žádné osobní údaje.</string>
+    <string name="app_visitors_range">%1$d dní</string>
+    <string name="app_visitors_visitors">Návštěvníci</string>
+    <string name="app_visitors_pageviews">Zobrazení stránek</string>
+    <string name="app_visitors_returning">Vracející se</string>
+    <string name="app_visitors_signups">Registrace</string>
+    <string name="app_visitors_events">Hlavní události</string>
+    <string name="app_visitors_empty">Zatím žádné návštěvy. Sdílejte odkaz na aplikaci.</string>
+    <string name="app_visitors_error">Počty návštěvníků se nenačetly.</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Pelawat</string>
+    <string name="app_visitors_hint">Angka sahaja, tiada data peribadi.</string>
+    <string name="app_visitors_range">%1$d hari</string>
+    <string name="app_visitors_visitors">Pelawat</string>
+    <string name="app_visitors_pageviews">Paparan halaman</string>
+    <string name="app_visitors_returning">Kembali</string>
+    <string name="app_visitors_signups">Pendaftaran</string>
+    <string name="app_visitors_events">Peristiwa utama</string>
+    <string name="app_visitors_empty">Belum ada lawatan. Kongsi pautan apl anda.</string>
+    <string name="app_visitors_error">Bilangan pelawat gagal dimuatkan.</string>
+</resources>
