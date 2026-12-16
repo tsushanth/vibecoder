@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">ការបង់ប្រាក់ត្រូវបានបិទ៖ ភ្ជាប់ Stripe ដើម្បីទទួលប្រាក់</string>
+    <string name="pay_banner_body">កម្មវិធីរបស់អ្នកមានប៊ូតុងទិញ ប៉ុន្តែគ្មានប្រាក់ចូលបានទេ រហូតដល់អ្នកបន្ថែមកូនសោសម្ងាត់ Stripe ផ្ទាល់ខ្លួន។ រហូតដល់ពេលនោះ អ្នកទិញឃើញកំហុស។</string>
+    <string name="pay_banner_tried">មនុស្សដែលបានព្យាយាមទិញក្នុង 7 ថ្ងៃចុងក្រោយ៖ %1$d</string>
+    <string name="pay_banner_step1">1. នៅក្នុងផ្ទាំង Stripe បើក Developers → API keys ហើយចម្លងកូនសោសម្ងាត់។</string>
+    <string name="pay_banner_step2">2. ចាប់ផ្តើមជាមួយកូនសោសាកល្បង (ចាប់ផ្តើមដោយ sk_test_) ហើយសាកល្បងទិញជាមួយកាតសាកល្បង Stripe។</string>
+    <string name="pay_banner_step3">3. បន្ថែមអាសយដ្ឋាន webhook ខាងក្រោមនៅក្នុង Stripe (Developers → Webhooks) ហើយបិទភ្ជាប់អាថ៌កំបាំងចុះហត្ថលេខារបស់វា ដើម្បីឱ្យការបញ្ជាទិញដែលបានបង់ត្រូវបានកត់ត្រា។</string>
+    <string name="pay_banner_action">បន្ថែមកូនសោ Stripe របស់ខ្ញុំ</string>
+</resources>

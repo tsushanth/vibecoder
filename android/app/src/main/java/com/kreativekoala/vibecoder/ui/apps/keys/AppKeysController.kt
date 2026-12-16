@@ -12,6 +12,8 @@ import kotlinx.coroutines.launch
 
 enum class KeysLoad { LOADING, READY, HIDDEN, ERROR }
 
+const val STRIPE_SECRET_KEY = "STRIPE_SECRET_KEY"
+
 /** One key an app needs (or has): never a value. */
 data class KeyRow(val name: String, val usedBy: List<String>, val purpose: String?, val isSet: Boolean)
 
@@ -25,6 +27,10 @@ data class AppKeysState(
     val rows: List<KeyRow> = emptyList(),
     val hasPay: Boolean = false,
     val payWebhookUrl: String? = null,
+    /** The Stripe secret key is stored (from the server's `pay.ready`, or the stored-key list on an older server). */
+    val payReady: Boolean = false,
+    /** Checkouts that failed in the last 7 days while no key was stored; null when unknown. */
+    val failedCheckouts7d: Int? = null,
     /** Text the creator is typing, by key name. Memory only: never saved, logged or sent anywhere but the save call. */
     val drafts: Map<String, String> = emptyMap(),
     val replacing: String? = null,
@@ -35,6 +41,8 @@ data class AppKeysState(
 ) {
     val total get() = rows.size
     val missing get() = rows.count { !it.isSet }
+    /** "Payments are off" notice: the app sells things and every checkout fails until the Stripe secret key is stored. */
+    val showPayBanner get() = load == KeysLoad.READY && hasPay && !payReady && rows.none { it.name == STRIPE_SECRET_KEY && it.isSet }
     // a state is easy to log by accident; keep the typed values out of it
     override fun toString() = "AppKeysState(load=$load, rows=${rows.size}, busy=$busy, error=$error)"
 }
@@ -69,7 +77,14 @@ class AppKeysController(
                     // an app that needs no key and has none stored has nothing to show
                     _state.update {
                         if (rows.isEmpty()) AppKeysState(load = KeysLoad.HIDDEN)
-                        else AppKeysState(load = KeysLoad.READY, rows = rows, hasPay = r.value.pay != null, payWebhookUrl = r.value.pay?.webhookUrl)
+                        else {
+                            val pay = r.value.pay
+                            AppKeysState(
+                                load = KeysLoad.READY, rows = rows, hasPay = pay != null, payWebhookUrl = pay?.webhookUrl,
+                                payReady = pay?.ready == true || STRIPE_SECRET_KEY in set,
+                                failedCheckouts7d = pay?.failedCheckouts7d?.takeIf { it >= 0 }
+                            )
+                        }
                     }
                 }
                 is SecretsResult.Failed -> _state.update {

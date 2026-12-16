@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">Төлөмдөр өчүк: акча алуу үчүн Stripe туташтырыңыз</string>
+    <string name="pay_banner_body">Колдонмоңузда сатып алуу баскычы бар, бирок өзүңүздүн Stripe жашыруун ачкычыңызды кошмоюнча акча түшпөйт. Ага чейин сатып алуучулар ката көрүшөт.</string>
+    <string name="pay_banner_tried">Акыркы 7 күндө сатып алууга аракет кылгандар: %1$d</string>
+    <string name="pay_banner_step1">1. Stripe тактасында Developers → API keys бөлүмүн ачып, жашыруун ачкычты көчүрүңүз.</string>
+    <string name="pay_banner_step2">2. Сыноо ачкычынан баштаңыз (sk_test_ менен башталат) жана Stripe сыноо картасы менен сатып алып көрүңүз.</string>
+    <string name="pay_banner_step3">3. Төмөндө көрсөтүлгөн webhook дарегин Stripe\'ка (Developers → Webhooks) кошуп, анын кол тамга сырын коюңуз, ошондо төлөнгөн буйрутмалар жазылат.</string>
+    <string name="pay_banner_action">Stripe ачкычымды кошуу</string>
+</resources>

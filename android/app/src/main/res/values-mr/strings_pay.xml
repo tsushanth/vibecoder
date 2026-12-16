@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">पेमेंट बंद आहेत: पैसे मिळवण्यासाठी Stripe जोडा</string>
+    <string name="pay_banner_body">तुमच्या ॲपमध्ये खरेदी बटण आहे, पण तुम्ही तुमची स्वतःची Stripe सीक्रेट की जोडेपर्यंत पैसे येऊ शकत नाहीत. तोपर्यंत खरेदीदारांना त्रुटी दिसते.</string>
+    <string name="pay_banner_tried">मागील 7 दिवसांत खरेदी करण्याचा प्रयत्न करणारे लोक: %1$d</string>
+    <string name="pay_banner_step1">1. तुमच्या Stripe डॅशबोर्डमध्ये Developers → API keys उघडा आणि सीक्रेट की कॉपी करा.</string>
+    <string name="pay_banner_step2">2. टेस्ट कीने (sk_test_ ने सुरू होते) सुरुवात करा आणि Stripe टेस्ट कार्डने खरेदी करून पाहा.</string>
+    <string name="pay_banner_step3">3. खाली दाखवलेला वेबहुक पत्ता Stripe (Developers → Webhooks) मध्ये जोडा आणि त्याचे साइनिंग सीक्रेट पेस्ट करा, म्हणजे पैसे दिलेल्या ऑर्डरची नोंद होईल.</string>
+    <string name="pay_banner_action">माझी Stripe की जोडा</string>
+</resources>

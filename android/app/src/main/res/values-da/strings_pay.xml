@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">Betalinger er slået fra: forbind Stripe for at få penge</string>
+    <string name="pay_banner_body">Din app har en køb-knap, men der kan ikke komme penge ind, før du tilføjer din egen hemmelige Stripe-nøgle. Indtil da ser købere en fejl.</string>
+    <string name="pay_banner_tried">Personer, der prøvede at købe de sidste 7 dage: %1$d</string>
+    <string name="pay_banner_step1">1. Åbn Developers → API keys i dit Stripe-dashboard, og kopiér den hemmelige nøgle.</string>
+    <string name="pay_banner_step2">2. Start med en testnøgle (den begynder med sk_test_), og prøv et køb med et Stripe-testkort.</string>
+    <string name="pay_banner_step3">3. Tilføj webhook-adressen nedenfor i Stripe (Developers → Webhooks), og indsæt dens signeringshemmelighed, så betalte ordrer registreres.</string>
+    <string name="pay_banner_action">Tilføj min Stripe-nøgle</string>
+</resources>

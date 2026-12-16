@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">Платежі вимкнено: підключіть Stripe, щоб отримувати гроші</string>
+    <string name="pay_banner_body">У вашому застосунку є кнопка купівлі, але гроші не надійдуть, доки ви не додасте свій секретний ключ Stripe. Доти покупці бачать помилку.</string>
+    <string name="pay_banner_tried">Людей, які намагалися купити за останні 7 днів: %1$d</string>
+    <string name="pay_banner_step1">1. На панелі Stripe відкрийте Developers → API keys і скопіюйте секретний ключ.</string>
+    <string name="pay_banner_step2">2. Почніть із тестового ключа (починається з sk_test_) і спробуйте купівлю з тестовою карткою Stripe.</string>
+    <string name="pay_banner_step3">3. Додайте адресу вебхука нижче в Stripe (Developers → Webhooks) і вставте його секрет підпису, щоб оплачені замовлення записувалися.</string>
+    <string name="pay_banner_action">Додати мій ключ Stripe</string>
+</resources>

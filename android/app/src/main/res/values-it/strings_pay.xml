@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">I pagamenti sono disattivati: collega Stripe per essere pagato</string>
+    <string name="pay_banner_body">La tua app ha un pulsante di acquisto, ma non può entrare denaro finché non aggiungi la tua chiave segreta Stripe. Fino ad allora gli acquirenti vedono un errore.</string>
+    <string name="pay_banner_tried">Persone che hanno provato ad acquistare negli ultimi 7 giorni: %1$d</string>
+    <string name="pay_banner_step1">1. Nella dashboard di Stripe apri Developers → API keys e copia la chiave segreta.</string>
+    <string name="pay_banner_step2">2. Inizia con una chiave di test (inizia con sk_test_) e prova un acquisto con una carta di test Stripe.</string>
+    <string name="pay_banner_step3">3. Aggiungi in Stripe (Developers → Webhooks) l\'indirizzo webhook mostrato qui sotto, poi incolla il suo segreto di firma, così gli ordini pagati vengono registrati.</string>
+    <string name="pay_banner_action">Aggiungi la mia chiave Stripe</string>
+</resources>

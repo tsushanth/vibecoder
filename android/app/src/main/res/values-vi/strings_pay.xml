@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">Thanh toán đang tắt: kết nối Stripe để nhận tiền</string>
+    <string name="pay_banner_body">Ứng dụng của bạn có nút mua, nhưng tiền không thể vào cho đến khi bạn thêm khóa bí mật Stripe của riêng mình. Đến lúc đó, người mua sẽ thấy lỗi.</string>
+    <string name="pay_banner_tried">Số người đã thử mua trong 7 ngày qua: %1$d</string>
+    <string name="pay_banner_step1">1. Trong bảng điều khiển Stripe, mở Developers → API keys và sao chép khóa bí mật.</string>
+    <string name="pay_banner_step2">2. Bắt đầu với khóa thử nghiệm (bắt đầu bằng sk_test_) và thử mua bằng thẻ thử nghiệm của Stripe.</string>
+    <string name="pay_banner_step3">3. Thêm địa chỉ webhook hiển thị bên dưới vào Stripe (Developers → Webhooks) và dán bí mật ký của nó, để các đơn hàng đã thanh toán được ghi lại.</string>
+    <string name="pay_banner_action">Thêm khóa Stripe của tôi</string>
+</resources>

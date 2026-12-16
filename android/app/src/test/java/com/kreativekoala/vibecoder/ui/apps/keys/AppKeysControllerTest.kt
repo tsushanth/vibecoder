@@ -61,6 +61,37 @@ class AppKeysControllerTest {
         assertTrue(c.state.value.hasPay); assertEquals("https://p.example/app/pay/webhook", c.state.value.payWebhookUrl)
     }
 
+    private fun payResponse(set: List<String> = emptyList(), ready: Boolean? = null, failed: Int? = null) = SecretsResponse(
+        secrets = set.map { SecretInfo(it, "t") },
+        required = listOf(RequiredSecret("STRIPE_SECRET_KEY", listOf("pay"), null), RequiredSecret("STRIPE_WEBHOOK_SECRET", listOf("pay"), null)),
+        pay = SecretsPayInfo("https://p.example/app/pay/webhook", ready, failed)
+    )
+
+    @Test fun payBanner_shownWhileTheStripeKeyIsMissing_withTheTriedCount() = runTest {
+        val api = FakeApi(); api.listResult = SecretsResult.Ok(payResponse(ready = false, failed = 3))
+        val c = AppKeysController(api, this); c.load("proj-1"); advanceUntilIdle()
+        assertTrue(c.state.value.showPayBanner); assertEquals(3, c.state.value.failedCheckouts7d)
+    }
+
+    @Test fun payBanner_hiddenWhenReady_orKeyStored_orOldServer_orNoPay() = runTest {
+        val ready = FakeApi(); ready.listResult = SecretsResult.Ok(payResponse(ready = true))
+        val a = AppKeysController(ready, this); a.load("p"); advanceUntilIdle(); assertFalse(a.state.value.showPayBanner)
+        val stored = FakeApi(); stored.listResult = SecretsResult.Ok(payResponse(set = listOf("STRIPE_SECRET_KEY")))
+        val b = AppKeysController(stored, this); b.load("p"); advanceUntilIdle(); assertFalse(b.state.value.showPayBanner)
+        val old = FakeApi(); old.listResult = SecretsResult.Ok(payResponse())
+        val c = AppKeysController(old, this); c.load("p"); advanceUntilIdle()
+        assertTrue("an older server without ready still shows it while the key is missing", c.state.value.showPayBanner); assertNull(c.state.value.failedCheckouts7d)
+        val noPay = FakeApi(); noPay.listResult = SecretsResult.Ok(response(listOf("WEATHER_KEY" to listOf("weather"))))
+        val d = AppKeysController(noPay, this); d.load("p"); advanceUntilIdle(); assertFalse(d.state.value.showPayBanner)
+    }
+
+    @Test fun payBanner_goesAwayOnceTheKeyIsSaved() = runTest {
+        val api = FakeApi(); api.listResult = SecretsResult.Ok(payResponse(ready = false, failed = 1))
+        val c = AppKeysController(api, this); c.load("proj-1"); advanceUntilIdle()
+        c.onDraftChanged("STRIPE_SECRET_KEY", listOf("sk", "test", "x".repeat(24)).joinToString("_")); c.save("STRIPE_SECRET_KEY"); advanceUntilIdle()
+        assertFalse(c.state.value.showPayBanner)
+    }
+
     @Test fun load_hiddenWhenAppHasNoKeyOrKeySupportIsOff() = runTest {
         val none = FakeApi(); none.listResult = SecretsResult.Ok(SecretsResponse(emptyList(), emptyList(), null))
         val a = AppKeysController(none, this); a.load("p"); advanceUntilIdle(); assertEquals(KeysLoad.HIDDEN, a.state.value.load)

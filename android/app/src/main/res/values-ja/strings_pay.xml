@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">決済はオフです：Stripe を接続して売上を受け取りましょう</string>
+    <string name="pay_banner_body">アプリには購入ボタンがありますが、ご自身の Stripe シークレットキーを追加するまでお金は入りません。それまで購入者にはエラーが表示されます。</string>
+    <string name="pay_banner_tried">過去7日間に購入しようとした人：%1$d 人</string>
+    <string name="pay_banner_step1">1. Stripe ダッシュボードで Developers → API keys を開き、シークレットキーをコピーします。</string>
+    <string name="pay_banner_step2">2. まずテストキー（sk_test_ で始まります）で、Stripe のテストカードを使って購入を試してください。</string>
+    <string name="pay_banner_step3">3. 下に表示される Webhook アドレスを Stripe（Developers → Webhooks）に追加し、署名シークレットを貼り付けると、支払い済みの注文が記録されます。</string>
+    <string name="pay_banner_action">Stripe キーを追加</string>
+</resources>

@@ -51,6 +51,24 @@ export function createSecretsRouter({ supabase = defaultSupabase, verifyUser = v
         return res.status(502).json({ error: 'secret_store_unavailable' });
     };
 
+    // What the "payments are off" banner needs: whether the Stripe secret key is stored (`ready`) and, while it is not, how many
+    // checkouts failed in the apps that run this project over the last 7 days (all of them `stripe_key_missing` while no key is
+    // stored: platform/pay/service.js refuses before calling Stripe). Usage that cannot be read leaves the count out.
+    async function payStatus(secrets, subdomains) {
+        const ready = (secrets || []).some((s) => s?.name === 'STRIPE_SECRET_KEY');
+        const pay = { webhookUrl: payWebhookUrl(subdomains, proxyPublicUrl), ready };
+        if (ready || typeof proxyAdmin.getUsage !== 'function') return pay;
+        try {
+            const counts = await Promise.all(subdomains.map((sub) => proxyAdmin.getUsage(sub, 7)
+                .then((u) => Number(u?.totals?.pay_checkout?.errors) || 0)
+                .catch((e) => { if (e?.code === 'unknown_app') return 0; throw e; })));
+            pay.failedCheckouts7d = counts.reduce((a, b) => a + b, 0);
+        } catch (e) {
+            log(`[secrets] pay usage unavailable code=${e?.code || 'error'}`);
+        }
+        return pay;
+    }
+
     router.use(rateLimit({ keyGenerator: rateLimitKey, windowMs: 60_000, limit: maxPerMinute, standardHeaders: false, legacyHeaders: false, message: { error: 'rate_limited' } }));
     router.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
@@ -76,7 +94,8 @@ export function createSecretsRouter({ supabase = defaultSupabase, verifyUser = v
                 proxyAdmin.listSecrets(req.projectId).catch((e) => { if (e?.code === 'unknown_app') return []; throw e; }),
                 proxyAdmin.getApp(req.projectId).catch((e) => { if (e?.code === 'unknown_app') return null; throw e; }),
             ]);
-            res.json({ secrets, required: requiredFrom(app), ...(hasPay(app) ? { pay: { webhookUrl: payWebhookUrl(req.appSubdomains, proxyPublicUrl) } } : {}) });
+            const pay = hasPay(app) ? await payStatus(secrets, req.appSubdomains) : null;
+            res.json({ secrets, required: requiredFrom(app), ...(pay ? { pay } : {}) });
         } catch (e) {
             fail(res, 'list', req.projectId, e);
         }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">Pagesat janë të fikura: lidh Stripe për të marrë para</string>
+    <string name="pay_banner_body">Aplikacioni yt ka një buton blerjeje, por asnjë para nuk mund të hyjë derisa të shtosh çelësin tënd sekret të Stripe. Deri atëherë blerësit shohin një gabim.</string>
+    <string name="pay_banner_tried">Njerëz që provuan të blejnë në 7 ditët e fundit: %1$d</string>
+    <string name="pay_banner_step1">1. Në panelin e Stripe hap Developers → API keys dhe kopjo çelësin sekret.</string>
+    <string name="pay_banner_step2">2. Fillo me një çelës testimi (fillon me sk_test_) dhe provo një blerje me një kartë testimi të Stripe.</string>
+    <string name="pay_banner_step3">3. Shto adresën e webhook që shfaqet më poshtë në Stripe (Developers → Webhooks) dhe ngjit sekretin e saj të nënshkrimit, që porositë e paguara të regjistrohen.</string>
+    <string name="pay_banner_action">Shto çelësin tim të Stripe</string>
+</resources>

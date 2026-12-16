@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">المدفوعات متوقفة: اربط Stripe لتحصل على أموالك</string>
+    <string name="pay_banner_body">في تطبيقك زر شراء، لكن لا يمكن أن تصل أي أموال حتى تضيف مفتاح Stripe السري الخاص بك. حتى ذلك الحين يرى المشترون خطأ.</string>
+    <string name="pay_banner_tried">عدد من حاولوا الشراء في آخر 7 أيام: %1$d</string>
+    <string name="pay_banner_step1">1. في لوحة تحكم Stripe افتح Developers → API keys وانسخ المفتاح السري.</string>
+    <string name="pay_banner_step2">2. ابدأ بمفتاح تجريبي (يبدأ بـ sk_test_) وجرّب عملية شراء ببطاقة Stripe التجريبية.</string>
+    <string name="pay_banner_step3">3. أضف عنوان الويب هوك الظاهر أدناه في Stripe (Developers → Webhooks) والصق سر التوقيع الخاص به، حتى تُسجَّل الطلبات المدفوعة.</string>
+    <string name="pay_banner_action">إضافة مفتاح Stripe</string>
+</resources>

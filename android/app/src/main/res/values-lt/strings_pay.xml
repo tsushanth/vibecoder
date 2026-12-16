@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">Mokėjimai išjungti: prijunkite Stripe, kad gautumėte pinigų</string>
+    <string name="pay_banner_body">Jūsų programėlėje yra pirkimo mygtukas, bet pinigai negali gauti, kol nepridėsite savo Stripe slaptojo rakto. Iki tol pirkėjai mato klaidą.</string>
+    <string name="pay_banner_tried">Žmonių, bandžiusių pirkti per pastarąsias 7 dienas: %1$d</string>
+    <string name="pay_banner_step1">1. Stripe skydelyje atidarykite Developers → API keys ir nukopijuokite slaptąjį raktą.</string>
+    <string name="pay_banner_step2">2. Pradėkite nuo bandomojo rakto (prasideda sk_test_) ir išbandykite pirkimą Stripe bandomąja kortele.</string>
+    <string name="pay_banner_step3">3. Pridėkite žemiau rodomą webhook adresą Stripe (Developers → Webhooks) ir įklijuokite jo pasirašymo paslaptį, kad apmokėti užsakymai būtų įrašomi.</string>
+    <string name="pay_banner_action">Pridėti mano Stripe raktą</string>
+</resources>

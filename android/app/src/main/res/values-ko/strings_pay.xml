@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">결제가 꺼져 있어요: Stripe를 연결해야 돈을 받을 수 있어요</string>
+    <string name="pay_banner_body">앱에 구매 버튼이 있지만, 내 Stripe 비밀 키를 추가하기 전에는 돈이 들어오지 않아요. 그 전까지 구매자는 오류를 보게 돼요.</string>
+    <string name="pay_banner_tried">지난 7일 동안 구매하려고 한 사람: %1$d명</string>
+    <string name="pay_banner_step1">1. Stripe 대시보드에서 Developers → API keys를 열고 비밀 키를 복사하세요.</string>
+    <string name="pay_banner_step2">2. 먼저 테스트 키(sk_test_로 시작)로 Stripe 테스트 카드로 구매해 보세요.</string>
+    <string name="pay_banner_step3">3. 아래에 표시된 웹훅 주소를 Stripe(Developers → Webhooks)에 추가하고 서명 비밀을 붙여 넣으면 결제된 주문이 기록돼요.</string>
+    <string name="pay_banner_action">내 Stripe 키 추가</string>
+</resources>

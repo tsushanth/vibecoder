@@ -10,7 +10,7 @@ const vars = (s: string) => [...s.matchAll(/\{[^}]+\}/g)].map((m) => m[0]).sort(
 const en = flat(load('en').visitors);
 
 test('the request loader includes the visitors part', () => {
-  assert.match(readFileSync(new URL('./request.ts', import.meta.url), 'utf8'), /'visitors'\] as const/);
+  assert.match(readFileSync(new URL('./request.ts', import.meta.url), 'utf8'), /'visitors'[,\]][^;]*as const/);
 });
 
 for (const l of SUPPORTED_LOCALES) {
