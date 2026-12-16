@@ -68,6 +68,30 @@ Email:
 
 App screens (unchanged, approved 2026-12-14): Settings `Suggestions for my apps`; app menu `Suggestions for this app`.
 
+## Second message type: weekly visitor summary (DRAFT, sending off)
+Added 2026-12-17 (`backend/scripts/lib/nextStepNotify/weeklyVisitors.mjs`). Same job, same log table, separate switch and separate approval, so it changes nothing about the next-step notices above.
+
+| Rule | Default (`VISITORS_POLICY`) |
+|---|---|
+| Who | creators whose published apps had at least 1 visit in the last 7 UTC days (`vibebuild_app_visits`), counting only apps whose switch is on |
+| Per person | 1 summary per 7 days (unique key `wv1:<person>:<ISO week>`) |
+| Same day | never within 20 hours of any other notice from this job, in both directions (the next-step plan skips a person with a summary in the last 20 hours, reason `same_day`; in one run the next-step notice goes first and the summary waits). A summary does not use up the next-step 7-day cap |
+| Switches | the account switch stops it; an app with its switch off is left out of the counts |
+| Channel | email (one-click unsubscribe = the same signed "stop all" link). No iPhone push. Android push (a plain notification that opens the most visited app) only when `WEEKLY_VISITORS_PUSH_MIN_VERSION` is set; unset = email |
+| When | within 2 hours of the person's usual building hour (`--any-hour` turns it off) |
+| Volume | 20 per run, 40 per UTC day, counted separately from the next-step notices |
+
+Content: total visits, the change against the 7 days before, and up to 3 apps (the creator's own titles) with their counts, most visited first. The button opens the most visited app with an `ns` open token, so opens are recorded in the same `opened_at` column.
+
+Gates for a real send of the summary: the shared ones (`--send` or the API's hourly `--auto`, no stop file, `NEXT_STEPS_TOKEN_SECRET`, a suppression list while email is on; the footer address defaults to the company address) plus `WEEKLY_VISITORS_ENABLED=true`, `WEEKLY_VISITORS_WORDING_OK` equal to `node scripts/next-step-notify.mjs --visitors-wording`, and migration `20261217000000_notification_kind.sql` applied (adds `next_step_notifications.kind`, default `next_step`, check `next_step|weekly_visitors`, index on kind and time). With those closed the job behaves exactly as before for next-step notices; with the next-step gates closed and these open, only summaries go out. The next-step wording is pinned by `APPROVED_WORDING_HASH` (a test checks it).
+
+Wording (English only, like the next-step email; DRAFT, needs the owner's approval):
+- Subject: `Your apps had 7 visits this week` (1: `Your app had 1 visit this week`)
+- Text: `People opened your VibeBuild apps 7 times in the last 7 days.` / `That is 4 more than the week before.` (or `... fewer than ...`, `That is the same as the week before.`) / `- Quiz: 5 visits` per app / `Sharing the link again is the quickest way to get more visitors.` / button `See your app`
+- Footer: `You get this because you published an app on VibeBuild.` / `Unsubscribe from all of them` / the postal address.
+- Android push (only with the min version set): title `Your apps had 7 visits this week`, body `Tap to see which app people opened.`
+- Event: `weekly_visitors_notification_sent` (channel, visit count).
+
 ## Not covered
 - Ideas shown inside the app are not tied to an app in `app_events` (no project id is stored), so "skip ideas already shown" covers ideas sent in notifications only.
 - Unsubscribing here turns the account switch off. It does not add the address to the shared `outreach_suppressions` list used by the promo mail; the job reads that list but does not write it.

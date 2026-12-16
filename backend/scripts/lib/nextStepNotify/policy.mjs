@@ -55,6 +55,7 @@ export const SKIP = Object.freeze({
     suppressed: 'email address is on the suppression list',
     recently_active: 'active in the last 24 hours',
     weekly_cap: 'a notification was sent in the last 7 days',
+    same_day: 'got the weekly visitor summary in the last 20 hours',
     project_cap: 'this project had one in the last 14 days',
     streak_stop: '3 in a row were not opened',
     user_streak_stop: 'the person ignored their last 3 notifications',
