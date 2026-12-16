@@ -26,6 +26,7 @@ import { ChatPanel } from '@/components/builder/ChatPanel';
 import { PublishDialog } from '@/components/builder/PublishDialog';
 import { SecretsPanel } from '@/components/project/SecretsPanel';
 import { PayBanner } from '@/components/project/PayBanner';
+import { AutopilotCard } from '@/components/project/AutopilotCard';
 import { UsagePanel } from '@/components/project/UsagePanel';
 import { SuggestionsPanel } from '@/components/project/SuggestionsPanel';
 import { NextStepChips } from '@/components/builder/NextStepChips';
@@ -774,6 +775,8 @@ export default function ProjectBuilderPage() {
           </div>
 
           {isOwner && user && <PayBanner projectId={id} reloadKey={panelsReloadKey} />}
+
+          {isOwner && user && <AutopilotCard projectId={id} onAppChanged={loadProject} />}
 
           {isOwner && liveUrl && (
             <div className="mt-4 max-w-xl">
