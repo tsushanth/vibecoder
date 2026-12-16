@@ -29,20 +29,10 @@ export default function AboutPage() {
           <section>
             <h2 className="font-display text-2xl font-semibold text-foreground mb-3">How It Works</h2>
             <p>
-              VibeBuild uses a proprietary multi-phase AI pipeline to transform natural language descriptions
-              into fully functional web applications. Unlike simple code generators, our system goes through
-              five distinct phases:
-            </p>
-            <ol className="list-decimal pl-6 mt-3 space-y-2">
-              <li><strong className="text-foreground">Generation</strong> — AI creates the complete app from your description</li>
-              <li><strong className="text-foreground">Validation</strong> — Automated checks ensure code quality and accessibility</li>
-              <li><strong className="text-foreground">Fixing</strong> — Any issues are detected and repaired automatically</li>
-              <li><strong className="text-foreground">Polishing</strong> — UI and UX are refined for a professional finish</li>
-              <li><strong className="text-foreground">Verification</strong> — Final quality assurance before deployment</li>
-            </ol>
-            <p className="mt-3">
-              This pipeline ensures that every app generated meets high standards of quality, regardless of how
-              technical your description is.
+              You describe the app you want in plain language. The AI writes it as a working web app, and
+              VibeBuild runs automated checks on the result, including opening it in a browser. When a check
+              fails, the AI is asked to fix the problem before you see the app. You then try it in the live
+              preview and ask for changes in the chat until it does what you want.
             </p>
           </section>
 
@@ -50,7 +40,7 @@ export default function AboutPage() {
             <h2 className="font-display text-2xl font-semibold text-foreground mb-3">Our Community</h2>
             <p>
               VibeBuild is more than a tool — it's a community of creators. Our <Link href="/browse" className="text-accent-hover hover:underline">community gallery</Link> showcases
-              thousands of apps built by users around the world. You can browse, try live demos, and fork any public
+              apps built by users around the world. You can browse, try live demos, and fork any public
               project to make it your own. This open ecosystem means you're never starting from scratch — there's
               always inspiration and building blocks available.
             </p>
@@ -60,8 +50,8 @@ export default function AboutPage() {
             <h2 className="font-display text-2xl font-semibold text-foreground mb-3">Available Everywhere</h2>
             <p>
               VibeBuild is available on the web at <Link href="/" className="text-accent-hover hover:underline">vibebuild.cc</Link>,
-              and as native apps on iOS and Android. Build apps from your desk, your couch, or on the go — your
-              projects sync across all devices.
+              and as an Android app on Google Play. Build apps from your desk, your couch, or on the go — your
+              projects sync between the web and the app. You can also export an app you built as an Android APK.
             </p>
           </section>
 
@@ -77,7 +67,7 @@ export default function AboutPage() {
         {/* CTA */}
         <div className="mt-12 text-center py-10 border-t border-border">
           <h2 className="font-display text-2xl font-bold mb-3">Ready to build something?</h2>
-          <p className="text-muted mb-6">Join thousands of creators building apps with AI.</p>
+          <p className="text-muted mb-6">Turn your ideas into apps with AI.</p>
           <Link
             href="/signup"
             className="inline-block px-8 py-3.5 bg-accent hover:bg-accent-hover text-white font-semibold rounded-xl transition text-lg"
