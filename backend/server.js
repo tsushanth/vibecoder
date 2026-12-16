@@ -15,6 +15,7 @@ import deployRoutes from './routes/deploy.routes.js';
 import domainsRoutes from './routes/domains.routes.js';
 import codeAccessRoutes from './routes/codeAccess.routes.js';
 import telegramRoutes from './routes/telegram.routes.js';
+import { selectSlackRouter, selectGchatRouter } from './routes/chatapps.routes.js';
 import { reportCrash } from './lib/failureReporter.js';
 import { flushLlmUsage } from './lib/llmUsageInstance.js';
 import githubRoutes from './routes/github.routes.js';
@@ -90,7 +91,8 @@ app.use(cors({
 }));
 // Skip JSON parsing for Stripe webhook (needs raw body for signature verification)
 app.use((req, res, next) => {
-    if (req.originalUrl === '/api/subscriptions/stripe-webhook') {
+    // Slack signs the raw body: Bolt (routes/chatapps.routes.js) reads and verifies it itself.
+    if (req.originalUrl === '/api/subscriptions/stripe-webhook' || req.originalUrl.startsWith('/api/slack/')) {
         next();
     } else {
         express.json({ limit: '50mb' })(req, res, next);
@@ -164,6 +166,9 @@ app.use('/api/webhooks/revenuecat', revenuecatWebhookRoutes);
 app.use('/api/deploy', deployRoutes);
 app.use('/api/domains', domainsRoutes);
 app.use('/api/telegram', telegramRoutes);
+// Slack and Google Chat apps: off unless SLACK_ENABLED / GCHAT_ENABLED is "true" (docs/SLACK_GCHAT.md). They redeem the Telegram link codes.
+app.use('/api/slack', await selectSlackRouter(process.env, { link: telegramRoutes.link || null }));
+app.use('/api/gchat', await selectGchatRouter(process.env, { link: telegramRoutes.link || null }));
 app.use('/api/github', githubRoutes);
 
 // Error handler
