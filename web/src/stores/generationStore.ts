@@ -1,7 +1,12 @@
 import { create } from 'zustand';
+import { readStage, type BuildStage } from '@/lib/buildStage';
 
 interface GenerationState {
   isGenerating: boolean;
+  /** The build's real stage (lib/buildStage.ts); "working" until the server names one. */
+  stage: BuildStage;
+  /** A repair has happened in this build (the repair step stays visible). */
+  repaired: boolean;
   phase: string;
   message: string;
   detail: string;
@@ -17,7 +22,10 @@ interface GenerationState {
   generationId: string | null;
 
   startGeneration: () => void;
+  /** The project exists and waits for the build server. */
+  setQueued: () => void;
   updateProgress: (data: {
+    stage?: string;
     phase: string;
     message: string;
     detail: string;
@@ -39,6 +47,8 @@ interface GenerationState {
 
 const initialState = {
   isGenerating: false,
+  stage: 'working' as BuildStage,
+  repaired: false,
   phase: '',
   message: '',
   detail: '',
@@ -63,8 +73,14 @@ export const useGenerationStore = create<GenerationState>((set) => ({
       isGenerating: true,
     }),
 
+  setQueued: () => set({ stage: 'queued' }),
+
   updateProgress: (data) =>
-    set({
+    set((s) => {
+      const stage = readStage(data.stage);
+      return {
+      stage,
+      repaired: s.repaired || stage === 'repairing',
       phase: data.phase,
       message: data.message,
       detail: data.detail,
@@ -72,6 +88,7 @@ export const useGenerationStore = create<GenerationState>((set) => ({
       progressEndPct: data.progressEndPct,
       phaseDurationSeconds: data.phaseDurationSeconds ?? 0,
       estimatedSecondsRemaining: data.estimatedSecondsRemaining ?? null,
+      };
     }),
 
   setResult: (data) =>

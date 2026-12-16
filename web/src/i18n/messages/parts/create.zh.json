@@ -90,12 +90,14 @@
       "complete": "构建完成",
       "failed": "构建已停止",
       "working": "处理中",
-      "phase": {
-        "generate": "生成",
-        "validate": "校验",
-        "fix": "修复",
-        "polish": "润色",
-        "verify": "验证"
+      "stage": {
+        "queued": "等待开始",
+        "generating": "正在编写你的应用",
+        "checking": "正在检查能否运行",
+        "repairing": "正在修复检查发现的问题",
+        "done": "完成",
+        "recheck": "正在检查修复",
+        "changing": "正在进行你的修改"
       },
       "cancel": "取消构建",
       "endedEarly": "构建在完成前停止了。请编辑描述后重试。",

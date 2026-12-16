@@ -324,8 +324,9 @@
     <string name="build_phase_generate">생성</string>
     <string name="build_phase_validate">검증</string>
     <string name="build_phase_fix">수정</string>
-    <string name="build_phase_polish">다듬기</string>
     <string name="build_phase_verify">확인</string>
+    <string name="build_stage_queued">대기 중</string>
+    <string name="build_stage_done">완료</string>
     <string name="build_chat_plan_title">제 계획이에요</string>
     <string name="build_chat_build_this">이대로 만들기</string>
     <string name="build_chat_edit_prompt">프롬프트 수정</string>

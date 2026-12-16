@@ -107,13 +107,6 @@
     "attachImage": "Attach reference image"
   },
   "generation": {
-    "phases": {
-      "generating": "Generating",
-      "validating": "Validating",
-      "fixing": "Fixing Issues",
-      "polishing": "Polishing",
-      "verifying": "Verifying"
-    },
     "buildingYourApp": "Building your app",
     "starting": "Starting",
     "initializing": "Initializing",

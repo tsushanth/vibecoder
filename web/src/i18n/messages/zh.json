@@ -104,13 +104,6 @@
     "attachImage": "附加参考图片"
   },
   "generation": {
-    "phases": {
-      "generating": "生成中",
-      "validating": "验证中",
-      "fixing": "修复中",
-      "polishing": "优化中",
-      "verifying": "确认中"
-    },
     "starting": "启动中",
     "initializing": "初始化中",
     "working": "处理中",

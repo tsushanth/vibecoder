@@ -277,8 +277,9 @@
     <string name="build_phase_generate">تولید</string>
     <string name="build_phase_validate">اعتبارسنجی</string>
     <string name="build_phase_fix">رفع اشکال</string>
-    <string name="build_phase_polish">بهینه‌سازی</string>
     <string name="build_phase_verify">تأیید</string>
+    <string name="build_stage_queued">در انتظار</string>
+    <string name="build_stage_done">انجام شد</string>
     <string name="build_chat_plan_title">این برنامه من است</string>
     <string name="build_chat_build_this">این را بساز</string>
     <string name="build_chat_edit_prompt">ویرایش درخواست</string>

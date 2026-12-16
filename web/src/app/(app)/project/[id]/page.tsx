@@ -300,6 +300,7 @@ export default function ProjectBuilderPage() {
         for await (const event of stream) {
           if (event.type === 'status') {
             genStore.updateProgress({
+              stage: event.stage,
               phase: event.phase,
               message: event.message,
               detail: event.detail,

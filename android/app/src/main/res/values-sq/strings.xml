@@ -277,8 +277,9 @@
     <string name="build_phase_generate">Gjenero</string>
     <string name="build_phase_validate">Vlerëso</string>
     <string name="build_phase_fix">Korrigjo</string>
-    <string name="build_phase_polish">Përsos</string>
     <string name="build_phase_verify">Verifiko</string>
+    <string name="build_stage_queued">Në pritje</string>
+    <string name="build_stage_done">U krye</string>
     <string name="build_chat_plan_title">Ja plani im</string>
     <string name="build_chat_build_this">Ndërtoje</string>
     <string name="build_chat_edit_prompt">Redakto kërkesën</string>

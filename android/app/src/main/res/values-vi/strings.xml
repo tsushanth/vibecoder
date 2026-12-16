@@ -324,8 +324,9 @@
     <string name="build_phase_generate">Tạo</string>
     <string name="build_phase_validate">Kiểm định</string>
     <string name="build_phase_fix">Sửa lỗi</string>
-    <string name="build_phase_polish">Trau chuốt</string>
     <string name="build_phase_verify">Xác minh</string>
+    <string name="build_stage_queued">Đang chờ</string>
+    <string name="build_stage_done">Xong</string>
     <string name="build_chat_plan_title">Đây là kế hoạch của tôi</string>
     <string name="build_chat_build_this">Tạo ứng dụng này</string>
     <string name="build_chat_edit_prompt">Sửa mô tả</string>

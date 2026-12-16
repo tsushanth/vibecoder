@@ -104,13 +104,6 @@
     "attachImage": "संदर्भ चित्र संलग्न करें"
   },
   "generation": {
-    "phases": {
-      "generating": "जनरेट हो रहा है",
-      "validating": "जाँच हो रही है",
-      "fixing": "समस्याएँ ठीक हो रही हैं",
-      "polishing": "सुधार हो रहा है",
-      "verifying": "सत्यापन हो रहा है"
-    },
     "starting": "शुरू हो रहा है",
     "initializing": "आरंभ हो रहा है",
     "working": "काम चल रहा है",

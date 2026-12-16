@@ -104,13 +104,6 @@
     "attachImage": "Referenzbild anhängen"
   },
   "generation": {
-    "phases": {
-      "generating": "Generierung",
-      "validating": "Validierung",
-      "fixing": "Fehlerbehebung",
-      "polishing": "Verfeinerung",
-      "verifying": "Überprüfung"
-    },
     "starting": "Starten",
     "initializing": "Initialisierung",
     "working": "In Arbeit",

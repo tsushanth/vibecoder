@@ -277,8 +277,9 @@
     <string name="build_phase_generate">बनाउने</string>
     <string name="build_phase_validate">जाँच्ने</string>
     <string name="build_phase_fix">सच्याउने</string>
-    <string name="build_phase_polish">परिष्कृत गर्ने</string>
     <string name="build_phase_verify">प्रमाणित गर्ने</string>
+    <string name="build_stage_queued">पर्खँदै</string>
+    <string name="build_stage_done">सकियो</string>
     <string name="build_chat_plan_title">यो मेरो योजना हो</string>
     <string name="build_chat_build_this">यो बनाउनुहोस्</string>
     <string name="build_chat_edit_prompt">प्रम्प्ट सम्पादन गर्नुहोस्</string>

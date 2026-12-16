@@ -277,8 +277,9 @@
     <string name="build_phase_generate">Генерацыя</string>
     <string name="build_phase_validate">Праверка</string>
     <string name="build_phase_fix">Выпраўленне</string>
-    <string name="build_phase_polish">Паліроўка</string>
     <string name="build_phase_verify">Кантроль</string>
+    <string name="build_stage_queued">Чаканне</string>
+    <string name="build_stage_done">Гатова</string>
     <string name="build_chat_plan_title">Вось мой план</string>
     <string name="build_chat_build_this">Стварыць</string>
     <string name="build_chat_edit_prompt">Змяніць запыт</string>

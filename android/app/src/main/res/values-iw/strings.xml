@@ -277,8 +277,9 @@
     <string name="build_phase_generate">יצירה</string>
     <string name="build_phase_validate">אימות</string>
     <string name="build_phase_fix">תיקון</string>
-    <string name="build_phase_polish">ליטוש</string>
     <string name="build_phase_verify">בדיקה</string>
+    <string name="build_stage_queued">ממתין</string>
+    <string name="build_stage_done">הסתיים</string>
     <string name="build_chat_plan_title">זו התוכנית שלי</string>
     <string name="build_chat_build_this">בנו את זה</string>
     <string name="build_chat_edit_prompt">עריכת הנחיה</string>

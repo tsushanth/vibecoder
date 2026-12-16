@@ -277,8 +277,9 @@
     <string name="build_phase_generate">បង្កើត</string>
     <string name="build_phase_validate">ផ្ទៀងផ្ទាត់</string>
     <string name="build_phase_fix">កែ</string>
-    <string name="build_phase_polish">ចុះរលោង</string>
     <string name="build_phase_verify">ពិនិត្យ</string>
+    <string name="build_stage_queued">កំពុងរង់ចាំ</string>
+    <string name="build_stage_done">រួចរាល់</string>
     <string name="build_chat_plan_title">នេះជាផែនការរបស់ខ្ញុំ</string>
     <string name="build_chat_build_this">បង្កើតវា</string>
     <string name="build_chat_edit_prompt">កែប្រយោគបញ្ជា</string>

@@ -90,12 +90,14 @@
       "complete": "Build fertig",
       "failed": "Build abgebrochen",
       "working": "Wird bearbeitet",
-      "phase": {
-        "generate": "Generieren",
-        "validate": "Prüfen",
-        "fix": "Korrigieren",
-        "polish": "Verfeinern",
-        "verify": "Verifizieren"
+      "stage": {
+        "queued": "Wartet auf den Start",
+        "generating": "App wird geschrieben",
+        "checking": "Prüfen, ob sie funktioniert",
+        "repairing": "Gefundene Fehler werden behoben",
+        "done": "Fertig",
+        "recheck": "Korrektur wird geprüft",
+        "changing": "Deine Änderung wird umgesetzt"
       },
       "cancel": "Build abbrechen",
       "endedEarly": "Der Build wurde vor dem Ende gestoppt. Bearbeite die Beschreibung und versuche es erneut.",

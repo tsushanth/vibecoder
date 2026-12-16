@@ -250,66 +250,94 @@ setInterval(() => {
 // Per-person hourly windows, per-IP windows and the global daily budget live in lib/costGuard.js (costGuard.precheck / costGuard.book).
 
 // ============================================
-// Build progress store (in-memory, TTL). Worker POSTs phase updates to
-// /:id/progress; the client polls GET /:id/progress. If the worker sends
-// nothing (old worker / lost updates) a coarse phase is derived from elapsed
-// time. Not shared across backend instances: with >1 machine, a poll may hit
-// an instance without worker updates and will fall back to the derived phase.
+// Build progress store (in-memory, TTL). Only real build stages are shown, never a guess from elapsed time:
+//   queued      set here when the build is handed to the build server
+//   working     the build server took it but no stage has been reported (an older worker, a lost update, or this API
+//               machine did not get the worker's updates: the store is not shared across machines)
+//   generating, checking, repairing   reported by the worker (POST /:id/progress { stage, seq })
+//   done, failed                       read from the project row
+// Older clients read phase/detail/percent: each stage maps to the old phase name that means the same thing, and percent
+// is a fixed value per stage (it only moves when the stage does).
 // ============================================
 const PROGRESS_TTL_MS = 60 * 60 * 1000;
 const PROGRESS_MAX_EVENTS = 50;
-const buildProgress = new Map(); // projectId -> { startedAt, phase, detail, percent, events, updatedAt }
+const buildProgress = new Map(); // projectId -> { startedAt, stage, repaired, seq, phase, detail, percent, events, updatedAt }
 
-// Elapsed-seconds thresholds for the derived fallback (worker phase order).
-const DERIVED_PHASES = [
-    { at: 0,   phase: 'generate', detail: 'Building your app' },
-    { at: 60,  phase: 'validate', detail: 'Checking quality' },
-    { at: 70,  phase: 'fix',      detail: 'Fixing issues' },
-    { at: 95,  phase: 'polish',   detail: 'Polishing design' },
-    { at: 125, phase: 'verify',   detail: 'Final verification' },
-    { at: 140, phase: 'package',  detail: 'Packaging app' }
-];
+const WORKER_STAGES = ['generating', 'checking', 'repairing'];
+const STAGE_VIEW = {
+    queued:     { phase: 'generate', detail: 'Waiting for the build server', percent: 0 },
+    working:    { phase: 'generate', detail: 'Working on your app', percent: 0 },
+    generating: { phase: 'generate', detail: 'Writing your app', percent: 10 },
+    checking:   { phase: 'validate', detail: 'Checking that your app works', percent: 60 },
+    repairing:  { phase: 'fix',      detail: 'Fixing problems the check found', percent: 75 }
+};
+// An update that names only an old phase (an older worker) still means a real stage.
+const LEGACY_PHASE_STAGE = { generate: 'generating', validate: 'checking', verify: 'checking', fix: 'repairing', polish: 'repairing' };
+
+function newProgressEntry() {
+    return { startedAt: Date.now(), stage: 'queued', repaired: false, seq: 0, phase: null, detail: null, percent: 0, events: [], updatedAt: Date.now() };
+}
 
 function progressStart(projectId) {
     if (!projectId) return;
     notTaken.delete(projectId);
-    buildProgress.set(projectId, { startedAt: Date.now(), phase: null, detail: null, percent: 0, events: [], updatedAt: Date.now() });
+    buildProgress.set(projectId, newProgressEntry());
 }
 
-function progressRecord(projectId, { phase, message, detail, percent }) {
+/** The build server accepted the build. Until it reports a stage, the build is "working", not "queued". */
+function progressAccepted(projectId) {
+    const entry = projectId ? buildProgress.get(projectId) : null;
+    if (entry && entry.stage === 'queued') { entry.stage = 'working'; entry.updatedAt = Date.now(); }
+}
+
+function progressRecord(projectId, { stage, phase, message, detail, percent, seq }) {
     let entry = buildProgress.get(projectId);
     if (!entry) {
-        entry = { startedAt: Date.now(), phase: null, detail: null, percent: 0, events: [], updatedAt: Date.now() };
+        entry = newProgressEntry();
+        entry.stage = 'working';
         buildProgress.set(projectId, entry);
     }
-    const pct = Number.isFinite(Number(percent)) ? Math.max(0, Math.min(100, Math.round(Number(percent)))) : entry.percent;
-    entry.phase = String(phase || entry.phase || 'generate').slice(0, 32);
-    entry.detail = String(detail || message || '').slice(0, 200) || entry.detail;
-    entry.percent = Math.max(entry.percent, pct); // never go backwards (worker may re-enter 'fix')
+    // Updates are sent without waiting, so they can arrive out of order: an older one never replaces a newer stage.
+    const n = Number(seq);
+    if (Number.isFinite(n) && n > 0) {
+        if (n <= entry.seq) return;
+        entry.seq = n;
+    }
+    const legacy = typeof phase === 'string' ? LEGACY_PHASE_STAGE[phase.trim().toLowerCase()] : undefined;
+    const real = WORKER_STAGES.includes(stage) ? stage : legacy || null;
+    if (real) {
+        entry.stage = real;
+        if (real === 'repairing') entry.repaired = true;
+    }
+    const view = real ? STAGE_VIEW[real] : null;
+    const given = Number.isFinite(Number(percent)) && percent !== null && percent !== '' ? Math.max(0, Math.min(100, Math.round(Number(percent)))) : null;
+    const pct = given ?? (view ? view.percent : entry.percent);
+    entry.phase = (real && !phase ? view.phase : String(phase || entry.phase || 'generate')).slice(0, 32);
+    entry.detail = String(detail || message || '').slice(0, 200) || view?.detail || entry.detail;
+    entry.percent = Math.max(entry.percent, pct); // never go backwards (a repair is followed by another check)
     entry.updatedAt = Date.now();
-    entry.events.push({ ts: new Date().toISOString(), phase: entry.phase, message: String(message || entry.detail || '').slice(0, 200) });
+    entry.events.push({ ts: new Date().toISOString(), ...(real && { stage: real }), phase: entry.phase, message: String(message || entry.detail || '').slice(0, 200) });
     if (entry.events.length > PROGRESS_MAX_EVENTS) entry.events.splice(0, entry.events.length - PROGRESS_MAX_EVENTS);
 }
 
-// Pure: builds the client payload from project row + optional stored entry.
+// Pure: builds the client payload from project row + optional stored entry. Nothing here depends on elapsed time.
 function buildProgressPayload({ status, createdAt, entry, now = Date.now() }) {
     let startedMs = entry?.startedAt || (createdAt ? new Date(createdAt).getTime() : now);
-    if (!Number.isFinite(startedMs)) startedMs = now; // invalid created_at must not yield NaN percent
+    if (!Number.isFinite(startedMs)) startedMs = now; // invalid created_at must not yield an Invalid Date
     const startedAt = new Date(startedMs).toISOString();
+    const repaired = entry?.repaired === true;
     if (status === 'failed') {
-        return { success: true, status: 'failed', phase: entry?.phase || 'failed', detail: 'Build failed', percent: entry?.percent || 0, startedAt, events: entry?.events || [], error: 'Build failed. Please retry.' };
+        return { success: true, status: 'failed', stage: 'failed', repaired, phase: entry?.phase || 'failed', detail: 'Build failed', percent: entry?.percent || 0, startedAt, events: entry?.events || [], error: 'Build failed. Please retry.' };
     }
     if (status !== 'building') {
-        return { success: true, status: 'ready', phase: 'ready', detail: 'Your app is ready', percent: 100, startedAt, events: entry?.events || [] };
+        return { success: true, status: 'ready', stage: 'done', repaired, phase: 'ready', detail: 'Your app is ready', percent: 100, startedAt, events: entry?.events || [] };
     }
+    const stage = entry?.stage && STAGE_VIEW[entry.stage] ? entry.stage : 'working';
+    const view = STAGE_VIEW[stage];
     if (entry && entry.phase) {
-        return { success: true, status: 'building', phase: entry.phase, detail: entry.detail || '', percent: Math.min(entry.percent, 99), startedAt, events: entry.events };
+        return { success: true, status: 'building', stage, repaired, phase: entry.phase, detail: entry.detail || view.detail, percent: Math.min(entry.percent, 99), startedAt, events: entry.events };
     }
-    const elapsed = Math.max(0, (now - startedMs) / 1000);
-    let cur = DERIVED_PHASES[0];
-    for (const p of DERIVED_PHASES) if (elapsed >= p.at) cur = p;
-    const percent = Math.min(95, Math.round(elapsed / 150 * 95));
-    return { success: true, status: 'building', phase: cur.phase, detail: cur.detail, percent, startedAt, events: [] };
+    return { success: true, status: 'building', stage, repaired, phase: view.phase, detail: view.detail, percent: view.percent, startedAt, events: entry?.events || [] };
 }
 
 // What a finished build says about itself (lib/collabFlow.js), kept until the client that can show it has had time to poll.
@@ -570,6 +598,7 @@ async function proxyWorkerSSE(workerResponse, res, {
     onQuestion = null,
     onReply = null,
     label = 'proxy',
+    progressId = null, // the project whose stored progress the worker's stages also go to (a client that loses the stream can poll)
     trace = null // optional object; receives workerError (the raw worker message, for the failure classifier only)
 } = {}) {
     if (!workerResponse.body) {
@@ -615,8 +644,10 @@ async function proxyWorkerSSE(workerResponse, res, {
                         }
 
                         if (parsed.type === 'status') {
+                            if (progressId && WORKER_STAGES.includes(parsed.stage)) progressRecord(progressId, { stage: parsed.stage, message: parsed.message });
                             safeWrite(`data: ${JSON.stringify({
                                 type: 'status',
+                                ...(typeof parsed.stage === 'string' && { stage: parsed.stage.slice(0, 16) }), // the real stage, from a worker that reports it
                                 phase: parsed.phase,
                                 message: parsed.message,
                                 detail: parsed.detail,
@@ -952,6 +983,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         // Async callback path (new app, stream:false) — close SSE now, app polls
         if (!clientWantsStream) {
             console.log(`[generate] Dispatched async build for ${placeholderProjectId}, closing SSE`);
+            progressAccepted(placeholderProjectId);
             // The usage row was written at admission when the fair-use cap is on (reserveGeneration); the tier path still records it here.
             if (userId && !admission?.daily) recordUsage(userId, ACTION_TYPES.generation).catch(() => {});
             if (allFreeEnabled()) reportIfDailyBuildsHigh();
@@ -962,10 +994,12 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
 
         // SSE proxy path (old app, stream:true) — keep connection open, proxy worker events
         genPhase = 'stream';
+        progressAccepted(placeholderProjectId);
         const heldDaily = Boolean(admission?.daily);
         const trace = {};
         const resultReceived = await proxyWorkerSSE(workerResponse, res, {
             label: 'generate',
+            progressId: placeholderProjectId,
             trace,
             // A greeting or a question: answered in words on the open stream. Nothing is built or counted, and the placeholder goes.
             onReply: workerBody.answer ? async (parsed, res) => {
@@ -1378,6 +1412,7 @@ router.post('/:id/retry', watchBuild('retry'), async (req, res) => {
             body: JSON.stringify(workerBody)
         }, { attempts: 3, timeoutMs: 15000, baseDelayMs: 1000, label: 'retry-dispatch' }).then(async (workerRes) => {
             console.log(`[retry] Worker accepted: ${workerRes.status} for ${id}`);
+            if (workerRes.ok) progressAccepted(id);
             if (!workerRes.ok) {
                 const notStarted = await neverStarted(workerRes.status);
                 if (notStarted) await cost.release(); // nothing was spent
@@ -1503,7 +1538,7 @@ router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
             headers: { 'Content-Type': 'application/json', 'x-worker-secret': WORKER_SECRET },
             body: JSON.stringify(workerBody)
         }, { attempts: 3, timeoutMs: 15000, baseDelayMs: 1000, label: 'answer-dispatch' }).then(async (workerRes) => {
-            if (workerRes.ok) return;
+            if (workerRes.ok) return progressAccepted(id);
             const notStarted = await neverStarted(workerRes.status);
             if (notStarted) await giveBack();
             if (notStarted && CANNOT_TAKE.has(workerRes.status)) notTaken.set(id, true);
@@ -2097,8 +2132,8 @@ router.post('/:id/progress', (req, res) => {
     const secret = req.headers['x-worker-secret'] || req.body?.secret;
     if (!isWorkerKey(secret, WORKER_SECRET)) return res.status(401).json({ error: 'Unauthorized' });
     if (!id || id === 'null' || id === 'undefined') return res.status(400).json({ error: 'Missing id' });
-    const { phase, message, detail, percent } = req.body || {};
-    progressRecord(id, { phase, message, detail, percent });
+    const { stage, phase, message, detail, percent, seq } = req.body || {};
+    progressRecord(id, { stage, phase, message, detail, percent, seq });
     res.json({ success: true });
 });
 
@@ -3351,7 +3386,7 @@ router.post('/api/admin/cleanup-stuck-builds', async (req, res) => {
 // Exposed for unit tests only (no runtime use).
 export const _internals = {
     buildProgress, progressStart, progressRecord, buildProgressPayload, sweepProgress, normalizePlan,
-    PROGRESS_TTL_MS, PROGRESS_MAX_EVENTS, DERIVED_PHASES, questionProgressPayload,
+    PROGRESS_TTL_MS, PROGRESS_MAX_EVENTS, STAGE_VIEW, progressAccepted, questionProgressPayload,
 };
 
 export default router;

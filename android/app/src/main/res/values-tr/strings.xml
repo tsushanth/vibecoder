@@ -324,8 +324,9 @@
     <string name="build_phase_generate">Oluştur</string>
     <string name="build_phase_validate">Doğrula</string>
     <string name="build_phase_fix">Düzelt</string>
-    <string name="build_phase_polish">Cilala</string>
     <string name="build_phase_verify">Denetle</string>
+    <string name="build_stage_queued">Bekliyor</string>
+    <string name="build_stage_done">Bitti</string>
     <string name="build_chat_plan_title">İşte planım</string>
     <string name="build_chat_build_this">Bunu oluştur</string>
     <string name="build_chat_edit_prompt">İstemi düzenle</string>

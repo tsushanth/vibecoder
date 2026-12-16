@@ -277,8 +277,9 @@
     <string name="build_phase_generate">Generér</string>
     <string name="build_phase_validate">Validér</string>
     <string name="build_phase_fix">Ret</string>
-    <string name="build_phase_polish">Finpuds</string>
     <string name="build_phase_verify">Verificér</string>
+    <string name="build_stage_queued">Venter</string>
+    <string name="build_stage_done">Færdig</string>
     <string name="build_chat_plan_title">Her er min plan</string>
     <string name="build_chat_build_this">Byg dette</string>
     <string name="build_chat_edit_prompt">Rediger prompt</string>

@@ -4,6 +4,7 @@ import com.kreativekoala.vibecoder.data.local.SentChange
 import com.kreativekoala.vibecoder.data.local.UnsentTweak
 import com.kreativekoala.vibecoder.data.repository.ChangeNews
 import com.kreativekoala.vibecoder.util.ServerProgressText
+import com.kreativekoala.vibecoder.util.BuildStages
 import com.kreativekoala.vibecoder.util.appString
 import android.content.Context
 import android.util.Log
@@ -80,6 +81,9 @@ data class TweakTurn(
 data class CreateUiState(
     val isGenerating: Boolean = false,
     val buildPhase: String = "",
+    /** The build's real stage ([BuildStages]); "working" until the server names one. */
+    val buildStage: String = BuildStages.WORKING,
+    val buildRepaired: Boolean = false,
     val buildDetail: String = "",
     val progressPercent: Double = 0.0,
     val simulatedProgress: Double = 0.0,
@@ -726,6 +730,7 @@ class CreateViewModel @Inject constructor(
                 chatStage = ChatStage.Building,
                 buildStartedAtMs = System.currentTimeMillis(),
                 buildPhase = "Generate",
+                buildStage = BuildStages.WORKING, buildRepaired = false,
                 buildDetail = appContext.appString(R.string.progress_starting_build),
                 progressPercent = 0.0
             )
@@ -752,7 +757,7 @@ class CreateViewModel @Inject constructor(
                     when (event) {
                         is SseEvent.Queued -> {
                             queuedProjectId = event.projectId
-                            _uiState.update { it.copy(buildProjectId = event.projectId) }
+                            _uiState.update { it.copy(buildProjectId = event.projectId, buildStage = if (it.buildStage == BuildStages.WORKING) "queued" else it.buildStage) }
                             saveChatSnapshot(ChatStage.Building, event.projectId) // so a restart can follow this very build
                             Log.d("Create", "Build queued: projectId=${event.projectId}")
                             startProgressPolling(event.projectId)
@@ -802,8 +807,11 @@ class CreateViewModel @Inject constructor(
             val msg = ServerProgressText.localize(appContext, event.phase, event.message.ifEmpty { event.detail })
             val events = if (msg.isNotEmpty() && it.buildEvents.lastOrNull()?.message != msg)
                 it.buildEvents + ProgressEvent(phase = event.phase, message = msg) else it.buildEvents
+            val stage = event.stage?.let { s -> BuildStages.read(s) }
             it.copy(
                 buildPhase = event.phase.ifEmpty { it.buildPhase },
+                buildStage = stage ?: it.buildStage,
+                buildRepaired = it.buildRepaired || stage == "repairing",
                 buildDetail = ServerProgressText.localize(appContext, event.phase, event.detail.ifEmpty { event.message }),
                 progressPercent = maxOf(it.progressPercent, event.resolvedProgress()),
                 buildEvents = events
@@ -837,6 +845,8 @@ class CreateViewModel @Inject constructor(
                         _uiState.update {
                             it.copy(
                                 buildPhase = p.phase.ifEmpty { it.buildPhase },
+                                buildStage = if (p.status.lowercase() == "building") BuildStages.read(p.stage) else it.buildStage,
+                                buildRepaired = it.buildRepaired || p.repaired,
                                 buildDetail = ServerProgressText.localize(appContext, p.phase, p.detail).ifEmpty { it.buildDetail },
                                 progressPercent = maxOf(it.progressPercent, p.percent),
                                 buildEvents = p.events?.takeIf { e -> e.isNotEmpty() }?.let { e -> ServerProgressText.localizeEvents(appContext, e) } ?: it.buildEvents
@@ -1002,7 +1012,7 @@ class CreateViewModel @Inject constructor(
                 it.copy(
                     chatStage = ChatStage.Building, buildQuestion = null, isAnswering = false,
                     buildStartedAtMs = System.currentTimeMillis(), buildFinishedAtMs = null, buildEvents = emptyList(),
-                    buildPhase = "Generate", buildDetail = appContext.appString(R.string.progress_starting_build), progressPercent = 0.0
+                    buildPhase = "Generate", buildStage = BuildStages.WORKING, buildRepaired = false, buildDetail = appContext.appString(R.string.progress_starting_build), progressPercent = 0.0
                 )
             }
             saveChatSnapshot(ChatStage.Building, projectId)

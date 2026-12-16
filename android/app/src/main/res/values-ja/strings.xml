@@ -324,8 +324,9 @@
     <string name="build_phase_generate">生成</string>
     <string name="build_phase_validate">検証</string>
     <string name="build_phase_fix">修正</string>
-    <string name="build_phase_polish">仕上げ</string>
     <string name="build_phase_verify">確認</string>
+    <string name="build_stage_queued">待機中</string>
+    <string name="build_stage_done">完了</string>
     <string name="build_chat_plan_title">プランはこちらです</string>
     <string name="build_chat_build_this">これを作成</string>
     <string name="build_chat_edit_prompt">プロンプトを編集</string>

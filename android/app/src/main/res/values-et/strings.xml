@@ -277,8 +277,9 @@
     <string name="build_phase_generate">Genereeri</string>
     <string name="build_phase_validate">Valideeri</string>
     <string name="build_phase_fix">Paranda</string>
-    <string name="build_phase_polish">Lihvi</string>
     <string name="build_phase_verify">Kontrolli</string>
+    <string name="build_stage_queued">Ootel</string>
+    <string name="build_stage_done">Valmis</string>
     <string name="build_chat_plan_title">Siin on minu plaan</string>
     <string name="build_chat_build_this">Ehita see</string>
     <string name="build_chat_edit_prompt">Muuda sisendit</string>

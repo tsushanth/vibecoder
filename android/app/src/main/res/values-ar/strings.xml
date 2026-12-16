@@ -326,8 +326,9 @@
     <string name="build_phase_generate">توليد</string>
     <string name="build_phase_validate">تحقق</string>
     <string name="build_phase_fix">إصلاح</string>
-    <string name="build_phase_polish">تحسين</string>
     <string name="build_phase_verify">مراجعة</string>
+    <string name="build_stage_queued">في الانتظار</string>
+    <string name="build_stage_done">تم</string>
     <string name="build_chat_plan_title">هذه هي خطتي</string>
     <string name="build_chat_build_this">ابنِ هذا</string>
     <string name="build_chat_edit_prompt">تعديل الوصف</string>

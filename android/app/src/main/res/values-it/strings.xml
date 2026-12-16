@@ -326,8 +326,9 @@
     <string name="build_phase_generate">Genera</string>
     <string name="build_phase_validate">Convalida</string>
     <string name="build_phase_fix">Correggi</string>
-    <string name="build_phase_polish">Rifinisci</string>
     <string name="build_phase_verify">Verifica</string>
+    <string name="build_stage_queued">In attesa</string>
+    <string name="build_stage_done">Fatto</string>
     <string name="build_chat_plan_title">Ecco il mio piano</string>
     <string name="build_chat_build_this">Crea questa app</string>
     <string name="build_chat_edit_prompt">Modifica prompt</string>

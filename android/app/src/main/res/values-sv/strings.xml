@@ -277,8 +277,9 @@
     <string name="build_phase_generate">Generera</string>
     <string name="build_phase_validate">Validera</string>
     <string name="build_phase_fix">Åtgärda</string>
-    <string name="build_phase_polish">Finslipa</string>
     <string name="build_phase_verify">Verifiera</string>
+    <string name="build_stage_queued">Väntar</string>
+    <string name="build_stage_done">Klart</string>
     <string name="build_chat_plan_title">Här är min plan</string>
     <string name="build_chat_build_this">Bygg detta</string>
     <string name="build_chat_edit_prompt">Redigera prompten</string>

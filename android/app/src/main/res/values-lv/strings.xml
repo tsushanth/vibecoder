@@ -277,8 +277,9 @@
     <string name="build_phase_generate">Ģenerēt</string>
     <string name="build_phase_validate">Validēt</string>
     <string name="build_phase_fix">Labot</string>
-    <string name="build_phase_polish">Pilnveidot</string>
     <string name="build_phase_verify">Pārbaudīt</string>
+    <string name="build_stage_queued">Gaida</string>
+    <string name="build_stage_done">Gatavs</string>
     <string name="build_chat_plan_title">Lūk, mans plāns</string>
     <string name="build_chat_build_this">Izveidot šo</string>
     <string name="build_chat_edit_prompt">Rediģēt aprakstu</string>

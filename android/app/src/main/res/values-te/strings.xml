@@ -277,8 +277,9 @@
     <string name="build_phase_generate">జనరేట్</string>
     <string name="build_phase_validate">ధృవీకరణ</string>
     <string name="build_phase_fix">సరిదిద్దడం</string>
-    <string name="build_phase_polish">మెరుగులు</string>
     <string name="build_phase_verify">తనిఖీ</string>
+    <string name="build_stage_queued">వేచి ఉంది</string>
+    <string name="build_stage_done">పూర్తయింది</string>
     <string name="build_chat_plan_title">ఇదిగో నా ప్లాన్</string>
     <string name="build_chat_build_this">దీన్ని నిర్మించండి</string>
     <string name="build_chat_edit_prompt">ప్రాంప్ట్ సవరించండి</string>

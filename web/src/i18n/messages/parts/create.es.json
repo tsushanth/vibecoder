@@ -90,12 +90,14 @@
       "complete": "Creación terminada",
       "failed": "Creación detenida",
       "working": "Trabajando en ello",
-      "phase": {
-        "generate": "Generar",
-        "validate": "Validar",
-        "fix": "Corregir",
-        "polish": "Pulir",
-        "verify": "Verificar"
+      "stage": {
+        "queued": "Esperando para empezar",
+        "generating": "Escribiendo tu app",
+        "checking": "Comprobando que funciona",
+        "repairing": "Corrigiendo lo que encontró la comprobación",
+        "done": "Listo",
+        "recheck": "Comprobando la corrección",
+        "changing": "Aplicando tu cambio"
       },
       "cancel": "Cancelar creación",
       "endedEarly": "La creación se detuvo antes de terminar. Edita la descripción e inténtalo de nuevo.",

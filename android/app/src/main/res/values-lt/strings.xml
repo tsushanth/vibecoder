@@ -277,8 +277,9 @@
     <string name="build_phase_generate">Kūrimas</string>
     <string name="build_phase_validate">Tikrinimas</string>
     <string name="build_phase_fix">Taisymas</string>
-    <string name="build_phase_polish">Tobulinimas</string>
     <string name="build_phase_verify">Patvirtinimas</string>
+    <string name="build_stage_queued">Laukiama</string>
+    <string name="build_stage_done">Atlikta</string>
     <string name="build_chat_plan_title">Štai mano planas</string>
     <string name="build_chat_build_this">Sukurti tai</string>
     <string name="build_chat_edit_prompt">Redaguoti užklausą</string>

@@ -31,15 +31,14 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft }: ChatPanelPro
     if (draft && !input) setInput(draft);
   }
   const { chatMessages, isReverting } = useProjectStore();
-  const { isGenerating, phase, progressPercent, message } = useGenerationStore();
+  const { isGenerating, stage } = useGenerationStore();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const PHASE_LABELS: Record<string, string> = {
-    generating: t('generation.phases.generating'),
-    validating: t('generation.phases.validating'),
-    fixing: t('generation.phases.fixing'),
-    polishing: t('generation.phases.polishing'),
-    verifying: t('generation.phases.verifying'),
+  // The change's real stage, as the build server reports it (lib/buildStage.ts); with none, only that it is working.
+  const STAGE_LABELS: Partial<Record<string, string>> = {
+    generating: t('create.build.stage.changing'),
+    checking: t('create.build.stage.checking'),
+    repairing: t('create.build.stage.repairing'),
   };
 
   useEffect(() => {
@@ -95,18 +94,8 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft }: ChatPanelPro
         <div className="shrink-0 border-b border-border px-3 py-2.5" aria-live="polite">
           <div className="flex items-center gap-2 text-sm">
             <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
-            <span className="font-medium text-foreground">{PHASE_LABELS[phase] || t('generation.working')}</span>
-            {progressPercent > 0 && <span className="tabular-nums text-muted">{Math.round(progressPercent)}%</span>}
+            <span className="font-medium text-foreground">{STAGE_LABELS[stage] || t('generation.working')}</span>
           </div>
-          {message && <p className="ml-5.5 mt-1 truncate text-sm text-muted">{message}</p>}
-          {progressPercent > 0 && (
-            <div className="mt-2 h-1 overflow-hidden rounded-full bg-surface">
-              <div
-                className="h-full bg-accent transition-[width] duration-300 ease-out"
-                style={{ width: `${Math.min(100, Math.round(progressPercent))}%` }}
-              />
-            </div>
-          )}
         </div>
       )}
 

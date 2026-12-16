@@ -277,8 +277,9 @@
     <string name="build_phase_generate">تیار کریں</string>
     <string name="build_phase_validate">توثیق</string>
     <string name="build_phase_fix">درستی</string>
-    <string name="build_phase_polish">نکھار</string>
     <string name="build_phase_verify">تصدیق</string>
+    <string name="build_stage_queued">منتظر</string>
+    <string name="build_stage_done">مکمل</string>
     <string name="build_chat_plan_title">یہ میرا منصوبہ ہے</string>
     <string name="build_chat_build_this">یہ بنائیں</string>
     <string name="build_chat_edit_prompt">پرامپٹ میں ترمیم کریں</string>

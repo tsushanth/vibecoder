@@ -324,8 +324,9 @@
     <string name="build_phase_generate">Gumawa</string>
     <string name="build_phase_validate">Suriin</string>
     <string name="build_phase_fix">Ayusin</string>
-    <string name="build_phase_polish">Pagandahin</string>
     <string name="build_phase_verify">I-verify</string>
+    <string name="build_stage_queued">Naghihintay</string>
+    <string name="build_stage_done">Tapos na</string>
     <string name="build_chat_plan_title">Narito ang plano ko</string>
     <string name="build_chat_build_this">Buuin ito</string>
     <string name="build_chat_edit_prompt">I-edit ang prompt</string>

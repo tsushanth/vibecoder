@@ -277,8 +277,9 @@
     <string name="build_phase_generate">ರಚಿಸಿ</string>
     <string name="build_phase_validate">ಪರಿಶೀಲಿಸಿ</string>
     <string name="build_phase_fix">ಸರಿಪಡಿಸಿ</string>
-    <string name="build_phase_polish">ಹೊಳಪು ನೀಡಿ</string>
     <string name="build_phase_verify">ಖಚಿತಪಡಿಸಿ</string>
+    <string name="build_stage_queued">ಕಾಯಲಾಗುತ್ತಿದೆ</string>
+    <string name="build_stage_done">ಮುಗಿದಿದೆ</string>
     <string name="build_chat_plan_title">ಇದು ನನ್ನ ಯೋಜನೆ</string>
     <string name="build_chat_build_this">ಇದನ್ನು ನಿರ್ಮಿಸಿ</string>
     <string name="build_chat_edit_prompt">ಪ್ರಾಂಪ್ಟ್ ಸಂಪಾದಿಸಿ</string>

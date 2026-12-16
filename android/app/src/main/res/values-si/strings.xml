@@ -277,8 +277,9 @@
     <string name="build_phase_generate">උත්පාදනය</string>
     <string name="build_phase_validate">වලංගු කිරීම</string>
     <string name="build_phase_fix">නිවැරදි කිරීම</string>
-    <string name="build_phase_polish">ලස්සන කිරීම</string>
     <string name="build_phase_verify">සත්‍යාපනය</string>
+    <string name="build_stage_queued">රැඳී සිටිමින්</string>
+    <string name="build_stage_done">අවසන්</string>
     <string name="build_chat_plan_title">මෙන්න මගේ සැලැස්ම</string>
     <string name="build_chat_build_this">මෙය ගොඩනඟන්න</string>
     <string name="build_chat_edit_prompt">විමසුම සංස්කරණය</string>

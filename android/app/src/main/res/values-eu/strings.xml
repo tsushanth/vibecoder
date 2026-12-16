@@ -277,8 +277,9 @@
     <string name="build_phase_generate">Sortu</string>
     <string name="build_phase_validate">Balidatu</string>
     <string name="build_phase_fix">Konpondu</string>
-    <string name="build_phase_polish">Fintzea</string>
     <string name="build_phase_verify">Egiaztatu</string>
+    <string name="build_stage_queued">Zain</string>
+    <string name="build_stage_done">Eginda</string>
     <string name="build_chat_plan_title">Hau da nire plana</string>
     <string name="build_chat_build_this">Eraiki hau</string>
     <string name="build_chat_edit_prompt">Editatu prompta</string>
