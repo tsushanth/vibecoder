@@ -11,7 +11,7 @@ android {
         applicationId = "com.vibebuild.export"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
+        versionCode = 1 // replaced per build by applyVersionCode (lib/apk.js) with a build-time code that only goes up
         versionName = "1.0"
     }
 

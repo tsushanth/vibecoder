@@ -11,6 +11,7 @@
 import { analyzeNeeds } from './backendneeds.js';
 import { SCHEMA_FILE } from './dataschema.js';
 import { INBOX_ACCESS_RULE, NO_INBOX_PROBLEM } from './inbox.js';
+import { addDeviceNotice, removeDeviceNotice, noticeLanguage } from './devicenotice.js';
 
 const TEXT_FILE = /\.(html?|js|mjs)$/i;
 const isSdk = (p) => p.split('/').pop() === 'vibe.js';
@@ -267,7 +268,13 @@ export function createBackendPlan({ enabled, vibeOn, kind = 'generate', words, e
         finish(files) {
             const out = closeSchema(files, guard);
             state.closed = out.closed;
-            return { files: out.files, record: { scope: needs.scope, asked: needs.backend, used: usesPlatformBackend(out.files), ...(inboxed && { inbox: hasInboxTable(out.files) }), ...(out.closed && { closed: out.closed }) } };
+            const used = usesPlatformBackend(out.files);
+            // asked for accounts or shared data, delivered on this device only: the app and the creator are told, in the request's language.
+            // An app that now keeps its data on the platform loses an earlier notice; any other change keeps it.
+            const notice = needs.backend && !used ? addDeviceNotice(out.files, noticeLanguage(words)) : null;
+            const shipped = notice ? notice.files : used ? removeDeviceNotice(out.files).files : out.files;
+            const lang = notice && (notice.added || notice.present) ? noticeLanguage(words) : null;
+            return { files: shipped, record: { scope: needs.scope, asked: needs.backend, used, ...(inboxed && { inbox: hasInboxTable(out.files) }), ...(out.closed && { closed: out.closed }), ...(lang && { deviceOnly: true, notice: lang }) } };
         },
     };
 }
