@@ -164,7 +164,8 @@ test('a draft that ignores the request is sent back once, and a working draft is
     assert.match(llm.calls[1].at(-1), /keeps everything on this device/);
     assert.equal(r.ok, true);
     assert.equal(r.files['index.html'], APP);
-    assert.deepEqual(done.record, { scope: 'personal', asked: true, used: false });
+    assert.deepEqual(done.record, { scope: 'personal', asked: true, used: false, deviceOnly: true, notice: 'en' }); // delivered on the device: the app says so
+    assert.match(done.files['index.html'], /id="vibe-device-notice"/);
 });
 
 test('a repair that uses the platform is what ships', async () => {
@@ -210,7 +211,7 @@ test('the worker with the switches on teaches the code sign-in and the backend b
     assert.match(r.system, /Sign-in by emailed code/);
     assert.match(r.system, /NEEDS THE PLATFORM BACKEND/);
     assert.ok(!r.user.includes(BUILD_LINE) && r.user.includes(BUILD_LINE_BACKEND));
-    assert.match(r.log, /"data":\{"scope":"personal","asked":true,"used":false\}/);
+    assert.match(r.log, /"data":\{"scope":"personal","asked":true,"used":false,"deviceOnly":true,"notice":"en"\}/);
     assert.doesNotMatch(r.log.match(/\{"ts".*build_outcome.*\}/)[0], /Todo list/);
 });
 

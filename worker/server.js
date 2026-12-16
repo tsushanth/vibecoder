@@ -1,4 +1,4 @@
-import { validApkHost, applyApkHost, applyCapacitorHost } from './lib/apk.js';
+import { validApkHost, applyApkHost, applyCapacitorHost, applyVersionCode, exportVersionCode } from './lib/apk.js';
 import { checkApk } from './scripts/check-apk-permissions.mjs';
 import { detectDeviceUse, applyManifestPermissions } from './lib/apkPermissions.js';
 import { verifySigner } from './lib/apkSigner.js';
@@ -32,6 +32,7 @@ import { scrubSecrets } from './lib/scrub.js';
 import { loadVibeSdk, loadVibeVerifySdk, injectSdk, withVibeRules } from './lib/vibe.js';
 import { flagOn, withAuthCodeRules } from './lib/sdkflags.js';
 import { createBackendPlan } from './lib/backendplan.js';
+import { withDeviceNote } from './lib/devicenotice.js';
 import { inboxOn } from './lib/inbox.js';
 import { nextStepsOn, nextStepsFor } from './lib/nextsteps.js';
 import { HONEST_RULES_INBOX } from './lib/collab.js';
@@ -187,7 +188,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     const done = plan?.finish(r.files); // after any repair: what ships never has a table open wider than the floor allows
     if (done) r.files = done.files;
     writeFiles(projectDir, injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null, authCode: AUTH_CODE_ON }), { hooks: PACK_HOOKS, enabled: PACK_ON }));
-    return { success: true, ...(r.unchanged && { unchanged: true }), model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, checkLoop, picture, notes: r.notes, data: done?.record, edits: r.edits, toolLoop: r.toolLoop };
+    return { success: true, ...(r.unchanged && { unchanged: true }), model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, checkLoop, picture, notes: notes ? withDeviceNote(r.notes, done?.record) : r.notes, data: done?.record, edits: r.edits, toolLoop: r.toolLoop };
 }
 
 // One outcome line per build, logged exactly once on every exit path (including the silent error paths).
@@ -1131,7 +1132,8 @@ app.post('/build-apk', authMiddleware, async (req, res) => {
 
         const appGradle = path.join(tmpDir, 'app', 'build.gradle.kts');
         const appIdSuffix = 'a' + (projectId || 'app').replace(/[^a-zA-Z0-9]/g, '').substring(0, 20).toLowerCase();
-        fs.writeFileSync(appGradle, fs.readFileSync(appGradle, 'utf-8').replace('applicationId = "com.vibebuild.export"', `applicationId = "com.vibebuild.app.${appIdSuffix}"`));
+        // versionCode from the build time, so an export always installs over an older export of the same app, whichever shell either used
+        fs.writeFileSync(appGradle, applyVersionCode(fs.readFileSync(appGradle, 'utf-8').replace('applicationId = "com.vibebuild.export"', `applicationId = "com.vibebuild.app.${appIdSuffix}"`), exportVersionCode()));
 
         console.log(`[${buildId}] Building APK for "${cleanAppName}"...`);
         execSync('./gradlew assembleRelease', {
