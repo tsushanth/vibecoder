@@ -38,7 +38,9 @@ import com.kreativekoala.vibecoder.ui.preview.VersionHistorySheet
 import com.kreativekoala.vibecoder.ui.apps.domain.CustomDomainSection
 import com.kreativekoala.vibecoder.ui.apps.explore.ExploreListingSection
 import com.kreativekoala.vibecoder.ui.apps.data.DataSection
+import com.kreativekoala.vibecoder.ui.apps.visitors.VisitorsSection
 import com.kreativekoala.vibecoder.ui.apps.keys.AppKeysSection
+import com.kreativekoala.vibecoder.ui.apps.share.FirstVisitorKit
 import com.kreativekoala.vibecoder.ui.components.TweakOutcomeCard
 import com.kreativekoala.vibecoder.ui.theme.*
 import com.kreativekoala.vibecoder.util.CopyFeedback
@@ -420,6 +422,8 @@ fun ProjectDetailScreen(
                                         Text(stringResource(R.string.share), color = VibePurple, maxLines = 1)
                                     }
                                 }
+                                Spacer(modifier = Modifier.height(16.dp))
+                                FirstVisitorKit(url = liveUrl, visits = uiState.visits)
                             }
                         }
                         uiState.deploymentId?.let { depId ->
@@ -528,6 +532,12 @@ fun ProjectDetailScreen(
                     // Idea notices for this app only (the card stays out until the server has the setting)
                     Spacer(modifier = Modifier.height(12.dp))
                     com.kreativekoala.vibecoder.ui.suggestions.SuggestionProjectSwitch(projectId = project.id)
+
+                    // Visitor numbers of the published app (creator only); hides itself when the project is not this creator's
+                    if (!project.publishedUrl.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        VisitorsSection(projectId = project.id)
+                    }
 
                     // What people sent to the published app (creator only); hides itself while the server's data view is off
                     Spacer(modifier = Modifier.height(12.dp))

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Επισκέπτες</string>
+    <string name="app_visitors_hint">Μόνο αριθμοί, χωρίς προσωπικά δεδομένα.</string>
+    <string name="app_visitors_range">%1$d ημέρες</string>
+    <string name="app_visitors_visitors">Επισκέπτες</string>
+    <string name="app_visitors_pageviews">Προβολές σελίδων</string>
+    <string name="app_visitors_returning">Επιστρέφοντες</string>
+    <string name="app_visitors_signups">Εγγραφές</string>
+    <string name="app_visitors_events">Κορυφαία συμβάντα</string>
+    <string name="app_visitors_empty">Δεν υπάρχουν επισκέψεις ακόμα. Μοιραστείτε τον σύνδεσμο της εφαρμογής.</string>
+    <string name="app_visitors_error">Οι αριθμοί επισκεπτών δεν φορτώθηκαν.</string>
+</resources>

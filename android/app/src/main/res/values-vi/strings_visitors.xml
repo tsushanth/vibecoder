@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Khách truy cập</string>
+    <string name="app_visitors_hint">Chỉ số liệu, không có dữ liệu cá nhân.</string>
+    <string name="app_visitors_range">%1$d ngày</string>
+    <string name="app_visitors_visitors">Khách truy cập</string>
+    <string name="app_visitors_pageviews">Lượt xem trang</string>
+    <string name="app_visitors_returning">Quay lại</string>
+    <string name="app_visitors_signups">Đăng ký</string>
+    <string name="app_visitors_events">Sự kiện hàng đầu</string>
+    <string name="app_visitors_empty">Chưa có lượt truy cập. Hãy chia sẻ liên kết ứng dụng.</string>
+    <string name="app_visitors_error">Không tải được số khách truy cập.</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Посетители</string>
+    <string name="app_visitors_hint">Само бројки, без лични податоци.</string>
+    <string name="app_visitors_range">%1$d дена</string>
+    <string name="app_visitors_visitors">Посетители</string>
+    <string name="app_visitors_pageviews">Прегледи на страници</string>
+    <string name="app_visitors_returning">Повратни</string>
+    <string name="app_visitors_signups">Регистрации</string>
+    <string name="app_visitors_events">Главни настани</string>
+    <string name="app_visitors_empty">Сè уште нема посети. Споделете ја врската до апликацијата.</string>
+    <string name="app_visitors_error">Бројот на посетители не се вчита.</string>
+</resources>

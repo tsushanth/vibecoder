@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">الزوار</string>
+    <string name="app_visitors_hint">أعداد فقط، بلا بيانات شخصية.</string>
+    <string name="app_visitors_range">%1$d أيام</string>
+    <string name="app_visitors_visitors">الزوار</string>
+    <string name="app_visitors_pageviews">مشاهدات الصفحات</string>
+    <string name="app_visitors_returning">العائدون</string>
+    <string name="app_visitors_signups">التسجيلات</string>
+    <string name="app_visitors_events">أبرز الأحداث</string>
+    <string name="app_visitors_empty">لا زيارات بعد. شارك رابط تطبيقك.</string>
+    <string name="app_visitors_error">تعذّر تحميل أعداد الزوار.</string>
+</resources>

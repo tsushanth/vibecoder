@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-visitor kit on a published app (ProjectDetailScreen, publish sheet). -->
+<resources>
+    <string name="share_kit_title">获得第一批访客</string>
+    <string name="share_kit_hint">把链接发给朋友，或让别人扫码在手机上打开应用。</string>
+    <string name="share_kit_qr_desc">%s 的二维码</string>
+    <string name="share_kit_qr_hint">用手机相机扫描即可打开应用。</string>
+    <string name="share_kit_message">来看看我的应用</string>
+    <string name="share_kit_no_visits">还没有访问。分享链接，迎来第一位访客。</string>
+</resources>

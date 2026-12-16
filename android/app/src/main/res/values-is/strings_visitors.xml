@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Gestir</string>
+    <string name="app_visitors_hint">Aðeins tölur, engin persónuleg gögn.</string>
+    <string name="app_visitors_range">%1$d dagar</string>
+    <string name="app_visitors_visitors">Gestir</string>
+    <string name="app_visitors_pageviews">Síðuflettingar</string>
+    <string name="app_visitors_returning">Endurkomnir</string>
+    <string name="app_visitors_signups">Skráningar</string>
+    <string name="app_visitors_events">Helstu atburðir</string>
+    <string name="app_visitors_empty">Engar heimsóknir enn. Deildu tengli appsins.</string>
+    <string name="app_visitors_error">Ekki tókst að hlaða gestatölum.</string>
+</resources>

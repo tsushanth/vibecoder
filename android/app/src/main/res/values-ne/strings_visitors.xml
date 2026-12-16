@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">आगन्तुक</string>
+    <string name="app_visitors_hint">केवल संख्या, कुनै व्यक्तिगत डेटा छैन।</string>
+    <string name="app_visitors_range">%1$d दिन</string>
+    <string name="app_visitors_visitors">आगन्तुक</string>
+    <string name="app_visitors_pageviews">पेज भ्यू</string>
+    <string name="app_visitors_returning">फर्केर आएका</string>
+    <string name="app_visitors_signups">साइन-अप</string>
+    <string name="app_visitors_events">मुख्य घटनाहरू</string>
+    <string name="app_visitors_empty">अहिलेसम्म कुनै भ्रमण छैन। आफ्नो एपको लिङ्क सेयर गर्नुहोस्।</string>
+    <string name="app_visitors_error">आगन्तुक संख्या लोड भएन।</string>
+</resources>

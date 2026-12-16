@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Bisitariak</string>
+    <string name="app_visitors_hint">Zenbakiak bakarrik, datu pertsonalik gabe.</string>
+    <string name="app_visitors_range">%1$d egun</string>
+    <string name="app_visitors_visitors">Bisitariak</string>
+    <string name="app_visitors_pageviews">Orrialde-ikustaldiak</string>
+    <string name="app_visitors_returning">Itzultzen direnak</string>
+    <string name="app_visitors_signups">Izen-emateak</string>
+    <string name="app_visitors_events">Gertaera nagusiak</string>
+    <string name="app_visitors_empty">Oraindik ez dago bisitarik. Partekatu zure aplikazioaren esteka.</string>
+    <string name="app_visitors_error">Ezin izan dira bisitariak kargatu.</string>
+</resources>

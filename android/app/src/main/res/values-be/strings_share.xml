@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-visitor kit on a published app (ProjectDetailScreen, publish sheet). -->
+<resources>
+    <string name="share_kit_title">Атрымайце першых наведвальнікаў</string>
+    <string name="share_kit_hint">Адпраўце спасылку сябрам або дайце людзям адсканаваць код, каб адкрыць праграму на тэлефоне.</string>
+    <string name="share_kit_qr_desc">QR-код для %s</string>
+    <string name="share_kit_qr_hint">Адсканіруйце камерай тэлефона, каб адкрыць праграму.</string>
+    <string name="share_kit_message">Паглядзі маю праграму</string>
+    <string name="share_kit_no_visits">Наведванняў пакуль няма. Падзяліцеся спасылкай, каб атрымаць першае.</string>
+</resources>

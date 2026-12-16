@@ -1,0 +1,13 @@
+{
+  "share": {
+    "title": "첫 방문자를 모아 보세요",
+    "hint": "친구에게 링크를 보내거나, 코드를 스캔해 휴대폰에서 앱을 열게 하세요.",
+    "link": "앱 링크",
+    "qrAlt": "{url}의 QR 코드",
+    "qrHint": "휴대폰 카메라로 스캔하면 앱이 열려요.",
+    "whatsapp": "WhatsApp",
+    "telegram": "Telegram",
+    "message": "내 앱 구경해 봐",
+    "noVisits": "아직 방문이 없어요. 링크를 공유해 첫 방문자를 만나 보세요."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "visitors": {
+    "title": "Visiteurs",
+    "hint": "Les personnes qui ont ouvert votre app publiée. Des chiffres seulement : ni nom, ni e-mail, ni adresse.",
+    "range": "{days} jours",
+    "loading": "Chargement des visiteurs…",
+    "error": "Les visiteurs n'ont pas pu être chargés. Réessayez.",
+    "retry": "Réessayer",
+    "metric": {
+      "visitors": "Visiteurs",
+      "pageviews": "Pages vues",
+      "returning": "Fidèles",
+      "signups": "Inscriptions"
+    },
+    "empty": "Aucune visite pour l'instant. Partagez le lien de votre app pour attirer ses premiers visiteurs.",
+    "stripLabel": "Visiteurs par jour, {days} derniers jours",
+    "events": "Événements principaux",
+    "noEvents": "Aucun événement pour l'instant. Votre app peut compter un appui avec vibe.track(\"nom\").",
+    "since": "Compté depuis le {date}"
+  }
+}

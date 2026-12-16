@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Зочид</string>
+    <string name="app_visitors_hint">Зөвхөн тоо, хувийн мэдээлэлгүй.</string>
+    <string name="app_visitors_range">%1$d өдөр</string>
+    <string name="app_visitors_visitors">Зочид</string>
+    <string name="app_visitors_pageviews">Хуудас үзэлт</string>
+    <string name="app_visitors_returning">Буцаж ирсэн</string>
+    <string name="app_visitors_signups">Бүртгэл</string>
+    <string name="app_visitors_events">Гол үйл явдлууд</string>
+    <string name="app_visitors_empty">Одоогоор зочлолт алга. Аппынхаа холбоосыг хуваалцаарай.</string>
+    <string name="app_visitors_error">Зочдын тоо ачаалагдсангүй.</string>
+</resources>

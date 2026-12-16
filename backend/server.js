@@ -28,6 +28,7 @@ import { createSchemaPlanRouter } from './routes/schemaPlan.routes.js';
 import { createBillingPortalRouter } from './routes/billingPortal.routes.js';
 import { createThumbnailRouter } from './routes/thumbnail.routes.js';
 import visitsRoutes from './routes/visits.routes.js';
+import { createAppAnalyticsRouter } from './routes/appAnalytics.routes.js';
 import { createActivityRecorder } from './lib/activity.js';
 import Stripe from 'stripe';
 import { createProxyAdmin } from './services/proxyAdmin.js';
@@ -44,6 +45,7 @@ import { startInvariantSweep } from './lib/buildInvariants.js';
 import { buildFailureRate } from './lib/buildFailureRateInstance.js';
 import { startFailureRateSweep } from './lib/buildFailureRate.js';
 import { createTweakReminder, startTweakReminderSweep } from './lib/tweakReminder.js';
+import { startNextStepNotifySweep } from './lib/nextStepNotifySweep.js';
 import { askEnabled, createAskSweep } from './lib/askFlow.js';
 import { appEvents } from './lib/appEventsInstance.js';
 import { sendPushToUser } from './services/pushService.js';
@@ -71,6 +73,8 @@ app.use('/api/projects/:id/usage', cors({ origin: WEB_ORIGINS }), createUsageRou
 // What a published app collected, for its maker (off until DATA_VIEW=on): token-authenticated, creator only, its own CORS.
 app.use('/api/projects/:id/data', cors({ origin: WEB_ORIGINS, exposedHeaders: ['Content-Disposition', 'X-Export-Rows', 'X-Export-Truncated'] }), createDataRouter({ proxyAdmin }));
 app.use('/api/projects/:id/schema', cors({ origin: WEB_ORIGINS }), createSchemaPlanRouter({ proxyAdmin }));
+// Visitor analytics of a published app (page views, unique and returning visitors, sign-ups, top events), creator only.
+app.use('/api/projects/:id/analytics', cors({ origin: WEB_ORIGINS }), createAppAnalyticsRouter());
 // App thumbnails over https (the stored URL is the plain-http screenshot service). Public images: no auth, no CORS needed for <img>.
 app.use('/api/projects/:id/thumbnail', createThumbnailRouter());
 // Stripe customer portal (cancel, card, invoices) for the caller's own web subscription. Token-authenticated, its own CORS, no body.
@@ -212,6 +216,10 @@ if (process.env.NODE_ENV !== 'test' && Number(process.env.TWEAK_REMINDER_SWEEP_M
 
 // Stored APK exports are removed an hour after they are made, on the API's own clock too (every export also sweeps). Only while link delivery is on.
 if (process.env.NODE_ENV !== 'test' && linkDeliveryEnabled()) startExportSweep(() => app.locals.storage || (supabaseAdmin || supabase).storage);
+
+// Next-step notifications (scripts/next-step-notify.mjs --auto), hourly. Not started unless NEXT_STEPS_NOTIFY_ENABLED is set; real sends only
+// when every gate in the script is open (a start time in NEXT_STEPS_NOTIFY_ENABLED holds them until then). See lib/nextStepNotifySweep.js.
+if (process.env.NODE_ENV !== 'test') startNextStepNotifySweep();
 
 // Questions asked before a build and left unanswered for a day are counted once (lib/askFlow.js). Only while the feature is on.
 if (process.env.NODE_ENV !== 'test' && askEnabled()) { const t = setInterval(createAskSweep({ client: supabase, emit: appEvents.emit }), 30 * 60_000); t.unref?.(); }

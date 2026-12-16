@@ -1,0 +1,21 @@
+{
+  "visitors": {
+    "title": "访客",
+    "hint": "打开你已发布应用的人数。只有数字：没有姓名、邮箱或地址。",
+    "range": "{days} 天",
+    "loading": "正在加载访客数据…",
+    "error": "访客数据加载失败，请重试。",
+    "retry": "重试",
+    "metric": {
+      "visitors": "访客",
+      "pageviews": "页面浏览",
+      "returning": "回访",
+      "signups": "注册"
+    },
+    "empty": "还没有访问记录。分享应用链接，迎来第一批访客。",
+    "stripLabel": "每日访客，最近 {days} 天",
+    "events": "热门事件",
+    "noEvents": "还没有事件。你的应用可以用 vibe.track(\"name\") 记录一次点击。",
+    "since": "自 {date} 起统计"
+  }
+}

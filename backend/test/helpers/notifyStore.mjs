@@ -12,7 +12,7 @@ export const GAME_ZIP = zip([file('index.html', '<html><head><meta name="viewpor
 /** An app that already has every idea in the generic list, so nothing is left to suggest. */
 export const FULL_ZIP = zip([file('index.html', '<html><head><meta name="viewport" content="width=device-width"></head><body>dark-mode data-theme navigator.share window.print @media print type="color" accent-color localstorage @keyframes undo settings</body></html>'), file('a.css', '@media (max-width: 600px) { .a { flex-wrap: wrap } } @keyframes x { from { opacity: 0 } } .b { transition: all 1s }')]);
 
-export function makeStore({ projects = [], users = {}, apns = {}, regs = {}, active = [], log = [], bundles = {} } = {}) {
+export function makeStore({ projects = [], users = {}, apns = {}, regs = {}, active = [], log = [], bundles = {}, visits = [], titles = {} } = {}) {
     const s = {
         readOnly: false, calls: [], inserts: [], updates: [], cleared: [],
         projectsRows: projects, usersMap: users, logRows: log, nextId: 1, bundleReads: 0,
@@ -22,7 +22,10 @@ export function makeStore({ projects = [], users = {}, apns = {}, regs = {}, act
         async pushReg(ids) { return new Map(ids.filter((i) => regs[i]).map((i) => [i, regs[i]])); },
         async activeSince(ids) { return new Set(ids.filter((i) => active.includes(i))); },
         async log(ids, sinceIso) { return s.logRows.filter((r) => ids.includes(r.user_id) && r.created_at >= sinceIso); },
-        async countSince(isoStr) { return s.logRows.filter((r) => (r.status === 'sent' || r.status === 'pending') && r.created_at >= isoStr).length; },
+        async countSince(isoStr, kind) { return s.logRows.filter((r) => (r.status === 'sent' || r.status === 'pending') && r.created_at >= isoStr && (!kind || (r.kind || 'next_step') === kind)).length; },
+        async visitRows({ sinceDay }) { return visits.filter((v) => v.day >= sinceDay); },
+        async visitProjects(ids) { return new Map(s.projectsRows.filter((p) => ids.includes(p.id)).map((p) => [p.id, { id: p.id, creator_id: p.creator_id, title: titles[p.id] ?? `App ${p.id.slice(-2)}`, suggestions_enabled: p.suggestions_enabled }])); },
+        async projectsCreated(ids) { const m = new Map(); for (const p of s.projectsRows) if (ids.includes(p.creator_id)) { if (!m.has(p.creator_id)) m.set(p.creator_id, []); m.get(p.creator_id).push(p.created_at); } return m; },
         async bundle(id) { s.bundleReads++; return bundles[id] === undefined ? { bundle: GAME_ZIP, initial_prompt: 'a snake game' } : bundles[id]; },
         async insertLog(row) {
             if (s.readOnly) throw new Error('store is read-only');

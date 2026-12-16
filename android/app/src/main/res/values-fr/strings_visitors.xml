@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Visiteurs</string>
+    <string name="app_visitors_hint">Des chiffres seulement, aucune donnée personnelle.</string>
+    <string name="app_visitors_range">%1$d jours</string>
+    <string name="app_visitors_visitors">Visiteurs</string>
+    <string name="app_visitors_pageviews">Pages vues</string>
+    <string name="app_visitors_returning">Fidèles</string>
+    <string name="app_visitors_signups">Inscriptions</string>
+    <string name="app_visitors_events">Événements principaux</string>
+    <string name="app_visitors_empty">Aucune visite pour l\'instant. Partagez le lien de votre app.</string>
+    <string name="app_visitors_error">Les visiteurs n\'ont pas pu être chargés.</string>
+</resources>
