@@ -70,7 +70,31 @@ export function deviceProblems(files) {
 
 /** Problems the fix pass can act on. Empty for apps that do not use vibe and carry no manifest. */
 /** opts.verify: vibe.verify is switched on (VIBE_VERIFY_ENABLED); off by default, so an app that calls it is told to remove it. */
-export function vibeProblems(files, { enabled, verify = false }) {
+// window.vibeTrack exists only on published pages (deploy-server beacon), so every call must be guarded, and the app must never define it.
+const TRACK_CALL = /\bvibeTrack\s*\(/g;
+const TRACK_GUARD = /window\.vibeTrack\s*(\)|&&|\?)/;
+export function trackProblems(files) {
+    let unguarded = 0, defined = false;
+    for (const [p, text] of Object.entries(files)) {
+        if (typeof text !== 'string' || !/\.(m?js|html?)$/i.test(p) || !text.includes('vibeTrack')) continue;
+        if (/\bfunction\s+vibeTrack\b|\bvibeTrack\s*=(?!=)/.test(text)) defined = true;
+        for (const m of text.matchAll(TRACK_CALL)) {
+            const before = text.slice(Math.max(0, m.index - 200), m.index);
+            if (/\bfunction\s+$/.test(before)) continue;
+            if (!TRACK_GUARD.test(before)) unguarded++;
+        }
+    }
+    const out = [];
+    if (defined) out.push('do not define vibeTrack yourself: the platform provides window.vibeTrack on the published page; only call it, guarded');
+    if (unguarded) out.push(`vibeTrack is called without a guard (${unguarded} place(s)): it does not exist in previews or the Android app, so write if (window.vibeTrack) vibeTrack("name") every time`);
+    return out;
+}
+
+export function vibeProblems(files, opts) {
+    return [...vibeCoreProblems(files, opts), ...trackProblems(files)];
+}
+
+function vibeCoreProblems(files, { enabled, verify = false }) {
     const manifestPaths = Object.keys(files).filter((p) => path.basename(p) === MANIFEST_FILE);
     const schemaPaths = Object.keys(files).filter((p) => path.basename(p) === SCHEMA_FILE);
     const jobsPaths = Object.keys(files).filter((p) => path.basename(p) === JOBS_FILE);
@@ -259,4 +283,19 @@ WHEN TO USE: vibe.verify.email only when the app collects an email address from 
 - A vibe.verify app that never writes the "unknown" branch, vibe.verify.find without vibe.auth, a find with any key besides business, country and website, any vibe.verify member other than email, find and report, and an app that never handles errors are errors that will be sent back to you.
 `;
 
-export const withVibeRules = (rules, enabled, { verify = false, inbox = false } = {}) => (enabled ? `${rules}\n${VIBE_RULES}${inbox ? VIBE_INBOX_RULE : ''}${verify ? VIBE_VERIFY_RULES : ''}` : rules);
+// Usage events (PR #403): published pages get window.vibeTrack from the deploy server's visit beacon, with or without vibe.js, so this
+// section does not depend on the proxy switch. It is not a network call the app makes: the platform's own beacon sends the name.
+// On by default; VIBE_TRACK_RULES=off on the worker removes it. Kept separate from VIBE_RULES so the main rules (and their tests) do not move.
+export const VIBE_TRACK_RULES = `
+## Usage events (window.vibeTrack)
+The published app has a tiny platform function, window.vibeTrack(name), that counts how often something happens so the creator can see which parts of the app are used. It sends only the name: no values, no text the person typed, no email, no ids. It does not exist in previews or the exported Android app, so ALWAYS call it guarded, exactly like this: if (window.vibeTrack) vibeTrack("save_note"). Never define vibeTrack yourself, never wait for it and never let it change what the app does.
+- Call it on the 2 to 6 actions that show the app is really used, at the moment the action SUCCEEDED (after the save resolved, after the result is shown), never on page load, on every keystroke, in a loop or on a timer.
+- Names: lowercase English words joined by _, at most 40 characters, fixed text in the code (never built from user input), describing the action: for example "start_game", "finish_quiz", "add_item", "save_note", "send_message", "generate_result", "share", "start_checkout".
+- If the app uses vibe.auth: call vibeTrack("sign_in") once after vibe.auth.user() first returns a user following a sign-in, and vibeTrack("sign_up") when the person's first own row is saved (or, without tables, together with "sign_in").
+- If the app uses vibe.pay: call vibeTrack("start_checkout") right before vibe.pay.checkout, and vibeTrack("purchase_done") when the page opens with ?vibe_pay=success.
+- When changing an existing app, keep the vibeTrack calls that are already there unless the action they count was removed.
+`;
+export const TRACK_RULES_ON = process.env.VIBE_TRACK_RULES !== 'off';
+
+export const withVibeRules = (rules, enabled, { verify = false, inbox = false, track = TRACK_RULES_ON } = {}) =>
+    `${enabled ? `${rules}\n${VIBE_RULES}${inbox ? VIBE_INBOX_RULE : ''}${verify ? VIBE_VERIFY_RULES : ''}` : rules}${track ? VIBE_TRACK_RULES : ''}`;
