@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Келушілер</string>
+    <string name="app_visitors_hint">Тек сандар, жеке деректер жоқ.</string>
+    <string name="app_visitors_range">%1$d күн</string>
+    <string name="app_visitors_visitors">Келушілер</string>
+    <string name="app_visitors_pageviews">Бет қаралымдары</string>
+    <string name="app_visitors_returning">Қайта келгендер</string>
+    <string name="app_visitors_signups">Тіркелулер</string>
+    <string name="app_visitors_events">Басты оқиғалар</string>
+    <string name="app_visitors_empty">Әзірге кіру жоқ. Қолданба сілтемесімен бөлісіңіз.</string>
+    <string name="app_visitors_error">Келушілер саны жүктелмеді.</string>
+</resources>

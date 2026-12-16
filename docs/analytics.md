@@ -141,6 +141,23 @@ from vibebuild_app_visits v join projects p on p.id = v.project_id
 group by 1 order by 1 desc limit 30;
 ```
 
+## Visitor analytics inside published apps
+
+Migration `20261216000000_app_visitor_analytics.sql`. Same beacon and same exclusions as the visit count above, plus a visitor id:
+a random 32-hex value the page keeps in localStorage (`__vb_vid`) on the app's own address. The database keeps only
+`sha256(project_id:id)` (first 32 hex), so one browser has unrelated hashes in different apps; hashes are deleted 90 days after the
+last visit (opportunistically, inside `vibebuild_record_app_view`).
+- `vibebuild_app_traffic_daily` (`project_id`, `day`, `pageviews`, `visitors`, `returning_visitors`): every counted page load is a
+  page view (cap 300 per address per app per day); `visitors` is distinct hashes that day; `returning_visitors` those first seen on
+  an earlier day. Pages cached before the id existed send no id: page views only.
+- `vibebuild_app_visitors` (`project_id`, `visitor_hash`, `first_day`, `last_day`).
+- `vibebuild_app_event_daily` (`project_id`, `day`, `event`, `count`): `window.vibeTrack("name")` (also `vibe.track` when the SDK is
+  on the page), POST `/__vb/event`. Name only (`[a-z0-9_-]{1,40}`), at most 50 names per app per day, 500 events per address per
+  app per day, 100 per page load.
+- Read: `GET /api/projects/:id/analytics?days=7|30|90` (creator only, RPC `vibebuild_app_analytics`), shown at the top of the web
+  Data panel. Metrics `pageviews`, `visitors`, `returning`, `signups` (new rows in `platform.end_users` for the app's published
+  names), each as totals plus a daily series; the window totals for visitors and returning are distinct over the window.
+
 ## Notices
 
 ```sql

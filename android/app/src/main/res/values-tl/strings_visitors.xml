@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Mga bisita</string>
+    <string name="app_visitors_hint">Bilang lang, walang personal na data.</string>
+    <string name="app_visitors_range">%1$d araw</string>
+    <string name="app_visitors_visitors">Mga bisita</string>
+    <string name="app_visitors_pageviews">Page views</string>
+    <string name="app_visitors_returning">Bumalik</string>
+    <string name="app_visitors_signups">Mga sign-up</string>
+    <string name="app_visitors_events">Nangungunang event</string>
+    <string name="app_visitors_empty">Wala pang bisita. I-share ang link ng app mo.</string>
+    <string name="app_visitors_error">Hindi na-load ang bilang ng bisita.</string>
+</resources>

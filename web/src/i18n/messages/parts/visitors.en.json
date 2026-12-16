@@ -1,0 +1,21 @@
+{
+  "visitors": {
+    "title": "Visitors",
+    "hint": "People who opened your published app. Counts only: no names, emails or addresses.",
+    "range": "{days} days",
+    "loading": "Loading visitor numbers…",
+    "error": "Visitor numbers did not load. Try again.",
+    "retry": "Try again",
+    "metric": {
+      "visitors": "Visitors",
+      "pageviews": "Page views",
+      "returning": "Returning",
+      "signups": "Sign-ups"
+    },
+    "empty": "No visits counted yet. Share your app's link to get its first visitors.",
+    "stripLabel": "Visitors per day, last {days} days",
+    "events": "Top events",
+    "noEvents": "No events yet. Your app can count a tap with vibe.track(\"name\").",
+    "since": "Counted since {date}"
+  }
+}

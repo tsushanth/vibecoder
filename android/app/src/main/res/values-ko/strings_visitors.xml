@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">방문자</string>
+    <string name="app_visitors_hint">숫자만 표시하며 개인 정보는 없습니다.</string>
+    <string name="app_visitors_range">%1$d일</string>
+    <string name="app_visitors_visitors">방문자</string>
+    <string name="app_visitors_pageviews">페이지뷰</string>
+    <string name="app_visitors_returning">재방문</string>
+    <string name="app_visitors_signups">가입</string>
+    <string name="app_visitors_events">주요 이벤트</string>
+    <string name="app_visitors_empty">아직 방문이 없어요. 앱 링크를 공유해 보세요.</string>
+    <string name="app_visitors_error">방문자 수를 불러오지 못했어요.</string>
+</resources>

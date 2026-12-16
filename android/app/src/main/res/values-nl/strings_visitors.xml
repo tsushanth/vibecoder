@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Bezoekers</string>
+    <string name="app_visitors_hint">Alleen aantallen, geen persoonsgegevens.</string>
+    <string name="app_visitors_range">%1$d dagen</string>
+    <string name="app_visitors_visitors">Bezoekers</string>
+    <string name="app_visitors_pageviews">Paginaweergaven</string>
+    <string name="app_visitors_returning">Terugkerend</string>
+    <string name="app_visitors_signups">Aanmeldingen</string>
+    <string name="app_visitors_events">Belangrijkste gebeurtenissen</string>
+    <string name="app_visitors_empty">Nog geen bezoeken. Deel de link van je app.</string>
+    <string name="app_visitors_error">Bezoekersaantallen zijn niet geladen.</string>
+</resources>

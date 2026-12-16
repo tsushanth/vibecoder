@@ -12,7 +12,7 @@ import path from "path";
 import { createClient } from "@supabase/supabase-js";
 import { requireSecret } from "./requireSecret.js";
 import { requireInternal } from "./internalAuth.js";
-import { BEACON_PATH, createVisitCounter, injectBeacon } from "./visits.js";
+import { BEACON_PATH, EVENT_PATH, createVisitCounter, injectBeacon } from "./visits.js";
 import { siteFor, subdomainFromHost as hostSubdomain } from "./hostRouting.js";
 import { injectPwa, mountPwa, pwaEnabledFor } from "./pwa.js";
 import { reportFailure, installCrashHandlers, createStreakGate } from "./failureReporter.js";
@@ -83,10 +83,15 @@ setInterval(syncDomainMap, 60_000);
 
 // Five failed writes in a row mean the counts creators see are standing still.
 const visitGate = createStreakGate(5, (why) => reportFailure('deploy:visit_count', new Error('Visit counts are not being saved'), { reason: why }));
+const analyticsGate = createStreakGate(5, (why) => reportFailure('deploy:app_analytics', new Error('Visitor analytics are not being saved'), { reason: why }));
 const visits = createVisitCounter({
   secret: INTERNAL_SECRET,
   record: (subdomain) => supabase.rpc("vibebuild_record_app_visit", { p_subdomain: subdomain }),
   onResult: (error) => (error ? visitGate.fail(String(error.code || error.name || "error").slice(0, 20)) : visitGate.ok()),
+  // Visitor analytics (page views, unique and returning visitors, named events): a separate alarm, so it never hides visit counts.
+  recordView: (subdomain, visitorId) => supabase.rpc("vibebuild_record_app_view", { p_subdomain: subdomain, p_vid: visitorId }),
+  recordEvent: (subdomain, name) => supabase.rpc("vibebuild_record_app_event", { p_subdomain: subdomain, p_event: name }),
+  onAnalytics: (error) => (error ? analyticsGate.fail(String(error.code || error.name || "error").slice(0, 20)) : analyticsGate.ok()),
 });
 
 // ---------------------------------------------------------------------------
@@ -661,9 +666,16 @@ mountPwa(app, {
   record: () => supabase.from("app_events").insert({ event: "pwa_installed", props: {} }),
 });
 
-app.post(BEACON_PATH, (req, res) => {
+// The page sends a tiny text body ("v=<visitor id>" / "e=<event name>"); anything larger is refused by the parser.
+const beaconBody = express.text({ type: () => true, limit: "1kb" });
+const ignoreBadBody = (err, req, res, next) => { if (err) req.body = undefined; next(); };
+app.post(BEACON_PATH, beaconBody, ignoreBadBody, (req, res) => {
   const site = siteFor(req.headers, domainMap, BASE_DOMAIN);
   visits.handleBeacon(req, res, site.subdomain, site.host);
+});
+app.post(EVENT_PATH, beaconBody, ignoreBadBody, (req, res) => {
+  const site = siteFor(req.headers, domainMap, BASE_DOMAIN);
+  visits.handleEvent(req, res, site.subdomain, site.host);
 });
 
 // ---------------------------------------------------------------------------

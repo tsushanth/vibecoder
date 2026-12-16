@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Наведвальнікі</string>
+    <string name="app_visitors_hint">Толькі лічбы, без асабістых даных.</string>
+    <string name="app_visitors_range">%1$d дзён</string>
+    <string name="app_visitors_visitors">Наведвальнікі</string>
+    <string name="app_visitors_pageviews">Прагляды старонак</string>
+    <string name="app_visitors_returning">Вярнуліся</string>
+    <string name="app_visitors_signups">Рэгістрацыі</string>
+    <string name="app_visitors_events">Галоўныя падзеі</string>
+    <string name="app_visitors_empty">Наведванняў пакуль няма. Падзяліцеся спасылкай на праграму.</string>
+    <string name="app_visitors_error">Не ўдалося загрузіць лічбы наведвальнікаў.</string>
+</resources>

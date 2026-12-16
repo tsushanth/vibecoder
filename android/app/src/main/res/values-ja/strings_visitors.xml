@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">訪問者</string>
+    <string name="app_visitors_hint">数字のみ。個人データは含みません。</string>
+    <string name="app_visitors_range">%1$d日間</string>
+    <string name="app_visitors_visitors">訪問者</string>
+    <string name="app_visitors_pageviews">ページビュー</string>
+    <string name="app_visitors_returning">リピーター</string>
+    <string name="app_visitors_signups">登録</string>
+    <string name="app_visitors_events">よく使われたイベント</string>
+    <string name="app_visitors_empty">まだ訪問はありません。アプリのリンクを共有しましょう。</string>
+    <string name="app_visitors_error">訪問者数を読み込めませんでした。</string>
+</resources>

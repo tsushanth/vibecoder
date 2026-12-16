@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">ಸಂದರ್ಶಕರು</string>
+    <string name="app_visitors_hint">ಎಣಿಕೆಗಳು ಮಾತ್ರ, ವೈಯಕ್ತಿಕ ಡೇಟಾ ಇಲ್ಲ.</string>
+    <string name="app_visitors_range">%1$d ದಿನಗಳು</string>
+    <string name="app_visitors_visitors">ಸಂದರ್ಶಕರು</string>
+    <string name="app_visitors_pageviews">ಪುಟ ವೀಕ್ಷಣೆಗಳು</string>
+    <string name="app_visitors_returning">ಮರಳಿ ಬಂದವರು</string>
+    <string name="app_visitors_signups">ಸೈನ್-ಅಪ್‌ಗಳು</string>
+    <string name="app_visitors_events">ಪ್ರಮುಖ ಈವೆಂಟ್‌ಗಳು</string>
+    <string name="app_visitors_empty">ಇನ್ನೂ ಭೇಟಿಗಳಿಲ್ಲ. ನಿಮ್ಮ ಆ್ಯಪ್ ಲಿಂಕ್ ಹಂಚಿಕೊಳ್ಳಿ.</string>
+    <string name="app_visitors_error">ಸಂದರ್ಶಕರ ಸಂಖ್ಯೆ ಲೋಡ್ ಆಗಲಿಲ್ಲ.</string>
+</resources>

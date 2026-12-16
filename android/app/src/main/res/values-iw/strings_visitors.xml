@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">מבקרים</string>
+    <string name="app_visitors_hint">מספרים בלבד, ללא מידע אישי.</string>
+    <string name="app_visitors_range">%1$d ימים</string>
+    <string name="app_visitors_visitors">מבקרים</string>
+    <string name="app_visitors_pageviews">צפיות בדפים</string>
+    <string name="app_visitors_returning">חוזרים</string>
+    <string name="app_visitors_signups">הרשמות</string>
+    <string name="app_visitors_events">אירועים מובילים</string>
+    <string name="app_visitors_empty">אין עדיין ביקורים. שתפו את הקישור לאפליקציה.</string>
+    <string name="app_visitors_error">מספרי המבקרים לא נטענו.</string>
+</resources>
