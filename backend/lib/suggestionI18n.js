@@ -4,6 +4,7 @@
 // translate the same suggestion items lazily and keep each result in memory per (language, item hash) so an item is
 // translated at most once per process. Any failure returns the English item: this never errors and never blocks a build.
 import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync } from 'node:fs';
 import { recordLlm as defaultRecordLlm } from './llmUsageInstance.js';
 import { chineseTag } from './langTag.js';
 
@@ -41,6 +42,29 @@ export function looksTranslated(english, translated) {
 }
 
 const hashOf = (s) => createHash('sha1').update(`${s.label}\u0000${s.prompt}`).digest('hex').slice(0, 16);
+/** The key a translation of an English item is stored under (also the `src` field of lib/suggestionTranslations/*.json). */
+export const suggestionHash = hashOf;
+
+// Hand-written translations of the built-in chips, one JSON file per language tag (pt.json = Brazilian Portuguese). An item
+// listed there is answered from the file and never sent to the model, so that language cannot fall back to English for it
+// when a model call fails or times out (seen for pt-BR). `src` is suggestionHash() of the English item: an English edit
+// orphans the entry (the item then goes through the model again) and the unit test flags it.
+const TRANSLATIONS_DIR = new URL('./suggestionTranslations/', import.meta.url);
+export function loadStaticTranslations(dir = TRANSLATIONS_DIR) {
+    const out = {};
+    let files = [];
+    try { files = readdirSync(dir).filter((f) => f.endsWith('.json')); } catch { return out; }
+    for (const f of files) {
+        const lang = f.slice(0, -'.json'.length);
+        if (!SUPPORTED_LANGS.includes(lang)) continue;
+        try {
+            const rows = JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
+            out[lang] = rows.filter((r) => r && typeof r.src === 'string' && clean(r.label, MAX_LABEL) && clean(r.prompt, MAX_PROMPT))
+                .map((r) => ({ src: r.src, label: clean(r.label, MAX_LABEL), prompt: clean(r.prompt, MAX_PROMPT) }));
+        } catch (e) { console.error(`[suggestions-i18n] bad translations file ${f}: ${e.message}`); }
+    }
+    return out;
+}
 const BATCH_SIZE = 3;
 const clean = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
@@ -133,12 +157,18 @@ export function createSuggestionTranslator({
     failureCooldownMs = 60000,
     maxCacheEntries = 5000,
     log = (m) => console.error(m),
+    staticTranslations = loadStaticTranslations(),
 } = {}) {
+    const fixed = new Map();      // `${lang}|${hash}` -> { label, prompt } from the hand-written files; never evicted
     const cache = new Map();      // `${lang}|${hash}` -> { label, prompt }
     const inflight = new Map();   // `${lang}|${hash}` -> Promise<{label,prompt}|null>
     const reverse = new Map();    // translated prompt -> english prompt (lets "mark suggestion used" still match)
     const failedAt = new Map();   // lang -> timestamp of last transport failure (HTTP error, network, timeout, no key)
     const unparsedAt = new Map(); // `${lang}|${hash}` -> timestamp the model reply for this item was unusable twice
+    for (const [lang, rows] of Object.entries(staticTranslations || {})) {
+        for (const r of rows) fixed.set(`${lang}|${r.src}`, { label: r.label, prompt: r.prompt });
+    }
+    const known = (k) => fixed.get(k) || cache.get(k);
 
     async function callModel(lang, items) {
         const key = getApiKey();
@@ -216,7 +246,7 @@ export function createSuggestionTranslator({
             const missing = [];
             const waits = [];
             items.forEach((s, i) => {
-                if (cache.has(keys[i])) return;
+                if (fixed.has(keys[i]) || cache.has(keys[i])) return;
                 if (inflight.has(keys[i])) { waits.push(inflight.get(keys[i])); return; }
                 if (unparsedAt.has(keys[i]) && now() - unparsedAt.get(keys[i]) < failureCooldownMs) return; // just failed twice: stay English for now
                 missing.push(i);
@@ -251,7 +281,11 @@ export function createSuggestionTranslator({
                 }
             }
             await Promise.all(waits);
-            return items.map((s, i) => cache.get(keys[i]) || s);
+            return items.map((s, i) => {
+                const fromFile = fixed.get(keys[i]);
+                if (fromFile && !reverse.has(fromFile.prompt) && reverse.size < maxCacheEntries) reverse.set(fromFile.prompt, s.prompt);
+                return known(keys[i]) || s;
+            });
         } catch (e) {
             log(`[suggestions-i18n] localize failed: ${e.message}`);
             return items;
@@ -262,7 +296,7 @@ export function createSuggestionTranslator({
         localize,
         /** The English prompt a translated prompt came from, or the input unchanged. */
         englishPromptFor: (prompt) => reverse.get(prompt) || prompt,
-        _stats: () => ({ cached: cache.size, inflight: inflight.size }),
+        _stats: () => ({ cached: cache.size, fixed: fixed.size, inflight: inflight.size }),
     };
 }
 
