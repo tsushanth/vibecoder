@@ -56,7 +56,9 @@ fun AppKeysSection(projectId: String, modifier: Modifier = Modifier, viewModel: 
     SecureWindowEffect(enabled = anyField)
     DisposableEffect(Unit) { onDispose { c.clearDrafts() } }
 
-    KeysCard(modifier) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    if (s.showPayBanner) PayOffBanner(s.failedCheckouts7d) { expanded = true }
+    KeysCard(Modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.app_keys_title), style = MaterialTheme.typography.titleSmall, color = TextPrimary, fontWeight = FontWeight.SemiBold)
@@ -78,6 +80,7 @@ fun AppKeysSection(projectId: String, modifier: Modifier = Modifier, viewModel: 
             s.error?.let { Text(errorText(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         }
     }
+    }
 
     s.confirmingRemove?.let { name ->
         AlertDialog(
@@ -92,6 +95,34 @@ fun AppKeysSection(projectId: String, modifier: Modifier = Modifier, viewModel: 
             dismissButton = { TextButton(onClick = { c.cancelRemove() }) { Text(stringResource(R.string.cancel)) } },
             containerColor = DarkSurfaceVariant
         )
+    }
+}
+
+/**
+ * "Payments are off" notice: the app sells things but the Stripe secret key is not stored, so every checkout fails
+ * (stripe_key_missing) and buyers see the app's error. [tried] is how many checkouts failed in the last 7 days, when known.
+ */
+@Composable
+private fun PayOffBanner(tried: Int?, onAddKey: () -> Unit) {
+    Card(
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
+        colors = CardDefaults.cardColors(containerColor = DarkSurfaceVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.pay_banner_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.pay_banner_body), style = MaterialTheme.typography.bodySmall, color = TextPrimary)
+            if (tried != null && tried > 0) {
+                Text(stringResource(R.string.pay_banner_tried, tried), style = MaterialTheme.typography.bodySmall, color = TextPrimary, fontWeight = FontWeight.SemiBold)
+            }
+            Text(stringResource(R.string.pay_banner_step1), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            Text(stringResource(R.string.pay_banner_step2), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            Text(stringResource(R.string.pay_banner_step3), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            Button(onClick = onAddKey, shape = RoundedCornerShape(10.dp), colors = ButtonDefaults.buttonColors(containerColor = VibePurple)) {
+                Text(stringResource(R.string.pay_banner_action))
+            }
+        }
     }
 }
 

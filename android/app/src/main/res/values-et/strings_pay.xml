@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">Maksed on välja lülitatud: ühenda Stripe, et raha saada</string>
+    <string name="pay_banner_body">Sinu rakendusel on ostunupp, kuid raha ei saa laekuda enne, kui lisad oma Stripe\'i salajase võtme. Seni näevad ostjad viga.</string>
+    <string name="pay_banner_tried">Viimase 7 päeva jooksul osta proovinud inimesi: %1$d</string>
+    <string name="pay_banner_step1">1. Ava Stripe\'i töölaual Developers → API keys ja kopeeri salajane võti.</string>
+    <string name="pay_banner_step2">2. Alusta testvõtmega (algab sk_test_) ja proovi ostu Stripe\'i testkaardiga.</string>
+    <string name="pay_banner_step3">3. Lisa allpool näidatud webhooki aadress Stripe\'i (Developers → Webhooks) ja kleebi selle allkirjastamise saladus, et makstud tellimused salvestataks.</string>
+    <string name="pay_banner_action">Lisa minu Stripe\'i võti</string>
+</resources>

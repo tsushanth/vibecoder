@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">Плаќањата се исклучени: поврзете Stripe за да добивате пари</string>
+    <string name="pay_banner_body">Вашата апликација има копче за купување, но пари не можат да стигнат додека не го додадете вашиот таен клуч за Stripe. Дотогаш купувачите гледаат грешка.</string>
+    <string name="pay_banner_tried">Луѓе што се обиделе да купат во последните 7 дена: %1$d</string>
+    <string name="pay_banner_step1">1. Во контролната табла на Stripe отворете Developers → API keys и копирајте го тајниот клуч.</string>
+    <string name="pay_banner_step2">2. Започнете со тест-клуч (почнува со sk_test_) и пробајте купување со тест-картичка од Stripe.</string>
+    <string name="pay_banner_step3">3. Додадете ја webhook адресата прикажана подолу во Stripe (Developers → Webhooks) и залепете ја нејзината тајна за потпишување, за платените нарачки да се евидентираат.</string>
+    <string name="pay_banner_action">Додај го мојот клуч за Stripe</string>
+</resources>

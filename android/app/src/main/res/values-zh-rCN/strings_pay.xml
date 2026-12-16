@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">收款未开启：连接 Stripe 才能收钱</string>
+    <string name="pay_banner_body">你的应用有购买按钮，但在你添加自己的 Stripe 密钥之前无法收款。在此之前，买家会看到错误。</string>
+    <string name="pay_banner_tried">过去 7 天尝试购买的人数：%1$d</string>
+    <string name="pay_banner_step1">1. 在 Stripe 控制台打开 Developers → API keys，复制密钥。</string>
+    <string name="pay_banner_step2">2. 先用测试密钥（以 sk_test_ 开头），用 Stripe 测试卡试着购买一次。</string>
+    <string name="pay_banner_step3">3. 在 Stripe（Developers → Webhooks）中添加下方显示的 Webhook 地址，再粘贴其签名密钥，这样已付款的订单才会被记录。</string>
+    <string name="pay_banner_action">添加我的 Stripe 密钥</string>
+</resources>

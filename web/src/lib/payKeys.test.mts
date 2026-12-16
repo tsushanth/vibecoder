@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { payHelpKey, paySection, PAY_UI_KEYS } from './payKeys.ts';
+import { payHelpKey, paySection, payBanner, PAY_UI_KEYS, PAY_BANNER_KEYS } from './payKeys.ts';
+import { SUPPORTED_LOCALES } from '../i18n/locales.ts';
 import { stripeKeyProblem, safeWebhookUrl, parseSecretsResponse, buildSecretRows, submitSecret, SECRET_ERROR_KEYS, type SecretsClient } from './secrets.ts';
 
 // Fixtures are assembled at runtime from fragments so no source line looks like a credential to a scanner.
@@ -100,4 +101,33 @@ test('the English copy names the prefixes, the test key advice and the webhook s
   assert.match(g('secrets.pay.testFirst'), /test/i); assert.match(g('secrets.pay.testFirst'), /sk_test_/);
   assert.match(g('secrets.pay.webhookUrlLabel'), /webhook/i);
   assert.match(g('secrets.error.stripePublishable'), /pk_|publishable/i);
+});
+
+// ---- "payments are off" banner (an app that sells things, no Stripe secret key stored)
+test('parse: pay.ready and pay.failedCheckouts7d are kept only when well formed', () => {
+  const p = (pay: unknown) => parseSecretsResponse({ secrets: [], required: [], pay })?.pay;
+  assert.deepEqual(p({ webhookUrl: URL_OK, ready: false, failedCheckouts7d: 3 }), { webhookUrl: URL_OK, ready: false, failedCheckouts7d: 3 });
+  assert.deepEqual(p({ webhookUrl: URL_OK, ready: true }), { webhookUrl: URL_OK, ready: true });
+  for (const bad of [-1, 1.5, '3', null, NaN, 2_000_000]) assert.deepEqual(p({ webhookUrl: null, ready: 'yes', failedCheckouts7d: bad }), { webhookUrl: null }, String(bad));
+});
+test('banner: shown while the key is missing, with the tried count when known; hidden once a key is stored or the app sells nothing', () => {
+  const data = (pay: object | undefined, secrets: string[] = []) => ({ secrets: secrets.map((name) => ({ name, updatedAt: null })), required: [], ...(pay ? { pay: { webhookUrl: null, ...pay } } : {}) });
+  assert.deepEqual(payBanner(data({ ready: false, failedCheckouts7d: 3 })), { tried: 3 });
+  assert.deepEqual(payBanner(data({ ready: false })), { tried: null });
+  assert.deepEqual(payBanner(data({})), { tried: null }, 'an older server without ready: decided from the stored keys');
+  assert.equal(payBanner(data({ ready: true })), null);
+  assert.equal(payBanner(data({}, ['STRIPE_SECRET_KEY'])), null);
+  assert.equal(payBanner(data(undefined)), null);
+  assert.equal(payBanner(null), null);
+});
+test('banner strings exist in every web language, and the tried line keeps its count', () => {
+  for (const l of SUPPORTED_LOCALES) {
+    const m = JSON.parse(fs.readFileSync(fileURLToPath(new URL(`../i18n/messages/parts/pay.${l}.json`, import.meta.url)), 'utf8'));
+    for (const k of PAY_BANNER_KEYS) {
+      const v = k.split('.').reduce((o: any, part) => o?.[part], m);
+      assert.equal(typeof v, 'string', `${l} ${k}`); assert.ok(v.trim().length > 0, `${l} ${k}`);
+    }
+    assert.match(m.payBanner.tried, /\{count, plural,.*#/, l);
+    assert.match(m.payBanner.step2, /sk_test_/, l);
+  }
 });

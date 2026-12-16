@@ -10,7 +10,8 @@ data class SecretInfo(val name: String? = null, val updatedAt: String? = null)
 
 data class RequiredSecret(val name: String? = null, val connectors: List<String>? = null, val purpose: String? = null)
 
-data class SecretsPayInfo(val webhookUrl: String? = null)
+/** `ready`: the Stripe secret key is stored. `failedCheckouts7d`: checkouts that failed in the last 7 days while it was not (people who tried to buy). Both absent on older servers. */
+data class SecretsPayInfo(val webhookUrl: String? = null, val ready: Boolean? = null, val failedCheckouts7d: Int? = null)
 
 data class SecretsResponse(
     val secrets: List<SecretInfo>? = null,

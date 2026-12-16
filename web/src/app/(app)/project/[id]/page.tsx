@@ -25,6 +25,7 @@ import { shortError, type PreviewError } from '@/lib/previewErrors';
 import { ChatPanel } from '@/components/builder/ChatPanel';
 import { PublishDialog } from '@/components/builder/PublishDialog';
 import { SecretsPanel } from '@/components/project/SecretsPanel';
+import { PayBanner } from '@/components/project/PayBanner';
 import { UsagePanel } from '@/components/project/UsagePanel';
 import { SuggestionsPanel } from '@/components/project/SuggestionsPanel';
 import { NextStepChips } from '@/components/builder/NextStepChips';
@@ -771,6 +772,8 @@ export default function ProjectBuilderPage() {
               </span>
             )}
           </div>
+
+          {isOwner && user && <PayBanner projectId={id} reloadKey={panelsReloadKey} />}
 
           {isOwner && liveUrl && (
             <div className="mt-4 max-w-xl">

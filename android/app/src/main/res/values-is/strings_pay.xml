@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">Greiðslur eru óvirkar: tengdu Stripe til að fá greitt</string>
+    <string name="pay_banner_body">Appið þitt er með kauphnapp, en engir peningar geta borist fyrr en þú bætir við þínum eigin leynilykli frá Stripe. Þangað til sjá kaupendur villu.</string>
+    <string name="pay_banner_tried">Fólk sem reyndi að kaupa síðustu 7 daga: %1$d</string>
+    <string name="pay_banner_step1">1. Opnaðu Developers → API keys í Stripe-stjórnborðinu og afritaðu leynilykilinn.</string>
+    <string name="pay_banner_step2">2. Byrjaðu með prófunarlykil (hann byrjar á sk_test_) og prófaðu kaup með prófunarkorti frá Stripe.</string>
+    <string name="pay_banner_step3">3. Bættu vefkróksslóðinni hér að neðan við í Stripe (Developers → Webhooks) og límdu inn undirritunarleyndarmál hennar, svo greiddar pantanir séu skráðar.</string>
+    <string name="pay_banner_action">Bæta við Stripe-lyklinum mínum</string>
+</resources>

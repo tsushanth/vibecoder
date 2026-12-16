@@ -1,0 +1,11 @@
+{
+  "payBanner": {
+    "title": "收款未开启：连接 Stripe 才能收钱",
+    "body": "你的应用有购买按钮，但在你添加自己的 Stripe 密钥之前无法收款。在此之前，买家会看到错误。",
+    "tried": "{count, plural, other {过去 7 天有 # 人尝试购买。}}",
+    "step1": "在 Stripe 控制台打开“开发者”→“API 密钥”，复制密钥，粘贴到下方的“应用密钥”中。",
+    "step2": "先用测试密钥（以 sk_test_ 开头），用 Stripe 测试卡试着购买一次。没问题后再换成正式密钥。",
+    "step3": "在 Stripe（开发者 → Webhooks）中添加“应用密钥”里显示的 Webhook 地址，再粘贴其签名密钥，这样已付款的订单才会被记录。",
+    "action": "添加我的 Stripe 密钥"
+  }
+}

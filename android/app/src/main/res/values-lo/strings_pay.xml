@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">ການຈ່າຍເງິນປິດຢູ່: ເຊື່ອມຕໍ່ Stripe ເພື່ອຮັບເງິນ</string>
+    <string name="pay_banner_body">ແອັບຂອງທ່ານມີປຸ່ມຊື້ ແຕ່ເງິນບໍ່ສາມາດເຂົ້າມາໄດ້ຈົນກວ່າທ່ານຈະເພີ່ມກະແຈລັບ Stripe ຂອງທ່ານເອງ. ຈົນກວ່າຈະຮອດຕອນນັ້ນ ຜູ້ຊື້ຈະເຫັນຂໍ້ຜິດພາດ.</string>
+    <string name="pay_banner_tried">ຄົນທີ່ພະຍາຍາມຊື້ໃນ 7 ມື້ຜ່ານມາ: %1$d</string>
+    <string name="pay_banner_step1">1. ໃນແຜງຄວບຄຸມ Stripe ເປີດ Developers → API keys ແລ້ວສຳເນົາກະແຈລັບ.</string>
+    <string name="pay_banner_step2">2. ເລີ່ມດ້ວຍກະແຈທົດສອບ (ເລີ່ມດ້ວຍ sk_test_) ແລະລອງຊື້ດ້ວຍບັດທົດສອບ Stripe.</string>
+    <string name="pay_banner_step3">3. ເພີ່ມທີ່ຢູ່ webhook ທີ່ສະແດງຂ້າງລຸ່ມໃນ Stripe (Developers → Webhooks) ແລ້ວວາງຄວາມລັບການລົງນາມຂອງມັນ ເພື່ອໃຫ້ຄຳສັ່ງຊື້ທີ່ຈ່າຍແລ້ວຖືກບັນທຶກ.</string>
+    <string name="pay_banner_action">ເພີ່ມກະແຈ Stripe ຂອງຂ້ອຍ</string>
+</resources>

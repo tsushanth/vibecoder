@@ -76,7 +76,14 @@ export function errorKeyForStatus(status: number): SecretErrorKey {
 export type SecretStatus = { name: string; updatedAt: string | null };
 export type RequiredSecret = { name: string; connectors: string[]; purpose?: string };
 /** `pay` is present only for an app that sells things: where the creator registers the Stripe webhook (null until the app has a URL). */
-export type SecretsData = { secrets: SecretStatus[]; required: RequiredSecret[]; pay?: { webhookUrl: string | null } };
+export type PayStatus = {
+  webhookUrl: string | null;
+  /** True once the Stripe secret key is stored; checkouts fail with stripe_key_missing until then. Absent from older servers. */
+  ready?: boolean;
+  /** Checkouts that failed in the last 7 days while no key was stored (people who tried to buy). Absent when unknown. */
+  failedCheckouts7d?: number;
+};
+export type SecretsData = { secrets: SecretStatus[]; required: RequiredSecret[]; pay?: PayStatus };
 export type SecretRow = { name: string; connectors: string[]; isSet: boolean; updatedAt: string | null; required: boolean; purpose?: string };
 
 export function validateSecretInput(raw: string): { ok: true; value: string } | { ok: false; errorKey: SecretErrorKey } {
@@ -107,7 +114,13 @@ export function parseSecretsResponse(body: unknown): SecretsData | null {
     if (typeof r.purpose === 'string' && r.purpose.trim() && r.purpose.length <= MAX_PURPOSE && !CONTROL_CHARS.test(r.purpose) && !purposes.has(r.name)) purposes.set(r.name, r.purpose.trim());
   }
   const out: SecretsData = { secrets, required: [...byName].map(([name, connectors]) => ({ name, connectors, ...(purposes.has(name) ? { purpose: purposes.get(name) } : {}) })) };
-  if (isObj(body.pay)) out.pay = { webhookUrl: safeWebhookUrl(body.pay.webhookUrl) };
+  if (isObj(body.pay)) {
+    const pay: PayStatus = { webhookUrl: safeWebhookUrl(body.pay.webhookUrl) };
+    if (typeof body.pay.ready === 'boolean') pay.ready = body.pay.ready;
+    const n = body.pay.failedCheckouts7d;
+    if (typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 1_000_000) pay.failedCheckouts7d = n;
+    out.pay = pay;
+  }
   return out;
 }
 

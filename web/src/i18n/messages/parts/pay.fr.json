@@ -1,0 +1,11 @@
+{
+  "payBanner": {
+    "title": "Les paiements sont désactivés : connectez Stripe pour être payé",
+    "body": "Votre app a un bouton d'achat, mais aucun argent ne peut arriver tant que vous n'avez pas ajouté votre propre clé secrète Stripe. En attendant, les acheteurs voient une erreur.",
+    "tried": "{count, plural, one {# personne a essayé d'acheter ces 7 derniers jours.} other {# personnes ont essayé d'acheter ces 7 derniers jours.}}",
+    "step1": "Dans votre tableau de bord Stripe, ouvrez Développeurs → Clés API et copiez la clé secrète. Collez-la ci-dessous, dans Clés de l'app.",
+    "step2": "Commencez avec une clé de test (elle commence par sk_test_) et faites un achat avec une carte de test Stripe. Passez à votre clé live quand tout marche.",
+    "step3": "Ajoutez dans Stripe (Développeurs → Webhooks) l'adresse de webhook affichée dans Clés de l'app, puis collez son secret de signature, pour que les commandes payées soient enregistrées.",
+    "action": "Ajouter ma clé Stripe"
+  }
+}

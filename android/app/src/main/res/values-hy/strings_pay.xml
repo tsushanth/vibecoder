@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">Վճարումներն անջատված են. միացրեք Stripe-ը՝ գումար ստանալու համար</string>
+    <string name="pay_banner_body">Ձեր հավելվածն ունի գնման կոճակ, բայց գումար չի կարող մուտք գործել, մինչև չավելացնեք ձեր Stripe-ի գաղտնի բանալին։ Մինչ այդ գնորդները սխալ են տեսնում։</string>
+    <string name="pay_banner_tried">Վերջին 7 օրում գնել փորձողներ՝ %1$d</string>
+    <string name="pay_banner_step1">1. Stripe-ի վահանակում բացեք Developers → API keys և պատճենեք գաղտնի բանալին։</string>
+    <string name="pay_banner_step2">2. Սկսեք թեստային բանալիով (սկսվում է sk_test_-ով) և փորձեք գնում Stripe-ի թեստային քարտով։</string>
+    <string name="pay_banner_step3">3. Ավելացրեք ստորև ցուցադրված webhook-ի հասցեն Stripe-ում (Developers → Webhooks) և տեղադրեք դրա ստորագրման գաղտնիքը, որպեսզի վճարված պատվերները գրանցվեն։</string>
+    <string name="pay_banner_action">Ավելացնել իմ Stripe բանալին</string>
+</resources>
