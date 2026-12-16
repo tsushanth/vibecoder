@@ -9,6 +9,7 @@ const chunks = (list) => Array.from({ length: Math.ceil(list.length / BATCH) }, 
 export function supabaseStore(client, { readOnly = true } = {}) {
     const must = ({ data, error }, what) => { if (error) throw Object.assign(new Error(`${what} failed`), { code: error.code }); return data; };
     const guard = () => { if (readOnly) throw new Error('store is read-only'); };
+    let hasKind = false; // set by schema(); without the column every row is a next-step notice
 
     async function paged(build) {
         const out = [];
@@ -32,8 +33,10 @@ export function supabaseStore(client, { readOnly = true } = {}) {
             const a = await client.from('users').select('suggestion_notifications_enabled').limit(1);
             const b = await client.from('projects').select('suggestions_enabled').limit(1);
             const c = await client.from('next_step_notifications').select('id').limit(1);
-            for (const r of [a, b, c]) if (r.error && !MISSING_COLUMN(r.error) && !MISSING_TABLE(r.error)) throw new Error('schema check failed');
-            return { userColumn: !a.error, projectColumn: !b.error, logTable: !c.error };
+            const k = await client.from('next_step_notifications').select('kind').limit(1); // migration 20261217000000 (weekly summary)
+            for (const r of [a, b, c, k]) if (r.error && !MISSING_COLUMN(r.error) && !MISSING_TABLE(r.error)) throw new Error('schema check failed');
+            hasKind = !k.error;
+            return { userColumn: !a.error, projectColumn: !b.error, logTable: !c.error, kindColumn: !k.error };
         },
 
         async projects({ sinceIso }) {
@@ -80,17 +83,42 @@ export function supabaseStore(client, { readOnly = true } = {}) {
         async log(ids, sinceIso) {
             const out = [];
             for (const batch of chunks(ids)) {
-                const { data, error } = await paged(() => client.from('next_step_notifications').select('id, user_id, project_id, idea_ids, channel, status, created_at, sent_at, opened_at').in('user_id', batch).gte('created_at', sinceIso).order('created_at'));
+                const { data, error } = await paged(() => client.from('next_step_notifications').select(`id, user_id, project_id, idea_ids, channel, status, created_at, sent_at, opened_at${hasKind ? ', kind' : ''}`).in('user_id', batch).gte('created_at', sinceIso).order('created_at'));
                 if (error) { if (MISSING_TABLE(error)) return []; throw new Error('log read failed'); } // before the migration there is no history
                 out.push(...data);
             }
             return out;
         },
 
-        async countSince(iso) {
-            const { count, error } = await client.from('next_step_notifications').select('id', { count: 'exact', head: true }).in('status', ['pending', 'sent']).gte('created_at', iso);
+        /** Notices pending or sent since `iso`. `kind` counts one message type only (needs the kind column; without it, next_step = all). */
+        async countSince(iso, kind) {
+            if (kind && !hasKind) return kind === 'next_step' ? this.countSince(iso) : 0;
+            let q = client.from('next_step_notifications').select('id', { count: 'exact', head: true }).in('status', ['pending', 'sent']).gte('created_at', iso);
+            if (kind) q = q.eq('kind', kind);
+            const { count, error } = await q;
             if (error) throw new Error('count failed');
             return count ?? 0;
+        },
+
+        // ---- weekly visitor summary (weeklyVisitors.mjs) ----
+        /** Visit rows (project, UTC day, count) from `sinceDay` on. */
+        async visitRows({ sinceDay }) {
+            return must(await paged(() => client.from('vibebuild_app_visits').select('project_id, day, visits').gte('day', sinceDay).order('day')), 'visits');
+        },
+        /** id -> { id, creator_id, title, suggestions_enabled } for the visited projects. */
+        async visitProjects(ids) {
+            const run = async (withSwitch) => inBatches(ids, async (batch) => must(await client.from('projects')
+                .select(`id, creator_id, title${withSwitch ? ', suggestions_enabled' : ''}`).in('id', batch), 'projects'));
+            let rows;
+            try { rows = await run(true); } catch (e) { if (e.code !== '42703' && e.code !== 'PGRST204') throw e; rows = await run(false); }
+            return new Map(rows.map((p) => [p.id, p]));
+        },
+        /** user -> created_at of their projects (for the usual-building-hour check). */
+        async projectsCreated(ids) {
+            const out = new Map();
+            const rows = await inBatches(ids, async (batch) => must(await paged(() => client.from('projects').select('creator_id, created_at').in('creator_id', batch).order('created_at', { ascending: false })), 'projects'));
+            for (const r of rows) { if (!out.has(r.creator_id)) out.set(r.creator_id, []); out.get(r.creator_id).push(r.created_at); }
+            return out;
         },
 
         async bundle(projectId) {
