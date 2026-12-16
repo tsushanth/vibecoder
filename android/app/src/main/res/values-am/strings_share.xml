@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-visitor kit on a published app (ProjectDetailScreen, publish sheet). -->
+<resources>
+    <string name="share_kit_title">የመጀመሪያ ጎብኚዎችዎን ያግኙ</string>
+    <string name="share_kit_hint">ሊንኩን ለጓደኞች ይላኩ፣ ወይም ሰዎች መተግበሪያውን በስልካቸው ለመክፈት ኮዱን እንዲቃኙ ያድርጉ።</string>
+    <string name="share_kit_qr_desc">የ%s QR ኮድ</string>
+    <string name="share_kit_qr_hint">መተግበሪያውን ለመክፈት በስልክ ካሜራ ይቃኙ።</string>
+    <string name="share_kit_message">መተግበሪያዬን ይመልከቱ</string>
+    <string name="share_kit_no_visits">እስካሁን ምንም ጉብኝት የለም። የመጀመሪያውን ለማግኘት ሊንኩን ያጋሩ።</string>
+</resources>

@@ -1,0 +1,13 @@
+{
+  "share": {
+    "title": "Get your first visitors",
+    "hint": "Send the link to friends, or let people scan the code to open the app on their phone.",
+    "link": "Link to your app",
+    "qrAlt": "QR code for {url}",
+    "qrHint": "Scan with a phone camera to open the app.",
+    "whatsapp": "WhatsApp",
+    "telegram": "Telegram",
+    "message": "Check out my app",
+    "noVisits": "No visits yet. Share the link to get your first one."
+  }
+}

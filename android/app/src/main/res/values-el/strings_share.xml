@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-visitor kit on a published app (ProjectDetailScreen, publish sheet). -->
+<resources>
+    <string name="share_kit_title">Αποκτήστε τους πρώτους επισκέπτες</string>
+    <string name="share_kit_hint">Στείλτε τον σύνδεσμο σε φίλους ή αφήστε τους να σαρώσουν τον κωδικό για να ανοίξουν την εφαρμογή στο κινητό.</string>
+    <string name="share_kit_qr_desc">Κωδικός QR για %s</string>
+    <string name="share_kit_qr_hint">Σαρώστε με την κάμερα του κινητού για να ανοίξει η εφαρμογή.</string>
+    <string name="share_kit_message">Δες την εφαρμογή μου</string>
+    <string name="share_kit_no_visits">Δεν υπάρχουν επισκέψεις ακόμα. Μοιραστείτε τον σύνδεσμο για την πρώτη.</string>
+</resources>
