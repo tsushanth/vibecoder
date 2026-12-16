@@ -88,7 +88,7 @@ async function denyCost(req, res, kind, _bodyUserId, { hold } = {}) {
     if (!gate.ok) { sendRefusal(res, gate, { refuse }); return { denied: true }; }
     const userPhase = costGuard.precheckUser(kind, { req, userId: provedId, established, hold: gate.hold });
     if (!userPhase.ok) { sendRefusal(res, userPhase, { refuse }); return { denied: true }; }
-    const spend = await costGuard.book(kind, { established, req });
+    const spend = await costGuard.book(kind, { established, req, userId: provedId });
     if (!spend.ok) { userPhase.release(); sendRefusal(res, spend, { refuse }); return { denied: true }; }
     return { denied: false, attach: (projectId) => spend.attach(projectId), release: async () => { userPhase.release(); await spend.release(); } };
 }
@@ -768,7 +768,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             }
         }
 
-        const spend = await costGuard.book('generate', { established: who.established, internal: who.internal, anonymousBot: who.internal && /^tg_/.test(String(userId)), req });
+        const spend = await costGuard.book('generate', { established: who.established, internal: who.internal, anonymousBot: who.internal && /^tg_/.test(String(userId)), req, userId: who.proved && !who.internal ? userId : null });
         if (!spend.ok) { await giveBack(); return refuseWith(spend); }
         admission.budget = spend;
 
@@ -1445,7 +1445,7 @@ router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
 
         const pre = costGuard.precheckUser('generate', { req, userId: who.proved ? who.userId : null, internal: who.internal, established: who.established, hold: gate.hold });
         if (!pre.ok) return sendRefusal(res, pre, { refuse });
-        const spend = await costGuard.book('generate', { established: who.established, internal: who.internal, anonymousBot: who.internal && /^tg_/.test(String(who.userId)), req });
+        const spend = await costGuard.book('generate', { established: who.established, internal: who.internal, anonymousBot: who.internal && /^tg_/.test(String(who.userId)), req, userId: who.proved && !who.internal ? who.userId : null });
         if (!spend.ok) { pre.release(); return sendRefusal(res, spend, { refuse }); }
         const giveBack = async () => { pre.release(); await spend.release(); };
 

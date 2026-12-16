@@ -5,10 +5,15 @@
 //   2. Is this network / this person at a cap?   per-IP and per-person windows (in memory, per machine)
 //   3. Is there money left today?           ONE global daily budget for the whole product, booked in the database
 //
-// The budget follows the Audexa radio budget pattern: a ceiling that lives in code (HARD_CEILING_USD) and that the environment can
-// only LOWER; booked prices that the environment can only RAISE above a floor; the counters in the database so the ceiling holds
-// across restarts and machines; fails CLOSED when the store cannot be read or written (in enforce mode); alerts at 80% and at the
-// ceiling; and no in-memory store outside the test runner.
+// The day's ceiling SCALES WITH ACTIVE CREATORS (owner answer 87, 2026-12-16):
+//     ceiling = min( VIBEBUILD_DAILY_BUDGET_USD if set,  min( hard maximum, max( floor $10, $0.50 x creators active in the last 24 h ) ) )
+//   the hard maximum is VIBEBUILD_MAX_DAILY_BUDGET_USD (default $150, at most $500 in code); VIBEBUILD_DAILY_BUDGET_USD can only LOWER the result;
+//   the creator count is read from app_events (build_started / tweak_started) at most every 10 minutes and cached.
+// Booked prices are the measured averages and the environment can only RAISE them; the counters live in the database so the ceiling holds
+// across restarts and machines; alerts at 80% and at the ceiling; no in-memory store outside the test runner.
+// It FAILS OPEN (owner answer 87): when the budget store or the creator count cannot be read, the request is ALLOWED, a line is logged and
+// an alert goes to the owner through the failure reporter (lib/failureReporter.js: deduped and emailed), at most once per 10 minutes per machine.
+// A missing creator count uses the last known count, or the hard maximum when there is none.
 //
 // One person or one address must not be able to burn the whole day for everybody, so the ceiling is partitioned:
 //   - per address: a share of the ceiling per UTC day (COST_IP_DAILY_SHARE, default 15%) counted in booked dollars;
@@ -23,7 +28,8 @@
 //                         Turn on only after the address in the counters is proven to be the caller's (see the rollout notes).
 //   COST_USER_MODE        off | report | enforce  the per-PERSON windows. Default ENFORCE: the hourly caps on generate and plan existed before
 //                         and stay on; the person is identified by the proven id, not by the address.
-//   VIBEBUILD_BUDGET_MODE off | report | enforce  default report (books and counts, never refuses) until the migration is applied and checked.
+//   VIBEBUILD_BUDGET_MODE off | report | enforce  default ENFORCE since 2026-12-16 (answer 87). ROLLBACK: set it to `report` (books and counts,
+//                         never refuses) with one command: flyctl secrets set VIBEBUILD_BUDGET_MODE=report -a vibecoder-api
 //   For both: 0/false/no/off mean off (with a warning); an unrecognised value means enforce (a typo never switches protection off).
 //   VIBEBUILD_KILL_SWITCH unset/0/false/off/no = running; ANY other value = every costed route answers 503 (and a warning is logged).
 //
@@ -32,19 +38,28 @@
 import { createWindowLimiter } from './rateWindow.js';
 import { reportFailure } from './failureReporter.js';
 import { clientIp, ipLabel } from './clientIp.js';
+import { langFromRequest, refusalText, userLangLookup as defaultLangLookup } from './refusalI18n.js';
 
-export const HARD_CEILING_USD = 10;                 // most the product books per UTC day; VIBEBUILD_DAILY_BUDGET_USD can only lower it
+export const FLOOR_CEILING_USD = 10;                // the day's ceiling never scales below this (VIBEBUILD_DAILY_BUDGET_USD can still lower it)
+/** Kept for callers and tests: the floor is the ceiling with no creators counted. */
+export const HARD_CEILING_USD = FLOOR_CEILING_USD;
+export const PER_CREATOR_USD = 0.5;                 // added to the ceiling per creator active in the last 24 h (COST_PER_CREATOR_USD can change it, 0 to 5)
+export const MAX_CEILING_DEFAULT_USD = 150;         // the hard maximum per UTC day (VIBEBUILD_MAX_DAILY_BUDGET_USD, 10 to MAX_CEILING_LIMIT_USD)
+export const MAX_CEILING_LIMIT_USD = 500;           // most the environment may set as the hard maximum
 export const USD_MICRO = 1_000_000;
 export const toMicro = (usd) => Math.round(usd * USD_MICRO);
 /**
- * List prices booked per call, in USD. The environment can only raise them.
+ * Prices booked per call, in USD: the MEASURED AVERAGES (answer 87; the 0.03 booked before was about 3 times the real cost). The environment
+ * can only raise them.
  * generate / retry / tweak: measured on the build server's outcomes.jsonl, 1 to 15 December 2026 (428 builds, 418 changes; failures, repairs and
- * fallback models included): mean 0.010 and 0.011, 95th percentile 0.021 and 0.024. Booked at 0.03, which leaves room for the extra repair
- * (one repair costs about 0.01) and for timed-out attempts, which are recorded as 0. About 1% of builds and 3% of changes cost more (the worst
- * since October: 0.14, a fallback model); the day's sum is still booked at about 3 times what is spent.
+ * fallback models included): mean 0.010 and 0.011, 95th percentile 0.021 and 0.024. Booked at 0.011 and 0.012: the mean plus about 10% for
+ * timed-out attempts, which outcomes.jsonl records as 0. The day's sum therefore tracks real spend; single expensive builds (worst since
+ * October: 0.14, a fallback model) average out over a day.
+ * revert: no model call (a git revert on the build server); 0.01 kept as a small booking for the build-server work.
+ * plan / ideas: one short model call each, 0.004 (#380).
  * If the worker goes back to a Sonnet-class generator (about 0.10 a build), raise VIBEBUILD_PRICE_*_USD first.
  */
-export const PRICE_FLOOR_USD = Object.freeze({ generate: 0.03, retry: 0.03, tweak: 0.03, revert: 0.01, plan: 0.004, ideas: 0.004 });
+export const PRICE_FLOOR_USD = Object.freeze({ generate: 0.011, retry: 0.011, tweak: 0.012, revert: 0.01, plan: 0.004, ideas: 0.004 });
 export const BUDGETED = Object.freeze(Object.keys(PRICE_FLOOR_USD));
 
 const MODES = ['off', 'report', 'enforce'];
@@ -100,14 +115,24 @@ export const killSwitchOn = (raw) => {
 export function costConfig(env = process.env) {
     const prices = {};
     for (const k of BUDGETED) prices[k] = toMicro(Math.max(PRICE_FLOOR_USD[k], usdOf(env[`VIBEBUILD_PRICE_${k.toUpperCase()}_USD`], PRICE_FLOOR_USD[k], 0, 5)));
-    const ceilingUsd = usdOf(env.VIBEBUILD_DAILY_BUDGET_USD, HARD_CEILING_USD, 0, HARD_CEILING_USD);
+    const maxUsd = usdOf(env.VIBEBUILD_MAX_DAILY_BUDGET_USD, MAX_CEILING_DEFAULT_USD, FLOOR_CEILING_USD, MAX_CEILING_LIMIT_USD);
+    // VIBEBUILD_DAILY_BUDGET_USD: an upper limit that can only LOWER the scaled ceiling (unset = no extra limit).
+    const lowerUsd = (env.VIBEBUILD_DAILY_BUDGET_USD === undefined || String(env.VIBEBUILD_DAILY_BUDGET_USD).trim() === '' || !Number.isFinite(Number(env.VIBEBUILD_DAILY_BUDGET_USD)))
+        ? null : usdOf(env.VIBEBUILD_DAILY_BUDGET_USD, maxUsd, 0, maxUsd);
+    // The ceiling with no creators counted (the floor, or lower): what the per-ADDRESS share is taken from, so one address cannot book more
+    // just because many other people are building.
+    const ceilingUsd = Math.min(FLOOR_CEILING_USD, lowerUsd ?? FLOOR_CEILING_USD);
     const share = usdOf(env.COST_IP_DAILY_SHARE, 0.15, 0.02, 0.5);
     return {
         mode: modeOf(env.COST_GUARD_MODE, 'report', 'COST_GUARD_MODE'),            // the per-ADDRESS windows
         userMode: modeOf(env.COST_USER_MODE, 'enforce', 'COST_USER_MODE'),         // the per-PERSON windows (generate 30/h and plan 20/h were always enforced)
-        budgetMode: modeOf(env.VIBEBUILD_BUDGET_MODE, 'report', 'VIBEBUILD_BUDGET_MODE'),
+        budgetMode: modeOf(env.VIBEBUILD_BUDGET_MODE, 'enforce', 'VIBEBUILD_BUDGET_MODE'),
         killSwitch: killSwitchOn(env.VIBEBUILD_KILL_SWITCH),
         ceilingUsd,
+        floorUsd: FLOOR_CEILING_USD,
+        maxUsd,
+        lowerUsd,
+        perCreatorUsd: usdOf(env.COST_PER_CREATOR_USD, PER_CREATOR_USD, 0, 5),
         prices,
         alertFraction: 0.8,
         // Pool CAPS inside the day's ceiling (not reservations; the ceiling still caps the total, and the caps add up to more than 100%):
@@ -138,6 +163,66 @@ export function costConfig(env = process.env) {
         // The baseline for callers who proved nothing (per ADDRESS, every mode). Same defaults as the per-person caps; tune on their own.
         unprovedHourly: Object.fromEntries(Object.entries(USER_HOURLY).map(([k, d]) => [k, intOf(env[`COST_UNPROVED_${k.toUpperCase()}_PER_HOUR`], intOf(env[`COST_USER_${k.toUpperCase()}_PER_HOUR`], d, 1, 500), 1, 500)])),
         userDaily: { retry: intOf(env.COST_USER_RETRY_PER_DAY, 20, 1, 500) },
+    };
+}
+
+/**
+ * The day's ceiling in USD for `activeCreators` (people who started a build or a change in the last 24 h).
+ * `null` (count unknown) = the hard maximum: the guard fails open. VIBEBUILD_DAILY_BUDGET_USD, when set, can only lower the result.
+ */
+export function dailyCeilingUsd(c, activeCreators) {
+    const n = Number.isFinite(activeCreators) && activeCreators >= 0 ? activeCreators : null;
+    const scaled = n === null ? c.maxUsd : Math.min(c.maxUsd, Math.max(c.floorUsd, c.perCreatorUsd * n));
+    return Math.round(Math.min(scaled, c.lowerUsd ?? Infinity) * USD_MICRO) / USD_MICRO;
+}
+
+/**
+ * Creators active in the last 24 h (distinct user_id on build_started / tweak_started), read at most every `ttlMs` and cached. `get()` never
+ * waits for the database: it returns the cached count (or null before the first answer) and starts a refresh in the background when the
+ * cached one is old. `load()` is the query: it resolves to a number or throws.
+ */
+export function createActiveCreators({ load, ttlMs = 10 * 60_000, now = () => Date.now(), log = console.warn, onFail = null } = {}) {
+    let count = null; let at = -Infinity; let inflight = null; let lastError = null;
+    const refresh = () => {
+        if (inflight || typeof load !== 'function') return inflight;
+        inflight = Promise.resolve().then(load).then((n) => {
+            const v = Number(n);
+            if (!Number.isFinite(v) || v < 0) throw new Error('malformed count');
+            count = Math.floor(v); at = now(); lastError = null;
+        }).catch((e) => {
+            lastError = e?.message || 'error';
+            at = now() - ttlMs + 60_000; // try again in a minute, not on every request
+            try { log(`[cost-guard] active creator count unavailable (${lastError}); using ${count === null ? 'the hard maximum' : `the last count ${count}`}`); } catch { /* never throws */ }
+            try { onFail?.(lastError, count); } catch { /* never throws */ }
+        }).finally(() => { inflight = null; });
+        return inflight;
+    };
+    return {
+        get() { if (now() - at >= ttlMs) void refresh(); return count; },
+        refresh,
+        state: () => ({ count, at: Number.isFinite(at) && count !== null ? new Date(at).toISOString() : null, error: lastError }),
+    };
+}
+
+/** The production count: one paged read of app_events (only user_id), never throws past `load` (the caller catches). */
+export function supabaseActiveCreatorsLoader(client, { timeoutMs = 3000, maxRows = 20_000 } = {}) {
+    return async () => {
+        const since = new Date(Date.now() - 86_400_000).toISOString();
+        const users = new Set();
+        const deadline = Date.now() + timeoutMs;
+        for (let from = 0; from < maxRows; from += 1000) {
+            if (Date.now() > deadline) throw new Error('count timed out');
+            const q = client.from('app_events').select('user_id').in('event', ['build_started', 'tweak_started']).gte('created_at', since).order('created_at').range(from, from + 999);
+            let timer;
+            const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('count timed out')), Math.max(1, deadline - Date.now())); timer.unref?.(); });
+            let r;
+            try { r = await Promise.race([q, limit]); } finally { clearTimeout(timer); }
+            if (r?.error) throw new Error(`count failed: ${r.error.code || r.error.message || 'error'}`);
+            const rows = Array.isArray(r?.data) ? r.data : [];
+            for (const row of rows) if (row?.user_id) users.add(row.user_id);
+            if (rows.length < 1000) break;
+        }
+        return users.size;
     };
 }
 
@@ -287,12 +372,13 @@ export function createCostStats({ now = () => Date.now(), log = console.log, log
 // ---- Refusals the app can handle ---------------------------------------------------------------------------------------------------
 // Old Android versions print the server's "error" text for a 429 as it is, and "HTTP <code>: <error>" for anything else; they never
 // parse "code". So every 429 here is a plain sentence a person can read, and the 503s are plain too. No upgrade or paywall wording.
+// The sentence is sent in the person's language when it is known (lib/refusalI18n.js); English below is the fallback.
 // `refusal` is the closed reason lib/buildRefusal.js writes on build_refused events; 503s are NOT "limit" (they are our outage or pause).
 const REFUSALS = {
     ip_limit: { status: 429, error: 'Too many requests from this network right now. Please try again in a while.', refusal: 'limit' },
     user_hourly: { status: 429, error: 'You are doing that too often. Please try again in a while.', refusal: 'hourly_limit' },
     user_daily: { status: 429, error: 'You have reached the limit for today. Please try again tomorrow.', refusal: 'daily_limit' },
-    daily_capacity: { status: 429, error: "We have reached today's build capacity. Please try again tomorrow.", refusal: 'limit' },
+    daily_capacity: { status: 429, error: 'Building is very busy right now. Please try again later.', refusal: 'limit', retryAfter: 1800 },
     paused: { status: 503, error: 'Building is paused for a short while. Please try again later.', refusal: 'paused', retryAfter: 600 },
     budget_unavailable: { status: 503, error: 'Building is temporarily unavailable. Please try again in a few minutes.', refusal: 'unavailable', retryAfter: 120 },
 };
@@ -309,6 +395,9 @@ export function createCostGuard({
     stats = createCostStats({ now, log }),
     resolveStore = null,
     onDecision = null,
+    activeCreators = null,      // createActiveCreators(): the count the ceiling scales with (null = no count, the hard maximum)
+    langLookup = null,          // createUserLangLookup(): the person's app language for a refusal (null = request headers only)
+    failOpenAlertMs = 10 * 60_000,
 } = {}) {
     let hourly = createWindowLimiter({ windowMs: WINDOW_MS, max: 1, maxKeys: 20_000, now });
     let dayCount = createDayCounter({ now });
@@ -330,6 +419,25 @@ export function createCostGuard({
 
     const alert = async (day, key, flow, message, ctx) => {
         try { if (await getStore().mark(day, key)) report(flow, new Error(message), ctx); } catch { /* an alert never fails a request */ }
+    };
+    // Alerts that cannot be deduped in the store (because the store is what failed): at most one per `failOpenAlertMs` per machine and flow.
+    const lastLocal = new Map();
+    const alertLocal = (flow, message, ctx) => {
+        const t = lastLocal.get(flow);
+        if (t !== undefined && now() - t < failOpenAlertMs) return;
+        lastLocal.set(flow, now());
+        try { report(flow, new Error(message), ctx); } catch { /* never throws */ }
+    };
+    const creatorsNow = () => { try { return activeCreators ? activeCreators.get() : null; } catch { return null; } };
+    /** The day's ceiling in USD right now (scaled by active creators; the hard maximum when the count is unknown). */
+    const ceilingNow = (c = cfg()) => dailyCeilingUsd(c, creatorsNow());
+    /** Adds the person's language to a refusal (only when one is sent, so a lookup never slows an allowed request). */
+    const localized = async (r, req, userId) => {
+        try {
+            const lang = langFromRequest(req) || (langLookup && userId ? await langLookup.get(userId) : null);
+            if (lang) r.lang = lang;
+        } catch { /* English */ }
+        return r;
     };
 
     // report mode only: so the first production deploy can prove which address the guard sees (fly-client-ip vs express req.ip).
@@ -472,7 +580,7 @@ export function createCostGuard({
      * `release` gives the booking back (use it only when nothing was spent).
      * @returns {Promise<{ok:true, release:()=>Promise<void>}|{ok:false,...}>}
      */
-    async function book(kind, { established = false, internal = false, anonymousBot = false, req } = {}) {
+    async function book(kind, { established = false, internal = false, anonymousBot = false, req, userId = null } = {}) {
         const c = cfg();
         const noop = { ok: true, release: async () => {}, attach: async () => {} };
         if (c.killSwitch && KILLABLE.has(kind)) { note(kind, 'paused', 'kill_switch', req); return refusalBody('paused'); }
@@ -480,7 +588,8 @@ export function createCostGuard({
         const enforce = c.budgetMode === 'enforce';
         const priced = BUDGETED.includes(kind);
         const micro = priced ? c.prices[kind] : 0;
-        const ceilingMicro = toMicro(c.ceilingUsd);
+        const ceilingUsd = ceilingNow(c);
+        const ceilingMicro = toMicro(ceilingUsd);
         const pool = internal ? (anonymousBot ? 'bot_anon' : 'bot') : established ? 'est' : 'new';
         const poolCapMicro = Math.floor(ceilingMicro * (pool === 'bot_anon' ? c.botAnonShare : pool === 'bot' ? c.botShare : pool === 'est' ? 1 - c.newReserve : 1 - c.reserveShare));
         const capMicro = ceilingMicro;
@@ -488,19 +597,20 @@ export function createCostGuard({
         let r;
         try { r = await getStore().book(day, micro, capMicro, kind, pool, poolCapMicro); }
         catch (e) {
-            log(`[cost-guard] budget store unusable${enforce ? ', refusing' : ', allowing (report mode)'}: ${e?.message || 'error'}`);
-            note(kind, enforce ? 'budget_unavailable' : 'would_budget_unavailable', c.budgetMode, req);
-            if (enforce) { try { report('capacity:vibebuild_budget_store', new Error('VibeBuild budget store unusable: builds refused'), { mode: c.budgetMode }); } catch { /* never throws */ } return refusalBody('budget_unavailable'); }
+            // FAIL OPEN (answer 87): a budget we cannot read must not stop people building. Allowed, logged, and the owner is alerted.
+            log(`[cost-guard] budget store unusable, allowing (fail open, mode=${c.budgetMode}): ${e?.message || 'error'}`);
+            stats.record(kind, 'allowed_fail_open', c.budgetMode); // counted, but not a refusal: no rate_limited event
+            alertLocal('capacity:vibebuild_budget_store', 'VibeBuild budget store unusable: builds are ALLOWED without a spend ceiling (fail open) until it recovers', { mode: c.budgetMode, kind });
             return noop;
         }
         if (!r.ok) {
             const decision = r.reason === 'paused' ? 'paused' : 'daily_capacity';
-            if (decision === 'daily_capacity' && r.reason === 'global_cap') await alert(day, 'alert_cap', 'capacity:vibebuild_budget_ceiling', 'VibeBuild reached its daily spend ceiling: costed routes refuse until the next UTC day', { booked_usd: (r.booked / USD_MICRO).toFixed(2), ceiling_usd: String(c.ceilingUsd) });
+            if (decision === 'daily_capacity' && r.reason === 'global_cap') await alert(day, 'alert_cap', 'capacity:vibebuild_budget_ceiling', `VibeBuild reached its daily spend ceiling${enforce ? ': costed routes refuse until the ceiling rises or the next UTC day' : ' (report mode: nothing refused)'}`, { booked_usd: (r.booked / USD_MICRO).toFixed(2), ceiling_usd: String(ceilingUsd), active_creators: String(creatorsNow() ?? 'unknown') });
             note(kind, enforce ? decision : `would_${decision}`, c.budgetMode, req);
-            return enforce ? refusalBody(decision) : noop;
+            return enforce ? localized(refusalBody(decision), req, userId) : noop;
         }
         stats.record(kind, 'allowed', c.budgetMode);
-        if (r.booked >= ceilingMicro * c.alertFraction) await alert(day, 'alert_warn', 'capacity:vibebuild_budget_80pct', `VibeBuild spend reached ${Math.round(c.alertFraction * 100)}% of the daily ceiling`, { booked_usd: (r.booked / USD_MICRO).toFixed(2), ceiling_usd: String(c.ceilingUsd) });
+        if (r.booked >= ceilingMicro * c.alertFraction) await alert(day, 'alert_warn', 'capacity:vibebuild_budget_80pct', `VibeBuild spend reached ${Math.round(c.alertFraction * 100)}% of the daily ceiling`, { booked_usd: (r.booked / USD_MICRO).toFixed(2), ceiling_usd: String(ceilingUsd) });
         if (!micro) return noop;
         let released = false; let heldFor = null;
         return {
@@ -532,10 +642,13 @@ export function createCostGuard({
         const c = cfg();
         let today = null;
         try { today = await getStore().get(utcDay(now())); } catch { today = null; }
+        const ceilingUsd = ceilingNow(c);
+        const r2 = (x) => Math.round(x * 100) / 100;
         return {
-            mode: c.mode, budgetMode: c.budgetMode, killSwitch: c.killSwitch, ceilingUsd: c.ceilingUsd,
+            mode: c.mode, budgetMode: c.budgetMode, killSwitch: c.killSwitch, ceilingUsd,
+            ceilingRule: { floorUsd: c.floorUsd, perCreatorUsd: c.perCreatorUsd, maxUsd: c.maxUsd, lowerUsd: c.lowerUsd, activeCreators24h: creatorsNow(), count: activeCreators ? activeCreators.state() : null, failOpen: true },
             prices: Object.fromEntries(Object.entries(c.prices).map(([k, v]) => [k, v / USD_MICRO])),
-            ipDailyUsd: c.ipDailyMicro / USD_MICRO, poolCapsUsd: { established: c.ceilingUsd * (1 - c.newReserve), new: c.ceilingUsd * (1 - c.reserveShare), bot: c.ceilingUsd * c.botShare, botAnonymous: c.ceilingUsd * c.botAnonShare },
+            ipDailyUsd: c.ipDailyMicro / USD_MICRO, poolCapsUsd: { established: r2(ceilingUsd * (1 - c.newReserve)), new: r2(ceilingUsd * (1 - c.reserveShare)), bot: r2(ceilingUsd * c.botShare), botAnonymous: r2(ceilingUsd * c.botAnonShare) },
             today: today && { bookedUsd: today.booked / USD_MICRO, calls: today.calls, byKindUsd: Object.fromEntries(Object.entries(today.byKind).map(([k, v]) => [k, Number(v) / USD_MICRO])), byPoolUsd: Object.fromEntries(Object.entries(today.byPool || {}).map(([k, v]) => [k, Number(v) / USD_MICRO])), paused: today.paused, lateBookings: today.late },
             callers: [...callers.entries()].map(([k, e]) => { const [kind, version] = k.split('|'); return { kind, version, proved: e.proved, tokenless: e.tokenless }; }),
             scope: 'IP and per-person windows: this machine since its last restart. Budget: all machines, database.',
@@ -553,18 +666,28 @@ export function createCostGuard({
         stats.reset();
     }
 
-    return { precheck, precheckIp, precheckUser, book, sweepHolds, _store: () => getStore(), snapshot, stats, config: cfg, reset, note, setDecisionSink: (fn) => { sink = fn; } };
+    return { precheck, precheckIp, precheckUser, book, sweepHolds, _store: () => getStore(), snapshot, stats, config: cfg, ceiling: () => ceilingNow(), localize: localized, reset, note, setDecisionSink: (fn) => { sink = fn; } };
 }
 
 // Production singleton. The store is the database (service role client); outside the test runner there is no memory fallback.
 let supabaseClient = null;
+const inTests = () => process.env.NODE_ENV === 'test' || Boolean(process.env.NODE_TEST_CONTEXT);
 const resolveDefaultStore = () => {
-    if (process.env.NODE_ENV === 'test' || process.env.NODE_TEST_CONTEXT) return new MemorySpendStore();
+    if (inTests()) return new MemorySpendStore();
     if (!supabaseClient) throw new Error('spend store not wired');
     return createSupabaseSpendStore(supabaseClient, { timeoutMs: intOf(process.env.COST_BUDGET_RPC_TIMEOUT_MS, 2500, 200, 10000) });
 };
-export const costGuard = createCostGuard({ resolveStore: resolveDefaultStore });
-export function useSupabaseForSpend(client) { supabaseClient = client; }
+let lastCountAlert = -Infinity;
+const defaultActiveCreators = createActiveCreators({
+    load: () => { if (inTests()) return 0; if (!supabaseClient) throw new Error('not wired'); return supabaseActiveCreatorsLoader(supabaseClient)(); },
+    onFail: (why) => {
+        if (Date.now() - lastCountAlert < 60 * 60_000) return; // at most one an hour per machine
+        lastCountAlert = Date.now();
+        try { reportFailure('capacity:vibebuild_active_creators', new Error('VibeBuild cost guard cannot count active creators: the ceiling uses the last count or the hard maximum (fail open)'), { error: String(why).slice(0, 60) }); } catch { /* never throws */ }
+    },
+});
+export const costGuard = createCostGuard({ resolveStore: resolveDefaultStore, activeCreators: defaultActiveCreators, langLookup: defaultLangLookup });
+export function useSupabaseForSpend(client) { supabaseClient = client; defaultLangLookup.setClient(client); void defaultActiveCreators.refresh(); }
 /** Tests only. */
 export function _setWarnLog(fn) { warnLog = fn; warned.clear(); }
 
@@ -572,5 +695,6 @@ export function _setWarnLog(fn) { warnLog = fn; warned.clear(); }
 export function sendRefusal(res, r, { refuse = null } = {}) {
     if (r.retryAfter) res.set('Retry-After', String(r.retryAfter));
     if (refuse) refuse(res, r.refusal, r.decision);
-    return res.status(r.status).json(r.body);
+    const text = refusalText(r.decision, r.lang || langFromRequest(res.req));
+    return res.status(r.status).json(text ? { ...r.body, error: text } : r.body);
 }

@@ -53,10 +53,36 @@ build that started and then failed, a stream that ends without a result, or a dr
 - `COST_USER_<ROUTE>_PER_HOUR`, `COST_USER_RETRY_PER_DAY`, `COST_IP_*`, `COST_NEW_RESERVE`, `COST_ESTABLISHED_RESERVE`, `COST_BOT_SHARE`,
   `COST_BOT_ANON_SHARE`, `COST_HOLD_MINUTES`, `COST_BUDGET_RPC_TIMEOUT_MS`, `COST_ESTABLISHED_DAYS`.
 
+## Daily budget: enforced, scaling, fail open (owner answer 87, 2026-12-16)
+
+- **Ceiling** = `min(VIBEBUILD_DAILY_BUDGET_USD if set, min(VIBEBUILD_MAX_DAILY_BUDGET_USD, max($10, $0.50 x creators active in the last 24 h)))`.
+  The hard maximum defaults to $150 a day (the environment can set 10 to 500). `VIBEBUILD_DAILY_BUDGET_USD` can only lower the result.
+  `COST_PER_CREATOR_USD` changes the $0.50. "Active" = distinct `user_id` on `build_started` / `tweak_started` events in the last 24 h,
+  read from `app_events` at most every 10 minutes per machine and cached. The per-address daily share stays 15% of the $10 floor.
+- **Booked prices** are the measured averages: generate and retry $0.011, tweak $0.012 (mean $0.010 / $0.011 per build / change, 1 to 15 Dec,
+  plus about 10% for timed-out attempts recorded as 0), revert $0.01, plan and ideas $0.004. The environment can only raise them.
+- **Fail open.** If the budget store (database) cannot be read or written, the request is allowed, a `[cost-guard] budget store unusable,
+  allowing (fail open ...)` line is logged and a `capacity:vibebuild_budget_store` report goes to the failure reporter (deduped and emailed to the
+  owner), at most one per 10 minutes per machine. If the creator count cannot be read, the last known count is used, or the hard maximum when
+  there is none, and a `capacity:vibebuild_active_creators` report is sent (at most one an hour per machine).
+- **Refusal** when the ceiling is reached: 429, `code: daily_capacity`, `Retry-After: 1800`, text "Building is very busy right now. Please try
+  again later." in the person's language (below). The free per-person limits are unchanged: 30 builds a day, 50 changes per project.
+- **Rollback (one value):** `flyctl secrets set VIBEBUILD_BUDGET_MODE=report -a vibecoder-api` (books and counts, refuses nothing).
+- **Status:** `GET /api/generate-auth/stats` (worker secret) → `costGuard.ceilingUsd`, `costGuard.ceilingRule` (floor, per creator, maximum,
+  env limit, active creators, when counted), `costGuard.today`.
+
+### Refusal language
+
+`lib/refusalI18n.js`. The language is taken from the request (`language`/`lang` in the body, `?lang`, `x-app-language`, then
+`Accept-Language`, which browsers send), else for a budget refusal from the person's last reported app language (`app_events.props.lang`,
+looked up only when a refusal is sent, 800 ms at most, cached 6 h). Words: `lib/refusalStrings.json` (generated from the Android strings
+`err_rate_limit` and `create_busy_body_free` by `scripts/gen-refusal-strings.mjs`, 74 languages) and `lib/refusalCapacityStrings.json` (the
+capacity sentence, hand-written, not reviewed by native speakers). English keeps the guard's own sentences.
+
 ## Modes
 
-`COST_GUARD_MODE` (the per-address windows) and `VIBEBUILD_BUDGET_MODE` (the budget) are each `off | report | enforce`, both defaulting to
-**report**: decisions are counted and persisted but nothing is refused. `COST_USER_MODE` (the per-person windows) defaults to `enforce`,
+`COST_GUARD_MODE` (the per-address windows) is `off | report | enforce`, defaulting to **report**: decisions are counted and persisted but
+nothing is refused. `VIBEBUILD_BUDGET_MODE` (the budget) defaults to **enforce** since 2026-12-16 (see above). `COST_USER_MODE` (the per-person windows) defaults to `enforce`,
 because the hourly caps on generate and plan existed before and stay on; the person is identified by the proven id, not by the address. `0/false/no` read as `off` (with a warning); any other unrecognised
 value reads as `enforce`, so a typo never switches protection off. `GENERATE_AUTH_MODE` is unchanged (`report` by default).
 
@@ -88,7 +114,8 @@ worker secret (`costGuard` field).
 | sign-in service unavailable | 503 + `Retry-After` | `auth_unavailable` | "HTTP 503: ..." |
 | person caps | 429 | `fair_use_limit`, `user_hourly`, `user_daily` | the server sentence, plainly |
 | address cap, budget ceiling | 429 | `ip_limit`, `daily_capacity` | the server sentence, plainly |
-| kill switch, operator pause, store down | 503 + `Retry-After` | `paused`, `budget_unavailable` | "HTTP 503: ..." |
+| kill switch, operator pause | 503 + `Retry-After` | `paused` | "HTTP 503: ..." |
+| budget store down | allowed (fail open) | | the build runs |
 
 Response shapes keep the plain `error` string the apps read. `stream:true` clients keep their SSE path. Plan and suggest-ideas work without a
 token (a small per-address allowance); over the limit suggest-ideas still answers 200 with built-in ideas.
