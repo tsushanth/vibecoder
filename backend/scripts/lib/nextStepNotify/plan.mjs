@@ -65,7 +65,11 @@ export async function planRun({ store, now, policy = DEFAULT_POLICY, isSuppresse
         if (!channel) { skip('no_contact'); continue; }
         if (channel === 'email' && isSuppressed(u.email)) { skip('suppressed', { channel }); continue; }
         if (active.has(userId)) { skip('recently_active', { channel }); continue; }
-        const rows = logBy.get(userId) || [];
+        const all = logBy.get(userId) || [];
+        // Rows of other message types (the weekly visitor summary) do not count toward these caps or streaks, but nobody gets two notices
+        // from this job within 20 hours.
+        const rows = all.filter((r) => !r.kind || r.kind === 'next_step');
+        if (all.some((r) => r.kind && r.kind !== 'next_step' && counted(r) && now - Date.parse(r.created_at) < 20 * HOUR)) { skip('same_day', { channel }); continue; }
         if (rows.some((r) => counted(r) && withinDays(r.created_at, policy.userCapDays, now))) { skip('weekly_cap', { channel }); continue; }
         if (respectWindow && !insideWindow(now, usualHourUtc(mine.map((p) => p.created_at)), policy.windowHours)) { skip('outside_window', { channel }); continue; }
 
