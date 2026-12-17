@@ -150,6 +150,11 @@ async function openPage(context, files, { store, who, waSeen }) {
             const rec = (u) => { try { window.__vbWa = window.__vbWa || []; window.__vbWa.push(String(u)); } catch (e) { /* ignore */ } };
             window.open = function (u) { rec(u); return null; };
             document.addEventListener('click', (e) => { const a = e.target && e.target.closest && e.target.closest('a[href]'); if (a && /whatsapp|wa\.me/i.test(a.href)) { rec(a.href); e.preventDefault(); } }, true);
+            // a link made in code and clicked without being added to the page never reaches the document listener
+            const click = HTMLAnchorElement.prototype.click;
+            HTMLAnchorElement.prototype.click = function () { if (/whatsapp|wa\.me/i.test(this.href)) { rec(this.href); return; } return click.call(this); };
+            const assign = (u) => { if (/whatsapp|wa\.me/i.test(String(u))) rec(u); };
+            try { const la = window.location.assign.bind(window.location); window.location.assign = (u) => { assign(u); if (!/whatsapp|wa\.me/i.test(String(u))) la(u); }; } catch (e) { /* not replaceable */ }
         });
     }
     if (store) {
@@ -214,6 +219,7 @@ export async function flowCheck(files, { kind, spec = null, expectNumber = null,
         }
         // whatsapp
         const waSeen = [];
+        browser.on('targetcreated', (t) => { try { if (WA_URL.test(t.url())) waSeen.push(t.url()); } catch { /* ignore */ } });
         const page = await openPage(browser.defaultBrowserContext(), runFiles, { waSeen });
         await press(page, /add|\+|buy|cart|bag|añadir|agregar|adicionar|ajouter|hinzufügen|aggiungi|tambah|ekle/i, 4);
         await fill(page, TOKEN);
