@@ -1,5 +1,13 @@
 # Deployed releases (Play)
 
+## Canonical URLs for Search Console duplicates: web v56, 2026-12-17 ~03:00 UTC (PR #448)
+- `vibebuild-web` v55 -> v56, image registry.fly.io/vibebuild-web:deployment-01MA0ZHGVG8H6JC1BV5PVGKR80, `flyctl deploy --remote-only` from `web/` of a clean clone of origin/main cb78346e. `web` tree 3816bd8200d4beb0c650585c9e65a121800fa145 = origin/main's. No secret or `fly.toml` change.
+- Rode along: only #448 (no other `web/` change on main since v55 at ec33968e).
+- Fix for Search Console "Duplicate without user-selected canonical" (emailed 2026-12-17 02:32 UTC). Every indexable page has a self-referencing canonical without a query string (`src/lib/seo.ts`); sign-in pages, the signed-in app, /admin and /connect send `X-Robots-Tag: noindex`; the sitemap is built from the same list (adds /from-screenshot and /sms; root is `https://vibebuild.cc`). robots.txt unchanged.
+- Live: /, /?ref=x, /?lang=es, /?utm_source=x all canonical `https://vibebuild.cc`; /about, /faq, /blog, a blog post, /browse canonical to themselves; all 15 sitemap URLs answer 200 and canonicalize to exactly their sitemap URL; /blog/nope 404 with noindex; /login, /signup, /dashboard, /connect carry `x-robots-tag: noindex`.
+- claudevin deploy-notes listed only the six Android-only PRs; `agentctl deployed` NOT run.
+- Owner step left: Search Console "Validate fix" (needs the owner's login).
+
 ## Maker role, no open admin pages, designed first impression: vibe-proxy v24, API v142, build server, 2026-12-17 ~02:15-02:35 UTC (PRs #445, #446; wires #443)
 - `vibe-proxy` v23 -> v24, image registry.fly.io/vibe-proxy:deployment-01MA0WGR250W4XYFZH2EDFV8GC, `flyctl deploy --remote-only --ha=false` from a clean clone of origin/main 58fcbc6 (since v23 `platform/` changed only in #445). New secret `MAKER_ROLE_ENABLED=true` (staged, applied by v24). No existing secret changed. `/health` 200; `auth/maker.js` on the machine hashes the same as the clone.
 - Migration `platform/store/migrations/012_app_makers.sql` APPLIED right after v24 started (Supabase owvvrljdfnhntwedepkl, execute_sql in one transaction, recorded in `platform.schema_migrations` with its checksum, as 011 was). The proxy does not run migrations at start. For about 3 minutes v24 ran without the table: maker lookups failed closed (maker false) and no maker write was attempted. `platform.app_makers` RLS on.
