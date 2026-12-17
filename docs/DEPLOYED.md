@@ -1,5 +1,15 @@
 # Deployed releases (Play)
 
+## Test-hygiene runtime bits of #441: API v143, 2026-12-17 ~03:55 UTC
+- `vibecoder-api` v142 -> v143, image registry.fly.io/vibecoder-api:deployment-01MA127EB67J2RP3VAF3MPR7T5, `flyctl deploy --remote-only` from a clean clone of origin/main 87f0ad03 (`backend` tree 528de5c7e91a3f398ef657dc7d51599544b98312). No secret, migration or `fly.toml` change.
+- Rode along: only #441 over v142 (58fcbc6). Its runtime part: `routes/projects.routes.js` unrefs its three housekeeping intervals, `lib/generateAuth.js` clears its 2 s timer once the race is decided. No behaviour change intended; the rest of #441 is tests and CI.
+- Parity: sha256 of `/app/lib/generateAuth.js` (e9f32423...) and `/app/routes/projects.routes.js` (3a3e46b9...) on the machine = the clone.
+- Live: `/api/health` 200, `/api/me/build-limits` 401 signed out, `/api/projects/suggestions?lang=de` German chips; boot log shows the next-step and autopilot sweeps started and the browse cache refreshed (86 projects).
+- Tests at 87f0ad03: backend 1615 pass, 0 fail.
+- Audit of the other VibeBuild servers against origin/main 87f0ad03 at the same time: `vibebuild-web` v56 (cb78346e), `vibe-proxy` v24 (58fcbc6; #441 touched only `gate/` and tests there, and `gate/` is not in the image), `vibecoder-deploy` v25 (c250cde) and `vibebuild-sms-bot` v4 (6e61287; since then only #441's test and package.json script changes) carry everything merged for their paths. Build server: of the worker files changed on main on 2026-12-16, the only one that differs on the box is `lib/vibeFake.js`, the box's own copy (see the v24 entry); 13 older worker files are absent on the box and 6 older ones differ, all last changed on main before 2026-12-16 (the box is a fork).
+- claudevin deploy-notes listed only the six Android-only PRs (#330, #349, #350, #351, #352, #355); none rides a server deploy. `agentctl deployed` NOT run.
+- Rollback: `flyctl deploy --image registry.fly.io/vibecoder-api:deployment-01MA0WM31M84N9QRC95DTHYTM0 -a vibecoder-api` (v142).
+
 ## Canonical URLs for Search Console duplicates: web v56, 2026-12-17 ~03:00 UTC (PR #448)
 - `vibebuild-web` v55 -> v56, image registry.fly.io/vibebuild-web:deployment-01MA0ZHGVG8H6JC1BV5PVGKR80, `flyctl deploy --remote-only` from `web/` of a clean clone of origin/main cb78346e. `web` tree 3816bd8200d4beb0c650585c9e65a121800fa145 = origin/main's. No secret or `fly.toml` change.
 - Rode along: only #448 (no other `web/` change on main since v55 at ec33968e).
