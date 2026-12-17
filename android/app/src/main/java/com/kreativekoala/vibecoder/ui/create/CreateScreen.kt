@@ -273,7 +273,7 @@ fun CreateScreen(
                 onNewApp = { viewModel.newChat() },
                 onTweak = { text, via -> viewModel.tweakProject(text, via) },
                 onDraftDropped = { viewModel.dropTweakDraft() },
-                onPublishOneTap = { viewModel.publishOneTap() },
+                onPublishOneTap = { viewModel.publishOneTap(it) },
                 onUpgrade = onNavigateToSubscriptions,
                 modifier = Modifier,
                 whileBuilding = { NotifyWhenReady(onAllowed = pushViewModel::onNotificationsAllowed) },
@@ -417,9 +417,21 @@ fun CreateScreen(
                     }
                 }
 
+                // Today's builds in plain words; asked again each time this screen comes back (after a build), hidden on error
+                LaunchedEffect(Unit) { viewModel.loadBuildLimits() }
+                uiState.buildsLeft?.let { b ->
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.create_builds_left_today, b.left, b.limit),
+                        color = TextSecondary,
+                        fontSize = 12.sp,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Build from Telegram: shown right under the prompt box on every visit
+                // Build from Telegram: the one Telegram promotion on this screen (the top banner stays off on the Create tab)
                 TelegramPromoCard()
 
                 Spacer(modifier = Modifier.height(24.dp))

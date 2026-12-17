@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Publish card (link, visibility, security findings) and the Create screen build limit line. Report items 7 and 10. -->
+<resources>
+    <string name="publish_visibility_link">Bağlantıya sahip herkes görebilir</string>
+    <string name="publish_security_none">Güvenlik sorunu bulunamadı</string>
+    <string name="publish_security_public_admin">Herkesin açabileceği bir yönetici sayfası</string>
+    <string name="publish_security_secret_in_code">Kodda bir anahtar veya şifre yazılı</string>
+    <string name="publish_security_anyone_can_delete">Herkes satır silebilir</string>
+    <string name="create_builds_left_today">Bugün %2$d derlemeden %1$d kaldı</string>
+</resources>
