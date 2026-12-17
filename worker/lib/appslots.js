@@ -198,10 +198,10 @@ export function slotNotes(slots) {
     return out;
 }
 
-/** Notes with the slot sentences added to "changed" (once). */
+/** Notes with the slot sentences put first in "changed" (once): the API cuts each note at 400 characters, so they must not come last. */
 export function withSlotNotes(notes, slots) {
     const add = slotNotes(slots).filter((s) => !(notes?.changed || '').includes(s));
     if (!add.length) return notes;
-    const changed = [notes?.changed, ...add].filter(Boolean).join(' ');
+    const changed = [...add, notes?.changed].filter(Boolean).join(' ');
     return { ...(notes || {}), changed };
 }
