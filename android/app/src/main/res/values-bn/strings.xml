@@ -20,6 +20,7 @@
     <string name="delete_label">মুছুন</string>
     <string name="public_label">সর্বজনীন</string>
     <string name="private_label">ব্যক্তিগত</string>
+    <string name="unlisted_label">তালিকাভুক্ত নয়</string>
     <string name="sign_out">সাইন আউট</string>
     <string name="tab_apps">অ্যাপ</string>
     <string name="tab_create">তৈরি করুন</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">এই অ্যাপ উন্নত করুন</string>
     <string name="cd_dismiss">বন্ধ করুন</string>
     <string name="project_detail_export_android">Android অ্যাপ এক্সপোর্ট করুন</string>
-    <string name="project_detail_preview_iphone">iPhone-এ প্রিভিউ করুন (Expo Go)</string>
     <string name="project_detail_building_apk">APK তৈরি হচ্ছে...</string>
     <string name="apps_pro_never_wait">Pro ব্যবহারকারীদের অপেক্ষা করতে হয় না</string>
     <string name="apps_pro_never_wait_body">ফ্রি বিল্ডার শেয়ার করা হয়। Pro-তে পাবেন অগ্রাধিকার সারি, দ্রুত বিল্ড এবং কোনো ব্যর্থতা নয়।</string>

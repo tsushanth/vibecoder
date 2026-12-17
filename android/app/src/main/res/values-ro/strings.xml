@@ -20,6 +20,7 @@
     <string name="delete_label">Șterge</string>
     <string name="public_label">Public</string>
     <string name="private_label">Privat</string>
+    <string name="unlisted_label">Nelistat</string>
     <string name="sign_out">Deconectare</string>
     <string name="tab_apps">Aplicații</string>
     <string name="tab_create">Creează</string>
@@ -356,7 +357,6 @@
     <string name="cd_improve_app">Îmbunătățește această aplicație</string>
     <string name="cd_dismiss">Închide</string>
     <string name="project_detail_export_android">Exportă aplicația Android</string>
-    <string name="project_detail_preview_iphone">Previzualizează pe iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Se construiește APK-ul...</string>
     <string name="apps_pro_never_wait">Utilizatorii Pro nu așteaptă niciodată</string>
     <string name="apps_pro_never_wait_body">Builderele gratuite sunt partajate. Pro îți oferă o coadă prioritară, construiri mai rapide și zero eșecuri.</string>

@@ -21,6 +21,7 @@
     <string name="delete_label">Delete</string>
     <string name="public_label">Public</string>
     <string name="private_label">Private</string>
+    <string name="unlisted_label">Unlisted</string>
     <string name="sign_out">Sign Out</string>
 
     <!-- Tabs -->
@@ -443,7 +444,6 @@
     <string name="cd_improve_app">Improve this app</string>
     <string name="cd_dismiss">Dismiss</string>
     <string name="project_detail_export_android">Export Android App</string>
-    <string name="project_detail_preview_iphone">Preview on iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Building APK...</string>
     <string name="apps_pro_never_wait">Pro users never wait</string>
     <string name="apps_pro_never_wait_body">Free builders are shared. Pro gets you a priority queue, faster builds, and no failures.</string>

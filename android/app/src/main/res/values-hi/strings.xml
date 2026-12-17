@@ -21,6 +21,7 @@
     <string name="delete_label">हटाएँ</string>
     <string name="public_label">सार्वजनिक</string>
     <string name="private_label">निजी</string>
+    <string name="unlisted_label">असूचीबद्ध</string>
     <string name="sign_out">साइन आउट</string>
 
     <!-- Tabs -->
@@ -404,7 +405,6 @@
     <string name="cd_improve_app">इस ऐप को बेहतर बनाएं</string>
     <string name="cd_dismiss">बंद करें</string>
     <string name="project_detail_export_android">Android ऐप एक्सपोर्ट करें</string>
-    <string name="project_detail_preview_iphone">iPhone पर प्रीव्यू (Expo Go)</string>
     <string name="project_detail_building_apk">APK बन रहा है…</string>
     <string name="apps_pro_never_wait">Pro उपयोगकर्ताओं को कभी इंतज़ार नहीं करना पड़ता</string>
     <string name="apps_pro_never_wait_body">मुफ़्त बिल्डर साझा होते हैं। Pro में आपको प्राथमिकता वाली कतार, तेज़ बिल्ड और कोई विफलता नहीं मिलती।</string>

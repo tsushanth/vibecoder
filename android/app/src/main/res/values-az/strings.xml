@@ -20,6 +20,7 @@
     <string name="delete_label">Sil</string>
     <string name="public_label">Açıq</string>
     <string name="private_label">Gizli</string>
+    <string name="unlisted_label">Siyahıda deyil</string>
     <string name="sign_out">Çıxış</string>
     <string name="tab_apps">Tətbiqlər</string>
     <string name="tab_create">Yarat</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Bu tətbiqi təkmilləşdir</string>
     <string name="cd_dismiss">Bağla</string>
     <string name="project_detail_export_android">Android tətbiqini ixrac et</string>
-    <string name="project_detail_preview_iphone">iPhone-da önbaxış (Expo Go)</string>
     <string name="project_detail_building_apk">APK hazırlanır...</string>
     <string name="apps_pro_never_wait">Pro istifadəçiləri heç vaxt gözləmir</string>
     <string name="apps_pro_never_wait_body">Pulsuz yığıcılar paylaşılır. Pro ilə prioritet növbə, daha sürətli yığmalar və xətasız işləmə əldə edirsiniz.</string>

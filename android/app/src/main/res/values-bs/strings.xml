@@ -20,6 +20,7 @@
     <string name="delete_label">Izbriši</string>
     <string name="public_label">Javno</string>
     <string name="private_label">Privatno</string>
+    <string name="unlisted_label">Nije na listi</string>
     <string name="sign_out">Odjavi se</string>
     <string name="tab_apps">Aplikacije</string>
     <string name="tab_create">Kreiraj</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Poboljšaj ovu aplikaciju</string>
     <string name="cd_dismiss">Odbaci</string>
     <string name="project_detail_export_android">Izvezi Android aplikaciju</string>
-    <string name="project_detail_preview_iphone">Pregled na iPhoneu (Expo Go)</string>
     <string name="project_detail_building_apk">Izrada APK-a...</string>
     <string name="apps_pro_never_wait">Pro korisnici nikad ne čekaju</string>
     <string name="apps_pro_never_wait_body">Besplatni korisnici dijele resurse. Pro vam donosi prioritetni red, brže izrade i bez grešaka.</string>

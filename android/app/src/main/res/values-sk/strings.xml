@@ -20,6 +20,7 @@
     <string name="delete_label">Odstrániť</string>
     <string name="public_label">Verejné</string>
     <string name="private_label">Súkromné</string>
+    <string name="unlisted_label">Nezaradené</string>
     <string name="sign_out">Odhlásiť sa</string>
     <string name="tab_apps">Aplikácie</string>
     <string name="tab_create">Vytvoriť</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Vylepšiť túto aplikáciu</string>
     <string name="cd_dismiss">Zavrieť</string>
     <string name="project_detail_export_android">Exportovať aplikáciu pre Android</string>
-    <string name="project_detail_preview_iphone">Ukážka na iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Zostavuje sa APK...</string>
     <string name="apps_pro_never_wait">Používatelia Pro nikdy nečakajú</string>
     <string name="apps_pro_never_wait_body">Bezplatné zostavovače sú zdieľané. Pro vám prináša prioritný rad, rýchlejšie zostavenia a žiadne zlyhania.</string>

@@ -21,6 +21,7 @@
     <string name="delete_label">Elimina</string>
     <string name="public_label">Pubblico</string>
     <string name="private_label">Privato</string>
+    <string name="unlisted_label">Non in elenco</string>
     <string name="sign_out">Esci</string>
 
     <!-- Tabs -->
@@ -404,7 +405,6 @@
     <string name="cd_improve_app">Migliora questa app</string>
     <string name="cd_dismiss">Chiudi</string>
     <string name="project_detail_export_android">Esporta app Android</string>
-    <string name="project_detail_preview_iphone">Anteprima su iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Creazione dell\'APK…</string>
     <string name="apps_pro_never_wait">Gli utenti Pro non aspettano mai</string>
     <string name="apps_pro_never_wait_body">I builder gratuiti sono condivisi. Con Pro hai una coda prioritaria, creazioni più veloci e nessun errore.</string>

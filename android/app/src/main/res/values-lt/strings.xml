@@ -20,6 +20,7 @@
     <string name="delete_label">Ištrinti</string>
     <string name="public_label">Viešas</string>
     <string name="private_label">Privatus</string>
+    <string name="unlisted_label">Neįtrauktas į sąrašą</string>
     <string name="sign_out">Atsijungti</string>
     <string name="tab_apps">Programėlės</string>
     <string name="tab_create">Kurti</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Tobulinti šią programėlę</string>
     <string name="cd_dismiss">Atsisakyti</string>
     <string name="project_detail_export_android">Eksportuoti Android programėlę</string>
-    <string name="project_detail_preview_iphone">Peržiūrėti iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Kuriamas APK...</string>
     <string name="apps_pro_never_wait">Pro naudotojai niekada nelaukia</string>
     <string name="apps_pro_never_wait_body">Nemokami kūrėjai yra bendri. Pro suteikia prioritetinę eilę, spartesnį kūrimą ir jokių nesėkmių.</string>

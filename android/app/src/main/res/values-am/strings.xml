@@ -20,6 +20,7 @@
     <string name="delete_label">ሰርዝ</string>
     <string name="public_label">ይፋ</string>
     <string name="private_label">የግል</string>
+    <string name="unlisted_label">ያልተዘረዘረ</string>
     <string name="sign_out">ውጣ</string>
     <string name="tab_apps">መተግበሪያዎች</string>
     <string name="tab_create">ፍጠር</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">ይህን መተግበሪያ አሻሽል</string>
     <string name="cd_dismiss">ዝጋ</string>
     <string name="project_detail_export_android">የAndroid መተግበሪያ ላክ</string>
-    <string name="project_detail_preview_iphone">በiPhone ላይ ቅድመ እይታ (Expo Go)</string>
     <string name="project_detail_building_apk">APK በመገንባት ላይ...</string>
     <string name="apps_pro_never_wait">የPro ተጠቃሚዎች አይጠብቁም</string>
     <string name="apps_pro_never_wait_body">ነጻ ገንቢዎች የጋራ ናቸው። Pro ቅድሚያ ያለው ወረፋ፣ ፈጣን ግንባታዎች እና ያለ ውድቀት ይሰጥዎታል።</string>

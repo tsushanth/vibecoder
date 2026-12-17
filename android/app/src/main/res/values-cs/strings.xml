@@ -20,6 +20,7 @@
     <string name="delete_label">Smazat</string>
     <string name="public_label">Veřejné</string>
     <string name="private_label">Soukromé</string>
+    <string name="unlisted_label">Neveřejné</string>
     <string name="sign_out">Odhlásit se</string>
     <string name="tab_apps">Aplikace</string>
     <string name="tab_create">Vytvořit</string>
@@ -356,7 +357,6 @@
     <string name="cd_improve_app">Vylepšit tuto aplikaci</string>
     <string name="cd_dismiss">Zavřít</string>
     <string name="project_detail_export_android">Exportovat aplikaci pro Android</string>
-    <string name="project_detail_preview_iphone">Náhled na iPhonu (Expo Go)</string>
     <string name="project_detail_building_apk">Vytváří se APK...</string>
     <string name="apps_pro_never_wait">Uživatelé Pro nikdy nečekají</string>
     <string name="apps_pro_never_wait_body">Bezplatní tvůrci jsou sdílení. S Pro získáte prioritní frontu, rychlejší buildy a žádná selhání.</string>

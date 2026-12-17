@@ -20,6 +20,7 @@
     <string name="delete_label">حذف</string>
     <string name="public_label">عمومی</string>
     <string name="private_label">خصوصی</string>
+    <string name="unlisted_label">فهرست‌نشده</string>
     <string name="sign_out">خروج از حساب</string>
     <string name="tab_apps">برنامه‌ها</string>
     <string name="tab_create">ساخت</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">بهبود این برنامه</string>
     <string name="cd_dismiss">بستن</string>
     <string name="project_detail_export_android">خروجی برنامه Android</string>
-    <string name="project_detail_preview_iphone">پیش‌نمایش در iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">در حال ساخت APK...</string>
     <string name="apps_pro_never_wait">کاربران Pro هرگز منتظر نمی‌مانند</string>
     <string name="apps_pro_never_wait_body">سازنده‌های رایگان مشترک هستند. Pro صف اولویت‌دار، ساخت سریع‌تر و بدون خطا را برای شما فراهم می‌کند.</string>

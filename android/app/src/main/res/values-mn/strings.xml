@@ -20,6 +20,7 @@
     <string name="delete_label">Устгах</string>
     <string name="public_label">Нийтийн</string>
     <string name="private_label">Хувийн</string>
+    <string name="unlisted_label">Жагсаалтад ороогүй</string>
     <string name="sign_out">Гарах</string>
     <string name="tab_apps">Апп</string>
     <string name="tab_create">Үүсгэх</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Энэ апп-ыг сайжруулах</string>
     <string name="cd_dismiss">Хаах</string>
     <string name="project_detail_export_android">Android апп экспортлох</string>
-    <string name="project_detail_preview_iphone">iPhone дээр урьдчилан харах (Expo Go)</string>
     <string name="project_detail_building_apk">APK бүтээж байна...</string>
     <string name="apps_pro_never_wait">Pro хэрэглэгчид хэзээ ч хүлээдэггүй</string>
     <string name="apps_pro_never_wait_body">Үнэгүй бүтээгчүүд хуваалцмал байдаг. Pro нь тэргүүлэх дараалал, илүү хурдан бүтээлт, алдаагүй ажиллагааг өгнө.</string>

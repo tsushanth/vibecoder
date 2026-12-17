@@ -20,6 +20,7 @@
     <string name="delete_label">ಅಳಿಸಿ</string>
     <string name="public_label">ಸಾರ್ವಜನಿಕ</string>
     <string name="private_label">ಖಾಸಗಿ</string>
+    <string name="unlisted_label">ಪಟ್ಟಿ ಮಾಡದ</string>
     <string name="sign_out">ಸೈನ್ ಔಟ್</string>
     <string name="tab_apps">ಆ್ಯಪ್‌ಗಳು</string>
     <string name="tab_create">ರಚಿಸಿ</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">ಈ ಆ್ಯಪ್ ಅನ್ನು ಸುಧಾರಿಸಿ</string>
     <string name="cd_dismiss">ಮುಚ್ಚಿ</string>
     <string name="project_detail_export_android">Android ಆ್ಯಪ್ ರಫ್ತು ಮಾಡಿ</string>
-    <string name="project_detail_preview_iphone">iPhone ನಲ್ಲಿ ಪೂರ್ವವೀಕ್ಷಣೆ (Expo Go)</string>
     <string name="project_detail_building_apk">APK ನಿರ್ಮಿಸಲಾಗುತ್ತಿದೆ...</string>
     <string name="apps_pro_never_wait">Pro ಬಳಕೆದಾರರು ಎಂದಿಗೂ ಕಾಯುವುದಿಲ್ಲ</string>
     <string name="apps_pro_never_wait_body">ಉಚಿತ ಬಿಲ್ಡರ್‌ಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಲಾಗುತ್ತದೆ. Pro ನಿಮಗೆ ಆದ್ಯತೆಯ ಸರತಿ, ವೇಗದ ಬಿಲ್ಡ್‌ಗಳು ಮತ್ತು ವೈಫಲ್ಯಗಳಿಲ್ಲದ ಅನುಭವ ನೀಡುತ್ತದೆ.</string>

@@ -20,6 +20,7 @@
     <string name="delete_label">Vee uit</string>
     <string name="public_label">Openbaar</string>
     <string name="private_label">Privaat</string>
+    <string name="unlisted_label">Ongelys</string>
     <string name="sign_out">Meld af</string>
     <string name="tab_apps">Toepassings</string>
     <string name="tab_create">Skep</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Verbeter hierdie app</string>
     <string name="cd_dismiss">Maak toe</string>
     <string name="project_detail_export_android">Voer Android-app uit</string>
-    <string name="project_detail_preview_iphone">Voorskou op iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Bou APK...</string>
     <string name="apps_pro_never_wait">Pro-gebruikers wag nooit nie</string>
     <string name="apps_pro_never_wait_body">Gratis bouers deel hulpbronne. Pro gee jou \'n prioriteitry, vinniger bouwerk en geen mislukkings nie.</string>

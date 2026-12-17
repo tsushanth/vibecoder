@@ -21,6 +21,7 @@
     <string name="delete_label">ลบ</string>
     <string name="public_label">สาธารณะ</string>
     <string name="private_label">ส่วนตัว</string>
+    <string name="unlisted_label">ไม่เป็นสาธารณะ</string>
     <string name="sign_out">ออกจากระบบ</string>
 
     <!-- Tabs -->
@@ -402,7 +403,6 @@
     <string name="cd_improve_app">ปรับปรุงแอปนี้</string>
     <string name="cd_dismiss">ปิด</string>
     <string name="project_detail_export_android">ส่งออกแอป Android</string>
-    <string name="project_detail_preview_iphone">ดูตัวอย่างบน iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">กำลังสร้าง APK...</string>
     <string name="apps_pro_never_wait">ผู้ใช้ Pro ไม่ต้องรอ</string>
     <string name="apps_pro_never_wait_body">ตัวสร้างแบบฟรีใช้ร่วมกัน Pro ให้คิวลำดับความสำคัญ สร้างได้เร็วขึ้น และไม่มีข้อผิดพลาด</string>

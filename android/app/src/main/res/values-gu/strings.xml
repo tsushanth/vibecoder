@@ -20,6 +20,7 @@
     <string name="delete_label">ડિલીટ કરો</string>
     <string name="public_label">સાર્વજનિક</string>
     <string name="private_label">ખાનગી</string>
+    <string name="unlisted_label">અસૂચિબદ્ધ</string>
     <string name="sign_out">સાઇન આઉટ કરો</string>
     <string name="tab_apps">એપ્સ</string>
     <string name="tab_create">બનાવો</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">આ એપ સુધારો</string>
     <string name="cd_dismiss">બંધ કરો</string>
     <string name="project_detail_export_android">Android એપ એક્સપોર્ટ કરો</string>
-    <string name="project_detail_preview_iphone">iPhone પર પ્રિવ્યૂ (Expo Go)</string>
     <string name="project_detail_building_apk">APK બની રહી છે...</string>
     <string name="apps_pro_never_wait">Pro વપરાશકર્તાઓને ક્યારેય રાહ જોવી પડતી નથી</string>
     <string name="apps_pro_never_wait_body">મફત બિલ્ડર્સ વહેંચાયેલા છે. Pro સાથે મળે છે પ્રાથમિકતા કતાર, ઝડપી બિલ્ડ અને કોઈ નિષ્ફળતા નહીં.</string>

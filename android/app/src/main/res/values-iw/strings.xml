@@ -20,6 +20,7 @@
     <string name="delete_label">מחיקה</string>
     <string name="public_label">ציבורי</string>
     <string name="private_label">פרטי</string>
+    <string name="unlisted_label">לא רשום</string>
     <string name="sign_out">התנתקות</string>
     <string name="tab_apps">אפליקציות</string>
     <string name="tab_create">יצירה</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">שיפור האפליקציה</string>
     <string name="cd_dismiss">סגירה</string>
     <string name="project_detail_export_android">ייצוא אפליקציית Android</string>
-    <string name="project_detail_preview_iphone">תצוגה מקדימה ב-iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">בונים APK...</string>
     <string name="apps_pro_never_wait">משתמשי Pro אף פעם לא ממתינים</string>
     <string name="apps_pro_never_wait_body">שרתי הבנייה החינמיים משותפים. עם Pro מקבלים תור עדיפות, בנייה מהירה יותר וללא כשלים.</string>

@@ -20,6 +20,7 @@
     <string name="delete_label">Διαγραφή</string>
     <string name="public_label">Δημόσιο</string>
     <string name="private_label">Ιδιωτικό</string>
+    <string name="unlisted_label">Μη καταχωρισμένο</string>
     <string name="sign_out">Αποσύνδεση</string>
     <string name="tab_apps">Εφαρμογές</string>
     <string name="tab_create">Δημιουργία</string>
@@ -356,7 +357,6 @@
     <string name="cd_improve_app">Βελτίωση αυτής της εφαρμογής</string>
     <string name="cd_dismiss">Παράβλεψη</string>
     <string name="project_detail_export_android">Εξαγωγή εφαρμογής Android</string>
-    <string name="project_detail_preview_iphone">Προεπισκόπηση σε iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Δημιουργία APK...</string>
     <string name="apps_pro_never_wait">Οι χρήστες Pro δεν περιμένουν ποτέ</string>
     <string name="apps_pro_never_wait_body">Οι δωρεάν δημιουργοί είναι κοινόχρηστοι. Το Pro σάς δίνει ουρά προτεραιότητας, ταχύτερες δημιουργίες και καμία αποτυχία.</string>

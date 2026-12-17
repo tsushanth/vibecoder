@@ -20,6 +20,7 @@
     <string name="delete_label">Ta bort</string>
     <string name="public_label">Offentlig</string>
     <string name="private_label">Privat</string>
+    <string name="unlisted_label">Olistad</string>
     <string name="sign_out">Logga ut</string>
     <string name="tab_apps">Appar</string>
     <string name="tab_create">Skapa</string>
@@ -356,7 +357,6 @@
     <string name="cd_improve_app">Förbättra den här appen</string>
     <string name="cd_dismiss">Stäng</string>
     <string name="project_detail_export_android">Exportera Android-app</string>
-    <string name="project_detail_preview_iphone">Förhandsgranska på iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Bygger APK...</string>
     <string name="apps_pro_never_wait">Pro-användare behöver aldrig vänta</string>
     <string name="apps_pro_never_wait_body">Gratisbyggarna delas av alla. Med Pro får du en prioriterad kö, snabbare byggen och inga fel.</string>

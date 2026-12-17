@@ -20,6 +20,7 @@
     <string name="delete_label">తొలగించు</string>
     <string name="public_label">పబ్లిక్</string>
     <string name="private_label">ప్రైవేట్</string>
+    <string name="unlisted_label">జాబితా చేయనిది</string>
     <string name="sign_out">సైన్ అవుట్</string>
     <string name="tab_apps">యాప్‌లు</string>
     <string name="tab_create">సృష్టించు</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">ఈ యాప్‌ను మెరుగుపరచండి</string>
     <string name="cd_dismiss">మూసివేయండి</string>
     <string name="project_detail_export_android">Android యాప్‌ను ఎగుమతి చేయండి</string>
-    <string name="project_detail_preview_iphone">iPhone లో ప్రివ్యూ చూడండి (Expo Go)</string>
     <string name="project_detail_building_apk">APK రూపొందిస్తున్నాం...</string>
     <string name="apps_pro_never_wait">Pro వినియోగదారులు ఎప్పుడూ వేచి ఉండరు</string>
     <string name="apps_pro_never_wait_body">ఉచిత బిల్డర్లు షేర్ చేయబడతాయి. Pro తో ప్రాధాన్యత క్యూ, వేగవంతమైన బిల్డ్‌లు, మరియు వైఫల్యాలు ఉండవు.</string>

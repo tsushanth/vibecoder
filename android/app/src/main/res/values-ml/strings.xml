@@ -20,6 +20,7 @@
     <string name="delete_label">ഇല്ലാതാക്കുക</string>
     <string name="public_label">പൊതുവായത്</string>
     <string name="private_label">സ്വകാര്യം</string>
+    <string name="unlisted_label">ലിസ്റ്റ് ചെയ്യാത്തത്</string>
     <string name="sign_out">സൈൻ ഔട്ട്</string>
     <string name="tab_apps">ആപ്പുകൾ</string>
     <string name="tab_create">സൃഷ്ടിക്കുക</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">ഈ ആപ്പ് മെച്ചപ്പെടുത്തുക</string>
     <string name="cd_dismiss">അടയ്ക്കുക</string>
     <string name="project_detail_export_android">Android ആപ്പ് എക്സ്പോർട്ട് ചെയ്യുക</string>
-    <string name="project_detail_preview_iphone">iPhone-ൽ പ്രിവ്യൂ ചെയ്യുക (Expo Go)</string>
     <string name="project_detail_building_apk">APK നിർമ്മിക്കുന്നു...</string>
     <string name="apps_pro_never_wait">Pro ഉപയോക്താക്കൾ കാത്തിരിക്കേണ്ടതില്ല</string>
     <string name="apps_pro_never_wait_body">സൗജന്യ ബിൽഡർമാർ പങ്കിടപ്പെടുന്നു. Pro നിങ്ങൾക്ക് മുൻഗണനാ ക്യൂ, വേഗത്തിലുള്ള ബിൽഡുകൾ, പരാജയങ്ങളില്ലാത്ത അനുഭവം എന്നിവ നൽകുന്നു.</string>

@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material3.*
@@ -235,18 +236,19 @@ fun ProjectCardItem(
                     )
                 }
 
+                val visibility = cardVisibility(project.isPublic, project.publishedUrl, project.previewUrl)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
-                        imageVector = if (project.isPublic) Icons.Default.Public else Icons.Default.Lock,
+                        imageVector = when (visibility) { CardVisibility.Public -> Icons.Default.Public; CardVisibility.Unlisted -> Icons.Default.Link; CardVisibility.Private -> Icons.Default.Lock },
                         contentDescription = null,
                         modifier = Modifier.size(14.dp),
                         tint = TextTertiary
                     )
                     Text(
-                        text = if (project.isPublic) stringResource(R.string.public_label) else stringResource(R.string.private_label),
+                        text = stringResource(visibility.label),
                         style = MaterialTheme.typography.bodySmall,
                         color = TextTertiary
                     )
@@ -268,4 +270,18 @@ fun ProjectCardItem(
             }
         }
     }
+}
+
+/**
+ * The visibility line on a My apps card. Listed on Explore is Public. Not listed but with an address (published or a preview,
+ * both open to anyone who has the link) is Unlisted. Only an app with no address at all is Private.
+ */
+internal enum class CardVisibility(@androidx.annotation.StringRes val label: Int) {
+    Public(R.string.public_label), Unlisted(R.string.unlisted_label), Private(R.string.private_label)
+}
+
+internal fun cardVisibility(isPublic: Boolean, publishedUrl: String?, previewUrl: String?): CardVisibility = when {
+    isPublic -> CardVisibility.Public
+    !publishedUrl.isNullOrBlank() || !previewUrl.isNullOrBlank() -> CardVisibility.Unlisted
+    else -> CardVisibility.Private
 }

@@ -21,6 +21,7 @@
     <string name="delete_label">I-delete</string>
     <string name="public_label">Pampubliko</string>
     <string name="private_label">Pribado</string>
+    <string name="unlisted_label">Hindi nakalista</string>
     <string name="sign_out">Mag-sign Out</string>
 
     <!-- Tabs -->
@@ -402,7 +403,6 @@
     <string name="cd_improve_app">Pagandahin ang app na ito</string>
     <string name="cd_dismiss">Isara</string>
     <string name="project_detail_export_android">I-export ang Android App</string>
-    <string name="project_detail_preview_iphone">I-preview sa iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Binubuo ang APK...</string>
     <string name="apps_pro_never_wait">Hindi naghihintay ang mga Pro user</string>
     <string name="apps_pro_never_wait_body">Shared ang mga libreng builder. Sa Pro, may priority queue, mas mabilis na build, at walang pumapalya.</string>

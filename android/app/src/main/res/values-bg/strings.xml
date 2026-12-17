@@ -20,6 +20,7 @@
     <string name="delete_label">Изтрий</string>
     <string name="public_label">Публично</string>
     <string name="private_label">Частно</string>
+    <string name="unlisted_label">Скрит</string>
     <string name="sign_out">Изход</string>
     <string name="tab_apps">Приложения</string>
     <string name="tab_create">Създай</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Подобри това приложение</string>
     <string name="cd_dismiss">Затвори</string>
     <string name="project_detail_export_android">Експортиране на Android приложение</string>
-    <string name="project_detail_preview_iphone">Преглед на iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Изграждане на APK...</string>
     <string name="apps_pro_never_wait">Потребителите на Pro никога не чакат</string>
     <string name="apps_pro_never_wait_body">Безплатните билдъри са споделени. Pro ви дава приоритетна опашка, по-бързо изграждане и никакви грешки.</string>

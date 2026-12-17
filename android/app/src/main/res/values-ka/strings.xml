@@ -20,6 +20,7 @@
     <string name="delete_label">წაშლა</string>
     <string name="public_label">საჯარო</string>
     <string name="private_label">პირადი</string>
+    <string name="unlisted_label">არ არის სიაში</string>
     <string name="sign_out">გასვლა</string>
     <string name="tab_apps">აპები</string>
     <string name="tab_create">შექმნა</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">ამ აპის გაუმჯობესება</string>
     <string name="cd_dismiss">დახურვა</string>
     <string name="project_detail_export_android">Android აპის ექსპორტი</string>
-    <string name="project_detail_preview_iphone">გადახედვა iPhone-ზე (Expo Go)</string>
     <string name="project_detail_building_apk">APK იგება...</string>
     <string name="apps_pro_never_wait">Pro მომხმარებლები არასდროს ელოდებიან</string>
     <string name="apps_pro_never_wait_body">უფასო ასაწყობი სერვერები საერთოა. Pro გაძლევთ პრიორიტეტულ რიგს, უფრო სწრაფ აგებას და უშეცდომო პროცესს.</string>

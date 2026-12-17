@@ -20,6 +20,7 @@
     <string name="delete_label">Susa</string>
     <string name="public_label">Isesidlangalaleni</string>
     <string name="private_label">Eyimfihlo</string>
+    <string name="unlisted_label">Akufakwanga ohlwini</string>
     <string name="sign_out">Phuma</string>
     <string name="tab_apps">Izinhlelo</string>
     <string name="tab_create">Dala</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Thuthukisa le app</string>
     <string name="cd_dismiss">Chitha</string>
     <string name="project_detail_export_android">Thekelisa i-App ye-Android</string>
-    <string name="project_detail_preview_iphone">Buka kuqala ku-iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Kwakhiwa i-APK...</string>
     <string name="apps_pro_never_wait">Abasebenzisi be-Pro abalindi</string>
     <string name="apps_pro_never_wait_body">Abakhi basimahla bayabelana. I-Pro ikunikeza umugqa okhethekile, ukwakha okusheshayo, nokungahluleki.</string>

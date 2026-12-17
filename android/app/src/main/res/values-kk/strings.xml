@@ -20,6 +20,7 @@
     <string name="delete_label">Жою</string>
     <string name="public_label">Жария</string>
     <string name="private_label">Жеке</string>
+    <string name="unlisted_label">Тізімде жоқ</string>
     <string name="sign_out">Шығу</string>
     <string name="tab_apps">Қолданбалар</string>
     <string name="tab_create">Жасау</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Бұл қолданбаны жақсарту</string>
     <string name="cd_dismiss">Жабу</string>
     <string name="project_detail_export_android">Android қолданбасын экспорттау</string>
-    <string name="project_detail_preview_iphone">iPhone-да алдын ала қарау (Expo Go)</string>
     <string name="project_detail_building_apk">APK құрылуда...</string>
     <string name="apps_pro_never_wait">Pro қолданушылары ешқашан күтпейді</string>
     <string name="apps_pro_never_wait_body">Тегін құрастырушылар ортақ. Pro сізге басым кезекті, жылдамырақ құруды және қатесіз жұмысты ұсынады.</string>

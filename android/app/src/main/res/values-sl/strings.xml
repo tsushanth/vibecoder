@@ -20,6 +20,7 @@
     <string name="delete_label">Izbriši</string>
     <string name="public_label">Javno</string>
     <string name="private_label">Zasebno</string>
+    <string name="unlisted_label">Ni navedeno</string>
     <string name="sign_out">Odjava</string>
     <string name="tab_apps">Aplikacije</string>
     <string name="tab_create">Ustvari</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Izboljšaj to aplikacijo</string>
     <string name="cd_dismiss">Opusti</string>
     <string name="project_detail_export_android">Izvozi aplikacijo za Android</string>
-    <string name="project_detail_preview_iphone">Predogled na iPhonu (Expo Go)</string>
     <string name="project_detail_building_apk">Gradnja APK ...</string>
     <string name="apps_pro_never_wait">Uporabniki Pro nikoli ne čakajo</string>
     <string name="apps_pro_never_wait_body">Brezplačni graditelji so v skupni rabi. Pro vam prinaša prednostno vrsto, hitrejše gradnje in brez napak.</string>

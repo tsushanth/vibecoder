@@ -20,6 +20,7 @@
     <string name="delete_label">Өчүрүү</string>
     <string name="public_label">Ачык</string>
     <string name="private_label">Жеке</string>
+    <string name="unlisted_label">Тизмеде жок</string>
     <string name="sign_out">Чыгуу</string>
     <string name="tab_apps">Колдонмолор</string>
     <string name="tab_create">Түзүү</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Бул колдонмону жакшыртуу</string>
     <string name="cd_dismiss">Жабуу</string>
     <string name="project_detail_export_android">Android колдонмосун экспорттоо</string>
-    <string name="project_detail_preview_iphone">iPhone\'до алдын ала көрүү (Expo Go)</string>
     <string name="project_detail_building_apk">APK курулууда...</string>
     <string name="apps_pro_never_wait">Pro колдонуучулары эч качан күтпөйт</string>
     <string name="apps_pro_never_wait_body">Акысыз куруучулар бөлүшүлөт. Pro сизге приоритеттүү кезекти, тезирээк куруууну жана каталарсыз иштөөнү берет.</string>

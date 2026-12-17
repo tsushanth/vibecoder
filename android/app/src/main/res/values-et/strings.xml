@@ -20,6 +20,7 @@
     <string name="delete_label">Kustuta</string>
     <string name="public_label">Avalik</string>
     <string name="private_label">Privaatne</string>
+    <string name="unlisted_label">Loendisse kandmata</string>
     <string name="sign_out">Logi välja</string>
     <string name="tab_apps">Rakendused</string>
     <string name="tab_create">Loo</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Paranda seda rakendust</string>
     <string name="cd_dismiss">Sulge</string>
     <string name="project_detail_export_android">Ekspordi Androidi rakendus</string>
-    <string name="project_detail_preview_iphone">Eelvaade iPhone\'is (Expo Go)</string>
     <string name="project_detail_building_apk">APK ehitamine...</string>
     <string name="apps_pro_never_wait">Pro kasutajad ei pea kunagi ootama</string>
     <string name="apps_pro_never_wait_body">Tasuta ehitajad on jagatud. Pro annab teile eelisjärjekorra, kiirema ehitamise ja ilma tõrgeteta.</string>

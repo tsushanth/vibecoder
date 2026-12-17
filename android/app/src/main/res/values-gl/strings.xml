@@ -20,6 +20,7 @@
     <string name="delete_label">Eliminar</string>
     <string name="public_label">Público</string>
     <string name="private_label">Privado</string>
+    <string name="unlisted_label">Non listado</string>
     <string name="sign_out">Pechar sesión</string>
     <string name="tab_apps">Aplicacións</string>
     <string name="tab_create">Crear</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Mellorar esta app</string>
     <string name="cd_dismiss">Descartar</string>
     <string name="project_detail_export_android">Exportar app Android</string>
-    <string name="project_detail_preview_iphone">Previsualizar no iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Creando APK...</string>
     <string name="apps_pro_never_wait">Os usuarios de Pro nunca esperan</string>
     <string name="apps_pro_never_wait_body">Os servidores gratuítos son compartidos. Pro ofréceche unha cola prioritaria, compilacións máis rápidas e sen fallos.</string>

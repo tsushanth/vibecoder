@@ -20,6 +20,7 @@
     <string name="delete_label">ລຶບ</string>
     <string name="public_label">ສາທາລະນະ</string>
     <string name="private_label">ສ່ວນຕົວ</string>
+    <string name="unlisted_label">ບໍ່ຢູ່ໃນລາຍການ</string>
     <string name="sign_out">ອອກຈາກລະບົບ</string>
     <string name="tab_apps">ແອັບ</string>
     <string name="tab_create">ສ້າງ</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">ປັບປຸງແອັບນີ້</string>
     <string name="cd_dismiss">ປິດ</string>
     <string name="project_detail_export_android">ສົ່ງອອກແອັບ Android</string>
-    <string name="project_detail_preview_iphone">ເບິ່ງຕົວຢ່າງໃນ iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">ກຳລັງສ້າງ APK...</string>
     <string name="apps_pro_never_wait">ຜູ້ໃຊ້ Pro ບໍ່ຕ້ອງລໍຖ້າ</string>
     <string name="apps_pro_never_wait_body">ຕົວສ້າງແບບຟຣີແມ່ນໃຊ້ຮ່ວມກັນ. Pro ໃຫ້ຄິວບຸລິມະສິດ, ສ້າງໄວຂຶ້ນ ແລະ ບໍ່ລົ້ມເຫຼວ.</string>

@@ -20,6 +20,7 @@
     <string name="delete_label">Выдаліць</string>
     <string name="public_label">Публічны</string>
     <string name="private_label">Прыватны</string>
+    <string name="unlisted_label">Не ў спісе</string>
     <string name="sign_out">Выйсці</string>
     <string name="tab_apps">Праграмы</string>
     <string name="tab_create">Стварыць</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Палепшыць гэту праграму</string>
     <string name="cd_dismiss">Закрыць</string>
     <string name="project_detail_export_android">Экспартаваць праграму для Android</string>
-    <string name="project_detail_preview_iphone">Прагляд на iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Ствараем APK...</string>
     <string name="apps_pro_never_wait">Карыстальнікі Pro не чакаюць</string>
     <string name="apps_pro_never_wait_body">Бясплатныя зборшчыкі агульныя. Pro дае прыярытэтную чаргу, хутчэйшыя зборкі і ніякіх збояў.</string>

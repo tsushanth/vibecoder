@@ -20,6 +20,7 @@
     <string name="delete_label">Poista</string>
     <string name="public_label">Julkinen</string>
     <string name="private_label">Yksityinen</string>
+    <string name="unlisted_label">Listaamaton</string>
     <string name="sign_out">Kirjaudu ulos</string>
     <string name="tab_apps">Sovellukset</string>
     <string name="tab_create">Luo</string>
@@ -356,7 +357,6 @@
     <string name="cd_improve_app">Paranna tätä sovellusta</string>
     <string name="cd_dismiss">Sulje</string>
     <string name="project_detail_export_android">Vie Android-sovellus</string>
-    <string name="project_detail_preview_iphone">Esikatsele iPhonella (Expo Go)</string>
     <string name="project_detail_building_apk">Rakennetaan APK:ta...</string>
     <string name="apps_pro_never_wait">Pro-käyttäjät eivät koskaan odota</string>
     <string name="apps_pro_never_wait_body">Ilmaiset rakentajat ovat yhteiskäytössä. Pro antaa sinulle ensisijaisen jonon, nopeammat rakennukset eikä yhtään epäonnistumista.</string>
