@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Autopilot card on a project (docs/AUTOPILOT.md): one proposed change a week toward one goal; nothing changes until the creator approves. -->
+<resources>
+    <string name="autopilot_title">Autopilot</string>
+    <string name="autopilot_hint">สัปดาห์ละครั้ง มีการเปลี่ยนแปลงเล็กๆ หนึ่งอย่างเพื่อช่วยให้แอปของคุณไปถึงเป้าหมาย ไม่มีอะไรเปลี่ยนจนกว่าคุณจะอนุมัติ</string>
+    <string name="autopilot_goal_label">เป้าหมาย</string>
+    <string name="autopilot_goal_visitors">ผู้เข้าชมมากขึ้น</string>
+    <string name="autopilot_goal_signups">การสมัครมากขึ้น</string>
+    <string name="autopilot_goal_returning">ผู้เข้าชมที่กลับมาอีกมากขึ้น</string>
+    <string name="autopilot_metric_visitors">ผู้เข้าชม</string>
+    <string name="autopilot_metric_signups">การสมัคร</string>
+    <string name="autopilot_metric_returning">ผู้เข้าชมที่กลับมาอีก</string>
+    <string name="autopilot_now">7 วันที่ผ่านมา: %2$s %1$d</string>
+    <string name="autopilot_turn_on">เปิด Autopilot</string>
+    <string name="autopilot_turn_off">ปิด</string>
+    <string name="autopilot_waiting">ไอเดียถัดไปจะมาภายในหนึ่งสัปดาห์ แอปที่ยังไม่มีผู้เข้าชมจะยังไม่ได้รับไอเดีย: แชร์ลิงก์ของคุณก่อน</string>
+    <string name="autopilot_proposal_title">ไอเดียของสัปดาห์นี้</string>
+    <string name="autopilot_why">เหตุผล: %1$s</string>
+    <string name="autopilot_risk_copy">ถ้อยคำ</string>
+    <string name="autopilot_risk_layout">เลย์เอาต์</string>
+    <string name="autopilot_risk_feature">ฟีเจอร์ใหม่</string>
+    <string name="autopilot_approve">อนุมัติและทำการเปลี่ยนแปลง</string>
+    <string name="autopilot_approve_note">นับเป็นหนึ่งในการเปลี่ยนแปลงของคุณ และเลิกทำได้ด้วยการแตะครั้งเดียว</string>
+    <string name="autopilot_skip">ข้าม</string>
+    <string name="autopilot_expires">เปิดถึง %1$s</string>
+    <string name="autopilot_making">กำลังทำการเปลี่ยนแปลง ใช้เวลาประมาณหนึ่งนาที</string>
+    <string name="autopilot_made">ใช้งานจริงตั้งแต่ %1$s</string>
+    <string name="autopilot_undo">เลิกทำการเปลี่ยนแปลงนี้</string>
+    <string name="autopilot_undo_confirm">คุณแก้ไขแอปหลังจากนี้ การเลิกทำจะลบการเปลี่ยนแปลงที่ทำภายหลังด้วย ยังต้องการเลิกทำไหม</string>
+    <string name="autopilot_undo_anyway">เลิกทำเลย</string>
+    <string name="autopilot_failed">ทำการเปลี่ยนแปลงไม่สำเร็จ ไม่มีอะไรถูกเผยแพร่</string>
+    <string name="autopilot_reverted">เลิกทำแล้ว %1$s</string>
+    <string name="autopilot_result_pending">ผลลัพธ์วันที่ %1$s: %2$s สัปดาห์ก่อนหน้าและสัปดาห์หลังจากนั้น</string>
+    <string name="autopilot_result_too_few">%1$s: สัปดาห์ก่อนหน้า %2$d สัปดาห์หลังจากนั้น %3$d ผู้เข้าชมน้อยเกินไปที่จะบอกได้ว่าช่วยหรือไม่</string>
+    <string name="autopilot_result_early">%1$s: สัปดาห์ก่อนหน้า %2$d สัปดาห์หลังจากนั้น %3$d (%4$s) สัญญาณแรก: ผู้เข้าชมยังน้อย</string>
+    <string name="autopilot_result_clear">%1$s: สัปดาห์ก่อนหน้า %2$d สัปดาห์หลังจากนั้น %3$d (%4$s)</string>
+    <string name="autopilot_result_manual">คุณแก้ไขแอปเองในสัปดาห์นั้นด้วย การเปรียบเทียบจึงรวมการเปลี่ยนแปลงทั้งสองอย่าง</string>
+    <string name="autopilot_history_title">ไอเดียก่อนหน้า</string>
+    <string name="autopilot_status_proposed">รอคุณอยู่</string>
+    <string name="autopilot_status_making">กำลังทำ</string>
+    <string name="autopilot_status_made">ใช้งานจริง</string>
+    <string name="autopilot_status_skipped">ข้ามแล้ว</string>
+    <string name="autopilot_status_expired">หมดอายุ</string>
+    <string name="autopilot_status_failed">ไม่สำเร็จ</string>
+    <string name="autopilot_status_reverted">เลิกทำแล้ว</string>
+    <string name="autopilot_status_measured">วัดผลแล้ว</string>
+    <string name="autopilot_error_not_published">เผยแพร่แอปก่อน: Autopilot ใช้ได้กับแอปที่เผยแพร่แล้ว</string>
+    <string name="autopilot_error_no_sign_in">การสมัครเป็นเป้าหมายได้เฉพาะแอปที่มีการลงชื่อเข้าใช้</string>
+    <string name="autopilot_error_needs_pro">Autopilot เป็นส่วนหนึ่งของ Pro</string>
+    <string name="autopilot_error_later_changes">การเปลี่ยนแปลงที่ทำภายหลังจะถูกเลิกทำด้วย</string>
+    <string name="autopilot_error_expired">ไอเดียนี้หมดอายุแล้ว</string>
+    <string name="autopilot_error_not_open">ไอเดียนี้ไม่เปิดอีกต่อไป</string>
+    <string name="autopilot_error_cannot_undo">การเปลี่ยนแปลงนี้เลิกทำที่นี่ไม่ได้แล้ว ใช้ประวัติเวอร์ชัน</string>
+    <string name="autopilot_error_revert_failed">เลิกทำไม่สำเร็จ ลองอีกครั้ง หรือใช้ประวัติเวอร์ชัน</string>
+    <string name="autopilot_error_generic">เกิดข้อผิดพลาด โปรดลองอีกครั้ง</string>
+</resources>

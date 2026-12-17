@@ -43,6 +43,7 @@ internal fun promoTaglineRes(id: AppId): Int? = when (id) {
     AppId.MEETINGMIND -> R.string.promo_tagline_meetingmind
     AppId.RIDDLEVERSE -> R.string.promo_tagline_riddleverse
     AppId.VIBEBUILD -> null // never promoted to itself
+    else -> null // apps added to the shared kit later (it has 6 more since 15 Dec 2026) show the kit's own tagline
 }
 
 /**

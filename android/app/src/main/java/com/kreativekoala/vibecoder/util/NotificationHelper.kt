@@ -89,7 +89,8 @@ object NotificationHelper {
         title: String = context.appString(R.string.notif_generation_ready_title),
         body: String = context.appString(R.string.notif_generation_ready_body),
         projectId: String? = null,
-        kind: String = "build_ready"
+        kind: String = "build_ready",
+        autopilot: Boolean = false
     ) {
         // A notice is extra: whatever the system does with it, the screen that asked for it carries on.
         runCatching {
@@ -98,6 +99,7 @@ object NotificationHelper {
             open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             open.putExtra(PushOpen.EXTRA_KIND, kind)
             if (projectId != null) open.putExtra(PushOpen.EXTRA_PROJECT_ID, projectId)
+            if (autopilot) open.putExtra(PushOpen.EXTRA_AUTOPILOT, "1")
             val tap = PendingIntent.getActivity(
                 context, projectId?.hashCode() ?: 0, open,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE

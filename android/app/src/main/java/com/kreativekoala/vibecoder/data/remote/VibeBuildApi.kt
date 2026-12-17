@@ -231,6 +231,24 @@ interface VibeBuildApi {
     @GET("api/projects/{id}/analytics")
     suspend fun getAppAnalytics(@Path("id") id: String, @Query("days") days: Int): AppAnalyticsResponse
 
+    // Autopilot (docs/AUTOPILOT.md), creator only: { available:false } while it is off for this account.
+    @GET("api/projects/{id}/autopilot")
+    suspend fun getAutopilot(@Path("id") id: String): AutopilotStatusDto
+
+    @PUT("api/projects/{id}/autopilot")
+    suspend fun setAutopilot(@Path("id") id: String, @Body body: AutopilotSettingRequest): AutopilotSettingResponse
+
+    /** 202: the change runs in the background (status making); poll getAutopilot. */
+    @POST("api/projects/{id}/autopilot/proposals/{pid}/approve")
+    suspend fun approveAutopilot(@Path("id") id: String, @Path("pid") proposalId: String): AutopilotProposalResponse
+
+    @POST("api/projects/{id}/autopilot/proposals/{pid}/skip")
+    suspend fun skipAutopilot(@Path("id") id: String, @Path("pid") proposalId: String): AutopilotProposalResponse
+
+    /** 409 { code: later_changes } when later changes would be undone too; repeat with confirm = true. */
+    @POST("api/projects/{id}/autopilot/proposals/{pid}/undo")
+    suspend fun undoAutopilot(@Path("id") id: String, @Path("pid") proposalId: String, @Body body: AutopilotUndoRequest): AutopilotProposalResponse
+
     /** Usage count for the Telegram promotion (impression / tap / dismiss on one surface). Fire and forget, see PromoEvents. */
     @POST("api/events/promo")
     suspend fun promoEvent(@Body body: PromoEventRequest): SuccessResponse

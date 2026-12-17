@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Autopilot card on a project (docs/AUTOPILOT.md): one proposed change a week toward one goal; nothing changes until the creator approves. -->
+<resources>
+    <string name="autopilot_title">Autopilot</string>
+    <string name="autopilot_hint">هفته‌ای یک بار، یک تغییر کوچک تا برنامه‌تان به هدفش برسد. تا شما تأیید نکنید، چیزی تغییر نمی‌کند.</string>
+    <string name="autopilot_goal_label">هدف</string>
+    <string name="autopilot_goal_visitors">بازدیدکننده بیشتر</string>
+    <string name="autopilot_goal_signups">ثبت‌نام بیشتر</string>
+    <string name="autopilot_goal_returning">بازدیدکننده بازگشتی بیشتر</string>
+    <string name="autopilot_metric_visitors">بازدیدکننده</string>
+    <string name="autopilot_metric_signups">ثبت‌نام</string>
+    <string name="autopilot_metric_returning">بازدیدکننده بازگشتی</string>
+    <string name="autopilot_now">۷ روز گذشته: %1$d %2$s</string>
+    <string name="autopilot_turn_on">روشن کردن Autopilot</string>
+    <string name="autopilot_turn_off">خاموش کردن</string>
+    <string name="autopilot_waiting">ایده بعدی ظرف یک هفته می‌آید. برنامه‌ای که هنوز بازدیدکننده ندارد ایده‌ای نمی‌گیرد: اول لینکتان را به اشتراک بگذارید.</string>
+    <string name="autopilot_proposal_title">ایده این هفته</string>
+    <string name="autopilot_why">دلیل: %1$s</string>
+    <string name="autopilot_risk_copy">متن</string>
+    <string name="autopilot_risk_layout">چیدمان</string>
+    <string name="autopilot_risk_feature">قابلیت جدید</string>
+    <string name="autopilot_approve">تأیید و اعمال تغییر</string>
+    <string name="autopilot_approve_note">این یکی از تغییرات شما حساب می‌شود و می‌توانید با یک ضربه آن را برگردانید.</string>
+    <string name="autopilot_skip">رد شدن</string>
+    <string name="autopilot_expires">باز تا %1$s.</string>
+    <string name="autopilot_making">در حال اعمال تغییر. حدود یک دقیقه طول می‌کشد.</string>
+    <string name="autopilot_made">فعال از %1$s.</string>
+    <string name="autopilot_undo">برگرداندن این تغییر</string>
+    <string name="autopilot_undo_confirm">بعد از این، برنامه را تغییر داده‌اید. برگرداندن، آن تغییرات بعدی را هم حذف می‌کند. باز هم برگردانده شود؟</string>
+    <string name="autopilot_undo_anyway">باز هم برگردان</string>
+    <string name="autopilot_failed">تغییر اعمال نشد. چیزی منتشر نشد.</string>
+    <string name="autopilot_reverted">برگردانده‌شده در %1$s</string>
+    <string name="autopilot_result_pending">نتایج در %1$s: %2$s در هفته قبل و هفته بعد.</string>
+    <string name="autopilot_result_too_few">%1$s: هفته قبل %2$d، هفته بعد %3$d. بازدیدکنندگان کمتر از آن‌اند که بشود گفت این کمک کرده یا نه.</string>
+    <string name="autopilot_result_early">%1$s: هفته قبل %2$d، هفته بعد %3$d (%4$s). نشانه اولیه: بازدیدکنندگان هنوز کم‌اند.</string>
+    <string name="autopilot_result_clear">%1$s: هفته قبل %2$d، هفته بعد %3$d (%4$s).</string>
+    <string name="autopilot_result_manual">شما هم در آن هفته برنامه را تغییر دادید، پس مقایسه هر دو تغییر را با هم دارد.</string>
+    <string name="autopilot_history_title">ایده‌های قبلی</string>
+    <string name="autopilot_status_proposed">منتظر شما</string>
+    <string name="autopilot_status_making">در حال اعمال</string>
+    <string name="autopilot_status_made">فعال</string>
+    <string name="autopilot_status_skipped">رد شده</string>
+    <string name="autopilot_status_expired">منقضی شده</string>
+    <string name="autopilot_status_failed">ناموفق</string>
+    <string name="autopilot_status_reverted">برگردانده شده</string>
+    <string name="autopilot_status_measured">اندازه‌گیری شده</string>
+    <string name="autopilot_error_not_published">اول برنامه را منتشر کنید: Autopilot روی برنامه‌های منتشرشده کار می‌کند.</string>
+    <string name="autopilot_error_no_sign_in">ثبت‌نام فقط برای برنامه‌هایی که ورود دارند می‌تواند هدف باشد.</string>
+    <string name="autopilot_error_needs_pro">Autopilot بخشی از Pro است.</string>
+    <string name="autopilot_error_later_changes">تغییرات بعدی هم برگردانده می‌شوند.</string>
+    <string name="autopilot_error_expired">این ایده منقضی شده است.</string>
+    <string name="autopilot_error_not_open">این ایده دیگر باز نیست.</string>
+    <string name="autopilot_error_cannot_undo">این تغییر دیگر از اینجا قابل برگرداندن نیست. از فهرست نسخه‌ها استفاده کنید.</string>
+    <string name="autopilot_error_revert_failed">برگرداندن انجام نشد. دوباره تلاش کنید یا از فهرست نسخه‌ها استفاده کنید.</string>
+    <string name="autopilot_error_generic">مشکلی پیش آمد. لطفاً دوباره تلاش کنید.</string>
+</resources>

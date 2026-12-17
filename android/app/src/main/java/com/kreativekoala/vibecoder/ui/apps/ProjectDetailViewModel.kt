@@ -345,6 +345,21 @@ class ProjectDetailViewModel @Inject constructor(
         }
     }
 
+    /**
+     * The app changed without this screen making the change (an Autopilot change landed or was undone): reload the project, an open
+     * local preview and the version count quietly, as after a normal change, without the loading screen.
+     */
+    fun reloadAfterOutsideChange(projectId: String) {
+        viewModelScope.launch {
+            val fresh = try { projectRepository.getProject(projectId) } catch (e: CancellationException) { throw e } catch (e: Exception) { null } ?: return@launch
+            val dir = fresh.bundle?.takeIf { it.isNotBlank() && _uiState.value.bundleDir != null }?.let { b ->
+                try { withContext(Dispatchers.IO) { ZipExtractor.extractBundle(b, appContext.cacheDir) } } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+            }
+            val count = try { projectRepository.getVersions(projectId).size } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+            _uiState.update { it.copy(project = fresh, bundleDir = dir ?: it.bundleDir, versionNumber = count ?: it.versionNumber) }
+        }
+    }
+
     /** [runtimeErrors]: what the app threw in the preview, when the change is a "Fix this". */
     fun tweakProject(tweakDescription: String, via: String? = null, runtimeErrors: List<String> = emptyList()) {
         val desc = tweakDescription.trim()

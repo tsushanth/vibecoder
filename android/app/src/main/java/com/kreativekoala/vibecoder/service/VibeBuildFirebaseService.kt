@@ -39,7 +39,8 @@ class VibeBuildFirebaseService : FirebaseMessagingService() {
         NotificationHelper.showGenerationComplete(
             applicationContext, title, body,
             projectId = message.data[PushOpen.EXTRA_PROJECT_ID],
-            kind = message.data[PushOpen.EXTRA_KIND] ?: "other"
+            kind = message.data[PushOpen.EXTRA_KIND] ?: "other",
+            autopilot = message.data[PushOpen.EXTRA_AUTOPILOT] == "1"
         )
     }
 }
