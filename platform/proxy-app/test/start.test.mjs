@@ -5,6 +5,7 @@ import { scratchDb, masterKey } from '../../store/test/helpers.mjs';
 import { startServer, makePool } from '../start.js';
 import { createPgStores } from '../../store/pg.js';
 import { loadConfig } from '../config.js';
+import { freeFixedPort } from './ports.mjs';
 
 const ADMIN_T = 'admin-' + 'z'.repeat(40);
 let db, skip, MK;
@@ -94,7 +95,7 @@ t('a database error that contains a password is never surfaced in the startup er
 });
 
 t('without a listenPort override the server binds the configured PORT', async () => {
-    const port = 41000 + Math.floor(Math.random() * 2000);
+    const port = await freeFixedPort();
     const s = track(await startServer(cfg({ PORT: String(port) }), { pool: db.pool, resolve: async () => ['93.184.216.34'] }));
     assert.equal(s.port, port);
     assert.equal((await fetch(`http://127.0.0.1:${port}/health`)).status, 200);
