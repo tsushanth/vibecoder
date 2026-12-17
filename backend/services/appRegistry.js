@@ -66,6 +66,27 @@ export async function pushAppJobs(proxyAdmin, subdomain, bundle, { log = console
     }
 }
 
+// The app's maker (platform/auth/maker.js): the project creator's VibeBuild sign-in address, so the proxy can mark the maker's own session
+// (vibe.auth.isMaker) when they sign in to their app. Only a keyed hash is kept on the proxy. `source.makerEmail` (string or null) skips the
+// lookup (tests, callers that already have it). The proxy answers not_found while MAKER_ROLE_ENABLED is off; that and every other failure is
+// ignored: the maker flag is an extra, never a reason to fail a deploy.
+export async function makerEmailFor(projectId, { supabase } = {}) {
+    try {
+        const db = supabase || (await import('../config/database.js')).supabase;
+        const { data: project } = await db.from('projects').select('creator_id').eq('id', projectId).maybeSingle();
+        if (!project?.creator_id) return null;
+        const { data: user } = await db.from('users').select('email').eq('user_id', project.creator_id).maybeSingle();
+        return typeof user?.email === 'string' && user.email.includes('@') ? user.email : null;
+    } catch { return null; }
+}
+
+async function syncMaker(proxyAdmin, subdomain, projectId, source, log) {
+    if (typeof proxyAdmin.setMaker !== 'function' || !projectId) return;
+    const email = source.makerEmail !== undefined ? source.makerEmail : await makerEmailFor(projectId);
+    // unknown maker: cleared, so a reused subdomain never keeps a previous project's maker
+    try { await proxyAdmin.setMaker(subdomain, typeof email === 'string' ? email : null); } catch (e) { if (e?.code !== 'not_found') log(`[proxy] maker failed app=${subdomain} code=${e?.code || 'error'}`); }
+}
+
 export async function registerDeployedApp(proxyAdmin, subdomain, log = console.warn, source = {}) {
     if (!proxyAdmin?.configured || typeof subdomain !== 'string' || !SUBDOMAIN.test(subdomain)) return false;
     if (UUID_LIKE.test(subdomain)) return false; // project ids are the platform's own app ids
@@ -90,6 +111,7 @@ export async function registerDeployedApp(proxyAdmin, subdomain, log = console.w
             const jobs = await pushAppJobs(proxyAdmin, subdomain, source.bundle, { log });
             if (jobs && source.result && typeof source.result === 'object') source.result.jobsStatus = jobs;
         }
+        await syncMaker(proxyAdmin, subdomain, projectId, source, log);
         await proxyAdmin.setEnabled(subdomain, true);
         return true;
     } catch (e) {

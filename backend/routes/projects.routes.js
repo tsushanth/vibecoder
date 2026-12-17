@@ -62,7 +62,7 @@ import { cleanUpDeletedProject } from '../lib/projectCleanup.js';
 import { removeCustomDomains } from '../lib/appDataPurge.js';
 import { removeDomain as removeCustomDomain } from '../services/domainService.js';
 import { looksLikePastedCode } from '../lib/promptGuard.js';
-import { deriveTitle } from '../lib/projectTitle.js';
+import { deriveTitle, brandTitleFromBundle } from '../lib/projectTitle.js';
 import { publicCreatorName, withPublicCreator } from '../lib/creatorHandle.js';
 import { parsePatchBody } from '../lib/projectPatch.js';
 import { logFirstBuildStarted } from '../lib/funnel.js';
@@ -83,6 +83,20 @@ import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion,
 import { createTweakGuard } from '../lib/tweakGuard.js';
 import { cleanRuntimeErrors, withRuntimeErrors, withoutRuntimeErrors } from '../lib/runtimeErrors.js';
 import { heldByAnotherProject } from '../lib/appName.js';
+
+// A new build that named itself (lib/projectTitle.js brandTitleFromBundle) gets that name as its title, but only while the title is still
+// the one cut from the prompt: a title the creator typed is never replaced. Best effort.
+async function applyBrandTitle(id, bundle) {
+    try {
+        const brand = brandTitleFromBundle(bundle);
+        if (!brand) return;
+        const { data: row } = await supabase.from('projects').select('title, description, initial_prompt').eq('id', id).maybeSingle();
+        if (!row || row.title === brand) return;
+        const cut = [row.description, row.initial_prompt].filter((t) => typeof t === 'string').map((t) => deriveTitle(t));
+        if (!cut.includes(row.title)) return;
+        await supabase.from('projects').update({ title: brand }).eq('id', id).eq('title', row.title);
+    } catch { /* the cut title stays */ }
+}
 
 const router = express.Router();
 const tweakGuard = createTweakGuard();
@@ -1055,7 +1069,8 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
 
                         finalProjectId = savedProjectId;
                         if (finalProjectId) {
-                            const { error: readyErr } = await supabase.from('projects').update({ bundle: parsed.bundle, status: 'ready' }).eq('id', finalProjectId);
+                            const brand = brandTitleFromBundle(parsed.bundle); // the app's own short name, when it gave itself one
+                            const { error: readyErr } = await supabase.from('projects').update({ bundle: parsed.bundle, status: 'ready', ...(brand && { title: brand }) }).eq('id', finalProjectId);
                             if (readyErr) reportUnsavedBuild('generate_stream', readyErr.code);
                             console.log(`[generate] Updated project ${finalProjectId} with bundle`);
                         } else {
@@ -1588,6 +1603,7 @@ router.post('/:id/build-complete', async (req, res) => {
                 return res.status(500).json({ error: 'Could not save the build' });
             }
             console.log(`[build-complete] Project ${id} ready`);
+            await applyBrandTitle(id, bundle);
             if (told) buildEvents.notesSent(id, { userId: typeof userId === 'string' ? userId : undefined, unchanged: told.unchanged });
             if (steps) { nextStepsHandedOut.set(id, true); buildEvents.nextStepsSent(id, { userId: typeof userId === 'string' ? userId : undefined, count: steps.nextSteps.length }); }
             buildEvents.buildReady(id, { userId: typeof userId === 'string' ? userId : undefined, bundle });

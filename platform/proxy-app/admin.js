@@ -1,5 +1,6 @@
 // Service-to-service admin API: register apps and manage their secrets. Called by the VibeBuild backend after it has
 // authenticated the creator and checked they own the app. Write-only for secrets: values can be set and deleted, never read.
+import { makerTag } from '../auth/maker.js';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { validateManifest } from '../vibe-proxy/manifest.js';
 import { resolveManifest } from '../vibe-proxy/builtins.js';
@@ -16,14 +17,14 @@ const digest = (s) => createHash('sha256').update(String(s)).digest();
 const json = (status, body) => ({ status, body });
 const noBody = (status) => ({ status });
 
-export const ADMIN_SUBS = ['secrets', 'ensure', 'enabled', 'domains', 'manifest', 'copy-secrets', 'schema', 'jobs', 'usage', 'limits', 'verify', 'data', 'stripe-connection'];
+export const ADMIN_SUBS = ['secrets', 'ensure', 'enabled', 'domains', 'manifest', 'copy-secrets', 'schema', 'jobs', 'usage', 'limits', 'verify', 'data', 'stripe-connection', 'maker'];
 export const ADMIN_PATH = new RegExp(`^/admin/apps/([^/]+)(?:/(${ADMIN_SUBS.join('|')})(?:/([^/]+))?)?$`);
 export const ADMIN_BODY_LIMIT = 8192;
 // a full schema (20 tables x 30 columns) is bigger than the other admin payloads; the backend caps the schema file it reads at 64 KB, so this leaves room for the wrapper and for a direct caller
 export const SCHEMA_BODY_LIMIT = 131072;
 const MAX_SCHEMA_ERRORS = 20;
 
-export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, secretStore, limiterStore, baseDomain, dataExecutor, jobsAdmin, usageAdmin, verifyAdmin, dataAdmin, inboxEnabled = false, guestEnabled = false, now = () => Date.now() }) {
+export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, secretStore, limiterStore, baseDomain, dataExecutor, jobsAdmin, usageAdmin, verifyAdmin, dataAdmin, inboxEnabled = false, guestEnabled = false, makerStore = null, masterKey = null, now = () => Date.now() }) {
     const expected = digest(token);
     const minute = () => Math.floor(now() / 60_000);
     const validDomains = (domains) => Array.isArray(domains) && domains.length <= MAX_DOMAINS && domains.every((d) => typeof d === 'string' && HOSTNAME.test(d) && !d.endsWith(`.${baseDomain}`) && d !== baseDomain);
@@ -106,7 +107,7 @@ export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, s
             if (!(await appStore.get(appId))) return json(404, { error: 'unknown_app' });
             const body = await req.readBody(SCHEMA_BODY_LIMIT);
             if (body.error) return json(body.error, { error: body.error === 413 ? 'request_too_large' : 'bad_json' });
-            const v = validateSpec(body.value.spec, { allowInbox: inboxEnabled, allowGuest: guestEnabled });
+            const v = validateSpec(body.value.spec, { allowInbox: inboxEnabled, allowGuest: guestEnabled, allowMakerWrite: !!makerStore });
             if (!v.ok) return json(400, { error: 'invalid_schema', errors: v.errors.slice(0, MAX_SCHEMA_ERRORS) });
             const out = await dataExecutor.planSchema({ appId, spec: v.spec });
             if (!out.ok) return json(400, { error: 'invalid_schema', errors: (out.errors || []).slice(0, MAX_SCHEMA_ERRORS) });
@@ -127,7 +128,7 @@ export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, s
             const allow = body.value.allowDestructive === undefined ? false : body.value.allowDestructive;
             const wider = body.value.allowWiderAccess === undefined ? false : body.value.allowWiderAccess;
             if (typeof allow !== 'boolean' || typeof wider !== 'boolean') return json(400, { error: 'invalid_allow_destructive' });
-            const v = validateSpec(body.value.spec, { allowInbox: inboxEnabled, allowGuest: guestEnabled });
+            const v = validateSpec(body.value.spec, { allowInbox: inboxEnabled, allowGuest: guestEnabled, allowMakerWrite: !!makerStore });
             if (!v.ok) return json(400, { error: 'invalid_schema', errors: v.errors.slice(0, MAX_SCHEMA_ERRORS) });
             const out = await dataExecutor.applySchema({ appId, spec: v.spec, allowDestructive: allow, allowWiderAccess: wider });
             if (out.ok) return json(200, { version: out.version, applied: out.applied });
@@ -183,6 +184,22 @@ export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, s
             if (typeof from !== 'string' || !APP_ID.test(from) || from === appId || typeof replace !== 'boolean') return json(400, { error: 'invalid_source' });
             if (!(await appStore.get(appId)) || !(await appStore.get(from))) return json(404, { error: 'unknown_app' });
             return json(200, { copied: await copySecrets(from, appId, { replace }) });
+        }
+
+        if (sub === 'maker') {
+            // The app's maker (auth/maker.js): { email } sets it, { email: null } removes it. Only a keyed hash is stored; the address is
+            // never echoed. 404 while MAKER_ROLE_ENABLED is off, so the backend treats the feature as absent.
+            if (!makerStore) return json(404, { error: 'not_found' });
+            if (name !== undefined) return json(404, { error: 'not_found' });
+            if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
+            const body = await req.readBody(ADMIN_BODY_LIMIT);
+            if (body.error) return json(body.error, { error: body.error === 413 ? 'request_too_large' : 'bad_json' });
+            const email = body.value.email;
+            if (email !== null && typeof email !== 'string') return json(400, { error: 'invalid_email' });
+            const tag = email === null ? null : makerTag(masterKey, appId, email);
+            if (email !== null && !tag) return json(400, { error: 'invalid_email' });
+            if (!(await makerStore.set(appId, tag))) return json(404, { error: 'unknown_app' });
+            return noBody(204);
         }
 
         if (sub === 'ensure' || sub === 'enabled' || sub === 'domains') {

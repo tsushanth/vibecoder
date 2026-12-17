@@ -548,4 +548,13 @@
     });
   };
   /* END vibe.auth.google */
+  /* BEGIN vibe.auth.maker */
+  // The app's maker: the person who made this app in VibeBuild, recognised by the server when they sign in with their VibeBuild address.
+  //   vibe.auth.isMaker()  -> true only for the maker's own session. Gate every admin view (editing products, reading orders, settings) on
+  //                           it. The data rules themselves (maker_write tables, the maker reading inbox tables) are enforced by the server.
+  //   vibe.auth.user()     -> carries maker: true | false where the maker role is on
+  window.vibe.auth.isMaker = function () {
+    return user().then(function (u) { return !!(u && u.maker === true); }, function () { return false; });
+  };
+  /* END vibe.auth.maker */
 })();
