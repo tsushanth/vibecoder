@@ -559,32 +559,6 @@ fun ProjectDetailScreen(
                     Spacer(modifier = Modifier.height(12.dp))
                     ExploreListingSection(projectId = project.id, knownListed = project.isPublic)
 
-                    // Preview on iPhone (via Expo Go) — only for deployed apps
-                    if (liveUrl != null) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        OutlinedButton(
-                            onClick = {
-                                val appTitle = project.title
-                                    .replace(Regex("[^a-zA-Z0-9 ]"), "")
-                                    .trim().take(30)
-                                    .ifBlank { "My App" }
-                                val code = "import React from 'react';import {WebView} from 'react-native-webview';export default ()=> <WebView source={{uri:'${liveUrl}'}} style={{flex:1}}/>;"
-                                val encodedCode = java.net.URLEncoder.encode(code, "UTF-8")
-                                val encodedName = java.net.URLEncoder.encode(appTitle, "UTF-8")
-                                val snackUrl = "https://snack.expo.dev?platform=mydevice&name=$encodedName&dependencies=react-native-webview&code=$encodedCode&hideQueryParams=true"
-                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(snackUrl)))
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, VibePurple),
-                            contentPadding = PaddingValues(vertical = 16.dp)
-                        ) {
-                            Text("\uD83C\uDF4E", style = MaterialTheme.typography.titleMedium) // i18n-ok: emoji
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.project_detail_preview_iphone), color = VibePurple, fontWeight = FontWeight.SemiBold)
-                        }
-                    }
-
                     // Stats
                     Spacer(modifier = Modifier.height(24.dp))
 

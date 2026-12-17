@@ -21,6 +21,7 @@
     <string name="delete_label">Padam</string>
     <string name="public_label">Awam</string>
     <string name="private_label">Peribadi</string>
+    <string name="unlisted_label">Tidak tersenarai</string>
     <string name="sign_out">Log Keluar</string>
 
     <!-- Tabs -->
@@ -402,7 +403,6 @@
     <string name="cd_improve_app">Tambah baik aplikasi ini</string>
     <string name="cd_dismiss">Tutup</string>
     <string name="project_detail_export_android">Eksport Aplikasi Android</string>
-    <string name="project_detail_preview_iphone">Pratonton pada iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Membina APK...</string>
     <string name="apps_pro_never_wait">Pengguna Pro tidak perlu menunggu</string>
     <string name="apps_pro_never_wait_body">Pembina percuma dikongsi. Pro memberi anda baris gilir keutamaan, pembinaan lebih pantas dan tiada kegagalan.</string>

@@ -20,6 +20,7 @@
     <string name="delete_label">Ջնջել</string>
     <string name="public_label">Հանրային</string>
     <string name="private_label">Անձնական</string>
+    <string name="unlisted_label">Ցանկում չէ</string>
     <string name="sign_out">Դուրս գալ</string>
     <string name="tab_apps">Հավելվածներ</string>
     <string name="tab_create">Ստեղծել</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Բարելավել այս հավելվածը</string>
     <string name="cd_dismiss">Փակել</string>
     <string name="project_detail_export_android">Արտահանել Android հավելվածը</string>
-    <string name="project_detail_preview_iphone">Նախադիտել iPhone-ում (Expo Go)</string>
     <string name="project_detail_building_apk">APK-ն կառուցվում է...</string>
     <string name="apps_pro_never_wait">Pro օգտատերերը երբեք չեն սպասում</string>
     <string name="apps_pro_never_wait_body">Անվճար կառուցիչները ընդհանուր են: Pro-ն ապահովում է առաջնահերթ հերթ, ավելի արագ կառուցումներ և առանց ձախողումների:</string>

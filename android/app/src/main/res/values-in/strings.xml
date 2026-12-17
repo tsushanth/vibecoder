@@ -21,6 +21,7 @@
     <string name="delete_label">Hapus</string>
     <string name="public_label">Publik</string>
     <string name="private_label">Privat</string>
+    <string name="unlisted_label">Tidak publik</string>
     <string name="sign_out">Keluar</string>
 
     <!-- Tabs -->
@@ -404,7 +405,6 @@
     <string name="cd_improve_app">Tingkatkan aplikasi ini</string>
     <string name="cd_dismiss">Tutup</string>
     <string name="project_detail_export_android">Ekspor Aplikasi Android</string>
-    <string name="project_detail_preview_iphone">Pratinjau di iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Membuat APK...</string>
     <string name="apps_pro_never_wait">Pengguna Pro tidak perlu menunggu</string>
     <string name="apps_pro_never_wait_body">Builder gratis digunakan bersama. Pro memberi Anda antrean prioritas, pembuatan lebih cepat, dan tanpa kegagalan.</string>

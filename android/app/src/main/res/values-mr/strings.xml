@@ -20,6 +20,7 @@
     <string name="delete_label">हटवा</string>
     <string name="public_label">सार्वजनिक</string>
     <string name="private_label">खासगी</string>
+    <string name="unlisted_label">असूचीबद्ध</string>
     <string name="sign_out">साइन आउट करा</string>
     <string name="tab_apps">अ‍ॅप्स</string>
     <string name="tab_create">तयार करा</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">हे अ‍ॅप सुधारा</string>
     <string name="cd_dismiss">बंद करा</string>
     <string name="project_detail_export_android">Android अ‍ॅप एक्स्पोर्ट करा</string>
-    <string name="project_detail_preview_iphone">iPhone वर प्रीव्ह्यू करा (Expo Go)</string>
     <string name="project_detail_building_apk">APK तयार होत आहे...</string>
     <string name="apps_pro_never_wait">Pro वापरकर्त्यांना कधीही थांबावे लागत नाही</string>
     <string name="apps_pro_never_wait_body">मोफत बिल्डर शेअर केलेले असतात. Pro मध्ये प्राधान्य रांग, जलद बिल्ड आणि कोणतेही अपयश नाही.</string>

@@ -20,6 +20,7 @@
     <string name="delete_label">លុប</string>
     <string name="public_label">សាធារណៈ</string>
     <string name="private_label">ឯកជន</string>
+    <string name="unlisted_label">មិនបានរាយ</string>
     <string name="sign_out">ចាកចេញ</string>
     <string name="tab_apps">កម្មវិធី</string>
     <string name="tab_create">បង្កើត</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">កែលម្អកម្មវិធីនេះ</string>
     <string name="cd_dismiss">បដិសេធ</string>
     <string name="project_detail_export_android">នាំចេញកម្មវិធី Android</string>
-    <string name="project_detail_preview_iphone">មើលជាមុនលើ iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">កំពុងបង្កើត APK...</string>
     <string name="apps_pro_never_wait">អ្នកប្រើ Pro មិនដែលរង់ចាំទេ</string>
     <string name="apps_pro_never_wait_body">ឧបករណ៍បង្កើតសម្រាប់អ្នកប្រើឥតគិតថ្លៃត្រូវបានចែករំលែក។ Pro ផ្តល់ជូនអ្នកនូវជួរអាទិភាព ការបង្កើតលឿនជាង និងគ្មានការបរាជ័យ។</string>

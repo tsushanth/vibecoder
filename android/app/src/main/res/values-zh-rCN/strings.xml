@@ -21,6 +21,7 @@
     <string name="delete_label">删除</string>
     <string name="public_label">公开</string>
     <string name="private_label">私密</string>
+    <string name="unlisted_label">不公开列出</string>
     <string name="sign_out">退出登录</string>
 
     <!-- Tabs -->
@@ -402,7 +403,6 @@
     <string name="cd_improve_app">改进此应用</string>
     <string name="cd_dismiss">关闭</string>
     <string name="project_detail_export_android">导出 Android 应用</string>
-    <string name="project_detail_preview_iphone">在 iPhone 上预览 (Expo Go)</string>
     <string name="project_detail_building_apk">正在构建 APK...</string>
     <string name="apps_pro_never_wait">Pro 用户无需等待</string>
     <string name="apps_pro_never_wait_body">免费构建资源为共享使用。Pro 为你提供优先队列、更快的构建速度，并杜绝失败。</string>

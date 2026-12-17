@@ -21,6 +21,7 @@
     <string name="delete_label">Xóa</string>
     <string name="public_label">Công khai</string>
     <string name="private_label">Riêng tư</string>
+    <string name="unlisted_label">Không công khai</string>
     <string name="sign_out">Đăng xuất</string>
 
     <!-- Tabs -->
@@ -402,7 +403,6 @@
     <string name="cd_improve_app">Cải thiện ứng dụng này</string>
     <string name="cd_dismiss">Đóng</string>
     <string name="project_detail_export_android">Xuất ứng dụng Android</string>
-    <string name="project_detail_preview_iphone">Xem trước trên iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Đang tạo APK...</string>
     <string name="apps_pro_never_wait">Người dùng Pro không bao giờ phải chờ</string>
     <string name="apps_pro_never_wait_body">Trình tạo miễn phí được dùng chung. Pro mang đến hàng đợi ưu tiên, tạo nhanh hơn và không bị lỗi.</string>

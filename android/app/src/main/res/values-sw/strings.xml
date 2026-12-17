@@ -20,6 +20,7 @@
     <string name="delete_label">Futa</string>
     <string name="public_label">Umma</string>
     <string name="private_label">Binafsi</string>
+    <string name="unlisted_label">Haijaorodheshwa</string>
     <string name="sign_out">Toka</string>
     <string name="tab_apps">Programu</string>
     <string name="tab_create">Unda</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Boresha programu hii</string>
     <string name="cd_dismiss">Funga</string>
     <string name="project_detail_export_android">Hamisha Programu ya Android</string>
-    <string name="project_detail_preview_iphone">Hakiki kwenye iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Inajenga APK...</string>
     <string name="apps_pro_never_wait">Watumiaji wa Pro hawasubiri kamwe</string>
     <string name="apps_pro_never_wait_body">Wajenzi wa bure hushiriki rasilimali. Pro hukupa foleni ya kipaumbele, ujenzi wa haraka, na hakuna hitilafu.</string>

@@ -21,6 +21,7 @@
     <string name="delete_label">Excluir</string>
     <string name="public_label">Público</string>
     <string name="private_label">Privado</string>
+    <string name="unlisted_label">Não listado</string>
     <string name="sign_out">Sair</string>
 
     <!-- Tabs -->
@@ -402,7 +403,6 @@
     <string name="cd_improve_app">Melhorar este app</string>
     <string name="cd_dismiss">Dispensar</string>
     <string name="project_detail_export_android">Exportar app Android</string>
-    <string name="project_detail_preview_iphone">Visualizar no iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Criando APK...</string>
     <string name="apps_pro_never_wait">Usuários Pro nunca esperam</string>
     <string name="apps_pro_never_wait_body">Os criadores gratuitos são compartilhados. O Pro oferece fila prioritária, criações mais rápidas e sem falhas.</string>

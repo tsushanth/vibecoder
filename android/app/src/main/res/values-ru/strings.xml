@@ -21,6 +21,7 @@
     <string name="delete_label">Удалить</string>
     <string name="public_label">Публичный</string>
     <string name="private_label">Приватный</string>
+    <string name="unlisted_label">Доступ по ссылке</string>
     <string name="sign_out">Выйти</string>
 
     <!-- Tabs -->
@@ -402,7 +403,6 @@
     <string name="cd_improve_app">Улучшить это приложение</string>
     <string name="cd_dismiss">Закрыть</string>
     <string name="project_detail_export_android">Экспорт Android-приложения</string>
-    <string name="project_detail_preview_iphone">Просмотр на iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Сборка APK...</string>
     <string name="apps_pro_never_wait">Пользователям Pro не нужно ждать</string>
     <string name="apps_pro_never_wait_body">Бесплатные сборщики общие. Pro даёт приоритетную очередь, более быструю сборку и никаких сбоев.</string>

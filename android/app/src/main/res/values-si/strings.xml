@@ -20,6 +20,7 @@
     <string name="delete_label">මකන්න</string>
     <string name="public_label">පොදු</string>
     <string name="private_label">පෞද්ගලික</string>
+    <string name="unlisted_label">ලැයිස්තුගත නොකළ</string>
     <string name="sign_out">පිටවන්න</string>
     <string name="tab_apps">යෙදුම්</string>
     <string name="tab_create">සාදන්න</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">මෙම යෙදුම වැඩිදියුණු කරන්න</string>
     <string name="cd_dismiss">ඉවත දමන්න</string>
     <string name="project_detail_export_android">Android යෙදුම අපනයනය කරන්න</string>
-    <string name="project_detail_preview_iphone">iPhone හි පෙරදසුන (Expo Go)</string>
     <string name="project_detail_building_apk">APK තනමින්...</string>
     <string name="apps_pro_never_wait">Pro පරිශීලකයන්ට කිසිදා රැඳී සිටීමට සිදු නොවේ</string>
     <string name="apps_pro_never_wait_body">නොමිලේ තනන්නන් බෙදාගනී. Pro මගින් ප්‍රමුඛතා පෝලිමක්, වේගවත් තැනීම් සහ අසාර්ථක වීම් නොමැති බව ලැබේ.</string>

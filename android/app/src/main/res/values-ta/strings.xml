@@ -20,6 +20,7 @@
     <string name="delete_label">நீக்கு</string>
     <string name="public_label">பொது</string>
     <string name="private_label">தனிப்பட்டது</string>
+    <string name="unlisted_label">பட்டியலிடப்படாதது</string>
     <string name="sign_out">வெளியேறு</string>
     <string name="tab_apps">ஆப்ஸ்</string>
     <string name="tab_create">உருவாக்கு</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">இந்த ஆப்ஸை மேம்படுத்து</string>
     <string name="cd_dismiss">மூடு</string>
     <string name="project_detail_export_android">Android ஆப்ஸை ஏற்றுமதி செய்</string>
-    <string name="project_detail_preview_iphone">iPhone-இல் முன்னோட்டம் (Expo Go)</string>
     <string name="project_detail_building_apk">APK உருவாக்கப்படுகிறது...</string>
     <string name="apps_pro_never_wait">Pro பயனர்கள் காத்திருக்க வேண்டியதில்லை</string>
     <string name="apps_pro_never_wait_body">இலவச பில்டர்கள் பகிரப்படுகின்றன. Pro மூலம் முன்னுரிமை வரிசை, வேகமான பில்டுகள், தோல்விகள் இல்லாமல் கிடைக்கும்.</string>

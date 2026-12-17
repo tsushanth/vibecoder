@@ -21,6 +21,7 @@
     <string name="delete_label">削除</string>
     <string name="public_label">公開</string>
     <string name="private_label">非公開</string>
+    <string name="unlisted_label">限定公開</string>
     <string name="sign_out">サインアウト</string>
 
     <!-- Tabs -->
@@ -402,7 +403,6 @@
     <string name="cd_improve_app">このアプリを改善</string>
     <string name="cd_dismiss">閉じる</string>
     <string name="project_detail_export_android">Androidアプリをエクスポート</string>
-    <string name="project_detail_preview_iphone">iPhoneでプレビュー（Expo Go）</string>
     <string name="project_detail_building_apk">APKをビルド中…</string>
     <string name="apps_pro_never_wait">Proなら待たされません</string>
     <string name="apps_pro_never_wait_body">無料のビルダーは共有です。Proなら優先キュー、より速いビルド、失敗なしでご利用いただけます。</string>

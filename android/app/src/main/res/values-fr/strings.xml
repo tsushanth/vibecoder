@@ -21,6 +21,7 @@
     <string name="delete_label">Supprimer</string>
     <string name="public_label">Public</string>
     <string name="private_label">Privé</string>
+    <string name="unlisted_label">Non répertorié</string>
     <string name="sign_out">Se déconnecter</string>
 
     <!-- Tabs -->
@@ -404,7 +405,6 @@
     <string name="cd_improve_app">Améliorer cette app</string>
     <string name="cd_dismiss">Fermer</string>
     <string name="project_detail_export_android">Exporter l\'app Android</string>
-    <string name="project_detail_preview_iphone">Aperçu sur iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Création de l\'APK…</string>
     <string name="apps_pro_never_wait">Les utilisateurs Pro n\'attendent jamais</string>
     <string name="apps_pro_never_wait_body">Les créateurs gratuits sont partagés. Avec Pro, vous profitez d\'une file prioritaire, de créations plus rapides et d\'aucun échec.</string>

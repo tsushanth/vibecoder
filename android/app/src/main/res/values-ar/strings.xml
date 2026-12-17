@@ -21,6 +21,7 @@
     <string name="delete_label">حذف</string>
     <string name="public_label">عام</string>
     <string name="private_label">خاص</string>
+    <string name="unlisted_label">غير مُدرج</string>
     <string name="sign_out">تسجيل الخروج</string>
 
     <!-- Tabs -->
@@ -404,7 +405,6 @@
     <string name="cd_improve_app">تحسين هذا التطبيق</string>
     <string name="cd_dismiss">إغلاق</string>
     <string name="project_detail_export_android">تصدير تطبيق Android</string>
-    <string name="project_detail_preview_iphone">معاينة على iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">جارٍ بناء APK...</string>
     <string name="apps_pro_never_wait">مستخدمو Pro لا ينتظرون أبدًا</string>
     <string name="apps_pro_never_wait_body">المنشئون المجانيون مشتركون. مع Pro تحصل على قائمة انتظار ذات أولوية وبناء أسرع ودون إخفاقات.</string>

@@ -20,6 +20,7 @@
     <string name="delete_label">Elimina</string>
     <string name="public_label">Públic</string>
     <string name="private_label">Privat</string>
+    <string name="unlisted_label">No llistat</string>
     <string name="sign_out">Tanca la sessió</string>
     <string name="tab_apps">Aplicacions</string>
     <string name="tab_create">Crea</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Millora aquesta aplicació</string>
     <string name="cd_dismiss">Descarta</string>
     <string name="project_detail_export_android">Exporta l\'aplicació per a Android</string>
-    <string name="project_detail_preview_iphone">Previsualitza a l\'iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Creant l\'APK...</string>
     <string name="apps_pro_never_wait">Els usuaris Pro mai no esperen</string>
     <string name="apps_pro_never_wait_body">Els creadors gratuïts comparteixen recursos. Pro t\'ofereix una cua prioritària, compilacions més ràpides i cap error.</string>

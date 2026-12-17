@@ -20,6 +20,7 @@
     <string name="delete_label">O\'chirish</string>
     <string name="public_label">Ommaviy</string>
     <string name="private_label">Shaxsiy</string>
+    <string name="unlisted_label">Roʻyxatda yoʻq</string>
     <string name="sign_out">Chiqish</string>
     <string name="tab_apps">Ilovalar</string>
     <string name="tab_create">Yaratish</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Bu ilovani yaxshilash</string>
     <string name="cd_dismiss">Yopish</string>
     <string name="project_detail_export_android">Android ilovasini eksport qilish</string>
-    <string name="project_detail_preview_iphone">iPhone\'da ko\'rish (Expo Go)</string>
     <string name="project_detail_building_apk">APK yaratilmoqda...</string>
     <string name="apps_pro_never_wait">Pro foydalanuvchilar hech qachon kutmaydi</string>
     <string name="apps_pro_never_wait_body">Bepul quruvchilar umumiy. Pro sizga ustuvor navbat, tezroq yaratish va xatolarsiz ishlashni beradi.</string>

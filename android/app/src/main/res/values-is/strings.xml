@@ -20,6 +20,7 @@
     <string name="delete_label">Eyða</string>
     <string name="public_label">Opinbert</string>
     <string name="private_label">Einkamál</string>
+    <string name="unlisted_label">Óskráð</string>
     <string name="sign_out">Skrá út</string>
     <string name="tab_apps">Forrit</string>
     <string name="tab_create">Búa til</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Bæta þetta app</string>
     <string name="cd_dismiss">Loka</string>
     <string name="project_detail_export_android">Flytja út Android-app</string>
-    <string name="project_detail_preview_iphone">Forskoða á iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Smíða APK...</string>
     <string name="apps_pro_never_wait">Pro-notendur bíða aldrei</string>
     <string name="apps_pro_never_wait_body">Ókeypis smiðir eru sameiginlegir. Pro veitir þér forgangsröð, hraðari smíði og engar bilanir.</string>

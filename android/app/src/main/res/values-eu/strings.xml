@@ -20,6 +20,7 @@
     <string name="delete_label">Ezabatu</string>
     <string name="public_label">Publikoa</string>
     <string name="private_label">Pribatua</string>
+    <string name="unlisted_label">Zerrendatu gabea</string>
     <string name="sign_out">Amaitu saioa</string>
     <string name="tab_apps">Aplikazioak</string>
     <string name="tab_create">Sortu</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Hobetu aplikazio hau</string>
     <string name="cd_dismiss">Baztertu</string>
     <string name="project_detail_export_android">Esportatu Android aplikazioa</string>
-    <string name="project_detail_preview_iphone">Aurreikusi iPhonean (Expo Go)</string>
     <string name="project_detail_building_apk">APK eraikitzen...</string>
     <string name="apps_pro_never_wait">Pro erabiltzaileek ez dute inoiz itxaroten</string>
     <string name="apps_pro_never_wait_body">Doako eraikitzaileak partekatuak dira. Pro-rekin lehentasunezko ilara, eraikuntza azkarragoak eta hutsegiterik gabe.</string>

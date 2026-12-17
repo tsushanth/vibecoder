@@ -20,6 +20,7 @@
     <string name="delete_label">ဖျက်ရန်</string>
     <string name="public_label">အများသူငှာ</string>
     <string name="private_label">ကိုယ်ပိုင်</string>
+    <string name="unlisted_label">စာရင်းမသွင်းထား</string>
     <string name="sign_out">အကောင့်မှ ထွက်ရန်</string>
     <string name="tab_apps">အက်ပ်များ</string>
     <string name="tab_create">ဖန်တီးရန်</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">ဤအက်ပ်ကို ပိုကောင်းအောင်လုပ်ရန်</string>
     <string name="cd_dismiss">ပိတ်ရန်</string>
     <string name="project_detail_export_android">Android အက်ပ် ထုတ်ယူရန်</string>
-    <string name="project_detail_preview_iphone">iPhone တွင် ကြိုကြည့်ရန် (Expo Go)</string>
     <string name="project_detail_building_apk">APK တည်ဆောက်နေသည်...</string>
     <string name="apps_pro_never_wait">Pro အသုံးပြုသူများ မစောင့်ရပါ</string>
     <string name="apps_pro_never_wait_body">အခမဲ့တည်ဆောက်သူများသည် မျှဝေအသုံးပြုရသည်။ Pro ဖြင့် ဦးစားပေးတန်းစီမှု၊ ပိုမြန်သော တည်ဆောက်မှုနှင့် မအောင်မြင်မှုမရှိခြင်းတို့ ရရှိမည်။</string>

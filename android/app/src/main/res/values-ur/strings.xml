@@ -20,6 +20,7 @@
     <string name="delete_label">حذف کریں</string>
     <string name="public_label">عوامی</string>
     <string name="private_label">نجی</string>
+    <string name="unlisted_label">غیر فہرست شدہ</string>
     <string name="sign_out">سائن آؤٹ</string>
     <string name="tab_apps">ایپس</string>
     <string name="tab_create">بنائیں</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">اس ایپ کو بہتر بنائیں</string>
     <string name="cd_dismiss">بند کریں</string>
     <string name="project_detail_export_android">Android ایپ ایکسپورٹ کریں</string>
-    <string name="project_detail_preview_iphone">iPhone پر پری ویو (Expo Go)</string>
     <string name="project_detail_building_apk">APK بنائی جا رہی ہے...</string>
     <string name="apps_pro_never_wait">Pro صارفین کو کبھی انتظار نہیں کرنا پڑتا</string>
     <string name="apps_pro_never_wait_body">مفت بلڈرز مشترک ہیں۔ Pro میں ترجیحی قطار، تیز بلڈز اور کوئی ناکامی نہیں ملتی۔</string>

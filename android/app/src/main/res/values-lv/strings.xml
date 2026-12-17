@@ -20,6 +20,7 @@
     <string name="delete_label">Dzēst</string>
     <string name="public_label">Publisks</string>
     <string name="private_label">Privāts</string>
+    <string name="unlisted_label">Nerindots</string>
     <string name="sign_out">Izrakstīties</string>
     <string name="tab_apps">Lietotnes</string>
     <string name="tab_create">Izveidot</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">Uzlabot šo lietotni</string>
     <string name="cd_dismiss">Aizvērt</string>
     <string name="project_detail_export_android">Eksportēt Android lietotni</string>
-    <string name="project_detail_preview_iphone">Priekšskatīt iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Būvē APK...</string>
     <string name="apps_pro_never_wait">Pro lietotāji nekad negaida</string>
     <string name="apps_pro_never_wait_body">Bezmaksas veidotāji dala resursus. Pro nodrošina prioritāro rindu, ātrāku būvēšanu un bez kļūmēm.</string>

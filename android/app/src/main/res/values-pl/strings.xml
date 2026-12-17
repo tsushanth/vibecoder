@@ -21,6 +21,7 @@
     <string name="delete_label">Usuń</string>
     <string name="public_label">Publiczny</string>
     <string name="private_label">Prywatny</string>
+    <string name="unlisted_label">Niepubliczny</string>
     <string name="sign_out">Wyloguj się</string>
 
     <!-- Tabs -->
@@ -402,7 +403,6 @@
     <string name="cd_improve_app">Ulepsz tę aplikację</string>
     <string name="cd_dismiss">Zamknij</string>
     <string name="project_detail_export_android">Eksportuj aplikację Android</string>
-    <string name="project_detail_preview_iphone">Podgląd na iPhonie (Expo Go)</string>
     <string name="project_detail_building_apk">Budowanie APK...</string>
     <string name="apps_pro_never_wait">Użytkownicy Pro nigdy nie czekają</string>
     <string name="apps_pro_never_wait_body">Darmowe moce do budowania są współdzielone. Pro zapewnia kolejkę priorytetową, szybsze kompilacje i brak błędów.</string>

@@ -20,6 +20,7 @@
     <string name="delete_label">Видалити</string>
     <string name="public_label">Публічний</string>
     <string name="private_label">Приватний</string>
+    <string name="unlisted_label">Доступ за посиланням</string>
     <string name="sign_out">Вийти</string>
     <string name="tab_apps">Застосунки</string>
     <string name="tab_create">Створити</string>
@@ -356,7 +357,6 @@
     <string name="cd_improve_app">Покращити цей застосунок</string>
     <string name="cd_dismiss">Закрити</string>
     <string name="project_detail_export_android">Експортувати застосунок Android</string>
-    <string name="project_detail_preview_iphone">Перегляд на iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">Створення APK...</string>
     <string name="apps_pro_never_wait">Користувачі Pro ніколи не чекають</string>
     <string name="apps_pro_never_wait_body">Безкоштовні збірки спільні для всіх. Pro дає пріоритетну чергу, швидші збірки та жодних збоїв.</string>

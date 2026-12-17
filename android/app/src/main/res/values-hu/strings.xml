@@ -20,6 +20,7 @@
     <string name="delete_label">Törlés</string>
     <string name="public_label">Nyilvános</string>
     <string name="private_label">Privát</string>
+    <string name="unlisted_label">Nem nyilvános</string>
     <string name="sign_out">Kijelentkezés</string>
     <string name="tab_apps">Appok</string>
     <string name="tab_create">Létrehozás</string>
@@ -356,7 +357,6 @@
     <string name="cd_improve_app">App fejlesztése</string>
     <string name="cd_dismiss">Bezárás</string>
     <string name="project_detail_export_android">Android app exportálása</string>
-    <string name="project_detail_preview_iphone">Előnézet iPhone-on (Expo Go)</string>
     <string name="project_detail_building_apk">APK készítése...</string>
     <string name="apps_pro_never_wait">A Pro felhasználóknak nem kell várniuk</string>
     <string name="apps_pro_never_wait_body">Az ingyenes építők megosztottak. A Pro előnyt élvező sort, gyorsabb építést és hibamentes működést jelent.</string>

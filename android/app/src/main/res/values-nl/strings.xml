@@ -21,6 +21,7 @@
     <string name="delete_label">Verwijderen</string>
     <string name="public_label">Openbaar</string>
     <string name="private_label">Privé</string>
+    <string name="unlisted_label">Verborgen</string>
     <string name="sign_out">Uitloggen</string>
 
     <!-- Tabs -->
@@ -402,7 +403,6 @@
     <string name="cd_improve_app">Deze app verbeteren</string>
     <string name="cd_dismiss">Sluiten</string>
     <string name="project_detail_export_android">Android-app exporteren</string>
-    <string name="project_detail_preview_iphone">Voorbeeld op iPhone (Expo Go)</string>
     <string name="project_detail_building_apk">APK bouwen...</string>
     <string name="apps_pro_never_wait">Pro-gebruikers hoeven nooit te wachten</string>
     <string name="apps_pro_never_wait_body">Gratis builders worden gedeeld. Met Pro krijgt u een voorrangswachtrij, snellere builds en geen mislukkingen.</string>

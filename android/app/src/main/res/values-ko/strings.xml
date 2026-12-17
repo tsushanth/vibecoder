@@ -21,6 +21,7 @@
     <string name="delete_label">삭제</string>
     <string name="public_label">공개</string>
     <string name="private_label">비공개</string>
+    <string name="unlisted_label">일부 공개</string>
     <string name="sign_out">로그아웃</string>
 
     <!-- Tabs -->
@@ -402,7 +403,6 @@
     <string name="cd_improve_app">이 앱 개선하기</string>
     <string name="cd_dismiss">닫기</string>
     <string name="project_detail_export_android">Android 앱 내보내기</string>
-    <string name="project_detail_preview_iphone">iPhone에서 미리보기 (Expo Go)</string>
     <string name="project_detail_building_apk">APK 빌드 중...</string>
     <string name="apps_pro_never_wait">Pro 사용자는 기다리지 않아요</string>
     <string name="apps_pro_never_wait_body">무료 빌더는 함께 사용해요. Pro는 우선 대기열, 더 빠른 빌드, 실패 없는 이용을 제공해요.</string>

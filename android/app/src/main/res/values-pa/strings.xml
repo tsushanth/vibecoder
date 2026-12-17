@@ -20,6 +20,7 @@
     <string name="delete_label">ਮਿਟਾਓ</string>
     <string name="public_label">ਜਨਤਕ</string>
     <string name="private_label">ਨਿੱਜੀ</string>
+    <string name="unlisted_label">ਗੈਰ-ਸੂਚੀਬੱਧ</string>
     <string name="sign_out">ਸਾਈਨ ਆਊਟ ਕਰੋ</string>
     <string name="tab_apps">ਐਪਾਂ</string>
     <string name="tab_create">ਬਣਾਓ</string>
@@ -354,7 +355,6 @@
     <string name="cd_improve_app">ਇਸ ਐਪ ਨੂੰ ਬਿਹਤਰ ਬਣਾਓ</string>
     <string name="cd_dismiss">ਬੰਦ ਕਰੋ</string>
     <string name="project_detail_export_android">Android ਐਪ ਐਕਸਪੋਰਟ ਕਰੋ</string>
-    <string name="project_detail_preview_iphone">iPhone \'ਤੇ ਪ੍ਰੀਵਿਊ ਕਰੋ (Expo Go)</string>
     <string name="project_detail_building_apk">APK ਬਣਾਈ ਜਾ ਰਹੀ ਹੈ...</string>
     <string name="apps_pro_never_wait">Pro ਵਰਤੋਂਕਾਰਾਂ ਨੂੰ ਕਦੇ ਉਡੀਕ ਨਹੀਂ ਕਰਨੀ ਪੈਂਦੀ</string>
     <string name="apps_pro_never_wait_body">ਮੁਫ਼ਤ ਬਿਲਡਰ ਸਾਂਝੇ ਹੁੰਦੇ ਹਨ। Pro ਨਾਲ ਤਰਜੀਹੀ ਕਤਾਰ, ਤੇਜ਼ ਬਿਲਡ ਅਤੇ ਕੋਈ ਅਸਫਲਤਾ ਨਹੀਂ ਮਿਲਦੀ।</string>
