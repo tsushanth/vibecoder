@@ -23,7 +23,7 @@ export const ADMIN_BODY_LIMIT = 8192;
 export const SCHEMA_BODY_LIMIT = 131072;
 const MAX_SCHEMA_ERRORS = 20;
 
-export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, secretStore, limiterStore, baseDomain, dataExecutor, jobsAdmin, usageAdmin, verifyAdmin, dataAdmin, inboxEnabled = false, now = () => Date.now() }) {
+export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, secretStore, limiterStore, baseDomain, dataExecutor, jobsAdmin, usageAdmin, verifyAdmin, dataAdmin, inboxEnabled = false, guestEnabled = false, now = () => Date.now() }) {
     const expected = digest(token);
     const minute = () => Math.floor(now() / 60_000);
     const validDomains = (domains) => Array.isArray(domains) && domains.length <= MAX_DOMAINS && domains.every((d) => typeof d === 'string' && HOSTNAME.test(d) && !d.endsWith(`.${baseDomain}`) && d !== baseDomain);
@@ -106,7 +106,7 @@ export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, s
             if (!(await appStore.get(appId))) return json(404, { error: 'unknown_app' });
             const body = await req.readBody(SCHEMA_BODY_LIMIT);
             if (body.error) return json(body.error, { error: body.error === 413 ? 'request_too_large' : 'bad_json' });
-            const v = validateSpec(body.value.spec, { allowInbox: inboxEnabled });
+            const v = validateSpec(body.value.spec, { allowInbox: inboxEnabled, allowGuest: guestEnabled });
             if (!v.ok) return json(400, { error: 'invalid_schema', errors: v.errors.slice(0, MAX_SCHEMA_ERRORS) });
             const out = await dataExecutor.planSchema({ appId, spec: v.spec });
             if (!out.ok) return json(400, { error: 'invalid_schema', errors: (out.errors || []).slice(0, MAX_SCHEMA_ERRORS) });
@@ -127,7 +127,7 @@ export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, s
             const allow = body.value.allowDestructive === undefined ? false : body.value.allowDestructive;
             const wider = body.value.allowWiderAccess === undefined ? false : body.value.allowWiderAccess;
             if (typeof allow !== 'boolean' || typeof wider !== 'boolean') return json(400, { error: 'invalid_allow_destructive' });
-            const v = validateSpec(body.value.spec, { allowInbox: inboxEnabled });
+            const v = validateSpec(body.value.spec, { allowInbox: inboxEnabled, allowGuest: guestEnabled });
             if (!v.ok) return json(400, { error: 'invalid_schema', errors: v.errors.slice(0, MAX_SCHEMA_ERRORS) });
             const out = await dataExecutor.applySchema({ appId, spec: v.spec, allowDestructive: allow, allowWiderAccess: wider });
             if (out.ok) return json(200, { version: out.version, applied: out.applied });

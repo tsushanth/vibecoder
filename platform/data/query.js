@@ -7,7 +7,7 @@ const NAME_RE = /^[a-z][a-z0-9_]{0,40}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(Z|[+-]\d{2}:\d{2})?)?$/;
 
-const ACCESS = ['owner', 'public_read', 'authenticated', 'private', 'inbox'];
+const ACCESS = ['owner', 'public_read', 'authenticated', 'private', 'inbox', 'guest'];
 const TYPES = ['text', 'integer', 'number', 'boolean', 'timestamp', 'json'];
 const IMPLICIT = { id: 'uuid', user_id: 'uuid', created_at: 'timestamp' };
 const RESERVED = ['id', 'user_id', 'created_at'];
@@ -204,6 +204,11 @@ function authorize(tbl, kind, userId) {
       if (kind === 'select') return false;
       if (!signedIn) refuse(401, 'unauthenticated');
       return true;
+    case 'guest': // anyone reads and adds; only a signed-in author changes or deletes, and only their own rows (a guest row has no author)
+      if (kind === 'select') return false;
+      if (kind === 'insert') return false;
+      if (!signedIn) refuse(401, 'unauthenticated');
+      return true;
     default: // authenticated (describeTable guarantees one of the four modes)
       if (!signedIn) refuse(401, 'unauthenticated');
       return kind !== 'select' && kind !== 'insert';
@@ -263,6 +268,8 @@ function buildSelect(tbl, req, target, scoped, userId) {
 function buildInsert(tbl, req, target, userId) {
   if (!has(req, 'rows') || !Array.isArray(req.rows) || req.rows.length < 1) refuse(400, 'bad_rows');
   if (req.rows.length > MAX_ROWS) refuse(400, 'too_many_rows');
+  // without sign-in (only a guest table gets here) one row per request: the per-address rate limit then bounds what one visitor can add
+  if (typeof userId !== 'string' && req.rows.length > 1) refuse(400, 'too_many_rows');
   const p = params();
   const names = [...tbl.cols.keys()];
   const tuples = req.rows.map((row) => {
@@ -282,7 +289,7 @@ function buildInsert(tbl, req, target, userId) {
       if (v === null) { if (c.required) refuse(400, 'null_not_allowed'); return 'NULL'; }
       return p.add(coerce(c.type, v));
     });
-    cells.push(p.add(userId.toLowerCase()));
+    cells.push(typeof userId === 'string' ? p.add(userId.toLowerCase()) : 'NULL');
     return '(' + cells.join(', ') + ')';
   });
   const colList = names.concat('user_id').map(quote).join(', ');
@@ -344,7 +351,7 @@ export function buildQuery({ spec, schemaName, request, userId } = {}) {
 // by the VibeBuild backend after it has checked who the maker is. Row access is limited to tables whose rows other people can already
 // see (VIEWABLE_ACCESS: public ones, and `inbox` tables, whose people were told); counts are allowed for every table. Rows of a public table
 // carry no user_id: a person is never identified there. Rows of an inbox table carry user_id, which the caller turns into the sign-in address.
-export const VIEWABLE_ACCESS = ['public_read', 'authenticated', 'inbox'];
+export const VIEWABLE_ACCESS = ['public_read', 'authenticated', 'inbox', 'guest'];
 export const PEOPLE_ACCESS = ['inbox']; // only here do rows name the person (their sign-in address), because the app told them its maker reads it
 export const ADMIN_PAGE_MAX = 201; // 200 rows and one more, to tell whether there is a next page
 export const ADMIN_CUTS = [1000, 20000];

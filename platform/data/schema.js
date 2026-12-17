@@ -5,13 +5,17 @@ import { createHash } from 'node:crypto';
 
 export const NAME = /^[a-z][a-z0-9_]{0,40}$/;
 export const TYPES = { text: 'text', integer: 'bigint', number: 'double precision', boolean: 'boolean', timestamp: 'timestamptz', json: 'jsonb' };
-export const ACCESS = ['owner', 'public_read', 'authenticated', 'private', 'inbox'];
+export const ACCESS = ['owner', 'public_read', 'authenticated', 'private', 'inbox', 'guest'];
 // `inbox`: in the app's browser it behaves exactly like `owner` (each signed-in person reads and changes only their own rows); in the
 // VibeBuild dashboard the app's maker can also read every row, with the address the person signed in with. Only on a table that does not
 // exist yet (a table that has held private entries is never reopened to its maker), and never with a column for passwords, card or ID
 // numbers. validateSpec accepts it only when the caller says so (the proxy's INBOX_ENABLED switch).
-// How many people each access mode lets read a table: a higher number is a wider audience.
-const AUDIENCE = { private: 0, owner: 1, inbox: 1, authenticated: 2, public_read: 3 };
+// `guest`: anyone reads every row (like `public_read`) and anyone, signed in or not, may add one row at a time; a row added without sign-in
+// has no user_id and can never be changed or deleted from the browser, a signed-in person changes and deletes only their own rows. For
+// shared votes, sign-up sheets and group lists where visitors type a name instead of signing in. Only on a new table, never with a column for
+// passwords, card or ID numbers. validateSpec accepts it only when the caller says so (the proxy's GUEST_WRITE_ENABLED switch).
+// How many people each access mode lets read a table: a higher number is a wider audience (`guest` also lets anyone write).
+const AUDIENCE = { private: 0, owner: 1, inbox: 1, authenticated: 2, public_read: 3, guest: 4 };
 const IMPLICIT = new Set(['id', 'user_id', 'created_at']);
 export const LIMITS = { tables: 20, columns: 30, indexesPerTable: 3, indexColumns: 3, defaultText: 200 };
 
@@ -46,7 +50,7 @@ export function looksSensitive(name) {
 }
 
 /** Returns { ok: true, spec } with a normalized copy, or { ok: false, errors: [{ code, table?, column? }] }. */
-export function validateSpec(input, { allowInbox = false } = {}) {
+export function validateSpec(input, { allowInbox = false, allowGuest = false } = {}) {
     const errors = [];
     const err = (code, table, column) => errors.push({ code, ...(table ? { table } : {}), ...(column ? { column } : {}) });
     if (!isObj(input)) return { ok: false, errors: [{ code: 'not_an_object' }] };
@@ -62,7 +66,7 @@ export function validateSpec(input, { allowInbox = false } = {}) {
         if (!isObj(def)) { err('bad_table', t); continue; }
         for (const k of Object.keys(def)) if (!TABLE_KEYS.has(k)) err('unknown_key', t);
         const access = def.access === undefined ? 'owner' : def.access;
-        if (!ACCESS.includes(access) || (access === 'inbox' && !allowInbox)) err('bad_access', t);
+        if (!ACCESS.includes(access) || (access === 'inbox' && !allowInbox) || (access === 'guest' && !allowGuest)) err('bad_access', t);
         if (!isObj(def.columns)) { err('no_columns', t); continue; }
         const cols = Object.keys(def.columns);
         if (cols.length === 0) err('no_columns', t);
@@ -71,7 +75,7 @@ export function validateSpec(input, { allowInbox = false } = {}) {
         for (const c of cols) {
             if (!NAME.test(c)) { err('bad_column_name', t, c); continue; }
             if (IMPLICIT.has(c)) { err('reserved_column', t, c); continue; }
-            if (access === 'inbox' && looksSensitive(c)) { err('sensitive_column', t, c); continue; }
+            if ((access === 'inbox' || access === 'guest') && looksSensitive(c)) { err('sensitive_column', t, c); continue; }
             const cd = def.columns[c];
             if (!isObj(cd)) { err('bad_column', t, c); continue; }
             for (const k of Object.keys(cd)) if (!COL_KEYS.has(k)) err('unknown_key', t, c);
@@ -130,6 +134,7 @@ export function planMigration(current, next, { allowDestructive = false, allowWi
             continue;
         }
         if (def.access === 'inbox' && (old.access ?? 'owner') !== 'inbox') { errors.push({ code: 'inbox_needs_new_table', table: t }); continue; }
+        if (def.access === 'guest' && (old.access ?? 'owner') !== 'guest') { errors.push({ code: 'guest_needs_new_table', table: t }); continue; }
         if (AUDIENCE[def.access] > AUDIENCE[old.access ?? 'owner']) dangerous('widen_access', t);
         for (const [c, cd] of Object.entries(def.columns)) {
             const oc = old.columns[c];
