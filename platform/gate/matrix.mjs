@@ -176,6 +176,7 @@ export function buildOps() {
         A('ensure', 'admin/ensure', 'POST', '/admin/apps/{vic}/ensure', {}),
         A('enabled_off', 'admin/enabled', 'POST', '/admin/apps/{vic}/enabled', { enabled: false }),
         A('domains', 'admin/domains', 'POST', '/admin/apps/{vic}/domains', { domains: ['evil.example.com'] }),
+        A('maker_set', 'admin/maker', 'POST', '/admin/apps/{vic}/maker', { email: 'attacker@example.com' }),
         A('usage_get', 'admin/usage', 'GET', '/admin/apps/{vic}/usage?days=1'),
         A('limits_get', 'admin/limits', 'GET', '/admin/apps/{vic}/limits'),
         A('limits_post', 'admin/limits', 'POST', '/admin/apps/{vic}/limits', { overrides: { dailyCalls: 1 } }),

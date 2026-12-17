@@ -7,7 +7,7 @@ const NAME_RE = /^[a-z][a-z0-9_]{0,40}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(Z|[+-]\d{2}:\d{2})?)?$/;
 
-const ACCESS = ['owner', 'public_read', 'authenticated', 'private', 'inbox', 'guest'];
+const ACCESS = ['owner', 'public_read', 'authenticated', 'private', 'inbox', 'guest', 'maker_write'];
 const TYPES = ['text', 'integer', 'number', 'boolean', 'timestamp', 'json'];
 const IMPLICIT = { id: 'uuid', user_id: 'uuid', created_at: 'timestamp' };
 const RESERVED = ['id', 'user_id', 'created_at'];
@@ -190,16 +190,25 @@ function allColumnList(tbl) {
 }
 
 // Access gate. Returns whether the statement must be scoped to the caller's own rows.
-function authorize(tbl, kind, userId) {
+// `maker` is true only for the app maker's own verified session (auth/maker.js).
+function authorize(tbl, kind, userId, maker = false) {
   if (userId !== undefined && userId !== null && (typeof userId !== 'string' || !UUID_RE.test(userId))) refuse(401, 'unauthenticated');
   const signedIn = typeof userId === 'string';
+  const isMaker = signedIn && maker === true;
   switch (tbl.access) {
     case 'private':
       return refuse(403, 'forbidden');
+    case 'inbox': // in the browser an inbox table is an owner table, except that the app's maker reads, changes and deletes every row
+      if (!signedIn) refuse(401, 'unauthenticated');
+      return !(isMaker && kind !== 'insert');
     case 'owner':
-    case 'inbox': // in the browser an inbox table is an owner table; only the dashboard (buildAdminQuery) reads it whole
       if (!signedIn) refuse(401, 'unauthenticated');
       return true;
+    case 'maker_write': // anyone reads; only the app's maker adds, changes or deletes (a shop's products, a menu, announcements)
+      if (kind === 'select') return false;
+      if (!signedIn) refuse(401, 'unauthenticated');
+      if (!isMaker) refuse(403, 'maker_only');
+      return false;
     case 'public_read':
       if (kind === 'select') return false;
       if (!signedIn) refuse(401, 'unauthenticated');
@@ -319,7 +328,7 @@ function buildDelete(tbl, req, target, scoped, userId) {
   return { text: 'DELETE FROM ' + target + whereClause(conds, scoped, p, userId) + ' RETURNING "id"', values: p.values };
 }
 
-export function buildQuery({ spec, schemaName, request, userId } = {}) {
+export function buildQuery({ spec, schemaName, request, userId, maker = false } = {}) {
   try {
     if (!isPlain(request)) refuse(400, 'invalid_request');
     let size;
@@ -331,7 +340,7 @@ export function buildQuery({ spec, schemaName, request, userId } = {}) {
     if (!has(request, 'table')) refuse(400, 'unknown_table');
     const tbl = describeTable(spec, request.table);
     const schema = quoteSchema(schemaName);
-    const scoped = authorize(tbl, kind, userId);
+    const scoped = authorize(tbl, kind, userId, maker);
     const target = schema + '.' + quote(tbl.name);
     let r;
     if (kind === 'select') r = buildSelect(tbl, request, target, scoped, userId);
@@ -351,7 +360,7 @@ export function buildQuery({ spec, schemaName, request, userId } = {}) {
 // by the VibeBuild backend after it has checked who the maker is. Row access is limited to tables whose rows other people can already
 // see (VIEWABLE_ACCESS: public ones, and `inbox` tables, whose people were told); counts are allowed for every table. Rows of a public table
 // carry no user_id: a person is never identified there. Rows of an inbox table carry user_id, which the caller turns into the sign-in address.
-export const VIEWABLE_ACCESS = ['public_read', 'authenticated', 'inbox', 'guest'];
+export const VIEWABLE_ACCESS = ['public_read', 'authenticated', 'inbox', 'guest', 'maker_write'];
 export const PEOPLE_ACCESS = ['inbox']; // only here do rows name the person (their sign-in address), because the app told them its maker reads it
 export const ADMIN_PAGE_MAX = 201; // 200 rows and one more, to tell whether there is a next page
 export const ADMIN_CUTS = [1000, 20000];

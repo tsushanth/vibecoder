@@ -5,7 +5,10 @@ import { createHash } from 'node:crypto';
 
 export const NAME = /^[a-z][a-z0-9_]{0,40}$/;
 export const TYPES = { text: 'text', integer: 'bigint', number: 'double precision', boolean: 'boolean', timestamp: 'timestamptz', json: 'jsonb' };
-export const ACCESS = ['owner', 'public_read', 'authenticated', 'private', 'inbox', 'guest'];
+export const ACCESS = ['owner', 'public_read', 'authenticated', 'private', 'inbox', 'guest', 'maker_write'];
+// `maker_write`: anyone reads every row (like `public_read`); only the app's maker (auth/maker.js) adds, changes or deletes rows. For what the
+// maker publishes and visitors only look at: a shop's products, a menu, announcements. validateSpec accepts it only when the caller says so
+// (the proxy's MAKER_ROLE_ENABLED switch).
 // `inbox`: in the app's browser it behaves exactly like `owner` (each signed-in person reads and changes only their own rows); in the
 // VibeBuild dashboard the app's maker can also read every row, with the address the person signed in with. Only on a table that does not
 // exist yet (a table that has held private entries is never reopened to its maker), and never with a column for passwords, card or ID
@@ -15,7 +18,7 @@ export const ACCESS = ['owner', 'public_read', 'authenticated', 'private', 'inbo
 // shared votes, sign-up sheets and group lists where visitors type a name instead of signing in. Only on a new table, never with a column for
 // passwords, card or ID numbers. validateSpec accepts it only when the caller says so (the proxy's GUEST_WRITE_ENABLED switch).
 // How many people each access mode lets read a table: a higher number is a wider audience (`guest` also lets anyone write).
-const AUDIENCE = { private: 0, owner: 1, inbox: 1, authenticated: 2, public_read: 3, guest: 4 };
+const AUDIENCE = { private: 0, owner: 1, inbox: 1, authenticated: 2, public_read: 3, maker_write: 3, guest: 4 };
 const IMPLICIT = new Set(['id', 'user_id', 'created_at']);
 export const LIMITS = { tables: 20, columns: 30, indexesPerTable: 3, indexColumns: 3, defaultText: 200 };
 
@@ -50,7 +53,7 @@ export function looksSensitive(name) {
 }
 
 /** Returns { ok: true, spec } with a normalized copy, or { ok: false, errors: [{ code, table?, column? }] }. */
-export function validateSpec(input, { allowInbox = false, allowGuest = false } = {}) {
+export function validateSpec(input, { allowInbox = false, allowGuest = false, allowMakerWrite = false } = {}) {
     const errors = [];
     const err = (code, table, column) => errors.push({ code, ...(table ? { table } : {}), ...(column ? { column } : {}) });
     if (!isObj(input)) return { ok: false, errors: [{ code: 'not_an_object' }] };
@@ -66,7 +69,7 @@ export function validateSpec(input, { allowInbox = false, allowGuest = false } =
         if (!isObj(def)) { err('bad_table', t); continue; }
         for (const k of Object.keys(def)) if (!TABLE_KEYS.has(k)) err('unknown_key', t);
         const access = def.access === undefined ? 'owner' : def.access;
-        if (!ACCESS.includes(access) || (access === 'inbox' && !allowInbox) || (access === 'guest' && !allowGuest)) err('bad_access', t);
+        if (!ACCESS.includes(access) || (access === 'inbox' && !allowInbox) || (access === 'guest' && !allowGuest) || (access === 'maker_write' && !allowMakerWrite)) err('bad_access', t);
         if (!isObj(def.columns)) { err('no_columns', t); continue; }
         const cols = Object.keys(def.columns);
         if (cols.length === 0) err('no_columns', t);
@@ -136,6 +139,7 @@ export function planMigration(current, next, { allowDestructive = false, allowWi
         if (def.access === 'inbox' && (old.access ?? 'owner') !== 'inbox') { errors.push({ code: 'inbox_needs_new_table', table: t }); continue; }
         if (def.access === 'guest' && (old.access ?? 'owner') !== 'guest') { errors.push({ code: 'guest_needs_new_table', table: t }); continue; }
         if (AUDIENCE[def.access] > AUDIENCE[old.access ?? 'owner']) dangerous('widen_access', t);
+        else if ((old.access ?? 'owner') === 'maker_write' && def.access !== 'maker_write' && AUDIENCE[def.access] >= AUDIENCE.public_read) dangerous('widen_access', t); // more people may write
         for (const [c, cd] of Object.entries(def.columns)) {
             const oc = old.columns[c];
             if (!oc) {

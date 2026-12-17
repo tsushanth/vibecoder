@@ -195,3 +195,29 @@ test('userMessage without code asks for ideas beyond the request', () => {
     assert.match(m, /BEYOND what the request already asks for/);
     assert.doesNotMatch(m, /<code>/);
 });
+
+
+// Report item 8 (16 Dec 2026): all three report apps got the same generic chips ("edit and delete entries / categories / export to CSV").
+// The replies below are what the production model id (claude-haiku-4-5-20251001) wrote for this exact prompt on 2026-12-16, sampled through
+// claude-test.sh (no API key). The fake model hands each app's reply back; the chips must differ per app and none may be the old trio.
+const REPORT = {
+    habit: { request: 'a habit tracker with daily streaks that saves my data', reply: [{"label": "Edit past habit entries", "prompt": "Let me edit or correct habit data from previous days in case I forgot to log something or made a mistake."}, {"label": "Set custom habit goals", "prompt": "Add the ability to set different streak goals for each habit, like aiming for 30 days or 100 days."}, {"label": "Export or backup habits", "prompt": "Let me download my habit data as a file so I can back it up or view it in a spreadsheet."}] },
+    shop: { request: 'a small shop page where people can order by WhatsApp', reply: [{"label": "Product image gallery", "prompt": "Add the ability to upload and display multiple photos for each product so customers can see different angles."}, {"label": "Shopping cart summary", "prompt": "Let me create a cart that shows selected items and total price before sending the WhatsApp message."}, {"label": "Product categories menu", "prompt": "Add categories like clothing, accessories, or food so customers can browse products by type."}] },
+    poll: { request: 'a team lunch poll where everyone can vote and see results', reply: [{"label": "Add time slot options", "prompt": "Let me create polls with specific lunch times so people vote on when to go instead of just what restaurant."}, {"label": "Show vote percentages", "prompt": "Add percentages next to each option so I can see what percentage of the team prefers each choice."}, {"label": "Lock poll after voting ends", "prompt": "Let me set a deadline for the poll and prevent new votes after that time passes."}] },
+};
+test('report prompts: each app gets its own chips, none is the old generic trio, and the request reaches the model', async () => {
+    const GENERIC = [{ id: 'edit_delete', label: 'Edit and delete entries', prompt: 'Let me edit and delete entries' }, { id: 'categories', label: 'Add categories', prompt: 'Let me sort entries into categories' }, { id: 'export_csv', label: 'Export to CSV', prompt: 'Let me export my entries to a CSV file' }];
+    const sets = {};
+    for (const [k, { request, reply }] of Object.entries(REPORT)) {
+        const f = fakeFetch(JSON.stringify(reply));
+        const t = mk({ fetch: f });
+        const pid = `00000000-0000-4000-8000-00000000000${Object.keys(REPORT).indexOf(k) + 2}`;
+        const r = await t.forBuild({ projectId: pid, bundle: BUNDLE, request, fixed: GENERIC });
+        assert.equal(r.tailored, true, k);
+        assert.match(f.calls[0].body.messages[0].content, new RegExp(request.split(' ').slice(2, 5).join(' ')), `${k}: the request is in the prompt`);
+        sets[k] = r.nextSteps.map((s) => s.label);
+        assert.equal(r.nextSteps.every((s) => s.id.startsWith('tailored_')), true, `${k}: all three are tailored`);
+        assert.equal(sets[k].some((l) => GENERIC.some((g) => g.label === l)), false, `${k}: no generic chip`);
+    }
+    assert.notDeepEqual(sets.habit, sets.shop); assert.notDeepEqual(sets.shop, sets.poll); assert.notDeepEqual(sets.habit, sets.poll);
+});
