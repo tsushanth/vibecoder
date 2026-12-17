@@ -5,6 +5,7 @@
 // Problem texts contain only table and column names (and only when they look like names), never other model-written content.
 import { validateSpec } from './vendor/schema.js';
 import { NOTICE_MISSING_PROBLEM, inboxOn, inboxTableNames, INBOX_SEND_NOTICE } from './inbox.js';
+import { sharedAppsOn } from './sharedapps.js';
 
 export const SCHEMA_FILE = 'vibe.schema.json';
 const MAX_BYTES = 16384;
@@ -21,7 +22,7 @@ const MESSAGES = {
     bad_table_name: 'has a table name that is not lowercase letters, digits and _ starting with a letter (max 41 characters, not starting with pg_, not "sql")',
     bad_table: 'a table definition must be an object',
     bad_access: 'access must be one of owner, public_read, authenticated, private',
-    sensitive_column: 'an inbox table cannot have a column for passwords, card numbers, government id numbers',
+    sensitive_column: 'an inbox table cannot have a column for passwords, card numbers, government id numbers (nor can a guest table)',
     no_columns: 'needs a non-empty "columns" object',
     too_many_columns: 'has too many columns (max 30)',
     bad_column_name: 'has a column name that is not lowercase letters, digits and _ starting with a letter',
@@ -41,7 +42,7 @@ export function parseSchemaFile(text) {
     if (Buffer.byteLength(text) > MAX_BYTES) return fail(`${SCHEMA_FILE} is too large (max ${MAX_BYTES} bytes)`);
     let raw;
     try { raw = JSON.parse(text); } catch { return fail(`${SCHEMA_FILE} is not valid JSON`); }
-    const v = validateSpec(raw, { allowInbox: inboxOn() });
+    const v = validateSpec(raw, { allowInbox: inboxOn(), allowGuest: sharedAppsOn() });
     if (v.ok) return { ok: true, spec: v.spec, problems: [] };
     const out = new Set();
     for (const e of v.errors) {
@@ -177,7 +178,9 @@ export function schemaProblems(files) {
     const problems = [];
     if (!paths.length && !scan.used && !storage) return problems;
     for (const p of paths) if (p !== SCHEMA_FILE) problems.push(`${SCHEMA_FILE} must be at the project root, not at ${p.slice(0, 60)}`);
-    if ((scan.used || storage) && !uses(/\bvibe\.auth\b/)) {
+    // a "guest" table works without sign-in (anyone reads and adds), so an app whose tables are all guest needs no vibe.auth
+    const guestOnly = !storage && scan.used && (() => { const r = parseSchemaFile(files[SCHEMA_FILE]); const t = r.ok ? Object.values(r.spec.tables) : []; return t.length > 0 && t.every((d) => d.access === 'guest'); })();
+    if ((scan.used || storage) && !guestOnly && !uses(/\bvibe\.auth\b/)) {
         problems.push('the app uses vibe.db or vibe.storage, which only work for a signed-in user, but never uses vibe.auth: add a sign-in form (vibe.auth.signIn(email)) and only load or save data once vibe.auth.user() returns a user');
     }
     const text = files[SCHEMA_FILE];

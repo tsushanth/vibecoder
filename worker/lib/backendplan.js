@@ -12,6 +12,7 @@ import { analyzeNeeds } from './backendneeds.js';
 import { SCHEMA_FILE } from './dataschema.js';
 import { INBOX_ACCESS_RULE, NO_INBOX_PROBLEM } from './inbox.js';
 import { addDeviceNotice, removeDeviceNotice, noticeLanguage } from './devicenotice.js';
+import { groupRequiredRules, groupIdentity } from './sharedapps.js';
 
 const TEXT_FILE = /\.(html?|js|mjs)$/i;
 const isSdk = (p) => p.split('/').pop() === 'vibe.js';
@@ -22,6 +23,8 @@ const schemaPath = (files) => Object.keys(files || {}).find((p) => p.split('/').
 export function usesPlatformBackend(files) {
     return sdkUses(files, /\bvibe\.auth\b/) && sdkUses(files, /\bvibe\.db\b/) && !!schemaPath(files);
 }
+/** True when the app keeps its records in platform tables (vibe.db and a schema file), with or without sign-in (a shared app with "guest" tables needs none). */
+export const usesPlatformTables = (files) => sdkUses(files, /\bvibe\.db\b/) && !!schemaPath(files);
 
 export const REFERENCE_SCHEMA = '{"version":1,"tables":{"posts":{"access":"public_read","columns":{"author":{"type":"text","required":true},"text":{"type":"text","required":true}},"indexes":[["author"]]}}}';
 export const REFERENCE_HTML = `<!DOCTYPE html>
@@ -89,6 +92,7 @@ export const BUILD_LINE = '- Use localStorage to persist user data where it make
 export const BUILD_LINE_EITHER = '- Persist user data in localStorage where it makes sense, unless the request asks for accounts or for data on a server';
 export const DECIDE_RULE = '- WHERE DATA LIVES: only when this request asks for sign-in or accounts, for data to follow the person to another device, or for other people to see what someone saved, use the platform (vibe.auth, vibe.db, vibe.schema.json). Otherwise add no sign-in.';
 export const BUILD_LINE_BACKEND = '- Keep the records this request asks to save or share in platform tables (vibe.db); localStorage only for settings on this device';
+export const GROUP_TURN_RULE = '- THIS REQUEST IS SHARED BY A GROUP: follow "THIS REQUEST IS SHARED BY A GROUP" in the project rules (records in vibe.db, tables in vibe.schema.json that everyone with the link can read). A version that keeps those records only in localStorage, or in tables only their author can read, does not do what was asked: nobody would see anyone else\'s entries.';
 export const TURN_RULE = '- THIS REQUEST ASKS FOR ACCOUNTS OR SAVED DATA: follow "THIS REQUEST NEEDS THE PLATFORM BACKEND" in the project rules (sign-in with vibe.auth, records in vibe.db, tables in vibe.schema.json). A version that keeps those records only in localStorage does not do what was asked.';
 
 export function backendRequiredRules(needs, { inbox = false } = {}) {
@@ -124,7 +128,7 @@ This request seems to need one person (an owner, a teacher, a group) to see what
 
 // ---- the floor on generated schemas ---------------------------------------------------------------------------------------------
 
-const RANK = { private: 0, owner: 1, public_read: 2, authenticated: 3 };
+const RANK = { private: 0, owner: 1, public_read: 2, authenticated: 3, guest: 4 };
 const CONTACT_PART = /^(phone|phones|telephone|tel|mobile|whatsapp|email|emails|mail|address|addresses|street|zip|zipcode|postcode|postal|iban|dob|birth|birthday|birthdate|token|secret|uid)$/;
 const CONTACT_NAME = /phone|e_?mail|address|whatsapp|(^|_)(user|owner|account)_?(id|no|number)($|_)|date_of_birth/;
 // never stored, whatever the access: passwords, payment card details, government id numbers
@@ -149,7 +153,7 @@ const columnsOf = (def) => Object.keys(def?.columns && typeof def.columns === 'o
  * scope: of the request (analyzeNeeds). baseline: the tables the app already has on a change, null for a new app. A table that already
  * had this access and these columns is left alone, so existing apps keep working; only what a build adds or changes is held to the rules.
  */
-function tableIssue(name, def, { scope, baseline }) {
+function tableIssue(name, def, { scope, baseline, guest = false }) {
     if (!def || typeof def !== 'object') return null;
     const was = own(baseline, name) ? baseline[name] : null;
     const kept = (c) => !!was && columnsOf(was).includes(c);
@@ -161,10 +165,12 @@ function tableIssue(name, def, { scope, baseline }) {
     // an existing table is never opened further: rows already stored in it would become readable by more people
     if (was && own(RANK, def.access) && own(RANK, was.access) && RANK[def.access] > RANK[was.access]) return { kind: 'widened', to: was.access };
     if (def.access === 'authenticated') return same ? null : { kind: 'authenticated' };
-    if (def.access === 'public_read') {
+    // anyone writes without signing in: only for a new table of a shared-group request, with the level switched on
+    if (def.access === 'guest' && !same && !(guest && scope === 'group' && !was)) return { kind: 'no_guest', to: scope === 'group' || scope === 'public' ? 'public_read' : 'owner' };
+    if (def.access === 'public_read' || def.access === 'guest') {
         const contact = columnsOf(def).filter((c) => isContactColumn(c) && !(same && kept(c)));
         if (contact.length) return { kind: 'contact', columns: contact };
-        if (!same && scope !== 'public') {
+        if (!same && scope !== 'public' && scope !== 'group') {
             // a new build that did not ask for something public, or a change that adds a first public table without asking for one
             if (!baseline && (scope === 'personal' || scope === 'overview')) return { kind: 'not_public' };
             if (baseline && !Object.values(baseline).some((d) => d?.access === 'public_read')) return { kind: 'not_public' };
@@ -180,6 +186,7 @@ const SAY = {
     widened: (n, i) => `table "${n}" would become readable by more people than before: rows people already saved would be exposed. Keep its access "${i.to}"`,
     authenticated: (n) => `table "${n}" uses access "authenticated": every signed-in person, which means anyone with an email address, can read and change ALL its rows. Use "owner" (each person sees only their own rows) or, for posts meant for the whole world, "public_read"`,
     contact: (n, i) => `public table "${n}" has columns with contact or personal details (${i.columns.slice(0, 3).map(clip).join(', ')}): anyone, even signed out, can read every row of a "public_read" table. Remove those columns or make the table "owner"`,
+    no_guest: (n, i) => `table "${n}" uses access "guest" (anyone adds rows without signing in), which only a new table of an app a whole group shares may use: use "${i.to}"`,
     not_public: (n) => `table "${n}" uses access "public_read", so anyone on the internet can read every row, but nothing public was asked for: use access "owner"`,
 };
 
@@ -199,7 +206,7 @@ export function closeSchema(files, guard = {}) {
     let closed = 0;
     for (const { name, issue } of issuesOf(files, guard)) {
         if (issue.kind === 'forbidden') continue;
-        spec.tables[name].access = issue.kind === 'widened' || issue.kind === 'inbox_existing' ? issue.to : 'owner';
+        spec.tables[name].access = issue.kind === 'widened' || issue.kind === 'inbox_existing' || issue.kind === 'no_guest' ? issue.to : 'owner';
         closed++;
     }
     return closed ? { files: { ...files, [p]: JSON.stringify(spec) }, closed } : { files, closed: 0 };
@@ -218,18 +225,25 @@ function noSharedTable(files) {
 }
 export const NOT_SHARED_PROBLEM = 'the request is for something everyone can read (posts, messages, a shared list), but every table uses access "owner" or "private", so each person would see only their own entries and never what others wrote. Use "public_read" for the table that holds what everyone should see (never put contact details in it), and keep "owner" for private records';
 
+export const GROUP_MISSING_PROBLEM = 'the request is for something a whole group uses together (votes and results, a shared list), but the app keeps everything on this device, so nobody sees what the others added. Build it on the platform: load <script src="vibe.js"></script>, write vibe.schema.json and keep those records with vibe.db in a table everyone with the link can read, as the "THIS REQUEST IS SHARED BY A GROUP" section shows. Keep everything else working';
 export const BACKEND_MISSING_PROBLEM = 'the request asks for accounts or saved data on a server, but the app keeps everything on this device. Build it on the platform: load <script src="vibe.js"></script>, write vibe.schema.json, sign people in with vibe.auth and keep those records with vibe.db, as the "THIS REQUEST NEEDS THE PLATFORM BACKEND" section shows. Keep everything else working';
 
 /**
  * One build's plan, or null when the switch or the platform is off.
  * kind/existing: a change is held to what the app already has. words: the person's own words (for a change, without the wrapper).
  */
-export function createBackendPlan({ enabled, vibeOn, kind = 'generate', words, existing = null, inbox = false }) {
+export function createBackendPlan({ enabled, vibeOn, kind = 'generate', words, existing = null, inbox = false, shared = false, identity: chosen = null }) {
     if (!enabled || !vibeOn) return null;
-    const needs = analyzeNeeds(words);
+    // shared: a request a whole group uses together gets shared tables (lib/sharedapps.js); without it such a request keeps its old scope.
+    // chosen: how voters say who they are, when the maker answered that question ('name' or 'signin').
+    const found = analyzeNeeds(words, { group: shared });
+    const needs = found.scope === 'group' && (chosen === 'name' || chosen === 'signin') ? { ...found, identity: chosen } : found;
+    const group = needs.scope === 'group';
+    const identity = group ? groupIdentity(needs, { guest: shared }) : null;
     const edit = kind !== 'generate';
     const before = edit ? schemaPath(existing || {}) : null;
-    const guard = { scope: needs.scope, baseline: edit ? (before ? tablesOf(existing[before]) : {}) : null };
+    const guard = { scope: needs.scope, baseline: edit ? (before ? tablesOf(existing[before]) : {}) : null, guest: shared };
+    const delivered = (files) => (group && identity === 'name' ? usesPlatformTables(files) : usesPlatformBackend(files));
     // someone must read what other people entered: with the inbox level that is built (in the dashboard), without it it is only explained
     const inboxed = inbox && needs.backend && needs.scope === 'overview' && needs.pairs;
     const required = needs.backend && (needs.scope !== 'overview' || inboxed);
@@ -240,12 +254,13 @@ export function createBackendPlan({ enabled, vibeOn, kind = 'generate', words, e
         /** The project rules (system prompt). */
         rules(base) {
             const swap = (lines) => Object.entries(lines).reduce((s, [from, to]) => s.replace(from, to), base);
+            if (group) return `${swap(LOCAL_LINES)}\n${groupRequiredRules(needs, { guest: shared })}`;
             if (required) return `${swap(LOCAL_LINES)}\n${backendRequiredRules(needs, { inbox: inboxed })}`;
             if (needs.backend) return `${base}\n${OVERVIEW_RULES}`;
             return edit ? base : swap(EITHER_LINES);
         },
         /** What changes in the request itself: null leaves it as it was. */
-        turn: required ? { replace: [BUILD_LINE, BUILD_LINE_BACKEND], rule: TURN_RULE }
+        turn: required ? { replace: [BUILD_LINE, BUILD_LINE_BACKEND], rule: group ? GROUP_TURN_RULE : TURN_RULE }
             : !needs.backend && !edit ? { replace: [BUILD_LINE, BUILD_LINE_EITHER], rule: DECIDE_RULE } : null,
         /**
          * base: the result of the normal checks. pass: 0 for a first draft, 1 and up after a repair, undefined for any other caller
@@ -253,14 +268,14 @@ export function createBackendPlan({ enabled, vibeOn, kind = 'generate', words, e
          */
         check(files, base, pass) {
             const found = issuesOf(files, guard);
-            const missing = required && pass === 0 && !usesPlatformBackend(files);
+            const missing = required && pass === 0 && !delivered(files);
             const noInbox = !missing && inboxed && pass === 0 && !hasInboxTable(files);
             // the request wants other people to read what one person wrote, and no table lets them (what a second signed-in person would see)
-            const unshared = !missing && required && needs.scope === 'public' && pass === 0 && noSharedTable(files);
+            const unshared = !missing && required && (needs.scope === 'public' || group) && pass === 0 && noSharedTable(files);
             // after a repair the open tables are closed by finish(); a forbidden column cannot be, so it still fails
             const refuse = pass > 0 ? found.filter((x) => x.issue.kind === 'forbidden') : found;
             if (!refuse.length && !missing && !unshared && !noInbox) return base;
-            const problems = [...(base.ok ? [] : base.problems || []), ...refuse.map((x) => SAY[x.issue.kind](clip(x.name), x.issue)), ...(missing ? [BACKEND_MISSING_PROBLEM] : []), ...(unshared ? [NOT_SHARED_PROBLEM] : []), ...(noInbox ? [NO_INBOX_PROBLEM] : [])];
+            const problems = [...(base.ok ? [] : base.problems || []), ...refuse.map((x) => SAY[x.issue.kind](clip(x.name), x.issue)), ...(missing ? [group ? GROUP_MISSING_PROBLEM : BACKEND_MISSING_PROBLEM] : []), ...(unshared ? [NOT_SHARED_PROBLEM] : []), ...(noInbox ? [NO_INBOX_PROBLEM] : [])];
             // soft: only the missing backend (or the sharing) is wrong, so the draft works and is delivered if the repair does no better
             return { ok: false, hasApp: true, problems, ...(!refuse.length && (base.ok || base.soft) && { soft: true }) };
         },
@@ -268,13 +283,13 @@ export function createBackendPlan({ enabled, vibeOn, kind = 'generate', words, e
         finish(files) {
             const out = closeSchema(files, guard);
             state.closed = out.closed;
-            const used = usesPlatformBackend(out.files);
+            const used = delivered(out.files);
             // asked for accounts or shared data, delivered on this device only: the app and the creator are told, in the request's language.
             // An app that now keeps its data on the platform loses an earlier notice; any other change keeps it.
             const notice = needs.backend && !used ? addDeviceNotice(out.files, noticeLanguage(words)) : null;
             const shipped = notice ? notice.files : used ? removeDeviceNotice(out.files).files : out.files;
             const lang = notice && (notice.added || notice.present) ? noticeLanguage(words) : null;
-            return { files: shipped, record: { scope: needs.scope, asked: needs.backend, used, ...(inboxed && { inbox: hasInboxTable(out.files) }), ...(out.closed && { closed: out.closed }), ...(lang && { deviceOnly: true, notice: lang }) } };
+            return { files: shipped, record: { scope: needs.scope, asked: needs.backend, used, ...(identity && { identity }), ...(inboxed && { inbox: hasInboxTable(out.files) }), ...(out.closed && { closed: out.closed }), ...(lang && { deviceOnly: true, notice: lang }) } };
         },
     };
 }
