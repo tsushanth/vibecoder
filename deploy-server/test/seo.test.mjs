@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import fs from "node:fs";
 import express from "express";
-import { canonicalUrl, hasOwnCanonical, injectCanonical, isInternalPath, noindexInternal, unknownInternal } from "../seo.js";
+import { DEFAULT_ROBOTS, canonicalHostFor, canonicalUrl, hasOwnCanonical, injectCanonical, isInternalPath, isPreviewName, noindexInternal, primaryDomains, unknownInternal } from "../seo.js";
 import { INSTALLED_PATH, MANIFEST_PATH, mountPwa } from "../pwa.js";
 import { BEACON_PATH, EVENT_PATH } from "../visits.js";
 
@@ -76,7 +76,36 @@ test("server.js wiring: noindex middleware before every route, /__vb catch befor
   assert.ok(at("mountPwa(app,") < at('app.all(["/__vb", "/__vb/*"], unknownInternal);'));
   assert.ok(at("app.post(EVENT_PATH") < at('app.all(["/__vb", "/__vb/*"], unknownInternal);'));
   assert.ok(at('app.all(["/__vb", "/__vb/*"], unknownInternal);') < at('app.get("*"'));
-  assert.ok(src.includes("installable: true, canonicalHost: host }"), "custom domain");
-  assert.ok(src.includes("installable: true, canonicalHost: `${subdomain}.${BASE_DOMAIN}` }"), "vibebuild.cc address");
+  assert.ok(src.includes("installable: true, canonicalHost: canonicalHostFor(customSubdomain, primaryDomain, BASE_DOMAIN) }"), "custom domain");
+  assert.ok(src.includes("installable: true, canonicalHost: canonicalHostFor(subdomain, primaryDomain, BASE_DOMAIN) }"), "vibebuild.cc address");
+  assert.ok(src.includes("primaryDomain = primaryDomains(domainMap);"), "rebuilt on every domain map sync");
   assert.equal((src.match(/injectCanonical\(/g) || []).length, 2, "served page and nested fallback page");
+});
+
+test("previews are drafts: prev-* and preview-* only", () => {
+  for (const n of ["prev-4079ff9f", "preview-3b42c5e8-8c7"]) assert.equal(isPreviewName(n), true, n);
+  for (const n of ["my-app", "previewer", "prevent-x", "insha-the-application-s-task-i", null, undefined]) assert.equal(isPreviewName(n), false, String(n));
+});
+
+test("custom domain: the app's pages are canonical to it from every address; one fixed choice among several", () => {
+  const map = new Map([["www.shop.example", "shop"], ["shop.example", "shop"], ["blog.example.org", "blog"], ["b.example", "multi"], ["a.example", "multi"], ["www.only.example", "only"]]);
+  const p = primaryDomains(map);
+  assert.equal(p.get("shop"), "shop.example", "apex over www");
+  assert.equal(p.get("blog"), "blog.example.org");
+  assert.equal(p.get("multi"), "a.example", "same length: alphabetical");
+  assert.equal(p.get("only"), "www.only.example");
+  assert.equal(canonicalHostFor("shop", p, "vibebuild.cc"), "shop.example");
+  assert.equal(canonicalHostFor("plain", p, "vibebuild.cc"), "plain.vibebuild.cc");
+  assert.equal(canonicalUrl(canonicalHostFor("shop", p, "vibebuild.cc"), "/about"), "https://shop.example/about");
+  assert.equal(primaryDomains(new Map([["b.example", "x"], ["a.example", "x"]])).get("x"), primaryDomains(new Map([["a.example", "x"], ["b.example", "x"]])).get("x"), "order does not matter");
+});
+
+test("robots.txt: a default that allows the app and keeps out /__vb/; served before any index.html fallback", () => {
+  assert.equal(DEFAULT_ROBOTS, "User-agent: *\nAllow: /\nDisallow: /__vb/\n");
+  const src = fs.readFileSync(new URL("../server.js", import.meta.url), "utf8");
+  const at = (s) => { const i = src.indexOf(s); assert.notEqual(i, -1, s); return i; };
+  assert.ok(at('if (normalized === "robots.txt")') < at("const tryPaths = ["), "before the paths that end in index.html");
+  assert.ok(at('if (normalized === "robots.txt")') < at("findNestedIndexHtml(subdomain);"));
+  assert.ok(src.includes("DEFAULT_ROBOTS);"));
+  assert.ok(at('if (isPreviewName(customSubdomain || subdomainFromHost(rawHost))) res.setHeader("X-Robots-Tag", NOINDEX);') < at("if (customSubdomain) {"));
 });
