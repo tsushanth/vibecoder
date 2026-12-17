@@ -1,5 +1,13 @@
 # Deployed releases (Play)
 
+## Privacy page: voice input goes through the phone's speech service: web v57, 2026-12-17 ~04:50 UTC (PR #457)
+- `vibebuild-web` v56 -> v57, image registry.fly.io/vibebuild-web:deployment-01MA15909XNDJM95RP67BD850H, `flyctl deploy --remote-only` from `web/` of a clean clone of origin/main 10fbe116 (`web` tree 45dbe9fc5215be50858ed1bd69e1e2cf66c5e589 = origin/main's). Rode along: only #457 (no other `web/` change since v56 at cb78346e). No secret or `fly.toml` change.
+- What changed: "Voice Input (Android app)" on /privacy no longer says the app "asks for the microphone permission". It says dictation hands over to the phone's speech recognition service (Google's on most phones), which uses the microphone, asks for its permission if needed and works under its own terms; the app does not record audio itself; we receive only the submitted text. Matches what the phone showed (VibeBuild's own RECORD_AUDIO not granted while dictation opens). kreativekoala.llc/privacy (kreative-koala-legal) already said this in its VibeBuild section; unchanged.
+- Tests: web 423 pass, `tsc --noEmit` clean.
+- Live: /privacy 200 with the new sentence and none of the old one, "Last updated: December 17, 2026"; /, /faq, /about, /login 200; the home canonical (v56) still there; boot log "Ready".
+- Not changed (owner to decide): the unused RECORD_AUDIO permission in the Android manifest and the "Preview on iPhone (Expo Go)" button.
+- Rollback: `flyctl deploy --image registry.fly.io/vibebuild-web:deployment-01MA0ZHGVG8H6JC1BV5PVGKR80 -a vibebuild-web` (v56).
+
 ## Next Android build carries #455 (no ad-earning claims); owner checks of #330, #351, #355 on the phone, 2026-12-17 ~04:35-04:45 UTC
 - Owner 2026-12-16: "keep 94 rolling, change the ad placements wording. also test the ones that need owner / hold on the phone as well". 94 stays at 20% on the engine's ladder.
 - #455 (merged 1dc3d407), Android only, NOT in 2.7.18 (94): the "Your app is live!" sheet no longer says "Share it with the world and start earning from ad placements in your app" and shows "Visible to anyone with the link" (`publish_visibility_link`, already in all 75 locales); the "Monetization / Coming Soon" card ("Earn revenue from ads ... available soon") on every published app's project detail is removed; 9 unused strings removed from all 75 locales. No web, backend, email or sms-bot copy makes this claim (repo-wide search), so nothing to deploy server-side. `:app:testDebugUnitTest` 562 tests, 0 failures. The next VibeBuild Android build from main carries it; no build was made for it alone.
