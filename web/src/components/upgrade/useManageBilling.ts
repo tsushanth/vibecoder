@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react';
 import { api, ApiError } from '@/lib/api';
 
-/** 'none' = there is no web subscription to manage here (the plan was bought in the Android or iOS app). */
+/** 'none' = there is no web subscription to manage here (the plan was bought in the Android app). */
 export type ManageState = 'idle' | 'opening' | 'none' | 'failed';
 
 /**
