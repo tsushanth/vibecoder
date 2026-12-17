@@ -255,6 +255,15 @@ real('team poll: a second visitor sees the first visitor\'s vote; an owner-only 
     assert.equal(o.passed === true, false, 'private votes never pass as shared');
 });
 
+const SHOP_FORM = (n) => `<!doctype html><html><body><button class="add-btn" type="button">Add</button><form id="f"><input id="customerName" required><button id="go" type="submit">Open WhatsApp</button></form><p id="s"></p>
+<script>const WHATSAPP_NUMBER='${n}';var c=0;document.querySelector('.add-btn').onclick=function(){c++};document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();if(c<1){document.getElementById('s').textContent='Add an item';return}
+var a=document.createElement('a');a.href='https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent('Order x'+c+' for '+document.getElementById('customerName').value);a.target='_blank';a.rel='noopener';a.click()});</script></body></html>`;
+
+real('WhatsApp shop built on the box (16 Dec run): a link made in code and clicked off the page is still seen', async () => {
+    const r = await flowCheck({ 'index.html': SHOP_FORM('447700900123') }, { kind: 'whatsapp', expectNumber: '447700900123', chrome: CHROME });
+    assert.deepEqual([r.passed, r.code, r.number], [true, 'whatsapp_link_ok', '447700900123']);
+});
+
 real('WhatsApp shop: the order builds a wa.me link to the shop\'s number with the order text; the localStorage shop fails', async () => {
     const good = await flowCheck({ 'index.html': shopGood('34612345678') }, { kind: 'whatsapp', expectNumber: '34612345678', chrome: CHROME });
     assert.deepEqual([good.ran, good.passed, good.code, good.number], [true, true, 'whatsapp_link_ok', '34612345678']);
