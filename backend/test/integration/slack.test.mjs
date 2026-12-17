@@ -97,7 +97,8 @@ test('/vibebuild <idea>: acked at once, status in the channel, card in its threa
     const t = await setup();
     const r = await postForm(t.base, { command: '/vibebuild', text: 'a lunch picker for the team', team_id: 'T1', user_id: 'U1', user_name: 'ann', channel_id: 'C1', channel_name: 'general', response_url: `${t.base}/response-url`, trigger_id: 'x' });
     assert.equal(r.status, 200);
-    await until(() => t.api.of('chat.postMessage').some((c) => c.body.thread_ts));
+    // the thread is mapped just after the card is posted (lib/chatapps/core.js deliver), so wait for both
+    await until(() => t.api.of('chat.postMessage').some((c) => c.body.thread_ts) && t.db.tables.chat_app_threads?.length);
     const [status, card] = t.api.of('chat.postMessage');
     assert.equal(status.body.channel, 'C1');
     assert.equal(status.auth, `Bearer ${BOT_TOKEN}`);

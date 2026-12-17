@@ -208,6 +208,10 @@ test('worker: off by default, a build makes the one model call it made before an
         await w.generate({ callbackUrl: w.callbackUrl, callbackSecret: 'cb' });
         assert.equal((await w.called()).status, 'ready');
         assert.equal(w.providerCalls.length, 1);
+        // #422: the real stages went to the progress route, in order, and never as the build-complete callback.
+        for (let i = 0; i < 40 && w.progressCalls.length < 2; i++) await new Promise((r) => setTimeout(r, 50)); // posts are fire-and-forget
+        assert.deepEqual(w.progressCalls.map((c) => c.stage), ['generating', 'checking']);
+        assert.deepEqual(w.progressCalls.map((c) => c.seq), [1, 2]);
     });
 });
 
