@@ -23,9 +23,11 @@ const freePort = async () => { const s = await serve(() => {}); s.srv.close(); r
 export async function worker(replies, fn, env = {}) {
     const list = Array.isArray(replies) ? replies : [replies];
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vb-collab-'));
-    const providerCalls = []; const apiCalls = [];
+    const providerCalls = []; const apiCalls = []; const progressCalls = [];
     const p = await serve((req, res, b) => { providerCalls.push(JSON.parse(b)); res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ choices: [{ message: { content: list[Math.min(providerCalls.length - 1, list.length - 1)] }, finish_reason: 'stop' }], usage: { cost: 0.001 } })); });
-    const api = await serve((req, res, b) => { apiCalls.push(JSON.parse(b)); res.end('{"success":true}'); });
+    // The worker also posts its stage to the API's progress route (/progress, next to build-complete, #422); only the
+    // build-complete callback counts as "called back".
+    const api = await serve((req, res, b) => { (req.url.split('?')[0].endsWith('/progress') ? progressCalls : apiCalls).push(JSON.parse(b)); res.end('{"success":true}'); });
     const port = await freePort();
     const child = spawn(process.execPath, ['server.js'], { cwd: WORKER_DIR, stdio: ['ignore', 'pipe', 'pipe'], env: {
         PATH: `${path.dirname(process.execPath)}:/usr/bin:/bin`, HOME: dir, FAILURE_REPORTER_DISABLED: '1', NODE_ENV: 'test', WORKER_PORT: String(port), WORKER_SECRET: SECRET,
@@ -43,6 +45,6 @@ export async function worker(replies, fn, env = {}) {
         const generate = (body) => post('/generate', { userId: 'u', projectId: 'p1', prompt: 'a salon page', ...body });
         const callbackUrl = `http://127.0.0.1:${api.port}/api/projects/p1/build-complete`;
         const called = async () => { for (let i = 0; i < 600 && !apiCalls.length; i++) await new Promise((x) => setTimeout(x, 50)); assert.ok(apiCalls.length, 'no callback: ' + log.slice(-600)); return apiCalls[0]; };
-        return await fn({ post, generate, callbackUrl, called, providerCalls, health: async () => (await fetch(`http://127.0.0.1:${port}/health`)).json(), log: () => log });
+        return await fn({ post, generate, callbackUrl, called, providerCalls, progressCalls, health: async () => (await fetch(`http://127.0.0.1:${port}/health`)).json(), log: () => log });
     } finally { child.kill(); p.srv.close(); api.srv.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 }

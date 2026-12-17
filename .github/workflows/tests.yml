@@ -1,0 +1,59 @@
+# Runs every Node test suite on each pull request and on main, so a suite cannot rot unnoticed again
+# (the worker suite was red on main for a day after #422 because nothing ran it).
+# No secrets are used: model providers and APIs are local stand-ins in the tests, Postgres is a throwaway service.
+name: tests
+
+on:
+  pull_request:
+    paths-ignore: ['android/**', 'ios/**', 'docs/**', '**/*.md']
+  push:
+    branches: [main]
+    paths-ignore: ['android/**', 'ios/**', 'docs/**', '**/*.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node:
+    name: ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [worker, backend, web, platform, deploy-server, sms-bot]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NODE_ENV: test
+      PGHOST: localhost
+      PGUSER: postgres
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ matrix.suite }}/package-lock.json
+      - name: Install
+        working-directory: ${{ matrix.suite }}
+        run: npm ci --no-audit --no-fund
+      - name: Test
+        working-directory: ${{ matrix.suite }}
+        run: npm test
+      - name: Migration tests on a throwaway Postgres
+        if: matrix.suite == 'backend'
+        working-directory: backend
+        run: npm run test:db
