@@ -100,8 +100,9 @@ test("custom domain: the app's pages are canonical to it from every address; one
   assert.equal(primaryDomains(new Map([["b.example", "x"], ["a.example", "x"]])).get("x"), primaryDomains(new Map([["a.example", "x"], ["b.example", "x"]])).get("x"), "order does not matter");
 });
 
-test("robots.txt: a default that allows the app and keeps out /__vb/; served before any index.html fallback", () => {
-  assert.equal(DEFAULT_ROBOTS, "User-agent: *\nAllow: /\nDisallow: /__vb/\n");
+test("robots.txt: a default that allows everything (no Disallow, so /__vb/ noindex stays visible); served before any index.html fallback", () => {
+  assert.equal(DEFAULT_ROBOTS, "User-agent: *\nAllow: /\n");
+  assert.ok(!/disallow/i.test(DEFAULT_ROBOTS));
   const src = fs.readFileSync(new URL("../server.js", import.meta.url), "utf8");
   const at = (s) => { const i = src.indexOf(s); assert.notEqual(i, -1, s); return i; };
   assert.ok(at('if (normalized === "robots.txt")') < at("const tryPaths = ["), "before the paths that end in index.html");

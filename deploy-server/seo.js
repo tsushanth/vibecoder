@@ -78,5 +78,6 @@ export function primaryDomains(domainMap) {
 /** The address an app's pages are canonical to: its custom domain when it has an active one, else <name>.<base>. */
 export const canonicalHostFor = (subdomain, primary, baseDomain) => primary.get(subdomain) || `${subdomain}.${baseDomain}`;
 
-// Served at /robots.txt when the app has none of its own (never the app's index.html).
-export const DEFAULT_ROBOTS = "User-agent: *\nAllow: /\nDisallow: /__vb/\n";
+// Served at /robots.txt when the app has none of its own (never the app's index.html). /__vb/ is deliberately NOT disallowed:
+// those paths send noindex, and a crawler that is kept out never sees that signal. Do not add a Disallow for it.
+export const DEFAULT_ROBOTS = "User-agent: *\nAllow: /\n";
