@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 26 # the version the suites are run with locally; Node 24 refuses the folder arguments the npm test scripts use
           cache: npm
           cache-dependency-path: ${{ matrix.suite }}/package-lock.json
       - name: Install
