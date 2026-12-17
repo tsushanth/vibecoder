@@ -1,4 +1,6 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import { canonicalUrl } from '@/lib/seo';
 import { FreeForNowCTA } from '@/components/landing/FreeForNowCTA';
 import { ALL_FREE } from '@/lib/pricing';
 import { PricingCTA } from '@/components/landing/PricingCTA';
@@ -9,6 +11,11 @@ import { TelegramSection } from '@/components/landing/TelegramSection';
 import { MobileCtaBar } from '@/components/landing/MobileCtaBar';
 import { MarketingHeader, MarketingFooter } from '@/components/landing/MarketingChrome';
 import { SUBSCRIPTION_TIERS } from '@/lib/constants';
+
+// Title and description come from the root layout. The canonical drops ?ref=, ?lang= and utm variants of the home page.
+export const metadata: Metadata = {
+  alternates: { canonical: canonicalUrl('/') },
+};
 
 const STEPS = [
   { title: 'Describe', detail: 'Say what you want in plain English, or start from an idea.' },

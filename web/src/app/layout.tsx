@@ -5,6 +5,7 @@ import { getLocale, getMessages } from "next-intl/server";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import "./globals.css";
 import WebFailureReporter from '@/components/WebFailureReporter'
+import { SITE_URL } from '@/lib/seo';
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -25,7 +26,9 @@ const bricolage = Bricolage_Grotesque({
   weight: ["500", "600", "700", "800"],
 });
 
+// No canonical here: a layout canonical would be inherited by every page without its own. Each indexable page sets its own.
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "VibeBuild - Describe Your App, We Build It",
   description:
     "Build fully functional web apps by describing what you want. AI builds your app, checks it, and publishes it in minutes. Free for now, every feature, no credit card.",

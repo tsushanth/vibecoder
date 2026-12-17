@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { canonicalUrl } from '@/lib/seo';
 import Link from 'next/link';
 import { MarketingHeader, MarketingFooter } from '@/components/landing/MarketingChrome';
 import { ALL_FREE } from '@/lib/pricing';
@@ -6,6 +7,7 @@ import { ALL_FREE } from '@/lib/pricing';
 export const metadata: Metadata = {
   title: 'FAQ - VibeBuild | Frequently Asked Questions',
   description: 'Frequently asked questions about VibeBuild, the AI-powered app builder. Learn about features, deployment, and more. VibeBuild is free for now.',
+  alternates: { canonical: canonicalUrl('/faq') },
 };
 
 const faqs = [
