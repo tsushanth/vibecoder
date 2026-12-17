@@ -467,6 +467,9 @@ fun ProjectDetailScreen(
                         Spacer(modifier = Modifier.height(12.dp))
                         val category = remember(project.id) { com.kreativekoala.vibecoder.ui.browse.classify(project) }
                         if (liveUrl == null) {
+                            val plannedSubdomain = androidx.compose.runtime.saveable.rememberSaveable(project.id) {
+                                com.kreativekoala.vibecoder.ui.nextstep.NextStepSubdomain.candidate("${project.title} ${project.initialPrompt.orEmpty()}")
+                            }
                             com.kreativekoala.vibecoder.ui.nextstep.NextStepCard(
                                 category = category,
                                 eventKey = project.id,
@@ -475,8 +478,11 @@ fun ProjectDetailScreen(
                                 nudge = false,
                                 onPublish = {
                                     com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents.publishTapped(category)
-                                    viewModel.deployOneTap()
+                                    viewModel.deployOneTap(plannedSubdomain)
                                 },
+                                plannedLink = com.kreativekoala.vibecoder.ui.publish.PublishLink.forSubdomain(plannedSubdomain),
+                                securityProjectId = project.id,
+                                securityRevision = project.tweakCount,
                                 onIdea = { slot, text ->
                                     com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents.tweakTapped(category, slot)
                                     viewModel.openPreviewWithTweak(text)

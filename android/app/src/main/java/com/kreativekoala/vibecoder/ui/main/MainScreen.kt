@@ -104,9 +104,13 @@ fun MainScreen(
         reminderProject?.let { NextStepEvents.tweakShown(null, it, via = NextStep.VIA_REMINDER) }
     }
 
+    // The Create tab has its own Telegram card under the prompt box, so the banner stays off there (one promotion per
+    // screen; this also keeps it out of the preview, which only opens on the Create tab).
+    val telegramBannerTabOk = selectedTabIndex != 1
+
     // Usage count: the banner is on screen (not when the maintenance bar replaces it). Once per app launch, see PromoEvents.
-    LaunchedEffect(showTelegramBanner, isSystemDown, previewFullScreen) {
-        if (showTelegramBanner && !isSystemDown && !previewFullScreen) PromoEvents.impression(PromoEvents.Surface.BANNER)
+    LaunchedEffect(showTelegramBanner, isSystemDown, telegramBannerTabOk) {
+        if (showTelegramBanner && !isSystemDown && telegramBannerTabOk) PromoEvents.impression(PromoEvents.Surface.BANNER)
     }
 
     Scaffold(
@@ -205,7 +209,7 @@ fun MainScreen(
 
             // Telegram banner (dismissible; comes back after a week until the bot has been opened)
             AnimatedVisibility(
-                visible = showTelegramBanner && reminderProject == null && !isSystemDown && !previewFullScreen,
+                visible = showTelegramBanner && reminderProject == null && !isSystemDown && telegramBannerTabOk,
                 enter = slideInVertically(initialOffsetY = { -it }),
                 exit = slideOutVertically(targetOffsetY = { -it })
             ) {

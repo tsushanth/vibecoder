@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Publish card (link, visibility, security findings) and the Create screen build limit line. Report items 7 and 10. -->
+<resources>
+    <string name="publish_visibility_link">링크가 있는 사람은 누구나 볼 수 있음</string>
+    <string name="publish_security_none">보안 문제가 발견되지 않았습니다</string>
+    <string name="publish_security_public_admin">누구나 열 수 있는 관리자 페이지</string>
+    <string name="publish_security_secret_in_code">코드에 키 또는 비밀번호가 적혀 있습니다</string>
+    <string name="publish_security_anyone_can_delete">누구나 행을 삭제할 수 있습니다</string>
+    <string name="create_builds_left_today">오늘 남은 빌드: %2$d회 중 %1$d회</string>
+</resources>

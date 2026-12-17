@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Publish card (link, visibility, security findings) and the Create screen build limit line. Report items 7 and 10. -->
+<resources>
+    <string name="publish_visibility_link">လင့်ခ်ရှိသူတိုင်း မြင်နိုင်သည်</string>
+    <string name="publish_security_none">လုံခြုံရေးပြဿနာ မတွေ့ပါ</string>
+    <string name="publish_security_public_admin">မည်သူမဆို ဖွင့်နိုင်သော အက်ဒမင်စာမျက်နှာ</string>
+    <string name="publish_security_secret_in_code">ကုဒ်ထဲတွင် ကီး သို့မဟုတ် စကားဝှက် ရေးထားသည်</string>
+    <string name="publish_security_anyone_can_delete">မည်သူမဆို အတန်းများကို ဖျက်နိုင်သည်</string>
+    <string name="create_builds_left_today">ယနေ့ တည်ဆောက်မှု %2$d ခုတွင် %1$d ခု ကျန်သည်</string>
+</resources>

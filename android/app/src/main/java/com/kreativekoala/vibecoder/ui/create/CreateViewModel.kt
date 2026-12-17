@@ -39,6 +39,7 @@ import com.kreativekoala.vibecoder.data.model.OwnerLink
 import com.kreativekoala.vibecoder.ui.nextstep.NextStep
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepPrefs
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepSubdomain
+import com.kreativekoala.vibecoder.ui.publish.BuildLimitsLine
 import kotlinx.coroutines.flow.first
 import com.kreativekoala.vibecoder.util.ZipExtractor
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -101,6 +102,8 @@ data class CreateUiState(
     val referenceImageBase64: String? = null,
     val isDeploying: Boolean = false,
     val deployedUrl: String? = null,
+    /** Builds left today and the day's limit (GET api/me/build-limits); null hides the line. */
+    val buildsLeft: com.kreativekoala.vibecoder.ui.publish.BuildLimitsLine.Left? = null,
     /** [deployedUrl] as the creator should open it (not counted as a visit). */
     val ownerOpenUrl: String? = null,
     val showDeployDialog: Boolean = false,
@@ -1443,11 +1446,19 @@ class CreateViewModel @Inject constructor(
     }
 
     /** One tap: a name made from the app's own words plus a short random tail (a taken name is retried), then the normal publish. */
-    fun publishOneTap() {
+    fun publishOneTap(subdomain: String? = null) {
         val s = _uiState.value
         if (s.isDeploying || s.deployedUrl != null) return
         val words = s.chatPrompt.ifBlank { s.prompt }
-        publishProject(NextStepSubdomain.candidate(words), via = NextStep.VIA_NEXT_STEP, autoNameFrom = words)
+        publishProject(subdomain ?: NextStepSubdomain.candidate(words), via = NextStep.VIA_NEXT_STEP, autoNameFrom = words)
+    }
+
+    /** "29 of 30 builds left today" on the Create screen; hidden (null) when the call fails. */
+    fun loadBuildLimits() {
+        viewModelScope.launch {
+            val left = runCatching { projectRepository.getBuildLimits() }.getOrNull()?.let { BuildLimitsLine.from(it) }
+            _uiState.update { it.copy(buildsLeft = left) }
+        }
     }
 
     /** [autoNameFrom] set means the name was chosen for the person: if it is taken (HTTP 409) another is tried, up to three more times. */

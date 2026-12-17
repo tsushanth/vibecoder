@@ -219,10 +219,10 @@ class ProjectDetailViewModel @Inject constructor(
     }
 
     /** One tap: a name made from the app's own words plus a short random tail (a taken name is retried), then the normal deploy. */
-    fun deployOneTap() {
+    fun deployOneTap(subdomain: String? = null) {
         val project = _uiState.value.project ?: return
         if (_uiState.value.isDeploying) return
-        deployProject(NextStepSubdomain.candidate("${project.title} ${project.initialPrompt.orEmpty()}"), via = NextStep.VIA_NEXT_STEP, autoNameFrom = project.title)
+        deployProject(subdomain ?: NextStepSubdomain.candidate("${project.title} ${project.initialPrompt.orEmpty()}"), via = NextStep.VIA_NEXT_STEP, autoNameFrom = project.title)
     }
 
     fun showDeployDialog() {
