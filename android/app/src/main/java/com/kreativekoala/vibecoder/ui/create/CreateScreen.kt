@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Base64
 import android.view.WindowManager
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -49,6 +50,8 @@ fun CreateScreen(
     modifier: Modifier = Modifier,
     onNavigateToSubscriptions: () -> Unit = {},
     onNavigateToHardPaywall: () -> Unit = {},
+    /** True while the app preview is on screen, so the host can give it the whole screen (no banners, no tab bar). */
+    onPreviewShownChange: (Boolean) -> Unit = {},
     viewModel: CreateViewModel = hiltViewModel(),
     pushViewModel: PushViewModel = hiltViewModel()
 ) {
@@ -147,21 +150,32 @@ fun CreateScreen(
     // Show preview overlay
     var showClosePublishPrompt by remember { mutableStateOf(false) }
 
-    if (uiState.showPreview && (uiState.bundleDir != null || uiState.previewUrl != null)) {
+    val previewShown = uiState.showPreview && (uiState.bundleDir != null || uiState.previewUrl != null)
+    val previewShownChange by rememberUpdatedState(onPreviewShownChange)
+    DisposableEffect(previewShown) {
+        previewShownChange(previewShown)
+        onDispose { previewShownChange(false) }
+    }
+
+    if (previewShown) {
+        val closePreview = {
+            if (uiState.chatStage != ChatStage.Idle) {
+                viewModel.closePreview()
+            } else if (uiState.deployedUrl != null || uiState.savedProjectId != null) {
+                // If already published or saved, just close
+                viewModel.dismissPreview()
+            } else {
+                // Not saved or published — ask if they want to save/publish first
+                showClosePublishPrompt = true
+            }
+        }
+        // The tab bar is hidden while the preview is open: Back closes the preview instead of leaving the app.
+        BackHandler(onBack = closePreview)
         Box(modifier = Modifier.fillMaxSize()) {
             LivePreviewScreen(
                 bundleDir = uiState.bundleDir,
                 previewUrl = if (uiState.bundleDir == null) uiState.previewUrl else null,
-                onClose = {
-                    if (uiState.chatStage != ChatStage.Idle) { viewModel.closePreview(); return@LivePreviewScreen }
-                    // If already published or saved, just close
-                    if (uiState.deployedUrl != null || uiState.savedProjectId != null) {
-                        viewModel.dismissPreview()
-                    } else {
-                        // Not saved or published — ask if they want to save/publish first
-                        showClosePublishPrompt = true
-                    }
-                },
+                onClose = closePreview,
                 onSave = { viewModel.saveProject() },
                 onPublish = { viewModel.showDeployDialog() },
                 isSaving = uiState.isSaving,
