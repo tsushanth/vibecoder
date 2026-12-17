@@ -14,7 +14,8 @@ import { handleStorage, STORAGE_OPS, MAX_UPLOAD_BYTES } from '../storage/routes.
 
 const MAX_BODY = 200_000;
 export const ROUTE = new RegExp(`^/([a-z0-9][a-z0-9-]{0,62})/(api|ai|auth/(?:${AUTH_OPS.join('|')})|db|storage/(?:${STORAGE_OPS.join('|')}))$`);
-const BASE_HEADERS = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
+// vibe-proxy.vibebuild.cc is all API, sign-in redirects and callbacks: nothing on it is for search engines.
+const BASE_HEADERS = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex' };
 
 function originAllowed(origin, appId, app, baseDomain) {
     let u; try { u = new URL(origin); } catch { return false; }
