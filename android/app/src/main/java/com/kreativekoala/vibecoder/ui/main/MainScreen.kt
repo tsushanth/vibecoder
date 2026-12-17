@@ -77,6 +77,10 @@ fun MainScreen(
     }
 
     val isSystemDown by viewModel.isSystemDown.collectAsState()
+
+    // The app preview (Create tab) gets the whole screen: no promo banners, no tab bar. It closes with its own X or Back.
+    var previewShown by remember { mutableStateOf(false) }
+    val previewFullScreen = previewShown && selectedTabIndex == 1
     val systemMessage by viewModel.systemMessage.collectAsState()
 
     // Telegram banner: dismissing hides it for TelegramBannerPolicy.RESHOW_AFTER_DAYS days, opening the bot hides it for good
@@ -101,14 +105,14 @@ fun MainScreen(
     }
 
     // Usage count: the banner is on screen (not when the maintenance bar replaces it). Once per app launch, see PromoEvents.
-    LaunchedEffect(showTelegramBanner, isSystemDown) {
-        if (showTelegramBanner && !isSystemDown) PromoEvents.impression(PromoEvents.Surface.BANNER)
+    LaunchedEffect(showTelegramBanner, isSystemDown, previewFullScreen) {
+        if (showTelegramBanner && !isSystemDown && !previewFullScreen) PromoEvents.impression(PromoEvents.Surface.BANNER)
     }
 
     Scaffold(
         containerColor = DarkBackground,
         bottomBar = {
-            Column {
+            if (!previewFullScreen) Column {
             HorizontalDivider(color = DarkBorder)
             NavigationBar(
                 containerColor = DarkBackground,
@@ -139,7 +143,9 @@ fun MainScreen(
             }
         }
     ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding)) {
+        // While the preview is full screen, the bars' room is already given by innerPadding: consume it so the preview's own
+        // status / navigation / keyboard padding is not added on top (that double padding is what squeezed the preview).
+        Column(modifier = Modifier.padding(innerPadding).then(if (previewFullScreen) Modifier.consumeWindowInsets(innerPadding) else Modifier)) {
             // Maintenance banner (shown when system is down)
             AnimatedVisibility(
                 visible = isSystemDown,
@@ -163,7 +169,7 @@ fun MainScreen(
             }
 
             // Reminder to change the first app (once; replaces the Telegram banner while it is up)
-            AnimatedVisibility(visible = reminderProject != null && !isSystemDown) {
+            AnimatedVisibility(visible = reminderProject != null && !isSystemDown && !previewFullScreen) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -199,7 +205,7 @@ fun MainScreen(
 
             // Telegram banner (dismissible; comes back after a week until the bot has been opened)
             AnimatedVisibility(
-                visible = showTelegramBanner && reminderProject == null && !isSystemDown,
+                visible = showTelegramBanner && reminderProject == null && !isSystemDown && !previewFullScreen,
                 enter = slideInVertically(initialOffsetY = { -it }),
                 exit = slideOutVertically(targetOffsetY = { -it })
             ) {
@@ -249,7 +255,8 @@ fun MainScreen(
                     1 -> CreateScreen(
                         modifier = Modifier.fillMaxSize(),
                         onNavigateToSubscriptions = onNavigateToSubscriptions,
-                        onNavigateToHardPaywall = onNavigateToHardPaywall
+                        onNavigateToHardPaywall = onNavigateToHardPaywall,
+                        onPreviewShownChange = { previewShown = it }
                     )
                     2 -> BrowseScreen(
                         modifier = Modifier.fillMaxSize(),
