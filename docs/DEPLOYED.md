@@ -1,5 +1,8 @@
 # Deployed releases (Play)
 
+## Android 2.7.18 (94) 2026-12-16: production completed 100% (raised by the release-approvals engine on its normal 48 h ladder)
+- Source: origin/main `e28401a`, tag `play/2.7.18-94`. AAB sha256 `d4710f12f343a49aa5e825652d8bf693016a595e44ec6ff9b9ea74cfc4a66697`. [ra-completed play/2.7.18-94]
+- Every step of the rollout (time at each fraction, gate results, who changed it) is in the release-approvals ledger on the Mac mini; the earlier entry for this versionCode below records the internal upload and its checks.
 ## Next Android build carries #455 and #459 (merged 2026-12-17; not in 2.7.18 (94))
 - #455 (1dc3d407): no ad-earning claims (live sheet says "Visible to anyone with the link"; the project-detail Monetization card is gone). Details in the entry below.
 - #459 (67541808), owner 2026-12-16 "remove the mic permission and the iphone button, rename to unlisted":
