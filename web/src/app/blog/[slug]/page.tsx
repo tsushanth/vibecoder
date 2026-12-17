@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { canonicalUrl } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { MarketingHeader, MarketingFooter } from '@/components/landing/MarketingChrome';
@@ -361,6 +362,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${article.title} - VibeBuild Blog`,
     description: article.content.slice(0, 160).replace(/[#\n]/g, '').trim(),
+    alternates: { canonical: canonicalUrl(`/blog/${slug}`) },
   };
 }
 

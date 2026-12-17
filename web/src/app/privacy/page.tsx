@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import { canonicalUrl } from '@/lib/seo';
 import { MarketingHeader, MarketingFooter } from '@/components/landing/MarketingChrome';
 import { ALL_FREE } from '@/lib/pricing';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy - VibeBuild',
   description: 'VibeBuild privacy policy. Learn how we collect, use, and protect your personal information.',
+  alternates: { canonical: canonicalUrl('/privacy') },
 };
 
 export default function PrivacyPage() {
