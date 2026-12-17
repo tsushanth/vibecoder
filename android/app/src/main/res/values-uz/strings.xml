@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">\"%s\" loyihasini o‘chirishni xohlaysizmi? Buni ortga qaytarib bo‘lmaydi.</string>
     <string name="project_card_views">%d ko‘rish</string>
     <string name="publish_sheet_title">Ilovangiz onlayn!</string>
-    <string name="publish_sheet_subtitle">Uni butun dunyo bilan ulashing va ilovangizdagi reklama joylaridan daromad olishni boshlang.</string>
     <string name="publish_sheet_open_browser">Brauzerda ochish</string>
     <string name="publish_sheet_share">Ilovani ulashish</string>
-    <string name="publish_sheet_monetize">Reklamadan daromadni yoqish →</string>
     <string name="publish_sheet_done">Tayyor</string>
     <string name="publish_sheet_share_text">VibeBuild yordamida yaratgan ilovamni ko‘ring! %s</string>
     <string name="version_history">Versiyalar tarixi</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">Shu versiyadan foydalanish</string>
     <string name="version_restoring">Versiya tiklanmoqda…</string>
     <string name="version_empty">Versiyalar tarixi hozircha yo‘q. Versiyalarni kuzatish uchun o‘zgartirishlar kiriting!</string>
-    <string name="monetize_section_title">Daromad olish</string>
-    <string name="monetize_revenue_label">Shu oydagi daromad</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Reklamadan daromadni yoqish →</string>
-    <string name="monetize_description">Odamlar ilovangizdan foydalanganda pul ishlang. Biz reklamalarni joylashtiramiz va sizga har oy to‘laymiz.</string>
     <string name="language_picker_title">Tilni tanlang</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -362,8 +355,6 @@
     <string name="cd_dismiss">Yopish</string>
     <string name="project_detail_export_android">Android ilovasini eksport qilish</string>
     <string name="project_detail_preview_iphone">iPhone\'da ko\'rish (Expo Go)</string>
-    <string name="project_detail_ads_review">Joylashtirilgan ilovangizda ko\'rsatiladigan reklamalardan daromad oling. Reklama orqali daromad olish hozir ko\'rib chiqilmoqda va tez orada mavjud bo\'ladi.</string>
-    <string name="project_detail_coming_soon">Tez orada</string>
     <string name="project_detail_building_apk">APK yaratilmoqda...</string>
     <string name="apps_pro_never_wait">Pro foydalanuvchilar hech qachon kutmaydi</string>
     <string name="apps_pro_never_wait_body">Bepul quruvchilar umumiy. Pro sizga ustuvor navbat, tezroq yaratish va xatolarsiz ishlashni beradi.</string>

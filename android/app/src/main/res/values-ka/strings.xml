@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">დარწმუნებული ხართ, რომ გსურთ \"%s\"-ის წაშლა? ამის გაუქმება შეუძლებელია.</string>
     <string name="project_card_views">%d ნახვა</string>
     <string name="publish_sheet_title">თქვენი აპი ონლაინ არის!</string>
-    <string name="publish_sheet_subtitle">გაუზიარეთ მსოფლიოს და დაიწყეთ შემოსავლის მიღება თქვენს აპში რეკლამის განთავსებით.</string>
     <string name="publish_sheet_open_browser">ბრაუზერში გახსნა</string>
     <string name="publish_sheet_share">აპის გაზიარება</string>
-    <string name="publish_sheet_monetize">რეკლამით მონეტიზაციის ჩართვა →</string>
     <string name="publish_sheet_done">მზადაა</string>
     <string name="publish_sheet_share_text">ნახეთ აპი, რომელიც VibeBuild-ით შევქმენი! %s</string>
     <string name="version_history">ვერსიების ისტორია</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">ამ ვერსიის გამოყენება</string>
     <string name="version_restoring">ვერსია აღდგება…</string>
     <string name="version_empty">ვერსიების ისტორია ჯერ არ არის. შეიტანეთ ცვლილებები და ვერსიების თვალყურის დევნება დაიწყება!</string>
-    <string name="monetize_section_title">მონეტიზაცია</string>
-    <string name="monetize_revenue_label">ამ თვის შემოსავალი</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">რეკლამით მონეტიზაციის ჩართვა →</string>
-    <string name="monetize_description">მიიღეთ შემოსავალი, როცა ადამიანები თქვენს აპს იყენებენ. ჩვენ ვათავსებთ რეკლამას და ყოველთვიურად გიხდით.</string>
     <string name="language_picker_title">აირჩიეთ ენა</string>
     <string name="language_english">ინგლისური</string>
     <string name="language_spanish">ესპანური</string>
@@ -362,8 +355,6 @@
     <string name="cd_dismiss">დახურვა</string>
     <string name="project_detail_export_android">Android აპის ექსპორტი</string>
     <string name="project_detail_preview_iphone">გადახედვა iPhone-ზე (Expo Go)</string>
-    <string name="project_detail_ads_review">მიიღეთ შემოსავალი თქვენს გამოქვეყნებულ აპში ნაჩვენები რეკლამებიდან. რეკლამით მონეტიზაცია ამჟამად განხილვის ეტაპზეა და მალე იქნება ხელმისაწვდომი.</string>
-    <string name="project_detail_coming_soon">მალე</string>
     <string name="project_detail_building_apk">APK იგება...</string>
     <string name="apps_pro_never_wait">Pro მომხმარებლები არასდროს ელოდებიან</string>
     <string name="apps_pro_never_wait_body">უფასო ასაწყობი სერვერები საერთოა. Pro გაძლევთ პრიორიტეტულ რიგს, უფრო სწრაფ აგებას და უშეცდომო პროცესს.</string>

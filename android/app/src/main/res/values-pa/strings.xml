@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">ਕੀ ਤੁਸੀਂ ਸੱਚਮੁੱਚ \"%s\" ਨੂੰ ਮਿਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ? ਇਸਨੂੰ ਵਾਪਸ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।</string>
     <string name="project_card_views">%d ਵਿਊ</string>
     <string name="publish_sheet_title">ਤੁਹਾਡੀ ਐਪ ਲਾਈਵ ਹੈ!</string>
-    <string name="publish_sheet_subtitle">ਇਸਨੂੰ ਦੁਨੀਆ ਨਾਲ ਸਾਂਝਾ ਕਰੋ ਅਤੇ ਆਪਣੀ ਐਪ ਵਿੱਚ ਵਿਗਿਆਪਨ ਲਗਾ ਕੇ ਕਮਾਈ ਸ਼ੁਰੂ ਕਰੋ।</string>
     <string name="publish_sheet_open_browser">ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਖੋਲ੍ਹੋ</string>
     <string name="publish_sheet_share">ਐਪ ਸਾਂਝੀ ਕਰੋ</string>
-    <string name="publish_sheet_monetize">ਵਿਗਿਆਪਨ ਮੁਦਰੀਕਰਨ ਚਾਲੂ ਕਰੋ →</string>
     <string name="publish_sheet_done">ਹੋ ਗਿਆ</string>
     <string name="publish_sheet_share_text">VibeBuild ਨਾਲ ਮੇਰੀ ਬਣਾਈ ਐਪ ਦੇਖੋ! %s</string>
     <string name="version_history">ਵਰਜਨ ਇਤਿਹਾਸ</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">ਇਹ ਵਰਜਨ ਵਰਤੋ</string>
     <string name="version_restoring">ਵਰਜਨ ਬਹਾਲ ਹੋ ਰਿਹਾ ਹੈ…</string>
     <string name="version_empty">ਹਾਲੇ ਕੋਈ ਵਰਜਨ ਇਤਿਹਾਸ ਨਹੀਂ। ਵਰਜਨ ਟਰੈਕ ਕਰਨਾ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਕੁਝ ਤਬਦੀਲੀਆਂ ਕਰੋ!</string>
-    <string name="monetize_section_title">ਮੁਦਰੀਕਰਨ</string>
-    <string name="monetize_revenue_label">ਇਸ ਮਹੀਨੇ ਦੀ ਆਮਦਨ</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">ਵਿਗਿਆਪਨ ਮੁਦਰੀਕਰਨ ਚਾਲੂ ਕਰੋ →</string>
-    <string name="monetize_description">ਜਦੋਂ ਲੋਕ ਤੁਹਾਡੀ ਐਪ ਵਰਤਦੇ ਹਨ ਤਾਂ ਪੈਸੇ ਕਮਾਓ। ਅਸੀਂ ਵਿਗਿਆਪਨ ਲਗਾਉਂਦੇ ਹਾਂ ਅਤੇ ਤੁਹਾਨੂੰ ਹਰ ਮਹੀਨੇ ਭੁਗਤਾਨ ਕਰਦੇ ਹਾਂ।</string>
     <string name="language_picker_title">ਭਾਸ਼ਾ ਚੁਣੋ</string>
     <string name="language_english">ਅੰਗਰੇਜ਼ੀ</string>
     <string name="language_spanish">ਸਪੇਨੀ</string>
@@ -362,8 +355,6 @@
     <string name="cd_dismiss">ਬੰਦ ਕਰੋ</string>
     <string name="project_detail_export_android">Android ਐਪ ਐਕਸਪੋਰਟ ਕਰੋ</string>
     <string name="project_detail_preview_iphone">iPhone \'ਤੇ ਪ੍ਰੀਵਿਊ ਕਰੋ (Expo Go)</string>
-    <string name="project_detail_ads_review">ਆਪਣੀ ਡਿਪਲੌਏ ਕੀਤੀ ਐਪ \'ਤੇ ਦਿਖਾਏ ਗਏ ਇਸ਼ਤਿਹਾਰਾਂ ਤੋਂ ਕਮਾਈ ਕਰੋ। ਇਸ਼ਤਿਹਾਰਾਂ ਤੋਂ ਕਮਾਈ ਇਸ ਵੇਲੇ ਸਮੀਖਿਆ ਅਧੀਨ ਹੈ ਅਤੇ ਜਲਦੀ ਉਪਲਬਧ ਹੋਵੇਗੀ।</string>
-    <string name="project_detail_coming_soon">ਜਲਦੀ ਆ ਰਿਹਾ ਹੈ</string>
     <string name="project_detail_building_apk">APK ਬਣਾਈ ਜਾ ਰਹੀ ਹੈ...</string>
     <string name="apps_pro_never_wait">Pro ਵਰਤੋਂਕਾਰਾਂ ਨੂੰ ਕਦੇ ਉਡੀਕ ਨਹੀਂ ਕਰਨੀ ਪੈਂਦੀ</string>
     <string name="apps_pro_never_wait_body">ਮੁਫ਼ਤ ਬਿਲਡਰ ਸਾਂਝੇ ਹੁੰਦੇ ਹਨ। Pro ਨਾਲ ਤਰਜੀਹੀ ਕਤਾਰ, ਤੇਜ਼ ਬਿਲਡ ਅਤੇ ਕੋਈ ਅਸਫਲਤਾ ਨਹੀਂ ਮਿਲਦੀ।</string>

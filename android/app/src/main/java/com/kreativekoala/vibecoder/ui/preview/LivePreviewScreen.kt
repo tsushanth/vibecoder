@@ -188,7 +188,7 @@ fun LivePreviewScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = stringResource(R.string.publish_sheet_subtitle),
+                    text = stringResource(R.string.publish_visibility_link),
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center

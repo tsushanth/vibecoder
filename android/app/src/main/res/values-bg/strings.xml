@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">Сигурни ли сте, че искате да изтриете \"%s\"? Действието е необратимо.</string>
     <string name="project_card_views">%d прегледа</string>
     <string name="publish_sheet_title">Приложението ви е онлайн!</string>
-    <string name="publish_sheet_subtitle">Споделете го със света и започнете да печелите от реклами във вашето приложение.</string>
     <string name="publish_sheet_open_browser">Отвори в браузъра</string>
     <string name="publish_sheet_share">Сподели приложението</string>
-    <string name="publish_sheet_monetize">Включи монетизация с реклами →</string>
     <string name="publish_sheet_done">Готово</string>
     <string name="publish_sheet_share_text">Вижте приложението, което създадох с VibeBuild! %s</string>
     <string name="version_history">История на версиите</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">Използвай тази версия</string>
     <string name="version_restoring">Възстановяване на версията…</string>
     <string name="version_empty">Все още няма история на версиите. Направете промени, за да започне проследяването!</string>
-    <string name="monetize_section_title">Монетизация</string>
-    <string name="monetize_revenue_label">Приходи този месец</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Включи монетизация с реклами →</string>
-    <string name="monetize_description">Печелете, когато хората използват приложението ви. Ние поставяме реклами и ви плащаме всеки месец.</string>
     <string name="language_picker_title">Избор на език</string>
     <string name="language_english">Английски</string>
     <string name="language_spanish">Испански</string>
@@ -362,8 +355,6 @@
     <string name="cd_dismiss">Затвори</string>
     <string name="project_detail_export_android">Експортиране на Android приложение</string>
     <string name="project_detail_preview_iphone">Преглед на iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Печелете от реклами, показвани във вашето публикувано приложение. Монетизирането чрез реклами в момента се преглежда и скоро ще бъде налично.</string>
-    <string name="project_detail_coming_soon">Скоро</string>
     <string name="project_detail_building_apk">Изграждане на APK...</string>
     <string name="apps_pro_never_wait">Потребителите на Pro никога не чакат</string>
     <string name="apps_pro_never_wait_body">Безплатните билдъри са споделени. Pro ви дава приоритетна опашка, по-бързо изграждане и никакви грешки.</string>

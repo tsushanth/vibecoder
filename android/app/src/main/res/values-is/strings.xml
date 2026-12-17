@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">Ertu viss um að þú viljir eyða \"%s\"? Ekki er hægt að afturkalla þetta.</string>
     <string name="project_card_views">%d skoðanir</string>
     <string name="publish_sheet_title">Forritið þitt er komið í loftið!</string>
-    <string name="publish_sheet_subtitle">Deildu því með heiminum og byrjaðu að afla tekna af auglýsingum í forritinu þínu.</string>
     <string name="publish_sheet_open_browser">Opna í vafra</string>
     <string name="publish_sheet_share">Deila forriti</string>
-    <string name="publish_sheet_monetize">Virkja tekjuöflun með auglýsingum →</string>
     <string name="publish_sheet_done">Lokið</string>
     <string name="publish_sheet_share_text">Kíktu á forritið sem ég smíðaði með VibeBuild! %s</string>
     <string name="version_history">Útgáfusaga</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">Nota þessa útgáfu</string>
     <string name="version_restoring">Endurheimti útgáfu…</string>
     <string name="version_empty">Engin útgáfusaga enn. Gerðu nokkrar breytingar til að byrja að halda utan um útgáfur!</string>
-    <string name="monetize_section_title">Tekjuöflun</string>
-    <string name="monetize_revenue_label">Tekjur þessa mánaðar</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Virkja tekjuöflun með auglýsingum →</string>
-    <string name="monetize_description">Aflaðu tekna þegar fólk notar forritið þitt. Við setjum inn auglýsingar og greiðum þér mánaðarlega.</string>
     <string name="language_picker_title">Velja tungumál</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -362,8 +355,6 @@
     <string name="cd_dismiss">Loka</string>
     <string name="project_detail_export_android">Flytja út Android-app</string>
     <string name="project_detail_preview_iphone">Forskoða á iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Aflaðu tekna af auglýsingum sem birtast í birta appinu þínu. Tekjuöflun með auglýsingum er til skoðunar og verður í boði fljótlega.</string>
-    <string name="project_detail_coming_soon">Væntanlegt</string>
     <string name="project_detail_building_apk">Smíða APK...</string>
     <string name="apps_pro_never_wait">Pro-notendur bíða aldrei</string>
     <string name="apps_pro_never_wait_body">Ókeypis smiðir eru sameiginlegir. Pro veitir þér forgangsröð, hraðari smíði og engar bilanir.</string>

@@ -210,19 +210,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">Aplikasi anda sudah live!</string>
-    <string name="publish_sheet_subtitle">Kongsi dengan dunia dan mula menjana pendapatan dari iklan dalam aplikasi anda.</string>
     <string name="publish_sheet_open_browser">Buka dalam Pelayar</string>
     <string name="publish_sheet_share">Kongsi App</string>
-    <string name="publish_sheet_monetize">Aktifkan Pengewangan Iklan →</string>
     <string name="publish_sheet_done">Selesai</string>
     <string name="publish_sheet_share_text">Lihat aplikasi yang saya bina dengan VibeBuild! %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">Pengewangan</string>
-    <string name="monetize_revenue_label">Hasil bulan ini</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Aktifkan Pengewangan Iklan →</string>
-    <string name="monetize_description">Jana wang apabila orang menggunakan aplikasi anda. Kami meletakkan iklan dan membayar anda setiap bulan.</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id" translatable="false">YOUR_FACEBOOK_APP_ID</string>
@@ -411,8 +403,6 @@
     <string name="cd_dismiss">Tutup</string>
     <string name="project_detail_export_android">Eksport Aplikasi Android</string>
     <string name="project_detail_preview_iphone">Pratonton pada iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Jana pendapatan daripada iklan yang dipaparkan pada aplikasi anda yang telah diterbitkan. Pengewangan iklan kini sedang disemak dan akan tersedia tidak lama lagi.</string>
-    <string name="project_detail_coming_soon">Akan Datang</string>
     <string name="project_detail_building_apk">Membina APK...</string>
     <string name="apps_pro_never_wait">Pengguna Pro tidak perlu menunggu</string>
     <string name="apps_pro_never_wait_body">Pembina percuma dikongsi. Pro memberi anda baris gilir keutamaan, pembinaan lebih pantas dan tiada kegagalan.</string>

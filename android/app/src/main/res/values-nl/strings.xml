@@ -210,19 +210,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">Uw app is live!</string>
-    <string name="publish_sheet_subtitle">Deel het met de wereld en begin met verdienen via advertenties in uw app.</string>
     <string name="publish_sheet_open_browser">Openen in Browser</string>
     <string name="publish_sheet_share">App Delen</string>
-    <string name="publish_sheet_monetize">Advertentiemondialisering Inschakelen →</string>
     <string name="publish_sheet_done">Klaar</string>
     <string name="publish_sheet_share_text">Bekijk de app die ik heb gebouwd met VibeBuild! %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">Monetarisering</string>
-    <string name="monetize_revenue_label">Omzet deze maand</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Advertentiemondialisering Inschakelen →</string>
-    <string name="monetize_description">Verdien geld wanneer mensen uw app gebruiken. Wij plaatsen advertenties en betalen u maandelijks.</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id" translatable="false">YOUR_FACEBOOK_APP_ID</string>
@@ -411,8 +403,6 @@
     <string name="cd_dismiss">Sluiten</string>
     <string name="project_detail_export_android">Android-app exporteren</string>
     <string name="project_detail_preview_iphone">Voorbeeld op iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Verdien geld met advertenties in uw gepubliceerde app. Advertentiemonetarisering wordt momenteel beoordeeld en komt binnenkort beschikbaar.</string>
-    <string name="project_detail_coming_soon">Binnenkort beschikbaar</string>
     <string name="project_detail_building_apk">APK bouwen...</string>
     <string name="apps_pro_never_wait">Pro-gebruikers hoeven nooit te wachten</string>
     <string name="apps_pro_never_wait_body">Gratis builders worden gedeeld. Met Pro krijgt u een voorrangswachtrij, snellere builds en geen mislukkingen.</string>

@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">Да ли сте сигурни да желите да обришете \"%s\"? Ова радња се не може опозвати.</string>
     <string name="project_card_views">%d прегледа</string>
     <string name="publish_sheet_title">Ваша апликација је уживо!</string>
-    <string name="publish_sheet_subtitle">Поделите је са светом и почните да зарађујете од огласа у својој апликацији.</string>
     <string name="publish_sheet_open_browser">Отвори у прегледачу</string>
     <string name="publish_sheet_share">Подели апликацију</string>
-    <string name="publish_sheet_monetize">Омогући монетизацију огласима →</string>
     <string name="publish_sheet_done">Готово</string>
     <string name="publish_sheet_share_text">Погледајте апликацију коју сам направио/ла уз VibeBuild! %s</string>
     <string name="version_history">Историја верзија</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">Користи ову верзију</string>
     <string name="version_restoring">Враћање верзије…</string>
     <string name="version_empty">Још нема историје верзија. Направите неке измене да бисте почели да пратите верзије!</string>
-    <string name="monetize_section_title">Монетизација</string>
-    <string name="monetize_revenue_label">Приход овог месеца</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Омогући монетизацију огласима →</string>
-    <string name="monetize_description">Зарађујте када људи користе вашу апликацију. Ми постављамо огласе и исплаћујемо вас месечно.</string>
     <string name="language_picker_title">Изаберите језик</string>
     <string name="language_english">Енглески</string>
     <string name="language_spanish">Шпански</string>
@@ -362,8 +355,6 @@
     <string name="cd_dismiss">Одбаци</string>
     <string name="project_detail_export_android">Извези Android апликацију</string>
     <string name="project_detail_preview_iphone">Преглед на iPhone-у (Expo Go)</string>
-    <string name="project_detail_ads_review">Зарађујте од реклама приказаних у вашој објављеној апликацији. Монетизација реклама је тренутно на провери и биће доступна ускоро.</string>
-    <string name="project_detail_coming_soon">Ускоро</string>
     <string name="project_detail_building_apk">Прављење APK-а...</string>
     <string name="apps_pro_never_wait">Pro корисници никада не чекају</string>
     <string name="apps_pro_never_wait_body">Бесплатни градитељи су заједнички. Pro вам доноси приоритетан ред, брже израде и никакве грешке.</string>

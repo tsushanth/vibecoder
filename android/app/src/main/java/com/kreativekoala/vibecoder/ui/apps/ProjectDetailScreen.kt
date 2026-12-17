@@ -16,7 +16,6 @@ import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Rocket
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -596,58 +595,6 @@ fun ProjectDetailScreen(
                         StatItem(stringResource(R.string.project_detail_stat_views), project.viewCount.toString())
                         StatItem(stringResource(R.string.project_detail_stat_forks), project.forkCount.toString())
                         StatItem(stringResource(R.string.project_detail_stat_tweaks), project.tweakCount.toString())
-                    }
-
-                    // Monetization card (only for deployed apps)
-                    if (liveUrl != null) {
-                        Spacer(modifier = Modifier.height(24.dp))
-                        Card(
-                            shape = RoundedCornerShape(12.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder),
-                            colors = CardDefaults.cardColors(containerColor = DarkSurfaceVariant)
-                        ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(
-                                            Icons.Default.TrendingUp,
-                                            contentDescription = null,
-                                            tint = TextTertiary,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            stringResource(R.string.monetize_section_title),
-                                            style = MaterialTheme.typography.titleSmall,
-                                            color = TextPrimary,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                    }
-                                    Surface(
-                                        color = VibePurple.copy(alpha = 0.15f),
-                                        shape = RoundedCornerShape(8.dp)
-                                    ) {
-                                        Text(
-                                            stringResource(R.string.project_detail_coming_soon),
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = VibePurple,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                    }
-                                }
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = stringResource(R.string.project_detail_ads_review),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = TextTertiary
-                                )
-                            }
-                        }
                     }
 
                     // Prompt

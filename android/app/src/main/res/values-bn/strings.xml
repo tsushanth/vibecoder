@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">আপনি কি নিশ্চিতভাবে \"%s\" মুছতে চান? এটি পূর্বাবস্থায় ফেরানো যাবে না।</string>
     <string name="project_card_views">%d ভিউ</string>
     <string name="publish_sheet_title">আপনার অ্যাপ লাইভ হয়েছে!</string>
-    <string name="publish_sheet_subtitle">সবার সাথে শেয়ার করুন এবং আপনার অ্যাপে বিজ্ঞাপন বসিয়ে আয় শুরু করুন।</string>
     <string name="publish_sheet_open_browser">ব্রাউজারে খুলুন</string>
     <string name="publish_sheet_share">অ্যাপ শেয়ার করুন</string>
-    <string name="publish_sheet_monetize">বিজ্ঞাপন থেকে আয় চালু করুন →</string>
     <string name="publish_sheet_done">সম্পন্ন</string>
     <string name="publish_sheet_share_text">VibeBuild দিয়ে আমার তৈরি অ্যাপটি দেখুন! %s</string>
     <string name="version_history">ভার্সন ইতিহাস</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">এই ভার্সন ব্যবহার করুন</string>
     <string name="version_restoring">ভার্সন পুনরুদ্ধার করা হচ্ছে…</string>
     <string name="version_empty">এখনও কোনো ভার্সন ইতিহাস নেই। ভার্সন ট্র্যাক করতে কিছু পরিবর্তন করুন!</string>
-    <string name="monetize_section_title">আয়</string>
-    <string name="monetize_revenue_label">এই মাসের আয়</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">বিজ্ঞাপন থেকে আয় চালু করুন →</string>
-    <string name="monetize_description">মানুষ আপনার অ্যাপ ব্যবহার করলে আয় করুন। আমরা বিজ্ঞাপন বসাই এবং প্রতি মাসে আপনাকে পেমেন্ট দিই।</string>
     <string name="language_picker_title">ভাষা নির্বাচন করুন</string>
     <string name="language_english">ইংরেজি (English)</string>
     <string name="language_spanish">স্প্যানিশ (Español)</string>
@@ -362,8 +355,6 @@
     <string name="cd_dismiss">বন্ধ করুন</string>
     <string name="project_detail_export_android">Android অ্যাপ এক্সপোর্ট করুন</string>
     <string name="project_detail_preview_iphone">iPhone-এ প্রিভিউ করুন (Expo Go)</string>
-    <string name="project_detail_ads_review">আপনার ডিপ্লয় করা অ্যাপে দেখানো বিজ্ঞাপন থেকে আয় করুন। বিজ্ঞাপনের মাধ্যমে আয় বর্তমানে পর্যালোচনাধীন এবং শীঘ্রই পাওয়া যাবে।</string>
-    <string name="project_detail_coming_soon">শীঘ্রই আসছে</string>
     <string name="project_detail_building_apk">APK তৈরি হচ্ছে...</string>
     <string name="apps_pro_never_wait">Pro ব্যবহারকারীদের অপেক্ষা করতে হয় না</string>
     <string name="apps_pro_never_wait_body">ফ্রি বিল্ডার শেয়ার করা হয়। Pro-তে পাবেন অগ্রাধিকার সারি, দ্রুত বিল্ড এবং কোনো ব্যর্থতা নয়।</string>

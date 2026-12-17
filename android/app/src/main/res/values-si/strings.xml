@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">ඔබට \"%s\" මකා දැමීමට අවශ්‍ය බව විශ්වාසද? මෙය පසුගමනය කළ නොහැක.</string>
     <string name="project_card_views">නැරඹුම් %d</string>
     <string name="publish_sheet_title">ඔබේ යෙදුම සජීවීයි!</string>
-    <string name="publish_sheet_subtitle">එය ලෝකය සමඟ බෙදා ගන්න, ඔබේ යෙදුමේ ob දැන්වීම් ස්ථානගත කිරීමෙන් ඉපයීමට පටන් ගන්න.</string>
     <string name="publish_sheet_open_browser">බ්‍රවුසරයේ විවෘත කරන්න</string>
     <string name="publish_sheet_share">යෙදුම බෙදාගන්න</string>
-    <string name="publish_sheet_monetize">දැන්වීම් මුදල් ඉපයීම සක්‍රීය කරන්න →</string>
     <string name="publish_sheet_done">අවසන්</string>
     <string name="publish_sheet_share_text">මා VibeBuild සමඟ සාදා ඇති යෙදුම බලන්න! %s</string>
     <string name="version_history">අනුවාද ඉතිහාසය</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">මෙම අනුවාදය භාවිතා කරන්න</string>
     <string name="version_restoring">අනුවාදය ප්‍රතිස්ථාපනය කරමින්…</string>
     <string name="version_empty">තවම අනුවාද ඉතිහාසයක් නැත. අනුවාද ලුහුබැඳීම ආරම්භ කිරීමට වෙනස්කම් කිහිපයක් කරන්න!</string>
-    <string name="monetize_section_title">මුදල් ඉපයීම</string>
-    <string name="monetize_revenue_label">මෙම මාසයේ ආදායම</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">දැන්වීම් මුදල් ඉපයීම සක්‍රීය කරන්න →</string>
-    <string name="monetize_description">මිනිසුන් ඔබේ යෙදුම භාවිතා කරන විට මුදල් උපයන්න. අපි දැන්වීම් තබා මාසිකව ඔබට ගෙවමු.</string>
     <string name="language_picker_title">භාෂාව තෝරන්න</string>
     <string name="language_english">ඉංග්‍රීසි</string>
     <string name="language_spanish">ස්පාඤ්ඤ</string>
@@ -362,8 +355,6 @@
     <string name="cd_dismiss">ඉවත දමන්න</string>
     <string name="project_detail_export_android">Android යෙදුම අපනයනය කරන්න</string>
     <string name="project_detail_preview_iphone">iPhone හි පෙරදසුන (Expo Go)</string>
-    <string name="project_detail_ads_review">ඔබේ යෙදවූ යෙදුමේ පෙන්වන váණිජ දැන්වීම් මගින් ආදායම උපයන්න. දැන්වීම් මගින් මුදල් ඉපයීම දැනට සමාලෝචනය වෙමින් පවතින අතර ඉක්මනින් ලබා ගත හැකි වනු ඇත.</string>
-    <string name="project_detail_coming_soon">ඉක්මනින්</string>
     <string name="project_detail_building_apk">APK තනමින්...</string>
     <string name="apps_pro_never_wait">Pro පරිශීලකයන්ට කිසිදා රැඳී සිටීමට සිදු නොවේ</string>
     <string name="apps_pro_never_wait_body">නොමිලේ තනන්නන් බෙදාගනී. Pro මගින් ප්‍රමුඛතා පෝලිමක්, වේගවත් තැනීම් සහ අසාර්ථක වීම් නොමැති බව ලැබේ.</string>

@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">\"%s\"ን መሰረዝ እንደሚፈልጉ እርግጠኛ ነዎት? ይህ ሊመለስ አይችልም።</string>
     <string name="project_card_views">%d እይታዎች</string>
     <string name="publish_sheet_title">መተግበሪያዎ ቀጥታ ላይ ነው!</string>
-    <string name="publish_sheet_subtitle">ለዓለም ያጋሩት እና በመተግበሪያዎ ውስጥ ካሉ የማስታወቂያ ቦታዎች ገቢ ማግኘት ይጀምሩ።</string>
     <string name="publish_sheet_open_browser">በአሳሽ ክፈት</string>
     <string name="publish_sheet_share">መተግበሪያን አጋራ</string>
-    <string name="publish_sheet_monetize">የማስታወቂያ ገቢ ፍጠርን አንቃ →</string>
     <string name="publish_sheet_done">ተጠናቅቋል</string>
     <string name="publish_sheet_share_text">በVibeBuild የገነባሁትን መተግበሪያ ይመልከቱ! %s</string>
     <string name="version_history">የስሪት ታሪክ</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">ይህን ስሪት ተጠቀም</string>
     <string name="version_restoring">ስሪቱን በመመለስ ላይ…</string>
     <string name="version_empty">እስካሁን የስሪት ታሪክ የለም። ስሪቶችን መከታተል ለመጀመር ጥቂት ለውጦችን ያድርጉ!</string>
-    <string name="monetize_section_title">ገቢ መፍጠር</string>
-    <string name="monetize_revenue_label">የዚህ ወር ገቢ</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">የማስታወቂያ ገቢ ፍጠርን አንቃ →</string>
-    <string name="monetize_description">ሰዎች መተግበሪያዎን ሲጠቀሙ ገንዘብ ያግኙ። ማስታወቂያዎችን እናስቀምጣለን እና በየወሩ እንከፍልዎታለን።</string>
     <string name="language_picker_title">ቋንቋ ይምረጡ</string>
     <string name="language_english">እንግሊዝኛ</string>
     <string name="language_spanish">ስፓኒሽ</string>
@@ -362,8 +355,6 @@
     <string name="cd_dismiss">ዝጋ</string>
     <string name="project_detail_export_android">የAndroid መተግበሪያ ላክ</string>
     <string name="project_detail_preview_iphone">በiPhone ላይ ቅድመ እይታ (Expo Go)</string>
-    <string name="project_detail_ads_review">በተሰማራው መተግበሪያዎ ላይ ከሚታዩ ማስታወቂያዎች ገቢ ያግኙ። የማስታወቂያ ገቢ መፍጠር በአሁኑ ጊዜ በግምገማ ላይ ሲሆን በቅርቡ ይገኛል።</string>
-    <string name="project_detail_coming_soon">በቅርቡ ይመጣል</string>
     <string name="project_detail_building_apk">APK በመገንባት ላይ...</string>
     <string name="apps_pro_never_wait">የPro ተጠቃሚዎች አይጠብቁም</string>
     <string name="apps_pro_never_wait_body">ነጻ ገንቢዎች የጋራ ናቸው። Pro ቅድሚያ ያለው ወረፋ፣ ፈጣን ግንባታዎች እና ያለ ውድቀት ይሰጥዎታል።</string>

@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">Uqinisekile ukuthi ufuna ukususa \"%s\"? Lokhu akunakuhlehliswa.</string>
     <string name="project_card_views">Ukubukwa kuka-%d</string>
     <string name="publish_sheet_title">Uhlelo lwakho luyaphila!</string>
-    <string name="publish_sheet_subtitle">Lwabelane nomhlaba futhi uqale ukuthola imali ezikhangisweni ezisohlelweni lwakho.</string>
     <string name="publish_sheet_open_browser">Vula Kusiphequluli</string>
     <string name="publish_sheet_share">Yabelana Ngohlelo</string>
-    <string name="publish_sheet_monetize">Nika Amandla Imali Yezikhangiso →</string>
     <string name="publish_sheet_done">Kuqediwe</string>
     <string name="publish_sheet_share_text">Buka uhlelo engilwakhe nge-VibeBuild! %s</string>
     <string name="version_history">Umlando Wezinguqulo</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">Sebenzisa le nguqulo</string>
     <string name="version_restoring">Iyabuyisela inguqulo…</string>
     <string name="version_empty">Awukho umlando wezinguqulo okwamanje. Yenza eminye iminyakazo ukuze uqale ukulandelela izinguqulo!</string>
-    <string name="monetize_section_title">Ukuthola Imali</string>
-    <string name="monetize_revenue_label">Imali engenile kule nyanga</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Nika Amandla Imali Yezikhangiso →</string>
-    <string name="monetize_description">Thola imali uma abantu besebenzisa uhlelo lwakho. Sibeka izikhangiso futhi sikukhokhele ngenyanga.</string>
     <string name="language_picker_title">Khetha Ulimi</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -362,8 +355,6 @@
     <string name="cd_dismiss">Chitha</string>
     <string name="project_detail_export_android">Thekelisa i-App ye-Android</string>
     <string name="project_detail_preview_iphone">Buka kuqala ku-iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Thola imali ngezikhangiso ezibonisiwe ku-app yakho ekhishiwe. Ukuthola imali ngezikhangiso kuyahlolwa okwamanje futhi kuzotholakala maduze.</string>
-    <string name="project_detail_coming_soon">Kuyeza Maduze</string>
     <string name="project_detail_building_apk">Kwakhiwa i-APK...</string>
     <string name="apps_pro_never_wait">Abasebenzisi be-Pro abalindi</string>
     <string name="apps_pro_never_wait_body">Abakhi basimahla bayabelana. I-Pro ikunikeza umugqa okhethekile, ukwakha okusheshayo, nokungahluleki.</string>

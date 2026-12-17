@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">Վստա՞հ եք, որ ցանկանում եք ջնջել «%s»-ը։ Այս գործողությունը հնարավոր չէ չեղարկել։</string>
     <string name="project_card_views">%d դիտում</string>
     <string name="publish_sheet_title">Ձեր հավելվածն ակտիվ է։</string>
-    <string name="publish_sheet_subtitle">Կիսվեք աշխարհի հետ և սկսեք եկամուտ ստանալ ձեր հավելվածում գովազդի տեղադրումից։</string>
     <string name="publish_sheet_open_browser">Բացել բրաուզերում</string>
     <string name="publish_sheet_share">Կիսվել հավելվածով</string>
-    <string name="publish_sheet_monetize">Միացնել գովազդային դրամայնացումը →</string>
     <string name="publish_sheet_done">Պատրաստ է</string>
     <string name="publish_sheet_share_text">Տեսեք VibeBuild-ով իմ ստեղծած հավելվածը։ %s</string>
     <string name="version_history">Տարբերակների պատմություն</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">Օգտագործել այս տարբերակը</string>
     <string name="version_restoring">Տարբերակը վերականգնվում է…</string>
     <string name="version_empty">Տարբերակների պատմություն դեռ չկա։ Կատարեք մի քանի փոփոխություն՝ տարբերակների հետևումը սկսելու համար։</string>
-    <string name="monetize_section_title">Դրամայնացում</string>
-    <string name="monetize_revenue_label">Այս ամսվա եկամուտը</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Միացնել գովազդային դրամայնացումը →</string>
-    <string name="monetize_description">Վաստակեք գումար, երբ մարդիկ օգտվում են ձեր հավելվածից։ Մենք տեղադրում ենք գովազդ և վճարում ձեզ ամսական։</string>
     <string name="language_picker_title">Ընտրեք լեզուն</string>
     <string name="language_english">Անգլերեն</string>
     <string name="language_spanish">Իսպաներեն</string>
@@ -362,8 +355,6 @@
     <string name="cd_dismiss">Փակել</string>
     <string name="project_detail_export_android">Արտահանել Android հավելվածը</string>
     <string name="project_detail_preview_iphone">Նախադիտել iPhone-ում (Expo Go)</string>
-    <string name="project_detail_ads_review">Վաստակեք եկամուտ ձեր տեղադրված հավելվածում ցուցադրվող գովազդից: Գովազդային եկամտաբերումն այժմ քննարկման փուլում է և շուտով հասանելի կլինի:</string>
-    <string name="project_detail_coming_soon">Շուտով</string>
     <string name="project_detail_building_apk">APK-ն կառուցվում է...</string>
     <string name="apps_pro_never_wait">Pro օգտատերերը երբեք չեն սպասում</string>
     <string name="apps_pro_never_wait_body">Անվճար կառուցիչները ընդհանուր են: Pro-ն ապահովում է առաջնահերթ հերթ, ավելի արագ կառուցումներ և առանց ձախողումների:</string>

@@ -210,19 +210,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">Twoja aplikacja jest na żywo!</string>
-    <string name="publish_sheet_subtitle">Podziel się ze światem i zacznij zarabiać na reklamach w swojej aplikacji.</string>
     <string name="publish_sheet_open_browser">Otwórz w Przeglądarce</string>
     <string name="publish_sheet_share">Udostępnij App</string>
-    <string name="publish_sheet_monetize">Włącz Monetyzację Reklam →</string>
     <string name="publish_sheet_done">Gotowe</string>
     <string name="publish_sheet_share_text">Sprawdź aplikację, którą stworzyłem z VibeBuild! %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">Monetyzacja</string>
-    <string name="monetize_revenue_label">Przychód w tym miesiącu</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Włącz Monetyzację Reklam →</string>
-    <string name="monetize_description">Zarabiaj pieniądze, gdy ludzie używają twojej aplikacji. Umieszczamy reklamy i płacimy ci co miesiąc.</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id" translatable="false">YOUR_FACEBOOK_APP_ID</string>
@@ -411,8 +403,6 @@
     <string name="cd_dismiss">Zamknij</string>
     <string name="project_detail_export_android">Eksportuj aplikację Android</string>
     <string name="project_detail_preview_iphone">Podgląd na iPhonie (Expo Go)</string>
-    <string name="project_detail_ads_review">Zarabiaj na reklamach wyświetlanych w opublikowanej aplikacji. Monetyzacja reklam jest obecnie w trakcie weryfikacji i wkrótce będzie dostępna.</string>
-    <string name="project_detail_coming_soon">Wkrótce</string>
     <string name="project_detail_building_apk">Budowanie APK...</string>
     <string name="apps_pro_never_wait">Użytkownicy Pro nigdy nie czekają</string>
     <string name="apps_pro_never_wait_body">Darmowe moce do budowania są współdzielone. Pro zapewnia kolejkę priorytetową, szybsze kompilacje i brak błędów.</string>

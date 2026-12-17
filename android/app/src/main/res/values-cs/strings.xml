@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">Opravdu chcete smazat „%s“? Tuto akci nelze vrátit zpět.</string>
     <string name="project_card_views">%d zobrazení</string>
     <string name="publish_sheet_title">Vaše aplikace je online!</string>
-    <string name="publish_sheet_subtitle">Sdílejte ji se světem a začněte vydělávat na reklamních plochách ve své aplikaci.</string>
     <string name="publish_sheet_open_browser">Otevřít v prohlížeči</string>
     <string name="publish_sheet_share">Sdílet aplikaci</string>
-    <string name="publish_sheet_monetize">Zapnout monetizaci reklamami →</string>
     <string name="publish_sheet_done">Hotovo</string>
     <string name="publish_sheet_share_text">Podívejte se na aplikaci, kterou jsem vytvořil(a) ve VibeBuild! %s</string>
     <string name="version_history">Historie verzí</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">Použít tuto verzi</string>
     <string name="version_restoring">Obnovování verze…</string>
     <string name="version_empty">Zatím žádná historie verzí. Proveďte nějaké změny a začnou se verze sledovat!</string>
-    <string name="monetize_section_title">Monetizace</string>
-    <string name="monetize_revenue_label">Příjem za tento měsíc</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Zapnout monetizaci reklamami →</string>
-    <string name="monetize_description">Vydělávejte, když lidé používají vaši aplikaci. Reklamy umístíme my a vyplácíme vám je měsíčně.</string>
     <string name="language_picker_title">Vybrat jazyk</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -364,8 +357,6 @@
     <string name="cd_dismiss">Zavřít</string>
     <string name="project_detail_export_android">Exportovat aplikaci pro Android</string>
     <string name="project_detail_preview_iphone">Náhled na iPhonu (Expo Go)</string>
-    <string name="project_detail_ads_review">Vydělávejte na reklamách zobrazených ve vaší nasazené aplikaci. Monetizace reklamami je momentálně v revizi a brzy bude k dispozici.</string>
-    <string name="project_detail_coming_soon">Již brzy</string>
     <string name="project_detail_building_apk">Vytváří se APK...</string>
     <string name="apps_pro_never_wait">Uživatelé Pro nikdy nečekají</string>
     <string name="apps_pro_never_wait_body">Bezplatní tvůrci jsou sdílení. S Pro získáte prioritní frontu, rychlejší buildy a žádná selhání.</string>

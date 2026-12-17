@@ -210,19 +210,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">Votre application est en ligne !</string>
-    <string name="publish_sheet_subtitle">Partagez-le avec le monde et commencez à gagner grâce aux publicités dans votre app.</string>
     <string name="publish_sheet_open_browser">Ouvrir dans le Navigateur</string>
     <string name="publish_sheet_share">Partager l\'App</string>
-    <string name="publish_sheet_monetize">Activer la Monétisation par Pub →</string>
     <string name="publish_sheet_done">Terminé</string>
     <string name="publish_sheet_share_text">Regardez l\'app que j\'ai créée avec VibeBuild ! %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">Monétisation</string>
-    <string name="monetize_revenue_label">Revenus ce mois</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Activer la Monétisation par Pub →</string>
-    <string name="monetize_description">Gagnez de l\'argent quand les gens utilisent votre app. Nous plaçons des pubs et vous payons chaque mois.</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id" translatable="false">YOUR_FACEBOOK_APP_ID</string>
@@ -413,8 +405,6 @@
     <string name="cd_dismiss">Fermer</string>
     <string name="project_detail_export_android">Exporter l\'app Android</string>
     <string name="project_detail_preview_iphone">Aperçu sur iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Gagnez de l\'argent grâce aux pubs affichées dans votre app déployée. La monétisation par pub est en cours d\'examen et sera bientôt disponible.</string>
-    <string name="project_detail_coming_soon">Bientôt disponible</string>
     <string name="project_detail_building_apk">Création de l\'APK…</string>
     <string name="apps_pro_never_wait">Les utilisateurs Pro n\'attendent jamais</string>
     <string name="apps_pro_never_wait_body">Les créateurs gratuits sont partagés. Avec Pro, vous profitez d\'une file prioritaire, de créations plus rapides et d\'aucun échec.</string>

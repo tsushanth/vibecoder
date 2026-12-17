@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">Haluatko varmasti poistaa projektin \"%s\"? Tätä ei voi perua.</string>
     <string name="project_card_views">%d katselua</string>
     <string name="publish_sheet_title">Sovelluksesi on livenä!</string>
-    <string name="publish_sheet_subtitle">Jaa se maailmalle ja ala ansaita sovelluksesi mainospaikoilla.</string>
     <string name="publish_sheet_open_browser">Avaa selaimessa</string>
     <string name="publish_sheet_share">Jaa sovellus</string>
-    <string name="publish_sheet_monetize">Ota mainostulot käyttöön →</string>
     <string name="publish_sheet_done">Valmis</string>
     <string name="publish_sheet_share_text">Katso, minkä sovelluksen tein VibeBuildilla! %s</string>
     <string name="version_history">Versiohistoria</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">Käytä tätä versiota</string>
     <string name="version_restoring">Palautetaan versiota…</string>
     <string name="version_empty">Ei vielä versiohistoriaa. Tee muutoksia, niin versioiden seuranta alkaa!</string>
-    <string name="monetize_section_title">Tulonhankinta</string>
-    <string name="monetize_revenue_label">Tulot tässä kuussa</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Ota mainostulot käyttöön →</string>
-    <string name="monetize_description">Ansaitse rahaa, kun ihmiset käyttävät sovellustasi. Sijoitamme mainokset ja maksamme sinulle kuukausittain.</string>
     <string name="language_picker_title">Valitse kieli</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -364,8 +357,6 @@
     <string name="cd_dismiss">Sulje</string>
     <string name="project_detail_export_android">Vie Android-sovellus</string>
     <string name="project_detail_preview_iphone">Esikatsele iPhonella (Expo Go)</string>
-    <string name="project_detail_ads_review">Ansaitse tuloja käyttöön ottamassasi sovelluksessa näytettävillä mainoksilla. Mainostulot ovat tällä hetkellä tarkistettavana ja tulevat pian saataville.</string>
-    <string name="project_detail_coming_soon">Tulossa pian</string>
     <string name="project_detail_building_apk">Rakennetaan APK:ta...</string>
     <string name="apps_pro_never_wait">Pro-käyttäjät eivät koskaan odota</string>
     <string name="apps_pro_never_wait_body">Ilmaiset rakentajat ovat yhteiskäytössä. Pro antaa sinulle ensisijaisen jonon, nopeammat rakennukset eikä yhtään epäonnistumista.</string>
