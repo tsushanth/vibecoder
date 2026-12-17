@@ -1,5 +1,12 @@
 # Deployed releases (Play)
 
+## Autopilot rule against invented facts, Connect backend (off), Autopilot opt-in for every creator: API v138 and v139, 2026-12-17 ~00:20 UTC (PRs #426, #428)
+- `vibecoder-api` v138, image registry.fly.io/vibecoder-api:deployment-01MA0NVWME9C8YZBW78KFP3H9A, `flyctl deploy --remote-only` from a clean clone of origin/main 30136b22 (`backend` tests 1591 pass, 0 fail). Parity: source-file hash on the machine = clone (3dab740cd41c294f). v137 (another session, 2 minutes earlier) already carried #426 but not #428.
+- #426 Stripe Connect backend: live but off (`STRIPE_CONNECT_ENABLED` not set); its table `platform.stripe_connections` exists in production.
+- #428: Autopilot drops proposals that invent facts (visitor counters, testimonials, user counts, countdowns). A fresh forced proposal after it, on the owner's app "Game Booster Overlay (Fork)" (goal: returning visitors), was honest: "Add a daily streak counter on the home page ... with a visual progress bar" (5,123 tokens in, 123 out, $0.0057). It is LEFT OPEN for the owner to approve or skip on the card; it expires after 7 days. The owner's account is allowlisted, so the hourly job sends the owner a push notice for it.
+- v139 (same image): `AUTOPILOT_ENABLED` allowlist -> `true` (owner-approved roll-out). Every creator now sees the card on published apps and can switch it on per app; nothing changes in an app without the creator's approval. Log: `[autopilot] hourly sweep started at minute 7 (mode all)`. Notices for non-allowlisted creators wait for `AUTOPILOT_WORDING_OK` (owner approval of the email lines). Rollback: `flyctl secrets set AUTOPILOT_ENABLED=allowlist -a vibecoder-api`.
+- `agentctl deployed` was NOT run (deploy-notes lists only Android-only PRs).
+
 ## Connect with Stripe, switched OFF: vibe-proxy v21, API v137, web v54, 2026-12-17 ~00:16-00:20 UTC (PRs #426, #418)
 - All three `flyctl deploy --remote-only` (proxy with `--ha=false`) from a clean clone of origin/main 759421f. Trees: `platform` 2487aab90d5fb73b73e1803ee16035a8e50bed6e, `backend` 6470f11a841f5c00c251590f48ea107c670996fc, `web` = main's at 759421f. Images: vibe-proxy:deployment-01MA0NP4KTVGDA4XVE51GJX1FA (v21), vibecoder-api:deployment-01MA0NR9MWW4W2HE63HVXXRQPR (v137), vibebuild-web:deployment-01MA0NSXYD58WFBBAJPC2Y4HKB (v54).
 - Parity: sha256 of every shipped `platform` .js/.sql file (89, all but the two `sdk/` files the image does not copy) and every `backend` .js/.mjs file outside test/ and scripts/ (152) equals main's on the machine.
