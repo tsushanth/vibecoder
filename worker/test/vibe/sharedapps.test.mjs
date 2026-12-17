@@ -169,7 +169,7 @@ test('a sample number gets a reminder only the maker sees (the preview address),
     assert.equal(addSampleNotice({ 'index.html': out }, slots)['index.html'], out, 'added once');
     const numbered = detectSlots(answered(SHOP, 'You asked: x\nThe person answered in their own words: +34 612 345 678'));
     assert.equal(addSampleNotice({ 'index.html': 'x' }, numbered)['index.html'], 'x', 'no reminder when the maker gave a number');
-    assert.match(withSlotNotes({ changed: 'A shop.' }, slots).changed, /sample WhatsApp number \(\+1 202 555 0123\)/);
+    assert.match(withSlotNotes({ changed: 'A shop.' }, slots).changed, /^Orders go to a sample WhatsApp number \(\+1 202 555 0123\) until you tell me yours\. A shop\.$/, 'first, so the 400-character cut never removes it');
 });
 
 // ---- 3. must-know questions through the real worker, with no model call ------------------------------------------------------------
