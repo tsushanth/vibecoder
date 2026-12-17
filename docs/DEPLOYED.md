@@ -1,5 +1,15 @@
 # Deployed releases (Play)
 
+## Next Android build carries #455 and #459 (merged 2026-12-17; not in 2.7.18 (94))
+- #455 (1dc3d407): no ad-earning claims (live sheet says "Visible to anyone with the link"; the project-detail Monetization card is gone). Details in the entry below.
+- #459 (67541808), owner 2026-12-16 "remove the mic permission and the iphone button, rename to unlisted":
+  - `android.permission.RECORD_AUDIO` removed from the manifest; the merged release manifest has no RECORD_AUDIO and no microphone `uses-feature` (checked on the Mac mini). Nothing used it: Create dictation goes through the phone's speech service, and the preview WebView has no `onPermissionRequest`, so generated apps' `getUserMedia` was already denied and preview behaviour does not change. Exported APKs untouched. Open draft #210 (preview camera/mic/location) would have to declare it again (comment left there).
+  - "Preview on iPhone (Expo Go)" button and its string removed (75 locales).
+  - My apps card: not listed on Explore but with an address (published or preview, both open to anyone with the link) now says "Unlisted" (link icon); "Private" only for an app with no address. `unlisted_label` in 75 locales, machine translated (common platform term where one exists), not reviewed by native speakers. Web already says "Not listed on Explore"; no web change.
+  - Tests: `:app:testDebugUnitTest` 567 tests, 0 failures (5 new, `CardVisibilityTest`).
+- Owner step when that build goes out: Play Data safety and the permission list lose the microphone; if the Data safety form declares Audio for VibeBuild, update it with the release. The removed permission makes the next build's diff sensitive for release-approvals (manifest permissions), so its queue entry needs the owner's approval or a waiver.
+- Dictation with real speech into the Create box is still NOT verified (needs a person to speak).
+
 ## Privacy page: voice input goes through the phone's speech service: web v57, 2026-12-17 ~04:50 UTC (PR #457)
 - `vibebuild-web` v56 -> v57, image registry.fly.io/vibebuild-web:deployment-01MA15909XNDJM95RP67BD850H, `flyctl deploy --remote-only` from `web/` of a clean clone of origin/main 10fbe116 (`web` tree 45dbe9fc5215be50858ed1bd69e1e2cf66c5e589 = origin/main's). Rode along: only #457 (no other `web/` change since v56 at cb78346e). No secret or `fly.toml` change.
 - What changed: "Voice Input (Android app)" on /privacy no longer says the app "asks for the microphone permission". It says dictation hands over to the phone's speech recognition service (Google's on most phones), which uses the microphone, asks for its permission if needed and works under its own terms; the app does not record audio itself; we receive only the submitted text. Matches what the phone showed (VibeBuild's own RECORD_AUDIO not granted while dictation opens). kreativekoala.llc/privacy (kreative-koala-legal) already said this in its VibeBuild section; unchanged.
