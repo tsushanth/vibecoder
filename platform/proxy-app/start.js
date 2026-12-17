@@ -11,6 +11,7 @@ import { createUsageAdmin } from '../vibe-proxy/usage-admin.js';
 import { createAuthStore } from '../auth/pgStore.js';
 import { createAuthService } from '../auth/service.js';
 import { createResendMailer } from '../auth/mailer.js';
+import { createGoogleAuth } from '../auth/google.js';
 import { createStorageStore } from '../storage/pgStore.js';
 import { createStorageService } from '../storage/service.js';
 import { createNotifyStore } from '../notify/pgStore.js';
@@ -138,7 +139,11 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
         },
     };
     const purgeApp = createAppPurger({ stores, executor: dataExecutor, storageService, storageStore: createStorageStore({ pool }) });
+    // Google sign-in hands its result to the magic-link consume path, so it is on only when sign-in itself is (a mail sender is set).
+    const googleOn = config.googleAuthEnabled && !!authService && !!config.secrets.google;
+    const googleAuth = createGoogleAuth({ enabled: googleOn, clientId: config.secrets.google?.clientId, clientSecret: config.secrets.google?.clientSecret, masterKey: config.secrets.masterKey, appStore: stores.appStore, authStore: googleOn ? createAuthStore({ pool }) : null, limiterStore: stores.limiterStore, baseDomain: config.baseDomain, fetchImpl });
     const handler = createHandler({
+        googleAuth,
         inboxEnabled: config.inboxEnabled, guestEnabled: config.guestEnabled, purgeApp, dataAdmin: createDataAdmin({ appStore: stores.appStore, executor: dataExecutor, people }),
         jobsAdmin: createJobsAdmin({ store: jobsStore, appStore: stores.appStore }),
         dataExecutor, usage, limitsFor,
