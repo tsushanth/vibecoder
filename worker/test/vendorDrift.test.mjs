@@ -12,7 +12,7 @@ const ROOT = path.join(here, '..', '..');
 test('worker/lib/pay/catalog.js is byte-identical to platform/pay/catalog.js', () => {
     assert.ok(fs.readFileSync(path.join(ROOT, 'worker', 'lib', 'pay', 'catalog.js')).equals(fs.readFileSync(path.join(ROOT, 'platform', 'pay', 'catalog.js'))), 'vendored catalog drifted; re-copy it');
 });
-for (const [dir, file] of [['vibe-proxy', 'scanner.js'], ['vibe-proxy', 'ssrf.js'], ['data', 'schema.js']]) {
+for (const [dir, file] of [['vibe-proxy', 'scanner.js'], ['vibe-proxy', 'ssrf.js'], ['vibe-proxy', 'hostpolicy.js'], ['data', 'schema.js']]) {
     test(`worker/lib/vendor/${file} is byte-identical to platform/${dir}/${file}`, () => {
         const vendored = fs.readFileSync(path.join(ROOT, 'worker', 'lib', 'vendor', file));
         const source = fs.readFileSync(path.join(ROOT, 'platform', dir, file));
