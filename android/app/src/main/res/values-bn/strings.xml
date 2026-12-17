@@ -277,8 +277,9 @@
     <string name="build_phase_generate">তৈরি</string>
     <string name="build_phase_validate">যাচাই</string>
     <string name="build_phase_fix">সংশোধন</string>
-    <string name="build_phase_polish">পরিমার্জন</string>
     <string name="build_phase_verify">নিশ্চিতকরণ</string>
+    <string name="build_stage_queued">অপেক্ষমাণ</string>
+    <string name="build_stage_done">সম্পন্ন</string>
     <string name="build_chat_plan_title">এই আমার পরিকল্পনা</string>
     <string name="build_chat_build_this">এটি তৈরি করুন</string>
     <string name="build_chat_edit_prompt">প্রম্পট সম্পাদনা</string>

@@ -324,8 +324,9 @@
     <string name="build_phase_generate">Создание</string>
     <string name="build_phase_validate">Проверка</string>
     <string name="build_phase_fix">Исправление</string>
-    <string name="build_phase_polish">Доработка</string>
     <string name="build_phase_verify">Контроль</string>
+    <string name="build_stage_queued">Ожидание</string>
+    <string name="build_stage_done">Готово</string>
     <string name="build_chat_plan_title">Вот мой план</string>
     <string name="build_chat_build_this">Создать это</string>
     <string name="build_chat_edit_prompt">Изменить запрос</string>

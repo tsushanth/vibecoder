@@ -277,8 +277,9 @@
     <string name="build_phase_generate">Ստեղծում</string>
     <string name="build_phase_validate">Ստուգում</string>
     <string name="build_phase_fix">Ուղղում</string>
-    <string name="build_phase_polish">Հղկում</string>
     <string name="build_phase_verify">Հաստատում</string>
+    <string name="build_stage_queued">Սպասում</string>
+    <string name="build_stage_done">Պատրաստ է</string>
     <string name="build_chat_plan_title">Ահա իմ պլանը</string>
     <string name="build_chat_build_this">Ստեղծել սա</string>
     <string name="build_chat_edit_prompt">Խմբագրել հարցումը</string>

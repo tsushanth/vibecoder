@@ -277,8 +277,9 @@
     <string name="build_phase_generate">Жасау</string>
     <string name="build_phase_validate">Тексеру</string>
     <string name="build_phase_fix">Түзету</string>
-    <string name="build_phase_polish">Жетілдіру</string>
     <string name="build_phase_verify">Растау</string>
+    <string name="build_stage_queued">Күтуде</string>
+    <string name="build_stage_done">Дайын</string>
     <string name="build_chat_plan_title">Міне, менің жоспарым</string>
     <string name="build_chat_build_this">Осыны жасау</string>
     <string name="build_chat_edit_prompt">Сұранысты өзгерту</string>

@@ -277,8 +277,9 @@
     <string name="build_phase_generate">Generare</string>
     <string name="build_phase_validate">Validare</string>
     <string name="build_phase_fix">Corectare</string>
-    <string name="build_phase_polish">Finisare</string>
     <string name="build_phase_verify">Verificare</string>
+    <string name="build_stage_queued">În așteptare</string>
+    <string name="build_stage_done">Gata</string>
     <string name="build_chat_plan_title">Iată planul meu</string>
     <string name="build_chat_build_this">Construiește asta</string>
     <string name="build_chat_edit_prompt">Editează promptul</string>

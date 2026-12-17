@@ -90,12 +90,14 @@
       "complete": "構建完成",
       "failed": "構建已停止",
       "working": "處理中",
-      "phase": {
-        "generate": "生成",
-        "validate": "校驗",
-        "fix": "修復",
-        "polish": "潤色",
-        "verify": "驗證"
+      "stage": {
+        "queued": "等待開始",
+        "generating": "正在編寫你的應用程式",
+        "checking": "正在檢查能否運作",
+        "repairing": "正在修正檢查發現的問題",
+        "done": "完成",
+        "recheck": "正在檢查修正",
+        "changing": "正在套用你的修改"
       },
       "cancel": "取消構建",
       "endedEarly": "構建在完成前停止了。請編輯描述後重試。",

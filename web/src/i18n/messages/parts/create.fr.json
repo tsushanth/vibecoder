@@ -90,12 +90,14 @@
       "complete": "Création terminée",
       "failed": "Création arrêtée",
       "working": "Travail en cours",
-      "phase": {
-        "generate": "Générer",
-        "validate": "Valider",
-        "fix": "Corriger",
-        "polish": "Peaufiner",
-        "verify": "Vérifier"
+      "stage": {
+        "queued": "En attente de démarrage",
+        "generating": "Écriture de votre app",
+        "checking": "Vérification du fonctionnement",
+        "repairing": "Correction des problèmes trouvés",
+        "done": "Terminé",
+        "recheck": "Vérification de la correction",
+        "changing": "Application de votre modification"
       },
       "cancel": "Annuler la création",
       "endedEarly": "La création s'est arrêtée avant la fin. Modifiez la description et réessayez.",

@@ -324,8 +324,9 @@
     <string name="build_phase_generate">Gerar</string>
     <string name="build_phase_validate">Validar</string>
     <string name="build_phase_fix">Corrigir</string>
-    <string name="build_phase_polish">Refinar</string>
     <string name="build_phase_verify">Verificar</string>
+    <string name="build_stage_queued">Aguardando</string>
+    <string name="build_stage_done">Pronto</string>
     <string name="build_chat_plan_title">Este é o meu plano</string>
     <string name="build_chat_build_this">Criar isto</string>
     <string name="build_chat_edit_prompt">Editar descrição</string>

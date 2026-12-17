@@ -277,8 +277,9 @@
     <string name="build_phase_generate">Generovanie</string>
     <string name="build_phase_validate">Overenie</string>
     <string name="build_phase_fix">Oprava</string>
-    <string name="build_phase_polish">Doladenie</string>
     <string name="build_phase_verify">Kontrola</string>
+    <string name="build_stage_queued">Čaká sa</string>
+    <string name="build_stage_done">Hotovo</string>
     <string name="build_chat_plan_title">Tu je môj plán</string>
     <string name="build_chat_build_this">Vytvoriť</string>
     <string name="build_chat_edit_prompt">Upraviť zadanie</string>

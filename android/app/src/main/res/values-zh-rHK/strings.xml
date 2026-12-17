@@ -324,8 +324,9 @@
     <string name="build_phase_generate">生成</string>
     <string name="build_phase_validate">驗證</string>
     <string name="build_phase_fix">修復</string>
-    <string name="build_phase_polish">優化</string>
     <string name="build_phase_verify">核查</string>
+    <string name="build_stage_queued">等待中</string>
+    <string name="build_stage_done">完成</string>
     <string name="build_chat_plan_title">這是我的方案</string>
     <string name="build_chat_build_this">開始構建</string>
     <string name="build_chat_edit_prompt">編輯描述</string>

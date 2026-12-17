@@ -277,8 +277,9 @@
     <string name="build_phase_generate">Zalisha</string>
     <string name="build_phase_validate">Thibitisha</string>
     <string name="build_phase_fix">Rekebisha</string>
-    <string name="build_phase_polish">Boresha</string>
     <string name="build_phase_verify">Kagua</string>
+    <string name="build_stage_queued">Inasubiri</string>
+    <string name="build_stage_done">Imekamilika</string>
     <string name="build_chat_plan_title">Huu ndio mpango wangu</string>
     <string name="build_chat_build_this">Jenga hiki</string>
     <string name="build_chat_edit_prompt">Hariri maelekezo</string>

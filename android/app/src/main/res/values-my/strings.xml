@@ -277,8 +277,9 @@
     <string name="build_phase_generate">ဖန်တီးခြင်း</string>
     <string name="build_phase_validate">အတည်ပြုခြင်း</string>
     <string name="build_phase_fix">ပြုပြင်ခြင်း</string>
-    <string name="build_phase_polish">အသေးစိတ်ပြင်ခြင်း</string>
     <string name="build_phase_verify">စစ်ဆေးခြင်း</string>
+    <string name="build_stage_queued">စောင့်ဆိုင်းနေသည်</string>
+    <string name="build_stage_done">ပြီးပါပြီ</string>
     <string name="build_chat_plan_title">ကျွန်ုပ်၏ အစီအစဉ် ဖြစ်ပါသည်</string>
     <string name="build_chat_build_this">ဤအတိုင်း တည်ဆောက်ရန်</string>
     <string name="build_chat_edit_prompt">ညွှန်ကြားချက် ပြင်ရန်</string>

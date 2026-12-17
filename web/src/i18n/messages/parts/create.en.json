@@ -90,12 +90,14 @@
       "complete": "Build complete",
       "failed": "Build stopped",
       "working": "Working on it",
-      "phase": {
-        "generate": "Generate",
-        "validate": "Validate",
-        "fix": "Fix",
-        "polish": "Polish",
-        "verify": "Verify"
+      "stage": {
+        "queued": "Waiting to start",
+        "generating": "Writing your app",
+        "checking": "Checking it works",
+        "repairing": "Fixing what the check found",
+        "done": "Done",
+        "recheck": "Checking the fix",
+        "changing": "Making your change"
       },
       "cancel": "Cancel build",
       "endedEarly": "The build stopped before it finished. Edit the prompt and try again.",

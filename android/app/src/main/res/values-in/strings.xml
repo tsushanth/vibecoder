@@ -326,8 +326,9 @@
     <string name="build_phase_generate">Buat</string>
     <string name="build_phase_validate">Validasi</string>
     <string name="build_phase_fix">Perbaiki</string>
-    <string name="build_phase_polish">Sempurnakan</string>
     <string name="build_phase_verify">Verifikasi</string>
+    <string name="build_stage_queued">Menunggu</string>
+    <string name="build_stage_done">Selesai</string>
     <string name="build_chat_plan_title">Ini rencana saya</string>
     <string name="build_chat_build_this">Buat ini</string>
     <string name="build_chat_edit_prompt">Edit deskripsi</string>

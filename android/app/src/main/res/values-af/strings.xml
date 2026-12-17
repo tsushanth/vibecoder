@@ -277,8 +277,9 @@
     <string name="build_phase_generate">Genereer</string>
     <string name="build_phase_validate">Valideer</string>
     <string name="build_phase_fix">Herstel</string>
-    <string name="build_phase_polish">Verfyn</string>
     <string name="build_phase_verify">Verifieer</string>
+    <string name="build_stage_queued">Wag</string>
+    <string name="build_stage_done">Klaar</string>
     <string name="build_chat_plan_title">Hier is my plan</string>
     <string name="build_chat_build_this">Bou dit</string>
     <string name="build_chat_edit_prompt">Wysig opdrag</string>

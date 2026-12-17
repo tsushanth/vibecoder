@@ -277,8 +277,9 @@
     <string name="build_phase_generate">Yaratma</string>
     <string name="build_phase_validate">Yoxlama</string>
     <string name="build_phase_fix">Düzəliş</string>
-    <string name="build_phase_polish">Cilalama</string>
     <string name="build_phase_verify">Təsdiq</string>
+    <string name="build_stage_queued">Gözləyir</string>
+    <string name="build_stage_done">Hazırdır</string>
     <string name="build_chat_plan_title">Planım budur</string>
     <string name="build_chat_build_this">Bunu yarat</string>
     <string name="build_chat_edit_prompt">Sorğunu redaktə et</string>

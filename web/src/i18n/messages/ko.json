@@ -104,13 +104,6 @@
     "attachImage": "참고 이미지 첨부"
   },
   "generation": {
-    "phases": {
-      "generating": "생성 중",
-      "validating": "검증 중",
-      "fixing": "수정 중",
-      "polishing": "다듬는 중",
-      "verifying": "확인 중"
-    },
     "starting": "시작 중",
     "initializing": "초기화 중",
     "working": "처리 중",

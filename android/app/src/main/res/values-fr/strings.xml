@@ -326,8 +326,9 @@
     <string name="build_phase_generate">Génération</string>
     <string name="build_phase_validate">Validation</string>
     <string name="build_phase_fix">Correction</string>
-    <string name="build_phase_polish">Finition</string>
     <string name="build_phase_verify">Vérification</string>
+    <string name="build_stage_queued">En attente</string>
+    <string name="build_stage_done">Terminé</string>
     <string name="build_chat_plan_title">Voici mon plan</string>
     <string name="build_chat_build_this">Créer ceci</string>
     <string name="build_chat_edit_prompt">Modifier la description</string>

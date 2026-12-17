@@ -326,8 +326,9 @@
     <string name="build_phase_generate">बनाना</string>
     <string name="build_phase_validate">जांच</string>
     <string name="build_phase_fix">सुधार</string>
-    <string name="build_phase_polish">निखारना</string>
     <string name="build_phase_verify">सत्यापन</string>
+    <string name="build_stage_queued">प्रतीक्षा में</string>
+    <string name="build_stage_done">हो गया</string>
     <string name="build_chat_plan_title">यह मेरी योजना है</string>
     <string name="build_chat_build_this">इसे बनाएं</string>
     <string name="build_chat_edit_prompt">प्रॉम्प्ट बदलें</string>

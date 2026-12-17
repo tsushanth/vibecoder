@@ -277,8 +277,9 @@
     <string name="build_phase_generate">Búa til</string>
     <string name="build_phase_validate">Sannreyna</string>
     <string name="build_phase_fix">Laga</string>
-    <string name="build_phase_polish">Fága</string>
     <string name="build_phase_verify">Staðfesta</string>
+    <string name="build_stage_queued">Bíður</string>
+    <string name="build_stage_done">Lokið</string>
     <string name="build_chat_plan_title">Hér er áætlunin mín</string>
     <string name="build_chat_build_this">Smíða þetta</string>
     <string name="build_chat_edit_prompt">Breyta fyrirmælum</string>

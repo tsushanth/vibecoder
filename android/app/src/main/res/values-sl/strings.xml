@@ -277,8 +277,9 @@
     <string name="build_phase_generate">Ustvarjanje</string>
     <string name="build_phase_validate">Preverjanje veljavnosti</string>
     <string name="build_phase_fix">Popravljanje</string>
-    <string name="build_phase_polish">Izpopolnjevanje</string>
     <string name="build_phase_verify">Preverjanje</string>
+    <string name="build_stage_queued">Čakanje</string>
+    <string name="build_stage_done">Končano</string>
     <string name="build_chat_plan_title">Moj načrt</string>
     <string name="build_chat_build_this">Ustvari to</string>
     <string name="build_chat_edit_prompt">Uredi navodilo</string>

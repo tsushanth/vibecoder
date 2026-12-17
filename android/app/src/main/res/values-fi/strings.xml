@@ -277,8 +277,9 @@
     <string name="build_phase_generate">Luonti</string>
     <string name="build_phase_validate">Tarkistus</string>
     <string name="build_phase_fix">Korjaus</string>
-    <string name="build_phase_polish">Viimeistely</string>
     <string name="build_phase_verify">Varmistus</string>
+    <string name="build_stage_queued">Odottaa</string>
+    <string name="build_stage_done">Valmis</string>
     <string name="build_chat_plan_title">Tässä suunnitelmani</string>
     <string name="build_chat_build_this">Rakenna tämä</string>
     <string name="build_chat_edit_prompt">Muokkaa kehotetta</string>

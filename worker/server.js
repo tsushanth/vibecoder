@@ -25,6 +25,7 @@ import { generateApp } from './lib/generate.js';
 import { createDayLedger as createToolLoopLedger, generateOrLoop, toolLoopConfig } from './lib/toolloop.js';
 import { makeEventLogger } from './lib/events.js';
 import { filesForRun, fullChecks } from './lib/browsercheck.js';
+import { createStageTracker, postStage, progressUrlFor, stageStatus } from './lib/buildStage.js';
 import { checkAndRepair, createDayLedger, loopConfig, loopOutcome } from './lib/checkloop.js';
 import { readProject, writeFiles } from './lib/files.js';
 import { makeOutcomeLogger } from './lib/outcome.js';
@@ -140,7 +141,7 @@ function useDirect() {
     return !!directLlm && DIRECT_PERCENT > 0 && Math.random() * 100 < DIRECT_PERCENT;
 }
 
-async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, notes = false, answer = false, nochange = false, words = null, requestId = null }) {
+async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, notes = false, answer = false, nochange = false, words = null, requestId = null, stages = null }) {
     let existing = null;
     let oversize = false; // over the whole-project limit: only the tool loop can take it
     let packConfig = null; // generation: there is no platform config; an edit is checked against the project's own
@@ -168,11 +169,14 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     const baseRules = withAuthCodeRules(withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON, inbox: INBOX_ON }), PACK_ON), AUTH_CODE_ON);
     const rules = plan ? plan.rules(baseRules) : baseRules;
     const checks = (files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, screenValues: SCREEN_ON, authCode: AUTH_CODE_ON });
-    const check = plan ? async (files, at) => plan.check(files, await checks(files), at?.pass) : checks;
+    const checkDraft = plan ? async (files, at) => plan.check(files, await checks(files), at?.pass) : checks;
+    // each check and model call also reports the build's real stage (lib/buildStage.js); nothing else changes
+    const check = stages ? stages.wrapCheck(checkDraft) : checkDraft;
+    const llm = stages ? stages.wrapLlm(directLlm) : directLlm;
     const scan = (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) });
     const deadlineMs = parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10);
     const deadline = Date.now() + deadlineMs;
-    const r = await generateOrLoop({ diagnose, ask, notes, answer, nochange, honest: HONEST_ON && (INBOX_ON ? HONEST_RULES_INBOX : true), screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules, data: plan?.turn ?? null, edits: EDIT_CHANGES_ON, check, scan, deadlineMs }, { generateApp, config: TOOL_LOOP, ledger: TOOL_LOOP_LEDGER, emit: (name, f) => logEvent(name, { requestId, ...f }), oversize });
+    const r = await generateOrLoop({ diagnose, ask, notes, answer, nochange, honest: HONEST_ON && (INBOX_ON ? HONEST_RULES_INBOX : true), screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm, models: DIRECT_MODELS, rules, data: plan?.turn ?? null, edits: EDIT_CHANGES_ON, check, scan, deadlineMs }, { generateApp, config: TOOL_LOOP, ledger: TOOL_LOOP_LEDGER, emit: (name, f) => logEvent(name, { requestId, ...f }), oversize });
     const picture = !prepared ? undefined : !prepared.ok ? prepared.reason : !r.ok ? 'attached' : r.imageUsed ? 'sent' : 'not_sent';
     if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed, picture, toolLoop: r.toolLoop };
     if (r.reply) return { success: true, ...(r.nothingChanged && { nothingChanged: true }), reply: r.reply, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, picture, toolLoop: r.toolLoop };
@@ -180,7 +184,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     let checkLoop;
     if (CHECK_LOOP.enabled) {
         const forRun = (files) => filesForRun(files, { packs: PACK_ON, verify: VERIFY_ON, vibe: VIBE_ON, authCode: AUTH_CODE_ON });
-        const loop = await checkAndRepair({ prompt: safePrompt, files: r.files, llm: directLlm, rules, check, scan, forRun, config: CHECK_LOOP, ledger: CHECK_LOOP_LEDGER, deadline });
+        const loop = await checkAndRepair({ prompt: safePrompt, files: r.files, llm, rules, check, scan, forRun, config: CHECK_LOOP, ledger: CHECK_LOOP_LEDGER, deadline });
         checkLoop = loopOutcome(loop.report);
         r.costUsd += loop.report.costUsd;
         if (loop.files !== r.files) { r.files = loop.files; delete r.unchanged; }
@@ -594,10 +598,18 @@ app.post('/generate', authMiddleware, async (req, res) => {
         res.on('close', () => { if (heartbeatInterval) clearInterval(heartbeatInterval); });
     }
 
+    // The build's real stage (lib/buildStage.js): on the stream for a streaming client, to the API's progress route otherwise.
+    const progressUrl = callbackUrl && !isSSE ? progressUrlFor(callbackUrl) : null;
+    const stages = createStageTracker((stage, seq) => {
+        console.log(`[${requestId}] stage ${stage}`);
+        if (isSSE) { try { res.write(`data: ${JSON.stringify(stageStatus(stage))}\n\n`); } catch {} }
+        if (progressUrl) postStage({ url: progressUrl, secret: callbackSecret, stage, seq });
+    });
+
     function sendStatus(message, detail, progressPercent = 10) {
         console.log(`[${requestId}] ${message}${detail ? ': ' + detail : ''}`);
         if (isSSE) {
-            res.write(`data: ${JSON.stringify({ type: 'status', phase: 'generate', message, detail, progressPercent, progressEndPct: 95, estimatedSecondsRemaining: 120 })}\n\n`);
+            res.write(`data: ${JSON.stringify({ type: 'status', ...(stages.stage && { stage: stages.stage }), phase: 'generate', message, detail, progressPercent, progressEndPct: 95, estimatedSecondsRemaining: 120 })}\n\n`);
         }
     }
 
@@ -644,6 +656,7 @@ app.post('/generate', authMiddleware, async (req, res) => {
 
         const hasImage = referenceImage && fs.existsSync(path.join(projectDir, 'reference.png'));
 
+        stages.generating();
         sendStatus('Building your app', prompt.substring(0, 60), 10);
 
         const buildPrompt = `Build a complete web application: "${prompt.trim()}"
@@ -654,7 +667,7 @@ Build the full app now. Create index.html as the entry point plus any needed CSS
 Every feature must be fully implemented and working. No TODOs, no placeholders, no stubs.`;
 
         const result = direct
-            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, notes, answer })
+            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, notes, answer, stages })
             : await runClaudeCommand(claudePath, buildPrompt, projectDir, requestId, 20);
         outcome.run = result;
 
@@ -936,6 +949,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
     }
 
     console.log(`[${requestId}] Tweak: "${scrubSecrets(tweakDescription).text.substring(0, 100)}"`);
+    const stages = createStageTracker((stage) => { if (isSSE) { try { res.write(`data: ${JSON.stringify(stageStatus(stage, { change: true }))}\n\n`); } catch {} } });
 
     try {
         const claudePath = direct ? null : findClaudeCLI();
@@ -967,7 +981,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
         const tweakPrompt = direct && req.body.answer === true ? tweakDescription.trim() : `The creator wants this change to their web app:\n\n"${tweakDescription.trim()}"\n\nRead all existing files first, then make ONLY the changes needed. Keep everything working.`;
 
         const result = direct
-            ? await runDirect({ kind: 'tweak', prompt: tweakPrompt, words: tweakDescription, projectDir, projectId, requestId, notes: req.body.notes === true, answer: req.body.answer === true, nochange: req.body.nochange === true })
+            ? await runDirect({ kind: 'tweak', stages, prompt: tweakPrompt, words: tweakDescription, projectDir, projectId, requestId, notes: req.body.notes === true, answer: req.body.answer === true, nochange: req.body.nochange === true })
             : await runClaudeCommand(claudePath, tweakPrompt, projectDir, requestId, 12);
         outcome.run = result;
 

@@ -277,8 +277,9 @@
     <string name="build_phase_generate">გენერაცია</string>
     <string name="build_phase_validate">ვალიდაცია</string>
     <string name="build_phase_fix">გასწორება</string>
-    <string name="build_phase_polish">დახვეწა</string>
     <string name="build_phase_verify">შემოწმება</string>
+    <string name="build_stage_queued">ლოდინი</string>
+    <string name="build_stage_done">მზადაა</string>
     <string name="build_chat_plan_title">აი, ჩემი გეგმა</string>
     <string name="build_chat_build_this">შექმენი ეს</string>
     <string name="build_chat_edit_prompt">პრომპტის რედაქტირება</string>

@@ -365,8 +365,9 @@
     <string name="build_phase_generate">Generate</string>
     <string name="build_phase_validate">Validate</string>
     <string name="build_phase_fix">Fix</string>
-    <string name="build_phase_polish">Polish</string>
     <string name="build_phase_verify">Verify</string>
+    <string name="build_stage_queued">Waiting</string>
+    <string name="build_stage_done">Done</string>
     <string name="build_chat_plan_title">Here\'s my plan</string>
     <string name="build_chat_build_this">Build this</string>
     <string name="build_chat_edit_prompt">Edit prompt</string>

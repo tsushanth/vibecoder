@@ -104,13 +104,6 @@
     "attachImage": "参考画像を添付"
   },
   "generation": {
-    "phases": {
-      "generating": "生成中",
-      "validating": "検証中",
-      "fixing": "修正中",
-      "polishing": "仕上げ中",
-      "verifying": "確認中"
-    },
     "starting": "開始中",
     "initializing": "初期化中",
     "working": "処理中",

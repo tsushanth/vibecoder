@@ -277,8 +277,9 @@
     <string name="build_phase_generate">Үүсгэх</string>
     <string name="build_phase_validate">Баталгаажуулах</string>
     <string name="build_phase_fix">Засах</string>
-    <string name="build_phase_polish">Сайжруулах</string>
     <string name="build_phase_verify">Шалгах</string>
+    <string name="build_stage_queued">Хүлээж байна</string>
+    <string name="build_stage_done">Дууссан</string>
     <string name="build_chat_plan_title">Миний төлөвлөгөө</string>
     <string name="build_chat_build_this">Үүнийг бүтээх</string>
     <string name="build_chat_edit_prompt">Промптыг засах</string>
