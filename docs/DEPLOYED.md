@@ -1,5 +1,12 @@
 # Deployed releases (Play)
 
+## SEO follow-ups for generated apps: vibecoder-deploy v27, 2026-12-17 ~06:59 UTC (PR #468)
+- `vibecoder-deploy` v26 -> v27, image registry.fly.io/vibecoder-deploy:deployment-01MA1CR1K60X4VSY613B3GBK9D, `flyctl deploy --remote-only` from a clean clone of origin/main fcf79fb4 (`deploy-server` tree 48b742d7 = main's; since v26 only #468 touched it). No secret changed. vibe-proxy not touched.
+- Preview apps (`prev-*`, `preview-*`) send `X-Robots-Tag: noindex` on every answer. An app with an active custom domain is canonical to that domain from every address (no `www.` first, then shortest, then alphabetical). `/robots.txt` is the app's own, else `User-agent: *`, `Allow: /`, `Disallow: /__vb/` (text/plain), never index.html.
+- Parity: sha256 of seo.js and server.js on the machine equal the clone's.
+- Live: `insha-the-application-s-task-i.vibebuild.cc/robots.txt` 200 text/plain with the default; its root 200 with no x-robots-tag and canonical to itself; `/__vb/pwa-installed` still 404 noindex; `prev-4079ff9f` and `preview-3b42c5e8-8c7` root and robots.txt carry `x-robots-tag: noindex`. Custom-domain canonical NOT verified live: the server logged no "Domain map synced" line at boot, which means no active custom domain exists today; covered by unit tests only. claudevin deploy-notes: nothing waiting.
+- Rollback: `flyctl deploy --image registry.fly.io/vibecoder-deploy:deployment-01MA1CAE08BT7QFXB59NH5Q4ZK -a vibecoder-deploy` (v26).
+
 ## Search Console duplicate fix for generated apps: vibecoder-deploy v26, vibe-proxy v26, 2026-12-17 ~06:52 UTC (PR #465)
 - Cause: `*.vibebuild.cc` is served by `vibecoder-deploy` (deploy-server/, holds the wildcard cert), not vibe-proxy. A GET of `/__vb/pwa-installed` (a POST-only route) fell through to the SPA fallback and served the app's index.html with 200.
 - `vibecoder-deploy` v25 -> v26, image registry.fly.io/vibecoder-deploy:deployment-01MA1CAE08BT7QFXB59NH5Q4ZK, `flyctl deploy --remote-only` from a clean clone of origin/main aad5112f (`deploy-server` tree 262aa66f = main's; since v25 only #465 touched it). `X-Robots-Tag: noindex` on `/__vb/*`, `/p/<app>/*`, `/health`, `/deployments`; unknown `/__vb/*` answers 404; app HTML gets a self-referencing canonical without the query string (an app's own canonical is kept). App pages are not noindexed.
