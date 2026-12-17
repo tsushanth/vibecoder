@@ -43,6 +43,8 @@ jobs:
       LC_ALL: C.UTF-8
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # a worker test compares the prompt rules with origin/main's own file
       - uses: actions/setup-node@v4
         with:
           node-version: 26 # the version the suites are run with locally; Node 24 refuses the folder arguments the npm test scripts use
@@ -53,8 +55,13 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Test
         working-directory: ${{ matrix.suite }}
+        env:
+          CHROME_PATH: ${{ matrix.suite == 'worker' && '/usr/bin/google-chrome' || '' }} # the real-browser worker tests
         run: npm test
       - name: Migration tests on a throwaway Postgres
         if: matrix.suite == 'backend'
         working-directory: backend
-        run: npm run test:db
+        run: |
+          # the runner's Postgres binaries (initdb, pg_ctl, psql); the tests look in PATH
+          export PATH="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1):$PATH"
+          npm run test:db
