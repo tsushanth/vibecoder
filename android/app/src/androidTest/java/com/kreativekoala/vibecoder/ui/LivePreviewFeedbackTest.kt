@@ -25,7 +25,7 @@ class LivePreviewFeedbackTest {
             var feedback by remember { mutableStateOf<String?>(null) }
             VibeBuildTheme {
                 LivePreviewScreen(
-                    onClose = {}, onSave = {}, onPublish = {}, isSaving = false,
+                    onClose = {}, onSave = {}, onPublish = {}, isSaving = false, isSaved = false,
                     isDeploying = false, deployedUrl = null, showDeployDialog = false,
                     onDeployConfirm = {}, onDeployDismiss = {},
                     onFeedback = { feedback = it }, feedbackSent = feedback
