@@ -48,21 +48,18 @@ function startWorker(env = {}) {
     });
 }
 async function generate(base, prompt, extra = {}) {
-    outcomesBefore = outcomeLines().length;
+    const before = outcomeLines().length;
     const r = await fetch(base + '/generate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-worker-secret': 'test-worker-secret-0123456789' }, body: JSON.stringify({ prompt, userId: 't', stream: true, ...extra }) });
     const text = await r.text(); let ev = null;
     for (const chunk of text.split('\n\n')) { const l = chunk.split('\n').find((x) => x.startsWith('data: ')); if (!l) continue; try { const p = JSON.parse(l.slice(6)); if (p.type === 'result' || p.type === 'error') ev = p; } catch { /* partial */ } }
+    // The worker ends the stream first and writes the build's outcome line in its finally block just after. Wait for that
+    // line here, so every build's line is in the file before the next build starts and lastOutcome() is always this build's.
+    for (let i = 0; i < 200 && outcomeLines().length <= before; i++) await new Promise((r) => setTimeout(r, 10));
+    assert.ok(outcomeLines().length > before, 'no outcome line for this build');
     return { ev, raw: text };
 }
-// The worker ends the stream first and writes the build's outcome line in its finally block just after, so on a slow
-// machine the line can land a moment after the client has read the error. Wait for this build's line instead of reading
-// whatever is last in the file (which may be the previous build's).
-let outcomesBefore = 0;
 const outcomeLines = () => { try { return fs.readFileSync(OUTCOMES, 'utf8').split('\n').filter((l) => l.includes('"build_outcome"')); } catch { return []; } };
-const lastOutcome = async () => {
-    for (let i = 0; i < 100 && outcomeLines().length <= outcomesBefore; i++) await new Promise((r) => setTimeout(r, 20));
-    const lines = outcomeLines(); assert.ok(lines.length > outcomesBefore, 'no outcome line for this build'); return JSON.parse(lines.at(-1));
-};
+const lastOutcome = async () => JSON.parse(outcomeLines().at(-1));
 
 test('a draft with a hardcoded key is sent to the fix pass without the value, and the corrected app is delivered', async () => {
     const w = await startWorker(); seen.length = 0;
