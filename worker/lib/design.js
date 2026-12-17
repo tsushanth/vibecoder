@@ -69,7 +69,7 @@ export const DESIGN_RULES = `
 Make it look designed, not like a template:
 - Name: invent a short brand name (1 or 2 words, easy to say, fits the idea, in the request's language; not the request's own words, never "My App" or "A Habit Tracker"). Use it in <title>, in the header, and in <meta name="application-name" content="Name"> in index.html.
 - A small hero at the top: the name, one line saying what the app does, and its main action.
-- Photos: for food, drinks and shop items you may use these local photos, written exactly as photos/<name>.jpg (for example <img src="photos/croissant.jpg" alt="Croissants">): ${PHOTO_LIST}. At most 6, each only for an item it really shows; otherwise use inline SVG or emoji. Never any other image URL.
+- Photos: local photos exist for these items, written exactly as photos/<name>.jpg (for example <img src="photos/croissant.jpg" alt="Croissants">): ${PHOTO_LIST}. When an item the app shows matches one, show the photo instead of an emoji; when a shop or menu does not say what it sells, prefer items that have a photo. At most 6, each only for an item it really shows; otherwise inline SVG or emoji. Never any other image URL.
 - Sample rows: where the app starts empty (a list, a log, a board), you may show 2 or 3 example entries so it looks alive. Each carries a visible "Sample" badge, sample rows disappear when the first real entry is added or with a "Clear samples" button, and they are never saved as real data and never counted in totals, votes, streaks or results. Never invent people, voters, orders, reviews or sales.
 - Empty states: a friendly line plus 2 or 3 tappable idea chips that fill in the input (for example "Drink water", "Read 10 pages").
 `;
