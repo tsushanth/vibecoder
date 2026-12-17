@@ -14,7 +14,9 @@
       "voice": "Saisie vocale",
       "stopVoice": "Arrêter la saisie vocale",
       "count": "{count} sur {max} caractères",
-      "offTopic": "Cela ressemble à une question ou à un sujet. Décrivez ce que l'app doit faire, par exemple un suivi de trades qui affiche votre taux de réussite."
+      "offTopic": "Cela ressemble à une question ou à un sujet. Décrivez ce que l'app doit faire, par exemple un suivi de trades qui affiche votre taux de réussite.",
+      "buildsLeft": "Il vous reste {left} créations sur {limit} aujourd'hui",
+      "buildsNone": "Plus de créations aujourd'hui. Vous en aurez {limit} nouvelles demain."
     },
     "ideas": {
       "title": "Essayez une idée",

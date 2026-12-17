@@ -14,7 +14,9 @@
       "voice": "Spracheingabe",
       "stopVoice": "Spracheingabe beenden",
       "count": "{count} von {max} Zeichen",
-      "offTopic": "Das klingt nach einer Frage oder einem Thema. Beschreibe, was die App tun soll, zum Beispiel ein Trade-Tracker, der deine Trefferquote zeigt."
+      "offTopic": "Das klingt nach einer Frage oder einem Thema. Beschreibe, was die App tun soll, zum Beispiel ein Trade-Tracker, der deine Trefferquote zeigt.",
+      "buildsLeft": "Heute noch {left} von {limit} Builds übrig",
+      "buildsNone": "Für heute keine Builds mehr übrig. Morgen hast du wieder {limit}."
     },
     "ideas": {
       "title": "Probier eine Idee",
