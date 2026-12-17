@@ -1,5 +1,12 @@
 # Deployed releases (Play)
 
+## Default robots.txt without Disallow: vibecoder-deploy v28, 2026-12-17 ~07:08 UTC (PR #470)
+- `vibecoder-deploy` v27 -> v28, image registry.fly.io/vibecoder-deploy:deployment-01MA1D5ER04ARR9HEG3GBHKCW2, `flyctl deploy --remote-only` from a clean clone of origin/main 55260da0 (`deploy-server` tree 28fcc8a1 = main's; since v27 only #470 touched it). No secret changed.
+- The default `/robots.txt` (apps without their own) is now only `User-agent: *` / `Allow: /`. The v27 `Disallow: /__vb/` is gone for good (coordinator decision): `/__vb/*` sends `X-Robots-Tag: noindex`, and a robots block would hide that from Google. A comment in `seo.js` and a test guard it.
+- Parity: sha256 of seo.js and server.js on the machine equal the clone's.
+- Live: `insha-the-application-s-task-i.vibebuild.cc/robots.txt` 200 text/plain `User-agent: *` / `Allow: /`; `/__vb/pwa-installed` still 404 noindex; `prev-4079ff9f` robots.txt noindex. claudevin deploy-notes: nothing waiting. CI: one backend flake (secrets-mount integration test, port) passed on rerun.
+- Rollback: `flyctl deploy --image registry.fly.io/vibecoder-deploy:deployment-01MA1CR1K60X4VSY613B3GBK9D -a vibecoder-deploy` (v27).
+
 ## SEO follow-ups for generated apps: vibecoder-deploy v27, 2026-12-17 ~06:59 UTC (PR #468)
 - `vibecoder-deploy` v26 -> v27, image registry.fly.io/vibecoder-deploy:deployment-01MA1CR1K60X4VSY613B3GBK9D, `flyctl deploy --remote-only` from a clean clone of origin/main fcf79fb4 (`deploy-server` tree 48b742d7 = main's; since v26 only #468 touched it). No secret changed. vibe-proxy not touched.
 - Preview apps (`prev-*`, `preview-*`) send `X-Robots-Tag: noindex` on every answer. An app with an active custom domain is canonical to that domain from every address (no `www.` first, then shortest, then alphabetical). `/robots.txt` is the app's own, else `User-agent: *`, `Allow: /`, `Disallow: /__vb/` (text/plain), never index.html.
