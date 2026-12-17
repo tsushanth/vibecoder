@@ -1,5 +1,10 @@
 # Deployed releases (Play)
 
+## Checks only, no change: Slack join setting, Google Chat still blocked, Stripe signed out; 2026-12-17 ~08:27-08:31 UTC (Pixel 9 Pro)
+- Slack workspace VibeBuild (`vibebuildworkspace.slack.com`) > Settings & permissions: "Let people with approved email addresses join this workspace" is OFF, no domain listed. Nothing changed. The workspace is on a free Slack Pro trial until 2027-01-14, then it reverts to the free plan.
+- Google Chat: the API was checked offline first. On Node 20.20.2, `selectGchatRouter` with `GCHAT_ENABLED=true`, the real project number and a throwaway service-account key builds the router, so switching it on should not crash the API the way Slack did. The configuration form is still not filled in. sushanth@supravoice.io is on the Pixel as a device account, but Chrome's web session is the gmail account (no access to `vibebuild-chat`). Adding it to the web session opens an Android biometric/PIN prompt, which was cancelled: the owner has to approve it. `GCHAT_ENABLED` stays unset.
+- Stripe dashboard: still on the sign-in page; skipped.
+
 ## Slack app ON: API v148 (undici 7 fix) and Slack secrets, 2026-12-17 ~07:40-08:00 UTC (PR #475)
 - **Slack workspace:** sushanth@supravoice.io had no Slack workspace, so a free one named "VibeBuild" (`vibebuildworkspace.slack.com`) was created on the owner's instruction ("Start with the Limited Free Version", no paid plan, nobody invited). The owner did the sign-in on the Pixel 9 Pro. Unticking "Let anyone with an @supravoice.io email join" was tapped but not confirmed on screen; check it in the workspace settings.
 - **Slack app** "VibeBuild" (app id A0CTAK992AH) was created from `slack-app-manifest.yml` (pasted as JSON, 56 lines, same content) and installed to that workspace; `auth.test` with its bot token gave team VibeBuild, bot B0CUA9KQ7FS. The new-app flow also made an app-level token ("Default VibeBuild App Token", `connections:write`). It is not used (no socket mode) and could be revoked.
