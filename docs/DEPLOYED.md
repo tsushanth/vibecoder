@@ -1,5 +1,14 @@
 # Deployed releases (Play)
 
+## Pre-publish security check, app link and visibility, builds left today: API v141, web v55, 2026-12-17 ~01:35 UTC (PR #437)
+- `vibecoder-api` v140 -> v141, image registry.fly.io/vibecoder-api:deployment-01MA0SJJ33X6WZ5ZK081J7AZQZ; `vibebuild-web` v54 -> v55, image registry.fly.io/vibebuild-web:deployment-01MA0SKXJWQXHMCXEV27BK7EC0. Both `flyctl deploy --remote-only` from a clean clone of origin/main ec33968e.
+- Parity: sha256 over the 228 `backend` lib/routes/services/middleware/config .js/.json/.cjs files and server.js on the machine = the clone (7ce0d65882fce595). Web built from the same clone.
+- Rode along: API only #437 over the v138/v140 source (main's other backend change since then is test-only, #433). Web only #437 over v54 (759421f). v140 (another session, about 56 min before) was not recorded here.
+- Live: `GET /api/projects/:id/security-check` and `GET /api/me/build-limits` answer 401 without a token, CORS allows vibebuild.cc; `/api/health` 200; vibebuild.cc 200.
+- Tests at ec33968e: backend 1607 pass, 0 fail; web 418 pass, 0 fail; `next build` OK.
+- claudevin deploy-notes listed only the six Android-only PRs (#330, #349, #350, #351, #352, #355). `agentctl deployed` was NOT run.
+- NOT verified: the publish sheet and the create-screen line signed in (no test account login available to the session); the endpoints with a real token.
+
 ## Autopilot rule against invented facts, Connect backend (off), Autopilot opt-in for every creator: API v138 and v139, 2026-12-17 ~00:20 UTC (PRs #426, #428)
 - `vibecoder-api` v138, image registry.fly.io/vibecoder-api:deployment-01MA0NVWME9C8YZBW78KFP3H9A, `flyctl deploy --remote-only` from a clean clone of origin/main 30136b22 (`backend` tests 1591 pass, 0 fail). Parity: source-file hash on the machine = clone (3dab740cd41c294f). v137 (another session, 2 minutes earlier) already carried #426 but not #428.
 - #426 Stripe Connect backend: live but off (`STRIPE_CONNECT_ENABLED` not set); its table `platform.stripe_connections` exists in production.
