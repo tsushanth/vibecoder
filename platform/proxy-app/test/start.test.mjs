@@ -1,4 +1,4 @@
-import test, { before, after } from 'node:test';
+import test, { before, after, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import pg from 'pg';
 import { scratchDb, masterKey } from '../../store/test/helpers.mjs';
@@ -13,7 +13,12 @@ after(async () => { if (db && !db.unavailable) await db.cleanup(); });
 const t = (n, f) => test(n, async (c) => { if (skip) return c.skip(skip); await f(c); });
 const cfg = (extra = {}) => loadConfig({ DATABASE_URL: 'postgres://unused/x', VIBE_MASTER_KEY: MK, OPENROUTER_API_KEY: 'sk-or-v1-FAKE', BASE_DOMAIN: 'vibebuild.cc', PORT: '8080', PROXY_ADMIN_TOKEN: ADMIN_T, ...extra });
 const fakeFetch = (log) => async (url, init) => { log.push(String(url)); return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }], usage: { prompt_tokens: 1, completion_tokens: 1, cost: 0.002 } }), { status: 200, headers: { 'content-type': 'application/json' } }); };
-const boot = (extra, deps = {}) => startServer(cfg(extra), { pool: db.pool, listenPort: 0, resolve: async () => ['93.184.216.34'], ...deps });
+// Every started server is closed after its test even when an assertion failed first; a server left listening keeps the
+// test process alive (the suite runs without --test-force-exit).
+const open = new Set();
+const track = (s) => { const close = s.close; open.add(s); s.close = async () => { open.delete(s); return close(); }; return s; };
+afterEach(async () => { for (const s of [...open]) await s.close(); });
+const boot = async (extra, deps = {}) => track(await startServer(cfg(extra), { pool: db.pool, listenPort: 0, resolve: async () => ['93.184.216.34'], ...deps }));
 const url = (s, p) => `http://127.0.0.1:${s.port}${p}`;
 const post = (s, p, body, ip = '9.9.9.9') => fetch(url(s, p), { method: 'POST', headers: { 'content-type': 'application/json', 'fly-client-ip': ip }, body: JSON.stringify(body) });
 const ask = { messages: [{ role: 'user', content: 'hi' }] };
@@ -65,6 +70,8 @@ t('the platform-wide AI cap comes from PLATFORM_AI_DAILY_MICROS and stops every 
 
 t('the per-IP rate limit comes from PER_IP_PER_MIN', async () => {
     const stores = createPgStores({ pool: db.pool, masterKey: MK }); await stores.upsertApp({ appId: 'rateapp', enabled: true });
+    // the limiter counts per clock minute: start well inside one, or the third request can land in a fresh window under load
+    if (Date.now() % 60_000 > 45_000) await new Promise((r) => setTimeout(r, 60_000 - (Date.now() % 60_000) + 50));
     const s = await boot({ PER_IP_PER_MIN: '2' });
     const codes = []; for (let i = 0; i < 3; i++) codes.push((await post(s, '/rateapp/api', { connector: 'nws', method: 'GET', path: '/points/1,1' }, '4.4.4.4')).status);
     assert.equal(codes[2], 429); await s.close();
@@ -88,7 +95,7 @@ t('a database error that contains a password is never surfaced in the startup er
 
 t('without a listenPort override the server binds the configured PORT', async () => {
     const port = 41000 + Math.floor(Math.random() * 2000);
-    const s = await startServer(cfg({ PORT: String(port) }), { pool: db.pool, resolve: async () => ['93.184.216.34'] });
+    const s = track(await startServer(cfg({ PORT: String(port) }), { pool: db.pool, resolve: async () => ['93.184.216.34'] }));
     assert.equal(s.port, port);
     assert.equal((await fetch(`http://127.0.0.1:${port}/health`)).status, 200);
     await s.close();
@@ -119,7 +126,7 @@ test('makePool builds a pool limited to the configured size with timeouts, witho
 });
 
 t('without an injected pool startServer builds its own from the config: DATABASE_URL, the configured size, and closes it on close', async () => {
-    const s = await startServer(cfg({ DATABASE_URL: `postgres://${process.env.USER}@localhost/${db.name}`, DB_POOL_MAX: '2' }), { listenPort: 0, resolve: async () => ['93.184.216.34'] });
+    const s = track(await startServer(cfg({ DATABASE_URL: `postgres://${process.env.USER}@localhost/${db.name}`, DB_POOL_MAX: '2' }), { listenPort: 0, resolve: async () => ['93.184.216.34'] }));
     assert.equal(s.pool.options.max, 2);
     assert.equal((await fetch(url(s, '/health'))).status, 200);
     await s.close();
