@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">Är du säker på att du vill ta bort \"%s\"? Det går inte att ångra.</string>
     <string name="project_card_views">%d visningar</string>
     <string name="publish_sheet_title">Din app är live!</string>
-    <string name="publish_sheet_subtitle">Dela den med världen och börja tjäna pengar på annonsplatser i din app.</string>
     <string name="publish_sheet_open_browser">Öppna i webbläsaren</string>
     <string name="publish_sheet_share">Dela appen</string>
-    <string name="publish_sheet_monetize">Aktivera annonsintäkter →</string>
     <string name="publish_sheet_done">Klart</string>
     <string name="publish_sheet_share_text">Kolla in appen jag byggde med VibeBuild! %s</string>
     <string name="version_history">Versionshistorik</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">Använd den här versionen</string>
     <string name="version_restoring">Återställer version…</string>
     <string name="version_empty">Ingen versionshistorik än. Gör några ändringar för att börja spåra versioner!</string>
-    <string name="monetize_section_title">Intäktsgenerering</string>
-    <string name="monetize_revenue_label">Intäkter den här månaden</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Aktivera annonsintäkter →</string>
-    <string name="monetize_description">Tjäna pengar när folk använder din app. Vi placerar annonser och betalar dig varje månad.</string>
     <string name="language_picker_title">Välj språk</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -364,8 +357,6 @@
     <string name="cd_dismiss">Stäng</string>
     <string name="project_detail_export_android">Exportera Android-app</string>
     <string name="project_detail_preview_iphone">Förhandsgranska på iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Tjäna pengar på annonser som visas i din distribuerade app. Annonsintäkter granskas just nu och blir tillgängliga snart.</string>
-    <string name="project_detail_coming_soon">Kommer snart</string>
     <string name="project_detail_building_apk">Bygger APK...</string>
     <string name="apps_pro_never_wait">Pro-användare behöver aldrig vänta</string>
     <string name="apps_pro_never_wait_body">Gratisbyggarna delas av alla. Med Pro får du en prioriterad kö, snabbare byggen och inga fel.</string>

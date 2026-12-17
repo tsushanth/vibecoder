@@ -210,19 +210,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">アプリが公開されました！</string>
-    <string name="publish_sheet_subtitle">世界と共有して、アプリ内の広告収益を得ましょう。</string>
     <string name="publish_sheet_open_browser">ブラウザで開く</string>
     <string name="publish_sheet_share">アプリをシェア</string>
-    <string name="publish_sheet_monetize">広告収益化を有効にする →</string>
     <string name="publish_sheet_done">完了</string>
     <string name="publish_sheet_share_text">VibeBuildで作ったアプリを見てください！ %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">収益化</string>
-    <string name="monetize_revenue_label">今月の収益</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">広告収益化を有効にする →</string>
-    <string name="monetize_description">ユーザーがアプリを使うたびに収益を得ましょう。広告を配置し、毎月お支払いします。</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id" translatable="false">YOUR_FACEBOOK_APP_ID</string>
@@ -411,8 +403,6 @@
     <string name="cd_dismiss">閉じる</string>
     <string name="project_detail_export_android">Androidアプリをエクスポート</string>
     <string name="project_detail_preview_iphone">iPhoneでプレビュー（Expo Go）</string>
-    <string name="project_detail_ads_review">公開したアプリに表示される広告で収益を得られます。広告収益化は現在審査中で、まもなく利用可能になります。</string>
-    <string name="project_detail_coming_soon">近日公開</string>
     <string name="project_detail_building_apk">APKをビルド中…</string>
     <string name="apps_pro_never_wait">Proなら待たされません</string>
     <string name="apps_pro_never_wait_body">無料のビルダーは共有です。Proなら優先キュー、より速いビルド、失敗なしでご利用いただけます。</string>

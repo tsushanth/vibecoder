@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">\"%s\" ကို ဖျက်ရန် သေချာပါသလား။ ပြန်ပြင်၍ မရပါ။</string>
     <string name="project_card_views">ကြည့်ရှုမှု %d ကြိမ်</string>
     <string name="publish_sheet_title">သင့်အက်ပ်ကို ထုတ်ဝေပြီးပါပြီ။</string>
-    <string name="publish_sheet_subtitle">ကမ္ဘာကြီးနှင့် မျှဝေပြီး သင့်အက်ပ်ရှိ ကြော်ငြာနေရာများမှ ဝင်ငွေ စတင်ရယူပါ။</string>
     <string name="publish_sheet_open_browser">ဘရောက်ဇာတွင် ဖွင့်ရန်</string>
     <string name="publish_sheet_share">အက်ပ်ကို မျှဝေရန်</string>
-    <string name="publish_sheet_monetize">ကြော်ငြာဖြင့် ဝင်ငွေရယူမှုကို ဖွင့်ရန် →</string>
     <string name="publish_sheet_done">ပြီးပါပြီ</string>
     <string name="publish_sheet_share_text">VibeBuild ဖြင့် ကျွန်ုပ်ဖန်တီးထားသော အက်ပ်ကို ကြည့်ပါ။ %s</string>
     <string name="version_history">ဗားရှင်း မှတ်တမ်း</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">ဤဗားရှင်းကို သုံးရန်</string>
     <string name="version_restoring">ဗားရှင်းကို ပြန်လည်ရယူနေသည်…</string>
     <string name="version_empty">ဗားရှင်း မှတ်တမ်း မရှိသေးပါ။ ဗားရှင်းများကို မှတ်တမ်းတင်ရန် ပြောင်းလဲမှုအချို့ ပြုလုပ်ပါ။</string>
-    <string name="monetize_section_title">ဝင်ငွေရယူမှု</string>
-    <string name="monetize_revenue_label">ဤလ၏ ဝင်ငွေ</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">ကြော်ငြာဖြင့် ဝင်ငွေရယူမှုကို ဖွင့်ရန် →</string>
-    <string name="monetize_description">လူများ သင့်အက်ပ်ကို သုံးသောအခါ ငွေရှာပါ။ ကျွန်ုပ်တို့က ကြော်ငြာများ ထည့်သွင်းပြီး လစဉ် ငွေပေးချေပါမည်။</string>
     <string name="language_picker_title">ဘာသာစကား ရွေးရန်</string>
     <string name="language_english">အင်္ဂလိပ်</string>
     <string name="language_spanish">စပိန်</string>
@@ -362,8 +355,6 @@
     <string name="cd_dismiss">ပိတ်ရန်</string>
     <string name="project_detail_export_android">Android အက်ပ် ထုတ်ယူရန်</string>
     <string name="project_detail_preview_iphone">iPhone တွင် ကြိုကြည့်ရန် (Expo Go)</string>
-    <string name="project_detail_ads_review">သင့်တင်ထားသော အက်ပ်တွင် ပြသသည့် ကြော်ငြာများမှ ဝင်ငွေရယူပါ။ ကြော်ငြာဖြင့် ဝင်ငွေရှာခြင်းကို လောလောဆယ် ပြန်လည်သုံးသပ်နေပြီး မကြာမီ ရရှိနိုင်မည်။</string>
-    <string name="project_detail_coming_soon">မကြာမီ လာမည်</string>
     <string name="project_detail_building_apk">APK တည်ဆောက်နေသည်...</string>
     <string name="apps_pro_never_wait">Pro အသုံးပြုသူများ မစောင့်ရပါ</string>
     <string name="apps_pro_never_wait_body">အခမဲ့တည်ဆောက်သူများသည် မျှဝေအသုံးပြုရသည်။ Pro ဖြင့် ဦးစားပေးတန်းစီမှု၊ ပိုမြန်သော တည်ဆောက်မှုနှင့် မအောင်မြင်မှုမရှိခြင်းတို့ ရရှိမည်။</string>

@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">کیا آپ واقعی \"%s\" کو حذف کرنا چاہتے ہیں؟ اسے واپس نہیں کیا جا سکتا۔</string>
     <string name="project_card_views">%d ویوز</string>
     <string name="publish_sheet_title">آپ کی ایپ لائیو ہو گئی!</string>
-    <string name="publish_sheet_subtitle">اسے دنیا کے ساتھ شیئر کریں اور اپنی ایپ میں اشتہارات کی جگہوں سے کمانا شروع کریں۔</string>
     <string name="publish_sheet_open_browser">براؤزر میں کھولیں</string>
     <string name="publish_sheet_share">ایپ شیئر کریں</string>
-    <string name="publish_sheet_monetize">اشتہارات سے کمائی فعال کریں ←</string>
     <string name="publish_sheet_done">ہو گیا</string>
     <string name="publish_sheet_share_text">VibeBuild سے بنائی گئی میری ایپ دیکھیں! %s</string>
     <string name="version_history">ورژن کی تاریخ</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">یہ ورژن استعمال کریں</string>
     <string name="version_restoring">ورژن بحال ہو رہا ہے…</string>
     <string name="version_empty">ابھی تک ورژن کی کوئی تاریخ نہیں۔ ورژن ٹریک کرنا شروع کرنے کے لیے کچھ تبدیلیاں کریں!</string>
-    <string name="monetize_section_title">کمائی</string>
-    <string name="monetize_revenue_label">اس مہینے کی آمدنی</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">اشتہارات سے کمائی فعال کریں ←</string>
-    <string name="monetize_description">جب لوگ آپ کی ایپ استعمال کریں تو پیسے کمائیں۔ ہم اشتہارات لگاتے ہیں اور آپ کو ماہانہ ادائیگی کرتے ہیں۔</string>
     <string name="language_picker_title">زبان منتخب کریں</string>
     <string name="language_english">انگریزی</string>
     <string name="language_spanish">ہسپانوی</string>
@@ -362,8 +355,6 @@
     <string name="cd_dismiss">بند کریں</string>
     <string name="project_detail_export_android">Android ایپ ایکسپورٹ کریں</string>
     <string name="project_detail_preview_iphone">iPhone پر پری ویو (Expo Go)</string>
-    <string name="project_detail_ads_review">اپنی ڈیپلائے کی گئی ایپ پر دکھائے جانے والے اشتہارات سے آمدنی حاصل کریں۔ اشتہارات سے کمائی فی الحال زیر جائزہ ہے اور جلد دستیاب ہوگی۔</string>
-    <string name="project_detail_coming_soon">جلد آ رہا ہے</string>
     <string name="project_detail_building_apk">APK بنائی جا رہی ہے...</string>
     <string name="apps_pro_never_wait">Pro صارفین کو کبھی انتظار نہیں کرنا پڑتا</string>
     <string name="apps_pro_never_wait_body">مفت بلڈرز مشترک ہیں۔ Pro میں ترجیحی قطار، تیز بلڈز اور کوئی ناکامی نہیں ملتی۔</string>

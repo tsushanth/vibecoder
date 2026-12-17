@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">مطمئنید که می‌خواهید «%s» را حذف کنید؟ این کار قابل بازگشت نیست.</string>
     <string name="project_card_views">%d بازدید</string>
     <string name="publish_sheet_title">برنامه شما منتشر شد!</string>
-    <string name="publish_sheet_subtitle">آن را با دنیا به اشتراک بگذارید و از جایگاه‌های تبلیغاتی برنامه‌تان کسب درآمد کنید.</string>
     <string name="publish_sheet_open_browser">باز کردن در مرورگر</string>
     <string name="publish_sheet_share">اشتراک‌گذاری برنامه</string>
-    <string name="publish_sheet_monetize">فعال‌سازی کسب درآمد از تبلیغات ←</string>
     <string name="publish_sheet_done">تمام</string>
     <string name="publish_sheet_share_text">برنامه‌ای را که با VibeBuild ساخته‌ام ببینید! %s</string>
     <string name="version_history">تاریخچه نسخه‌ها</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">استفاده از این نسخه</string>
     <string name="version_restoring">در حال بازیابی نسخه…</string>
     <string name="version_empty">هنوز تاریخچه‌ای وجود ندارد. چند تغییر بدهید تا نسخه‌ها ثبت شوند!</string>
-    <string name="monetize_section_title">کسب درآمد</string>
-    <string name="monetize_revenue_label">درآمد این ماه</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">فعال‌سازی کسب درآمد از تبلیغات ←</string>
-    <string name="monetize_description">وقتی مردم از برنامه شما استفاده می‌کنند درآمد کسب کنید. ما تبلیغات را قرار می‌دهیم و ماهانه به شما پرداخت می‌کنیم.</string>
     <string name="language_picker_title">انتخاب زبان</string>
     <string name="language_english">انگلیسی</string>
     <string name="language_spanish">اسپانیایی</string>
@@ -362,8 +355,6 @@
     <string name="cd_dismiss">بستن</string>
     <string name="project_detail_export_android">خروجی برنامه Android</string>
     <string name="project_detail_preview_iphone">پیش‌نمایش در iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">از تبلیغات نمایش‌داده‌شده در برنامه منتشرشده خود درآمد کسب کنید. کسب درآمد از تبلیغات در حال حاضر در دست بررسی است و به‌زودی در دسترس خواهد بود.</string>
-    <string name="project_detail_coming_soon">به‌زودی</string>
     <string name="project_detail_building_apk">در حال ساخت APK...</string>
     <string name="apps_pro_never_wait">کاربران Pro هرگز منتظر نمی‌مانند</string>
     <string name="apps_pro_never_wait_body">سازنده‌های رایگان مشترک هستند. Pro صف اولویت‌دار، ساخت سریع‌تر و بدون خطا را برای شما فراهم می‌کند.</string>

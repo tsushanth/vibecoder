@@ -210,19 +210,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">تطبيقك مباشر الآن!</string>
-    <string name="publish_sheet_subtitle">شاركه مع العالم وابدأ في الكسب من إعلانات تطبيقك.</string>
     <string name="publish_sheet_open_browser">فتح في المتصفح</string>
     <string name="publish_sheet_share">مشاركة التطبيق</string>
-    <string name="publish_sheet_monetize">تفعيل تحقيق الدخل من الإعلانات →</string>
     <string name="publish_sheet_done">تم</string>
     <string name="publish_sheet_share_text">تحقق من التطبيق الذي بنيته مع VibeBuild! %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">تحقيق الدخل</string>
-    <string name="monetize_revenue_label">الإيرادات هذا الشهر</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">تفعيل تحقيق الدخل من الإعلانات →</string>
-    <string name="monetize_description">اربح المال عندما يستخدم الناس تطبيقك. نضع إعلانات ونوفر لك الدفع شهريًا.</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id">YOUR_FACEBOOK_APP_ID</string>
@@ -413,8 +405,6 @@
     <string name="cd_dismiss">إغلاق</string>
     <string name="project_detail_export_android">تصدير تطبيق Android</string>
     <string name="project_detail_preview_iphone">معاينة على iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">اربح من الإعلانات المعروضة في تطبيقك المنشور. تحقيق الدخل من الإعلانات قيد المراجعة حاليًا وسيتوفر قريبًا.</string>
-    <string name="project_detail_coming_soon">قريبًا</string>
     <string name="project_detail_building_apk">جارٍ بناء APK...</string>
     <string name="apps_pro_never_wait">مستخدمو Pro لا ينتظرون أبدًا</string>
     <string name="apps_pro_never_wait_body">المنشئون المجانيون مشتركون. مع Pro تحصل على قائمة انتظار ذات أولوية وبناء أسرع ودون إخفاقات.</string>

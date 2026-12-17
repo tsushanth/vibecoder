@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບ \"%s\"? ບໍ່ສາມາດຍົກເລີກໄດ້.</string>
     <string name="project_card_views">ເບິ່ງ %d ຄັ້ງ</string>
     <string name="publish_sheet_title">ແອັບຂອງທ່ານອອກອາກາດແລ້ວ!</string>
-    <string name="publish_sheet_subtitle">ແບ່ງປັນໃຫ້ທົ່ວໂລກ ແລະ ເລີ່ມສ້າງລາຍຮັບຈາກການວາງໂຄສະນາໃນແອັບຂອງທ່ານ.</string>
     <string name="publish_sheet_open_browser">ເປີດໃນບຣາວເຊີ</string>
     <string name="publish_sheet_share">ແບ່ງປັນແອັບ</string>
-    <string name="publish_sheet_monetize">ເປີດໃຊ້ການຫາລາຍຮັບຈາກໂຄສະນາ →</string>
     <string name="publish_sheet_done">ແລ້ວໆ</string>
     <string name="publish_sheet_share_text">ມາເບິ່ງແອັບທີ່ຂ້ອຍສ້າງດ້ວຍ VibeBuild! %s</string>
     <string name="version_history">ປະຫວັດເວີຊັນ</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">ໃຊ້ເວີຊັນນີ້</string>
     <string name="version_restoring">ກຳລັງກູ້ຄືນເວີຊັນ…</string>
     <string name="version_empty">ຍັງບໍ່ມີປະຫວັດເວີຊັນ. ລອງປ່ຽນແປງບາງຢ່າງເພື່ອເລີ່ມຕິດຕາມເວີຊັນ!</string>
-    <string name="monetize_section_title">ການຫາລາຍຮັບ</string>
-    <string name="monetize_revenue_label">ລາຍຮັບເດືອນນີ້</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">ເປີດໃຊ້ການຫາລາຍຮັບຈາກໂຄສະນາ →</string>
-    <string name="monetize_description">ຫາເງິນເມື່ອມີຄົນໃຊ້ແອັບຂອງທ່ານ. ພວກເຮົາວາງໂຄສະນາ ແລະ ຈ່າຍເງິນໃຫ້ທ່ານທຸກເດືອນ.</string>
     <string name="language_picker_title">ເລືອກພາສາ</string>
     <string name="language_english">ພາສາອັງກິດ</string>
     <string name="language_spanish">ພາສາສະເປນ</string>
@@ -362,8 +355,6 @@
     <string name="cd_dismiss">ປິດ</string>
     <string name="project_detail_export_android">ສົ່ງອອກແອັບ Android</string>
     <string name="project_detail_preview_iphone">ເບິ່ງຕົວຢ່າງໃນ iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">ສ້າງລາຍຮັບຈາກໂຄສະນາທີ່ສະແດງໃນແອັບທີ່ເຜີຍແຜ່ຂອງທ່ານ. ການສ້າງລາຍຮັບຈາກໂຄສະນາກຳລັງຢູ່ໃນການກວດສອບ ແລະ ຈະພ້ອມໃຊ້ງານໃນໄວໆນີ້.</string>
-    <string name="project_detail_coming_soon">ເຕັມໆ ເຮົາກຳລັງຈະມາ</string>
     <string name="project_detail_building_apk">ກຳລັງສ້າງ APK...</string>
     <string name="apps_pro_never_wait">ຜູ້ໃຊ້ Pro ບໍ່ຕ້ອງລໍຖ້າ</string>
     <string name="apps_pro_never_wait_body">ຕົວສ້າງແບບຟຣີແມ່ນໃຊ້ຮ່ວມກັນ. Pro ໃຫ້ຄິວບຸລິມະສິດ, ສ້າງໄວຂຶ້ນ ແລະ ບໍ່ລົ້ມເຫຼວ.</string>

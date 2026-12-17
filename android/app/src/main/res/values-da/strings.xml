@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">Er du sikker på, at du vil slette \"%s\"? Det kan ikke fortrydes.</string>
     <string name="project_card_views">%d visninger</string>
     <string name="publish_sheet_title">Din app er live!</string>
-    <string name="publish_sheet_subtitle">Del den med verden, og begynd at tjene penge på annoncepladser i din app.</string>
     <string name="publish_sheet_open_browser">Åbn i browser</string>
     <string name="publish_sheet_share">Del app</string>
-    <string name="publish_sheet_monetize">Aktivér indtjening via annoncer →</string>
     <string name="publish_sheet_done">Færdig</string>
     <string name="publish_sheet_share_text">Se den app, jeg har bygget med VibeBuild! %s</string>
     <string name="version_history">Versionshistorik</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">Brug denne version</string>
     <string name="version_restoring">Gendanner version…</string>
     <string name="version_empty">Ingen versionshistorik endnu. Foretag nogle ændringer for at begynde at spore versioner!</string>
-    <string name="monetize_section_title">Indtjening</string>
-    <string name="monetize_revenue_label">Indtægt denne måned</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Aktivér indtjening via annoncer →</string>
-    <string name="monetize_description">Tjen penge, når folk bruger din app. Vi placerer annoncer og udbetaler til dig hver måned.</string>
     <string name="language_picker_title">Vælg sprog</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -362,8 +355,6 @@
     <string name="cd_dismiss">Afvis</string>
     <string name="project_detail_export_android">Eksportér Android-app</string>
     <string name="project_detail_preview_iphone">Forhåndsvis på iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Tjen penge på annoncer, der vises i din udgivne app. Annoncemonetarisering er i øjeblikket under gennemgang og bliver snart tilgængelig.</string>
-    <string name="project_detail_coming_soon">Kommer snart</string>
     <string name="project_detail_building_apk">Bygger APK...</string>
     <string name="apps_pro_never_wait">Pro-brugere venter aldrig</string>
     <string name="apps_pro_never_wait_body">Gratis byggere deles. Pro giver dig en prioriteret kø, hurtigere builds og ingen fejl.</string>

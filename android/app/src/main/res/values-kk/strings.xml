@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">\"%s\" жобасын шынымен жойғыңыз келе ме? Мұны қайтару мүмкін емес.</string>
     <string name="project_card_views">%d қаралым</string>
     <string name="publish_sheet_title">Қолданбаңыз жарияланды!</string>
-    <string name="publish_sheet_subtitle">Оны әлеммен бөлісіңіз және қолданбаңыздағы жарнама орналастыру арқылы табыс таба бастаңыз.</string>
     <string name="publish_sheet_open_browser">Браузерде ашу</string>
     <string name="publish_sheet_share">Қолданбамен бөлісу</string>
-    <string name="publish_sheet_monetize">Жарнамадан табыс табуды қосу →</string>
     <string name="publish_sheet_done">Дайын</string>
     <string name="publish_sheet_share_text">VibeBuild арқылы жасаған қолданбамды қараңыз! %s</string>
     <string name="version_history">Нұсқалар тарихы</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">Осы нұсқаны қолдану</string>
     <string name="version_restoring">Нұсқа қалпына келтірілуде…</string>
     <string name="version_empty">Нұсқалар тарихы әлі жоқ. Нұсқаларды бақылауды бастау үшін бірнеше өзгеріс енгізіңіз!</string>
-    <string name="monetize_section_title">Монетизация</string>
-    <string name="monetize_revenue_label">Осы айдағы табыс</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Жарнамадан табыс табуды қосу →</string>
-    <string name="monetize_description">Адамдар қолданбаңызды пайдаланғанда ақша табыңыз. Біз жарнама орналастырып, сізге ай сайын төлейміз.</string>
     <string name="language_picker_title">Тілді таңдау</string>
     <string name="language_english">Ағылшынша</string>
     <string name="language_spanish">Испанша</string>
@@ -362,8 +355,6 @@
     <string name="cd_dismiss">Жабу</string>
     <string name="project_detail_export_android">Android қолданбасын экспорттау</string>
     <string name="project_detail_preview_iphone">iPhone-да алдын ала қарау (Expo Go)</string>
-    <string name="project_detail_ads_review">Жарнамалардан табыс табыңыз: олар орналастырылған қолданбаңызда көрсетіледі. Жарнамадан монетизация қазір қаралуда және жақында қолжетімді болады.</string>
-    <string name="project_detail_coming_soon">Жақында</string>
     <string name="project_detail_building_apk">APK құрылуда...</string>
     <string name="apps_pro_never_wait">Pro қолданушылары ешқашан күтпейді</string>
     <string name="apps_pro_never_wait_body">Тегін құрастырушылар ортақ. Pro сізге басым кезекті, жылдамырақ құруды және қатесіз жұмысты ұсынады.</string>

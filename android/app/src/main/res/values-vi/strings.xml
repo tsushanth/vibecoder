@@ -210,19 +210,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">Ứng dụng của bạn đã ra mắt!</string>
-    <string name="publish_sheet_subtitle">Chia sẻ với thế giới và bắt đầu kiếm tiền từ quảng cáo trong ứng dụng của bạn.</string>
     <string name="publish_sheet_open_browser">Mở trong Trình duyệt</string>
     <string name="publish_sheet_share">Chia sẻ App</string>
-    <string name="publish_sheet_monetize">Bật Kiếm tiền từ Quảng cáo →</string>
     <string name="publish_sheet_done">Xong</string>
     <string name="publish_sheet_share_text">Xem ứng dụng tôi đã xây dựng với VibeBuild! %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">Kiếm tiền</string>
-    <string name="monetize_revenue_label">Doanh thu tháng này</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Bật Kiếm tiền từ Quảng cáo →</string>
-    <string name="monetize_description">Kiếm tiền khi mọi người sử dụng ứng dụng của bạn. Chúng tôi đặt quảng cáo và trả tiền cho bạn hàng tháng.</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id">YOUR_FACEBOOK_APP_ID</string>
@@ -411,8 +403,6 @@
     <string name="cd_dismiss">Đóng</string>
     <string name="project_detail_export_android">Xuất ứng dụng Android</string>
     <string name="project_detail_preview_iphone">Xem trước trên iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Kiếm tiền từ quảng cáo hiển thị trong ứng dụng đã triển khai của bạn. Tính năng kiếm tiền từ quảng cáo hiện đang được xem xét và sẽ sớm ra mắt.</string>
-    <string name="project_detail_coming_soon">Sắp ra mắt</string>
     <string name="project_detail_building_apk">Đang tạo APK...</string>
     <string name="apps_pro_never_wait">Người dùng Pro không bao giờ phải chờ</string>
     <string name="apps_pro_never_wait_body">Trình tạo miễn phí được dùng chung. Pro mang đến hàng đợi ưu tiên, tạo nhanh hơn và không bị lỗi.</string>

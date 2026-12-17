@@ -170,10 +170,8 @@
     <string name="project_card_delete_dialog_message">Та \"%s\"-г устгахдаа итгэлтэй байна уу? Үүнийг буцаах боломжгүй.</string>
     <string name="project_card_views">%d үзэлт</string>
     <string name="publish_sheet_title">Таны апп нийтлэгдлээ!</string>
-    <string name="publish_sheet_subtitle">Үүнийг дэлхийтэй хуваалцаж, аппдаа байршуулсан зараас орлого олж эхлээрэй.</string>
     <string name="publish_sheet_open_browser">Хөтчөөр нээх</string>
     <string name="publish_sheet_share">Апп хуваалцах</string>
-    <string name="publish_sheet_monetize">Зарын орлогыг идэвхжүүлэх →</string>
     <string name="publish_sheet_done">Болсон</string>
     <string name="publish_sheet_share_text">VibeBuild-ээр бүтээсэн аппыг минь хараарай! %s</string>
     <string name="version_history">Хувилбарын түүх</string>
@@ -185,11 +183,6 @@
     <string name="version_use_confirm">Энэ хувилбарыг ашиглах</string>
     <string name="version_restoring">Хувилбарыг сэргээж байна…</string>
     <string name="version_empty">Хувилбарын түүх хараахан алга. Хувилбар бүртгэж эхлэхийн тулд зарим өөрчлөлт хийнэ үү!</string>
-    <string name="monetize_section_title">Орлого олох</string>
-    <string name="monetize_revenue_label">Энэ сарын орлого</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Зарын орлогыг идэвхжүүлэх →</string>
-    <string name="monetize_description">Хүмүүс таны аппыг ашиглах үед мөнгө олоорой. Бид зар байрлуулж, танд сар бүр төлнө.</string>
     <string name="language_picker_title">Хэл сонгох</string>
     <string name="language_english">Англи хэл</string>
     <string name="language_spanish">Испани хэл</string>
@@ -362,8 +355,6 @@
     <string name="cd_dismiss">Хаах</string>
     <string name="project_detail_export_android">Android апп экспортлох</string>
     <string name="project_detail_preview_iphone">iPhone дээр урьдчилан харах (Expo Go)</string>
-    <string name="project_detail_ads_review">Байршуулсан апп-даа харуулсан сурталчилгаагаас орлого олоорой. Сурталчилгаагаар орлого олох боломж одоогоор хянагдаж байгаа бөгөөд удахгүй нээгдэнэ.</string>
-    <string name="project_detail_coming_soon">Тун удахгүй</string>
     <string name="project_detail_building_apk">APK бүтээж байна...</string>
     <string name="apps_pro_never_wait">Pro хэрэглэгчид хэзээ ч хүлээдэггүй</string>
     <string name="apps_pro_never_wait_body">Үнэгүй бүтээгчүүд хуваалцмал байдаг. Pro нь тэргүүлэх дараалал, илүү хурдан бүтээлт, алдаагүй ажиллагааг өгнө.</string>

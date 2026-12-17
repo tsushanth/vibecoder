@@ -210,19 +210,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">您的应用已上线！</string>
-    <string name="publish_sheet_subtitle">与世界分享，开始通过应用内广告获利。</string>
     <string name="publish_sheet_open_browser">在浏览器中打开</string>
     <string name="publish_sheet_share">分享应用</string>
-    <string name="publish_sheet_monetize">启用广告变现 →</string>
     <string name="publish_sheet_done">完成</string>
     <string name="publish_sheet_share_text">看看我用VibeBuild做的应用！ %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">变现</string>
-    <string name="monetize_revenue_label">本月收益</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">启用广告变现 →</string>
-    <string name="monetize_description">当用户使用您的应用时赚钱。我们投放广告并每月付款给您。</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id" translatable="false">YOUR_FACEBOOK_APP_ID</string>
@@ -411,8 +403,6 @@
     <string name="cd_dismiss">关闭</string>
     <string name="project_detail_export_android">导出 Android 应用</string>
     <string name="project_detail_preview_iphone">在 iPhone 上预览 (Expo Go)</string>
-    <string name="project_detail_ads_review">通过已部署应用中展示的广告获得收益。广告变现目前正在审核中，即将推出。</string>
-    <string name="project_detail_coming_soon">即将推出</string>
     <string name="project_detail_building_apk">正在构建 APK...</string>
     <string name="apps_pro_never_wait">Pro 用户无需等待</string>
     <string name="apps_pro_never_wait_body">免费构建资源为共享使用。Pro 为你提供优先队列、更快的构建速度，并杜绝失败。</string>
