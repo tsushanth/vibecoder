@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Autopilot card on a project (docs/AUTOPILOT.md): one proposed change a week toward one goal; nothing changes until the creator approves. -->
+<resources>
+    <string name="autopilot_title">Autopilot</string>
+    <string name="autopilot_hint">በሳምንት አንድ ጊዜ፣ መተግበሪያዎ ግቡን እንዲደርስ የሚረዳ አንድ ትንሽ ለውጥ። እርስዎ እስኪያጸድቁ ድረስ ምንም አይለወጥም።</string>
+    <string name="autopilot_goal_label">ግብ</string>
+    <string name="autopilot_goal_visitors">ተጨማሪ ጎብኚዎች</string>
+    <string name="autopilot_goal_signups">ተጨማሪ ምዝገባዎች</string>
+    <string name="autopilot_goal_returning">ተጨማሪ ተመላሽ ጎብኚዎች</string>
+    <string name="autopilot_metric_visitors">ጎብኚዎች</string>
+    <string name="autopilot_metric_signups">ምዝገባዎች</string>
+    <string name="autopilot_metric_returning">ተመላሽ ጎብኚዎች</string>
+    <string name="autopilot_now">ያለፉት 7 ቀናት፦ %1$d %2$s</string>
+    <string name="autopilot_turn_on">Autopilotን ያብሩ</string>
+    <string name="autopilot_turn_off">ያጥፉ</string>
+    <string name="autopilot_waiting">ቀጣዩ ሐሳብ በአንድ ሳምንት ውስጥ ይመጣል። እስካሁን ጎብኚ የሌለው መተግበሪያ ሐሳብ አያገኝም፦ መጀመሪያ ሊንክዎን ያጋሩ።</string>
+    <string name="autopilot_proposal_title">የዚህ ሳምንት ሐሳብ</string>
+    <string name="autopilot_why">ምክንያት፦ %1$s</string>
+    <string name="autopilot_risk_copy">አጻጻፍ</string>
+    <string name="autopilot_risk_layout">አቀማመጥ</string>
+    <string name="autopilot_risk_feature">አዲስ ባህሪ</string>
+    <string name="autopilot_approve">አጽድቀው ለውጡን ያድርጉ</string>
+    <string name="autopilot_approve_note">ይህ ከለውጦችዎ እንደ አንዱ ይቆጠራል፣ እና በአንድ መታ ማድረግ መቀልበስ ይችላሉ።</string>
+    <string name="autopilot_skip">ዝለል</string>
+    <string name="autopilot_expires">እስከ %1$s ክፍት ነው።</string>
+    <string name="autopilot_making">ለውጡ እየተደረገ ነው። ይህ አንድ ደቂቃ ያህል ይወስዳል።</string>
+    <string name="autopilot_made">ከ%1$s ጀምሮ ቀጥታ ነው።</string>
+    <string name="autopilot_undo">ይህን ለውጥ ቀልብስ</string>
+    <string name="autopilot_undo_confirm">ከዚህ በኋላ መተግበሪያውን ለውጠዋል። መቀልበስ እነዚያን የኋላ ለውጦችም ያስወግዳል። ቢሆንም ይቀልበስ?</string>
+    <string name="autopilot_undo_anyway">ቢሆንም ቀልብስ</string>
+    <string name="autopilot_failed">ለውጡ ሊደረግ አልቻለም። ምንም አልታተመም።</string>
+    <string name="autopilot_reverted">%1$s ተቀልብሷል</string>
+    <string name="autopilot_result_pending">ውጤቶች በ%1$s፦ የቀደመው ሳምንት እና የኋለኛው ሳምንት %2$s።</string>
+    <string name="autopilot_result_too_few">%1$s፦ በቀደመው ሳምንት %2$d፣ በኋለኛው ሳምንት %3$d። ይህ መርዳቱን ለማወቅ ጎብኚዎች በጣም ጥቂት ናቸው።</string>
+    <string name="autopilot_result_early">%1$s፦ በቀደመው ሳምንት %2$d፣ በኋለኛው ሳምንት %3$d (%4$s)። የመጀመሪያ ምልክት፦ ጎብኚዎች አሁንም ጥቂት ናቸው።</string>
+    <string name="autopilot_result_clear">%1$s፦ በቀደመው ሳምንት %2$d፣ በኋለኛው ሳምንት %3$d (%4$s)።</string>
+    <string name="autopilot_result_manual">በዚያ ሳምንት እርስዎም መተግበሪያውን ለውጠዋል፣ ስለዚህ ንጽጽሩ ሁለቱንም ለውጦች ያቀላቅላል።</string>
+    <string name="autopilot_history_title">ቀደምት ሐሳቦች</string>
+    <string name="autopilot_status_proposed">እርስዎን በመጠበቅ ላይ</string>
+    <string name="autopilot_status_making">በመሰራት ላይ</string>
+    <string name="autopilot_status_made">ቀጥታ</string>
+    <string name="autopilot_status_skipped">ተዘሏል</string>
+    <string name="autopilot_status_expired">ጊዜው አልፏል</string>
+    <string name="autopilot_status_failed">አልተሳካም</string>
+    <string name="autopilot_status_reverted">ተቀልብሷል</string>
+    <string name="autopilot_status_measured">ተለክቷል</string>
+    <string name="autopilot_error_not_published">መጀመሪያ መተግበሪያውን ያትሙ፦ Autopilot በታተሙ መተግበሪያዎች ላይ ይሰራል።</string>
+    <string name="autopilot_error_no_sign_in">ምዝገባዎች ግብ ሊሆኑ የሚችሉት መግቢያ ላላቸው መተግበሪያዎች ብቻ ነው።</string>
+    <string name="autopilot_error_needs_pro">Autopilot የPro አካል ነው።</string>
+    <string name="autopilot_error_later_changes">የኋላ ለውጦችም ይቀለበሳሉ።</string>
+    <string name="autopilot_error_expired">የዚህ ሐሳብ ጊዜ አልፏል።</string>
+    <string name="autopilot_error_not_open">ይህ ሐሳብ ከአሁን በኋላ ክፍት አይደለም።</string>
+    <string name="autopilot_error_cannot_undo">ይህ ለውጥ ከአሁን በኋላ እዚህ ሊቀለበስ አይችልም። የስሪት ዝርዝሩን ይጠቀሙ።</string>
+    <string name="autopilot_error_revert_failed">መቀልበስ አልተሳካም። እንደገና ይሞክሩ፣ ወይም የስሪት ዝርዝሩን ይጠቀሙ።</string>
+    <string name="autopilot_error_generic">የሆነ ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።</string>
+</resources>

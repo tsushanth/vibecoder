@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Autopilot card on a project (docs/AUTOPILOT.md): one proposed change a week toward one goal; nothing changes until the creator approves. -->
+<resources>
+    <string name="autopilot_title">Autopilot</string>
+    <string name="autopilot_hint">Un cop per setmana, un petit canvi per ajudar la teva app a assolir el seu objectiu. No canvia res fins que no ho aprovis.</string>
+    <string name="autopilot_goal_label">Objectiu</string>
+    <string name="autopilot_goal_visitors">Més visitants</string>
+    <string name="autopilot_goal_signups">Més registres</string>
+    <string name="autopilot_goal_returning">Més visitants recurrents</string>
+    <string name="autopilot_metric_visitors">visitants</string>
+    <string name="autopilot_metric_signups">registres</string>
+    <string name="autopilot_metric_returning">visitants recurrents</string>
+    <string name="autopilot_now">Últims 7 dies: %1$d %2$s</string>
+    <string name="autopilot_turn_on">Activa Autopilot</string>
+    <string name="autopilot_turn_off">Desactiva</string>
+    <string name="autopilot_waiting">La següent idea arribarà en una setmana. Una app sense visitants no rep cap idea: comparteix primer el teu enllaç.</string>
+    <string name="autopilot_proposal_title">La idea d\'aquesta setmana</string>
+    <string name="autopilot_why">Per què: %1$s</string>
+    <string name="autopilot_risk_copy">Text</string>
+    <string name="autopilot_risk_layout">Disseny</string>
+    <string name="autopilot_risk_feature">Funció nova</string>
+    <string name="autopilot_approve">Aprova i fes el canvi</string>
+    <string name="autopilot_approve_note">Compta com un dels teus canvis i el pots desfer amb un toc.</string>
+    <string name="autopilot_skip">Omet</string>
+    <string name="autopilot_expires">Oberta fins al %1$s.</string>
+    <string name="autopilot_making">S\'està fent el canvi. Triga un minut, més o menys.</string>
+    <string name="autopilot_made">En línia des del %1$s.</string>
+    <string name="autopilot_undo">Desfés aquest canvi</string>
+    <string name="autopilot_undo_confirm">Has canviat l\'app després d\'això. Desfer-ho també elimina aquells canvis posteriors. Vols desfer-ho igualment?</string>
+    <string name="autopilot_undo_anyway">Desfés igualment</string>
+    <string name="autopilot_failed">No s\'ha pogut fer el canvi. No s\'ha publicat res.</string>
+    <string name="autopilot_reverted">desfet el %1$s</string>
+    <string name="autopilot_result_pending">Resultats el %1$s: %2$s la setmana anterior i la posterior.</string>
+    <string name="autopilot_result_too_few">%1$s: %2$d la setmana anterior, %3$d la setmana posterior. Massa pocs visitants per saber si ha ajudat.</string>
+    <string name="autopilot_result_early">%1$s: %2$d la setmana anterior, %3$d la setmana posterior (%4$s). Primer indici: encara pocs visitants.</string>
+    <string name="autopilot_result_clear">%1$s: %2$d la setmana anterior, %3$d la setmana posterior (%4$s).</string>
+    <string name="autopilot_result_manual">També vas canviar l\'app aquella setmana, així que la comparació barreja tots dos canvis.</string>
+    <string name="autopilot_history_title">Idees anteriors</string>
+    <string name="autopilot_status_proposed">Pendent de tu</string>
+    <string name="autopilot_status_making">En curs</string>
+    <string name="autopilot_status_made">En línia</string>
+    <string name="autopilot_status_skipped">Omesa</string>
+    <string name="autopilot_status_expired">Caducada</string>
+    <string name="autopilot_status_failed">Ha fallat</string>
+    <string name="autopilot_status_reverted">Desfeta</string>
+    <string name="autopilot_status_measured">Mesurada</string>
+    <string name="autopilot_error_not_published">Primer publica l\'app: Autopilot funciona amb apps publicades.</string>
+    <string name="autopilot_error_no_sign_in">Els registres només poden ser l\'objectiu en apps amb inici de sessió.</string>
+    <string name="autopilot_error_needs_pro">Autopilot forma part de Pro.</string>
+    <string name="autopilot_error_later_changes">També es desfarien els canvis posteriors.</string>
+    <string name="autopilot_error_expired">Aquesta idea ha caducat.</string>
+    <string name="autopilot_error_not_open">Aquesta idea ja no està oberta.</string>
+    <string name="autopilot_error_cannot_undo">Aquest canvi ja no es pot desfer aquí. Fes servir la llista de versions.</string>
+    <string name="autopilot_error_revert_failed">No s\'ha pogut desfer. Torna-ho a provar o fes servir la llista de versions.</string>
+    <string name="autopilot_error_generic">Alguna cosa ha anat malament. Torna-ho a provar.</string>
+</resources>

@@ -80,6 +80,8 @@ fun VibeBuildNavGraph() {
             if (tap.projectId != null && tap.token != null) com.kreativekoala.vibecoder.ui.nextstep.NextStepLink.offer(com.kreativekoala.vibecoder.ui.nextstep.NextStepLinkTap(tap.projectId, tap.token))
         } else {
             pushViewModel.onOpened(tap.kind)
+            // An Autopilot notice: the app's screen brings its Autopilot card into view.
+            if (tap.autopilot && tap.projectId != null) com.kreativekoala.vibecoder.ui.apps.autopilot.AutopilotLink.offer(tap.projectId)
         }
         tap.projectId?.let { id ->
             navController.navigate(Screen.ProjectDetail.createRoute(id)) { launchSingleTop = true }

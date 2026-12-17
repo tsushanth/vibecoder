@@ -539,6 +539,13 @@ fun ProjectDetailScreen(
                         VisitorsSection(projectId = project.id)
                     }
 
+                    // Autopilot: one proposed change a week toward one goal (creator only); hides itself while the server keeps it off
+                    Spacer(modifier = Modifier.height(12.dp))
+                    com.kreativekoala.vibecoder.ui.apps.autopilot.AutopilotSection(
+                        projectId = project.id,
+                        onAppChanged = { viewModel.reloadAfterOutsideChange(project.id) }
+                    )
+
                     // What people sent to the published app (creator only); hides itself while the server's data view is off
                     Spacer(modifier = Modifier.height(12.dp))
                     DataSection(projectId = project.id)
