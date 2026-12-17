@@ -43,7 +43,7 @@ export async function readRaw(req, max) {
     return size > max ? { error: 413 } : { value: Buffer.concat(chunks) };
 }
 
-export function createHandler({ inboxEnabled, guestEnabled, dataAdmin, purgeApp, dataExecutor, storageService, authService, appStore, secretStore, limiter, globalAiLimiter, meter, fetchImpl, resolve, openRouterKey, log = () => {}, baseDomain, adminToken, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, connectWebhook, limiterStore, payHttp, notifyHttp, verifyHttp, verifyAdmin, jobsAdmin, usage, usageAdmin, limitsFor, maxInflight = Infinity }) {
+export function createHandler({ inboxEnabled, guestEnabled, dataAdmin, purgeApp, dataExecutor, storageService, authService, appStore, secretStore, limiter, globalAiLimiter, meter, fetchImpl, resolve, openRouterKey, log = () => {}, baseDomain, adminToken, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, connectWebhook, limiterStore, payHttp, notifyHttp, verifyHttp, googleAuth, verifyAdmin, jobsAdmin, usage, usageAdmin, limitsFor, maxInflight = Infinity }) {
     const admin = adminToken ? createAdmin({ inboxEnabled, guestEnabled, dataAdmin, purgeApp, token: adminToken, jobsAdmin, usageAdmin, verifyAdmin, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, secretStore, limiterStore, baseDomain, dataExecutor }) : null;
     const aiLimiter = {
         async check(a) {
@@ -91,6 +91,10 @@ export function createHandler({ inboxEnabled, guestEnabled, dataAdmin, purgeApp,
             if (verifyHttp) { // vibe.verify (platform/verify): answers null for any other path; 503 verify_unavailable while the feature is off
                 const vout = await verifyHttp.handle(req, url, req.headers['fly-client-ip'] || req.socket.remoteAddress || '');
                 if (vout) { appId = vout.appId; route = `verify/${vout.op}`; if (req.method === 'POST') ukind = kindForRoute(route); headers = { ...headers, ...vout.headers }; return send(vout.status, vout.body); }
+            }
+            if (googleAuth) { // Google sign-in (auth/google.js): answers null for any other path; 404 while GOOGLE_AUTH_ENABLED is off
+                const gout = await googleAuth.handle(req, url, req.headers['fly-client-ip'] || req.socket.remoteAddress || '');
+                if (gout) { appId = gout.appId; route = gout.route; headers = { ...headers, ...gout.headers }; return send(gout.status, gout.body); }
             }
             if (connectWebhook && url.pathname === CONNECT_WEBHOOK_PATH) { // the ONE platform Stripe Connect webhook (pay/connect.js); called by Stripe, never a browser
                 route = 'pay/connect-webhook';

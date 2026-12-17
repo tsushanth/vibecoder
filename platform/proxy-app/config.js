@@ -37,6 +37,10 @@ export function loadConfig(env = process.env) {
     if (stripeKey && !/^(sk|rk)_(test|live)_[A-Za-z0-9]{8,}$/.test(stripeKey)) throw new Error('invalid setting STRIPE_SECRET_KEY: expected a Stripe secret or restricted key');
     const connectWebhookSecret = env.STRIPE_CONNECT_WEBHOOK_SECRET?.trim() || null;
     if (connectWebhookSecret && !/^whsec_[A-Za-z0-9_]{8,}$/.test(connectWebhookSecret)) throw new Error('invalid setting STRIPE_CONNECT_WEBHOOK_SECRET: expected whsec_...');
+    // Google sign-in for end users (auth/google.js): OFF unless GOOGLE_AUTH_ENABLED is exactly "true"; then both client settings are required.
+    const googleOn = env.GOOGLE_AUTH_ENABLED === 'true';
+    const google = googleOn ? { clientId: need(env, 'GOOGLE_OAUTH_CLIENT_ID'), clientSecret: need(env, 'GOOGLE_OAUTH_CLIENT_SECRET') } : null;
+    if (google && !/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(google.clientId)) throw new Error('invalid setting GOOGLE_OAUTH_CLIENT_ID: expected <number>-<id>.apps.googleusercontent.com');
     const config = {
         port: int(env, 'PORT', 8080, { min: 1, max: 65535 }),
         dbPoolMax,
@@ -54,6 +58,7 @@ export function loadConfig(env = process.env) {
         inboxEnabled: env.INBOX_ENABLED === 'true', // the `inbox` table access level (the maker reads the rows in the VibeBuild dashboard); anything but exactly "true" is off
         guestEnabled: env.GUEST_WRITE_ENABLED === 'true', // the `guest` table access level (anyone reads, anyone adds one row without sign-in); anything but exactly "true" is off
         authCodeEnabled: env.AUTH_CODE_ENABLED === 'true', // sign-in by emailed one-time code next to the link; anything but exactly "true" is off
+        googleAuthEnabled: googleOn, // "Continue with Google" for end users (auth/google.js); client id and secret on secrets.google
         verify: loadVerifyConfig(env),                 // vibe.verify: OFF unless VERIFY_ENABLED is exactly "true"; provider keys on verify.secrets (non-enumerable)
         jobsEnabled: env.JOBS_ENABLED === 'true',   // scheduled jobs run only when this is exactly "true"; default off
         jobsTickMs: int(env, 'JOBS_TICK_MS', 30_000, { min: 1000, max: 600_000 }),
@@ -65,6 +70,6 @@ export function loadConfig(env = process.env) {
         platformAiDailyMicros: int(env, 'PLATFORM_AI_DAILY_MICROS', 2_000_000, { min: 0, max: 1_000_000_000 }),
     };
     // non-enumerable so JSON.stringify and console.log of the config never print secrets
-    Object.defineProperty(config, 'secrets', { value: { databaseUrl, masterKey, openRouterKey, adminToken, resendKey, stripeKey, connectWebhookSecret, r2: r2.every(Boolean) ? { accountId: r2[0], bucket: r2[1], accessKeyId: r2[2], secretAccessKey: r2[3] } : null }, enumerable: false });
+    Object.defineProperty(config, 'secrets', { value: { databaseUrl, masterKey, openRouterKey, adminToken, resendKey, stripeKey, connectWebhookSecret, google, r2: r2.every(Boolean) ? { accountId: r2[0], bucket: r2[1], accessKeyId: r2[2], secretAccessKey: r2[3] } : null }, enumerable: false });
     return config;
 }
