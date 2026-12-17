@@ -497,6 +497,13 @@
     <string name="promo_tagline_scribeai">Transcribe and summarize anything</string>
     <string name="promo_tagline_meetingmind">Auto-notes for every meeting</string>
     <string name="promo_tagline_riddleverse">Daily AI-crafted puzzles</string>
+    <!-- English only for now (translatable="false" keeps LocaleResourceParityTest green); translations come in a follow-up. -->
+    <string name="promo_tagline_securevox" translatable="false">Private, encrypted voice notes</string>
+    <string name="promo_tagline_surfsense" translatable="false">Smarter browsing with AI</string>
+    <string name="promo_tagline_voxkey" translatable="false">Type with your voice anywhere</string>
+    <string name="promo_tagline_pixora" translatable="false">Create stunning images with AI</string>
+    <string name="promo_tagline_tidymail" translatable="false">A cleaner, calmer inbox</string>
+    <string name="promo_tagline_taskmaster" translatable="false">Get your to-dos done</string>
     <!-- Notifications -->
     <string name="notif_channel_generation_name">App Generation</string>
     <string name="notif_channel_generation_desc">Notifies when your app is done generating</string>

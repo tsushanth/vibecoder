@@ -42,8 +42,14 @@ internal fun promoTaglineRes(id: AppId): Int? = when (id) {
     AppId.SCRIBEAI -> R.string.promo_tagline_scribeai
     AppId.MEETINGMIND -> R.string.promo_tagline_meetingmind
     AppId.RIDDLEVERSE -> R.string.promo_tagline_riddleverse
+    AppId.SECUREVOX -> R.string.promo_tagline_securevox
+    AppId.SURFSENSE -> R.string.promo_tagline_surfsense
+    AppId.VOXKEY -> R.string.promo_tagline_voxkey
+    AppId.PIXORA -> R.string.promo_tagline_pixora
+    AppId.TIDYMAIL -> R.string.promo_tagline_tidymail
+    AppId.TASKMASTER -> R.string.promo_tagline_taskmaster
     AppId.VIBEBUILD -> null // never promoted to itself
-    else -> null // apps added to the shared kit later (it has 6 more since 15 Dec 2026) show the kit's own tagline
+    // No `else` on purpose: a new app in the shared kit must fail the build here so it gets a tagline.
 }
 
 /**
