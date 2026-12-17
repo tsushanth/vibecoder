@@ -33,6 +33,12 @@ export function installFake(w) {
                 return { id: user.id, email: user.email };
             });
         },
+        // Google: the real call leaves the page and comes back signed in; here it signs in at once so the screen after it is checked
+        googleAvailable: true,
+        googleError: null,
+        signInWithGoogle: function () {
+            return Promise.resolve().then(function () { signedIn = true; notify({ id: user.id, email: user.email }); return { ok: true }; });
+        },
         signOut: function () { signedIn = false; notify(null); return Promise.resolve({ ok: true }); },
         onChange: function (fn) {
             if (typeof fn !== 'function') return function () {};

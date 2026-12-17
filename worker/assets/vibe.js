@@ -515,4 +515,37 @@
     });
   };
   /* END vibe.auth.code */
+  /* BEGIN vibe.auth.google */
+  // "Continue with Google". The platform's own Google screen shows the VibeBuild brand; show the app's own name on your sign-in screen.
+  //   vibe.auth.googleAvailable     -> false where Google refuses to sign in (an Android app's built-in browser, Facebook/Instagram/LINE
+  //                                    in-app browsers, an exported Android app, an iframe, plain http). Then offer the emailed code only.
+  //   vibe.auth.signInWithGoogle()  -> leaves the page for Google and comes back signed in (vibe.auth.ready / onChange report the user)
+  //   vibe.auth.googleError         -> null, or why the last Google sign-in did not finish: 'cancelled' | 'expired' | 'email_not_verified' |
+  //                                    'rate_limited' | 'app_disabled' | 'google_failed' | 'unavailable'
+  var gUa = ''; try { gUa = String(navigator.userAgent || ''); } catch (e) { /* no navigator */ }
+  var gTop = true; try { gTop = window.top === window.self; } catch (e) { gTop = false; }
+  var gOk = gTop && !devNative() && !/; wv\)|\bFBA[NV]\/|Instagram|\bLine\//.test(gUa);
+  try { gOk = gOk && location.protocol === 'https:'; } catch (e) { gOk = false; }
+  var gErr = null;
+  try {
+    var gm = /[?&]vibe_login_error=([a-z_]{1,40})(?:&|$)/.exec(location.search || '');
+    if (gm) {
+      gErr = gm[1];
+      var gq = location.search.replace(/([?&])vibe_login_error=[^&]*&?/, '$1').replace(/[?&]$/, '');
+      window.history.replaceState(null, '', location.pathname + gq + (location.hash || ''));
+    }
+  } catch (e) { /* history unavailable */ }
+  window.vibe.auth.googleAvailable = gOk;
+  window.vibe.auth.googleError = gErr;
+  window.vibe.auth.signInWithGoogle = function () {
+    return Promise.resolve().then(function () {
+      if (!appId) throw fail('vibe: app id unknown (set window.VIBE_APP_ID for custom domains)', 0, 'no_app_id');
+      if (!gOk) throw fail('vibe.auth.signInWithGoogle: Google sign-in does not work here; use the emailed code', 0, 'unsupported');
+      var u = new URL(location.href);
+      u.searchParams.delete('vibe_login'); u.searchParams.delete('vibe_login_error');
+      location.assign(BASE + '/' + encodeURIComponent(appId) + '/auth/google/start?return=' + encodeURIComponent(u.toString()));
+      return { ok: true };
+    });
+  };
+  /* END vibe.auth.google */
 })();

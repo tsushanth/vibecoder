@@ -1,18 +1,23 @@
 // The browser SDK (assets/vibe.js) carries an optional block that only makes sense when the matching platform feature is switched on:
 //   vibe.auth.requestCode / verifyCode  (AUTH_CODE_ENABLED: the proxy's AUTH_CODE_ENABLED must be on too)
+//   vibe.auth.signInWithGoogle / googleAvailable / googleError  (AUTH_GOOGLE_ENABLED: the proxy's GOOGLE_AUTH_ENABLED must be on too)
 // With the flag off the block is cut out, so the SDK an app ships with is byte-for-byte the one it shipped with before the block
 // existed. An app that already calls them keeps the block either way: a change must never take its sign-in away.
 const AUTH_CODE = /  \/\* BEGIN vibe\.auth\.code \*\/[\s\S]*?\/\* END vibe\.auth\.code \*\/\n/;
 const AUTH_CODE_CALL = /\bvibe\.auth\.(?:requestCode|verifyCode)\b/;
+const AUTH_GOOGLE = /  \/\* BEGIN vibe\.auth\.google \*\/[\s\S]*?\/\* END vibe\.auth\.google \*\/\n/;
+const AUTH_GOOGLE_CALL = /\bvibe\.auth\.(?:signInWithGoogle|googleAvailable|googleError)\b/;
 
-export function withSdkFlags(sdk, { authCode = false } = {}) {
+export function withSdkFlags(sdk, { authCode = false, authGoogle = false } = {}) {
     if (typeof sdk !== 'string') return sdk;
-    return authCode ? sdk : sdk.replace(AUTH_CODE, '');
+    let out = authCode ? sdk : sdk.replace(AUTH_CODE, '');
+    if (!authGoogle) out = out.replace(AUTH_GOOGLE, '');
+    return out;
 }
 
-export function usesAuthCode(files) {
-    return Object.entries(files || {}).some(([p, c]) => /\.(html?|js|mjs)$/i.test(p) && p.split('/').pop() !== 'vibe.js' && typeof c === 'string' && AUTH_CODE_CALL.test(c));
-}
+const appCode = (files, re) => Object.entries(files || {}).some(([p, c]) => /\.(html?|js|mjs)$/i.test(p) && p.split('/').pop() !== 'vibe.js' && typeof c === 'string' && re.test(c));
+export const usesAuthCode = (files) => appCode(files, AUTH_CODE_CALL);
+export const usesAuthGoogle = (files) => appCode(files, AUTH_GOOGLE_CALL);
 
 /** Exactly "true" turns a flag on; anything else (unset, "1", "TRUE", " true") is off. */
 export const flagOn = (env, name) => !!env && env[name] === 'true';
@@ -25,3 +30,14 @@ Use it INSTEAD of the sign-in link when the app is meant to run as an installed 
 - Keep the email the person typed in a variable for verifyCode; never log or store the code. Offer "Send a new code" (calls requestCode again, at most a few times an hour).
 `;
 export const withAuthCodeRules = (rules, enabled) => (enabled ? `${rules}\n${AUTH_CODE_RULES}` : rules);
+
+export const AUTH_GOOGLE_RULES = `
+## Sign-in with Google (vibe.auth.signInWithGoogle)
+When the app has sign-in, the sign-in screen is:
+1. A heading with the app's own name: "Sign in to <App name>" (the real name of this app, never "VibeBuild", a placeholder or an id).
+2. A "Continue with Google" button (white, with the Google "G" mark as inline SVG, the text exactly "Continue with Google"), shown ONLY when vibe.auth.googleAvailable is true. Its click calls vibe.auth.signInWithGoogle(): the page leaves for Google and comes back signed in, so wait on vibe.auth.ready and vibe.auth.onChange as for a link sign-in. Never call it on page load, only from that click.
+3. Below it, "or" and the emailed-code sign-in (an email field, then the 6-digit code), which is always shown and is the only option when vibe.auth.googleAvailable is false (Google refuses to sign in inside an installed Android app or an in-app browser).
+- After the page loads, if vibe.auth.googleError is set, show one short line above the buttons: "cancelled" -> "Google sign-in was cancelled.", anything else -> "Google sign-in did not work. Try again or use the emailed code."
+- Do not write your own Google OAuth code, client ids or Google script tags; the platform handles it.
+`;
+export const withAuthGoogleRules = (rules, enabled) => (enabled ? `${rules}\n${AUTH_GOOGLE_RULES}` : rules);
