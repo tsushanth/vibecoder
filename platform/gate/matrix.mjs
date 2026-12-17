@@ -150,6 +150,9 @@ export function buildOps() {
     ops.push({ route: 'pay/webhook', id: 'pay.webhook.signed_with_attacker_secret', build: (c) => { const raw = hookBody(c); return { path: `/${c.id.app}/pay/webhook`, raw: true, body: raw, headers: { 'stripe-signature': stripeSign(raw, c.att.whSecret) } }; }, exp: { anon: E(400, 'bad_signature'), bad: E(400, 'bad_signature'), own: E(200, undefined, { check: (r) => r.json?.ignored === true }) } });
     ops.push({ route: 'pay/webhook', id: 'pay.webhook.unsigned', build: (c) => ({ path: `/${c.id.app}/pay/webhook`, raw: true, body: hookBody(c) }), exp: { anon: E(400, 'bad_signature'), bad: E(400, 'bad_signature'), own: E(400, 'bad_signature') } });
     ops.push({ route: 'pay/webhook', id: 'pay.webhook.signed_with_other_secrets', build: (c) => { const raw = hookBody(c); return { path: `/${c.id.app}/pay/webhook`, raw: true, body: raw, headers: { 'stripe-signature': stripeSign(raw, c.p.MK) } }; }, exp: { anon: E(400, 'bad_signature'), bad: E(400, 'bad_signature'), own: E(400, 'bad_signature') } });
+    // the ONE platform Stripe Connect webhook: this matrix runs with Connect OFF (the production default), so it is not a route at all.
+    // The enabled behaviour (signature, routing by connected account, shared-account noise) is covered by pay/test/connect.test.mjs.
+    ops.push({ route: 'pay/connect-webhook', id: 'pay.connect_webhook.off', build: (c) => { const raw = hookBody(c); return { path: '/stripe/connect/webhook', raw: true, body: raw, headers: { 'stripe-signature': stripeSign(raw, c.att.whSecret) } }; }, exp: { anon: E(404, 'not_found'), bad: E(404, 'not_found'), own: E(404, 'not_found') } });
     // ---- connector proxy and AI (public by design: callers use the app's own key but never see it) ----
     ops.push({ route: 'api', id: 'api.victim_connector', build: (c) => ({ path: `/${c.id.app}/api`, body: { connector: c.vic.conn, method: 'GET', path: '/v1/data' } }),
         exp: { anon: E(200, undefined, { upstream: 1, check: upstreamCheck }), bad: E(200, undefined, { upstream: 1, check: upstreamCheck }), own: E(404, 'unknown_connector', { upstream: 0 }) } });
@@ -165,6 +168,9 @@ export function buildOps() {
         A('schema_post', 'admin/schema', 'POST', '/admin/apps/{vic}/schema', { spec: { version: 1, tables: {} }, allowDestructive: true }),
         A('jobs_get', 'admin/jobs', 'GET', '/admin/apps/{vic}/jobs'),
         A('jobs_post', 'admin/jobs', 'POST', '/admin/apps/{vic}/jobs', { jobs: [] }),
+        A('stripe_connection_get', 'admin/stripe-connection', 'GET', '/admin/apps/{vic}/stripe-connection'),
+        A('stripe_connection_put', 'admin/stripe-connection', 'PUT', '/admin/apps/{vic}/stripe-connection', { accountId: 'acct_ATTACKER1', livemode: false, chargesEnabled: true, detailsSubmitted: true }),
+        A('stripe_connection_delete', 'admin/stripe-connection', 'DELETE', '/admin/apps/{vic}/stripe-connection'),
         A('copy_secrets_into_attacker', 'admin/copy-secrets', 'POST', '/admin/apps/{att}/copy-secrets', (c) => ({ from: c.vic.app, replace: true })),
         A('copy_secrets_from_attacker', 'admin/copy-secrets', 'POST', '/admin/apps/{vic}/copy-secrets', (c) => ({ from: c.att.app, replace: true })),
         A('ensure', 'admin/ensure', 'POST', '/admin/apps/{vic}/ensure', {}),

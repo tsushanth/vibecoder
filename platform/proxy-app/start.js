@@ -36,6 +36,7 @@ import { startScheduler } from '../jobs/scheduler.js';
 import { createPayService } from '../pay/service.js';
 import { createPayHttp } from '../pay/http.js';
 import { createOrderStore } from '../pay/orderStore.js';
+import { createConnectStore, createConnectWebhook } from '../pay/connect.js';
 
 async function dnsResolve(host) {
     const [a, b] = await Promise.allSettled([dns.resolve4(host), dns.resolve6(host)]);
@@ -115,7 +116,15 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
         const purgeVerify = () => verifyStore.purge({ today: new Date().toISOString().slice(0, 10) }).catch(() => {});
         purgeVerify(); verifyPurgeTimer = setInterval(purgeVerify, 86_400_000); verifyPurgeTimer.unref();
     }
-    const payService = createPayService({ secretStore: stores.secretStore, limiter, limiterStore: stores.limiterStore, orderStore: createOrderStore({ pool }), auth: authService, fetchImpl, baseDomain: config.baseDomain });
+    // Stripe Connect: the connection table is always readable by the admin API (the backend writes it before the switch is on in the
+    // proxy), but checkout uses it and the platform webhook answers only while stripeConnect.enabled.
+    const connectStore = createConnectStore({ pool });
+    const orderStore = createOrderStore({ pool });
+    const sc = config.stripeConnect || { enabled: false, feeBps: 0 };
+    const payService = createPayService({ secretStore: stores.secretStore, limiter, limiterStore: stores.limiterStore, orderStore, auth: authService, fetchImpl, baseDomain: config.baseDomain,
+        connect: sc.enabled ? { enabled: true, platformKey: config.secrets.stripeKey, feeBps: sc.feeBps, store: connectStore } : null });
+    const connectWebhook = sc.enabled ? createConnectWebhook({ webhookSecret: config.secrets.connectWebhookSecret, connectStore, orderStore, limiterStore: stores.limiterStore, log }) : undefined;
+    const copySecrets = async (from, to, opts) => { const n = await stores.copySecrets(from, to, opts); await connectStore.copy(from, to, opts); return n; };
     // The maker's dashboard names the person behind a row of an `inbox` table, and can remove everything one person has in the app.
     const peopleStorage = createStorageStore({ pool });
     const people = {
@@ -140,7 +149,7 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
         appStore: stores.appStore, secretStore: stores.secretStore, limiter, globalAiLimiter,
         meter, fetchImpl, resolve, maxInflight: config.maxInflight,
         openRouterKey: config.secrets.openRouterKey, log, baseDomain: config.baseDomain,
-        adminToken: config.secrets.adminToken, upsertApp: stores.upsertApp, ensureApp: stores.ensureApp, setEnabled: stores.setEnabled, setDomains: stores.setDomains, setManifest: stores.setManifest, copySecrets: stores.copySecrets, limiterStore: stores.limiterStore,
+        adminToken: config.secrets.adminToken, upsertApp: stores.upsertApp, ensureApp: stores.ensureApp, setEnabled: stores.setEnabled, setDomains: stores.setDomains, setManifest: stores.setManifest, copySecrets, connectStore, connectWebhook, limiterStore: stores.limiterStore,
     });
     // usage_daily keeps 90 days; older rows are purged at start and then daily
     const purge = () => stores.purgeUsageDaily(new Date(Date.now() - 90 * 86_400_000).toISOString().slice(0, 10)).catch(() => {});

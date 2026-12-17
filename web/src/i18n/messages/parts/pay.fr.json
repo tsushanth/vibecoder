@@ -6,6 +6,16 @@
     "step1": "Dans votre tableau de bord Stripe, ouvrez Développeurs → Clés API et copiez la clé secrète. Collez-la ci-dessous, dans Clés de l'app.",
     "step2": "Commencez avec une clé de test (elle commence par sk_test_) et faites un achat avec une carte de test Stripe. Passez à votre clé live quand tout marche.",
     "step3": "Ajoutez dans Stripe (Développeurs → Webhooks) l'adresse de webhook affichée dans Clés de l'app, puis collez son secret de signature, pour que les commandes payées soient enregistrées.",
-    "action": "Ajouter ma clé Stripe"
+    "action": "Ajouter ma clé Stripe",
+    "connect": {
+      "body": "Connectez votre compte Stripe pour que les acheteurs puissent vous payer. L'argent arrive directement sur votre compte Stripe.",
+      "action": "Se connecter avec Stripe",
+      "pending": "Stripe a encore besoin de quelques informations avant que les paiements puissent commencer.",
+      "connected": "Stripe connecté : les acheteurs paient sur votre compte Stripe.",
+      "testMode": "(mode test)",
+      "disconnect": "Déconnecter",
+      "disconnectConfirm": "Déconnecter Stripe ? Les acheteurs ne pourront plus payer tant que vous ne l'aurez pas reconnecté. Votre compte Stripe lui-même ne change pas.",
+      "error": "Un problème est survenu. Veuillez réessayer."
+    }
   }
 }

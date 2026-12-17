@@ -25,14 +25,16 @@ const hasPay = (app) => Number.isInteger(app?.pay?.items) && app.pay.items > 0;
 
 // The secrets an app's manifest asks for, one entry per secret name with the connectors that use it, then the Stripe keys when
 // the app sells things (connector 'pay', with a short `purpose` hint). Names and hints only.
-function requiredFrom(app) {
+// With Stripe Connect on (stripeConnect passed), the Stripe keys are only asked for when the creator already stored a secret key:
+// the older manual path keeps working for them, and everyone else gets the "Connect with Stripe" button instead.
+function requiredFrom(app, { askStripeKeys = true } = {}) {
     const byName = new Map();
     for (const c of Array.isArray(app?.connectors) ? app.connectors : []) {
         if (!c || typeof c.name !== 'string' || !c.secret || !SECRET_NAME.test(String(c.secret.name || ''))) continue;
         byName.set(c.secret.name, [...(byName.get(c.secret.name) || []), c.name]);
     }
     const purposes = new Map();
-    if (hasPay(app)) for (const { name, purpose } of PAY_SECRETS) { byName.set(name, [...(byName.get(name) || []), 'pay']); purposes.set(name, purpose); }
+    if (hasPay(app) && askStripeKeys) for (const { name, purpose } of PAY_SECRETS) { byName.set(name, [...(byName.get(name) || []), 'pay']); purposes.set(name, purpose); }
     return [...byName].map(([name, connectors]) => ({ name, connectors, ...(purposes.has(name) ? { purpose: purposes.get(name) } : {}) }));
 }
 
@@ -44,7 +46,7 @@ function payWebhookUrl(subdomains, proxyPublicUrl) {
     return sub ? `${String(proxyPublicUrl).replace(/\/+$/, '')}/${sub}/pay/webhook` : null;
 }
 
-export function createSecretsRouter({ supabase = defaultSupabase, verifyUser = verifiedUserId, proxyAdmin, log = console.error, maxPerMinute = 60, baseDomain = process.env.BASE_DOMAIN || 'vibebuild.cc', proxyPublicUrl = process.env.PROXY_PUBLIC_URL || 'https://vibe-proxy.vibebuild.cc' }) {
+export function createSecretsRouter({ stripeConnect = null, supabase = defaultSupabase, verifyUser = verifiedUserId, proxyAdmin, log = console.error, maxPerMinute = 60, baseDomain = process.env.BASE_DOMAIN || 'vibebuild.cc', proxyPublicUrl = process.env.PROXY_PUBLIC_URL || 'https://vibe-proxy.vibebuild.cc' }) {
     const router = express.Router({ mergeParams: true });
     const fail = (res, op, id, e) => {
         log(`[secrets] ${op} failed project=${id} code=${e?.code || 'error'}`);
@@ -54,9 +56,12 @@ export function createSecretsRouter({ supabase = defaultSupabase, verifyUser = v
     // What the "payments are off" banner needs: whether the Stripe secret key is stored (`ready`) and, while it is not, how many
     // checkouts failed in the apps that run this project over the last 7 days (all of them `stripe_key_missing` while no key is
     // stored: platform/pay/service.js refuses before calling Stripe). Usage that cannot be read leaves the count out.
-    async function payStatus(secrets, subdomains) {
-        const ready = (secrets || []).some((s) => s?.name === 'STRIPE_SECRET_KEY');
-        const pay = { webhookUrl: payWebhookUrl(subdomains, proxyPublicUrl), ready };
+    async function payStatus(secrets, subdomains, projectId) {
+        const keyStored = (secrets || []).some((s) => s?.name === 'STRIPE_SECRET_KEY');
+        // Stripe Connect (only while STRIPE_CONNECT_ENABLED): { connected, chargesEnabled, detailsSubmitted, livemode }
+        const connect = stripeConnect ? await stripeConnect.status(projectId, subdomains) : null;
+        const ready = keyStored || !!(connect?.connected && connect.chargesEnabled);
+        const pay = { webhookUrl: payWebhookUrl(subdomains, proxyPublicUrl), ready, ...(connect ? { connect } : {}) };
         if (ready || typeof proxyAdmin.getUsage !== 'function') return pay;
         try {
             const counts = await Promise.all(subdomains.map((sub) => proxyAdmin.getUsage(sub, 7)
@@ -94,8 +99,9 @@ export function createSecretsRouter({ supabase = defaultSupabase, verifyUser = v
                 proxyAdmin.listSecrets(req.projectId).catch((e) => { if (e?.code === 'unknown_app') return []; throw e; }),
                 proxyAdmin.getApp(req.projectId).catch((e) => { if (e?.code === 'unknown_app') return null; throw e; }),
             ]);
-            const pay = hasPay(app) ? await payStatus(secrets, req.appSubdomains) : null;
-            res.json({ secrets, required: requiredFrom(app), ...(pay ? { pay } : {}) });
+            const pay = hasPay(app) ? await payStatus(secrets, req.appSubdomains, req.projectId) : null;
+            const askStripeKeys = !stripeConnect || (secrets || []).some((s) => s?.name === 'STRIPE_SECRET_KEY');
+            res.json({ secrets, required: requiredFrom(app, { askStripeKeys }), ...(pay ? { pay } : {}) });
         } catch (e) {
             fail(res, 'list', req.projectId, e);
         }

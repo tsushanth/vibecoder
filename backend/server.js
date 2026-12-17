@@ -36,6 +36,8 @@ import { startAutopilotSweep } from './lib/autopilot.js';
 import { createActivityRecorder } from './lib/activity.js';
 import Stripe from 'stripe';
 import { createProxyAdmin } from './services/proxyAdmin.js';
+import { createStripeConnect, connectEnabled } from './services/stripeConnect.js';
+import { createStripeConnectRouter, createStripeConnectReturnRouter } from './routes/stripeConnect.routes.js';
 import { supabase, supabaseAdmin } from './config/database.js';
 import { linkDeliveryEnabled, startExportSweep } from './lib/apkExport.js';
 import { startTierSweep } from './services/tierSync.js';
@@ -72,7 +74,13 @@ app.use(createActivityRecorder().middleware);
 // PROXY_ADMIN_URL (https) and PROXY_ADMIN_TOKEN (32+ characters) are set.
 const WEB_ORIGINS = ['https://vibebuild.cc', 'https://www.vibebuild.cc', 'https://vibebuild-web.fly.dev', 'http://localhost:3000'];
 const proxyAdmin = createProxyAdmin({ baseUrl: process.env.PROXY_ADMIN_URL, token: process.env.PROXY_ADMIN_TOKEN });
-app.use('/api/projects/:id/secrets', cors({ origin: WEB_ORIGINS }), createSecretsRouter({ proxyAdmin }));
+// Stripe Connect for creators' apps: off unless STRIPE_CONNECT_ENABLED=true (docs/STRIPE_CONNECT.md). Uses the platform STRIPE_SECRET_KEY.
+const stripeConnect = connectEnabled() && proxyAdmin.configured ? createStripeConnect({
+    stripe: new Stripe(process.env.STRIPE_SECRET_KEY), proxyAdmin, livemode: /^(sk|rk)_live_/.test(process.env.STRIPE_SECRET_KEY), clientId: process.env.STRIPE_CONNECT_CLIENT_ID || null,
+}) : null;
+app.use('/api/projects/:id/secrets', cors({ origin: WEB_ORIGINS }), createSecretsRouter({ proxyAdmin, stripeConnect }));
+app.use('/api/projects/:id/stripe-connect', cors({ origin: WEB_ORIGINS }), createStripeConnectRouter({ connect: stripeConnect, enabled: !!stripeConnect }));
+app.use('/api/stripe-connect/return', createStripeConnectReturnRouter());
 app.use('/api/projects/:id/usage', cors({ origin: WEB_ORIGINS }), createUsageRouter({ proxyAdmin }));
 // What a published app collected, for its maker (off until DATA_VIEW=on): token-authenticated, creator only, its own CORS.
 app.use('/api/projects/:id/data', cors({ origin: WEB_ORIGINS, exposedHeaders: ['Content-Disposition', 'X-Export-Rows', 'X-Export-Truncated'] }), createDataRouter({ proxyAdmin }));

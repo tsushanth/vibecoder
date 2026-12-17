@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { payHelpKey, paySection, payBanner, PAY_UI_KEYS, PAY_BANNER_KEYS } from './payKeys.ts';
+import { payHelpKey, paySection, payBanner, payConnect, PAY_UI_KEYS, PAY_BANNER_KEYS, PAY_CONNECT_KEYS } from './payKeys.ts';
 import { SUPPORTED_LOCALES } from '../i18n/locales.ts';
-import { stripeKeyProblem, safeWebhookUrl, parseSecretsResponse, buildSecretRows, submitSecret, SECRET_ERROR_KEYS, type SecretsClient } from './secrets.ts';
+import { stripeKeyProblem, safeWebhookUrl, safeStripeConnectUrl, createSecretsClient, parseSecretsResponse, buildSecretRows, submitSecret, SECRET_ERROR_KEYS, type SecretsClient } from './secrets.ts';
 
 // Fixtures are assembled at runtime from fragments so no source line looks like a credential to a scanner.
 const body = 'x'.repeat(24);
@@ -129,5 +129,49 @@ test('banner strings exist in every web language, and the tried line keeps its c
     }
     assert.match(m.payBanner.tried, /\{count, plural,.*#/, l);
     assert.match(m.payBanner.step2, /sk_test_/, l);
+  }
+});
+
+// ---- Stripe Connect (only while the server has it switched on: pay.connect present)
+test('parse: pay.connect is kept only when well formed, booleans only', () => {
+  const p = (connect: unknown) => parseSecretsResponse({ secrets: [], required: [], pay: { webhookUrl: null, connect } })?.pay?.connect;
+  assert.deepEqual(p({ connected: true, chargesEnabled: true, detailsSubmitted: true, livemode: false, accountId: 'acct_X' }), { connected: true, chargesEnabled: true, detailsSubmitted: true, livemode: false });
+  assert.deepEqual(p({ connected: false, chargesEnabled: 'yes' }), { connected: false, chargesEnabled: false, detailsSubmitted: false, livemode: false });
+  for (const bad of [undefined, null, 'x', [], { connected: 'true' }]) assert.equal(p(bad), undefined, JSON.stringify(bad));
+});
+test('connect view: off / pending / connected; null without connect (manual banner instead) or for a creator on the manual key', () => {
+  const data = (connect: object | undefined, secrets: string[] = [], tried?: number) => ({ secrets: secrets.map((name) => ({ name, updatedAt: null })), required: [], pay: { webhookUrl: null, ...(tried !== undefined ? { failedCheckouts7d: tried } : {}), ...(connect ? { connect: { chargesEnabled: false, detailsSubmitted: false, livemode: false, ...connect } } : {}) } });
+  assert.deepEqual(payConnect(data({ connected: false }, [], 3)), { state: 'off', tried: 3, livemode: false });
+  assert.deepEqual(payConnect(data({ connected: true }, [], 3)), { state: 'pending', tried: 3, livemode: false });
+  assert.deepEqual(payConnect(data({ connected: true, chargesEnabled: true, livemode: true }, [], 3)), { state: 'connected', tried: null, livemode: true });
+  assert.equal(payConnect(data(undefined)), null);
+  assert.equal(payConnect(data({ connected: false }, ['STRIPE_SECRET_KEY'])), null);
+  assert.equal(payConnect(data({ connected: true, chargesEnabled: true }, ['STRIPE_SECRET_KEY']))?.state, 'connected');
+  assert.equal(payConnect(null), null);
+});
+test('only Stripe https pages may be opened from the Connect button', () => {
+  assert.equal(safeStripeConnectUrl('https://connect.stripe.com/setup/s/acct_1/abc'), 'https://connect.stripe.com/setup/s/acct_1/abc');
+  for (const bad of ['http://connect.stripe.com/x', 'https://connect.stripe.com.evil.example/x', 'https://evilstripe.com/x', 'https://u:p@connect.stripe.com/', 'https://connect.stripe.com:8443/', 'javascript:alert(1)', 42, null]) assert.equal(safeStripeConnectUrl(bad), null, String(bad));
+});
+test('client: connectStart posts {client:"web"} to /stripe-connect/start and refuses a non-Stripe url; connectRemove sends DELETE', async () => {
+  const calls: { url: string; method?: string; body?: unknown }[] = [];
+  let answer: unknown = { url: 'https://connect.stripe.com/setup/s/acct_1/abc' };
+  const fetchImpl = (async (url: string, init: RequestInit) => { calls.push({ url, method: init.method, body: init.body }); return new Response(init.method === 'DELETE' ? null : JSON.stringify(answer), { status: init.method === 'DELETE' ? 204 : 200 }); }) as unknown as typeof fetch;
+  const c = createSecretsClient({ baseUrl: 'https://api.test', fetchImpl, withAuth: async (h) => ({ ...h, Authorization: 'Bearer t' }) });
+  assert.deepEqual(await c.connectStart('p1'), { ok: true, data: { url: 'https://connect.stripe.com/setup/s/acct_1/abc' } });
+  assert.deepEqual([calls[0].url, calls[0].method, calls[0].body], ['https://api.test/api/projects/p1/stripe-connect/start', 'POST', '{"client":"web"}']);
+  answer = { url: 'https://evil.example/' };
+  assert.equal((await c.connectStart('p1')).ok, false);
+  assert.deepEqual(await c.connectRemove('p1'), { ok: true });
+  assert.deepEqual([calls[2].url, calls[2].method], ['https://api.test/api/projects/p1/stripe-connect', 'DELETE']);
+});
+test('connect strings exist in every web language', () => {
+  for (const l of SUPPORTED_LOCALES) {
+    const m = JSON.parse(fs.readFileSync(fileURLToPath(new URL(`../i18n/messages/parts/pay.${l}.json`, import.meta.url)), 'utf8'));
+    for (const k of PAY_CONNECT_KEYS) {
+      const v = k.split('.').reduce((o: any, part) => o?.[part], m);
+      assert.equal(typeof v, 'string', `${l} ${k}`); assert.ok(v.trim().length > 0, `${l} ${k}`);
+    }
+    assert.match(m.payBanner.connect.action, /Stripe/, l);
   }
 });
