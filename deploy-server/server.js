@@ -15,7 +15,7 @@ import { requireInternal } from "./internalAuth.js";
 import { BEACON_PATH, EVENT_PATH, createVisitCounter, injectBeacon } from "./visits.js";
 import { siteFor, subdomainFromHost as hostSubdomain } from "./hostRouting.js";
 import { injectPwa, mountPwa, pwaEnabledFor } from "./pwa.js";
-import { canonicalUrl, injectCanonical, noindexInternal, unknownInternal } from "./seo.js";
+import { DEFAULT_ROBOTS, NOINDEX, canonicalHostFor, canonicalUrl, injectCanonical, isPreviewName, noindexInternal, primaryDomains, unknownInternal } from "./seo.js";
 import { reportFailure, installCrashHandlers, createStreakGate } from "./failureReporter.js";
 
 installCrashHandlers();
@@ -49,6 +49,8 @@ const supabase = createClient(
 // ---------------------------------------------------------------------------
 
 const domainMap = new Map();
+// app name -> the custom domain its pages are canonical to (seo.js), rebuilt on every sync
+let primaryDomain = new Map();
 // A single failed sync is a blip (it runs every 60 s). Five in a row means custom domains are being served from a stale map.
 const domainSyncGate = createStreakGate(5, (why) => reportFailure('deploy:domain_map_sync', new Error('Domain map sync failing for 5 minutes'), { reason: why }));
 
@@ -67,6 +69,7 @@ async function syncDomainMap() {
     for (const { domain, subdomain } of data.mappings || []) {
       domainMap.set(domain.toLowerCase(), subdomain.toLowerCase());
     }
+    primaryDomain = primaryDomains(domainMap);
     domainSyncGate.ok();
     if (domainMap.size > 0) console.log(`Domain map synced: ${domainMap.size} custom domain(s)`);
   } catch (err) {
@@ -380,6 +383,15 @@ async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false, 
   const normalized = reqPath === "/" || reqPath === ""
     ? "index.html"
     : path.normalize(reqPath).replace(/^\/+/, "");
+
+  // robots.txt: the app's own, else a default. Never the index.html fallback below (an HTML page is not a robots file).
+  if (normalized === "robots.txt") {
+    const { data, error } = await supabase.storage.from(STORAGE_BUCKET).download(`${subdomain}/robots.txt`);
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    return res.send(!error && data ? Buffer.from(await data.arrayBuffer()) : DEFAULT_ROBOTS);
+  }
 
   const tryPaths = [`${subdomain}/${normalized}`];
   if (!path.extname(normalized)) tryPaths.push(`${subdomain}/index.html`);
@@ -697,13 +709,15 @@ app.get("*", async (req, res) => {
   const ip = req.ip || req.headers["x-forwarded-for"] || "unknown";
 
   const customSubdomain = domainMap.get(host);
+  // Preview apps are drafts: noindex on every answer (seo.js). Real apps stay indexable.
+  if (isPreviewName(customSubdomain || subdomainFromHost(rawHost))) res.setHeader("X-Robots-Tag", NOINDEX);
   if (customSubdomain) {
     if (visits.handleOwnerLink(req, res, customSubdomain)) return;
     // Track play on HTML page loads
     if (!req.path || req.path === "/" || req.path.endsWith(".html")) {
       trackPlay(customSubdomain, ip);
     }
-    return await serveFromStorage(customSubdomain, req.path, res, { presetAppId: true, reportErrors: req.query[PREVIEW_PARAM] === "1", installable: true, canonicalHost: host });
+    return await serveFromStorage(customSubdomain, req.path, res, { presetAppId: true, reportErrors: req.query[PREVIEW_PARAM] === "1", installable: true, canonicalHost: canonicalHostFor(customSubdomain, primaryDomain, BASE_DOMAIN) });
   }
 
   const subdomain = subdomainFromHost(rawHost);
@@ -715,7 +729,7 @@ app.get("*", async (req, res) => {
     trackPlay(subdomain, ip);
   }
 
-  await serveFromStorage(subdomain, req.path, res, { reportErrors: req.query[PREVIEW_PARAM] === "1", installable: true, canonicalHost: `${subdomain}.${BASE_DOMAIN}` });
+  await serveFromStorage(subdomain, req.path, res, { reportErrors: req.query[PREVIEW_PARAM] === "1", installable: true, canonicalHost: canonicalHostFor(subdomain, primaryDomain, BASE_DOMAIN) });
 });
 
 // ---------------------------------------------------------------------------

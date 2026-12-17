@@ -55,3 +55,28 @@ export function injectCanonical(html, href) {
   const tag = `<link rel="canonical" href="${escapeAttr(href)}">`;
   return /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + tag) : tag + html;
 }
+
+// Drafts: a preview app (prev-<id>, preview-<id>-<n>) is never indexed, whatever the path.
+const PREVIEW_NAME = /^(?:prev|preview)-/;
+export const isPreviewName = (subdomain) => typeof subdomain === "string" && PREVIEW_NAME.test(subdomain);
+
+/**
+ * The one custom domain each app is indexed under, from the active domain map (domain -> subdomain). With several domains for
+ * one app the choice is fixed: a name without "www." first, then the shortest, then alphabetical.
+ */
+export function primaryDomains(domainMap) {
+  const out = new Map();
+  const rank = (d) => [d.startsWith("www.") ? 1 : 0, d.length, d];
+  const better = (a, b) => { const x = rank(a), y = rank(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i]; return false; };
+  for (const [domain, subdomain] of domainMap) {
+    const cur = out.get(subdomain);
+    if (!cur || better(domain, cur)) out.set(subdomain, domain);
+  }
+  return out;
+}
+
+/** The address an app's pages are canonical to: its custom domain when it has an active one, else <name>.<base>. */
+export const canonicalHostFor = (subdomain, primary, baseDomain) => primary.get(subdomain) || `${subdomain}.${baseDomain}`;
+
+// Served at /robots.txt when the app has none of its own (never the app's index.html).
+export const DEFAULT_ROBOTS = "User-agent: *\nAllow: /\nDisallow: /__vb/\n";
