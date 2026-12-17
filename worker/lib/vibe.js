@@ -94,6 +94,17 @@ export function vibeProblems(files, opts) {
     return [...vibeCoreProblems(files, opts), ...trackProblems(files)];
 }
 
+export const OPEN_METEO_CREDIT_PROBLEM = 'the app uses Open-Meteo but does not credit it: show "Weather data by Open-Meteo.com" with a link to https://open-meteo.com/ where the weather appears (their CC BY 4.0 licence requires it)';
+const OPEN_METEO = /(^|\.)open-meteo\.com$/i;
+/** True when the manifest declares an Open-Meteo connector and no page or script of the app mentions open-meteo.com. */
+function needsOpenMeteoCredit(manifestText, files) {
+    let connectors;
+    try { connectors = JSON.parse(manifestText)?.connectors; } catch { return false; }
+    if (!connectors || typeof connectors !== 'object') return false;
+    if (!Object.values(connectors).some((c) => typeof c?.host === 'string' && OPEN_METEO.test(c.host.trim()))) return false;
+    return !Object.entries(files).some(([p, c]) => /\.(html?|js|mjs)$/i.test(p) && !isVibeSdkFile(p) && typeof c === 'string' && /open-meteo\.com/i.test(c));
+}
+
 function vibeCoreProblems(files, { enabled, verify = false }) {
     const manifestPaths = Object.keys(files).filter((p) => path.basename(p) === MANIFEST_FILE);
     const schemaPaths = Object.keys(files).filter((p) => path.basename(p) === SCHEMA_FILE);
@@ -119,6 +130,7 @@ function vibeCoreProblems(files, { enabled, verify = false }) {
             problems.push(`${MANIFEST_FILE} is invalid: ${parsed.problems.join('; ')}`);
         }
     }
+    if (typeof text === 'string' && needsOpenMeteoCredit(text, files)) problems.push(OPEN_METEO_CREDIT_PROBLEM);
     const html = files['index.html'] || '';
     if (uses && !/<script\b[^>]*\bsrc\s*=\s*["']\.?\/?vibe\.js["']/i.test(html)) problems.push('the app uses the vibe SDK (vibe.api, vibe.ai, vibe.auth, vibe.db, vibe.storage, vibe.pay, vibe.notify or vibe.device) but index.html does not load it: add <script src="vibe.js"></script> before the code that uses it');
     const known = [...KNOWN_CONNECTORS, ...declared];
@@ -201,6 +213,8 @@ Load it first in index.html: <script src="vibe.js"></script> (do not write vibe.
   - Connector names are lowercase letters, digits, - and _, never "nws". Declare only connectors the app calls, and at most 5.
   - Until the creator has entered the key, a keyed call fails with err.code "secret_missing" (err.status 424): show a clear message such as "The app owner still needs to add the API key" and keep the rest of the app working.
 - Do not call any connector that is neither "nws" nor declared in vibe.manifest.json. If no real API fits, build a clearly labelled demo or simulator with built-in sample data instead.
+- Never declare a connector WITHOUT a key for these services (any subdomain, for example query1.finance.yahoo.com or api.gateio.ws): finance.yahoo.com, finance.naver.com, stock.naver.com, finance.daum.net, kiwoom.com, investing.com, tradingview.com, gateio.ws, gate.io, gate.com. The platform refuses keyless calls to them, so the app would fail when it runs. For stock or crypto prices use an official market-data API that takes the creator's own key (declare its "secret"), or build a clearly labelled demo with sample data.
+- Open-Meteo (host api.open-meteo.com, no key, weather anywhere in the world) may be declared without a secret. If the app uses it, show the line "Weather data by Open-Meteo.com" with a link to https://open-meteo.com/ wherever the weather appears: its licence (CC BY 4.0) requires that attribution. Its free use is for non-commercial apps only.
 
 ## Accounts, saved data and file uploads (vibe.auth, vibe.db, vibe.storage)
 These are platform calls like vibe.api and vibe.ai, so the no-external-APIs rule does not forbid them. Same script tag (<script src="vibe.js"></script>); same rules: no keys, no other network calls, the platform provides the server side.

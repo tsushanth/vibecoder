@@ -7,14 +7,14 @@ import { BUILTIN_CONNECTORS, resolveManifest } from '../builtins.js';
 test('matches the listed host and its subdomains, case-insensitive', () => {
     for (const h of ['query1.finance.yahoo.com', 'QUERY2.Finance.Yahoo.COM', 'finance.yahoo.com', 'finance.yahoo.com.',
         'polling.finance.naver.com', 'm.stock.naver.com', 'api.kiwoom.com', 'mockapi.kiwoom.com', 'kiwoom.com',
-        'www.investing.com', 'scanner.tradingview.com', 'finance.daum.net']) {
+        'www.investing.com', 'scanner.tradingview.com', 'finance.daum.net', 'api.gateio.ws', 'API.GateIO.ws', 'api.gate.io', 'www.gate.com', 'api.gate.com']) {
         assert.ok(blockedHostEntry(h), h);
     }
 });
 
 test('no suffix confusion and no over-blocking of the parent domain', () => {
     for (const h of ['evilyahoo.com', 'notfinance.yahoo.com', 'finance.yahoo.com.evil.com', 'yahoo.com', 'www.yahoo.com', 'naver.com',
-        'openapi.naver.com', 'xkiwoom.com', 'kiwoom.com.example.org', 'myinvesting.com', 'api.gateio.ws', 'api.bithumb.com',
+        'openapi.naver.com', 'xkiwoom.com', 'kiwoom.com.example.org', 'myinvesting.com', 'notgateio.ws', 'gate.io.example.org', 'agate.com', 'api.bithumb.com',
         'gutendex.com', 'api.open-meteo.com', 'api.weather.gov', '', null, undefined]) {
         assert.equal(blockedHostEntry(h), null, String(h));
     }
@@ -46,13 +46,14 @@ const manifest = resolveManifest({
         naver: { host: 'Polling.Finance.Naver.com', paths: ['/api/realtime/domestic/stock/*'], methods: ['GET'] },
         keyedkiwoom: { host: 'api.kiwoom.com', paths: ['/api/dostk/*'], methods: ['GET'], secret: { name: 'KIWOOM_TOKEN', in: 'header', field: 'authorization' } },
         gateio: { host: 'api.gateio.ws', paths: ['/api/v4/futures/usdt/tickers*'], methods: ['GET'] },
+        bithumb: { host: 'api.bithumb.com', paths: ['/public/ticker/*'], methods: ['GET'] },
     },
 });
 
 test('proxy refuses a keyless blocked host with connector_blocked and makes no request', async () => {
-    for (const connector of ['market', 'naver']) {
+    for (const connector of ['market', 'naver', 'gateio']) {
         const f = fakeFetch();
-        const r = await handleProxy({ req: { connector, method: 'GET', path: connector === 'market' ? '/v8/finance/chart/AAPL' : '/api/realtime/domestic/stock/005930' }, manifest, fetchImpl: f, resolve });
+        const r = await handleProxy({ req: { connector, method: 'GET', path: ({ market: '/v8/finance/chart/AAPL', naver: '/api/realtime/domestic/stock/005930', gateio: '/api/v4/futures/usdt/tickers' })[connector] }, manifest, fetchImpl: f, resolve });
         assert.equal(r.status, 403);
         assert.deepEqual(JSON.parse(r.body), { error: 'connector_blocked', message: BLOCKED_MESSAGE });
         assert.equal(f.calls.length, 0);
@@ -63,7 +64,7 @@ test('proxy still forwards keyed connectors on a listed host, allowed keyless ho
     const f = fakeFetch();
     const k = await handleProxy({ req: { connector: 'keyedkiwoom', method: 'GET', path: '/api/dostk/stkinfo' }, manifest, secrets: { KIWOOM_TOKEN: 'Bearer abcdef123' }, fetchImpl: f, resolve });
     assert.equal(k.status, 200);
-    const g = await handleProxy({ req: { connector: 'gateio', method: 'GET', path: '/api/v4/futures/usdt/tickers' }, manifest, fetchImpl: f, resolve });
+    const g = await handleProxy({ req: { connector: 'bithumb', method: 'GET', path: '/public/ticker/BTC_KRW' }, manifest, fetchImpl: f, resolve });
     assert.equal(g.status, 200);
     const n = await handleProxy({ req: { connector: 'nws', method: 'GET', path: '/points/39.7,-97.1' }, manifest, fetchImpl: f, resolve });
     assert.equal(n.status, 200);
