@@ -27,7 +27,10 @@ const plain = (o) => JSON.parse(JSON.stringify(o));
 
 test('M-4: vibe.js is byte-identical to the one on main, and so is the worker copy (the verify client is a separate asset)', (t) => {
     let main;
-    try { main = execFileSync('git', ['show', 'origin/main:platform/sdk/vibe.js'], { cwd: fileURLToPath(new URL('../../../', import.meta.url)), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 10_000_000 }); } catch { return t.skip('origin/main is not available in this checkout'); }
+    // "main" is the main this checkout branched from (merge-base with origin/main), not today's tip: later changes to vibe.js on
+    // main must not fail every branch that has not merged them yet (CI reruns fetch a newer origin/main).
+    const git = (args) => execFileSync('git', args, { cwd: fileURLToPath(new URL('../../../', import.meta.url)), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 10_000_000 });
+    try { main = git(['show', `${git(['merge-base', 'HEAD', 'origin/main']).trim()}:platform/sdk/vibe.js`]); } catch { return t.skip('origin/main is not available in this checkout'); }
     // The optional vibe.auth code block (another feature, cut out by its own flag) is not part of this comparison. It is cut out of BOTH
     // sides: before the block reached main only this checkout carries it, afterwards main carries it too.
     const base = withSdkFlags(main, {});

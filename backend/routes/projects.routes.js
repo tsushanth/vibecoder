@@ -254,12 +254,13 @@ function hasRecentPlay(ip, projectId) {
     return false;
 }
 
-// Clean up dedup caches every 30 minutes
+// Clean up dedup caches every 30 minutes. Housekeeping timers are unref'd: the HTTP server keeps the API process alive,
+// and a script or test that only imports this module must be able to exit.
 setInterval(() => {
     const cutoff = Date.now() - 3600000;
     for (const [key, ts] of viewDedup) { if (ts < cutoff) viewDedup.delete(key); }
     for (const [key, ts] of playDedup) { if (ts < cutoff) playDedup.delete(key); }
-}, 1800000);
+}, 1800000).unref();
 
 // Per-person hourly windows, per-IP windows and the global daily budget live in lib/costGuard.js (costGuard.precheck / costGuard.book).
 
@@ -527,7 +528,7 @@ async function refreshBrowseCache() {
 
 // Initial cache load + periodic refresh
 refreshBrowseCache();
-setInterval(refreshBrowseCache, CACHE_REFRESH_INTERVAL);
+setInterval(refreshBrowseCache, CACHE_REFRESH_INTERVAL).unref(); // unref'd, see the dedup cleanup above
 
 // ============================================
 // Suggestions Cache — DB-backed, in-memory cache of project ideas
@@ -570,7 +571,7 @@ function getRandomSuggestions(count = 6) {
 
 // Initial load + periodic refresh
 refreshSuggestionsCache();
-setInterval(refreshSuggestionsCache, SUGGESTIONS_CACHE_REFRESH_INTERVAL);
+setInterval(refreshSuggestionsCache, SUGGESTIONS_CACHE_REFRESH_INTERVAL).unref(); // unref'd, see the dedup cleanup above
 
 // ============================================
 // Suggestion Lifecycle — mark used after generation

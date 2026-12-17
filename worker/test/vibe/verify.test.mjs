@@ -20,7 +20,12 @@ const ON = { enabled: true, verify: true };
 // the "unknown" branch requirement has its own test; the others judge one problem at a time
 const one = (files, re) => { const p = vibeProblems(files, ON).filter((m) => /never handles the verdict/.test(re.source) || !/never handles the verdict/.test(m)); assert.equal(p.length, 1, p.join(' | ')); assert.match(p[0], re); return p[0]; };
 
-const MAIN_VIBE_JS = (() => { try { return execFileSync('git', ['show', 'origin/main:worker/lib/vibe.js'], { cwd: fileURLToPath(new URL('../../../', import.meta.url)), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 10_000_000 }); } catch { return null; } })();
+// "main" is the main this checkout branched from (merge-base with origin/main), not today's tip: other changes to vibe.js
+// that reach main later must not fail every branch that has not merged them yet (CI reruns fetch a newer origin/main).
+const MAIN_VIBE_JS = (() => { try {
+    const git = (args) => execFileSync('git', args, { cwd: fileURLToPath(new URL('../../../', import.meta.url)), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 10_000_000 });
+    return git(['show', `${git(['merge-base', 'HEAD', 'origin/main']).trim()}:worker/lib/vibe.js`]);
+} catch { return null; } })();
 const mainRules = () => { const m = /export const VIBE_RULES = `([\s\S]*?)\n`;\n/.exec(MAIN_VIBE_JS); return new Function(`return \`${m[1]}\n\``)(); };
 
 test('FLAG OFF (the default): the rules are byte-identical to the ones on main (compared with main\'s own file, not this branch\'s text)', (t) => {

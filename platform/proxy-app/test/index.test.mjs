@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { scratchDb, masterKey } from '../../store/test/helpers.mjs';
+import { freeFixedPort } from './ports.mjs';
 
 const INDEX = fileURLToPath(new URL('../index.js', import.meta.url));
 let db, skip;
@@ -30,7 +31,7 @@ t('exits 1 naming the missing setting and never printing secrets', async () => {
 });
 
 t('starts, serves /health on PORT, logs a start line without secrets, and exits 0 on SIGTERM', async () => {
-    const port = 43000 + Math.floor(Math.random() * 2000);
+    const port = await freeFixedPort();
     const env = goodEnv(port); const p = run(env);
     const r = await until(async () => { const x = await fetch(`http://127.0.0.1:${port}/health`); return x.status === 200 ? x : null; });
     assert.deepEqual(await r.json(), { ok: true });

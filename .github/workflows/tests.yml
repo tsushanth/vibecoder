@@ -57,7 +57,15 @@ jobs:
         working-directory: ${{ matrix.suite }}
         env:
           CHROME_PATH: ${{ matrix.suite == 'worker' && '/usr/bin/google-chrome' || '' }} # the real-browser worker tests
-        run: npm test
+        # No --test-force-exit: a test process that does not exit is a leaked handle and must fail loudly. The watchdog
+        # names the test files whose processes are still alive (and any browser under them) before failing the job.
+        run: |
+          rc=0; timeout 480 npm test || rc=$?
+          if [ "$rc" = 124 ]; then
+            echo "::error::${{ matrix.suite }} tests still running after 8 minutes: a test file's process did not exit (open handle)"
+            ps -eo pid,ppid,etime,args --forest | grep -E "node|chrom" | grep -v grep | cut -c1-400
+          fi
+          exit $rc
       - name: Migration tests on a throwaway Postgres
         if: matrix.suite == 'backend'
         working-directory: backend

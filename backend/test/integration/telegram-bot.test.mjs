@@ -54,20 +54,22 @@ test('defaultBotFactory needs BOTH a token and a 16+ character secret', () => {
 test('webhook auth: path secret AND header must match; the work is done after the 200', async () => {
     const SECRET = 'whsec_0123456789abcdef';
     const got = [];
+    // the handler waits for a gate the test opens only after the 200 arrived: no wall-clock budget to miss under load
+    let open; const gate = new Promise((r) => { open = r; });
     const app = express(); app.use(express.json());
-    app.use('/t', createTelegramRouter({ workerSecret: 'w', webhookSecret: SECRET, botFactory: () => ({ handleUpdate: async (u) => { await new Promise((r) => setTimeout(r, 30)); got.push(u); } }) }));
+    app.use('/t', createTelegramRouter({ workerSecret: 'w', webhookSecret: SECRET, botFactory: () => ({ handleUpdate: async (u) => { await gate; got.push(u); } }) }));
     const s = await listen(app);
-    const post = (path, headers = {}) => fetch(`${s.base}/t/webhook/${path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify({ update_id: 1 }) });
+    const post = (path, headers = {}) => fetch(`${s.base}/t/webhook/${path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify({ update_id: 1 }), signal: AbortSignal.timeout(5000) }); // a router that waited for the handler would time out here
     assert.equal((await post(SECRET)).status, 401, 'no header');
     assert.equal((await post(SECRET, { 'x-telegram-bot-api-secret-token': 'wrong' })).status, 401, 'wrong header');
     assert.equal((await post('wrong', { 'x-telegram-bot-api-secret-token': SECRET })).status, 401, 'wrong path');
     assert.equal((await post(SECRET + 'x', { 'x-telegram-bot-api-secret-token': SECRET })).status, 401, 'longer path');
     assert.deepEqual(got, []);
-    const t0 = Date.now();
     const ok = await post(SECRET, { 'x-telegram-bot-api-secret-token': SECRET });
     assert.equal(ok.status, 200); assert.deepEqual(await ok.json(), { ok: true });
-    assert.ok(Date.now() - t0 < 25, 'replied before the handler finished');
-    assert.deepEqual(got, []); await new Promise((r) => setTimeout(r, 80)); assert.deepEqual(got, [{ update_id: 1 }]);
+    assert.deepEqual(got, [], 'replied before the handler finished');
+    open(); for (let i = 0; i < 100 && !got.length; i++) await new Promise((r) => setTimeout(r, 10));
+    assert.deepEqual(got, [{ update_id: 1 }]);
     await s.close();
 });
 
