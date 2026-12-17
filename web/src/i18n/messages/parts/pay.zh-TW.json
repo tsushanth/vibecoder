@@ -6,6 +6,16 @@
     "step1": "在 Stripe 主控台開啟「開發人員」→「API 金鑰」，複製密鑰，貼到下方的「應用程式金鑰」。",
     "step2": "先用測試金鑰（以 sk_test_ 開頭），用 Stripe 測試卡試著購買一次。沒問題後再換成正式金鑰。",
     "step3": "在 Stripe（開發人員 → Webhooks）加入「應用程式金鑰」中顯示的 Webhook 位址，再貼上其簽署密鑰，這樣已付款的訂單才會被記錄。",
-    "action": "加入我的 Stripe 金鑰"
+    "action": "加入我的 Stripe 金鑰",
+    "connect": {
+      "body": "連結你的 Stripe 帳戶，買家才能付款給你。款項直接進入你的 Stripe 帳戶。",
+      "action": "連結 Stripe",
+      "pending": "Stripe 還需要一些資料，之後才能開始收款。",
+      "connected": "已連結 Stripe：買家付款會進入你的 Stripe 帳戶。",
+      "testMode": "（測試模式）",
+      "disconnect": "中斷連結",
+      "disconnectConfirm": "中斷 Stripe 連結？在你重新連結之前，買家將無法付款。你的 Stripe 帳戶本身不會變更。",
+      "error": "發生問題，請再試一次。"
+    }
   }
 }

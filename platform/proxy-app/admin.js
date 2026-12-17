@@ -16,14 +16,14 @@ const digest = (s) => createHash('sha256').update(String(s)).digest();
 const json = (status, body) => ({ status, body });
 const noBody = (status) => ({ status });
 
-export const ADMIN_SUBS = ['secrets', 'ensure', 'enabled', 'domains', 'manifest', 'copy-secrets', 'schema', 'jobs', 'usage', 'limits', 'verify', 'data'];
+export const ADMIN_SUBS = ['secrets', 'ensure', 'enabled', 'domains', 'manifest', 'copy-secrets', 'schema', 'jobs', 'usage', 'limits', 'verify', 'data', 'stripe-connection'];
 export const ADMIN_PATH = new RegExp(`^/admin/apps/([^/]+)(?:/(${ADMIN_SUBS.join('|')})(?:/([^/]+))?)?$`);
 export const ADMIN_BODY_LIMIT = 8192;
 // a full schema (20 tables x 30 columns) is bigger than the other admin payloads; the backend caps the schema file it reads at 64 KB, so this leaves room for the wrapper and for a direct caller
 export const SCHEMA_BODY_LIMIT = 131072;
 const MAX_SCHEMA_ERRORS = 20;
 
-export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, secretStore, limiterStore, baseDomain, dataExecutor, jobsAdmin, usageAdmin, verifyAdmin, dataAdmin, inboxEnabled = false, now = () => Date.now() }) {
+export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, secretStore, limiterStore, baseDomain, dataExecutor, jobsAdmin, usageAdmin, verifyAdmin, dataAdmin, inboxEnabled = false, now = () => Date.now() }) {
     const expected = digest(token);
     const minute = () => Math.floor(now() / 60_000);
     const validDomains = (domains) => Array.isArray(domains) && domains.length <= MAX_DOMAINS && domains.every((d) => typeof d === 'string' && HOSTNAME.test(d) && !d.endsWith(`.${baseDomain}`) && d !== baseDomain);
@@ -154,6 +154,23 @@ export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, s
         if (sub === 'verify') {
             if (!verifyAdmin) return json(404, { error: 'not_found' });
             return verifyAdmin({ appId, name, method: req.method, query: req.query, readBody: req.readBody });   // see ../verify/admin.js
+        }
+
+        if (sub === 'stripe-connection') {
+            // Stripe Connect: the connected account an app sells through (account id and status only; never a key). Written by the
+            // backend after the creator connects, removed when they disconnect. See ../pay/connect.js.
+            if (name !== undefined || !connectStore) return json(404, { error: 'not_found' });
+            if (!(await appStore.get(appId))) return json(404, { error: 'unknown_app' });
+            if (req.method === 'GET') return json(200, { connection: await connectStore.get(appId) });
+            if (req.method === 'DELETE') { await connectStore.delete(appId); return noBody(204); }
+            if (req.method !== 'PUT') return json(405, { error: 'method_not_allowed' });
+            const body = await req.readBody(ADMIN_BODY_LIMIT);
+            if (body.error) return json(body.error, { error: body.error === 413 ? 'request_too_large' : 'bad_json' });
+            const { accountId, livemode, chargesEnabled = false, detailsSubmitted = false } = body.value || {};
+            if (typeof accountId !== 'string' || !/^acct_[A-Za-z0-9]{1,64}$/.test(accountId) || typeof livemode !== 'boolean'
+                || typeof chargesEnabled !== 'boolean' || typeof detailsSubmitted !== 'boolean') return json(400, { error: 'invalid_connection' });
+            await connectStore.set(appId, { accountId, livemode, chargesEnabled, detailsSubmitted });
+            return noBody(204);
         }
 
         if (sub === 'copy-secrets') {

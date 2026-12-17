@@ -402,11 +402,11 @@ t('coverage: notify, pay and admin route families are all in the matrix', () => 
 t('coverage: server.js has exactly the known top-level dispatch sites (a new one needs a matrix decision)', () => {
     const src = fs.readFileSync(`${ROOT}proxy-app/server.js`, 'utf8');
     const sites = [
-        [/url\.pathname === '\/health'/g, 1], [/url\.pathname === '\/admin' \|\| url\.pathname\.startsWith\('\/admin\/'\)/g, 1], [/notifyHttp\.handle\(/g, 1], [/verifyHttp\.handle\(/g, 1], [/PAY_ROUTE\.exec\(/g, 1], [/(?<!PAY_)ROUTE\.exec\(url\.pathname\)/g, 1],
+        [/url\.pathname === '\/health'/g, 1], [/url\.pathname === '\/admin' \|\| url\.pathname\.startsWith\('\/admin\/'\)/g, 1], [/notifyHttp\.handle\(/g, 1], [/verifyHttp\.handle\(/g, 1], [/PAY_ROUTE\.exec\(/g, 1], [/url\.pathname === CONNECT_WEBHOOK_PATH/g, 1], [/(?<!PAY_)ROUTE\.exec\(url\.pathname\)/g, 1],
         [/route === 'db'/g, 1], [/route\.startsWith\('storage\/'\)/g, 1], [/route\.startsWith\('auth\/'\)/g, 1], [/route === 'ai'/g, 1],
     ];
     for (const [re, n] of sites) assert.equal((src.match(re) || []).length, n, String(re));
-    assert.equal((src.match(/url\.pathname/g) || []).length, 8, 'a new url.pathname test was added to server.js: decide where it belongs in the matrix, then update this count');
+    assert.equal((src.match(/url\.pathname/g) || []).length, 9, 'a new url.pathname test was added to server.js: decide where it belongs in the matrix, then update this count');
     const notify = fs.readFileSync(`${ROOT}notify/http.js`, 'utf8');
     assert.deepEqual([...new Set([...notify.matchAll(/op === '([a-z]+)'/g)].map((m) => m[1]))], ['unsubscribe']);
     const pay = fs.readFileSync(`${ROOT}pay/http.js`, 'utf8');

@@ -6,7 +6,8 @@ import { resolveManifest } from '../vibe-proxy/builtins.js';
 import { validateManifest } from '../vibe-proxy/manifest.js';
 import { createAdmin } from './admin.js';
 import { handleAuth, AUTH_OPS } from '../auth/routes.js';
-import { PAY_ROUTE } from '../pay/http.js';
+import { PAY_ROUTE, MAX_WEBHOOK_BYTES } from '../pay/http.js';
+import { CONNECT_WEBHOOK_PATH } from '../pay/connect.js';
 import { handleDb } from '../data/routes.js';
 import { kindForRoute } from '../vibe-proxy/usage.js';
 import { handleStorage, STORAGE_OPS, MAX_UPLOAD_BYTES } from '../storage/routes.js';
@@ -42,8 +43,8 @@ export async function readRaw(req, max) {
     return size > max ? { error: 413 } : { value: Buffer.concat(chunks) };
 }
 
-export function createHandler({ inboxEnabled, dataAdmin, purgeApp, dataExecutor, storageService, authService, appStore, secretStore, limiter, globalAiLimiter, meter, fetchImpl, resolve, openRouterKey, log = () => {}, baseDomain, adminToken, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, limiterStore, payHttp, notifyHttp, verifyHttp, verifyAdmin, jobsAdmin, usage, usageAdmin, limitsFor, maxInflight = Infinity }) {
-    const admin = adminToken ? createAdmin({ inboxEnabled, dataAdmin, purgeApp, token: adminToken, jobsAdmin, usageAdmin, verifyAdmin, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, secretStore, limiterStore, baseDomain, dataExecutor }) : null;
+export function createHandler({ inboxEnabled, dataAdmin, purgeApp, dataExecutor, storageService, authService, appStore, secretStore, limiter, globalAiLimiter, meter, fetchImpl, resolve, openRouterKey, log = () => {}, baseDomain, adminToken, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, connectWebhook, limiterStore, payHttp, notifyHttp, verifyHttp, verifyAdmin, jobsAdmin, usage, usageAdmin, limitsFor, maxInflight = Infinity }) {
+    const admin = adminToken ? createAdmin({ inboxEnabled, dataAdmin, purgeApp, token: adminToken, jobsAdmin, usageAdmin, verifyAdmin, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, secretStore, limiterStore, baseDomain, dataExecutor }) : null;
     const aiLimiter = {
         async check(a) {
             const r = await limiter.check(a);
@@ -90,6 +91,14 @@ export function createHandler({ inboxEnabled, dataAdmin, purgeApp, dataExecutor,
             if (verifyHttp) { // vibe.verify (platform/verify): answers null for any other path; 503 verify_unavailable while the feature is off
                 const vout = await verifyHttp.handle(req, url, req.headers['fly-client-ip'] || req.socket.remoteAddress || '');
                 if (vout) { appId = vout.appId; route = `verify/${vout.op}`; if (req.method === 'POST') ukind = kindForRoute(route); headers = { ...headers, ...vout.headers }; return send(vout.status, vout.body); }
+            }
+            if (connectWebhook && url.pathname === CONNECT_WEBHOOK_PATH) { // the ONE platform Stripe Connect webhook (pay/connect.js); called by Stripe, never a browser
+                route = 'pay/connect-webhook';
+                if (req.method !== 'POST') return sendJson(405, { error: 'method_not_allowed' });
+                const raw = await readRaw(req, MAX_WEBHOOK_BYTES);
+                if (raw.error) return sendJson(raw.error, { error: 'request_too_large' });
+                const out = await connectWebhook({ ip: req.headers['fly-client-ip'] || req.socket.remoteAddress || '', rawBody: raw.value, signature: req.headers['stripe-signature'] });
+                return send(out.status, JSON.stringify(out.body), { 'content-type': 'application/json', ...(out.headers || {}) });
             }
             const pm = payHttp ? PAY_ROUTE.exec(url.pathname) : null; // creator-keyed Stripe checkout: /<app>/pay/{checkout,orders,webhook}
             if (pm) {

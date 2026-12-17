@@ -86,6 +86,10 @@ export function createProxyAdmin({ baseUrl, token, fetchImpl = globalThis.fetch,
         getVerify: (appId) => call('GET', `/admin/apps/${enc(appId)}/verify`),
         setVerify: (appId, settings) => call('POST', `/admin/apps/${enc(appId)}/verify`, settings),
         getUsage: (appId, days = 7) => call('GET', `/admin/apps/${enc(appId)}/usage?days=${enc(String(days))}`),
+        // Stripe Connect (platform/pay/connect.js): the connected account an app sells through. Account id and status only, never a key.
+        getStripeConnection: (appId) => call('GET', `/admin/apps/${enc(appId)}/stripe-connection`),
+        setStripeConnection: (appId, { accountId, livemode, chargesEnabled = false, detailsSubmitted = false }) => call('PUT', `/admin/apps/${enc(appId)}/stripe-connection`, { accountId, livemode: !!livemode, chargesEnabled: !!chargesEnabled, detailsSubmitted: !!detailsSubmitted }),
+        deleteStripeConnection: (appId) => call('DELETE', `/admin/apps/${enc(appId)}/stripe-connection`),
         listSecrets: async (appId) => (await call('GET', `/admin/apps/${enc(appId)}/secrets`))?.secrets ?? [],
     };
 }

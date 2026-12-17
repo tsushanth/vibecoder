@@ -36,3 +36,21 @@ export function payBanner(data: SecretsData | null | undefined): { tried: number
 
 /** The strings the banner reads; keep in sync with PayBanner.tsx. */
 export const PAY_BANNER_KEYS = ['payBanner.title', 'payBanner.body', 'payBanner.tried', 'payBanner.step1', 'payBanner.step2', 'payBanner.step3', 'payBanner.action'] as const;
+
+/**
+ * Stripe Connect view, or null when the server does not offer Connect (switched off, or an older server): the banner above is
+ * then used. off = not connected; pending = Stripe still needs details; connected = buyers pay into the creator's Stripe account.
+ * A creator who already uses the manual key and has not connected gets null too, so nothing nags them.
+ */
+export type PayConnectView = { state: 'off' | 'pending' | 'connected'; tried: number | null; livemode: boolean };
+export function payConnect(data: SecretsData | null | undefined): PayConnectView | null {
+  const c = data?.pay?.connect;
+  if (!c) return null;
+  if (!c.connected && data!.secrets.some((s) => s.name === 'STRIPE_SECRET_KEY')) return null;
+  const state = !c.connected ? 'off' : c.chargesEnabled ? 'connected' : 'pending';
+  const n = data!.pay!.failedCheckouts7d;
+  return { state, tried: state !== 'connected' && typeof n === 'number' ? n : null, livemode: c.livemode };
+}
+
+/** The strings the Connect part of the banner reads; keep in sync with PayBanner.tsx. */
+export const PAY_CONNECT_KEYS = ['payBanner.connect.body', 'payBanner.connect.action', 'payBanner.connect.pending', 'payBanner.connect.connected', 'payBanner.connect.testMode', 'payBanner.connect.disconnect', 'payBanner.connect.disconnectConfirm', 'payBanner.connect.error'] as const;
