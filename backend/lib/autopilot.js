@@ -97,6 +97,8 @@ export const RULES = Object.freeze([
     ['data_deletion', /\b(clear (all |the |saved |stored )?(data|entries|records|history)|wipe|reset (all |the )?(data|entries|progress)|localstorage\.clear|truncate|drop (column|table)|delete (all|the|old|saved|stored) (data|rows|records|entries|history))\b/i],
     ['schema', /\b(vibe\.schema|schema|database (tables?|columns?)|(add|new) (a )?(table|column) (to|in) the database)\b/i],
     ['messages', /\b(e-?mails?|sms|text messages?|push notifications?|notify (users|visitors|people))\b/i],
+    // Made-up social proof or pressure: a static app cannot know live visitor numbers, and invented reviews or counters mislead visitors.
+    ['fake_claims', /\b((live|real-?time|active|online) (visitor|user|viewer|people)s?( count(er)?)?|visitor counters?|users? online|testimonials?|reviews?|ratings?|star rating|social proof|trusted by|\d[\d,.]*\+? (happy )?(people|users|customers|visitors|downloads)|countdown|limited[- ]time|only \d+ left|hurry|urgency|fomo)\b/i],
 ]);
 
 /**
@@ -137,7 +139,8 @@ export function userMessage({ goal, request, code, lang, weeks, history = [] }) 
         + 'to the app itself that runs in the browser: clearer first screen and headline, a more visible main button, a share button, easier first use, '
         + 'a reason to come back (for example a saved streak or a daily item), and similar. '
         + 'Do NOT propose: payments or prices, anything about how sign-in or accounts work, removing or hiding any feature or content, outside services, '
-        + 'APIs or keys, links to other sites, scripts or tracking from other sites, deleting or resetting data, database or schema changes, emails or notifications.\n'
+        + 'APIs or keys, links to other sites, scripts or tracking from other sites, deleting or resetting data, database or schema changes, emails or notifications, '
+        + 'and anything that invents facts: no visitor or user counters, no testimonials, reviews or ratings, no "N people use this", no countdowns or fake urgency.\n'
         + `"change": the request exactly as the creator would type it to ask for the change (one to three sentences, starting "Make", "Add", "Change" or similar), in ${langName(lang)}.\n`
         + '"change_en": the same request in English.\n'
         + `"reason": ONE sentence for the creator, in ${langName(lang)}, saying why this should help the goal, tied to what the app does today.\n`

@@ -133,6 +133,11 @@ test('the rules in code drop payments, sign-in changes, removals, connectors, ou
     assert.deepEqual(p('Clear all data when the page loads'), { ok: false, rule: 'data_deletion' });
     assert.deepEqual(p('Add a new column to the database for likes'), { ok: false, rule: 'schema' });
     assert.deepEqual(p('Send an email to visitors every week'), { ok: false, rule: 'messages' });
+    // the first real proposal (2026-12-17) was a "live visitor counter": made-up social proof is dropped
+    assert.deepEqual(p('Add a prominent live visitor counter in the top-right corner of the header showing real-time active users on the site'), { ok: false, rule: 'fake_claims' });
+    assert.deepEqual(p('Add three customer testimonials under the headline'), { ok: false, rule: 'fake_claims' });
+    assert.deepEqual(p('Show "Trusted by 10,000+ users" under the button'), { ok: false, rule: 'fake_claims' });
+    assert.deepEqual(p('Add a countdown timer saying the offer ends soon'), { ok: false, rule: 'fake_claims' });
     // another language: the English copy carries the check
     assert.deepEqual(p('Remove the history list', 'Elimina la lista del historial'), { ok: false, rule: 'removes_feature' });
     assert.deepEqual(checkProposal({ change_text: 'Elimina la lista del historial', reason: 'Una razón suficientemente larga.', risk: 'copy' }), { ok: false, rule: 'no_english' });
@@ -156,6 +161,7 @@ test('the prompt carries the goal, both weeks, the code as data and every earlie
     assert.match(m, /last 7 days: 3; the 7 days before: 1/);
     assert.match(m, /"Add a streak" -> reverted \(too_few: 2 before, 1 after\)/);
     assert.match(m, /in Spanish/);
+    assert.match(m, /invents facts/);
     assert.equal(langName('pt-BR'), 'Portuguese');
     assert.match(langName(''), /same language/);
 });
