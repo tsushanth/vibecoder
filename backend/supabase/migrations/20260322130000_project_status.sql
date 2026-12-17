@@ -1,1 +1,0 @@
-ALTER TABLE projects ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'ready';

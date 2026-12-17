@@ -1,1 +1,0 @@
-ALTER TABLE projects ADD COLUMN IF NOT EXISTS preview_url TEXT;

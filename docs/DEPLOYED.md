@@ -23,6 +23,13 @@
 - Search Console validation started 16 Dec should now pass on recrawl. Not done (follow-ups): preview apps (`prev-*`, `preview-*`) are indexable; an app with a custom domain is also served on its vibebuild.cc name with a canonical to that name, not to the custom domain; `/robots.txt` on an app without its own falls back to the app's HTML.
 - Rollback (images, so current secrets stay): `flyctl deploy --image registry.fly.io/vibecoder-deploy:deployment-01MA0J60PTZCCPQS35Y8WFMBV9 -a vibecoder-deploy`; `flyctl deploy --image registry.fly.io/vibe-proxy:deployment-01MA0WGR250W4XYFZH2EDFV8GC -a vibe-proxy`.
 
+## Android 2.7.19 (95) 2026-12-17: production completed 100% (raised by hand on the owner's instruction; 2.7.18 (94) dropped) (tag `play/2.7.19-95`)
+- Owner 2026-12-16 ~23:00 PT: "i want to move quickly with all the changes and fix forward any issues we see rather than this cautious multi day approach we ae doing. given our daily usage is in 10s of users this seems appropriate". On that instruction 95 was raised from inProgress 0.2 to completed by hand, not by the release-approvals engine (outside its 08:00-17:00 window, its 48 h floor not reached).
+- One guarded Play edit from the Mac mini (`~/release-approvals/vb95_1217.py`, ~07:20 UTC 17 Dec): start state checked to be exactly 2.7.19 (95) inProgress 0.2 plus 2.7.18 (94) completed, then 95 set to completed (94 dropped, as Play requires), validated, committed.
+- Read-back 07:21:50 UTC: production = 2.7.19 (95) completed only. Internal stays 95 completed.
+- Source: origin/main `afbf673`, tag `play/2.7.19-95`. AAB sha256 `b9f6b5dd236501e9edf798b4a682d1df82fedb6596c6c033c81c0f8f1a32d6ad`. Build, tests and phone check in the entry below. [ra-completed play/2.7.19-95]
+- Rollback: Play cannot lower a completed release; fix forward with a new versionCode.
+
 ## Android 2.7.19 (95) 2026-12-17: production inProgress 20% (staged by hand on the owner's instruction); 2.7.18 (94) stays completed (tag `play/2.7.19-95`)
 - Owner 2026-12-16 ~22:00 PT: "build vibebuild 95 now and send it out". That is also the owner's approval and waiver of the sensitivity check for the removed permission (see the queue entry).
 - Source: origin/main `afbf673` (#461 version bump on top of #455 and #459), tag `play/2.7.19-95` at that commit. Android changes since 94 (e28401a): #455 no ad-earning claims (live sheet "Visible to anyone with the link", project-detail Monetization card removed), #459 RECORD_AUDIO removed, "Preview on iPhone (Expo Go)" removed, "Unlisted" label in My apps.
