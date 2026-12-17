@@ -1,5 +1,18 @@
 # Deployed releases (Play)
 
+## Connect with Stripe, switched OFF: vibe-proxy v21, API v137, web v54, 2026-12-17 ~00:16-00:20 UTC (PRs #426, #418)
+- All three `flyctl deploy --remote-only` (proxy with `--ha=false`) from a clean clone of origin/main 759421f. Trees: `platform` 2487aab90d5fb73b73e1803ee16035a8e50bed6e, `backend` 6470f11a841f5c00c251590f48ea107c670996fc, `web` = main's at 759421f. Images: vibe-proxy:deployment-01MA0NP4KTVGDA4XVE51GJX1FA (v21), vibecoder-api:deployment-01MA0NR9MWW4W2HE63HVXXRQPR (v137), vibebuild-web:deployment-01MA0NSXYD58WFBBAJPC2Y4HKB (v54).
+- Parity: sha256 of every shipped `platform` .js/.sql file (89, all but the two `sdk/` files the image does not copy) and every `backend` .js/.mjs file outside test/ and scripts/ (152) equals main's on the machine.
+- Rode along: proxy only #426 over v20 (1a66a65). API only #426 over v136. Web: #426 over v53 (1a66a65). #428 (backend, Autopilot) merged after v137 and is NOT in it.
+- Migration `platform/store/migrations/011_stripe_connect.sql` APPLIED before the proxy deploy (Supabase owvvrljdfnhntwedepkl, execute_sql in one transaction, recorded in `platform.schema_migrations` with its file checksum so `node store/migrate.js` skips it). `010_verify.sql` stays unapplied, as before. `platform.stripe_connections` exists, RLS on, 0 rows.
+- New secret: `vibe-proxy` `STRIPE_SECRET_KEY`, copied unchanged (not printed) from vibecoder-api's existing platform key (a restricted live key, `rk_live_`), staged and applied by v21. No existing secret changed.
+- Switched OFF: `STRIPE_CONNECT_ENABLED` is not set on either app. Live checks: proxy `/health` 200, `POST /stripe/connect/webhook` 404 (route off); API `/api/health` 200, `POST /api/projects/:id/stripe-connect/start` 404 `connect_disabled`, the return route 302 to the web project page; vibebuild.cc 200.
+- Go-live steps (dashboard, webhook secret, key permissions, the switch): `docs/STRIPE_CONNECT.md`.
+- Android #418 (the Connect button) is merged only; it ships with the next Android build.
+- Tests: platform 1170 pass / 0 fail / 2 skipped; backend 1553 / 0; web 385 / 0; Android 529 / 0 (Mac mini). Real Stripe test mode end to end (`backend/scripts/stripe-connect-testmode.mjs`): Standard account + onboarding link, Checkout Session on the connected account, paid with test token `tok_visa`, Stripe-signed `checkout.session.completed` and `account.application.deauthorized` handled through the Connect webhook. Test accounts deleted.
+- claudevin deploy-notes listed only the six Android-only PRs (#330, #349, #350, #351, #352, #355). `agentctl deployed` was NOT run.
+- NOT verified: live mode (Connect not set up in the live dashboard; the restricted key's Connect permissions are unknown), the hosted onboarding pages clicked through, the web and Android buttons on screen.
+
 ## Autopilot v1 on the allowlist, tailored-chip timing, real build stages, analytics read fix: API v136, 2026-12-17 ~00:10 UTC (PRs #415, #416, #417, #419, #422)
 - `vibecoder-api` v135 -> v136, image registry.fly.io/vibecoder-api:deployment-01MA0NBJ1XD6CXQFB5DTHTNR4P, `flyctl deploy --remote-only` from a clean clone of origin/main a32fbc36 (`backend` tree 9b3a40ab18fab6d05bd5ffc750643d96e4a722fb). Parity: sha256 of every `lib`, `routes`, `scripts` and `server.js` source file on the machine hashes to the same value as the clone (7be235a92a23495d).
 - Carried: #415 (analytics read as owner; migration only, applied earlier), #416 and #419 (Autopilot backend and its notices), #417 (tailored chips written while the build runs; another session), #422 (honest build stages, API half; another session). Tests at a32fbc36: backend 1581 pass, 0 fail.
