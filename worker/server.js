@@ -33,6 +33,7 @@ import { scrubSecrets } from './lib/scrub.js';
 import { loadVibeSdk, loadVibeVerifySdk, injectSdk, withVibeRules } from './lib/vibe.js';
 import { flagOn, withAuthCodeRules } from './lib/sdkflags.js';
 import { createBackendPlan } from './lib/backendplan.js';
+import { createBuildExtras, extrasFlags } from './lib/buildextras.js';
 import { withDeviceNote } from './lib/devicenotice.js';
 import { inboxOn } from './lib/inbox.js';
 import { nextStepsOn, nextStepsFor } from './lib/nextsteps.js';
@@ -165,11 +166,14 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
         const now = await fullChecks(existing, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, screenValues: true }).catch(() => null);
         diagnose = now?.ok === false ? now.problems : [];
     }
-    const plan = createBackendPlan({ enabled: BACKEND_RULES_ON, vibeOn: VIBE_ON, inbox: INBOX_ON, kind, words: scrubSecrets(words ?? prompt).text, existing });
+    // shared apps, the maker's settings and the main-flow check (lib/buildextras.js); a value only the maker can give is asked for first
+    const extras = createBuildExtras({ kind, words: scrubSecrets(words ?? prompt).text, ask, vibeOn: VIBE_ON, backendOn: BACKEND_RULES_ON });
+    if (extras.question) return { success: true, question: extras.question, model: 'slots', attempts: 0, costUsd: 0, fixes: 0, scrubbed };
+    const plan = createBackendPlan({ enabled: BACKEND_RULES_ON, vibeOn: VIBE_ON, inbox: INBOX_ON, kind, words: scrubSecrets(words ?? prompt).text, existing, ...extras.planOptions });
     const baseRules = withAuthCodeRules(withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON, inbox: INBOX_ON }), PACK_ON), AUTH_CODE_ON);
-    const rules = plan ? plan.rules(baseRules) : baseRules;
+    const rules = extras.rules(plan ? plan.rules(baseRules) : baseRules);
     const checks = (files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, screenValues: SCREEN_ON, authCode: AUTH_CODE_ON });
-    const checkDraft = plan ? async (files, at) => plan.check(files, await checks(files), at?.pass) : checks;
+    const checkDraft = extras.wrapCheck(plan ? async (files, at) => plan.check(files, await checks(files), at?.pass) : checks);
     // each check and model call also reports the build's real stage (lib/buildStage.js); nothing else changes
     const check = stages ? stages.wrapCheck(checkDraft) : checkDraft;
     const llm = stages ? stages.wrapLlm(directLlm) : directLlm;
@@ -191,8 +195,10 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     }
     const done = plan?.finish(r.files); // after any repair: what ships never has a table open wider than the floor allows
     if (done) r.files = done.files;
+    r.files = extras.finish(r.files);
+    const flow = await extras.verify(r.files, filesForRun(r.files, { packs: PACK_ON, verify: VERIFY_ON, vibe: VIBE_ON, authCode: AUTH_CODE_ON }));
     writeFiles(projectDir, injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null, authCode: AUTH_CODE_ON }), { hooks: PACK_HOOKS, enabled: PACK_ON }));
-    return { success: true, ...(r.unchanged && { unchanged: true }), model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, checkLoop, picture, notes: notes ? withDeviceNote(r.notes, done?.record) : r.notes, data: done?.record, edits: r.edits, toolLoop: r.toolLoop };
+    return { success: true, ...(r.unchanged && { unchanged: true }), model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, checkLoop, picture, notes: notes ? extras.notes(withDeviceNote(r.notes, done?.record)) : r.notes, data: done || flow || extras.slots ? { ...done?.record, ...extras.record() } : undefined, edits: r.edits, toolLoop: r.toolLoop };
 }
 
 // One outcome line per build, logged exactly once on every exit path (including the silent error paths).
@@ -547,7 +553,7 @@ app.get('/ready', authMiddleware, async (req, res) => {
 app.get('/health', (req, res) => {
     let cliAvailable = false, cliPath = '';
     try { cliPath = findClaudeCLI(); cliAvailable = true; } catch {}
-    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, signInCode: AUTH_CODE_ON, backendRules: BACKEND_RULES_ON, editChanges: EDIT_CHANGES_ON, toolLoop: TOOL_LOOP.enabled ? { enabled: true, model: TOOL_LOOP.model, maxSteps: TOOL_LOOP.maxSteps, maxUsd: TOOL_LOOP.maxUsd, maxMs: TOOL_LOOP.maxMs } : { enabled: false }, inbox: INBOX_ON, nextSteps: NEXT_STEPS_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)) }, vibe: { enabled: VIBE_ON } });
+    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, signInCode: AUTH_CODE_ON, backendRules: BACKEND_RULES_ON, editChanges: EDIT_CHANGES_ON, toolLoop: TOOL_LOOP.enabled ? { enabled: true, model: TOOL_LOOP.model, maxSteps: TOOL_LOOP.maxSteps, maxUsd: TOOL_LOOP.maxUsd, maxMs: TOOL_LOOP.maxMs } : { enabled: false }, inbox: INBOX_ON, ...extrasFlags(), nextSteps: NEXT_STEPS_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)) }, vibe: { enabled: VIBE_ON } });
 });
 
 // ============================================

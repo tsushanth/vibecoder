@@ -139,7 +139,7 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
     };
     const purgeApp = createAppPurger({ stores, executor: dataExecutor, storageService, storageStore: createStorageStore({ pool }) });
     const handler = createHandler({
-        inboxEnabled: config.inboxEnabled, purgeApp, dataAdmin: createDataAdmin({ appStore: stores.appStore, executor: dataExecutor, people }),
+        inboxEnabled: config.inboxEnabled, guestEnabled: config.guestEnabled, purgeApp, dataAdmin: createDataAdmin({ appStore: stores.appStore, executor: dataExecutor, people }),
         jobsAdmin: createJobsAdmin({ store: jobsStore, appStore: stores.appStore }),
         dataExecutor, usage, limitsFor,
         usageAdmin: createUsageAdmin({ appStore: stores.appStore, usageStore: stores, limitsStore: stores.limitsStore, limitsResolver, defaults: limitDefaults, executor: dataExecutor, storageStore: createStorageStore({ pool }), limiterStore: stores.limiterStore }),

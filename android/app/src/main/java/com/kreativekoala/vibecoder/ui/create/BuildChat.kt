@@ -36,6 +36,10 @@ import com.kreativekoala.vibecoder.ui.nextstep.NextStepCard
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepChips
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepChipsSpec
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepSubdomain
+import com.kreativekoala.vibecoder.ui.publish.PublishInfo
+import com.kreativekoala.vibecoder.ui.publish.PublishLink
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.kreativekoala.vibecoder.util.BuildStages
 import kotlinx.coroutines.delay
 
@@ -65,8 +69,8 @@ fun BuildChatThread(
     onTweak: (String, String?) -> Unit,
     /** The person emptied the box that held a change which did not go through. */
     onDraftDropped: () -> Unit = {},
-    /** Publish with a name chosen for the person (one tap). */
-    onPublishOneTap: () -> Unit,
+    /** Publish with a name chosen for the person (one tap): the subdomain shown on the card, so the link matches what was shown. */
+    onPublishOneTap: (String) -> Unit,
     onUpgrade: () -> Unit,
     modifier: Modifier = Modifier,
     /** Shown under the progress card while a build runs (the "notify me" prompt). */
@@ -96,6 +100,12 @@ fun BuildChatThread(
     var nudge by remember(state.buildProjectId) { mutableStateOf(false) }
     var leaveAsked by remember(state.buildProjectId) { mutableStateOf(false) }
     var showLeave by remember { mutableStateOf(false) }
+    // The name one-tap publish will use, chosen once per build so the link shown on the card and the "publish before you go?"
+    // question is the one the app gets (unless it is taken, then the server's answer shows the new one).
+    val plannedSubdomain = rememberSaveable(state.buildProjectId ?: state.savedProjectId) {
+        NextStepSubdomain.candidate(state.chatPrompt.ifBlank { state.prompt })
+    }
+    val plannedLink = PublishLink.forSubdomain(plannedSubdomain)
     // A change that did not go through: its words come back to the box.
     LaunchedEffect(state.tweakDraft) {
         if (state.tweakDraft != null && tweakText.isBlank()) tweakText = state.tweakDraft
@@ -110,12 +120,18 @@ fun BuildChatThread(
         AlertDialog(
             onDismissRequest = { showLeave = false },
             title = { Text(stringResource(R.string.next_step_leave_title), color = TextPrimary) },
-            text = { Text(stringResource(R.string.next_step_leave_body), color = TextSecondary) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.next_step_leave_body), color = TextSecondary)
+                    Spacer(Modifier.height(10.dp))
+                    PublishInfo(link = plannedLink, projectId = chipsProject.ifEmpty { null }, revision = state.tweakTurns.size)
+                }
+            },
             confirmButton = {
                 TextButton(onClick = {
                     showLeave = false
                     NextStepEvents.publishTapped(classifyText(state.chatPrompt), via = NextStep.VIA_NEXT_STEP)
-                    onPublishOneTap()
+                    onPublishOneTap(plannedSubdomain)
                 }) { Text(stringResource(R.string.next_step_publish_button), color = VibePurple) }
             },
             dismissButton = {
@@ -263,7 +279,10 @@ fun BuildChatThread(
                     publishedUrl = state.deployedUrl,
                     isPublishing = state.isDeploying,
                     nudge = nudge,
-                    onPublish = { NextStepEvents.publishTapped(category); onPublishOneTap() },
+                    onPublish = { NextStepEvents.publishTapped(category); onPublishOneTap(plannedSubdomain) },
+                    plannedLink = plannedLink,
+                    securityProjectId = chipsProject.ifEmpty { null },
+                    securityRevision = state.tweakTurns.size,
                     chips = if (state.buildNextSteps.isEmpty()) null else {
                         val key = "$chipsProject:build"
                         NextStepChipsSpec(

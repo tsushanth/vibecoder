@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Publish card (link, visibility, security findings) and the Create screen build limit line. Report items 7 and 10. -->
+<resources>
+    <string name="publish_visibility_link">任何擁有連結的人都能看到</string>
+    <string name="publish_security_none">沒有發現安全問題</string>
+    <string name="publish_security_public_admin">任何人都能開啟的管理頁面</string>
+    <string name="publish_security_secret_in_code">程式碼中寫有金鑰或密碼</string>
+    <string name="publish_security_anyone_can_delete">任何人都能刪除資料列</string>
+    <string name="create_builds_left_today">今天還剩 %1$d 次建置（共 %2$d 次）</string>
+</resources>

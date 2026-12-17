@@ -227,6 +227,14 @@ interface VibeBuildApi {
     @GET("api/visits")
     suspend fun getVisits(): VisitsResponse
 
+    /** Security findings of the project's current code (shown on the publish card; information only, never blocks). Creator only. */
+    @GET("api/projects/{id}/security-check")
+    suspend fun securityCheck(@Path("id") id: String): SecurityCheckResponse
+
+    /** Builds used and left today, for the plain-words line on the Create screen. */
+    @GET("api/me/build-limits")
+    suspend fun buildLimits(): BuildLimitsResponse
+
     /** Visitor analytics of one published app (page views, unique and returning visitors, sign-ups, top events), creator only. */
     @GET("api/projects/{id}/analytics")
     suspend fun getAppAnalytics(@Path("id") id: String, @Query("days") days: Int): AppAnalyticsResponse

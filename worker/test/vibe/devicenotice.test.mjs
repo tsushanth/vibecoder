@@ -96,5 +96,5 @@ test('the creator notes carry the same sentence', () => {
 });
 
 test('the worker adds the note only when notes were asked for', () => {
-    assert.match(SERVER, /notes: notes \? withDeviceNote\(r\.notes, done\?\.record\) : r\.notes/);
+    assert.match(SERVER, /notes: notes \? extras\.notes\(withDeviceNote\(r\.notes, done\?\.record\)\) : r\.notes/);
 });

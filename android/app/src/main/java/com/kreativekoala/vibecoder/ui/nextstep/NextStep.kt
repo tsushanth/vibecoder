@@ -235,6 +235,11 @@ fun NextStepCard(
     modifier: Modifier = Modifier,
     /** The server's suggestions for this build: when not null they replace the three static ideas (an empty list: nothing, they were used or are out of date). */
     chips: NextStepChipsSpec? = null,
+    /** Before publishing: the link the one tap will give, shown with who can see it and the security findings (null: not shown). */
+    plannedLink: String? = null,
+    /** The project whose code the security line checks, and a number that changes when the code does. */
+    securityProjectId: String? = null,
+    securityRevision: Int = 0,
 ) {
     val context = LocalContext.current
     LaunchedEffect(eventKey, publishedUrl == null) {
@@ -256,6 +261,10 @@ fun NextStepCard(
                     if (nudge) stringResource(R.string.next_step_nudge) else stringResource(R.string.next_step_publish_body),
                     color = if (nudge) TextPrimary else TextSecondary, fontSize = 13.sp
                 )
+                if (plannedLink != null) {
+                    Spacer(Modifier.height(8.dp))
+                    com.kreativekoala.vibecoder.ui.publish.PublishInfo(link = plannedLink, projectId = securityProjectId, revision = securityRevision)
+                }
                 Spacer(Modifier.height(10.dp))
                 Button(
                     onClick = onPublish,
