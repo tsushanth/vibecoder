@@ -14,7 +14,9 @@
       "voice": "Input vocale",
       "stopVoice": "Interrompi input vocale",
       "count": "{count} di {max} caratteri",
-      "offTopic": "Sembra una domanda o un argomento. Descrivi cosa deve fare l'app, per esempio un registro di operazioni che mostri la percentuale di successo."
+      "offTopic": "Sembra una domanda o un argomento. Descrivi cosa deve fare l'app, per esempio un registro di operazioni che mostri la percentuale di successo.",
+      "buildsLeft": "Ti restano {left} creazioni su {limit} oggi",
+      "buildsNone": "Nessuna creazione rimasta oggi. Domani ne avrai {limit} nuove."
     },
     "ideas": {
       "title": "Prova un'idea",

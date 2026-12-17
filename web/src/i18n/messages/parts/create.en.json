@@ -14,7 +14,9 @@
       "voice": "Voice input",
       "stopVoice": "Stop voice input",
       "count": "{count} of {max} characters",
-      "offTopic": "This reads like a question or a topic. Describe what the app should do, for example a tracker that logs trades and shows your win rate."
+      "offTopic": "This reads like a question or a topic. Describe what the app should do, for example a tracker that logs trades and shows your win rate.",
+      "buildsLeft": "{left} of {limit} builds left today",
+      "buildsNone": "No builds left today. You get {limit} new builds tomorrow."
     },
     "ideas": {
       "title": "Try an idea",

@@ -14,7 +14,9 @@
       "voice": "Entrada de voz",
       "stopVoice": "Detener entrada de voz",
       "count": "{count} de {max} caracteres",
-      "offTopic": "Parece una pregunta o un tema. Describe qué debe hacer la app, por ejemplo un registro de operaciones que muestre tu tasa de aciertos."
+      "offTopic": "Parece una pregunta o un tema. Describe qué debe hacer la app, por ejemplo un registro de operaciones que muestre tu tasa de aciertos.",
+      "buildsLeft": "Te quedan {left} de {limit} creaciones hoy",
+      "buildsNone": "No te quedan creaciones hoy. Mañana tendrás {limit} nuevas."
     },
     "ideas": {
       "title": "Prueba una idea",

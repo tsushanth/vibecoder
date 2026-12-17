@@ -23,6 +23,7 @@ import { reconcileDomains } from './services/domainService.js';
 import appdataRoutes from './routes/appdata.routes.js';
 import { createSecretsRouter } from './routes/secrets.routes.js';
 import { createUsageRouter } from './routes/usage.routes.js';
+import { createSecurityCheckRouter, createBuildLimitsRouter } from './routes/securityCheck.routes.js';
 import { createDataRouter } from './routes/data.routes.js';
 import { createSchemaPlanRouter } from './routes/schemaPlan.routes.js';
 import { createBillingPortalRouter } from './routes/billingPortal.routes.js';
@@ -82,6 +83,9 @@ app.use('/api/projects/:id/secrets', cors({ origin: WEB_ORIGINS }), createSecret
 app.use('/api/projects/:id/stripe-connect', cors({ origin: WEB_ORIGINS }), createStripeConnectRouter({ connect: stripeConnect, enabled: !!stripeConnect }));
 app.use('/api/stripe-connect/return', createStripeConnectReturnRouter());
 app.use('/api/projects/:id/usage', cors({ origin: WEB_ORIGINS }), createUsageRouter({ proxyAdmin }));
+// Pre-publish security findings of an app (creator only) and the signed-in creator's builds left today (contract vb610).
+app.use('/api/projects/:id/security-check', cors({ origin: WEB_ORIGINS }), createSecurityCheckRouter());
+app.use('/api/me/build-limits', cors({ origin: WEB_ORIGINS }), createBuildLimitsRouter());
 // What a published app collected, for its maker (off until DATA_VIEW=on): token-authenticated, creator only, its own CORS.
 app.use('/api/projects/:id/data', cors({ origin: WEB_ORIGINS, exposedHeaders: ['Content-Disposition', 'X-Export-Rows', 'X-Export-Truncated'] }), createDataRouter({ proxyAdmin }));
 app.use('/api/projects/:id/schema', cors({ origin: WEB_ORIGINS }), createSchemaPlanRouter({ proxyAdmin }));
