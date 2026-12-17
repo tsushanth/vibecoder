@@ -1,23 +1,28 @@
 // The browser SDK (assets/vibe.js) carries an optional block that only makes sense when the matching platform feature is switched on:
 //   vibe.auth.requestCode / verifyCode  (AUTH_CODE_ENABLED: the proxy's AUTH_CODE_ENABLED must be on too)
 //   vibe.auth.signInWithGoogle / googleAvailable / googleError  (AUTH_GOOGLE_ENABLED: the proxy's GOOGLE_AUTH_ENABLED must be on too)
+//   vibe.auth.isMaker  (MAKER_ROLE_ENABLED: the proxy's MAKER_ROLE_ENABLED must be on too)
 // With the flag off the block is cut out, so the SDK an app ships with is byte-for-byte the one it shipped with before the block
 // existed. An app that already calls them keeps the block either way: a change must never take its sign-in away.
 const AUTH_CODE = /  \/\* BEGIN vibe\.auth\.code \*\/[\s\S]*?\/\* END vibe\.auth\.code \*\/\n/;
 const AUTH_CODE_CALL = /\bvibe\.auth\.(?:requestCode|verifyCode)\b/;
 const AUTH_GOOGLE = /  \/\* BEGIN vibe\.auth\.google \*\/[\s\S]*?\/\* END vibe\.auth\.google \*\/\n/;
 const AUTH_GOOGLE_CALL = /\bvibe\.auth\.(?:signInWithGoogle|googleAvailable|googleError)\b/;
+const AUTH_MAKER = /  \/\* BEGIN vibe\.auth\.maker \*\/[\s\S]*?\/\* END vibe\.auth\.maker \*\/\n/;
+const AUTH_MAKER_CALL = /\bvibe\.auth\.isMaker\b/;
 
-export function withSdkFlags(sdk, { authCode = false, authGoogle = false } = {}) {
+export function withSdkFlags(sdk, { authCode = false, authGoogle = false, maker = false } = {}) {
     if (typeof sdk !== 'string') return sdk;
     let out = authCode ? sdk : sdk.replace(AUTH_CODE, '');
     if (!authGoogle) out = out.replace(AUTH_GOOGLE, '');
+    if (!maker) out = out.replace(AUTH_MAKER, '');
     return out;
 }
 
 const appCode = (files, re) => Object.entries(files || {}).some(([p, c]) => /\.(html?|js|mjs)$/i.test(p) && p.split('/').pop() !== 'vibe.js' && typeof c === 'string' && re.test(c));
 export const usesAuthCode = (files) => appCode(files, AUTH_CODE_CALL);
 export const usesAuthGoogle = (files) => appCode(files, AUTH_GOOGLE_CALL);
+export const usesMaker = (files) => appCode(files, AUTH_MAKER_CALL);
 
 /** Exactly "true" turns a flag on; anything else (unset, "1", "TRUE", " true") is off. */
 export const flagOn = (env, name) => !!env && env[name] === 'true';

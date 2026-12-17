@@ -31,7 +31,9 @@ import { readProject, writeFiles } from './lib/files.js';
 import { makeOutcomeLogger } from './lib/outcome.js';
 import { scrubSecrets } from './lib/scrub.js';
 import { loadVibeSdk, loadVibeVerifySdk, injectSdk, withVibeRules } from './lib/vibe.js';
-import { flagOn, withAuthCodeRules } from './lib/sdkflags.js';
+import { flagOn, withAuthCodeRules, withAuthGoogleRules } from './lib/sdkflags.js';
+import { adminGuardOn, withAdminRules, withAdminCheck } from './lib/admincheck.js';
+import { designOn, withDesignRules, injectPhotos } from './lib/design.js';
 import { createBackendPlan } from './lib/backendplan.js';
 import { createBuildExtras, extrasFlags } from './lib/buildextras.js';
 import { withDeviceNote } from './lib/devicenotice.js';
@@ -100,6 +102,15 @@ const SCREEN_ON = process.env.SCREEN_CHECKS_ENABLED === 'true';
 // Sign-in by emailed code in generated apps (lib/sdkflags.js): the code calls in the SDK and the rules that teach them. Off unless
 // exactly "true"; the platform proxy has a switch of its own.
 const AUTH_CODE_ON = VIBE_ON && flagOn(process.env, 'AUTH_CODE_ENABLED');
+// "Continue with Google" in generated apps (lib/sdkflags.js, docs/google-sign-in.md). Off unless exactly "true"; turn it on only after the
+// proxy's GOOGLE_AUTH_ENABLED, or the button leads to a 404.
+const AUTH_GOOGLE_ON = VIBE_ON && flagOn(process.env, 'AUTH_GOOGLE_ENABLED');
+// The app maker's role (vibe.auth.isMaker, maker_write tables); the proxy's MAKER_ROLE_ENABLED must be on too. Off unless exactly "true".
+const MAKER_ON = VIBE_ON && flagOn(process.env, 'MAKER_ROLE_ENABLED');
+// No admin view open to visitors (lib/admincheck.js): rules plus a soft check. Off unless ADMIN_GUARD_ENABLED is exactly "true".
+const ADMIN_ON = VIBE_ON && adminGuardOn();
+// Brand name, hero, local photos, marked sample rows and idea chips for new builds (lib/design.js). Off unless DESIGN_RULES_ENABLED is exactly "true".
+const DESIGN_ON = designOn();
 // A request that asks for accounts or saved data is built on the platform's sign-in and tables, and the generated schema is held
 // to a floor (lib/backendplan.js). Off unless exactly "true": it can add a repair call to those builds.
 const BACKEND_RULES_ON = process.env.BACKEND_RULES_ENABLED === 'true';
@@ -170,9 +181,9 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     const extras = createBuildExtras({ kind, words: scrubSecrets(words ?? prompt).text, ask, vibeOn: VIBE_ON, backendOn: BACKEND_RULES_ON });
     if (extras.question) return { success: true, question: extras.question, model: 'slots', attempts: 0, costUsd: 0, fixes: 0, scrubbed };
     const plan = createBackendPlan({ enabled: BACKEND_RULES_ON, vibeOn: VIBE_ON, inbox: INBOX_ON, kind, words: scrubSecrets(words ?? prompt).text, existing, ...extras.planOptions });
-    const baseRules = withAuthCodeRules(withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON, inbox: INBOX_ON }), PACK_ON), AUTH_CODE_ON);
+    const baseRules = withDesignRules(withAdminRules(withAuthGoogleRules(withAuthCodeRules(withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON, inbox: INBOX_ON }), PACK_ON), AUTH_CODE_ON), AUTH_GOOGLE_ON), { on: ADMIN_ON, maker: MAKER_ON }), DESIGN_ON && kind === 'generate');
     const rules = extras.rules(plan ? plan.rules(baseRules) : baseRules);
-    const checks = (files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, screenValues: SCREEN_ON, authCode: AUTH_CODE_ON });
+    const checks = withAdminCheck((files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, screenValues: SCREEN_ON, authCode: AUTH_CODE_ON }), { on: ADMIN_ON, maker: MAKER_ON });
     const checkDraft = extras.wrapCheck(plan ? async (files, at) => plan.check(files, await checks(files), at?.pass) : checks);
     // each check and model call also reports the build's real stage (lib/buildStage.js); nothing else changes
     const check = stages ? stages.wrapCheck(checkDraft) : checkDraft;
@@ -197,7 +208,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     if (done) r.files = done.files;
     r.files = extras.finish(r.files);
     const flow = await extras.verify(r.files, filesForRun(r.files, { packs: PACK_ON, verify: VERIFY_ON, vibe: VIBE_ON, authCode: AUTH_CODE_ON }));
-    writeFiles(projectDir, injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null, authCode: AUTH_CODE_ON }), { hooks: PACK_HOOKS, enabled: PACK_ON }));
+    writeFiles(projectDir, injectPhotos(injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null, authCode: AUTH_CODE_ON, authGoogle: AUTH_GOOGLE_ON, maker: MAKER_ON }), { hooks: PACK_HOOKS, enabled: PACK_ON }), { enabled: DESIGN_ON }));
     return { success: true, ...(r.unchanged && { unchanged: true }), model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, checkLoop, picture, notes: notes ? extras.notes(withDeviceNote(r.notes, done?.record)) : r.notes, data: done || flow || extras.slots ? { ...done?.record, ...extras.record() } : undefined, edits: r.edits, toolLoop: r.toolLoop };
 }
 
@@ -553,7 +564,7 @@ app.get('/ready', authMiddleware, async (req, res) => {
 app.get('/health', (req, res) => {
     let cliAvailable = false, cliPath = '';
     try { cliPath = findClaudeCLI(); cliAvailable = true; } catch {}
-    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, signInCode: AUTH_CODE_ON, backendRules: BACKEND_RULES_ON, editChanges: EDIT_CHANGES_ON, toolLoop: TOOL_LOOP.enabled ? { enabled: true, model: TOOL_LOOP.model, maxSteps: TOOL_LOOP.maxSteps, maxUsd: TOOL_LOOP.maxUsd, maxMs: TOOL_LOOP.maxMs } : { enabled: false }, inbox: INBOX_ON, ...extrasFlags(), nextSteps: NEXT_STEPS_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)) }, vibe: { enabled: VIBE_ON } });
+    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, signInCode: AUTH_CODE_ON, signInGoogle: AUTH_GOOGLE_ON, makerRole: MAKER_ON, adminGuard: ADMIN_ON, designRules: DESIGN_ON, backendRules: BACKEND_RULES_ON, editChanges: EDIT_CHANGES_ON, toolLoop: TOOL_LOOP.enabled ? { enabled: true, model: TOOL_LOOP.model, maxSteps: TOOL_LOOP.maxSteps, maxUsd: TOOL_LOOP.maxUsd, maxMs: TOOL_LOOP.maxMs } : { enabled: false }, inbox: INBOX_ON, ...extrasFlags(), nextSteps: NEXT_STEPS_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)) }, vibe: { enabled: VIBE_ON } });
 });
 
 // ============================================

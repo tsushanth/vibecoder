@@ -55,6 +55,8 @@ export function createProxyAdmin({ baseUrl, token, fetchImpl = globalThis.fetch,
         ensureApp: (appId) => call('POST', `/admin/apps/${enc(appId)}/ensure`),
         setEnabled: (appId, enabled) => call('POST', `/admin/apps/${enc(appId)}/enabled`, { enabled: !!enabled }),
         setDomains: (appId, domains) => call('POST', `/admin/apps/${enc(appId)}/domains`, { domains }),
+        // The app's maker (platform/auth/maker.js): their sign-in address, stored on the proxy only as a keyed hash; null removes it.
+        setMaker: (appId, email) => call('POST', `/admin/apps/${enc(appId)}/maker`, { email: typeof email === 'string' ? email : null }),
         getApp: (appId) => call('GET', `/admin/apps/${enc(appId)}`),
         // Removes the app and what its end users stored (files, database, accounts, jobs). Rejects with unknown_app when it is not registered,
         // files_not_removed or storage_unavailable (nothing was dropped; safe to repeat).

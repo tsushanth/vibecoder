@@ -6,6 +6,7 @@
 import { validateSpec } from './vendor/schema.js';
 import { NOTICE_MISSING_PROBLEM, inboxOn, inboxTableNames, INBOX_SEND_NOTICE } from './inbox.js';
 import { sharedAppsOn } from './sharedapps.js';
+import { flagOn } from './sdkflags.js';
 
 export const SCHEMA_FILE = 'vibe.schema.json';
 const MAX_BYTES = 16384;
@@ -42,7 +43,7 @@ export function parseSchemaFile(text) {
     if (Buffer.byteLength(text) > MAX_BYTES) return fail(`${SCHEMA_FILE} is too large (max ${MAX_BYTES} bytes)`);
     let raw;
     try { raw = JSON.parse(text); } catch { return fail(`${SCHEMA_FILE} is not valid JSON`); }
-    const v = validateSpec(raw, { allowInbox: inboxOn(), allowGuest: sharedAppsOn() });
+    const v = validateSpec(raw, { allowInbox: inboxOn(), allowGuest: sharedAppsOn(), allowMakerWrite: flagOn(process.env, 'MAKER_ROLE_ENABLED') && process.env.VIBE_PROXY_ENABLED === 'true' });
     if (v.ok) return { ok: true, spec: v.spec, problems: [] };
     const out = new Set();
     for (const e of v.errors) {

@@ -18,6 +18,8 @@ export function installFake(w) {
             });
         },
         user: function () { return Promise.resolve(signedIn ? { id: user.id, email: user.email } : null); },
+        // the check runs as the app's maker, so an admin view behind vibe.auth.isMaker() is opened and checked too
+        isMaker: function () { return Promise.resolve(signedIn); },
         requestCode: function (email) {
             return Promise.resolve().then(function () {
                 if (typeof email !== 'string' || !email.trim()) throw fail('vibe.auth.requestCode(email): email must be a non-empty string', 0, 'bad_request');

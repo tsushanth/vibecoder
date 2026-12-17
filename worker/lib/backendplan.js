@@ -128,7 +128,7 @@ This request seems to need one person (an owner, a teacher, a group) to see what
 
 // ---- the floor on generated schemas ---------------------------------------------------------------------------------------------
 
-const RANK = { private: 0, owner: 1, public_read: 2, authenticated: 3, guest: 4 };
+const RANK = { private: 0, owner: 1, public_read: 2, maker_write: 2, authenticated: 3, guest: 4 };
 const CONTACT_PART = /^(phone|phones|telephone|tel|mobile|whatsapp|email|emails|mail|address|addresses|street|zip|zipcode|postcode|postal|iban|dob|birth|birthday|birthdate|token|secret|uid)$/;
 const CONTACT_NAME = /phone|e_?mail|address|whatsapp|(^|_)(user|owner|account)_?(id|no|number)($|_)|date_of_birth/;
 // never stored, whatever the access: passwords, payment card details, government id numbers
@@ -167,6 +167,10 @@ function tableIssue(name, def, { scope, baseline, guest = false }) {
     if (def.access === 'authenticated') return same ? null : { kind: 'authenticated' };
     // anyone writes without signing in: only for a new table of a shared-group request, with the level switched on
     if (def.access === 'guest' && !same && !(guest && scope === 'group' && !was)) return { kind: 'no_guest', to: scope === 'group' || scope === 'public' ? 'public_read' : 'owner' };
+    if (def.access === 'maker_write') { // anyone reads what the app's maker publishes: no contact details in it either
+        const contact = columnsOf(def).filter((c) => isContactColumn(c) && !(same && kept(c)));
+        return contact.length ? { kind: 'contact', columns: contact } : null;
+    }
     if (def.access === 'public_read' || def.access === 'guest') {
         const contact = columnsOf(def).filter((c) => isContactColumn(c) && !(same && kept(c)));
         if (contact.length) return { kind: 'contact', columns: contact };

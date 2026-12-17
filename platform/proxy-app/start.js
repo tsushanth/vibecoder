@@ -12,6 +12,7 @@ import { createAuthStore } from '../auth/pgStore.js';
 import { createAuthService } from '../auth/service.js';
 import { createResendMailer } from '../auth/mailer.js';
 import { createGoogleAuth } from '../auth/google.js';
+import { createMakerStore } from '../auth/maker.js';
 import { createStorageStore } from '../storage/pgStore.js';
 import { createStorageService } from '../storage/service.js';
 import { createNotifyStore } from '../notify/pgStore.js';
@@ -70,9 +71,10 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
     const globalAiLimiter = createLimiter({ store: stores.limiterStore, perIpPerMin: 1e9, perAppPerMin: 1e9, dailyCalls: 1e9, dailySpendMicros: config.platformAiDailyMicros });
     // Sign-in is only offered when a mail sender is configured; without one the auth routes answer 503.
     const mailer = config.secrets.resendKey ? createResendMailer({ apiKey: config.secrets.resendKey, from: config.authMailFrom, fetchImpl }) : undefined;
+    const makerStore = config.makerEnabled ? createMakerStore({ pool }) : null; // the app maker's role (MAKER_ROLE_ENABLED)
     const authService = mailer ? createAuthService({
         store: createAuthStore({ pool }), limiterStore: stores.limiterStore, masterKey: config.secrets.masterKey,
-        mailer, limitsFor, codes: config.authCodeEnabled,
+        mailer, limitsFor, codes: config.authCodeEnabled, makerFor: makerStore ? (appId) => makerStore.get(appId) : undefined,
         noticeFor: config.inboxEnabled ? async (appId) => (hasInboxTable((await dataExecutor.peekSpec(appId)).spec) ? INBOX_SIGNIN_NOTICE : null) : undefined,
         linkFor: async (appId, token) => { const app = await stores.appStore.get(appId); return `https://${app?.domains?.[0] || `${appId}.${config.baseDomain}`}/?vibe_login=${token}`; },
     }) : undefined;
@@ -144,7 +146,7 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
     const googleAuth = createGoogleAuth({ enabled: googleOn, clientId: config.secrets.google?.clientId, clientSecret: config.secrets.google?.clientSecret, masterKey: config.secrets.masterKey, appStore: stores.appStore, authStore: googleOn ? createAuthStore({ pool }) : null, limiterStore: stores.limiterStore, baseDomain: config.baseDomain, fetchImpl });
     const handler = createHandler({
         googleAuth,
-        inboxEnabled: config.inboxEnabled, guestEnabled: config.guestEnabled, purgeApp, dataAdmin: createDataAdmin({ appStore: stores.appStore, executor: dataExecutor, people }),
+        inboxEnabled: config.inboxEnabled, guestEnabled: config.guestEnabled, makerStore, masterKey: config.secrets.masterKey, purgeApp, dataAdmin: createDataAdmin({ appStore: stores.appStore, executor: dataExecutor, people }),
         jobsAdmin: createJobsAdmin({ store: jobsStore, appStore: stores.appStore }),
         dataExecutor, usage, limitsFor,
         usageAdmin: createUsageAdmin({ appStore: stores.appStore, usageStore: stores, limitsStore: stores.limitsStore, limitsResolver, defaults: limitDefaults, executor: dataExecutor, storageStore: createStorageStore({ pool }), limiterStore: stores.limiterStore }),
