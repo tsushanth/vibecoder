@@ -9,6 +9,7 @@
 //     drops the event when too many inserts are already pending, and backs off when the table is missing (migration not applied).
 
 import { REFUSAL_REASONS } from './refusalReasons.js';
+import { PROMPT_SOURCES, CHIP_IDS, CHIP_LOCALES, PROMPT_LANGS, LANDING_ARMS } from './promptTags.js';
 
 export const EVENTS = Object.freeze([
     'signup_completed',
@@ -100,6 +101,13 @@ export const EVENTS = Object.freeze([
     'data_panel_opened',
     'data_export',
     'data_row_deleted',
+    // Language-first entry (docs/language-first-chips.md; written only when LANGUAGE_FIRST_ENABLED=true). chip_tapped: a starter chip was
+    // tapped (props chip_id, lang). prompt_source / prompt_lang: written once when a new build starts, with the prompt_source / chip_id /
+    // prompt_lang props (closed lists in lib/promptTags.js); build_started carries the same props so a funnel needs no join.
+    'chip_tapped',
+    'chip_set_shown', // a chip set was shown, once per page view (the denominator for chip_tapped); props chip_set, lang
+    'prompt_source',
+    'prompt_lang',
 ]);
 const EVENT_SET = new Set(EVENTS);
 
@@ -189,6 +197,11 @@ const PROP_VALIDATORS = Object.freeze({
     question_id: (v) => (typeof v === 'string' && /^[a-z]{1,16}\.[a-z_]{1,32}$/.test(v) ? v : undefined), // an open question's catalogue id (lib/openQuestions)
     question_ids: (v) => (typeof v === 'string' && /^[a-z]{1,16}\.[a-z_]{1,32}(?:,[a-z]{1,16}\.[a-z_]{1,32}){0,2}$/.test(v) ? v : undefined),
     answer_how: oneOf(['keep', 'option', 'text']),
+    prompt_source: oneOf(PROMPT_SOURCES),
+    chip_id: oneOf(CHIP_IDS),
+    prompt_lang: oneOf(PROMPT_LANGS),
+    chip_set: oneOf(CHIP_LOCALES),
+    lf_arm: oneOf(LANDING_ARMS),
     lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2}|zh-(?:TW|HK))$/.test(v) ? v : undefined), // the UI language the person saw, two letters
 });
 export const PROP_KEYS = Object.freeze(Object.keys(PROP_VALIDATORS));

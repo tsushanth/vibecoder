@@ -36,6 +36,8 @@ import { BuildNotesView } from '@/components/builder/BuildNotesView';
 import { NextStepChips } from '@/components/builder/NextStepChips';
 import { clearChange, keepChange } from '@/lib/pendingChange';
 import { trackFailure } from '@/lib/posthog';
+import { LANGUAGE_FIRST } from '@/lib/localeChips';
+import { promptSourceFields, takePendingLanding, type ChipPick, type LandingArm } from '@/lib/promptSource';
 
 type Stage = 'idle' | 'planning' | 'planReady' | 'building' | 'answered' | 'question' | 'ready' | 'failed';
 
@@ -130,7 +132,11 @@ export default function NewProjectPage() {
   const tweakInputRef = useRef<HTMLTextAreaElement>(null);
 
   const [stage, setStage] = useState<Stage>('idle');
-  const [draft, setDraft] = useState<{ prompt: string; image?: string; focus: boolean; key: number }>({ prompt: '', focus: false, key: 0 });
+  const [draft, setDraft] = useState<{ prompt: string; image?: string; chip?: ChipPick | null; focus: boolean; key: number }>({ prompt: '', focus: false, key: 0 });
+  // Language-first flag only: the starter chip the current prompt began as (null when typed). Read when a build starts.
+  const chipRef = useRef<ChipPick | null>(null);
+  // Language-first flag only: the landing-page arm, for the build that began on the landing page
+  const armRef = useRef<LandingArm | null>(null);
   const [chatPrompt, setChatPrompt] = useState('');
   const [chatImage, setChatImage] = useState<string | undefined>();
   const [plan, setPlan] = useState<BuildPlan | null>(null);
@@ -170,7 +176,8 @@ export default function NewProjectPage() {
     const pending = takePendingPrompt();
     if (!pending) return;
     landingStartRef.current = true;
-    startFlow(pending, undefined, { auto: true });
+    const landing = LANGUAGE_FIRST ? takePendingLanding() : { chip: null, arm: null };
+    startFlow(pending, undefined, { auto: true, chip: landing.chip, arm: landing.arm });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
@@ -251,7 +258,7 @@ export default function NewProjectPage() {
     setPlan(null);
     setFailure(null);
     setAsked(null);
-    setDraft((d) => ({ prompt, image, focus: true, key: d.key + 1 }));
+    setDraft((d) => ({ prompt, image, chip: chipRef.current, focus: true, key: d.key + 1 }));
   }
 
   function showQuestion(projectId: string, question: BuildQuestion) {
@@ -401,6 +408,8 @@ export default function NewProjectPage() {
             capabilities: [...ASK_CAPABILITIES, ...OPEN_QUESTION_CAPABILITIES, ...COLLAB_CAPABILITIES, SELF_TEST_CAPABILITY],
             // Optional language fields (browser language, site language); an older backend ignores them.
             ...browserRequestLocale(),
+            // Language-first flag only: chip / edited-chip / typed and the chip id. Nothing is added with the flag off.
+            ...promptSourceFields(prompt, chipRef.current, LANGUAGE_FIRST, armRef.current),
             // Funnel marker for the server log: set when the build started without the person pressing Build (landing prompt).
             ...(opts?.auto ? { autoStart: true, entry: opts.entry ?? 'landing_prompt' } : {}),
             // The outline the person confirmed, exactly as the API signed it; the API ignores it without a matching signature.
@@ -528,9 +537,9 @@ export default function NewProjectPage() {
   );
 
   /** Send: show the prompt in the thread, ask for a short plan, and fall back to building directly if planning is unavailable. */
-  function handleSubmit(prompt: string, referenceImage?: string) {
+  function handleSubmit(prompt: string, referenceImage?: string, chip?: ChipPick | null) {
     setEarlier([]);
-    return startFlow(prompt, referenceImage, { auto: false });
+    return startFlow(prompt, referenceImage, { auto: false, chip });
   }
 
   /** The next message after an answer in words: the exchange stays on screen and the new message starts its own build. */
@@ -543,9 +552,11 @@ export default function NewProjectPage() {
   }
 
   /** `auto`: the prompt came from the landing page, so build straight away. Otherwise a short prompt without an image also skips the plan step. */
-  async function startFlow(prompt: string, referenceImage: string | undefined, { auto, entry }: { auto: boolean; entry?: 'screenshot' }) {
+  async function startFlow(prompt: string, referenceImage: string | undefined, { auto, entry, chip, arm }: { auto: boolean; entry?: 'screenshot'; chip?: ChipPick | null; arm?: LandingArm | null }) {
     if (!user) return;
     const run = ++runRef.current;
+    chipRef.current = LANGUAGE_FIRST ? chip ?? null : null;
+    armRef.current = LANGUAGE_FIRST ? arm ?? null : null;
     useProjectStore.getState().reset();
     reset();
     setChatPrompt(prompt);
@@ -618,6 +629,8 @@ export default function NewProjectPage() {
     setSelfTest(null);
     setBuildFollowUp(null);
     setOpenQs([]);
+    chipRef.current = null;
+    armRef.current = null;
     setDraft((d) => ({ prompt: '', focus: true, key: d.key + 1 }));
   }
 
@@ -782,6 +795,7 @@ export default function NewProjectPage() {
             isGenerating={isGenerating}
             initialPrompt={draft.prompt}
             initialImage={draft.image}
+            initialChip={draft.chip}
             autoFocus={draft.focus}
           />
         </div>
