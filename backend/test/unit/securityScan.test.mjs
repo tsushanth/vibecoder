@@ -122,11 +122,13 @@ test('a megabyte of hostile text scans in well under a second', () => {
 test('guest tables of a shared list kept as events are not reported as unusual (worker shared apps)', async () => {
     const { guestFindings } = await import('../../lib/securityScan.js');
     const g = (name, columns = { who: {}, item: {} }) => guestFindings({ tables: { [name]: { access: 'guest', columns } } });
-    for (const name of ['shopping_events', 'family_items', 'chore_log', 'list_events', 'grocery_items', 'team_tasks', 'packing_list']) {
+    for (const name of ['shopping_events', 'family_items', 'chore_log', 'list_events', 'grocery_items', 'team_tasks', 'packing_list', 'courses', 'liste_courses', 'lista_compras', 'compras_eventos', 'einkaufsliste', 'aufgaben', 'lista_spesa', 'tareas_familia']) {
         assert.deepEqual(g(name).unusual, [], name);
         assert.deepEqual(g(name).makerContent, [], name);
     }
     assert.deepEqual(g('products').makerContent, ['products']);
     assert.deepEqual(g('product_events').makerContent, []);
     assert.deepEqual(g('secret_stuff').unusual, ['secret_stuff']);
+    // a guest table named like the maker's own posts or a bare event log stays a warning
+    for (const name of ['articles', 'events', 'log']) assert.deepEqual(g(name).unusual, [name], name);
 });
