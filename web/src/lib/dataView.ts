@@ -8,7 +8,7 @@ const on = (v: string | undefined) => v === '1' || v === 'true';
 export const DATA_VIEW: boolean = on(process.env.NEXT_PUBLIC_DATA_VIEW);
 
 export const PAGE_SIZE = 50;
-export const ACCESS_KEYS = ['owner', 'public_read', 'authenticated', 'private', 'inbox'] as const;
+export const ACCESS_KEYS = ['owner', 'public_read', 'authenticated', 'private', 'inbox', 'submit'] as const;
 export type Access = (typeof ACCESS_KEYS)[number];
 export type Target = 'published' | 'preview';
 

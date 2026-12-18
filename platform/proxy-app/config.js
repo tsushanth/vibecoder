@@ -58,6 +58,16 @@ export function loadConfig(env = process.env) {
         inboxEnabled: env.INBOX_ENABLED === 'true', // the `inbox` table access level (the maker reads the rows in the VibeBuild dashboard); anything but exactly "true" is off
         makerEnabled: env.MAKER_ROLE_ENABLED === 'true', // the app maker's role (auth/maker.js): maker flag on sessions, the `maker_write` level, the maker's in-app read of inbox tables; anything but exactly "true" is off
         guestEnabled: env.GUEST_WRITE_ENABLED === 'true', // the `guest` table access level (anyone reads, anyone adds one row without sign-in); anything but exactly "true" is off
+        submitEnabled: env.SUBMIT_ENABLED === 'true', // the `submit` table access level for new tables (visitors send orders, bookings, messages to the maker without sign-in; data/submit.js); anything but exactly "true" is off
+        submit: { // the server-side spam guards of submit tables (data/submit.js)
+            perIp: int(env, 'SUBMIT_PER_IP', 5, { min: 1, max: 1000 }),
+            perIpWindowMin: int(env, 'SUBMIT_PER_IP_WINDOW_MIN', 10, { min: 1, max: 1440 }),
+            perAppDay: int(env, 'SUBMIT_PER_APP_DAY', 200, { min: 1, max: 1_000_000 }),
+            minMs: int(env, 'SUBMIT_MIN_MS', 2000, { min: 0, max: 60_000 }),
+            dedupeSec: int(env, 'SUBMIT_DEDUPE_SEC', 60, { min: 0, max: 86_400 }),
+            maxRowBytes: int(env, 'SUBMIT_MAX_ROW_BYTES', 8192, { min: 256, max: 65_536 }),
+            maxText: int(env, 'SUBMIT_MAX_TEXT', 2000, { min: 80, max: 20_000 }),
+        },
         authCodeEnabled: env.AUTH_CODE_ENABLED === 'true', // sign-in by emailed one-time code next to the link; anything but exactly "true" is off
         googleAuthEnabled: googleOn, // "Continue with Google" for end users (auth/google.js); client id and secret on secrets.google
         verify: loadVerifyConfig(env),                 // vibe.verify: OFF unless VERIFY_ENABLED is exactly "true"; provider keys on verify.secrets (non-enumerable)

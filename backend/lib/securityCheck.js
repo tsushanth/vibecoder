@@ -64,7 +64,7 @@ export function secretIn(text) {
 }
 
 // ---- anyone_can_delete
-// Levels where only the row's author (or the maker) deletes: owner, public_read, authenticated, private, inbox, guest, maker_write.
+// Levels where only the row's author (or the maker) deletes: owner, public_read, authenticated, private, inbox, guest, maker_write, submit.
 // Levels that let anyone else delete. None exist today; listed so a future level of that kind is reported the day it is added.
 export const ANYONE_DELETES = Object.freeze(new Set(['public_write', 'anyone_write', 'shared_write', 'open']));
 const DB_CALL = /\bvibe\s*\.\s*db\b/;

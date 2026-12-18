@@ -430,7 +430,8 @@ test('db accepts a 41 char table name and rejects 42', async () => {
 
 test('only db.from is exposed under vibe.db', () => {
     assert.deepEqual(Object.keys(load().vibe.db), ['from']);
-    assert.deepEqual(Object.keys(load().vibe.db.from('t')).sort(), ['delete', 'insert', 'select', 'update']);
+    // submit and receipt come from the optional vibe.db.submit block (sdk/test/submit.test.mjs); without it, the four plain calls
+    assert.deepEqual(Object.keys(load().vibe.db.from('t')).sort(), ['delete', 'insert', 'receipt', 'select', 'submit', 'update']);
 });
 
 test('db insert of an empty row is allowed (all defaults) and is sent as one row', async () => {

@@ -146,7 +146,7 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
     const googleAuth = createGoogleAuth({ enabled: googleOn, clientId: config.secrets.google?.clientId, clientSecret: config.secrets.google?.clientSecret, masterKey: config.secrets.masterKey, appStore: stores.appStore, authStore: googleOn ? createAuthStore({ pool }) : null, limiterStore: stores.limiterStore, baseDomain: config.baseDomain, fetchImpl });
     const handler = createHandler({
         googleAuth,
-        inboxEnabled: config.inboxEnabled, guestEnabled: config.guestEnabled, makerStore, masterKey: config.secrets.masterKey, purgeApp, dataAdmin: createDataAdmin({ appStore: stores.appStore, executor: dataExecutor, people }),
+        inboxEnabled: config.inboxEnabled, guestEnabled: config.guestEnabled, submitEnabled: config.submitEnabled, submitSettings: config.submit, makerStore, masterKey: config.secrets.masterKey, purgeApp, dataAdmin: createDataAdmin({ appStore: stores.appStore, executor: dataExecutor, people }),
         jobsAdmin: createJobsAdmin({ store: jobsStore, appStore: stores.appStore }),
         dataExecutor, usage, limitsFor,
         usageAdmin: createUsageAdmin({ appStore: stores.appStore, usageStore: stores, limitsStore: stores.limitsStore, limitsResolver, defaults: limitDefaults, executor: dataExecutor, storageStore: createStorageStore({ pool }), limiterStore: stores.limiterStore }),

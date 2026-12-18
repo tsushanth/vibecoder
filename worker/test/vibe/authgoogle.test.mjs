@@ -21,7 +21,7 @@ test('the Google block is cut when the flag is off, kept when on or when the app
     assert.ok(off.endsWith('})();\n'));
     const on = injectSdk(page('vibe.auth.user()'), { sdk, enabled: true, authGoogle: true })['vibe.js'];
     assert.match(on, /signInWithGoogle/); assert.doesNotMatch(on, /requestCode/);
-    assert.equal(injectSdk(page('vibe.auth.user()'), { sdk, enabled: true, authGoogle: true, authCode: true, maker: true })['vibe.js'], sdk);
+    assert.equal(injectSdk(page('vibe.auth.user()'), { sdk, enabled: true, authGoogle: true, authCode: true, maker: true, submit: true })['vibe.js'], sdk);
     assert.match(injectSdk(page('if (vibe.auth.googleAvailable) g.onclick = function(){ vibe.auth.signInWithGoogle(); }'), { sdk, enabled: true })['vibe.js'], /signInWithGoogle/, 'a change never takes an app\'s sign-in away');
     assert.equal(usesAuthGoogle({ 'vibe.js': 'vibe.auth.signInWithGoogle' }), false);
     assert.equal(usesAuthGoogle({ 'app.js': 'vibe.auth.googleError' }), true);

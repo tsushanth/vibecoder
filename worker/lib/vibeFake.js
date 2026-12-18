@@ -140,6 +140,30 @@ export function installFake(w) {
                         for (var i = rows.length - 1; i >= 0; i--) if (match(rows[i], w3)) gone.push({ id: rows.splice(i, 1)[0].id });
                         return { rows: gone, count: gone.length };
                     });
+                },
+                // a send to a "submit" table: no sign-in, one row, the same name and contact rules as the server (no waiting here)
+                submit: function (row) {
+                    return q(function () {
+                        if (!row || typeof row !== 'object' || Array.isArray(row)) throw fail('submit(row): row must be an object of column values', 0, 'bad_request');
+                        checkSet(row);
+                        var nm = typeof row.name === 'string' ? row.name.trim() : '';
+                        if (!nm || nm.length > 80) throw fail('name_invalid', 400, 'name_invalid');
+                        var ct = typeof row.contact === 'string' ? row.contact.trim() : '';
+                        var okContact = ct.indexOf('@') >= 0 ? /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(ct) : /^[0-9]{7,15}$/.test(ct.replace(/[+\s\-.()]/g, ''));
+                        if (!okContact) throw fail('contact_invalid', 400, 'contact_invalid');
+                        seq += 1;
+                        var made = copy(row);
+                        made.id = 'check-row-' + seq; made.user_id = null; made.created_at = new Date(1767225600000 + seq * 1000).toISOString();
+                        rows.push(made);
+                        return { id: made.id, created_at: made.created_at, receipt: 'check-receipt-' + seq, count: 1 };
+                    });
+                },
+                receipt: function (r) {
+                    return q(function () {
+                        var m = /^check-receipt-(\d+)$/.exec(String(r || ''));
+                        var hit = m ? rows.filter(function (x) { return x.id === 'check-row-' + m[1]; })[0] : null;
+                        return hit ? copy(hit) : null;
+                    });
                 }
             };
         }

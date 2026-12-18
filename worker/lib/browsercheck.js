@@ -61,13 +61,13 @@ export async function blankPage(page) {
 export const BLANK_SIGNED_OUT = 'the page is blank for a first-time visitor who is not signed in: nothing shows until someone signs in, so a new visitor sees an empty page. When vibe.auth.user() resolves null (and before any vibe.auth.onChange call), show the sign-in screen or the part of the app open to everyone';
 export const BLANK_ON_LOAD = 'the page is blank when it loads: no text or picture is shown. Make the first screen visible without waiting for an event that may never come';
 
-export const SIGNIN_WALL = 'a first-time visitor who is not signed in sees only a sign-in screen, but every table of this app is meant for visitors (guest, inbox or maker_write) and the request never asked for accounts. Show the app itself to everyone who opens the link (the menu, products, list, board or form); ask for sign-in only at the one step that needs it (sending into an inbox table), keep what they already typed, and never put the whole app behind sign-in';
+export const SIGNIN_WALL = 'a first-time visitor who is not signed in sees only a sign-in screen, but every table of this app is meant for visitors (guest, inbox, submit or maker_write) and the request never asked for accounts. Show the app itself to everyone who opens the link (the menu, products, list, board or form); ask for sign-in only at the one step that needs it (sending into an inbox table), keep what they already typed, and never put the whole app behind sign-in';
 
 /** True when every table of the app's schema is one a visitor uses without an account of their own: such an app must not open on a sign-in screen. */
 export function visitorTablesOnly(files) {
     try {
         const tables = Object.values(JSON.parse(files['vibe.schema.json'] || '{}').tables || {});
-        return tables.length > 0 && tables.every((t) => ['guest', 'inbox', 'maker_write'].includes(t?.access));
+        return tables.length > 0 && tables.every((t) => ['guest', 'inbox', 'submit', 'maker_write'].includes(t?.access));
     } catch { return false; }
 }
 
@@ -133,7 +133,7 @@ export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH,
             };
             await look('when the page loads');
             await page.evaluate(() => {
-                document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea').forEach((i) => {
+                document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([name=vb_hp]),textarea').forEach((i) => {
                     const t = i.type;
                     i.value = t === 'number' ? '5' : t === 'email' ? 'a@b.co' : t === 'date' ? '2026-01-15' : t === 'password' ? 'Passw0rd!' : 'Test';
                     i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true }));

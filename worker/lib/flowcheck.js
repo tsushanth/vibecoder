@@ -41,6 +41,8 @@ export const WA_URL = /^https:\/\/(?:wa\.me|api\.whatsapp\.com|web\.whatsapp\.co
 export function flowKind(files, { slots = null, spec = null } = {}) {
     if (slots?.whatsapp && slots.whatsapp.mode !== 'copy') return 'whatsapp';
     const tables = Object.values(spec?.tables || {});
+    // a send to the maker (access "submit") is not seen again by the visitor after a reload, and by no other visitor: no flow here fits it
+    if (tables.some((t) => t.access === 'submit')) return null;
     if (tables.some((t) => t.access === 'guest' || t.access === 'public_read')) return 'shared';
     const code = Object.entries(files || {}).filter(([p]) => /\.(html?|js)$/i.test(p) && p.split('/').pop() !== 'vibe.js').map(([, c]) => String(c)).join('\n');
     if (tables.length || /localStorage\s*\.\s*setItem|localStorage\[/.test(code)) {
@@ -74,6 +76,13 @@ export function createFlowStore(spec) {
             if (tables[t].access === 'private') return { error: 'forbidden', status: 403 };
             const list = rows[t] || (rows[t] = []);
             const strip = (r) => { const { __by, ...rest } = r; return rest; };
+            // a send to the maker: stored with no author; nobody reads it in the app but the maker (not a visitor here)
+            if (tables[t].access === 'submit') {
+                if (req.op !== 'submit') return { error: req.op === 'insert' ? 'use_submit' : 'unauthenticated', status: req.op === 'insert' ? 400 : 401 };
+                const made = { ...(Array.isArray(req.rows) ? req.rows[0] : req.rows), id: `row-${++seq}`, user_id: null, created_at: new Date(Date.now() + seq).toISOString(), __by: who };
+                list.push(made);
+                return { id: made.id, created_at: made.created_at, receipt: `receipt-${made.id}`, count: 1 };
+            }
             if (req.op === 'select') {
                 let out = visible(t, who).filter((r) => match(r, req.where));
                 for (const o of [...(req.order || [])].reverse()) out = [...out].sort((x, y) => (x[o.col] > y[o.col] ? 1 : x[o.col] < y[o.col] ? -1 : 0) * (o.dir === 'desc' ? -1 : 1));
@@ -98,7 +107,7 @@ export function createFlowStore(spec) {
 export const FLOW_SCRIPT = `
 ;(function(){try{var v=window.vibe;if(!v||!v.db||!window.__vbFlowDb)return;var who=window.__vbFlowWho||'visitor-a';
 var call=function(req){return window.__vbFlowDb(who,req).then(function(r){if(r&&r.error){var e=new Error('vibe: '+r.error);e.status=r.status;e.code=r.error;throw e}return r})};
-v.db.from=function(t){return{select:function(o){var q=o||{};return call({op:'select',table:t,where:q.where,order:q.order,limit:q.limit,offset:q.offset})},insert:function(r){return call({op:'insert',table:t,rows:r})},update:function(s,w){return call({op:'update',table:t,set:s,where:w})},delete:function(w){return call({op:'delete',table:t,where:w})}}};
+v.db.from=function(t){return{select:function(o){var q=o||{};return call({op:'select',table:t,where:q.where,order:q.order,limit:q.limit,offset:q.offset})},insert:function(r){return call({op:'insert',table:t,rows:r})},update:function(s,w){return call({op:'update',table:t,set:s,where:w})},delete:function(w){return call({op:'delete',table:t,where:w})},submit:function(r){return call({op:'submit',table:t,rows:[r]})},receipt:function(){return Promise.resolve(null)}}};
 if(v.auth){var u={id:who,email:who+'@example.test'};v.auth.user=function(){return Promise.resolve(u)};v.auth.ready=Promise.resolve(u)}
 }catch(e){}})();`;
 
@@ -106,7 +115,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function fill(page, name) {
     await page.evaluate((name) => {
-        document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),textarea').forEach((i) => {
+        // never the hidden honeypot field (name="vb_hp") a person does not see: a check that fills it acts like a bot
+        document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([name=vb_hp]),textarea').forEach((i) => {
             const t = (i.type || '').toLowerCase();
             const v = t === 'number' || t === 'range' ? '2' : t === 'email' ? 'ana@example.test' : t === 'tel' ? '5550100' : t === 'date' ? '2026-01-15' : t === 'time' ? '12:30' : t === 'password' ? 'Passw0rd!' : t === 'url' ? 'https://example.test' : name;
             const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(i), 'value')?.set;

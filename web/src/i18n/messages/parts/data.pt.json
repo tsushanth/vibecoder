@@ -18,7 +18,8 @@
       "public_read": "Todos, com ou sem login",
       "authenticated": "Todos que entraram na conta",
       "private": "Ninguém no app",
-      "inbox": "Você, e cada pessoa as próprias entradas"
+      "inbox": "Você, e cada pessoa as próprias entradas",
+      "submit": "Só você (os visitantes enviam sem entrar)"
     },
     "rows": "{count, plural, one {# linha} other {# linhas}}",
     "notShown": "Estas entradas pertencem a cada pessoa, por isso não são mostradas aqui.",
@@ -26,6 +27,7 @@
     "close": "Fechar",
     "noRows": "Esta tabela não tem linhas.",
     "submitter": "Enviado por",
+    "notVerified": "não verificado",
     "createdAt": "Adicionado",
     "cutNote": "Textos longos são encurtados aqui. A exportação tem tudo.",
     "page": "Página {page}",

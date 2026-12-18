@@ -9,6 +9,7 @@ import { handleAuth, AUTH_OPS } from '../auth/routes.js';
 import { PAY_ROUTE, MAX_WEBHOOK_BYTES } from '../pay/http.js';
 import { CONNECT_WEBHOOK_PATH } from '../pay/connect.js';
 import { handleDb } from '../data/routes.js';
+import { createSubmitGuard } from '../data/submit.js';
 import { kindForRoute } from '../vibe-proxy/usage.js';
 import { handleStorage, STORAGE_OPS, MAX_UPLOAD_BYTES } from '../storage/routes.js';
 
@@ -44,8 +45,10 @@ export async function readRaw(req, max) {
     return size > max ? { error: 413 } : { value: Buffer.concat(chunks) };
 }
 
-export function createHandler({ inboxEnabled, guestEnabled, makerStore, masterKey, dataAdmin, purgeApp, dataExecutor, storageService, authService, appStore, secretStore, limiter, globalAiLimiter, meter, fetchImpl, resolve, openRouterKey, log = () => {}, baseDomain, adminToken, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, connectWebhook, limiterStore, payHttp, notifyHttp, verifyHttp, googleAuth, verifyAdmin, jobsAdmin, usage, usageAdmin, limitsFor, maxInflight = Infinity }) {
-    const admin = adminToken ? createAdmin({ inboxEnabled, guestEnabled, makerStore, masterKey, dataAdmin, purgeApp, token: adminToken, jobsAdmin, usageAdmin, verifyAdmin, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, secretStore, limiterStore, baseDomain, dataExecutor }) : null;
+export function createHandler({ inboxEnabled, guestEnabled, submitEnabled = false, submitSettings = {}, submitGuard: givenSubmitGuard = null, makerStore, masterKey, dataAdmin, purgeApp, dataExecutor, storageService, authService, appStore, secretStore, limiter, globalAiLimiter, meter, fetchImpl, resolve, openRouterKey, log = () => {}, baseDomain, adminToken, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, connectWebhook, limiterStore, payHttp, notifyHttp, verifyHttp, googleAuth, verifyAdmin, jobsAdmin, usage, usageAdmin, limitsFor, maxInflight = Infinity }) {
+    // sends to submit tables are guarded whether or not new ones may be made (SUBMIT_ENABLED): turning it off never opens a table already made
+    const submitGuard = givenSubmitGuard || (typeof masterKey === 'string' && masterKey.length >= 32 ? createSubmitGuard({ masterKey, settings: submitSettings, log }) : null);
+    const admin = adminToken ? createAdmin({ inboxEnabled, guestEnabled, submitEnabled, makerStore, masterKey, dataAdmin, purgeApp, token: adminToken, jobsAdmin, usageAdmin, verifyAdmin, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, secretStore, limiterStore, baseDomain, dataExecutor }) : null;
     const aiLimiter = {
         async check(a) {
             const r = await limiter.check(a);
@@ -137,7 +140,7 @@ export function createHandler({ inboxEnabled, guestEnabled, makerStore, masterKe
                 const gate = await limiter.check({ appId, ip });
                 if (!gate.ok) return sendJson(gate.reason === 'app_disabled' ? 403 : 429, { error: gate.reason });
                 const bearer = /^Bearer (\S+)$/.exec(String(req.headers.authorization || ''))?.[1];
-                const out = await handleDb({ body: body.value, bearer, appId, auth: authService, executor: dataExecutor, limitsFor });
+                const out = await handleDb({ body: body.value, bearer, appId, auth: authService, executor: dataExecutor, limitsFor, submitGuard, ip });
                 urows = Array.isArray(out.body?.rows) ? out.body.rows.length : 0;
                 return sendJson(out.status, out.body);
             }

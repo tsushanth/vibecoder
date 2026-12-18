@@ -18,7 +18,8 @@
       "public_read": "Tutti, con o senza accesso",
       "authenticated": "Tutti coloro che hanno effettuato l'accesso",
       "private": "Nessuno nell'app",
-      "inbox": "Tu e ogni persona per i propri inserimenti"
+      "inbox": "Tu e ogni persona per i propri inserimenti",
+      "submit": "Solo tu (i visitatori inviano senza accedere)"
     },
     "rows": "{count, plural, one {# riga} other {# righe}}",
     "notShown": "Questi inserimenti appartengono a ciascuna persona, quindi non vengono mostrati qui.",
@@ -26,6 +27,7 @@
     "close": "Chiudi",
     "noRows": "Questa tabella non contiene righe.",
     "submitter": "Inviato da",
+    "notVerified": "non verificato",
     "createdAt": "Aggiunto",
     "cutNote": "Qui i testi lunghi vengono abbreviati. L'esportazione li contiene per intero.",
     "page": "Pagina {page}",

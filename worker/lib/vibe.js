@@ -7,9 +7,10 @@ import { fileURLToPath } from 'node:url';
 import { KNOWN_CONNECTORS, MANIFEST_FILE, declaredCatalog, parseManifestFile, rawConnectorNames } from './connectors.js';
 import { SCHEMA_FILE, normalisedSchema, schemaProblems } from './dataschema.js';
 import { VIBE_INBOX_RULE } from './inbox.js';
+import { VIBE_SUBMIT_RULE } from './submitmode.js';
 import { JOBS_FILE, jobConnectorNames, jobsProblems, normalisedJobs } from './jobsfile.js';
 import { notifyProblems, payProblems } from './paynotify.js';
-import { usesAuthCode, usesAuthGoogle, usesMaker, withSdkFlags } from './sdkflags.js';
+import { usesAuthCode, usesAuthGoogle, usesMaker, usesSubmit, submitOn, withSdkFlags } from './sdkflags.js';
 import { verifyProblems } from './verifycheck.js';
 
 // Built-in connector names the proxy offers every app (see platform/vibe-proxy/builtins.js). Keep in sync (lib/connectors.js).
@@ -163,7 +164,7 @@ function vibeCoreProblems(files, { enabled, verify = false }) {
  * Returns a copy of files with the real vibe.js added when the app uses it, any model-written vibe.js removed, and the
  * connector manifest and table schema replaced by their validated, normalised forms (dropped when invalid, empty, misplaced or the proxy is off).
  */
-export function injectSdk(files, { sdk, enabled, verifySdk = null, authCode = false, authGoogle = false, maker = false }) {
+export function injectSdk(files, { sdk, enabled, verifySdk = null, authCode = false, authGoogle = false, maker = false, submit = submitOn() }) {
     const out = {};
     for (const [p, c] of Object.entries(files)) {
         if (isVibeSdkFile(p)) continue;
@@ -188,7 +189,7 @@ export function injectSdk(files, { sdk, enabled, verifySdk = null, authCode = fa
     // verifySdk is passed only when the verify flag is on; an app that does not use vibe.verify still gets exactly the plain vibe.js
     if (enabled && sdk && usesVibe(out, { verify: Boolean(verifySdk) })) {
         // the code and Google sign-in calls are part of an app's SDK only when switched on, or when the app already calls them
-        const own = withSdkFlags(sdk, { authCode: authCode || usesAuthCode(out), authGoogle: authGoogle || usesAuthGoogle(out), maker: maker || usesMaker(out) });
+        const own = withSdkFlags(sdk, { authCode: authCode || usesAuthCode(out), authGoogle: authGoogle || usesAuthGoogle(out), maker: maker || usesMaker(out), submit: submit || usesSubmit(out) });
         out['vibe.js'] = verifySdk && usesVerify(out) ? `${own}\n${verifySdk}` : own;
     }
     return out;
@@ -311,5 +312,5 @@ The published app has a tiny platform function, window.vibeTrack(name), that cou
 `;
 export const TRACK_RULES_ON = process.env.VIBE_TRACK_RULES !== 'off';
 
-export const withVibeRules = (rules, enabled, { verify = false, inbox = false, track = TRACK_RULES_ON } = {}) =>
-    `${enabled ? `${rules}\n${VIBE_RULES}${inbox ? VIBE_INBOX_RULE : ''}${verify ? VIBE_VERIFY_RULES : ''}` : rules}${track ? VIBE_TRACK_RULES : ''}`;
+export const withVibeRules = (rules, enabled, { verify = false, inbox = false, submit = submitOn(), track = TRACK_RULES_ON } = {}) =>
+    `${enabled ? `${rules}\n${VIBE_RULES}${inbox ? VIBE_INBOX_RULE : ''}${submit ? VIBE_SUBMIT_RULE : ''}${verify ? VIBE_VERIFY_RULES : ''}` : rules}${track ? VIBE_TRACK_RULES : ''}`;

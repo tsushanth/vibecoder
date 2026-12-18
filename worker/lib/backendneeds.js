@@ -18,9 +18,9 @@ const word = (terms) => {
 // ---------------------------------------------------------------------------------------------------------------------------
 const ACCOUNT_TERMS = [
     // en
-    'log ?in\\b', 'sign[ -]?in\\b', 'signs in (with|using)', '(their|his|her|its) own (log ?ins?|sign[ -]?ins?|passwords?)', 'sign[ -]?up (and|&|/) (log|sign)', 'users? (can |to |must )?sign[ -]?up', 'register(ed)? (users?|account|as)', 'registration\\b', '(user|member|customer|student|personal) accounts?', 'create (an |my )?account', 'authenticat', 'members?[- ](only|area)', 'with (user |their own |personal |separate |individual )?accounts?(?=\\s*(?:$|[.,;!?]|so\\b|where\\b|that\\b|for (?:each|every|all) (?:user|person|member)))', '(have|has|get) (their )?own accounts?',
+    'log ?in\\b', 'sign[ -]?in\\b', 'signs in (with|using)', '(their|his|her|its) own (log ?ins?|sign[ -]?ins?|passwords?)', 'sign[ -]?up (and|&|/) (log|sign)', 'users? (can |to |must )?sign[ -]?up', 'register(ed)? (users?|account|as)', 'registration\\b', '(user|member|customer|student|personal) accounts?', 'create (an |my )?account', 'authenticat', 'members?[- ](only|area)', 'with (user |their own |personal |separate |individual )?accounts?(?=\\s*(?:$|[.,;!?]|so\\b|where\\b|that\\b|for (?:each|every|all) (?:user|person|member)))', '(have|has|get) (their )?own accounts?', '(customers?|clients?|users?|members?|people|visitors?|buyers?|guests?|patients?|students?) (have|need|get|with|can (create|make|open)) (an? |their (own )?)?accounts?', 'accounts? for (customers?|clients?|buyers?|guests?|patients?)', '(customers?|clients?|buyers?|guests?) (log|sign)s? in\\b',
     // es
-    'iniciar sesi', 'inici(a|an|e|en|ando) sesi', 'inicio de sesi', 'registrarse', 'se registr', 'registro de usuario', 'crear (una )?cuenta', 'cuentas? de usuario', 'autenticaci',
+    'iniciar sesi', '(clientes?|usuarios?) (tienen|tengan|con|necesitan) (una |su |sus )?cuentas?', 'inici(a|an|e|en|ando) sesi', 'inicio de sesi', 'registrarse', 'se registr', 'registro de usuario', 'crear (una )?cuenta', 'cuentas? de usuario', 'autenticaci',
     // pt
     'fazer login', 'login\\b', 'cria(m|r)? (uma |sua )?conta', 'cadastro de (usu|clientes)', 'fazer cadastro', 'contas? de usu', 'autentica(ç|c)',
     // fr / de
@@ -302,9 +302,12 @@ const CONTACT_FORM_TERMS = [
     '联系表单', '联系表', '聯絡表單', '留言表单', 'お問い合わせフォーム', '問い合わせフォーム', 'コンタクトフォーム', '연락처 양식', '문의 양식', '문의 폼', '연락 양식', '컨택트 폼',
 ];
 
+// A shop that takes its orders by WhatsApp: customers send orders to the shop, as with "customers" and "orders".
+const WHATSAPP_TERMS = ['whats ?app', 'wa\\.me\\b', 'واتساب', 'वॉट्सऐप', 'व्हाट्सएप', 'ватсап'];
+
 const R = {
     accounts: word(ACCOUNT_TERMS), shared: word(SHARED_TERMS), customer: word(CUSTOMER), orders: word(ORDERS), student: word(STUDENT), teacher: word(TEACHER),
-    sync: word(SYNC_TERMS), extAccount: word(EXT_ACCOUNT_TERMS), extShared: word(EXT_SHARED_TERMS), extPublic: word(EXT_PUBLIC_TERMS), negators: word(NEGATORS), overview: word(OVERVIEW_TERMS), public: word(PUBLIC_TERMS), group: word(GROUP_TERMS), identity: word(IDENTITY_TERMS), contact: word(CONTACT_FORM_TERMS),
+    sync: word(SYNC_TERMS), extAccount: word(EXT_ACCOUNT_TERMS), extShared: word(EXT_SHARED_TERMS), extPublic: word(EXT_PUBLIC_TERMS), negators: word(NEGATORS), overview: word(OVERVIEW_TERMS), public: word(PUBLIC_TERMS), group: word(GROUP_TERMS), identity: word(IDENTITY_TERMS), contact: word(CONTACT_FORM_TERMS), whatsapp: word(WHATSAPP_TERMS),
 };
 
 const clean = (s) => String(s ?? '').normalize('NFKC').slice(0, 4000);
@@ -313,14 +316,17 @@ const clean = (s) => String(s ?? '').normalize('NFKC').slice(0, 4000);
  * @returns {{ accounts: boolean, shared: boolean, backend: boolean, scope: 'none'|'personal'|'public'|'overview'|'group', pairs: boolean, identity?: 'name'|'signin' }}
  * pairs: people send things to one other person (customers and orders, students and a teacher). backend is false when the request says it
  * must work without accounts or a server. With { group: true } a request a whole group uses together (a poll, votes and results, a shared
- * list) gets scope 'group' and identity 'signin' when it asks for sign-in, else 'name'.
+ * list) gets scope 'group' and identity 'signin' when it asks for sign-in, else 'name'. With { submit: true } (customers may send without
+ * sign-in) a shop that takes orders by WhatsApp also counts as customers sending orders.
  */
-export function analyzeNeeds(prompt, { group = false } = {}) {
+export function analyzeNeeds(prompt, { group = false, submit = false } = {}) {
     const text = clean(prompt);
     const negated = R.negators.test(text);
     const accounts = !negated && (R.accounts.test(text) || R.extAccount.test(text));
     const extShared = R.extShared.test(text);
-    const contact = R.contact.test(text);
+    // a WhatsApp shop's orders are sent to the maker only where customers can send without signing in (the submit level): without it the
+    // shop keeps working as before, on WhatsApp links alone, instead of asking every customer to sign in
+    const contact = R.contact.test(text) || (submit && R.whatsapp.test(text) && R.orders.test(text));
     const shared = !negated && (R.shared.test(text) || extShared || deviceSyncIntent(text) || (R.customer.test(text) && R.orders.test(text)) || (R.student.test(text) && R.teacher.test(text)) || contact);
     const backend = accounts || shared;
     const pairs = (R.customer.test(text) && R.orders.test(text)) || (R.student.test(text) && R.teacher.test(text)) || contact;

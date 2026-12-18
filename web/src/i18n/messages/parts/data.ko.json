@@ -18,7 +18,8 @@
       "public_read": "로그인 여부와 관계없이 모두",
       "authenticated": "로그인한 모든 사람",
       "private": "앱 내 아무도 없음",
-      "inbox": "나와, 각자 자신의 항목"
+      "inbox": "나와, 각자 자신의 항목",
+      "submit": "나만 (방문자는 로그인 없이 보냄)"
     },
     "rows": "{count, plural, other {#개 행}}",
     "notShown": "이 항목은 각 사용자의 것이므로 여기에 표시되지 않습니다.",
@@ -26,6 +27,7 @@
     "close": "닫기",
     "noRows": "이 테이블에는 행이 없습니다.",
     "submitter": "보낸 사람",
+    "notVerified": "확인되지 않음",
     "createdAt": "추가됨",
     "cutNote": "긴 텍스트는 여기에서 줄여서 표시됩니다. 내보내기에는 전체가 들어 있습니다.",
     "page": "{page}페이지",
