@@ -127,9 +127,12 @@ async function entryControls(page, token) {
         // controls is the entry's own row (a wider one is the whole list, where the first delete button may be another entry's)
         let best = null;
         for (const leaf of leaves) {
-            if (leaf.closest('input,textarea,select,option')) continue;
+            // an entry is never inside a control: the same words on a choice button (a service card) are not the entry
+            if (leaf.closest('input,textarea,select,option,button,[role=button],[role=radio],[role=option],label')) continue;
             let box = leaf;
             for (let up = 0; up < 6 && box && box !== document.body; up++) {
+                // a box that holds a form is past the entry (a booking list under its form): its controls are the form's
+                if (box.querySelector('input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=number]),select,textarea')) break;
                 const controls = [...box.querySelectorAll('button,[role=button],input[type=checkbox],[role=checkbox],[onclick]')].filter((c) => { const r = c.getBoundingClientRect(); return r.width && r.height && !c.disabled; });
                 const toggle = controls.find((c) => c.type === 'checkbox' || c.getAttribute('role') === 'checkbox' || done.test(label(c)));
                 // "delete" before "remove": "Remove one unit" lowers a stock, "Delete" deletes the entry
@@ -163,6 +166,15 @@ async function refind(page, token) {
     return entryState(page);
 }
 
+// the text values that the add put into localStorage (an app that keeps its data in the browser): an entry made from a suggestion
+// carries the suggestion's name, not the one typed
+function newStrings(before, after) {
+    const walk = (v, out) => { if (typeof v === 'string') { const t = v.trim(); if (t.length >= 3 && t.length < 200) out.add(t); } else if (v && typeof v === 'object') Object.values(v).forEach((x) => walk(x, out)); return out; };
+    const all = (s) => { const out = new Set(); try { for (const [, v] of JSON.parse(s || '[]')) { try { walk(JSON.parse(v), out); } catch { walk(v, out); } } } catch { /* unreadable */ } return out; };
+    const old = all(before);
+    return [...all(after)].filter((v) => !old.has(v));
+}
+
 const occurrences = (text, token) => String(text || '').split(token).length - 1;
 
 // an app's own "Are you sure?" box (not window.confirm): press its confirming button when one appeared
@@ -193,6 +205,40 @@ export async function fillForPhone(page, name) {
         });
     }).catch(() => {});
 }
+
+// Fills only the fields that are shown and still empty. Pressing "Add" often opens a form and clears it; filling every field again would
+// also fire the change events of fields already set (a date that clears the time slot picked for it).
+export async function fillEmpty(page, name) {
+    await page.evaluate((name) => {
+        const future = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+        const shown = (i) => { const r = i.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+        document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=color]):not([type=range]),textarea').forEach((i) => {
+            if (!shown(i) || i.disabled || i.readOnly || String(i.value || '').trim()) return;
+            const t = (i.type || '').toLowerCase();
+            let v = t === 'number' ? '2' : t === 'email' ? 'ana@example.test' : t === 'tel' ? '5550100' : t === 'date' ? future : t === 'time' ? '12:30' : t === 'password' ? 'Passw0rd!' : t === 'url' ? 'https://example.test' : name;
+            if (t === 'date') { if (i.min && v < i.min) v = i.min; if (i.max && v > i.max) v = i.max; }
+            const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(i), 'value')?.set;
+            if (set) set.call(i, v); else i.value = v;
+            i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        document.querySelectorAll('select').forEach((s) => { if (shown(s) && !s.value && s.options.length > 1) { s.selectedIndex = 1; s.dispatchEvent(new Event('change', { bubbles: true })); } });
+    }, name).catch(() => {});
+}
+
+// Sends each shown form that has a filled field with its own submit button, instead of pressing every "Add" on the page again: the
+// button that opened the form would open it afresh and clear it. Returns the labels pressed (empty when no such form).
+export const submitForms = (page) => page.evaluate(() => {
+    const shown = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+    const out = [];
+    for (const f of document.querySelectorAll('form')) {
+        if (!shown(f) || ![...f.querySelectorAll('input,textarea')].some((i) => shown(i) && !['checkbox', 'radio', 'hidden', 'color', 'range'].includes(i.type) && String(i.value || '').trim())) continue;
+        const b = [...f.querySelectorAll('button,input[type=submit]')].find((x) => shown(x) && !x.disabled && (x.type === 'submit' || (x.tagName === 'BUTTON' && !x.getAttribute('type'))));
+        if (!b) continue;
+        b.click();
+        out.push((b.getAttribute('aria-label') || b.innerText || b.value || '').trim().slice(0, 60) || '(unlabelled)');
+    }
+    return out;
+}).catch(() => []);
 
 /** Picks the first choice of each group of choice buttons (service cards, time slots, sizes) and the first radio of each name. */
 export async function completeForm(page) {
@@ -259,10 +305,13 @@ export async function runSelfTest(files, { kind, spec = null, expectNumber = nul
             let pressed = await press(page, MAIN, 6);
             await sleep(500);
             if (pressed.length && !(await wrote())) {
-                // a form with choices (a service, a time slot, a size): pick the first of each, then send again
-                // the fields are already filled: filling again would fire their change events and clear the choices just made
+                // the add button opened a form and cleared it, or the form has choices (a service, a time slot, a size): fill what is still
+                // empty after picking the first of each choice, then send the form itself (pressing every "Add" again would reopen and clear it)
+                // choices first: a suggestion chip may fill the form afresh, and what it leaves empty is filled after it
                 await completeForm(page);
-                pressed = [...pressed, ...(await press(page, MAIN, 6))];
+                await fillEmpty(page, TOKEN);
+                const sent = await submitForms(page);
+                pressed = [...pressed, ...(sent.length ? sent : await press(page, MAIN, 6))];
                 await sleep(600);
             }
             const t1 = (await snapshot(page)).text;
@@ -275,39 +324,48 @@ export async function runSelfTest(files, { kind, spec = null, expectNumber = nul
                 await sleep(800);
                 const t2 = (await snapshot(page)).text;
                 const showedToken = t1.includes(TOKEN);
-                const kept = showedToken ? t2.includes(TOKEN) : t2.includes(TOKEN) || (added.length > 0 && added.filter((l) => t2.includes(l)).length * 2 >= added.length);
+                // a line that appeared after adding, is shown again after the reload and holds a value of the saved row: the entry was
+                // read back (a list may show the service and time but not the name typed, which only a summary above the form showed)
+                const values = [...Object.values(store.rows).flat().filter((r) => r.__by === 'visitor-a')
+                    .flatMap((r) => Object.entries(r).filter(([k, v]) => !['id', 'user_id', 'created_at', 'updated_at', '__by'].includes(k) && typeof v === 'string' && v.trim().length >= 3).map(([, v]) => v.trim())),
+                    ...newStrings(ls0, await stored())];
+                const afterLines = lines(t2);
+                const rowLine = added.find((l) => afterLines.has(l) && values.some((v) => l.includes(v)));
+                const kept = t2.includes(TOKEN) || !!rowLine || (!showedToken && added.length > 0 && added.filter((l) => t2.includes(l)).length * 2 >= added.length);
                 if (kept) items.push(item('main', 'passed', 'kept_after_reload'));
                 else if (!showedToken && !added.length) items.push(item('main', 'not_tested', 'entry_not_shown'));
                 else items.push(usesAi ? item('main', 'not_tested', 'needs_ai_reply') : item('main', 'failed', 'lost_after_reload', pressed[0]));
                 // second: mark the entry done (or delete it), reload, see that it stayed that way
-                const found = kept && t2.includes(TOKEN) ? await entryControls(page, TOKEN) : null;
+                // found by the name typed, or else by the saved value on the line that came back
+                const anchor = t2.includes(TOKEN) ? TOKEN : rowLine && values.filter((v) => rowLine.includes(v)).sort((x, y) => y.length - x.length)[0];
+                const found = kept && anchor ? await entryControls(page, anchor) : null;
                 if (!found || (!found.toggle && !found.remove)) items.push(item('second', 'not_tested', 'no_second_action'));
                 else if (found.toggle) {
                     const before = await entryState(page);
                     await page.click('[data-vb-selftest-toggle]').catch(() => page.evaluate(() => document.querySelector('[data-vb-selftest-toggle]')?.click()));
                     await sleep(500);
                     // the list is often drawn again after a click, so the entry is found again by its text
-                    const after = await refind(page, TOKEN);
+                    const after = await refind(page, anchor);
                     if (!after || after === before) items.push(item('second', 'not_tested', 'toggle_no_change'));
                     else {
                         await page.reload({ waitUntil: 'load', timeout: 12000 });
                         await sleep(800);
-                        const again = await refind(page, TOKEN);
+                        const again = await refind(page, anchor);
                         items.push(again && again !== before ? item('second', 'passed', 'toggle_kept') : item('second', 'failed', 'toggle_lost'));
                     }
                 } else {
                     // the name can also show elsewhere (a stock alert, a summary): deleting must make it show fewer times
-                    const shownBefore = occurrences((await snapshot(page)).text, TOKEN);
+                    const shownBefore = occurrences((await snapshot(page)).text, anchor);
                     await page.evaluate(() => document.querySelector('[data-vb-selftest-remove]')?.click());
                     await sleep(400);
                     await confirmInPage(page);
                     await sleep(400);
-                    const shownAfter = occurrences((await snapshot(page)).text, TOKEN);
+                    const shownAfter = occurrences((await snapshot(page)).text, anchor);
                     if (shownAfter >= shownBefore) items.push(item('second', 'not_tested', 'delete_no_change'));
                     else {
                         await page.reload({ waitUntil: 'load', timeout: 12000 });
                         await sleep(800);
-                        items.push(occurrences((await snapshot(page)).text, TOKEN) > shownAfter ? item('second', 'failed', 'delete_lost') : item('second', 'passed', 'delete_kept'));
+                        items.push(occurrences((await snapshot(page)).text, anchor) > shownAfter ? item('second', 'failed', 'delete_lost') : item('second', 'passed', 'delete_kept'));
                     }
                 }
             }

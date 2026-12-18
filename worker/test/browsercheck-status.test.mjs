@@ -49,7 +49,7 @@ real('a working page is passed and a throwing page is failed', async () => {
 test('server.js stores the check of the delivered app and sends it on the ready callback', () => {
     const src = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
     assert.match(src, /status: browser \}\), \{ on: ADMIN_ON/, 'the build check fills the status');
-    assert.match(src, /check: checkSummary\(browser, r\.unresolved\) \}/, 'runDirect returns it');
+    assert.match(src, /check: checkSummary\(browser, r\.unresolved\)(, \.\.\.\(tested\.report && \{ selfTest: tested\.report \}\))? \}/, 'runDirect returns it');
     assert.match(src, /\.\.\.\(result\.check && \{ check: result\.check \}\)/, 'the result carries it');
-    assert.match(src, /\.\.\.\(data\.check && \{ check: data\.check \}\) \}, 30000, 'ready'\)/, 'the callback carries it');
+    assert.match(src, /\.\.\.\(data\.check && \{ check: data\.check \}\)(, \.\.\.\(data\.selfTest && \{ selfTest: data\.selfTest \}\))? \}, 30000, 'ready'\)/, 'the callback carries it');
 });

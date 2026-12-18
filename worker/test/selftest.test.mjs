@@ -83,6 +83,27 @@ document.getElementById('ask').onclick=async function(){var q=document.getElemen
     assert.equal(status(r).main, 'not_tested:needs_ai_reply');
 });
 
+// An app like the box builds: "+ Add" opens a form and clears it, suggestion chips fill the form afresh, the list in localStorage
+// shows the habit's name only, and a summary above the form shows what was typed until the page is reloaded.
+const CLEARING = `<!doctype html><body><button id="open" type="button">+ Add a habit</button>
+<section id="ed" style="display:none"><form id="f" novalidate><input id="n" required><button type="submit">Save habit</button></form>
+<div><button type="button" class="chip">Drink water</button><button type="button" class="chip">Read</button></div></section>
+<p id="sum"></p><ul id="l"></ul><script>
+const load = () => JSON.parse(localStorage.getItem('h') || '[]');
+const draw = () => { document.getElementById('l').innerHTML = load().map((h) => '<li>' + h.name + ' · daily <button type="button" data-i="' + h.id + '" aria-pressed="' + !!h.done + '">Mark done</button></li>').join(''); };
+document.getElementById('open').onclick = () => { document.getElementById('ed').style.display = 'block'; document.getElementById('f').reset(); };
+document.querySelectorAll('.chip').forEach((c) => c.onclick = () => { document.getElementById('f').reset(); document.getElementById('n').value = c.textContent; });
+document.getElementById('f').onsubmit = (e) => { e.preventDefault(); const name = document.getElementById('n').value.trim(); if (!name) return; localStorage.setItem('h', JSON.stringify([...load(), { id: Date.now(), name, done: false }])); document.getElementById('sum').textContent = 'Added: ' + name; draw(); };
+document.getElementById('l').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; localStorage.setItem('h', JSON.stringify(load().map((h) => String(h.id) === b.dataset.i ? { ...h, done: !h.done } : h))); draw(); };
+draw();
+</script></body>`;
+
+test('an add button that clears its form, a chip that fills it, a list that shows another value than the typed name: still tested truly', { skip: !CHROME }, async () => {
+    const r = await runSelfTest({ 'index.html': CLEARING }, { kind: 'persist', chrome: CHROME });
+    assert.equal(r.items.find((i) => i.id === 'main').code, 'kept_after_reload');
+    assert.equal(r.items.find((i) => i.id === 'second').code, 'toggle_kept');
+});
+
 test('the couldn\'t-test list follows what the app uses', () => {
     const code = `vibe.auth.requestCode(e); vibe.pay.checkout({}); location.href='https://wa.me/1?text=x'; vibe.ai.ask('x'); vibe.notify.send({}); vibe.api('x', {}); navigator.geolocation.getCurrentPosition(f); 'mailto:a@b.c'`;
     assert.deepEqual(untestedFor({ 'index.html': `<script>${code}</script>`, 'vibe.jobs.json': '{}' }, { kind: 'shared' }),
