@@ -368,7 +368,9 @@ test('limit and offset bounds', () => {
   assert.deepEqual(good(lo(100, 100000), U1).values.slice(-2), [100, 100000]);
   assert.deepEqual(good(lo(undefined, 5), U1).values.slice(-2), [50, 5]);
   assert.deepEqual(good(lo(7, undefined), U1).values.slice(-2), [7, 0]);
-  for (const l of [0, -1, 101, 1.5, '10', NaN, Infinity, null, [], 2 ** 53]) bad(lo(l), 400, 'bad_limit', U1);
+  for (const l of [0, -1, 1.5, '10', NaN, Infinity, null, [], 2 ** 53]) bad(lo(l), 400, 'bad_limit', U1);
+  // above the cap: cut to 100, not refused (a refusal broke every load of apps asking for limit 500)
+  for (const l of [101, 500, 1000]) { const r = buildQuery({ spec: SPEC, schemaName: SCHEMA, request: lo(l), userId: U1 }); assert.equal(r.ok, true); assert.equal(r.values.at(-2), 100); }
   for (const o of [-1, 100001, 1.5, '0', NaN, Infinity, null, 2 ** 53]) bad(lo(1, o), 400, 'bad_offset', U1);
 });
 

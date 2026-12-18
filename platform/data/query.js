@@ -267,7 +267,10 @@ function buildSelect(tbl, req, target, scoped, userId) {
     });
     if (parts.length) order = ' ORDER BY ' + parts.join(', ');
   }
-  const limit = intInRange(has(req, 'limit') ? req.limit : undefined, DEFAULT_LIMIT, 1, MAX_LIMIT, 'bad_limit');
+  // a whole number above the cap is cut to the cap, not refused: generated apps ask for 500 or 1000 to mean "all of them", and a refusal there
+  // left the whole list failing to load for everyone
+  const asked = has(req, 'limit') ? req.limit : undefined;
+  const limit = intInRange(Number.isSafeInteger(asked) && asked > MAX_LIMIT ? MAX_LIMIT : asked, DEFAULT_LIMIT, 1, MAX_LIMIT, 'bad_limit');
   const offset = intInRange(has(req, 'offset') ? req.offset : undefined, 0, 0, MAX_OFFSET, 'bad_offset');
   const where = whereClause(conds, scoped, p, userId);
   const text = 'SELECT ' + cols + ' FROM ' + target + where + order + ' LIMIT ' + p.add(limit) + ' OFFSET ' + p.add(offset);

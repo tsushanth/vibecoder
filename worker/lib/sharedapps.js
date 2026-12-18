@@ -30,7 +30,7 @@ $('name').value = localStorage.getItem('poll_name') || '';
 function fail(e) { $('status').textContent = e && e.status === 429 ? 'Too many requests, try again in a moment.' : e && e.status === 0 ? 'You are offline.' : 'Something went wrong, try again.'; }
 function load() {
   $('status').textContent = 'Loading...';
-  vibe.db.from('votes').select({ order: [{ col: 'created_at', dir: 'asc' }], limit: 500 }).then(function (r) {
+  vibe.db.from('votes').select({ order: [{ col: 'created_at', dir: 'asc' }], limit: 100 }).then(function (r) {
     var latest = {}; r.rows.forEach(function (row) { latest[row.voter.toLowerCase()] = row; }); // a later vote under the same name replaces the earlier one
     var counts = {}; CHOICES.forEach(function (c) { counts[c] = []; });
     Object.keys(latest).forEach(function (k) { var v = latest[k]; if (counts[v.choice]) counts[v.choice].push(v.voter); });

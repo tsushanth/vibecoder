@@ -18,9 +18,9 @@ const word = (terms) => {
 // ---------------------------------------------------------------------------------------------------------------------------
 const ACCOUNT_TERMS = [
     // en
-    'log ?in\\b', 'sign[ -]?in\\b', 'sign[ -]?up (and|&|/) (log|sign)', 'users? (can |to |must )?sign[ -]?up', 'register(ed)? (users?|account|as)', 'registration\\b', '(user|member|customer|student|personal) accounts?', 'create (an |my )?account', 'authenticat', 'members?[- ](only|area)', 'with (user |their own |personal |separate |individual )?accounts?(?=\\s*(?:$|[.,;!?]|so\\b|where\\b|that\\b|for (?:each|every|all) (?:user|person|member)))', '(have|has|get) (their )?own accounts?',
+    'log ?in\\b', 'sign[ -]?in\\b', 'signs in (with|using)', '(their|his|her|its) own (log ?ins?|sign[ -]?ins?|passwords?)', 'sign[ -]?up (and|&|/) (log|sign)', 'users? (can |to |must )?sign[ -]?up', 'register(ed)? (users?|account|as)', 'registration\\b', '(user|member|customer|student|personal) accounts?', 'create (an |my )?account', 'authenticat', 'members?[- ](only|area)', 'with (user |their own |personal |separate |individual )?accounts?(?=\\s*(?:$|[.,;!?]|so\\b|where\\b|that\\b|for (?:each|every|all) (?:user|person|member)))', '(have|has|get) (their )?own accounts?',
     // es
-    'iniciar sesi', 'inicio de sesi', 'registrarse', 'se registr', 'registro de usuario', 'crear (una )?cuenta', 'cuentas? de usuario', 'autenticaci',
+    'iniciar sesi', 'inici(a|an|e|en|ando) sesi', 'inicio de sesi', 'registrarse', 'se registr', 'registro de usuario', 'crear (una )?cuenta', 'cuentas? de usuario', 'autenticaci',
     // pt
     'fazer login', 'login\\b', 'cria(m|r)? (uma |sua )?conta', 'cadastro de (usu|clientes)', 'fazer cadastro', 'contas? de usu', 'autentica(ç|c)',
     // fr / de
@@ -184,6 +184,66 @@ const SCORE_LOCAL_TERMS = [
     'на (одном|этом|моём|моем) (телефоне|устройстве)', 'tek telefonda', '(di )?satu (hp|ponsel|perangkat)',
 ];
 const SCOREBOARD = word(SCOREBOARD_TERMS);
+// The people of a group the request names (my team, the members, my roommates, me and two employees) and what they do with the
+// app together (see the same, share, comment, chat, play, use). Both in one sentence: everyone in that group reads and writes it.
+// "everyone" alone is not a group here: "a portfolio everyone can see" is the maker's own page.
+const MEMBERS_TERMS = [
+    '(my|our|the|a|his|her) (whole |entire )?(team|family|roommates?|flatmates?|housemates?|members|employees|staff|colleagues|co-?workers|classmates|study group|club|friends?|group|crew|squad|household|class)', '(team|family|club|group|household) members', 'members', '(me|i) and (my |two |three |four |a few |\\d+ )?(employees|colleagues|co-?workers|staff|partners|friends?|roommates|flatmates|sisters?|brothers?|kids|wife|husband|partner)', 'with (my|a) (friend|partner|roommate|colleague)s?',
+    '(mi|mis|nuestro|nuestra|nuestros|el|la|los) (equipo|familia|compa(ñ|n)eros|miembros|socios|empleados|amigos?|club|grupo|clase)', 'miembros', 'socios', '(meu|minha|meus|minhas|nosso|nossa|os|a|o) (equipe|time|fam(í|i)lia|colegas|membros|s(ó|o)cios|funcion(á|a)rios|amigos?|clube|grupo|turma)', 'membros',
+    '(mon|ma|mes|notre|nos|l.|les) ?((é|e)quipe|famille|coll(è|e)gues|membres|employ(é|e)s|amis?|club|groupe|classe|colocs?|colocataires)', 'membres', 'adh(é|e)rents',
+    '(unser|unsere|meine|mein|die|der|das) (team|familie|kollegen|mitglieder|mitarbeiter|freunde|freund|verein|gruppe|klasse|mitbewohner|wg)', 'mitglieder', 'verein', 'mitbewohner',
+    '(la mia|il mio|i miei|le mie|la nostra|il nostro|la|il) (squadra|famiglia|colleghi|membri|soci|dipendenti|amici|amico|club|gruppo|classe)\\b', 'membri\\b', 'soci\\b',
+    'команд', 'семь(я|и|ю|ей|е)', 'всей семь', 'участник', 'член', 'сотрудник', 'коллег', 'друз', 'друг(а|у|ом|ой)?\\b', 'сосед', 'одногруппник', 'клуб',
+    'ekip', 'aile', '(ü|u)yeler', 'arkada(ş|s)', 'ev arkada(ş|s)', '(ç|c)al(ı|i)(ş|s)an', 'kul(ü|u)p',
+    'tim\\b', 'keluarga', 'anggota', 'karyawan', 'teman', 'rekan', 'klub', 'kelompok',
+    'wanachama', 'kikundi', 'familia', 'timu', 'marafiki', 'wafanyakazi',
+    'टीम', 'परिवार', 'सदस्य', 'दोस्त', 'साथी', 'कर्मचारी', 'क्लब', 'فريق', 'عائلة', 'العائلة', 'أعضاء', 'الأعضاء', 'زملاء', 'أصدقاء', 'صديق', 'موظف', 'نادي',
+    '室友', '团队', '队友', '家人', '成员', '同事', '朋友', '员工', '俱乐部', '小组', '同学', 'ルームメイト', 'チーム', '家族', 'メンバー', '同僚', '友達', '友だち', '部員', '社員', '룸메이트', '팀', '가족', '멤버', '회원', '동료', '친구', '직원', '동아리',
+];
+const TOGETHER_TERMS = [
+    // seeing what the others added (not just "can see": "a portfolio my family can see" is the maker's page)
+    'see (each other|one another|what (the )?others|who|the same|everyone.s|everybody.s|all the|every)', '(each other|one another).s', 'the same (list|board|tasks|items|messages|data|bills|expenses|inventory|stock|entries|schedule)', 'live\\b',
+    'share', 'comment', 'chat', 'message', 'post\\b', 'sign up', 'register', 'contribut', 'split', 'owe', 'used by', 'update', 'add', 'edit',
+    'ver (lo que|qui(é|e)n|los de|las de|lo mismo)', 'compart', 'comenta', 'chatea', 'inscrib', 'apunt', 'divid', 'mism', 'a(ñ|n)ad', 'agreg',
+    'ver o que', 'compartilh', 'coment', 'inscrev', 'mesm', 'adicion',
+    'voi(r|ent) (ce que|qui|les m(ê|e)mes)', 'partag', 'comment', 'inscri', 'm(ê|e)me', 'ajout',
+    'sehen, (was|wer)', 'teil', 'kommentier', 'eintrag', 'tragen', 'anmeld', 'gleiche', 'hinzuf(ü|u)g', 'teilnehmerliste',
+    'condivid', 'comment', 'iscriv', 'stess', 'aggiung',
+    'одни и те же', 'одно и то же', 'общ', 'делит', 'комментир', 'запис', 'отмеча', 'добав', 'видел(и)? (все|чужие|кто)', 'кто сколько',
+    'ayn(ı|i)', 'payla(ş|s)', 'yorum', 'kaydol', 'ekle', 'kim ne',
+    'sama', 'berbagi', 'bagikan', 'komentar', 'daftar', 'tambah', 'siapa',
+    'kila mtu', 'shiriki', 'ongeza', 'michango', 'jumla',
+    'शेयर', 'बाँट', 'बांट', 'टिप्पणी', 'जोड़', 'कौन', 'مشاركة', 'يشارك', 'تعليق', 'يضيف', 'من (أضاف|دفع)',
+    '谁', '同一', '分享', '共享', '评论', '分摊', '添加', '同じ', '共有', 'コメント', '誰', '追加', '같은', '공유', '댓글', '누가', '추가',
+];
+// Two people on different phones: the app has to carry the data between them.
+const APART_TERMS = [
+    '(different|separate|their own|each other.s|two) (phones|devices|computers)', 'from (his|her|their|my|your) (own )?phone', 'online (multiplayer|game|match|with)', 'multiplayer online', 'play online', '(group|team|class|family|study group|club) chat', 'chat ?room', 'chat (app|group) for (my|our|the)',
+    'distintos (tel(é|e)fonos|m(ó|o)viles|dispositivos)', 'diferentes (tel(é|e)fonos|m(ó|o)viles|celulares|dispositivos)', 'cada uno (desde|en) su (tel(é|e)fono|m(ó|o)vil)', 'celulares diferentes', 'en l(í|i)nea con', 'sala de chat', 'chat (del|de mi|de nuestro|grupal)',
+    'diff(é|e)rents (t(é|e)l(é|e)phones|appareils)', 'en ligne avec', 'salon de discussion', 'verschiedenen (handys|ger(ä|a)ten|telefonen)', 'online mit', 'gruppenchat', 'chatraum',
+    'разных (телефон|устройств)', 'онлайн с', 'групповой чат', 'чат для',
+    'farkl(ı|i) telefon', 'online (xox|oyun|ma(ç|c))', 'grup sohbet', 'HP (berbeda|yang berbeda)', 'ponsel berbeda', 'obrolan grup', 'simu tofauti',
+    'अलग(-अलग)? फ़?फोन', 'ग्रुप चैट', 'هواتف مختلفة', 'دردشة جماعية', '不同的手机', '不同手机', '群聊', '聊天室', '別々のスマホ', '別の端末', 'グループチャット', 'チャットルーム', '다른 폰', '다른 휴대폰', '단체 채팅', '채팅방',
+];
+const MEMBERS = word(MEMBERS_TERMS);
+const TOGETHER = word(TOGETHER_TERMS);
+const APART = word(APART_TERMS);
+
+/** True when one sentence names the group's people and what they do with the app together, or two phones that must share data. */
+export function membersIntent(text) {
+    const s = String(text ?? '');
+    if (SCORE_LOCAL.test(s)) return false; // "on one phone": the group shares a device, not data
+    if (APART.test(s)) return true;
+    for (const sentence of s.split(/[.!?\n;。！？]+/)) {
+        if (sentence.length > 600) continue;
+        const re = new RegExp(MEMBERS.source, 'giu');
+        for (const m of sentence.matchAll(re)) {
+            const around = sentence.slice(Math.max(0, m.index - 50), m.index + m[0].length + 70);
+            if (TOGETHER.test(around.replace(m[0], ' '))) return true;
+        }
+    }
+    return false;
+}
 const SCORE_SHARE = word(SCORE_SHARE_TERMS);
 const SCORE_LOCAL = word(SCORE_LOCAL_TERMS);
 
@@ -210,6 +270,7 @@ export function groupIntent(text) {
     if (PRIVATE.test(s)) return false;
     if (ARTIFACT.test(s)) return true;
     if (!SCORE_LOCAL.test(s) && sharedScoresIntent(s)) return true;
+    if (membersIntent(s)) return true;
     for (const sentence of s.split(/[.!?\n;。！？]+/)) {
         if (sentence.length > 600) continue;
         const re = new RegExp(COLLECTIVE.source, 'giu');
@@ -231,9 +292,19 @@ const NEGATORS = [
     'بدون (تسجيل|حساب|إنترنت|انترنت)', 'बिना (लॉग|अकाउंट|इंटरनेट)', 'без (регистрации|аккаунта|интернета)', 'tanpa (login|akun|internet)',
 ];
 
+// A working contact form: visitors send a message to the person who made the app, so it goes in an inbox table like an order (a form that
+// only opens the visitor's own email app is still built the same way: the maker reads it in VibeBuild).
+const CONTACT_FORM_TERMS = [
+    'contact (me )?forms?', 'contact-forms?', 'enquiry forms?', 'inquiry forms?', 'message forms?',
+    'formularios? de (contacto|consulta)', 'formul[aá]rios? de contato', 'formulaires? de contact', 'kontaktformular', 'modul[oi] di contatto',
+    'форм(а|ы|у|е|ой) (обратной связи|для связи|контакт)', 'контактн(ая|ой|ую) форм', 'ileti[sş]im formu', 'formulir (kontak|kontak kami|hubungi)', 'fomu ya (mawasiliano|kuwasiliana)',
+    'संपर्क (फ़ॉर्म|फॉर्म)', 'نموذج (اتصال|التواصل|تواصل|الاتصال)',
+    '联系表单', '联系表', '聯絡表單', '留言表单', 'お問い合わせフォーム', '問い合わせフォーム', 'コンタクトフォーム', '연락처 양식', '문의 양식', '문의 폼', '연락 양식', '컨택트 폼',
+];
+
 const R = {
     accounts: word(ACCOUNT_TERMS), shared: word(SHARED_TERMS), customer: word(CUSTOMER), orders: word(ORDERS), student: word(STUDENT), teacher: word(TEACHER),
-    sync: word(SYNC_TERMS), extAccount: word(EXT_ACCOUNT_TERMS), extShared: word(EXT_SHARED_TERMS), extPublic: word(EXT_PUBLIC_TERMS), negators: word(NEGATORS), overview: word(OVERVIEW_TERMS), public: word(PUBLIC_TERMS), group: word(GROUP_TERMS), identity: word(IDENTITY_TERMS),
+    sync: word(SYNC_TERMS), extAccount: word(EXT_ACCOUNT_TERMS), extShared: word(EXT_SHARED_TERMS), extPublic: word(EXT_PUBLIC_TERMS), negators: word(NEGATORS), overview: word(OVERVIEW_TERMS), public: word(PUBLIC_TERMS), group: word(GROUP_TERMS), identity: word(IDENTITY_TERMS), contact: word(CONTACT_FORM_TERMS),
 };
 
 const clean = (s) => String(s ?? '').normalize('NFKC').slice(0, 4000);
@@ -249,9 +320,10 @@ export function analyzeNeeds(prompt, { group = false } = {}) {
     const negated = R.negators.test(text);
     const accounts = !negated && (R.accounts.test(text) || R.extAccount.test(text));
     const extShared = R.extShared.test(text);
-    const shared = !negated && (R.shared.test(text) || extShared || deviceSyncIntent(text) || (R.customer.test(text) && R.orders.test(text)) || (R.student.test(text) && R.teacher.test(text)));
+    const contact = R.contact.test(text);
+    const shared = !negated && (R.shared.test(text) || extShared || deviceSyncIntent(text) || (R.customer.test(text) && R.orders.test(text)) || (R.student.test(text) && R.teacher.test(text)) || contact);
     const backend = accounts || shared;
-    const pairs = (R.customer.test(text) && R.orders.test(text)) || (R.student.test(text) && R.teacher.test(text));
+    const pairs = (R.customer.test(text) && R.orders.test(text)) || (R.student.test(text) && R.teacher.test(text)) || contact;
     const peopleShared = shared && (R.shared.test(text.replace(new RegExp(R.sync.source, 'giu'), ' ')) || extShared) || pairs;
     const groupy = R.overview.test(text) || pairs;
     const scope = !backend ? 'none' : (R.public.test(text) || R.extPublic.test(text)) && !groupy ? 'public' : groupy || peopleShared ? 'overview' : 'personal';
