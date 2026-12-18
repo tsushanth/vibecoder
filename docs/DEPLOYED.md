@@ -1,5 +1,34 @@
 # Deployed releases (Play)
 
+## 2026-12-18 Autopilot Pro gate (inert), winback14 endpoint, Play Pro prices and base plans: API v162 (PRs #546, #547)
+
+- **API**: `vibecoder-api` v161 -> **v162**, image `registry.fly.io/vibecoder-api:deployment-01MA5Q40WCAA6H9M261X27PD5S`. Deployed with
+  `flyctl deploy --remote-only` from a clean detached worktree of origin/main at **b0354cb2** (#547). Tree `c53c0399…` equals origin/main's tree.
+  Riding along: #546 (Android only, nothing in `backend/`).
+- Migration APPLIED before the deploy (owvvrljdfnhntwedepkl, apply_migration): `20261219000000_offer_grants` (offer_grants, offer_events;
+  additive, RLS on, no policies, anon/authenticated revoked). Rollback: `backend/supabase/rollback/20261219000000_offer_grants.down.sql`.
+- Secrets: none set or changed. `AUTOPILOT_PRO_GATE`, `AUTOPILOT_GATE_START`, `AUTOPILOT_GRANDFATHER_DAYS`, `WINBACK_OFFER`, `WINBACK_RULE`
+  are all unset (names checked with `flyctl secrets list`). So: the gate is off, the Autopilot checkout path stays closed (409), and the
+  win-back offer answers eligible:false (`gate_off`) for everyone. Default rule when the gate turns on: `wide`.
+- Checks after deploy: `/api/health` 200; `GET /api/offers/winback` 401 and `POST /api/offers/winback/events` 401 signed out;
+  `GET /api/projects/:id/autopilot` 401 signed out (as before); `POST /api/subscriptions/create-checkout {feature:"autopilot"}` 409 (all-free,
+  gate off: unchanged); boot log `[autopilot] hourly sweep started at minute 7 (mode all)`. Gate-off behaviour of status, propose, approve:
+  covered by `autopilotGate.test.mjs` (backend 1835 pass, 0 fail).
+- claudevin: `agentctl deploy-notes` listed #514 and #515 (Android, need a hands-on check with the next Play release, not this API deploy);
+  `agentctl deployed tsushanth/vibecoder` run.
+- **Play monetization** (monetization API, not an edit; the listing review and experiment were not touched):
+  - `com.kreativekoala.vibebuild.pro.monthly` / `vibebuildpromonthly`: price **$9.99** (174 regions from Play's converter; other regions
+    USD 9.99 / EUR 9.37), **ACTIVE** (was INACTIVE at $19.99).
+  - `com.kreativekoala.vibebuild.pro.yearly` / `vibebuildproyearly`: price **$89.99** (other regions USD 89.99 / EUR 84.37), **ACTIVE**
+    (was INACTIVE at $189.99).
+  - `winback14` created and ACTIVE on both: developer-determined, P14D free then the base price, tags `winback14`, `rc-ignore-offer`.
+  - `promo-1month-free` (yearly) tagged `rc-ignore-offer`. `free-trial-3d` / `free-trial-7d` kept. `winback-free-trial` left DRAFT.
+  - Before activating, every app version seen in 28 days (2.7.4 to 2.7.19) was checked: `Monetization.ALL_FREE = true`, and every paywall
+    route is behind it, so no shipped version can start a purchase. Prior JSON kept in the session scratchpad (vb_monthly_before.json, vb_yearly_before.json).
+- NOT done (waiting on the owner): RevenueCat (VibeBuild's project is not reachable; check that both products are on entitlement `pro`,
+  the offering, and that the webhook reaches `/api/webhooks/revenuecat`: it has never delivered an event), `AUTOPILOT_PRO_GATE` and
+  `AUTOPILOT_GATE_START`, the Android Play release, the listing edit (held while the review runs), the web Autopilot buy button.
+
 ## 2026-12-18 Play store listing experiment (default listing, en-US short description): sent for review
 
 | Field | Value |
