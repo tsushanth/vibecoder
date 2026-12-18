@@ -1,5 +1,14 @@
 # Deployed releases (Play)
 
+## Phone-check fixes (#507): box231 worker, Android on the next release; 2026-12-18 ~10:38 UTC
+- main 1c8181d0 (squash of #507; branch tree identical to main for worker/ and android/).
+- **box231 worker:** `lib/collab.js` replaced with main 1c8181d0 (md5 3802d33a...), pm2 restart at 10:38:09Z with activeGenerations 0 (lock lines `lv-notes`). Backup /root/lv-notes.bak.1797590197, rollback /root/rollback-lv-notes.sh. The notes rule ("What it does") now names the platform words to avoid (table, guest, inbox, public_read, vibe.db...). The phone check had shown "Votes are stored in the shared guest table". The fixed self-test sentences in backend/lib/selfTestStrings.json were checked and are already plain, so there is no API change.
+- **Android (not released; rides the next Play release):**
+  - LivePreviewScreen: `imePadding()` moved from the expanded change box to the screen's root column. Cause: with `enableEdgeToEdge` the window no longer resizes for `adjustResize`, and nothing applied the keyboard inset while the change bar was collapsed. A field inside the app's WebView therefore opened the keyboard over the app's button and the change bar.
+  - BuildChat: the newest progress line is no longer printed twice (in the log and next to the spinner).
+  - Local: assembleDebug and testDebugUnitTest pass. A debug build of the branch (versionCode 95, upload-key signed so it replaces the installed debug 95 in place) is waiting for one Pixel pass under the phone lock.
+- **Cleanup:** the phone-check test project "LunchLoop" (fdaf715e, unpublished, no repo, no deployments) was deleted with the API's own delete steps (`cleanUpDeletedProject`, failed=[] kept=0) run once on the vibecoder-api machine. The preview returns 404, and the owner's other projects are untouched. Debug build 95 stays on the Pixel on purpose: going back to 86 would wipe sign-in and data.
+
 ## No sign-in wall on shared apps, guest lists load, contact forms reach the maker (#505): vibe-proxy v32, box231; 2026-12-18 ~09:08-09:10 UTC
 - main 76e9bdeb (squash of #505; branch tree identical to main).
 - **vibe-proxy** v31 -> v32, image registry.fly.io/vibe-proxy:deployment-01MA46HRSDJSKW5KJ67HGVCGZA, `flyctl deploy --remote-only --ha=false` from a clean detached worktree of origin/main 76e9bdeb. `/app/data/query.js` on the machine is hash-equal to main. 1 machine, check passing. No other `platform/` change since v31.
