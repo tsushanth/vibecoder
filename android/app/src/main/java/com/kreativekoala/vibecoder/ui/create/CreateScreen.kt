@@ -2,7 +2,6 @@ package com.kreativekoala.vibecoder.ui.create
 
 import android.app.Activity
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Base64
 import android.view.WindowManager
@@ -25,9 +24,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -345,7 +344,12 @@ fun CreateScreen(
                     PromptCounter(uiState.prompt.length, uiState.promptCut)
 
                     // Reference image preview
-                    if (uiState.referenceImageBase64 != null) {
+                    val referenceImage = uiState.referenceImageBase64
+                    if (referenceImage != null) {
+                        val thumbHeightPx = with(LocalDensity.current) { 120.dp.roundToPx() }
+                        val thumbnail = remember(referenceImage, thumbHeightPx) {
+                            ReferenceThumbnail.decode(referenceImage, thumbHeightPx)
+                        }
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -353,11 +357,9 @@ fun CreateScreen(
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(DarkBackground)
                         ) {
-                            val bytes = Base64.decode(uiState.referenceImageBase64, Base64.DEFAULT)
-                            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                            if (bitmap != null) {
+                            if (thumbnail != null) {
                                 androidx.compose.foundation.Image(
-                                    bitmap = bitmap.asImageBitmap(),
+                                    bitmap = thumbnail,
                                     contentDescription = stringResource(R.string.create_cd_reference_image),
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = ContentScale.Fit
