@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">Platby sú vypnuté: pripojte Stripe, aby ste dostávali peniaze</string>
+    <string name="pay_banner_body">Vaša aplikácia má tlačidlo nákupu, ale žiadne peniaze neprídu, kým nepridáte vlastný tajný kľúč Stripe. Dovtedy kupujúci vidia chybu.</string>
+    <string name="pay_banner_tried">Ľudia, ktorí sa za posledných 7 dní pokúsili kúpiť: %1$d</string>
+    <string name="pay_banner_step1">1. V nástenke Stripe otvorte Developers → API keys a skopírujte tajný kľúč.</string>
+    <string name="pay_banner_step2">2. Začnite testovacím kľúčom (začína sk_test_) a skúste nákup testovacou kartou Stripe.</string>
+    <string name="pay_banner_step3">3. Pridajte adresu webhooku zobrazenú nižšie do Stripe (Developers → Webhooks) a vložte jeho podpisový kľúč, aby sa zaplatené objednávky zaznamenávali.</string>
+    <string name="pay_banner_action">Pridať môj kľúč Stripe</string>
+    <string name="pay_connect_body">Pripojte svoj účet Stripe, aby kupujúci mohli platiť. Dovtedy uvidia chybu.</string>
+    <string name="pay_connect_action">Pripojiť Stripe</string>
+    <string name="pay_connect_pending">Stripe ešte potrebuje niekoľko údajov, kým bude možné prijímať platby.</string>
+    <string name="pay_connect_connected">Stripe pripojený: kupujúci platia na váš účet Stripe.</string>
+    <string name="pay_connect_test_mode">(testovací režim)</string>
+    <string name="pay_connect_disconnect">Odpojiť</string>
+    <string name="pay_connect_disconnect_title">Odpojiť Stripe?</string>
+    <string name="pay_connect_disconnect_message">Kupujúci nebudú môcť platiť, kým sa znova nepripojíte. Samotný váš účet Stripe sa nemení.</string>
+</resources>

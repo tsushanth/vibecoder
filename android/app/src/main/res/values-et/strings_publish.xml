@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Publish card (link, visibility, security findings) and the Create screen build limit line. Report items 7 and 10. -->
+<resources>
+    <string name="publish_visibility_link">Nähtav kõigile, kellel on link</string>
+    <string name="publish_security_none">Turvaprobleeme ei leitud</string>
+    <string name="publish_security_public_admin">Haldusleht, mida igaüks saab avada</string>
+    <string name="publish_security_secret_in_code">Koodis on kirjas võti või parool</string>
+    <string name="publish_security_anyone_can_delete">Igaüks saab ridu kustutada</string>
+    <string name="create_builds_left_today">Täna on jäänud %1$d ehitust %2$d-st</string>
+</resources>

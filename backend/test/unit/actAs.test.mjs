@@ -41,3 +41,15 @@ test('denyUnlessActor answers 401 or 403 and returns true, and stays silent and 
     r = mk(); assert.equal(await denyUnlessActor(req, r, 'u1', { verifyUser: verifyAs('u2'), client: realAccount }), true); assert.equal(r.code, 403);
     r = mk(); assert.equal(await denyUnlessActor(req, r, 'u1', { verifyUser: verifyAs('u1'), client: realAccount }), false); assert.equal(r.code, null);
 });
+
+test('our own bots: a valid internal signature for the SAME id is ok (strict too); another id, a replay or a forgery is not', async () => {
+    const { signInternalAuth, internalKey, INTERNAL_AUTH_HEADER } = await import('../../lib/internalAuth.js');
+    const fresh = (userId, signedFor = userId) => ({ headers: { [INTERNAL_AUTH_HEADER]: signInternalAuth(internalKey(), signedFor) } });
+    assert.equal(await actorStatus(fresh('real-1'), 'real-1', { client: realAccount }), 'ok');
+    assert.equal(await actorStatus(fresh('real-1'), 'real-1', { client: realAccount, strict: true, verifyUser: async () => null }), 'ok');
+    assert.equal(await actorStatus(fresh('real-1', 'someone-else'), 'real-1', { client: realAccount }), 'unauthenticated');
+    const once = fresh('real-1');
+    assert.equal(await actorStatus(once, 'real-1', { client: realAccount }), 'ok');
+    assert.equal(await actorStatus({ headers: { ...once.headers } }, 'real-1', { client: realAccount }), 'unauthenticated', 'replayed header');
+    assert.equal(await actorStatus({ headers: { [INTERNAL_AUTH_HEADER]: signInternalAuth('x'.repeat(40), 'real-1') } }, 'real-1', { client: realAccount }), 'unauthenticated', 'signed with another key');
+});

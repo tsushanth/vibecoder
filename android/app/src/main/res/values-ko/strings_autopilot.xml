@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Autopilot card on a project (docs/AUTOPILOT.md): one proposed change a week toward one goal; nothing changes until the creator approves. -->
+<resources>
+    <string name="autopilot_title">Autopilot</string>
+    <string name="autopilot_hint">일주일에 한 번, 앱이 목표에 다가가도록 작은 변경을 하나 제안합니다. 승인하기 전에는 아무것도 바뀌지 않습니다.</string>
+    <string name="autopilot_goal_label">목표</string>
+    <string name="autopilot_goal_visitors">방문자 늘리기</string>
+    <string name="autopilot_goal_signups">가입 늘리기</string>
+    <string name="autopilot_goal_returning">재방문자 늘리기</string>
+    <string name="autopilot_metric_visitors">방문자</string>
+    <string name="autopilot_metric_signups">가입</string>
+    <string name="autopilot_metric_returning">재방문자</string>
+    <string name="autopilot_now">최근 7일 %2$s: %1$d</string>
+    <string name="autopilot_turn_on">Autopilot 켜기</string>
+    <string name="autopilot_turn_off">끄기</string>
+    <string name="autopilot_waiting">다음 아이디어는 일주일 안에 도착합니다. 아직 방문자가 없는 앱에는 아이디어가 없습니다. 먼저 링크를 공유하세요.</string>
+    <string name="autopilot_proposal_title">이번 주 아이디어</string>
+    <string name="autopilot_why">이유: %1$s</string>
+    <string name="autopilot_risk_copy">문구</string>
+    <string name="autopilot_risk_layout">레이아웃</string>
+    <string name="autopilot_risk_feature">새 기능</string>
+    <string name="autopilot_approve">승인하고 변경하기</string>
+    <string name="autopilot_approve_note">변경 1회로 계산되며, 한 번의 탭으로 되돌릴 수 있습니다.</string>
+    <string name="autopilot_skip">건너뛰기</string>
+    <string name="autopilot_expires">%1$s까지 유효합니다.</string>
+    <string name="autopilot_making">변경하는 중입니다. 1분 정도 걸립니다.</string>
+    <string name="autopilot_made">%1$s부터 게시 중입니다.</string>
+    <string name="autopilot_undo">이 변경 되돌리기</string>
+    <string name="autopilot_undo_confirm">이후에 앱을 변경하셨습니다. 되돌리면 그 이후 변경도 사라집니다. 그래도 되돌릴까요?</string>
+    <string name="autopilot_undo_anyway">그래도 되돌리기</string>
+    <string name="autopilot_failed">변경하지 못했습니다. 아무것도 게시되지 않았습니다.</string>
+    <string name="autopilot_reverted">%1$s에 되돌림</string>
+    <string name="autopilot_result_pending">%1$s에 결과: 변경 전 주와 후 주의 %2$s.</string>
+    <string name="autopilot_result_too_few">%1$s: 이전 주 %2$d, 이후 주 %3$d. 방문자가 너무 적어 효과를 판단할 수 없습니다.</string>
+    <string name="autopilot_result_early">%1$s: 이전 주 %2$d, 이후 주 %3$d (%4$s). 초기 신호: 아직 방문자가 적습니다.</string>
+    <string name="autopilot_result_clear">%1$s: 이전 주 %2$d, 이후 주 %3$d (%4$s).</string>
+    <string name="autopilot_result_manual">그 주에 직접 앱도 변경하셔서 비교에 두 변경이 섞여 있습니다.</string>
+    <string name="autopilot_history_title">이전 아이디어</string>
+    <string name="autopilot_status_proposed">응답 대기 중</string>
+    <string name="autopilot_status_making">변경 중</string>
+    <string name="autopilot_status_made">게시됨</string>
+    <string name="autopilot_status_skipped">건너뜀</string>
+    <string name="autopilot_status_expired">만료됨</string>
+    <string name="autopilot_status_failed">실패</string>
+    <string name="autopilot_status_reverted">되돌림</string>
+    <string name="autopilot_status_measured">측정됨</string>
+    <string name="autopilot_error_not_published">먼저 앱을 게시하세요. Autopilot은 게시된 앱에서 작동합니다.</string>
+    <string name="autopilot_error_no_sign_in">가입은 로그인 기능이 있는 앱에서만 목표로 할 수 있습니다.</string>
+    <string name="autopilot_error_needs_pro">Autopilot은 Pro 기능입니다.</string>
+    <string name="autopilot_error_later_changes">이후 변경도 함께 되돌려집니다.</string>
+    <string name="autopilot_error_expired">이 아이디어는 만료되었습니다.</string>
+    <string name="autopilot_error_not_open">이 아이디어는 더 이상 열려 있지 않습니다.</string>
+    <string name="autopilot_error_cannot_undo">이 변경은 여기서 더 이상 되돌릴 수 없습니다. 버전 목록을 사용하세요.</string>
+    <string name="autopilot_error_revert_failed">되돌리지 못했습니다. 다시 시도하거나 버전 목록을 사용하세요.</string>
+    <string name="autopilot_error_generic">문제가 발생했습니다. 다시 시도해 주세요.</string>
+</resources>

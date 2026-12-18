@@ -102,7 +102,7 @@ test('parseFiles ignores a model-written vibe.js block', () => {
 
 // ---- the prompt rules are gated and carry the contract
 test('withVibeRules adds the section only when enabled and never changes the base rules', () => {
-    assert.equal(withVibeRules('BASE', false), 'BASE');
+    assert.equal(withVibeRules('BASE', false, { track: false }), 'BASE');
     const on = withVibeRules('BASE', true);
     assert.ok(on.startsWith('BASE')); assert.ok(on.includes(VIBE_RULES));
 });

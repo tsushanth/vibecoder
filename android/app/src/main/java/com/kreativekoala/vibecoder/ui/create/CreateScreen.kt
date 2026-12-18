@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Base64
 import android.view.WindowManager
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -49,12 +50,15 @@ fun CreateScreen(
     modifier: Modifier = Modifier,
     onNavigateToSubscriptions: () -> Unit = {},
     onNavigateToHardPaywall: () -> Unit = {},
+    /** True while the app preview is on screen, so the host can give it the whole screen (no banners, no tab bar). */
+    onPreviewShownChange: (Boolean) -> Unit = {},
     viewModel: CreateViewModel = hiltViewModel(),
     pushViewModel: PushViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
     // The view model outlives a language change; reload the idea chips and templates in the new language.
-    val appLanguage = com.kreativekoala.vibecoder.util.AppLanguage.current()
+    // chips() also changes with the UI-only languages, so a switch between two of them reloads the chips as well.
+    val appLanguage = com.kreativekoala.vibecoder.util.AppLanguage.chips()
     LaunchedEffect(appLanguage) { viewModel.onAppLanguage(appLanguage) }
     val context = LocalContext.current
     val (_, launchDictation) = com.kreativekoala.vibecoder.util.rememberSpeechRecognizer { spoken ->
@@ -146,21 +150,32 @@ fun CreateScreen(
     // Show preview overlay
     var showClosePublishPrompt by remember { mutableStateOf(false) }
 
-    if (uiState.showPreview && (uiState.bundleDir != null || uiState.previewUrl != null)) {
+    val previewShown = uiState.showPreview && (uiState.bundleDir != null || uiState.previewUrl != null)
+    val previewShownChange by rememberUpdatedState(onPreviewShownChange)
+    DisposableEffect(previewShown) {
+        previewShownChange(previewShown)
+        onDispose { previewShownChange(false) }
+    }
+
+    if (previewShown) {
+        val closePreview = {
+            if (uiState.chatStage != ChatStage.Idle) {
+                viewModel.closePreview()
+            } else if (uiState.deployedUrl != null || uiState.savedProjectId != null) {
+                // If already published or saved, just close
+                viewModel.dismissPreview()
+            } else {
+                // Not saved or published — ask if they want to save/publish first
+                showClosePublishPrompt = true
+            }
+        }
+        // The tab bar is hidden while the preview is open: Back closes the preview instead of leaving the app.
+        BackHandler(onBack = closePreview)
         Box(modifier = Modifier.fillMaxSize()) {
             LivePreviewScreen(
                 bundleDir = uiState.bundleDir,
                 previewUrl = if (uiState.bundleDir == null) uiState.previewUrl else null,
-                onClose = {
-                    if (uiState.chatStage != ChatStage.Idle) { viewModel.closePreview(); return@LivePreviewScreen }
-                    // If already published or saved, just close
-                    if (uiState.deployedUrl != null || uiState.savedProjectId != null) {
-                        viewModel.dismissPreview()
-                    } else {
-                        // Not saved or published — ask if they want to save/publish first
-                        showClosePublishPrompt = true
-                    }
-                },
+                onClose = closePreview,
                 onSave = { viewModel.saveProject() },
                 onPublish = { viewModel.showDeployDialog() },
                 isSaving = uiState.isSaving,
@@ -258,7 +273,7 @@ fun CreateScreen(
                 onNewApp = { viewModel.newChat() },
                 onTweak = { text, via -> viewModel.tweakProject(text, via) },
                 onDraftDropped = { viewModel.dropTweakDraft() },
-                onPublishOneTap = { viewModel.publishOneTap() },
+                onPublishOneTap = { viewModel.publishOneTap(it) },
                 onUpgrade = onNavigateToSubscriptions,
                 modifier = Modifier,
                 whileBuilding = { NotifyWhenReady(onAllowed = pushViewModel::onNotificationsAllowed) },
@@ -402,9 +417,21 @@ fun CreateScreen(
                     }
                 }
 
+                // Today's builds in plain words; asked again each time this screen comes back (after a build), hidden on error
+                LaunchedEffect(Unit) { viewModel.loadBuildLimits() }
+                uiState.buildsLeft?.let { b ->
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.create_builds_left_today, b.left, b.limit),
+                        color = TextSecondary,
+                        fontSize = 12.sp,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Build from Telegram: shown right under the prompt box on every visit
+                // Build from Telegram: the one Telegram promotion on this screen (the top banner stays off on the Create tab)
                 TelegramPromoCard()
 
                 Spacer(modifier = Modifier.height(24.dp))

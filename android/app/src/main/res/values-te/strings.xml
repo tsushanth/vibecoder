@@ -20,6 +20,7 @@
     <string name="delete_label">తొలగించు</string>
     <string name="public_label">పబ్లిక్</string>
     <string name="private_label">ప్రైవేట్</string>
+    <string name="unlisted_label">జాబితా చేయనిది</string>
     <string name="sign_out">సైన్ అవుట్</string>
     <string name="tab_apps">యాప్‌లు</string>
     <string name="tab_create">సృష్టించు</string>
@@ -170,10 +171,8 @@
     <string name="project_card_delete_dialog_message">మీరు ఖచ్చితంగా \"%s\"ను తొలగించాలనుకుంటున్నారా? దీన్ని రద్దు చేయడం సాధ్యం కాదు.</string>
     <string name="project_card_views">%d వీక్షణలు</string>
     <string name="publish_sheet_title">మీ యాప్ లైవ్‌లో ఉంది!</string>
-    <string name="publish_sheet_subtitle">దీన్ని ప్రపంచంతో పంచుకోండి మరియు మీ యాప్‌లోని ప్రకటనల ప్లేస్‌మెంట్‌ల ద్వారా సంపాదించడం ప్రారంభించండి.</string>
     <string name="publish_sheet_open_browser">బ్రౌజర్‌లో తెరవండి</string>
     <string name="publish_sheet_share">యాప్‌ను షేర్ చేయండి</string>
-    <string name="publish_sheet_monetize">ప్రకటనల మానిటైజేషన్‌ను ప్రారంభించండి →</string>
     <string name="publish_sheet_done">పూర్తయింది</string>
     <string name="publish_sheet_share_text">VibeBuildతో నేను నిర్మించిన యాప్‌ను చూడండి! %s</string>
     <string name="version_history">వెర్షన్ చరిత్ర</string>
@@ -185,11 +184,6 @@
     <string name="version_use_confirm">ఈ వెర్షన్‌ను ఉపయోగించండి</string>
     <string name="version_restoring">వెర్షన్‌ను పునరుద్ధరిస్తోంది…</string>
     <string name="version_empty">ఇంకా వెర్షన్ చరిత్ర లేదు. వెర్షన్‌లను ట్రాక్ చేయడం ప్రారంభించడానికి కొన్ని మార్పులు చేయండి!</string>
-    <string name="monetize_section_title">మానిటైజేషన్</string>
-    <string name="monetize_revenue_label">ఈ నెల ఆదాయం</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">ప్రకటనల మానిటైజేషన్‌ను ప్రారంభించండి →</string>
-    <string name="monetize_description">ప్రజలు మీ యాప్‌ను ఉపయోగించినప్పుడు డబ్బు సంపాదించండి. మేము ప్రకటనలను ఉంచి, ప్రతి నెలా మీకు చెల్లిస్తాము.</string>
     <string name="language_picker_title">భాషను ఎంచుకోండి</string>
     <string name="language_english">ఇంగ్లీష్</string>
     <string name="language_spanish">స్పానిష్</string>
@@ -277,8 +271,9 @@
     <string name="build_phase_generate">జనరేట్</string>
     <string name="build_phase_validate">ధృవీకరణ</string>
     <string name="build_phase_fix">సరిదిద్దడం</string>
-    <string name="build_phase_polish">మెరుగులు</string>
     <string name="build_phase_verify">తనిఖీ</string>
+    <string name="build_stage_queued">వేచి ఉంది</string>
+    <string name="build_stage_done">పూర్తయింది</string>
     <string name="build_chat_plan_title">ఇదిగో నా ప్లాన్</string>
     <string name="build_chat_build_this">దీన్ని నిర్మించండి</string>
     <string name="build_chat_edit_prompt">ప్రాంప్ట్ సవరించండి</string>
@@ -360,9 +355,6 @@
     <string name="cd_improve_app">ఈ యాప్‌ను మెరుగుపరచండి</string>
     <string name="cd_dismiss">మూసివేయండి</string>
     <string name="project_detail_export_android">Android యాప్‌ను ఎగుమతి చేయండి</string>
-    <string name="project_detail_preview_iphone">iPhone లో ప్రివ్యూ చూడండి (Expo Go)</string>
-    <string name="project_detail_ads_review">మీ డిప్లాయ్ చేసిన యాప్‌లో చూపే ప్రకటనల ద్వారా ఆదాయం పొందండి. ప్రకటనల మానిటైజేషన్ ప్రస్తుతం సమీక్షలో ఉంది మరియు త్వరలో అందుబాటులోకి వస్తుంది.</string>
-    <string name="project_detail_coming_soon">త్వరలో</string>
     <string name="project_detail_building_apk">APK రూపొందిస్తున్నాం...</string>
     <string name="apps_pro_never_wait">Pro వినియోగదారులు ఎప్పుడూ వేచి ఉండరు</string>
     <string name="apps_pro_never_wait_body">ఉచిత బిల్డర్లు షేర్ చేయబడతాయి. Pro తో ప్రాధాన్యత క్యూ, వేగవంతమైన బిల్డ్‌లు, మరియు వైఫల్యాలు ఉండవు.</string>

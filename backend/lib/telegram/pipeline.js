@@ -15,13 +15,13 @@ export function createLoopbackBuilds({ baseUrl = DEFAULT_BASE, fetchImpl = (...a
     };
 
     /** @returns {Promise<{ok:true,projectId:string}|{ok:false,status:number,error?:string,systemBusy?:boolean}>} */
-    async function start({ prompt, userId, userName }) {
+    async function start({ prompt, userId, userName, source = 'telegram', capabilities = ['ask', 'notes', 'answer'] }) {
         const res = await fetchImpl(`${base()}/api/projects/generate`, {
             method: 'POST',
             // The bot's userId is not backed by a token (unlinked chats use a bot-owned id), so it proves itself with the internal
             // signature (lib/internalAuth.js). No header is sent when there is no secret: the server then treats the call as public.
             headers: { 'Content-Type': 'application/json', 'x-client-platform': 'api', ...internalHeaders(userId) },
-            body: JSON.stringify({ prompt, userId, userName, stream: false, source: 'telegram', capabilities: ['ask', 'notes', 'answer'] }), // the bot can show a question, notes and a reply in words (bot.js)
+            body: JSON.stringify({ prompt, userId, userName, stream: false, source, capabilities }), // Telegram shows a question, notes and a reply in words (bot.js); Slack and Google Chat skip questions (lib/chatapps)
             signal: AbortSignal.timeout(startTimeoutMs),
         });
         if (!res.ok) {
@@ -53,13 +53,61 @@ export function createLoopbackBuilds({ baseUrl = DEFAULT_BASE, fetchImpl = (...a
     }
 
     /** The same payload the apps poll: { status: building|ready|failed|question, phase, percent, ... } or null. */
-    async function progress(projectId, userId) {
-        const q = `?ask=1&notes=1&answer=1${userId ? `&userId=${encodeURIComponent(userId)}` : ''}`;
+    async function progress(projectId, userId, capabilities = ['ask', 'notes', 'answer']) {
+        const q = `?${capabilities.map((c) => `${encodeURIComponent(c)}=1`).join('&')}${userId ? `&userId=${encodeURIComponent(userId)}` : ''}`;
         const res = await fetchImpl(`${base()}/api/projects/${encodeURIComponent(projectId)}/progress${q}`, { signal: AbortSignal.timeout(10_000) });
         return res.ok ? res.json() : null;
     }
 
-    return { start, answer, progress };
+    /**
+     * POST /api/projects/:id/tweak (the same route the apps use: ownership, fair-use and cost checks, redeploy of the live preview).
+     * The route streams SSE until the change is applied, so this waits for the whole change.
+     * @returns {Promise<{ok:true}|{ok:true,reply:string}|{ok:false,status:number,error?:string,systemBusy?:boolean}>}
+     */
+    async function tweak({ projectId, userId, text, timeoutMs = 6 * 60_000 }) {
+        let res;
+        try {
+            res = await fetchImpl(`${base()}/api/projects/${encodeURIComponent(projectId)}/tweak`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-client-platform': 'api', ...internalHeaders(userId) },
+                body: JSON.stringify({ userId, tweakDescription: text, capabilities: ['notes', 'answer'] }),
+                signal: AbortSignal.timeout(timeoutMs),
+            });
+        } catch { return { ok: false, status: 504 }; }
+        if (!res.ok) {
+            let j = null; try { j = await res.json(); } catch { /* not JSON */ }
+            return { ok: false, status: res.status, error: typeof j?.error === 'string' ? j.error.slice(0, 200) : undefined };
+        }
+        let body = '';
+        try { body = await res.text(); } catch { return { ok: false, status: 504 }; }
+        let outcome = null;
+        for (const line of body.split('\n')) {
+            if (!line.startsWith('data:')) continue;
+            let evt; try { evt = JSON.parse(line.slice(5)); } catch { continue; }
+            if (evt.type === 'result' && evt.success) outcome = { ok: true, notes: evt.notes || null };
+            else if (evt.type === 'reply' && typeof evt.reply === 'string') outcome = { ok: true, reply: evt.reply.slice(0, 2000) };
+            else if (evt.type === 'error' && !outcome) outcome = { ok: false, status: evt.systemBusy ? 429 : 502, systemBusy: !!evt.systemBusy };
+        }
+        return outcome || { ok: false, status: 502 };
+    }
+
+    /** POST /api/projects/:id/fork: a private copy owned by userId. -> { ok:true, projectId, title } | { ok:false, status } */
+    async function fork({ projectId, userId, userName }) {
+        let res;
+        try {
+            res = await fetchImpl(`${base()}/api/projects/${encodeURIComponent(projectId)}/fork`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-client-platform': 'api', ...internalHeaders(userId) },
+                body: JSON.stringify({ userId, userName }),
+                signal: AbortSignal.timeout(startTimeoutMs),
+            });
+        } catch { return { ok: false, status: 504 }; }
+        let j = null; try { j = await res.json(); } catch { /* not JSON */ }
+        if (!res.ok || !j?.projectId) return { ok: false, status: res.ok ? 502 : res.status };
+        return { ok: true, projectId: String(j.projectId), title: typeof j.title === 'string' ? j.title : '' };
+    }
+
+    return { start, answer, progress, tweak, fork };
 }
 
 /** Idea buttons come from GET /api/projects/suggestions?lang= (translated and cached by lib/suggestionI18n.js). */

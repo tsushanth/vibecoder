@@ -1,12 +1,12 @@
 package com.kreativekoala.vibecoder.ui.preview
 
+import com.kreativekoala.vibecoder.ui.apps.share.FirstVisitorKit
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -30,9 +30,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
@@ -40,6 +40,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.kreativekoala.vibecoder.ui.create.PromptCounter
 import com.kreativekoala.vibecoder.ui.create.PromptLimit
@@ -190,7 +193,7 @@ fun LivePreviewScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = stringResource(R.string.publish_sheet_subtitle),
+                    text = stringResource(R.string.publish_visibility_link),
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -235,6 +238,10 @@ fun LivePreviewScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.publish_sheet_share), color = VibePurple, fontWeight = FontWeight.SemiBold)
                 }
+
+                Spacer(modifier = Modifier.height(20.dp))
+                // just published: no visits yet, so only the QR code and the WhatsApp / Telegram buttons
+                FirstVisitorKit(url = deployedUrl, visits = null, showVisits = false)
 
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -300,6 +307,7 @@ fun LivePreviewScreen(
             .fillMaxSize()
             .background(DarkBackground)
             .statusBarsPadding()
+            .navigationBarsPadding() // the change box's imePadding below then adds only what the keyboard covers beyond it
     ) {
         // Top bar
         TopAppBar(
@@ -408,7 +416,8 @@ fun LivePreviewScreen(
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = DarkSurface,
                 titleContentColor = TextPrimary
-            )
+            ),
+            expandedHeight = 52.dp // slim: the preview is what matters on this screen
         )
 
         // Deployed URL banner
@@ -572,15 +581,17 @@ fun LivePreviewScreen(
             )
         }
 
-        // Bottom area: either expanded tweak bar or collapsed "Improve" FAB
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .imePadding()
-                .animateContentSize()
-        ) {
-            if (showTweakBar || isTweaking) {
+        // Bottom area: the change box, or (closed) a slim bar that opens it. Only this box follows the keyboard (imePadding);
+        // the preview above keeps the rest of the screen.
+        if (!showTweakBar && !isTweaking) {
+            CollapsedChangeBar(onOpen = { showTweakBar = true }, onVoice = { launchSpeech() })
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .imePadding()
+                    .animateContentSize()
+            ) {
                 Surface(
                     color = DarkSurface,
                     modifier = Modifier.fillMaxWidth()
@@ -679,22 +690,48 @@ fun LivePreviewScreen(
                         }
                     }
                 }
-            } else {
-                // "Improve" FAB — shown when tweak bar is collapsed
-                FloatingActionButton(
-                    onClick = { showTweakBar = true },
-                    containerColor = VibePurple,
-                    shape = CircleShape,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(16.dp)
-                ) {
-                    Icon(
-                        Icons.Default.Edit,
-                        contentDescription = stringResource(R.string.cd_improve_app),
-                        tint = Color.White
-                    )
-                }
+            }
+        }
+    }
+}
+
+/**
+ * The change box while it is closed: one slim row under the preview, so it never covers the app the way a floating button
+ * would (generated apps often have their own buttons or tabs in the bottom corner). Tap it to type, or the mic to speak.
+ */
+@Composable
+private fun CollapsedChangeBar(onOpen: () -> Unit, onVoice: () -> Unit) {
+    Surface(color = DarkSurface, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val improve = stringResource(R.string.cd_improve_app)
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(DarkSurfaceVariant)
+                    .clickable(onClickLabel = improve, onClick = onOpen)
+                    .semantics(mergeDescendants = true) { contentDescription = improve }
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Default.Edit, contentDescription = null, tint = VibePurple, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.live_preview_change_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextTertiary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Spacer(modifier = Modifier.width(4.dp))
+            IconButton(onClick = onVoice, modifier = Modifier.size(40.dp)) {
+                Icon(Icons.Default.Mic, contentDescription = stringResource(R.string.create_cd_voice_input), tint = TextSecondary)
             }
         }
     }

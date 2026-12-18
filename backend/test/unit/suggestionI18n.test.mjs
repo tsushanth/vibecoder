@@ -26,8 +26,14 @@ function fakeApi({ status = 200, text, throwErr } = {}) {
 }
 const make = (api, extra = {}) => createSuggestionTranslator({ getApiKey: () => 'k', fetchImpl: api.fetchImpl, recordLlm: () => {}, log: () => {}, ...extra });
 
-test('whitelist: the 26 app languages, aliases for Android codes, everything else is English', () => {
-    assert.equal(SUPPORTED_LANGS.length, 28);
+test('whitelist: every app language, aliases for Android codes, everything else is English', () => {
+    assert.equal(SUPPORTED_LANGS.length, 73);
+    assert.equal(normalizeLang('iw'), 'he'); // Android's legacy Hebrew code
+    assert.equal(normalizeLang('iw-IL'), 'he');
+    assert.equal(normalizeLang('no'), 'nb');
+    assert.equal(normalizeLang('nb-NO'), 'nb');
+    assert.equal(normalizeLang('sr-RS'), 'sr');
+    for (const t of SUPPORTED_LANGS) assert.notEqual(languageName(t), 'English', t);
     for (const t of SUPPORTED_LANGS) assert.equal(normalizeLang(t), t);
     assert.equal(normalizeLang('in'), 'id');
     assert.equal(normalizeLang('pt-BR'), 'pt');
@@ -256,4 +262,65 @@ test('a prompt that is English on the first try and translated on the retry is u
     const api = fakeApi({ text: (input, n) => delimited(input.map((o) => ({ i: o.i, label: `T:${o.label}`, prompt: n === 0 ? o.prompt : `T:${o.prompt}` }))) });
     const out = await make(api).localize(ITEMS, 'zh');
     assert.deepEqual(out, ITEMS.map((s) => ({ label: `T:${s.label}`, prompt: `T:${s.prompt}` })));
+});
+
+// Every app language has a hand-written translation of the built-in chips, so no language depends on a model call for them.
+const FILE_LANGS = SUPPORTED_LANGS; // every non-English tag the app sends (one per values-* folder)
+
+test('every app language has a translations file with a current entry for every built-in chip (an English edit fails here)', async () => {
+    const { BUILT_IN_SUGGESTIONS } = await import('../../lib/builtInSuggestions.js');
+    const { suggestionHash, loadStaticTranslations } = await import('../../lib/suggestionI18n.js');
+    const files = loadStaticTranslations();
+    assert.deepEqual(Object.keys(files).sort(), [...FILE_LANGS].sort(), 'one file per supported language, no stray file');
+    for (const lang of FILE_LANGS) {
+        const rows = files[lang];
+        const bySrc = new Map(rows.map((r) => [r.src, r]));
+        assert.equal(bySrc.size, rows.length, `${lang}: duplicate entries`);
+        for (const s of BUILT_IN_SUGGESTIONS) {
+            const r = bySrc.get(suggestionHash(s));
+            assert.ok(r, `${lang}: no current translation for "${s.label}"`);
+            assert.notEqual(r.prompt, s.prompt, `${lang}: prompt for "${s.label}" is still English`);
+            assert.ok(!/^\s*Build\b/.test(r.prompt), `${lang}: prompt for "${s.label}" starts in English`);
+            assert.ok(r.label.length <= 28, `${lang}: label "${r.label}" is too long for a chip`);
+            assert.ok(r.prompt.length <= 2 * s.prompt.length, `${lang}: prompt for "${s.label}" is far longer than the English`);
+            // Brand names are kept as they are (owner, 2026-12-16).
+            for (const b of ['Netflix', 'Instagram', 'Spotify', 'WhatsApp', 'Notion', 'Typeform', 'Medium', 'Trello', 'Slack', 'VS Code', 'Google Maps']) {
+                if (s.prompt.includes(b)) assert.ok(r.prompt.includes(b), `${lang}: "${s.label}" lost the name ${b}`);
+            }
+        }
+        assert.equal(rows.length, BUILT_IN_SUGGESTIONS.length, `${lang}: orphaned entries`);
+    }
+});
+
+test('every app language: built-in chips are answered from the file with no model call, even with no key or a failing model', async () => {
+    const { BUILT_IN_SUGGESTIONS } = await import('../../lib/builtInSuggestions.js');
+    const tags = [...FILE_LANGS, 'pt-BR', 'pt_BR', 'in', 'fil', 'iw', 'no', 'nb-NO', 'sr-RS', 'zh-CN', 'zh-Hant', 'ja-JP', 'sv-SE', 'cs-CZ', 'nl-NL', 'it-IT', 'hi-IN', 'da-DK', 'sw-KE'];
+    for (const tag of tags) {
+        const api = fakeApi({ throwErr: new Error('network down') });
+        const t = createSuggestionTranslator({ getApiKey: () => '', fetchImpl: api.fetchImpl, recordLlm: () => {}, log: () => {} });
+        const out = await t.localize(BUILT_IN_SUGGESTIONS, tag);
+        assert.equal(api.calls.length, 0, tag);
+        out.forEach((o, i) => {
+            assert.notEqual(o.prompt, BUILT_IN_SUGGESTIONS[i].prompt, `${tag}: "${BUILT_IN_SUGGESTIONS[i].label}" came back English`);
+            assert.equal(t.englishPromptFor(o.prompt), BUILT_IN_SUGGESTIONS[i].prompt); // "mark suggestion used" still matches
+        });
+    }
+    // zh, zh-TW and zh-HK are different files.
+    const t = createSuggestionTranslator({ getApiKey: () => '', recordLlm: () => {}, log: () => {} });
+    const one = BUILT_IN_SUGGESTIONS.slice(0, 1);
+    const [zh] = await t.localize(one, 'zh'); const [tw] = await t.localize(one, 'zh-TW'); const [hk] = await t.localize(one, 'zh-HK');
+    assert.notEqual(zh.prompt, tw.prompt); assert.notEqual(tw.prompt, hk.prompt);
+    // English is untouched.
+    assert.deepEqual(await t.localize(one, 'en'), one);
+});
+
+test('an item not in the files (e.g. a DB suggestion) still goes through the model, in every language', async () => {
+    for (const lang of ['pt', 'de', 'ja', 'zh-HK']) {
+        const api = fakeApi();
+        const t = make(api);
+        const out = await t.localize(ITEMS, lang);
+        assert.equal(out[0].prompt, `T:${ITEMS[0].prompt}`, lang);
+        assert.equal(out[1].label, `T:${ITEMS[1].label}`, lang);
+        assert.equal(api.calls.length, 1, lang);
+    }
 });

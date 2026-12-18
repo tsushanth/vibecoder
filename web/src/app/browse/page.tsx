@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { canonicalUrl } from '@/lib/seo';
 import { PublicBrowse } from '@/components/project/PublicBrowse';
 import { API_URL } from '@/lib/constants';
 import { appUrl, itemListJsonLd, jsonLdString, pickItems, type BrowseItem } from '@/lib/browseSeo';
@@ -6,11 +7,11 @@ import { appUrl, itemListJsonLd, jsonLdString, pickItems, type BrowseItem } from
 export const metadata: Metadata = {
   title: 'Apps people built - VibeBuild',
   description: 'Browse apps that people described in plain words and VibeBuild built. Open one to try it, or remix it into your own.',
-  alternates: { canonical: 'https://vibebuild.cc/browse' },
+  alternates: { canonical: canonicalUrl('/browse') },
   openGraph: {
     title: 'Apps people built - VibeBuild',
     description: 'Browse apps that people described in plain words and VibeBuild built.',
-    url: 'https://vibebuild.cc/browse',
+    url: canonicalUrl('/browse'),
     siteName: 'VibeBuild',
     type: 'website',
   },

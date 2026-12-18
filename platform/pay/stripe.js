@@ -34,7 +34,7 @@ export function verifyStripeSignature({ rawBody, header, secret, nowSec = Math.f
 }
 
 /** Form body for POST /v1/checkout/sessions. Amount, currency and name come from the catalog item only. */
-export function buildCheckoutForm({ item, quantity, successUrl, cancelUrl, appId, clientReferenceId, customerEmail }) {
+export function buildCheckoutForm({ item, quantity, successUrl, cancelUrl, appId, clientReferenceId, customerEmail, feeBps = 0 }) {
     const p = new URLSearchParams();
     p.set('mode', item.mode);
     p.set('success_url', successUrl);
@@ -49,18 +49,24 @@ export function buildCheckoutForm({ item, quantity, successUrl, cancelUrl, appId
     p.set('metadata[vibe_app]', appId);
     p.set('metadata[vibe_item]', item.id);
     p.set('metadata[vibe_qty]', String(quantity));
+    // Connect platform fee (STRIPE_CONNECT_FEE_BPS, 0 = none). Only sent when above zero, so today's sessions carry no fee at all.
+    if (feeBps > 0) {
+        if (item.mode === 'subscription') p.set('subscription_data[application_fee_percent]', String(feeBps / 100));
+        else p.set('payment_intent_data[application_fee_amount]', String(Math.floor((item.amountCents * quantity * feeBps) / 10_000)));
+    }
     return p.toString();
 }
 
 const isStripeUrl = (u) => { try { const x = new URL(u); return x.protocol === 'https:' && x.hostname === 'checkout.stripe.com' && !x.username && !x.password; } catch { return false; } };
 
-export async function createCheckoutSession({ secretKey, body, fetchImpl, timeoutMs = 10_000 }) {
+/** stripeAccount: a connected account id (Stripe Connect direct charge); the session is created on that account with the platform key. */
+export async function createCheckoutSession({ secretKey, body, fetchImpl, timeoutMs = 10_000, stripeAccount }) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
         const res = await fetchImpl(STRIPE_API, {
             method: 'POST',
-            headers: { authorization: `Bearer ${secretKey}`, 'content-type': 'application/x-www-form-urlencoded' },
+            headers: { authorization: `Bearer ${secretKey}`, 'content-type': 'application/x-www-form-urlencoded', ...(stripeAccount ? { 'stripe-account': stripeAccount } : {}) },
             body, redirect: 'manual', signal: ctrl.signal,
         });
         const s = res.status;

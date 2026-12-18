@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Návštevníci</string>
+    <string name="app_visitors_hint">Iba čísla, žiadne osobné údaje.</string>
+    <string name="app_visitors_range">%1$d dní</string>
+    <string name="app_visitors_visitors">Návštevníci</string>
+    <string name="app_visitors_pageviews">Zobrazenia stránok</string>
+    <string name="app_visitors_returning">Vracajúci sa</string>
+    <string name="app_visitors_signups">Registrácie</string>
+    <string name="app_visitors_events">Hlavné udalosti</string>
+    <string name="app_visitors_empty">Zatiaľ žiadne návštevy. Zdieľajte odkaz na aplikáciu.</string>
+    <string name="app_visitors_error">Počty návštevníkov sa nenačítali.</string>
+    <string name="app_visitors_apk_title">Aplikácia pre Android (APK)</string>
+    <string name="app_visitors_apk_installs">Inštalácie</string>
+    <string name="app_visitors_apk_active">Aktívne inštalácie</string>
+    <string name="app_visitors_apk_opens">Otvorenia</string>
+    <string name="app_visitors_apk_downloads">Stiahnutia</string>
+    <string name="app_visitors_apk_hint">Z exportov pre Android od 17. dec 2026. Anonymné počty.</string>
+</resources>

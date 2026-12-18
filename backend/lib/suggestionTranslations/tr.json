@@ -1,0 +1,302 @@
+[
+  {
+    "en": "Portfolio Site",
+    "src": "2e263e5519b3543d",
+    "label": "Portfolyo Sitesi",
+    "prompt": "Koyu tema, animasyonlu hero bölümü, üzerine gelince efekt gösteren proje galerisi, yetenekler bölümü ve çalışan bir iletişim formu içeren kişisel bir portfolyo web sitesi oluştur"
+  },
+  {
+    "en": "Task Manager",
+    "src": "f8c4e3d8bec9a3df",
+    "label": "Görev Yöneticisi",
+    "prompt": "Sürükle-bırak sütunları (Yapılacak, Devam Ediyor, Tamamlandı), görev ekleme/düzenleme/silme, öncelik etiketleri ve yerel depolamaya kayıt içeren Kanban tarzı bir görev yöneticisi oluştur"
+  },
+  {
+    "en": "E-Commerce Store",
+    "src": "150a722d884c01db",
+    "label": "E-Ticaret Mağazası",
+    "prompt": "Görsel galerisi, beden seçici, sepete ekle butonu, müşteri yorumları bölümü ve duyarlı mobil düzen içeren modern bir e-ticaret ürün sayfası oluştur"
+  },
+  {
+    "en": "Analytics Dashboard",
+    "src": "23bcc1dad93a6812",
+    "label": "Analitik Paneli",
+    "prompt": "Kenar çubuğu navigasyonu, gelir/kullanıcı/sipariş metriklerini gösteren grafik kartları, sıralanabilir bir veri tablosu ve koyu, profesyonel bir tema içeren bir analitik paneli oluştur"
+  },
+  {
+    "en": "Restaurant Menu",
+    "src": "072b402da1d563c5",
+    "label": "Restoran Menüsü",
+    "prompt": "Kapak görseli, kategorili ve filtrelenebilir etkileşimli menü, rezervasyon formu, fotoğraf galerisi ve Google Maps yerleştirme alanı içeren bir restoran web sitesi oluştur"
+  },
+  {
+    "en": "Quiz Game",
+    "src": "f9c1a69d374c389a",
+    "label": "Bilgi Yarışması",
+    "prompt": "Çoktan seçmeli sorular, skor takibi, zamanlayıcı, ilerleme çubuğu, paylaş butonlu sonuç ekranı ve renkli animasyonlar içeren etkileşimli bir bilgi yarışması oyunu oluştur"
+  },
+  {
+    "en": "Recipe Finder",
+    "src": "06ce23414f45c27d",
+    "label": "Tarif Bulucu",
+    "prompt": "Malzemeye göre filtreleme, adım adım pişirme talimatları, favorilere kaydetme ve sıcak, mutfak temalı bir tasarım içeren bir tarif arama uygulaması oluştur"
+  },
+  {
+    "en": "Weather Dashboard",
+    "src": "c4b52aa791c6e4b9",
+    "label": "Hava Durumu Paneli",
+    "prompt": "Konum bilgisiyle mevcut hava koşullarını ve 5 günlük tahmini gösteren; sıcaklık, nem, rüzgar hızı, hava durumu ikonları ve sade bir kart düzeni içeren bir hava durumu uygulaması oluştur"
+  },
+  {
+    "en": "Habit Tracker",
+    "src": "321862943db7e012",
+    "label": "Alışkanlık Takibi",
+    "prompt": "Her alışkanlığın düzenliliğe göre sanal bir bitki büyüttüğü; seri sayaçları, haftalık ilerleme grafikleri ve bahçe estetiği içeren bir alışkanlık takip uygulaması oluştur"
+  },
+  {
+    "en": "Mood Journal",
+    "src": "1ca9e27ac6acec0d",
+    "label": "Ruh Hali Günlüğü",
+    "prompt": "Kullanıcıların günlük duygularını renk kodlu kayıtlarla girdiği, düşüncelerini yazdığı, zaman içindeki ruh hali eğilimlerini görüntülediği ve geçmişini dışa aktarabildiği bir ruh hali günlüğü oluştur"
+  },
+  {
+    "en": "Pomodoro Timer",
+    "src": "678f882834981c01",
+    "label": "Pomodoro Sayacı",
+    "prompt": "Özelleştirilebilir çalışma/mola aralıkları, seans sayacı, görev listesi entegrasyonu, ortam sesleri ve odaklanmayı destekleyen minimal bir tasarım içeren bir Pomodoro verimlilik sayacı oluştur"
+  },
+  {
+    "en": "Budget Planner",
+    "src": "94a05d30b83d72a0",
+    "label": "Bütçe Planlayıcı",
+    "prompt": "Gelir ve gider takibi, pasta grafiklerle kategori dağılımları, aylık özetler, birikim hedefleri ve sade, modern bir arayüz içeren kişisel bir bütçe planlayıcı oluştur"
+  },
+  {
+    "en": "Flashcard App",
+    "src": "69eaac4cdd8742a2",
+    "label": "Bilgi Kartları",
+    "prompt": "Deste oluşturma, kart çevirme animasyonları, zorluk derecelendirmesi, ilerleme takibi ve çalışma serisi sayacı içeren aralıklı tekrar yöntemli bir bilgi kartı uygulaması oluştur"
+  },
+  {
+    "en": "Music Player",
+    "src": "c61d6dc106a0a12f",
+    "label": "Müzik Çalar",
+    "prompt": "Albüm kapağı gösterimi, oynatma kontrolleri, çalma listesi yönetimi, ekolayzer görselleştirmesi ve şık, koyu gradyan bir tema içeren bir müzik çalar arayüzü oluştur"
+  },
+  {
+    "en": "Travel Planner",
+    "src": "47fbd6d7985d9f18",
+    "label": "Seyahat Planlayıcı",
+    "prompt": "Destinasyon arama, günleri sürükle-bırakla düzenlenebilen gezi programı oluşturucu, bavul kontrol listesi, bütçe takibi ve harita temalı bir tasarım içeren bir seyahat planlama uygulaması oluştur"
+  },
+  {
+    "en": "Fitness Logger",
+    "src": "f78a0145e13b1a71",
+    "label": "Antrenman Günlüğü",
+    "prompt": "Egzersiz kütüphanesi, set/tekrar kaydı, ilerleme grafikleri, kişisel rekorlar, dinlenme sayacı ve enerjik, spor temalı bir tasarım içeren bir antrenman takip uygulaması oluştur"
+  },
+  {
+    "en": "Landing Page",
+    "src": "9ecac21f8da32c1b",
+    "label": "Açılış Sayfası",
+    "prompt": "Animasyonlu hero bölümü, özellik kartları, fiyatlandırma tablosu, müşteri yorumları karuseli, akordeon SSS bölümü ve e-posta kaydı içeren bir harekete geçirici çağrı bulunan bir SaaS açılış sayfası oluştur"
+  },
+  {
+    "en": "Chat Interface",
+    "src": "72f9699fc2744788",
+    "label": "Sohbet Arayüzü",
+    "prompt": "Mesaj balonları, yazıyor göstergeleri, emoji seçici, dosya eki önizlemeleri ve WhatsApp'tan ilham alan sade bir tasarım içeren gerçek zamanlı bir sohbet arayüzü oluştur"
+  },
+  {
+    "en": "Notes App",
+    "src": "9a631b5d046dadbe",
+    "label": "Not Uygulaması",
+    "prompt": "Kenar çubuğu navigasyonu, zengin metin düzenleme, etiketlerle organizasyon, arama özelliği ve Notion'dan ilham alan minimal bir tasarım içeren bir markdown not uygulaması oluştur"
+  },
+  {
+    "en": "Photo Gallery",
+    "src": "35ecf3a9cc53b369",
+    "label": "Fotoğraf Galerisi",
+    "prompt": "Masonry ızgara düzeni, lightbox görüntüleyici, albümlerle organizasyon, sürükle-bırak yükleme ve akıcı geçiş animasyonları içeren bir fotoğraf galerisi oluştur"
+  },
+  {
+    "en": "Booking System",
+    "src": "64d2f3131361884f",
+    "label": "Rezervasyon Sistemi",
+    "prompt": "Takvimden tarih seçici, saat aralığı seçimi, hizmet menüsü, rezervasyon onayı ve profesyonel, sade bir tasarım içeren bir hizmet rezervasyon uygulaması oluştur"
+  },
+  {
+    "en": "Social Feed",
+    "src": "0df681629aa7ab95",
+    "label": "Sosyal Akış",
+    "prompt": "Gönderi kartları, beğeni/yorum etkileşimleri, kullanıcı avatarları, sonsuz kaydırma, üstte hikayeler çubuğu ve Instagram'dan ilham alan modern bir düzen içeren bir sosyal medya akışı oluştur"
+  },
+  {
+    "en": "Code Playground",
+    "src": "2d5fd52684dc5bf3",
+    "label": "Kod Deneme Alanı",
+    "prompt": "HTML/CSS/JS sekmeleri, gerçek zamanlı önizleme paneli, sözdizimi vurgulama, kod paylaşımı ve VS Code'dan ilham alan koyu bir tema içeren canlı bir kod editörü oluştur"
+  },
+  {
+    "en": "Movie Browser",
+    "src": "f302b23dcfd3448a",
+    "label": "Film Keşfi",
+    "prompt": "Trend filmler karuseli, türe göre filtreleme, puanlı film detay kartları, izleme listesi özelliği ve Netflix'ten ilham alan koyu bir tema içeren bir film keşif uygulaması oluştur"
+  },
+  {
+    "en": "Resume Builder",
+    "src": "8c2bdcf229022dda",
+    "label": "CV Oluşturucu",
+    "prompt": "Deneyim, eğitim ve yetenekler için form bölümleri, canlı önizleme, birden fazla şablon seçeneği ve PDF tarzı dışa aktarma görünümü içeren bir CV hazırlama aracı oluştur"
+  },
+  {
+    "en": "Countdown Timer",
+    "src": "371e3012669aaa4c",
+    "label": "Geri Sayım",
+    "prompt": "Birden fazla geri sayım, etkinlik başına özel arka plan görselleri, paylaşma özelliği ve animasyonlu, flip saat tarzı rakamlar içeren bir etkinlik geri sayım uygulaması oluştur"
+  },
+  {
+    "en": "Drawing Canvas",
+    "src": "50ebfe58215a68e5",
+    "label": "Çizim Tuvali",
+    "prompt": "Fırça araçları, renk seçici, geri al/yinele, katman desteği, tuval boyutlandırma ve çizimi PNG olarak kaydetme özelliği içeren bir çizim uygulaması oluştur"
+  },
+  {
+    "en": "Crypto Tracker",
+    "src": "c9ac4f983ca6d3e0",
+    "label": "Kripto Takibi",
+    "prompt": "Canlı fiyat kartları, sparkline grafikler, portföy takibi, izleme listesi, fiyat alarmı kurulumu ve fütüristik, koyu bir tema içeren bir kripto para paneli oluştur"
+  },
+  {
+    "en": "Survey Builder",
+    "src": "4aa02084f5835e1f",
+    "label": "Anket Oluşturucu",
+    "prompt": "Sürükle-bırak soru tipleri, önizleme modu, yanıt özeti ve Typeform'dan ilham alan sade bir tasarım içeren bir form/anket oluşturucu geliştir"
+  },
+  {
+    "en": "Podcast Player",
+    "src": "60e3c72c37d1cdb8",
+    "label": "Podcast Oynatıcı",
+    "prompt": "Bölüm listesi, oynatma hızı kontrolleri, kısım işaretçileri, sıra yönetimi ve sese odaklanan minimal bir tasarım içeren bir podcast oynatıcı oluştur"
+  },
+  {
+    "en": "Grocery List",
+    "src": "89cff335db6b397c",
+    "label": "Alışveriş Listesi",
+    "prompt": "Kategoriye göre gruplama, miktar ayarlayıcılar, işaretlenebilir ürünler, sık alınanlar önerileri ve taze manav temalı bir tasarım içeren akıllı bir alışveriş listesi uygulaması oluştur"
+  },
+  {
+    "en": "Color Palette",
+    "src": "75b851640887eaf2",
+    "label": "Renk Paleti",
+    "prompt": "Rastgele palet oluşturma, renk uyumu kuralları, hex kodu kopyalama, palet kaydetme ve akıcı gradyan önizlemeleri içeren bir renk paleti üreteci oluştur"
+  },
+  {
+    "en": "Blog Platform",
+    "src": "0b31b043cfbe8714",
+    "label": "Blog Platformu",
+    "prompt": "Makale listesi, tahmini okuma süresi, etiket filtreleme, koyu/açık mod geçişi ve Medium'dan ilham alan, tipografi odaklı sade bir tasarım içeren bir blog oluştur"
+  },
+  {
+    "en": "Meditation App",
+    "src": "79b0f20cee5217e5",
+    "label": "Meditasyon",
+    "prompt": "Rehberli nefes animasyonu, doğa ortam sesleri, seans geçmişi, seri takibi ve zen'den ilham alan sakinleştirici bir tasarım içeren bir meditasyon sayacı oluştur"
+  },
+  {
+    "en": "Typing Speed",
+    "src": "5a42222f07efa8ee",
+    "label": "Yazma Hızı",
+    "prompt": "Rastgele metin parçaları, canlı WPM sayacı, doğruluk takibi, yüksek skor tablosu ve retro terminal tarzı bir tasarım içeren bir yazma hızı testi oluştur"
+  },
+  {
+    "en": "Event Board",
+    "src": "9fc6ac4a45eff69d",
+    "label": "Etkinlik Panosu",
+    "prompt": "Etkinlik kartları, tarih filtreleme, kategori etiketleri, LCV butonları, harita konum önizlemeleri ve canlı, afiş tarzı bir tasarım içeren bir topluluk etkinlik panosu oluştur"
+  },
+  {
+    "en": "Invoice Maker",
+    "src": "848b4386d21f407a",
+    "label": "Fatura Oluşturucu",
+    "prompt": "Müşteri bilgileri formu, fatura kalemleri tablosu, vergi hesaplamaları, PDF önizleme ve profesyonel, iş dünyası temalı bir tasarım içeren bir fatura oluşturucu geliştir"
+  },
+  {
+    "en": "Reading List",
+    "src": "777f3a3785311f76",
+    "label": "Okuma Listesi",
+    "prompt": "Okuma durumu, yıldız puanlama, kitap başına notlar, okuma istatistikleri ve sıcak, kütüphane temalı bir tasarım içeren bir kitap takip uygulaması oluştur"
+  },
+  {
+    "en": "Password Gen",
+    "src": "3559775718afa062",
+    "label": "Şifre Oluşturucu",
+    "prompt": "Uzunluk kaydırıcısı, karakter türü anahtarları, güç göstergesi, kopyala butonu, şifre geçmişi ve güvenlik temalı koyu bir tasarım içeren bir şifre oluşturucu geliştir"
+  },
+  {
+    "en": "Pet Dashboard",
+    "src": "ce3d3564a1847e13",
+    "label": "Evcil Hayvan Paneli",
+    "prompt": "Beslenme programları, veteriner randevu takvimi, ilaç hatırlatıcıları, her hayvan için ayrı fotoğraf galerisi ve pati izi temalı eğlenceli bir tasarım içeren bir evcil hayvan bakım takip uygulaması oluştur"
+  },
+  {
+    "en": "Kanban Board",
+    "src": "5cfe206e8cf5db89",
+    "label": "Kanban Panosu",
+    "prompt": "Özelleştirilebilir sütunlar, etiketli ve son tarihli görev kartları, sürükle-bırak, üye avatarları ve Trello'dan ilham alan bir tasarım içeren bir proje yönetim panosu oluştur"
+  },
+  {
+    "en": "Language Cards",
+    "src": "95221a29fab84abf",
+    "label": "Dil Kartları",
+    "prompt": "Kelime desteleri, telaffuz rehberi, aralıklı tekrar, günlük hedefler ve renkli, eğitici bir tasarım içeren bir dil öğrenme bilgi kartı uygulaması oluştur"
+  },
+  {
+    "en": "Meal Planner",
+    "src": "ffb68b8342075fa3",
+    "label": "Yemek Planlayıcı",
+    "prompt": "Sürükle-bırak tarif alanları, otomatik oluşturulan alışveriş listeleri, besin değeri özetleri ve yemek fotoğrafçılığından ilham alan taze bir tasarım içeren haftalık bir yemek planlama uygulaması oluştur"
+  },
+  {
+    "en": "Pixel Art Editor",
+    "src": "e400f99ba6660a20",
+    "label": "Piksel Sanatı Editörü",
+    "prompt": "Izgaralı tuval, renk paleti, fırça ve doldurma araçları, animasyon kareleri, sprite sheet olarak dışa aktarma ve retro 8-bit temalı bir arayüz içeren bir piksel sanatı editörü oluştur"
+  },
+  {
+    "en": "Expense Splitter",
+    "src": "38ae736eb7ef853b",
+    "label": "Masraf Paylaşımı",
+    "prompt": "Kalem kalem harcamalar, eşit ya da özel paylaşım, güncel bakiyeler, hesaplaşma takibi ve samimi, sosyal bir tasarım içeren, gruplar için bir hesap bölüşme uygulaması oluştur"
+  },
+  {
+    "en": "Mood Playlist",
+    "src": "a262d4f3a4181c81",
+    "label": "Ruh Hali Listesi",
+    "prompt": "Kullanıcıların bir çarktan duygu seçtiği, albüm kapaklarıyla şarkı önerileri aldığı ve paylaşılabilir çalma listeleri oluşturduğu, Spotify'dan ilham alan koyu arayüzlü, ruh haline göre çalma listesi hazırlayan bir uygulama oluştur"
+  },
+  {
+    "en": "Daily Standup",
+    "src": "8049cfdee8b5df06",
+    "label": "Günlük Standup",
+    "prompt": "Ekip üyelerinin dün, bugün ve engelleri kaydettiği; geçmiş görünümü, ekip genel bakışı ve Slack'ten ilham alan sade bir tasarım içeren bir günlük standup takip uygulaması oluştur"
+  },
+  {
+    "en": "Emoji Kitchen",
+    "src": "8643d7ec35e1b1d7",
+    "label": "Emoji Kitchen",
+    "prompt": "Kullanıcıların iki emojiyi birleştirip karma tasarımlar yarattığı, kombinasyonlara göz attığı ve sonuçları paylaştığı, eğlenceli ve renkli arayüzlü keyifli bir emoji karıştırma uygulaması oluştur"
+  },
+  {
+    "en": "Plant Identifier",
+    "src": "953a5932b100ed87",
+    "label": "Bitki Tanıma",
+    "prompt": "Bitki kütüphanesi, sulama programı hatırlatıcıları, büyüme fotoğraf günlüğü, bakım ipuçları ve yemyeşil, botanik temalı bir tasarım içeren bir bitki bakım uygulaması oluştur"
+  },
+  {
+    "en": "Debate Timer",
+    "src": "6768ce2f1312bca9",
+    "label": "Münazara Sayacı",
+    "prompt": "Ayarlanabilir turlar, konuşmacı takibi, zil sesleri, puan kartları ve kürsü temalı profesyonel, koyu bir tasarım içeren bir münazara/konuşma sayacı oluştur"
+  }
+]

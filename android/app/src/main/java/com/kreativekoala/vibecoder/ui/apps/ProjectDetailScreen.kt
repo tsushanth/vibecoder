@@ -16,7 +16,6 @@ import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Rocket
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -38,7 +37,9 @@ import com.kreativekoala.vibecoder.ui.preview.VersionHistorySheet
 import com.kreativekoala.vibecoder.ui.apps.domain.CustomDomainSection
 import com.kreativekoala.vibecoder.ui.apps.explore.ExploreListingSection
 import com.kreativekoala.vibecoder.ui.apps.data.DataSection
+import com.kreativekoala.vibecoder.ui.apps.visitors.VisitorsSection
 import com.kreativekoala.vibecoder.ui.apps.keys.AppKeysSection
+import com.kreativekoala.vibecoder.ui.apps.share.FirstVisitorKit
 import com.kreativekoala.vibecoder.ui.components.TweakOutcomeCard
 import com.kreativekoala.vibecoder.ui.theme.*
 import com.kreativekoala.vibecoder.util.CopyFeedback
@@ -420,6 +421,8 @@ fun ProjectDetailScreen(
                                         Text(stringResource(R.string.share), color = VibePurple, maxLines = 1)
                                     }
                                 }
+                                Spacer(modifier = Modifier.height(16.dp))
+                                FirstVisitorKit(url = liveUrl, visits = uiState.visits)
                             }
                         }
                         uiState.deploymentId?.let { depId ->
@@ -463,6 +466,9 @@ fun ProjectDetailScreen(
                         Spacer(modifier = Modifier.height(12.dp))
                         val category = remember(project.id) { com.kreativekoala.vibecoder.ui.browse.classify(project) }
                         if (liveUrl == null) {
+                            val plannedSubdomain = androidx.compose.runtime.saveable.rememberSaveable(project.id) {
+                                com.kreativekoala.vibecoder.ui.nextstep.NextStepSubdomain.candidate("${project.title} ${project.initialPrompt.orEmpty()}")
+                            }
                             com.kreativekoala.vibecoder.ui.nextstep.NextStepCard(
                                 category = category,
                                 eventKey = project.id,
@@ -471,8 +477,11 @@ fun ProjectDetailScreen(
                                 nudge = false,
                                 onPublish = {
                                     com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents.publishTapped(category)
-                                    viewModel.deployOneTap()
+                                    viewModel.deployOneTap(plannedSubdomain)
                                 },
+                                plannedLink = com.kreativekoala.vibecoder.ui.publish.PublishLink.forSubdomain(plannedSubdomain),
+                                securityProjectId = project.id,
+                                securityRevision = project.tweakCount,
                                 onIdea = { slot, text ->
                                     com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents.tweakTapped(category, slot)
                                     viewModel.openPreviewWithTweak(text)
@@ -529,6 +538,19 @@ fun ProjectDetailScreen(
                     Spacer(modifier = Modifier.height(12.dp))
                     com.kreativekoala.vibecoder.ui.suggestions.SuggestionProjectSwitch(projectId = project.id)
 
+                    // Visitor numbers of the published app (creator only); hides itself when the project is not this creator's
+                    if (!project.publishedUrl.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        VisitorsSection(projectId = project.id)
+                    }
+
+                    // Autopilot: one proposed change a week toward one goal (creator only); hides itself while the server keeps it off
+                    Spacer(modifier = Modifier.height(12.dp))
+                    com.kreativekoala.vibecoder.ui.apps.autopilot.AutopilotSection(
+                        projectId = project.id,
+                        onAppChanged = { viewModel.reloadAfterOutsideChange(project.id) }
+                    )
+
                     // What people sent to the published app (creator only); hides itself while the server's data view is off
                     Spacer(modifier = Modifier.height(12.dp))
                     DataSection(projectId = project.id)
@@ -536,32 +558,6 @@ fun ProjectDetailScreen(
                     // Off by default: a new build stays unlisted on Explore until the creator turns this on
                     Spacer(modifier = Modifier.height(12.dp))
                     ExploreListingSection(projectId = project.id, knownListed = project.isPublic)
-
-                    // Preview on iPhone (via Expo Go) — only for deployed apps
-                    if (liveUrl != null) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        OutlinedButton(
-                            onClick = {
-                                val appTitle = project.title
-                                    .replace(Regex("[^a-zA-Z0-9 ]"), "")
-                                    .trim().take(30)
-                                    .ifBlank { "My App" }
-                                val code = "import React from 'react';import {WebView} from 'react-native-webview';export default ()=> <WebView source={{uri:'${liveUrl}'}} style={{flex:1}}/>;"
-                                val encodedCode = java.net.URLEncoder.encode(code, "UTF-8")
-                                val encodedName = java.net.URLEncoder.encode(appTitle, "UTF-8")
-                                val snackUrl = "https://snack.expo.dev?platform=mydevice&name=$encodedName&dependencies=react-native-webview&code=$encodedCode&hideQueryParams=true"
-                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(snackUrl)))
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, VibePurple),
-                            contentPadding = PaddingValues(vertical = 16.dp)
-                        ) {
-                            Text("\uD83C\uDF4E", style = MaterialTheme.typography.titleMedium) // i18n-ok: emoji
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.project_detail_preview_iphone), color = VibePurple, fontWeight = FontWeight.SemiBold)
-                        }
-                    }
 
                     // Stats
                     Spacer(modifier = Modifier.height(24.dp))
@@ -573,58 +569,6 @@ fun ProjectDetailScreen(
                         StatItem(stringResource(R.string.project_detail_stat_views), project.viewCount.toString())
                         StatItem(stringResource(R.string.project_detail_stat_forks), project.forkCount.toString())
                         StatItem(stringResource(R.string.project_detail_stat_tweaks), project.tweakCount.toString())
-                    }
-
-                    // Monetization card (only for deployed apps)
-                    if (liveUrl != null) {
-                        Spacer(modifier = Modifier.height(24.dp))
-                        Card(
-                            shape = RoundedCornerShape(12.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder),
-                            colors = CardDefaults.cardColors(containerColor = DarkSurfaceVariant)
-                        ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(
-                                            Icons.Default.TrendingUp,
-                                            contentDescription = null,
-                                            tint = TextTertiary,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            stringResource(R.string.monetize_section_title),
-                                            style = MaterialTheme.typography.titleSmall,
-                                            color = TextPrimary,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                    }
-                                    Surface(
-                                        color = VibePurple.copy(alpha = 0.15f),
-                                        shape = RoundedCornerShape(8.dp)
-                                    ) {
-                                        Text(
-                                            stringResource(R.string.project_detail_coming_soon),
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = VibePurple,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                    }
-                                }
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = stringResource(R.string.project_detail_ads_review),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = TextTertiary
-                                )
-                            }
-                        }
                     }
 
                     // Prompt

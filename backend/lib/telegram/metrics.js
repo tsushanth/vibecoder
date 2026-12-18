@@ -6,7 +6,7 @@
 import { createHmac } from 'node:crypto';
 import { promptLengthBucket } from '../appEvents.js';
 
-export const CHANNELS = Object.freeze(['telegram', 'sms', 'whatsapp']);
+export const CHANNELS = Object.freeze(['telegram', 'sms', 'whatsapp', 'slack', 'gchat']);
 export const CHANNEL_EVENTS = Object.freeze([
     'update_received', 'start', 'build_queued', 'build_finished', 'build_failed', 'build_stopped', 'link_started', 'link_done', 'link_failed',
     'language_changed', 'idea_picked', 'apps_listed', 'rate_limited', 'help', 'unsupported_message',
@@ -15,13 +15,15 @@ export const CHANNEL_EVENTS = Object.freeze([
     'bot_blocked', 'bot_unblocked', 'bot_error',
     // "Ask, then build": a build came back as a question; the person answered it (props.command: callback = tapped, text = typed).
     'question_shown', 'question_answered', 'answer_shown',
+    // Slack and Google Chat (lib/chatapps): a change asked for in an app's thread, and a copy made with the Remix button.
+    'tweak_queued', 'tweak_finished', 'tweak_failed', 'remix_done', 'remix_failed',
 ]);
 const EVENT_SET = new Set(CHANNEL_EVENTS);
 
 export const START_PAYLOADS = Object.freeze(['app', 'app_card', 'app_build', 'app_settings', 'web', 'web_home', 'web_connect', 'link', 'none', 'other']);
 export const COMMANDS = Object.freeze(['start', 'apps', 'language', 'link', 'stop', 'help', 'text', 'callback', 'unknown']);
-export const CAPS = Object.freeze(['chat_flood', 'anon_daily', 'anon_global_daily', 'hourly_chat', 'active_build', 'global_active', 'server_429']);
-export const ERROR_CODES = Object.freeze(['DISPATCH', 'REJECTED', 'BUSY', 'LIMIT', 'WORKER', 'TIMEOUT', 'HANDLER', 'UNKNOWN']);
+export const CAPS = Object.freeze(['chat_flood', 'anon_daily', 'anon_global_daily', 'hourly_chat', 'hourly_tweak', 'active_build', 'global_active', 'server_429']);
+export const ERROR_CODES = Object.freeze(['DISPATCH', 'REJECTED', 'BUSY', 'LIMIT', 'WORKER', 'TIMEOUT', 'HANDLER', 'NOT_OWNER', 'UNKNOWN']);
 
 const oneOf = (list) => { const s = new Set(list); return (v) => (typeof v === 'string' && s.has(v) ? v : undefined); };
 const PROP_VALIDATORS = Object.freeze({

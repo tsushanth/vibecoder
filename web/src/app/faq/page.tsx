@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { canonicalUrl } from '@/lib/seo';
 import Link from 'next/link';
 import { MarketingHeader, MarketingFooter } from '@/components/landing/MarketingChrome';
 import { ALL_FREE } from '@/lib/pricing';
@@ -6,12 +7,13 @@ import { ALL_FREE } from '@/lib/pricing';
 export const metadata: Metadata = {
   title: 'FAQ - VibeBuild | Frequently Asked Questions',
   description: 'Frequently asked questions about VibeBuild, the AI-powered app builder. Learn about features, deployment, and more. VibeBuild is free for now.',
+  alternates: { canonical: canonicalUrl('/faq') },
 };
 
 const faqs = [
   {
     q: 'What is VibeBuild?',
-    a: 'VibeBuild is an AI-powered platform that lets you create fully functional web apps by describing what you want in plain English. Our multi-phase AI pipeline generates, validates, and deploys your app automatically.',
+    a: 'VibeBuild is an AI-powered platform that lets you create fully functional web apps by describing what you want in plain English. The AI builds your app, runs automated checks on it, and lets you publish it with one click.',
   },
   {
     q: 'Do I need to know how to code?',
@@ -29,7 +31,7 @@ const faqs = [
   },
   {
     q: 'How does the AI pipeline work?',
-    a: 'VibeBuild uses a 5-phase pipeline: (1) Generation — creates the app from your description, (2) Validation — checks code quality, (3) Fixing — automatically repairs any issues, (4) Polishing — refines the UI/UX, and (5) Verification — final quality check. This multi-pass approach produces higher quality apps than single-pass generators.',
+    a: 'The AI writes your app from your description. VibeBuild then runs automated checks on it, including opening it in a browser, and when a check fails it asks the AI to fix the problem before showing you the result. It does not catch everything, so try your app in the preview and describe any change you want in the chat.',
   },
   {
     q: 'Can I edit the generated code?',
@@ -49,7 +51,7 @@ const faqs = [
   },
   {
     q: 'Is VibeBuild available on mobile?',
-    a: 'Yes! VibeBuild has native apps for both iOS and Android, so you can build and manage apps from anywhere. Your projects sync across all devices.',
+    a: 'Yes, on Android. VibeBuild has an Android app on Google Play, and your projects sync between it and the web. You can also export an app you built as an Android APK. There is no iPhone app.',
   },
   {
     q: ALL_FREE ? 'Is there a limit on how much I can build?' : 'What happens if my free generations run out?',

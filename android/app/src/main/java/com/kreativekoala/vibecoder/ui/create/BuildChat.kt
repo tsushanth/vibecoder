@@ -36,18 +36,22 @@ import com.kreativekoala.vibecoder.ui.nextstep.NextStepCard
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepChips
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepChipsSpec
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepSubdomain
+import com.kreativekoala.vibecoder.ui.publish.PublishInfo
+import com.kreativekoala.vibecoder.ui.publish.PublishLink
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.kreativekoala.vibecoder.util.BuildStages
 import kotlinx.coroutines.delay
 
 private val Green = Color(0xFF34D399)
 private val Red = Color(0xFFF87171)
-// Matched against the English phase names the server sends; the labels shown to the person are the resources below.
-private val BuildPhases = listOf("Generate", "Validate", "Fix", "Polish", "Verify")
-private val BuildPhaseLabels = listOf(R.string.build_phase_generate, R.string.build_phase_validate, R.string.build_phase_fix, R.string.build_phase_polish, R.string.build_phase_verify)
-
-private fun currentPhaseIndex(phase: String, percent: Double): Int {
-    val p = phase.lowercase()
-    val idx = BuildPhases.indexOfFirst { p.contains(it.lowercase().take(5)) }
-    return if (idx >= 0) idx else (percent / 100.0 * BuildPhases.size).toInt().coerceIn(0, BuildPhases.size - 1)
+// The label of each real build step (util/BuildStages.kt).
+private fun stepLabel(step: BuildStages.Step): Int = when (step) {
+    BuildStages.Step.Queued -> R.string.build_stage_queued
+    BuildStages.Step.Generating -> R.string.build_phase_generate
+    BuildStages.Step.Checking -> R.string.build_phase_validate
+    BuildStages.Step.Repairing -> R.string.build_phase_fix
+    BuildStages.Step.Done -> R.string.build_stage_done
 }
 
 /** Replit-Agent-style chat thread: prompt bubble, plan, streaming build progress, preview card, tweak composer. */
@@ -65,8 +69,8 @@ fun BuildChatThread(
     onTweak: (String, String?) -> Unit,
     /** The person emptied the box that held a change which did not go through. */
     onDraftDropped: () -> Unit = {},
-    /** Publish with a name chosen for the person (one tap). */
-    onPublishOneTap: () -> Unit,
+    /** Publish with a name chosen for the person (one tap): the subdomain shown on the card, so the link matches what was shown. */
+    onPublishOneTap: (String) -> Unit,
     onUpgrade: () -> Unit,
     modifier: Modifier = Modifier,
     /** Shown under the progress card while a build runs (the "notify me" prompt). */
@@ -97,6 +101,12 @@ fun BuildChatThread(
     var nudge by remember(state.buildProjectId) { mutableStateOf(false) }
     var leaveAsked by remember(state.buildProjectId) { mutableStateOf(false) }
     var showLeave by remember { mutableStateOf(false) }
+    // The name one-tap publish will use, chosen once per build so the link shown on the card and the "publish before you go?"
+    // question is the one the app gets (unless it is taken, then the server's answer shows the new one).
+    val plannedSubdomain = rememberSaveable(state.buildProjectId ?: state.savedProjectId) {
+        NextStepSubdomain.candidate(state.chatPrompt.ifBlank { state.prompt })
+    }
+    val plannedLink = PublishLink.forSubdomain(plannedSubdomain)
     // A change that did not go through: its words come back to the box.
     LaunchedEffect(state.tweakDraft) {
         if (state.tweakDraft != null && tweakText.isBlank()) tweakText = state.tweakDraft
@@ -111,12 +121,18 @@ fun BuildChatThread(
         AlertDialog(
             onDismissRequest = { showLeave = false },
             title = { Text(stringResource(R.string.next_step_leave_title), color = TextPrimary) },
-            text = { Text(stringResource(R.string.next_step_leave_body), color = TextSecondary) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.next_step_leave_body), color = TextSecondary)
+                    Spacer(Modifier.height(10.dp))
+                    PublishInfo(link = plannedLink, projectId = chipsProject.ifEmpty { null }, revision = state.tweakTurns.size)
+                }
+            },
             confirmButton = {
                 TextButton(onClick = {
                     showLeave = false
                     NextStepEvents.publishTapped(classifyText(state.chatPrompt), via = NextStep.VIA_NEXT_STEP)
-                    onPublishOneTap()
+                    onPublishOneTap(plannedSubdomain)
                 }) { Text(stringResource(R.string.next_step_publish_button), color = VibePurple) }
             },
             dismissButton = {
@@ -264,7 +280,10 @@ fun BuildChatThread(
                     publishedUrl = state.deployedUrl,
                     isPublishing = state.isDeploying,
                     nudge = nudge,
-                    onPublish = { NextStepEvents.publishTapped(category); onPublishOneTap() },
+                    onPublish = { NextStepEvents.publishTapped(category); onPublishOneTap(plannedSubdomain) },
+                    plannedLink = plannedLink,
+                    securityProjectId = chipsProject.ifEmpty { null },
+                    securityRevision = state.tweakTurns.size,
                     chips = if (state.buildNextSteps.isEmpty()) null else {
                         val key = "$chipsProject:build"
                         NextStepChipsSpec(
@@ -487,7 +506,9 @@ private fun ProgressCard(state: CreateUiState) {
     LaunchedEffect(building) { while (building) { now = System.currentTimeMillis(); delay(1000) } }
     val end = state.buildFinishedAtMs ?: now
     val elapsedLabel = BuildTimer.label(state.buildStartedAtMs, end)
-    val idx = currentPhaseIndex(state.buildPhase, state.progressPercent)
+    val outcome = when (stage) { ChatStage.Ready -> BuildStages.Outcome.Ready; ChatStage.Failed -> BuildStages.Outcome.Failed; else -> BuildStages.Outcome.Building }
+    // Only steps the server reported; with no reported stage there are none, and the card only says it is working.
+    val steps = BuildStages.steps(state.buildStage, state.buildRepaired, outcome)
 
     AssistantCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -498,16 +519,17 @@ private fun ProgressCard(state: CreateUiState) {
             if (elapsedLabel != null) Text(elapsedLabel, color = TextTertiary, fontSize = 12.sp)
         }
         Spacer(Modifier.height(10.dp))
-        BuildPhaseLabels.forEachIndexed { i, labelRes ->
-            val done = stage == ChatStage.Ready || i < idx
-            val active = building && i == idx
+        steps.forEach { (step, stepState) ->
+            val done = stepState == BuildStages.State.Done
+            val active = stepState == BuildStages.State.Active
+            val stopped = stepState == BuildStages.State.Stopped
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 3.dp)) {
                 Icon(
                     if (done) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked, null,
-                    tint = if (done) Green else if (active) VibePurple else TextTertiary, modifier = Modifier.size(18.dp)
+                    tint = if (done) Green else if (stopped) Red else if (active) VibePurple else TextTertiary, modifier = Modifier.size(18.dp)
                 )
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(labelRes), color = if (done || active) TextPrimary else TextTertiary, fontSize = 13.sp,
+                Text(stringResource(stepLabel(step)), color = if (done || active || stopped) TextPrimary else TextTertiary, fontSize = 13.sp,
                     fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal)
             }
         }
@@ -519,11 +541,6 @@ private fun ProgressCard(state: CreateUiState) {
         if (building) {
             Spacer(Modifier.height(10.dp))
             WorkingLine(state.buildDetail.ifBlank { stringResource(R.string.build_chat_working) })
-            Spacer(Modifier.height(8.dp))
-            LinearProgressIndicator(
-                progress = { (state.progressPercent / 100.0).toFloat().coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth(), color = VibePurple, trackColor = DarkSurfaceElevated
-            )
         }
     }
 }

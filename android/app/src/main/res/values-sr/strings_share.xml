@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-visitor kit on a published app (ProjectDetailScreen, publish sheet). -->
+<resources>
+    <string name="share_kit_title">Добијте прве посетиоце</string>
+    <string name="share_kit_hint">Пошаљите линк пријатељима или нека људи скенирају код да отворе апликацију на телефону.</string>
+    <string name="share_kit_qr_desc">QR код за %s</string>
+    <string name="share_kit_qr_hint">Скенирајте камером телефона да отворите апликацију.</string>
+    <string name="share_kit_message">Погледај моју апликацију</string>
+    <string name="share_kit_no_visits">Још нема посета. Поделите линк да добијете прву.</string>
+</resources>

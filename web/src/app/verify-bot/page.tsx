@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { canonicalUrl } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { MarketingHeader, MarketingFooter } from '@/components/landing/MarketingChrome';
 
@@ -10,6 +11,7 @@ export function generateMetadata(): Metadata {
     ? {
         title: 'VibeBuildVerify crawler - VibeBuild',
         description: 'What the VibeBuildVerify crawler is, what it reads, how it behaves and how to ask us to stop.',
+        alternates: { canonical: canonicalUrl('/verify-bot') },
       }
     : {};
 }

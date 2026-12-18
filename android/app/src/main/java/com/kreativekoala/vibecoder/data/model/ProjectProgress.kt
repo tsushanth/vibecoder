@@ -18,6 +18,10 @@ data class ProgressEvent(
 data class ProjectProgress(
     val success: Boolean = true,
     val status: String = "building",
+    /** The real stage (queued, generating, checking, repairing, working, done, failed; [com.kreativekoala.vibecoder.util.BuildStages]). Absent from older servers. */
+    val stage: String? = null,
+    /** A repair has happened in this build. */
+    val repaired: Boolean = false,
     val phase: String = "",
     val detail: String = "",
     val percent: Double = 0.0,

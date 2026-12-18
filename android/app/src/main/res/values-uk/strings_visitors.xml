@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Відвідувачі</string>
+    <string name="app_visitors_hint">Лише числа, без особистих даних.</string>
+    <string name="app_visitors_range">%1$d дн.</string>
+    <string name="app_visitors_visitors">Відвідувачі</string>
+    <string name="app_visitors_pageviews">Перегляди сторінок</string>
+    <string name="app_visitors_returning">Повернулися</string>
+    <string name="app_visitors_signups">Реєстрації</string>
+    <string name="app_visitors_events">Головні події</string>
+    <string name="app_visitors_empty">Відвідувань поки немає. Поділіться посиланням на застосунок.</string>
+    <string name="app_visitors_error">Не вдалося завантажити кількість відвідувачів.</string>
+    <string name="app_visitors_apk_title">Застосунок Android (APK)</string>
+    <string name="app_visitors_apk_installs">Встановлення</string>
+    <string name="app_visitors_apk_active">Активні встановлення</string>
+    <string name="app_visitors_apk_opens">Відкриття</string>
+    <string name="app_visitors_apk_downloads">Завантаження</string>
+    <string name="app_visitors_apk_hint">З експортів Android від 17 груд 2026. Анонімні цифри.</string>
+</resources>

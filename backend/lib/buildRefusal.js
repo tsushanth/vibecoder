@@ -36,6 +36,7 @@ export function reportRefusal(kind, reason, { status, code, report = reportFailu
 export function watchBuild(kind, { emit = appEvents.emit, report = reportFailure } = {}) {
     return (req, res, next) => {
         res.locals.failureReported = true; // reported here with its cause; the generic 5xx catch-all stays quiet
+        res.locals.refusalReported = true; // and told per person from the build_refused event (lib/personalFailures.js)
         res.on('finish', () => {
             try {
                 if (res.statusCode < 400) return;

@@ -1,0 +1,302 @@
+[
+  {
+    "en": "Portfolio Site",
+    "src": "2e263e5519b3543d",
+    "label": "Sitio de portafolio",
+    "prompt": "Crea un sitio web de portafolio personal con tema oscuro, sección principal animada, galería de proyectos con efectos al pasar el cursor, sección de habilidades y un formulario de contacto funcional"
+  },
+  {
+    "en": "Task Manager",
+    "src": "f8c4e3d8bec9a3df",
+    "label": "Gestor de tareas",
+    "prompt": "Crea un gestor de tareas estilo Kanban con columnas de arrastrar y soltar (Por hacer, En curso, Hecho), opción de agregar/editar/eliminar tareas, etiquetas de prioridad y persistencia en almacenamiento local"
+  },
+  {
+    "en": "E-Commerce Store",
+    "src": "150a722d884c01db",
+    "label": "Tienda en línea",
+    "prompt": "Crea una página de producto moderna para e-commerce con galería de imágenes, selector de talla, botón para agregar al carrito, sección de reseñas de clientes y un diseño adaptable para móviles"
+  },
+  {
+    "en": "Analytics Dashboard",
+    "src": "23bcc1dad93a6812",
+    "label": "Panel de analíticas",
+    "prompt": "Crea un panel de analíticas con navegación lateral, tarjetas de gráficos con métricas de ingresos/usuarios/pedidos, una tabla de datos con ordenamiento y un tema oscuro profesional"
+  },
+  {
+    "en": "Restaurant Menu",
+    "src": "072b402da1d563c5",
+    "label": "Menú de restaurante",
+    "prompt": "Crea un sitio web de restaurante con imagen principal, menú interactivo con categorías y filtros, formulario de reservas, galería de fotos y un espacio reservado para insertar Google Maps"
+  },
+  {
+    "en": "Quiz Game",
+    "src": "f9c1a69d374c389a",
+    "label": "Juego de trivia",
+    "prompt": "Crea un juego de trivia interactivo con preguntas de opción múltiple, registro de puntuación, temporizador, barra de progreso, pantalla de resultados con botón para compartir y animaciones coloridas"
+  },
+  {
+    "en": "Recipe Finder",
+    "src": "06ce23414f45c27d",
+    "label": "Buscador de recetas",
+    "prompt": "Crea una app de búsqueda de recetas con filtros por ingredientes, instrucciones de cocina paso a paso, opción de guardar favoritas y un diseño cálido con temática de cocina"
+  },
+  {
+    "en": "Weather Dashboard",
+    "src": "c4b52aa791c6e4b9",
+    "label": "Panel del clima",
+    "prompt": "Crea una app del clima que muestre las condiciones actuales y el pronóstico de 5 días usando geolocalización, con temperatura, humedad, velocidad del viento, íconos del clima y un diseño limpio de tarjetas"
+  },
+  {
+    "en": "Habit Tracker",
+    "src": "321862943db7e012",
+    "label": "Seguimiento de hábitos",
+    "prompt": "Crea una app de seguimiento de hábitos en la que cada hábito hace crecer una planta virtual según la constancia, con contadores de rachas, gráficos de progreso semanal y una estética de jardín"
+  },
+  {
+    "en": "Mood Journal",
+    "src": "1ca9e27ac6acec0d",
+    "label": "Diario de ánimo",
+    "prompt": "Crea un diario de estado de ánimo donde los usuarios registren sus emociones diarias con entradas codificadas por colores, escriban reflexiones, vean la evolución de su ánimo con el tiempo y exporten su historial"
+  },
+  {
+    "en": "Pomodoro Timer",
+    "src": "678f882834981c01",
+    "label": "Temporizador Pomodoro",
+    "prompt": "Crea un temporizador de productividad Pomodoro con intervalos de trabajo/descanso personalizables, contador de sesiones, integración con lista de tareas, sonidos ambientales y un diseño minimalista y enfocado"
+  },
+  {
+    "en": "Budget Planner",
+    "src": "94a05d30b83d72a0",
+    "label": "Presupuesto personal",
+    "prompt": "Crea un planificador de presupuesto personal con registro de ingresos y gastos, desglose por categorías con gráficos circulares, resúmenes mensuales, metas de ahorro y una interfaz limpia y moderna"
+  },
+  {
+    "en": "Flashcard App",
+    "src": "69eaac4cdd8742a2",
+    "label": "App de tarjetas",
+    "prompt": "Crea una app de tarjetas de estudio con repetición espaciada, creación de mazos, animaciones de giro, calificación de dificultad, seguimiento del progreso y contador de racha de estudio"
+  },
+  {
+    "en": "Music Player",
+    "src": "c61d6dc106a0a12f",
+    "label": "Reproductor de música",
+    "prompt": "Crea la interfaz de un reproductor de música con carátula del álbum, controles de reproducción, gestión de listas de reproducción, visualización de ecualizador y un elegante tema oscuro con degradado"
+  },
+  {
+    "en": "Travel Planner",
+    "src": "47fbd6d7985d9f18",
+    "label": "Planificador de viajes",
+    "prompt": "Crea una app de planificación de viajes con búsqueda de destinos, creador de itinerarios con días de arrastrar y soltar, lista de equipaje, control de presupuesto y un diseño con temática de mapas"
+  },
+  {
+    "en": "Fitness Logger",
+    "src": "f78a0145e13b1a71",
+    "label": "Registro de ejercicio",
+    "prompt": "Crea un registro de entrenamientos con biblioteca de ejercicios, registro de series/repeticiones, gráficos de progreso, récords personales, temporizador de descanso y un diseño deportivo lleno de energía"
+  },
+  {
+    "en": "Landing Page",
+    "src": "9ecac21f8da32c1b",
+    "label": "Landing page",
+    "prompt": "Crea una landing page de SaaS con sección principal animada, tarjetas de funciones, tabla de precios, carrusel de testimonios, preguntas frecuentes en acordeón y una llamada a la acción con registro por correo electrónico"
+  },
+  {
+    "en": "Chat Interface",
+    "src": "72f9699fc2744788",
+    "label": "Interfaz de chat",
+    "prompt": "Crea una interfaz de chat en tiempo real con burbujas de mensajes, indicadores de escritura, selector de emojis, vista previa de archivos adjuntos y un diseño limpio inspirado en WhatsApp"
+  },
+  {
+    "en": "Notes App",
+    "src": "9a631b5d046dadbe",
+    "label": "App de notas",
+    "prompt": "Crea una app de notas en markdown con navegación lateral, edición de texto enriquecido, organización por etiquetas, función de búsqueda y un diseño minimalista inspirado en Notion"
+  },
+  {
+    "en": "Photo Gallery",
+    "src": "35ecf3a9cc53b369",
+    "label": "Galería de fotos",
+    "prompt": "Crea una galería de fotos con cuadrícula tipo mosaico, visor a pantalla completa, organización por álbumes, carga con arrastrar y soltar y animaciones de transición fluidas"
+  },
+  {
+    "en": "Booking System",
+    "src": "64d2f3131361884f",
+    "label": "Sistema de reservas",
+    "prompt": "Crea una app de reserva de servicios con selector de fecha en calendario, selección de horario, menú de servicios, confirmación de la reserva y un diseño limpio y profesional"
+  },
+  {
+    "en": "Social Feed",
+    "src": "0df681629aa7ab95",
+    "label": "Feed social",
+    "prompt": "Crea un feed de red social con tarjetas de publicaciones, interacciones de me gusta/comentarios, avatares de usuarios, desplazamiento infinito, barra de historias en la parte superior y un diseño moderno inspirado en Instagram"
+  },
+  {
+    "en": "Code Playground",
+    "src": "2d5fd52684dc5bf3",
+    "label": "Editor de código",
+    "prompt": "Crea un editor de código en vivo con pestañas de HTML/CSS/JS, panel de vista previa en tiempo real, resaltado de sintaxis, opción para compartir código y un tema oscuro inspirado en VS Code"
+  },
+  {
+    "en": "Movie Browser",
+    "src": "f302b23dcfd3448a",
+    "label": "Catálogo de películas",
+    "prompt": "Crea una app para descubrir películas con carrusel de tendencias, filtro por género, tarjetas de detalle con calificaciones, lista de pendientes por ver y un tema oscuro inspirado en Netflix"
+  },
+  {
+    "en": "Resume Builder",
+    "src": "8c2bdcf229022dda",
+    "label": "Creador de CV",
+    "prompt": "Crea un generador de currículums con secciones de formulario para experiencia, educación y habilidades, vista previa en vivo, varias plantillas a elegir y una vista de exportación estilo PDF"
+  },
+  {
+    "en": "Countdown Timer",
+    "src": "371e3012669aaa4c",
+    "label": "Cuenta regresiva",
+    "prompt": "Crea una app de cuenta regresiva para eventos con varias cuentas regresivas, imágenes de fondo personalizadas para cada evento, opción para compartir y números animados estilo reloj de paletas"
+  },
+  {
+    "en": "Drawing Canvas",
+    "src": "50ebfe58215a68e5",
+    "label": "Lienzo de dibujo",
+    "prompt": "Crea una app de dibujo con pinceles, selector de color, deshacer/rehacer, soporte de capas, cambio de tamaño del lienzo y la opción de guardar la obra en PNG"
+  },
+  {
+    "en": "Crypto Tracker",
+    "src": "c9ac4f983ca6d3e0",
+    "label": "Monitor de cripto",
+    "prompt": "Crea un panel de criptomonedas con tarjetas de precios en vivo, minigráficos sparkline, seguimiento de cartera, lista de seguimiento, configuración de alertas de precio y un tema oscuro futurista"
+  },
+  {
+    "en": "Survey Builder",
+    "src": "4aa02084f5835e1f",
+    "label": "Creador de encuestas",
+    "prompt": "Crea un creador de formularios/encuestas con tipos de preguntas de arrastrar y soltar, modo de vista previa, resumen de respuestas y un diseño limpio inspirado en Typeform"
+  },
+  {
+    "en": "Podcast Player",
+    "src": "60e3c72c37d1cdb8",
+    "label": "Reproductor de podcast",
+    "prompt": "Crea un reproductor de podcast con lista de episodios, control de velocidad de reproducción, marcadores de capítulos, gestión de la cola y un diseño minimalista centrado en el audio"
+  },
+  {
+    "en": "Grocery List",
+    "src": "89cff335db6b397c",
+    "label": "Lista de compras",
+    "prompt": "Crea una app inteligente de lista de compras con agrupación por categorías, ajuste de cantidades, artículos para marcar, sugerencias de compras frecuentes y un diseño fresco con temática de frutas y verduras"
+  },
+  {
+    "en": "Color Palette",
+    "src": "75b851640887eaf2",
+    "label": "Paleta de colores",
+    "prompt": "Crea un generador de paletas de colores con creación de paletas aleatorias, reglas de armonía de color, copia de códigos hex, opción de guardar paletas y vistas previas con degradados suaves"
+  },
+  {
+    "en": "Blog Platform",
+    "src": "0b31b043cfbe8714",
+    "label": "Plataforma de blog",
+    "prompt": "Crea un blog con lista de artículos, tiempo estimado de lectura, filtro por etiquetas, cambio entre modo oscuro y claro y un diseño limpio centrado en la tipografía, inspirado en Medium"
+  },
+  {
+    "en": "Meditation App",
+    "src": "79b0f20cee5217e5",
+    "label": "App de meditación",
+    "prompt": "Crea un temporizador de meditación con animación de respiración guiada, sonidos ambientales de la naturaleza, historial de sesiones, seguimiento de rachas y un diseño relajante de inspiración zen"
+  },
+  {
+    "en": "Typing Speed",
+    "src": "5a42222f07efa8ee",
+    "label": "Velocidad de escritura",
+    "prompt": "Crea una prueba de velocidad de escritura con fragmentos de texto aleatorios, contador de WPM en vivo, medición de precisión, tabla de récords y un diseño retro estilo terminal"
+  },
+  {
+    "en": "Event Board",
+    "src": "9fc6ac4a45eff69d",
+    "label": "Tablón de eventos",
+    "prompt": "Crea un tablón de eventos comunitarios con tarjetas de eventos, filtro por fecha, etiquetas de categoría, botones de confirmación de asistencia, vista previa de la ubicación en el mapa y un diseño vibrante estilo póster"
+  },
+  {
+    "en": "Invoice Maker",
+    "src": "848b4386d21f407a",
+    "label": "Generador de facturas",
+    "prompt": "Crea un generador de facturas con formulario de datos del cliente, tabla de conceptos, cálculo de impuestos, vista previa en PDF y un diseño profesional con temática empresarial"
+  },
+  {
+    "en": "Reading List",
+    "src": "777f3a3785311f76",
+    "label": "Lista de lectura",
+    "prompt": "Crea una app de seguimiento de libros con estado de lectura, calificación con estrellas, notas por libro, estadísticas de lectura y un diseño cálido con temática de biblioteca"
+  },
+  {
+    "en": "Password Gen",
+    "src": "3559775718afa062",
+    "label": "Generador de contraseñas",
+    "prompt": "Crea un generador de contraseñas con control deslizante de longitud, opciones de tipos de caracteres, medidor de seguridad, botón para copiar, historial de contraseñas y un diseño oscuro con temática de seguridad"
+  },
+  {
+    "en": "Pet Dashboard",
+    "src": "ce3d3564a1847e13",
+    "label": "Panel de mascotas",
+    "prompt": "Crea una app de cuidado de mascotas con horarios de alimentación, calendario de citas con el veterinario, recordatorios de medicamentos, galería de fotos por mascota y un diseño divertido con temática de huellitas"
+  },
+  {
+    "en": "Kanban Board",
+    "src": "5cfe206e8cf5db89",
+    "label": "Tablero Kanban",
+    "prompt": "Crea un tablero de gestión de proyectos con columnas personalizables, tarjetas de tareas con etiquetas y fechas de vencimiento, arrastrar y soltar, avatares de los miembros y un diseño inspirado en Trello"
+  },
+  {
+    "en": "Language Cards",
+    "src": "95221a29fab84abf",
+    "label": "Tarjetas de idiomas",
+    "prompt": "Crea una app de tarjetas para aprender idiomas con mazos de vocabulario, guía de pronunciación, repetición espaciada, metas diarias y un diseño educativo y colorido"
+  },
+  {
+    "en": "Meal Planner",
+    "src": "ffb68b8342075fa3",
+    "label": "Planificador de comidas",
+    "prompt": "Crea una app de planificación semanal de comidas con espacios para recetas de arrastrar y soltar, listas de compras generadas automáticamente, resúmenes nutricionales y un diseño fresco inspirado en la fotografía gastronómica"
+  },
+  {
+    "en": "Pixel Art Editor",
+    "src": "e400f99ba6660a20",
+    "label": "Editor de pixel art",
+    "prompt": "Crea un editor de pixel art con lienzo en cuadrícula, paleta de colores, herramientas de pincel y relleno, fotogramas de animación, exportación como sprite sheet y una interfaz retro con temática de 8 bits"
+  },
+  {
+    "en": "Expense Splitter",
+    "src": "38ae736eb7ef853b",
+    "label": "Divisor de gastos",
+    "prompt": "Crea una app para dividir cuentas en grupo con gastos detallados por concepto, división equitativa o personalizada, saldos actualizados, seguimiento de liquidaciones y un diseño social y amigable"
+  },
+  {
+    "en": "Mood Playlist",
+    "src": "a262d4f3a4181c81",
+    "label": "Playlist según el ánimo",
+    "prompt": "Crea un creador de playlists según el estado de ánimo donde los usuarios eligen emociones en una rueda, reciben sugerencias de canciones con carátulas de álbumes, crean playlists para compartir y una interfaz oscura inspirada en Spotify"
+  },
+  {
+    "en": "Daily Standup",
+    "src": "8049cfdee8b5df06",
+    "label": "Daily standup",
+    "prompt": "Crea un registro de daily standup donde los miembros del equipo anotan lo que hicieron ayer, lo que harán hoy y sus bloqueos, con vista del historial, resumen del equipo y un diseño limpio inspirado en Slack"
+  },
+  {
+    "en": "Emoji Kitchen",
+    "src": "8643d7ec35e1b1d7",
+    "label": "Emoji Kitchen",
+    "prompt": "Crea una divertida app para mezclar emojis donde los usuarios combinan dos emojis para crear diseños fusionados, exploran combinaciones, comparten resultados y una interfaz divertida y colorida"
+  },
+  {
+    "en": "Plant Identifier",
+    "src": "953a5932b100ed87",
+    "label": "Identificador de plantas",
+    "prompt": "Crea una app de cuidado de plantas con biblioteca de plantas, recordatorios de riego, diario fotográfico del crecimiento, consejos de cuidado y un diseño botánico con temática verde exuberante"
+  },
+  {
+    "en": "Debate Timer",
+    "src": "6768ce2f1312bca9",
+    "label": "Temporizador de debate",
+    "prompt": "Crea un temporizador de debates/discursos con rondas configurables, seguimiento de oradores, sonidos de campana, tarjetas de puntuación y un diseño oscuro profesional con temática de podio"
+  }
+]

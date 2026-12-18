@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Autopilot card on a project (docs/AUTOPILOT.md): one proposed change a week toward one goal; nothing changes until the creator approves. -->
+<resources>
+    <string name="autopilot_title">Autopilot</string>
+    <string name="autopilot_hint">Аптасына бір рет қолданбаңыздың мақсатына жетуіне көмектесетін бір шағын өзгеріс. Сіз мақұлдамайынша ештеңе өзгермейді.</string>
+    <string name="autopilot_goal_label">Мақсат</string>
+    <string name="autopilot_goal_visitors">Көбірек келуші</string>
+    <string name="autopilot_goal_signups">Көбірек тіркелу</string>
+    <string name="autopilot_goal_returning">Көбірек қайта келуші</string>
+    <string name="autopilot_metric_visitors">келуші</string>
+    <string name="autopilot_metric_signups">тіркелу</string>
+    <string name="autopilot_metric_returning">қайта келуші</string>
+    <string name="autopilot_now">Соңғы 7 күн: %1$d %2$s</string>
+    <string name="autopilot_turn_on">Autopilot-ты қосу</string>
+    <string name="autopilot_turn_off">Өшіру</string>
+    <string name="autopilot_waiting">Келесі идея бір апта ішінде келеді. Әлі келушісі жоқ қолданбаға идея берілмейді: алдымен сілтемеңізбен бөлісіңіз.</string>
+    <string name="autopilot_proposal_title">Осы аптаның идеясы</string>
+    <string name="autopilot_why">Себебі: %1$s</string>
+    <string name="autopilot_risk_copy">Мәтін</string>
+    <string name="autopilot_risk_layout">Орналасу</string>
+    <string name="autopilot_risk_feature">Жаңа мүмкіндік</string>
+    <string name="autopilot_approve">Мақұлдап, өзгерісті енгізу</string>
+    <string name="autopilot_approve_note">Бұл өзгерістеріңіздің бірі болып саналады және оны бір түртумен қайтара аласыз.</string>
+    <string name="autopilot_skip">Өткізу</string>
+    <string name="autopilot_expires">%1$s дейін ашық.</string>
+    <string name="autopilot_making">Өзгеріс енгізілуде. Бұл шамамен бір минутқа созылады.</string>
+    <string name="autopilot_made">%1$s бастап іске қосулы.</string>
+    <string name="autopilot_undo">Бұл өзгерісті қайтару</string>
+    <string name="autopilot_undo_confirm">Осыдан кейін қолданбаны өзгерттіңіз. Қайтарсаңыз, кейінгі өзгерістер де жойылады. Бәрібір қайтарасыз ба?</string>
+    <string name="autopilot_undo_anyway">Бәрібір қайтару</string>
+    <string name="autopilot_failed">Өзгерісті енгізу мүмкін болмады. Ештеңе жарияланған жоқ.</string>
+    <string name="autopilot_reverted">%1$s қайтарылды</string>
+    <string name="autopilot_result_pending">Нәтижелер %1$s: алдыңғы және кейінгі аптадағы %2$s саны.</string>
+    <string name="autopilot_result_too_few">%1$s: алдыңғы аптада %2$d, кейінгі аптада %3$d. Пайдасы болғанын білу үшін келушілер тым аз.</string>
+    <string name="autopilot_result_early">%1$s: алдыңғы аптада %2$d, кейінгі аптада %3$d (%4$s). Алғашқы белгі: келушілер әлі аз.</string>
+    <string name="autopilot_result_clear">%1$s: алдыңғы аптада %2$d, кейінгі аптада %3$d (%4$s).</string>
+    <string name="autopilot_result_manual">Сол аптада қолданбаны өзіңіз де өзгерттіңіз, сондықтан салыстыру екі өзгерісті араластырады.</string>
+    <string name="autopilot_history_title">Бұрынғы идеялар</string>
+    <string name="autopilot_status_proposed">Сізді күтуде</string>
+    <string name="autopilot_status_making">Енгізілуде</string>
+    <string name="autopilot_status_made">Іске қосулы</string>
+    <string name="autopilot_status_skipped">Өткізілді</string>
+    <string name="autopilot_status_expired">Мерзімі өтті</string>
+    <string name="autopilot_status_failed">Сәтсіз</string>
+    <string name="autopilot_status_reverted">Қайтарылды</string>
+    <string name="autopilot_status_measured">Өлшенді</string>
+    <string name="autopilot_error_not_published">Алдымен қолданбаны жариялаңыз: Autopilot жарияланған қолданбаларда жұмыс істейді.</string>
+    <string name="autopilot_error_no_sign_in">Тіркелулер тек кіру мүмкіндігі бар қолданбалар үшін мақсат бола алады.</string>
+    <string name="autopilot_error_needs_pro">Autopilot Pro құрамына кіреді.</string>
+    <string name="autopilot_error_later_changes">Кейінгі өзгерістер де қайтарылады.</string>
+    <string name="autopilot_error_expired">Бұл идеяның мерзімі өтті.</string>
+    <string name="autopilot_error_not_open">Бұл идея енді ашық емес.</string>
+    <string name="autopilot_error_cannot_undo">Бұл өзгерісті енді мұнда қайтару мүмкін емес. Нұсқалар тізімін пайдаланыңыз.</string>
+    <string name="autopilot_error_revert_failed">Қайтару сәтсіз болды. Қайталап көріңіз немесе нұсқалар тізімін пайдаланыңыз.</string>
+    <string name="autopilot_error_generic">Бірдеңе дұрыс болмады. Қайталап көріңіз.</string>
+</resources>
