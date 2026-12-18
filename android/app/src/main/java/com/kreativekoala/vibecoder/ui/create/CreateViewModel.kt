@@ -1090,7 +1090,7 @@ class CreateViewModel @Inject constructor(
         _uiState.update { it.copy(isAnswering = false, answerError = message) }
     }
 
-    private suspend fun finishReady(projectId: String, inlineBundle: String?, inlinePreview: String?, notes: BuildNotes? = null, nextSteps: List<NextStepItem> = emptyList(), openQuestions: List<OpenQuestion> = emptyList()) {
+    private suspend fun finishReady(projectId: String, inlineBundle: String?, inlinePreview: String?, notes: BuildNotes? = null, nextSteps: List<NextStepItem> = emptyList(), openQuestions: List<OpenQuestion> = emptyList(), selfTest: SelfTestList? = null) {
         if (finishing) return
         finishing = true
         var bundle = inlineBundle?.takeIf { it.isNotBlank() }
