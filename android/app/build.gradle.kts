@@ -77,6 +77,8 @@ android {
     testOptions {
         // android.util.Log etc. return defaults instead of throwing in JVM unit tests.
         unitTests.isReturnDefaultValues = true
+        // Robolectric layout tests of the full-screen preview (src/test/.../ui/PreviewFullScreenLayoutTest.kt) need the merged resources.
+        unitTests.isIncludeAndroidResources = true
     }
 
     // The in-app language picker offers languages other than the device language; ship every language in the base APK so it
@@ -197,6 +199,10 @@ dependencies {
 
     // ---- Tests ----
     testImplementation("junit:junit:4.13.2")
+    // JVM Compose layout tests (no device): the full-screen preview, its insets and the keyboard
+    testImplementation("org.robolectric:robolectric:4.16")
+    testImplementation(composeBom)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation("io.mockk:mockk:1.13.13")
     // Real org.json for plain-JVM unit tests (the Android SDK copy is a "not mocked" stub); the lifecycle payload tests build and parse JSON.
     testImplementation("org.json:json:20231013")

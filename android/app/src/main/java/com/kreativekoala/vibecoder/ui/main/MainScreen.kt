@@ -80,7 +80,7 @@ fun MainScreen(
 
     // The app preview (Create tab) gets the whole screen: no promo banners, no tab bar. It closes with its own X or Back.
     var previewShown by remember { mutableStateOf(false) }
-    val previewFullScreen = previewShown && selectedTabIndex == 1
+    val previewFullScreen = MainChrome.previewFullScreen(previewShown, selectedTabIndex)
     val systemMessage by viewModel.systemMessage.collectAsState()
 
     // Telegram banner: dismissing hides it for TelegramBannerPolicy.RESHOW_AFTER_DAYS days, opening the bot hides it for good
@@ -106,7 +106,7 @@ fun MainScreen(
 
     // The Create tab has its own Telegram card under the prompt box, so the banner stays off there (one promotion per
     // screen; this also keeps it out of the preview, which only opens on the Create tab).
-    val telegramBannerTabOk = selectedTabIndex != 1
+    val telegramBannerTabOk = MainChrome.telegramBannerTabOk(selectedTabIndex)
 
     // Usage count: the banner is on screen (not when the maintenance bar replaces it). Once per app launch, see PromoEvents.
     LaunchedEffect(showTelegramBanner, isSystemDown, telegramBannerTabOk) {
@@ -149,7 +149,7 @@ fun MainScreen(
     ) { innerPadding ->
         // While the preview is full screen, the bars' room is already given by innerPadding: consume it so the preview's own
         // status / navigation / keyboard padding is not added on top (that double padding is what squeezed the preview).
-        Column(modifier = Modifier.padding(innerPadding).then(if (previewFullScreen) Modifier.consumeWindowInsets(innerPadding) else Modifier)) {
+        Column(modifier = Modifier.mainContentInsets(innerPadding, previewFullScreen)) {
             // Maintenance banner (shown when system is down)
             AnimatedVisibility(
                 visible = isSystemDown,
@@ -276,3 +276,22 @@ fun MainScreen(
         }
     }
 }
+
+/** Which of the main screen's bars and banners are on screen (MainScreen). Kept apart so the rules are tested (MainChromeTest). */
+object MainChrome {
+    const val CREATE_TAB = 1
+
+    /** The app preview opens only on the Create tab; while it is open it gets the whole screen: no tab bar, no banners. */
+    fun previewFullScreen(previewShown: Boolean, selectedTab: Int): Boolean = previewShown && selectedTab == CREATE_TAB
+
+    /** The Create tab has its own Telegram card, so the banner stays off there (and so out of the preview). */
+    fun telegramBannerTabOk(selectedTab: Int): Boolean = selectedTab != CREATE_TAB
+}
+
+/**
+ * The tab content's padding. While the preview is full screen, the bars' room is already given by [innerPadding]: it is consumed so
+ * the preview's own status / navigation / keyboard padding is not added on top (that double padding squeezed the preview to a sliver
+ * with the keyboard up).
+ */
+fun Modifier.mainContentInsets(innerPadding: PaddingValues, previewFullScreen: Boolean): Modifier =
+    padding(innerPadding).then(if (previewFullScreen) Modifier.consumeWindowInsets(innerPadding) else Modifier)
