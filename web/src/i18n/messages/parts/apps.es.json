@@ -147,7 +147,14 @@
         "hint": "Puedes publicar igualmente. Para arreglarlo, pide el cambio en el chat.",
         "public_admin": "Una página de administración que cualquiera puede abrir",
         "secret_in_code": "Hay una clave o contraseña escrita en el código",
-        "anyone_can_delete": "Cualquiera puede borrar registros"
+        "anyone_can_delete": "Cualquiera puede borrar registros",
+        "failed": "La revisión de seguridad no pudo ejecutarse, así que esta vez no se revisó nada.",
+        "fixIt": "Arreglar",
+        "hintFix": "Puedes publicar igualmente. «Arreglar» le pide el cambio a VibeBuild; cuenta como un cambio.",
+        "page_password": "Una página de administración protegida solo por una contraseña escrita en la página",
+        "anyone_can_write": "Cualquiera con el enlace puede añadir contenido propio de la app (productos, precios o ajustes)",
+        "payment_from_url": "Un pago se da por hecho solo por la dirección de la página, que cualquiera puede escribir",
+        "open_guest_writes": "Cualquiera con el enlace puede añadir filas a una tabla sin iniciar sesión"
       }
     },
     "explore": {

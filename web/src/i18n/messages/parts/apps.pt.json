@@ -147,7 +147,14 @@
         "hint": "Você ainda pode publicar. Para corrigir, peça a mudança no chat.",
         "public_admin": "Uma página de administração que qualquer pessoa pode abrir",
         "secret_in_code": "Há uma chave ou senha escrita no código",
-        "anyone_can_delete": "Qualquer pessoa pode apagar registros"
+        "anyone_can_delete": "Qualquer pessoa pode apagar registros",
+        "failed": "A verificação de segurança não conseguiu rodar, então nada foi verificado desta vez.",
+        "fixIt": "Corrigir",
+        "hintFix": "Você ainda pode publicar. \"Corrigir\" pede a mudança ao VibeBuild; conta como uma mudança.",
+        "page_password": "Uma página de administração protegida só por uma senha escrita na página",
+        "anyone_can_write": "Qualquer pessoa com o link pode adicionar conteúdo do próprio app (produtos, preços ou configurações)",
+        "payment_from_url": "Um pagamento conta como feito só pelo endereço da página, que qualquer pessoa pode digitar",
+        "open_guest_writes": "Qualquer pessoa com o link pode adicionar linhas a uma tabela sem entrar"
       }
     },
     "explore": {

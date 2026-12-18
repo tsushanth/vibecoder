@@ -1151,6 +1151,7 @@ export default function NewProjectPage() {
           subscriptionTier={effectiveTier(subscription?.tier)}
           onClose={() => setShowPublish(false)}
           onPublished={(url) => setPublishedUrl(url || null)}
+          onSecurityFix={isTweaking ? undefined : (words) => { void handleTweak(undefined, { text: words, via: 'security_fix' }); }}
         />
       )}
     </div>

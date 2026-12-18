@@ -4,6 +4,7 @@ import { rateLimitKey } from '../lib/clientIp.js';
 import { supabase as defaultSupabase } from '../config/database.js';
 import { verifiedUserId } from '../lib/verifiedUser.js';
 import { checkBundle } from '../lib/securityCheck.js';
+import { scanBundle, scanEnabled, SCAN_VERSION } from '../lib/securityScan.js';
 import { allFreeEnabled, fairUseConfig } from '../lib/allFree.js';
 import { countTodayUsage, nextUtcMidnight } from '../services/fairUse.js';
 
@@ -13,6 +14,12 @@ import { countTodayUsage, nextUtcMidnight } from '../services/fairUse.js';
 //     200 { findings: [{ kind: 'public_admin'|'secret_in_code'|'anyone_can_delete', file: string|null }], checked: true }
 //     401 unauthorized, 404 not_found, 403 forbidden, 503 check_unavailable (the bundle cannot be read)
 //     From the project's current stored bundle (lib/securityCheck.js), no model call.
+//     With SECURITY_SCAN_ENABLED=true (lib/securityScan.js, scan v2) each finding also has severity 'serious'|'warning', and may have
+//     tables, columns, detail, and (serious only) fix: { words }, the fixed English change request a "Fix it" button sends as a normal change
+//     (POST /api/projects/:id/tweak, via 'security_fix'); the body also has version: 2 and scanned: { files, tables }. New kinds:
+//     page_password, anyone_can_write, open_guest_writes, payment_from_url. Clients built before v2 drop kinds they do not know and hide the
+//     line when every finding is unknown, so they never show "No security findings" for a scan that found something.
+//     The bundle or its vibe.schema.json unreadable: 503 check_unavailable (never a clean result).
 //
 //   GET /api/me/build-limits               signed-in creator
 //     200 { builds: { used, limit, left, resetsAt }, changesPerProject, allFree }
@@ -29,7 +36,7 @@ async function defaultLoadBundle(project) {
     return loadBundle(project);
 }
 
-export function createSecurityCheckRouter({ supabase = defaultSupabase, verifyUser = verifiedUserId, loadBundle = defaultLoadBundle, check = checkBundle, log = console.error, maxPerMinute = 30 } = {}) {
+export function createSecurityCheckRouter({ supabase = defaultSupabase, verifyUser = verifiedUserId, loadBundle = defaultLoadBundle, check = checkBundle, scan = scanBundle, scanOn = () => scanEnabled(), log = console.error, maxPerMinute = 30 } = {}) {
     const router = express.Router({ mergeParams: true });
     router.use(limiter(maxPerMinute));
     router.use(noStore);
@@ -43,6 +50,11 @@ export function createSecurityCheckRouter({ supabase = defaultSupabase, verifyUs
         if (project.creator_id !== uid) return res.status(403).json({ error: 'forbidden' });
         try {
             const b = await loadBundle(project);
+            if (scanOn()) {
+                const r = b && typeof b.bundle === 'string' ? scan(b.bundle) : null;
+                if (!r) return res.status(503).json({ error: 'check_unavailable' });
+                return res.json({ findings: r.findings, checked: true, version: SCAN_VERSION, scanned: { files: r.files, tables: r.tables } });
+            }
             const findings = b && typeof b.bundle === 'string' ? check(b.bundle) : null;
             if (!findings) return res.status(503).json({ error: 'check_unavailable' });
             res.json({ findings, checked: true });

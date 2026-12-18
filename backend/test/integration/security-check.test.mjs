@@ -11,6 +11,9 @@ const PID = '11111111-2222-3333-4444-555555555555';
 const GATED = 'aaaaaaaa-2222-3333-4444-555555555555';
 const NOFILES = 'bbbbbbbb-2222-3333-4444-555555555555';
 const BROKEN = 'cccccccc-2222-3333-4444-555555555555';
+const GUESTPRODUCTS = 'dddddddd-2222-3333-4444-555555555555';
+const BADSCHEMA = 'eeeeeeee-2222-3333-4444-555555555555';
+const PAYURL = 'ffffffff-2222-3333-4444-555555555555';
 const zip = (files) => writeZip(Object.entries(files).map(([path, data]) => ({ path, data: Buffer.from(data) }))).toString('base64');
 const SHOP = `<h1>Shop</h1><section id="manager"><h2>Shop manager</h2><h3>Edit products</h3><h3>Orders</h3><ul id="orderList"></ul></section>`;
 const bundles = {
@@ -18,6 +21,9 @@ const bundles = {
     [GATED]: { bundle: zip({ 'index.html': SHOP, 'app.js': `if (await vibe.auth.isMaker()) show(); vibe.db.list('orders')` }) },
     [NOFILES]: { error: 404, code: 'no_files' },
     [BROKEN]: { bundle: 'bm90IGEgemlw' },
+    [GUESTPRODUCTS]: { bundle: zip({ 'index.html': '<h1>Shop</h1>', 'vibe.schema.json': JSON.stringify({ version: 1, tables: { products: { access: 'guest', columns: { name: { type: 'text' } } }, votes: { access: 'guest', columns: { choice: { type: 'text' } } } } }) }) },
+    [BADSCHEMA]: { bundle: zip({ 'index.html': '<h1>x</h1>', 'vibe.schema.json': '{oops' }) },
+    [PAYURL]: { bundle: zip({ 'index.html': '<h1>Recipes</h1>', 'app.js': `if (location.search.includes('vibe_pay=success')) unlockPremium();` }) },
 };
 const projects = Object.fromEntries(Object.keys(bundles).map((id) => [id, { id, creator_id: 'owner-1', github_repo: `repo-${id}`, updated_at: '2026-12-16T10:00:00Z' }]));
 let lookups = 0;
@@ -29,9 +35,10 @@ const loadBundle = async (p) => { loaded.push(p.id); return bundles[p.id]; };
 let counts = { 'owner-1': 1 }; let free = true;
 const countToday = async (uid, action) => { assert.equal(action, 'generation'); return counts[uid] === undefined ? 0 : counts[uid]; };
 let srv;
+let scanOn = false; // SECURITY_SCAN_ENABLED, per test
 before(async () => {
     const app = express();
-    app.use('/api/projects/:id/security-check', createSecurityCheckRouter({ supabase, verifyUser, loadBundle, log: () => {}, maxPerMinute: 1000 }));
+    app.use('/api/projects/:id/security-check', createSecurityCheckRouter({ supabase, verifyUser, loadBundle, scanOn: () => scanOn, log: () => {}, maxPerMinute: 1000 }));
     app.use('/api/me/build-limits', createBuildLimitsRouter({ verifyUser, countToday, allFree: () => free, config: () => ({ dailyGenerations: 30, tweaksPerProject: 50 }), now: () => new Date('2026-12-16T15:30:00Z'), maxPerMinute: 1000 }));
     srv = await listen(app);
 });
@@ -90,4 +97,36 @@ test('build-limits: a failed count is 503 (clients hide the line); all-free off 
     counts = { 'owner-1': 4 }; free = false;
     assert.deepEqual(await (await get('/api/me/build-limits')).json(), { builds: { used: 4, limit: null, left: null, resetsAt: '2026-12-17T00:00:00Z' }, changesPerProject: null, allFree: false });
     free = true;
+});
+
+test('security-check v2 (switch on): severity, fix words, scanned counts; old kinds keep their names', async () => {
+    scanOn = true;
+    try {
+        const r = await (await get(`/api/projects/${PID}/security-check`)).json();
+        assert.equal(r.checked, true); assert.equal(r.version, 2); assert.deepEqual(r.scanned, { files: 2, tables: 0 });
+        assert.equal(r.findings.length, 1);
+        assert.equal(r.findings[0].kind, 'public_admin'); assert.equal(r.findings[0].severity, 'serious'); assert.equal(r.findings[0].file, 'index.html');
+        assert.match(r.findings[0].fix.words, /^Security fix: .*vibe\.auth\.isMaker\(\)/);
+        assert.deepEqual(await (await get(`/api/projects/${GATED}/security-check`)).json(), { findings: [], checked: true, version: 2, scanned: { files: 2, tables: 0 } });
+        const g = await (await get(`/api/projects/${GUESTPRODUCTS}/security-check`)).json();
+        assert.deepEqual(g.findings.map((f) => [f.kind, f.severity, f.tables]), [['anyone_can_write', 'serious', ['products']]]);
+        const p = await (await get(`/api/projects/${PAYURL}/security-check`)).json();
+        assert.deepEqual(p.findings.map((f) => [f.kind, f.file]), [['payment_from_url', 'app.js']]);
+    } finally { scanOn = false; }
+});
+
+test('security-check v2: an unreadable bundle or schema is 503, never "no findings"', async () => {
+    scanOn = true;
+    try {
+        for (const id of [NOFILES, BROKEN, BADSCHEMA]) {
+            const r = await get(`/api/projects/${id}/security-check`);
+            assert.equal(r.status, 503, id); assert.deepEqual(await r.json(), { error: 'check_unavailable' });
+        }
+    } finally { scanOn = false; }
+});
+
+test('security-check with the switch off answers exactly as before (no severity, no version)', async () => {
+    const r = await (await get(`/api/projects/${GUESTPRODUCTS}/security-check`)).json();
+    assert.deepEqual(r, { findings: [], checked: true });
+    assert.deepEqual(await (await get(`/api/projects/${BADSCHEMA}/security-check`)).json(), { findings: [], checked: true });
 });

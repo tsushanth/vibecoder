@@ -144,7 +144,14 @@
         "hint": "你仍然可以發佈。如要修正，請喺對話入面要求修改。",
         "public_admin": "有一個任何人都打得開嘅管理頁面",
         "secret_in_code": "程式碼入面寫咗密鑰或密碼",
-        "anyone_can_delete": "任何人都可以刪除資料"
+        "anyone_can_delete": "任何人都可以刪除資料",
+        "failed": "安全檢查未能執行，所以今次乜都未檢查。",
+        "fixIt": "修正",
+        "hintFix": "你仍然可以發佈。「修正」會請 VibeBuild 做呢項修改，計作一次修改。",
+        "page_password": "管理頁面只靠寫喺頁面入面嘅密碼保護",
+        "anyone_can_write": "任何有連結嘅人都可以加入應用程式自己嘅內容（產品、價錢或設定）",
+        "payment_from_url": "單憑頁面網址就當已付款，而網址任何人都可以打",
+        "open_guest_writes": "任何有連結嘅人唔使登入就可以喺表格加入資料列"
       }
     },
     "explore": {
