@@ -286,3 +286,51 @@ test('an unknown price is no longer treated as pro: no new row, an existing free
     const r = await p.process(evt('charge.dispute.closed', { id: 'dp_x', charge: 'ch_1', status: 'won' }, Date.now() + 9000));
     assert.equal(r.reason, 'unknown_price'); assert.equal(row().tier, 'free');
 });
+
+// ---- linking a VibeBuild payment that carries no user id (payment link, dashboard checkout, lost client_reference_id) ----
+const PAYER_EMAIL = 'payer@example.com';
+const bareCheckout = (o = {}) => evt('checkout.session.completed', { id: 'cs_bare', mode: 'subscription', customer: 'cus_bare', customer_details: { email: 'Payer@Example.com' }, metadata: {}, line_items: { data: [{ price: { id: 'price_vb_pro' } }] }, subscription: SUB, ...o });
+
+test('a VibeBuild checkout with no user id is linked through the Stripe customer metadata', async () => {
+    const p = proc(fakeApi({ customerInfo: async (c) => (c === 'cus_bare' ? { userId: USER, email: null } : { userId: null, email: null }) }));
+    const r = await p.process(bareCheckout());
+    assert.equal(r.outcome, 'applied'); assert.deepEqual([row().tier, row().product_id], ['pro', SUB]);
+});
+
+test('a VibeBuild checkout with no user id is linked to the one verified account with the payer email (case-insensitive)', async () => {
+    mem.users.push({ user_id: USER, email: PAYER_EMAIL });
+    const l = console.log; console.log = () => {};
+    let r; try { r = await proc(fakeApi({ customerInfo: async () => ({ userId: null, email: null }) })).process(bareCheckout()); } finally { console.log = l; }
+    assert.equal(r.outcome, 'applied'); assert.deepEqual([row().tier, row().status, row().product_id], ['pro', 'active', SUB]);
+});
+
+test('email linking never guesses: no account or several accounts -> skipped and reported, nothing written', async () => {
+    const p = proc(fakeApi({ customerInfo: async () => ({ userId: null, email: null }) }));
+    let r = await p.process(bareCheckout()); await settle();
+    assert.equal(r.reason, 'checkout_without_user'); assert.equal(mem.writes.length, 0);
+    mem.users.push({ user_id: USER, email: PAYER_EMAIL }, { user_id: OTHER, email: PAYER_EMAIL });
+    r = await p.process(bareCheckout({ id: 'cs_bare2' }));
+    assert.equal(r.reason, 'checkout_without_user'); assert.equal(mem.writes.length, 0);
+    assert.deepEqual(sent.map((s) => s.context.reason), ['checkout_without_user', 'checkout_without_user']);
+});
+
+test("email linking only runs for VibeBuild purchases: another app's checkout with a matching email is still ignored", async () => {
+    mem.users.push({ user_id: USER, email: PAYER_EMAIL });
+    const p = proc(fakeApi({ customerInfo: async () => ({ userId: null, email: PAYER_EMAIL }), checkoutPriceIds: async () => ['price_other_app_yearly'] }));
+    const l = console.log; console.log = () => {};
+    let r; try { r = await p.process(bareCheckout({ id: 'cs_foreign', line_items: undefined, subscription: 'sub_other_app' })); } finally { console.log = l; }
+    assert.equal(r.reason, 'not_vibebuild'); assert.equal(mem.writes.length, 0);
+});
+
+test('a VibeBuild subscription with no row and no metadata is rebuilt from the Stripe customer email', async () => {
+    mem.users.push({ user_id: USER, email: PAYER_EMAIL });
+    const l = console.log; console.log = () => {};
+    try { await proc(fakeApi({ customerInfo: async (c) => (c === 'cus_1' ? { userId: null, email: PAYER_EMAIL } : null) })).process(evt('customer.subscription.updated', sub('active', { metadata: {} }))); } finally { console.log = l; }
+    assert.deepEqual([row().tier, row().status, row().product_id], ['pro', 'active', SUB]);
+});
+
+test('a users-table read failure while linking by email throws so Stripe retries', async () => {
+    const prev = mem.handler;
+    stubSupabase(supabase, (q) => (q.table === 'users' ? { data: null, error: { code: '57P01', message: 'down' } } : prev(q)));
+    await assert.rejects(proc(fakeApi({ customerInfo: async () => ({ userId: null, email: null }) })).process(bareCheckout({ id: 'cs_bare3' })));
+});

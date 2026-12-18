@@ -97,7 +97,7 @@ function graceExpiry(existing, eventMs) {
 }
 
 /**
- * api: { customerUserId(customerId) -> userId|null, subscriptionIdForCharge(charge|{id}) -> subId|null, getSubscription(subId) -> sub|null,
+ * api: { customerUserId(customerId) -> userId|null, customerInfo(customerId) -> { userId, email } (optional), subscriptionIdForCharge(charge|{id}) -> subId|null, getSubscription(subId) -> sub|null,
  *        checkoutPriceIds(sessionId) -> priceId[] }
  * (see stripeApiFrom). May be null when Stripe is not configured; handlers that need it then skip with a report.
  */
@@ -123,6 +123,45 @@ export function createStripeEventProcessor({ supabase, api = null, now = () => D
         if (error) throw new Error('user_subscriptions upsert failed');
     }
 
+    /** The VibeBuild account for a payer's email: exactly one verified account (public.users.email is written only for a verified
+     *  sign-in, stored lower-case), else null. Never guesses between several. */
+    async function userIdForEmail(email) {
+        const e = typeof email === 'string' ? email.trim() : '';
+        if (!e || e.length > 320 || !e.includes('@')) return null;
+        const { data, error } = await supabase.from('users').select('user_id').in('email', [...new Set([e, e.toLowerCase()])]).limit(2);
+        if (error) throw new Error('users read failed'); // 5xx -> Stripe retries
+        return Array.isArray(data) && data.length === 1 ? (data[0].user_id ?? null) : null;
+    }
+
+    /**
+     * Who paid. In order: an id the event carries (client_reference_id / metadata.userId), the Stripe customer's metadata.userId,
+     * then a unique verified VibeBuild account with the payer's email (the checkout's customer_details, else the customer's own).
+     * Callers only ask for events already known to be VibeBuild's (a VibeBuild price or marker), so an email match cannot pull in
+     * another app's purchase. Returns { userId, via } with via one of reference | customer | email, or { userId: null }.
+     */
+    async function findPayer({ ids = [], customer = null, email = null }) {
+        const ref = ids.find((v) => typeof v === 'string' && v);
+        if (ref) return { userId: ref, via: 'reference' };
+        const customerId = typeof customer === 'string' ? customer : (customer?.id ?? null);
+        let customerEmail = typeof customer === 'object' && customer ? (customer.email ?? null) : null;
+        if (api && customerId) {
+            if (api.customerInfo) {
+                const c = await api.customerInfo(customerId);
+                if (c?.userId) return { userId: c.userId, via: 'customer' };
+                customerEmail = customerEmail ?? c?.email ?? null;
+            } else if (api.customerUserId) {
+                const id = await api.customerUserId(customerId);
+                if (id) return { userId: id, via: 'customer' };
+            }
+        }
+        const byEmail = (await userIdForEmail(email)) ?? (customerEmail && customerEmail !== email ? await userIdForEmail(customerEmail) : null);
+        if (byEmail) {
+            console.log('[stripe-webhook] payer linked by email (no user id on the event or customer)');
+            return { userId: byEmail, via: 'email' };
+        }
+        return { userId: null, via: null };
+    }
+
     /** VibeBuild tier a checkout session bought, or null when it is not a VibeBuild checkout. */
     async function checkoutTier(session) {
         const fromItems = vibeBuildTierOfItems(session.line_items?.data);
@@ -141,7 +180,11 @@ export function createStripeEventProcessor({ supabase, api = null, now = () => D
         if (session.mode && session.mode !== 'subscription') return skipped('checkout_not_subscription', { report: false, subject: subId });
         const tier = await checkoutTier(session);
         if (!tier) return notVibeBuild(event.type, subId);
-        const userId = session.client_reference_id || session.metadata?.userId;
+        const { userId } = await findPayer({
+            ids: [session.client_reference_id, session.metadata?.userId],
+            customer: session.customer,
+            email: session.customer_details?.email ?? session.customer_email ?? null,
+        });
         if (!userId) return skipped('checkout_without_user', { subject: subId });
         // A completed web checkout is the user's newest explicit purchase: it replaces whatever row they had (one row per user).
         await write(userId, null, { tier, status: 'active', platform: 'web', product_id: subId, receipt_data: session.id, expires_at: null });
@@ -162,7 +205,7 @@ export function createStripeEventProcessor({ supabase, api = null, now = () => D
         if (!row) {
             // No row for this subscription id: events can arrive before the checkout event, or the checkout event failed. Rebuild from metadata.
             if (REVOKING.has(status)) return skipped('revoke_without_row', { report: false, subject: sub.id, order: true }); // nothing to revoke
-            userId = sub.metadata?.userId || (api && sub.customer ? await api.customerUserId(typeof sub.customer === 'string' ? sub.customer : sub.customer.id) : null);
+            ({ userId } = await findPayer({ ids: [sub.metadata?.userId], customer: sub.customer }));
             if (!userId) return skipped('subscription_without_user', { report: event.type !== 'customer.subscription.created', subject: sub.id }); // 'created' normally precedes the checkout event
             const other = await byUser(userId);
             if (other && other.product_id !== sub.id && rowGrantsAccess(other, now())) return skipped('other_active_source', { subject: sub.id });
@@ -284,6 +327,12 @@ export function stripeApiFrom(stripe) {
         async customerUserId(customerId) {
             const c = await stripe.customers.retrieve(customerId);
             return c && !c.deleted ? (c.metadata?.userId || null) : null;
+        },
+        /** { userId, email } from the Stripe customer; nulls for a deleted customer. */
+        async customerInfo(customerId) {
+            const c = await stripe.customers.retrieve(customerId);
+            if (!c || c.deleted) return { userId: null, email: null };
+            return { userId: c.metadata?.userId || null, email: c.email || null };
         },
         async getSubscription(subId) { return stripe.subscriptions.retrieve(subId); },
         /** Price ids bought in a checkout session (first page is plenty: VibeBuild sells one item per session). */
