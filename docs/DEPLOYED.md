@@ -1,5 +1,28 @@
 # Deployed releases (Play)
 
+## Shared apps in any language (#499, #500): API v157, box231; 2026-12-18 ~05:15-05:27 UTC
+- **Bug:** the Russian "shopping list for the whole family, everyone can add" was built as private lists, with no question and no flag. Root cause: `analyzeNeeds` (worker `lib/backendneeds.js`) recognised a group adding together only from English list phrases and from poll/vote words. Even English "a shopping list the whole family can add to" missed it. The shared-app path never ran, so the `poll.voter_identity` question (raised only for shared apps) never fired.
+- **Fix (#499):**
+  - `groupIntent()`: a collective phrase near a contribute verb, in 15 languages, with "only for me" overrides.
+  - securityScan: no false "open guest writes" warning on the list tables shared apps make.
+  - Voter card wording now fits lists ("add things or vote"); 73 translations updated, machine-translated.
+  - Self-test: no longer presses delete buttons labelled in other languages, and answers `prompt()` name questions.
+- **Fix (#500):** the typed-name build note is no longer added as English inside notes in another language.
+- **Before/after:**
+  - Detection bank: shared 1/20 -> 20/20 (12 languages); private controls 23/23 -> 23/23.
+  - 11 risky real prompts from the last 90 days: unchanged.
+  - Real builds on a loopback copy of the worker: shared lists in en/ru/es/pt/de/fr/hi/id went from owner or public_read (others cannot add) to guest (anyone with the link adds), with the voter question. The lunch poll was unchanged. The 4 private controls stayed device-only.
+  - Self-test on the 9 shared builds: 9/9 passed after the flowcheck fix, 7/9 before.
+- **Build server `box231`**, under `/tmp/vb-box.lock`, restarted with pm2 only at `activeGenerations` 0:
+  - 05:15:35Z: `lib/backendneeds.js` (61085121), `lib/flowcheck.js` (91095e66), `lib/vendor/openQuestionsCatalog.js` (a8d91de7). Backup `/root/lv-shared.bak.*`; rollback `/root/rollback-lv-shared.sh`.
+  - 05:27:05Z: `lib/appslots.js` (fac5f469). Backup `/root/lv-note.bak.*`; rollback `/root/rollback-lv-note.sh`.
+  - Each file equalled main before the change and equals origin/main 82c9a903 now (md5). No `server.js` change, no env change.
+- **`vibecoder-api`** v157, image deployment-01MA3S6Y3SK4JDE91R5BQHNXD5, from a clean detached tree of origin/main bdadb516. The running `lib/securityScan.js`, `lib/openQuestions/catalog.js` and `texts/hi.json` are md5-equal to main. #500 is worker-only. Web unchanged.
+- **Verified live** with throwaway `vbtest+shared1218@example.com`, then deleted (0 auth rows, 0 projects):
+  - The Russian family list was built shared (guest table), asked the voter question in Russian, passed the self-test both ways, and had a clean security scan. After #500, its notes are all Russian.
+  - "una lista de tareas solo para mí" stayed device-only.
+- **Pre-existing box drift (not touched):** box `lib/browsercheck.js`, `checks.js`, `jobs/validate.js`, `llm.js`, `nextsteps.js`, `vendor/ssrf.js` and `vibeFake.js` differ from main. Some of this is the known #488 fork. `nextsteps.js` lacks main's `exclude` option.
+
 ## Lovable gaps (#494, #495, #496, #497): questions after the build, self-test list, pre-publish security scan, plain progress lines; 2026-12-18 ~04:00-04:30 UTC
 - All four ship ON, each with a kill switch (on only when exactly `true`). Worker env: `PROGRESS_TEXT_ENABLED`, `OPEN_QUESTIONS_ENABLED`, `SELF_TEST_ENABLED`. `vibecoder-api` Fly secrets (all NEW, none overwritten): `PROGRESS_TEXT_ENABLED`, `OPEN_QUESTIONS_ENABLED`, `SECURITY_SCAN_ENABLED`, `SELF_TEST_ENABLED`.
 - Migration `backend/supabase/migrations/20261218000210_projects_open_questions.sql` APPLIED right before API v155 (Supabase owvvrljdfnhntwedepkl, apply_migration `projects_open_questions`): nullable `projects.open_questions jsonb`. Rollback file in `backend/supabase/rollback/`.
@@ -11,7 +34,7 @@
 - **Verified live** with throwaway `vbtest+lovable1218@example.com` (Android-style async generate + progress polling, real API and box): shop built at once (no blocking question) with 3 open questions and labelled defaults, app-specific progress lines; keep (app.name) answered with no change; a typed WhatsApp number folded in as an uncounted change (number in the code, sample number and maker reminder gone, 60 s); Spanish salon: Spanish progress lines and Spanish cards; old client (capabilities without `openQuestions`) still gets the blocking question; security scan v2 `checked: true` on built apps, `check_unavailable` (never clean) without a bundle; habit self-test 4 passed; Russian family list self-test in Russian, adding listed as "couldn't test" (behind sign-in). Account deleted (0 projects, 0 auth rows, sign-in refused).
 - NOT verified live: the web and Android cards/lists on screen (API contract only; web tests and Android unit tests), Telegram (tests with a fake bot), Fix it through the real `/tweak` (proved on a throwaway worker via `/customize`), a live repair adoption by the self-test.
 - Android parts of all four ride the next VibeBuild Android release (not cut).
-- Found, not fixed (outside these PRs): the Russian "shopping list for the whole family, everyone can add" was built as private per-person lists; shared-app detection does not catch it and no open question was raised.
+- Found, not fixed (outside these PRs): the Russian "shopping list for the whole family, everyone can add" was built as private per-person lists; shared-app detection does not catch it and no open question was raised. Fixed by #499/#500 (above).
 
 ## Repo delete retry queue: API v154; 45 orphan app repos removed; 2026-12-18 ~03:05-03:13 UTC (PR #492)
 - **Cleanup (by hand, owner-approved):** org `Kreative-Koala-LLC` (the worker's `GITHUB_ORG`) had 261 repos, 258 named `app-<uuid>`. 45 had no `projects` row (project or account deleted; both hard-delete the row) and no row in deployments, project_files, spend holds, chats or earnings: deleted with the local `gh` (all 45 returned success; the org now has 213 app repos, each with a live project). Kept: the 213 live ones (3 of them have a creator with no `auth.users` row but a `public.users` row: legacy device ids, not deleted accounts), the 3 non-app repos (`game-*` x2, `test-canary-delete-me-12345`), the 57 `app-*` repos in the older org `VibeCoderApp` (all live). Full list and log kept outside the repo.
