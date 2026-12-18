@@ -1,5 +1,10 @@
 # Deployed releases (Play)
 
+## 2026-12-18 Play store listing: en-US full description (committed)
+- Play store listing, en-US full description updated (committed). Prior text of every locale and the exact change: docs/play-listing-history/2026-12-18-before.json and 2026-12-18-change.md. No build or track change.
+- committed through the Android Publisher API on 2026-12-18 (edit 09303264314770706408, commit with changesInReviewBehavior=ERROR_IF_IN_REVIEW); en-US read back from Play equal to the new text, every other locale unchanged. Google reviews listing changes before the store shows them.
+- Only the main store listing's en-US fullDescription was written (one short-lived edit, nothing else in it). Custom store listings were not touched.
+
 ## box231 healthcheck.js = main, mail password moved to .env: box231 worker; 2026-12-18 18:45 UTC
 - **box231 worker**, under `/tmp/vb-box.lock` (lines `hc-env`), worker idle (activeGenerations 0): the Gmail app password written in `worker/healthcheck.js` was moved, by a node one-liner on the box (value never displayed), into `/home/vibecoder/worker/.env` as `HEALTHCHECK_EMAIL_PASS` (single-quoted; .env stays mode 600, vibecoder). Main's `healthcheck.js` installed (vibecoder, 644). Nothing restarted: no process loads `healthcheck.js`, and the worker does not use the new variable.
   - **Parity proof:** sha1 of `/home/vibecoder/worker/healthcheck.js` = 865823b0da8799512fa0a83a5f4d29be3bfb1890 = sha1 of `worker/healthcheck.js` on main 52068a4f. All 240 tracked worker files (tests and docs excluded) are now sha1-equal to main, `healthcheck.js` included.
