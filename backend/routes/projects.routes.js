@@ -1092,6 +1092,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
 
                         if (finalProjectId) {
                             console.log(`[generate] Project ready: ${finalProjectId}`);
+                            void storeBuildCheck(supabase, finalProjectId, parsed.check); // the browser check, as on build-complete; best effort
 
                             // Auto-deploy preview
                             try {
