@@ -29,7 +29,7 @@ const Q = {
         banner: `Only you see this: orders go to a sample WhatsApp number (${SAMPLE_WHATSAPP_SHOWN}) until you add yours. Tell VibeBuild: "Use my WhatsApp number +..."`,
         noteSample: `Orders go to a sample WhatsApp number (${SAMPLE_WHATSAPP_SHOWN}) until you tell me yours.`,
         noteNumber: (n) => `Orders open WhatsApp with the order filled in, addressed to +${n}.`,
-        noteName: 'Voters type a name: anyone with the link can vote under any name.',
+        noteName: 'People type a name: anyone with the link can add things or vote under any name.',
     },
     es: {
         wa: '¿A qué número de WhatsApp deben llegar los pedidos? Escríbelo con el código de país, o elige una opción.',
@@ -41,7 +41,7 @@ const Q = {
         banner: `Solo tú ves esto: los pedidos van a un número de WhatsApp de ejemplo (${SAMPLE_WHATSAPP_SHOWN}) hasta que añadas el tuyo. Dile a VibeBuild: "Usa mi número de WhatsApp +..."`,
         noteSample: `Los pedidos van a un número de WhatsApp de ejemplo (${SAMPLE_WHATSAPP_SHOWN}) hasta que me des el tuyo.`,
         noteNumber: (n) => `Los pedidos abren WhatsApp con el pedido escrito, dirigido a +${n}.`,
-        noteName: 'Quien vota escribe un nombre: cualquiera con el enlace puede votar con cualquier nombre.',
+        noteName: 'Cada persona escribe un nombre: cualquiera con el enlace puede añadir cosas o votar con cualquier nombre.',
     },
     pt: {
         wa: 'Para qual número de WhatsApp os pedidos devem ir? Digite com o código do país, ou escolha uma opção.',
@@ -53,7 +53,7 @@ const Q = {
         banner: `Só você vê isto: os pedidos vão para um número de WhatsApp de exemplo (${SAMPLE_WHATSAPP_SHOWN}) até você adicionar o seu. Diga ao VibeBuild: "Use meu número de WhatsApp +..."`,
         noteSample: `Os pedidos vão para um número de WhatsApp de exemplo (${SAMPLE_WHATSAPP_SHOWN}) até você me dar o seu.`,
         noteNumber: (n) => `Os pedidos abrem o WhatsApp com o pedido escrito, para +${n}.`,
-        noteName: 'Quem vota digita um nome: qualquer pessoa com o link pode votar com qualquer nome.',
+        noteName: 'Cada pessoa digita um nome: qualquer pessoa com o link pode adicionar coisas ou votar com qualquer nome.',
     },
     fr: {
         wa: 'À quel numéro WhatsApp les commandes doivent-elles arriver ? Écrivez-le avec l’indicatif du pays, ou choisissez une option.',
@@ -65,7 +65,7 @@ const Q = {
         banner: `Vous seul voyez ceci : les commandes vont à un numéro WhatsApp d’exemple (${SAMPLE_WHATSAPP_SHOWN}) tant que vous n’ajoutez pas le vôtre. Dites à VibeBuild : « Utilise mon numéro WhatsApp +... »`,
         noteSample: `Les commandes vont à un numéro WhatsApp d’exemple (${SAMPLE_WHATSAPP_SHOWN}) jusqu’à ce que vous me donniez le vôtre.`,
         noteNumber: (n) => `Les commandes ouvrent WhatsApp avec la commande remplie, adressée au +${n}.`,
-        noteName: 'Les votants tapent un nom : toute personne ayant le lien peut voter sous n’importe quel nom.',
+        noteName: 'Chacun tape un nom : toute personne ayant le lien peut ajouter des choses ou voter sous n’importe quel nom.',
     },
     de: {
         wa: 'An welche WhatsApp-Nummer sollen Bestellungen gehen? Gib sie mit Ländervorwahl ein, oder wähle eine Option.',
@@ -77,7 +77,7 @@ const Q = {
         banner: `Nur du siehst das: Bestellungen gehen an eine WhatsApp-Beispielnummer (${SAMPLE_WHATSAPP_SHOWN}), bis du deine einträgst. Sag VibeBuild: "Nimm meine WhatsApp-Nummer +..."`,
         noteSample: `Bestellungen gehen an eine WhatsApp-Beispielnummer (${SAMPLE_WHATSAPP_SHOWN}), bis du mir deine nennst.`,
         noteNumber: (n) => `Bestellungen öffnen WhatsApp mit ausgefüllter Bestellung an +${n}.`,
-        noteName: 'Abstimmende tippen einen Namen: Jeder mit dem Link kann unter jedem Namen abstimmen.',
+        noteName: 'Alle tippen einen Namen: Jeder mit dem Link kann unter jedem Namen etwas hinzufügen oder abstimmen.',
     },
 };
 const textsFor = (lang) => Q[lang] || null;
@@ -194,7 +194,8 @@ export function slotNotes(slots) {
     const out = [];
     if (slots?.whatsapp?.mode === 'sample') out.push(t.noteSample);
     if (slots?.whatsapp?.mode === 'number') out.push(t.noteNumber(slots.whatsapp.number));
-    if (slots?.poll?.identity === 'name') out.push(t.noteName);
+    // only in the request's own language: an English sentence in a Russian note reads as a bug (the open-question card already says it)
+    if (slots?.poll?.identity === 'name' && (textsFor(slots?.lang) || !slots?.lang || slots.lang === 'en')) out.push(t.noteName);
     return out;
 }
 
