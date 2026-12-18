@@ -31,7 +31,7 @@ export async function serveFromMemory(page, files) {
 }
 
 export const TOKEN = 'Flowcheck Ana';
-export const SKIP = /delet|remov|clear|reset|sign ?out|log ?out|cancel|close|undo|archive|borrar|eliminar|löschen|supprimer|excluir|refresh|reload|actualizar|share|export|copy|import|dark|theme|light mode|×|✕|🗑/i;
+export const SKIP = /delet|remov|clear|reset|sign ?out|log ?out|cancel|close|undo|archive|borrar|eliminar|löschen|supprimer|excluir|apagar|limpar|elimina|rimuov|effacer|retirer|vider|entfern|leeren|zurücksetzen|удал|очист|сброс|убрать|hapus|bersihkan|हटा|मिटा|حذف|إزالة|ازالة|مسح|kaldır|\bsil\b|temizle|削除|消去|삭제|지우|删除|刪除|移除|清空|refresh|reload|actualizar|share|export|copy|import|dark|theme|light mode|×|✕|🗑/i;
 export const ADD = /add|save|create|new|submit|track|log|done|vote|pick|choose|join|sign ?up|send|post|\+|añadir|agregar|guardar|votar|adicionar|salvar|ajouter|enregistrer|voter|hinzufügen|speichern|abstimmen/i;
 export const ORDER = /whats ?app|order|send|checkout|place|buy|pedido|pedir|encomendar|commander|commande|bestell|ordina|sipariş|pesan/i;
 export const CONTROLS = 'button,[role=button],input[type=submit],a[href^="#"],[onclick]';
@@ -128,7 +128,9 @@ export async function press(page, want, max = 30) {
             const r = e.getBoundingClientRect();
             if (!r.width || !r.height || e.disabled) return null;
             const text = (e.getAttribute('aria-label') || e.innerText || e.value || e.title || e.id || '').trim().slice(0, 60);
-            if (new RegExp(skip, 'i').test(text) || (want && !new RegExp(want, 'i').test(text))) return null;
+            // a delete button often shows only "×" while its aria-label names the entry ("Milk remove"): both are checked
+            const shown = (e.innerText || e.value || '').trim().slice(0, 60);
+            if (new RegExp(skip, 'i').test(text) || new RegExp(skip, 'i').test(shown) || (want && !new RegExp(want, 'i').test(text))) return null;
             e.click();
             return text || '(unlabelled)';
         }, CONTROLS, i, want ? want.source : '', SKIP.source).catch(() => null);
@@ -147,7 +149,9 @@ export async function openPage(context, files, { store, who, waSeen, phone = fal
     if (phone) { await page.setViewport(PHONE.viewport); await page.setUserAgent(PHONE.userAgent); }
     if (errors) page.on('pageerror', (e) => errors.push(String(e?.message || e).slice(0, 200)));
     await serveFromMemory(page, files);
-    page.on('dialog', (d) => (acceptDialogs ? d.accept() : d.dismiss()).catch(() => {})); // the self-test confirms its own delete
+    // a prompt() asks for something to type, usually the visitor's name: answer it like a person would.
+    // Other dialogs (confirm, alert) are accepted only where the self-test confirms its own delete.
+    page.on('dialog', (d) => (d.type() === 'prompt' ? d.accept(`Ana ${String(who || '').slice(-1).toUpperCase()}`.trim()) : acceptDialogs ? d.accept() : d.dismiss()).catch(() => {}));
     if (waSeen) {
         page.on('request', (req) => { if (WA_URL.test(req.url())) waSeen.push(req.url()); });
         await page.evaluateOnNewDocument(() => {
