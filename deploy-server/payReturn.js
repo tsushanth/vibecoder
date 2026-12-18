@@ -4,7 +4,7 @@
 // session is really paid for this app (`POST /<app>/pay/confirm` with peek: only { paid, state }, never a claim, never the order). When the
 // proxy says it is NOT paid, the page is redirected to the same address without vibe_pay and session_id, so the app shows its normal page.
 //
-// Fails open: when the proxy cannot answer (timeout, 429, 5xx, network) the page is served as it is and the event is logged. The forged
+// Fails open: when the proxy cannot answer (timeout, 5xx, network; a 429 fails closed, see below) the page is served as it is and the event is logged. The forged
 // thank-you is only ever shown to the person who typed the address, and the proxy itself never records or confirms anything unpaid.
 // On by default; PAY_RETURN_CHECK=off on vibecoder-deploy is the kill switch.
 const SESSION_ID = /^cs_[A-Za-z0-9_]{6,200}$/;
@@ -33,7 +33,10 @@ export function createPayReturnCheck({ enabled = false, proxyBase = "https://vib
           method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sessionId: sid, peek: true }), signal: ctrl.signal, redirect: "manual",
         });
         const j = r.status === 200 ? await r.json().catch(() => null) : null;
-        verdict = j && j.paid === true ? "paid" : j && j.paid === false ? "unpaid" : "unchecked";
+        // 429 fails CLOSED: otherwise anyone could spend the per-app lookup budget with made-up ids and then have a typed
+        // ?vibe_pay=success served. A real buyer's session has its own, much larger budget on the proxy, and the order is
+        // recorded by the webhook either way; the worst case for them is the app's plain page instead of its thank-you.
+        verdict = r.status === 429 ? "unpaid" : j && j.paid === true ? "paid" : j && j.paid === false ? "unpaid" : "unchecked";
         if (verdict === "unchecked") log({ event: "pay_return_unchecked", status: r.status });
       } catch (e) {
         verdict = "unchecked";

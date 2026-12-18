@@ -38,8 +38,13 @@ test("refunded, already used elsewhere, pending: anything but paid is redirected
   for (const state of ["refunded", "pending", "expired", "mismatch"]) assert.equal((await run({ body: { paid: false, state } })).done, true, state);
 });
 
-test("fails open when the proxy cannot answer: 429, 5xx, a network error; and logs it", async () => {
-  for (const a of [{ status: 429, body: { error: "pay_rate_limited_ip" } }, { status: 502, body: {} }, new Error("down")]) {
+test("a 429 fails closed: spending the lookup budget with junk ids cannot get a typed success page served", async () => {
+  const { done, r } = await run({ status: 429, body: { error: "pay_rate_limited_ip" } });
+  assert.equal(done, true); assert.deepEqual(r.redirected, [302, "/"]);
+});
+
+test("fails open when the proxy cannot answer: 5xx, a network error; and logs it", async () => {
+  for (const a of [{ status: 502, body: {} }, new Error("down")]) {
     const { done, logs } = await run(a);
     assert.equal(done, false); assert.equal(logs[0].event, "pay_return_unchecked");
   }

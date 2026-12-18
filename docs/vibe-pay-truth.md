@@ -1,6 +1,8 @@
 # vibe.pay: the truth harness, what it found, and what it cannot prove
 
-Status: harness and fixes built and tested, fixes **off by default** (`PAY_VERIFY_ENABLED` on the proxy, exactly `true`). With it off, the proxy answers every request exactly as before.
+Status (17 Dec 2026, reworked on top of Stripe Connect from old PR #189): **on**, no flag. `POST /<app>/pay/confirm` is always served by vibe-proxy; new builds use `vibe.pay.confirm()`; apps built earlier are covered by the publishing server's success-URL check (`deploy-server/payReturn.js`, kill switch `PAY_RETURN_CHECK=off` on vibecoder-deploy). The old `PAY_VERIFY_ENABLED` / `PAY_HONEST_ENABLED` flags of #189 no longer exist; where the tests below still pass `PAY_VERIFY_ENABLED`, it is ignored.
+
+On Connect, confirm looks the session up ON the app's connected account (platform key + `Stripe-Account`), so a session of another creator's account is a 404 at Stripe; the creator's own key (older manual path) is tried second. The session must carry this app's `vibe_app` metadata, match the catalog item, amount, currency, mode and quantity (or the order already recorded by the Connect webhook), and the key mode. A paid confirm is **single use**: the first browser gets a claim token (sha256 stored in `platform.orders.claim_hash`, migration `013_order_confirm.sql`); later confirms need that claim or the signed-in buyer the order belongs to, else `already_confirmed`.
 
 ## What the harness is
 
@@ -13,7 +15,7 @@ real browser SDK (worker/assets/vibe.js in a vm)
 fake Stripe also signs the webhook ("t=,v1=,v0=", a fresh signature on every delivery attempt, two v1 values during a secret roll)
 ```
 
-Two proxies run on one database: one with the flag off (today's behaviour) and one with it on. `cd platform && node --test --test-concurrency=1 --test-force-exit pay/test/truth-harness.test.mjs` (needs a local Postgres; the tests skip without one).
+Two proxies run on one database, one with the 30-second answer cache and one without (they were "flag off" and "flag on" in #189; confirm is now always on). `cd platform && node --test --test-concurrency=1 --test-force-exit pay/test/truth-harness.test.mjs` (needs a local Postgres; the tests skip without one).
 
 The fake is strict on purpose: it rejects what Stripe's documented rules reject (unknown parameter, missing line item fields, unparseable `success_url`, a currency or amount below the minimum charge, `recurring` on a one-time item, a subscription with no interval, over-long `client_reference_id` or metadata) so a request our code builds wrongly fails here. It is written from Stripe's published behaviour, not from our own code.
 
@@ -21,17 +23,17 @@ The fake is strict on purpose: it rejects what Stripe's documented rules reject 
 
 | # | Finding | Status |
 |---|---|---|
-| B1 | An anonymous buyer has no way to prove payment to the app. `checkout` works without sign-in, `orders` needs sign-in, and the rules told generated apps to "show a thank-you" when the address bar says `?vibe_pay=success`. Anyone can type that URL. | Fixed behind `PAY_VERIFY_ENABLED`: `POST /<app>/pay/confirm {sessionId}` and `vibe.pay.confirm()` |
-| B2 | If the creator never set up the webhook, mistyped its signing secret, or the buyer lands before the webhook arrives, no order exists and nothing in the app can tell. | Fixed behind the same flag: `confirm` asks Stripe for that session with the creator's key and records the order exactly as the webhook would (idempotent) |
-| B3 | A signed-in buyer whose session token has expired buys anonymously with no error, so "my purchases" is empty after they paid. | Fixed behind the same flag: a token that does not verify is refused with `401 session_expired` before anything is counted or any Stripe call is made; the SDK drops the dead token. A database error while checking is a `503`, and with no auth service configured the header is ignored |
-| B4 | Generated-app rules and checks did not forbid trusting the address bar. | Fixed behind the worker's `PAY_HONEST_ENABLED` (rules, SDK block, PH13) |
-| B5 | (review) `confirm` said `paid` forever once an order was recorded, through a refund, a dispute or a cancelled subscription. | Fixed behind the flag: every `confirm` asks Stripe for the session's current state (below) |
-| B6 | (review) test-mode orders kept counting after the key moved to live. | Fixed behind the flag: the session id (`cs_test_` / `cs_live_`) must match the current key's mode, for `confirm` and for `orders()` |
-| B7 | (review) random well-formed session ids could use up the app's Stripe lookup budget so a real buyer got 429. | Fixed behind the flag: see "Budgets" |
+| B1 | An anonymous buyer has no way to prove payment to the app. `checkout` works without sign-in, `orders` needs sign-in, and the rules told generated apps to "show a thank-you" when the address bar says `?vibe_pay=success`. Anyone can type that URL. | Fixed: `POST /<app>/pay/confirm {sessionId}` and `vibe.pay.confirm()` |
+| B2 | If the creator never set up the webhook, mistyped its signing secret, or the buyer lands before the webhook arrives, no order exists and nothing in the app can tell. | Fixed: `confirm` asks Stripe for that session with the creator's key and records the order exactly as the webhook would (idempotent) |
+| B3 | A signed-in buyer whose session token has expired buys anonymously with no error, so "my purchases" is empty after they paid. | Fixed: a token that does not verify is refused with `401 session_expired` before anything is counted or any Stripe call is made; the SDK drops the dead token. A database error while checking is a `503`, and with no auth service configured the header is ignored |
+| B4 | Generated-app rules and checks did not forbid trusting the address bar. | Fixed: rules, SDK `vibe.pay.confirm`, PH13 in the build check (worker; kill switch `PAY_HONEST=off`) |
+| B5 | (review) `confirm` said `paid` forever once an order was recorded, through a refund, a dispute or a cancelled subscription. | Fixed: every `confirm` asks Stripe for the session's current state (below) |
+| B6 | (review) test-mode orders kept counting after the key moved to live. | Fixed: the session id (`cs_test_` / `cs_live_`) must match the current key's mode, for `confirm` and for `orders()` |
+| B7 | (review) random well-formed session ids could use up the app's Stripe lookup budget so a real buyer got 429. | Fixed: see "Budgets" |
 
 No defect was found in the signature verification (tolerance, `v0`/`v1`, rolled secrets, tampering), the Checkout Session request form (all six catalog currencies at the smallest allowed amount, one-time and subscription), idempotent order recording (eight parallel deliveries, retries, two apps with the same session id), the 5xx-then-retry path, or key hygiene (no response, log line or stored row holds the key or the signing secret) against the modelled rules.
 
-### What `confirm` answers (flag on)
+### What `confirm` answers
 
 `confirm` always asks Stripe (`GET /v1/checkout/sessions/<id>?expand[]=payment_intent.latest_charge&expand[]=subscription`) with the creator's key, then answers from Stripe's current fields, cached per session for `PAY_STATE_CACHE_MS` (30 s, and never longer: a larger setting is lowered to 30 s) so a page that asks on every load does not call Stripe each time:
 
@@ -50,7 +52,7 @@ A refund therefore shows up within 30 seconds at most. The `orders` table and `v
 
 A restricted key needs read on Checkout Sessions, PaymentIntents, Charges and Subscriptions (the expansions) and write on Checkout Sessions (creating one). A key without those reads passes checkout and fails `confirm` with `502 stripe_key_invalid`.
 
-### Budgets (flag on)
+### Budgets
 
 `confirm`: 120 per client per hour for every well-formed id; then the app's counter depends on the id: 1200 per app per hour for a session this app issued or already holds an order for, and a separate 300 per app per hour for any other well-formed id, so ids nobody issued never use up the budget a real buyer needs. Stripe lookups for a session this app issued (marked at checkout) or already holds an order for: 60 per session and 600 per app per hour; for any other well-formed id: 5 per client per hour and 20 per app per hour (so random ids cannot use up the budget a real buyer needs; a malformed id costs nothing). A client is the whole IPv4 address or the /64 of an IPv6 one. The SDK polls every 1.5 s for up to 15 s (60 s at most) and stops at once on any state except `pending`.
 
@@ -63,16 +65,17 @@ Findings that are real but **not fixed** here:
 - `orderFromSession` does not compare amount, currency or item with the current catalog (the creator's own key is the trust root; a renamed item may confuse an app).
 - Refunds, disputes and cancellations are not pushed to the app or stored; they are read when `confirm` is called.
 
-## The flag
+## Switches
 
-| Where | Flag | Effect |
+| Where | Setting | Effect |
 |---|---|---|
-| proxy (Fly) | `PAY_VERIFY_ENABLED=true` | `POST /<app>/pay/confirm`; stale-token refusal on checkout; mode-aware `orders()`; IPv6 /64 bucketing of the pay limits |
-| proxy | `PAY_STATE_CACHE_MS` | how long `confirm` reuses Stripe's answer (default 30000; 0 turns the cache off; any larger value is lowered to 30000) |
-| worker | `PAY_HONEST_ENABLED=true` | rules, SDK `vibe.pay.confirm`, static checks (needs `VIBE_PROXY_ENABLED=true`; turn the proxy flag on first) |
-| worker | `PAY_HONEST_REPORT_ONLY=true` | with the flag above: rules on, checks run, findings only logged (`pay_honest_report`), never sent to the fix pass |
+| vibe-proxy | `PAY_STATE_CACHE_MS` | how long `confirm` reuses Stripe's answer (default 30000; 0 turns the cache off; larger values are lowered to 30000) |
+| vibe worker | `PAY_HONEST=off` | kill switch for the honest-payment rules and PH01-PH13 checks (on whenever `VIBE_PROXY_ENABLED=true`) |
+| vibecoder-deploy | `PAY_RETURN_CHECK=off` | kill switch for the success-URL check that protects apps built before `vibe.pay.confirm` |
 
-Off, `/<app>/pay/confirm` answers byte-for-byte what any unknown path answers (`404 {"error":"not_found"}`, same headers, also for an unknown app), and the worker's SDK is cut back to the exact bytes it had before (`worker/test/payhonest`, sha256 pinned).
+### Apps built before confirm (no rebuild needed)
+
+Their `vibe.js` is baked into their files, and they read `?vibe_pay=success` from the address bar. vibecoder-deploy now asks the proxy (`confirm` with `peek: true`: only `{paid, state}`, never a claim or the order, does not use the purchase up) before serving any page with `?vibe_pay=success`. Anything but `paid` (including a missing or malformed `session_id`, and a proxy 429) is a 302 to the same address without `vibe_pay` and `session_id`, so the app shows its plain page. A proxy 5xx, timeout or network error serves the page as before (fails open, logged `pay_return_unchecked`). Limits: a real paid session id copied from someone else still shows the old app's thank-you (peek is not single use); a page served some other way (an Android package's local files, a cached service-worker page) is not checked.
 
 ## NOT proven until one live test-mode run with a real Stripe test key
 

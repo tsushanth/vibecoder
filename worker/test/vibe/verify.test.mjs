@@ -26,7 +26,18 @@ const MAIN_VIBE_JS = (() => { try {
     const git = (args) => execFileSync('git', args, { cwd: fileURLToPath(new URL('../../../', import.meta.url)), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 10_000_000 });
     return git(['show', `${git(['merge-base', 'HEAD', 'origin/main']).trim()}:worker/lib/vibe.js`]);
 } catch { return null; } })();
-const mainRules = () => { const m = /export const VIBE_RULES = `([\s\S]*?)\n`;\n/.exec(MAIN_VIBE_JS); return new Function(`return \`${m[1]}\n\``)(); };
+// The vibe.pay lines are rewritten on purpose (honest payments: confirm instead of the address bar, Connect wording), so main's pay lines
+// are swapped for this branch's before comparing; every other line must still be byte-identical.
+const PAY_LINE = /^- (?:After paying, the buyer returns|The owner (?:must add Stripe keys|connects their Stripe account)|A pay catalog without any|If the app uses vibe\.pay: call vibeTrack)[^\n]*$/gm;
+const payLines = (s) => s.match(PAY_LINE) || [];
+const mainRules = () => {
+    const m = /export const VIBE_RULES = `([\s\S]*?)\n`;\n/.exec(MAIN_VIBE_JS);
+    const main = new Function(`return \`${m[1]}\n\``)();
+    const mine = payLines(VIBE_RULES);
+    assert.equal(payLines(main).length, mine.length, 'the same pay lines exist on main');
+    let i = 0;
+    return main.replace(PAY_LINE, () => mine[i++]);
+};
 
 test('FLAG OFF (the default): the rules are byte-identical to the ones on main (compared with main\'s own file, not this branch\'s text)', (t) => {
     if (!MAIN_VIBE_JS) return t.skip('origin/main is not available in this checkout');
