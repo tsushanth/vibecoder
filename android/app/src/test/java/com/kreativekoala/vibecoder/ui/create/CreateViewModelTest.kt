@@ -360,6 +360,14 @@ class CreateViewModelTest {
         assertEquals("res:${com.kreativekoala.vibecoder.R.string.create_image_attach_failed}", vm.uiState.value.errorMessage)
     }
 
+    @Test fun an_image_error_after_a_links_error_does_not_offer_remove_links() = runTest {
+        val vm = vm(); startBuild(vm, "A recipe app like https://example.com")
+        assertTrue(vm.uiState.value.urlBlocked)
+        vm.setImageError()
+        assertEquals("res:${com.kreativekoala.vibecoder.R.string.create_image_attach_failed}", vm.uiState.value.errorMessage)
+        assertFalse(vm.uiState.value.urlBlocked)
+    }
+
     @Test fun signedOut_cannotGenerate() = runTest {
         every { auth.currentUser } returns null
         val vm = vm(); startBuild(vm)

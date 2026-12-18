@@ -596,7 +596,7 @@ class CreateViewModel @Inject constructor(
 
     /** The picked reference image could not be read (cloud-only file, revoked permission, too large). */
     fun setImageError() {
-        _uiState.update { it.copy(errorMessage = appContext.appString(R.string.create_image_attach_failed)) }
+        _uiState.update { it.copy(errorMessage = appContext.appString(R.string.create_image_attach_failed), urlBlocked = false) }
     }
 
     /**
