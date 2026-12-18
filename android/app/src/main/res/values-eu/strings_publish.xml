@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Gako edo pasahitz bat dago kodean idatzita</string>
     <string name="publish_security_anyone_can_delete">Edonork ezaba ditzake errenkadak</string>
     <string name="create_builds_left_today">Gaur %2$d sorkuntzetatik %1$d geratzen dira</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Orrian bertan idatzitako pasahitz batek soilik babesten duen administrazio-orria</string>
+    <string name="publish_security_anyone_can_write">Esteka duen edonork gehi dezake aplikazioaren edukia, adibidez produktuak edo prezioak</string>
+    <string name="publish_security_payment_from_url">Ordainketa egindakotzat jotzen da orriaren helbidea dela eta, eta edonork idatz dezake</string>
+    <string name="publish_security_open_guest_writes">Esteka duen edonork gehi ditzake errenkadak taula batean saioa hasi gabe</string>
+    <string name="publish_security_fix">Konpondu</string>
+    <string name="publish_security_failed">Segurtasun-egiaztapena ezin izan da exekutatu, beraz ez da ezer egiaztatu</string>
 </resources>

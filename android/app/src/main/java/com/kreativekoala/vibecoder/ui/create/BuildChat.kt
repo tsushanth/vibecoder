@@ -284,6 +284,7 @@ fun BuildChatThread(
                     plannedLink = plannedLink,
                     securityProjectId = chipsProject.ifEmpty { null },
                     securityRevision = state.tweakTurns.size,
+                    onSecurityFix = if (state.isTweaking) null else { words -> onTweak(words, com.kreativekoala.vibecoder.ui.publish.PublishSafety.VIA_SECURITY_FIX) },
                     chips = if (state.buildNextSteps.isEmpty()) null else {
                         val key = "$chipsProject:build"
                         NextStepChipsSpec(

@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">May key o password na nakasulat sa code</string>
     <string name="publish_security_anyone_can_delete">Kahit sino ay puwedeng magbura ng mga row</string>
     <string name="create_builds_left_today">%1$d sa %2$d build ang natitira ngayong araw</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Admin page na password lang na nakasulat sa page ang proteksyon</string>
+    <string name="publish_security_anyone_can_write">Kahit sino na may link ay puwedeng magdagdag ng sariling content ng app, gaya ng mga produkto o presyo</string>
+    <string name="publish_security_payment_from_url">Itinuturing na bayad na ang isang bayad dahil lang sa address ng page, na puwedeng i-type ng kahit sino</string>
+    <string name="publish_security_open_guest_writes">Kahit sino na may link ay puwedeng magdagdag ng mga row sa isang table nang hindi nagsa-sign in</string>
+    <string name="publish_security_fix">Ayusin</string>
+    <string name="publish_security_failed">Hindi nagawang patakbuhin ang security check, kaya walang nasuri</string>
 </resources>

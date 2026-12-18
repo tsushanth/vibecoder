@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Ada kunci atau kata laluan ditulis dalam kod</string>
     <string name="publish_security_anyone_can_delete">Sesiapa boleh memadam baris</string>
     <string name="create_builds_left_today">Tinggal %1$d daripada %2$d binaan hari ini</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Halaman admin yang dilindungi hanya oleh kata laluan yang ditulis dalam halaman</string>
+    <string name="publish_security_anyone_can_write">Sesiapa sahaja yang ada pautan boleh menambah kandungan app sendiri, seperti produk atau harga</string>
+    <string name="publish_security_payment_from_url">Pembayaran dianggap selesai hanya kerana alamat halaman, yang boleh ditaip oleh sesiapa sahaja</string>
+    <string name="publish_security_open_guest_writes">Sesiapa sahaja yang ada pautan boleh menambah baris pada jadual tanpa log masuk</string>
+    <string name="publish_security_fix">Betulkan</string>
+    <string name="publish_security_failed">Semakan keselamatan tidak dapat dijalankan, jadi tiada apa yang disemak</string>
 </resources>

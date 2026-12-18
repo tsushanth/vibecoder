@@ -635,6 +635,7 @@ export default function ProjectBuilderPage() {
           isListed={!!project.isPublic}
           onListedChange={(listed) => { if (store.project) store.setProject({ ...store.project, isPublic: listed }); }}
           onClose={() => { setShowPublish(false); setPublishOpenCount((n) => n + 1); }}
+          onSecurityFix={genStore.isGenerating || store.isReverting ? undefined : (words) => { void handleTweak(words, undefined, 'security_fix'); }}
           onPublished={(url) => {
             if (store.project) {
               store.setProject({ ...store.project, publishedUrl: url || null });

@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">En nyckel eller ett lösenord står i koden</string>
     <string name="publish_security_anyone_can_delete">Vem som helst kan radera rader</string>
     <string name="create_builds_left_today">%1$d av %2$d byggen kvar i dag</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">En adminsida som bara skyddas av ett lösenord skrivet på sidan</string>
+    <string name="publish_security_anyone_can_write">Alla med länken kan lägga till appens eget innehåll, till exempel produkter eller priser</string>
+    <string name="publish_security_payment_from_url">En betalning räknas som slutförd bara på grund av sidadressen, som vem som helst kan skriva in</string>
+    <string name="publish_security_open_guest_writes">Alla med länken kan lägga till rader i en tabell utan att logga in</string>
+    <string name="publish_security_fix">Åtgärda</string>
+    <string name="publish_security_failed">Säkerhetskontrollen kunde inte köras, så ingenting kontrollerades</string>
 </resources>

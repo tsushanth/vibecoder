@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">\'n Sleutel of wagwoord staan in die kode</string>
     <string name="publish_security_anyone_can_delete">Enigiemand kan rye uitvee</string>
     <string name="create_builds_left_today">%1$d van %2$d bouwerke oor vandag</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">\'n Admin-bladsy wat net deur \'n wagwoord beskerm word wat in die bladsy self geskryf is</string>
+    <string name="publish_security_anyone_can_write">Enigiemand met die skakel kan die toep se eie inhoud byvoeg, soos produkte of pryse</string>
+    <string name="publish_security_payment_from_url">\'n Betaling word as klaar beskou net weens die bladsyadres, wat enigiemand kan intik</string>
+    <string name="publish_security_open_guest_writes">Enigiemand met die skakel kan rye by \'n tabel voeg sonder om aan te meld</string>
+    <string name="publish_security_fix">Herstel dit</string>
+    <string name="publish_security_failed">Die sekuriteitskontrole kon nie loop nie, so niks is nagegaan nie</string>
 </resources>

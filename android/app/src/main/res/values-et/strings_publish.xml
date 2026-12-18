@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Koodis on kirjas võti või parool</string>
     <string name="publish_security_anyone_can_delete">Igaüks saab ridu kustutada</string>
     <string name="create_builds_left_today">Täna on jäänud %1$d ehitust %2$d-st</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Administraatori leht, mida kaitseb vaid lehele kirjutatud parool</string>
+    <string name="publish_security_anyone_can_write">Igaüks, kellel on link, saab lisada rakenduse enda sisu, näiteks tooteid või hindu</string>
+    <string name="publish_security_payment_from_url">Makse loetakse tehtuks ainult lehe aadressi põhjal, mille saab sisestada igaüks</string>
+    <string name="publish_security_open_guest_writes">Igaüks, kellel on link, saab lisada tabelisse ridu ilma sisse logimata</string>
+    <string name="publish_security_fix">Paranda see</string>
+    <string name="publish_security_failed">Turvakontrolli ei saanud käivitada, seega ei kontrollitud midagi</string>
 </resources>

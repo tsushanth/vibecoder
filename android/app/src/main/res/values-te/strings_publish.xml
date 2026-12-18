@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">కోడ్‌లో కీ లేదా పాస్‌వర్డ్ రాసి ఉంది</string>
     <string name="publish_security_anyone_can_delete">ఎవరైనా వరుసలను తొలగించగలరు</string>
     <string name="create_builds_left_today">ఈరోజు %2$d లో %1$d బిల్డ్‌లు మిగిలి ఉన్నాయి</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">పేజీలోనే రాసిన పాస్‌వర్డ్‌తో మాత్రమే రక్షించబడిన అడ్మిన్ పేజీ</string>
+    <string name="publish_security_anyone_can_write">లింక్ ఉన్న ఎవరైనా ఉత్పత్తులు లేదా ధరల వంటి యాప్ సొంత కంటెంట్‌ను జోడించవచ్చు</string>
+    <string name="publish_security_payment_from_url">ఎవరైనా టైప్ చేయగల పేజీ చిరునామా వల్లనే చెల్లింపు పూర్తయినట్లు పరిగణించబడుతుంది</string>
+    <string name="publish_security_open_guest_writes">లింక్ ఉన్న ఎవరైనా సైన్ ఇన్ చేయకుండానే టేబుల్‌లో వరుసలను జోడించవచ్చు</string>
+    <string name="publish_security_fix">సరిచేయి</string>
+    <string name="publish_security_failed">భద్రతా తనిఖీ అమలు కాలేదు, కాబట్టి ఏదీ తనిఖీ చేయబడలేదు</string>
 </resources>

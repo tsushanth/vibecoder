@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Në kod është shkruar një çelës ose fjalëkalim</string>
     <string name="publish_security_anyone_can_delete">Kushdo mund të fshijë rreshta</string>
     <string name="create_builds_left_today">Sot kanë mbetur %1$d nga %2$d ndërtime</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Një faqe administrimi e mbrojtur vetëm me një fjalëkalim të shkruar në faqe</string>
+    <string name="publish_security_anyone_can_write">Kushdo me lidhjen mund të shtojë përmbajtjen e vetë aplikacionit, si produkte ose çmime</string>
+    <string name="publish_security_payment_from_url">Një pagesë konsiderohet e kryer vetëm nga adresa e faqes, të cilën kushdo mund ta shkruajë</string>
+    <string name="publish_security_open_guest_writes">Kushdo me lidhjen mund të shtojë rreshta në një tabelë pa u identifikuar</string>
+    <string name="publish_security_fix">Rregulloje</string>
+    <string name="publish_security_failed">Kontrolli i sigurisë nuk mund të ekzekutohej, ndaj nuk u kontrollua asgjë</string>
 </resources>

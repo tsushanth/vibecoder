@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Կոդում գրված է բանալի կամ գաղտնաբառ</string>
     <string name="publish_security_anyone_can_delete">Ցանկացած մեկը կարող է ջնջել տողեր</string>
     <string name="create_builds_left_today">Այսօր մնացել է %1$d կառուցում %2$d-ից</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Ադմինի էջ, որը պաշտպանված է միայն էջում գրված գաղտնաբառով</string>
+    <string name="publish_security_anyone_can_write">Հղում ունեցող ցանկացած մարդ կարող է ավելացնել հավելվածի սեփական բովանդակությունը, օրինակ՝ ապրանքներ կամ գներ</string>
+    <string name="publish_security_payment_from_url">Վճարումը համարվում է կատարված միայն էջի հասցեի պատճառով, որը ցանկացած մարդ կարող է մուտքագրել</string>
+    <string name="publish_security_open_guest_writes">Հղում ունեցող ցանկացած մարդ կարող է տողեր ավելացնել աղյուսակում առանց մուտք գործելու</string>
+    <string name="publish_security_fix">Ուղղել</string>
+    <string name="publish_security_failed">Անվտանգության ստուգումը չհաջողվեց գործարկել, ուստի ոչինչ չստուգվեց</string>
 </resources>

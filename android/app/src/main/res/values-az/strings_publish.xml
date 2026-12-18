@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Kodda açar və ya parol yazılıb</string>
     <string name="publish_security_anyone_can_delete">Hər kəs sətirləri silə bilər</string>
     <string name="create_builds_left_today">Bu gün %2$d qurulumdan %1$d qalıb</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Yalnız səhifənin içində yazılmış parolla qorunan admin səhifəsi</string>
+    <string name="publish_security_anyone_can_write">Linki olan hər kəs tətbiqin öz məzmununu, məsələn məhsulları və ya qiymətləri əlavə edə bilər</string>
+    <string name="publish_security_payment_from_url">Ödəniş yalnız səhifə ünvanına görə tamamlanmış sayılır, bunu isə hər kəs yaza bilər</string>
+    <string name="publish_security_open_guest_writes">Linki olan hər kəs daxil olmadan cədvələ sətirlər əlavə edə bilər</string>
+    <string name="publish_security_fix">Düzəlt</string>
+    <string name="publish_security_failed">Təhlükəsizlik yoxlaması işləmədi, buna görə heç nə yoxlanmadı</string>
 </resources>

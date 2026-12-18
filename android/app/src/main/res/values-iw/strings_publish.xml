@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">מפתח או סיסמה כתובים בקוד</string>
     <string name="publish_security_anyone_can_delete">כל אחד יכול למחוק שורות</string>
     <string name="create_builds_left_today">נותרו היום %1$d מתוך %2$d בניות</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">דף ניהול המוגן רק בסיסמה שכתובה בדף</string>
+    <string name="publish_security_anyone_can_write">כל מי שיש לו את הקישור יכול להוסיף תוכן של האפליקציה, כמו מוצרים או מחירים</string>
+    <string name="publish_security_payment_from_url">תשלום נחשב כבוצע רק בגלל כתובת הדף, שכל אחד יכול להקליד</string>
+    <string name="publish_security_open_guest_writes">כל מי שיש לו את הקישור יכול להוסיף שורות לטבלה בלי להתחבר</string>
+    <string name="publish_security_fix">תקן</string>
+    <string name="publish_security_failed">בדיקת האבטחה לא הצליחה לרוץ, ולכן שום דבר לא נבדק</string>
 </resources>

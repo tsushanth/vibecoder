@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Kodā ierakstīta atslēga vai parole</string>
     <string name="publish_security_anyone_can_delete">Ikviens var dzēst rindas</string>
     <string name="create_builds_left_today">Šodien atlikuši %1$d no %2$d būvējumiem</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Administratora lapa, ko aizsargā tikai lapā ierakstīta parole</string>
+    <string name="publish_security_anyone_can_write">Ikviens ar saiti var pievienot paša lietotnes saturu, piemēram, produktus vai cenas</string>
+    <string name="publish_security_payment_from_url">Maksājums tiek uzskatīts par veiktu tikai lapas adreses dēļ, ko var ievadīt ikviens</string>
+    <string name="publish_security_open_guest_writes">Ikviens ar saiti var pievienot rindas tabulai bez pieteikšanās</string>
+    <string name="publish_security_fix">Labot</string>
+    <string name="publish_security_failed">Drošības pārbaudi neizdevās palaist, tāpēc nekas netika pārbaudīts</string>
 </resources>

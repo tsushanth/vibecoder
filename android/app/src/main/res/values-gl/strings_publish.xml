@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Hai unha clave ou contrasinal escrito no código</string>
     <string name="publish_security_anyone_can_delete">Calquera pode borrar filas</string>
     <string name="create_builds_left_today">Hoxe quedan %1$d de %2$d creacións</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Unha páxina de administración protexida só por un contrasinal escrito na propia páxina</string>
+    <string name="publish_security_anyone_can_write">Calquera persoa coa ligazón pode engadir contido propio da app, como produtos ou prezos</string>
+    <string name="publish_security_payment_from_url">Un pagamento dase por feito só polo enderezo da páxina, que calquera pode escribir</string>
+    <string name="publish_security_open_guest_writes">Calquera persoa coa ligazón pode engadir filas a unha táboa sen iniciar sesión</string>
+    <string name="publish_security_fix">Corrixir</string>
+    <string name="publish_security_failed">Non se puido executar a comprobación de seguranza, así que non se comprobou nada</string>
 </resources>

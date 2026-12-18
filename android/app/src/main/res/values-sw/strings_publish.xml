@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Ufunguo au nenosiri limeandikwa kwenye msimbo</string>
     <string name="publish_security_anyone_can_delete">Yeyote anaweza kufuta safu</string>
     <string name="create_builds_left_today">Zimebaki %1$d kati ya %2$d za kujenga leo</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Ukurasa wa msimamizi unaolindwa tu na nenosiri lililoandikwa kwenye ukurasa</string>
+    <string name="publish_security_anyone_can_write">Yeyote mwenye kiungo anaweza kuongeza maudhui ya programu yenyewe, kama bidhaa au bei</string>
+    <string name="publish_security_payment_from_url">Malipo huhesabiwa kuwa yamekamilika kwa sababu tu ya anwani ya ukurasa, ambayo yeyote anaweza kuiandika</string>
+    <string name="publish_security_open_guest_writes">Yeyote mwenye kiungo anaweza kuongeza safu kwenye jedwali bila kuingia</string>
+    <string name="publish_security_fix">Rekebisha</string>
+    <string name="publish_security_failed">Ukaguzi wa usalama haukuweza kufanya kazi, kwa hiyo hakuna kilichokaguliwa</string>
 </resources>

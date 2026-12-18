@@ -144,7 +144,14 @@
         "hint": "你仍然可以发布。如需修复，请在聊天中提出修改。",
         "public_admin": "有一个任何人都能打开的管理页面",
         "secret_in_code": "代码中写有密钥或密码",
-        "anyone_can_delete": "任何人都可以删除数据"
+        "anyone_can_delete": "任何人都可以删除数据",
+        "failed": "安全检查未能运行，所以这次什么都没有检查。",
+        "fixIt": "修复",
+        "hintFix": "你仍然可以发布。“修复”会请 VibeBuild 做这项修改，计为一次修改。",
+        "page_password": "管理页面只靠写在页面里的密码保护",
+        "anyone_can_write": "任何拿到链接的人都能添加应用自己的内容（商品、价格或设置）",
+        "payment_from_url": "仅凭页面地址就算作已付款，而地址谁都能输入",
+        "open_guest_writes": "任何拿到链接的人无需登录就能向表中添加行"
       }
     },
     "explore": {

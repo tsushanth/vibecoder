@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">कोडमा की वा पासवर्ड लेखिएको छ</string>
     <string name="publish_security_anyone_can_delete">जो कोहीले पङ्क्तिहरू मेटाउन सक्छन्</string>
     <string name="create_builds_left_today">आज %2$d मध्ये %1$d बिल्ड बाँकी छन्</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">पेजमै लेखिएको पासवर्डले मात्र सुरक्षित गरिएको एडमिन पेज</string>
+    <string name="publish_security_anyone_can_write">लिङ्क भएको जोसुकैले उत्पादन वा मूल्य जस्ता एपको आफ्नै सामग्री थप्न सक्छ</string>
+    <string name="publish_security_payment_from_url">जोसुकैले टाइप गर्न सक्ने पेजको ठेगानाकै कारण भुक्तानी पूरा भएको मानिन्छ</string>
+    <string name="publish_security_open_guest_writes">लिङ्क भएको जोसुकैले साइन इन नगरी तालिकामा पङ्क्ति थप्न सक्छ</string>
+    <string name="publish_security_fix">ठीक गर्नुहोस्</string>
+    <string name="publish_security_failed">सुरक्षा जाँच चलाउन सकिएन, त्यसैले केही पनि जाँच गरिएन</string>
 </resources>

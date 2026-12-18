@@ -482,6 +482,7 @@ fun ProjectDetailScreen(
                                 plannedLink = com.kreativekoala.vibecoder.ui.publish.PublishLink.forSubdomain(plannedSubdomain),
                                 securityProjectId = project.id,
                                 securityRevision = project.tweakCount,
+                                onSecurityFix = if (uiState.isTweaking) null else { words -> viewModel.fixSecurity(words) },
                                 onIdea = { slot, text ->
                                     com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents.tweakTapped(category, slot)
                                     viewModel.openPreviewWithTweak(text)

@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">ቁልፍ ወይም የይለፍ ቃል በኮዱ ውስጥ ተጽፏል</string>
     <string name="publish_security_anyone_can_delete">ማንም ረድፎችን መሰረዝ ይችላል</string>
     <string name="create_builds_left_today">ዛሬ ከ%2$d ግንባታዎች %1$d ቀርተዋል</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">በገጹ ውስጥ በተጻፈ የይለፍ ቃል ብቻ የተጠበቀ የአስተዳዳሪ ገጽ</string>
+    <string name="publish_security_anyone_can_write">አገናኙ ያለው ማንኛውም ሰው የመተግበሪያውን የራሱ ይዘት ለምሳሌ ምርቶችን ወይም ዋጋዎችን ማከል ይችላል</string>
+    <string name="publish_security_payment_from_url">ማንኛውም ሰው መጻፍ በሚችለው የገጽ አድራሻ ብቻ ክፍያ እንደተጠናቀቀ ይቆጠራል</string>
+    <string name="publish_security_open_guest_writes">አገናኙ ያለው ማንኛውም ሰው ሳይገባ ወደ ሰንጠረዥ ረድፎችን ማከል ይችላል</string>
+    <string name="publish_security_fix">አስተካክለው</string>
+    <string name="publish_security_failed">የደህንነት ፍተሻው መሄድ አልቻለም፣ ስለዚህ ምንም አልተፈተሸም</string>
 </resources>

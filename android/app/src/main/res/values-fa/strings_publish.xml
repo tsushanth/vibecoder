@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">یک کلید یا رمز عبور در کد نوشته شده است</string>
     <string name="publish_security_anyone_can_delete">هر کسی می‌تواند ردیف‌ها را حذف کند</string>
     <string name="create_builds_left_today">امروز %1$d از %2$d ساخت باقی مانده است</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">یک صفحه مدیریت که فقط با رمزی که در خود صفحه نوشته شده محافظت می‌شود</string>
+    <string name="publish_security_anyone_can_write">هر کسی که پیوند را داشته باشد می‌تواند محتوای خود برنامه، مثل محصولات یا قیمت‌ها، را اضافه کند</string>
+    <string name="publish_security_payment_from_url">پرداخت فقط به خاطر نشانی صفحه انجام‌شده حساب می‌شود، در حالی که هر کسی می‌تواند آن را تایپ کند</string>
+    <string name="publish_security_open_guest_writes">هر کسی که پیوند را داشته باشد می‌تواند بدون ورود به حساب، ردیف‌هایی به جدول اضافه کند</string>
+    <string name="publish_security_fix">درستش کن</string>
+    <string name="publish_security_failed">بررسی امنیتی اجرا نشد، پس چیزی بررسی نشد</string>
 </resources>

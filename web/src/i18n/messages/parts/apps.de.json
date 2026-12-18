@@ -147,7 +147,14 @@
         "hint": "Du kannst trotzdem veröffentlichen. Bitte im Chat um die Änderung, um es zu beheben.",
         "public_admin": "Eine Admin-Seite, die jeder öffnen kann",
         "secret_in_code": "Ein Schlüssel oder Passwort steht im Code",
-        "anyone_can_delete": "Jeder kann Einträge löschen"
+        "anyone_can_delete": "Jeder kann Einträge löschen",
+        "failed": "Die Sicherheitsprüfung konnte nicht laufen, diesmal wurde also nichts geprüft.",
+        "fixIt": "Beheben",
+        "hintFix": "Du kannst trotzdem veröffentlichen. „Beheben“ bittet VibeBuild um die Änderung; sie zählt als eine Änderung.",
+        "page_password": "Eine Admin-Seite, die nur durch ein im Code stehendes Passwort geschützt ist",
+        "anyone_can_write": "Jeder mit dem Link kann eigene Inhalte der App hinzufügen (Produkte, Preise oder Einstellungen)",
+        "payment_from_url": "Eine Zahlung gilt allein wegen der Seitenadresse als erledigt – die kann jeder eintippen",
+        "open_guest_writes": "Jeder mit dem Link kann ohne Anmeldung Einträge zu einer Tabelle hinzufügen"
       }
     },
     "explore": {

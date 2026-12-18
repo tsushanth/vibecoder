@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">कोड में कोई की या पासवर्ड लिखा है</string>
     <string name="publish_security_anyone_can_delete">कोई भी पंक्तियाँ हटा सकता है</string>
     <string name="create_builds_left_today">आज %2$d में से %1$d बिल्ड बाकी हैं</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">एक एडमिन पेज जो सिर्फ़ पेज में लिखे पासवर्ड से सुरक्षित है</string>
+    <string name="publish_security_anyone_can_write">लिंक वाला कोई भी ऐप की अपनी सामग्री (प्रोडक्ट, कीमतें या सेटिंग्स) जोड़ सकता है</string>
+    <string name="publish_security_payment_from_url">सिर्फ़ पेज के पते से भुगतान पूरा मान लिया जाता है, जिसे कोई भी टाइप कर सकता है</string>
+    <string name="publish_security_open_guest_writes">लिंक वाला कोई भी बिना साइन इन किए किसी टेबल में पंक्तियाँ जोड़ सकता है</string>
+    <string name="publish_security_fix">ठीक करें</string>
+    <string name="publish_security_failed">सुरक्षा जाँच नहीं चल पाई, इसलिए इस बार कुछ भी जाँचा नहीं गया।</string>
 </resources>

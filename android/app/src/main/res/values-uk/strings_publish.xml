@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">У коді записано ключ або пароль</string>
     <string name="publish_security_anyone_can_delete">Будь-хто може видаляти рядки</string>
     <string name="create_builds_left_today">Сьогодні залишилося %1$d з %2$d збірок</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Сторінка адміністратора, захищена лише паролем, написаним на самій сторінці</string>
+    <string name="publish_security_anyone_can_write">Будь-хто з посиланням може додати власний вміст застосунку, наприклад товари чи ціни</string>
+    <string name="publish_security_payment_from_url">Платіж вважається виконаним лише через адресу сторінки, яку може ввести будь-хто</string>
+    <string name="publish_security_open_guest_writes">Будь-хто з посиланням може додавати рядки в таблицю без входу</string>
+    <string name="publish_security_fix">Виправити</string>
+    <string name="publish_security_failed">Перевірку безпеки не вдалося виконати, тому нічого не перевірено</string>
 </resources>

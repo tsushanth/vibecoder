@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Кодонд түлхүүр эсвэл нууц үг бичигдсэн байна</string>
     <string name="publish_security_anyone_can_delete">Хэн ч мөр устгаж болно</string>
     <string name="create_builds_left_today">Өнөөдөр %2$d бүтээлээс %1$d үлдсэн</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Зөвхөн хуудсан дээр бичсэн нууц үгээр хамгаалсан админ хуудас</string>
+    <string name="publish_security_anyone_can_write">Холбоос бүхий хэн ч бүтээгдэхүүн, үнэ зэрэг аппын өөрийн контентыг нэмж чадна</string>
+    <string name="publish_security_payment_from_url">Хэн ч бичиж чадах хуудасны хаягаас болоод төлбөр хийгдсэн гэж тооцогддог</string>
+    <string name="publish_security_open_guest_writes">Холбоос бүхий хэн ч нэвтрэхгүйгээр хүснэгтэд мөр нэмж чадна</string>
+    <string name="publish_security_fix">Засах</string>
+    <string name="publish_security_failed">Аюулгүй байдлын шалгалтыг ажиллуулж чадсангүй, тиймээс юу ч шалгагдаагүй</string>
 </resources>

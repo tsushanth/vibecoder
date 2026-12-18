@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Kulcs vagy jelszó van a kódba írva</string>
     <string name="publish_security_anyone_can_delete">Bárki törölhet sorokat</string>
     <string name="create_builds_left_today">Ma még %1$d / %2$d build maradt</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Csak az oldalba írt jelszóval védett admin oldal</string>
+    <string name="publish_security_anyone_can_write">A linkkel bárki hozzáadhat az alkalmazás saját tartalmaihoz, például termékeket vagy árakat</string>
+    <string name="publish_security_payment_from_url">A fizetés pusztán az oldal címe alapján teljesítettnek számít, amit bárki beírhat</string>
+    <string name="publish_security_open_guest_writes">A linkkel bárki hozzáadhat sorokat egy táblázathoz bejelentkezés nélkül</string>
+    <string name="publish_security_fix">Javítás</string>
+    <string name="publish_security_failed">A biztonsági ellenőrzést nem sikerült futtatni, így semmi sem lett ellenőrizve</string>
 </resources>

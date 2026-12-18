@@ -14,7 +14,7 @@ import { useCreatorVisits } from '@/lib/useCreatorVisits';
 import { ownerHref } from '@/lib/visits';
 import { OwnerAppLink } from '@/components/project/OwnerAppLink';
 import { ShareKit } from '@/components/project/ShareKit';
-import { appLinkFor, exploreKey, findingKey, loadSecurityCheck, type SecurityResult } from '@/lib/securityCheck';
+import { appLinkFor, exploreKey, findingKey, loadSecurityCheck, type SecurityState } from '@/lib/securityCheck';
 
 interface Props {
   projectId: string;
@@ -27,9 +27,11 @@ interface Props {
   onListedChange?: (listed: boolean) => void;
   onClose: () => void;
   onPublished: (url: string) => void;
+  /** "Fix it" on a serious security finding: sends the server's fixed change request as a normal change (via 'security_fix'). */
+  onSecurityFix?: (words: string) => void;
 }
 
-export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSubdomain, isListed = false, onListedChange, onClose, onPublished }: Props) {
+export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSubdomain, isListed = false, onListedChange, onClose, onPublished, onSecurityFix }: Props) {
   const t = useTranslations();
   const ta = useTranslations('apps.publish');
   const [subdomain, setSubdomain] = useState(suggestedSubdomain ?? '');
@@ -42,8 +44,8 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
   const [isUndeploying, setIsUndeploying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  // Pre-publish security findings (information only, never blocks publishing). undefined while loading, null when unavailable.
-  const [security, setSecurity] = useState<SecurityResult | null | undefined>(undefined);
+  // Pre-publish security findings (information only, never blocks publishing). undefined while loading, 'failed' when the check could not run.
+  const [security, setSecurity] = useState<SecurityState>(undefined);
   const visits = useCreatorVisits(liveUrl ? userId : null, liveUrl ?? '');
 
   // Whether the app is shown on the public Explore page. Off by default; changing it saves straight away.
@@ -283,21 +285,37 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
   const visibilityLine = (
     <p className="mt-2 text-sm text-muted">{ta('visibility')} {ta(exploreKey(listed))}</p>
   );
-  const securityBlock = security ? (
+  const securityBlock = security === undefined ? null : (
     <div className="mt-5 border-t border-border pt-4" aria-live="polite">
       <p className="text-sm font-semibold text-foreground">{ta('security.heading')}</p>
-      {security.findings.length === 0 ? (
+      {security === 'failed' ? (
+        <p className="mt-1 text-sm text-muted">{ta('security.failed')}</p>
+      ) : security.findings.length === 0 ? (
         <p className="mt-1 text-sm text-success">{ta('security.clean')}</p>
       ) : (
         <>
-          <ul className="mt-1 space-y-1 text-sm text-warning">
-            {security.findings.map((k) => <li key={k} className="flex gap-2"><span aria-hidden="true">!</span><span>{ta(findingKey(k))}</span></li>)}
+          <ul className="mt-1 space-y-2 text-sm">
+            {security.findings.map((f) => (
+              <li key={f.kind} className={`flex items-start gap-2 ${f.severity === 'serious' ? 'text-warning' : 'text-muted'}`}>
+                <span aria-hidden="true">{f.severity === 'serious' ? '!' : 'i'}</span>
+                <span className="flex-1">{ta(findingKey(f.kind))}</span>
+                {f.fixWords && onSecurityFix && (
+                  <button
+                    type="button"
+                    className="shrink-0 rounded-md border border-border px-2 py-0.5 text-xs font-medium text-foreground transition hover:bg-surface"
+                    onClick={() => { onSecurityFix(f.fixWords as string); onClose(); }}
+                  >
+                    {ta('security.fixIt')}
+                  </button>
+                )}
+              </li>
+            ))}
           </ul>
-          <p className="mt-1.5 text-xs text-muted">{ta('security.hint')}</p>
+          <p className="mt-1.5 text-xs text-muted">{ta(security.findings.some((f) => f.fixWords) && onSecurityFix ? 'security.hintFix' : 'security.hint')}</p>
         </>
       )}
     </div>
-  ) : null;
+  );
 
   const isPro = effectiveTier(subscriptionTier) !== 'free';
   const exploreToggle = (

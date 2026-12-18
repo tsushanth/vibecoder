@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">코드에 키 또는 비밀번호가 적혀 있습니다</string>
     <string name="publish_security_anyone_can_delete">누구나 행을 삭제할 수 있습니다</string>
     <string name="create_builds_left_today">오늘 남은 빌드: %2$d회 중 %1$d회</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">페이지에 적힌 비밀번호로만 보호되는 관리자 페이지</string>
+    <string name="publish_security_anyone_can_write">링크가 있는 누구나 앱 자체 콘텐츠(상품, 가격, 설정)를 추가할 수 있음</string>
+    <string name="publish_security_payment_from_url">누구나 입력할 수 있는 페이지 주소만으로 결제가 완료된 것으로 처리됨</string>
+    <string name="publish_security_open_guest_writes">링크가 있는 누구나 로그인 없이 표에 행을 추가할 수 있음</string>
+    <string name="publish_security_fix">고치기</string>
+    <string name="publish_security_failed">보안 검사를 실행하지 못해 이번에는 아무것도 확인하지 않았습니다.</string>
 </resources>

@@ -147,7 +147,14 @@
         "hint": "You can still publish. To fix it, ask for the change in the chat.",
         "public_admin": "An admin page anyone can open",
         "secret_in_code": "A key or password is written in the code",
-        "anyone_can_delete": "Anyone can delete rows"
+        "anyone_can_delete": "Anyone can delete rows",
+        "failed": "The security check could not run, so nothing was checked this time.",
+        "fixIt": "Fix it",
+        "hintFix": "You can still publish. \"Fix it\" asks VibeBuild for the change; it counts as one change.",
+        "page_password": "An admin page protected only by a password written in the page",
+        "anyone_can_write": "Anyone with the link can add the app's own content, such as products, prices or settings",
+        "payment_from_url": "A payment counts as done just because of the page address, which anyone can type",
+        "open_guest_writes": "Anyone with the link can add rows to a table, without signing in"
       }
     },
     "explore": {

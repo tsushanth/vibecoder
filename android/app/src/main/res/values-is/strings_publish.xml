@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Lykill eða lykilorð er skrifað í kóðann</string>
     <string name="publish_security_anyone_can_delete">Hver sem er getur eytt línum</string>
     <string name="create_builds_left_today">%1$d af %2$d smíðum eftir í dag</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Stjórnunarsíða sem er aðeins varin með lykilorði sem er skrifað á síðunni</string>
+    <string name="publish_security_anyone_can_write">Hver sem er með hlekkinn getur bætt við efni appsins, eins og vörum eða verðum</string>
+    <string name="publish_security_payment_from_url">Greiðsla telst lokið aðeins vegna veffangs síðunnar, sem hver sem er getur slegið inn</string>
+    <string name="publish_security_open_guest_writes">Hver sem er með hlekkinn getur bætt línum í töflu án þess að skrá sig inn</string>
+    <string name="publish_security_fix">Laga þetta</string>
+    <string name="publish_security_failed">Ekki var hægt að keyra öryggisathugunina, svo ekkert var athugað</string>
 </resources>

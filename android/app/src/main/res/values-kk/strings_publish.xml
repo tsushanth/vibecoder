@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Кодта кілт немесе құпиясөз жазылған</string>
     <string name="publish_security_anyone_can_delete">Кез келген адам жолдарды жоя алады</string>
     <string name="create_builds_left_today">Бүгін %2$d құрастырудың %1$d қалды</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Тек беттің ішінде жазылған құпиясөзбен қорғалған әкімші беті</string>
+    <string name="publish_security_anyone_can_write">Сілтемесі бар кез келген адам қолданбаның өз мазмұнын, мысалы, өнімдер мен бағаларды қоса алады</string>
+    <string name="publish_security_payment_from_url">Төлем тек бет мекенжайы бойынша орындалды деп саналады, оны кез келген адам енгізе алады</string>
+    <string name="publish_security_open_guest_writes">Сілтемесі бар кез келген адам жүйеге кірмей-ақ кестеге жолдар қоса алады</string>
+    <string name="publish_security_fix">Түзету</string>
+    <string name="publish_security_failed">Қауіпсіздік тексерісін іске қосу мүмкін болмады, сондықтан ештеңе тексерілмеді</string>
 </resources>

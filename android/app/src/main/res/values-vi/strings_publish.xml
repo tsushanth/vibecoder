@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Có khóa hoặc mật khẩu viết trong mã</string>
     <string name="publish_security_anyone_can_delete">Ai cũng có thể xóa hàng</string>
     <string name="create_builds_left_today">Hôm nay còn %1$d/%2$d lượt tạo</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Trang quản trị chỉ được bảo vệ bằng mật khẩu viết ngay trên trang</string>
+    <string name="publish_security_anyone_can_write">Bất kỳ ai có liên kết đều có thể thêm nội dung riêng của ứng dụng, như sản phẩm hoặc giá</string>
+    <string name="publish_security_payment_from_url">Thanh toán được tính là hoàn tất chỉ nhờ địa chỉ trang, mà ai cũng có thể gõ</string>
+    <string name="publish_security_open_guest_writes">Bất kỳ ai có liên kết đều có thể thêm hàng vào bảng mà không cần đăng nhập</string>
+    <string name="publish_security_fix">Sửa lỗi</string>
+    <string name="publish_security_failed">Không thể chạy kiểm tra bảo mật nên chưa kiểm tra được gì</string>
 </resources>

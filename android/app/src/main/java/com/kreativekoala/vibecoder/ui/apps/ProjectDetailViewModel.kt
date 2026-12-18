@@ -205,6 +205,12 @@ class ProjectDetailViewModel @Inject constructor(
         loadPreview()
     }
 
+    /** "Fix it" on the publish card: the server's fixed change request runs as a change, shown in the preview like any change. */
+    fun fixSecurity(words: String) {
+        tweakProject(words, via = com.kreativekoala.vibecoder.ui.publish.PublishSafety.VIA_SECURITY_FIX)
+        loadPreview()
+    }
+
     /** [autoNameFrom] set means the name was chosen for the person: if it is taken (HTTP 409) another is tried, up to three more times. */
     private suspend fun deployWithRetry(projectId: String, userId: String, subdomain: String, via: String?, autoNameFrom: String?): com.kreativekoala.vibecoder.data.model.DeployResponse {
         var name = subdomain

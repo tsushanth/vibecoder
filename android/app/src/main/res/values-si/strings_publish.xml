@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">කේතයේ යතුරක් හෝ මුරපදයක් ලියා ඇත</string>
     <string name="publish_security_anyone_can_delete">ඕනෑම අයෙකුට පේළි මැකිය හැක</string>
     <string name="create_builds_left_today">අද නිර්මාණ %2$d න් %1$d ක් ඉතිරිව ඇත</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">පිටුවේම ලියා ඇති මුරපදයකින් පමණක් ආරක්ෂා කළ පරිපාලක පිටුවක්</string>
+    <string name="publish_security_anyone_can_write">සබැඳිය ඇති ඕනෑම කෙනෙකුට නිෂ්පාදන හෝ මිල ගණන් වැනි යෙදුමේ තමන්ගේම අන්තර්ගතය එක් කළ හැක</string>
+    <string name="publish_security_payment_from_url">ඕනෑම කෙනෙකුට ටයිප් කළ හැකි පිටුවේ ලිපිනය නිසාම ගෙවීමක් සම්පූර්ණ වූවා ලෙස සලකයි</string>
+    <string name="publish_security_open_guest_writes">සබැඳිය ඇති ඕනෑම කෙනෙකුට පුරනය නොවී වගුවකට පේළි එක් කළ හැක</string>
+    <string name="publish_security_fix">නිවැරදි කරන්න</string>
+    <string name="publish_security_failed">ආරක්ෂක පරීක්ෂාව ක්‍රියාත්මක කළ නොහැකි විය, එබැවින් කිසිවක් පරීක්ෂා නොකළේය</string>
 </resources>

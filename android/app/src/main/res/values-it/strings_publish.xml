@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Nel codice è scritta una chiave o una password</string>
     <string name="publish_security_anyone_can_delete">Chiunque può eliminare righe</string>
     <string name="create_builds_left_today">Oggi restano %1$d creazioni su %2$d</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Una pagina di amministrazione protetta solo da una password scritta nella pagina</string>
+    <string name="publish_security_anyone_can_write">Chiunque abbia il link può aggiungere contenuti dell\'app (prodotti, prezzi o impostazioni)</string>
+    <string name="publish_security_payment_from_url">Un pagamento risulta fatto solo per l\'indirizzo della pagina, che chiunque può digitare</string>
+    <string name="publish_security_open_guest_writes">Chiunque abbia il link può aggiungere righe a una tabella senza accedere</string>
+    <string name="publish_security_fix">Correggi</string>
+    <string name="publish_security_failed">Il controllo di sicurezza non è riuscito a partire, quindi questa volta non è stato controllato nulla.</string>
 </resources>

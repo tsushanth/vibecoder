@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Koodiin on kirjoitettu avain tai salasana</string>
     <string name="publish_security_anyone_can_delete">Kuka tahansa voi poistaa rivejä</string>
     <string name="create_builds_left_today">Tänään jäljellä %1$d/%2$d koontia</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Hallintasivu, jota suojaa vain sivulle kirjoitettu salasana</string>
+    <string name="publish_security_anyone_can_write">Kuka tahansa linkin haltija voi lisätä sovelluksen omaa sisältöä, kuten tuotteita tai hintoja</string>
+    <string name="publish_security_payment_from_url">Maksu katsotaan tehdyksi pelkän sivun osoitteen perusteella, jonka kuka tahansa voi kirjoittaa</string>
+    <string name="publish_security_open_guest_writes">Kuka tahansa linkin haltija voi lisätä rivejä taulukkoon kirjautumatta sisään</string>
+    <string name="publish_security_fix">Korjaa</string>
+    <string name="publish_security_failed">Tietoturvatarkistusta ei voitu suorittaa, joten mitään ei tarkistettu</string>
 </resources>

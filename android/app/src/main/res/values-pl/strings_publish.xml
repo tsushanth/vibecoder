@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">W kodzie zapisano klucz lub hasło</string>
     <string name="publish_security_anyone_can_delete">Każdy może usuwać wiersze</string>
     <string name="create_builds_left_today">Dziś zostało %1$d z %2$d kompilacji</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Strona administratora chroniona tylko hasłem zapisanym na stronie</string>
+    <string name="publish_security_anyone_can_write">Każdy z linkiem może dodawać własne treści aplikacji, np. produkty lub ceny</string>
+    <string name="publish_security_payment_from_url">Płatność jest uznawana za wykonaną tylko przez adres strony, który każdy może wpisać</string>
+    <string name="publish_security_open_guest_writes">Każdy z linkiem może dodawać wiersze do tabeli bez logowania</string>
+    <string name="publish_security_fix">Napraw</string>
+    <string name="publish_security_failed">Nie udało się uruchomić kontroli bezpieczeństwa, więc nic nie sprawdzono</string>
 </resources>

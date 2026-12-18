@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Kode įrašytas raktas arba slaptažodis</string>
     <string name="publish_security_anyone_can_delete">Bet kas gali trinti eilutes</string>
     <string name="create_builds_left_today">Šiandien liko %1$d iš %2$d kūrimų</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Administratoriaus puslapis, apsaugotas tik puslapyje įrašytu slaptažodžiu</string>
+    <string name="publish_security_anyone_can_write">Bet kas, turintis nuorodą, gali pridėti pačios programėlės turinį, pvz., produktus ar kainas</string>
+    <string name="publish_security_payment_from_url">Mokėjimas laikomas atliktu vien dėl puslapio adreso, kurį gali įvesti bet kas</string>
+    <string name="publish_security_open_guest_writes">Bet kas, turintis nuorodą, gali pridėti eilučių į lentelę neprisijungęs</string>
+    <string name="publish_security_fix">Ištaisyti</string>
+    <string name="publish_security_failed">Nepavyko paleisti saugumo patikros, todėl niekas nebuvo patikrinta</string>
 </resources>

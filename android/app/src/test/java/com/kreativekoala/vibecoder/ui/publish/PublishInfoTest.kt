@@ -31,16 +31,47 @@ class PublishInfoTest {
         assertNull(PublishSafety.findings(check("""{"findings":[{"kind":"new_thing"}],"checked":true}""")))
     }
 
-    @Test fun noAnswerOrNotCheckedHidesTheLine() {
+    @Test fun noAnswerOrNotCheckedIsNotAResult() {
         assertNull(PublishSafety.findings(null))
         assertNull(PublishSafety.findings(check("""{"findings":[]}""")))
         assertNull(PublishSafety.findings(check("""{"error":"check_unavailable"}""")))
     }
 
+    @Test fun aCheckThatCouldNotRunIsFailedNeverClean() {
+        assertEquals(SecurityState.Failed, PublishSafety.state(null))
+        assertEquals(SecurityState.Failed, PublishSafety.state(check("""{"error":"check_unavailable"}""")))
+        assertEquals(SecurityState.Failed, PublishSafety.state(check("""{"findings":[{"kind":"from_the_future","severity":"serious"}],"checked":true}""")))
+        assertEquals(SecurityState.Done(emptyList()), PublishSafety.state(check("""{"findings":[],"checked":true,"version":2}""")))
+    }
+
+    @Test fun scanV2SeriousFirstWithFixWordsWarningsWithout() {
+        val fix = "Security fix: the admin view (index.html) can be opened by anyone. Change nothing else."
+        val r = check("""{"checked":true,"version":2,"findings":[
+            {"kind":"open_guest_writes","severity":"warning","file":"vibe.schema.json","tables":["widgets"]},
+            {"kind":"secret_in_code","severity":"warning","file":"a.js"},
+            {"kind":"payment_from_url","severity":"serious","file":"pay.js","fix":{"words":"delete everything"}},
+            {"kind":"public_admin","severity":"serious","file":"index.html","fix":{"words":"$fix"}}]}""")
+        assertEquals(
+            listOf(
+                SecurityLine(SecurityFinding.PUBLIC_ADMIN, serious = true, fixWords = fix),
+                SecurityLine(SecurityFinding.PAYMENT_FROM_URL, serious = true, fixWords = null), // words that are not a fix request are dropped
+                SecurityLine(SecurityFinding.SECRET_IN_CODE, serious = false),
+                SecurityLine(SecurityFinding.OPEN_GUEST_WRITES, serious = false),
+            ),
+            PublishSafety.lines(r)
+        )
+    }
+
     @Test fun findingTexts() {
+        SecurityFinding.entries.forEach { assertEquals(true, PublishSafety.textRes(it) != 0) }
         assertEquals(R.string.publish_security_public_admin, PublishSafety.textRes(SecurityFinding.PUBLIC_ADMIN))
+        assertEquals(R.string.publish_security_page_password, PublishSafety.textRes(SecurityFinding.PAGE_PASSWORD))
         assertEquals(R.string.publish_security_secret_in_code, PublishSafety.textRes(SecurityFinding.SECRET_IN_CODE))
         assertEquals(R.string.publish_security_anyone_can_delete, PublishSafety.textRes(SecurityFinding.ANYONE_CAN_DELETE))
+        assertEquals(R.string.publish_security_anyone_can_write, PublishSafety.textRes(SecurityFinding.ANYONE_CAN_WRITE))
+        assertEquals(R.string.publish_security_payment_from_url, PublishSafety.textRes(SecurityFinding.PAYMENT_FROM_URL))
+        assertEquals(R.string.publish_security_open_guest_writes, PublishSafety.textRes(SecurityFinding.OPEN_GUEST_WRITES))
+        assertEquals("security_fix", PublishSafety.VIA_SECURITY_FIX)
     }
 
     @Test fun limitsFromTheContractExample() {
