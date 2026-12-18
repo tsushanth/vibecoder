@@ -35,6 +35,7 @@ import { COLLAB_CAPABILITIES, SELF_TEST_CAPABILITY, changedApp, readNextSteps, r
 import { BuildNotesView } from '@/components/builder/BuildNotesView';
 import { NextStepChips } from '@/components/builder/NextStepChips';
 import { clearChange, keepChange } from '@/lib/pendingChange';
+import { trackFailure } from '@/lib/posthog';
 
 type Stage = 'idle' | 'planning' | 'planReady' | 'building' | 'answered' | 'question' | 'ready' | 'failed';
 
@@ -493,6 +494,7 @@ export default function NewProjectPage() {
           } else if (event.type === 'error') {
             setError(event.error, event.systemBusy);
             setFailure({ message: event.error, busy: !!event.systemBusy });
+            trackFailure('build', event.systemBusy ? 'worker_busy' : 'error');
             setBuildFinishedAt(Date.now());
             setStage('failed');
           }
@@ -500,6 +502,7 @@ export default function NewProjectPage() {
         // The stream ended without a result or an error: say so instead of spinning forever.
         if (!answered && run === runRef.current && useGenerationStore.getState().bundle === null && !useGenerationStore.getState().error) {
           setFailure({ message: t('create.build.endedEarly'), busy: false });
+          trackFailure('build', 'ended_early');
           setBuildFinishedAt(Date.now());
           setStage('failed');
         }
@@ -513,6 +516,7 @@ export default function NewProjectPage() {
         const message = err instanceof Error ? err.message : t('create.build.failedGeneric');
         setError(message);
         setFailure({ message, busy: false });
+        trackFailure('build', 'error');
         setBuildFinishedAt(Date.now());
         setStage('failed');
       } finally {
@@ -696,6 +700,7 @@ export default function NewProjectPage() {
           if (words) finish(true, { reply: words });
         } else if (event.type === 'error') {
           setError(event.error, event.systemBusy);
+          trackFailure('tweak', event.systemBusy ? 'worker_busy' : 'error');
           finish(false, { error: event.error, busy: !!event.systemBusy });
         }
       }
@@ -713,7 +718,7 @@ export default function NewProjectPage() {
       setError(message);
       // a dropped connection (TypeError) may be a change still building: it stays remembered
       if (err instanceof TypeError) setTweaks((list) => list.map((turn) => (turn.id === turnId ? { ...turn, done: false, error: message } : turn)));
-      else finish(false, { error: message });
+      else { trackFailure('tweak', 'error'); finish(false, { error: message }); }
     } finally {
       if (run === runRef.current) {
         stopGeneration();
