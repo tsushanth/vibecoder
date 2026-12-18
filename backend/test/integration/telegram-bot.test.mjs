@@ -431,6 +431,29 @@ test('a finished build says what it did, what was not checked and what next, in 
     assert.ok(text.indexOf(PREVIEW) < text.indexOf('Not tried yet'));
 });
 
+test('a finished build lists what was tried on it, what did not work and what could not be tried, in the payload\'s words', async () => {
+    const selfTest = { lang: 'en', machine: false, headings: { tested: 'Tried on a phone-sized screen', failed: 'Didn\'t work', untested: 'Couldn\'t test' },
+        tested: [{ status: 'passed', text: 'Opens <fine>.' }, { status: 'repaired', text: 'Fixed automatically: saving.' }],
+        failed: [{ status: 'not_repaired', text: 'Deleting did not work.' }], untested: ['Emailed sign-in codes.'] };
+    const t = setup({ script: [{ status: 'ready', notes: { changed: 'A habit tracker.' }, selfTest }] });
+    await t.bot.handleUpdate(msg('a habit tracker'));
+    for (let i = 0; i < 100 && !t.api.sent().some((m) => /Couldn't test/.test(m.text)); i++) await settle();
+    const text = t.api.sent().map((m) => m.text).find((x) => /Couldn't test/.test(x));
+    assert.ok(text, 'the list is in the ready message');
+    assert.match(text, /<b>Tried on a phone-sized screen<\/b>\n\u{2705} Opens &lt;fine&gt;\.\n\u{1F527} Fixed automatically: saving\./u);
+    assert.match(text, /<b>Didn't work<\/b>\n\u{274C} Deleting did not work\./u);
+    assert.match(text, /\u{25AB}\u{FE0F} Emailed sign-in codes\./u);
+    assert.ok(text.indexOf('A habit tracker.') < text.indexOf('Tried on'));
+});
+
+test('without a selfTest field the ready message is as before', async () => {
+    const t = setup({ script: [{ status: 'ready', notes: { changed: 'A habit tracker.' } }] });
+    await t.bot.handleUpdate(msg('a habit tracker'));
+    for (let i = 0; i < 100 && !t.api.sent().some((m) => /A habit tracker\./.test(m.text)); i++) await settle();
+    const text = t.api.sent().map((m) => m.text).find((x) => /A habit tracker\./.test(x));
+    assert.ok(text && !/<b>Tried|\u{2705} |\u{274C}/u.test(text));
+});
+
 test('a question is answered in words: no app, and nothing counted against the chat\'s builds', async () => {
     const t = setup({ script: [{ status: 'reply', reply: 'I make <web> apps. What shall I build?' }], config: { chatBuildsPerHour: 1, anonBuildsPerDay: 1 } });
     const answered = () => t.events.names().filter((n) => n === 'answer_shown').length;

@@ -104,6 +104,8 @@ test('pipeline: generate goes through the app endpoint as source=telegram and re
     assert.equal((await none.start({ prompt: 'p', userId: 'u' })).ok, false);
     const pr = createLoopbackBuilds({ baseUrl: 'http://api.test', fetchImpl: async (url) => { seen.push({ url }); return res({ status: 'building', phase: 'fix', percent: 40 }); } });
     assert.equal((await pr.progress('abc', 'tg_1')).phase, 'fix'); assert.equal(seen.at(-1).url, 'http://api.test/api/projects/abc/progress?ask=1&notes=1&answer=1&openQuestions=1&userId=tg_1');
+    await pr.progress('abc', undefined, ['ask', 'notes', 'answer', 'openQuestions', 'selfTest'], 'pt-BR');
+    assert.equal(seen.at(-1).url, 'http://api.test/api/projects/abc/progress?ask=1&notes=1&answer=1&openQuestions=1&selfTest=1&locale=pt-BR', 'the self-test list is asked for in the chat language');
     const s = createLoopbackSuggestions({ baseUrl: 'http://api.test', fetchImpl: async (url) => { seen.push({ url }); return res({ success: true, suggestions: [{ label: 'a', prompt: 'b' }] }); } });
     assert.equal((await s.fetch('ja', 3)).length, 1); assert.equal(seen.at(-1).url, 'http://api.test/api/projects/suggestions?count=3&lang=ja');
 });

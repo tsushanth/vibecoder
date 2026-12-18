@@ -528,7 +528,8 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
         while (!slot.cancelled && now() - slot.startedAt < cfg.maxWaitMs) {
             await sleep(cfg.pollMs);
             if (slot.cancelled) return;
-            const prog = await safe(() => builds.progress(slot.projectId), null);
+            // selfTest: the list of what the build server tried on the new app (lib/selfTest.js); lang: this chat's language, used when the request's own cannot be told
+            const prog = await safe(() => builds.progress(slot.projectId, undefined, ['ask', 'notes', 'answer', 'openQuestions', 'selfTest'], lang), null);
             if (!prog) continue;
             if (prog.status === 'failed') {
                 finish();
@@ -538,7 +539,7 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
             }
             if (prog.status === 'ready') {
                 finish();
-                await deliver(chat, slot, user, prog.notes);
+                await deliver(chat, slot, user, prog.notes, prog.selfTest);
                 if (Array.isArray(prog.openQuestions) && prog.openQuestions.some((q) => q?.status === 'open')) await showOpenQuestions(chat, slot, user, prog.openQuestions);
                 return;
             }
@@ -583,7 +584,20 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
         return lines.filter(([, v]) => typeof v === 'string' && v.trim()).map(([icon, v]) => `${icon} ${escapeHtml(truncate(cleanText(v), 400))}`).join('\n\n');
     }
 
-    async function deliver(chat, slot, user, notes) {
+    // What the build server tried on the new app (lib/selfTest.js), in the payload's own language: its headings come with the sentences,
+    // so the block never mixes two languages. ✅ passed, 🔧 fixed automatically, ❌ did not work, ▫️ could not be tried.
+    function selfTestText(st) {
+        if (!st || typeof st !== 'object') return '';
+        const line = (icon, v) => `${icon} ${escapeHtml(truncate(cleanText(String(v || '')), 200))}`;
+        const block = (heading, lines) => (lines.length ? `<b>${escapeHtml(cleanText(String(heading || '')))}</b>\n${lines.join('\n')}` : '');
+        const list = (v) => (Array.isArray(v) ? v.slice(0, 8) : []);
+        const tested = list(st.tested).map((x) => line(x?.status === 'repaired' ? '\u{1F527}' : '\u{2705}', x?.text));
+        const failed = list(st.failed).map((x) => line('\u{274C}', x?.text));
+        const untested = list(st.untested).map((x) => line('\u{25AB}\u{FE0F}', x));
+        return [block(st.headings?.tested, tested), block(st.headings?.failed, failed), block(st.headings?.untested, untested)].filter(Boolean).join('\n\n');
+    }
+
+    async function deliver(chat, slot, user, notes, selfTest = null) {
         const chatId = chat.telegram_id;
         const lang = slot.lang;
         let row = null;
@@ -601,7 +615,7 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
         buttons.push([{ text: tPlain(lang, 'openApp'), url: `${cfg.webBase}/project/${encodeURIComponent(slot.projectId)}` }]);
         if (slot.messageId) await edit(chatId, slot.messageId, `✅ <b>${escapeHtml(STRINGS[lang]?.ready || STRINGS.en.ready)}</b>`);
         // A new message (not an edit) so the person's phone actually notifies them.
-        await send(chatId, `\u{1F389} <b>${escapeHtml(STRINGS[lang]?.ready || STRINGS.en.ready)}</b>${title ? `\n${title}` : ''}${preview ? `\n\n${escapeHtml(preview)}` : ''}${notesText(notes) ? `\n\n${notesText(notes)}` : ''}`, { reply_markup: { inline_keyboard: buttons } });
+        await send(chatId, `\u{1F389} <b>${escapeHtml(STRINGS[lang]?.ready || STRINGS.en.ready)}</b>${title ? `\n${title}` : ''}${preview ? `\n\n${escapeHtml(preview)}` : ''}${notesText(notes) ? `\n\n${notesText(notes)}` : ''}${selfTestText(selfTest) ? `\n\n${selfTestText(selfTest)}` : ''}`, { reply_markup: { inline_keyboard: buttons } });
         ev('build_finished', chat, { userId: user?.userId, projectId: slot.projectId, props: { duration_ms: now() - slot.startedAt, linked: !!user?.linked } });
     }
 

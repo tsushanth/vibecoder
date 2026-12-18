@@ -87,6 +87,7 @@ import { createTweakGuard } from '../lib/tweakGuard.js';
 import { cleanRuntimeErrors, withRuntimeErrors, withoutRuntimeErrors } from '../lib/runtimeErrors.js';
 import { heldByAnotherProject } from '../lib/appName.js';
 import { storeBuildCheck } from '../lib/buildCheck.js';
+import { selfTestOn, normalizeSelfTest, selfTestPayload, selfTestLanguage, notesWithSelfTest } from '../lib/selfTest.js';
 import { readSignedPlan, signPlan } from '../lib/planToken.js';
 
 // A new build that named itself (lib/projectTitle.js brandTitleFromBundle) gets that name as its title, but only while the title is still
@@ -1069,7 +1070,11 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                 try { res.write(`data: ${JSON.stringify({ type: 'question', projectId: placeholderProjectId, question: publicQuestion(saved.state) })}\n\n`); } catch {}
             },
             onResult: async (parsed, res) => {
-                const told = mayNote(req) ? normalizeNotes(parsed.notes) : null; // what it does, what nobody checked, a next step
+                // the self-test (lib/selfTest.js): the list for a client that shows it, else a paragraph at the head of the notes
+                const tested = selfTestOn() ? normalizeSelfTest(parsed.selfTest) : null;
+                const listed = tested && clientCan(req, 'selfTest') ? selfTestPayload(tested, req) : null;
+                const noted = mayNote(req) ? normalizeNotes(parsed.notes) : null; // what it does, what nobody checked, a next step
+                const told = tested && !listed ? notesWithSelfTest(noted, tested, selfTestLanguage(tested, req)) : noted;
                 if (told) buildEvents.notesSent(placeholderProjectId, { userId, source: sourceFromRequest(req), unchanged: told.unchanged });
                 const steps = wantNextSteps ? await withTailored(nextStepsPayload(parsed), { projectId: placeholderProjectId, bundle: parsed.bundle, request: req.body?.prompt }) : null; // up to 3 ideas to tap: tailored for the app, else the worker's
                 if (steps) { nextStepsHandedOut.set(placeholderProjectId, true); buildEvents.nextStepsSent(placeholderProjectId, { userId, source: sourceFromRequest(req), count: steps.nextSteps.length }); }
@@ -1093,6 +1098,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                     generationTime: parsed.generationTime,
                     quality: parsed.quality,
                     ...(told && { notes: told }),
+                    ...(listed && { selfTest: listed }),
                     ...(steps && steps),
                     ...(opened && { openQuestions: publicQuestions(opened, { uiLocale: uiLocaleOf(req) }) })
                 })}\n\n`);
@@ -1126,7 +1132,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
 
                         if (finalProjectId) {
                             console.log(`[generate] Project ready: ${finalProjectId}`);
-                            void storeBuildCheck(supabase, finalProjectId, parsed.check); // the browser check, as on build-complete; best effort
+                            void storeBuildCheck(supabase, finalProjectId, parsed.check, { selfTest: parsed.selfTest }); // the browser check and the self-test, as on build-complete; best effort
 
                             // Auto-deploy preview
                             try {
@@ -1643,7 +1649,7 @@ router.post('/:id/build-complete', async (req, res) => {
                 return res.status(500).json({ error: 'Could not save the build' });
             }
             console.log(`[build-complete] Project ${id} ready`);
-            await storeBuildCheck(supabase, id, req.body.check); // the browser check of the delivered app; best effort
+            await storeBuildCheck(supabase, id, req.body.check, { selfTest: req.body.selfTest }); // the browser check and the self-test of the delivered app; best effort
             await applyBrandTitle(id, bundle);
             if (told) buildEvents.notesSent(id, { userId: typeof userId === 'string' ? userId : undefined, unchanged: told.unchanged });
             if (steps) { nextStepsHandedOut.set(id, true); buildEvents.nextStepsSent(id, { userId: typeof userId === 'string' ? userId : undefined, count: steps.nextSteps.length }); }
@@ -2212,7 +2218,7 @@ router.get('/:id/progress', async (req, res) => {
         }
         const { data, error } = await supabase
             .from('projects')
-            .select('id, creator_id, status, created_at, updated_at')
+            .select(selfTestOn() ? 'id, creator_id, status, created_at, updated_at, build_check' : 'id, creator_id, status, created_at, updated_at')
             .eq('id', id)
             .single();
         if (error || !data) return res.status(404).json({ error: 'Project not found' });
@@ -2229,7 +2235,11 @@ router.get('/:id/progress', async (req, res) => {
             ? data.updated_at : data.created_at;
         const payload = buildProgressPayload({ status: data.status, createdAt: started, entry });
         if (data.status === 'failed' && notTaken.get(id)) Object.assign(payload, { error: capacityMessage(), systemBusy: true });
-        const told = data.status === 'ready' && clientCan(req, 'notes') ? buildNotes.get(id) : null;
+        // the self-test of the delivered app (lib/selfTest.js): the list for a client that shows it, else a paragraph in the notes
+        const tested = data.status === 'ready' && selfTestOn() ? normalizeSelfTest(data.build_check?.selfTest) : null;
+        if (tested && clientCan(req, 'selfTest')) payload.selfTest = selfTestPayload(tested, req);
+        const noted = data.status === 'ready' && clientCan(req, 'notes') ? buildNotes.get(id) : null;
+        const told = tested && !payload.selfTest ? notesWithSelfTest(noted, tested, selfTestLanguage(tested, req)) : noted;
         if (told) payload.notes = told;
         const steps = data.status === 'ready' && clientCan(req, 'nextSteps') && await suggestionPrefs.allowed(data.creator_id, id) ? buildNextSteps.get(id) : null;
         if (steps) Object.assign(payload, steps);
