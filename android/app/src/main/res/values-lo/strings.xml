@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">ບໍ່ມີຫຍັງໃນແອັບຖືກປ່ຽນແປງ.</string>
     <string name="build_notes_unchecked">ຍັງບໍ່ໄດ້ກວດສອບ</string>
     <string name="build_notes_next">ຂັ້ນຕອນຕໍ່ໄປ</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">ລອງເບິ່ງເອງ</string>
+    <string name="build_self_test_tested">ລອງໃນໜ້າຈໍຂະໜາດໂທລະສັບ</string>
+    <string name="build_self_test_failed">ບໍ່ເຮັດວຽກ</string>
+    <string name="build_self_test_untested">ທົດສອບບໍ່ໄດ້</string>
+    <string name="build_self_test_passed">ໃຊ້ໄດ້</string>
+    <string name="build_self_test_repaired">ແກ້ໄຂໃຫ້ອັດຕະໂນມັດ</string>
+    <string name="build_self_test_not_working">ບໍ່ເຮັດວຽກ</string>
+    <string name="build_self_test_machine">ປະໂຫຍກເຫຼົ່ານີ້ຖືກແປດ້ວຍເຄື່ອງ</string>
     <string name="answer_reply_hint">ຕອບກັບ ຫຼື ອະທິບາຍແອັບທີ່ຈະສ້າງ</string>
     <string name="preview_error_title">ແອັບນີ້ພົບຂໍ້ຜິດພາດ</string>
     <string name="preview_error_fix">ແກ້ໄຂບັນຫານີ້</string>

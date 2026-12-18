@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">Programėlėje nieko nepakeista.</string>
     <string name="build_notes_unchecked">Dar nepatikrinta</string>
     <string name="build_notes_next">Kitas žingsnis</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Išbandykite patys</string>
+    <string name="build_self_test_tested">Išbandyta telefono dydžio ekrane</string>
+    <string name="build_self_test_failed">Neveikė</string>
+    <string name="build_self_test_untested">Nepavyko išbandyti</string>
+    <string name="build_self_test_passed">Veikė</string>
+    <string name="build_self_test_repaired">Pataisyta automatiškai</string>
+    <string name="build_self_test_not_working">Neveikė</string>
+    <string name="build_self_test_machine">Šie sakiniai išversti automatiškai</string>
     <string name="answer_reply_hint">Atsakykite arba aprašykite kuriamą programėlę</string>
     <string name="preview_error_title">Šioje programėlėje įvyko klaida</string>
     <string name="preview_error_fix">Ištaisyti</string>

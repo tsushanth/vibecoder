@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">Në aplikacion nuk u ndryshua asgjë.</string>
     <string name="build_notes_unchecked">Ende pa u kontrolluar</string>
     <string name="build_notes_next">Hapi tjetër</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Provoje vetë</string>
+    <string name="build_self_test_tested">Provuar në ekran sa telefoni</string>
+    <string name="build_self_test_failed">Nuk funksionoi</string>
+    <string name="build_self_test_untested">Nuk u testua dot</string>
+    <string name="build_self_test_passed">Funksionoi</string>
+    <string name="build_self_test_repaired">U rregullua automatikisht</string>
+    <string name="build_self_test_not_working">Nuk funksionoi</string>
+    <string name="build_self_test_machine">Këto fjali janë përkthyer automatikisht</string>
     <string name="answer_reply_hint">Përgjigjuni ose përshkruani një aplikacion për ta ndërtuar</string>
     <string name="preview_error_title">Ky aplikacion hasi një gabim</string>
     <string name="preview_error_fix">Rregulloje</string>

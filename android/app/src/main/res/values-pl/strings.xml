@@ -554,6 +554,15 @@
     <string name="build_notes_unchanged">W aplikacji nic nie zmieniono.</string>
     <string name="build_notes_unchecked">Jeszcze niesprawdzone</string>
     <string name="build_notes_next">Następny krok</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Sprawdź sam</string>
+    <string name="build_self_test_tested">Sprawdzone na ekranie wielkości telefonu</string>
+    <string name="build_self_test_failed">Nie działa</string>
+    <string name="build_self_test_untested">Nie udało się sprawdzić</string>
+    <string name="build_self_test_passed">Działało</string>
+    <string name="build_self_test_repaired">Naprawiono automatycznie</string>
+    <string name="build_self_test_not_working">Nie działa</string>
+    <string name="build_self_test_machine">Te zdania zostały przetłumaczone maszynowo</string>
     <string name="answer_reply_hint">Odpowiedz lub opisz aplikację do zbudowania</string>
     <string name="preview_error_title">W tej aplikacji wystąpił błąd</string>
     <string name="preview_error_fix">Napraw</string>

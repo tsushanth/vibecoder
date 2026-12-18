@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">એપમાં કંઈ બદલાયું નથી.</string>
     <string name="build_notes_unchecked">હજી તપાસ્યું નથી</string>
     <string name="build_notes_next">આગળનું પગલું</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">જાતે અજમાવો</string>
+    <string name="build_self_test_tested">ફોનના કદની સ્ક્રીન પર અજમાવ્યું</string>
+    <string name="build_self_test_failed">કામ ન કર્યું</string>
+    <string name="build_self_test_untested">ચકાસી શકાયું નહીં</string>
+    <string name="build_self_test_passed">કામ કર્યું</string>
+    <string name="build_self_test_repaired">આપોઆપ સુધારાયું</string>
+    <string name="build_self_test_not_working">કામ ન કર્યું</string>
+    <string name="build_self_test_machine">આ વાક્યોનો મશીન દ્વારા અનુવાદ કરવામાં આવ્યો છે.</string>
     <string name="answer_reply_hint">જવાબ આપો, અથવા બનાવવા માટે એપનું વર્ણન કરો</string>
     <string name="preview_error_title">આ એપમાં ભૂલ આવી</string>
     <string name="preview_error_fix">આ ઠીક કરો</string>

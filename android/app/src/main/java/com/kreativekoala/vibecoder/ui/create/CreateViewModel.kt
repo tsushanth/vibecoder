@@ -20,6 +20,8 @@ import com.kreativekoala.vibecoder.data.model.OpenAnswer
 import com.kreativekoala.vibecoder.data.model.OpenAnswerPlan
 import com.kreativekoala.vibecoder.data.model.OpenQuestion
 import com.kreativekoala.vibecoder.data.model.OpenQuestionsParser
+import com.kreativekoala.vibecoder.data.model.SelfTestList
+import com.kreativekoala.vibecoder.data.model.SelfTestParser
 import com.kreativekoala.vibecoder.data.model.TweakOutcome
 import com.kreativekoala.vibecoder.data.model.BuildPlan
 import com.kreativekoala.vibecoder.data.model.BuildQuestion
@@ -142,6 +144,8 @@ data class CreateUiState(
     val chatReply: String? = null,
     /** What the builder said about the build shown in [ChatStage.Ready]. */
     val buildNotes: BuildNotes? = null,
+    /** What the build server tried on the build shown in [ChatStage.Ready]: null when the server sent no list. Not kept across a restart. */
+    val buildSelfTest: SelfTestList? = null,
     /** The server's suggested next changes for the build shown in [ChatStage.Ready]; empty when it sent none (then the static ideas show). */
     val buildNextSteps: List<NextStepItem> = emptyList(),
     /** Choices the build made with a recommended default (shown in [ChatStage.Ready]); another answer is a follow-up change. */
@@ -706,6 +710,7 @@ class CreateViewModel @Inject constructor(
                 answerError = null,
                 chatReply = null,
                 buildNotes = null,
+                buildSelfTest = null,
                 buildNextSteps = emptyList(),
                 openQuestions = emptyList(),
                 openAnswerFailed = false,
@@ -823,7 +828,7 @@ class CreateViewModel @Inject constructor(
                         is SseEvent.Result -> {
                             val pid = event.projectId ?: queuedProjectId
                             if (pid != null) {
-                                finishReady(pid, event.bundle, event.previewUrl, event.notes, NextStepsParser.parse(event.nextSteps), OpenQuestionsParser.parse(event.openQuestions))
+                                finishReady(pid, event.bundle, event.previewUrl, event.notes, NextStepsParser.parse(event.nextSteps), OpenQuestionsParser.parse(event.openQuestions), SelfTestParser.parse(event.selfTest))
                             }
                         }
                         is SseEvent.Reply -> showAnswer(event.reply)
@@ -910,7 +915,7 @@ class CreateViewModel @Inject constructor(
                             )
                         }
                         when (p.status.lowercase()) {
-                            "ready" -> { finishReady(projectId, null, null, p.notes, NextStepsParser.parse(p.nextSteps), OpenQuestionsParser.parse(p.openQuestions)); return@launch }
+                            "ready" -> { finishReady(projectId, null, null, p.notes, NextStepsParser.parse(p.nextSteps), OpenQuestionsParser.parse(p.openQuestions), SelfTestParser.parse(p.selfTest)); return@launch }
                             "failed" -> {
                                 if (p.systemBusy) showSystemBusy() else failBuild(p.error ?: appContext.appString(R.string.err_build_failed))
                                 return@launch
@@ -1122,6 +1127,7 @@ class CreateViewModel @Inject constructor(
                 bundleBase64 = bundle,
                 previewUrl = previewUrl,
                 buildNotes = notes?.takeIf { n -> n.hasContent },
+                buildSelfTest = selfTest,
                 buildNextSteps = nextSteps,
                 openQuestions = openQuestions,
                 openAnswerFailed = false,
@@ -1161,7 +1167,7 @@ class CreateViewModel @Inject constructor(
                 deployedUrl = null, showDeployDialog = false, isTweaking = false, tweakPhase = "",
                 feedbackSent = null, versionNumber = 0, buildFinishedAtMs = null,
                 buildQuestion = null, isAnswering = false, answerError = null,
-                chatReply = null, buildNotes = null, buildNextSteps = emptyList(), tweakOutcome = null,
+                chatReply = null, buildNotes = null, buildSelfTest = null, buildNextSteps = emptyList(), tweakOutcome = null,
                 openQuestions = emptyList(), openAnswerFailed = false
             )
         }

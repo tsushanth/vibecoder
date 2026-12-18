@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">Akukho okushintshiwe ku-app.</string>
     <string name="build_notes_unchecked">Akukahlolwa</string>
     <string name="build_notes_next">Isinyathelo esilandelayo</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Zizamele wena</string>
+    <string name="build_self_test_tested">Kuzanyiwe esikrinini esilingana nefoni</string>
+    <string name="build_self_test_failed">Akusebenzanga</string>
+    <string name="build_self_test_untested">Akukwazanga ukuhlolwa</string>
+    <string name="build_self_test_passed">Kusebenze</string>
+    <string name="build_self_test_repaired">Kulungisiwe ngokuzenzakalelayo</string>
+    <string name="build_self_test_not_working">Akusebenzanga</string>
+    <string name="build_self_test_machine">Lezi zivakashi zihunyushwe ngomshini</string>
     <string name="answer_reply_hint">Phendula, noma uchaze i-app ongayakha</string>
     <string name="preview_error_title">Le app ihlangane nephutha</string>
     <string name="preview_error_fix">Lungisa lokhu</string>

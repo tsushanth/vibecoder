@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">Ez da ezer aldatu aplikazioan.</string>
     <string name="build_notes_unchecked">Oraindik egiaztatu gabe</string>
     <string name="build_notes_next">Hurrengo urratsa</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Probatu zeuk</string>
+    <string name="build_self_test_tested">Telefonoaren tamainako pantailan probatuta</string>
+    <string name="build_self_test_failed">Ez du funtzionatu</string>
+    <string name="build_self_test_untested">Ezin izan da probatu</string>
+    <string name="build_self_test_passed">Ondo ibili da</string>
+    <string name="build_self_test_repaired">Automatikoki konponduta</string>
+    <string name="build_self_test_not_working">Ez du funtzionatu</string>
+    <string name="build_self_test_machine">Esaldi hauek automatikoki itzuli dira.</string>
     <string name="answer_reply_hint">Erantzun, edo deskribatu eraikitzeko aplikazio bat</string>
     <string name="preview_error_title">Aplikazio honek errore bat izan du</string>
     <string name="preview_error_fix">Konpondu hau</string>

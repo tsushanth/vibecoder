@@ -62,7 +62,8 @@ interface VibeBuildApi {
         @Query("notes") notes: Int = 1,
         @Query("answer") answer: Int = 1,
         @Query("nextSteps") nextSteps: Int = 1,
-        @Query("openQuestions") openQuestions: Int = 1
+        @Query("openQuestions") openQuestions: Int = 1,
+        @Query("selfTest") selfTest: Int = 1
     ): ProjectProgress
 
     /** Keeps the recommended answer to an open question: nothing changes in the app. */

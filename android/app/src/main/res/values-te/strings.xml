@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">యాప్‌లో ఏమీ మార్చబడలేదు.</string>
     <string name="build_notes_unchecked">ఇంకా తనిఖీ చేయలేదు</string>
     <string name="build_notes_next">తదుపరి దశ</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">మీరే ప్రయత్నించి చూడండి</string>
+    <string name="build_self_test_tested">ఫోన్ సైజు స్క్రీన్‌పై ప్రయత్నించాం</string>
+    <string name="build_self_test_failed">పని చేయలేదు</string>
+    <string name="build_self_test_untested">పరీక్షించలేకపోయాం</string>
+    <string name="build_self_test_passed">పనిచేసింది</string>
+    <string name="build_self_test_repaired">ఆటోమేటిక్‌గా సరిచేయబడింది</string>
+    <string name="build_self_test_not_working">పని చేయలేదు</string>
+    <string name="build_self_test_machine">ఈ వాక్యాలు మెషీన్ ద్వారా అనువదించబడ్డాయి</string>
     <string name="answer_reply_hint">సమాధానం ఇవ్వండి, లేదా నిర్మించాల్సిన యాప్‌ను వివరించండి</string>
     <string name="preview_error_title">ఈ యాప్‌లో లోపం ఏర్పడింది</string>
     <string name="preview_error_fix">దీన్ని సరిచేయండి</string>

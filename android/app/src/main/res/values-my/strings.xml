@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">အက်ပ်ထဲတွင် မည်သည့်အရာမျှ မပြောင်းလဲပါ။</string>
     <string name="build_notes_unchecked">မစစ်ဆေးရသေးပါ</string>
     <string name="build_notes_next">နောက်အဆင့်</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">ကိုယ်တိုင် စမ်းကြည့်ပါ</string>
+    <string name="build_self_test_tested">ဖုန်းအရွယ်စခရင်ပေါ်တွင် စမ်းကြည့်ခဲ့သည်</string>
+    <string name="build_self_test_failed">အလုပ်မလုပ်ပါ</string>
+    <string name="build_self_test_untested">စမ်းသပ်၍မရပါ</string>
+    <string name="build_self_test_passed">အလုပ်ဖြစ်ခဲ့သည်</string>
+    <string name="build_self_test_repaired">အလိုအလျောက် ပြင်ပြီး</string>
+    <string name="build_self_test_not_working">အလုပ်မလုပ်ပါ</string>
+    <string name="build_self_test_machine">ဤဝါကျများကို စက်ဖြင့် ဘာသာပြန်ထားသည်</string>
     <string name="answer_reply_hint">ပြန်စာပို့ပါ၊ သို့မဟုတ် တည်ဆောက်လိုသော အက်ပ်ကို ဖော်ပြပါ</string>
     <string name="preview_error_title">ဤအက်ပ်တွင် အမှားတစ်ခု ဖြစ်ပေါ်ခဲ့သည်</string>
     <string name="preview_error_fix">ဤအမှားကို ပြင်ပါ</string>

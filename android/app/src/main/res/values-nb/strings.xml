@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">Ingenting i appen ble endret.</string>
     <string name="build_notes_unchecked">Ikke sjekket ennå</string>
     <string name="build_notes_next">Neste steg</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Prøv selv</string>
+    <string name="build_self_test_tested">Prøvd på en skjerm på størrelse med en mobil</string>
+    <string name="build_self_test_failed">Fungerte ikke</string>
+    <string name="build_self_test_untested">Kunne ikke testes</string>
+    <string name="build_self_test_passed">Fungerte</string>
+    <string name="build_self_test_repaired">Fikset automatisk</string>
+    <string name="build_self_test_not_working">Fungerte ikke</string>
+    <string name="build_self_test_machine">Disse setningene er maskinoversatt</string>
     <string name="answer_reply_hint">Svar, eller beskriv en app som skal bygges</string>
     <string name="preview_error_title">Denne appen støtte på en feil</string>
     <string name="preview_error_fix">Fiks dette</string>

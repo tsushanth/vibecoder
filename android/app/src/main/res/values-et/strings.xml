@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">Rakenduses ei muudetud midagi.</string>
     <string name="build_notes_unchecked">Pole veel kontrollitud</string>
     <string name="build_notes_next">Järgmine samm</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Proovi ise</string>
+    <string name="build_self_test_tested">Proovitud telefoni suuruse ekraanil</string>
+    <string name="build_self_test_failed">Ei toiminud</string>
+    <string name="build_self_test_untested">Ei saanud testida</string>
+    <string name="build_self_test_passed">Töötas</string>
+    <string name="build_self_test_repaired">Parandatud automaatselt</string>
+    <string name="build_self_test_not_working">Ei toiminud</string>
+    <string name="build_self_test_machine">Need laused on masintõlgitud.</string>
     <string name="answer_reply_hint">Vasta või kirjelda loodavat rakendust</string>
     <string name="preview_error_title">Selles rakenduses tekkis viga</string>
     <string name="preview_error_fix">Paranda see</string>

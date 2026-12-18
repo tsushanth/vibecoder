@@ -598,6 +598,15 @@
     <string name="build_notes_unchanged">Nothing in the app was changed.</string>
     <string name="build_notes_unchecked">Not checked yet</string>
     <string name="build_notes_next">Next step</string>
+    <!-- Self-test list after a new build: written by hand -->
+    <string name="build_notes_try_yourself">Try it yourself</string>
+    <string name="build_self_test_tested">Tried on a phone-sized screen</string>
+    <string name="build_self_test_failed">Didn\'t work</string>
+    <string name="build_self_test_untested">Couldn\'t test</string>
+    <string name="build_self_test_passed">Worked</string>
+    <string name="build_self_test_repaired">Fixed automatically</string>
+    <string name="build_self_test_not_working">Didn\'t work</string>
+    <string name="build_self_test_machine">These sentences were machine-translated.</string>
     <string name="answer_reply_hint">Reply, or describe an app to build</string>
     <string name="preview_error_title">This app ran into an error</string>
     <string name="preview_error_fix">Fix this</string>

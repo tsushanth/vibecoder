@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">ஆப்பில் எதுவும் மாற்றப்படவில்லை.</string>
     <string name="build_notes_unchecked">இன்னும் சரிபார்க்கப்படவில்லை</string>
     <string name="build_notes_next">அடுத்த படி</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">நீங்களே முயற்சி செய்து பாருங்கள்</string>
+    <string name="build_self_test_tested">போன் அளவு திரையில் முயற்சிக்கப்பட்டது</string>
+    <string name="build_self_test_failed">வேலை செய்யவில்லை</string>
+    <string name="build_self_test_untested">சோதிக்க முடியவில்லை</string>
+    <string name="build_self_test_passed">வேலை செய்தது</string>
+    <string name="build_self_test_repaired">தானாகவே சரிசெய்யப்பட்டது</string>
+    <string name="build_self_test_not_working">வேலை செய்யவில்லை</string>
+    <string name="build_self_test_machine">இந்த வாக்கியங்கள் இயந்திரம் மூலம் மொழிபெயர்க்கப்பட்டவை</string>
     <string name="answer_reply_hint">பதிலளியுங்கள் அல்லது உருவாக்க ஒரு ஆப்பை விவரியுங்கள்</string>
     <string name="preview_error_title">இந்த ஆப்பில் பிழை ஏற்பட்டது</string>
     <string name="preview_error_fix">இதை சரிசெய்</string>

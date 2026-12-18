@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kreativekoala.vibecoder.data.model.BuildNotes
 import com.kreativekoala.vibecoder.data.model.BuildQuestion
 import com.kreativekoala.vibecoder.data.model.OpenQuestion
 import com.kreativekoala.vibecoder.data.model.OpenQuestionsParser
@@ -272,8 +273,10 @@ fun BuildChatThread(
                     TextButton(onClick = { if (state.deployedUrl == null && !leaveAsked) { leaveAsked = true; showLeave = true } else onNewApp() }) { Text(stringResource(R.string.build_chat_start_new), color = TextSecondary) }
                 }
 
-                // What the builder says about this build: what it does, what nobody has checked, a next step.
-                state.buildNotes?.let { notes -> AssistantCard { BuildNotesView(notes, isChange = false) } }
+                // What the builder says about this build: what it does, what the build server tried on it, what to try yourself, a next step.
+                if (state.buildNotes != null || state.buildSelfTest != null) {
+                    AssistantCard { BuildNotesView(state.buildNotes ?: BuildNotes(), isChange = false, selfTest = state.buildSelfTest) }
+                }
 
                 // Choices the build made with a recommended default: keeping it changes nothing, another answer is a change.
                 if (state.openQuestions.isNotEmpty()) {

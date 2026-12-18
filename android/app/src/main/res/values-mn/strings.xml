@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">Аппад юу ч өөрчлөгдөөгүй.</string>
     <string name="build_notes_unchecked">Хараахан шалгаагүй</string>
     <string name="build_notes_next">Дараагийн алхам</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Өөрөө туршиж үзээрэй</string>
+    <string name="build_self_test_tested">Утасны хэмжээтэй дэлгэц дээр туршсан</string>
+    <string name="build_self_test_failed">Ажилласангүй</string>
+    <string name="build_self_test_untested">Шалгаж чадсангүй</string>
+    <string name="build_self_test_passed">Ажилласан</string>
+    <string name="build_self_test_repaired">Автоматаар засагдсан</string>
+    <string name="build_self_test_not_working">Ажилласангүй</string>
+    <string name="build_self_test_machine">Эдгээр өгүүлбэрийг машинаар орчуулсан</string>
     <string name="answer_reply_hint">Хариулах эсвэл бүтээх аппаа тайлбарлана уу</string>
     <string name="preview_error_title">Энэ апп алдаатай ажиллаа</string>
     <string name="preview_error_fix">Засах</string>

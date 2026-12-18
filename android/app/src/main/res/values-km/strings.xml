@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">គ្មានអ្វីក្នុងកម្មវិធីត្រូវបានផ្លាស់ប្ដូរទេ។</string>
     <string name="build_notes_unchecked">មិនទាន់បានពិនិត្យ</string>
     <string name="build_notes_next">ជំហានបន្ទាប់</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">សាកល្បងដោយខ្លួនឯង</string>
+    <string name="build_self_test_tested">បានសាកល្បងលើអេក្រង់ទំហំទូរសព្ទ</string>
+    <string name="build_self_test_failed">មិនដំណើរការ</string>
+    <string name="build_self_test_untested">មិនអាចសាកល្បងបាន</string>
+    <string name="build_self_test_passed">ដំណើរការ</string>
+    <string name="build_self_test_repaired">បានជួសជុលដោយស្វ័យប្រវត្តិ</string>
+    <string name="build_self_test_not_working">មិនដំណើរការ</string>
+    <string name="build_self_test_machine">ប្រយោគទាំងនេះត្រូវបានបកប្រែដោយម៉ាស៊ីន។</string>
     <string name="answer_reply_hint">ឆ្លើយតប ឬពិពណ៌នាអំពីកម្មវិធីដែលត្រូវបង្កើត</string>
     <string name="preview_error_title">កម្មវិធីនេះជួបបញ្ហាកំហុស</string>
     <string name="preview_error_fix">ជួសជុលបញ្ហានេះ</string>

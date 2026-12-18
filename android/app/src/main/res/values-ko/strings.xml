@@ -554,6 +554,15 @@
     <string name="build_notes_unchanged">앱에서 변경된 것이 없습니다.</string>
     <string name="build_notes_unchecked">아직 확인하지 않은 것</string>
     <string name="build_notes_next">다음 단계</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">직접 해 보세요</string>
+    <string name="build_self_test_tested">휴대폰 크기 화면에서 해 봤어요</string>
+    <string name="build_self_test_failed">작동하지 않았어요</string>
+    <string name="build_self_test_untested">테스트하지 못했어요</string>
+    <string name="build_self_test_passed">잘 작동했어요</string>
+    <string name="build_self_test_repaired">자동으로 고쳤어요</string>
+    <string name="build_self_test_not_working">작동하지 않았어요</string>
+    <string name="build_self_test_machine">이 문장들은 기계 번역되었습니다.</string>
     <string name="answer_reply_hint">답장하거나 만들 앱을 설명하세요</string>
     <string name="preview_error_title">앱에서 오류가 발생했습니다</string>
     <string name="preview_error_fix">고치기</string>

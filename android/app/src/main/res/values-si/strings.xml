@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">යෙදුමේ කිසිවක් වෙනස් කර නැත.</string>
     <string name="build_notes_unchecked">තවම පරීක්ෂා කර නැත</string>
     <string name="build_notes_next">ඊළඟ පියවර</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">ඔබම උත්සාහ කර බලන්න</string>
+    <string name="build_self_test_tested">ෆෝන් තිරයක ප්‍රමාණයෙන් උත්සාහ කළා</string>
+    <string name="build_self_test_failed">ක්‍රියා කළේ නැහැ</string>
+    <string name="build_self_test_untested">පරීක්ෂා කළ නොහැකි විය</string>
+    <string name="build_self_test_passed">වැඩ කළා</string>
+    <string name="build_self_test_repaired">ස්වයංක්‍රීයව නිවැරදි කළා</string>
+    <string name="build_self_test_not_working">ක්‍රියා කළේ නැහැ</string>
+    <string name="build_self_test_machine">මෙම වාක්‍ය යන්ත්‍රයෙන් පරිවර්තනය කර ඇත</string>
     <string name="answer_reply_hint">පිළිතුරු දෙන්න, නැතහොත් නිර්මාණය කිරීමට යෙදුමක් විස්තර කරන්න</string>
     <string name="preview_error_title">මෙම යෙදුමේ දෝෂයක් ඇති විය</string>
     <string name="preview_error_fix">මෙය නිවැරදි කරන්න</string>

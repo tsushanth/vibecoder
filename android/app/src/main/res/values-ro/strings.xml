@@ -508,6 +508,15 @@
     <string name="build_notes_unchanged">Nu s-a schimbat nimic în aplicație.</string>
     <string name="build_notes_unchecked">Încă neverificat</string>
     <string name="build_notes_next">Pasul următor</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Încearcă singur</string>
+    <string name="build_self_test_tested">Încercat pe un ecran de mărimea unui telefon</string>
+    <string name="build_self_test_failed">Nu a funcționat</string>
+    <string name="build_self_test_untested">Nu s-a putut testa</string>
+    <string name="build_self_test_passed">A funcționat</string>
+    <string name="build_self_test_repaired">Remediat automat</string>
+    <string name="build_self_test_not_working">Nu a funcționat</string>
+    <string name="build_self_test_machine">Aceste propoziții au fost traduse automat</string>
     <string name="answer_reply_hint">Răspunde sau descrie o aplicație de creat</string>
     <string name="preview_error_title">Aplicația a întâmpinat o eroare</string>
     <string name="preview_error_fix">Repară</string>

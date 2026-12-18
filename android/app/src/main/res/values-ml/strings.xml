@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">ആപ്പിൽ ഒന്നും മാറ്റിയിട്ടില്ല.</string>
     <string name="build_notes_unchecked">ഇതുവരെ പരിശോധിച്ചിട്ടില്ല</string>
     <string name="build_notes_next">അടുത്ത ഘട്ടം</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">സ്വയം പരീക്ഷിച്ചുനോക്കൂ</string>
+    <string name="build_self_test_tested">ഫോൺ വലിപ്പമുള്ള സ്ക്രീനിൽ പരീക്ഷിച്ചു</string>
+    <string name="build_self_test_failed">പ്രവർത്തിച്ചില്ല</string>
+    <string name="build_self_test_untested">പരീക്ഷിക്കാൻ കഴിഞ്ഞില്ല</string>
+    <string name="build_self_test_passed">ശരിയായി പ്രവർത്തിച്ചു</string>
+    <string name="build_self_test_repaired">സ്വയമേവ ശരിയാക്കി</string>
+    <string name="build_self_test_not_working">പ്രവർത്തിച്ചില്ല</string>
+    <string name="build_self_test_machine">ഈ വാക്യങ്ങൾ മെഷീൻ വഴി വിവർത്തനം ചെയ്തതാണ്</string>
     <string name="answer_reply_hint">മറുപടി നൽകുക, അല്ലെങ്കിൽ നിർമ്മിക്കാൻ ഒരു ആപ്പ് വിവരിക്കുക</string>
     <string name="preview_error_title">ഈ ആപ്പിൽ ഒരു പിശക് ഉണ്ടായി</string>
     <string name="preview_error_fix">ഇത് പരിഹരിക്കുക</string>

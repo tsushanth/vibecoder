@@ -508,6 +508,15 @@
     <string name="build_notes_unchanged">У застосунку нічого не змінено.</string>
     <string name="build_notes_unchecked">Ще не перевірено</string>
     <string name="build_notes_next">Наступний крок</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Перевірте самі</string>
+    <string name="build_self_test_tested">Перевірено на екрані розміром із телефон</string>
+    <string name="build_self_test_failed">Не спрацювало</string>
+    <string name="build_self_test_untested">Не вдалося перевірити</string>
+    <string name="build_self_test_passed">Спрацювало</string>
+    <string name="build_self_test_repaired">Виправлено автоматично</string>
+    <string name="build_self_test_not_working">Не спрацювало</string>
+    <string name="build_self_test_machine">Ці речення перекладено машинним перекладом</string>
     <string name="answer_reply_hint">Відповідайте або опишіть застосунок</string>
     <string name="preview_error_title">У застосунку сталася помилка</string>
     <string name="preview_error_fix">Виправити</string>

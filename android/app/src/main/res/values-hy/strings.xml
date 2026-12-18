@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">Հավելվածում ոչինչ չի փոխվել։</string>
     <string name="build_notes_unchecked">Դեռ չի ստուգվել</string>
     <string name="build_notes_next">Հաջորդ քայլը</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Փորձեք ինքներդ</string>
+    <string name="build_self_test_tested">Փորձարկվել է հեռախոսի չափի էկրանով</string>
+    <string name="build_self_test_failed">Չաշխատեց</string>
+    <string name="build_self_test_untested">Չհաջողվեց ստուգել</string>
+    <string name="build_self_test_passed">Աշխատեց</string>
+    <string name="build_self_test_repaired">Ինքնաշխատ շտկվեց</string>
+    <string name="build_self_test_not_working">Չաշխատեց</string>
+    <string name="build_self_test_machine">Այս նախադասությունները մեքենայաբար են թարգմանվել։</string>
     <string name="answer_reply_hint">Պատասխանեք կամ նկարագրեք ստեղծվելիք հավելվածը</string>
     <string name="preview_error_title">Այս հավելվածում սխալ առաջացավ</string>
     <string name="preview_error_fix">Ուղղել սա</string>

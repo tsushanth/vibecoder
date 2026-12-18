@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">Hakuna kitu kilichobadilishwa kwenye programu.</string>
     <string name="build_notes_unchecked">Haijakaguliwa bado</string>
     <string name="build_notes_next">Hatua inayofuata</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Jaribu mwenyewe</string>
+    <string name="build_self_test_tested">Imejaribiwa kwenye skrini ya ukubwa wa simu</string>
+    <string name="build_self_test_failed">Haikufanya kazi</string>
+    <string name="build_self_test_untested">Haikuweza kujaribiwa</string>
+    <string name="build_self_test_passed">Ilifanya kazi</string>
+    <string name="build_self_test_repaired">Imerekebishwa kiotomatiki</string>
+    <string name="build_self_test_not_working">Haikufanya kazi</string>
+    <string name="build_self_test_machine">Sentensi hizi zimetafsiriwa na mashine</string>
     <string name="answer_reply_hint">Jibu, au eleza programu ya kujenga</string>
     <string name="preview_error_title">Programu hii imekumbana na hitilafu</string>
     <string name="preview_error_fix">Rekebisha hili</string>

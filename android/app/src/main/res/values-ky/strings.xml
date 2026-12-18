@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">Колдонмодо эч нерсе өзгөргөн жок.</string>
     <string name="build_notes_unchecked">Азырынча текшерилген жок</string>
     <string name="build_notes_next">Кийинки кадам</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Өзүңүз сынап көрүңүз</string>
+    <string name="build_self_test_tested">Телефон өлчөмүндөгү экранда сынап көрдүк</string>
+    <string name="build_self_test_failed">Иштеген жок</string>
+    <string name="build_self_test_untested">Сынай албадык</string>
+    <string name="build_self_test_passed">Иштеди</string>
+    <string name="build_self_test_repaired">Автоматтык түрдө оңдолду</string>
+    <string name="build_self_test_not_working">Иштеген жок</string>
+    <string name="build_self_test_machine">Бул сүйлөмдөр машина менен которулган.</string>
     <string name="answer_reply_hint">Жооп жазыңыз же куруу үчүн колдонмону сүрөттөңүз</string>
     <string name="preview_error_title">Бул колдонмодо ката кетти</string>
     <string name="preview_error_fix">Оңдоо</string>

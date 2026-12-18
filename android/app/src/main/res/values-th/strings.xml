@@ -554,6 +554,15 @@
     <string name="build_notes_unchanged">ไม่มีการเปลี่ยนแปลงใด ๆ ในแอป</string>
     <string name="build_notes_unchecked">ยังไม่ได้ตรวจสอบ</string>
     <string name="build_notes_next">ขั้นตอนถัดไป</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">ลองดูด้วยตัวเอง</string>
+    <string name="build_self_test_tested">ลองบนหน้าจอขนาดโทรศัพท์</string>
+    <string name="build_self_test_failed">ใช้งานไม่ได้</string>
+    <string name="build_self_test_untested">ทดสอบไม่ได้</string>
+    <string name="build_self_test_passed">ใช้งานได้</string>
+    <string name="build_self_test_repaired">แก้ไขให้อัตโนมัติ</string>
+    <string name="build_self_test_not_working">ใช้งานไม่ได้</string>
+    <string name="build_self_test_machine">ประโยคเหล่านี้แปลโดยเครื่อง</string>
     <string name="answer_reply_hint">ตอบกลับ หรืออธิบายแอปที่อยากสร้าง</string>
     <string name="preview_error_title">แอปนี้พบข้อผิดพลาด</string>
     <string name="preview_error_fix">แก้ไข</string>

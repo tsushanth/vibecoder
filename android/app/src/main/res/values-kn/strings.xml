@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">ಆ್ಯಪ್‌ನಲ್ಲಿ ಏನನ್ನೂ ಬದಲಾಯಿಸಲಾಗಿಲ್ಲ.</string>
     <string name="build_notes_unchecked">ಇನ್ನೂ ಪರಿಶೀಲಿಸಿಲ್ಲ</string>
     <string name="build_notes_next">ಮುಂದಿನ ಹಂತ</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">ನೀವೇ ಪ್ರಯತ್ನಿಸಿ</string>
+    <string name="build_self_test_tested">ಫೋನ್ ಗಾತ್ರದ ಪರದೆಯಲ್ಲಿ ಪ್ರಯತ್ನಿಸಲಾಗಿದೆ</string>
+    <string name="build_self_test_failed">ಕೆಲಸ ಮಾಡಲಿಲ್ಲ</string>
+    <string name="build_self_test_untested">ಪರೀಕ್ಷಿಸಲು ಆಗಲಿಲ್ಲ</string>
+    <string name="build_self_test_passed">ಕೆಲಸ ಮಾಡಿದೆ</string>
+    <string name="build_self_test_repaired">ತಾನಾಗಿ ಸರಿಪಡಿಸಲಾಗಿದೆ</string>
+    <string name="build_self_test_not_working">ಕೆಲಸ ಮಾಡಲಿಲ್ಲ</string>
+    <string name="build_self_test_machine">ಈ ವಾಕ್ಯಗಳನ್ನು ಯಂತ್ರದ ಮೂಲಕ ಅನುವಾದಿಸಲಾಗಿದೆ.</string>
     <string name="answer_reply_hint">ಉತ್ತರಿಸಿ, ಅಥವಾ ರಚಿಸಬೇಕಾದ ಆ್ಯಪ್ ಅನ್ನು ವಿವರಿಸಿ</string>
     <string name="preview_error_title">ಈ ಆ್ಯಪ್‌ನಲ್ಲಿ ದೋಷ ಎದುರಾಗಿದೆ</string>
     <string name="preview_error_fix">ಇದನ್ನು ಸರಿಪಡಿಸಿ</string>

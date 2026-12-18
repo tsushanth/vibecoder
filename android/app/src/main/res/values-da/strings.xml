@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">Der blev ikke ændret noget i appen.</string>
     <string name="build_notes_unchecked">Ikke tjekket endnu</string>
     <string name="build_notes_next">Næste skridt</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Prøv det selv</string>
+    <string name="build_self_test_tested">Prøvet på en skærm i telefonstørrelse</string>
+    <string name="build_self_test_failed">Virkede ikke</string>
+    <string name="build_self_test_untested">Kunne ikke testes</string>
+    <string name="build_self_test_passed">Virkede</string>
+    <string name="build_self_test_repaired">Rettet automatisk</string>
+    <string name="build_self_test_not_working">Virkede ikke</string>
+    <string name="build_self_test_machine">Disse sætninger er maskinoversat.</string>
     <string name="answer_reply_hint">Svar, eller beskriv en app, der skal bygges</string>
     <string name="preview_error_title">Denne app stødte på en fejl</string>
     <string name="preview_error_fix">Ret dette</string>

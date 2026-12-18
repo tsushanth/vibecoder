@@ -46,7 +46,9 @@ sealed class SseEvent {
         /** One plain line that repeats [notes]; never shown. */
         val summary: String? = null,
         /** Open questions, after a build or after an answer to one (raw JSON, read with [OpenQuestionsParser]). */
-        val openQuestions: JsonElement? = null
+        val openQuestions: JsonElement? = null,
+        /** What the build server tried on a new app (raw JSON, read with [SelfTestParser]). Absent unless asked for and switched on. */
+        val selfTest: JsonElement? = null
     ) : SseEvent()
 
     /** A question about the app was answered in words: nothing was built or changed. */

@@ -554,6 +554,15 @@
     <string name="build_notes_unchanged">Không có gì trong ứng dụng bị thay đổi.</string>
     <string name="build_notes_unchecked">Chưa được kiểm tra</string>
     <string name="build_notes_next">Bước tiếp theo</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Tự mình thử xem</string>
+    <string name="build_self_test_tested">Đã thử trên màn hình cỡ điện thoại</string>
+    <string name="build_self_test_failed">Không hoạt động</string>
+    <string name="build_self_test_untested">Không thể kiểm tra</string>
+    <string name="build_self_test_passed">Hoạt động tốt</string>
+    <string name="build_self_test_repaired">Đã tự động sửa</string>
+    <string name="build_self_test_not_working">Không hoạt động</string>
+    <string name="build_self_test_machine">Những câu này được dịch bằng máy</string>
     <string name="answer_reply_hint">Trả lời, hoặc mô tả ứng dụng cần tạo</string>
     <string name="preview_error_title">Ứng dụng này gặp lỗi</string>
     <string name="preview_error_fix">Sửa lỗi</string>

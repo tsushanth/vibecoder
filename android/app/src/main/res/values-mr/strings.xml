@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">ॲपमध्ये काहीही बदलले नाही.</string>
     <string name="build_notes_unchecked">अजून तपासलेले नाही</string>
     <string name="build_notes_next">पुढची पायरी</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">स्वतः करून पहा</string>
+    <string name="build_self_test_tested">फोनच्या आकाराच्या स्क्रीनवर तपासले</string>
+    <string name="build_self_test_failed">चालले नाही</string>
+    <string name="build_self_test_untested">तपासता आले नाही</string>
+    <string name="build_self_test_passed">चालले</string>
+    <string name="build_self_test_repaired">आपोआप दुरुस्त केले</string>
+    <string name="build_self_test_not_working">चालले नाही</string>
+    <string name="build_self_test_machine">ही वाक्ये मशीनद्वारे अनुवादित केली आहेत</string>
     <string name="answer_reply_hint">उत्तर द्या, किंवा बनवायच्या ॲपचे वर्णन करा</string>
     <string name="preview_error_title">या ॲपमध्ये त्रुटी आली</string>
     <string name="preview_error_fix">हे दुरुस्त करा</string>

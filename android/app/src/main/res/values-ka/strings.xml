@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">აპში არაფერი შეცვლილა.</string>
     <string name="build_notes_unchecked">ჯერ არ შემოწმებულა</string>
     <string name="build_notes_next">შემდეგი ნაბიჯი</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">სცადეთ თავად</string>
+    <string name="build_self_test_tested">სცადა ტელეფონის ზომის ეკრანზე</string>
+    <string name="build_self_test_failed">არ იმუშავა</string>
+    <string name="build_self_test_untested">ვერ შემოწმდა</string>
+    <string name="build_self_test_passed">იმუშავა</string>
+    <string name="build_self_test_repaired">ავტომატურად გასწორდა</string>
+    <string name="build_self_test_not_working">არ იმუშავა</string>
+    <string name="build_self_test_machine">ეს წინადადებები მანქანურად არის თარგმნილი.</string>
     <string name="answer_reply_hint">უპასუხეთ ან აღწერეთ შესაქმნელი აპი</string>
     <string name="preview_error_title">ამ აპში შეცდომა მოხდა</string>
     <string name="preview_error_fix">გამოასწორე ეს</string>

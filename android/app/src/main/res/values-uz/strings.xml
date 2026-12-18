@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">Ilovada hech narsa o\'zgarmadi.</string>
     <string name="build_notes_unchecked">Hali tekshirilmagan</string>
     <string name="build_notes_next">Keyingi qadam</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">O‘zingiz sinab ko‘ring</string>
+    <string name="build_self_test_tested">Telefon o‘lchamidagi ekranda sinab ko‘rildi</string>
+    <string name="build_self_test_failed">Ishlamadi</string>
+    <string name="build_self_test_untested">Sinab bo‘lmadi</string>
+    <string name="build_self_test_passed">Ishladi</string>
+    <string name="build_self_test_repaired">Avtomatik tuzatildi</string>
+    <string name="build_self_test_not_working">Ishlamadi</string>
+    <string name="build_self_test_machine">Bu gaplar mashina orqali tarjima qilingan</string>
     <string name="answer_reply_hint">Javob yozing yoki qurish uchun ilovani tasvirlang</string>
     <string name="preview_error_title">Bu ilovada xatolik yuz berdi</string>
     <string name="preview_error_fix">Tuzatish</string>

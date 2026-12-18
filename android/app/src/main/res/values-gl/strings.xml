@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">Non se cambiou nada na app.</string>
     <string name="build_notes_unchecked">Aínda sen comprobar</string>
     <string name="build_notes_next">Seguinte paso</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Próbao ti mesmo</string>
+    <string name="build_self_test_tested">Probado nunha pantalla do tamaño dun teléfono</string>
+    <string name="build_self_test_failed">Non funcionou</string>
+    <string name="build_self_test_untested">Non se puido probar</string>
+    <string name="build_self_test_passed">Funcionou</string>
+    <string name="build_self_test_repaired">Arranxado automaticamente</string>
+    <string name="build_self_test_not_working">Non funcionou</string>
+    <string name="build_self_test_machine">Estas frases traducíronse automaticamente.</string>
     <string name="answer_reply_hint">Responde ou describe unha app para crear</string>
     <string name="preview_error_title">Esta app atopou un erro</string>
     <string name="preview_error_fix">Corrixir isto</string>
