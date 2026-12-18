@@ -1392,3 +1392,7 @@ Order: worker first, then API (account deletion needs both).
 - API (Fly app `vibecoder-api`, not Cloud Run): release v62 from origin/main a3336e2 (PRs #106 API side, #110, #115), image deployment-01M7NWBDZVZ8P7WRSF86JB3FJT. `npm test` 750/750 passed. Health: /api/health ok, /api/health/deep ready (direct mode), unauthenticated DELETE /api/auth/account returns 401. Account deletion end to end was covered by the integration tests (no real or test user was deleted).
 - API rollback: `flyctl releases rollback 61 -a vibecoder-api` (v61 image deployment-01M7349QX0VYSSG5EMSBB12C5P).
 
+
+## 2026-12-18: worker/healthcheck.js removed (owner decision)
+
+Removed from main and from box231. It never ran: no cron, pm2 app or timer started it; nodemailer wasn't installed; port 465 is blocked from box231; Gmail rejected its app password (535). Box health stays covered by `/opt/services/claude-health.sh` (Telegram) and `/home/vibecoder/healthcheck.sh` (log). `HEALTHCHECK_EMAIL_PASS` removed from `/home/vibecoder/worker/.env` on box231. Backup of the removed file and old .env: `/root/healthcheck-rm.bak.1797629874/` (root only); undo with `/root/rollback-healthcheck-rm.sh`. The owner revokes the app password in the Google account.
