@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Tik net 'n naam",
-    "Vinnig vir almal. Enigiemand met die skakel kan onder enige naam stem."
+    "Vinnig vir almal. Enigiemand met die skakel kan goed byvoeg of stem onder enige naam."
    ],
    "signin": [
     "Meld aan met 'n kode per e-pos",
-    "Een stem per persoon, so stemme kan nie vervals word nie. Almal het 'n e-posadres nodig."
+    "Almal teken in, so niemand kan byvoeg of stem as iemand anders nie. Almal benodig 'n e-posadres."
    ]
   }
  },

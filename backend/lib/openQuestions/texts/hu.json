@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Csak egy nevet kell beírni",
-    "Mindenkinek gyors. A link birtokában bárki bármilyen néven szavazhat."
+    "Gyors mindenki számára. Bárki, akinek van a link, hozzáadhat dolgokat, vagy szavazhat bármilyen névvel."
    ],
    "signin": [
     "Bejelentkezés e-mailben kapott kóddal",
-    "Személyenként egy szavazat, így nem lehet csalni. Mindenkinek kell egy e-mail-cím."
+    "Mindenki bejelentkezik, így senki sem adhat hozzá, és nem szavazhat más nevében. Mindenkinek szükséges egy e-mail cím."
    ]
   }
  },

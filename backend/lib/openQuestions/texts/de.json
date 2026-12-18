@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Einfach einen Namen eingeben",
-    "Schnell für alle. Jeder mit dem Link kann unter beliebigem Namen abstimmen."
+    "Schnell für alle. Jeder mit dem Link kann Dinge hinzufügen oder unter beliebigem Namen abstimmen."
    ],
    "signin": [
     "Mit einem per E-Mail gesendeten Code anmelden",
-    "Eine Stimme pro Person, damit nichts gefälscht werden kann. Alle brauchen eine E-Mail-Adresse."
+    "Alle melden sich an, sodass niemand als jemand anderes hinzufügen oder abstimmen kann. Alle benötigen eine E-Mail-Adresse."
    ]
   }
  },

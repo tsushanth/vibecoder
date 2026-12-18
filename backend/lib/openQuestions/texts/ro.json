@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Doar să scrie un nume",
-    "Rapid pentru toți. Oricine are linkul poate vota sub orice nume."
+    "Rapid pentru toți. Oricine are linkul poate adăuga lucruri sau vota sub orice nume."
    ],
    "signin": [
     "Conectare cu un cod primit pe e-mail",
-    "Un vot pe persoană, deci voturile nu pot fi falsificate. Fiecare are nevoie de o adresă de e-mail."
+    "Toți se conectează, deci nimeni nu poate adăuga sau vota ca altcineva. Toți au nevoie de o adresă de e-mail."
    ]
   }
  },

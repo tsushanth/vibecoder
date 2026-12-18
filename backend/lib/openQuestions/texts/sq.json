@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Thjesht shkruajnë një emër",
-    "E shpejtë për të gjithë. Kushdo me lidhjen mund të votojë me çfarëdo emri."
+    "Shpejtë për të gjithë. Kushdo me lidhjen mund të shtojë gjëra ose të votojë me çdo emër."
    ],
    "signin": [
     "Hyjnë me një kod nga email-i",
-    "Një votë për person, kështu votat nuk mund të falsifikohen. Të gjithë duhet të kenë një adresë email-i."
+    "Të gjithë identifikohen, kështu që askush nuk mund të shtojë ose votojë si dikush tjetër. Të gjithë kanë nevojë për një adresë emaili."
    ]
   }
  },

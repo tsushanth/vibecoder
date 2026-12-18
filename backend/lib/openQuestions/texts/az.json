@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Sadəcə ad yazsınlar",
-    "Hamı üçün sürətlidir. Linki olan hər kəs istənilən adla səs verə bilər."
+    "Hamı üçün sürətli. Linkə sahib olan istənilən şəxs istənilən ad altında şey əlavə edə və ya səs verə bilər."
    ],
    "signin": [
     "E-poçtla gələn kodla daxil olsunlar",
-    "Hər nəfərə bir səs, buna görə səsləri saxtalaşdırmaq olmur. Hamının e-poçt ünvanı olmalıdır."
+    "Hamı daxil olur, buna görə heç kim başqası kimi əlavə edə və ya səs verə bilməz. Hamının e-poçt ünvanı lazımdır."
    ]
   }
  },

@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Solo escribir un nombre",
-    "Rápido para todos. Cualquiera con el enlace puede votar con el nombre que quiera."
+    "Rápido para todos. Cualquiera con el enlace puede agregar cosas o votar con cualquier nombre."
    ],
    "signin": [
     "Iniciar sesión con un código por correo",
-    "Un voto por persona, así los votos no se pueden falsear. Todos necesitan un correo electrónico."
+    "Todos inician sesión, por lo que nadie puede agregar o votar como otra persona. Todos necesitan una dirección de correo electrónico."
    ]
   }
  },

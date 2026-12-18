@@ -109,6 +109,9 @@ export function secretFinding(text) {
 // Names of tables visitors are meant to fill: votes, orders, messages, bookings, list items, scores... (English plus common Spanish,
 // Portuguese, French, German words; anything else is judged by the second list or reported as a warning).
 const VISITOR_TABLE = /^(?:votes?|ballots?|poll_?votes|responses?|answers?|submissions?|entries|entry|orders?|order_?items|requests?|bookings?|reservations?|appointments?|rsvps?|signups?|registrations?|attendees?|guests?|participants?|players?|scores?|high_?scores|leaderboard|results?|messages?|chat(?:_messages)?|comments?|reviews?|ratings?|feedback|suggestions?|ideas?|guesses|items?|list_?items|shopping(?:_list)?(?:_items)?|tasks?|todos?|wishes|wishlist|likes?|reactions?|check_?ins?|guestbook|posts?|notes?|photos?|uploads?|claims?|pledges?|donations?|contacts?|inquiries|enquiries|leads?|votos?|pedidos?|reservas?|mensajes?|comentarios?|respuestas?|commandes?|messages|reponses?|bestellungen|stimmen|nachrichten|encomendas?|mensagens?|respostas?)$/i;
+// What a group's shared list or board is made of (the worker's shared apps): shopping, groceries, packing, chores, to-dos, a list
+// (English plus the Spanish, Portuguese, French, German and Italian words the model uses for them).
+const GROUP_LIST = /^(?:shopping|groceries|grocery|packing|chores?|todos?|to_?dos?|lists?|list_?items|tasks?|purchases?|bought|picks?|signups?|claims?|compras?|lista_?(?:de_)?compras|listas?|tareas|tarefas|courses|liste_?(?:de_)?courses|listes?|taches|einkauf(?:e|s|sliste)?|einkaufsliste|aufgaben|spesa|lista_?spesa)$/i;
 // Names of tables that hold the maker's own content: products, prices, settings... A guest table of this kind lets anyone add to it.
 const MAKER_TABLE = /^(?:products?|product_?catalog|catalog(?:ue)?|inventory|stock|menu(?:_items)?|dishes|prices?|pricing|plans?|settings?|config(?:uration)?|options_?admin|site_?settings|shop(?:_settings)?|store(?:_settings)?|announcements?|news|pages?|content|services?|staff|admins?|users?|accounts?|roles?|permissions?|coupons?|discounts?|productos?|precios?|configuracion|ajustes|produtos?|configuracoes|produits?|prix|parametres|produkte|preise|einstellungen)$/i;
 // Columns a visitor should not set on a row they add: a price, a payment state, a role.
@@ -124,8 +127,10 @@ export function guestFindings(spec) {
     const makerContent = []; const unusual = []; const trusted = [];
     for (const t of guestTables(spec)) {
         const base = t.name.replace(/^(?:app_|my_|shop_|store_)/i, '');
+        // shared apps keep each change as a new guest row (lib/sharedapps.js in the worker): shopping_events, family_items, chore_log
+        const core = base.replace(/^(?:family_|team_|group_|shared_|house_|household_|class_|office_|familia_|famille_|familie_|famiglia_)/i, '').replace(/_(?:events?|log|logs|actions?|changes?|updates?|checks?|ticks?|marks?|history|items?|lists?|eventos?|eventi|evenements?|ereignisse|registros?|historial|historico|familia|famille|familie|famiglia)$/i, '') || base;
         if (MAKER_TABLE.test(t.name) || MAKER_TABLE.test(base)) { makerContent.push(t.name); continue; }
-        if (!VISITOR_TABLE.test(t.name) && !VISITOR_TABLE.test(base)) unusual.push(t.name);
+        if (!VISITOR_TABLE.test(t.name) && !VISITOR_TABLE.test(base) && !VISITOR_TABLE.test(core) && !GROUP_LIST.test(core)) unusual.push(t.name);
         const cols = t.columns.filter((c) => TRUST_COLUMN.test(c));
         if (cols.length) trusted.push({ table: t.name, columns: cols });
     }

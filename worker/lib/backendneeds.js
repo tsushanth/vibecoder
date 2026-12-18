@@ -104,6 +104,79 @@ const GROUP_TERMS = [
     // others
     'استطلاع', 'تصويت', 'मतदान', 'वोट', 'опрос', 'голосован', 'anket', 'oylama', 'jajak pendapat', 'pemungutan suara', 'voting\\b', '投票', '问卷', '投票する', '투표', '설문',
 ];
+// Group intent in any of the languages the app ships questions in, without poll words: a collective subject next to a verb of
+// adding (everyone can add, the whole family marks things off, каждый мог добавлять, todos pueden añadir, jeder kann eintragen), or
+// a list, board or calendar that belongs to a group (family shopping list, список для всей семьи, Einkaufsliste für die ganze Familie).
+// Words that are common outside that meaning ("todos", "alle", "все", "tutti", "all") count only as a subject with a modal verb
+// ("todos pueden", "alle können", "все могут"), so "todos los días" or "add all my expenses" stay personal.
+const COLLECTIVE_TERMS = [
+    // en
+    'every ?(one|body)', 'all of us', 'each of us', '(each|every) (person|member|family member|teammate|roommate|flatmate|housemate|player|guest|kid|child)', 'the (whole|entire) (family|team|class|group|office|house|household|crew|club|squad|flat)', 'all (my |our |the )?(friends|family( members)?|team(mates)?|colleagues|co-?workers|roommates|flatmates|housemates|classmates|members|guests|players|kids|parents|neighbou?rs|relatives)', '(family|team|group|household|club) members', 'my (roommates|flatmates|housemates|teammates|classmates|colleagues|co-?workers)', 'we (all )?can', 'anyone (in|on|from) (the|my|our) (family|team|group|class|office|house|household)', 'anyone with the link',
+    // es
+    'todo el mundo', 'todos (pueden|podemos|puedan|podr(á|a)n|van a|los miembros|mis (amigos|compa(ñ|n)eros|familiares))', 'cada (uno|una|persona|miembro|familiar)', 'toda la (familia|clase|oficina|casa)', 'todo el (equipo|grupo)', 'mis compa(ñ|n)eros',
+    // pt
+    'todo (o )?mundo', 'todos (podem|possam|poder(ã|a)o|os membros|os meus amigos)', 'cada (um|uma|pessoa|membro)', 'toda a (fam(í|i)lia|turma|equipe|casa)', 'todo o (time|grupo)', 'meus colegas',
+    // fr
+    'tout le monde', 'chacun', 'chaque (personne|membre)', 'toute la (famille|classe|(é|e)quipe|maison|coloc)', 'tous (peuvent|pourront|les membres|mes (amis|coll(è|e)gues|colocs?))',
+    // de
+    'jede[rs]? (kann|darf|soll|k(ö|o)nnen)', 'alle (k(ö|o)nnen|d(ü|u)rfen|sollen|familienmitglieder|mitbewohner|kollegen|freunde)', 'die ganze (familie|klasse|gruppe|wg)', 'das ganze team', 'jedes (familienmitglied|mitglied)',
+    // it
+    'tutti (possono|potranno|i membri)', 'ognuno', 'ciascuno', 'tutta la (famiglia|classe|squadra)', 'tutto il (team|gruppo)',
+    // ru / uk
+    'кажд(ый|ая|ое|ого|ому)', 'все (могут|смогут|могли|будут|члены|друзья|коллеги|соседи)', 'вся (семья|команда|группа)', 'всей (семь|команд|групп|класс)', 'всем (членам|в семье)', 'члены семьи', 'кожн(ий|а)', 'всі (можуть|члени)', 'вся родина', 'всієї родини',
+    // tr / id
+    'herkes', 'her (ki(ş|s)i|biri|(ü|u)ye)', 'b(ü|u)t(ü|u)n (aile|ekip|s(ı|i)n(ı|i)f)', 't(ü|u)m (aile|ekip|arkada(ş|s)lar)', 'semua orang', 'setiap (orang|anggota)', 'seluruh (keluarga|tim|kelas)', 'semua anggota',
+    // hi / ar (prefix scripts: match anywhere)
+    'सब (लोग|कोई)', 'सभी (लोग|सदस्य)', 'हर (कोई|सदस्य|व्यक्ति)', 'पूरा परिवार', 'पूरे परिवार', 'पूरी टीम',
+    'الجميع', 'كل (شخص|فرد|واحد|أفراد|عضو)', 'العائلة كلها', 'كل العائلة', 'جميع (أفراد|الأعضاء|الأصدقاء)', 'الفريق كله',
+    // ja / ko / zh
+    'みんな', '全員', '家族全員', 'それぞれ', '모두', '모든 (사람|가족|팀원|멤버)', '온 가족', '각자', '누구나', '每个人', '所有人', '大家', '全家', '每位', '团队成员',
+];
+const CONTRIBUTE_TERMS = [
+    // en
+    'add(s|ed|ing)?\\b', 'vot(e|es|ed|ing)\\b', 'edit(s|ed|ing)?\\b', 'updat', 'check (off|items|things)', 'tick', 'mark(s|ed|ing)? (off|items|things|it|them|as|done|bought|what)', 'cross (off|out)', 'sign up', 'join', 'claim', 'pick', 'choose', 'contribut', 'suggest', 'post(s|ed|ing)?\\b', 'put (things|items|stuff|it) on',
+    // es / pt
+    'a(ñ|n)ad', 'agreg', 'vot(ar|en|an|e|o|ação|acao)', 'edit(ar|a|en|e)', 'marc(ar|a|an|ou|ado|ando|ar)\\b', 'tach(ar|a|en|e)', 'apunt', 'inscrib', 'eleg(ir|ido)', 'elij', 'escog', 'suger', 'adicion', 'acrescent', 'riscar', 'inscrev', 'escolh',
+    // fr / de / it
+    'ajout', 'modifi', 'coch(er|ent|e)', 'barr(er|ent|e)\\b', 'inscri', 'choisi', 'propos(er|ent|e)\\b', 'hinzuf(ü|u)g', 'erg(ä|a)nz', 'eintrag', 'abstimm', 'bearbeit', 'abhak', 'markier', 'w(ä|a)hl', 'aggiung', 'modific', 'spunt', 'segn', 'iscriv', 'scegli',
+    // ru / uk / tr / id
+    'добав', 'голос', 'редакт', 'отмеч', 'отмет', 'вычерк', 'выбир', 'выбра', 'предлаг', 'дода', 'познач', 'відміч', 'ekle', 'oy ver', 'oyla', 'd(ü|u)zenle', 'i(ş|s)aretle', 'se(ç|c)(er|sin|ebil|mek|iyor)', 'tambah', 'menambah', 'pilih', 'memilih', 'centang', 'mencentang', 'tandai', 'menandai',
+    // hi / ar / ja / ko / zh
+    'जोड़', 'जोड', 'वोट', 'चुन', 'टिक', 'मार्क', 'يضيف', 'إضافة', 'اضافة', 'يصوت', 'التصويت', 'يعدل', 'يختار', 'يشطب', '追加', '投票', '編集', 'チェック', '書き込', '추가', '투표', '수정', '체크', '선택', '添加', '投票', '编辑', '勾选', '标记',
+];
+const GROUP_ARTIFACT = [
+    // en
+    '(shared|family|household|team|group|office|class|house|roommates?.?|flatmates?.?) (shopping |grocery |to-?do |packing |chores? )?(list|checklist|board|calendar|planner|schedule|chores?|to-?dos?)', '(list|checklist|board|calendar|planner|chores?|to-?dos?)\\b[^.!?\\n]{0,40}\\b(for|with) (the |my |our )?(whole |entire )?(family|team|household|roommates|flatmates|housemates|class|office|group)\\b',
+    // es / pt / fr / de / it
+    'lista[^.!?\\n]{0,40} para (toda )?(la |mi |nuestra )?familia', 'lista (de la compra |de compras )?familiar', 'lista[^.!?\\n]{0,40} para (toda )?(a |minha |nossa )?fam(í|i)lia', 'lista da fam(í|i)lia', 'liste[^.!?\\n]{0,40} pour (toute )?(la |ma |notre )?famille', 'liste (de courses )?familiale', 'familien(einkaufs)?liste', 'familienkalender', 'liste[^.!?\\n]{0,40} f(ü|u)r (die ganze |unsere |meine )?(familie|wg|team)', 'wg-?(einkaufsliste|liste|putzplan|kalender)', 'lista[^.!?\\n]{0,40} per (tutta )?(la |la mia |la nostra )?famiglia',
+    // ru / tr / id
+    '(список|календар|доск)[^.!?\\n]{0,40}(для|на) (всей |нашей |моей )?(семь|команд|соседей)', 'семейн(ый|ого|ая|ую) (список|календар)', 'aile (al(ı|i)(ş|s)veri(ş|s) )?listesi', 'ortak (al(ı|i)(ş|s)veri(ş|s) )?liste', 'daftar (belanja )?keluarga',
+    // hi / ar / ja / ko / zh
+    'परिवार (की|के लिए)[^.!?\\n]{0,20}(सूची|लिस्ट)', 'قائمة[^.!?\\n]{0,30}(للعائلة|العائلة|للأسرة|الأسرة)', '家族(の|で)?(共有)?(買い物)?(リスト|カレンダー)', '가족 (공유 )?(장보기 )?(목록|리스트|캘린더)', '家庭(购物)?(清单|列表|日历)', '全家(的)?(购物)?(清单|列表)',
+];
+// The request says only the maker uses it: a group cue elsewhere does not make it shared.
+const PRIVATE_TERMS = ['(only|just) (me|i)\\b', 'just for me', 'only for me', 'for my eyes only', 'private (list|diary|journal|notes)', 'personal (list|diary|journal|notes|tracker)', 'solo (yo|para m(í|i))', 'apenas (eu|para mim)', 's(ó|o) (eu|para mim)', 'seulement moi', 'que pour moi', 'nur (ich|f(ü|u)r mich)', 'solo (io|per me)', 'только (я|для меня)', 'личн(ый|ая|ое|ые)', 'sadece ben', 'hanya (saya|untuk saya)', 'सिर्फ (मैं|मेरे लिए)', 'فقط (أنا|لي)', '自分だけ', '나만', '只有我', '只给我'];
+const COLLECTIVE = word(COLLECTIVE_TERMS);
+const CONTRIBUTE = word(CONTRIBUTE_TERMS);
+const ARTIFACT = word(GROUP_ARTIFACT);
+const PRIVATE = word(PRIVATE_TERMS);
+
+/** True when the request means a group adds to it together (see above). Per sentence, collective and verb within 60 characters. */
+export function groupIntent(text) {
+    const s = String(text ?? '');
+    if (PRIVATE.test(s)) return false;
+    if (ARTIFACT.test(s)) return true;
+    for (const sentence of s.split(/[.!?\n;。！？]+/)) {
+        if (sentence.length > 600) continue;
+        const re = new RegExp(COLLECTIVE.source, 'giu');
+        for (const m of sentence.matchAll(re)) {
+            const around = sentence.slice(Math.max(0, m.index - 40), m.index + m[0].length + 60);
+            if (CONTRIBUTE.test(around.replace(m[0], ' '))) return true;
+        }
+    }
+    return false;
+}
+
 // The creator asked for people to prove who they are before adding (one vote per person).
 const IDENTITY_TERMS = ['votes? (can.t|cannot|can not) be faked', 'one vote (per|each)', 'only (signed[- ]in|logged[- ]in|registered)', 'verified (voters|users|people)'];
 
@@ -138,7 +211,7 @@ export function analyzeNeeds(prompt, { group = false } = {}) {
     const peopleShared = shared && (R.shared.test(text.replace(new RegExp(R.sync.source, 'giu'), ' ')) || extShared) || pairs;
     const groupy = R.overview.test(text) || pairs;
     const scope = !backend ? 'none' : (R.public.test(text) || R.extPublic.test(text)) && !groupy ? 'public' : groupy || peopleShared ? 'overview' : 'personal';
-    if (group && !negated && !pairs && R.group.test(text)) {
+    if (group && !negated && !pairs && (R.group.test(text) || groupIntent(text))) {
         return { accounts, shared: true, backend: true, scope: 'group', pairs: false, identity: accounts || R.identity.test(text) ? 'signin' : 'name' };
     }
     return { accounts, shared, backend, scope, pairs: !!pairs && backend };

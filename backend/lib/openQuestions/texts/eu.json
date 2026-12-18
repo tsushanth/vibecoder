@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Idatzi izen bat besterik ez",
-    "Azkarra denentzat. Estekadun edonork bozka dezake edozein izenekin."
+    "Azkar denontzat. Esteka duen edonork gauzak gehitu edo edozein izenarekin bozkatu dezake."
    ],
    "signin": [
     "Hasi saioa emailez jasotako kode batekin",
-    "Pertsona bakoitzak boto bat, beraz botoak ezin dira faltsutu. Denek behar dute email helbide bat."
+    "Denek saioa hasten dute, beraz, inork ezin du beste norbait bezala gehitu edo bozkatu. Denek behar dute helbide elektroniko bat."
    ]
   }
  },

@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Chỉ cần nhập tên",
-    "Nhanh cho mọi người. Ai có liên kết cũng có thể bình chọn dưới bất kỳ tên nào."
+    "Nhanh chóng cho mọi người. Bất kỳ ai có liên kết đều có thể thêm mục hoặc bình chọn với bất kỳ tên nào."
    ],
    "signin": [
     "Đăng nhập bằng mã gửi qua email",
-    "Mỗi người một phiếu, nên không thể bình chọn giả. Ai cũng cần có địa chỉ email."
+    "Mọi người đều đăng nhập, vì vậy không ai có thể thêm hoặc bình chọn với tư cách là người khác. Mọi người đều cần địa chỉ email."
    ]
   }
  },

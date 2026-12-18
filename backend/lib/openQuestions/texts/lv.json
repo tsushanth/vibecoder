@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Vienkārši jāieraksta vārds",
-    "Ātri visiem. Ikviens ar saiti var balsot ar jebkuru vārdu."
+    "Ātri visiem. Ikviens ar saiti var pievienot lietas vai balsot ar jebkuru vārdu."
    ],
    "signin": [
     "Jāpierakstās ar kodu no e-pasta",
-    "Viena balss uz cilvēku, tāpēc balsis nevar viltot. Visiem vajadzīga e-pasta adrese."
+    "Visi pierakstās, tāpēc neviens nevar pievienot vai balsot kā kāds cits. Visiem ir nepieciešama e-pasta adrese."
    ]
   }
  },

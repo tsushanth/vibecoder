@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Lihtsalt sisesta nimi",
-    "Kiire kõigile. Igaüks, kellel on link, saab hääletada suvalise nime all."
+    "Kiire kõigile. Igaüks, kellel on link, saab asju lisada või hääletada mis tahes nime all."
    ],
    "signin": [
     "Logi sisse e-postiga saadetud koodiga",
-    "Üks hääl inimese kohta, nii et hääli ei saa võltsida. Kõigil peab olema e-posti aadress."
+    "Kõik logivad sisse, nii et keegi ei saa lisada ega hääletada kellena teisena. Kõigil on vaja e-posti aadressi."
    ]
   }
  },
