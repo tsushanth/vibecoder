@@ -156,6 +156,49 @@ const GROUP_ARTIFACT = [
 ];
 // The request says only the maker uses it: a group cue elsewhere does not make it shared.
 const PRIVATE_TERMS = ['(only|just) (me|i)\\b', 'just for me', 'only for me', 'for my eyes only', 'private (list|diary|journal|notes)', 'personal (list|diary|journal|notes|tracker)', 'solo (yo|para m(í|i))', 'apenas (eu|para mim)', 's(ó|o) (eu|para mim)', 'seulement moi', 'que pour moi', 'nur (ich|f(ü|u)r mich)', 'solo (io|per me)', 'только (я|для меня)', 'личн(ый|ая|ое|ые)', 'sadece ben', 'hanya (saya|untuk saya)', 'सिर्फ (मैं|मेरे लिए)', 'فقط (أنا|لي)', '自分だけ', '나만', '只有我', '只给我'];
+// A score table that players compare: shared only when the same sentence says it is for everyone (all players, global, shared, compete).
+// A bare "leaderboard" or "high scores" stays open (the build may ask game.scores); "on one phone" or "my best score" keeps it on the device.
+const SCOREBOARD_TERMS = [
+    'leaderboards?', 'high ?-?scores?', 'score ?boards?', 'rankings?', 'hall of fame', 'top (10|ten|scores|players)', 'best scores',
+    '(tabla|lista|tablero) de (r(é|e)cords|puntuaci(o|ó)n(es)?|clasificaci(o|ó)n|posiciones|l(í|i)deres)', 'r(é|e)cords', 'puntuaciones', 'clasificaci(o|ó)n', 'placar', 'recordes', 'pontua(ç|c)(õ|o)es', 'classifica(ç|c)(ã|a)o',
+    'classement', 'tableau des (scores|records)', 'meilleurs scores', 'bestenliste', 'rangliste', 'highscore', 'punktestand', 'classifica\\b', 'punteggi',
+    'рекорд', 'таблиц(а|е|у|ы) (рекордов|лидеров|результатов)', 'рейтинг', 'лидерборд', 'skor tablosu', 'liderlik tablosu', 's(ı|i)ralama', 'papan (skor|peringkat)', 'peringkat', 'skor tertinggi',
+    'लीडरबोर्ड', 'हाई स्कोर', 'रैंकिंग', 'अंक तालिका', 'لوحة (الصدارة|المتصدرين|النتائج)', 'أعلى (النتائج|الدرجات)',
+    'ランキング', 'ハイスコア', 'リーダーボード', '순위', '랭킹', '리더보드', '최고 점수', '排行榜', '排名', '最高分',
+];
+const SCORE_SHARE_TERMS = [
+    '(for|of|from|between|among|across) (all|every) ?(the )?(players|users|people|visitors|friends)?', 'all (the )?(players|users)', 'every ?(one|body)', 'global', 'worldwide', 'shared', 'compet(e|es|ing|ition)', 'other players', 'each other.s', 'against (friends|others|other players)',
+    'todos los (jugadores|usuarios|participantes)', '(de|para|entre) todos', 'compartid', 'mundial', 'otros jugadores', 'compet(ir|ir(á|a)n|ici(ó|o)n)',
+    'todos os (jogadores|usu(á|a)rios|participantes)', 'compartilhad', 'outros jogadores',
+    'tous les (joueurs|utilisateurs|participants)', '(de|pour|entre) tous', 'partag(é|e)', 'autres joueurs', 'tout le monde',
+    'alle(r|n)? (spieler|nutzer)', 'f(ü|u)r alle', 'gemeinsam', 'weltweit', 'andere(n)? spieler',
+    'tutti i giocatori', '(di|per) tutti', 'condivis', 'globale', 'mondiale',
+    'все(х|м)? (игрок|пользовател|участник)', 'для всех', 'общ(ая|ей|ий|ую|его)', 'глобальн', 'миров', 'други(х|е|м) игрок', 'соревн',
+    't(ü|u)m oyuncu', 'herkes', 'ortak', 'k(ü|u)resel', 'semua (pemain|orang|pengguna)', 'bersama', 'bersaing',
+    'सभी खिलाड़', 'सबके', 'सबका', 'सबकी', 'सब (लोग|खिलाड़ी)', 'جميع اللاعبين', 'لكل اللاعبين', 'الجميع', 'مشترك', 'عالمي',
+    '全員', 'みんな', '世界', '共有', '모든 (플레이어|사람|유저)', '모두', '공유', '전체', '所有(玩家|人)', '大家', '全球', '共享', '全服',
+];
+const SCORE_LOCAL_TERMS = [
+    '(on|in) (one|this|a single|the same) (phone|device|tablet|screen)', '(this|one) device only', 'pass.and.play', '(my|your) (own )?(best|high) ?-?scores?', 'personal best',
+    '(en|solo en) (un (solo )?|este |mi )(tel(é|e)fono|m(ó|o)vil|dispositivo|celular)', '(num|neste|no meu) (s(ó|o) )?(celular|telefone|dispositivo)', 'sur (un seul|ce|mon) (t(é|e)l(é|e)phone|appareil)', 'auf (einem|diesem|meinem) (handy|ger(ä|a)t|telefon)',
+    'на (одном|этом|моём|моем) (телефоне|устройстве)', 'tek telefonda', '(di )?satu (hp|ponsel|perangkat)',
+];
+const SCOREBOARD = word(SCOREBOARD_TERMS);
+const SCORE_SHARE = word(SCORE_SHARE_TERMS);
+const SCORE_LOCAL = word(SCORE_LOCAL_TERMS);
+
+/** True when one sentence asks for a score table and says it is for everyone. */
+export function sharedScoresIntent(text) {
+    for (const sentence of String(text ?? '').split(/[.!?\n;。！？]+/)) {
+        if (sentence.length > 600 || SCORE_LOCAL.test(sentence)) continue;
+        const re = new RegExp(SCOREBOARD.source, 'giu');
+        for (const m of sentence.matchAll(re)) {
+            const around = sentence.slice(Math.max(0, m.index - 60), m.index + m[0].length + 60);
+            if (SCORE_SHARE.test(around.replace(m[0], ' '))) return true;
+        }
+    }
+    return false;
+}
 const COLLECTIVE = word(COLLECTIVE_TERMS);
 const CONTRIBUTE = word(CONTRIBUTE_TERMS);
 const ARTIFACT = word(GROUP_ARTIFACT);
@@ -166,6 +209,7 @@ export function groupIntent(text) {
     const s = String(text ?? '');
     if (PRIVATE.test(s)) return false;
     if (ARTIFACT.test(s)) return true;
+    if (!SCORE_LOCAL.test(s) && sharedScoresIntent(s)) return true;
     for (const sentence of s.split(/[.!?\n;。！？]+/)) {
         if (sentence.length > 600) continue;
         const re = new RegExp(COLLECTIVE.source, 'giu');

@@ -56,7 +56,7 @@ export function parseOpenQuestions(text) {
 /**
  * The questions this build reports: the model's, with the deterministic floor of lib/appslots.js.
  *   - a WhatsApp shop built with the sample number always has shop.whatsapp_number first; one given a number or set to "copy" never has it
- *   - a shared app whose voter identity was not said has poll.voter_identity; one where it was said never has it
+ *   - a shared app whose voter identity was not said has poll.voter_identity; one where it was said never has it; a shared app never has game.scores
  * Returns { language, ids } (ids may be empty) — never null.
  */
 export function openQuestionsFor(parsed, slots, { fallbackLanguage = 'en' } = {}) {
@@ -68,7 +68,8 @@ export function openQuestionsFor(parsed, slots, { fallbackLanguage = 'en' } = {}
     }
     const poll = slots?.poll;
     if (poll) {
-        ids = ids.filter((i) => i !== 'poll.voter_identity');
+        // a shared app already shares its scores: "should high scores be shared?" is answered
+        ids = ids.filter((i) => i !== 'poll.voter_identity' && i !== 'game.scores');
         if (!poll.explicit && !poll.asked) ids.splice(wa?.mode === 'sample' ? 1 : 0, 0, 'poll.voter_identity');
     }
     const language = parsed?.language || slots?.lang || fallbackLanguage;
