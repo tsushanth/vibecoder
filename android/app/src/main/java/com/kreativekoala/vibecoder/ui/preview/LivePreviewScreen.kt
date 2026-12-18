@@ -35,6 +35,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -55,6 +56,9 @@ import com.kreativekoala.vibecoder.ui.theme.*
 import com.kreativekoala.vibecoder.util.CopyFeedback
 import com.kreativekoala.vibecoder.util.rememberSpeechRecognizer
 import java.io.File
+
+/** Test tag of the app's own web view in the preview (layout tests). */
+const val PREVIEW_WEB_TAG = "preview_web"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -540,7 +544,8 @@ fun LivePreviewScreen(
                 url = previewUrl,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
+                    .weight(1f)
+                    .testTag(PREVIEW_WEB_TAG),
                 reloadTrigger = reloadTrigger,
                 onRuntimeError = onRuntimeError
             )
@@ -549,7 +554,8 @@ fun LivePreviewScreen(
                 bundleDir = bundleDir,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
+                    .weight(1f)
+                    .testTag(PREVIEW_WEB_TAG),
                 reloadTrigger = reloadTrigger,
                 onRuntimeError = onRuntimeError
             )

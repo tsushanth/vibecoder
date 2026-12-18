@@ -6,6 +6,7 @@ import { wantsLink, linkDeliveryEnabled, storeApk, downloadLink, sweepExports, e
 import { withApkPing, downloadToken } from '../lib/apkUsage.js';
 import { recordDownload as recordApkDownload } from './apkUsage.routes.js';
 import { requireSecret as requireApkSecret } from '../lib/requireSecret.js';
+import { cleanStageText, progressTextOn } from '../lib/progressText.js';
 
 // A download address on this API that counts the fetch (routes/apkUsage.routes.js); null (use the plain storage link) when it
 // cannot be made, e.g. no INTERNAL_SECRET.
@@ -278,6 +279,23 @@ setInterval(() => {
 // is a fixed value per stage (it only moves when the stage does).
 // ============================================
 const PROGRESS_TTL_MS = 60 * 60 * 1000;
+
+/** A worker status event as the client gets it on the stream; this app's own line (stageText) only with the switch on. */
+function streamStatus(parsed) {
+    const own = progressTextOn() ? cleanStageText(parsed.stageText) : null;
+    return {
+        type: 'status',
+        ...(typeof parsed.stage === 'string' && { stage: parsed.stage.slice(0, 16) }), // the real stage, from a worker that reports it
+        phase: parsed.phase,
+        message: parsed.message,
+        detail: parsed.detail,
+        ...(own && { stageText: own }),
+        progressPercent: parsed.progressPercent,
+        progressEndPct: parsed.progressEndPct,
+        phaseDurationSeconds: parsed.phaseDurationSeconds,
+        estimatedSecondsRemaining: parsed.estimatedSecondsRemaining
+    };
+}
 const PROGRESS_MAX_EVENTS = 50;
 const buildProgress = new Map(); // projectId -> { startedAt, stage, repaired, seq, phase, detail, percent, events, updatedAt }
 
@@ -308,7 +326,7 @@ function progressAccepted(projectId) {
     if (entry && entry.stage === 'queued') { entry.stage = 'working'; entry.updatedAt = Date.now(); }
 }
 
-function progressRecord(projectId, { stage, phase, message, detail, percent, seq }) {
+function progressRecord(projectId, { stage, phase, message, detail, percent, seq, text }) {
     let entry = buildProgress.get(projectId);
     if (!entry) {
         entry = newProgressEntry();
@@ -327,6 +345,10 @@ function progressRecord(projectId, { stage, phase, message, detail, percent, seq
         entry.stage = real;
         if (real === 'repairing') entry.repaired = true;
     }
+    // This app's own line for the stage (lib/progressText.js), kept with the stage it describes; a new stage starts generic.
+    const own = real && progressTextOn() ? cleanStageText(text) : null;
+    if (real) entry.stageText = own ? { stage: real, text: own } : null;
+    if (own) { message = own; detail = own; }
     const view = real ? STAGE_VIEW[real] : null;
     const given = Number.isFinite(Number(percent)) && percent !== null && percent !== '' ? Math.max(0, Math.min(100, Math.round(Number(percent)))) : null;
     const pct = given ?? (view ? view.percent : entry.percent);
@@ -353,7 +375,8 @@ function buildProgressPayload({ status, createdAt, entry, now = Date.now() }) {
     const stage = entry?.stage && STAGE_VIEW[entry.stage] ? entry.stage : 'working';
     const view = STAGE_VIEW[stage];
     if (entry && entry.phase) {
-        return { success: true, status: 'building', stage, repaired, phase: entry.phase, detail: entry.detail || view.detail, percent: Math.min(entry.percent, 99), startedAt, events: entry.events };
+        const own = progressTextOn() && entry.stageText?.stage === stage ? entry.stageText.text : null;
+        return { success: true, status: 'building', stage, repaired, phase: entry.phase, detail: entry.detail || view.detail, ...(own && { stageText: own }), percent: Math.min(entry.percent, 99), startedAt, events: entry.events };
     }
     return { success: true, status: 'building', stage, repaired, phase: view.phase, detail: view.detail, percent: view.percent, startedAt, events: entry?.events || [] };
 }
@@ -662,18 +685,8 @@ async function proxyWorkerSSE(workerResponse, res, {
                         }
 
                         if (parsed.type === 'status') {
-                            if (progressId && WORKER_STAGES.includes(parsed.stage)) progressRecord(progressId, { stage: parsed.stage, message: parsed.message });
-                            safeWrite(`data: ${JSON.stringify({
-                                type: 'status',
-                                ...(typeof parsed.stage === 'string' && { stage: parsed.stage.slice(0, 16) }), // the real stage, from a worker that reports it
-                                phase: parsed.phase,
-                                message: parsed.message,
-                                detail: parsed.detail,
-                                progressPercent: parsed.progressPercent,
-                                progressEndPct: parsed.progressEndPct,
-                                phaseDurationSeconds: parsed.phaseDurationSeconds,
-                                estimatedSecondsRemaining: parsed.estimatedSecondsRemaining
-                            })}\n\n`);
+                            if (progressId && WORKER_STAGES.includes(parsed.stage)) progressRecord(progressId, { stage: parsed.stage, message: parsed.message, text: parsed.stageText });
+                            safeWrite(`data: ${JSON.stringify(streamStatus(parsed))}\n\n`);
                         } else if (parsed.type === 'result') {
                             resultReceived = true;
                             if (onResult) {
@@ -2156,8 +2169,8 @@ router.post('/:id/progress', (req, res) => {
     const secret = req.headers['x-worker-secret'] || req.body?.secret;
     if (!isWorkerKey(secret, WORKER_SECRET)) return res.status(401).json({ error: 'Unauthorized' });
     if (!id || id === 'null' || id === 'undefined') return res.status(400).json({ error: 'Missing id' });
-    const { stage, phase, message, detail, percent, seq } = req.body || {};
-    progressRecord(id, { stage, phase, message, detail, percent, seq });
+    const { stage, phase, message, detail, percent, seq, text } = req.body || {};
+    progressRecord(id, { stage, phase, message, detail, percent, seq, text });
     res.json({ success: true });
 });
 
@@ -3412,7 +3425,7 @@ router.post('/api/admin/cleanup-stuck-builds', async (req, res) => {
 
 // Exposed for unit tests only (no runtime use).
 export const _internals = {
-    buildProgress, progressStart, progressRecord, buildProgressPayload, sweepProgress, normalizePlan,
+    buildProgress, progressStart, progressRecord, buildProgressPayload, sweepProgress, normalizePlan, streamStatus,
     PROGRESS_TTL_MS, PROGRESS_MAX_EVENTS, STAGE_VIEW, progressAccepted, questionProgressPayload,
 };
 

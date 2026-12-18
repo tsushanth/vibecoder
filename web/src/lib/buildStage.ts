@@ -41,3 +41,16 @@ export function buildSteps(stage: BuildStage, { repaired = false, outcome = 'bui
     state: i < at ? 'done' : i === at ? (outcome === 'failed' ? 'stopped' : 'active') : 'todo',
   }));
 }
+
+/**
+ * This app's own line for the stage it is in ("Setting up the menu and the WhatsApp order…"), written by the build server in the
+ * request's language (stageText on a status event or the progress route). Only shown while that stage lasts; null when absent, so
+ * the translated step names are all there is (older servers, the switch off, or the line not written yet).
+ */
+export function readStageText(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const s = raw.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!/[\p{L}\p{N}]/u.test(s)) return null;
+  const chars = Array.from(s);
+  return chars.length <= 120 ? s : `${chars.slice(0, 119).join('')}…`;
+}

@@ -427,10 +427,12 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
         watch(chat, slot, user).catch(() => {});
     }
 
-    function statusText(lang, phase, percent) {
+    // stageText: this app's own line for the stage (API PROGRESS_TEXT_ENABLED, lib/progressText.js), in the request's language.
+    function statusText(lang, phase, percent, stageText = null) {
         const idx = Math.max(0, PHASES.indexOf(phase));
         const lines = PHASES.map((p, i) => `${i < idx ? '✅' : i === idx ? '▶️' : '▫️'} ${escapeHtml(STRINGS[lang]?.[PHASE_KEY[p]] || STRINGS.en[PHASE_KEY[p]])}`);
-        return `⚙️ <b>${escapeHtml(STRINGS[lang]?.working || STRINGS.en.working)}</b>\n\n${lines.join('\n')}\n\n${progressBar(percent)}`;
+        const own = typeof stageText === 'string' && stageText.trim() ? `\n\n<i>${escapeHtml(truncate(cleanText(stageText), 160))}</i>` : '';
+        return `⚙️ <b>${escapeHtml(STRINGS[lang]?.working || STRINGS.en.working)}</b>\n\n${lines.join('\n')}${own}\n\n${progressBar(percent)}`;
     }
 
     /** Follows one build to its end. Resumable: everything it needs is in `slot`, `chat` and `user`. */
@@ -473,7 +475,7 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
                 await showQuestion(chat, slot, user, prog.question);
                 return;
             }
-            const text = statusText(lang, prog.phase, prog.percent);
+            const text = statusText(lang, prog.phase, prog.percent, prog.stageText);
             if (text !== lastText && now() - lastEdit >= cfg.editMinMs && slot.messageId) {
                 lastText = text; lastEdit = now();
                 await edit(chatId, slot.messageId, text);

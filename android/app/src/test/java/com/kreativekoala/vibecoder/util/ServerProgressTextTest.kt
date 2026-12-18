@@ -36,4 +36,24 @@ class ServerProgressTextTest {
     @Test fun blankServerTextStaysBlankInAnyLanguage() {
         assertEquals("", ServerProgressText.localize(context, "generate", "", language = "zh"))
     }
+
+    // This app's own line (stageText, written by the server in the request's language) is shown as is, in any app language.
+    @Test fun theAppsOwnLineIsShownAsIsInAnyLanguage() {
+        val line = "Creando productos, stock y avisos cuando algo se acaba…"
+        assertEquals(line, ServerProgressText.lineOrLocalized(context, "generate", "Writing your app", line, language = "ja"))
+        assertEquals(line, ServerProgressText.lineOrLocalized(context, "generate", "Writing your app", line, language = "en"))
+    }
+
+    @Test fun withoutALineItIsTheOldLocalizedText() {
+        assertEquals("Writing your app", ServerProgressText.lineOrLocalized(context, "generate", "Writing your app", null, language = "en"))
+        assertEquals("Writing your app", ServerProgressText.lineOrLocalized(context, "generate", "Writing your app", "   ", language = "en"))
+    }
+
+    @Test fun stageLineIsOnePlainBoundedLine() {
+        assertEquals("two lines", ServerProgressText.stageLine("  two\nlines "))
+        assertEquals(null, ServerProgressText.stageLine(null))
+        assertEquals(null, ServerProgressText.stageLine("…"))
+        val long = ServerProgressText.stageLine("ж".repeat(300))!!
+        assertEquals(120, long.codePointCount(0, long.length))
+    }
 }

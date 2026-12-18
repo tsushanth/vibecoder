@@ -26,6 +26,7 @@ import { createDayLedger as createToolLoopLedger, generateOrLoop, toolLoopConfig
 import { makeEventLogger } from './lib/events.js';
 import { checkSummary, filesForRun, fullChecks } from './lib/browsercheck.js';
 import { createStageTracker, postStage, progressUrlFor, stageStatus } from './lib/buildStage.js';
+import { createStageReporter, progressTextOn } from './lib/progressText.js'; // Feature 4: app-specific progress lines
 import { checkAndRepair, createDayLedger, loopConfig, loopOutcome } from './lib/checkloop.js';
 import { readProject, writeFiles } from './lib/files.js';
 import { makeOutcomeLogger } from './lib/outcome.js';
@@ -82,6 +83,9 @@ const directLlm = process.env.OPENROUTER_API_KEY
     ? new OpenRouterClient({ apiKey: process.env.OPENROUTER_API_KEY, baseUrl: OPENROUTER_BASE_URL, dailyBudgetUsd: parseFloat(process.env.DIRECT_DAILY_BUDGET_USD || '5') })
     : null;
 const VISION_MODELS = visionModelSet();
+// One small model call per build writes a plain line per real stage for this app, in the request's language (lib/progressText.js).
+// Off unless PROGRESS_TEXT_ENABLED is exactly "true". PROGRESS_TEXT_MODEL picks the model (default: the first build model).
+const PROGRESS_TEXT_ON = progressTextOn() && !!directLlm;
 const logOutcome = makeOutcomeLogger({ file: process.env.OUTCOME_LOG || path.join(path.dirname(new URL(import.meta.url).pathname), 'outcomes.jsonl') });
 
 // The vibe.js SDK (vibe.api / vibe.ai through the platform proxy). Off unless VIBE_PROXY_ENABLED is exactly "true": apps must not be told to call a proxy that is not live.
@@ -571,7 +575,7 @@ app.get('/ready', authMiddleware, async (req, res) => {
 app.get('/health', (req, res) => {
     let cliAvailable = false, cliPath = '';
     try { cliPath = findClaudeCLI(); cliAvailable = true; } catch {}
-    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, signInCode: AUTH_CODE_ON, signInGoogle: AUTH_GOOGLE_ON, makerRole: MAKER_ON, adminGuard: ADMIN_ON, designRules: DESIGN_ON, backendRules: BACKEND_RULES_ON, editChanges: EDIT_CHANGES_ON, toolLoop: TOOL_LOOP.enabled ? { enabled: true, model: TOOL_LOOP.model, maxSteps: TOOL_LOOP.maxSteps, maxUsd: TOOL_LOOP.maxUsd, maxMs: TOOL_LOOP.maxMs } : { enabled: false }, inbox: INBOX_ON, ...extrasFlags(), nextSteps: NEXT_STEPS_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)) }, vibe: { enabled: VIBE_ON } });
+    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, signInCode: AUTH_CODE_ON, signInGoogle: AUTH_GOOGLE_ON, makerRole: MAKER_ON, adminGuard: ADMIN_ON, designRules: DESIGN_ON, backendRules: BACKEND_RULES_ON, editChanges: EDIT_CHANGES_ON, toolLoop: TOOL_LOOP.enabled ? { enabled: true, model: TOOL_LOOP.model, maxSteps: TOOL_LOOP.maxSteps, maxUsd: TOOL_LOOP.maxUsd, maxMs: TOOL_LOOP.maxMs } : { enabled: false }, inbox: INBOX_ON, ...extrasFlags(), nextSteps: NEXT_STEPS_ON, progressText: PROGRESS_TEXT_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)) }, vibe: { enabled: VIBE_ON } });
 });
 
 // ============================================
@@ -624,10 +628,10 @@ app.post('/generate', authMiddleware, async (req, res) => {
 
     // The build's real stage (lib/buildStage.js): on the stream for a streaming client, to the API's progress route otherwise.
     const progressUrl = callbackUrl && !isSSE ? progressUrlFor(callbackUrl) : null;
-    const stages = createStageTracker((stage, seq) => {
-        console.log(`[${requestId}] stage ${stage}`);
-        if (isSSE) { try { res.write(`data: ${JSON.stringify(stageStatus(stage))}\n\n`); } catch {} }
-        if (progressUrl) postStage({ url: progressUrl, secret: callbackSecret, stage, seq });
+    const stages = createStageReporter({
+        enabled: PROGRESS_TEXT_ON && !!direct, change: false, words: prompt, llm: directLlm, models: DIRECT_MODELS,
+        model: process.env.PROGRESS_TEXT_MODEL || null, requestId, progressUrl, secret: callbackSecret,
+        sse: isSSE ? (ev) => res.write(`data: ${JSON.stringify(ev)}\n\n`) : null,
     });
 
     function sendStatus(message, detail, progressPercent = 10) {
@@ -766,6 +770,7 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
         sendError('Internal worker error. Please try again.');
     } finally {
         outcome.finish();
+        stages.stop();
         releaseSlot();
         if (projectDir) setTimeout(() => cleanupProjectFolder(projectDir), 120000);
     }
@@ -974,7 +979,11 @@ app.post('/tweak', authMiddleware, async (req, res) => {
     }
 
     console.log(`[${requestId}] Tweak: "${scrubSecrets(tweakDescription).text.substring(0, 100)}"`);
-    const stages = createStageTracker((stage) => { if (isSSE) { try { res.write(`data: ${JSON.stringify(stageStatus(stage, { change: true }))}\n\n`); } catch {} } });
+    const stages = createStageReporter({
+        enabled: PROGRESS_TEXT_ON && !!direct, change: true, words: tweakDescription, llm: directLlm, models: DIRECT_MODELS,
+        model: process.env.PROGRESS_TEXT_MODEL || null, requestId,
+        sse: isSSE ? (ev) => res.write(`data: ${JSON.stringify(ev)}\n\n`) : null,
+    });
 
     try {
         const claudePath = direct ? null : findClaudeCLI();
@@ -1042,6 +1051,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
         sendError('Internal error during tweak.');
     } finally {
         outcome.finish();
+        stages.stop();
         releaseSlot();
         if (projectDir) setTimeout(() => cleanupProjectFolder(projectDir), 120000);
     }

@@ -22,6 +22,8 @@ data class ProjectProgress(
     val stage: String? = null,
     /** A repair has happened in this build. */
     val repaired: Boolean = false,
+    /** This app's own line for [stage] while the build is in it, in the language of the request. Absent from older servers. */
+    val stageText: String? = null,
     val phase: String = "",
     val detail: String = "",
     val percent: Double = 0.0,

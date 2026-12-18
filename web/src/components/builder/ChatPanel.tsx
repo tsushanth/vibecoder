@@ -31,7 +31,7 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft }: ChatPanelPro
     if (draft && !input) setInput(draft);
   }
   const { chatMessages, isReverting } = useProjectStore();
-  const { isGenerating, stage } = useGenerationStore();
+  const { isGenerating, stage, stageText } = useGenerationStore();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // The change's real stage, as the build server reports it (lib/buildStage.ts); with none, only that it is working.
@@ -94,7 +94,7 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft }: ChatPanelPro
         <div className="shrink-0 border-b border-border px-3 py-2.5" aria-live="polite">
           <div className="flex items-center gap-2 text-sm">
             <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
-            <span className="font-medium text-foreground">{STAGE_LABELS[stage] || t('generation.working')}</span>
+            <span className="font-medium text-foreground">{stageText || STAGE_LABELS[stage] || t('generation.working')}</span>
           </div>
         </div>
       )}

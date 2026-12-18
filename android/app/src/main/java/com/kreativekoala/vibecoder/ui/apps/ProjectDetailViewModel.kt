@@ -396,7 +396,7 @@ class ProjectDetailViewModel @Inject constructor(
                         is SseEvent.Queued -> { /* not used for tweaks */ }
                         is SseEvent.Status -> {
                             _uiState.update {
-                                it.copy(tweakPhase = com.kreativekoala.vibecoder.util.ServerProgressText.localize(appContext, event.phase, event.detail.ifEmpty { event.message }, tweak = true))
+                                it.copy(tweakPhase = com.kreativekoala.vibecoder.util.ServerProgressText.lineOrLocalized(appContext, event.phase, event.detail.ifEmpty { event.message }, event.stageText, tweak = true))
                             }
                         }
                         is SseEvent.Result -> {

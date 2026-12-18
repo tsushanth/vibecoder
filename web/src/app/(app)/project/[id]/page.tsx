@@ -302,6 +302,7 @@ export default function ProjectBuilderPage() {
           if (event.type === 'status') {
             genStore.updateProgress({
               stage: event.stage,
+              stageText: event.stageText,
               phase: event.phase,
               message: event.message,
               detail: event.detail,

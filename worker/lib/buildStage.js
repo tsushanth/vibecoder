@@ -14,11 +14,16 @@ const STAGE_STATUS = {
     repairing: { phase: 'fix', message: 'Fixing problems the check found', progressPercent: 75 },
 };
 
-/** The stream's status event for a stage (old fields kept for older clients). A change says so while it is being written. */
-export function stageStatus(stage, { change = false } = {}) {
+/**
+ * The stream's status event for a stage (old fields kept for older clients). A change says so while it is being written.
+ * text: this app's own line for the stage (lib/progressText.js), in the request's language: it replaces the generic message and
+ * detail, and is also sent as stageText so a client can tell it from the generic text.
+ */
+export function stageStatus(stage, { change = false, text = null } = {}) {
     const s = STAGE_STATUS[stage];
     if (!s) return null;
-    return { type: 'status', stage, ...s, ...(change && stage === 'generating' && { message: 'Making your change' }), progressEndPct: 95 };
+    const own = typeof text === 'string' && text ? text : null;
+    return { type: 'status', stage, ...s, ...(change && stage === 'generating' && { message: 'Making your change' }), ...(own && { message: own, detail: own, stageText: own }), progressEndPct: 95 };
 }
 
 /** The API's progress endpoint, next to the build-complete callback it was given. null when the callback is not that route. */
@@ -45,6 +50,12 @@ export function createStageTracker(onStage) {
     return {
         get stage() { return stage; },
         generating: () => set('generating'),
+        /** Reports the current stage again (same stage, newer seq): its text changed. Nothing before the first stage. */
+        refresh: () => {
+            if (!stage) return;
+            seq += 1;
+            try { onStage?.(stage, seq); } catch { /* reporting never breaks a build */ }
+        },
         wrapCheck: (check) => async (...args) => {
             checked = true;
             set('checking');
@@ -69,13 +80,13 @@ export function createStageTracker(onStage) {
 }
 
 /** Sends a stage to the API without waiting on it. Resolves true when the API took it; never throws. */
-export function postStage({ url, secret, stage, seq, timeoutMs = 5000, fetchImpl = globalThis.fetch }) {
+export function postStage({ url, secret, stage, seq, text = null, timeoutMs = 5000, fetchImpl = globalThis.fetch }) {
     if (!url || !BUILD_STAGES.includes(stage) || typeof fetchImpl !== 'function') return Promise.resolve(false);
     return Promise.resolve()
         .then(() => fetchImpl(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-worker-secret': secret || '' },
-            body: JSON.stringify({ stage, seq }),
+            body: JSON.stringify({ stage, seq, ...(typeof text === 'string' && text && { text }) }),
             signal: AbortSignal.timeout(timeoutMs),
         }))
         .then((r) => !!r?.ok)
