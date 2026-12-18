@@ -245,16 +245,22 @@ export function createPayService({ secretStore, limiter, limiterStore, orderStor
                         if ((await limiterStore.incr(`paylookx:${appId}:${hour}`, 7200)) > lim.unissuedLookupsPerAppPerHour) return over('pay_rate_limited_hour');
                     }
                 } catch { return err(503, 'limiter_unavailable'); }
-                let r = { ok: false, code: 'stripe_not_found' };
+                let r = { ok: false, code: 'stripe_not_found' }, basic = false;
                 for (const a of accounts) { // the Connect account first, then the creator's key (a session made before the creator connected)
                     r = await retrieveCheckoutSession({ secretKey: a.key, id: sessionId, fetchImpl, expand: CONFIRM_EXPAND, stripeAccount: a.stripeAccount });
+                    if (!r.ok && r.code === 'stripe_key_invalid') {
+                        // a restricted key may read Checkout Sessions but not the PaymentIntent, Charge or Subscription behind them: ask again
+                        // without the expansions and judge by Stripe's payment_status alone (paid stays proven; a later refund is not seen)
+                        const plain = await retrieveCheckoutSession({ secretKey: a.key, id: sessionId, fetchImpl, stripeAccount: a.stripeAccount });
+                        if (plain.ok || plain.code === 'stripe_not_found') { r = plain; basic = plain.ok; }
+                    }
                     if (r.ok || r.code !== 'stripe_not_found') break;
                 }
                 if (!r.ok) return r.code === 'stripe_not_found' ? no('unknown') : err(STRIPE_STATUS[r.code] || 502, r.code);
                 const sess = r.session;
                 if ((sess.metadata || {}).vibe_app !== appId) return no('unknown'); // not a session this platform created for this app
                 order = orderFromSession(appId, sess);
-                state = sessionState(sess);
+                state = basic ? (sess.payment_status === 'paid' ? { paid: true, state: 'paid' } : { paid: false, state: sess.status === 'expired' ? 'expired' : 'pending' }) : sessionState(sess);
                 if (!order) return no(state.state === 'expired' ? 'expired' : 'pending');
                 // the item and amount must be what this app sells: the amount recorded at purchase, else the catalog's
                 const item = (app.manifest?.pay?.catalog || []).find((c) => c.id === order.itemId);
