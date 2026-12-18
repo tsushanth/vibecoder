@@ -5,6 +5,9 @@ import pg from 'pg';
 import { createHandler } from './server.js';
 import { createPgStores } from '../store/pg.js';
 import { createLimiter } from '../vibe-proxy/limits.js';
+import { createMakerBudget, createPlatformAiAlerts } from '../vibe-proxy/makerBudget.js';
+import { createOwnerStore, createWarningStore } from '../store/owners.js';
+import { createReporter } from './report.js';
 import { createMeter } from '../vibe-proxy/meter.js';
 import { createUsage, createLimitsResolver, defaultLimits } from '../vibe-proxy/usage.js';
 import { createUsageAdmin } from '../vibe-proxy/usage-admin.js';
@@ -69,6 +72,15 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
     const limitsFor = (appId) => limitsResolver.limitsFor(appId);
     const limiter = createLimiter({ store: stores.limiterStore, limitsFor, perIpPerMin: l.perIpPerMin, perAppPerMin: l.perAppPerMin, dailyCalls: l.dailyCalls, dailySpendMicros: l.dailySpendMicros });
     const globalAiLimiter = createLimiter({ store: stores.limiterStore, perIpPerMin: 1e9, perAppPerMin: 1e9, dailyCalls: 1e9, dailySpendMicros: config.platformAiDailyMicros });
+    // Per-maker AI budget across all their apps, and alerts as the platform backstop fills (vibe-proxy/makerBudget.js).
+    const report = createReporter();
+    const ownerStore = createOwnerStore({ pool });
+    const warningStore = createWarningStore({ pool });
+    const makerBudget = createMakerBudget({
+        store: stores.limiterStore, owners: ownerStore, budgets: config.makerAi.dailyMicros, warnAt: config.makerAi.warnPct / 100, enabled: config.makerAi.enabled, log,
+        onWarn: (w) => warningStore.add(w),
+    });
+    const platformAiAlerts = createPlatformAiAlerts({ store: stores.limiterStore, cap: config.platformAiDailyMicros, thresholds: config.platformAiAlertPcts.map((p) => p / 100), report, log });
     // Sign-in is only offered when a mail sender is configured; without one the auth routes answer 503.
     const mailer = config.secrets.resendKey ? createResendMailer({ apiKey: config.secrets.resendKey, from: config.authMailFrom, fetchImpl }) : undefined;
     const makerStore = config.makerEnabled ? createMakerStore({ pool }) : null; // the app maker's role (MAKER_ROLE_ENABLED)
@@ -153,7 +165,7 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
         verifyAdmin: verifyService ? createVerifyAdmin({ svc: verifyService, store: verifyStore, appStore: stores.appStore }) : undefined,
         verifyHttp: verifyService ? createVerifyHttp({ svc: verifyService, auth: authService, appStore: stores.appStore, limiter, baseDomain: config.baseDomain }) : undefined,
         storageService, authService, notifyHttp: createNotifyHttp({ svc: notifyService, auth: authService, appStore: stores.appStore, limiter, baseDomain: config.baseDomain }), payHttp: createPayHttp({ service: payService, appStore: stores.appStore, baseDomain: config.baseDomain }),
-        appStore: stores.appStore, secretStore: stores.secretStore, limiter, globalAiLimiter,
+        appStore: stores.appStore, secretStore: stores.secretStore, limiter, globalAiLimiter, makerBudget, platformAiAlerts, ownerStore, warningStore,
         meter, fetchImpl, resolve, maxInflight: config.maxInflight,
         openRouterKey: config.secrets.openRouterKey, log, baseDomain: config.baseDomain,
         adminToken: config.secrets.adminToken, upsertApp: stores.upsertApp, ensureApp: stores.ensureApp, setEnabled: stores.setEnabled, setDomains: stores.setDomains, setManifest: stores.setManifest, copySecrets, connectStore, connectWebhook, limiterStore: stores.limiterStore,

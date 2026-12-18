@@ -479,3 +479,21 @@ test('storage errors from the server propagate with status and code', async () =
     const { vibe } = signedIn(() => jsonRes(415, { error: 'type_not_allowed' }));
     await assert.rejects(() => vibe.storage.upload(fileLike()), (e) => e.status === 415 && e.code === 'type_not_allowed');
 });
+
+test('a used-up AI budget rejects with ai_limit_reached in the visitor\'s language and shows a notice once', async () => {
+    const body = { error: 'ai_limit_reached', reason: 'maker_ai_cap', message: 'AI limit reached for today, resets at 00:00 UTC', resetsAt: '2026-12-19T00:00:00.000Z' };
+    const added = [];
+    const el = () => ({ style: {}, setAttribute() {}, appendChild(c) { this.child = c; }, parentNode: null });
+    const document = { body: { appendChild: (n) => added.push(n) }, createElement: el, documentElement: { lang: 'en' } };
+    for (const [langs, want] of [[['es-MX'], 'Se alcanzó el límite de IA de hoy; se restablece a las 00:00 UTC'], [['zh-HK'], '今日 AI 使用已達上限，將於 UTC 00:00 重設'], [['zh-CN'], '今日 AI 使用已达上限，将于 UTC 00:00 重置'], [['sv-SE'], 'AI limit reached for today, resets at 00:00 UTC']]) {
+        added.length = 0;
+        const { vibe } = load({ win: { navigator: { languages: langs }, document }, reply: () => jsonRes(429, body, { 'retry-after': '600' }) });
+        for (let i = 0; i < 2; i++) {
+            const e = await vibe.ai.ask('hi').then(() => null, (x) => x);
+            assert.equal(e.code, 'ai_limit_reached'); assert.equal(e.status, 429); assert.equal(e.retryAfter, 600);
+            assert.equal(e.message, want); assert.equal(e.reason, 'maker_ai_cap'); assert.equal(e.resetsAt, '2026-12-19T00:00:00.000Z');
+        }
+        assert.equal(added.length, 1, 'the notice is shown once per page');
+        assert.equal(added[0].textContent, want);
+    }
+});
