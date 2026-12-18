@@ -254,7 +254,8 @@ fun MainScreen(
                 when (selectedTabIndex) {
                     0 -> AppsScreen(
                         modifier = Modifier.fillMaxSize(),
-                        onProjectClick = onNavigateToProjectDetail
+                        onProjectClick = onNavigateToProjectDetail,
+                        onCreateClick = { selectedTabIndex = MainChrome.CREATE_TAB }
                     )
                     1 -> CreateScreen(
                         modifier = Modifier.fillMaxSize(),

@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.kreativekoala.vibecoder.MainActivity
 import com.kreativekoala.vibecoder.R
+import com.kreativekoala.vibecoder.data.model.Project
 import com.kreativekoala.vibecoder.ui.theme.*
 
 @Composable
@@ -64,14 +65,20 @@ private fun ProUpsellBanner(onClick: () -> Unit) {
     }
 }
 
+/** Projects listed on My apps. A failed build or one waiting for an answer has no app yet (its question is on the Create screen). */
+internal fun appsVisible(projects: List<Project>): List<Project> =
+    projects.filter { it.status != "failed" && it.status != "question" }
+
 @Composable
 fun AppsScreen(
     modifier: Modifier = Modifier,
     onProjectClick: (String) -> Unit,
     onUpgradeClick: () -> Unit = {},
+    onCreateClick: () -> Unit = {},
     viewModel: AppsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val visibleProjects = appsVisible(uiState.projects)
     val context = LocalContext.current
     val isPremium = remember { MainActivity.isPremiumUser(context) }
 
@@ -129,7 +136,7 @@ fun AppsScreen(
                 }
             }
 
-            uiState.projects.isEmpty() -> {
+            visibleProjects.isEmpty() -> {
                 // Empty state
                 Column(
                     modifier = Modifier
@@ -157,12 +164,18 @@ fun AppsScreen(
                         color = TextTertiary,
                         textAlign = TextAlign.Center
                     )
+                    Spacer(modifier = Modifier.height(24.dp))
+                    Button(
+                        onClick = onCreateClick,
+                        colors = ButtonDefaults.buttonColors(containerColor = VibePurple),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(stringResource(R.string.tab_create), color = Color.White, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
 
             else -> {
-                // a build waiting for an answer has no app yet: its question is on the Create screen
-                val visibleProjects = uiState.projects.filter { it.status != "failed" && it.status != "question" }
                 LazyColumn(
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
