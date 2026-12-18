@@ -380,7 +380,7 @@ t('MF3: when Stripe cannot be asked, an order we hold is NOT vouched for (outage
     stripe.failWith = 503;
     const down = await confirm(on, A, sid);
     assert.deepEqual([down.status, (await down.json()).error], [502, 'stripe_unavailable']);
-    stripe.failWith = 401;
+    stripe.failWith = 401; stripe.failCount = 2; // a wrong key: refused with and without expansions
     const bad = await confirm(on, A, sid);
     assert.deepEqual([bad.status, (await bad.json()).error], [502, 'stripe_key_invalid']);
     await stores.secretStore.delete(A2, 'STRIPE_SECRET_KEY');

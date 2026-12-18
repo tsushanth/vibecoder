@@ -67,7 +67,7 @@ export function createFakeStripe({ mode = 'test', now = () => Date.now() } = {})
             const m = /^\/v1\/checkout\/sessions(?:\/([^/]+))?$/.exec(u.pathname);
             if (!m) return json(404, { error: { type: 'invalid_request_error', message: 'Unrecognized request URL' } });
             if (rec.method === 'GET' && m[1]) {
-                if (api.failWith) { const st = api.failWith; api.failWith = null; return json(st, { error: { message: 'simulated outage' } }); }
+                if (api.failWith) { const st = api.failWith; if (!(api.failCount > 1)) api.failWith = null; else api.failCount -= 1; return json(st, { error: { message: 'simulated outage' } }); }
                 const s = sessions.get(decodeURIComponent(m[1]));
                 return s ? json(200, view(s, u.searchParams.getAll('expand[]'))) : json(404, { error: { type: 'invalid_request_error', code: 'resource_missing', message: 'No such checkout.session' } });
             }

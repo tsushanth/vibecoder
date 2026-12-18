@@ -18,7 +18,7 @@ const appOf = () => ({ enabled: true, domains: [], manifest: { pay: { catalog: C
 let n = 0;
 const sid = (mode = 'test') => `cs_${mode}_${String(++n).padStart(6, '0')}${'Q'.repeat(24)}`;
 
-function boot({ connection = { accountId: ACCT, livemode: false, chargesEnabled: true, detailsSubmitted: true }, creatorKey = null, users = {} } = {}) {
+function boot({ connection = { accountId: ACCT, livemode: false, chargesEnabled: true, detailsSubmitted: true }, creatorKey = null, users = {}, noExpandPermission = false } = {}) {
     const store = memoryStore({ now: () => Date.now() });
     const limiter = createLimiter({ store, perIpPerMin: 1e9, perAppPerMin: 1e9, dailyCalls: 1e9 });
     const secretStore = { get: async (appId, name) => (name === 'STRIPE_SECRET_KEY' ? creatorKey : undefined) };
@@ -35,7 +35,8 @@ function boot({ connection = { accountId: ACCT, livemode: false, chargesEnabled:
             return new Response(JSON.stringify({ id, url: `https://checkout.stripe.com/c/pay/${id}` }), { status: 200 });
         }
         const id = decodeURIComponent(new URL(String(url)).pathname.split('/').pop());
-        gets.push({ id, account, key: h.authorization });
+        gets.push({ id, account, key: h.authorization, expand: String(url).includes('expand') });
+        if (noExpandPermission && String(url).includes('expand')) return new Response('{"error":{"type":"invalid_request_error"}}', { status: 403 });
         const s = byAccount.get(account)?.get(id);
         if (!s) return new Response('{"error":{"code":"resource_missing"}}', { status: 404 });
         const paid = s.payment_status === 'paid';
@@ -191,4 +192,17 @@ test('over HTTP: an origin that is not the app is refused, and confirm is a POST
     assert.equal((await http.handle({ op: 'confirm', appId: 'shop', req: req('GET', 'https://shop.vibebuild.cc'), ip: '1.1.1.1' })).status, 405);
     const ok = await http.handle({ op: 'confirm', appId: 'shop', req: req('POST', 'https://shop.vibebuild.cc'), ip: '1.1.1.1' });
     assert.deepEqual([ok.status, ok.body, ok.headers['access-control-allow-origin']], [200, { paid: false, state: 'unknown' }, 'https://shop.vibebuild.cc']);
+});
+
+test('a restricted key that may read Checkout Sessions but not their PaymentIntent: confirm asks again without expansions and still proves payment; forged ids stay unknown', async () => {
+    const { confirm, paidSession, put, gets, orders } = boot({ noExpandPermission: true });
+    const id = paidSession();
+    const r = await confirm(id);
+    assert.equal(r.body.paid, true); assert.equal(r.body.fresh, true); assert.equal(orders.length, 1);
+    assert.deepEqual(gets.slice(-2).map((g) => g.expand), [true, false]);
+    const unpaid = put(ACCT, { id: sid(), object: 'checkout.session', status: 'open', payment_status: 'unpaid', mode: 'payment', amount_total: 1999, currency: 'usd', metadata: { vibe_app: 'shop', vibe_item: 'pro', vibe_qty: '1' } });
+    assert.deepEqual((await confirm(unpaid)).body, { paid: false, state: 'pending' });
+    assert.deepEqual((await confirm(sid())).body, { paid: false, state: 'unknown' });
+    const cheap = paidSession({ amount_total: 100 });
+    assert.deepEqual((await confirm(cheap)).body, { paid: false, state: 'mismatch' });
 });
