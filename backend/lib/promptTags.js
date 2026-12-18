@@ -57,7 +57,7 @@ export function classifyPromptSource({ source, chipId, prompt, isKnownChip } = {
 /** All three tags for a NEW build start, or null when the flag is off (the caller then adds nothing). */
 export function tagsForNewBuild({ env = process.env, body, prompt, isKnownChip } = {}) {
     if (!languageFirstOn(env)) return null;
-    const tags = { ...classifyPromptSource({ source: body?.promptSource, chipId: body?.chipId, prompt, isKnownChip }), prompt_lang: detectPromptLang(prompt) };
+    const tags = { ...classifyPromptSource({ source: body?.promptSource, chipId: body?.chipId, prompt, isKnownChip }), lf_lang: detectPromptLang(prompt) };
     if (typeof body?.landingArm === 'string' && LANDING_ARMS.includes(body.landingArm)) tags.lf_arm = body.landingArm;
     return tags;
 }

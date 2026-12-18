@@ -73,9 +73,9 @@ test('tagsForNewBuild: null with the flag off; with it on, source + language and
     assert.equal(tagsForNewBuild({ env: {}, body, prompt: 'Faça um aplicativo para os meus pedidos' }), null);
     assert.equal(tagsForNewBuild({ env: { LANGUAGE_FIRST_ENABLED: 'false' }, body, prompt: 'x' }), null);
     const on = { LANGUAGE_FIRST_ENABLED: 'true' };
-    assert.deepEqual(tagsForNewBuild({ env: on, body, prompt: 'Faça um aplicativo para os meus pedidos' }), { prompt_source: 'chip', chip_id: 'ptbr_orders', prompt_lang: 'pt' });
-    assert.deepEqual(tagsForNewBuild({ env: on, body: {}, prompt: 'Build me a thing for the app' }), { prompt_lang: 'en' });
-    assert.deepEqual(tagsForNewBuild({ env: on, body: undefined, prompt: undefined }), { prompt_lang: 'und' });
+    assert.deepEqual(tagsForNewBuild({ env: on, body, prompt: 'Faça um aplicativo para os meus pedidos' }), { prompt_source: 'chip', chip_id: 'ptbr_orders', lf_lang: 'pt' });
+    assert.deepEqual(tagsForNewBuild({ env: on, body: {}, prompt: 'Build me a thing for the app' }), { lf_lang: 'en' });
+    assert.deepEqual(tagsForNewBuild({ env: on, body: undefined, prompt: undefined }), { lf_lang: 'und' });
 });
 
 test('chipEvent: a set shown is its own row, closed list only; a body with both a bad chip and a set is refused', () => {

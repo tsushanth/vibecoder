@@ -81,7 +81,7 @@ test('being shown an error is counted for a signed-in person only, with no text'
     const ok = await call('POST', '/api/events/preview-error', { message: 'zanzibar' });
     assert.equal(ok.status, 200);
     await until(() => named('preview_error_shown').length);
-    assert.deepEqual(named('preview_error_shown')[0].props, { source: 'web' });
+    assert.deepEqual(named('preview_error_shown')[0].props, { internal: false, source: 'web' }); // internal: growth context (lib/growth.js)
     assert.equal(JSON.stringify(events).includes('zanzibar'), false);
     signedIn = null;
     assert.equal((await call('POST', '/api/events/preview-error', {})).status, 401);

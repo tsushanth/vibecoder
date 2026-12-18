@@ -58,7 +58,7 @@ test('flag OFF: POST /api/events/chip does not exist (404, same as an unknown pa
 test('flag OFF: a build carries no language-first props or events, even when the client sends them', async () => {
     await build({ prompt: SECRET, promptSource: 'chip', chipId: 'ar_booking', stream: false });
     assert.deepEqual(mine().map((e) => e.event), ['build_started']);
-    assert.deepEqual(mine()[0].props, { source: 'web', build_kind: 'new', prompt_length_bucket: '40_99', plan_step_skipped: true });
+    assert.deepEqual(mine()[0].props, { source: 'web', build_kind: 'new', prompt_length_bucket: '40_99', plan_step_skipped: true, prompt_lang: 'und', prompt_script: 'latin' }); // growth props only
 });
 
 test('flag ON: chip route needs a signed-in person, a known chip id, and is rate limited', async () => {
@@ -96,9 +96,9 @@ test('flag ON: a new build carries prompt_source, chip_id and prompt_lang, plus 
     await build({ prompt: 'Lista de pedidos para mi negocio, quiero una app', promptSource: 'edited-chip', chipId: 'es419_orders', stream: false });
     await until(() => of('prompt_lang').length);
     assert.deepEqual(mine().map((e) => e.event).sort(), ['build_started', 'prompt_lang', 'prompt_source']);
-    assert.deepEqual(of('build_started')[0].props, { source: 'web', build_kind: 'new', prompt_length_bucket: '40_99', plan_step_skipped: true, prompt_source: 'edited-chip', chip_id: 'es419_orders', prompt_lang: 'es' });
+    assert.deepEqual(of('build_started')[0].props, { source: 'web', build_kind: 'new', prompt_length_bucket: '40_99', plan_step_skipped: true, prompt_source: 'edited-chip', chip_id: 'es419_orders', lf_lang: 'es', prompt_lang: 'es', prompt_script: 'latin' });
     assert.deepEqual(of('prompt_source')[0].props, { source: 'web', prompt_source: 'edited-chip', chip_id: 'es419_orders' });
-    assert.deepEqual(of('prompt_lang')[0].props, { source: 'web', prompt_lang: 'es' });
+    assert.deepEqual(of('prompt_lang')[0].props, { source: 'web', lf_lang: 'es' });
     assert.ok(!JSON.stringify(events).includes('pedidos'));
 });
 
@@ -115,11 +115,11 @@ test('flag ON: the landing arm rides on build_started only, and only a known arm
 test('flag ON: typed carries no chip id; hostile values are dropped; a client that says nothing leaves the source unset', async () => {
     process.env.LANGUAGE_FIRST_ENABLED = 'true';
     await build({ prompt: 'Buatkan aplikasi kasir untuk toko saya', promptSource: 'typed', chipId: 'id_sales', stream: false });
-    assert.deepEqual([of('build_started')[0].props.prompt_source, of('build_started')[0].props.chip_id, of('build_started')[0].props.prompt_lang], ['typed', undefined, 'id']);
+    assert.deepEqual([of('build_started')[0].props.prompt_source, of('build_started')[0].props.chip_id, of('build_started')[0].props.lf_lang], ['typed', undefined, 'id']);
     for (const [src, id] of [['__proto__', 'constructor'], [{ a: 1 }, ['x']], ['x'.repeat(1e6), 'y'.repeat(1e6)]]) {
         events = []; await build({ prompt: 'Order list app banao', promptSource: src, chipId: id, stream: false });
         const p = of('build_started')[0].props;
-        assert.equal(p.prompt_source, undefined); assert.equal(p.chip_id, undefined); assert.equal(p.prompt_lang, 'hi-Latn');
+        assert.equal(p.prompt_source, undefined); assert.equal(p.chip_id, undefined); assert.equal(p.lf_lang, 'hi-Latn'); assert.equal(p.prompt_lang, 'und'); // growth detector on build_started abstains on four words; the language-first label says Hinglish
         assert.deepEqual(mine().map((e) => e.event).sort(), ['build_started', 'prompt_lang']); // no prompt_source event when the source is unknown
     }
 });

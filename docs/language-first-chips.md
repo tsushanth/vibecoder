@@ -5,7 +5,7 @@ Status: built, tested, **off by default**. Two flags, both must be exactly the s
 | Flag | Where | What it turns on |
 |---|---|---|
 | `NEXT_PUBLIC_LANGUAGE_FIRST` | web, **build time** (`flyctl deploy --build-arg NEXT_PUBLIC_LANGUAGE_FIRST=true` from `web/`; put it in `fly.toml` `[build.args]` when enabling, so a later deploy without the flag does not silently turn it off) | the per-language chip rows on the Create page and the landing page, the landing-page control group, the chip reports, the `promptSource` / `chipId` / `landingArm` fields on the build request, `dir="auto"` on the prompt boxes |
-| `LANGUAGE_FIRST_ENABLED` | backend, runtime env | the `prompt_source`, `chip_id`, `prompt_lang`, `lf_arm` tags on a new build, the `prompt_source` and `prompt_lang` events, and the `POST /api/events/chip` route (404 while off) |
+| `LANGUAGE_FIRST_ENABLED` | backend, runtime env | the `prompt_source`, `chip_id`, `lf_lang`, `lf_arm` tags on a new build, the `prompt_source` and `prompt_lang` events, and the `POST /api/events/chip` route (404 while off) |
 
 With both off, nothing is added to any request, event or page (tests: `web/src/lib/composerRender.off.test.mts` compares the real components' markup with the markup from before this change; `backend/test/integration/language-first.test.mjs` checks the routes). The backend flag also tags builds from clients that never send anything new (Android, Telegram, SMS): their language is worked out from the prompt text, and a prompt that is exactly a known suggestion is labelled a chip. Enable the backend first: with the web flag on and the backend flag off, the extra request fields are ignored and the report calls get a 404 that the page swallows.
 
@@ -49,15 +49,17 @@ Known wording risks to look at first, per language: **tr** the booking prompt an
 |---|---|---|
 | `chip_set_shown` | a chip set was shown, once per page view: Create page (signed in, `POST /api/events/chip` with `{ shown }`); landing page as the Gaugemint event `Chip Set Shown` with `chip_set`, `lang`, `arm` (also sent for the control arm: the set it would have seen) | `chip_set`, `lang`, `source` |
 | `chip_tapped` | a signed-in person taps a chip on the Create page, **once per chip per page view** (`POST /api/events/chip` with `{ chipId }`); landing page: Gaugemint `Chip Tap` with `chip_id`, `lang`, same rule | `chip_id`, `lang` (the chip set's language code), `source` |
-| `build_started` | a new build starts | the usual props plus `prompt_source`, `chip_id`, `prompt_lang`, and `lf_arm` when the build began on the landing page |
+| `build_started` | a new build starts | the usual props plus `prompt_source`, `chip_id`, `lf_lang`, and `lf_arm` when the build began on the landing page |
 | `prompt_source` | same moment, once per new build when the source is known | `prompt_source`, `chip_id`, `source` |
-| `prompt_lang` | same moment, once per new build | `prompt_lang`, `source` |
+| `prompt_lang` | same moment, once per new build | `lf_lang`, `source` |
 
 `build_started` carries the tags so a funnel needs no join; the two standalone events exist so each can be counted on its own and are redundant otherwise (three writes per build). Delete them if write volume or a partial write matters.
 
 `prompt_source`: `chip` (the text is exactly the chip), `edited-chip` (a chip was tapped and the text changed but at least half of the chip's distinct words remain), `typed` (no chip, or the chip text was replaced). The web app works this out and sends it; the server believes it only for those three words and a known chip id. A client can still claim `chip` for typed text; it is self-report by a signed-in person, so cross-check `chip_id`'s set against `prompt_lang` in the analysis (an untouched chip is detected as its own set's language, a test covers all 36). **A client that says nothing** (old Android, bots) gets `chip` only when its prompt is exactly a known suggestion (built-in, database, or a translated copy); otherwise the field is left **unset, not `typed`**, so an unrecognised chip tap is never counted as typing.
 
 ### `prompt_lang`, and how good it is
+
+The label is stored under the key `lf_lang`, not `prompt_lang`: `prompt_lang` on `build_*` events and `projects.prompt_lang` is the growth detector (`backend/lib/promptLanguage.js`, docs/growth/README.md), which uses a different vocabulary (`und` where this one says `other`). The two were merged on 2026-12-18 and not unified; pick one before reading both side by side.
 
 Script and stopword rules, no dependency and no model call (`backend/lib/promptLang.js`). Labels: `en es pt fr it de nl pl tr id ms vi hi hi-Latn ar fa ur he ru uk ko ja zh th bn ta te el`, plus four that mean "not told": `other` (Latin script and no confident language), `ar-script` (Arabic script with a Persian/Urdu-style letter and no Urdu or Persian word), `other-script` (a script with no label here, for example Gujarati), `und` (no letters). Rules that matter: Urdu is recognised by its own letters and words *before* Persian, because pe, che and gaf are ordinary Urdu letters (earlier versions read Urdu as Persian); Persian needs its own words; English wins no tie (English words are loaned everywhere, so `Order list app banao` is Hinglish) and a tie between two non-English languages is `other`; Indonesian and Malay share most words and are told apart only by the words only one of them uses (Indonesian when neither): Marathi and Nepali (Devanagari) are labelled `hi`, Serbian and Bulgarian (Cyrillic) `ru`. Only the first 2,000 characters are read.
 
@@ -99,11 +101,11 @@ with first_ever as (
 ),
 first_build as (
   select f.user_id, f.t0,
-         f.props->>'prompt_source' as src, f.props->>'chip_id' as chip, f.props->>'prompt_lang' as lang,
+         f.props->>'prompt_source' as src, f.props->>'chip_id' as chip, f.props->>'lf_lang' as lang,
          f.props->>'lf_arm' as arm, f.props->>'source' as platform
   from first_ever f
   join users u on u.user_id = f.user_id and u.created_at >= :flag_on_at   -- events start 2026-11-10: an older account's first SEEN build is not its first
-  where f.props ? 'prompt_lang'                                            -- the first build ever was made with the flag on
+  where f.props ? 'lf_lang'                                            -- the first build ever was made with the flag on
     and f.props->>'source' in ('web', 'android')                           -- not Telegram, SMS or API
 )
 select coalesce(src, 'unknown') as src,                                    -- chip | edited-chip | typed | unknown (client did not say)

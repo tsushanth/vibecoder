@@ -192,12 +192,12 @@ test('buildEvents: the first ready build also writes first_build_completed; a la
 
 test('language-first events: three names on the allow-list, props from closed lists only', () => {
     for (const e of ['chip_tapped', 'prompt_source', 'prompt_lang']) assert.ok(EVENTS.includes(e), e);
-    assert.deepEqual(cleanProps({ prompt_source: 'edited-chip', chip_id: 'es419_orders', prompt_lang: 'hi-Latn', lang: 'ar' }),
-        { prompt_source: 'edited-chip', chip_id: 'es419_orders', prompt_lang: 'hi-Latn', lang: 'ar' });
-    assert.deepEqual(cleanProps({ prompt_source: 'pasted', chip_id: 'es419_secret', prompt_lang: 'klingon' }), {});
+    assert.deepEqual(cleanProps({ prompt_source: 'edited-chip', chip_id: 'es419_orders', lf_lang: 'hi-Latn', lang: 'ar' }),
+        { prompt_source: 'edited-chip', chip_id: 'es419_orders', lf_lang: 'hi-Latn', lang: 'ar' });
+    assert.deepEqual(cleanProps({ prompt_source: 'pasted', chip_id: 'es419_secret', lf_lang: 'klingon' }), {});
     // free text (a prompt, a chip label, an email) is refused for all three keys
     for (const t of ['Lista de pedidos para mi negocio', 'jane@example.com', 'es419_orders ', 'ES419_ORDERS', 'Chip', 'TYPED', 'chip ', '']) {
-        assert.deepEqual(cleanProps({ chip_id: t, prompt_lang: t, prompt_source: t }), {}, t);
+        assert.deepEqual(cleanProps({ chip_id: t, lf_lang: t, prompt_source: t }), {}, t);
     }
     assert.ok(EVENTS.includes('chip_set_shown'));
     assert.deepEqual(cleanProps({ chip_set: 'ar', lf_arm: 'control' }), { chip_set: 'ar', lf_arm: 'control' });
@@ -218,19 +218,26 @@ test('buildEvents: without tags build_started is exactly as before (no extra key
         assert.deepEqual(Object.keys(o.props).sort(), ['build_kind', 'plan_step_skipped', 'prompt_length_bucket', 'source']);
     }
     out.length = 0;
-    be.buildStarted({ projectId: 'p3', userId: 'u1', source: 'web', prompt: 'Lista de pedidos', kind: 'new', tags: { prompt_source: 'chip', chip_id: 'es419_orders', prompt_lang: 'es' } });
+    be.buildStarted({ projectId: 'p3', userId: 'u1', source: 'web', prompt: 'Lista de pedidos', kind: 'new', tags: { prompt_source: 'chip', chip_id: 'es419_orders', lf_lang: 'es' } });
     assert.deepEqual(out.map((o) => o[0]), ['build_started', 'prompt_source', 'prompt_lang']);
-    assert.deepEqual([out[0][1].props.prompt_source, out[0][1].props.chip_id, out[0][1].props.prompt_lang], ['chip', 'es419_orders', 'es']);
+    assert.deepEqual([out[0][1].props.prompt_source, out[0][1].props.chip_id, out[0][1].props.lf_lang], ['chip', 'es419_orders', 'es']);
     assert.deepEqual(out[1][1].props, { source: 'web', prompt_source: 'chip', chip_id: 'es419_orders' });
-    assert.deepEqual(out[2][1].props, { source: 'web', prompt_lang: 'es' });
+    assert.deepEqual(out[2][1].props, { source: 'web', lf_lang: 'es' });
     out.length = 0;
-    be.buildStarted({ projectId: 'p4', userId: 'u1', source: 'android', prompt: 'x', kind: 'new', tags: { prompt_lang: 'en' } }); // source unknown (old client)
+    be.buildStarted({ projectId: 'p4', userId: 'u1', source: 'android', prompt: 'x', kind: 'new', tags: { lf_lang: 'en' } }); // source unknown (old client)
     assert.deepEqual(out.map((o) => o[0]), ['build_started', 'prompt_lang']);
     // and through the real recorder, only closed-list values are stored
     const c = fakeClient(); const ev = createAppEvents({ getClient: () => c, log: quietLog });
     const real = createBuildEvents({ emit: ev.emit, now: () => 5 });
-    real.buildStarted({ projectId: 'p5', userId: 'u1', source: 'web', prompt: 'SECRET PROMPT', kind: 'new', tags: { prompt_source: 'edited-chip', chip_id: 'ar_booking', prompt_lang: 'ar', prompt: 'SECRET PROMPT' } });
+    real.buildStarted({ projectId: 'p5', userId: 'u1', source: 'web', prompt: 'SECRET PROMPT', kind: 'new', tags: { prompt_source: 'edited-chip', chip_id: 'ar_booking', lf_lang: 'ar', prompt: 'SECRET PROMPT' } });
     await tick();
     assert.deepEqual(c.inserts.map((i) => i.row.event).sort(), ['build_started', 'prompt_lang', 'prompt_source']);
     assert.ok(!JSON.stringify(c.inserts).includes('SECRET'));
+});
+
+test('two language labels, two keys: prompt_lang is the growth vocabulary only, lf_lang the language-first one only', () => {
+    assert.deepEqual(cleanProps({ prompt_lang: 'und-Latn', lf_lang: 'other' }), { prompt_lang: 'und-Latn', lf_lang: 'other' });
+    assert.deepEqual(cleanProps({ prompt_lang: 'other', lf_lang: 'und-Latn' }), {}); // each key refuses the other's special labels
+    assert.deepEqual(cleanProps({ prompt_lang: 'ar-script', lf_lang: 'ar-script' }), { lf_lang: 'ar-script' });
+    for (const t of ['Lista de pedidos', 'jane@example.com', 'EN', '']) assert.deepEqual(cleanProps({ prompt_lang: t, lf_lang: t }), {}, t);
 });
