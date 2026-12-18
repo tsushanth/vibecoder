@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Ένα κλειδί ή κωδικός είναι γραμμένος στον κώδικα</string>
     <string name="publish_security_anyone_can_delete">Οποιοσδήποτε μπορεί να διαγράψει γραμμές</string>
     <string name="create_builds_left_today">Απομένουν %1$d από %2$d δημιουργίες σήμερα</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Σελίδα διαχειριστή που προστατεύεται μόνο με κωδικό γραμμένο μέσα στη σελίδα</string>
+    <string name="publish_security_anyone_can_write">Οποιοσδήποτε έχει τον σύνδεσμο μπορεί να προσθέσει το δικό της περιεχόμενο της εφαρμογής, όπως προϊόντα ή τιμές</string>
+    <string name="publish_security_payment_from_url">Μια πληρωμή θεωρείται ολοκληρωμένη μόνο λόγω της διεύθυνσης της σελίδας, την οποία μπορεί να πληκτρολογήσει οποιοσδήποτε</string>
+    <string name="publish_security_open_guest_writes">Οποιοσδήποτε έχει τον σύνδεσμο μπορεί να προσθέσει γραμμές σε έναν πίνακα χωρίς σύνδεση</string>
+    <string name="publish_security_fix">Διόρθωση</string>
+    <string name="publish_security_failed">Ο έλεγχος ασφαλείας δεν μπόρεσε να εκτελεστεί, επομένως δεν ελέγχθηκε τίποτα</string>
 </resources>

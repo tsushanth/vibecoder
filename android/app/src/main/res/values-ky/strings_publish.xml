@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Коддо ачкыч же сырсөз жазылган</string>
     <string name="publish_security_anyone_can_delete">Ар ким саптарды өчүрө алат</string>
     <string name="create_builds_left_today">Бүгүн %2$d куруунун %1$d калды</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Баракчага жазылган сырсөз менен гана корголгон админ барагы</string>
+    <string name="publish_security_anyone_can_write">Шилтемеси бар каалаган адам колдонмонун өз мазмунун, мисалы, products же бааларды кошо алат</string>
+    <string name="publish_security_payment_from_url">Төлөм баракчанын дареги боюнча гана аткарылды деп эсептелет, аны каалаган адам терип сала алат</string>
+    <string name="publish_security_open_guest_writes">Шилтемеси бар каалаган адам аккаунтуна кирбей эле таблицага саптарды кошо алат</string>
+    <string name="publish_security_fix">Оңдоо</string>
+    <string name="publish_security_failed">Коопсуздук текшерүүсүн иштетүү мүмкүн болгон жок, ошондуктан эч нерсе текшерилген жок</string>
 </resources>

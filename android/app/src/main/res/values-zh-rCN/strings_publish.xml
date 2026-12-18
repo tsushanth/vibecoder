@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">代码中写有密钥或密码</string>
     <string name="publish_security_anyone_can_delete">任何人都能删除数据行</string>
     <string name="create_builds_left_today">今天还剩 %1$d 次构建（共 %2$d 次）</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">管理页面只靠写在页面里的密码保护</string>
+    <string name="publish_security_anyone_can_write">任何拿到链接的人都能添加应用自己的内容（商品、价格或设置）</string>
+    <string name="publish_security_payment_from_url">仅凭页面地址就算作已付款，而地址谁都能输入</string>
+    <string name="publish_security_open_guest_writes">任何拿到链接的人无需登录就能向表中添加行</string>
+    <string name="publish_security_fix">修复</string>
+    <string name="publish_security_failed">安全检查未能运行，所以这次什么都没有检查。</string>
 </resources>

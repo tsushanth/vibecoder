@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">ਕੋਡ ਵਿੱਚ ਕੁੰਜੀ ਜਾਂ ਪਾਸਵਰਡ ਲਿਖਿਆ ਹੈ</string>
     <string name="publish_security_anyone_can_delete">ਕੋਈ ਵੀ ਕਤਾਰਾਂ ਮਿਟਾ ਸਕਦਾ ਹੈ</string>
     <string name="create_builds_left_today">ਅੱਜ %2$d ਵਿੱਚੋਂ %1$d ਬਿਲਡ ਬਾਕੀ ਹਨ</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">ਸਿਰਫ਼ ਪੰਨੇ ਵਿੱਚ ਲਿਖੇ ਪਾਸਵਰਡ ਨਾਲ ਸੁਰੱਖਿਅਤ ਇੱਕ ਐਡਮਿਨ ਪੰਨਾ</string>
+    <string name="publish_security_anyone_can_write">ਲਿੰਕ ਵਾਲਾ ਕੋਈ ਵੀ ਵਿਅਕਤੀ ਐਪ ਦੀ ਆਪਣੀ ਸਮੱਗਰੀ, ਜਿਵੇਂ ਉਤਪਾਦ ਜਾਂ ਕੀਮਤਾਂ, ਜੋੜ ਸਕਦਾ ਹੈ</string>
+    <string name="publish_security_payment_from_url">ਕੋਈ ਵੀ ਟਾਈਪ ਕਰ ਸਕਣ ਵਾਲੇ ਪੰਨੇ ਦੇ ਪਤੇ ਕਾਰਨ ਹੀ ਭੁਗਤਾਨ ਪੂਰਾ ਹੋਇਆ ਮੰਨਿਆ ਜਾਂਦਾ ਹੈ</string>
+    <string name="publish_security_open_guest_writes">ਲਿੰਕ ਵਾਲਾ ਕੋਈ ਵੀ ਵਿਅਕਤੀ ਸਾਈਨ ਇਨ ਕੀਤੇ ਬਿਨਾਂ ਟੇਬਲ ਵਿੱਚ ਕਤਾਰਾਂ ਜੋੜ ਸਕਦਾ ਹੈ</string>
+    <string name="publish_security_fix">ਠੀਕ ਕਰੋ</string>
+    <string name="publish_security_failed">ਸੁਰੱਖਿਆ ਜਾਂਚ ਨਹੀਂ ਚੱਲ ਸਕੀ, ਇਸ ਲਈ ਕੁਝ ਵੀ ਜਾਂਚਿਆ ਨਹੀਂ ਗਿਆ</string>
 </resources>

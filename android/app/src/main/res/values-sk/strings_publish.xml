@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">V kóde je zapísaný kľúč alebo heslo</string>
     <string name="publish_security_anyone_can_delete">Ktokoľvek môže mazať riadky</string>
     <string name="create_builds_left_today">Dnes zostáva %1$d z %2$d zostavení</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Správcovská stránka chránená iba heslom napísaným priamo na stránke</string>
+    <string name="publish_security_anyone_can_write">Ktokoľvek s odkazom môže pridávať vlastný obsah aplikácie, napríklad produkty alebo ceny</string>
+    <string name="publish_security_payment_from_url">Platba sa považuje za dokončenú iba kvôli adrese stránky, ktorú môže zadať ktokoľvek</string>
+    <string name="publish_security_open_guest_writes">Ktokoľvek s odkazom môže pridávať riadky do tabuľky bez prihlásenia</string>
+    <string name="publish_security_fix">Opraviť</string>
+    <string name="publish_security_failed">Bezpečnostnú kontrolu sa nepodarilo spustiť, takže sa nič nekontrolovalo</string>
 </resources>

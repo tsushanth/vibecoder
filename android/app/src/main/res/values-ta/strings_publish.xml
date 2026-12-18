@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">குறியீட்டில் ஒரு கீ அல்லது கடவுச்சொல் எழுதப்பட்டுள்ளது</string>
     <string name="publish_security_anyone_can_delete">யார் வேண்டுமானாலும் வரிசைகளை நீக்கலாம்</string>
     <string name="create_builds_left_today">இன்று %2$d இல் %1$d உருவாக்கங்கள் மீதம்</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">பக்கத்திலேயே எழுதப்பட்ட கடவுச்சொல்லால் மட்டும் பாதுகாக்கப்பட்ட நிர்வாகப் பக்கம்</string>
+    <string name="publish_security_anyone_can_write">இணைப்பு உள்ள யார் வேண்டுமானாலும் தயாரிப்புகள் அல்லது விலைகள் போன்ற ஆப்ஸின் சொந்த உள்ளடக்கத்தைச் சேர்க்கலாம்</string>
+    <string name="publish_security_payment_from_url">யார் வேண்டுமானாலும் தட்டச்சு செய்யக்கூடிய பக்க முகவரியால் மட்டுமே பணம் செலுத்தப்பட்டதாகக் கருதப்படுகிறது</string>
+    <string name="publish_security_open_guest_writes">இணைப்பு உள்ள யார் வேண்டுமானாலும் உள்நுழையாமல் அட்டவணையில் வரிசைகளைச் சேர்க்கலாம்</string>
+    <string name="publish_security_fix">சரிசெய்</string>
+    <string name="publish_security_failed">பாதுகாப்புச் சரிபார்ப்பை இயக்க முடியவில்லை, அதனால் எதுவும் சரிபார்க்கப்படவில்லை</string>
 </resources>

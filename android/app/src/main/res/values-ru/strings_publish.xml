@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">В коде записан ключ или пароль</string>
     <string name="publish_security_anyone_can_delete">Любой может удалять строки</string>
     <string name="create_builds_left_today">Сегодня осталось %1$d из %2$d сборок</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Страница администратора защищена только паролем, записанным на самой странице</string>
+    <string name="publish_security_anyone_can_write">Любой, у кого есть ссылка, может добавлять собственный контент приложения, например товары или цены</string>
+    <string name="publish_security_payment_from_url">Платёж считается выполненным только из-за адреса страницы, который может ввести любой</string>
+    <string name="publish_security_open_guest_writes">Любой, у кого есть ссылка, может добавлять строки в таблицу без входа</string>
+    <string name="publish_security_fix">Исправить</string>
+    <string name="publish_security_failed">Не удалось выполнить проверку безопасности, поэтому ничего не проверено</string>
 </resources>

@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">コードにキーまたはパスワードが書かれています</string>
     <string name="publish_security_anyone_can_delete">誰でも行を削除できます</string>
     <string name="create_builds_left_today">今日の残りビルド: %1$d / %2$d</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">ページ内に書かれたパスワードだけで守られた管理ページ</string>
+    <string name="publish_security_anyone_can_write">リンクを知っていれば誰でもアプリ自身の内容（商品・価格・設定）を追加できる</string>
+    <string name="publish_security_payment_from_url">ページのアドレスだけで支払い済みと見なされる（アドレスは誰でも入力できます）</string>
+    <string name="publish_security_open_guest_writes">リンクを知っていれば誰でもサインインなしでテーブルに行を追加できる</string>
+    <string name="publish_security_fix">修正する</string>
+    <string name="publish_security_failed">セキュリティチェックを実行できなかったため、今回は何も確認していません。</string>
 </resources>

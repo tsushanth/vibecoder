@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">کوڈ میں کوئی کلید یا پاس ورڈ لکھا ہے</string>
     <string name="publish_security_anyone_can_delete">کوئی بھی قطاریں حذف کر سکتا ہے</string>
     <string name="create_builds_left_today">آج %2$d میں سے %1$d بلڈ باقی ہیں</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">ایڈمن صفحہ جو صرف صفحے میں لکھے پاس ورڈ سے محفوظ ہے</string>
+    <string name="publish_security_anyone_can_write">لنک رکھنے والا کوئی بھی ایپ کا اپنا مواد شامل کر سکتا ہے، جیسے پروڈکٹس یا قیمتیں</string>
+    <string name="publish_security_payment_from_url">ادائیگی صرف صفحے کے ایڈریس کی وجہ سے مکمل مانی جاتی ہے، جسے کوئی بھی ٹائپ کر سکتا ہے</string>
+    <string name="publish_security_open_guest_writes">لنک رکھنے والا کوئی بھی سائن ان کیے بغیر ٹیبل میں قطاریں شامل کر سکتا ہے</string>
+    <string name="publish_security_fix">ٹھیک کریں</string>
+    <string name="publish_security_failed">سکیورٹی چیک نہیں چل سکا، اس لیے کچھ بھی چیک نہیں ہوا</string>
 </resources>

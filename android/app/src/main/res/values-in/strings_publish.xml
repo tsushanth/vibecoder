@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Ada kunci atau kata sandi tertulis di kode</string>
     <string name="publish_security_anyone_can_delete">Siapa saja bisa menghapus baris</string>
     <string name="create_builds_left_today">Sisa %1$d dari %2$d build hari ini</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Halaman admin yang hanya dilindungi kata sandi yang tertulis di halaman</string>
+    <string name="publish_security_anyone_can_write">Siapa pun yang punya tautan bisa menambahkan konten milik aplikasi, seperti produk atau harga</string>
+    <string name="publish_security_payment_from_url">Pembayaran dianggap selesai hanya karena alamat halaman, yang bisa diketik siapa saja</string>
+    <string name="publish_security_open_guest_writes">Siapa pun yang punya tautan bisa menambahkan baris ke tabel tanpa masuk</string>
+    <string name="publish_security_fix">Perbaiki</string>
+    <string name="publish_security_failed">Pemeriksaan keamanan tidak dapat dijalankan, jadi tidak ada yang diperiksa</string>
 </resources>

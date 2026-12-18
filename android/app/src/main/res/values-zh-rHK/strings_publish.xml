@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">程式碼中寫有金鑰或密碼</string>
     <string name="publish_security_anyone_can_delete">任何人都能刪除資料列</string>
     <string name="create_builds_left_today">今天尚餘 %1$d 次建置（共 %2$d 次）</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">管理頁面只靠寫喺頁面入面嘅密碼保護</string>
+    <string name="publish_security_anyone_can_write">任何有連結嘅人都可以加入應用程式自己嘅內容（產品、價錢或設定）</string>
+    <string name="publish_security_payment_from_url">單憑頁面網址就當已付款，而網址任何人都可以打</string>
+    <string name="publish_security_open_guest_writes">任何有連結嘅人唔使登入就可以喺表格加入資料列</string>
+    <string name="publish_security_fix">修正</string>
+    <string name="publish_security_failed">安全檢查未能執行，所以今次乜都未檢查。</string>
 </resources>

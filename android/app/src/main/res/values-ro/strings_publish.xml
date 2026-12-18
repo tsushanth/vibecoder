@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">În cod este scrisă o cheie sau o parolă</string>
     <string name="publish_security_anyone_can_delete">Oricine poate șterge rânduri</string>
     <string name="create_builds_left_today">Azi mai ai %1$d din %2$d construiri</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">O pagină de administrare protejată doar de o parolă scrisă în pagină</string>
+    <string name="publish_security_anyone_can_write">Oricine are linkul poate adăuga conținut propriu al aplicației, cum ar fi produse sau prețuri</string>
+    <string name="publish_security_payment_from_url">O plată este considerată efectuată doar din cauza adresei paginii, pe care o poate scrie oricine</string>
+    <string name="publish_security_open_guest_writes">Oricine are linkul poate adăuga rânduri într-un tabel fără autentificare</string>
+    <string name="publish_security_fix">Remediază</string>
+    <string name="publish_security_failed">Verificarea de securitate nu a putut rula, deci nu s-a verificat nimic</string>
 </resources>

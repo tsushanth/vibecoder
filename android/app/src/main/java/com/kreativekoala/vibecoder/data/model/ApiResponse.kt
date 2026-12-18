@@ -279,8 +279,14 @@ data class SecurityCheckResponse(
 
 data class SecurityFindingDto(
     val kind: String? = null,
-    val file: String? = null
+    val file: String? = null,
+    /** Scan v2: "serious" or "warning" (missing from older servers: treated as serious). */
+    val severity: String? = null,
+    /** Scan v2, serious findings only: the server's fixed change request that "Fix it" sends as a normal change. */
+    val fix: SecurityFixDto? = null
 )
+
+data class SecurityFixDto(val words: String? = null)
 
 /** GET api/me/build-limits: the same counting that refuses a build when the day's limit is reached. */
 data class BuildLimitsResponse(

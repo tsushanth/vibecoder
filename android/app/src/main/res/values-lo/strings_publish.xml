@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">ມີກະແຈ ຫຼື ລະຫັດຜ່ານຂຽນໄວ້ໃນໂຄດ</string>
     <string name="publish_security_anyone_can_delete">ໃຜກໍລຶບແຖວໄດ້</string>
     <string name="create_builds_left_today">ມື້ນີ້ເຫຼືອ %1$d ຈາກ %2$d ການສ້າງ</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">ໜ້າແອດມິນທີ່ປ້ອງກັນດ້ວຍລະຫັດຜ່ານທີ່ຂຽນໄວ້ໃນໜ້າເທົ່ານັ້ນ</string>
+    <string name="publish_security_anyone_can_write">ທຸກຄົນທີ່ມີລິ້ງສາມາດເພີ່ມເນື້ອຫາຂອງແອັບເອງ ເຊັ່ນ ສິນຄ້າ ຫຼື ລາຄາ</string>
+    <string name="publish_security_payment_from_url">ການຈ່າຍເງິນຖືວ່າສຳເລັດພຽງເພາະທີ່ຢູ່ຂອງໜ້າ ເຊິ່ງໃຜກໍພິມໄດ້</string>
+    <string name="publish_security_open_guest_writes">ທຸກຄົນທີ່ມີລິ້ງສາມາດເພີ່ມແຖວໃສ່ຕາຕະລາງໄດ້ໂດຍບໍ່ຕ້ອງເຂົ້າສູ່ລະບົບ</string>
+    <string name="publish_security_fix">ແກ້ໄຂ</string>
+    <string name="publish_security_failed">ບໍ່ສາມາດແລ່ນການກວດສອບຄວາມປອດໄພໄດ້ ດັ່ງນັ້ນຈຶ່ງບໍ່ໄດ້ກວດຫຍັງເລີຍ</string>
 </resources>

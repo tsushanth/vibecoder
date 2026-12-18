@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">У коду је записан кључ или лозинка</string>
     <string name="publish_security_anyone_can_delete">Свако може да брише редове</string>
     <string name="create_builds_left_today">Данас је остало %1$d од %2$d израда</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Администраторска страница заштићена само лозинком записаном на страници</string>
+    <string name="publish_security_anyone_can_write">Свако са линком може да дода садржај саме апликације, као што су производи или цене</string>
+    <string name="publish_security_payment_from_url">Плаћање се сматра обављеним само због адресе странице, коју свако може да унесе</string>
+    <string name="publish_security_open_guest_writes">Свако са линком може да дода редове у табелу без пријављивања</string>
+    <string name="publish_security_fix">Поправи</string>
+    <string name="publish_security_failed">Безбедносна провера није могла да се покрене, па ништа није проверено</string>
 </resources>

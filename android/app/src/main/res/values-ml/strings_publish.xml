@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">കോഡിൽ ഒരു കീ അല്ലെങ്കിൽ പാസ്‌വേഡ് എഴുതിയിട്ടുണ്ട്</string>
     <string name="publish_security_anyone_can_delete">ആർക്കും വരികൾ ഇല്ലാതാക്കാം</string>
     <string name="create_builds_left_today">ഇന്ന് %2$d ൽ %1$d ബിൽഡുകൾ ബാക്കി</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">പേജിൽ തന്നെ എഴുതിയ പാസ്‌വേഡ് മാത്രം സംരക്ഷണമായുള്ള ഒരു അഡ്മിൻ പേജ്</string>
+    <string name="publish_security_anyone_can_write">ലിങ്ക് ഉള്ള ആർക്കും ഉൽപ്പന്നങ്ങളോ വിലകളോ പോലുള്ള ആപ്പിന്റെ സ്വന്തം ഉള്ളടക്കം ചേർക്കാം</string>
+    <string name="publish_security_payment_from_url">ആർക്കും ടൈപ്പ് ചെയ്യാവുന്ന പേജ് വിലാസം കാരണം മാത്രം ഒരു പേയ്‌മെന്റ് പൂർത്തിയായതായി കണക്കാക്കുന്നു</string>
+    <string name="publish_security_open_guest_writes">ലിങ്ക് ഉള്ള ആർക്കും സൈൻ ഇൻ ചെയ്യാതെ ഒരു ടേബിളിൽ വരികൾ ചേർക്കാം</string>
+    <string name="publish_security_fix">ശരിയാക്കൂ</string>
+    <string name="publish_security_failed">സുരക്ഷാ പരിശോധന പ്രവർത്തിപ്പിക്കാനായില്ല, അതിനാൽ ഒന്നും പരിശോധിച്ചിട്ടില്ല</string>
 </resources>

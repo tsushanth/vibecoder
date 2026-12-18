@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">ಕೋಡ್‌ನಲ್ಲಿ ಕೀ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಬರೆಯಲಾಗಿದೆ</string>
     <string name="publish_security_anyone_can_delete">ಯಾರಾದರೂ ಸಾಲುಗಳನ್ನು ಅಳಿಸಬಹುದು</string>
     <string name="create_builds_left_today">ಇಂದು %2$d ರಲ್ಲಿ %1$d ಬಿಲ್ಡ್‌ಗಳು ಉಳಿದಿವೆ</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">ಪುಟದಲ್ಲಿ ಬರೆದಿರುವ ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಮಾತ್ರ ರಕ್ಷಿಸಲ್ಪಟ್ಟ ಅಡ್ಮಿನ್ ಪುಟ</string>
+    <string name="publish_security_anyone_can_write">ಲಿಂಕ್ ಹೊಂದಿರುವ ಯಾರಾದರೂ ಆ್ಯಪ್‌ನ ಸ್ವಂತ ವಿಷಯವನ್ನು, ಉದಾಹರಣೆಗೆ ಉತ್ಪನ್ನಗಳು ಅಥವಾ ಬೆಲೆಗಳನ್ನು ಸೇರಿಸಬಹುದು</string>
+    <string name="publish_security_payment_from_url">ಪುಟದ ವಿಳಾಸದಿಂದಲೇ ಪಾವತಿ ಪೂರ್ಣಗೊಂಡಿದೆ ಎಂದು ಪರಿಗಣಿಸಲಾಗುತ್ತದೆ, ಅದನ್ನು ಯಾರು ಬೇಕಾದರೂ ಟೈಪ್ ಮಾಡಬಹುದು</string>
+    <string name="publish_security_open_guest_writes">ಲಿಂಕ್ ಹೊಂದಿರುವ ಯಾರಾದರೂ ಸೈನ್ ಇನ್ ಮಾಡದೆ ಟೇಬಲ್‌ಗೆ ಸಾಲುಗಳನ್ನು ಸೇರಿಸಬಹುದು</string>
+    <string name="publish_security_fix">ಸರಿಪಡಿಸಿ</string>
+    <string name="publish_security_failed">ಭದ್ರತಾ ಪರಿಶೀಲನೆಯನ್ನು ಚಲಾಯಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಯಾವುದನ್ನೂ ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ</string>
 </resources>

@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Kodda bir anahtar veya şifre yazılı</string>
     <string name="publish_security_anyone_can_delete">Herkes satır silebilir</string>
     <string name="create_builds_left_today">Bugün %2$d derlemeden %1$d kaldı</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Yalnızca sayfaya yazılmış bir parolayla korunan yönetici sayfası</string>
+    <string name="publish_security_anyone_can_write">Bağlantıya sahip herkes ürünler veya fiyatlar gibi uygulamanın kendi içeriğini ekleyebilir</string>
+    <string name="publish_security_payment_from_url">Herkesin yazabileceği sayfa adresi yüzünden ödeme tamamlanmış sayılıyor</string>
+    <string name="publish_security_open_guest_writes">Bağlantıya sahip herkes giriş yapmadan bir tabloya satır ekleyebilir</string>
+    <string name="publish_security_fix">Düzelt</string>
+    <string name="publish_security_failed">Güvenlik kontrolü çalıştırılamadı, bu yüzden hiçbir şey kontrol edilmedi</string>
 </resources>

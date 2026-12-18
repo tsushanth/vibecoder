@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Kodda kalit yoki parol yozilgan</string>
     <string name="publish_security_anyone_can_delete">Har kim qatorlarni o‘chira oladi</string>
     <string name="create_builds_left_today">Bugun %2$d ta yig‘ishdan %1$d tasi qoldi</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Faqat sahifaning o‘zida yozilgan parol bilan himoyalangan admin sahifasi</string>
+    <string name="publish_security_anyone_can_write">Havolasi bor har kim ilovaning o‘z kontentini, masalan, mahsulotlar yoki narxlarni qo‘shishi mumkin</string>
+    <string name="publish_security_payment_from_url">To‘lov faqat sahifa manzili tufayli bajarilgan hisoblanadi, uni esa istalgan kishi yozishi mumkin</string>
+    <string name="publish_security_open_guest_writes">Havolasi bor har kim tizimga kirmasdan jadvalga qatorlar qo‘shishi mumkin</string>
+    <string name="publish_security_fix">Tuzatish</string>
+    <string name="publish_security_failed">Xavfsizlik tekshiruvi ishga tushmadi, shuning uchun hech narsa tekshirilmadi</string>
 </resources>

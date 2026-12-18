@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Hi ha una clau o contrasenya escrita al codi</string>
     <string name="publish_security_anyone_can_delete">Qualsevol pot esborrar files</string>
     <string name="create_builds_left_today">Avui queden %1$d de %2$d compilacions</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Una pàgina d\'administració protegida només per una contrasenya escrita a la mateixa pàgina</string>
+    <string name="publish_security_anyone_can_write">Qualsevol persona amb l\'enllaç pot afegir contingut propi de l\'aplicació, com ara productes o preus</string>
+    <string name="publish_security_payment_from_url">Un pagament es considera fet només per l\'adreça de la pàgina, que qualsevol pot escriure</string>
+    <string name="publish_security_open_guest_writes">Qualsevol persona amb l\'enllaç pot afegir files a una taula sense iniciar sessió</string>
+    <string name="publish_security_fix">Soluciona-ho</string>
+    <string name="publish_security_failed">No s\'ha pogut executar la comprovació de seguretat, així que no s\'ha comprovat res</string>
 </resources>

@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">ကုဒ်ထဲတွင် ကီး သို့မဟုတ် စကားဝှက် ရေးထားသည်</string>
     <string name="publish_security_anyone_can_delete">မည်သူမဆို အတန်းများကို ဖျက်နိုင်သည်</string>
     <string name="create_builds_left_today">ယနေ့ တည်ဆောက်မှု %2$d ခုတွင် %1$d ခု ကျန်သည်</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">စာမျက်နှာထဲတွင်ရေးထားသော စကားဝှက်တစ်ခုတည်းဖြင့် ကာကွယ်ထားသည့် အက်ဒမင်စာမျက်နှာ</string>
+    <string name="publish_security_anyone_can_write">လင့်ခ်ရှိသူ မည်သူမဆို ကုန်ပစ္စည်းများ သို့မဟုတ် စျေးနှုန်းများကဲ့သို့ အက်ပ်၏ ကိုယ်ပိုင်အကြောင်းအရာကို ထည့်နိုင်သည်</string>
+    <string name="publish_security_payment_from_url">မည်သူမဆိုရိုက်ထည့်နိုင်သော စာမျက်နှာလိပ်စာကြောင့်သာ ငွေပေးချေမှု ပြီးစီးပြီဟု သတ်မှတ်သည်</string>
+    <string name="publish_security_open_guest_writes">လင့်ခ်ရှိသူ မည်သူမဆို အကောင့်မဝင်ဘဲ ဇယားတစ်ခုတွင် အတန်းများ ထည့်နိုင်သည်</string>
+    <string name="publish_security_fix">ပြင်ပါ</string>
+    <string name="publish_security_failed">လုံခြုံရေးစစ်ဆေးမှုကို မchạyနိုင်ခဲ့ပါ၊ ထို့ကြောင့် ဘာမျှ မစစ်ဆေးရသေးပါ</string>
 </resources>

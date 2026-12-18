@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">V kodi je zapisan ključ ali geslo</string>
     <string name="publish_security_anyone_can_delete">Kdorkoli lahko briše vrstice</string>
     <string name="create_builds_left_today">Danes je ostalo %1$d od %2$d gradenj</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Skrbniška stran, zaščitena samo z geslom, zapisanim na strani</string>
+    <string name="publish_security_anyone_can_write">Vsak s povezavo lahko doda lastno vsebino aplikacije, na primer izdelke ali cene</string>
+    <string name="publish_security_payment_from_url">Plačilo se šteje za opravljeno že zaradi naslova strani, ki ga lahko vpiše kdorkoli</string>
+    <string name="publish_security_open_guest_writes">Vsak s povezavo lahko doda vrstice v tabelo brez prijave</string>
+    <string name="publish_security_fix">Popravi</string>
+    <string name="publish_security_failed">Varnostnega pregleda ni bilo mogoče izvesti, zato ni bilo nič preverjeno</string>
 </resources>

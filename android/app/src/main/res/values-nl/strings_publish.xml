@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Er staat een sleutel of wachtwoord in de code</string>
     <string name="publish_security_anyone_can_delete">Iedereen kan rijen verwijderen</string>
     <string name="create_builds_left_today">Nog %1$d van %2$d builds over vandaag</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Een beheerpagina die alleen is beveiligd met een wachtwoord dat op de pagina staat</string>
+    <string name="publish_security_anyone_can_write">Iedereen met de link kan eigen inhoud van de app toevoegen, zoals producten of prijzen</string>
+    <string name="publish_security_payment_from_url">Een betaling geldt als voltooid puur door het paginaadres, dat iedereen kan typen</string>
+    <string name="publish_security_open_guest_writes">Iedereen met de link kan rijen aan een tabel toevoegen zonder in te loggen</string>
+    <string name="publish_security_fix">Oplossen</string>
+    <string name="publish_security_failed">De beveiligingscontrole kon niet worden uitgevoerd, dus er is niets gecontroleerd</string>
 </resources>

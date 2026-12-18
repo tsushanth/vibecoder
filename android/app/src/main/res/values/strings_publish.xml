@@ -6,5 +6,12 @@
     <string name="publish_security_public_admin">An admin page anyone can open</string>
     <string name="publish_security_secret_in_code">A key or password is written in the code</string>
     <string name="publish_security_anyone_can_delete">Anyone can delete rows</string>
+    <!-- Security scan v2: new findings, "Fix it" and the could-not-run line -->
+    <string name="publish_security_page_password">An admin page protected only by a password written in the page</string>
+    <string name="publish_security_anyone_can_write">Anyone with the link can add the app\'s own content, such as products or prices</string>
+    <string name="publish_security_payment_from_url">A payment counts as done just because of the page address, which anyone can type</string>
+    <string name="publish_security_open_guest_writes">Anyone with the link can add rows to a table without signing in</string>
+    <string name="publish_security_fix">Fix it</string>
+    <string name="publish_security_failed">The security check could not run, so nothing was checked</string>
     <string name="create_builds_left_today">%1$d of %2$d builds left today</string>
 </resources>

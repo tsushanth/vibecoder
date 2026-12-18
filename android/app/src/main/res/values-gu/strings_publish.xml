@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">કોડમાં કી અથવા પાસવર્ડ લખેલો છે</string>
     <string name="publish_security_anyone_can_delete">કોઈપણ પંક્તિઓ કાઢી શકે છે</string>
     <string name="create_builds_left_today">આજે %2$d માંથી %1$d બિલ્ડ બાકી છે</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">એડમિન પેજ, જે ફક્ત પેજમાં લખેલા પાસવર્ડથી સુરક્ષિત છે</string>
+    <string name="publish_security_anyone_can_write">લિંક ધરાવનાર કોઈપણ એપનું પોતાનું કન્ટેન્ટ ઉમેરી શકે છે, જેમ કે પ્રોડક્ટ અથવા કિંમતો</string>
+    <string name="publish_security_payment_from_url">પેજના એડ્રેસને કારણે જ ચુકવણી પૂર્ણ ગણાય છે, જે કોઈપણ ટાઇપ કરી શકે છે</string>
+    <string name="publish_security_open_guest_writes">લિંક ધરાવનાર કોઈપણ સાઇન ઇન કર્યા વિના ટેબલમાં રો ઉમેરી શકે છે</string>
+    <string name="publish_security_fix">ઠીક કરો</string>
+    <string name="publish_security_failed">સુરક્ષા ચકાસણી ચલાવી શકાઈ નથી, તેથી કંઈપણ તપાસાયું નથી</string>
 </resources>

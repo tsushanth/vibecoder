@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">Ukhiye noma iphasiwedi kubhalwe kukhodi</string>
     <string name="publish_security_anyone_can_delete">Noma ubani angasusa imigqa</string>
     <string name="create_builds_left_today">Kusele okungu-%1$d kokungu-%2$d okwakhiwayo namuhla</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Ikhasi lomphathi elivikelwe kuphela iphasiwedi ebhalwe ekhasini</string>
+    <string name="publish_security_anyone_can_write">Noma ubani oneskhonkolo angengeza okuqukethwe kwohlelo uqobo, njengemikhiqizo noma amanani</string>
+    <string name="publish_security_payment_from_url">Inkokhelo ibalwa njengeyenziwe kuphela ngenxa yekheli lekhasi, elingalibhalwa yinoma ubani</string>
+    <string name="publish_security_open_guest_writes">Noma ubani oneskhonkolo angengeza imigqa kuthebula ngaphandle kokungena</string>
+    <string name="publish_security_fix">Lungisa</string>
+    <string name="publish_security_failed">Ukuhlola ukuphepha kwehlulekile ukusebenza, ngakho akukho okuhloliwe</string>
 </resources>

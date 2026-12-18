@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">В кода е записан ключ или парола</string>
     <string name="publish_security_anyone_can_delete">Всеки може да изтрива редове</string>
     <string name="create_builds_left_today">Остават %1$d от %2$d компилации днес</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">Админ страница, защитена само с парола, написана в самата страница</string>
+    <string name="publish_security_anyone_can_write">Всеки с връзката може да добавя собственото съдържание на приложението, например продукти или цени</string>
+    <string name="publish_security_payment_from_url">Плащането се счита за извършено само заради адреса на страницата, който всеки може да въведе</string>
+    <string name="publish_security_open_guest_writes">Всеки с връзката може да добавя редове в таблица без вход</string>
+    <string name="publish_security_fix">Поправи</string>
+    <string name="publish_security_failed">Проверката за сигурност не можа да се изпълни, затова нищо не е проверено</string>
 </resources>

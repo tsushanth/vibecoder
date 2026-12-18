@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">มีคีย์หรือรหัสผ่านเขียนไว้ในโค้ด</string>
     <string name="publish_security_anyone_can_delete">ใครก็ลบแถวได้</string>
     <string name="create_builds_left_today">วันนี้เหลือ %1$d จาก %2$d ครั้งในการสร้าง</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">หน้าผู้ดูแลที่ป้องกันด้วยรหัสผ่านที่เขียนไว้ในหน้าเท่านั้น</string>
+    <string name="publish_security_anyone_can_write">ใครก็ตามที่มีลิงก์สามารถเพิ่มเนื้อหาของแอปเอง เช่น สินค้าหรือราคา</string>
+    <string name="publish_security_payment_from_url">การชำระเงินถือว่าเสร็จสิ้นเพียงเพราะที่อยู่หน้าเว็บ ซึ่งใครก็พิมพ์ได้</string>
+    <string name="publish_security_open_guest_writes">ใครก็ตามที่มีลิงก์สามารถเพิ่มแถวในตารางได้โดยไม่ต้องลงชื่อเข้าใช้</string>
+    <string name="publish_security_fix">แก้ไข</string>
+    <string name="publish_security_failed">ไม่สามารถรันการตรวจสอบความปลอดภัยได้ จึงไม่ได้ตรวจสอบอะไรเลย</string>
 </resources>

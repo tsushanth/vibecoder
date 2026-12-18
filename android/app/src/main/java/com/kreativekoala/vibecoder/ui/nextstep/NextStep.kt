@@ -240,6 +240,8 @@ fun NextStepCard(
     /** The project whose code the security line checks, and a number that changes when the code does. */
     securityProjectId: String? = null,
     securityRevision: Int = 0,
+    /** "Fix it" on a serious security finding: sends the server's words as a change (null: no button). */
+    onSecurityFix: ((String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     LaunchedEffect(eventKey, publishedUrl == null) {
@@ -263,7 +265,7 @@ fun NextStepCard(
                 )
                 if (plannedLink != null) {
                     Spacer(Modifier.height(8.dp))
-                    com.kreativekoala.vibecoder.ui.publish.PublishInfo(link = plannedLink, projectId = securityProjectId, revision = securityRevision)
+                    com.kreativekoala.vibecoder.ui.publish.PublishInfo(link = plannedLink, projectId = securityProjectId, revision = securityRevision, onSecurityFix = onSecurityFix)
                 }
                 Spacer(Modifier.height(10.dp))
                 Button(

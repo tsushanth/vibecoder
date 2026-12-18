@@ -7,4 +7,11 @@
     <string name="publish_security_secret_in_code">មានសោ ឬពាក្យសម្ងាត់សរសេរក្នុងកូដ</string>
     <string name="publish_security_anyone_can_delete">អ្នកណាក៏អាចលុបជួរដេកបាន</string>
     <string name="create_builds_left_today">ថ្ងៃនេះនៅសល់ %1$d ក្នុងចំណោម %2$d ការបង្កើត</string>
+    <!-- Security scan v2: machine-translated, not reviewed by a native speaker -->
+    <string name="publish_security_page_password">ទំព័រអ្នកគ្រប់គ្រងដែលការពារដោយពាក្យសម្ងាត់ដែលសរសេរនៅក្នុងទំព័រប៉ុណ្ណោះ</string>
+    <string name="publish_security_anyone_can_write">អ្នកដែលមានតំណអាចបន្ថែមខ្លឹមសាររបស់កម្មវិធីផ្ទាល់ ដូចជាផលិតផល ឬតម្លៃ</string>
+    <string name="publish_security_payment_from_url">ការទូទាត់ត្រូវបានចាត់ទុកថាបានបញ្ចប់ត្រឹមតែដោយសារអាសយដ្ឋានទំព័រ ដែលអ្នកណាក៏អាចវាយបាន</string>
+    <string name="publish_security_open_guest_writes">អ្នកដែលមានតំណអាចបន្ថែមជួរទៅក្នុងតារាងដោយមិនចាំបាច់ចូលគណនី</string>
+    <string name="publish_security_fix">ជួសជុល</string>
+    <string name="publish_security_failed">មិនអាចដំណើរការការត្រួតពិនិត្យសុវត្ថិភាពបានទេ ដូច្នេះមិនមានអ្វីត្រូវបានត្រួតពិនិត្យឡើយ</string>
 </resources>
