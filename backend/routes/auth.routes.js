@@ -8,6 +8,7 @@ import { appEvents, buildEvents, sourceFromRequest } from '../lib/appEventsInsta
 import { releaseDomainsForProjects } from '../services/domainService.js';
 import { channelEvents } from '../lib/channelEventsInstance.js';
 import { deleteAccountExternalData } from '../lib/accountCleanup.js';
+import { enqueueRepoDeletions } from '../lib/repoDeletionQueue.js';
 import { noteSignup } from '../lib/outreachEventsInstance.js';
 import { costGuard, sendRefusal } from '../lib/costGuard.js';
 import { reportFailure } from '../lib/failureReporter.js';
@@ -55,6 +56,8 @@ router.delete('/account', async (req, res) => {
         // A repo the build server refuses to delete does not stop it (`left`): it is recorded below and the account is still deleted.
         const leftOutside = [];
         if (projectIds.length) {
+            // Queued first, so a repo the build server cannot delete now is retried later (lib/repoDeletionQueue.js).
+            await enqueueRepoDeletions(supabase, projectIds.filter((pid) => targets.repos.includes(`app-${pid}`)));
             const external = await externalCleanup({ projects: mine, repos: targets.repos, subdomains: targets.sites, deploymentIds: siteRows.map((d) => d.id).filter(Boolean), db: supabase, removeDomain: req.app.locals.removeDomain, proxyAdmin: req.app.locals.proxyAdmin });
             if (external.failed.length) return res.status(500).json({ error: 'Could not delete all account data. Please try again.', failed: external.failed });
             leftOutside.push(...(external.left || []));

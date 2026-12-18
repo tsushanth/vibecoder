@@ -10,7 +10,9 @@ const { supabase } = await import('../../config/database.js');
 // outside data first (a failure stops the request with the rows intact), database rows next, the login LAST. All external calls are mocks.
 const USER = 'user-1'; const P1 = '0123abcd-0123-4abc-8def-0123456789ab'; const P2 = '9999abcd-0123-4abc-8def-0123456789ab';
 const order = []; const seen = []; let failTable = null; let projectsSelectError = null; let deploymentsSelectError = null; let ownershipError = null; let sharedRepo = null;
+const queued = [];
 stubSupabase(supabase, (q) => {
+    if (q.table === 'vibebuild_repo_deletions') { queued.push({ op: q.op, payload: q.payload, at: order.length }); return { data: null, error: null }; }
     if (q.op === 'delete') { order.push(`db:${q.table}`); seen.push({ table: q.table, filters: q.filters }); if (failTable === q.table) return { data: null, error: { message: 'nope' } }; }
     const lookup = q.filters.some((f) => f[0] === 'or' || (f[0] === 'in' && f[1] !== 'project_id'));   // lib/deletionTargets.js
     if (q.op === 'select' && lookup && ownershipError) return { data: null, error: ownershipError };
@@ -188,4 +190,14 @@ test('with APP_DATA_PURGE on, a purge that fails stops the request before any ro
         assert.equal(r.status, 500); assert.deepEqual(body.failed, ['data']);
         assert.equal(order.some((o) => o.startsWith('db:')), false); assert.deepEqual(authDeletes, []);
     } finally { delete process.env.APP_DATA_PURGE; purgeDown = false; }
+});
+
+test('the repos are queued for retry before anything is deleted, and a refused repo delete still deletes the account', async () => {
+    reset(); queued.length = 0; workerStatus = 502; workerBody = '{"error":"Failed to delete repo"}';
+    const r = await del(); assert.equal(r.status, 200); await r.text();
+    assert.equal(queued.length, 1);
+    assert.equal(queued[0].op, 'upsert');
+    assert.equal(queued[0].at, 0, 'queued before any delete call');
+    assert.deepEqual(queued[0].payload.map((x) => x.repo_name).sort(), [`app-${P1}`, `app-${P2}`].sort());
+    assert.ok(order.includes('db:projects') && order.includes('auth:deleteUser'));
 });
