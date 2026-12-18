@@ -19,7 +19,9 @@
       "authenticated": "Tutti coloro che hanno effettuato l'accesso",
       "private": "Nessuno nell'app",
       "inbox": "Tu e ogni persona per i propri inserimenti",
-      "submit": "Solo tu (i visitatori inviano senza accedere)"
+      "submit": "Solo tu (i visitatori inviano senza accedere)",
+      "guest": "Tutti; chiunque aggiunge senza accedere",
+      "maker_write": "Tutti leggono; solo tu aggiungi o modifichi"
     },
     "rows": "{count, plural, one {# riga} other {# righe}}",
     "notShown": "Questi inserimenti appartengono a ciascuna persona, quindi non vengono mostrati qui.",

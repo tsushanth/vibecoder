@@ -19,7 +19,9 @@
       "authenticated": "Alle, die angemeldet sind",
       "private": "Niemand in der App",
       "inbox": "Du und jede Person für ihre eigenen Einträge",
-      "submit": "Nur du (Besucher senden ohne Anmeldung)"
+      "submit": "Nur du (Besucher senden ohne Anmeldung)",
+      "guest": "Alle; jeder fügt ohne Anmeldung hinzu",
+      "maker_write": "Alle lesen; nur du fügst hinzu oder änderst"
     },
     "rows": "{count, plural, one {# Zeile} other {# Zeilen}}",
     "notShown": "Diese Einträge gehören jeweils einer Person und werden hier deshalb nicht angezeigt.",
