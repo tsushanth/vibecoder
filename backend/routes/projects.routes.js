@@ -83,6 +83,8 @@ import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion,
 import { createTweakGuard } from '../lib/tweakGuard.js';
 import { cleanRuntimeErrors, withRuntimeErrors, withoutRuntimeErrors } from '../lib/runtimeErrors.js';
 import { heldByAnotherProject } from '../lib/appName.js';
+import { storeBuildCheck } from '../lib/buildCheck.js';
+import { readSignedPlan, signPlan } from '../lib/planToken.js';
 
 // A new build that named itself (lib/projectTitle.js brandTitleFromBundle) gets that name as its title, but only while the title is still
 // the one cut from the prompt: a title the creator typed is never replaced. Best effort.
@@ -917,7 +919,8 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         if (wantNextSteps) tailoredSteps.prepare({ projectId: placeholderProjectId, request: req.body?.prompt }); // chips written while the app builds
         const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${placeholderProjectId}/build-complete${questionPushFlag(req, askThisBuild)}`;
         const workerBody = {
-            prompt: withPlan(prompt.trim(), plans.recall(userId, req.body.prompt)),
+            // the outline the person confirmed: this machine's memory, else the signed copy the web sends back (lib/planToken.js)
+            prompt: withPlan(prompt.trim(), plans.recall(userId, req.body.prompt) || (planEnabled() ? readSignedPlan({ userId, prompt: req.body.prompt, plan: req.body.plan, token: req.body.planToken, normalize: normalizePlan }) : null)),
             userId,
             framework: framework || 'react',
             stream: clientWantsStream,
@@ -1604,6 +1607,7 @@ router.post('/:id/build-complete', async (req, res) => {
                 return res.status(500).json({ error: 'Could not save the build' });
             }
             console.log(`[build-complete] Project ${id} ready`);
+            await storeBuildCheck(supabase, id, req.body.check); // the browser check of the delivered app; best effort
             await applyBrandTitle(id, bundle);
             if (told) buildEvents.notesSent(id, { userId: typeof userId === 'string' ? userId : undefined, unchanged: told.unchanged });
             if (steps) { nextStepsHandedOut.set(id, true); buildEvents.nextStepsSent(id, { userId: typeof userId === 'string' ? userId : undefined, count: steps.nextSteps.length }); }
@@ -1995,7 +1999,8 @@ router.post('/plan', async (req, res) => {
             return res.status(503).json({ error: 'Planning is temporarily unavailable. You can still build directly.' });
         }
         plans.remember(userId, prompt, plan); // shown to the person: it goes to the builder if they build these words
-        res.json({ success: true, plan });
+        const planToken = planEnabled() ? signPlan({ userId, prompt, plan }) : null; // lets the web send this outline back with Build
+        res.json({ success: true, plan, ...(planToken && { planToken }) });
     } catch (error) {
         console.error('[plan] Error:', error.message);
         res.status(500).json({ error: 'Failed to create plan' });

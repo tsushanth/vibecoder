@@ -41,6 +41,8 @@ interface BuildPlan {
   summary: string;
   features: string[];
   style: string;
+  /** The API's signature for this outline (POST /plan planToken): sent back with Build so the builder gets the outline the person confirmed. */
+  token?: string;
 }
 
 interface TweakTurn {
@@ -341,7 +343,7 @@ export default function NewProjectPage() {
   }
 
   const beginBuild = useCallback(
-    async (prompt: string, referenceImage?: string, opts?: { auto?: boolean; entry?: 'screenshot' }) => {
+    async (prompt: string, referenceImage?: string, opts?: { auto?: boolean; entry?: 'screenshot'; plan?: BuildPlan | null }) => {
       if (!user) return;
       const run = ++runRef.current;
 
@@ -392,6 +394,10 @@ export default function NewProjectPage() {
             ...browserRequestLocale(),
             // Funnel marker for the server log: set when the build started without the person pressing Build (landing prompt).
             ...(opts?.auto ? { autoStart: true, entry: opts.entry ?? 'landing_prompt' } : {}),
+            // The outline the person confirmed, exactly as the API signed it; the API ignores it without a matching signature.
+            ...(opts?.plan?.token
+              ? { plan: { summary: opts.plan.summary, features: opts.plan.features, style: opts.plan.style }, planToken: opts.plan.token }
+              : {}),
             // The backend defaults to an async queued+poll flow (the mobile app's model); this client only understands the
             // held-open SSE stream, which the backend still proxies when asked. Without this, generate silently returns to
             // idle after a single "queued" event with no progress and no error.
@@ -547,10 +553,11 @@ export default function NewProjectPage() {
     let nextPlan: BuildPlan | null = null;
     try {
       const res = await Promise.race([
-        api.post<{ success?: boolean; plan?: unknown }>('/api/projects/plan', { prompt, userId: user.id }),
+        api.post<{ success?: boolean; plan?: unknown; planToken?: unknown }>('/api/projects/plan', { prompt, userId: user.id }),
         new Promise<null>((resolve) => setTimeout(() => resolve(null), PLAN_TIMEOUT_MS)),
       ]);
       nextPlan = res ? normalizePlan(res.plan) : null;
+      if (nextPlan && res && typeof res.planToken === 'string') nextPlan.token = res.planToken;
     } catch {
       nextPlan = null; // planning is optional
     }
@@ -795,7 +802,7 @@ export default function NewProjectPage() {
                 {plan.style && <p className="mt-3 text-sm text-muted">{t('create.plan.style', { style: plan.style })}</p>}
                 {stage === 'planReady' && (
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <button type="button" onClick={() => beginBuild(chatPrompt, chatImage)} className={primaryButton}>
+                    <button type="button" onClick={() => beginBuild(chatPrompt, chatImage, { plan })} className={primaryButton}>
                       {t('create.plan.build')}
                     </button>
                     <button type="button" onClick={() => backToComposer(chatPrompt, chatImage)} className={secondaryButton}>
@@ -849,7 +856,7 @@ export default function NewProjectPage() {
                     <p className="font-medium text-foreground">{t('create.build.busyTitle')}</p>
                     <p className="mt-1 max-w-[65ch] text-muted">{ALL_FREE ? t('create.build.busyBodyFree') : t('create.build.busyBody')}</p>
                     <div className="mt-4 flex flex-wrap gap-2">
-                      <button type="button" onClick={() => beginBuild(chatPrompt, chatImage)} className={primaryButton}>
+                      <button type="button" onClick={() => beginBuild(chatPrompt, chatImage, { plan })} className={primaryButton}>
                         {t('create.build.tryAgain')}
                       </button>
                       {!ALL_FREE && (
