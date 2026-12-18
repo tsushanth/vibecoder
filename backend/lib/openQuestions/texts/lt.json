@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Tiesiog įvesti vardą",
-    "Greita visiems. Bet kas su nuoroda gali balsuoti bet kokiu vardu."
+    "Greita visiems. Visi, turintys nuorodą, gali pridėti dalykų arba balsuoti bet kokiu vardu."
    ],
    "signin": [
     "Prisijungti el. paštu gautu kodu",
-    "Vienas balsas vienam žmogui, todėl balsų suklastoti neįmanoma. Visiems reikia el. pašto adreso."
+    "Visi prisijungia, todėl niekas negali pridėti ar balsuoti kaip kitas asmuo. Visiems reikia el. pašto adreso."
    ]
   }
  },

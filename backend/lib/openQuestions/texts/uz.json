@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Shunchaki ism yozsin",
-    "Hamma uchun tez. Havolasi borlarning hammasi istalgan ism bilan ovoz bera oladi."
+    "Hamma uchun tez. Havolaga ega har kim istalgan nom ostida narsa qo'shishi yoki ovoz berishi mumkin."
    ],
    "signin": [
     "Emailga kelgan kod bilan kirsin",
-    "Har kishi bitta ovoz beradi, shuning uchun ovozlarni soxtalashtirib bo'lmaydi. Hammada email manzil bo'lishi kerak."
+    "Hamma tizimga kiradi, shuning uchun hech kim boshqa odam sifatida qo'sha olmaydi yoki ovoz bera olmaydi. Hammaga elektron pochta manzili kerak."
    ]
   }
  },

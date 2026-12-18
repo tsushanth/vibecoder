@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Només escriure un nom",
-    "Ràpid per a tothom. Qualsevol persona amb l'enllaç pot votar amb el nom que vulgui."
+    "Ràpid per a tothom. Qualsevol persona amb l'enllaç pot afegir coses o votar amb qualsevol nom."
    ],
    "signin": [
     "Iniciar sessió amb un codi per correu",
-    "Un vot per persona, així no es poden falsejar els vots. Tothom necessita una adreça de correu electrònic."
+    "Tothom inicia sessió, de manera que ningú no pot afegir o votar com una altra persona. Tothom necessita una adreça de correu electrònic."
    ]
   }
  },

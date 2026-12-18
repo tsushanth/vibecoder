@@ -66,13 +66,13 @@ export const QUESTIONS = Object.freeze([
         id: 'poll.voter_identity', kind: 'poll', applies: 'several people vote or add entries together and the request does not say whether they sign in',
         recommended: 'name',
         options: [
-            { id: 'name', build: 'people just type their name (no sign-in); say in the app that anyone with the link can vote under any name' },
+            { id: 'name', build: 'people just type their name (no sign-in); say in the app that anyone with the link can add things or vote under any name' },
             { id: 'signin', fold: 'People now sign in with an emailed code (vibe.auth) before they vote or add anything, and each signed-in person has one vote. Show who is signed in, keep everything people see shared as it is, and remove the typed-name field.' },
         ],
         free: null,
         en: {
             question: 'How should people say who they are?',
-            options: { name: ['Just type a name', 'Fast for everyone. Anyone with the link can vote under any name.'], signin: ['Sign in with an emailed code', "One vote per person, so votes can't be faked. Everyone needs an email address."] },
+            options: { name: ['Just type a name', 'Fast for everyone. Anyone with the link can add things or vote under any name.'], signin: ['Sign in with an emailed code', 'Everyone signs in, so nobody can add or vote as someone else. Everyone needs an email address.'] },
             free: null,
         },
     },

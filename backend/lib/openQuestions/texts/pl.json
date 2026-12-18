@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Wystarczy wpisać imię",
-    "Szybko dla wszystkich. Każdy, kto ma link, może głosować pod dowolnym imieniem."
+    "Szybko dla wszystkich. Każdy z linkiem może dodawać rzeczy lub głosować pod dowolnym imieniem."
    ],
    "signin": [
     "Logowanie kodem z e-maila",
-    "Jeden głos na osobę, więc nie da się fałszować głosów. Każdy potrzebuje adresu e-mail."
+    "Wszyscy logują się, więc nikt nie może dodawać ani głosować jako ktoś inny. Każdy potrzebuje adresu e-mail."
    ]
   }
  },

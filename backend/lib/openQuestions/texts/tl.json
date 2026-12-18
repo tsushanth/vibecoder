@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Mag-type lang ng pangalan",
-    "Mabilis para sa lahat. Kahit sino na may link ay puwedeng bumoto gamit ang kahit anong pangalan."
+    "Mabilis para sa lahat. Sinumang may link ay maaaring magdagdag ng mga bagay o bumoto sa anumang pangalan."
    ],
    "signin": [
     "Mag-sign in gamit ang code na ipinadala sa email",
-    "Isang boto bawat tao, kaya hindi mapepeke ang mga boto. Kailangan ng email address ng bawat isa."
+    "Nag-sign in ang lahat, kaya walang sinuman ang makakapagdagdag o makakaboto bilang ibang tao. Kailangan ng lahat ng email address."
    ]
   }
  },

@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Samo upišu ime",
-    "Brzo za sve. Svatko s poveznicom može glasati pod bilo kojim imenom."
+    "Brzo za sve. Svatko s linkom može dodavati stvari ili glasovati pod bilo kojim imenom."
    ],
    "signin": [
     "Prijava kodom iz e-pošte",
-    "Jedan glas po osobi, pa se glasovi ne mogu lažirati. Svima treba adresa e-pošte."
+    "Svi se prijavljuju, tako da nitko ne može dodavati ili glasovati kao netko drugi. Svima je potrebna adresa e-pošte."
    ]
   }
  },

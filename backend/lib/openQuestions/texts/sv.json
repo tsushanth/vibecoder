@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Skriv bara ett namn",
-    "Snabbt för alla. Alla som har länken kan rösta under vilket namn som helst."
+    "Snabbt för alla. Alla med länken kan lägga till saker eller rösta under vilket namn som helst."
    ],
    "signin": [
     "Logga in med en kod via e-post",
-    "En röst per person, så att röster inte kan fejkas. Alla behöver en e-postadress."
+    "Alla loggar in, så ingen kan lägga till eller rösta som någon annan. Alla behöver en e-postadress."
    ]
   }
  },

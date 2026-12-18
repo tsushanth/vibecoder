@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Bara skrifa nafn",
-    "Fljótlegt fyrir alla. Hver sem er með tengilinn getur kosið undir hvaða nafni sem er."
+    "Hratt fyrir alla. Allir með hlekk geta bætt við hlutum eða kosið undir hvaða nafni sem er."
    ],
    "signin": [
     "Skrá sig inn með kóða sem er sendur í tölvupósti",
-    "Eitt atkvæði á mann, svo ekki er hægt að falsa atkvæði. Allir þurfa netfang."
+    "Allir skrá sig inn, svo enginn getur bætt við eða kosið sem einhver annar. Allir þurfa netfang."
    ]
   }
  },

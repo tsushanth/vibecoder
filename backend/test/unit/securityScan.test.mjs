@@ -118,3 +118,15 @@ test('a megabyte of hostile text scans in well under a second', () => {
     scanFiles({ files: [{ name: 'index.html', text: big }, { name: 'a.js', text: big }] });
     assert.ok(Date.now() - t0 < 1500, `took ${Date.now() - t0} ms`);
 });
+
+test('guest tables of a shared list kept as events are not reported as unusual (worker shared apps)', async () => {
+    const { guestFindings } = await import('../../lib/securityScan.js');
+    const g = (name, columns = { who: {}, item: {} }) => guestFindings({ tables: { [name]: { access: 'guest', columns } } });
+    for (const name of ['shopping_events', 'family_items', 'chore_log', 'list_events', 'grocery_items', 'team_tasks', 'packing_list']) {
+        assert.deepEqual(g(name).unusual, [], name);
+        assert.deepEqual(g(name).makerContent, [], name);
+    }
+    assert.deepEqual(g('products').makerContent, ['products']);
+    assert.deepEqual(g('product_events').makerContent, []);
+    assert.deepEqual(g('secret_stuff').unusual, ['secret_stuff']);
+});

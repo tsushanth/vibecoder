@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Sadece bir isim yazsınlar",
-    "Herkes için hızlı. Bağlantıya sahip herkes istediği isimle oy verebilir."
+    "Herkes için hızlı. Bağlantıya sahip olan herkes herhangi bir isim altında şeyler ekleyebilir veya oy kullanabilir."
    ],
    "signin": [
     "E-postayla gelen kodla giriş yapsınlar",
-    "Kişi başına tek oy, yani oylar sahte olamaz. Herkesin bir e-posta adresi olması gerekir."
+    "Herkes giriş yapar, bu nedenle kimse başkası olarak ekleyemez veya oy kullanamaz. Herkesin bir e-posta adresine ihtiyacı vardır."
    ]
   }
  },

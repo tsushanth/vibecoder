@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Cukup ketik nama",
-    "Cepat untuk semua orang. Siapa pun yang punya tautan bisa memilih dengan nama apa saja."
+    "Cepat untuk semua orang. Siapa pun yang memiliki tautan dapat menambahkan hal-hal atau memberikan suara dengan nama apa pun."
    ],
    "signin": [
     "Masuk dengan kode lewat email",
-    "Satu suara per orang, jadi suara tidak bisa dipalsukan. Semua orang perlu punya alamat email."
+    "Semua orang masuk, sehingga tidak ada yang bisa menambahkan atau memberikan suara sebagai orang lain. Semua orang membutuhkan alamat email."
    ]
   }
  },

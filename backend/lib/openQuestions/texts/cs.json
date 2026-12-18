@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Stačí napsat jméno",
-    "Rychlé pro všechny. Kdokoli s odkazem může hlasovat pod jakýmkoli jménem."
+    "Rychlé pro všechny. Kdokoli s odkazem může přidávat věci nebo hlasovat pod jakýmkoli jménem."
    ],
    "signin": [
     "Přihlášení kódem z e-mailu",
-    "Jeden hlas na osobu, takže hlasy nejde zfalšovat. Každý potřebuje e-mailovou adresu."
+    "Všichni se přihlásí, takže nikdo nemůže přidávat nebo hlasovat jako někdo jiný. Všichni potřebují e-mailovou adresu."
    ]
   }
  },

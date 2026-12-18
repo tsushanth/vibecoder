@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Juste saisir un nom",
-    "Rapide pour tout le monde. Toute personne avec le lien peut voter sous n'importe quel nom."
+    "Rapide pour tout le monde. N'importe qui avec le lien peut ajouter des choses ou voter sous n'importe quel nom."
    ],
    "signin": [
     "Se connecter avec un code reçu par e-mail",
-    "Un vote par personne, donc impossible de truquer les votes. Chacun doit avoir une adresse e-mail."
+    "Tout le monde se connecte, donc personne ne peut ajouter ou voter en tant que quelqu'un d'autre. Tout le monde a besoin d'une adresse e-mail."
    ]
   }
  },

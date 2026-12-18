@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Gewoon een naam typen",
-    "Snel voor iedereen. Iedereen met de link kan onder elke naam stemmen."
+    "Snel voor iedereen. Iedereen met de link kan dingen toevoegen of stemmen onder welke naam dan ook."
    ],
    "signin": [
     "Inloggen met een code per e-mail",
-    "Eén stem per persoon, zodat stemmen niet nagemaakt kunnen worden. Iedereen heeft een e-mailadres nodig."
+    "Iedereen logt in, zodat niemand kan toevoegen of stemmen als iemand anders. Iedereen heeft een e-mailadres nodig."
    ]
   }
  },

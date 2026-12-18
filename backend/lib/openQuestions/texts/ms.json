@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Taip nama sahaja",
-    "Cepat untuk semua orang. Sesiapa yang ada pautan boleh mengundi dengan nama apa pun."
+    "Pantas untuk semua orang. Sesiapa sahaja yang mempunyai pautan boleh menambah perkara atau mengundi dengan mana-mana nama."
    ],
    "signin": [
     "Log masuk dengan kod melalui e-mel",
-    "Satu undi bagi setiap orang, jadi undi tidak boleh dipalsukan. Semua orang perlu ada alamat e-mel."
+    "Semua orang log masuk, jadi tiada siapa yang boleh menambah atau mengundi sebagai orang lain. Semua orang memerlukan alamat e-mel."
    ]
   }
  },

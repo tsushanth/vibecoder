@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Kirjoitetaan vain nimi",
-    "Nopein tapa kaikille. Kuka tahansa linkin saanut voi äänestää millä nimellä tahansa."
+    "Nopea kaikille. Kuka tahansa linkin kanssa voi lisätä asioita tai äänestää millä nimellä tahansa."
    ],
    "signin": [
     "Kirjautuminen sähköpostiin lähetetyllä koodilla",
-    "Yksi ääni per henkilö, joten ääniä ei voi väärentää. Kaikilla pitää olla sähköpostiosoite."
+    "Kaikki kirjautuvat sisään, joten kukaan ei voi lisätä tai äänestää toisen nimissä. Kaikki tarvitsevat sähköpostiosoitteen."
    ]
   }
  },

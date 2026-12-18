@@ -29,11 +29,11 @@
   "options": {
    "name": [
     "Skriv bare et navn",
-    "Hurtigt for alle. Alle med linket kan stemme under et hvilket som helst navn."
+    "Hurtigt for alle. Alle med linket kan tilføje ting eller stemme under et hvilket som helst navn."
    ],
    "signin": [
     "Log ind med en kode på mail",
-    "Én stemme pr. person, så stemmer ikke kan forfalskes. Alle skal have en mailadresse."
+    "Alle logger ind, så ingen kan tilføje eller stemme som en anden. Alle skal have en e-mailadresse."
    ]
   }
  },
