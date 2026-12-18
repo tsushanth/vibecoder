@@ -72,3 +72,20 @@ real('a page that shows nothing is failed, and so is one that is blank only for 
         vibe.auth.user().then(show); vibe.auth.onChange(show);`), { vibe: true });
     assert.deepEqual(await runtimeProblems(good, { chrome: CHROME }), []);
 });
+
+// 18 Dec bench: a Turkish cafe menu (one inbox table for orders) opened on a Google/email sign-in screen, so a customer never saw the menu.
+// An app whose tables are all meant for visitors must open on the app; the same wall in front of owner tables stays allowed.
+real('an app with only visitor tables that opens on a sign-in screen is failed; one with owner tables is not', async () => {
+    const { filesForRun, SIGNIN_WALL } = await import('../lib/browsercheck.js');
+    const was = process.env.INBOX_ENABLED; process.env.INBOX_ENABLED = 'true'; // the schema reaches the check only with the level on
+    try {
+    const wall = `function show(u) { document.getElementById('app').hidden = !u; document.getElementById('login').hidden = !!u; }
+        vibe.auth.user().then(show); vibe.auth.onChange(show);`;
+    const inboxApp = { ...SDK_APP(wall), 'vibe.schema.json': '{"version":1,"tables":{"orders":{"access":"inbox","columns":{"item":{"type":"text"}}}}}' };
+    const p = await runtimeProblems(filesForRun(inboxApp, { vibe: true }), { chrome: CHROME });
+    assert.equal(p.length, 1); assert.ok(p[0].includes(SIGNIN_WALL));
+    assert.deepEqual(await runtimeProblems(filesForRun(SDK_APP(wall), { vibe: true }), { chrome: CHROME }), []);
+    const open = `document.getElementById('app').hidden = false; document.getElementById('app').insertAdjacentHTML('beforeend', '<p>' + 'Espresso 40 TL. '.repeat(40) + '</p>');`;
+    assert.deepEqual(await runtimeProblems(filesForRun({ ...inboxApp, 'index.html': SDK_APP(open)['index.html'] }, { vibe: true }), { chrome: CHROME }), []);
+    } finally { if (was === undefined) delete process.env.INBOX_ENABLED; else process.env.INBOX_ENABLED = was; }
+});

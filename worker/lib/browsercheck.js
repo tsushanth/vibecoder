@@ -61,6 +61,28 @@ export async function blankPage(page) {
 export const BLANK_SIGNED_OUT = 'the page is blank for a first-time visitor who is not signed in: nothing shows until someone signs in, so a new visitor sees an empty page. When vibe.auth.user() resolves null (and before any vibe.auth.onChange call), show the sign-in screen or the part of the app open to everyone';
 export const BLANK_ON_LOAD = 'the page is blank when it loads: no text or picture is shown. Make the first screen visible without waiting for an event that may never come';
 
+export const SIGNIN_WALL = 'a first-time visitor who is not signed in sees only a sign-in screen, but every table of this app is meant for visitors (guest, inbox or maker_write) and the request never asked for accounts. Show the app itself to everyone who opens the link (the menu, products, list, board or form); ask for sign-in only at the one step that needs it (sending into an inbox table), keep what they already typed, and never put the whole app behind sign-in';
+
+/** True when every table of the app's schema is one a visitor uses without an account of their own: such an app must not open on a sign-in screen. */
+export function visitorTablesOnly(files) {
+    try {
+        const tables = Object.values(JSON.parse(files['vibe.schema.json'] || '{}').tables || {});
+        return tables.length > 0 && tables.every((t) => ['guest', 'inbox', 'maker_write'].includes(t?.access));
+    } catch { return false; }
+}
+
+/** True when the page is little more than a sign-in form: short text with an email field or a Google button showing. */
+export async function signInOnly(page) {
+    return page.evaluate(() => {
+        const shown = (e) => { const r = e.getBoundingClientRect(); const st = getComputedStyle(e); return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.display !== 'none'; };
+        const text = (document.body?.innerText || '').replace(/Built with VibeBuild[\s\S]*$/, '').trim();
+        if (text.length > 500) return false;
+        const email = [...document.querySelectorAll('input[type=email], input[autocomplete=email], input[name*=mail i], input[id*=mail i]')].some(shown);
+        const google = [...document.querySelectorAll('button, a')].some((b) => shown(b) && /google/i.test(b.textContent || ''));
+        return email || google;
+    }).catch(() => false);
+}
+
 /** The first-visitor pass: the app opened by someone who has never signed in (the main pass runs signed in, as the maker). */
 async function firstVisitorProblems(browser, files) {
     const page = await browser.newPage();
@@ -70,7 +92,8 @@ async function firstVisitorProblems(browser, files) {
         page.on('dialog', (d) => d.dismiss().catch(() => {}));
         await page.goto(`${CHECK_ORIGIN}/index.html`, { waitUntil: 'load', timeout: 12000 });
         await new Promise((r) => setTimeout(r, 1200));
-        return (await blankPage(page)) ? [BLANK_SIGNED_OUT] : [];
+        if (await blankPage(page)) return [BLANK_SIGNED_OUT];
+        return visitorTablesOnly(files) && (await signInOnly(page)) ? [SIGNIN_WALL] : [];
     } finally {
         await page.close().catch(() => {});
     }
