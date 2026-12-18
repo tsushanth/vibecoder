@@ -1,5 +1,14 @@
 # Deployed releases (Play)
 
+## box231 server.js = main (#535): box231 worker; 2026-12-18 18:31 UTC
+- Diff (box sha1 a2fb1a35, 1234 lines, vs main): the box ran an older copy of `server.js` with no own features. It lacked main's tool loop and check loop wiring (both flags off), verify SDK and pack hooks (off), the failure reporter (crash handlers, 5xx and quota reports), `deliverCallback` and `createSlotTracker` (the box's `activeGenerations` counter could be decremented twice on an early return). The only box-only behaviour was a pm2 log line for a rejected reply/question callback with the request id and HTTP status; #535 (main b325a969) moved it into `lib/callback.js` with a test (worker 1098/0). The rest was comments and key order.
+- **box231 worker**, under `/tmp/vb-box.lock` (lines `srv-parity`), worker idle: `server.js` and the files it needs from main b325a969: new `lib/callback.js`, `checkloop.js`, `events.js`, `failureReporter.js`, `hiddenPath.js`, `looptools.js`, `slots.js`, `toolloop.js`, `assets/hooks.js`, `hooks-pay.js`, `vibe-verify.js`, `scripts/probe.mjs`, `replay.mjs`, `Dockerfile`, `apk-template/.gitignore`; replaced `package.json` (scripts only, same dependencies), the two template `build.gradle.kts` (comments) and `apk-template/gradlew.bat` (line endings). All md5-checked. pm2 restart 18:31:52Z.
+  - **Parity proof:** sha1 of `/home/vibecoder/worker/server.js` = b7e6b97be9f9f72c772685e2ce9c3f43b7217647 = sha1 of `worker/server.js` on main b325a969. Every tracked worker file (tests and docs excluded) is md5-equal to main except `healthcheck.js` (below).
+  - `/health`: healthy, `toolLoop.enabled` false, `checkLoop.enabled` false (no TOOL_LOOP/CHECK_LOOP/PACK_HOOKS/VIBE_VERIFY keys in the box .env; all default off). The tool loop stays off; turning it on is a separate decision. The failure reporter is now active on the box (crash, 5xx, quota and failed-callback reports go to the app-failure-reporter).
+  - Real build after the restart: a throwaway account's tip calculator built in 56 s (generating -> checking -> ready), "Callback sent" in the pm2 log, preview served; account deleted afterwards (auth user and projects 0, preview 404).
+  - Backup /root/srv-parity.bak.1797618695 (the replaced files plus NEW_FILES), rollback /root/rollback-srv-parity.sh (puts the box's own files back, removes the added ones, restarts).
+- **Left as is, needs the owner:** the box's `healthcheck.js` differs from main: it has a Gmail app password written in the file, where main reads `HEALTHCHECK_EMAIL_PASS` from the environment. Moving to main's copy without setting that variable would stop health-check emails, so it was not touched. Suggested: put the password in the box .env as `HEALTHCHECK_EMAIL_PASS`, install main's file, and rotate that app password since it sits in plain text on the server.
+
 ## Growth signals (#528), with #526 health check: vibecoder-api v161; 2026-12-18 ~18:25 UTC
 - main fa6a4a19 (#528 squash 0ee70cda). **vibecoder-api** v160 -> v161, image registry.fly.io/vibecoder-api:deployment-01MA56CE26XWJ0A35J8E3YMPZN, `flyctl deploy --remote-only` from a clean detached worktree of origin/main fa6a4a19. Parity: all 526 .js/.mjs/.json files under /app (node_modules excluded) are md5-equal to main. Rides along: #526 (`/api/health` check, now passing) and #531 (migration file only, already applied). claudevin deploy-notes: nothing waiting. No secret added or changed (`LANGUAGE_FIRST_ENABLED`, `COUNTRY_HEADER`, `EDGE_AUTH_SECRET` are not set).
   - Live now: `build_*` events carry `prompt_lang` / `prompt_script` (lib/promptLanguage.js; the prompt text is not kept), and a signed-in person's events carry `internal` once the columns exist. #525's language-first label is under its own key `lf_lang` (flag off, nothing emitted).
@@ -125,7 +134,7 @@
 - **Parity:** all 59 lib files on the box md5-equal origin/main.
   - Main-only and not on the box, as before: `callback.js`, `checkloop.js`, `events.js`, `failureReporter.js`, `hiddenPath.js`, `looptools.js`, `slots.js`, `toolloop.js` (#270 and later, flag-off features).
   - Old macOS `._*.js` metadata files from October/November sit in `lib/` (not imported); left alone.
-  - Box `server.js` is still its own fork, unchanged.
+  - (Box `server.js` was its own fork at this point; since 2026-12-18 18:31 UTC it is main's, see "box231 server.js = main".)
 - **The drift, sorted** (the box copies had no change that main lacks):
   - Box only lacked released main changes:
     - `checks.js`: #175, #176, #488 options; off by default.
