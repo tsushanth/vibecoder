@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createBackendPlan } from '../../lib/backendplan.js';
 import { analyzeNeeds } from '../../lib/backendneeds.js';
 import { parseSchemaFile, schemaProblems, scanDbUse } from '../../lib/dataschema.js';
-import { SUBMIT_REFERENCE_HTML, SUBMIT_REFERENCE_SCHEMA, SUBMIT_SEND_NOTICE, VIBE_SUBMIT_RULE, NO_SUBMIT_PROBLEM, HONEYPOT_MISSING_PROBLEM, SUBMIT_NOTICE_PROBLEM, SUBMIT_INSERT_PROBLEM, SUBMIT_LIST_PROBLEM, SUBMIT_FIELDS_PROBLEM, submitOn } from '../../lib/submitmode.js';
+import { SUBMIT_REFERENCE_HTML, SUBMIT_REFERENCE_SCHEMA, SUBMIT_SEND_NOTICE, SUBMIT_SEND_NOTICES, submitNoticeLanguage, hasSubmitNotice, VIBE_SUBMIT_RULE, NO_SUBMIT_PROBLEM, HONEYPOT_MISSING_PROBLEM, SUBMIT_NOTICE_PROBLEM, SUBMIT_INSERT_PROBLEM, SUBMIT_LIST_PROBLEM, SUBMIT_FIELDS_PROBLEM, submitOn } from '../../lib/submitmode.js';
 import { withVibeRules, injectSdk } from '../../lib/vibe.js';
 import { installFake } from '../../lib/vibeFake.js';
 import { createFlowStore, flowKind, FLOW_SCRIPT } from '../../lib/flowcheck.js';
@@ -52,7 +52,7 @@ test('café, salon, contact-form and WhatsApp-shop prompts are built on a submit
         assert.match(rules, /THIS REQUEST TAKES ORDERS, BOOKINGS OR MESSAGES FROM CUSTOMERS/, words);
         assert.match(rules, /access "submit"/, words);
         assert.match(rules, /Customers NEVER sign in/, words);
-        assert.ok(rules.includes(SUBMIT_SEND_NOTICE), words);
+        assert.ok(rules.includes(SUBMIT_SEND_NOTICES[submitNoticeLanguage(words)]), words);
         assert.doesNotMatch(rules, /THIS REQUEST NEEDS THE PLATFORM BACKEND/, words);
         assert.match(p.turn.rule, /TAKES ORDERS, BOOKINGS OR MESSAGES/, words);
         if (/whats ?app/i.test(words)) assert.match(rules, /open the WhatsApp link first/, words);
@@ -181,4 +181,43 @@ test('flow check, first-visitor check and self-test know the level', () => {
     assert.match(FLOW_SCRIPT, /submit:function/);
     assert.equal(visitorTablesOnly(APP), true);
     assert.ok(untestedFor(APP, { spec }).includes('maker_inbox'));
+});
+
+test('the notice exists in the 12 VibeBuild languages, one sentence each, all different', () => {
+    const keys = ['en', 'es', 'fr', 'de', 'ja', 'zh', 'zh-TW', 'zh-HK', 'ko', 'pt', 'it', 'hi'];
+    assert.deepEqual(Object.keys(SUBMIT_SEND_NOTICES).sort(), [...keys].sort());
+    assert.equal(SUBMIT_SEND_NOTICES.en, SUBMIT_SEND_NOTICE);
+    assert.equal(new Set(Object.values(SUBMIT_SEND_NOTICES)).size, 12);
+    for (const v of Object.values(SUBMIT_SEND_NOTICES)) assert.ok(v.length > 10 && !v.includes('"'), v);
+    for (const v of Object.values(SUBMIT_SEND_NOTICES)) assert.ok(VIBE_SUBMIT_RULE.includes(v), v);
+});
+
+test('the notice language follows the request, English when it is none of the 12', () => {
+    const cases = {
+        'A cafe ordering app where customers order coffee for pickup': 'en',
+        'tienda de ropa con pedidos por WhatsApp para mis clientes': 'es',
+        'Une app de réservation pour mon salon de coiffure, les clients choisissent un créneau': 'fr',
+        'Eine Bestell-App für meine Bäckerei, damit die Kunden Kuchen bestellen können': 'de',
+        'カフェの注文アプリ。お客さんがコーヒーを注文できる': 'ja',
+        '一个咖啡店点单应用，顾客可以在网页上下单': 'zh',
+        '一個咖啡店點單應用程式，顧客可以在網頁上訂單': 'zh-TW',
+        '香港茶餐廳嘅外賣訂單網頁，客人喺度落單': 'zh-HK',
+        '카페 주문 앱, 손님이 커피를 주문할 수 있게': 'ko',
+        'um app de pedidos para minha padaria onde os clientes possam fazer pedidos': 'pt',
+        'una app per gli ordini della mia pasticceria dove i clienti possono ordinare le torte': 'it',
+        'मेरी बेकरी के लिए ऑर्डर ऐप जहाँ ग्राहक केक ऑर्डर कर सकें': 'hi',
+        'Приложение для заказов в моей пекарне': 'en',
+    };
+    for (const [words, lang] of Object.entries(cases)) assert.equal(submitNoticeLanguage(words), lang, words);
+    assert.equal(submitNoticeLanguage(undefined), 'en');
+});
+
+test('a Spanish request is told the Spanish notice, and the check accepts it', () => {
+    const words = 'tienda de ropa con pedidos por WhatsApp para mis clientes';
+    const rules = plan(words, { submit: true }).rules(BASE);
+    assert.ok(rules.includes(`show exactly this notice: "${SUBMIT_SEND_NOTICES.es}"`));
+    assert.ok(hasSubmitNotice(`<p>${SUBMIT_SEND_NOTICES.es}</p>`));
+    assert.ok(hasSubmitNotice(`<p>${SUBMIT_SEND_NOTICES['zh-HK']}</p>`));
+    assert.ok(!hasSubmitNotice('<p>Lo que envías aquí es privado.</p>'));
+    for (const v of Object.values(SUBMIT_SEND_NOTICES)) assert.ok(SUBMIT_NOTICE_PROBLEM.includes(v), v);
 });

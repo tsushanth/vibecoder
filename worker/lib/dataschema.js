@@ -7,7 +7,7 @@ import { validateSpec } from './vendor/schema.js';
 import { NOTICE_MISSING_PROBLEM, inboxOn, inboxTableNames, INBOX_SEND_NOTICE } from './inbox.js';
 import { sharedAppsOn } from './sharedapps.js';
 import { flagOn, submitOn } from './sdkflags.js';
-import { submitTableNames, SUBMIT_INSERT_PROBLEM, SUBMIT_LIST_PROBLEM, SUBMIT_FIELDS_PROBLEM, HONEYPOT_MISSING_PROBLEM, SUBMIT_NOTICE_PROBLEM, SUBMIT_SEND_NOTICE, HONEYPOT_FIELD } from './submitmode.js';
+import { submitTableNames, SUBMIT_INSERT_PROBLEM, SUBMIT_LIST_PROBLEM, SUBMIT_FIELDS_PROBLEM, HONEYPOT_MISSING_PROBLEM, SUBMIT_NOTICE_PROBLEM, hasSubmitNotice, HONEYPOT_FIELD } from './submitmode.js';
 
 export const SCHEMA_FILE = 'vibe.schema.json';
 const MAX_BYTES = 16384;
@@ -211,7 +211,7 @@ export function schemaProblems(files) {
     if (inboxTableNames(spec).length && !code.some((c) => c.includes(INBOX_SEND_NOTICE))) problems.push(NOTICE_MISSING_PROBLEM);
     if (submitTableNames(spec).length) {
         if (!code.some((c) => new RegExp(`name\\s*=\\s*["']?${HONEYPOT_FIELD}\\b`).test(c))) problems.push(HONEYPOT_MISSING_PROBLEM);
-        if (!code.some((c) => c.includes(SUBMIT_SEND_NOTICE))) problems.push(SUBMIT_NOTICE_PROBLEM);
+        if (!code.some(hasSubmitNotice)) problems.push(SUBMIT_NOTICE_PROBLEM);
     }
     const declared = Object.keys(spec.tables);
     const usedTables = new Set();
