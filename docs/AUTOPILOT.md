@@ -3,6 +3,12 @@
 Status: v1 BEING BUILT (owner said yes 2026-12-16). Backend slice 1 (data model, API, weekly proposer, approve/skip/undo, measurement, owner's log) in `backend/lib/autopilot.js`,
 `backend/routes/autopilot.routes.js`, migration `20261218000000_autopilot.sql`; behind `AUTOPILOT_ENABLED` (off / `allowlist` with `AUTOPILOT_ALLOWLIST` / `true`).
 Pro gate: `AUTOPILOT_PRO_GATE=true` (OFF: v1 ships free for everyone while charging is off). No automatic mode in v1.
+Gate details (2026-12-19): with `AUTOPILOT_PRO_GATE=true`, switching on, new weekly proposals and approving a proposal made after
+`AUTOPILOT_GATE_START` need Pro (the stored paid plan, `user_subscriptions` tier pro/team, written by the Stripe and RevenueCat webhooks).
+An app whose setting was made and on before `AUTOPILOT_GATE_START` keeps Autopilot for `AUTOPILOT_GRANDFATHER_DAYS` (default 14) after
+it. Never gated: undo, skip, measuring, history. A paused app keeps its setting; the card shows `paused`, `grandfathered_until`,
+`pro_gate`. Gate hits are the `autopilot_gate_hit` event. Win-back offer `winback14`: `GET /api/offers/winback` (lib/winbackOffer.js),
+eligible only while the gate is on. Checkout for `feature: 'autopilot'` opens only while the gate is on (lib/autopilotCheckout.js).
 Was: DESIGN ONLY. Owner decision 2026-12-16 (answer 90): Autopilot v1 has the creator approve each change.
 Pricing (docs/PRICING.md, answer 89): Autopilot is a Pro feature ($9.99 a month), and charging starts only when Autopilot ships.
 Phase 2 (PRs #399, #400, #402, #403, #407, #409) built the measurement this design reads.

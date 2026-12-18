@@ -15,6 +15,8 @@ import {
 } from '../services/subscriptionService.js';
 import { fairUseBody, fairUseSnapshot } from '../services/fairUse.js';
 import { allFreeEnabled } from '../lib/allFree.js';
+import { checkoutDecision } from '../lib/autopilotCheckout.js';
+import { verifiedUserId } from '../lib/verifiedUser.js';
 
 const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null;
 
@@ -249,14 +251,21 @@ router.get('/plans', (req, res) => {
 router.post('/create-checkout', async (req, res) => {
     try {
         // Dormant while VIBEBUILD_ALL_FREE is on: nobody should be charged for features everyone already has. The Stripe code below is untouched.
-        if (allFreeEnabled()) {
+        // The one exception: Autopilot's Pro, once the Autopilot Pro gate is on (lib/autopilotCheckout.js).
+        const decision = checkoutDecision({ allFree: allFreeEnabled(), feature: req.body?.feature });
+        if (!decision.open) {
             return res.status(409).json({ error: 'VibeBuild is free for now. There is nothing to buy.', allFree: true });
         }
         if (!stripe) {
             return res.status(500).json({ error: 'Stripe is not configured' });
         }
 
-        const { userId, email, tier } = req.body;
+        let { userId, email, tier } = req.body;
+        if (decision.autopilot) {
+            userId = await verifiedUserId(req);
+            if (!userId) return res.status(401).json({ error: 'Sign in again.', code: 'auth_required' });
+            tier = 'pro';
+        }
 
         if (!userId || !tier) {
             return res.status(400).json({ error: 'userId and tier are required' });
