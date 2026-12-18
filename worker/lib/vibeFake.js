@@ -5,6 +5,8 @@
 // user, db starts empty and keeps what the app writes, storage returns ids, and the same bad requests are rejected.
 export function installFake(w) {
     var v = w.vibe = w.vibe || {};
+    // vibe.pay.confirm: offered by the fake only when the SDK under check has it
+    var hadConfirm = !!(v.pay && typeof v.pay.confirm === 'function');
     var fail = function (msg, status, code) { var e = new Error('vibe: ' + msg); e.status = status; e.code = code; return e; };
     var user = { id: 'check-user-1', email: 'check@example.test' };
     var signedIn = true;
@@ -49,7 +51,6 @@ export function installFake(w) {
         },
         ready: Promise.resolve(null)
     };
-
     var tables = {};
     var seq = 0;
     var IMPLICIT = ['id', 'user_id', 'created_at'];
@@ -161,6 +162,16 @@ export function installFake(w) {
             });
         }
     };
+    if (hadConfirm) {
+        // in the check nothing was ever paid, so confirm answers "not paid", never "paid"
+        v.pay.confirm = function (o) {
+            return Promise.resolve().then(function () {
+                o = o || {};
+                if (o.sessionId !== undefined && (typeof o.sessionId !== 'string' || !/^cs_[A-Za-z0-9_]{6,200}$/.test(o.sessionId))) throw fail('vibe.pay.confirm: no Checkout Session id', 0, 'bad_request');
+                return { paid: false, state: 'pending', firstTime: false };
+            });
+        };
+    }
 
     // vibe.notify: only ever "emails" the signed-in user; the limits are the server's (subject 120, text 2000).
     v.notify = {

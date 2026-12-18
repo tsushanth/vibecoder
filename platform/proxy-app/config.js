@@ -64,6 +64,7 @@ export function loadConfig(env = process.env) {
         jobsEnabled: env.JOBS_ENABLED === 'true',   // scheduled jobs run only when this is exactly "true"; default off
         jobsTickMs: int(env, 'JOBS_TICK_MS', 30_000, { min: 1000, max: 600_000 }),
         usageFlushMs: int(env, 'USAGE_FLUSH_MS', 5000, { min: 0, max: 60_000 }), // usage events are merged in memory and written this often; 0 writes each one at once
+        payStateCacheMs: Math.min(int(env, 'PAY_STATE_CACHE_MS', 30_000, { min: 0, max: Number.MAX_SAFE_INTEGER }), 30_000), // how long vibe.pay confirm may reuse Stripe's answer for one session; never more than 30 s, so a refund shows within that long
         stripeConnect: {
             enabled: env.STRIPE_CONNECT_ENABLED === 'true' && !!stripeKey,
             feeBps: int(env, 'STRIPE_CONNECT_FEE_BPS', 0, { min: 0, max: 3000 }), // platform fee in basis points of each Connect sale; 0 = none

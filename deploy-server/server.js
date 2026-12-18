@@ -1,4 +1,5 @@
 import { injectAppId } from "./appId.js";
+import { createPayReturnCheck } from "./payReturn.js";
 import { stripPrivateFiles } from "./publishFilter.js";
 import { createReferenceCheck, createReferenceGuard } from "./referencePhoto.js";
 import { isHiddenPath } from "./hiddenFiles.js";
@@ -35,6 +36,8 @@ const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:8080";
 // The custom-domain map must come from the live API. BACKEND_URL still points at an older
 // Cloud Run copy that has no such route, so it has its own setting.
 const DOMAIN_MAP_URL = process.env.DOMAIN_MAP_URL || "https://vibecoder-api.fly.dev";
+// A ?vibe_pay=success return is checked with the payments proxy before the page is served (payReturn.js).
+const payReturnCheck = createPayReturnCheck({ enabled: process.env.PAY_RETURN_CHECK !== "off", proxyBase: process.env.VIBE_PROXY_URL || "https://vibe-proxy.vibebuild.cc", log: (e) => console.log(JSON.stringify({ ts: new Date().toISOString(), ...e })) });
 const INTERNAL_SECRET = requireSecret("INTERNAL_SECRET");
 // Who a preview frame may report an app's errors to (previewErrors.js).
 const PREVIEW_REPORTER = reporterScript(builderOrigins(process.env.BUILDER_ORIGINS));
@@ -717,6 +720,7 @@ app.get("*", async (req, res) => {
     if (!req.path || req.path === "/" || req.path.endsWith(".html")) {
       trackPlay(customSubdomain, ip);
     }
+    if (await payReturnCheck(req, res, customSubdomain)) return;
     return await serveFromStorage(customSubdomain, req.path, res, { presetAppId: true, reportErrors: req.query[PREVIEW_PARAM] === "1", installable: true, canonicalHost: canonicalHostFor(customSubdomain, primaryDomain, BASE_DOMAIN) });
   }
 
@@ -729,6 +733,7 @@ app.get("*", async (req, res) => {
     trackPlay(subdomain, ip);
   }
 
+  if (await payReturnCheck(req, res, subdomain)) return;
   await serveFromStorage(subdomain, req.path, res, { reportErrors: req.query[PREVIEW_PARAM] === "1", installable: true, canonicalHost: canonicalHostFor(subdomain, primaryDomain, BASE_DOMAIN) });
 });
 

@@ -33,9 +33,12 @@ test('M-4: vibe.js is byte-identical to the one on main, and so is the worker co
     try { main = git(['show', `${git(['merge-base', 'HEAD', 'origin/main']).trim()}:platform/sdk/vibe.js`]); } catch { return t.skip('origin/main is not available in this checkout'); }
     // The optional vibe.auth code block (another feature, cut out by its own flag) is not part of this comparison. It is cut out of BOTH
     // sides: before the block reached main only this checkout carries it, afterwards main carries it too.
-    const base = withSdkFlags(main, {});
-    assert.equal(withSdkFlags(VIBE, {}), base, 'platform/sdk/vibe.js must not change with this feature');
-    assert.equal(withSdkFlags(read('../../../worker/assets/vibe.js'), {}), base);
+    // The vibe.pay.confirm block (honest payments) is cut out of both sides too, for the same reason.
+    const PAY_CONFIRM = /\n  \/\* BEGIN vibe\.pay\.confirm \*\/[\s\S]*?\/\* END vibe\.pay\.confirm \*\/\n/;
+    const cut = (s) => withSdkFlags(s, {}).replace(PAY_CONFIRM, '');
+    const base = cut(main);
+    assert.equal(cut(VIBE), base, 'platform/sdk/vibe.js must not change with this feature');
+    assert.equal(cut(read('../../../worker/assets/vibe.js')), base);
     assert.equal(/verify/i.test(base), false, 'vibe.js does not even mention verify');
     // The optional block is no way into the verify client.
     const BLOCK = /\/\* BEGIN vibe\.auth\.code \*\/[\s\S]*?\/\* END vibe\.auth\.code \*\//g;

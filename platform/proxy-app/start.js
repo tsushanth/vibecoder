@@ -125,7 +125,7 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
     const orderStore = createOrderStore({ pool });
     const sc = config.stripeConnect || { enabled: false, feeBps: 0 };
     const payService = createPayService({ secretStore: stores.secretStore, limiter, limiterStore: stores.limiterStore, orderStore, auth: authService, fetchImpl, baseDomain: config.baseDomain,
-        connect: sc.enabled ? { enabled: true, platformKey: config.secrets.stripeKey, feeBps: sc.feeBps, store: connectStore } : null });
+        connect: sc.enabled ? { enabled: true, platformKey: config.secrets.stripeKey, feeBps: sc.feeBps, store: connectStore } : null, limits: { stateCacheMs: config.payStateCacheMs ?? 30_000 } });
     const connectWebhook = sc.enabled ? createConnectWebhook({ webhookSecret: config.secrets.connectWebhookSecret, connectStore, orderStore, limiterStore: stores.limiterStore, log }) : undefined;
     const copySecrets = async (from, to, opts) => { const n = await stores.copySecrets(from, to, opts); await connectStore.copy(from, to, opts); return n; };
     // The maker's dashboard names the person behind a row of an `inbox` table, and can remove everything one person has in the app.

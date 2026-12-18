@@ -32,6 +32,7 @@ import { makeOutcomeLogger } from './lib/outcome.js';
 import { scrubSecrets } from './lib/scrub.js';
 import { loadVibeSdk, loadVibeVerifySdk, injectSdk, withVibeRules } from './lib/vibe.js';
 import { flagOn, withAuthCodeRules, withAuthGoogleRules } from './lib/sdkflags.js';
+import { withPayHonestRules } from './lib/payhonest.js';
 import { adminGuardOn, withAdminRules, withAdminCheck } from './lib/admincheck.js';
 import { designOn, withDesignRules, injectPhotos } from './lib/design.js';
 import { createBackendPlan } from './lib/backendplan.js';
@@ -86,6 +87,8 @@ const logOutcome = makeOutcomeLogger({ file: process.env.OUTCOME_LOG || path.joi
 // The vibe.js SDK (vibe.api / vibe.ai through the platform proxy). Off unless VIBE_PROXY_ENABLED is exactly "true": apps must not be told to call a proxy that is not live.
 const VIBE_SDK = loadVibeSdk();
 const VIBE_ON = process.env.VIBE_PROXY_ENABLED === 'true' && !!VIBE_SDK;
+// Honest payments (lib/payhonest.js): the rules and the PH01..PH13 build checks, on whenever the proxy SDK is on. PAY_HONEST=off is the kill switch.
+const PAY_HONEST_ON = VIBE_ON && process.env.PAY_HONEST !== 'off';
 // vibe.verify (email checks, business-address finding): OFF unless VIBE_VERIFY_ENABLED is exactly "true" and the proxy is on. Teaches the generator and relaxes the static check; it does not turn the platform side on (VERIFY_ENABLED on vibe-proxy does).
 const VERIFY_SDK = loadVibeVerifySdk();
 const VERIFY_ON = VIBE_ON && process.env.VIBE_VERIFY_ENABLED === 'true' && !!VERIFY_SDK;
@@ -181,9 +184,12 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     const extras = createBuildExtras({ kind, words: scrubSecrets(words ?? prompt).text, ask, vibeOn: VIBE_ON, backendOn: BACKEND_RULES_ON });
     if (extras.question) return { success: true, question: extras.question, model: 'slots', attempts: 0, costUsd: 0, fixes: 0, scrubbed };
     const plan = createBackendPlan({ enabled: BACKEND_RULES_ON, vibeOn: VIBE_ON, inbox: INBOX_ON, kind, words: scrubSecrets(words ?? prompt).text, existing, ...extras.planOptions });
-    const baseRules = withDesignRules(withAdminRules(withAuthGoogleRules(withAuthCodeRules(withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON, inbox: INBOX_ON }), PACK_ON), AUTH_CODE_ON), AUTH_GOOGLE_ON), { on: ADMIN_ON, maker: MAKER_ON }), DESIGN_ON && kind === 'generate');
+    const baseRules = withDesignRules(withAdminRules(withAuthGoogleRules(withAuthCodeRules(withPayHonestRules(withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON, inbox: INBOX_ON }), PACK_ON), PAY_HONEST_ON), AUTH_CODE_ON), AUTH_GOOGLE_ON), { on: ADMIN_ON, maker: MAKER_ON }), DESIGN_ON && kind === 'generate');
+    // honest payments: what the creator wrote (and the app already holds) is the only source of payment details a page may show (PH10)
+    const payKnownText = PAY_HONEST_ON ? `${safePrompt}\n${existing ? Object.values(existing).filter((c) => typeof c === 'string').join('\n') : ''}` : '';
+    const payChanged = (files) => (existing ? Object.keys(files).filter((p) => files[p] !== existing[p]) : undefined); // an edit: only what changed is judged
     const rules = extras.rules(plan ? plan.rules(baseRules) : baseRules);
-    const checks = withAdminCheck((files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, screenValues: SCREEN_ON, authCode: AUTH_CODE_ON }), { on: ADMIN_ON, maker: MAKER_ON });
+    const checks = withAdminCheck((files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, screenValues: SCREEN_ON, authCode: AUTH_CODE_ON, payHonest: PAY_HONEST_ON, payKnownText, payChangedPaths: payChanged(files) }), { on: ADMIN_ON, maker: MAKER_ON });
     const checkDraft = extras.wrapCheck(plan ? async (files, at) => plan.check(files, await checks(files), at?.pass) : checks);
     // each check and model call also reports the build's real stage (lib/buildStage.js); nothing else changes
     const check = stages ? stages.wrapCheck(checkDraft) : checkDraft;

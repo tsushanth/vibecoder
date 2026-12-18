@@ -1,6 +1,6 @@
-// HTTP mapping for /<app>/pay/{checkout,orders,webhook}. Kept out of proxy-app/server.js so that file only gains a small route block.
+// HTTP mapping for /<app>/pay/{checkout,orders,webhook,confirm}. Kept out of proxy-app/server.js so that file only gains a small route block.
 // handle() resolves to { status, body, headers }: it never writes to the response itself.
-export const PAY_OPS = ['checkout', 'orders', 'webhook'];
+export const PAY_OPS = ['checkout', 'orders', 'webhook', 'confirm'];
 export const PAY_ROUTE = new RegExp(`^/([a-z0-9][a-z0-9-]{0,62})/pay/(${PAY_OPS.join('|')})$`);
 export const MAX_JSON_BYTES = 8 * 1024;
 export const MAX_WEBHOOK_BYTES = 64 * 1024;
@@ -50,9 +50,8 @@ export function createPayHttp({ service, appStore, baseDomain }) {
             try { json = JSON.parse(raw.value.toString('utf8') || 'null'); } catch { json = undefined; }
             if (!json || typeof json !== 'object' || Array.isArray(json)) return { ...out(400, 'bad_json'), headers };
             const bearer = /^Bearer (\S+)$/.exec(String(req.headers.authorization || ''))?.[1];
-            const r = await (op === 'checkout'
-                ? service.checkout({ appId, app, ip, origin, bearer, body: json })
-                : service.orders({ appId, app, ip, bearer }));
+            const call = { appId, app, ip, origin, bearer, body: json };
+            const r = await (op === 'checkout' ? service.checkout(call) : op === 'confirm' ? service.confirm(call) : service.orders(call));
             return { ...r, headers: { ...headers, ...(r.headers || {}) } };
         },
     };

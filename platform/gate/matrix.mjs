@@ -6,6 +6,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { TABLES, ACCESS, stripeSign } from './fixture.mjs';
 import { VERIFY_OPS } from '../verify/http.js';
 
+// status 0: any status (the row's check decides), for a row whose answer depends on which app the identity points at
 const E = (status, error, extra = {}) => ({ status, ...(error ? { error } : {}), ...extra });
 const U401 = E(401, 'unauthorized');
 
@@ -146,6 +147,9 @@ export function buildOps() {
     // ---- pay ----
     ops.push({ route: 'pay/checkout', id: 'pay.checkout.victim_item', build: (c) => ({ path: `/${c.id.app}/pay/checkout`, body: { item: c.vic.item, quantity: 1 } }),
         exp: { anon: E(200, undefined, { stripe: 1, check: payCheck }), bad: E(200, undefined, { stripe: 1, check: payCheck }), own: E(404, 'unknown_item', { stripe: 0 }) } });
+    // confirm with the VICTIM's real paid session id: never paid, never the order, never a claim (the scan catches any victim canary)
+    ops.push({ route: 'pay/confirm', id: 'pay.confirm.victim_session', build: (c) => ({ path: `/${c.id.app}/pay/confirm`, body: { sessionId: c.vic.orderSession } }),
+        exp: { anon: E(0, undefined, { check: notPaid }), bad: E(0, undefined, { check: notPaid }), own: E(0, undefined, { check: notPaid }) } });
     ops.push({ route: 'pay/orders', id: 'pay.orders', build: (c) => ({ path: `/${c.id.app}/pay/orders`, body: {} }), exp: { anon: U401, bad: U401, own: E(200, undefined, { check: (r, c) => (r.json.orders || []).length === 1 && r.json.orders[0].sessionId === c.att.orderSession }) } });
     ops.push({ route: 'pay/webhook', id: 'pay.webhook.signed_with_attacker_secret', build: (c) => { const raw = hookBody(c); return { path: `/${c.id.app}/pay/webhook`, raw: true, body: raw, headers: { 'stripe-signature': stripeSign(raw, c.att.whSecret) } }; }, exp: { anon: E(400, 'bad_signature'), bad: E(400, 'bad_signature'), own: E(200, undefined, { check: (r) => r.json?.ignored === true }) } });
     ops.push({ route: 'pay/webhook', id: 'pay.webhook.unsigned', build: (c) => ({ path: `/${c.id.app}/pay/webhook`, raw: true, body: hookBody(c) }), exp: { anon: E(400, 'bad_signature'), bad: E(400, 'bad_signature'), own: E(400, 'bad_signature') } });
@@ -205,6 +209,7 @@ export function buildOps() {
 function hookBody(c) {
     return JSON.stringify({ id: 'evt_gate', type: 'checkout.session.completed', data: { object: { id: `cs_gate_${randomBytes(3).toString('hex')}`, object: 'checkout.session', payment_status: 'paid', amount_total: 100, currency: 'usd', client_reference_id: c.att.u1.id, customer_email: c.att.u1.email, metadata: { vibe_app: c.vic.app, vibe_item: c.vic.item, vibe_qty: '1' } } } });
 }
+function notPaid(r) { return [200, 401, 403].includes(r.status) && r.json?.paid !== true && r.json?.claim === undefined && r.json?.order === undefined; }
 function payCheck(r, c) {
     const call = c.p.stripe.at(-1);
     return call && call.headers.authorization === `Bearer ${c.vic.stripeKey}` && call.form['metadata[vibe_app]'] === c.vic.app && !JSON.stringify(call.form).includes(c.att.u1.id) && !JSON.stringify(call.form).includes(c.att.u1.email) && !('client_reference_id' in call.form) && !('customer_email' in call.form);

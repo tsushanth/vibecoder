@@ -2,6 +2,7 @@
 // Fails open: if no browser is configured or the harness itself breaks, the build is not blocked.
 import path from 'node:path';
 import { staticChecks } from './checks.js';
+import { payHonestProblems } from './payhonest.js';
 import { injectSdk, loadVibeSdk, loadVibeVerifySdk, usesBackendSdk, usesDeviceSdk } from './vibe.js';
 import { injectHooks, loadPackHooks } from './packhooks.js';
 import { DEVICE_FAKE_SCRIPT, FAKE_SCRIPT } from './vibeFake.js';
@@ -120,12 +121,16 @@ export function filesForRun(files, { vibe = false, sdk = loadVibeSdk(), packs = 
 /** Static checks first (cheap), then the browser check. Async; usable as generateApp's `check`.
  *  opts.vibe: the vibe proxy SDK is enabled. The browser check then runs the app with the real vibe.js injected. */
 export async function fullChecks(files, opts = {}) {
-    const { vibe = false, packs = false, packConfig, verify = false, screenValues = false, authCode = false, ...runtimeOpts } = opts;
+    const { vibe = false, packs = false, packConfig, verify = false, screenValues = false, authCode = false, payHonest = false, payKnownText = '', payChangedPaths, runtime = runtimeProblems, ...runtimeOpts } = opts;
     const s = staticChecks(files, { vibe, packs, packConfig, verify });
     if (!s.ok) return s;
+    // honest payments (lib/payhonest.js, PH01..PH13): soft like the screen check, so they go through the repair pass but never cost the
+    // creator the app; a draft that still has one ships (the publishing server's success-URL check backs up PH13)
+    const honest = payHonest ? payHonestProblems(files, { enabled: true, knownText: payKnownText, changedPaths: payChangedPaths }) : [];
     const runFiles = filesForRun(files, { vibe, packs, verify, authCode });
     const screen = screenValues ? [] : null;
-    const problems = await runtimeProblems(runFiles, { ...runtimeOpts, screen });
-    if (problems.length) return { ok: false, hasApp: true, problems: [...problems, ...(screen || [])] };
-    return screen?.length ? { ok: false, soft: true, hasApp: true, problems: screen } : s;
+    const problems = await runtime(runFiles, { ...runtimeOpts, screen });
+    if (problems.length) return { ok: false, hasApp: true, problems: [...problems, ...(screen || []), ...honest] };
+    const soft = [...(screen || []), ...honest];
+    return soft.length ? { ok: false, soft: true, hasApp: true, problems: soft } : s;
 }
