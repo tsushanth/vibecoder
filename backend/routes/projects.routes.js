@@ -48,6 +48,7 @@ import { markProjectFailed, FAIL_CLASS, _deps as failureDeps } from '../lib/buil
 import { appEvents, buildEvents, sourceFromRequest, channelFromRequest } from '../lib/appEventsInstance.js';
 import { releaseDomainsForProjects } from '../services/domainService.js';
 import { promptLengthBucket } from '../lib/appEvents.js';
+import { tagsForNewBuild } from '../lib/promptTags.js';
 import { buildFailureRate } from '../lib/buildFailureRateInstance.js';
 import { recordLlm } from '../lib/llmUsageInstance.js';
 import { normalizeLang, languageName, suggestionTranslator, parseIdeaList } from '../lib/suggestionI18n.js';
@@ -606,6 +607,15 @@ async function refreshSuggestionsCache() {
 }
 
 
+// True when the prompt is exactly one of the suggestion chips (the built-in list, the database list, or a translated copy of one).
+// Only used to label a build's first prompt as a chip tap when LANGUAGE_FIRST_ENABLED=true and the client did not say.
+function isKnownSuggestionPrompt(prompt) {
+    const p = String(prompt ?? '').trim();
+    if (!p) return false;
+    if (suggestionTranslator.englishPromptFor(p) !== p) return true;
+    return BUILT_IN_SUGGESTIONS.some((s) => s.prompt === p) || suggestionsCache.items.some((s) => s?.prompt === p);
+}
+
 function getRandomSuggestions(count = 6) {
     const pool = suggestionsCache.items.length > 0 ? suggestionsCache.items : BUILT_IN_SUGGESTIONS;
     const shuffled = [...pool].sort(() => Math.random() - 0.5);
@@ -933,7 +943,9 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         }
 
         // Usage event: the build was accepted (rate limits passed and a project row, or the stream path, to carry it). Only the length bucket of the prompt is kept, never the text.
-        buildEvents.buildStarted({ projectId: placeholderProjectId, userId, source: channelFromRequest(req), prompt, kind: 'new' });
+        // Language-first measurement (null, so nothing changes, unless LANGUAGE_FIRST_ENABLED=true): chip or typed, chip id, prompt language.
+        const promptTags = tagsForNewBuild({ body: req.body, prompt, isKnownChip: isKnownSuggestionPrompt });
+        buildEvents.buildStarted({ projectId: placeholderProjectId, userId, source: channelFromRequest(req), prompt, kind: 'new', tags: promptTags || undefined });
 
         // Set up SSE
         setupSSE(res);

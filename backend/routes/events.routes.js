@@ -3,6 +3,7 @@
 //   GET  /api/events/first-build-survey?projectId=...   -> { eligible: boolean }
 //   POST /api/events/first-build-survey { choice }       -> { success: true, recorded: boolean }
 //   POST /api/events/promo { action, surface, lang }     -> { success: true }   (app promotion of the chat channels, see below)
+//   POST /api/events/chip { chipId, lang } | { shown, lang } -> { success: true }   (a starter chip was tapped / a chip set was shown; only with LANGUAGE_FIRST_ENABLED=true, else 404)
 //   POST /api/events/push-open { kind }                  -> { success: true }   (an app notification was tapped)
 //   POST /api/events/export-opened                      -> { success: true }   (the app opened an APK export download link; no content)
 //   POST /api/events/preview-error                       -> { success: true }   (the maker was shown an error from the preview; no text)
@@ -17,6 +18,7 @@ import { verifiedUserId } from '../lib/verifiedUser.js';
 import { appEvents as defaultEvents, sourceFromRequest } from '../lib/appEventsInstance.js';
 import { SURVEY_CHOICES, PROMO_SURFACES, PUSH_KINDS, NEXT_STEP_ACTIONS, NEXT_STEP_VIA } from '../lib/appEvents.js';
 import { createWindowLimiter } from '../lib/rateWindow.js';
+import { chipEvent, languageFirstOn } from '../lib/promptTags.js';
 
 // Chat-channel promotion events from the app: one of impression | tap | dismiss on one of the closed list of surfaces (banner,
 // create_card, post_build, account_row). The person must be signed in (verified token): anonymous traffic is refused, not stored.
@@ -98,6 +100,21 @@ export function createEventsRouter({ verifyUser = verifiedUserId, client = defau
             const via = typeof req.body?.via === 'string' && NEXT_STEP_VIA.includes(req.body.via) ? req.body.via : 'next_step';
             if (!promoLimit.hit(`next:${userId}`)) return res.status(429).json({ error: 'Too many events.' });
             events.emit(event, { userId, props: { via, category: req.body?.category, slot: req.body?.slot, idea: req.body?.idea, count: Number.isInteger(req.body?.count) && req.body.count <= 3 ? req.body.count : undefined, source: sourceFromRequest(req) } });
+            res.json({ success: true });
+        } catch {
+            res.status(500).json({ error: 'Could not save that right now.' });
+        }
+    });
+
+    router.post('/chip', async (req, res, next) => {
+        try {
+            if (!languageFirstOn()) return next(); // flag off: the route does not exist
+            const userId = await verifyUser(req);
+            if (!userId) return res.status(401).json({ error: 'Sign in again.' });
+            const row = chipEvent({ body: req.body, source: sourceFromRequest(req) });
+            if (!row) return res.status(400).json({ error: 'Unknown chip.' });
+            if (!promoLimit.hit(`chip:${userId}`)) return res.status(429).json({ error: 'Too many events.' });
+            events.emit(row.event, { userId, props: row.props });
             res.json({ success: true });
         } catch {
             res.status(500).json({ error: 'Could not save that right now.' });
