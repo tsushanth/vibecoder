@@ -1,5 +1,24 @@
 # Deployed releases (Play)
 
+## 2026-12-18 Play custom store listing for lapsed and churned users: saved, NOT sent for review
+
+| Field | Value |
+|---|---|
+| Listing (reference name, cannot be changed) | `Lapsed and churned users 2026-12` |
+| Package | `com.kreativekoala.vibecoder` |
+| Audience | User state: Lapsed and churned users (uninstalled, or not opened in the last 28 days), all countries |
+| Rollout | 100% of that audience, no end date (owner rule: straight to 100%) |
+| Made from | Duplicate of the Default store listing: same app name, full description, icon, feature graphic, screenshots and translations |
+| Only change | en-US short description: "New: share your app with a QR code, see visitor stats, approve Autopilot fixes" (78 chars) |
+| Evidence for the claims | vibecoder #400 #436 (share kit with QR code), #403 (visitor stats), #416 (Autopilot, applies only if you approve) |
+| Status | Saved in Play Console; shows "Ready to send for review" |
+
+- Not sent because the app had a Default store listing full-description change and a Data safety update in review. Play's help says a change submitted while other changes are in review may push the app to the back of the review queue. Send it from Publishing overview ("Submit N changes for review", all items named "Custom store listing: Lapsed and churned users 2026-12") once that review finishes.
+- Other languages keep the default listing's translated short description (no new claim there). Main listing untouched by this change. AI asset declaration: "Don't label assets" (same assets as the default listing).
+- Made in Play Console on the Pixel 9 Pro's Chrome over CDP (no API exists for custom store listings).
+
+- Retention offers: none made for VibeBuild. Both Play base plans (`vibebuildpromonthly`, `vibebuildproyearly`) are INACTIVE and the app is free, so a discount to keep paying for a free app was left for the owner to decide.
+
 ## 2026-12-18 Play store listing: en-US full description (committed)
 - Play store listing, en-US full description updated (committed). Prior text of every locale and the exact change: docs/play-listing-history/2026-12-18-before.json and 2026-12-18-change.md. No build or track change.
 - committed through the Android Publisher API on 2026-12-18 (edit 09303264314770706408, commit with changesInReviewBehavior=ERROR_IF_IN_REVIEW); en-US read back from Play equal to the new text, every other locale unchanged. Google reviews listing changes before the store shows them.
