@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">काही निवडी फक्त तुम्हीच करू शकता</string>
+    <string name="open_questions_intro">तुमचे अ‍ॅप तयार आहे आणि त्यात आधीच सुचवलेले उत्तर वापरले आहे. दुसरे उत्तर निवडा, मी अ‍ॅप अपडेट करतो.</string>
+    <string name="open_questions_recommended_label">%1$s (सुचवलेले)</string>
+    <string name="open_questions_using_now">सध्या वापरत आहे: %1$s</string>
+    <string name="open_questions_type_own">स्वतःचे लिहा</string>
+    <string name="open_questions_send">पाठवा</string>
+    <string name="open_questions_kept">तसेच ठेवले: %1$s</string>
+    <string name="open_questions_changing">तुमचे उत्तर अ‍ॅपमध्ये जोडत आहे…</string>
+    <string name="open_questions_answered">झाले: तुमचे उत्तर अ‍ॅपमध्ये आहे.</string>
+    <string name="open_questions_failed">तुमचे उत्तर जोडता आले नाही. कृपया पुन्हा प्रयत्न करा.</string>
+</resources>

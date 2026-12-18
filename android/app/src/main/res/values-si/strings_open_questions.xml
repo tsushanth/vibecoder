@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">ඔබට පමණක් තීරණය කළ හැකි තේරීම් කිහිපයක්</string>
+    <string name="open_questions_intro">ඔබේ ඇප් එක සූදානම්. දැනටමත් නිර්දේශිත පිළිතුර භාවිතා කරනවා. වෙන එකක් තෝරන්න, මම ඇප් එක යාවත්කාලීන කරන්නම්.</string>
+    <string name="open_questions_recommended_label">%1$s (නිර්දේශිතයි)</string>
+    <string name="open_questions_using_now">දැනට භාවිතා කරන්නේ: %1$s</string>
+    <string name="open_questions_type_own">ඔබේම එකක් ටයිප් කරන්න</string>
+    <string name="open_questions_send">යවන්න</string>
+    <string name="open_questions_kept">තබා ගන්නවා: %1$s</string>
+    <string name="open_questions_changing">ඔබේ පිළිතුර ඇප් එකට එක් කරමින්…</string>
+    <string name="open_questions_answered">හරි: ඔබේ පිළිතුර ඇප් එකේ තියෙනවා.</string>
+    <string name="open_questions_failed">ඔබේ පිළිතුර එක් කළ නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
+</resources>

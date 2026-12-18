@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Chaguo chache ambazo ni wewe tu unayeweza kufanya</string>
+    <string name="open_questions_intro">Programu yako iko tayari na tayari inatumia jibu linalopendekezwa. Chagua jingine nami nitasasisha programu.</string>
+    <string name="open_questions_recommended_label">%1$s (Inapendekezwa)</string>
+    <string name="open_questions_using_now">Inatumika kwa sasa: %1$s</string>
+    <string name="open_questions_type_own">Andika yako mwenyewe</string>
+    <string name="open_questions_send">Tuma</string>
+    <string name="open_questions_kept">Inabaki: %1$s</string>
+    <string name="open_questions_changing">Inaongeza jibu lako kwenye programu…</string>
+    <string name="open_questions_answered">Imekamilika: jibu lako liko kwenye programu.</string>
+    <string name="open_questions_failed">Imeshindwa kuongeza jibu lako. Tafadhali jaribu tena.</string>
+</resources>

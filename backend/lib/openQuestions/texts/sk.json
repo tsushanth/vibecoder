@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Slovak), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Na aké číslo na WhatsApp majú chodiť objednávky?",
+  "options": {
+   "sample": [
+    "Zatiaľ použiť ukážkové číslo",
+    "Objednávky budú chodiť na ukážkové číslo (+1 202 555 0123), kým nepridáš svoje. Pripomienku uvidíš len ty."
+   ],
+   "copy": [
+    "Zákazníci si skopírujú objednávku",
+    "Bez odkazu na WhatsApp: zákazníci si skopírujú text objednávky a pošlú ti ho sami."
+   ]
+  },
+  "free": "Zadaj svoje číslo s predvoľbou krajiny"
+ },
+ "shop.products": {
+  "question": "Čo predávaš?",
+  "options": {
+   "sample": [
+    "Ponechať ukážkové produkty",
+    "Obchod zobrazuje ukážkové produkty, kým mi nepovieš svoje."
+   ]
+  },
+  "free": "Opíš svoje produkty (aj s cenami)"
+ },
+ "poll.voter_identity": {
+  "question": "Ako majú ľudia uviesť, kto sú?",
+  "options": {
+   "name": [
+    "Stačí zadať meno",
+    "Rýchle pre všetkých. Ktokoľvek s odkazom môže hlasovať pod hocijakým menom."
+   ],
+   "signin": [
+    "Prihlásenie kódom z e-mailu",
+    "Jeden hlas na osobu, takže hlasy sa nedajú sfalšovať. Každý potrebuje e-mailovú adresu."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Kto určuje možnosti, o ktorých sa hlasuje?",
+  "options": {
+   "maker": [
+    "Ty (zatiaľ ukážkové možnosti)",
+    "Aplikácia zobrazuje ukážkové možnosti, kým mi nepovieš svoje."
+   ],
+   "anyone": [
+    "Možnosť môže pridať ktokoľvek",
+    "Každý, kto má odkaz, môže pridať nové možnosti."
+   ]
+  },
+  "free": "Zadaj možnosti"
+ },
+ "booking.mode": {
+  "question": "Ako majú fungovať rezervácie?",
+  "options": {
+   "request": [
+    "Žiadosti, ktoré potvrdzuješ ty",
+    "Klienti pošlú žiadosť a ty ju s nimi potvrdíš."
+   ],
+   "instant": [
+    "Okamžitá rezervácia",
+    "Termín je obsadený hneď, ako si ho niekto rezervuje."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Kedy sa môžu ľudia objednať?",
+  "options": {
+   "sample": [
+    "Zatiaľ ukážkové hodiny",
+    "Pondelok až sobota, 9:00 až 18:00, kým mi nepovieš svoje hodiny."
+   ]
+  },
+  "free": "Zadaj svoje hodiny"
+ },
+ "booking.services": {
+  "question": "Čo si môžu ľudia rezervovať?",
+  "options": {
+   "sample": [
+    "Ponechať ukážkové služby",
+    "Aplikácia zobrazuje ukážkové služby, kým mi nepovieš svoje."
+   ]
+  },
+  "free": "Vypíš svoje služby (aj s cenami)"
+ },
+ "tracker.storage": {
+  "question": "Kde sa majú ukladať tvoje záznamy?",
+  "options": {
+   "device": [
+    "Iba v tomto zariadení",
+    "Bez prihlásenia. Tvoje záznamy zostanú v tomto prehliadači na tomto zariadení."
+   ],
+   "account": [
+    "Vo vlastnom účte",
+    "Prihlásiš sa kódom z e-mailu a svoje záznamy uvidíš na ktoromkoľvek zariadení."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Majú sa najlepšie skóre zdieľať?",
+  "options": {
+   "device": [
+    "Iba v tomto zariadení",
+    "Každý hráč vidí svoje vlastné najlepšie skóre."
+   ],
+   "shared": [
+    "Spoločná tabuľka najlepších",
+    "Hráči zadajú meno a všetci vidia najvyššie skóre."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Aká náročná má byť?",
+  "options": {
+   "ramp": [
+    "Začína ľahko, postupne sa sťažuje",
+    "Začať môže každý a hra sa postupne sťažuje."
+   ],
+   "levels": [
+    "Výber úrovne",
+    "Hráči si pred každou hrou vyberú ľahkú, normálnu alebo ťažkú úroveň."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Kto môže používať asistenta?",
+  "options": {
+   "anyone": [
+    "Ktokoľvek s odkazom",
+    "Prihlásenie nie je potrebné."
+   ],
+   "signin": [
+    "Iba prihlásení ľudia",
+    "Ľudia sa najprv prihlásia kódom z e-mailu."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Na čo sa má asistent zamerať?",
+  "options": {
+   "general": [
+    "Nechať to všeobecné",
+    "Priateľský a jednoduchý, k téme, ktorú si zadal(a)."
+   ]
+  },
+  "free": "Opíš tému, publikum alebo štýl"
+ },
+ "business.users": {
+  "question": "Kto to bude používať?",
+  "options": {
+   "me": [
+    "Iba ty",
+    "Tvoje údaje zostanú len u teba."
+   ],
+   "team": [
+    "Ty a tvoj tím",
+    "Každý sa prihlási a všetci vidia rovnaké údaje."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Akú menu má používať?",
+  "options": {
+   "keep": [
+    "Ponechať aktuálne zobrazenú menu",
+    "Môžeš ju kedykoľvek zmeniť."
+   ]
+  },
+  "free": "Zadaj menu"
+ },
+ "site.contact": {
+  "question": "Ako sa ti majú návštevníci ozvať?",
+  "options": {
+   "sample": [
+    "Zatiaľ ukážkový e-mail",
+    "Stránka zobrazuje ukážkovú adresu, kým nepridáš svoju."
+   ],
+   "form": [
+    "Formulár na správu",
+    "Návštevníci pošlú správu, ktorú uvidíš iba ty."
+   ]
+  },
+  "free": "Zadaj svoj e-mail alebo telefón"
+ },
+ "app.name": {
+  "question": "Ako sa to volá?",
+  "options": {
+   "keep": [
+    "Ponechať názov, ktorý som vybral(a)",
+    "Môžeš ho kedykoľvek premenovať."
+   ]
+  },
+  "free": "Zadaj názov"
+ }
+}

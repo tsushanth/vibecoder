@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Câteva alegeri pe care doar tu le poți face</string>
+    <string name="open_questions_intro">Aplicația ta este gata și folosește deja răspunsul recomandat. Alege altul și voi actualiza aplicația.</string>
+    <string name="open_questions_recommended_label">%1$s (Recomandat)</string>
+    <string name="open_questions_using_now">Folosit acum: %1$s</string>
+    <string name="open_questions_type_own">Scrie propriul răspuns</string>
+    <string name="open_questions_send">Trimite</string>
+    <string name="open_questions_kept">Păstrat: %1$s</string>
+    <string name="open_questions_changing">Se adaugă răspunsul tău în aplicație…</string>
+    <string name="open_questions_answered">Gata: răspunsul tău este în aplicație.</string>
+    <string name="open_questions_failed">Nu am putut adăuga răspunsul tău. Încearcă din nou.</string>
+</resources>

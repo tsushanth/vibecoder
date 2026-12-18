@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">ನೀವು ಮಾತ್ರ ಆಯ್ಕೆ ಮಾಡಬಹುದಾದ ಕೆಲವು ಆಯ್ಕೆಗಳು</string>
+    <string name="open_questions_intro">ನಿಮ್ಮ ಆ್ಯಪ್ ಸಿದ್ಧವಾಗಿದೆ ಮತ್ತು ಈಗಾಗಲೇ ಶಿಫಾರಸು ಮಾಡಿದ ಉತ್ತರವನ್ನು ಬಳಸುತ್ತಿದೆ. ಬೇರೆ ಉತ್ತರವನ್ನು ಆರಿಸಿ, ನಾನು ಆ್ಯಪ್ ಅನ್ನು ಅಪ್‌ಡೇಟ್ ಮಾಡುತ್ತೇನೆ.</string>
+    <string name="open_questions_recommended_label">%1$s (ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ)</string>
+    <string name="open_questions_using_now">ಸದ್ಯಕ್ಕೆ ಬಳಸುತ್ತಿರುವುದು: %1$s</string>
+    <string name="open_questions_type_own">ನಿಮ್ಮದೇ ಉತ್ತರ ಟೈಪ್ ಮಾಡಿ</string>
+    <string name="open_questions_send">ಕಳುಹಿಸಿ</string>
+    <string name="open_questions_kept">ಉಳಿಸಿಕೊಳ್ಳುತ್ತಿರುವುದು: %1$s</string>
+    <string name="open_questions_changing">ನಿಮ್ಮ ಉತ್ತರವನ್ನು ಆ್ಯಪ್‌ಗೆ ಸೇರಿಸಲಾಗುತ್ತಿದೆ…</string>
+    <string name="open_questions_answered">ಆಯಿತು: ನಿಮ್ಮ ಉತ್ತರ ಆ್ಯಪ್‌ನಲ್ಲಿದೆ.</string>
+    <string name="open_questions_failed">ನಿಮ್ಮ ಉತ್ತರವನ್ನು ಸೇರಿಸಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+</resources>

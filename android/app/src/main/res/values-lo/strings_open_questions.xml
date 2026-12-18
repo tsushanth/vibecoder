@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">ມີບາງທາງເລືອກທີ່ມີແຕ່ເຈົ້າເທົ່ານັ້ນທີ່ເລືອກໄດ້</string>
+    <string name="open_questions_intro">ແອັບຂອງເຈົ້າພ້ອມແລ້ວ ແລະ ໃຊ້ຄຳຕອບທີ່ແນະນຳໄວ້ແລ້ວ. ເລືອກຄຳຕອບອື່ນ ແລ້ວຂ້ອຍຈະອັບເດດແອັບໃຫ້.</string>
+    <string name="open_questions_recommended_label">%1$s (ແນະນຳ)</string>
+    <string name="open_questions_using_now">ກຳລັງໃຊ້ຕອນນີ້: %1$s</string>
+    <string name="open_questions_type_own">ພິມຄຳຕອບຂອງເຈົ້າເອງ</string>
+    <string name="open_questions_send">ສົ່ງ</string>
+    <string name="open_questions_kept">ຈະຢູ່ແບບເດີມ: %1$s</string>
+    <string name="open_questions_changing">ກຳລັງເພີ່ມຄຳຕອບຂອງເຈົ້າໃສ່ແອັບ…</string>
+    <string name="open_questions_answered">ສຳເລັດແລ້ວ: ຄຳຕອບຂອງເຈົ້າຢູ່ໃນແອັບແລ້ວ.</string>
+    <string name="open_questions_failed">ບໍ່ສາມາດເພີ່ມຄຳຕອບຂອງເຈົ້າໄດ້. ກະລຸນາລອງໃໝ່ອີກເທື່ອ.</string>
+</resources>

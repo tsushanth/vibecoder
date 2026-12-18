@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Finnish), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Mihin WhatsApp-numeroon tilaukset lähetetään?",
+  "options": {
+   "sample": [
+    "Käytä toistaiseksi esimerkkinumeroa",
+    "Tilaukset menevät esimerkkinumeroon (+1 202 555 0123), kunnes lisäät omasi. Muistutus näkyy vain sinulle."
+   ],
+   "copy": [
+    "Asiakkaat kopioivat tilauksensa",
+    "Ei WhatsApp-linkkiä: asiakkaat kopioivat tilauksen tekstin ja lähettävät sen sinulle itse."
+   ]
+  },
+  "free": "Kirjoita numerosi maatunnuksen kanssa"
+ },
+ "shop.products": {
+  "question": "Mitä myyt?",
+  "options": {
+   "sample": [
+    "Pidä esimerkkituotteet",
+    "Kauppa näyttää esimerkkituotteita, kunnes kerrot omasi."
+   ]
+  },
+  "free": "Kerro tuotteistasi (ja hinnoista)"
+ },
+ "poll.voter_identity": {
+  "question": "Miten ihmiset kertovat, kuka he ovat?",
+  "options": {
+   "name": [
+    "Kirjoitetaan vain nimi",
+    "Nopein tapa kaikille. Kuka tahansa linkin saanut voi äänestää millä nimellä tahansa."
+   ],
+   "signin": [
+    "Kirjautuminen sähköpostiin lähetetyllä koodilla",
+    "Yksi ääni per henkilö, joten ääniä ei voi väärentää. Kaikilla pitää olla sähköpostiosoite."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Kuka päättää vaihtoehdot, joista äänestetään?",
+  "options": {
+   "maker": [
+    "Sinä (toistaiseksi esimerkkivaihtoehdot)",
+    "Sovellus näyttää esimerkkivaihtoehtoja, kunnes kerrot omasi."
+   ],
+   "anyone": [
+    "Kuka tahansa voi lisätä vaihtoehdon",
+    "Kaikki linkin saaneet voivat lisätä uusia vaihtoehtoja."
+   ]
+  },
+  "free": "Kirjoita vaihtoehdot"
+ },
+ "booking.mode": {
+  "question": "Miten varausten pitäisi toimia?",
+  "options": {
+   "request": [
+    "Pyynnöt, jotka vahvistat itse",
+    "Asiakkaat lähettävät pyynnön, ja sinä vahvistat sen heidän kanssaan."
+   ],
+   "instant": [
+    "Pikavaraus",
+    "Aika varataan heti, kun joku varaa sen."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Milloin ihmiset voivat varata aikoja?",
+  "options": {
+   "sample": [
+    "Esimerkkiaukioloajat toistaiseksi",
+    "Maanantaista lauantaihin klo 9.00–18.00, kunnes kerrot omat aikasi."
+   ]
+  },
+  "free": "Kirjoita aukioloaikasi"
+ },
+ "booking.services": {
+  "question": "Mitä ihmiset voivat varata?",
+  "options": {
+   "sample": [
+    "Pidä esimerkkipalvelut",
+    "Sovellus näyttää esimerkkipalveluita, kunnes kerrot omasi."
+   ]
+  },
+  "free": "Luettele palvelusi (ja hinnat)"
+ },
+ "tracker.storage": {
+  "question": "Minne merkintäsi tallennetaan?",
+  "options": {
+   "device": [
+    "Vain tälle laitteelle",
+    "Ei kirjautumista. Merkintäsi pysyvät tässä selaimessa tällä laitteella."
+   ],
+   "account": [
+    "Omalle tilillesi",
+    "Kirjaudu sähköpostiin lähetetyllä koodilla ja näe merkintäsi millä tahansa laitteella."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Pitäisikö parhaat tulokset jakaa muille?",
+  "options": {
+   "device": [
+    "Vain tällä laitteella",
+    "Jokainen pelaaja näkee omat parhaat tuloksensa."
+   ],
+   "shared": [
+    "Yhteinen tulostaulu",
+    "Pelaajat kirjoittavat nimensä, ja kaikki näkevät parhaat tulokset."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Kuinka vaikea pelin pitäisi olla?",
+  "options": {
+   "ramp": [
+    "Alkaa helposti, vaikeutuu vähitellen",
+    "Kaikki pääsevät alkuun, ja peli vaikeutuu edetessä."
+   ],
+   "levels": [
+    "Valitaan taso",
+    "Pelaajat valitsevat helpon, normaalin tai vaikean tason ennen jokaista peliä."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Kuka saa käyttää avustajaa?",
+  "options": {
+   "anyone": [
+    "Kuka tahansa linkin saanut",
+    "Kirjautumista ei tarvita."
+   ],
+   "signin": [
+    "Vain kirjautuneet",
+    "Ihmiset kirjautuvat ensin sähköpostiin lähetetyllä koodilla."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Mihin avustajan pitäisi keskittyä?",
+  "options": {
+   "general": [
+    "Pidä se yleisenä",
+    "Ystävällinen ja yksinkertainen, pyytämästäsi aiheesta."
+   ]
+  },
+  "free": "Kuvaile aihe, yleisö tai sävy"
+ },
+ "business.users": {
+  "question": "Kuka sitä käyttää?",
+  "options": {
+   "me": [
+    "Vain sinä",
+    "Tietosi pysyvät vain sinulla."
+   ],
+   "team": [
+    "Sinä ja tiimisi",
+    "Jokainen kirjautuu sisään ja kaikki näkevät samat tiedot."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Mitä valuuttaa sen pitäisi käyttää?",
+  "options": {
+   "keep": [
+    "Pidä nykyinen valuutta",
+    "Voit vaihtaa sen milloin tahansa."
+   ]
+  },
+  "free": "Kirjoita valuutta"
+ },
+ "site.contact": {
+  "question": "Miten kävijät tavoittavat sinut?",
+  "options": {
+   "sample": [
+    "Esimerkkisähköposti toistaiseksi",
+    "Sivu näyttää esimerkkiosoitteen, kunnes lisäät omasi."
+   ],
+   "form": [
+    "Viestilomake",
+    "Kävijät lähettävät viestin, jonka vain sinä voit lukea."
+   ]
+  },
+  "free": "Kirjoita sähköpostiosoitteesi tai puhelinnumerosi"
+ },
+ "app.name": {
+  "question": "Mikä sen nimi on?",
+  "options": {
+   "keep": [
+    "Pidä valitsemani nimi",
+    "Voit vaihtaa nimen milloin tahansa."
+   ]
+  },
+  "free": "Kirjoita nimi"
+ }
+}

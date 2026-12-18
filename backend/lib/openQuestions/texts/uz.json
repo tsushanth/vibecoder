@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Uzbek (Latin)), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Buyurtmalar qaysi WhatsApp raqamiga borsin?",
+  "options": {
+   "sample": [
+    "Hozircha namunaviy raqamdan foydalan",
+    "Sen o'zingnikini qo'shguningcha buyurtmalar namunaviy raqamga (+1 202 555 0123) boradi. Eslatmani faqat sen ko'rasan."
+   ],
+   "copy": [
+    "Mijozlar buyurtmani nusxalaydi",
+    "WhatsApp havolasi yo'q: mijozlar buyurtma matnini nusxalab, o'zlari senga yuboradi."
+   ]
+  },
+  "free": "Raqamingni davlat kodi bilan yoz"
+ },
+ "shop.products": {
+  "question": "Nima sotasan?",
+  "options": {
+   "sample": [
+    "Namunaviy mahsulotlar qolsin",
+    "Sen o'zingnikini aytguningcha do'kon namunaviy mahsulotlarni ko'rsatadi."
+   ]
+  },
+  "free": "Mahsulotlaringni (va narxlarini) tasvirla"
+ },
+ "poll.voter_identity": {
+  "question": "Odamlar kimligini qanday bildirsin?",
+  "options": {
+   "name": [
+    "Shunchaki ism yozsin",
+    "Hamma uchun tez. Havolasi borlarning hammasi istalgan ism bilan ovoz bera oladi."
+   ],
+   "signin": [
+    "Emailga kelgan kod bilan kirsin",
+    "Har kishi bitta ovoz beradi, shuning uchun ovozlarni soxtalashtirib bo'lmaydi. Hammada email manzil bo'lishi kerak."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Ovoz beriladigan variantlarni kim belgilaydi?",
+  "options": {
+   "maker": [
+    "Sen (hozircha namunaviy variantlar)",
+    "Sen o'zingnikini aytguningcha ilova namunaviy variantlarni ko'rsatadi."
+   ],
+   "anyone": [
+    "Istagan kishi variant qo'sha oladi",
+    "Havolasi bor hamma yangi variantlar qo'sha oladi."
+   ]
+  },
+  "free": "Variantlarni yoz"
+ },
+ "booking.mode": {
+  "question": "Bronlash qanday ishlasin?",
+  "options": {
+   "request": [
+    "Sen tasdiqlaydigan so'rovlar",
+    "Mijozlar so'rov yuboradi, sen esa ular bilan kelishib tasdiqlaysan."
+   ],
+   "instant": [
+    "Darhol bronlash",
+    "Kimdir bronlashi bilanoq vaqt band bo'ladi."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Odamlar qachon bron qila oladi?",
+  "options": {
+   "sample": [
+    "Hozircha namunaviy ish vaqti",
+    "Sen ish vaqtingni aytguningcha: dushanbadan shanbagacha, 9:00 dan 18:00 gacha."
+   ]
+  },
+  "free": "Ish vaqtingni yoz"
+ },
+ "booking.services": {
+  "question": "Odamlar nimani bron qila oladi?",
+  "options": {
+   "sample": [
+    "Namunaviy xizmatlar qolsin",
+    "Sen o'zingnikini aytguningcha ilova namunaviy xizmatlarni ko'rsatadi."
+   ]
+  },
+  "free": "Xizmatlaringni (va narxlarini) yoz"
+ },
+ "tracker.storage": {
+  "question": "Yozuvlaring qayerda saqlansin?",
+  "options": {
+   "device": [
+    "Faqat shu qurilmada",
+    "Kirish shart emas. Yozuvlaring shu qurilmadagi shu brauzerda qoladi."
+   ],
+   "account": [
+    "O'z hisobingda",
+    "Emailga kelgan kod bilan kir va yozuvlaringni istalgan qurilmada ko'r."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Eng yuqori ballar umumiy bo'lsinmi?",
+  "options": {
+   "device": [
+    "Faqat shu qurilmada",
+    "Har bir o'yinchi faqat o'zining eng yaxshi ballarini ko'radi."
+   ],
+   "shared": [
+    "Umumiy reyting jadvali",
+    "O'yinchilar ism yozadi, hamma eng yuqori ballarni ko'radi."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Qanchalik qiyin bo'lsin?",
+  "options": {
+   "ramp": [
+    "Oson boshlanib, qiyinlashib boradi",
+    "Hamma boshlay oladi, o'yin davomida esa qiyinlashadi."
+   ],
+   "levels": [
+    "Daraja tanlansin",
+    "O'yinchilar har o'yin oldidan oson, o'rta yoki qiyinni tanlaydi."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Yordamchidan kim foydalana oladi?",
+  "options": {
+   "anyone": [
+    "Havolasi bor hamma",
+    "Kirish shart emas."
+   ],
+   "signin": [
+    "Faqat kirgan odamlar",
+    "Odamlar avval emailga kelgan kod bilan kiradi."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Yordamchi nimaga e'tibor qaratsin?",
+  "options": {
+   "general": [
+    "Umumiy bo'lsin",
+    "Samimiy va sodda, sen so'ragan mavzuda."
+   ]
+  },
+  "free": "Mavzu, auditoriya yoki ohangni tasvirla"
+ },
+ "business.users": {
+  "question": "Undan kim foydalanadi?",
+  "options": {
+   "me": [
+    "Faqat sen",
+    "Ma'lumotlaring faqat senda qoladi."
+   ],
+   "team": [
+    "Sen va jamoang",
+    "Har kim o'zi kiradi va hamma bir xil ma'lumotlarni ko'radi."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Qaysi valyutadan foydalansin?",
+  "options": {
+   "keep": [
+    "Hozirgi valyuta qolsin",
+    "Uni istalgan vaqt o'zgartirishing mumkin."
+   ]
+  },
+  "free": "Valyutani yoz"
+ },
+ "site.contact": {
+  "question": "Mehmonlar siz bilan qanday bog'lansin?",
+  "options": {
+   "sample": [
+    "Hozircha namunaviy email",
+    "Sen o'zingnikini qo'shguningcha sahifada namunaviy manzil ko'rinadi."
+   ],
+   "form": [
+    "Xabar yuborish shakli",
+    "Mehmonlar faqat sen o'qiy oladigan xabar yuboradi."
+   ]
+  },
+  "free": "Emailing yoki telefon raqamingni yoz"
+ },
+ "app.name": {
+  "question": "U qanday nomlanadi?",
+  "options": {
+   "keep": [
+    "Men tanlagan nom qolsin",
+    "Uni istalgan vaqt qayta nomlashing mumkin."
+   ]
+  },
+  "free": "Nomini yoz"
+ }
+}

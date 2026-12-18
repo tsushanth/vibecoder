@@ -25,6 +25,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kreativekoala.vibecoder.data.model.BuildQuestion
+import com.kreativekoala.vibecoder.data.model.OpenQuestion
+import com.kreativekoala.vibecoder.data.model.OpenQuestionsParser
 import com.kreativekoala.vibecoder.ui.theme.*
 import com.kreativekoala.vibecoder.ui.apps.explore.ExploreListingSection
 import com.kreativekoala.vibecoder.ui.apps.keys.AppKeysSection
@@ -80,7 +82,9 @@ fun BuildChatThread(
     onAnswerText: (String) -> Unit = {},
     /** After a message was answered in words: the next message is typed here (it is [CreateUiState.prompt]) and sent. */
     onPromptChange: (String) -> Unit = {},
-    onSendPrompt: () -> Unit = {}
+    onSendPrompt: () -> Unit = {},
+    /** An answer to an open question: (question id, option id or null, own words or null). */
+    onOpenAnswer: (String, String?, String?) -> Unit = { _, _, _ -> }
 ) {
     val scroll = rememberScrollState()
     val focus = remember { FocusRequester() }
@@ -270,6 +274,17 @@ fun BuildChatThread(
 
                 // What the builder says about this build: what it does, what nobody has checked, a next step.
                 state.buildNotes?.let { notes -> AssistantCard { BuildNotesView(notes, isChange = false) } }
+
+                // Choices the build made with a recommended default: keeping it changes nothing, another answer is a change.
+                if (state.openQuestions.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    OpenQuestionCards(
+                        questions = state.openQuestions,
+                        busy = state.isTweaking || state.savedProjectId == null,
+                        failed = state.openAnswerFailed,
+                        onAnswer = onOpenAnswer
+                    )
+                }
 
                 // Publish it (one tap to a link), then Tweak it (three ideas for this kind of app).
                 val category = remember(state.chatPrompt) { classifyText(state.chatPrompt) }
@@ -467,6 +482,64 @@ private fun QuestionCard(
 }
 
 private const val ANSWER_MAX_CHARS = 1000
+
+/** The build's open questions (1 to 3): each with the recommended answer marked and in use, other options, and own words where they fit. */
+@Composable
+private fun OpenQuestionCards(questions: List<OpenQuestion>, busy: Boolean, failed: Boolean, onAnswer: (String, String?, String?) -> Unit) {
+    AssistantCard {
+        Text(stringResource(R.string.open_questions_heading), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        Spacer(Modifier.height(2.dp))
+        Text(stringResource(R.string.open_questions_intro), color = TextSecondary, fontSize = 13.sp)
+        questions.forEach { q ->
+            Spacer(Modifier.height(12.dp))
+            OpenQuestionCard(q, busy, onAnswer)
+        }
+        if (failed) { Spacer(Modifier.height(8.dp)); Text(stringResource(R.string.open_questions_failed), color = Red, fontSize = 13.sp) }
+    }
+}
+
+@Composable
+private fun OpenQuestionCard(q: OpenQuestion, busy: Boolean, onAnswer: (String, String?, String?) -> Unit) {
+    var writing by remember(q.id) { mutableStateOf(false) }
+    var own by remember(q.id) { mutableStateOf("") }
+    Text(q.question, color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+    when (q.status) {
+        OpenQuestion.STATUS_KEPT -> Text(stringResource(R.string.open_questions_kept, q.usingNow), color = TextSecondary, fontSize = 13.sp)
+        OpenQuestion.STATUS_CHANGING -> WorkingLine(stringResource(R.string.open_questions_changing))
+        OpenQuestion.STATUS_ANSWERED -> Text(stringResource(R.string.open_questions_answered), color = Green, fontSize = 13.sp)
+        else -> {
+            Text(stringResource(R.string.open_questions_using_now, q.usingNow), color = TextTertiary, fontSize = 12.sp)
+            q.options.forEach { option ->
+                Spacer(Modifier.height(6.dp))
+                OutlinedButton(onClick = { onAnswer(q.id, option.id, null) }, enabled = !busy, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+                    Column(Modifier.fillMaxWidth()) {
+                        Text(
+                            if (option.recommended) stringResource(R.string.open_questions_recommended_label, option.label) else option.label,
+                            color = VibePurple, fontWeight = FontWeight.SemiBold, fontSize = 14.sp
+                        )
+                        option.result.takeIf { it.isNotBlank() }?.let { Text(it, color = TextSecondary, fontSize = 12.sp) }
+                    }
+                }
+            }
+            q.free?.let { hint ->
+                Spacer(Modifier.height(6.dp))
+                if (!writing) {
+                    TextButton(onClick = { writing = true }, enabled = !busy) { Text(stringResource(R.string.open_questions_type_own), color = VibePurple) }
+                } else {
+                    OutlinedTextField(
+                        value = own, onValueChange = { own = it.take(OpenQuestionsParser.MAX_ANSWER_CHARS) }, modifier = Modifier.fillMaxWidth(), maxLines = 3,
+                        placeholder = { Text(hint, color = TextTertiary) },
+                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary, cursorColor = VibePurple)
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Button(onClick = { onAnswer(q.id, null, own) }, enabled = !busy && own.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = VibePurple)) {
+                        Text(stringResource(R.string.open_questions_send))
+                    }
+                }
+            }
+        }
+    }
+}
 
 @Composable
 private fun UserBubble(text: String) {

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Некалькі выбараў, якія можаш зрабіць толькі ты</string>
+    <string name="open_questions_intro">Твая праграма гатовая і ўжо выкарыстоўвае рэкамендаваны адказ. Абяры іншы, і я абнаўлю праграму.</string>
+    <string name="open_questions_recommended_label">%1$s (Рэкамендуем)</string>
+    <string name="open_questions_using_now">Пакуль выкарыстоўваецца: %1$s</string>
+    <string name="open_questions_type_own">Увесці свой варыянт</string>
+    <string name="open_questions_send">Адправіць</string>
+    <string name="open_questions_kept">Пакідаем: %1$s</string>
+    <string name="open_questions_changing">Дадаём твой адказ у праграму…</string>
+    <string name="open_questions_answered">Гатова: твой адказ ужо ў праграме.</string>
+    <string name="open_questions_failed">Не атрымалася дадаць твой адказ. Паспрабуй яшчэ раз.</string>
+</resources>

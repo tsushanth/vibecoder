@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">چند انتخاب که فقط خودت می‌توانی انجام بدهی</string>
+    <string name="open_questions_intro">اپ تو آماده است و همین الان از پاسخ پیشنهادی استفاده می‌کند. یک گزینهٔ دیگر را انتخاب کن تا اپ را به‌روز کنم.</string>
+    <string name="open_questions_recommended_label">%1$s (پیشنهادی)</string>
+    <string name="open_questions_using_now">فعلاً استفاده می‌شود: %1$s</string>
+    <string name="open_questions_type_own">پاسخ خودت را بنویس</string>
+    <string name="open_questions_send">ارسال</string>
+    <string name="open_questions_kept">نگه داشته شد: %1$s</string>
+    <string name="open_questions_changing">در حال افزودن پاسخ تو به اپ…</string>
+    <string name="open_questions_answered">انجام شد: پاسخ تو در اپ قرار گرفت.</string>
+    <string name="open_questions_failed">پاسخ تو اضافه نشد. لطفاً دوباره امتحان کن.</string>
+</resources>

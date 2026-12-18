@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Vietnamese), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Đơn hàng nên gửi đến số WhatsApp nào?",
+  "options": {
+   "sample": [
+    "Tạm dùng số mẫu",
+    "Đơn hàng sẽ gửi đến một số mẫu (+1 202 555 0123) cho đến khi bạn thêm số của mình. Chỉ bạn thấy lời nhắc này."
+   ],
+   "copy": [
+    "Khách tự sao chép đơn hàng",
+    "Không có liên kết WhatsApp: khách sao chép nội dung đơn hàng rồi tự gửi cho bạn."
+   ]
+  },
+  "free": "Nhập số của bạn kèm mã quốc gia"
+ },
+ "shop.products": {
+  "question": "Bạn bán gì?",
+  "options": {
+   "sample": [
+    "Giữ các sản phẩm mẫu",
+    "Cửa hàng sẽ hiện sản phẩm mẫu cho đến khi bạn cho mình biết sản phẩm của bạn."
+   ]
+  },
+  "free": "Mô tả sản phẩm của bạn (và giá)"
+ },
+ "poll.voter_identity": {
+  "question": "Mọi người nên xác nhận mình là ai bằng cách nào?",
+  "options": {
+   "name": [
+    "Chỉ cần nhập tên",
+    "Nhanh cho mọi người. Ai có liên kết cũng có thể bình chọn dưới bất kỳ tên nào."
+   ],
+   "signin": [
+    "Đăng nhập bằng mã gửi qua email",
+    "Mỗi người một phiếu, nên không thể bình chọn giả. Ai cũng cần có địa chỉ email."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Ai là người đặt ra các lựa chọn để mọi người bình chọn?",
+  "options": {
+   "maker": [
+    "Bạn đặt (tạm dùng lựa chọn mẫu)",
+    "Ứng dụng sẽ hiện các lựa chọn mẫu cho đến khi bạn cho mình biết lựa chọn của bạn."
+   ],
+   "anyone": [
+    "Ai cũng có thể thêm lựa chọn",
+    "Mọi người có liên kết đều có thể thêm lựa chọn mới."
+   ]
+  },
+  "free": "Nhập các lựa chọn"
+ },
+ "booking.mode": {
+  "question": "Việc đặt lịch nên hoạt động thế nào?",
+  "options": {
+   "request": [
+    "Yêu cầu do bạn xác nhận",
+    "Khách gửi yêu cầu, rồi bạn xác nhận lại với họ."
+   ],
+   "instant": [
+    "Đặt lịch ngay",
+    "Khung giờ được giữ ngay khi có người đặt."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Khi nào mọi người có thể đặt lịch?",
+  "options": {
+   "sample": [
+    "Tạm dùng giờ mẫu",
+    "Thứ Hai đến thứ Bảy, 9:00 đến 18:00, cho đến khi bạn cho mình biết giờ làm việc của bạn."
+   ]
+  },
+  "free": "Nhập giờ làm việc của bạn"
+ },
+ "booking.services": {
+  "question": "Mọi người có thể đặt dịch vụ gì?",
+  "options": {
+   "sample": [
+    "Giữ các dịch vụ mẫu",
+    "Ứng dụng sẽ hiện các dịch vụ mẫu cho đến khi bạn cho mình biết dịch vụ của bạn."
+   ]
+  },
+  "free": "Liệt kê các dịch vụ của bạn (và giá)"
+ },
+ "tracker.storage": {
+  "question": "Các mục của bạn nên được lưu ở đâu?",
+  "options": {
+   "device": [
+    "Chỉ trên thiết bị này",
+    "Không cần đăng nhập. Các mục của bạn chỉ lưu trong trình duyệt này trên thiết bị này."
+   ],
+   "account": [
+    "Trong tài khoản của riêng bạn",
+    "Đăng nhập bằng mã gửi qua email và xem các mục của bạn trên mọi thiết bị."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Có nên chia sẻ điểm cao không?",
+  "options": {
+   "device": [
+    "Chỉ trên thiết bị này",
+    "Mỗi người chơi chỉ thấy điểm cao nhất của mình."
+   ],
+   "shared": [
+    "Bảng xếp hạng chung",
+    "Người chơi nhập tên và mọi người đều thấy các điểm cao nhất."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Trò chơi nên khó đến mức nào?",
+  "options": {
+   "ramp": [
+    "Bắt đầu dễ, khó dần lên",
+    "Ai cũng có thể bắt đầu, và càng chơi càng khó."
+   ],
+   "levels": [
+    "Chọn một cấp độ",
+    "Người chơi chọn dễ, vừa hoặc khó trước mỗi ván."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Ai có thể dùng trợ lý?",
+  "options": {
+   "anyone": [
+    "Ai có liên kết cũng dùng được",
+    "Không cần đăng nhập."
+   ],
+   "signin": [
+    "Chỉ những người đã đăng nhập",
+    "Mọi người cần đăng nhập bằng mã gửi qua email trước."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Trợ lý nên tập trung vào điều gì?",
+  "options": {
+   "general": [
+    "Để chung chung",
+    "Thân thiện và đơn giản, đúng chủ đề bạn yêu cầu."
+   ]
+  },
+  "free": "Mô tả chủ đề, đối tượng hoặc giọng điệu"
+ },
+ "business.users": {
+  "question": "Ai sẽ dùng nó?",
+  "options": {
+   "me": [
+    "Chỉ mình bạn",
+    "Dữ liệu của bạn chỉ thuộc về bạn."
+   ],
+   "team": [
+    "Bạn và nhóm của bạn",
+    "Mỗi người tự đăng nhập và mọi người đều thấy cùng một dữ liệu."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Bạn muốn dùng loại tiền tệ nào?",
+  "options": {
+   "keep": [
+    "Giữ loại tiền tệ đang hiển thị",
+    "Bạn có thể đổi bất cứ lúc nào."
+   ]
+  },
+  "free": "Nhập loại tiền tệ"
+ },
+ "site.contact": {
+  "question": "Khách truy cập nên liên hệ với bạn bằng cách nào?",
+  "options": {
+   "sample": [
+    "Tạm dùng email mẫu",
+    "Trang sẽ hiện một địa chỉ mẫu cho đến khi bạn thêm địa chỉ của mình."
+   ],
+   "form": [
+    "Biểu mẫu gửi tin nhắn",
+    "Khách truy cập gửi tin nhắn mà chỉ mình bạn đọc được."
+   ]
+  },
+  "free": "Nhập email hoặc số điện thoại của bạn"
+ },
+ "app.name": {
+  "question": "Nó có tên là gì?",
+  "options": {
+   "keep": [
+    "Giữ tên mình đã chọn",
+    "Bạn có thể đổi tên bất cứ lúc nào."
+   ]
+  },
+  "free": "Nhập tên"
+ }
+}

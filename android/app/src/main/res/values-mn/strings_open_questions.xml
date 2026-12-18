@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Зөвхөн таны шийдэж чадах цөөн сонголт</string>
+    <string name="open_questions_intro">Таны апп бэлэн боллоо, санал болгосон хариултыг аль хэдийн ашиглаж байна. Өөр хариулт сонговол би аппыг шинэчилнэ.</string>
+    <string name="open_questions_recommended_label">%1$s (Санал болгосон)</string>
+    <string name="open_questions_using_now">Одоохондоо ашиглаж буй: %1$s</string>
+    <string name="open_questions_type_own">Өөрийнхөөрөө бичих</string>
+    <string name="open_questions_send">Илгээх</string>
+    <string name="open_questions_kept">Хэвээр үлдээнэ: %1$s</string>
+    <string name="open_questions_changing">Таны хариултыг аппад нэмж байна…</string>
+    <string name="open_questions_answered">Бэлэн боллоо: таны хариулт аппад орлоо.</string>
+    <string name="open_questions_failed">Таны хариултыг нэмж чадсангүй. Дахин оролдоно уу.</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Faqat siz qaror qila oladigan bir nechta tanlov</string>
+    <string name="open_questions_intro">Ilovangiz tayyor va allaqachon tavsiya etilgan javobdan foydalanmoqda. Boshqasini tanlang, men ilovani yangilayman.</string>
+    <string name="open_questions_recommended_label">%1$s (Tavsiya etiladi)</string>
+    <string name="open_questions_using_now">Hozircha ishlatilmoqda: %1$s</string>
+    <string name="open_questions_type_own">O‘zingiznikini yozing</string>
+    <string name="open_questions_send">Yuborish</string>
+    <string name="open_questions_kept">Saqlanadi: %1$s</string>
+    <string name="open_questions_changing">Javobingiz ilovaga qo‘shilmoqda…</string>
+    <string name="open_questions_answered">Tayyor: javobingiz ilovada.</string>
+    <string name="open_questions_failed">Javobingizni qo‘shib bo‘lmadi. Iltimos, qayta urinib ko‘ring.</string>
+</resources>

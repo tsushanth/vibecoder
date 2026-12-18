@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Тек сіз ғана жасай алатын бірнеше таңдау</string>
+    <string name="open_questions_intro">Қолданбаңыз дайын және ұсынылған жауапты қазірдің өзінде қолданып жатыр. Басқасын таңда, мен қолданбаны жаңартамын.</string>
+    <string name="open_questions_recommended_label">%1$s (Ұсынылады)</string>
+    <string name="open_questions_using_now">Әзірге қолданылуда: %1$s</string>
+    <string name="open_questions_type_own">Өзің жаз</string>
+    <string name="open_questions_send">Жіберу</string>
+    <string name="open_questions_kept">Сақталады: %1$s</string>
+    <string name="open_questions_changing">Жауабың қолданбаға қосылуда…</string>
+    <string name="open_questions_answered">Дайын: жауабың қолданбада.</string>
+    <string name="open_questions_failed">Жауабыңды қосу мүмкін болмады. Қайталап көр.</string>
+</resources>

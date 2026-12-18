@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Hungarian), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Melyik WhatsApp-számra érkezzenek a rendelések?",
+  "options": {
+   "sample": [
+    "Egyelőre egy minta szám használata",
+    "A rendelések egy minta számra érkeznek (+1 202 555 0123), amíg meg nem adod a sajátodat. Csak te látsz egy emlékeztetőt."
+   ],
+   "copy": [
+    "A vásárlók kimásolják a rendelésüket",
+    "Nincs WhatsApp-link: a vásárlók kimásolják a rendelés szövegét, és ők maguk küldik el neked."
+   ]
+  },
+  "free": "Írd be a számodat az országhívóval együtt"
+ },
+ "shop.products": {
+  "question": "Mit árulsz?",
+  "options": {
+   "sample": [
+    "A mintatermékek megtartása",
+    "A bolt példatermékeket mutat, amíg meg nem adod a sajátjaidat."
+   ]
+  },
+  "free": "Írd le a termékeidet (és az árakat)"
+ },
+ "poll.voter_identity": {
+  "question": "Hogyan mondhassák meg az emberek, hogy kik ők?",
+  "options": {
+   "name": [
+    "Csak egy nevet kell beírni",
+    "Mindenkinek gyors. A link birtokában bárki bármilyen néven szavazhat."
+   ],
+   "signin": [
+    "Bejelentkezés e-mailben kapott kóddal",
+    "Személyenként egy szavazat, így nem lehet csalni. Mindenkinek kell egy e-mail-cím."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Ki adja meg a szavazási lehetőségeket?",
+  "options": {
+   "maker": [
+    "Te (egyelőre minta lehetőségekkel)",
+    "Az app példalehetőségeket mutat, amíg meg nem adod a sajátjaidat."
+   ],
+   "anyone": [
+    "Bárki hozzáadhat lehetőséget",
+    "A link birtokában mindenki felvehet új lehetőségeket."
+   ]
+  },
+  "free": "Írd be a lehetőségeket"
+ },
+ "booking.mode": {
+  "question": "Hogyan működjenek a foglalások?",
+  "options": {
+   "request": [
+    "Te hagyod jóvá a kéréseket",
+    "Az ügyfelek kérést küldenek, te pedig egyeztetsz velük, és jóváhagyod."
+   ],
+   "instant": [
+    "Azonnali foglalás",
+    "Az időpont a foglalás pillanatában foglalt lesz."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Mikor lehet foglalni?",
+  "options": {
+   "sample": [
+    "Egyelőre minta nyitvatartás",
+    "Hétfőtől szombatig, 9:00-tól 18:00-ig, amíg meg nem adod a saját nyitvatartásodat."
+   ]
+  },
+  "free": "Írd be a nyitvatartásodat"
+ },
+ "booking.services": {
+  "question": "Mit lehet foglalni?",
+  "options": {
+   "sample": [
+    "A minta szolgáltatások megtartása",
+    "Az app példaszolgáltatásokat mutat, amíg meg nem adod a sajátjaidat."
+   ]
+  },
+  "free": "Sorold fel a szolgáltatásaidat (és az árakat)"
+ },
+ "tracker.storage": {
+  "question": "Hol legyenek mentve a bejegyzéseid?",
+  "options": {
+   "device": [
+    "Csak ezen az eszközön",
+    "Nincs bejelentkezés. A bejegyzéseid ebben a böngészőben maradnak, ezen az eszközön."
+   ],
+   "account": [
+    "A saját fiókodban",
+    "Jelentkezz be e-mailben kapott kóddal, és bármelyik eszközön láthatod a bejegyzéseidet."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Legyenek megosztva a legjobb eredmények?",
+  "options": {
+   "device": [
+    "Csak ezen az eszközön",
+    "Minden játékos a saját legjobb eredményeit látja."
+   ],
+   "shared": [
+    "Közös ranglista",
+    "A játékosok megadnak egy nevet, és mindenki látja a legjobb eredményeket."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Milyen nehéz legyen?",
+  "options": {
+   "ramp": [
+    "Könnyen indul, egyre nehezebb lesz",
+    "Bárki el tud kezdeni, és haladva egyre nehezebb lesz."
+   ],
+   "levels": [
+    "Szint kiválasztása",
+    "A játékosok minden játék előtt könnyű, normál vagy nehéz szintet választanak."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Ki használhatja az asszisztenst?",
+  "options": {
+   "anyone": [
+    "Bárki, akinek megvan a link",
+    "Nem kell bejelentkezni."
+   ],
+   "signin": [
+    "Csak a bejelentkezők",
+    "Az emberek először e-mailben kapott kóddal jelentkeznek be."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Mire összpontosítson az asszisztens?",
+  "options": {
+   "general": [
+    "Legyen általános",
+    "Barátságos és egyszerű, a kért témában."
+   ]
+  },
+  "free": "Írd le a témát, a közönséget vagy a hangnemet"
+ },
+ "business.users": {
+  "question": "Ki fogja használni?",
+  "options": {
+   "me": [
+    "Csak te",
+    "Az adataid csak nálad maradnak."
+   ],
+   "team": [
+    "Te és a csapatod",
+    "Mindenki bejelentkezik, és mindenki ugyanazokat az adatokat látja."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Melyik pénznemet használja?",
+  "options": {
+   "keep": [
+    "A jelenleg látható pénznem megtartása",
+    "Bármikor megváltoztathatod."
+   ]
+  },
+  "free": "Írd be a pénznemet"
+ },
+ "site.contact": {
+  "question": "Hogyan érjenek el a látogatók?",
+  "options": {
+   "sample": [
+    "Egyelőre egy minta e-mail-cím",
+    "Az oldal egy példacímet mutat, amíg meg nem adod a sajátodat."
+   ],
+   "form": [
+    "Üzenetküldő űrlap",
+    "A látogatók olyan üzenetet küldenek, amelyet csak te olvashatsz."
+   ]
+  },
+  "free": "Írd be az e-mail-címedet vagy a telefonszámodat"
+ },
+ "app.name": {
+  "question": "Mi legyen a neve?",
+  "options": {
+   "keep": [
+    "Az általam választott név megtartása",
+    "Bármikor átnevezheted."
+   ]
+  },
+  "free": "Írd be a nevet"
+ }
+}

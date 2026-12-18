@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Turkish), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Siparişler hangi WhatsApp numarasına gitsin?",
+  "options": {
+   "sample": [
+    "Şimdilik örnek bir numara kullan",
+    "Sen kendi numaranı ekleyene kadar siparişler örnek bir numaraya (+1 202 555 0123) gider. Hatırlatmayı sadece sen görürsün."
+   ],
+   "copy": [
+    "Müşteriler siparişini kopyalasın",
+    "WhatsApp bağlantısı yok: müşteriler sipariş metnini kopyalayıp sana kendileri gönderir."
+   ]
+  },
+  "free": "Numaranı ülke koduyla birlikte yaz"
+ },
+ "shop.products": {
+  "question": "Ne satıyorsun?",
+  "options": {
+   "sample": [
+    "Örnek ürünler kalsın",
+    "Sen bana ürünlerini söyleyene kadar mağaza örnek ürünleri gösterir."
+   ]
+  },
+  "free": "Ürünlerini (ve fiyatlarını) anlat"
+ },
+ "poll.voter_identity": {
+  "question": "İnsanlar kim olduklarını nasıl belirtsin?",
+  "options": {
+   "name": [
+    "Sadece bir isim yazsınlar",
+    "Herkes için hızlı. Bağlantıya sahip herkes istediği isimle oy verebilir."
+   ],
+   "signin": [
+    "E-postayla gelen kodla giriş yapsınlar",
+    "Kişi başına tek oy, yani oylar sahte olamaz. Herkesin bir e-posta adresi olması gerekir."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Oy verilecek seçenekleri kim belirlesin?",
+  "options": {
+   "maker": [
+    "Sen (şimdilik örnek seçenekler)",
+    "Sen bana kendi seçeneklerini söyleyene kadar uygulama örnek seçenekler gösterir."
+   ],
+   "anyone": [
+    "Herkes seçenek ekleyebilsin",
+    "Bağlantıya sahip herkes yeni seçenekler ekleyebilir."
+   ]
+  },
+  "free": "Seçenekleri yaz"
+ },
+ "booking.mode": {
+  "question": "Randevular nasıl işlesin?",
+  "options": {
+   "request": [
+    "Senin onayladığın talepler",
+    "Müşteriler talep gönderir, sen de onlarla birlikte onaylarsın."
+   ],
+   "instant": [
+    "Anında randevu",
+    "Biri randevu aldığı anda o saat dolar."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "İnsanlar ne zaman randevu alabilsin?",
+  "options": {
+   "sample": [
+    "Şimdilik örnek saatler",
+    "Sen bana saatlerini söyleyene kadar Pazartesi–Cumartesi, 09:00–18:00."
+   ]
+  },
+  "free": "Çalışma saatlerini yaz"
+ },
+ "booking.services": {
+  "question": "İnsanlar ne için randevu alabilsin?",
+  "options": {
+   "sample": [
+    "Örnek hizmetler kalsın",
+    "Sen bana hizmetlerini söyleyene kadar uygulama örnek hizmetleri gösterir."
+   ]
+  },
+  "free": "Hizmetlerini (ve fiyatlarını) listele"
+ },
+ "tracker.storage": {
+  "question": "Kayıtların nerede saklansın?",
+  "options": {
+   "device": [
+    "Sadece bu cihazda",
+    "Giriş yok. Kayıtların bu cihazdaki bu tarayıcıda kalır."
+   ],
+   "account": [
+    "Kendi hesabında",
+    "E-postayla gelen kodla giriş yap ve kayıtlarını her cihazda gör."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Yüksek skorlar paylaşılsın mı?",
+  "options": {
+   "device": [
+    "Sadece bu cihazda",
+    "Her oyuncu kendi en iyi skorlarını görür."
+   ],
+   "shared": [
+    "Ortak bir skor tablosu",
+    "Oyuncular bir isim yazar ve herkes en yüksek skorları görür."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Ne kadar zor olsun?",
+  "options": {
+   "ramp": [
+    "Kolay başlasın, giderek zorlaşsın",
+    "Herkes başlayabilir, ilerledikçe zorlaşır."
+   ],
+   "levels": [
+    "Seviye seçilsin",
+    "Oyuncular her oyundan önce kolay, normal veya zor seçer."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Asistanı kimler kullanabilsin?",
+  "options": {
+   "anyone": [
+    "Bağlantıya sahip herkes",
+    "Giriş yapmaya gerek yok."
+   ],
+   "signin": [
+    "Sadece giriş yapanlar",
+    "İnsanlar önce e-postayla gelen kodla giriş yapar."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Asistan neye odaklansın?",
+  "options": {
+   "general": [
+    "Genel kalsın",
+    "İstediğin konuda samimi ve sade olur."
+   ]
+  },
+  "free": "Konuyu, hedef kitleyi veya tonu anlat"
+ },
+ "business.users": {
+  "question": "Kimler kullanacak?",
+  "options": {
+   "me": [
+    "Sadece sen",
+    "Verilerin sende kalır."
+   ],
+   "team": [
+    "Sen ve ekibin",
+    "Herkes kendi hesabıyla giriş yapar ve herkes aynı verileri görür."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Hangi para birimi kullanılsın?",
+  "options": {
+   "keep": [
+    "Şu anki para birimi kalsın",
+    "İstediğin zaman değiştirebilirsin."
+   ]
+  },
+  "free": "Bir para birimi yaz"
+ },
+ "site.contact": {
+  "question": "Ziyaretçiler sana nasıl ulaşsın?",
+  "options": {
+   "sample": [
+    "Şimdilik örnek bir e-posta",
+    "Sen kendi adresini ekleyene kadar sayfa örnek bir adres gösterir."
+   ],
+   "form": [
+    "Mesaj formu",
+    "Ziyaretçiler sadece senin okuyabileceğin bir mesaj gönderir."
+   ]
+  },
+  "free": "E-postanı veya telefonunu yaz"
+ },
+ "app.name": {
+  "question": "Adı ne olsun?",
+  "options": {
+   "keep": [
+    "Seçtiğim ad kalsın",
+    "İstediğin zaman yeniden adlandırabilirsin."
+   ]
+  },
+  "free": "Adı yaz"
+ }
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">რამდენიმე არჩევანი, რომელიც მხოლოდ შენ შეგიძლია გააკეთო</string>
+    <string name="open_questions_intro">შენი აპი მზადაა და უკვე გამოიყენებს რეკომენდებულ პასუხს. აირჩიე სხვა და აპს განვაახლებ.</string>
+    <string name="open_questions_recommended_label">%1$s (რეკომენდებული)</string>
+    <string name="open_questions_using_now">ამჟამად გამოიყენება: %1$s</string>
+    <string name="open_questions_type_own">ჩაწერე შენი ვარიანტი</string>
+    <string name="open_questions_send">გაგზავნა</string>
+    <string name="open_questions_kept">რჩება: %1$s</string>
+    <string name="open_questions_changing">შენი პასუხი აპში ემატება…</string>
+    <string name="open_questions_answered">მზადაა: შენი პასუხი აპშია.</string>
+    <string name="open_questions_failed">პასუხის დამატება ვერ მოხერხდა. სცადე თავიდან.</string>
+</resources>

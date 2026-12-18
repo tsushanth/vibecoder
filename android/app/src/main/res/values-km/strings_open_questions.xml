@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">ជម្រើសមួយចំនួនដែលមានតែអ្នកទេដែលអាចសម្រេចបាន</string>
+    <string name="open_questions_intro">កម្មវិធីរបស់អ្នករួចរាល់ហើយ ហើយកំពុងប្រើចម្លើយដែលបានណែនាំ។ ជ្រើសរើសចម្លើយផ្សេង នោះខ្ញុំនឹងកែកម្មវិធីឱ្យ។</string>
+    <string name="open_questions_recommended_label">%1$s (បានណែនាំ)</string>
+    <string name="open_questions_using_now">កំពុងប្រើឥឡូវនេះ៖ %1$s</string>
+    <string name="open_questions_type_own">វាយបញ្ចូលចម្លើយខ្លួនឯង</string>
+    <string name="open_questions_send">ផ្ញើ</string>
+    <string name="open_questions_kept">រក្សាទុក៖ %1$s</string>
+    <string name="open_questions_changing">កំពុងបន្ថែមចម្លើយរបស់អ្នកទៅក្នុងកម្មវិធី…</string>
+    <string name="open_questions_answered">រួចរាល់៖ ចម្លើយរបស់អ្នកស្ថិតនៅក្នុងកម្មវិធីហើយ។</string>
+    <string name="open_questions_failed">មិនអាចបន្ថែមចម្លើយរបស់អ្នកបានទេ។ សូមព្យាយាមម្តងទៀត។</string>
+</resources>

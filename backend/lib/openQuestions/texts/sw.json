@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Swahili), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Oda ziende kwenye nambari gani ya WhatsApp?",
+  "options": {
+   "sample": [
+    "Tumia nambari ya mfano kwa sasa",
+    "Oda zitaenda kwenye nambari ya mfano (+1 202 555 0123) hadi uweke yako. Ni wewe tu utakayeona kikumbusho."
+   ],
+   "copy": [
+    "Wateja wanakili oda yao",
+    "Hakuna kiungo cha WhatsApp: wateja wanakili maandishi ya oda na kukutumia wenyewe."
+   ]
+  },
+  "free": "Andika nambari yako pamoja na msimbo wa nchi"
+ },
+ "shop.products": {
+  "question": "Unauza nini?",
+  "options": {
+   "sample": [
+    "Weka bidhaa za mfano",
+    "Duka litaonyesha bidhaa za mfano hadi uniambie za kwako."
+   ]
+  },
+  "free": "Eleza bidhaa zako (na bei)"
+ },
+ "poll.voter_identity": {
+  "question": "Watu wajitambulishe vipi?",
+  "options": {
+   "name": [
+    "Andika jina tu",
+    "Ni haraka kwa kila mtu. Yeyote mwenye kiungo anaweza kupiga kura kwa jina lolote."
+   ],
+   "signin": [
+    "Ingia kwa msimbo uliotumwa kwa barua pepe",
+    "Kura moja kwa kila mtu, kwa hiyo kura haziwezi kughushiwa. Kila mtu anahitaji barua pepe."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Nani anaweka machaguo ya kupigiwa kura?",
+  "options": {
+   "maker": [
+    "Wewe (machaguo ya mfano kwa sasa)",
+    "Programu itaonyesha machaguo ya mfano hadi uniambie yako."
+   ],
+   "anyone": [
+    "Yeyote anaweza kuongeza chaguo",
+    "Kila mtu mwenye kiungo anaweza kuongeza machaguo mapya."
+   ]
+  },
+  "free": "Andika machaguo"
+ },
+ "booking.mode": {
+  "question": "Uhifadhi wa nafasi ufanyeje kazi?",
+  "options": {
+   "request": [
+    "Maombi unayothibitisha wewe",
+    "Wateja wanatuma ombi, nawe unalithibitisha nao."
+   ],
+   "instant": [
+    "Uhifadhi wa papo hapo",
+    "Nafasi inachukuliwa mara tu mtu anapoihifadhi."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Watu wanaweza kuhifadhi nafasi lini?",
+  "options": {
+   "sample": [
+    "Saa za mfano kwa sasa",
+    "Jumatatu hadi Jumamosi, 9:00 hadi 18:00, hadi uniambie saa zako."
+   ]
+  },
+  "free": "Andika saa zako"
+ },
+ "booking.services": {
+  "question": "Watu wanaweza kuhifadhi huduma gani?",
+  "options": {
+   "sample": [
+    "Weka huduma za mfano",
+    "Programu itaonyesha huduma za mfano hadi uniambie za kwako."
+   ]
+  },
+  "free": "Orodhesha huduma zako (na bei)"
+ },
+ "tracker.storage": {
+  "question": "Rekodi zako zihifadhiwe wapi?",
+  "options": {
+   "device": [
+    "Kwenye kifaa hiki tu",
+    "Bila kuingia. Rekodi zako zinabaki kwenye kivinjari hiki kwenye kifaa hiki."
+   ],
+   "account": [
+    "Kwenye akaunti yako mwenyewe",
+    "Ingia kwa msimbo uliotumwa kwa barua pepe na uone rekodi zako kwenye kifaa chochote."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Alama za juu zishirikiwe?",
+  "options": {
+   "device": [
+    "Kwenye kifaa hiki tu",
+    "Kila mchezaji anaona alama zake bora."
+   ],
+   "shared": [
+    "Orodha ya pamoja ya washindi",
+    "Wachezaji wanaandika jina na kila mtu anaona alama za juu."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Iwe ngumu kiasi gani?",
+  "options": {
+   "ramp": [
+    "Inaanza rahisi, inakuwa ngumu zaidi",
+    "Kila mtu anaweza kuanza, na inakuwa ngumu kadri unavyoendelea."
+   ],
+   "levels": [
+    "Chagua kiwango",
+    "Wachezaji wanachagua rahisi, wastani au ngumu kabla ya kila mchezo."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Nani anaweza kutumia msaidizi?",
+  "options": {
+   "anyone": [
+    "Yeyote mwenye kiungo",
+    "Hakuna kuingia kunakohitajika."
+   ],
+   "signin": [
+    "Watu wanaoingia tu",
+    "Watu wanaingia kwanza kwa msimbo uliotumwa kwa barua pepe."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Msaidizi aangazie nini?",
+  "options": {
+   "general": [
+    "Weka kwa ujumla",
+    "Rafiki na rahisi, kuhusu mada uliyoomba."
+   ]
+  },
+  "free": "Eleza mada, hadhira au mtindo"
+ },
+ "business.users": {
+  "question": "Nani atakitumia?",
+  "options": {
+   "me": [
+    "Wewe tu",
+    "Data yako inabaki kwako."
+   ],
+   "team": [
+    "Wewe na timu yako",
+    "Kila mtu anaingia na wote wanaona data ile ile."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Itumie sarafu gani?",
+  "options": {
+   "keep": [
+    "Weka sarafu inayoonyeshwa sasa",
+    "Unaweza kuibadilisha wakati wowote."
+   ]
+  },
+  "free": "Andika sarafu"
+ },
+ "site.contact": {
+  "question": "Wageni wakufikie vipi?",
+  "options": {
+   "sample": [
+    "Barua pepe ya mfano kwa sasa",
+    "Ukurasa unaonyesha anwani ya mfano hadi uweke yako."
+   ],
+   "form": [
+    "Fomu ya ujumbe",
+    "Wageni wanatuma ujumbe ambao ni wewe tu unayeweza kuusoma."
+   ]
+  },
+  "free": "Andika barua pepe au simu yako"
+ },
+ "app.name": {
+  "question": "Inaitwaje?",
+  "options": {
+   "keep": [
+    "Weka jina nililochagua",
+    "Unaweza kulibadilisha wakati wowote."
+   ]
+  },
+  "free": "Andika jina"
+ }
+}

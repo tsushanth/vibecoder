@@ -61,8 +61,13 @@ interface VibeBuildApi {
         @Query("ask") ask: Int = 1,
         @Query("notes") notes: Int = 1,
         @Query("answer") answer: Int = 1,
-        @Query("nextSteps") nextSteps: Int = 1
+        @Query("nextSteps") nextSteps: Int = 1,
+        @Query("openQuestions") openQuestions: Int = 1
     ): ProjectProgress
+
+    /** Keeps the recommended answer to an open question: nothing changes in the app. */
+    @POST("api/projects/{id}/open-questions/{qid}/keep")
+    suspend fun keepOpenQuestion(@Path("id") id: String, @Path("qid") qid: String, @Body body: OpenKeepRequest): OpenQuestionsResponse
 
     /** Answers the question a build came back with; the same project then builds. */
     @POST("api/projects/{id}/answer")

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">あなたにしか決められないこと</string>
+    <string name="open_questions_intro">アプリはもう使える状態で、おすすめの答えが入っています。ほかの答えを選ぶと、アプリを更新します。</string>
+    <string name="open_questions_recommended_label">%1$s (おすすめ)</string>
+    <string name="open_questions_using_now">今の設定：%1$s</string>
+    <string name="open_questions_type_own">自分で入力</string>
+    <string name="open_questions_send">送信</string>
+    <string name="open_questions_kept">このまま使う：%1$s</string>
+    <string name="open_questions_changing">あなたの答えをアプリに追加しています…</string>
+    <string name="open_questions_answered">完了：あなたの答えをアプリに入れました。</string>
+    <string name="open_questions_failed">答えを追加できませんでした。もう一度試してね。</string>
+</resources>

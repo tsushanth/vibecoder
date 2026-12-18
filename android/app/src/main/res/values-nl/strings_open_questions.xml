@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Een paar keuzes die alleen jij kunt maken</string>
+    <string name="open_questions_intro">Je app is klaar en gebruikt al het aanbevolen antwoord. Kies een ander antwoord en ik pas de app aan.</string>
+    <string name="open_questions_recommended_label">%1$s (Aanbevolen)</string>
+    <string name="open_questions_using_now">Nu in gebruik: %1$s</string>
+    <string name="open_questions_type_own">Typ je eigen antwoord</string>
+    <string name="open_questions_send">Versturen</string>
+    <string name="open_questions_kept">Blijft: %1$s</string>
+    <string name="open_questions_changing">Je antwoord wordt aan de app toegevoegd…</string>
+    <string name="open_questions_answered">Klaar: je antwoord staat in de app.</string>
+    <string name="open_questions_failed">Je antwoord kon niet worden toegevoegd. Probeer het opnieuw.</string>
+</resources>

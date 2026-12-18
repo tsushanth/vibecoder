@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Zuk bakarrik hartu ditzakezun hautu batzuk</string>
+    <string name="open_questions_intro">Zure aplikazioa prest dago eta gomendatutako erantzuna erabiltzen du dagoeneko. Aukeratu beste bat eta aplikazioa eguneratuko dut.</string>
+    <string name="open_questions_recommended_label">%1$s (Gomendatua)</string>
+    <string name="open_questions_using_now">Orain erabiltzen: %1$s</string>
+    <string name="open_questions_type_own">Idatzi zeurea</string>
+    <string name="open_questions_send">Bidali</string>
+    <string name="open_questions_kept">Mantentzen: %1$s</string>
+    <string name="open_questions_changing">Zure erantzuna aplikazioan gehitzen…</string>
+    <string name="open_questions_answered">Eginda: zure erantzuna aplikazioan dago.</string>
+    <string name="open_questions_failed">Ezin izan da zure erantzuna gehitu. Saiatu berriro.</string>
+</resources>

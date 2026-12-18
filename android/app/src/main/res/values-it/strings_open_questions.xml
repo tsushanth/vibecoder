@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Alcune scelte che puoi fare solo tu</string>
+    <string name="open_questions_intro">La tua app è pronta e usa già la risposta consigliata. Scegline un\'altra e aggiornerò l\'app.</string>
+    <string name="open_questions_recommended_label">%1$s (Consigliata)</string>
+    <string name="open_questions_using_now">Per ora usi: %1$s</string>
+    <string name="open_questions_type_own">Scrivi la tua risposta</string>
+    <string name="open_questions_send">Invia</string>
+    <string name="open_questions_kept">Resta: %1$s</string>
+    <string name="open_questions_changing">Sto aggiungendo la tua risposta all\'app…</string>
+    <string name="open_questions_answered">Fatto: la tua risposta è nell\'app.</string>
+    <string name="open_questions_failed">Non è stato possibile aggiungere la tua risposta. Riprova.</string>
+</resources>

@@ -15,6 +15,8 @@ export const CHANNEL_EVENTS = Object.freeze([
     'bot_blocked', 'bot_unblocked', 'bot_error',
     // "Ask, then build": a build came back as a question; the person answered it (props.command: callback = tapped, text = typed).
     'question_shown', 'question_answered', 'answer_shown',
+    // Questions that don't stop the build: shown after a ready build (props.count), and one answered (props.command callback | text).
+    'open_questions_shown', 'open_question_answered',
     // Slack and Google Chat (lib/chatapps): a change asked for in an app's thread, and a copy made with the Remix button.
     'tweak_queued', 'tweak_finished', 'tweak_failed', 'remix_done', 'remix_failed',
 ]);
@@ -37,6 +39,7 @@ const PROP_VALIDATORS = Object.freeze({
     from_language: (v) => (typeof v === 'string' && /^(?:[a-z]{2}|zh-(?:TW|HK))$/.test(v) ? v : undefined),
     new_chat: (v) => (typeof v === 'boolean' ? v : undefined),
     idea_index: (v) => (Number.isInteger(v) && v >= 0 && v < 10 ? v : undefined),
+    count: (v) => (Number.isInteger(v) && v >= 1 && v <= 10 ? v : undefined),
 });
 export function cleanProps(raw) {
     const out = {};

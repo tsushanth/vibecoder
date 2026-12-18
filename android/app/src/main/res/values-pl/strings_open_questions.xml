@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Kilka wyborów, które możesz zrobić tylko Ty</string>
+    <string name="open_questions_intro">Twoja aplikacja jest gotowa i korzysta już z polecanej odpowiedzi. Wybierz inną, a zaktualizuję aplikację.</string>
+    <string name="open_questions_recommended_label">%1$s (Polecane)</string>
+    <string name="open_questions_using_now">Na razie używasz: %1$s</string>
+    <string name="open_questions_type_own">Wpisz własną odpowiedź</string>
+    <string name="open_questions_send">Wyślij</string>
+    <string name="open_questions_kept">Zostaje: %1$s</string>
+    <string name="open_questions_changing">Dodaję Twoją odpowiedź do aplikacji…</string>
+    <string name="open_questions_answered">Gotowe: Twoja odpowiedź jest w aplikacji.</string>
+    <string name="open_questions_failed">Nie udało się dodać Twojej odpowiedzi. Spróbuj ponownie.</string>
+</resources>

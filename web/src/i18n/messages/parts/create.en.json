@@ -180,6 +180,19 @@
       "something_else": "Something else",
       "skip": "Skip",
       "thanks": "Thanks, that helps us decide what to improve."
+    },
+    "open": {
+      "heading": "A few choices only you can make",
+      "intro": "Your app is ready and already uses the recommended answer. Pick another one and I'll update the app.",
+      "recommended": "Recommended",
+      "usingNow": "Using for now: {value}",
+      "typeOwn": "Type your own",
+      "send": "Send",
+      "kept": "Keeping: {value}",
+      "changing": "Adding your answer to the app…",
+      "answered": "Done: your answer is in the app.",
+      "failed": "Could not add your answer. Please try again.",
+      "gone": "This question was already answered."
     }
   }
 }

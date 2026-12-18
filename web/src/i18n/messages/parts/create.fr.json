@@ -180,6 +180,19 @@
       "something_else": "Autre chose",
       "skip": "Passer",
       "thanks": "Merci, cela nous aide à choisir quoi améliorer."
+    },
+    "open": {
+      "heading": "Quelques choix que toi seul peux faire",
+      "intro": "Ton application est prête et utilise déjà la réponse recommandée. Choisis-en une autre et je mettrai l'application à jour.",
+      "recommended": "Recommandé",
+      "usingNow": "Utilisé pour l'instant : {value}",
+      "typeOwn": "Saisis ta propre réponse",
+      "send": "Envoyer",
+      "kept": "On garde : {value}",
+      "changing": "Ajout de ta réponse à l'application…",
+      "answered": "C'est fait : ta réponse est dans l'application.",
+      "failed": "Impossible d'ajouter ta réponse. Réessaie, s'il te plaît.",
+      "gone": "Cette question a déjà reçu une réponse."
     }
   }
 }

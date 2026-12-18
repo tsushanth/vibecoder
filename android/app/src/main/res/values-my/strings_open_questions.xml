@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">သင်ကိုယ်တိုင်သာ ရွေးချယ်နိုင်သော ရွေးချယ်မှု အနည်းငယ်</string>
+    <string name="open_questions_intro">သင့်အက်ပ်အဆင်သင့်ဖြစ်ပြီး အကြံပြုထားသော အဖြေကို အသုံးပြုထားပါပြီ။ တခြားအဖြေတစ်ခု ရွေးလိုက်ရင် အက်ပ်ကို ကျွန်တော် ပြင်ပေးပါမယ်။</string>
+    <string name="open_questions_recommended_label">%1$s (အကြံပြုထားသည်)</string>
+    <string name="open_questions_using_now">လောလောဆယ် သုံးနေသည်: %1$s</string>
+    <string name="open_questions_type_own">ကိုယ်တိုင် ရိုက်ထည့်ပါ</string>
+    <string name="open_questions_send">ပို့မယ်</string>
+    <string name="open_questions_kept">ဆက်သုံးမည်: %1$s</string>
+    <string name="open_questions_changing">သင့်အဖြေကို အက်ပ်ထဲ ထည့်နေပါတယ်…</string>
+    <string name="open_questions_answered">ပြီးပါပြီ၊ သင့်အဖြေ အက်ပ်ထဲ ရောက်ပါပြီ။</string>
+    <string name="open_questions_failed">သင့်အဖြေကို မထည့်နိုင်ပါ။ ထပ်ကြိုးစားကြည့်ပါ။</string>
+</resources>

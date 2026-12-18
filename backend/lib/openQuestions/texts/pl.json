@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Polish), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Na jaki numer WhatsApp mają trafiać zamówienia?",
+  "options": {
+   "sample": [
+    "Na razie użyj przykładowego numeru",
+    "Zamówienia trafiają na przykładowy numer (+1 202 555 0123), dopóki nie dodasz swojego. Przypomnienie widzisz tylko ty."
+   ],
+   "copy": [
+    "Klienci kopiują swoje zamówienie",
+    "Bez linku do WhatsApp: klienci kopiują treść zamówienia i sami wysyłają ją do ciebie."
+   ]
+  },
+  "free": "Wpisz swój numer z numerem kierunkowym kraju"
+ },
+ "shop.products": {
+  "question": "Co sprzedajesz?",
+  "options": {
+   "sample": [
+    "Zostaw przykładowe produkty",
+    "Sklep pokazuje przykładowe produkty, dopóki nie powiesz mi, jakie są twoje."
+   ]
+  },
+  "free": "Opisz swoje produkty (i ceny)"
+ },
+ "poll.voter_identity": {
+  "question": "Jak ludzie mają się przedstawiać?",
+  "options": {
+   "name": [
+    "Wystarczy wpisać imię",
+    "Szybko dla wszystkich. Każdy, kto ma link, może głosować pod dowolnym imieniem."
+   ],
+   "signin": [
+    "Logowanie kodem z e-maila",
+    "Jeden głos na osobę, więc nie da się fałszować głosów. Każdy potrzebuje adresu e-mail."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Kto ustala opcje, na które się głosuje?",
+  "options": {
+   "maker": [
+    "Ty (na razie przykładowe opcje)",
+    "Aplikacja pokazuje przykładowe opcje, dopóki nie powiesz mi, jakie są twoje."
+   ],
+   "anyone": [
+    "Każdy może dodać opcję",
+    "Każdy, kto ma link, może dodawać nowe opcje."
+   ]
+  },
+  "free": "Wpisz opcje"
+ },
+ "booking.mode": {
+  "question": "Jak mają działać rezerwacje?",
+  "options": {
+   "request": [
+    "Prośby, które potwierdzasz",
+    "Klienci wysyłają prośbę, a ty potwierdzasz ją z nimi."
+   ],
+   "instant": [
+    "Natychmiastowa rezerwacja",
+    "Termin jest zajęty od razu, gdy ktoś go zarezerwuje."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Kiedy można rezerwować?",
+  "options": {
+   "sample": [
+    "Na razie przykładowe godziny",
+    "Od poniedziałku do soboty, 9:00–18:00, dopóki nie powiesz mi, jakie są twoje godziny."
+   ]
+  },
+  "free": "Wpisz swoje godziny"
+ },
+ "booking.services": {
+  "question": "Co można zarezerwować?",
+  "options": {
+   "sample": [
+    "Zostaw przykładowe usługi",
+    "Aplikacja pokazuje przykładowe usługi, dopóki nie powiesz mi, jakie są twoje."
+   ]
+  },
+  "free": "Wypisz swoje usługi (i ceny)"
+ },
+ "tracker.storage": {
+  "question": "Gdzie zapisywać twoje wpisy?",
+  "options": {
+   "device": [
+    "Tylko na tym urządzeniu",
+    "Bez logowania. Twoje wpisy zostają w tej przeglądarce na tym urządzeniu."
+   ],
+   "account": [
+    "Na twoim koncie",
+    "Zaloguj się kodem z e-maila i przeglądaj wpisy na każdym urządzeniu."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Czy najlepsze wyniki mają być wspólne?",
+  "options": {
+   "device": [
+    "Tylko na tym urządzeniu",
+    "Każdy gracz widzi swoje najlepsze wyniki."
+   ],
+   "shared": [
+    "Wspólna tablica wyników",
+    "Gracze wpisują imię, a wszyscy widzą najlepsze wyniki."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Jak trudna ma być gra?",
+  "options": {
+   "ramp": [
+    "Zaczyna się łatwo, potem robi się trudniej",
+    "Każdy może zacząć, a z czasem jest coraz trudniej."
+   ],
+   "levels": [
+    "Wybór poziomu",
+    "Gracze wybierają łatwy, normalny lub trudny poziom przed każdą grą."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Kto może korzystać z asystenta?",
+  "options": {
+   "anyone": [
+    "Każdy, kto ma link",
+    "Logowanie nie jest potrzebne."
+   ],
+   "signin": [
+    "Tylko zalogowani",
+    "Najpierw trzeba zalogować się kodem z e-maila."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Na czym ma się skupiać asystent?",
+  "options": {
+   "general": [
+    "Zostaw ogólnie",
+    "Przyjaźnie i prosto, na wybrany przez ciebie temat."
+   ]
+  },
+  "free": "Opisz temat, odbiorców lub styl"
+ },
+ "business.users": {
+  "question": "Kto będzie z tego korzystać?",
+  "options": {
+   "me": [
+    "Tylko ty",
+    "Twoje dane zostają tylko u ciebie."
+   ],
+   "team": [
+    "Ty i twój zespół",
+    "Każdy loguje się osobno i wszyscy widzą te same dane."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Jakiej waluty użyć?",
+  "options": {
+   "keep": [
+    "Zostaw obecną walutę",
+    "Możesz ją zmienić w każdej chwili."
+   ]
+  },
+  "free": "Wpisz walutę"
+ },
+ "site.contact": {
+  "question": "Jak odwiedzający mają się z tobą skontaktować?",
+  "options": {
+   "sample": [
+    "Na razie przykładowy e-mail",
+    "Strona pokazuje przykładowy adres, dopóki nie dodasz swojego."
+   ],
+   "form": [
+    "Formularz wiadomości",
+    "Odwiedzający wysyłają wiadomość, którą widzisz tylko ty."
+   ]
+  },
+  "free": "Wpisz swój e-mail lub telefon"
+ },
+ "app.name": {
+  "question": "Jak się nazywa?",
+  "options": {
+   "keep": [
+    "Zostaw wybraną nazwę",
+    "Możesz ją zmienić w każdej chwili."
+   ]
+  },
+  "free": "Wpisz nazwę"
+ }
+}

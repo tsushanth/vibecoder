@@ -29,6 +29,6 @@ test('loopback fork and start: the copy id comes back; start carries the channel
     assert.deepEqual(body.capabilities, ['notes']);
     // Telegram keeps its old body
     await b.start({ prompt: 'x', userId: 'u2' });
-    assert.deepEqual(JSON.parse(seen[2].init.body).capabilities, ['ask', 'notes', 'answer']);
+    assert.deepEqual(JSON.parse(seen[2].init.body).capabilities, ['ask', 'notes', 'answer', 'openQuestions']);
     assert.equal(JSON.parse(seen[2].init.body).source, 'telegram');
 });

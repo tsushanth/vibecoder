@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">بعض القرارات لا يمكن أن يتخذها غيرك</string>
+    <string name="open_questions_intro">تطبيقك جاهز وهو يستخدم الإجابة المقترحة حالياً. اختر إجابة أخرى وسأحدّث التطبيق.</string>
+    <string name="open_questions_recommended_label">%1$s (مقترح)</string>
+    <string name="open_questions_using_now">المستخدم حالياً: %1$s</string>
+    <string name="open_questions_type_own">اكتب إجابتك</string>
+    <string name="open_questions_send">إرسال</string>
+    <string name="open_questions_kept">سيبقى: %1$s</string>
+    <string name="open_questions_changing">جارٍ إضافة إجابتك إلى التطبيق…</string>
+    <string name="open_questions_answered">تم: إجابتك أصبحت في التطبيق.</string>
+    <string name="open_questions_failed">تعذّرت إضافة إجابتك. حاول مرة أخرى.</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">কিছু সিদ্ধান্ত শুধু তুমিই নিতে পারো</string>
+    <string name="open_questions_intro">তোমার অ্যাপ তৈরি হয়ে গেছে এবং এখন সুপারিশ করা উত্তরটাই ব্যবহার করছে। অন্য একটা বেছে নাও, আমি অ্যাপটা আপডেট করে দেব।</string>
+    <string name="open_questions_recommended_label">%1$s (সুপারিশকৃত)</string>
+    <string name="open_questions_using_now">এখনকার জন্য ব্যবহার হচ্ছে: %1$s</string>
+    <string name="open_questions_type_own">নিজে লেখো</string>
+    <string name="open_questions_send">পাঠাও</string>
+    <string name="open_questions_kept">রাখা হচ্ছে: %1$s</string>
+    <string name="open_questions_changing">তোমার উত্তর অ্যাপে যোগ করা হচ্ছে…</string>
+    <string name="open_questions_answered">হয়ে গেছে: তোমার উত্তর অ্যাপে যোগ হয়েছে।</string>
+    <string name="open_questions_failed">তোমার উত্তর যোগ করা যায়নি। আবার চেষ্টা করো।</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">നിങ്ങൾക്ക് മാത്രം തീരുമാനിക്കാവുന്ന ചില തിരഞ്ഞെടുപ്പുകൾ</string>
+    <string name="open_questions_intro">നിങ്ങളുടെ ആപ്പ് തയ്യാറാണ്, ശുപാർശ ചെയ്യുന്ന ഉത്തരം ഇപ്പോൾ തന്നെ ഉപയോഗിക്കുന്നുണ്ട്. മറ്റൊന്ന് തിരഞ്ഞെടുത്താൽ ഞാൻ ആപ്പ് അപ്ഡേറ്റ് ചെയ്യാം.</string>
+    <string name="open_questions_recommended_label">%1$s (ശുപാർശ ചെയ്യുന്നത്)</string>
+    <string name="open_questions_using_now">ഇപ്പോൾ ഉപയോഗിക്കുന്നത്: %1$s</string>
+    <string name="open_questions_type_own">സ്വന്തമായി ടൈപ്പ് ചെയ്യൂ</string>
+    <string name="open_questions_send">അയയ്ക്കൂ</string>
+    <string name="open_questions_kept">നിലനിർത്തുന്നത്: %1$s</string>
+    <string name="open_questions_changing">നിങ്ങളുടെ ഉത്തരം ആപ്പിൽ ചേർക്കുന്നു…</string>
+    <string name="open_questions_answered">കഴിഞ്ഞു: നിങ്ങളുടെ ഉത്തരം ആപ്പിലുണ്ട്.</string>
+    <string name="open_questions_failed">നിങ്ങളുടെ ഉത്തരം ചേർക്കാൻ കഴിഞ്ഞില്ല. ദയവായി വീണ്ടും ശ്രമിക്കൂ.</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Sadece senin verebileceğin birkaç karar</string>
+    <string name="open_questions_intro">Uygulaman hazır ve şimdiden önerilen cevabı kullanıyor. Başka bir cevap seç, uygulamayı güncelleyeyim.</string>
+    <string name="open_questions_recommended_label">%1$s (Önerilen)</string>
+    <string name="open_questions_using_now">Şimdilik kullanılan: %1$s</string>
+    <string name="open_questions_type_own">Kendi cevabını yaz</string>
+    <string name="open_questions_send">Gönder</string>
+    <string name="open_questions_kept">Korunuyor: %1$s</string>
+    <string name="open_questions_changing">Cevabın uygulamaya ekleniyor…</string>
+    <string name="open_questions_answered">Tamam: cevabın uygulamada.</string>
+    <string name="open_questions_failed">Cevabın eklenemedi. Lütfen tekrar dene.</string>
+</resources>

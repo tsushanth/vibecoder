@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">کچھ انتخاب صرف آپ ہی کر سکتے ہیں</string>
+    <string name="open_questions_intro">آپ کی ایپ تیار ہے اور پہلے ہی تجویز کردہ جواب استعمال کر رہی ہے۔ کوئی اور جواب چنیں، میں ایپ اپ ڈیٹ کر دوں گا۔</string>
+    <string name="open_questions_recommended_label">%1$s (تجویز کردہ)</string>
+    <string name="open_questions_using_now">فی الحال استعمال میں: %1$s</string>
+    <string name="open_questions_type_own">اپنا جواب لکھیں</string>
+    <string name="open_questions_send">بھیجیں</string>
+    <string name="open_questions_kept">برقرار رکھا گیا: %1$s</string>
+    <string name="open_questions_changing">آپ کا جواب ایپ میں شامل ہو رہا ہے…</string>
+    <string name="open_questions_answered">ہو گیا: آپ کا جواب ایپ میں شامل ہو گیا ہے۔</string>
+    <string name="open_questions_failed">آپ کا جواب شامل نہیں ہو سکا۔ براہِ کرم دوبارہ کوشش کریں۔</string>
+</resources>

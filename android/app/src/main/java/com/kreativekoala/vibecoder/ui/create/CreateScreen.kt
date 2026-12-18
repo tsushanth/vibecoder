@@ -296,7 +296,8 @@ fun CreateScreen(
                 onAnswerOption = { viewModel.answerOption(it) },
                 onAnswerText = { viewModel.answerText(it) },
                 onPromptChange = { viewModel.updatePrompt(it) },
-                onSendPrompt = { viewModel.startGeneration() }
+                onSendPrompt = { viewModel.startGeneration() },
+                onOpenAnswer = { id, option, text -> viewModel.answerOpenQuestion(id, option, text) }
             )
         } else {
         // Input mode

@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Slovenian), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Na katero številko WhatsApp naj prihajajo naročila?",
+  "options": {
+   "sample": [
+    "Za zdaj uporabi vzorčno številko",
+    "Naročila prihajajo na vzorčno številko (+1 202 555 0123), dokler ne dodaš svoje. Opomnik vidiš samo ti."
+   ],
+   "copy": [
+    "Kupci kopirajo svoje naročilo",
+    "Brez povezave do WhatsAppa: kupci kopirajo besedilo naročila in ti ga pošljejo sami."
+   ]
+  },
+  "free": "Vpiši svojo številko s klicno kodo države"
+ },
+ "shop.products": {
+  "question": "Kaj prodajaš?",
+  "options": {
+   "sample": [
+    "Obdrži vzorčne izdelke",
+    "Trgovina prikazuje primere izdelkov, dokler mi ne poveš svojih."
+   ]
+  },
+  "free": "Opiši svoje izdelke (in cene)"
+ },
+ "poll.voter_identity": {
+  "question": "Kako naj ljudje povedo, kdo so?",
+  "options": {
+   "name": [
+    "Samo vpišejo ime",
+    "Hitro za vse. Kdor ima povezavo, lahko glasuje pod poljubnim imenom."
+   ],
+   "signin": [
+    "Prijava s kodo po e-pošti",
+    "En glas na osebo, tako da glasov ni mogoče ponarediti. Vsak potrebuje e-poštni naslov."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Kdo določi možnosti, med katerimi ljudje glasujejo?",
+  "options": {
+   "maker": [
+    "Ti (za zdaj vzorčne možnosti)",
+    "Aplikacija prikazuje primere možnosti, dokler mi ne poveš svojih."
+   ],
+   "anyone": [
+    "Vsak lahko doda možnost",
+    "Vsak, ki ima povezavo, lahko doda nove možnosti."
+   ]
+  },
+  "free": "Vpiši možnosti"
+ },
+ "booking.mode": {
+  "question": "Kako naj deluje rezervacija?",
+  "options": {
+   "request": [
+    "Povpraševanja, ki jih potrdiš ti",
+    "Stranke pošljejo povpraševanje, ti pa ga z njimi potrdiš."
+   ],
+   "instant": [
+    "Takojšnja rezervacija",
+    "Termin je zaseden takoj, ko ga nekdo rezervira."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Kdaj lahko ljudje rezervirajo?",
+  "options": {
+   "sample": [
+    "Za zdaj vzorčni delovni čas",
+    "Od ponedeljka do sobote, od 9:00 do 18:00, dokler mi ne poveš svojega delovnega časa."
+   ]
+  },
+  "free": "Vpiši svoj delovni čas"
+ },
+ "booking.services": {
+  "question": "Kaj lahko ljudje rezervirajo?",
+  "options": {
+   "sample": [
+    "Obdrži vzorčne storitve",
+    "Aplikacija prikazuje primere storitev, dokler mi ne poveš svojih."
+   ]
+  },
+  "free": "Naštej svoje storitve (in cene)"
+ },
+ "tracker.storage": {
+  "question": "Kje naj se shranjujejo tvoji vnosi?",
+  "options": {
+   "device": [
+    "Samo na tej napravi",
+    "Brez prijave. Tvoji vnosi ostanejo v tem brskalniku na tej napravi."
+   ],
+   "account": [
+    "V tvojem računu",
+    "Prijaviš se s kodo po e-pošti in vnose vidiš na vseh napravah."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Naj bodo najboljši rezultati skupni?",
+  "options": {
+   "device": [
+    "Samo na tej napravi",
+    "Vsak igralec vidi svoje najboljše rezultate."
+   ],
+   "shared": [
+    "Skupna lestvica",
+    "Igralci vpišejo ime in vsi vidijo najboljše rezultate."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Kako težka naj bo igra?",
+  "options": {
+   "ramp": [
+    "Začne se lahko, nato postaja težja",
+    "Vsak lahko začne, igra pa je sčasoma težja."
+   ],
+   "levels": [
+    "Izbira stopnje",
+    "Igralci pred vsako igro izberejo lahko, srednje ali težko stopnjo."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Kdo lahko uporablja pomočnika?",
+  "options": {
+   "anyone": [
+    "Vsak, ki ima povezavo",
+    "Prijava ni potrebna."
+   ],
+   "signin": [
+    "Samo prijavljeni",
+    "Ljudje se najprej prijavijo s kodo po e-pošti."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Na kaj naj se pomočnik osredotoča?",
+  "options": {
+   "general": [
+    "Naj bo splošen",
+    "Prijazen in preprost, na temo, ki si jo izbral."
+   ]
+  },
+  "free": "Opiši temo, občinstvo ali slog"
+ },
+ "business.users": {
+  "question": "Kdo ga bo uporabljal?",
+  "options": {
+   "me": [
+    "Samo ti",
+    "Tvoji podatki ostanejo pri tebi."
+   ],
+   "team": [
+    "Ti in tvoja ekipa",
+    "Vsak se prijavi in vsi vidijo iste podatke."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Katero valuto naj uporablja?",
+  "options": {
+   "keep": [
+    "Obdrži trenutno valuto",
+    "Kadar koli jo lahko spremeniš."
+   ]
+  },
+  "free": "Vpiši valuto"
+ },
+ "site.contact": {
+  "question": "Kako naj te obiskovalci kontaktirajo?",
+  "options": {
+   "sample": [
+    "Za zdaj vzorčni e-poštni naslov",
+    "Stran prikazuje primer naslova, dokler ne dodaš svojega."
+   ],
+   "form": [
+    "Obrazec za sporočila",
+    "Obiskovalci pošljejo sporočilo, ki ga lahko prebereš samo ti."
+   ]
+  },
+  "free": "Vpiši svoj e-poštni naslov ali telefonsko številko"
+ },
+ "app.name": {
+  "question": "Kako se imenuje?",
+  "options": {
+   "keep": [
+    "Obdrži ime, ki sem ga izbral",
+    "Kadar koli ga lahko preimenuješ."
+   ]
+  },
+  "free": "Vpiši ime"
+ }
+}

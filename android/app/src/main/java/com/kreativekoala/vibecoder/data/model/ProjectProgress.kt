@@ -39,7 +39,9 @@ data class ProjectProgress(
     /** With "ready", only when the app said it can show them ([BUILD_CAPABILITIES]) and the server switch is on: raw JSON, read with [NextStepsParser]. */
     val nextSteps: JsonElement? = null,
     /** One plain line that repeats [notes]; never shown. */
-    val summary: String? = null
+    val summary: String? = null,
+    /** With "ready", only when the app said it can show them and the server switch is on: raw JSON, read with [OpenQuestionsParser]. */
+    val openQuestions: JsonElement? = null
 )
 
 /**
@@ -83,9 +85,10 @@ data class BuildQuestion(
 }
 
 // What this app can show besides an app. The API only sends each of these to a client that says so:
-// "ask" a question instead of an app, "notes" the builder's notes, "answer" a reply in words instead of a build, "nextSteps" up to three suggested next changes.
+// "ask" a question instead of an app, "notes" the builder's notes, "answer" a reply in words instead of a build, "nextSteps" up to three suggested next changes,
+// "openQuestions" questions answered after the build (the app is built at once with the recommended default, see [OpenQuestion]).
 /** A new build. */
-val BUILD_CAPABILITIES = listOf("ask", "notes", "answer", "nextSteps")
+val BUILD_CAPABILITIES = listOf("ask", "notes", "answer", "nextSteps", "openQuestions")
 /** Answering a question: it may ask again, and the build that follows has notes. */
 val ANSWER_CAPABILITIES = listOf("ask", "notes", "nextSteps")
 /** A change to an app that exists. */

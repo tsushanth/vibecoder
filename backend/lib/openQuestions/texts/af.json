@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Afrikaans), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Na watter WhatsApp-nommer moet bestellings gaan?",
+  "options": {
+   "sample": [
+    "Gebruik eers 'n voorbeeldnommer",
+    "Bestellings gaan na 'n voorbeeldnommer (+1 202 555 0123) totdat jy joune byvoeg. Net jy sien 'n herinnering."
+   ],
+   "copy": [
+    "Kliënte kopieer hul bestelling",
+    "Geen WhatsApp-skakel nie: kliënte kopieer die bestelling se teks en stuur dit self aan jou."
+   ]
+  },
+  "free": "Tik jou nommer met die landkode"
+ },
+ "shop.products": {
+  "question": "Wat verkoop jy?",
+  "options": {
+   "sample": [
+    "Hou die voorbeeldprodukte",
+    "Die winkel wys voorbeeldprodukte totdat jy my joune vertel."
+   ]
+  },
+  "free": "Beskryf jou produkte (en pryse)"
+ },
+ "poll.voter_identity": {
+  "question": "Hoe moet mense wys wie hulle is?",
+  "options": {
+   "name": [
+    "Tik net 'n naam",
+    "Vinnig vir almal. Enigiemand met die skakel kan onder enige naam stem."
+   ],
+   "signin": [
+    "Meld aan met 'n kode per e-pos",
+    "Een stem per persoon, so stemme kan nie vervals word nie. Almal het 'n e-posadres nodig."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Wie stel die keuses waaroor mense stem?",
+  "options": {
+   "maker": [
+    "Jy (eers voorbeeldkeuses)",
+    "Die toep wys voorbeeldkeuses totdat jy my joune vertel."
+   ],
+   "anyone": [
+    "Enigiemand kan 'n keuse byvoeg",
+    "Almal met die skakel kan nuwe keuses byvoeg."
+   ]
+  },
+  "free": "Tik die keuses"
+ },
+ "booking.mode": {
+  "question": "Hoe moet besprekings werk?",
+  "options": {
+   "request": [
+    "Versoeke wat jy bevestig",
+    "Kliënte stuur 'n versoek, en jy bevestig dit by hulle."
+   ],
+   "instant": [
+    "Kitsbespreking",
+    "'n Tydgleuf word dadelik geneem sodra iemand dit bespreek."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Wanneer kan mense bespreek?",
+  "options": {
+   "sample": [
+    "Eers voorbeeldure",
+    "Maandag tot Saterdag, 9:00 tot 18:00, totdat jy my jou ure vertel."
+   ]
+  },
+  "free": "Tik jou ure"
+ },
+ "booking.services": {
+  "question": "Wat kan mense bespreek?",
+  "options": {
+   "sample": [
+    "Hou die voorbeelddienste",
+    "Die toep wys voorbeelddienste totdat jy my joune vertel."
+   ]
+  },
+  "free": "Lys jou dienste (en pryse)"
+ },
+ "tracker.storage": {
+  "question": "Waar moet jou inskrywings gestoor word?",
+  "options": {
+   "device": [
+    "Net op hierdie toestel",
+    "Geen aanmelding nie. Jou inskrywings bly in hierdie blaaier op hierdie toestel."
+   ],
+   "account": [
+    "In jou eie rekening",
+    "Meld aan met 'n kode per e-pos en sien jou inskrywings op enige toestel."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Moet hoë tellings gedeel word?",
+  "options": {
+   "device": [
+    "Net op hierdie toestel",
+    "Elke speler sien sy eie beste tellings."
+   ],
+   "shared": [
+    "'n Gedeelde ranglys",
+    "Spelers tik 'n naam en almal sien die top tellings."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Hoe moeilik moet dit wees?",
+  "options": {
+   "ramp": [
+    "Begin maklik, word moeiliker",
+    "Almal kan begin, en dit word moeiliker soos jy vorder."
+   ],
+   "levels": [
+    "Kies 'n vlak",
+    "Spelers kies maklik, normaal of moeilik voor elke speletjie."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Wie kan die assistent gebruik?",
+  "options": {
+   "anyone": [
+    "Enigiemand met die skakel",
+    "Geen aanmelding nodig nie."
+   ],
+   "signin": [
+    "Net mense wat aanmeld",
+    "Mense meld eers aan met 'n kode per e-pos."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Waarop moet die assistent fokus?",
+  "options": {
+   "general": [
+    "Hou dit algemeen",
+    "Vriendelik en eenvoudig, oor die onderwerp wat jy gevra het."
+   ]
+  },
+  "free": "Beskryf die onderwerp, teikengroep of toon"
+ },
+ "business.users": {
+  "question": "Wie gaan dit gebruik?",
+  "options": {
+   "me": [
+    "Net jy",
+    "Jou data bly by jou."
+   ],
+   "team": [
+    "Jy en jou span",
+    "Elke persoon meld aan en almal sien dieselfde data."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Watter geldeenheid moet dit gebruik?",
+  "options": {
+   "keep": [
+    "Hou die geldeenheid wat nou gewys word",
+    "Jy kan dit enige tyd verander."
+   ]
+  },
+  "free": "Tik 'n geldeenheid"
+ },
+ "site.contact": {
+  "question": "Hoe moet besoekers jou bereik?",
+  "options": {
+   "sample": [
+    "Eers 'n voorbeeld-e-pos",
+    "Die bladsy wys 'n voorbeeldadres totdat jy joune byvoeg."
+   ],
+   "form": [
+    "'n Boodskapvorm",
+    "Besoekers stuur 'n boodskap wat net jy kan lees."
+   ]
+  },
+  "free": "Tik jou e-pos of foonnommer"
+ },
+ "app.name": {
+  "question": "Wat is dit se naam?",
+  "options": {
+   "keep": [
+    "Hou die naam wat ek gekies het",
+    "Jy kan dit enige tyd hernoem."
+   ]
+  },
+  "free": "Tik die naam"
+ }
+}

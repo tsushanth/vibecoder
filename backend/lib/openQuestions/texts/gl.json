@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Galician), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "A que número de WhatsApp deben ir os pedidos?",
+  "options": {
+   "sample": [
+    "Usar un número de exemplo por agora",
+    "Os pedidos van a un número de exemplo (+1 202 555 0123) ata que engadas o teu. Só ti ves un recordatorio."
+   ],
+   "copy": [
+    "Os clientes copian o seu pedido",
+    "Sen ligazón de WhatsApp: os clientes copian o texto do pedido e envíanchedo eles mesmos."
+   ]
+  },
+  "free": "Escribe o teu número co prefixo do país"
+ },
+ "shop.products": {
+  "question": "Que vendes?",
+  "options": {
+   "sample": [
+    "Manter os produtos de exemplo",
+    "A tenda mostra produtos de exemplo ata que me digas os teus."
+   ]
+  },
+  "free": "Describe os teus produtos (e prezos)"
+ },
+ "poll.voter_identity": {
+  "question": "Como deben dicir as persoas quen son?",
+  "options": {
+   "name": [
+    "Só escribir un nome",
+    "Rápido para todo o mundo. Calquera persoa coa ligazón pode votar baixo calquera nome."
+   ],
+   "signin": [
+    "Iniciar sesión cun código por correo",
+    "Un voto por persoa, así que os votos non se poden falsear. Todo o mundo necesita un enderezo de correo electrónico."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Quen define as opcións que a xente vota?",
+  "options": {
+   "maker": [
+    "Ti (opcións de exemplo por agora)",
+    "A app mostra opcións de exemplo ata que me digas as túas."
+   ],
+   "anyone": [
+    "Calquera pode engadir unha opción",
+    "Todas as persoas coa ligazón poden engadir novas opcións."
+   ]
+  },
+  "free": "Escribe as opcións"
+ },
+ "booking.mode": {
+  "question": "Como deben funcionar as reservas?",
+  "options": {
+   "request": [
+    "Solicitudes que ti confirmas",
+    "Os clientes envían unha solicitude e ti confírmasa con eles."
+   ],
+   "instant": [
+    "Reserva inmediata",
+    "O horario queda ocupado en canto alguén o reserva."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Cando pode reservar a xente?",
+  "options": {
+   "sample": [
+    "Horario de exemplo por agora",
+    "De luns a sábado, de 9:00 a 18:00, ata que me digas o teu horario."
+   ]
+  },
+  "free": "Escribe o teu horario"
+ },
+ "booking.services": {
+  "question": "Que pode reservar a xente?",
+  "options": {
+   "sample": [
+    "Manter os servizos de exemplo",
+    "A app mostra servizos de exemplo ata que me digas os teus."
+   ]
+  },
+  "free": "Fai unha lista dos teus servizos (e prezos)"
+ },
+ "tracker.storage": {
+  "question": "Onde se deben gardar as túas entradas?",
+  "options": {
+   "device": [
+    "Só neste dispositivo",
+    "Sen iniciar sesión. As túas entradas quedan neste navegador deste dispositivo."
+   ],
+   "account": [
+    "Na túa propia conta",
+    "Inicia sesión cun código por correo e mira as túas entradas en calquera dispositivo."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Deben compartirse as mellores puntuacións?",
+  "options": {
+   "device": [
+    "Só neste dispositivo",
+    "Cada xogador ve as súas propias mellores puntuacións."
+   ],
+   "shared": [
+    "Unha clasificación compartida",
+    "Os xogadores escriben un nome e todo o mundo ve as mellores puntuacións."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Que dificultade debe ter?",
+  "options": {
+   "ramp": [
+    "Comeza fácil e vai tendo máis dificultade",
+    "Calquera pode comezar, e vai sendo máis difícil a medida que avanzas."
+   ],
+   "levels": [
+    "Escoller un nivel",
+    "Os xogadores elixen fácil, normal ou difícil antes de cada partida."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Quen pode usar o asistente?",
+  "options": {
+   "anyone": [
+    "Calquera persoa coa ligazón",
+    "Non hai que iniciar sesión."
+   ],
+   "signin": [
+    "Só quen inicie sesión",
+    "Primeiro, as persoas inician sesión cun código por correo."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "En que se debe centrar o asistente?",
+  "options": {
+   "general": [
+    "Mantelo xeral",
+    "Amigable e sinxelo, sobre o tema que pediches."
+   ]
+  },
+  "free": "Describe o tema, o público ou o ton"
+ },
+ "business.users": {
+  "question": "Quen o vai usar?",
+  "options": {
+   "me": [
+    "Só ti",
+    "Os teus datos quedan contigo."
+   ],
+   "team": [
+    "Ti e o teu equipo",
+    "Cada persoa inicia sesión e todo o mundo ve os mesmos datos."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Que moeda debe usar?",
+  "options": {
+   "keep": [
+    "Manter a moeda que se mostra agora",
+    "Podes cambiala cando queiras."
+   ]
+  },
+  "free": "Escribe unha moeda"
+ },
+ "site.contact": {
+  "question": "Como deben contactar contigo os visitantes?",
+  "options": {
+   "sample": [
+    "Un correo de exemplo por agora",
+    "A páxina mostra un enderezo de exemplo ata que engadas o teu."
+   ],
+   "form": [
+    "Un formulario de mensaxe",
+    "Os visitantes envían unha mensaxe que só ti podes ler."
+   ]
+  },
+  "free": "Escribe o teu correo ou teléfono"
+ },
+ "app.name": {
+  "question": "Como se chama?",
+  "options": {
+   "keep": [
+    "Manter o nome que escollín",
+    "Podes cambiarlle o nome cando queiras."
+   ]
+  },
+  "free": "Escribe o nome"
+ }
+}

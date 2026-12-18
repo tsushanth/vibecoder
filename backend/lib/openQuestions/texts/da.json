@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Danish), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Hvilket WhatsApp-nummer skal bestillinger sendes til?",
+  "options": {
+   "sample": [
+    "Brug et eksempelnummer indtil videre",
+    "Bestillinger går til et eksempelnummer (+1 202 555 0123), indtil du tilføjer dit eget. Kun du får en påmindelse."
+   ],
+   "copy": [
+    "Kunder kopierer deres bestilling",
+    "Intet WhatsApp-link: Kunderne kopierer bestillingsteksten og sender den selv til dig."
+   ]
+  },
+  "free": "Skriv dit nummer med landekode"
+ },
+ "shop.products": {
+  "question": "Hvad sælger du?",
+  "options": {
+   "sample": [
+    "Behold eksempelprodukterne",
+    "Butikken viser eksempelprodukter, indtil du fortæller mig, hvad du sælger."
+   ]
+  },
+  "free": "Beskriv dine produkter (og priser)"
+ },
+ "poll.voter_identity": {
+  "question": "Hvordan skal folk sige, hvem de er?",
+  "options": {
+   "name": [
+    "Skriv bare et navn",
+    "Hurtigt for alle. Alle med linket kan stemme under et hvilket som helst navn."
+   ],
+   "signin": [
+    "Log ind med en kode på mail",
+    "Én stemme pr. person, så stemmer ikke kan forfalskes. Alle skal have en mailadresse."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Hvem bestemmer, hvad man kan stemme på?",
+  "options": {
+   "maker": [
+    "Det gør du (eksempelvalg indtil videre)",
+    "Appen viser eksempelvalg, indtil du fortæller mig dine."
+   ],
+   "anyone": [
+    "Alle kan tilføje et valg",
+    "Alle med linket kan tilføje nye valg."
+   ]
+  },
+  "free": "Skriv valgmulighederne"
+ },
+ "booking.mode": {
+  "question": "Hvordan skal booking fungere?",
+  "options": {
+   "request": [
+    "Forespørgsler, du bekræfter",
+    "Kunder sender en forespørgsel, og du bekræfter den med dem."
+   ],
+   "instant": [
+    "Øjeblikkelig booking",
+    "En tid er optaget, så snart nogen booker den."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Hvornår kan folk booke?",
+  "options": {
+   "sample": [
+    "Eksempeltider indtil videre",
+    "Mandag til lørdag, 9:00 til 18:00, indtil du fortæller mig dine åbningstider."
+   ]
+  },
+  "free": "Skriv dine åbningstider"
+ },
+ "booking.services": {
+  "question": "Hvad kan folk booke?",
+  "options": {
+   "sample": [
+    "Behold eksempelydelserne",
+    "Appen viser eksempelydelser, indtil du fortæller mig dine."
+   ]
+  },
+  "free": "List dine ydelser (og priser)"
+ },
+ "tracker.storage": {
+  "question": "Hvor skal dine indtastninger gemmes?",
+  "options": {
+   "device": [
+    "Kun på denne enhed",
+    "Ingen login. Dine indtastninger bliver i denne browser på denne enhed."
+   ],
+   "account": [
+    "I din egen konto",
+    "Log ind med en kode på mail, og se dine indtastninger på alle enheder."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Skal highscores deles?",
+  "options": {
+   "device": [
+    "Kun på denne enhed",
+    "Hver spiller ser sine egne bedste resultater."
+   ],
+   "shared": [
+    "En fælles topliste",
+    "Spillerne skriver et navn, og alle ser de bedste resultater."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Hvor svært skal det være?",
+  "options": {
+   "ramp": [
+    "Starter nemt, bliver sværere",
+    "Alle kan komme i gang, og det bliver sværere undervejs."
+   ],
+   "levels": [
+    "Vælg et niveau",
+    "Spillerne vælger let, normal eller svær før hvert spil."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Hvem kan bruge assistenten?",
+  "options": {
+   "anyone": [
+    "Alle med linket",
+    "Ingen login nødvendigt."
+   ],
+   "signin": [
+    "Kun folk, der logger ind",
+    "Folk logger først ind med en kode på mail."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Hvad skal assistenten fokusere på?",
+  "options": {
+   "general": [
+    "Hold det generelt",
+    "Venlig og enkel, om det emne, du har bedt om."
+   ]
+  },
+  "free": "Beskriv emnet, målgruppen eller tonen"
+ },
+ "business.users": {
+  "question": "Hvem skal bruge den?",
+  "options": {
+   "me": [
+    "Kun dig",
+    "Dine data bliver hos dig."
+   ],
+   "team": [
+    "Dig og dit team",
+    "Hver person logger ind, og alle ser de samme data."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Hvilken valuta skal den bruge?",
+  "options": {
+   "keep": [
+    "Behold den valuta, der vises nu",
+    "Du kan ændre den når som helst."
+   ]
+  },
+  "free": "Skriv en valuta"
+ },
+ "site.contact": {
+  "question": "Hvordan skal besøgende kontakte dig?",
+  "options": {
+   "sample": [
+    "En eksempelmail indtil videre",
+    "Siden viser en eksempeladresse, indtil du tilføjer din egen."
+   ],
+   "form": [
+    "En beskedformular",
+    "Besøgende sender en besked, som kun du kan læse."
+   ]
+  },
+  "free": "Skriv din mail eller dit telefonnummer"
+ },
+ "app.name": {
+  "question": "Hvad skal den hedde?",
+  "options": {
+   "keep": [
+    "Behold det navn, jeg valgte",
+    "Du kan omdøbe den når som helst."
+   ]
+  },
+  "free": "Skriv navnet"
+ }
+}

@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Icelandic), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Á hvaða WhatsApp númer eiga pantanir að fara?",
+  "options": {
+   "sample": [
+    "Nota prufunúmer í bili",
+    "Pantanir fara á prufunúmer (+1 202 555 0123) þar til þú setur þitt eigið inn. Aðeins þú sérð áminningu."
+   ],
+   "copy": [
+    "Viðskiptavinir afrita pöntunina",
+    "Enginn WhatsApp-tengill: viðskiptavinir afrita texta pöntunarinnar og senda þér hann sjálfir."
+   ]
+  },
+  "free": "Sláðu inn númerið þitt með landsnúmeri"
+ },
+ "shop.products": {
+  "question": "Hvað selur þú?",
+  "options": {
+   "sample": [
+    "Halda prufuvörunum",
+    "Verslunin sýnir dæmi um vörur þar til þú segir mér hverjar þínar eru."
+   ]
+  },
+  "free": "Lýstu vörunum þínum (og verðum)"
+ },
+ "poll.voter_identity": {
+  "question": "Hvernig eiga þátttakendur að segja hver þeir eru?",
+  "options": {
+   "name": [
+    "Bara skrifa nafn",
+    "Fljótlegt fyrir alla. Hver sem er með tengilinn getur kosið undir hvaða nafni sem er."
+   ],
+   "signin": [
+    "Skrá sig inn með kóða sem er sendur í tölvupósti",
+    "Eitt atkvæði á mann, svo ekki er hægt að falsa atkvæði. Allir þurfa netfang."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Hver ákveður valkostina sem fólk kýs um?",
+  "options": {
+   "maker": [
+    "Þú (prufuvalkostir í bili)",
+    "Appið sýnir dæmi um valkosti þar til þú segir mér hverjir þínir eru."
+   ],
+   "anyone": [
+    "Hver sem er getur bætt við valkosti",
+    "Allir með tengilinn geta bætt við nýjum valkostum."
+   ]
+  },
+  "free": "Sláðu inn valkostina"
+ },
+ "booking.mode": {
+  "question": "Hvernig eiga bókanir að virka?",
+  "options": {
+   "request": [
+    "Beiðnir sem þú staðfestir",
+    "Viðskiptavinir senda beiðni og þú staðfestir hana við þá."
+   ],
+   "instant": [
+    "Strax bókað",
+    "Tími er frátekinn um leið og einhver bókar hann."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Hvenær getur fólk bókað?",
+  "options": {
+   "sample": [
+    "Prufutímar í bili",
+    "Mánudaga til laugardaga, 9:00 til 18:00, þar til þú segir mér þinn opnunartíma."
+   ]
+  },
+  "free": "Sláðu inn opnunartímann þinn"
+ },
+ "booking.services": {
+  "question": "Hvað getur fólk bókað?",
+  "options": {
+   "sample": [
+    "Halda prufuþjónustunni",
+    "Appið sýnir dæmi um þjónustu þar til þú segir mér hver þín er."
+   ]
+  },
+  "free": "Skráðu þjónustuna þína (og verð)"
+ },
+ "tracker.storage": {
+  "question": "Hvar á að vista færslurnar þínar?",
+  "options": {
+   "device": [
+    "Aðeins á þessu tæki",
+    "Engin innskráning. Færslurnar þínar haldast í þessum vafra á þessu tæki."
+   ],
+   "account": [
+    "Á þínum eigin aðgangi",
+    "Skráðu þig inn með kóða sem er sendur í tölvupósti og sjáðu færslurnar þínar á hvaða tæki sem er."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Á að deila hæstu stigum?",
+  "options": {
+   "device": [
+    "Aðeins á þessu tæki",
+    "Hver leikmaður sér sín eigin bestu stig."
+   ],
+   "shared": [
+    "Sameiginleg stigatafla",
+    "Leikmenn skrifa nafn og allir sjá efstu stigin."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Hversu erfitt á það að vera?",
+  "options": {
+   "ramp": [
+    "Byrjar auðvelt, verður erfiðara",
+    "Allir geta byrjað og það verður erfiðara eftir því sem líður á."
+   ],
+   "levels": [
+    "Velja erfiðleikastig",
+    "Leikmenn velja auðvelt, venjulegt eða erfitt fyrir hvern leik."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Hver má nota aðstoðarmanninn?",
+  "options": {
+   "anyone": [
+    "Hver sem er með tengilinn",
+    "Engin innskráning nauðsynleg."
+   ],
+   "signin": [
+    "Aðeins þeir sem skrá sig inn",
+    "Fólk skráir sig fyrst inn með kóða sem er sendur í tölvupósti."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Á hverju á aðstoðarmaðurinn að leggja áherslu?",
+  "options": {
+   "general": [
+    "Hafa það almennt",
+    "Vinalegt og einfalt, um efnið sem þú baðst um."
+   ]
+  },
+  "free": "Lýstu efninu, markhópnum eða tóninum"
+ },
+ "business.users": {
+  "question": "Hver á að nota það?",
+  "options": {
+   "me": [
+    "Bara þú",
+    "Gögnin þín haldast hjá þér."
+   ],
+   "team": [
+    "Þú og teymið þitt",
+    "Hver og einn skráir sig inn og allir sjá sömu gögn."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Hvaða gjaldmiðil á að nota?",
+  "options": {
+   "keep": [
+    "Halda gjaldmiðlinum sem er núna",
+    "Þú getur breytt honum hvenær sem er."
+   ]
+  },
+  "free": "Sláðu inn gjaldmiðil"
+ },
+ "site.contact": {
+  "question": "Hvernig eiga gestir að ná í þig?",
+  "options": {
+   "sample": [
+    "Prufunetfang í bili",
+    "Síðan sýnir dæmi um netfang þar til þú setur þitt eigið inn."
+   ],
+   "form": [
+    "Skilaboðaform",
+    "Gestir senda skilaboð sem aðeins þú getur lesið."
+   ]
+  },
+  "free": "Sláðu inn netfangið þitt eða símanúmer"
+ },
+ "app.name": {
+  "question": "Hvað heitir það?",
+  "options": {
+   "keep": [
+    "Halda nafninu sem ég valdi",
+    "Þú getur breytt nafninu hvenær sem er."
+   ]
+  },
+  "free": "Sláðu inn nafnið"
+ }
+}

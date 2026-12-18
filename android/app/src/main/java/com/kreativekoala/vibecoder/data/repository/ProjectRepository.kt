@@ -54,6 +54,10 @@ class ProjectRepository @Inject constructor(
     }
 
     /** Returns null when the endpoint doesn't exist (404); throws on other failures. */
+    /** Keeps the recommended answer to an open question; the list as it is now. Throws on refusal (409: already answered). */
+    suspend fun keepOpenQuestion(projectId: String, userId: String, questionId: String): List<OpenQuestion> =
+        OpenQuestionsParser.parse(api.keepOpenQuestion(projectId, questionId, OpenKeepRequest(userId)).questions)
+
     suspend fun getProgress(id: String): ProjectProgress? {
         return try {
             api.getProgress(id)
@@ -167,13 +171,15 @@ class ProjectRepository @Inject constructor(
         userId: String,
         tweakDescription: String,
         via: String? = null,
-        runtimeErrors: List<String> = emptyList()
+        runtimeErrors: List<String> = emptyList(),
+        openAnswer: OpenAnswer? = null
     ): Flow<SseEvent> {
         val request = TweakRequest(
             userId = userId,
             tweakDescription = tweakDescription,
             via = via,
-            runtimeErrors = runtimeErrors.map(::RuntimeError).takeIf { it.isNotEmpty() }
+            runtimeErrors = runtimeErrors.map(::RuntimeError).takeIf { it.isNotEmpty() },
+            openAnswer = openAnswer
         )
         val jsonBody = gson.toJson(request)
         return TweakRecovery.recovering(

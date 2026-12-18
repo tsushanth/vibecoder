@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Nokkrar ákvarðanir sem aðeins þú getur tekið</string>
+    <string name="open_questions_intro">Appið þitt er tilbúið og notar nú þegar ráðlagða svarið. Veldu annað svar og ég uppfæri appið.</string>
+    <string name="open_questions_recommended_label">%1$s (Mælt með)</string>
+    <string name="open_questions_using_now">Í notkun núna: %1$s</string>
+    <string name="open_questions_type_own">Skrifaðu þitt eigið</string>
+    <string name="open_questions_send">Senda</string>
+    <string name="open_questions_kept">Held: %1$s</string>
+    <string name="open_questions_changing">Bæti svarinu þínu við appið…</string>
+    <string name="open_questions_answered">Búið: svarið þitt er komið í appið.</string>
+    <string name="open_questions_failed">Ekki tókst að bæta svarinu þínu við. Reyndu aftur.</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">有幾個選擇只有你能決定</string>
+    <string name="open_questions_intro">你的應用程式已經準備好了，目前使用的是建議的答案。選擇其他答案，我就會更新應用程式。</string>
+    <string name="open_questions_recommended_label">%1$s (建議)</string>
+    <string name="open_questions_using_now">目前使用：%1$s</string>
+    <string name="open_questions_type_own">自己輸入</string>
+    <string name="open_questions_send">送出</string>
+    <string name="open_questions_kept">維持使用：%1$s</string>
+    <string name="open_questions_changing">正在把你的答案加到應用程式⋯⋯</string>
+    <string name="open_questions_answered">完成：你的答案已加入應用程式。</string>
+    <string name="open_questions_failed">無法加入你的答案，請再試一次。</string>
+</resources>

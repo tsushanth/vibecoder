@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Latvian), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Uz kādu WhatsApp numuru lai sūta pasūtījumus?",
+  "options": {
+   "sample": [
+    "Pagaidām izmantot parauga numuru",
+    "Pasūtījumi tiks sūtīti uz parauga numuru (+1 202 555 0123), kamēr pievienosi savu. Atgādinājumu redzi tikai tu."
+   ],
+   "copy": [
+    "Klienti nokopē pasūtījumu",
+    "Nav WhatsApp saites: klienti nokopē pasūtījuma tekstu un paši nosūta to tev."
+   ]
+  },
+  "free": "Ieraksti savu numuru kopā ar valsts kodu"
+ },
+ "shop.products": {
+  "question": "Ko tu pārdod?",
+  "options": {
+   "sample": [
+    "Atstāt parauga produktus",
+    "Veikalā būs redzami piemēru produkti, kamēr pastāstīsi par savējiem."
+   ]
+  },
+  "free": "Apraksti savus produktus (un cenas)"
+ },
+ "poll.voter_identity": {
+  "question": "Kā cilvēkiem jānorāda, kas viņi ir?",
+  "options": {
+   "name": [
+    "Vienkārši jāieraksta vārds",
+    "Ātri visiem. Ikviens ar saiti var balsot ar jebkuru vārdu."
+   ],
+   "signin": [
+    "Jāpierakstās ar kodu no e-pasta",
+    "Viena balss uz cilvēku, tāpēc balsis nevar viltot. Visiem vajadzīga e-pasta adrese."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Kas nosaka izvēles, par kurām cilvēki balso?",
+  "options": {
+   "maker": [
+    "Tu (pagaidām paraugu izvēles)",
+    "Lietotne rāda piemēru izvēles, kamēr pastāstīsi par savām."
+   ],
+   "anyone": [
+    "Ikviens var pievienot izvēli",
+    "Ikviens ar saiti var pievienot jaunas izvēles."
+   ]
+  },
+  "free": "Ieraksti izvēles"
+ },
+ "booking.mode": {
+  "question": "Kā lai darbojas rezervācijas?",
+  "options": {
+   "request": [
+    "Pieprasījumi, ko tu apstiprini",
+    "Klienti nosūta pieprasījumu, un tu to ar viņiem apstiprini."
+   ],
+   "instant": [
+    "Tūlītēja rezervācija",
+    "Laiks tiek aizņemts uzreiz, kad kāds to rezervē."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Kad cilvēki var rezervēt?",
+  "options": {
+   "sample": [
+    "Pagaidām parauga darba laiks",
+    "No pirmdienas līdz sestdienai, no 9:00 līdz 18:00, kamēr pastāstīsi savu darba laiku."
+   ]
+  },
+  "free": "Ieraksti savu darba laiku"
+ },
+ "booking.services": {
+  "question": "Ko cilvēki var rezervēt?",
+  "options": {
+   "sample": [
+    "Atstāt parauga pakalpojumus",
+    "Lietotne rāda piemēru pakalpojumus, kamēr pastāstīsi par savējiem."
+   ]
+  },
+  "free": "Uzskaiti savus pakalpojumus (un cenas)"
+ },
+ "tracker.storage": {
+  "question": "Kur saglabāt tavus ierakstus?",
+  "options": {
+   "device": [
+    "Tikai šajā ierīcē",
+    "Bez pierakstīšanās. Tavi ieraksti paliek šajā pārlūkā šajā ierīcē."
+   ],
+   "account": [
+    "Tavā kontā",
+    "Pierakstīsies ar kodu no e-pasta un redzēsi savus ierakstus jebkurā ierīcē."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Vai augstākie rezultāti jādala ar citiem?",
+  "options": {
+   "device": [
+    "Tikai šajā ierīcē",
+    "Katrs spēlētājs redz savus labākos rezultātus."
+   ],
+   "shared": [
+    "Kopīgs līderu saraksts",
+    "Spēlētāji ieraksta vārdu, un visi redz labākos rezultātus."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Cik grūtai tai jābūt?",
+  "options": {
+   "ramp": [
+    "Sākas viegli, kļūst grūtāk",
+    "Ikviens var sākt, un spēle kļūst grūtāka, jo tālāk tiec."
+   ],
+   "levels": [
+    "Izvēlēties līmeni",
+    "Spēlētāji pirms katras spēles izvēlas vieglu, vidēju vai grūtu līmeni."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Kas var izmantot asistentu?",
+  "options": {
+   "anyone": [
+    "Ikviens ar saiti",
+    "Nav jāpierakstās."
+   ],
+   "signin": [
+    "Tikai cilvēki, kas pierakstās",
+    "Cilvēki vispirms pierakstās ar kodu no e-pasta."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Uz ko asistentam jākoncentrējas?",
+  "options": {
+   "general": [
+    "Atstāt vispārīgu",
+    "Draudzīgs un vienkāršs, par tēmu, ko norādīji."
+   ]
+  },
+  "free": "Apraksti tēmu, auditoriju vai toni"
+ },
+ "business.users": {
+  "question": "Kas to izmantos?",
+  "options": {
+   "me": [
+    "Tikai tu",
+    "Tavi dati paliek pie tevis."
+   ],
+   "team": [
+    "Tu un tava komanda",
+    "Katrs pierakstās pats, un visi redz vienus un tos pašus datus."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Kādu valūtu izmantot?",
+  "options": {
+   "keep": [
+    "Atstāt pašlaik redzamo valūtu",
+    "Vari to mainīt jebkurā laikā."
+   ]
+  },
+  "free": "Ieraksti valūtu"
+ },
+ "site.contact": {
+  "question": "Kā apmeklētāji var ar tevi sazināties?",
+  "options": {
+   "sample": [
+    "Pagaidām parauga e-pasts",
+    "Lapā tiek rādīta piemēra adrese, kamēr pievienosi savējo."
+   ],
+   "form": [
+    "Ziņu veidlapa",
+    "Apmeklētāji nosūta ziņu, ko redzi tikai tu."
+   ]
+  },
+  "free": "Ieraksti savu e-pastu vai tālruni"
+ },
+ "app.name": {
+  "question": "Kā to sauc?",
+  "options": {
+   "keep": [
+    "Atstāt manis izvēlēto nosaukumu",
+    "Vari to pārdēvēt jebkurā laikā."
+   ]
+  },
+  "free": "Ieraksti nosaukumu"
+ }
+}

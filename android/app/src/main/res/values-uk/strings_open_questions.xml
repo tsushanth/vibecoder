@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Кілька виборів, які можеш зробити лише ти</string>
+    <string name="open_questions_intro">Твій застосунок уже готовий і використовує рекомендовану відповідь. Обери іншу, і я оновлю застосунок.</string>
+    <string name="open_questions_recommended_label">%1$s (Рекомендовано)</string>
+    <string name="open_questions_using_now">Зараз використовується: %1$s</string>
+    <string name="open_questions_type_own">Введи свій варіант</string>
+    <string name="open_questions_send">Надіслати</string>
+    <string name="open_questions_kept">Залишаємо: %1$s</string>
+    <string name="open_questions_changing">Додаю твою відповідь до застосунку…</string>
+    <string name="open_questions_answered">Готово: твоя відповідь у застосунку.</string>
+    <string name="open_questions_failed">Не вдалося додати твою відповідь. Спробуй ще раз.</string>
+</resources>

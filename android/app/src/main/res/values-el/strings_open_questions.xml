@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Μερικές επιλογές που μπορείς να κάνεις μόνο εσύ</string>
+    <string name="open_questions_intro">Η εφαρμογή σου είναι έτοιμη και χρησιμοποιεί ήδη την προτεινόμενη απάντηση. Διάλεξε μια άλλη και θα ενημερώσω την εφαρμογή.</string>
+    <string name="open_questions_recommended_label">%1$s (Προτείνεται)</string>
+    <string name="open_questions_using_now">Προς το παρόν χρησιμοποιείται: %1$s</string>
+    <string name="open_questions_type_own">Γράψε τη δική σου</string>
+    <string name="open_questions_send">Αποστολή</string>
+    <string name="open_questions_kept">Διατηρείται: %1$s</string>
+    <string name="open_questions_changing">Προσθήκη της απάντησής σου στην εφαρμογή…</string>
+    <string name="open_questions_answered">Έτοιμο: η απάντησή σου μπήκε στην εφαρμογή.</string>
+    <string name="open_questions_failed">Δεν ήταν δυνατή η προσθήκη της απάντησής σου. Δοκίμασε ξανά.</string>
+</resources>

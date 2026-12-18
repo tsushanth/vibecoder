@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Unes quantes decisions que només pots prendre tu</string>
+    <string name="open_questions_intro">La teva aplicació ja està a punt i fa servir la resposta recomanada. Tria\'n una altra i actualitzaré l\'aplicació.</string>
+    <string name="open_questions_recommended_label">%1$s (Recomanat)</string>
+    <string name="open_questions_using_now">De moment s\'usa: %1$s</string>
+    <string name="open_questions_type_own">Escriu la teva</string>
+    <string name="open_questions_send">Envia</string>
+    <string name="open_questions_kept">Es manté: %1$s</string>
+    <string name="open_questions_changing">Afegint la teva resposta a l\'aplicació…</string>
+    <string name="open_questions_answered">Fet: la teva resposta ja és a l\'aplicació.</string>
+    <string name="open_questions_failed">No s\'ha pogut afegir la teva resposta. Torna-ho a provar.</string>
+</resources>

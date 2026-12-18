@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Czech), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Na jaké číslo na WhatsAppu mají chodit objednávky?",
+  "options": {
+   "sample": [
+    "Zatím použít ukázkové číslo",
+    "Objednávky budou chodit na ukázkové číslo (+1 202 555 0123), dokud nepřidáš své. Upozornění uvidíš jen ty."
+   ],
+   "copy": [
+    "Zákazníci si objednávku zkopírují",
+    "Bez odkazu na WhatsApp: zákazníci si zkopírují text objednávky a pošlou ti ho sami."
+   ]
+  },
+  "free": "Napiš své číslo s předvolbou země"
+ },
+ "shop.products": {
+  "question": "Co prodáváš?",
+  "options": {
+   "sample": [
+    "Ponechat ukázkové produkty",
+    "Obchod zobrazuje ukázkové produkty, dokud mi neřekneš ty své."
+   ]
+  },
+  "free": "Popiš své produkty (a ceny)"
+ },
+ "poll.voter_identity": {
+  "question": "Jak mají lidé uvést, kdo jsou?",
+  "options": {
+   "name": [
+    "Stačí napsat jméno",
+    "Rychlé pro všechny. Kdokoli s odkazem může hlasovat pod jakýmkoli jménem."
+   ],
+   "signin": [
+    "Přihlášení kódem z e-mailu",
+    "Jeden hlas na osobu, takže hlasy nejde zfalšovat. Každý potřebuje e-mailovou adresu."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Kdo určuje možnosti, o kterých se hlasuje?",
+  "options": {
+   "maker": [
+    "Ty (zatím ukázkové možnosti)",
+    "Aplikace zobrazuje ukázkové možnosti, dokud mi neřekneš ty své."
+   ],
+   "anyone": [
+    "Může přidat kdokoli",
+    "Každý, kdo má odkaz, může přidat nové možnosti."
+   ]
+  },
+  "free": "Napiš možnosti"
+ },
+ "booking.mode": {
+  "question": "Jak mají rezervace fungovat?",
+  "options": {
+   "request": [
+    "Žádosti, které potvrzuješ ty",
+    "Klienti pošlou žádost a ty ji s nimi potvrdíš."
+   ],
+   "instant": [
+    "Okamžitá rezervace",
+    "Termín se zabere hned, jakmile si ho někdo rezervuje."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Kdy se lidé mohou objednat?",
+  "options": {
+   "sample": [
+    "Zatím ukázkové hodiny",
+    "Pondělí až sobota, 9:00 až 18:00, dokud mi neřekneš své hodiny."
+   ]
+  },
+  "free": "Napiš své hodiny"
+ },
+ "booking.services": {
+  "question": "Co si mohou lidé rezervovat?",
+  "options": {
+   "sample": [
+    "Ponechat ukázkové služby",
+    "Aplikace zobrazuje ukázkové služby, dokud mi neřekneš ty své."
+   ]
+  },
+  "free": "Vypiš své služby (a ceny)"
+ },
+ "tracker.storage": {
+  "question": "Kam se mají tvoje záznamy ukládat?",
+  "options": {
+   "device": [
+    "Jen na tomto zařízení",
+    "Bez přihlášení. Tvoje záznamy zůstanou v tomto prohlížeči na tomto zařízení."
+   ],
+   "account": [
+    "Do tvého vlastního účtu",
+    "Přihlas se kódem z e-mailu a uvidíš své záznamy na jakémkoli zařízení."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Mají se nejvyšší skóre sdílet?",
+  "options": {
+   "device": [
+    "Jen na tomto zařízení",
+    "Každý hráč vidí svá vlastní nejlepší skóre."
+   ],
+   "shared": [
+    "Společný žebříček",
+    "Hráči napíšou jméno a všichni uvidí nejlepší skóre."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Jak těžká má hra být?",
+  "options": {
+   "ramp": [
+    "Začíná lehce, pak je těžší",
+    "Začít může každý a postupem hry je to těžší."
+   ],
+   "levels": [
+    "Výběr úrovně",
+    "Hráči si před každou hrou vyberou lehkou, normální nebo těžkou."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Kdo může asistenta používat?",
+  "options": {
+   "anyone": [
+    "Kdokoli s odkazem",
+    "Přihlášení není potřeba."
+   ],
+   "signin": [
+    "Jen přihlášení lidé",
+    "Lidé se nejdřív přihlásí kódem z e-mailu."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Na co se má asistent zaměřit?",
+  "options": {
+   "general": [
+    "Nechat to obecné",
+    "Přátelsky a jednoduše, na téma, které sis vybral(a)."
+   ]
+  },
+  "free": "Popiš téma, publikum nebo tón"
+ },
+ "business.users": {
+  "question": "Kdo to bude používat?",
+  "options": {
+   "me": [
+    "Jen ty",
+    "Tvoje data zůstanou jen u tebe."
+   ],
+   "team": [
+    "Ty a tvůj tým",
+    "Každý se přihlásí a všichni vidí stejná data."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Jakou měnu má používat?",
+  "options": {
+   "keep": [
+    "Ponechat aktuálně zobrazenou měnu",
+    "Můžeš ji kdykoli změnit."
+   ]
+  },
+  "free": "Napiš měnu"
+ },
+ "site.contact": {
+  "question": "Jak se ti mají návštěvníci ozvat?",
+  "options": {
+   "sample": [
+    "Zatím ukázkový e-mail",
+    "Stránka zobrazuje ukázkovou adresu, dokud nepřidáš svou."
+   ],
+   "form": [
+    "Formulář pro zprávu",
+    "Návštěvníci pošlou zprávu, kterou uvidíš jen ty."
+   ]
+  },
+  "free": "Napiš svůj e-mail nebo telefon"
+ },
+ "app.name": {
+  "question": "Jak se to jmenuje?",
+  "options": {
+   "keep": [
+    "Ponechat název, který jsem vybral(a)",
+    "Přejmenovat to můžeš kdykoli."
+   ]
+  },
+  "free": "Napiš název"
+ }
+}

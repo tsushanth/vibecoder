@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Mõned valikud, mille saad teha ainult sina</string>
+    <string name="open_questions_intro">Sinu rakendus on valmis ja kasutab juba soovitatud vastust. Vali mõni teine ja ma uuendan rakendust.</string>
+    <string name="open_questions_recommended_label">%1$s (Soovitatud)</string>
+    <string name="open_questions_using_now">Praegu kasutusel: %1$s</string>
+    <string name="open_questions_type_own">Kirjuta oma vastus</string>
+    <string name="open_questions_send">Saada</string>
+    <string name="open_questions_kept">Jääb alles: %1$s</string>
+    <string name="open_questions_changing">Lisan sinu vastuse rakendusse…</string>
+    <string name="open_questions_answered">Valmis: sinu vastus on rakenduses.</string>
+    <string name="open_questions_failed">Vastuse lisamine ebaõnnestus. Palun proovi uuesti.</string>
+</resources>

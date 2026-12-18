@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Ukukhetha okumbalwa okwenziwa nguwe kuphela</string>
+    <string name="open_questions_intro">I-app yakho isilungile futhi isivele isebenzisa impendulo esikunikezela yona. Khetha enye futhi ngizokwenza kabusha i-app.</string>
+    <string name="open_questions_recommended_label">%1$s (Okunconyiwe)</string>
+    <string name="open_questions_using_now">Kusebenza manje: %1$s</string>
+    <string name="open_questions_type_own">Bhala eyakho</string>
+    <string name="open_questions_send">Thumela</string>
+    <string name="open_questions_kept">Kugcinwa: %1$s</string>
+    <string name="open_questions_changing">Kufakwa impendulo yakho ku-app…</string>
+    <string name="open_questions_answered">Kwenziwe: impendulo yakho isiku-app.</string>
+    <string name="open_questions_failed">Ayikwazanga ukufaka impendulo yakho. Sicela uzame futhi.</string>
+</resources>

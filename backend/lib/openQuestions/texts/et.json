@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Estonian), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Millisele WhatsAppi numbrile peaksid tellimused minema?",
+  "options": {
+   "sample": [
+    "Kasuta praegu näidisnumbrit",
+    "Tellimused lähevad näidisnumbrile (+1 202 555 0123), kuni lisad oma numbri. Meeldetuletus on nähtav ainult sulle."
+   ],
+   "copy": [
+    "Kliendid kopeerivad oma tellimuse",
+    "WhatsAppi linki pole: kliendid kopeerivad tellimuse teksti ja saadavad selle sulle ise."
+   ]
+  },
+  "free": "Sisesta oma number koos riigikoodiga"
+ },
+ "shop.products": {
+  "question": "Mida sa müüd?",
+  "options": {
+   "sample": [
+    "Jäta näidistooted",
+    "Pood näitab näidistooteid, kuni sa mulle enda omad ütled."
+   ]
+  },
+  "free": "Kirjelda oma tooteid (ja hindu)"
+ },
+ "poll.voter_identity": {
+  "question": "Kuidas peaksid inimesed ennast tutvustama?",
+  "options": {
+   "name": [
+    "Lihtsalt sisesta nimi",
+    "Kiire kõigile. Igaüks, kellel on link, saab hääletada suvalise nime all."
+   ],
+   "signin": [
+    "Logi sisse e-postiga saadetud koodiga",
+    "Üks hääl inimese kohta, nii et hääli ei saa võltsida. Kõigil peab olema e-posti aadress."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Kes määrab valikud, mille poolt hääletatakse?",
+  "options": {
+   "maker": [
+    "Sina (praegu näidisvalikud)",
+    "Rakendus näitab näidisvalikuid, kuni sa mulle enda omad ütled."
+   ],
+   "anyone": [
+    "Igaüks saab valiku lisada",
+    "Kõik, kellel on link, saavad lisada uusi valikuid."
+   ]
+  },
+  "free": "Sisesta valikud"
+ },
+ "booking.mode": {
+  "question": "Kuidas peaksid broneeringud toimima?",
+  "options": {
+   "request": [
+    "Päringud, mille sina kinnitad",
+    "Kliendid saadavad päringu ja sina kinnitad selle nendega."
+   ],
+   "instant": [
+    "Kohene broneerimine",
+    "Aeg läheb kinni kohe, kui keegi selle broneerib."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Millal saavad inimesed broneerida?",
+  "options": {
+   "sample": [
+    "Praegu näidisajad",
+    "Esmaspäevast laupäevani kell 9:00–18:00, kuni sa mulle oma ajad ütled."
+   ]
+  },
+  "free": "Sisesta oma ajad"
+ },
+ "booking.services": {
+  "question": "Mida saavad inimesed broneerida?",
+  "options": {
+   "sample": [
+    "Jäta näidisteenused",
+    "Rakendus näitab näidisteenuseid, kuni sa mulle enda omad ütled."
+   ]
+  },
+  "free": "Loetle oma teenused (ja hinnad)"
+ },
+ "tracker.storage": {
+  "question": "Kuhu sinu kirjed salvestada?",
+  "options": {
+   "device": [
+    "Ainult sellesse seadmesse",
+    "Sisselogimist pole. Sinu kirjed jäävad sellesse brauserisse selles seadmes."
+   ],
+   "account": [
+    "Sinu enda kontole",
+    "Logi sisse e-postiga saadetud koodiga ja näed oma kirjeid igas seadmes."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Kas parimad tulemused peaksid olema jagatud?",
+  "options": {
+   "device": [
+    "Ainult selles seadmes",
+    "Iga mängija näeb oma parimaid tulemusi."
+   ],
+   "shared": [
+    "Ühine edetabel",
+    "Mängijad sisestavad nime ja kõik näevad parimaid tulemusi."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Kui raske see peaks olema?",
+  "options": {
+   "ramp": [
+    "Algab lihtsalt, läheb raskemaks",
+    "Igaüks saab alustada ja mida edasi, seda raskem on."
+   ],
+   "levels": [
+    "Vali tase",
+    "Mängijad valivad enne iga mängu lihtsa, tavalise või raske taseme."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Kes saab assistenti kasutada?",
+  "options": {
+   "anyone": [
+    "Igaüks, kellel on link",
+    "Sisselogimist pole vaja."
+   ],
+   "signin": [
+    "Ainult sisselogitud inimesed",
+    "Inimesed logivad kõigepealt sisse e-postiga saadetud koodiga."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Millele peaks assistent keskenduma?",
+  "options": {
+   "general": [
+    "Hoia see üldine",
+    "Sõbralik ja lihtne, teemal, mida soovisid."
+   ]
+  },
+  "free": "Kirjelda teemat, sihtrühma või tooni"
+ },
+ "business.users": {
+  "question": "Kes seda kasutab?",
+  "options": {
+   "me": [
+    "Ainult sina",
+    "Sinu andmed jäävad sinule."
+   ],
+   "team": [
+    "Sina ja sinu meeskond",
+    "Iga inimene logib sisse ja kõik näevad samu andmeid."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Millist valuutat see peaks kasutama?",
+  "options": {
+   "keep": [
+    "Jäta praegu näidatud valuuta",
+    "Saad seda igal ajal muuta."
+   ]
+  },
+  "free": "Sisesta valuuta"
+ },
+ "site.contact": {
+  "question": "Kuidas peaksid külastajad sinuga ühendust võtma?",
+  "options": {
+   "sample": [
+    "Praegu näidise e-post",
+    "Leht näitab näidisaadressi, kuni lisad oma."
+   ],
+   "form": [
+    "Sõnumivorm",
+    "Külastajad saadavad sõnumi, mida näed ainult sina."
+   ]
+  },
+  "free": "Sisesta oma e-post või telefon"
+ },
+ "app.name": {
+  "question": "Mis selle nimi on?",
+  "options": {
+   "keep": [
+    "Jäta nimi, mille valisin",
+    "Saad seda igal ajal ümber nimetada."
+   ]
+  },
+  "free": "Sisesta nimi"
+ }
+}
