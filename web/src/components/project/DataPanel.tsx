@@ -102,7 +102,8 @@ export function DataPanel({ projectId, reloadKey }: Props) {
   // No app database (or the table view is off): the panel still shows the visitor numbers.
   const data = load.state === 'ready' ? load.data : null;
   const table: DataTable | undefined = data?.tables.find((x) => x.name === viewing);
-  const columnLabel = (name: string) => (name === 'submitter' ? t('data.submitter') : name === 'created_at' ? t('data.createdAt') : name);
+  // a contact typed by a visitor who did not sign in (a "submit" table) is shown as typed, and marked as not checked by anyone
+  const columnLabel = (c: { name: string; type?: string }) => (c.name === 'submitter' ? t('data.submitter') : c.name === 'created_at' ? t('data.createdAt') : c.type === 'unverified' ? `${c.name} · ${t('data.notVerified')}` : c.name);
 
   return (
     <section className="border-t border-border py-6" aria-labelledby="data-title">
@@ -186,7 +187,7 @@ export function DataPanel({ projectId, reloadKey }: Props) {
                         <thead className="sr-only @xl:not-sr-only @xl:table-header-group @xl:sticky @xl:top-0 @xl:bg-surface @xl:text-xs @xl:text-muted">
                           <tr className="@xl:table-row">
                             {rows.data.columns.filter((c) => c.name !== 'id').map((c) => (
-                              <th key={c.name} scope="col" className="px-3 py-2 font-medium">{columnLabel(c.name)}</th>
+                              <th key={c.name} scope="col" className="px-3 py-2 font-medium">{columnLabel(c)}</th>
                             ))}
                             <th scope="col" className="px-3 py-2" />
                           </tr>
@@ -198,7 +199,7 @@ export function DataPanel({ projectId, reloadKey }: Props) {
                               <tr key={id || i} className="block px-3 py-2 align-top @xl:table-row @xl:p-0">
                                 {rows.data.columns.filter((c) => c.name !== 'id').map((c) => (
                                   // A text node in a cell: a value holding markup, a link or an image address is shown as characters.
-                                  <td key={c.name} data-label={columnLabel(c.name)} className="block min-w-0 whitespace-pre-wrap py-1 [overflow-wrap:anywhere] before:block before:text-xs before:text-muted before:content-[attr(data-label)] @xl:table-cell @xl:px-3 @xl:py-2 @xl:before:hidden">{cellText(row[c.name])}</td>
+                                  <td key={c.name} data-label={columnLabel(c)} className="block min-w-0 whitespace-pre-wrap py-1 [overflow-wrap:anywhere] before:block before:text-xs before:text-muted before:content-[attr(data-label)] @xl:table-cell @xl:px-3 @xl:py-2 @xl:before:hidden">{cellText(row[c.name])}</td>
                                 ))}
                                 <td className="block py-1 @xl:table-cell @xl:px-3 @xl:py-2 @xl:text-right">
                                   {id && (

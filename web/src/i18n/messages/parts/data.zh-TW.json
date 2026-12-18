@@ -18,7 +18,10 @@
       "public_read": "所有人，無論是否登入",
       "authenticated": "所有已登入的人",
       "private": "應用內沒有人",
-      "inbox": "你，以及每個人讀取自己的項目"
+      "inbox": "你，以及每個人讀取自己的項目",
+      "submit": "只有你（訪客無需登入即可傳送）",
+      "guest": "所有人；任何人無需登入即可新增",
+      "maker_write": "所有人可讀；只有你可新增或修改"
     },
     "rows": "{count, plural, other {# 列}}",
     "notShown": "這些項目屬於各人自己，因此不會顯示在這裡。",
@@ -26,6 +29,7 @@
     "close": "關閉",
     "noRows": "這個資料表沒有任何列。",
     "submitter": "傳送者",
+    "notVerified": "未經驗證",
     "createdAt": "新增時間",
     "cutNote": "較長的文字在這裡會被縮短。匯出的檔案包含完整內容。",
     "page": "第 {page} 頁",

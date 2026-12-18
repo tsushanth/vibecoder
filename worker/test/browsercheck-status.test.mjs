@@ -51,7 +51,7 @@ test('server.js stores the check of the delivered app and sends it on the ready 
     assert.match(src, /status: browser \}\), \{ on: ADMIN_ON/, 'the build check fills the status');
     assert.match(src, /check: checkSummary\(browser, r\.unresolved\)(, \.\.\.\(tested\.report && \{ selfTest: tested\.report \}\))? \}/, 'runDirect returns it');
     assert.match(src, /\.\.\.\(result\.check && \{ check: result\.check \}\)/, 'the result carries it');
-    assert.match(src, /\.\.\.\(data\.check && \{ check: data\.check \}\)(, \.\.\.\(data\.selfTest && \{ selfTest: data\.selfTest \}\))? \}, 30000, 'ready'\)/, 'the callback carries it');
+    assert.match(src, /\.\.\.\(data\.check && \{ check: data\.check \}\)(, \.\.\.\(data\.selfTest && \{ selfTest: data\.selfTest \}\))? \}, 30000, 'ready'(, \{ requestId \})?\)/, 'the callback carries it');
 });
 
 // The 18 Dec French salon opened blank on the real preview: it only drew its screens from vibe.auth.onChange, which never fires for a

@@ -7,9 +7,10 @@ import { fileURLToPath } from 'node:url';
 import { KNOWN_CONNECTORS, MANIFEST_FILE, declaredCatalog, parseManifestFile, rawConnectorNames } from './connectors.js';
 import { SCHEMA_FILE, normalisedSchema, schemaProblems } from './dataschema.js';
 import { VIBE_INBOX_RULE } from './inbox.js';
+import { VIBE_SUBMIT_RULE } from './submitmode.js';
 import { JOBS_FILE, jobConnectorNames, jobsProblems, normalisedJobs } from './jobsfile.js';
 import { notifyProblems, payProblems } from './paynotify.js';
-import { usesAuthCode, usesAuthGoogle, usesMaker, withSdkFlags } from './sdkflags.js';
+import { usesAuthCode, usesAuthGoogle, usesMaker, usesSubmit, submitOn, withSdkFlags } from './sdkflags.js';
 import { verifyProblems } from './verifycheck.js';
 
 // Built-in connector names the proxy offers every app (see platform/vibe-proxy/builtins.js). Keep in sync (lib/connectors.js).
@@ -163,7 +164,7 @@ function vibeCoreProblems(files, { enabled, verify = false }) {
  * Returns a copy of files with the real vibe.js added when the app uses it, any model-written vibe.js removed, and the
  * connector manifest and table schema replaced by their validated, normalised forms (dropped when invalid, empty, misplaced or the proxy is off).
  */
-export function injectSdk(files, { sdk, enabled, verifySdk = null, authCode = false, authGoogle = false, maker = false }) {
+export function injectSdk(files, { sdk, enabled, verifySdk = null, authCode = false, authGoogle = false, maker = false, submit = submitOn() }) {
     const out = {};
     for (const [p, c] of Object.entries(files)) {
         if (isVibeSdkFile(p)) continue;
@@ -188,7 +189,7 @@ export function injectSdk(files, { sdk, enabled, verifySdk = null, authCode = fa
     // verifySdk is passed only when the verify flag is on; an app that does not use vibe.verify still gets exactly the plain vibe.js
     if (enabled && sdk && usesVibe(out, { verify: Boolean(verifySdk) })) {
         // the code and Google sign-in calls are part of an app's SDK only when switched on, or when the app already calls them
-        const own = withSdkFlags(sdk, { authCode: authCode || usesAuthCode(out), authGoogle: authGoogle || usesAuthGoogle(out), maker: maker || usesMaker(out) });
+        const own = withSdkFlags(sdk, { authCode: authCode || usesAuthCode(out), authGoogle: authGoogle || usesAuthGoogle(out), maker: maker || usesMaker(out), submit: submit || usesSubmit(out) });
         out['vibe.js'] = verifySdk && usesVerify(out) ? `${own}\n${verifySdk}` : own;
     }
     return out;
@@ -203,7 +204,7 @@ Load it first in index.html: <script src="vibe.js"></script> (do not write vibe.
   2. const fc = await vibe.api("nws", "/gridpoints/" + gridId + "/" + gridX + "," + gridY + "/forecast"); read fc.properties.periods.
   Also allowed: "/alerts/active" with query like { point: lat + "," + lon }. Offer preset cities with coordinates, or navigator.geolocation, because the app cannot look up a city name.
 - vibe.ai.ask(prompt, { system }) returns a Promise of the reply text. vibe.ai.chat(messages, { maxTokens, temperature }) takes [{ role: "user" | "assistant" | "system", content }] and returns { text, usage }. Keep prompts short (under 8000 characters in total); replies are short. You cannot choose the model.
-- Every call can fail. Always catch errors and show a friendly message: err.status 429 means slow down (err.retryAfter seconds), err.status 0 means offline or timed out, err.code names the reason. The rest of the app must keep working.
+- Every call can fail. Always catch errors and show a friendly message: err.status 429 means slow down (err.retryAfter seconds), err.status 0 means offline or timed out, err.code names the reason. The rest of the app must keep working. err.code "ai_limit_reached" (429) means the app's AI is used up for today: show err.message (already in the visitor's language) where the AI answer would go, and keep the rest of the app working.
 - Never ask the user for an API key and never put a key in the code. The platform adds keys on the server. No other network calls: no other fetch, no CDNs, no external scripts.
 - A [SECRET:NAME] placeholder in the request means the creator stored that credential in the platform vault and the proxy injects it into upstream requests on the server. The app must never contain the value, and must not contain the placeholder text in its code either; never ask the user for the key. Only connectors that exist can use it, so do not invent a call that needs it.
 - Third-party APIs that need a key (weather outside the US, stocks, news, maps and so on): use one ONLY when the app really needs live data that "nws" cannot give and you are sure of the API's real host and paths. Declare it in a file named vibe.manifest.json at the project root (an ordinary <file> block), then call it with vibe.api("<connector>", path, { query }) exactly like "nws". Example:
@@ -311,5 +312,5 @@ The published app has a tiny platform function, window.vibeTrack(name), that cou
 `;
 export const TRACK_RULES_ON = process.env.VIBE_TRACK_RULES !== 'off';
 
-export const withVibeRules = (rules, enabled, { verify = false, inbox = false, track = TRACK_RULES_ON } = {}) =>
-    `${enabled ? `${rules}\n${VIBE_RULES}${inbox ? VIBE_INBOX_RULE : ''}${verify ? VIBE_VERIFY_RULES : ''}` : rules}${track ? VIBE_TRACK_RULES : ''}`;
+export const withVibeRules = (rules, enabled, { verify = false, inbox = false, submit = submitOn(), track = TRACK_RULES_ON } = {}) =>
+    `${enabled ? `${rules}\n${VIBE_RULES}${inbox ? VIBE_INBOX_RULE : ''}${submit ? VIBE_SUBMIT_RULE : ''}${verify ? VIBE_VERIFY_RULES : ''}` : rules}${track ? VIBE_TRACK_RULES : ''}`;

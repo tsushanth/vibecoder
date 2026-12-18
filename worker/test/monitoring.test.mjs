@@ -26,6 +26,14 @@ test('callback: 2xx is delivered and silent; non-2xx and network errors report o
     assert.equal(JSON.stringify(got).includes('10.0.0.1'), false);
 });
 
+test('callback: every failure is also logged with the request id and the HTTP status, never the payload', async () => {
+    const lines = []; const log = (l) => lines.push(l); const report = () => {};
+    await deliverCallback('http://api.test/x', { secret: 'S', question: 'Q?' }, 1000, 'question', { fetchImpl: async () => new Response('no', { status: 502 }), report, log, requestId: 'req-1' });
+    await deliverCallback('http://api.test/x', { secret: 'S' }, 1000, 'reply', { fetchImpl: async () => { throw Object.assign(new Error('connect ECONNREFUSED 10.0.0.1'), { name: 'TypeError' }); }, report, log, requestId: 'req-2' });
+    await deliverCallback('http://api.test/x', { secret: 'S' }, 1000, 'ready', { fetchImpl: async () => new Response('{}', { status: 200 }), report, log, requestId: 'req-3' });
+    assert.deepEqual(lines, ['[req-1] question callback rejected: HTTP 502', '[req-2] reply callback failed: TypeError']);
+});
+
 test('streak gate: trips once at the threshold, resets on success', () => {
     const trips = []; const g = createStreakGate(3, (w) => trips.push(w));
     g.fail('a'); g.fail('b'); assert.equal(trips.length, 0);

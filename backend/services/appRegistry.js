@@ -87,6 +87,27 @@ async function syncMaker(proxyAdmin, subdomain, projectId, source, log) {
     try { await proxyAdmin.setMaker(subdomain, typeof email === 'string' ? email : null); } catch (e) { if (e?.code !== 'not_found') log(`[proxy] maker failed app=${subdomain} code=${e?.code || 'error'}`); }
 }
 
+const OWNER_TIERS = new Set(['free', 'pro', 'team']);
+/** The account that made the project and its effective tier (VIBEBUILD_ALL_FREE counts), or null. `source.owner` skips the lookup (tests). */
+export async function ownerFor(projectId, { supabase, getStatus } = {}) {
+    try {
+        const db = supabase || (await import('../config/database.js')).supabase;
+        const { data: project } = await db.from('projects').select('creator_id').eq('id', projectId).maybeSingle();
+        const owner = typeof project?.creator_id === 'string' && project.creator_id ? project.creator_id : null;
+        if (!owner) return null;
+        const status = await (getStatus || (await import('./subscriptionService.js')).getSubscriptionStatus)(owner);
+        return { owner, tier: OWNER_TIERS.has(status?.tier) ? status.tier : 'free' };
+    } catch { return null; }
+}
+
+// The per-maker AI budget on the proxy sums the AI spend of every app an account made. Unknown owner: cleared, so a reused subdomain
+// never counts against a previous project's maker. Never fails a deploy; 404 means the proxy predates the route.
+async function syncOwner(proxyAdmin, subdomain, projectId, source, log) {
+    if (typeof proxyAdmin.setOwner !== 'function' || !projectId) return;
+    const o = source.owner !== undefined ? source.owner : await ownerFor(projectId);
+    try { await proxyAdmin.setOwner(subdomain, o?.owner ?? null, o?.tier ?? 'free'); } catch (e) { if (e?.code !== 'not_found') log(`[proxy] owner failed app=${subdomain} code=${e?.code || 'error'}`); }
+}
+
 export async function registerDeployedApp(proxyAdmin, subdomain, log = console.warn, source = {}) {
     if (!proxyAdmin?.configured || typeof subdomain !== 'string' || !SUBDOMAIN.test(subdomain)) return false;
     if (UUID_LIKE.test(subdomain)) return false; // project ids are the platform's own app ids
@@ -112,6 +133,7 @@ export async function registerDeployedApp(proxyAdmin, subdomain, log = console.w
             if (jobs && source.result && typeof source.result === 'object') source.result.jobsStatus = jobs;
         }
         await syncMaker(proxyAdmin, subdomain, projectId, source, log);
+        await syncOwner(proxyAdmin, subdomain, projectId, source, log);
         await proxyAdmin.setEnabled(subdomain, true);
         return true;
     } catch (e) {

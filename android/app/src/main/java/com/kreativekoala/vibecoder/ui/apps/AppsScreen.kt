@@ -78,7 +78,7 @@ fun AppsScreen(
     viewModel: AppsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val visibleProjects = appsVisible(uiState.projects)
+    val visibleProjects = remember(uiState.projects) { appsOrder(appsVisible(uiState.projects)) }
     val context = LocalContext.current
     val isPremium = remember { MainActivity.isPremiumUser(context) }
 

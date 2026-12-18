@@ -9,6 +9,8 @@
 //     drops the event when too many inserts are already pending, and backs off when the table is missing (migration not applied).
 
 import { REFUSAL_REASONS } from './refusalReasons.js';
+import { PROMPT_SOURCES, CHIP_IDS, CHIP_LOCALES, PROMPT_LANGS, LANDING_ARMS } from './promptTags.js';
+import { PROMPT_SCRIPTS } from './promptLanguage.js';
 
 export const EVENTS = Object.freeze([
     'signup_completed',
@@ -100,6 +102,18 @@ export const EVENTS = Object.freeze([
     'data_panel_opened',
     'data_export',
     'data_row_deleted',
+    // Language-first entry (docs/language-first-chips.md; written only when LANGUAGE_FIRST_ENABLED=true). chip_tapped: a starter chip was
+    // tapped (props chip_id, lang). prompt_source / prompt_lang: written once when a new build starts, with the prompt_source / chip_id /
+    // lf_lang props (closed lists in lib/promptTags.js); build_started carries the same props so a funnel needs no join.
+    'chip_tapped',
+    'chip_set_shown', // a chip set was shown, once per page view (the denominator for chip_tapped); props chip_set, lang
+    'prompt_source',
+    'prompt_lang',
+    // Activation milestones (once per person: unique index app_events_milestone_once). first_project / second_project: the person's
+    // first / second project row; first_build_success: their first build that finished ready. All carry the growth props below.
+    'first_project',
+    'second_project',
+    'first_build_success',
 ]);
 const EVENT_SET = new Set(EVENTS);
 
@@ -189,6 +203,19 @@ const PROP_VALIDATORS = Object.freeze({
     question_id: (v) => (typeof v === 'string' && /^[a-z]{1,16}\.[a-z_]{1,32}$/.test(v) ? v : undefined), // an open question's catalogue id (lib/openQuestions)
     question_ids: (v) => (typeof v === 'string' && /^[a-z]{1,16}\.[a-z_]{1,32}(?:,[a-z]{1,16}\.[a-z_]{1,32}){0,2}$/.test(v) ? v : undefined),
     answer_how: oneOf(['keep', 'option', 'text']),
+    prompt_source: oneOf(PROMPT_SOURCES),
+    chip_id: oneOf(CHIP_IDS),
+    chip_set: oneOf(CHIP_LOCALES),
+    lf_arm: oneOf(LANDING_ARMS),
+    // Growth props (lib/growth.js): where and in which language. Closed shapes only, so free text cannot be stored.
+    locale: (v) => (typeof v === 'string' && /^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|\d{3}))?$/.test(v) ? v : undefined),
+    country: (v) => (typeof v === 'string' && /^[A-Z]{2}$/.test(v) ? v : undefined),
+    // ISO 639-1 code, 'und', or a Latin-letter bucket: hi-Latn (Hindi/Urdu typed in Latin letters), bn-Latn, und-Latn (lib/promptLanguage.js)
+    prompt_lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2,3}(?:-Latn)?|und(?:-Latn)?)$/.test(v) ? v : undefined),
+    lf_lang: oneOf(PROMPT_LANGS), // the language-first label (lib/promptLang.js), only while LANGUAGE_FIRST_ENABLED=true; a different vocabulary from prompt_lang
+    ui_lang: (v) => (typeof v === 'string' && /^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|\d{3}))?$/.test(v) ? v : undefined), // the language the app was showing
+    prompt_script: oneOf(PROMPT_SCRIPTS),
+    internal: bool,
     lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2}|zh-(?:TW|HK))$/.test(v) ? v : undefined), // the UI language the person saw, two letters
 });
 export const PROP_KEYS = Object.freeze(Object.keys(PROP_VALIDATORS));
@@ -253,8 +280,9 @@ const MISSING_TABLE = (error) => error && (error.code === '42P01' || error.code 
 /**
  * @param {{ getClient: () => any, timeoutMs?: number, maxInFlight?: number, backoffMs?: number, enabled?: () => boolean, log?: Console }} deps
  */
-export function createAppEvents({ getClient, timeoutMs = 2000, maxInFlight = 50, backoffMs = 60_000, enabled = () => true, log = console } = {}) {
+export function createAppEvents({ getClient, timeoutMs = 2000, maxInFlight = 50, backoffMs = 60_000, enabled = () => true, log = console, enrich = null, enrichTimeoutMs = 800 } = {}) {
     let inFlight = 0;
+    const enrichTail = new Map(); // userId -> the person's latest pending lookup (see record)
     let backoffUntil = 0;
     let warnedMissing = false;
     let warnedError = false;
@@ -272,6 +300,27 @@ export function createAppEvents({ getClient, timeoutMs = 2000, maxInFlight = 50,
             if (Date.now() < backoffUntil) return { ok: false, reason: 'backoff' };
             const client = getClient();
             if (!client) return { ok: false, reason: 'disabled' };
+
+            // What is known about the person (internal flag, locale, country) rides on every event of theirs; props the caller
+            // passed explicitly win. Best effort and time-boxed: an event is never lost, and never delayed past enrichTimeoutMs for it.
+            // One person's events look this up in the order they were emitted, so a slow first lookup cannot let a later event of the
+            // same person (a build_failed right after its build_started) reach the table first.
+            if (enrich && row.user_id) {
+                const uid = row.user_id;
+                const prev = enrichTail.get(uid) || Promise.resolve();
+                const mine = prev.then(async () => {
+                    let t;
+                    try {
+                        return await Promise.race([Promise.resolve(enrich(uid)), new Promise((resolve) => { t = setTimeout(resolve, enrichTimeoutMs, null); t.unref?.(); })]);
+                    } catch { return null; } finally { clearTimeout(t); }
+                });
+                enrichTail.set(uid, mine);
+                mine.then(() => { if (enrichTail.get(uid) === mine) enrichTail.delete(uid); });
+                try {
+                    const extra = await mine;
+                    if (extra) row.props = { ...cleanProps(extra), ...row.props };
+                } catch { /* an event does not need its enrichment */ }
+            }
 
             const ctl = new AbortController();
             timer = setTimeout(() => ctl.abort(), timeoutMs);

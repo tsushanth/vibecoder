@@ -58,6 +58,7 @@ import { startNextStepNotifySweep } from './lib/nextStepNotifySweep.js';
 import { askEnabled, createAskSweep } from './lib/askFlow.js';
 import { appEvents } from './lib/appEventsInstance.js';
 import { sendPushToUser } from './services/pushService.js';
+import { startMakerAiNotices } from './services/makerAiNotices.js';
 import { WORKER_URL, WORKER_SECRET } from './config/constants.js';
 import { useSupabaseForSpend, costGuard } from './lib/costGuard.js';
 
@@ -109,6 +110,8 @@ app.use('/api/subscriptions/portal', cors({ origin: WEB_ORIGINS }), createBillin
 app.locals.proxyAdmin = proxyAdmin;
 // Keep each published app's usage caps in step with its creator's plan (also handles expiries and downgrades). TIER_SWEEP_MS=0 turns it off.
 if (process.env.NODE_ENV !== 'test') app.locals.tierSweep = startTierSweep({ supabase, proxyAdmin, getStatus: getSubscriptionStatus, intervalMs: Number(process.env.TIER_SWEEP_MS ?? 15 * 60_000) }); // used by the deploy routes to register deployed apps with the proxy
+// The "80% of today's AI budget" notice to makers, queued by the proxy (services/makerAiNotices.js); off with MAKER_AI_NOTICES_ENABLED=false.
+if (process.env.NODE_ENV !== 'test') startMakerAiNotices({ proxyAdmin, send: sendPushToUser });
 app.use(cors({
     origin: [
         'https://vibebuild.cc',

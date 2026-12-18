@@ -14,7 +14,7 @@ test('loads required settings and applies defaults', () => {
     assert.equal(c.limits.perAppPerMin, 120);
     assert.equal(c.limits.dailyCalls, 5000);
     assert.equal(c.limits.dailySpendMicros, 50_000);       // $0.05 per app per day
-    assert.equal(c.platformAiDailyMicros, 2_000_000);       // $2 per day across all apps (unconfirmed default)
+    assert.equal(c.platformAiDailyMicros, 10_000_000);      // $10 per day across all apps (owner 2026-12-18)
 });
 
 test('overrides are read from the environment as numbers', () => {

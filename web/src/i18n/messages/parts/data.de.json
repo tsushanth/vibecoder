@@ -18,7 +18,10 @@
       "public_read": "Alle, angemeldet oder nicht",
       "authenticated": "Alle, die angemeldet sind",
       "private": "Niemand in der App",
-      "inbox": "Du und jede Person für ihre eigenen Einträge"
+      "inbox": "Du und jede Person für ihre eigenen Einträge",
+      "submit": "Nur du (Besucher senden ohne Anmeldung)",
+      "guest": "Alle; jeder fügt ohne Anmeldung hinzu",
+      "maker_write": "Alle lesen; nur du fügst hinzu oder änderst"
     },
     "rows": "{count, plural, one {# Zeile} other {# Zeilen}}",
     "notShown": "Diese Einträge gehören jeweils einer Person und werden hier deshalb nicht angezeigt.",
@@ -26,6 +29,7 @@
     "close": "Schließen",
     "noRows": "Diese Tabelle hat keine Zeilen.",
     "submitter": "Gesendet von",
+    "notVerified": "nicht bestätigt",
     "createdAt": "Hinzugefügt",
     "cutNote": "Langer Text wird hier gekürzt. Der Export enthält ihn vollständig.",
     "page": "Seite {page}",

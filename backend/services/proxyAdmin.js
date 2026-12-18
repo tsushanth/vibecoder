@@ -58,6 +58,12 @@ export function createProxyAdmin({ baseUrl, token, fetchImpl = globalThis.fetch,
         // The app's maker (platform/auth/maker.js): their sign-in address, stored on the proxy only as a keyed hash; null removes it.
         setMaker: (appId, email) => call('POST', `/admin/apps/${enc(appId)}/maker`, { email: typeof email === 'string' ? email : null }),
         getApp: (appId) => call('GET', `/admin/apps/${enc(appId)}`),
+        // Who made the app, for the per-maker AI budget (platform/vibe-proxy/makerBudget.js): the account id (never an email) and its tier.
+        // Setting it moves every app of that account to the tier; null removes it.
+        setOwner: (appId, owner, tier = 'free') => call('POST', `/admin/apps/${enc(appId)}/owner`, { owner: typeof owner === 'string' ? owner : null, tier }),
+        // The "80% of today's AI budget" notices waiting to be sent to makers: [{ owner, day, spentMicros, budgetMicros }].
+        makerAiWarnings: async () => (await call('GET', '/admin/maker-ai/warnings'))?.warnings || [],
+        ackMakerAiWarning: (owner, day) => call('POST', '/admin/maker-ai/warnings/ack', { owner, day }),
         // Removes the app and what its end users stored (files, database, accounts, jobs). Rejects with unknown_app when it is not registered,
         // files_not_removed or storage_unavailable (nothing was dropped; safe to repeat).
         purgeApp: (appId) => call('DELETE', `/admin/apps/${enc(appId)}`),

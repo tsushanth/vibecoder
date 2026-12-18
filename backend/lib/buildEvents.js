@@ -3,6 +3,7 @@
 // Pure in-memory bookkeeping (bounded, TTL) plus fire-and-forget emits; nothing here can throw into a route.
 import { promptLengthBucket } from './appEvents.js';
 import { bundleUsesBackend } from './bundleBackend.js';
+import { pickContext } from './growthProps.js';
 
 const START_TTL_MS = 60 * 60 * 1000;
 const MAX_ENTRIES = 5000;
@@ -19,21 +20,35 @@ function prune(map, ttlMs, now) {
 /**
  * @param {{ emit: Function, getClient?: () => any, now?: () => number }} deps
  */
-export function createBuildEvents({ emit, getClient = () => null, now = Date.now }) {
+export function createBuildEvents({ emit, getClient = () => null, now = Date.now, projectContext = async () => ({}), readyMilestones = async () => ({ events: [], settled: false }) }) {
     const starts = new Map();   // projectId -> { at, userId, kind }
     const plans = new Map();    // userId -> time of the last /plan call
     const logins = new Map();   // userId -> time of the last login event
+    const settled = new Set(); // people clearly past the activation milestones (this process stops asking about them)
 
-    /** Records that a build started and emits build_started. `prompt` is used only for its length. */
-    function buildStarted({ projectId, userId, source, prompt, kind = 'new' }) {
+    /**
+     * Records that a build started and emits build_started. `prompt` is used only for its length. `ctx` (lib/growthProps.js) is the
+     * growth context (locale, country, prompt_lang, prompt_script); `trusted` says whether the caller proved who they are. `tags`
+     * (lib/promptTags.js, only passed when LANGUAGE_FIRST_ENABLED=true) are the prompt_source / chip_id / lf_lang props; they ride
+     * on build_started and are also written as their own prompt_source and prompt_lang events. Without `tags` nothing here changes.
+     * Two language labels, two keys: prompt_lang is the growth detector (lib/promptLanguage.js, also projects.prompt_lang), lf_lang the
+     * language-first one (lib/promptLang.js). They use different vocabularies, so they never share a key.
+     */
+    function buildStarted({ projectId, userId, source, prompt, kind = 'new', tags, ctx, trusted }) {
         try {
             const t = now();
-            if (projectId) { prune(starts, START_TTL_MS, t); starts.set(projectId, { at: t, userId: userId || null, kind, source }); }
+            if (projectId) { prune(starts, START_TTL_MS, t); starts.set(projectId, { at: t, userId: userId || null, kind, source, ctx: pickContext(ctx), trusted }); }
             emit('build_started', { userId, props: {
+                ...(tags || {}),
+                ...pickContext(ctx),
                 source, build_kind: kind,
                 prompt_length_bucket: promptLengthBucket(typeof prompt === 'string' ? prompt.length : NaN),
                 plan_step_skipped: kind === 'new' ? planSkipped(userId, t) : undefined,
             } });
+            if (tags) {
+                if (tags.prompt_source) emit('prompt_source', { userId, props: { source, prompt_source: tags.prompt_source, chip_id: tags.chip_id } });
+                if (tags.lf_lang) emit('prompt_lang', { userId, props: { source, lf_lang: tags.lf_lang } });
+            }
         } catch { /* never break a build */ }
     }
     const planSkipped = (userId, t) => !(userId && plans.has(userId) && t - plans.get(userId) < PLAN_WINDOW_MS);
@@ -86,7 +101,10 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
                 const who = s.userId || userId || null;
                 // The person's first ready build, asked before this build_ready row exists (best effort: an unreadable table means no first_build_completed).
                 const first = event === 'build_ready' && who ? await hasNoReadyBuild(who) : false;
+                // Language and place: from the start of this build, else (restart, sweep, callback) from the project row.
+                const ctx = s.ctx?.prompt_lang ? s.ctx : { ...s.ctx, ...(await projectContext(id)) };
                 emit(event, { userId: who, props: {
+                    ...pickContext(ctx),
                     duration_ms: Number.isFinite(s.at) ? t - s.at : undefined,
                     build_kind: s.kind,
                     source: s.source || source,
@@ -95,6 +113,14 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
                     ...(usesBackend !== undefined && { uses_backend: usesBackend }),
                 } });
                 if (first) emit('first_build_completed', { userId: who, props: { build_kind: s.kind, source: s.source || source } });
+                // Activation milestones (first_project, second_project, first_build_success) for a build that finished READY. Only when the
+                // person proved who they are when the build started (a body user id alone could spend someone else's milestone), and
+                // only for a build this process saw start. What counts as a project here: lib/growth.js readyMilestones.
+                if (event === 'build_ready' && who && s.trusted !== undefined && !settled.has(who) && (await s.trusted) === true) {
+                    const r = await readyMilestones({ userId: who, projectId: id });
+                    if (r.settled) { if (settled.size >= MAX_ENTRIES) settled.delete(settled.values().next().value); settled.add(who); }
+                    for (const name of r.events) emit(name, { userId: who, props: { ...pickContext(ctx), build_kind: s.kind, source: s.source || source, duration_ms: Number.isFinite(s.at) ? t - s.at : undefined } });
+                }
             }
         } catch { /* ignore */ }
     }

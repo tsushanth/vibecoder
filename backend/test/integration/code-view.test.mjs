@@ -235,5 +235,5 @@ test('measured: a view and a download each emit one event with no content', asyn
     await new Promise((r) => setTimeout(r, 100));
     const names = emitted.map((e) => e.event).sort();
     assert.deepEqual(names, ['code_viewed', 'zip_downloaded']);
-    for (const e of emitted) assert.deepEqual(Object.keys(e.props), ['source']);
+    for (const e of emitted) assert.deepEqual(Object.keys(e.props).sort(), ['internal', 'source']); // internal: growth context (lib/growth.js)
 });

@@ -18,7 +18,10 @@
       "public_read": "Todos, hayan iniciado sesión o no",
       "authenticated": "Todos los que han iniciado sesión",
       "private": "Nadie en la app",
-      "inbox": "Tú, y cada persona sus propias entradas"
+      "inbox": "Tú, y cada persona sus propias entradas",
+      "submit": "Solo tú (los visitantes envían sin iniciar sesión)",
+      "guest": "Todos; cualquiera añade sin iniciar sesión",
+      "maker_write": "Todos leen; solo tú añades o cambias"
     },
     "rows": "{count, plural, one {# fila} other {# filas}}",
     "notShown": "Estas entradas pertenecen a cada persona, por lo que no se muestran aquí.",
@@ -26,6 +29,7 @@
     "close": "Cerrar",
     "noRows": "Esta tabla no tiene filas.",
     "submitter": "Enviado por",
+    "notVerified": "sin verificar",
     "createdAt": "Agregado",
     "cutNote": "El texto largo se acorta aquí. La exportación lo incluye completo.",
     "page": "Página {page}",

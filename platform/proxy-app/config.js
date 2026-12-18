@@ -7,6 +7,14 @@ const need = (env, name) => {
     return v.trim();
 };
 
+function pcts(env, name, def) {
+    const raw = env[name];
+    if (raw === undefined || raw === '') return def;
+    const list = String(raw).split(',').map((x) => Number(x.trim()));
+    if (!list.length || list.some((n) => !Number.isInteger(n) || n < 1 || n > 100)) throw new Error(`invalid setting ${name}: expected comma-separated whole percentages 1-100`);
+    return [...new Set(list)].sort((a, b) => a - b);
+}
+
 function int(env, name, def, { min, max }) {
     const raw = env[name];
     if (raw === undefined || raw === '') return def;
@@ -58,6 +66,16 @@ export function loadConfig(env = process.env) {
         inboxEnabled: env.INBOX_ENABLED === 'true', // the `inbox` table access level (the maker reads the rows in the VibeBuild dashboard); anything but exactly "true" is off
         makerEnabled: env.MAKER_ROLE_ENABLED === 'true', // the app maker's role (auth/maker.js): maker flag on sessions, the `maker_write` level, the maker's in-app read of inbox tables; anything but exactly "true" is off
         guestEnabled: env.GUEST_WRITE_ENABLED === 'true', // the `guest` table access level (anyone reads, anyone adds one row without sign-in); anything but exactly "true" is off
+        submitEnabled: env.SUBMIT_ENABLED === 'true', // the `submit` table access level for new tables (visitors send orders, bookings, messages to the maker without sign-in; data/submit.js); anything but exactly "true" is off
+        submit: { // the server-side spam guards of submit tables (data/submit.js)
+            perIp: int(env, 'SUBMIT_PER_IP', 5, { min: 1, max: 1000 }),
+            perIpWindowMin: int(env, 'SUBMIT_PER_IP_WINDOW_MIN', 10, { min: 1, max: 1440 }),
+            perAppDay: int(env, 'SUBMIT_PER_APP_DAY', 200, { min: 1, max: 1_000_000 }),
+            minMs: int(env, 'SUBMIT_MIN_MS', 2000, { min: 0, max: 60_000 }),
+            dedupeSec: int(env, 'SUBMIT_DEDUPE_SEC', 60, { min: 0, max: 86_400 }),
+            maxRowBytes: int(env, 'SUBMIT_MAX_ROW_BYTES', 8192, { min: 256, max: 65_536 }),
+            maxText: int(env, 'SUBMIT_MAX_TEXT', 2000, { min: 80, max: 20_000 }),
+        },
         authCodeEnabled: env.AUTH_CODE_ENABLED === 'true', // sign-in by emailed one-time code next to the link; anything but exactly "true" is off
         googleAuthEnabled: googleOn, // "Continue with Google" for end users (auth/google.js); client id and secret on secrets.google
         verify: loadVerifyConfig(env),                 // vibe.verify: OFF unless VERIFY_ENABLED is exactly "true"; provider keys on verify.secrets (non-enumerable)
@@ -69,7 +87,20 @@ export function loadConfig(env = process.env) {
             enabled: env.STRIPE_CONNECT_ENABLED === 'true' && !!stripeKey,
             feeBps: int(env, 'STRIPE_CONNECT_FEE_BPS', 0, { min: 0, max: 3000 }), // platform fee in basis points of each Connect sale; 0 = none
         },
-        platformAiDailyMicros: int(env, 'PLATFORM_AI_DAILY_MICROS', 2_000_000, { min: 0, max: 1_000_000_000 }),
+        platformAiDailyMicros: int(env, 'PLATFORM_AI_DAILY_MICROS', 10_000_000, { min: 0, max: 1_000_000_000 }), // the backstop across every app: $10 a day
+        // logged and reported (proxy-app/report.js) once a day each, as percentages of the backstop
+        platformAiAlertPcts: pcts(env, 'PLATFORM_AI_ALERT_PCTS', [50, 80]),
+        // Per-maker AI budget, summed across all their apps (vibe-proxy/makerBudget.js). On unless MAKER_AI_CAP_ENABLED is exactly "false".
+        // Pro is 5x and Team 20x the free budget, like the other tier caps (backend/lib/tierLimits.js); each value can be set on its own.
+        makerAi: {
+            enabled: env.MAKER_AI_CAP_ENABLED !== 'false',
+            dailyMicros: {
+                free: int(env, 'MAKER_AI_DAILY_MICROS', 250_000, { min: 0, max: 1_000_000_000 }),
+                pro: int(env, 'MAKER_AI_DAILY_MICROS_PRO', 1_250_000, { min: 0, max: 1_000_000_000 }),
+                team: int(env, 'MAKER_AI_DAILY_MICROS_TEAM', 5_000_000, { min: 0, max: 1_000_000_000 }),
+            },
+            warnPct: int(env, 'MAKER_AI_WARN_PCT', 80, { min: 1, max: 100 }), // the maker is told once a UTC day when they pass this
+        },
     };
     // non-enumerable so JSON.stringify and console.log of the config never print secrets
     Object.defineProperty(config, 'secrets', { value: { databaseUrl, masterKey, openRouterKey, adminToken, resendKey, stripeKey, connectWebhookSecret, google, r2: r2.every(Boolean) ? { accountId: r2[0], bucket: r2[1], accessKeyId: r2[2], secretAccessKey: r2[3] } : null }, enumerable: false });

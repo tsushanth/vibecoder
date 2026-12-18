@@ -27,8 +27,9 @@ const MAIN_VIBE_JS = (() => { try {
     return git(['show', `${git(['merge-base', 'HEAD', 'origin/main']).trim()}:worker/lib/vibe.js`]);
 } catch { return null; } })();
 // The vibe.pay lines are rewritten on purpose (honest payments: confirm instead of the address bar, Connect wording), so main's pay lines
-// are swapped for this branch's before comparing; every other line must still be byte-identical.
-const PAY_LINE = /^- (?:After paying, the buyer returns|The owner (?:must add Stripe keys|connects their Stripe account)|A pay catalog without any|If the app uses vibe\.pay: call vibeTrack)[^\n]*$/gm;
+// are swapped for this branch's before comparing, and so is the error line (it names ai_limit_reached since the per-maker AI budget);
+// every other line must still be byte-identical.
+const PAY_LINE = /^- (?:Every call can fail\. Always catch errors|After paying, the buyer returns|The owner (?:must add Stripe keys|connects their Stripe account)|A pay catalog without any|If the app uses vibe\.pay: call vibeTrack)[^\n]*$/gm;
 const payLines = (s) => s.match(PAY_LINE) || [];
 const mainRules = () => {
     const m = /export const VIBE_RULES = `([\s\S]*?)\n`;\n/.exec(MAIN_VIBE_JS);

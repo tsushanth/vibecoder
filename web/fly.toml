@@ -11,6 +11,8 @@ primary_region = "iad"
     NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY = ""
     NEXT_PUBLIC_DATA_VIEW = "1"
     NEXT_PUBLIC_CODE_VIEW = "1"
+    # PostHog public project key (write-only, ships in the browser bundle anyway), signed-in pages only. Off: remove the next line.
+    NEXT_PUBLIC_POSTHOG_KEY = "phc_rusZvdY7jczUGJWzQh2dZneuHN3uEiueYTimkNvNQGLR" # gitleaks:allow
 
 [http_service]
   internal_port = 8080
@@ -19,6 +21,13 @@ primary_region = "iad"
   auto_start_machines = true
   min_machines_running = 1
   processes = ["app"]
+
+  [[http_service.checks]]
+    grace_period = "30s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/robots.txt"
 
 [[vm]]
   cpu_kind = "shared"

@@ -127,7 +127,7 @@ test('a platform-wide AI daily cap stops every app and makes no provider call', 
     await s.call('/app1/ai', { body: q }); await s.call('/app1/ai', { body: q });
     const before = s.upstream.length;
     const r = await s.call('/app1/ai', { body: q });
-    assert.equal(r.status, 429); assert.equal((await r.json()).error, 'platform_ai_cap');
+    assert.equal(r.status, 429); assert.deepEqual(((j) => [j.error, j.reason])(await r.json()), ['ai_limit_reached', 'platform_ai_cap']);
     assert.equal(s.upstream.length, before); s.close();
 });
 

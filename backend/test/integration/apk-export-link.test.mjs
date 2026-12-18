@@ -109,7 +109,7 @@ test('events: started then ready, or started then failed, names and codes only',
     await exportApk({});
     await until(() => names().length >= 2);
     assert.deepEqual(names(), ['export_started', 'export_ready']);
-    assert.deepEqual(Object.keys(events.find((e) => e.event === 'export_ready').props).sort(), ['duration_ms', 'source']);
+    assert.deepEqual(Object.keys(events.find((e) => e.event === 'export_ready').props).sort(), ['duration_ms', 'internal', 'source']); // internal: growth context of the signed-in person (lib/growth.js)
     events = []; appEvents._resetForTests();
     workerReply = () => new Response(JSON.stringify({ error: 'gradle said something with /private/path and a@b.com' }), { status: 500 });
     const f = await exportApk({});
@@ -141,7 +141,7 @@ test('opened: signed-in only, records the name and client, nothing else', async 
     assert.equal((await post({})).status, 401);
     assert.equal((await post({ authorization: 'Bearer tok-owner', 'x-client-platform': 'android' })).status, 200);
     await until(() => names().length >= 1);
-    assert.deepEqual(events.at(-1), { user_id: 'owner', anon_id: null, event: 'export_opened', props: { source: 'android' } });
+    assert.deepEqual(events.at(-1), { user_id: 'owner', anon_id: null, event: 'export_opened', props: { internal: false, source: 'android' } });
 });
 
 test('sweep removes only stored exports past their life; names are random; file names are plain', async () => {

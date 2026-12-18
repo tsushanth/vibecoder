@@ -71,7 +71,7 @@ test('records the provider-reported cost in micro-dollars against the app spend 
     assert.equal((await run(ask)).status, 200);      // total 4000, over the cap, but that call started under it
     const r = await run(ask);
     assert.equal(r.status, 429);
-    assert.equal(parse(r).error, 'spend_cap');
+    assert.equal(parse(r).error, 'ai_limit_reached'); assert.equal(parse(r).reason, 'spend_cap'); assert.equal(parse(r).message, 'AI limit reached for today, resets at 00:00 UTC');
 });
 
 test('a call that reports no cost is charged a conservative minimum so the cap still works', async () => {
@@ -79,7 +79,7 @@ test('a call that reports no cost is charged a conservative minimum so the cap s
     let last;
     for (let i = 0; i < 90; i++) { last = await run(ask); if (last.status === 429) break; }
     assert.equal(last.status, 429);
-    assert.equal(parse(last).error, 'spend_cap');
+    assert.equal(parse(last).error, 'ai_limit_reached'); assert.equal(parse(last).reason, 'spend_cap');
 });
 
 test('a limiter denial is returned without calling the provider', async () => {

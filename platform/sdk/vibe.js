@@ -41,6 +41,54 @@
     return e;
   }
 
+  /* BEGIN vibe.ai.limit */
+  // The day's AI budget is used up: ai calls reject with err.code 'ai_limit_reached' (429), err.message in the visitor's language,
+  // err.resetsAt (the next 00:00 UTC) and err.reason; and a small notice shows at the bottom of the page once, so the stop is never
+  // silent even when the app ignores the error.
+  var AI_LIMIT = {
+    en: 'AI limit reached for today, resets at 00:00 UTC',
+    es: 'Se alcanzó el límite de IA de hoy; se restablece a las 00:00 UTC',
+    fr: "Limite d'IA atteinte pour aujourd'hui, réinitialisée à 00:00 UTC",
+    de: 'KI-Limit für heute erreicht, wird um 00:00 UTC zurückgesetzt',
+    ja: '本日のAI利用上限に達しました。00:00 UTCにリセットされます',
+    zh: '今日 AI 使用已达上限，将于 UTC 00:00 重置',
+    'zh-TW': '今日 AI 使用已達上限，將於 UTC 00:00 重設',
+    'zh-HK': '今日 AI 使用已達上限，將於 UTC 00:00 重設',
+    ko: '오늘의 AI 사용 한도에 도달했습니다. UTC 00:00에 초기화됩니다',
+    pt: 'Limite de IA de hoje atingido; reinicia às 00:00 UTC',
+    it: 'Limite di IA raggiunto per oggi, si azzera alle 00:00 UTC',
+    hi: 'आज की AI सीमा पूरी हो गई, 00:00 UTC पर फिर से शुरू होगी'
+  };
+  function aiLimitText() {
+    var nav = window.navigator || {};
+    var tags = [].concat(nav.languages || [], nav.language || [], (window.document && document.documentElement && document.documentElement.lang) || []);
+    for (var i = 0; i < tags.length; i++) {
+      var t = String(tags[i] || '').toLowerCase();
+      if (/^zh-(hk|mo)/.test(t)) return AI_LIMIT['zh-HK'];
+      if (/^zh-(tw|hant)/.test(t)) return AI_LIMIT['zh-TW'];
+      var base = t.split('-')[0];
+      if (AI_LIMIT[base]) return AI_LIMIT[base];
+    }
+    return AI_LIMIT.en;
+  }
+  var aiLimitShown = false;
+  function showAiLimit(text) {
+    if (aiLimitShown || !window.document || !document.body || !document.createElement) return;
+    aiLimitShown = true;
+    try {
+      var bar = document.createElement('div');
+      bar.id = 'vibe-ai-limit'; bar.setAttribute('role', 'status');
+      bar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;padding:10px 36px 10px 12px;border-radius:8px;background:#222;color:#fff;font:14px/1.4 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3)';
+      bar.textContent = text;
+      var x = document.createElement('button');
+      x.type = 'button'; x.textContent = '\u00d7'; x.setAttribute('aria-label', 'Close');
+      x.style.cssText = 'position:absolute;right:6px;top:4px;background:none;border:0;color:#fff;font-size:20px;cursor:pointer';
+      x.onclick = function () { if (bar.parentNode) bar.parentNode.removeChild(bar); };
+      bar.appendChild(x);
+      document.body.appendChild(bar);
+    } catch (e) { /* the error itself still reaches the app */ }
+  }
+  /* END vibe.ai.limit */
   var TOKEN_KEY = 'vibe:session:' + appId;
   var memToken = null;
   var listeners = [];
@@ -73,6 +121,14 @@
       return (json ? r.json().catch(function () { return {}; }) : r.text()).then(function (data) {
         if (!r.ok) {
           var ra = parseInt(r.headers.get('retry-after'), 10);
+          /* BEGIN vibe.ai.limit */
+          if (data && data.error === 'ai_limit_reached') {
+            var limit = fail(aiLimitText(), r.status, 'ai_limit_reached', isNaN(ra) ? null : ra);
+            limit.reason = data.reason; limit.resetsAt = data.resetsAt;
+            showAiLimit(limit.message);
+            throw limit;
+          }
+          /* END vibe.ai.limit */
           throw fail((data && data.error) || ('vibe HTTP ' + r.status), r.status, (data && data.error) || 'http_' + r.status, isNaN(ra) ? null : ra);
         }
         return data;
@@ -615,4 +671,60 @@
     return user().then(function (u) { return !!(u && u.maker === true); }, function () { return false; });
   };
   /* END vibe.auth.maker */
+  /* BEGIN vibe.db.submit */
+  // Orders, bookings and messages sent to the app's maker WITHOUT sign-in (a table with access "submit"):
+  //   vibe.db.from(t).submit(row)     -> { id, created_at, receipt }. row must have name (1-80 characters) and contact (an email address, or
+  //                                      a phone number of 7 to 15 digits). The server refuses a send with err.code: 'name_invalid',
+  //                                      'contact_invalid', 'too_fast' (wait a moment), 'too_many_submits' / 'app_submit_limit' (429, later),
+  //                                      'duplicate' (the same send again within a minute), 'row_too_large' / 'text_too_long', 'form_expired'.
+  //                                      Put <form data-vibe-form> on the form and a hidden <input name="vb_hp"> in it (left empty by people).
+  //   vibe.db.from(t).receipt(receipt) -> the row that was sent, for a "your order" page; nothing else of the table
+  var subTok = null; var subAt = 0; var subLoad = null;
+  function subFetch() {
+    subLoad = post('db', { op: 'form' }).then(function (r) { subTok = r && r.token; subAt = Date.now(); subLoad = null; return subTok; }, function (e) { subLoad = null; throw e; });
+    return subLoad;
+  }
+  function subReady() { return subLoad || (subTok ? Promise.resolve(subTok) : subFetch()); }
+  function subWait() {
+    var left = 2200 - (Date.now() - subAt);
+    return left > 0 ? new Promise(function (ok) { setTimeout(ok, left); }) : Promise.resolve();
+  }
+  function subHp(o) {
+    if (o && o.honeypot !== undefined) return String(o.honeypot);
+    try { var f = document.querySelector('[name="vb_hp"]'); return f ? String(f.value || '') : ''; } catch (e) { return ''; }
+  }
+  function subSend(table, row, o, again) {
+    return subReady().then(subWait).then(function () {
+      return post('db', { op: 'insert', table: table, rows: [row], form: { t: subTok, hp: subHp(o) } });
+    }).then(function (r) { subTok = null; subFetch().catch(function () {}); return r; }, function (e) {
+      if (!again && e && /^form_(expired|missing|invalid)$/.test(e.code)) { subTok = null; return subSend(table, row, o, true); }
+      throw e;
+    });
+  }
+  function dbSubmit(table, row, o) {
+    return Promise.resolve().then(function () {
+      checkTable(table);
+      if (!isObj(row)) throw badArg('submit(row): row must be an object of column values');
+      if (typeof row.name !== 'string' || !row.name.trim()) throw fail('submit: a name is required', 0, 'name_invalid');
+      if (typeof row.contact !== 'string' || !row.contact.trim()) throw fail('submit: an email address or phone number is required', 0, 'contact_invalid');
+      return subSend(table, row, o, false);
+    });
+  }
+  function dbReceipt(table, receipt) {
+    return Promise.resolve().then(function () {
+      checkTable(table);
+      if (typeof receipt !== 'string' || !receipt) throw badArg('receipt(receipt): pass the receipt that submit returned');
+      return post('db', { op: 'receipt', table: table, receipt: receipt });
+    }).then(function (r) { return r && r.rows ? r.rows[0] || null : null; });
+  }
+  var subFrom = window.vibe.db.from;
+  window.vibe.db.from = function (table) {
+    var t = subFrom(table);
+    t.submit = function (row, o) { return dbSubmit(table, row, o); };
+    t.receipt = function (receipt) { return dbReceipt(table, receipt); };
+    return t;
+  };
+  function subPrefetch() { try { if (document.querySelector('form[data-vibe-form]')) subReady().catch(function () {}); } catch (e) { /* no document */ } }
+  try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', subPrefetch); else subPrefetch(); } catch (e) { /* no document */ }
+  /* END vibe.db.submit */
 })();

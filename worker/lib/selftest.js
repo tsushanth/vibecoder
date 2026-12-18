@@ -65,7 +65,7 @@ export function untestedFor(files, { kind = null, spec = null } = {}) {
     if (typeof files?.['vibe.jobs.json'] === 'string' || /vibe\s*\.\s*jobs\b/.test(code)) out.add('later_jobs');
     const shared = kind === 'shared' || Object.values(spec?.tables || {}).some((t) => ['guest', 'public_read', 'authenticated'].includes(t?.access));
     if (shared) out.add('real_phones');
-    if (Object.values(spec?.tables || {}).some((t) => t?.access === 'inbox')) out.add('maker_inbox');
+    if (Object.values(spec?.tables || {}).some((t) => t?.access === 'inbox' || t?.access === 'submit')) out.add('maker_inbox');
     if (/vibe\s*\.\s*storage\b|type\s*=\s*["']?file\b/.test(code)) out.add('file_uploads');
     if (/mailto:|sms:|smsto:/i.test(code)) out.add('email_or_sms');
     return UNTESTED.filter((u) => out.has(u));
@@ -212,7 +212,7 @@ export async function fillEmpty(page, name) {
     await page.evaluate((name) => {
         const future = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
         const shown = (i) => { const r = i.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-        document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=color]):not([type=range]),textarea').forEach((i) => {
+        document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=color]):not([type=range]):not([name=vb_hp]),textarea').forEach((i) => {
             if (!shown(i) || i.disabled || i.readOnly || String(i.value || '').trim()) return;
             const t = (i.type || '').toLowerCase();
             let v = t === 'number' ? '2' : t === 'email' ? 'ana@example.test' : t === 'tel' ? '5550100' : t === 'date' ? future : t === 'time' ? '12:30' : t === 'password' ? 'Passw0rd!' : t === 'url' ? 'https://example.test' : name;

@@ -649,27 +649,27 @@ app.post('/generate', authMiddleware, async (req, res) => {
     function sendError(error) {
         if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'error', error })}\n\n`); try { res.end(); } catch {} }
         else if (!callbackUrl) { res.status(503).json({ error }); }
-        if (callbackUrl) deliverCallback(callbackUrl, { status: 'failed', error, userId, secret: callbackSecret }, 10000, 'failed');
+        if (callbackUrl) deliverCallback(callbackUrl, { status: 'failed', error, userId, secret: callbackSecret }, 10000, 'failed', { requestId });
     }
 
     function sendResult(data) {
         if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'result', ...data })}\n\n`); try { res.end(); } catch {} }
         else if (!callbackUrl) { res.json(data); }
-        if (callbackUrl) deliverCallback(callbackUrl, { bundle: data.bundle, status: 'ready', userId, secret: callbackSecret, ...(data.notes && { notes: data.notes }), ...(data.nextSteps && { nextSteps: data.nextSteps }), ...(data.summary && { summary: data.summary }), ...(data.openQuestions && { openQuestions: data.openQuestions }), ...(data.check && { check: data.check }), ...(data.selfTest && { selfTest: data.selfTest }) }, 30000, 'ready').then((ok) => { if (ok) console.log(`[${requestId}] Callback sent`); else console.error(`[${requestId}] Callback failed`); });
+        if (callbackUrl) deliverCallback(callbackUrl, { bundle: data.bundle, status: 'ready', userId, secret: callbackSecret, ...(data.notes && { notes: data.notes }), ...(data.nextSteps && { nextSteps: data.nextSteps }), ...(data.summary && { summary: data.summary }), ...(data.openQuestions && { openQuestions: data.openQuestions }), ...(data.check && { check: data.check }), ...(data.selfTest && { selfTest: data.selfTest }) }, 30000, 'ready', { requestId }).then((ok) => { if (ok) console.log(`[${requestId}] Callback sent`); else console.error(`[${requestId}] Callback failed`); });
     }
 
     // No files and no bundle either: words go back by the same route.
     function sendReply(reply) {
         if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'reply', reply })}\n\n`); try { res.end(); } catch {} }
         else if (!callbackUrl) { res.json({ success: true, reply }); }
-        if (callbackUrl) deliverCallback(callbackUrl, { status: 'reply', reply, userId, secret: callbackSecret }, 15000, 'reply');
+        if (callbackUrl) deliverCallback(callbackUrl, { status: 'reply', reply, userId, secret: callbackSecret }, 15000, 'reply', { requestId });
     }
 
     // No files and no bundle: the question goes back by the same route a result would.
     function sendQuestion(question) {
         if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'question', question })}\n\n`); try { res.end(); } catch {} }
         else if (!callbackUrl) { res.json({ success: true, question }); }
-        if (callbackUrl) deliverCallback(callbackUrl, { status: 'question', question, userId, secret: callbackSecret }, 15000, 'question');
+        if (callbackUrl) deliverCallback(callbackUrl, { status: 'question', question, userId, secret: callbackSecret }, 15000, 'question', { requestId });
     }
 
     console.log(`[${requestId}] Building for ${userId}: "${scrubSecrets(String(prompt)).text.slice(0, 200)}"`);

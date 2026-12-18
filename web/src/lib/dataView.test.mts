@@ -64,3 +64,29 @@ test('the panel draws every cell as text and has no way to put markup on the pag
   for (const bad of ['dangerouslySetInnerHTML', 'innerHTML', '<a href={cell', 'href={cellText', '<img', 'srcDoc']) assert.ok(!src.includes(bad), bad);
   assert.ok(src.includes('cellText('));
 });
+
+test('a submit table (what visitors send without signing in) is listed, and its contact column arrives marked as not verified', () => {
+  const o = parseOverview({ target: 'published', tables: [{ name: 'orders', access: 'submit', rows: 2, viewable: true, people: false, columns: [{ name: 'name', type: 'text' }, { name: 'contact', type: 'unverified' }] }] });
+  assert.deepEqual(o?.tables.map((t) => [t.name, t.access, t.rows, t.viewable, t.people]), [['orders', 'submit', 2, true, false]]);
+  assert.deepEqual(parsePage({ columns: [{ name: 'contact', type: 'unverified' }], rows: [{ contact: '+34 612 345 678' }] })?.columns, [{ name: 'contact', type: 'unverified' }]);
+  const src = readFileSync(new URL('../components/project/DataPanel.tsx', import.meta.url), 'utf8');
+  assert.ok(src.includes("c.type === 'unverified'") && src.includes("t('data.notVerified')"), 'the panel labels the column');
+  for (const lang of ['de', 'en', 'es', 'fr', 'hi', 'it', 'ja', 'ko', 'pt', 'zh-HK', 'zh-TW', 'zh']) {
+    const m = JSON.parse(readFileSync(new URL(`../i18n/messages/parts/data.${lang}.json`, import.meta.url), 'utf8'));
+    const d = m.data || m;
+    assert.ok(typeof d.notVerified === 'string' && d.notVerified && typeof d.access?.submit === 'string' && d.access.submit, lang);
+  }
+});
+
+test('every access level the platform has is shown, with a label in every language (guest and maker_write tables were dropped)', async () => {
+  const { ACCESS_KEYS } = await import('./dataView.ts');
+  const platform = readFileSync(new URL('../../../platform/data/schema.js', import.meta.url), 'utf8');
+  const levels = JSON.parse(/export const ACCESS = (\[[^\]]*\])/.exec(platform)![1].replace(/'/g, '"'));
+  assert.deepEqual([...ACCESS_KEYS].sort(), [...levels].sort());
+  const o = parseOverview({ target: 'published', tables: [{ name: 'votes', access: 'guest', rows: 3, viewable: true }, { name: 'menu', access: 'maker_write', rows: 5, viewable: true }] });
+  assert.deepEqual(o?.tables.map((t) => [t.name, t.access]), [['votes', 'guest'], ['menu', 'maker_write']]);
+  for (const lang of ['de', 'en', 'es', 'fr', 'hi', 'it', 'ja', 'ko', 'pt', 'zh-HK', 'zh-TW', 'zh']) {
+    const d = JSON.parse(readFileSync(new URL(`../i18n/messages/parts/data.${lang}.json`, import.meta.url), 'utf8')).data;
+    for (const k of levels) assert.ok(typeof d.access[k] === 'string' && d.access[k], `${lang} ${k}`);
+  }
+});

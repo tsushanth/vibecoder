@@ -7,7 +7,7 @@ const NAME_RE = /^[a-z][a-z0-9_]{0,40}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(Z|[+-]\d{2}:\d{2})?)?$/;
 
-const ACCESS = ['owner', 'public_read', 'authenticated', 'private', 'inbox', 'guest', 'maker_write'];
+const ACCESS = ['owner', 'public_read', 'authenticated', 'private', 'inbox', 'guest', 'maker_write', 'submit'];
 const TYPES = ['text', 'integer', 'number', 'boolean', 'timestamp', 'json'];
 const IMPLICIT = { id: 'uuid', user_id: 'uuid', created_at: 'timestamp' };
 const RESERVED = ['id', 'user_id', 'created_at'];
@@ -213,6 +213,11 @@ function authorize(tbl, kind, userId, maker = false) {
       if (kind === 'select') return false;
       if (!signedIn) refuse(401, 'unauthenticated');
       return true;
+    case 'submit': // visitors only send, through the guarded path (data/submit.js, checked in routes.js before this); only the maker reads, changes or deletes
+      if (kind === 'insert') return false;
+      if (!signedIn) refuse(401, 'unauthenticated');
+      if (!isMaker) refuse(403, 'maker_only');
+      return false;
     case 'guest': // anyone reads and adds; only a signed-in author changes or deletes, and only their own rows (a guest row has no author)
       if (kind === 'select') return false;
       if (kind === 'insert') return false;
@@ -282,6 +287,7 @@ function buildInsert(tbl, req, target, userId) {
   if (req.rows.length > MAX_ROWS) refuse(400, 'too_many_rows');
   // without sign-in (only a guest table gets here) one row per request: the per-address rate limit then bounds what one visitor can add
   if (typeof userId !== 'string' && req.rows.length > 1) refuse(400, 'too_many_rows');
+  if (tbl.access === 'submit' && req.rows.length > 1) refuse(400, 'too_many_rows'); // one order, booking or message per send
   const p = params();
   const names = [...tbl.cols.keys()];
   const tuples = req.rows.map((row) => {
@@ -357,13 +363,31 @@ export function buildQuery({ spec, schemaName, request, userId, maker = false } 
   }
 }
 
+/**
+ * The one row a visitor sent to a `submit` table, read back with the receipt the send returned (data/submit.js checks the receipt and
+ * passes the row id it names). No user_id: a row is never tied to a person here.
+ */
+export function buildReceiptSelect({ spec, schemaName, table, id } = {}) {
+  try {
+    const tbl = describeTable(spec, table);
+    if (tbl.access !== 'submit') refuse(403, 'forbidden');
+    if (typeof id !== 'string' || !UUID_RE.test(id)) refuse(400, 'bad_receipt');
+    const p = params();
+    const cols = ['id', 'created_at', ...tbl.cols.keys()].map(quote).join(', ');
+    return { ok: true, kind: 'select', text: 'SELECT ' + cols + ' FROM ' + quoteSchema(schemaName) + '.' + quote(tbl.name) + ' WHERE "id" = ' + p.add(id.toLowerCase()), values: p.values };
+  } catch (e) {
+    if (e instanceof Refuse) return { ok: false, status: e.status, code: e.code };
+    throw e;
+  }
+}
+
 // ---------------------------------------------------------------------------------------------------------------------------
 // Dashboard reads for the app's maker (proxy admin route /admin/apps/:app/data). Same rules as above: identifiers only from the spec,
 // every value bound, one SELECT or DELETE, nothing echoed on refusal. This is NOT reachable from an app's browser: it is called only
 // by the VibeBuild backend after it has checked who the maker is. Row access is limited to tables whose rows other people can already
 // see (VIEWABLE_ACCESS: public ones, and `inbox` tables, whose people were told); counts are allowed for every table. Rows of a public table
 // carry no user_id: a person is never identified there. Rows of an inbox table carry user_id, which the caller turns into the sign-in address.
-export const VIEWABLE_ACCESS = ['public_read', 'authenticated', 'inbox', 'guest', 'maker_write'];
+export const VIEWABLE_ACCESS = ['public_read', 'authenticated', 'inbox', 'guest', 'maker_write', 'submit'];
 export const PEOPLE_ACCESS = ['inbox']; // only here do rows name the person (their sign-in address), because the app told them its maker reads it
 export const ADMIN_PAGE_MAX = 201; // 200 rows and one more, to tell whether there is a next page
 export const ADMIN_CUTS = [1000, 20000];
@@ -401,7 +425,7 @@ export function buildAdminQuery({ spec, schemaName, request } = {}) {
       const cols = ['"id"', '"created_at"', ...(people ? ['"user_id"'] : []), ...[...tbl.cols].map(([name, c]) => (c.type === 'text' || c.type === 'json' ? 'left(' + quote(name) + '::text, ' + cut + ') AS ' + quote(name) : quote(name)))];
       const p = params();
       const text = 'SELECT ' + cols.join(', ') + ' FROM ' + schema + '.' + quote(tbl.name) + ' ORDER BY "created_at" DESC, "id" DESC LIMIT ' + p.add(limit) + ' OFFSET ' + p.add(offset);
-      return { ok: true, kind: 'page', text, values: p.values, people, columns: [{ name: 'id', type: 'uuid' }, { name: 'created_at', type: 'timestamp' }, ...(people ? [{ name: 'submitter', type: 'email' }] : []), ...[...tbl.cols].map(([name, c]) => ({ name, type: c.type }))] };
+      return { ok: true, kind: 'page', text, values: p.values, people, columns: [{ name: 'id', type: 'uuid' }, { name: 'created_at', type: 'timestamp' }, ...(people ? [{ name: 'submitter', type: 'email' }] : []), ...[...tbl.cols].map(([name, c]) => ({ name, type: tbl.access === 'submit' && name === 'contact' ? 'unverified' : c.type }))] }; // a typed contact nobody checked
     }
     if (request.op === 'delete') {
       onlyKeys(request, ['op', 'table', 'id']);
