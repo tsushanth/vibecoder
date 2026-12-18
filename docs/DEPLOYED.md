@@ -1,5 +1,12 @@
 # Deployed releases (Play)
 
+## vibebuild-web v64: PostHog on signed-in pages switched on (#522, #530); 2026-12-18 ~17:50 UTC
+- **vibebuild-web** v63 -> v64, image registry.fly.io/vibebuild-web:deployment-01MA54AT9J5VAZ6SYSZV8J9WAB, `flyctl deploy --remote-only --build-arg NEXT_PUBLIC_POSTHOG_KEY=<public phc_ project key, PostHog project 619676>` from a clean detached worktree of origin/main bd36b6e6 (`web/` tree 2c5f2fdc = origin/main bf7b4be2). Rides along: #525 (language-first chips, flag off) and #526 (health check).
+- #530: `web/package-lock.json` synced for npm 10. Since #522 the Docker `npm ci` (node:20, npm 10) failed with "Missing: @swc/helpers@0.5.24 from lock file"; the first deploy attempt failed at that step and changed nothing.
+- **Key is a build arg, not in fly.toml** (the pre-push gitleaks scan flags it). A plain `flyctl deploy` from main ships PostHog OFF: pass `--build-arg NEXT_PUBLIC_POSTHOG_KEY=phc_...` (PostHog > Project settings > Project API key).
+- Verified live 17:52 UTC with a throwaway example.com account (headless Chrome): PostHog received `$identify`, 2 `$pageview`, `$set`, `app=vibebuild`, no `title`. Account deleted via `DELETE /api/auth/account` (sign-in then refused). Web tests 497/497, `next build` ok. claudevin deploy-notes: nothing waiting.
+- Rollback: `flyctl deploy -a vibebuild-web --image registry.fly.io/vibebuild-web:deployment-01MA50HQX1QAHSY1JCZCX12TWA` (v63).
+
 ## Fly HTTP health checks (#526): vibecoder-deploy v30; vibecoder-api and vibebuild-web not yet deployed; 2026-12-18 ~17:41 UTC
 - main f1a80224 (squash of #526) adds `[[http_service.checks]]` (GET every 30s, timeout 5s, grace 30s) to three fly.toml files: vibecoder-api `/api/health` (liveness; `/api/health/deep` is not used so a build-worker outage does not pull the API out of rotation), vibebuild-web `/robots.txt` (prerendered, `x-nextjs-cache: HIT`; `/` renders per request), vibecoder-deploy `/health`. Config only.
 - **vibecoder-deploy** v29 -> v30, image registry.fly.io/vibecoder-deploy:deployment-01MA53WEWT67S1DCZBYTGDWNED, `flyctl deploy --remote-only` from a clean detached worktree of origin/main 0ee70cda. `deploy-server` tree 15c7b2a4 is the same at f1a80224 and 0ee70cda; nothing else had touched `deploy-server/` since v29 (ec78f8d8). `server.js`, `seo.js`, `hostRouting.js` on the machine are md5-equal to main. `flyctl checks list`: `servicecheck-00-http-8080` passing; `/health` 200.
