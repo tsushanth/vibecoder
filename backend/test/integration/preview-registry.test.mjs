@@ -139,3 +139,24 @@ test('build-complete: a vibe.jobs.json in the preview bundle is pushed to the pr
     assert.equal((await quiet(() => buildComplete({ bundle: zip([file('vibe.jobs.json', JOBS)]), status: 'ready' }))).status, 200);
     assert.ok(await waitFor(() => calls.some((c) => c[0] === 'enabled')), JSON.stringify(calls));
 });
+
+test('build-complete: the browser check result is stored on the project after the row is ready; none sent, none stored', async () => {
+    reset();
+    const updates = [];
+    const restore = stubSupabase(supabase, (q) => {
+        if (q.table === 'projects' && q.op === 'update') updates.push(q.payload);
+        if (q.single) return { data: null, error: { code: 'PGRST116' } };
+        return { data: [], error: null };
+    });
+    try {
+        assert.equal((await quiet(() => buildComplete({ bundle: 'QUJD', status: 'ready', check: { browser: 'unavailable', reason: 'no_browser', unresolved: 0 } }))).status, 200);
+        const ready = updates.findIndex((p) => p.status === 'ready');
+        const stored = updates.findIndex((p) => p.build_check);
+        assert.ok(ready >= 0 && stored > ready, 'stored after the ready update');
+        assert.deepEqual({ ...updates[stored].build_check, at: undefined }, { browser: 'unavailable', reason: 'no_browser', unresolved: 0, at: undefined });
+        updates.length = 0;
+        assert.equal((await quiet(() => buildComplete({ bundle: 'QUJD', status: 'ready' }))).status, 200);
+        assert.equal(updates.filter((p) => p.build_check).length, 0);
+    } finally { restore(); }
+    await new Promise((r) => setTimeout(r, 300));
+});

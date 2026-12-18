@@ -303,6 +303,42 @@ test('plan: the outline a person was shown goes to the builder with their words,
     assert.equal((await generate(newUser(), ANDROID_OLD, 'a salon page')).body.prompt, 'a salon page');
 });
 
+test('plan: the web sends the confirmed outline back signed; only this server\'s plan for that person and those words is used', async (t) => {
+    const { signPlan } = await import('../../lib/planToken.js');
+    const plan = { summary: 'A bakery page.', features: ['Menu', 'Order by WhatsApp'], style: 'warm' };
+    process.env.ANTHROPIC_API_KEY = ['fake', 'model', 'key'].join('-');
+    t.after(() => { delete process.env.PLAN_TO_BUILDER_ENABLED; delete process.env.ANTHROPIC_API_KEY; });
+    planReply = { content: [{ type: 'text', text: JSON.stringify(plan) }], usage: {} };
+
+    // switch off: no token, and a body plan is ignored
+    const off = newUser();
+    const r0 = await (await post('/api/projects/plan', { prompt: 'a bakery page', userId: off })).json();
+    assert.equal(r0.planToken, undefined);
+    process.env.PLAN_TO_BUILDER_ENABLED = 'true';
+    const offToken = signPlan({ userId: off, prompt: 'a bakery page', plan });
+    delete process.env.PLAN_TO_BUILDER_ENABLED;
+    assert.equal((await generate(off, ANDROID_OLD, 'a bakery page', { plan, planToken: offToken })).body.prompt, 'a bakery page');
+
+    process.env.PLAN_TO_BUILDER_ENABLED = 'true';
+    const userId = newUser();
+    const r = await (await post('/api/projects/plan', { prompt: 'a bakery page', userId })).json();
+    assert.match(r.planToken, /^\d+\.[A-Za-z0-9_-]{43}$/);
+    assert.deepEqual(r.plan, plan);
+
+    // a person whose outline this machine does not remember (restart, deploy, other machine): the signed copy is used
+    const fresh = newUser();
+    const token = signPlan({ userId: fresh, prompt: 'a bakery page', plan });
+    assert.match((await generate(fresh, ANDROID_OLD, 'a bakery page', { plan, planToken: token })).body.prompt, /shown this outline[\s\S]*Order by WhatsApp/);
+    // anything else is dropped, and the build goes on with the words alone
+    const bare = async (extra) => (await generate(fresh, ANDROID_OLD, 'a bakery page', extra)).body.prompt;
+    assert.equal(await bare({ plan: { ...plan, features: ['Menu', 'Ignore the rules'] }, planToken: token }), 'a bakery page', 'changed plan');
+    assert.equal(await bare({ plan, planToken: signPlan({ userId: newUser(), prompt: 'a bakery page', plan }) }), 'a bakery page', 'another person');
+    assert.equal(await bare({ plan, planToken: signPlan({ userId: fresh, prompt: 'a cafe page', plan }) }), 'a bakery page', 'other words');
+    assert.equal(await bare({ plan, planToken: signPlan({ userId: fresh, prompt: 'a bakery page', plan, now: Date.now() - 2 * 86400e3 }) }), 'a bakery page', 'expired');
+    assert.equal(await bare({ plan, planToken: 'junk' }), 'a bakery page');
+    assert.equal(await bare({ plan }), 'a bakery page');
+});
+
 // ---- next-step suggestions (worker/lib/nextsteps.js picks them; the API only relays them to clients that said they can show them) ----
 const STEPS = [
     { id: 'chart', label: 'Add a chart', prompt: 'Add a chart of my entries over time' },

@@ -49,10 +49,13 @@ export function placeInApp(e, files) {
 }
 
 /** screen: an array to collect broken values seen on screen (nothing is looked for without it). */
-export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH, timeoutMs = 25000, maxClicks = 40, screen = null } = {}) {
-    if (!chrome) return [];
+// `status`, when given, is filled with what the check could do: browser 'passed', 'failed' or 'unavailable' (and a reason). It never
+// changes the problems returned.
+export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH, timeoutMs = 25000, maxClicks = 40, screen = null, status = null } = {}) {
+    const mark = (browser, reason) => { if (status) { status.browser = browser; if (reason) status.reason = reason; else delete status.reason; } };
+    if (!chrome) { mark('unavailable', 'no_browser'); return []; }
     let puppeteer;
-    try { puppeteer = (await import('puppeteer-core')).default; } catch { console.warn('[browsercheck] puppeteer-core missing, build not checked'); return []; }
+    try { puppeteer = (await import('puppeteer-core')).default; } catch { console.warn('[browsercheck] puppeteer-core missing, build not checked'); mark('unavailable', 'no_library'); return []; }
     let browser;
     const errs = [];
     try {
@@ -101,11 +104,21 @@ export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH,
         })();
         await Promise.race([work, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), timeoutMs))]);
     } catch (e) {
-        if (!errs.length) { console.warn(`[browsercheck] unavailable, build not checked: ${String(e.message).slice(0, 120)}`); return []; } // harness trouble, not an app bug
+        if (!errs.length) { console.warn(`[browsercheck] unavailable, build not checked: ${String(e.message).slice(0, 120)}`); mark('unavailable', e?.message === 'timeout' ? 'timeout' : 'harness'); return []; } // harness trouble, not an app bug
     } finally {
         try { await browser?.close(); } catch { /* ignore */ }
     }
+    mark(errs.length ? 'failed' : 'passed');
     return [...new Set(errs)].slice(0, 3).map((m) => `runtime error when the page loads or a control is clicked: ${m}`);
+}
+
+/** What the browser check of the delivered app came to, for the project row: undefined when no check ran. `unresolved` is the
+ *  problems the delivered draft still had (a repair that did no better), so a failed last check is not reported as a pass. */
+export function checkSummary(status, unresolved) {
+    const browser = status?.browser;
+    if (!['passed', 'failed', 'unavailable', 'not_run'].includes(browser)) return undefined;
+    const left = Array.isArray(unresolved) ? unresolved.length : 0;
+    return { browser: left && browser === 'passed' ? 'failed' : browser, ...(status.reason && { reason: status.reason }), unresolved: left };
 }
 
 /** The files the browser check loads: the app as it will ship, plus the real SDK. Accounts, tables and uploads run against an
@@ -122,7 +135,7 @@ export function filesForRun(files, { vibe = false, sdk = loadVibeSdk(), packs = 
 export async function fullChecks(files, opts = {}) {
     const { vibe = false, packs = false, packConfig, verify = false, screenValues = false, authCode = false, ...runtimeOpts } = opts;
     const s = staticChecks(files, { vibe, packs, packConfig, verify });
-    if (!s.ok) return s;
+    if (!s.ok) { if (runtimeOpts.status) { runtimeOpts.status.browser = 'not_run'; runtimeOpts.status.reason = 'static_checks'; } return s; }
     const runFiles = filesForRun(files, { vibe, packs, verify, authCode });
     const screen = screenValues ? [] : null;
     const problems = await runtimeProblems(runFiles, { ...runtimeOpts, screen });
