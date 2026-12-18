@@ -1,5 +1,27 @@
 # Deployed releases (Play)
 
+## 2026-12-18 Play store listing experiment (default listing, en-US short description): sent for review
+
+| Field | Value |
+|---|---|
+| Experiment name | `VibeBuild SD test: publish, QR, visitors 2026-12` |
+| Package | `com.kreativekoala.vibecoder` |
+| Current (arm A) | "AI web app builder: describe it, preview it, publish it. No code, free." |
+| Variant 1 (arm B) | "Describe an app, publish it free, share it with a QR code and see who visits." (77 chars) |
+| Evidence for the claims | tsushanth/vibecoder #400 #436 (share kit with link and QR code; Play 2.7.18+), #403 #413 #414 (visitor stats per app; API v133); describe/publish/free are the current listing's claims (free plan: 30 builds a day, #436 #437) |
+| Settings | Experiment type "Localized" (the only type that tests text), en-US only; 1 variant (current listing vs variant 1); experiment audience 50%, the most Console allows, which Console splits into the two arms; target metric "Unique user install clicks" (Console no longer offers "First-time installers": the only two choices are unique user install clicks and unique user open clicks); minimum detectable effect 6.0% (the largest offered); confidence 90% (the lowest offered) |
+| Traffic | Store listing visitors, last 28 days: 314 in Console (about 11/day). Play reports bucket, 28 days to 2026-12-12: 295 visitors (10.5/day), 86 acquisitions. |
+| Console estimate | 8,173 days and 8,173 unique user install clicks needed at 6.0% / 90% |
+| Submitted | 2026-12-18 ~14:05 PST, Publishing overview "Send changes for review" (Play reviews experiment starts). Managed publishing is off, so it starts when approved. |
+| Start date | Pending review. Read it from Store listings > Default store listing > Experiments once it shows Running. |
+| Decision date | Day 14 = start date + 14 days (2027-01-01 at the earliest, if it started 2026-12-18). |
+
+**Decision rule.** At day 14 (start + 14 days), if Play shows a winner, apply it. If not, stop the experiment and keep the current listing; a difference too small to detect at this traffic is not worth keeping.
+
+- Expect "no winner": Console's own estimate above is far longer than 14 days even at the loosest settings, so only a very large difference would show. Stopping at day 14 is the intended outcome in that case, not a failure.
+- The same send also carried the custom store listing `Lapsed and churned users 2026-12` (saved earlier today, entry below): Publishing overview sends all pending changes together, and that entry's condition (send once the review in progress finishes) was met; Publishing overview showed nothing in review before the send. 30 changes in total.
+- Made in Play Console on the Galaxy S22's Chrome over CDP (no API exists for store listing experiments). Current short description read with a read-only Android Publisher edit (edit deleted after reading).
+
 ## 2026-12-18 Play custom store listing for lapsed and churned users: saved, NOT sent for review
 
 | Field | Value |
