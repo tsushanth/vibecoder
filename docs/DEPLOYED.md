@@ -1,5 +1,16 @@
 # Deployed releases (Play)
 
+## Stripe webhook payer linking (#524): vibecoder-api v160; 2026-12-18 ~17:45 UTC
+- main 1846a50a (squash of #524). **vibecoder-api** v159 -> v160, image registry.fly.io/vibecoder-api:deployment-01MA53DWFPCEZ80S0776SBRWWF, `flyctl deploy --remote-only` from a clean detached worktree of origin/main 1846a50a. Parity: all 511 .js/.mjs/.json files under /app (node_modules excluded) are md5-equal to main. The deploy also carries #525 (language-first, flags off); #523 was already live in v159 (deployed by another session).
+  - A VibeBuild checkout or subscription event with no client_reference_id / metadata.userId is now linked through the Stripe customer's metadata.userId, then through exactly one verified `public.users` row with the payer's email. Only after the event is known to be VibeBuild's (price or `app` marker). No match or several matches: still `checkout_without_user` / `subscription_without_user`, reported.
+  - Live: bad-signature webhook POST 400, /api/subscriptions/plans 200, health checks passing.
+  - Rollback: `flyctl deploy -a vibecoder-api --image registry.fly.io/vibecoder-api:deployment-01MA532GE4PZPEZR9Q37RZZ6AV` (v159).
+- **Reconciliation of the 4 "unlinked" Stripe events** (vibebuild_billing_events, 2026-11-17..12-12). None was a VibeBuild payer, and no database row was changed:
+  - 11-17 `customer.subscription.updated` sub_1UGkUU, and 11-28 sub_1UKhio, both `subscription_without_user`: CallDesk subscriptions (glp1-platform DB, `calldesk_users` / `calldesk_businesses`). sub_1UGkUU shows as `ignored:not_vibebuild` on 12-17. The same sub also logged on 11-02.
+  - 11-21 `customer.subscription.deleted` sub_1UeMYb, `revoke_without_row`: not in any app database, created and deleted the same day. A cancellation grants nothing.
+  - 12-12 `checkout.session.completed` with no subscription id, `checkout_without_user`: not VibeBuild. create-checkout has answered 409 since 2026-11-01 (VIBEBUILD_ALL_FREE on), every VibeBuild session sets client_reference_id, and no subscription id means payment/setup mode.
+  - All four came before #384 (ignore other apps' events on the shared Stripe account, live 12-15/16). The only paying VibeBuild web subscription is the owner's own sub_1T7mwf (pro, active).
+
 ## Anonymous submit: orders, bookings and contact messages without sign-in (#518): vibe-proxy v33, vibebuild-web v62, box231; 2026-12-18 ~16:30-16:36 UTC
 - main 284a7028 (squash of #518; branch tree identical to main for platform/, worker/, web/, backend/).
 - **vibe-proxy** v32 -> v33, image registry.fly.io/vibe-proxy:deployment-01MA4ZZ555ZPPQN2D99YWKNMQH, `flyctl deploy --remote-only --ha=false` from a clean detached worktree of origin/main 284a7028. New secret `SUBMIT_ENABLED=true` (a new switch, staged with the deploy; no existing secret changed). `/app/data/{submit,routes,query,schema}.js` and `/app/proxy-app/{server,config}.js` on the machine are hash-equal to main.
