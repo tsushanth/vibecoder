@@ -18,7 +18,8 @@
       "public_read": "所有人，无论是否已登录",
       "authenticated": "所有已登录的人",
       "private": "应用内任何人都不能",
-      "inbox": "你，以及每个人读取自己的条目"
+      "inbox": "你，以及每个人读取自己的条目",
+      "submit": "只有你（访客无需登录即可发送）"
     },
     "rows": "{count, plural, other {# 行}}",
     "notShown": "这些条目属于每个人，因此不在这里显示。",
@@ -26,6 +27,7 @@
     "close": "关闭",
     "noRows": "此表没有行。",
     "submitter": "发送者",
+    "notVerified": "未验证",
     "createdAt": "添加时间",
     "cutNote": "长文本在这里已被缩短。导出的文件包含全部内容。",
     "page": "第 {page} 页",

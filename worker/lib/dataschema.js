@@ -6,7 +6,8 @@
 import { validateSpec } from './vendor/schema.js';
 import { NOTICE_MISSING_PROBLEM, inboxOn, inboxTableNames, INBOX_SEND_NOTICE } from './inbox.js';
 import { sharedAppsOn } from './sharedapps.js';
-import { flagOn } from './sdkflags.js';
+import { flagOn, submitOn } from './sdkflags.js';
+import { submitTableNames, SUBMIT_INSERT_PROBLEM, SUBMIT_LIST_PROBLEM, SUBMIT_FIELDS_PROBLEM, HONEYPOT_MISSING_PROBLEM, SUBMIT_NOTICE_PROBLEM, SUBMIT_SEND_NOTICE, HONEYPOT_FIELD } from './submitmode.js';
 
 export const SCHEMA_FILE = 'vibe.schema.json';
 const MAX_BYTES = 16384;
@@ -23,6 +24,7 @@ const MESSAGES = {
     bad_table_name: 'has a table name that is not lowercase letters, digits and _ starting with a letter (max 41 characters, not starting with pg_, not "sql")',
     bad_table: 'a table definition must be an object',
     bad_access: 'access must be one of owner, public_read, authenticated, private',
+    submit_needs_name_and_contact: 'a "submit" table needs text columns "name" and "contact" (the customer\'s name, and their phone number or email address)',
     sensitive_column: 'an inbox table cannot have a column for passwords, card numbers, government id numbers (nor can a guest table)',
     no_columns: 'needs a non-empty "columns" object',
     too_many_columns: 'has too many columns (max 30)',
@@ -43,7 +45,7 @@ export function parseSchemaFile(text) {
     if (Buffer.byteLength(text) > MAX_BYTES) return fail(`${SCHEMA_FILE} is too large (max ${MAX_BYTES} bytes)`);
     let raw;
     try { raw = JSON.parse(text); } catch { return fail(`${SCHEMA_FILE} is not valid JSON`); }
-    const v = validateSpec(raw, { allowInbox: inboxOn(), allowGuest: sharedAppsOn(), allowMakerWrite: flagOn(process.env, 'MAKER_ROLE_ENABLED') && process.env.VIBE_PROXY_ENABLED === 'true' });
+    const v = validateSpec(raw, { allowInbox: inboxOn(), allowGuest: sharedAppsOn(), allowMakerWrite: flagOn(process.env, 'MAKER_ROLE_ENABLED') && process.env.VIBE_PROXY_ENABLED === 'true', allowSubmit: submitOn() });
     if (v.ok) return { ok: true, spec: v.spec, problems: [] };
     const out = new Set();
     for (const e of v.errors) {
@@ -145,12 +147,12 @@ export function scanDbUse(files) {
                 call.ops.push(op);
                 const refs = (text) => { for (const r of (text || '').matchAll(COL_REF)) call.reads.push(r[2]); };
                 if (op === 'select' || op === 'delete') refs(args[0]);
-                else if (op === 'insert' && args[0]) {
+                else if ((op === 'insert' || op === 'submit') && args[0]) {
                     for (const row of rowObjects(args[0]) || []) {
                         if (!row) continue; // not an object literal: nothing can be checked
                         const k = objectKeys(row);
                         call.writes.push(...k.keys);
-                        call.rows.push(k);
+                        call.rows.push({ ...k, op });
                     }
                 } else if (op === 'update') {
                     if (args[0]?.startsWith('{')) call.writes.push(...objectKeys(args[0]).keys);
@@ -179,8 +181,14 @@ export function schemaProblems(files) {
     const problems = [];
     if (!paths.length && !scan.used && !storage) return problems;
     for (const p of paths) if (p !== SCHEMA_FILE) problems.push(`${SCHEMA_FILE} must be at the project root, not at ${p.slice(0, 60)}`);
-    // a "guest" table works without sign-in (anyone reads and adds), so an app whose tables are all guest needs no vibe.auth
-    const guestOnly = !storage && scan.used && (() => { const r = parseSchemaFile(files[SCHEMA_FILE]); const t = r.ok ? Object.values(r.spec.tables) : []; return t.length > 0 && t.every((d) => d.access === 'guest'); })();
+    // a "guest" table works without sign-in (anyone reads and adds), and so does sending into a "submit" table, so an app whose tables are
+    // all guest or submit (plus maker_write tables it only reads) needs no vibe.auth
+    const guestOnly = !storage && scan.used && (() => {
+        const r = parseSchemaFile(files[SCHEMA_FILE]);
+        const t = r.ok ? r.spec.tables : {};
+        const visitorOnly = Object.entries(t).every(([n, d]) => d.access === 'guest' || d.access === 'submit' || (d.access === 'maker_write' && !scan.calls.some((c) => c.table === n && c.ops.some((o) => o === 'insert' || o === 'update' || o === 'delete'))));
+        return Object.keys(t).length > 0 && visitorOnly && !scan.calls.some((c) => t[c.table]?.access === 'submit' && c.ops.some((o) => ['select', 'insert', 'update', 'delete'].includes(o)));
+    })();
     if ((scan.used || storage) && !guestOnly && !uses(/\bvibe\.auth\b/)) {
         problems.push('the app uses vibe.db or vibe.storage, which only work for a signed-in user, but never uses vibe.auth: add a sign-in form (vibe.auth.signIn(email)) and only load or save data once vibe.auth.user() returns a user');
     }
@@ -201,6 +209,10 @@ export function schemaProblems(files) {
     }
     if (!spec) return problems; // the schema is invalid: fix that first, name checks would only add noise
     if (inboxTableNames(spec).length && !code.some((c) => c.includes(INBOX_SEND_NOTICE))) problems.push(NOTICE_MISSING_PROBLEM);
+    if (submitTableNames(spec).length) {
+        if (!code.some((c) => new RegExp(`name\\s*=\\s*["']?${HONEYPOT_FIELD}\\b`).test(c))) problems.push(HONEYPOT_MISSING_PROBLEM);
+        if (!code.some((c) => c.includes(SUBMIT_SEND_NOTICE))) problems.push(SUBMIT_NOTICE_PROBLEM);
+    }
     const declared = Object.keys(spec.tables);
     const usedTables = new Set();
     const reported = new Set();
@@ -211,6 +223,11 @@ export function schemaProblems(files) {
         usedTables.add(call.table);
         const cols = Object.keys(t.columns);
         if (t.access === 'private') once(`table "${call.table}" has access "private", which gives the browser no access, but the app uses it with vibe.db: use access "owner" or remove the use`);
+        if (t.access === 'submit') {
+            if (call.ops.includes('insert')) once(SUBMIT_INSERT_PROBLEM(call.table));
+            if (call.ops.includes('select') && !uses(/\bvibe\.auth\.isMaker\b/)) once(SUBMIT_LIST_PROBLEM(call.table));
+            for (const row of call.rows) if (row.op === 'submit' && !row.spread && !(row.keys.includes('name') && row.keys.includes('contact'))) once(SUBMIT_FIELDS_PROBLEM(call.table));
+        } else if (call.ops.includes('submit')) once(`vibe.db.from("${call.table}").submit(...) works only on a table with access "submit"; table "${call.table}" has access "${t.access}": use insert, or make it a new "submit" table`);
         for (const col of new Set(call.reads)) if (!cols.includes(col) && !IMPLICIT.includes(col)) once(`vibe.db on table "${call.table}" filters or orders by column "${safe(col)}", which is not declared in ${SCHEMA_FILE} (columns: ${list(cols)})`);
         for (const col of new Set(call.writes)) {
             if (IMPLICIT.includes(col)) once(`vibe.db on table "${call.table}" writes "${col}": id, user_id and created_at are set by the platform, never send them`);

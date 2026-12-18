@@ -615,4 +615,60 @@
     return user().then(function (u) { return !!(u && u.maker === true); }, function () { return false; });
   };
   /* END vibe.auth.maker */
+  /* BEGIN vibe.db.submit */
+  // Orders, bookings and messages sent to the app's maker WITHOUT sign-in (a table with access "submit"):
+  //   vibe.db.from(t).submit(row)     -> { id, created_at, receipt }. row must have name (1-80 characters) and contact (an email address, or
+  //                                      a phone number of 7 to 15 digits). The server refuses a send with err.code: 'name_invalid',
+  //                                      'contact_invalid', 'too_fast' (wait a moment), 'too_many_submits' / 'app_submit_limit' (429, later),
+  //                                      'duplicate' (the same send again within a minute), 'row_too_large' / 'text_too_long', 'form_expired'.
+  //                                      Put <form data-vibe-form> on the form and a hidden <input name="vb_hp"> in it (left empty by people).
+  //   vibe.db.from(t).receipt(receipt) -> the row that was sent, for a "your order" page; nothing else of the table
+  var subTok = null; var subAt = 0; var subLoad = null;
+  function subFetch() {
+    subLoad = post('db', { op: 'form' }).then(function (r) { subTok = r && r.token; subAt = Date.now(); subLoad = null; return subTok; }, function (e) { subLoad = null; throw e; });
+    return subLoad;
+  }
+  function subReady() { return subLoad || (subTok ? Promise.resolve(subTok) : subFetch()); }
+  function subWait() {
+    var left = 2200 - (Date.now() - subAt);
+    return left > 0 ? new Promise(function (ok) { setTimeout(ok, left); }) : Promise.resolve();
+  }
+  function subHp(o) {
+    if (o && o.honeypot !== undefined) return String(o.honeypot);
+    try { var f = document.querySelector('[name="vb_hp"]'); return f ? String(f.value || '') : ''; } catch (e) { return ''; }
+  }
+  function subSend(table, row, o, again) {
+    return subReady().then(subWait).then(function () {
+      return post('db', { op: 'insert', table: table, rows: [row], form: { t: subTok, hp: subHp(o) } });
+    }).then(function (r) { subTok = null; subFetch().catch(function () {}); return r; }, function (e) {
+      if (!again && e && /^form_(expired|missing|invalid)$/.test(e.code)) { subTok = null; return subSend(table, row, o, true); }
+      throw e;
+    });
+  }
+  function dbSubmit(table, row, o) {
+    return Promise.resolve().then(function () {
+      checkTable(table);
+      if (!isObj(row)) throw badArg('submit(row): row must be an object of column values');
+      if (typeof row.name !== 'string' || !row.name.trim()) throw fail('submit: a name is required', 0, 'name_invalid');
+      if (typeof row.contact !== 'string' || !row.contact.trim()) throw fail('submit: an email address or phone number is required', 0, 'contact_invalid');
+      return subSend(table, row, o, false);
+    });
+  }
+  function dbReceipt(table, receipt) {
+    return Promise.resolve().then(function () {
+      checkTable(table);
+      if (typeof receipt !== 'string' || !receipt) throw badArg('receipt(receipt): pass the receipt that submit returned');
+      return post('db', { op: 'receipt', table: table, receipt: receipt });
+    }).then(function (r) { return r && r.rows ? r.rows[0] || null : null; });
+  }
+  var subFrom = window.vibe.db.from;
+  window.vibe.db.from = function (table) {
+    var t = subFrom(table);
+    t.submit = function (row, o) { return dbSubmit(table, row, o); };
+    t.receipt = function (receipt) { return dbReceipt(table, receipt); };
+    return t;
+  };
+  function subPrefetch() { try { if (document.querySelector('form[data-vibe-form]')) subReady().catch(function () {}); } catch (e) { /* no document */ } }
+  try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', subPrefetch); else subPrefetch(); } catch (e) { /* no document */ }
+  /* END vibe.db.submit */
 })();

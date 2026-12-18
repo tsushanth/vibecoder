@@ -11,7 +11,7 @@ export const HONEST_RULES = `- NEVER SAY SOMETHING HAPPENED WHEN IT DID NOT. Thi
 /** The same rules for a build where the "inbox" access level is on: one sentence about who can read a table is replaced (lib/inbox.js). */
 export const HONEST_RULES_INBOX = HONEST_RULES.replace(
     "the app's maker cannot read it.",
-    'the app\'s maker cannot read it. A table with access "inbox" is different: its rows can be read by the person who made the app, in the VibeBuild dashboard and nowhere else, so say that plainly (the person who made this app can see it), and still never say anyone was notified, will reply or will deliver anything.',
+    'the app\'s maker cannot read it. A table with access "inbox" is different (and so is one with access "submit", which customers send to without signing in): its rows can be read by the person who made the app, in the VibeBuild dashboard and nowhere else, so say that plainly (the person who made this app can see it), and still never say anyone was notified, will reply or will deliver anything.',
 );
 
 /** Added when SCREEN_CHECKS_ENABLED is "true": timers, totals and settings must never put a broken value on screen. */

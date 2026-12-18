@@ -21,6 +21,8 @@
 //   owner, inbox, authenticated, public_read: signed-in people add rows; each changes or deletes only their own (inbox: the maker all).
 //   maker_write: only the maker adds, changes or deletes.  guest: ANYONE adds (no sign-in); only a signed-in author changes or deletes
 //   their own rows, so guest rows (which have no author) can never be changed or deleted from the browser.  private: no browser access.
+//   submit: ANYONE sends one row (no sign-in) through the proxy's guarded path (name and contact checked, honeypot, rate limits, dedupe);
+//   only the maker reads, changes or deletes, so it is not an open door of the kind judged here.
 // So no level lets a stranger change or delete someone else's rows; the open door is guest inserts, which the two guest kinds judge.
 //
 // Heuristics on code shapes and English plus common words: they catch the plain cases and can miss disguised ones. Every pattern is
