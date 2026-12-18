@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">收款未開啟：連接 Stripe 才能收款</string>
+    <string name="pay_banner_body">你的應用程式有購買按鈕，但在你加入自己的 Stripe 密鑰之前無法收款。在此之前，買家會看到錯誤。</string>
+    <string name="pay_banner_tried">過去 7 天嘗試購買的人數：%1$d</string>
+    <string name="pay_banner_step1">1. 在 Stripe 主控台開啟 Developers → API keys，複製密鑰。</string>
+    <string name="pay_banner_step2">2. 先用測試金鑰（以 sk_test_ 開頭），用 Stripe 測試卡試著購買一次。</string>
+    <string name="pay_banner_step3">3. 在 Stripe（Developers → Webhooks）加入下方顯示的 Webhook 位址，再貼上其簽署密鑰，已付款的訂單才會被記錄。</string>
+    <string name="pay_banner_action">加入我的 Stripe 金鑰</string>
+    <string name="pay_connect_body">連結你的 Stripe 帳戶，買家才能付款。在此之前，他們會看到錯誤。</string>
+    <string name="pay_connect_action">連結 Stripe</string>
+    <string name="pay_connect_pending">Stripe 還需要一些資料，才能開始收款。</string>
+    <string name="pay_connect_connected">已連結 Stripe：買家的款項會付到你的 Stripe 帳戶。</string>
+    <string name="pay_connect_test_mode">（測試模式）</string>
+    <string name="pay_connect_disconnect">中斷連結</string>
+    <string name="pay_connect_disconnect_title">要中斷連結 Stripe 嗎？</string>
+    <string name="pay_connect_disconnect_message">在你重新連結之前，買家無法付款。你的 Stripe 帳戶本身不會變更。</string>
+</resources>

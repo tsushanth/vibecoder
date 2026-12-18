@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { canonicalUrl } from '@/lib/seo';
 import { MarketingHeader, MarketingFooter } from '@/components/landing/MarketingChrome';
 import { FromScreenshot } from '@/components/screenshot/FromScreenshot';
 import { SCREENSHOT_COPY } from '@/lib/fromScreenshotCopy';
@@ -8,7 +9,7 @@ import { SCREENSHOT_COPY } from '@/lib/fromScreenshotCopy';
 export const metadata: Metadata = {
   title: SCREENSHOT_COPY.metaTitle,
   description: SCREENSHOT_COPY.metaDescription,
-  alternates: { canonical: 'https://vibebuild.cc/from-screenshot' },
+  alternates: { canonical: canonicalUrl('/from-screenshot') },
 };
 
 export default function FromScreenshotPage() {

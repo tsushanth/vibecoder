@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Publish card (link, visibility, security findings) and the Create screen build limit line. Report items 7 and 10. -->
+<resources>
+    <string name="publish_visibility_link">Տեսանելի է հղումն ունեցող բոլորին</string>
+    <string name="publish_security_none">Անվտանգության խնդիրներ չեն գտնվել</string>
+    <string name="publish_security_public_admin">Ադմինի էջ, որը ցանկացած մեկը կարող է բացել</string>
+    <string name="publish_security_secret_in_code">Կոդում գրված է բանալի կամ գաղտնաբառ</string>
+    <string name="publish_security_anyone_can_delete">Ցանկացած մեկը կարող է ջնջել տողեր</string>
+    <string name="create_builds_left_today">Այսօր մնացել է %1$d կառուցում %2$d-ից</string>
+</resources>

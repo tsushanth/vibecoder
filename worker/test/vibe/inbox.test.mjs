@@ -85,7 +85,7 @@ test('the honest rule changes only when the level is on, and still forbids sayin
 });
 
 test('the platform rules mention the level only when it is on', () => {
-    assert.equal(withVibeRules('R', true), `R\n${VIBE_RULES}`);
+    assert.equal(withVibeRules('R', true, { track: false }), `R\n${VIBE_RULES}`);
     assert.match(withVibeRules('R', true, { inbox: true }), /Access level "inbox"/);
-    assert.equal(withVibeRules('R', false, { inbox: true }), 'R');
+    assert.equal(withVibeRules('R', false, { inbox: true, track: false }), 'R');
 });

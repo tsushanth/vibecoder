@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">Pembayaran nonaktif: hubungkan Stripe agar bisa dibayar</string>
+    <string name="pay_banner_body">Aplikasi Anda punya tombol beli, tetapi uang tidak bisa masuk sampai Anda menambahkan kunci rahasia Stripe Anda sendiri. Sampai saat itu, pembeli melihat galat.</string>
+    <string name="pay_banner_tried">Orang yang mencoba membeli dalam 7 hari terakhir: %1$d</string>
+    <string name="pay_banner_step1">1. Di dasbor Stripe, buka Developers → API keys lalu salin kunci rahasia.</string>
+    <string name="pay_banner_step2">2. Mulailah dengan kunci uji (diawali sk_test_) dan coba pembelian dengan kartu uji Stripe.</string>
+    <string name="pay_banner_step3">3. Tambahkan alamat webhook di bawah ke Stripe (Developers → Webhooks) lalu tempel rahasia penandatanganannya, agar pesanan yang dibayar tercatat.</string>
+    <string name="pay_banner_action">Tambahkan kunci Stripe saya</string>
+    <string name="pay_connect_body">Hubungkan akun Stripe Anda agar pembeli bisa membayar. Sampai saat itu, mereka melihat pesan error.</string>
+    <string name="pay_connect_action">Hubungkan dengan Stripe</string>
+    <string name="pay_connect_pending">Stripe masih memerlukan beberapa detail sebelum pembayaran bisa dimulai.</string>
+    <string name="pay_connect_connected">Stripe terhubung: pembeli membayar ke akun Stripe Anda.</string>
+    <string name="pay_connect_test_mode">(mode uji)</string>
+    <string name="pay_connect_disconnect">Putuskan</string>
+    <string name="pay_connect_disconnect_title">Putuskan Stripe?</string>
+    <string name="pay_connect_disconnect_message">Pembeli tidak bisa membayar sampai Anda menghubungkan lagi. Akun Stripe Anda sendiri tidak berubah.</string>
+</resources>

@@ -20,15 +20,20 @@ const ON = { enabled: true, verify: true };
 // the "unknown" branch requirement has its own test; the others judge one problem at a time
 const one = (files, re) => { const p = vibeProblems(files, ON).filter((m) => /never handles the verdict/.test(re.source) || !/never handles the verdict/.test(m)); assert.equal(p.length, 1, p.join(' | ')); assert.match(p[0], re); return p[0]; };
 
-const MAIN_VIBE_JS = (() => { try { return execFileSync('git', ['show', 'origin/main:worker/lib/vibe.js'], { cwd: fileURLToPath(new URL('../../../', import.meta.url)), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 10_000_000 }); } catch { return null; } })();
+// "main" is the main this checkout branched from (merge-base with origin/main), not today's tip: other changes to vibe.js
+// that reach main later must not fail every branch that has not merged them yet (CI reruns fetch a newer origin/main).
+const MAIN_VIBE_JS = (() => { try {
+    const git = (args) => execFileSync('git', args, { cwd: fileURLToPath(new URL('../../../', import.meta.url)), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 10_000_000 });
+    return git(['show', `${git(['merge-base', 'HEAD', 'origin/main']).trim()}:worker/lib/vibe.js`]);
+} catch { return null; } })();
 const mainRules = () => { const m = /export const VIBE_RULES = `([\s\S]*?)\n`;\n/.exec(MAIN_VIBE_JS); return new Function(`return \`${m[1]}\n\``)(); };
 
 test('FLAG OFF (the default): the rules are byte-identical to the ones on main (compared with main\'s own file, not this branch\'s text)', (t) => {
     if (!MAIN_VIBE_JS) return t.skip('origin/main is not available in this checkout');
     assert.equal(VIBE_RULES, mainRules());
-    assert.equal(withVibeRules('R', true), `R\n${mainRules()}`);
-    assert.equal(withVibeRules('R', true, { verify: false }), `R\n${mainRules()}`);
-    assert.equal(withVibeRules('R', false, { verify: true }), 'R', 'verify rules never appear without the proxy');
+    assert.equal(withVibeRules('R', true, { track: false }), `R\n${mainRules()}`);
+    assert.equal(withVibeRules('R', true, { verify: false, track: false }), `R\n${mainRules()}`);
+    assert.equal(withVibeRules('R', false, { verify: true, track: false }), 'R', 'verify rules never appear without the proxy');
     assert.equal(VIBE_RULES.includes('vibe.verify'), false);
 });
 
@@ -66,7 +71,7 @@ test('M-4 FLAG ON: the verify client is appended to vibe.js only for apps that u
 });
 
 test('FLAG ON: the rules carry the verify section with the abuse limits spelled out', () => {
-    const r = withVibeRules('R', true, { verify: true });
+    const r = withVibeRules('R', true, { verify: true, track: false });
     assert.ok(r.startsWith(`R\n${VIBE_RULES}`) && r.endsWith(VIBE_VERIFY_RULES));
     for (const must of ['vibe.verify.email(address)', 'vibe.verify.find({ business, country, website })', '"ok"', '"risky"', '"invalid"', '"unknown"', 'NEVER returns a person', 'never guesses', 'One business at a time', 'Never call find in a loop', 'no bulk call', 'creator_not_verified', 'verify_monthly_quota', 'find_monthly_quota', 'vibe.auth', 'ALWAYS let the person continue', 'RESOLVE', 'creator_not_verified']) assert.ok(VIBE_VERIFY_RULES.includes(must), must);
     assert.equal(/\$|price|charge|paid|upgrade/i.test(VIBE_VERIFY_RULES), false, 'no pricing or charging language');

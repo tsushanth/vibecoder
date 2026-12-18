@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { canonicalUrl } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { MarketingHeader, MarketingFooter } from '@/components/landing/MarketingChrome';
@@ -37,15 +38,13 @@ Interestingly, vibe coding is also a powerful learning tool. By seeing the AI-ge
 
 ## Vibe Coding with VibeBuild
 
-VibeBuild takes vibe coding to the next level with a multi-phase AI pipeline:
+VibeBuild adds checks to vibe coding:
 
-- **Phase 1: Generation** — AI creates the initial app from your description
-- **Phase 2: Validation** — Automated checks ensure the code is clean and functional
-- **Phase 3: Fixing** — Any issues are automatically detected and repaired
-- **Phase 4: Polishing** — UI/UX is refined for a professional finish
-- **Phase 5: Verification** — Final quality check before deployment
+- **Build** — AI creates the app from your description
+- **Check** — automated checks, including opening the app in a browser, look for problems
+- **Fix** — when a check fails, the AI is asked to fix it before you see the app
 
-This pipeline ensures you don't just get code — you get a production-ready application.
+You then try the app in the live preview and ask for changes until it does what you want.
 
 ## The Future
 
@@ -74,15 +73,13 @@ Before you start, spend a few minutes thinking about what you want to build. The
 
 ## Step 2: Generate Your App
 
-Open VibeBuild and paste your description into the prompt. The AI pipeline will take it from there:
+Open VibeBuild and paste your description into the prompt. VibeBuild takes it from there:
 
-1. The generator creates the complete app structure
-2. The validator checks for errors and accessibility issues
-3. The fixer resolves any problems automatically
-4. The polisher refines the UI for a professional look
-5. The verifier confirms everything works
+1. The AI writes the complete app
+2. Automated checks look for errors, including opening the app in a browser
+3. When a check fails, the AI is asked to fix the problem
 
-You'll see a live preview update in real-time as each phase completes.
+When it is done you get a live preview you can try right away.
 
 ## Step 3: Iterate and Refine
 
@@ -142,7 +139,7 @@ The AI app builder space has exploded in 2025-2026, with several platforms compe
 ## Overview
 
 ### VibeBuild
-VibeBuild uses a multi-phase AI pipeline that generates, validates, fixes, polishes, and verifies your app automatically. It focuses on producing production-ready output with minimal iteration needed. Available on web, iOS, and Android.
+VibeBuild writes your app with AI, runs automated checks on it, and asks the AI to fix what fails before you see it. Available on the web and as an Android app, and you can export an app as an Android APK.
 
 ### Bolt (by StackBlitz)
 Bolt runs entirely in the browser using WebContainers technology. It can install npm packages, run Node.js, and create full-stack applications. Strong focus on the developer experience.
@@ -153,7 +150,7 @@ Lovable (formerly GPT Engineer) specializes in creating React applications with 
 ## Feature Comparison
 
 ### Code Quality
-- **VibeBuild**: Multi-phase pipeline catches and fixes errors before you see them. The polishing phase ensures clean, consistent UI.
+- **VibeBuild**: Automated checks catch many errors and ask the AI to fix them before you see the app.
 - **Bolt**: Generates code in a single pass. Quality depends heavily on prompt quality. May require more manual iteration.
 - **Lovable**: Good React code generation, but sometimes over-engineers simple apps with unnecessary abstractions.
 
@@ -173,7 +170,7 @@ Lovable (formerly GPT Engineer) specializes in creating React applications with 
 - **Lovable**: Free tier with limited credits, paid plans start at $20/month
 
 ### Mobile Access
-- **VibeBuild**: Native iOS and Android apps for building on the go
+- **VibeBuild**: Android app for building on the go (no iPhone app)
 - **Bolt**: Browser-only
 - **Lovable**: Browser-only
 
@@ -182,7 +179,7 @@ Lovable (formerly GPT Engineer) specializes in creating React applications with 
 **Choose VibeBuild if:**
 - You want the fastest path from idea to deployed app
 - You value community and discovering what others have built
-- You want to build on mobile devices
+- You want to build on an Android phone
 - You want affordable pricing
 
 **Choose Bolt if:**
@@ -282,7 +279,7 @@ Browse the [VibeBuild community gallery](/browse) to see hundreds more examples,
     content: `
 ## Getting the Most Out of AI App Builders
 
-AI app builders are powerful tools, but like any tool, the results depend on how you use them. Here are battle-tested practices from VibeBuild power users who have collectively built thousands of apps.
+AI app builders are powerful tools, but like any tool, the results depend on how you use them. Here are practices that work well for VibeBuild users.
 
 ## Writing Better Prompts
 
@@ -365,6 +362,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${article.title} - VibeBuild Blog`,
     description: article.content.slice(0, 160).replace(/[#\n]/g, '').trim(),
+    alternates: { canonical: canonicalUrl(`/blog/${slug}`) },
   };
 }
 

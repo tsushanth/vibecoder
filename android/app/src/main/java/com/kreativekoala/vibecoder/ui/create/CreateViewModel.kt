@@ -4,6 +4,7 @@ import com.kreativekoala.vibecoder.data.local.SentChange
 import com.kreativekoala.vibecoder.data.local.UnsentTweak
 import com.kreativekoala.vibecoder.data.repository.ChangeNews
 import com.kreativekoala.vibecoder.util.ServerProgressText
+import com.kreativekoala.vibecoder.util.BuildStages
 import com.kreativekoala.vibecoder.util.appString
 import android.content.Context
 import android.util.Log
@@ -38,6 +39,7 @@ import com.kreativekoala.vibecoder.data.model.OwnerLink
 import com.kreativekoala.vibecoder.ui.nextstep.NextStep
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepPrefs
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepSubdomain
+import com.kreativekoala.vibecoder.ui.publish.BuildLimitsLine
 import kotlinx.coroutines.flow.first
 import com.kreativekoala.vibecoder.util.ZipExtractor
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -81,11 +83,16 @@ data class TweakTurn(
 data class CreateUiState(
     val isGenerating: Boolean = false,
     val buildPhase: String = "",
+    /** The build's real stage ([BuildStages]); "working" until the server names one. */
+    val buildStage: String = BuildStages.WORKING,
+    val buildRepaired: Boolean = false,
     val buildDetail: String = "",
     val progressPercent: Double = 0.0,
     val simulatedProgress: Double = 0.0,
     val estimatedSecondsRemaining: Int = 0,
     val errorMessage: String? = null,
+    /** The error is only that the description has links, which [CreateViewModel.stripUrlsAndStart] can take out. */
+    val urlBlocked: Boolean = false,
     val bundleDir: File? = null,
     val bundleBase64: String? = null,
     val showPreview: Boolean = false,
@@ -98,6 +105,8 @@ data class CreateUiState(
     val referenceImageBase64: String? = null,
     val isDeploying: Boolean = false,
     val deployedUrl: String? = null,
+    /** Builds left today and the day's limit (GET api/me/build-limits); null hides the line. */
+    val buildsLeft: com.kreativekoala.vibecoder.ui.publish.BuildLimitsLine.Left? = null,
     /** [deployedUrl] as the creator should open it (not counted as a visit). */
     val ownerOpenUrl: String? = null,
     val showDeployDialog: Boolean = false,
@@ -532,7 +541,7 @@ class CreateViewModel @Inject constructor(
     private fun loadSuggestions() {
         // English: show random 6 from the full pool immediately. Another language: the server returns the ideas translated, so
         // wait for it rather than flash English chips first; the English list below is the offline fallback.
-        val lang = AppLanguage.current()
+        val lang = AppLanguage.chips()
         loadedLanguage = lang
         val english = lang == "en"
         if (english) _uiState.update { it.copy(suggestions = getRandomSuggestions()) }
@@ -615,9 +624,8 @@ class CreateViewModel @Inject constructor(
             return appContext.appString(R.string.err_prompt_no_code)
         }
 
-        // Block URLs (except for design inspiration references)
-        val urlPattern = Regex("https?://\\S+", RegexOption.IGNORE_CASE)
-        if (urlPattern.containsMatchIn(prompt)) {
+        // Block URLs; on the Create screen the person can have them taken out (stripUrlsAndStart)
+        if (PromptLinks.contains(prompt)) {
             return appContext.appString(R.string.err_prompt_no_urls)
         }
 
@@ -638,7 +646,9 @@ class CreateViewModel @Inject constructor(
         // Validate prompt for malicious content
         val validationError = validatePrompt(prompt)
         if (validationError != null) {
-            _uiState.update { it.copy(errorMessage = validationError) }
+            // Links are checked last, so this error means links were the only problem.
+            val onlyLinks = validationError == appContext.appString(R.string.err_prompt_no_urls)
+            _uiState.update { it.copy(errorMessage = validationError, urlBlocked = onlyLinks) }
             return
         }
 
@@ -760,6 +770,7 @@ class CreateViewModel @Inject constructor(
                 chatStage = ChatStage.Building,
                 buildStartedAtMs = System.currentTimeMillis(),
                 buildPhase = "Generate",
+                buildStage = BuildStages.WORKING, buildRepaired = false,
                 buildDetail = appContext.appString(R.string.progress_starting_build),
                 progressPercent = 0.0
             )
@@ -786,7 +797,7 @@ class CreateViewModel @Inject constructor(
                     when (event) {
                         is SseEvent.Queued -> {
                             queuedProjectId = event.projectId
-                            _uiState.update { it.copy(buildProjectId = event.projectId) }
+                            _uiState.update { it.copy(buildProjectId = event.projectId, buildStage = if (it.buildStage == BuildStages.WORKING) "queued" else it.buildStage) }
                             saveChatSnapshot(ChatStage.Building, event.projectId) // so a restart can follow this very build
                             Log.d("Create", "Build queued: projectId=${event.projectId}")
                             startProgressPolling(event.projectId)
@@ -836,8 +847,11 @@ class CreateViewModel @Inject constructor(
             val msg = ServerProgressText.localize(appContext, event.phase, event.message.ifEmpty { event.detail })
             val events = if (msg.isNotEmpty() && it.buildEvents.lastOrNull()?.message != msg)
                 it.buildEvents + ProgressEvent(phase = event.phase, message = msg) else it.buildEvents
+            val stage = event.stage?.let { s -> BuildStages.read(s) }
             it.copy(
                 buildPhase = event.phase.ifEmpty { it.buildPhase },
+                buildStage = stage ?: it.buildStage,
+                buildRepaired = it.buildRepaired || stage == "repairing",
                 buildDetail = ServerProgressText.localize(appContext, event.phase, event.detail.ifEmpty { event.message }),
                 progressPercent = maxOf(it.progressPercent, event.resolvedProgress()),
                 buildEvents = events
@@ -871,6 +885,8 @@ class CreateViewModel @Inject constructor(
                         _uiState.update {
                             it.copy(
                                 buildPhase = p.phase.ifEmpty { it.buildPhase },
+                                buildStage = if (p.status.lowercase() == "building") BuildStages.read(p.stage) else it.buildStage,
+                                buildRepaired = it.buildRepaired || p.repaired,
                                 buildDetail = ServerProgressText.localize(appContext, p.phase, p.detail).ifEmpty { it.buildDetail },
                                 progressPercent = maxOf(it.progressPercent, p.percent),
                                 buildEvents = p.events?.takeIf { e -> e.isNotEmpty() }?.let { e -> ServerProgressText.localizeEvents(appContext, e) } ?: it.buildEvents
@@ -1036,7 +1052,7 @@ class CreateViewModel @Inject constructor(
                 it.copy(
                     chatStage = ChatStage.Building, buildQuestion = null, isAnswering = false,
                     buildStartedAtMs = System.currentTimeMillis(), buildFinishedAtMs = null, buildEvents = emptyList(),
-                    buildPhase = "Generate", buildDetail = appContext.appString(R.string.progress_starting_build), progressPercent = 0.0
+                    buildPhase = "Generate", buildStage = BuildStages.WORKING, buildRepaired = false, buildDetail = appContext.appString(R.string.progress_starting_build), progressPercent = 0.0
                 )
             }
             saveChatSnapshot(ChatStage.Building, projectId)
@@ -1249,7 +1265,19 @@ class CreateViewModel @Inject constructor(
     }
 
     fun clearError() {
-        _uiState.update { it.copy(errorMessage = null) }
+        _uiState.update { it.copy(errorMessage = null, urlBlocked = false) }
+    }
+
+    /** "Remove links and build": takes the links out of the description and builds what is left. */
+    fun stripUrlsAndStart() {
+        val stripped = PromptLinks.strip(_uiState.value.prompt)
+        if (stripped.isEmpty()) {
+            // Nothing but links: keep them in the box and ask for a description instead.
+            _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_prompt_no_urls), urlBlocked = false) }
+            return
+        }
+        _uiState.update { it.copy(prompt = stripped, errorMessage = null, urlBlocked = false) }
+        startGeneration()
     }
 
     fun dismissSystemBusyDialog() {
@@ -1468,11 +1496,19 @@ class CreateViewModel @Inject constructor(
     }
 
     /** One tap: a name made from the app's own words plus a short random tail (a taken name is retried), then the normal publish. */
-    fun publishOneTap() {
+    fun publishOneTap(subdomain: String? = null) {
         val s = _uiState.value
         if (s.isDeploying || s.deployedUrl != null) return
         val words = s.chatPrompt.ifBlank { s.prompt }
-        publishProject(NextStepSubdomain.candidate(words), via = NextStep.VIA_NEXT_STEP, autoNameFrom = words)
+        publishProject(subdomain ?: NextStepSubdomain.candidate(words), via = NextStep.VIA_NEXT_STEP, autoNameFrom = words)
+    }
+
+    /** "29 of 30 builds left today" on the Create screen; hidden (null) when the call fails. */
+    fun loadBuildLimits() {
+        viewModelScope.launch {
+            val left = runCatching { projectRepository.getBuildLimits() }.getOrNull()?.let { BuildLimitsLine.from(it) }
+            _uiState.update { it.copy(buildsLeft = left) }
+        }
     }
 
     /** [autoNameFrom] set means the name was chosen for the person: if it is taken (HTTP 409) another is tried, up to three more times. */

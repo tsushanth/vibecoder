@@ -60,4 +60,19 @@ class PromptLimitTest {
     @Test fun deletingFromAFullBoxIsAllowed() {
         assertEquals(PromptLimit.Result("a".repeat(1990), cut = false), PromptLimit.apply("a".repeat(2000), "a".repeat(1990)))
     }
+
+    @Test fun `the counter of a change box shows only near the limit`() {
+        assertFalse(PromptLimit.nearLimit(0))
+        assertFalse(PromptLimit.nearLimit(1600))
+        assertTrue(PromptLimit.nearLimit(1601))
+        assertTrue(PromptLimit.nearLimit(2000))
+    }
+
+    // The server refuses a change over the limit (400), so every box that sends one must go through PromptLimit.apply.
+    @Test fun `both change boxes keep to the limit`() {
+        val root = java.io.File("src/main/java/com/kreativekoala/vibecoder/ui")
+        for (file in listOf("create/BuildChat.kt", "preview/LivePreviewScreen.kt")) {
+            assertTrue(file, java.io.File(root, file).readText().contains("PromptLimit.apply(tweakText, it)"))
+        }
+    }
 }

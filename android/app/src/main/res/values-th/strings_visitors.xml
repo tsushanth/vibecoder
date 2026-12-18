@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">ผู้เข้าชม</string>
+    <string name="app_visitors_hint">เฉพาะตัวเลข ไม่มีข้อมูลส่วนตัว</string>
+    <string name="app_visitors_range">%1$d วัน</string>
+    <string name="app_visitors_visitors">ผู้เข้าชม</string>
+    <string name="app_visitors_pageviews">การดูหน้า</string>
+    <string name="app_visitors_returning">กลับมาอีก</string>
+    <string name="app_visitors_signups">การสมัคร</string>
+    <string name="app_visitors_events">เหตุการณ์ยอดนิยม</string>
+    <string name="app_visitors_empty">ยังไม่มีการเข้าชม แชร์ลิงก์แอปของคุณ</string>
+    <string name="app_visitors_error">โหลดจำนวนผู้เข้าชมไม่สำเร็จ</string>
+    <string name="app_visitors_apk_title">แอป Android (APK)</string>
+    <string name="app_visitors_apk_installs">การติดตั้ง</string>
+    <string name="app_visitors_apk_active">การติดตั้งที่ใช้งานอยู่</string>
+    <string name="app_visitors_apk_opens">การเปิด</string>
+    <string name="app_visitors_apk_downloads">การดาวน์โหลด</string>
+    <string name="app_visitors_apk_hint">จากการส่งออก Android ตั้งแต่ 17 ธ.ค. 2026 นับแบบไม่ระบุตัวตน</string>
+</resources>

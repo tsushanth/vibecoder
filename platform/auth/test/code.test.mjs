@@ -287,7 +287,7 @@ t('counters made for codes hold no email address', async () => {
 
 test('the SDK block for codes is cut out unless the code flag is exactly "true"', () => {
     const cut = withSdkFlags(SDK_SRC, {});
-    assert.equal(withSdkFlags(SDK_SRC, { authCode: true }), SDK_SRC);
+    assert.equal(withSdkFlags(SDK_SRC, { authCode: true, authGoogle: true, maker: true }), SDK_SRC);
     assert.ok(SDK_SRC.includes('requestCode') && SDK_SRC.includes('verifyCode'));
     assert.equal(/requestCode|verifyCode|vibe\.auth\.code/.test(cut), false);
     const ctx = { location: { hostname: 'x.example.com', search: '' }, localStorage: { getItem: () => null, setItem() {}, removeItem() {} } };

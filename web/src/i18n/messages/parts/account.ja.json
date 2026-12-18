@@ -46,7 +46,7 @@
       "manage": "管理",
       "startBuilding": "アプリを作成",
       "manageOpening": "開いています…",
-      "manageNone": "このプランはAndroidまたはiOSアプリで購入されました。Google PlayまたはApp Storeで管理してください。",
+      "manageNone": "このプランはAndroidアプリで購入されました。Google Playで管理してください。",
       "manageFailed": "現在、請求の管理を利用できません。数分後にもう一度お試しください。"
     },
     "page": {

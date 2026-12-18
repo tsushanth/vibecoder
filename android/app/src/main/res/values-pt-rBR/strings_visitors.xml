@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Visitantes</string>
+    <string name="app_visitors_hint">Só números, sem dados pessoais.</string>
+    <string name="app_visitors_range">%1$d dias</string>
+    <string name="app_visitors_visitors">Visitantes</string>
+    <string name="app_visitors_pageviews">Visualizações</string>
+    <string name="app_visitors_returning">Recorrentes</string>
+    <string name="app_visitors_signups">Cadastros</string>
+    <string name="app_visitors_events">Principais eventos</string>
+    <string name="app_visitors_empty">Nenhuma visita ainda. Compartilhe o link do seu app.</string>
+    <string name="app_visitors_error">Os visitantes não carregaram.</string>
+    <string name="app_visitors_apk_title">App Android (APK)</string>
+    <string name="app_visitors_apk_installs">Instalações</string>
+    <string name="app_visitors_apk_active">Instalações ativas</string>
+    <string name="app_visitors_apk_opens">Aberturas</string>
+    <string name="app_visitors_apk_downloads">Downloads feitos</string>
+    <string name="app_visitors_apk_hint">De exportações Android desde 17 dez 2026. Contagens anônimas.</string>
+</resources>

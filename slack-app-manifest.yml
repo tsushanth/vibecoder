@@ -1,0 +1,43 @@
+# Slack app manifest for the VibeBuild Slack app (backend/lib/chatapps/slack.js). Paste it at https://api.slack.com/apps ->
+# Create New App -> From an app manifest. Steps and the Fly secrets it needs: docs/SLACK_GCHAT.md.
+# Every URL is the same endpoint: Bolt tells events, slash commands and button clicks apart, and checks each request's signature.
+display_information:
+  name: VibeBuild
+  description: Build a real app from one sentence, right in Slack.
+  background_color: "#111827"
+  long_description: "Type /vibebuild and describe an app, or mention @VibeBuild with an idea. VibeBuild builds it in about two minutes and posts a live link with a preview card. Reply in the app's thread to change it (for example \"make the buttons blue\"), and tap Remix to get your own copy. Connect your VibeBuild account with /vibebuild link so the apps also appear in VibeBuild."
+features:
+  app_home:
+    home_tab_enabled: false
+    messages_tab_enabled: true
+    messages_tab_read_only_enabled: false
+  bot_user:
+    display_name: VibeBuild
+    always_online: true
+  slash_commands:
+    - command: /vibebuild
+      url: https://vibecoder-api.fly.dev/api/slack/events
+      description: Build an app from a description, or "link" / "help"
+      usage_hint: "a lunch picker for the team"
+      should_escape: false
+oauth_config:
+  scopes:
+    bot:
+      - app_mentions:read   # @VibeBuild <idea> in channels it is in
+      - chat:write          # status, app card, updates
+      - chat:write.public   # answer /vibebuild in public channels it has not joined
+      - commands            # /vibebuild
+      - im:history          # DMs sent to the app (message.im)
+      - users:read          # the person's Slack language (users.info locale)
+settings:
+  event_subscriptions:
+    request_url: https://vibecoder-api.fly.dev/api/slack/events
+    bot_events:
+      - app_mention
+      - message.im
+  interactivity:
+    is_enabled: true
+    request_url: https://vibecoder-api.fly.dev/api/slack/events
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false

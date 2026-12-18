@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Publish card (link, visibility, security findings) and the Create screen build limit line. Report items 7 and 10. -->
+<resources>
+    <string name="publish_visibility_link">Ορατό σε όποιον έχει τον σύνδεσμο</string>
+    <string name="publish_security_none">Δεν βρέθηκαν προβλήματα ασφαλείας</string>
+    <string name="publish_security_public_admin">Μια σελίδα διαχείρισης που μπορεί να ανοίξει οποιοσδήποτε</string>
+    <string name="publish_security_secret_in_code">Ένα κλειδί ή κωδικός είναι γραμμένος στον κώδικα</string>
+    <string name="publish_security_anyone_can_delete">Οποιοσδήποτε μπορεί να διαγράψει γραμμές</string>
+    <string name="create_builds_left_today">Απομένουν %1$d από %2$d δημιουργίες σήμερα</string>
+</resources>

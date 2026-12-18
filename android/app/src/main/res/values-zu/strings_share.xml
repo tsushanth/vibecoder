@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-visitor kit on a published app (ProjectDetailScreen, publish sheet). -->
+<resources>
+    <string name="share_kit_title">Thola izivakashi zakho zokuqala</string>
+    <string name="share_kit_hint">Thumela isixhumanisi kubangane, noma uvumele abantu baskene ikhodi ukuze bavule uhlelo lokusebenza ocingweni.</string>
+    <string name="share_kit_qr_desc">Ikhodi ye-QR ye-%s</string>
+    <string name="share_kit_qr_hint">Skena ngekhamera yocingo ukuze uvule uhlelo lokusebenza.</string>
+    <string name="share_kit_message">Bheka uhlelo lwami lokusebenza</string>
+    <string name="share_kit_no_visits">Azikho izivakashi okwamanje. Yabelana ngesixhumanisi ukuze uthole esokuqala.</string>
+</resources>

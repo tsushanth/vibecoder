@@ -2,8 +2,8 @@
 // everything it needs comes through `store` (scripts/lib/nextStepNotify/store.mjs), so tests and the dry run use the same code.
 import { readTextFiles } from '../../../lib/bundleZip.js';
 import { isHiddenName } from '../../../lib/hiddenFiles.js';
-import { suggestNextSteps } from '../../../../worker/lib/nextsteps.js';
-import { DEFAULT_POLICY, SKIP, channelFor, ignoredStreak, withinDays, shownIdeas, usualHourUtc, insideWindow, counted, dedupeKey, HOUR, DAY } from './policy.mjs';
+import { suggestNextSteps } from '../../../lib/vendor/nextsteps.js';
+import { DEFAULT_POLICY, SKIP, channelFor, ignoredStreak, withinDays, shownIdeas, usualHourUtc, insideWindow, isNight, counted, dedupeKey, HOUR, DAY } from './policy.mjs';
 
 const TEXT_FILE = /\.(html?|css|js|mjs|json|svg)$/i;
 
@@ -33,18 +33,20 @@ const bump = (o, k) => { o[k] = (o[k] || 0) + 1; };
  * @param {boolean} [a.respectWindow]         only inside the person's usual building hours (default true)
  * @param {boolean} [a.ignoreActivity]        simulation of later days: treat everyone as inactive
  * @param {number} [a.alreadyToday]           notifications already used today (daily cap)
+ * @param {boolean} [a.emailEnabled]         false = people reachable only by email are skipped (email_off); default true
  * @returns {Promise<{decisions: object[], users: object, projects: object, channels: object}>}
  */
-export async function planRun({ store, now, policy = DEFAULT_POLICY, isSuppressed = () => false, pushMinVersion, respectWindow = true, ignoreActivity = false, alreadyToday = 0 }) {
+export async function planRun({ store, now, policy = DEFAULT_POLICY, isSuppressed = () => false, pushMinVersion, respectWindow = true, ignoreActivity = false, alreadyToday = 0, emailEnabled = true }) {
     const since = new Date(now - policy.projectWindowDays * DAY).toISOString();
     const projects = await store.projects({ sinceIso: since });
     const byUser = new Map();
     for (const p of projects) { if (!byUser.has(p.creator_id)) byUser.set(p.creator_id, []); byUser.get(p.creator_id).push(p); }
     const ids = [...byUser.keys()];
-    const [users, apns, regs, active, log] = await Promise.all([
+    const [users, apns, regs, active, log, prefs] = await Promise.all([
         store.users(ids), store.apns(ids), store.pushReg(ids),
         ignoreActivity ? new Set() : store.activeSince(ids, new Date(now - policy.inactiveHours * HOUR).toISOString()),
         store.log(ids, new Date(now - Math.max(policy.userCapDays, policy.projectCapDays) * DAY - 120 * DAY).toISOString()),
+        typeof store.prefs === 'function' ? store.prefs(ids) : new Map(), // user -> { lang, tz } (newest the app reported; either may be missing)
     ]);
     const logBy = new Map(); // user -> rows
     for (const r of log) { if (!logBy.has(r.user_id)) logBy.set(r.user_id, []); logBy.get(r.user_id).push(r); }
@@ -61,12 +63,20 @@ export async function planRun({ store, now, policy = DEFAULT_POLICY, isSuppresse
         const skip = (reason, extra = {}) => { bump(userReasons, reason); decisions.push({ userId, projectId: mine[0].id, decision: 'skip', reason, ...extra }); };
         if (!u) { skip('no_contact'); continue; }
         if (u.suggestion_notifications_enabled === false) { skip('account_off'); continue; }
-        const channel = channelFor({ user: u, hasApns: apns.has(userId), reg: regs.get(userId), pushMinVersion });
+        const channel = channelFor({ user: u, hasApns: apns.has(userId), reg: regs.get(userId), pushMinVersion, emailEnabled });
         if (!channel) { skip('no_contact'); continue; }
+        if (channel === 'email_off') { skip('email_off'); continue; }
+        const pref = prefs.get(userId) || {};
         if (channel === 'email' && isSuppressed(u.email)) { skip('suppressed', { channel }); continue; }
         if (active.has(userId)) { skip('recently_active', { channel }); continue; }
-        const rows = logBy.get(userId) || [];
+        const all = logBy.get(userId) || [];
+        // Rows of other message types (the weekly visitor summary) do not count toward these caps or streaks, but nobody gets two notices
+        // from this job within 20 hours.
+        const rows = all.filter((r) => !r.kind || r.kind === 'next_step');
+        if (all.some((r) => r.kind && r.kind !== 'next_step' && counted(r) && now - Date.parse(r.created_at) < 20 * HOUR)) { skip('same_day', { channel }); continue; }
         if (rows.some((r) => counted(r) && withinDays(r.created_at, policy.userCapDays, now))) { skip('weekly_cap', { channel }); continue; }
+        if (ignoredStreak(rows) >= policy.userStreakStop) { skip('user_streak_stop', { channel }); continue; }
+        if (isNight(now, pref.tz, policy)) { skip('night', { channel }); continue; }
         if (respectWindow && !insideWindow(now, usualHourUtc(mine.map((p) => p.created_at)), policy.windowHours)) { skip('outside_window', { channel }); continue; }
 
         // The person is reachable and due. Take the newest project that passes its own checks and still has something to suggest.
@@ -97,7 +107,7 @@ export async function planRun({ store, now, policy = DEFAULT_POLICY, isSuppresse
         if (!chosen) { skip(lastReason, { channel }); continue; }
         if (budget <= 0) { skip(alreadyToday >= policy.dailyCap ? 'daily_cap' : 'run_limit', { channel, projectId: chosen.project.id }); continue; }
         budget--; bump(channels, channel);
-        decisions.push({ userId, projectId: chosen.project.id, decision: 'send', channel: channel === 'email' ? 'email' : 'push', pushKind: channel, ideas: chosen.ideas, ignoredStreak: chosen.streak, dedupeKey: dedupeKey(chosen.project.id, now) });
+        decisions.push({ userId, projectId: chosen.project.id, decision: 'send', channel: channel === 'email' ? 'email' : 'push', pushKind: channel, ideas: chosen.ideas, ignoredStreak: chosen.streak, dedupeKey: dedupeKey(chosen.project.id, now), lang: pref.lang || 'en', appName: chosen.project.title || null });
     }
     return { decisions, users: userReasons, projects: projectReasons, channels };
 }

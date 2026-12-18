@@ -164,7 +164,7 @@ function fakeTemplate(dir, marker) {
     fs.mkdirSync(path.join(dir, 'app/src/main/res/values'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'app/src/main/assets/capacitor.config.json'), CONFIG);
     fs.writeFileSync(path.join(dir, 'app/src/main/res/values/strings.xml'), read('app/src/main/res/values/strings.xml').replace(/<\/resources>/, '    <string name="vibe_host" translatable="false"></string>\n</resources>'));
-    fs.writeFileSync(path.join(dir, 'app/build.gradle.kts'), 'applicationId = "com.vibebuild.export"\n');
+    fs.writeFileSync(path.join(dir, 'app/build.gradle.kts'), 'applicationId = "com.vibebuild.export"\nversionCode = 1\n');
     fs.writeFileSync(path.join(dir, 'app/src/main/AndroidManifest.xml'), MANIFEST);
     fs.writeFileSync(path.join(dir, 'marker.txt'), marker);
     fs.writeFileSync(path.join(dir, 'gradlew'), `#!/bin/sh
@@ -212,6 +212,7 @@ test('/build-apk: default and shell:legacy use the legacy template exactly as be
             assert.equal(s.pub, null);
             assert.match(s.strings, /vibe_host" translatable="false">my-app\.vibebuild\.cc</);
             assert.match(s.gradle, /applicationId = "com\.vibebuild\.app\.aproj1"/);
+            assert.match(s.gradle, /versionCode = \d{8,}\n/); // the build-time code, not the template's fixed 1
             assert.equal(s.config.includes('my-app.vibebuild.cc'), false); // legacy never touches capacitor config
         }
     });

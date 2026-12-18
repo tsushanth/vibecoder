@@ -9,7 +9,7 @@ import { appEvents, channelFromRequest } from './appEventsInstance.js';
 
 // Requests that are not a person opening the product: health and status polls, machine callbacks and webhooks, generated apps'
 // own traffic, the token upload (the app can be woken in the background to send it) and account deletion.
-const NOT_AN_OPEN = /^\/api\/(health|status|webhooks|appdata|telegram|generate-auth|auth\/push-token|auth\/account|subscriptions\/stripe-webhook|projects\/track-play|projects\/[^/]+\/build-complete|deploy\/internal)(\/|$)/i;
+const NOT_AN_OPEN = /^\/api\/(health|status|webhooks|appdata|telegram|slack|gchat|generate-auth|auth\/push-token|auth\/account|subscriptions\/stripe-webhook|projects\/track-play|projects\/[^/]+\/build-complete|deploy\/internal)(\/|$)/i;
 const JWT = /^Bearer [A-Za-z0-9_-]+\.([A-Za-z0-9_-]{1,4000})\.[A-Za-z0-9_-]+$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const RETRY_AFTER_MS = 5 * 60_000;

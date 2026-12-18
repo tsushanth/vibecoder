@@ -2,10 +2,10 @@ package com.kreativekoala.vibecoder.ui.create
 
 import android.app.Activity
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Base64
 import android.view.WindowManager
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -24,9 +24,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -49,12 +49,15 @@ fun CreateScreen(
     modifier: Modifier = Modifier,
     onNavigateToSubscriptions: () -> Unit = {},
     onNavigateToHardPaywall: () -> Unit = {},
+    /** True while the app preview is on screen, so the host can give it the whole screen (no banners, no tab bar). */
+    onPreviewShownChange: (Boolean) -> Unit = {},
     viewModel: CreateViewModel = hiltViewModel(),
     pushViewModel: PushViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
     // The view model outlives a language change; reload the idea chips and templates in the new language.
-    val appLanguage = com.kreativekoala.vibecoder.util.AppLanguage.current()
+    // chips() also changes with the UI-only languages, so a switch between two of them reloads the chips as well.
+    val appLanguage = com.kreativekoala.vibecoder.util.AppLanguage.chips()
     LaunchedEffect(appLanguage) { viewModel.onAppLanguage(appLanguage) }
     val context = LocalContext.current
     val (_, launchDictation) = com.kreativekoala.vibecoder.util.rememberSpeechRecognizer { spoken ->
@@ -146,21 +149,32 @@ fun CreateScreen(
     // Show preview overlay
     var showClosePublishPrompt by remember { mutableStateOf(false) }
 
-    if (uiState.showPreview && (uiState.bundleDir != null || uiState.previewUrl != null)) {
+    val previewShown = uiState.showPreview && (uiState.bundleDir != null || uiState.previewUrl != null)
+    val previewShownChange by rememberUpdatedState(onPreviewShownChange)
+    DisposableEffect(previewShown) {
+        previewShownChange(previewShown)
+        onDispose { previewShownChange(false) }
+    }
+
+    if (previewShown) {
+        val closePreview = {
+            if (uiState.chatStage != ChatStage.Idle) {
+                viewModel.closePreview()
+            } else if (uiState.deployedUrl != null || uiState.savedProjectId != null) {
+                // If already published or saved, just close
+                viewModel.dismissPreview()
+            } else {
+                // Not saved or published — ask if they want to save/publish first
+                showClosePublishPrompt = true
+            }
+        }
+        // The tab bar is hidden while the preview is open: Back closes the preview instead of leaving the app.
+        BackHandler(onBack = closePreview)
         Box(modifier = Modifier.fillMaxSize()) {
             LivePreviewScreen(
                 bundleDir = uiState.bundleDir,
                 previewUrl = if (uiState.bundleDir == null) uiState.previewUrl else null,
-                onClose = {
-                    if (uiState.chatStage != ChatStage.Idle) { viewModel.closePreview(); return@LivePreviewScreen }
-                    // If already published or saved, just close
-                    if (uiState.deployedUrl != null || uiState.savedProjectId != null) {
-                        viewModel.dismissPreview()
-                    } else {
-                        // Not saved or published — ask if they want to save/publish first
-                        showClosePublishPrompt = true
-                    }
-                },
+                onClose = closePreview,
                 onSave = { viewModel.saveProject() },
                 onPublish = { viewModel.showDeployDialog() },
                 isSaving = uiState.isSaving,
@@ -234,10 +248,23 @@ fun CreateScreen(
             title = { Text(stringResource(R.string.error)) },
             text = { Text(uiState.errorMessage ?: "") },
             confirmButton = {
-                TextButton(onClick = { viewModel.clearError() }) {
-                    Text(stringResource(R.string.ok), color = VibePurple)
+                if (uiState.urlBlocked) {
+                    TextButton(onClick = { viewModel.stripUrlsAndStart() }) {
+                        Text(stringResource(R.string.create_remove_links_and_build), color = VibePurple)
+                    }
+                } else {
+                    TextButton(onClick = { viewModel.clearError() }) {
+                        Text(stringResource(R.string.ok), color = VibePurple)
+                    }
                 }
             },
+            dismissButton = if (uiState.urlBlocked) {
+                {
+                    TextButton(onClick = { viewModel.clearError() }) {
+                        Text(stringResource(R.string.ok))
+                    }
+                }
+            } else null,
             containerColor = DarkSurfaceVariant
         )
     }
@@ -258,7 +285,7 @@ fun CreateScreen(
                 onNewApp = { viewModel.newChat() },
                 onTweak = { text, via -> viewModel.tweakProject(text, via) },
                 onDraftDropped = { viewModel.dropTweakDraft() },
-                onPublishOneTap = { viewModel.publishOneTap() },
+                onPublishOneTap = { viewModel.publishOneTap(it) },
                 onUpgrade = onNavigateToSubscriptions,
                 modifier = Modifier,
                 whileBuilding = { NotifyWhenReady(onAllowed = pushViewModel::onNotificationsAllowed) },
@@ -330,7 +357,12 @@ fun CreateScreen(
                     PromptCounter(uiState.prompt.length, uiState.promptCut)
 
                     // Reference image preview
-                    if (uiState.referenceImageBase64 != null) {
+                    val referenceImage = uiState.referenceImageBase64
+                    if (referenceImage != null) {
+                        val thumbHeightPx = with(LocalDensity.current) { 120.dp.roundToPx() }
+                        val thumbnail = remember(referenceImage, thumbHeightPx) {
+                            ReferenceThumbnail.decode(referenceImage, thumbHeightPx)
+                        }
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -338,11 +370,9 @@ fun CreateScreen(
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(DarkBackground)
                         ) {
-                            val bytes = Base64.decode(uiState.referenceImageBase64, Base64.DEFAULT)
-                            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                            if (bitmap != null) {
+                            if (thumbnail != null) {
                                 androidx.compose.foundation.Image(
-                                    bitmap = bitmap.asImageBitmap(),
+                                    bitmap = thumbnail,
                                     contentDescription = stringResource(R.string.create_cd_reference_image),
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = ContentScale.Fit
@@ -402,9 +432,21 @@ fun CreateScreen(
                     }
                 }
 
+                // Today's builds in plain words; asked again each time this screen comes back (after a build), hidden on error
+                LaunchedEffect(Unit) { viewModel.loadBuildLimits() }
+                uiState.buildsLeft?.let { b ->
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.create_builds_left_today, b.left, b.limit),
+                        color = TextSecondary,
+                        fontSize = 12.sp,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Build from Telegram: shown right under the prompt box on every visit
+                // Build from Telegram: the one Telegram promotion on this screen (the top banner stays off on the Create tab)
                 TelegramPromoCard()
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -437,7 +479,7 @@ fun CreateScreen(
 
 /** How much of the description limit is used, and a plain note when something did not fit. */
 @Composable
-private fun PromptCounter(length: Int, cut: Boolean) {
+internal fun PromptCounter(length: Int, cut: Boolean) {
     val full = length >= PromptLimit.MAX_CHARS
     Column(modifier = Modifier.fillMaxWidth().padding(end = 8.dp), horizontalAlignment = Alignment.End) {
         Text(

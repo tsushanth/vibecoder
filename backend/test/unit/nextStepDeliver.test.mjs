@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { deliverOne, linksFor, resendSender } from '../../scripts/lib/nextStepNotify/deliver.mjs';
 import { planRun } from '../../scripts/lib/nextStepNotify/plan.mjs';
-import { wordingHash, WORDING, buildEmail } from '../../scripts/lib/nextStepNotify/wording.mjs';
+import { wordingHash, WORDING, buildEmail, APPROVED_WORDING_HASH, cleanAppName, langOf, noticeText } from '../../scripts/lib/nextStepNotify/wording.mjs';
 import { closedGates, parseArgs, stopFile } from '../../scripts/next-step-notify.mjs';
 import { verifyToken } from '../../lib/nextStepToken.js';
 import { makeStore, project, emailUser, NOW, pid } from '../helpers/notifyStore.mjs';
@@ -38,7 +38,7 @@ test('email: the log row is written first, then the mail goes out with a one-cli
     assert.equal(verifyToken(new URL(unsub).searchParams.get('t'), { scope: 'all', now: NOW, env }).userId, 'u1');
     assert.match(m.text, /stop-project\?t=/); assert.match(m.text, /unsubscribe\?t=/); assert.match(m.text, /project\/00000000-0000-4000-8000-000000000001\?utm_source=nextstep&utm_medium=email&chips=1&ns=/);
     assert.ok(m.text.includes('1 Test Street, Testville') && m.html.includes('1 Test Street, Testville'));
-    assert.match(m.text, /You get this because you made an app on VibeBuild\./);
+    assert.match(m.text, /Occasional ideas for what to add to an app you made/);
     const openTok = /ns=([A-Za-z0-9_.-]+)/.exec(m.text)[1];
     assert.equal(verifyToken(openTok, { scope: 'open', now: NOW, env }).notificationId, store.logRows[0].id);
     assert.deepEqual(events[0], ['next_step_notification_sent', { userId: 'u1', props: { channel: 'email', count: decisions[0].ideas.length } }]);
@@ -92,13 +92,17 @@ test('a log write that fails sends nothing', async () => {
 
 test('gates for a real send: every one is named, and all open means a send may start', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nsn-'));
-    const open = { NEXT_STEPS_NOTIFY_ENABLED: 'true', NEXT_STEPS_NOTIFY_DIR: dir, NEXT_STEPS_WORDING_OK: wordingHash(), ...env };
+    const open = { NEXT_STEPS_NOTIFY_ENABLED: 'true', NEXT_STEPS_NOTIFY_DIR: dir, ...env };
     const base = { args: parseArgs(['--send']), env: open, schema: { userColumn: true, projectColumn: true, logTable: true }, suppressionLoaded: true, sentToday: 0, dailyCap: 40 };
     assert.deepEqual(closedGates(base), []);
     assert.match(closedGates({ ...base, args: parseArgs([]) }).join(), /--send/);
     assert.match(closedGates({ ...base, env: { ...open, NEXT_STEPS_NOTIFY_ENABLED: 'yes' } }).join(), /NOTIFY_ENABLED/);
     assert.match(closedGates({ ...base, env: { ...open, NEXT_STEPS_WORDING_OK: 'abc' } }).join(), /approved/);
-    assert.match(closedGates({ ...base, env: { ...open, NEXT_STEPS_POSTAL_ADDRESS: ' ' } }).join(), /POSTAL/);
+    assert.deepEqual(closedGates({ ...base, env: { ...open, NEXT_STEPS_POSTAL_ADDRESS: ' ' } }), [], 'the company address is the default');
+    assert.deepEqual(closedGates({ ...base, suppressionLoaded: false, emailEnabled: false }), [], 'no suppression list needed while email is off');
+    assert.match(closedGates({ ...base, env: { ...open, NEXT_STEPS_NOTIFY_ENABLED: '2026-12-17T17:00:00Z' }, now: Date.parse('2026-12-17T16:59:00Z') }).join(), /starts sending at 2026-12-17T17:00:00.000Z/);
+    assert.deepEqual(closedGates({ ...base, env: { ...open, NEXT_STEPS_NOTIFY_ENABLED: '2026-12-17T17:00:00Z' }, now: Date.parse('2026-12-17T17:00:00Z') }), []);
+    assert.deepEqual(closedGates({ ...base, args: parseArgs(['--auto']) }), [], '--auto counts as asking to send');
     assert.match(closedGates({ ...base, env: { ...open, NEXT_STEPS_TOKEN_SECRET: 'short' } }).join(), /TOKEN_SECRET/);
     assert.match(closedGates({ ...base, suppressionLoaded: false }).join(), /suppression/);
     assert.match(closedGates({ ...base, schema: { userColumn: true, projectColumn: false, logTable: true } }).join(), /migration/);
@@ -116,7 +120,8 @@ test('the wording fingerprint changes with any word, and the email states what i
     const mail = buildEmail({ ideas: [{ id: 'dark_mode', label: 'Add a dark mode' }], openUrl: 'https://x.test/o', stopProjectUrl: 'https://x.test/p', stopAllUrl: 'https://x.test/a', postalAddress: 'Addr' });
     assert.ok(mail.subject.length <= 60 && !/[!]/.test(mail.subject + mail.text));
     assert.doesNotMatch(mail.text + mail.html, /\b(pro|upgrade|price|earn|revenue|money|approved|app store|play store|google|apple|stripe|supabase)\b/i);
-    assert.match(mail.html, /Unsubscribe from all of them/);
+    assert.match(mail.html, /Stop all/); assert.match(mail.html, /Stop for this app/);
+    assert.equal(wordingHash(), APPROVED_WORDING_HASH, 'the approved fingerprint matches the text (changing a word needs a new approval)');
 });
 
 test('resend sender: posts the message and never throws or logs the address', async () => {
@@ -135,7 +140,7 @@ test('links are signed for the right person, project and notification', () => {
 
 // ---- the command itself: dry run by default, a real send only through every gate ----
 import { main } from '../../scripts/next-step-notify.mjs';
-const openEnv = (dir) => ({ NEXT_STEPS_NOTIFY_ENABLED: 'true', NEXT_STEPS_NOTIFY_DIR: dir, NEXT_STEPS_WORDING_OK: wordingHash(), ...env, SUPABASE_URL: 'http://127.0.0.1:1', ['SUPABASE_SERVICE_ROLE' + '_KEY']: 'x' });
+const openEnv = (dir) => ({ NEXT_STEPS_NOTIFY_ENABLED: 'true', NEXT_STEPS_NOTIFY_DIR: dir, ...env, SUPABASE_URL: 'http://127.0.0.1:1', ['SUPABASE_SERVICE_ROLE' + '_KEY']: 'x' });
 function cliStore() {
     const store = makeStore({ projects: [project(1, 'u1'), project(2, 'u2')], users: { u1: emailUser(1), u2: emailUser(2) } });
     store.schema = async () => ({ userColumn: true, projectColumn: true, logTable: true });
@@ -200,4 +205,59 @@ test('cli: a suppressed address is not mailed (hash list)', async () => {
     const mails = []; const senders = { email: async (m) => { mails.push(m.to); return { ok: true }; } };
     await main(['--send', '--any-hour', '--suppression-hashes', f], openEnv(dir), capture().out, { store, senders, sleep: async () => {} });
     assert.deepEqual(mails, ['person2@mail.test']);
+});
+
+test('email in the person\'s app language, about their app by name; English fallback; right-to-left for Arabic', () => {
+    const ideas = [{ id: 'dark_mode', label: 'Add a dark mode' }, { id: 'chart', label: 'Add a chart' }];
+    const links = { openUrl: 'https://x.test/o', stopProjectUrl: 'https://x.test/p', stopAllUrl: 'https://x.test/a', postalAddress: 'Addr' };
+    const en = buildEmail({ ideas, ...links, appName: 'Habit Tracker' });
+    assert.equal(en.subject, 'Ideas for your app: Habit Tracker'); assert.match(en.text, /^Habit Tracker\n\n2 ideas for what to add next/);
+    const es = buildEmail({ ideas, ...links, lang: 'es', appName: 'Mi lista' });
+    assert.equal(es.lang, 'es'); assert.match(es.text, /2 ideas de qué añadir/); assert.match(es.subject, /: Mi lista$/); assert.doesNotMatch(es.text, /Stop all/);
+    const ar = buildEmail({ ideas, ...links, lang: 'ar' }); assert.match(ar.html, /dir="rtl"/); assert.doesNotMatch(ar.subject, /:/, 'no name: the title alone');
+    assert.equal(buildEmail({ ideas, ...links, lang: 'xx' }).lang, 'en');
+    assert.equal(langOf('pt-BR'), 'pt'); assert.equal(langOf('in'), 'id'); assert.equal(langOf('zh-TW'), 'zh-TW'); assert.equal(langOf('zh_hant'), 'zh-TW'); assert.equal(langOf(null), 'en');
+    assert.equal(cleanAppName('  My <b>app</b>\nhttps://evil.test/x  '), 'My b app /b'); assert.equal(cleanAppName(''), null);
+    assert.equal([...cleanAppName('x'.repeat(80))].length, 40);
+    const html = buildEmail({ ideas, ...links, appName: '"><script>' }).html; assert.doesNotMatch(html, /<script>/);
+});
+
+test('the English wording is the app\'s own English strings (one source for push, chips and email)', () => {
+    const t = noticeText({ lang: 'en', n: 3 });
+    assert.equal(WORDING.pushTitle, t.title); assert.equal(WORDING.pushBody(3), t.body); assert.equal(WORDING.pushBody(1), noticeText({ n: 1 }).body);
+    assert.equal(WORDING.emailButton, t.open); assert.equal(WORDING.footerWhy, t.why); assert.equal(WORDING.footerStopProject, t.stopApp); assert.equal(WORDING.footerStopAll, t.stopAll);
+});
+
+test('strings.json matches the Android strings (re-run scripts/gen-next-step-strings.mjs after they change)', async (t) => {
+    const gen = await import('../../scripts/gen-next-step-strings.mjs');
+    if (!fs.existsSync(gen.RES_DIR)) { t.skip('no android folder here'); return; }
+    assert.equal(fs.readFileSync(gen.OUT, 'utf8'), `${JSON.stringify(gen.build(), null, 1)}\n`);
+    const langs = Object.keys(gen.build().langs); assert.ok(langs.length >= 74, String(langs.length));
+});
+
+test('cli --auto: before the start time it is a dry run that logs one line of counts and sends nothing; from the start time it sends', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nsn-'));
+    const mails = []; const senders = { email: async (m) => { mails.push(m); return { ok: true }; } };
+    const future = { ...openEnv(dir), NEXT_STEPS_NOTIFY_ENABLED: new Date(Date.now() + 3600_000).toISOString() };
+    const c = capture(); const store = cliStore();
+    assert.equal(await main(['--auto', '--any-hour', '--suppression-hashes', hashesFile(dir)], future, c.out, { store, senders, sleep: async () => {} }), 0);
+    assert.equal(mails.length, 0); assert.equal(store.inserts.length, 0);
+    assert.equal(c.lines.length, 1); assert.match(c.lines[0], /^\[next-step-notify\] dry run \(NEXT_STEPS_NOTIFY_ENABLED starts sending at .*\): people 2, would notify 2/);
+    assert.doesNotMatch(c.lines[0], /[0-9a-f]{8}  |@|u1/);
+    const past = { ...openEnv(dir), NEXT_STEPS_NOTIFY_ENABLED: new Date(Date.now() - 1000).toISOString() };
+    const c2 = capture();
+    assert.equal(await main(['--auto', '--any-hour', '--suppression-hashes', hashesFile(dir)], past, c2.out, { store: cliStore(), senders, sleep: async () => {} }), 0);
+    assert.equal(mails.length, 2); assert.match(c2.lines.join('\n'), /SEND finished: \{"sent":2/);
+    const c3 = capture();
+    await main(['--auto', '--any-hour'], { ...past, NEXT_STEPS_NOTIFY_ENABLED: 'dry' }, c3.out, { store: cliStore(), senders, sleep: async () => {} });
+    assert.equal(mails.length, 2, '"dry" never sends');
+});
+
+test('cli --auto with email off: only push goes out, and no suppression list is needed', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nsn-'));
+    const store = makeStore({ projects: [project(1, 'u1'), project(2, 'u2')], users: { u1: emailUser(1), u2: emailUser(2, { fcm_token: 'f2' }) }, regs: { u2: { enabled: true, version: '2.7.17' } } });
+    store.schema = async () => ({ userColumn: true, projectColumn: true, logTable: true });
+    const pushes = []; const c = capture();
+    await main(['--auto', '--any-hour'], openEnv(dir), c.out, { store, senders: { fcm: async (...a) => { pushes.push(a); return { outcome: 'sent' }; }, email: null }, sleep: async () => {} });
+    assert.equal(pushes.length, 1); assert.equal(pushes[0][0], 'f2'); assert.match(c.lines.join('\n'), /SEND finished: \{"sent":1/);
 });

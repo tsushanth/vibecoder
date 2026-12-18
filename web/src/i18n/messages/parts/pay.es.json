@@ -1,0 +1,21 @@
+{
+  "payBanner": {
+    "title": "Los pagos están desactivados: conecta Stripe para cobrar",
+    "body": "Tu app tiene un botón de compra, pero no puede entrar dinero hasta que añadas tu propia clave secreta de Stripe. Mientras tanto, los compradores ven un error.",
+    "tried": "{count, plural, one {# persona intentó comprar en los últimos 7 días.} other {# personas intentaron comprar en los últimos 7 días.}}",
+    "step1": "En tu panel de Stripe, abre Desarrolladores → Claves de API y copia la clave secreta. Pégala abajo, en Claves de la app.",
+    "step2": "Empieza con una clave de prueba (empieza por sk_test_) y haz una compra con una tarjeta de prueba de Stripe. Cambia a tu clave real cuando funcione.",
+    "step3": "Añade en Stripe (Desarrolladores → Webhooks) la dirección de webhook que aparece en Claves de la app y pega su secreto de firma, para que se registren los pedidos pagados.",
+    "action": "Añadir mi clave de Stripe",
+    "connect": {
+      "body": "Conecta tu cuenta de Stripe para que los compradores puedan pagarte. El dinero va directo a tu cuenta de Stripe.",
+      "action": "Conectar con Stripe",
+      "pending": "Stripe aún necesita algunos datos antes de que empiecen los pagos.",
+      "connected": "Stripe conectado: los compradores pagan en tu cuenta de Stripe.",
+      "testMode": "(modo de prueba)",
+      "disconnect": "Desconectar",
+      "disconnectConfirm": "¿Desconectar Stripe? Los compradores no podrán pagar hasta que vuelvas a conectarlo. Tu cuenta de Stripe no cambia.",
+      "error": "Algo salió mal. Inténtalo de nuevo."
+    }
+  }
+}

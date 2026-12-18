@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Látogatók</string>
+    <string name="app_visitors_hint">Csak számok, személyes adat nélkül.</string>
+    <string name="app_visitors_range">%1$d nap</string>
+    <string name="app_visitors_visitors">Látogatók</string>
+    <string name="app_visitors_pageviews">Oldalmegtekintések</string>
+    <string name="app_visitors_returning">Visszatérők</string>
+    <string name="app_visitors_signups">Regisztrációk</string>
+    <string name="app_visitors_events">Fő események</string>
+    <string name="app_visitors_empty">Még nincs látogatás. Oszd meg az alkalmazásod linkjét.</string>
+    <string name="app_visitors_error">A látogatói számok nem töltődtek be.</string>
+    <string name="app_visitors_apk_title">Android-alkalmazás (APK)</string>
+    <string name="app_visitors_apk_installs">Telepítések</string>
+    <string name="app_visitors_apk_active">Aktív telepítések</string>
+    <string name="app_visitors_apk_opens">Megnyitások</string>
+    <string name="app_visitors_apk_downloads">Letöltések</string>
+    <string name="app_visitors_apk_hint">2026. dec. 17. óta készült Android-exportokból. Névtelen számok.</string>
+</resources>

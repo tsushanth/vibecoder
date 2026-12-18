@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">Плаћања су искључена: повежите Stripe да бисте примали новац</string>
+    <string name="pay_banner_body">Ваша апликација има дугме за куповину, али новац не може да стигне док не додате свој тајни Stripe кључ. До тада купци виде грешку.</string>
+    <string name="pay_banner_tried">Особе које су покушале да купе у последњих 7 дана: %1$d</string>
+    <string name="pay_banner_step1">1. На Stripe контролној табли отворите Developers → API keys и копирајте тајни кључ.</string>
+    <string name="pay_banner_step2">2. Почните са тест кључем (почиње са sk_test_) и пробајте куповину Stripe тест картицом.</string>
+    <string name="pay_banner_step3">3. Додајте webhook адресу приказану испод у Stripe (Developers → Webhooks) и налепите њену тајну за потписивање, да би се плаћене поруџбине бележиле.</string>
+    <string name="pay_banner_action">Додај мој Stripe кључ</string>
+    <string name="pay_connect_body">Повежите свој Stripe налог да би купци могли да плате. До тада виде грешку.</string>
+    <string name="pay_connect_action">Повежи се са Stripe-ом</string>
+    <string name="pay_connect_pending">Stripe-у треба још неколико података пре него што плаћања могу да почну.</string>
+    <string name="pay_connect_connected">Stripe је повезан: купци плаћају на ваш Stripe налог.</string>
+    <string name="pay_connect_test_mode">(тест режим)</string>
+    <string name="pay_connect_disconnect">Прекини везу</string>
+    <string name="pay_connect_disconnect_title">Прекинути везу са Stripe-ом?</string>
+    <string name="pay_connect_disconnect_message">Купци не могу да плате док се поново не повежете. Сам ваш Stripe налог се не мења.</string>
+</resources>

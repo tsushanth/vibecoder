@@ -3,6 +3,7 @@
 import { createHash, createHmac, randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { deriveAppKey } from './keys.js';
 import { signToken, verifyToken } from './jwt.js';
+import { isMakerTag } from './maker.js';
 
 const EMAIL = /^[^\s@<>"',;:\\()[\]]{1,64}@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i;
 const LINK_TTL_MS = 15 * 60_000;
@@ -12,7 +13,7 @@ const CODE = /^\d{6}$/;
 const sha = (t) => createHash('sha256').update(t).digest();
 
 // codes: one-time sign-in codes by email (AUTH_CODE_ENABLED). Off, request({method:'code'}) still sends a link and nothing else changes.
-export function createAuthService({ store, limiterStore, mailer, linkFor, masterKey, now = () => Date.now(), limits = {}, limitsFor, codes = false, noticeFor }) {
+export function createAuthService({ store, limiterStore, mailer, linkFor, masterKey, now = () => Date.now(), limits = {}, limitsFor, codes = false, noticeFor, makerFor }) {
     const L = { perEmailPerHour: 5, perIpPerHour: 20, perAppPerDay: 200, codeTriesPerCode: 5, codeFailsPerIpPerHour: 30, codeFailsPerAddressPer6h: 10, ...limits };
     const key = (appId) => deriveAppKey(masterKey, appId);
     const hour = () => Math.floor(now() / 3_600_000);
@@ -24,11 +25,20 @@ export function createAuthService({ store, limiterStore, mailer, linkFor, master
     const addressTag = (appId, e) => codeMac(appId, `address\0${appId}\0${e}`).toString('base64url').slice(0, 22); // counter keys hold this, never the address
     const normEmail = (email) => { const e = typeof email === 'string' ? email.trim().toLowerCase() : ''; return e.length > 254 || !EMAIL.test(e) ? null : e; };
 
+    // makerFor(appId) -> the app maker's tag (auth/maker.js) or null; only with MAKER_ROLE_ENABLED. Without it users carry no maker field,
+    // exactly as before. A lookup failure answers maker: false (fails closed: an admin view stays shut, sign-in still works).
+    async function withMaker(appId, user) {
+        if (!makerFor) return user;
+        let tag = null;
+        try { tag = await makerFor(appId); } catch { tag = null; }
+        return { ...user, maker: isMakerTag(masterKey, appId, user.email, tag) };
+    }
+
     async function startSession(appId, email) {
         const userId = await store.upsertUser({ appId, email });
         const jti = randomUUID();
         await store.createSession({ jti, appId, userId, expiresAt: now() + SESSION_TTL_SEC * 1000 });
-        return { ok: true, token: signToken({ key: key(appId), appId, sub: userId, jti, ttlSec: SESSION_TTL_SEC, now: now() }), user: { id: userId, email } };
+        return { ok: true, token: signToken({ key: key(appId), appId, sub: userId, jti, ttlSec: SESSION_TTL_SEC, now: now() }), user: await withMaker(appId, { id: userId, email }) };
     }
 
     const svc = {
@@ -73,7 +83,7 @@ export function createAuthService({ store, limiterStore, mailer, linkFor, master
             if (!v.ok) return { ok: false, reason: v.reason };
             const s = await store.activeSession({ jti: v.claims.jti, appId, now: now() });
             if (!s || s.userId !== v.claims.sub) return { ok: false, reason: 'revoked' };
-            return { ok: true, user: { id: s.userId, email: s.email } };
+            return { ok: true, user: await withMaker(appId, { id: s.userId, email: s.email }) };
         },
 
         async signOut({ appId, token }) {

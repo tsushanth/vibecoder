@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Publish card (link, visibility, security findings) and the Create screen build limit line. Report items 7 and 10. -->
+<resources>
+    <string name="publish_visibility_link">Ai có liên kết đều xem được</string>
+    <string name="publish_security_none">Không có vấn đề bảo mật</string>
+    <string name="publish_security_public_admin">Một trang quản trị ai cũng mở được</string>
+    <string name="publish_security_secret_in_code">Có khóa hoặc mật khẩu viết trong mã</string>
+    <string name="publish_security_anyone_can_delete">Ai cũng có thể xóa hàng</string>
+    <string name="create_builds_left_today">Hôm nay còn %1$d/%2$d lượt tạo</string>
+</resources>

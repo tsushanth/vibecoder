@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">ការបង់ប្រាក់ត្រូវបានបិទ៖ ភ្ជាប់ Stripe ដើម្បីទទួលប្រាក់</string>
+    <string name="pay_banner_body">កម្មវិធីរបស់អ្នកមានប៊ូតុងទិញ ប៉ុន្តែគ្មានប្រាក់ចូលបានទេ រហូតដល់អ្នកបន្ថែមកូនសោសម្ងាត់ Stripe ផ្ទាល់ខ្លួន។ រហូតដល់ពេលនោះ អ្នកទិញឃើញកំហុស។</string>
+    <string name="pay_banner_tried">មនុស្សដែលបានព្យាយាមទិញក្នុង 7 ថ្ងៃចុងក្រោយ៖ %1$d</string>
+    <string name="pay_banner_step1">1. នៅក្នុងផ្ទាំង Stripe បើក Developers → API keys ហើយចម្លងកូនសោសម្ងាត់។</string>
+    <string name="pay_banner_step2">2. ចាប់ផ្តើមជាមួយកូនសោសាកល្បង (ចាប់ផ្តើមដោយ sk_test_) ហើយសាកល្បងទិញជាមួយកាតសាកល្បង Stripe។</string>
+    <string name="pay_banner_step3">3. បន្ថែមអាសយដ្ឋាន webhook ខាងក្រោមនៅក្នុង Stripe (Developers → Webhooks) ហើយបិទភ្ជាប់អាថ៌កំបាំងចុះហត្ថលេខារបស់វា ដើម្បីឱ្យការបញ្ជាទិញដែលបានបង់ត្រូវបានកត់ត្រា។</string>
+    <string name="pay_banner_action">បន្ថែមកូនសោ Stripe របស់ខ្ញុំ</string>
+    <string name="pay_connect_body">ភ្ជាប់គណនី Stripe របស់អ្នក ដើម្បីឱ្យអ្នកទិញអាចបង់ប្រាក់បាន។ រហូតដល់ពេលនោះ ពួកគេនឹងឃើញកំហុស។</string>
+    <string name="pay_connect_action">ភ្ជាប់ជាមួយ Stripe</string>
+    <string name="pay_connect_pending">Stripe នៅត្រូវការព័ត៌មានលម្អិតបន្តិចទៀត មុនពេលការបង់ប្រាក់អាចចាប់ផ្តើម។</string>
+    <string name="pay_connect_connected">បានភ្ជាប់ Stripe៖ អ្នកទិញបង់ប្រាក់ចូលគណនី Stripe របស់អ្នក។</string>
+    <string name="pay_connect_test_mode">(មុខងារសាកល្បង)</string>
+    <string name="pay_connect_disconnect">ផ្តាច់</string>
+    <string name="pay_connect_disconnect_title">ផ្តាច់ Stripe ឬ?</string>
+    <string name="pay_connect_disconnect_message">អ្នកទិញមិនអាចបង់ប្រាក់បានទេ រហូតដល់អ្នកភ្ជាប់ម្តងទៀត។ គណនី Stripe របស់អ្នកផ្ទាល់មិនត្រូវបានផ្លាស់ប្តូរទេ។</string>
+</resources>

@@ -21,8 +21,8 @@ android {
         applicationId = "com.kreativekoala.vibecoder"
         minSdk = 26
         targetSdk = 36
-        versionCode = 93
-        versionName = "2.7.17"
+        versionCode = 95
+        versionName = "2.7.19"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -155,6 +155,9 @@ dependencies {
 
     // Image loading
     implementation("io.coil-kt:coil-compose:2.7.0")
+
+    // QR code of a published app's address (first-visitor kit); pure Java, no Android dependencies
+    implementation("com.google.zxing:core:3.5.3")
 
     // DataStore
     implementation("androidx.datastore:datastore-preferences:1.1.1")

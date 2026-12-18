@@ -13,6 +13,8 @@ import { effectiveTier } from '@/lib/pricing';
 import { useCreatorVisits } from '@/lib/useCreatorVisits';
 import { ownerHref } from '@/lib/visits';
 import { OwnerAppLink } from '@/components/project/OwnerAppLink';
+import { ShareKit } from '@/components/project/ShareKit';
+import { appLinkFor, exploreKey, findingKey, loadSecurityCheck, type SecurityResult } from '@/lib/securityCheck';
 
 interface Props {
   projectId: string;
@@ -40,6 +42,8 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
   const [isUndeploying, setIsUndeploying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  // Pre-publish security findings (information only, never blocks publishing). undefined while loading, null when unavailable.
+  const [security, setSecurity] = useState<SecurityResult | null | undefined>(undefined);
   const visits = useCreatorVisits(liveUrl ? userId : null, liveUrl ?? '');
 
   // Whether the app is shown on the public Explore page. Off by default; changing it saves straight away.
@@ -65,6 +69,12 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
   useEffect(() => {
     loadDeploymentStatus();
   }, []);
+
+  useEffect(() => {
+    let live = true;
+    void loadSecurityCheck((path) => api.get<unknown>(path), projectId).then((r) => { if (live) setSecurity(r); });
+    return () => { live = false; };
+  }, [projectId]);
 
   // Esc closes the dialog (or the confirmation on top of it)
   useEffect(() => {
@@ -262,12 +272,32 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
     }
   }
 
-  function handleCopy() {
-    if (!liveUrl) return;
-    navigator.clipboard.writeText(liveUrl);
+  function handleCopy(url: string | null = liveUrl) {
+    if (!url) return;
+    navigator.clipboard?.writeText(url).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
+
+  const pendingLink = appLinkFor(subdomain, t('publish.domainSuffix'), isValidSubdomain);
+  const visibilityLine = (
+    <p className="mt-2 text-sm text-muted">{ta('visibility')} {ta(exploreKey(listed))}</p>
+  );
+  const securityBlock = security ? (
+    <div className="mt-5 border-t border-border pt-4" aria-live="polite">
+      <p className="text-sm font-semibold text-foreground">{ta('security.heading')}</p>
+      {security.findings.length === 0 ? (
+        <p className="mt-1 text-sm text-success">{ta('security.clean')}</p>
+      ) : (
+        <>
+          <ul className="mt-1 space-y-1 text-sm text-warning">
+            {security.findings.map((k) => <li key={k} className="flex gap-2"><span aria-hidden="true">!</span><span>{ta(findingKey(k))}</span></li>)}
+          </ul>
+          <p className="mt-1.5 text-xs text-muted">{ta('security.hint')}</p>
+        </>
+      )}
+    </div>
+  ) : null;
 
   const isPro = effectiveTier(subscriptionTier) !== 'free';
   const exploreToggle = (
@@ -328,10 +358,11 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
               <OwnerAppLink url={liveUrl} openUrl={ownerHref(liveUrl, visits.apps[projectId])} className="mt-1 block truncate text-accent-hover hover:underline">
                 {liveUrl.replace(/^https?:\/\//, '')}
               </OwnerAppLink>
+              {visibilityLine}
 
               <div className="mt-4 flex gap-2">
                 <button onClick={() => window.open(ownerHref(liveUrl, visits.apps[projectId]), '_blank', 'noopener')} className={quietBtn}>{ta('open')}</button>
-                <button onClick={handleCopy} className={quietBtn}>{copied ? ta('copied') : ta('copy')}</button>
+                <button onClick={() => handleCopy()} className={quietBtn}>{copied ? ta('copied') : ta('copy')}</button>
                 <button
                   onClick={() => {
                     if (navigator.share) {
@@ -344,6 +375,10 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
                 >
                   {ta('share')}
                 </button>
+              </div>
+
+              <div className="mt-4">
+                <ShareKit url={liveUrl} visits={visits.apps[projectId]} countingSince={visits.countingSince} withLink={false} />
               </div>
 
               <div className="mt-5 border-t border-border pt-5">
@@ -381,6 +416,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
                 )}
               </div>
 
+              {securityBlock}
               {exploreToggle}
 
               {/* Custom domain */}
@@ -479,6 +515,18 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
                 </span>
               </div>
               <p className="mt-2 text-sm text-muted">{ta('addressHint')}</p>
+              {pendingLink && (
+                <div className="mt-4 rounded-lg border border-border bg-surface px-3 py-2.5">
+                  <p className="text-xs font-medium text-muted">{ta('linkLabel')}</p>
+                  <div className="mt-0.5 flex items-center gap-2">
+                    <span className="min-w-0 flex-1 truncate text-[15px] text-foreground">{pendingLink.replace(/^https:\/\//, '')}</span>
+                    <button type="button" onClick={() => handleCopy(pendingLink)} className="h-8 shrink-0 rounded-md border border-border px-3 text-sm font-medium transition hover:bg-card">
+                      {copied ? ta('copied') : ta('copy')}
+                    </button>
+                  </div>
+                  {visibilityLine}
+                </div>
+              )}
 
               <button
                 type="submit"
@@ -488,6 +536,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
                 {isDeploying && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />}
                 {isDeploying ? ta('publishing') : ta('publish')}
               </button>
+              {securityBlock}
               {exploreToggle}
             </form>
           )}

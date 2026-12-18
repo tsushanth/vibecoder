@@ -1,0 +1,302 @@
+[
+  {
+    "en": "Portfolio Site",
+    "src": "2e263e5519b3543d",
+    "label": "Portfólió oldal",
+    "prompt": "Készíts személyes portfólió weboldalt sötét témával, animált nyitószekcióval, hover effektusos projektgalériával, készségek szekcióval és működő kapcsolatfelvételi űrlappal"
+  },
+  {
+    "en": "Task Manager",
+    "src": "f8c4e3d8bec9a3df",
+    "label": "Feladatkezelő",
+    "prompt": "Készíts Kanban stílusú feladatkezelőt áthúzható oszlopokkal (Teendő, Folyamatban, Kész), feladatok hozzáadásának/szerkesztésének/törlésének lehetőségével, prioritáscímkékkel és helyi tárolós mentéssel"
+  },
+  {
+    "en": "E-Commerce Store",
+    "src": "150a722d884c01db",
+    "label": "Webáruház",
+    "prompt": "Készíts modern webáruházas termékoldalt képgalériával, méretválasztóval, kosárba tétel gombbal, vásárlói értékelések szekcióval és reszponzív mobil elrendezéssel"
+  },
+  {
+    "en": "Analytics Dashboard",
+    "src": "23bcc1dad93a6812",
+    "label": "Analitikai irányítópult",
+    "prompt": "Készíts analitikai irányítópultot oldalsávos navigációval, bevételi/felhasználói/rendelési mutatókat megjelenítő diagramkártyákkal, rendezhető adattáblával és sötét, professzionális témával"
+  },
+  {
+    "en": "Restaurant Menu",
+    "src": "072b402da1d563c5",
+    "label": "Éttermi étlap",
+    "prompt": "Készíts éttermi weboldalt nyitóképpel, kategóriákkal és szűréssel ellátott interaktív étlappal, asztalfoglalási űrlappal, fotógalériával és beágyazott Google Maps térkép helyőrzőjével"
+  },
+  {
+    "en": "Quiz Game",
+    "src": "f9c1a69d374c389a",
+    "label": "Kvízjáték",
+    "prompt": "Készíts interaktív kvízjátékot feleletválasztós kérdésekkel, pontszámkövetéssel, időzítővel, folyamatjelző sávval, megosztás gombos eredményképernyővel és színes animációkkal"
+  },
+  {
+    "en": "Recipe Finder",
+    "src": "06ce23414f45c27d",
+    "label": "Receptkereső",
+    "prompt": "Készíts receptkereső alkalmazást hozzávalók szerinti szűréssel, lépésről lépésre haladó főzési útmutatóval, kedvencek mentésével és meleg, konyhai hangulatú dizájnnal"
+  },
+  {
+    "en": "Weather Dashboard",
+    "src": "c4b52aa791c6e4b9",
+    "label": "Időjárás-panel",
+    "prompt": "Készíts időjárás-alkalmazást, amely helymeghatározás alapján mutatja az aktuális viszonyokat és az 5 napos előrejelzést, hőmérséklettel, páratartalommal, szélsebességgel, időjárás-ikonokkal és letisztult kártyás elrendezéssel"
+  },
+  {
+    "en": "Habit Tracker",
+    "src": "321862943db7e012",
+    "label": "Szokáskövető",
+    "prompt": "Készíts szokáskövető alkalmazást, ahol minden szokás a következetességtől függően egy virtuális növényt nevel, sorozatszámlálókkal, heti haladási diagramokkal és kertes esztétikával"
+  },
+  {
+    "en": "Mood Journal",
+    "src": "1ca9e27ac6acec0d",
+    "label": "Hangulatnapló",
+    "prompt": "Készíts hangulatkövető naplót, ahol a felhasználók színkódolt bejegyzésekben rögzítik napi érzelmeiket, leírják gondolataikat, megnézik hangulatuk alakulását az idő során, és exportálják az előzményeiket"
+  },
+  {
+    "en": "Pomodoro Timer",
+    "src": "678f882834981c01",
+    "label": "Pomodoro időzítő",
+    "prompt": "Készíts Pomodoro produktivitási időzítőt testreszabható munka/szünet időközökkel, munkamenet-számlálóval, feladatlista-integrációval, háttérhangokkal és minimalista, fókuszált dizájnnal"
+  },
+  {
+    "en": "Budget Planner",
+    "src": "94a05d30b83d72a0",
+    "label": "Költségvetés-tervező",
+    "prompt": "Készíts személyes költségvetés-tervezőt bevételek és kiadások követésével, kategóriánkénti bontással kördiagramokon, havi összesítőkkel, megtakarítási célokkal és letisztult, modern felülettel"
+  },
+  {
+    "en": "Flashcard App",
+    "src": "69eaac4cdd8742a2",
+    "label": "Tanulókártyák",
+    "prompt": "Készíts térközös ismétlésen alapuló tanulókártya-alkalmazást paklik létrehozásával, kártyafordító animációkkal, nehézségi értékeléssel, haladáskövetéssel és tanulási sorozatszámlálóval"
+  },
+  {
+    "en": "Music Player",
+    "src": "c61d6dc106a0a12f",
+    "label": "Zenelejátszó",
+    "prompt": "Készíts zenelejátszó felületet albumborító-megjelenítéssel, lejátszásvezérlőkkel, lejátszási listák kezelésével, hangszínszabályzó-vizualizációval és elegáns, sötét színátmenetes témával"
+  },
+  {
+    "en": "Travel Planner",
+    "src": "47fbd6d7985d9f18",
+    "label": "Utazástervező",
+    "prompt": "Készíts utazástervező alkalmazást úticél-kereséssel, áthúzható napokkal működő útitervkészítővel, csomagolási listával, költségkövetővel és térképes hangulatú dizájnnal"
+  },
+  {
+    "en": "Fitness Logger",
+    "src": "f78a0145e13b1a71",
+    "label": "Edzésnapló",
+    "prompt": "Készíts edzéskövetőt gyakorlatkönyvtárral, sorozatok/ismétlések rögzítésével, haladási diagramokkal, egyéni rekordokkal, pihenőidő-időzítővel és energikus, sportos dizájnnal"
+  },
+  {
+    "en": "Landing Page",
+    "src": "9ecac21f8da32c1b",
+    "label": "Landing oldal",
+    "prompt": "Készíts SaaS landing oldalt animált nyitószekcióval, funkciókártyákkal, ártáblázattal, vélemény-körhintával, lenyíló FAQ szekcióval és e-mailes feliratkozással ellátott cselekvésre ösztönző résszel"
+  },
+  {
+    "en": "Chat Interface",
+    "src": "72f9699fc2744788",
+    "label": "Chatfelület",
+    "prompt": "Készíts valós idejű chatfelületet üzenetbuborékokkal, gépelésjelzőkkel, emojiválasztóval, csatolmány-előnézetekkel és letisztult, WhatsApp ihlette dizájnnal"
+  },
+  {
+    "en": "Notes App",
+    "src": "9a631b5d046dadbe",
+    "label": "Jegyzetek",
+    "prompt": "Készíts markdown jegyzetalkalmazást oldalsávos navigációval, formázott szövegszerkesztéssel, címkealapú rendszerezéssel, keresési funkcióval és minimalista, Notion ihlette dizájnnal"
+  },
+  {
+    "en": "Photo Gallery",
+    "src": "35ecf3a9cc53b369",
+    "label": "Fotógaléria",
+    "prompt": "Készíts fotógalériát masonry rácselrendezéssel, lightbox nézegetővel, albumokba rendezéssel, áthúzással történő feltöltéssel és sima átmeneti animációkkal"
+  },
+  {
+    "en": "Booking System",
+    "src": "64d2f3131361884f",
+    "label": "Foglalási rendszer",
+    "prompt": "Készíts szolgáltatásfoglaló alkalmazást naptáras dátumválasztóval, idősáv-választással, szolgáltatáslistával, foglalás-visszaigazolással és professzionális, letisztult dizájnnal"
+  },
+  {
+    "en": "Social Feed",
+    "src": "0df681629aa7ab95",
+    "label": "Közösségi hírfolyam",
+    "prompt": "Készíts közösségimédia-hírfolyamot bejegyzéskártyákkal, kedvelés/hozzászólás interakciókkal, felhasználói avatarokkal, végtelen görgetéssel, felül történetsávval és modern, Instagram ihlette elrendezéssel"
+  },
+  {
+    "en": "Code Playground",
+    "src": "2d5fd52684dc5bf3",
+    "label": "Kódjátszótér",
+    "prompt": "Készíts élő kódszerkesztőt HTML/CSS/JS fülekkel, valós idejű előnézeti panellel, szintaxiskiemeléssel, kódmegosztással és sötét, VS Code ihlette témával"
+  },
+  {
+    "en": "Movie Browser",
+    "src": "f302b23dcfd3448a",
+    "label": "Filmböngésző",
+    "prompt": "Készíts filmfelfedező alkalmazást felkapott filmek körhintájával, műfaj szerinti szűréssel, értékeléseket is mutató filmadatlap-kártyákkal, megnézendők listájával és sötét, Netflix ihlette témával"
+  },
+  {
+    "en": "Resume Builder",
+    "src": "8c2bdcf229022dda",
+    "label": "Önéletrajz-készítő",
+    "prompt": "Készíts önéletrajz-készítőt szakmai tapasztalat, végzettség és készségek űrlapszekciókkal, élő előnézettel, több választható sablonnal és PDF-stílusú exportnézettel"
+  },
+  {
+    "en": "Countdown Timer",
+    "src": "371e3012669aaa4c",
+    "label": "Visszaszámláló",
+    "prompt": "Készíts eseményvisszaszámláló alkalmazást több visszaszámlálással, eseményenként egyedi háttérképpel, megosztási funkcióval és animált, lapozós óra stílusú számokkal"
+  },
+  {
+    "en": "Drawing Canvas",
+    "src": "50ebfe58215a68e5",
+    "label": "Rajzvászon",
+    "prompt": "Készíts rajzalkalmazást ecseteszközökkel, színválasztóval, visszavonás/újra funkcióval, rétegtámogatással, vászonátméretezéssel és a kép PNG-ként való mentésének lehetőségével"
+  },
+  {
+    "en": "Crypto Tracker",
+    "src": "c9ac4f983ca6d3e0",
+    "label": "Kriptokövető",
+    "prompt": "Készíts kriptovaluta-irányítópultot élő árfolyamkártyákkal, sparkline diagramokkal, portfóliókövetővel, figyelőlistával, árriasztások beállításával és futurisztikus, sötét témával"
+  },
+  {
+    "en": "Survey Builder",
+    "src": "4aa02084f5835e1f",
+    "label": "Kérdőívszerkesztő",
+    "prompt": "Készíts űrlap-/kérdőívszerkesztőt áthúzható kérdéstípusokkal, előnézeti móddal, válaszösszesítővel és letisztult, Typeform ihlette dizájnnal"
+  },
+  {
+    "en": "Podcast Player",
+    "src": "60e3c72c37d1cdb8",
+    "label": "Podcastlejátszó",
+    "prompt": "Készíts podcastlejátszót epizódlistával, lejátszásisebesség-vezérlőkkel, fejezetjelölőkkel, lejátszási sor kezelésével és minimalista, hangközpontú dizájnnal"
+  },
+  {
+    "en": "Grocery List",
+    "src": "89cff335db6b397c",
+    "label": "Bevásárlólista",
+    "prompt": "Készíts okos bevásárlólista-alkalmazást kategóriánkénti csoportosítással, mennyiségállítókkal, kipipálható tételekkel, gyakran vásárolt termékek javaslatával és friss zöldség-gyümölcs hangulatú dizájnnal"
+  },
+  {
+    "en": "Color Palette",
+    "src": "75b851640887eaf2",
+    "label": "Színpaletta",
+    "prompt": "Készíts színpaletta-generátort véletlenszerű palettakészítéssel, színharmónia-szabályokkal, hex kódok másolásával, paletták mentésével és sima színátmenet-előnézetekkel"
+  },
+  {
+    "en": "Blog Platform",
+    "src": "0b31b043cfbe8714",
+    "label": "Blogplatform",
+    "prompt": "Készíts blogot cikklistával, becsült olvasási idővel, címke szerinti szűréssel, sötét/világos mód kapcsolóval és letisztult, tipográfiára fókuszáló, Medium ihlette dizájnnal"
+  },
+  {
+    "en": "Meditation App",
+    "src": "79b0f20cee5217e5",
+    "label": "Meditációs app",
+    "prompt": "Készíts meditációs időzítőt vezetett légzésanimációval, természeti háttérhangokkal, munkamenet-előzményekkel, sorozatkövetéssel és nyugtató, zen ihlette dizájnnal"
+  },
+  {
+    "en": "Typing Speed",
+    "src": "5a42222f07efa8ee",
+    "label": "Gépírási sebesség",
+    "prompt": "Készíts gépírássebesség-tesztet véletlenszerű szövegrészletekkel, élő WPM-számlálóval, pontosságkövetéssel, ranglistával és retró, terminálstílusú dizájnnal"
+  },
+  {
+    "en": "Event Board",
+    "src": "9fc6ac4a45eff69d",
+    "label": "Eseménytábla",
+    "prompt": "Készíts közösségi eseménytáblát eseménykártyákkal, dátum szerinti szűréssel, kategóriacímkékkel, részvételt visszaigazoló gombokkal, térképes helyszín-előnézetekkel és élénk, plakátstílusú dizájnnal"
+  },
+  {
+    "en": "Invoice Maker",
+    "src": "848b4386d21f407a",
+    "label": "Számlakészítő",
+    "prompt": "Készíts számlagenerátort ügyféladat-űrlappal, tételsoros táblázattal, adószámítással, PDF-előnézettel és professzionális, üzleti hangulatú dizájnnal"
+  },
+  {
+    "en": "Reading List",
+    "src": "777f3a3785311f76",
+    "label": "Olvasási lista",
+    "prompt": "Készíts könyvkövető alkalmazást olvasási állapottal, csillagos értékeléssel, könyvenkénti jegyzetekkel, olvasási statisztikákkal és meleg, könyvtári hangulatú dizájnnal"
+  },
+  {
+    "en": "Password Gen",
+    "src": "3559775718afa062",
+    "label": "Jelszógenerátor",
+    "prompt": "Készíts jelszógenerátort hosszúságcsúszkával, karaktertípus-kapcsolókkal, erősségmérővel, másolás gombbal, jelszóelőzményekkel és biztonsági témájú, sötét dizájnnal"
+  },
+  {
+    "en": "Pet Dashboard",
+    "src": "ce3d3564a1847e13",
+    "label": "Kisállat-panel",
+    "prompt": "Készíts kisállatgondozás-követőt etetési beosztással, állatorvosi időpontnaptárral, gyógyszer-emlékeztetőkkel, kisállatonkénti fotógalériával és játékos, mancsnyomos dizájnnal"
+  },
+  {
+    "en": "Kanban Board",
+    "src": "5cfe206e8cf5db89",
+    "label": "Kanban tábla",
+    "prompt": "Készíts projektmenedzsment-táblát testreszabható oszlopokkal, címkékkel és határidőkkel ellátott feladatkártyákkal, áthúzással, tagavatarokkal és Trello ihlette dizájnnal"
+  },
+  {
+    "en": "Language Cards",
+    "src": "95221a29fab84abf",
+    "label": "Nyelvi kártyák",
+    "prompt": "Készíts nyelvtanuló kártyaalkalmazást szókincspaklikkal, kiejtési útmutatóval, térközös ismétléssel, napi célokkal és színes, oktatási dizájnnal"
+  },
+  {
+    "en": "Meal Planner",
+    "src": "ffb68b8342075fa3",
+    "label": "Menütervező",
+    "prompt": "Készíts heti menütervező alkalmazást áthúzható receptrekeszekkel, automatikusan generált bevásárlólistákkal, tápérték-összesítőkkel és friss, ételfotózás ihlette dizájnnal"
+  },
+  {
+    "en": "Pixel Art Editor",
+    "src": "e400f99ba6660a20",
+    "label": "Pixel art szerkesztő",
+    "prompt": "Készíts pixel art szerkesztőt rácsos vászonnal, színpalettával, ecset- és kitöltőeszközzel, animációs képkockákkal, sprite sheet exporttal és retró, 8 bites stílusú felülettel"
+  },
+  {
+    "en": "Expense Splitter",
+    "src": "38ae736eb7ef853b",
+    "label": "Költségmegosztó",
+    "prompt": "Készíts csoportos számlamegosztó alkalmazást tételes kiadásokkal, egyenlő vagy egyéni felosztással, folyamatosan frissülő egyenlegekkel, elszámoláskövetéssel és barátságos, közösségi dizájnnal"
+  },
+  {
+    "en": "Mood Playlist",
+    "src": "a262d4f3a4181c81",
+    "label": "Hangulat-playlist",
+    "prompt": "Készíts hangulatalapú lejátszásilista-készítőt, ahol a felhasználók egy kerékről választanak érzelmeket, albumborítós dalajánlásokat kapnak és megosztható listákat hoznak létre, sötét, Spotify ihlette felülettel"
+  },
+  {
+    "en": "Daily Standup",
+    "src": "8049cfdee8b5df06",
+    "label": "Napi standup",
+    "prompt": "Készíts napi standup követőt, ahol a csapattagok rögzítik a tegnapot, a mai napot és az akadályokat, előzménynézettel, csapatáttekintéssel és letisztult, Slack ihlette dizájnnal"
+  },
+  {
+    "en": "Emoji Kitchen",
+    "src": "8643d7ec35e1b1d7",
+    "label": "Emoji Kitchen",
+    "prompt": "Készíts szórakoztató emojikeverő alkalmazást, ahol a felhasználók két emojit kombinálva mashup dizájnokat hoznak létre, böngészik a kombinációkat és megosztják az eredményeket, játékos, színes felülettel"
+  },
+  {
+    "en": "Plant Identifier",
+    "src": "953a5932b100ed87",
+    "label": "Növényazonosító",
+    "prompt": "Készíts növénygondozó alkalmazást növénykönyvtárral, öntözési emlékeztetőkkel, fotós növekedési naplóval, gondozási tippekkel és buja, botanikus zöld dizájnnal"
+  },
+  {
+    "en": "Debate Timer",
+    "src": "6768ce2f1312bca9",
+    "label": "Vitaidőzítő",
+    "prompt": "Készíts vita-/beszédidőzítőt beállítható körökkel, felszólalókövetéssel, csengőhangokkal, pontozólapokkal és professzionális, pódium hangulatú sötét dizájnnal"
+  }
+]

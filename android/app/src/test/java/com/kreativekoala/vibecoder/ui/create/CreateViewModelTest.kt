@@ -327,6 +327,28 @@ class CreateViewModelTest {
         vm.clearError()
         vm.updatePrompt("rm -rf /"); vm.startGeneration()
         assertNotNull(vm.uiState.value.errorMessage)
+        assertFalse(vm.uiState.value.urlBlocked)
+    }
+
+    @Test fun removeLinksAndBuild_buildsTheRestOfTheDescription() = runTest {
+        generateEmits(SseEvent.Queued("p1"), thenHang = true)
+        val vm = vm(); startBuild(vm, "A recipe app like https://example.com/recipes in green")
+        assertTrue(vm.uiState.value.urlBlocked)
+        vm.stripUrlsAndStart(); runCurrent()
+        assertNull(vm.uiState.value.errorMessage)
+        assertFalse(vm.uiState.value.urlBlocked)
+        assertEquals("A recipe app like in green", vm.uiState.value.chatPrompt)
+        verify { projects.generate("A recipe app like in green", any(), any(), any()) }
+        vm.cancelGeneration()
+    }
+
+    @Test fun removeLinksAndBuild_withOnlyLinks_asksForADescription() = runTest {
+        val vm = vm(); startBuild(vm, "https://example.com")
+        vm.stripUrlsAndStart()
+        assertEquals(ChatStage.Idle, vm.uiState.value.chatStage)
+        assertEquals("res:${com.kreativekoala.vibecoder.R.string.err_prompt_no_urls}", vm.uiState.value.errorMessage)
+        assertFalse(vm.uiState.value.urlBlocked)
+        verify(exactly = 0) { projects.generate(any(), any(), any(), any()) }
     }
 
     @Test fun signedOut_cannotGenerate() = runTest {

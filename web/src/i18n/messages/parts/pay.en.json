@@ -1,0 +1,21 @@
+{
+  "payBanner": {
+    "title": "Payments are off: connect Stripe to get paid",
+    "body": "Your app has a buy button, but no money can come in until you add your own Stripe secret key. Until then, buyers see an error.",
+    "tried": "{count, plural, one {# person tried to buy in the last 7 days.} other {# people tried to buy in the last 7 days.}}",
+    "step1": "In your Stripe dashboard, open Developers → API keys and copy the secret key. Paste it under App keys below.",
+    "step2": "Start with a test key (it begins with sk_test_) and try a purchase with a Stripe test card. Switch to your live key when it works.",
+    "step3": "Add the webhook address shown under App keys in Stripe (Developers → Webhooks), then paste its signing secret, so paid orders are recorded.",
+    "action": "Add my Stripe key",
+    "connect": {
+      "body": "Connect your Stripe account so buyers can pay you. The money goes straight to your Stripe account.",
+      "action": "Connect with Stripe",
+      "pending": "Stripe still needs a few details before payments can start.",
+      "connected": "Stripe connected: buyers pay into your Stripe account.",
+      "testMode": "(test mode)",
+      "disconnect": "Disconnect",
+      "disconnectConfirm": "Disconnect Stripe? Buyers can't pay until you connect again. Your Stripe account itself is not changed.",
+      "error": "Something went wrong. Please try again."
+    }
+  }
+}

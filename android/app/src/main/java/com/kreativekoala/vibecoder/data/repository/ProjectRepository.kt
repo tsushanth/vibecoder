@@ -33,6 +33,8 @@ class ProjectRepository @Inject constructor(
     /** Visit counts per published project. Throws when they could not be read. */
     suspend fun getVisits(): VisitsResponse = api.getVisits()
 
+    suspend fun getBuildLimits(): com.kreativekoala.vibecoder.data.model.BuildLimitsResponse = api.buildLimits()
+
     /** Real total for the user, paging /my (max 100 per page) until exhausted. */
     suspend fun countMyProjects(userId: String): Int {
         val pageSize = 100
@@ -95,12 +97,12 @@ class ProjectRepository @Inject constructor(
     }
 
     suspend fun getSuggestions(): List<Suggestion> {
-        val response = api.getSuggestions(lang = AppLanguage.current())
+        val response = api.getSuggestions(lang = AppLanguage.chips())
         return response.suggestions
     }
 
     suspend fun suggestNewIdeas(): List<Suggestion> {
-        val response = api.suggestNewIdeas(SuggestIdeasRequest(AppLanguage.current()))
+        val response = api.suggestNewIdeas(SuggestIdeasRequest(AppLanguage.chips()))
         return response.suggestions
     }
 

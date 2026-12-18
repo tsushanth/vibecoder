@@ -43,3 +43,39 @@ test('single-quoted src and uppercase attributes are also caught', () => {
     assert.equal(crit({ 'i.html': "<img SRC='http://evil.com/a.png'>" }).length, 1);
     assert.equal(crit({ 'i.html': '<link href = "https://fonts.googleapis.com/css">' }).length, 1);
 });
+
+// ---------- a link the visitor clicks is not a loaded resource
+test('plain links to outside sites pass, in a page and in markup built by a script', () => {
+    for (const [file, text] of [
+        ['index.html', head + '<a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>'],
+        ['index.html', head + "<a class='btn'\n   HREF = 'http://example.com/a?b=1'>x</a>"],
+        ['index.html', head + '<map><area shape="rect" href="https://example.com/"></map>'],
+        ['app.js', 'el.innerHTML = `<a class="social" href="https://www.linkedin.com/" target="_blank">LinkedIn</a>`;'],
+        ['app.js', "el.innerHTML = '<a class=\"x\" href=\"https://x.com/\">X</a>';"],
+    ]) assert.equal(crit({ [file]: text }).length, 0, text);
+});
+test('everything that loads from outside is still refused, also next to a plain link', () => {
+    const link = '<a href="https://github.com/">ok</a>';
+    for (const bad of [
+        '<script src="https://cdn.example.com/x.js"></script>',
+        '<link rel="stylesheet" href="https://fonts.googleapis.com/css">',
+        '<link rel="preload" as="script" href="https://cdn.example.com/x.js">',
+        '<img src="https://example.com/a.png">',
+        '<iframe src="https://www.youtube-nocookie.com/embed/x"></iframe>',
+        '<video><source src="https://example.com/a.mp4"></video>',
+        '<base href="https://example.com/">',
+        '<svg><image href="https://example.com/a.png"/></svg>',
+        '<svg><use xlink:href="https://example.com/a.svg#b"/></svg>',
+        '<a href="#"><img src="https://example.com/a.png"></a>',
+        '<a src="https://example.com/a.png">x</a>',
+        '<script>fetch("https://example.com/x")</script>',
+        '<script>link.href = "https://example.com/a.css"; document.head.append(link)</script>',
+        '<script>if (n <a && ok) link.href = "https://example.com/a.css"</script>',
+        '<script>location.href = "https://example.com/"</script>',
+        '<abbr href="https://example.com/">x</abbr>',
+        '<a-widget href="https://example.com/">x</a-widget>',
+    ]) {
+        assert.equal(crit({ 'index.html': head + bad }).length, 1, bad);
+        assert.equal(crit({ 'index.html': head + link + bad + link }).length, 1, `with links: ${bad}`);
+    }
+});

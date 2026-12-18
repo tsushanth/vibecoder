@@ -1,0 +1,21 @@
+{
+  "payBanner": {
+    "title": "결제가 꺼져 있어요: Stripe를 연결해야 돈을 받을 수 있어요",
+    "body": "앱에 구매 버튼이 있지만, 내 Stripe 비밀 키를 추가하기 전에는 돈이 들어오지 않아요. 그 전까지 구매자는 오류를 보게 돼요.",
+    "tried": "{count, plural, other {지난 7일 동안 #명이 구매하려고 했어요.}}",
+    "step1": "Stripe 대시보드에서 개발자 → API 키를 열고 비밀 키를 복사해 아래 앱 키에 붙여 넣으세요.",
+    "step2": "먼저 테스트 키(sk_test_로 시작)로 Stripe 테스트 카드로 구매해 보세요. 잘 되면 라이브 키로 바꾸세요.",
+    "step3": "앱 키에 표시된 웹훅 주소를 Stripe(개발자 → 웹훅)에 추가하고 서명 비밀을 붙여 넣으면 결제된 주문이 기록돼요.",
+    "action": "내 Stripe 키 추가",
+    "connect": {
+      "body": "구매자가 결제할 수 있도록 Stripe 계정을 연결하세요. 대금은 Stripe 계정으로 바로 들어갑니다.",
+      "action": "Stripe와 연결",
+      "pending": "결제를 시작하려면 Stripe에 몇 가지 정보를 더 입력해야 합니다.",
+      "connected": "Stripe 연결됨: 구매자의 결제는 내 Stripe 계정으로 들어갑니다.",
+      "testMode": "(테스트 모드)",
+      "disconnect": "연결 해제",
+      "disconnectConfirm": "Stripe 연결을 해제할까요? 다시 연결할 때까지 구매자가 결제할 수 없습니다. Stripe 계정 자체는 바뀌지 않습니다.",
+      "error": "문제가 발생했습니다. 다시 시도해 주세요."
+    }
+  }
+}

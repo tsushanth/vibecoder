@@ -2,6 +2,8 @@ import type { BuildNotes } from '@/lib/collaborator';
 
 export interface SSEStatusEvent {
   type: 'status';
+  /** The real stage (queued, generating, checking, repairing) from a build server that reports it; absent from older ones. */
+  stage?: string;
   phase: string;
   message: string;
   detail: string;

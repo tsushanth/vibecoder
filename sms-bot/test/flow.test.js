@@ -237,8 +237,9 @@ test('state survives a restart: language, opt-out, dedupe and a build in flight'
   await h2.bot.idle();
   assert.equal(h2.client.sent.length, 1);
   assert.match(h2.client.sent[0].body, /Mehr Apps/);
-  await h2.close(); // h1 stays blocked on its gate: it models the process that died
+  await h2.close(); // h1's build stays blocked on its gate: it models the process that died
   h1.store.flush = async () => {};
+  await h1.close(); // but its HTTP server is closed, or it keeps the test process alive
 });
 
 test('store: corrupt file is set aside, unwritable directory falls back to memory', async () => {

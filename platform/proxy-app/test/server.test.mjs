@@ -106,6 +106,15 @@ test('responses are not cacheable and not sniffable', async () => {
     assert.equal(r.headers.get('cache-control'), 'no-store'); assert.equal(r.headers.get('x-content-type-options'), 'nosniff'); s.close();
 });
 
+test('nothing on the proxy host is indexed: API, sign-in routes, health and unknown paths all send X-Robots-Tag: noindex', async () => {
+    const s = await boot();
+    for (const [path, o] of [['/app1/api', { body: { connector: 'nws', method: 'GET', path: '/points/1,1' } }], ['/health', { method: 'GET' }], ['/nope', { method: 'GET' }], ['/app1/auth/google/start', { method: 'GET' }], ['/app1/auth/google/callback', { method: 'GET' }]]) {
+        const r = await s.call(path, o);
+        assert.equal(r.headers.get('x-robots-tag'), 'noindex', path);
+    }
+    s.close();
+});
+
 test('POST /:app/ai calls OpenRouter with the platform key and returns text', async () => {
     const s = await boot(); const r = await s.call('/app1/ai', { body: { messages: [{ role: 'user', content: 'hi' }] } });
     assert.equal(r.status, 200); assert.equal((await r.json()).text, 'hi');

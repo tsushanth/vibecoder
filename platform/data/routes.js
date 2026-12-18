@@ -8,15 +8,17 @@ export const ROW_CAP_MESSAGE = (cap) => `This app has reached its limit of ${cap
 export async function handleDb({ body, bearer, appId, auth, executor, limitsFor }) {
     if (!executor || !auth) return { status: 503, body: { error: 'db_unavailable' } };
     let userId = null;
+    let maker = false; // the app's maker (auth/maker.js), from the verified session only
     if (bearer) {
         const s = await auth.verifySession({ appId, token: bearer });
         if (!s.ok) return { status: 401, body: { error: 'unauthorized' } };
         userId = s.user.id;
+        maker = s.user.maker === true;
     }
     const cur = await executor.currentSpec(appId);
     if (!cur.spec) return { status: 404, body: { error: 'no_schema' } };
     const schemaName = await executor.ensure(appId);
-    const built = buildQuery({ spec: cur.spec, schemaName, request: body, userId });
+    const built = buildQuery({ spec: cur.spec, schemaName, request: body, userId, maker });
     if (!built.ok) return { status: built.status, body: { error: built.code } };
     if (built.kind === 'insert' && limitsFor) {
         // Cheap total across the app's (at most 20) tables. A little overshoot is possible when inserts race; the cap is a guard rail, not an accounting boundary.

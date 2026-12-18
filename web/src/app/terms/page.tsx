@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import { canonicalUrl } from '@/lib/seo';
 import { MarketingHeader, MarketingFooter } from '@/components/landing/MarketingChrome';
 import { ALL_FREE } from '@/lib/pricing';
 
 export const metadata: Metadata = {
   title: 'Terms of Service - VibeBuild',
   description: 'VibeBuild terms of service. Read our terms and conditions for using the VibeBuild platform.',
+  alternates: { canonical: canonicalUrl('/terms') },
 };
 
 export default function TermsPage() {

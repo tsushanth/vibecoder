@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Külastajad</string>
+    <string name="app_visitors_hint">Ainult arvud, isikuandmeid pole.</string>
+    <string name="app_visitors_range">%1$d päeva</string>
+    <string name="app_visitors_visitors">Külastajad</string>
+    <string name="app_visitors_pageviews">Lehevaatamised</string>
+    <string name="app_visitors_returning">Naasnud</string>
+    <string name="app_visitors_signups">Registreerumised</string>
+    <string name="app_visitors_events">Peamised sündmused</string>
+    <string name="app_visitors_empty">Külastusi veel pole. Jaga oma rakenduse linki.</string>
+    <string name="app_visitors_error">Külastajate arvu ei laaditud.</string>
+    <string name="app_visitors_apk_title">Androidi rakendus (APK)</string>
+    <string name="app_visitors_apk_installs">Installid</string>
+    <string name="app_visitors_apk_active">Aktiivsed installid</string>
+    <string name="app_visitors_apk_opens">Avamised</string>
+    <string name="app_visitors_apk_downloads">Allalaadimised</string>
+    <string name="app_visitors_apk_hint">Androidi eksportidest alates 17. dets 2026. Anonüümsed arvud.</string>
+</resources>

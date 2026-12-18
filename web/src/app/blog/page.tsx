@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import { canonicalUrl } from '@/lib/seo';
 import Link from 'next/link';
 import { MarketingHeader, MarketingFooter } from '@/components/landing/MarketingChrome';
 
 export const metadata: Metadata = {
   title: 'Blog - VibeBuild | AI App Building Tips & Tutorials',
   description: 'Learn about vibe coding, AI-powered app development, and how to build web apps without writing code. Tips, tutorials, and insights from the VibeBuild team.',
+  alternates: { canonical: canonicalUrl('/blog') },
 };
 
 const posts = [

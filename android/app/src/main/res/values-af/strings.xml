@@ -20,6 +20,7 @@
     <string name="delete_label">Vee uit</string>
     <string name="public_label">Openbaar</string>
     <string name="private_label">Privaat</string>
+    <string name="unlisted_label">Ongelys</string>
     <string name="sign_out">Meld af</string>
     <string name="tab_apps">Toepassings</string>
     <string name="tab_create">Skep</string>
@@ -170,10 +171,8 @@
     <string name="project_card_delete_dialog_message">Is jy seker jy wil \"%s\" uitvee? Dit kan nie ongedaan gemaak word nie.</string>
     <string name="project_card_views">%d besigtigings</string>
     <string name="publish_sheet_title">Jou program is live!</string>
-    <string name="publish_sheet_subtitle">Deel dit met die wêreld en begin verdien uit advertensieplasings in jou program.</string>
     <string name="publish_sheet_open_browser">Maak oop in blaaier</string>
     <string name="publish_sheet_share">Deel program</string>
-    <string name="publish_sheet_monetize">Aktiveer advertensie-inkomste →</string>
     <string name="publish_sheet_done">Klaar</string>
     <string name="publish_sheet_share_text">Kyk na die program wat ek met VibeBuild gebou het! %s</string>
     <string name="version_history">Weergawegeskiedenis</string>
@@ -185,11 +184,6 @@
     <string name="version_use_confirm">Gebruik hierdie weergawe</string>
     <string name="version_restoring">Herstel tans weergawe…</string>
     <string name="version_empty">Nog geen weergawegeskiedenis nie. Maak \'n paar veranderinge om weergawes te begin naspoor!</string>
-    <string name="monetize_section_title">Inkomste uit advertensies</string>
-    <string name="monetize_revenue_label">Inkomste hierdie maand</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Aktiveer advertensie-inkomste →</string>
-    <string name="monetize_description">Verdien geld wanneer mense jou program gebruik. Ons plaas advertensies en betaal jou maandeliks.</string>
     <string name="language_picker_title">Kies taal</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -277,8 +271,9 @@
     <string name="build_phase_generate">Genereer</string>
     <string name="build_phase_validate">Valideer</string>
     <string name="build_phase_fix">Herstel</string>
-    <string name="build_phase_polish">Verfyn</string>
     <string name="build_phase_verify">Verifieer</string>
+    <string name="build_stage_queued">Wag</string>
+    <string name="build_stage_done">Klaar</string>
     <string name="build_chat_plan_title">Hier is my plan</string>
     <string name="build_chat_build_this">Bou dit</string>
     <string name="build_chat_edit_prompt">Wysig opdrag</string>
@@ -360,9 +355,6 @@
     <string name="cd_improve_app">Verbeter hierdie app</string>
     <string name="cd_dismiss">Maak toe</string>
     <string name="project_detail_export_android">Voer Android-app uit</string>
-    <string name="project_detail_preview_iphone">Voorskou op iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Verdien inkomste uit advertensies wat in jou ontplooide app vertoon word. Advertensie-inkomste word tans hersien en sal binnekort beskikbaar wees.</string>
-    <string name="project_detail_coming_soon">Binnekort</string>
     <string name="project_detail_building_apk">Bou APK...</string>
     <string name="apps_pro_never_wait">Pro-gebruikers wag nooit nie</string>
     <string name="apps_pro_never_wait_body">Gratis bouers deel hulpbronne. Pro gee jou \'n prioriteitry, vinniger bouwerk en geen mislukkings nie.</string>

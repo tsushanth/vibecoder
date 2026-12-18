@@ -132,7 +132,19 @@
       "verify": "DNS を確認",
       "verifying": "確認中...",
       "add": "追加",
-      "adding": "追加中..."
+      "adding": "追加中...",
+      "linkLabel": "アプリのリンク",
+      "visibility": "リンクを知っている人なら誰でも見られます。",
+      "visibilityListed": "「探索」にも掲載されています。",
+      "visibilityNotListed": "「探索」には掲載されていません。",
+      "security": {
+        "heading": "セキュリティチェック",
+        "clean": "セキュリティ上の問題は見つかりませんでした",
+        "hint": "このまま公開することもできます。直すには、チャットで変更を依頼してください。",
+        "public_admin": "誰でも開ける管理ページがあります",
+        "secret_in_code": "コードにキーまたはパスワードが書かれています",
+        "anyone_can_delete": "誰でもデータを削除できます"
+      }
     },
     "explore": {
       "title": "見つける",

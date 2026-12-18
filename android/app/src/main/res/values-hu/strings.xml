@@ -20,6 +20,7 @@
     <string name="delete_label">Törlés</string>
     <string name="public_label">Nyilvános</string>
     <string name="private_label">Privát</string>
+    <string name="unlisted_label">Nem nyilvános</string>
     <string name="sign_out">Kijelentkezés</string>
     <string name="tab_apps">Appok</string>
     <string name="tab_create">Létrehozás</string>
@@ -170,10 +171,8 @@
     <string name="project_card_delete_dialog_message">Biztosan törlöd a(z) \"%s\" projektet? Ez a művelet nem vonható vissza.</string>
     <string name="project_card_views">%d megtekintés</string>
     <string name="publish_sheet_title">Az appod élő!</string>
-    <string name="publish_sheet_subtitle">Oszd meg a világgal, és kezdj el keresni az appodban elhelyezett hirdetésekből.</string>
     <string name="publish_sheet_open_browser">Megnyitás böngészőben</string>
     <string name="publish_sheet_share">App megosztása</string>
-    <string name="publish_sheet_monetize">Hirdetéses bevételszerzés bekapcsolása →</string>
     <string name="publish_sheet_done">Kész</string>
     <string name="publish_sheet_share_text">Nézd meg a VibeBuilddel készített appomat! %s</string>
     <string name="version_history">Verzióelőzmények</string>
@@ -185,11 +184,6 @@
     <string name="version_use_confirm">Verzió használata</string>
     <string name="version_restoring">Verzió visszaállítása…</string>
     <string name="version_empty">Még nincsenek verzióelőzmények. Végezz néhány módosítást, és elkezdjük követni a verziókat!</string>
-    <string name="monetize_section_title">Bevételszerzés</string>
-    <string name="monetize_revenue_label">Bevétel ebben a hónapban</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Hirdetéses bevételszerzés bekapcsolása →</string>
-    <string name="monetize_description">Keress pénzt, amikor az emberek használják az appodat. Mi elhelyezzük a hirdetéseket, és havonta fizetünk neked.</string>
     <string name="language_picker_title">Nyelv kiválasztása</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -277,8 +271,9 @@
     <string name="build_phase_generate">Generálás</string>
     <string name="build_phase_validate">Ellenőrzés</string>
     <string name="build_phase_fix">Javítás</string>
-    <string name="build_phase_polish">Finomítás</string>
     <string name="build_phase_verify">Visszaellenőrzés</string>
+    <string name="build_stage_queued">Várakozás</string>
+    <string name="build_stage_done">Kész</string>
     <string name="build_chat_plan_title">Ez a tervem</string>
     <string name="build_chat_build_this">Építsd meg</string>
     <string name="build_chat_edit_prompt">Leírás szerkesztése</string>
@@ -362,9 +357,6 @@
     <string name="cd_improve_app">App fejlesztése</string>
     <string name="cd_dismiss">Bezárás</string>
     <string name="project_detail_export_android">Android app exportálása</string>
-    <string name="project_detail_preview_iphone">Előnézet iPhone-on (Expo Go)</string>
-    <string name="project_detail_ads_review">Keress pénzt a közzétett appodban megjelenő hirdetésekből. A hirdetéses bevételszerzés jelenleg felülvizsgálat alatt áll, és hamarosan elérhető lesz.</string>
-    <string name="project_detail_coming_soon">Hamarosan</string>
     <string name="project_detail_building_apk">APK készítése...</string>
     <string name="apps_pro_never_wait">A Pro felhasználóknak nem kell várniuk</string>
     <string name="apps_pro_never_wait_body">Az ingyenes építők megosztottak. A Pro előnyt élvező sort, gyorsabb építést és hibamentes működést jelent.</string>

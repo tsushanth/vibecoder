@@ -20,6 +20,7 @@
     <string name="delete_label">Șterge</string>
     <string name="public_label">Public</string>
     <string name="private_label">Privat</string>
+    <string name="unlisted_label">Nelistat</string>
     <string name="sign_out">Deconectare</string>
     <string name="tab_apps">Aplicații</string>
     <string name="tab_create">Creează</string>
@@ -170,10 +171,8 @@
     <string name="project_card_delete_dialog_message">Sigur vrei să ștergi \"%s\"? Această acțiune nu poate fi anulată.</string>
     <string name="project_card_views">%d vizualizări</string>
     <string name="publish_sheet_title">Aplicația ta e live!</string>
-    <string name="publish_sheet_subtitle">Distribuie-o lumii și începe să câștigi din plasările de reclame din aplicația ta.</string>
     <string name="publish_sheet_open_browser">Deschide în browser</string>
     <string name="publish_sheet_share">Distribuie aplicația</string>
-    <string name="publish_sheet_monetize">Activează monetizarea prin reclame →</string>
     <string name="publish_sheet_done">Gata</string>
     <string name="publish_sheet_share_text">Uite aplicația pe care am construit-o cu VibeBuild! %s</string>
     <string name="version_history">Istoricul versiunilor</string>
@@ -185,11 +184,6 @@
     <string name="version_use_confirm">Folosește această versiune</string>
     <string name="version_restoring">Se restaurează versiunea…</string>
     <string name="version_empty">Încă nu există istoric al versiunilor. Fă câteva modificări ca să începi urmărirea versiunilor!</string>
-    <string name="monetize_section_title">Monetizare</string>
-    <string name="monetize_revenue_label">Venituri luna aceasta</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Activează monetizarea prin reclame →</string>
-    <string name="monetize_description">Câștigă bani când oamenii îți folosesc aplicația. Noi plasăm reclamele și te plătim lunar.</string>
     <string name="language_picker_title">Alege limba</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -277,8 +271,9 @@
     <string name="build_phase_generate">Generare</string>
     <string name="build_phase_validate">Validare</string>
     <string name="build_phase_fix">Corectare</string>
-    <string name="build_phase_polish">Finisare</string>
     <string name="build_phase_verify">Verificare</string>
+    <string name="build_stage_queued">În așteptare</string>
+    <string name="build_stage_done">Gata</string>
     <string name="build_chat_plan_title">Iată planul meu</string>
     <string name="build_chat_build_this">Construiește asta</string>
     <string name="build_chat_edit_prompt">Editează promptul</string>
@@ -362,9 +357,6 @@
     <string name="cd_improve_app">Îmbunătățește această aplicație</string>
     <string name="cd_dismiss">Închide</string>
     <string name="project_detail_export_android">Exportă aplicația Android</string>
-    <string name="project_detail_preview_iphone">Previzualizează pe iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Câștigă bani din reclamele afișate în aplicația ta publicată. Monetizarea prin reclame este în prezent în curs de evaluare și va fi disponibilă în curând.</string>
-    <string name="project_detail_coming_soon">În curând</string>
     <string name="project_detail_building_apk">Se construiește APK-ul...</string>
     <string name="apps_pro_never_wait">Utilizatorii Pro nu așteaptă niciodată</string>
     <string name="apps_pro_never_wait_body">Builderele gratuite sunt partajate. Pro îți oferă o coadă prioritară, construiri mai rapide și zero eșecuri.</string>

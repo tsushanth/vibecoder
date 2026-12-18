@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">సందర్శకులు</string>
+    <string name="app_visitors_hint">సంఖ్యలు మాత్రమే, వ్యక్తిగత డేటా లేదు.</string>
+    <string name="app_visitors_range">%1$d రోజులు</string>
+    <string name="app_visitors_visitors">సందర్శకులు</string>
+    <string name="app_visitors_pageviews">పేజీ వీక్షణలు</string>
+    <string name="app_visitors_returning">తిరిగి వచ్చినవారు</string>
+    <string name="app_visitors_signups">సైన్-అప్‌లు</string>
+    <string name="app_visitors_events">ముఖ్య ఈవెంట్‌లు</string>
+    <string name="app_visitors_empty">ఇంకా సందర్శనలు లేవు. మీ యాప్ లింక్‌ను షేర్ చేయండి.</string>
+    <string name="app_visitors_error">సందర్శకుల సంఖ్య లోడ్ కాలేదు.</string>
+    <string name="app_visitors_apk_title">Android యాప్ (APK)</string>
+    <string name="app_visitors_apk_installs">ఇన్‌స్టాల్‌లు</string>
+    <string name="app_visitors_apk_active">యాక్టివ్ ఇన్‌స్టాల్‌లు</string>
+    <string name="app_visitors_apk_opens">తెరిచినవి</string>
+    <string name="app_visitors_apk_downloads">డౌన్‌లోడ్‌లు</string>
+    <string name="app_visitors_apk_hint">17 డిసెం 2026 నుంచి చేసిన Android ఎగుమతుల నుంచి. అనామక లెక్కలు.</string>
+</resources>

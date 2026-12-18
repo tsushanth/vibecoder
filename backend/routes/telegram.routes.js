@@ -29,6 +29,7 @@ export function createTelegramRouter({ supabase = defaultSupabase, workerSecret 
     const router = express.Router();
     const bot = botFactory ? botFactory(link) : null;
     router.bot = bot;
+    router.link = link; // the same codes are redeemed by the Slack and Google Chat apps (routes/chatapps.routes.js)
 
     const lookupIp = createWindowLimiter({ windowMs: 60_000, max: lookupLimit, now });
     const tooMany = (res, ms) => { res.set('Retry-After', String(Math.max(1, Math.ceil(ms / 1000)))); return res.status(429).json({ error: 'Too many attempts, try again later' }); };

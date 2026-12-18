@@ -36,9 +36,9 @@ test('503s are labelled for what they are: a pause is "paused", a dead store is 
     const refuse = (_res, reason) => seen.push(reason);
     const g = createCostGuard({ env: { VIBEBUILD_KILL_SWITCH: 'on' }, store: new MemorySpendStore(), log: () => {}, report: () => {} });
     sendRefusal(res, g.precheckIp('generate', { req: { ip: '1.1.1.1', headers: {} } }), { refuse });
-    const dead = new MemorySpendStore(); dead.failing = true;
-    const g2 = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: 'enforce' }, store: dead, log: () => {}, report: () => {} });
-    sendRefusal(res, await g2.book('generate'), { refuse });
+    const g2 = createCostGuard({ env: {}, store: new MemorySpendStore(), log: () => {}, report: () => {} });
+    sendRefusal(res, { ok: false, decision: 'budget_unavailable', status: 503, refusal: 'unavailable', body: { error: 'x', code: 'budget_unavailable' } }, { refuse }); // a dead store now fails open; the label stays
+    void g2;
     const g3 = createCostGuard({ env: { COST_GUARD_MODE: 'enforce', COST_IP_READ_PER_HOUR: '1' }, store: new MemorySpendStore(), log: () => {}, report: () => {} });
     const r = { ip: '2.2.2.2', headers: {} }; g3.precheckIp('read', { req: r });
     sendRefusal(res, g3.precheckIp('read', { req: r }), { refuse });

@@ -47,4 +47,28 @@ class AppLanguageTest {
         assertEquals("de", AppLanguage.forLocales(listOf(Locale.forLanguageTag("sw-KE"), Locale.GERMANY, Locale.FRANCE)))
         assertEquals("en", AppLanguage.forLocales(listOf(Locale.US, Locale.GERMANY)))
     }
+
+    // Idea chips: the server has them in every UI language, so chips() also sends the UI-only languages.
+    private val chipOnly = listOf("af", "am", "az", "be", "bg", "bn", "bs", "ca", "da", "et", "eu", "fa", "gl", "gu", "hr", "hy", "is", "ka", "kk", "km", "kn", "ky",
+        "lo", "lt", "lv", "mk", "ml", "mn", "mr", "my", "ne", "pa", "si", "sk", "sl", "sq", "sr", "sw", "ta", "te", "ur", "uz", "zu")
+
+    @Test fun chipsUseEveryUiLanguage() {
+        for (tag in chipOnly) assertEquals(tag, tag, AppLanguage.chipTagFor(Locale.forLanguageTag(tag)))
+        assertEquals("he", AppLanguage.chipTagFor(Locale("iw", "IL")))
+        assertEquals("he", AppLanguage.chipTagFor(Locale.forLanguageTag("he-IL")))
+        assertEquals("nb", AppLanguage.chipTagFor(Locale.forLanguageTag("nb-NO")))
+        assertEquals("nb", AppLanguage.chipTagFor(Locale("no", "NO")))
+        assertEquals("sw", AppLanguage.chipsForLocales(listOf(Locale.forLanguageTag("sw-KE"))))
+        assertEquals("da", AppLanguage.chipsForLocales(listOf(Locale.forLanguageTag("da-DK"), Locale.GERMANY)))
+    }
+
+    @Test fun chipsMatchTheShippedLanguagesAndElseEnglish() {
+        val expected = mapOf("in" to "id", "pt-BR" to "pt", "zh-CN" to "zh", "zh-TW" to "zh-TW", "zh-HK" to "zh-HK")
+        for (tag in shipped) assertEquals(tag, expected[tag] ?: tag, AppLanguage.chipTagFor(Locale.forLanguageTag(tag)))
+        assertNull(AppLanguage.chipTagFor(Locale.forLanguageTag("pt-PT")))
+        assertEquals("en", AppLanguage.chipsForLocales(listOf(Locale.US, Locale.forLanguageTag("da-DK"))))
+        assertEquals("en", AppLanguage.chipsForLocales(listOf(Locale.forLanguageTag("xx-YY"))))
+        // current() (templates, progress text) is unchanged for the UI-only languages.
+        assertEquals("en", AppLanguage.forLocales(listOf(Locale.forLanguageTag("da-DK"))))
+    }
 }

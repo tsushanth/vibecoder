@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Келүүчүлөр</string>
+    <string name="app_visitors_hint">Сандар гана, жеке маалымат жок.</string>
+    <string name="app_visitors_range">%1$d күн</string>
+    <string name="app_visitors_visitors">Келүүчүлөр</string>
+    <string name="app_visitors_pageviews">Барак көрүүлөр</string>
+    <string name="app_visitors_returning">Кайра келгендер</string>
+    <string name="app_visitors_signups">Катталуулар</string>
+    <string name="app_visitors_events">Негизги окуялар</string>
+    <string name="app_visitors_empty">Азырынча келүү жок. Колдонмонун шилтемесин бөлүшүңүз.</string>
+    <string name="app_visitors_error">Келүүчүлөрдүн саны жүктөлгөн жок.</string>
+    <string name="app_visitors_apk_title">Android колдонмосу (APK)</string>
+    <string name="app_visitors_apk_installs">Орнотуулар</string>
+    <string name="app_visitors_apk_active">Активдүү орнотуулар</string>
+    <string name="app_visitors_apk_opens">Ачуулар</string>
+    <string name="app_visitors_apk_downloads">Жүктөөлөр</string>
+    <string name="app_visitors_apk_hint">2026-жылдын 17-декабрынан бери Android экспортторунан. Аноним сандар.</string>
+</resources>

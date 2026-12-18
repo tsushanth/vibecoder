@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">Toʻlovlar oʻchirilgan: pul olish uchun Stripe’ni ulang</string>
+    <string name="pay_banner_body">Ilovangizda sotib olish tugmasi bor, lekin oʻz Stripe maxfiy kalitingizni qoʻshmaguningizcha pul tushmaydi. Ungacha xaridorlar xatolikni koʻradi.</string>
+    <string name="pay_banner_tried">Soʻnggi 7 kunda sotib olishga uringanlar: %1$d</string>
+    <string name="pay_banner_step1">1. Stripe panelida Developers → API keys boʻlimini oching va maxfiy kalitni nusxalang.</string>
+    <string name="pay_banner_step2">2. Test kalitidan boshlang (sk_test_ bilan boshlanadi) va Stripe test kartasi bilan xarid qilib koʻring.</string>
+    <string name="pay_banner_step3">3. Quyida koʻrsatilgan webhook manzilini Stripe’ga (Developers → Webhooks) qoʻshing va uning imzo sirini joylang, shunda toʻlangan buyurtmalar qayd etiladi.</string>
+    <string name="pay_banner_action">Stripe kalitimni qoʻshish</string>
+    <string name="pay_connect_body">Xaridorlar toʻlay olishi uchun Stripe hisobingizni ulang. Ungacha ular xatoni koʻradi.</string>
+    <string name="pay_connect_action">Stripe bilan ulash</string>
+    <string name="pay_connect_pending">Toʻlovlar boshlanishidan oldin Stripe-ga yana bir nechta maʼlumot kerak.</string>
+    <string name="pay_connect_connected">Stripe ulandi: xaridorlar Stripe hisobingizga toʻlaydi.</string>
+    <string name="pay_connect_test_mode">(test rejimi)</string>
+    <string name="pay_connect_disconnect">Uzish</string>
+    <string name="pay_connect_disconnect_title">Stripe uzilsinmi?</string>
+    <string name="pay_connect_disconnect_message">Qayta ulanmaguningizcha xaridorlar toʻlay olmaydi. Stripe hisobingizning oʻzi oʻzgarmaydi.</string>
+</resources>

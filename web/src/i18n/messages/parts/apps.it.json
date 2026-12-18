@@ -135,7 +135,19 @@
       "adding": "Aggiunta...",
       "listTitle": "Mostra in Esplora",
       "listHint": "Permetti ad altre persone di trovare questa app nella pagina pubblica Esplora, dove possono aprirla e remixarla. Il tuo nome appare come nome e iniziale. Disattivato per impostazione predefinita.",
-      "listFailed": "L'impostazione non è stata salvata. Riprova."
+      "listFailed": "L'impostazione non è stata salvata. Riprova.",
+      "linkLabel": "Il link della tua app",
+      "visibility": "Visibile a chiunque abbia il link.",
+      "visibilityListed": "Anche elencata su Esplora.",
+      "visibilityNotListed": "Non elencata su Esplora.",
+      "security": {
+        "heading": "Controllo di sicurezza",
+        "clean": "Nessun problema di sicurezza trovato",
+        "hint": "Puoi pubblicare comunque. Per correggerlo, chiedi la modifica nella chat.",
+        "public_admin": "Una pagina di amministrazione che chiunque può aprire",
+        "secret_in_code": "Nel codice è scritta una chiave o una password",
+        "anyone_can_delete": "Chiunque può eliminare righe"
+      }
     },
     "explore": {
       "title": "Esplora",
