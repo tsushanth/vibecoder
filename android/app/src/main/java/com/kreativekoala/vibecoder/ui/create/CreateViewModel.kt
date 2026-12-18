@@ -90,6 +90,8 @@ data class CreateUiState(
     val simulatedProgress: Double = 0.0,
     val estimatedSecondsRemaining: Int = 0,
     val errorMessage: String? = null,
+    /** The error is only that the description has links, which [CreateViewModel.stripUrlsAndStart] can take out. */
+    val urlBlocked: Boolean = false,
     val bundleDir: File? = null,
     val bundleBase64: String? = null,
     val showPreview: Boolean = false,
@@ -589,9 +591,8 @@ class CreateViewModel @Inject constructor(
             return appContext.appString(R.string.err_prompt_no_code)
         }
 
-        // Block URLs (except for design inspiration references)
-        val urlPattern = Regex("https?://\\S+", RegexOption.IGNORE_CASE)
-        if (urlPattern.containsMatchIn(prompt)) {
+        // Block URLs; on the Create screen the person can have them taken out (stripUrlsAndStart)
+        if (PromptLinks.contains(prompt)) {
             return appContext.appString(R.string.err_prompt_no_urls)
         }
 
@@ -612,7 +613,9 @@ class CreateViewModel @Inject constructor(
         // Validate prompt for malicious content
         val validationError = validatePrompt(prompt)
         if (validationError != null) {
-            _uiState.update { it.copy(errorMessage = validationError) }
+            // Links are checked last, so this error means links were the only problem.
+            val onlyLinks = validationError == appContext.appString(R.string.err_prompt_no_urls)
+            _uiState.update { it.copy(errorMessage = validationError, urlBlocked = onlyLinks) }
             return
         }
 
@@ -1227,7 +1230,19 @@ class CreateViewModel @Inject constructor(
     }
 
     fun clearError() {
-        _uiState.update { it.copy(errorMessage = null) }
+        _uiState.update { it.copy(errorMessage = null, urlBlocked = false) }
+    }
+
+    /** "Remove links and build": takes the links out of the description and builds what is left. */
+    fun stripUrlsAndStart() {
+        val stripped = PromptLinks.strip(_uiState.value.prompt)
+        if (stripped.isEmpty()) {
+            // Nothing but links: keep them in the box and ask for a description instead.
+            _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_prompt_no_urls), urlBlocked = false) }
+            return
+        }
+        _uiState.update { it.copy(prompt = stripped, errorMessage = null, urlBlocked = false) }
+        startGeneration()
     }
 
     fun dismissSystemBusyDialog() {
