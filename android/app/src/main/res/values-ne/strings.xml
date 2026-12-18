@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">एपमा केही परिवर्तन गरिएन।</string>
     <string name="build_notes_unchecked">अझै जाँच गरिएको छैन</string>
     <string name="build_notes_next">अर्को चरण</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">आफैँ प्रयास गरेर हेर्नुहोस्</string>
+    <string name="build_self_test_tested">फोनको आकारको स्क्रिनमा प्रयास गरिएको</string>
+    <string name="build_self_test_failed">काम गरेन</string>
+    <string name="build_self_test_untested">परीक्षण गर्न सकिएन</string>
+    <string name="build_self_test_passed">काम गर्‍यो</string>
+    <string name="build_self_test_repaired">आफैँ मर्मत भयो</string>
+    <string name="build_self_test_not_working">काम गरेन</string>
+    <string name="build_self_test_machine">यी वाक्यहरू मेसिनबाट अनुवाद गरिएका हुन्</string>
     <string name="answer_reply_hint">जवाफ दिनुहोस्, वा बनाउने एपबारे लेख्नुहोस्</string>
     <string name="preview_error_title">यो एपमा त्रुटि आयो</string>
     <string name="preview_error_fix">यो समस्या ठीक गर्नुहोस्</string>

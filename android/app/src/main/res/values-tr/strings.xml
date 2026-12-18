@@ -554,6 +554,15 @@
     <string name="build_notes_unchanged">Uygulamada hiçbir şey değiştirilmedi.</string>
     <string name="build_notes_unchecked">Henüz kontrol edilmedi</string>
     <string name="build_notes_next">Sonraki adım</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Kendin dene</string>
+    <string name="build_self_test_tested">Telefon boyutundaki ekranda denendi</string>
+    <string name="build_self_test_failed">Çalışmadı</string>
+    <string name="build_self_test_untested">Test edilemedi</string>
+    <string name="build_self_test_passed">Çalıştı</string>
+    <string name="build_self_test_repaired">Otomatik düzeltildi</string>
+    <string name="build_self_test_not_working">Çalışmadı</string>
+    <string name="build_self_test_machine">Bu cümleler makineyle çevrilmiştir</string>
     <string name="answer_reply_hint">Yanıtlayın veya yapılacak uygulamayı anlatın</string>
     <string name="preview_error_title">Bu uygulamada bir hata oluştu</string>
     <string name="preview_error_fix">Düzelt</string>

@@ -554,6 +554,15 @@
     <string name="build_notes_unchanged">アプリは何も変更されていません。</string>
     <string name="build_notes_unchecked">未確認の点</string>
     <string name="build_notes_next">次のステップ</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">自分で試してみよう</string>
+    <string name="build_self_test_tested">スマホサイズの画面で試しました</string>
+    <string name="build_self_test_failed">うまくいきませんでした</string>
+    <string name="build_self_test_untested">テストできませんでした</string>
+    <string name="build_self_test_passed">うまくいきました</string>
+    <string name="build_self_test_repaired">自動で修正しました</string>
+    <string name="build_self_test_not_working">うまくいきませんでした</string>
+    <string name="build_self_test_machine">これらの文は機械翻訳されています。</string>
     <string name="answer_reply_hint">返信するか、作りたいアプリを説明</string>
     <string name="preview_error_title">このアプリでエラーが発生しました</string>
     <string name="preview_error_fix">修正する</string>

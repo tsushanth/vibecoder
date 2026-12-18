@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">שום דבר באפליקציה לא שונה.</string>
     <string name="build_notes_unchecked">טרם נבדק</string>
     <string name="build_notes_next">השלב הבא</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">נסו בעצמכם</string>
+    <string name="build_self_test_tested">נוסה על מסך בגודל של טלפון</string>
+    <string name="build_self_test_failed">לא עבד</string>
+    <string name="build_self_test_untested">לא ניתן היה לבדוק</string>
+    <string name="build_self_test_passed">עבד</string>
+    <string name="build_self_test_repaired">תוקן אוטומטית</string>
+    <string name="build_self_test_not_working">לא עבד</string>
+    <string name="build_self_test_machine">המשפטים האלה תורגמו בתרגום מכונה.</string>
     <string name="answer_reply_hint">השיבו, או תארו אפליקציה לבנייה</string>
     <string name="preview_error_title">האפליקציה נתקלה בשגיאה</string>
     <string name="preview_error_fix">תקנו את זה</string>

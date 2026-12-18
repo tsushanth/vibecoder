@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">Tətbiqdə heç nə dəyişdirilmədi.</string>
     <string name="build_notes_unchecked">Hələ yoxlanılmayıb</string>
     <string name="build_notes_next">Növbəti addım</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Özünüz yoxlayın</string>
+    <string name="build_self_test_tested">Telefon ölçülü ekranda sınandı</string>
+    <string name="build_self_test_failed">İşləmədi</string>
+    <string name="build_self_test_untested">Sınamaq mümkün olmadı</string>
+    <string name="build_self_test_passed">İşlədi</string>
+    <string name="build_self_test_repaired">Avtomatik düzəldildi</string>
+    <string name="build_self_test_not_working">İşləmədi</string>
+    <string name="build_self_test_machine">Bu cümlələr maşın tərəfindən tərcümə edilib.</string>
     <string name="answer_reply_hint">Cavab yazın və ya qurulacaq tətbiqi təsvir edin</string>
     <string name="preview_error_title">Bu tətbiqdə xəta baş verdi</string>
     <string name="preview_error_fix">Bunu düzəlt</string>

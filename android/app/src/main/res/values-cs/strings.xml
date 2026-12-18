@@ -508,6 +508,15 @@
     <string name="build_notes_unchanged">V aplikaci se nic nezměnilo.</string>
     <string name="build_notes_unchecked">Zatím nezkontrolováno</string>
     <string name="build_notes_next">Další krok</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Vyzkoušejte sami</string>
+    <string name="build_self_test_tested">Vyzkoušeno na obrazovce velikosti telefonu</string>
+    <string name="build_self_test_failed">Nefungovalo</string>
+    <string name="build_self_test_untested">Nešlo otestovat</string>
+    <string name="build_self_test_passed">Fungovalo</string>
+    <string name="build_self_test_repaired">Opraveno automaticky</string>
+    <string name="build_self_test_not_working">Nefungovalo</string>
+    <string name="build_self_test_machine">Tyto věty byly přeloženy strojově.</string>
     <string name="answer_reply_hint">Odpovězte nebo popište aplikaci k vytvoření</string>
     <string name="preview_error_title">V této aplikaci došlo k chybě</string>
     <string name="preview_error_fix">Opravit</string>

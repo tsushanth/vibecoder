@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">У праграме нічога не змянілася.</string>
     <string name="build_notes_unchecked">Яшчэ не правярана</string>
     <string name="build_notes_next">Наступны крок</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Праверце самі</string>
+    <string name="build_self_test_tested">Праверана на экране памерам з тэлефон</string>
+    <string name="build_self_test_failed">Не спрацавала</string>
+    <string name="build_self_test_untested">Не ўдалося праверыць</string>
+    <string name="build_self_test_passed">Спрацавала</string>
+    <string name="build_self_test_repaired">Выпраўлена аўтаматычна</string>
+    <string name="build_self_test_not_working">Не спрацавала</string>
+    <string name="build_self_test_machine">Гэтыя сказы перакладзены машынай.</string>
     <string name="answer_reply_hint">Адкажыце або апішыце праграму для стварэння</string>
     <string name="preview_error_title">У гэтай праграме ўзнікла памылка</string>
     <string name="preview_error_fix">Выправіць</string>

@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">Ništa u aplikaciji nije promijenjeno.</string>
     <string name="build_notes_unchecked">Još nije provjereno</string>
     <string name="build_notes_next">Sljedeći korak</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Isprobajte sami</string>
+    <string name="build_self_test_tested">Isprobano na ekranu veličine telefona</string>
+    <string name="build_self_test_failed">Nije radilo</string>
+    <string name="build_self_test_untested">Nije se moglo testirati</string>
+    <string name="build_self_test_passed">Radi</string>
+    <string name="build_self_test_repaired">Automatski popravljeno</string>
+    <string name="build_self_test_not_working">Nije radilo</string>
+    <string name="build_self_test_machine">Ove rečenice strojno su prevedene.</string>
     <string name="answer_reply_hint">Odgovorite ili opišite aplikaciju za izradu</string>
     <string name="preview_error_title">Ova je aplikacija naišla na pogrešku</string>
     <string name="preview_error_fix">Popravi</string>

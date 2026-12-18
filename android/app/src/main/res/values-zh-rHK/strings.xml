@@ -554,6 +554,15 @@
     <string name="build_notes_unchanged">應用程式沒有任何更改。</string>
     <string name="build_notes_unchecked">尚未檢查</string>
     <string name="build_notes_next">下一步</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">自己試吓</string>
+    <string name="build_self_test_tested">在手機尺寸的螢幕上試過</string>
+    <string name="build_self_test_failed">唔成功</string>
+    <string name="build_self_test_untested">未能測試</string>
+    <string name="build_self_test_passed">成功</string>
+    <string name="build_self_test_repaired">已自動修復</string>
+    <string name="build_self_test_not_working">唔成功</string>
+    <string name="build_self_test_machine">呢啲句子係機器翻譯嘅</string>
     <string name="answer_reply_hint">回覆，或描述想建立的應用程式</string>
     <string name="preview_error_title">此應用程式發生錯誤</string>
     <string name="preview_error_fix">修正</string>

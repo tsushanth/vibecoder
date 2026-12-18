@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">В приложението нищо не е променено.</string>
     <string name="build_notes_unchecked">Още не е проверено</string>
     <string name="build_notes_next">Следваща стъпка</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Опитайте сами</string>
+    <string name="build_self_test_tested">Опитано на екран с размер на телефон</string>
+    <string name="build_self_test_failed">Не проработи</string>
+    <string name="build_self_test_untested">Не можа да се провери</string>
+    <string name="build_self_test_passed">Проработи</string>
+    <string name="build_self_test_repaired">Поправено автоматично</string>
+    <string name="build_self_test_not_working">Не проработи</string>
+    <string name="build_self_test_machine">Тези изречения са преведени машинно.</string>
     <string name="answer_reply_hint">Отговорете или опишете приложение за създаване</string>
     <string name="preview_error_title">Приложението срещна грешка</string>
     <string name="preview_error_fix">Поправи това</string>

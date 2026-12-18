@@ -554,6 +554,15 @@
     <string name="build_notes_unchanged">В приложении ничего не изменено.</string>
     <string name="build_notes_unchecked">Ещё не проверено</string>
     <string name="build_notes_next">Следующий шаг</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Проверьте сами</string>
+    <string name="build_self_test_tested">Проверено на экране размером с телефон</string>
+    <string name="build_self_test_failed">Не сработало</string>
+    <string name="build_self_test_untested">Не удалось проверить</string>
+    <string name="build_self_test_passed">Сработало</string>
+    <string name="build_self_test_repaired">Исправлено автоматически</string>
+    <string name="build_self_test_not_working">Не сработало</string>
+    <string name="build_self_test_machine">Эти предложения переведены машинным переводом</string>
     <string name="answer_reply_hint">Ответьте или опишите приложение</string>
     <string name="preview_error_title">В приложении произошла ошибка</string>
     <string name="preview_error_fix">Исправить</string>

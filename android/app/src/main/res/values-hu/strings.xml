@@ -508,6 +508,15 @@
     <string name="build_notes_unchanged">Az alkalmazásban semmi sem változott.</string>
     <string name="build_notes_unchecked">Még nincs ellenőrizve</string>
     <string name="build_notes_next">Következő lépés</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Próbálja ki maga</string>
+    <string name="build_self_test_tested">Telefonméretű képernyőn kipróbálva</string>
+    <string name="build_self_test_failed">Nem működött</string>
+    <string name="build_self_test_untested">Nem lehetett tesztelni</string>
+    <string name="build_self_test_passed">Működött</string>
+    <string name="build_self_test_repaired">Automatikusan javítva</string>
+    <string name="build_self_test_not_working">Nem működött</string>
+    <string name="build_self_test_machine">Ezeket a mondatokat gépi fordítás készítette.</string>
     <string name="answer_reply_hint">Válaszoljon, vagy írja le a kívánt alkalmazást</string>
     <string name="preview_error_title">Hiba történt az alkalmazásban</string>
     <string name="preview_error_fix">Javítás</string>

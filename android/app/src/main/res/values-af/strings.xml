@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">Niks in die app is verander nie.</string>
     <string name="build_notes_unchecked">Nog nie nagegaan nie</string>
     <string name="build_notes_next">Volgende stap</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Probeer self</string>
+    <string name="build_self_test_tested">Op \'n foonskerm-grootte skerm probeer</string>
+    <string name="build_self_test_failed">Het nie gewerk nie</string>
+    <string name="build_self_test_untested">Kon nie toets nie</string>
+    <string name="build_self_test_passed">Het gewerk</string>
+    <string name="build_self_test_repaired">Outomaties reggemaak</string>
+    <string name="build_self_test_not_working">Het nie gewerk nie</string>
+    <string name="build_self_test_machine">Hierdie sinne is masjienvertaal.</string>
     <string name="answer_reply_hint">Antwoord, of beskryf \'n app om te bou</string>
     <string name="preview_error_title">Hierdie app het \'n fout teëgekom</string>
     <string name="preview_error_fix">Maak dit reg</string>

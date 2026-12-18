@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">Қолданбада ешнәрсе өзгертілмеді.</string>
     <string name="build_notes_unchecked">Әлі тексерілмеген</string>
     <string name="build_notes_next">Келесі қадам</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Өзіңіз тексеріп көріңіз</string>
+    <string name="build_self_test_tested">Телефон өлшеміндегі экранда сынақтан өтті</string>
+    <string name="build_self_test_failed">Жұмыс істемеді</string>
+    <string name="build_self_test_untested">Тексеру мүмкін болмады</string>
+    <string name="build_self_test_passed">Жұмыс істеді</string>
+    <string name="build_self_test_repaired">Автоматты түрде түзетілді</string>
+    <string name="build_self_test_not_working">Жұмыс істемеді</string>
+    <string name="build_self_test_machine">Бұл сөйлемдер машиналық аудармамен аударылған.</string>
     <string name="answer_reply_hint">Жауап жазыңыз немесе құрастыратын қолданбаны сипаттаңыз</string>
     <string name="preview_error_title">Бұл қолданбада қате орын алды</string>
     <string name="preview_error_fix">Түзету</string>

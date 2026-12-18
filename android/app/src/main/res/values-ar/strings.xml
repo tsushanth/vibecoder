@@ -556,6 +556,15 @@
     <string name="build_notes_unchanged">لم يتغيّر شيء في التطبيق.</string>
     <string name="build_notes_unchecked">لم يُفحص بعد</string>
     <string name="build_notes_next">الخطوة التالية</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">جرّبه بنفسك</string>
+    <string name="build_self_test_tested">جُرّب على شاشة بحجم الهاتف</string>
+    <string name="build_self_test_failed">لم يعمل</string>
+    <string name="build_self_test_untested">تعذّر الاختبار</string>
+    <string name="build_self_test_passed">نجح</string>
+    <string name="build_self_test_repaired">تم إصلاحه تلقائيًا</string>
+    <string name="build_self_test_not_working">لم يعمل</string>
+    <string name="build_self_test_machine">تمت ترجمة هذه الجمل آليًا.</string>
     <string name="answer_reply_hint">رُدّ، أو صف تطبيقًا لبنائه</string>
     <string name="preview_error_title">حدث خطأ في هذا التطبيق</string>
     <string name="preview_error_fix">أصلح هذا</string>

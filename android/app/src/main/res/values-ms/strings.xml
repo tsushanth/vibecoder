@@ -554,6 +554,15 @@
     <string name="build_notes_unchanged">Tiada apa-apa diubah dalam aplikasi.</string>
     <string name="build_notes_unchecked">Belum disemak</string>
     <string name="build_notes_next">Langkah seterusnya</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Cuba sendiri</string>
+    <string name="build_self_test_tested">Dicuba pada skrin bersaiz telefon</string>
+    <string name="build_self_test_failed">Tidak berfungsi</string>
+    <string name="build_self_test_untested">Tidak dapat diuji</string>
+    <string name="build_self_test_passed">Berfungsi</string>
+    <string name="build_self_test_repaired">Dibaiki secara automatik</string>
+    <string name="build_self_test_not_working">Tidak berfungsi</string>
+    <string name="build_self_test_machine">Ayat-ayat ini diterjemahkan oleh mesin</string>
     <string name="answer_reply_hint">Balas, atau terangkan aplikasi untuk dibina</string>
     <string name="preview_error_title">Aplikasi ini mengalami ralat</string>
     <string name="preview_error_fix">Baiki</string>

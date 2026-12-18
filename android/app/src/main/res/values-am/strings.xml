@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">በመተግበሪያው ውስጥ ምንም አልተቀየረም።</string>
     <string name="build_notes_unchecked">ገና አልተረጋገጠም</string>
     <string name="build_notes_next">ቀጣይ እርምጃ</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">ራስዎ ይሞክሩ</string>
+    <string name="build_self_test_tested">በስልክ መጠን ስክሪን ላይ ተሞክሯል</string>
+    <string name="build_self_test_failed">አልሰራም</string>
+    <string name="build_self_test_untested">መሞከር አልተቻለም</string>
+    <string name="build_self_test_passed">ሰርቷል</string>
+    <string name="build_self_test_repaired">በራስ-ሰር ተስተካክሏል</string>
+    <string name="build_self_test_not_working">አልሰራም</string>
+    <string name="build_self_test_machine">እነዚህ ዓረፍተ ነገሮች በማሽን ተተርጉመዋል።</string>
     <string name="answer_reply_hint">ምላሽ ይስጡ ወይም የሚገነባ መተግበሪያ ይግለጹ</string>
     <string name="preview_error_title">ይህ መተግበሪያ ስህተት አጋጥሞታል</string>
     <string name="preview_error_fix">ይህን አስተካክል</string>

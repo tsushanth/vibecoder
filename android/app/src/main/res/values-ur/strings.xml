@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">ایپ میں کچھ تبدیل نہیں ہوا۔</string>
     <string name="build_notes_unchecked">ابھی چیک نہیں کیا گیا</string>
     <string name="build_notes_next">اگلا مرحلہ</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">خود آزما کر دیکھیں</string>
+    <string name="build_self_test_tested">فون جیسی اسکرین پر آزمایا گیا</string>
+    <string name="build_self_test_failed">کام نہیں کیا</string>
+    <string name="build_self_test_untested">جانچ نہیں ہو سکی</string>
+    <string name="build_self_test_passed">کام کیا</string>
+    <string name="build_self_test_repaired">خود بخود ٹھیک ہو گیا</string>
+    <string name="build_self_test_not_working">کام نہیں کیا</string>
+    <string name="build_self_test_machine">یہ جملے مشین سے ترجمہ کیے گئے ہیں</string>
     <string name="answer_reply_hint">جواب دیں، یا بنانے کے لیے کسی ایپ کی وضاحت کریں</string>
     <string name="preview_error_title">اس ایپ میں خرابی پیش آ گئی</string>
     <string name="preview_error_fix">اسے ٹھیک کریں</string>

@@ -508,6 +508,15 @@
     <string name="build_notes_unchanged">Sovelluksessa ei muutettu mitään.</string>
     <string name="build_notes_unchecked">Ei vielä tarkistettu</string>
     <string name="build_notes_next">Seuraava askel</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Kokeile itse</string>
+    <string name="build_self_test_tested">Kokeiltu puhelimen kokoisella näytöllä</string>
+    <string name="build_self_test_failed">Ei toiminut</string>
+    <string name="build_self_test_untested">Ei voitu testata</string>
+    <string name="build_self_test_passed">Toimi</string>
+    <string name="build_self_test_repaired">Korjattu automaattisesti</string>
+    <string name="build_self_test_not_working">Ei toiminut</string>
+    <string name="build_self_test_machine">Nämä lauseet on käännetty koneellisesti.</string>
     <string name="answer_reply_hint">Vastaa tai kuvaile rakennettava sovellus</string>
     <string name="preview_error_title">Sovelluksessa tapahtui virhe</string>
     <string name="preview_error_fix">Korjaa</string>

@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">Engu í forritinu var breytt.</string>
     <string name="build_notes_unchecked">Ekki athugað enn</string>
     <string name="build_notes_next">Næsta skref</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Prófaðu sjálf(ur)</string>
+    <string name="build_self_test_tested">Prófað á skjá í stærð síma</string>
+    <string name="build_self_test_failed">Virkaði ekki</string>
+    <string name="build_self_test_untested">Var ekki hægt að prófa</string>
+    <string name="build_self_test_passed">Virkaði</string>
+    <string name="build_self_test_repaired">Lagað sjálfkrafa</string>
+    <string name="build_self_test_not_working">Virkaði ekki</string>
+    <string name="build_self_test_machine">Þessar setningar eru vélþýddar.</string>
     <string name="answer_reply_hint">Svaraðu eða lýstu forriti til að smíða</string>
     <string name="preview_error_title">Villa kom upp í þessu forriti</string>
     <string name="preview_error_fix">Laga þetta</string>

@@ -47,7 +47,15 @@
       "changed": "What changed",
       "unchanged": "Nothing in the app was changed.",
       "unchecked": "Not checked yet",
-      "next": "Next step"
+      "next": "Next step",
+      "tryYourself": "Try it yourself",
+      "tested": "Tried on a phone-sized screen",
+      "failed": "Didn't work",
+      "untested": "Couldn't test",
+      "passed": "Worked",
+      "repaired": "Fixed automatically",
+      "notWorking": "Didn't work",
+      "machine": "These sentences were machine-translated."
     },
     "answer": {
       "hint": "Reply, or describe an app to build"

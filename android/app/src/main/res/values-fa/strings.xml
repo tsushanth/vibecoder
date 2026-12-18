@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">هیچ چیزی در برنامه تغییر نکرد.</string>
     <string name="build_notes_unchecked">هنوز بررسی نشده</string>
     <string name="build_notes_next">گام بعدی</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">خودتان امتحان کنید</string>
+    <string name="build_self_test_tested">روی صفحه‌ای به اندازهٔ گوشی امتحان شد</string>
+    <string name="build_self_test_failed">کار نکرد</string>
+    <string name="build_self_test_untested">امکان آزمایش نبود</string>
+    <string name="build_self_test_passed">کار کرد</string>
+    <string name="build_self_test_repaired">خودکار برطرف شد</string>
+    <string name="build_self_test_not_working">کار نکرد</string>
+    <string name="build_self_test_machine">این جمله‌ها با ترجمه ماشینی ترجمه شده‌اند.</string>
     <string name="answer_reply_hint">پاسخ بدهید یا برنامه‌ای برای ساخت توضیح دهید</string>
     <string name="preview_error_title">این برنامه با خطا مواجه شد</string>
     <string name="preview_error_fix">رفعش کن</string>

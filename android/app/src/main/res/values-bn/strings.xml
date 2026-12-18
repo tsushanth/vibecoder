@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">অ্যাপে কিছুই বদলানো হয়নি।</string>
     <string name="build_notes_unchecked">এখনও যাচাই করা হয়নি</string>
     <string name="build_notes_next">পরবর্তী ধাপ</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">নিজে চেষ্টা করুন</string>
+    <string name="build_self_test_tested">ফোনের মাপের স্ক্রিনে চেষ্টা করা হয়েছে</string>
+    <string name="build_self_test_failed">কাজ করেনি</string>
+    <string name="build_self_test_untested">পরীক্ষা করা যায়নি</string>
+    <string name="build_self_test_passed">কাজ করেছে</string>
+    <string name="build_self_test_repaired">নিজে থেকেই ঠিক হয়েছে</string>
+    <string name="build_self_test_not_working">কাজ করেনি</string>
+    <string name="build_self_test_machine">এই বাক্যগুলো মেশিন দ্বারা অনুবাদ করা হয়েছে।</string>
     <string name="answer_reply_hint">উত্তর দিন, অথবা বানানোর জন্য একটি অ্যাপের বর্ণনা দিন</string>
     <string name="preview_error_title">এই অ্যাপে একটি ত্রুটি দেখা দিয়েছে</string>
     <string name="preview_error_fix">এটি ঠিক করুন</string>

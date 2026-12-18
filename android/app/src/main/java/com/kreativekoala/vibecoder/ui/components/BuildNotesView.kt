@@ -22,11 +22,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kreativekoala.vibecoder.R
 import com.kreativekoala.vibecoder.data.model.BuildNotes
+import com.kreativekoala.vibecoder.data.model.SelfTestList
 import com.kreativekoala.vibecoder.data.model.TweakOutcome
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepChips
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents
@@ -35,17 +38,48 @@ import com.kreativekoala.vibecoder.ui.theme.*
 /**
  * What the builder said after a build or a change: what it did, what nobody checked, a next step. The words come from the
  * server in the language of the request; only the headings are the app's. [isChange]: the notes are about a change.
+ * [selfTest]: what the build server tried on a new app. With it, the builder's own "not checked" words are headed as what to try
+ * yourself, so the screen never says both that the app was checked and that nobody has tried it.
  */
 @Composable
-fun BuildNotesView(notes: BuildNotes, isChange: Boolean, modifier: Modifier = Modifier) {
+fun BuildNotesView(notes: BuildNotes, isChange: Boolean, modifier: Modifier = Modifier, selfTest: SelfTestList? = null) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (notes.unchanged) {
             Text(stringResource(R.string.build_notes_unchanged), color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         } else {
             NoteLine(stringResource(if (isChange) R.string.build_notes_changed else R.string.build_notes_built), notes.changed)
         }
-        NoteLine(stringResource(R.string.build_notes_unchecked), notes.unchecked)
+        if (selfTest != null && selfTest.hasContent) SelfTestView(selfTest)
+        NoteLine(stringResource(if (selfTest != null) R.string.build_notes_try_yourself else R.string.build_notes_unchecked), notes.unchecked)
         NoteLine(stringResource(R.string.build_notes_next), notes.next)
+    }
+}
+
+/** The self-test list: tried (passed or fixed automatically), did not work, could not be tried. */
+@Composable
+private fun SelfTestView(list: SelfTestList) {
+    val passed = stringResource(R.string.build_self_test_passed)
+    val repaired = stringResource(R.string.build_self_test_repaired)
+    val notWorking = stringResource(R.string.build_self_test_not_working)
+    val untested = stringResource(R.string.build_self_test_untested)
+    SelfTestBlock(stringResource(R.string.build_self_test_tested), list.tested.map { Triple("✓", if (it.status == "repaired") repaired else passed, it.text) }, SuccessGreen)
+    SelfTestBlock(stringResource(R.string.build_self_test_failed), list.failed.map { Triple("✗", notWorking, it.text) }, ErrorRed)
+    SelfTestBlock(untested, list.untested.map { Triple("–", untested, it) }, TextTertiary)
+    if (list.machine) Text(stringResource(R.string.build_self_test_machine), color = TextTertiary, fontSize = 11.sp)
+}
+
+@Composable
+private fun SelfTestBlock(heading: String, lines: List<Triple<String, String, String>>, tone: androidx.compose.ui.graphics.Color) {
+    if (lines.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(heading, color = TextTertiary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        for ((mark, label, words) in lines) {
+            // The mark is read out as its label ("Worked", "Fixed automatically", ...), then the sentence.
+            Row(Modifier.semantics(mergeDescendants = true) { contentDescription = "$label: $words" }) {
+                Text(mark, color = tone, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(16.dp))
+                Text(words, color = TextSecondary, fontSize = 13.sp)
+            }
+        }
     }
 }
 

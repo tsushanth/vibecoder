@@ -556,6 +556,15 @@
     <string name="build_notes_unchanged">ऐप में कुछ नहीं बदला गया।</string>
     <string name="build_notes_unchecked">अभी जाँचा नहीं गया</string>
     <string name="build_notes_next">अगला कदम</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">खुद आज़माएँ</string>
+    <string name="build_self_test_tested">फ़ोन जितनी स्क्रीन पर आज़माया गया</string>
+    <string name="build_self_test_failed">काम नहीं किया</string>
+    <string name="build_self_test_untested">जाँच नहीं हो सकी</string>
+    <string name="build_self_test_passed">काम किया</string>
+    <string name="build_self_test_repaired">अपने आप ठीक किया गया</string>
+    <string name="build_self_test_not_working">काम नहीं किया</string>
+    <string name="build_self_test_machine">इन वाक्यों का मशीन से अनुवाद किया गया है।</string>
     <string name="answer_reply_hint">जवाब दें, या बनाने के लिए ऐप बताएँ</string>
     <string name="preview_error_title">इस ऐप में एक गड़बड़ी हुई</string>
     <string name="preview_error_fix">इसे ठीक करें</string>

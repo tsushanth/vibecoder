@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">Lietotnē nekas netika mainīts.</string>
     <string name="build_notes_unchecked">Vēl nav pārbaudīts</string>
     <string name="build_notes_next">Nākamais solis</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Izmēģiniet paši</string>
+    <string name="build_self_test_tested">Izmēģināts telefona izmēra ekrānā</string>
+    <string name="build_self_test_failed">Nedarbojās</string>
+    <string name="build_self_test_untested">Nevarēja pārbaudīt</string>
+    <string name="build_self_test_passed">Darbojās</string>
+    <string name="build_self_test_repaired">Labots automātiski</string>
+    <string name="build_self_test_not_working">Nedarbojās</string>
+    <string name="build_self_test_machine">Šie teikumi ir tulkoti automātiski</string>
     <string name="answer_reply_hint">Atbildiet vai aprakstiet lietotni, ko izveidot</string>
     <string name="preview_error_title">Šajā lietotnē radās kļūda</string>
     <string name="preview_error_fix">Labot</string>

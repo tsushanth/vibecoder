@@ -47,7 +47,15 @@
       "changed": "改动内容",
       "unchanged": "应用没有任何改动。",
       "unchecked": "尚未检查",
-      "next": "下一步"
+      "next": "下一步",
+      "tryYourself": "请自己试试",
+      "tested": "在手机尺寸的屏幕上试过",
+      "failed": "没有成功",
+      "untested": "无法测试",
+      "passed": "正常",
+      "repaired": "已自动修复",
+      "notWorking": "没有成功",
+      "machine": "这些句子是机器翻译的。"
     },
     "answer": {
       "hint": "回复，或描述想构建的应用"

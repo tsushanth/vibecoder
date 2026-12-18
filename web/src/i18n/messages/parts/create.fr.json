@@ -47,7 +47,15 @@
       "changed": "Ce qui a changé",
       "unchanged": "Rien n’a été modifié dans l’appli.",
       "unchecked": "Pas encore vérifié",
-      "next": "Étape suivante"
+      "next": "Étape suivante",
+      "tryYourself": "À essayer vous-même",
+      "tested": "Essayé sur un écran de téléphone",
+      "failed": "N'a pas fonctionné",
+      "untested": "Impossible à tester",
+      "passed": "A fonctionné",
+      "repaired": "Corrigé automatiquement",
+      "notWorking": "N'a pas fonctionné",
+      "machine": "Ces phrases ont été traduites automatiquement."
     },
     "answer": {
       "hint": "Répondez ou décrivez une appli à créer"

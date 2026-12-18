@@ -554,6 +554,15 @@
     <string name="build_notes_unchanged">Walang binago sa app.</string>
     <string name="build_notes_unchecked">Hindi pa nasusuri</string>
     <string name="build_notes_next">Susunod na hakbang</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Subukan mo mismo</string>
+    <string name="build_self_test_tested">Sinubukan sa screen na kasinlaki ng phone</string>
+    <string name="build_self_test_failed">Hindi gumana</string>
+    <string name="build_self_test_untested">Hindi nasubukan</string>
+    <string name="build_self_test_passed">Gumana</string>
+    <string name="build_self_test_repaired">Awtomatikong naayos</string>
+    <string name="build_self_test_not_working">Hindi gumana</string>
+    <string name="build_self_test_machine">Ang mga pangungusap na ito ay isinalin ng makina</string>
     <string name="answer_reply_hint">Sumagot, o ilarawan ang app na gagawin</string>
     <string name="preview_error_title">Nagkaroon ng error ang app na ito</string>
     <string name="preview_error_fix">Ayusin</string>

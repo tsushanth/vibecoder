@@ -496,6 +496,15 @@
     <string name="build_notes_unchanged">No s\'ha canviat res a l\'aplicació.</string>
     <string name="build_notes_unchecked">Encara no comprovat</string>
     <string name="build_notes_next">Pas següent</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Prova-ho tu mateix</string>
+    <string name="build_self_test_tested">Provat en una pantalla de mòbil</string>
+    <string name="build_self_test_failed">No ha funcionat</string>
+    <string name="build_self_test_untested">No s\'ha pogut provar</string>
+    <string name="build_self_test_passed">Ha funcionat</string>
+    <string name="build_self_test_repaired">Arreglat automàticament</string>
+    <string name="build_self_test_not_working">No ha funcionat</string>
+    <string name="build_self_test_machine">Aquestes frases s\'han traduït automàticament.</string>
     <string name="answer_reply_hint">Respon o descriu una aplicació per crear</string>
     <string name="preview_error_title">Aquesta aplicació ha trobat un error</string>
     <string name="preview_error_fix">Soluciona-ho</string>

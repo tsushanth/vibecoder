@@ -508,6 +508,15 @@
     <string name="build_notes_unchanged">Δεν άλλαξε τίποτα στην εφαρμογή.</string>
     <string name="build_notes_unchecked">Δεν έχει ελεγχθεί ακόμη</string>
     <string name="build_notes_next">Επόμενο βήμα</string>
+    <!-- Self-test list after a new build: machine-translated (selftest-1217), not reviewed by a native speaker -->
+    <string name="build_notes_try_yourself">Δοκιμάστε μόνοι σας</string>
+    <string name="build_self_test_tested">Δοκιμάστηκε σε οθόνη μεγέθους κινητού</string>
+    <string name="build_self_test_failed">Δεν λειτούργησε</string>
+    <string name="build_self_test_untested">Δεν ήταν δυνατή η δοκιμή</string>
+    <string name="build_self_test_passed">Λειτούργησε</string>
+    <string name="build_self_test_repaired">Διορθώθηκε αυτόματα</string>
+    <string name="build_self_test_not_working">Δεν λειτούργησε</string>
+    <string name="build_self_test_machine">Αυτές οι προτάσεις μεταφράστηκαν αυτόματα.</string>
     <string name="answer_reply_hint">Απαντήστε ή περιγράψτε μια εφαρμογή</string>
     <string name="preview_error_title">Η εφαρμογή αντιμετώπισε σφάλμα</string>
     <string name="preview_error_fix">Διόρθωση</string>
