@@ -114,6 +114,8 @@ const VISITOR_TABLE = /^(?:votes?|ballots?|poll_?votes|responses?|answers?|submi
 const GROUP_LIST = /^(?:shopping|groceries|grocery|packing|chores?|todos?|to_?dos?|lists?|list_?items|tasks?|purchases?|bought|picks?|signups?|claims?|compras?|lista_?(?:de_)?compras|listas?|tareas|tarefas|courses|liste_?(?:de_)?courses|listes?|taches|einkauf(?:e|s|sliste)?|einkaufsliste|aufgaben|spesa|lista_?spesa)$/i;
 // Names of tables that hold the maker's own content: products, prices, settings... A guest table of this kind lets anyone add to it.
 const MAKER_TABLE = /^(?:products?|product_?catalog|catalog(?:ue)?|inventory|stock|menu(?:_items)?|dishes|prices?|pricing|plans?|settings?|config(?:uration)?|options_?admin|site_?settings|shop(?:_settings)?|store(?:_settings)?|announcements?|news|pages?|content|services?|staff|admins?|users?|accounts?|roles?|permissions?|coupons?|discounts?|productos?|precios?|configuracion|ajustes|produtos?|configuracoes|produits?|prix|parametres|produkte|preise|einstellungen)$/i;
+const SCORE_TABLE = /^(?:scores?|high_?scores?|leaderboards?|rankings?|results?|records?|puntuaciones|recordes|classement|bestenliste|rekorde)$/i;
+const SCORE_NUMBER = /^(?:total|points|amount)$/i;
 // Columns a visitor should not set on a row they add: a price, a payment state, a role.
 const TRUST_COLUMN = /^(?:status|state|paid|is_?paid|payment_?status|approved|is_?approved|verified|is_?verified|confirmed|price|amount|total|discount|role|is_?admin|admin|owner|maker|winner|is_?winner|points|credits?|balance)$/i;
 
@@ -130,8 +132,11 @@ export function guestFindings(spec) {
         // shared apps keep each change as a new guest row (lib/sharedapps.js in the worker): shopping_events, family_items, chore_log
         const core = base.replace(/^(?:family_|team_|group_|shared_|house_|household_|class_|office_|familia_|famille_|familie_|famiglia_)/i, '').replace(/_(?:events?|log|logs|actions?|changes?|updates?|checks?|ticks?|marks?|history|items?|lists?|eventos?|eventi|evenements?|ereignisse|registros?|historial|historico|familia|famille|familie|famiglia)$/i, '') || base;
         if (MAKER_TABLE.test(t.name) || MAKER_TABLE.test(base)) { makerContent.push(t.name); continue; }
-        if (!VISITOR_TABLE.test(t.name) && !VISITOR_TABLE.test(base) && !VISITOR_TABLE.test(core) && !GROUP_LIST.test(core)) unusual.push(t.name);
-        const cols = t.columns.filter((c) => TRUST_COLUMN.test(c));
+        const last = base.split('_').pop(); // quiz_scores, game_votes: what the rows are is the last word
+        if (!VISITOR_TABLE.test(t.name) && !VISITOR_TABLE.test(base) && !VISITOR_TABLE.test(core) && !GROUP_LIST.test(core) && !VISITOR_TABLE.test(last)) unusual.push(t.name);
+        // in a score table, "total" and "points" are the game's numbers, not money: a leaderboard anyone can post to is the point of it
+        const scoreTable = SCORE_TABLE.test(base) || SCORE_TABLE.test(last);
+        const cols = t.columns.filter((c) => TRUST_COLUMN.test(c) && !(scoreTable && SCORE_NUMBER.test(c)));
         if (cols.length) trusted.push({ table: t.name, columns: cols });
     }
     return { makerContent, unusual, trusted };

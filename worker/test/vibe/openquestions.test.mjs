@@ -81,6 +81,8 @@ test('openQuestionsFor: the WhatsApp and poll floor, at most three, never a ques
     const said = detectSlots('a team poll where people just type a name to vote', { group: { identity: 'name' } });
     assert.deepEqual(openQuestionsFor({ language: 'en', ids: ['poll.voter_identity', 'poll.choices'] }, said).ids, ['poll.choices']);
     assert.equal(openQuestionsFor({ language: 'en', ids: ['game.scores', 'game.difficulty', 'app.name', 'ai.focus'] }, null).ids.length, MAX_OPEN);
+    const board = detectSlots('a trivia game with a leaderboard for everyone', { group: { identity: 'name' } });
+    assert.deepEqual(openQuestionsFor({ language: 'en', ids: ['game.scores', 'game.difficulty'] }, board).ids, ['poll.voter_identity', 'game.difficulty'], 'a shared leaderboard already answers "should high scores be shared?"');
     assert.equal(openQuestionsFor({ language: null, ids: [] }, detectSlots('магазин с заказом через WhatsApp')).language, 'ru', 'the request\'s script when the model gave none');
 });
 

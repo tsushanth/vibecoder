@@ -5,6 +5,22 @@ import assert from 'node:assert/strict';
 import { analyzeNeeds, groupIntent } from '../../lib/backendneeds.js';
 
 export const SHARED = [
+    // shared score tables: the 18 Dec Spanish quiz ("una tabla de récords para todos los jugadores") was built with scores on one device
+    'crea un juego de preguntas de películas animadas con puntuación y una tabla de récords para todos los jugadores',
+    'a trivia game with a leaderboard for everyone',
+    'a tetris clone with a global leaderboard',
+    'a quiz with high scores everyone can see',
+    'un quiz avec un classement de tous les joueurs',
+    'ein Quiz mit einer Bestenliste für alle Spieler',
+    'игра-викторина с общей таблицей рекордов для всех игроков',
+    'um jogo de quiz com ranking de todos os jogadores',
+    'un gioco di quiz con una classifica condivisa tra tutti i giocatori',
+    'game tebak kata dengan papan skor untuk semua pemain',
+    'सभी खिलाड़ियों के लिए लीडरबोर्ड वाला क्विज़ गेम',
+    'لعبة أسئلة مع لوحة الصدارة لجميع اللاعبين',
+    'みんなで競えるランキング付きのクイズゲーム',
+    '모든 플레이어가 볼 수 있는 순위가 있는 퀴즈 게임',
+    '所有玩家共享排行榜的问答游戏',
     'a team lunch poll where everyone can vote and see results',
     'a shopping list the whole family can add to',
     'a chore board for my roommates where each person ticks off what they did',
@@ -27,6 +43,15 @@ export const SHARED = [
     '全家人都可以添加的购物清单',
 ];
 export const PRIVATE = [
+    // score tables that stay on the device
+    'a snake game with a high score leaderboard',
+    'a snake game where I can beat my own high score',
+    'a quiz for the whole family on one phone with high scores',
+    'juego de memoria con récords guardados en este dispositivo',
+    'un juego de preguntas para mí con mis mejores puntuaciones',
+    'ein Tetris mit Highscore nur für mich',
+    'игра змейка с рекордами на этом телефоне',
+    'a restaurant website with our ranking in the city guide',
     'a habit tracker with daily streaks that saves my data',
     'my personal to-do list',
     'a workout log for me',

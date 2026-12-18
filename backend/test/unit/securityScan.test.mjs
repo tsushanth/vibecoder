@@ -129,6 +129,10 @@ test('guest tables of a shared list kept as events are not reported as unusual (
     assert.deepEqual(g('products').makerContent, ['products']);
     assert.deepEqual(g('product_events').makerContent, []);
     assert.deepEqual(g('secret_stuff').unusual, ['secret_stuff']);
+    for (const name of ['quiz_scores', 'game_scores', 'trivia_leaderboard', 'lunch_votes']) assert.deepEqual(g(name).unusual, [], name);
+    // a shared leaderboard: its total (questions asked) is no price; an order's total still is
+    assert.deepEqual(g('quiz_scores', { player: {}, score: {}, total: {} }).trusted, []);
+    assert.deepEqual(g('orders', { name: {}, total: {} }).trusted, [{ table: 'orders', columns: ['total'] }]);
     // a guest table named like the maker's own posts or a bare event log stays a warning
     for (const name of ['articles', 'events', 'log']) assert.deepEqual(g(name).unusual, [name], name);
 });
