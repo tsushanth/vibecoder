@@ -19,7 +19,9 @@
       "authenticated": "Toutes les personnes connectées",
       "private": "Personne dans l'app",
       "inbox": "Vous, et chaque personne pour ses propres entrées",
-      "submit": "Vous seul (les visiteurs envoient sans se connecter)"
+      "submit": "Vous seul (les visiteurs envoient sans se connecter)",
+      "guest": "Tout le monde ; chacun ajoute sans se connecter",
+      "maker_write": "Tout le monde lit ; vous seul ajoutez ou modifiez"
     },
     "rows": "{count, plural, one {# ligne} other {# lignes}}",
     "notShown": "Ces entrées appartiennent à chaque personne, elles ne sont donc pas affichées ici.",

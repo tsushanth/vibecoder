@@ -19,7 +19,9 @@
       "authenticated": "Everyone who is signed in",
       "private": "Nobody in the app",
       "inbox": "You, and each person for their own entries",
-      "submit": "Only you (visitors send without signing in)"
+      "submit": "Only you (visitors send without signing in)",
+      "guest": "Everyone; anyone adds without signing in",
+      "maker_write": "Everyone reads; only you add or change"
     },
     "rows": "{count, plural, one {# row} other {# rows}}",
     "notShown": "These entries belong to each person, so they are not shown here.",

@@ -77,3 +77,16 @@ test('a submit table (what visitors send without signing in) is listed, and its 
     assert.ok(typeof d.notVerified === 'string' && d.notVerified && typeof d.access?.submit === 'string' && d.access.submit, lang);
   }
 });
+
+test('every access level the platform has is shown, with a label in every language (guest and maker_write tables were dropped)', async () => {
+  const { ACCESS_KEYS } = await import('./dataView.ts');
+  const platform = readFileSync(new URL('../../../platform/data/schema.js', import.meta.url), 'utf8');
+  const levels = JSON.parse(/export const ACCESS = (\[[^\]]*\])/.exec(platform)![1].replace(/'/g, '"'));
+  assert.deepEqual([...ACCESS_KEYS].sort(), [...levels].sort());
+  const o = parseOverview({ target: 'published', tables: [{ name: 'votes', access: 'guest', rows: 3, viewable: true }, { name: 'menu', access: 'maker_write', rows: 5, viewable: true }] });
+  assert.deepEqual(o?.tables.map((t) => [t.name, t.access]), [['votes', 'guest'], ['menu', 'maker_write']]);
+  for (const lang of ['de', 'en', 'es', 'fr', 'hi', 'it', 'ja', 'ko', 'pt', 'zh-HK', 'zh-TW', 'zh']) {
+    const d = JSON.parse(readFileSync(new URL(`../i18n/messages/parts/data.${lang}.json`, import.meta.url), 'utf8')).data;
+    for (const k of levels) assert.ok(typeof d.access[k] === 'string' && d.access[k], `${lang} ${k}`);
+  }
+});
