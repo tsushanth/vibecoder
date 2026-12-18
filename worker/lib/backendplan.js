@@ -13,7 +13,7 @@ import { SCHEMA_FILE } from './dataschema.js';
 import { INBOX_ACCESS_RULE, NO_INBOX_PROBLEM } from './inbox.js';
 import { addDeviceNotice, removeDeviceNotice, noticeLanguage } from './devicenotice.js';
 import { groupRequiredRules, groupIdentity } from './sharedapps.js';
-import { submitOn, submitRequiredRules, SUBMIT_TURN_RULE, NO_SUBMIT_PROBLEM } from './submitmode.js';
+import { submitOn, submitRequiredRules, submitNoticeLanguage, SUBMIT_TURN_RULE, NO_SUBMIT_PROBLEM } from './submitmode.js';
 
 const TEXT_FILE = /\.(html?|js|mjs)$/i;
 const isSdk = (p) => p.split('/').pop() === 'vibe.js';
@@ -273,7 +273,7 @@ export function createBackendPlan({ enabled, vibeOn, kind = 'generate', words, e
         rules(base) {
             const swap = (lines) => Object.entries(lines).reduce((s, [from, to]) => s.replace(from, to), base);
             if (group) return `${swap(LOCAL_LINES)}\n${groupRequiredRules(needs, { guest: shared })}`;
-            if (anon) return `${swap(LOCAL_LINES)}\n${submitRequiredRules({ whatsapp })}`;
+            if (anon) return `${swap(LOCAL_LINES)}\n${submitRequiredRules({ whatsapp, lang: submitNoticeLanguage(words) })}`;
             if (required) return `${swap(LOCAL_LINES)}\n${backendRequiredRules(needs, { inbox: inboxed })}`;
             if (needs.backend) return `${base}\n${OVERVIEW_RULES}`;
             return edit ? base : swap(EITHER_LINES);

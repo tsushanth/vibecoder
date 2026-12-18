@@ -5,11 +5,50 @@
 // Off unless SUBMIT_ENABLED is exactly "true" (the proxy has a switch of its own and refuses the level without it). A request that asks
 // for customer accounts in its own words keeps sign-in (the "inbox" level).
 import { submitOn } from './sdkflags.js';
+import { noticeLanguage } from './devicenotice.js';
 
 export { submitOn };
 
 /** Shown next to the button that sends into a submit table. */
 export const SUBMIT_SEND_NOTICE = 'What you send here can be seen by the person who made this app.';
+
+// The same notice in the 12 VibeBuild languages (web/src/i18n/locales.ts). Written by hand without native review, like the notices in
+// lib/devicenotice.js. The app shows the one for its own language; the check accepts any of them.
+export const SUBMIT_SEND_NOTICES = Object.freeze({
+    en: SUBMIT_SEND_NOTICE,
+    es: 'Lo que envíes aquí lo puede ver la persona que creó esta app.',
+    fr: "Ce que vous envoyez ici peut être vu par la personne qui a créé cette application.",
+    de: 'Was du hier sendest, kann die Person sehen, die diese App erstellt hat.',
+    ja: 'ここで送信した内容は、このアプリを作った人が見ることができます。',
+    zh: '你在这里发送的内容，制作这个应用的人可以看到。',
+    'zh-TW': '你在這裡送出的內容，製作這個應用程式的人可以看到。',
+    'zh-HK': '你在這裡傳送的內容，製作這個應用程式的人可以看到。',
+    ko: '여기에서 보내는 내용은 이 앱을 만든 사람이 볼 수 있습니다.',
+    pt: 'O que você enviar aqui pode ser visto pela pessoa que criou este app.',
+    it: 'Ciò che invii qui può essere visto dalla persona che ha creato questa app.',
+    hi: 'आप यहाँ जो भेजते हैं, उसे इस ऐप को बनाने वाला व्यक्ति देख सकता है।',
+});
+
+// Characters that exist only in Traditional (or only in Simplified) Chinese, and words only Hong Kong writing uses.
+const TRAD = /[這們個說時會來對過還應體點電發開關問號學實樣讓請給買賣訂單網頁預約顧客餐廳飲]/gu;
+const SIMP = /[这们个说时会来对过还应体点电发开关问号学实样让请给买卖订单网页预约顾客餐厅饮]/gu;
+const HK = /[嘅喺咗係唔佢哋冇]|香港|港幣/u;
+
+/** The notice language for a request: one of the 12 keys of SUBMIT_SEND_NOTICES, English when unclear. */
+export function submitNoticeLanguage(words) {
+    const s = typeof words === 'string' ? words.slice(0, 4000) : '';
+    const lang = noticeLanguage(s);
+    if (lang === 'zh') {
+        const trad = (s.match(TRAD) || []).length;
+        if (trad > (s.match(SIMP) || []).length || HK.test(s)) return HK.test(s) ? 'zh-HK' : 'zh-TW';
+        return 'zh';
+    }
+    return Object.hasOwn(SUBMIT_SEND_NOTICES, lang) ? lang : 'en';
+}
+
+/** The app shows one of the translations (any language counts: the check does not know the request). */
+export const hasSubmitNotice = (code) => Object.values(SUBMIT_SEND_NOTICES).some((n) => code.includes(n));
+const NOTICE_LIST = Object.entries(SUBMIT_SEND_NOTICES).map(([k, v]) => `${k}: "${v}"`).join('; ');
 export const HONEYPOT_FIELD = 'vb_hp';
 export const submitTableNames = (spec) => Object.entries(spec?.tables || {}).filter(([, t]) => t?.access === 'submit').map(([n]) => n);
 
@@ -60,20 +99,20 @@ $('order').onsubmit = function (ev) {
 
 /** Added to the platform rules (lib/vibe.js) when the level is on. */
 export const VIBE_SUBMIT_RULE = `
-- Access level "submit" (only for a NEW table that holds what customers send to the person who made the app WITHOUT signing in: orders, bookings, contact messages): visitors never sign in to send, and never see any row. Send with vibe.db.from("t").submit({ name, contact, ...fields }) (not insert); it resolves { id, created_at, receipt } and vibe.db.from("t").receipt(receipt) reads that one row back. The table must have text columns "name" and "contact"; the server requires a name (1-80 characters) and a contact that is an email address or a phone number, and refuses a send with err.code name_invalid, contact_invalid, too_fast, duplicate, too_many_submits, app_submit_limit, text_too_long or row_too_large: show each as a short message in the app's language. The form has the attribute data-vibe-form and a hidden field <input name="${HONEYPOT_FIELD}" tabindex="-1" autocomplete="off"> inside an element moved off-screen with CSS (never type="hidden", never display:none) and aria-hidden="true". Next to the send button show exactly this notice: "${SUBMIT_SEND_NOTICE}"`;
+- Access level "submit" (only for a NEW table that holds what customers send to the person who made the app WITHOUT signing in: orders, bookings, contact messages): visitors never sign in to send, and never see any row. Send with vibe.db.from("t").submit({ name, contact, ...fields }) (not insert); it resolves { id, created_at, receipt } and vibe.db.from("t").receipt(receipt) reads that one row back. The table must have text columns "name" and "contact"; the server requires a name (1-80 characters) and a contact that is an email address or a phone number, and refuses a send with err.code name_invalid, contact_invalid, too_fast, duplicate, too_many_submits, app_submit_limit, text_too_long or row_too_large: show each as a short message in the app's language. The form has the attribute data-vibe-form and a hidden field <input name="${HONEYPOT_FIELD}" tabindex="-1" autocomplete="off"> inside an element moved off-screen with CSS (never type="hidden", never display:none) and aria-hidden="true". Next to the send button show exactly this notice, in the language of the app's visible words (English when that is none of these): ${NOTICE_LIST}.`;
 
 /** The access rule of a customer-facing order, booking or contact request (no customer accounts asked for). */
-export const SUBMIT_ACCESS_RULE = `- Access: what customers send to the person who made the app (orders, bookings, contact messages) goes in a NEW table with access "submit". Customers NEVER sign in: there is no sign-in screen, no sign-in button and no account for them. The table has text columns "name" and "contact" (required) plus the fields the request needs. The form asks for the customer's name and "Phone or email" (one field), has the attribute data-vibe-form, and has a hidden honeypot field <input name="${HONEYPOT_FIELD}" tabindex="-1" autocomplete="off"> inside an element moved off-screen with CSS (position:absolute;left:-9999px; never type="hidden", never display:none) with aria-hidden="true". Send with vibe.db.from("orders").submit({ name, contact, ...fields }), NEVER insert. Show what each refusal means, in the app's language: name_invalid, contact_invalid (ask for a phone number or an email address), too_fast (wait a moment and press send again), duplicate (already sent), too_many_submits and app_submit_limit (try again later), text_too_long. Disable the send button while sending. After a send, say only that it was sent; keep the receipt it returns in localStorage if the app shows "your last order". NEVER build an "all orders" screen for visitors: nobody but the maker can read the table. NEVER say the maker was notified, will reply or will deliver anything. Next to the send button show exactly this notice: "${SUBMIT_SEND_NOTICE}" The maker reads every row in the VibeBuild dashboard (the contact is marked "not verified" there). Only if the request asks for the owner to see orders inside the app: add a small "Owner" link that signs in with vibe.auth (the emailed code) and shows the rows only when vibe.auth.isMaker() is true, labelling each contact "(not verified)". A table people send without signing in may not have columns for passwords, card numbers, government id numbers or health records. Menus, products and times are written in the code (or a "maker_write" table if the maker edits them).`;
+export const submitAccessRule = (lang = 'en') => `- Access: what customers send to the person who made the app (orders, bookings, contact messages) goes in a NEW table with access "submit". Customers NEVER sign in: there is no sign-in screen, no sign-in button and no account for them. The table has text columns "name" and "contact" (required) plus the fields the request needs. The form asks for the customer's name and "Phone or email" (one field), has the attribute data-vibe-form, and has a hidden honeypot field <input name="${HONEYPOT_FIELD}" tabindex="-1" autocomplete="off"> inside an element moved off-screen with CSS (position:absolute;left:-9999px; never type="hidden", never display:none) with aria-hidden="true". Send with vibe.db.from("orders").submit({ name, contact, ...fields }), NEVER insert. Show what each refusal means, in the app's language: name_invalid, contact_invalid (ask for a phone number or an email address), too_fast (wait a moment and press send again), duplicate (already sent), too_many_submits and app_submit_limit (try again later), text_too_long. Disable the send button while sending. After a send, say only that it was sent; keep the receipt it returns in localStorage if the app shows "your last order". NEVER build an "all orders" screen for visitors: nobody but the maker can read the table. NEVER say the maker was notified, will reply or will deliver anything. Next to the send button show exactly this notice: "${SUBMIT_SEND_NOTICES[lang] || SUBMIT_SEND_NOTICE}" The maker reads every row in the VibeBuild dashboard (the contact is marked "not verified" there). Only if the request asks for the owner to see orders inside the app: add a small "Owner" link that signs in with vibe.auth (the emailed code) and shows the rows only when vibe.auth.isMaker() is true, labelling each contact "(not verified)". A table people send without signing in may not have columns for passwords, card numbers, government id numbers or health records. Menus, products and times are written in the code (or a "maker_write" table if the maker edits them).`;
 
 /** For a WhatsApp shop that also stores its orders: the send and the WhatsApp link in one click, with nothing awaited before the link. */
 export const SUBMIT_WHATSAPP_RULE = '- With a WhatsApp order link as well: in the one click, open the WhatsApp link first (window.open or a normal link, before anything is awaited, so the browser does not block it) and call submit() in the same click without waiting for it; the order is then kept for the maker even when WhatsApp is never sent.';
 
-export function submitRequiredRules({ whatsapp = false } = {}) {
+export function submitRequiredRules({ whatsapp = false, lang = 'en' } = {}) {
     return `
 ## THIS REQUEST TAKES ORDERS, BOOKINGS OR MESSAGES FROM CUSTOMERS (mandatory, overrides "WHEN NOT TO" above)
 Customers send something to the person who made the app, without signing in. localStorage cannot do that: it keeps data on one phone only. Build it on vibe.db with a "submit" table. The platform and its limits are real: no server code to write, no keys.
 - index.html loads <script src="vibe.js"></script>. Write vibe.schema.json with the submit table (and only the tables the app uses). Table names, column names and their types must be exactly what the code uses.
-${SUBMIT_ACCESS_RULE}
+${submitAccessRule(lang)}
 ${whatsapp ? `${SUBMIT_WHATSAPP_RULE}\n` : ''}- The whole app (menu, products, times, the form) shows at once to everyone who opens the link. Never open the app on a sign-in screen.
 - Catch every call and show friendly states (sending, sent, offline, the refusals above).
 - Write every visible word in the language of the request.
@@ -93,4 +132,4 @@ export const SUBMIT_INSERT_PROBLEM = (t) => `table "${t}" has access "submit": s
 export const SUBMIT_LIST_PROBLEM = (t) => `the app reads table "${t}" (access "submit"), which only the person who made the app can read: remove that list, or show it only after sign-in when vibe.auth.isMaker() is true`;
 export const SUBMIT_FIELDS_PROBLEM = (t) => `vibe.db.from("${t}").submit(...) must send "name" and "contact" (the customer's name, and their phone number or email address)`;
 export const HONEYPOT_MISSING_PROBLEM = `the form that sends into a "submit" table has no hidden honeypot field: add <input name="${HONEYPOT_FIELD}" tabindex="-1" autocomplete="off"> inside an element moved off-screen with CSS and aria-hidden="true" (never type="hidden", never display:none)`;
-export const SUBMIT_NOTICE_PROBLEM = `the app has a table with access "submit" but never shows the notice next to the button that sends into it. Show exactly: "${SUBMIT_SEND_NOTICE}"`;
+export const SUBMIT_NOTICE_PROBLEM = `the app has a table with access "submit" but never shows the notice next to the button that sends into it. Show exactly this sentence, in the language of the app's visible words (English when that is none of these): ${NOTICE_LIST}`;
