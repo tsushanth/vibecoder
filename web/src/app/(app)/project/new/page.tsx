@@ -28,12 +28,14 @@ import { takePendingScreenshot } from '@/lib/pendingScreenshot';
 import { buildPrompt } from '@/lib/screenshotImage';
 import { shouldAskForPlan } from '@/lib/planPolicy';
 import { browserRequestLocale } from '@/lib/analytics';
+import { AskCard, type Answer } from '@/components/builder/AskCard';
+import { ASK_CAPABILITIES, followBuild, parseQuestion, type BuildQuestion, type ProgressAnswer } from '@/lib/askQuestion';
 import { COLLAB_CAPABILITIES, changedApp, readNextSteps, readNotes, readReply, readSummary, versionAfter, type BuildNotes, type NextStep } from '@/lib/collaborator';
 import { BuildNotesView } from '@/components/builder/BuildNotesView';
 import { NextStepChips } from '@/components/builder/NextStepChips';
 import { clearChange, keepChange } from '@/lib/pendingChange';
 
-type Stage = 'idle' | 'planning' | 'planReady' | 'building' | 'answered' | 'ready' | 'failed';
+type Stage = 'idle' | 'planning' | 'planReady' | 'building' | 'answered' | 'question' | 'ready' | 'failed';
 
 interface BuildPlan {
   summary: string;
@@ -146,6 +148,9 @@ export default function NewProjectPage() {
   const [buildFollowUp, setBuildFollowUp] = useState<BuildFollowUp | null>(null);
   const [showPublish, setShowPublish] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState<string | null>(null);
+  const [asked, setAsked] = useState<{ projectId: string; question: BuildQuestion } | null>(null);
+  const [answering, setAnswering] = useState(false);
+  const [answerError, setAnswerError] = useState<string | null>(null);
   const visits = useCreatorVisits(publishedUrl ? user?.id : null, publishedUrl ?? '');
 
   // A prompt typed on the landing page before sign-up: the person already pressed "Build it" there, so the build starts as soon as
@@ -159,6 +164,30 @@ export default function NewProjectPage() {
     landingStartRef.current = true;
     startFlow(pending, undefined, { auto: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
+  // Opened from the Apps list for a build that is waiting for an answer (?answer=<project id>).
+  const resumedRef = useRef(false);
+  useEffect(() => {
+    if (!user || resumedRef.current) return;
+    const id = new URLSearchParams(window.location.search).get('answer');
+    if (!id) return;
+    resumedRef.current = true;
+    const run = ++runRef.current;
+    void (async () => {
+      try {
+        const [progress, detail] = await Promise.all([
+          readProgress(id, user.id),
+          api.get<{ project?: { initialPrompt?: string | null } }>(`/api/projects/${encodeURIComponent(id)}`),
+        ]);
+        const question = parseQuestion(progress.question);
+        if (run !== runRef.current || !question) return;
+        setChatPrompt(detail.project?.initialPrompt || '');
+        showQuestion(id, question);
+      } catch (err) {
+        console.error('Could not open the question:', err);
+      }
+    })();
   }, [user]);
 
   // A picture added on /from-screenshot (before or after sign-up): the build starts from it as the reference picture, through the
@@ -177,7 +206,10 @@ export default function NewProjectPage() {
   }, [user]);
 
   // Leaving the page stops a running build stream.
-  useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(() => () => {
+    abortRef.current?.abort();
+    runRef.current++; // also stops following an answered build
+  }, []);
 
   useEffect(() => {
     threadEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -210,7 +242,102 @@ export default function NewProjectPage() {
     setStage('idle');
     setPlan(null);
     setFailure(null);
+    setAsked(null);
     setDraft((d) => ({ prompt, image, focus: true, key: d.key + 1 }));
+  }
+
+  function showQuestion(projectId: string, question: BuildQuestion) {
+    setAsked({ projectId, question });
+    setAnswering(false);
+    setAnswerError(null);
+    setStage('question');
+  }
+
+  function failWith(message: string) {
+    setError(message);
+    setFailure({ message, busy: false });
+    setBuildFinishedAt(Date.now());
+    setStage('failed');
+  }
+
+  /** A finished build's bundle on screen: preview opened on desktop. */
+  async function showBundle(bundle: string, isCurrent: () => boolean) {
+    try {
+      const files = await extractBundle(bundle);
+      const tree = buildFileTree(files);
+      setExtractedFiles(files, tree);
+      setBundle(bundle);
+      setPreviewHtml(createPreviewHtml(files));
+    } catch (extractErr) {
+      console.error('Bundle extraction failed:', extractErr);
+      // Still set the bundle so the ready state shows
+      setBundle(bundle);
+    }
+    if (!isCurrent()) return;
+    setBuildFinishedAt(Date.now());
+    setStage('ready');
+    // Desktop has room for the preview beside the thread, so open it; on phones the person opens the sheet.
+    if (getDesktop()) setPreviewOpen(true);
+  }
+
+  /** The person answered: build it in the same project and follow that build. */
+  async function answerQuestion(answer: Answer) {
+    if (!user || !asked || answering) return;
+    const { projectId, question } = asked;
+    const run = ++runRef.current;
+    const isCurrent = () => run === runRef.current;
+    setAnswering(true);
+    setAnswerError(null);
+    try {
+      await api.post(`/api/projects/${encodeURIComponent(projectId)}/answer`, { userId: user.id, ...answer, round: question.round, referenceImage: chatImage, capabilities: ASK_CAPABILITIES });
+    } catch (err) {
+      if (!isCurrent()) return;
+      setAnswering(false);
+      setAnswerError(err instanceof Error ? err.message : t('create.build.failedGeneric'));
+      return;
+    }
+    if (!isCurrent()) return;
+    setAsked(null);
+    setSavedProjectId(null);
+    setFailure(null);
+    setBuildLog([]);
+    setBuildStartedAt(Date.now());
+    setBuildFinishedAt(null);
+    setStage('building');
+    startGeneration();
+    const end = await followBuild({
+      read: () => readProgress(projectId, user.id),
+      stopped: () => !isCurrent(),
+      onProgress: (p) => updateProgress({ phase: p.phase || 'generate', message: p.detail || '', detail: p.detail || '', progressPercent: p.percent || 0, progressEndPct: 95 }),
+    });
+    if (end.kind === 'stopped') return;
+    if (end.kind === 'question') {
+      stopGeneration();
+      showQuestion(projectId, end.question);
+      return;
+    }
+    if (end.kind !== 'ready') {
+      stopGeneration();
+      failWith((end.kind === 'failed' && end.error) || t('create.build.failedGeneric'));
+      return;
+    }
+    try {
+      const detail = await api.get<{ project?: { bundle?: string | null } }>(`/api/projects/${encodeURIComponent(projectId)}`);
+      if (!isCurrent()) return;
+      setSavedProjectId(projectId);
+      const bundle = detail.project?.bundle;
+      if (bundle) {
+        setResult({ bundle, bundleSize: bundle.length });
+        await showBundle(bundle, isCurrent);
+      } else {
+        setBuildFinishedAt(Date.now());
+        setStage('ready');
+      }
+    } catch (err) {
+      if (isCurrent()) failWith(err instanceof Error ? err.message : t('create.build.failedGeneric'));
+    } finally {
+      if (isCurrent()) stopGeneration();
+    }
   }
 
   const beginBuild = useCallback(
@@ -223,6 +350,7 @@ export default function NewProjectPage() {
       setSavedProjectId(null);
       setSaveError(null);
       setFailure(null);
+      setAsked(null);
       setFeedback(null);
       setReply(null);
       setBuildNotes(null);
@@ -258,8 +386,8 @@ export default function NewProjectPage() {
             userName: user.user_metadata?.full_name || user.email?.split('@')[0],
             framework: 'react',
             referenceImage,
-            // What this page can show besides an app: an answer in words, and notes about the build.
-            capabilities: COLLAB_CAPABILITIES,
+            // What this page can show besides an app: a question before building, an answer in words, and notes about the build.
+            capabilities: [...ASK_CAPABILITIES, ...COLLAB_CAPABILITIES],
             // Optional language fields (browser language, site language); an older backend ignores them.
             ...browserRequestLocale(),
             // Funnel marker for the server log: set when the build started without the person pressing Build (landing prompt).
@@ -294,6 +422,11 @@ export default function NewProjectPage() {
             });
             const line = (event.message || '').trim();
             if (line) setBuildLog((log) => (log[log.length - 1] === line ? log : [...log, line].slice(-8)));
+          } else if (event.type === 'question') {
+            const question = parseQuestion(event.question);
+            if (!question) continue;
+            showQuestion(event.projectId, question);
+            return; // the finally below ends the progress state
           } else if (event.type === 'reply') {
             // Answered in words: nothing was built, nothing was counted, and the server keeps no project for it.
             const words = readReply(event.reply);
@@ -313,22 +446,8 @@ export default function NewProjectPage() {
             const nextSteps = readNextSteps(event.nextSteps);
             setBuildFollowUp(nextSteps.length ? { key: `build-${run}-${Date.now()}`, nextSteps, summary: readSummary(event.summary) } : null);
 
-            try {
-              const files = await extractBundle(event.bundle);
-              const tree = buildFileTree(files);
-              setExtractedFiles(files, tree);
-              setBundle(event.bundle);
-              setPreviewHtml(createPreviewHtml(files));
-            } catch (extractErr) {
-              console.error('Bundle extraction failed:', extractErr);
-              // Still set the bundle so the ready state shows
-              setBundle(event.bundle);
-            }
+            await showBundle(event.bundle, () => run === runRef.current);
             if (run !== runRef.current) return;
-            setBuildFinishedAt(Date.now());
-            setStage('ready');
-            // Desktop has room for the preview beside the thread, so open it; on phones the person opens the sheet.
-            if (getDesktop()) setPreviewOpen(true);
 
             // The backend already saved this build to its own project row (reported on the stream), so use that row and do
             // not POST /save, which always inserts a second one. Only an older backend or a failed placeholder insert
@@ -411,6 +530,7 @@ export default function NewProjectPage() {
     setChatPrompt(prompt);
     setChatImage(referenceImage);
     setPlan(null);
+    setAsked(null);
     setReply(null);
     setBuildNotes(null);
     setBuildFollowUp(null);
@@ -457,6 +577,7 @@ export default function NewProjectPage() {
     setChatImage(undefined);
     setPlan(null);
     setFailure(null);
+    setAsked(null);
     setTweaks([]);
     setTweakText('');
     setIsTweaking(false);
@@ -682,6 +803,20 @@ export default function NewProjectPage() {
                     </button>
                   </div>
                 )}
+              </AssistantTurn>
+            )}
+
+            {stage === 'question' && asked && (
+              <AssistantTurn>
+                <AskCard key={`${asked.projectId}-${asked.question.round}`} question={asked.question} busy={answering} error={answerError} onAnswer={answerQuestion} />
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button type="button" onClick={() => backToComposer(chatPrompt, chatImage)} className={quietButton}>
+                    {t('create.plan.edit')}
+                  </button>
+                  <button type="button" onClick={handleNewApp} className={quietButton}>
+                    {t('create.ready.newApp')}
+                  </button>
+                </div>
               </AssistantTurn>
             )}
 
@@ -1014,6 +1149,9 @@ export default function NewProjectPage() {
     </div>
   );
 }
+
+const readProgress = (projectId: string, userId: string) =>
+  api.get<ProgressAnswer>(`/api/projects/${encodeURIComponent(projectId)}/progress?ask=1&userId=${encodeURIComponent(userId)}`);
 
 const primaryButton =
   'inline-flex min-h-10 items-center justify-center rounded-lg bg-accent px-4 font-semibold text-white transition hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50';

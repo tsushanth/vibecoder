@@ -17,6 +17,7 @@
     "emptyExplore": "看看別人做了什麼",
     "updated": "{time}更新",
     "status": {
+      "question": "等待你的回答",
       "building": "正在構建",
       "buildingHint": "大約 5 分鐘",
       "failed": "構建失敗",
