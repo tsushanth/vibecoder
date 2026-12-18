@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autopilot_pro_grandfathered">Autopilot станува дел од Pro. Вашиот Autopilot останува бесплатен до %1$s. Промените што ги одобривте и Врати секогаш остануваат достапни.</string>
+    <string name="autopilot_pro_paused">Autopilot е паузиран. Набавете Pro за да го продолжите.</string>
+    <string name="winback_title">Испробајте го VibeBuild Pro бесплатно %1$d дена</string>
+    <string name="winback_terms">Бесплатно %1$d дена, потоа %2$s месечно. Google Play го задолжува вашиот начин на плаќање кога ќе завршат бесплатните денови, освен ако не откажете пред тоа. Откажете во секое време во Google Play.</string>
+    <string name="winback_start">Започнете %1$d дена бесплатно</string>
+</resources>

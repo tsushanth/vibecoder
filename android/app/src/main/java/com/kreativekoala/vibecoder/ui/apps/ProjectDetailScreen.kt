@@ -53,6 +53,9 @@ fun ProjectDetailScreen(
     projectId: String,
     onBack: () -> Unit,
     onUpgrade: () -> Unit = {},
+    /** Opens the paywall from the Autopilot card. Unlike [onUpgrade] it is not blocked by Monetization.ALL_FREE: the card shows its
+     *  Get Pro button only while the server's Autopilot Pro gate is on. */
+    onAutopilotPro: () -> Unit = {},
     viewModel: ProjectDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -549,7 +552,8 @@ fun ProjectDetailScreen(
                     Spacer(modifier = Modifier.height(12.dp))
                     com.kreativekoala.vibecoder.ui.apps.autopilot.AutopilotSection(
                         projectId = project.id,
-                        onAppChanged = { viewModel.reloadAfterOutsideChange(project.id) }
+                        onAppChanged = { viewModel.reloadAfterOutsideChange(project.id) },
+                        onGetPro = onAutopilotPro
                     )
 
                     // What people sent to the published app (creator only); hides itself while the server's data view is off

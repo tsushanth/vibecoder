@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autopilot_pro_grandfathered">Autopilot muutub Pro osaks. Sinu Autopilot jääb tasuta kuni %1$s. Sinu kinnitatud muudatused ja Võta tagasi jäävad alati kättesaadavaks.</string>
+    <string name="autopilot_pro_paused">Autopilot on peatatud. Hangi Pro, et seda jätkata.</string>
+    <string name="winback_title">Proovi VibeBuild Pro’d %1$d päeva tasuta</string>
+    <string name="winback_terms">%1$d päeva tasuta, seejärel %2$s kuus. Google Play võtab tasu sinu makseviisilt, kui tasuta päevad lõppevad, kui sa enne seda ei tühista. Tühista igal ajal Google Plays.</string>
+    <string name="winback_start">Alusta %1$d päeva tasuta</string>
+</resources>

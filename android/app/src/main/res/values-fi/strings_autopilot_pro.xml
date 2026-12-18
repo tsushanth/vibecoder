@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autopilot_pro_grandfathered">Autopilotista tulee osa Prota. Autopilotisi pysyy maksuttomana %1$s asti. Hyväksymäsi muutokset ja Kumoa ovat aina käytettävissä.</string>
+    <string name="autopilot_pro_paused">Autopilot on keskeytetty. Hanki Pro jatkaaksesi sitä.</string>
+    <string name="winback_title">Kokeile VibeBuild Prota ilmaiseksi %1$d päivää</string>
+    <string name="winback_terms">Ilmainen %1$d päivää, sen jälkeen %2$s kuukaudessa. Google Play veloittaa maksutapaasi ilmaisten päivien päättyessä, ellet peru ennen sitä. Peru milloin tahansa Google Playssa.</string>
+    <string name="winback_start">Aloita %1$d päivää ilmaiseksi</string>
+</resources>

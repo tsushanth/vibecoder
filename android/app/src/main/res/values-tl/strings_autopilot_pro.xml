@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autopilot_pro_grandfathered">Magiging bahagi na ng Pro ang Autopilot. Mananatiling libre ang iyong Autopilot hanggang %1$s. Laging magagamit ang mga pagbabagong inaprubahan mo at ang I-undo.</string>
+    <string name="autopilot_pro_paused">Naka-pause ang Autopilot. Kunin ang Pro para ituloy ito.</string>
+    <string name="winback_title">Subukan ang VibeBuild Pro nang libre sa loob ng %1$d araw</string>
+    <string name="winback_terms">Libre sa loob ng %1$d araw, pagkatapos ay %2$s bawat buwan. Sisingilin ng Google Play ang paraan ng pagbabayad mo kapag natapos ang mga libreng araw, maliban kung magkansela ka bago noon. Magkansela anumang oras sa Google Play.</string>
+    <string name="winback_start">Simulan ang %1$d araw nang libre</string>
+</resources>

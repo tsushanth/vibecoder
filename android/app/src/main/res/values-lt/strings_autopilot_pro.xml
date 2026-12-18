@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autopilot_pro_grandfathered">Autopilot tampa Pro dalimi. Jūsų Autopilot lieka nemokamas iki %1$s. Jūsų patvirtinti pakeitimai ir Anuliuoti visada lieka pasiekiami.</string>
+    <string name="autopilot_pro_paused">Autopilot pristabdytas. Įsigykite Pro, kad jį tęstumėte.</string>
+    <string name="winback_title">Išbandykite VibeBuild Pro nemokamai %1$d d.</string>
+    <string name="winback_terms">Nemokamai %1$d d., vėliau %2$s per mėnesį. Jei neatšauksite prieš pasibaigiant nemokamoms dienoms, Google Play nuskaičiuos mokestį iš jūsų mokėjimo būdo. Atšaukite bet kada „Google Play“.</string>
+    <string name="winback_start">Pradėti %1$d d. nemokamai</string>
+</resources>

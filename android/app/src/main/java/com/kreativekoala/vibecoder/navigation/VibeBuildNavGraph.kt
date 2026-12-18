@@ -187,7 +187,10 @@ fun VibeBuildNavGraph() {
             ProjectDetailScreen(
                 projectId = projectId,
                 onBack = { navController.popBackStack() },
-                onUpgrade = { if (!Monetization.ALL_FREE) navController.navigate(Screen.SubscriptionPlans.route) }
+                onUpgrade = { if (!Monetization.ALL_FREE) navController.navigate(Screen.SubscriptionPlans.route) },
+                // The Autopilot card asks for Pro only while the server's Autopilot Pro gate is on, so this opens the RevenueCat paywall
+                // even though the rest of the app is free (ALL_FREE). The plans screen pops back to the project after a purchase.
+                onAutopilotPro = { navController.navigate(Screen.SubscriptionPlans.route) }
             )
         }
 

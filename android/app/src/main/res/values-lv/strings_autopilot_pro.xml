@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autopilot_pro_grandfathered">Autopilot kļūst par Pro daļu. Jūsu Autopilot paliek bezmaksas līdz %1$s. Jūsu apstiprinātās izmaiņas un Atsaukt vienmēr paliek pieejamas.</string>
+    <string name="autopilot_pro_paused">Autopilot ir apturēts. Iegūstiet Pro, lai to atsāktu.</string>
+    <string name="winback_title">Izmēģiniet VibeBuild Pro bez maksas %1$d dienas</string>
+    <string name="winback_terms">Bez maksas %1$d dienas, pēc tam %2$s mēnesī. Ja neatcelsiet pirms bezmaksas dienu beigām, Google Play iekasēs maksu no jūsu maksājuma veida. Atceliet jebkurā laikā pakalpojumā Google Play.</string>
+    <string name="winback_start">Sākt %1$d dienas bez maksas</string>
+</resources>

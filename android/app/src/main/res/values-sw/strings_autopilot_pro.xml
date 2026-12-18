@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autopilot_pro_grandfathered">Autopilot inakuwa sehemu ya Pro. Autopilot yako inabaki bila malipo hadi %1$s. Mabadiliko uliyoidhinisha na Tendua yanabaki yakipatikana kila wakati.</string>
+    <string name="autopilot_pro_paused">Autopilot imesitishwa. Pata Pro ili kuiendeleza.</string>
+    <string name="winback_title">Jaribu VibeBuild Pro bila malipo kwa siku %1$d</string>
+    <string name="winback_terms">Bila malipo kwa siku %1$d, kisha %2$s kwa mwezi. Google Play itatoza njia yako ya malipo siku za bila malipo zikiisha, isipokuwa ughairi kabla ya hapo. Ghairi wakati wowote kwenye Google Play.</string>
+    <string name="winback_start">Anza siku %1$d bila malipo</string>
+</resources>

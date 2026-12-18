@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autopilot_pro_grandfathered">Autopilot Pro’нун бир бөлүгү болуп жатат. Сиздин Autopilot %1$s чейин акысыз бойдон калат. Сиз жактырган өзгөртүүлөр жана Кайтаруу ар дайым жеткиликтүү бойдон калат.</string>
+    <string name="autopilot_pro_paused">Autopilot тындырылды. Аны улантуу үчүн Pro алыңыз.</string>
+    <string name="winback_title">VibeBuild Pro\'ну %1$d күн акысыз колдонуп көрүңүз</string>
+    <string name="winback_terms">%1$d күн акысыз, андан кийин айына %2$s. Акысыз күндөр бүткөнгө чейин жокко чыгарбасаңыз, Google Play төлөм ыкмаңыздан акы алат. Google Play\'де каалаган убакта жокко чыгарыңыз.</string>
+    <string name="winback_start">%1$d күн акысыз баштоо</string>
+</resources>

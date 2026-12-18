@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autopilot_pro_grandfathered">Autopilot akan menjadi sebahagian daripada Pro. Autopilot anda kekal percuma sehingga %1$s. Perubahan yang anda luluskan dan Buat asal sentiasa kekal tersedia.</string>
+    <string name="autopilot_pro_paused">Autopilot dijeda. Dapatkan Pro untuk menyambungnya.</string>
+    <string name="winback_title">Cuba VibeBuild Pro secara percuma selama %1$d hari</string>
+    <string name="winback_terms">Percuma selama %1$d hari, kemudian %2$s sebulan. Google Play mengenakan caj pada kaedah pembayaran anda apabila hari percuma tamat, melainkan anda membatalkan sebelum itu. Batalkan pada bila-bila masa di Google Play.</string>
+    <string name="winback_start">Mulakan %1$d hari percuma</string>
+</resources>

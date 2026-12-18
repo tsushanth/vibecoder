@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autopilot_pro_grandfathered">Autopilot становіцца часткай Pro. Ваш Autopilot застаецца бясплатным да %1$s. Змены, якія вы ўхвалілі, і Адрабіць заўсёды застаюцца даступнымі.</string>
+    <string name="autopilot_pro_paused">Autopilot прыпынены. Атрымайце Pro, каб аднавіць яго.</string>
+    <string name="winback_title">Паспрабуйце VibeBuild Pro бясплатна %1$d дзён</string>
+    <string name="winback_terms">Бясплатна %1$d дзён, потым %2$s у месяц. Калі вы не скасуеце да заканчэння бясплатных дзён, Google Play спіша плату з вашага спосабу аплаты. Скасаваць можна ў любы час у Google Play.</string>
+    <string name="winback_start">Пачаць %1$d дзён бясплатна</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autopilot_pro_grandfathered">Az Autopilot a Pro része lesz. Az Autopilot számodra %1$s-ig ingyenes marad. A jóváhagyott módosítások és a Visszavonás mindig elérhetők maradnak.</string>
+    <string name="autopilot_pro_paused">Az Autopilot szünetel. A folytatáshoz szerezd be a Pro-t.</string>
+    <string name="winback_title">Próbálja ki a VibeBuild Pro-t ingyen %1$d napig</string>
+    <string name="winback_terms">%1$d napig ingyenes, utána havi %2$s. A Google Play az ingyenes napok végén megterheli a fizetési módját, hacsak előtte le nem mondja. Bármikor lemondhatja a Google Playen.</string>
+    <string name="winback_start">%1$d ingyenes nap indítása</string>
+</resources>

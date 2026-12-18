@@ -26,6 +26,7 @@ import com.kreativekoala.vibecoder.R
 import com.kreativekoala.vibecoder.data.model.Autopilot
 import com.kreativekoala.vibecoder.data.model.AutopilotError
 import com.kreativekoala.vibecoder.data.model.AutopilotGoal
+import com.kreativekoala.vibecoder.data.model.AutopilotProNotice
 import com.kreativekoala.vibecoder.data.model.AutopilotProposal
 import com.kreativekoala.vibecoder.data.model.AutopilotProposalStatus
 import com.kreativekoala.vibecoder.data.model.AutopilotResult
@@ -45,7 +46,14 @@ import java.util.Locale
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun AutopilotSection(projectId: String, onAppChanged: () -> Unit, modifier: Modifier = Modifier, viewModel: AutopilotViewModel = hiltViewModel()) {
+fun AutopilotSection(
+    projectId: String,
+    onAppChanged: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** Opens the paywall. Used only while the server's Pro gate is on (Autopilot.proView). */
+    onGetPro: () -> Unit = {},
+    viewModel: AutopilotViewModel = hiltViewModel()
+) {
     val c = viewModel.controller
     val ui by c.state.collectAsState()
     LaunchedEffect(projectId) { c.load(projectId) }
@@ -54,6 +62,8 @@ fun AutopilotSection(projectId: String, onAppChanged: () -> Unit, modifier: Modi
     LaunchedEffect(changed) { if (changed > 0) onChanged() }
 
     val s = ui.status ?: return
+    // Everything about Pro is off unless the server's Pro gate is on: with pro_gate false or missing this is AutopilotProView.NONE.
+    val pro = Autopilot.proView(s, ui.error)
     // Opened from an Autopilot notice: bring the card into view and mark it for a moment.
     val requester = remember { BringIntoViewRequester() }
     val linked by AutopilotLink.pending.collectAsState()
@@ -97,6 +107,8 @@ fun AutopilotSection(projectId: String, onAppChanged: () -> Unit, modifier: Modi
                 }
             }
 
+            pro.notice?.let { ProNotice(it) }
+
             GoalPicker(s, busy = ui.busy, onPick = c::setGoal)
 
             if (!s.enabled) {
@@ -110,7 +122,7 @@ fun AutopilotSection(projectId: String, onAppChanged: () -> Unit, modifier: Modi
             } else {
                 Text(stringResource(R.string.autopilot_now, s.now[s.goal] ?: 0, stringResource(metricRes(s.goal))), style = MaterialTheme.typography.bodySmall, color = TextTertiary)
                 val cur = s.current
-                if (cur == null) Text(stringResource(R.string.autopilot_waiting), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                if (cur == null) { if (!pro.hideWaiting) Text(stringResource(R.string.autopilot_waiting), style = MaterialTheme.typography.bodySmall, color = TextSecondary) }
                 else Current(cur, busy = ui.busy, onApprove = { c.approve(cur.id) }, onSkip = { c.skip(cur.id) }, onUndo = { c.undo(cur.id) })
             }
 
@@ -119,9 +131,30 @@ fun AutopilotSection(projectId: String, onAppChanged: () -> Unit, modifier: Modi
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
 
+            if (pro.showBuyPro) {
+                Button(onClick = onGetPro, colors = ButtonDefaults.buttonColors(containerColor = VibePurple), shape = RoundedCornerShape(10.dp)) {
+                    Text(stringResource(R.string.upgrade_to_pro))
+                }
+            }
+            AutopilotWinbackOffer(projectId = projectId, active = pro.offerSlot, winback = viewModel.winback, onPurchased = { c.load(projectId) })
+
             if (s.history.isNotEmpty()) History(s, busy = ui.busy, onUndo = c::undo)
         }
     }
+}
+
+/** The Pro notice at the top of the card (Pro gate on only). Undo and history stay usable in every state. */
+@Composable
+private fun ProNotice(n: AutopilotProNotice) {
+    val text = when (n) {
+        is AutopilotProNotice.Grandfathered -> stringResource(R.string.autopilot_pro_grandfathered, shortDate(n.until, withYear = true))
+        AutopilotProNotice.Paused -> stringResource(R.string.autopilot_pro_paused)
+    }
+    Text(
+        text, style = MaterialTheme.typography.bodySmall, color = TextPrimary,
+        modifier = Modifier.fillMaxWidth().background(VibeOrange.copy(alpha = 0.12f), RoundedCornerShape(8.dp)).padding(10.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite }
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -231,11 +264,11 @@ private fun currentLocale(): Locale = LocalConfiguration.current.locales.get(0) 
 
 /** "Dec 29" in the UI language, from a "yyyy-MM-dd..." string; the raw day when it does not parse. */
 @Composable
-private fun shortDate(day: String): String {
+private fun shortDate(day: String, withYear: Boolean = false): String {
     val locale = currentLocale()
-    return remember(day, locale) {
+    return remember(day, locale, withYear) {
         runCatching {
-            val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMd")
+            val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, if (withYear) "yMMMd" else "MMMd")
             LocalDate.parse(day.take(10)).format(DateTimeFormatter.ofPattern(pattern, locale))
         }.getOrDefault(day.take(10))
     }

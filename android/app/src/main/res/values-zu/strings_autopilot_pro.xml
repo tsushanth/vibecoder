@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autopilot_pro_grandfathered">I-Autopilot isiba yingxenye ye-Pro. I-Autopilot yakho ihlala imahhala kuze kube ngu-%1$s. Izinguquko ozigunyazile kanye nokuthi Hlehlisa kuhlala kutholakala njalo.</string>
+    <string name="autopilot_pro_paused">I-Autopilot imisiwe okwesikhashana. Thola i-Pro ukuze uyiqhubeke.</string>
+    <string name="winback_title">Zama i-VibeBuild Pro mahhala izinsuku ezingu-%1$d</string>
+    <string name="winback_terms">Mahhala izinsuku ezingu-%1$d, bese kuba ngu-%2$s ngenyanga. I-Google Play izokhokhisa indlela yakho yokukhokha lapho izinsuku zamahhala ziphela, ngaphandle uma ukhansela ngaphambi kwalokho. Khansela noma nini ku-Google Play.</string>
+    <string name="winback_start">Qala izinsuku ezingu-%1$d mahhala</string>
+</resources>

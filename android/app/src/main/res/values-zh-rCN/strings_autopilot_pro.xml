@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autopilot_pro_grandfathered">Autopilot 即将成为 Pro 的一部分。你的 Autopilot 在 %1$s 前仍然免费。你已批准的更改和“撤销”功能会一直保留。</string>
+    <string name="autopilot_pro_paused">Autopilot 已暂停。获取 Pro 即可恢复。</string>
+    <string name="winback_title">免费试用 VibeBuild Pro %1$d 天</string>
+    <string name="winback_terms">免费 %1$d 天，之后每月 %2$s。除非你在免费期结束前取消，否则 Google Play 会在免费期结束时从你的付款方式扣费。可随时在 Google Play 中取消。</string>
+    <string name="winback_start">开始 %1$d 天免费试用</string>
+</resources>

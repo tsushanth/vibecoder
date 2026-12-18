@@ -17,7 +17,6 @@ import com.kreativekoala.vibecoder.service.FacebookSDKHelper
 import com.kreativekoala.vibecoder.service.FirebaseAnalyticsHelper
 import com.kreativekoala.vibecoder.service.TikTokHelper
 import com.revenuecat.purchases.Package
-import com.revenuecat.purchases.PurchaseParams
 import com.revenuecat.purchases.Purchases
 import com.revenuecat.purchases.getOfferingsWith
 import com.revenuecat.purchases.purchaseWith
@@ -87,10 +86,13 @@ fun PaywallHost(
         onPurchase = {
             val pkg = packages?.firstOrNull { it.product.id == selectedId }
             val act = activity
-            if (pkg != null && act != null && !busy) {
+            // Never the win-back offer here: PlayOffers leaves the option tagged winback14 out of the normal purchase.
+            val params = if (pkg != null && act != null) PlayOffers.standardPurchaseParams(act, pkg) else null
+            if (pkg != null && act != null && params == null && !busy) message = purchaseFailed
+            if (pkg != null && act != null && params != null && !busy) {
                 busy = true; message = null
                 Purchases.sharedInstance.purchaseWith(
-                    PurchaseParams.Builder(act, pkg).build(),
+                    params,
                     onError = { error, userCancelled ->
                         busy = false
                         if (!userCancelled) { Log.e(TAG, "purchase error: ${error.message}"); message = purchaseFailed }
@@ -130,8 +132,8 @@ fun PaywallHost(
 private fun Package.toPlan(): PaywallPlan? {
     val p = product
     val period = PaywallPlans.periodOf(p.period?.unit?.name, hasPeriod = p.period != null) ?: return null
-    val free = p.subscriptionOptions?.freeTrial?.freePhase?.billingPeriod
-    return PaywallPlan(p.id, period, p.price.formatted, free?.let { PaywallPlans.trialDays(it.unit?.name, it.value) })
+    val free = PlayOffers.standardTrialPeriod(p)
+    return PaywallPlan(p.id, period, p.price.formatted, free?.let { PaywallPlans.trialDays(it.first, it.second) })
 }
 
 private fun trackPurchase(activity: Activity, pkg: Package) {
@@ -140,7 +142,7 @@ private fun trackPurchase(activity: Activity, pkg: Package) {
     FirebaseAnalyticsHelper.logPurchaseCompleted(product.id, price)
     TikTokHelper.trackPurchase(product.id, price)
     FacebookSDKHelper.logPurchase(price, product.price.currencyCode, product.id)
-    if (product.subscriptionOptions?.freeTrial != null) FacebookSDKHelper.logTrialStarted(product.id)
+    if (PlayOffers.standardHasTrial(product)) FacebookSDKHelper.logTrialStarted(product.id)
     RatingKit.trackPurchase(activity)
 }
 
