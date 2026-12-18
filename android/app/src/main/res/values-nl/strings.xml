@@ -21,6 +21,7 @@
     <string name="delete_label">Verwijderen</string>
     <string name="public_label">Openbaar</string>
     <string name="private_label">Privé</string>
+    <string name="unlisted_label">Verborgen</string>
     <string name="sign_out">Uitloggen</string>
 
     <!-- Tabs -->
@@ -210,19 +211,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">Uw app is live!</string>
-    <string name="publish_sheet_subtitle">Deel het met de wereld en begin met verdienen via advertenties in uw app.</string>
     <string name="publish_sheet_open_browser">Openen in Browser</string>
     <string name="publish_sheet_share">App Delen</string>
-    <string name="publish_sheet_monetize">Advertentiemondialisering Inschakelen →</string>
     <string name="publish_sheet_done">Klaar</string>
     <string name="publish_sheet_share_text">Bekijk de app die ik heb gebouwd met VibeBuild! %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">Monetarisering</string>
-    <string name="monetize_revenue_label">Omzet deze maand</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Advertentiemondialisering Inschakelen →</string>
-    <string name="monetize_description">Verdien geld wanneer mensen uw app gebruiken. Wij plaatsen advertenties en betalen u maandelijks.</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id" translatable="false">YOUR_FACEBOOK_APP_ID</string>
@@ -324,8 +317,9 @@
     <string name="build_phase_generate">Genereren</string>
     <string name="build_phase_validate">Valideren</string>
     <string name="build_phase_fix">Repareren</string>
-    <string name="build_phase_polish">Verfijnen</string>
     <string name="build_phase_verify">Controleren</string>
+    <string name="build_stage_queued">Wachten</string>
+    <string name="build_stage_done">Klaar</string>
     <string name="build_chat_plan_title">Dit is mijn plan</string>
     <string name="build_chat_build_this">Dit bouwen</string>
     <string name="build_chat_edit_prompt">Beschrijving bewerken</string>
@@ -400,8 +394,8 @@
     <string name="domain_invalid_own_address">Gebruik uw eigen domein, geen vibebuild.cc-adres</string>
     <string name="custom_domain_unavailable">Eigen domeinen zijn momenteel niet beschikbaar. Probeer het later opnieuw.</string>
     <string name="custom_domain_pro_feature">Eigen domeinen zijn een Pro-functie</string>
-    <string name="live_preview_monetize_soon">Monetariseren (binnenkort)</string>
     <string name="live_preview_change_hint">Wat wilt u wijzigen?</string>
+    <string name="live_preview_change_hint_after_down">Wat moet er veranderen?</string>
     <string name="live_preview_feedback_thanks">Bedankt voor uw feedback!</string>
     <string name="live_preview_feedback_ask">Wat vindt u ervan?</string>
     <string name="cd_thumbs_up">Duim omhoog</string>
@@ -409,9 +403,6 @@
     <string name="cd_improve_app">Deze app verbeteren</string>
     <string name="cd_dismiss">Sluiten</string>
     <string name="project_detail_export_android">Android-app exporteren</string>
-    <string name="project_detail_preview_iphone">Voorbeeld op iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Verdien geld met advertenties in uw gepubliceerde app. Advertentiemonetarisering wordt momenteel beoordeeld en komt binnenkort beschikbaar.</string>
-    <string name="project_detail_coming_soon">Binnenkort beschikbaar</string>
     <string name="project_detail_building_apk">APK bouwen...</string>
     <string name="apps_pro_never_wait">Pro-gebruikers hoeven nooit te wachten</string>
     <string name="apps_pro_never_wait_body">Gratis builders worden gedeeld. Met Pro krijgt u een voorrangswachtrij, snellere builds en geen mislukkingen.</string>
@@ -557,4 +548,136 @@
     <string name="main_tweak_reminder_banner">Je eerste app is klaar voor een aanpassing. Tik om hem aan te passen.</string>
     <string name="ask_something_else">Iets anders</string>
     <string name="ask_own_hint">Typ wat je wilt</string>
+    <string name="build_notes_built">Wat de app doet</string>
+    <string name="build_notes_changed">Wat er is veranderd</string>
+    <string name="build_notes_unchanged">Er is niets aan de app veranderd.</string>
+    <string name="build_notes_unchecked">Nog niet gecontroleerd</string>
+    <string name="build_notes_next">Volgende stap</string>
+    <string name="answer_reply_hint">Reageer of beschrijf een app om te bouwen</string>
+    <string name="preview_error_title">Er ging iets mis in deze app</string>
+    <string name="preview_error_fix">Repareren</string>
+    <string name="preview_error_dismiss">Sluiten</string>
+    <string name="preview_error_request">Repareer deze fout uit het voorbeeld: %1$s</string>
+
+    <!-- Collected data: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="app_data_title">Verzamelde gegevens</string>
+    <string name="app_data_hint">Wat mensen naar je gepubliceerde app hebben gestuurd. Alleen jij kunt dit zien.</string>
+    <string name="app_data_show">Gegevens tonen</string>
+    <string name="app_data_hide">Gegevens verbergen</string>
+    <string name="app_data_loading">Gegevens laden…</string>
+    <string name="app_data_retry">Opnieuw proberen</string>
+    <string name="app_data_empty">Er is nog niets verzameld.</string>
+    <string name="app_data_target_published">Gepubliceerde app</string>
+    <string name="app_data_target_preview">Voorbeeld (testgegevens)</string>
+    <string name="app_data_table_line">%1$s · Rijen: %2$d</string>
+    <string name="app_data_access_owner">Iedereen leest alleen de eigen invoer</string>
+    <string name="app_data_access_public_read">Iedereen, ingelogd of niet</string>
+    <string name="app_data_access_authenticated">Iedereen die is ingelogd</string>
+    <string name="app_data_access_private">Niemand in de app</string>
+    <string name="app_data_access_inbox">Jij, en ieder voor de eigen invoer</string>
+    <string name="app_data_not_shown">Deze invoer is van elke persoon zelf, dus wordt hier niet getoond.</string>
+    <string name="app_data_view">Rijen bekijken</string>
+    <string name="app_data_close">Sluiten</string>
+    <string name="app_data_no_rows">Deze tabel heeft geen rijen.</string>
+    <string name="app_data_submitter">Verstuurd door</string>
+    <string name="app_data_created_at">Toegevoegd</string>
+    <string name="app_data_cut_note">Lange tekst wordt hier ingekort.</string>
+    <string name="app_data_page">Pagina %1$d</string>
+    <string name="app_data_previous">Vorige</string>
+    <string name="app_data_next">Volgende</string>
+    <string name="app_data_delete">Verwijderen</string>
+    <string name="app_data_delete_person">Alles van deze persoon verwijderen</string>
+    <string name="app_data_delete_row_title">Deze rij verwijderen?</string>
+    <string name="app_data_delete_row_message">Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="app_data_delete_person_title">Alles van deze persoon verwijderen?</string>
+    <string name="app_data_delete_person_message">Hiermee worden de invoer in alle tabellen, de geüploade bestanden en het account van deze persoon verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="app_data_row_deleted">De rij is verwijderd.</string>
+    <string name="app_data_person_deleted">Alles van die persoon is verwijderd.</string>
+    <string name="app_data_error_unauthorized">Log opnieuw in om de gegevens te zien.</string>
+    <string name="app_data_error_forbidden">Alleen de maker van deze app kan de gegevens zien.</string>
+    <string name="app_data_error_rate_limited">Te veel verzoeken. Wacht een minuut en probeer het opnieuw.</string>
+    <string name="app_data_error_too_large">Dit is te groot om hier te tonen.</string>
+    <string name="app_data_error_network">De verbinding is mislukt. Controleer je internet en probeer het opnieuw.</string>
+    <string name="app_data_error_other">Er ging iets mis. Probeer het opnieuw.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Wat nu?</string>
+    <string name="nxt_idea_dark_mode">Voeg een donkere modus toe met een schakelaar die mijn keuze onthoudt</string>
+    <string name="nxt_idea_save_here">Sla mijn invoer op dit apparaat op, zodat die er de volgende keer nog is</string>
+    <string name="nxt_idea_export_csv">Laat me mijn invoer exporteren naar een CSV-bestand</string>
+    <string name="nxt_idea_chart">Voeg een grafiek van mijn invoer in de loop van de tijd toe</string>
+    <string name="nxt_idea_search">Voeg een zoekvak en filters aan de lijst toe</string>
+    <string name="nxt_idea_edit_delete">Laat me invoer bewerken en verwijderen</string>
+    <string name="nxt_idea_categories">Laat me invoer in categorieën indelen</string>
+    <string name="nxt_idea_stats">Toon totalen, gemiddelden en reeksen</string>
+    <string name="nxt_idea_goal">Laat me een doel instellen en toon mijn voortgang</string>
+    <string name="nxt_idea_sound">Voeg geluidseffecten toe met een dempknop</string>
+    <string name="nxt_idea_best_score">Bewaar mijn beste score op dit apparaat</string>
+    <string name="nxt_idea_levels">Voeg makkelijke, gemiddelde en moeilijke niveaus toe</string>
+    <string name="nxt_idea_touch_controls">Voeg aanraakbediening op het scherm toe</string>
+    <string name="nxt_idea_pause">Voeg een pauzeknop toe</string>
+    <string name="nxt_idea_share">Voeg een knop toe om mijn resultaat te delen</string>
+    <string name="nxt_idea_mobile">Laat de indeling beter passen op kleine telefoonschermen</string>
+    <string name="nxt_idea_animations">Voeg vloeiende animaties toe</string>
+    <string name="nxt_idea_print">Voeg een printknop met een nette opmaak toe</string>
+    <string name="nxt_idea_undo">Voeg een knop voor ongedaan maken toe</string>
+    <string name="nxt_idea_settings">Laat me de instellingen wijzigen, zoals tijden en kleuren</string>
+    <string name="nxt_idea_contact">Voeg een knop toe die mijn e-mailapp opent om contact met me op te nemen</string>
+    <string name="nxt_idea_faq">Voeg een sectie met vragen en antwoorden toe</string>
+    <string name="nxt_idea_colors">Laat me de accentkleur kiezen</string>
+    <string name="nxt_idea_reset">Voeg een resetknop toe die om bevestiging vraagt voordat er iets wordt gewist</string>
+    <string name="nxt_idea_quiz_more">Voeg meer vragen en een scherm met de eindscore toe</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Suggesties voor mijn apps</string>
+    <string name="nsug_settings_subtitle">Ontvang af en toe een melding met ideeën voor wat je kunt toevoegen aan een app die je hebt gemaakt. Dit geldt voor al je apps.</string>
+    <string name="nsug_project_title">Suggesties voor deze app</string>
+    <string name="nsug_project_subtitle">Ontvang een melding met ideeën voor wat je aan deze app kunt toevoegen.</string>
+    <string name="nsug_project_off_account">Suggesties staan uit voor al je apps. Zet ze aan bij Account.</string>
+    <string name="nsug_save_failed">Opslaan mislukt. Probeer het opnieuw.</string>
+    <string name="nsug_channel_name">Ideeën voor je apps</string>
+    <string name="nsug_channel_desc">Af en toe ideeën voor wat je kunt toevoegen aan een app die je hebt gemaakt</string>
+    <string name="nsug_notice_title">Ideeën voor je app</string>
+    <string name="nsug_notice_body_one">Eén idee voor wat je hierna kunt toevoegen. Tik om het te bekijken.</string>
+    <string name="nsug_notice_body_many">%1$d ideeën voor wat je hierna kunt toevoegen. Tik om ze te bekijken.</string>
+    <string name="nsug_action_stop_app">Stop voor deze app</string>
+    <string name="nsug_action_stop_all">Alles stoppen</string>
+    <string name="nsug_stopped_app">Gestopt voor deze app.</string>
+    <string name="nsug_stopped_all">Gestopt voor al je apps.</string>
+
+    <string name="lc_consent_title">Help je ons problemen op te lossen?</string>
+    <string name="lc_consent_body">Sta toe dat VibeBuild eenmaal per dag anonieme gebruiksgegevens naar onze eigen server stuurt: een willekeurig app-ID, de appversie, het telefoonmodel, de Android-versie, het land, de taal en het laatste scherm of de laatste foutsoort. Als je een vraag beantwoordt die we na een probleem stellen, sturen we je antwoord en een eventuele opmerking die je typt. We gebruiken dit om problemen te vinden en op te lossen. We sturen nooit je app-ideeën, prompts of de apps die je bouwt, en het willekeurige ID is niet gekoppeld aan je account. Je kunt dit op elk moment uitschakelen onder Account.</string>
+    <string name="lc_consent_allow">Toestaan</string>
+    <string name="lc_settings_title">Anonieme gebruiksgegevens</string>
+    <string name="lc_settings_subtitle">Stuur VibeBuild dagelijks een anonieme registratie en beantwoord korte vragen na problemen</string>
+    <string name="lc_prompt_send">Verzenden</string>
+    <string name="lc_prompt_not_now">Niet nu</string>
+    <string name="lc_prompt_never">Niet meer vragen</string>
+    <string name="lc_prompt_note_hint">Nog iets? (optioneel, geen persoonlijke gegevens)</string>
+    <string name="lc_q_build_failed">Je build werkte niet. Wat is er gebeurd?</string>
+    <string name="lc_q_build_slow">Je build duurde erg lang. Wat is er gebeurd?</string>
+    <string name="lc_q_preview_failed">De voorvertoning is niet geladen. Wat is er gebeurd?</string>
+    <string name="lc_q_publish_failed">Publiceren is niet gelukt. Wat is er gebeurd?</string>
+    <string name="lc_q_return">Welkom terug. Wat hield je weg?</string>
+    <string name="lc_o_broke">Er verscheen een fout of het stopte</string>
+    <string name="lc_o_slow">Het was te traag</string>
+    <string name="lc_o_wrong">Het resultaat was niet wat ik had gevraagd</string>
+    <string name="lc_o_other">Iets anders</string>
+    <string name="lc_r_not_working">Het werkte niet goed</string>
+    <string name="lc_r_forgot">Ik was het vergeten</string>
+    <string name="lc_r_other_tool">Ik gebruikte een andere tool</string>
+    <string name="lc_r_busy">Gewoon druk</string>
+    <string name="lc_notice_body">VibeBuild stuurt eenmaal per dag anonieme gebruiksgegevens naar onze eigen server: een willekeurig app-ID, de appversie, het telefoonmodel, de Android-versie, het land, de taal en het laatste scherm of de laatste foutsoort. Als je een vraag beantwoordt die we na een probleem stellen, sturen we je antwoord en een eventuele opmerking die je typt. We gebruiken dit om problemen te vinden en op te lossen. We sturen nooit je app-ideeën, prompts of de apps die je bouwt, en het willekeurige ID is niet gekoppeld aan je account. Je kunt dit op elk moment uitschakelen onder Account.</string>
+    <string name="lc_notice_ok">Begrepen</string>
+    <string name="lc_notice_turn_off">Uitschakelen</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Mijn gebruiksgegevens verwijderen</string>
+    <string name="lifecycle_delete_subtitle">Verwijdert het anonieme gebruiksrecord dat we voor deze installatie bewaren en schakelt het delen van gebruik uit.</string>
+    <string name="lifecycle_delete_id">Installatie-ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Gebruiksgegevens verwijderen?</string>
+    <string name="lifecycle_delete_confirm_body">Hiermee worden het gebruiksrecord en eventuele antwoorden die we voor installatie-ID %1$s op onze server bewaren verwijderd en wordt het delen van gebruik op deze telefoon uitgeschakeld. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="lifecycle_delete_confirm_ok">Verwijderen</string>
+    <string name="lifecycle_delete_cancel">Annuleren</string>
+    <string name="lifecycle_delete_done">Je gebruiksgegevens zijn verwijderd. Het delen van gebruik staat uit.</string>
+    <string name="lifecycle_delete_failed">Verwijderen lukt nu niet. Er is niets gewijzigd. Probeer het later opnieuw.</string>
 </resources>

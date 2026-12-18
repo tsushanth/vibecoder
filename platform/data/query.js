@@ -7,7 +7,7 @@ const NAME_RE = /^[a-z][a-z0-9_]{0,40}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(Z|[+-]\d{2}:\d{2})?)?$/;
 
-const ACCESS = ['owner', 'public_read', 'authenticated', 'private'];
+const ACCESS = ['owner', 'public_read', 'authenticated', 'private', 'inbox', 'guest', 'maker_write'];
 const TYPES = ['text', 'integer', 'number', 'boolean', 'timestamp', 'json'];
 const IMPLICIT = { id: 'uuid', user_id: 'uuid', created_at: 'timestamp' };
 const RESERVED = ['id', 'user_id', 'created_at'];
@@ -190,17 +190,32 @@ function allColumnList(tbl) {
 }
 
 // Access gate. Returns whether the statement must be scoped to the caller's own rows.
-function authorize(tbl, kind, userId) {
+// `maker` is true only for the app maker's own verified session (auth/maker.js).
+function authorize(tbl, kind, userId, maker = false) {
   if (userId !== undefined && userId !== null && (typeof userId !== 'string' || !UUID_RE.test(userId))) refuse(401, 'unauthenticated');
   const signedIn = typeof userId === 'string';
+  const isMaker = signedIn && maker === true;
   switch (tbl.access) {
     case 'private':
       return refuse(403, 'forbidden');
+    case 'inbox': // in the browser an inbox table is an owner table, except that the app's maker reads, changes and deletes every row
+      if (!signedIn) refuse(401, 'unauthenticated');
+      return !(isMaker && kind !== 'insert');
     case 'owner':
       if (!signedIn) refuse(401, 'unauthenticated');
       return true;
+    case 'maker_write': // anyone reads; only the app's maker adds, changes or deletes (a shop's products, a menu, announcements)
+      if (kind === 'select') return false;
+      if (!signedIn) refuse(401, 'unauthenticated');
+      if (!isMaker) refuse(403, 'maker_only');
+      return false;
     case 'public_read':
       if (kind === 'select') return false;
+      if (!signedIn) refuse(401, 'unauthenticated');
+      return true;
+    case 'guest': // anyone reads and adds; only a signed-in author changes or deletes, and only their own rows (a guest row has no author)
+      if (kind === 'select') return false;
+      if (kind === 'insert') return false;
       if (!signedIn) refuse(401, 'unauthenticated');
       return true;
     default: // authenticated (describeTable guarantees one of the four modes)
@@ -262,6 +277,8 @@ function buildSelect(tbl, req, target, scoped, userId) {
 function buildInsert(tbl, req, target, userId) {
   if (!has(req, 'rows') || !Array.isArray(req.rows) || req.rows.length < 1) refuse(400, 'bad_rows');
   if (req.rows.length > MAX_ROWS) refuse(400, 'too_many_rows');
+  // without sign-in (only a guest table gets here) one row per request: the per-address rate limit then bounds what one visitor can add
+  if (typeof userId !== 'string' && req.rows.length > 1) refuse(400, 'too_many_rows');
   const p = params();
   const names = [...tbl.cols.keys()];
   const tuples = req.rows.map((row) => {
@@ -281,7 +298,7 @@ function buildInsert(tbl, req, target, userId) {
       if (v === null) { if (c.required) refuse(400, 'null_not_allowed'); return 'NULL'; }
       return p.add(coerce(c.type, v));
     });
-    cells.push(p.add(userId.toLowerCase()));
+    cells.push(typeof userId === 'string' ? p.add(userId.toLowerCase()) : 'NULL');
     return '(' + cells.join(', ') + ')';
   });
   const colList = names.concat('user_id').map(quote).join(', ');
@@ -311,7 +328,7 @@ function buildDelete(tbl, req, target, scoped, userId) {
   return { text: 'DELETE FROM ' + target + whereClause(conds, scoped, p, userId) + ' RETURNING "id"', values: p.values };
 }
 
-export function buildQuery({ spec, schemaName, request, userId } = {}) {
+export function buildQuery({ spec, schemaName, request, userId, maker = false } = {}) {
   try {
     if (!isPlain(request)) refuse(400, 'invalid_request');
     let size;
@@ -323,7 +340,7 @@ export function buildQuery({ spec, schemaName, request, userId } = {}) {
     if (!has(request, 'table')) refuse(400, 'unknown_table');
     const tbl = describeTable(spec, request.table);
     const schema = quoteSchema(schemaName);
-    const scoped = authorize(tbl, kind, userId);
+    const scoped = authorize(tbl, kind, userId, maker);
     const target = schema + '.' + quote(tbl.name);
     let r;
     if (kind === 'select') r = buildSelect(tbl, request, target, scoped, userId);
@@ -331,6 +348,81 @@ export function buildQuery({ spec, schemaName, request, userId } = {}) {
     else if (kind === 'update') r = buildUpdate(tbl, request, target, scoped, userId);
     else r = buildDelete(tbl, request, target, scoped, userId);
     return { ok: true, kind, text: r.text, values: r.values };
+  } catch (e) {
+    if (e instanceof Refuse) return { ok: false, status: e.status, code: e.code };
+    throw e;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// Dashboard reads for the app's maker (proxy admin route /admin/apps/:app/data). Same rules as above: identifiers only from the spec,
+// every value bound, one SELECT or DELETE, nothing echoed on refusal. This is NOT reachable from an app's browser: it is called only
+// by the VibeBuild backend after it has checked who the maker is. Row access is limited to tables whose rows other people can already
+// see (VIEWABLE_ACCESS: public ones, and `inbox` tables, whose people were told); counts are allowed for every table. Rows of a public table
+// carry no user_id: a person is never identified there. Rows of an inbox table carry user_id, which the caller turns into the sign-in address.
+export const VIEWABLE_ACCESS = ['public_read', 'authenticated', 'inbox', 'guest', 'maker_write'];
+export const PEOPLE_ACCESS = ['inbox']; // only here do rows name the person (their sign-in address), because the app told them its maker reads it
+export const ADMIN_PAGE_MAX = 201; // 200 rows and one more, to tell whether there is a next page
+export const ADMIN_CUTS = [1000, 20000];
+
+function adminTable(spec, table) {
+  const tbl = describeTable(spec, table);
+  if (!VIEWABLE_ACCESS.includes(tbl.access)) refuse(403, 'not_viewable');
+  return tbl;
+}
+
+/**
+ * request: { op: 'counts' } | { op: 'page', table, limit, offset, cut } | { op: 'delete', table, id }.
+ * counts -> one row of counts keyed by table name; page -> rows (text and json cells cut to `cut` characters, newest first; ask for
+ * limit + 1 to learn whether there is a next page); delete -> the removed id.
+ */
+export function buildAdminQuery({ spec, schemaName, request } = {}) {
+  try {
+    if (!isPlain(request) || typeof request.op !== 'string') refuse(400, 'invalid_request');
+    const schema = quoteSchema(schemaName);
+    if (!isPlain(spec) || spec.version !== 1 || !isPlain(spec.tables)) refuse(400, 'bad_spec');
+    if (request.op === 'counts') {
+      const names = Object.keys(spec.tables);
+      if (!names.length) refuse(404, 'no_tables');
+      const parts = names.map((n) => { if (!NAME_RE.test(n)) refuse(400, 'bad_spec'); return '(SELECT count(*) FROM ' + schema + '.' + quote(n) + ')::bigint AS ' + quote(n); });
+      return { ok: true, kind: 'counts', text: 'SELECT ' + parts.join(', '), values: [] };
+    }
+    if (request.op === 'page') {
+      onlyKeys(request, ['op', 'table', 'limit', 'offset', 'cut']);
+      const tbl = adminTable(spec, request.table);
+      const limit = intInRange(request.limit, 50, 1, ADMIN_PAGE_MAX, 'bad_limit');
+      const offset = intInRange(request.offset, 0, 0, MAX_OFFSET, 'bad_offset');
+      const cut = request.cut === undefined ? ADMIN_CUTS[0] : request.cut;
+      if (!ADMIN_CUTS.includes(cut)) refuse(400, 'bad_cut');
+      const people = PEOPLE_ACCESS.includes(tbl.access);
+      const cols = ['"id"', '"created_at"', ...(people ? ['"user_id"'] : []), ...[...tbl.cols].map(([name, c]) => (c.type === 'text' || c.type === 'json' ? 'left(' + quote(name) + '::text, ' + cut + ') AS ' + quote(name) : quote(name)))];
+      const p = params();
+      const text = 'SELECT ' + cols.join(', ') + ' FROM ' + schema + '.' + quote(tbl.name) + ' ORDER BY "created_at" DESC, "id" DESC LIMIT ' + p.add(limit) + ' OFFSET ' + p.add(offset);
+      return { ok: true, kind: 'page', text, values: p.values, people, columns: [{ name: 'id', type: 'uuid' }, { name: 'created_at', type: 'timestamp' }, ...(people ? [{ name: 'submitter', type: 'email' }] : []), ...[...tbl.cols].map(([name, c]) => ({ name, type: c.type }))] };
+    }
+    if (request.op === 'delete') {
+      onlyKeys(request, ['op', 'table', 'id']);
+      const tbl = adminTable(spec, request.table);
+      if (typeof request.id !== 'string' || !UUID_RE.test(request.id)) refuse(400, 'bad_value');
+      const p = params();
+      return { ok: true, kind: 'delete', text: 'DELETE FROM ' + schema + '.' + quote(tbl.name) + ' WHERE "id" = ' + p.add(request.id.toLowerCase()) + ' RETURNING "id"', values: p.values };
+    }
+    if (request.op === 'person_of_row') { // whose row is this (an inbox table only)
+      onlyKeys(request, ['op', 'table', 'id']);
+      const tbl = describeTable(spec, request.table);
+      if (!PEOPLE_ACCESS.includes(tbl.access)) refuse(403, 'not_viewable');
+      if (typeof request.id !== 'string' || !UUID_RE.test(request.id)) refuse(400, 'bad_value');
+      const p = params();
+      return { ok: true, kind: 'person_of_row', text: 'SELECT "user_id" FROM ' + schema + '.' + quote(tbl.name) + ' WHERE "id" = ' + p.add(request.id.toLowerCase()), values: p.values };
+    }
+    if (request.op === 'erase_person') { // every row this person has in one table
+      onlyKeys(request, ['op', 'table', 'userId']);
+      const tbl = describeTable(spec, request.table);
+      if (typeof request.userId !== 'string' || !UUID_RE.test(request.userId)) refuse(400, 'bad_value');
+      const p = params();
+      return { ok: true, kind: 'erase_person', text: 'DELETE FROM ' + schema + '.' + quote(tbl.name) + ' WHERE "user_id" = ' + p.add(request.userId.toLowerCase()) + ' RETURNING "id"', values: p.values };
+    }
+    return refuse(400, 'unknown_op');
   } catch (e) {
     if (e instanceof Refuse) return { ok: false, status: e.status, code: e.code };
     throw e;

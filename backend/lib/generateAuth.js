@@ -137,7 +137,8 @@ export function sendAuthRefusal(res, outcome) {
 /** True when the request carries a valid internal signature for this user id (our own bot). Judged once per request, in every mode. */
 export function isInternalRequest(req, userId) { return checkInternalAuth(req, userId) === 'valid'; }
 
-const withTimeout = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms, null))]);
+// The timer is cleared once the race is decided, so a fast lookup leaves nothing pending (a test process can exit at once).
+const withTimeout = (p, ms) => { let t; return Promise.race([p, new Promise((r) => { t = setTimeout(r, ms, null); })]).finally(() => clearTimeout(t)); };
 
 /**
  * The identity gate. Call at the top of the generate handler (AFTER the per-address precheck, so junk tokens cost no lookup).

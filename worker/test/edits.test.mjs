@@ -1,0 +1,33 @@
+// Search-and-replace edits (lib/edits.js).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { applyEdits, parseEdits } from '../lib/edits.js';
+
+const block = (find, replace, path = 'index.html') => `<edit path="${path}">\n<find>\n${find}\n</find>\n<replace>\n${replace}\n</replace>\n</edit>`;
+const FILES = { 'index.html': `<h1>Title</h1>\n  <p>one</p>\n  <p>two</p>\n${'x'.repeat(4000)}\n` };
+
+test('blocks are read as written; no block is an empty list; a broken block refuses the reply', () => {
+    assert.deepEqual(parseEdits(`${block('  <p>one</p>', '  <p>1</p>')}\n${block('<h1>Title</h1>', '<h1>T</h1>\n<h2>s</h2>', './index.html')}`), [{ path: 'index.html', find: '  <p>one</p>', replace: '  <p>1</p>' }, { path: 'index.html', find: '<h1>Title</h1>', replace: '<h1>T</h1>\n<h2>s</h2>' }]);
+    assert.deepEqual(parseEdits('NO_CHANGE'), []);
+    assert.equal(parseEdits('<edit path="a"><find>x</find></edit>'), null);
+    assert.equal(parseEdits(`${block('a', 'b')}<edit path="index.html"><find>c`), null);
+});
+
+test('edits apply in order and leave everything else exactly as it was', () => {
+    const r = applyEdits(FILES, parseEdits(`${block('  <p>one</p>', '  <p>1</p>')}${block('<p>1</p>\n  <p>two</p>', '<p>1</p>')}`));
+    assert.equal(r.ok, true);
+    assert.equal(r.files['index.html'], FILES['index.html'].replace('  <p>one</p>\n  <p>two</p>', '  <p>1</p>'));
+    assert.equal(FILES['index.html'].includes('<p>two</p>'), true); // the input is not changed
+});
+
+test('a dollar sign in the replacement is just a dollar sign, and Windows line ends are kept', () => {
+    assert.match(applyEdits({ a: 'x = 1;\r\ny = 2;\r\n' }, [{ path: 'a', find: 'x = 1;\ny', replace: "x = '$&';\ny" }]).files.a, /^x = '\$&';\r\ny = 2;\r\n$/);
+});
+
+test('refused whole: text that is missing or repeated, another file, nothing quoted, or too much taken away', () => {
+    for (const edits of [[{ path: 'index.html', find: '<p>three</p>', replace: '' }], [{ path: 'index.html', find: '<p>', replace: '' }], [{ path: 'other.js', find: 'a', replace: 'b' }], [{ path: '__proto__', find: 'a', replace: 'b' }], [{ path: 'index.html', find: '  ', replace: 'b' }], [{ path: 'index.html', find: 'x'.repeat(4000), replace: 'y' }], [], null]) {
+        assert.equal(applyEdits(FILES, edits).ok, false, JSON.stringify(edits)?.slice(0, 60));
+    }
+    const good = { path: 'index.html', find: '<h1>Title</h1>', replace: '<h1>T</h1>' };
+    assert.equal(applyEdits(FILES, [good, { path: 'index.html', find: 'nowhere', replace: '' }]).ok, false);
+});

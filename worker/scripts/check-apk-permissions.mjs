@@ -7,13 +7,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const REQUIRED_PERMISSIONS = [
-    'android.permission.INTERNET',
-    'android.permission.CAMERA',
-    'android.permission.ACCESS_COARSE_LOCATION',
-    'android.permission.ACCESS_FINE_LOCATION',
-    'android.permission.VIBRATE',
-];
+export const BASE_PERMISSIONS = ['android.permission.INTERNET', 'android.permission.VIBRATE'];
+export const CAMERA_PERMISSIONS = ['android.permission.CAMERA'];
+export const LOCATION_PERMISSIONS = ['android.permission.ACCESS_COARSE_LOCATION', 'android.permission.ACCESS_FINE_LOCATION'];
+// Every permission the shell can ever declare (an app gets camera and location only when its files call them).
+export const REQUIRED_PERMISSIONS = [...BASE_PERMISSIONS, ...CAMERA_PERMISSIONS, ...LOCATION_PERMISSIONS];
+
+/** The exact set an app must declare: always the base two, camera and location only when the build was told the app uses them. */
+export const expectedPermissions = ({ camera = true, location = true } = {}) =>
+    [...BASE_PERMISSIONS, ...(camera ? CAMERA_PERMISSIONS : []), ...(location ? LOCATION_PERMISSIONS : [])];
 
 /** Pulls the package, the used permissions and the permissions it defines out of aapt2 (dump permissions or badging) text. */
 export function parsePermissions(text) {
@@ -29,18 +31,19 @@ export function parsePermissions(text) {
     return { pkg, used: [...new Set(used)], defined: [...new Set(defined)] };
 }
 
-/** Returns {ok, violations[], found[]}. The only allowed permissions are REQUIRED_PERMISSIONS plus AndroidX's own per-app receiver permission. */
-export function checkPermissions(text) {
+/** Returns {ok, violations[], found[]}. The only allowed permissions are exactly expectedPermissions(needs) (default: all of them) plus AndroidX's own per-app receiver permission. */
+export function checkPermissions(text, needs = {}) {
+    const allowed = expectedPermissions(needs);
     const { pkg, used, defined } = parsePermissions(text);
     const violations = [];
     if (!pkg) violations.push('could not read the package name');
     const own = pkg ? `${pkg}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` : null;
     for (const p of used) {
-        if (REQUIRED_PERMISSIONS.includes(p) || p === own) continue;
+        if (allowed.includes(p) || p === own) continue;
         violations.push(`unexpected permission: ${p}`);
     }
     for (const p of defined) if (p !== own) violations.push(`unexpected defined permission: ${p}`);
-    for (const p of REQUIRED_PERMISSIONS) if (!used.includes(p)) violations.push(`missing permission: ${p}`);
+    for (const p of allowed) if (!used.includes(p)) violations.push(`missing permission: ${p}`);
     return { ok: violations.length === 0, violations, found: used };
 }
 
@@ -64,20 +67,22 @@ export function findAapt2(env = process.env) {
 }
 
 /** Runs aapt2 on the APK and returns checkPermissions(). Throws if the APK cannot be inspected (fails closed). */
-export function checkApk(apkPath, env = process.env) {
+export function checkApk(apkPath, env = process.env, needs = {}) {
     const aapt2 = findAapt2(env);
     if (!aapt2) throw new Error('aapt2 not found (set AAPT2 or ANDROID_HOME)');
     let out;
     try { out = execFileSync(aapt2, ['dump', 'permissions', apkPath], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); }
     catch (e) { throw new Error(`aapt2 could not read the APK: ${String(e.message).split('\n')[0]}`); }
-    return checkPermissions(out);
+    return checkPermissions(out, needs);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
     const apk = process.argv[2];
-    if (!apk) { console.error('usage: check-apk-permissions.mjs <apk>'); process.exit(2); }
+    if (!apk) { console.error('usage: check-apk-permissions.mjs <apk> [--needs=camera,location|--needs=none]'); process.exit(2); }
+    const flag = process.argv.find((a) => a.startsWith('--needs='));
+    const names = flag ? flag.slice(8).split(',').filter(Boolean) : ['camera', 'location'];
     try {
-        const r = checkApk(apk);
+        const r = checkApk(apk, process.env, { camera: names.includes('camera'), location: names.includes('location') });
         console.log(`permissions: ${r.found.join(', ')}`);
         if (!r.ok) { for (const v of r.violations) console.error(`FAIL ${v}`); process.exit(1); }
         console.log('OK');

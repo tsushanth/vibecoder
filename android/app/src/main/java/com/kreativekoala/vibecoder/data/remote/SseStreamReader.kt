@@ -11,8 +11,10 @@ import com.kreativekoala.vibecoder.util.Constants
 import com.kreativekoala.vibecoder.util.appString
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOn
 import okhttp3.MediaType.Companion.toMediaType
@@ -20,7 +22,10 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.BufferedReader
+import java.io.IOException
 import java.io.InputStreamReader
+import java.net.ConnectException
+import java.net.UnknownHostException
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -28,6 +33,9 @@ import javax.inject.Singleton
 /** The text shown for a non-200 answer to a streaming request. */
 object SseHttpErrors {
     private val gson = Gson()
+
+    /** Whether [e] broke a request that may have reached the server (not one that never found it). */
+    fun lostConnection(e: Exception): Boolean = e is IOException && e !is UnknownHostException && e !is ConnectException
     const val RATE_LIMIT_FALLBACK = "You've reached the limit for now. Please try again a little later." // i18n-ok: English default; the app passes err_rate_limit
 
     /** The server's own message from a JSON body ("error", then "message"), or null if the body has none. */
@@ -65,7 +73,8 @@ class SseStreamReader @Inject constructor(
 
     private val gson = Gson()
 
-    fun stream(url: String, jsonBody: String, authToken: String? = null): Flow<SseEvent> = callbackFlow {
+    /** [requireResult]: a stream that ends without a result, a reply or an error counts as a lost connection. */
+    fun stream(url: String, jsonBody: String, authToken: String? = null, requireResult: Boolean = false): Flow<SseEvent> = callbackFlow {
         val requestBody = jsonBody.toRequestBody("application/json".toMediaType())
         val requestBuilder = Request.Builder()
             .url(url)
@@ -105,6 +114,7 @@ class SseStreamReader @Inject constructor(
 
             val reader = BufferedReader(InputStreamReader(inputStream))
             var line: String?
+            var concluded = false
 
             while (reader.readLine().also { line = it } != null) {
                 val currentLine = line ?: continue
@@ -116,7 +126,8 @@ class SseStreamReader @Inject constructor(
                         val event = parseEvent(jsonStr)
                         if (event != null) {
                             trySend(event)
-                            if (event is SseEvent.Result || event is SseEvent.Error) {
+                            if (event.concludes()) {
+                                concluded = true
                                 break
                             }
                         } else {
@@ -131,7 +142,8 @@ class SseStreamReader @Inject constructor(
                         val event = parseEvent(jsonStr)
                         if (event != null) {
                             trySend(event)
-                            if (event is SseEvent.Result || event is SseEvent.Error) {
+                            if (event.concludes()) {
+                                concluded = true
                                 break
                             }
                         }
@@ -142,16 +154,27 @@ class SseStreamReader @Inject constructor(
             reader.close()
             response.close()
             Log.d("SSE", "Stream completed normally")
+            if (requireResult && !concluded && !call.isCanceled()) {
+                trySend(SseEvent.Error(appContext.appString(R.string.err_stream_error), connectionLost = true))
+            }
         } catch (e: Exception) {
             Log.e("SSE", "Stream error: ${e.message}", e)
             if (!call.isCanceled()) {
-                trySend(SseEvent.Error(e.message ?: appContext.appString(R.string.err_stream_error)))
+                trySend(SseEvent.Error(e.message ?: appContext.appString(R.string.err_stream_error), connectionLost = SseHttpErrors.lostConnection(e)))
             }
         }
 
         close()
         awaitClose { call.cancel() }
-    }.flowOn(Dispatchers.IO)
+        // Unbounded: events are sent with trySend, so a bounded buffer drops whatever arrives while it is full, and in a burst that
+        // can be the result or the error that ends the stream.
+    }.buffer(Channel.UNLIMITED).flowOn(Dispatchers.IO)
+
+    /** The events after which the server has nothing more to say. */
+    private fun SseEvent.concludes() = this is SseEvent.Result || this is SseEvent.Reply || this is SseEvent.Error
+
+    /** The build server could not take the request: the app says so in its own words. */
+    private fun JsonObject.saysBusy() = get("systemBusy")?.takeIf { it.isJsonPrimitive }?.asBoolean == true
 
     private fun parseEvent(json: String): SseEvent? {
         return try {
@@ -162,15 +185,18 @@ class SseStreamReader @Inject constructor(
                 "queued" -> gson.fromJson(json, SseEvent.Queued::class.java)
                 "status" -> gson.fromJson(json, SseEvent.Status::class.java)
                 "result" -> gson.fromJson(json, SseEvent.Result::class.java)
+                "reply" -> obj.get("reply")?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.takeIf { it.isNotEmpty() }
+                    ?.let { SseEvent.Reply(it) } ?: SseEvent.Error(appContext.appString(R.string.err_unknown))
                 "error" -> SseEvent.Error(
-                    obj.get("error")?.asString ?: appContext.appString(R.string.err_unknown)
+                    obj.get("error")?.asString ?: appContext.appString(R.string.err_unknown),
+                    systemBusy = obj.saysBusy()
                 )
                 else -> {
                     when {
                         obj.has("bundle") -> gson.fromJson(json, SseEvent.Result::class.java)
                         obj.has("phase") || obj.has("progressPercent") || obj.has("progress_percent") || obj.has("message") ->
                             gson.fromJson(json, SseEvent.Status::class.java)
-                        obj.has("error") -> SseEvent.Error(obj.get("error").asString)
+                        obj.has("error") -> SseEvent.Error(obj.get("error").asString, systemBusy = obj.saysBusy())
                         else -> {
                             Log.w("SSE", "Unknown event type: $type, keys: ${obj.keySet()}")
                             null

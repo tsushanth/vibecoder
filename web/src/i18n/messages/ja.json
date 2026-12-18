@@ -35,7 +35,7 @@
     "versions": "バージョン"
   },
   "landing": {
-    "availablePlatforms": "Web、iOS、Androidで利用可能",
+    "availablePlatforms": "WebとAndroidで利用可能",
     "heroTitle1": "アプリを説明する。",
     "heroTitle2": "AIが作る。",
     "heroDescription": "AIでアイデアを完全に機能するWebアプリに変換。作りたいものを説明し、チャットで調整し、ライブURLに公開 — すべて数分で。",
@@ -54,15 +54,15 @@
     "everythingYouNeed": "必要なものがすべて揃う",
     "everythingYouNeedSubtitle": "Webアプリの構築、改善、公開のための完全なプラットフォーム",
     "featurePipeline": "AI搭載パイプライン",
-    "featurePipelineDetail": "5段階の生成：ビルド、検証、修正、仕上げ、確認。毎回プロダクション品質の出力。",
+    "featurePipelineDetail": "説明からアプリを作成し、自動チェックを行い、見つかった問題は表示する前に修正を試みます。",
     "featureVersions": "バージョン履歴",
     "featureVersionsDetail": "調整のたびにバージョンが作成されます。履歴を閲覧、変更を比較、いつでも元に戻せます。",
     "featureDeploy": "ワンクリックデプロイ",
     "featureDeployDetail": "yourapp.vibebuild.ccに即座に公開。Proユーザーはカスタムドメインも利用可能。",
     "featureCommunity": "コミュニティ＆リミックス",
     "featureCommunityDetail": "他のユーザーが作ったアプリを閲覧。公開プロジェクトをフォークして自分のものに。",
-    "featureCrossPlatform": "クロスプラットフォーム",
-    "featureCrossPlatformDetail": "Web、iOS、Androidで構築。すべてのデバイスでプロジェクトが同期。",
+    "featureCrossPlatform": "WebとAndroid",
+    "featureCrossPlatformDetail": "WebまたはAndroidアプリで作成でき、プロジェクトは両方で同期されます。アプリはAndroid APKとしてエクスポートできます。",
     "pricing": "料金",
     "pricingSubtitle": "無料で始めて、必要に応じてアップグレード",
     "planFree": "Free",
@@ -84,7 +84,7 @@
     "upgradeToPro": "Proにアップグレード",
     "mostPopular": "一番人気",
     "readyToBuild": "作る準備はできましたか？",
-    "readyToBuildSubtitle": "AIでアイデアをアプリに変えている数千人のクリエイターに参加しましょう。",
+    "readyToBuildSubtitle": "AIでアイデアをアプリに変えましょう。",
     "getStartedFree": "無料で始める",
     "mockChatPlaceholder": "アプリの変更内容を説明..."
   },
@@ -104,13 +104,6 @@
     "attachImage": "参考画像を添付"
   },
   "generation": {
-    "phases": {
-      "generating": "生成中",
-      "validating": "検証中",
-      "fixing": "修正中",
-      "polishing": "仕上げ中",
-      "verifying": "確認中"
-    },
     "starting": "開始中",
     "initializing": "初期化中",
     "working": "処理中",
@@ -210,12 +203,18 @@
       "confirmTypeHint": "To confirm, type DELETE or one of these table names: {names}",
       "confirmPlaceholder": "Type to confirm",
       "confirmButton": "Delete and publish",
+      "needsAccessConfirmation": "この更新を適用すると、保存済みのデータをより多くの人が読めるようになります。確認するまでデータベースは変更されません。",
+      "accessTitle": "公開範囲の拡大を確認",
+      "accessIntro": "この更新を公開すると、公開中のデータベースに保存済みの内容をより多くの人が読めるようになります：",
+      "accessTypeHint": "確認するには、次のいずれかのテーブル名を入力してください：{names}",
+      "accessButton": "許可して公開",
       "cancel": "Cancel",
       "kind": {
         "drop_table": "Table {table} will be deleted with all its rows",
         "drop_column": "Column {column} of table {table} will be deleted with its data",
         "change_type": "Column {column} of table {table} will change type; values that do not fit may be lost",
-        "make_required": "Column {column} of table {table} will become required; rows without a value will be affected"
+        "make_required": "Column {column} of table {table} will become required; rows without a value will be affected",
+        "widen_access": "テーブル {table} に保存済みの行を、より多くの人が読めるようになります"
       }
     },
     "jobs": {

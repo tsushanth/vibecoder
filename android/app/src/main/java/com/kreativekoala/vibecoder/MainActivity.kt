@@ -70,6 +70,13 @@ class MainActivity : AppCompatActivity() {
             Log.d(TAG, "Generation count incremented to ${current + 1}")
         }
 
+        /** A message that was answered in words built nothing: it is not one of the person's builds. */
+        fun refundGenerationCount(context: Context) {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val current = prefs.getInt(KEY_GENERATION_COUNT, 0)
+            if (current > 0) prefs.edit().putInt(KEY_GENERATION_COUNT, current - 1).apply()
+        }
+
         fun getGenerationCount(context: Context): Int {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             return prefs.getInt(KEY_GENERATION_COUNT, 0)
@@ -105,6 +112,15 @@ class MainActivity : AppCompatActivity() {
 
         RatingKit.trackAppOpen(this)
 
+        // Install lifecycle (no-op while the feature is off). A rotation is not a new session. A long absence is one of the moments
+        // a short question may be asked (the screen shows it only once the person is past sign-in).
+        if (savedInstanceState == null) {
+            val daysAway = com.kreativekoala.vibecoder.lifecycle.LifecycleReporter.onSessionStart()
+            if (daysAway != null && daysAway >= com.kreativekoala.vibecoder.lifecycle.Moment.RETURN_AFTER_DAYS) {
+                com.kreativekoala.vibecoder.lifecycle.RiskPrompts.onMoment(this, com.kreativekoala.vibecoder.lifecycle.Moment.RETURN, daysAway)
+            }
+        }
+
         // Only on a real start: a recreated activity still carries the notification's intent.
         if (savedInstanceState == null) noteNotificationTap(intent)
 
@@ -113,6 +129,12 @@ class MainActivity : AppCompatActivity() {
                 AppContentWithPaywallGate()
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // A question is never left waiting for later.
+        com.kreativekoala.vibecoder.lifecycle.RiskPrompts.clearPending()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -124,7 +146,7 @@ class MainActivity : AppCompatActivity() {
     private fun noteNotificationTap(intent: Intent?) {
         // Reopened from the recent-apps list: the old notification's extras are still on the intent.
         if (intent != null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        PushOpen.offer(PushOpen.parse(intent?.getStringExtra(PushOpen.EXTRA_PROJECT_ID), intent?.getStringExtra(PushOpen.EXTRA_KIND)))
+        PushOpen.offer(PushOpen.parse(intent?.getStringExtra(PushOpen.EXTRA_PROJECT_ID), intent?.getStringExtra(PushOpen.EXTRA_KIND), intent?.getStringExtra(PushOpen.EXTRA_TOKEN), intent?.getStringExtra(PushOpen.EXTRA_AUTOPILOT)))
     }
 
     @Composable

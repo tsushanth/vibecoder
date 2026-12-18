@@ -6,7 +6,7 @@
 // prompt). The same funnel can always be rebuilt from the tables: the first projects row of a user minus users.created_at.
 // `auto_start` says whether the build began without the person pressing Build (web: a prompt typed on the landing page).
 
-const ENTRIES = new Set(['landing_prompt', 'composer']);
+const ENTRIES = new Set(['landing_prompt', 'composer', 'screenshot']);
 
 /** Pure: the log object, or null when this is not the account's first build. */
 export function buildFirstBuildEvent({ priorProjects, signupAt, now = Date.now(), autoStart, entry, platform }) {

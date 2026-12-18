@@ -118,9 +118,15 @@
       "domainActive": "Actif",
       "domainVerified": "Vérifié, certificat en cours",
       "domainPending": "En attente du DNS",
+      "domainFailed": "Pas encore connecté. Vérifiez les enregistrements ci-dessous.",
       "remove": "Retirer",
       "removing": "Retrait...",
       "dnsIntro": "Ajoutez cet enregistrement là où vous gérez votre domaine, puis vérifiez-le ici.",
+      "dnsRootIntro": "Il s'agit d'un domaine racine. Ajoutez les deux enregistrements là où vous gérez votre domaine, puis vérifiez ici.",
+      "dnsOwnership": "Le dernier enregistrement (de type TXT) prouve que le nom vous appartient. Votre domaine ne sera mis en ligne que lorsqu'il sera ajouté avec l'autre enregistrement.",
+      "dnsSelfCheck": "Voir ce que nous voyons",
+      "dnsSelfChecking": "Recherche...",
+      "domainWaitingCert": "Votre DNS est correct. Nous émettons le certificat, ce qui prend généralement une minute ou deux.",
       "dnsType": "Type",
       "dnsName": "Nom",
       "dnsValue": "Valeur",
@@ -130,7 +136,19 @@
       "adding": "Ajout...",
       "listTitle": "Afficher dans Explorer",
       "listHint": "Permettez à d'autres personnes de trouver cette app sur la page publique Explorer, où elles peuvent l'ouvrir et la remixer. Votre nom apparaît sous la forme d'un prénom et d'une initiale. Désactivé par défaut.",
-      "listFailed": "Le réglage n'a pas été enregistré. Réessayez."
+      "listFailed": "Le réglage n'a pas été enregistré. Réessayez.",
+      "linkLabel": "Le lien de votre app",
+      "visibility": "Visible par toute personne qui a le lien.",
+      "visibilityListed": "Également visible dans Explorer.",
+      "visibilityNotListed": "Non visible dans Explorer.",
+      "security": {
+        "heading": "Vérification de sécurité",
+        "clean": "Aucun problème de sécurité trouvé",
+        "hint": "Vous pouvez quand même publier. Pour corriger, demandez la modification dans le chat.",
+        "public_admin": "Une page d'administration que tout le monde peut ouvrir",
+        "secret_in_code": "Une clé ou un mot de passe est écrit dans le code",
+        "anyone_can_delete": "N'importe qui peut supprimer des lignes"
+      }
     },
     "explore": {
       "title": "Explorer",
@@ -173,6 +191,14 @@
     "fairUseTitle": "Limite d'usage raisonnable atteinte",
     "statusBanner": {
       "default": "La création d'applications est temporairement indisponible. Revenez bientôt."
+    },
+    "suggestions": {
+      "title": "Suggestions pour cette app",
+      "detail": "Recevez de temps en temps une notification avec des idées de ce que vous pourriez ajouter ensuite, et consultez des idées sous les builds de cette app.",
+      "error": "Impossible d'enregistrer. Réessayez.",
+      "offInSettings": "Les suggestions sont désactivées pour toutes vos apps.",
+      "openSettings": "Ouvrir les paramètres",
+      "fromLink": "Voici des idées de ce que vous pourriez ajouter ensuite à cette app."
     }
   }
 }

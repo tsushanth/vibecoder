@@ -21,6 +21,7 @@
     <string name="delete_label">Удалить</string>
     <string name="public_label">Публичный</string>
     <string name="private_label">Приватный</string>
+    <string name="unlisted_label">Доступ по ссылке</string>
     <string name="sign_out">Выйти</string>
 
     <!-- Tabs -->
@@ -210,19 +211,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">Ваше приложение запущено!</string>
-    <string name="publish_sheet_subtitle">Поделитесь с миром и начните зарабатывать на рекламе в вашем приложении.</string>
     <string name="publish_sheet_open_browser">Открыть в Браузере</string>
     <string name="publish_sheet_share">Поделиться App</string>
-    <string name="publish_sheet_monetize">Включить Монетизацию Рекламы →</string>
     <string name="publish_sheet_done">Готово</string>
     <string name="publish_sheet_share_text">Посмотрите на приложение, которое я создал с VibeBuild! %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">Монетизация</string>
-    <string name="monetize_revenue_label">Доход в этом месяце</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Включить Монетизацию Рекламы →</string>
-    <string name="monetize_description">Зарабатывайте, когда люди используют ваше приложение. Мы размещаем рекламу и платим вам ежемесячно.</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id">YOUR_FACEBOOK_APP_ID</string>
@@ -324,8 +317,9 @@
     <string name="build_phase_generate">Создание</string>
     <string name="build_phase_validate">Проверка</string>
     <string name="build_phase_fix">Исправление</string>
-    <string name="build_phase_polish">Доработка</string>
     <string name="build_phase_verify">Контроль</string>
+    <string name="build_stage_queued">Ожидание</string>
+    <string name="build_stage_done">Готово</string>
     <string name="build_chat_plan_title">Вот мой план</string>
     <string name="build_chat_build_this">Создать это</string>
     <string name="build_chat_edit_prompt">Изменить запрос</string>
@@ -400,8 +394,8 @@
     <string name="domain_invalid_own_address">Укажите собственный домен, а не адрес vibebuild.cc</string>
     <string name="custom_domain_unavailable">Собственные домены сейчас недоступны. Повторите попытку позже.</string>
     <string name="custom_domain_pro_feature">Собственные домены доступны в Pro</string>
-    <string name="live_preview_monetize_soon">Монетизация (скоро)</string>
     <string name="live_preview_change_hint">Что бы вы хотели изменить?</string>
+    <string name="live_preview_change_hint_after_down">Что нужно изменить?</string>
     <string name="live_preview_feedback_thanks">Спасибо за отзыв!</string>
     <string name="live_preview_feedback_ask">Как вам?</string>
     <string name="cd_thumbs_up">Нравится</string>
@@ -409,9 +403,6 @@
     <string name="cd_improve_app">Улучшить это приложение</string>
     <string name="cd_dismiss">Закрыть</string>
     <string name="project_detail_export_android">Экспорт Android-приложения</string>
-    <string name="project_detail_preview_iphone">Просмотр на iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Зарабатывайте на рекламе в вашем опубликованном приложении. Монетизация рекламы сейчас на проверке и скоро станет доступна.</string>
-    <string name="project_detail_coming_soon">Скоро</string>
     <string name="project_detail_building_apk">Сборка APK...</string>
     <string name="apps_pro_never_wait">Пользователям Pro не нужно ждать</string>
     <string name="apps_pro_never_wait_body">Бесплатные сборщики общие. Pro даёт приоритетную очередь, более быструю сборку и никаких сбоев.</string>
@@ -557,4 +548,136 @@
     <string name="main_tweak_reminder_banner">Ваше первое приложение готово к изменениям. Нажмите, чтобы доработать его.</string>
     <string name="ask_something_else">Другое</string>
     <string name="ask_own_hint">Напишите, что вам нужно</string>
+    <string name="build_notes_built">Что делает приложение</string>
+    <string name="build_notes_changed">Что изменилось</string>
+    <string name="build_notes_unchanged">В приложении ничего не изменено.</string>
+    <string name="build_notes_unchecked">Ещё не проверено</string>
+    <string name="build_notes_next">Следующий шаг</string>
+    <string name="answer_reply_hint">Ответьте или опишите приложение</string>
+    <string name="preview_error_title">В приложении произошла ошибка</string>
+    <string name="preview_error_fix">Исправить</string>
+    <string name="preview_error_dismiss">Скрыть</string>
+    <string name="preview_error_request">Исправь эту ошибку из предпросмотра: %1$s</string>
+
+    <!-- Collected data: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="app_data_title">Собранные данные</string>
+    <string name="app_data_hint">То, что люди отправили в ваше опубликованное приложение. Это видите только вы.</string>
+    <string name="app_data_show">Показать данные</string>
+    <string name="app_data_hide">Скрыть данные</string>
+    <string name="app_data_loading">Загрузка данных…</string>
+    <string name="app_data_retry">Повторить</string>
+    <string name="app_data_empty">Пока ничего не собрано.</string>
+    <string name="app_data_target_published">Опубликованное приложение</string>
+    <string name="app_data_target_preview">Предпросмотр (тестовые данные)</string>
+    <string name="app_data_table_line">%1$s · Строк: %2$d</string>
+    <string name="app_data_access_owner">Каждый видит только свои записи</string>
+    <string name="app_data_access_public_read">Все, независимо от входа в аккаунт</string>
+    <string name="app_data_access_authenticated">Все, кто вошёл в аккаунт</string>
+    <string name="app_data_access_private">Никто в приложении</string>
+    <string name="app_data_access_inbox">Вы, а также каждый человек для своих записей</string>
+    <string name="app_data_not_shown">Эти записи принадлежат каждому пользователю, поэтому здесь они не показываются.</string>
+    <string name="app_data_view">Показать строки</string>
+    <string name="app_data_close">Закрыть</string>
+    <string name="app_data_no_rows">В этой таблице нет строк.</string>
+    <string name="app_data_submitter">Отправитель</string>
+    <string name="app_data_created_at">Добавлено</string>
+    <string name="app_data_cut_note">Длинный текст здесь сокращён.</string>
+    <string name="app_data_page">Страница %1$d</string>
+    <string name="app_data_previous">Назад</string>
+    <string name="app_data_next">Далее</string>
+    <string name="app_data_delete">Удалить</string>
+    <string name="app_data_delete_person">Удалить все данные этого человека</string>
+    <string name="app_data_delete_row_title">Удалить эту строку?</string>
+    <string name="app_data_delete_row_message">Это действие нельзя отменить.</string>
+    <string name="app_data_delete_person_title">Удалить все данные этого человека?</string>
+    <string name="app_data_delete_person_message">Будут удалены его записи во всех таблицах, загруженные файлы и данные для входа. Это действие нельзя отменить.</string>
+    <string name="app_data_row_deleted">Строка удалена.</string>
+    <string name="app_data_person_deleted">Все данные этого человека удалены.</string>
+    <string name="app_data_error_unauthorized">Войдите снова, чтобы увидеть данные.</string>
+    <string name="app_data_error_forbidden">Данные приложения может видеть только его автор.</string>
+    <string name="app_data_error_rate_limited">Слишком много запросов. Подождите минуту и повторите попытку.</string>
+    <string name="app_data_error_too_large">Слишком большой объём, чтобы показать здесь.</string>
+    <string name="app_data_error_network">Не удалось подключиться. Проверьте интернет и повторите попытку.</string>
+    <string name="app_data_error_other">Что-то пошло не так. Повторите попытку.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Что дальше?</string>
+    <string name="nxt_idea_dark_mode">Добавь тёмную тему с переключателем, который запоминает мой выбор</string>
+    <string name="nxt_idea_save_here">Сохраняй мои записи на этом устройстве, чтобы они были на месте в следующий раз</string>
+    <string name="nxt_idea_export_csv">Дай мне экспортировать мои записи в файл CSV</string>
+    <string name="nxt_idea_chart">Добавь график моих записей по времени</string>
+    <string name="nxt_idea_search">Добавь в список поиск и фильтры</string>
+    <string name="nxt_idea_edit_delete">Дай мне редактировать и удалять записи</string>
+    <string name="nxt_idea_categories">Дай мне распределять записи по категориям</string>
+    <string name="nxt_idea_stats">Покажи итоги, средние значения и серии</string>
+    <string name="nxt_idea_goal">Дай мне задать цель и показывай мой прогресс</string>
+    <string name="nxt_idea_sound">Добавь звуковые эффекты с кнопкой отключения звука</string>
+    <string name="nxt_idea_best_score">Храни мой лучший результат на этом устройстве</string>
+    <string name="nxt_idea_levels">Добавь лёгкий, средний и сложный уровни</string>
+    <string name="nxt_idea_touch_controls">Добавь экранные сенсорные кнопки управления</string>
+    <string name="nxt_idea_pause">Добавь кнопку паузы</string>
+    <string name="nxt_idea_share">Добавь кнопку, чтобы поделиться моим результатом</string>
+    <string name="nxt_idea_mobile">Сделай так, чтобы макет лучше подходил для маленьких экранов телефонов</string>
+    <string name="nxt_idea_animations">Добавь плавную анимацию</string>
+    <string name="nxt_idea_print">Добавь кнопку печати с аккуратным макетом</string>
+    <string name="nxt_idea_undo">Добавь кнопку отмены действия</string>
+    <string name="nxt_idea_settings">Дай мне менять настройки, например время и цвета</string>
+    <string name="nxt_idea_contact">Добавь кнопку, которая открывает мою почту, чтобы связаться со мной</string>
+    <string name="nxt_idea_faq">Добавь раздел с вопросами и ответами</string>
+    <string name="nxt_idea_colors">Дай мне выбирать акцентный цвет</string>
+    <string name="nxt_idea_reset">Добавь кнопку сброса, которая спрашивает подтверждение перед очисткой</string>
+    <string name="nxt_idea_quiz_more">Добавь больше вопросов и экран с итоговым результатом</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Подсказки для моих приложений</string>
+    <string name="nsug_settings_subtitle">Время от времени получайте уведомления с идеями, что добавить в созданное вами приложение. Это относится ко всем вашим приложениям.</string>
+    <string name="nsug_project_title">Подсказки для этого приложения</string>
+    <string name="nsug_project_subtitle">Получайте уведомления с идеями, что добавить в это приложение.</string>
+    <string name="nsug_project_off_account">Подсказки отключены для всех ваших приложений. Включите их в разделе «Аккаунт».</string>
+    <string name="nsug_save_failed">Не удалось сохранить. Повторите попытку.</string>
+    <string name="nsug_channel_name">Идеи для ваших приложений</string>
+    <string name="nsug_channel_desc">Периодические идеи о том, что добавить в созданное вами приложение</string>
+    <string name="nsug_notice_title">Идеи для вашего приложения</string>
+    <string name="nsug_notice_body_one">Одна идея, что добавить дальше. Нажмите, чтобы посмотреть.</string>
+    <string name="nsug_notice_body_many">Идей, что добавить дальше: %1$d. Нажмите, чтобы посмотреть.</string>
+    <string name="nsug_action_stop_app">Отключить для этого приложения</string>
+    <string name="nsug_action_stop_all">Отключить все</string>
+    <string name="nsug_stopped_app">Отключено для этого приложения.</string>
+    <string name="nsug_stopped_all">Отключено для всех ваших приложений.</string>
+
+    <string name="lc_consent_title">Поможете нам исправлять проблемы?</string>
+    <string name="lc_consent_body">Разрешите VibeBuild раз в день отправлять анонимные данные об использовании на наш собственный сервер: случайный ID приложения, версию приложения, модель телефона, версию Android, страну, язык и последний экран или тип ошибки. Если вы ответите на вопрос, который мы задаём после возникновения проблемы, мы отправим ваш ответ и любую заметку, которую вы введёте. Мы используем это, чтобы находить и исправлять проблемы. Мы никогда не отправляем ваши идеи приложений, промпты и создаваемые вами приложения, а случайный ID не связан с вашим аккаунтом. Вы можете отключить это в любой момент в разделе «Аккаунт».</string>
+    <string name="lc_consent_allow">Разрешить</string>
+    <string name="lc_settings_title">Анонимные данные об использовании</string>
+    <string name="lc_settings_subtitle">Отправлять VibeBuild ежедневную анонимную запись и отвечать на короткие вопросы после проблем</string>
+    <string name="lc_prompt_send">Отправить</string>
+    <string name="lc_prompt_not_now">Не сейчас</string>
+    <string name="lc_prompt_never">Больше не спрашивать</string>
+    <string name="lc_prompt_note_hint">Что-нибудь ещё? (необязательно, без личных данных)</string>
+    <string name="lc_q_build_failed">Сборка не удалась. Что произошло?</string>
+    <string name="lc_q_build_slow">Сборка заняла очень много времени. Что произошло?</string>
+    <string name="lc_q_preview_failed">Предпросмотр не загрузился. Что произошло?</string>
+    <string name="lc_q_publish_failed">Публикация не удалась. Что произошло?</string>
+    <string name="lc_q_return">С возвращением. Что вас останавливало?</string>
+    <string name="lc_o_broke">Показало ошибку или остановилось</string>
+    <string name="lc_o_slow">Работало слишком медленно</string>
+    <string name="lc_o_wrong">Результат не соответствовал моему запросу</string>
+    <string name="lc_o_other">Что-то другое</string>
+    <string name="lc_r_not_working">Работало плохо</string>
+    <string name="lc_r_forgot">Я забыл(а) об этом</string>
+    <string name="lc_r_other_tool">Я использовал(а) другой инструмент</string>
+    <string name="lc_r_busy">Просто был(а) занят(а)</string>
+    <string name="lc_notice_body">VibeBuild раз в день отправляет анонимные данные об использовании на наш собственный сервер: случайный ID приложения, версию приложения, модель телефона, версию Android, страну, язык и последний экран или тип ошибки. Если вы ответите на вопрос, который мы задаём после возникновения проблемы, мы отправим ваш ответ и любую заметку, которую вы введёте. Мы используем это, чтобы находить и исправлять проблемы. Мы никогда не отправляем ваши идеи приложений, промпты и создаваемые вами приложения, а случайный ID не связан с вашим аккаунтом. Вы можете отключить это в любой момент в разделе «Аккаунт».</string>
+    <string name="lc_notice_ok">Понятно</string>
+    <string name="lc_notice_turn_off">Отключить</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Удалить мои данные об использовании</string>
+    <string name="lifecycle_delete_subtitle">Удаляет анонимную запись об использовании, которую мы храним для этой установки, и отключает передачу данных об использовании.</string>
+    <string name="lifecycle_delete_id">ID установки: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Удалить данные об использовании?</string>
+    <string name="lifecycle_delete_confirm_body">Это удалит с нашего сервера запись об использовании и все ответы, которые мы храним для ID установки %1$s, и отключит передачу данных об использовании на этом телефоне. Это действие нельзя отменить.</string>
+    <string name="lifecycle_delete_confirm_ok">Удалить</string>
+    <string name="lifecycle_delete_cancel">Отмена</string>
+    <string name="lifecycle_delete_done">Ваши данные об использовании удалены. Передача отключена.</string>
+    <string name="lifecycle_delete_failed">Сейчас удалить не удалось. Ничего не изменилось. Повторите попытку позже.</string>
 </resources>

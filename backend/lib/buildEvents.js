@@ -2,6 +2,7 @@
 // carry a duration, decides plan_step_skipped, throttles `login`, and looks up the owner of a project when a callback has only an id.
 // Pure in-memory bookkeeping (bounded, TTL) plus fire-and-forget emits; nothing here can throw into a route.
 import { promptLengthBucket } from './appEvents.js';
+import { bundleUsesBackend } from './bundleBackend.js';
 
 const START_TTL_MS = 60 * 60 * 1000;
 const MAX_ENTRIES = 5000;
@@ -68,8 +69,9 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
         } catch { return false; }
     }
 
-    async function outcome(event, projectIds, { source, code, status, userId } = {}) {
+    async function outcome(event, projectIds, { source, code, status, userId, bundle } = {}) {
         try {
+            const usesBackend = bundle === undefined ? undefined : bundleUsesBackend(bundle); // yes or no, nothing from the app
             const ids = (Array.isArray(projectIds) ? projectIds : [projectIds]).filter(Boolean);
             const t = now();
             const known = new Map();
@@ -90,6 +92,7 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
                     source: s.source || source,
                     error_code: code,
                     status: Number.isInteger(status) ? status : undefined,
+                    ...(usesBackend !== undefined && { uses_backend: usesBackend }),
                 } });
                 if (first) emit('first_build_completed', { userId: who, props: { build_kind: s.kind, source: s.source || source } });
             }
@@ -109,6 +112,34 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
         } catch { /* ignore */ }
     }
 
+    /** The message was answered in words: answer_shown ends what build_started (or tweak_started) began. */
+    async function buildAnswered(projectId, { userId, source, kind } = {}) {
+        try {
+            const t = now();
+            let s = starts.get(projectId);
+            if (s) starts.delete(projectId); else s = (await owners([projectId])).get(projectId) || {};
+            emit('answer_shown', { userId: s.userId || userId || null, props: {
+                duration_ms: Number.isFinite(s.at) ? t - s.at : undefined, build_kind: kind || s.kind, source: s.source || source,
+            } });
+        } catch { /* ignore */ }
+    }
+
+    /** The builder's notes went out with a build. Call before buildReady, which forgets how the build started. */
+    function notesSent(projectId, { userId, source, unchanged } = {}) {
+        try {
+            const s = starts.get(projectId) || {};
+            emit('notes_sent', { userId: s.userId || userId || null, props: { source: s.source || source, build_kind: s.kind, unchanged: unchanged === true } });
+        } catch { /* ignore */ }
+    }
+
+    /** Next-step suggestions went out with a build (count only, never the words). Call before buildReady, like notesSent. */
+    function nextStepsSent(projectId, { userId, source, count } = {}) {
+        try {
+            const s = starts.get(projectId) || {};
+            emit('next_steps_sent', { userId: s.userId || userId || null, props: { source: s.source || source, build_kind: s.kind, count } });
+        } catch { /* ignore */ }
+    }
+
     const buildReady = (projectId, opts) => outcome('build_ready', projectId, opts);
     const buildFailed = (projectIds, opts) => outcome('build_failed', projectIds, opts);
 
@@ -125,5 +156,5 @@ export function createBuildEvents({ emit, getClient = () => null, now = Date.now
         } catch { return false; }
     }
 
-    return { buildStarted, planRequested, buildAsked, buildReady, buildFailed, loginDue, _sizes: () => ({ starts: starts.size, plans: plans.size, logins: logins.size }) };
+    return { buildStarted, planRequested, buildAsked, buildAnswered, notesSent, nextStepsSent, buildReady, buildFailed, loginDue, _sizes: () => ({ starts: starts.size, plans: plans.size, logins: logins.size }) };
 }

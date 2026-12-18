@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Autopilot card on a project (docs/AUTOPILOT.md): one proposed change a week toward one goal; nothing changes until the creator approves. -->
+<resources>
+    <string name="autopilot_title">Autopilot</string>
+    <string name="autopilot_hint">வாரத்திற்கு ஒருமுறை, உங்கள் ஆப் அதன் இலக்கை அடைய உதவும் ஒரு சிறிய மாற்றம். நீங்கள் ஒப்புதல் தரும் வரை எதுவும் மாறாது.</string>
+    <string name="autopilot_goal_label">இலக்கு</string>
+    <string name="autopilot_goal_visitors">அதிக பார்வையாளர்கள்</string>
+    <string name="autopilot_goal_signups">அதிக பதிவுகள்</string>
+    <string name="autopilot_goal_returning">அதிக திரும்பி வரும் பார்வையாளர்கள்</string>
+    <string name="autopilot_metric_visitors">பார்வையாளர்கள்</string>
+    <string name="autopilot_metric_signups">பதிவுகள்</string>
+    <string name="autopilot_metric_returning">திரும்பி வந்த பார்வையாளர்கள்</string>
+    <string name="autopilot_now">கடந்த 7 நாட்கள்: %1$d %2$s</string>
+    <string name="autopilot_turn_on">Autopilot-ஐ இயக்கு</string>
+    <string name="autopilot_turn_off">அணை</string>
+    <string name="autopilot_waiting">அடுத்த யோசனை ஒரு வாரத்திற்குள் வரும். இன்னும் பார்வையாளர்கள் இல்லாத ஆப்பிற்கு யோசனை கிடைக்காது: முதலில் உங்கள் இணைப்பைப் பகிருங்கள்.</string>
+    <string name="autopilot_proposal_title">இந்த வாரத்தின் யோசனை</string>
+    <string name="autopilot_why">காரணம்: %1$s</string>
+    <string name="autopilot_risk_copy">சொற்கள்</string>
+    <string name="autopilot_risk_layout">தளவமைப்பு</string>
+    <string name="autopilot_risk_feature">புதிய அம்சம்</string>
+    <string name="autopilot_approve">ஒப்புதல் தந்து மாற்றத்தைச் செய்</string>
+    <string name="autopilot_approve_note">இது உங்கள் மாற்றங்களில் ஒன்றாகக் கணக்கிடப்படும், ஒரே தட்டலில் இதைச் செயல்தவிர்க்கலாம்.</string>
+    <string name="autopilot_skip">தவிர்</string>
+    <string name="autopilot_expires">%1$s வரை திறந்திருக்கும்.</string>
+    <string name="autopilot_making">மாற்றம் செய்யப்படுகிறது. இதற்கு சுமார் ஒரு நிமிடம் ஆகும்.</string>
+    <string name="autopilot_made">%1$s முதல் நேரலையில்.</string>
+    <string name="autopilot_undo">இந்த மாற்றத்தைச் செயல்தவிர்</string>
+    <string name="autopilot_undo_confirm">இதற்குப் பிறகு நீங்கள் ஆப்பை மாற்றியுள்ளீர்கள். செயல்தவிர்த்தால் அந்தப் பிந்தைய மாற்றங்களும் நீக்கப்படும். இருந்தாலும் செயல்தவிர்க்கவா?</string>
+    <string name="autopilot_undo_anyway">இருந்தாலும் செயல்தவிர்</string>
+    <string name="autopilot_failed">மாற்றத்தைச் செய்ய முடியவில்லை. எதுவும் வெளியிடப்படவில்லை.</string>
+    <string name="autopilot_reverted">%1$s அன்று செயல்தவிர்க்கப்பட்டது</string>
+    <string name="autopilot_result_pending">%1$s அன்று முடிவுகள்: முந்தைய வாரம் மற்றும் அடுத்த வாரத்தின் %2$s.</string>
+    <string name="autopilot_result_too_few">%1$s: முந்தைய வாரம் %2$d, அடுத்த வாரம் %3$d. இது உதவியதா என்று சொல்ல பார்வையாளர்கள் மிகக் குறைவு.</string>
+    <string name="autopilot_result_early">%1$s: முந்தைய வாரம் %2$d, அடுத்த வாரம் %3$d (%4$s). ஆரம்பக் குறிப்பு: பார்வையாளர்கள் இன்னும் குறைவு.</string>
+    <string name="autopilot_result_clear">%1$s: முந்தைய வாரம் %2$d, அடுத்த வாரம் %3$d (%4$s).</string>
+    <string name="autopilot_result_manual">அந்த வாரத்தில் நீங்களும் ஆப்பை மாற்றினீர்கள், எனவே ஒப்பீட்டில் இரண்டு மாற்றங்களும் கலந்துள்ளன.</string>
+    <string name="autopilot_history_title">முந்தைய யோசனைகள்</string>
+    <string name="autopilot_status_proposed">உங்களுக்காகக் காத்திருக்கிறது</string>
+    <string name="autopilot_status_making">செய்யப்படுகிறது</string>
+    <string name="autopilot_status_made">நேரலையில்</string>
+    <string name="autopilot_status_skipped">தவிர்க்கப்பட்டது</string>
+    <string name="autopilot_status_expired">காலாவதியானது</string>
+    <string name="autopilot_status_failed">தோல்வியடைந்தது</string>
+    <string name="autopilot_status_reverted">செயல்தவிர்க்கப்பட்டது</string>
+    <string name="autopilot_status_measured">அளவிடப்பட்டது</string>
+    <string name="autopilot_error_not_published">முதலில் ஆப்பை வெளியிடுங்கள்: வெளியிடப்பட்ட ஆப்களில் மட்டுமே Autopilot வேலை செய்யும்.</string>
+    <string name="autopilot_error_no_sign_in">உள்நுழைவு உள்ள ஆப்களுக்கு மட்டுமே பதிவுகளை இலக்காக வைக்க முடியும்.</string>
+    <string name="autopilot_error_needs_pro">Autopilot, Pro-வின் ஒரு பகுதி.</string>
+    <string name="autopilot_error_later_changes">பிந்தைய மாற்றங்களும் செயல்தவிர்க்கப்படும்.</string>
+    <string name="autopilot_error_expired">இந்த யோசனை காலாவதியாகிவிட்டது.</string>
+    <string name="autopilot_error_not_open">இந்த யோசனை இனி திறந்திருக்கவில்லை.</string>
+    <string name="autopilot_error_cannot_undo">இந்த மாற்றத்தை இனி இங்கே செயல்தவிர்க்க முடியாது. பதிப்புப் பட்டியலைப் பயன்படுத்துங்கள்.</string>
+    <string name="autopilot_error_revert_failed">செயல்தவிர்க்க முடியவில்லை. மீண்டும் முயலுங்கள், அல்லது பதிப்புப் பட்டியலைப் பயன்படுத்துங்கள்.</string>
+    <string name="autopilot_error_generic">ஏதோ தவறு நடந்தது. மீண்டும் முயலுங்கள்.</string>
+</resources>

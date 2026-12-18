@@ -21,6 +21,7 @@
     <string name="delete_label">Usuń</string>
     <string name="public_label">Publiczny</string>
     <string name="private_label">Prywatny</string>
+    <string name="unlisted_label">Niepubliczny</string>
     <string name="sign_out">Wyloguj się</string>
 
     <!-- Tabs -->
@@ -210,19 +211,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">Twoja aplikacja jest na żywo!</string>
-    <string name="publish_sheet_subtitle">Podziel się ze światem i zacznij zarabiać na reklamach w swojej aplikacji.</string>
     <string name="publish_sheet_open_browser">Otwórz w Przeglądarce</string>
     <string name="publish_sheet_share">Udostępnij App</string>
-    <string name="publish_sheet_monetize">Włącz Monetyzację Reklam →</string>
     <string name="publish_sheet_done">Gotowe</string>
     <string name="publish_sheet_share_text">Sprawdź aplikację, którą stworzyłem z VibeBuild! %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">Monetyzacja</string>
-    <string name="monetize_revenue_label">Przychód w tym miesiącu</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Włącz Monetyzację Reklam →</string>
-    <string name="monetize_description">Zarabiaj pieniądze, gdy ludzie używają twojej aplikacji. Umieszczamy reklamy i płacimy ci co miesiąc.</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id" translatable="false">YOUR_FACEBOOK_APP_ID</string>
@@ -324,8 +317,9 @@
     <string name="build_phase_generate">Generowanie</string>
     <string name="build_phase_validate">Walidacja</string>
     <string name="build_phase_fix">Poprawki</string>
-    <string name="build_phase_polish">Dopracowanie</string>
     <string name="build_phase_verify">Weryfikacja</string>
+    <string name="build_stage_queued">Oczekiwanie</string>
+    <string name="build_stage_done">Gotowe</string>
     <string name="build_chat_plan_title">Oto mój plan</string>
     <string name="build_chat_build_this">Zbuduj to</string>
     <string name="build_chat_edit_prompt">Edytuj opis</string>
@@ -400,8 +394,8 @@
     <string name="domain_invalid_own_address">Użyj własnej domeny, a nie adresu vibebuild.cc</string>
     <string name="custom_domain_unavailable">Domeny własne są teraz niedostępne. Spróbuj ponownie później.</string>
     <string name="custom_domain_pro_feature">Domeny własne to funkcja Pro</string>
-    <string name="live_preview_monetize_soon">Monetyzacja (wkrótce)</string>
     <string name="live_preview_change_hint">Co chcesz zmienić?</string>
+    <string name="live_preview_change_hint_after_down">Co należy zmienić?</string>
     <string name="live_preview_feedback_thanks">Dziękujemy za opinię!</string>
     <string name="live_preview_feedback_ask">Jak Ci się podoba?</string>
     <string name="cd_thumbs_up">Kciuk w górę</string>
@@ -409,9 +403,6 @@
     <string name="cd_improve_app">Ulepsz tę aplikację</string>
     <string name="cd_dismiss">Zamknij</string>
     <string name="project_detail_export_android">Eksportuj aplikację Android</string>
-    <string name="project_detail_preview_iphone">Podgląd na iPhonie (Expo Go)</string>
-    <string name="project_detail_ads_review">Zarabiaj na reklamach wyświetlanych w opublikowanej aplikacji. Monetyzacja reklam jest obecnie w trakcie weryfikacji i wkrótce będzie dostępna.</string>
-    <string name="project_detail_coming_soon">Wkrótce</string>
     <string name="project_detail_building_apk">Budowanie APK...</string>
     <string name="apps_pro_never_wait">Użytkownicy Pro nigdy nie czekają</string>
     <string name="apps_pro_never_wait_body">Darmowe moce do budowania są współdzielone. Pro zapewnia kolejkę priorytetową, szybsze kompilacje i brak błędów.</string>
@@ -557,4 +548,136 @@
     <string name="main_tweak_reminder_banner">Twoja pierwsza aplikacja jest gotowa na zmiany. Dotknij, aby ją zmienić.</string>
     <string name="ask_something_else">Coś innego</string>
     <string name="ask_own_hint">Napisz, czego chcesz</string>
+    <string name="build_notes_built">Co robi aplikacja</string>
+    <string name="build_notes_changed">Co się zmieniło</string>
+    <string name="build_notes_unchanged">W aplikacji nic nie zmieniono.</string>
+    <string name="build_notes_unchecked">Jeszcze niesprawdzone</string>
+    <string name="build_notes_next">Następny krok</string>
+    <string name="answer_reply_hint">Odpowiedz lub opisz aplikację do zbudowania</string>
+    <string name="preview_error_title">W tej aplikacji wystąpił błąd</string>
+    <string name="preview_error_fix">Napraw</string>
+    <string name="preview_error_dismiss">Odrzuć</string>
+    <string name="preview_error_request">Napraw ten błąd z podglądu: %1$s</string>
+
+    <!-- Collected data: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="app_data_title">Zebrane dane</string>
+    <string name="app_data_hint">To, co użytkownicy wysłali do Twojej opublikowanej aplikacji. Widzisz to tylko Ty.</string>
+    <string name="app_data_show">Pokaż dane</string>
+    <string name="app_data_hide">Ukryj dane</string>
+    <string name="app_data_loading">Wczytywanie danych…</string>
+    <string name="app_data_retry">Spróbuj ponownie</string>
+    <string name="app_data_empty">Nic jeszcze nie zebrano.</string>
+    <string name="app_data_target_published">Opublikowana aplikacja</string>
+    <string name="app_data_target_preview">Podgląd (dane testowe)</string>
+    <string name="app_data_table_line">%1$s · Wiersze: %2$d</string>
+    <string name="app_data_access_owner">Każda osoba widzi tylko swoje wpisy</string>
+    <string name="app_data_access_public_read">Wszyscy, zalogowani i niezalogowani</string>
+    <string name="app_data_access_authenticated">Wszyscy zalogowani</string>
+    <string name="app_data_access_private">Nikt w aplikacji</string>
+    <string name="app_data_access_inbox">Ty oraz każda osoba w zakresie swoich wpisów</string>
+    <string name="app_data_not_shown">Te wpisy należą do poszczególnych osób, więc nie są tu wyświetlane.</string>
+    <string name="app_data_view">Pokaż wiersze</string>
+    <string name="app_data_close">Zamknij</string>
+    <string name="app_data_no_rows">Ta tabela nie ma wierszy.</string>
+    <string name="app_data_submitter">Wysłał(a)</string>
+    <string name="app_data_created_at">Dodano</string>
+    <string name="app_data_cut_note">Długi tekst jest tu skrócony.</string>
+    <string name="app_data_page">Strona %1$d</string>
+    <string name="app_data_previous">Poprzednia</string>
+    <string name="app_data_next">Następna</string>
+    <string name="app_data_delete">Usuń</string>
+    <string name="app_data_delete_person">Usuń wszystko od tej osoby</string>
+    <string name="app_data_delete_row_title">Usunąć ten wiersz?</string>
+    <string name="app_data_delete_row_message">Tej czynności nie można cofnąć.</string>
+    <string name="app_data_delete_person_title">Usunąć wszystko od tej osoby?</string>
+    <string name="app_data_delete_person_message">Spowoduje to usunięcie jej wpisów we wszystkich tabelach, przesłanych plików i konta logowania. Tej czynności nie można cofnąć.</string>
+    <string name="app_data_row_deleted">Wiersz został usunięty.</string>
+    <string name="app_data_person_deleted">Wszystko od tej osoby zostało usunięte.</string>
+    <string name="app_data_error_unauthorized">Zaloguj się ponownie, aby zobaczyć dane.</string>
+    <string name="app_data_error_forbidden">Dane tej aplikacji może zobaczyć tylko jej twórca.</string>
+    <string name="app_data_error_rate_limited">Zbyt wiele żądań. Odczekaj minutę i spróbuj ponownie.</string>
+    <string name="app_data_error_too_large">To jest zbyt duże, aby wyświetlić tutaj.</string>
+    <string name="app_data_error_network">Połączenie nie powiodło się. Sprawdź internet i spróbuj ponownie.</string>
+    <string name="app_data_error_other">Coś poszło nie tak. Spróbuj ponownie.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Co dalej?</string>
+    <string name="nxt_idea_dark_mode">Dodaj tryb ciemny z przełącznikiem, który zapamięta mój wybór</string>
+    <string name="nxt_idea_save_here">Zapisz moje wpisy na tym urządzeniu, żeby były tu także następnym razem</string>
+    <string name="nxt_idea_export_csv">Pozwól mi wyeksportować moje wpisy do pliku CSV</string>
+    <string name="nxt_idea_chart">Dodaj wykres moich wpisów w czasie</string>
+    <string name="nxt_idea_search">Dodaj do listy pole wyszukiwania i filtry</string>
+    <string name="nxt_idea_edit_delete">Pozwól mi edytować i usuwać wpisy</string>
+    <string name="nxt_idea_categories">Pozwól mi sortować wpisy według kategorii</string>
+    <string name="nxt_idea_stats">Pokaż sumy, średnie i serie</string>
+    <string name="nxt_idea_goal">Pozwól mi ustawić cel i pokaż mój postęp</string>
+    <string name="nxt_idea_sound">Dodaj efekty dźwiękowe z przyciskiem wyciszania</string>
+    <string name="nxt_idea_best_score">Zapamiętaj mój najlepszy wynik na tym urządzeniu</string>
+    <string name="nxt_idea_levels">Dodaj łatwy, średni i trudny poziom</string>
+    <string name="nxt_idea_touch_controls">Dodaj sterowanie dotykowe na ekranie</string>
+    <string name="nxt_idea_pause">Dodaj przycisk pauzy</string>
+    <string name="nxt_idea_share">Dodaj przycisk udostępniania mojego wyniku</string>
+    <string name="nxt_idea_mobile">Lepiej dopasuj układ do małych ekranów telefonów</string>
+    <string name="nxt_idea_animations">Dodaj płynne animacje</string>
+    <string name="nxt_idea_print">Dodaj przycisk drukowania z czytelnym układem</string>
+    <string name="nxt_idea_undo">Dodaj przycisk cofania</string>
+    <string name="nxt_idea_settings">Pozwól mi zmieniać ustawienia, takie jak czasy i kolory</string>
+    <string name="nxt_idea_contact">Dodaj przycisk, który otworzy moją aplikację poczty, aby się ze mną skontaktować</string>
+    <string name="nxt_idea_faq">Dodaj sekcję z pytaniami i odpowiedziami</string>
+    <string name="nxt_idea_colors">Pozwól mi wybrać kolor wyróżniający</string>
+    <string name="nxt_idea_reset">Dodaj przycisk resetowania, który zapyta przed wyczyszczeniem</string>
+    <string name="nxt_idea_quiz_more">Dodaj więcej pytań i ekran z wynikiem końcowym</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Sugestie dla moich aplikacji</string>
+    <string name="nsug_settings_subtitle">Od czasu do czasu otrzymuj powiadomienie z pomysłami, co dodać do stworzonej przez Ciebie aplikacji. Dotyczy to wszystkich Twoich aplikacji.</string>
+    <string name="nsug_project_title">Sugestie dla tej aplikacji</string>
+    <string name="nsug_project_subtitle">Otrzymuj powiadomienie z pomysłami, co dodać do tej aplikacji.</string>
+    <string name="nsug_project_off_account">Sugestie są wyłączone dla wszystkich Twoich aplikacji. Włącz je w sekcji Konto.</string>
+    <string name="nsug_save_failed">Nie udało się zapisać. Spróbuj ponownie.</string>
+    <string name="nsug_channel_name">Pomysły dla Twoich aplikacji</string>
+    <string name="nsug_channel_desc">Okazjonalne pomysły, co dodać do stworzonej przez Ciebie aplikacji</string>
+    <string name="nsug_notice_title">Pomysły dla Twojej aplikacji</string>
+    <string name="nsug_notice_body_one">Jeden pomysł na kolejną funkcję. Dotknij, aby go zobaczyć.</string>
+    <string name="nsug_notice_body_many">Pomysły na kolejne funkcje: %1$d. Dotknij, aby je zobaczyć.</string>
+    <string name="nsug_action_stop_app">Wyłącz dla tej aplikacji</string>
+    <string name="nsug_action_stop_all">Wyłącz wszystkie</string>
+    <string name="nsug_stopped_app">Wyłączono dla tej aplikacji.</string>
+    <string name="nsug_stopped_all">Wyłączono dla wszystkich Twoich aplikacji.</string>
+
+    <string name="lc_consent_title">Pomożesz nam naprawiać problemy?</string>
+    <string name="lc_consent_body">Zezwól VibeBuild na wysyłanie raz dziennie anonimowych informacji o użytkowaniu na nasz własny serwer: losowego identyfikatora aplikacji, wersji aplikacji, modelu telefonu, wersji Androida, kraju, języka oraz ostatniego ekranu lub typu błędu. Jeśli odpowiesz na pytanie zadane po wystąpieniu problemu, wyślemy Twoją odpowiedź i wszelkie wpisane przez Ciebie notatki. Używamy tego do znajdowania i naprawiania problemów. Nigdy nie wysyłamy Twoich pomysłów na aplikacje, promptów ani tworzonych przez Ciebie aplikacji, a losowy identyfikator nie jest powiązany z Twoim kontem. Możesz to w każdej chwili wyłączyć w sekcji Konto.</string>
+    <string name="lc_consent_allow">Zezwól</string>
+    <string name="lc_settings_title">Anonimowe informacje o użytkowaniu</string>
+    <string name="lc_settings_subtitle">Wysyłaj do VibeBuild codzienny anonimowy raport i odpowiadaj na krótkie pytania po problemach</string>
+    <string name="lc_prompt_send">Wyślij</string>
+    <string name="lc_prompt_not_now">Nie teraz</string>
+    <string name="lc_prompt_never">Nie pytaj ponownie</string>
+    <string name="lc_prompt_note_hint">Coś jeszcze? (opcjonalnie, bez danych osobowych)</string>
+    <string name="lc_q_build_failed">Kompilacja nie powiodła się. Co się stało?</string>
+    <string name="lc_q_build_slow">Kompilacja trwała bardzo długo. Co się stało?</string>
+    <string name="lc_q_preview_failed">Podgląd się nie załadował. Co się stało?</string>
+    <string name="lc_q_publish_failed">Publikowanie nie powiodło się. Co się stało?</string>
+    <string name="lc_q_return">Witamy ponownie. Co Cię powstrzymywało?</string>
+    <string name="lc_o_broke">Pokazał błąd lub się zatrzymał</string>
+    <string name="lc_o_slow">Działał zbyt wolno</string>
+    <string name="lc_o_wrong">Wynik nie odpowiadał temu, o co prosiłem(-am)</string>
+    <string name="lc_o_other">Coś innego</string>
+    <string name="lc_r_not_working">Nie działało dobrze</string>
+    <string name="lc_r_forgot">Zapomniałem(-am) o tym</string>
+    <string name="lc_r_other_tool">Użyłem(-am) innego narzędzia</string>
+    <string name="lc_r_busy">Po prostu byłem(-am) zajęty(-a)</string>
+    <string name="lc_notice_body">VibeBuild wysyła raz dziennie anonimowe informacje o użytkowaniu na nasz własny serwer: losowy identyfikator aplikacji, wersję aplikacji, model telefonu, wersję Androida, kraj, język oraz ostatni ekran lub typ błędu. Jeśli odpowiesz na pytanie zadane po wystąpieniu problemu, wyślemy Twoją odpowiedź i wszelkie wpisane przez Ciebie notatki. Używamy tego do znajdowania i naprawiania problemów. Nigdy nie wysyłamy Twoich pomysłów na aplikacje, promptów ani tworzonych przez Ciebie aplikacji, a losowy identyfikator nie jest powiązany z Twoim kontem. Możesz to w każdej chwili wyłączyć w sekcji Konto.</string>
+    <string name="lc_notice_ok">Rozumiem</string>
+    <string name="lc_notice_turn_off">Wyłącz</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Usuń moje dane o użytkowaniu</string>
+    <string name="lifecycle_delete_subtitle">Usuwa anonimowy rekord użytkowania, który przechowujemy dla tej instalacji, i wyłącza udostępnianie danych o użytkowaniu.</string>
+    <string name="lifecycle_delete_id">ID instalacji: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Usunąć dane o użytkowaniu?</string>
+    <string name="lifecycle_delete_confirm_body">To usuwa z naszego serwera rekord użytkowania i wszystkie odpowiedzi przechowywane dla ID instalacji %1$s oraz wyłącza udostępnianie danych o użytkowaniu na tym telefonie. Nie można tego cofnąć.</string>
+    <string name="lifecycle_delete_confirm_ok">Usuń</string>
+    <string name="lifecycle_delete_cancel">Anuluj</string>
+    <string name="lifecycle_delete_done">Twoje dane o użytkowaniu zostały usunięte. Udostępnianie jest wyłączone.</string>
+    <string name="lifecycle_delete_failed">Nie można teraz usunąć. Nic nie zostało zmienione. Spróbuj ponownie później.</string>
 </resources>

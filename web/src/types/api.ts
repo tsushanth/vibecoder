@@ -95,6 +95,13 @@ export interface ProjectDetail {
   initialPrompt: string | null;
 }
 
+/** The addresses a project is served from (GET /api/projects/:id/preview-url). */
+export interface ProjectSiteResponse {
+  success: boolean;
+  previewUrl: string | null;
+  publishedUrl: string | null;
+}
+
 export interface ProjectDetailResponse {
   success: boolean;
   project: ProjectDetail;
@@ -216,17 +223,43 @@ export interface AddDomainResponse {
   verificationToken: string;
 }
 
+export interface DomainRecord {
+  type: string;
+  host: string;
+  fullName: string;
+  value: string;
+  ttl: number;
+}
+
+export interface DomainGuide {
+  kind: 'root' | 'subdomain';
+  recommended: DomainRecord[];
+  /** The record that proves the name is the creator's. Required before the name goes live. */
+  ownershipTxt?: DomainRecord | null;
+  notes: string[];
+}
+
 export interface DomainStatusResponse {
   success: boolean;
   hasDomain: boolean;
   domain: string | null;
   status: string | null;
   cnameTarget: string | null;
+  apexRecords?: { a: string[]; aaaa: string[] };
   txtRecord: string | null;
   txtValue: string | null;
   sslCertificateId: string | null;
   lastCheckedAt: string | null;
   createdAt: string | null;
+  // Sent only when the server runs the reworked flow.
+  state?: 'pending_dns' | 'waiting_certificate' | 'live' | 'failed';
+  guide?: DomainGuide;
+}
+
+export interface DomainCheckResponse {
+  success: boolean;
+  summary: string;
+  problems: { code: string; message: string; fix: string }[];
 }
 
 export interface VerifyDomainResponse {

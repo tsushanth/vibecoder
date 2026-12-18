@@ -21,6 +21,7 @@
     <string name="delete_label">Delete</string>
     <string name="public_label">Public</string>
     <string name="private_label">Private</string>
+    <string name="unlisted_label">Unlisted</string>
     <string name="sign_out">Sign Out</string>
 
     <!-- Tabs -->
@@ -202,10 +203,8 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">Your app is live!</string>
-    <string name="publish_sheet_subtitle">Share it with the world and start earning from ad placements in your app.</string>
     <string name="publish_sheet_open_browser">Open in Browser</string>
     <string name="publish_sheet_share">Share App</string>
-    <string name="publish_sheet_monetize">Enable Ad Monetization →</string>
     <string name="publish_sheet_done">Done</string>
     <string name="publish_sheet_share_text">Check out the app I built with VibeBuild! %s</string>
 
@@ -220,12 +219,6 @@
     <string name="version_restoring">Restoring version…</string>
     <string name="version_empty">No version history yet. Make some changes to start tracking versions!</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">Monetization</string>
-    <string name="monetize_revenue_label">Revenue this month</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Enable Ad Monetization →</string>
-    <string name="monetize_description">Earn money when people use your app. We place ads and pay you monthly.</string>
 
     <!-- Language Picker -->
     <string name="language_picker_title">Select Language</string>
@@ -272,6 +265,47 @@
     <string name="app_keys_pay_webhook_pending">Publish your app to get its webhook URL.</string>
     <string name="app_keys_copy_url">Copy URL</string>
     <string name="app_keys_copied">Copied</string>
+
+    <!-- Collected data (creator only; shown only while the server data view is on) -->
+    <string name="app_data_title">Collected data</string>
+    <string name="app_data_hint">What people sent to your published app. Only you can see this.</string>
+    <string name="app_data_show">Show data</string>
+    <string name="app_data_hide">Hide data</string>
+    <string name="app_data_loading">Loading the data…</string>
+    <string name="app_data_retry">Try again</string>
+    <string name="app_data_empty">Nothing has been collected yet.</string>
+    <string name="app_data_target_published">Published app</string>
+    <string name="app_data_target_preview">Preview (test data)</string>
+    <string name="app_data_table_line">%1$s · Rows: %2$d</string>
+    <string name="app_data_access_owner">Each person reads their own entries</string>
+    <string name="app_data_access_public_read">Everyone, signed in or not</string>
+    <string name="app_data_access_authenticated">Everyone who is signed in</string>
+    <string name="app_data_access_private">Nobody in the app</string>
+    <string name="app_data_access_inbox">You, and each person for their own entries</string>
+    <string name="app_data_not_shown">These entries belong to each person, so they are not shown here.</string>
+    <string name="app_data_view">View rows</string>
+    <string name="app_data_close">Close</string>
+    <string name="app_data_no_rows">This table has no rows.</string>
+    <string name="app_data_submitter">Sent by</string>
+    <string name="app_data_created_at">Added</string>
+    <string name="app_data_cut_note">Long text is shortened here.</string>
+    <string name="app_data_page">Page %1$d</string>
+    <string name="app_data_previous">Previous</string>
+    <string name="app_data_next">Next</string>
+    <string name="app_data_delete">Delete</string>
+    <string name="app_data_delete_person">Delete everything from this person</string>
+    <string name="app_data_delete_row_title">Delete this row?</string>
+    <string name="app_data_delete_row_message">This cannot be undone.</string>
+    <string name="app_data_delete_person_title">Delete everything from this person?</string>
+    <string name="app_data_delete_person_message">This deletes their entries in every table, their uploaded files and their sign-in. It cannot be undone.</string>
+    <string name="app_data_row_deleted">The row was deleted.</string>
+    <string name="app_data_person_deleted">Everything from that person was deleted.</string>
+    <string name="app_data_error_unauthorized">Sign in again to see the data.</string>
+    <string name="app_data_error_forbidden">Only the person who made this app can see its data.</string>
+    <string name="app_data_error_rate_limited">Too many requests. Wait a minute and try again.</string>
+    <string name="app_data_error_too_large">This is too large to show here.</string>
+    <string name="app_data_error_network">The connection failed. Check your internet and try again.</string>
+    <string name="app_data_error_other">Something went wrong. Try again.</string>
     <!-- Paywall -->
     <string name="paywall_title">Build without limits</string>
     <string name="paywall_subtitle">Unlock everything in VibeBuild</string>
@@ -324,8 +358,9 @@
     <string name="build_phase_generate">Generate</string>
     <string name="build_phase_validate">Validate</string>
     <string name="build_phase_fix">Fix</string>
-    <string name="build_phase_polish">Polish</string>
     <string name="build_phase_verify">Verify</string>
+    <string name="build_stage_queued">Waiting</string>
+    <string name="build_stage_done">Done</string>
     <string name="build_chat_plan_title">Here\'s my plan</string>
     <string name="build_chat_build_this">Build this</string>
     <string name="build_chat_edit_prompt">Edit prompt</string>
@@ -400,8 +435,8 @@
     <string name="domain_invalid_own_address">Use your own domain, not a vibebuild.cc address</string>
     <string name="custom_domain_unavailable">Custom domains aren\'t available right now. Please try again later.</string>
     <string name="custom_domain_pro_feature">Custom domains are a Pro feature</string>
-    <string name="live_preview_monetize_soon">Monetize (Coming Soon)</string>
     <string name="live_preview_change_hint">What would you like to change?</string>
+    <string name="live_preview_change_hint_after_down">What should change?</string>
     <string name="live_preview_feedback_thanks">Thanks for your feedback!</string>
     <string name="live_preview_feedback_ask">How\'s this?</string>
     <string name="cd_thumbs_up">Thumbs up</string>
@@ -409,9 +444,6 @@
     <string name="cd_improve_app">Improve this app</string>
     <string name="cd_dismiss">Dismiss</string>
     <string name="project_detail_export_android">Export Android App</string>
-    <string name="project_detail_preview_iphone">Preview on iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Earn revenue from ads shown on your deployed app. Ad monetization is currently under review and will be available soon.</string>
-    <string name="project_detail_coming_soon">Coming Soon</string>
     <string name="project_detail_building_apk">Building APK...</string>
     <string name="apps_pro_never_wait">Pro users never wait</string>
     <string name="apps_pro_never_wait_body">Free builders are shared. Pro gets you a priority queue, faster builds, and no failures.</string>
@@ -513,6 +545,8 @@
     <string name="progress_building_android">Building Android app...</string>
     <string name="progress_saving_apk">Saving APK...</string>
     <string name="stt_prompt">Describe your app idea...</string>
+    <!-- English only for now: shown just on the rare device with no speech recognition app. -->
+    <string name="stt_unavailable" translatable="false">Voice input isn\'t available on this device.</string>
     <string name="err_rate_limit">You\'ve reached the limit for now. Please try again a little later.</string>
     <string name="err_stream_empty">Empty response body</string>
     <string name="err_stream_error">Stream error</string>
@@ -557,4 +591,96 @@
     <string name="main_tweak_reminder_banner">Your first app is ready for a change. Tap to tweak it.</string>
     <string name="ask_something_else">Something else</string>
     <string name="ask_own_hint">Type what you want</string>
+    <string name="build_notes_built">What it does</string>
+    <string name="build_notes_changed">What changed</string>
+    <string name="build_notes_unchanged">Nothing in the app was changed.</string>
+    <string name="build_notes_unchecked">Not checked yet</string>
+    <string name="build_notes_next">Next step</string>
+    <string name="answer_reply_hint">Reply, or describe an app to build</string>
+    <string name="preview_error_title">This app ran into an error</string>
+    <string name="preview_error_fix">Fix this</string>
+    <string name="preview_error_dismiss">Dismiss</string>
+    <string name="preview_error_request">Fix this error from the preview: %1$s</string>
+
+    <!-- Next-step suggestions after a build or change (shown only while the server switch is on) -->
+    <string name="nxt_title">What next?</string>
+    <string name="nxt_idea_dark_mode">Add a dark mode with a switch that remembers my choice</string>
+    <string name="nxt_idea_save_here">Save my entries on this device so they are still here next time</string>
+    <string name="nxt_idea_export_csv">Let me export my entries to a CSV file</string>
+    <string name="nxt_idea_chart">Add a chart of my entries over time</string>
+    <string name="nxt_idea_search">Add a search box and filters to the list</string>
+    <string name="nxt_idea_edit_delete">Let me edit and delete entries</string>
+    <string name="nxt_idea_categories">Let me sort entries into categories</string>
+    <string name="nxt_idea_stats">Show totals, averages and streaks</string>
+    <string name="nxt_idea_goal">Let me set a goal and show my progress</string>
+    <string name="nxt_idea_sound">Add sound effects with a mute button</string>
+    <string name="nxt_idea_best_score">Keep my best score on this device</string>
+    <string name="nxt_idea_levels">Add easy, medium and hard levels</string>
+    <string name="nxt_idea_touch_controls">Add on-screen touch controls</string>
+    <string name="nxt_idea_pause">Add a pause button</string>
+    <string name="nxt_idea_share">Add a button to share my result</string>
+    <string name="nxt_idea_mobile">Make the layout fit small phone screens better</string>
+    <string name="nxt_idea_animations">Add smooth animations</string>
+    <string name="nxt_idea_print">Add a print button with a clean layout</string>
+    <string name="nxt_idea_undo">Add an undo button</string>
+    <string name="nxt_idea_settings">Let me change the settings, like times and colors</string>
+    <string name="nxt_idea_contact">Add a button that opens my email app to contact me</string>
+    <string name="nxt_idea_faq">Add a questions and answers section</string>
+    <string name="nxt_idea_colors">Let me pick the accent color</string>
+    <string name="nxt_idea_reset">Add a reset button that asks before clearing</string>
+    <string name="nxt_idea_quiz_more">Add more questions and a final score screen</string>
+
+    <!-- Next-step suggestion notices -->
+    <string name="nsug_settings_title">Suggestions for my apps</string>
+    <string name="nsug_settings_subtitle">Get a notice now and then with ideas for what to add to an app you made. This applies to all your apps.</string>
+    <string name="nsug_project_title">Suggestions for this app</string>
+    <string name="nsug_project_subtitle">Get a notice with ideas for what to add to this app.</string>
+    <string name="nsug_project_off_account">Suggestions are turned off for all your apps. Turn them on in Account.</string>
+    <string name="nsug_save_failed">Could not save. Try again.</string>
+    <string name="nsug_channel_name">Ideas for your apps</string>
+    <string name="nsug_channel_desc">Occasional ideas for what to add to an app you made</string>
+    <string name="nsug_notice_title">Ideas for your app</string>
+    <string name="nsug_notice_body_one">One idea for what to add next. Tap to see it.</string>
+    <string name="nsug_notice_body_many">%1$d ideas for what to add next. Tap to see them.</string>
+    <string name="nsug_action_stop_app">Stop for this app</string>
+    <string name="nsug_action_stop_all">Stop all</string>
+    <string name="nsug_stopped_app">Stopped for this app.</string>
+    <string name="nsug_stopped_all">Stopped for all your apps.</string>
+
+    <!-- Install lifecycle record + short questions after a problem (OFF by default; see docs/uninstall-capture.md). lc_consent_* is the Allow wording for the EEA, UK and Switzerland; lc_notice_* is the one-time notice elsewhere. Machine-translated: needs a native read before the feature is turned on. -->
+    <string name="lc_consent_title">Help us fix problems?</string>
+    <string name="lc_consent_body">Allow VibeBuild to send anonymous usage information to our own server once a day: a random app ID, app version, phone model, Android version, country, language, and the last screen or error type. If you answer a question we ask after a problem, we send your answer and any note you type. We use this to find and fix problems. We never send your app ideas, prompts or the apps you build, and the random ID is not linked to your account. You can turn this off in Account at any time.</string>
+    <string name="lc_consent_allow">Allow</string>
+    <string name="lc_notice_body">VibeBuild sends anonymous usage information to our own server once a day: a random app ID, app version, phone model, Android version, country, language, and the last screen or error type. If you answer a question we ask after a problem, we send your answer and any note you type. We use this to find and fix problems. We never send your app ideas, prompts or the apps you build, and the random ID is not linked to your account. You can turn this off in Account at any time.</string>
+    <string name="lc_notice_ok">Got it</string>
+    <string name="lc_notice_turn_off">Turn off</string>
+    <string name="lc_settings_title">Anonymous usage information</string>
+    <string name="lc_settings_subtitle">Send VibeBuild a daily anonymous record and answer short questions after problems</string>
+    <string name="lc_prompt_send">Send</string>
+    <string name="lc_prompt_not_now">Not now</string>
+    <string name="lc_prompt_never">Don\'t ask again</string>
+    <string name="lc_prompt_note_hint">Anything else? (optional, no personal details)</string>
+    <string name="lc_q_build_failed">Your build did not work. What happened?</string>
+    <string name="lc_q_build_slow">Your build took a very long time. What happened?</string>
+    <string name="lc_q_preview_failed">The preview did not load. What happened?</string>
+    <string name="lc_q_publish_failed">Publishing did not work. What happened?</string>
+    <string name="lc_q_return">Welcome back. What kept you away?</string>
+    <string name="lc_o_broke">It showed an error or stopped</string>
+    <string name="lc_o_slow">It was too slow</string>
+    <string name="lc_o_wrong">The result was not what I asked for</string>
+    <string name="lc_o_other">Something else</string>
+    <string name="lc_r_not_working">It was not working well</string>
+    <string name="lc_r_forgot">I forgot about it</string>
+    <string name="lc_r_other_tool">I used another tool</string>
+    <string name="lc_r_busy">Just busy</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Delete my usage data</string>
+    <string name="lifecycle_delete_subtitle">Removes the anonymous usage record we hold for this install and turns usage sharing off.</string>
+    <string name="lifecycle_delete_id">Install ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Delete usage data?</string>
+    <string name="lifecycle_delete_confirm_body">This deletes the usage record and any answers we hold for install ID %1$s from our server and turns usage sharing off on this phone. It cannot be undone.</string>
+    <string name="lifecycle_delete_confirm_ok">Delete</string>
+    <string name="lifecycle_delete_cancel">Cancel</string>
+    <string name="lifecycle_delete_done">Your usage data was deleted. Usage sharing is off.</string>
+    <string name="lifecycle_delete_failed">Could not delete right now. Nothing was changed. Please try again later.</string>
 </resources>

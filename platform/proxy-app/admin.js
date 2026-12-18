@@ -1,5 +1,6 @@
 // Service-to-service admin API: register apps and manage their secrets. Called by the VibeBuild backend after it has
 // authenticated the creator and checked they own the app. Write-only for secrets: values can be set and deleted, never read.
+import { makerTag } from '../auth/maker.js';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { validateManifest } from '../vibe-proxy/manifest.js';
 import { resolveManifest } from '../vibe-proxy/builtins.js';
@@ -16,14 +17,14 @@ const digest = (s) => createHash('sha256').update(String(s)).digest();
 const json = (status, body) => ({ status, body });
 const noBody = (status) => ({ status });
 
-export const ADMIN_SUBS = ['secrets', 'ensure', 'enabled', 'domains', 'manifest', 'copy-secrets', 'schema', 'jobs', 'usage', 'limits', 'verify'];
+export const ADMIN_SUBS = ['secrets', 'ensure', 'enabled', 'domains', 'manifest', 'copy-secrets', 'schema', 'jobs', 'usage', 'limits', 'verify', 'data', 'stripe-connection', 'maker'];
 export const ADMIN_PATH = new RegExp(`^/admin/apps/([^/]+)(?:/(${ADMIN_SUBS.join('|')})(?:/([^/]+))?)?$`);
 export const ADMIN_BODY_LIMIT = 8192;
 // a full schema (20 tables x 30 columns) is bigger than the other admin payloads; the backend caps the schema file it reads at 64 KB, so this leaves room for the wrapper and for a direct caller
 export const SCHEMA_BODY_LIMIT = 131072;
 const MAX_SCHEMA_ERRORS = 20;
 
-export function createAdmin({ token, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, secretStore, limiterStore, baseDomain, dataExecutor, jobsAdmin, usageAdmin, verifyAdmin, now = () => Date.now() }) {
+export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, secretStore, limiterStore, baseDomain, dataExecutor, jobsAdmin, usageAdmin, verifyAdmin, dataAdmin, inboxEnabled = false, guestEnabled = false, makerStore = null, masterKey = null, now = () => Date.now() }) {
     const expected = digest(token);
     const minute = () => Math.floor(now() / 60_000);
     const validDomains = (domains) => Array.isArray(domains) && domains.length <= MAX_DOMAINS && domains.every((d) => typeof d === 'string' && HOSTNAME.test(d) && !d.endsWith(`.${baseDomain}`) && d !== baseDomain);
@@ -54,6 +55,16 @@ export function createAdmin({ token, appStore, upsertApp, ensureApp, setEnabled,
             // and, when it sells things, how many catalog items: a count only (the key-entry screen asks for the Stripe keys on that basis)
             const catalog = app.manifest?.pay?.catalog;
             return json(200, { enabled: app.enabled, connectors, ...(Array.isArray(catalog) ? { pay: { items: catalog.length } } : {}) });
+        }
+
+        if (!sub && req.method === 'DELETE') {
+            // Removes the app and everything of its end users: stored files, its database, accounts, jobs, limits. Called by the VibeBuild
+            // backend when a project or account is deleted. Answers 404 for an app that is not registered (nothing to remove).
+            if (!purgeApp) return json(503, { error: 'purge_unavailable' });
+            const out = await purgeApp(appId);
+            if (!out.ok) return json(503, { error: out.code || 'purge_failed' });
+            if (!out.existed) return json(404, { error: 'unknown_app' });
+            return json(200, { purged: true, files: out.files, schema: out.schema });
         }
 
         if (!sub) {
@@ -96,7 +107,7 @@ export function createAdmin({ token, appStore, upsertApp, ensureApp, setEnabled,
             if (!(await appStore.get(appId))) return json(404, { error: 'unknown_app' });
             const body = await req.readBody(SCHEMA_BODY_LIMIT);
             if (body.error) return json(body.error, { error: body.error === 413 ? 'request_too_large' : 'bad_json' });
-            const v = validateSpec(body.value.spec);
+            const v = validateSpec(body.value.spec, { allowInbox: inboxEnabled, allowGuest: guestEnabled, allowMakerWrite: !!makerStore });
             if (!v.ok) return json(400, { error: 'invalid_schema', errors: v.errors.slice(0, MAX_SCHEMA_ERRORS) });
             const out = await dataExecutor.planSchema({ appId, spec: v.spec });
             if (!out.ok) return json(400, { error: 'invalid_schema', errors: (out.errors || []).slice(0, MAX_SCHEMA_ERRORS) });
@@ -115,10 +126,11 @@ export function createAdmin({ token, appStore, upsertApp, ensureApp, setEnabled,
             const body = await req.readBody(SCHEMA_BODY_LIMIT);
             if (body.error) return json(body.error, { error: body.error === 413 ? 'request_too_large' : 'bad_json' });
             const allow = body.value.allowDestructive === undefined ? false : body.value.allowDestructive;
-            if (typeof allow !== 'boolean') return json(400, { error: 'invalid_allow_destructive' });
-            const v = validateSpec(body.value.spec);
+            const wider = body.value.allowWiderAccess === undefined ? false : body.value.allowWiderAccess;
+            if (typeof allow !== 'boolean' || typeof wider !== 'boolean') return json(400, { error: 'invalid_allow_destructive' });
+            const v = validateSpec(body.value.spec, { allowInbox: inboxEnabled, allowGuest: guestEnabled, allowMakerWrite: !!makerStore });
             if (!v.ok) return json(400, { error: 'invalid_schema', errors: v.errors.slice(0, MAX_SCHEMA_ERRORS) });
-            const out = await dataExecutor.applySchema({ appId, spec: v.spec, allowDestructive: allow });
+            const out = await dataExecutor.applySchema({ appId, spec: v.spec, allowDestructive: allow, allowWiderAccess: wider });
             if (out.ok) return json(200, { version: out.version, applied: out.applied });
             const errors = out.errors || [];
             if (errors.some((e) => e.code === 'destructive_change_needs_confirmation')) return json(409, { error: 'destructive_change_needs_confirmation', destructive: out.destructive || [] });
@@ -135,9 +147,31 @@ export function createAdmin({ token, appStore, upsertApp, ensureApp, setEnabled,
             return usageAdmin({ appId, sub, method: req.method, query: req.query, readBody: req.readBody });   // see ../vibe-proxy/usage-admin.js
         }
 
+        if (sub === 'data') {
+            if (!dataAdmin) return json(404, { error: 'not_found' });   // see ../data/adminData.js
+            return dataAdmin({ appId, name, method: req.method, query: req.query });
+        }
+
         if (sub === 'verify') {
             if (!verifyAdmin) return json(404, { error: 'not_found' });
             return verifyAdmin({ appId, name, method: req.method, query: req.query, readBody: req.readBody });   // see ../verify/admin.js
+        }
+
+        if (sub === 'stripe-connection') {
+            // Stripe Connect: the connected account an app sells through (account id and status only; never a key). Written by the
+            // backend after the creator connects, removed when they disconnect. See ../pay/connect.js.
+            if (name !== undefined || !connectStore) return json(404, { error: 'not_found' });
+            if (!(await appStore.get(appId))) return json(404, { error: 'unknown_app' });
+            if (req.method === 'GET') return json(200, { connection: await connectStore.get(appId) });
+            if (req.method === 'DELETE') { await connectStore.delete(appId); return noBody(204); }
+            if (req.method !== 'PUT') return json(405, { error: 'method_not_allowed' });
+            const body = await req.readBody(ADMIN_BODY_LIMIT);
+            if (body.error) return json(body.error, { error: body.error === 413 ? 'request_too_large' : 'bad_json' });
+            const { accountId, livemode, chargesEnabled = false, detailsSubmitted = false } = body.value || {};
+            if (typeof accountId !== 'string' || !/^acct_[A-Za-z0-9]{1,64}$/.test(accountId) || typeof livemode !== 'boolean'
+                || typeof chargesEnabled !== 'boolean' || typeof detailsSubmitted !== 'boolean') return json(400, { error: 'invalid_connection' });
+            await connectStore.set(appId, { accountId, livemode, chargesEnabled, detailsSubmitted });
+            return noBody(204);
         }
 
         if (sub === 'copy-secrets') {
@@ -150,6 +184,22 @@ export function createAdmin({ token, appStore, upsertApp, ensureApp, setEnabled,
             if (typeof from !== 'string' || !APP_ID.test(from) || from === appId || typeof replace !== 'boolean') return json(400, { error: 'invalid_source' });
             if (!(await appStore.get(appId)) || !(await appStore.get(from))) return json(404, { error: 'unknown_app' });
             return json(200, { copied: await copySecrets(from, appId, { replace }) });
+        }
+
+        if (sub === 'maker') {
+            // The app's maker (auth/maker.js): { email } sets it, { email: null } removes it. Only a keyed hash is stored; the address is
+            // never echoed. 404 while MAKER_ROLE_ENABLED is off, so the backend treats the feature as absent.
+            if (!makerStore) return json(404, { error: 'not_found' });
+            if (name !== undefined) return json(404, { error: 'not_found' });
+            if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
+            const body = await req.readBody(ADMIN_BODY_LIMIT);
+            if (body.error) return json(body.error, { error: body.error === 413 ? 'request_too_large' : 'bad_json' });
+            const email = body.value.email;
+            if (email !== null && typeof email !== 'string') return json(400, { error: 'invalid_email' });
+            const tag = email === null ? null : makerTag(masterKey, appId, email);
+            if (email !== null && !tag) return json(400, { error: 'invalid_email' });
+            if (!(await makerStore.set(appId, tag))) return json(404, { error: 'unknown_app' });
+            return noBody(204);
         }
 
         if (sub === 'ensure' || sub === 'enabled' || sub === 'domains') {

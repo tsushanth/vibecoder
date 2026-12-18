@@ -65,6 +65,9 @@ fun AccountScreen(
         "en", "es", "fr", "de", "ja", "zh-CN", "zh-TW", "zh-HK", "ko", "pt-BR", "it", "hi",
         "ar", "id", "ms", "nl", "pl", "ru", "th", "tl", "tr", "vi",
         "cs", "el", "fi", "hu", "ro", "sv", "uk",
+        "he", "da", "nb", "bg", "hr", "sk", "sl", "sr", "lt", "lv", "ca", "bn", "ta", "te", "mr", "gu", "kn", "ml", "fa", "sw",
+        "af", "az", "be", "bs", "et", "eu", "gl", "hy", "is", "ka", "kk", "mk", "mn", "ne", "pa", "si", "sq", "ur",
+        "zu", "my", "km", "lo", "am", "ky", "uz",
     )
 
     val currentLocale = AppCompatDelegate.getApplicationLocales().toLanguageTags().ifEmpty { "en" }
@@ -383,6 +386,10 @@ fun AccountScreen(
                     onClick = { showLanguageDialog = true }
                 )
                 HorizontalDivider(color = DarkBorder)
+                // Idea notices: one switch for every app (the row stays out until the server has the setting)
+                com.kreativekoala.vibecoder.ui.suggestions.SuggestionAccountSwitch()
+                // Daily anonymous record + short questions after a problem: the row exists only while that feature is switched on
+                com.kreativekoala.vibecoder.ui.lifecycle.LifecycleAccountSwitch()
                 // Usage count: the Telegram row is on screen (once per app launch)
                 LaunchedEffect(Unit) { com.kreativekoala.vibecoder.ui.telegram.PromoEvents.impression(com.kreativekoala.vibecoder.ui.telegram.PromoEvents.Surface.ACCOUNT_ROW) }
                 SettingsRow(
@@ -487,5 +494,12 @@ private fun languageEndonym(code: String): String {
 /** True when the language tags [a] (first one of a list) and [b] are the same shipped language; zh-CN, zh-TW and zh-HK are three different ones. */
 private fun sameLanguage(a: String, b: String): Boolean {
     val x = AppLanguage.tagFor(java.util.Locale.forLanguageTag(a.substringBefore(',')))
-    return x != null && x == AppLanguage.tagFor(java.util.Locale.forLanguageTag(b))
+    if (x != null) return x == AppLanguage.tagFor(java.util.Locale.forLanguageTag(b))
+    // Wave-1 languages (he, da, nb, ...) are UI-only: AppLanguage does not know them, so compare the base language ("iw" is "he", "no" is "nb").
+    fun base(tag: String) = when (val l = java.util.Locale.forLanguageTag(tag).language) { "iw" -> "he"; "no" -> "nb"; else -> l }
+    return base(b) in UI_ONLY_LANGUAGES && base(a.substringBefore(',')) == base(b)
 }
+
+private val UI_ONLY_LANGUAGES = setOf("he", "da", "nb", "bg", "hr", "sk", "sl", "sr", "lt", "lv", "ca", "bn", "ta", "te", "mr", "gu", "kn", "ml", "fa", "sw",
+    "af", "az", "be", "bs", "et", "eu", "gl", "hy", "is", "ka", "kk", "mk", "mn", "ne", "pa", "si", "sq", "ur",
+    "zu", "my", "km", "lo", "am", "ky", "uz")

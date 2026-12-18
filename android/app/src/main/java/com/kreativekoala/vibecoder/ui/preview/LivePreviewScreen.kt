@@ -1,13 +1,14 @@
 package com.kreativekoala.vibecoder.ui.preview
 
+import com.kreativekoala.vibecoder.ui.apps.share.FirstVisitorKit
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -23,24 +24,33 @@ import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.ThumbUp
-import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.kreativekoala.vibecoder.R
+import com.kreativekoala.vibecoder.data.model.TweakOutcome
+import com.kreativekoala.vibecoder.service.FirebaseAnalyticsHelper
+import com.kreativekoala.vibecoder.ui.components.TweakOutcomeCard
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents
 import com.kreativekoala.vibecoder.ui.theme.*
+import com.kreativekoala.vibecoder.util.CopyFeedback
 import com.kreativekoala.vibecoder.util.rememberSpeechRecognizer
 import java.io.File
 
@@ -59,10 +69,13 @@ fun LivePreviewScreen(
     showDeployDialog: Boolean,
     onDeployConfirm: (String) -> Unit,
     onDeployDismiss: () -> Unit,
-    /** The text, and "suggestion" when it is the [initialTweak] idea left unchanged (null when typed). */
+    /** The text, and "suggestion" when it is the [initialTweak] idea left unchanged, "next_step_chip" for a suggestion chip (null when typed). */
     onTweak: (String, String?) -> Unit = { _, _ -> },
     /** A suggested tweak to put in the change box when the screen opens (the next-step ideas). The bar opens with it. */
     initialTweak: String? = null,
+    /** Words of a change that did not go through: put back in the box, and reported when the person empties it. */
+    draftTweak: String? = null,
+    onDraftDropped: () -> Unit = {},
     isTweaking: Boolean = false,
     tweakPhase: String = "",
     onFeedback: (String) -> Unit = {},
@@ -70,15 +83,26 @@ fun LivePreviewScreen(
     versionNumber: Int = 0,
     onVersionHistoryClick: () -> Unit = {},
     /** [deployedUrl] as its creator should open it, so the visit is not counted. The plain address is what is shown and shared. */
-    openUrl: String? = null
+    openUrl: String? = null,
+    /** What the last change came back with: an answer in words, or the builder's notes. */
+    tweakOutcome: TweakOutcome? = null,
+    onTweakOutcomeDismissed: () -> Unit = {},
+    /** "Fix this" on errors the app threw here: the change to send, and the errors. Without it none are collected. */
+    onFixErrors: ((String, List<String>) -> Unit)? = null
 ) {
     var reloadTrigger by remember { mutableIntStateOf(0) }
+    // what the app on screen has thrown; a reload or a new build starts clean
+    var runtimeErrors by remember(bundleDir?.absolutePath, previewUrl, reloadTrigger) { mutableStateOf(emptyList<String>()) }
+    var errorsPutAway by remember(bundleDir?.absolutePath, previewUrl, reloadTrigger) { mutableStateOf(false) } // a repeating error must not bring the card back
+    val onRuntimeError: ((String) -> Unit)? = if (onFixErrors == null) null else { error -> runtimeErrors = PreviewErrors.add(runtimeErrors, error) }
     var subdomain by remember { mutableStateOf("") }
     var tweakText by remember { mutableStateOf(initialTweak.orEmpty()) }
     var showTweakBar by remember { mutableStateOf(initialTweak != null) }
     val tweakFocusRequester = remember { FocusRequester() }
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
+
+    LaunchedEffect(Unit) { FirebaseAnalyticsHelper.logLivePreviewOpened() }
 
     // Voice input
     val (_, launchSpeech) = rememberSpeechRecognizer { spokenText ->
@@ -104,10 +128,21 @@ fun LivePreviewScreen(
         } else if (wasTweaking) {
             // tweak just transitioned true → false: success path.
             wasTweaking = false
-            reloadTrigger++
-            if (showTweakBar && tweakText.isBlank()) {
-                showTweakBar = false
+            // An answer in words changed nothing: keep the app as the person left it, and the box open to reply.
+            if (tweakOutcome?.reply == null) {
+                reloadTrigger++
+                if (showTweakBar && tweakText.isBlank()) {
+                    showTweakBar = false
+                }
             }
+        }
+    }
+
+    // A change that did not go through: its words come back to the box (declared after the collapse above so it wins).
+    LaunchedEffect(draftTweak) {
+        if (draftTweak != null && tweakText.isBlank()) {
+            tweakText = draftTweak
+            showTweakBar = true
         }
     }
 
@@ -153,7 +188,7 @@ fun LivePreviewScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = stringResource(R.string.publish_sheet_subtitle),
+                    text = stringResource(R.string.publish_visibility_link),
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -187,6 +222,7 @@ fun LivePreviewScreen(
                             putExtra(Intent.EXTRA_TEXT, shareText)
                         }
                         context.startActivity(Intent.createChooser(intent, shareLabel))
+                        FirebaseAnalyticsHelper.logProjectShared()
                     },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
@@ -198,21 +234,9 @@ fun LivePreviewScreen(
                     Text(stringResource(R.string.publish_sheet_share), color = VibePurple, fontWeight = FontWeight.SemiBold)
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Monetize CTA (coming soon)
-                OutlinedButton(
-                    onClick = { /* Monetization coming soon */ },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, VibeGreen.copy(alpha = 0.5f)),
-                    contentPadding = PaddingValues(vertical = 14.dp),
-                    enabled = false
-                ) {
-                    Icon(Icons.Default.TrendingUp, contentDescription = null, tint = VibeGreen.copy(alpha = 0.5f), modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.live_preview_monetize_soon), color = VibeGreen.copy(alpha = 0.5f), fontWeight = FontWeight.SemiBold)
-                }
+                Spacer(modifier = Modifier.height(20.dp))
+                // just published: no visits yet, so only the QR code and the WhatsApp / Telegram buttons
+                FirstVisitorKit(url = deployedUrl, visits = null, showVisits = false)
 
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -278,6 +302,7 @@ fun LivePreviewScreen(
             .fillMaxSize()
             .background(DarkBackground)
             .statusBarsPadding()
+            .navigationBarsPadding() // the change box's imePadding below then adds only what the keyboard covers beyond it
     ) {
         // Top bar
         TopAppBar(
@@ -386,7 +411,8 @@ fun LivePreviewScreen(
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = DarkSurface,
                 titleContentColor = TextPrimary
-            )
+            ),
+            expandedHeight = 52.dp // slim: the preview is what matters on this screen
         )
 
         // Deployed URL banner
@@ -419,6 +445,7 @@ fun LivePreviewScreen(
                         IconButton(
                             onClick = {
                                 clipboardManager.setText(AnnotatedString(deployedUrl))
+                                CopyFeedback.show(context)
                             },
                             modifier = Modifier.size(32.dp)
                         ) {
@@ -441,6 +468,7 @@ fun LivePreviewScreen(
                                     putExtra(Intent.EXTRA_TEXT, shareText)
                                 }
                                 context.startActivity(Intent.createChooser(intent, shareLabel))
+                                FirebaseAnalyticsHelper.logProjectShared()
                             },
                             modifier = Modifier.size(32.dp)
                         ) {
@@ -481,7 +509,13 @@ fun LivePreviewScreen(
                     )
                 }
                 IconButton(
-                    onClick = { onFeedback("down") },
+                    onClick = {
+                        onFeedback("down")
+                        // Give the next step: open the change box with the keyboard, unless a change is already running.
+                        if (!isTweaking) {
+                            if (showTweakBar) tweakFocusRequester.requestFocus() else showTweakBar = true
+                        }
+                    },
                     enabled = feedbackSent == null,
                     modifier = Modifier.size(36.dp)
                 ) {
@@ -502,7 +536,8 @@ fun LivePreviewScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                reloadTrigger = reloadTrigger
+                reloadTrigger = reloadTrigger,
+                onRuntimeError = onRuntimeError
             )
         } else if (bundleDir != null) {
             WebViewComposable(
@@ -510,19 +545,48 @@ fun LivePreviewScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                reloadTrigger = reloadTrigger
+                reloadTrigger = reloadTrigger,
+                onRuntimeError = onRuntimeError
             )
         }
 
-        // Bottom area: either expanded tweak bar or collapsed "Improve" FAB
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .imePadding()
-                .animateContentSize()
-        ) {
-            if (showTweakBar || isTweaking) {
+        if (onFixErrors != null && runtimeErrors.isNotEmpty() && !errorsPutAway && !isTweaking) {
+            val errors = runtimeErrors
+            val request = stringResource(R.string.preview_error_request, PreviewErrors.short(errors.first()))
+            LaunchedEffect(Unit) { NextStepEvents.previewErrorShown(previewUrl ?: bundleDir?.absolutePath.orEmpty()) }
+            PreviewErrorCard(
+                errors = errors,
+                enabled = !isTweaking,
+                onFix = {
+                    errorsPutAway = true
+                    showTweakBar = true
+                    onFixErrors(request, errors)
+                },
+                onDismiss = { errorsPutAway = true },
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+            )
+        }
+
+        tweakOutcome?.let {
+            TweakOutcomeCard(
+                it, onTweakOutcomeDismissed, Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                onNextStep = { text -> onTweak(text, com.kreativekoala.vibecoder.ui.nextstep.NextStep.VIA_CHIP) },
+                chipsEnabled = !isTweaking,
+                compact = true
+            )
+        }
+
+        // Bottom area: the change box, or (closed) a slim bar that opens it. Only this box follows the keyboard (imePadding);
+        // the preview above keeps the rest of the screen.
+        if (!showTweakBar && !isTweaking) {
+            CollapsedChangeBar(onOpen = { showTweakBar = true }, onVoice = { launchSpeech() })
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .imePadding()
+                    .animateContentSize()
+            ) {
                 Surface(
                     color = DarkSurface,
                     modifier = Modifier.fillMaxWidth()
@@ -542,19 +606,25 @@ fun LivePreviewScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.Bottom // the buttons stay by the last line as the box grows
                         ) {
                             OutlinedTextField(
                                 value = tweakText,
-                                onValueChange = { tweakText = it },
+                                onValueChange = { tweakText = it; if (it.isBlank() && draftTweak != null) onDraftDropped() },
                                 modifier = Modifier
                                     .weight(1f)
                                     .focusRequester(tweakFocusRequester),
                                 placeholder = {
-                                    Text(stringResource(R.string.live_preview_change_hint), color = TextTertiary)
+                                    Text(
+                                        stringResource(if (feedbackSent == "down" && tweakText.isEmpty()) R.string.live_preview_change_hint_after_down else R.string.live_preview_change_hint),
+                                        color = TextTertiary
+                                    )
                                 },
                                 enabled = !isTweaking,
-                                singleLine = true,
+                                // a change is a sentence or two: it wraps (up to 4 lines, so the preview keeps its room), Enter adds a line
+                                singleLine = false,
+                                maxLines = 4,
+                                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Default),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = VibePurple,
                                     unfocusedBorderColor = DarkBorder,
@@ -607,22 +677,48 @@ fun LivePreviewScreen(
                         }
                     }
                 }
-            } else {
-                // "Improve" FAB — shown when tweak bar is collapsed
-                FloatingActionButton(
-                    onClick = { showTweakBar = true },
-                    containerColor = VibePurple,
-                    shape = CircleShape,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(16.dp)
-                ) {
-                    Icon(
-                        Icons.Default.Edit,
-                        contentDescription = stringResource(R.string.cd_improve_app),
-                        tint = Color.White
-                    )
-                }
+            }
+        }
+    }
+}
+
+/**
+ * The change box while it is closed: one slim row under the preview, so it never covers the app the way a floating button
+ * would (generated apps often have their own buttons or tabs in the bottom corner). Tap it to type, or the mic to speak.
+ */
+@Composable
+private fun CollapsedChangeBar(onOpen: () -> Unit, onVoice: () -> Unit) {
+    Surface(color = DarkSurface, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val improve = stringResource(R.string.cd_improve_app)
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(DarkSurfaceVariant)
+                    .clickable(onClickLabel = improve, onClick = onOpen)
+                    .semantics(mergeDescendants = true) { contentDescription = improve }
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Default.Edit, contentDescription = null, tint = VibePurple, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.live_preview_change_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextTertiary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Spacer(modifier = Modifier.width(4.dp))
+            IconButton(onClick = onVoice, modifier = Modifier.size(40.dp)) {
+                Icon(Icons.Default.Mic, contentDescription = stringResource(R.string.create_cd_voice_input), tint = TextSecondary)
             }
         }
     }

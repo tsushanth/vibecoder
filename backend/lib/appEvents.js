@@ -40,7 +40,7 @@ export const EVENTS = Object.freeze([
     'push_opened',
     // First-build path to publish and tweak (docs/first-build-next-step.md). first_build_completed: the person's first ready build, written by the
     // server (lib/buildEvents.js). The *_prompt_* events are the Android next-step card and the next-day reminder, written by POST /api/events/next-step.
-    // tweak_submitted: a change request accepted by the server, with props.via (suggestion | typed). A publish is the existing `publish` event.
+    // tweak_submitted: a change request accepted by the server, with props.via (suggestion | typed | fix_error). A publish is the existing `publish` event.
     'first_build_completed',
     'publish_prompt_shown',
     'publish_prompt_tapped',
@@ -54,10 +54,52 @@ export const EVENTS = Object.freeze([
     'question_option_chosen',
     'question_free_text',
     'question_abandoned',
+    // A greeting or a question was answered in words (lib/collabFlow.js): nothing was built or changed, and nothing was counted.
+    'answer_shown',
+    // A finished build or change went out with the builder's notes (what it did, what was not checked, a next step) to a client
+    // that can show them. props.unchanged: a change that left every file as it was. The words are never stored.
+    'notes_sent',
+    // Next-step suggestions after a build or change (lib/collabFlow.js, worker/lib/nextsteps.js). next_steps_sent: the API gave them to a client
+    // that can show them (props.count, source, build_kind); next_steps_shown / next_step_tapped: the client showed them / the person tapped one
+    // (POST /api/events/next-step; props.slot, idea); next_steps_followup: a change request arrived for the project within 10 minutes of
+    // sending them (props.via next_step_chip or typed). The words are never stored, only the closed idea id.
+    'next_steps_sent',
+    'next_steps_shown',
+    'next_step_tapped',
+    'next_steps_followup',
+    // Notifications that suggest next steps for an existing project (scripts/next-step-notify.mjs, routes/suggestions.routes.js). _sent: one was
+    // sent (props.channel push or email, count of ideas); _opened: the person tapped it (first time only); next_step_switch: a switch was turned
+    // on or off (props.scope account or project, enabled, switch_via app, email_link or push_action). Ids and closed codes only, never words.
+    'next_step_notification_sent',
+    'next_step_notification_opened',
+    'next_step_switch',
+    // The maker saw an error their app threw in the preview (POST /api/events/preview-error). A tap on "Fix this" is the change itself:
+    // tweak_submitted / tweak_ready / tweak_failed with props.via fix_error. No error text is stored.
+    'preview_error_shown',
+    // A change that needed none: the builder said so, or sent the files back as they were. Not a failure, and given back.
+    'tweak_unchanged',
+    // Reach (names only, no content). code_viewed / zip_downloaded: a project's files were opened in the code view or downloaded as a ZIP
+    // (routes/codeAccess.routes.js). domain_added: a custom address was added to a project. domain_verified: its address checked out and
+    // it went live. pwa_installed: a visitor installed a published app to their home screen (the app's own page reports it).
+    'code_viewed',
+    'zip_downloaded',
+    'domain_added',
+    'domain_verified',
+    'pwa_installed',
+    // Android app export (POST /api/projects/:id/export-apk). export_opened: the app opened the download link (POST /api/events/export-opened). Names and a few codes only.
+    'export_started',
+    'export_ready',
+    'export_failed',
+    'export_opened',
+    // The maker's data view of a published app (routes/data.routes.js). Counts only: props.count is tables opened, rows exported or rows removed,
+    // props.format csv or json. Nothing of what the rows contain is stored.
+    'data_panel_opened',
+    'data_export',
+    'data_row_deleted',
 ]);
 const EVENT_SET = new Set(EVENTS);
 
-export const SOURCES = Object.freeze(['web', 'android', 'ios', 'api', 'telegram', 'sms', 'whatsapp']);
+export const SOURCES = Object.freeze(['web', 'android', 'ios', 'api', 'telegram', 'sms', 'whatsapp', 'slack', 'gchat']);
 export const PROMPT_LENGTH_BUCKETS = Object.freeze(['lt40', '40_99', '100_249', '250_799', '800plus']);
 export const BUILD_KINDS = Object.freeze(['new', 'retry', 'tweak', 'fork', 'answer']);
 // Which limit was hit (rate_limited) or which plan gate was shown (paywall_or_cap_shown).
@@ -81,15 +123,20 @@ export const ERROR_CODES = Object.freeze([
 
 export const PUSH_KINDS = Object.freeze(['build_ready', 'build_failed', 'tweak_reminder', 'other']);
 // via: where a next-step prompt or a publish came from (the card under a finished build, or the reminder on a later visit / notification) and
-// whether a tweak was a suggested one or typed. category: which kind of app the suggestions were chosen for.
-export const NEXT_STEP_VIA = Object.freeze(['next_step', 'reminder', 'suggestion', 'typed', 'manual']);
+// whether a tweak was a suggested one, typed, or a "Fix this" on a preview error. category: which kind of app the suggestions were chosen for.
+export const NEXT_STEP_VIA = Object.freeze(['next_step', 'reminder', 'suggestion', 'typed', 'manual', 'fix_error', 'next_step_chip']);
 export const NEXT_STEP_CATEGORIES = Object.freeze(['games', 'tools', 'sites', 'trackers']);
 export const NEXT_STEP_ACTIONS = Object.freeze({
     publish_shown: 'publish_prompt_shown',
     publish_tapped: 'publish_prompt_tapped',
     tweak_shown: 'tweak_prompt_shown',
     tweak_tapped: 'tweak_prompt_tapped',
+    suggest_shown: 'next_steps_shown',
+    suggest_tapped: 'next_step_tapped',
 });
+export const NOTIFY_CHANNELS = Object.freeze(['push', 'email']);
+export const SWITCH_SCOPES = Object.freeze(['account', 'project']);
+export const SWITCH_VIA = Object.freeze(['app', 'email_link', 'push_action']);
 export const PUSH_OUTCOMES = Object.freeze(['sent', 'failed', 'unregistered', 'not_configured', 'no_token']);
 
 const oneOf = (list) => { const s = new Set(list); return (v) => (typeof v === 'string' && s.has(v) ? v : undefined); };
@@ -115,16 +162,25 @@ const PROP_VALIDATORS = Object.freeze({
     route: oneOf(GUARD_ROUTES),
     mode: oneOf(GUARD_MODES),
     count: intIn(1, 1_000_000),
+    format: oneOf(['csv', 'json']),
     choice: oneOf(SURVEY_CHOICES),
     surface: oneOf(PROMO_SURFACES),
     push_kind: oneOf(PUSH_KINDS),
     push_outcome: oneOf(PUSH_OUTCOMES),
     notifications_enabled: bool,
+    channel: oneOf(NOTIFY_CHANNELS),
+    scope: oneOf(SWITCH_SCOPES),
+    enabled: bool,
+    switch_via: oneOf(SWITCH_VIA),
     via: oneOf(NEXT_STEP_VIA),
     category: oneOf(NEXT_STEP_CATEGORIES),
+    idea: (v) => (typeof v === 'string' && /^[a-z][a-z_]{1,31}$/.test(v) ? v : undefined), // which next-step idea (a closed list in the worker)
     slot: intIn(0, 9), // which of the suggested tweaks (0 to 2 today)
     option_count: intIn(2, 4),
     option_index: intIn(0, 3),
+    unchanged: bool,
+    uses_backend: bool, // build_ready: the finished app signs people in or keeps records on the platform (lib/bundleBackend.js)
+    fix_request: bool, // the change asked for read as a repair (lib/fixRequest.js); only this yes or no is kept
     app_version: (v) => (typeof v === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v) ? v : undefined),
     lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2}|zh-(?:TW|HK))$/.test(v) ? v : undefined), // the UI language the person saw, two letters
 });
@@ -154,7 +210,7 @@ export function sourceFromRequest(req) {
     return 'api';
 }
 
-const CHAT_CHANNELS = new Set(['telegram', 'sms', 'whatsapp']);
+const CHAT_CHANNELS = new Set(['telegram', 'sms', 'whatsapp', 'slack', 'gchat']);
 /**
  * Where a NEW build came from, for projects.source_channel and the build events: a chat channel named in the body (the bots set
  * it; analytics only, never used for any decision), else the app's own `x-platform` header (android/ios/web), else sourceFromRequest.

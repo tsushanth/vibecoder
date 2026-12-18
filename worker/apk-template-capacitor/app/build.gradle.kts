@@ -10,7 +10,7 @@ android {
         applicationId = "com.vibebuild.export"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
+        versionCode = 2 // replaced per build by applyVersionCode (lib/apk.js) with a build-time code that only goes up
         versionName = "1.0"
         aaptOptions {
             // Same pattern Capacitor's own template uses: keep dot-files out of the packaged assets.

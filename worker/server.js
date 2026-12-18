@@ -1,5 +1,7 @@
-import { validApkHost, applyApkHost, applyCapacitorHost } from './lib/apk.js';
+import { validApkHost, applyApkHost, applyCapacitorHost, applyVersionCode, exportVersionCode } from './lib/apk.js';
 import { checkApk } from './scripts/check-apk-permissions.mjs';
+import { detectDeviceUse, applyManifestPermissions } from './lib/apkPermissions.js';
+import { verifySigner } from './lib/apkSigner.js';
 import 'dotenv/config';
 /**
  * VibeCoder Worker — Single-Pass Build
@@ -20,14 +22,28 @@ import { checkBuildPathReady } from './brokerReady.js';
 import { cliBuildsEnabled, cliSpawnOptions, CLI_DISABLED_ERROR } from './lib/cli.js';
 import { OpenRouterClient } from './lib/llm.js';
 import { generateApp } from './lib/generate.js';
-import { fullChecks } from './lib/browsercheck.js';
+import { createDayLedger as createToolLoopLedger, generateOrLoop, toolLoopConfig } from './lib/toolloop.js';
+import { makeEventLogger } from './lib/events.js';
+import { filesForRun, fullChecks } from './lib/browsercheck.js';
+import { createStageTracker, postStage, progressUrlFor, stageStatus } from './lib/buildStage.js';
+import { checkAndRepair, createDayLedger, loopConfig, loopOutcome } from './lib/checkloop.js';
 import { readProject, writeFiles } from './lib/files.js';
 import { makeOutcomeLogger } from './lib/outcome.js';
 import { scrubSecrets } from './lib/scrub.js';
 import { loadVibeSdk, loadVibeVerifySdk, injectSdk, withVibeRules } from './lib/vibe.js';
+import { flagOn, withAuthCodeRules, withAuthGoogleRules } from './lib/sdkflags.js';
+import { adminGuardOn, withAdminRules, withAdminCheck } from './lib/admincheck.js';
+import { designOn, withDesignRules, injectPhotos } from './lib/design.js';
+import { createBackendPlan } from './lib/backendplan.js';
+import { createBuildExtras, extrasFlags } from './lib/buildextras.js';
+import { withDeviceNote } from './lib/devicenotice.js';
+import { inboxOn } from './lib/inbox.js';
+import { nextStepsOn, nextStepsFor } from './lib/nextsteps.js';
+import { HONEST_RULES_INBOX } from './lib/collab.js';
 import { loadPackHooks, injectHooks, withHooksRules, splitPlatformFiles, packFlagOn } from './lib/packhooks.js';
 import { scanGenerated, allowedHostsFor, userMessageForCause } from './lib/scan.js';
 import { requireSecret } from './lib/requireSecret.js';
+import { isWorkerKey } from './lib/workerKey.js';
 import { reportFailure, installCrashHandlers } from './lib/failureReporter.js';
 import { deleteAppRepo } from './lib/githubRepo.js';
 import { deliverCallback } from './lib/callback.js';
@@ -79,16 +95,73 @@ const VERIFY_ON = VIBE_ON && process.env.VIBE_VERIFY_ENABLED === 'true' && !!VER
 const PACK_HOOKS = loadPackHooks();
 const PACK_ON = packFlagOn(process.env, PACK_HOOKS);
 
+// Rules that stop a generated app from saying something happened when it did not (lib/collab.js). Off unless exactly "true".
+const HONEST_ON = process.env.HONEST_RULES_ENABLED === 'true';
+// Rules and a browser check against broken values on screen (NaN, Invalid Date). Off unless exactly "true".
+const SCREEN_ON = process.env.SCREEN_CHECKS_ENABLED === 'true';
+// Sign-in by emailed code in generated apps (lib/sdkflags.js): the code calls in the SDK and the rules that teach them. Off unless
+// exactly "true"; the platform proxy has a switch of its own.
+const AUTH_CODE_ON = VIBE_ON && flagOn(process.env, 'AUTH_CODE_ENABLED');
+// "Continue with Google" in generated apps (lib/sdkflags.js, docs/google-sign-in.md). Off unless exactly "true"; turn it on only after the
+// proxy's GOOGLE_AUTH_ENABLED, or the button leads to a 404.
+const AUTH_GOOGLE_ON = VIBE_ON && flagOn(process.env, 'AUTH_GOOGLE_ENABLED');
+// The app maker's role (vibe.auth.isMaker, maker_write tables); the proxy's MAKER_ROLE_ENABLED must be on too. Off unless exactly "true".
+const MAKER_ON = VIBE_ON && flagOn(process.env, 'MAKER_ROLE_ENABLED');
+// No admin view open to visitors (lib/admincheck.js): rules plus a soft check. Off unless ADMIN_GUARD_ENABLED is exactly "true".
+const ADMIN_ON = VIBE_ON && adminGuardOn();
+// Brand name, hero, local photos, marked sample rows and idea chips for new builds (lib/design.js). Off unless DESIGN_RULES_ENABLED is exactly "true".
+const DESIGN_ON = designOn();
+// A request that asks for accounts or saved data is built on the platform's sign-in and tables, and the generated schema is held
+// to a floor (lib/backendplan.js). Off unless exactly "true": it can add a repair call to those builds.
+const BACKEND_RULES_ON = process.env.BACKEND_RULES_ENABLED === 'true';
+// The "inbox" access level (lib/inbox.js): a table people send things into for the person who made the app, read by them in the dashboard only.
+// Off unless exactly "true"; the platform proxy has a switch of its own.
+const INBOX_ON = VIBE_ON && inboxOn();
+
+// Up to 3 next-step suggestions and a one-line summary with a finished build or change (lib/nextsteps.js): no model call, no cost, chosen from
+// what the app is and has. Off unless exactly "true"; the API also has to ask per request (body.nextSteps === true).
+const NEXT_STEPS_ON = nextStepsOn();
+// The suggestions for the app now in `dir`; empty on any failure, so a build never waits on or fails because of them.
+function nextStepsOf(dir, { requested, request, notes }) {
+    if (!NEXT_STEPS_ON || requested !== true) return {};
+    try {
+        const p = readProject(dir, { maxBytes: 600000 });
+        return nextStepsFor({ on: NEXT_STEPS_ON, requested, files: p.files, request, notes });
+    } catch { return {}; }
+}
+
+// A change is asked for as search-and-replace edit blocks instead of whole files (lib/edits.js); a reply whose edits do not apply gets one
+// retry asking for whole files. Off unless exactly "true".
+const EDIT_CHANGES_ON = process.env.EDIT_CHANGES_ENABLED === 'true';
+
+// A change starts from what an automatic run of the current app finds, and a problem report is diagnosed. Off unless exactly "true".
+const DIAGNOSE_ON = process.env.DIAGNOSE_EDITS_ENABLED === 'true';
+
+// After a build passes its checks: a checklist of what was asked is run in the browser and failures get one repair
+// (lib/checkloop.js), within limits of its own on money and time. Off unless CHECK_LOOP_ENABLED is exactly "true": it adds
+// model calls to every build.
+const CHECK_LOOP = loopConfig();
+const CHECK_LOOP_LEDGER = createDayLedger();
+
+// A change is made by a bounded tool loop (read, search, edit, run the checks, finish; lib/toolloop.js) instead of one call that carries the whole
+// project, and a project over the 120 KB limit can be changed. Any failure or limit falls back to the path used before it. Off unless exactly "true".
+const TOOL_LOOP = toolLoopConfig();
+const TOOL_LOOP_LEDGER = createToolLoopLedger();
+const logEvent = makeEventLogger({ file: process.env.OUTCOME_LOG || path.join(path.dirname(new URL(import.meta.url).pathname), 'outcomes.jsonl') });
+
 function useDirect() {
     return !!directLlm && DIRECT_PERCENT > 0 && Math.random() * 100 < DIRECT_PERCENT;
 }
 
-async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false }) {
+async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, notes = false, answer = false, nochange = false, words = null, requestId = null, stages = null }) {
     let existing = null;
+    let oversize = false; // over the whole-project limit: only the tool loop can take it
     let packConfig = null; // generation: there is no platform config; an edit is checked against the project's own
     if (kind !== 'generate') {
-        const p = readProject(projectDir);
+        const viaLoop = TOOL_LOOP.enabled && kind === 'tweak';
+        const p = readProject(projectDir, viaLoop ? { maxBytes: TOOL_LOOP.maxProjectBytes } : undefined);
         if (p.tooLarge) return { success: false, cause: 'no_files', error: 'project too large for a direct edit' };
+        oversize = p.bytes > 120000;
         const split = splitPlatformFiles(p.files, { enabled: PACK_ON });
         existing = split.files;
         packConfig = split.config ?? null;
@@ -98,12 +171,45 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     // the picture the creator attached to a new app; `picture` records what happened to it (undefined when there was none)
     const prepared = kind === 'generate' && typeof referenceImage === 'string' && referenceImage ? prepareImage(referenceImage) : null;
     if (prepared && !prepared.ok) console.warn(`[reference] picture not sent: ${prepared.reason}`);
-    const r = await generateApp({ ask, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm: directLlm, models: DIRECT_MODELS, rules: withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON }), PACK_ON), check: (files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig }), scan: (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) }), deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
+    let diagnose = null;
+    if (DIAGNOSE_ON && kind === 'tweak' && existing) {
+        // no model call: the current files are loaded and their controls pressed; fails open like the build check
+        const now = await fullChecks(existing, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, screenValues: true }).catch(() => null);
+        diagnose = now?.ok === false ? now.problems : [];
+    }
+    // shared apps, the maker's settings and the main-flow check (lib/buildextras.js); a value only the maker can give is asked for first
+    const extras = createBuildExtras({ kind, words: scrubSecrets(words ?? prompt).text, ask, vibeOn: VIBE_ON, backendOn: BACKEND_RULES_ON });
+    if (extras.question) return { success: true, question: extras.question, model: 'slots', attempts: 0, costUsd: 0, fixes: 0, scrubbed };
+    const plan = createBackendPlan({ enabled: BACKEND_RULES_ON, vibeOn: VIBE_ON, inbox: INBOX_ON, kind, words: scrubSecrets(words ?? prompt).text, existing, ...extras.planOptions });
+    const baseRules = withDesignRules(withAdminRules(withAuthGoogleRules(withAuthCodeRules(withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON, inbox: INBOX_ON }), PACK_ON), AUTH_CODE_ON), AUTH_GOOGLE_ON), { on: ADMIN_ON, maker: MAKER_ON }), DESIGN_ON && kind === 'generate');
+    const rules = extras.rules(plan ? plan.rules(baseRules) : baseRules);
+    const checks = withAdminCheck((files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, screenValues: SCREEN_ON, authCode: AUTH_CODE_ON }), { on: ADMIN_ON, maker: MAKER_ON });
+    const checkDraft = extras.wrapCheck(plan ? async (files, at) => plan.check(files, await checks(files), at?.pass) : checks);
+    // each check and model call also reports the build's real stage (lib/buildStage.js); nothing else changes
+    const check = stages ? stages.wrapCheck(checkDraft) : checkDraft;
+    const llm = stages ? stages.wrapLlm(directLlm) : directLlm;
+    const scan = (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) });
+    const deadlineMs = parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10);
+    const deadline = Date.now() + deadlineMs;
+    const r = await generateOrLoop({ diagnose, ask, notes, answer, nochange, honest: HONEST_ON && (INBOX_ON ? HONEST_RULES_INBOX : true), screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm, models: DIRECT_MODELS, rules, data: plan?.turn ?? null, edits: EDIT_CHANGES_ON, check, scan, deadlineMs }, { generateApp, config: TOOL_LOOP, ledger: TOOL_LOOP_LEDGER, emit: (name, f) => logEvent(name, { requestId, ...f }), oversize });
     const picture = !prepared ? undefined : !prepared.ok ? prepared.reason : !r.ok ? 'attached' : r.imageUsed ? 'sent' : 'not_sent';
-    if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed, picture };
+    if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed, picture, toolLoop: r.toolLoop };
+    if (r.reply) return { success: true, ...(r.nothingChanged && { nothingChanged: true }), reply: r.reply, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, picture, toolLoop: r.toolLoop };
     if (r.question) return { success: true, question: r.question, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, picture };
-    writeFiles(projectDir, injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null }), { hooks: PACK_HOOKS, enabled: PACK_ON }));
-    return { success: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, picture };
+    let checkLoop;
+    if (CHECK_LOOP.enabled) {
+        const forRun = (files) => filesForRun(files, { packs: PACK_ON, verify: VERIFY_ON, vibe: VIBE_ON, authCode: AUTH_CODE_ON });
+        const loop = await checkAndRepair({ prompt: safePrompt, files: r.files, llm, rules, check, scan, forRun, config: CHECK_LOOP, ledger: CHECK_LOOP_LEDGER, deadline });
+        checkLoop = loopOutcome(loop.report);
+        r.costUsd += loop.report.costUsd;
+        if (loop.files !== r.files) { r.files = loop.files; delete r.unchanged; }
+    }
+    const done = plan?.finish(r.files); // after any repair: what ships never has a table open wider than the floor allows
+    if (done) r.files = done.files;
+    r.files = extras.finish(r.files);
+    const flow = await extras.verify(r.files, filesForRun(r.files, { packs: PACK_ON, verify: VERIFY_ON, vibe: VIBE_ON, authCode: AUTH_CODE_ON }));
+    writeFiles(projectDir, injectPhotos(injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null, authCode: AUTH_CODE_ON, authGoogle: AUTH_GOOGLE_ON, maker: MAKER_ON }), { hooks: PACK_HOOKS, enabled: PACK_ON }), { enabled: DESIGN_ON }));
+    return { success: true, ...(r.unchanged && { unchanged: true }), model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, checkLoop, picture, notes: notes ? extras.notes(withDeviceNote(r.notes, done?.record)) : r.notes, data: done || flow || extras.slots ? { ...done?.record, ...extras.record() } : undefined, edits: r.edits, toolLoop: r.toolLoop };
 }
 
 // One outcome line per build, logged exactly once on every exit path (including the silent error paths).
@@ -121,7 +227,7 @@ function makeOutcome(requestId, kind, direct) {
         else if (r?.error === 'Timeout') result = 'timeout';
         else if (r && !r.success) result = 'cli_no_app';
         else result = 'provider_error';
-        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, picture: r?.picture, ...(r?.question && { asked: true }), latencyMs: Date.now() - t0 });
+        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, picture: r?.picture, ...(r?.question && { asked: true }), ...(r?.reply && { answered: true }), ...(r?.checkLoop && { checkLoop: r.checkLoop }), ...(r?.nothingChanged && { nothingChanged: true }), ...(r?.unchanged && { unchanged: true }), ...(r?.data && { data: r.data }), ...(r?.edits && { edits: r.edits }), ...(r?.toolLoop && { toolLoop: r.toolLoop }), latencyMs: Date.now() - t0 });
     };
     return ctx;
 }
@@ -189,7 +295,7 @@ index.html is the entry point (REQUIRED). CSS and JS can be inline or in separat
 - No external dependencies: no CDNs, no external APIs, no external fonts/images
 - No node_modules: pure browser project
 - Mobile-first: responsive design, touch-friendly, viewport meta required
-- Self-contained: must work offline (except the leaderboard fetch below)
+- Self-contained: must work offline
 
 ## Must include in index.html
 - <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -210,39 +316,10 @@ Do NOT leave TODO comments, empty functions, or placeholder text.
 - Show a distinct "Game Over", "You Win", or "Level Complete" screen when the game ends
 - The player must always be able to reach the end state through normal play
 
-## Leaderboard Integration (REQUIRED for games)
-When the game ends (win OR lose), submit the score and show the leaderboard.
-Read userId and userName from the URL query params:
-
-\`\`\`javascript
-const params = new URLSearchParams(location.search);
-const userId = params.get('userId') || 'anonymous';
-const userName = params.get('userName') || 'Player';
-const gameId = 'GAME_ID_PLACEHOLDER'; // do not change this literal
-
-// Call this when game ends:
-async function submitScoreAndShowLeaderboard(finalScore, secondsPlayed) {
-  let leaderboard = [], userRank = null;
-  try {
-    const res = await fetch('https://puzzleverseai.com/api/leaderboard/custom/' + gameId, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId, userName, score: finalScore, timePlayed: secondsPlayed })
-    });
-    const data = await res.json();
-    leaderboard = data.leaderboard || [];
-    userRank = data.userRank;
-  } catch(e) { /* offline — skip leaderboard */ }
-
-  // Show leaderboard overlay (styled to match your game's theme)
-  // Display rank 1-10 with: rank, userName, score, timePlayed
-  // Highlight the current user's row
-  // Show userRank even if user is outside top 10
-  // Include a "Play Again" button that resets the game
-}
-\`\`\`
-
-If the game has no score (pure puzzle/completion), pass score=0 and use timePlayed as the ranking metric.
+## Scores (REQUIRED for games)
+When the game ends (win OR lose), show the result with the best results so far and a "Play Again" button that resets the game.
+- Keep the best scores (for a puzzle without points, the best completion times) in localStorage and label them as this device's own. Never invent other players, names or ranks.
+- Never send a score, a name or an id to an outside service. A leaderboard shared between players is possible only with a platform data feature described in these rules; without one, show only this device's results.
 `;
 
 // ============================================
@@ -473,7 +550,7 @@ function runClaudeCommand(claudePath, prompt, cwd, requestId, maxTurns = 20) {
 // ============================================
 
 function authMiddleware(req, res, next) {
-    if (req.headers['x-worker-secret'] !== WORKER_SECRET) return res.status(401).json({ error: 'Unauthorized' });
+    if (!isWorkerKey(req.headers['x-worker-secret'], WORKER_SECRET)) return res.status(401).json({ error: 'Unauthorized' });
     next();
 }
 
@@ -487,7 +564,7 @@ app.get('/ready', authMiddleware, async (req, res) => {
 app.get('/health', (req, res) => {
     let cliAvailable = false, cliPath = '';
     try { cliPath = findClaudeCLI(); cliAvailable = true; } catch {}
-    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)) }, vibe: { enabled: VIBE_ON } });
+    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, signInCode: AUTH_CODE_ON, signInGoogle: AUTH_GOOGLE_ON, makerRole: MAKER_ON, adminGuard: ADMIN_ON, designRules: DESIGN_ON, backendRules: BACKEND_RULES_ON, editChanges: EDIT_CHANGES_ON, toolLoop: TOOL_LOOP.enabled ? { enabled: true, model: TOOL_LOOP.model, maxSteps: TOOL_LOOP.maxSteps, maxUsd: TOOL_LOOP.maxUsd, maxMs: TOOL_LOOP.maxMs } : { enabled: false }, inbox: INBOX_ON, ...extrasFlags(), nextSteps: NEXT_STEPS_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)) }, vibe: { enabled: VIBE_ON } });
 });
 
 // ============================================
@@ -498,6 +575,8 @@ app.post('/generate', authMiddleware, async (req, res) => {
     const { prompt, userId, stream, referenceImage, callbackUrl, callbackSecret, projectId } = req.body;
     // The API asks for it per build (ask === true): the model may answer with a question instead of the app. Direct builds only.
     const ask = req.body.ask === true;
+    const notes = req.body.notes === true; // likewise: what changed, what was not checked, a next step
+    const answer = req.body.answer === true; // likewise: a greeting or a question may be answered instead of built
     console.log(`[ENTRY] /generate: userId=${userId}, hasCallback=${!!callbackUrl}, promptLen=${prompt?.length}`);
 
     if (!prompt || typeof prompt !== 'string' || prompt.trim().length === 0) {
@@ -536,10 +615,18 @@ app.post('/generate', authMiddleware, async (req, res) => {
         res.on('close', () => { if (heartbeatInterval) clearInterval(heartbeatInterval); });
     }
 
+    // The build's real stage (lib/buildStage.js): on the stream for a streaming client, to the API's progress route otherwise.
+    const progressUrl = callbackUrl && !isSSE ? progressUrlFor(callbackUrl) : null;
+    const stages = createStageTracker((stage, seq) => {
+        console.log(`[${requestId}] stage ${stage}`);
+        if (isSSE) { try { res.write(`data: ${JSON.stringify(stageStatus(stage))}\n\n`); } catch {} }
+        if (progressUrl) postStage({ url: progressUrl, secret: callbackSecret, stage, seq });
+    });
+
     function sendStatus(message, detail, progressPercent = 10) {
         console.log(`[${requestId}] ${message}${detail ? ': ' + detail : ''}`);
         if (isSSE) {
-            res.write(`data: ${JSON.stringify({ type: 'status', phase: 'generate', message, detail, progressPercent, progressEndPct: 95, estimatedSecondsRemaining: 120 })}\n\n`);
+            res.write(`data: ${JSON.stringify({ type: 'status', ...(stages.stage && { stage: stages.stage }), phase: 'generate', message, detail, progressPercent, progressEndPct: 95, estimatedSecondsRemaining: 120 })}\n\n`);
         }
     }
 
@@ -552,7 +639,14 @@ app.post('/generate', authMiddleware, async (req, res) => {
     function sendResult(data) {
         if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'result', ...data })}\n\n`); try { res.end(); } catch {} }
         else if (!callbackUrl) { res.json(data); }
-        if (callbackUrl) deliverCallback(callbackUrl, { bundle: data.bundle, status: 'ready', userId, secret: callbackSecret }, 30000, 'ready').then((ok) => { if (ok) console.log(`[${requestId}] Callback sent`); else console.error(`[${requestId}] Callback failed`); });
+        if (callbackUrl) deliverCallback(callbackUrl, { bundle: data.bundle, status: 'ready', userId, secret: callbackSecret, ...(data.notes && { notes: data.notes }), ...(data.nextSteps && { nextSteps: data.nextSteps }), ...(data.summary && { summary: data.summary }) }, 30000, 'ready').then((ok) => { if (ok) console.log(`[${requestId}] Callback sent`); else console.error(`[${requestId}] Callback failed`); });
+    }
+
+    // No files and no bundle either: words go back by the same route.
+    function sendReply(reply) {
+        if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'reply', reply })}\n\n`); try { res.end(); } catch {} }
+        else if (!callbackUrl) { res.json({ success: true, reply }); }
+        if (callbackUrl) deliverCallback(callbackUrl, { status: 'reply', reply, userId, secret: callbackSecret }, 15000, 'reply');
     }
 
     // No files and no bundle: the question goes back by the same route a result would.
@@ -579,6 +673,7 @@ app.post('/generate', authMiddleware, async (req, res) => {
 
         const hasImage = referenceImage && fs.existsSync(path.join(projectDir, 'reference.png'));
 
+        stages.generating();
         sendStatus('Building your app', prompt.substring(0, 60), 10);
 
         const buildPrompt = `Build a complete web application: "${prompt.trim()}"
@@ -589,9 +684,16 @@ Build the full app now. Create index.html as the entry point plus any needed CSS
 Every feature must be fully implemented and working. No TODOs, no placeholders, no stubs.`;
 
         const result = direct
-            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask })
+            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, notes, answer, stages })
             : await runClaudeCommand(claudePath, buildPrompt, projectDir, requestId, 20);
         outcome.run = result;
+
+        if (result.reply) {
+            console.log(`[${requestId}] Answered in words, nothing built`);
+            outcome.delivered = true;
+            releaseSlot();
+            return sendReply(result.reply);
+        }
 
         if (result.question) {
             console.log(`[${requestId}] Asking before building (${result.question.options.length} options)`);
@@ -646,7 +748,9 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
             generationTime: elapsed,
             quality: { criticalIssues: 0, warnings: 0, phasesCompleted: 1 },
             generator: direct ? 'direct' : 'claude',
-            model: result.model || null
+            model: result.model || null,
+            ...(result.notes && { notes: result.notes }),
+            ...nextStepsOf(projectDir, { requested: req.body.nextSteps === true, request: prompt, notes: result.notes })
         });
 
     } catch (error) {
@@ -719,7 +823,7 @@ Customization request: "${customizeDescription.trim()}"
 Read all existing files first, then apply the changes. Keep all features working.`;
 
         const result = direct
-            ? await runDirect({ kind: 'customize', prompt: customizePrompt, projectDir, projectId: req.body.projectId })
+            ? await runDirect({ kind: 'customize', prompt: customizePrompt, projectDir, projectId: req.body.projectId, words: customizeDescription })
             : await runClaudeCommand(claudePath, customizePrompt, projectDir, requestId, 15);
         outcome.run = result;
 
@@ -862,6 +966,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
     }
 
     console.log(`[${requestId}] Tweak: "${scrubSecrets(tweakDescription).text.substring(0, 100)}"`);
+    const stages = createStageTracker((stage) => { if (isSSE) { try { res.write(`data: ${JSON.stringify(stageStatus(stage, { change: true }))}\n\n`); } catch {} } });
 
     try {
         const claudePath = direct ? null : findClaudeCLI();
@@ -889,12 +994,19 @@ app.post('/tweak', authMiddleware, async (req, res) => {
 
         if (isSSE) res.write(`data: ${JSON.stringify({ type: 'status', phase: 'generate', message: 'Applying changes', detail: tweakDescription.substring(0, 60), progressPercent: 20 })}\n\n`);
 
-        const tweakPrompt = `The creator wants this change to their web app:\n\n"${tweakDescription.trim()}"\n\nRead all existing files first, then make ONLY the changes needed. Keep everything working.`;
+        // when words are an allowed reply, the person's message is not presented as a change order
+        const tweakPrompt = direct && req.body.answer === true ? tweakDescription.trim() : `The creator wants this change to their web app:\n\n"${tweakDescription.trim()}"\n\nRead all existing files first, then make ONLY the changes needed. Keep everything working.`;
 
         const result = direct
-            ? await runDirect({ kind: 'tweak', prompt: tweakPrompt, projectDir, projectId })
+            ? await runDirect({ kind: 'tweak', stages, prompt: tweakPrompt, words: tweakDescription, projectDir, projectId, requestId, notes: req.body.notes === true, answer: req.body.answer === true, nochange: req.body.nochange === true })
             : await runClaudeCommand(claudePath, tweakPrompt, projectDir, requestId, 12);
         outcome.run = result;
+
+        if (result.reply) {
+            outcome.delivered = true;
+            releaseSlot();
+            return sendResult({ type: 'reply', reply: result.reply, ...(result.nothingChanged && { nothingChanged: true }) }); // nothing was changed: no commit, no bundle
+        }
 
         if (direct && !result.success) {
             releaseSlot();
@@ -916,7 +1028,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
         console.log(`[${requestId}] Tweak complete in ${elapsed}s`);
 
         outcome.delivered = true;
-        sendResult({ success: true, bundle: zip.base64, bundleSize: zip.sizeBytes, files, commitSha, generationTime: elapsed, generator: direct ? 'direct' : 'claude', model: result.model || null });
+        sendResult({ success: true, ...(result.unchanged && { unchanged: true }), bundle: zip.base64, bundleSize: zip.sizeBytes, files, commitSha, generationTime: elapsed, generator: direct ? 'direct' : 'claude', model: result.model || null, ...(result.notes && { notes: result.notes }), ...nextStepsOf(projectDir, { requested: req.body.nextSteps === true, request: tweakDescription, notes: result.notes }) });
     } catch (error) {
         console.error(`[${requestId}] Tweak error:`, error.message);
         sendError('Internal error during tweak.');
@@ -1022,6 +1134,7 @@ app.post('/build-apk', authMiddleware, async (req, res) => {
     activeApkBuilds++;
     const buildId = `apk-${(projectId || 'x').substring(0, 8)}`;
     const tmpDir = path.join(os.tmpdir(), `apk-build-${crypto.randomUUID()}`);
+    let needs = { camera: false, location: false };
 
     try {
         fs.mkdirSync(tmpDir, { recursive: true });
@@ -1036,6 +1149,10 @@ app.post('/build-apk', authMiddleware, async (req, res) => {
             if (!fs.existsSync(path.join(webDir, 'index.html'))) throw new BuildInputError('the bundle has no index.html at its root');
             const cfgPath = path.join(assetsDir, 'capacitor.config.json');
             fs.writeFileSync(cfgPath, applyCapacitorHost(fs.readFileSync(cfgPath, 'utf-8'), host));
+            // Camera and location are declared only when the app's own files call them.
+            needs = detectDeviceUse(webDir);
+            const manifestPath = path.join(tmpDir, 'app', 'src', 'main', 'AndroidManifest.xml');
+            fs.writeFileSync(manifestPath, applyManifestPermissions(fs.readFileSync(manifestPath, 'utf-8'), needs));
         }
 
         const stringsPath = path.join(tmpDir, 'app', 'src', 'main', 'res', 'values', 'strings.xml');
@@ -1046,7 +1163,8 @@ app.post('/build-apk', authMiddleware, async (req, res) => {
 
         const appGradle = path.join(tmpDir, 'app', 'build.gradle.kts');
         const appIdSuffix = 'a' + (projectId || 'app').replace(/[^a-zA-Z0-9]/g, '').substring(0, 20).toLowerCase();
-        fs.writeFileSync(appGradle, fs.readFileSync(appGradle, 'utf-8').replace('applicationId = "com.vibebuild.export"', `applicationId = "com.vibebuild.app.${appIdSuffix}"`));
+        // versionCode from the build time, so an export always installs over an older export of the same app, whichever shell either used
+        fs.writeFileSync(appGradle, applyVersionCode(fs.readFileSync(appGradle, 'utf-8').replace('applicationId = "com.vibebuild.export"', `applicationId = "com.vibebuild.app.${appIdSuffix}"`), exportVersionCode()));
 
         console.log(`[${buildId}] Building APK for "${cleanAppName}"...`);
         execSync('./gradlew assembleRelease', {
@@ -1058,8 +1176,10 @@ app.post('/build-apk', authMiddleware, async (req, res) => {
         if (!fs.existsSync(apkPath)) throw new Error('APK not found after build');
         if (capacitor) {
             // Fails closed: an APK whose permissions cannot be read, or that has any beyond the allow-list, is not returned.
-            const perms = checkApk(apkPath);
+            const perms = checkApk(apkPath, process.env, needs);
             if (!perms.ok) throw new Error(`permission check failed: ${perms.violations.join('; ')}`);
+            // And who signed it: one signer, the export key when its fingerprint is configured (APK_SIGNER_SHA256).
+            verifySigner(apkPath);
         }
         const apkBuffer = fs.readFileSync(apkPath);
         console.log(`[${buildId}] APK ready: ${(apkBuffer.length / 1024 / 1024).toFixed(1)}MB`);
@@ -1141,7 +1261,8 @@ app.post('/revert', authMiddleware, async (req, res) => {
     }
 });
 
-app.listen(PORT, () => {
+// WORKER_HOST=127.0.0.1 keeps the worker behind the proxy on the same machine; unset listens on every interface.
+app.listen(PORT, process.env.WORKER_HOST || undefined, () => {
     let cliPath = 'NOT FOUND';
     try { cliPath = findClaudeCLI(); } catch {}
     console.log(`VibeCoder Worker running on http://localhost:${PORT}`);

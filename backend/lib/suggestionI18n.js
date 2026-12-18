@@ -4,23 +4,35 @@
 // translate the same suggestion items lazily and keep each result in memory per (language, item hash) so an item is
 // translated at most once per process. Any failure returns the English item: this never errors and never blocks a build.
 import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync } from 'node:fs';
 import { recordLlm as defaultRecordLlm } from './llmUsageInstance.js';
 import { chineseTag } from './langTag.js';
 
-// The UI languages the Android app ships. `id` is Indonesian (Android's legacy resource code is `in`), `zh` is
-// Simplified Chinese, `zh-TW` and `zh-HK` are Traditional Chinese (Taiwan, Hong Kong), `pt` is Brazilian Portuguese.
+// The UI languages the Android app ships (one per res/values-* folder). `id` is Indonesian (Android's legacy resource code is
+// `in`), `he` is Hebrew (legacy `iw`), `nb` is Norwegian Bokmål, `zh` is Simplified Chinese, `zh-TW` and `zh-HK` are Traditional
+// Chinese (Taiwan, Hong Kong), `pt` is Brazilian Portuguese, `sr` is Serbian in Cyrillic (as the app's Serbian UI).
 export const SUPPORTED_LANGS = Object.freeze([
-    'ar', 'cs', 'de', 'el', 'es', 'fi', 'fr', 'hi', 'hu', 'id', 'it', 'ja', 'ko', 'ms', 'nl', 'pl', 'pt', 'ro', 'ru', 'sv', 'th', 'tl', 'tr', 'uk', 'vi', 'zh', 'zh-TW', 'zh-HK',
+    'af', 'am', 'ar', 'az', 'be', 'bg', 'bn', 'bs', 'ca', 'cs', 'da', 'de', 'el', 'es', 'et', 'eu', 'fa', 'fi', 'fr', 'gl', 'gu', 'he',
+    'hi', 'hr', 'hu', 'hy', 'id', 'is', 'it', 'ja', 'ka', 'kk', 'km', 'kn', 'ko', 'ky', 'lo', 'lt', 'lv', 'mk', 'ml', 'mn', 'mr', 'ms',
+    'my', 'nb', 'ne', 'nl', 'pa', 'pl', 'pt', 'ro', 'ru', 'si', 'sk', 'sl', 'sq', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk',
+    'ur', 'uz', 'vi', 'zh', 'zh-TW', 'zh-HK', 'zu',
 ]);
 
 const LANG_NAMES = Object.freeze({
-    ar: 'Arabic', cs: 'Czech', de: 'German', el: 'Greek', es: 'Spanish', fi: 'Finnish', fr: 'French', hi: 'Hindi', hu: 'Hungarian',
-    id: 'Indonesian', it: 'Italian', ja: 'Japanese', ko: 'Korean', ms: 'Malay', nl: 'Dutch', pl: 'Polish', pt: 'Brazilian Portuguese',
-    ro: 'Romanian', ru: 'Russian', sv: 'Swedish', th: 'Thai', tl: 'Filipino (Tagalog)', tr: 'Turkish', uk: 'Ukrainian', vi: 'Vietnamese',
-    zh: 'Simplified Chinese', 'zh-TW': 'Traditional Chinese (Taiwan)', 'zh-HK': 'Traditional Chinese (Hong Kong)',
+    af: 'Afrikaans', am: 'Amharic', ar: 'Arabic', az: 'Azerbaijani (Latin script)', be: 'Belarusian', bg: 'Bulgarian', bn: 'Bengali',
+    bs: 'Bosnian (Latin script)', ca: 'Catalan', cs: 'Czech', da: 'Danish', de: 'German', el: 'Greek', es: 'Spanish', et: 'Estonian',
+    eu: 'Basque', fa: 'Persian', fi: 'Finnish', fr: 'French', gl: 'Galician', gu: 'Gujarati', he: 'Hebrew', hi: 'Hindi', hr: 'Croatian',
+    hu: 'Hungarian', hy: 'Armenian', id: 'Indonesian', is: 'Icelandic', it: 'Italian', ja: 'Japanese', ka: 'Georgian', kk: 'Kazakh',
+    km: 'Khmer', kn: 'Kannada', ko: 'Korean', ky: 'Kyrgyz', lo: 'Lao', lt: 'Lithuanian', lv: 'Latvian', mk: 'Macedonian',
+    ml: 'Malayalam', mn: 'Mongolian (Cyrillic script)', mr: 'Marathi', ms: 'Malay', my: 'Burmese', nb: 'Norwegian Bokmål', ne: 'Nepali',
+    nl: 'Dutch', pa: 'Punjabi (Gurmukhi script)', pl: 'Polish', pt: 'Brazilian Portuguese', ro: 'Romanian', ru: 'Russian', si: 'Sinhala',
+    sk: 'Slovak', sl: 'Slovenian', sq: 'Albanian', sr: 'Serbian (Cyrillic script)', sv: 'Swedish', sw: 'Swahili', ta: 'Tamil',
+    te: 'Telugu', th: 'Thai', tl: 'Filipino (Tagalog)', tr: 'Turkish', uk: 'Ukrainian', ur: 'Urdu', uz: 'Uzbek (Latin script)',
+    vi: 'Vietnamese', zh: 'Simplified Chinese', 'zh-TW': 'Traditional Chinese (Taiwan)', 'zh-HK': 'Traditional Chinese (Hong Kong)',
+    zu: 'Zulu',
 });
 
-const ALIASES = { in: 'id', fil: 'tl' };
+const ALIASES = { in: 'id', fil: 'tl', iw: 'he', no: 'nb' };
 
 /** Maps whatever the client sent to a whitelisted primary tag, or 'en' (the default, also for anything unknown). */
 export function normalizeLang(raw) {
@@ -41,6 +53,29 @@ export function looksTranslated(english, translated) {
 }
 
 const hashOf = (s) => createHash('sha1').update(`${s.label}\u0000${s.prompt}`).digest('hex').slice(0, 16);
+/** The key a translation of an English item is stored under (also the `src` field of lib/suggestionTranslations/*.json). */
+export const suggestionHash = hashOf;
+
+// Hand-written translations of the built-in chips, one JSON file per language tag (pt.json = Brazilian Portuguese, zh-TW.json, ...). An item
+// listed there is answered from the file and never sent to the model, so that language cannot fall back to English for it
+// when a model call fails or times out (seen for pt-BR). `src` is suggestionHash() of the English item: an English edit
+// orphans the entry (the item then goes through the model again) and the unit test flags it. Every supported language has a file.
+const TRANSLATIONS_DIR = new URL('./suggestionTranslations/', import.meta.url);
+export function loadStaticTranslations(dir = TRANSLATIONS_DIR) {
+    const out = {};
+    let files = [];
+    try { files = readdirSync(dir).filter((f) => f.endsWith('.json')); } catch { return out; }
+    for (const f of files) {
+        const lang = f.slice(0, -'.json'.length);
+        if (!SUPPORTED_LANGS.includes(lang)) continue;
+        try {
+            const rows = JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
+            out[lang] = rows.filter((r) => r && typeof r.src === 'string' && clean(r.label, MAX_LABEL) && clean(r.prompt, MAX_PROMPT))
+                .map((r) => ({ src: r.src, label: clean(r.label, MAX_LABEL), prompt: clean(r.prompt, MAX_PROMPT) }));
+        } catch (e) { console.error(`[suggestions-i18n] bad translations file ${f}: ${e.message}`); }
+    }
+    return out;
+}
 const BATCH_SIZE = 3;
 const clean = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
@@ -133,12 +168,18 @@ export function createSuggestionTranslator({
     failureCooldownMs = 60000,
     maxCacheEntries = 5000,
     log = (m) => console.error(m),
+    staticTranslations = loadStaticTranslations(),
 } = {}) {
+    const fixed = new Map();      // `${lang}|${hash}` -> { label, prompt } from the hand-written files; never evicted
     const cache = new Map();      // `${lang}|${hash}` -> { label, prompt }
     const inflight = new Map();   // `${lang}|${hash}` -> Promise<{label,prompt}|null>
     const reverse = new Map();    // translated prompt -> english prompt (lets "mark suggestion used" still match)
     const failedAt = new Map();   // lang -> timestamp of last transport failure (HTTP error, network, timeout, no key)
     const unparsedAt = new Map(); // `${lang}|${hash}` -> timestamp the model reply for this item was unusable twice
+    for (const [lang, rows] of Object.entries(staticTranslations || {})) {
+        for (const r of rows) fixed.set(`${lang}|${r.src}`, { label: r.label, prompt: r.prompt });
+    }
+    const known = (k) => fixed.get(k) || cache.get(k);
 
     async function callModel(lang, items) {
         const key = getApiKey();
@@ -216,7 +257,7 @@ export function createSuggestionTranslator({
             const missing = [];
             const waits = [];
             items.forEach((s, i) => {
-                if (cache.has(keys[i])) return;
+                if (fixed.has(keys[i]) || cache.has(keys[i])) return;
                 if (inflight.has(keys[i])) { waits.push(inflight.get(keys[i])); return; }
                 if (unparsedAt.has(keys[i]) && now() - unparsedAt.get(keys[i]) < failureCooldownMs) return; // just failed twice: stay English for now
                 missing.push(i);
@@ -251,7 +292,11 @@ export function createSuggestionTranslator({
                 }
             }
             await Promise.all(waits);
-            return items.map((s, i) => cache.get(keys[i]) || s);
+            return items.map((s, i) => {
+                const fromFile = fixed.get(keys[i]);
+                if (fromFile && !reverse.has(fromFile.prompt) && reverse.size < maxCacheEntries) reverse.set(fromFile.prompt, s.prompt);
+                return known(keys[i]) || s;
+            });
         } catch (e) {
             log(`[suggestions-i18n] localize failed: ${e.message}`);
             return items;
@@ -262,7 +307,7 @@ export function createSuggestionTranslator({
         localize,
         /** The English prompt a translated prompt came from, or the input unchanged. */
         englishPromptFor: (prompt) => reverse.get(prompt) || prompt,
-        _stats: () => ({ cached: cache.size, inflight: inflight.size }),
+        _stats: () => ({ cached: cache.size, fixed: fixed.size, inflight: inflight.size }),
     };
 }
 

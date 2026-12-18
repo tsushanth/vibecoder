@@ -2,6 +2,7 @@ package com.kreativekoala.vibecoder.ui.apps.keys
 
 import com.kreativekoala.vibecoder.data.model.RequiredSecret
 import com.kreativekoala.vibecoder.data.model.SecretInfo
+import com.kreativekoala.vibecoder.data.model.SecretsConnectInfo
 import com.kreativekoala.vibecoder.data.model.SecretsPayInfo
 import com.kreativekoala.vibecoder.data.model.SecretsResponse
 import com.kreativekoala.vibecoder.data.repository.SecretsApi
@@ -30,6 +31,12 @@ class AppKeysControllerTest {
             setCalls += Triple(projectId, name, value); setGate?.await(); return setResult
         }
         override suspend fun remove(projectId: String, name: String): SecretsResult<Unit> { removeCalls += projectId to name; return removeResult }
+        var startResult: SecretsResult<String> = SecretsResult.Ok("https://connect.stripe.com/setup/s/acct_1/abc")
+        var disconnectResult: SecretsResult<Unit> = SecretsResult.Ok(Unit)
+        val startCalls = mutableListOf<String>()
+        val disconnectCalls = mutableListOf<String>()
+        override suspend fun startConnect(projectId: String): SecretsResult<String> { startCalls += projectId; return startResult }
+        override suspend fun disconnect(projectId: String): SecretsResult<Unit> { disconnectCalls += projectId; return disconnectResult }
     }
 
     private fun response(required: List<Pair<String, List<String>>>, set: List<String> = emptyList(), pay: String? = null) = SecretsResponse(
@@ -59,6 +66,37 @@ class AppKeysControllerTest {
         val api = FakeApi(); api.listResult = SecretsResult.Ok(response(listOf("STRIPE_SECRET_KEY" to listOf("pay")), pay = "https://p.example/app/pay/webhook"))
         val c = AppKeysController(api, this); c.load("proj-1"); advanceUntilIdle()
         assertTrue(c.state.value.hasPay); assertEquals("https://p.example/app/pay/webhook", c.state.value.payWebhookUrl)
+    }
+
+    private fun payResponse(set: List<String> = emptyList(), ready: Boolean? = null, failed: Int? = null) = SecretsResponse(
+        secrets = set.map { SecretInfo(it, "t") },
+        required = listOf(RequiredSecret("STRIPE_SECRET_KEY", listOf("pay"), null), RequiredSecret("STRIPE_WEBHOOK_SECRET", listOf("pay"), null)),
+        pay = SecretsPayInfo("https://p.example/app/pay/webhook", ready, failed)
+    )
+
+    @Test fun payBanner_shownWhileTheStripeKeyIsMissing_withTheTriedCount() = runTest {
+        val api = FakeApi(); api.listResult = SecretsResult.Ok(payResponse(ready = false, failed = 3))
+        val c = AppKeysController(api, this); c.load("proj-1"); advanceUntilIdle()
+        assertTrue(c.state.value.showPayBanner); assertEquals(3, c.state.value.failedCheckouts7d)
+    }
+
+    @Test fun payBanner_hiddenWhenReady_orKeyStored_orOldServer_orNoPay() = runTest {
+        val ready = FakeApi(); ready.listResult = SecretsResult.Ok(payResponse(ready = true))
+        val a = AppKeysController(ready, this); a.load("p"); advanceUntilIdle(); assertFalse(a.state.value.showPayBanner)
+        val stored = FakeApi(); stored.listResult = SecretsResult.Ok(payResponse(set = listOf("STRIPE_SECRET_KEY")))
+        val b = AppKeysController(stored, this); b.load("p"); advanceUntilIdle(); assertFalse(b.state.value.showPayBanner)
+        val old = FakeApi(); old.listResult = SecretsResult.Ok(payResponse())
+        val c = AppKeysController(old, this); c.load("p"); advanceUntilIdle()
+        assertTrue("an older server without ready still shows it while the key is missing", c.state.value.showPayBanner); assertNull(c.state.value.failedCheckouts7d)
+        val noPay = FakeApi(); noPay.listResult = SecretsResult.Ok(response(listOf("WEATHER_KEY" to listOf("weather"))))
+        val d = AppKeysController(noPay, this); d.load("p"); advanceUntilIdle(); assertFalse(d.state.value.showPayBanner)
+    }
+
+    @Test fun payBanner_goesAwayOnceTheKeyIsSaved() = runTest {
+        val api = FakeApi(); api.listResult = SecretsResult.Ok(payResponse(ready = false, failed = 1))
+        val c = AppKeysController(api, this); c.load("proj-1"); advanceUntilIdle()
+        c.onDraftChanged("STRIPE_SECRET_KEY", listOf("sk", "test", "x".repeat(24)).joinToString("_")); c.save("STRIPE_SECRET_KEY"); advanceUntilIdle()
+        assertFalse(c.state.value.showPayBanner)
     }
 
     @Test fun load_hiddenWhenAppHasNoKeyOrKeySupportIsOff() = runTest {
@@ -172,5 +210,182 @@ class AppKeysControllerTest {
         val c = ready(FakeApi())
         c.onDraftChanged("WEATHER_KEY", "super-secret-value")
         assertFalse(c.state.value.toString().contains("super-secret-value"))
+    }
+
+    // ---- Stripe Connect (pay.connect) ----
+
+    /** With Connect on, `required` no longer lists the Stripe keys; [extraRequired] stands for an app that also needs other keys. */
+    private fun connectResponse(
+        connected: Boolean = false, charges: Boolean = false, live: Boolean? = false, ready: Boolean = false, failed: Int? = 2,
+        extraRequired: List<String> = emptyList(), set: List<String> = emptyList()
+    ) = SecretsResponse(
+        secrets = set.map { SecretInfo(it, "t") },
+        required = extraRequired.map { RequiredSecret(it, listOf("x"), null) },
+        pay = SecretsPayInfo("https://p.example/app/pay/webhook", ready, failed, SecretsConnectInfo(connected, charges, connected, live))
+    )
+
+    private fun TestScope.connectReady(api: FakeApi, resp: SecretsResponse = connectResponse()): AppKeysController {
+        api.listResult = SecretsResult.Ok(resp)
+        val c = AppKeysController(api, this); c.load("proj-1"); advanceUntilIdle()
+        return c
+    }
+
+    @Test fun connect_absent_keepsTheManualStepsExactly() = runTest {
+        val api = FakeApi(); api.listResult = SecretsResult.Ok(payResponse(ready = false, failed = 3))
+        val c = AppKeysController(api, this); c.load("proj-1"); advanceUntilIdle()
+        val s = c.state.value
+        assertNull(s.connect); assertFalse(s.connectActive)
+        assertTrue(s.showPayBanner); assertFalse(s.showConnectBanner); assertFalse(s.showConnectedRow)
+    }
+
+    @Test fun connect_parsedFromJson_withAndWithoutConnect() {
+        val gson = com.google.gson.Gson()
+        val with = gson.fromJson("""{"pay":{"webhookUrl":"w","ready":false,"failedCheckouts7d":3,"connect":{"connected":true,"chargesEnabled":false,"detailsSubmitted":true,"livemode":false}}}""", SecretsResponse::class.java)
+        assertEquals(SecretsConnectInfo(true, false, true, false), with.pay?.connect)
+        val without = gson.fromJson("""{"pay":{"webhookUrl":"w","ready":false}}""", SecretsResponse::class.java)
+        assertNull(without.pay?.connect)
+    }
+
+    @Test fun connect_state1_notConnected_showsOneButtonInsteadOfTheSteps_evenWithNoKeyRows() = runTest {
+        val c = connectReady(FakeApi())
+        val s = c.state.value
+        assertEquals("an app that sells things but needs no key still shows the Connect notice", KeysLoad.READY, s.load)
+        assertEquals(ConnectStatus.NOT_CONNECTED, s.connect); assertTrue(s.rows.isEmpty())
+        assertTrue(s.showConnectBanner); assertFalse(s.showPayBanner); assertFalse(s.showConnectedRow)
+        assertEquals(2, s.failedCheckouts7d)
+    }
+
+    @Test fun connect_state2_pendingShowsTheSameButton() = runTest {
+        val c = connectReady(FakeApi(), connectResponse(connected = true, charges = false))
+        assertEquals(ConnectStatus.PENDING, c.state.value.connect)
+        assertTrue(c.state.value.showConnectBanner); assertFalse(c.state.value.showPayBanner)
+    }
+
+    @Test fun connect_state3_connectedShowsTheRowAndNoBanner_withTestMode() = runTest {
+        val c = connectReady(FakeApi(), connectResponse(connected = true, charges = true, ready = true, live = false))
+        val s = c.state.value
+        assertEquals(ConnectStatus.CONNECTED, s.connect)
+        assertTrue(s.showConnectedRow); assertFalse(s.showConnectBanner); assertFalse(s.showPayBanner); assertTrue(s.connectTestMode)
+        val live = connectReady(FakeApi(), connectResponse(connected = true, charges = true, ready = true, live = true))
+        assertFalse(live.state.value.connectTestMode)
+    }
+
+    @Test fun connect_manualKeyAlreadyStored_showsNoConnectBanner() = runTest {
+        val c = connectReady(FakeApi(), connectResponse(ready = true, extraRequired = listOf("STRIPE_SECRET_KEY"), set = listOf("STRIPE_SECRET_KEY")))
+        assertFalse(c.state.value.showConnectBanner); assertFalse(c.state.value.showPayBanner)
+    }
+
+    @Test fun connect_noPayAndNoKeys_staysHidden() = runTest {
+        val api = FakeApi(); api.listResult = SecretsResult.Ok(SecretsResponse(emptyList(), emptyList(), null))
+        val c = AppKeysController(api, this); c.load("p"); advanceUntilIdle()
+        assertEquals(KeysLoad.HIDDEN, c.state.value.load)
+    }
+
+    @Test fun start_emitsTheStripeUrl_onceThenReloadsOnResume() = runTest {
+        val api = FakeApi(); val c = connectReady(api)
+        c.onResume(); advanceUntilIdle()
+        assertEquals("no reload on resume before a trip to Stripe", 1, api.listCalls.size)
+        c.startConnect(); advanceUntilIdle()
+        assertEquals(listOf("proj-1"), api.startCalls)
+        assertEquals("https://connect.stripe.com/setup/s/acct_1/abc", c.state.value.connectUrl)
+        assertFalse(c.state.value.connectBusy)
+        c.onConnectUrlOpened(true)
+        assertNull(c.state.value.connectUrl)
+        // the creator finished onboarding in the browser
+        api.listResult = SecretsResult.Ok(connectResponse(connected = true, charges = true, ready = true))
+        c.onResume(); advanceUntilIdle()
+        assertEquals(2, api.listCalls.size)
+        assertEquals("a quiet reload keeps the section on screen", KeysLoad.READY, c.state.value.load)
+        assertTrue(c.state.value.showConnectedRow)
+        c.onResume(); advanceUntilIdle()
+        assertEquals("only one reload per trip", 2, api.listCalls.size)
+    }
+
+    @Test fun start_noBrowserReportsAnErrorAndDoesNotReloadOnResume() = runTest {
+        val api = FakeApi(); val c = connectReady(api)
+        c.startConnect(); advanceUntilIdle()
+        c.onConnectUrlOpened(false)
+        assertNull(c.state.value.connectUrl); assertEquals(KeysError.OTHER, c.state.value.connectError)
+        c.onResume(); advanceUntilIdle()
+        assertEquals(1, api.listCalls.size)
+    }
+
+    @Test fun start_refusesUrlsThatAreNotStripeHttps() = runTest {
+        for (bad in listOf("http://connect.stripe.com/setup", "https://evil.example/connect.stripe.com", "https://connect.stripe.com.evil.example/x",
+                "https://stripe.com.evil.example/", "https://notstripe.com/", "https://user@connect.stripe.com/", "javascript:alert(1)", "intent://connect.stripe.com#Intent;end", "")) {
+            val api = FakeApi(); api.startResult = SecretsResult.Ok(bad)
+            val c = connectReady(api); c.startConnect(); advanceUntilIdle()
+            assertNull(bad, c.state.value.connectUrl); assertEquals(bad, KeysError.OTHER, c.state.value.connectError)
+        }
+        assertTrue(AppKeysController.isStripeUrl("https://connect.stripe.com/setup/s/x"))
+        assertTrue(AppKeysController.isStripeUrl("https://dashboard.stripe.com/x"))
+        assertTrue(AppKeysController.isStripeUrl("HTTPS://Connect.Stripe.com/x"))
+        assertFalse(AppKeysController.isStripeUrl("https://connect.stripe.com:8443/x"))
+    }
+
+    @Test fun start_isIgnoredWithoutConnect_orWhileBusy() = runTest {
+        val api = FakeApi(); api.listResult = SecretsResult.Ok(payResponse(ready = false))
+        val c = AppKeysController(api, this); c.load("p"); advanceUntilIdle()
+        c.startConnect(); advanceUntilIdle()
+        assertTrue(api.startCalls.isEmpty())
+    }
+
+    @Test fun start_errorsShowAShortMessage() = runTest {
+        val api = FakeApi(); val c = connectReady(api)
+        api.startResult = SecretsResult.Failed(SecretsFailure.RateLimited)
+        c.startConnect(); advanceUntilIdle()
+        assertEquals(KeysError.RATE_LIMITED, c.state.value.connectError); assertFalse(c.state.value.connectBusy)
+        api.startResult = SecretsResult.Failed(SecretsFailure.StoreDown)
+        c.startConnect(); advanceUntilIdle()
+        assertEquals("stripe_unavailable is not a key store problem", KeysError.OTHER, c.state.value.connectError)
+        assertTrue(c.state.value.showConnectBanner)
+    }
+
+    @Test fun connectDisabled_fallsBackToTheManualSteps() = runTest {
+        val api = FakeApi(); val c = connectReady(api, connectResponse(extraRequired = listOf("WEATHER_KEY")))
+        api.startResult = SecretsResult.Failed(SecretsFailure.Unavailable)
+        // the server still says connect on the reload (stale), but the switch is off: stay on the manual steps
+        c.startConnect(); advanceUntilIdle()
+        val s = c.state.value
+        assertTrue(s.connectDisabled); assertFalse(s.connectActive)
+        assertFalse(s.showConnectBanner); assertFalse(s.showConnectedRow); assertTrue(s.showPayBanner)
+        assertNull(s.connectError); assertEquals(2, api.listCalls.size)
+        assertEquals(KeysLoad.READY, s.load)
+    }
+
+    @Test fun disconnect_needsConfirmation_thenDeletesAndReloads() = runTest {
+        val api = FakeApi(); val c = connectReady(api, connectResponse(connected = true, charges = true, ready = true))
+        c.confirmDisconnect(); advanceUntilIdle()
+        assertTrue(api.disconnectCalls.isEmpty())
+        c.askDisconnect(); c.cancelDisconnect(); c.confirmDisconnect(); advanceUntilIdle()
+        assertTrue(api.disconnectCalls.isEmpty())
+        c.askDisconnect(); assertTrue(c.state.value.confirmingDisconnect)
+        api.listResult = SecretsResult.Ok(connectResponse())
+        c.confirmDisconnect(); advanceUntilIdle()
+        assertEquals(listOf("proj-1"), api.disconnectCalls)
+        val s = c.state.value
+        assertFalse(s.confirmingDisconnect); assertFalse(s.connectBusy); assertEquals(2, api.listCalls.size)
+        assertEquals(ConnectStatus.NOT_CONNECTED, s.connect); assertTrue(s.showConnectBanner)
+    }
+
+    @Test fun disconnect_askIsIgnoredUnlessConnected() = runTest {
+        val c = connectReady(FakeApi())
+        c.askDisconnect(); assertFalse(c.state.value.confirmingDisconnect)
+    }
+
+    @Test fun disconnect_failureKeepsTheConnectedRowAndReports() = runTest {
+        val api = FakeApi(); val c = connectReady(api, connectResponse(connected = true, charges = true, ready = true))
+        api.disconnectResult = SecretsResult.Failed(SecretsFailure.Network)
+        c.askDisconnect(); c.confirmDisconnect(); advanceUntilIdle()
+        val s = c.state.value
+        assertEquals(KeysError.NETWORK, s.connectError); assertTrue(s.showConnectedRow); assertFalse(s.confirmingDisconnect)
+        assertEquals(1, api.listCalls.size)
+    }
+
+    @Test fun disconnect_connectDisabledFallsBack() = runTest {
+        val api = FakeApi(); val c = connectReady(api, connectResponse(connected = true, charges = true, ready = true, extraRequired = listOf("WEATHER_KEY")))
+        api.disconnectResult = SecretsResult.Failed(SecretsFailure.Unavailable)
+        c.askDisconnect(); c.confirmDisconnect(); advanceUntilIdle()
+        assertTrue(c.state.value.connectDisabled); assertFalse(c.state.value.showConnectedRow); assertFalse(c.state.value.confirmingDisconnect)
     }
 }

@@ -21,6 +21,7 @@
     <string name="delete_label">حذف</string>
     <string name="public_label">عام</string>
     <string name="private_label">خاص</string>
+    <string name="unlisted_label">غير مُدرج</string>
     <string name="sign_out">تسجيل الخروج</string>
 
     <!-- Tabs -->
@@ -210,19 +211,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">تطبيقك مباشر الآن!</string>
-    <string name="publish_sheet_subtitle">شاركه مع العالم وابدأ في الكسب من إعلانات تطبيقك.</string>
     <string name="publish_sheet_open_browser">فتح في المتصفح</string>
     <string name="publish_sheet_share">مشاركة التطبيق</string>
-    <string name="publish_sheet_monetize">تفعيل تحقيق الدخل من الإعلانات →</string>
     <string name="publish_sheet_done">تم</string>
     <string name="publish_sheet_share_text">تحقق من التطبيق الذي بنيته مع VibeBuild! %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">تحقيق الدخل</string>
-    <string name="monetize_revenue_label">الإيرادات هذا الشهر</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">تفعيل تحقيق الدخل من الإعلانات →</string>
-    <string name="monetize_description">اربح المال عندما يستخدم الناس تطبيقك. نضع إعلانات ونوفر لك الدفع شهريًا.</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id">YOUR_FACEBOOK_APP_ID</string>
@@ -326,8 +319,9 @@
     <string name="build_phase_generate">توليد</string>
     <string name="build_phase_validate">تحقق</string>
     <string name="build_phase_fix">إصلاح</string>
-    <string name="build_phase_polish">تحسين</string>
     <string name="build_phase_verify">مراجعة</string>
+    <string name="build_stage_queued">في الانتظار</string>
+    <string name="build_stage_done">تم</string>
     <string name="build_chat_plan_title">هذه هي خطتي</string>
     <string name="build_chat_build_this">ابنِ هذا</string>
     <string name="build_chat_edit_prompt">تعديل الوصف</string>
@@ -402,8 +396,8 @@
     <string name="domain_invalid_own_address">استخدم نطاقك الخاص، وليس عنوان vibebuild.cc</string>
     <string name="custom_domain_unavailable">النطاقات المخصصة غير متاحة حاليًا. يرجى المحاولة لاحقًا.</string>
     <string name="custom_domain_pro_feature">النطاقات المخصصة ميزة في Pro</string>
-    <string name="live_preview_monetize_soon">تحقيق الدخل (قريبًا)</string>
     <string name="live_preview_change_hint">ماذا تريد أن تغيّر؟</string>
+    <string name="live_preview_change_hint_after_down">ما الذي يجب تغييره؟</string>
     <string name="live_preview_feedback_thanks">شكرًا على ملاحظاتك!</string>
     <string name="live_preview_feedback_ask">ما رأيك في هذا؟</string>
     <string name="cd_thumbs_up">إبهام لأعلى</string>
@@ -411,9 +405,6 @@
     <string name="cd_improve_app">تحسين هذا التطبيق</string>
     <string name="cd_dismiss">إغلاق</string>
     <string name="project_detail_export_android">تصدير تطبيق Android</string>
-    <string name="project_detail_preview_iphone">معاينة على iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">اربح من الإعلانات المعروضة في تطبيقك المنشور. تحقيق الدخل من الإعلانات قيد المراجعة حاليًا وسيتوفر قريبًا.</string>
-    <string name="project_detail_coming_soon">قريبًا</string>
     <string name="project_detail_building_apk">جارٍ بناء APK...</string>
     <string name="apps_pro_never_wait">مستخدمو Pro لا ينتظرون أبدًا</string>
     <string name="apps_pro_never_wait_body">المنشئون المجانيون مشتركون. مع Pro تحصل على قائمة انتظار ذات أولوية وبناء أسرع ودون إخفاقات.</string>
@@ -559,4 +550,136 @@
     <string name="main_tweak_reminder_banner">تطبيقك الأول جاهز للتعديل. المس لتعديله.</string>
     <string name="ask_something_else">شيء آخر</string>
     <string name="ask_own_hint">اكتب ما تريده</string>
+    <string name="build_notes_built">ما يفعله</string>
+    <string name="build_notes_changed">ما الذي تغيّر</string>
+    <string name="build_notes_unchanged">لم يتغيّر شيء في التطبيق.</string>
+    <string name="build_notes_unchecked">لم يُفحص بعد</string>
+    <string name="build_notes_next">الخطوة التالية</string>
+    <string name="answer_reply_hint">رُدّ، أو صف تطبيقًا لبنائه</string>
+    <string name="preview_error_title">حدث خطأ في هذا التطبيق</string>
+    <string name="preview_error_fix">أصلح هذا</string>
+    <string name="preview_error_dismiss">إغلاق</string>
+    <string name="preview_error_request">أصلح هذا الخطأ الظاهر في المعاينة: %1$s</string>
+
+    <!-- Collected data: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="app_data_title">البيانات المجمّعة</string>
+    <string name="app_data_hint">ما أرسله الأشخاص إلى تطبيقك المنشور. أنت فقط من يمكنه رؤية هذا.</string>
+    <string name="app_data_show">عرض البيانات</string>
+    <string name="app_data_hide">إخفاء البيانات</string>
+    <string name="app_data_loading">جارٍ تحميل البيانات…</string>
+    <string name="app_data_retry">حاول مرة أخرى</string>
+    <string name="app_data_empty">لم يتم جمع أي شيء بعد.</string>
+    <string name="app_data_target_published">التطبيق المنشور</string>
+    <string name="app_data_target_preview">المعاينة (بيانات تجريبية)</string>
+    <string name="app_data_table_line">%1$s · الصفوف: %2$d</string>
+    <string name="app_data_access_owner">يقرأ كل شخص مدخلاته الخاصة</string>
+    <string name="app_data_access_public_read">الجميع، سواء سجّلوا الدخول أم لا</string>
+    <string name="app_data_access_authenticated">كل من سجّل الدخول</string>
+    <string name="app_data_access_private">لا أحد في التطبيق</string>
+    <string name="app_data_access_inbox">أنت، وكل شخص لمدخلاته الخاصة</string>
+    <string name="app_data_not_shown">هذه المدخلات تخص كل شخص بمفرده، لذا لا تظهر هنا.</string>
+    <string name="app_data_view">عرض الصفوف</string>
+    <string name="app_data_close">إغلاق</string>
+    <string name="app_data_no_rows">لا توجد صفوف في هذا الجدول.</string>
+    <string name="app_data_submitter">أرسلها</string>
+    <string name="app_data_created_at">تاريخ الإضافة</string>
+    <string name="app_data_cut_note">يتم اختصار النصوص الطويلة هنا.</string>
+    <string name="app_data_page">الصفحة %1$d</string>
+    <string name="app_data_previous">السابق</string>
+    <string name="app_data_next">التالي</string>
+    <string name="app_data_delete">حذف</string>
+    <string name="app_data_delete_person">حذف كل ما أرسله هذا الشخص</string>
+    <string name="app_data_delete_row_title">حذف هذا الصف؟</string>
+    <string name="app_data_delete_row_message">لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="app_data_delete_person_title">حذف كل ما أرسله هذا الشخص؟</string>
+    <string name="app_data_delete_person_message">سيؤدي هذا إلى حذف مدخلاته في كل الجداول وملفاته المرفوعة وتسجيل دخوله. لا يمكن التراجع عن ذلك.</string>
+    <string name="app_data_row_deleted">تم حذف الصف.</string>
+    <string name="app_data_person_deleted">تم حذف كل ما أرسله هذا الشخص.</string>
+    <string name="app_data_error_unauthorized">سجّل الدخول مرة أخرى لعرض البيانات.</string>
+    <string name="app_data_error_forbidden">لا يمكن لأحد عرض بيانات هذا التطبيق سوى الشخص الذي أنشأه.</string>
+    <string name="app_data_error_rate_limited">طلبات كثيرة جدًا. انتظر دقيقة ثم حاول مرة أخرى.</string>
+    <string name="app_data_error_too_large">هذا كبير جدًا بحيث لا يمكن عرضه هنا.</string>
+    <string name="app_data_error_network">فشل الاتصال. تحقق من الإنترنت وحاول مرة أخرى.</string>
+    <string name="app_data_error_other">حدث خطأ ما. حاول مرة أخرى.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">ما التالي؟</string>
+    <string name="nxt_idea_dark_mode">أضف الوضع الداكن مع مفتاح يتذكر اختياري</string>
+    <string name="nxt_idea_save_here">احفظ إدخالاتي على هذا الجهاز لتبقى موجودة في المرة القادمة</string>
+    <string name="nxt_idea_export_csv">دعني أصدّر إدخالاتي إلى ملف CSV</string>
+    <string name="nxt_idea_chart">أضف مخططًا لإدخالاتي عبر الزمن</string>
+    <string name="nxt_idea_search">أضف مربع بحث ومرشحات إلى القائمة</string>
+    <string name="nxt_idea_edit_delete">دعني أعدّل الإدخالات وأحذفها</string>
+    <string name="nxt_idea_categories">دعني أصنّف الإدخالات في فئات</string>
+    <string name="nxt_idea_stats">اعرض الإجماليات والمتوسطات والمواظبة المتتالية</string>
+    <string name="nxt_idea_goal">دعني أحدد هدفًا واعرض تقدمي</string>
+    <string name="nxt_idea_sound">أضف مؤثرات صوتية مع زر لكتم الصوت</string>
+    <string name="nxt_idea_best_score">احتفظ بأفضل نتيجة لي على هذا الجهاز</string>
+    <string name="nxt_idea_levels">أضف مستويات سهلة ومتوسطة وصعبة</string>
+    <string name="nxt_idea_touch_controls">أضف عناصر تحكم باللمس على الشاشة</string>
+    <string name="nxt_idea_pause">أضف زر إيقاف مؤقت</string>
+    <string name="nxt_idea_share">أضف زرًا لمشاركة نتيجتي</string>
+    <string name="nxt_idea_mobile">اجعل التصميم يناسب شاشات الهواتف الصغيرة بشكل أفضل</string>
+    <string name="nxt_idea_animations">أضف حركات انتقالية سلسة</string>
+    <string name="nxt_idea_print">أضف زر طباعة بتخطيط نظيف</string>
+    <string name="nxt_idea_undo">أضف زر تراجع</string>
+    <string name="nxt_idea_settings">دعني أغيّر الإعدادات، مثل الأوقات والألوان</string>
+    <string name="nxt_idea_contact">أضف زرًا يفتح تطبيق البريد لديّ للتواصل معي</string>
+    <string name="nxt_idea_faq">أضف قسمًا للأسئلة والأجوبة</string>
+    <string name="nxt_idea_colors">دعني أختار لون التمييز</string>
+    <string name="nxt_idea_reset">أضف زر إعادة ضبط يسأل قبل المسح</string>
+    <string name="nxt_idea_quiz_more">أضف المزيد من الأسئلة وشاشة للنتيجة النهائية</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">اقتراحات لتطبيقاتي</string>
+    <string name="nsug_settings_subtitle">احصل على إشعار بين الحين والآخر بأفكار لما يمكنك إضافته إلى تطبيق أنشأته. ينطبق هذا على جميع تطبيقاتك.</string>
+    <string name="nsug_project_title">اقتراحات لهذا التطبيق</string>
+    <string name="nsug_project_subtitle">احصل على إشعار بأفكار لما يمكنك إضافته إلى هذا التطبيق.</string>
+    <string name="nsug_project_off_account">الاقتراحات متوقفة لجميع تطبيقاتك. فعّلها من الحساب.</string>
+    <string name="nsug_save_failed">تعذر الحفظ. حاول مرة أخرى.</string>
+    <string name="nsug_channel_name">أفكار لتطبيقاتك</string>
+    <string name="nsug_channel_desc">أفكار من حين لآخر لما يمكنك إضافته إلى تطبيق أنشأته</string>
+    <string name="nsug_notice_title">أفكار لتطبيقك</string>
+    <string name="nsug_notice_body_one">فكرة واحدة لما يمكنك إضافته لاحقًا. اضغط لعرضها.</string>
+    <string name="nsug_notice_body_many">%1$d أفكار لما يمكنك إضافته لاحقًا. اضغط لعرضها.</string>
+    <string name="nsug_action_stop_app">إيقاف لهذا التطبيق</string>
+    <string name="nsug_action_stop_all">إيقاف الكل</string>
+    <string name="nsug_stopped_app">تم الإيقاف لهذا التطبيق.</string>
+    <string name="nsug_stopped_all">تم الإيقاف لجميع تطبيقاتك.</string>
+
+    <string name="lc_consent_title">هل تساعدنا في إصلاح المشكلات؟</string>
+    <string name="lc_consent_body">اسمح لـ VibeBuild بإرسال معلومات استخدام مجهولة إلى خادمنا مرة واحدة يوميًا: معرّف عشوائي للتطبيق (ID)، وإصدار التطبيق، وطراز الهاتف، وإصدار Android، والبلد، واللغة، وآخر شاشة أو نوع الخطأ. إذا أجبت عن سؤال نطرحه بعد حدوث مشكلة، فسنرسل إجابتك وأي ملاحظة تكتبها. نستخدم ذلك لاكتشاف المشكلات وإصلاحها. لا نرسل أبدًا أفكار تطبيقاتك أو أوامرك أو التطبيقات التي تنشئها، والمعرّف العشوائي غير مرتبط بحسابك. يمكنك إيقاف ذلك في الحساب في أي وقت.</string>
+    <string name="lc_consent_allow">السماح</string>
+    <string name="lc_settings_title">معلومات الاستخدام المجهولة</string>
+    <string name="lc_settings_subtitle">إرسال سجل يومي مجهول إلى VibeBuild والإجابة عن أسئلة قصيرة بعد حدوث مشكلات</string>
+    <string name="lc_prompt_send">إرسال</string>
+    <string name="lc_prompt_not_now">ليس الآن</string>
+    <string name="lc_prompt_never">لا تسأل مرة أخرى</string>
+    <string name="lc_prompt_note_hint">هل من شيء آخر؟ (اختياري، دون تفاصيل شخصية)</string>
+    <string name="lc_q_build_failed">لم ينجح البناء. ماذا حدث؟</string>
+    <string name="lc_q_build_slow">استغرق البناء وقتًا طويلًا جدًا. ماذا حدث؟</string>
+    <string name="lc_q_preview_failed">تعذّر تحميل المعاينة. ماذا حدث؟</string>
+    <string name="lc_q_publish_failed">لم ينجح النشر. ماذا حدث؟</string>
+    <string name="lc_q_return">مرحبًا بعودتك. ما الذي أبعدك؟</string>
+    <string name="lc_o_broke">ظهر خطأ أو توقف</string>
+    <string name="lc_o_slow">كان بطيئًا جدًا</string>
+    <string name="lc_o_wrong">لم تكن النتيجة ما طلبته</string>
+    <string name="lc_o_other">شيء آخر</string>
+    <string name="lc_r_not_working">لم يكن يعمل جيدًا</string>
+    <string name="lc_r_forgot">نسيته</string>
+    <string name="lc_r_other_tool">استخدمت أداة أخرى</string>
+    <string name="lc_r_busy">كنت مشغولًا فقط</string>
+    <string name="lc_notice_body">يرسل VibeBuild معلومات استخدام مجهولة إلى خادمنا مرة واحدة يوميًا: معرّف عشوائي للتطبيق (ID)، وإصدار التطبيق، وطراز الهاتف، وإصدار Android، والبلد، واللغة، وآخر شاشة أو نوع الخطأ. إذا أجبت عن سؤال نطرحه بعد حدوث مشكلة، فسنرسل إجابتك وأي ملاحظة تكتبها. نستخدم ذلك لاكتشاف المشكلات وإصلاحها. لا نرسل أبدًا أفكار تطبيقاتك أو أوامرك أو التطبيقات التي تنشئها، والمعرّف العشوائي غير مرتبط بحسابك. يمكنك إيقاف ذلك في الحساب في أي وقت.</string>
+    <string name="lc_notice_ok">حسنًا، فهمت</string>
+    <string name="lc_notice_turn_off">إيقاف</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">حذف بيانات استخدامي</string>
+    <string name="lifecycle_delete_subtitle">يزيل سجل الاستخدام المجهول الذي نحتفظ به لهذا التثبيت ويوقف مشاركة الاستخدام.</string>
+    <string name="lifecycle_delete_id">معرّف التثبيت: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">حذف بيانات الاستخدام؟</string>
+    <string name="lifecycle_delete_confirm_body">سيؤدي هذا إلى حذف سجل الاستخدام وأي إجابات نحتفظ بها لمعرّف التثبيت %1$s من خادمنا وإيقاف مشاركة الاستخدام على هذا الهاتف. لا يمكن التراجع عن ذلك.</string>
+    <string name="lifecycle_delete_confirm_ok">حذف</string>
+    <string name="lifecycle_delete_cancel">إلغاء</string>
+    <string name="lifecycle_delete_done">تم حذف بيانات استخدامك. مشاركة الاستخدام متوقفة.</string>
+    <string name="lifecycle_delete_failed">تعذر الحذف الآن. لم يتغير شيء. يُرجى المحاولة لاحقًا.</string>
 </resources>

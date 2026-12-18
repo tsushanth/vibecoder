@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">ຜູ້ເຂົ້າຊົມ</string>
+    <string name="app_visitors_hint">ພຽງແຕ່ຕົວເລກ, ບໍ່ມີຂໍ້ມູນສ່ວນຕົວ.</string>
+    <string name="app_visitors_range">%1$d ມື້</string>
+    <string name="app_visitors_visitors">ຜູ້ເຂົ້າຊົມ</string>
+    <string name="app_visitors_pageviews">ການເບິ່ງໜ້າ</string>
+    <string name="app_visitors_returning">ກັບມາອີກ</string>
+    <string name="app_visitors_signups">ການລົງທະບຽນ</string>
+    <string name="app_visitors_events">ເຫດການຫຼັກ</string>
+    <string name="app_visitors_empty">ຍັງບໍ່ມີການເຂົ້າຊົມ. ແບ່ງປັນລິ້ງແອັບຂອງທ່ານ.</string>
+    <string name="app_visitors_error">ໂຫຼດຈຳນວນຜູ້ເຂົ້າຊົມບໍ່ໄດ້.</string>
+    <string name="app_visitors_apk_title">ແອັບ Android (APK)</string>
+    <string name="app_visitors_apk_installs">ການຕິດຕັ້ງ</string>
+    <string name="app_visitors_apk_active">ການຕິດຕັ້ງທີ່ໃຊ້ຢູ່</string>
+    <string name="app_visitors_apk_opens">ການເປີດ</string>
+    <string name="app_visitors_apk_downloads">ການດາວໂຫລດ</string>
+    <string name="app_visitors_apk_hint">ຈາກການສົ່ງອອກ Android ຕັ້ງແຕ່ 17 ທັນວາ 2026. ການນັບແບບບໍ່ລະບຸຕົວຕົນ.</string>
+</resources>

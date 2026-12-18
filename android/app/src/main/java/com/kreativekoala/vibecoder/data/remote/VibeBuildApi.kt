@@ -55,7 +55,14 @@ interface VibeBuildApi {
 
     /** Live build progress. Backend may not implement this yet (404 -> caller falls back to polling). */
     @GET("api/projects/{id}/progress")
-    suspend fun getProgress(@Path("id") id: String, @Query("ask") ask: Int = 1): ProjectProgress
+    suspend fun getProgress(
+        @Path("id") id: String,
+        /** This app can show a question, the builder's notes and a reply in words (see BUILD_CAPABILITIES). */
+        @Query("ask") ask: Int = 1,
+        @Query("notes") notes: Int = 1,
+        @Query("answer") answer: Int = 1,
+        @Query("nextSteps") nextSteps: Int = 1
+    ): ProjectProgress
 
     /** Answers the question a build came back with; the same project then builds. */
     @POST("api/projects/{id}/answer")
@@ -99,6 +106,10 @@ interface VibeBuildApi {
         @Body body: RevertRequest
     ): RevertResponse
 
+    /** What became of a change that was sent before the app was closed (owner only, identity from the access token). */
+    @POST("api/projects/{id}/change-status")
+    suspend fun getChangeStatus(@Path("id") id: String, @Body body: ChangeStatusRequest): ChangeStatus
+
     // Subscriptions
     @GET("api/subscriptions/status")
     suspend fun getSubscriptionStatus(
@@ -127,6 +138,26 @@ interface VibeBuildApi {
 
     @DELETE("api/projects/{id}/secrets/{name}")
     suspend fun deleteSecret(@Path("id") id: String, @Path("name") name: String)
+
+    // Stripe Connect for a creator's app (owner only; 404 connect_disabled while the server switch is off)
+    @POST("api/projects/{id}/stripe-connect/start")
+    suspend fun startStripeConnect(@Path("id") id: String, @Body body: StripeConnectStartRequest): StripeConnectStartResponse
+
+    @DELETE("api/projects/{id}/stripe-connect")
+    suspend fun disconnectStripeConnect(@Path("id") id: String)
+
+    // What a published app collected, for its creator only (identity from the access token; answers 404 while the server switch is off)
+    @GET("api/projects/{id}/data")
+    suspend fun getData(@Path("id") id: String, @Query("app") app: String?, @Query("peek") peek: String?): DataOverviewResponse
+
+    @GET("api/projects/{id}/data/{table}")
+    suspend fun getDataPage(@Path("id") id: String, @Path("table") table: String, @Query("page") page: Int, @Query("app") app: String?): DataPageResponse
+
+    @DELETE("api/projects/{id}/data/{table}/rows/{rowId}")
+    suspend fun deleteDataRow(@Path("id") id: String, @Path("table") table: String, @Path("rowId") rowId: String, @Query("app") app: String?)
+
+    @DELETE("api/projects/{id}/data/{table}/people/{rowId}")
+    suspend fun deleteDataPerson(@Path("id") id: String, @Path("table") table: String, @Path("rowId") rowId: String, @Query("app") app: String?)
 
     // Export APK
     @POST("api/projects/{id}/export-apk")
@@ -196,6 +227,36 @@ interface VibeBuildApi {
     @GET("api/visits")
     suspend fun getVisits(): VisitsResponse
 
+    /** Security findings of the project's current code (shown on the publish card; information only, never blocks). Creator only. */
+    @GET("api/projects/{id}/security-check")
+    suspend fun securityCheck(@Path("id") id: String): SecurityCheckResponse
+
+    /** Builds used and left today, for the plain-words line on the Create screen. */
+    @GET("api/me/build-limits")
+    suspend fun buildLimits(): BuildLimitsResponse
+
+    /** Visitor analytics of one published app (page views, unique and returning visitors, sign-ups, top events), creator only. */
+    @GET("api/projects/{id}/analytics")
+    suspend fun getAppAnalytics(@Path("id") id: String, @Query("days") days: Int): AppAnalyticsResponse
+
+    // Autopilot (docs/AUTOPILOT.md), creator only: { available:false } while it is off for this account.
+    @GET("api/projects/{id}/autopilot")
+    suspend fun getAutopilot(@Path("id") id: String): AutopilotStatusDto
+
+    @PUT("api/projects/{id}/autopilot")
+    suspend fun setAutopilot(@Path("id") id: String, @Body body: AutopilotSettingRequest): AutopilotSettingResponse
+
+    /** 202: the change runs in the background (status making); poll getAutopilot. */
+    @POST("api/projects/{id}/autopilot/proposals/{pid}/approve")
+    suspend fun approveAutopilot(@Path("id") id: String, @Path("pid") proposalId: String): AutopilotProposalResponse
+
+    @POST("api/projects/{id}/autopilot/proposals/{pid}/skip")
+    suspend fun skipAutopilot(@Path("id") id: String, @Path("pid") proposalId: String): AutopilotProposalResponse
+
+    /** 409 { code: later_changes } when later changes would be undone too; repeat with confirm = true. */
+    @POST("api/projects/{id}/autopilot/proposals/{pid}/undo")
+    suspend fun undoAutopilot(@Path("id") id: String, @Path("pid") proposalId: String, @Body body: AutopilotUndoRequest): AutopilotProposalResponse
+
     /** Usage count for the Telegram promotion (impression / tap / dismiss on one surface). Fire and forget, see PromoEvents. */
     @POST("api/events/promo")
     suspend fun promoEvent(@Body body: PromoEventRequest): SuccessResponse
@@ -203,6 +264,14 @@ interface VibeBuildApi {
     /** Counts for the next-step card after a build (publish / tweak shown and tapped). Fire and forget, see NextStepEvents. */
     @POST("api/events/next-step")
     suspend fun nextStepEvent(@Body body: NextStepEventRequest): SuccessResponse
+
+    /** The export download link was opened in the browser (a count only), see ApkExport. */
+    @POST("api/events/export-opened")
+    suspend fun exportOpened(): SuccessResponse
+
+    /** The preview showed an error the app threw (a count only), see NextStepEvents. */
+    @POST("api/events/preview-error")
+    suspend fun previewErrorShown(): SuccessResponse
 
     // System status (for maintenance banner)
     @GET("api/status")

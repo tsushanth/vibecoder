@@ -118,9 +118,15 @@
       "domainActive": "Activo",
       "domainVerified": "Verificado, certificado en camino",
       "domainPending": "Esperando el DNS",
+      "domainFailed": "Aún no está conectado. Revisa los registros de abajo.",
       "remove": "Quitar",
       "removing": "Quitando...",
       "dnsIntro": "Añade este registro donde gestionas tu dominio y luego compruébalo aquí.",
+      "dnsRootIntro": "Este es un dominio raíz. Agrega ambos registros donde administras tu dominio y luego compruébalo aquí.",
+      "dnsOwnership": "El último registro (tipo TXT) demuestra que el nombre es tuyo. Tu dominio solo se activa cuando se agrega junto con el otro registro.",
+      "dnsSelfCheck": "Ver lo que podemos ver",
+      "dnsSelfChecking": "Buscando...",
+      "domainWaitingCert": "Tu DNS es correcto. Estamos emitiendo el certificado, lo que suele tardar un minuto o dos.",
       "dnsType": "Tipo",
       "dnsName": "Nombre",
       "dnsValue": "Valor",
@@ -130,7 +136,19 @@
       "adding": "Añadiendo...",
       "listTitle": "Mostrar en Explorar",
       "listHint": "Permite que otras personas encuentren esta app en la página pública Explorar, donde pueden abrirla y remezclarla. Tu nombre aparece como nombre y una inicial. Desactivado por defecto.",
-      "listFailed": "No se guardó el ajuste. Inténtalo de nuevo."
+      "listFailed": "No se guardó el ajuste. Inténtalo de nuevo.",
+      "linkLabel": "El enlace de tu app",
+      "visibility": "Visible para cualquiera que tenga el enlace.",
+      "visibilityListed": "También aparece en Explorar.",
+      "visibilityNotListed": "No aparece en Explorar.",
+      "security": {
+        "heading": "Revisión de seguridad",
+        "clean": "No se encontraron problemas de seguridad",
+        "hint": "Puedes publicar igualmente. Para arreglarlo, pide el cambio en el chat.",
+        "public_admin": "Una página de administración que cualquiera puede abrir",
+        "secret_in_code": "Hay una clave o contraseña escrita en el código",
+        "anyone_can_delete": "Cualquiera puede borrar registros"
+      }
     },
     "explore": {
       "title": "Explorar",
@@ -173,6 +191,14 @@
     "fairUseTitle": "Límite de uso justo alcanzado",
     "statusBanner": {
       "default": "Las compilaciones no están disponibles por ahora. Vuelve pronto."
+    },
+    "suggestions": {
+      "title": "Sugerencias para esta app",
+      "detail": "Recibe una notificación de vez en cuando con ideas de qué añadir a continuación y ve ideas debajo de las compilaciones de esta app.",
+      "error": "No se pudo guardar. Inténtalo de nuevo.",
+      "offInSettings": "Las sugerencias están desactivadas para todas tus apps.",
+      "openSettings": "Abrir ajustes",
+      "fromLink": "Aquí tienes ideas de qué añadir a esta app a continuación."
     }
   }
 }

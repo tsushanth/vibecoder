@@ -23,6 +23,11 @@ const iso = (ms) => (Number.isFinite(ms) ? new Date(ms).toISOString() : null);
 const secToMs = (s) => (typeof s === 'number' && Number.isFinite(s) ? s * 1000 : null);
 // order: true = this skip still counts as "seen" for out-of-order detection (an older event for the subject must not undo it).
 const skipped = (reason, { report = true, subject = null, order = false } = {}) => ({ outcome: 'skipped', reason, report, subject, order });
+// Another app's event on the shared account: routine, logged, not reported, does not advance the ordering clock.
+const notVibeBuild = (type, subject) => {
+    console.log(`[stripe-webhook] ${String(type).slice(0, 60)} ignored: not VibeBuild`);
+    return { outcome: 'ignored', reason: 'not_vibebuild', report: false, subject };
+};
 
 /** Newer Stripe API versions moved current_period_end from the subscription onto its items. Accept both. */
 export function periodEndMs(sub) {
@@ -35,21 +40,50 @@ export function invoiceSubscriptionId(inv) {
     return typeof v === 'string' ? v : (v?.id ?? null);
 }
 
+// The Stripe account is shared with other Kreative Koala apps, and its webhook endpoint receives their events too.
+// Only prices configured for VibeBuild count; everything else is answered 2xx and left alone ("not VibeBuild").
+export const VIBEBUILD_APP = 'vibebuild';
+
+/** price id -> VibeBuild tier, from the configured env (read per call so tests and config changes apply). */
+export function vibeBuildPrices() {
+    const m = new Map();
+    if (process.env.STRIPE_PRO_PRICE_ID) m.set(process.env.STRIPE_PRO_PRICE_ID, 'pro');
+    if (process.env.STRIPE_TEAM_PRICE_ID) m.set(process.env.STRIPE_TEAM_PRICE_ID, 'team');
+    return m;
+}
+
+const priceIdOf = (item) => (typeof item?.price === 'string' ? item.price : (item?.price?.id ?? null));
+
+/** The VibeBuild tier of the first item whose price is a VibeBuild price, or null when none is. */
+export function vibeBuildTierOfItems(items) {
+    const prices = vibeBuildPrices();
+    for (const it of items ?? []) {
+        const id = priceIdOf(it);
+        if (id && prices.has(id)) return prices.get(id);
+    }
+    return null;
+}
+
+/** Unknown price: no paid tier is invented. Returns null when nothing names one. */
 function resolveTier(sub, existing) {
-    const priceId = sub?.items?.data?.[0]?.price?.id;
-    if (priceId && process.env.STRIPE_TEAM_PRICE_ID && priceId === process.env.STRIPE_TEAM_PRICE_ID) return 'team';
-    if (priceId && process.env.STRIPE_PRO_PRICE_ID && priceId === process.env.STRIPE_PRO_PRICE_ID) return 'pro';
+    const byPrice = vibeBuildTierOfItems(sub?.items?.data);
+    if (byPrice) return byPrice;
     const meta = sub?.metadata?.tier;
     if (isPaidTier(meta)) return meta;
     if (isPaidTier(existing?.tier)) return existing.tier;
-    return 'pro';
+    return null;
 }
 
 /** The row fields a subscription's current state implies. */
+/** null when the subscription would grant access but no VibeBuild tier can be named for it (unknown price): the caller changes nothing. */
 export function planFromSubscription(sub, status, existing, { eventMs, nowMs }) {
     const end = periodEndMs(sub);
-    if (ENTITLING.has(status)) return { tier: resolveTier(sub, existing), status: 'active', expires_at: iso(end) ?? existing?.expires_at ?? null };
-    if (status === 'past_due') return { tier: resolveTier(sub, existing), status: 'past_due', expires_at: graceExpiry(existing, eventMs) };
+    if (ENTITLING.has(status) || status === 'past_due') {
+        const tier = resolveTier(sub, existing);
+        if (!tier) return null;
+        if (status === 'past_due') return { tier, status: 'past_due', expires_at: graceExpiry(existing, eventMs) };
+        return { tier, status: 'active', expires_at: iso(end) ?? existing?.expires_at ?? null };
+    }
     if (REVOKING.has(status)) return { tier: 'free', status: 'cancelled', expires_at: iso(end ?? nowMs) };
     // paused, incomplete, or a status this code has not seen: fail closed.
     return { tier: 'free', status: String(status || 'cancelled').slice(0, 30), expires_at: iso(nowMs) };
@@ -63,7 +97,8 @@ function graceExpiry(existing, eventMs) {
 }
 
 /**
- * api: { customerUserId(customerId) -> userId|null, subscriptionIdForCharge(charge|{id}) -> subId|null, getSubscription(subId) -> sub|null }
+ * api: { customerUserId(customerId) -> userId|null, subscriptionIdForCharge(charge|{id}) -> subId|null, getSubscription(subId) -> sub|null,
+ *        checkoutPriceIds(sessionId) -> priceId[] }
  * (see stripeApiFrom). May be null when Stripe is not configured; handlers that need it then skip with a report.
  */
 export function createStripeEventProcessor({ supabase, api = null, now = () => Date.now() }) {
@@ -88,13 +123,26 @@ export function createStripeEventProcessor({ supabase, api = null, now = () => D
         if (error) throw new Error('user_subscriptions upsert failed');
     }
 
+    /** VibeBuild tier a checkout session bought, or null when it is not a VibeBuild checkout. */
+    async function checkoutTier(session) {
+        const fromItems = vibeBuildTierOfItems(session.line_items?.data);
+        if (fromItems) return fromItems;
+        // VibeBuild's own checkout (routes/subscriptions.routes.js) marks its sessions.
+        if (session.metadata?.app === VIBEBUILD_APP) return isPaidTier(session.metadata?.tier) ? session.metadata.tier : null;
+        // Sessions without the marker (created before it, or by another app): decide by the prices actually bought.
+        if (!api?.checkoutPriceIds) return null;
+        const ids = await api.checkoutPriceIds(session.id); // throws on Stripe trouble -> 5xx -> retried
+        return vibeBuildTierOfItems(ids.map((id) => ({ price: id })));
+    }
+
     async function onCheckoutCompleted(event) {
         const session = event.data.object;
         const subId = typeof session.subscription === 'string' ? session.subscription : (session.subscription?.id ?? null);
+        if (session.mode && session.mode !== 'subscription') return skipped('checkout_not_subscription', { report: false, subject: subId });
+        const tier = await checkoutTier(session);
+        if (!tier) return notVibeBuild(event.type, subId);
         const userId = session.client_reference_id || session.metadata?.userId;
         if (!userId) return skipped('checkout_without_user', { subject: subId });
-        if (session.mode && session.mode !== 'subscription') return skipped('checkout_not_subscription', { report: false, subject: subId });
-        const tier = isPaidTier(session.metadata?.tier) ? session.metadata.tier : 'pro';
         // A completed web checkout is the user's newest explicit purchase: it replaces whatever row they had (one row per user).
         await write(userId, null, { tier, status: 'active', platform: 'web', product_id: subId, receipt_data: session.id, expires_at: null });
         return { outcome: 'applied', subject: subId };
@@ -105,6 +153,11 @@ export function createStripeEventProcessor({ supabase, api = null, now = () => D
         const status = event.type === 'customer.subscription.deleted' ? 'canceled' : sub.status;
         const eventMs = secToMs(event.created) ?? now();
         let row = await bySubscription(sub.id);
+        if (!vibeBuildTierOfItems(sub.items?.data)) {
+            // Not a VibeBuild price. The one thing still applied is ending access on a row this subscription already holds
+            // (it can only take access away, e.g. a row written before this check existed).
+            if (!(row && REVOKING.has(status))) return notVibeBuild(event.type, sub.id);
+        }
         let userId = row?.user_id;
         if (!row) {
             // No row for this subscription id: events can arrive before the checkout event, or the checkout event failed. Rebuild from metadata.
@@ -117,6 +170,7 @@ export function createStripeEventProcessor({ supabase, api = null, now = () => D
         }
         if (status === 'incomplete' && !row) return skipped('incomplete_without_row', { report: false, subject: sub.id });
         const plan = planFromSubscription(sub, status, row, { eventMs, nowMs: now() });
+        if (!plan) return skipped('unknown_price', { subject: sub.id });
         await write(userId, row ?? null, { ...plan, platform: 'web', product_id: sub.id });
         return { outcome: 'applied', subject: sub.id };
     }
@@ -172,7 +226,9 @@ export function createStripeEventProcessor({ supabase, api = null, now = () => D
         if (!sub || !row) return skipped('dispute_won_without_subscription', { subject: subId });
         const status = sub.status;
         if (!ENTITLING.has(status) && status !== 'past_due') return { outcome: 'applied', subject: subId }; // won, but the subscription itself is over
-        await write(row.user_id, row, planFromSubscription(sub, status, row, { eventMs: now(), nowMs: now() }));
+        const plan = planFromSubscription(sub, status, row, { eventMs: now(), nowMs: now() });
+        if (!plan) return skipped('unknown_price', { subject: subId });
+        await write(row.user_id, row, plan);
         return { outcome: 'applied', subject: subId };
     }
 
@@ -230,6 +286,11 @@ export function stripeApiFrom(stripe) {
             return c && !c.deleted ? (c.metadata?.userId || null) : null;
         },
         async getSubscription(subId) { return stripe.subscriptions.retrieve(subId); },
+        /** Price ids bought in a checkout session (first page is plenty: VibeBuild sells one item per session). */
+        async checkoutPriceIds(sessionId) {
+            const list = await stripe.checkout.sessions.listLineItems(sessionId, { limit: 20 });
+            return (list?.data ?? []).map((li) => (typeof li.price === 'string' ? li.price : li.price?.id)).filter(Boolean);
+        },
         async subscriptionIdForCharge(charge) {
             let c = charge;
             if (!c.invoice && !c.customer) c = await stripe.charges.retrieve(charge.id);

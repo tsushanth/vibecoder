@@ -231,7 +231,7 @@ export function SecretsPanel({ projectId, reloadKey }: Props) {
   };
 
   return (
-    <section className="border-t border-border py-6" aria-labelledby="app-keys-title">
+    <section id="app-keys" className="scroll-mt-20 border-t border-border py-6" aria-labelledby="app-keys-title">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id="app-keys-title" className="font-display text-lg font-semibold">{ta('keysTitle')}</h2>

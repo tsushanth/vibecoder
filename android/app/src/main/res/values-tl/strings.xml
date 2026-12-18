@@ -21,6 +21,7 @@
     <string name="delete_label">I-delete</string>
     <string name="public_label">Pampubliko</string>
     <string name="private_label">Pribado</string>
+    <string name="unlisted_label">Hindi nakalista</string>
     <string name="sign_out">Mag-sign Out</string>
 
     <!-- Tabs -->
@@ -210,19 +211,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">Live na ang iyong app!</string>
-    <string name="publish_sheet_subtitle">Ibahagi sa mundo at simulan ang pagkita mula sa mga ad sa iyong app.</string>
     <string name="publish_sheet_open_browser">Buksan sa Browser</string>
     <string name="publish_sheet_share">Ibahagi ang App</string>
-    <string name="publish_sheet_monetize">I-enable ang Ad Monetization →</string>
     <string name="publish_sheet_done">Tapos</string>
     <string name="publish_sheet_share_text">Tingnan ang app na ginawa ko gamit ang VibeBuild! %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">Monetization</string>
-    <string name="monetize_revenue_label">Kita ngayong buwan</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">I-enable ang Ad Monetization →</string>
-    <string name="monetize_description">Kumita ng pera kapag ginagamit ng mga tao ang iyong app. Naglalagay kami ng mga ad at nagbabayad sa iyo bawat buwan.</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id" translatable="false">YOUR_FACEBOOK_APP_ID</string>
@@ -324,8 +317,9 @@
     <string name="build_phase_generate">Gumawa</string>
     <string name="build_phase_validate">Suriin</string>
     <string name="build_phase_fix">Ayusin</string>
-    <string name="build_phase_polish">Pagandahin</string>
     <string name="build_phase_verify">I-verify</string>
+    <string name="build_stage_queued">Naghihintay</string>
+    <string name="build_stage_done">Tapos na</string>
     <string name="build_chat_plan_title">Narito ang plano ko</string>
     <string name="build_chat_build_this">Buuin ito</string>
     <string name="build_chat_edit_prompt">I-edit ang prompt</string>
@@ -400,8 +394,8 @@
     <string name="domain_invalid_own_address">Gamitin ang sarili mong domain, hindi ang vibebuild.cc address</string>
     <string name="custom_domain_unavailable">Hindi available ang mga custom domain ngayon. Pakisubukan ulit mamaya.</string>
     <string name="custom_domain_pro_feature">Ang mga custom domain ay feature ng Pro</string>
-    <string name="live_preview_monetize_soon">Monetize (Malapit Na)</string>
     <string name="live_preview_change_hint">Ano ang gusto mong baguhin?</string>
+    <string name="live_preview_change_hint_after_down">Ano ang dapat baguhin?</string>
     <string name="live_preview_feedback_thanks">Salamat sa feedback mo!</string>
     <string name="live_preview_feedback_ask">Kumusta ito?</string>
     <string name="cd_thumbs_up">Thumbs up</string>
@@ -409,9 +403,6 @@
     <string name="cd_improve_app">Pagandahin ang app na ito</string>
     <string name="cd_dismiss">Isara</string>
     <string name="project_detail_export_android">I-export ang Android App</string>
-    <string name="project_detail_preview_iphone">I-preview sa iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Kumita mula sa mga ad na ipinapakita sa na-deploy mong app. Kasalukuyang nire-review ang ad monetization at magiging available na ito sa lalong madaling panahon.</string>
-    <string name="project_detail_coming_soon">Malapit Na</string>
     <string name="project_detail_building_apk">Binubuo ang APK...</string>
     <string name="apps_pro_never_wait">Hindi naghihintay ang mga Pro user</string>
     <string name="apps_pro_never_wait_body">Shared ang mga libreng builder. Sa Pro, may priority queue, mas mabilis na build, at walang pumapalya.</string>
@@ -557,4 +548,136 @@
     <string name="main_tweak_reminder_banner">Handa nang baguhin ang unang app mo. I-tap para i-tweak.</string>
     <string name="ask_something_else">Iba pa</string>
     <string name="ask_own_hint">I-type ang gusto mo</string>
+    <string name="build_notes_built">Ano ang ginagawa nito</string>
+    <string name="build_notes_changed">Ano ang nagbago</string>
+    <string name="build_notes_unchanged">Walang binago sa app.</string>
+    <string name="build_notes_unchecked">Hindi pa nasusuri</string>
+    <string name="build_notes_next">Susunod na hakbang</string>
+    <string name="answer_reply_hint">Sumagot, o ilarawan ang app na gagawin</string>
+    <string name="preview_error_title">Nagkaroon ng error ang app na ito</string>
+    <string name="preview_error_fix">Ayusin</string>
+    <string name="preview_error_dismiss">Isara</string>
+    <string name="preview_error_request">Ayusin ang error na ito mula sa preview: %1$s</string>
+
+    <!-- Collected data: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="app_data_title">Nakolektang data</string>
+    <string name="app_data_hint">Ang mga ipinadala ng mga tao sa na-publish mong app. Ikaw lang ang makakakita nito.</string>
+    <string name="app_data_show">Ipakita ang data</string>
+    <string name="app_data_hide">Itago ang data</string>
+    <string name="app_data_loading">Nilo-load ang data…</string>
+    <string name="app_data_retry">Subukan ulit</string>
+    <string name="app_data_empty">Wala pang nakolekta.</string>
+    <string name="app_data_target_published">Na-publish na app</string>
+    <string name="app_data_target_preview">Preview (test data)</string>
+    <string name="app_data_table_line">%1$s · Mga row: %2$d</string>
+    <string name="app_data_access_owner">Binabasa ng bawat tao ang sarili niyang mga entry</string>
+    <string name="app_data_access_public_read">Lahat, naka-sign in man o hindi</string>
+    <string name="app_data_access_authenticated">Lahat ng naka-sign in</string>
+    <string name="app_data_access_private">Walang sinuman sa app</string>
+    <string name="app_data_access_inbox">Ikaw, at ang bawat tao para sa sarili niyang mga entry</string>
+    <string name="app_data_not_shown">Pag-aari ng bawat tao ang mga entry na ito, kaya hindi ipinapakita rito.</string>
+    <string name="app_data_view">Tingnan ang mga row</string>
+    <string name="app_data_close">Isara</string>
+    <string name="app_data_no_rows">Walang row ang table na ito.</string>
+    <string name="app_data_submitter">Ipinadala ni</string>
+    <string name="app_data_created_at">Idinagdag</string>
+    <string name="app_data_cut_note">Pinaikli rito ang mahabang text.</string>
+    <string name="app_data_page">Pahina %1$d</string>
+    <string name="app_data_previous">Nakaraan</string>
+    <string name="app_data_next">Susunod</string>
+    <string name="app_data_delete">I-delete</string>
+    <string name="app_data_delete_person">I-delete ang lahat mula sa taong ito</string>
+    <string name="app_data_delete_row_title">I-delete ang row na ito?</string>
+    <string name="app_data_delete_row_message">Hindi na ito maibabalik.</string>
+    <string name="app_data_delete_person_title">I-delete ang lahat mula sa taong ito?</string>
+    <string name="app_data_delete_person_message">Made-delete nito ang mga entry niya sa bawat table, ang mga na-upload niyang file at ang sign-in niya. Hindi na ito maibabalik.</string>
+    <string name="app_data_row_deleted">Na-delete ang row.</string>
+    <string name="app_data_person_deleted">Na-delete ang lahat mula sa taong iyon.</string>
+    <string name="app_data_error_unauthorized">Mag-sign in ulit para makita ang data.</string>
+    <string name="app_data_error_forbidden">Ang gumawa lang ng app na ito ang makakakita ng data nito.</string>
+    <string name="app_data_error_rate_limited">Masyadong maraming request. Maghintay ng isang minuto at subukan ulit.</string>
+    <string name="app_data_error_too_large">Masyadong malaki ito para ipakita rito.</string>
+    <string name="app_data_error_network">Nabigo ang koneksyon. Tingnan ang internet mo at subukan ulit.</string>
+    <string name="app_data_error_other">May nangyaring mali. Subukan ulit.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Ano\'ng susunod?</string>
+    <string name="nxt_idea_dark_mode">Magdagdag ng dark mode na may switch na naaalala ang pinili ko</string>
+    <string name="nxt_idea_save_here">I-save ang mga entry ko sa device na ito para nandito pa rin ang mga ito sa susunod</string>
+    <string name="nxt_idea_export_csv">Payagan akong i-export ang mga entry ko sa CSV file</string>
+    <string name="nxt_idea_chart">Magdagdag ng chart ng mga entry ko sa paglipas ng panahon</string>
+    <string name="nxt_idea_search">Magdagdag ng search box at mga filter sa listahan</string>
+    <string name="nxt_idea_edit_delete">Payagan akong mag-edit at magbura ng mga entry</string>
+    <string name="nxt_idea_categories">Payagan akong pagpangkat-pangkatin ang mga entry sa mga kategorya</string>
+    <string name="nxt_idea_stats">Ipakita ang mga kabuuan, average, at streak</string>
+    <string name="nxt_idea_goal">Payagan akong magtakda ng layunin at ipakita ang progreso ko</string>
+    <string name="nxt_idea_sound">Magdagdag ng mga sound effect na may mute button</string>
+    <string name="nxt_idea_best_score">Itago ang pinakamataas kong score sa device na ito</string>
+    <string name="nxt_idea_levels">Magdagdag ng madali, katamtaman, at mahirap na mga level</string>
+    <string name="nxt_idea_touch_controls">Magdagdag ng mga touch control sa screen</string>
+    <string name="nxt_idea_pause">Magdagdag ng pause button</string>
+    <string name="nxt_idea_share">Magdagdag ng button para ibahagi ang resulta ko</string>
+    <string name="nxt_idea_mobile">Gawing mas akma ang layout sa maliliit na screen ng telepono</string>
+    <string name="nxt_idea_animations">Magdagdag ng makinis na mga animation</string>
+    <string name="nxt_idea_print">Magdagdag ng print button na may malinis na layout</string>
+    <string name="nxt_idea_undo">Magdagdag ng undo button</string>
+    <string name="nxt_idea_settings">Payagan akong baguhin ang mga setting, tulad ng oras at mga kulay</string>
+    <string name="nxt_idea_contact">Magdagdag ng button na magbubukas ng email app ko para makontak ako</string>
+    <string name="nxt_idea_faq">Magdagdag ng seksyon ng mga tanong at sagot</string>
+    <string name="nxt_idea_colors">Payagan akong pumili ng accent color</string>
+    <string name="nxt_idea_reset">Magdagdag ng reset button na magtatanong muna bago mag-clear</string>
+    <string name="nxt_idea_quiz_more">Magdagdag ng mas maraming tanong at screen ng huling score</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Mga mungkahi para sa mga app ko</string>
+    <string name="nsug_settings_subtitle">Makatanggap paminsan-minsan ng abiso na may mga ideya kung ano ang idaragdag sa app na ginawa mo. Naaangkop ito sa lahat ng iyong app.</string>
+    <string name="nsug_project_title">Mga mungkahi para sa app na ito</string>
+    <string name="nsug_project_subtitle">Makatanggap ng abiso na may mga ideya kung ano ang idaragdag sa app na ito.</string>
+    <string name="nsug_project_off_account">Naka-off ang mga mungkahi para sa lahat ng iyong app. I-on ang mga ito sa Account.</string>
+    <string name="nsug_save_failed">Hindi na-save. Subukan ulit.</string>
+    <string name="nsug_channel_name">Mga ideya para sa iyong mga app</string>
+    <string name="nsug_channel_desc">Paminsan-minsang mga ideya kung ano ang idaragdag sa app na ginawa mo</string>
+    <string name="nsug_notice_title">Mga ideya para sa iyong app</string>
+    <string name="nsug_notice_body_one">May isang ideya kung ano ang idaragdag sa susunod. I-tap para makita.</string>
+    <string name="nsug_notice_body_many">%1$d ideya kung ano ang idaragdag sa susunod. I-tap para makita.</string>
+    <string name="nsug_action_stop_app">Ihinto para sa app na ito</string>
+    <string name="nsug_action_stop_all">Ihinto lahat</string>
+    <string name="nsug_stopped_app">Inihinto para sa app na ito.</string>
+    <string name="nsug_stopped_all">Inihinto para sa lahat ng iyong app.</string>
+
+    <string name="lc_consent_title">Tulungan kaming ayusin ang mga problema?</string>
+    <string name="lc_consent_body">Payagan ang VibeBuild na magpadala ng anonymous na impormasyon sa paggamit sa sarili naming server isang beses sa isang araw: isang random na app ID, bersyon ng app, modelo ng telepono, bersyon ng Android, bansa, wika, at ang huling screen o uri ng error. Kung sasagutin mo ang tanong na itatanong namin pagkatapos ng problema, ipapadala namin ang iyong sagot at anumang tala na tina-type mo. Ginagamit namin ito para hanapin at ayusin ang mga problema. Hindi namin kailanman ipinapadala ang iyong mga ideya sa app, mga prompt, o ang mga app na ginawa mo, at ang random na ID ay hindi nakakabit sa iyong account. Maaari mo itong i-off sa Account anumang oras.</string>
+    <string name="lc_consent_allow">Payagan</string>
+    <string name="lc_settings_title">Anonymous na impormasyon sa paggamit</string>
+    <string name="lc_settings_subtitle">Magpadala sa VibeBuild ng pang-araw-araw na anonymous na tala at sagutin ang maiikling tanong pagkatapos ng mga problema</string>
+    <string name="lc_prompt_send">Ipadala</string>
+    <string name="lc_prompt_not_now">Hindi pa ngayon</string>
+    <string name="lc_prompt_never">Huwag nang magtanong muli</string>
+    <string name="lc_prompt_note_hint">May iba pa ba? (opsyonal, walang personal na detalye)</string>
+    <string name="lc_q_build_failed">Hindi gumana ang iyong build. Ano ang nangyari?</string>
+    <string name="lc_q_build_slow">Napakatagal ng iyong build. Ano ang nangyari?</string>
+    <string name="lc_q_preview_failed">Hindi nag-load ang preview. Ano ang nangyari?</string>
+    <string name="lc_q_publish_failed">Hindi gumana ang pag-publish. Ano ang nangyari?</string>
+    <string name="lc_q_return">Welcome back. Ano ang naging dahilan ng pagkawala mo?</string>
+    <string name="lc_o_broke">Nagpakita ito ng error o huminto</string>
+    <string name="lc_o_slow">Masyadong mabagal</string>
+    <string name="lc_o_wrong">Hindi ito ang hiniling ko</string>
+    <string name="lc_o_other">Iba pa</string>
+    <string name="lc_r_not_working">Hindi ito gumagana nang maayos</string>
+    <string name="lc_r_forgot">Nakalimutan ko ito</string>
+    <string name="lc_r_other_tool">Gumamit ako ng ibang tool</string>
+    <string name="lc_r_busy">Abala lang</string>
+    <string name="lc_notice_body">Nagpapadala ang VibeBuild ng anonymous na impormasyon sa paggamit sa sarili naming server isang beses sa isang araw: isang random na app ID, bersyon ng app, modelo ng telepono, bersyon ng Android, bansa, wika, at ang huling screen o uri ng error. Kung sasagutin mo ang tanong na itatanong namin pagkatapos ng problema, ipapadala namin ang iyong sagot at anumang tala na tina-type mo. Ginagamit namin ito para hanapin at ayusin ang mga problema. Hindi namin kailanman ipinapadala ang iyong mga ideya sa app, mga prompt, o ang mga app na ginawa mo, at ang random na ID ay hindi nakakabit sa iyong account. Maaari mo itong i-off sa Account anumang oras.</string>
+    <string name="lc_notice_ok">Sige, naiintindihan ko</string>
+    <string name="lc_notice_turn_off">I-off</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Burahin ang aking data sa paggamit</string>
+    <string name="lifecycle_delete_subtitle">Inaalis ang anonymous na talaan ng paggamit na hawak namin para sa install na ito at ino-off ang pagbabahagi ng paggamit.</string>
+    <string name="lifecycle_delete_id">Install ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Burahin ang data sa paggamit?</string>
+    <string name="lifecycle_delete_confirm_body">Buburahin nito sa aming server ang talaan ng paggamit at anumang sagot na hawak namin para sa install ID %1$s, at ino-off ang pagbabahagi ng paggamit sa teleponong ito. Hindi na ito mababawi.</string>
+    <string name="lifecycle_delete_confirm_ok">Burahin</string>
+    <string name="lifecycle_delete_cancel">Kanselahin</string>
+    <string name="lifecycle_delete_done">Nabura na ang iyong data sa paggamit. Naka-off ang pagbabahagi ng paggamit.</string>
+    <string name="lifecycle_delete_failed">Hindi makapagbura ngayon. Walang binago. Subukan ulit mamaya.</string>
 </resources>

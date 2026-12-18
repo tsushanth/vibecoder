@@ -4,6 +4,9 @@
 // The proxy validates again when the schema is applied, so this is the early, fixable check, not the only one.
 // Problem texts contain only table and column names (and only when they look like names), never other model-written content.
 import { validateSpec } from './vendor/schema.js';
+import { NOTICE_MISSING_PROBLEM, inboxOn, inboxTableNames, INBOX_SEND_NOTICE } from './inbox.js';
+import { sharedAppsOn } from './sharedapps.js';
+import { flagOn } from './sdkflags.js';
 
 export const SCHEMA_FILE = 'vibe.schema.json';
 const MAX_BYTES = 16384;
@@ -20,6 +23,7 @@ const MESSAGES = {
     bad_table_name: 'has a table name that is not lowercase letters, digits and _ starting with a letter (max 41 characters, not starting with pg_, not "sql")',
     bad_table: 'a table definition must be an object',
     bad_access: 'access must be one of owner, public_read, authenticated, private',
+    sensitive_column: 'an inbox table cannot have a column for passwords, card numbers, government id numbers (nor can a guest table)',
     no_columns: 'needs a non-empty "columns" object',
     too_many_columns: 'has too many columns (max 30)',
     bad_column_name: 'has a column name that is not lowercase letters, digits and _ starting with a letter',
@@ -39,7 +43,7 @@ export function parseSchemaFile(text) {
     if (Buffer.byteLength(text) > MAX_BYTES) return fail(`${SCHEMA_FILE} is too large (max ${MAX_BYTES} bytes)`);
     let raw;
     try { raw = JSON.parse(text); } catch { return fail(`${SCHEMA_FILE} is not valid JSON`); }
-    const v = validateSpec(raw);
+    const v = validateSpec(raw, { allowInbox: inboxOn(), allowGuest: sharedAppsOn(), allowMakerWrite: flagOn(process.env, 'MAKER_ROLE_ENABLED') && process.env.VIBE_PROXY_ENABLED === 'true' });
     if (v.ok) return { ok: true, spec: v.spec, problems: [] };
     const out = new Set();
     for (const e of v.errors) {
@@ -53,7 +57,7 @@ export function parseSchemaFile(text) {
 const TEXT_FILE = /\.(html?|js|mjs)$/i;
 const isSdk = (p) => p.split('/').pop() === 'vibe.js';
 
-function skipString(s, i) {
+export function skipString(s, i) {
     const q = s[i];
     for (let j = i + 1; j < s.length; j++) {
         if (s[j] === '\\') { j++; continue; }
@@ -112,11 +116,12 @@ const COL_REF = /\bcol\s*:\s*(["'])([^"'\\]*)\1/g;
 
 /**
  * Finds every vibe.db.from('table') call with what can be read statically about it.
- * Returns { calls: [{ table, reads:[col], writes:[col], rows:[{keys,spread}], ops:[name] }], nonLiteral, used }
+ * Returns { calls: [{ table, reads:[col], writes:[col], rows:[{keys,spread}], ops:[name] }], nonLiteral, dynamic: [{ file, line }], used }
  */
 export function scanDbUse(files) {
     const calls = [];
     let nonLiteral = false;
+    const dynamic = []; // where those are
     let used = false;
     for (const [p, c] of Object.entries(files)) {
         if (!TEXT_FILE.test(p) || isSdk(p)) continue;
@@ -126,7 +131,7 @@ export function scanDbUse(files) {
             const close = matching(c, open);
             const argText = close < 0 ? '' : c.slice(open + 1, close).trim();
             const lit = /^(["'])([^"'\\$`]*)\1$/.exec(argText);
-            if (!lit) { nonLiteral = true; continue; }
+            if (!lit) { nonLiteral = true; dynamic.push({ file: p, line: c.slice(0, m.index).split('\n').length }); continue; }
             const call = { table: lit[2], reads: [], writes: [], rows: [], ops: [] };
             let i = close + 1;
             for (;;) {
@@ -156,7 +161,7 @@ export function scanDbUse(files) {
             calls.push(call);
         }
     }
-    return { calls, nonLiteral, used };
+    return { calls, nonLiteral, dynamic, used };
 }
 
 const list = (a) => a.map((x) => `"${x}"`).join(', ');
@@ -174,7 +179,9 @@ export function schemaProblems(files) {
     const problems = [];
     if (!paths.length && !scan.used && !storage) return problems;
     for (const p of paths) if (p !== SCHEMA_FILE) problems.push(`${SCHEMA_FILE} must be at the project root, not at ${p.slice(0, 60)}`);
-    if ((scan.used || storage) && !uses(/\bvibe\.auth\b/)) {
+    // a "guest" table works without sign-in (anyone reads and adds), so an app whose tables are all guest needs no vibe.auth
+    const guestOnly = !storage && scan.used && (() => { const r = parseSchemaFile(files[SCHEMA_FILE]); const t = r.ok ? Object.values(r.spec.tables) : []; return t.length > 0 && t.every((d) => d.access === 'guest'); })();
+    if ((scan.used || storage) && !guestOnly && !uses(/\bvibe\.auth\b/)) {
         problems.push('the app uses vibe.db or vibe.storage, which only work for a signed-in user, but never uses vibe.auth: add a sign-in form (vibe.auth.signIn(email)) and only load or save data once vibe.auth.user() returns a user');
     }
     const text = files[SCHEMA_FILE];
@@ -187,12 +194,13 @@ export function schemaProblems(files) {
         if (paths.length) problems.push(`${SCHEMA_FILE} is present but the app never calls vibe.db: remove the file (a purely local app should keep its data in localStorage), or use the tables with vibe.db.from("name")`);
         return problems;
     }
-    if (scan.nonLiteral) problems.push('the argument of vibe.db.from must be a string literal table name, for example vibe.db.from("todos")');
+    if (scan.nonLiteral) problems.push(`the argument of vibe.db.from must be a string literal table name, for example vibe.db.from("todos"), and is something else in ${scan.dynamic.slice(0, 3).map((d) => `${d.file.slice(0, 60)} line ${d.line}`).join(', ')}. To pick a table while the app runs, write one literal call per table and choose between them: const tables = { todos: () => vibe.db.from("todos"), notes: () => vibe.db.from("notes") }; tables[name]().select()`);
     if (typeof text !== 'string') {
         problems.push(`the app uses vibe.db but has no ${SCHEMA_FILE} at the project root: add it, declaring every table the app uses`);
         return problems;
     }
     if (!spec) return problems; // the schema is invalid: fix that first, name checks would only add noise
+    if (inboxTableNames(spec).length && !code.some((c) => c.includes(INBOX_SEND_NOTICE))) problems.push(NOTICE_MISSING_PROBLEM);
     const declared = Object.keys(spec.tables);
     const usedTables = new Set();
     const reported = new Set();

@@ -178,24 +178,27 @@ test('progress POST: auth required (401 no/wrong secret; header or body secret a
     assert.equal((await post('/undefined/progress', {}, SECRET)).status, 400);
 });
 
-test('progress GET: derived phase when worker silent; worker events override; monotonic; ready clears', async () => {
+test('progress GET: no timer when the worker is silent; worker stages drive it; monotonic percent; ready clears', async () => {
     projectRow = { id: 'pb', creator_id: 'u1', status: 'building', created_at: new Date(Date.now() - 100_000).toISOString(), updated_at: null };
     let b = await (await getProgress('pb')).json();
-    assert.deepEqual([b.status, b.phase, b.events.length], ['building', 'polish', 0]); // 100s elapsed -> polish (>=95s)
-    assert.ok(b.percent > 50 && b.percent <= 95);
+    assert.deepEqual([b.status, b.stage, b.phase, b.percent, b.events.length], ['building', 'working', 'generate', 0, 0]); // 100s elapsed changes nothing
     assert.equal((await getProgress('pb')).headers.get('cache-control'), 'no-store');
 
-    await post('/pb/progress', { phase: 'validate', message: 'Checking', percent: 60 }, SECRET);
-    await post('/pb/progress', { phase: 'fix', message: 'Fixing', percent: 30 }, SECRET);
+    await post('/pb/progress', { stage: 'generating', seq: 1 }, SECRET);
+    await post('/pb/progress', { stage: 'checking', seq: 2 }, SECRET);
     b = await (await getProgress('pb')).json();
-    assert.deepEqual([b.phase, b.percent, b.events.length], ['fix', 60, 2]);
+    assert.deepEqual([b.stage, b.phase, b.percent, b.events.length], ['checking', 'validate', 60, 2]);
+    await post('/pb/progress', { stage: 'repairing', seq: 3 }, SECRET);
+    await post('/pb/progress', { stage: 'generating', seq: 2 }, SECRET); // late: ignored
+    b = await (await getProgress('pb')).json();
+    assert.deepEqual([b.stage, b.phase, b.percent, b.repaired], ['repairing', 'fix', 75, true]);
 
-    await post('/pb/progress', { phase: 'package', percent: 100 }, SECRET);
+    await post('/pb/progress', { phase: 'package', percent: 100 }, SECRET); // an old-style update with a percent
     assert.equal((await (await getProgress('pb')).json()).percent, 99, 'building never reports 100');
 
     projectRow = { ...projectRow, status: 'ready' };
     b = await (await getProgress('pb')).json();
-    assert.deepEqual([b.status, b.phase, b.percent], ['ready', 'ready', 100]);
+    assert.deepEqual([b.status, b.stage, b.phase, b.percent], ['ready', 'done', 'ready', 100]);
     projectRow = { ...projectRow, status: 'building' };
     b = await (await getProgress('pb')).json();
     assert.equal(b.events.length, 0, 'entry was cleared once the build finished');
@@ -211,7 +214,8 @@ test('progress GET: failed status, userId ownership check, retry uses updated_at
     const old = new Date(Date.now() - 3600e3).toISOString();
     projectRow = { id: 'pr', creator_id: 'u1', status: 'building', created_at: old, updated_at: new Date().toISOString() };
     const r = await (await getProgress('pr')).json();
-    assert.equal(r.phase, 'generate', 'retry timeline restarts from updated_at, not the original created_at');
+    assert.equal(r.phase, 'generate');
+    assert.equal(r.startedAt, new Date(projectRow.updated_at).toISOString(), 'a retry is timed from updated_at, not the original created_at');
 });
 
 // ---------------- GET /:id and GET /:id/files: missing project is 404, real DB failure stays 500 ----------------
@@ -284,11 +288,11 @@ test('export-apk: 400 without userId, 404 unknown, 403 for non-owner (worker nev
     assert.equal(workerCalls, 0);
 });
 
-test('export-apk: owner with client bundle is forwarded to worker with the secret; worker failure -> 500', async () => {
-    projectRow = { id: 'pa', creator_id: 'owner', title: 'My App', github_repo: null };
+test('export-apk: the stored bundle (never the one the client sends) is forwarded to worker with the secret; worker failure -> 500', async () => {
+    projectRow = { id: 'pa', creator_id: 'owner', title: 'My App', github_repo: null, bundle: 'QUJD' };
     let seen;
     external = (u, o) => { seen = { u, o }; return new Response(JSON.stringify({ success: true, apkSize: 5 })); };
-    const r = await quiet(() => post('/pa/export-apk', { userId: 'owner', bundle: 'QUJD' }));
+    const r = await quiet(() => post('/pa/export-apk', { userId: 'owner', bundle: 'RVZJTA==' }));
     assert.equal(r.status, 200); assert.equal((await r.json()).apkSize, 5);
     assert.equal(seen.u.href, 'http://worker.test:3456/build-apk');
     assert.equal(seen.o.headers['x-worker-secret'], 'test-worker-secret');
@@ -302,7 +306,7 @@ test('export-apk: owner with client bundle is forwarded to worker with the secre
 test('export-apk: the worker is told which https origin to serve the app from (published wins, preview next, none for foreign urls)', async () => {
     strictSelect = true;
     const send = async (extra) => {
-        projectRow = { id: 'pa', creator_id: 'owner', title: 'My App', github_repo: null, ...extra };
+        projectRow = { id: 'pa', creator_id: 'owner', title: 'My App', github_repo: null, bundle: 'QUJD', ...extra };
         let body; external = (u, o) => { body = JSON.parse(o.body); return new Response(JSON.stringify({ success: true, apkSize: 5 })); };
         assert.equal((await quiet(() => post('/pa/export-apk', { userId: 'owner', bundle: 'QUJD' }))).status, 200); return body;
     };
@@ -313,10 +317,10 @@ test('export-apk: the worker is told which https origin to serve the app from (p
     strictSelect = false;
 });
 
-test('export-apk: no bundle anywhere -> 400', async () => {
+test('export-apk: no stored bundle anywhere -> 400, even when the client sends one', async () => {
     projectRow = { id: 'pa', creator_id: 'owner', title: 'T', github_repo: null };
     external = () => new Response('{}');
-    const r = await quiet(() => post('/pa/export-apk', { userId: 'owner' }));
+    const r = await quiet(() => post('/pa/export-apk', { userId: 'owner', bundle: 'QUJD' }));
     assert.equal(r.status, 400);
 });
 
@@ -445,18 +449,24 @@ test('GET /suggestions: no lang (old app versions) and lang=en are English and n
     assert.equal(calls.length, 0);
 });
 
-test('GET /suggestions?lang=de returns translated items; a failing model returns English, never an error', async () => {
+test('GET /suggestions?lang=de returns the hand-written translations with no model call; a failing model changes nothing', async () => {
     process.env.ANTHROPIC_API_KEY = 'sk-test-key';
+    const { BUILT_IN_SUGGESTIONS } = await import('../../lib/builtInSuggestions.js');
+    const de = JSON.parse(await import('node:fs').then((fs) => fs.readFileSync(new URL('../../lib/suggestionTranslations/de.json', import.meta.url), 'utf8')));
+    const dePrompts = new Set(de.map((r) => r.prompt));
     const calls = []; external = echoTranslate(calls);
     const r = await getJson('/suggestions?lang=de&count=4');
     assert.equal(r.suggestions.length, 4);
-    for (const s of r.suggestions) { assert.match(s.label, /^DE /); assert.match(s.prompt, /^DE Build/); }
-    assert.match(calls[0].messages[0].content, /German/);
+    for (const s of r.suggestions) assert.ok(dePrompts.has(s.prompt), s.prompt);
+    assert.equal(calls.length, 0);
     external = () => { throw new TypeError('fetch failed'); };
-    const f = await quiet(() => getJson('/suggestions?lang=fr'));
+    const f = await getJson('/suggestions?lang=fr');
     assert.equal(f.success, true);
     assert.equal(f.suggestions.length, 6);
-    for (const s of f.suggestions) assert.match(s.prompt, /^Build /);
+    const enPrompts = new Set(BUILT_IN_SUGGESTIONS.map((s) => s.prompt));
+    for (const s of f.suggestions) assert.ok(!enPrompts.has(s.prompt), `fr came back English: ${s.prompt}`);
+    const en = await getJson('/suggestions');
+    for (const s of en.suggestions) assert.ok(enPrompts.has(s.prompt));
 });
 
 test('POST /suggest-ideas: language asks the model for that language; no language leaves the request as before', async () => {

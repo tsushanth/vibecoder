@@ -37,6 +37,8 @@ class VibeBuildApplication : Application() {
         super.onCreate()
         FailureReporter.init(this, "vibebuild", "afr_271ab956be760e9f9b82ef912577ed22", BuildConfig.VERSION_NAME)
         NotificationHelper.createChannel(this)
+        // Install lifecycle record + short questions: inert unless the switch, endpoint, key and the person's Allow are all present (default OFF).
+        com.kreativekoala.vibecoder.lifecycle.LifecycleReporter.init(this)
         com.kreativekoala.vibecoder.ui.telegram.PromoEvents.init(api) // Telegram promotion usage counts
         com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents.init(api) // next-step card (publish, tweak) usage counts
 

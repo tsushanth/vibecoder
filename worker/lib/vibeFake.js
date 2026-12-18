@@ -18,6 +18,29 @@ export function installFake(w) {
             });
         },
         user: function () { return Promise.resolve(signedIn ? { id: user.id, email: user.email } : null); },
+        // the check runs as the app's maker, so an admin view behind vibe.auth.isMaker() is opened and checked too
+        isMaker: function () { return Promise.resolve(signedIn); },
+        requestCode: function (email) {
+            return Promise.resolve().then(function () {
+                if (typeof email !== 'string' || !email.trim()) throw fail('vibe.auth.requestCode(email): email must be a non-empty string', 0, 'bad_request');
+                return { ok: true };
+            });
+        },
+        verifyCode: function (email, code) {
+            return Promise.resolve().then(function () {
+                if (typeof email !== 'string' || !email.trim()) throw fail('vibe.auth.verifyCode(email, code): email must be a non-empty string', 0, 'bad_request');
+                if (!/^[0-9]{6}$/.test(String(code == null ? '' : code).replace(/\s+/g, ''))) throw fail('vibe.auth.verifyCode(email, code): the code is 6 digits', 0, 'invalid_code');
+                signedIn = true;
+                notify({ id: user.id, email: user.email });
+                return { id: user.id, email: user.email };
+            });
+        },
+        // Google: the real call leaves the page and comes back signed in; here it signs in at once so the screen after it is checked
+        googleAvailable: true,
+        googleError: null,
+        signInWithGoogle: function () {
+            return Promise.resolve().then(function () { signedIn = true; notify({ id: user.id, email: user.email }); return { ok: true }; });
+        },
         signOut: function () { signedIn = false; notify(null); return Promise.resolve({ ok: true }); },
         onChange: function (fn) {
             if (typeof fn !== 'function') return function () {};

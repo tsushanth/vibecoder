@@ -19,7 +19,9 @@
       "voice": "Spracheingabe",
       "stopVoice": "Spracheingabe beenden",
       "count": "{count} von {max} Zeichen",
-      "offTopic": "Das klingt nach einer Frage oder einem Thema. Beschreibe, was die App tun soll, zum Beispiel ein Trade-Tracker, der deine Trefferquote zeigt."
+      "offTopic": "Das klingt nach einer Frage oder einem Thema. Beschreibe, was die App tun soll, zum Beispiel ein Trade-Tracker, der deine Trefferquote zeigt.",
+      "buildsLeft": "Heute noch {left} von {limit} Builds übrig",
+      "buildsNone": "Für heute keine Builds mehr übrig. Morgen hast du wieder {limit}."
     },
     "ideas": {
       "title": "Probier eine Idee",
@@ -40,6 +42,46 @@
       "tabReady": "App fertig",
       "tabFailed": "Build gestoppt"
     },
+    "notes": {
+      "built": "Was die App macht",
+      "changed": "Was sich geändert hat",
+      "unchanged": "An der App wurde nichts geändert.",
+      "unchecked": "Noch nicht geprüft",
+      "next": "Nächster Schritt"
+    },
+    "answer": {
+      "hint": "Antworte oder beschreibe eine App"
+    },
+    "nextSteps": {
+      "title": "Wie geht es weiter?",
+      "ideas": {
+        "dark_mode": "Füge einen Dunkelmodus mit einem Schalter hinzu, der sich meine Auswahl merkt",
+        "save_here": "Speichere meine Einträge auf diesem Gerät, damit sie beim nächsten Mal noch da sind",
+        "export_csv": "Ermögliche mir, meine Einträge in eine CSV-Datei zu exportieren",
+        "chart": "Füge ein Diagramm meiner Einträge im Zeitverlauf hinzu",
+        "search": "Füge der Liste ein Suchfeld und Filter hinzu",
+        "edit_delete": "Ermögliche mir, Einträge zu bearbeiten und zu löschen",
+        "categories": "Ermögliche mir, Einträge in Kategorien zu sortieren",
+        "stats": "Zeige Summen, Durchschnitte und Serien an",
+        "goal": "Ermögliche mir, ein Ziel zu setzen, und zeige meinen Fortschritt an",
+        "sound": "Füge Soundeffekte mit einer Stummschalttaste hinzu",
+        "best_score": "Speichere meine Bestleistung auf diesem Gerät",
+        "levels": "Füge die Schwierigkeitsstufen leicht, mittel und schwer hinzu",
+        "touch_controls": "Füge Touch-Steuerung auf dem Bildschirm hinzu",
+        "pause": "Füge eine Pause-Taste hinzu",
+        "share": "Füge eine Schaltfläche zum Teilen meines Ergebnisses hinzu",
+        "mobile": "Passe das Layout besser an kleine Handybildschirme an",
+        "animations": "Füge sanfte Animationen hinzu",
+        "print": "Füge eine Druckschaltfläche mit einem sauberen Layout hinzu",
+        "undo": "Füge eine Rückgängig-Schaltfläche hinzu",
+        "settings": "Ermögliche mir, die Einstellungen zu ändern, zum Beispiel Zeiten und Farben",
+        "contact": "Füge eine Schaltfläche hinzu, die meine E-Mail-App öffnet, um mich zu kontaktieren",
+        "faq": "Füge einen Bereich mit Fragen und Antworten hinzu",
+        "colors": "Ermögliche mir, die Akzentfarbe auszuwählen",
+        "reset": "Füge eine Zurücksetzen-Schaltfläche hinzu, die vor dem Löschen nachfragt",
+        "quiz_more": "Füge mehr Fragen und einen Abschlussbildschirm mit dem Endergebnis hinzu"
+      }
+    },
     "thread": {
       "label": "Build-Verlauf"
     },
@@ -55,12 +97,14 @@
       "complete": "Build fertig",
       "failed": "Build abgebrochen",
       "working": "Wird bearbeitet",
-      "phase": {
-        "generate": "Generieren",
-        "validate": "Prüfen",
-        "fix": "Korrigieren",
-        "polish": "Verfeinern",
-        "verify": "Verifizieren"
+      "stage": {
+        "queued": "Wartet auf den Start",
+        "generating": "App wird geschrieben",
+        "checking": "Prüfen, ob sie funktioniert",
+        "repairing": "Gefundene Fehler werden behoben",
+        "done": "Fertig",
+        "recheck": "Korrektur wird geprüft",
+        "changing": "Deine Änderung wird umgesetzt"
       },
       "cancel": "Build abbrechen",
       "endedEarly": "Der Build wurde vor dem Ende gestoppt. Bearbeite die Beschreibung und versuche es erneut.",
@@ -106,6 +150,13 @@
       "openPreview": "Vorschau öffnen"
     },
     "preview": {
+      "error": {
+        "title": "Diese App hat einen Fehler",
+        "fix": "Beheben",
+        "dismiss": "Ausblenden",
+        "count": "{count, plural, one {# Fehler} other {# Fehler}}",
+        "request": "Behebe diesen Fehler aus der Vorschau: {error}"
+      },
       "title": "Live-Vorschau",
       "close": "Vorschau schließen",
       "reload": "Vorschau neu laden",

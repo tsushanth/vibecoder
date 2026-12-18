@@ -46,7 +46,7 @@
       "manage": "Gestisci",
       "startBuilding": "Crea un'app",
       "manageOpening": "Apertura…",
-      "manageNone": "Il tuo piano è stato acquistato nell'app Android o iOS. Gestiscilo su Google Play o sull'App Store.",
+      "manageNone": "Il tuo piano è stato acquistato nell'app Android. Gestiscilo su Google Play.",
       "manageFailed": "La fatturazione non è disponibile al momento. Riprova tra qualche minuto."
     },
     "page": {
@@ -82,7 +82,10 @@
       "freeForNow": "Gratis per ora",
       "freeForNowDetail": "Tutte le funzioni incluse, nessuna carta di credito. Gratis mentre cresciamo.",
       "fairUseBuildsToday": "Build di oggi",
-      "fairUseTweaks": "Modifiche per progetto"
+      "fairUseTweaks": "Modifiche per progetto",
+      "suggestionNotifications": "Notifiche dei suggerimenti",
+      "suggestionNotificationsDetail": "Ricevi ogni tanto una notifica con idee su cosa aggiungere alle tue app. Questo attiva o disattiva anche le idee sotto le tue build.",
+      "suggestionsError": "Impossibile salvare. Riprova."
     }
   }
 }

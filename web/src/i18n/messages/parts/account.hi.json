@@ -46,7 +46,7 @@
       "manage": "प्रबंधित करें",
       "startBuilding": "ऐप बनाएं",
       "manageOpening": "खोल रहे हैं…",
-      "manageNone": "आपका प्लान Android या iOS ऐप में खरीदा गया था। इसे Google Play या App Store में मैनेज करें।",
+      "manageNone": "आपका प्लान Android ऐप में खरीदा गया था। इसे Google Play में मैनेज करें।",
       "manageFailed": "बिलिंग अभी उपलब्ध नहीं है। कुछ मिनट बाद फिर कोशिश करें।"
     },
     "page": {
@@ -82,7 +82,10 @@
       "freeForNow": "फिलहाल मुफ़्त",
       "freeForNowDetail": "सभी सुविधाएँ शामिल, क्रेडिट कार्ड की ज़रूरत नहीं। हमारे बढ़ने तक मुफ़्त।",
       "fairUseBuildsToday": "आज के बिल्ड",
-      "fairUseTweaks": "प्रति प्रोजेक्ट बदलाव"
+      "fairUseTweaks": "प्रति प्रोजेक्ट बदलाव",
+      "suggestionNotifications": "सुझाव सूचनाएँ",
+      "suggestionNotificationsDetail": "अपने ऐप में क्या जोड़ें, इसके आइडिया के साथ समय-समय पर सूचना पाएँ। इससे आपके बिल्ड के नीचे दिखने वाले आइडिया भी चालू या बंद होते हैं।",
+      "suggestionsError": "यह सहेजा नहीं जा सका। फिर से कोशिश करें।"
     }
   }
 }

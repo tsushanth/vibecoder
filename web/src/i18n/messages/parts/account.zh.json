@@ -46,7 +46,7 @@
       "manage": "管理",
       "startBuilding": "创建应用",
       "manageOpening": "正在打开…",
-      "manageNone": "此套餐是在 Android 或 iOS 应用中购买的。请在 Google Play 或 App Store 中管理。",
+      "manageNone": "此套餐是在 Android 应用中购买的。请在 Google Play 中管理。",
       "manageFailed": "账单功能暂时无法使用。请几分钟后重试。"
     },
     "page": {
@@ -82,7 +82,10 @@
       "freeForNow": "目前免费",
       "freeForNowDetail": "包含所有功能，无需信用卡。在我们成长期间免费。",
       "fairUseBuildsToday": "今日构建次数",
-      "fairUseTweaks": "每个项目的修改次数"
+      "fairUseTweaks": "每个项目的修改次数",
+      "suggestionNotifications": "建议通知",
+      "suggestionNotificationsDetail": "不定期收到通知，了解可以为你的应用添加什么。这也会开启或关闭构建结果下方的建议。",
+      "suggestionsError": "无法保存。请重试。"
     }
   }
 }

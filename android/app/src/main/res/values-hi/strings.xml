@@ -21,6 +21,7 @@
     <string name="delete_label">हटाएँ</string>
     <string name="public_label">सार्वजनिक</string>
     <string name="private_label">निजी</string>
+    <string name="unlisted_label">असूचीबद्ध</string>
     <string name="sign_out">साइन आउट</string>
 
     <!-- Tabs -->
@@ -210,19 +211,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">आपका ऐप लाइव है!</string>
-    <string name="publish_sheet_subtitle">इसे दुनिया के साथ साझा करें और अपने ऐप में विज्ञापनों से कमाई शुरू करें।</string>
     <string name="publish_sheet_open_browser">ब्राउज़र में खोलें</string>
     <string name="publish_sheet_share">ऐप साझा करें</string>
-    <string name="publish_sheet_monetize">विज्ञापन मुद्रीकरण सक्षम करें →</string>
     <string name="publish_sheet_done">हो गया</string>
     <string name="publish_sheet_share_text">देखें वह ऐप जो मैंने VibeBuild से बनाया! %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">मुद्रीकरण</string>
-    <string name="monetize_revenue_label">इस माह की आय</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">विज्ञापन मुद्रीकरण सक्षम करें →</string>
-    <string name="monetize_description">जब लोग आपका ऐप उपयोग करें तो पैसे कमाएं। हम विज्ञापन लगाते हैं और मासिक भुगतान करते हैं।</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id" translatable="false">YOUR_FACEBOOK_APP_ID</string>
@@ -326,8 +319,9 @@
     <string name="build_phase_generate">बनाना</string>
     <string name="build_phase_validate">जांच</string>
     <string name="build_phase_fix">सुधार</string>
-    <string name="build_phase_polish">निखारना</string>
     <string name="build_phase_verify">सत्यापन</string>
+    <string name="build_stage_queued">प्रतीक्षा में</string>
+    <string name="build_stage_done">हो गया</string>
     <string name="build_chat_plan_title">यह मेरी योजना है</string>
     <string name="build_chat_build_this">इसे बनाएं</string>
     <string name="build_chat_edit_prompt">प्रॉम्प्ट बदलें</string>
@@ -402,8 +396,8 @@
     <string name="domain_invalid_own_address">अपना खुद का डोमेन इस्तेमाल करें, vibebuild.cc पता नहीं</string>
     <string name="custom_domain_unavailable">कस्टम डोमेन अभी उपलब्ध नहीं हैं। कृपया बाद में फिर कोशिश करें।</string>
     <string name="custom_domain_pro_feature">कस्टम डोमेन Pro फ़ीचर हैं</string>
-    <string name="live_preview_monetize_soon">मुद्रीकरण (जल्द आ रहा है)</string>
     <string name="live_preview_change_hint">आप क्या बदलना चाहेंगे?</string>
+    <string name="live_preview_change_hint_after_down">क्या बदलना चाहिए?</string>
     <string name="live_preview_feedback_thanks">आपकी प्रतिक्रिया के लिए धन्यवाद!</string>
     <string name="live_preview_feedback_ask">यह कैसा लगा?</string>
     <string name="cd_thumbs_up">थम्ब्स अप</string>
@@ -411,9 +405,6 @@
     <string name="cd_improve_app">इस ऐप को बेहतर बनाएं</string>
     <string name="cd_dismiss">बंद करें</string>
     <string name="project_detail_export_android">Android ऐप एक्सपोर्ट करें</string>
-    <string name="project_detail_preview_iphone">iPhone पर प्रीव्यू (Expo Go)</string>
-    <string name="project_detail_ads_review">अपने डिप्लॉय किए गए ऐप पर दिखाए जाने वाले विज्ञापनों से कमाई करें। विज्ञापन मुद्रीकरण फ़िलहाल समीक्षा में है और जल्द उपलब्ध होगा।</string>
-    <string name="project_detail_coming_soon">जल्द आ रहा है</string>
     <string name="project_detail_building_apk">APK बन रहा है…</string>
     <string name="apps_pro_never_wait">Pro उपयोगकर्ताओं को कभी इंतज़ार नहीं करना पड़ता</string>
     <string name="apps_pro_never_wait_body">मुफ़्त बिल्डर साझा होते हैं। Pro में आपको प्राथमिकता वाली कतार, तेज़ बिल्ड और कोई विफलता नहीं मिलती।</string>
@@ -559,4 +550,136 @@
     <string name="main_tweak_reminder_banner">आपका पहला ऐप बदलाव के लिए तैयार है। बदलने के लिए टैप करें।</string>
     <string name="ask_something_else">कुछ और</string>
     <string name="ask_own_hint">जो चाहिए वह लिखें</string>
+    <string name="build_notes_built">यह क्या करता है</string>
+    <string name="build_notes_changed">क्या बदला</string>
+    <string name="build_notes_unchanged">ऐप में कुछ नहीं बदला गया।</string>
+    <string name="build_notes_unchecked">अभी जाँचा नहीं गया</string>
+    <string name="build_notes_next">अगला कदम</string>
+    <string name="answer_reply_hint">जवाब दें, या बनाने के लिए ऐप बताएँ</string>
+    <string name="preview_error_title">इस ऐप में एक गड़बड़ी हुई</string>
+    <string name="preview_error_fix">इसे ठीक करें</string>
+    <string name="preview_error_dismiss">हटाएँ</string>
+    <string name="preview_error_request">प्रीव्यू की यह गड़बड़ी ठीक करें: %1$s</string>
+
+    <!-- Collected data: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="app_data_title">एकत्र किया गया डेटा</string>
+    <string name="app_data_hint">लोगों ने आपके प्रकाशित ऐप में जो भेजा। इसे केवल आप देख सकते हैं।</string>
+    <string name="app_data_show">डेटा दिखाएँ</string>
+    <string name="app_data_hide">डेटा छिपाएँ</string>
+    <string name="app_data_loading">डेटा लोड हो रहा है…</string>
+    <string name="app_data_retry">फिर कोशिश करें</string>
+    <string name="app_data_empty">अभी तक कुछ भी एकत्र नहीं हुआ है।</string>
+    <string name="app_data_target_published">प्रकाशित ऐप</string>
+    <string name="app_data_target_preview">प्रीव्यू (टेस्ट डेटा)</string>
+    <string name="app_data_table_line">%1$s · पंक्तियाँ: %2$d</string>
+    <string name="app_data_access_owner">हर व्यक्ति अपनी प्रविष्टियाँ खुद पढ़ता है</string>
+    <string name="app_data_access_public_read">सभी, साइन इन हों या नहीं</string>
+    <string name="app_data_access_authenticated">साइन इन किए हुए सभी लोग</string>
+    <string name="app_data_access_private">ऐप में कोई नहीं</string>
+    <string name="app_data_access_inbox">आप, और हर व्यक्ति अपनी प्रविष्टियों के लिए</string>
+    <string name="app_data_not_shown">ये प्रविष्टियाँ हर व्यक्ति की अपनी हैं, इसलिए यहाँ नहीं दिखाई जातीं।</string>
+    <string name="app_data_view">पंक्तियाँ देखें</string>
+    <string name="app_data_close">बंद करें</string>
+    <string name="app_data_no_rows">इस तालिका में कोई पंक्ति नहीं है।</string>
+    <string name="app_data_submitter">भेजने वाला</string>
+    <string name="app_data_created_at">जोड़ा गया</string>
+    <string name="app_data_cut_note">लंबा टेक्स्ट यहाँ छोटा करके दिखाया गया है।</string>
+    <string name="app_data_page">पेज %1$d</string>
+    <string name="app_data_previous">पिछला</string>
+    <string name="app_data_next">अगला</string>
+    <string name="app_data_delete">हटाएँ</string>
+    <string name="app_data_delete_person">इस व्यक्ति का सारा डेटा हटाएँ</string>
+    <string name="app_data_delete_row_title">यह पंक्ति हटाएँ?</string>
+    <string name="app_data_delete_row_message">इसे वापस नहीं किया जा सकता।</string>
+    <string name="app_data_delete_person_title">इस व्यक्ति का सारा डेटा हटाएँ?</string>
+    <string name="app_data_delete_person_message">इससे हर तालिका में उनकी प्रविष्टियाँ, उनकी अपलोड की गई फ़ाइलें और उनका साइन-इन हट जाएगा। इसे वापस नहीं किया जा सकता।</string>
+    <string name="app_data_row_deleted">पंक्ति हटा दी गई।</string>
+    <string name="app_data_person_deleted">उस व्यक्ति का सारा डेटा हटा दिया गया।</string>
+    <string name="app_data_error_unauthorized">डेटा देखने के लिए फिर से साइन इन करें।</string>
+    <string name="app_data_error_forbidden">इस ऐप का डेटा केवल इसे बनाने वाला व्यक्ति ही देख सकता है।</string>
+    <string name="app_data_error_rate_limited">बहुत अधिक अनुरोध। एक मिनट रुकें और फिर कोशिश करें।</string>
+    <string name="app_data_error_too_large">यह यहाँ दिखाने के लिए बहुत बड़ा है।</string>
+    <string name="app_data_error_network">कनेक्शन विफल रहा। अपना इंटरनेट जाँचें और फिर कोशिश करें।</string>
+    <string name="app_data_error_other">कुछ गड़बड़ हो गई। फिर कोशिश करें।</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">आगे क्या?</string>
+    <string name="nxt_idea_dark_mode">डार्क मोड जोड़ें, जिसमें ऐसा स्विच हो जो मेरी पसंद याद रखे</string>
+    <string name="nxt_idea_save_here">मेरी एंट्री इस डिवाइस पर सेव करें, ताकि अगली बार भी यहीं मिलें</string>
+    <string name="nxt_idea_export_csv">मुझे अपनी एंट्री CSV फ़ाइल में एक्सपोर्ट करने दें</string>
+    <string name="nxt_idea_chart">समय के साथ मेरी एंट्री का चार्ट जोड़ें</string>
+    <string name="nxt_idea_search">सूची में सर्च बॉक्स और फ़िल्टर जोड़ें</string>
+    <string name="nxt_idea_edit_delete">मुझे एंट्री बदलने और हटाने दें</string>
+    <string name="nxt_idea_categories">मुझे एंट्री को श्रेणियों में बाँटने दें</string>
+    <string name="nxt_idea_stats">कुल, औसत और लगातार सिलसिले दिखाएँ</string>
+    <string name="nxt_idea_goal">मुझे लक्ष्य तय करने दें और मेरी प्रगति दिखाएँ</string>
+    <string name="nxt_idea_sound">म्यूट बटन के साथ साउंड इफ़ेक्ट जोड़ें</string>
+    <string name="nxt_idea_best_score">मेरा सर्वश्रेष्ठ स्कोर इस डिवाइस पर रखें</string>
+    <string name="nxt_idea_levels">आसान, मध्यम और कठिन लेवल जोड़ें</string>
+    <string name="nxt_idea_touch_controls">स्क्रीन पर टच कंट्रोल जोड़ें</string>
+    <string name="nxt_idea_pause">पॉज़ बटन जोड़ें</string>
+    <string name="nxt_idea_share">मेरा नतीजा शेयर करने के लिए एक बटन जोड़ें</string>
+    <string name="nxt_idea_mobile">लेआउट को छोटी फ़ोन स्क्रीन पर बेहतर ढंग से फ़िट करें</string>
+    <string name="nxt_idea_animations">smooth एनिमेशन जोड़ें</string>
+    <string name="nxt_idea_print">साफ़ लेआउट वाला प्रिंट बटन जोड़ें</string>
+    <string name="nxt_idea_undo">अनडू बटन जोड़ें</string>
+    <string name="nxt_idea_settings">मुझे सेटिंग बदलने दें, जैसे समय और रंग</string>
+    <string name="nxt_idea_contact">ऐसा बटन जोड़ें जो मुझसे संपर्क करने के लिए मेरा ईमेल ऐप खोले</string>
+    <string name="nxt_idea_faq">सवाल और जवाब वाला सेक्शन जोड़ें</string>
+    <string name="nxt_idea_colors">मुझे एक्सेंट रंग चुनने दें</string>
+    <string name="nxt_idea_reset">रीसेट बटन जोड़ें, जो साफ़ करने से पहले पूछे</string>
+    <string name="nxt_idea_quiz_more">और सवाल और अंतिम स्कोर स्क्रीन जोड़ें</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">मेरे ऐप्स के लिए सुझाव</string>
+    <string name="nsug_settings_subtitle">आपके बनाए ऐप में क्या जोड़ें, इसके आइडिया वाली सूचना समय-समय पर पाएँ। यह आपके सभी ऐप्स पर लागू होता है।</string>
+    <string name="nsug_project_title">इस ऐप के लिए सुझाव</string>
+    <string name="nsug_project_subtitle">इस ऐप में क्या जोड़ें, इसके आइडिया वाली सूचना पाएँ।</string>
+    <string name="nsug_project_off_account">आपके सभी ऐप्स के लिए सुझाव बंद हैं। इन्हें खाते में चालू करें।</string>
+    <string name="nsug_save_failed">सहेजा नहीं जा सका। फिर से कोशिश करें।</string>
+    <string name="nsug_channel_name">आपके ऐप्स के लिए आइडिया</string>
+    <string name="nsug_channel_desc">आपके बनाए ऐप में क्या जोड़ें, इसके कभी-कभार आने वाले आइडिया</string>
+    <string name="nsug_notice_title">आपके ऐप के लिए आइडिया</string>
+    <string name="nsug_notice_body_one">आगे क्या जोड़ें, इसका एक आइडिया। देखने के लिए टैप करें।</string>
+    <string name="nsug_notice_body_many">आगे क्या जोड़ें, इसके %1$d आइडिया। देखने के लिए टैप करें।</string>
+    <string name="nsug_action_stop_app">इस ऐप के लिए बंद करें</string>
+    <string name="nsug_action_stop_all">सभी बंद करें</string>
+    <string name="nsug_stopped_app">इस ऐप के लिए बंद कर दिया गया।</string>
+    <string name="nsug_stopped_all">आपके सभी ऐप्स के लिए बंद कर दिया गया।</string>
+
+    <string name="lc_consent_title">समस्याएँ ठीक करने में हमारी मदद करें?</string>
+    <string name="lc_consent_body">VibeBuild को दिन में एक बार हमारे अपने सर्वर पर गुमनाम उपयोग की जानकारी भेजने दें: एक रैंडम ऐप ID, ऐप वर्शन, फ़ोन मॉडल, Android वर्शन, देश, भाषा, और आखिरी स्क्रीन या त्रुटि का प्रकार। अगर किसी समस्या के बाद हम कोई सवाल पूछें और आप उसका जवाब दें, तो हम आपका जवाब और आपके लिखे नोट को भेजते हैं। हम इसका उपयोग समस्याओं को खोजने और ठीक करने के लिए करते हैं। हम आपके ऐप आइडिया, प्रॉम्प्ट या आपके बनाए ऐप कभी नहीं भेजते, और रैंडम ID आपके खाते से जुड़ी नहीं होती। आप इसे कभी भी खाता में जाकर बंद कर सकते हैं।</string>
+    <string name="lc_consent_allow">अनुमति दें</string>
+    <string name="lc_settings_title">गुमनाम उपयोग की जानकारी</string>
+    <string name="lc_settings_subtitle">VibeBuild को रोज़ाना एक गुमनाम रिकॉर्ड भेजें और समस्याओं के बाद छोटे सवालों के जवाब दें</string>
+    <string name="lc_prompt_send">भेजें</string>
+    <string name="lc_prompt_not_now">अभी नहीं</string>
+    <string name="lc_prompt_never">दोबारा न पूछें</string>
+    <string name="lc_prompt_note_hint">कुछ और? (वैकल्पिक, कोई निजी जानकारी नहीं)</string>
+    <string name="lc_q_build_failed">आपका बिल्ड काम नहीं किया। क्या हुआ?</string>
+    <string name="lc_q_build_slow">आपके बिल्ड में बहुत ज़्यादा समय लगा। क्या हुआ?</string>
+    <string name="lc_q_preview_failed">प्रीव्यू लोड नहीं हुआ। क्या हुआ?</string>
+    <string name="lc_q_publish_failed">पब्लिश करना काम नहीं किया। क्या हुआ?</string>
+    <string name="lc_q_return">वापसी पर स्वागत है। आपको किस वजह से दूर रहना पड़ा?</string>
+    <string name="lc_o_broke">त्रुटि दिखी या यह रुक गया</string>
+    <string name="lc_o_slow">यह बहुत धीमा था</string>
+    <string name="lc_o_wrong">नतीजा वैसा नहीं था जैसा मैंने माँगा था</string>
+    <string name="lc_o_other">कुछ और</string>
+    <string name="lc_r_not_working">यह ठीक से काम नहीं कर रहा था</string>
+    <string name="lc_r_forgot">मैं इसे भूल गया</string>
+    <string name="lc_r_other_tool">मैंने दूसरे टूल का उपयोग किया</string>
+    <string name="lc_r_busy">बस व्यस्त था</string>
+    <string name="lc_notice_body">VibeBuild दिन में एक बार हमारे अपने सर्वर पर गुमनाम उपयोग की जानकारी भेजता है: एक रैंडम ऐप ID, ऐप वर्शन, फ़ोन मॉडल, Android वर्शन, देश, भाषा, और आखिरी स्क्रीन या त्रुटि का प्रकार। अगर किसी समस्या के बाद हम कोई सवाल पूछें और आप उसका जवाब दें, तो हम आपका जवाब और आपके लिखे नोट को भेजते हैं। हम इसका उपयोग समस्याओं को खोजने और ठीक करने के लिए करते हैं। हम आपके ऐप आइडिया, प्रॉम्प्ट या आपके बनाए ऐप कभी नहीं भेजते, और रैंडम ID आपके खाते से जुड़ी नहीं होती। आप इसे कभी भी खाता में जाकर बंद कर सकते हैं।</string>
+    <string name="lc_notice_ok">समझ गया</string>
+    <string name="lc_notice_turn_off">बंद करें</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">मेरा उपयोग डेटा हटाएं</string>
+    <string name="lifecycle_delete_subtitle">इस इंस्टॉल के लिए हमारे पास मौजूद गुमनाम उपयोग रिकॉर्ड को हटाता है और उपयोग साझा करना बंद कर देता है।</string>
+    <string name="lifecycle_delete_id">इंस्टॉल आईडी: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">उपयोग डेटा हटाएं?</string>
+    <string name="lifecycle_delete_confirm_body">इससे इंस्टॉल आईडी %1$s के लिए हमारे सर्वर पर मौजूद उपयोग रिकॉर्ड और कोई भी उत्तर हट जाएंगे, और इस फ़ोन पर उपयोग साझा करना बंद हो जाएगा। इसे पूर्ववत नहीं किया जा सकता।</string>
+    <string name="lifecycle_delete_confirm_ok">हटाएं</string>
+    <string name="lifecycle_delete_cancel">रद्द करें</string>
+    <string name="lifecycle_delete_done">आपका उपयोग डेटा हटा दिया गया। उपयोग साझा करना बंद है।</string>
+    <string name="lifecycle_delete_failed">अभी हटाया नहीं जा सका। कुछ भी नहीं बदला। कृपया बाद में फिर प्रयास करें।</string>
 </resources>

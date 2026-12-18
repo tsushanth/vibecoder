@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Vizitatori</string>
+    <string name="app_visitors_hint">Doar cifre, fără date personale.</string>
+    <string name="app_visitors_range">%1$d zile</string>
+    <string name="app_visitors_visitors">Vizitatori</string>
+    <string name="app_visitors_pageviews">Afișări de pagină</string>
+    <string name="app_visitors_returning">Revenite</string>
+    <string name="app_visitors_signups">Înscrieri</string>
+    <string name="app_visitors_events">Evenimente principale</string>
+    <string name="app_visitors_empty">Încă nu există vizite. Distribuie linkul aplicației.</string>
+    <string name="app_visitors_error">Numărul de vizitatori nu s-a încărcat.</string>
+    <string name="app_visitors_apk_title">Aplicație Android (APK)</string>
+    <string name="app_visitors_apk_installs">Instalări</string>
+    <string name="app_visitors_apk_active">Instalări active</string>
+    <string name="app_visitors_apk_opens">Deschideri</string>
+    <string name="app_visitors_apk_downloads">Descărcări</string>
+    <string name="app_visitors_apk_hint">Din exporturile Android din 17 dec. 2026. Numărători anonime.</string>
+</resources>

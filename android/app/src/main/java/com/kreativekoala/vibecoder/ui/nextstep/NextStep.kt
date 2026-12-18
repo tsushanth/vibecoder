@@ -27,7 +27,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kreativekoala.vibecoder.R
 import com.kreativekoala.vibecoder.data.model.NextStepEventRequest
+import com.kreativekoala.vibecoder.data.model.NextStepItem
+import com.kreativekoala.vibecoder.data.model.NextStepsParser
 import com.kreativekoala.vibecoder.data.remote.VibeBuildApi
+import com.kreativekoala.vibecoder.service.FirebaseAnalyticsHelper
 import com.kreativekoala.vibecoder.ui.browse.ProjectCategory
 import com.kreativekoala.vibecoder.ui.theme.DarkBorder
 import com.kreativekoala.vibecoder.ui.theme.DarkSurfaceVariant
@@ -52,6 +55,8 @@ object NextStep {
     const val VIA_REMINDER = "reminder"
     const val VIA_SUGGESTION = "suggestion"
     const val VIA_MANUAL = "manual"
+    /** A tap on one of the server's suggestion chips (the change request and the suggest_* events). */
+    const val VIA_CHIP = "next_step_chip"
 
     /** How long a finished, unpublished app sits before the card points at Publish again. */
     const val NUDGE_AFTER_MS = 45_000L
@@ -137,12 +142,12 @@ object NextStepPrefs {
 
 /**
  * Counts for the next-step card (shown and tapped) and the reminder. One small event to our own API (POST api/events/next-step): the
- * action, where it happened (`via`), the kind of app and which idea was tapped. Never any text or name. Fire and forget; any failure is silent.
+ * action, where it happened (`via`), the kind of app and which idea was tapped (for the server's suggestion chips: the id from a closed list and how many were shown). Never any text or name. Fire and forget; any failure is silent.
  * A "shown" event is sent once per key per app launch (a project id), not on every recomposition.
  */
 object NextStepEvents {
     private val seen = ConcurrentHashMap.newKeySet<String>()
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    internal var scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @Volatile private var api: VibeBuildApi? = null
 
     /** Called once from Application.onCreate. Until then every call is a no-op. */
@@ -160,11 +165,52 @@ object NextStepEvents {
 
     fun tweakTapped(category: ProjectCategory?, slot: Int?, via: String = NextStep.VIA_NEXT_STEP) = send("tweak_tapped", via, category, slot)
 
-    private fun send(action: String, via: String, category: ProjectCategory?, slot: Int?) {
+    /** A set of suggestion chips was put on screen. Once per [key] (the project and the turn) per app launch, not on every recomposition. */
+    fun suggestShown(key: String, count: Int) {
+        if (count !in 1..NextStepsParser.MAX) return
+        if (seen.add("suggest_shown:$key")) sendRequest(NextStepEventRequest(action = "suggest_shown", via = NextStep.VIA_CHIP, count = count))
+    }
+
+    /** One chip was tapped: [slot] is its place (0 to 2), [idea] its id from the closed list. */
+    fun suggestTapped(slot: Int, idea: String) =
+        sendRequest(NextStepEventRequest(action = "suggest_tapped", via = NextStep.VIA_CHIP, slot = slot.coerceIn(0, NextStepsParser.MAX - 1), idea = idea))
+
+    /** Forgets what was already reported (tests only). */
+    internal fun resetForTest() { seen.clear() }
+
+    /** The person was shown an error their app threw in the preview. A count only (POST api/events/preview-error), never the error. */
+    fun previewErrorShown(key: String) {
+        if (!seen.add("preview_error:$key")) return
         val client = api ?: return
         scope.launch {
             try {
-                client.nextStepEvent(NextStepEventRequest(action = action, via = via, category = category?.let { NextStep.wire(it) }, slot = slot))
+                client.previewErrorShown()
+            } catch (e: Exception) {
+                // analytics only
+            }
+        }
+    }
+
+    /** The export download link was opened in the browser. A count only (POST api/events/export-opened). */
+    fun exportOpened() {
+        val client = api ?: return
+        scope.launch {
+            try {
+                client.exportOpened()
+            } catch (e: Exception) {
+                // analytics only
+            }
+        }
+    }
+
+    private fun send(action: String, via: String, category: ProjectCategory?, slot: Int?) =
+        sendRequest(NextStepEventRequest(action = action, via = via, category = category?.let { NextStep.wire(it) }, slot = slot))
+
+    private fun sendRequest(request: NextStepEventRequest) {
+        val client = api ?: return
+        scope.launch {
+            try {
+                client.nextStepEvent(request)
             } catch (e: Exception) {
                 // analytics only: never surfaces to the person, never retried
             }
@@ -187,12 +233,19 @@ fun NextStepCard(
     onPublish: () -> Unit,
     onIdea: (slot: Int, text: String) -> Unit,
     modifier: Modifier = Modifier,
+    /** The server's suggestions for this build: when not null they replace the three static ideas (an empty list: nothing, they were used or are out of date). */
+    chips: NextStepChipsSpec? = null,
+    /** Before publishing: the link the one tap will give, shown with who can see it and the security findings (null: not shown). */
+    plannedLink: String? = null,
+    /** The project whose code the security line checks, and a number that changes when the code does. */
+    securityProjectId: String? = null,
+    securityRevision: Int = 0,
 ) {
     val context = LocalContext.current
     LaunchedEffect(eventKey, publishedUrl == null) {
         if (publishedUrl == null) NextStepEvents.publishShown(category, eventKey)
     }
-    LaunchedEffect(eventKey) { NextStepEvents.tweakShown(category, eventKey) }
+    LaunchedEffect(eventKey, chips == null) { if (chips == null) NextStepEvents.tweakShown(category, eventKey) }
 
     androidx.compose.material3.Card(
         modifier = modifier.fillMaxWidth(),
@@ -208,6 +261,10 @@ fun NextStepCard(
                     if (nudge) stringResource(R.string.next_step_nudge) else stringResource(R.string.next_step_publish_body),
                     color = if (nudge) TextPrimary else TextSecondary, fontSize = 13.sp
                 )
+                if (plannedLink != null) {
+                    Spacer(Modifier.height(8.dp))
+                    com.kreativekoala.vibecoder.ui.publish.PublishInfo(link = plannedLink, projectId = securityProjectId, revision = securityRevision)
+                }
                 Spacer(Modifier.height(10.dp))
                 Button(
                     onClick = onPublish,
@@ -234,14 +291,20 @@ fun NextStepCard(
                     onClick = {
                         val intent = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, shareText) }
                         context.startActivity(Intent.createChooser(intent, shareLabel))
+                        FirebaseAnalyticsHelper.logProjectShared()
                     },
                     modifier = Modifier.fillMaxWidth(),
                     border = BorderStroke(1.dp, VibePurple)
                 ) { Text(stringResource(R.string.publish_sheet_share), color = VibePurple) }
             }
 
-            Spacer(Modifier.height(14.dp))
-            TweakIdeas(category = category, onIdea = onIdea)
+            if (chips == null) {
+                Spacer(Modifier.height(14.dp))
+                TweakIdeas(category = category, onIdea = onIdea)
+            } else if (chips.items.isNotEmpty()) {
+                Spacer(Modifier.height(14.dp))
+                NextStepChips(chips.eventKey, chips.items, chips.enabled, chips.onTap)
+            }
         }
     }
 }
@@ -264,6 +327,49 @@ fun TweakIdeas(category: ProjectCategory, onIdea: (slot: Int, text: String) -> U
                     shape = RoundedCornerShape(10.dp),
                     border = BorderStroke(1.dp, DarkBorder)
                 ) { Text(text, color = TextPrimary, fontSize = 13.sp) }
+            }
+        }
+    }
+}
+
+/** The server's suggestions as the build card shows them. */
+data class NextStepChipsSpec(
+    val eventKey: String,
+    val items: List<NextStepItem>,
+    val enabled: Boolean,
+    val onTap: (slot: Int, item: NextStepItem, sentText: String) -> Unit,
+)
+
+/**
+ * Up to three suggested next changes under a finished build or change: a title and one chip per suggestion. A tap sends the chip's
+ * text as the next change request (the caller decides how). [eventKey] says which set it is (project and turn): the "shown" count is
+ * sent once per key. Tapped chips are the caller's to hide.
+ */
+@Composable
+fun NextStepChips(
+    eventKey: String,
+    items: List<NextStepItem>,
+    enabled: Boolean,
+    onTap: (slot: Int, item: NextStepItem, sentText: String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shown = items.take(NextStepsParser.MAX)
+    if (shown.isEmpty()) return
+    LaunchedEffect(eventKey) { NextStepEvents.suggestShown(eventKey, shown.size) }
+    val context = LocalContext.current
+    Column(modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.nxt_title), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        Spacer(Modifier.height(8.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            shown.forEachIndexed { slot, item ->
+                val text = NextStepIdeas.resolve(item) { context.getString(it) }
+                OutlinedButton(
+                    onClick = { onTap(slot, item, text.sent) },
+                    enabled = enabled,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, DarkBorder)
+                ) { Text(text.shown, color = if (enabled) TextPrimary else TextSecondary, fontSize = 13.sp) }
             }
         }
     }

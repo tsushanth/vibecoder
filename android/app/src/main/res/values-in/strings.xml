@@ -21,6 +21,7 @@
     <string name="delete_label">Hapus</string>
     <string name="public_label">Publik</string>
     <string name="private_label">Privat</string>
+    <string name="unlisted_label">Tidak publik</string>
     <string name="sign_out">Keluar</string>
 
     <!-- Tabs -->
@@ -210,19 +211,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">Aplikasi Anda sudah live!</string>
-    <string name="publish_sheet_subtitle">Bagikan ke dunia dan mulai menghasilkan dari iklan di aplikasi Anda.</string>
     <string name="publish_sheet_open_browser">Buka di Browser</string>
     <string name="publish_sheet_share">Bagikan App</string>
-    <string name="publish_sheet_monetize">Aktifkan Monetisasi Iklan →</string>
     <string name="publish_sheet_done">Selesai</string>
     <string name="publish_sheet_share_text">Lihat aplikasi yang saya buat dengan VibeBuild! %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">Monetisasi</string>
-    <string name="monetize_revenue_label">Pendapatan bulan ini</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Aktifkan Monetisasi Iklan →</string>
-    <string name="monetize_description">Hasilkan uang ketika orang menggunakan aplikasi Anda. Kami menempatkan iklan dan membayar Anda bulanan.</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id">YOUR_FACEBOOK_APP_ID</string>
@@ -326,8 +319,9 @@
     <string name="build_phase_generate">Buat</string>
     <string name="build_phase_validate">Validasi</string>
     <string name="build_phase_fix">Perbaiki</string>
-    <string name="build_phase_polish">Sempurnakan</string>
     <string name="build_phase_verify">Verifikasi</string>
+    <string name="build_stage_queued">Menunggu</string>
+    <string name="build_stage_done">Selesai</string>
     <string name="build_chat_plan_title">Ini rencana saya</string>
     <string name="build_chat_build_this">Buat ini</string>
     <string name="build_chat_edit_prompt">Edit deskripsi</string>
@@ -402,8 +396,8 @@
     <string name="domain_invalid_own_address">Gunakan domain Anda sendiri, bukan alamat vibebuild.cc</string>
     <string name="custom_domain_unavailable">Domain kustom sedang tidak tersedia. Silakan coba lagi nanti.</string>
     <string name="custom_domain_pro_feature">Domain kustom adalah fitur Pro</string>
-    <string name="live_preview_monetize_soon">Monetisasi (Segera Hadir)</string>
     <string name="live_preview_change_hint">Apa yang ingin Anda ubah?</string>
+    <string name="live_preview_change_hint_after_down">Apa yang perlu diubah?</string>
     <string name="live_preview_feedback_thanks">Terima kasih atas masukan Anda!</string>
     <string name="live_preview_feedback_ask">Bagaimana menurut Anda?</string>
     <string name="cd_thumbs_up">Jempol ke atas</string>
@@ -411,9 +405,6 @@
     <string name="cd_improve_app">Tingkatkan aplikasi ini</string>
     <string name="cd_dismiss">Tutup</string>
     <string name="project_detail_export_android">Ekspor Aplikasi Android</string>
-    <string name="project_detail_preview_iphone">Pratinjau di iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Dapatkan penghasilan dari iklan yang tampil di aplikasi Anda yang sudah diterbitkan. Monetisasi iklan saat ini sedang ditinjau dan akan segera tersedia.</string>
-    <string name="project_detail_coming_soon">Segera Hadir</string>
     <string name="project_detail_building_apk">Membuat APK...</string>
     <string name="apps_pro_never_wait">Pengguna Pro tidak perlu menunggu</string>
     <string name="apps_pro_never_wait_body">Builder gratis digunakan bersama. Pro memberi Anda antrean prioritas, pembuatan lebih cepat, dan tanpa kegagalan.</string>
@@ -559,4 +550,136 @@
     <string name="main_tweak_reminder_banner">Aplikasi pertamamu siap diubah. Ketuk untuk menyesuaikannya.</string>
     <string name="ask_something_else">Yang lain</string>
     <string name="ask_own_hint">Ketik apa yang Anda mau</string>
+    <string name="build_notes_built">Apa fungsinya</string>
+    <string name="build_notes_changed">Apa yang berubah</string>
+    <string name="build_notes_unchanged">Tidak ada yang diubah di aplikasi.</string>
+    <string name="build_notes_unchecked">Belum diperiksa</string>
+    <string name="build_notes_next">Langkah berikutnya</string>
+    <string name="answer_reply_hint">Balas, atau jelaskan aplikasi yang ingin dibuat</string>
+    <string name="preview_error_title">Aplikasi ini mengalami error</string>
+    <string name="preview_error_fix">Perbaiki</string>
+    <string name="preview_error_dismiss">Tutup</string>
+    <string name="preview_error_request">Perbaiki error ini dari pratinjau: %1$s</string>
+
+    <!-- Collected data: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="app_data_title">Data terkumpul</string>
+    <string name="app_data_hint">Yang dikirim orang ke aplikasi Anda yang dipublikasikan. Hanya Anda yang dapat melihatnya.</string>
+    <string name="app_data_show">Tampilkan data</string>
+    <string name="app_data_hide">Sembunyikan data</string>
+    <string name="app_data_loading">Memuat data…</string>
+    <string name="app_data_retry">Coba lagi</string>
+    <string name="app_data_empty">Belum ada data yang terkumpul.</string>
+    <string name="app_data_target_published">Aplikasi yang dipublikasikan</string>
+    <string name="app_data_target_preview">Pratinjau (data uji)</string>
+    <string name="app_data_table_line">%1$s · Baris: %2$d</string>
+    <string name="app_data_access_owner">Setiap orang membaca entrinya sendiri</string>
+    <string name="app_data_access_public_read">Semua orang, baik yang masuk maupun tidak</string>
+    <string name="app_data_access_authenticated">Semua orang yang sudah masuk</string>
+    <string name="app_data_access_private">Tidak ada orang di aplikasi</string>
+    <string name="app_data_access_inbox">Anda, dan setiap orang untuk entrinya sendiri</string>
+    <string name="app_data_not_shown">Entri ini milik masing-masing orang, jadi tidak ditampilkan di sini.</string>
+    <string name="app_data_view">Lihat baris</string>
+    <string name="app_data_close">Tutup</string>
+    <string name="app_data_no_rows">Tabel ini tidak memiliki baris.</string>
+    <string name="app_data_submitter">Dikirim oleh</string>
+    <string name="app_data_created_at">Ditambahkan</string>
+    <string name="app_data_cut_note">Teks panjang dipersingkat di sini.</string>
+    <string name="app_data_page">Halaman %1$d</string>
+    <string name="app_data_previous">Sebelumnya</string>
+    <string name="app_data_next">Berikutnya</string>
+    <string name="app_data_delete">Hapus</string>
+    <string name="app_data_delete_person">Hapus semua data dari orang ini</string>
+    <string name="app_data_delete_row_title">Hapus baris ini?</string>
+    <string name="app_data_delete_row_message">Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="app_data_delete_person_title">Hapus semua data dari orang ini?</string>
+    <string name="app_data_delete_person_message">Ini akan menghapus entri mereka di setiap tabel, file yang mereka unggah, dan akun masuk mereka. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="app_data_row_deleted">Baris telah dihapus.</string>
+    <string name="app_data_person_deleted">Semua data dari orang itu telah dihapus.</string>
+    <string name="app_data_error_unauthorized">Masuk lagi untuk melihat data.</string>
+    <string name="app_data_error_forbidden">Hanya pembuat aplikasi ini yang dapat melihat datanya.</string>
+    <string name="app_data_error_rate_limited">Terlalu banyak permintaan. Tunggu semenit lalu coba lagi.</string>
+    <string name="app_data_error_too_large">Ini terlalu besar untuk ditampilkan di sini.</string>
+    <string name="app_data_error_network">Koneksi gagal. Periksa internet Anda lalu coba lagi.</string>
+    <string name="app_data_error_other">Terjadi kesalahan. Coba lagi.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Apa selanjutnya?</string>
+    <string name="nxt_idea_dark_mode">Tambahkan mode gelap dengan tombol yang mengingat pilihan saya</string>
+    <string name="nxt_idea_save_here">Simpan entri saya di perangkat ini agar tetap ada lain kali</string>
+    <string name="nxt_idea_export_csv">Biarkan saya mengekspor entri saya ke file CSV</string>
+    <string name="nxt_idea_chart">Tambahkan grafik entri saya dari waktu ke waktu</string>
+    <string name="nxt_idea_search">Tambahkan kotak pencarian dan filter ke daftar</string>
+    <string name="nxt_idea_edit_delete">Biarkan saya mengedit dan menghapus entri</string>
+    <string name="nxt_idea_categories">Biarkan saya mengelompokkan entri ke dalam kategori</string>
+    <string name="nxt_idea_stats">Tampilkan total, rata-rata, dan rentetan</string>
+    <string name="nxt_idea_goal">Biarkan saya menetapkan target dan menampilkan kemajuan saya</string>
+    <string name="nxt_idea_sound">Tambahkan efek suara dengan tombol bisu</string>
+    <string name="nxt_idea_best_score">Simpan skor terbaik saya di perangkat ini</string>
+    <string name="nxt_idea_levels">Tambahkan level mudah, sedang, dan sulit</string>
+    <string name="nxt_idea_touch_controls">Tambahkan kontrol sentuh di layar</string>
+    <string name="nxt_idea_pause">Tambahkan tombol jeda</string>
+    <string name="nxt_idea_share">Tambahkan tombol untuk membagikan hasil saya</string>
+    <string name="nxt_idea_mobile">Buat tata letak lebih pas di layar ponsel kecil</string>
+    <string name="nxt_idea_animations">Tambahkan animasi yang halus</string>
+    <string name="nxt_idea_print">Tambahkan tombol cetak dengan tata letak yang rapi</string>
+    <string name="nxt_idea_undo">Tambahkan tombol urungkan</string>
+    <string name="nxt_idea_settings">Biarkan saya mengubah pengaturan, seperti waktu dan warna</string>
+    <string name="nxt_idea_contact">Tambahkan tombol yang membuka aplikasi email saya untuk menghubungi saya</string>
+    <string name="nxt_idea_faq">Tambahkan bagian tanya jawab</string>
+    <string name="nxt_idea_colors">Biarkan saya memilih warna aksen</string>
+    <string name="nxt_idea_reset">Tambahkan tombol atur ulang yang meminta konfirmasi sebelum menghapus</string>
+    <string name="nxt_idea_quiz_more">Tambahkan lebih banyak pertanyaan dan layar skor akhir</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Saran untuk aplikasi saya</string>
+    <string name="nsug_settings_subtitle">Dapatkan notifikasi sesekali berisi ide tentang apa yang bisa ditambahkan ke aplikasi yang Anda buat. Ini berlaku untuk semua aplikasi Anda.</string>
+    <string name="nsug_project_title">Saran untuk aplikasi ini</string>
+    <string name="nsug_project_subtitle">Dapatkan notifikasi berisi ide tentang apa yang bisa ditambahkan ke aplikasi ini.</string>
+    <string name="nsug_project_off_account">Saran dinonaktifkan untuk semua aplikasi Anda. Aktifkan di Akun.</string>
+    <string name="nsug_save_failed">Tidak dapat menyimpan. Coba lagi.</string>
+    <string name="nsug_channel_name">Ide untuk aplikasi Anda</string>
+    <string name="nsug_channel_desc">Ide sesekali tentang apa yang bisa ditambahkan ke aplikasi yang Anda buat</string>
+    <string name="nsug_notice_title">Ide untuk aplikasi Anda</string>
+    <string name="nsug_notice_body_one">Satu ide tentang apa yang bisa ditambahkan berikutnya. Ketuk untuk melihatnya.</string>
+    <string name="nsug_notice_body_many">%1$d ide tentang apa yang bisa ditambahkan berikutnya. Ketuk untuk melihatnya.</string>
+    <string name="nsug_action_stop_app">Berhenti untuk aplikasi ini</string>
+    <string name="nsug_action_stop_all">Hentikan semua</string>
+    <string name="nsug_stopped_app">Dihentikan untuk aplikasi ini.</string>
+    <string name="nsug_stopped_all">Dihentikan untuk semua aplikasi Anda.</string>
+
+    <string name="lc_consent_title">Bantu kami memperbaiki masalah?</string>
+    <string name="lc_consent_body">Izinkan VibeBuild mengirim informasi penggunaan anonim ke server kami sendiri sekali sehari: ID aplikasi acak, versi aplikasi, model ponsel, versi Android, negara, bahasa, serta layar terakhir atau jenis error. Jika Anda menjawab pertanyaan yang kami ajukan setelah terjadi masalah, kami mengirim jawaban Anda dan catatan apa pun yang Anda ketik. Kami menggunakannya untuk menemukan dan memperbaiki masalah. Kami tidak pernah mengirim ide aplikasi, prompt, atau aplikasi yang Anda buat, dan ID acak tidak ditautkan ke akun Anda. Anda dapat menonaktifkannya di Akun kapan saja.</string>
+    <string name="lc_consent_allow">Izinkan</string>
+    <string name="lc_settings_title">Informasi penggunaan anonim</string>
+    <string name="lc_settings_subtitle">Kirim catatan anonim harian ke VibeBuild dan jawab pertanyaan singkat setelah terjadi masalah</string>
+    <string name="lc_prompt_send">Kirim</string>
+    <string name="lc_prompt_not_now">Nanti saja</string>
+    <string name="lc_prompt_never">Jangan tanya lagi</string>
+    <string name="lc_prompt_note_hint">Ada lagi? (opsional, tanpa data pribadi)</string>
+    <string name="lc_q_build_failed">Proses build Anda gagal. Apa yang terjadi?</string>
+    <string name="lc_q_build_slow">Proses build Anda memakan waktu sangat lama. Apa yang terjadi?</string>
+    <string name="lc_q_preview_failed">Pratinjau tidak dapat dimuat. Apa yang terjadi?</string>
+    <string name="lc_q_publish_failed">Penerbitan gagal. Apa yang terjadi?</string>
+    <string name="lc_q_return">Selamat datang kembali. Apa yang membuat Anda menjauh?</string>
+    <string name="lc_o_broke">Menampilkan error atau berhenti</string>
+    <string name="lc_o_slow">Terlalu lambat</string>
+    <string name="lc_o_wrong">Hasilnya tidak sesuai permintaan saya</string>
+    <string name="lc_o_other">Lainnya</string>
+    <string name="lc_r_not_working">Tidak berfungsi dengan baik</string>
+    <string name="lc_r_forgot">Saya lupa</string>
+    <string name="lc_r_other_tool">Saya memakai alat lain</string>
+    <string name="lc_r_busy">Hanya sedang sibuk</string>
+    <string name="lc_notice_body">VibeBuild mengirim informasi penggunaan anonim ke server kami sendiri sekali sehari: ID aplikasi acak, versi aplikasi, model ponsel, versi Android, negara, bahasa, serta layar terakhir atau jenis error. Jika Anda menjawab pertanyaan yang kami ajukan setelah terjadi masalah, kami mengirim jawaban Anda dan catatan apa pun yang Anda ketik. Kami menggunakannya untuk menemukan dan memperbaiki masalah. Kami tidak pernah mengirim ide aplikasi, prompt, atau aplikasi yang Anda buat, dan ID acak tidak ditautkan ke akun Anda. Anda dapat menonaktifkannya di Akun kapan saja.</string>
+    <string name="lc_notice_ok">Mengerti</string>
+    <string name="lc_notice_turn_off">Matikan</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Hapus data penggunaan saya</string>
+    <string name="lifecycle_delete_subtitle">Menghapus catatan penggunaan anonim yang kami simpan untuk instalasi ini dan mematikan berbagi penggunaan.</string>
+    <string name="lifecycle_delete_id">ID instalasi: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Hapus data penggunaan?</string>
+    <string name="lifecycle_delete_confirm_body">Ini menghapus catatan penggunaan dan jawaban apa pun yang kami simpan untuk ID instalasi %1$s dari server kami dan mematikan berbagi penggunaan di ponsel ini. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="lifecycle_delete_confirm_ok">Hapus</string>
+    <string name="lifecycle_delete_cancel">Batal</string>
+    <string name="lifecycle_delete_done">Data penggunaan Anda telah dihapus. Berbagi penggunaan dimatikan.</string>
+    <string name="lifecycle_delete_failed">Tidak dapat menghapus sekarang. Tidak ada yang diubah. Silakan coba lagi nanti.</string>
 </resources>

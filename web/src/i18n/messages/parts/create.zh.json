@@ -19,7 +19,9 @@
       "voice": "语音输入",
       "stopVoice": "停止语音输入",
       "count": "{count} / {max} 个字符",
-      "offTopic": "这看起来像一个问题或话题。请描述应用要做什么，例如记录交易并显示胜率的追踪器。"
+      "offTopic": "这看起来像一个问题或话题。请描述应用要做什么，例如记录交易并显示胜率的追踪器。",
+      "buildsLeft": "今天还剩 {left}/{limit} 次构建",
+      "buildsNone": "今天的构建次数已用完。明天会有 {limit} 次新的构建。"
     },
     "ideas": {
       "title": "试试这些想法",
@@ -40,6 +42,46 @@
       "tabReady": "应用已完成",
       "tabFailed": "构建已停止"
     },
+    "notes": {
+      "built": "功能说明",
+      "changed": "改动内容",
+      "unchanged": "应用没有任何改动。",
+      "unchecked": "尚未检查",
+      "next": "下一步"
+    },
+    "answer": {
+      "hint": "回复，或描述想构建的应用"
+    },
+    "nextSteps": {
+      "title": "下一步做什么？",
+      "ideas": {
+        "dark_mode": "添加深色模式，并提供可记住我选择的切换开关",
+        "save_here": "把我的记录保存在这台设备上，下次打开时仍然在",
+        "export_csv": "让我可以把记录导出为 CSV 文件",
+        "chart": "添加一个显示我的记录随时间变化的图表",
+        "search": "给列表添加搜索框和筛选功能",
+        "edit_delete": "让我可以编辑和删除记录",
+        "categories": "让我可以把记录分到不同类别",
+        "stats": "显示总数、平均值和连续记录天数",
+        "goal": "让我可以设定目标并显示我的进度",
+        "sound": "添加音效，并提供静音按钮",
+        "best_score": "把我的最高分保存在这台设备上",
+        "levels": "添加简单、中等和困难三个难度",
+        "touch_controls": "添加屏幕触控按键",
+        "pause": "添加暂停按钮",
+        "share": "添加一个分享我的结果的按钮",
+        "mobile": "优化布局，使其更适合小屏手机",
+        "animations": "添加流畅的动画效果",
+        "print": "添加打印按钮，并使用简洁的版面",
+        "undo": "添加撤销按钮",
+        "settings": "让我可以修改设置，比如时间和颜色",
+        "contact": "添加一个按钮，点击后打开我的邮件应用来联系我",
+        "faq": "添加一个问答板块",
+        "colors": "让我可以选择强调色",
+        "reset": "添加一个重置按钮，清除前先询问我",
+        "quiz_more": "添加更多题目和最终得分页面"
+      }
+    },
     "thread": {
       "label": "构建对话"
     },
@@ -55,12 +97,14 @@
       "complete": "构建完成",
       "failed": "构建已停止",
       "working": "处理中",
-      "phase": {
-        "generate": "生成",
-        "validate": "校验",
-        "fix": "修复",
-        "polish": "润色",
-        "verify": "验证"
+      "stage": {
+        "queued": "等待开始",
+        "generating": "正在编写你的应用",
+        "checking": "正在检查能否运行",
+        "repairing": "正在修复检查发现的问题",
+        "done": "完成",
+        "recheck": "正在检查修复",
+        "changing": "正在进行你的修改"
       },
       "cancel": "取消构建",
       "endedEarly": "构建在完成前停止了。请编辑描述后重试。",
@@ -106,6 +150,13 @@
       "openPreview": "打开预览"
     },
     "preview": {
+      "error": {
+        "title": "此应用出现了错误",
+        "fix": "修复",
+        "dismiss": "忽略",
+        "count": "{count, plural, other {# 个错误}}",
+        "request": "请修复预览中的这个错误：{error}"
+      },
       "title": "实时预览",
       "close": "关闭预览",
       "reload": "重新加载预览",

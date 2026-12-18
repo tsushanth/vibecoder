@@ -13,7 +13,7 @@ One row per event: `id`, `user_id` (the existing user id, nullable), `anon_id` (
 | `signup_completed` | a new account row is created (`POST /api/auth/register`, or the first signed-in write request of an account that has none, `backend/lib/ensureUserRow.js`) | `source` |
 | `login` | a signed-in person registers again, at most once per 30 minutes per person. The web app registers on every page load with a session, so this is the closest server-side signal to "opened the app". Android registers at every start only from app 2.7.5. Use `app_open` (below) for opens on both. | `source` |
 | `build_started` | a build was accepted (rate limits passed) | `source`, `build_kind` (`new`, `retry`), `prompt_length_bucket`, `plan_step_skipped` (true when no plan was requested in the last 30 minutes; `new` builds only) |
-| `build_ready` | the worker returned a finished build | `duration_ms` (start to ready), `source`, `build_kind` |
+| `build_ready` | the worker returned a finished build | `duration_ms` (start to ready), `source`, `build_kind`, `uses_backend` (the app signs people in or keeps records on the platform; yes or no, absent if the bundle could not be read) |
 | `build_failed` | any path that marks a build failed, including the stuck-build sweep | `error_code` (`DISPATCH_ERROR`, `WORKER_ERROR`, `NO_RESULT`, `TIMEOUT_STUCK`, `RETRY_EXHAUSTED`, `UNKNOWN`), `status` (worker HTTP status when there is one), `duration_ms`, `source`, `build_kind` |
 | `build_refused` | the API answered 4xx or 5xx to a build, retry, tweak or fork that named a user, so nothing was built (`backend/lib/buildRefusal.js`). Each one also sends a `build_refused` report to the failure reporter. | `reason` (list in `backend/lib/refusalReasons.js`), `build_kind` (`new`, `retry`, `tweak`, `fork`), `status`, `source` |
 | `tweak_started`, `tweak_ready`, `tweak_failed` | a change request to an existing app | `duration_ms`, `error_code` (`WORKER_ERROR`, `WORKER_HTTP`, `NO_RESULT`, `TIMEOUT`, `UNKNOWN`), `status`, `source`, `prompt_length_bucket` (started only) |
@@ -27,7 +27,10 @@ One row per event: `id`, `user_id` (the existing user id, nullable), `anon_id` (
 | `account_deleted` | an account was deleted. Written without `user_id`. | `source` |
 | `first_build_survey` | the one-question prompt after a person's first ready build (web) | `choice` (`game_or_fun`, `personal_tool`, `work_or_business`, `learning`, `just_trying`, `something_else`, `dismissed`), `source` |
 | `promo_impression`, `promo_tap`, `promo_dismiss` | the Android app showed / the person tapped / dismissed a Telegram promotion (`POST /api/events/promo`, signed-in only; needs the app release after 2.7.2). See `docs/channels-metrics.md` | `surface` (`banner`, `create_card`, `post_build`, `account_row`), `lang` (two letters), `source` |
-| `first_build_completed`, `publish_prompt_shown`, `publish_prompt_tapped`, `tweak_prompt_shown`, `tweak_prompt_tapped`, `tweak_submitted` | the first ready build (server); the next-step card and the next-day reminder (app, `POST /api/events/next-step`); a change request accepted (server). Details and queries: `docs/first-build-next-step.md`. | `via`, `category`, `slot`, `build_kind`, `source` |
+| `question_shown`, `question_option_chosen`, `question_free_text`, `question_abandoned` | a new build came back as a question; what became of it (abandoned: unanswered for a day) | `source`, `option_count`, `option_index`, `count` |
+| `answer_shown` | a greeting or a question was answered in words; nothing was built or changed | `source`, `build_kind` (`new`, `tweak`), `duration_ms` |
+| `notes_sent` | a finished build or change went out with the builder's notes to a client that can show them | `source`, `build_kind`, `unchanged` |
+| `first_build_completed`, `publish_prompt_shown`, `publish_prompt_tapped`, `tweak_prompt_shown`, `tweak_prompt_tapped`, `tweak_submitted` | the first ready build (server); the next-step card and the next-day reminder (app, `POST /api/events/next-step`); a change request accepted (server). Details and queries: `docs/first-build-next-step.md`. | `via`, `category`, `slot`, `build_kind`, `source`; `tweak_submitted` also `fix_request` (yes or no: the change read as a repair, `backend/lib/fixRequest.js`; the words are not stored) |
 
 `source` is `web`, `android`, `ios` or `api` (anything else). It comes from the request's user agent or `X-Client-Platform` header.
 
@@ -42,6 +45,22 @@ Limits to keep in mind when reading numbers:
 - Writes are fire and forget with a 2 second timeout and a cap on pending inserts. Under a database outage events are dropped, not retried, so counts are a slight under-estimate.
 - `build_started` has no project id, so a build's outcome is matched to a start by order per person (see query 2), not by id. Two builds running at once for one person can swap outcomes.
 - Test and owner accounts are excluded in the queries by an email pattern, as in the retention report. Adjust the pattern if you add more.
+
+## Did behaving like a collaborator work
+
+Before and after numbers (outside creators only, counts only, read-only): first builds followed by an edit or a publish within a day
+and within a week, questions asked and abandoned, messages answered without a build, what people did after the builder's notes,
+and "fix it" changes. "Before" is 2026-11-10 to 2026-12-04 08:00 UTC unless `--from` / `--cutover` say otherwise. Store ratings come
+from the Play reports and need the reporting service account file on this machine (PLAY_REPORT_KEY, PLAY_REPORT_BUCKET).
+
+```bash
+scripts/growth/collaborator-report.sh                       # both parts
+flyctl ssh console -a vibecoder-api -C "node /app/scripts/collaborator-report.mjs --history"
+node scripts/growth/play-ratings.mjs --key <service account json> --bucket <report bucket>
+```
+
+Read with care: samples are small; deleted apps are gone from the tables; "fix it" is a word list, not a judgement; the screens that
+show answers and notes reach a person only once their app version or the website carries them.
 
 ## Do new creators come back (the measure for return work)
 
@@ -121,6 +140,43 @@ select v.day, count(*) as apps_visited, sum(v.visits) as visits, count(distinct 
 from vibebuild_app_visits v join projects p on p.id = v.project_id
 group by 1 order by 1 desc limit 30;
 ```
+
+## Visitor analytics inside published apps
+
+Migration `20261216000000_app_visitor_analytics.sql`. Same beacon and same exclusions as the visit count above, plus a visitor id:
+a random 32-hex value the page keeps in localStorage (`__vb_vid`) on the app's own address. The database keeps only
+`sha256(project_id:id)` (first 32 hex), so one browser has unrelated hashes in different apps; hashes are deleted 90 days after the
+last visit (opportunistically, inside `vibebuild_record_app_view`).
+- `vibebuild_app_traffic_daily` (`project_id`, `day`, `pageviews`, `visitors`, `returning_visitors`): every counted page load is a
+  page view (cap 300 per address per app per day); `visitors` is distinct hashes that day; `returning_visitors` those first seen on
+  an earlier day. Pages cached before the id existed send no id: page views only.
+- `vibebuild_app_visitors` (`project_id`, `visitor_hash`, `first_day`, `last_day`).
+- `vibebuild_app_event_daily` (`project_id`, `day`, `event`, `count`): `window.vibeTrack("name")` (also `vibe.track` when the SDK is
+  on the page), POST `/__vb/event`. Name only (`[a-z0-9_-]{1,40}`), at most 50 names per app per day, 500 events per address per
+  app per day, 100 per page load.
+- Read: `GET /api/projects/:id/analytics?days=7|30|90` (creator only, RPC `vibebuild_app_analytics`), shown at the top of the web
+  Data panel. Metrics `pageviews`, `visitors`, `returning`, `signups` (new rows in `platform.end_users` for the app's published
+  names), each as totals plus a daily series; the window totals for visitors and returning are distinct over the window.
+
+## Exported Android apps (APKs)
+
+Migration `20261217000200_apk_usage.sql`. An exported APK loads its pages from inside the APK, so the visit beacon above never fires.
+- Opens: the API adds a script to the bundle's root `index.html` before the build worker packs it (`backend/lib/apkUsage.js`,
+  `withApkPing`), so the legacy shell and the Capacitor shell both carry it; nothing changes on the build box. First open makes a random
+  32-hex install id in the WebView's localStorage (`__vb_iid`); a few seconds after start, at most once per UTC day (`__vb_iid_day`,
+  set only once the post went out), it sends a no-cors `POST https://vibecoder-api.fly.dev/api/apk/open` with `p=<project id>&i=<id>`.
+  Offline or blocked: nothing, next open retries. `APK_OPEN_PING=off` on vibecoder-api stops adding it to new exports.
+- `vibebuild_app_installs` (`project_id`, `install_hash` = first 32 hex of `sha256(project_id:apk:id)`, `first_day`, `last_day`;
+  deleted 180 days after the last open) and `vibebuild_app_apk_daily` (`project_id`, `day`, `installs` = first opens, `opens` =
+  distinct installs that opened that day, `downloads`). Cap: 300 opens per address per app per day (in-memory keyed digest).
+- Downloads: every APK file the API hands out. The link form now returns `/api/apk/download/<signed token>` (HMAC with
+  `INTERNAL_SECRET`, same 10-minute life), which counts once per link and redirects to a fresh 60-second storage link; the inline
+  form counts on delivery. These are the creator's own downloads: nobody else gets an APK from us, so installs on other phones show
+  up only as installs/opens.
+- Read: the `apk` block of `GET /api/projects/:id/analytics` (RPC `vibebuild_app_apk_usage`): totals `installs`, `active` (distinct
+  installs that opened in the window), `opens`, `downloads`. Shown under Visitors in the web Data panel and the Android Visitors card.
+- Only exports made after this ships carry the script. Exports whose app has a Content-Security-Policy without
+  `connect-src https://vibecoder-api.fly.dev` will not report.
 
 ## Notices
 

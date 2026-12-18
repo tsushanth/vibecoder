@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-visitor kit on a published app (ProjectDetailScreen, publish sheet). -->
+<resources>
+    <string name="share_kit_title">Hanki ensimmäiset kävijät</string>
+    <string name="share_kit_hint">Lähetä linkki ystäville tai anna ihmisten skannata koodi, jotta sovellus aukeaa puhelimessa.</string>
+    <string name="share_kit_qr_desc">QR-koodi: %s</string>
+    <string name="share_kit_qr_hint">Skannaa puhelimen kameralla avataksesi sovelluksen.</string>
+    <string name="share_kit_message">Katso sovellustani</string>
+    <string name="share_kit_no_visits">Ei vielä käyntejä. Jaa linkki saadaksesi ensimmäisen.</string>
+</resources>

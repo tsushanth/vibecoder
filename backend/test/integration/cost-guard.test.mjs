@@ -66,6 +66,7 @@ before(async () => {
             modelCalls++;
             return Promise.resolve(new Response(JSON.stringify({ model: 'x', usage: {}, content: [{ text: '{"summary":"A small app.","features":["one","two","three"],"style":"clean"}' }] }), { status: 200, headers: { 'content-type': 'application/json' } }));
         }
+        if (u.pathname === '/health') return Promise.resolve(new Response('{}', { status: 200 })); // the worker is there: a 502 from a dispatch stays unexplained (see worker-unavailable.test.mjs)
         if (u.pathname === '/generate') { workerCalls++; if (workerThrow) return Promise.reject(workerThrow()); }
         if (u.pathname.startsWith('/bundle/')) { bundleFetches++; return Promise.resolve(new Response(JSON.stringify({ bundle: 'QUJD' }), { status: 200, headers: { 'content-type': 'application/json' } })); }
         return Promise.resolve(new Response(workerBody, { status: workerStatus, headers: { 'content-type': workerBody.startsWith('data:') ? 'text/event-stream' : 'application/json' } }));
@@ -82,8 +83,8 @@ before(async () => {
 });
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
 const ENV_KEYS = ['COST_USER_MODE', 'COST_IP_READ_PER_HOUR', 'COST_IP_HEAVY_PER_HOUR', 'COST_IP_REGISTER_PER_HOUR', 'COST_ESTABLISHED_RESERVE', 'COST_IP_DAILY_SHARE', 'COST_USER_RETRY_PER_DAY', 'COST_IP_IDEAS_PER_HOUR', 'FLY_APP_NAME', 'GENERATE_AUTH_MODE', 'COST_GUARD_MODE', 'VIBEBUILD_BUDGET_MODE', 'VIBEBUILD_DAILY_BUDGET_USD', 'VIBEBUILD_KILL_SWITCH', 'VIBEBUILD_FAIR_USE_DAILY_GENERATIONS',
-    'COST_IP_BUILDS_PER_HOUR', 'COST_IP_ANON_LLM_PER_HOUR', 'COST_IP_LLM_PER_HOUR', 'COST_USER_GENERATE_PER_HOUR', 'COST_USER_PLAN_PER_HOUR'];
-beforeEach(() => { for (const k of ENV_KEYS) delete process.env[k]; process.env.COST_GUARD_MODE = 'enforce'; process.env.COST_ESTABLISHED_RESERVE = '0'; getUserCalls = 0; _clearAuthCache(); events.length = 0; projectOwner = 'nobody'; publicStamp = 's1'; bundleFetches = 0; workerBody = '{"ok":true}'; workerThrow = null; workerCalls = 0; workerStatus = 200; modelCalls = 0; usage.length = 0; costGuard.reset(); generateAuthStats.reset(); });
+    'COST_IP_BUILDS_PER_HOUR', 'COST_IP_ANON_LLM_PER_HOUR', 'COST_IP_LLM_PER_HOUR', 'COST_USER_GENERATE_PER_HOUR', 'COST_USER_PLAN_PER_HOUR', 'COST_NEW_RESERVE'];
+beforeEach(() => { for (const k of ENV_KEYS) delete process.env[k]; process.env.COST_GUARD_MODE = 'enforce'; process.env.COST_ESTABLISHED_RESERVE = '0'; Object.assign(process.env, { VIBEBUILD_PRICE_GENERATE_USD: '0.10', VIBEBUILD_PRICE_RETRY_USD: '0.10', VIBEBUILD_PRICE_TWEAK_USD: '0.05' }); getUserCalls = 0; _clearAuthCache(); events.length = 0; projectOwner = 'nobody'; publicStamp = 's1'; bundleFetches = 0; workerBody = '{"ok":true}'; workerThrow = null; workerCalls = 0; workerStatus = 200; modelCalls = 0; usage.length = 0; costGuard.reset(); generateAuthStats.reset(); });
 
 const quiet = async (fn) => { const o = [console.log, console.warn, console.error]; console.log = console.warn = console.error = () => {}; try { return await fn(); } finally { [console.log, console.warn, console.error] = o; } };
 let n = 0; const uid = (p = 'cg-user') => `${p}-${++n}`;
@@ -233,17 +234,28 @@ test('a refused dispatch (worker 500) releases the daily reservation, the hourly
     assert.equal((await gen(u)).status, 200); // budget, hourly slot and daily row were all given back
 });
 
-test('budget store down + enforce: 503 and no worker call; report mode (default) still builds', async () => {
-    process.env.VIBEBUILD_BUDGET_MODE = 'enforce';
+test('budget store down: the build is ALLOWED (fail open, answer 87) in enforce (the default) and report mode', async () => {
     const { MemorySpendStore } = await import('../../lib/costGuard.js');
     const proto = MemorySpendStore.prototype.book;
     MemorySpendStore.prototype.book = async () => { throw new Error('db down'); };
     try {
-        const r = await gen(uid());
-        assert.equal(r.status, 503); assert.equal(r.json.code, 'budget_unavailable'); assert.equal(workerCalls, 0);
+        process.env.VIBEBUILD_BUDGET_MODE = 'enforce';
+        assert.equal((await gen(uid())).status, 200); assert.equal(workerCalls, 1);
         delete process.env.VIBEBUILD_BUDGET_MODE;
         assert.equal((await gen(uid())).status, 200);
+        process.env.VIBEBUILD_BUDGET_MODE = 'report';
+        assert.equal((await gen(uid())).status, 200);
     } finally { MemorySpendStore.prototype.book = proto; }
+});
+
+test('capacity refusal: a 429 that says try again later, in the language of the request', async () => {
+    process.env.VIBEBUILD_DAILY_BUDGET_USD = '0.10'; process.env.COST_NEW_RESERVE = '0';
+    assert.equal((await gen(uid())).status, 200);
+    const r = await gen(uid(), { 'accept-language': 'es-ES,es;q=0.9' });
+    assert.equal(r.status, 429); assert.equal(r.json.code, 'daily_capacity'); assert.match(r.json.error, /más tarde/);
+    assert.equal(r.headers.get('retry-after'), '1800');
+    const en = await gen(uid());
+    assert.equal(en.status, 429); assert.equal(en.json.error, 'Building is very busy right now. Please try again later.');
 });
 
 test('kill switch: every costed route answers 503 with Retry-After, whatever the other modes say; garbage values also stop it', async () => {
@@ -294,7 +306,8 @@ test('stats endpoint reports the guard (mode, ceiling, counters) behind the work
     await post('/generate', { prompt: 'a habit tracker with streaks', userId: secretUser, stream: false }, h);
     assert.equal((await realFetch(`${srv.base}/api/generate-auth/stats`)).status, 401);
     const j = await (await realFetch(`${srv.base}/api/generate-auth/stats`, { headers: { 'x-worker-secret': process.env.WORKER_SECRET } })).json();
-    assert.equal(j.costGuard.mode, 'enforce'); assert.equal(j.costGuard.budgetMode, 'report'); assert.equal(j.costGuard.ceilingUsd, 10);
+    assert.equal(j.costGuard.mode, 'enforce'); assert.equal(j.costGuard.budgetMode, 'enforce'); assert.equal(j.costGuard.ceilingUsd, 10);
+    assert.equal(j.costGuard.ceilingRule.maxUsd, 150); assert.equal(j.costGuard.ceilingRule.perCreatorUsd, 0.5);
     assert.equal(j.costGuard.totals.ip_limit, 1);
     assert.doesNotMatch(JSON.stringify(j), /very-private-user|203\.0\.113/);
 });

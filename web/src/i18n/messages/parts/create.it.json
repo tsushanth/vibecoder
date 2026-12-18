@@ -19,7 +19,9 @@
       "voice": "Input vocale",
       "stopVoice": "Interrompi input vocale",
       "count": "{count} di {max} caratteri",
-      "offTopic": "Sembra una domanda o un argomento. Descrivi cosa deve fare l'app, per esempio un registro di operazioni che mostri la percentuale di successo."
+      "offTopic": "Sembra una domanda o un argomento. Descrivi cosa deve fare l'app, per esempio un registro di operazioni che mostri la percentuale di successo.",
+      "buildsLeft": "Ti restano {left} creazioni su {limit} oggi",
+      "buildsNone": "Nessuna creazione rimasta oggi. Domani ne avrai {limit} nuove."
     },
     "ideas": {
       "title": "Prova un'idea",
@@ -40,6 +42,46 @@
       "tabReady": "App pronta",
       "tabFailed": "Creazione interrotta"
     },
+    "notes": {
+      "built": "Cosa fa",
+      "changed": "Cosa è cambiato",
+      "unchanged": "Nell’app non è stato modificato nulla.",
+      "unchecked": "Non ancora controllato",
+      "next": "Prossimo passo"
+    },
+    "answer": {
+      "hint": "Rispondi o descrivi un’app da creare"
+    },
+    "nextSteps": {
+      "title": "Cosa facciamo ora?",
+      "ideas": {
+        "dark_mode": "Aggiungi una modalità scura con un interruttore che ricordi la mia scelta",
+        "save_here": "Salva le mie voci su questo dispositivo così le ritrovo la prossima volta",
+        "export_csv": "Fammi esportare le mie voci in un file CSV",
+        "chart": "Aggiungi un grafico delle mie voci nel tempo",
+        "search": "Aggiungi una casella di ricerca e dei filtri all'elenco",
+        "edit_delete": "Fammi modificare ed eliminare le voci",
+        "categories": "Fammi organizzare le voci in categorie",
+        "stats": "Mostra totali, medie e serie consecutive",
+        "goal": "Fammi impostare un obiettivo e mostra i miei progressi",
+        "sound": "Aggiungi effetti sonori con un pulsante per disattivare l'audio",
+        "best_score": "Conserva il mio punteggio migliore su questo dispositivo",
+        "levels": "Aggiungi i livelli facile, medio e difficile",
+        "touch_controls": "Aggiungi i controlli touch sullo schermo",
+        "pause": "Aggiungi un pulsante di pausa",
+        "share": "Aggiungi un pulsante per condividere il mio risultato",
+        "mobile": "Adatta meglio il layout agli schermi piccoli dei telefoni",
+        "animations": "Aggiungi animazioni fluide",
+        "print": "Aggiungi un pulsante di stampa con un layout pulito",
+        "undo": "Aggiungi un pulsante per annullare",
+        "settings": "Fammi cambiare le impostazioni, come i tempi e i colori",
+        "contact": "Aggiungi un pulsante che apra la mia app di posta per contattarmi",
+        "faq": "Aggiungi una sezione di domande e risposte",
+        "colors": "Fammi scegliere il colore di risalto",
+        "reset": "Aggiungi un pulsante di reset che chieda conferma prima di cancellare",
+        "quiz_more": "Aggiungi altre domande e una schermata con il punteggio finale"
+      }
+    },
     "thread": {
       "label": "Conversazione di creazione"
     },
@@ -55,12 +97,14 @@
       "complete": "Creazione completata",
       "failed": "Creazione interrotta",
       "working": "Al lavoro",
-      "phase": {
-        "generate": "Genera",
-        "validate": "Convalida",
-        "fix": "Correggi",
-        "polish": "Rifinisci",
-        "verify": "Verifica"
+      "stage": {
+        "queued": "In attesa di iniziare",
+        "generating": "Scrittura della tua app",
+        "checking": "Verifica del funzionamento",
+        "repairing": "Correzione dei problemi trovati",
+        "done": "Fatto",
+        "recheck": "Verifica della correzione",
+        "changing": "Applicazione della modifica"
       },
       "cancel": "Annulla creazione",
       "endedEarly": "La creazione si è fermata prima della fine. Modifica la descrizione e riprova.",
@@ -106,6 +150,13 @@
       "openPreview": "Apri anteprima"
     },
     "preview": {
+      "error": {
+        "title": "Questa app ha avuto un errore",
+        "fix": "Correggi",
+        "dismiss": "Ignora",
+        "count": "{count, plural, one {# errore} other {# errori}}",
+        "request": "Correggi questo errore dell'anteprima: {error}"
+      },
       "title": "Anteprima dal vivo",
       "close": "Chiudi anteprima",
       "reload": "Ricarica anteprima",

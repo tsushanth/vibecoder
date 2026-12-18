@@ -9,10 +9,11 @@ import { recordSignupSource } from './signupSource.js';
 import { appEvents, sourceFromRequest } from './appEventsInstance.js';
 import { noteSignup } from './outreachEventsInstance.js';
 import { reportFailure } from './failureReporter.js';
+import { personOf } from './userFailures.js';
 
 // Write requests that act for a signed-in person. Left out on purpose: /api/auth/register (it creates the row itself and records
 // first-touch attribution), account deletion, and webhooks (no user token).
-const NEEDS_ROW = /^\/api\/(projects|events|deploy|domains|github|subscriptions|telegram\/link|auth\/push-token)(\/|$)/i;
+const NEEDS_ROW = /^\/api\/(projects|events|suggestions|deploy|domains|github|subscriptions|telegram\/link|auth\/push-token)(\/|$)/i;
 const NEEDS_ROW_GET = /^\/api\/telegram\/connect\/?$/i; // a GET that links a chat to the account, which updates the row
 const WRITES = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -50,6 +51,7 @@ export function createUserRowEnsurer({ client = defaultClient, verify = (req) =>
     async function ensure(req) {
         const user = await verify(req);
         if (!user) return 'unverified';
+        req.authUserId = personOf(user); // for lib/personalFailures.js and the error reports; routes verify the caller themselves
         const row = rowFromAuthUser(user);
         // One statement: insert, or do nothing when the row is there. Only a row this call created comes back.
         const { data, error } = await client.from('users').upsert(row, { onConflict: 'user_id', ignoreDuplicates: true }).select('user_id');

@@ -14,9 +14,9 @@ export const CHECK_ORIGIN = 'https://app.check.invalid';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml' };
 // All traffic, loopback included, goes to a proxy that does not exist. This also covers what request interception does not
 // see (WebSockets, pop-ups, workers).
-const LAUNCH_ARGS = ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--proxy-server=http://127.0.0.1:9', '--proxy-bypass-list=<-loopback>', '--force-webrtc-ip-handling-policy=disable_non_proxied_udp'];
+export const LAUNCH_ARGS = ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--proxy-server=http://127.0.0.1:9', '--proxy-bypass-list=<-loopback>', '--force-webrtc-ip-handling-policy=disable_non_proxied_udp'];
 
-async function serveFromMemory(page, files) {
+export async function serveFromMemory(page, files) {
     await page.setRequestInterception(true);
     page.on('request', (req) => {
         const answer = () => {
@@ -31,7 +31,25 @@ async function serveFromMemory(page, files) {
     });
 }
 
-export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH, timeoutMs = 25000, maxClicks = 40 } = {}) {
+// A broken value a person can see: the app runs without an error and still shows it (a timer reading NaN:NaN).
+const BROKEN_VALUE = String.raw`[^\n]{0,40}(?<![A-Za-z])(?:NaN(?![oO])|Invalid Date|\[object Object\])[^\n]{0,20}`;
+
+export async function brokenOnScreen(page) {
+    return page.evaluate((source) => {
+        const m = `${document.title}\n${document.body ? document.body.innerText : ''}`.match(new RegExp(source));
+        return m ? m[0].trim().slice(0, 60) : null;
+    }, BROKEN_VALUE).catch(() => null);
+}
+
+/** " (index.html line 12)" for an error thrown by one of the app's own files, or ''. */
+export function placeInApp(e, files) {
+    const at = String(e?.stack || '').split(`${CHECK_ORIGIN}/`)[1]?.match(/^([\w./-]*):(\d+):\d+/);
+    const name = at && (at[1] || 'index.html');
+    return name && !/^vibe(data|-hooks)?\.js$/.test(name) && Object.hasOwn(files, name) ? ` (${name} line ${at[2]})` : '';
+}
+
+/** screen: an array to collect broken values seen on screen (nothing is looked for without it). */
+export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH, timeoutMs = 25000, maxClicks = 40, screen = null } = {}) {
     if (!chrome) return [];
     let puppeteer;
     try { puppeteer = (await import('puppeteer-core')).default; } catch { console.warn('[browsercheck] puppeteer-core missing, build not checked'); return []; }
@@ -41,13 +59,22 @@ export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH,
         browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: LAUNCH_ARGS });
         const page = await browser.newPage();
         await serveFromMemory(page, files);
-        page.on('pageerror', (e) => errs.push(String(e.message).slice(0, 120)));
+        page.on('pageerror', (e) => errs.push(`${String(e.message).slice(0, 120)}${placeInApp(e, files)}`));
         // unhandled promise rejections from the vibe SDK (e.g. an unguarded vibe.ai.ask) are real bugs; other rejections (audio.play and friends) are not reported
         await page.evaluateOnNewDocument(() => { window.__vbRej = []; window.addEventListener('unhandledrejection', (e) => { window.__vbRej.push(String((e.reason && e.reason.message) || e.reason).slice(0, 120)); }); });
         page.on('dialog', (d) => d.dismiss().catch(() => {}));
         const work = (async () => {
             await page.goto(`${CHECK_ORIGIN}/index.html`, { waitUntil: 'load', timeout: 12000 });
             await new Promise((r) => setTimeout(r, 400));
+            const seen = new Set();
+            const look = async (when) => {
+                if (!screen || screen.length >= 2) return;
+                const value = await brokenOnScreen(page);
+                if (!value || seen.has(value)) return;
+                seen.add(value);
+                screen.push(`the screen shows "${value}" ${when}. Fix the cause: a value read under the wrong name, or used without being checked (if that text is meant to be there, leave it)`);
+            };
+            await look('when the page loads');
             await page.evaluate(() => {
                 document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea').forEach((i) => {
                     const t = i.type;
@@ -58,8 +85,9 @@ export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH,
             });
             const total = await page.evaluate((sel) => document.querySelectorAll(sel).length, CONTROLS);
             for (let i = 0; i < Math.min(total, maxClicks); i++) {
-                await page.evaluate((sel, i) => { const e = document.querySelectorAll(sel)[i]; const r = e && e.getBoundingClientRect(); if (r && r.width && r.height) e.click(); }, CONTROLS, i).catch(() => {});
+                const pressed = await page.evaluate((sel, i) => { const e = document.querySelectorAll(sel)[i]; const r = e && e.getBoundingClientRect(); if (!r || !r.width || !r.height) return null; const label = (e.getAttribute('aria-label') || e.innerText || e.value || e.id || 'a control').trim().slice(0, 40); e.click(); return label; }, CONTROLS, i).catch(() => null);
                 await new Promise((r) => setTimeout(r, 50));
+                if (pressed !== null) await look(`after pressing "${pressed}"`);
             }
             if (files['vibe.js']) {
                 await new Promise((r) => setTimeout(r, 900)); // let in-flight SDK calls settle
@@ -82,8 +110,8 @@ export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH,
 
 /** The files the browser check loads: the app as it will ship, plus the real SDK. Accounts, tables and uploads run against an
  *  in-memory fake in the check, so no network call is made and none can fail the app. vibe.api and vibe.ai stay real. */
-export function filesForRun(files, { vibe = false, sdk = loadVibeSdk(), packs = false, verify = false, verifySdk = verify ? loadVibeVerifySdk() : null } = {}) {
-    const out = injectHooks(injectSdk(files, { sdk, enabled: vibe, verifySdk }), { hooks: packs ? loadPackHooks() : null, enabled: packs });
+export function filesForRun(files, { vibe = false, sdk = loadVibeSdk(), packs = false, verify = false, verifySdk = verify ? loadVibeVerifySdk() : null, authCode = false } = {}) {
+    const out = injectHooks(injectSdk(files, { sdk, enabled: vibe, verifySdk, authCode }), { hooks: packs ? loadPackHooks() : null, enabled: packs });
     if (out['vibe.js'] && usesBackendSdk(files, { verify })) out['vibe.js'] += FAKE_SCRIPT;
     if (out['vibe.js'] && usesDeviceSdk(files)) out['vibe.js'] += DEVICE_FAKE_SCRIPT;
     return out;
@@ -92,10 +120,12 @@ export function filesForRun(files, { vibe = false, sdk = loadVibeSdk(), packs = 
 /** Static checks first (cheap), then the browser check. Async; usable as generateApp's `check`.
  *  opts.vibe: the vibe proxy SDK is enabled. The browser check then runs the app with the real vibe.js injected. */
 export async function fullChecks(files, opts = {}) {
-    const { vibe = false, packs = false, packConfig, verify = false, ...runtimeOpts } = opts;
+    const { vibe = false, packs = false, packConfig, verify = false, screenValues = false, authCode = false, ...runtimeOpts } = opts;
     const s = staticChecks(files, { vibe, packs, packConfig, verify });
     if (!s.ok) return s;
-    const runFiles = filesForRun(files, { vibe, packs, verify });
-    const problems = await runtimeProblems(runFiles, runtimeOpts);
-    return problems.length ? { ok: false, hasApp: true, problems } : s;
+    const runFiles = filesForRun(files, { vibe, packs, verify, authCode });
+    const screen = screenValues ? [] : null;
+    const problems = await runtimeProblems(runFiles, { ...runtimeOpts, screen });
+    if (problems.length) return { ok: false, hasApp: true, problems: [...problems, ...(screen || [])] };
+    return screen?.length ? { ok: false, soft: true, hasApp: true, problems: screen } : s;
 }

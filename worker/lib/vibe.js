@@ -6,8 +6,10 @@ import { fileURLToPath } from 'node:url';
 
 import { KNOWN_CONNECTORS, MANIFEST_FILE, declaredCatalog, parseManifestFile, rawConnectorNames } from './connectors.js';
 import { SCHEMA_FILE, normalisedSchema, schemaProblems } from './dataschema.js';
+import { VIBE_INBOX_RULE } from './inbox.js';
 import { JOBS_FILE, jobConnectorNames, jobsProblems, normalisedJobs } from './jobsfile.js';
 import { notifyProblems, payProblems } from './paynotify.js';
+import { usesAuthCode, usesAuthGoogle, usesMaker, withSdkFlags } from './sdkflags.js';
 import { verifyProblems } from './verifycheck.js';
 
 // Built-in connector names the proxy offers every app (see platform/vibe-proxy/builtins.js). Keep in sync (lib/connectors.js).
@@ -68,7 +70,42 @@ export function deviceProblems(files) {
 
 /** Problems the fix pass can act on. Empty for apps that do not use vibe and carry no manifest. */
 /** opts.verify: vibe.verify is switched on (VIBE_VERIFY_ENABLED); off by default, so an app that calls it is told to remove it. */
-export function vibeProblems(files, { enabled, verify = false }) {
+// window.vibeTrack exists only on published pages (deploy-server beacon), so every call must be guarded, and the app must never define it.
+const TRACK_CALL = /\bvibeTrack\s*\(/g;
+const TRACK_GUARD = /window\.vibeTrack\s*(\)|&&|\?)/;
+export function trackProblems(files) {
+    let unguarded = 0, defined = false;
+    for (const [p, text] of Object.entries(files)) {
+        if (typeof text !== 'string' || !/\.(m?js|html?)$/i.test(p) || !text.includes('vibeTrack')) continue;
+        if (/\bfunction\s+vibeTrack\b|\bvibeTrack\s*=(?!=)/.test(text)) defined = true;
+        for (const m of text.matchAll(TRACK_CALL)) {
+            const before = text.slice(Math.max(0, m.index - 200), m.index);
+            if (/\bfunction\s+$/.test(before)) continue;
+            if (!TRACK_GUARD.test(before)) unguarded++;
+        }
+    }
+    const out = [];
+    if (defined) out.push('do not define vibeTrack yourself: the platform provides window.vibeTrack on the published page; only call it, guarded');
+    if (unguarded) out.push(`vibeTrack is called without a guard (${unguarded} place(s)): it does not exist in previews or the Android app, so write if (window.vibeTrack) vibeTrack("name") every time`);
+    return out;
+}
+
+export function vibeProblems(files, opts) {
+    return [...vibeCoreProblems(files, opts), ...trackProblems(files)];
+}
+
+export const OPEN_METEO_CREDIT_PROBLEM = 'the app uses Open-Meteo but does not credit it: show "Weather data by Open-Meteo.com" with a link to https://open-meteo.com/ where the weather appears (their CC BY 4.0 licence requires it)';
+const OPEN_METEO = /(^|\.)open-meteo\.com$/i;
+/** True when the manifest declares an Open-Meteo connector and no page or script of the app mentions open-meteo.com. */
+function needsOpenMeteoCredit(manifestText, files) {
+    let connectors;
+    try { connectors = JSON.parse(manifestText)?.connectors; } catch { return false; }
+    if (!connectors || typeof connectors !== 'object') return false;
+    if (!Object.values(connectors).some((c) => typeof c?.host === 'string' && OPEN_METEO.test(c.host.trim()))) return false;
+    return !Object.entries(files).some(([p, c]) => /\.(html?|js|mjs)$/i.test(p) && !isVibeSdkFile(p) && typeof c === 'string' && /open-meteo\.com/i.test(c));
+}
+
+function vibeCoreProblems(files, { enabled, verify = false }) {
     const manifestPaths = Object.keys(files).filter((p) => path.basename(p) === MANIFEST_FILE);
     const schemaPaths = Object.keys(files).filter((p) => path.basename(p) === SCHEMA_FILE);
     const jobsPaths = Object.keys(files).filter((p) => path.basename(p) === JOBS_FILE);
@@ -93,6 +130,7 @@ export function vibeProblems(files, { enabled, verify = false }) {
             problems.push(`${MANIFEST_FILE} is invalid: ${parsed.problems.join('; ')}`);
         }
     }
+    if (typeof text === 'string' && needsOpenMeteoCredit(text, files)) problems.push(OPEN_METEO_CREDIT_PROBLEM);
     const html = files['index.html'] || '';
     if (uses && !/<script\b[^>]*\bsrc\s*=\s*["']\.?\/?vibe\.js["']/i.test(html)) problems.push('the app uses the vibe SDK (vibe.api, vibe.ai, vibe.auth, vibe.db, vibe.storage, vibe.pay, vibe.notify or vibe.device) but index.html does not load it: add <script src="vibe.js"></script> before the code that uses it');
     const known = [...KNOWN_CONNECTORS, ...declared];
@@ -125,7 +163,7 @@ export function vibeProblems(files, { enabled, verify = false }) {
  * Returns a copy of files with the real vibe.js added when the app uses it, any model-written vibe.js removed, and the
  * connector manifest and table schema replaced by their validated, normalised forms (dropped when invalid, empty, misplaced or the proxy is off).
  */
-export function injectSdk(files, { sdk, enabled, verifySdk = null }) {
+export function injectSdk(files, { sdk, enabled, verifySdk = null, authCode = false, authGoogle = false, maker = false }) {
     const out = {};
     for (const [p, c] of Object.entries(files)) {
         if (isVibeSdkFile(p)) continue;
@@ -148,7 +186,11 @@ export function injectSdk(files, { sdk, enabled, verifySdk = null }) {
         out[p] = c;
     }
     // verifySdk is passed only when the verify flag is on; an app that does not use vibe.verify still gets exactly the plain vibe.js
-    if (enabled && sdk && usesVibe(out, { verify: Boolean(verifySdk) })) out['vibe.js'] = verifySdk && usesVerify(out) ? `${sdk}\n${verifySdk}` : sdk;
+    if (enabled && sdk && usesVibe(out, { verify: Boolean(verifySdk) })) {
+        // the code and Google sign-in calls are part of an app's SDK only when switched on, or when the app already calls them
+        const own = withSdkFlags(sdk, { authCode: authCode || usesAuthCode(out), authGoogle: authGoogle || usesAuthGoogle(out), maker: maker || usesMaker(out) });
+        out['vibe.js'] = verifySdk && usesVerify(out) ? `${own}\n${verifySdk}` : own;
+    }
     return out;
 }
 
@@ -171,6 +213,8 @@ Load it first in index.html: <script src="vibe.js"></script> (do not write vibe.
   - Connector names are lowercase letters, digits, - and _, never "nws". Declare only connectors the app calls, and at most 5.
   - Until the creator has entered the key, a keyed call fails with err.code "secret_missing" (err.status 424): show a clear message such as "The app owner still needs to add the API key" and keep the rest of the app working.
 - Do not call any connector that is neither "nws" nor declared in vibe.manifest.json. If no real API fits, build a clearly labelled demo or simulator with built-in sample data instead.
+- Never declare a connector WITHOUT a key for these services (any subdomain, for example query1.finance.yahoo.com or api.gateio.ws): finance.yahoo.com, finance.naver.com, stock.naver.com, finance.daum.net, kiwoom.com, investing.com, tradingview.com, gateio.ws, gate.io, gate.com. The platform refuses keyless calls to them, so the app would fail when it runs. For stock or crypto prices use an official market-data API that takes the creator's own key (declare its "secret"), or build a clearly labelled demo with sample data.
+- Open-Meteo (host api.open-meteo.com, no key, weather anywhere in the world) may be declared without a secret. If the app uses it, show the line "Weather data by Open-Meteo.com" with a link to https://open-meteo.com/ wherever the weather appears: its licence (CC BY 4.0) requires that attribution. Its free use is for non-commercial apps only.
 
 ## Accounts, saved data and file uploads (vibe.auth, vibe.db, vibe.storage)
 These are platform calls like vibe.api and vibe.ai, so the no-external-APIs rule does not forbid them. Same script tag (<script src="vibe.js"></script>); same rules: no keys, no other network calls, the platform provides the server side.
@@ -253,4 +297,19 @@ WHEN TO USE: vibe.verify.email only when the app collects an email address from 
 - A vibe.verify app that never writes the "unknown" branch, vibe.verify.find without vibe.auth, a find with any key besides business, country and website, any vibe.verify member other than email, find and report, and an app that never handles errors are errors that will be sent back to you.
 `;
 
-export const withVibeRules = (rules, enabled, { verify = false } = {}) => (enabled ? `${rules}\n${VIBE_RULES}${verify ? VIBE_VERIFY_RULES : ''}` : rules);
+// Usage events (PR #403): published pages get window.vibeTrack from the deploy server's visit beacon, with or without vibe.js, so this
+// section does not depend on the proxy switch. It is not a network call the app makes: the platform's own beacon sends the name.
+// On by default; VIBE_TRACK_RULES=off on the worker removes it. Kept separate from VIBE_RULES so the main rules (and their tests) do not move.
+export const VIBE_TRACK_RULES = `
+## Usage events (window.vibeTrack) - REQUIRED in every app that has buttons, forms or other actions
+The published app has a tiny platform function, window.vibeTrack(name), that counts how often something happens so the creator can see which parts of the app are used. It sends only the name: no values, no text the person typed, no email, no ids. It does not exist in previews or the exported Android app, so ALWAYS call it guarded, exactly like this: if (window.vibeTrack) vibeTrack("save_note"). Never define vibeTrack yourself, never wait for it and never let it change what the app does.
+- You MUST add these calls: put a guarded vibeTrack call in the handler of each of the 2 to 6 main actions (the actions that show the app is really used), at the moment the action SUCCEEDED (after the save resolved, after the result is shown), never on page load, on every keystroke, in a loop or on a timer.
+- Names: lowercase English words joined by _, at most 40 characters, fixed text in the code (never built from user input), describing the action: for example "start_game", "finish_quiz", "add_item", "save_note", "send_message", "generate_result", "share", "start_checkout".
+- If the app uses vibe.auth: call vibeTrack("sign_in") once after vibe.auth.user() first returns a user following a sign-in, and vibeTrack("sign_up") when the person's first own row is saved (or, without tables, together with "sign_in").
+- If the app uses vibe.pay: call vibeTrack("start_checkout") right before vibe.pay.checkout, and vibeTrack("purchase_done") when the page opens with ?vibe_pay=success.
+- When changing an existing app, keep the vibeTrack calls that are already there unless the action they count was removed.
+`;
+export const TRACK_RULES_ON = process.env.VIBE_TRACK_RULES !== 'off';
+
+export const withVibeRules = (rules, enabled, { verify = false, inbox = false, track = TRACK_RULES_ON } = {}) =>
+    `${enabled ? `${rules}\n${VIBE_RULES}${inbox ? VIBE_INBOX_RULE : ''}${verify ? VIBE_VERIFY_RULES : ''}` : rules}${track ? VIBE_TRACK_RULES : ''}`;

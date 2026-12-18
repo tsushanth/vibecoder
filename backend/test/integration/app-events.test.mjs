@@ -33,6 +33,7 @@ stubSupabase(supabase, (q) => {
         if (q.maybe) return id === PID && eqOf(q, 'creator_id') === projectOwner ? { data: { id: PID }, error: null } : { data: null, error: null };
         return { data: { id: PID, creator_id: projectOwner, bundle: 'QUJD', github_repo: 'repo-1', preview_url: null, initial_prompt: SECRET, status: 'failed' }, error: null };
     }
+    if (q.table === 'projects' && q.op === 'select' && q.filters.some((f) => f[0] === 'in' && f[1] === 'published_url')) return { data: [], error: null }; // publish: no other project shows the address
     if (q.table === 'projects' && q.op === 'select') return { data: otherReady ? [{ id: 'other' }] : (q.filters.some((f) => f[0] === 'in') ? [{ id: PID, creator_id: USER, created_at: new Date(Date.now() - 30 * 60_000).toISOString() }] : []), error: null };
     if (q.single) return { data: null, error: { code: 'PGRST116' } };
     return { data: [], error: null };
@@ -156,7 +157,7 @@ test('retry -> build_started (retry kind) and the failure afterwards', async () 
 test('tweak: started then ready / failed, with duration and codes only', async () => {
     worker = (u) => (u.pathname === '/tweak' ? sse({ type: 'result', bundle: 'QUJD', commitSha: 'abc' }) : new Response('{"repoName":"repo-1"}', { status: 200 }));
     await (await call('POST', `/api/projects/${PID}/tweak`, { userId: USER, tweakDescription: SECRET })).text(); await until(() => of('tweak_ready').length);
-    assert.deepEqual(names(), ['tweak_started', 'tweak_submitted', 'tweak_ready']); assert.deepEqual(of('tweak_submitted')[0].props, { source: 'web', via: 'typed' }); assert.equal(of('tweak_started')[0].props.prompt_length_bucket, '40_99'); assert.ok(of('tweak_ready')[0].props.duration_ms >= 0); nothingPrivate();
+    assert.deepEqual(names(), ['tweak_started', 'tweak_submitted', 'tweak_ready']); assert.deepEqual(of('tweak_submitted')[0].props, { source: 'web', via: 'typed', fix_request: false }); assert.equal(of('tweak_started')[0].props.prompt_length_bucket, '40_99'); assert.ok(of('tweak_ready')[0].props.duration_ms >= 0); nothingPrivate();
     events = []; worker = (u) => (u.pathname === '/tweak' ? sse({ type: 'error', error: SECRET }) : new Response('{}', { status: 200 }));
     await (await call('POST', `/api/projects/${PID}/tweak`, { userId: USER, tweakDescription: SECRET })).text(); await until(() => of('tweak_failed').length);
     assert.deepEqual(names(), ['tweak_started', 'tweak_submitted', 'tweak_failed']); assert.equal(of('tweak_failed')[0].props.error_code, 'WORKER_ERROR'); nothingPrivate();
@@ -284,4 +285,19 @@ test('next-step events: a signed-in app records publish/tweak prompts shown and 
     await until(() => of('tweak_prompt_tapped').length);
     assert.deepEqual(of('tweak_prompt_tapped')[0].props, { via: 'next_step', source: 'android' }, 'bad values are dropped; via defaults to next_step');
     for (const body of [{ action: 'click' }, { action: 'constructor' }, { action: '__proto__' }, {}, { action: ['publish_shown'] }]) assert.equal((await post(body)).status, 400, JSON.stringify(body));
+});
+
+test('next-step chips: shown and tapped keep only the closed idea id, slot, count, via and source', async () => {
+    const post = (body) => call('POST', '/api/events/next-step', body, { 'user-agent': 'okhttp/4.12.0' });
+    verified = USER; events = [];
+    assert.equal((await post({ action: 'suggest_shown', via: 'next_step_chip', count: 3, text: SECRET })).status, 200);
+    assert.equal((await post({ action: 'suggest_tapped', via: 'next_step_chip', slot: 1, idea: 'dark_mode', prompt: SECRET })).status, 200);
+    await until(() => of('next_step_tapped').length && of('next_steps_shown').length);
+    assert.deepEqual(of('next_steps_shown')[0].props, { via: 'next_step_chip', count: 3, source: 'android' });
+    assert.deepEqual(of('next_step_tapped')[0].props, { via: 'next_step_chip', slot: 1, idea: 'dark_mode', source: 'android' });
+    nothingPrivate();
+    events = [];
+    assert.equal((await post({ action: 'suggest_tapped', idea: 'Add a dark mode <b>', count: 99 })).status, 200);
+    await until(() => of('next_step_tapped').length);
+    assert.deepEqual(of('next_step_tapped')[0].props, { via: 'next_step', source: 'android' }, 'free text and out-of-range values are dropped');
 });

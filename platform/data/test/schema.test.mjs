@@ -122,7 +122,40 @@ test('destructive changes are refused with the list, and only planned when confi
 
 test('an identical schema plans nothing', () => { assert.deepEqual(plan(good(), good()), { ok: true, statements: [], destructive: [] }); });
 
-test('access changes need no DDL', () => { const n = good(); n.tables.todos.access = 'public_read'; assert.deepEqual(plan(good(), n).statements, []); });
+const withAccess = (a) => { const n = good(); n.tables.todos.access = a; return n; };
+const MODES = ['private', 'owner', 'authenticated', 'public_read']; // narrowest first
+
+test('letting more people read an existing table needs its own confirmation, every step up', () => {
+    for (let from = 0; from < MODES.length; from++) for (let to = from + 1; to < MODES.length; to++) {
+        const label = `${MODES[from]} -> ${MODES[to]}`;
+        for (const o of [undefined, { allowDestructive: true }]) {
+            const r = plan(withAccess(MODES[from]), withAccess(MODES[to]), o);
+            assert.equal(r.ok, false, label);
+            assert.deepEqual(r.errors, [{ code: 'destructive_change_needs_confirmation' }], label);
+            assert.deepEqual(r.destructive, [{ kind: 'widen_access', table: 'todos' }], label);
+        }
+        const ok = plan(withAccess(MODES[from]), withAccess(MODES[to]), { allowWiderAccess: true });
+        assert.equal(ok.ok, true, label); assert.deepEqual(ok.statements, [], label); // access changes need no DDL
+    }
+});
+
+test('narrowing access and keeping it need no confirmation, and a new table may start at any access', () => {
+    for (let from = 0; from < MODES.length; from++) for (let to = 0; to <= from; to++) {
+        const r = plan(withAccess(MODES[from]), withAccess(MODES[to]));
+        assert.equal(r.ok, true, `${MODES[from]} -> ${MODES[to]}`); assert.deepEqual(r.destructive, []);
+    }
+    for (const a of MODES) assert.deepEqual(plan(null, withAccess(a)).destructive, []);
+});
+
+test('a data change and an access change are confirmed separately; a refusal lists what is still unconfirmed', () => {
+    const next = withAccess('public_read'); delete next.tables.todos.columns.due;
+    const none = plan(good(), next);
+    assert.deepEqual(none.destructive.map((d) => d.kind).sort(), ['drop_column', 'widen_access']);
+    assert.deepEqual(plan(good(), next, { allowDestructive: true }).destructive, [{ kind: 'widen_access', table: 'todos' }]);
+    assert.deepEqual(plan(good(), next, { allowWiderAccess: true }).destructive.map((d) => d.kind), ['drop_column']);
+    const both = plan(good(), next, { allowDestructive: true, allowWiderAccess: true });
+    assert.equal(both.ok, true); assert.equal(both.statements.length, 1);
+});
 
 test('index names have a fixed shape', () => { assert.match(indexName('todos', ['a']), /^ix_todos_[0-9a-f]{8}$/); });
 

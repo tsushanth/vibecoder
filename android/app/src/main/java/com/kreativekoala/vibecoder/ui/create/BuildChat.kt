@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
@@ -28,21 +29,29 @@ import com.kreativekoala.vibecoder.ui.theme.*
 import com.kreativekoala.vibecoder.ui.apps.explore.ExploreListingSection
 import com.kreativekoala.vibecoder.ui.apps.keys.AppKeysSection
 import com.kreativekoala.vibecoder.ui.browse.classifyText
+import com.kreativekoala.vibecoder.data.model.NextStepItem
+import com.kreativekoala.vibecoder.ui.components.BuildNotesView
 import com.kreativekoala.vibecoder.ui.nextstep.NextStep
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepCard
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepChips
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepChipsSpec
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepSubdomain
+import com.kreativekoala.vibecoder.ui.publish.PublishInfo
+import com.kreativekoala.vibecoder.ui.publish.PublishLink
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.kreativekoala.vibecoder.util.BuildStages
 import kotlinx.coroutines.delay
 
 private val Green = Color(0xFF34D399)
 private val Red = Color(0xFFF87171)
-// Matched against the English phase names the server sends; the labels shown to the person are the resources below.
-private val BuildPhases = listOf("Generate", "Validate", "Fix", "Polish", "Verify")
-private val BuildPhaseLabels = listOf(R.string.build_phase_generate, R.string.build_phase_validate, R.string.build_phase_fix, R.string.build_phase_polish, R.string.build_phase_verify)
-
-private fun currentPhaseIndex(phase: String, percent: Double): Int {
-    val p = phase.lowercase()
-    val idx = BuildPhases.indexOfFirst { p.contains(it.lowercase().take(5)) }
-    return if (idx >= 0) idx else (percent / 100.0 * BuildPhases.size).toInt().coerceIn(0, BuildPhases.size - 1)
+// The label of each real build step (util/BuildStages.kt).
+private fun stepLabel(step: BuildStages.Step): Int = when (step) {
+    BuildStages.Step.Queued -> R.string.build_stage_queued
+    BuildStages.Step.Generating -> R.string.build_phase_generate
+    BuildStages.Step.Checking -> R.string.build_phase_validate
+    BuildStages.Step.Repairing -> R.string.build_phase_fix
+    BuildStages.Step.Done -> R.string.build_stage_done
 }
 
 /** Replit-Agent-style chat thread: prompt bubble, plan, streaming build progress, preview card, tweak composer. */
@@ -56,17 +65,22 @@ fun BuildChatThread(
     onOpenPreview: () -> Unit,
     onPublish: () -> Unit,
     onNewApp: () -> Unit,
-    /** The text, and "suggestion" when it is one of the suggested tweaks (null when typed). */
+    /** The text, and "suggestion" (static idea) or "next_step_chip" (server suggestion) when it came from one (null when typed). */
     onTweak: (String, String?) -> Unit,
-    /** Publish with a name chosen for the person (one tap). */
-    onPublishOneTap: () -> Unit,
+    /** The person emptied the box that held a change which did not go through. */
+    onDraftDropped: () -> Unit = {},
+    /** Publish with a name chosen for the person (one tap): the subdomain shown on the card, so the link matches what was shown. */
+    onPublishOneTap: (String) -> Unit,
     onUpgrade: () -> Unit,
     modifier: Modifier = Modifier,
     /** Shown under the progress card while a build runs (the "notify me" prompt). */
     whileBuilding: @Composable () -> Unit = {},
     /** The person's answer to a question: one of the options, or their own words. */
     onAnswerOption: (Int) -> Unit = {},
-    onAnswerText: (String) -> Unit = {}
+    onAnswerText: (String) -> Unit = {},
+    /** After a message was answered in words: the next message is typed here (it is [CreateUiState.prompt]) and sent. */
+    onPromptChange: (String) -> Unit = {},
+    onSendPrompt: () -> Unit = {}
 ) {
     val scroll = rememberScrollState()
     val focus = remember { FocusRequester() }
@@ -75,9 +89,27 @@ fun BuildChatThread(
     // Next step after a build: the tweak idea the person tapped (so its send is marked as a suggestion), a nudge when the finished app
     // has sat unpublished for a while, and one "publish before you go?" question when they start a new app without publishing.
     var suggestedText by remember { mutableStateOf<String?>(null) }
+    // The server's suggestion chips already tapped in this thread (a set is gone once used); a new build starts over.
+    var usedChips by remember(state.buildProjectId) { mutableStateOf(emptySet<String>()) }
+    val chipsProject = state.buildProjectId ?: state.savedProjectId ?: ""
+    val sendChip: (String, Int, NextStepItem, String) -> Unit = { key, slot, item, text ->
+        NextStepEvents.suggestTapped(slot, item.id)
+        usedChips = usedChips + key
+        onTweak(text, NextStep.VIA_CHIP) // the same path as the send button; the change box is left as it is
+    }
     var nudge by remember(state.buildProjectId) { mutableStateOf(false) }
     var leaveAsked by remember(state.buildProjectId) { mutableStateOf(false) }
     var showLeave by remember { mutableStateOf(false) }
+    // The name one-tap publish will use, chosen once per build so the link shown on the card and the "publish before you go?"
+    // question is the one the app gets (unless it is taken, then the server's answer shows the new one).
+    val plannedSubdomain = rememberSaveable(state.buildProjectId ?: state.savedProjectId) {
+        NextStepSubdomain.candidate(state.chatPrompt.ifBlank { state.prompt })
+    }
+    val plannedLink = PublishLink.forSubdomain(plannedSubdomain)
+    // A change that did not go through: its words come back to the box.
+    LaunchedEffect(state.tweakDraft) {
+        if (state.tweakDraft != null && tweakText.isBlank()) tweakText = state.tweakDraft
+    }
     LaunchedEffect(state.buildProjectId, stage, state.deployedUrl) {
         if (stage == ChatStage.Ready && state.deployedUrl == null) {
             delay(NextStep.NUDGE_AFTER_MS)
@@ -88,12 +120,18 @@ fun BuildChatThread(
         AlertDialog(
             onDismissRequest = { showLeave = false },
             title = { Text(stringResource(R.string.next_step_leave_title), color = TextPrimary) },
-            text = { Text(stringResource(R.string.next_step_leave_body), color = TextSecondary) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.next_step_leave_body), color = TextSecondary)
+                    Spacer(Modifier.height(10.dp))
+                    PublishInfo(link = plannedLink, projectId = chipsProject.ifEmpty { null }, revision = state.tweakTurns.size)
+                }
+            },
             confirmButton = {
                 TextButton(onClick = {
                     showLeave = false
                     NextStepEvents.publishTapped(classifyText(state.chatPrompt), via = NextStep.VIA_NEXT_STEP)
-                    onPublishOneTap()
+                    onPublishOneTap(plannedSubdomain)
                 }) { Text(stringResource(R.string.next_step_publish_button), color = VibePurple) }
             },
             dismissButton = {
@@ -103,7 +141,7 @@ fun BuildChatThread(
         )
     }
 
-    LaunchedEffect(stage, state.buildEvents.size, state.tweakTurns.size, state.buildPhase) {
+    LaunchedEffect(stage, state.buildEvents.size, state.tweakTurns.size, state.tweakTurns.lastOrNull()?.done, state.buildPhase) {
         scroll.animateScrollTo(scroll.maxValue)
     }
 
@@ -150,6 +188,16 @@ fun BuildChatThread(
             if (stage == ChatStage.Question) {
                 state.buildQuestion?.let { question ->
                     QuestionCard(question, state.isAnswering, state.answerError, onAnswerOption, onAnswerText, onEditPrompt, onNewApp)
+                }
+            }
+
+            if (stage == ChatStage.Answered) {
+                state.chatReply?.let { reply ->
+                    AssistantCard {
+                        SelectionContainer { Text(reply, color = TextPrimary, fontSize = 14.sp) }
+                        Spacer(Modifier.height(4.dp))
+                        TextButton(onClick = onNewApp) { Text(stringResource(R.string.build_chat_new_app), color = TextSecondary) }
+                    }
                 }
             }
 
@@ -219,6 +267,9 @@ fun BuildChatThread(
                     TextButton(onClick = { if (state.deployedUrl == null && !leaveAsked) { leaveAsked = true; showLeave = true } else onNewApp() }) { Text(stringResource(R.string.build_chat_start_new), color = TextSecondary) }
                 }
 
+                // What the builder says about this build: what it does, what nobody has checked, a next step.
+                state.buildNotes?.let { notes -> AssistantCard { BuildNotesView(notes, isChange = false) } }
+
                 // Publish it (one tap to a link), then Tweak it (three ideas for this kind of app).
                 val category = remember(state.chatPrompt) { classifyText(state.chatPrompt) }
                 Spacer(Modifier.height(8.dp))
@@ -228,7 +279,20 @@ fun BuildChatThread(
                     publishedUrl = state.deployedUrl,
                     isPublishing = state.isDeploying,
                     nudge = nudge,
-                    onPublish = { NextStepEvents.publishTapped(category); onPublishOneTap() },
+                    onPublish = { NextStepEvents.publishTapped(category); onPublishOneTap(plannedSubdomain) },
+                    plannedLink = plannedLink,
+                    securityProjectId = chipsProject.ifEmpty { null },
+                    securityRevision = state.tweakTurns.size,
+                    chips = if (state.buildNextSteps.isEmpty()) null else {
+                        val key = "$chipsProject:build"
+                        NextStepChipsSpec(
+                            eventKey = key,
+                            // only under the latest finished build: once a change was sent (or a chip tapped) they are old
+                            items = if (state.tweakTurns.isEmpty() && key !in usedChips) state.buildNextSteps else emptyList(),
+                            enabled = !state.isTweaking,
+                            onTap = { slot, item, text -> sendChip(key, slot, item, text) }
+                        )
+                    },
                     onIdea = { slot, text ->
                         NextStepEvents.tweakTapped(category, slot)
                         tweakText = text
@@ -251,15 +315,34 @@ fun BuildChatThread(
                 state.tweakTurns.forEachIndexed { i, turn ->
                     UserBubble(turn.text)
                     AssistantCard {
-                        when (turn.done) {
-                            null -> WorkingLine(state.tweakPhase.ifBlank { stringResource(R.string.build_chat_tweak_applying) })
-                            true -> Text(
-                                if (i == state.tweakTurns.lastIndex) stringResource(R.string.build_chat_tweak_done) else stringResource(R.string.build_chat_tweak_done_version, i + 2),
+                        val reply = turn.reply
+                        when {
+                            reply != null -> SelectionContainer { Text(reply, color = TextPrimary, fontSize = 14.sp) }
+                            turn.done == null -> WorkingLine(state.tweakPhase.ifBlank { stringResource(R.string.build_chat_tweak_applying) })
+                            turn.done == false -> Text(stringResource(R.string.build_chat_tweak_failed), color = Red, fontSize = 13.sp)
+                            turn.changedApp -> Text(
+                                // v1 is the first build; only changes that made a new version count
+                                if (i == state.tweakTurns.lastIndex) stringResource(R.string.build_chat_tweak_done)
+                                else stringResource(R.string.build_chat_tweak_done_version, 1 + state.tweakTurns.take(i + 1).count { it.changedApp }),
                                 color = Green, fontSize = 13.sp
                             )
-                            false -> Text(stringResource(R.string.build_chat_tweak_failed), color = Red, fontSize = 13.sp)
+                            // else: nothing was changed, and the notes below say so
                         }
-                        if (turn.done == true && i == state.tweakTurns.lastIndex && (state.bundleDir != null || state.previewUrl != null)) {
+                        turn.notes?.let {
+                            if (turn.changedApp) Spacer(Modifier.height(8.dp))
+                            BuildNotesView(it, isChange = true)
+                        }
+                        val chipKey = "$chipsProject:turn$i:${turn.sentAtMs}"
+                        if (turn.done == true && i == state.tweakTurns.lastIndex && turn.nextSteps.isNotEmpty() && chipKey !in usedChips) {
+                            Spacer(Modifier.height(12.dp))
+                            NextStepChips(
+                                eventKey = chipKey,
+                                items = turn.nextSteps,
+                                enabled = !state.isTweaking,
+                                onTap = { slot, item, text -> sendChip(chipKey, slot, item, text) }
+                            )
+                        }
+                        if (turn.changedApp && i == state.tweakTurns.lastIndex && (state.bundleDir != null || state.previewUrl != null)) {
                             TextButton(onClick = onOpenPreview) { Text(stringResource(R.string.build_chat_open_preview), color = VibePurple) }
                         }
                     }
@@ -277,7 +360,7 @@ fun BuildChatThread(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TextField(
-                    value = tweakText, onValueChange = { tweakText = it },
+                    value = tweakText, onValueChange = { tweakText = it; if (it.isBlank() && state.tweakDraft != null) onDraftDropped() },
                     modifier = Modifier.weight(1f).focusRequester(focus),
                     placeholder = { Text(stringResource(R.string.build_chat_tweak_hint), color = TextTertiary) },
                     maxLines = 4,
@@ -292,6 +375,29 @@ fun BuildChatThread(
                     onClick = { onTweak(tweakText, if (tweakText == suggestedText) NextStep.VIA_SUGGESTION else null); tweakText = ""; suggestedText = null }, enabled = canSend,
                     colors = IconButtonDefaults.filledIconButtonColors(containerColor = VibePurple, disabledContainerColor = DarkSurfaceElevated)
                 ) { Icon(Icons.Default.ArrowUpward, contentDescription = stringResource(R.string.build_chat_send_tweak), tint = if (canSend) TextPrimary else TextTertiary) }
+            }
+            ChatStage.Answered -> Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
+                    .clip(RoundedCornerShape(16.dp)).background(DarkSurfaceVariant)
+                    .border(1.dp, DarkBorder, RoundedCornerShape(16.dp)).padding(start = 4.dp, end = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextField(
+                    value = state.prompt, onValueChange = onPromptChange,
+                    modifier = Modifier.weight(1f),
+                    placeholder = { Text(stringResource(R.string.answer_reply_hint), color = TextTertiary) },
+                    maxLines = 4,
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+                        cursorColor = VibePurple, focusedTextColor = TextPrimary, unfocusedTextColor = TextPrimary
+                    )
+                )
+                val canSend = state.prompt.isNotBlank()
+                FilledIconButton(
+                    onClick = onSendPrompt, enabled = canSend,
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = VibePurple, disabledContainerColor = DarkSurfaceElevated)
+                ) { Icon(Icons.Default.ArrowUpward, contentDescription = stringResource(R.string.start_generating), tint = if (canSend) TextPrimary else TextTertiary) }
             }
             ChatStage.Building, ChatStage.Planning -> Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
                 OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.build_chat_cancel), color = TextSecondary) }
@@ -392,7 +498,9 @@ private fun ProgressCard(state: CreateUiState) {
     LaunchedEffect(building) { while (building) { now = System.currentTimeMillis(); delay(1000) } }
     val end = state.buildFinishedAtMs ?: now
     val elapsedLabel = BuildTimer.label(state.buildStartedAtMs, end)
-    val idx = currentPhaseIndex(state.buildPhase, state.progressPercent)
+    val outcome = when (stage) { ChatStage.Ready -> BuildStages.Outcome.Ready; ChatStage.Failed -> BuildStages.Outcome.Failed; else -> BuildStages.Outcome.Building }
+    // Only steps the server reported; with no reported stage there are none, and the card only says it is working.
+    val steps = BuildStages.steps(state.buildStage, state.buildRepaired, outcome)
 
     AssistantCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -403,16 +511,17 @@ private fun ProgressCard(state: CreateUiState) {
             if (elapsedLabel != null) Text(elapsedLabel, color = TextTertiary, fontSize = 12.sp)
         }
         Spacer(Modifier.height(10.dp))
-        BuildPhaseLabels.forEachIndexed { i, labelRes ->
-            val done = stage == ChatStage.Ready || i < idx
-            val active = building && i == idx
+        steps.forEach { (step, stepState) ->
+            val done = stepState == BuildStages.State.Done
+            val active = stepState == BuildStages.State.Active
+            val stopped = stepState == BuildStages.State.Stopped
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 3.dp)) {
                 Icon(
                     if (done) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked, null,
-                    tint = if (done) Green else if (active) VibePurple else TextTertiary, modifier = Modifier.size(18.dp)
+                    tint = if (done) Green else if (stopped) Red else if (active) VibePurple else TextTertiary, modifier = Modifier.size(18.dp)
                 )
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(labelRes), color = if (done || active) TextPrimary else TextTertiary, fontSize = 13.sp,
+                Text(stringResource(stepLabel(step)), color = if (done || active || stopped) TextPrimary else TextTertiary, fontSize = 13.sp,
                     fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal)
             }
         }
@@ -424,11 +533,6 @@ private fun ProgressCard(state: CreateUiState) {
         if (building) {
             Spacer(Modifier.height(10.dp))
             WorkingLine(state.buildDetail.ifBlank { stringResource(R.string.build_chat_working) })
-            Spacer(Modifier.height(8.dp))
-            LinearProgressIndicator(
-                progress = { (state.progressPercent / 100.0).toFloat().coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth(), color = VibePurple, trackColor = DarkSurfaceElevated
-            )
         }
     }
 }

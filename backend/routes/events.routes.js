@@ -4,7 +4,9 @@
 //   POST /api/events/first-build-survey { choice }       -> { success: true, recorded: boolean }
 //   POST /api/events/promo { action, surface, lang }     -> { success: true }   (app promotion of the chat channels, see below)
 //   POST /api/events/push-open { kind }                  -> { success: true }   (an app notification was tapped)
-//   POST /api/events/next-step { action, via?, category?, slot? } -> { success: true }   (the next-step card after a first build: publish/tweak prompt shown or tapped)
+//   POST /api/events/export-opened                      -> { success: true }   (the app opened an APK export download link; no content)
+//   POST /api/events/preview-error                       -> { success: true }   (the maker was shown an error from the preview; no text)
+//   POST /api/events/next-step { action, via?, category?, slot?, idea?, count? } -> { success: true }   (the next-step card after a first build: publish/tweak prompt shown or tapped)
 //
 // Identity is the verified access token only. The answer is one of a fixed list of choices (lib/appEvents.js SURVEY_CHOICES),
 // stored as the usage event first_build_survey with props.choice. There is no free text. A person is asked once: eligibility
@@ -77,6 +79,14 @@ export function createEventsRouter({ verifyUser = verifiedUserId, client = defau
         res.json({ success: true });
     });
 
+    // The maker was shown an error their app threw in the preview. Only the fact and the client are recorded, never the error.
+    router.post('/preview-error', async (req, res) => {
+        const userId = await verifyUser(req).catch(() => null);
+        if (!userId) return res.status(401).json({ error: 'Sign in again.' });
+        if (promoLimit.hit(`error:${userId}`)) events.emit('preview_error_shown', { userId, props: { source: sourceFromRequest(req) } });
+        res.json({ success: true });
+    });
+
     // The next-step card (publish it, then tweak it) and the next-day reminder. Closed list of actions; the props go through the same validators
     // as every other event, so a free-text value is dropped. Signed-in only. Fire and forget, like promo.
     router.post('/next-step', async (req, res) => {
@@ -87,11 +97,19 @@ export function createEventsRouter({ verifyUser = verifiedUserId, client = defau
             if (!event) return res.status(400).json({ error: 'Unknown event.' });
             const via = typeof req.body?.via === 'string' && NEXT_STEP_VIA.includes(req.body.via) ? req.body.via : 'next_step';
             if (!promoLimit.hit(`next:${userId}`)) return res.status(429).json({ error: 'Too many events.' });
-            events.emit(event, { userId, props: { via, category: req.body?.category, slot: req.body?.slot, source: sourceFromRequest(req) } });
+            events.emit(event, { userId, props: { via, category: req.body?.category, slot: req.body?.slot, idea: req.body?.idea, count: Number.isInteger(req.body?.count) && req.body.count <= 3 ? req.body.count : undefined, source: sourceFromRequest(req) } });
             res.json({ success: true });
         } catch {
             res.status(500).json({ error: 'Could not save that right now.' });
         }
+    });
+
+    // The Android app opened an export download link in the browser. Only the fact and the client are recorded. Signed-in only.
+    router.post('/export-opened', async (req, res) => {
+        const userId = await verifyUser(req).catch(() => null);
+        if (!userId) return res.status(401).json({ error: 'Sign in again.' });
+        if (promoLimit.hit(`export:${userId}`)) events.emit('export_opened', { userId, props: { source: sourceFromRequest(req) } });
+        res.json({ success: true });
     });
 
     router.post('/promo', async (req, res) => {

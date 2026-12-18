@@ -8,6 +8,7 @@ import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.kreativekoala.vibecoder.data.remote.AccessTokenProvider
 import com.kreativekoala.vibecoder.data.remote.AuthInterceptor
+import com.kreativekoala.vibecoder.data.remote.SuggestionApi
 import com.kreativekoala.vibecoder.data.remote.VibeBuildApi
 import com.kreativekoala.vibecoder.util.Constants
 import dagger.Module
@@ -88,6 +89,12 @@ object AppModule {
     @Singleton
     fun provideVibeBuildApi(retrofit: Retrofit): VibeBuildApi {
         return retrofit.create(VibeBuildApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSuggestionApi(retrofit: Retrofit): SuggestionApi {
+        return retrofit.create(SuggestionApi::class.java)
     }
 
     @Provides

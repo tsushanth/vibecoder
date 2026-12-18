@@ -1,6 +1,10 @@
 import { injectAppId } from "./appId.js";
 import { stripPrivateFiles } from "./publishFilter.js";
-import { promoScript } from "./promoBar.js";
+import { createReferenceCheck, createReferenceGuard } from "./referencePhoto.js";
+import { isHiddenPath } from "./hiddenFiles.js";
+import { removeSiteFiles } from "./removeSite.js";
+import { injectBar, promoScript } from "./promoBar.js";
+import { PREVIEW_PARAM, builderOrigins, injectEarly, reporterScript } from "./previewErrors.js";
 import express from "express";
 import { Buffer } from "buffer";
 import zlib from "zlib";
@@ -8,7 +12,10 @@ import path from "path";
 import { createClient } from "@supabase/supabase-js";
 import { requireSecret } from "./requireSecret.js";
 import { requireInternal } from "./internalAuth.js";
-import { BEACON_PATH, createVisitCounter, injectBeacon } from "./visits.js";
+import { BEACON_PATH, EVENT_PATH, createVisitCounter, injectBeacon } from "./visits.js";
+import { siteFor, subdomainFromHost as hostSubdomain } from "./hostRouting.js";
+import { injectPwa, mountPwa, pwaEnabledFor } from "./pwa.js";
+import { DEFAULT_ROBOTS, NOINDEX, canonicalHostFor, canonicalUrl, injectCanonical, isPreviewName, noindexInternal, primaryDomains, unknownInternal } from "./seo.js";
 import { reportFailure, installCrashHandlers, createStreakGate } from "./failureReporter.js";
 
 installCrashHandlers();
@@ -29,6 +36,8 @@ const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:8080";
 // Cloud Run copy that has no such route, so it has its own setting.
 const DOMAIN_MAP_URL = process.env.DOMAIN_MAP_URL || "https://vibecoder-api.fly.dev";
 const INTERNAL_SECRET = requireSecret("INTERNAL_SECRET");
+// Who a preview frame may report an app's errors to (previewErrors.js).
+const PREVIEW_REPORTER = reporterScript(builderOrigins(process.env.BUILDER_ORIGINS));
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -40,6 +49,8 @@ const supabase = createClient(
 // ---------------------------------------------------------------------------
 
 const domainMap = new Map();
+// app name -> the custom domain its pages are canonical to (seo.js), rebuilt on every sync
+let primaryDomain = new Map();
 // A single failed sync is a blip (it runs every 60 s). Five in a row means custom domains are being served from a stale map.
 const domainSyncGate = createStreakGate(5, (why) => reportFailure('deploy:domain_map_sync', new Error('Domain map sync failing for 5 minutes'), { reason: why }));
 
@@ -58,6 +69,7 @@ async function syncDomainMap() {
     for (const { domain, subdomain } of data.mappings || []) {
       domainMap.set(domain.toLowerCase(), subdomain.toLowerCase());
     }
+    primaryDomain = primaryDomains(domainMap);
     domainSyncGate.ok();
     if (domainMap.size > 0) console.log(`Domain map synced: ${domainMap.size} custom domain(s)`);
   } catch (err) {
@@ -75,10 +87,15 @@ setInterval(syncDomainMap, 60_000);
 
 // Five failed writes in a row mean the counts creators see are standing still.
 const visitGate = createStreakGate(5, (why) => reportFailure('deploy:visit_count', new Error('Visit counts are not being saved'), { reason: why }));
+const analyticsGate = createStreakGate(5, (why) => reportFailure('deploy:app_analytics', new Error('Visitor analytics are not being saved'), { reason: why }));
 const visits = createVisitCounter({
   secret: INTERNAL_SECRET,
   record: (subdomain) => supabase.rpc("vibebuild_record_app_visit", { p_subdomain: subdomain }),
   onResult: (error) => (error ? visitGate.fail(String(error.code || error.name || "error").slice(0, 20)) : visitGate.ok()),
+  // Visitor analytics (page views, unique and returning visitors, named events): a separate alarm, so it never hides visit counts.
+  recordView: (subdomain, visitorId) => supabase.rpc("vibebuild_record_app_view", { p_subdomain: subdomain, p_vid: visitorId }),
+  recordEvent: (subdomain, name) => supabase.rpc("vibebuild_record_app_event", { p_subdomain: subdomain, p_event: name }),
+  onAnalytics: (error) => (error ? analyticsGate.fail(String(error.code || error.name || "error").slice(0, 20)) : analyticsGate.ok()),
 });
 
 // ---------------------------------------------------------------------------
@@ -253,15 +270,6 @@ async function listAllStoragePaths(prefix) {
   return paths;
 }
 
-async function deleteSubdomainFromStorage(subdomain) {
-  const paths = await listAllStoragePaths(subdomain);
-  if (!paths.length) return;
-  // Delete in batches of 100 (Supabase limit)
-  for (let i = 0; i < paths.length; i += 100) {
-    await supabase.storage.from(STORAGE_BUCKET).remove(paths.slice(i, i + 100));
-  }
-}
-
 async function findNestedIndexHtml(subdomain) {
   // For deployments that still have a root folder, find the index.html one level deep
   const { data: topItems } = await supabase.storage.from(STORAGE_BUCKET).list(subdomain, { limit: 100 });
@@ -319,10 +327,7 @@ const ADSENSE_SCRIPT = ADSENSE_CLIENT_ID && ADSENSE_AD_SLOT ? `
 
 function injectAds(html, mode, subdomain) {
   const script = (mode === 'adsense' && ADSENSE_SCRIPT) ? ADSENSE_SCRIPT : promoScript(subdomain);
-  if (html.includes('</body>')) {
-    return html.replace('</body>', script + '</body>');
-  }
-  return html + script;
+  return injectBar(html, script);
 }
 
 // ---------------------------------------------------------------------------
@@ -353,10 +358,40 @@ setInterval(() => {
     }
 }, 1800000);
 
-async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false } = {}) {
+// A creator's reference picture left in a site's files is not served unless the site itself displays it (referencePhoto.js).
+const siteShowsPicture = createReferenceCheck({
+  list: (subdomain) => listAllStoragePaths(subdomain),
+  read: async (storagePath) => {
+    const { data, error } = await supabase.storage.from(STORAGE_BUCKET).download(storagePath);
+    if (error || !data) throw new Error("unreadable");
+    return data.text();
+  },
+});
+
+const blockedReferencePicture = createReferenceGuard(siteShowsPicture, () => notFoundPage(null));
+
+// `canonicalHost`: the address this app is indexed under (the request's own app address); its HTML pages get a canonical to it.
+async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false, reportErrors = false, installable = false, canonicalHost = null } = {}) {
+  if (await blockedReferencePicture(subdomain, reqPath, res)) return;
+  // Before anything is read, so no fallback can hand such a file out (hiddenFiles.js).
+  if (isHiddenPath(reqPath)) {
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    return res.status(404).type("html").send(notFoundPage(null));
+  }
+
   const normalized = reqPath === "/" || reqPath === ""
     ? "index.html"
     : path.normalize(reqPath).replace(/^\/+/, "");
+
+  // robots.txt: the app's own, else a default. Never the index.html fallback below (an HTML page is not a robots file).
+  if (normalized === "robots.txt") {
+    const { data, error } = await supabase.storage.from(STORAGE_BUCKET).download(`${subdomain}/robots.txt`);
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    return res.send(!error && data ? Buffer.from(await data.arrayBuffer()) : DEFAULT_ROBOTS);
+  }
 
   const tryPaths = [`${subdomain}/${normalized}`];
   if (!path.extname(normalized)) tryPaths.push(`${subdomain}/index.html`);
@@ -390,6 +425,11 @@ async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false }
     if (ext === ".html" || ext === ".htm") {
       let html = injectAds(body.toString("utf-8"), "promo", subdomain);
       if (presetAppId) html = injectAppId(html, subdomain);
+      if (reportErrors) html = injectEarly(html, PREVIEW_REPORTER);
+      // "Add to home screen": only a published app's own address, never a preview or the builder's frame (pwa.js; off unless PWA_INSTALL is set).
+      if (installable && !reportErrors && pwaEnabledFor(subdomain)) html = injectPwa(html);
+      // Same page with or without a query string (share links): canonical without it (seo.js). Never replaces the app's own.
+      html = injectCanonical(html, canonicalUrl(canonicalHost, reqPath));
       body = Buffer.from(injectBeacon(html));
     }
 
@@ -420,7 +460,8 @@ async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false }
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       res.setHeader("Cache-Control", "no-cache");
       res.setHeader("X-Content-Type-Options", "nosniff");
-      res.send(Buffer.from(injectBeacon(Buffer.from(await data.arrayBuffer()).toString("utf-8"))));
+      const nestedHtml = injectCanonical(Buffer.from(await data.arrayBuffer()).toString("utf-8"), canonicalUrl(canonicalHost, reqPath));
+      res.send(Buffer.from(injectBeacon(reportErrors ? injectEarly(nestedHtml, PREVIEW_REPORTER) : nestedHtml)));
       return;
     }
   }
@@ -432,16 +473,7 @@ async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false }
 // Helpers
 // ---------------------------------------------------------------------------
 
-function subdomainFromHost(host) {
-  if (!host) return null;
-  const hostname = host.split(":")[0];
-  if (hostname === BASE_DOMAIN) return null;
-  if (hostname.endsWith(`.${BASE_DOMAIN}`)) {
-    const sub = hostname.slice(0, -(BASE_DOMAIN.length + 1));
-    if (/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/i.test(sub)) return sub.toLowerCase();
-  }
-  return null;
-}
+const subdomainFromHost = (host) => hostSubdomain(host, BASE_DOMAIN);
 
 function isValidSubdomain(s) {
   return typeof s === "string" && /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(s) && s.length <= 63;
@@ -491,6 +523,8 @@ app.use((req, res, next) => {
   });
   next();
 });
+// Platform paths (/__vb/*, /p/*, /health, /deployments) are never indexed (seo.js).
+app.use(noindexInternal);
 app.use(express.json({ limit: `${Math.ceil(MAX_BUNDLE_SIZE * 1.4)}b` }));
 
 // ---------------------------------------------------------------------------
@@ -543,7 +577,9 @@ app.post("/deploy", requireInternal(INTERNAL_SECRET), async (req, res) => {
       return res.status(400).json({ error: "Failed to extract ZIP bundle", details: err.message });
     }
 
-    await deleteSubdomainFromStorage(normalizedSubdomain);
+    // A redeploy goes ahead even if the old files cannot be cleared: the new ones overwrite them.
+    await removeSiteFiles(supabase.storage.from(STORAGE_BUCKET), normalizedSubdomain)
+      .catch((err) => console.warn(`Old files of "${normalizedSubdomain}" not cleared: ${err.message}`));
     await uploadFilesToStorage(normalizedSubdomain, files);
 
     console.log(`Deployed "${normalizedSubdomain}" — ${files.length} file(s) to Supabase Storage`);
@@ -567,9 +603,14 @@ app.post("/deploy", requireInternal(INTERNAL_SECRET), async (req, res) => {
 app.delete("/deploy/:subdomain", requireInternal(INTERNAL_SECRET), async (req, res) => {
   const subdomain = req.params.subdomain.toLowerCase().trim();
   if (!isValidSubdomain(subdomain)) return res.status(400).json({ error: "Invalid subdomain" });
-  await deleteSubdomainFromStorage(subdomain);
-  console.log(`Removed deployment "${subdomain}"`);
-  return res.json({ ok: true, subdomain, message: "Deployment removed" });
+  try {
+    const count = await removeSiteFiles(supabase.storage.from(STORAGE_BUCKET), subdomain);
+    console.log(`Removed deployment "${subdomain}" (${count} file(s))`);
+    return res.json({ ok: true, subdomain, message: "Deployment removed" });
+  } catch (err) {
+    console.error(`Removal of "${subdomain}" failed: ${err.message}`);
+    return res.status(502).json({ error: "Removal failed" });
+  }
 });
 
 // ---------------------------------------------------------------------------
@@ -599,7 +640,7 @@ app.post("/cleanup", requireInternal(INTERNAL_SECRET), async (req, res) => {
 // GET /deployments
 // ---------------------------------------------------------------------------
 
-app.get("/deployments", async (_req, res) => {
+app.get("/deployments", requireInternal(INTERNAL_SECRET), async (_req, res) => {
   const { data, error } = await supabase.storage.from(STORAGE_BUCKET).list("", { limit: 1000 });
   if (error) return res.status(500).json({ error: "Failed to list deployments" });
   res.json({
@@ -634,11 +675,28 @@ app.get("/p/:subdomain", (req, res) => {
 // Visit beacon from a published page
 // ---------------------------------------------------------------------------
 
-app.post(BEACON_PATH, (req, res) => {
-  const rawHost = req.headers["x-forwarded-host"] || req.headers.host || "";
-  const host = rawHost.split(":")[0].toLowerCase();
-  visits.handleBeacon(req, res, domainMap.get(host) || subdomainFromHost(rawHost), host);
+mountPwa(app, {
+  siteFor: (req) => siteFor(req.headers, domainMap, BASE_DOMAIN),
+  readIndex: async (subdomain) => {
+    const { data, error } = await supabase.storage.from(STORAGE_BUCKET).download(`${subdomain}/index.html`);
+    return error || !data ? null : data.text();
+  },
+  record: () => supabase.from("app_events").insert({ event: "pwa_installed", props: {} }),
 });
+
+// The page sends a tiny text body ("v=<visitor id>" / "e=<event name>"); anything larger is refused by the parser.
+const beaconBody = express.text({ type: () => true, limit: "1kb" });
+const ignoreBadBody = (err, req, res, next) => { if (err) req.body = undefined; next(); };
+app.post(BEACON_PATH, beaconBody, ignoreBadBody, (req, res) => {
+  const site = siteFor(req.headers, domainMap, BASE_DOMAIN);
+  visits.handleBeacon(req, res, site.subdomain, site.host);
+});
+app.post(EVENT_PATH, beaconBody, ignoreBadBody, (req, res) => {
+  const site = siteFor(req.headers, domainMap, BASE_DOMAIN);
+  visits.handleEvent(req, res, site.subdomain, site.host);
+});
+// Any other /__vb/ address (e.g. a GET of the install signal) is not a page of the app: 404 + noindex, never index.html.
+app.all(["/__vb", "/__vb/*"], unknownInternal);
 
 // ---------------------------------------------------------------------------
 // Subdomain / custom domain serving (catch-all)
@@ -651,13 +709,15 @@ app.get("*", async (req, res) => {
   const ip = req.ip || req.headers["x-forwarded-for"] || "unknown";
 
   const customSubdomain = domainMap.get(host);
+  // Preview apps are drafts: noindex on every answer (seo.js). Real apps stay indexable.
+  if (isPreviewName(customSubdomain || subdomainFromHost(rawHost))) res.setHeader("X-Robots-Tag", NOINDEX);
   if (customSubdomain) {
     if (visits.handleOwnerLink(req, res, customSubdomain)) return;
     // Track play on HTML page loads
     if (!req.path || req.path === "/" || req.path.endsWith(".html")) {
       trackPlay(customSubdomain, ip);
     }
-    return await serveFromStorage(customSubdomain, req.path, res, { presetAppId: true });
+    return await serveFromStorage(customSubdomain, req.path, res, { presetAppId: true, reportErrors: req.query[PREVIEW_PARAM] === "1", installable: true, canonicalHost: canonicalHostFor(customSubdomain, primaryDomain, BASE_DOMAIN) });
   }
 
   const subdomain = subdomainFromHost(rawHost);
@@ -669,7 +729,7 @@ app.get("*", async (req, res) => {
     trackPlay(subdomain, ip);
   }
 
-  await serveFromStorage(subdomain, req.path, res);
+  await serveFromStorage(subdomain, req.path, res, { reportErrors: req.query[PREVIEW_PARAM] === "1", installable: true, canonicalHost: canonicalHostFor(subdomain, primaryDomain, BASE_DOMAIN) });
 });
 
 // ---------------------------------------------------------------------------

@@ -55,11 +55,23 @@ export function createProxyAdmin({ baseUrl, token, fetchImpl = globalThis.fetch,
         ensureApp: (appId) => call('POST', `/admin/apps/${enc(appId)}/ensure`),
         setEnabled: (appId, enabled) => call('POST', `/admin/apps/${enc(appId)}/enabled`, { enabled: !!enabled }),
         setDomains: (appId, domains) => call('POST', `/admin/apps/${enc(appId)}/domains`, { domains }),
+        // The app's maker (platform/auth/maker.js): their sign-in address, stored on the proxy only as a keyed hash; null removes it.
+        setMaker: (appId, email) => call('POST', `/admin/apps/${enc(appId)}/maker`, { email: typeof email === 'string' ? email : null }),
         getApp: (appId) => call('GET', `/admin/apps/${enc(appId)}`),
+        // Removes the app and what its end users stored (files, database, accounts, jobs). Rejects with unknown_app when it is not registered,
+        // files_not_removed or storage_unavailable (nothing was dropped; safe to repeat).
+        purgeApp: (appId) => call('DELETE', `/admin/apps/${enc(appId)}`),
+        // The maker's dashboard (platform/data/adminData.js): tables with row counts, one page of rows of a viewable table, one row removed,
+        // everything one person has removed (found through a row of an inbox table). Rows of owner and private tables are never returned.
+        getData: (appId) => call('GET', `/admin/apps/${enc(appId)}/data`),
+        getDataPage: (appId, table, { offset = 0, limit = 50, cut } = {}) => call('GET', `/admin/apps/${enc(appId)}/data/${enc(table)}?offset=${Number(offset) | 0}&limit=${Number(limit) | 0}${cut ? `&cut=${Number(cut) | 0}` : ''}`),
+        deleteDataRow: (appId, table, id) => call('DELETE', `/admin/apps/${enc(appId)}/data/${enc(table)}?id=${enc(id)}`),
+        deleteDataPerson: (appId, table, id) => call('DELETE', `/admin/apps/${enc(appId)}/data/_person?table=${enc(table)}&id=${enc(id)}`),
         setManifest: (appId, manifest) => call('POST', `/admin/apps/${enc(appId)}/manifest`, { manifest }),
         // Applies a vibe.schema.json spec to the app's own database. Resolves { version, applied }; rejects with code invalid_schema,
-        // destructive_change_needs_confirmation (nothing changed), migration_failed or unknown_app.
-        setSchema: (appId, spec, { allowDestructive = false } = {}) => call('POST', `/admin/apps/${enc(appId)}/schema`, { spec, allowDestructive: allowDestructive === true }),
+        // destructive_change_needs_confirmation (nothing changed), migration_failed or unknown_app. allowWiderAccess is the separate
+        // confirmation for letting more people read an existing table.
+        setSchema: (appId, spec, { allowDestructive = false, allowWiderAccess = false } = {}) => call('POST', `/admin/apps/${enc(appId)}/schema`, { spec, allowDestructive: allowDestructive === true, ...(allowWiderAccess === true ? { allowWiderAccess: true } : {}) }),
         // Dry run of setSchema with destructive changes planned as if confirmed. Writes nothing. Resolves { ok, statements, destructive }.
         planSchema: (appId, spec) => call('POST', `/admin/apps/${enc(appId)}/schema/plan`, { spec }),
         getSchema: (appId) => call('GET', `/admin/apps/${enc(appId)}/schema`),
@@ -76,6 +88,10 @@ export function createProxyAdmin({ baseUrl, token, fetchImpl = globalThis.fetch,
         getVerify: (appId) => call('GET', `/admin/apps/${enc(appId)}/verify`),
         setVerify: (appId, settings) => call('POST', `/admin/apps/${enc(appId)}/verify`, settings),
         getUsage: (appId, days = 7) => call('GET', `/admin/apps/${enc(appId)}/usage?days=${enc(String(days))}`),
+        // Stripe Connect (platform/pay/connect.js): the connected account an app sells through. Account id and status only, never a key.
+        getStripeConnection: (appId) => call('GET', `/admin/apps/${enc(appId)}/stripe-connection`),
+        setStripeConnection: (appId, { accountId, livemode, chargesEnabled = false, detailsSubmitted = false }) => call('PUT', `/admin/apps/${enc(appId)}/stripe-connection`, { accountId, livemode: !!livemode, chargesEnabled: !!chargesEnabled, detailsSubmitted: !!detailsSubmitted }),
+        deleteStripeConnection: (appId) => call('DELETE', `/admin/apps/${enc(appId)}/stripe-connection`),
         listSecrets: async (appId) => (await call('GET', `/admin/apps/${enc(appId)}/secrets`))?.secrets ?? [],
     };
 }

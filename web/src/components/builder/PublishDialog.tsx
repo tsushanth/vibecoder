@@ -5,12 +5,16 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { api, ApiError } from '@/lib/api';
 import { isValidSubdomain } from '@/lib/utils';
-import { deployBody, deployOutcome, describeDestructive, isConfirmationTyped, confirmPhrases, planDestructive, type DeployOutcome, type DestructiveItem, type Tone } from '@/lib/schemaDeploy';
+import { DomainDnsPanel } from './DomainDnsPanel';
+import { domainStatusLabel, showsDnsPanel } from '@/lib/domainPanel';
+import { deployBody, deployOutcome, describeDestructive, isConfirmationTyped, confirmCopy, confirmPhrases, planDestructive, type DeployOutcome, type DestructiveItem, type Tone } from '@/lib/schemaDeploy';
 import type { DeployResponse, DeploymentInfoResponse, DomainStatusResponse, AddDomainResponse, VerifyDomainResponse } from '@/types/api';
 import { effectiveTier } from '@/lib/pricing';
 import { useCreatorVisits } from '@/lib/useCreatorVisits';
 import { ownerHref } from '@/lib/visits';
 import { OwnerAppLink } from '@/components/project/OwnerAppLink';
+import { ShareKit } from '@/components/project/ShareKit';
+import { appLinkFor, exploreKey, findingKey, loadSecurityCheck, type SecurityResult } from '@/lib/securityCheck';
 
 interface Props {
   projectId: string;
@@ -38,6 +42,8 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
   const [isUndeploying, setIsUndeploying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  // Pre-publish security findings (information only, never blocks publishing). undefined while loading, null when unavailable.
+  const [security, setSecurity] = useState<SecurityResult | null | undefined>(undefined);
   const visits = useCreatorVisits(liveUrl ? userId : null, liveUrl ?? '');
 
   // Whether the app is shown on the public Explore page. Off by default; changing it saves straight away.
@@ -63,6 +69,12 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
   useEffect(() => {
     loadDeploymentStatus();
   }, []);
+
+  useEffect(() => {
+    let live = true;
+    void loadSecurityCheck((path) => api.get<unknown>(path), projectId).then((r) => { if (live) setSecurity(r); });
+    return () => { live = false; };
+  }, [projectId]);
 
   // Esc closes the dialog (or the confirmation on top of it)
   useEffect(() => {
@@ -161,7 +173,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
     }
   }
 
-  async function handleDeploy(allowDestructive = false) {
+  async function handleDeploy(confirmed?: DestructiveItem[]) {
     setError(null);
     setOutcome(null);
     const trimmed = subdomain.trim().toLowerCase();
@@ -171,8 +183,8 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
       return;
     }
 
-    // Updating an app that is already live: look first (read-only) at what the new schema would drop, and ask before deploying.
-    if (!allowDestructive && isDeployed) {
+    // Updating an app that is already live: look first (read-only) at what the new schema would drop or open up, and ask before deploying.
+    if (!confirmed && isDeployed) {
       setIsPlanning(true);
       try {
         const plan = await api.get<unknown>(`/api/projects/${projectId}/schema/plan?subdomain=${encodeURIComponent(trimmed)}`);
@@ -183,7 +195,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
           return;
         }
       } catch {
-        // The check is advisory: the server still refuses destructive changes that were not confirmed.
+        // The check is advisory: the server still refuses changes that were not confirmed.
       } finally {
         setIsPlanning(false);
       }
@@ -193,7 +205,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
     try {
       const result = await api.post<DeployResponse>(
         `/api/deploy/${projectId}/deploy`,
-        deployBody(userId, trimmed, allowDestructive)
+        deployBody(userId, trimmed, confirmed)
       );
       setIsDeployed(true);
       setLiveUrl(result.url);
@@ -225,7 +237,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
     if (!confirmItems || !isConfirmationTyped(typed, confirmItems)) return;
     setConfirmItems(null);
     setTyped('');
-    void handleDeploy(true);
+    void handleDeploy(confirmItems);
   }
 
   async function handleUndeploy() {
@@ -260,12 +272,32 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
     }
   }
 
-  function handleCopy() {
-    if (!liveUrl) return;
-    navigator.clipboard.writeText(liveUrl);
+  function handleCopy(url: string | null = liveUrl) {
+    if (!url) return;
+    navigator.clipboard?.writeText(url).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
+
+  const pendingLink = appLinkFor(subdomain, t('publish.domainSuffix'), isValidSubdomain);
+  const visibilityLine = (
+    <p className="mt-2 text-sm text-muted">{ta('visibility')} {ta(exploreKey(listed))}</p>
+  );
+  const securityBlock = security ? (
+    <div className="mt-5 border-t border-border pt-4" aria-live="polite">
+      <p className="text-sm font-semibold text-foreground">{ta('security.heading')}</p>
+      {security.findings.length === 0 ? (
+        <p className="mt-1 text-sm text-success">{ta('security.clean')}</p>
+      ) : (
+        <>
+          <ul className="mt-1 space-y-1 text-sm text-warning">
+            {security.findings.map((k) => <li key={k} className="flex gap-2"><span aria-hidden="true">!</span><span>{ta(findingKey(k))}</span></li>)}
+          </ul>
+          <p className="mt-1.5 text-xs text-muted">{ta('security.hint')}</p>
+        </>
+      )}
+    </div>
+  ) : null;
 
   const isPro = effectiveTier(subscriptionTier) !== 'free';
   const exploreToggle = (
@@ -326,10 +358,11 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
               <OwnerAppLink url={liveUrl} openUrl={ownerHref(liveUrl, visits.apps[projectId])} className="mt-1 block truncate text-accent-hover hover:underline">
                 {liveUrl.replace(/^https?:\/\//, '')}
               </OwnerAppLink>
+              {visibilityLine}
 
               <div className="mt-4 flex gap-2">
                 <button onClick={() => window.open(ownerHref(liveUrl, visits.apps[projectId]), '_blank', 'noopener')} className={quietBtn}>{ta('open')}</button>
-                <button onClick={handleCopy} className={quietBtn}>{copied ? ta('copied') : ta('copy')}</button>
+                <button onClick={() => handleCopy()} className={quietBtn}>{copied ? ta('copied') : ta('copy')}</button>
                 <button
                   onClick={() => {
                     if (navigator.share) {
@@ -342,6 +375,10 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
                 >
                   {ta('share')}
                 </button>
+              </div>
+
+              <div className="mt-4">
+                <ShareKit url={liveUrl} visits={visits.apps[projectId]} countingSince={visits.countingSince} withLink={false} />
               </div>
 
               <div className="mt-5 border-t border-border pt-5">
@@ -379,6 +416,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
                 )}
               </div>
 
+              {securityBlock}
               {exploreToggle}
 
               {/* Custom domain */}
@@ -403,9 +441,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
                       <div className="min-w-0">
                         <p className="truncate text-foreground">{domainStatus.domain}</p>
                         <p className={`text-sm ${domainStatus.status === 'active' ? 'text-success' : 'text-warning'}`}>
-                          {domainStatus.status === 'active' ? ta('domainActive') :
-                           domainStatus.status === 'verified' ? ta('domainVerified') :
-                           ta('domainPending')}
+                          {ta(domainStatusLabel(domainStatus))}
                         </p>
                       </div>
                       <button
@@ -417,22 +453,14 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
                       </button>
                     </div>
 
-                    {domainStatus.status === 'pending' && domainStatus.cnameTarget && (
-                      <>
-                        <p className="mt-3 text-sm text-muted">{ta('dnsIntro')}</p>
-                        <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 rounded-lg bg-surface p-3 text-sm">
-                          <dt className="text-muted">{ta('dnsType')}</dt><dd className="font-mono">CNAME</dd>
-                          <dt className="text-muted">{ta('dnsName')}</dt><dd className="break-all font-mono">{domainStatus.domain}</dd>
-                          <dt className="text-muted">{ta('dnsValue')}</dt><dd className="break-all font-mono text-accent-hover">{domainStatus.cnameTarget}</dd>
-                        </dl>
-                        <button
-                          onClick={handleVerifyDomain}
-                          disabled={isDomainVerifying}
-                          className="mt-3 h-10 w-full rounded-lg border border-border text-sm font-medium transition hover:bg-surface disabled:opacity-60"
-                        >
-                          {isDomainVerifying ? ta('verifying') : ta('verify')}
-                        </button>
-                      </>
+                    {showsDnsPanel(domainStatus) && (
+                      <DomainDnsPanel
+                        projectId={projectId}
+                        userId={userId}
+                        status={domainStatus}
+                        onVerify={handleVerifyDomain}
+                        isVerifying={isDomainVerifying}
+                      />
                     )}
                   </div>
                 ) : (
@@ -487,6 +515,18 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
                 </span>
               </div>
               <p className="mt-2 text-sm text-muted">{ta('addressHint')}</p>
+              {pendingLink && (
+                <div className="mt-4 rounded-lg border border-border bg-surface px-3 py-2.5">
+                  <p className="text-xs font-medium text-muted">{ta('linkLabel')}</p>
+                  <div className="mt-0.5 flex items-center gap-2">
+                    <span className="min-w-0 flex-1 truncate text-[15px] text-foreground">{pendingLink.replace(/^https:\/\//, '')}</span>
+                    <button type="button" onClick={() => handleCopy(pendingLink)} className="h-8 shrink-0 rounded-md border border-border px-3 text-sm font-medium transition hover:bg-card">
+                      {copied ? ta('copied') : ta('copy')}
+                    </button>
+                  </div>
+                  {visibilityLine}
+                </div>
+              )}
 
               <button
                 type="submit"
@@ -496,6 +536,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
                 {isDeploying && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />}
                 {isDeploying ? ta('publishing') : ta('publish')}
               </button>
+              {securityBlock}
               {exploreToggle}
             </form>
           )}
@@ -515,15 +556,15 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
         <div className="absolute inset-0 z-10 flex items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="schema-confirm-title">
           <div className="absolute inset-0 bg-background/80" onClick={handleCancelConfirm} />
           <div className="relative max-h-[90dvh] w-full max-w-md space-y-3 overflow-y-auto rounded-xl border border-danger/40 bg-card p-5">
-            <h3 id="schema-confirm-title" className="font-display text-lg font-semibold text-danger">{t('publish.schema.confirmTitle')}</h3>
-            <p className="text-muted">{t('publish.schema.confirmIntro')}</p>
+            <h3 id="schema-confirm-title" className="font-display text-lg font-semibold text-danger">{t(confirmCopy(confirmItems).title)}</h3>
+            <p className="text-muted">{t(confirmCopy(confirmItems).intro)}</p>
             <ul className="list-disc space-y-1 pl-5 text-sm text-foreground">
               {confirmItems.map((item, i) => {
                 const d = describeDestructive(item);
                 return <li key={`${item.kind}-${item.table}-${item.column ?? ''}-${i}`}>{t(d.key, d.values)}</li>;
               })}
             </ul>
-            <p className="text-sm text-muted">{t('publish.schema.confirmTypeHint', { names: confirmPhrases(confirmItems).join(', ') })}</p>
+            <p className="text-sm text-muted">{t(confirmCopy(confirmItems).hint, { names: confirmPhrases(confirmItems).join(', ') })}</p>
             <input
               type="text"
               value={typed}
@@ -543,7 +584,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
                 disabled={!isConfirmationTyped(typed, confirmItems)}
                 className="h-10 rounded-lg bg-danger px-4 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {t('publish.schema.confirmButton')}
+                {t(confirmCopy(confirmItems).button)}
               </button>
             </div>
           </div>

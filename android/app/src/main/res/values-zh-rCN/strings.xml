@@ -21,6 +21,7 @@
     <string name="delete_label">删除</string>
     <string name="public_label">公开</string>
     <string name="private_label">私密</string>
+    <string name="unlisted_label">不公开列出</string>
     <string name="sign_out">退出登录</string>
 
     <!-- Tabs -->
@@ -210,19 +211,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">您的应用已上线！</string>
-    <string name="publish_sheet_subtitle">与世界分享，开始通过应用内广告获利。</string>
     <string name="publish_sheet_open_browser">在浏览器中打开</string>
     <string name="publish_sheet_share">分享应用</string>
-    <string name="publish_sheet_monetize">启用广告变现 →</string>
     <string name="publish_sheet_done">完成</string>
     <string name="publish_sheet_share_text">看看我用VibeBuild做的应用！ %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">变现</string>
-    <string name="monetize_revenue_label">本月收益</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">启用广告变现 →</string>
-    <string name="monetize_description">当用户使用您的应用时赚钱。我们投放广告并每月付款给您。</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id" translatable="false">YOUR_FACEBOOK_APP_ID</string>
@@ -324,8 +317,9 @@
     <string name="build_phase_generate">生成</string>
     <string name="build_phase_validate">验证</string>
     <string name="build_phase_fix">修复</string>
-    <string name="build_phase_polish">优化</string>
     <string name="build_phase_verify">核查</string>
+    <string name="build_stage_queued">等待中</string>
+    <string name="build_stage_done">完成</string>
     <string name="build_chat_plan_title">这是我的方案</string>
     <string name="build_chat_build_this">开始构建</string>
     <string name="build_chat_edit_prompt">编辑描述</string>
@@ -400,8 +394,8 @@
     <string name="domain_invalid_own_address">请使用你自己的域名，而不是 vibebuild.cc 地址</string>
     <string name="custom_domain_unavailable">自定义域名暂时不可用，请稍后再试。</string>
     <string name="custom_domain_pro_feature">自定义域名是 Pro 功能</string>
-    <string name="live_preview_monetize_soon">变现（即将推出）</string>
     <string name="live_preview_change_hint">你想修改什么？</string>
+    <string name="live_preview_change_hint_after_down">应该修改什么？</string>
     <string name="live_preview_feedback_thanks">感谢你的反馈！</string>
     <string name="live_preview_feedback_ask">觉得怎么样？</string>
     <string name="cd_thumbs_up">点赞</string>
@@ -409,9 +403,6 @@
     <string name="cd_improve_app">改进此应用</string>
     <string name="cd_dismiss">关闭</string>
     <string name="project_detail_export_android">导出 Android 应用</string>
-    <string name="project_detail_preview_iphone">在 iPhone 上预览 (Expo Go)</string>
-    <string name="project_detail_ads_review">通过已部署应用中展示的广告获得收益。广告变现目前正在审核中，即将推出。</string>
-    <string name="project_detail_coming_soon">即将推出</string>
     <string name="project_detail_building_apk">正在构建 APK...</string>
     <string name="apps_pro_never_wait">Pro 用户无需等待</string>
     <string name="apps_pro_never_wait_body">免费构建资源为共享使用。Pro 为你提供优先队列、更快的构建速度，并杜绝失败。</string>
@@ -557,4 +548,136 @@
     <string name="main_tweak_reminder_banner">你的第一个应用可以改一改了。点按即可调整。</string>
     <string name="ask_something_else">其他</string>
     <string name="ask_own_hint">输入你想要的内容</string>
+    <string name="build_notes_built">功能说明</string>
+    <string name="build_notes_changed">改动内容</string>
+    <string name="build_notes_unchanged">应用没有任何改动。</string>
+    <string name="build_notes_unchecked">尚未检查</string>
+    <string name="build_notes_next">下一步</string>
+    <string name="answer_reply_hint">回复，或描述想构建的应用</string>
+    <string name="preview_error_title">此应用出现了错误</string>
+    <string name="preview_error_fix">修复</string>
+    <string name="preview_error_dismiss">忽略</string>
+    <string name="preview_error_request">请修复预览中的这个错误：%1$s</string>
+
+    <!-- Collected data: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="app_data_title">收集的数据</string>
+    <string name="app_data_hint">用户提交到您已发布应用的内容。只有您可以看到。</string>
+    <string name="app_data_show">显示数据</string>
+    <string name="app_data_hide">隐藏数据</string>
+    <string name="app_data_loading">正在加载数据…</string>
+    <string name="app_data_retry">重试</string>
+    <string name="app_data_empty">目前还没有收集到任何数据。</string>
+    <string name="app_data_target_published">已发布的应用</string>
+    <string name="app_data_target_preview">预览(测试数据)</string>
+    <string name="app_data_table_line">%1$s · 行数:%2$d</string>
+    <string name="app_data_access_owner">每个人只能读取自己的条目</string>
+    <string name="app_data_access_public_read">所有人,无论是否登录</string>
+    <string name="app_data_access_authenticated">所有已登录的人</string>
+    <string name="app_data_access_private">应用内任何人都不可见</string>
+    <string name="app_data_access_inbox">您,以及每个人各自的条目</string>
+    <string name="app_data_not_shown">这些条目属于各自的用户,因此不在此处显示。</string>
+    <string name="app_data_view">查看行</string>
+    <string name="app_data_close">关闭</string>
+    <string name="app_data_no_rows">此表中没有行。</string>
+    <string name="app_data_submitter">提交者</string>
+    <string name="app_data_created_at">添加时间</string>
+    <string name="app_data_cut_note">长文本在此处已被截短。</string>
+    <string name="app_data_page">第 %1$d 页</string>
+    <string name="app_data_previous">上一页</string>
+    <string name="app_data_next">下一页</string>
+    <string name="app_data_delete">删除</string>
+    <string name="app_data_delete_person">删除此人的所有内容</string>
+    <string name="app_data_delete_row_title">删除此行?</string>
+    <string name="app_data_delete_row_message">此操作无法撤销。</string>
+    <string name="app_data_delete_person_title">删除此人的所有内容?</string>
+    <string name="app_data_delete_person_message">这将删除此人在所有表中的条目、已上传的文件及其登录信息。此操作无法撤销。</string>
+    <string name="app_data_row_deleted">该行已删除。</string>
+    <string name="app_data_person_deleted">该用户的所有内容已删除。</string>
+    <string name="app_data_error_unauthorized">请重新登录以查看数据。</string>
+    <string name="app_data_error_forbidden">只有此应用的创建者才能查看其数据。</string>
+    <string name="app_data_error_rate_limited">请求过于频繁。请等待一分钟后重试。</string>
+    <string name="app_data_error_too_large">内容过大,无法在此显示。</string>
+    <string name="app_data_error_network">连接失败。请检查网络后重试。</string>
+    <string name="app_data_error_other">出错了。请重试。</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">接下来做什么?</string>
+    <string name="nxt_idea_dark_mode">添加深色模式,并用开关记住我的选择</string>
+    <string name="nxt_idea_save_here">把我的记录保存在此设备上,下次打开时仍然可以看到</string>
+    <string name="nxt_idea_export_csv">让我可以将记录导出为 CSV 文件</string>
+    <string name="nxt_idea_chart">添加记录随时间变化的图表</string>
+    <string name="nxt_idea_search">为列表添加搜索框和筛选功能</string>
+    <string name="nxt_idea_edit_delete">让我可以编辑和删除记录</string>
+    <string name="nxt_idea_categories">让我可以把记录分到不同类别</string>
+    <string name="nxt_idea_stats">显示总数、平均值和连续记录天数</string>
+    <string name="nxt_idea_goal">让我设定目标并显示我的进度</string>
+    <string name="nxt_idea_sound">添加音效,并提供静音按钮</string>
+    <string name="nxt_idea_best_score">在此设备上保存我的最高分</string>
+    <string name="nxt_idea_levels">添加简单、中等和困难三个难度</string>
+    <string name="nxt_idea_touch_controls">添加屏幕触控按键</string>
+    <string name="nxt_idea_pause">添加暂停按钮</string>
+    <string name="nxt_idea_share">添加分享我的成绩的按钮</string>
+    <string name="nxt_idea_mobile">让布局更适合小屏幕手机</string>
+    <string name="nxt_idea_animations">添加流畅的动画效果</string>
+    <string name="nxt_idea_print">添加打印按钮,并使用整洁的版面</string>
+    <string name="nxt_idea_undo">添加撤销按钮</string>
+    <string name="nxt_idea_settings">让我可以更改设置,例如时间和颜色</string>
+    <string name="nxt_idea_contact">添加一个按钮,点击后打开我的邮件应用来联系我</string>
+    <string name="nxt_idea_faq">添加问答板块</string>
+    <string name="nxt_idea_colors">让我可以选择强调色</string>
+    <string name="nxt_idea_reset">添加重置按钮,清除前先询问我</string>
+    <string name="nxt_idea_quiz_more">添加更多题目和最终得分页面</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">应用建议</string>
+    <string name="nsug_settings_subtitle">不定期收到通知,获取可为您创建的应用添加哪些功能的灵感。此设置适用于您的所有应用。</string>
+    <string name="nsug_project_title">此应用的建议</string>
+    <string name="nsug_project_subtitle">收到通知,获取可为此应用添加哪些功能的灵感。</string>
+    <string name="nsug_project_off_account">已为您的所有应用关闭建议。请在“账号”中开启。</string>
+    <string name="nsug_save_failed">无法保存,请重试。</string>
+    <string name="nsug_channel_name">应用灵感</string>
+    <string name="nsug_channel_desc">不定期提供可为您创建的应用添加哪些功能的灵感</string>
+    <string name="nsug_notice_title">应用灵感</string>
+    <string name="nsug_notice_body_one">有一个接下来可添加的灵感。点按即可查看。</string>
+    <string name="nsug_notice_body_many">有 %1$d 个接下来可添加的灵感。点按即可查看。</string>
+    <string name="nsug_action_stop_app">不再为此应用提醒</string>
+    <string name="nsug_action_stop_all">全部停止</string>
+    <string name="nsug_stopped_app">已停止此应用的建议。</string>
+    <string name="nsug_stopped_all">已停止所有应用的建议。</string>
+
+    <string name="lc_consent_title">帮助我们修复问题？</string>
+    <string name="lc_consent_body">允许 VibeBuild 每天向我们自己的服务器发送一次匿名使用信息：随机应用 ID、应用版本、手机型号、Android 版本、国家/地区、语言，以及最后停留的界面或错误类型。如果您回答我们在出现问题后提出的问题，我们会发送您的回答以及您输入的任何备注。我们用这些信息来发现并修复问题。我们绝不会发送您的应用创意、提示词或您构建的应用，并且该随机 ID 不会与您的账号关联。您可以随时在“账号”中关闭此功能。</string>
+    <string name="lc_consent_allow">允许</string>
+    <string name="lc_settings_title">匿名使用信息</string>
+    <string name="lc_settings_subtitle">向 VibeBuild 发送每日匿名记录，并在出现问题后回答简短问题</string>
+    <string name="lc_prompt_send">发送</string>
+    <string name="lc_prompt_not_now">以后再说</string>
+    <string name="lc_prompt_never">不再询问</string>
+    <string name="lc_prompt_note_hint">还有其他内容吗？（可选，请勿填写个人信息）</string>
+    <string name="lc_q_build_failed">您的构建没有成功。发生了什么？</string>
+    <string name="lc_q_build_slow">您的构建花了很长时间。发生了什么？</string>
+    <string name="lc_q_preview_failed">预览未能加载。发生了什么？</string>
+    <string name="lc_q_publish_failed">发布没有成功。发生了什么？</string>
+    <string name="lc_q_return">欢迎回来。是什么让您离开了？</string>
+    <string name="lc_o_broke">显示了错误或停止了</string>
+    <string name="lc_o_slow">太慢了</string>
+    <string name="lc_o_wrong">结果不是我想要的</string>
+    <string name="lc_o_other">其他原因</string>
+    <string name="lc_r_not_working">用起来不太好</string>
+    <string name="lc_r_forgot">我忘了</string>
+    <string name="lc_r_other_tool">我用了其他工具</string>
+    <string name="lc_r_busy">只是太忙了</string>
+    <string name="lc_notice_body">VibeBuild 每天向我们自己的服务器发送一次匿名使用信息：随机应用 ID、应用版本、手机型号、Android 版本、国家/地区、语言，以及最后停留的界面或错误类型。如果您回答我们在出现问题后提出的问题，我们会发送您的回答以及您输入的任何备注。我们用这些信息来发现并修复问题。我们绝不会发送您的应用创意、提示词或您构建的应用，并且该随机 ID 不会与您的账号关联。您可以随时在“账号”中关闭此功能。</string>
+    <string name="lc_notice_ok">知道了</string>
+    <string name="lc_notice_turn_off">关闭</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">删除我的使用数据</string>
+    <string name="lifecycle_delete_subtitle">删除我们为此次安装保存的匿名使用记录，并关闭使用数据共享。</string>
+    <string name="lifecycle_delete_id">安装 ID：%1$s</string>
+    <string name="lifecycle_delete_confirm_title">要删除使用数据吗？</string>
+    <string name="lifecycle_delete_confirm_body">这会从我们的服务器删除安装 ID %1$s 的使用记录和我们保存的所有回答，并在此手机上关闭使用数据共享。此操作无法撤销。</string>
+    <string name="lifecycle_delete_confirm_ok">删除</string>
+    <string name="lifecycle_delete_cancel">取消</string>
+    <string name="lifecycle_delete_done">你的使用数据已删除，使用数据共享已关闭。</string>
+    <string name="lifecycle_delete_failed">目前无法删除，没有任何更改。请稍后再试。</string>
 </resources>

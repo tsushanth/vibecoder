@@ -8,11 +8,14 @@ import com.kreativekoala.vibecoder.data.model.AnswerRequest
 import com.kreativekoala.vibecoder.data.model.AskOption
 import com.kreativekoala.vibecoder.data.model.BuildQuestion
 import com.kreativekoala.vibecoder.data.model.BuildPlan
+import com.kreativekoala.vibecoder.data.model.BuildNotes
+import com.kreativekoala.vibecoder.data.model.TweakOutcome
 import com.kreativekoala.vibecoder.data.model.ProjectProgress
 import com.kreativekoala.vibecoder.data.model.Project
 import com.kreativekoala.vibecoder.data.model.SseEvent
 import com.kreativekoala.vibecoder.data.repository.AuthRepository
 import com.kreativekoala.vibecoder.data.repository.AuthUser
+import com.kreativekoala.vibecoder.data.repository.ChangeNews
 import com.kreativekoala.vibecoder.data.repository.DeployRepository
 import com.kreativekoala.vibecoder.data.repository.ProjectRepository
 import com.kreativekoala.vibecoder.data.repository.SubscriptionRepository
@@ -286,6 +289,33 @@ class CreateViewModelTest {
         assertEquals("res:${com.kreativekoala.vibecoder.R.string.err_sign_in_generate}", vm.uiState.value.errorMessage)
     }
 
+    @Test fun a_busy_server_found_by_polling_shows_the_busy_dialog_not_its_english_error() = runTest {
+        generateEmits(SseEvent.Queued("p1"), thenHang = true)
+        coEvery { projects.getProgress("p1") } returns com.kreativekoala.vibecoder.di.AppModule.provideGson()
+            .fromJson("""{"status":"failed","error":"English from the server","systemBusy":true}""", ProjectProgress::class.java)
+        val vm = vm(); startBuild(vm, "idea")
+        advanceTimeBy(2_100); runCurrent()
+        val s = vm.uiState.value
+        assertEquals(ChatStage.Idle, s.chatStage)
+        assertTrue(s.showSystemBusyDialog)
+        assertEquals("idea", s.prompt)
+        assertNull(s.buildFailure)
+        assertTrue(snapshot.map.isEmpty())
+        vm.cancelGeneration()
+    }
+
+    @Test fun a_change_the_busy_server_could_not_take_shows_the_busy_dialog() = runTest {
+        every { projects.tweak(any(), any(), any(), any()) } returns flowOf(SseEvent.Error("English from the server", systemBusy = true))
+        val vm = readyVm()
+        vm.tweakProject("make it blue"); advanceUntilIdle()
+        val s = vm.uiState.value
+        assertTrue(s.showSystemBusyDialog)
+        assertNull(s.errorMessage)
+        assertEquals("make it blue", s.tweakDraft)
+        assertEquals(false, s.tweakTurns.single().done)
+        vm.newChat()
+    }
+
     // ---------- progress polling ----------
 
     @Test fun progress_endpoint_updates_phase_then_ready() = runTest {
@@ -425,6 +455,198 @@ class CreateViewModelTest {
         advanceTimeBy(2_100); runCurrent()
         assertEquals(ChatStage.Failed, vm.uiState.value.chatStage)
         vm.newChat()
+    }
+
+    // ---------- answers without a build, and notes after one ----------
+
+    private val notes = BuildNotes(changed = "A tap counter.", unchecked = "Not tried yet.", next = "Add a reset button.")
+    private val generationCount get() = prefs("vibebuild_paywall_prefs").map["generation_count"]
+
+    private fun TestScope.answeredVm(reply: String = "Hello! What should we build?"): CreateViewModel {
+        generateEmits(SseEvent.Queued("p1"))
+        coEvery { projects.getProgress("p1") } returns ProjectProgress(status = "reply", reply = reply)
+        val vm = vm(); startBuild(vm, "hi")
+        advanceTimeBy(2_100); runCurrent()
+        return vm
+    }
+
+    @Test fun a_greeting_is_answered_and_nothing_is_built_or_counted() = runTest {
+        val vm = answeredVm()
+        val s = vm.uiState.value
+        assertEquals(ChatStage.Answered, s.chatStage)
+        assertEquals("hi", s.chatPrompt)
+        assertEquals("Hello! What should we build?", s.chatReply)
+        assertNull(s.buildProjectId)
+        assertNull(s.savedProjectId)
+        assertNull(s.buildFailure)
+        assertEquals(0, generationCount)
+        assertEquals("Answered", snapshot.map["stage"])
+        coVerify { userPrefs.clearPendingGeneration() }
+        advanceTimeBy(60_000) // no more polling
+        coVerify(exactly = 1) { projects.getProgress("p1") }
+        coVerify(exactly = 0) { projects.getProject(any()) }
+        verify(exactly = 0) { NotificationHelper.showGenerationComplete(any(), any(), any(), any(), any()) }
+    }
+
+    @Test fun the_next_message_after_an_answer_is_sent_from_the_same_screen() = runTest {
+        val vm = answeredVm()
+        generateEmits(SseEvent.Queued("p2"), thenHang = true)
+        vm.updatePrompt("a tap counter"); vm.startGeneration(); runCurrent()
+        val s = vm.uiState.value
+        assertEquals(ChatStage.Building, s.chatStage)
+        assertEquals("a tap counter", s.chatPrompt)
+        assertNull(s.chatReply)
+        assertEquals("p2", snapshot.map["projectId"])
+        vm.cancelGeneration()
+    }
+
+    @Test fun an_answer_is_still_there_after_the_app_is_closed_until_a_new_chat() = runTest {
+        answeredVm()
+        val again = vm(); advanceUntilIdle()
+        assertEquals(ChatStage.Answered, again.uiState.value.chatStage)
+        assertEquals("Hello! What should we build?", again.uiState.value.chatReply)
+        again.newChat()
+        assertNull(again.uiState.value.chatReply)
+        assertTrue(snapshot.map.isEmpty())
+    }
+
+    @Test fun a_build_interrupted_by_a_restart_is_followed_by_its_project() = runTest {
+        // The app was closed right after sending: the answer leaves no project to find by its words.
+        snapshot.map.putAll(mapOf("stage" to "Building", "userId" to "u1", "projectId" to "p1", "prompt" to "hi"))
+        every { userPrefs.pendingGenerationPrompt } returns flowOf("hi")
+        every { userPrefs.pendingGenerationTime } returns flowOf(System.currentTimeMillis().toString())
+        coEvery { projects.getProgress("p1") } returns ProjectProgress(status = "reply", reply = "Hello.")
+        val vm = vm(); advanceTimeBy(2_100); runCurrent()
+        assertEquals(ChatStage.Answered, vm.uiState.value.chatStage)
+        assertEquals("Hello.", vm.uiState.value.chatReply)
+        coVerify(exactly = 0) { projects.getMyProjects(any()) }
+    }
+
+    private fun TestScope.builtVm(progress: ProjectProgress): CreateViewModel {
+        generateEmits(SseEvent.Queued("p1"), thenHang = true)
+        coEvery { projects.getProgress("p1") } returns progress
+        val vm = vm(); startBuild(vm, "a tap counter")
+        advanceTimeBy(2_100); runCurrent()
+        assertEquals(ChatStage.Ready, vm.uiState.value.chatStage)
+        return vm
+    }
+
+    @Test fun notes_after_a_build_are_shown_and_kept() = runTest {
+        val vm = builtVm(ProjectProgress(status = "ready", notes = notes))
+        assertEquals(notes, vm.uiState.value.buildNotes)
+        val again = vm(); advanceUntilIdle()
+        assertEquals(notes, again.uiState.value.buildNotes)
+        again.newChat()
+        assertNull(again.uiState.value.buildNotes)
+        vm.newChat()
+    }
+
+    @Test fun a_build_from_an_older_server_is_ready_without_notes() = runTest {
+        val vm = builtVm(ProjectProgress(status = "ready"))
+        assertNull(vm.uiState.value.buildNotes)
+        assertNotNull(vm.uiState.value.previewUrl)
+        vm.newChat()
+    }
+
+    private fun tweakEmits(vararg events: SseEvent) {
+        every { projects.tweak(any(), any(), any(), any()) } returns flowOf(*events)
+    }
+
+    @Test fun a_question_about_the_app_is_answered_and_nothing_changes() = runTest {
+        val vm = builtVm(ProjectProgress(status = "ready"))
+        tweakEmits(SseEvent.Reply("Press Publish to get a link."))
+        vm.tweakProject("how do I share this?"); advanceUntilIdle()
+        val s = vm.uiState.value
+        assertFalse(s.isTweaking)
+        assertEquals(TweakTurn("how do I share this?", done = true, reply = "Press Publish to get a link."), s.tweakTurns.single().copy(sentAtMs = 0))
+        assertFalse(s.tweakTurns.single().changedApp)
+        assertEquals("Press Publish to get a link.", s.tweakOutcome!!.reply)
+        assertEquals(0, s.versionNumber)
+        assertNull(s.tweakDraft)
+        assertNull(prefs("unsent_tweaks").map["p1"])
+        vm.dismissTweakOutcome()
+        assertNull(vm.uiState.value.tweakOutcome)
+        vm.newChat()
+    }
+
+    @Test fun a_change_shows_its_notes_and_one_that_changed_nothing_makes_no_version() = runTest {
+        mockkObject(com.kreativekoala.vibecoder.util.ZipExtractor)
+        every { com.kreativekoala.vibecoder.util.ZipExtractor.extractBundle(any(), any()) } returns java.io.File("x")
+        val vm = builtVm(ProjectProgress(status = "ready"))
+        tweakEmits(SseEvent.Result(bundle = "B", notes = notes))
+        vm.tweakProject("make it blue"); advanceUntilIdle()
+        assertEquals(TweakOutcome(notes = notes), vm.uiState.value.tweakOutcome)
+        assertEquals(1, vm.uiState.value.versionNumber)
+        val nothing = BuildNotes(unchecked = "Not tried.", unchanged = true)
+        tweakEmits(SseEvent.Result(bundle = "B", notes = nothing))
+        vm.tweakProject("fix it"); advanceUntilIdle()
+        assertEquals(1, vm.uiState.value.versionNumber)
+        assertEquals(listOf(true, false), vm.uiState.value.tweakTurns.map { it.changedApp })
+        tweakEmits(SseEvent.Result(bundle = "B")) // an older server: no notes
+        vm.tweakProject("bigger"); advanceUntilIdle()
+        assertNull(vm.uiState.value.tweakOutcome)
+        assertNull(vm.uiState.value.tweakTurns.last().notes)
+        assertEquals(2, vm.uiState.value.versionNumber)
+        vm.newChat()
+    }
+
+    // ---------- a change that was running when the app was closed ----------
+
+    private fun closedDuringAChange() {
+        snapshot.map.putAll(mapOf("stage" to "Ready", "userId" to "u1", "projectId" to "p1", "prompt" to "a counter", "notesChanged" to "A counter.",
+            "turns" to TurnStore.write(listOf(TweakTurn("Make the Plus button green", sentAtMs = 5_000L)))))
+        prefs("unsent_tweaks").map.putAll(mapOf("p1" to "Make the Plus button green", "sent:p1" to 5_000L))
+    }
+
+    @Test fun reopened_during_a_change_shows_it_running_then_its_notes_and_drops_the_draft() = runTest {
+        closedDuringAChange()
+        val done = CompletableDeferred<Unit>()
+        val notes = BuildNotes(changed = "The Plus button is green.")
+        every { projects.followChange("p1", "u1", any()) } returns flow { emit(ChangeNews.StillRunning); done.await(); emit(ChangeNews.Applied(notes)) }
+        val vm = vm(); advanceUntilIdle()
+        assertTrue(vm.uiState.value.isTweaking)
+        assertNull(vm.uiState.value.tweakTurns.single().done)
+        assertNull(vm.uiState.value.tweakDraft)
+        done.complete(Unit); advanceUntilIdle()
+        assertFalse(vm.uiState.value.isTweaking)
+        assertEquals(notes, vm.uiState.value.tweakTurns.single().notes)
+        assertEquals(true, vm.uiState.value.tweakTurns.single().done)
+        assertTrue(prefs("unsent_tweaks").map.isEmpty())
+        // and it is still there after the next start, with nothing left to ask
+        clearMocks(projects, answers = false, recordedCalls = true)
+        val again = vm(); advanceUntilIdle()
+        assertEquals(notes, again.uiState.value.tweakTurns.single().notes)
+        verify(exactly = 0) { projects.followChange(any(), any(), any()) }
+    }
+
+    @Test fun reopened_after_a_change_that_did_not_go_through_puts_the_words_back() = runTest {
+        closedDuringAChange()
+        every { projects.followChange("p1", "u1", any()) } returns flowOf(ChangeNews.Failed)
+        val vm = vm(); advanceUntilIdle()
+        assertEquals(false, vm.uiState.value.tweakTurns.single().done)
+        assertEquals("Make the Plus button green", vm.uiState.value.tweakDraft)
+        assertNull(prefs("unsent_tweaks").map["sent:p1"])
+    }
+
+    @Test fun reopened_offline_claims_nothing_and_asks_again_next_time() = runTest {
+        closedDuringAChange()
+        every { projects.followChange("p1", "u1", any()) } returns flowOf(ChangeNews.Unconfirmed)
+        val vm = vm(); advanceUntilIdle()
+        assertTrue(vm.uiState.value.tweakTurns.isEmpty())
+        assertFalse(vm.uiState.value.isTweaking)
+        vm(); advanceUntilIdle()
+        verify(exactly = 2) { projects.followChange(any(), any(), any()) }
+    }
+
+    @Test fun a_change_that_succeeds_normally_keeps_its_notes_after_a_restart() = runTest {
+        val vm = readyVm()
+        val notes = BuildNotes(changed = "Now blue.")
+        every { projects.tweak(any(), any(), any(), any()) } returns flowOf(SseEvent.Result(bundle = "", notes = notes))
+        mockkObject(com.kreativekoala.vibecoder.util.ZipExtractor)
+        every { com.kreativekoala.vibecoder.util.ZipExtractor.extractBundle(any(), any()) } returns java.io.File("x")
+        vm.tweakProject("make it blue"); advanceUntilIdle()
+        assertEquals(notes, TurnStore.read(snapshot.map["turns"] as String).single().notes)
+        assertTrue(prefs("unsent_tweaks").map.isEmpty())
     }
 
     // ---------- snapshot ----------
@@ -585,6 +807,18 @@ class CreateViewModelTest {
         assertEquals(ChatStage.Ready, vm.uiState.value.chatStage)
         vm.openPreview(); vm.closePreview(); advanceUntilIdle()
         assertFalse(vm.uiState.value.showRatingPrompt)
+    }
+
+    @Test fun a_change_that_did_not_go_through_keeps_its_words() = runTest {
+        every { projects.tweak(any(), any(), any()) } returns flowOf(SseEvent.Error("Software caused connection abort", connectionLost = true))
+        val vm = readyVm()
+        vm.tweakProject("  add a dark mode switch "); advanceUntilIdle()
+        assertEquals("add a dark mode switch", vm.uiState.value.tweakDraft)
+        assertFalse(vm.uiState.value.isTweaking)
+        assertEquals("add a dark mode switch", prefs("unsent_tweaks").map["p1"])
+        vm.dropTweakDraft()
+        assertNull(vm.uiState.value.tweakDraft)
+        assertNull(prefs("unsent_tweaks").map["p1"])
     }
 
     @Test fun rating_not_shown_by_tweak_while_preview_open() = runTest {

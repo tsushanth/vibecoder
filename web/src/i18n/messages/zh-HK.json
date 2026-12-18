@@ -35,7 +35,7 @@
     "versions": "版本"
   },
   "landing": {
-    "availablePlatforms": "現已支持 Web、iOS 和 Android",
+    "availablePlatforms": "現已支持 Web 和 Android",
     "heroTitle1": "描述你的應用。",
     "heroTitle2": "我們來構建。",
     "heroDescription": "用 AI 將想法變成功能完備的 Web 應用。描述你想要的，通過聊天迭代，發佈到在線 URL — 全程只需幾分鐘。",
@@ -54,15 +54,15 @@
     "everythingYouNeed": "你需要的一切",
     "everythingYouNeedSubtitle": "一個用於構建、迭代和發佈 Web 應用的完整平台",
     "featurePipeline": "AI 驅動管線",
-    "featurePipelineDetail": "五階段生成：構建、驗證、修復、優化和確認。每次都是生產級質量。",
+    "featurePipelineDetail": "根據你的描述構建應用，自動執行檢查，並在你看到之前嘗試修復問題。",
     "featureVersions": "版本歷史",
     "featureVersionsDetail": "每次調整都會創建版本。瀏覽歷史、對比更改，隨時回滾。",
     "featureDeploy": "一鍵部署",
     "featureDeployDetail": "即時發佈到 yourapp.vibebuild.cc。Pro 用戶可使用自定義域名。",
     "featureCommunity": "社區 & 混搭",
     "featureCommunityDetail": "瀏覽其他用戶構建的應用。Fork 任何公開項目，變成你自己的。",
-    "featureCrossPlatform": "跨平台",
-    "featureCrossPlatformDetail": "在 Web、iOS 或 Android 上構建。所有設備上項目自動同步。",
+    "featureCrossPlatform": "Web 和 Android",
+    "featureCrossPlatformDetail": "在 Web 或 Android 應用中構建，項目自動同步。應用可匯出為 Android APK。",
     "pricing": "定價",
     "pricingSubtitle": "免費開始，按需升級",
     "planFree": "Free",
@@ -84,7 +84,7 @@
     "upgradeToPro": "升級到 Pro",
     "mostPopular": "最受歡迎",
     "readyToBuild": "準備好開始了嗎？",
-    "readyToBuildSubtitle": "加入數千名正在用 AI 將想法變成應用的創作者。",
+    "readyToBuildSubtitle": "用 AI 將你的想法變成應用。",
     "getStartedFree": "免費開始",
     "mockChatPlaceholder": "描述你想對應用做的更改..."
   },
@@ -104,13 +104,6 @@
     "attachImage": "附加參考圖片"
   },
   "generation": {
-    "phases": {
-      "generating": "生成中",
-      "validating": "驗證中",
-      "fixing": "修復中",
-      "polishing": "優化中",
-      "verifying": "確認中"
-    },
     "starting": "啟動中",
     "initializing": "初始化中",
     "working": "處理中",
@@ -210,12 +203,18 @@
       "confirmTypeHint": "To confirm, type DELETE or one of these table names: {names}",
       "confirmPlaceholder": "Type to confirm",
       "confirmButton": "Delete and publish",
+      "needsAccessConfirmation": "此更新會讓更多人能讀取已儲存的資料。在你確認之前，資料庫不會有任何更改。",
+      "accessTitle": "確認擴大存取範圍",
+      "accessIntro": "發佈此更新後，更多人將能讀取你線上資料庫中已儲存的內容：",
+      "accessTypeHint": "如要確認，請輸入以下任何一個資料表名稱：{names}",
+      "accessButton": "允許並發佈",
       "cancel": "Cancel",
       "kind": {
         "drop_table": "Table {table} will be deleted with all its rows",
         "drop_column": "Column {column} of table {table} will be deleted with its data",
         "change_type": "Column {column} of table {table} will change type; values that do not fit may be lost",
-        "make_required": "Column {column} of table {table} will become required; rows without a value will be affected"
+        "make_required": "Column {column} of table {table} will become required; rows without a value will be affected",
+        "widen_access": "資料表 {table} 中已儲存的資料列將可被更多人讀取"
       }
     },
     "jobs": {

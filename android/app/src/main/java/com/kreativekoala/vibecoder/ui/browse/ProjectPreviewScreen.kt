@@ -111,7 +111,8 @@ fun ProjectPreviewScreen(
                 uiState.bundleDir != null -> {
                     WebViewComposable(
                         bundleDir = uiState.bundleDir!!,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
+                        origin = projectId
                     )
                 }
 

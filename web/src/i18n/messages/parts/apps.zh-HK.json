@@ -118,16 +118,34 @@
       "domainActive": "已生效",
       "domainVerified": "已驗證，證書正在簽發",
       "domainPending": "等待 DNS 生效",
+      "domainFailed": "尚未連接。請檢查下面的記錄。",
       "remove": "移除",
       "removing": "正在移除...",
       "dnsIntro": "在你管理域名的地方添加這條記錄，然後回到這裏檢查。",
+      "dnsRootIntro": "這是根網域。請在你管理網域的地方新增這兩筆記錄，然後在這裡檢查。",
+      "dnsOwnership": "最後一筆記錄（TXT 類型）用來證明此名稱屬於你。必須與另一筆記錄一起新增，你的網域才會上線。",
+      "dnsSelfCheck": "查看我們能看到的內容",
+      "dnsSelfChecking": "正在查看...",
+      "domainWaitingCert": "你的 DNS 設定正確。我們正在簽發憑證，通常需要一至兩分鐘。",
       "dnsType": "類型",
       "dnsName": "名稱",
       "dnsValue": "值",
       "verify": "檢查 DNS",
       "verifying": "正在檢查...",
       "add": "添加",
-      "adding": "正在添加..."
+      "adding": "正在添加...",
+      "linkLabel": "你的 App 連結",
+      "visibility": "任何有連結的人都可以查看。",
+      "visibilityListed": "亦會顯示喺「探索」。",
+      "visibilityNotListed": "唔會顯示喺「探索」。",
+      "security": {
+        "heading": "安全檢查",
+        "clean": "冇發現安全問題",
+        "hint": "你仍然可以發佈。如要修正，請喺對話入面要求修改。",
+        "public_admin": "有一個任何人都打得開嘅管理頁面",
+        "secret_in_code": "程式碼入面寫咗密鑰或密碼",
+        "anyone_can_delete": "任何人都可以刪除資料"
+      }
     },
     "explore": {
       "title": "發現",
@@ -170,6 +188,14 @@
     "fairUseTitle": "已達到合理使用上限",
     "statusBanner": {
       "default": "構建功能暫時不可用，請稍後再來。"
+    },
+    "suggestions": {
+      "title": "此應用的建議",
+      "detail": "不時收到通知，獲取接下來可添加內容的想法，並在此應用的構建結果下方查看想法。",
+      "error": "無法保存。請再試一次。",
+      "offInSettings": "你所有應用的建議都已關閉。",
+      "openSettings": "打開設定",
+      "fromLink": "以下是接下來可添加到此應用的想法。"
     }
   }
 }

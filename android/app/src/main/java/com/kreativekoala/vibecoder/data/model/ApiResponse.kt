@@ -81,8 +81,19 @@ data class ForkResponse(
 
 data class SuccessResponse(val success: Boolean)
 
-/** One next-step event: action = publish_shown | publish_tapped | tweak_shown | tweak_tapped, via = next_step | reminder, category = games | tools | sites | trackers, slot = which idea. */
-data class NextStepEventRequest(val action: String, val via: String, val category: String? = null, val slot: Int? = null)
+/**
+ * One next-step event: action = publish_shown | publish_tapped | tweak_shown | tweak_tapped | suggest_shown | suggest_tapped,
+ * via = next_step | reminder | next_step_chip, category = games | tools | sites | trackers, slot = which idea.
+ * Only for the suggestions chips: [idea] (the id, tapped only) and [count] (how many were shown, shown only).
+ */
+data class NextStepEventRequest(
+    val action: String,
+    val via: String,
+    val category: String? = null,
+    val slot: Int? = null,
+    val idea: String? = null,
+    val count: Int? = null
+)
 
 /** One promotion event: action = impression | tap | dismiss, surface = banner | create_card | post_build | account_row, lang = app language. */
 data class PromoEventRequest(val action: String, val surface: String, val lang: String)
@@ -133,7 +144,9 @@ data class PlansResponse(
 // --- Export APK ---
 data class ExportApkRequest(
     val userId: String,
-    val bundle: String? = null
+    // "link": the server stores the file and answers with a short-lived download link, which the app opens in the browser
+    // (the system download and install flow). The server builds from the stored project, so no bundle is sent.
+    val delivery: String = "link"
 )
 
 data class ExportApkResponse(
@@ -141,6 +154,9 @@ data class ExportApkResponse(
     val apk: String? = null,
     @SerializedName("apkSize") val apkSize: Int? = null,
     @SerializedName("buildTime") val buildTime: Double? = null,
+    val downloadUrl: String? = null,
+    val expiresAt: String? = null,
+    val fileName: String? = null,
     val error: String? = null
 )
 
@@ -183,25 +199,43 @@ data class GenerateRequest(
     val userId: String,
     val userName: String? = null,
     val referenceImage: String? = null,
-    val capabilities: List<String> = ASK_CAPABILITIES
+    val capabilities: List<String> = BUILD_CAPABILITIES
 )
 
 data class TweakRequest(
     val userId: String,
     val tweakDescription: String,
-    /** "suggestion" when the text is one of the suggested tweaks, else null (typed). */
-    val via: String? = null
+    /** "suggestion" (an old static idea) or "next_step_chip" (a server suggestion) when the text came from one, else null (typed). */
+    val via: String? = null,
+    val capabilities: List<String> = TWEAK_CAPABILITIES,
+    /** What the app threw in the preview, with a "Fix this"; left out otherwise. */
+    val runtimeErrors: List<RuntimeError>? = null
 )
+
+data class RuntimeError(val message: String)
 
 data class FeedbackRequest(
     val userId: String,
     val rating: String
 )
 
+/** Body of POST api/projects/{id}/change-status: what became of the change with these words? */
+data class ChangeStatusRequest(val userId: String, val tweakDescription: String)
+
+/** [state]: running, applied, unchanged, answered, failed or unknown. */
+data class ChangeStatus(
+    val success: Boolean = true,
+    val state: String = "unknown",
+    val notes: BuildNotes? = null,
+    val reply: String? = null
+)
+
 // --- Versions ---
 data class VersionsResponse(
     val success: Boolean,
-    val versions: List<AppVersion> = emptyList()
+    val versions: List<AppVersion> = emptyList(),
+    /** The history could not be read just now: [versions] being empty says nothing. */
+    val unavailable: Boolean = false
 )
 
 data class AppVersion(
@@ -235,4 +269,29 @@ data class SystemStatusResponse(
     val operational: Boolean,
     val message: String? = null,
     @SerializedName("activeBuildCount") val activeBuildCount: Int = 0
+)
+
+/** GET api/projects/{id}/security-check (contract: docs of report items 7 and 10). Fields are nullable: Gson fills what is sent. */
+data class SecurityCheckResponse(
+    val findings: List<SecurityFindingDto>? = null,
+    val checked: Boolean = false
+)
+
+data class SecurityFindingDto(
+    val kind: String? = null,
+    val file: String? = null
+)
+
+/** GET api/me/build-limits: the same counting that refuses a build when the day's limit is reached. */
+data class BuildLimitsResponse(
+    val builds: BuildLimitsCount? = null,
+    @SerializedName("changesPerProject") val changesPerProject: Int? = null,
+    @SerializedName("allFree") val allFree: Boolean = false
+)
+
+data class BuildLimitsCount(
+    val used: Int? = null,
+    val limit: Int? = null,
+    val left: Int? = null,
+    @SerializedName("resetsAt") val resetsAt: String? = null
 )

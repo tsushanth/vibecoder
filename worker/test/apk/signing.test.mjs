@@ -13,11 +13,12 @@ test('the release key comes from the build host environment, never from a value 
     assert.match(GRADLE, /keyPassword = ksPassword/);
 });
 
-test('the legacy key is only the fallback when the environment gives none (the old file is not in git)', () => {
-    const ix = GRADLE.indexOf('} else {');
-    assert.ok(ix > GRADLE.indexOf('ksPassword.isNullOrBlank()'), 'the legacy branch follows the environment branch');
-    assert.match(GRADLE.slice(ix), /storeFile = file\("debug\.keystore"\)/);
-    assert.equal(GRADLE.split('"android"').length - 1, 2); // legacy store and key password only, nowhere else
+test('there is no fallback key: without the environment settings a release build fails', () => {
+    assert.doesNotMatch(GRADLE, /debug\.keystore|androiddebugkey/);
+    assert.doesNotMatch(GRADLE, /\} else \{/);
+    assert.equal(GRADLE.split('"android"').length - 1, 0);
+    assert.match(GRADLE, /releasing && \(System\.getenv\("APK_KEYSTORE_PATH"\)\.isNullOrBlank\(\) \|\| System\.getenv\("APK_KEYSTORE_PASSWORD"\)\.isNullOrBlank\(\)\)/);
+    assert.match(GRADLE, /throw GradleException\(/);
 });
 
 test('the worker passes its environment (where the signing settings live) through to Gradle', () => {

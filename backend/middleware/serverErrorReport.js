@@ -18,7 +18,7 @@ export function serverErrorReport({ report = reportRouteError } = {}) {
                 if (SKIP.has(req.path)) return;
                 const route = req.route?.path ? `${req.baseUrl ?? ''}${req.route.path}` : '(unmatched)';
                 res.locals.failureReported = true;
-                report(req.method, route, res.statusCode);
+                report(req.method, route, res.statusCode, req.authUserId);
             } catch { /* reporting must never affect a response */ }
         });
         next();

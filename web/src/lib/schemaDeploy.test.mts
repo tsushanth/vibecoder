@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   parseDestructive, schemaStatusInfo, jobsStatusInfo, describeDestructive, confirmPhrases, isConfirmationTyped,
-  deployOutcome, deployBody, planDestructive, SCHEMA_STATUS_KEYS, JOBS_STATUS_KEYS, DESTRUCTIVE_KIND_KEYS,
+  deployOutcome, deployBody, planDestructive, confirmCopy, ACCESS_ONLY_KEYS, SCHEMA_STATUS_KEYS, JOBS_STATUS_KEYS, DESTRUCTIVE_KIND_KEYS,
 } from './schemaDeploy.ts';
 
 const D = [{ kind: 'drop_table', table: 'todos' }, { kind: 'drop_column', table: 'notes', column: 'body' }];
@@ -34,7 +34,7 @@ test('jobs status copy: applied, invalid, failed', () => {
 test('describeDestructive names the table, and the column when there is one', () => {
   assert.deepEqual(describeDestructive(D[0] as never), { key: 'publish.schema.kind.drop_table', values: { table: 'todos', column: '' } });
   assert.deepEqual(describeDestructive(D[1] as never), { key: 'publish.schema.kind.drop_column', values: { table: 'notes', column: 'body' } });
-  for (const kind of ['drop_table', 'drop_column', 'change_type', 'make_required']) assert.ok(kind in DESTRUCTIVE_KIND_KEYS);
+  for (const kind of ['drop_table', 'drop_column', 'change_type', 'make_required', 'widen_access']) assert.ok(kind in DESTRUCTIVE_KIND_KEYS);
 });
 
 test('the typed confirmation is the word DELETE or the name of one of the affected tables, exactly', () => {
@@ -57,10 +57,25 @@ test('deployOutcome reads the deploy response: statuses, and the destructive lis
   assert.equal(deployOutcome(null as never).needsConfirmation, false);
 });
 
-test('deployBody adds allowDestructiveSchema only for an explicit confirmation', () => {
+test('deployBody confirms only what the confirmed list showed', () => {
+  const W = [{ kind: 'widen_access', table: 'notes' }] as never[];
   assert.deepEqual(deployBody('u1', 'my-app'), { userId: 'u1', subdomain: 'my-app' });
-  assert.deepEqual(deployBody('u1', 'my-app', false), { userId: 'u1', subdomain: 'my-app' });
-  assert.deepEqual(deployBody('u1', 'my-app', true), { userId: 'u1', subdomain: 'my-app', allowDestructiveSchema: true });
+  assert.deepEqual(deployBody('u1', 'my-app', []), { userId: 'u1', subdomain: 'my-app' });
+  assert.deepEqual(deployBody('u1', 'my-app', D as never), { userId: 'u1', subdomain: 'my-app', allowDestructiveSchema: true });
+  assert.deepEqual(deployBody('u1', 'my-app', W), { userId: 'u1', subdomain: 'my-app', allowWiderAccessSchema: true });
+  assert.deepEqual(deployBody('u1', 'my-app', [...D, ...W] as never), { userId: 'u1', subdomain: 'my-app', allowDestructiveSchema: true, allowWiderAccessSchema: true });
+});
+
+test('a wider-access list is parsed by table, worded as access and confirmed by table name; mixed lists keep the data-loss wording', () => {
+  const W = parseDestructive([{ kind: 'widen_access', table: 'notes', row: 'ROW' }]);
+  assert.deepEqual(W, [{ kind: 'widen_access', table: 'notes' }]);
+  assert.deepEqual(confirmPhrases(W), ['notes']);
+  assert.equal(isConfirmationTyped('DELETE', W), false);
+  assert.equal(isConfirmationTyped('notes', W), true);
+  assert.equal(confirmCopy(W), ACCESS_ONLY_KEYS);
+  assert.equal(confirmCopy([...D, ...W] as never).title, 'publish.schema.confirmTitle');
+  assert.equal(deployOutcome({ schemaStatus: 'needs_confirmation', destructive: W }).schema?.key, 'publish.schema.needsAccessConfirmation');
+  assert.equal(deployOutcome({ schemaStatus: 'needs_confirmation', destructive: D }).schema?.key, 'publish.schema.needsConfirmation');
 });
 
 test('planDestructive reads the dry-run answer and ignores anything that is not an ok plan', () => {
@@ -77,7 +92,7 @@ const LOCALES = ['de', 'en', 'es', 'fr', 'hi', 'it', 'ja', 'ko', 'pt', 'zh', 'zh
 
 test('every key the helpers can return exists in all 10 locales with the same placeholders', () => {
   const keys = new Set<string>([
-    ...Object.values(SCHEMA_STATUS_KEYS), ...Object.values(JOBS_STATUS_KEYS), ...Object.values(DESTRUCTIVE_KIND_KEYS),
+    ...Object.values(SCHEMA_STATUS_KEYS), ...Object.values(JOBS_STATUS_KEYS), ...Object.values(DESTRUCTIVE_KIND_KEYS), ...Object.values(ACCESS_ONLY_KEYS),
     'publish.schema.confirmTitle', 'publish.schema.confirmIntro', 'publish.schema.confirmTypeHint', 'publish.schema.confirmPlaceholder', 'publish.schema.confirmButton', 'publish.schema.cancel', 'publish.schema.checking',
     'publish.schema.statusHeading', 'publish.jobs.heading',
   ]);

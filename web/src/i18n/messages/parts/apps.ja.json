@@ -118,16 +118,34 @@
       "domainActive": "有効",
       "domainVerified": "確認済み、証明書を準備中",
       "domainPending": "DNS の反映待ち",
+      "domainFailed": "まだ接続されていません。下のレコードを確認してください。",
       "remove": "削除",
       "removing": "削除中...",
       "dnsIntro": "ドメインを管理しているサービスでこのレコードを追加し、ここで確認してください。",
+      "dnsRootIntro": "これはルートドメインです。ドメインを管理している場所で両方のレコードを追加し、ここで確認してください。",
+      "dnsOwnership": "最後のレコード(TXT タイプ)は、この名前があなたのものであることを証明します。もう一方のレコードと一緒に追加しないと、ドメインは公開されません。",
+      "dnsSelfCheck": "確認できる内容を見る",
+      "dnsSelfChecking": "確認中...",
+      "domainWaitingCert": "DNS は正しく設定されています。証明書を発行中です。通常は 1〜2 分かかります。",
       "dnsType": "タイプ",
       "dnsName": "名前",
       "dnsValue": "値",
       "verify": "DNS を確認",
       "verifying": "確認中...",
       "add": "追加",
-      "adding": "追加中..."
+      "adding": "追加中...",
+      "linkLabel": "アプリのリンク",
+      "visibility": "リンクを知っている人なら誰でも見られます。",
+      "visibilityListed": "「探索」にも掲載されています。",
+      "visibilityNotListed": "「探索」には掲載されていません。",
+      "security": {
+        "heading": "セキュリティチェック",
+        "clean": "セキュリティ上の問題は見つかりませんでした",
+        "hint": "このまま公開することもできます。直すには、チャットで変更を依頼してください。",
+        "public_admin": "誰でも開ける管理ページがあります",
+        "secret_in_code": "コードにキーまたはパスワードが書かれています",
+        "anyone_can_delete": "誰でもデータを削除できます"
+      }
     },
     "explore": {
       "title": "見つける",
@@ -170,6 +188,14 @@
     "fairUseTitle": "フェアユース上限に達しました",
     "statusBanner": {
       "default": "現在ビルドを一時的にご利用いただけません。しばらくしてからもう一度お試しください。"
+    },
+    "suggestions": {
+      "title": "このアプリの提案",
+      "detail": "次に追加するアイデアの通知を時々受け取り、このアプリのビルドの下にアイデアが表示されます。",
+      "error": "保存できませんでした。もう一度お試しください。",
+      "offInSettings": "すべてのアプリで提案がオフになっています。",
+      "openSettings": "設定を開く",
+      "fromLink": "このアプリに次に追加するアイデアはこちらです。"
     }
   }
 }

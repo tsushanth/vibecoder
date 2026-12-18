@@ -118,9 +118,15 @@
       "domainActive": "Active",
       "domainVerified": "Verified, certificate on its way",
       "domainPending": "Waiting for DNS",
+      "domainFailed": "Not connected yet. Check the records below.",
       "remove": "Remove",
       "removing": "Removing...",
       "dnsIntro": "Add this record where you manage your domain, then check it here.",
+      "dnsRootIntro": "This is a root domain. Add both records where you manage your domain, then check it here.",
+      "dnsOwnership": "The last record (type TXT) proves the name is yours. Your domain only goes live when it is added together with the other record.",
+      "dnsSelfCheck": "See what we can see",
+      "dnsSelfChecking": "Looking...",
+      "domainWaitingCert": "Your DNS is correct. We are issuing the certificate, which usually takes a minute or two.",
       "dnsType": "Type",
       "dnsName": "Name",
       "dnsValue": "Value",
@@ -130,7 +136,19 @@
       "adding": "Adding...",
       "listTitle": "Show on Explore",
       "listHint": "Let other people find this app on the public Explore page, where they can open and remix it. Your name appears as a first name and initial. Off by default.",
-      "listFailed": "The setting was not saved. Try again."
+      "listFailed": "The setting was not saved. Try again.",
+      "linkLabel": "Your app's link",
+      "visibility": "Visible to anyone with the link.",
+      "visibilityListed": "Also listed on Explore.",
+      "visibilityNotListed": "Not listed on Explore.",
+      "security": {
+        "heading": "Security check",
+        "clean": "No security findings",
+        "hint": "You can still publish. To fix it, ask for the change in the chat.",
+        "public_admin": "An admin page anyone can open",
+        "secret_in_code": "A key or password is written in the code",
+        "anyone_can_delete": "Anyone can delete rows"
+      }
     },
     "explore": {
       "title": "Explore",
@@ -173,6 +191,14 @@
     "fairUseTitle": "Fair-use limit reached",
     "statusBanner": {
       "default": "Builds are temporarily unavailable. Check back soon."
+    },
+    "suggestions": {
+      "title": "Suggestions for this app",
+      "detail": "Get a notification now and then with ideas for what to add next, and see ideas under this app's builds.",
+      "error": "Could not save that. Try again.",
+      "offInSettings": "Suggestions are turned off for all your apps.",
+      "openSettings": "Open settings",
+      "fromLink": "Here are ideas for what to add to this app next."
     }
   }
 }

@@ -1,0 +1,56 @@
+{
+  "data": {
+    "title": "Collected data",
+    "hint": "What people sent to your published app. Only you can see this.",
+    "show": "Show data",
+    "hide": "Hide data",
+    "loading": "Loading the data...",
+    "retry": "Try again",
+    "empty": "Nothing has been collected yet.",
+    "app": {
+      "published": "Published app",
+      "preview": "Preview (test data)"
+    },
+    "tableName": "Table",
+    "access": {
+      "label": "Who can read it",
+      "owner": "Each person reads their own entries",
+      "public_read": "Everyone, signed in or not",
+      "authenticated": "Everyone who is signed in",
+      "private": "Nobody in the app",
+      "inbox": "You, and each person for their own entries"
+    },
+    "rows": "{count, plural, one {# row} other {# rows}}",
+    "notShown": "These entries belong to each person, so they are not shown here.",
+    "view": "View rows",
+    "close": "Close",
+    "noRows": "This table has no rows.",
+    "submitter": "Sent by",
+    "createdAt": "Added",
+    "cutNote": "Long text is shortened here. The export has all of it.",
+    "page": "Page {page}",
+    "previous": "Previous",
+    "next": "Next",
+    "exportCsv": "Export CSV",
+    "exportJson": "Export JSON",
+    "exporting": "Preparing the file...",
+    "exported": "Your file was downloaded.",
+    "exportedPartly": "Your file was downloaded. It holds the first {count, plural, one {# row} other {# rows}} only.",
+    "deleteRow": "Delete",
+    "deleteRowConfirm": "Delete this row? This cannot be undone.",
+    "deleteRowDone": "The row was deleted.",
+    "deletePerson": "Delete everything from this person",
+    "deletePersonConfirm": "Delete everything this person has in this app: their entries in every table, their uploaded files and their sign-in? This cannot be undone.",
+    "deletePersonDone": "Everything from that person was deleted.",
+    "error": {
+      "signIn": "Sign in again to see the data.",
+      "forbidden": "Only the person who made this app can see its data.",
+      "notFound": "There is no data to show for this app.",
+      "unavailable": "The data cannot be reached right now. Try again in a moment.",
+      "rateLimited": "Too many requests. Wait a minute and try again.",
+      "tooLarge": "This is too large to show here.",
+      "network": "The connection failed. Check your internet and try again.",
+      "unknown": "Something went wrong. Try again."
+    }
+  }
+}

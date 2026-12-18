@@ -75,14 +75,14 @@ export function createDataExecutor({ pool, timeoutMs = 5000, ddlTimeoutMs = 3000
          */
         async planSchema({ appId, spec }) {
             const cur = await this.peekSpec(appId);
-            const plan = planMigration(cur.spec, spec, { allowDestructive: true });
+            const plan = planMigration(cur.spec, spec, { allowDestructive: true, allowWiderAccess: true });
             return plan.ok ? { ok: true, statements: plan.statements.length, destructive: plan.destructive } : { ok: false, errors: plan.errors };
         },
 
         /** Plans and applies a validated spec. Returns { ok: true, applied, version } or { ok: false, errors, destructive? }. */
-        async applySchema({ appId, spec, allowDestructive = false }) {
+        async applySchema({ appId, spec, allowDestructive = false, allowWiderAccess = false }) {
             const cur = await this.currentSpec(appId);
-            const plan = planMigration(cur.spec, spec, { allowDestructive });
+            const plan = planMigration(cur.spec, spec, { allowDestructive, allowWiderAccess });
             if (!plan.ok) return plan;
             let version;
             try {
@@ -93,7 +93,8 @@ export function createDataExecutor({ pool, timeoutMs = 5000, ddlTimeoutMs = 3000
                     return (await client.query('update platform.app_dbs set spec = $2, version = version + 1, updated_at = now() where app_id = $1 returning version', [appId, JSON.stringify(spec)])).rows[0].version;
                 });
             } catch (e) { return { ok: false, errors: [{ code: 'migration_failed' }] }; }
-            return { ok: true, applied: plan.statements.length, version };
+            // an access change has no DDL but is still a change that was applied
+            return { ok: true, applied: plan.statements.length + plan.destructive.filter((d) => d.kind === 'widen_access').length, version };
         },
 
         /** Runs one built query ({ text, values }) as the app and returns { ok: true, rows } or { ok: false, status, code }. */
@@ -113,6 +114,23 @@ export function createDataExecutor({ pool, timeoutMs = 5000, ddlTimeoutMs = 3000
             if (!tables.every((t) => typeof t === 'string' && /^[a-z][a-z0-9_]{0,40}$/.test(t))) throw new Error('bad table');
             const sql = `select (${tables.map((t) => `(select count(*) from "${t}")`).join(' + ')})::bigint as n`;
             return inRole(appId, timeoutMs, async (client) => Number((await client.query(sql)).rows[0].n));
+        },
+
+        /**
+         * Drops the app's whole schema (every table and row in it). The proxy's login cannot drop another role's schema, but it may
+         * SET ROLE into the app's own role, which owns the schema, so this needs no extra privilege and no migration. Idempotent: an
+         * app with no database, or one whose schema is already gone, is a success. The role itself stays (it owns nothing).
+         * Returns { dropped: boolean }.
+         */
+        async dropAppSchema(appId) {
+            const r = await pool.query('select role_name, schema_name from platform.app_dbs where app_id = $1', [appId]);
+            cache.delete(appId);
+            if (!r.rows[0]) return { dropped: false };
+            const { role_name: role, schema_name: schema } = r.rows[0];
+            if (!ROLE.test(role) || !SCHEMA.test(schema)) throw new Error('bad app database names');
+            await inRole(appId, ddlTimeoutMs, async (client) => { await client.query(`drop schema if exists "${schema}" cascade`); });
+            cache.delete(appId);
+            return { dropped: true };
         },
 
         /** Count of rows in one table, used for per-app quotas. */

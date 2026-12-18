@@ -11,6 +11,8 @@ import { createUsageAdmin } from '../vibe-proxy/usage-admin.js';
 import { createAuthStore } from '../auth/pgStore.js';
 import { createAuthService } from '../auth/service.js';
 import { createResendMailer } from '../auth/mailer.js';
+import { createGoogleAuth } from '../auth/google.js';
+import { createMakerStore } from '../auth/maker.js';
 import { createStorageStore } from '../storage/pgStore.js';
 import { createStorageService } from '../storage/service.js';
 import { createNotifyStore } from '../notify/pgStore.js';
@@ -25,6 +27,9 @@ import { createCrawler } from '../verify/crawler.js';
 import { createPinnedFetch } from '../verify/pinnedFetch.js';
 import { createSpendGuard } from '../verify/spend.js';
 import { createDataExecutor } from '../data/executor.js';
+import { createDataAdmin } from '../data/adminData.js';
+import { INBOX_SIGNIN_NOTICE, hasInboxTable } from '../data/inboxNotice.js';
+import { createAppPurger } from '../store/purge.js';
 import { createJobsStore } from '../jobs/store.js';
 import { createJobsAdmin } from '../jobs/admin.js';
 import { createActionRunner } from '../jobs/actions.js';
@@ -33,6 +38,7 @@ import { startScheduler } from '../jobs/scheduler.js';
 import { createPayService } from '../pay/service.js';
 import { createPayHttp } from '../pay/http.js';
 import { createOrderStore } from '../pay/orderStore.js';
+import { createConnectStore, createConnectWebhook } from '../pay/connect.js';
 
 async function dnsResolve(host) {
     const [a, b] = await Promise.allSettled([dns.resolve4(host), dns.resolve6(host)]);
@@ -65,9 +71,11 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
     const globalAiLimiter = createLimiter({ store: stores.limiterStore, perIpPerMin: 1e9, perAppPerMin: 1e9, dailyCalls: 1e9, dailySpendMicros: config.platformAiDailyMicros });
     // Sign-in is only offered when a mail sender is configured; without one the auth routes answer 503.
     const mailer = config.secrets.resendKey ? createResendMailer({ apiKey: config.secrets.resendKey, from: config.authMailFrom, fetchImpl }) : undefined;
+    const makerStore = config.makerEnabled ? createMakerStore({ pool }) : null; // the app maker's role (MAKER_ROLE_ENABLED)
     const authService = mailer ? createAuthService({
         store: createAuthStore({ pool }), limiterStore: stores.limiterStore, masterKey: config.secrets.masterKey,
-        mailer, limitsFor,
+        mailer, limitsFor, codes: config.authCodeEnabled, makerFor: makerStore ? (appId) => makerStore.get(appId) : undefined,
+        noticeFor: config.inboxEnabled ? async (appId) => (hasInboxTable((await dataExecutor.peekSpec(appId)).spec) ? INBOX_SIGNIN_NOTICE : null) : undefined,
         linkFor: async (appId, token) => { const app = await stores.appStore.get(appId); return `https://${app?.domains?.[0] || `${appId}.${config.baseDomain}`}/?vibe_login=${token}`; },
     }) : undefined;
     // End-user notifications share the sender and are on only when it is configured. sendToUser is the in-process entry for scheduled jobs.
@@ -111,8 +119,34 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
         const purgeVerify = () => verifyStore.purge({ today: new Date().toISOString().slice(0, 10) }).catch(() => {});
         purgeVerify(); verifyPurgeTimer = setInterval(purgeVerify, 86_400_000); verifyPurgeTimer.unref();
     }
-    const payService = createPayService({ secretStore: stores.secretStore, limiter, limiterStore: stores.limiterStore, orderStore: createOrderStore({ pool }), auth: authService, fetchImpl, baseDomain: config.baseDomain });
+    // Stripe Connect: the connection table is always readable by the admin API (the backend writes it before the switch is on in the
+    // proxy), but checkout uses it and the platform webhook answers only while stripeConnect.enabled.
+    const connectStore = createConnectStore({ pool });
+    const orderStore = createOrderStore({ pool });
+    const sc = config.stripeConnect || { enabled: false, feeBps: 0 };
+    const payService = createPayService({ secretStore: stores.secretStore, limiter, limiterStore: stores.limiterStore, orderStore, auth: authService, fetchImpl, baseDomain: config.baseDomain,
+        connect: sc.enabled ? { enabled: true, platformKey: config.secrets.stripeKey, feeBps: sc.feeBps, store: connectStore } : null });
+    const connectWebhook = sc.enabled ? createConnectWebhook({ webhookSecret: config.secrets.connectWebhookSecret, connectStore, orderStore, limiterStore: stores.limiterStore, log }) : undefined;
+    const copySecrets = async (from, to, opts) => { const n = await stores.copySecrets(from, to, opts); await connectStore.copy(from, to, opts); return n; };
+    // The maker's dashboard names the person behind a row of an `inbox` table, and can remove everything one person has in the app.
+    const peopleStorage = createStorageStore({ pool });
+    const people = {
+        async emailsFor(appId, ids) { return new Map((await pool.query('select id, email from platform.end_users where app_id = $1 and id = any($2::uuid[])', [appId, ids])).rows.map((r) => [r.id, r.email])); },
+        async erase(appId, userId) {
+            let files = 0;
+            if (storageService) { const out = await storageService.removeAll({ appId, userId }); files = out.files; if (!out.ok) return { ok: false, code: 'files_not_removed' }; }
+            else if ((await peopleStorage.keys({ appId, userId, limit: 1 })).length) return { ok: false, code: 'storage_unavailable' };
+            await pool.query('delete from platform.end_users where app_id = $1 and id = $2', [appId, userId]); // their sessions, file records and opt-outs go with it
+            return { ok: true, files };
+        },
+    };
+    const purgeApp = createAppPurger({ stores, executor: dataExecutor, storageService, storageStore: createStorageStore({ pool }) });
+    // Google sign-in hands its result to the magic-link consume path, so it is on only when sign-in itself is (a mail sender is set).
+    const googleOn = config.googleAuthEnabled && !!authService && !!config.secrets.google;
+    const googleAuth = createGoogleAuth({ enabled: googleOn, clientId: config.secrets.google?.clientId, clientSecret: config.secrets.google?.clientSecret, masterKey: config.secrets.masterKey, appStore: stores.appStore, authStore: googleOn ? createAuthStore({ pool }) : null, limiterStore: stores.limiterStore, baseDomain: config.baseDomain, fetchImpl });
     const handler = createHandler({
+        googleAuth,
+        inboxEnabled: config.inboxEnabled, guestEnabled: config.guestEnabled, makerStore, masterKey: config.secrets.masterKey, purgeApp, dataAdmin: createDataAdmin({ appStore: stores.appStore, executor: dataExecutor, people }),
         jobsAdmin: createJobsAdmin({ store: jobsStore, appStore: stores.appStore }),
         dataExecutor, usage, limitsFor,
         usageAdmin: createUsageAdmin({ appStore: stores.appStore, usageStore: stores, limitsStore: stores.limitsStore, limitsResolver, defaults: limitDefaults, executor: dataExecutor, storageStore: createStorageStore({ pool }), limiterStore: stores.limiterStore }),
@@ -122,7 +156,7 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
         appStore: stores.appStore, secretStore: stores.secretStore, limiter, globalAiLimiter,
         meter, fetchImpl, resolve, maxInflight: config.maxInflight,
         openRouterKey: config.secrets.openRouterKey, log, baseDomain: config.baseDomain,
-        adminToken: config.secrets.adminToken, upsertApp: stores.upsertApp, ensureApp: stores.ensureApp, setEnabled: stores.setEnabled, setDomains: stores.setDomains, setManifest: stores.setManifest, copySecrets: stores.copySecrets, limiterStore: stores.limiterStore,
+        adminToken: config.secrets.adminToken, upsertApp: stores.upsertApp, ensureApp: stores.ensureApp, setEnabled: stores.setEnabled, setDomains: stores.setDomains, setManifest: stores.setManifest, copySecrets, connectStore, connectWebhook, limiterStore: stores.limiterStore,
     });
     // usage_daily keeps 90 days; older rows are purged at start and then daily
     const purge = () => stores.purgeUsageDaily(new Date(Date.now() - 90 * 86_400_000).toISOString().slice(0, 10)).catch(() => {});

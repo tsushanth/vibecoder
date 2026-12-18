@@ -1,7 +1,10 @@
 package com.kreativekoala.vibecoder.ui.preview
 
 import android.annotation.SuppressLint
-import android.webkit.WebChromeClient
+import android.view.ViewGroup
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
@@ -12,53 +15,67 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.webkit.WebViewAssetLoader
 import java.io.File
 
+/**
+ * A project's files, shown on an https origin of their own that only this view answers (nothing leaves the device for it).
+ * The files may be somebody else's code, so the view has no access to local files or content providers: never load them from
+ * file://. [origin] keeps one app's web storage apart from another's: pass the project id for an app the person did not write.
+ */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun WebViewComposable(
     bundleDir: File,
     modifier: Modifier = Modifier,
-    reloadTrigger: Int = 0
+    reloadTrigger: Int = 0,
+    origin: String = PreviewOrigin.OWN,
+    onRuntimeError: ((String) -> Unit)? = null
 ) {
     // key on bundleDir path so the WebView is recreated when the bundle changes (e.g. after tweak)
     key(bundleDir.absolutePath) {
+        val host = PreviewOrigin.host(origin)
+        val address = "https://$host/index.html"
+        val chrome = rememberFilePickerChromeClient(address)
+        chrome.onError = onRuntimeError
         AndroidView(
             factory = { context ->
+                val files = WebViewAssetLoader.Builder()
+                    .setDomain(host)
+                    .addPathHandler("/", WebViewAssetLoader.InternalStoragePathHandler(context, bundleDir))
+                    .build()
                 WebView(context).apply {
+                    fillWhatItIsGiven()
                     settings.apply {
                         javaScriptEnabled = true
                         domStorageEnabled = true
-                        allowFileAccess = true
-                        @Suppress("DEPRECATION")
-                        allowFileAccessFromFileURLs = true
-                        @Suppress("DEPRECATION")
-                        allowUniversalAccessFromFileURLs = true
+                        keepOutOfTheApp()
                         loadWithOverviewMode = true
                         useWideViewPort = true
                         setSupportZoom(true)
                         builtInZoomControls = true
                         displayZoomControls = false
+                        // the files are on the device and change under the same address after a tweak
+                        cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
                     }
 
-                    webViewClient = WebViewClient()
-                    webChromeClient = WebChromeClient()
+                    webViewClient = object : WebViewClient() {
+                        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                            files.shouldInterceptRequest(request.url)
+                    }
+                    webChromeClient = chrome
 
                     setBackgroundColor(android.graphics.Color.BLACK)
 
-                    val indexFile = File(bundleDir, "index.html")
-                    if (indexFile.exists()) {
-                        loadUrl("file://${indexFile.absolutePath}")
+                    if (File(bundleDir, "index.html").exists()) {
+                        loadUrl(address)
                     }
                 }
             },
             update = { webView ->
                 // Reload when trigger changes (manual reload button)
-                if (reloadTrigger > 0) {
-                    val indexFile = File(bundleDir, "index.html")
-                    if (indexFile.exists()) {
-                        webView.loadUrl("file://${indexFile.absolutePath}")
-                    }
+                if (reloadTrigger > 0 && File(bundleDir, "index.html").exists()) {
+                    webView.loadUrl(address)
                 }
             },
             modifier = modifier
@@ -66,21 +83,43 @@ fun WebViewComposable(
     }
 }
 
+/**
+ * Without this, a view Compose hosts is given a wrap-content height, and a WebView with one lays every page out in a viewport
+ * of no height: vh and percentage heights come to zero, however large the view is on screen.
+ */
+private fun WebView.fillWhatItIsGiven() {
+    layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+}
+
+/** What every view that runs a previewed app is denied: the device's files and this app's content providers. */
+@Suppress("DEPRECATION")
+private fun WebSettings.keepOutOfTheApp() {
+    allowFileAccess = false
+    allowContentAccess = false
+    allowFileAccessFromFileURLs = false
+    allowUniversalAccessFromFileURLs = false
+}
+
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun UrlWebViewComposable(
     url: String,
     modifier: Modifier = Modifier,
-    reloadTrigger: Int = 0
+    reloadTrigger: Int = 0,
+    onRuntimeError: ((String) -> Unit)? = null
 ) {
     var lastReload by remember(url) { mutableIntStateOf(0) }
     key(url) {
+        val chrome = rememberFilePickerChromeClient(url)
+        chrome.onError = onRuntimeError
         AndroidView(
             factory = { context ->
                 WebView(context).apply {
+                    fillWhatItIsGiven()
                     settings.apply {
                         javaScriptEnabled = true
                         domStorageEnabled = true
+                        keepOutOfTheApp() // the default differs by Android version
                         loadWithOverviewMode = true
                         useWideViewPort = true
                         setSupportZoom(true)
@@ -97,8 +136,14 @@ fun UrlWebViewComposable(
                         userAgentString = "$userAgentString VibeBuildApp"
                     }
 
-                    webViewClient = WebViewClient()
-                    webChromeClient = WebChromeClient()
+                    webViewClient = object : WebViewClient() {
+                        // The page itself (not a picture or script on it) could not be loaded: one of the moments the optional question may be asked.
+                        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
+                            super.onReceivedError(view, request, error)
+                            if (request.isForMainFrame) com.kreativekoala.vibecoder.lifecycle.RiskPrompts.onMoment(view.context.applicationContext, com.kreativekoala.vibecoder.lifecycle.Moment.PREVIEW_FAILED)
+                        }
+                    }
+                    webChromeClient = chrome
 
                     setBackgroundColor(android.graphics.Color.BLACK)
 

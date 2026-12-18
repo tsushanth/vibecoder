@@ -3,7 +3,7 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import {
   Panel,
   Group,
@@ -21,15 +21,26 @@ import {
   createPreviewHtml,
 } from '@/lib/zip';
 import { PreviewPane } from '@/components/builder/PreviewPane';
+import { shortError, type PreviewError } from '@/lib/previewErrors';
 import { ChatPanel } from '@/components/builder/ChatPanel';
 import { PublishDialog } from '@/components/builder/PublishDialog';
 import { SecretsPanel } from '@/components/project/SecretsPanel';
+import { PayBanner } from '@/components/project/PayBanner';
+import { AutopilotCard } from '@/components/project/AutopilotCard';
 import { UsagePanel } from '@/components/project/UsagePanel';
+import { SuggestionsPanel } from '@/components/project/SuggestionsPanel';
+import { NextStepChips } from '@/components/builder/NextStepChips';
+import { linkToken, openedFromLink, withoutLinkParams } from '@/lib/suggestions';
+import { CodeSection } from '@/components/project/CodeSection';
+import { CODE_VIEW } from '@/lib/codeAccess';
+import { DATA_VIEW } from '@/lib/dataView';
+import { DataPanel } from '@/components/project/DataPanel';
 import { VersionsPopover } from '@/components/builder/VersionsPopover';
 import { shortAddress, useRelativeTime } from '@/components/project/ProjectCard';
 import { OwnerAppLink } from '@/components/project/OwnerAppLink';
 import { useCreatorVisits } from '@/lib/useCreatorVisits';
 import { ownerHref } from '@/lib/visits';
+import { ShareKit } from '@/components/project/ShareKit';
 import type {
   DomainStatusResponse,
   ForkResponse,
@@ -40,6 +51,8 @@ import type {
 } from '@/types/api';
 import type { ChatMessage } from '@/types/project';
 import { ALL_FREE, effectiveTier } from '@/lib/pricing';
+import { COLLAB_CAPABILITIES, readNextSteps, readNotes, readReply, type NextStep } from '@/lib/collaborator';
+import { clearChange, followChange, keepChange, readChange, type PendingChange } from '@/lib/pendingChange';
 
 function buildChatFromVersions(
   versions: ProjectVersion[],
@@ -129,6 +142,7 @@ function suggestSubdomain(title: string) {
 export default function ProjectBuilderPage() {
   const t = useTranslations();
   const ta = useTranslations('apps');
+  const tsg = useTranslations('apps.suggestions');
   const ago = useRelativeTime();
   const { id } = useParams<{ id: string }>();
   const { user, subscription } = useAuthStore();
@@ -136,17 +150,22 @@ export default function ProjectBuilderPage() {
   const store = useProjectStore();
   const genStore = useGenerationStore();
   const abortRef = useRef<AbortController | null>(null);
+  const nothingChanged = useRef(false); // the last message was answered in words, or changed no file: nothing new to publish
+  const followRun = useRef(0); // bumps to stop following a change from before a reload
+  const [changeDraft, setChangeDraft] = useState<string | undefined>(); // words of an earlier change that did not go through
 
   useEffect(() => {
     if (!id || !user) return;
     loadProject();
     return () => {
+      followRun.current++;
       store.reset();
       genStore.reset();
     };
   }, [id, user]);
 
   async function loadProject() {
+    const opened = followRun.current; // moves on if the page is left, reloaded for someone else, or a new change is sent
     store.setLoading(true);
     try {
       const data = await api.get<ProjectDetailResponse>(
@@ -188,6 +207,9 @@ export default function ProjectBuilderPage() {
           ]);
         }
       }
+      // A change sent from this browser before a reload, whose end was never seen.
+      const pending = data.project.creatorId === user?.id && opened === followRun.current ? readChange(id) : null;
+      if (pending) void followEarlier(pending);
     } catch (err) {
       console.error('Failed to load project:', err);
     } finally {
@@ -195,8 +217,58 @@ export default function ProjectBuilderPage() {
     }
   }
 
+  /** Shows a change that was running when the page was left: still applying, applied (with its notes), or not gone through. */
+  async function followEarlier(change: PendingChange) {
+    if (!user) return;
+    const run = ++followRun.current;
+    const current = () => run === followRun.current;
+    setMode('build');
+    const asked = useProjectStore.getState().chatMessages.filter((m) => m.role === 'user').at(-1)?.content;
+    if (asked?.trim() !== change.words.trim()) store.addChatMessage({ id: `user-${change.sentAt}`, role: 'user', content: change.words, timestamp: change.sentAt });
+    const say = (extra: Partial<ChatMessage>) => store.addChatMessage({ id: `earlier-${Date.now()}`, role: 'assistant', content: '', timestamp: Date.now(), ...extra });
+    const news = await followChange({
+      change,
+      status: () => api.post<{ state?: string; notes?: unknown; reply?: unknown }>(`/api/projects/${id}/change-status`, { userId: user.id, tweakDescription: change.words }),
+      versions: async () => (await api.get<VersionsResponse>(`/api/projects/${id}/versions?limit=50`)).versions,
+      stopped: () => !current(),
+      onRunning: () => genStore.startGeneration(),
+    });
+    if (news.kind === 'stopped') return;
+    nothingChanged.current = news.kind !== 'applied' || !!news.notes?.unchanged;
+    if (news.kind === 'applied') {
+      clearChange(id);
+      try {
+        const data = await api.get<ProjectDetailResponse>(`/api/projects/${id}`);
+        if (!current()) return;
+        if (data.project.bundle) {
+          const files = await extractBundle(data.project.bundle);
+          store.setExtractedFiles(files, buildFileTree(files));
+          store.setBundle(data.project.bundle);
+          store.setPreviewHtml(createPreviewHtml(files));
+        }
+        const v = await api.get<VersionsResponse>(`/api/projects/${id}/versions?limit=50`);
+        store.setVersions(v.versions);
+      } catch (err) {
+        console.error('Failed to reload after a change:', err);
+      }
+      genStore.stopGeneration();
+      say(news.notes ? { notes: news.notes } : { content: t('project.changesApplied') });
+    } else if (news.kind === 'answered') {
+      clearChange(id);
+      genStore.stopGeneration();
+      say({ content: news.reply, kind: 'reply' });
+    } else {
+      if (news.kind === 'failed') {
+        clearChange(id);
+        say({ content: t('create.tweak.failedGeneric'), kind: 'error' });
+      }
+      genStore.stopGeneration();
+      setChangeDraft(change.words);
+    }
+  }
+
   const handleTweak = useCallback(
-    async (description: string) => {
+    async (description: string, runtimeErrors?: PreviewError[], via?: string) => {
       if (!user || !id) return;
 
       store.addChatMessage({
@@ -207,6 +279,10 @@ export default function ProjectBuilderPage() {
       });
 
       genStore.startGeneration();
+      nothingChanged.current = false;
+      followRun.current++; // a new change takes over from one being followed
+      setChangeDraft(undefined);
+      keepChange(id, description);
       abortRef.current = new AbortController();
 
       try {
@@ -215,6 +291,9 @@ export default function ProjectBuilderPage() {
           {
             userId: user.id,
             tweakDescription: description,
+            capabilities: COLLAB_CAPABILITIES,
+            ...(runtimeErrors && { runtimeErrors }),
+            ...(via && { via }),
           },
           abortRef.current.signal
         );
@@ -222,6 +301,7 @@ export default function ProjectBuilderPage() {
         for await (const event of stream) {
           if (event.type === 'status') {
             genStore.updateProgress({
+              stage: event.stage,
               phase: event.phase,
               message: event.message,
               detail: event.detail,
@@ -231,6 +311,7 @@ export default function ProjectBuilderPage() {
               estimatedSecondsRemaining: event.estimatedSecondsRemaining,
             });
           } else if (event.type === 'result' && event.success) {
+            clearChange(id);
             genStore.setResult({
               bundle: event.bundle,
               bundleSize: event.bundleSize,
@@ -245,20 +326,37 @@ export default function ProjectBuilderPage() {
 
             store.setPreviewHtml(createPreviewHtml(files));
 
-            // Determine new version number
-            const currentVersionCount = useProjectStore.getState().chatMessages
-              .filter((m) => m.versionSha)
-              .length;
-            const newVersionNum = currentVersionCount + 1;
+            const notes = readNotes(event.notes);
+            nothingChanged.current = !!notes?.unchanged;
 
-            store.addChatMessage({
-              id: `version-${event.commitSha || Date.now()}`,
-              role: 'assistant',
-              content: `Changes applied${event.generationTime ? ` in ${event.generationTime}s` : ''}`,
-              timestamp: Date.now(),
-              versionSha: event.commitSha,
-              versionNumber: newVersionNum,
-            });
+            // A change that left every file as it was made no new version.
+            if (!notes?.unchanged) {
+              // Determine new version number
+              const currentVersionCount = useProjectStore.getState().chatMessages
+                .filter((m) => m.versionSha)
+                .length;
+              const newVersionNum = currentVersionCount + 1;
+
+              store.addChatMessage({
+                id: `version-${event.commitSha || Date.now()}`,
+                role: 'assistant',
+                content: `Changes applied${event.generationTime ? ` in ${event.generationTime}s` : ''}`,
+                timestamp: Date.now(),
+                versionSha: event.commitSha,
+                versionNumber: newVersionNum,
+              });
+            }
+            const nextSteps = readNextSteps(event.nextSteps);
+            if (notes || nextSteps.length) {
+              store.addChatMessage({
+                id: `notes-${Date.now()}`,
+                role: 'assistant',
+                content: '',
+                timestamp: Date.now(),
+                ...(notes && { notes }),
+                ...(nextSteps.length && { nextSteps }),
+              });
+            }
 
             if (event.commitSha) {
               store.setActiveVersion(event.commitSha);
@@ -271,18 +369,34 @@ export default function ProjectBuilderPage() {
               )
               .then((v) => store.setVersions(v.versions))
               .catch(() => {});
+          } else if (event.type === 'reply') {
+            // A question about the app: answered in words, nothing changed.
+            const words = readReply(event.reply);
+            if (words) {
+              clearChange(id);
+              nothingChanged.current = true;
+              genStore.stopGeneration();
+              store.addChatMessage({ id: `reply-${Date.now()}`, role: 'assistant', content: words, timestamp: Date.now(), kind: 'reply' });
+            }
           } else if (event.type === 'error') {
+            clearChange(id);
             genStore.setError(event.error, event.systemBusy);
             store.addChatMessage({
               id: `error-${Date.now()}`,
               role: 'assistant',
-              content: `Error: ${event.error}`,
+              // the build server could not take it: the translated "at capacity" message, not the server's English sentence
+              content: event.systemBusy
+                ? `${t('create.build.busyTitle')}. ${ALL_FREE ? t('create.build.busyBodyFree') : t('create.build.busyBody')}`
+                : `Error: ${event.error}`,
               timestamp: Date.now(),
+              kind: 'error',
             });
           }
         }
       } catch (err) {
         if ((err as Error).name !== 'AbortError') {
+          // a dropped connection (TypeError) may be a change still building: it stays remembered, to be asked about on reload
+          if (!(err instanceof TypeError)) clearChange(id);
           const msg =
             err instanceof Error ? err.message : 'Tweak failed';
 
@@ -305,7 +419,13 @@ export default function ProjectBuilderPage() {
         }
       }
     },
-    [user, id, store, genStore]
+    [user, id, store, genStore, t]
+  );
+
+  /** "Fix this" under the preview: an ordinary change that also carries what the app reported. */
+  const fixErrors = useCallback(
+    (errors: PreviewError[]) => handleTweak(t('create.preview.error.request', { error: shortError(errors[0]) }), errors),
+    [handleTweak, t]
   );
 
   const handleLoadVersion = useCallback(
@@ -336,6 +456,16 @@ export default function ProjectBuilderPage() {
   );
 
   const [mode, setMode] = useState<'overview' | 'build'>('overview');
+  // Ideas carried by a notification or email link (?chips=1&ns=<token>): the tap is recorded, the ideas show once at the top of the app's page.
+  const [linkedIdeas, setLinkedIdeas] = useState<NextStep[]>([]);
+  const linkHandled = useRef<string | null>(null);
+  useEffect(() => {
+    const token = linkToken(window.location.search);
+    if (!token || linkHandled.current === token) return;
+    linkHandled.current = token;
+    window.history.replaceState({}, '', withoutLinkParams(window.location.href)); // a reload does not repeat the record
+    void openedFromLink(api, token).then(setLinkedIdeas);
+  }, []);
   const [showPublish, setShowPublish] = useState(false);
   const [publishOpenCount, setPublishOpenCount] = useState(0); // re-reads the domain status after the dialog closes
   const [usageLimitError, setUsageLimitError] = useState<string | null>(null);
@@ -347,7 +477,6 @@ export default function ProjectBuilderPage() {
   const [remixError, setRemixError] = useState<string | null>(null);
 
   const isOwner = store.project?.creatorId === user?.id;
-  const locale = useLocale();
   const visits = useCreatorVisits(isOwner ? user?.id : null, `${publishOpenCount}:${store.project?.publishedUrl ?? ''}`);
 
   // Surface a one-time nudge right after a successful generation finishes,
@@ -360,6 +489,7 @@ export default function ProjectBuilderPage() {
       wasGenerating.current &&
       !genStore.isGenerating &&
       !genStore.error &&
+      !nothingChanged.current &&
       isOwner &&
       !store.project?.publishedUrl
     ) {
@@ -442,9 +572,6 @@ export default function ProjectBuilderPage() {
   const project = store.project;
   const liveUrl = project.publishedUrl;
   const appVisits = isOwner && liveUrl ? visits.apps[id] : undefined;
-  const countedSince = visits.countingSince
-    ? new Date(`${visits.countingSince}T00:00:00Z`).toLocaleDateString(locale, { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })
-    : null;
   const panelsReloadKey = `${genStore.isGenerating ? 'generating' : 'idle'}:${project.publishedUrl ?? ''}`;
 
   const publishNudge = showPublishNudge && isOwner && !liveUrl && (
@@ -572,11 +699,11 @@ export default function ProjectBuilderPage() {
         <div className="hidden md:flex flex-1 min-h-0">
           <Group orientation="vertical" className="w-full">
             <Panel defaultSize="55%" minSize="25%">
-              <PreviewPane />
+              <PreviewPane projectId={isOwner ? id : null} publishedUrl={project.publishedUrl} onFixErrors={isOwner ? fixErrors : undefined} fixDisabled={genStore.isGenerating || store.isReverting} />
             </Panel>
             <Separator className="h-1 bg-border hover:bg-accent transition" />
             <Panel defaultSize="45%" minSize="25%" maxSize="75%">
-              <ChatPanel onTweak={handleTweak} onLoadVersion={handleLoadVersion} disabled={!isOwner} />
+              <ChatPanel onTweak={handleTweak} onNextStep={(text, via) => handleTweak(text, undefined, via)} onLoadVersion={handleLoadVersion} disabled={!isOwner} draft={changeDraft} />
             </Panel>
           </Group>
         </div>
@@ -584,10 +711,10 @@ export default function ProjectBuilderPage() {
         {/* Phones: preview on top, the change box fixed below. */}
         <div className="flex md:hidden flex-1 min-h-0 flex-col">
           <div className="flex-1 min-h-0">
-            <PreviewPane />
+            <PreviewPane projectId={isOwner ? id : null} publishedUrl={project.publishedUrl} onFixErrors={isOwner ? fixErrors : undefined} fixDisabled={genStore.isGenerating || store.isReverting} />
           </div>
           <div className="shrink-0 h-[45vh] border-t border-border flex flex-col">
-            <ChatPanel onTweak={handleTweak} onLoadVersion={handleLoadVersion} disabled={!isOwner} />
+            <ChatPanel onTweak={handleTweak} onNextStep={(text, via) => handleTweak(text, undefined, via)} onLoadVersion={handleLoadVersion} disabled={!isOwner} draft={changeDraft} />
           </div>
         </div>
 
@@ -648,11 +775,30 @@ export default function ProjectBuilderPage() {
             )}
           </div>
 
-          {appVisits && (
-            <div className="mt-3">
-              <p className="font-medium text-foreground">{ta('visits.summary', { today: appVisits.today, week: appVisits.last7Days, total: appVisits.total })}</p>
-              {countedSince && <p className="mt-0.5 max-w-[62ch] text-xs text-subtle">{ta('visits.hint', { date: countedSince })}</p>}
+          {isOwner && user && <PayBanner projectId={id} reloadKey={panelsReloadKey} />}
+
+          {isOwner && user && <AutopilotCard projectId={id} onAppChanged={loadProject} />}
+
+          {isOwner && liveUrl && (
+            <div className="mt-4 max-w-xl">
+              <ShareKit url={liveUrl} visits={appVisits} countingSince={visits.countingSince} />
             </div>
+          )}
+
+          {isOwner && linkedIdeas.length > 0 && (
+            <section className="mt-6 rounded-xl border border-border bg-card p-4" aria-label={tsg('fromLink')}>
+              <p className="text-[15px]">{tsg('fromLink')}</p>
+              <NextStepChips
+                setKey={`link-${id}`}
+                steps={linkedIdeas}
+                disabled={genStore.isGenerating || store.isReverting}
+                onPick={(text, via) => {
+                  setLinkedIdeas([]);
+                  setMode('build');
+                  handleTweak(text, undefined, via);
+                }}
+              />
+            </section>
           )}
 
           <div className="mt-6 flex flex-wrap gap-2">
@@ -711,6 +857,9 @@ export default function ProjectBuilderPage() {
           <div className="mt-8">
             {isOwner && user && <SecretsPanel projectId={id} reloadKey={panelsReloadKey} />}
             {isOwner && user && <UsagePanel projectId={id} reloadKey={panelsReloadKey} />}
+            {isOwner && user && <SuggestionsPanel projectId={id} />}
+            {DATA_VIEW && isOwner && user && <DataPanel projectId={id} reloadKey={panelsReloadKey} />}
+            {CODE_VIEW && isOwner && user && <CodeSection projectId={id} projectTitle={project.title} />}
             {isOwner && user && (
               <DomainSection
                 projectId={id}

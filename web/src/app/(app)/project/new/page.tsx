@@ -14,6 +14,7 @@ import { GenerationProgress } from '@/components/builder/GenerationProgress';
 import { NotifyWhenDone } from '@/components/builder/NotifyWhenDone';
 import { FirstBuildSurvey } from '@/components/builder/FirstBuildSurvey';
 import { PreviewPane } from '@/components/builder/PreviewPane';
+import { shortError, type PreviewError } from '@/lib/previewErrors';
 import { PublishDialog } from '@/components/builder/PublishDialog';
 import { VersionsPopover } from '@/components/builder/VersionsPopover';
 import { streamSSE } from '@/lib/sse';
@@ -23,12 +24,18 @@ import { planSaveAfterBuild } from '@/lib/buildSave';
 import type { SaveProjectResponse, VersionsResponse, RevertResponse } from '@/types/api';
 import { ALL_FREE, effectiveTier } from '@/lib/pricing';
 import { takePendingPrompt } from '@/lib/pendingPrompt';
+import { takePendingScreenshot } from '@/lib/pendingScreenshot';
+import { buildPrompt } from '@/lib/screenshotImage';
 import { shouldAskForPlan } from '@/lib/planPolicy';
 import { browserRequestLocale } from '@/lib/analytics';
 import { AskCard, type Answer } from '@/components/builder/AskCard';
 import { ASK_CAPABILITIES, followBuild, parseQuestion, type BuildQuestion, type ProgressAnswer } from '@/lib/askQuestion';
+import { COLLAB_CAPABILITIES, changedApp, readNextSteps, readNotes, readReply, readSummary, versionAfter, type BuildNotes, type NextStep } from '@/lib/collaborator';
+import { BuildNotesView } from '@/components/builder/BuildNotesView';
+import { NextStepChips } from '@/components/builder/NextStepChips';
+import { clearChange, keepChange } from '@/lib/pendingChange';
 
-type Stage = 'idle' | 'planning' | 'planReady' | 'building' | 'question' | 'ready' | 'failed';
+type Stage = 'idle' | 'planning' | 'planReady' | 'building' | 'answered' | 'question' | 'ready' | 'failed';
 
 interface BuildPlan {
   summary: string;
@@ -42,6 +49,29 @@ interface TweakTurn {
   /** null while running, true when applied, false when it failed */
   done: boolean | null;
   error?: string;
+  /** The build server could not take it: shown as the translated "at capacity" message. */
+  busy?: boolean;
+  /** It was a question, answered in words; nothing changed. */
+  reply?: string;
+  /** What the builder said about the change. */
+  notes?: BuildNotes | null;
+  /** Ideas for the next change, when the server sent them. */
+  nextSteps?: NextStep[];
+  summary?: string;
+}
+
+/** The ideas that came with a finished build. `key` names this set so "shown" is counted once. */
+interface BuildFollowUp {
+  key: string;
+  nextSteps: NextStep[];
+  summary?: string;
+}
+
+/** A message that was answered in words, kept above the follow-up. */
+interface Exchange {
+  prompt: string;
+  image?: string;
+  reply: string;
 }
 
 const PLAN_TIMEOUT_MS = 10_000;
@@ -111,6 +141,11 @@ export default function NewProjectPage() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [reply, setReply] = useState<string | null>(null);
+  const [earlier, setEarlier] = useState<Exchange[]>([]);
+  const [replyText, setReplyText] = useState('');
+  const [buildNotes, setBuildNotes] = useState<BuildNotes | null>(null);
+  const [buildFollowUp, setBuildFollowUp] = useState<BuildFollowUp | null>(null);
   const [showPublish, setShowPublish] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState<string | null>(null);
   const [asked, setAsked] = useState<{ projectId: string; question: BuildQuestion } | null>(null);
@@ -155,6 +190,21 @@ export default function NewProjectPage() {
     })();
   }, [user]);
 
+  // A picture added on /from-screenshot (before or after sign-up): the build starts from it as the reference picture, through the
+  // same startFlow and the same /api/projects/generate request as a picture attached in the composer. The person already pressed
+  // the build button there, after reading the consent text, so there is no second press and no plan step.
+  const screenshotStartRef = useRef(false);
+  useEffect(() => {
+    if (!user || screenshotStartRef.current || landingStartRef.current) return;
+    screenshotStartRef.current = true;
+    void takePendingScreenshot().then((pending) => {
+      if (!pending || landingStartRef.current) return;
+      landingStartRef.current = true;
+      startFlow(buildPrompt(pending.note), pending.image, { auto: true, entry: 'screenshot' });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
   // Leaving the page stops a running build stream.
   useEffect(() => () => {
     abortRef.current?.abort();
@@ -163,7 +213,7 @@ export default function NewProjectPage() {
 
   useEffect(() => {
     threadEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [stage, plan, buildLog.length, tweaks, savedProjectId, saveError]);
+  }, [stage, plan, buildLog.length, tweaks, savedProjectId, saveError, reply, buildNotes]);
 
   useEffect(() => {
     if (!previewOpen || isDesktop) return;
@@ -291,7 +341,7 @@ export default function NewProjectPage() {
   }
 
   const beginBuild = useCallback(
-    async (prompt: string, referenceImage?: string, opts?: { auto?: boolean }) => {
+    async (prompt: string, referenceImage?: string, opts?: { auto?: boolean; entry?: 'screenshot' }) => {
       if (!user) return;
       const run = ++runRef.current;
 
@@ -302,6 +352,9 @@ export default function NewProjectPage() {
       setFailure(null);
       setAsked(null);
       setFeedback(null);
+      setReply(null);
+      setBuildNotes(null);
+    setBuildFollowUp(null);
       setBuildLog([]);
       setBuildStartedAt(Date.now());
       setBuildFinishedAt(null);
@@ -333,11 +386,12 @@ export default function NewProjectPage() {
             userName: user.user_metadata?.full_name || user.email?.split('@')[0],
             framework: 'react',
             referenceImage,
-            capabilities: ASK_CAPABILITIES, // this page can show a question instead of an app
+            // What this page can show besides an app: a question before building, an answer in words, and notes about the build.
+            capabilities: [...ASK_CAPABILITIES, ...COLLAB_CAPABILITIES],
             // Optional language fields (browser language, site language); an older backend ignores them.
             ...browserRequestLocale(),
             // Funnel marker for the server log: set when the build started without the person pressing Build (landing prompt).
-            ...(opts?.auto ? { autoStart: true, entry: 'landing_prompt' } : {}),
+            ...(opts?.auto ? { autoStart: true, entry: opts.entry ?? 'landing_prompt' } : {}),
             // The backend defaults to an async queued+poll flow (the mobile app's model); this client only understands the
             // held-open SSE stream, which the backend still proxies when asked. Without this, generate silently returns to
             // idle after a single "queued" event with no progress and no error.
@@ -348,13 +402,16 @@ export default function NewProjectPage() {
 
         // The backend creates the project row when the build is queued and fills it in when the build finishes.
         let queuedProjectId: string | null = null;
+        let answered = false;
 
         for await (const event of stream) {
           if (run !== runRef.current) return;
           if (event.type === 'queued') {
             queuedProjectId = event.projectId || null;
+            useGenerationStore.getState().setQueued();
           } else if (event.type === 'status') {
             updateProgress({
+              stage: event.stage,
               phase: event.phase,
               message: event.message,
               detail: event.detail,
@@ -370,6 +427,14 @@ export default function NewProjectPage() {
             if (!question) continue;
             showQuestion(event.projectId, question);
             return; // the finally below ends the progress state
+          } else if (event.type === 'reply') {
+            // Answered in words: nothing was built, nothing was counted, and the server keeps no project for it.
+            const words = readReply(event.reply);
+            if (!words) continue;
+            answered = true;
+            stopGeneration();
+            setReply(words);
+            setStage('answered');
           } else if (event.type === 'result' && event.success) {
             setResult({
               bundle: event.bundle,
@@ -377,6 +442,9 @@ export default function NewProjectPage() {
               generationTime: event.generationTime,
               generationId: event.generationId,
             });
+            setBuildNotes(readNotes(event.notes));
+            const nextSteps = readNextSteps(event.nextSteps);
+            setBuildFollowUp(nextSteps.length ? { key: `build-${run}-${Date.now()}`, nextSteps, summary: readSummary(event.summary) } : null);
 
             await showBundle(event.bundle, () => run === runRef.current);
             if (run !== runRef.current) return;
@@ -413,7 +481,7 @@ export default function NewProjectPage() {
           }
         }
         // The stream ended without a result or an error: say so instead of spinning forever.
-        if (run === runRef.current && useGenerationStore.getState().bundle === null && !useGenerationStore.getState().error) {
+        if (!answered && run === runRef.current && useGenerationStore.getState().bundle === null && !useGenerationStore.getState().error) {
           setFailure({ message: t('create.build.endedEarly'), busy: false });
           setBuildFinishedAt(Date.now());
           setStage('failed');
@@ -440,11 +508,21 @@ export default function NewProjectPage() {
 
   /** Send: show the prompt in the thread, ask for a short plan, and fall back to building directly if planning is unavailable. */
   function handleSubmit(prompt: string, referenceImage?: string) {
+    setEarlier([]);
     return startFlow(prompt, referenceImage, { auto: false });
   }
 
+  /** The next message after an answer in words: the exchange stays on screen and the new message starts its own build. */
+  function handleReply() {
+    const text = replyText.trim();
+    if (!text || !reply) return;
+    setEarlier((list) => [...list, { prompt: chatPrompt, image: chatImage, reply }]);
+    setReplyText('');
+    void startFlow(text, chatImage, { auto: false }); // a picture attached to the first message goes with the follow-up, and is shown there
+  }
+
   /** `auto`: the prompt came from the landing page, so build straight away. Otherwise a short prompt without an image also skips the plan step. */
-  async function startFlow(prompt: string, referenceImage: string | undefined, { auto }: { auto: boolean }) {
+  async function startFlow(prompt: string, referenceImage: string | undefined, { auto, entry }: { auto: boolean; entry?: 'screenshot' }) {
     if (!user) return;
     const run = ++runRef.current;
     useProjectStore.getState().reset();
@@ -453,12 +531,15 @@ export default function NewProjectPage() {
     setChatImage(referenceImage);
     setPlan(null);
     setAsked(null);
+    setReply(null);
+    setBuildNotes(null);
+    setBuildFollowUp(null);
     setTweaks([]);
     setPublishedUrl(null);
     setPreviewOpen(false);
 
     if (auto || !shouldAskForPlan(prompt, !!referenceImage)) {
-      void beginBuild(prompt, referenceImage, { auto });
+      void beginBuild(prompt, referenceImage, { auto, entry });
       return;
     }
     setStage('planning');
@@ -506,6 +587,11 @@ export default function NewProjectPage() {
     setPreviewOpen(false);
     setPublishedUrl(null);
     setBuildLog([]);
+    setReply(null);
+    setReplyText('');
+    setEarlier([]);
+    setBuildNotes(null);
+    setBuildFollowUp(null);
     setDraft((d) => ({ prompt: '', focus: true, key: d.key + 1 }));
   }
 
@@ -516,27 +602,36 @@ export default function NewProjectPage() {
       .catch(() => {});
   }, []);
 
-  async function handleTweak() {
-    const desc = tweakText.trim();
+  /** The change typed in the box, or "Fix this" on errors the preview reported, or a next-step chip (`chip`: its words and how they got here). */
+  async function handleTweak(errors?: PreviewError[], chip?: { text: string; via: string }) {
+    const desc = errors ? t('create.preview.error.request', { error: shortError(errors[0]) }) : chip ? chip.text.trim() : tweakText.trim();
     if (!desc || !user || !savedProjectId || isTweaking) return;
     const projectId = savedProjectId;
     const run = runRef.current;
     const turnId = `t-${Date.now()}`;
-    setTweakText('');
+    if (!errors && !chip) setTweakText(''); // a fix or a chip leaves what is being typed alone
     setTweaks((list) => [...list, { id: turnId, text: desc, done: null }]);
     setIsTweaking(true);
     startGeneration();
+    keepChange(projectId, desc); // until its end is seen: a reload during it is followed up on the app's page
     abortRef.current = new AbortController();
 
-    const finish = (done: boolean, error?: string) =>
-      setTweaks((list) => list.map((turn) => (turn.id === turnId ? { ...turn, done, error } : turn)));
+    const finish = (done: boolean, extra: Partial<TweakTurn> = {}) => {
+      clearChange(projectId);
+      setTweaks((list) => list.map((turn) => (turn.id === turnId ? { ...turn, ...extra, done } : turn)));
+    };
 
     try {
-      const stream = streamSSE(`/api/projects/${projectId}/tweak`, { userId: user.id, tweakDescription: desc }, abortRef.current.signal);
+      const stream = streamSSE(
+        `/api/projects/${projectId}/tweak`,
+        { userId: user.id, tweakDescription: desc, capabilities: COLLAB_CAPABILITIES, ...(errors && { runtimeErrors: errors }), ...(chip && { via: chip.via }) },
+        abortRef.current.signal
+      );
       for await (const event of stream) {
         if (run !== runRef.current) return;
         if (event.type === 'status') {
           updateProgress({
+            stage: event.stage,
             phase: event.phase,
             message: event.message,
             detail: event.detail,
@@ -558,24 +653,31 @@ export default function NewProjectPage() {
           }
           if (event.commitSha) useProjectStore.getState().setActiveVersion(event.commitSha);
           refreshVersions(projectId);
-          finish(true);
+          finish(true, { notes: readNotes(event.notes), nextSteps: readNextSteps(event.nextSteps), summary: readSummary(event.summary) });
+        } else if (event.type === 'reply') {
+          // A question about the app: answered in words, nothing changed.
+          const words = readReply(event.reply);
+          if (words) finish(true, { reply: words });
         } else if (event.type === 'error') {
           setError(event.error, event.systemBusy);
-          finish(false, event.error);
+          finish(false, { error: event.error, busy: !!event.systemBusy });
         }
       }
     } catch (err) {
       if ((err as Error).name === 'AbortError' || run !== runRef.current) return;
       if (isPlanLimit(err)) {
         // Drop the turn and keep the text, then go to the Upgrade screen.
+        clearChange(projectId);
         setTweaks((list) => list.filter((turn) => turn.id !== turnId));
-        setTweakText(desc);
+        if (!errors && !chip) setTweakText(desc);
         goToUpgrade();
         return;
       }
       const message = err instanceof Error ? err.message : t('create.tweak.failedGeneric');
       setError(message);
-      finish(false, message);
+      // a dropped connection (TypeError) may be a change still building: it stays remembered
+      if (err instanceof TypeError) setTweaks((list) => list.map((turn) => (turn.id === turnId ? { ...turn, done: false, error: message } : turn)));
+      else finish(false, { error: message });
     } finally {
       if (run === runRef.current) {
         stopGeneration();
@@ -634,6 +736,12 @@ export default function NewProjectPage() {
   const showPanel = isDesktop && previewOpen && hasPreview;
   const showSheet = !isDesktop && previewOpen && hasPreview;
   const canAct = !!savedProjectId;
+  const fixErrors = (errors: PreviewError[]) => {
+    if (!isDesktop) setPreviewOpen(false); // back to the conversation, where the fix runs
+    handleTweak(errors);
+  };
+  const fixDisabled = !canAct || isTweaking || isReverting;
+  const sendChip = (text: string, via: string) => handleTweak(undefined, { text, via });
   const versionsMenu =
     versions.length > 0 ? (
       <VersionsPopover
@@ -653,6 +761,15 @@ export default function NewProjectPage() {
       >
         <div className="min-h-0 flex-1 overflow-auto">
           <div className="mx-auto w-full max-w-[680px] space-y-6 px-4 py-6 sm:px-6">
+            {earlier.map((x, i) => (
+              <div key={i} className="space-y-6">
+                <UserMessage text={x.prompt} image={x.image} />
+                <AssistantTurn>
+                  <Reply text={x.reply} />
+                </AssistantTurn>
+              </div>
+            ))}
+
             <UserMessage text={chatPrompt} image={chatImage} />
 
             {stage === 'planning' && (
@@ -709,9 +826,19 @@ export default function NewProjectPage() {
                   stage={stage === 'building' ? 'building' : stage === 'ready' ? 'ready' : 'failed'}
                   startedAt={buildStartedAt}
                   finishedAt={buildFinishedAt}
-                  log={stage === 'building' ? buildLog.slice(0, -1) : []}
                 />
                 <NotifyWhenDone stage={stage === 'building' ? 'building' : stage === 'ready' ? 'ready' : 'failed'} />
+              </AssistantTurn>
+            )}
+
+            {stage === 'answered' && reply && (
+              <AssistantTurn>
+                <div aria-live="polite">
+                  <Reply text={reply} />
+                </div>
+                <button type="button" onClick={handleNewApp} className={`${quietButton} -ml-2.5 mt-2`}>
+                  {t('create.build.newApp')}
+                </button>
               </AssistantTurn>
             )}
 
@@ -839,25 +966,52 @@ export default function NewProjectPage() {
                   </div>
                 </div>
 
+                {/* What the builder says about this build: what it does, what nobody has checked, a next step. */}
+                {(buildNotes || (buildFollowUp && tweaks.length === 0)) && (
+                  <AssistantTurn>
+                    {buildNotes && <BuildNotesView notes={buildNotes} isChange={false} />}
+                    {/* only the newest set is offered: the first one goes once a change has been asked for */}
+                    {buildFollowUp && tweaks.length === 0 && (
+                      <NextStepChips setKey={buildFollowUp.key} steps={buildFollowUp.nextSteps} disabled={!canAct || isTweaking || isReverting} onPick={sendChip} />
+                    )}
+                  </AssistantTurn>
+                )}
+
                 <FirstBuildSurvey projectId={savedProjectId} />
 
                 {tweaks.map((turn, i) => (
                   <div key={turn.id} className="space-y-6">
                     <UserMessage text={turn.text} />
                     <AssistantTurn>
-                      {turn.done === null ? (
+                      {turn.reply ? (
+                        <Reply text={turn.reply} />
+                      ) : turn.done === null ? (
                         <WorkingLine text={genDetail || genMessage || t('create.tweak.working')} />
                       ) : turn.done ? (
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                          <p className="text-success">
-                            {i === tweaks.length - 1 ? t('create.tweak.done') : t('create.tweak.doneVersion', { version: i + 2 })}
-                          </p>
-                          {i === tweaks.length - 1 && hasPreview && !showPanel && (
-                            <button type="button" onClick={() => setPreviewOpen(true)} className={quietButton}>
-                              {t('create.tweak.openPreview')}
-                            </button>
+                        <div className="space-y-3">
+                          {/* a change that left every file as it was says so in its notes instead of "applied" */}
+                          {changedApp(turn) && (
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                              <p className="text-success">
+                                {i === tweaks.length - 1 ? t('create.tweak.done') : t('create.tweak.doneVersion', { version: versionAfter(tweaks, i) })}
+                              </p>
+                              {i === tweaks.length - 1 && hasPreview && !showPanel && (
+                                <button type="button" onClick={() => setPreviewOpen(true)} className={quietButton}>
+                                  {t('create.tweak.openPreview')}
+                                </button>
+                              )}
+                            </div>
+                          )}
+                          {turn.notes && <BuildNotesView notes={turn.notes} isChange />}
+                          {i === tweaks.length - 1 && turn.nextSteps && turn.nextSteps.length > 0 && (
+                            <NextStepChips setKey={`turn-${turn.id}`} steps={turn.nextSteps} disabled={!canAct || isTweaking || isReverting} onPick={sendChip} />
                           )}
                         </div>
+                      ) : turn.busy ? (
+                        <>
+                          <p className="font-medium text-foreground">{t('create.build.busyTitle')}</p>
+                          <p className="mt-1 max-w-[65ch] text-muted">{ALL_FREE ? t('create.build.busyBodyFree') : t('create.build.busyBody')}</p>
+                        </>
                       ) : (
                         <p className="max-w-[65ch] text-danger">
                           {turn.error ? t('create.tweak.failed', { error: turn.error }) : t('create.tweak.failedGeneric')}
@@ -878,6 +1032,48 @@ export default function NewProjectPage() {
               {t('create.build.cancel')}
             </button>
           </div>
+        )}
+
+        {stage === 'answered' && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleReply();
+            }}
+            className="shrink-0 border-t border-border px-4 py-3 sm:px-6"
+          >
+            <div className="mx-auto flex w-full max-w-[680px] items-end gap-2 rounded-xl border border-border bg-surface p-1.5 pl-3 transition focus-within:border-accent/70">
+              <label htmlFor="create-reply" className="sr-only">
+                {t('create.answer.hint')}
+              </label>
+              <textarea
+                id="create-reply"
+                value={replyText}
+                onChange={(e) => setReplyText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    handleReply();
+                  }
+                }}
+                rows={1}
+                maxLength={2000}
+                placeholder={t('create.answer.hint')}
+                className="max-h-32 min-h-10 flex-1 resize-none bg-transparent py-2 text-foreground outline-none placeholder:text-subtle"
+              />
+              <button
+                type="submit"
+                disabled={!replyText.trim()}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent text-white transition hover:bg-accent-deep disabled:bg-card disabled:text-subtle"
+                aria-label={t('common.send')}
+                title={t('common.send')}
+              >
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 19V5m0 0l-7 7m7-7l7 7" />
+                </svg>
+              </button>
+            </div>
+          </form>
         )}
 
         {stage === 'ready' && (
@@ -931,13 +1127,13 @@ export default function NewProjectPage() {
 
       {showPanel && (
         <aside className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label={t('create.preview.title')}>
-          <PreviewPane onClose={() => setPreviewOpen(false)} actions={versionsMenu} />
+          <PreviewPane onClose={() => setPreviewOpen(false)} actions={versionsMenu} projectId={savedProjectId} publishedUrl={publishedUrl} onFixErrors={fixErrors} fixDisabled={fixDisabled} />
         </aside>
       )}
 
       {showSheet && (
         <div className="fixed inset-0 z-[60] flex flex-col bg-background" role="dialog" aria-modal="true" aria-label={t('create.preview.title')}>
-          <PreviewPane onClose={() => setPreviewOpen(false)} actions={versionsMenu} />
+          <PreviewPane onClose={() => setPreviewOpen(false)} actions={versionsMenu} projectId={savedProjectId} publishedUrl={publishedUrl} onFixErrors={fixErrors} fixDisabled={fixDisabled} />
         </div>
       )}
 
@@ -963,6 +1159,15 @@ const secondaryButton =
   'inline-flex min-h-10 items-center justify-center rounded-lg border border-border px-4 font-medium text-foreground transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50';
 const quietButton =
   'inline-flex min-h-10 items-center rounded-lg px-2.5 text-sm font-medium text-accent-hover transition hover:bg-surface';
+
+/** An answer in words, in the language of the message. */
+function Reply({ text }: { text: string }) {
+  return (
+    <p dir="auto" className="max-w-[65ch] whitespace-pre-wrap break-words text-foreground">
+      {text}
+    </p>
+  );
+}
 
 function UserMessage({ text, image }: { text: string; image?: string }) {
   return (

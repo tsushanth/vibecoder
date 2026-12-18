@@ -75,11 +75,28 @@ fun VibeBuildNavGraph() {
     LaunchedEffect(pushTap, currentRoute, isAuthenticated) {
         if (pushTap == null || !isAuthenticated || currentRoute == null || currentRoute in beforeTheApp) return@LaunchedEffect
         val tap = PushOpen.take() ?: return@LaunchedEffect
-        pushViewModel.onOpened(tap.kind)
+        if (tap.kind == com.kreativekoala.vibecoder.data.repository.NextStepPush.KIND) {
+            // An idea notice: its tap is recorded with its own token when the app's screen asks for the ideas.
+            if (tap.projectId != null && tap.token != null) com.kreativekoala.vibecoder.ui.nextstep.NextStepLink.offer(com.kreativekoala.vibecoder.ui.nextstep.NextStepLinkTap(tap.projectId, tap.token))
+        } else {
+            pushViewModel.onOpened(tap.kind)
+            // An Autopilot notice: the app's screen brings its Autopilot card into view.
+            if (tap.autopilot && tap.projectId != null) com.kreativekoala.vibecoder.ui.apps.autopilot.AutopilotLink.offer(tap.projectId)
+        }
         tap.projectId?.let { id ->
             navController.navigate(Screen.ProjectDetail.createRoute(id)) { launchSingleTop = true }
         }
     }
+
+    // Install lifecycle (no-ops while the feature is off): the screen the person was last on, the one-time notice and the one
+    // optional question, which appear only once they are past sign-in and the first-run screens.
+    LaunchedEffect(currentRoute) {
+        // The main route is skipped: its tabs report themselves (create, apps, browse, account).
+        if (currentRoute != null && currentRoute != Screen.Main.route) com.kreativekoala.vibecoder.lifecycle.LifecycleReporter.onScreen(currentRoute)
+    }
+    val inApp = isAuthenticated && currentRoute != null && currentRoute !in beforeTheApp
+    com.kreativekoala.vibecoder.ui.lifecycle.LifecycleDialogs(inApp = inApp)
+    com.kreativekoala.vibecoder.ui.lifecycle.LifecycleNotice(inApp = inApp)
 
     NavHost(
         navController = navController,

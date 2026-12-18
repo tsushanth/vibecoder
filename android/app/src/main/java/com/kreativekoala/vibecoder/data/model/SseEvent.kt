@@ -1,5 +1,6 @@
 package com.kreativekoala.vibecoder.data.model
 
+import com.google.gson.JsonElement
 import com.google.gson.annotations.SerializedName
 
 sealed class SseEvent {
@@ -8,6 +9,8 @@ sealed class SseEvent {
     ) : SseEvent()
 
     data class Status(
+        /** The real stage from a server that reports it ([com.kreativekoala.vibecoder.util.BuildStages]). */
+        val stage: String? = null,
         val phase: String = "",
         val message: String = "",
         val detail: String = "",
@@ -33,11 +36,22 @@ sealed class SseEvent {
         @SerializedName("bundleSize") val bundleSizeAlt: Int? = null,
         val files: List<ProjectFile>? = null,
         @SerializedName("generation_time") val generationTime: String? = null,
-        @SerializedName("generationTime") val generationTimeAlt: String? = null
+        @SerializedName("generationTime") val generationTimeAlt: String? = null,
+        /** What the builder said about this build or change. Absent from older servers. */
+        val notes: BuildNotes? = null,
+        /** Up to three suggested next changes (raw JSON, read with [NextStepsParser]). Absent unless asked for and switched on. */
+        val nextSteps: JsonElement? = null,
+        /** One plain line that repeats [notes]; never shown. */
+        val summary: String? = null
     ) : SseEvent()
+
+    /** A question about the app was answered in words: nothing was built or changed. */
+    data class Reply(val reply: String) : SseEvent()
 
     data class Error(
         val error: String,
-        @SerializedName("systemBusy") val systemBusy: Boolean = false
+        @SerializedName("systemBusy") val systemBusy: Boolean = false,
+        /** The connection broke, so what the server did is not known (set by the app, never by the server). */
+        val connectionLost: Boolean = false
     ) : SseEvent()
 }

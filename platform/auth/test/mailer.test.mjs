@@ -83,3 +83,12 @@ test('sendMessage: a hung provider is aborted by the timeout', async () => {
     const m = createResendMailer({ apiKey: 're_testkey12345', from: 'login@mail.vibebuild.cc', timeoutMs: 20, fetchImpl: (u, init) => new Promise((_, rej) => init.signal.addEventListener('abort', () => rej(new Error('aborted')))) });
     await assert.rejects(() => m.sendMessage({ to: 'a@example.com', subject: 's', text: 't' }), /aborted/);
 });
+
+test('sendCode sends the approved sign-in code email, word for word, to one recipient', async () => {
+    const r = rig(); const m = createResendMailer({ apiKey: 're_testkey12345', from: 'login@mail.vibebuild.cc', fetchImpl: r.fetchImpl });
+    await m.sendCode({ to: 'a@example.com', appId: 'my-app', code: '042042' });
+    assert.deepEqual(JSON.parse(r.calls[0].init.body), {
+        from: 'login@mail.vibebuild.cc', to: ['a@example.com'], subject: 'Your sign-in code',
+        text: 'Your sign-in code for my-app, an app made with VibeBuild, is 042042. It works once and expires in 10 minutes.\n\nIf you did not ask for this, you can ignore this email and nobody can sign in without the code.',
+    });
+});

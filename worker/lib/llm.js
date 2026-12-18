@@ -53,14 +53,18 @@ export class OpenRouterClient {
         this.breakers.set(model, b);
     }
 
-    /** Returns { text, finish, costUsd, usage }. Throws ProviderError or BudgetExceededError. */
-    async chat({ model, messages, maxTokens = 24000, temperature = 0.4, timeoutMs = 150000, deadline = Infinity }) {
+    /**
+     * Returns { text, finish, costUsd, usage }. Throws ProviderError or BudgetExceededError.
+     * maxAttempts: tries for this call. breaker:false: a failure here does not count against the model. extra: more body fields.
+     * retryTimeouts:false: a call that ran into timeoutMs is not asked again, so the caller can turn to another model while there is time.
+     */
+    async chat({ model, messages, maxTokens = 24000, temperature = 0.4, timeoutMs = 150000, deadline = Infinity, maxAttempts = this.maxAttempts, breaker = true, retryTimeouts = true, extra = null }) {
         this.rollDay();
         if (this.spentToday > this.dailyBudgetUsd) throw new BudgetExceededError(`daily budget of $${this.dailyBudgetUsd} reached`);
         let tokens = maxTokens;
         let lastErr = new ProviderError('no attempt made', { retryable: true });
-        for (let i = 0; i < this.maxAttempts; i++) {
-            const last = i === this.maxAttempts - 1;
+        for (let i = 0; i < maxAttempts; i++) {
+            const last = i === maxAttempts - 1;
             // overall build deadline: never start (or keep waiting on) a call past it
             const remaining = deadline - this.now();
             if (remaining < 3000) { const e = new ProviderError('deadline exceeded', { retryable: false }); e.deadline = true; throw e; }
@@ -70,14 +74,14 @@ export class OpenRouterClient {
                 const res = await this.fetchImpl(`${this.baseUrl}/chat/completions`, {
                     method: 'POST',
                     headers: { Authorization: `Bearer ${this.apiKey}`, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ model, messages, max_tokens: tokens, temperature, usage: { include: true } }),
+                    body: JSON.stringify({ model, messages, max_tokens: tokens, temperature, usage: { include: true }, ...extra }),
                     signal: ctrl.signal,
                 });
                 const raw = await res.text();
                 if (!res.ok) {
                     const retryable = res.status === 429 || res.status >= 500;
                     lastErr = new ProviderError(`HTTP ${res.status}`, { retryable, status: res.status });
-                    if (!retryable) { this.recordFailure(model); throw lastErr; }
+                    if (!retryable) { if (breaker) this.recordFailure(model); throw lastErr; }
                     if (!last) { await this.sleep(this.backoffMs(i)); continue; }
                     break;
                 }
@@ -88,6 +92,7 @@ export class OpenRouterClient {
                 const text = c?.message?.content;
                 if (!text) {
                     lastErr = new ProviderError('empty reply', { retryable: true });
+                    lastErr.costUsd = cost; // paid for, though nothing came back
                     // reasoning models can spend the whole budget thinking: retry with more room
                     if (c?.finish_reason === 'length') tokens = Math.min(tokens * 2, 48000);
                     if (!last) { await this.sleep(this.backoffMs(i)); continue; }
@@ -98,12 +103,13 @@ export class OpenRouterClient {
             } catch (e) {
                 if (e instanceof ProviderError && (!e.retryable || e.deadline)) throw e;
                 lastErr = e instanceof ProviderError ? e : new ProviderError(e?.name === 'AbortError' ? 'timeout' : String(e?.message || e), { retryable: true });
+                if (e?.name === 'AbortError' && !retryTimeouts) break;
                 if (!last) { await this.sleep(this.backoffMs(i)); continue; }
             } finally {
                 clearTimeout(timer);
             }
         }
-        this.recordFailure(model);
+        if (breaker) this.recordFailure(model);
         throw lastErr;
     }
 }

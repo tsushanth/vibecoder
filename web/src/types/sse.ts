@@ -1,5 +1,9 @@
+import type { BuildNotes } from '@/lib/collaborator';
+
 export interface SSEStatusEvent {
   type: 'status';
+  /** The real stage (queued, generating, checking, repairing) from a build server that reports it; absent from older ones. */
+  stage?: string;
   phase: string;
   message: string;
   detail: string;
@@ -36,6 +40,18 @@ export interface SSEResultEvent {
   limit?: number;
   remaining?: number;
   unlimited?: boolean;
+  /** What the builder said about it. Only sent to a client that asked for notes. */
+  notes?: BuildNotes;
+  /** Up to three ideas for the next change (read with readNextSteps) and a one-line summary. Only sent to a client that asked. */
+  nextSteps?: unknown;
+  summary?: unknown;
+}
+
+/** A greeting or a question answered in words: nothing was built or changed. Only sent to a client that asked for answers. */
+export interface SSEReplyEvent {
+  type: 'reply';
+  success?: boolean;
+  reply: string;
 }
 
 export interface SSEErrorEvent {
@@ -60,4 +76,4 @@ export interface SSEQuestionEvent {
   question: unknown;
 }
 
-export type SSEEvent = SSEQueuedEvent | SSEStatusEvent | SSEResultEvent | SSEErrorEvent | SSEQuestionEvent;
+export type SSEEvent = SSEQueuedEvent | SSEStatusEvent | SSEResultEvent | SSEReplyEvent | SSEErrorEvent | SSEQuestionEvent;

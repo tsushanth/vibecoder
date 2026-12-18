@@ -21,13 +21,19 @@ android {
         applicationId = "com.kreativekoala.vibecoder"
         minSdk = 26
         targetSdk = 36
-        versionCode = 82
-        versionName = "2.7.6"
+        versionCode = 95
+        versionName = "2.7.19"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
+        // Install lifecycle record (daily heartbeat) and the short questions after a problem. OFF unless ALL of these hold: this flag,
+        // a non-empty https base URL and key, and the person's Allow. Empty URL and key by default: nothing is sent, scheduled or recorded.
+        // Test build: `-PlifecycleDefault=true -PlifecycleBaseUrl=https://<ref>.supabase.co/functions/v1/lifecycle -PlifecycleAppKey=<key>`.
+        buildConfigField("boolean", "LIFECYCLE_DEFAULT", (project.findProperty("lifecycleDefault") as String?) ?: "false")
+        buildConfigField("String", "LIFECYCLE_BASE_URL", "\"${(project.findProperty("lifecycleBaseUrl") as String?) ?: ""}\"")
+        buildConfigField("String", "LIFECYCLE_APP_KEY", "\"${(project.findProperty("lifecycleAppKey") as String?) ?: ""}\"")
     }
 
     signingConfigs {
@@ -150,8 +156,14 @@ dependencies {
     // Image loading
     implementation("io.coil-kt:coil-compose:2.7.0")
 
+    // QR code of a published app's address (first-visitor kit); pure Java, no Android dependencies
+    implementation("com.google.zxing:core:3.5.3")
+
     // DataStore
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+
+    // WorkManager (the once-a-day install record, see lifecycle/)
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
 
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
@@ -186,6 +198,8 @@ dependencies {
     // ---- Tests ----
     testImplementation("junit:junit:4.13.2")
     testImplementation("io.mockk:mockk:1.13.13")
+    // Real org.json for plain-JVM unit tests (the Android SDK copy is a "not mocked" stub); the lifecycle payload tests build and parse JSON.
+    testImplementation("org.json:json:20231013")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
     // Must match the OkHttp that actually resolves at runtime (a 5.0.0-alpha.14 pulled in by a kit module wins conflict resolution
     // over the 4.12.0 declared above; mockwebserver 4.x then fails with NoClassDefFoundError).

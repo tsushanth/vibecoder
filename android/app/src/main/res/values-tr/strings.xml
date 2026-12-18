@@ -21,6 +21,7 @@
     <string name="delete_label">Sil</string>
     <string name="public_label">Herkese Açık</string>
     <string name="private_label">Özel</string>
+    <string name="unlisted_label">Liste dışı</string>
     <string name="sign_out">Çıkış Yap</string>
 
     <!-- Tabs -->
@@ -210,19 +211,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">Uygulamanız yayında!</string>
-    <string name="publish_sheet_subtitle">Dünyayla paylaşın ve uygulamanızdaki reklamlardan kazanmaya başlayın.</string>
     <string name="publish_sheet_open_browser">Tarayıcıda Aç</string>
     <string name="publish_sheet_share">App\'i Paylaş</string>
-    <string name="publish_sheet_monetize">Reklam Monetizasyonunu Etkinleştir →</string>
     <string name="publish_sheet_done">Tamam</string>
     <string name="publish_sheet_share_text">VibeBuild ile oluşturduğum uygulamaya bakın! %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">Monetizasyon</string>
-    <string name="monetize_revenue_label">Bu ayki gelir</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Reklam Monetizasyonunu Etkinleştir →</string>
-    <string name="monetize_description">İnsanlar uygulamanızı kullandığında para kazanın. Reklam yerleştiriyor ve aylık ödeme yapıyoruz.</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id">YOUR_FACEBOOK_APP_ID</string>
@@ -324,8 +317,9 @@
     <string name="build_phase_generate">Oluştur</string>
     <string name="build_phase_validate">Doğrula</string>
     <string name="build_phase_fix">Düzelt</string>
-    <string name="build_phase_polish">Cilala</string>
     <string name="build_phase_verify">Denetle</string>
+    <string name="build_stage_queued">Bekliyor</string>
+    <string name="build_stage_done">Bitti</string>
     <string name="build_chat_plan_title">İşte planım</string>
     <string name="build_chat_build_this">Bunu oluştur</string>
     <string name="build_chat_edit_prompt">İstemi düzenle</string>
@@ -400,8 +394,8 @@
     <string name="domain_invalid_own_address">vibebuild.cc adresi değil, kendi alan adınızı kullanın</string>
     <string name="custom_domain_unavailable">Özel alan adları şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.</string>
     <string name="custom_domain_pro_feature">Özel alan adları bir Pro özelliğidir</string>
-    <string name="live_preview_monetize_soon">Gelir elde et (Yakında)</string>
     <string name="live_preview_change_hint">Neyi değiştirmek istersiniz?</string>
+    <string name="live_preview_change_hint_after_down">Ne değişmeli?</string>
     <string name="live_preview_feedback_thanks">Geri bildiriminiz için teşekkürler!</string>
     <string name="live_preview_feedback_ask">Nasıl buldunuz?</string>
     <string name="cd_thumbs_up">Beğen</string>
@@ -409,9 +403,6 @@
     <string name="cd_improve_app">Bu uygulamayı geliştir</string>
     <string name="cd_dismiss">Kapat</string>
     <string name="project_detail_export_android">Android Uygulamasını Dışa Aktar</string>
-    <string name="project_detail_preview_iphone">iPhone\'da Önizle (Expo Go)</string>
-    <string name="project_detail_ads_review">Yayındaki uygulamanızda gösterilen reklamlardan gelir elde edin. Reklam monetizasyonu şu anda incelemede ve yakında kullanıma sunulacak.</string>
-    <string name="project_detail_coming_soon">Yakında</string>
     <string name="project_detail_building_apk">APK oluşturuluyor...</string>
     <string name="apps_pro_never_wait">Pro kullanıcıları asla beklemez</string>
     <string name="apps_pro_never_wait_body">Ücretsiz oluşturucular paylaşımlıdır. Pro ile öncelikli sıra, daha hızlı derlemeler ve sıfır hata elde edersiniz.</string>
@@ -557,4 +548,136 @@
     <string name="main_tweak_reminder_banner">İlk uygulaman bir değişikliğe hazır. Ince ayar yapmak için dokun.</string>
     <string name="ask_something_else">Başka bir şey</string>
     <string name="ask_own_hint">Ne istediğinizi yazın</string>
+    <string name="build_notes_built">Ne yapıyor</string>
+    <string name="build_notes_changed">Neler değişti</string>
+    <string name="build_notes_unchanged">Uygulamada hiçbir şey değiştirilmedi.</string>
+    <string name="build_notes_unchecked">Henüz kontrol edilmedi</string>
+    <string name="build_notes_next">Sonraki adım</string>
+    <string name="answer_reply_hint">Yanıtlayın veya yapılacak uygulamayı anlatın</string>
+    <string name="preview_error_title">Bu uygulamada bir hata oluştu</string>
+    <string name="preview_error_fix">Düzelt</string>
+    <string name="preview_error_dismiss">Kapat</string>
+    <string name="preview_error_request">Önizlemedeki bu hatayı düzelt: %1$s</string>
+
+    <!-- Collected data: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="app_data_title">Toplanan veriler</string>
+    <string name="app_data_hint">İnsanların yayınlanan uygulamanıza gönderdikleri. Bunu yalnızca siz görebilirsiniz.</string>
+    <string name="app_data_show">Verileri göster</string>
+    <string name="app_data_hide">Verileri gizle</string>
+    <string name="app_data_loading">Veriler yükleniyor…</string>
+    <string name="app_data_retry">Tekrar dene</string>
+    <string name="app_data_empty">Henüz hiçbir şey toplanmadı.</string>
+    <string name="app_data_target_published">Yayınlanan uygulama</string>
+    <string name="app_data_target_preview">Önizleme (test verileri)</string>
+    <string name="app_data_table_line">%1$s · Satır: %2$d</string>
+    <string name="app_data_access_owner">Herkes yalnızca kendi girdilerini okur</string>
+    <string name="app_data_access_public_read">Oturum açmış olsun olmasın herkes</string>
+    <string name="app_data_access_authenticated">Oturum açmış herkes</string>
+    <string name="app_data_access_private">Uygulamada hiç kimse</string>
+    <string name="app_data_access_inbox">Siz ve herkes kendi girdileri için</string>
+    <string name="app_data_not_shown">Bu girdiler kişilere ait olduğu için burada gösterilmez.</string>
+    <string name="app_data_view">Satırları göster</string>
+    <string name="app_data_close">Kapat</string>
+    <string name="app_data_no_rows">Bu tabloda satır yok.</string>
+    <string name="app_data_submitter">Gönderen</string>
+    <string name="app_data_created_at">Eklenme</string>
+    <string name="app_data_cut_note">Uzun metinler burada kısaltılır.</string>
+    <string name="app_data_page">Sayfa %1$d</string>
+    <string name="app_data_previous">Önceki</string>
+    <string name="app_data_next">Sonraki</string>
+    <string name="app_data_delete">Sil</string>
+    <string name="app_data_delete_person">Bu kişiye ait her şeyi sil</string>
+    <string name="app_data_delete_row_title">Bu satır silinsin mi?</string>
+    <string name="app_data_delete_row_message">Bu işlem geri alınamaz.</string>
+    <string name="app_data_delete_person_title">Bu kişiye ait her şey silinsin mi?</string>
+    <string name="app_data_delete_person_message">Bu işlem, kişinin tüm tablolardaki girdilerini, yüklediği dosyaları ve oturum açma bilgilerini siler. Geri alınamaz.</string>
+    <string name="app_data_row_deleted">Satır silindi.</string>
+    <string name="app_data_person_deleted">Bu kişiye ait her şey silindi.</string>
+    <string name="app_data_error_unauthorized">Verileri görmek için tekrar oturum açın.</string>
+    <string name="app_data_error_forbidden">Bu uygulamanın verilerini yalnızca uygulamayı oluşturan kişi görebilir.</string>
+    <string name="app_data_error_rate_limited">Çok fazla istek gönderildi. Bir dakika bekleyip tekrar deneyin.</string>
+    <string name="app_data_error_too_large">Bu, burada gösterilemeyecek kadar büyük.</string>
+    <string name="app_data_error_network">Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar deneyin.</string>
+    <string name="app_data_error_other">Bir şeyler ters gitti. Tekrar deneyin.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">Sırada ne var?</string>
+    <string name="nxt_idea_dark_mode">Seçimimi hatırlayan bir anahtarla karanlık mod ekle</string>
+    <string name="nxt_idea_save_here">Kayıtlarımı bu cihaza kaydet, bir sonraki sefer de burada olsunlar</string>
+    <string name="nxt_idea_export_csv">Kayıtlarımı CSV dosyasına aktarmama izin ver</string>
+    <string name="nxt_idea_chart">Kayıtlarımın zaman içindeki değişimini gösteren bir grafik ekle</string>
+    <string name="nxt_idea_search">Listeye bir arama kutusu ve filtreler ekle</string>
+    <string name="nxt_idea_edit_delete">Kayıtları düzenlememe ve silmeme izin ver</string>
+    <string name="nxt_idea_categories">Kayıtları kategorilere ayırmama izin ver</string>
+    <string name="nxt_idea_stats">Toplamları, ortalamaları ve seri günlerini göster</string>
+    <string name="nxt_idea_goal">Bir hedef belirlememe izin ver ve ilerlememi göster</string>
+    <string name="nxt_idea_sound">Sessize alma düğmesi olan ses efektleri ekle</string>
+    <string name="nxt_idea_best_score">En yüksek skorumu bu cihazda sakla</string>
+    <string name="nxt_idea_levels">Kolay, orta ve zor seviyeler ekle</string>
+    <string name="nxt_idea_touch_controls">Ekranda dokunmatik kontroller ekle</string>
+    <string name="nxt_idea_pause">Bir duraklatma düğmesi ekle</string>
+    <string name="nxt_idea_share">Sonucumu paylaşmak için bir düğme ekle</string>
+    <string name="nxt_idea_mobile">Düzeni küçük telefon ekranlarına daha iyi uyacak şekilde ayarla</string>
+    <string name="nxt_idea_animations">Akıcı animasyonlar ekle</string>
+    <string name="nxt_idea_print">Temiz bir düzene sahip bir yazdır düğmesi ekle</string>
+    <string name="nxt_idea_undo">Bir geri al düğmesi ekle</string>
+    <string name="nxt_idea_settings">Süreler ve renkler gibi ayarları değiştirmeme izin ver</string>
+    <string name="nxt_idea_contact">Bana ulaşmak için e-posta uygulamamı açan bir düğme ekle</string>
+    <string name="nxt_idea_faq">Bir soru ve cevap bölümü ekle</string>
+    <string name="nxt_idea_colors">Vurgu rengini seçmeme izin ver</string>
+    <string name="nxt_idea_reset">Temizlemeden önce soran bir sıfırla düğmesi ekle</string>
+    <string name="nxt_idea_quiz_more">Daha fazla soru ve bir final skor ekranı ekle</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">Uygulamalarım için öneriler</string>
+    <string name="nsug_settings_subtitle">Oluşturduğunuz bir uygulamaya neler ekleyebileceğinize dair fikirlerin yer aldığı bildirimleri ara sıra alın. Bu ayar tüm uygulamalarınız için geçerlidir.</string>
+    <string name="nsug_project_title">Bu uygulama için öneriler</string>
+    <string name="nsug_project_subtitle">Bu uygulamaya neler ekleyebileceğinize dair fikirlerin yer aldığı bildirimler alın.</string>
+    <string name="nsug_project_off_account">Öneriler tüm uygulamalarınız için kapalı. Hesap bölümünden açabilirsiniz.</string>
+    <string name="nsug_save_failed">Kaydedilemedi. Tekrar deneyin.</string>
+    <string name="nsug_channel_name">Uygulamalarınız için fikirler</string>
+    <string name="nsug_channel_desc">Oluşturduğunuz bir uygulamaya neler ekleyebileceğinize dair ara sıra gelen fikirler</string>
+    <string name="nsug_notice_title">Uygulamanız için fikirler</string>
+    <string name="nsug_notice_body_one">Sırada neler ekleyebileceğinize dair bir fikir. Görmek için dokunun.</string>
+    <string name="nsug_notice_body_many">Sırada neler ekleyebileceğinize dair %1$d fikir. Görmek için dokunun.</string>
+    <string name="nsug_action_stop_app">Bu uygulama için durdur</string>
+    <string name="nsug_action_stop_all">Tümünü durdur</string>
+    <string name="nsug_stopped_app">Bu uygulama için durduruldu.</string>
+    <string name="nsug_stopped_all">Tüm uygulamalarınız için durduruldu.</string>
+
+    <string name="lc_consent_title">Sorunları düzeltmemize yardım eder misiniz?</string>
+    <string name="lc_consent_body">VibeBuild uygulamasının kendi sunucumuza günde bir kez anonim kullanım bilgisi göndermesine izin verin: rastgele bir uygulama kimliği, uygulama sürümü, telefon modeli, Android sürümü, ülke, dil ve son ekran veya hata türü. Bir sorundan sonra sorduğumuz soruyu yanıtlarsanız, yanıtınızı ve yazdığınız notu göndeririz. Bunu sorunları bulup düzeltmek için kullanırız. Uygulama fikirlerinizi, istemlerinizi veya oluşturduğunuz uygulamaları asla göndermeyiz ve rastgele kimlik hesabınıza bağlı değildir. Bunu istediğiniz zaman Hesap bölümünden kapatabilirsiniz.</string>
+    <string name="lc_consent_allow">İzin ver</string>
+    <string name="lc_settings_title">Anonim kullanım bilgisi</string>
+    <string name="lc_settings_subtitle">VibeBuild uygulamasına günlük anonim kayıt gönderin ve sorunlardan sonra kısa soruları yanıtlayın</string>
+    <string name="lc_prompt_send">Gönder</string>
+    <string name="lc_prompt_not_now">Şimdi değil</string>
+    <string name="lc_prompt_never">Bir daha sorma</string>
+    <string name="lc_prompt_note_hint">Başka bir şey var mı? (isteğe bağlı, kişisel bilgi yok)</string>
+    <string name="lc_q_build_failed">Derlemeniz çalışmadı. Ne oldu?</string>
+    <string name="lc_q_build_slow">Derlemeniz çok uzun sürdü. Ne oldu?</string>
+    <string name="lc_q_preview_failed">Önizleme yüklenmedi. Ne oldu?</string>
+    <string name="lc_q_publish_failed">Yayınlama çalışmadı. Ne oldu?</string>
+    <string name="lc_q_return">Tekrar hoş geldiniz. Sizi ne uzak tuttu?</string>
+    <string name="lc_o_broke">Hata gösterdi veya durdu</string>
+    <string name="lc_o_slow">Çok yavaştı</string>
+    <string name="lc_o_wrong">Sonuç istediğim gibi değildi</string>
+    <string name="lc_o_other">Başka bir şey</string>
+    <string name="lc_r_not_working">İyi çalışmıyordu</string>
+    <string name="lc_r_forgot">Unuttum</string>
+    <string name="lc_r_other_tool">Başka bir araç kullandım</string>
+    <string name="lc_r_busy">Sadece meşguldüm</string>
+    <string name="lc_notice_body">VibeBuild, kendi sunucumuza günde bir kez anonim kullanım bilgisi gönderir: rastgele bir uygulama kimliği, uygulama sürümü, telefon modeli, Android sürümü, ülke, dil ve son ekran veya hata türü. Bir sorundan sonra sorduğumuz soruyu yanıtlarsanız, yanıtınızı ve yazdığınız notu göndeririz. Bunu sorunları bulup düzeltmek için kullanırız. Uygulama fikirlerinizi, istemlerinizi veya oluşturduğunuz uygulamaları asla göndermeyiz ve rastgele kimlik hesabınıza bağlı değildir. Bunu istediğiniz zaman Hesap bölümünden kapatabilirsiniz.</string>
+    <string name="lc_notice_ok">Anladım</string>
+    <string name="lc_notice_turn_off">Kapat</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">Kullanım verilerimi sil</string>
+    <string name="lifecycle_delete_subtitle">Bu yükleme için tuttuğumuz anonim kullanım kaydını kaldırır ve kullanım paylaşımını kapatır.</string>
+    <string name="lifecycle_delete_id">Yükleme kimliği: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">Kullanım verileri silinsin mi?</string>
+    <string name="lifecycle_delete_confirm_body">Bu işlem, %1$s yükleme kimliği için sunucumuzda tuttuğumuz kullanım kaydını ve yanıtları siler ve bu telefonda kullanım paylaşımını kapatır. Geri alınamaz.</string>
+    <string name="lifecycle_delete_confirm_ok">Sil</string>
+    <string name="lifecycle_delete_cancel">İptal</string>
+    <string name="lifecycle_delete_done">Kullanım verileriniz silindi. Kullanım paylaşımı kapalı.</string>
+    <string name="lifecycle_delete_failed">Şu anda silinemedi. Hiçbir şey değişmedi. Lütfen daha sonra tekrar deneyin.</string>
 </resources>

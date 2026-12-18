@@ -2,15 +2,18 @@ import express from 'express';
 import { supabase, supabaseAdmin } from '../config/database.js';
 import { verifiedUserId } from '../lib/verifiedUser.js';
 import { recordSignupSource } from '../lib/signupSource.js';
-import { removeSites, disableSiteApps, projectSiteSubdomains } from '../lib/siteRemoval.js';
+import { removeSites, disableSiteApps } from '../lib/siteRemoval.js';
+import { resolveDeletionTargets } from '../lib/deletionTargets.js';
 import { appEvents, buildEvents, sourceFromRequest } from '../lib/appEventsInstance.js';
+import { releaseDomainsForProjects } from '../services/domainService.js';
 import { channelEvents } from '../lib/channelEventsInstance.js';
 import { deleteAccountExternalData } from '../lib/accountCleanup.js';
 import { noteSignup } from '../lib/outreachEventsInstance.js';
 import { costGuard, sendRefusal } from '../lib/costGuard.js';
+import { reportFailure } from '../lib/failureReporter.js';
 
 // `externalCleanup` removes what lives outside the main database (GitHub repos, screenshots, stored keys); injectable for tests.
-const defaultExternalCleanup = (args) => deleteAccountExternalData({ ...args, storage: (supabaseAdmin || supabase).storage });
+const defaultExternalCleanup = async (args) => deleteAccountExternalData({ ...args, removeDomain: args.removeDomain || (await import('../services/domainService.js')).removeDomain, storage: (supabaseAdmin || supabase).storage });
 
 export function createAuthRouter({ verifyUser = verifiedUserId, externalCleanup = defaultExternalCleanup, admin = supabaseAdmin, events = appEvents } = {}) {
 const router = express.Router();
@@ -32,28 +35,56 @@ router.delete('/account', async (req, res) => {
             const { error } = await build(supabase.from(table));
             if (error) { failed.push(table); console.warn(`Warning: failed to delete from ${table}:`, error.message); }
         };
-        const { data: mine, error: mineError } = await supabase.from('projects').select('id, preview_url, github_repo').eq('creator_id', userId);
+        const { data: mine, error: mineError } = await supabase.from('projects').select('id, preview_url, published_url, github_repo').eq('creator_id', userId);
         // Without the project list the repos, screenshots and keys cannot be found, and the login must not be removed over data we could not see.
         if (mineError) return res.status(500).json({ error: 'Could not delete all account data. Please try again.', failed: ['projects'] });
         const projectIds = (mine || []).map((p) => p.id);
         // The sites to take off the deploy server, read now because the rows that name them are deleted next.
         let siteRows = [];
-        if (projectIds.length) { const { data } = await supabase.from('deployments').select('subdomain').in('project_id', projectIds); siteRows = data || []; }
-        const sites = [...new Set([...projectSiteSubdomains({ deployments: siteRows }), ...(mine || []).flatMap((p) => projectSiteSubdomains({ previewUrl: p.preview_url }))])];
-        // The private GitHub repos, preview screenshots and stored app keys are removed FIRST, while the rows that name them still exist: if
-        // any step fails the request stops here with everything else intact, and a retry finds the same list (each step is idempotent).
         if (projectIds.length) {
-            const external = await externalCleanup({ projects: mine, subdomains: sites, proxyAdmin: req.app.locals.proxyAdmin });
+            const { data, error } = await supabase.from('deployments').select('id, subdomain').in('project_id', projectIds);
+            if (error) return res.status(500).json({ error: 'Could not delete all account data. Please try again.', failed: ['deployments'] });
+            siteRows = data || [];
+        }
+        // Only sites and repos shown to belong to these projects alone are touched (lib/deletionTargets.js).
+        const resolve = () => resolveDeletionTargets({ db: supabase, projects: mine || [], deployments: siteRows });
+        const targets = projectIds.length ? await resolve() : { sites: [], repos: [], kept: [], unchecked: [] };
+        if (targets.unchecked.length) return res.status(500).json({ error: 'Could not delete all account data. Please try again.', failed: ['ownership'] });
+        // The private GitHub repos, preview screenshots and stored app keys are removed FIRST, while the rows that name them still exist: if
+        // a step fails the request stops here with everything else intact, and a retry finds the same list (each step is idempotent).
+        // A repo the build server refuses to delete does not stop it (`left`): it is recorded below and the account is still deleted.
+        const leftOutside = [];
+        if (projectIds.length) {
+            const external = await externalCleanup({ projects: mine, repos: targets.repos, subdomains: targets.sites, deploymentIds: siteRows.map((d) => d.id).filter(Boolean), db: supabase, removeDomain: req.app.locals.removeDomain, proxyAdmin: req.app.locals.proxyAdmin });
             if (external.failed.length) return res.status(500).json({ error: 'Could not delete all account data. Please try again.', failed: external.failed });
+            leftOutside.push(...(external.left || []));
         }
         await run('project_chats', (q) => q.delete().eq('user_id', userId));
+        // Ratings: the person's own, and those left on their apps. Nothing else removes them (no foreign key), and the ratings of their
+        // apps go while the project list can still be read, so a retry finds them.
+        await run('project_feedback', (q) => q.delete().eq('user_id', userId));
+        if (projectIds.length) await run('project_feedback', (q) => q.delete().in('project_id', projectIds));
+        // The device address notifications were sent to (iOS; the Android one is a column of the users row deleted below).
+        await run('push_tokens', (q) => q.delete().eq('user_id', userId));
+        if (projectIds.length) await releaseDomainsForProjects(projectIds); // custom addresses first: the deployment rows name them
         if (projectIds.length) await run('deployments', (q) => q.delete().in('project_id', projectIds));
         await run('projects', (q) => q.delete().eq('creator_id', userId));
         // Once the projects are gone nothing names their sites any more, so take them down now, even if a later step fails and the
-        // user retries. A deploy-server failure is logged and reported but never blocks the deletion.
-        if (!failed.includes('projects')) {
-            await disableSiteApps(req.app.locals.proxyAdmin, sites);
-            await removeSites(sites);
+        // user retries. A deploy-server failure is logged and reported but never blocks the deletion. Ownership is checked again
+        // first: with the rows gone a name is free, and one that somebody has taken since is no longer ours to remove.
+        const leftovers = [...leftOutside];
+        if (!failed.includes('projects') && targets.sites.length) {
+            const now = await resolve();
+            const sites = targets.sites.filter((s) => now.sites.includes(s));
+            if (now.unchecked.includes('sites')) leftovers.push('sites');
+            const apps = await disableSiteApps(req.app.locals.proxyAdmin, sites);
+            if (apps.failed.length && req.app.locals.proxyAdmin?.configured) leftovers.push('proxy');
+            if ((await removeSites(sites)).failed.length && !leftovers.includes('sites')) leftovers.push('sites');
+        }
+        const leftBehind = leftovers.length || targets.kept.length;
+        if (leftBehind) {
+            console.warn(`[delete-account] cleanup incomplete, failed=${leftovers.join(',') || 'none'} kept=${targets.kept.length}`);
+            reportFailure('delete:cleanup', new Error('a deleted account left something outside the database'), { failed: leftovers.join(',') || 'none', kept: String(targets.kept.length) });
         }
         await run('coin_transactions', (q) => q.delete().eq('user_id', userId));
         await run('user_coins', (q) => q.delete().eq('user_id', userId));
@@ -74,7 +105,8 @@ router.delete('/account', async (req, res) => {
 
         // Kept without the user id, so deletions can still be counted.
         appEvents.emit('account_deleted', { props: { source: sourceFromRequest(req) } });
-        res.json({ success: true, message: 'Account deleted successfully' });
+        const message = leftovers.length ? 'Account deleted. Some stored copies could not be removed yet.' : 'Account deleted successfully';
+        res.json({ success: true, message, ...(leftBehind ? { cleanup: { failed: leftovers, kept: targets.kept.length } } : {}) });
     } catch (error) {
         console.error('Account deletion error:', error);
         res.status(500).json({ error: 'Failed to delete account' });

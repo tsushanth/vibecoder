@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Publish card (link, visibility, security findings) and the Create screen build limit line. Report items 7 and 10. -->
+<resources>
+    <string name="publish_visibility_link">લિંક ધરાવતી કોઈપણ વ્યક્તિને દેખાય છે</string>
+    <string name="publish_security_none">કોઈ સુરક્ષા સમસ્યા મળી નથી</string>
+    <string name="publish_security_public_admin">એક એડમિન પેજ જે કોઈપણ ખોલી શકે છે</string>
+    <string name="publish_security_secret_in_code">કોડમાં કી અથવા પાસવર્ડ લખેલો છે</string>
+    <string name="publish_security_anyone_can_delete">કોઈપણ પંક્તિઓ કાઢી શકે છે</string>
+    <string name="create_builds_left_today">આજે %2$d માંથી %1$d બિલ્ડ બાકી છે</string>
+</resources>

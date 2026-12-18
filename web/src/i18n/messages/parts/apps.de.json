@@ -118,9 +118,15 @@
       "domainActive": "Aktiv",
       "domainVerified": "Bestätigt, Zertifikat ist unterwegs",
       "domainPending": "Warte auf DNS",
+      "domainFailed": "Noch nicht verbunden. Prüfe die Einträge unten.",
       "remove": "Entfernen",
       "removing": "Wird entfernt...",
       "dnsIntro": "Füge diesen Eintrag dort hinzu, wo du deine Domain verwaltest, und prüfe ihn dann hier.",
+      "dnsRootIntro": "Dies ist eine Root-Domain. Füge beide Einträge dort hinzu, wo du deine Domain verwaltest, und prüfe sie dann hier.",
+      "dnsOwnership": "Der letzte Eintrag (Typ TXT) belegt, dass der Name dir gehört. Deine Domain geht erst live, wenn er zusammen mit dem anderen Eintrag hinzugefügt wird.",
+      "dnsSelfCheck": "Ansehen, was wir sehen können",
+      "dnsSelfChecking": "Wird geprüft...",
+      "domainWaitingCert": "Dein DNS ist korrekt. Wir stellen das Zertifikat aus, was normalerweise ein bis zwei Minuten dauert.",
       "dnsType": "Typ",
       "dnsName": "Name",
       "dnsValue": "Wert",
@@ -130,7 +136,19 @@
       "adding": "Wird hinzugefügt...",
       "listTitle": "In Entdecken anzeigen",
       "listHint": "Andere können diese App auf der öffentlichen Seite Entdecken finden, öffnen und remixen. Dein Name erscheint als Vorname mit Initiale. Standardmäßig aus.",
-      "listFailed": "Die Einstellung wurde nicht gespeichert. Versuche es erneut."
+      "listFailed": "Die Einstellung wurde nicht gespeichert. Versuche es erneut.",
+      "linkLabel": "Link zu deiner App",
+      "visibility": "Sichtbar für alle, die den Link haben.",
+      "visibilityListed": "Auch in Entdecken gelistet.",
+      "visibilityNotListed": "Nicht in Entdecken gelistet.",
+      "security": {
+        "heading": "Sicherheitsprüfung",
+        "clean": "Keine Sicherheitsprobleme gefunden",
+        "hint": "Du kannst trotzdem veröffentlichen. Bitte im Chat um die Änderung, um es zu beheben.",
+        "public_admin": "Eine Admin-Seite, die jeder öffnen kann",
+        "secret_in_code": "Ein Schlüssel oder Passwort steht im Code",
+        "anyone_can_delete": "Jeder kann Einträge löschen"
+      }
     },
     "explore": {
       "title": "Entdecken",
@@ -173,6 +191,14 @@
     "fairUseTitle": "Fair-Use-Limit erreicht",
     "statusBanner": {
       "default": "Builds sind vorübergehend nicht verfügbar. Schau bald wieder vorbei."
+    },
+    "suggestions": {
+      "title": "Vorschläge für diese App",
+      "detail": "Erhalte hin und wieder eine Benachrichtigung mit Ideen, was du als Nächstes hinzufügen kannst, und sieh dir Ideen unter den Builds dieser App an.",
+      "error": "Das konnte nicht gespeichert werden. Versuche es erneut.",
+      "offInSettings": "Vorschläge sind für alle deine Apps ausgeschaltet.",
+      "openSettings": "Einstellungen öffnen",
+      "fromLink": "Hier sind Ideen, was du dieser App als Nächstes hinzufügen kannst."
     }
   }
 }

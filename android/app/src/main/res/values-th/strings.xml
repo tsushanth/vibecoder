@@ -21,6 +21,7 @@
     <string name="delete_label">ลบ</string>
     <string name="public_label">สาธารณะ</string>
     <string name="private_label">ส่วนตัว</string>
+    <string name="unlisted_label">ไม่เป็นสาธารณะ</string>
     <string name="sign_out">ออกจากระบบ</string>
 
     <!-- Tabs -->
@@ -210,19 +211,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">แอปของคุณออนไลน์แล้ว!</string>
-    <string name="publish_sheet_subtitle">แชร์ให้โลกรู้และเริ่มหารายได้จากโฆษณาในแอปของคุณ</string>
     <string name="publish_sheet_open_browser">เปิดในเบราว์เซอร์</string>
     <string name="publish_sheet_share">แชร์แอป</string>
-    <string name="publish_sheet_monetize">เปิดใช้การสร้างรายได้จากโฆษณา →</string>
     <string name="publish_sheet_done">เสร็จสิ้น</string>
     <string name="publish_sheet_share_text">ดูแอปที่ฉันสร้างด้วย VibeBuild! %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">การสร้างรายได้</string>
-    <string name="monetize_revenue_label">รายได้เดือนนี้</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">เปิดใช้การสร้างรายได้จากโฆษณา →</string>
-    <string name="monetize_description">หารายได้เมื่อคนใช้แอปของคุณ เราวางโฆษณาและจ่ายให้คุณทุกเดือน</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id">YOUR_FACEBOOK_APP_ID</string>
@@ -324,8 +317,9 @@
     <string name="build_phase_generate">สร้าง</string>
     <string name="build_phase_validate">ตรวจสอบ</string>
     <string name="build_phase_fix">แก้ไข</string>
-    <string name="build_phase_polish">ขัดเกลา</string>
     <string name="build_phase_verify">ยืนยัน</string>
+    <string name="build_stage_queued">กำลังรอ</string>
+    <string name="build_stage_done">เสร็จแล้ว</string>
     <string name="build_chat_plan_title">นี่คือแผนของฉัน</string>
     <string name="build_chat_build_this">สร้างอันนี้</string>
     <string name="build_chat_edit_prompt">แก้ไขคำสั่ง</string>
@@ -400,8 +394,8 @@
     <string name="domain_invalid_own_address">ใช้โดเมนของคุณเอง ไม่ใช่ที่อยู่ vibebuild.cc</string>
     <string name="custom_domain_unavailable">โดเมนของคุณเองยังใช้งานไม่ได้ในขณะนี้ โปรดลองอีกครั้งภายหลัง</string>
     <string name="custom_domain_pro_feature">โดเมนของคุณเองเป็นฟีเจอร์ของ Pro</string>
-    <string name="live_preview_monetize_soon">สร้างรายได้ (เร็วๆ นี้)</string>
     <string name="live_preview_change_hint">คุณอยากเปลี่ยนอะไร?</string>
+    <string name="live_preview_change_hint_after_down">ควรเปลี่ยนอะไร?</string>
     <string name="live_preview_feedback_thanks">ขอบคุณสำหรับความคิดเห็น!</string>
     <string name="live_preview_feedback_ask">เป็นอย่างไรบ้าง?</string>
     <string name="cd_thumbs_up">ถูกใจ</string>
@@ -409,9 +403,6 @@
     <string name="cd_improve_app">ปรับปรุงแอปนี้</string>
     <string name="cd_dismiss">ปิด</string>
     <string name="project_detail_export_android">ส่งออกแอป Android</string>
-    <string name="project_detail_preview_iphone">ดูตัวอย่างบน iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">หารายได้จากโฆษณาที่แสดงในแอปที่เปิดใช้งานแล้วของคุณ ขณะนี้การสร้างรายได้จากโฆษณาอยู่ระหว่างการตรวจสอบและจะเปิดให้ใช้งานเร็วๆ นี้</string>
-    <string name="project_detail_coming_soon">เร็วๆ นี้</string>
     <string name="project_detail_building_apk">กำลังสร้าง APK...</string>
     <string name="apps_pro_never_wait">ผู้ใช้ Pro ไม่ต้องรอ</string>
     <string name="apps_pro_never_wait_body">ตัวสร้างแบบฟรีใช้ร่วมกัน Pro ให้คิวลำดับความสำคัญ สร้างได้เร็วขึ้น และไม่มีข้อผิดพลาด</string>
@@ -557,4 +548,136 @@
     <string name="main_tweak_reminder_banner">แอปแรกของคุณพร้อมให้ปรับแต่งแล้ว แตะเพื่อปรับแต่ง</string>
     <string name="ask_something_else">อย่างอื่น</string>
     <string name="ask_own_hint">พิมพ์สิ่งที่คุณต้องการ</string>
+    <string name="build_notes_built">แอปทำอะไรได้</string>
+    <string name="build_notes_changed">สิ่งที่เปลี่ยนไป</string>
+    <string name="build_notes_unchanged">ไม่มีการเปลี่ยนแปลงใด ๆ ในแอป</string>
+    <string name="build_notes_unchecked">ยังไม่ได้ตรวจสอบ</string>
+    <string name="build_notes_next">ขั้นตอนถัดไป</string>
+    <string name="answer_reply_hint">ตอบกลับ หรืออธิบายแอปที่อยากสร้าง</string>
+    <string name="preview_error_title">แอปนี้พบข้อผิดพลาด</string>
+    <string name="preview_error_fix">แก้ไข</string>
+    <string name="preview_error_dismiss">ปิด</string>
+    <string name="preview_error_request">แก้ข้อผิดพลาดนี้จากหน้าตัวอย่าง: %1$s</string>
+
+    <!-- Collected data: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="app_data_title">ข้อมูลที่รวบรวมได้</string>
+    <string name="app_data_hint">สิ่งที่ผู้คนส่งมายังแอปที่เผยแพร่ของคุณ มีเพียงคุณเท่านั้นที่เห็นข้อมูลนี้</string>
+    <string name="app_data_show">แสดงข้อมูล</string>
+    <string name="app_data_hide">ซ่อนข้อมูล</string>
+    <string name="app_data_loading">กำลังโหลดข้อมูล…</string>
+    <string name="app_data_retry">ลองอีกครั้ง</string>
+    <string name="app_data_empty">ยังไม่มีข้อมูลที่รวบรวมไว้</string>
+    <string name="app_data_target_published">แอปที่เผยแพร่แล้ว</string>
+    <string name="app_data_target_preview">ตัวอย่าง (ข้อมูลทดสอบ)</string>
+    <string name="app_data_table_line">%1$s · แถว: %2$d</string>
+    <string name="app_data_access_owner">แต่ละคนอ่านได้เฉพาะรายการของตัวเอง</string>
+    <string name="app_data_access_public_read">ทุกคน ไม่ว่าจะลงชื่อเข้าใช้หรือไม่</string>
+    <string name="app_data_access_authenticated">ทุกคนที่ลงชื่อเข้าใช้</string>
+    <string name="app_data_access_private">ไม่มีใครในแอป</string>
+    <string name="app_data_access_inbox">คุณ และแต่ละคนสำหรับรายการของตัวเอง</string>
+    <string name="app_data_not_shown">รายการเหล่านี้เป็นของแต่ละคน จึงไม่แสดงที่นี่</string>
+    <string name="app_data_view">ดูแถว</string>
+    <string name="app_data_close">ปิด</string>
+    <string name="app_data_no_rows">ตารางนี้ไม่มีแถว</string>
+    <string name="app_data_submitter">ส่งโดย</string>
+    <string name="app_data_created_at">เพิ่มเมื่อ</string>
+    <string name="app_data_cut_note">ข้อความยาวจะถูกตัดให้สั้นลงที่นี่</string>
+    <string name="app_data_page">หน้า %1$d</string>
+    <string name="app_data_previous">ก่อนหน้า</string>
+    <string name="app_data_next">ถัดไป</string>
+    <string name="app_data_delete">ลบ</string>
+    <string name="app_data_delete_person">ลบทุกอย่างจากบุคคลนี้</string>
+    <string name="app_data_delete_row_title">ลบแถวนี้ไหม</string>
+    <string name="app_data_delete_row_message">การดำเนินการนี้ไม่สามารถย้อนกลับได้</string>
+    <string name="app_data_delete_person_title">ลบทุกอย่างจากบุคคลนี้ไหม</string>
+    <string name="app_data_delete_person_message">การดำเนินการนี้จะลบรายการของบุคคลนี้ในทุกตาราง ไฟล์ที่อัปโหลด และบัญชีที่ใช้ลงชื่อเข้าใช้ และไม่สามารถย้อนกลับได้</string>
+    <string name="app_data_row_deleted">ลบแถวแล้ว</string>
+    <string name="app_data_person_deleted">ลบทุกอย่างจากบุคคลนั้นแล้ว</string>
+    <string name="app_data_error_unauthorized">โปรดลงชื่อเข้าใช้อีกครั้งเพื่อดูข้อมูล</string>
+    <string name="app_data_error_forbidden">เฉพาะผู้สร้างแอปนี้เท่านั้นที่ดูข้อมูลของแอปได้</string>
+    <string name="app_data_error_rate_limited">มีคำขอมากเกินไป โปรดรอสักครู่แล้วลองอีกครั้ง</string>
+    <string name="app_data_error_too_large">ข้อมูลมีขนาดใหญ่เกินกว่าจะแสดงที่นี่</string>
+    <string name="app_data_error_network">การเชื่อมต่อล้มเหลว โปรดตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง</string>
+    <string name="app_data_error_other">เกิดข้อผิดพลาดบางอย่าง โปรดลองอีกครั้ง</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">ต่อไปทำอะไรดี?</string>
+    <string name="nxt_idea_dark_mode">เพิ่มโหมดมืดพร้อมสวิตช์ที่จำตัวเลือกของฉัน</string>
+    <string name="nxt_idea_save_here">บันทึกรายการของฉันไว้ในอุปกรณ์เครื่องนี้ เพื่อให้ยังอยู่ในครั้งถัดไป</string>
+    <string name="nxt_idea_export_csv">ให้ฉันส่งออกรายการเป็นไฟล์ CSV ได้</string>
+    <string name="nxt_idea_chart">เพิ่มแผนภูมิแสดงรายการของฉันตามช่วงเวลา</string>
+    <string name="nxt_idea_search">เพิ่มช่องค้นหาและตัวกรองในรายการ</string>
+    <string name="nxt_idea_edit_delete">ให้ฉันแก้ไขและลบรายการได้</string>
+    <string name="nxt_idea_categories">ให้ฉันจัดรายการเป็นหมวดหมู่ได้</string>
+    <string name="nxt_idea_stats">แสดงยอดรวม ค่าเฉลี่ย และสถิติต่อเนื่อง</string>
+    <string name="nxt_idea_goal">ให้ฉันตั้งเป้าหมายและแสดงความคืบหน้าของฉัน</string>
+    <string name="nxt_idea_sound">เพิ่มเอฟเฟกต์เสียงพร้อมปุ่มปิดเสียง</string>
+    <string name="nxt_idea_best_score">เก็บคะแนนที่ดีที่สุดของฉันไว้ในอุปกรณ์เครื่องนี้</string>
+    <string name="nxt_idea_levels">เพิ่มระดับง่าย ปานกลาง และยาก</string>
+    <string name="nxt_idea_touch_controls">เพิ่มปุ่มควบคุมแบบสัมผัสบนหน้าจอ</string>
+    <string name="nxt_idea_pause">เพิ่มปุ่มหยุดชั่วคราว</string>
+    <string name="nxt_idea_share">เพิ่มปุ่มสำหรับแชร์ผลลัพธ์ของฉัน</string>
+    <string name="nxt_idea_mobile">ปรับเลย์เอาต์ให้พอดีกับหน้าจอโทรศัพท์ขนาดเล็กมากขึ้น</string>
+    <string name="nxt_idea_animations">เพิ่มแอนิเมชันที่ลื่นไหล</string>
+    <string name="nxt_idea_print">เพิ่มปุ่มพิมพ์พร้อมเลย์เอาต์ที่สะอาดตา</string>
+    <string name="nxt_idea_undo">เพิ่มปุ่มเลิกทำ</string>
+    <string name="nxt_idea_settings">ให้ฉันเปลี่ยนการตั้งค่า เช่น เวลาและสี</string>
+    <string name="nxt_idea_contact">เพิ่มปุ่มที่เปิดแอปอีเมลของฉันเพื่อติดต่อฉัน</string>
+    <string name="nxt_idea_faq">เพิ่มส่วนถามตอบ</string>
+    <string name="nxt_idea_colors">ให้ฉันเลือกสีเน้นได้</string>
+    <string name="nxt_idea_reset">เพิ่มปุ่มรีเซ็ตที่ถามยืนยันก่อนล้างข้อมูล</string>
+    <string name="nxt_idea_quiz_more">เพิ่มคำถามอีกและหน้าจอคะแนนสุดท้าย</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">คำแนะนำสำหรับแอปของฉัน</string>
+    <string name="nsug_settings_subtitle">รับการแจ้งเตือนเป็นครั้งคราวพร้อมไอเดียว่าควรเพิ่มอะไรให้แอปที่คุณสร้าง การตั้งค่านี้ใช้กับแอปทั้งหมดของคุณ</string>
+    <string name="nsug_project_title">คำแนะนำสำหรับแอปนี้</string>
+    <string name="nsug_project_subtitle">รับการแจ้งเตือนพร้อมไอเดียว่าควรเพิ่มอะไรให้แอปนี้</string>
+    <string name="nsug_project_off_account">คำแนะนำปิดอยู่สำหรับแอปทั้งหมดของคุณ เปิดได้ในบัญชี</string>
+    <string name="nsug_save_failed">บันทึกไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="nsug_channel_name">ไอเดียสำหรับแอปของคุณ</string>
+    <string name="nsug_channel_desc">ไอเดียเป็นครั้งคราวว่าควรเพิ่มอะไรให้แอปที่คุณสร้าง</string>
+    <string name="nsug_notice_title">ไอเดียสำหรับแอปของคุณ</string>
+    <string name="nsug_notice_body_one">มี 1 ไอเดียว่าควรเพิ่มอะไรต่อไป แตะเพื่อดู</string>
+    <string name="nsug_notice_body_many">มี %1$d ไอเดียว่าควรเพิ่มอะไรต่อไป แตะเพื่อดู</string>
+    <string name="nsug_action_stop_app">หยุดสำหรับแอปนี้</string>
+    <string name="nsug_action_stop_all">หยุดทั้งหมด</string>
+    <string name="nsug_stopped_app">หยุดสำหรับแอปนี้แล้ว</string>
+    <string name="nsug_stopped_all">หยุดสำหรับแอปทั้งหมดของคุณแล้ว</string>
+
+    <string name="lc_consent_title">ช่วยเราแก้ไขปัญหาไหม</string>
+    <string name="lc_consent_body">อนุญาตให้ VibeBuild ส่งข้อมูลการใช้งานแบบไม่ระบุตัวตนไปยังเซิร์ฟเวอร์ของเราเองวันละครั้ง ได้แก่ รหัสแอปแบบสุ่ม เวอร์ชันแอป รุ่นโทรศัพท์ เวอร์ชัน Android ประเทศ ภาษา และหน้าจอสุดท้ายหรือประเภทข้อผิดพลาด หากคุณตอบคำถามที่เราถามหลังเกิดปัญหา เราจะส่งคำตอบของคุณและบันทึกที่คุณพิมพ์ เราใช้ข้อมูลนี้เพื่อค้นหาและแก้ไขปัญหา เราจะไม่ส่งไอเดียแอป พรอมต์ หรือแอปที่คุณสร้าง และรหัสแบบสุ่มนี้ไม่ได้เชื่อมโยงกับบัญชีของคุณ คุณปิดการส่งข้อมูลนี้ได้ทุกเมื่อในบัญชี</string>
+    <string name="lc_consent_allow">อนุญาต</string>
+    <string name="lc_settings_title">ข้อมูลการใช้งานแบบไม่ระบุตัวตน</string>
+    <string name="lc_settings_subtitle">ส่งบันทึกแบบไม่ระบุตัวตนรายวันให้ VibeBuild และตอบคำถามสั้นๆ หลังเกิดปัญหา</string>
+    <string name="lc_prompt_send">ส่ง</string>
+    <string name="lc_prompt_not_now">ไว้ก่อน</string>
+    <string name="lc_prompt_never">ไม่ต้องถามอีก</string>
+    <string name="lc_prompt_note_hint">มีอะไรอีกไหม (ไม่บังคับ ห้ามใส่ข้อมูลส่วนตัว)</string>
+    <string name="lc_q_build_failed">บิลด์ของคุณใช้งานไม่ได้ เกิดอะไรขึ้น</string>
+    <string name="lc_q_build_slow">บิลด์ของคุณใช้เวลานานมาก เกิดอะไรขึ้น</string>
+    <string name="lc_q_preview_failed">ตัวอย่างโหลดไม่ขึ้น เกิดอะไรขึ้น</string>
+    <string name="lc_q_publish_failed">เผยแพร่ไม่สำเร็จ เกิดอะไรขึ้น</string>
+    <string name="lc_q_return">ยินดีต้อนรับกลับมา อะไรทำให้คุณหายไป</string>
+    <string name="lc_o_broke">แสดงข้อผิดพลาดหรือหยุดทำงาน</string>
+    <string name="lc_o_slow">ช้าเกินไป</string>
+    <string name="lc_o_wrong">ผลลัพธ์ไม่ตรงกับที่ขอ</string>
+    <string name="lc_o_other">อย่างอื่น</string>
+    <string name="lc_r_not_working">ใช้งานได้ไม่ดี</string>
+    <string name="lc_r_forgot">ฉันลืมไป</string>
+    <string name="lc_r_other_tool">ฉันใช้เครื่องมืออื่น</string>
+    <string name="lc_r_busy">แค่ไม่ว่าง</string>
+    <string name="lc_notice_body">VibeBuild ส่งข้อมูลการใช้งานแบบไม่ระบุตัวตนไปยังเซิร์ฟเวอร์ของเราเองวันละครั้ง ได้แก่ รหัสแอปแบบสุ่ม เวอร์ชันแอป รุ่นโทรศัพท์ เวอร์ชัน Android ประเทศ ภาษา และหน้าจอสุดท้ายหรือประเภทข้อผิดพลาด หากคุณตอบคำถามที่เราถามหลังเกิดปัญหา เราจะส่งคำตอบของคุณและบันทึกที่คุณพิมพ์ เราใช้ข้อมูลนี้เพื่อค้นหาและแก้ไขปัญหา เราจะไม่ส่งไอเดียแอป พรอมต์ หรือแอปที่คุณสร้าง และรหัสแบบสุ่มนี้ไม่ได้เชื่อมโยงกับบัญชีของคุณ คุณปิดการส่งข้อมูลนี้ได้ทุกเมื่อในบัญชี</string>
+    <string name="lc_notice_ok">รับทราบ</string>
+    <string name="lc_notice_turn_off">ปิด</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">ลบข้อมูลการใช้งานของฉัน</string>
+    <string name="lifecycle_delete_subtitle">ลบบันทึกการใช้งานแบบไม่ระบุตัวตนที่เราเก็บไว้สำหรับการติดตั้งนี้ และปิดการแชร์ข้อมูลการใช้งาน</string>
+    <string name="lifecycle_delete_id">รหัสการติดตั้ง: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">ลบข้อมูลการใช้งานหรือไม่</string>
+    <string name="lifecycle_delete_confirm_body">การดำเนินการนี้จะลบบันทึกการใช้งานและคำตอบใดๆ ที่เราเก็บไว้สำหรับรหัสการติดตั้ง %1$s ออกจากเซิร์ฟเวอร์ของเรา และปิดการแชร์ข้อมูลการใช้งานบนโทรศัพท์เครื่องนี้ ไม่สามารถย้อนกลับได้</string>
+    <string name="lifecycle_delete_confirm_ok">ลบ</string>
+    <string name="lifecycle_delete_cancel">ยกเลิก</string>
+    <string name="lifecycle_delete_done">ลบข้อมูลการใช้งานของคุณแล้ว การแชร์ข้อมูลการใช้งานปิดอยู่</string>
+    <string name="lifecycle_delete_failed">ไม่สามารถลบได้ในขณะนี้ ไม่มีการเปลี่ยนแปลงใดๆ โปรดลองอีกครั้งในภายหลัง</string>
 </resources>

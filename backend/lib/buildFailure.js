@@ -86,13 +86,13 @@ async function writeReason(supabase, ids, reason) {
  * @param {object} supabase
  * @param {string|string[]} ids
  * @param {keyof typeof FAIL_CLASS} cls
- * @param {{phase?:string,httpStatus?:number|string,attempt?:number,planTier?:string,path?:string,errorName?:string,count?:number,message?:string}} [info]
+ * @param {{phase?:string,httpStatus?:number|string,attempt?:number,planTier?:string,path?:string,errorName?:string,count?:number,message?:string,alreadyReported?:boolean}} [info]
  */
 export async function markProjectFailed(supabase, ids, cls, info = {}) {
     const klass = FAIL_CLASS[cls] || FAIL_CLASS.UNKNOWN;
     try {
         // Created here so the stack's top frame is always this line: a stable fingerprint per class.
-        _deps.report('build_failed', new Error(klass), safeContext(info));
+        if (!info.alreadyReported) _deps.report('build_failed', new Error(klass), safeContext(info)); // one alert per cause: the caller sent its own
     } catch { /* reporting must never break a status write */ }
 
     const q = supabase.from('projects').update({ status: 'failed' });

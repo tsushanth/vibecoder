@@ -35,7 +35,7 @@
     "versions": "Versioni"
   },
   "landing": {
-    "availablePlatforms": "Ora disponibile su Web, iOS e Android",
+    "availablePlatforms": "Ora disponibile sul web e su Android",
     "heroTitle1": "Descrivi la tua app.",
     "heroTitle2": "Noi la costruiamo.",
     "heroDescription": "Trasforma le idee in app web completamente funzionali con l'IA. Descrivi ciò che vuoi, itera tramite chat e pubblica su un URL live — tutto in pochi minuti.",
@@ -54,15 +54,15 @@
     "everythingYouNeed": "Tutto ciò di cui hai bisogno",
     "everythingYouNeedSubtitle": "Una piattaforma completa per creare, iterare e distribuire app web",
     "featurePipeline": "Pipeline basata su IA",
-    "featurePipelineDetail": "Generazione in 5 fasi: creazione, validazione, correzione, perfezionamento e verifica. Qualità di produzione ogni volta.",
+    "featurePipelineDetail": "Crea la tua app dalla tua descrizione, esegue controlli automatici e prova a correggere gli errori prima che tu li veda.",
     "featureVersions": "Cronologia Versioni",
     "featureVersionsDetail": "Ogni modifica crea una versione. Esplora la cronologia, confronta le modifiche e ripristina in qualsiasi momento.",
     "featureDeploy": "Deploy con Un Clic",
     "featureDeployDetail": "Pubblica su tuaapp.vibebuild.cc all'istante. Domini personalizzati per gli utenti Pro.",
     "featureCommunity": "Community e Remixing",
     "featureCommunityDetail": "Esplora le app create da altri. Fai il fork di qualsiasi progetto pubblico e rendilo tuo.",
-    "featureCrossPlatform": "Multipiattaforma",
-    "featureCrossPlatformDetail": "Crea su web, iOS o Android. I tuoi progetti si sincronizzano su tutti i dispositivi.",
+    "featureCrossPlatform": "Web e Android",
+    "featureCrossPlatformDetail": "Crea sul web o nell'app Android, con i progetti sempre sincronizzati. Esporta la tua app come APK Android.",
     "pricing": "Prezzi",
     "pricingSubtitle": "Inizia gratis, abbonati quando hai bisogno di più",
     "planFree": "Gratis",
@@ -84,7 +84,7 @@
     "upgradeToPro": "Abbonati a Pro",
     "mostPopular": "Più Popolare",
     "readyToBuild": "Pronto a creare?",
-    "readyToBuildSubtitle": "Unisciti a migliaia di creatori che trasformano idee in app con l'IA.",
+    "readyToBuildSubtitle": "Trasforma le tue idee in app con l'IA.",
     "getStartedFree": "Inizia — Gratis",
     "mockChatPlaceholder": "Descrivi le modifiche alla tua app..."
   },
@@ -104,13 +104,6 @@
     "attachImage": "Allega immagine di riferimento"
   },
   "generation": {
-    "phases": {
-      "generating": "Generazione",
-      "validating": "Validazione",
-      "fixing": "Correzione Problemi",
-      "polishing": "Perfezionamento",
-      "verifying": "Verifica"
-    },
     "starting": "Avvio",
     "initializing": "Inizializzazione",
     "working": "In corso",
@@ -210,12 +203,18 @@
       "confirmTypeHint": "To confirm, type DELETE or one of these table names: {names}",
       "confirmPlaceholder": "Type to confirm",
       "confirmButton": "Delete and publish",
+      "needsAccessConfirmation": "Questo aggiornamento permetterebbe a più persone di leggere i dati salvati. Nel tuo database non viene modificato nulla finché non confermi.",
+      "accessTitle": "Conferma l’accesso più ampio",
+      "accessIntro": "Pubblicando questo aggiornamento, più persone potranno leggere ciò che è già salvato nel tuo database attivo:",
+      "accessTypeHint": "Per confermare, digita uno di questi nomi di tabella: {names}",
+      "accessButton": "Consenti e pubblica",
       "cancel": "Cancel",
       "kind": {
         "drop_table": "Table {table} will be deleted with all its rows",
         "drop_column": "Column {column} of table {table} will be deleted with its data",
         "change_type": "Column {column} of table {table} will change type; values that do not fit may be lost",
-        "make_required": "Column {column} of table {table} will become required; rows without a value will be affected"
+        "make_required": "Column {column} of table {table} will become required; rows without a value will be affected",
+        "widen_access": "Le righe già salvate nella tabella {table} saranno leggibili da più persone"
       }
     },
     "jobs": {

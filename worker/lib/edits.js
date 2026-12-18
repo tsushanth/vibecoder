@@ -1,0 +1,105 @@
+// Search-and-replace edits: the model quotes the exact text to change and what to put there, instead of sending whole files
+// back. A small fix stays small, nothing else in the app can be rewritten along the way, and the reply is a fraction of the
+// size. An edit is applied only when what it quotes is in the file exactly once; one that is not refuses the whole set. When the exact text is
+// nowhere, the same lines with other spacing at their ends are accepted, again only when there is exactly one such place.
+
+export const EDIT_FORMAT = `
+
+## OUTPUT FORMAT (overrides any instruction about using tools or returning files)
+You cannot run tools. Change the files only with edit blocks, in this exact form, one block per place:
+<edit path="index.html">
+<find>
+text copied exactly from the current file
+</find>
+<replace>
+what goes there instead
+</replace>
+</edit>
+The text in <find> must be copied character for character from the current file, including indentation, and must occur in it exactly once: keep it as short as it can be while still occurring once. Do not reformat, shorten or rewrite anything you are not fixing. To add code, find the line next to it and repeat that line in <replace>. No text outside the edit blocks.`;
+
+// the closing </edit> may be missing when the next block or the end of the reply follows
+const BLOCK = /<edit\s+path=(["'])([^"']+)\1\s*>\s*<find>\r?\n?([\s\S]*?)\r?\n?<\/find>\s*<replace>\r?\n?([\s\S]*?)\r?\n?<\/replace>\s*(?:<\/edit>|(?=<edit\s)|(?=<file\s)|$)/g;
+
+/** [{ path, find, replace }] from a reply, or null when there is an edit block that cannot be read. */
+export function parseEdits(reply) {
+    const text = String(reply || '');
+    const edits = [...text.matchAll(BLOCK)].map((m) => ({ path: m[2].trim().replace(/^\.?\//, ''), find: m[3], replace: m[4] }));
+    return edits.length === (text.match(/<edit\s+path=/g) || []).length ? edits : null;
+}
+
+const MAX_EDITS = 20;
+const occurrences = (text, part) => { let n = 0; for (let at = text.indexOf(part); at !== -1 && n < 2; at = text.indexOf(part, at + 1)) n += 1; return n; };
+
+const indentOf = (l) => /^[ \t]*/.exec(l)[0];
+
+/** The only place where the quoted lines are in `text` when spacing at the ends of lines is ignored: { at, length, replace }, 0 (nowhere) or 2 (several). */
+function looseMatch(text, find, replace) {
+    const bare = find.trim();
+    const n = occurrences(text, bare);
+    if (n > 1) return 2;
+    if (n === 1) return { at: text.indexOf(bare), length: bare.length, replace: replace.trim() };
+    const want = bare.split('\n').map((l) => l.trim());
+    if (want.length < 2) return 0;
+    const lines = text.split('\n');
+    const trimmed = lines.map((l) => l.trim());
+    const hits = [];
+    for (let i = 0; i + want.length <= lines.length && hits.length < 2; i++) if (want.every((w, k) => trimmed[i + k] === w)) hits.push(i);
+    if (hits.length !== 1) return hits.length ? 2 : 0;
+    const block = lines.slice(hits[0], hits[0] + want.length).join('\n');
+    // new lines get the file's indentation where the quote had another one
+    const quoted = indentOf(find.split('\n').find((l) => l.trim()));
+    const real = indentOf(lines[hits[0]]);
+    const body = replace.replace(/^(?:[ \t]*\n)+|\s+$/g, '');
+    const put = body.split('\n').map((l) => (l.trim() && l.startsWith(quoted) ? real + l.slice(quoted.length) : l)).join('\n');
+    return { at: lines.slice(0, hits[0]).reduce((a, l) => a + l.length + 1, 0), length: block.length, replace: put };
+}
+
+/** The file an edit means: the named one, or the only one with that file name when the folder was left out or wrong. */
+function fileFor(files, path) {
+    if (Object.hasOwn(files, path)) return path;
+    const base = (p) => p.split('/').pop();
+    const same = Object.keys(files).filter((p) => base(p) === base(path));
+    return same.length === 1 ? same[0] : null;
+}
+
+/**
+ * The files with the edits made, in order, or why not: { ok, files, problem }. A fix may not take most of a file with it:
+ * what is replaced is bounded, and no file may come out much shorter than it went in. loose: how many needed the second way of matching.
+ */
+export function applyEdits(files, edits, { maxReplacedShare = 0.35, minKeptShare = 0.85, allowance = 2000 } = {}) {
+    if (!edits?.length) return { ok: false, problem: 'no edits' };
+    if (edits.length > MAX_EDITS) return { ok: false, problem: 'too many edits' };
+    const out = { ...files };
+    const replaced = {};
+    let loose = 0;
+    for (const asked of edits) {
+        const path = fileFor(files, asked.path);
+        if (!path) return { ok: false, problem: `no such file: ${asked.path}`.slice(0, 100) };
+        if (path !== asked.path) loose += 1;
+        const e = { ...asked, path };
+        if (!e.find.trim()) return { ok: false, problem: 'nothing quoted' };
+        const crlf = out[e.path].includes('\r\n');
+        const current = crlf ? out[e.path].replace(/\r\n/g, '\n') : out[e.path];
+        const find = e.find.replace(/\r\n/g, '\n');
+        const n = occurrences(current, find);
+        if (n > 1) return { ok: false, problem: 'quoted text occurs more than once' };
+        const replace = e.replace.replace(/\r\n/g, '\n');
+        const hit = n === 1 ? { at: current.indexOf(find), length: find.length, replace } : looseMatch(current, find, replace);
+        if (typeof hit === 'number') return { ok: false, problem: hit ? 'quoted text occurs more than once' : 'quoted text is not in the file' };
+        if (n !== 1) loose += 1;
+        const next = current.slice(0, hit.at) + hit.replace + current.slice(hit.at + hit.length);
+        out[e.path] = crlf ? next.replace(/\n/g, '\r\n') : next;
+        replaced[e.path] = (replaced[e.path] || 0) + hit.length;
+    }
+    for (const [p, size] of Object.entries(replaced)) {
+        if (size > Math.max(allowance, files[p].length * maxReplacedShare)) return { ok: false, problem: 'the edits replace too much of the file' };
+        if (out[p].length < files[p].length * minKeptShare - allowance / 4) return { ok: false, problem: 'the file would come out much shorter' };
+    }
+    return { ok: true, files: out, ...(loose && { loose }) };
+}
+
+/** A fixed code for why edits did not apply, for the outcome log (the problem itself may name a file). */
+export function editProblemCode(problem) {
+    const p = String(problem || '');
+    return /not in the file/.test(p) ? 'not_found' : /more than once/.test(p) ? 'ambiguous' : /could not be read/.test(p) ? 'unreadable' : /no such file/.test(p) ? 'no_file' : /too many edits/.test(p) ? 'too_many' : /too much|much shorter/.test(p) ? 'too_big' : 'other';
+}

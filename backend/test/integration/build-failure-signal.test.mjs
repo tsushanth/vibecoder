@@ -109,8 +109,10 @@ test('a missing error_reason column never breaks the status write: status is wri
     assert.equal(warns.filter((m) => m.includes('error_reason is not available')).length, 1);
 });
 
-test('generate (async): a busy worker (429) does not mark the project failed or report; the stuck-build cron owns that case', async () => {
+test('generate (async): a busy worker (429) marks the project failed at once (nothing queues it) and alerts once, as a refusal', async () => {
     worker = () => new Response(JSON.stringify({ error: 'busy' }), { status: 429, headers: { 'content-type': 'application/json' } });
-    const r = await gen(); assert.equal(r.status, 200); await new Promise((x) => setTimeout(x, 200));
-    assert.equal(failed().length, 0); assert.equal(build().length, 0);
+    const r = await gen(); assert.equal(r.status, 200); await r.text(); await until(() => reasons().length);
+    assert.equal(failed().length, 1); assert.deepEqual(reasons(), ['DISPATCH_ERROR']);
+    assert.equal(build().length, 0); // reportRefusal sends the one alert, outside this stub
+    noContent();
 });

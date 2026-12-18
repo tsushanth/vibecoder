@@ -7,40 +7,47 @@ import { reportFailure } from './failureReporter.js';
 import { disableDeployedApp } from '../services/appRegistry.js';
 
 const SUBDOMAIN = /^[a-z0-9][a-z0-9-]{1,60}[a-z0-9]$/;
-const PREVIEW = /^preview-[a-z0-9-]+$/;
+const LANES = 6;
 
-/** The subdomains to take down for a project: its deployment rows (any status, so a repeated unpublish retries) plus its preview. */
-export function projectSiteSubdomains({ deployments = [], previewUrl = null } = {}, baseDomain = process.env.BASE_DOMAIN || 'vibebuild.cc') {
+/** The subdomains of a project's deployment rows (any status, so a repeated unpublish retries). Preview sites have no row: see
+ *  lib/deletionTargets.js. */
+export function projectSiteSubdomains({ deployments = [] } = {}) {
     const out = [];
-    const add = (s) => { if (typeof s === 'string') { const v = s.toLowerCase().trim(); if (SUBDOMAIN.test(v) && !out.includes(v)) out.push(v); } };
-    for (const d of deployments || []) add(d?.subdomain);
-    try {
-        const host = new URL(previewUrl).hostname.toLowerCase();
-        if (host.endsWith(`.${baseDomain}`)) {
-            const label = host.slice(0, -(baseDomain.length + 1));
-            if (PREVIEW.test(label)) add(label);
-        }
-    } catch { /* no preview */ }
+    for (const d of deployments || []) {
+        const v = typeof d?.subdomain === 'string' ? d.subdomain.toLowerCase().trim() : '';
+        if (SUBDOMAIN.test(v) && !out.includes(v)) out.push(v);
+    }
     return out;
+}
+
+// Runs fn over items, a few at a time, starting them in order.
+async function inLanes(items, fn) {
+    let next = 0;
+    const lane = async () => { while (next < items.length) { const i = next++; await fn(items[i], i); } };
+    await Promise.all(Array.from({ length: Math.min(LANES, items.length) }, lane));
 }
 
 /** Removes each subdomain from the deploy server. Returns { removed, failed } (arrays of names); never throws. */
 export async function removeSites(subdomains, { fetchImpl = globalThis.fetch, baseUrl = DEPLOY_SERVER_URL, log = console.warn, timeoutMs = 10000 } = {}) {
     const names = [...new Set((subdomains || []).filter((s) => typeof s === 'string' && SUBDOMAIN.test(s)))];
-    const removed = []; const failed = [];
-    for (let i = 0; i < names.length; i++) {
-        const name = names[i];
+    const done = new Array(names.length).fill(false);
+    let unreachable = null;
+    const remove = async (name, i) => {
+        if (unreachable) return;
         try {
             const r = await fetchImpl(`${baseUrl}/deploy/${encodeURIComponent(name)}`, { method: 'DELETE', headers: deployServerHeaders(), signal: AbortSignal.timeout(timeoutMs) });
-            if (r.ok || r.status === 404) removed.push(name);
-            else { failed.push(name); log(`[site-removal] deploy server answered ${r.status} for ${name}`); }
+            if (r.ok || r.status === 404) done[i] = true;
+            else log(`[site-removal] deploy server answered ${r.status} for ${name}`);
         } catch (e) {
             // Unreachable or timing out: stop here rather than waiting out the timeout once per remaining site.
-            failed.push(...names.slice(i));
-            log(`[site-removal] could not reach the deploy server (${e?.message || 'error'}); ${names.length - i} site(s) not removed`);
-            break;
+            unreachable = e?.message || 'error';
         }
-    }
+    };
+    // The first one alone, so an unreachable server is tried once.
+    if (names.length) await remove(names[0], 0);
+    await inLanes(names.slice(1), (name, i) => remove(name, i + 1));
+    const removed = names.filter((_, i) => done[i]); const failed = names.filter((_, i) => !done[i]);
+    if (unreachable) log(`[site-removal] could not reach the deploy server (${unreachable}); ${failed.length} site(s) not removed`);
     if (failed.length) reportFailure('deploy:site_removal', new Error('site removal failed'), { failed: String(failed.length), total: String(names.length) });
     return { removed, failed };
 }
@@ -48,12 +55,11 @@ export async function removeSites(subdomains, { fetchImpl = globalThis.fetch, ba
 /** Switches the data-proxy app of each subdomain off, so a deleted site's backing app stops answering. Idempotent (an app that was
  *  never registered, or is already off, counts as done), runs every name, and never throws. Returns { disabled, failed }. */
 export async function disableSiteApps(proxyAdmin, subdomains, { log = console.warn } = {}) {
-    const disabled = []; const failed = [];
-    for (const name of [...new Set(subdomains || [])]) {
-        let ok = false;
-        try { ok = await disableDeployedApp(proxyAdmin, name, log); } catch { ok = false; }
-        // disableDeployedApp is false both for a proxy failure and when the proxy is not configured or the name is not valid.
-        (ok ? disabled : failed).push(name);
-    }
-    return { disabled, failed };
+    const names = [...new Set(subdomains || [])];
+    const ok = new Array(names.length).fill(false);
+    await inLanes(names, async (name, i) => {
+        try { ok[i] = await disableDeployedApp(proxyAdmin, name, log); } catch { ok[i] = false; }
+    });
+    // disableDeployedApp is false both for a proxy failure and when the proxy is not configured or the name is not valid.
+    return { disabled: names.filter((_, i) => ok[i]), failed: names.filter((_, i) => !ok[i]) };
 }

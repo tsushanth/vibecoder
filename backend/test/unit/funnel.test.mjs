@@ -50,3 +50,9 @@ test('stays silent for an account that has built before, on a lookup error, and 
     assert.equal(await logFirstBuildStarted(fakeSupabase({ count: 0 }), { userId: '', log }), null);
     assert.equal(lines.length, 0);
 });
+
+test('the screenshot page entry is recorded as its own entry, so its funnel can be read apart from the landing prompt', () => {
+    const ev = buildFirstBuildEvent({ priorProjects: 0, signupAt: null, autoStart: true, entry: 'screenshot', platform: 'web' });
+    assert.equal(ev.entry, 'screenshot');
+    assert.equal(ev.auto_start, true);
+});

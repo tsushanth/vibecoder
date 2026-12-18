@@ -118,16 +118,34 @@
       "domainActive": "활성",
       "domainVerified": "확인됨, 인증서 발급 중",
       "domainPending": "DNS 대기 중",
+      "domainFailed": "아직 연결되지 않았습니다. 아래 레코드를 확인하세요.",
       "remove": "제거",
       "removing": "제거 중...",
       "dnsIntro": "도메인을 관리하는 곳에 이 레코드를 추가한 다음 여기에서 확인하세요.",
+      "dnsRootIntro": "루트 도메인입니다. 도메인을 관리하는 곳에서 두 레코드를 모두 추가한 다음 여기에서 확인하세요.",
+      "dnsOwnership": "마지막 레코드(TXT 유형)는 이 이름이 본인의 것임을 증명합니다. 다른 레코드와 함께 추가해야만 도메인이 활성화됩니다.",
+      "dnsSelfCheck": "확인 가능한 내용 보기",
+      "dnsSelfChecking": "확인 중...",
+      "domainWaitingCert": "DNS가 올바르게 설정되었습니다. 인증서를 발급하는 중이며, 보통 1~2분 정도 걸립니다.",
       "dnsType": "유형",
       "dnsName": "이름",
       "dnsValue": "값",
       "verify": "DNS 확인",
       "verifying": "확인 중...",
       "add": "추가",
-      "adding": "추가 중..."
+      "adding": "추가 중...",
+      "linkLabel": "앱 링크",
+      "visibility": "링크가 있는 사람은 누구나 볼 수 있습니다.",
+      "visibilityListed": "탐색에도 표시됩니다.",
+      "visibilityNotListed": "탐색에는 표시되지 않습니다.",
+      "security": {
+        "heading": "보안 점검",
+        "clean": "보안 문제가 발견되지 않았습니다",
+        "hint": "그래도 게시할 수 있습니다. 고치려면 채팅에서 변경을 요청하세요.",
+        "public_admin": "누구나 열 수 있는 관리자 페이지가 있습니다",
+        "secret_in_code": "코드에 키나 비밀번호가 적혀 있습니다",
+        "anyone_can_delete": "누구나 데이터를 삭제할 수 있습니다"
+      }
     },
     "explore": {
       "title": "둘러보기",
@@ -170,6 +188,14 @@
     "fairUseTitle": "공정 사용 한도에 도달했습니다",
     "statusBanner": {
       "default": "빌드를 일시적으로 사용할 수 없습니다. 잠시 후 다시 확인해 주세요."
+    },
+    "suggestions": {
+      "title": "이 앱에 대한 제안",
+      "detail": "다음에 추가할 아이디어를 가끔 알림으로 받고, 이 앱의 빌드 아래에서 아이디어를 확인하세요.",
+      "error": "저장하지 못했습니다. 다시 시도하세요.",
+      "offInSettings": "모든 앱에서 제안이 꺼져 있습니다.",
+      "openSettings": "설정 열기",
+      "fromLink": "다음에 이 앱에 추가할 아이디어를 소개합니다."
     }
   }
 }

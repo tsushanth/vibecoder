@@ -1,6 +1,7 @@
 package com.kreativekoala.vibecoder.data.repository
 
 import com.google.gson.Gson
+import com.kreativekoala.vibecoder.data.local.SentChange
 import com.kreativekoala.vibecoder.data.model.*
 import com.kreativekoala.vibecoder.data.remote.SseStreamReader
 import com.kreativekoala.vibecoder.data.remote.VibeBuildApi
@@ -31,6 +32,8 @@ class ProjectRepository @Inject constructor(
 
     /** Visit counts per published project. Throws when they could not be read. */
     suspend fun getVisits(): VisitsResponse = api.getVisits()
+
+    suspend fun getBuildLimits(): com.kreativekoala.vibecoder.data.model.BuildLimitsResponse = api.buildLimits()
 
     /** Real total for the user, paging /my (max 100 per page) until exhausted. */
     suspend fun countMyProjects(userId: String): Int {
@@ -94,12 +97,12 @@ class ProjectRepository @Inject constructor(
     }
 
     suspend fun getSuggestions(): List<Suggestion> {
-        val response = api.getSuggestions(lang = AppLanguage.current())
+        val response = api.getSuggestions(lang = AppLanguage.chips())
         return response.suggestions
     }
 
     suspend fun suggestNewIdeas(): List<Suggestion> {
-        val response = api.suggestNewIdeas(SuggestIdeasRequest(AppLanguage.current()))
+        val response = api.suggestNewIdeas(SuggestIdeasRequest(AppLanguage.chips()))
         return response.suggestions
     }
 
@@ -163,20 +166,34 @@ class ProjectRepository @Inject constructor(
         projectId: String,
         userId: String,
         tweakDescription: String,
-        via: String? = null
+        via: String? = null,
+        runtimeErrors: List<String> = emptyList()
     ): Flow<SseEvent> {
         val request = TweakRequest(
             userId = userId,
             tweakDescription = tweakDescription,
-            via = via
+            via = via,
+            runtimeErrors = runtimeErrors.map(::RuntimeError).takeIf { it.isNotEmpty() }
         )
         val jsonBody = gson.toJson(request)
-        return sseStreamReader.stream(
-            url = "${Constants.BASE_URL}api/projects/$projectId/tweak",
-            jsonBody = jsonBody,
-            authToken = getAccessToken()
+        return TweakRecovery.recovering(
+            tweak = sseStreamReader.stream(
+                url = "${Constants.BASE_URL}api/projects/$projectId/tweak",
+                jsonBody = jsonBody,
+                authToken = getAccessToken(),
+                requireResult = true
+            ),
+            versions = { api.getVersions(projectId).let { if (it.unavailable) null else it.versions } },
+            bundle = { api.getProject(projectId).project?.bundle }
         )
     }
+
+    /** Watches a change this phone sent and did not see end. */
+    fun followChange(projectId: String, userId: String, change: SentChange): Flow<ChangeNews> = ChangeFollow.follow(
+        change = change,
+        status = { api.getChangeStatus(projectId, ChangeStatusRequest(userId, change.words)) },
+        versions = { api.getVersions(projectId).let { if (it.unavailable) null else it.versions } }
+    )
 
     suspend fun sendFeedback(projectId: String, userId: String, rating: String) {
         api.sendFeedback(projectId, FeedbackRequest(userId, rating))
@@ -191,7 +208,7 @@ class ProjectRepository @Inject constructor(
         return api.revertToVersion(projectId, sha, RevertRequest(userId))
     }
 
-    suspend fun exportApk(projectId: String, userId: String, bundle: String? = null): ExportApkResponse {
-        return api.exportApk(projectId, ExportApkRequest(userId, bundle))
+    suspend fun exportApk(projectId: String, userId: String): ExportApkResponse {
+        return api.exportApk(projectId, ExportApkRequest(userId))
     }
 }

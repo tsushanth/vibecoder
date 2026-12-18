@@ -1,0 +1,302 @@
+[
+  {
+    "en": "Portfolio Site",
+    "src": "2e263e5519b3543d",
+    "label": "Laman Portfolio",
+    "prompt": "Bina laman web portfolio peribadi dengan tema gelap, bahagian hero beranimasi, galeri projek dengan kesan hover, bahagian kemahiran dan borang hubungan yang berfungsi"
+  },
+  {
+    "en": "Task Manager",
+    "src": "f8c4e3d8bec9a3df",
+    "label": "Pengurus Tugasan",
+    "prompt": "Bina pengurus tugasan gaya Kanban dengan lajur seret dan lepas (Untuk Dibuat, Sedang Dibuat, Selesai), keupayaan menambah/mengedit/memadam tugasan, label keutamaan dan simpanan kekal dalam storan setempat"
+  },
+  {
+    "en": "E-Commerce Store",
+    "src": "150a722d884c01db",
+    "label": "Kedai E-Dagang",
+    "prompt": "Bina halaman produk e-dagang moden dengan galeri imej, pemilih saiz, butang tambah ke troli, bahagian ulasan pelanggan dan susun atur mudah alih yang responsif"
+  },
+  {
+    "en": "Analytics Dashboard",
+    "src": "23bcc1dad93a6812",
+    "label": "Papan Pemuka Analitik",
+    "prompt": "Bina papan pemuka analitik dengan navigasi bar sisi, kad carta yang memaparkan metrik hasil/pengguna/pesanan, jadual data yang boleh diisih dan tema gelap yang profesional"
+  },
+  {
+    "en": "Restaurant Menu",
+    "src": "072b402da1d563c5",
+    "label": "Menu Restoran",
+    "prompt": "Bina laman web restoran dengan imej hero, menu interaktif dengan kategori dan penapisan, borang tempahan, galeri foto dan ruang letak untuk benaman Google Maps"
+  },
+  {
+    "en": "Quiz Game",
+    "src": "f9c1a69d374c389a",
+    "label": "Permainan Kuiz",
+    "prompt": "Bina permainan kuiz interaktif dengan soalan aneka pilihan, penjejakan markah, pemasa, bar kemajuan, skrin keputusan dengan butang kongsi dan animasi berwarna-warni"
+  },
+  {
+    "en": "Recipe Finder",
+    "src": "06ce23414f45c27d",
+    "label": "Pencari Resipi",
+    "prompt": "Bina aplikasi carian resipi dengan penapisan berdasarkan bahan, arahan memasak langkah demi langkah, simpan kegemaran dan reka bentuk hangat bertemakan dapur"
+  },
+  {
+    "en": "Weather Dashboard",
+    "src": "c4b52aa791c6e4b9",
+    "label": "Papan Pemuka Cuaca",
+    "prompt": "Bina aplikasi cuaca yang memaparkan keadaan semasa dan ramalan 5 hari menggunakan geolokasi, dengan suhu, kelembapan, kelajuan angin, ikon cuaca dan susun atur kad yang kemas"
+  },
+  {
+    "en": "Habit Tracker",
+    "src": "321862943db7e012",
+    "label": "Penjejak Tabiat",
+    "prompt": "Bina aplikasi penjejak tabiat di mana setiap tabiat menumbuhkan pokok maya berdasarkan konsistensi, dengan pembilang rentetan hari, carta kemajuan mingguan dan estetika taman"
+  },
+  {
+    "en": "Mood Journal",
+    "src": "1ca9e27ac6acec0d",
+    "label": "Jurnal Mood",
+    "prompt": "Bina jurnal penjejak mood di mana pengguna merekod emosi harian dengan catatan berkod warna, menulis refleksi, melihat trend mood dari semasa ke semasa dan mengeksport sejarah mereka"
+  },
+  {
+    "en": "Pomodoro Timer",
+    "src": "678f882834981c01",
+    "label": "Pemasa Pomodoro",
+    "prompt": "Bina pemasa produktiviti Pomodoro dengan selang kerja/rehat yang boleh disesuaikan, pembilang sesi, integrasi senarai tugasan, bunyi latar ambien dan reka bentuk minimalis yang fokus"
+  },
+  {
+    "en": "Budget Planner",
+    "src": "94a05d30b83d72a0",
+    "label": "Perancang Bajet",
+    "prompt": "Bina perancang bajet peribadi dengan penjejakan pendapatan dan perbelanjaan, pecahan mengikut kategori dengan carta pai, ringkasan bulanan, matlamat simpanan dan UI moden yang kemas"
+  },
+  {
+    "en": "Flashcard App",
+    "src": "69eaac4cdd8742a2",
+    "label": "Aplikasi Kad Imbas",
+    "prompt": "Bina aplikasi kad imbas ulangan berjarak dengan penciptaan dek, animasi kad terbalik, penilaian tahap kesukaran, penjejakan kemajuan dan pembilang rentetan belajar"
+  },
+  {
+    "en": "Music Player",
+    "src": "c61d6dc106a0a12f",
+    "label": "Pemain Muzik",
+    "prompt": "Bina UI pemain muzik dengan paparan kulit album, kawalan main balik, pengurusan senarai main, visualisasi equalizer dan tema gradien gelap yang elegan"
+  },
+  {
+    "en": "Travel Planner",
+    "src": "47fbd6d7985d9f18",
+    "label": "Perancang Perjalanan",
+    "prompt": "Bina aplikasi perancangan perjalanan dengan carian destinasi, pembina jadual perjalanan dengan hari yang boleh diseret dan dilepas, senarai semak barang untuk dikemas, penjejak bajet dan reka bentuk bertemakan peta"
+  },
+  {
+    "en": "Fitness Logger",
+    "src": "f78a0145e13b1a71",
+    "label": "Log Kecergasan",
+    "prompt": "Bina penjejak senaman dengan pustaka latihan, log set/ulangan, carta kemajuan, rekod peribadi, pemasa rehat dan reka bentuk bertenaga bertemakan sukan"
+  },
+  {
+    "en": "Landing Page",
+    "src": "9ecac21f8da32c1b",
+    "label": "Halaman Pendaratan",
+    "prompt": "Bina halaman pendaratan SaaS dengan hero beranimasi, kad ciri, jadual harga, karusel testimoni, akordion FAQ dan seruan tindakan dengan pendaftaran e-mel"
+  },
+  {
+    "en": "Chat Interface",
+    "src": "72f9699fc2744788",
+    "label": "Antara Muka Sembang",
+    "prompt": "Bina antara muka sembang masa nyata dengan gelembung mesej, penunjuk sedang menaip, pemilih emoji, pratonton lampiran fail dan reka bentuk kemas yang diilhamkan oleh WhatsApp"
+  },
+  {
+    "en": "Notes App",
+    "src": "9a631b5d046dadbe",
+    "label": "Aplikasi Nota",
+    "prompt": "Bina aplikasi nota markdown dengan navigasi bar sisi, penyuntingan teks kaya, penyusunan berasaskan tag, fungsi carian dan reka bentuk minimalis yang diilhamkan oleh Notion"
+  },
+  {
+    "en": "Photo Gallery",
+    "src": "35ecf3a9cc53b369",
+    "label": "Galeri Foto",
+    "prompt": "Bina galeri foto dengan susun atur grid masonry, pemapar lightbox, penyusunan mengikut album, muat naik seret dan lepas serta animasi peralihan yang lancar"
+  },
+  {
+    "en": "Booking System",
+    "src": "64d2f3131361884f",
+    "label": "Sistem Tempahan",
+    "prompt": "Bina aplikasi tempahan perkhidmatan dengan pemilih tarikh kalendar, pemilihan slot masa, menu perkhidmatan, pengesahan tempahan dan reka bentuk profesional yang kemas"
+  },
+  {
+    "en": "Social Feed",
+    "src": "0df681629aa7ab95",
+    "label": "Suapan Sosial",
+    "prompt": "Bina suapan media sosial dengan kad hantaran, interaksi suka/komen, avatar pengguna, tatal tanpa henti, bar stories di bahagian atas dan susun atur moden yang diilhamkan oleh Instagram"
+  },
+  {
+    "en": "Code Playground",
+    "src": "2d5fd52684dc5bf3",
+    "label": "Playground Kod",
+    "prompt": "Bina editor kod langsung dengan tab HTML/CSS/JS, panel pratonton masa nyata, penyerlahan sintaks, perkongsian kod dan tema gelap yang diilhamkan oleh VS Code"
+  },
+  {
+    "en": "Movie Browser",
+    "src": "f302b23dcfd3448a",
+    "label": "Pelayar Filem",
+    "prompt": "Bina aplikasi penemuan filem dengan karusel sohor kini, penapisan genre, kad butiran filem dengan penarafan, ciri senarai tontonan dan tema gelap yang diilhamkan oleh Netflix"
+  },
+  {
+    "en": "Resume Builder",
+    "src": "8c2bdcf229022dda",
+    "label": "Pembina Resume",
+    "prompt": "Bina pembina resume dengan bahagian borang untuk pengalaman, pendidikan dan kemahiran, pratonton langsung, pelbagai pilihan templat dan paparan eksport gaya PDF"
+  },
+  {
+    "en": "Countdown Timer",
+    "src": "371e3012669aaa4c",
+    "label": "Kira Detik",
+    "prompt": "Bina aplikasi kira detik acara dengan pelbagai kira detik, imej latar tersuai bagi setiap acara, fungsi perkongsian dan nombor beranimasi gaya jam flip"
+  },
+  {
+    "en": "Drawing Canvas",
+    "src": "50ebfe58215a68e5",
+    "label": "Kanvas Lukisan",
+    "prompt": "Bina aplikasi melukis dengan alat berus, pemilih warna, buat asal/buat semula, sokongan lapisan, saiz semula kanvas dan keupayaan menyimpan karya seni sebagai PNG"
+  },
+  {
+    "en": "Crypto Tracker",
+    "src": "c9ac4f983ca6d3e0",
+    "label": "Penjejak Kripto",
+    "prompt": "Bina papan pemuka mata wang kripto dengan kad harga langsung, carta sparkline, penjejak portfolio, senarai pantau, tetapan amaran harga dan tema gelap futuristik"
+  },
+  {
+    "en": "Survey Builder",
+    "src": "4aa02084f5835e1f",
+    "label": "Pembina Tinjauan",
+    "prompt": "Bina pembina borang/tinjauan dengan jenis soalan seret dan lepas, mod pratonton, ringkasan maklum balas dan reka bentuk kemas yang diilhamkan oleh Typeform"
+  },
+  {
+    "en": "Podcast Player",
+    "src": "60e3c72c37d1cdb8",
+    "label": "Pemain Podcast",
+    "prompt": "Bina pemain podcast dengan senarai episod, kawalan kelajuan main balik, penanda bab, pengurusan baris gilir dan reka bentuk minimalis yang berfokuskan audio"
+  },
+  {
+    "en": "Grocery List",
+    "src": "89cff335db6b397c",
+    "label": "Senarai Barang Dapur",
+    "prompt": "Bina aplikasi senarai barang dapur pintar dengan pengumpulan mengikut kategori, pelaras kuantiti, tanda item yang sudah dibeli, cadangan barang yang kerap dibeli dan reka bentuk bertemakan hasil segar"
+  },
+  {
+    "en": "Color Palette",
+    "src": "75b851640887eaf2",
+    "label": "Palet Warna",
+    "prompt": "Bina penjana palet warna dengan penciptaan palet rawak, peraturan harmoni warna, salin kod hex, simpan palet dan pratonton gradien yang lancar"
+  },
+  {
+    "en": "Blog Platform",
+    "src": "0b31b043cfbe8714",
+    "label": "Platform Blog",
+    "prompt": "Bina blog dengan senarai artikel, anggaran masa membaca, penapisan tag, togol mod gelap/cerah dan reka bentuk kemas yang diilhamkan oleh Medium serta berfokuskan tipografi"
+  },
+  {
+    "en": "Meditation App",
+    "src": "79b0f20cee5217e5",
+    "label": "Aplikasi Meditasi",
+    "prompt": "Bina pemasa meditasi dengan animasi pernafasan berpandu, bunyi alam semula jadi yang menenangkan, sejarah sesi, penjejakan rentetan hari dan reka bentuk tenang yang diilhamkan oleh zen"
+  },
+  {
+    "en": "Typing Speed",
+    "src": "5a42222f07efa8ee",
+    "label": "Kelajuan Menaip",
+    "prompt": "Bina ujian kelajuan menaip dengan petikan teks rawak, pembilang WPM langsung, penjejakan ketepatan, papan markah tertinggi dan reka bentuk retro gaya terminal"
+  },
+  {
+    "en": "Event Board",
+    "src": "9fc6ac4a45eff69d",
+    "label": "Papan Acara",
+    "prompt": "Bina papan acara komuniti dengan kad acara, penapisan tarikh, tag kategori, butang RSVP, pratonton lokasi peta dan reka bentuk gaya poster yang meriah"
+  },
+  {
+    "en": "Invoice Maker",
+    "src": "848b4386d21f407a",
+    "label": "Pembuat Invois",
+    "prompt": "Bina penjana invois dengan borang butiran pelanggan, jadual item, pengiraan cukai, pratonton PDF dan reka bentuk profesional bertemakan perniagaan"
+  },
+  {
+    "en": "Reading List",
+    "src": "777f3a3785311f76",
+    "label": "Senarai Bacaan",
+    "prompt": "Bina aplikasi penjejak buku dengan status bacaan, penarafan bintang, nota bagi setiap buku, statistik bacaan dan reka bentuk hangat bertemakan perpustakaan"
+  },
+  {
+    "en": "Password Gen",
+    "src": "3559775718afa062",
+    "label": "Penjana Kata Laluan",
+    "prompt": "Bina penjana kata laluan dengan peluncur panjang, togol jenis aksara, meter kekuatan, butang salin, sejarah kata laluan dan reka bentuk gelap bertemakan keselamatan"
+  },
+  {
+    "en": "Pet Dashboard",
+    "src": "ce3d3564a1847e13",
+    "label": "Papan Pemuka Haiwan",
+    "prompt": "Bina penjejak penjagaan haiwan peliharaan dengan jadual pemberian makanan, kalendar temu janji doktor haiwan, peringatan ubat, galeri foto bagi setiap haiwan dan reka bentuk ceria bertemakan tapak kaki"
+  },
+  {
+    "en": "Kanban Board",
+    "src": "5cfe206e8cf5db89",
+    "label": "Papan Kanban",
+    "prompt": "Bina papan pengurusan projek dengan lajur yang boleh disesuaikan, kad tugasan dengan label dan tarikh akhir, seret dan lepas, avatar ahli dan reka bentuk yang diilhamkan oleh Trello"
+  },
+  {
+    "en": "Language Cards",
+    "src": "95221a29fab84abf",
+    "label": "Kad Bahasa",
+    "prompt": "Bina aplikasi kad imbas pembelajaran bahasa dengan dek kosa kata, panduan sebutan, ulangan berjarak, matlamat harian dan reka bentuk pendidikan yang berwarna-warni"
+  },
+  {
+    "en": "Meal Planner",
+    "src": "ffb68b8342075fa3",
+    "label": "Perancang Hidangan",
+    "prompt": "Bina aplikasi perancangan hidangan mingguan dengan slot resipi seret dan lepas, senarai barang dapur yang dijana secara automatik, ringkasan nutrisi dan reka bentuk segar yang diilhamkan oleh fotografi makanan"
+  },
+  {
+    "en": "Pixel Art Editor",
+    "src": "e400f99ba6660a20",
+    "label": "Editor Seni Piksel",
+    "prompt": "Bina editor seni piksel dengan kanvas grid, palet warna, alat berus dan isi, bingkai animasi, eksport sebagai sprite sheet dan antara muka retro bertemakan 8-bit"
+  },
+  {
+    "en": "Expense Splitter",
+    "src": "38ae736eb7ef853b",
+    "label": "Pembahagi Belanja",
+    "prompt": "Bina aplikasi pembahagian bil untuk kumpulan dengan perbelanjaan terperinci mengikut item, pembahagian sama rata atau tersuai, baki semasa, penjejakan penyelesaian hutang dan reka bentuk sosial yang mesra"
+  },
+  {
+    "en": "Mood Playlist",
+    "src": "a262d4f3a4181c81",
+    "label": "Senarai Main Mood",
+    "prompt": "Bina pembuat senarai main berdasarkan mood di mana pengguna memilih emosi daripada roda, mendapat cadangan lagu dengan kulit album, mencipta senarai main yang boleh dikongsi dan UI gelap yang diilhamkan oleh Spotify"
+  },
+  {
+    "en": "Daily Standup",
+    "src": "8049cfdee8b5df06",
+    "label": "Standup Harian",
+    "prompt": "Bina penjejak standup harian di mana ahli pasukan merekod kerja semalam, hari ini dan halangan, dengan paparan sejarah, gambaran keseluruhan pasukan dan reka bentuk kemas yang diilhamkan oleh Slack"
+  },
+  {
+    "en": "Emoji Kitchen",
+    "src": "8643d7ec35e1b1d7",
+    "label": "Emoji Kitchen",
+    "prompt": "Bina aplikasi pengadun emoji yang menyeronokkan di mana pengguna menggabungkan dua emoji untuk mencipta reka bentuk mashup, melayari gabungan, berkongsi hasil dan antara muka ceria yang berwarna-warni"
+  },
+  {
+    "en": "Plant Identifier",
+    "src": "953a5932b100ed87",
+    "label": "Pengecam Tumbuhan",
+    "prompt": "Bina aplikasi penjagaan tumbuhan dengan pustaka tumbuhan, peringatan jadual menyiram, jurnal foto pertumbuhan, tip penjagaan dan reka bentuk botani hijau yang subur"
+  },
+  {
+    "en": "Debate Timer",
+    "src": "6768ce2f1312bca9",
+    "label": "Pemasa Debat",
+    "prompt": "Bina pemasa debat/ucapan dengan pusingan yang boleh dikonfigurasi, penjejakan penceramah, bunyi loceng, kad markah dan reka bentuk gelap profesional bertemakan podium"
+  }
+]

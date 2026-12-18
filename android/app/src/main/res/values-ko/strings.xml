@@ -21,6 +21,7 @@
     <string name="delete_label">삭제</string>
     <string name="public_label">공개</string>
     <string name="private_label">비공개</string>
+    <string name="unlisted_label">일부 공개</string>
     <string name="sign_out">로그아웃</string>
 
     <!-- Tabs -->
@@ -210,19 +211,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">앱이 라이브 중입니다!</string>
-    <string name="publish_sheet_subtitle">세상과 공유하고 앱 광고 수익을 얻으세요.</string>
     <string name="publish_sheet_open_browser">브라우저에서 열기</string>
     <string name="publish_sheet_share">앱 공유</string>
-    <string name="publish_sheet_monetize">광고 수익화 활성화 →</string>
     <string name="publish_sheet_done">완료</string>
     <string name="publish_sheet_share_text">VibeBuild로 만든 앱을 확인해보세요! %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">수익화</string>
-    <string name="monetize_revenue_label">이번 달 수익</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">광고 수익화 활성화 →</string>
-    <string name="monetize_description">사람들이 앱을 사용할 때 돈을 버세요. 광고를 게재하고 매월 지급합니다.</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id" translatable="false">YOUR_FACEBOOK_APP_ID</string>
@@ -324,8 +317,9 @@
     <string name="build_phase_generate">생성</string>
     <string name="build_phase_validate">검증</string>
     <string name="build_phase_fix">수정</string>
-    <string name="build_phase_polish">다듬기</string>
     <string name="build_phase_verify">확인</string>
+    <string name="build_stage_queued">대기 중</string>
+    <string name="build_stage_done">완료</string>
     <string name="build_chat_plan_title">제 계획이에요</string>
     <string name="build_chat_build_this">이대로 만들기</string>
     <string name="build_chat_edit_prompt">프롬프트 수정</string>
@@ -400,8 +394,8 @@
     <string name="domain_invalid_own_address">vibebuild.cc 주소가 아닌 나만의 도메인을 사용하세요</string>
     <string name="custom_domain_unavailable">지금은 사용자 지정 도메인을 사용할 수 없어요. 나중에 다시 시도해 주세요.</string>
     <string name="custom_domain_pro_feature">사용자 지정 도메인은 Pro 기능이에요</string>
-    <string name="live_preview_monetize_soon">수익화 (곧 출시)</string>
     <string name="live_preview_change_hint">무엇을 바꾸고 싶으세요?</string>
+    <string name="live_preview_change_hint_after_down">무엇을 바꿔야 할까요?</string>
     <string name="live_preview_feedback_thanks">의견 감사합니다!</string>
     <string name="live_preview_feedback_ask">어떠세요?</string>
     <string name="cd_thumbs_up">좋아요</string>
@@ -409,9 +403,6 @@
     <string name="cd_improve_app">이 앱 개선하기</string>
     <string name="cd_dismiss">닫기</string>
     <string name="project_detail_export_android">Android 앱 내보내기</string>
-    <string name="project_detail_preview_iphone">iPhone에서 미리보기 (Expo Go)</string>
-    <string name="project_detail_ads_review">배포한 앱에 표시되는 광고로 수익을 얻으세요. 광고 수익화는 현재 검토 중이며 곧 제공될 예정이에요.</string>
-    <string name="project_detail_coming_soon">곧 출시</string>
     <string name="project_detail_building_apk">APK 빌드 중...</string>
     <string name="apps_pro_never_wait">Pro 사용자는 기다리지 않아요</string>
     <string name="apps_pro_never_wait_body">무료 빌더는 함께 사용해요. Pro는 우선 대기열, 더 빠른 빌드, 실패 없는 이용을 제공해요.</string>
@@ -557,4 +548,136 @@
     <string name="main_tweak_reminder_banner">첫 앱을 수정할 준비가 되었어요. 탭해서 수정해 보세요.</string>
     <string name="ask_something_else">다른 것</string>
     <string name="ask_own_hint">원하는 것을 입력하세요</string>
+    <string name="build_notes_built">앱 기능</string>
+    <string name="build_notes_changed">변경된 내용</string>
+    <string name="build_notes_unchanged">앱에서 변경된 것이 없습니다.</string>
+    <string name="build_notes_unchecked">아직 확인하지 않은 것</string>
+    <string name="build_notes_next">다음 단계</string>
+    <string name="answer_reply_hint">답장하거나 만들 앱을 설명하세요</string>
+    <string name="preview_error_title">앱에서 오류가 발생했습니다</string>
+    <string name="preview_error_fix">고치기</string>
+    <string name="preview_error_dismiss">닫기</string>
+    <string name="preview_error_request">미리보기에서 발생한 이 오류를 고쳐 주세요: %1$s</string>
+
+    <!-- Collected data: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="app_data_title">수집된 데이터</string>
+    <string name="app_data_hint">사람들이 게시된 앱으로 보낸 내용입니다. 나만 볼 수 있습니다.</string>
+    <string name="app_data_show">데이터 보기</string>
+    <string name="app_data_hide">데이터 숨기기</string>
+    <string name="app_data_loading">데이터를 불러오는 중…</string>
+    <string name="app_data_retry">다시 시도</string>
+    <string name="app_data_empty">아직 수집된 내용이 없습니다.</string>
+    <string name="app_data_target_published">게시된 앱</string>
+    <string name="app_data_target_preview">미리보기(테스트 데이터)</string>
+    <string name="app_data_table_line">%1$s · 행: %2$d</string>
+    <string name="app_data_access_owner">각 사용자가 자신의 항목을 읽음</string>
+    <string name="app_data_access_public_read">로그인 여부와 관계없이 모든 사람</string>
+    <string name="app_data_access_authenticated">로그인한 모든 사람</string>
+    <string name="app_data_access_private">앱에서는 아무도 볼 수 없음</string>
+    <string name="app_data_access_inbox">나와 각 사용자가 자신의 항목을 볼 수 있음</string>
+    <string name="app_data_not_shown">이 항목은 각 사용자의 것이므로 여기에 표시되지 않습니다.</string>
+    <string name="app_data_view">행 보기</string>
+    <string name="app_data_close">닫기</string>
+    <string name="app_data_no_rows">이 테이블에는 행이 없습니다.</string>
+    <string name="app_data_submitter">보낸 사람</string>
+    <string name="app_data_created_at">추가됨</string>
+    <string name="app_data_cut_note">긴 텍스트는 여기에서 줄여서 표시됩니다.</string>
+    <string name="app_data_page">%1$d페이지</string>
+    <string name="app_data_previous">이전</string>
+    <string name="app_data_next">다음</string>
+    <string name="app_data_delete">삭제</string>
+    <string name="app_data_delete_person">이 사람의 모든 데이터 삭제</string>
+    <string name="app_data_delete_row_title">이 행을 삭제할까요?</string>
+    <string name="app_data_delete_row_message">이 작업은 되돌릴 수 없습니다.</string>
+    <string name="app_data_delete_person_title">이 사람의 모든 데이터를 삭제할까요?</string>
+    <string name="app_data_delete_person_message">모든 테이블에 있는 이 사람의 항목, 업로드한 파일, 로그인 정보가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.</string>
+    <string name="app_data_row_deleted">행이 삭제되었습니다.</string>
+    <string name="app_data_person_deleted">해당 사람의 모든 데이터가 삭제되었습니다.</string>
+    <string name="app_data_error_unauthorized">데이터를 보려면 다시 로그인하세요.</string>
+    <string name="app_data_error_forbidden">이 앱을 만든 사람만 데이터를 볼 수 있습니다.</string>
+    <string name="app_data_error_rate_limited">요청이 너무 많습니다. 1분 후 다시 시도하세요.</string>
+    <string name="app_data_error_too_large">너무 커서 여기에 표시할 수 없습니다.</string>
+    <string name="app_data_error_network">연결에 실패했습니다. 인터넷 연결을 확인하고 다시 시도하세요.</string>
+    <string name="app_data_error_other">문제가 발생했습니다. 다시 시도하세요.</string>
+
+    <!-- Next steps: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nxt_title">다음은 무엇을 할까요?</string>
+    <string name="nxt_idea_dark_mode">내 선택을 기억하는 스위치가 있는 다크 모드를 추가해 주세요</string>
+    <string name="nxt_idea_save_here">내 항목을 이 기기에 저장해서 다음에도 그대로 남아 있게 해 주세요</string>
+    <string name="nxt_idea_export_csv">내 항목을 CSV 파일로 내보낼 수 있게 해 주세요</string>
+    <string name="nxt_idea_chart">시간에 따른 내 항목 차트를 추가해 주세요</string>
+    <string name="nxt_idea_search">목록에 검색창과 필터를 추가해 주세요</string>
+    <string name="nxt_idea_edit_delete">항목을 수정하고 삭제할 수 있게 해 주세요</string>
+    <string name="nxt_idea_categories">항목을 카테고리별로 분류할 수 있게 해 주세요</string>
+    <string name="nxt_idea_stats">합계, 평균, 연속 기록을 보여 주세요</string>
+    <string name="nxt_idea_goal">목표를 설정하고 진행 상황을 보여 주세요</string>
+    <string name="nxt_idea_sound">음소거 버튼이 있는 효과음을 추가해 주세요</string>
+    <string name="nxt_idea_best_score">내 최고 점수를 이 기기에 보관해 주세요</string>
+    <string name="nxt_idea_levels">쉬움, 보통, 어려움 레벨을 추가해 주세요</string>
+    <string name="nxt_idea_touch_controls">화면에 터치 컨트롤을 추가해 주세요</string>
+    <string name="nxt_idea_pause">일시정지 버튼을 추가해 주세요</string>
+    <string name="nxt_idea_share">내 결과를 공유하는 버튼을 추가해 주세요</string>
+    <string name="nxt_idea_mobile">작은 휴대폰 화면에 레이아웃이 더 잘 맞도록 해 주세요</string>
+    <string name="nxt_idea_animations">부드러운 애니메이션을 추가해 주세요</string>
+    <string name="nxt_idea_print">깔끔한 레이아웃의 인쇄 버튼을 추가해 주세요</string>
+    <string name="nxt_idea_undo">실행 취소 버튼을 추가해 주세요</string>
+    <string name="nxt_idea_settings">시간, 색상 같은 설정을 바꿀 수 있게 해 주세요</string>
+    <string name="nxt_idea_contact">내 이메일 앱을 열어 연락할 수 있는 버튼을 추가해 주세요</string>
+    <string name="nxt_idea_faq">질문과 답변 섹션을 추가해 주세요</string>
+    <string name="nxt_idea_colors">강조 색상을 고를 수 있게 해 주세요</string>
+    <string name="nxt_idea_reset">지우기 전에 확인하는 초기화 버튼을 추가해 주세요</string>
+    <string name="nxt_idea_quiz_more">문제를 더 추가하고 최종 점수 화면을 추가해 주세요</string>
+
+    <!-- Next-step suggestion notices: machine-translated (i18n-1207), not reviewed by a native speaker -->
+    <string name="nsug_settings_title">내 앱 추천</string>
+    <string name="nsug_settings_subtitle">직접 만든 앱에 추가할 아이디어를 가끔 알림으로 받아보세요. 모든 앱에 적용됩니다.</string>
+    <string name="nsug_project_title">이 앱 추천</string>
+    <string name="nsug_project_subtitle">이 앱에 추가할 아이디어를 알림으로 받아보세요.</string>
+    <string name="nsug_project_off_account">모든 앱의 추천이 꺼져 있습니다. 계정에서 켜 주세요.</string>
+    <string name="nsug_save_failed">저장하지 못했습니다. 다시 시도해 주세요.</string>
+    <string name="nsug_channel_name">내 앱 아이디어</string>
+    <string name="nsug_channel_desc">직접 만든 앱에 추가할 아이디어를 가끔 알려드립니다</string>
+    <string name="nsug_notice_title">내 앱 아이디어</string>
+    <string name="nsug_notice_body_one">다음에 추가할 아이디어가 1개 있습니다. 탭하여 확인하세요.</string>
+    <string name="nsug_notice_body_many">다음에 추가할 아이디어가 %1$d개 있습니다. 탭하여 확인하세요.</string>
+    <string name="nsug_action_stop_app">이 앱 알림 중지</string>
+    <string name="nsug_action_stop_all">모두 중지</string>
+    <string name="nsug_stopped_app">이 앱의 추천을 중지했습니다.</string>
+    <string name="nsug_stopped_all">모든 앱의 추천을 중지했습니다.</string>
+
+    <string name="lc_consent_title">문제 해결에 도움을 주시겠어요?</string>
+    <string name="lc_consent_body">VibeBuild가 하루에 한 번 익명 사용 정보를 당사 자체 서버로 보내도록 허용하시겠어요? 전송 항목: 임의의 앱 ID, 앱 버전, 휴대전화 모델, Android 버전, 국가, 언어, 마지막 화면 또는 오류 유형. 문제가 생긴 뒤 드리는 질문에 답하시면 답변과 직접 입력하신 메모도 함께 전송됩니다. 이 정보는 문제를 찾아 해결하는 데 사용합니다. 앱 아이디어, 프롬프트, 만드신 앱은 절대 전송하지 않으며, 임의의 ID는 회원님의 계정과 연결되지 않습니다. 계정 메뉴에서 언제든지 끌 수 있습니다.</string>
+    <string name="lc_consent_allow">허용</string>
+    <string name="lc_settings_title">익명 사용 정보</string>
+    <string name="lc_settings_subtitle">VibeBuild에 하루 한 번 익명 기록을 보내고 문제 발생 후 짧은 질문에 답합니다</string>
+    <string name="lc_prompt_send">보내기</string>
+    <string name="lc_prompt_not_now">나중에</string>
+    <string name="lc_prompt_never">다시 묻지 않기</string>
+    <string name="lc_prompt_note_hint">더 하실 말씀이 있나요? (선택 사항, 개인 정보 입력 금지)</string>
+    <string name="lc_q_build_failed">빌드가 작동하지 않았습니다. 무슨 일이 있었나요?</string>
+    <string name="lc_q_build_slow">빌드가 매우 오래 걸렸습니다. 무슨 일이 있었나요?</string>
+    <string name="lc_q_preview_failed">미리보기가 로드되지 않았습니다. 무슨 일이 있었나요?</string>
+    <string name="lc_q_publish_failed">게시가 작동하지 않았습니다. 무슨 일이 있었나요?</string>
+    <string name="lc_q_return">다시 오신 것을 환영합니다. 어떤 이유로 한동안 오지 않으셨나요?</string>
+    <string name="lc_o_broke">오류가 표시되었거나 멈췄어요</string>
+    <string name="lc_o_slow">너무 느렸어요</string>
+    <string name="lc_o_wrong">결과가 요청한 것과 달랐어요</string>
+    <string name="lc_o_other">기타</string>
+    <string name="lc_r_not_working">잘 작동하지 않았어요</string>
+    <string name="lc_r_forgot">잊고 있었어요</string>
+    <string name="lc_r_other_tool">다른 도구를 사용했어요</string>
+    <string name="lc_r_busy">그냥 바빴어요</string>
+    <string name="lc_notice_body">VibeBuild는 하루에 한 번 익명 사용 정보를 당사 자체 서버로 전송합니다. 전송 항목: 임의의 앱 ID, 앱 버전, 휴대전화 모델, Android 버전, 국가, 언어, 마지막 화면 또는 오류 유형. 문제가 생긴 뒤 드리는 질문에 답하시면 답변과 직접 입력하신 메모도 함께 전송됩니다. 이 정보는 문제를 찾아 해결하는 데 사용합니다. 앱 아이디어, 프롬프트, 만드신 앱은 절대 전송하지 않으며, 임의의 ID는 회원님의 계정과 연결되지 않습니다. 계정 메뉴에서 언제든지 끌 수 있습니다.</string>
+    <string name="lc_notice_ok">확인했어요</string>
+    <string name="lc_notice_turn_off">끄기</string>
+    <!-- Delete my usage data (machine-translated, no native read) -->
+    <string name="lifecycle_delete_title">내 사용 데이터 삭제</string>
+    <string name="lifecycle_delete_subtitle">이 설치에 대해 보관 중인 익명 사용 기록을 삭제하고 사용 데이터 공유를 끕니다.</string>
+    <string name="lifecycle_delete_id">설치 ID: %1$s</string>
+    <string name="lifecycle_delete_confirm_title">사용 데이터를 삭제할까요?</string>
+    <string name="lifecycle_delete_confirm_body">설치 ID %1$s에 대해 서버에 보관 중인 사용 기록과 답변을 모두 삭제하고 이 휴대전화에서 사용 데이터 공유를 끕니다. 이 작업은 되돌릴 수 없습니다.</string>
+    <string name="lifecycle_delete_confirm_ok">삭제</string>
+    <string name="lifecycle_delete_cancel">취소</string>
+    <string name="lifecycle_delete_done">사용 데이터가 삭제되었습니다. 사용 데이터 공유가 꺼져 있습니다.</string>
+    <string name="lifecycle_delete_failed">지금은 삭제할 수 없습니다. 변경된 내용은 없습니다. 나중에 다시 시도해 주세요.</string>
 </resources>

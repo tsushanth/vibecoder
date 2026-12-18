@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Посетиоци</string>
+    <string name="app_visitors_hint">Само бројеви, без личних података.</string>
+    <string name="app_visitors_range">%1$d дана</string>
+    <string name="app_visitors_visitors">Посетиоци</string>
+    <string name="app_visitors_pageviews">Прегледи страница</string>
+    <string name="app_visitors_returning">Повратни</string>
+    <string name="app_visitors_signups">Регистрације</string>
+    <string name="app_visitors_events">Главни догађаји</string>
+    <string name="app_visitors_empty">Још нема посета. Поделите линк апликације.</string>
+    <string name="app_visitors_error">Број посетилаца није учитан.</string>
+    <string name="app_visitors_apk_title">Android апликација (APK)</string>
+    <string name="app_visitors_apk_installs">Инсталације</string>
+    <string name="app_visitors_apk_active">Активне инсталације</string>
+    <string name="app_visitors_apk_opens">Отварања</string>
+    <string name="app_visitors_apk_downloads">Преузимања</string>
+    <string name="app_visitors_apk_hint">Из Android извоза од 17. дец 2026. Анонимни бројеви.</string>
+</resources>

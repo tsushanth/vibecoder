@@ -31,6 +31,16 @@ export function loadConfig(env = process.env) {
     if (r2[0] && !/^[0-9a-f]{32}$/i.test(r2[0])) throw new Error('invalid setting R2_ACCOUNT_ID: expected 32 hex characters');
     if (r2[1] && !/^[a-z0-9][a-z0-9-]{2,62}$/.test(r2[1])) throw new Error('invalid setting R2_BUCKET');
     const dbPoolMax = int(env, 'DB_POOL_MAX', 5, { min: 1, max: 20 });
+    // Stripe Connect: OFF unless STRIPE_CONNECT_ENABLED is exactly "true". STRIPE_SECRET_KEY here is the PLATFORM key (the same
+    // Stripe account vibecoder-api uses), never a creator key; creator keys stay in the per-app vault under the same name.
+    const stripeKey = env.STRIPE_SECRET_KEY?.trim() || null;
+    if (stripeKey && !/^(sk|rk)_(test|live)_[A-Za-z0-9]{8,}$/.test(stripeKey)) throw new Error('invalid setting STRIPE_SECRET_KEY: expected a Stripe secret or restricted key');
+    const connectWebhookSecret = env.STRIPE_CONNECT_WEBHOOK_SECRET?.trim() || null;
+    if (connectWebhookSecret && !/^whsec_[A-Za-z0-9_]{8,}$/.test(connectWebhookSecret)) throw new Error('invalid setting STRIPE_CONNECT_WEBHOOK_SECRET: expected whsec_...');
+    // Google sign-in for end users (auth/google.js): OFF unless GOOGLE_AUTH_ENABLED is exactly "true"; then both client settings are required.
+    const googleOn = env.GOOGLE_AUTH_ENABLED === 'true';
+    const google = googleOn ? { clientId: need(env, 'GOOGLE_OAUTH_CLIENT_ID'), clientSecret: need(env, 'GOOGLE_OAUTH_CLIENT_SECRET') } : null;
+    if (google && !/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(google.clientId)) throw new Error('invalid setting GOOGLE_OAUTH_CLIENT_ID: expected <number>-<id>.apps.googleusercontent.com');
     const config = {
         port: int(env, 'PORT', 8080, { min: 1, max: 65535 }),
         dbPoolMax,
@@ -45,13 +55,22 @@ export function loadConfig(env = process.env) {
         },
         authMailFrom,
         notify: loadNotifyConfig(env, baseDomain),
+        inboxEnabled: env.INBOX_ENABLED === 'true', // the `inbox` table access level (the maker reads the rows in the VibeBuild dashboard); anything but exactly "true" is off
+        makerEnabled: env.MAKER_ROLE_ENABLED === 'true', // the app maker's role (auth/maker.js): maker flag on sessions, the `maker_write` level, the maker's in-app read of inbox tables; anything but exactly "true" is off
+        guestEnabled: env.GUEST_WRITE_ENABLED === 'true', // the `guest` table access level (anyone reads, anyone adds one row without sign-in); anything but exactly "true" is off
+        authCodeEnabled: env.AUTH_CODE_ENABLED === 'true', // sign-in by emailed one-time code next to the link; anything but exactly "true" is off
+        googleAuthEnabled: googleOn, // "Continue with Google" for end users (auth/google.js); client id and secret on secrets.google
         verify: loadVerifyConfig(env),                 // vibe.verify: OFF unless VERIFY_ENABLED is exactly "true"; provider keys on verify.secrets (non-enumerable)
         jobsEnabled: env.JOBS_ENABLED === 'true',   // scheduled jobs run only when this is exactly "true"; default off
         jobsTickMs: int(env, 'JOBS_TICK_MS', 30_000, { min: 1000, max: 600_000 }),
         usageFlushMs: int(env, 'USAGE_FLUSH_MS', 5000, { min: 0, max: 60_000 }), // usage events are merged in memory and written this often; 0 writes each one at once
+        stripeConnect: {
+            enabled: env.STRIPE_CONNECT_ENABLED === 'true' && !!stripeKey,
+            feeBps: int(env, 'STRIPE_CONNECT_FEE_BPS', 0, { min: 0, max: 3000 }), // platform fee in basis points of each Connect sale; 0 = none
+        },
         platformAiDailyMicros: int(env, 'PLATFORM_AI_DAILY_MICROS', 2_000_000, { min: 0, max: 1_000_000_000 }),
     };
     // non-enumerable so JSON.stringify and console.log of the config never print secrets
-    Object.defineProperty(config, 'secrets', { value: { databaseUrl, masterKey, openRouterKey, adminToken, resendKey, r2: r2.every(Boolean) ? { accountId: r2[0], bucket: r2[1], accessKeyId: r2[2], secretAccessKey: r2[3] } : null }, enumerable: false });
+    Object.defineProperty(config, 'secrets', { value: { databaseUrl, masterKey, openRouterKey, adminToken, resendKey, stripeKey, connectWebhookSecret, google, r2: r2.every(Boolean) ? { accountId: r2[0], bucket: r2[1], accessKeyId: r2[2], secretAccessKey: r2[3] } : null }, enumerable: false });
     return config;
 }

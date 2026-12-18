@@ -54,20 +54,22 @@ test('defaultBotFactory needs BOTH a token and a 16+ character secret', () => {
 test('webhook auth: path secret AND header must match; the work is done after the 200', async () => {
     const SECRET = 'whsec_0123456789abcdef';
     const got = [];
+    // the handler waits for a gate the test opens only after the 200 arrived: no wall-clock budget to miss under load
+    let open; const gate = new Promise((r) => { open = r; });
     const app = express(); app.use(express.json());
-    app.use('/t', createTelegramRouter({ workerSecret: 'w', webhookSecret: SECRET, botFactory: () => ({ handleUpdate: async (u) => { await new Promise((r) => setTimeout(r, 30)); got.push(u); } }) }));
+    app.use('/t', createTelegramRouter({ workerSecret: 'w', webhookSecret: SECRET, botFactory: () => ({ handleUpdate: async (u) => { await gate; got.push(u); } }) }));
     const s = await listen(app);
-    const post = (path, headers = {}) => fetch(`${s.base}/t/webhook/${path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify({ update_id: 1 }) });
+    const post = (path, headers = {}) => fetch(`${s.base}/t/webhook/${path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify({ update_id: 1 }), signal: AbortSignal.timeout(5000) }); // a router that waited for the handler would time out here
     assert.equal((await post(SECRET)).status, 401, 'no header');
     assert.equal((await post(SECRET, { 'x-telegram-bot-api-secret-token': 'wrong' })).status, 401, 'wrong header');
     assert.equal((await post('wrong', { 'x-telegram-bot-api-secret-token': SECRET })).status, 401, 'wrong path');
     assert.equal((await post(SECRET + 'x', { 'x-telegram-bot-api-secret-token': SECRET })).status, 401, 'longer path');
     assert.deepEqual(got, []);
-    const t0 = Date.now();
     const ok = await post(SECRET, { 'x-telegram-bot-api-secret-token': SECRET });
     assert.equal(ok.status, 200); assert.deepEqual(await ok.json(), { ok: true });
-    assert.ok(Date.now() - t0 < 25, 'replied before the handler finished');
-    assert.deepEqual(got, []); await new Promise((r) => setTimeout(r, 80)); assert.deepEqual(got, [{ update_id: 1 }]);
+    assert.deepEqual(got, [], 'replied before the handler finished');
+    open(); for (let i = 0; i < 100 && !got.length; i++) await new Promise((r) => setTimeout(r, 10));
+    assert.deepEqual(got, [{ update_id: 1 }]);
     await s.close();
 });
 
@@ -400,8 +402,28 @@ test('the loopback adapter says it can show a question and sends the answer', as
     const calls = [];
     const b = createLoopbackBuilds({ baseUrl: 'http://x', secret: 's'.repeat(32), fetchImpl: async (url, o = {}) => { calls.push({ url, body: o.body && JSON.parse(o.body) }); return new Response(url.endsWith('/generate') ? 'data: {"type":"queued","projectId":"p9"}\n\n' : '{}', { status: 200 }); } });
     await b.start({ prompt: 'x', userId: 'u', userName: 'n' }); await b.progress('p9'); await b.answer({ projectId: 'p9', userId: 'u', option: 0, round: 1 });
-    assert.deepEqual(calls[0].body.capabilities, ['ask']);
-    assert.equal(calls[1].url, 'http://x/api/projects/p9/progress?ask=1');
+    assert.deepEqual(calls[0].body.capabilities, ['ask', 'notes', 'answer']);
+    assert.equal(calls[1].url, 'http://x/api/projects/p9/progress?ask=1&notes=1&answer=1');
     assert.equal(calls[2].url, 'http://x/api/projects/p9/answer');
-    assert.deepEqual(calls[2].body, { userId: 'u', option: 0, round: 1, source: 'telegram', capabilities: ['ask'] });
+    assert.deepEqual(calls[2].body, { userId: 'u', option: 0, round: 1, source: 'telegram', capabilities: ['ask', 'notes'] });
+});
+
+test('a finished build says what it did, what was not checked and what next, in the builder\'s own words', async () => {
+    const t = setup({ script: [{ status: 'ready', notes: { changed: 'A <booking> form.', unchecked: 'Not tried yet: press Save.', next: 'Send me your number.' } }] });
+    await t.bot.handleUpdate(msg('a booking page for my salon'));
+    for (let i = 0; i < 100 && !t.api.sent().some((m) => /Not tried yet/.test(m.text)); i++) await settle();
+    const text = t.api.sent().map((m) => m.text).find((x) => /Not tried yet/.test(x));
+    assert.ok(text.includes('A &lt;booking&gt; form.')); assert.match(text, /Send me your number\./);
+    assert.ok(text.indexOf(PREVIEW) < text.indexOf('Not tried yet'));
+});
+
+test('a question is answered in words: no app, and nothing counted against the chat\'s builds', async () => {
+    const t = setup({ script: [{ status: 'reply', reply: 'I make <web> apps. What shall I build?' }], config: { chatBuildsPerHour: 1, anonBuildsPerDay: 1 } });
+    const answered = () => t.events.names().filter((n) => n === 'answer_shown').length;
+    for (const n of [1, 2, 3]) {
+        await t.bot.handleUpdate(msg('what can you make for my shop?'));
+        for (let i = 0; i < 100 && answered() < n; i++) await settle();
+        assert.equal(answered(), n); assert.equal(t.started.length, n, 'a reply never uses up the chat\'s builds');
+    }
+    assert.match(JSON.stringify(t.api), /I make &lt;web&gt; apps/);
 });

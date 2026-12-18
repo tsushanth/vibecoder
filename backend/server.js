@@ -10,26 +10,41 @@ import projectsRoutes from './routes/projects.routes.js';
 import generateAuthRoutes from './routes/generateAuth.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import eventsRoutes from './routes/events.routes.js';
+import suggestionsRoutes from './routes/suggestions.routes.js';
 import deployRoutes from './routes/deploy.routes.js';
 import domainsRoutes from './routes/domains.routes.js';
+import codeAccessRoutes from './routes/codeAccess.routes.js';
 import telegramRoutes from './routes/telegram.routes.js';
+import { selectSlackRouter, selectGchatRouter } from './routes/chatapps.routes.js';
 import { reportCrash } from './lib/failureReporter.js';
 import { flushLlmUsage } from './lib/llmUsageInstance.js';
 import githubRoutes from './routes/github.routes.js';
+import { reconcileDomains } from './services/domainService.js';
 import appdataRoutes from './routes/appdata.routes.js';
 import { createSecretsRouter } from './routes/secrets.routes.js';
 import { createUsageRouter } from './routes/usage.routes.js';
+import { createSecurityCheckRouter, createBuildLimitsRouter } from './routes/securityCheck.routes.js';
+import { createDataRouter } from './routes/data.routes.js';
 import { createSchemaPlanRouter } from './routes/schemaPlan.routes.js';
 import { createBillingPortalRouter } from './routes/billingPortal.routes.js';
 import { createThumbnailRouter } from './routes/thumbnail.routes.js';
 import visitsRoutes from './routes/visits.routes.js';
+import { createApkUsageRouter } from './routes/apkUsage.routes.js';
+import { createAppAnalyticsRouter } from './routes/appAnalytics.routes.js';
+import { createAutopilotRouter, createAutopilotAdminRouter } from './routes/autopilot.routes.js';
+import { autopilot, autopilotStore } from './lib/autopilotInstance.js';
+import { startAutopilotSweep } from './lib/autopilot.js';
 import { createActivityRecorder } from './lib/activity.js';
 import Stripe from 'stripe';
 import { createProxyAdmin } from './services/proxyAdmin.js';
-import { supabase } from './config/database.js';
+import { createStripeConnect, connectEnabled } from './services/stripeConnect.js';
+import { createStripeConnectRouter, createStripeConnectReturnRouter } from './routes/stripeConnect.routes.js';
+import { supabase, supabaseAdmin } from './config/database.js';
+import { linkDeliveryEnabled, startExportSweep } from './lib/apkExport.js';
 import { startTierSweep } from './services/tierSync.js';
 import { getSubscriptionStatus } from './services/subscriptionService.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { personalFailures } from './lib/personalFailures.js';
 import { serverErrorReport } from './middleware/serverErrorReport.js';
 import { userRowMiddleware } from './lib/ensureUserRow.js';
 import { buildInvariants } from './lib/buildInvariantsInstance.js';
@@ -37,6 +52,7 @@ import { startInvariantSweep } from './lib/buildInvariants.js';
 import { buildFailureRate } from './lib/buildFailureRateInstance.js';
 import { startFailureRateSweep } from './lib/buildFailureRate.js';
 import { createTweakReminder, startTweakReminderSweep } from './lib/tweakReminder.js';
+import { startNextStepNotifySweep } from './lib/nextStepNotifySweep.js';
 import { askEnabled, createAskSweep } from './lib/askFlow.js';
 import { appEvents } from './lib/appEventsInstance.js';
 import { sendPushToUser } from './services/pushService.js';
@@ -59,9 +75,28 @@ app.use(createActivityRecorder().middleware);
 // PROXY_ADMIN_URL (https) and PROXY_ADMIN_TOKEN (32+ characters) are set.
 const WEB_ORIGINS = ['https://vibebuild.cc', 'https://www.vibebuild.cc', 'https://vibebuild-web.fly.dev', 'http://localhost:3000'];
 const proxyAdmin = createProxyAdmin({ baseUrl: process.env.PROXY_ADMIN_URL, token: process.env.PROXY_ADMIN_TOKEN });
-app.use('/api/projects/:id/secrets', cors({ origin: WEB_ORIGINS }), createSecretsRouter({ proxyAdmin }));
+// Stripe Connect for creators' apps: off unless STRIPE_CONNECT_ENABLED=true (docs/STRIPE_CONNECT.md). Uses the platform STRIPE_SECRET_KEY.
+const stripeConnect = connectEnabled() && proxyAdmin.configured ? createStripeConnect({
+    stripe: new Stripe(process.env.STRIPE_SECRET_KEY), proxyAdmin, livemode: /^(sk|rk)_live_/.test(process.env.STRIPE_SECRET_KEY), clientId: process.env.STRIPE_CONNECT_CLIENT_ID || null,
+}) : null;
+app.use('/api/projects/:id/secrets', cors({ origin: WEB_ORIGINS }), createSecretsRouter({ proxyAdmin, stripeConnect }));
+app.use('/api/projects/:id/stripe-connect', cors({ origin: WEB_ORIGINS }), createStripeConnectRouter({ connect: stripeConnect, enabled: !!stripeConnect }));
+app.use('/api/stripe-connect/return', createStripeConnectReturnRouter());
 app.use('/api/projects/:id/usage', cors({ origin: WEB_ORIGINS }), createUsageRouter({ proxyAdmin }));
+// Pre-publish security findings of an app (creator only) and the signed-in creator's builds left today (contract vb610).
+app.use('/api/projects/:id/security-check', cors({ origin: WEB_ORIGINS }), createSecurityCheckRouter());
+app.use('/api/me/build-limits', cors({ origin: WEB_ORIGINS }), createBuildLimitsRouter());
+// What a published app collected, for its maker (off until DATA_VIEW=on): token-authenticated, creator only, its own CORS.
+app.use('/api/projects/:id/data', cors({ origin: WEB_ORIGINS, exposedHeaders: ['Content-Disposition', 'X-Export-Rows', 'X-Export-Truncated'] }), createDataRouter({ proxyAdmin }));
 app.use('/api/projects/:id/schema', cors({ origin: WEB_ORIGINS }), createSchemaPlanRouter({ proxyAdmin }));
+// Visitor analytics of a published app (page views, unique and returning visitors, sign-ups, top events), creator only.
+app.use('/api/projects/:id/analytics', cors({ origin: WEB_ORIGINS }), createAppAnalyticsRouter());
+// Autopilot (docs/AUTOPILOT.md): creator card (token only, its own CORS) and the owner's log (worker key). Off unless AUTOPILOT_ENABLED is set.
+app.use('/api/projects/:id/autopilot', cors({ origin: WEB_ORIGINS }), createAutopilotRouter({ autopilot }));
+app.use('/api/admin/autopilot', createAutopilotAdminRouter({ autopilot, store: autopilotStore }));
+// Exported Android apps: anonymous first/daily open pings and counted APK download links (lib/apkUsage.js). No CORS: the app's
+// no-cors ping never reads the answer, and the download link is opened by the browser.
+app.use('/api/apk', createApkUsageRouter());
 // App thumbnails over https (the stored URL is the plain-http screenshot service). Public images: no auth, no CORS needed for <img>.
 app.use('/api/projects/:id/thumbnail', createThumbnailRouter());
 // Stripe customer portal (cancel, card, invoices) for the caller's own web subscription. Token-authenticated, its own CORS, no body.
@@ -82,7 +117,8 @@ app.use(cors({
 }));
 // Skip JSON parsing for Stripe webhook (needs raw body for signature verification)
 app.use((req, res, next) => {
-    if (req.originalUrl === '/api/subscriptions/stripe-webhook') {
+    // Slack signs the raw body: Bolt (routes/chatapps.routes.js) reads and verifies it itself.
+    if (req.originalUrl === '/api/subscriptions/stripe-webhook' || req.originalUrl.startsWith('/api/slack/')) {
         next();
     } else {
         express.json({ limit: '50mb' })(req, res, next);
@@ -91,6 +127,8 @@ app.use((req, res, next) => {
 
 // A signed-in write request creates the account's missing users row before the route needs it (every build references it).
 app.use(userRowMiddleware());
+// Refusals (4xx) of a signed-in person's own action, and the success after them.
+app.use(personalFailures.express());
 
 // Health
 app.get('/api/health', (req, res) => {
@@ -144,14 +182,19 @@ app.get('/api/status', async (req, res) => {
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/events', eventsRoutes);
+app.use('/api/suggestions', suggestionsRoutes);
 app.use('/api/visits', visitsRoutes);
 app.use('/api/generate-auth', generateAuthRoutes);
 app.use('/api/projects', projectsRoutes);
+app.use('/api/projects', codeAccessRoutes); // code view and ZIP download; each route steps aside unless its switch is on
 app.use('/api/subscriptions', subscriptionsRoutes);
 app.use('/api/webhooks/revenuecat', revenuecatWebhookRoutes);
 app.use('/api/deploy', deployRoutes);
 app.use('/api/domains', domainsRoutes);
 app.use('/api/telegram', telegramRoutes);
+// Slack and Google Chat apps: off unless SLACK_ENABLED / GCHAT_ENABLED is "true" (docs/SLACK_GCHAT.md). They redeem the Telegram link codes.
+app.use('/api/slack', await selectSlackRouter(process.env, { link: telegramRoutes.link || null }));
+app.use('/api/gchat', await selectGchatRouter(process.env, { link: telegramRoutes.link || null }));
 app.use('/api/github', githubRoutes);
 
 // Error handler
@@ -178,6 +221,9 @@ app.listen(PORT, () => {
     console.log(`VibeCoder backend running on http://localhost:${PORT}`);
 });
 
+// Custom domains still waiting for DNS or a certificate are re-checked on a patient schedule (and dead attempts released); does nothing unless CUSTOM_DOMAINS_V2 is on.
+if (process.env.NODE_ENV !== 'test') { const t = setInterval(() => { void reconcileDomains().catch(() => {}); }, 60_000); t.unref?.(); }
+
 // Failure-rate signal on its own clock too: the cleanup cron is an external scheduler and may not be firing. FAILURE_RATE_SWEEP_MS=0 turns it off.
 if (process.env.NODE_ENV !== 'test' && Number(process.env.FAILURE_RATE_SWEEP_MS ?? 30 * 60_000) > 0) startFailureRateSweep(buildFailureRate, Number(process.env.FAILURE_RATE_SWEEP_MS ?? 30 * 60_000));
 
@@ -189,6 +235,16 @@ if (process.env.NODE_ENV !== 'test' && Number(process.env.BUILD_INVARIANT_SWEEP_
 
 // One reminder the day after a first ready build (Android push, data only; lib/tweakReminder.js). TWEAK_REMINDER_MODE=off or TWEAK_REMINDER_SWEEP_MS=0 turns it off.
 if (process.env.NODE_ENV !== 'test' && Number(process.env.TWEAK_REMINDER_SWEEP_MS ?? 15 * 60_000) > 0) startTweakReminderSweep(createTweakReminder({ client: supabase, send: sendPushToUser }), Number(process.env.TWEAK_REMINDER_SWEEP_MS ?? 15 * 60_000));
+
+// Stored APK exports are removed an hour after they are made, on the API's own clock too (every export also sweeps). Only while link delivery is on.
+if (process.env.NODE_ENV !== 'test' && linkDeliveryEnabled()) startExportSweep(() => app.locals.storage || (supabaseAdmin || supabase).storage);
+
+// Next-step notifications (scripts/next-step-notify.mjs --auto), hourly. Not started unless NEXT_STEPS_NOTIFY_ENABLED is set; real sends only
+// when every gate in the script is open (a start time in NEXT_STEPS_NOTIFY_ENABLED holds them until then). See lib/nextStepNotifySweep.js.
+if (process.env.NODE_ENV !== 'test') startNextStepNotifySweep();
+
+// Autopilot: expire, measure and propose once an hour (lib/autopilot.js). Not started unless AUTOPILOT_ENABLED is "allowlist" or "true".
+if (process.env.NODE_ENV !== 'test') startAutopilotSweep(autopilot);
 
 // Questions asked before a build and left unanswered for a day are counted once (lib/askFlow.js). Only while the feature is on.
 if (process.env.NODE_ENV !== 'test' && askEnabled()) { const t = setInterval(createAskSweep({ client: supabase, emit: appEvents.emit }), 30 * 60_000); t.unref?.(); }

@@ -15,6 +15,8 @@ class AuthInterceptor @Inject constructor(
         val builder = original.newBuilder()
             .addHeader("x-platform", "android")
             .addHeader("x-app-version", BuildConfig.VERSION_NAME)
+            // previews run a project's files away from this app's own (WebViewComposable), so the server may send anyone's
+            .addHeader("x-preview-isolated", "1")
             .addHeader("Content-Type", "application/json")
         // A caller that set its own Authorization keeps it. A lookup failure behaves like being signed out.
         if (original.header("Authorization") == null) {

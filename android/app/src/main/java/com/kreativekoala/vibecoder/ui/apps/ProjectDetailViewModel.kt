@@ -1,5 +1,8 @@
 package com.kreativekoala.vibecoder.ui.apps
 
+import com.kreativekoala.vibecoder.data.local.SentChange
+import com.kreativekoala.vibecoder.data.local.UnsentTweak
+import com.kreativekoala.vibecoder.data.repository.ChangeNews
 import com.kreativekoala.vibecoder.R
 import com.kreativekoala.vibecoder.util.appString
 import android.content.Context
@@ -10,18 +13,26 @@ import com.kreativekoala.vibecoder.data.model.AppVersion
 import com.kreativekoala.vibecoder.data.model.AppVisits
 import com.kreativekoala.vibecoder.data.model.Project
 import com.kreativekoala.vibecoder.data.model.SseEvent
+import com.kreativekoala.vibecoder.data.model.TweakOutcome
 import com.kreativekoala.vibecoder.data.repository.AuthRepository
+import com.kreativekoala.vibecoder.lifecycle.Moment
+import com.kreativekoala.vibecoder.lifecycle.RiskPrompts
 import com.kreativekoala.vibecoder.data.repository.DeployRepository
 import com.kreativekoala.vibecoder.data.repository.ProjectRepository
+import com.kreativekoala.vibecoder.util.ApkExport
+import com.kreativekoala.vibecoder.util.Monetization
 import com.kreativekoala.vibecoder.util.ZipExtractor
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import com.kreativekoala.vibecoder.ui.nextstep.NextStep
+import com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepPrefs
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepSubdomain
 import kotlinx.coroutines.launch
@@ -55,7 +66,11 @@ data class ProjectDetailUiState(
     val visits: AppVisits? = null,
     val countingSince: String? = null,
     /** A suggested tweak to open the preview with (the next-step ideas); cleared when the preview closes. */
-    val pendingTweak: String? = null
+    val pendingTweak: String? = null,
+    /** The words of a change that did not go through, to put back in the change box. */
+    val tweakDraft: String? = null,
+    /** What the last change came back with: an answer in words, or the builder's notes. */
+    val tweakOutcome: TweakOutcome? = null
 )
 
 @HiltViewModel
@@ -63,11 +78,14 @@ class ProjectDetailViewModel @Inject constructor(
     @ApplicationContext private val appContext: Context,
     private val projectRepository: ProjectRepository,
     private val authRepository: AuthRepository,
-    private val deployRepository: DeployRepository
+    private val deployRepository: DeployRepository,
+    private val suggestions: com.kreativekoala.vibecoder.data.repository.SuggestionRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProjectDetailUiState())
     val uiState: StateFlow<ProjectDetailUiState> = _uiState.asStateFlow()
+
+    private var followJob: Job? = null
 
     fun loadProject(projectId: String) {
         viewModelScope.launch {
@@ -76,7 +94,10 @@ class ProjectDetailViewModel @Inject constructor(
             try {
                 val project = projectRepository.getProject(projectId)
                 Log.d("ProjectDetail", "Loaded project: ${project?.title}, bundle present: ${project?.bundle != null}, bundle length: ${project?.bundle?.length ?: 0}")
-                _uiState.update { it.copy(project = project, isLoading = false) }
+                // A change sent earlier whose end was never seen (the app was closed): ask about it instead of offering the words again.
+                val interrupted = project?.let { p -> UnsentTweak.inFlight(appContext, p.id) }
+                _uiState.update { it.copy(project = project, isLoading = false, tweakDraft = if (interrupted != null) null else project?.let { p -> UnsentTweak.of(appContext, p.id) }) }
+                if (project != null && interrupted != null && !_uiState.value.isTweaking) followInterrupted(project.id, interrupted)
 
                 // Check deploy status now that project is loaded
                 if (project != null) {
@@ -108,6 +129,21 @@ class ProjectDetailViewModel @Inject constructor(
         }
     }
 
+    /**
+     * The person tapped an idea notice for this app: ask the server for the ideas it carried (this also records the tap) and show them as
+     * chips, like the ones after a change. No ideas (a switch was turned off since, a bad or old token, offline): the screen is as before.
+     */
+    fun showLinkedIdeas(projectId: String) {
+        val tap = com.kreativekoala.vibecoder.ui.nextstep.NextStepLink.take(projectId) ?: return
+        viewModelScope.launch {
+            val items = suggestions.opened(tap.token).map { id ->
+                val words = id.replace('_', ' ').replaceFirstChar { it.uppercase() }
+                com.kreativekoala.vibecoder.data.model.NextStepItem(id, words, words) // the app's own text for the id is used when shown
+            }
+            if (items.isNotEmpty() && !_uiState.value.isTweaking) _uiState.update { it.copy(tweakOutcome = TweakOutcome(nextSteps = items)) }
+        }
+    }
+
     /** Visit counts are extra: without them the screen is as before. */
     private suspend fun loadVisits(projectId: String) {
         runCatching { projectRepository.getVisits() }.onSuccess { response ->
@@ -135,11 +171,11 @@ class ProjectDetailViewModel @Inject constructor(
                 val previewSubdomain = "preview-${project.id.take(12)}"
                 val response = deployRepository.deploy(project.id, userId, previewSubdomain)
                 if (response.success && response.url != null) {
+                    // a preview is not a publish: the published address is left alone
                     _uiState.update {
                         it.copy(
                             isLoadingPreview = false,
                             previewUrl = response.url,
-                            deployedUrl = response.url,
                             showPreview = true
                         )
                     }
@@ -147,12 +183,14 @@ class ProjectDetailViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(isLoadingPreview = false, errorMessage = appContext.appString(R.string.err_preview_create))
                     }
+                    RiskPrompts.onMoment(appContext, Moment.PREVIEW_FAILED)
                 }
             } catch (e: Exception) {
                 Log.e("ProjectDetail", "Auto-deploy preview failed: ${e.message}", e)
                 _uiState.update {
                     it.copy(isLoadingPreview = false, errorMessage = appContext.appString(R.string.err_preview_failed, e.message ?: ""))
                 }
+                RiskPrompts.onMoment(appContext, Moment.PREVIEW_FAILED)
             }
         }
     }
@@ -181,10 +219,10 @@ class ProjectDetailViewModel @Inject constructor(
     }
 
     /** One tap: a name made from the app's own words plus a short random tail (a taken name is retried), then the normal deploy. */
-    fun deployOneTap() {
+    fun deployOneTap(subdomain: String? = null) {
         val project = _uiState.value.project ?: return
         if (_uiState.value.isDeploying) return
-        deployProject(NextStepSubdomain.candidate("${project.title} ${project.initialPrompt.orEmpty()}"), via = NextStep.VIA_NEXT_STEP, autoNameFrom = project.title)
+        deployProject(subdomain ?: NextStepSubdomain.candidate("${project.title} ${project.initialPrompt.orEmpty()}"), via = NextStep.VIA_NEXT_STEP, autoNameFrom = project.title)
     }
 
     fun showDeployDialog() {
@@ -221,6 +259,7 @@ class ProjectDetailViewModel @Inject constructor(
                             errorMessage = appContext.appString(R.string.err_deploy_retry)
                         )
                     }
+                    RiskPrompts.onMoment(appContext, Moment.PUBLISH_FAILED)
                 }
             } catch (e: Exception) {
                 Log.e("ProjectDetail", appContext.appString(R.string.err_deploy_failed, e.message ?: ""), e)
@@ -230,6 +269,7 @@ class ProjectDetailViewModel @Inject constructor(
                         errorMessage = appContext.appString(R.string.err_deploy_failed, e.message ?: "")
                     )
                 }
+                RiskPrompts.onMoment(appContext, Moment.PUBLISH_FAILED)
             }
         }
     }
@@ -255,26 +295,96 @@ class ProjectDetailViewModel @Inject constructor(
 
     // MARK: - Tweak
 
-    fun tweakProject(tweakDescription: String, via: String? = null) {
+    /** Shows a change that was sent before the app was closed: still applying, applied (with its notes), or not gone through. */
+    private fun followInterrupted(projectId: String, change: SentChange) {
+        val userId = authRepository.currentUser?.uid ?: return
+        _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes), tweakDraft = null) }
+        followJob?.cancel()
+        followJob = viewModelScope.launch {
+            try {
+                projectRepository.followChange(projectId, userId, change).collect { news ->
+                    when (news) {
+                        is ChangeNews.StillRunning -> Unit
+                        is ChangeNews.Applied -> showApplied(projectId, news)
+                        is ChangeNews.Answered -> {
+                            UnsentTweak.forget(appContext, projectId)
+                            _uiState.update { it.copy(isTweaking = false, tweakPhase = "", tweakOutcome = TweakOutcome(reply = news.reply)) }
+                        }
+                        is ChangeNews.Failed -> {
+                            UnsentTweak.settled(appContext, projectId)
+                            _uiState.update { it.copy(isTweaking = false, tweakPhase = "", tweakDraft = change.words, errorMessage = appContext.appString(R.string.build_chat_tweak_failed)) }
+                        }
+                        is ChangeNews.Unconfirmed -> _uiState.update { it.copy(isTweaking = false, tweakPhase = "", tweakDraft = change.words) }
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("ProjectDetail", "Could not follow the earlier change: ${e.message}")
+                _uiState.update { it.copy(isTweaking = false, tweakPhase = "", tweakDraft = change.words) }
+            }
+        }
+    }
+
+    private suspend fun showApplied(projectId: String, news: ChangeNews.Applied) {
+        UnsentTweak.forget(appContext, projectId)
+        val fresh = try { projectRepository.getProject(projectId) } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+        // an open preview of local files is given the new ones
+        val dir = fresh?.bundle?.takeIf { it.isNotBlank() && _uiState.value.bundleDir != null }?.let { b ->
+            try { withContext(Dispatchers.IO) { ZipExtractor.extractBundle(b, appContext.cacheDir) } } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+        }
+        val count = try { projectRepository.getVersions(projectId).size } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+        _uiState.update {
+            it.copy(
+                isTweaking = false, tweakPhase = "", tweakDraft = null,
+                project = fresh ?: it.project,
+                bundleDir = dir ?: it.bundleDir,
+                versionNumber = count ?: it.versionNumber,
+                tweakOutcome = TweakOutcome(notes = news.notes) // without notes the card says the preview was updated
+            )
+        }
+    }
+
+    /**
+     * The app changed without this screen making the change (an Autopilot change landed or was undone): reload the project, an open
+     * local preview and the version count quietly, as after a normal change, without the loading screen.
+     */
+    fun reloadAfterOutsideChange(projectId: String) {
+        viewModelScope.launch {
+            val fresh = try { projectRepository.getProject(projectId) } catch (e: CancellationException) { throw e } catch (e: Exception) { null } ?: return@launch
+            val dir = fresh.bundle?.takeIf { it.isNotBlank() && _uiState.value.bundleDir != null }?.let { b ->
+                try { withContext(Dispatchers.IO) { ZipExtractor.extractBundle(b, appContext.cacheDir) } } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+            }
+            val count = try { projectRepository.getVersions(projectId).size } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+            _uiState.update { it.copy(project = fresh, bundleDir = dir ?: it.bundleDir, versionNumber = count ?: it.versionNumber) }
+        }
+    }
+
+    /** [runtimeErrors]: what the app threw in the preview, when the change is a "Fix this". */
+    fun tweakProject(tweakDescription: String, via: String? = null, runtimeErrors: List<String> = emptyList()) {
         val desc = tweakDescription.trim()
         if (desc.isEmpty()) return
 
         val projectId = _uiState.value.project?.id ?: return
         val userId = authRepository.currentUser?.uid ?: run {
-            _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_sign_in_changes)) }
+            _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_sign_in_changes), tweakDraft = desc) }
             return
         }
 
         NextStepPrefs.markTweaked(appContext) // the next-day reminder is only for people who have not changed their first app
+        followJob?.cancel()
+        if (runtimeErrors.isNotEmpty()) com.kreativekoala.ratingkit.RatingKit.reportError() // a broken app: no rating prompt now
         viewModelScope.launch {
-            _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes)) }
+            _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes), tweakDraft = null, tweakOutcome = null) }
+            UnsentTweak.keep(appContext, projectId, desc)
 
             try {
                 projectRepository.tweak(
                     projectId = projectId,
                     userId = userId,
                     tweakDescription = desc,
-                    via = via
+                    via = via,
+                    runtimeErrors = runtimeErrors
                 ).collect { event ->
                     when (event) {
                         is SseEvent.Queued -> { /* not used for tweaks */ }
@@ -287,28 +397,54 @@ class ProjectDetailViewModel @Inject constructor(
                             val bundleDir = withContext(Dispatchers.IO) {
                                 ZipExtractor.extractBundle(event.bundle, appContext.cacheDir)
                             }
+                            UnsentTweak.forget(appContext, projectId)
+                            val notes = event.notes?.takeIf { it.hasContent }
+                            val nextSteps = com.kreativekoala.vibecoder.data.model.NextStepsParser.parse(event.nextSteps)
                             _uiState.update {
                                 it.copy(
                                     isTweaking = false,
                                     tweakPhase = "",
+                                    tweakOutcome = if (notes != null || nextSteps.isNotEmpty()) TweakOutcome(notes = notes, nextSteps = nextSteps) else null,
                                     bundleDir = bundleDir,
-                                    versionNumber = it.versionNumber + 1
+                                    versionNumber = if (notes?.unchanged == true) it.versionNumber else it.versionNumber + 1
                                 )
                             }
                         }
+                        is SseEvent.Reply -> {
+                            // A question about the app: answered in words, nothing changed.
+                            UnsentTweak.forget(appContext, projectId)
+                            _uiState.update { it.copy(isTweaking = false, tweakPhase = "", tweakOutcome = TweakOutcome(reply = event.reply)) }
+                        }
                         is SseEvent.Error -> {
+                            // a dropped connection may be a change still building: leave it to be asked about on return
+                            if (!event.connectionLost) UnsentTweak.settled(appContext, projectId)
+                            val busy = if (Monetization.ALL_FREE) R.string.create_busy_body_free else R.string.create_busy_body_pro
+                            val message = if (event.systemBusy) appContext.appString(busy) else event.error
                             _uiState.update {
-                                it.copy(isTweaking = false, tweakPhase = "", errorMessage = event.error)
+                                it.copy(isTweaking = false, tweakPhase = "", errorMessage = message, tweakDraft = desc)
                             }
                         }
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e // the screen is closing: the change is still to be asked about
             } catch (e: Exception) {
+                UnsentTweak.settled(appContext, projectId)
                 _uiState.update {
-                    it.copy(isTweaking = false, tweakPhase = "", errorMessage = appContext.appString(R.string.err_failed_reason, e.message ?: ""))
+                    it.copy(isTweaking = false, tweakPhase = "", errorMessage = appContext.appString(R.string.err_failed_reason, e.message ?: ""), tweakDraft = desc)
                 }
             }
         }
+    }
+
+    fun dismissTweakOutcome() {
+        _uiState.update { it.copy(tweakOutcome = null) }
+    }
+
+    /** The person emptied the change box: the words that did not go through are no longer wanted. */
+    fun dropTweakDraft() {
+        _uiState.value.project?.id?.let { UnsentTweak.forget(appContext, it) }
+        _uiState.update { it.copy(tweakDraft = null) }
     }
 
     // MARK: - Feedback
@@ -436,39 +572,24 @@ class ProjectDetailViewModel @Inject constructor(
             _uiState.update { it.copy(isExportingApk = true, apkExportProgress = appContext.appString(R.string.progress_building_android)) }
 
             try {
-                val response = projectRepository.exportApk(project.id, userId, project.bundle)
-                if (response.success && response.apk != null) {
-                    _uiState.update { it.copy(apkExportProgress = appContext.appString(R.string.progress_saving_apk)) }
-
-                    // Save APK to Downloads
-                    val bytes = android.util.Base64.decode(response.apk, android.util.Base64.DEFAULT)
-                    // Latin letters and digits only; a title in another script (Thai, Arabic, CJK) would otherwise give a nameless ".apk"
-                    val fileName = "${project.title.replace(Regex("[^a-zA-Z0-9 ]"), "").trim().replace(" ", "_").ifBlank { "app" }}.apk" // i18n-ok: file name
-                    val downloadsDir = appContext.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS)
-                    val apkFile = java.io.File(downloadsDir, fileName)
-                    apkFile.writeBytes(bytes)
-
-                    Log.d("ProjectDetail", "APK saved: ${apkFile.absolutePath} (${bytes.size} bytes)")
-
+                // The server builds from the stored project and answers with a short-lived download link. The app does not write the
+                // file or call the installer itself: the browser's download and install flow does that, so the app needs no
+                // install permission.
+                val response = projectRepository.exportApk(project.id, userId)
+                val link = ApkExport.downloadLink(response)
+                if (link == null) {
                     _uiState.update {
                         it.copy(
                             isExportingApk = false,
                             apkExportProgress = "",
-                            errorMessage = null
+                            errorMessage = response.error?.let { e -> appContext.appString(R.string.err_export_failed, e) }
+                                ?: appContext.appString(R.string.err_export_failed, "")
                         )
                     }
-
-                    // Trigger install
-                    installApk(apkFile)
-                } else {
-                    _uiState.update {
-                        it.copy(
-                            isExportingApk = false,
-                            apkExportProgress = "",
-                            errorMessage = response.error ?: "APK build failed"
-                        )
-                    }
+                    return@launch
                 }
+                _uiState.update { it.copy(isExportingApk = false, apkExportProgress = "", errorMessage = null) }
+                openInBrowser(link)
             } catch (e: Exception) {
                 Log.e("ProjectDetail", "APK export failed: ${e.message}", e)
                 _uiState.update {
@@ -482,22 +603,13 @@ class ProjectDetailViewModel @Inject constructor(
         }
     }
 
-    private fun installApk(apkFile: java.io.File) {
+    private fun openInBrowser(url: String) {
         try {
-            val uri = androidx.core.content.FileProvider.getUriForFile(
-                appContext,
-                "${appContext.packageName}.fileprovider",
-                apkFile
-            )
-            val intent = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, "application/vnd.android.package-archive")
-                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            appContext.startActivity(intent)
+            appContext.startActivity(ApkExport.viewIntent(url))
+            NextStepEvents.exportOpened()
         } catch (e: Exception) {
-            Log.e("ProjectDetail", "Install APK failed: ${e.message}", e)
-            _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_apk_installer)) }
+            Log.e("ProjectDetail", "Opening the export link failed: ${e.message}", e)
+            _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_export_failed, e.message ?: "")) }
         }
     }
 }

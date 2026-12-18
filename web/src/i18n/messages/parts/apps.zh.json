@@ -118,16 +118,34 @@
       "domainActive": "已生效",
       "domainVerified": "已验证，证书正在签发",
       "domainPending": "等待 DNS 生效",
+      "domainFailed": "尚未连接。请检查下方的记录。",
       "remove": "移除",
       "removing": "正在移除...",
       "dnsIntro": "在你管理域名的地方添加这条记录，然后回到这里检查。",
+      "dnsRootIntro": "这是一个根域名。请在你管理域名的地方添加这两条记录，然后在这里检查。",
+      "dnsOwnership": "最后一条记录（类型为 TXT）用来证明这个名称属于你。只有与另一条记录一起添加后，你的域名才会上线。",
+      "dnsSelfCheck": "查看我们能看到的内容",
+      "dnsSelfChecking": "正在查看...",
+      "domainWaitingCert": "你的 DNS 正确。我们正在签发证书，通常需要一两分钟。",
       "dnsType": "类型",
       "dnsName": "名称",
       "dnsValue": "值",
       "verify": "检查 DNS",
       "verifying": "正在检查...",
       "add": "添加",
-      "adding": "正在添加..."
+      "adding": "正在添加...",
+      "linkLabel": "你的应用链接",
+      "visibility": "任何拥有链接的人都可以查看。",
+      "visibilityListed": "也会显示在“探索”中。",
+      "visibilityNotListed": "不会显示在“探索”中。",
+      "security": {
+        "heading": "安全检查",
+        "clean": "未发现安全问题",
+        "hint": "你仍然可以发布。如需修复，请在聊天中提出修改。",
+        "public_admin": "有一个任何人都能打开的管理页面",
+        "secret_in_code": "代码中写有密钥或密码",
+        "anyone_can_delete": "任何人都可以删除数据"
+      }
     },
     "explore": {
       "title": "发现",
@@ -170,6 +188,14 @@
     "fairUseTitle": "已达到合理使用上限",
     "statusBanner": {
       "default": "构建功能暂时不可用，请稍后再来。"
+    },
+    "suggestions": {
+      "title": "此应用的建议",
+      "detail": "不定期收到通知，了解接下来可以添加什么，并在此应用的构建结果下方查看建议。",
+      "error": "无法保存。请重试。",
+      "offInSettings": "你所有应用的建议均已关闭。",
+      "openSettings": "打开设置",
+      "fromLink": "以下是接下来可以为此应用添加的建议。"
     }
   }
 }

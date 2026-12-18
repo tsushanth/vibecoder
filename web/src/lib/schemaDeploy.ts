@@ -1,8 +1,8 @@
-// Pure helpers for the publish dialog's schema and jobs handling: the statuses a deploy answers with, the destructive-change list
-// that needs the creator's confirmation, and the typed confirmation. Only table and column NAMES are ever handled; no row data.
+// Pure helpers for the publish dialog's schema and jobs handling: the statuses a deploy answers with, the list of changes (data loss
+// or wider access) that need the creator's confirmation, and the typed confirmation. Only table and column NAMES are handled; no row data.
 
 export type Tone = 'success' | 'neutral' | 'warning' | 'error';
-export type DestructiveKind = 'drop_table' | 'drop_column' | 'change_type' | 'make_required';
+export type DestructiveKind = 'drop_table' | 'drop_column' | 'change_type' | 'make_required' | 'widen_access';
 export interface DestructiveItem { kind: DestructiveKind; table: string; column?: string }
 export interface StatusInfo { key: string; tone: Tone }
 export interface DeployOutcome { schema: StatusInfo | null; jobs: StatusInfo | null; needsConfirmation: boolean; destructive: DestructiveItem[] }
@@ -24,7 +24,28 @@ export const DESTRUCTIVE_KIND_KEYS: Record<DestructiveKind, string> = {
   drop_column: 'publish.schema.kind.drop_column',
   change_type: 'publish.schema.kind.change_type',
   make_required: 'publish.schema.kind.make_required',
+  widen_access: 'publish.schema.kind.widen_access',
 };
+const TABLE_ONLY: readonly string[] = ['drop_table', 'widen_access'];
+
+/** The dialog's wording when nothing would be lost and the only changes are wider access. */
+export const ACCESS_ONLY_KEYS = {
+  status: 'publish.schema.needsAccessConfirmation',
+  title: 'publish.schema.accessTitle',
+  intro: 'publish.schema.accessIntro',
+  hint: 'publish.schema.accessTypeHint',
+  button: 'publish.schema.accessButton',
+} as const;
+const DATA_LOSS_KEYS = {
+  status: SCHEMA_STATUS_KEYS.needs_confirmation,
+  title: 'publish.schema.confirmTitle',
+  intro: 'publish.schema.confirmIntro',
+  hint: 'publish.schema.confirmTypeHint',
+  button: 'publish.schema.confirmButton',
+} as const;
+export const widensAccess = (items: DestructiveItem[]): boolean => items.some((i) => i.kind === 'widen_access');
+const accessOnly = (items: DestructiveItem[]): boolean => items.length > 0 && items.every((i) => i.kind === 'widen_access');
+export const confirmCopy = (items: DestructiveItem[]) => (accessOnly(items) ? ACCESS_ONLY_KEYS : DATA_LOSS_KEYS);
 
 const IDENT = /^[a-z][a-z0-9_]{0,62}$/;
 const MAX_ITEMS = 100;
@@ -39,7 +60,7 @@ export function parseDestructive(raw: unknown): DestructiveItem[] {
     if (!d || typeof d !== 'object') continue;
     const { kind, table, column } = d as Record<string, unknown>;
     if (!own(DESTRUCTIVE_KIND_KEYS, kind) || typeof table !== 'string' || !IDENT.test(table)) continue;
-    if (kind === 'drop_table') { out.push({ kind, table }); continue; }
+    if (TABLE_ONLY.includes(kind)) { out.push({ kind: kind as DestructiveKind, table }); continue; }
     if (typeof column !== 'string' || !IDENT.test(column)) continue;
     out.push({ kind: kind as DestructiveKind, table, column });
   }
@@ -59,9 +80,10 @@ export function describeDestructive(item: DestructiveItem): { key: string; value
   return { key: DESTRUCTIVE_KIND_KEYS[item.kind], values: { table: item.table, column: item.column ?? '' } };
 }
 
-/** What the creator may type to confirm: the word DELETE, or the name of any affected table. */
+/** What the creator may type to confirm: the name of any affected table, or the word DELETE when data would be lost. */
 export function confirmPhrases(items: DestructiveItem[]): string[] {
-  return ['DELETE', ...new Set(items.map((i) => i.table))];
+  const tables = new Set(items.map((i) => i.table));
+  return accessOnly(items) ? [...tables] : ['DELETE', ...tables];
 }
 
 export function isConfirmationTyped(input: string, items: DestructiveItem[]): boolean {
@@ -73,11 +95,21 @@ export function isConfirmationTyped(input: string, items: DestructiveItem[]): bo
 export function deployOutcome(result: unknown): DeployOutcome {
   const r = (result && typeof result === 'object' ? result : {}) as Record<string, unknown>;
   const needsConfirmation = r.schemaStatus === 'needs_confirmation';
-  return { schema: schemaStatusInfo(r.schemaStatus), jobs: jobsStatusInfo(r.jobsStatus), needsConfirmation, destructive: needsConfirmation ? parseDestructive(r.destructive) : [] };
+  const destructive = needsConfirmation ? parseDestructive(r.destructive) : [];
+  let schema = schemaStatusInfo(r.schemaStatus);
+  if (schema && accessOnly(destructive)) schema = { ...schema, key: ACCESS_ONLY_KEYS.status };
+  return { schema, jobs: jobsStatusInfo(r.jobsStatus), needsConfirmation, destructive };
 }
 
-export function deployBody(userId: string, subdomain: string, allowDestructiveSchema = false): { userId: string; subdomain: string; allowDestructiveSchema?: true } {
-  return allowDestructiveSchema === true ? { userId, subdomain, allowDestructiveSchema: true } : { userId, subdomain };
+/** `confirmed` is the list the creator just confirmed, if any. Wider access is allowed only when that list showed it. */
+export function deployBody(userId: string, subdomain: string, confirmed?: DestructiveItem[]): { userId: string; subdomain: string; allowDestructiveSchema?: true; allowWiderAccessSchema?: true } {
+  if (!confirmed?.length) return { userId, subdomain };
+  return {
+    userId,
+    subdomain,
+    ...(confirmed.some((i) => i.kind !== 'widen_access') ? { allowDestructiveSchema: true as const } : {}),
+    ...(widensAccess(confirmed) ? { allowWiderAccessSchema: true as const } : {}),
+  };
 }
 
 /** The destructive changes in a dry-run answer from GET /api/projects/:id/schema/plan; empty unless it is an ok plan for an existing app. */

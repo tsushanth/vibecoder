@@ -1,6 +1,10 @@
 package com.kreativekoala.vibecoder.ui.create
 
+import com.kreativekoala.vibecoder.data.local.SentChange
+import com.kreativekoala.vibecoder.data.local.UnsentTweak
+import com.kreativekoala.vibecoder.data.repository.ChangeNews
 import com.kreativekoala.vibecoder.util.ServerProgressText
+import com.kreativekoala.vibecoder.util.BuildStages
 import com.kreativekoala.vibecoder.util.appString
 import android.content.Context
 import android.util.Log
@@ -9,9 +13,15 @@ import com.kreativekoala.vibecoder.MainActivity
 import com.kreativekoala.vibecoder.ui.paywall.GenerationLimit
 import androidx.lifecycle.viewModelScope
 import com.kreativekoala.vibecoder.data.model.AnswerRequest
+import com.kreativekoala.vibecoder.data.model.BuildNotes
+import com.kreativekoala.vibecoder.data.model.NextStepItem
+import com.kreativekoala.vibecoder.data.model.NextStepsParser
+import com.kreativekoala.vibecoder.data.model.TweakOutcome
 import com.kreativekoala.vibecoder.data.model.BuildPlan
 import com.kreativekoala.vibecoder.data.model.BuildQuestion
 import com.kreativekoala.vibecoder.data.remote.SseHttpErrors
+import com.kreativekoala.vibecoder.lifecycle.Moment
+import com.kreativekoala.vibecoder.lifecycle.RiskPrompts
 import com.kreativekoala.vibecoder.data.model.ProgressEvent
 import com.kreativekoala.vibecoder.data.model.Project
 import com.kreativekoala.vibecoder.data.model.SseEvent
@@ -29,6 +39,7 @@ import com.kreativekoala.vibecoder.data.model.OwnerLink
 import com.kreativekoala.vibecoder.ui.nextstep.NextStep
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepPrefs
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepSubdomain
+import com.kreativekoala.vibecoder.ui.publish.BuildLimitsLine
 import kotlinx.coroutines.flow.first
 import com.kreativekoala.vibecoder.util.ZipExtractor
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -47,14 +58,33 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import javax.inject.Inject
 
-enum class ChatStage { Idle, Planning, PlanReady, Building, Question, Ready, Failed }
+private const val KEY_TURNS = "turns"
 
-/** A follow-up tweak in the chat thread. `done` = null while running, true/false when finished. */
-data class TweakTurn(val text: String, val done: Boolean? = null)
+enum class ChatStage { Idle, Planning, PlanReady, Building, Question, Answered, Ready, Failed }
+
+/**
+ * A follow-up in the chat thread. `done` = null while running, true/false when finished. [reply] is set when it was a question
+ * that was answered in words (nothing changed); [notes] is what the builder said about a change.
+ */
+data class TweakTurn(
+    val text: String,
+    val done: Boolean? = null,
+    val reply: String? = null,
+    val notes: BuildNotes? = null,
+    val sentAtMs: Long = 0L,
+    /** Suggested next changes the server sent with this change (not kept when the app is closed). */
+    val nextSteps: List<NextStepItem> = emptyList()
+) {
+    /** Whether this turn made a new version of the app. */
+    val changedApp: Boolean get() = done == true && reply == null && notes?.unchanged != true
+}
 
 data class CreateUiState(
     val isGenerating: Boolean = false,
     val buildPhase: String = "",
+    /** The build's real stage ([BuildStages]); "working" until the server names one. */
+    val buildStage: String = BuildStages.WORKING,
+    val buildRepaired: Boolean = false,
     val buildDetail: String = "",
     val progressPercent: Double = 0.0,
     val simulatedProgress: Double = 0.0,
@@ -72,12 +102,16 @@ data class CreateUiState(
     val referenceImageBase64: String? = null,
     val isDeploying: Boolean = false,
     val deployedUrl: String? = null,
+    /** Builds left today and the day's limit (GET api/me/build-limits); null hides the line. */
+    val buildsLeft: com.kreativekoala.vibecoder.ui.publish.BuildLimitsLine.Left? = null,
     /** [deployedUrl] as the creator should open it (not counted as a visit). */
     val ownerOpenUrl: String? = null,
     val showDeployDialog: Boolean = false,
     val isLoadingSuggestions: Boolean = false,
     val isTweaking: Boolean = false,
     val tweakPhase: String = "",
+    /** The words of a change that did not go through, to put back in the change box. */
+    val tweakDraft: String? = null,
     val feedbackSent: String? = null,
     val versionNumber: Int = 0,
     val showRatingPrompt: Boolean = false,
@@ -95,6 +129,14 @@ data class CreateUiState(
     val buildQuestion: BuildQuestion? = null,
     val isAnswering: Boolean = false,
     val answerError: String? = null,
+    /** Set in [ChatStage.Answered]: the message was answered in words and nothing was built. */
+    val chatReply: String? = null,
+    /** What the builder said about the build shown in [ChatStage.Ready]. */
+    val buildNotes: BuildNotes? = null,
+    /** The server's suggested next changes for the build shown in [ChatStage.Ready]; empty when it sent none (then the static ideas show). */
+    val buildNextSteps: List<NextStepItem> = emptyList(),
+    /** What the last change came back with, for the preview screen (the chat thread keeps its own in [tweakTurns]). */
+    val tweakOutcome: TweakOutcome? = null,
     val previewUrl: String? = null,
     val tweakTurns: List<TweakTurn> = emptyList(),
     val showSystemBusyDialog: Boolean = false,
@@ -197,6 +239,7 @@ class CreateViewModel @Inject constructor(
     private var previewOpened = false
     private var planJob: Job? = null
     private var progressJob: Job? = null
+    private var followJob: Job? = null // a change from before the app was closed
 
     init {
         loadSuggestions()
@@ -206,7 +249,7 @@ class CreateViewModel @Inject constructor(
 
     // ---- Chat snapshot (survives process death / activity recreation) ----
 
-    /** Building snapshots are recovered by [checkPendingGeneration]; Ready snapshots are reloaded here. */
+    /** Building snapshots are recovered by [checkPendingGeneration]; Question, Answered and Ready snapshots are restored here. */
     private fun saveChatSnapshot(stage: ChatStage, projectId: String?) {
         val s = _uiState.value
         snapshotPrefs.edit()
@@ -217,7 +260,19 @@ class CreateViewModel @Inject constructor(
             .putString("planSummary", s.buildPlan?.summary)
             .putLong("startedAtMs", s.buildStartedAtMs)
             .putLong("finishedAtMs", s.buildFinishedAtMs ?: 0L)
+            .putString("reply", s.chatReply)
+            .putString("notesChanged", s.buildNotes?.changed)
+            .putString("notesUnchecked", s.buildNotes?.unchecked)
+            .putString("notesNext", s.buildNotes?.next)
+            .putString(KEY_TURNS, TurnStore.write(s.tweakTurns))
             .apply()
+    }
+
+    /** The changes shown under a finished build outlive the app being closed, including one that is still running. */
+    private fun saveTurns() {
+        if (snapshotPrefs.getString("stage", null) == ChatStage.Ready.name) {
+            snapshotPrefs.edit().putString(KEY_TURNS, TurnStore.write(_uiState.value.tweakTurns)).apply()
+        }
     }
 
     private fun clearChatSnapshot() {
@@ -227,6 +282,7 @@ class CreateViewModel @Inject constructor(
     private fun restoreChatSnapshot() {
         val saved = snapshotPrefs.getString("stage", null)
         if (saved == ChatStage.Question.name) { restoreQuestion(); return }
+        if (saved == ChatStage.Answered.name) { restoreAnswer(); return }
         if (saved != ChatStage.Ready.name) return
         val projectId = snapshotPrefs.getString("projectId", null)
         val userId = authRepository.currentUser?.uid
@@ -240,6 +296,12 @@ class CreateViewModel @Inject constructor(
         val savedStart = snapshotPrefs.getLong("startedAtMs", 0L)
         val savedFinish = snapshotPrefs.getLong("finishedAtMs", 0L)
         val timesKnown = savedStart > 0L && savedFinish >= savedStart
+        val notes = BuildNotes(
+            changed = snapshotPrefs.getString("notesChanged", null),
+            unchecked = snapshotPrefs.getString("notesUnchecked", null),
+            next = snapshotPrefs.getString("notesNext", null)
+        ).takeIf { it.hasContent }
+        val turns = TurnStore.read(snapshotPrefs.getString(KEY_TURNS, null))
         viewModelScope.launch {
             val project = try {
                 projectRepository.getProject(projectId)
@@ -271,6 +333,8 @@ class CreateViewModel @Inject constructor(
                     chatStage = ChatStage.Ready,
                     chatPrompt = prompt,
                     buildPlan = summary?.let { s -> BuildPlan(summary = s) },
+                    buildNotes = notes,
+                    tweakTurns = turns,
                     buildProjectId = projectId,
                     savedProjectId = projectId,
                     bundleDir = dir,
@@ -282,7 +346,75 @@ class CreateViewModel @Inject constructor(
                     buildFinishedAtMs = if (timesKnown) savedFinish else System.currentTimeMillis()
                 )
             }
+            turns.lastOrNull { it.done == null }?.let { followInterrupted(projectId, userId, SentChange(it.text, it.sentAtMs)) }
         }
+    }
+
+    /** A change that was running when the app was closed: show that it still is, or what became of it. */
+    private fun followInterrupted(projectId: String, userId: String, change: SentChange) {
+        if (_uiState.value.chatStage != ChatStage.Ready) return
+        _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes), tweakDraft = null) }
+        followJob?.cancel()
+        followJob = viewModelScope.launch {
+            try {
+                projectRepository.followChange(projectId, userId, change).collect { news ->
+                    when (news) {
+                        is ChangeNews.StillRunning -> Unit
+                        is ChangeNews.Applied -> showApplied(projectId, news)
+                        is ChangeNews.Answered -> {
+                            UnsentTweak.forget(appContext, projectId)
+                            _uiState.update {
+                                it.copy(isTweaking = false, tweakPhase = "", tweakTurns = markLastTweak(it.tweakTurns, true, reply = news.reply), tweakOutcome = TweakOutcome(reply = news.reply))
+                            }
+                            saveTurns()
+                        }
+                        is ChangeNews.Failed -> {
+                            UnsentTweak.settled(appContext, projectId)
+                            _uiState.update { it.copy(isTweaking = false, tweakPhase = "", tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = change.words) }
+                            saveTurns()
+                        }
+                        // nothing is claimed either way; the saved turn stays open, so the next start asks again
+                        is ChangeNews.Unconfirmed -> _uiState.update { it.copy(isTweaking = false, tweakPhase = "", tweakTurns = it.tweakTurns.filter { t -> t.done != null }, tweakDraft = change.words) }
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("Create", "Could not follow the earlier change: ${e.message}")
+                _uiState.update { it.copy(isTweaking = false, tweakPhase = "", tweakTurns = it.tweakTurns.filter { t -> t.done != null }, tweakDraft = change.words) }
+            }
+        }
+    }
+
+    private suspend fun showApplied(projectId: String, news: ChangeNews.Applied) {
+        UnsentTweak.forget(appContext, projectId)
+        val bundle = try { projectRepository.getProject(projectId)?.bundle?.takeIf { it.isNotBlank() } } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+        val dir = bundle?.let {
+            try { withContext(Dispatchers.IO) { ZipExtractor.extractBundle(base64Bundle = it, cacheDir = appContext.cacheDir) } } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+        }
+        _uiState.update {
+            it.copy(
+                isTweaking = false, tweakPhase = "", tweakDraft = null,
+                tweakTurns = markLastTweak(it.tweakTurns, true, notes = news.notes),
+                tweakOutcome = news.notes?.let { n -> TweakOutcome(notes = n) },
+                bundleDir = dir ?: it.bundleDir,
+                bundleBase64 = bundle ?: it.bundleBase64
+            )
+        }
+        saveTurns()
+    }
+
+
+    /** An answer in words that was on screen when the app was closed. There is no project behind it, so it is kept on the phone. */
+    private fun restoreAnswer() {
+        val userId = authRepository.currentUser?.uid
+        val reply = snapshotPrefs.getString("reply", null)
+        if (reply.isNullOrBlank() || userId == null || snapshotPrefs.getString("userId", null) != userId) {
+            clearChatSnapshot()
+            return
+        }
+        val prompt = snapshotPrefs.getString("prompt", "") ?: ""
+        _uiState.update { it.copy(chatStage = ChatStage.Answered, chatPrompt = prompt, chatReply = reply) }
     }
 
     /** A question that was waiting when the app was closed: read it again from the server. */
@@ -345,7 +477,17 @@ class CreateViewModel @Inject constructor(
                             progressPercent = 0.0
                         )
                     }
-                    pollForCompletedProject(userId)
+                    // Knowing the project, follow it: it may have come back as an answer, which leaves no project to find by its words.
+                    val knownId = snapshotPrefs.getString("projectId", null)?.takeIf {
+                        snapshotPrefs.getString("stage", null) == ChatStage.Building.name &&
+                            snapshotPrefs.getString("userId", null) == userId && snapshotPrefs.getString("prompt", null) == pendingPrompt
+                    }
+                    if (knownId != null) {
+                        _uiState.update { it.copy(buildProjectId = knownId) }
+                        startProgressPolling(knownId)
+                    } else {
+                        pollForCompletedProject(userId)
+                    }
                 } else {
                     // Too old — clear it
                     userPreferences.clearPendingGeneration()
@@ -365,7 +507,7 @@ class CreateViewModel @Inject constructor(
     private fun loadSuggestions() {
         // English: show random 6 from the full pool immediately. Another language: the server returns the ideas translated, so
         // wait for it rather than flash English chips first; the English list below is the offline fallback.
-        val lang = AppLanguage.current()
+        val lang = AppLanguage.chips()
         loadedLanguage = lang
         val english = lang == "en"
         if (english) _uiState.update { it.copy(suggestions = getRandomSuggestions()) }
@@ -478,6 +620,7 @@ class CreateViewModel @Inject constructor(
         // the limit was only checked when AppContentWithPaywallGate first mounted,
         // so a user could keep building indefinitely once their session started.
         if (GenerationLimit.isOverLimit(MainActivity.isPremiumUser(appContext), MainActivity.getGenerationCount(appContext))) {
+            FirebaseAnalyticsHelper.logDailyLimitReached()
             _uiState.update { it.copy(showHardPaywall = true) }
             return
         }
@@ -493,6 +636,7 @@ class CreateViewModel @Inject constructor(
         if (stage == ChatStage.Planning || stage == ChatStage.PlanReady || stage == ChatStage.Building) return
 
         finishing = false
+        if (stage == ChatStage.Answered) clearChatSnapshot()
         _uiState.update {
             it.copy(
                 chatStage = ChatStage.Planning,
@@ -509,13 +653,17 @@ class CreateViewModel @Inject constructor(
                 buildQuestion = null,
                 isAnswering = false,
                 answerError = null,
+                chatReply = null,
+                buildNotes = null,
+                buildNextSteps = emptyList(),
+                tweakOutcome = null,
                 buildPhase = "",
                 buildDetail = "",
                 progressPercent = 0.0,
                 showPreview = false,
                 bundleDir = null,
                 bundleBase64 = null,
-                savedProjectId = null,
+                savedProjectId = null, tweakDraft = null,
                 previewUrl = null,
                 tweakTurns = emptyList(),
                 versionNumber = 0,
@@ -550,7 +698,7 @@ class CreateViewModel @Inject constructor(
     /** Back to the idle composer with the original prompt restored for editing. */
     fun editPrompt() {
         cancelJobs()
-        if (_uiState.value.chatStage == ChatStage.Question) clearChatSnapshot()
+        if (_uiState.value.chatStage == ChatStage.Question || _uiState.value.chatStage == ChatStage.Answered) clearChatSnapshot()
         _uiState.update {
             it.copy(
                 chatStage = ChatStage.Idle,
@@ -560,7 +708,8 @@ class CreateViewModel @Inject constructor(
                 buildFailure = null,
                 buildQuestion = null,
                 isAnswering = false,
-                answerError = null
+                answerError = null,
+                chatReply = null
             )
         }
     }
@@ -584,6 +733,7 @@ class CreateViewModel @Inject constructor(
                 chatStage = ChatStage.Building,
                 buildStartedAtMs = System.currentTimeMillis(),
                 buildPhase = "Generate",
+                buildStage = BuildStages.WORKING, buildRepaired = false,
                 buildDetail = appContext.appString(R.string.progress_starting_build),
                 progressPercent = 0.0
             )
@@ -610,7 +760,8 @@ class CreateViewModel @Inject constructor(
                     when (event) {
                         is SseEvent.Queued -> {
                             queuedProjectId = event.projectId
-                            _uiState.update { it.copy(buildProjectId = event.projectId) }
+                            _uiState.update { it.copy(buildProjectId = event.projectId, buildStage = if (it.buildStage == BuildStages.WORKING) "queued" else it.buildStage) }
+                            saveChatSnapshot(ChatStage.Building, event.projectId) // so a restart can follow this very build
                             Log.d("Create", "Build queued: projectId=${event.projectId}")
                             startProgressPolling(event.projectId)
                         }
@@ -618,22 +769,14 @@ class CreateViewModel @Inject constructor(
                         is SseEvent.Result -> {
                             val pid = event.projectId ?: queuedProjectId
                             if (pid != null) {
-                                finishReady(pid, event.bundle, event.previewUrl)
+                                finishReady(pid, event.bundle, event.previewUrl, event.notes, NextStepsParser.parse(event.nextSteps))
                             }
                         }
+                        is SseEvent.Reply -> showAnswer(event.reply)
                         is SseEvent.Error -> {
                             Log.w("Create", "SSE error during generation: ${event.error}")
                             if (event.systemBusy) {
-                                userPreferences.clearPendingGeneration()
-                                cancelJobs()
-                                _uiState.update {
-                                    it.copy(
-                                        chatStage = ChatStage.Idle,
-                                        prompt = it.chatPrompt,
-                                        referenceImageBase64 = it.chatImageBase64,
-                                        showSystemBusyDialog = true
-                                    )
-                                }
+                                showSystemBusy()
                             } else if (queuedProjectId == null) {
                                 failBuild(event.error)
                             }
@@ -648,7 +791,7 @@ class CreateViewModel @Inject constructor(
             }
             // Stream closed. Without a projectId we can never learn the outcome.
             if (queuedProjectId == null && _uiState.value.chatStage == ChatStage.Building) {
-                failBuild(appContext.appString(R.string.err_build_start))
+                failBuild(appContext.appString(R.string.err_build_start), category = "start_failed")
             }
         }
     }
@@ -656,6 +799,7 @@ class CreateViewModel @Inject constructor(
     @Volatile private var finishing = false
 
     private fun cancelJobs() {
+        followJob?.cancel()
         planJob?.cancel()
         generationJob?.cancel()
         progressJob?.cancel()
@@ -666,8 +810,11 @@ class CreateViewModel @Inject constructor(
             val msg = ServerProgressText.localize(appContext, event.phase, event.message.ifEmpty { event.detail })
             val events = if (msg.isNotEmpty() && it.buildEvents.lastOrNull()?.message != msg)
                 it.buildEvents + ProgressEvent(phase = event.phase, message = msg) else it.buildEvents
+            val stage = event.stage?.let { s -> BuildStages.read(s) }
             it.copy(
                 buildPhase = event.phase.ifEmpty { it.buildPhase },
+                buildStage = stage ?: it.buildStage,
+                buildRepaired = it.buildRepaired || stage == "repairing",
                 buildDetail = ServerProgressText.localize(appContext, event.phase, event.detail.ifEmpty { event.message }),
                 progressPercent = maxOf(it.progressPercent, event.resolvedProgress()),
                 buildEvents = events
@@ -687,7 +834,7 @@ class CreateViewModel @Inject constructor(
             var tick = 0
             while (_uiState.value.chatStage == ChatStage.Building) {
                 if (System.currentTimeMillis() - started > 12 * 60_000L) {
-                    failBuild(appContext.appString(R.string.err_build_maybe_running))
+                    failBuild(appContext.appString(R.string.err_build_maybe_running), Moment.BUILD_SLOW, category = "timeout")
                     return@launch
                 }
                 delay(2_000)
@@ -701,15 +848,21 @@ class CreateViewModel @Inject constructor(
                         _uiState.update {
                             it.copy(
                                 buildPhase = p.phase.ifEmpty { it.buildPhase },
+                                buildStage = if (p.status.lowercase() == "building") BuildStages.read(p.stage) else it.buildStage,
+                                buildRepaired = it.buildRepaired || p.repaired,
                                 buildDetail = ServerProgressText.localize(appContext, p.phase, p.detail).ifEmpty { it.buildDetail },
                                 progressPercent = maxOf(it.progressPercent, p.percent),
                                 buildEvents = p.events?.takeIf { e -> e.isNotEmpty() }?.let { e -> ServerProgressText.localizeEvents(appContext, e) } ?: it.buildEvents
                             )
                         }
                         when (p.status.lowercase()) {
-                            "ready" -> { finishReady(projectId, null, null); return@launch }
-                            "failed" -> { failBuild(p.error ?: appContext.appString(R.string.err_build_failed)); return@launch }
+                            "ready" -> { finishReady(projectId, null, null, p.notes, NextStepsParser.parse(p.nextSteps)); return@launch }
+                            "failed" -> {
+                                if (p.systemBusy) showSystemBusy() else failBuild(p.error ?: appContext.appString(R.string.err_build_failed))
+                                return@launch
+                            }
                             "question" -> { showQuestion(projectId, p.question); return@launch }
+                            "reply" -> { showAnswer(p.reply); return@launch }
                         }
                     } else if (tick % 5 == 0) {
                         val project = projectRepository.getProject(projectId)
@@ -758,19 +911,37 @@ class CreateViewModel @Inject constructor(
                     Log.d("Create", "Poll attempt $attempt failed: ${e.message}")
                 }
             }
-            failBuild(appContext.appString(R.string.err_build_maybe_running))
+            failBuild(appContext.appString(R.string.err_build_maybe_running), Moment.BUILD_SLOW, category = "timeout")
         }
     }
 
-    private fun failBuild(message: String) {
+    /**
+     * [moment]: which failure this is for the install record and the optional question (a build that ran out of patience is [Moment.BUILD_SLOW]).
+     * [category] is a short fixed label for analytics; the message itself is never logged.
+     */
+    private fun failBuild(message: String, moment: String = Moment.BUILD_FAILED, category: String = "build_failed") {
         clearChatSnapshot()
         viewModelScope.launch { userPreferences.clearPendingGeneration() }
+        var failed = false
         _uiState.update {
-            if (it.chatStage == ChatStage.Ready) it
+            failed = it.chatStage != ChatStage.Ready
+            if (!failed) it
             else {
                 com.kreativekoala.ratingkit.RatingKit.reportError() // stay quiet for a while after a failed build
+                FirebaseAnalyticsHelper.logGenerationFailed(category)
                 it.copy(chatStage = ChatStage.Failed, buildFailure = message, buildFinishedAtMs = System.currentTimeMillis())
             }
+        }
+        if (failed) RiskPrompts.onMoment(appContext, moment) // no-op unless the lifecycle feature is on and agreed to
+    }
+
+    /** The build server could not take the build: back to the composer with the words kept, and the busy dialog. */
+    private suspend fun showSystemBusy() {
+        userPreferences.clearPendingGeneration()
+        cancelJobs()
+        clearChatSnapshot()
+        _uiState.update {
+            it.copy(chatStage = ChatStage.Idle, prompt = it.chatPrompt, referenceImageBase64 = it.chatImageBase64, showSystemBusyDialog = true)
         }
     }
 
@@ -785,6 +956,21 @@ class CreateViewModel @Inject constructor(
             )
         }
         saveChatSnapshot(ChatStage.Question, projectId)
+    }
+
+    /** The message was a greeting or a question: show the answer. Nothing was built and the server keeps no project for it. */
+    private suspend fun showAnswer(reply: String?) {
+        val words = reply?.trim().orEmpty()
+        if (words.isEmpty()) { failBuild(appContext.appString(R.string.err_build_failed)); return }
+        userPreferences.clearPendingGeneration()
+        MainActivity.refundGenerationCount(appContext)
+        _uiState.update {
+            it.copy(
+                chatStage = ChatStage.Answered, chatReply = words, buildPlan = null, buildProjectId = null, savedProjectId = null,
+                buildFinishedAtMs = System.currentTimeMillis()
+            )
+        }
+        saveChatSnapshot(ChatStage.Answered, null)
     }
 
     fun answerOption(index: Int) {
@@ -829,7 +1015,7 @@ class CreateViewModel @Inject constructor(
                 it.copy(
                     chatStage = ChatStage.Building, buildQuestion = null, isAnswering = false,
                     buildStartedAtMs = System.currentTimeMillis(), buildFinishedAtMs = null, buildEvents = emptyList(),
-                    buildPhase = "Generate", buildDetail = appContext.appString(R.string.progress_starting_build), progressPercent = 0.0
+                    buildPhase = "Generate", buildStage = BuildStages.WORKING, buildRepaired = false, buildDetail = appContext.appString(R.string.progress_starting_build), progressPercent = 0.0
                 )
             }
             saveChatSnapshot(ChatStage.Building, projectId)
@@ -845,7 +1031,7 @@ class CreateViewModel @Inject constructor(
         _uiState.update { it.copy(isAnswering = false, answerError = message) }
     }
 
-    private suspend fun finishReady(projectId: String, inlineBundle: String?, inlinePreview: String?) {
+    private suspend fun finishReady(projectId: String, inlineBundle: String?, inlinePreview: String?, notes: BuildNotes? = null, nextSteps: List<NextStepItem> = emptyList()) {
         if (finishing) return
         finishing = true
         var bundle = inlineBundle?.takeIf { it.isNotBlank() }
@@ -881,12 +1067,15 @@ class CreateViewModel @Inject constructor(
                 bundleDir = dir,
                 bundleBase64 = bundle,
                 previewUrl = previewUrl,
+                buildNotes = notes?.takeIf { n -> n.hasContent },
+                buildNextSteps = nextSteps,
                 progressPercent = 100.0,
                 buildPhase = "Complete",
                 buildFinishedAtMs = System.currentTimeMillis()
             )
         }
         saveChatSnapshot(ChatStage.Ready, projectId)
+        FirebaseAnalyticsHelper.logGenerationCompleted()
         // Don't pop the rating dialog over the completion card; arm it for later (only if there is something to preview).
         ratingArmed = dir != null || previewUrl != null
         previewOpened = false
@@ -911,10 +1100,11 @@ class CreateViewModel @Inject constructor(
                 chatStage = ChatStage.Idle, chatPrompt = "", chatImageBase64 = null, buildPlan = null,
                 buildProjectId = null, buildEvents = emptyList(), buildFailure = null, buildPhase = "",
                 buildDetail = "", progressPercent = 0.0, previewUrl = null, tweakTurns = emptyList(),
-                showPreview = false, bundleDir = null, bundleBase64 = null, savedProjectId = null,
+                showPreview = false, bundleDir = null, bundleBase64 = null, savedProjectId = null, tweakDraft = null,
                 deployedUrl = null, showDeployDialog = false, isTweaking = false, tweakPhase = "",
                 feedbackSent = null, versionNumber = 0, buildFinishedAtMs = null,
-                buildQuestion = null, isAnswering = false, answerError = null
+                buildQuestion = null, isAnswering = false, answerError = null,
+                chatReply = null, buildNotes = null, buildNextSteps = emptyList(), tweakOutcome = null
             )
         }
         maybeShowRatingPrompt()
@@ -922,18 +1112,18 @@ class CreateViewModel @Inject constructor(
 
     fun openPreview() {
         previewOpened = true
-        _uiState.update { it.copy(showPreview = true) }
+        _uiState.update { it.copy(showPreview = true, tweakOutcome = null) }
     }
 
     /** Close the preview overlay but keep the chat thread intact. */
     fun closePreview() {
-        _uiState.update { it.copy(showPreview = false, showDeployDialog = false) }
+        _uiState.update { it.copy(showPreview = false, showDeployDialog = false, tweakOutcome = null) }
         if (previewOpened) maybeShowRatingPrompt()
     }
 
     fun openPublish() {
         previewOpened = true
-        _uiState.update { it.copy(showPreview = true, showDeployDialog = true) }
+        _uiState.update { it.copy(showPreview = true, showDeployDialog = true, tweakOutcome = null) }
     }
 
     /** Called after a successful purchase from the hard paywall — re-checks the
@@ -1018,12 +1208,13 @@ class CreateViewModel @Inject constructor(
                 bundleBase64 = null,
                 prompt = "",
                 referenceImageBase64 = null,
-                savedProjectId = null,
+                savedProjectId = null, tweakDraft = null,
                 deployedUrl = null,
                 showDeployDialog = false,
                 isDeploying = false,
                 isTweaking = false,
                 tweakPhase = "",
+                tweakOutcome = null,
                 feedbackSent = null,
                 errorMessage = null
             )
@@ -1043,21 +1234,25 @@ class CreateViewModel @Inject constructor(
         _uiState.update { it.copy(showSystemBusyDialog = false) }
     }
 
-    fun tweakProject(tweakDescription: String, via: String? = null) {
+    /** [runtimeErrors]: what the app threw in the preview, when the change is a "Fix this". */
+    fun tweakProject(tweakDescription: String, via: String? = null, runtimeErrors: List<String> = emptyList()) {
         val desc = tweakDescription.trim()
         if (desc.isEmpty()) return
 
         val userId = authRepository.currentUser?.uid ?: run {
-            _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_sign_in_tweak)) }
+            _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_sign_in_tweak), tweakDraft = desc) }
             return
         }
         val userName = authRepository.currentUser?.displayName ?: "VibeBuild User"
 
         if (_uiState.value.isTweaking) return
+        _uiState.update { it.copy(tweakDraft = null) }
         NextStepPrefs.markTweaked(appContext) // the next-day reminder is only for people who have not changed their first app
-        maybeShowRatingPrompt()
+        // someone fixing a broken app is not asked to rate this one
+        if (runtimeErrors.isEmpty()) maybeShowRatingPrompt() else com.kreativekoala.ratingkit.RatingKit.reportError()
+        followJob?.cancel()
         if (_uiState.value.chatStage == ChatStage.Ready) {
-            _uiState.update { it.copy(tweakTurns = it.tweakTurns + TweakTurn(desc)) }
+            _uiState.update { it.copy(tweakTurns = it.tweakTurns.filter { t -> t.done != null } + TweakTurn(desc, sentAtMs = System.currentTimeMillis())) }
         }
 
         viewModelScope.launch {
@@ -1066,7 +1261,7 @@ class CreateViewModel @Inject constructor(
             if (projectId == null) {
                 val currentState = _uiState.value
                 val bundleBase64 = currentState.bundleBase64 ?: run {
-                    _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_no_project_tweak)) }
+                    _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_no_project_tweak), tweakDraft = desc) }
                     return@launch
                 }
                 val title = currentState.prompt.trim()
@@ -1087,24 +1282,27 @@ class CreateViewModel @Inject constructor(
                     )
                     _uiState.update { it.copy(savedProjectId = projectId) }
                 } catch (e: Exception) {
-                    _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_save_before_tweak, e.message ?: "")) }
+                    _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_save_before_tweak, e.message ?: ""), tweakDraft = desc) }
                     return@launch
                 }
             }
 
             if (projectId == null) {
-                _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_save_project)) }
+                _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_save_project), tweakDraft = desc) }
                 return@launch
             }
 
-            _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes)) }
+            _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes), tweakOutcome = null) }
+            UnsentTweak.keep(appContext, projectId, desc)
+            saveTurns()
 
             try {
                 projectRepository.tweak(
                     projectId = projectId,
                     userId = userId,
                     tweakDescription = desc,
-                    via = via
+                    via = via,
+                    runtimeErrors = runtimeErrors
                 ).collect { event ->
                     when (event) {
                         is SseEvent.Queued -> { /* not used for tweaks */ }
@@ -1118,36 +1316,74 @@ class CreateViewModel @Inject constructor(
                                 base64Bundle = event.bundle,
                                 cacheDir = appContext.cacheDir
                             )
+                            UnsentTweak.forget(appContext, projectId)
+                            val notes = event.notes?.takeIf { it.hasContent }
+                            val nextSteps = NextStepsParser.parse(event.nextSteps)
                             _uiState.update {
                                 it.copy(
                                     isTweaking = false,
                                     tweakPhase = "",
-                                    tweakTurns = markLastTweak(it.tweakTurns, true),
+                                    tweakTurns = markLastTweak(it.tweakTurns, true, notes = notes, nextSteps = nextSteps),
+                                    tweakOutcome = if (notes != null || nextSteps.isNotEmpty()) TweakOutcome(notes = notes, nextSteps = nextSteps) else null,
                                     bundleDir = bundleDir,
                                     bundleBase64 = event.bundle,
-                                    versionNumber = it.versionNumber + 1
+                                    versionNumber = if (notes?.unchanged == true) it.versionNumber else it.versionNumber + 1
                                 )
                             }
+                            saveTurns()
+                        }
+                        is SseEvent.Reply -> {
+                            // A question about the app: answered in words, nothing changed.
+                            UnsentTweak.forget(appContext, projectId)
+                            _uiState.update {
+                                it.copy(
+                                    isTweaking = false, tweakPhase = "",
+                                    tweakTurns = markLastTweak(it.tweakTurns, true, reply = event.reply),
+                                    tweakOutcome = TweakOutcome(reply = event.reply)
+                                )
+                            }
+                            saveTurns()
                         }
                         is SseEvent.Error -> {
+                            // a dropped connection may be a change still building: it stays open, to be asked about on the next start
+                            if (!event.connectionLost) UnsentTweak.settled(appContext, projectId)
                             _uiState.update {
-                                it.copy(isTweaking = false, tweakPhase = "", errorMessage = event.error, tweakTurns = markLastTweak(it.tweakTurns, false))
+                                it.copy(
+                                    isTweaking = false, tweakPhase = "", tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = desc,
+                                    errorMessage = if (event.systemBusy) null else event.error,
+                                    showSystemBusyDialog = it.showSystemBusyDialog || event.systemBusy
+                                )
                             }
+                            if (!event.connectionLost) saveTurns()
                         }
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
+                UnsentTweak.settled(appContext, projectId)
                 _uiState.update {
-                    it.copy(isTweaking = false, tweakPhase = "", errorMessage = appContext.appString(R.string.err_tweak_failed, e.message ?: ""), tweakTurns = markLastTweak(it.tweakTurns, false))
+                    it.copy(isTweaking = false, tweakPhase = "", errorMessage = appContext.appString(R.string.err_tweak_failed, e.message ?: ""), tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = desc)
                 }
+                saveTurns()
             }
         }
     }
 
-    private fun markLastTweak(turns: List<TweakTurn>, ok: Boolean): List<TweakTurn> {
+    /** The person emptied the change box: the words that did not go through are no longer wanted. */
+    fun dropTweakDraft() {
+        _uiState.value.savedProjectId?.let { UnsentTweak.forget(appContext, it) }
+        _uiState.update { it.copy(tweakDraft = null) }
+    }
+
+    fun dismissTweakOutcome() {
+        _uiState.update { it.copy(tweakOutcome = null) }
+    }
+
+    private fun markLastTweak(turns: List<TweakTurn>, ok: Boolean, reply: String? = null, notes: BuildNotes? = null, nextSteps: List<NextStepItem> = emptyList()): List<TweakTurn> {
         if (!ok) com.kreativekoala.ratingkit.RatingKit.reportError() // visible "tweak didn't go through": stay quiet for a while
         val i = turns.indexOfLast { it.done == null }
-        return if (i < 0) turns else turns.toMutableList().also { it[i] = it[i].copy(done = ok) }
+        return if (i < 0) turns else turns.toMutableList().also { it[i] = it[i].copy(done = ok, reply = reply, notes = notes, nextSteps = nextSteps) }
     }
 
     fun sendFeedback(rating: String) {
@@ -1210,11 +1446,19 @@ class CreateViewModel @Inject constructor(
     }
 
     /** One tap: a name made from the app's own words plus a short random tail (a taken name is retried), then the normal publish. */
-    fun publishOneTap() {
+    fun publishOneTap(subdomain: String? = null) {
         val s = _uiState.value
         if (s.isDeploying || s.deployedUrl != null) return
         val words = s.chatPrompt.ifBlank { s.prompt }
-        publishProject(NextStepSubdomain.candidate(words), via = NextStep.VIA_NEXT_STEP, autoNameFrom = words)
+        publishProject(subdomain ?: NextStepSubdomain.candidate(words), via = NextStep.VIA_NEXT_STEP, autoNameFrom = words)
+    }
+
+    /** "29 of 30 builds left today" on the Create screen; hidden (null) when the call fails. */
+    fun loadBuildLimits() {
+        viewModelScope.launch {
+            val left = runCatching { projectRepository.getBuildLimits() }.getOrNull()?.let { BuildLimitsLine.from(it) }
+            _uiState.update { it.copy(buildsLeft = left) }
+        }
     }
 
     /** [autoNameFrom] set means the name was chosen for the person: if it is taken (HTTP 409) another is tried, up to three more times. */
@@ -1272,6 +1516,7 @@ class CreateViewModel @Inject constructor(
                         errorMessage = appContext.getString(R.string.create_error_publish_failed, e.message ?: "")
                     )
                 }
+                RiskPrompts.onMoment(appContext, Moment.PUBLISH_FAILED)
             }
         }
     }

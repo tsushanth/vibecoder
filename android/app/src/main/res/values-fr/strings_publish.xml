@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Publish card (link, visibility, security findings) and the Create screen build limit line. Report items 7 and 10. -->
+<resources>
+    <string name="publish_visibility_link">Visible par toute personne ayant le lien</string>
+    <string name="publish_security_none">Aucun problème de sécurité</string>
+    <string name="publish_security_public_admin">Une page d\'administration que tout le monde peut ouvrir</string>
+    <string name="publish_security_secret_in_code">Une clé ou un mot de passe est écrit dans le code</string>
+    <string name="publish_security_anyone_can_delete">Tout le monde peut supprimer des lignes</string>
+    <string name="create_builds_left_today">Encore %1$d créations sur %2$d aujourd\'hui</string>
+</resources>

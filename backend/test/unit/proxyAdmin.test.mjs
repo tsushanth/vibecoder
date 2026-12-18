@@ -66,7 +66,7 @@ test('redirects are not followed and the base URL must be https', async () => {
 test('the client never exposes the token or a way to read a secret value', () => {
     const { admin } = rig(res(204));
     assert.equal(JSON.stringify(admin).includes(TOKEN), false);
-    assert.deepEqual(Object.keys(admin).sort(), ['configured', 'copySecrets', 'deleteSecret', 'ensureApp', 'getApp', 'getJobs', 'getLimits', 'getSchema', 'getUsage', 'getVerify', 'listSecrets', 'planSchema', 'registerApp', 'setDomains', 'setEnabled', 'setJobs', 'setLimits', 'setManifest', 'setSchema', 'setSecret', 'setVerify']);
+    assert.deepEqual(Object.keys(admin).sort(), ['configured', 'copySecrets', 'deleteDataPerson', 'deleteDataRow', 'deleteSecret', 'deleteStripeConnection', 'ensureApp', 'getApp', 'getData', 'getDataPage', 'getJobs', 'getLimits', 'getSchema', 'getStripeConnection', 'getUsage', 'getVerify', 'listSecrets', 'planSchema', 'purgeApp', 'registerApp', 'setDomains', 'setEnabled', 'setJobs', 'setLimits', 'setMaker', 'setManifest', 'setSchema', 'setSecret', 'setStripeConnection', 'setVerify']);
 });
 
 test('ensureApp posts to the ensure endpoint with no body, and setEnabled posts the flag', async () => {
@@ -125,6 +125,19 @@ test('planSchema POSTs the spec to /schema/plan and resolves the plan', async ()
     assert.deepEqual(calls[0].body, { spec: { version: 1, tables: {} } });
 });
 
+test('setSchema sends allowWiderAccess only when it is literally true', async () => {
+    for (const [opts, want] of [[undefined, { spec: {}, allowDestructive: false }], [{ allowWiderAccess: 'true' }, { spec: {}, allowDestructive: false }], [{ allowWiderAccess: true }, { spec: {}, allowDestructive: false, allowWiderAccess: true }]]) {
+        const { admin, calls } = rig(res(200, { version: 1, applied: 0 }));
+        await admin.setSchema('my-app', {}, opts);
+        assert.deepEqual(JSON.parse(calls[0].init.body), want);
+    }
+});
+
+test('a 409 wider-access answer keeps the table name on the error', async () => {
+    const { admin } = rig(res(409, { error: 'destructive_change_needs_confirmation', destructive: [{ kind: 'widen_access', table: 'notes', column: 'x', row: 'SECRET' }, { kind: 'widen_access', table: 'a; drop' }] }));
+    await assert.rejects(() => admin.setSchema('my-app', {}), (e) => JSON.stringify(e.destructive) === JSON.stringify([{ kind: 'widen_access', table: 'notes' }]));
+});
+
 test('a 409 destructive answer keeps only identifier names of the destructive list on the error', async () => {
     const { admin } = rig(res(409, { error: 'destructive_change_needs_confirmation', destructive: [{ kind: 'drop_column', table: 'todos', column: 'n', row: 'SECRET' }, { kind: 'drop_table', table: 'a; drop' }, 'junk'] }));
     await assert.rejects(() => admin.setSchema('my-app', {}), (e) => e.code === 'destructive_change_needs_confirmation' && JSON.stringify(e.destructive) === JSON.stringify([{ kind: 'drop_column', table: 'todos', column: 'n' }]));
@@ -154,4 +167,12 @@ test('getLimits reads GET /limits and setLimits POSTs the whole override set, wi
     assert.equal(b.calls[0].url, 'https://proxy.test/admin/apps/my-app/limits'); assert.equal(b.calls[0].init.method, 'POST'); assert.deepEqual(b.calls[0].body, { overrides: { rowCap: 100000 } });
     await assert.rejects(() => rig(res(400, { error: 'invalid_limits' })).admin.setLimits('x', {}), (e) => e.status === 400 && e.code === 'invalid_limits');
     await assert.rejects(() => rig(res(404, { error: 'unknown_app' })).admin.getLimits('x'), (e) => e.code === 'unknown_app');
+});
+
+test('purgeApp sends DELETE to the app and passes the failure codes through', async () => {
+    const a = rig(res(200, { purged: true, files: 2, schema: true }));
+    assert.deepEqual(await a.admin.purgeApp('my-app'), { purged: true, files: 2, schema: true });
+    assert.equal(a.calls[0].init.method, 'DELETE'); assert.equal(a.calls[0].url, 'https://proxy.test/admin/apps/my-app');
+    await assert.rejects(rig(res(404, { error: 'unknown_app' })).admin.purgeApp('x'), { code: 'unknown_app' });
+    await assert.rejects(rig(res(503, { error: 'files_not_removed' })).admin.purgeApp('x'), { code: 'files_not_removed' });
 });

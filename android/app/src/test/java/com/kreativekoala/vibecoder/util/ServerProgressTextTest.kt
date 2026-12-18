@@ -14,8 +14,6 @@ class ServerProgressTextTest {
         assertEquals(R.string.build_phase_generate, ServerProgressText.resFor("generate"))
         assertEquals(R.string.build_phase_validate, ServerProgressText.resFor("Validate"))
         assertEquals(R.string.build_phase_fix, ServerProgressText.resFor("fix"))
-        assertEquals(R.string.build_phase_polish, ServerProgressText.resFor("polish"))
-        assertEquals(R.string.build_phase_verify, ServerProgressText.resFor("verify"))
     }
 
     @Test fun tweaksShowApplyingChangesInTheFirstPhase() {
@@ -24,7 +22,7 @@ class ServerProgressTextTest {
     }
 
     @Test fun packagingAndUnknownPhasesShowWorkingOnIt() {
-        for (phase in listOf("package", "ready", "", "something_new", null)) {
+        for (phase in listOf("package", "ready", "polish", "verify", "", "something_new", null)) {
             assertEquals(phase, R.string.build_chat_working, ServerProgressText.resFor(phase))
         }
     }
