@@ -36,12 +36,13 @@ const RTL = new Set(['ar', 'fa', 'he']);
 // Common short words per Latin-script language: a language wins with at least 2 hits and more than any other.
 const WORDS = {
     en: ['the', 'and', 'with', 'for', 'that', 'app', 'where', 'can', 'my', 'their', 'make', 'build', 'create', 'users', 'each'],
-    es: ['el', 'la', 'los', 'las', 'que', 'con', 'para', 'una', 'del', 'por', 'mis', 'sus', 'donde', 'puedan', 'crea', 'haz', 'quiero', 'usuarios', 'cada'],
-    pt: ['o', 'os', 'as', 'que', 'com', 'para', 'uma', 'do', 'da', 'dos', 'das', 'meus', 'onde', 'possam', 'crie', 'faça', 'quero', 'usuários', 'cada', 'não', 'você'],
-    fr: ['le', 'la', 'les', 'des', 'que', 'avec', 'pour', 'une', 'du', 'mes', 'leurs', 'où', 'puissent', 'crée', 'créer', 'fais', 'je', 'veux', 'utilisateurs', 'chaque', 'et'],
+    es: ['el', 'la', 'los', 'las', 'que', 'con', 'para', 'una', 'del', 'por', 'mis', 'sus', 'donde', 'puedan', 'crea', 'haz', 'quiero', 'usuarios', 'cada', 'un', 'en', 'mi', 'y', 'juego', 'aplicación'],
+    pt: ['o', 'os', 'as', 'que', 'com', 'para', 'uma', 'do', 'da', 'dos', 'das', 'meus', 'onde', 'possam', 'crie', 'faça', 'quero', 'usuários', 'cada', 'não', 'você', 'um', 'em', 'no', 'na', 'meu', 'minha', 'jogo', 'aplicativo'],
+    fr: ['le', 'la', 'les', 'des', 'que', 'avec', 'pour', 'une', 'du', 'mes', 'leurs', 'où', 'puissent', 'crée', 'créer', 'fais', 'je', 'veux', 'utilisateurs', 'chaque', 'et', 'mon', 'ma', 'sur', 'au', 'aux', 'application', 'jeu'],
     de: ['der', 'die', 'das', 'und', 'mit', 'für', 'eine', 'ein', 'den', 'meine', 'wo', 'können', 'erstelle', 'baue', 'ich', 'möchte', 'nutzer', 'benutzer', 'jeder', 'jede'],
-    it: ['il', 'lo', 'gli', 'le', 'che', 'con', 'per', 'una', 'un', 'del', 'della', 'miei', 'dove', 'possano', 'crea', 'fai', 'voglio', 'utenti', 'ogni', 'e'],
-    nl: ['de', 'het', 'een', 'en', 'met', 'voor', 'van', 'mijn', 'waar', 'kunnen', 'maak', 'bouw', 'ik', 'wil', 'gebruikers', 'elke', 'die'],
+    it: ['il', 'lo', 'gli', 'le', 'che', 'con', 'per', 'una', 'un', 'del', 'della', 'miei', 'dove', 'possano', 'crea', 'fai', 'voglio', 'utenti', 'ogni', 'e', 'di', 'gioco'],
+    // 'de' and 'en' are as common in Spanish, Portuguese and French: they decide nothing for Dutch
+    nl: ['het', 'een', 'met', 'voor', 'van', 'mijn', 'waar', 'kunnen', 'maak', 'bouw', 'ik', 'wil', 'gebruikers', 'elke', 'die', 'spel', 'kinderen'],
     pl: ['i', 'z', 'dla', 'na', 'że', 'który', 'która', 'moje', 'gdzie', 'mogą', 'stwórz', 'zrób', 'chcę', 'użytkownicy', 'każdy', 'aplikację'],
     tr: ['ve', 'bir', 'ile', 'için', 'bu', 'olan', 'benim', 'nerede', 'yap', 'oluştur', 'istiyorum', 'kullanıcılar', 'her', 'uygulama'],
     id: ['dan', 'yang', 'dengan', 'untuk', 'ini', 'saya', 'di', 'bisa', 'dapat', 'buat', 'buatkan', 'aplikasi', 'pengguna', 'setiap', 'ingin', 'mau'],
@@ -67,10 +68,12 @@ export function noticeLanguage(words) {
     }
     if (count(VI_MARKS) >= 2) return 'vi';
     const tokens = s.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
+    // letters only one language uses settle a near tie (ã/õ Portuguese, ñ/¿/¡ Spanish, è/ê/œ French)
+    const marks = { pt: count(/[ãõ]/giu), es: count(/[ñ¿¡]/giu), fr: count(/[èêëœ]/giu) };
     let best = 'en', bestHits = 0, second = 0;
     for (const [lang, list] of Object.entries(WORDS)) {
         const set = new Set(list);
-        const hits = tokens.filter((t) => set.has(t)).length;
+        const hits = tokens.filter((t) => set.has(t)).length + (marks[lang] ? 1 : 0);
         if (hits > bestHits) { second = bestHits; bestHits = hits; best = lang; } else if (hits > second) second = hits;
     }
     return bestHits >= 2 && bestHits > second ? best : 'en';

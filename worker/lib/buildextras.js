@@ -83,6 +83,9 @@ export function createBuildExtras({ kind = 'generate', words = '', ask = false, 
             try {
                 const parsed = typeof files?.[SCHEMA_FILE] === 'string' ? parseSchemaFile(files[SCHEMA_FILE]) : null;
                 const out = await selfTestBuild({ files, forRun, slots, spec: parsed?.ok ? parsed.spec : null, words, repair, ...(run && { run }), ...(maxMs && { maxMs }) });
+                // the build model names the request's language in its <open_questions> block: more reliable than guessing from a few words
+                const said = recorder?.parsed?.language;
+                if (out.report && typeof said === 'string' && /^[a-z]{2}\b/.test(said)) out.report.lang = said.slice(0, 2);
                 used.selfTest = out.report;
                 return out;
             } catch {
