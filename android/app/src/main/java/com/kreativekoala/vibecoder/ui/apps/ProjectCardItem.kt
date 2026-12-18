@@ -254,7 +254,7 @@ fun ProjectCardItem(
                     )
 
                     Text(
-                        text = DateUtil.relativeTimeString(project.createdAt),
+                        text = DateUtil.relativeTimeString(project.lastChangedAt()),
                         style = MaterialTheme.typography.bodySmall,
                         color = TextTertiary
                     )
