@@ -440,6 +440,7 @@
     <string name="err_export_failed">Αποτυχία εξαγωγής: %1$s</string>
     <string name="err_apk_installer">Το APK αποθηκεύτηκε αλλά δεν ήταν δυνατό το άνοιγμα του προγράμματος εγκατάστασης. Ελέγξτε τον φάκελο Λήψεις.</string>
     <string name="err_sign_in_generate">Συνδεθείτε για να δημιουργήσετε έργα</string>
+    <string name="create_image_attach_failed">Δεν ήταν δυνατή η επισύναψη της εικόνας. Δοκιμάστε άλλη.</string>
     <string name="err_sign_in_tweak">Συνδεθείτε για να τροποποιήσετε έργα</string>
     <string name="err_no_project_tweak">Δεν υπάρχει έργο προς τροποποίηση</string>
     <string name="err_save_before_tweak">Αποτυχία αποθήκευσης πριν την τροποποίηση: %1$s</string>

@@ -486,6 +486,7 @@
     <string name="err_export_failed">การส่งออกล้มเหลว: %1$s</string>
     <string name="err_apk_installer">บันทึก APK แล้วแต่ไม่สามารถเปิดตัวติดตั้งได้ ตรวจสอบโฟลเดอร์ดาวน์โหลดของคุณ</string>
     <string name="err_sign_in_generate">กรุณาลงชื่อเข้าใช้เพื่อสร้างโปรเจ็กต์</string>
+    <string name="create_image_attach_failed">ไม่สามารถแนบรูปภาพนั้นได้ ลองรูปอื่น</string>
     <string name="err_sign_in_tweak">กรุณาลงชื่อเข้าใช้เพื่อปรับแต่งโปรเจ็กต์</string>
     <string name="err_no_project_tweak">ไม่มีโปรเจ็กต์ให้ปรับแต่ง</string>
     <string name="err_save_before_tweak">ไม่สามารถบันทึกก่อนปรับแต่งได้: %1$s</string>

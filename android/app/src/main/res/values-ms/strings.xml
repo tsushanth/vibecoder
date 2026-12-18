@@ -486,6 +486,7 @@
     <string name="err_export_failed">Eksport gagal: %1$s</string>
     <string name="err_apk_installer">APK disimpan tetapi tidak dapat membuka pemasang. Semak folder Muat Turun anda.</string>
     <string name="err_sign_in_generate">Sila log masuk untuk menjana projek</string>
+    <string name="create_image_attach_failed">Imej itu tidak dapat dilampirkan. Cuba imej lain.</string>
     <string name="err_sign_in_tweak">Sila log masuk untuk ubah suai projek</string>
     <string name="err_no_project_tweak">Tiada projek untuk diubah suai</string>
     <string name="err_save_before_tweak">Gagal menyimpan sebelum mengubah suai: %1$s</string>

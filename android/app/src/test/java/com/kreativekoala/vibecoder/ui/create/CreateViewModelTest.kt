@@ -351,6 +351,23 @@ class CreateViewModelTest {
         verify(exactly = 0) { projects.generate(any(), any(), any(), any()) }
     }
 
+    @Test fun unreadable_reference_image_shows_an_error_and_a_good_one_does_not() = runTest {
+        val vm = vm(); advanceUntilIdle()
+        vm.setReferenceImage("aGVsbG8=")
+        assertEquals("aGVsbG8=", vm.uiState.value.referenceImageBase64)
+        assertNull(vm.uiState.value.errorMessage)
+        vm.setImageError()
+        assertEquals("res:${com.kreativekoala.vibecoder.R.string.create_image_attach_failed}", vm.uiState.value.errorMessage)
+    }
+
+    @Test fun an_image_error_after_a_links_error_does_not_offer_remove_links() = runTest {
+        val vm = vm(); startBuild(vm, "A recipe app like https://example.com")
+        assertTrue(vm.uiState.value.urlBlocked)
+        vm.setImageError()
+        assertEquals("res:${com.kreativekoala.vibecoder.R.string.create_image_attach_failed}", vm.uiState.value.errorMessage)
+        assertFalse(vm.uiState.value.urlBlocked)
+    }
+
     @Test fun signedOut_cannotGenerate() = runTest {
         every { auth.currentUser } returns null
         val vm = vm(); startBuild(vm)

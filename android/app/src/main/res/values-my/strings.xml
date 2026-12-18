@@ -431,6 +431,7 @@
     <string name="err_export_failed">ထုတ်ယူမှု မအောင်မြင်ပါ- %1$s</string>
     <string name="err_apk_installer">APK ကို သိမ်းပြီးပါပြီ၊ သို့သော် ထည့်သွင်းကိရိယာကို မဖွင့်နိုင်ပါ။ Downloads ဖိုလ်ဒါကို စစ်ကြည့်ပါ။</string>
     <string name="err_sign_in_generate">ပရောဂျက်များ ဖန်တီးရန် ဆိုင်းအင်လုပ်ပါ</string>
+    <string name="create_image_attach_failed">ထိုပုံကို ပူးတွဲ၍မရပါ။ အခြားပုံကို စမ်းကြည့်ပါ။</string>
     <string name="err_sign_in_tweak">ပရောဂျက်များ ပြင်ဆင်ရန် ဆိုင်းအင်လုပ်ပါ</string>
     <string name="err_no_project_tweak">ပြင်ဆင်ရန် ပရောဂျက် မရှိပါ</string>
     <string name="err_save_before_tweak">ပြင်ဆင်မီ သိမ်းဆည်းရန် မအောင်မြင်ပါ- %1$s</string>

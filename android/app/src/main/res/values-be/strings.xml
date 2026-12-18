@@ -431,6 +431,7 @@
     <string name="err_export_failed">Не ўдалося экспартаваць: %1$s</string>
     <string name="err_apk_installer">APK захаваны, але не ўдалося адкрыць усталёўшчык. Праверце папку «Загрузкі».</string>
     <string name="err_sign_in_generate">Увайдзіце, каб ствараць праекты</string>
+    <string name="create_image_attach_failed">Не ўдалося прымацаваць гэты відарыс. Паспрабуйце іншы.</string>
     <string name="err_sign_in_tweak">Увайдзіце, каб дапрацоўваць праекты</string>
     <string name="err_no_project_tweak">Няма праекта для дапрацоўкі</string>
     <string name="err_save_before_tweak">Не ўдалося захаваць перад дапрацоўкай: %1$s</string>

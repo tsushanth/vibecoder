@@ -431,6 +431,7 @@
     <string name="err_export_failed">Ukuthumela kuhlulekile: %1$s</string>
     <string name="err_apk_installer">I-APK ilondoloziwe kodwa ayikwazanga ukuvula isifaki. Hlola ifolda yakho ye-Downloads.</string>
     <string name="err_sign_in_generate">Sicela ungene ukuze wenze amaphrojekthi</string>
+    <string name="create_image_attach_failed">Leso sithombe asikwazanga ukunamathiselwa. Zama esinye.</string>
     <string name="err_sign_in_tweak">Sicela ungene ukuze ulungise amaphrojekthi</string>
     <string name="err_no_project_tweak">Alikho iphrojekthi lokulungisa</string>
     <string name="err_save_before_tweak">Ukulondoloza ngaphambi kokulungisa kuhlulekile: %1$s</string>

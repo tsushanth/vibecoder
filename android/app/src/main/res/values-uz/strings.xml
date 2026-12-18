@@ -431,6 +431,7 @@
     <string name="err_export_failed">Eksport amalga oshmadi: %1$s</string>
     <string name="err_apk_installer">APK saqlandi, lekin o\'rnatuvchini ochib bo\'lmadi. Yuklamalar papkasini tekshiring.</string>
     <string name="err_sign_in_generate">Loyihalar yaratish uchun tizimga kiring</string>
+    <string name="create_image_attach_failed">Bu rasmni biriktirib bo‘lmadi. Boshqasini sinab ko‘ring.</string>
     <string name="err_sign_in_tweak">Loyihalarni takomillashtirish uchun tizimga kiring</string>
     <string name="err_no_project_tweak">Takomillashtiriladigan loyiha yo\'q</string>
     <string name="err_save_before_tweak">Takomillashtirishdan oldin saqlab bo\'lmadi: %1$s</string>

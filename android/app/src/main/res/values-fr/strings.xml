@@ -488,6 +488,7 @@
     <string name="err_export_failed">Échec de l\'export : %1$s</string>
     <string name="err_apk_installer">APK enregistré mais impossible d\'ouvrir l\'installateur. Vérifiez votre dossier Téléchargements.</string>
     <string name="err_sign_in_generate">Veuillez vous connecter pour générer des projets</string>
+    <string name="create_image_attach_failed">Impossible de joindre cette image. Essayez-en une autre.</string>
     <string name="err_sign_in_tweak">Veuillez vous connecter pour modifier des projets</string>
     <string name="err_no_project_tweak">Aucun projet à modifier</string>
     <string name="err_save_before_tweak">Échec de la sauvegarde avant modification : %1$s</string>

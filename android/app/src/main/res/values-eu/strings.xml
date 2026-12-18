@@ -431,6 +431,7 @@
     <string name="err_export_failed">Esportatzeak huts egin du: %1$s</string>
     <string name="err_apk_installer">APKa gorde da, baina ezin izan da instalatzailea ireki. Begiratu Deskargak karpeta.</string>
     <string name="err_sign_in_generate">Hasi saioa proiektuak sortzeko</string>
+    <string name="create_image_attach_failed">Ezin izan da irudi hori erantsi. Saiatu beste batekin.</string>
     <string name="err_sign_in_tweak">Hasi saioa proiektuak doitzeko</string>
     <string name="err_no_project_tweak">Ez dago doitzeko proiekturik</string>
     <string name="err_save_before_tweak">Ezin izan da gorde doitu aurretik: %1$s</string>

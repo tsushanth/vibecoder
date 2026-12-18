@@ -486,6 +486,7 @@
     <string name="err_export_failed">Falha ao exportar: %1$s</string>
     <string name="err_apk_installer">APK salvo mas não foi possível abrir o instalador. Verifique sua pasta Downloads.</string>
     <string name="err_sign_in_generate">Faça login para gerar projetos</string>
+    <string name="create_image_attach_failed">Não foi possível anexar essa imagem. Tente outra.</string>
     <string name="err_sign_in_tweak">Faça login para ajustar projetos</string>
     <string name="err_no_project_tweak">Nenhum projeto para ajustar</string>
     <string name="err_save_before_tweak">Falha ao salvar antes de ajustar: %1$s</string>

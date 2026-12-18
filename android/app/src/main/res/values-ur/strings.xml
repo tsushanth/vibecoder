@@ -431,6 +431,7 @@
     <string name="err_export_failed">ایکسپورٹ ناکام ہو گیا: %1$s</string>
     <string name="err_apk_installer">APK محفوظ ہو گئی لیکن انسٹالر نہیں کھل سکا۔ اپنا ڈاؤن لوڈز فولڈر چیک کریں۔</string>
     <string name="err_sign_in_generate">پروجیکٹس بنانے کے لیے براہ کرم سائن ان کریں</string>
+    <string name="create_image_attach_failed">وہ تصویر منسلک نہیں ہو سکی۔ کوئی اور آزمائیں۔</string>
     <string name="err_sign_in_tweak">پروجیکٹس میں ترمیم کرنے کے لیے براہ کرم سائن ان کریں</string>
     <string name="err_no_project_tweak">ترمیم کے لیے کوئی پروجیکٹ نہیں ہے</string>
     <string name="err_save_before_tweak">ترمیم سے پہلے محفوظ کرنے میں ناکامی: %1$s</string>

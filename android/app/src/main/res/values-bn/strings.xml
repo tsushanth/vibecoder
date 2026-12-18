@@ -431,6 +431,7 @@
     <string name="err_export_failed">এক্সপোর্ট ব্যর্থ হয়েছে: %1$s</string>
     <string name="err_apk_installer">APK সেভ হয়েছে, কিন্তু ইনস্টলার খোলা যায়নি। আপনার Downloads ফোল্ডার দেখুন।</string>
     <string name="err_sign_in_generate">প্রজেক্ট তৈরি করতে অনুগ্রহ করে সাইন ইন করুন</string>
+    <string name="create_image_attach_failed">ছবিটি যুক্ত করা যায়নি। অন্য একটি চেষ্টা করুন।</string>
     <string name="err_sign_in_tweak">প্রজেক্ট টুইক করতে অনুগ্রহ করে সাইন ইন করুন</string>
     <string name="err_no_project_tweak">টুইক করার মতো কোনো প্রজেক্ট নেই</string>
     <string name="err_save_before_tweak">টুইক করার আগে সেভ করতে ব্যর্থ হয়েছে: %1$s</string>

@@ -488,6 +488,7 @@
     <string name="err_export_failed">Esportazione non riuscita: %1$s</string>
     <string name="err_apk_installer">APK salvato ma impossibile aprire l\'installer. Controlla la cartella Download.</string>
     <string name="err_sign_in_generate">Accedi per generare progetti</string>
+    <string name="create_image_attach_failed">Impossibile allegare l\'immagine. Provane un\'altra.</string>
     <string name="err_sign_in_tweak">Accedi per modificare i progetti</string>
     <string name="err_no_project_tweak">Nessun progetto da modificare</string>
     <string name="err_save_before_tweak">Salvataggio prima della modifica non riuscito: %1$s</string>

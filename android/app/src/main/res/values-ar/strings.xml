@@ -488,6 +488,7 @@
     <string name="err_export_failed">فشل التصدير: %1$s</string>
     <string name="err_apk_installer">تم حفظ APK لكن تعذر فتح المثبت. تحقق من مجلد التنزيلات.</string>
     <string name="err_sign_in_generate">يرجى تسجيل الدخول لإنشاء المشاريع</string>
+    <string name="create_image_attach_failed">تعذّر إرفاق تلك الصورة. جرّب صورة أخرى.</string>
     <string name="err_sign_in_tweak">يرجى تسجيل الدخول لتعديل المشاريع</string>
     <string name="err_no_project_tweak">لا يوجد مشروع للتعديل</string>
     <string name="err_save_before_tweak">فشل الحفظ قبل التعديل: %1$s</string>

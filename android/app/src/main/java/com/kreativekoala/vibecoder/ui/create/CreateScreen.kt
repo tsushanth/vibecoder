@@ -93,14 +93,18 @@ fun CreateScreen(
     ) { uri ->
         uri?.let {
             try {
-                val inputStream = context.contentResolver.openInputStream(it)
-                val bytes = inputStream?.readBytes()
-                inputStream?.close()
+                val bytes = context.contentResolver.openInputStream(it)?.use { s -> s.readBytes() }
                 if (bytes != null) {
                     val base64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
                     viewModel.setReferenceImage(base64)
+                } else {
+                    viewModel.setImageError()
                 }
-            } catch (_: Exception) {}
+            } catch (_: Exception) {
+                viewModel.setImageError()
+            } catch (_: OutOfMemoryError) {
+                viewModel.setImageError()
+            }
         }
     }
 

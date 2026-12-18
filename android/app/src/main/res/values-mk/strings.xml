@@ -431,6 +431,7 @@
     <string name="err_export_failed">Извозот не успеа: %1$s</string>
     <string name="err_apk_installer">APK е зачувана, но инсталерот не можеше да се отвори. Проверете ја папката Преземања.</string>
     <string name="err_sign_in_generate">Најавете се за да создавате проекти</string>
+    <string name="create_image_attach_failed">Таа слика не можеше да се прикачи. Обидете се со друга.</string>
     <string name="err_sign_in_tweak">Најавете се за да дотерувате проекти</string>
     <string name="err_no_project_tweak">Нема проект за дотерување</string>
     <string name="err_save_before_tweak">Не успеавме да зачуваме пред дотерувањето: %1$s</string>

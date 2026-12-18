@@ -440,6 +440,7 @@
     <string name="err_export_failed">Export eșuat: %1$s</string>
     <string name="err_apk_installer">APK salvat, dar nu s-a putut deschide instalatorul. Verifică folderul Descărcări.</string>
     <string name="err_sign_in_generate">Autentifică-te pentru a genera proiecte</string>
+    <string name="create_image_attach_failed">Imaginea nu a putut fi atașată. Încearcă alta.</string>
     <string name="err_sign_in_tweak">Autentifică-te pentru a ajusta proiecte</string>
     <string name="err_no_project_tweak">Niciun proiect de ajustat</string>
     <string name="err_save_before_tweak">Salvare înainte de ajustare eșuată: %1$s</string>

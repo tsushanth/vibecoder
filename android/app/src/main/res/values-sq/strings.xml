@@ -431,6 +431,7 @@
     <string name="err_export_failed">Eksportimi dështoi: %1$s</string>
     <string name="err_apk_installer">APK u ruajt, por instaluesi nuk u hap. Kontrolloni dosjen Shkarkime.</string>
     <string name="err_sign_in_generate">Hyni në llogari për të gjeneruar projekte</string>
+    <string name="create_image_attach_failed">Ky imazh nuk mund të bashkëngjitej. Provoni një tjetër.</string>
     <string name="err_sign_in_tweak">Hyni në llogari për të përshtatur projekte</string>
     <string name="err_no_project_tweak">Nuk ka projekt për t\'u përshtatur</string>
     <string name="err_save_before_tweak">Ruajtja para përshtatjes dështoi: %1$s</string>

@@ -431,6 +431,7 @@
     <string name="err_export_failed">İxrac alınmadı: %1$s</string>
     <string name="err_apk_installer">APK saxlanıldı, lakin quraşdırıcı açılmadı. Yükləmələr qovluğunuza baxın.</string>
     <string name="err_sign_in_generate">Layihə yaratmaq üçün daxil olun</string>
+    <string name="create_image_attach_failed">Bu şəkli əlavə etmək mümkün olmadı. Başqasını sınayın.</string>
     <string name="err_sign_in_tweak">Layihələrə dəyişiklik etmək üçün daxil olun</string>
     <string name="err_no_project_tweak">Dəyişiklik üçün layihə yoxdur</string>
     <string name="err_save_before_tweak">Dəyişiklikdən əvvəl saxlamaq alınmadı: %1$s</string>

@@ -431,6 +431,7 @@
     <string name="err_export_failed">निर्यात असफल भयो: %1$s</string>
     <string name="err_apk_installer">APK सेभ भयो तर इन्स्टल गर्ने स्क्रिन खोल्न सकिएन। आफ्नो डाउनलोड फोल्डर हेर्नुहोस्।</string>
     <string name="err_sign_in_generate">प्रोजेक्ट बनाउन कृपया साइन इन गर्नुहोस्</string>
+    <string name="create_image_attach_failed">त्यो तस्बिर संलग्न गर्न सकिएन। अर्को प्रयास गर्नुहोस्।</string>
     <string name="err_sign_in_tweak">प्रोजेक्ट परिमार्जन गर्न कृपया साइन इन गर्नुहोस्</string>
     <string name="err_no_project_tweak">परिमार्जन गर्ने प्रोजेक्ट छैन</string>
     <string name="err_save_before_tweak">परिमार्जन गर्नुअघि सेभ गर्न असफल भयो: %1$s</string>

@@ -527,6 +527,7 @@
     <string name="err_export_failed">Export failed: %1$s</string>
     <string name="err_apk_installer">APK saved but could not open installer. Check your Downloads folder.</string>
     <string name="err_sign_in_generate">Please sign in to generate projects</string>
+    <string name="create_image_attach_failed">That image could not be attached. Try another one.</string>
     <string name="err_sign_in_tweak">Please sign in to tweak projects</string>
     <string name="err_no_project_tweak">No project to tweak</string>
     <string name="err_save_before_tweak">Failed to save before tweaking: %1$s</string>

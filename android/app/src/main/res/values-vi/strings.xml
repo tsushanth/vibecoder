@@ -486,6 +486,7 @@
     <string name="err_export_failed">Xuất thất bại: %1$s</string>
     <string name="err_apk_installer">APK đã lưu nhưng không thể mở trình cài đặt. Kiểm tra thư mục Tải xuống.</string>
     <string name="err_sign_in_generate">Vui lòng đăng nhập để tạo dự án</string>
+    <string name="create_image_attach_failed">Không thể đính kèm hình ảnh đó. Hãy thử ảnh khác.</string>
     <string name="err_sign_in_tweak">Vui lòng đăng nhập để điều chỉnh dự án</string>
     <string name="err_no_project_tweak">Không có dự án để điều chỉnh</string>
     <string name="err_save_before_tweak">Lưu trước khi điều chỉnh thất bại: %1$s</string>

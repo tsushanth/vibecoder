@@ -440,6 +440,7 @@
     <string name="err_export_failed">Vienti epäonnistui: %1$s</string>
     <string name="err_apk_installer">APK tallennettu, mutta asennusohjelmaa ei voitu avata. Tarkista Lataukset-kansio.</string>
     <string name="err_sign_in_generate">Kirjaudu sisään luodaksesi projekteja</string>
+    <string name="create_image_attach_failed">Kuvaa ei voitu liittää. Kokeile toista kuvaa.</string>
     <string name="err_sign_in_tweak">Kirjaudu sisään muokataksesi projekteja</string>
     <string name="err_no_project_tweak">Ei muokattavaa projektia</string>
     <string name="err_save_before_tweak">Tallennus ennen muokkausta epäonnistui: %1$s</string>

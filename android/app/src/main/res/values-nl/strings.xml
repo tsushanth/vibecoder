@@ -486,6 +486,7 @@
     <string name="err_export_failed">Export mislukt: %1$s</string>
     <string name="err_apk_installer">APK opgeslagen maar installatieprogramma kan niet worden geopend. Controleer uw map Downloads.</string>
     <string name="err_sign_in_generate">Meld u aan om projecten te genereren</string>
+    <string name="create_image_attach_failed">Die afbeelding kon niet worden bijgevoegd. Probeer een andere.</string>
     <string name="err_sign_in_tweak">Meld u aan om projecten aan te passen</string>
     <string name="err_no_project_tweak">Geen project om aan te passen</string>
     <string name="err_save_before_tweak">Opslaan voor aanpassing mislukt: %1$s</string>

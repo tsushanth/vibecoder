@@ -431,6 +431,7 @@
     <string name="err_export_failed">خروجی گرفتن ناموفق بود: %1$s</string>
     <string name="err_apk_installer">APK ذخیره شد اما نصب‌کننده باز نشد. پوشه Downloads را بررسی کنید.</string>
     <string name="err_sign_in_generate">برای ساخت پروژه لطفاً وارد حساب شوید</string>
+    <string name="create_image_attach_failed">پیوست کردن آن تصویر ممکن نشد. تصویر دیگری را امتحان کنید.</string>
     <string name="err_sign_in_tweak">برای ویرایش پروژه لطفاً وارد حساب شوید</string>
     <string name="err_no_project_tweak">پروژه‌ای برای ویرایش وجود ندارد</string>
     <string name="err_save_before_tweak">ذخیره پیش از ویرایش ناموفق بود: %1$s</string>

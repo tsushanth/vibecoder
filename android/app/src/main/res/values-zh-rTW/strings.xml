@@ -486,6 +486,7 @@
     <string name="err_export_failed">匯出失敗：%1$s</string>
     <string name="err_apk_installer">APK 已儲存但無法開啟安裝程式。請檢查下載資料夾。</string>
     <string name="err_sign_in_generate">請登入以生成專案</string>
+    <string name="create_image_attach_failed">無法附加該圖片。請換一張試試。</string>
     <string name="err_sign_in_tweak">請登入以調整專案</string>
     <string name="err_no_project_tweak">沒有可調整的專案</string>
     <string name="err_save_before_tweak">調整前儲存失敗：%1$s</string>

@@ -431,6 +431,7 @@
     <string name="err_export_failed">एक्सपोर्ट अयशस्वी: %1$s</string>
     <string name="err_apk_installer">APK सेव्ह झाली, पण इन्स्टॉलर उघडता आला नाही. तुमचे Downloads फोल्डर तपासा.</string>
     <string name="err_sign_in_generate">प्रोजेक्ट तयार करण्यासाठी कृपया साइन इन करा</string>
+    <string name="create_image_attach_failed">ती इमेज जोडता आली नाही. दुसरी वापरून पहा.</string>
     <string name="err_sign_in_tweak">प्रोजेक्टमध्ये सुधारणा करण्यासाठी कृपया साइन इन करा</string>
     <string name="err_no_project_tweak">सुधारणा करण्यासाठी प्रोजेक्ट नाही</string>
     <string name="err_save_before_tweak">सुधारणा करण्यापूर्वी सेव्ह करता आले नाही: %1$s</string>

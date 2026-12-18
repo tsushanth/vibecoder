@@ -431,6 +431,7 @@
     <string name="err_export_failed">Útflutningur mistókst: %1$s</string>
     <string name="err_apk_installer">APK var vistað en ekki tókst að opna uppsetningarforritið. Athugaðu niðurhalsmöppuna.</string>
     <string name="err_sign_in_generate">Skráðu þig inn til að búa til verkefni</string>
+    <string name="create_image_attach_failed">Ekki tókst að hengja myndina við. Prófaðu aðra.</string>
     <string name="err_sign_in_tweak">Skráðu þig inn til að fínstilla verkefni</string>
     <string name="err_no_project_tweak">Ekkert verkefni til að fínstilla</string>
     <string name="err_save_before_tweak">Ekki tókst að vista fyrir fínstillingu: %1$s</string>

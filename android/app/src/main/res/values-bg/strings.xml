@@ -431,6 +431,7 @@
     <string name="err_export_failed">Експортирането не успя: %1$s</string>
     <string name="err_apk_installer">APK файлът е запазен, но инсталаторът не можа да се отвори. Проверете папката Изтегляния.</string>
     <string name="err_sign_in_generate">Влезте в профила си, за да създавате проекти</string>
+    <string name="create_image_attach_failed">Това изображение не можа да бъде прикачено. Опитайте с друго.</string>
     <string name="err_sign_in_tweak">Влезте в профила си, за да променяте проекти</string>
     <string name="err_no_project_tweak">Няма проект за промяна</string>
     <string name="err_save_before_tweak">Запазването преди промяната не успя: %1$s</string>

@@ -431,6 +431,7 @@
     <string name="err_export_failed">Erro na exportación: %1$s</string>
     <string name="err_apk_installer">O APK gardouse, pero non se puido abrir o instalador. Revisa o cartafol Descargas.</string>
     <string name="err_sign_in_generate">Inicia sesión para xerar proxectos</string>
+    <string name="create_image_attach_failed">Non se puido anexar esa imaxe. Proba con outra.</string>
     <string name="err_sign_in_tweak">Inicia sesión para retocar proxectos</string>
     <string name="err_no_project_tweak">Non hai ningún proxecto que retocar</string>
     <string name="err_save_before_tweak">Erro ao gardar antes de retocar: %1$s</string>

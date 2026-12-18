@@ -431,6 +431,7 @@
     <string name="err_export_failed">Eksport mislyktes: %1$s</string>
     <string name="err_apk_installer">APK-en er lagret, men installasjonsprogrammet kunne ikke åpnes. Sjekk Nedlastinger-mappen.</string>
     <string name="err_sign_in_generate">Logg inn for å lage prosjekter</string>
+    <string name="create_image_attach_failed">Bildet kunne ikke legges ved. Prøv et annet.</string>
     <string name="err_sign_in_tweak">Logg inn for å justere prosjekter</string>
     <string name="err_no_project_tweak">Ingen prosjekter å justere</string>
     <string name="err_save_before_tweak">Kunne ikke lagre før justering: %1$s</string>

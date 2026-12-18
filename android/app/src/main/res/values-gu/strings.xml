@@ -431,6 +431,7 @@
     <string name="err_export_failed">એક્સપોર્ટ નિષ્ફળ: %1$s</string>
     <string name="err_apk_installer">APK સેવ થઈ ગઈ, પણ ઇન્સ્ટોલર ખોલી શકાયું નહીં. તમારું ડાઉનલોડ્સ ફોલ્ડર તપાસો.</string>
     <string name="err_sign_in_generate">પ્રોજેક્ટ બનાવવા માટે કૃપા કરીને સાઇન ઇન કરો</string>
+    <string name="create_image_attach_failed">તે છબી જોડી શકાઈ નથી. બીજી અજમાવો.</string>
     <string name="err_sign_in_tweak">પ્રોજેક્ટમાં ફેરફાર કરવા માટે કૃપા કરીને સાઇન ઇન કરો</string>
     <string name="err_no_project_tweak">ફેરફાર કરવા માટે કોઈ પ્રોજેક્ટ નથી</string>
     <string name="err_save_before_tweak">ફેરફાર કરતા પહેલાં સેવ કરવામાં નિષ્ફળ: %1$s</string>

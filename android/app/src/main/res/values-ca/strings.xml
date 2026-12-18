@@ -431,6 +431,7 @@
     <string name="err_export_failed">Ha fallat l\'exportació: %1$s</string>
     <string name="err_apk_installer">L\'APK s\'ha desat, però no s\'ha pogut obrir l\'instal·lador. Consulta la carpeta Baixades.</string>
     <string name="err_sign_in_generate">Inicia la sessió per generar projectes</string>
+    <string name="create_image_attach_failed">No s\'ha pogut adjuntar aquesta imatge. Prova\'n una altra.</string>
     <string name="err_sign_in_tweak">Inicia la sessió per ajustar projectes</string>
     <string name="err_no_project_tweak">No hi ha cap projecte per ajustar</string>
     <string name="err_save_before_tweak">No s\'ha pogut desar abans d\'ajustar: %1$s</string>

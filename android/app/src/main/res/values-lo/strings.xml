@@ -431,6 +431,7 @@
     <string name="err_export_failed">ການສົ່ງອອກບໍ່ສຳເລັດ: %1$s</string>
     <string name="err_apk_installer">ບັນທຶກ APK ແລ້ວ ແຕ່ບໍ່ສາມາດເປີດຕົວຕິດຕັ້ງໄດ້. ກວດເບິ່ງໂຟນເດີ Downloads ຂອງທ່ານ.</string>
     <string name="err_sign_in_generate">ກະລຸນາເຂົ້າສູ່ລະບົບເພື່ອສ້າງໂປຣເຈັກ</string>
+    <string name="create_image_attach_failed">ບໍ່ສາມາດແນບຮູບນັ້ນໄດ້. ລອງຮູບອື່ນ.</string>
     <string name="err_sign_in_tweak">ກະລຸນາເຂົ້າສູ່ລະບົບເພື່ອປັບແຕ່ງໂປຣເຈັກ</string>
     <string name="err_no_project_tweak">ບໍ່ມີໂປຣເຈັກທີ່ຈະປັບແຕ່ງ</string>
     <string name="err_save_before_tweak">ບັນທຶກກ່ອນປັບແຕ່ງບໍ່ສຳເລັດ: %1$s</string>
