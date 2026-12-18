@@ -100,7 +100,7 @@ async function runCell(att, vic, op, id) {
     const before = { mails: P.mails.length, r2: P.r2calls.length, stripe: P.stripeCalls.length, up: P.upstreamCalls.length };
     const res = await P.call(rq.path, { method: rq.method || 'POST', body: rq.body, token: id.authHeader ? undefined : token, headers: { ...(rq.headers || {}), ...(id.authHeader ? { authorization: id.authHeader } : {}) } });
     const why = [];
-    if (res.status !== exp.status) why.push(`status ${res.status}, expected ${exp.status}`);
+    if (exp.status !== 0 && res.status !== exp.status) why.push(`status ${res.status}, expected ${exp.status}`);
     if (exp.error && res.json?.error !== exp.error) why.push(`error ${JSON.stringify(res.json?.error)}, expected ${exp.error}`);
     const found = scan(res.text + JSON.stringify(res.headers), forbiddenFor(att, vic, exp.allowPublic));
     if (found.length) why.push(`LEAK of ${found.join(', ')}`);
@@ -410,5 +410,5 @@ t('coverage: server.js has exactly the known top-level dispatch sites (a new one
     const notify = fs.readFileSync(`${ROOT}notify/http.js`, 'utf8');
     assert.deepEqual([...new Set([...notify.matchAll(/op === '([a-z]+)'/g)].map((m) => m[1]))], ['unsubscribe']);
     const pay = fs.readFileSync(`${ROOT}pay/http.js`, 'utf8');
-    assert.deepEqual([...pay.matchAll(/op === '([a-z]+)'/g)].map((m) => m[1]).sort(), ['checkout', 'webhook']);
+    assert.deepEqual([...pay.matchAll(/op === '([a-z]+)'/g)].map((m) => m[1]).sort(), ['checkout', 'confirm', 'webhook']);
 });

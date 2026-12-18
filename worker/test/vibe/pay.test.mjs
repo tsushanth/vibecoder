@@ -174,7 +174,7 @@ test('card detail inputs matched anywhere in the name, id or placeholder, includ
 });
 test('a checkout that never handles the missing-Stripe-keys error (424 / stripe_key_missing) is a problem', () => {
     const bare = { 'index.html': page('vibe.pay.checkout({ item: "tee" }).catch(function (e) { show(e.code); });'), [MANIFEST_FILE]: man([tee]) };
-    one(bare, /never handles the error when the owner has not added Stripe keys.*424/s);
+    one(bare, /never handles the error when the owner has not connected Stripe yet.*424/s);
     for (const handled of ['if (e.status === 424) show("x");', 'if (e.code === "stripe_key_missing") show("x");']) {
         assert.deepEqual(vibeProblems({ 'index.html': page(`vibe.pay.checkout({ item: "tee" }).catch(function (e) { ${handled} });`), [MANIFEST_FILE]: man([tee]) }, { enabled: true }), []);
     }
@@ -228,15 +228,15 @@ test('injectSdk keeps a valid pay manifest, normalised, at the root only when th
 });
 
 // ---- what the model is taught
-test('the rules teach payments: catalog, item only, owner keys, test mode, no card fields, refusals with a free simulator', () => {
+test('the rules teach payments: catalog, item only, owner connects Stripe, confirm not the address bar, no card fields, refusals with a free simulator', () => {
     for (const re of [
         /vibe\.pay\.checkout\(\{ ?item/,
         /"pay":\{"catalog":\[/,
         /amountCents/, /currency/, /"payment"/, /"subscription"/, /interval/, /maxQuantity/,
         /never (?:send|put|compute|take) (?:a |any )?(?:price|amount)/i,
-        /owner (?:still )?needs to add (?:their )?Stripe keys/i,
+        /owner still needs to connect Stripe/i,
         /stripe_key_missing/,
-        /test mode/i,
+        /NOT proof of payment/, /vibe\.pay\.confirm\(\)/, /ONLY when paid is true/,
         /never ask for (?:a )?card number/i,
         /gambling/i, /adult/i, /weapons/i, /binary options/i, /investment advice/i,
         /free (?:demo|simulator)/i,
@@ -245,6 +245,6 @@ test('the rules teach payments: catalog, item only, owner keys, test mode, no ca
         /Stripe checkout page/i,
         /maxQuantity \(optional, 1 to 100, default 1\)/,
         /vibe\.pay\.orders\(\) resolves to/,
-        /opens on Stripe's own page/,
+        /opens on Stripe's own secure page/,
     ]) assert.match(VIBE_RULES, re);
 });

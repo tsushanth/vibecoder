@@ -40,7 +40,7 @@ test('the snippet is ES5: no arrow functions, let/const, template strings or asy
 
 test('vibe.pay exposes exactly checkout and orders, and the other APIs are untouched', () => {
     const { vibe } = load();
-    assert.deepEqual(Object.keys(vibe.pay).sort(), ['checkout', 'orders']);
+    assert.deepEqual(Object.keys(vibe.pay).sort(), ['checkout', 'confirm', 'orders']);
     assert.deepEqual(Object.keys(vibe).sort(), ['ai', 'api', 'auth', 'db', 'device', 'notify', 'pay', 'storage', 'version']);
 });
 
@@ -50,14 +50,14 @@ test('checkout posts only the item id and quantity to /<app>/pay/checkout and re
     assert.deepEqual(plain(r), { url: 'https://checkout.stripe.com/c/pay/cs_1', mode: 'test' });
     assert.equal(calls[0].url, 'https://proxy.test/myapp/pay/checkout');
     assert.equal(calls[0].init.method, 'POST');
-    assert.deepEqual(calls[0].body, { item: 'pro', quantity: 2 });
+    assert.deepEqual(calls[0].body, { item: 'pro', quantity: 2, strictSession: true });
     assert.deepEqual(assigned, ['https://checkout.stripe.com/c/pay/cs_1']);
 });
 
 test('quantity defaults to 1; successPath and cancelPath are passed through', async () => {
     const { vibe, calls } = load();
     await vibe.pay.checkout({ item: 'pro', successPath: '/thanks', cancelPath: '/cart' });
-    assert.deepEqual(calls[0].body, { item: 'pro', quantity: 1, successPath: '/thanks', cancelPath: '/cart' });
+    assert.deepEqual(calls[0].body, { item: 'pro', quantity: 1, strictSession: true, successPath: '/thanks', cancelPath: '/cart' });
 });
 
 test('redirect:false returns the url without navigating', async () => {
