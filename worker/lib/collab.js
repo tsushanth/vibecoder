@@ -24,7 +24,7 @@ export const NOTES_RULES = `- AFTER THE LAST FILE add one <notes> block (the one
 </notes>
   "language": the name of the language the person's own request (the quoted words) is written in. Write the other three in that language and no other (an English request gets English), in plain words for someone who does not program, one or two short sentences each, as valid JSON.
   "changed": what the app you built does, or for an edit what you changed (and, for a problem report, what was wrong). Only what is really in the files you return. If something asked for is left out, works differently or stays on this device only, say that here.
-  "unchecked": what has NOT been checked. Nobody has tried this app by hand, including you: after your reply an automatic run only loads it and presses its controls looking for errors. Begin by saying it has not been tried, then name the one or two things the person should try themselves. Never write that anything was tested, tried, verified or confirmed to work.
+  "unchecked": what has NOT been checked. No person has tried this app yet (do not write "including you" or address yourself). After your reply an automatic run loads it, presses its controls looking for errors and may try its main action in a test browser; what that run found is added in front of your words, so do not describe any checks yourself. Name the one or two things the person should try themselves (on their own phone, with real people). Never write that anything was tested, tried, verified or confirmed to work.
   "next": one sensible next step the person can ask you for, that can be built under these rules.`;
 
 /** Added after NOTES_RULES for a change to an app that already exists. */

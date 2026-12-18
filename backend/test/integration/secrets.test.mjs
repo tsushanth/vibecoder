@@ -38,13 +38,14 @@ const proxyAdmin = {
     async listSecrets(app) { calls.push(['list', app]); if (proxyBehavior.list) return proxyBehavior.list(); return [{ name: 'API_KEY', updatedAt: 't1' }]; },
     async deleteSecret(app, name) { calls.push(['delete', app, name]); if (proxyBehavior.del) return proxyBehavior.del(); return null; },
     async registerApp(app, o) { calls.push(['register', app, o]); return null; },
+    async getUsage(app, days) { calls.push(['usage', app, days]); if (proxyBehavior.usage) return proxyBehavior.usage(app); throw Object.assign(new Error('x'), { code: 'unknown_app' }); },
     async getApp(app) { calls.push(['getApp', app]); if (proxyBehavior.getApp) return proxyBehavior.getApp(); return { enabled: false, connectors: [] }; },
 };
 const logs = [];
 let srv;
 before(async () => {
     const app = express();
-    app.use('/api/projects/:id/secrets', createSecretsRouter({ supabase, verifyUser, proxyAdmin, log: (...a) => logs.push(a.join(' ')) }));
+    app.use('/api/projects/:id/secrets', createSecretsRouter({ supabase, verifyUser, proxyAdmin, log: (...a) => logs.push(a.join(' ')), maxPerMinute: 200 }));
     srv = await listen(app);
 });
 after(() => srv.close());
@@ -266,15 +267,15 @@ test('GET: a manifest with a pay catalog also requires the Stripe secret key and
     assert.deepEqual(j.required.map((r) => r.name), PAY_NAMES);
     for (const r of j.required) { assert.deepEqual(r.connectors, ['pay']); assert.equal(typeof r.purpose, 'string'); assert.ok(r.purpose.length > 10 && r.purpose.length < 200); }
     assert.match(j.required[0].purpose, /sk_|rk_/); assert.match(j.required[1].purpose, /whsec_/);
-    assert.deepEqual(j.pay, { webhookUrl: 'https://vibe-proxy.vibebuild.cc/my-app/pay/webhook' });
+    assert.deepEqual(j.pay, { webhookUrl: 'https://vibe-proxy.vibebuild.cc/my-app/pay/webhook', ready: false, failedCheckouts7d: 0 });
 });
 
 test('GET: the webhook URL falls back to the preview app when unpublished, and is null when the project has no app yet', async () => {
     reset(); proxyBehavior.getApp = PAYAPP(1);
     projects['fafafafa-2222-3333-4444-555555555555'] = { id: 'fafafafa-2222-3333-4444-555555555555', creator_id: 'owner-1', preview_url: 'https://prev-fafafafa.vibebuild.cc', published_url: null };
-    assert.deepEqual((await (await call('GET', 'fafafafa-2222-3333-4444-555555555555/secrets')).json()).pay, { webhookUrl: 'https://vibe-proxy.vibebuild.cc/prev-fafafafa/pay/webhook' });
-    assert.deepEqual((await (await call('GET', `${NOURL_PID}/secrets`)).json()).pay, { webhookUrl: null });
-    assert.deepEqual((await (await call('GET', `${EVIL_PID}/secrets`)).json()).pay, { webhookUrl: null }, 'foreign hosts never produce a URL');
+    assert.deepEqual((await (await call('GET', 'fafafafa-2222-3333-4444-555555555555/secrets')).json()).pay, { webhookUrl: 'https://vibe-proxy.vibebuild.cc/prev-fafafafa/pay/webhook', ready: false, failedCheckouts7d: 0 });
+    assert.deepEqual((await (await call('GET', `${NOURL_PID}/secrets`)).json()).pay, { webhookUrl: null, ready: false, failedCheckouts7d: 0 });
+    assert.deepEqual((await (await call('GET', `${EVIL_PID}/secrets`)).json()).pay, { webhookUrl: null, ready: false, failedCheckouts7d: 0 }, 'foreign hosts never produce a URL');
 });
 
 test('GET: Stripe entries come after connector keys, merge with a connector that already names the same secret, and no pay items or a malformed count adds nothing', async () => {
@@ -288,6 +289,33 @@ test('GET: Stripe entries come after connector keys, merge with a connector that
     }
     reset(); proxyBehavior.getApp = () => ({ enabled: true, connectors: [] });
     assert.deepEqual(await (await call('GET', `${PID}/secrets`)).json(), { secrets: [{ name: 'API_KEY', updatedAt: 't1' }], required: [] });
+});
+
+test('GET pay status: ready once the Stripe secret key is stored (no usage read), otherwise failed checkouts summed over preview and published apps for 7 days', async () => {
+    reset(); proxyBehavior.getApp = PAYAPP(1);
+    proxyBehavior.list = () => [{ name: 'STRIPE_SECRET_KEY', updatedAt: 't' }];
+    let j = await (await call('GET', `${PID}/secrets`)).json();
+    assert.deepEqual(j.pay, { webhookUrl: 'https://vibe-proxy.vibebuild.cc/my-app/pay/webhook', ready: true });
+    assert.equal(calls.filter((c) => c[0] === 'usage').length, 0);
+
+    reset(); proxyBehavior.getApp = PAYAPP(1);
+    proxyBehavior.usage = (app) => ({ totals: app === 'my-app' ? { pay_checkout: { calls: 2, errors: 2 } } : { pay_checkout: { calls: 1, errors: 1 }, db: { errors: 9 } } });
+    j = await (await call('GET', `${PID}/secrets`)).json();
+    assert.deepEqual(j.pay, { webhookUrl: 'https://vibe-proxy.vibebuild.cc/my-app/pay/webhook', ready: false, failedCheckouts7d: 3 });
+    assert.deepEqual(calls.filter((c) => c[0] === 'usage').map((c) => [c[1], c[2]]).sort(), [['my-app', 7], ['prev-11111111', 7]]);
+
+    reset(); proxyBehavior.getApp = PAYAPP(1);
+    proxyBehavior.usage = (app) => { if (app === 'my-app') throw Object.assign(new Error('x'), { code: 'unknown_app' }); return { totals: {} }; };
+    assert.equal((await (await call('GET', `${PID}/secrets`)).json()).pay.failedCheckouts7d, 0, 'an app the proxy does not know counts as 0');
+});
+
+test('GET pay status: usage that cannot be read leaves the count out and never fails the request', async () => {
+    reset(); proxyBehavior.getApp = PAYAPP(1);
+    proxyBehavior.usage = () => { throw Object.assign(new Error('x'), { code: 'unreachable' }); };
+    const r = await call('GET', `${PID}/secrets`);
+    assert.equal(r.status, 200);
+    assert.deepEqual((await r.json()).pay, { webhookUrl: 'https://vibe-proxy.vibebuild.cc/my-app/pay/webhook', ready: false });
+    assert.ok(logs.some((l) => /pay usage unavailable code=unreachable/.test(l)));
 });
 
 test('PUT and DELETE work for the Stripe key names on the project app and every subdomain app, like any other secret', async () => {

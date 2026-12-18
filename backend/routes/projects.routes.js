@@ -3,6 +3,22 @@ import { isWorkerKey } from '../lib/workerKey.js';
 import { deployServerHeaders } from '../lib/deployServerAuth.js';
 import { apkHostFor } from '../lib/apkHost.js';
 import { wantsLink, linkDeliveryEnabled, storeApk, downloadLink, sweepExports, exportFileName } from '../lib/apkExport.js';
+import { withApkPing, downloadToken } from '../lib/apkUsage.js';
+import { recordDownload as recordApkDownload } from './apkUsage.routes.js';
+import { requireSecret as requireApkSecret } from '../lib/requireSecret.js';
+
+// A download address on this API that counts the fetch (routes/apkUsage.routes.js); null (use the plain storage link) when it
+// cannot be made, e.g. no INTERNAL_SECRET.
+function countedDownloadUrl(projectId, path, fileName, expiresAt) {
+    try {
+        const expiresAtSec = Math.floor(Date.parse(expiresAt) / 1000);
+        if (!Number.isInteger(expiresAtSec)) return null;
+        const token = downloadToken(requireApkSecret('INTERNAL_SECRET'), { projectId, path, fileName, expiresAtSec });
+        return `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/apk/download/${token}`;
+    } catch {
+        return null;
+    }
+}
 import express from 'express';
 import { supabase, supabaseAdmin } from '../config/database.js';
 import {
@@ -34,6 +50,7 @@ import { promptLengthBucket } from '../lib/appEvents.js';
 import { buildFailureRate } from '../lib/buildFailureRateInstance.js';
 import { recordLlm } from '../lib/llmUsageInstance.js';
 import { normalizeLang, languageName, suggestionTranslator, parseIdeaList } from '../lib/suggestionI18n.js';
+import { BUILT_IN_SUGGESTIONS } from '../lib/builtInSuggestions.js';
 import { registerDeployedApp } from '../services/appRegistry.js';
 import { captureChatSecrets, redactForLog } from '../services/chatSecrets.js';
 import { denyUnlessActor, denyUnlessCostActor, noteStrictIdentity } from '../lib/actAs.js';
@@ -45,13 +62,14 @@ import { cleanUpDeletedProject } from '../lib/projectCleanup.js';
 import { removeCustomDomains } from '../lib/appDataPurge.js';
 import { removeDomain as removeCustomDomain } from '../services/domainService.js';
 import { looksLikePastedCode } from '../lib/promptGuard.js';
-import { deriveTitle } from '../lib/projectTitle.js';
+import { deriveTitle, brandTitleFromBundle } from '../lib/projectTitle.js';
 import { publicCreatorName, withPublicCreator } from '../lib/creatorHandle.js';
 import { parsePatchBody } from '../lib/projectPatch.js';
 import { logFirstBuildStarted } from '../lib/funnel.js';
 import { recordSignupSource } from '../lib/signupSource.js';
 import { noteProjectCreated } from '../lib/outreachEventsInstance.js';
 import { watchBuild, refuse, insertRefusal, reportRefusal } from '../lib/buildRefusal.js';
+import { cutText } from '../lib/cutText.js';
 import { isCommitSha } from '../lib/commitId.js';
 import { needsHostedPreview, hostedPreviewUrl, legacyPreviewAddress } from '../lib/hostedPreview.js';
 import { withoutHiddenFiles } from '../lib/hiddenFiles.js';
@@ -59,11 +77,26 @@ import { mayHoldReferencePicture, withoutReferencePicture } from '../lib/referen
 import { isFixRequest } from '../lib/fixRequest.js';
 import { createChangeLog } from '../lib/changeLog.js';
 import { suggestionPrefs } from '../lib/suggestionPrefsInstance.js';
+import { createTailoredNextSteps } from '../lib/tailoredNextSteps.js';
 import { NOTES_TTL_MS, clientCan, mayNote, mayNextSteps, nextStepsPayload, normalizeNotes, createTtlStore, createAnswerLedger, cleanReply, createPlanMemory, planEnabled, withPlan, PLAN_SYSTEM } from '../lib/collabFlow.js';
 import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion } from '../lib/askFlow.js';
 import { createTweakGuard } from '../lib/tweakGuard.js';
 import { cleanRuntimeErrors, withRuntimeErrors, withoutRuntimeErrors } from '../lib/runtimeErrors.js';
 import { heldByAnotherProject } from '../lib/appName.js';
+
+// A new build that named itself (lib/projectTitle.js brandTitleFromBundle) gets that name as its title, but only while the title is still
+// the one cut from the prompt: a title the creator typed is never replaced. Best effort.
+async function applyBrandTitle(id, bundle) {
+    try {
+        const brand = brandTitleFromBundle(bundle);
+        if (!brand) return;
+        const { data: row } = await supabase.from('projects').select('title, description, initial_prompt').eq('id', id).maybeSingle();
+        if (!row || row.title === brand) return;
+        const cut = [row.description, row.initial_prompt].filter((t) => typeof t === 'string').map((t) => deriveTitle(t));
+        if (!cut.includes(row.title)) return;
+        await supabase.from('projects').update({ title: brand }).eq('id', id).eq('title', row.title);
+    } catch { /* the cut title stays */ }
+}
 
 const router = express.Router();
 const tweakGuard = createTweakGuard();
@@ -85,7 +118,7 @@ async function denyCost(req, res, kind, _bodyUserId, { hold } = {}) {
     if (!gate.ok) { sendRefusal(res, gate, { refuse }); return { denied: true }; }
     const userPhase = costGuard.precheckUser(kind, { req, userId: provedId, established, hold: gate.hold });
     if (!userPhase.ok) { sendRefusal(res, userPhase, { refuse }); return { denied: true }; }
-    const spend = await costGuard.book(kind, { established, req });
+    const spend = await costGuard.book(kind, { established, req, userId: provedId });
     if (!spend.ok) { userPhase.release(); sendRefusal(res, spend, { refuse }); return { denied: true }; }
     return { denied: false, attach: (projectId) => spend.attach(projectId), release: async () => { userPhase.release(); await spend.release(); } };
 }
@@ -221,76 +254,105 @@ function hasRecentPlay(ip, projectId) {
     return false;
 }
 
-// Clean up dedup caches every 30 minutes
+// Clean up dedup caches every 30 minutes. Housekeeping timers are unref'd: the HTTP server keeps the API process alive,
+// and a script or test that only imports this module must be able to exit.
 setInterval(() => {
     const cutoff = Date.now() - 3600000;
     for (const [key, ts] of viewDedup) { if (ts < cutoff) viewDedup.delete(key); }
     for (const [key, ts] of playDedup) { if (ts < cutoff) playDedup.delete(key); }
-}, 1800000);
+}, 1800000).unref();
 
 // Per-person hourly windows, per-IP windows and the global daily budget live in lib/costGuard.js (costGuard.precheck / costGuard.book).
 
 // ============================================
-// Build progress store (in-memory, TTL). Worker POSTs phase updates to
-// /:id/progress; the client polls GET /:id/progress. If the worker sends
-// nothing (old worker / lost updates) a coarse phase is derived from elapsed
-// time. Not shared across backend instances: with >1 machine, a poll may hit
-// an instance without worker updates and will fall back to the derived phase.
+// Build progress store (in-memory, TTL). Only real build stages are shown, never a guess from elapsed time:
+//   queued      set here when the build is handed to the build server
+//   working     the build server took it but no stage has been reported (an older worker, a lost update, or this API
+//               machine did not get the worker's updates: the store is not shared across machines)
+//   generating, checking, repairing   reported by the worker (POST /:id/progress { stage, seq })
+//   done, failed                       read from the project row
+// Older clients read phase/detail/percent: each stage maps to the old phase name that means the same thing, and percent
+// is a fixed value per stage (it only moves when the stage does).
 // ============================================
 const PROGRESS_TTL_MS = 60 * 60 * 1000;
 const PROGRESS_MAX_EVENTS = 50;
-const buildProgress = new Map(); // projectId -> { startedAt, phase, detail, percent, events, updatedAt }
+const buildProgress = new Map(); // projectId -> { startedAt, stage, repaired, seq, phase, detail, percent, events, updatedAt }
 
-// Elapsed-seconds thresholds for the derived fallback (worker phase order).
-const DERIVED_PHASES = [
-    { at: 0,   phase: 'generate', detail: 'Building your app' },
-    { at: 60,  phase: 'validate', detail: 'Checking quality' },
-    { at: 70,  phase: 'fix',      detail: 'Fixing issues' },
-    { at: 95,  phase: 'polish',   detail: 'Polishing design' },
-    { at: 125, phase: 'verify',   detail: 'Final verification' },
-    { at: 140, phase: 'package',  detail: 'Packaging app' }
-];
+const WORKER_STAGES = ['generating', 'checking', 'repairing'];
+const STAGE_VIEW = {
+    queued:     { phase: 'generate', detail: 'Waiting for the build server', percent: 0 },
+    working:    { phase: 'generate', detail: 'Working on your app', percent: 0 },
+    generating: { phase: 'generate', detail: 'Writing your app', percent: 10 },
+    checking:   { phase: 'validate', detail: 'Checking that your app works', percent: 60 },
+    repairing:  { phase: 'fix',      detail: 'Fixing problems the check found', percent: 75 }
+};
+// An update that names only an old phase (an older worker) still means a real stage.
+const LEGACY_PHASE_STAGE = { generate: 'generating', validate: 'checking', verify: 'checking', fix: 'repairing', polish: 'repairing' };
+
+function newProgressEntry() {
+    return { startedAt: Date.now(), stage: 'queued', repaired: false, seq: 0, phase: null, detail: null, percent: 0, events: [], updatedAt: Date.now() };
+}
 
 function progressStart(projectId) {
     if (!projectId) return;
     notTaken.delete(projectId);
-    buildProgress.set(projectId, { startedAt: Date.now(), phase: null, detail: null, percent: 0, events: [], updatedAt: Date.now() });
+    buildProgress.set(projectId, newProgressEntry());
 }
 
-function progressRecord(projectId, { phase, message, detail, percent }) {
+/** The build server accepted the build. Until it reports a stage, the build is "working", not "queued". */
+function progressAccepted(projectId) {
+    const entry = projectId ? buildProgress.get(projectId) : null;
+    if (entry && entry.stage === 'queued') { entry.stage = 'working'; entry.updatedAt = Date.now(); }
+}
+
+function progressRecord(projectId, { stage, phase, message, detail, percent, seq }) {
     let entry = buildProgress.get(projectId);
     if (!entry) {
-        entry = { startedAt: Date.now(), phase: null, detail: null, percent: 0, events: [], updatedAt: Date.now() };
+        entry = newProgressEntry();
+        entry.stage = 'working';
         buildProgress.set(projectId, entry);
     }
-    const pct = Number.isFinite(Number(percent)) ? Math.max(0, Math.min(100, Math.round(Number(percent)))) : entry.percent;
-    entry.phase = String(phase || entry.phase || 'generate').slice(0, 32);
-    entry.detail = String(detail || message || '').slice(0, 200) || entry.detail;
-    entry.percent = Math.max(entry.percent, pct); // never go backwards (worker may re-enter 'fix')
+    // Updates are sent without waiting, so they can arrive out of order: an older one never replaces a newer stage.
+    const n = Number(seq);
+    if (Number.isFinite(n) && n > 0) {
+        if (n <= entry.seq) return;
+        entry.seq = n;
+    }
+    const legacy = typeof phase === 'string' ? LEGACY_PHASE_STAGE[phase.trim().toLowerCase()] : undefined;
+    const real = WORKER_STAGES.includes(stage) ? stage : legacy || null;
+    if (real) {
+        entry.stage = real;
+        if (real === 'repairing') entry.repaired = true;
+    }
+    const view = real ? STAGE_VIEW[real] : null;
+    const given = Number.isFinite(Number(percent)) && percent !== null && percent !== '' ? Math.max(0, Math.min(100, Math.round(Number(percent)))) : null;
+    const pct = given ?? (view ? view.percent : entry.percent);
+    entry.phase = (real && !phase ? view.phase : String(phase || entry.phase || 'generate')).slice(0, 32);
+    entry.detail = String(detail || message || '').slice(0, 200) || view?.detail || entry.detail;
+    entry.percent = Math.max(entry.percent, pct); // never go backwards (a repair is followed by another check)
     entry.updatedAt = Date.now();
-    entry.events.push({ ts: new Date().toISOString(), phase: entry.phase, message: String(message || entry.detail || '').slice(0, 200) });
+    entry.events.push({ ts: new Date().toISOString(), ...(real && { stage: real }), phase: entry.phase, message: String(message || entry.detail || '').slice(0, 200) });
     if (entry.events.length > PROGRESS_MAX_EVENTS) entry.events.splice(0, entry.events.length - PROGRESS_MAX_EVENTS);
 }
 
-// Pure: builds the client payload from project row + optional stored entry.
+// Pure: builds the client payload from project row + optional stored entry. Nothing here depends on elapsed time.
 function buildProgressPayload({ status, createdAt, entry, now = Date.now() }) {
     let startedMs = entry?.startedAt || (createdAt ? new Date(createdAt).getTime() : now);
-    if (!Number.isFinite(startedMs)) startedMs = now; // invalid created_at must not yield NaN percent
+    if (!Number.isFinite(startedMs)) startedMs = now; // invalid created_at must not yield an Invalid Date
     const startedAt = new Date(startedMs).toISOString();
+    const repaired = entry?.repaired === true;
     if (status === 'failed') {
-        return { success: true, status: 'failed', phase: entry?.phase || 'failed', detail: 'Build failed', percent: entry?.percent || 0, startedAt, events: entry?.events || [], error: 'Build failed. Please retry.' };
+        return { success: true, status: 'failed', stage: 'failed', repaired, phase: entry?.phase || 'failed', detail: 'Build failed', percent: entry?.percent || 0, startedAt, events: entry?.events || [], error: 'Build failed. Please retry.' };
     }
     if (status !== 'building') {
-        return { success: true, status: 'ready', phase: 'ready', detail: 'Your app is ready', percent: 100, startedAt, events: entry?.events || [] };
+        return { success: true, status: 'ready', stage: 'done', repaired, phase: 'ready', detail: 'Your app is ready', percent: 100, startedAt, events: entry?.events || [] };
     }
+    const stage = entry?.stage && STAGE_VIEW[entry.stage] ? entry.stage : 'working';
+    const view = STAGE_VIEW[stage];
     if (entry && entry.phase) {
-        return { success: true, status: 'building', phase: entry.phase, detail: entry.detail || '', percent: Math.min(entry.percent, 99), startedAt, events: entry.events };
+        return { success: true, status: 'building', stage, repaired, phase: entry.phase, detail: entry.detail || view.detail, percent: Math.min(entry.percent, 99), startedAt, events: entry.events };
     }
-    const elapsed = Math.max(0, (now - startedMs) / 1000);
-    let cur = DERIVED_PHASES[0];
-    for (const p of DERIVED_PHASES) if (elapsed >= p.at) cur = p;
-    const percent = Math.min(95, Math.round(elapsed / 150 * 95));
-    return { success: true, status: 'building', phase: cur.phase, detail: cur.detail, percent, startedAt, events: [] };
+    return { success: true, status: 'building', stage, repaired, phase: view.phase, detail: view.detail, percent: view.percent, startedAt, events: entry?.events || [] };
 }
 
 // What a finished build says about itself (lib/collabFlow.js), kept until the client that can show it has had time to poll.
@@ -300,6 +362,14 @@ const buildNotes = createTtlStore({ ttlMs: NOTES_TTL_MS });
 const buildNextSteps = createTtlStore({ ttlMs: NOTES_TTL_MS });
 const NEXT_STEPS_FOLLOWUP_MS = 10 * 60 * 1000;
 const nextStepsHandedOut = createTtlStore({ ttlMs: NEXT_STEPS_FOLLOWUP_MS });
+// Chips written for each app (one small model call per project per day, cached; the worker's fixed ideas otherwise). lib/tailoredNextSteps.js
+const tailoredSteps = createTailoredNextSteps({ supabase, costGuard, recordLlm });
+/** The worker's ideas for a finished build, with tailored ones in front when available. null when there is nothing to show. */
+async function withTailored(payload, { projectId, bundle, request, used }) {
+    if (!payload) return null;
+    const r = await tailoredSteps.forBuild({ projectId, bundle, request, used, fixed: payload.nextSteps });
+    return r.tailored ? { ...payload, nextSteps: r.nextSteps } : payload;
+}
 // Builds the build server could not take (busy or down): a client that polls is told so instead of a bare "Build failed".
 const notTaken = createTtlStore({ ttlMs: NOTES_TTL_MS });
 const answers = createAnswerLedger();
@@ -458,7 +528,7 @@ async function refreshBrowseCache() {
 
 // Initial cache load + periodic refresh
 refreshBrowseCache();
-setInterval(refreshBrowseCache, CACHE_REFRESH_INTERVAL);
+setInterval(refreshBrowseCache, CACHE_REFRESH_INTERVAL).unref(); // unref'd, see the dedup cleanup above
 
 // ============================================
 // Suggestions Cache — DB-backed, in-memory cache of project ideas
@@ -492,58 +562,6 @@ async function refreshSuggestionsCache() {
     }
 }
 
-const BUILT_IN_SUGGESTIONS = [
-    { label: 'Portfolio Site', prompt: 'Build a personal portfolio website with a dark theme, animated hero section, project gallery with hover effects, skills section, and a working contact form' },
-    { label: 'Task Manager', prompt: 'Build a Kanban-style task manager with drag and drop columns (To Do, In Progress, Done), ability to add/edit/delete tasks, priority labels, and local storage persistence' },
-    { label: 'E-Commerce Store', prompt: 'Build a modern e-commerce product page with image gallery, size selector, add to cart button, customer reviews section, and a responsive mobile layout' },
-    { label: 'Analytics Dashboard', prompt: 'Build an analytics dashboard with sidebar navigation, chart cards showing revenue/users/orders metrics, a data table with sorting, and a dark professional theme' },
-    { label: 'Restaurant Menu', prompt: 'Build a restaurant website with a hero image, interactive menu with categories and filtering, reservation form, photo gallery, and Google Maps embed placeholder' },
-    { label: 'Quiz Game', prompt: 'Build an interactive quiz game with multiple choice questions, score tracking, timer, progress bar, results screen with share button, and colorful animations' },
-    { label: 'Recipe Finder', prompt: 'Build a recipe search app with ingredient-based filtering, step-by-step cooking instructions, save favorites, and a warm kitchen-themed design' },
-    { label: 'Weather Dashboard', prompt: 'Build a weather app that shows current conditions and 5-day forecast using geolocation, with temperature, humidity, wind speed, weather icons, and a clean card layout' },
-    { label: 'Habit Tracker', prompt: 'Build a habit tracking app where each habit grows a virtual plant based on consistency, with streak counters, weekly progress charts, and a garden aesthetic' },
-    { label: 'Mood Journal', prompt: 'Build a mood tracking journal where users log daily emotions with color-coded entries, write reflections, view mood trends over time, and export their history' },
-    { label: 'Pomodoro Timer', prompt: 'Build a Pomodoro productivity timer with customizable work/break intervals, session counter, task list integration, ambient sounds, and a minimal focused design' },
-    { label: 'Budget Planner', prompt: 'Build a personal budget planner with income and expense tracking, category breakdowns with pie charts, monthly summaries, savings goals, and a clean modern UI' },
-    { label: 'Flashcard App', prompt: 'Build a spaced repetition flashcard app with deck creation, flip animations, difficulty rating, progress tracking, and a study streak counter' },
-    { label: 'Music Player', prompt: 'Build a music player UI with album art display, playback controls, playlist management, equalizer visualization, and a sleek dark gradient theme' },
-    { label: 'Travel Planner', prompt: 'Build a trip planning app with destination search, itinerary builder with drag-and-drop days, packing checklist, budget tracker, and a map-themed design' },
-    { label: 'Fitness Logger', prompt: 'Build a workout tracker with exercise library, set/rep logging, progress charts, personal records, rest timer, and an energetic sports-themed design' },
-    { label: 'Landing Page', prompt: 'Build a SaaS landing page with animated hero, feature cards, pricing table, testimonial carousel, FAQ accordion, and a call-to-action with email signup' },
-    { label: 'Chat Interface', prompt: 'Build a real-time chat interface with message bubbles, typing indicators, emoji picker, file attachment previews, and a clean WhatsApp-inspired design' },
-    { label: 'Notes App', prompt: 'Build a markdown notes app with sidebar navigation, rich text editing, tag-based organization, search functionality, and a Notion-inspired minimal design' },
-    { label: 'Photo Gallery', prompt: 'Build a photo gallery with masonry grid layout, lightbox viewer, album organization, drag-and-drop upload, and smooth transition animations' },
-    { label: 'Booking System', prompt: 'Build a service booking app with calendar date picker, time slot selection, service menu, booking confirmation, and a professional clean design' },
-    { label: 'Social Feed', prompt: 'Build a social media feed with post cards, like/comment interactions, user avatars, infinite scroll, stories bar at top, and a modern Instagram-inspired layout' },
-    { label: 'Code Playground', prompt: 'Build a live code editor with HTML/CSS/JS tabs, real-time preview panel, syntax highlighting, code sharing, and a VS Code-inspired dark theme' },
-    { label: 'Movie Browser', prompt: 'Build a movie discovery app with trending carousel, genre filtering, movie detail cards with ratings, watchlist feature, and a Netflix-inspired dark theme' },
-    { label: 'Resume Builder', prompt: 'Build a resume builder with form sections for experience, education, and skills, live preview, multiple template choices, and PDF-style export view' },
-    { label: 'Countdown Timer', prompt: 'Build an event countdown app with multiple countdowns, custom background images per event, share functionality, and animated flip-clock style numbers' },
-    { label: 'Drawing Canvas', prompt: 'Build a drawing app with brush tools, color picker, undo/redo, layer support, canvas resize, and the ability to save artwork as PNG' },
-    { label: 'Crypto Tracker', prompt: 'Build a cryptocurrency dashboard with live price cards, sparkline charts, portfolio tracker, watchlist, price alerts setup, and a futuristic dark theme' },
-    { label: 'Survey Builder', prompt: 'Build a form/survey builder with drag-and-drop question types, preview mode, response summary, and a clean Typeform-inspired design' },
-    { label: 'Podcast Player', prompt: 'Build a podcast player with episode list, playback speed controls, chapter markers, queue management, and a minimal audio-focused design' },
-    { label: 'Grocery List', prompt: 'Build a smart grocery list app with category grouping, quantity adjusters, check-off items, frequently bought suggestions, and a fresh produce-themed design' },
-    { label: 'Color Palette', prompt: 'Build a color palette generator with random palette creation, color harmony rules, copy hex codes, save palettes, and smooth gradient previews' },
-    { label: 'Blog Platform', prompt: 'Build a blog with article list, reading time estimates, tag filtering, dark/light mode toggle, and a clean Medium-inspired typography-focused design' },
-    { label: 'Meditation App', prompt: 'Build a meditation timer with guided breathing animation, ambient nature sounds, session history, streak tracking, and a calming zen-inspired design' },
-    { label: 'Typing Speed', prompt: 'Build a typing speed test with random text passages, live WPM counter, accuracy tracking, high score board, and a retro terminal-style design' },
-    { label: 'Event Board', prompt: 'Build a community event board with event cards, date filtering, category tags, RSVP buttons, map location previews, and a vibrant poster-style design' },
-    { label: 'Invoice Maker', prompt: 'Build an invoice generator with client details form, line item table, tax calculations, PDF preview, and a professional business-themed design' },
-    { label: 'Reading List', prompt: 'Build a book tracking app with reading status, star ratings, notes per book, reading stats, and a warm library-themed design' },
-    { label: 'Password Gen', prompt: 'Build a password generator with length slider, character type toggles, strength meter, copy button, password history, and a security-themed dark design' },
-    { label: 'Pet Dashboard', prompt: 'Build a pet care tracker with feeding schedules, vet appointment calendar, medication reminders, photo gallery per pet, and a playful paw-print themed design' },
-    { label: 'Kanban Board', prompt: 'Build a project management board with customizable columns, task cards with labels and due dates, drag and drop, member avatars, and a Trello-inspired design' },
-    { label: 'Language Cards', prompt: 'Build a language learning flashcard app with vocabulary decks, pronunciation guide, spaced repetition, daily goals, and a colorful educational design' },
-    { label: 'Meal Planner', prompt: 'Build a weekly meal planning app with drag-and-drop recipe slots, auto-generated grocery lists, nutritional summaries, and a fresh food-photography inspired design' },
-    { label: 'Pixel Art Editor', prompt: 'Build a pixel art editor with grid canvas, color palette, brush and fill tools, animation frames, export as sprite sheet, and a retro 8-bit themed interface' },
-    { label: 'Expense Splitter', prompt: 'Build a bill splitting app for groups with itemized expenses, equal or custom splits, running balances, settle up tracking, and a friendly social design' },
-    { label: 'Mood Playlist', prompt: 'Build a mood-based playlist maker where users pick emotions from a wheel, get song suggestions with album art, create shareable playlists, and a Spotify-inspired dark UI' },
-    { label: 'Daily Standup', prompt: 'Build a daily standup tracker where team members log yesterday, today, and blockers, with history view, team overview, and a clean Slack-inspired design' },
-    { label: 'Emoji Kitchen', prompt: 'Build a fun emoji mixer app where users combine two emojis to create mashup designs, browse combinations, share results, and a playful colorful interface' },
-    { label: 'Plant Identifier', prompt: 'Build a plant care app with a plant library, watering schedule reminders, growth photo journal, care tips, and a lush botanical green-themed design' },
-    { label: 'Debate Timer', prompt: 'Build a debate/speech timer with configurable rounds, speaker tracking, bell sounds, score cards, and a professional podium-themed dark design' },
-];
 
 function getRandomSuggestions(count = 6) {
     const pool = suggestionsCache.items.length > 0 ? suggestionsCache.items : BUILT_IN_SUGGESTIONS;
@@ -553,7 +571,7 @@ function getRandomSuggestions(count = 6) {
 
 // Initial load + periodic refresh
 refreshSuggestionsCache();
-setInterval(refreshSuggestionsCache, SUGGESTIONS_CACHE_REFRESH_INTERVAL);
+setInterval(refreshSuggestionsCache, SUGGESTIONS_CACHE_REFRESH_INTERVAL).unref(); // unref'd, see the dedup cleanup above
 
 // ============================================
 // Suggestion Lifecycle — mark used after generation
@@ -595,6 +613,7 @@ async function proxyWorkerSSE(workerResponse, res, {
     onQuestion = null,
     onReply = null,
     label = 'proxy',
+    progressId = null, // the project whose stored progress the worker's stages also go to (a client that loses the stream can poll)
     trace = null // optional object; receives workerError (the raw worker message, for the failure classifier only)
 } = {}) {
     if (!workerResponse.body) {
@@ -640,8 +659,10 @@ async function proxyWorkerSSE(workerResponse, res, {
                         }
 
                         if (parsed.type === 'status') {
+                            if (progressId && WORKER_STAGES.includes(parsed.stage)) progressRecord(progressId, { stage: parsed.stage, message: parsed.message });
                             safeWrite(`data: ${JSON.stringify({
                                 type: 'status',
+                                ...(typeof parsed.stage === 'string' && { stage: parsed.stage.slice(0, 16) }), // the real stage, from a worker that reports it
                                 phase: parsed.phase,
                                 message: parsed.message,
                                 detail: parsed.detail,
@@ -744,11 +765,13 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
 
         // A request refused for its own content spent nothing: its address slot is given back.
         if (!prompt || typeof prompt !== 'string' || prompt.trim().length === 0) {
+            refuse(res, 'text_missing');
             ipHold.release();
             return res.status(400).json({ error: 'Project description is required' });
         }
 
         if (prompt.length > 2000) {
+            refuse(res, 'text_too_long');
             ipHold.release();
             return res.status(400).json({ error: 'Description must be under 2000 characters' });
         }
@@ -756,6 +779,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         // Base64 is 4/3 of the file: a 12 MP JPEG (3-6 MB) is 4-8 MB of text, a 50 MP JPEG or HEIC (10-18 MB) is 14-24 MB. The cap is 28 million
         // characters (a 21 MB file), still under the 50 MB body limit in server.js, so every real phone photo goes through and only absurd bodies stop.
         if (typeof referenceImage === 'string' && referenceImage.length > MAX_REFERENCE_IMAGE_CHARS) {
+            refuse(res, 'picture_too_large');
             ipHold.release();
             return res.status(413).json({ error: 'That picture is too large. Please choose a smaller one.' });
         }
@@ -806,7 +830,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             }
         }
 
-        const spend = await costGuard.book('generate', { established: who.established, internal: who.internal, anonymousBot: who.internal && /^tg_/.test(String(userId)), req });
+        const spend = await costGuard.book('generate', { established: who.established, internal: who.internal, anonymousBot: who.internal && /^tg_/.test(String(userId)), req, userId: who.proved && !who.internal ? userId : null });
         if (!spend.ok) { await giveBack(); return refuseWith(spend); }
         admission.budget = spend;
 
@@ -890,6 +914,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         // Old app versions (stream:true) still get the SSE proxy path for compatibility
         const clientWantsStream = req.body.stream === true;
         const wantNextSteps = mayNextSteps(req) && await suggestionPrefs.allowed(userId, placeholderProjectId); // off for the account or the app: no ideas
+        if (wantNextSteps) tailoredSteps.prepare({ projectId: placeholderProjectId, request: req.body?.prompt }); // chips written while the app builds
         const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${placeholderProjectId}/build-complete${questionPushFlag(req, askThisBuild)}`;
         const workerBody = {
             prompt: withPlan(prompt.trim(), plans.recall(userId, req.body.prompt)),
@@ -973,6 +998,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         // Async callback path (new app, stream:false) — close SSE now, app polls
         if (!clientWantsStream) {
             console.log(`[generate] Dispatched async build for ${placeholderProjectId}, closing SSE`);
+            progressAccepted(placeholderProjectId);
             // The usage row was written at admission when the fair-use cap is on (reserveGeneration); the tier path still records it here.
             if (userId && !admission?.daily) recordUsage(userId, ACTION_TYPES.generation).catch(() => {});
             if (allFreeEnabled()) reportIfDailyBuildsHigh();
@@ -983,10 +1009,12 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
 
         // SSE proxy path (old app, stream:true) — keep connection open, proxy worker events
         genPhase = 'stream';
+        progressAccepted(placeholderProjectId);
         const heldDaily = Boolean(admission?.daily);
         const trace = {};
         const resultReceived = await proxyWorkerSSE(workerResponse, res, {
             label: 'generate',
+            progressId: placeholderProjectId,
             trace,
             // A greeting or a question: answered in words on the open stream. Nothing is built or counted, and the placeholder goes.
             onReply: workerBody.answer ? async (parsed, res) => {
@@ -1008,7 +1036,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             onResult: async (parsed, res) => {
                 const told = mayNote(req) ? normalizeNotes(parsed.notes) : null; // what it does, what nobody checked, a next step
                 if (told) buildEvents.notesSent(placeholderProjectId, { userId, source: sourceFromRequest(req), unchanged: told.unchanged });
-                const steps = wantNextSteps ? nextStepsPayload(parsed) : null; // up to 3 ideas to tap, chosen by the worker
+                const steps = wantNextSteps ? await withTailored(nextStepsPayload(parsed), { projectId: placeholderProjectId, bundle: parsed.bundle, request: req.body?.prompt }) : null; // up to 3 ideas to tap: tailored for the app, else the worker's
                 if (steps) { nextStepsHandedOut.set(placeholderProjectId, true); buildEvents.nextStepsSent(placeholderProjectId, { userId, source: sourceFromRequest(req), count: steps.nextSteps.length }); }
                 buildEvents.buildReady(placeholderProjectId, { userId, source: sourceFromRequest(req), bundle: parsed.bundle });
 
@@ -1042,7 +1070,8 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
 
                         finalProjectId = savedProjectId;
                         if (finalProjectId) {
-                            const { error: readyErr } = await supabase.from('projects').update({ bundle: parsed.bundle, status: 'ready' }).eq('id', finalProjectId);
+                            const brand = brandTitleFromBundle(parsed.bundle); // the app's own short name, when it gave itself one
+                            const { error: readyErr } = await supabase.from('projects').update({ bundle: parsed.bundle, status: 'ready', ...(brand && { title: brand }) }).eq('id', finalProjectId);
                             if (readyErr) reportUnsavedBuild('generate_stream', readyErr.code);
                             console.log(`[generate] Updated project ${finalProjectId} with bundle`);
                         } else {
@@ -1211,7 +1240,7 @@ router.post('/save', async (req, res) => {
 
         // Truncate title to fit DB varchar constraint
         const redactedTitle = redactForLog(title);
-        const safeTitle = redactedTitle.length > 180 ? redactedTitle.substring(0, 180).trim() + '...' : redactedTitle;
+        const safeTitle = redactedTitle.length > 180 ? cutText(redactedTitle, 180).trim() + '...' : redactedTitle;
 
         const projectId = crypto.randomUUID();
         // This text is stored on a project that may later be listed publicly and reused as the retry prompt: keep only the redacted version.
@@ -1399,6 +1428,7 @@ router.post('/:id/retry', watchBuild('retry'), async (req, res) => {
             body: JSON.stringify(workerBody)
         }, { attempts: 3, timeoutMs: 15000, baseDelayMs: 1000, label: 'retry-dispatch' }).then(async (workerRes) => {
             console.log(`[retry] Worker accepted: ${workerRes.status} for ${id}`);
+            if (workerRes.ok) progressAccepted(id);
             if (!workerRes.ok) {
                 const notStarted = await neverStarted(workerRes.status);
                 if (notStarted) await cost.release(); // nothing was spent
@@ -1461,10 +1491,10 @@ router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
         const picked = Number.isInteger(option);
         if (!userId) return res.status(400).json({ error: 'userId is required' });
         if (picked === Boolean(typed)) return res.status(400).json({ error: 'Choose one option or type your own answer.' });
-        if (typed.length > MAX_ANSWER_CHARS) return res.status(400).json({ error: `Your answer must be under ${MAX_ANSWER_CHARS} characters` });
+        if (typed.length > MAX_ANSWER_CHARS) { refuse(res, 'text_too_long'); return res.status(400).json({ error: `Your answer must be under ${MAX_ANSWER_CHARS} characters` }); }
         if (typed && looksLikePastedCode(typed)) { refuse(res, 'prompt_code'); return res.status(400).json({ error: 'Please describe your app idea in plain language instead of pasting code.' }); }
         if (/https?:\/\/\S+/i.test(typed)) { refuse(res, 'prompt_url'); return res.status(400).json({ error: 'Please describe your app idea in your own words instead of pasting URLs.' }); }
-        if (typeof referenceImage === 'string' && referenceImage.length > MAX_REFERENCE_IMAGE_CHARS) return res.status(413).json({ error: 'That picture is too large. Please choose a smaller one.' });
+        if (typeof referenceImage === 'string' && referenceImage.length > MAX_REFERENCE_IMAGE_CHARS) { refuse(res, 'picture_too_large'); return res.status(413).json({ error: 'That picture is too large. Please choose a smaller one.' }); }
 
         const gate = costGuard.precheckIp('generate', { req, internal: isInternalRequest(req, userId) });
         if (!gate.ok) return sendRefusal(res, gate, { refuse });
@@ -1483,7 +1513,7 @@ router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
 
         const pre = costGuard.precheckUser('generate', { req, userId: who.proved ? who.userId : null, internal: who.internal, established: who.established, hold: gate.hold });
         if (!pre.ok) return sendRefusal(res, pre, { refuse });
-        const spend = await costGuard.book('generate', { established: who.established, internal: who.internal, anonymousBot: who.internal && /^tg_/.test(String(who.userId)), req });
+        const spend = await costGuard.book('generate', { established: who.established, internal: who.internal, anonymousBot: who.internal && /^tg_/.test(String(who.userId)), req, userId: who.proved && !who.internal ? who.userId : null });
         if (!spend.ok) { pre.release(); return sendRefusal(res, spend, { refuse }); }
         const giveBack = async () => { pre.release(); await spend.release(); };
 
@@ -1509,6 +1539,7 @@ router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
 
         const askThisBuild = mayAsk(req) && mayAskAgain(next);
         const wantNextSteps = mayNextSteps(req) && await suggestionPrefs.allowed(who.userId, id);
+        if (wantNextSteps) tailoredSteps.prepare({ projectId: id }); // a retry: today's call, if not made yet, from the request
         const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${id}/build-complete${questionPushFlag(req, askThisBuild)}`;
         const workerBody = {
             prompt, userId: who.userId, framework: 'react', stream: false, projectId: id, callbackUrl, callbackSecret: WORKER_SECRET,
@@ -1523,7 +1554,7 @@ router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
             headers: { 'Content-Type': 'application/json', 'x-worker-secret': WORKER_SECRET },
             body: JSON.stringify(workerBody)
         }, { attempts: 3, timeoutMs: 15000, baseDelayMs: 1000, label: 'answer-dispatch' }).then(async (workerRes) => {
-            if (workerRes.ok) return;
+            if (workerRes.ok) return progressAccepted(id);
             const notStarted = await neverStarted(workerRes.status);
             if (notStarted) await giveBack();
             if (notStarted && CANNOT_TAKE.has(workerRes.status)) notTaken.set(id, true);
@@ -1564,7 +1595,7 @@ router.post('/:id/build-complete', async (req, res) => {
         } else if (bundle && status === 'ready') {
             const told = normalizeNotes(req.body.notes);
             if (told) buildNotes.set(id, told); else buildNotes.delete(id); // before the row reads as ready
-            const steps = nextStepsPayload(req.body); // the worker only sends them when this API asked (switch on, client able)
+            const steps = await withTailored(nextStepsPayload(req.body), { projectId: id, bundle }); // the worker only sends them when this API asked (switch on, client able)
             if (steps) buildNextSteps.set(id, steps); else buildNextSteps.delete(id);
             const { error: readyErr } = await supabase.from('projects').update({ bundle, status: 'ready' }).eq('id', id);
             if (readyErr) {
@@ -1573,6 +1604,7 @@ router.post('/:id/build-complete', async (req, res) => {
                 return res.status(500).json({ error: 'Could not save the build' });
             }
             console.log(`[build-complete] Project ${id} ready`);
+            await applyBrandTitle(id, bundle);
             if (told) buildEvents.notesSent(id, { userId: typeof userId === 'string' ? userId : undefined, unchanged: told.unchanged });
             if (steps) { nextStepsHandedOut.set(id, true); buildEvents.nextStepsSent(id, { userId: typeof userId === 'string' ? userId : undefined, count: steps.nextSteps.length }); }
             buildEvents.buildReady(id, { userId: typeof userId === 'string' ? userId : undefined, bundle });
@@ -1976,23 +2008,27 @@ router.post('/plan', async (req, res) => {
 // ============================================
 router.post('/suggest-ideas', async (req, res) => {
     const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
+    // Optional app language (old clients send none and get English, exactly as before).
+    const lang = normalizeLang(req.body?.language ?? req.body?.lang);
+    // Every fallback answers with six built-in ideas in the app's language (a hand-written translation where one exists, else
+    // the cached model translation, else English), so a refusal or an upstream failure no longer shows English chips.
+    const builtInFallback = async () => {
+        const shuffled = [...BUILT_IN_SUGGESTIONS].sort(() => Math.random() - 0.5).slice(0, 6);
+        return { success: true, suggestions: await suggestionTranslator.localize(shuffled, lang) };
+    };
     // Unauthenticated and previously unlimited: a per-IP window plus the global budget. A refusal still answers with the built-in ideas
     // (200), so the screen the person sees never changes and nothing is spent.
     const ideasPre = costGuard.precheck('ideas', { req });
     const ideasBook = ideasPre.ok ? await costGuard.book('ideas') : null;
     if (!ideasPre.ok || !ideasBook.ok) {
         if (ideasPre.ok) ideasPre.release();
-        const shuffled = [...BUILT_IN_SUGGESTIONS].sort(() => Math.random() - 0.5);
-        return res.json({ success: true, suggestions: shuffled.slice(0, 6) });
+        return res.json(await builtInFallback());
     }
     if (!ANTHROPIC_API_KEY) {
         // Fallback to built-in if no API key
-        const shuffled = [...BUILT_IN_SUGGESTIONS].sort(() => Math.random() - 0.5);
-        return res.json({ success: true, suggestions: shuffled.slice(0, 6) });
+        return res.json(await builtInFallback());
     }
 
-    // Optional app language (old clients send none and get English, exactly as before).
-    const lang = normalizeLang(req.body?.language ?? req.body?.lang);
     const languageRule = lang === 'en' ? '' : `\n\nWrite every "label" and every "prompt" in ${languageName(lang)} (the examples below are English; do not copy their language). Keep brand names as they are.`;
 
     let llmRecorded = false; // exactly one accounting row per upstream attempt
@@ -2048,8 +2084,7 @@ Output ONLY a JSON array of 6 objects with "label" and "prompt" keys. No markdow
         if (!llmRecorded) recordLlm({ model: 'claude-haiku-4-5', feature: 'plan_ideas', ok: false });
         console.error('[suggest-ideas] LLM generation failed:', error.message);
         // Fallback to built-in
-        const shuffled = [...BUILT_IN_SUGGESTIONS].sort(() => Math.random() - 0.5);
-        res.json({ success: true, suggestions: shuffled.slice(0, 6) });
+        res.json(await builtInFallback());
     }
 });
 
@@ -2114,8 +2149,8 @@ router.post('/:id/progress', (req, res) => {
     const secret = req.headers['x-worker-secret'] || req.body?.secret;
     if (!isWorkerKey(secret, WORKER_SECRET)) return res.status(401).json({ error: 'Unauthorized' });
     if (!id || id === 'null' || id === 'undefined') return res.status(400).json({ error: 'Missing id' });
-    const { phase, message, detail, percent } = req.body || {};
-    progressRecord(id, { phase, message, detail, percent });
+    const { stage, phase, message, detail, percent, seq } = req.body || {};
+    progressRecord(id, { stage, phase, message, detail, percent, seq });
     res.json({ success: true });
 });
 
@@ -2232,6 +2267,8 @@ router.post('/:id/export-apk', async (req, res) => {
         // an APK is made to be passed around: it does not carry a leftover reference picture
         bundle = withoutHiddenFiles(withoutReferencePicture(bundle));
         if (!bundle) return fail(400, 'Could not retrieve project bundle. Try previewing the project first.', 'NO_RESULT');
+        // anonymous first/daily open ping, in the one file both shells load (lib/apkUsage.js); unchanged bundle if it cannot be added
+        if (process.env.APK_OPEN_PING !== 'off') bundle = withApkPing(bundle, id, { log: console.warn });
 
         console.log(`[export-apk] Building APK for project ${id}: "${project.title}"`);
 
@@ -2272,9 +2309,12 @@ router.post('/:id/export-apk', async (req, res) => {
             if (!link.url) return fail(500, 'Export failed: could not prepare the download', 'SAVE_FAILED');
             res.set('Cache-Control', 'no-store');
             appEvents.emit('export_ready', { userId, props: { source, duration_ms: Date.now() - startedAt } });
-            return res.json({ success: true, downloadUrl: link.url, expiresAt: link.expiresAt, fileName: exportFileName(project.title), apkSize: result.apkSize });
+            // the link handed out counts the download when it is fetched, then redirects to a fresh storage link
+            const counted = countedDownloadUrl(id, stored.path, exportFileName(project.title), link.expiresAt);
+            return res.json({ success: true, downloadUrl: counted || link.url, expiresAt: link.expiresAt, fileName: exportFileName(project.title), apkSize: result.apkSize });
         }
         appEvents.emit('export_ready', { userId, props: { source, duration_ms: Date.now() - startedAt } });
+        if (result?.apk) recordApkDownload(supabase, id);
         res.json(result);
     } catch (error) {
         console.error(`[export-apk] Error:`, error.message);
@@ -2489,6 +2529,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         console.log(`[tweak] Request: user=${userId}, project=${id}, desc="${redactForLog(tweakDescription).substring(0, 80)}"`);
 
         if (!userId || !tweakDescription || tweakDescription.trim().length === 0) {
+            if (userId) refuse(res, 'text_missing');
             return res.status(400).json({ error: 'userId and tweakDescription are required' });
         }
         const gate = costGuard.precheckIp('tweak', { req }); // the address window comes BEFORE the sign-in lookup, so junk tokens cost no lookups
@@ -2496,6 +2537,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         if (await denyUnlessCostActor(req, res, userId, {}, 'tweak')) return;
 
         if (tweakDescription.length > 2000) {
+            refuse(res, 'text_too_long');
             return res.status(400).json({ error: 'Tweak description must be under 2000 characters' });
         }
 
@@ -2633,7 +2675,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         appEvents.emit('tweak_started', { userId, props: { source: tweakSource, prompt_length_bucket: promptLengthBucket(tweakDescription.length) } });
         // The same moment, with where it came from (the app sends via: suggestion for a tweak picked from the next-step card, typed otherwise).
         const fixVia = runtimeErrors.length ? { via: 'fix_error' } : {}; // carried to the result, so fixes can be counted apart
-        const tweakVia = req.body?.via === 'suggestion' ? 'suggestion' : req.body?.via === 'next_step_chip' ? 'next_step_chip' : 'typed';
+        const tweakVia = req.body?.via === 'suggestion' ? 'suggestion' : req.body?.via === 'next_step_chip' ? 'next_step_chip' : req.body?.via === 'autopilot' ? 'autopilot' : 'typed';
         appEvents.emit('tweak_submitted', { userId, props: { source: tweakSource, via: tweakVia, ...fixVia, fix_request: runtimeErrors.length > 0 || isFixRequest(tweakDescription) } });
         // A change request within 10 minutes of the project's next-step suggestions being handed out: counted, tapped or typed.
         if (nextStepsHandedOut.get(id)) { nextStepsHandedOut.delete(id); appEvents.emit('next_steps_followup', { userId, props: { source: tweakSource, via: tweakVia === 'next_step_chip' ? 'next_step_chip' : 'typed' } }); }
@@ -2652,6 +2694,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         console.log(`[tweak] Proxying to worker: repo=${repoName}`);
 
         const wantNextSteps = mayNextSteps(req) && await suggestionPrefs.allowed(userId, id);
+        if (wantNextSteps) tailoredSteps.prepare({ projectId: id, bundle: project.bundle }); // chips written while the change runs
         let workerResponse;
         const dispatch = () => fetch(`${WORKER_URL}/tweak`, {
             method: 'POST',
@@ -2819,7 +2862,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                     tier: limitCheck.tier,
                     ...allowance(!givenBack),
                     ...(mayNote(req) && normalizeNotes(parsed.notes) && { notes: normalizeNotes(parsed.notes) }),
-                    ...(wantNextSteps && nextStepsPayload(parsed))
+                    ...(wantNextSteps && await withTailored(nextStepsPayload(parsed), { projectId: id, bundle: parsed.bundle, used: tweakDescription }))
                 };
                 if (result.nextSteps) { nextStepsHandedOut.set(id, true); appEvents.emit('next_steps_sent', { userId, props: { source: tweakSource, build_kind: 'tweak', count: result.nextSteps.length } }); }
                 if (result.notes) appEvents.emit('notes_sent', { userId, props: { source: tweakSource, build_kind: 'tweak', unchanged: result.notes.unchanged === true } });
@@ -3186,7 +3229,7 @@ router.post('/:id/fork', watchBuild('fork'), async (req, res) => {
             .insert({
                 id: forkId,
                 title: forkTitle,
-                description: `Forked from "${original.title}" by ${publicCreatorName(original.creator_name, original.creator_id)}. ${original.description || ''}`.substring(0, 500),
+                description: cutText(`Forked from "${original.title}" by ${publicCreatorName(original.creator_name, original.creator_id)}. ${original.description || ''}`, 500),
                 bundle: original.bundle,
                 creator_id: userId,
                 creator_name: userName || 'Anonymous',
@@ -3360,7 +3403,7 @@ router.post('/api/admin/cleanup-stuck-builds', async (req, res) => {
 // Exposed for unit tests only (no runtime use).
 export const _internals = {
     buildProgress, progressStart, progressRecord, buildProgressPayload, sweepProgress, normalizePlan,
-    PROGRESS_TTL_MS, PROGRESS_MAX_EVENTS, DERIVED_PHASES, questionProgressPayload,
+    PROGRESS_TTL_MS, PROGRESS_MAX_EVENTS, STAGE_VIEW, progressAccepted, questionProgressPayload,
 };
 
 export default router;

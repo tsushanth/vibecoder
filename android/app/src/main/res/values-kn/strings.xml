@@ -20,6 +20,7 @@
     <string name="delete_label">ಅಳಿಸಿ</string>
     <string name="public_label">ಸಾರ್ವಜನಿಕ</string>
     <string name="private_label">ಖಾಸಗಿ</string>
+    <string name="unlisted_label">ಪಟ್ಟಿ ಮಾಡದ</string>
     <string name="sign_out">ಸೈನ್ ಔಟ್</string>
     <string name="tab_apps">ಆ್ಯಪ್‌ಗಳು</string>
     <string name="tab_create">ರಚಿಸಿ</string>
@@ -170,10 +171,8 @@
     <string name="project_card_delete_dialog_message">ನೀವು ಖಚಿತವಾಗಿ \"%s\" ಅನ್ನು ಅಳಿಸಲು ಬಯಸುವಿರಾ? ಇದನ್ನು ಹಿಂದಿರುಗಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <string name="project_card_views">%d ವೀಕ್ಷಣೆಗಳು</string>
     <string name="publish_sheet_title">ನಿಮ್ಮ ಆ್ಯಪ್ ಲೈವ್ ಆಗಿದೆ!</string>
-    <string name="publish_sheet_subtitle">ಇದನ್ನು ಜಗತ್ತಿನೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳಿ ಮತ್ತು ನಿಮ್ಮ ಆ್ಯಪ್‌ನಲ್ಲಿನ ಜಾಹೀರಾತು ಸ್ಥಾನಗಳಿಂದ ಗಳಿಸಲು ಪ್ರಾರಂಭಿಸಿ.</string>
     <string name="publish_sheet_open_browser">ಬ್ರೌಸರ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ</string>
     <string name="publish_sheet_share">ಆ್ಯಪ್ ಹಂಚಿಕೊಳ್ಳಿ</string>
-    <string name="publish_sheet_monetize">ಜಾಹೀರಾತು ಹಣಗಳಿಕೆಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ →</string>
     <string name="publish_sheet_done">ಮುಗಿದಿದೆ</string>
     <string name="publish_sheet_share_text">VibeBuild ನಲ್ಲಿ ನಾನು ನಿರ್ಮಿಸಿದ ಆ್ಯಪ್ ನೋಡಿ! %s</string>
     <string name="version_history">ಆವೃತ್ತಿ ಇತಿಹಾಸ</string>
@@ -185,11 +184,6 @@
     <string name="version_use_confirm">ಈ ಆವೃತ್ತಿಯನ್ನು ಬಳಸಿ</string>
     <string name="version_restoring">ಆವೃತ್ತಿಯನ್ನು ಮರುಸ್ಥಾಪಿಸಲಾಗುತ್ತಿದೆ…</string>
     <string name="version_empty">ಇನ್ನೂ ಆವೃತ್ತಿ ಇತಿಹಾಸವಿಲ್ಲ. ಆವೃತ್ತಿಗಳನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಲು ಕೆಲವು ಬದಲಾವಣೆಗಳನ್ನು ಮಾಡಿ!</string>
-    <string name="monetize_section_title">ಹಣಗಳಿಕೆ</string>
-    <string name="monetize_revenue_label">ಈ ತಿಂಗಳ ಆದಾಯ</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">ಜಾಹೀರಾತು ಹಣಗಳಿಕೆಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ →</string>
-    <string name="monetize_description">ಜನರು ನಿಮ್ಮ ಆ್ಯಪ್ ಬಳಸಿದಾಗ ಹಣ ಗಳಿಸಿ. ನಾವು ಜಾಹೀರಾತುಗಳನ್ನು ಇರಿಸುತ್ತೇವೆ ಮತ್ತು ತಿಂಗಳಿಗೊಮ್ಮೆ ನಿಮಗೆ ಪಾವತಿಸುತ್ತೇವೆ.</string>
     <string name="language_picker_title">ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ</string>
     <string name="language_english">ಇಂಗ್ಲಿಷ್</string>
     <string name="language_spanish">ಸ್ಪ್ಯಾನಿಷ್</string>
@@ -277,8 +271,9 @@
     <string name="build_phase_generate">ರಚಿಸಿ</string>
     <string name="build_phase_validate">ಪರಿಶೀಲಿಸಿ</string>
     <string name="build_phase_fix">ಸರಿಪಡಿಸಿ</string>
-    <string name="build_phase_polish">ಹೊಳಪು ನೀಡಿ</string>
     <string name="build_phase_verify">ಖಚಿತಪಡಿಸಿ</string>
+    <string name="build_stage_queued">ಕಾಯಲಾಗುತ್ತಿದೆ</string>
+    <string name="build_stage_done">ಮುಗಿದಿದೆ</string>
     <string name="build_chat_plan_title">ಇದು ನನ್ನ ಯೋಜನೆ</string>
     <string name="build_chat_build_this">ಇದನ್ನು ನಿರ್ಮಿಸಿ</string>
     <string name="build_chat_edit_prompt">ಪ್ರಾಂಪ್ಟ್ ಸಂಪಾದಿಸಿ</string>
@@ -360,9 +355,6 @@
     <string name="cd_improve_app">ಈ ಆ್ಯಪ್ ಅನ್ನು ಸುಧಾರಿಸಿ</string>
     <string name="cd_dismiss">ಮುಚ್ಚಿ</string>
     <string name="project_detail_export_android">Android ಆ್ಯಪ್ ರಫ್ತು ಮಾಡಿ</string>
-    <string name="project_detail_preview_iphone">iPhone ನಲ್ಲಿ ಪೂರ್ವವೀಕ್ಷಣೆ (Expo Go)</string>
-    <string name="project_detail_ads_review">ನಿಮ್ಮ ನಿಯೋಜಿತ ಆ್ಯಪ್‌ನಲ್ಲಿ ತೋರಿಸುವ ಜಾಹೀರಾತುಗಳಿಂದ ಆದಾಯ ಗಳಿಸಿ. ಜಾಹೀರಾತು ಹಣಗಳಿಕೆ ಪ್ರಸ್ತುತ ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ ಮತ್ತು ಶೀಘ್ರದಲ್ಲೇ ಲಭ್ಯವಾಗಲಿದೆ.</string>
-    <string name="project_detail_coming_soon">ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ</string>
     <string name="project_detail_building_apk">APK ನಿರ್ಮಿಸಲಾಗುತ್ತಿದೆ...</string>
     <string name="apps_pro_never_wait">Pro ಬಳಕೆದಾರರು ಎಂದಿಗೂ ಕಾಯುವುದಿಲ್ಲ</string>
     <string name="apps_pro_never_wait_body">ಉಚಿತ ಬಿಲ್ಡರ್‌ಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಲಾಗುತ್ತದೆ. Pro ನಿಮಗೆ ಆದ್ಯತೆಯ ಸರತಿ, ವೇಗದ ಬಿಲ್ಡ್‌ಗಳು ಮತ್ತು ವೈಫಲ್ಯಗಳಿಲ್ಲದ ಅನುಭವ ನೀಡುತ್ತದೆ.</string>

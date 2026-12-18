@@ -1,0 +1,302 @@
+[
+  {
+    "en": "Portfolio Site",
+    "src": "2e263e5519b3543d",
+    "label": "Portfolio-Website",
+    "prompt": "Erstelle eine persönliche Portfolio-Website mit dunklem Design, animiertem Hero-Bereich, Projektgalerie mit Hover-Effekten, Skills-Bereich und einem funktionierenden Kontaktformular"
+  },
+  {
+    "en": "Task Manager",
+    "src": "f8c4e3d8bec9a3df",
+    "label": "Aufgabenverwaltung",
+    "prompt": "Erstelle eine Aufgabenverwaltung im Kanban-Stil mit Drag-and-drop-Spalten (Zu erledigen, In Arbeit, Erledigt), Aufgaben hinzufügen/bearbeiten/löschen, Prioritätslabels und Speicherung im Local Storage"
+  },
+  {
+    "en": "E-Commerce Store",
+    "src": "150a722d884c01db",
+    "label": "Onlineshop",
+    "prompt": "Erstelle eine moderne E-Commerce-Produktseite mit Bildergalerie, Größenauswahl, Warenkorb-Button, Bereich für Kundenbewertungen und einem responsiven Mobil-Layout"
+  },
+  {
+    "en": "Analytics Dashboard",
+    "src": "23bcc1dad93a6812",
+    "label": "Analyse-Dashboard",
+    "prompt": "Erstelle ein Analyse-Dashboard mit Seitenleisten-Navigation, Diagrammkarten mit Kennzahlen zu Umsatz/Nutzern/Bestellungen, einer sortierbaren Datentabelle und einem dunklen, professionellen Design"
+  },
+  {
+    "en": "Restaurant Menu",
+    "src": "072b402da1d563c5",
+    "label": "Speisekarte",
+    "prompt": "Erstelle eine Restaurant-Website mit Hero-Bild, interaktiver Speisekarte mit Kategorien und Filtern, Reservierungsformular, Fotogalerie und einem Platzhalter für eine eingebettete Karte von Google Maps"
+  },
+  {
+    "en": "Quiz Game",
+    "src": "f9c1a69d374c389a",
+    "label": "Quizspiel",
+    "prompt": "Erstelle ein interaktives Quizspiel mit Multiple-Choice-Fragen, Punktestand, Timer, Fortschrittsbalken, Ergebnisbildschirm mit Teilen-Button und bunten Animationen"
+  },
+  {
+    "en": "Recipe Finder",
+    "src": "06ce23414f45c27d",
+    "label": "Rezeptfinder",
+    "prompt": "Erstelle eine Rezeptsuche-App mit Filter nach Zutaten, Schritt-für-Schritt-Kochanleitungen, Favoriten speichern und einem warmen Design im Küchenstil"
+  },
+  {
+    "en": "Weather Dashboard",
+    "src": "c4b52aa791c6e4b9",
+    "label": "Wetter-Dashboard",
+    "prompt": "Erstelle eine Wetter-App, die per Standortbestimmung das aktuelle Wetter und eine 5-Tage-Vorhersage zeigt, mit Temperatur, Luftfeuchtigkeit, Windgeschwindigkeit, Wettersymbolen und einem klaren Karten-Layout"
+  },
+  {
+    "en": "Habit Tracker",
+    "src": "321862943db7e012",
+    "label": "Gewohnheitstracker",
+    "prompt": "Erstelle eine App für Gewohnheiten, in der jede Gewohnheit je nach Beständigkeit eine virtuelle Pflanze wachsen lässt, mit Serienzählern, wöchentlichen Fortschrittsdiagrammen und Garten-Ästhetik"
+  },
+  {
+    "en": "Mood Journal",
+    "src": "1ca9e27ac6acec0d",
+    "label": "Stimmungstagebuch",
+    "prompt": "Erstelle ein Stimmungstagebuch, in dem Nutzer täglich ihre Gefühle in farbcodierten Einträgen festhalten, Reflexionen schreiben, Stimmungstrends über die Zeit ansehen und ihren Verlauf exportieren"
+  },
+  {
+    "en": "Pomodoro Timer",
+    "src": "678f882834981c01",
+    "label": "Pomodoro-Timer",
+    "prompt": "Erstelle einen Pomodoro-Timer für mehr Produktivität mit anpassbaren Arbeits-/Pausenintervallen, Sitzungszähler, integrierter Aufgabenliste, Umgebungsgeräuschen und einem minimalistischen, fokussierten Design"
+  },
+  {
+    "en": "Budget Planner",
+    "src": "94a05d30b83d72a0",
+    "label": "Budgetplaner",
+    "prompt": "Erstelle einen persönlichen Budgetplaner mit Erfassung von Einnahmen und Ausgaben, Aufschlüsselung nach Kategorien mit Kreisdiagrammen, Monatsübersichten, Sparzielen und einer klaren, modernen Oberfläche"
+  },
+  {
+    "en": "Flashcard App",
+    "src": "69eaac4cdd8742a2",
+    "label": "Karteikarten-App",
+    "prompt": "Erstelle eine Karteikarten-App mit Spaced Repetition, Erstellen von Stapeln, Umdreh-Animationen, Schwierigkeitsbewertung, Fortschrittsverfolgung und einem Zähler für Lernserien"
+  },
+  {
+    "en": "Music Player",
+    "src": "c61d6dc106a0a12f",
+    "label": "Musikplayer",
+    "prompt": "Erstelle eine Musikplayer-Oberfläche mit Albumcover-Anzeige, Wiedergabesteuerung, Playlist-Verwaltung, Equalizer-Visualisierung und einem eleganten Design mit dunklem Farbverlauf"
+  },
+  {
+    "en": "Travel Planner",
+    "src": "47fbd6d7985d9f18",
+    "label": "Reiseplaner",
+    "prompt": "Erstelle eine Reiseplanungs-App mit Zielsuche, Reiseplan-Editor mit per Drag-and-drop verschiebbaren Tagen, Packliste, Budget-Tracker und einem Design im Landkarten-Stil"
+  },
+  {
+    "en": "Fitness Logger",
+    "src": "f78a0145e13b1a71",
+    "label": "Trainingstagebuch",
+    "prompt": "Erstelle einen Workout-Tracker mit Übungsbibliothek, Erfassung von Sätzen/Wiederholungen, Fortschrittsdiagrammen, persönlichen Bestleistungen, Pausentimer und einem energiegeladenen, sportlichen Design"
+  },
+  {
+    "en": "Landing Page",
+    "src": "9ecac21f8da32c1b",
+    "label": "Landingpage",
+    "prompt": "Erstelle eine SaaS-Landingpage mit animiertem Hero-Bereich, Feature-Karten, Preistabelle, Testimonial-Karussell, FAQ-Akkordeon und einem Call-to-Action mit E-Mail-Anmeldung"
+  },
+  {
+    "en": "Chat Interface",
+    "src": "72f9699fc2744788",
+    "label": "Chat-Oberfläche",
+    "prompt": "Erstelle eine Echtzeit-Chat-Oberfläche mit Sprechblasen, Tippanzeige, Emoji-Auswahl, Vorschau für Dateianhänge und einem klaren, von WhatsApp inspirierten Design"
+  },
+  {
+    "en": "Notes App",
+    "src": "9a631b5d046dadbe",
+    "label": "Notizen-App",
+    "prompt": "Erstelle eine Markdown-Notizen-App mit Seitenleisten-Navigation, Rich-Text-Bearbeitung, Organisation per Tags, Suchfunktion und einem minimalistischen, von Notion inspirierten Design"
+  },
+  {
+    "en": "Photo Gallery",
+    "src": "35ecf3a9cc53b369",
+    "label": "Fotogalerie",
+    "prompt": "Erstelle eine Fotogalerie mit Masonry-Raster, Lightbox-Ansicht, Organisation in Alben, Upload per Drag-and-drop und flüssigen Übergangsanimationen"
+  },
+  {
+    "en": "Booking System",
+    "src": "64d2f3131361884f",
+    "label": "Buchungssystem",
+    "prompt": "Erstelle eine App zur Buchung von Dienstleistungen mit Kalender-Datumsauswahl, Auswahl von Zeitfenstern, Leistungsübersicht, Buchungsbestätigung und einem professionellen, klaren Design"
+  },
+  {
+    "en": "Social Feed",
+    "src": "0df681629aa7ab95",
+    "label": "Social-Feed",
+    "prompt": "Erstelle einen Social-Media-Feed mit Beitragskarten, Likes und Kommentaren, Nutzer-Avataren, Infinite Scroll, Story-Leiste oben und einem modernen, von Instagram inspirierten Layout"
+  },
+  {
+    "en": "Code Playground",
+    "src": "2d5fd52684dc5bf3",
+    "label": "Code-Playground",
+    "prompt": "Erstelle einen Live-Code-Editor mit HTML/CSS/JS-Tabs, Echtzeit-Vorschau, Syntaxhervorhebung, Code-Teilen und einem dunklen, von VS Code inspirierten Design"
+  },
+  {
+    "en": "Movie Browser",
+    "src": "f302b23dcfd3448a",
+    "label": "Filme entdecken",
+    "prompt": "Erstelle eine App zum Entdecken von Filmen mit Trend-Karussell, Genre-Filter, Filmdetailkarten mit Bewertungen, Merkliste und einem dunklen, von Netflix inspirierten Design"
+  },
+  {
+    "en": "Resume Builder",
+    "src": "8c2bdcf229022dda",
+    "label": "Lebenslauf-Generator",
+    "prompt": "Erstelle einen Lebenslauf-Generator mit Formularabschnitten für Berufserfahrung, Ausbildung und Kenntnisse, Live-Vorschau, mehreren Vorlagen zur Auswahl und einer Exportansicht im PDF-Stil"
+  },
+  {
+    "en": "Countdown Timer",
+    "src": "371e3012669aaa4c",
+    "label": "Countdown-Timer",
+    "prompt": "Erstelle eine Event-Countdown-App mit mehreren Countdowns, eigenen Hintergrundbildern pro Event, Teilen-Funktion und animierten Ziffern im Stil einer Klappzahlenuhr"
+  },
+  {
+    "en": "Drawing Canvas",
+    "src": "50ebfe58215a68e5",
+    "label": "Zeichenfläche",
+    "prompt": "Erstelle eine Zeichen-App mit Pinselwerkzeugen, Farbwähler, Rückgängig/Wiederholen, Ebenen, anpassbarer Leinwandgröße und der Möglichkeit, Kunstwerke als PNG zu speichern"
+  },
+  {
+    "en": "Crypto Tracker",
+    "src": "c9ac4f983ca6d3e0",
+    "label": "Krypto-Tracker",
+    "prompt": "Erstelle ein Kryptowährungs-Dashboard mit Live-Kurskarten, Sparkline-Diagrammen, Portfolio-Tracker, Watchlist, Einrichtung von Kursalarmen und einem futuristischen dunklen Design"
+  },
+  {
+    "en": "Survey Builder",
+    "src": "4aa02084f5835e1f",
+    "label": "Umfrage-Builder",
+    "prompt": "Erstelle einen Formular-/Umfrage-Builder mit Fragetypen per Drag-and-drop, Vorschaumodus, Antwortübersicht und einem klaren, von Typeform inspirierten Design"
+  },
+  {
+    "en": "Podcast Player",
+    "src": "60e3c72c37d1cdb8",
+    "label": "Podcast-Player",
+    "prompt": "Erstelle einen Podcast-Player mit Episodenliste, Steuerung der Wiedergabegeschwindigkeit, Kapitelmarken, Warteschlangenverwaltung und einem minimalistischen, auf Audio fokussierten Design"
+  },
+  {
+    "en": "Grocery List",
+    "src": "89cff335db6b397c",
+    "label": "Einkaufsliste",
+    "prompt": "Erstelle eine smarte Einkaufslisten-App mit Gruppierung nach Kategorien, Mengenreglern, abhakbaren Artikeln, Vorschlägen für häufig Gekauftes und einem frischen Design im Obst-und-Gemüse-Stil"
+  },
+  {
+    "en": "Color Palette",
+    "src": "75b851640887eaf2",
+    "label": "Farbpalette",
+    "prompt": "Erstelle einen Farbpaletten-Generator mit zufälligen Paletten, Farbharmonie-Regeln, Kopieren von Hex-Codes, Speichern von Paletten und weichen Farbverlaufsvorschauen"
+  },
+  {
+    "en": "Blog Platform",
+    "src": "0b31b043cfbe8714",
+    "label": "Blog-Plattform",
+    "prompt": "Erstelle einen Blog mit Artikelliste, geschätzter Lesezeit, Tag-Filter, Umschalter für Dunkel-/Hellmodus und einem klaren, typografiebetonten Design im Stil von Medium"
+  },
+  {
+    "en": "Meditation App",
+    "src": "79b0f20cee5217e5",
+    "label": "Meditations-App",
+    "prompt": "Erstelle einen Meditations-Timer mit geführter Atemanimation, Naturgeräuschen im Hintergrund, Sitzungsverlauf, Serien-Tracking und einem beruhigenden, von Zen inspirierten Design"
+  },
+  {
+    "en": "Typing Speed",
+    "src": "5a42222f07efa8ee",
+    "label": "Tipptempo-Test",
+    "prompt": "Erstelle einen Tippgeschwindigkeitstest mit zufälligen Textpassagen, Live-WPM-Zähler, Genauigkeitsmessung, Highscore-Tabelle und einem Retro-Design im Terminal-Stil"
+  },
+  {
+    "en": "Event Board",
+    "src": "9fc6ac4a45eff69d",
+    "label": "Event-Pinnwand",
+    "prompt": "Erstelle eine Pinnwand für Community-Events mit Event-Karten, Datumsfilter, Kategorie-Tags, Zusage-Buttons, Kartenvorschau des Veranstaltungsorts und einem lebendigen Design im Plakatstil"
+  },
+  {
+    "en": "Invoice Maker",
+    "src": "848b4386d21f407a",
+    "label": "Rechnungsgenerator",
+    "prompt": "Erstelle einen Rechnungsgenerator mit Formular für Kundendaten, Tabelle mit Rechnungspositionen, Steuerberechnung, PDF-Vorschau und einem professionellen Business-Design"
+  },
+  {
+    "en": "Reading List",
+    "src": "777f3a3785311f76",
+    "label": "Leseliste",
+    "prompt": "Erstelle eine App zum Verfolgen deiner Bücher mit Lesestatus, Sternebewertungen, Notizen pro Buch, Lesestatistiken und einem warmen Design im Bibliotheksstil"
+  },
+  {
+    "en": "Password Gen",
+    "src": "3559775718afa062",
+    "label": "Passwortgenerator",
+    "prompt": "Erstelle einen Passwortgenerator mit Längenregler, Schaltern für Zeichentypen, Stärkeanzeige, Kopieren-Button, Passwortverlauf und einem dunklen Design zum Thema Sicherheit"
+  },
+  {
+    "en": "Pet Dashboard",
+    "src": "ce3d3564a1847e13",
+    "label": "Haustier-Dashboard",
+    "prompt": "Erstelle einen Haustierpflege-Tracker mit Fütterungsplänen, Kalender für Tierarzttermine, Medikamentenerinnerungen, Fotogalerie pro Tier und einem verspielten Design mit Pfotenabdrücken"
+  },
+  {
+    "en": "Kanban Board",
+    "src": "5cfe206e8cf5db89",
+    "label": "Kanban-Board",
+    "prompt": "Erstelle ein Projektmanagement-Board mit anpassbaren Spalten, Aufgabenkarten mit Labels und Fälligkeitsdaten, Drag-and-drop, Mitglieder-Avataren und einem von Trello inspirierten Design"
+  },
+  {
+    "en": "Language Cards",
+    "src": "95221a29fab84abf",
+    "label": "Vokabelkarten",
+    "prompt": "Erstelle eine Karteikarten-App zum Sprachenlernen mit Vokabelstapeln, Aussprachehilfe, Spaced Repetition, Tageszielen und einem bunten, lehrreichen Design"
+  },
+  {
+    "en": "Meal Planner",
+    "src": "ffb68b8342075fa3",
+    "label": "Essensplaner",
+    "prompt": "Erstelle eine App für die wöchentliche Essensplanung mit Rezept-Slots per Drag-and-drop, automatisch erstellten Einkaufslisten, Nährwertübersichten und einem frischen, von Food-Fotografie inspirierten Design"
+  },
+  {
+    "en": "Pixel Art Editor",
+    "src": "e400f99ba6660a20",
+    "label": "Pixel-Art-Editor",
+    "prompt": "Erstelle einen Pixel-Art-Editor mit Raster-Leinwand, Farbpalette, Pinsel- und Füllwerkzeug, Animationsframes, Export als Sprite Sheet und einer Retro-Oberfläche im 8-Bit-Stil"
+  },
+  {
+    "en": "Expense Splitter",
+    "src": "38ae736eb7ef853b",
+    "label": "Kosten teilen",
+    "prompt": "Erstelle eine App zum Aufteilen von Rechnungen in Gruppen mit einzeln aufgeführten Ausgaben, gleicher oder individueller Aufteilung, laufenden Salden, Verfolgung des Ausgleichs und einem freundlichen, geselligen Design"
+  },
+  {
+    "en": "Mood Playlist",
+    "src": "a262d4f3a4181c81",
+    "label": "Stimmungs-Playlist",
+    "prompt": "Erstelle einen stimmungsbasierten Playlist-Generator, bei dem Nutzer Gefühle auf einem Rad auswählen, Songvorschläge mit Albumcover erhalten und teilbare Playlists erstellen, mit einer dunklen, von Spotify inspirierten Oberfläche"
+  },
+  {
+    "en": "Daily Standup",
+    "src": "8049cfdee8b5df06",
+    "label": "Daily Standup",
+    "prompt": "Erstelle einen Daily-Standup-Tracker, in dem Teammitglieder gestern, heute und Blocker festhalten, mit Verlaufsansicht, Teamübersicht und einem klaren, von Slack inspirierten Design"
+  },
+  {
+    "en": "Emoji Kitchen",
+    "src": "8643d7ec35e1b1d7",
+    "label": "Emoji Kitchen",
+    "prompt": "Erstelle eine lustige Emoji-Mixer-App, in der Nutzer zwei Emojis zu Mashup-Designs kombinieren, Kombinationen durchstöbern und Ergebnisse teilen, mit einer verspielten, bunten Oberfläche"
+  },
+  {
+    "en": "Plant Identifier",
+    "src": "953a5932b100ed87",
+    "label": "Pflanzenbestimmung",
+    "prompt": "Erstelle eine Pflanzenpflege-App mit Pflanzenbibliothek, Erinnerungen an den Gießplan, Foto-Tagebuch fürs Wachstum, Pflegetipps und einem üppigen, botanischen Design in Grün"
+  },
+  {
+    "en": "Debate Timer",
+    "src": "6768ce2f1312bca9",
+    "label": "Debatten-Timer",
+    "prompt": "Erstelle einen Debatten-/Redetimer mit konfigurierbaren Runden, Redner-Tracking, Glockentönen, Bewertungskarten und einem professionellen, dunklen Design im Stil eines Rednerpults"
+  }
+]

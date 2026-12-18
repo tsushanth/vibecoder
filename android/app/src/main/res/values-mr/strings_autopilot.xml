@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Autopilot card on a project (docs/AUTOPILOT.md): one proposed change a week toward one goal; nothing changes until the creator approves. -->
+<resources>
+    <string name="autopilot_title">Autopilot</string>
+    <string name="autopilot_hint">आठवड्यातून एकदा, तुमच्या ॲपला त्याचे ध्येय गाठण्यास मदत करणारा एक छोटा बदल. तुम्ही मंजूर करेपर्यंत काहीही बदलत नाही.</string>
+    <string name="autopilot_goal_label">ध्येय</string>
+    <string name="autopilot_goal_visitors">अधिक अभ्यागत</string>
+    <string name="autopilot_goal_signups">अधिक साइन-अप</string>
+    <string name="autopilot_goal_returning">अधिक परत येणारे अभ्यागत</string>
+    <string name="autopilot_metric_visitors">अभ्यागत</string>
+    <string name="autopilot_metric_signups">साइन-अप</string>
+    <string name="autopilot_metric_returning">परत आलेले अभ्यागत</string>
+    <string name="autopilot_now">मागील 7 दिवस: %1$d %2$s</string>
+    <string name="autopilot_turn_on">Autopilot सुरू करा</string>
+    <string name="autopilot_turn_off">बंद करा</string>
+    <string name="autopilot_waiting">पुढची कल्पना आठवड्याभरात येईल. ज्या ॲपला अजून अभ्यागत नाहीत त्याला कल्पना मिळत नाही: आधी तुमची लिंक शेअर करा.</string>
+    <string name="autopilot_proposal_title">या आठवड्याची कल्पना</string>
+    <string name="autopilot_why">कारण: %1$s</string>
+    <string name="autopilot_risk_copy">मजकूर</string>
+    <string name="autopilot_risk_layout">लेआउट</string>
+    <string name="autopilot_risk_feature">नवीन फीचर</string>
+    <string name="autopilot_approve">मंजूर करा आणि बदल करा</string>
+    <string name="autopilot_approve_note">हा तुमच्या बदलांपैकी एक म्हणून मोजला जातो आणि तुम्ही एका टॅपने तो पूर्ववत करू शकता.</string>
+    <string name="autopilot_skip">वगळा</string>
+    <string name="autopilot_expires">%1$s पर्यंत खुली.</string>
+    <string name="autopilot_making">बदल केला जात आहे. याला सुमारे एक मिनिट लागतो.</string>
+    <string name="autopilot_made">%1$s पासून लाइव्ह.</string>
+    <string name="autopilot_undo">हा बदल पूर्ववत करा</string>
+    <string name="autopilot_undo_confirm">यानंतर तुम्ही ॲपमध्ये बदल केले. पूर्ववत केल्याने ते नंतरचे बदलही काढले जातील. तरीही पूर्ववत करायचे?</string>
+    <string name="autopilot_undo_anyway">तरीही पूर्ववत करा</string>
+    <string name="autopilot_failed">बदल करता आला नाही. काहीही प्रकाशित झाले नाही.</string>
+    <string name="autopilot_reverted">%1$s रोजी पूर्ववत</string>
+    <string name="autopilot_result_pending">%1$s रोजी निकाल: आधीच्या आणि नंतरच्या आठवड्यातील %2$s.</string>
+    <string name="autopilot_result_too_few">%1$s: आधीच्या आठवड्यात %2$d, नंतरच्या आठवड्यात %3$d. याचा फायदा झाला का हे सांगण्यासाठी अभ्यागत खूप कमी आहेत.</string>
+    <string name="autopilot_result_early">%1$s: आधीच्या आठवड्यात %2$d, नंतरच्या आठवड्यात %3$d (%4$s). सुरुवातीचा संकेत: अभ्यागत अजून कमी आहेत.</string>
+    <string name="autopilot_result_clear">%1$s: आधीच्या आठवड्यात %2$d, नंतरच्या आठवड्यात %3$d (%4$s).</string>
+    <string name="autopilot_result_manual">त्या आठवड्यात तुम्हीही ॲपमध्ये बदल केला, त्यामुळे तुलनेत दोन्ही बदल मिसळले आहेत.</string>
+    <string name="autopilot_history_title">आधीच्या कल्पना</string>
+    <string name="autopilot_status_proposed">तुमची वाट पाहत आहे</string>
+    <string name="autopilot_status_making">तयार होत आहे</string>
+    <string name="autopilot_status_made">लाइव्ह</string>
+    <string name="autopilot_status_skipped">वगळली</string>
+    <string name="autopilot_status_expired">मुदत संपली</string>
+    <string name="autopilot_status_failed">अयशस्वी</string>
+    <string name="autopilot_status_reverted">पूर्ववत केली</string>
+    <string name="autopilot_status_measured">मोजली</string>
+    <string name="autopilot_error_not_published">आधी ॲप प्रकाशित करा: Autopilot प्रकाशित ॲपवर काम करते.</string>
+    <string name="autopilot_error_no_sign_in">साइन-इन असलेल्या ॲपसाठीच साइन-अप हे ध्येय असू शकते.</string>
+    <string name="autopilot_error_needs_pro">Autopilot हा Pro चा भाग आहे.</string>
+    <string name="autopilot_error_later_changes">नंतरचे बदलही पूर्ववत होतील.</string>
+    <string name="autopilot_error_expired">या कल्पनेची मुदत संपली आहे.</string>
+    <string name="autopilot_error_not_open">ही कल्पना आता खुली नाही.</string>
+    <string name="autopilot_error_cannot_undo">हा बदल आता इथे पूर्ववत करता येणार नाही. आवृत्ती सूची वापरा.</string>
+    <string name="autopilot_error_revert_failed">पूर्ववत करता आले नाही. पुन्हा प्रयत्न करा, किंवा आवृत्ती सूची वापरा.</string>
+    <string name="autopilot_error_generic">काहीतरी चूक झाली. कृपया पुन्हा प्रयत्न करा.</string>
+</resources>

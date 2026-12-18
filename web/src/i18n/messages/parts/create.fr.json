@@ -1,5 +1,10 @@
 {
   "create": {
+    "ask": {
+      "somethingElse": "Autre chose",
+      "ownHint": "Écrivez ce que vous voulez",
+      "send": "Construire ceci"
+    },
     "hero": {
       "title": "Que voulez-vous créer ?",
       "help": "Décrivez ce que votre app doit faire. Vous pourrez l'essayer, la modifier et la publier."
@@ -14,7 +19,9 @@
       "voice": "Saisie vocale",
       "stopVoice": "Arrêter la saisie vocale",
       "count": "{count} sur {max} caractères",
-      "offTopic": "Cela ressemble à une question ou à un sujet. Décrivez ce que l'app doit faire, par exemple un suivi de trades qui affiche votre taux de réussite."
+      "offTopic": "Cela ressemble à une question ou à un sujet. Décrivez ce que l'app doit faire, par exemple un suivi de trades qui affiche votre taux de réussite.",
+      "buildsLeft": "Il vous reste {left} créations sur {limit} aujourd'hui",
+      "buildsNone": "Plus de créations aujourd'hui. Vous en aurez {limit} nouvelles demain."
     },
     "ideas": {
       "title": "Essayez une idée",
@@ -90,12 +97,14 @@
       "complete": "Création terminée",
       "failed": "Création arrêtée",
       "working": "Travail en cours",
-      "phase": {
-        "generate": "Générer",
-        "validate": "Valider",
-        "fix": "Corriger",
-        "polish": "Peaufiner",
-        "verify": "Vérifier"
+      "stage": {
+        "queued": "En attente de démarrage",
+        "generating": "Écriture de votre app",
+        "checking": "Vérification du fonctionnement",
+        "repairing": "Correction des problèmes trouvés",
+        "done": "Terminé",
+        "recheck": "Vérification de la correction",
+        "changing": "Application de votre modification"
       },
       "cancel": "Annuler la création",
       "endedEarly": "La création s'est arrêtée avant la fin. Modifiez la description et réessayez.",

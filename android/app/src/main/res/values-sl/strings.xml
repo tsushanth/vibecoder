@@ -20,6 +20,7 @@
     <string name="delete_label">Izbriši</string>
     <string name="public_label">Javno</string>
     <string name="private_label">Zasebno</string>
+    <string name="unlisted_label">Ni navedeno</string>
     <string name="sign_out">Odjava</string>
     <string name="tab_apps">Aplikacije</string>
     <string name="tab_create">Ustvari</string>
@@ -170,10 +171,8 @@
     <string name="project_card_delete_dialog_message">Ali ste prepričani, da želite izbrisati »%s«? Tega ni mogoče razveljaviti.</string>
     <string name="project_card_views">%d ogledov</string>
     <string name="publish_sheet_title">Vaša aplikacija je v živo!</string>
-    <string name="publish_sheet_subtitle">Delite jo s svetom in začnite služiti z oglasnimi mesti v svoji aplikaciji.</string>
     <string name="publish_sheet_open_browser">Odpri v brskalniku</string>
     <string name="publish_sheet_share">Deli aplikacijo</string>
-    <string name="publish_sheet_monetize">Omogoči unovčevanje z oglasi →</string>
     <string name="publish_sheet_done">Končano</string>
     <string name="publish_sheet_share_text">Oglejte si aplikacijo, ki sem jo izdelal z VibeBuild! %s</string>
     <string name="version_history">Zgodovina različic</string>
@@ -185,11 +184,6 @@
     <string name="version_use_confirm">Uporabi to različico</string>
     <string name="version_restoring">Obnavljanje različice …</string>
     <string name="version_empty">Zgodovine različic še ni. Naredite nekaj sprememb, da začnete spremljati različice!</string>
-    <string name="monetize_section_title">Unovčevanje</string>
-    <string name="monetize_revenue_label">Prihodek ta mesec</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Omogoči unovčevanje z oglasi →</string>
-    <string name="monetize_description">Zaslužite, ko ljudje uporabljajo vašo aplikacijo. Mi postavimo oglase, vam pa plačamo mesečno.</string>
     <string name="language_picker_title">Izberite jezik</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -277,8 +271,9 @@
     <string name="build_phase_generate">Ustvarjanje</string>
     <string name="build_phase_validate">Preverjanje veljavnosti</string>
     <string name="build_phase_fix">Popravljanje</string>
-    <string name="build_phase_polish">Izpopolnjevanje</string>
     <string name="build_phase_verify">Preverjanje</string>
+    <string name="build_stage_queued">Čakanje</string>
+    <string name="build_stage_done">Končano</string>
     <string name="build_chat_plan_title">Moj načrt</string>
     <string name="build_chat_build_this">Ustvari to</string>
     <string name="build_chat_edit_prompt">Uredi navodilo</string>
@@ -360,9 +355,6 @@
     <string name="cd_improve_app">Izboljšaj to aplikacijo</string>
     <string name="cd_dismiss">Opusti</string>
     <string name="project_detail_export_android">Izvozi aplikacijo za Android</string>
-    <string name="project_detail_preview_iphone">Predogled na iPhonu (Expo Go)</string>
-    <string name="project_detail_ads_review">Zaslužite s prihodki od oglasov, prikazanih v vaši objavljeni aplikaciji. Unovčevanje z oglasi se trenutno pregleduje in bo kmalu na voljo.</string>
-    <string name="project_detail_coming_soon">Kmalu</string>
     <string name="project_detail_building_apk">Gradnja APK ...</string>
     <string name="apps_pro_never_wait">Uporabniki Pro nikoli ne čakajo</string>
     <string name="apps_pro_never_wait_body">Brezplačni graditelji so v skupni rabi. Pro vam prinaša prednostno vrsto, hitrejše gradnje in brez napak.</string>

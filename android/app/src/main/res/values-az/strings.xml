@@ -20,6 +20,7 @@
     <string name="delete_label">Sil</string>
     <string name="public_label">Açıq</string>
     <string name="private_label">Gizli</string>
+    <string name="unlisted_label">Siyahıda deyil</string>
     <string name="sign_out">Çıxış</string>
     <string name="tab_apps">Tətbiqlər</string>
     <string name="tab_create">Yarat</string>
@@ -170,10 +171,8 @@
     <string name="project_card_delete_dialog_message">\"%s\" layihəsini silmək istədiyinizə əminsiniz? Bu əməliyyatı geri qaytarmaq mümkün deyil.</string>
     <string name="project_card_views">%d baxış</string>
     <string name="publish_sheet_title">Tətbiqiniz yayımdadır!</string>
-    <string name="publish_sheet_subtitle">Dünya ilə paylaşın və tətbiqinizdəki reklam yerlərindən qazanc əldə etməyə başlayın.</string>
     <string name="publish_sheet_open_browser">Brauzerdə aç</string>
     <string name="publish_sheet_share">Tətbiqi paylaş</string>
-    <string name="publish_sheet_monetize">Reklamla gəlir əldə etməyi aktiv et →</string>
     <string name="publish_sheet_done">Hazırdır</string>
     <string name="publish_sheet_share_text">VibeBuild ilə yaratdığım tətbiqə baxın! %s</string>
     <string name="version_history">Versiya tarixçəsi</string>
@@ -185,11 +184,6 @@
     <string name="version_use_confirm">Bu versiyanı istifadə et</string>
     <string name="version_restoring">Versiya bərpa edilir…</string>
     <string name="version_empty">Hələ versiya tarixçəsi yoxdur. Versiyaları izləməyə başlamaq üçün bəzi dəyişikliklər edin!</string>
-    <string name="monetize_section_title">Gəlir əldə etmə</string>
-    <string name="monetize_revenue_label">Bu ayın gəliri</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Reklamla gəlir əldə etməyi aktiv et →</string>
-    <string name="monetize_description">İnsanlar tətbiqinizdən istifadə etdikcə pul qazanın. Biz reklamları yerləşdiririk və sizə hər ay ödəniş edirik.</string>
     <string name="language_picker_title">Dil seçin</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -277,8 +271,9 @@
     <string name="build_phase_generate">Yaratma</string>
     <string name="build_phase_validate">Yoxlama</string>
     <string name="build_phase_fix">Düzəliş</string>
-    <string name="build_phase_polish">Cilalama</string>
     <string name="build_phase_verify">Təsdiq</string>
+    <string name="build_stage_queued">Gözləyir</string>
+    <string name="build_stage_done">Hazırdır</string>
     <string name="build_chat_plan_title">Planım budur</string>
     <string name="build_chat_build_this">Bunu yarat</string>
     <string name="build_chat_edit_prompt">Sorğunu redaktə et</string>
@@ -360,9 +355,6 @@
     <string name="cd_improve_app">Bu tətbiqi təkmilləşdir</string>
     <string name="cd_dismiss">Bağla</string>
     <string name="project_detail_export_android">Android tətbiqini ixrac et</string>
-    <string name="project_detail_preview_iphone">iPhone-da önbaxış (Expo Go)</string>
-    <string name="project_detail_ads_review">Yayımlanmış tətbiqinizdə göstərilən reklamlardan gəlir əldə edin. Reklamla gəlir əldə etmə hazırda nəzərdən keçirilir və tezliklə əlçatan olacaq.</string>
-    <string name="project_detail_coming_soon">Tezliklə</string>
     <string name="project_detail_building_apk">APK hazırlanır...</string>
     <string name="apps_pro_never_wait">Pro istifadəçiləri heç vaxt gözləmir</string>
     <string name="apps_pro_never_wait_body">Pulsuz yığıcılar paylaşılır. Pro ilə prioritet növbə, daha sürətli yığmalar və xətasız işləmə əldə edirsiniz.</string>

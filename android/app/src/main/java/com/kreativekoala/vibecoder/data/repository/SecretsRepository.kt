@@ -3,6 +3,7 @@ package com.kreativekoala.vibecoder.data.repository
 import com.google.gson.Gson
 import com.kreativekoala.vibecoder.data.model.SecretValueRequest
 import com.kreativekoala.vibecoder.data.model.SecretsResponse
+import com.kreativekoala.vibecoder.data.model.StripeConnectStartRequest
 import com.kreativekoala.vibecoder.data.remote.VibeBuildApi
 import kotlinx.coroutines.CancellationException
 import retrofit2.HttpException
@@ -32,6 +33,9 @@ interface SecretsApi {
     suspend fun list(projectId: String): SecretsResult<SecretsResponse>
     suspend fun set(projectId: String, name: String, value: String): SecretsResult<Unit>
     suspend fun remove(projectId: String, name: String): SecretsResult<Unit>
+    /** Starts (or resumes) Stripe Connect onboarding; Ok carries the URL to open, unchecked. 404 (connect_disabled) is [SecretsFailure.Unavailable]. */
+    suspend fun startConnect(projectId: String): SecretsResult<String>
+    suspend fun disconnect(projectId: String): SecretsResult<Unit>
 }
 
 @Singleton
@@ -45,6 +49,14 @@ class SecretsRepository @Inject constructor(
         call { api.setSecret(projectId, name, SecretValueRequest(value)) }
 
     override suspend fun remove(projectId: String, name: String) = call { api.deleteSecret(projectId, name) }
+
+    override suspend fun startConnect(projectId: String): SecretsResult<String> =
+        when (val r = call { api.startStripeConnect(projectId, StripeConnectStartRequest("android")) }) {
+            is SecretsResult.Ok -> r.value.url?.takeIf { it.isNotBlank() }?.let { SecretsResult.Ok(it) } ?: SecretsResult.Failed(SecretsFailure.Other("no_url"))
+            is SecretsResult.Failed -> r
+        }
+
+    override suspend fun disconnect(projectId: String) = call { api.disconnectStripeConnect(projectId) }
 
     private suspend fun <T> call(block: suspend () -> T): SecretsResult<T> = try {
         SecretsResult.Ok(block())

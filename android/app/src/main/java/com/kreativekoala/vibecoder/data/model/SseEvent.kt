@@ -9,6 +9,8 @@ sealed class SseEvent {
     ) : SseEvent()
 
     data class Status(
+        /** The real stage from a server that reports it ([com.kreativekoala.vibecoder.util.BuildStages]). */
+        val stage: String? = null,
         val phase: String = "",
         val message: String = "",
         val detail: String = "",

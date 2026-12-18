@@ -46,7 +46,7 @@
       "manage": "Verwalten",
       "startBuilding": "App erstellen",
       "manageOpening": "Wird geöffnet…",
-      "manageNone": "Dein Tarif wurde in der Android- oder iOS-App gekauft. Verwalte ihn in Google Play oder im App Store.",
+      "manageNone": "Dein Tarif wurde in der Android-App gekauft. Verwalte ihn in Google Play.",
       "manageFailed": "Die Abrechnung ist gerade nicht verfügbar. Versuche es in ein paar Minuten erneut."
     },
     "page": {

@@ -17,6 +17,7 @@
     "emptyExplore": "다른 사람이 만든 앱 보기",
     "updated": "{time} 업데이트",
     "status": {
+      "question": "답변이 필요해요",
       "building": "만드는 중",
       "buildingHint": "약 5분",
       "failed": "만들기 실패",
@@ -132,7 +133,19 @@
       "verify": "DNS 확인",
       "verifying": "확인 중...",
       "add": "추가",
-      "adding": "추가 중..."
+      "adding": "추가 중...",
+      "linkLabel": "앱 링크",
+      "visibility": "링크가 있는 사람은 누구나 볼 수 있습니다.",
+      "visibilityListed": "탐색에도 표시됩니다.",
+      "visibilityNotListed": "탐색에는 표시되지 않습니다.",
+      "security": {
+        "heading": "보안 점검",
+        "clean": "보안 문제가 발견되지 않았습니다",
+        "hint": "그래도 게시할 수 있습니다. 고치려면 채팅에서 변경을 요청하세요.",
+        "public_admin": "누구나 열 수 있는 관리자 페이지가 있습니다",
+        "secret_in_code": "코드에 키나 비밀번호가 적혀 있습니다",
+        "anyone_can_delete": "누구나 데이터를 삭제할 수 있습니다"
+      }
     },
     "explore": {
       "title": "둘러보기",

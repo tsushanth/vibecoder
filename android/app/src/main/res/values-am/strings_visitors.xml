@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">ጎብኚዎች</string>
+    <string name="app_visitors_hint">ቁጥሮች ብቻ፣ የግል መረጃ የለም።</string>
+    <string name="app_visitors_range">%1$d ቀናት</string>
+    <string name="app_visitors_visitors">ጎብኚዎች</string>
+    <string name="app_visitors_pageviews">የገጽ እይታዎች</string>
+    <string name="app_visitors_returning">ተመላሾች</string>
+    <string name="app_visitors_signups">ምዝገባዎች</string>
+    <string name="app_visitors_events">ዋና ክስተቶች</string>
+    <string name="app_visitors_empty">እስካሁን ጉብኝት የለም። የመተግበሪያዎን አገናኝ ያጋሩ።</string>
+    <string name="app_visitors_error">የጎብኚ ቁጥሮች አልተጫኑም።</string>
+    <string name="app_visitors_apk_title">የAndroid መተግበሪያ (APK)</string>
+    <string name="app_visitors_apk_installs">ጭነቶች</string>
+    <string name="app_visitors_apk_active">ንቁ ጭነቶች</string>
+    <string name="app_visitors_apk_opens">መክፈቻዎች</string>
+    <string name="app_visitors_apk_downloads">ውርዶች</string>
+    <string name="app_visitors_apk_hint">ከ17 ዲሴ 2026 ጀምሮ ከተሰሩ የAndroid ወደ ውጭ መላኪያዎች። ስም-አልባ ቆጠራ።</string>
+</resources>

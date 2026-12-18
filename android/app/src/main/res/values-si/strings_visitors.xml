@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">අමුත්තන්</string>
+    <string name="app_visitors_hint">ගණන් පමණි, පුද්ගලික දත්ත නැත.</string>
+    <string name="app_visitors_range">දින %1$d</string>
+    <string name="app_visitors_visitors">අමුත්තන්</string>
+    <string name="app_visitors_pageviews">පිටු බැලීම්</string>
+    <string name="app_visitors_returning">නැවත පැමිණි</string>
+    <string name="app_visitors_signups">ලියාපදිංචි</string>
+    <string name="app_visitors_events">ප්‍රධාන සිදුවීම්</string>
+    <string name="app_visitors_empty">තවම පැමිණීම් නැත. ඔබේ යෙදුමේ සබැඳිය බෙදාගන්න.</string>
+    <string name="app_visitors_error">අමුත්තන් ගණන පූරණය නොවීය.</string>
+    <string name="app_visitors_apk_title">Android යෙදුම (APK)</string>
+    <string name="app_visitors_apk_installs">ස්ථාපන</string>
+    <string name="app_visitors_apk_active">සක්‍රිය ස්ථාපන</string>
+    <string name="app_visitors_apk_opens">විවෘත කිරීම්</string>
+    <string name="app_visitors_apk_downloads">බාගැනීම්</string>
+    <string name="app_visitors_apk_hint">2026 දෙසැ 17 සිට Android අපනයනවලින්. නිර්නාමික ගණන්.</string>
+</resources>

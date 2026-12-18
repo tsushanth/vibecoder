@@ -93,6 +93,20 @@ export function deviceSyncIntent(text) {
 // Content the person clearly wants the world to read.
 const PUBLIC_TERMS = ['guest ?book', 'community', 'message board', 'bulletin board', 'forum\\b', 'visitors? (can )?(leave|post|write)', 'public (feed|board|wall|posts?)', 'everyone can (read|see|post)', 'libro de visitas', 'comunidad', 'foro\\b', 'tablero (de|comunitario)', 'f(ó|o)rum\\b', 'mural\\b', 'comunidade', 'livre d.or', 'communaut', 'g(ä|a)stebuch', 'منتدى', 'مجتمع', 'لوحة (إعلانات|مجتمع|رسائل)', 'سجل الزوار', 'कम्युनिटी', 'बोर्ड', 'फोरम', 'гостевая книга', 'сообщество', 'форум', 'доска (объявлений|сообщений)', 'topluluk', 'komunitas', 'buku tamu', '社区', '留言板', '论坛', '掲示板', 'ゲストブック', '커뮤니티', '게시판', '방명록'];
 
+// Things a whole group uses together: everyone must see what the others added (votes and their results, a sign-up sheet, a shared list).
+// Used only with the shared-apps option (analyzeNeeds(text, { group: true })); without it such a request keeps its old scope.
+const GROUP_TERMS = [
+    // en
+    'polls?\\b', 'vot(e|es|ing)\\b', 'ballots?', 'rsvps?', 'sign-?up sheet', 'potluck', 'who.s (coming|in|bringing)', 'see (the )?(votes|who voted)', 'everyone (can )?(vote|add|pick|choose|sign up)',
+    '(shared|group|team|family|household|house|office|class|club) (shopping )?(list|lists|checklist|board|calendar|schedule|chores?|tasks?|to-?dos?)',
+    // es / pt / fr / de / it
+    'encuestas?', 'votar', 'votaci(ó|o)n', 'votos?\\b', 'enquetes?', 'vota(ç|c)(ã|a)o', 'sondages?', 'voter\\b', 'scrutin', 'umfragen?', 'abstimm', 'sondaggi', 'votazion',
+    // others
+    'استطلاع', 'تصويت', 'मतदान', 'वोट', 'опрос', 'голосован', 'anket', 'oylama', 'jajak pendapat', 'pemungutan suara', 'voting\\b', '投票', '问卷', '投票する', '투표', '설문',
+];
+// The creator asked for people to prove who they are before adding (one vote per person).
+const IDENTITY_TERMS = ['votes? (can.t|cannot|can not) be faked', 'one vote (per|each)', 'only (signed[- ]in|logged[- ]in|registered)', 'verified (voters|users|people)'];
+
 // An explicit "no" to the backend wins.
 const NEGATORS = [
     '(no|without|zero) (a )?(log ?in|sign|account|database|backend|internet|server|cloud)', 'offline', '(local|device)[- ]only', 'log ?in[- ]?(free|less)', 'sign[- ]?(in|up)[- ]?(free|less)', 'no[- ]?log ?in', 'without (logging|signing) (in|up)', 'account[- ]?(free|less)', 'only (on|in) (my|this|the) (phone|device)',
@@ -102,13 +116,18 @@ const NEGATORS = [
 
 const R = {
     accounts: word(ACCOUNT_TERMS), shared: word(SHARED_TERMS), customer: word(CUSTOMER), orders: word(ORDERS), student: word(STUDENT), teacher: word(TEACHER),
-    sync: word(SYNC_TERMS), extAccount: word(EXT_ACCOUNT_TERMS), extShared: word(EXT_SHARED_TERMS), extPublic: word(EXT_PUBLIC_TERMS), negators: word(NEGATORS), overview: word(OVERVIEW_TERMS), public: word(PUBLIC_TERMS),
+    sync: word(SYNC_TERMS), extAccount: word(EXT_ACCOUNT_TERMS), extShared: word(EXT_SHARED_TERMS), extPublic: word(EXT_PUBLIC_TERMS), negators: word(NEGATORS), overview: word(OVERVIEW_TERMS), public: word(PUBLIC_TERMS), group: word(GROUP_TERMS), identity: word(IDENTITY_TERMS),
 };
 
 const clean = (s) => String(s ?? '').normalize('NFKC').slice(0, 4000);
 
-/** @returns {{ accounts: boolean, shared: boolean, backend: boolean, scope: 'none'|'personal'|'public'|'overview', pairs: boolean }} pairs: people send things to one other person (customers and orders, students and a teacher) backend is false when the request says it must work without accounts or a server. */
-export function analyzeNeeds(prompt) {
+/**
+ * @returns {{ accounts: boolean, shared: boolean, backend: boolean, scope: 'none'|'personal'|'public'|'overview'|'group', pairs: boolean, identity?: 'name'|'signin' }}
+ * pairs: people send things to one other person (customers and orders, students and a teacher). backend is false when the request says it
+ * must work without accounts or a server. With { group: true } a request a whole group uses together (a poll, votes and results, a shared
+ * list) gets scope 'group' and identity 'signin' when it asks for sign-in, else 'name'.
+ */
+export function analyzeNeeds(prompt, { group = false } = {}) {
     const text = clean(prompt);
     const negated = R.negators.test(text);
     const accounts = !negated && (R.accounts.test(text) || R.extAccount.test(text));
@@ -119,5 +138,8 @@ export function analyzeNeeds(prompt) {
     const peopleShared = shared && (R.shared.test(text.replace(new RegExp(R.sync.source, 'giu'), ' ')) || extShared) || pairs;
     const groupy = R.overview.test(text) || pairs;
     const scope = !backend ? 'none' : (R.public.test(text) || R.extPublic.test(text)) && !groupy ? 'public' : groupy || peopleShared ? 'overview' : 'personal';
+    if (group && !negated && !pairs && R.group.test(text)) {
+        return { accounts, shared: true, backend: true, scope: 'group', pairs: false, identity: accounts || R.identity.test(text) ? 'signin' : 'name' };
+    }
     return { accounts, shared, backend, scope, pairs: !!pairs && backend };
 }

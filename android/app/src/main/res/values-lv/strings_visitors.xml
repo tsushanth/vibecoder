@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Apmeklētāji</string>
+    <string name="app_visitors_hint">Tikai skaitļi, bez personas datiem.</string>
+    <string name="app_visitors_range">%1$d dienas</string>
+    <string name="app_visitors_visitors">Apmeklētāji</string>
+    <string name="app_visitors_pageviews">Lapu skatījumi</string>
+    <string name="app_visitors_returning">Atgriezušies</string>
+    <string name="app_visitors_signups">Reģistrācijas</string>
+    <string name="app_visitors_events">Galvenie notikumi</string>
+    <string name="app_visitors_empty">Apmeklējumu vēl nav. Kopīgojiet lietotnes saiti.</string>
+    <string name="app_visitors_error">Apmeklētāju skaitu neizdevās ielādēt.</string>
+    <string name="app_visitors_apk_title">Android lietotne (APK)</string>
+    <string name="app_visitors_apk_installs">Instalācijas</string>
+    <string name="app_visitors_apk_active">Aktīvās instalācijas</string>
+    <string name="app_visitors_apk_opens">Atvēršanas</string>
+    <string name="app_visitors_apk_downloads">Lejupielādes</string>
+    <string name="app_visitors_apk_hint">No Android eksportiem kopš 2026. g. 17. dec. Anonīmi skaitļi.</string>
+</resources>

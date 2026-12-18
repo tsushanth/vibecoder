@@ -20,6 +20,7 @@
     <string name="delete_label">Elimina</string>
     <string name="public_label">Públic</string>
     <string name="private_label">Privat</string>
+    <string name="unlisted_label">No llistat</string>
     <string name="sign_out">Tanca la sessió</string>
     <string name="tab_apps">Aplicacions</string>
     <string name="tab_create">Crea</string>
@@ -170,10 +171,8 @@
     <string name="project_card_delete_dialog_message">Segur que vols eliminar \"%s\"? No es pot desfer.</string>
     <string name="project_card_views">%d visites</string>
     <string name="publish_sheet_title">La teva app ja és en línia!</string>
-    <string name="publish_sheet_subtitle">Comparteix-la amb el món i comença a guanyar diners amb els espais publicitaris de la teva app.</string>
     <string name="publish_sheet_open_browser">Obre al navegador</string>
     <string name="publish_sheet_share">Comparteix l\'app</string>
-    <string name="publish_sheet_monetize">Activa la monetització amb anuncis →</string>
     <string name="publish_sheet_done">Fet</string>
     <string name="publish_sheet_share_text">Mira l\'app que he creat amb VibeBuild! %s</string>
     <string name="version_history">Historial de versions</string>
@@ -185,11 +184,6 @@
     <string name="version_use_confirm">Utilitza aquesta versió</string>
     <string name="version_restoring">Restaurant la versió…</string>
     <string name="version_empty">Encara no hi ha historial de versions. Fes alguns canvis per començar a fer-ne el seguiment!</string>
-    <string name="monetize_section_title">Monetització</string>
-    <string name="monetize_revenue_label">Ingressos d\'aquest mes</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Activa la monetització amb anuncis →</string>
-    <string name="monetize_description">Guanya diners quan la gent utilitzi la teva app. Col·loquem els anuncis i et paguem cada mes.</string>
     <string name="language_picker_title">Selecciona l\'idioma</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -277,8 +271,9 @@
     <string name="build_phase_generate">Genera</string>
     <string name="build_phase_validate">Valida</string>
     <string name="build_phase_fix">Corregeix</string>
-    <string name="build_phase_polish">Poleix</string>
     <string name="build_phase_verify">Verifica</string>
+    <string name="build_stage_queued">En espera</string>
+    <string name="build_stage_done">Fet</string>
     <string name="build_chat_plan_title">Aquest és el meu pla</string>
     <string name="build_chat_build_this">Crea-ho</string>
     <string name="build_chat_edit_prompt">Edita la instrucció</string>
@@ -360,9 +355,6 @@
     <string name="cd_improve_app">Millora aquesta aplicació</string>
     <string name="cd_dismiss">Descarta</string>
     <string name="project_detail_export_android">Exporta l\'aplicació per a Android</string>
-    <string name="project_detail_preview_iphone">Previsualitza a l\'iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Guanya ingressos amb els anuncis mostrats a la teva aplicació publicada. La monetització amb anuncis està actualment en revisió i aviat estarà disponible.</string>
-    <string name="project_detail_coming_soon">Aviat disponible</string>
     <string name="project_detail_building_apk">Creant l\'APK...</string>
     <string name="apps_pro_never_wait">Els usuaris Pro mai no esperen</string>
     <string name="apps_pro_never_wait_body">Els creadors gratuïts comparteixen recursos. Pro t\'ofereix una cua prioritària, compilacions més ràpides i cap error.</string>

@@ -17,6 +17,7 @@
     "emptyExplore": "See what others built",
     "updated": "Updated {time}",
     "status": {
+      "question": "Needs your answer",
       "building": "Building",
       "buildingHint": "About 5 minutes",
       "failed": "Build failed",
@@ -135,7 +136,19 @@
       "adding": "Adding...",
       "listTitle": "Show on Explore",
       "listHint": "Let other people find this app on the public Explore page, where they can open and remix it. Your name appears as a first name and initial. Off by default.",
-      "listFailed": "The setting was not saved. Try again."
+      "listFailed": "The setting was not saved. Try again.",
+      "linkLabel": "Your app's link",
+      "visibility": "Visible to anyone with the link.",
+      "visibilityListed": "Also listed on Explore.",
+      "visibilityNotListed": "Not listed on Explore.",
+      "security": {
+        "heading": "Security check",
+        "clean": "No security findings",
+        "hint": "You can still publish. To fix it, ask for the change in the chat.",
+        "public_admin": "An admin page anyone can open",
+        "secret_in_code": "A key or password is written in the code",
+        "anyone_can_delete": "Anyone can delete rows"
+      }
     },
     "explore": {
       "title": "Explore",

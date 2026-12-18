@@ -20,6 +20,7 @@
     <string name="delete_label">Ištrinti</string>
     <string name="public_label">Viešas</string>
     <string name="private_label">Privatus</string>
+    <string name="unlisted_label">Neįtrauktas į sąrašą</string>
     <string name="sign_out">Atsijungti</string>
     <string name="tab_apps">Programėlės</string>
     <string name="tab_create">Kurti</string>
@@ -170,10 +171,8 @@
     <string name="project_card_delete_dialog_message">Ar tikrai norite ištrinti „%s“? Šio veiksmo atšaukti negalima.</string>
     <string name="project_card_views">Peržiūros: %d</string>
     <string name="publish_sheet_title">Jūsų programa veikia!</string>
-    <string name="publish_sheet_subtitle">Pasidalykite ja su pasauliu ir pradėkite uždirbti iš reklamų savo programoje.</string>
     <string name="publish_sheet_open_browser">Atidaryti naršyklėje</string>
     <string name="publish_sheet_share">Dalintis programa</string>
-    <string name="publish_sheet_monetize">Įjungti monetizavimą reklamomis →</string>
     <string name="publish_sheet_done">Atlikta</string>
     <string name="publish_sheet_share_text">Pasižiūrėkite programą, kurią sukūriau su VibeBuild! %s</string>
     <string name="version_history">Versijų istorija</string>
@@ -185,11 +184,6 @@
     <string name="version_use_confirm">Naudoti šią versiją</string>
     <string name="version_restoring">Atkuriama versija…</string>
     <string name="version_empty">Versijų istorijos dar nėra. Atlikite pakeitimų, kad pradėtumėte sekti versijas!</string>
-    <string name="monetize_section_title">Monetizavimas</string>
-    <string name="monetize_revenue_label">Šio mėnesio pajamos</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Įjungti monetizavimą reklamomis →</string>
-    <string name="monetize_description">Uždirbkite, kai žmonės naudojasi jūsų programa. Mes talpiname reklamas ir mokame jums kas mėnesį.</string>
     <string name="language_picker_title">Pasirinkite kalbą</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -277,8 +271,9 @@
     <string name="build_phase_generate">Kūrimas</string>
     <string name="build_phase_validate">Tikrinimas</string>
     <string name="build_phase_fix">Taisymas</string>
-    <string name="build_phase_polish">Tobulinimas</string>
     <string name="build_phase_verify">Patvirtinimas</string>
+    <string name="build_stage_queued">Laukiama</string>
+    <string name="build_stage_done">Atlikta</string>
     <string name="build_chat_plan_title">Štai mano planas</string>
     <string name="build_chat_build_this">Sukurti tai</string>
     <string name="build_chat_edit_prompt">Redaguoti užklausą</string>
@@ -360,9 +355,6 @@
     <string name="cd_improve_app">Tobulinti šią programėlę</string>
     <string name="cd_dismiss">Atsisakyti</string>
     <string name="project_detail_export_android">Eksportuoti Android programėlę</string>
-    <string name="project_detail_preview_iphone">Peržiūrėti iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Uždirbkite iš reklamų, rodomų jūsų paskelbtoje programėlėje. Reklamų monetizavimas šiuo metu peržiūrimas ir netrukus bus pasiekiamas.</string>
-    <string name="project_detail_coming_soon">Netrukus</string>
     <string name="project_detail_building_apk">Kuriamas APK...</string>
     <string name="apps_pro_never_wait">Pro naudotojai niekada nelaukia</string>
     <string name="apps_pro_never_wait_body">Nemokami kūrėjai yra bendri. Pro suteikia prioritetinę eilę, spartesnį kūrimą ir jokių nesėkmių.</string>

@@ -17,6 +17,7 @@
     "emptyExplore": "Voir ce que les autres ont créé",
     "updated": "Mise à jour {time}",
     "status": {
+      "question": "En attente de votre réponse",
       "building": "En construction",
       "buildingHint": "Environ 5 minutes",
       "failed": "Échec de la construction",
@@ -135,7 +136,19 @@
       "adding": "Ajout...",
       "listTitle": "Afficher dans Explorer",
       "listHint": "Permettez à d'autres personnes de trouver cette app sur la page publique Explorer, où elles peuvent l'ouvrir et la remixer. Votre nom apparaît sous la forme d'un prénom et d'une initiale. Désactivé par défaut.",
-      "listFailed": "Le réglage n'a pas été enregistré. Réessayez."
+      "listFailed": "Le réglage n'a pas été enregistré. Réessayez.",
+      "linkLabel": "Le lien de votre app",
+      "visibility": "Visible par toute personne qui a le lien.",
+      "visibilityListed": "Également visible dans Explorer.",
+      "visibilityNotListed": "Non visible dans Explorer.",
+      "security": {
+        "heading": "Vérification de sécurité",
+        "clean": "Aucun problème de sécurité trouvé",
+        "hint": "Vous pouvez quand même publier. Pour corriger, demandez la modification dans le chat.",
+        "public_admin": "Une page d'administration que tout le monde peut ouvrir",
+        "secret_in_code": "Une clé ou un mot de passe est écrit dans le code",
+        "anyone_can_delete": "N'importe qui peut supprimer des lignes"
+      }
     },
     "explore": {
       "title": "Explorer",

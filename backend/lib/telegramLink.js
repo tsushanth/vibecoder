@@ -41,7 +41,12 @@ export function createLinkService({ supabase, now = () => Date.now(), limits = {
      * Single-use redemption. `key` is what failures are counted against (an IP address for HTTP callers, `tg:<id>` for the bot).
      * @returns {Promise<{ok:true,userId:string,displayName:string,subscriptionTier:string}|{ok:false,status:404|410|429,error:string,retryAfterMs?:number}>}
      */
-    async function consume({ code, key, telegramId, telegramUsername }) {
+    /**
+     * Single-use redemption WITHOUT writing anything: the caller stores the identity itself (Slack and Google Chat keep theirs in
+     * chat_identities, so a Telegram link and a Slack link can live side by side). Same failure counting as consume().
+     * @returns {{ok:true,userId:string}|{ok:false,status:404|410|429,error:string,retryAfterMs?:number}}
+     */
+    function redeem({ code, key }) {
         if (failKey.count(key) >= lim.verifyFailPerKey) return { ok: false, status: 429, error: 'Too many attempts, try again later', retryAfterMs: failKey.retryAfterMs(key) };
         if (failGlobal.count('all') >= lim.verifyFailGlobal) return { ok: false, status: 429, error: 'Too many attempts, try again later', retryAfterMs: failGlobal.retryAfterMs('all') };
 
@@ -49,9 +54,14 @@ export function createLinkService({ supabase, now = () => Date.now(), limits = {
         const linkData = magicLinks.get(k);
         if (!linkData) { failKey.hit(key); failGlobal.hit('all'); return { ok: false, status: 404, error: 'Invalid or expired code' }; }
         if (now() > linkData.expiresAt) { magicLinks.delete(k); failKey.hit(key); failGlobal.hit('all'); return { ok: false, status: 410, error: 'Code has expired' }; }
-
-        const userId = linkData.userId;
         magicLinks.delete(k);
+        return { ok: true, userId: linkData.userId };
+    }
+
+    async function consume({ code, key, telegramId, telegramUsername }) {
+        const r = redeem({ code, key });
+        if (!r.ok) return r;
+        const userId = r.userId;
 
         // One chat identity belongs to one account: detach it from any other row first so GET /user/:id stays unambiguous.
         const { error: detachError } = await supabase.from('users').update({ telegram_id: null, telegram_username: null }).eq('telegram_id', String(telegramId)).neq('user_id', userId);
@@ -67,5 +77,5 @@ export function createLinkService({ supabase, now = () => Date.now(), limits = {
         return { ok: true, userId, displayName: user?.display_name || 'Builder', subscriptionTier: user?.subscription_tier || 'free' };
     }
 
-    return { mint, consume, size: () => magicLinks.size, _limits: lim };
+    return { mint, consume, redeem, size: () => magicLinks.size, _limits: lim };
 }

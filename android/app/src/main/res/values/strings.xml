@@ -21,6 +21,7 @@
     <string name="delete_label">Delete</string>
     <string name="public_label">Public</string>
     <string name="private_label">Private</string>
+    <string name="unlisted_label">Unlisted</string>
     <string name="sign_out">Sign Out</string>
 
     <!-- Tabs -->
@@ -202,10 +203,8 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">Your app is live!</string>
-    <string name="publish_sheet_subtitle">Share it with the world and start earning from ad placements in your app.</string>
     <string name="publish_sheet_open_browser">Open in Browser</string>
     <string name="publish_sheet_share">Share App</string>
-    <string name="publish_sheet_monetize">Enable Ad Monetization →</string>
     <string name="publish_sheet_done">Done</string>
     <string name="publish_sheet_share_text">Check out the app I built with VibeBuild! %s</string>
 
@@ -220,12 +219,6 @@
     <string name="version_restoring">Restoring version…</string>
     <string name="version_empty">No version history yet. Make some changes to start tracking versions!</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">Monetization</string>
-    <string name="monetize_revenue_label">Revenue this month</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Enable Ad Monetization →</string>
-    <string name="monetize_description">Earn money when people use your app. We place ads and pay you monthly.</string>
 
     <!-- Language Picker -->
     <string name="language_picker_title">Select Language</string>
@@ -365,8 +358,9 @@
     <string name="build_phase_generate">Generate</string>
     <string name="build_phase_validate">Validate</string>
     <string name="build_phase_fix">Fix</string>
-    <string name="build_phase_polish">Polish</string>
     <string name="build_phase_verify">Verify</string>
+    <string name="build_stage_queued">Waiting</string>
+    <string name="build_stage_done">Done</string>
     <string name="build_chat_plan_title">Here\'s my plan</string>
     <string name="build_chat_build_this">Build this</string>
     <string name="build_chat_edit_prompt">Edit prompt</string>
@@ -450,9 +444,6 @@
     <string name="cd_improve_app">Improve this app</string>
     <string name="cd_dismiss">Dismiss</string>
     <string name="project_detail_export_android">Export Android App</string>
-    <string name="project_detail_preview_iphone">Preview on iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Earn revenue from ads shown on your deployed app. Ad monetization is currently under review and will be available soon.</string>
-    <string name="project_detail_coming_soon">Coming Soon</string>
     <string name="project_detail_building_apk">Building APK...</string>
     <string name="apps_pro_never_wait">Pro users never wait</string>
     <string name="apps_pro_never_wait_body">Free builders are shared. Pro gets you a priority queue, faster builds, and no failures.</string>
@@ -548,6 +539,7 @@
     <string name="err_prompt_looks_like_code">Your prompt looks like code, not an app description. Please describe the app you\'d like to build in plain language.</string>
     <string name="err_prompt_no_code">Please describe your app idea in plain language instead of code.</string>
     <string name="err_prompt_no_urls">Please describe your app idea in your own words instead of pasting URLs.</string>
+    <string name="create_remove_links_and_build" translatable="false">Remove links and build</string>
     <string name="progress_checking_app">Checking for your app...</string>
     <string name="progress_may_still_build">Your app may still be building</string>
     <string name="progress_starting_build">Starting your build...</string>

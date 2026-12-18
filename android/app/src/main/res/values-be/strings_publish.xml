@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Publish card (link, visibility, security findings) and the Create screen build limit line. Report items 7 and 10. -->
+<resources>
+    <string name="publish_visibility_link">Бачна ўсім, у каго ёсць спасылка</string>
+    <string name="publish_security_none">Праблем бяспекі не знойдзена</string>
+    <string name="publish_security_public_admin">Старонка адміністратара, якую можа адкрыць любы</string>
+    <string name="publish_security_secret_in_code">У кодзе запісаны ключ або пароль</string>
+    <string name="publish_security_anyone_can_delete">Любы можа выдаляць радкі</string>
+    <string name="create_builds_left_today">Сёння засталося %1$d з %2$d зборак</string>
+</resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Autopilot card on a project (docs/AUTOPILOT.md): one proposed change a week toward one goal; nothing changes until the creator approves. -->
+<resources>
+    <string name="autopilot_title">Autopilot</string>
+    <string name="autopilot_hint">Еднаш неделно, една мала промена што ѝ помага на апликацијата да ја постигне својата цел. Ништо не се менува додека не ја одобрите.</string>
+    <string name="autopilot_goal_label">Цел</string>
+    <string name="autopilot_goal_visitors">Повеќе посетители</string>
+    <string name="autopilot_goal_signups">Повеќе регистрации</string>
+    <string name="autopilot_goal_returning">Повеќе повратни посетители</string>
+    <string name="autopilot_metric_visitors">посетители</string>
+    <string name="autopilot_metric_signups">регистрации</string>
+    <string name="autopilot_metric_returning">повратни посетители</string>
+    <string name="autopilot_now">Последните 7 дена, %2$s: %1$d</string>
+    <string name="autopilot_turn_on">Вклучи Autopilot</string>
+    <string name="autopilot_turn_off">Исклучи</string>
+    <string name="autopilot_waiting">Следната идеја доаѓа во рок од една недела. Апликација без посетители не добива идеја: прво споделете ја врската.</string>
+    <string name="autopilot_proposal_title">Идејата за оваа недела</string>
+    <string name="autopilot_why">Зошто: %1$s</string>
+    <string name="autopilot_risk_copy">Текст</string>
+    <string name="autopilot_risk_layout">Распоред</string>
+    <string name="autopilot_risk_feature">Нова функција</string>
+    <string name="autopilot_approve">Одобри и направи ја промената</string>
+    <string name="autopilot_approve_note">Се брои како една од вашите промени и можете да ја поништите со еден допир.</string>
+    <string name="autopilot_skip">Прескокни</string>
+    <string name="autopilot_expires">Отворено до %1$s.</string>
+    <string name="autopilot_making">Промената се прави. Трае околу една минута.</string>
+    <string name="autopilot_made">Активно од %1$s.</string>
+    <string name="autopilot_undo">Поништи ја промената</string>
+    <string name="autopilot_undo_confirm">По ова ја менувавте апликацијата. Поништувањето ги отстранува и тие подоцнежни промени. Сепак да се поништи?</string>
+    <string name="autopilot_undo_anyway">Сепак поништи</string>
+    <string name="autopilot_failed">Промената не можеше да се направи. Ништо не е објавено.</string>
+    <string name="autopilot_reverted">поништено %1$s</string>
+    <string name="autopilot_result_pending">Резултати на %1$s: %2$s неделата пред и неделата потоа.</string>
+    <string name="autopilot_result_too_few">%1$s: %2$d неделата пред, %3$d неделата потоа. Премалку посетители за да се каже дали помогнало.</string>
+    <string name="autopilot_result_early">%1$s: %2$d неделата пред, %3$d неделата потоа (%4$s). Ран знак: сè уште малку посетители.</string>
+    <string name="autopilot_result_clear">%1$s: %2$d неделата пред, %3$d неделата потоа (%4$s).</string>
+    <string name="autopilot_result_manual">Таа недела ја менувавте и апликацијата, па споредбата ги меша двете промени.</string>
+    <string name="autopilot_history_title">Претходни идеи</string>
+    <string name="autopilot_status_proposed">Ве чека</string>
+    <string name="autopilot_status_making">Се прави</string>
+    <string name="autopilot_status_made">Активно</string>
+    <string name="autopilot_status_skipped">Прескокнато</string>
+    <string name="autopilot_status_expired">Истечено</string>
+    <string name="autopilot_status_failed">Неуспешно</string>
+    <string name="autopilot_status_reverted">Поништено</string>
+    <string name="autopilot_status_measured">Измерено</string>
+    <string name="autopilot_error_not_published">Прво објавете ја апликацијата: Autopilot работи на објавени апликации.</string>
+    <string name="autopilot_error_no_sign_in">Регистрациите можат да бидат цел само за апликации со најава.</string>
+    <string name="autopilot_error_needs_pro">Autopilot е дел од Pro.</string>
+    <string name="autopilot_error_later_changes">И подоцнежните промени би биле поништени.</string>
+    <string name="autopilot_error_expired">Оваа идеја истече.</string>
+    <string name="autopilot_error_not_open">Оваа идеја веќе не е отворена.</string>
+    <string name="autopilot_error_cannot_undo">Оваа промена веќе не може да се поништи тука. Користете ја листата на верзии.</string>
+    <string name="autopilot_error_revert_failed">Поништувањето не успеа. Обидете се повторно или користете ја листата на верзии.</string>
+    <string name="autopilot_error_generic">Нешто тргна наопаку. Обидете се повторно.</string>
+</resources>

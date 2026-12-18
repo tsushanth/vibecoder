@@ -20,6 +20,7 @@
     <string name="delete_label">Dzēst</string>
     <string name="public_label">Publisks</string>
     <string name="private_label">Privāts</string>
+    <string name="unlisted_label">Nerindots</string>
     <string name="sign_out">Izrakstīties</string>
     <string name="tab_apps">Lietotnes</string>
     <string name="tab_create">Izveidot</string>
@@ -170,10 +171,8 @@
     <string name="project_card_delete_dialog_message">Vai tiešām vēlaties dzēst \"%s\"? Šo darbību nevar atsaukt.</string>
     <string name="project_card_views">%d skatījumi</string>
     <string name="publish_sheet_title">Jūsu lietotne ir pieejama!</string>
-    <string name="publish_sheet_subtitle">Dalieties ar to pasaulē un sāciet pelnīt no reklāmu izvietošanas savā lietotnē.</string>
     <string name="publish_sheet_open_browser">Atvērt pārlūkā</string>
     <string name="publish_sheet_share">Kopīgot lietotni</string>
-    <string name="publish_sheet_monetize">Iespējot monetizāciju ar reklāmām →</string>
     <string name="publish_sheet_done">Gatavs</string>
     <string name="publish_sheet_share_text">Apskatiet lietotni, ko izveidoju ar VibeBuild! %s</string>
     <string name="version_history">Versiju vēsture</string>
@@ -185,11 +184,6 @@
     <string name="version_use_confirm">Izmantot šo versiju</string>
     <string name="version_restoring">Atjauno versiju…</string>
     <string name="version_empty">Versiju vēstures vēl nav. Veiciet izmaiņas, lai sāktu izsekot versijām!</string>
-    <string name="monetize_section_title">Monetizācija</string>
-    <string name="monetize_revenue_label">Ieņēmumi šomēnes</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Iespējot monetizāciju ar reklāmām →</string>
-    <string name="monetize_description">Pelniet naudu, kad cilvēki izmanto jūsu lietotni. Mēs izvietojam reklāmas un maksājam jums katru mēnesi.</string>
     <string name="language_picker_title">Izvēlieties valodu</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -277,8 +271,9 @@
     <string name="build_phase_generate">Ģenerēt</string>
     <string name="build_phase_validate">Validēt</string>
     <string name="build_phase_fix">Labot</string>
-    <string name="build_phase_polish">Pilnveidot</string>
     <string name="build_phase_verify">Pārbaudīt</string>
+    <string name="build_stage_queued">Gaida</string>
+    <string name="build_stage_done">Gatavs</string>
     <string name="build_chat_plan_title">Lūk, mans plāns</string>
     <string name="build_chat_build_this">Izveidot šo</string>
     <string name="build_chat_edit_prompt">Rediģēt aprakstu</string>
@@ -360,9 +355,6 @@
     <string name="cd_improve_app">Uzlabot šo lietotni</string>
     <string name="cd_dismiss">Aizvērt</string>
     <string name="project_detail_export_android">Eksportēt Android lietotni</string>
-    <string name="project_detail_preview_iphone">Priekšskatīt iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Pelniet ar reklāmām, kas tiek rādītas jūsu publicētajā lietotnē. Reklāmu monetizācija pašlaik tiek izskatīta un drīz būs pieejama.</string>
-    <string name="project_detail_coming_soon">Drīzumā</string>
     <string name="project_detail_building_apk">Būvē APK...</string>
     <string name="apps_pro_never_wait">Pro lietotāji nekad negaida</string>
     <string name="apps_pro_never_wait_body">Bezmaksas veidotāji dala resursus. Pro nodrošina prioritāro rindu, ātrāku būvēšanu un bez kļūmēm.</string>

@@ -17,6 +17,7 @@
     "emptyExplore": "看看别人做了什么",
     "updated": "{time}更新",
     "status": {
+      "question": "等待你的回答",
       "building": "正在构建",
       "buildingHint": "大约 5 分钟",
       "failed": "构建失败",
@@ -132,7 +133,19 @@
       "verify": "检查 DNS",
       "verifying": "正在检查...",
       "add": "添加",
-      "adding": "正在添加..."
+      "adding": "正在添加...",
+      "linkLabel": "你的应用链接",
+      "visibility": "任何拥有链接的人都可以查看。",
+      "visibilityListed": "也会显示在“探索”中。",
+      "visibilityNotListed": "不会显示在“探索”中。",
+      "security": {
+        "heading": "安全检查",
+        "clean": "未发现安全问题",
+        "hint": "你仍然可以发布。如需修复，请在聊天中提出修改。",
+        "public_admin": "有一个任何人都能打开的管理页面",
+        "secret_in_code": "代码中写有密钥或密码",
+        "anyone_can_delete": "任何人都可以删除数据"
+      }
     },
     "explore": {
       "title": "发现",

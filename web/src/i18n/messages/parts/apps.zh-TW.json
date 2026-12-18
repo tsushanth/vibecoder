@@ -17,6 +17,7 @@
     "emptyExplore": "看看別人做了什麼",
     "updated": "{time}更新",
     "status": {
+      "question": "等待你的回答",
       "building": "正在構建",
       "buildingHint": "大約 5 分鐘",
       "failed": "構建失敗",
@@ -132,7 +133,19 @@
       "verify": "檢查 DNS",
       "verifying": "正在檢查...",
       "add": "新增",
-      "adding": "正在新增..."
+      "adding": "正在新增...",
+      "linkLabel": "你的 App 連結",
+      "visibility": "任何擁有連結的人都可以查看。",
+      "visibilityListed": "也會顯示在「探索」中。",
+      "visibilityNotListed": "不會顯示在「探索」中。",
+      "security": {
+        "heading": "安全檢查",
+        "clean": "未發現安全問題",
+        "hint": "你仍然可以發布。如需修正，請在對話中提出修改。",
+        "public_admin": "有一個任何人都能打開的管理頁面",
+        "secret_in_code": "程式碼中寫有金鑰或密碼",
+        "anyone_can_delete": "任何人都可以刪除資料"
+      }
     },
     "explore": {
       "title": "發現",

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">Плащанията са изключени: свържете Stripe, за да получавате пари</string>
+    <string name="pay_banner_body">Приложението ви има бутон за покупка, но пари не могат да постъпят, докато не добавите своя таен ключ за Stripe. Дотогава купувачите виждат грешка.</string>
+    <string name="pay_banner_tried">Хора, опитали да купят през последните 7 дни: %1$d</string>
+    <string name="pay_banner_step1">1. В таблото на Stripe отворете Developers → API keys и копирайте тайния ключ.</string>
+    <string name="pay_banner_step2">2. Започнете с тестов ключ (започва със sk_test_) и опитайте покупка с тестова карта на Stripe.</string>
+    <string name="pay_banner_step3">3. Добавете адреса на webhook по-долу в Stripe (Developers → Webhooks) и поставете тайната му за подписване, за да се записват платените поръчки.</string>
+    <string name="pay_banner_action">Добави моя ключ за Stripe</string>
+    <string name="pay_connect_body">Свържете акаунта си в Stripe, за да могат купувачите да плащат. Дотогава те виждат грешка.</string>
+    <string name="pay_connect_action">Свързване със Stripe</string>
+    <string name="pay_connect_pending">Stripe още се нуждае от няколко данни, преди плащанията да започнат.</string>
+    <string name="pay_connect_connected">Stripe е свързан: купувачите плащат в акаунта ви в Stripe.</string>
+    <string name="pay_connect_test_mode">(тестов режим)</string>
+    <string name="pay_connect_disconnect">Прекъсване</string>
+    <string name="pay_connect_disconnect_title">Прекъсване на връзката със Stripe?</string>
+    <string name="pay_connect_disconnect_message">Купувачите няма да могат да плащат, докато не се свържете отново. Самият ви акаунт в Stripe не се променя.</string>
+</resources>

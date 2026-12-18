@@ -2,6 +2,8 @@ import type { BuildNotes } from '@/lib/collaborator';
 
 export interface SSEStatusEvent {
   type: 'status';
+  /** The real stage (queued, generating, checking, repairing) from a build server that reports it; absent from older ones. */
+  stage?: string;
   phase: string;
   message: string;
   detail: string;
@@ -67,4 +69,11 @@ export interface SSEProjectFile {
   type: string;
 }
 
-export type SSEEvent = SSEQueuedEvent | SSEStatusEvent | SSEResultEvent | SSEReplyEvent | SSEErrorEvent;
+/** The build came back as a question instead of an app (lib/askQuestion.ts). */
+export interface SSEQuestionEvent {
+  type: 'question';
+  projectId: string;
+  question: unknown;
+}
+
+export type SSEEvent = SSEQueuedEvent | SSEStatusEvent | SSEResultEvent | SSEReplyEvent | SSEErrorEvent | SSEQuestionEvent;

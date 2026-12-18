@@ -1,8 +1,11 @@
 package com.kreativekoala.vibecoder.ui.apps.keys
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.Intent
+import android.net.Uri
 import android.view.WindowManager
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
@@ -23,6 +26,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.kreativekoala.vibecoder.R
 import com.kreativekoala.vibecoder.ui.theme.*
 
@@ -35,6 +40,17 @@ fun AppKeysSection(projectId: String, modifier: Modifier = Modifier, viewModel: 
     val c = viewModel.controller
     val s by c.state.collectAsState()
     LaunchedEffect(projectId) { c.load(projectId) }
+    // back from Stripe in the browser: reload so the new connection state shows
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { c.onResume() }
+    val context = LocalContext.current
+    LaunchedEffect(s.connectUrl) {
+        val url = s.connectUrl ?: return@LaunchedEffect
+        // the controller only hands over https stripe.com links
+        val opened = try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)); true
+        } catch (e: ActivityNotFoundException) { false }
+        c.onConnectUrlOpened(opened)
+    }
 
     when (s.load) {
         KeysLoad.LOADING, KeysLoad.HIDDEN -> return
@@ -56,7 +72,12 @@ fun AppKeysSection(projectId: String, modifier: Modifier = Modifier, viewModel: 
     SecureWindowEffect(enabled = anyField)
     DisposableEffect(Unit) { onDispose { c.clearDrafts() } }
 
-    KeysCard(modifier) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    if (s.showPayBanner) PayOffBanner(s.failedCheckouts7d) { expanded = true }
+    if (s.showConnectBanner) ConnectBanner(s, onConnect = { c.startConnect() })
+    if (s.showConnectedRow) ConnectedRow(s, onDisconnect = { c.askDisconnect() })
+    // with Connect on, an app that sells things may need no key at all
+    if (s.rows.isNotEmpty()) KeysCard(Modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.app_keys_title), style = MaterialTheme.typography.titleSmall, color = TextPrimary, fontWeight = FontWeight.SemiBold)
@@ -73,10 +94,11 @@ fun AppKeysSection(projectId: String, modifier: Modifier = Modifier, viewModel: 
         }
         if (expanded) {
             Text(stringResource(R.string.app_keys_hint), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-            if (s.hasPay) PayHints(s.payWebhookUrl)
+            if (s.hasPay && !s.connectActive) PayHints(s.payWebhookUrl)
             s.rows.forEach { row -> KeyRowView(row, s, c) }
             s.error?.let { Text(errorText(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         }
+    }
     }
 
     s.confirmingRemove?.let { name ->
@@ -92,6 +114,92 @@ fun AppKeysSection(projectId: String, modifier: Modifier = Modifier, viewModel: 
             dismissButton = { TextButton(onClick = { c.cancelRemove() }) { Text(stringResource(R.string.cancel)) } },
             containerColor = DarkSurfaceVariant
         )
+    }
+
+    if (s.confirmingDisconnect) {
+        AlertDialog(
+            onDismissRequest = { c.cancelDisconnect() },
+            title = { Text(stringResource(R.string.pay_connect_disconnect_title)) },
+            text = { Text(stringResource(R.string.pay_connect_disconnect_message)) },
+            confirmButton = {
+                TextButton(onClick = { c.confirmDisconnect() }, enabled = !s.connectBusy) {
+                    Text(stringResource(R.string.pay_connect_disconnect), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = { c.cancelDisconnect() }) { Text(stringResource(R.string.cancel)) } },
+            containerColor = DarkSurfaceVariant
+        )
+    }
+}
+
+/** States 1 and 2 of Stripe Connect: one button instead of the manual steps. The same button resumes an unfinished onboarding. */
+@Composable
+private fun ConnectBanner(s: AppKeysState, onConnect: () -> Unit) {
+    val pending = s.connect == ConnectStatus.PENDING
+    Card(
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
+        colors = CardDefaults.cardColors(containerColor = DarkSurfaceVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.pay_banner_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(if (pending) R.string.pay_connect_pending else R.string.pay_connect_body), style = MaterialTheme.typography.bodySmall, color = TextPrimary)
+            val tried = s.failedCheckouts7d
+            if (tried != null && tried > 0) {
+                Text(stringResource(R.string.pay_banner_tried, tried), style = MaterialTheme.typography.bodySmall, color = TextPrimary, fontWeight = FontWeight.SemiBold)
+            }
+            Button(
+                onClick = onConnect, enabled = !s.connectBusy, shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = VibePurple)
+            ) { Text(stringResource(R.string.pay_connect_action)) }
+            s.connectError?.let { Text(errorText(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        }
+    }
+}
+
+/** State 3: payments go to the creator's own Stripe account. Disconnect asks first. */
+@Composable
+private fun ConnectedRow(s: AppKeysState, onDisconnect: () -> Unit) {
+    KeysCard(Modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.pay_connect_connected), style = MaterialTheme.typography.bodySmall, color = VibeGreen, fontWeight = FontWeight.SemiBold)
+                if (s.connectTestMode) Text(stringResource(R.string.pay_connect_test_mode), style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+            }
+            TextButton(onClick = onDisconnect, enabled = !s.connectBusy) {
+                Text(stringResource(R.string.pay_connect_disconnect), color = MaterialTheme.colorScheme.error)
+            }
+        }
+        s.connectError?.let { Text(errorText(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+    }
+}
+
+/**
+ * "Payments are off" notice: the app sells things but the Stripe secret key is not stored, so every checkout fails
+ * (stripe_key_missing) and buyers see the app's error. [tried] is how many checkouts failed in the last 7 days, when known.
+ */
+@Composable
+private fun PayOffBanner(tried: Int?, onAddKey: () -> Unit) {
+    Card(
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
+        colors = CardDefaults.cardColors(containerColor = DarkSurfaceVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.pay_banner_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.pay_banner_body), style = MaterialTheme.typography.bodySmall, color = TextPrimary)
+            if (tried != null && tried > 0) {
+                Text(stringResource(R.string.pay_banner_tried, tried), style = MaterialTheme.typography.bodySmall, color = TextPrimary, fontWeight = FontWeight.SemiBold)
+            }
+            Text(stringResource(R.string.pay_banner_step1), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            Text(stringResource(R.string.pay_banner_step2), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            Text(stringResource(R.string.pay_banner_step3), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            Button(onClick = onAddKey, shape = RoundedCornerShape(10.dp), colors = ButtonDefaults.buttonColors(containerColor = VibePurple)) {
+                Text(stringResource(R.string.pay_banner_action))
+            }
+        }
     }
 }
 

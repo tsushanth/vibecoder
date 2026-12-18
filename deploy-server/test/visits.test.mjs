@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BEACON_SCRIPT, OWNER_COOKIE, createVisitCounter, injectBeacon, isBotUserAgent, isOwnerToken, ownerMac } from "../visits.js";
+import { BEACON_SCRIPT, OWNER_COOKIE, createVisitCounter, eventNameOf, injectBeacon, isBotUserAgent, isOwnerToken, ownerMac, visitorIdOf } from "../visits.js";
 
 const CHROME = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36";
 const SECRET = "shared-test-secret";
@@ -115,4 +115,109 @@ test("the beacon goes just before </body>, and its script parses", () => {
   assert.deepEqual(hidden.sent, []);
   hidden.show();
   assert.deepEqual(hidden.sent, ["/__vb/visit"]);
+});
+
+// ---- visitor analytics: page views with the browser's visitor id, and named events
+
+function analytics(opts = {}) {
+  let t = Date.parse("2026-12-01T10:00:00Z");
+  const views = []; const events = []; const visitsSaved = []; const problems = [];
+  const c = createVisitCounter({
+    record: async (s) => { visitsSaved.push(s); return { error: null }; },
+    recordView: async (s, v) => { views.push([s, v]); return { error: null }; },
+    recordEvent: async (s, e) => { events.push([s, e]); return { error: null }; },
+    onAnalytics: (e) => { if (e) problems.push(e); },
+    secret: SECRET, now: () => t, ...opts,
+  });
+  const req = (headers, body) => ({ ...request(headers), body });
+  return {
+    c, views, events, visitsSaved, problems, forward: (ms) => { t += ms; },
+    view: (body, headers = {}) => c.handleBeacon(req(headers, body), response(), "my-app", HOST),
+    event: (body, headers = {}) => c.handleEvent(req(headers, body), response(), "my-app", HOST),
+  };
+}
+
+const VID = "0123456789abcdef0123456789abcdef";
+
+test("every page load is a page view with the visitor id; the 30-minute visit rule is unchanged", async () => {
+  const a = analytics();
+  await a.view(`v=${VID}`);
+  await a.view(`v=${VID}`);
+  await a.view("v=");          // storage blocked: a page view without an id
+  await a.view("v=NOT-AN-ID");
+  await a.view(undefined);     // a page cached before the id existed
+  assert.deepEqual(a.views, [["my-app", VID], ["my-app", VID], ["my-app", null], ["my-app", null], ["my-app", null]]);
+  assert.deepEqual(a.visitsSaved, ["my-app"]);
+});
+
+test("page views and events keep the visit exclusions: bots, the creator, the app, other origins", async () => {
+  const a = analytics();
+  for (const h of [{ "user-agent": "curl/8.4.0" }, { cookie: `${OWNER_COOKIE}=1` }, { "x-requested-with": "com.kreativekoala.vibecoder" }, { origin: "https://evil.example" }, { "sec-fetch-site": "cross-site" }]) {
+    await a.view(`v=${VID}`, h);
+    await a.event("e=signup", h);
+  }
+  assert.deepEqual([a.views, a.events, a.visitsSaved], [[], [], []]);
+});
+
+test("events: a sanitized name only, capped per address per day", async () => {
+  const a = analytics();
+  await a.event("e=signup_click");
+  for (const bad of ["e=Bad Name", "e=", "x=signup", `e=${"a".repeat(41)}`, "e=<script>", undefined, "e=" + "a".repeat(300)]) await a.event(bad);
+  assert.deepEqual(a.events, [["my-app", "signup_click"]]);
+  for (let i = 0; i < 600; i++) await a.event("e=tap");
+  assert.equal(a.events.length, 500);
+  a.forward(24 * 60 * 60_000);
+  await a.event("e=tap");
+  assert.equal(a.events.length, 501);
+});
+
+test("page views are capped per address per day; a failing analytics write never touches visit counts", async () => {
+  const a = analytics();
+  for (let i = 0; i < 350; i++) await a.view(`v=${VID}`);
+  assert.equal(a.views.length, 300);
+  const broken = analytics({ recordView: async () => ({ error: { code: "PGRST202" } }) });
+  await broken.view(`v=${VID}`);
+  assert.equal(broken.problems.length, 1);
+  assert.deepEqual(broken.visitsSaved, ["my-app"]);
+});
+
+test("the beacon keeps a random id in localStorage and exposes vibeTrack", () => {
+  assert.match(BEACON_SCRIPT, /localStorage\.getItem\("__vb_vid"\)/);
+  assert.match(BEACON_SCRIPT, /crypto\.getRandomValues/);
+  assert.match(BEACON_SCRIPT, /window\.vibeTrack=/);
+  assert.doesNotMatch(BEACON_SCRIPT, /navigator\.userAgent|document\.cookie|location\.href/);
+  new Function(BEACON_SCRIPT.replace(/^<script>|<\/script>$/g, ""));
+});
+
+test("the beacon script in a page: makes one id, reuses it, sends it, and tracks events", async () => {
+  const sent = []; const store = new Map(); const listeners = {};
+  const win = { top: null, self: null, addEventListener: (k, f) => { listeners[k] = f; } };
+  win.top = win; win.self = win;
+  const env = {
+    window: win, navigator: { webdriver: false, sendBeacon: (p, d) => { sent.push([p, d]); return true; } },
+    localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+    crypto: { getRandomValues: (b) => { for (let i = 0; i < b.length; i++) b[i] = i * 17 % 256; return b; } },
+    document: { visibilityState: "visible", addEventListener() {} }, fetch: async () => {},
+  };
+  const body = BEACON_SCRIPT.replace(/^<script>|<\/script>$/g, "");
+  const run = () => new Function(...Object.keys(env), body)(...Object.values(env));
+  run();
+  const id = store.get("__vb_vid");
+  assert.match(id, /^[0-9a-f]{32}$/);
+  assert.deepEqual(sent[0], ["/__vb/visit", `v=${id}`]);
+  run();
+  assert.deepEqual(sent[1], ["/__vb/visit", `v=${id}`], "the same id on the next page load");
+  win.vibeTrack("Sign Up!");
+  assert.deepEqual(sent[2], ["/__vb/event", "e=sign_up"]);
+  win.vibe = {}; listeners.load();
+  win.vibe.track("share");
+  assert.deepEqual(sent[3], ["/__vb/event", "e=share"]);
+});
+
+test("form bodies are parsed strictly", () => {
+  assert.equal(visitorIdOf(`v=${VID}`), VID);
+  assert.equal(visitorIdOf(`v=${VID.toUpperCase()}`), null);
+  assert.equal(visitorIdOf({ v: VID }), null);
+  assert.equal(eventNameOf("e=ok-name_1"), "ok-name_1");
+  assert.equal(eventNameOf("e=ok&e=two"), "ok");
 });

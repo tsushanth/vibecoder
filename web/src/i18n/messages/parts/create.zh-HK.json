@@ -1,5 +1,10 @@
 {
   "create": {
+    "ask": {
+      "somethingElse": "其他",
+      "ownHint": "輸入你想要的內容",
+      "send": "照這個生成"
+    },
     "hero": {
       "title": "你想做什麼？",
       "help": "描述你的應用要做什麼。你可以試用、修改併發布它。"
@@ -14,7 +19,9 @@
       "voice": "語音輸入",
       "stopVoice": "停止語音輸入",
       "count": "{count} / {max} 個字符",
-      "offTopic": "這看起來像一個問題或話題。請描述應用要做什麼，例如記錄交易並顯示勝率的追蹤器。"
+      "offTopic": "這看起來像一個問題或話題。請描述應用要做什麼，例如記錄交易並顯示勝率的追蹤器。",
+      "buildsLeft": "今日仲剩 {left}/{limit} 次建立",
+      "buildsNone": "今日嘅建立次數已經用晒。聽日會有 {limit} 次新嘅建立。"
     },
     "ideas": {
       "title": "試試這些想法",
@@ -90,12 +97,14 @@
       "complete": "構建完成",
       "failed": "構建已停止",
       "working": "處理中",
-      "phase": {
-        "generate": "生成",
-        "validate": "校驗",
-        "fix": "修復",
-        "polish": "潤色",
-        "verify": "驗證"
+      "stage": {
+        "queued": "等待開始",
+        "generating": "正在編寫你的應用程式",
+        "checking": "正在檢查能否運作",
+        "repairing": "正在修正檢查發現的問題",
+        "done": "完成",
+        "recheck": "正在檢查修正",
+        "changing": "正在套用你的修改"
       },
       "cancel": "取消構建",
       "endedEarly": "構建在完成前停止了。請編輯描述後重試。",

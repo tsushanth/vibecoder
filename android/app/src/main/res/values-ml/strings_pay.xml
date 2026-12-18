@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">പേയ്‌മെന്റുകൾ ഓഫാണ്: പണം ലഭിക്കാൻ Stripe ബന്ധിപ്പിക്കുക</string>
+    <string name="pay_banner_body">നിങ്ങളുടെ ആപ്പിൽ വാങ്ങൽ ബട്ടൺ ഉണ്ട്, എന്നാൽ നിങ്ങളുടെ സ്വന്തം Stripe രഹസ്യ കീ ചേർക്കുന്നതുവരെ പണം വരില്ല. അതുവരെ വാങ്ങുന്നവർ ഒരു പിശക് കാണും.</string>
+    <string name="pay_banner_tried">കഴിഞ്ഞ 7 ദിവസത്തിൽ വാങ്ങാൻ ശ്രമിച്ചവർ: %1$d</string>
+    <string name="pay_banner_step1">1. നിങ്ങളുടെ Stripe ഡാഷ്‌ബോർഡിൽ Developers → API keys തുറന്ന് രഹസ്യ കീ പകർത്തുക.</string>
+    <string name="pay_banner_step2">2. ഒരു ടെസ്റ്റ് കീ (sk_test_ എന്നു തുടങ്ങുന്നു) ഉപയോഗിച്ച് തുടങ്ങി Stripe ടെസ്റ്റ് കാർഡ് ഉപയോഗിച്ച് വാങ്ങൽ പരീക്ഷിക്കുക.</string>
+    <string name="pay_banner_step3">3. താഴെ കാണിക്കുന്ന വെബ്‌ഹുക്ക് വിലാസം Stripe-ൽ (Developers → Webhooks) ചേർത്ത് അതിന്റെ സൈനിംഗ് രഹസ്യം ഒട്ടിക്കുക, അങ്ങനെ പണമടച്ച ഓർഡറുകൾ രേഖപ്പെടുത്തും.</string>
+    <string name="pay_banner_action">എന്റെ Stripe കീ ചേർക്കുക</string>
+    <string name="pay_connect_body">വാങ്ങുന്നവർക്ക് പണമടയ്ക്കാൻ നിങ്ങളുടെ Stripe അക്കൗണ്ട് ബന്ധിപ്പിക്കുക. അതുവരെ അവർക്ക് ഒരു പിശക് കാണാം.</string>
+    <string name="pay_connect_action">Stripe-മായി ബന്ധിപ്പിക്കുക</string>
+    <string name="pay_connect_pending">പേയ്മെന്റുകൾ ആരംഭിക്കുന്നതിന് മുമ്പ് Stripe-ന് ഇനിയും ചില വിവരങ്ങൾ വേണം.</string>
+    <string name="pay_connect_connected">Stripe ബന്ധിപ്പിച്ചു: വാങ്ങുന്നവർ നിങ്ങളുടെ Stripe അക്കൗണ്ടിലേക്ക് പണമടയ്ക്കുന്നു.</string>
+    <string name="pay_connect_test_mode">(ടെസ്റ്റ് മോഡ്)</string>
+    <string name="pay_connect_disconnect">വിച്ഛേദിക്കുക</string>
+    <string name="pay_connect_disconnect_title">Stripe വിച്ഛേദിക്കണോ?</string>
+    <string name="pay_connect_disconnect_message">വീണ്ടും ബന്ധിപ്പിക്കുന്നതുവരെ വാങ്ങുന്നവർക്ക് പണമടയ്ക്കാനാവില്ല. നിങ്ങളുടെ Stripe അക്കൗണ്ട് തന്നെ മാറുന്നില്ല.</string>
+</resources>

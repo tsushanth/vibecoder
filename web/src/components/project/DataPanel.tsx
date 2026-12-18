@@ -14,6 +14,7 @@ import {
   type DataTable,
   type Target,
 } from '@/lib/dataView';
+import { VisitorsSection } from './VisitorsSection';
 
 interface Props {
   projectId: string;
@@ -98,8 +99,7 @@ export function DataPanel({ projectId, reloadKey }: Props) {
     void readRows(table, page);
   };
 
-  if (load.state === 'hidden') return null;
-
+  // No app database (or the table view is off): the panel still shows the visitor numbers.
   const data = load.state === 'ready' ? load.data : null;
   const table: DataTable | undefined = data?.tables.find((x) => x.name === viewing);
   const columnLabel = (name: string) => (name === 'submitter' ? t('data.submitter') : name === 'created_at' ? t('data.createdAt') : name);
@@ -121,6 +121,7 @@ export function DataPanel({ projectId, reloadKey }: Props) {
 
       {open && (
         <div className="mt-4">
+          <VisitorsSection projectId={projectId} reloadKey={reloadKey} />
           {(load.state === 'loading' || load.state === 'idle') && <p className="text-muted">{t('data.loading')}</p>}
           {load.state === 'error' && (
             <div role="alert" className="flex flex-wrap items-center justify-between gap-3">

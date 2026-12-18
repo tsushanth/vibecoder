@@ -5,6 +5,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import { api } from '@/lib/api';
 import type { SuggestionsResponse } from '@/types/api';
 import { STARTER_TEMPLATES, templatePrompt, type StarterTemplate } from '@/lib/starterTemplates';
+import { buildLimitsLine, loadBuildLimits, type BuildLimits } from '@/lib/buildLimits';
 
 const LOCALE_BCP47: Record<string, string> = {
   en: 'en-US', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', ja: 'ja-JP',
@@ -79,6 +80,8 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
   const [isListening, setIsListening] = useState(false);
   const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
   const [hasVoiceSupport, setHasVoiceSupport] = useState(false);
+  // "29 of 30 builds left today": hidden while loading and on any error.
+  const [limits, setLimits] = useState<BuildLimits | null>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -90,6 +93,7 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
       .get<SuggestionsResponse>('/api/projects/suggestions?count=6')
       .then((data) => setApiSuggestions(cleanIdeas(data.suggestions)))
       .catch(() => {});
+    void loadBuildLimits((path) => api.get<unknown>(path)).then(setLimits);
     setHasVoiceSupport(!!(window.SpeechRecognition || window.webkitSpeechRecognition));
   }, []);
 
@@ -303,6 +307,11 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
         {!isGenerating && looksOffTopic(prompt) && (
           <p className="mt-3 text-sm text-warning">{t('create.composer.offTopic')}</p>
         )}
+
+        {!isGenerating && limits && (() => {
+          const line = buildLimitsLine(limits);
+          return <p className="mt-2 text-sm text-muted">{t(`create.composer.${line.key}`, line.values)}</p>;
+        })()}
       </form>
 
       {!isGenerating && (

@@ -20,6 +20,7 @@
     <string name="delete_label">Ezabatu</string>
     <string name="public_label">Publikoa</string>
     <string name="private_label">Pribatua</string>
+    <string name="unlisted_label">Zerrendatu gabea</string>
     <string name="sign_out">Amaitu saioa</string>
     <string name="tab_apps">Aplikazioak</string>
     <string name="tab_create">Sortu</string>
@@ -170,10 +171,8 @@
     <string name="project_card_delete_dialog_message">Ziur \"%s\" ezabatu nahi duzula? Ezin da desegin.</string>
     <string name="project_card_views">%d ikustaldi</string>
     <string name="publish_sheet_title">Zure aplikazioa martxan dago!</string>
-    <string name="publish_sheet_subtitle">Partekatu munduarekin eta hasi irabazten zure aplikazioko iragarki-tarteekin.</string>
     <string name="publish_sheet_open_browser">Ireki nabigatzailean</string>
     <string name="publish_sheet_share">Partekatu aplikazioa</string>
-    <string name="publish_sheet_monetize">Gaitu iragarkien bidezko monetizazioa →</string>
     <string name="publish_sheet_done">Eginda</string>
     <string name="publish_sheet_share_text">Begiratu VibeBuild-ekin sortu dudan aplikazioari! %s</string>
     <string name="version_history">Bertsio-historia</string>
@@ -185,11 +184,6 @@
     <string name="version_use_confirm">Erabili bertsio hau</string>
     <string name="version_restoring">Bertsioa leheneratzen…</string>
     <string name="version_empty">Oraindik ez dago bertsio-historiarik. Egin aldaketaren bat bertsioak jarraitzen hasteko!</string>
-    <string name="monetize_section_title">Monetizazioa</string>
-    <string name="monetize_revenue_label">Hilabete honetako diru-sarrerak</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Gaitu iragarkien bidezko monetizazioa →</string>
-    <string name="monetize_description">Irabazi dirua jendeak zure aplikazioa erabiltzen duenean. Iragarkiak jartzen ditugu eta hilero ordaintzen dizugu.</string>
     <string name="language_picker_title">Hautatu hizkuntza</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -277,8 +271,9 @@
     <string name="build_phase_generate">Sortu</string>
     <string name="build_phase_validate">Balidatu</string>
     <string name="build_phase_fix">Konpondu</string>
-    <string name="build_phase_polish">Fintzea</string>
     <string name="build_phase_verify">Egiaztatu</string>
+    <string name="build_stage_queued">Zain</string>
+    <string name="build_stage_done">Eginda</string>
     <string name="build_chat_plan_title">Hau da nire plana</string>
     <string name="build_chat_build_this">Eraiki hau</string>
     <string name="build_chat_edit_prompt">Editatu prompta</string>
@@ -360,9 +355,6 @@
     <string name="cd_improve_app">Hobetu aplikazio hau</string>
     <string name="cd_dismiss">Baztertu</string>
     <string name="project_detail_export_android">Esportatu Android aplikazioa</string>
-    <string name="project_detail_preview_iphone">Aurreikusi iPhonean (Expo Go)</string>
-    <string name="project_detail_ads_review">Lortu diru-sarrerak zure aplikazio zabalduan erakusten diren iragarkiengatik. Iragarkien bidezko monetizazioa berrikusten ari da eta laster egongo da erabilgarri.</string>
-    <string name="project_detail_coming_soon">Laster</string>
     <string name="project_detail_building_apk">APK eraikitzen...</string>
     <string name="apps_pro_never_wait">Pro erabiltzaileek ez dute inoiz itxaroten</string>
     <string name="apps_pro_never_wait_body">Doako eraikitzaileak partekatuak dira. Pro-rekin lehentasunezko ilara, eraikuntza azkarragoak eta hutsegiterik gabe.</string>

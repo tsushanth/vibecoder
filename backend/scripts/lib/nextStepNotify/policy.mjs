@@ -13,7 +13,40 @@ export const DEFAULT_POLICY = Object.freeze({
     perRunLimit: 20,   // notifications per run
     windowHours: 2,    // send within this many hours of the hour the person usually creates projects (UTC), either side
     bundleFetchesPerUser: 3, // files read per person per run when the newest projects have nothing to suggest
+    userStreakStop: 3, // a person whose last 3 notifications (any app) were all ignored gets no more (owner rule 2026-12-16)
+    quietStartHour: 21, // no notification between 21:00 and 08:00 in the person's own time zone, when it is known
+    quietEndHour: 8,
 });
+
+/** First Android version that handles the data-only notice `next_step_suggest` (#340, shipped in 2.7.17 / 93). NEXT_STEPS_PUSH_MIN_VERSION overrides. */
+export const DEFAULT_PUSH_MIN_VERSION = '2.7.17';
+
+/**
+ * NEXT_STEPS_NOTIFY_ENABLED: "true" = sending allowed now; an ISO time (e.g. 2026-12-17T17:00:00Z) = allowed from that moment on; anything else
+ * (unset, off, false, a typo) = not allowed. Returns { allowed, startsAt } (startsAt: ms or null).
+ */
+export function sendWindow(raw, now) {
+    const v = String(raw ?? '').trim();
+    if (v === 'true') return { allowed: true, startsAt: null };
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:\d{2})$/.test(v)) {
+        const t = Date.parse(v);
+        if (Number.isFinite(t)) return { allowed: now >= t, startsAt: t };
+    }
+    return { allowed: false, startsAt: null };
+}
+
+/** The hour (0-23) in an IANA time zone, or null when the zone is unknown or invalid. */
+export function localHour(now, tz) {
+    if (typeof tz !== 'string' || !tz) return null;
+    try { return Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date(now))); } catch { return null; }
+}
+
+/** True when it is night for the person (their zone known and the hour inside the quiet hours). Unknown zone: false (the usual-hours window applies). */
+export function isNight(now, tz, policy = DEFAULT_POLICY) {
+    const h = localHour(now, tz);
+    if (h === null) return false;
+    return policy.quietStartHour > policy.quietEndHour ? (h >= policy.quietStartHour || h < policy.quietEndHour) : (h >= policy.quietStartHour && h < policy.quietEndHour);
+}
 
 export const SKIP = Object.freeze({
     account_off: 'account switch is off',
@@ -22,8 +55,12 @@ export const SKIP = Object.freeze({
     suppressed: 'email address is on the suppression list',
     recently_active: 'active in the last 24 hours',
     weekly_cap: 'a notification was sent in the last 7 days',
+    same_day: 'got the weekly visitor summary in the last 20 hours',
     project_cap: 'this project had one in the last 14 days',
     streak_stop: '3 in a row were not opened',
+    user_streak_stop: 'the person ignored their last 3 notifications',
+    night: 'night in the person\'s time zone',
+    email_off: 'email is not set up on this machine (no RESEND_API_KEY)',
     no_ideas: 'nothing left to suggest for the app',
     no_bundle: 'the stored files could not be read',
     no_project: 'no project finished a build in the last 90 days',
@@ -53,10 +90,10 @@ export function versionAtLeast(have, min) {
  * notice (`pushMinVersion`; unset means no Android push yet), or an iPhone token. Otherwise email when the address is usable.
  * @returns {'push_android'|'push_ios'|'email'|null}
  */
-export function channelFor({ user, hasApns, reg, pushMinVersion }) {
+export function channelFor({ user, hasApns, reg, pushMinVersion, emailEnabled = true }) {
     if (hasApns) return 'push_ios';
     if (user?.fcm_token && reg?.enabled === true && pushMinVersion && versionAtLeast(reg.version, pushMinVersion)) return 'push_android';
-    if (emailUsable(user?.email)) return 'email';
+    if (emailUsable(user?.email)) return emailEnabled ? 'email' : 'email_off';
     return null;
 }
 

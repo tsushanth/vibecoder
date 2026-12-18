@@ -1,0 +1,21 @@
+{
+  "payBanner": {
+    "title": "I pagamenti sono disattivati: collega Stripe per essere pagato",
+    "body": "La tua app ha un pulsante di acquisto, ma non può entrare denaro finché non aggiungi la tua chiave segreta Stripe. Fino ad allora gli acquirenti vedono un errore.",
+    "tried": "{count, plural, one {# persona ha provato ad acquistare negli ultimi 7 giorni.} other {# persone hanno provato ad acquistare negli ultimi 7 giorni.}}",
+    "step1": "Nella dashboard di Stripe apri Sviluppatori → Chiavi API e copia la chiave segreta. Incollala qui sotto, in Chiavi dell'app.",
+    "step2": "Inizia con una chiave di test (inizia con sk_test_) e prova un acquisto con una carta di test Stripe. Passa alla chiave live quando funziona.",
+    "step3": "Aggiungi in Stripe (Sviluppatori → Webhook) l'indirizzo webhook mostrato in Chiavi dell'app, poi incolla il suo segreto di firma, così gli ordini pagati vengono registrati.",
+    "action": "Aggiungi la mia chiave Stripe",
+    "connect": {
+      "body": "Collega il tuo account Stripe così gli acquirenti possono pagarti. Il denaro arriva direttamente sul tuo account Stripe.",
+      "action": "Connetti con Stripe",
+      "pending": "Stripe ha ancora bisogno di alcuni dati prima che i pagamenti possano iniziare.",
+      "connected": "Stripe collegato: gli acquirenti pagano sul tuo account Stripe.",
+      "testMode": "(modalità test)",
+      "disconnect": "Scollega",
+      "disconnectConfirm": "Scollegare Stripe? Gli acquirenti non potranno pagare finché non lo ricolleghi. Il tuo account Stripe non cambia.",
+      "error": "Qualcosa è andato storto. Riprova."
+    }
+  }
+}

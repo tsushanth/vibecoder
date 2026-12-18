@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Besøkende</string>
+    <string name="app_visitors_hint">Bare tall, ingen personopplysninger.</string>
+    <string name="app_visitors_range">%1$d dager</string>
+    <string name="app_visitors_visitors">Besøkende</string>
+    <string name="app_visitors_pageviews">Sidevisninger</string>
+    <string name="app_visitors_returning">Tilbakevendende</string>
+    <string name="app_visitors_signups">Registreringer</string>
+    <string name="app_visitors_events">Viktigste hendelser</string>
+    <string name="app_visitors_empty">Ingen besøk ennå. Del lenken til appen din.</string>
+    <string name="app_visitors_error">Antall besøkende ble ikke lastet inn.</string>
+    <string name="app_visitors_apk_title">Android-app (APK)</string>
+    <string name="app_visitors_apk_installs">Installasjoner</string>
+    <string name="app_visitors_apk_active">Aktive installasjoner</string>
+    <string name="app_visitors_apk_opens">Åpninger</string>
+    <string name="app_visitors_apk_downloads">Nedlastinger</string>
+    <string name="app_visitors_apk_hint">Fra Android-eksporter siden 17. des. 2026. Anonyme tall.</string>
+</resources>

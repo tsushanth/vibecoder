@@ -1,0 +1,302 @@
+[
+  {
+    "en": "Portfolio Site",
+    "src": "2e263e5519b3543d",
+    "label": "Portfoolio leht",
+    "prompt": "Loo isiklik portfoolio veebisait tumeda teema, animeeritud hero-sektsiooni, hover-efektidega projektigalerii, oskuste jaotise ja toimiva kontaktivormiga"
+  },
+  {
+    "en": "Task Manager",
+    "src": "f8c4e3d8bec9a3df",
+    "label": "Ülesannete haldur",
+    "prompt": "Loo Kanban-stiilis ülesannete haldur lohistatavate veergudega (Teha, Töös, Valmis), ülesannete lisamise/muutmise/kustutamise võimaluse, prioriteedisiltide ja kohalikku salvestusruumi salvestamisega"
+  },
+  {
+    "en": "E-Commerce Store",
+    "src": "150a722d884c01db",
+    "label": "E-pood",
+    "prompt": "Loo kaasaegne e-poe tooteleht pildigalerii, suuruse valija, ostukorvi lisamise nupu, klientide arvustuste jaotise ja kohanduva mobiilipaigutusega"
+  },
+  {
+    "en": "Analytics Dashboard",
+    "src": "23bcc1dad93a6812",
+    "label": "Analüütika töölaud",
+    "prompt": "Loo analüütika töölaud külgriba navigeerimise, tulude/kasutajate/tellimuste mõõdikuid näitavate graafikukaartide, sorteeritava andmetabeli ja tumeda professionaalse teemaga"
+  },
+  {
+    "en": "Restaurant Menu",
+    "src": "072b402da1d563c5",
+    "label": "Restorani menüü",
+    "prompt": "Loo restorani veebisait hero-pildi, kategooriate ja filtreerimisega interaktiivse menüü, lauabroneeringu vormi, fotogalerii ja manustatud Google Maps kaardi kohatäitjaga"
+  },
+  {
+    "en": "Quiz Game",
+    "src": "f9c1a69d374c389a",
+    "label": "Viktoriinimäng",
+    "prompt": "Loo interaktiivne viktoriinimäng valikvastustega küsimuste, punktiarvestuse, taimeri, edenemisriba, jagamisnupuga tulemustekraani ja värvikate animatsioonidega"
+  },
+  {
+    "en": "Recipe Finder",
+    "src": "06ce23414f45c27d",
+    "label": "Retseptiotsing",
+    "prompt": "Loo retseptiotsingu rakendus koostisosade järgi filtreerimise, samm-sammuliste toiduvalmistamisjuhiste, lemmikute salvestamise ja sooja köögiteemalise kujundusega"
+  },
+  {
+    "en": "Weather Dashboard",
+    "src": "c4b52aa791c6e4b9",
+    "label": "Ilmatöölaud",
+    "prompt": "Loo ilmarakendus, mis näitab asukoha põhjal praegust ilma ja 5 päeva prognoosi koos temperatuuri, niiskuse, tuule kiiruse, ilmaikoonide ja puhta kaardipaigutusega"
+  },
+  {
+    "en": "Habit Tracker",
+    "src": "321862943db7e012",
+    "label": "Harjumuste jälgija",
+    "prompt": "Loo harjumuste jälgimise rakendus, kus iga harjumus kasvatab järjepidevuse põhjal virtuaalset taime, koos järjestikuste päevade loendurite, iganädalaste edenemisgraafikute ja aiateemalise kujundusega"
+  },
+  {
+    "en": "Mood Journal",
+    "src": "1ca9e27ac6acec0d",
+    "label": "Meeleolupäevik",
+    "prompt": "Loo meeleolupäevik, kus kasutajad märgivad igapäevaseid emotsioone värvikoodiga kirjetena, kirjutavad mõtisklusi, vaatavad meeleolu muutumist ajas ja ekspordivad oma ajaloo"
+  },
+  {
+    "en": "Pomodoro Timer",
+    "src": "678f882834981c01",
+    "label": "Pomodoro taimer",
+    "prompt": "Loo Pomodoro tootlikkuse taimer kohandatavate töö-/pausiintervallide, seansiloenduri, ülesannete loendi integratsiooni, taustahelide ja minimalistliku, keskendunud kujundusega"
+  },
+  {
+    "en": "Budget Planner",
+    "src": "94a05d30b83d72a0",
+    "label": "Eelarve planeerija",
+    "prompt": "Loo isikliku eelarve planeerija tulude ja kulude jälgimise, sektordiagrammidega kategooriate jaotuse, kuukokkuvõtete, säästueesmärkide ja puhta kaasaegse kasutajaliidesega"
+  },
+  {
+    "en": "Flashcard App",
+    "src": "69eaac4cdd8742a2",
+    "label": "Mälukaardid",
+    "prompt": "Loo vahelduva kordamisega mälukaartide rakendus kaardipakkide loomise, pööramisanimatsioonide, raskusastme hindamise, edenemise jälgimise ja õppimise järjestikuste päevade loenduriga"
+  },
+  {
+    "en": "Music Player",
+    "src": "c61d6dc106a0a12f",
+    "label": "Muusikapleier",
+    "prompt": "Loo muusikapleieri kasutajaliides albumikaane kuva, taasesituse nuppude, esitusloendite haldamise, ekvalaiseri visualiseeringu ja elegantse tumeda gradientteemaga"
+  },
+  {
+    "en": "Travel Planner",
+    "src": "47fbd6d7985d9f18",
+    "label": "Reisiplaneerija",
+    "prompt": "Loo reisi planeerimise rakendus sihtkohtade otsingu, lohistatavate päevadega reisikava koostaja, pakkimise kontrollnimekirja, eelarve jälgija ja kaarditeemalise kujundusega"
+  },
+  {
+    "en": "Fitness Logger",
+    "src": "f78a0145e13b1a71",
+    "label": "Treeningpäevik",
+    "prompt": "Loo treeningute jälgija harjutuste kogu, seeriate/korduste logimise, edenemisgraafikute, isiklike rekordite, puhkeaja taimeri ja energilise sporditeemalise kujundusega"
+  },
+  {
+    "en": "Landing Page",
+    "src": "9ecac21f8da32c1b",
+    "label": "Maandumisleht",
+    "prompt": "Loo SaaS-teenuse maandumisleht animeeritud hero-sektsiooni, funktsioonikaartide, hinnatabeli, arvustuste karusselli, FAQ akordioni ja e-posti registreerimisega tegevuskutsega"
+  },
+  {
+    "en": "Chat Interface",
+    "src": "72f9699fc2744788",
+    "label": "Vestlusliides",
+    "prompt": "Loo reaalajas vestlusliides sõnumimullide, trükkimise indikaatorite, emoji valija, manuste eelvaadete ja puhta WhatsApp-stiilis kujundusega"
+  },
+  {
+    "en": "Notes App",
+    "src": "9a631b5d046dadbe",
+    "label": "Märkmerakendus",
+    "prompt": "Loo markdown-märkmete rakendus külgriba navigeerimise, rikkaliku tekstiredaktori, siltidepõhise korrastamise, otsingufunktsiooni ja minimalistliku Notion-stiilis kujundusega"
+  },
+  {
+    "en": "Photo Gallery",
+    "src": "35ecf3a9cc53b369",
+    "label": "Fotogalerii",
+    "prompt": "Loo fotogalerii masonry-ruudustiku paigutuse, lightbox-vaaturi, albumiteks korrastamise, lohistades üleslaadimise ja sujuvate üleminekuanimatsioonidega"
+  },
+  {
+    "en": "Booking System",
+    "src": "64d2f3131361884f",
+    "label": "Broneerimissüsteem",
+    "prompt": "Loo teenuste broneerimise rakendus kalendrist kuupäeva valimise, ajavahemiku valiku, teenuste menüü, broneeringu kinnituse ja professionaalse puhta kujundusega"
+  },
+  {
+    "en": "Social Feed",
+    "src": "0df681629aa7ab95",
+    "label": "Sotsiaalvoog",
+    "prompt": "Loo sotsiaalmeedia voog postituskaartide, meeldimiste/kommentaaride, kasutajate avataride, lõputu kerimise, ülaosas lugude riba ja kaasaegse Instagram-stiilis paigutusega"
+  },
+  {
+    "en": "Code Playground",
+    "src": "2d5fd52684dc5bf3",
+    "label": "Koodiliivakast",
+    "prompt": "Loo reaalajas koodiredaktor HTML/CSS/JS vahelehtede, reaalajas eelvaate paneeli, süntaksi esiletõstmise, koodi jagamise ja tumeda VS Code-stiilis teemaga"
+  },
+  {
+    "en": "Movie Browser",
+    "src": "f302b23dcfd3448a",
+    "label": "Filmide sirvija",
+    "prompt": "Loo filmide avastamise rakendus populaarsete filmide karusselli, žanri järgi filtreerimise, hinnangutega filmikaartide, vaatamisnimekirja ja tumeda Netflix-stiilis teemaga"
+  },
+  {
+    "en": "Resume Builder",
+    "src": "8c2bdcf229022dda",
+    "label": "CV koostaja",
+    "prompt": "Loo CV koostaja töökogemuse, hariduse ja oskuste vormijaotiste, reaalajas eelvaate, mitme malli valiku ja PDF-laadse ekspordivaatega"
+  },
+  {
+    "en": "Countdown Timer",
+    "src": "371e3012669aaa4c",
+    "label": "Pöördloendur",
+    "prompt": "Loo sündmuste pöördloenduri rakendus mitme loenduri, iga sündmuse jaoks kohandatud taustapiltide, jagamisfunktsiooni ja animeeritud klappkella stiilis numbritega"
+  },
+  {
+    "en": "Drawing Canvas",
+    "src": "50ebfe58215a68e5",
+    "label": "Joonistuslõuend",
+    "prompt": "Loo joonistusrakendus pintslitööriistade, värvivalija, tagasivõtmise/uuesti tegemise, kihtide toe, lõuendi suuruse muutmise ja teose PNG-failina salvestamise võimalusega"
+  },
+  {
+    "en": "Crypto Tracker",
+    "src": "c9ac4f983ca6d3e0",
+    "label": "Krüptojälgija",
+    "prompt": "Loo krüptoraha töölaud reaalajas hinnakaartide, sparkline-graafikute, portfelli jälgija, jälgimisnimekirja, hinnahoiatuste seadistamise ja futuristliku tumeda teemaga"
+  },
+  {
+    "en": "Survey Builder",
+    "src": "4aa02084f5835e1f",
+    "label": "Küsitluse koostaja",
+    "prompt": "Loo vormi-/küsitluse koostaja lohistatavate küsimusetüüpide, eelvaaterežiimi, vastuste kokkuvõtte ja puhta Typeform-stiilis kujundusega"
+  },
+  {
+    "en": "Podcast Player",
+    "src": "60e3c72c37d1cdb8",
+    "label": "Taskuhäälingu pleier",
+    "prompt": "Loo taskuhäälingu pleier episoodide loendi, taasesituskiiruse juhtimise, peatükimärkide, järjekorra haldamise ja minimalistliku, helile keskendunud kujundusega"
+  },
+  {
+    "en": "Grocery List",
+    "src": "89cff335db6b397c",
+    "label": "Ostunimekiri",
+    "prompt": "Loo nutikas ostunimekirja rakendus kategooriate kaupa rühmitamise, koguse reguleerijate, ostetud toodete märkimise, sageli ostetavate toodete soovituste ja värske köögiviljateemalise kujundusega"
+  },
+  {
+    "en": "Color Palette",
+    "src": "75b851640887eaf2",
+    "label": "Värvipalett",
+    "prompt": "Loo värvipaleti generaator juhuslike palettide loomise, värviharmoonia reeglite, hex-koodide kopeerimise, palettide salvestamise ja sujuvate gradientide eelvaadetega"
+  },
+  {
+    "en": "Blog Platform",
+    "src": "0b31b043cfbe8714",
+    "label": "Blogiplatvorm",
+    "prompt": "Loo blogi artiklite loendi, hinnangulise lugemisaja, siltide järgi filtreerimise, tumeda/heleda režiimi lüliti ja puhta, tüpograafiale keskenduva Medium-stiilis kujundusega"
+  },
+  {
+    "en": "Meditation App",
+    "src": "79b0f20cee5217e5",
+    "label": "Meditatsioonirakendus",
+    "prompt": "Loo meditatsioonitaimer juhendatud hingamisanimatsiooni, looduse taustahelide, seansside ajaloo, järjestikuste päevade jälgimise ja rahustava zen-stiilis kujundusega"
+  },
+  {
+    "en": "Typing Speed",
+    "src": "5a42222f07efa8ee",
+    "label": "Trükkimiskiirus",
+    "prompt": "Loo trükkimiskiiruse test juhuslike tekstilõikude, reaalajas WPM-loenduri, täpsuse jälgimise, rekorditabeli ja retro terminalistiilis kujundusega"
+  },
+  {
+    "en": "Event Board",
+    "src": "9fc6ac4a45eff69d",
+    "label": "Sündmuste tahvel",
+    "prompt": "Loo kogukonna sündmuste tahvel sündmusekaartide, kuupäeva järgi filtreerimise, kategooriasiltide, RSVP-nuppude, kaardil asukoha eelvaadete ja erksa plakatistiilis kujundusega"
+  },
+  {
+    "en": "Invoice Maker",
+    "src": "848b4386d21f407a",
+    "label": "Arvete koostaja",
+    "prompt": "Loo arvegeneraator kliendi andmete vormi, arveridade tabeli, maksuarvutuste, PDF-eelvaate ja professionaalse ärilise kujundusega"
+  },
+  {
+    "en": "Reading List",
+    "src": "777f3a3785311f76",
+    "label": "Lugemisnimekiri",
+    "prompt": "Loo raamatute jälgimise rakendus lugemise oleku, tärnhinnangute, iga raamatu märkmete, lugemisstatistika ja sooja raamatukoguteemalise kujundusega"
+  },
+  {
+    "en": "Password Gen",
+    "src": "3559775718afa062",
+    "label": "Paroolide generaator",
+    "prompt": "Loo paroolide generaator pikkuse liuguri, märgitüüpide lülitite, tugevusmõõdiku, kopeerimisnupu, paroolide ajaloo ja tumeda turvateemalise kujundusega"
+  },
+  {
+    "en": "Pet Dashboard",
+    "src": "ce3d3564a1847e13",
+    "label": "Lemmiklooma töölaud",
+    "prompt": "Loo lemmikloomade hoolduse jälgija toitmisgraafikute, loomaarsti visiitide kalendri, ravimite meeldetuletuste, iga looma fotogalerii ja mängulise käpajäljeteemalise kujundusega"
+  },
+  {
+    "en": "Kanban Board",
+    "src": "5cfe206e8cf5db89",
+    "label": "Kanban-tahvel",
+    "prompt": "Loo projektihalduse tahvel kohandatavate veergude, siltide ja tähtaegadega ülesandekaartide, lohistamise, liikmete avataride ja Trello-stiilis kujundusega"
+  },
+  {
+    "en": "Language Cards",
+    "src": "95221a29fab84abf",
+    "label": "Keelekaardid",
+    "prompt": "Loo keeleõppe mälukaartide rakendus sõnavarapakkide, hääldusjuhendi, vahelduva kordamise, päevaste eesmärkide ja värvika, hariva kujundusega"
+  },
+  {
+    "en": "Meal Planner",
+    "src": "ffb68b8342075fa3",
+    "label": "Toiduplaneerija",
+    "prompt": "Loo nädala toidukordade planeerimise rakendus lohistatavate retseptipesade, automaatselt koostatud ostunimekirjade, toitumiskokkuvõtete ja värske, toidufotograafiast inspireeritud kujundusega"
+  },
+  {
+    "en": "Pixel Art Editor",
+    "src": "e400f99ba6660a20",
+    "label": "Pikslikunsti redaktor",
+    "prompt": "Loo pikslikunsti redaktor ruudustikuga lõuendi, värvipaleti, pintsli- ja täitetööriistade, animatsioonikaadrite, sprite sheet vormingus ekspordi ja retro 8-bitise teemaga liidesega"
+  },
+  {
+    "en": "Expense Splitter",
+    "src": "38ae736eb7ef853b",
+    "label": "Kulude jagaja",
+    "prompt": "Loo gruppidele arvete jagamise rakendus üksikasjalike kulude, võrdse või kohandatud jaotuse, jooksvate saldode, tasaarvelduste jälgimise ja sõbraliku, sotsiaalse kujundusega"
+  },
+  {
+    "en": "Mood Playlist",
+    "src": "a262d4f3a4181c81",
+    "label": "Meeleolu esitusloend",
+    "prompt": "Loo meeleolupõhine esitusloendite koostaja, kus kasutajad valivad rattalt emotsioone, saavad albumikaantega lugude soovitusi ja loovad jagatavaid esitusloendeid, tumeda Spotify-stiilis kasutajaliidesega"
+  },
+  {
+    "en": "Daily Standup",
+    "src": "8049cfdee8b5df06",
+    "label": "Päevakoosolek",
+    "prompt": "Loo igapäevaste koosolekute jälgija, kus meeskonnaliikmed märgivad eilse, tänase ja takistused, koos ajaloovaate, meeskonna ülevaate ja puhta Slack-stiilis kujundusega"
+  },
+  {
+    "en": "Emoji Kitchen",
+    "src": "8643d7ec35e1b1d7",
+    "label": "Emoji Kitchen",
+    "prompt": "Loo lõbus emojide segamise rakendus, kus kasutajad ühendavad kaks emojit uueks kombineeritud kujunduseks, sirvivad kombinatsioone ja jagavad tulemusi, mängulise ja värvika liidesega"
+  },
+  {
+    "en": "Plant Identifier",
+    "src": "953a5932b100ed87",
+    "label": "Taimetuvastaja",
+    "prompt": "Loo taimehoolduse rakendus taimekogu, kastmise meeldetuletuste, kasvu fotopäeviku, hooldusnõuannete ja lopsaka rohelise botaanilise kujundusega"
+  },
+  {
+    "en": "Debate Timer",
+    "src": "6768ce2f1312bca9",
+    "label": "Väitlustaimer",
+    "prompt": "Loo väitluse/kõne taimer seadistatavate voorude, esinejate jälgimise, kellahelide, punktikaartide ja professionaalse tumeda kõnepuldi teemalise kujundusega"
+  }
+]

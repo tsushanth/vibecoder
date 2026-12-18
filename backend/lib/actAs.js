@@ -7,6 +7,7 @@
 import { supabase as defaultClient } from '../config/database.js';
 import { verifiedUserId, lookupUser } from './verifiedUser.js';
 import { costGuard } from './costGuard.js';
+import { checkInternalAuth } from './internalAuth.js';
 
 /** 'ok' | 'unauthenticated' (real account, no valid token) | 'forbidden' (token proves a different user, or no usable id) | 'unavailable' (strict only: the sign-in service could not be asked) */
 // `strict` removes the anonymous-id exemption: only a verified token for the SAME id passes. Used by the routes that cost money
@@ -14,6 +15,10 @@ import { costGuard } from './costGuard.js';
 // without a token), which would otherwise act as a fresh identity with its own quota.
 export async function actorStatus(req, userId, { verifyUser = null, client = defaultClient, strict = false } = {}) {
     if (typeof userId !== 'string' || !userId) return 'forbidden';
+    // Our own chat bots (Telegram, Slack, Google Chat) act for the person over loopback with a per-process signature that covers
+    // this exact user id (lib/internalAuth.js), the same proof POST /generate already accepts. A forged or replayed header is 'invalid'
+    // and falls through to the normal checks.
+    if (checkInternalAuth(req, userId) === 'valid') return 'ok';
     if (strict && !verifyUser) {
         const r = await lookupUser(req);
         if (r.state === 'unavailable') return 'unavailable';

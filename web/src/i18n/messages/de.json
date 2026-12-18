@@ -35,7 +35,7 @@
     "versions": "Versionen"
   },
   "landing": {
-    "availablePlatforms": "Jetzt verfügbar auf Web, iOS und Android",
+    "availablePlatforms": "Jetzt verfügbar im Web und auf Android",
     "heroTitle1": "Beschreibe deine App.",
     "heroTitle2": "Wir bauen sie.",
     "heroDescription": "Verwandle Ideen in voll funktionsfähige Web-Apps mit KI. Beschreibe, was du willst, iteriere im Chat und veröffentliche unter einer Live-URL — alles in Minuten.",
@@ -54,15 +54,15 @@
     "everythingYouNeed": "Alles, was du brauchst",
     "everythingYouNeedSubtitle": "Eine vollständige Plattform zum Erstellen, Iterieren und Veröffentlichen von Web-Apps",
     "featurePipeline": "KI-gestützte Pipeline",
-    "featurePipelineDetail": "5-Phasen-Generierung: Erstellen, Validieren, Beheben, Verfeinern und Prüfen. Produktionsqualität jedes Mal.",
+    "featurePipelineDetail": "Baut deine App aus deiner Beschreibung, führt automatische Prüfungen aus und versucht, Fehler zu beheben, bevor du sie siehst.",
     "featureVersions": "Versionsverlauf",
     "featureVersionsDetail": "Jede Anpassung erstellt eine Version. Durchsuche den Verlauf, vergleiche Änderungen und stelle jederzeit frühere Versionen wieder her.",
     "featureDeploy": "Ein-Klick-Deployment",
     "featureDeployDetail": "Veröffentliche auf deineapp.vibebuild.cc sofort. Eigene Domains für Pro-Nutzer.",
     "featureCommunity": "Community und Remixes",
     "featureCommunityDetail": "Entdecke Apps von anderen. Forke jedes öffentliche Projekt und mach es zu deinem.",
-    "featureCrossPlatform": "Plattformübergreifend",
-    "featureCrossPlatformDetail": "Erstelle auf Web, iOS oder Android. Deine Projekte synchronisieren sich auf allen Geräten.",
+    "featureCrossPlatform": "Web und Android",
+    "featureCrossPlatformDetail": "Erstelle im Web oder in der Android-App, deine Projekte bleiben synchron. Exportiere deine App als Android-APK.",
     "pricing": "Preise",
     "pricingSubtitle": "Starte kostenlos, upgrade wenn du mehr brauchst",
     "planFree": "Kostenlos",
@@ -84,7 +84,7 @@
     "upgradeToPro": "Auf Pro upgraden",
     "mostPopular": "Am beliebtesten",
     "readyToBuild": "Bereit loszulegen?",
-    "readyToBuildSubtitle": "Schließe dich Tausenden von Kreativen an, die mit KI Ideen in Apps verwandeln.",
+    "readyToBuildSubtitle": "Verwandle deine Ideen mit KI in Apps.",
     "getStartedFree": "Loslegen — Kostenlos",
     "mockChatPlaceholder": "Beschreibe Änderungen an deiner App..."
   },
@@ -104,13 +104,6 @@
     "attachImage": "Referenzbild anhängen"
   },
   "generation": {
-    "phases": {
-      "generating": "Generierung",
-      "validating": "Validierung",
-      "fixing": "Fehlerbehebung",
-      "polishing": "Verfeinerung",
-      "verifying": "Überprüfung"
-    },
     "starting": "Starten",
     "initializing": "Initialisierung",
     "working": "In Arbeit",

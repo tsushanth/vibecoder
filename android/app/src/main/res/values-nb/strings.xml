@@ -20,6 +20,7 @@
     <string name="delete_label">Slett</string>
     <string name="public_label">Offentlig</string>
     <string name="private_label">Privat</string>
+    <string name="unlisted_label">Unotert</string>
     <string name="sign_out">Logg ut</string>
     <string name="tab_apps">Apper</string>
     <string name="tab_create">Lag</string>
@@ -170,10 +171,8 @@
     <string name="project_card_delete_dialog_message">Er du sikker på at du vil slette \"%s\"? Dette kan ikke angres.</string>
     <string name="project_card_views">%d visninger</string>
     <string name="publish_sheet_title">Appen din er live!</string>
-    <string name="publish_sheet_subtitle">Del den med verden og begynn å tjene penger på annonseplasseringer i appen din.</string>
     <string name="publish_sheet_open_browser">Åpne i nettleser</string>
     <string name="publish_sheet_share">Del app</string>
-    <string name="publish_sheet_monetize">Aktiver annonseinntekter →</string>
     <string name="publish_sheet_done">Ferdig</string>
     <string name="publish_sheet_share_text">Sjekk ut appen jeg har bygget med VibeBuild! %s</string>
     <string name="version_history">Versjonshistorikk</string>
@@ -185,11 +184,6 @@
     <string name="version_use_confirm">Bruk denne versjonen</string>
     <string name="version_restoring">Gjenoppretter versjon…</string>
     <string name="version_empty">Ingen versjonshistorikk ennå. Gjør noen endringer for å begynne å spore versjoner!</string>
-    <string name="monetize_section_title">Inntektsgenerering</string>
-    <string name="monetize_revenue_label">Inntekt denne måneden</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Aktiver annonseinntekter →</string>
-    <string name="monetize_description">Tjen penger når folk bruker appen din. Vi plasserer annonser og betaler deg hver måned.</string>
     <string name="language_picker_title">Velg språk</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -277,8 +271,9 @@
     <string name="build_phase_generate">Generer</string>
     <string name="build_phase_validate">Valider</string>
     <string name="build_phase_fix">Fiks</string>
-    <string name="build_phase_polish">Finpuss</string>
     <string name="build_phase_verify">Verifiser</string>
+    <string name="build_stage_queued">Venter</string>
+    <string name="build_stage_done">Ferdig</string>
     <string name="build_chat_plan_title">Her er planen min</string>
     <string name="build_chat_build_this">Bygg dette</string>
     <string name="build_chat_edit_prompt">Rediger ledetekst</string>
@@ -360,9 +355,6 @@
     <string name="cd_improve_app">Forbedre denne appen</string>
     <string name="cd_dismiss">Lukk</string>
     <string name="project_detail_export_android">Eksporter Android-app</string>
-    <string name="project_detail_preview_iphone">Forhåndsvis på iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Tjen penger på annonser som vises i den publiserte appen din. Annonsemonetisering er under vurdering og blir tilgjengelig snart.</string>
-    <string name="project_detail_coming_soon">Kommer snart</string>
     <string name="project_detail_building_apk">Bygger APK...</string>
     <string name="apps_pro_never_wait">Pro-brukere venter aldri</string>
     <string name="apps_pro_never_wait_body">Gratisbyggerne deles av alle. Med Pro får du prioritert kø, raskere bygging og ingen feil.</string>

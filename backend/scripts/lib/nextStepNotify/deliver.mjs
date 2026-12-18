@@ -3,6 +3,10 @@
 // becomes sent or failed. A failed row does not use up a cap and does not hold its key (the unique index leaves it out).
 import { signToken } from '../../../lib/nextStepToken.js';
 import { buildEmail, WORDING } from './wording.mjs';
+import { POSTAL_ADDRESS } from '../unsubscribe.mjs';
+
+/** The footer address: NEXT_STEPS_POSTAL_ADDRESS, else the company address every other VibeBuild email uses. */
+export const postalAddress = (env = process.env) => String(env.NEXT_STEPS_POSTAL_ADDRESS || '').trim() || POSTAL_ADDRESS;
 
 export const WEB_BASE = 'https://vibebuild.cc';
 export const API_BASE_DEFAULT = 'https://vibecoder-api.fly.dev';
@@ -50,7 +54,7 @@ export async function deliverOne({ decision, contact, store, senders, events, no
             await senders.apns(contact.apnsToken, WORDING.pushTitle, WORDING.pushBody(ideaIds.length), { kind: 'next_step_suggest', projectId: decision.projectId, chips: '1', t: links.tokens.open });
             outcome = 'sent'; // the APNs sender does not report a result; a rejected token shows as no opens
         } else {
-            const mail = buildEmail({ ideas: decision.ideas, openUrl: links.openUrl, stopProjectUrl: links.stopProjectUrl, stopAllUrl: links.stopAllUrl, postalAddress: env.NEXT_STEPS_POSTAL_ADDRESS });
+            const mail = buildEmail({ ideas: decision.ideas, openUrl: links.openUrl, stopProjectUrl: links.stopProjectUrl, stopAllUrl: links.stopAllUrl, postalAddress: postalAddress(env), lang: decision.lang, appName: decision.appName });
             const r = await senders.email({ to: contact.email, subject: mail.subject, text: mail.text, html: mail.html, headers: { 'List-Unsubscribe': `<${links.stopAllUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } });
             outcome = r.ok ? 'sent' : 'failed'; detail = r.ok ? undefined : `email ${r.status || 'error'}`;
         }

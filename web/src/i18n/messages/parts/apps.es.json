@@ -17,6 +17,7 @@
     "emptyExplore": "Ver lo que otros han creado",
     "updated": "Actualizada {time}",
     "status": {
+      "question": "Necesita tu respuesta",
       "building": "Construyendo",
       "buildingHint": "Unos 5 minutos",
       "failed": "La construcción falló",
@@ -135,7 +136,19 @@
       "adding": "Añadiendo...",
       "listTitle": "Mostrar en Explorar",
       "listHint": "Permite que otras personas encuentren esta app en la página pública Explorar, donde pueden abrirla y remezclarla. Tu nombre aparece como nombre y una inicial. Desactivado por defecto.",
-      "listFailed": "No se guardó el ajuste. Inténtalo de nuevo."
+      "listFailed": "No se guardó el ajuste. Inténtalo de nuevo.",
+      "linkLabel": "El enlace de tu app",
+      "visibility": "Visible para cualquiera que tenga el enlace.",
+      "visibilityListed": "También aparece en Explorar.",
+      "visibilityNotListed": "No aparece en Explorar.",
+      "security": {
+        "heading": "Revisión de seguridad",
+        "clean": "No se encontraron problemas de seguridad",
+        "hint": "Puedes publicar igualmente. Para arreglarlo, pide el cambio en el chat.",
+        "public_admin": "Una página de administración que cualquiera puede abrir",
+        "secret_in_code": "Hay una clave o contraseña escrita en el código",
+        "anyone_can_delete": "Cualquiera puede borrar registros"
+      }
     },
     "explore": {
       "title": "Explorar",

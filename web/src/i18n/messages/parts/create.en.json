@@ -1,5 +1,10 @@
 {
   "create": {
+    "ask": {
+      "somethingElse": "Something else",
+      "ownHint": "Type what you want",
+      "send": "Build this"
+    },
     "hero": {
       "title": "What do you want to build?",
       "help": "Describe what your app should do. You can try it, change it and publish it."
@@ -14,7 +19,9 @@
       "voice": "Voice input",
       "stopVoice": "Stop voice input",
       "count": "{count} of {max} characters",
-      "offTopic": "This reads like a question or a topic. Describe what the app should do, for example a tracker that logs trades and shows your win rate."
+      "offTopic": "This reads like a question or a topic. Describe what the app should do, for example a tracker that logs trades and shows your win rate.",
+      "buildsLeft": "{left} of {limit} builds left today",
+      "buildsNone": "No builds left today. You get {limit} new builds tomorrow."
     },
     "ideas": {
       "title": "Try an idea",
@@ -90,12 +97,14 @@
       "complete": "Build complete",
       "failed": "Build stopped",
       "working": "Working on it",
-      "phase": {
-        "generate": "Generate",
-        "validate": "Validate",
-        "fix": "Fix",
-        "polish": "Polish",
-        "verify": "Verify"
+      "stage": {
+        "queued": "Waiting to start",
+        "generating": "Writing your app",
+        "checking": "Checking it works",
+        "repairing": "Fixing what the check found",
+        "done": "Done",
+        "recheck": "Checking the fix",
+        "changing": "Making your change"
       },
       "cancel": "Cancel build",
       "endedEarly": "The build stopped before it finished. Edit the prompt and try again.",

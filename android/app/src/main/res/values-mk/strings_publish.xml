@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Publish card (link, visibility, security findings) and the Create screen build limit line. Report items 7 and 10. -->
+<resources>
+    <string name="publish_visibility_link">Видливо за секој што ја има врската</string>
+    <string name="publish_security_none">Нема безбедносни проблеми</string>
+    <string name="publish_security_public_admin">Администраторска страница што секој може да ја отвори</string>
+    <string name="publish_security_secret_in_code">Во кодот е запишан клуч или лозинка</string>
+    <string name="publish_security_anyone_can_delete">Секој може да брише редови</string>
+    <string name="create_builds_left_today">Денес остануваат %1$d од %2$d изработки</string>
+</resources>

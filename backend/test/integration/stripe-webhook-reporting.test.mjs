@@ -19,7 +19,7 @@ before(async () => { const app = express(); app.use('/api/subscriptions', subscr
 after(() => srv.close());
 const post = (payload, sig) => { const e = console.error; console.error = () => {}; return fetch(`${srv.base}/api/subscriptions/stripe-webhook`, { method: 'POST', headers: { 'content-type': 'application/json', 'stripe-signature': sig }, body: payload }).finally(() => { console.error = e; }); };
 const signed = (obj) => { const payload = JSON.stringify(obj); return [payload, Stripe.webhooks.generateTestHeaderString({ payload, secret: process.env.STRIPE_WEBHOOK_SECRET })]; };
-const checkout = { id: 'evt_1', object: 'event', type: 'checkout.session.completed', data: { object: { id: 'cs_1', client_reference_id: 'user-secret-id-1', metadata: { tier: 'pro' }, subscription: 'sub_1' } } };
+const checkout = { id: 'evt_1', object: 'event', type: 'checkout.session.completed', data: { object: { id: 'cs_1', client_reference_id: 'user-secret-id-1', metadata: { app: 'vibebuild', tier: 'pro' }, subscription: 'sub_1' } } };
 
 test('bad signature -> 400 and one stripe_webhook_signature failure', async () => {
     sent.length = 0; const res = await post('{}', 't=1,v1=bad'); await new Promise((r) => setTimeout(r, 30));

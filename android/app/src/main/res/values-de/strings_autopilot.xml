@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Autopilot card on a project (docs/AUTOPILOT.md): one proposed change a week toward one goal; nothing changes until the creator approves. -->
+<resources>
+    <string name="autopilot_title">Autopilot</string>
+    <string name="autopilot_hint">Einmal pro Woche eine kleine Änderung, die deiner App hilft, ihr Ziel zu erreichen. Nichts ändert sich, bis du zustimmst.</string>
+    <string name="autopilot_goal_label">Ziel</string>
+    <string name="autopilot_goal_visitors">Mehr Besucher</string>
+    <string name="autopilot_goal_signups">Mehr Anmeldungen</string>
+    <string name="autopilot_goal_returning">Mehr wiederkehrende Besucher</string>
+    <string name="autopilot_metric_visitors">Besucher</string>
+    <string name="autopilot_metric_signups">Anmeldungen</string>
+    <string name="autopilot_metric_returning">wiederkehrende Besucher</string>
+    <string name="autopilot_now">Letzte 7 Tage: %1$d %2$s</string>
+    <string name="autopilot_turn_on">Autopilot einschalten</string>
+    <string name="autopilot_turn_off">Ausschalten</string>
+    <string name="autopilot_waiting">Die nächste Idee kommt innerhalb einer Woche. Eine App ohne Besucher bekommt noch keine Idee: Teile zuerst deinen Link.</string>
+    <string name="autopilot_proposal_title">Idee dieser Woche</string>
+    <string name="autopilot_why">Warum: %1$s</string>
+    <string name="autopilot_risk_copy">Text</string>
+    <string name="autopilot_risk_layout">Anordnung</string>
+    <string name="autopilot_risk_feature">Neue Funktion</string>
+    <string name="autopilot_approve">Zustimmen und ändern</string>
+    <string name="autopilot_approve_note">Das zählt als eine deiner Änderungen, und du kannst es mit einem Tipp rückgängig machen.</string>
+    <string name="autopilot_skip">Überspringen</string>
+    <string name="autopilot_expires">Offen bis %1$s.</string>
+    <string name="autopilot_making">Die Änderung wird gemacht. Das dauert etwa eine Minute.</string>
+    <string name="autopilot_made">Live seit %1$s.</string>
+    <string name="autopilot_undo">Diese Änderung rückgängig machen</string>
+    <string name="autopilot_undo_confirm">Du hast die App danach geändert. Rückgängig machen entfernt auch diese späteren Änderungen. Trotzdem rückgängig machen?</string>
+    <string name="autopilot_undo_anyway">Trotzdem rückgängig machen</string>
+    <string name="autopilot_failed">Die Änderung konnte nicht gemacht werden. Es wurde nichts veröffentlicht.</string>
+    <string name="autopilot_reverted">rückgängig gemacht am %1$s</string>
+    <string name="autopilot_result_pending">Ergebnisse am %1$s: %2$s in der Woche davor und der Woche danach.</string>
+    <string name="autopilot_result_too_few">%1$s: %2$d in der Woche davor, %3$d in der Woche danach. Zu wenige Besucher, um zu sagen, ob es geholfen hat.</string>
+    <string name="autopilot_result_early">%1$s: %2$d in der Woche davor, %3$d in der Woche danach (%4$s). Erstes Zeichen: noch wenige Besucher.</string>
+    <string name="autopilot_result_clear">%1$s: %2$d in der Woche davor, %3$d in der Woche danach (%4$s).</string>
+    <string name="autopilot_result_manual">Du hast die App in dieser Woche auch selbst geändert, daher vermischt der Vergleich beide Änderungen.</string>
+    <string name="autopilot_history_title">Frühere Ideen</string>
+    <string name="autopilot_status_proposed">Wartet auf dich</string>
+    <string name="autopilot_status_making">Wird gemacht</string>
+    <string name="autopilot_status_made">Online</string>
+    <string name="autopilot_status_skipped">Übersprungen</string>
+    <string name="autopilot_status_expired">Abgelaufen</string>
+    <string name="autopilot_status_failed">Fehlgeschlagen</string>
+    <string name="autopilot_status_reverted">Rückgängig gemacht</string>
+    <string name="autopilot_status_measured">Gemessen</string>
+    <string name="autopilot_error_not_published">Veröffentliche die App zuerst: Autopilot funktioniert bei veröffentlichten Apps.</string>
+    <string name="autopilot_error_no_sign_in">Anmeldungen können nur bei Apps mit Login das Ziel sein.</string>
+    <string name="autopilot_error_needs_pro">Autopilot ist Teil von Pro.</string>
+    <string name="autopilot_error_later_changes">Spätere Änderungen würden auch rückgängig gemacht.</string>
+    <string name="autopilot_error_expired">Diese Idee ist abgelaufen.</string>
+    <string name="autopilot_error_not_open">Diese Idee ist nicht mehr offen.</string>
+    <string name="autopilot_error_cannot_undo">Diese Änderung kann hier nicht mehr rückgängig gemacht werden. Nutze die Versionsliste.</string>
+    <string name="autopilot_error_revert_failed">Rückgängig machen hat nicht geklappt. Versuche es erneut oder nutze die Versionsliste.</string>
+    <string name="autopilot_error_generic">Etwas ist schiefgelaufen. Bitte versuche es erneut.</string>
+</resources>

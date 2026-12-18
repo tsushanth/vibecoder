@@ -17,6 +17,7 @@
     "emptyExplore": "Ansehen, was andere gebaut haben",
     "updated": "Aktualisiert {time}",
     "status": {
+      "question": "Wartet auf deine Antwort",
       "building": "Wird gebaut",
       "buildingHint": "Etwa 5 Minuten",
       "failed": "Build fehlgeschlagen",
@@ -135,7 +136,19 @@
       "adding": "Wird hinzugefügt...",
       "listTitle": "In Entdecken anzeigen",
       "listHint": "Andere können diese App auf der öffentlichen Seite Entdecken finden, öffnen und remixen. Dein Name erscheint als Vorname mit Initiale. Standardmäßig aus.",
-      "listFailed": "Die Einstellung wurde nicht gespeichert. Versuche es erneut."
+      "listFailed": "Die Einstellung wurde nicht gespeichert. Versuche es erneut.",
+      "linkLabel": "Link zu deiner App",
+      "visibility": "Sichtbar für alle, die den Link haben.",
+      "visibilityListed": "Auch in Entdecken gelistet.",
+      "visibilityNotListed": "Nicht in Entdecken gelistet.",
+      "security": {
+        "heading": "Sicherheitsprüfung",
+        "clean": "Keine Sicherheitsprobleme gefunden",
+        "hint": "Du kannst trotzdem veröffentlichen. Bitte im Chat um die Änderung, um es zu beheben.",
+        "public_admin": "Eine Admin-Seite, die jeder öffnen kann",
+        "secret_in_code": "Ein Schlüssel oder Passwort steht im Code",
+        "anyone_can_delete": "Jeder kann Einträge löschen"
+      }
     },
     "explore": {
       "title": "Entdecken",
