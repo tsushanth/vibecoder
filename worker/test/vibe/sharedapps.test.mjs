@@ -219,7 +219,7 @@ test('the answered poll ("just type a name") is built with the group rules and t
     }, ENV);
     assert.equal(r.cb.status, 'ready');
     assert.match(r.system, /THIS REQUEST IS SHARED BY A GROUP/);
-    assert.match(r.cb.notes?.changed || '', /anyone with the link can vote under any name/);
+    assert.match(r.cb.notes?.changed || '', /anyone with the link can add things or vote under any name/);
 });
 
 // ---- 4. the main-flow check, in a real headless browser -----------------------------------------------------------------------------
@@ -301,3 +301,12 @@ test('buildextras: the poll records the voter identity and the shop the number m
     assert.equal(shop.finish({ 'index.html': '<body></body>' })['index.html'].includes(SAMPLE_NOTICE_ID), true);
     assert.deepEqual(shop.record(), { whatsapp: 'sample' });
 }));
+
+test('the typed-name note is only added in a language we have it in, never as English inside another language', () => {
+    const notes = (lang) => withSlotNotes({ changed: 'X.' }, { lang, poll: { identity: 'name' } }).changed;
+    assert.match(notes('en'), /^People type a name: anyone with the link can add things or vote under any name\. X\.$/);
+    assert.match(notes(undefined), /anyone with the link can add things or vote/);
+    assert.match(notes('es'), /cualquiera con el enlace puede añadir cosas o votar/);
+    assert.equal(notes('ru'), 'X.');
+    assert.equal(notes('hi'), 'X.');
+});
