@@ -1,5 +1,40 @@
 # Deployed releases (Play)
 
+## Leaderboards shared, blank-page check, box231 drift synced (#502, #503): API v158, box231; 2026-12-18 ~06:15-06:21 UTC
+- **#503:**
+  - A score table for everyone (leaderboard, récords, classement, Bestenliste, рекорды... in 15 languages) is now a shared app. Bench `es-anime-quiz` ("una tabla de récords para todos los jugadores") had kept its scores on one device.
+  - A bare "leaderboard", "my high score" and "on one phone" stay on the device.
+  - A shared app no longer gets `game.scores`.
+  - securityScan: score tables are recognised, and a score's `total` is not treated as a price.
+  - Detection bank: shared score prompts 0/15 -> 15/15, private controls 31/31. Real prompts from the last 90 days: unchanged.
+  - Loopback A/B: es/pt went from device or owner tables to `guest`; en/fr/ru/hi went from `public_read` (must sign in to post) to `guest`; 3 private controls stayed device-only.
+- **#502:**
+  - Root cause of the bench `fr-salon-booking` blank preview, NOT proven: the bundle was deleted with the bench account, and 6 rebuilds of the prompt opened fine. What is known: the build check ran the app only signed in as the maker, and had no blank-page rule.
+  - Now a blank page is a runtime problem, and apps on the vibe SDK are also opened signed out. 75 earlier real builds: 0 flagged.
+  - Also fixed: `noticeLanguage` read short pt/es/fr requests as Dutch, Italian or English. The self-test now uses the build model's stated language.
+- **Build server `box231`**, under `/tmp/vb-box.lock`, restarted with pm2 at 06:21:19Z with `activeGenerations` 0. 12 lib files were replaced with origin/main bd78397c:
+  - The 7 drifted files: `browsercheck.js`, `checks.js`, `jobs/validate.js`, `llm.js`, `nextsteps.js`, `vendor/ssrf.js`, `vibeFake.js`.
+  - #502/#503: `backendneeds.js`, `buildextras.js`, `devicenotice.js`, `openquestions.js`, `sharedapps.js`.
+  - Backup `/root/lv-drift-sync.bak.1797574864`; rollback `/root/rollback-lv-drift-sync.sh`.
+- **Dry runs** on a full copy with a loopback worker: drift-only, 4/4 smoke builds; full set, 6/6 (salon, es quiz, habit, poll, WhatsApp shop, pt list). Browser check passed on all, with the right languages.
+- **Parity:** all 59 lib files on the box md5-equal origin/main.
+  - Main-only and not on the box, as before: `callback.js`, `checkloop.js`, `events.js`, `failureReporter.js`, `hiddenPath.js`, `looptools.js`, `slots.js`, `toolloop.js` (#270 and later, flag-off features).
+  - Old macOS `._*.js` metadata files from October/November sit in `lib/` (not imported); left alone.
+  - Box `server.js` is still its own fork, unchanged.
+- **The drift, sorted** (the box copies had no change that main lacks):
+  - Box only lacked released main changes:
+    - `checks.js`: #175, #176, #488 options; off by default.
+    - `jobs/validate.js`: #301, one warning.
+    - `nextsteps.js`: #338, the `exclude` option.
+    - `vendor/ssrf.js`: the 649f54e hardening, so the scanner is stricter.
+  - Box held its own anchored patches of #485/#488 that main also has: `browsercheck.js`, `vibeFake.js`. With main's copies the box gains the off-by-default packs/verify code paths, and the fake gains `vibe.verify`.
+  - `llm.js` had only #368 and lacked #270's optional `maxAttempts` / `breaker` / `extra`. The progress-line call (#494, live) passes all three, so until now it was silently retried, counted against the build model's breaker and sent without low reasoning. The #270 check loop itself stays off: it lives in files and `server.js` code the box does not have.
+- **`vibecoder-api`** v158, image deployment-01MA3WK7Y4RD4AC4E72J6JHAKS, from a clean detached tree of origin/main bd78397c. The running `lib/securityScan.js` md5-equals main. Web unchanged.
+- **Verified live** with throwaway `vbtest+salon1218@example.com`, then deleted (0 auth rows, 0 projects):
+  - The bench es quiz prompt built as scope `group` with the Spanish voter question, check passed.
+  - The solo es quiz stayed device-only and asked `game.scores`.
+  - The French salon opened with its sign-in screen. Before the deploy, 6 more builds of it on this account all opened too.
+
 ## Shared apps in any language (#499, #500): API v157, box231; 2026-12-18 ~05:15-05:27 UTC
 - **Bug:** the Russian "shopping list for the whole family, everyone can add" was built as private lists, with no question and no flag. Root cause: `analyzeNeeds` (worker `lib/backendneeds.js`) recognised a group adding together only from English list phrases and from poll/vote words. Even English "a shopping list the whole family can add to" missed it. The shared-app path never ran, so the `poll.voter_identity` question (raised only for shared apps) never fired.
 - **Fix (#499):**
