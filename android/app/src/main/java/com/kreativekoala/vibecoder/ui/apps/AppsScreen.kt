@@ -27,6 +27,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.kreativekoala.vibecoder.MainActivity
 import com.kreativekoala.vibecoder.R
 import com.kreativekoala.vibecoder.ui.theme.*
+import kotlinx.coroutines.launch
 
 @Composable
 private fun ProUpsellBanner(onClick: () -> Unit) {
@@ -91,8 +92,21 @@ fun AppsScreen(
         }
     }
 
+    // With apps on screen, an error (a failed delete or refresh) is a snackbar; with none, it is the full-screen error below.
+    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarScope = rememberCoroutineScope()
+    val hasProjects = uiState.projects.isNotEmpty()
+    LaunchedEffect(uiState.errorMessage, hasProjects) {
+        val message = uiState.errorMessage
+        if (message != null && hasProjects) {
+            viewModel.clearError()
+            snackbarScope.launch { snackbarHostState.showSnackbar(message) }
+        }
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
     ) {
         // Header
@@ -126,6 +140,31 @@ fun AppsScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator(color = VibePurple)
+                }
+            }
+
+            uiState.projects.isEmpty() && uiState.errorMessage != null -> {
+                // The list could not be read: say so instead of showing "no apps yet"
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(48.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = stringResource(R.string.app_data_error_network),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = TextSecondary,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Button(
+                        onClick = { viewModel.loadProjects() },
+                        colors = ButtonDefaults.buttonColors(containerColor = VibePurple)
+                    ) {
+                        Text(stringResource(R.string.retry), color = Color.White)
+                    }
                 }
             }
 
@@ -186,5 +225,7 @@ fun AppsScreen(
                 }
             }
         }
+    }
+    SnackbarHost(snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }

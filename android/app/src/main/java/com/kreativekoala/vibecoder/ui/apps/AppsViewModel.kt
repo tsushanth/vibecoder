@@ -47,8 +47,16 @@ class AppsViewModel @Inject constructor(
 
     fun loadProjects() {
         val userId = authRepository.currentUser?.uid ?: return
+        viewModelScope.launch { fetchProjects(userId) }
+    }
 
-        viewModelScope.launch {
+    /** The error has been shown to the user. */
+    fun clearError() {
+        _uiState.update { it.copy(errorMessage = null) }
+    }
+
+    private suspend fun fetchProjects(userId: String) {
+        run {
             _uiState.update { it.copy(isLoading = it.projects.isEmpty(), isRefreshing = it.projects.isNotEmpty()) }
 
             try {
@@ -88,7 +96,7 @@ class AppsViewModel @Inject constructor(
                     it.copy(
                         isLoading = false,
                         isRefreshing = false,
-                        errorMessage = e.message
+                        errorMessage = appContext.appString(R.string.app_data_error_network)
                     )
                 }
             }
@@ -169,14 +177,16 @@ class AppsViewModel @Inject constructor(
         deleting += projectId
         _uiState.update { state -> state.copy(projects = state.projects.filter { it.id != projectId }) }
         viewModelScope.launch {
-            try {
+            val failure = try {
                 projectRepository.deleteProject(projectId, userId)
+                null
             } catch (e: Exception) {
-                _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_delete_failed, e.message ?: "")) }
-            } finally {
-                deleting -= projectId
-                loadProjects()
+                appContext.appString(R.string.err_delete_failed, e.message ?: "")
             }
+            deleting -= projectId
+            // The reload clears errors when it works, so a failed delete is reported after it.
+            fetchProjects(userId)
+            if (failure != null) _uiState.update { it.copy(errorMessage = failure) }
         }
     }
 }
