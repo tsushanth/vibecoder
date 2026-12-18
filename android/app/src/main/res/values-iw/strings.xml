@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">ביטול</string>
     <string name="lifecycle_delete_done">נתוני השימוש שלך נמחקו. שיתוף נתוני השימוש כבוי.</string>
     <string name="lifecycle_delete_failed">לא ניתן למחוק כרגע. דבר לא השתנה. נסה שוב מאוחר יותר.</string>
+    <string name="preview_no_app_for_link">לא נמצאה אפליקציה לפתיחת הקישור הזה</string>
 </resources>

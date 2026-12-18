@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Цуцлах</string>
     <string name="lifecycle_delete_done">Таны ашиглалтын өгөгдөл устгагдлаа. Хуваалцах унтарсан.</string>
     <string name="lifecycle_delete_failed">Одоо устгаж чадсангүй. Юу ч өөрчлөгдөөгүй. Дараа дахин оролдоно уу.</string>
+    <string name="preview_no_app_for_link">Энэ холбоосыг нээх апп олдсонгүй</string>
 </resources>

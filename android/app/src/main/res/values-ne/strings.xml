@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">रद्द गर्नुहोस्</string>
     <string name="lifecycle_delete_done">तपाईंको प्रयोग डेटा मेटाइयो। प्रयोग साझेदारी बन्द छ।</string>
     <string name="lifecycle_delete_failed">अहिले मेटाउन सकिएन। केही पनि परिवर्तन भएन। कृपया पछि फेरि प्रयास गर्नुहोस्।</string>
+    <string name="preview_no_app_for_link">यो लिङ्क खोल्न कुनै एप फेला परेन</string>
 </resources>

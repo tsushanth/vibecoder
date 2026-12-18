@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.webkit.WebViewAssetLoader
+import com.kreativekoala.vibecoder.R
 import java.io.File
 
 /**
@@ -40,6 +41,9 @@ fun WebViewComposable(
         chrome.onError = onRuntimeError
         AndroidView(
             factory = { context ->
+                // The app's own origin stays in the WebView; every other link (WhatsApp, phone, mail, other sites) goes to the system.
+                val router = LinkRouter(host, null) { it.getString(R.string.preview_no_app_for_link) }
+                chrome.router = router
                 val files = WebViewAssetLoader.Builder()
                     .setDomain(host)
                     .addPathHandler("/", WebViewAssetLoader.InternalStoragePathHandler(context, bundleDir))
@@ -57,11 +61,16 @@ fun WebViewComposable(
                         displayZoomControls = false
                         // the files are on the device and change under the same address after a tweak
                         cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
+                        setSupportMultipleWindows(true) // window.open and target=_blank reach onCreateWindow (LinkRouting.kt)
+                        javaScriptCanOpenWindowsAutomatically = true
                     }
 
                     webViewClient = object : WebViewClient() {
                         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                             files.shouldInterceptRequest(request.url)
+
+                        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                            router.onNavigation(view, request)
                     }
                     webChromeClient = chrome
 
@@ -114,6 +123,9 @@ fun UrlWebViewComposable(
         chrome.onError = onRuntimeError
         AndroidView(
             factory = { context ->
+                // The preview's own host stays in the WebView; every other link (WhatsApp, phone, mail, other sites) goes to the system.
+                val router = LinkRouter(android.net.Uri.parse(url).host, null) { it.getString(R.string.preview_no_app_for_link) }
+                chrome.router = router
                 WebView(context).apply {
                     fillWhatItIsGiven()
                     settings.apply {
@@ -134,9 +146,14 @@ fun UrlWebViewComposable(
                         cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
                         // Views inside this app are not visits to a published app (the server leaves this marker out).
                         userAgentString = "$userAgentString VibeBuildApp"
+                        setSupportMultipleWindows(true) // window.open and target=_blank reach onCreateWindow (LinkRouting.kt)
+                        javaScriptCanOpenWindowsAutomatically = true
                     }
 
                     webViewClient = object : WebViewClient() {
+                        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                            router.onNavigation(view, request)
+
                         // The page itself (not a picture or script on it) could not be loaded: one of the moments the optional question may be asked.
                         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
                             super.onReceivedError(view, request, error)

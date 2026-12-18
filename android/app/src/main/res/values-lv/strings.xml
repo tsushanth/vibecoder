@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Atcelt</string>
     <string name="lifecycle_delete_done">Jūsu lietojuma dati ir izdzēsti. Kopīgošana ir izslēgta.</string>
     <string name="lifecycle_delete_failed">Šobrīd dzēst neizdevās. Nekas nav mainīts. Lūdzu, vēlāk mēģiniet vēlreiz.</string>
+    <string name="preview_no_app_for_link">Netika atrasta lietotne šīs saites atvēršanai</string>
 </resources>

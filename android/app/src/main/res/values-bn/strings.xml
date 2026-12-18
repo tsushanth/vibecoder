@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">বাতিল</string>
     <string name="lifecycle_delete_done">আপনার ব্যবহারের ডেটা মুছে ফেলা হয়েছে। ব্যবহার শেয়ার করা বন্ধ আছে।</string>
     <string name="lifecycle_delete_failed">এখন মুছতে পারা যায়নি। কিছুই পরিবর্তিত হয়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।</string>
+    <string name="preview_no_app_for_link">এই লিঙ্কটি খোলার জন্য কোনো অ্যাপ পাওয়া যায়নি</string>
 </resources>

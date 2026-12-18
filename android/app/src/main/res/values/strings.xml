@@ -685,4 +685,5 @@
     <string name="lifecycle_delete_cancel">Cancel</string>
     <string name="lifecycle_delete_done">Your usage data was deleted. Usage sharing is off.</string>
     <string name="lifecycle_delete_failed">Could not delete right now. Nothing was changed. Please try again later.</string>
+    <string name="preview_no_app_for_link">No app found to open this link</string>
 </resources>

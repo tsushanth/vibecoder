@@ -681,4 +681,5 @@
     <string name="lifecycle_delete_cancel">İptal</string>
     <string name="lifecycle_delete_done">Kullanım verileriniz silindi. Kullanım paylaşımı kapalı.</string>
     <string name="lifecycle_delete_failed">Şu anda silinemedi. Hiçbir şey değişmedi. Lütfen daha sonra tekrar deneyin.</string>
+    <string name="preview_no_app_for_link">Bu bağlantıyı açacak uygulama bulunamadı</string>
 </resources>

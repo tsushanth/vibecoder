@@ -683,4 +683,5 @@
     <string name="lifecycle_delete_cancel">Annulla</string>
     <string name="lifecycle_delete_done">I tuoi dati di utilizzo sono stati eliminati. La condivisione è disattivata.</string>
     <string name="lifecycle_delete_failed">Impossibile eliminare in questo momento. Non è cambiato nulla. Riprova più tardi.</string>
+    <string name="preview_no_app_for_link">Nessuna app trovata per aprire questo link</string>
 </resources>

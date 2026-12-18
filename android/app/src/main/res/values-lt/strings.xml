@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Atšaukti</string>
     <string name="lifecycle_delete_done">Jūsų naudojimo duomenys ištrinti. Bendrinimas išjungtas.</string>
     <string name="lifecycle_delete_failed">Šiuo metu ištrinti nepavyko. Niekas nepakeista. Bandykite vėliau.</string>
+    <string name="preview_no_app_for_link">Nerasta programos šiai nuorodai atidaryti</string>
 </resources>

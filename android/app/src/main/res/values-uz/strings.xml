@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Bekor qilish</string>
     <string name="lifecycle_delete_done">Foydalanish maʼlumotlaringiz oʻchirildi. Ulashish oʻchiq.</string>
     <string name="lifecycle_delete_failed">Hozir oʻchirib boʻlmadi. Hech narsa oʻzgarmadi. Keyinroq qayta urinib koʻring.</string>
+    <string name="preview_no_app_for_link">Bu havolani ochish uchun ilova topilmadi</string>
 </resources>

@@ -681,4 +681,5 @@
     <string name="lifecycle_delete_cancel">Cancelar</string>
     <string name="lifecycle_delete_done">Seus dados de uso foram excluídos. O compartilhamento está desativado.</string>
     <string name="lifecycle_delete_failed">Não foi possível excluir agora. Nada foi alterado. Tente novamente mais tarde.</string>
+    <string name="preview_no_app_for_link">Nenhum app encontrado para abrir este link</string>
 </resources>

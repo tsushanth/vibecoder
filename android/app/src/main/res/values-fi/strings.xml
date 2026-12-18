@@ -635,4 +635,5 @@
     <string name="lifecycle_delete_cancel">Peruuta</string>
     <string name="lifecycle_delete_done">Käyttötietosi poistettiin. Käyttötietojen jakaminen on pois päältä.</string>
     <string name="lifecycle_delete_failed">Poistaminen ei onnistunut juuri nyt. Mitään ei muutettu. Yritä myöhemmin uudelleen.</string>
+    <string name="preview_no_app_for_link">Tämän linkin avaamiseen ei löytynyt sovellusta</string>
 </resources>

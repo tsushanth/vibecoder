@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Otkaži</string>
     <string name="lifecycle_delete_done">Vaši podaci o korištenju su izbrisani. Dijeljenje je isključeno.</string>
     <string name="lifecycle_delete_failed">Trenutno nije moguće izbrisati. Ništa nije promijenjeno. Pokušajte ponovo kasnije.</string>
+    <string name="preview_no_app_for_link">Nije pronađena aplikacija za otvaranje ovog linka</string>
 </resources>

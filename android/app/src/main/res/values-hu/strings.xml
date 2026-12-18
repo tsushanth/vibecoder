@@ -635,4 +635,5 @@
     <string name="lifecycle_delete_cancel">Mégse</string>
     <string name="lifecycle_delete_done">A használati adataid törölve lettek. A megosztás ki van kapcsolva.</string>
     <string name="lifecycle_delete_failed">Most nem sikerült törölni. Semmi sem változott. Próbáld újra később.</string>
+    <string name="preview_no_app_for_link">Nem található alkalmazás a hivatkozás megnyitásához</string>
 </resources>

@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">റദ്ദാക്കുക</string>
     <string name="lifecycle_delete_done">നിങ്ങളുടെ ഉപയോഗ ഡാറ്റ ഇല്ലാതാക്കി. ഉപയോഗം പങ്കിടൽ ഓഫാണ്.</string>
     <string name="lifecycle_delete_failed">ഇപ്പോൾ ഇല്ലാതാക്കാൻ കഴിഞ്ഞില്ല. ഒന്നും മാറ്റിയിട്ടില്ല. ദയവായി പിന്നീട് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="preview_no_app_for_link">ഈ ലിങ്ക് തുറക്കാൻ ആപ്പൊന്നും കണ്ടെത്തിയില്ല</string>
 </resources>
