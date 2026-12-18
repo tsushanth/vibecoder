@@ -1,5 +1,14 @@
 # Deployed releases (Play)
 
+## Growth signals (#528), with #526 health check: vibecoder-api v161; 2026-12-18 ~18:25 UTC
+- main fa6a4a19 (#528 squash 0ee70cda). **vibecoder-api** v160 -> v161, image registry.fly.io/vibecoder-api:deployment-01MA56CE26XWJ0A35J8E3YMPZN, `flyctl deploy --remote-only` from a clean detached worktree of origin/main fa6a4a19. Parity: all 526 .js/.mjs/.json files under /app (node_modules excluded) are md5-equal to main. Rides along: #526 (`/api/health` check, now passing) and #531 (migration file only, already applied). claudevin deploy-notes: nothing waiting. No secret added or changed (`LANGUAGE_FIRST_ENABLED`, `COUNTRY_HEADER`, `EDGE_AUTH_SECRET` are not set).
+  - Live now: `build_*` events carry `prompt_lang` / `prompt_script` (lib/promptLanguage.js; the prompt text is not kept), and a signed-in person's events carry `internal` once the columns exist. #525's language-first label is under its own key `lf_lang` (flag off, nothing emitted).
+  - **Migration 20261218000300_growth_signals.sql NOT applied**: the Supabase apply needed a confirmation that expired unanswered. Until it is applied the API skips the locale / country / internal / project-language writes (logs `[growth] growth columns are not in the database yet`, retries every minute). It is additive; its duplicate-milestone delete matched 0 rows before the deploy (no `first_project` / `second_project` / `first_build_success` rows existed).
+  - Owner steps left, in #528's order: apply migration 300; fill `vibebuild_internal_accounts` from a private copy of `backend/supabase/backfill/internal_allowlist.example.sql`; run the preview, then the backfill; `node backend/scripts/backfill-prompt-lang.mjs` (dry run, then `--apply`); only then migration 400 (views).
+  - Rollback: `flyctl deploy -a vibecoder-api --image registry.fly.io/vibecoder-api:deployment-01MA53DWFPCEZ80S0776SBRWWF` (v160).
+- **vibebuild-web:** nothing to do. v64 (another session, 17:50 UTC) was built from main bd36b6e6, whose `web/` tree equals main fa6a4a19's, so it already has #522 (PostHog, switched on there) and #525 (language-first chips, `NEXT_PUBLIC_LANGUAGE_FIRST` not set).
+- **box231 / Android:** not touched (none of #522, #525, #528 changes `worker/` or `android/`).
+
 ## Per-maker AI budget, $10 backstop with alerts, clear AI-limit error (#523): vibe-proxy v34, vibecoder-api v159, box231; migration 014; 2026-12-18 ~17:25-17:35 UTC
 - main 9cd3bc8f (squash of #523). Numbers as built (owner decision 2026-12-18), all settings:
   - Maker budget per UTC day, summed across all the maker's apps (preview and published): free $0.25 (`MAKER_AI_DAILY_MICROS`=250000), Pro $1.25 (`MAKER_AI_DAILY_MICROS_PRO`=1250000), Team $5 (`MAKER_AI_DAILY_MICROS_TEAM`=5000000, the existing 20x Team factor). While VIBEBUILD_ALL_FREE is on, every account resolves to Pro: $1.25.
