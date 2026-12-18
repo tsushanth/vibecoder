@@ -42,7 +42,7 @@ object RiskPrompts {
         if (!LifecycleReporter.enabled) return
         val body = SignalPayload.answer(
             a.spec, chip, note, LifecycleReporter.installId(), LifecycleReporter.lastScreen(), LifecycleReporter.lastError(),
-            com.kreativekoala.vibecoder.BuildConfig.VERSION_NAME, Build.VERSION.SDK_INT, Locale.getDefault().toLanguageTag(), a.daysAway,
+            com.kreativekoala.vibecoder.BuildConfig.LIFECYCLE_VERSION, Build.VERSION.SDK_INT, Locale.getDefault().toLanguageTag(), a.daysAway,
         ) ?: return
         enqueueOrSend(context, body)
         enqueueOrSend(context, SignalPayload.event(a.spec, "answered"))

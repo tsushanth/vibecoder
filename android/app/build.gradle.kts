@@ -13,6 +13,17 @@ plugins {
     id("com.google.gms.google-services")
 }
 
+// Install lifecycle endpoint and per-app ingest key (see defaultConfig). The key never goes in the repo.
+val lifecycleBaseUrl = (project.findProperty("lifecycleBaseUrl") as String?)
+    ?: "https://shufmkocfnjnlwshqrue.supabase.co/functions/v1/lifecycle"
+val lifecycleAppKey = ((project.findProperty("lifecycleAppKey") ?: project.findProperty("vibebuildLifecycleKey")) as String?).orEmpty()
+if (lifecycleAppKey.isBlank() && gradle.startParameter.taskNames.any { it.endsWith("Release") }) {
+    throw GradleException(
+        "Release builds ship the install lifecycle ON and need its ingest key: add vibebuildLifecycleKey to " +
+            "~/.gradle/gradle.properties (Keychain item LIFECYCLE_KEY_VIBEBUILD) or pass -PlifecycleAppKey."
+    )
+}
+
 android {
     namespace = "com.kreativekoala.vibecoder"
     compileSdk = 36
@@ -28,12 +39,12 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
-        // Install lifecycle record (daily heartbeat) and the short questions after a problem. OFF unless ALL of these hold: this flag,
-        // a non-empty https base URL and key, and the person's Allow. Empty URL and key by default: nothing is sent, scheduled or recorded.
-        // Test build: `-PlifecycleDefault=true -PlifecycleBaseUrl=https://<ref>.supabase.co/functions/v1/lifecycle -PlifecycleAppKey=<key>`.
-        buildConfigField("boolean", "LIFECYCLE_DEFAULT", (project.findProperty("lifecycleDefault") as String?) ?: "false")
-        buildConfigField("String", "LIFECYCLE_BASE_URL", "\"${(project.findProperty("lifecycleBaseUrl") as String?) ?: ""}\"")
-        buildConfigField("String", "LIFECYCLE_APP_KEY", "\"${(project.findProperty("lifecycleAppKey") as String?) ?: ""}\"")
+        // Install lifecycle (daily check-in) and feedback questions. Owner 2026-12-18: ON in release builds (LIFECYCLE_DEFAULT is set
+        // per build type below); debug builds stay OFF unless built with -PlifecycleDefault=true, and then send "<version>-debug".
+        // The endpoint is public. The per-app key is a write-only ingest key kept out of the repo: `vibebuildLifecycleKey` in
+        // ~/.gradle/gradle.properties (Keychain item LIFECYCLE_KEY_VIBEBUILD) or -PlifecycleAppKey. A release build without it fails.
+        buildConfigField("String", "LIFECYCLE_BASE_URL", "\"$lifecycleBaseUrl\"")
+        buildConfigField("String", "LIFECYCLE_APP_KEY", "\"$lifecycleAppKey\"")
     }
 
     signingConfigs {
@@ -54,6 +65,8 @@ android {
 
     buildTypes {
         release {
+            buildConfigField("boolean", "LIFECYCLE_DEFAULT", (project.findProperty("lifecycleDefault") as String?) ?: "true")
+            buildConfigField("String", "LIFECYCLE_VERSION", "\"${defaultConfig.versionName}\"")
             isMinifyEnabled = false
             isShrinkResources = false
             signingConfig = signingConfigs.getByName("release")
@@ -61,6 +74,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        debug {
+            buildConfigField("boolean", "LIFECYCLE_DEFAULT", (project.findProperty("lifecycleDefault") as String?) ?: "false")
+            buildConfigField("String", "LIFECYCLE_VERSION", "\"${defaultConfig.versionName}-debug\"")
         }
     }
 
