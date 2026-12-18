@@ -12,10 +12,10 @@ import { noticeLanguage } from './devicenotice.js';
 export const flowCheckOn = (env = process.env) => env.FLOW_CHECK_ENABLED === 'true';
 
 // The same isolation as lib/browsercheck.js (kept here so this module stands alone on the build server, whose browsercheck.js is older).
-const CHECK_ORIGIN = 'https://app.check.invalid';
-const LAUNCH_ARGS = ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--proxy-server=http://127.0.0.1:9', '--proxy-bypass-list=<-loopback>', '--force-webrtc-ip-handling-policy=disable_non_proxied_udp'];
+export const CHECK_ORIGIN = 'https://app.check.invalid';
+export const LAUNCH_ARGS = ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--proxy-server=http://127.0.0.1:9', '--proxy-bypass-list=<-loopback>', '--force-webrtc-ip-handling-policy=disable_non_proxied_udp'];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml' };
-async function serveFromMemory(page, files) {
+export async function serveFromMemory(page, files) {
     await page.setRequestInterception(true);
     page.on('request', (req) => {
         const answer = () => {
@@ -30,12 +30,12 @@ async function serveFromMemory(page, files) {
     });
 }
 
-const TOKEN = 'Flowcheck Ana';
-const SKIP = /delet|remov|clear|reset|sign ?out|log ?out|cancel|close|undo|archive|borrar|eliminar|löschen|supprimer|excluir|refresh|reload|actualizar|share|export|copy|import|dark|theme|light mode|×|✕|🗑/i;
-const ADD = /add|save|create|new|submit|track|log|done|vote|pick|choose|join|sign ?up|send|post|\+|añadir|agregar|guardar|votar|adicionar|salvar|ajouter|enregistrer|voter|hinzufügen|speichern|abstimmen/i;
-const ORDER = /whats ?app|order|send|checkout|place|buy|pedido|pedir|encomendar|commander|commande|bestell|ordina|sipariş|pesan/i;
-const CONTROLS = 'button,[role=button],input[type=submit],a[href^="#"],[onclick]';
-const WA_URL = /^https:\/\/(?:wa\.me|api\.whatsapp\.com|web\.whatsapp\.com|(?:www\.)?whatsapp\.com)\//i;
+export const TOKEN = 'Flowcheck Ana';
+export const SKIP = /delet|remov|clear|reset|sign ?out|log ?out|cancel|close|undo|archive|borrar|eliminar|löschen|supprimer|excluir|refresh|reload|actualizar|share|export|copy|import|dark|theme|light mode|×|✕|🗑/i;
+export const ADD = /add|save|create|new|submit|track|log|done|vote|pick|choose|join|sign ?up|send|post|\+|añadir|agregar|guardar|votar|adicionar|salvar|ajouter|enregistrer|voter|hinzufügen|speichern|abstimmen/i;
+export const ORDER = /whats ?app|order|send|checkout|place|buy|pedido|pedir|encomendar|commander|commande|bestell|ordina|sipariş|pesan/i;
+export const CONTROLS = 'button,[role=button],input[type=submit],a[href^="#"],[onclick]';
+export const WA_URL = /^https:\/\/(?:wa\.me|api\.whatsapp\.com|web\.whatsapp\.com|(?:www\.)?whatsapp\.com)\//i;
 
 /** Which flow fits the app: 'whatsapp', 'shared', 'persist' or null (nothing to try). */
 export function flowKind(files, { slots = null, spec = null } = {}) {
@@ -95,7 +95,7 @@ export function createFlowStore(spec) {
 }
 
 // Runs inside the page after the in-memory fake (lib/vibeFake.js): vibe.db goes to the store above, and the visitor has their own id.
-const FLOW_SCRIPT = `
+export const FLOW_SCRIPT = `
 ;(function(){try{var v=window.vibe;if(!v||!v.db||!window.__vbFlowDb)return;var who=window.__vbFlowWho||'visitor-a';
 var call=function(req){return window.__vbFlowDb(who,req).then(function(r){if(r&&r.error){var e=new Error('vibe: '+r.error);e.status=r.status;e.code=r.error;throw e}return r})};
 v.db.from=function(t){return{select:function(o){var q=o||{};return call({op:'select',table:t,where:q.where,order:q.order,limit:q.limit,offset:q.offset})},insert:function(r){return call({op:'insert',table:t,rows:r})},update:function(s,w){return call({op:'update',table:t,set:s,where:w})},delete:function(w){return call({op:'delete',table:t,where:w})}}};
@@ -104,7 +104,7 @@ if(v.auth){var u={id:who,email:who+'@example.test'};v.auth.user=function(){retur
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function fill(page, name) {
+export async function fill(page, name) {
     await page.evaluate((name) => {
         document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),textarea').forEach((i) => {
             const t = (i.type || '').toLowerCase();
@@ -118,7 +118,7 @@ async function fill(page, name) {
 }
 
 /** Presses visible controls whose label matches `want` and not SKIP, in page order, at most `max`. Returns the labels pressed. */
-async function press(page, want, max = 30) {
+export async function press(page, want, max = 30) {
     const pressed = [];
     const total = await page.evaluate((sel) => document.querySelectorAll(sel).length, CONTROLS).catch(() => 0);
     for (let i = 0; i < Math.min(total, 60) && pressed.length < max; i++) {
@@ -137,13 +137,17 @@ async function press(page, want, max = 30) {
     return pressed;
 }
 
-const bodyText = (page) => page.evaluate(() => `${document.body ? document.body.innerText : ''}\n${[...document.querySelectorAll('input,textarea')].map((i) => i.value).join('\n')}`).catch(() => '');
-const shownText = (page) => page.evaluate(() => (document.body ? document.body.innerText : '')).catch(() => '');
+export const bodyText = (page) => page.evaluate(() => `${document.body ? document.body.innerText : ''}\n${[...document.querySelectorAll('input,textarea')].map((i) => i.value).join('\n')}`).catch(() => '');
+export const shownText = (page) => page.evaluate(() => (document.body ? document.body.innerText : '')).catch(() => '');
 
-async function openPage(context, files, { store, who, waSeen }) {
+/** phone: open at phone size (390x844, touch, a phone's user agent), as the self-test does; the main-flow check keeps the default. */
+export const PHONE = Object.freeze({ viewport: { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' });
+export async function openPage(context, files, { store, who, waSeen, phone = false, errors = null, acceptDialogs = false }) {
     const page = await context.newPage();
+    if (phone) { await page.setViewport(PHONE.viewport); await page.setUserAgent(PHONE.userAgent); }
+    if (errors) page.on('pageerror', (e) => errors.push(String(e?.message || e).slice(0, 200)));
     await serveFromMemory(page, files);
-    page.on('dialog', (d) => d.dismiss().catch(() => {}));
+    page.on('dialog', (d) => (acceptDialogs ? d.accept() : d.dismiss()).catch(() => {})); // the self-test confirms its own delete
     if (waSeen) {
         page.on('request', (req) => { if (WA_URL.test(req.url())) waSeen.push(req.url()); });
         await page.evaluateOnNewDocument(() => {

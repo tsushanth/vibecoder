@@ -5,15 +5,18 @@
 //   FLOW_CHECK_ENABLED   the app's main action is tried in a headless browser and the notes say what happened (lib/flowcheck.js)
 //   OPEN_QUESTIONS_ENABLED  for a client that can show them (open === true), nothing is asked before building: the build uses each
 //                        open question's default and reports the questions it left open (lib/openquestions.js)
+//   SELF_TEST_ENABLED    a new app is used at phone size (two visitors when shared), one repair on a failure, and a list of what passed,
+//                        failed and could not be tried goes back with the result (lib/selftest.js); it replaces the flow check's note
 import { analyzeNeeds } from './backendneeds.js';
 import { sharedAppsOn } from './sharedapps.js';
 import { appSlotsOn, detectSlots, mustAskQuestion, slotRules, slotProblems, addSampleNotice, withSlotNotes } from './appslots.js';
 import { flowCheckOn, flowKind, flowCheck, withFlowNote, flowRecord } from './flowcheck.js';
 import { parseSchemaFile, SCHEMA_FILE } from './dataschema.js';
 import { openQuestionsOn, openQuestionRules, openQuestionsFor, createOpenQuestionsRecorder } from './openquestions.js';
+import { selfTestOn, selfTestBuild, selfTestRecord } from './selftest.js';
 
 export function extrasFlags(env = process.env) {
-    return { shared: sharedAppsOn(env), slots: appSlotsOn(env), flow: flowCheckOn(env), openQuestions: openQuestionsOn(env) };
+    return { shared: sharedAppsOn(env), slots: appSlotsOn(env), flow: flowCheckOn(env), openQuestions: openQuestionsOn(env), selfTest: selfTestOn(env) };
 }
 
 /**
@@ -31,7 +34,8 @@ export function createBuildExtras({ kind = 'generate', words = '', ask = false, 
     const openMode = flags.openQuestions && open === true && isNew;
     const question = openMode ? null : mustAskQuestion(slots, { ask, kind });
     const recorder = openMode ? createOpenQuestionsRecorder() : null;
-    const used = { slots: !!slots, flow: null };
+    const used = { slots: !!slots, flow: null, selfTest: null };
+    const testing = flags.selfTest && isNew;
     let reported = null;
     return {
         slots,
@@ -57,7 +61,7 @@ export function createBuildExtras({ kind = 'generate', words = '', ask = false, 
         finish: (files) => (slots ? addSampleNotice(files, slots) : files),
         /** runFiles: the files as the browser check runs them. Never throws. */
         async verify(files, runFiles) {
-            if (!flags.flow) return null;
+            if (!flags.flow || used.selfTest?.ran) return null;
             try {
                 const parsed = typeof files?.[SCHEMA_FILE] === 'string' ? parseSchemaFile(files[SCHEMA_FILE]) : null;
                 const spec = parsed?.ok ? parsed.spec : null;
@@ -68,6 +72,23 @@ export function createBuildExtras({ kind = 'generate', words = '', ask = false, 
             }
             return used.flow;
         },
+        /** True when a new build gets the self-test (lib/selftest.js). */
+        selfTestOn: testing,
+        /**
+         * The self-test of the finished files, with one repair when something failed. forRun(files): the files as the browser runs
+         * them. repair: { llm, model, rules, prompt, check, scan } or null. Returns { files, report } (report null when off). Never throws.
+         */
+        async selfTest({ files, forRun, repair = null, run, maxMs } = {}) {
+            if (!testing) return { files, report: null };
+            try {
+                const parsed = typeof files?.[SCHEMA_FILE] === 'string' ? parseSchemaFile(files[SCHEMA_FILE]) : null;
+                const out = await selfTestBuild({ files, forRun, slots, spec: parsed?.ok ? parsed.spec : null, words, repair, ...(run && { run }), ...(maxMs && { maxMs }) });
+                used.selfTest = out.report;
+                return out;
+            } catch {
+                return { files, report: null };
+            }
+        },
         /** The build notes (only when the client asked for notes) with the slot sentences and the flow check's result. */
         notes: (notes) => {
             const start = notes || {};
@@ -75,6 +96,6 @@ export function createBuildExtras({ kind = 'generate', words = '', ask = false, 
             const out = used.flow ? withFlowNote(withSlots, used.flow, words) : withSlots;
             return Object.keys(out || {}).length ? out : notes;
         },
-        record: () => ({ ...(reported && { openQuestions: reported.ids }), ...(used.flow && { flow: flowRecord(used.flow) }), ...(slots?.whatsapp && { whatsapp: slots.whatsapp.mode }), ...(slots?.poll && { voters: slots.poll.identity }) }),
+        record: () => ({ ...(reported && { openQuestions: reported.ids }), ...(used.flow && { flow: flowRecord(used.flow) }), ...(used.selfTest && { selfTest: selfTestRecord(used.selfTest) }), ...(slots?.whatsapp && { whatsapp: slots.whatsapp.mode }), ...(slots?.poll && { voters: slots.poll.identity }) }),
     };
 }
