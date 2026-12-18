@@ -41,6 +41,7 @@ import { createStripeConnect, connectEnabled } from './services/stripeConnect.js
 import { createStripeConnectRouter, createStripeConnectReturnRouter } from './routes/stripeConnect.routes.js';
 import { supabase, supabaseAdmin } from './config/database.js';
 import { linkDeliveryEnabled, startExportSweep } from './lib/apkExport.js';
+import { startRepoDeletionSweep } from './lib/repoDeletionQueue.js';
 import { startTierSweep } from './services/tierSync.js';
 import { getSubscriptionStatus } from './services/subscriptionService.js';
 import { errorHandler } from './middleware/errorHandler.js';
@@ -235,6 +236,9 @@ if (process.env.NODE_ENV !== 'test' && Number(process.env.BUILD_INVARIANT_SWEEP_
 
 // One reminder the day after a first ready build (Android push, data only; lib/tweakReminder.js). TWEAK_REMINDER_MODE=off or TWEAK_REMINDER_SWEEP_MS=0 turns it off.
 if (process.env.NODE_ENV !== 'test' && Number(process.env.TWEAK_REMINDER_SWEEP_MS ?? 15 * 60_000) > 0) startTweakReminderSweep(createTweakReminder({ client: supabase, send: sendPushToUser }), Number(process.env.TWEAK_REMINDER_SWEEP_MS ?? 15 * 60_000));
+
+// Repos of deleted projects that the build server could not delete are retried until gone (lib/repoDeletionQueue.js). REPO_DELETE_RETRY_SWEEP_MS=0 turns it off.
+if (process.env.NODE_ENV !== 'test' && Number(process.env.REPO_DELETE_RETRY_SWEEP_MS ?? 30 * 60_000) > 0) startRepoDeletionSweep(() => ({ db: supabase }), Number(process.env.REPO_DELETE_RETRY_SWEEP_MS ?? 30 * 60_000));
 
 // Stored APK exports are removed an hour after they are made, on the API's own clock too (every export also sweeps). Only while link delivery is on.
 if (process.env.NODE_ENV !== 'test' && linkDeliveryEnabled()) startExportSweep(() => app.locals.storage || (supabaseAdmin || supabase).storage);

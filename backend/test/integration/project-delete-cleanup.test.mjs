@@ -193,3 +193,22 @@ test('a custom address goes with the project: its certificate is asked to be rem
         assert.deepEqual(tables.custom_domains, []);
     } finally { delete process.env.FLY_API_TOKEN; }
 });
+
+test('the repo is queued for retry before the project row is deleted, and a refused repo delete still deletes the project', async () => {
+    reset(); worker.status = 502; worker.body = '{"error":"Failed to delete repo"}';
+    const order = [];
+    fail = (q) => { if (q.table === 'vibebuild_repo_deletions' || (q.table === 'projects' && q.op === 'delete')) order.push({ table: q.table, op: q.op, payload: q.payload }); return null; };
+    const r = await del();
+    assert.equal(r.status, 200);
+    assert.deepEqual(order.map((o) => `${o.table}:${o.op}`), ['vibebuild_repo_deletions:upsert', 'projects:delete']);
+    assert.deepEqual(order[0].payload.map((x) => [x.repo_name, x.project_id]), [[`app-${A}`, A]]);
+    assert.deepEqual(ids(), [B]);
+});
+
+test('a failed queue write never blocks the delete', async () => {
+    reset();
+    fail = (q) => (q.table === 'vibebuild_repo_deletions' ? { code: '42P01', message: 'relation does not exist' } : null);
+    const r = await del();
+    assert.deepEqual([r.status, r.body], [200, { success: true }]);
+    assert.deepEqual(ids(), [B]);
+});

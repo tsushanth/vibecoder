@@ -59,6 +59,7 @@ import { costGuard, sendRefusal, isEstablished } from '../lib/costGuard.js';
 import { lookupUser, verifiedUserId } from '../lib/verifiedUser.js';
 import { decisionSink } from '../lib/costDecisions.js';
 import { cleanUpDeletedProject } from '../lib/projectCleanup.js';
+import { enqueueRepoDeletions } from '../lib/repoDeletionQueue.js';
 import { removeCustomDomains } from '../lib/appDataPurge.js';
 import { removeDomain as removeCustomDomain } from '../services/domainService.js';
 import { looksLikePastedCode } from '../lib/promptGuard.js';
@@ -3313,6 +3314,9 @@ router.delete('/:id', async (req, res) => {
         const domainStep = await removeCustomDomains({ db: supabase, deploymentIds: (siteRows || []).map((d) => d.id), removeDomain: req.app.locals.removeDomain || removeCustomDomain });
         // Whatever is left (the purge switch is off, or its removal failed) goes now, so no certificate outlives its app.
         await releaseDomainsForProjects([id]);
+
+        // Queue the repo before the rows go, so a repo the build server cannot delete now is retried later (lib/repoDeletionQueue.js).
+        await enqueueRepoDeletions(supabase, [id]);
 
         // Remove the project's deployments first: they reference the project, so leaving the row (even marked deleted) made
         // deleting any published project fail with a foreign key error.
