@@ -35,6 +35,8 @@ import { createAppAnalyticsRouter } from './routes/appAnalytics.routes.js';
 import { createAutopilotRouter, createAutopilotAdminRouter } from './routes/autopilot.routes.js';
 import { autopilot, autopilotStore } from './lib/autopilotInstance.js';
 import { startAutopilotSweep } from './lib/autopilot.js';
+import { createOffersRouter } from './routes/offers.routes.js';
+import { winbackOffer } from './lib/winbackOfferInstance.js';
 import { createActivityRecorder } from './lib/activity.js';
 import Stripe from 'stripe';
 import { createProxyAdmin } from './services/proxyAdmin.js';
@@ -99,6 +101,8 @@ app.use('/api/projects/:id/analytics', cors({ origin: WEB_ORIGINS }), createAppA
 // Autopilot (docs/AUTOPILOT.md): creator card (token only, its own CORS) and the owner's log (worker key). Off unless AUTOPILOT_ENABLED is set.
 app.use('/api/projects/:id/autopilot', cors({ origin: WEB_ORIGINS }), createAutopilotRouter({ autopilot }));
 app.use('/api/admin/autopilot', createAutopilotAdminRouter({ autopilot, store: autopilotStore }));
+// Win-back offer for Autopilot's Pro (lib/winbackOffer.js): eligible only once the Autopilot Pro gate is on.
+app.use('/api/offers', cors({ origin: WEB_ORIGINS }), createOffersRouter({ winback: winbackOffer }));
 // Exported Android apps: anonymous first/daily open pings and counted APK download links (lib/apkUsage.js). No CORS: the app's
 // no-cors ping never reads the answer, and the download link is opened by the browser.
 app.use('/api/apk', createApkUsageRouter());

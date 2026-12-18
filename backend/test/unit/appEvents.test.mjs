@@ -241,3 +241,10 @@ test('two language labels, two keys: prompt_lang is the growth vocabulary only, 
     assert.deepEqual(cleanProps({ prompt_lang: 'ar-script', lf_lang: 'ar-script' }), { lf_lang: 'ar-script' });
     for (const t of ['Lista de pedidos', 'jane@example.com', 'EN', '']) assert.deepEqual(cleanProps({ prompt_lang: t, lf_lang: t }), {}, t);
 });
+
+test('Autopilot events: on, off and gate hit are known; the gate hit keeps needs_pro and an Autopilot surface', () => {
+    for (const e of ['autopilot_on', 'autopilot_off', 'autopilot_gate_hit']) assert.ok(EVENTS.includes(e), e);
+    assert.deepEqual(cleanProps({ needs_pro: true, surface: 'sweep' }), { needs_pro: true, surface: 'sweep' });
+    assert.deepEqual(cleanProps({ needs_pro: 'yes', surface: 'elsewhere' }), {});
+    assert.deepEqual(cleanProps({ surface: 'banner' }), { surface: 'banner' }, 'promo surfaces still pass');
+});

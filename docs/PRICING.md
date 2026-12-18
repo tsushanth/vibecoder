@@ -16,7 +16,10 @@ These are `VIBEBUILD_FAIR_USE_DAILY_GENERATIONS` and `VIBEBUILD_FAIR_USE_TWEAKS_
 The global daily spend ceiling in `backend/lib/costGuard.js` is a guard against runaway cost, not a pricing tool. It scales with active
 creators, so it should not refuse normal use (see `docs/security-cost-guard.md`).
 
-## Pro, $9.99 a month
+## Pro, $9.99 a month or $89.99 a year
+
+Price set 2026-12-19 (owner: "your pick"): $9.99 a month, $89.99 a year, on Play and the web. Pro's paid feature is Autopilot only
+(everything else stays free under all-free mode). The Play base plans still need their price changed and activating; see docs/DEPLOYED.md.
 
 Pro will cover:
 

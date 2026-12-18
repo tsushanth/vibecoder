@@ -1,6 +1,8 @@
 // Autopilot (docs/AUTOPILOT.md, lib/autopilot.js). Creator routes, mounted at /api/projects/:id/autopilot, identity from the verified
 // access token only:
-//   GET    /                                   -> { available:false } | { available, enabled, goal, goals, published, needs_pro, now, current, history }
+//   GET    /  [?surface=android|web]           -> { available:false } | { available, enabled, goal, goals, published, needs_pro, pro_gate, paused,
+//                                                 grandfathered_until, now, current, history }
+//   402 { code: 'needs_pro' } from PUT (switching on) and approve when the Pro gate is on (AUTOPILOT_PRO_GATE; lib/autopilot.js)
 //   PUT    /            { enabled, goal, lang } -> the saved setting
 //   POST   /proposals/:pid/approve              -> 202 { proposal }   (the change runs in the background; poll GET)
 //   POST   /proposals/:pid/skip                 -> { proposal }
@@ -34,13 +36,13 @@ export function createAutopilotRouter({ autopilot, verifyUser = verifiedUserId, 
     };
     router.get('/', async (req, res) => {
         res.set('Cache-Control', 'private, no-store');
-        try { const u = await who(req, res); if (!u) return; res.json(await autopilot.status(req.params.id, u)); } catch (e) { fail(res, e, report, 'status'); }
+        try { const u = await who(req, res); if (!u) return; res.json(await autopilot.status(req.params.id, u, { surface: typeof req.query.surface === 'string' ? req.query.surface.slice(0, 16) : 'card' })); } catch (e) { fail(res, e, report, 'status'); }
     });
     router.put('/', async (req, res) => {
         try {
             const u = await who(req, res); if (!u) return;
             const b = req.body || {};
-            const s = await autopilot.configure(req.params.id, u, { enabled: typeof b.enabled === 'boolean' ? b.enabled : undefined, goal: typeof b.goal === 'string' ? b.goal : undefined, lang: typeof b.lang === 'string' ? b.lang.slice(0, 16) : undefined });
+            const s = await autopilot.configure(req.params.id, u, { enabled: typeof b.enabled === 'boolean' ? b.enabled : undefined, goal: typeof b.goal === 'string' ? b.goal : undefined, lang: typeof b.lang === 'string' ? b.lang.slice(0, 16) : undefined, surface: typeof b.surface === 'string' ? b.surface.slice(0, 16) : 'card' });
             res.json({ success: true, enabled: s.enabled, goal: s.goal });
         } catch (e) { fail(res, e, report, 'configure'); }
     });

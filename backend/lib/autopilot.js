@@ -7,7 +7,12 @@
 // Switches (Fly secrets on vibecoder-api):
 //   AUTOPILOT_ENABLED     unset/off = nothing (routes say available:false, the sweep does not start); "allowlist" = only the accounts in
 //                         AUTOPILOT_ALLOWLIST (comma separated user ids); "true" = every creator who switches it on for an app.
-//   AUTOPILOT_PRO_GATE    "true" = switching it on needs Pro (docs/PRICING.md). Off by default: charging is off until the owner decides.
+//   AUTOPILOT_PRO_GATE    "true" = Autopilot needs Pro (docs/PRICING.md): switching it on, new weekly proposals and approving a proposal
+//                         made after the gate started. Off by default: charging is off until the owner decides. Never gated: undo, skip,
+//                         measuring and the card's history.
+//   AUTOPILOT_GATE_START  ISO time the gate started. An app whose Autopilot setting was made and switched on before it keeps Autopilot free
+//                         for AUTOPILOT_GRANDFATHER_DAYS (default 14) after it, and a proposal made before it can still be approved.
+//                         Unset with the gate on: no grandfathering at all.
 //   AUTOPILOT_MINUTE      minute of the hour for the sweep (default 7, before the notification job at 17).
 // No fully automatic mode in v1: every change waits for the creator.
 //
@@ -43,8 +48,30 @@ export function autopilotConfig(env = process.env) {
     const mode = raw === 'allowlist' ? 'allowlist' : truthy(raw) ? 'all' : 'off';
     const allowlist = new Set(String(env.AUTOPILOT_ALLOWLIST || '').split(/[\s,]+/).map((s) => s.trim().toLowerCase()).filter((s) => UUID.test(s)));
     const minute = Math.min(59, Math.max(0, Number.parseInt(env.AUTOPILOT_MINUTE ?? '7', 10) || 0));
-    return { mode, allowlist, proGate: truthy(env.AUTOPILOT_PRO_GATE), minute };
+    const startMs = Date.parse(String(env.AUTOPILOT_GATE_START ?? '').trim());
+    const days = Number.parseInt(String(env.AUTOPILOT_GRANDFATHER_DAYS ?? '').trim(), 10);
+    return { mode, allowlist, proGate: truthy(env.AUTOPILOT_PRO_GATE), minute,
+        gateStart: Number.isFinite(startMs) ? startMs : null, grandfatherDays: Number.isInteger(days) && days >= 0 ? days : 14 };
 }
+
+/**
+ * When an app's Autopilot stays free after the gate started, as ms since epoch, or null. Only for a setting made before the gate start
+ * and switched on now (switching it on again later needs Pro, see configure), and only while the gate is on.
+ */
+export function grandfatheredUntil(setting, cfg = autopilotConfig()) {
+    if (!cfg.proGate || cfg.gateStart == null || !setting?.enabled) return null;
+    const made = Date.parse(String(setting.created_at || ''));
+    if (!Number.isFinite(made) || made >= cfg.gateStart) return null;
+    return cfg.gateStart + cfg.grandfatherDays * DAY;
+}
+/** A proposal made before the gate started can still be approved (it was offered for free). */
+export function madeBeforeGate(proposal, cfg = autopilotConfig()) {
+    if (cfg.gateStart == null) return false;
+    const t = Date.parse(String(proposal?.created_at || ''));
+    return Number.isFinite(t) && t < cfg.gateStart;
+}
+export const GATE_SURFACES = Object.freeze(['card', 'android', 'web', 'sweep', 'approve', 'api']);
+const surfaceOf = (s) => (GATE_SURFACES.includes(s) ? s : 'api');
 /** Whether Autopilot exists at all for this person (not whether it is on for an app). */
 export function allowedFor(userId, cfg = autopilotConfig()) {
     if (cfg.mode === 'all') return true;
@@ -291,6 +318,23 @@ export function createAutopilot({ store, costGuard, changes, isPro = async () =>
     recordLlm = () => {}, env = process.env, now = () => Date.now(), log = (m) => console.warn(m), events = null, timeoutMs = 30_000 } = {}) {
     const cfg = () => autopilotConfig(env);
     const emit = (name, userId, props = {}) => { try { events?.emit?.(name, { userId, props }); } catch { /* counting only */ } };
+    // autopilot_gate_hit: someone met the Pro gate (the win-back rule reads these). At most once per person, surface and UTC day per
+    // process, so the card's polling and the hourly sweep do not write a row each time.
+    const gateHits = new Map();
+    const gateHit = (userId, surface) => {
+        const key = `${userId}:${surfaceOf(surface)}:${dayOf(now())}`;
+        if (gateHits.has(key)) return;
+        if (gateHits.size > 20_000) gateHits.clear();
+        gateHits.set(key, true);
+        emit('autopilot_gate_hit', userId, { needs_pro: true, surface: surfaceOf(surface) });
+    };
+    /** Pro, or not gated: { pro, until } where until is the grandfather end (ms) or null. */
+    async function access(userId, setting, c) {
+        if (!c.proGate) return { pro: true, until: null };
+        const pro = await isPro(userId).catch(() => false);
+        const g = grandfatheredUntil(setting, c);
+        return { pro, until: g != null && now() < g ? g : null };
+    }
 
     async function ownedProject(projectId, userId) {
         if (!UUID.test(String(projectId || ''))) throw new AutopilotError('not_found', 404);
@@ -308,7 +352,7 @@ export function createAutopilot({ store, costGuard, changes, isPro = async () =>
     const metricValue = (m, goal) => Number(m?.[goal]) || 0;
 
     /** GET: everything the card shows. */
-    async function status(projectId, userId) {
+    async function status(projectId, userId, { surface = 'card' } = {}) {
         const c = cfg();
         if (!allowedFor(userId, c)) return { available: false };
         const project = await ownedProject(projectId, userId);
@@ -316,15 +360,22 @@ export function createAutopilot({ store, costGuard, changes, isPro = async () =>
         const t = now();
         const last7 = await store.metric(projectId, addDays(dayOf(t), -6), dayOf(t)).catch(() => ({}));
         const code = codeExcerpt(project.bundle, 200_000);
-        const pro = c.proGate ? await isPro(userId).catch(() => false) : true;
+        const { pro, until } = await access(userId, setting, c);
         const current = proposals.find((p) => OPEN.includes(p.status)) || null;
+        const needsPro = c.proGate && !pro && until == null;
+        // Switched on, not Pro and past any grandfather window: no new proposals (undo, skip and history still work).
+        const paused = needsPro && !!setting?.enabled;
+        if (needsPro && project.published_url) gateHit(userId, surface);
         return {
             available: true,
             enabled: !!setting?.enabled,
             goal: setting?.goal || 'visitors',
             goals: usesAuth(code) ? GOALS : GOALS.filter((g) => g !== 'signups'),
             published: !!project.published_url,
-            needs_pro: c.proGate && !pro,
+            needs_pro: needsPro,
+            pro_gate: c.proGate,
+            paused,
+            grandfathered_until: c.proGate && !pro && until != null ? new Date(until).toISOString() : null,
             now: { visitors: Number(last7.visitors) || 0, returning: Number(last7.returning) || 0, signups: Number(last7.signups) || 0 },
             current: publicProposal(current, t),
             history: proposals.filter((p) => p !== current && p.status !== 'dropped').slice(0, 8).map((p) => publicProposal(p, t)),
@@ -332,7 +383,7 @@ export function createAutopilot({ store, costGuard, changes, isPro = async () =>
     }
 
     /** PUT: switch on or off, pick the goal. Switching on asks for the first proposal at once (when this week has none). */
-    async function configure(projectId, userId, { enabled, goal, lang } = {}) {
+    async function configure(projectId, userId, { enabled, goal, lang, surface = 'card' } = {}) {
         const c = cfg();
         if (!allowedFor(userId, c)) throw new AutopilotError('not_available', 404);
         const project = await ownedProject(projectId, userId);
@@ -341,7 +392,11 @@ export function createAutopilot({ store, costGuard, changes, isPro = async () =>
         if (!GOALS.includes(next.goal)) throw new AutopilotError('bad_goal');
         if (next.enabled && !project.published_url) throw new AutopilotError('not_published', 409);
         if (next.goal === 'signups' && !usesAuth(codeExcerpt(project.bundle, 200_000))) throw new AutopilotError('no_sign_in', 409);
-        if (next.enabled && c.proGate && !(await isPro(userId).catch(() => false))) throw new AutopilotError('needs_pro', 402);
+        if (next.enabled && c.proGate) {
+            // A grandfathered app that stays on may still change its goal; switching on (again) needs Pro.
+            const a = await access(userId, prev, c);
+            if (!a.pro && !(prev?.enabled && a.until != null)) { gateHit(userId, surface); throw new AutopilotError('needs_pro', 402); }
+        }
         const saved = await store.saveSetting(next);
         if (next.enabled !== !!prev?.enabled) emit(next.enabled ? 'autopilot_on' : 'autopilot_off', userId, { goal: next.goal });
         if (next.enabled && !prev?.enabled) void propose(projectId).catch(() => {});
@@ -384,6 +439,11 @@ export function createAutopilot({ store, costGuard, changes, isPro = async () =>
         const history = await store.proposals(projectId, 20);
         if (history.some((p) => OPEN.includes(p.status))) return { skipped: 'open' };
         if (history.some((p) => p.week === week)) return { skipped: 'this_week' };
+        const c = cfg();
+        if (c.proGate) {
+            const a = await access(setting.user_id, setting, c);
+            if (!a.pro && a.until == null) { gateHit(setting.user_id, 'sweep'); return { skipped: 'needs_pro' }; }
+        }
         const code = codeExcerpt(project.bundle, MAX_CODE_CHARS);
         if (!code) return { skipped: 'no_code' };
         const last = await store.metric(projectId, addDays(dayOf(t), -6), dayOf(t));
@@ -429,6 +489,11 @@ export function createAutopilot({ store, costGuard, changes, isPro = async () =>
         const p = await ownedProposal(projectId, proposalId, userId);
         if (p.status !== 'proposed') throw new AutopilotError('not_open', 409, { current: p.status });
         if (now() - Date.parse(p.created_at) > PROPOSAL_DAYS * DAY) { await store.moveProposal(p.id, ['proposed'], { status: 'expired' }); throw new AutopilotError('expired', 409); }
+        const c = cfg();
+        if (c.proGate && !madeBeforeGate(p, c)) {
+            const a = await access(userId, await store.setting(projectId), c);
+            if (!a.pro && a.until == null) { gateHit(userId, 'approve'); throw new AutopilotError('needs_pro', 402); }
+        }
         const t = now(); const w = beforeWindow(t);
         const before = await store.metric(projectId, w.from, w.to);
         const moved = await store.moveProposal(p.id, ['proposed'], { status: 'making', decided_at: new Date(t).toISOString(), before_from: w.from, before_to: w.to, before_value: metricValue(before, p.goal), before_visitors: Number(before.visitors) || 0 });

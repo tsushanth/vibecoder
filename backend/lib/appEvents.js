@@ -114,6 +114,12 @@ export const EVENTS = Object.freeze([
     'first_project',
     'second_project',
     'first_build_success',
+    // Autopilot (lib/autopilot.js). autopilot_on / autopilot_off: the creator switched it on or off for an app. autopilot_gate_hit: the
+    // Pro gate (AUTOPILOT_PRO_GATE) met this person: props.needs_pro true and props.surface (card, android, web, sweep, approve, api);
+    // at most once per person, surface and day. The win-back offer (lib/winbackOffer.js) reads all three.
+    'autopilot_on',
+    'autopilot_off',
+    'autopilot_gate_hit',
 ]);
 const EVENT_SET = new Set(EVENTS);
 
@@ -132,6 +138,8 @@ export const GUARD_MODES = Object.freeze(['report', 'enforce']);
 // Where a channel promotion was shown. The start payloads the bot sees for the same surfaces: banner=app, create_card=app_card,
 // post_build=app_build, account_row=app_settings, web_home=web_home, web_connect=web_connect (the two web ones are measured in Gaugemint).
 export const PROMO_SURFACES = Object.freeze(['banner', 'create_card', 'post_build', 'account_row', 'web_home', 'web_connect']);
+// Where the Autopilot Pro gate met someone (autopilot_gate_hit); the same list as GATE_SURFACES in lib/autopilot.js.
+export const AUTOPILOT_GATE_SURFACES = Object.freeze(['card', 'android', 'web', 'sweep', 'approve', 'api']);
 export const SURVEY_CHOICES = Object.freeze(['game_or_fun', 'personal_tool', 'work_or_business', 'learning', 'just_trying', 'something_else', 'dismissed']);
 // Short machine codes only: the build-failure classes (lib/buildFailure.js FAIL_CLASS) plus a few transport outcomes.
 export const ERROR_CODES = Object.freeze([
@@ -182,7 +190,8 @@ const PROP_VALIDATORS = Object.freeze({
     count: intIn(1, 1_000_000),
     format: oneOf(['csv', 'json']),
     choice: oneOf(SURVEY_CHOICES),
-    surface: oneOf(PROMO_SURFACES),
+    surface: oneOf([...PROMO_SURFACES, ...AUTOPILOT_GATE_SURFACES]),
+    needs_pro: bool,
     push_kind: oneOf(PUSH_KINDS),
     push_outcome: oneOf(PUSH_OUTCOMES),
     notifications_enabled: bool,
