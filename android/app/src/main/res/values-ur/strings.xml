@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">منسوخ کریں</string>
     <string name="lifecycle_delete_done">آپ کا استعمال کا ڈیٹا حذف کر دیا گیا ہے۔ استعمال کا اشتراک بند ہے۔</string>
     <string name="lifecycle_delete_failed">ابھی حذف نہیں ہو سکا۔ کچھ تبدیل نہیں ہوا۔ براہ کرم بعد میں دوبارہ کوشش کریں۔</string>
+    <string name="preview_no_app_for_link">اس لنک کو کھولنے کے لیے کوئی ایپ نہیں ملی</string>
 </resources>

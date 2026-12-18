@@ -681,4 +681,5 @@
     <string name="lifecycle_delete_cancel">Annuleren</string>
     <string name="lifecycle_delete_done">Je gebruiksgegevens zijn verwijderd. Het delen van gebruik staat uit.</string>
     <string name="lifecycle_delete_failed">Verwijderen lukt nu niet. Er is niets gewijzigd. Probeer het later opnieuw.</string>
+    <string name="preview_no_app_for_link">Geen app gevonden om deze link te openen</string>
 </resources>

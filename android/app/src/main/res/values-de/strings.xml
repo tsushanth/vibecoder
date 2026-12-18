@@ -683,4 +683,5 @@
     <string name="lifecycle_delete_cancel">Abbrechen</string>
     <string name="lifecycle_delete_done">Deine Nutzungsdaten wurden gelöscht. Die Weitergabe ist ausgeschaltet.</string>
     <string name="lifecycle_delete_failed">Löschen ist gerade nicht möglich. Es wurde nichts geändert. Bitte versuche es später erneut.</string>
+    <string name="preview_no_app_for_link">Keine App zum Öffnen dieses Links gefunden</string>
 </resources>

@@ -635,4 +635,5 @@
     <string name="lifecycle_delete_cancel">Zrušit</string>
     <string name="lifecycle_delete_done">Vaše data o používání byla smazána. Sdílení je vypnuto.</string>
     <string name="lifecycle_delete_failed">Nyní nelze smazat. Nic se nezměnilo. Zkuste to prosím později.</string>
+    <string name="preview_no_app_for_link">Pro otevření tohoto odkazu nebyla nalezena žádná aplikace</string>
 </resources>

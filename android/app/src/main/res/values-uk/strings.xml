@@ -635,4 +635,5 @@
     <string name="lifecycle_delete_cancel">Скасувати</string>
     <string name="lifecycle_delete_done">Ваші дані про використання видалено. Передавання вимкнено.</string>
     <string name="lifecycle_delete_failed">Зараз видалити не вдалося. Нічого не змінено. Спробуйте пізніше.</string>
+    <string name="preview_no_app_for_link">Не знайдено застосунок для відкриття цього посилання</string>
 </resources>

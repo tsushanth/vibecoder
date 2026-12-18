@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Avbryt</string>
     <string name="lifecycle_delete_done">Bruksdataene dine er slettet. Deling av bruk er slått av.</string>
     <string name="lifecycle_delete_failed">Kunne ikke slette akkurat nå. Ingenting er endret. Prøv igjen senere.</string>
+    <string name="preview_no_app_for_link">Fant ingen app som kan åpne denne lenken</string>
 </resources>

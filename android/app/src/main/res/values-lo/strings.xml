@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">ຍົກເລີກ</string>
     <string name="lifecycle_delete_done">ຂໍ້ມູນການນຳໃຊ້ຂອງທ່ານຖືກລຶບແລ້ວ. ການແບ່ງປັນການນຳໃຊ້ຖືກປິດ.</string>
     <string name="lifecycle_delete_failed">ບໍ່ສາມາດລຶບໄດ້ໃນຕອນນີ້. ບໍ່ມີຫຍັງປ່ຽນແປງ. ກະລຸນາລອງໃໝ່ພາຍຫຼັງ.</string>
+    <string name="preview_no_app_for_link">ບໍ່ພົບແອັບທີ່ຈະເປີດລິ້ງນີ້</string>
 </resources>

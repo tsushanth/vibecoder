@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Tühista</string>
     <string name="lifecycle_delete_done">Sinu kasutusandmed kustutati. Kasutuse jagamine on välja lülitatud.</string>
     <string name="lifecycle_delete_failed">Praegu ei saanud kustutada. Midagi ei muudetud. Proovi hiljem uuesti.</string>
+    <string name="preview_no_app_for_link">Selle lingi avamiseks ei leitud ühtegi rakendust</string>
 </resources>

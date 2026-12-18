@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Скасаваць</string>
     <string name="lifecycle_delete_done">Вашы даныя пра выкарыстанне выдалены. Абмен данымі выключаны.</string>
     <string name="lifecycle_delete_failed">Зараз выдаліць не атрымалася. Нічога не змянілася. Паспрабуйце пазней.</string>
+    <string name="preview_no_app_for_link">Не знойдзена праграма, каб адкрыць гэту спасылку</string>
 </resources>

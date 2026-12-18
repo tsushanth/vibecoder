@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Ghairi</string>
     <string name="lifecycle_delete_done">Data yako ya matumizi imefutwa. Kushiriki matumizi kumezimwa.</string>
     <string name="lifecycle_delete_failed">Haikuweza kufuta sasa. Hakuna kilichobadilishwa. Tafadhali jaribu tena baadaye.</string>
+    <string name="preview_no_app_for_link">Hakuna programu iliyopatikana ya kufungua kiungo hiki</string>
 </resources>

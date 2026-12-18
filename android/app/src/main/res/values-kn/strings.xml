@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">ರದ್ದುಗೊಳಿಸಿ</string>
     <string name="lifecycle_delete_done">ನಿಮ್ಮ ಬಳಕೆಯ ಡೇಟಾವನ್ನು ಅಳಿಸಲಾಗಿದೆ. ಬಳಕೆಯ ಹಂಚಿಕೆ ಆಫ್ ಆಗಿದೆ.</string>
     <string name="lifecycle_delete_failed">ಈಗ ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಏನೂ ಬದಲಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="preview_no_app_for_link">ಈ ಲಿಂಕ್ ತೆರೆಯಲು ಯಾವುದೇ ಆ್ಯಪ್ ಕಂಡುಬಂದಿಲ್ಲ</string>
 </resources>

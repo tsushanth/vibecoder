@@ -635,4 +635,5 @@
     <string name="lifecycle_delete_cancel">Anulează</string>
     <string name="lifecycle_delete_done">Datele tale de utilizare au fost șterse. Partajarea este dezactivată.</string>
     <string name="lifecycle_delete_failed">Acum nu s-a putut șterge. Nu s-a modificat nimic. Încearcă din nou mai târziu.</string>
+    <string name="preview_no_app_for_link">Nu s-a găsit nicio aplicație pentru a deschide acest link</string>
 </resources>

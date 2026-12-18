@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Cancel·la</string>
     <string name="lifecycle_delete_done">S\'han eliminat les teves dades d\'ús. L\'intercanvi d\'ús està desactivat.</string>
     <string name="lifecycle_delete_failed">Ara no s\'ha pogut eliminar. No s\'ha canviat res. Torna-ho a provar més tard.</string>
+    <string name="preview_no_app_for_link">No s\'ha trobat cap aplicació per obrir aquest enllaç</string>
 </resources>

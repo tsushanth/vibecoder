@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Anulo</string>
     <string name="lifecycle_delete_done">Të dhënat e tua të përdorimit u fshinë. Ndarja e përdorimit është çaktivizuar.</string>
     <string name="lifecycle_delete_failed">Tani nuk u fshi dot. Asgjë nuk u ndryshua. Provo përsëri më vonë.</string>
+    <string name="preview_no_app_for_link">Nuk u gjet asnjë aplikacion për të hapur këtë lidhje</string>
 </resources>

@@ -3,6 +3,7 @@ package com.kreativekoala.vibecoder.ui.preview
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import android.os.Message
 import android.util.Log
 import android.webkit.ConsoleMessage
 import android.webkit.MimeTypeMap
@@ -39,6 +40,12 @@ class FilePickerChromeClient(
 
     /** Told what the app threw; set by a screen that offers to fix it. */
     var onError: ((String) -> Unit)? = null
+
+    /** Where window.open and target=_blank go (LinkRouting.kt); set by the view. Without one, no new window opens. */
+    var router: LinkRouter? = null
+
+    override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean =
+        router?.onCreateWindow(view, isUserGesture, resultMsg) ?: false
 
     override fun onConsoleMessage(consoleMessage: ConsoleMessage): Boolean {
         val tell = onError ?: return false

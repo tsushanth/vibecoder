@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">ரத்துசெய்</string>
     <string name="lifecycle_delete_done">உங்கள் பயன்பாட்டுத் தரவு நீக்கப்பட்டது. பயன்பாட்டுப் பகிர்வு அணைக்கப்பட்டுள்ளது.</string>
     <string name="lifecycle_delete_failed">இப்போது நீக்க முடியவில்லை. எதுவும் மாற்றப்படவில்லை. பிறகு மீண்டும் முயலவும்.</string>
+    <string name="preview_no_app_for_link">இந்த இணைப்பைத் திறக்க ஆப்ஸ் எதுவும் கிடைக்கவில்லை</string>
 </resources>

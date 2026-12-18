@@ -683,4 +683,5 @@
     <string name="lifecycle_delete_cancel">Annuler</string>
     <string name="lifecycle_delete_done">Vos données d\'utilisation ont été supprimées. Le partage est désactivé.</string>
     <string name="lifecycle_delete_failed">Suppression impossible pour le moment. Rien n\'a été modifié. Réessayez plus tard.</string>
+    <string name="preview_no_app_for_link">Aucune application trouvée pour ouvrir ce lien</string>
 </resources>
