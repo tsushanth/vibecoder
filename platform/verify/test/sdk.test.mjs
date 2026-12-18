@@ -35,7 +35,9 @@ test('M-4: vibe.js is byte-identical to the one on main, and so is the worker co
     // sides: before the block reached main only this checkout carries it, afterwards main carries it too.
     // The vibe.pay.confirm block (honest payments) is cut out of both sides too, for the same reason.
     const PAY_CONFIRM = /\n  \/\* BEGIN vibe\.pay\.confirm \*\/[\s\S]*?\/\* END vibe\.pay\.confirm \*\/\n/;
-    const cut = (s) => withSdkFlags(s, {}).replace(PAY_CONFIRM, '');
+    // The vibe.ai.limit blocks (the clear "AI limit reached" error of the per-maker AI budget) are cut out of both sides too.
+    const AI_LIMIT = /\n *\/\* BEGIN vibe\.ai\.limit \*\/[\s\S]*?\/\* END vibe\.ai\.limit \*\/(?=\n)/g;
+    const cut = (s) => withSdkFlags(s, {}).replace(PAY_CONFIRM, '').replace(AI_LIMIT, '');
     const base = cut(main);
     assert.equal(cut(VIBE), base, 'platform/sdk/vibe.js must not change with this feature');
     assert.equal(cut(read('../../../worker/assets/vibe.js')), base);

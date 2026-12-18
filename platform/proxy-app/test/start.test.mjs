@@ -56,7 +56,7 @@ t('the per-app AI daily cap comes from APP_AI_DAILY_MICROS', async () => {
     assert.equal((await post(s, '/capapp/ai', ask)).status, 200);   // 2000
     assert.equal((await post(s, '/capapp/ai', ask)).status, 200);   // 4000, now over the cap
     const r = await post(s, '/capapp/ai', ask);
-    assert.equal(r.status, 429); assert.equal((await r.json()).error, 'spend_cap'); assert.equal(log.length, 2); await s.close();
+    assert.equal(r.status, 429); assert.deepEqual(((j) => [j.error, j.reason])(await r.json()), ['ai_limit_reached', 'spend_cap']); assert.equal(log.length, 2); await s.close();
 });
 
 t('the platform-wide AI cap comes from PLATFORM_AI_DAILY_MICROS and stops every app', async () => {
@@ -66,7 +66,7 @@ t('the platform-wide AI cap comes from PLATFORM_AI_DAILY_MICROS and stops every 
     const log = []; const s = await boot({ PLATFORM_AI_DAILY_MICROS: '3000' }, { fetchImpl: fakeFetch(log) });
     await post(s, '/plat1/ai', ask); await post(s, '/plat2/ai', ask);
     const r = await post(s, '/plat1/ai', ask, '8.8.8.8');
-    assert.equal(r.status, 429); assert.equal((await r.json()).error, 'platform_ai_cap'); assert.equal(log.length, 2); await s.close();
+    assert.equal(r.status, 429); assert.deepEqual(((j) => [j.error, j.reason])(await r.json()), ['ai_limit_reached', 'platform_ai_cap']); assert.equal(log.length, 2); await s.close();
 });
 
 t('the per-IP rate limit comes from PER_IP_PER_MIN', async () => {
@@ -150,5 +150,34 @@ t('the started server wires setDomains', async () => {
     const s = await boot();
     const r = await fetch(url(s, '/admin/apps/wired-dom/domains'), { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${ADMIN_T}`, 'fly-client-ip': '2.2.2.2' }, body: JSON.stringify({ domains: ['wired.example.com'] }) });
     assert.equal(r.status, 204); assert.deepEqual((await stores.appStore.get('wired-dom')).domains, ['wired.example.com']);
+    await s.close();
+});
+
+t('per-maker AI budget over the real wiring: the owner route, the cap across apps, the 80% notice the backend picks up', async () => {
+    const stores = createPgStores({ pool: db.pool, masterKey: MK });
+    for (const id of ['mk-a1', 'mk-a2', 'mk-b1']) await stores.upsertApp({ appId: id, enabled: true });
+    await db.pool.query("delete from platform.limiter_counters where key like 'spend:__platform_ai__%' or key like 'maker%'");
+    await db.pool.query("delete from platform.maker_ai_warnings");
+    const log = []; const s = await boot({ MAKER_AI_DAILY_MICROS: '5000', MAKER_AI_DAILY_MICROS_PRO: '25000' }, { fetchImpl: fakeFetch(log) });
+    const admin = (p, method = 'GET', body) => fetch(url(s, p), { method, headers: { authorization: `Bearer ${ADMIN_T}`, 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+    assert.equal((await admin('/admin/apps/mk-a1/owner', 'POST', { owner: 'someone@example.com' })).status, 400, 'an email is not an owner id');
+    assert.equal((await admin('/admin/apps/mk-a1/owner', 'POST', { owner: 'user-a', tier: 'gold' })).status, 400);
+    assert.equal((await admin('/admin/apps/nope-app/owner', 'POST', { owner: 'user-a' })).status, 404);
+    for (const [app, owner] of [['mk-a1', 'user-a'], ['mk-a2', 'user-a'], ['mk-b1', 'user-b']]) assert.equal((await admin(`/admin/apps/${app}/owner`, 'POST', { owner, tier: 'free' })).status, 204);
+    // 2000 per call: a1 + a2 + a1 = 6000 >= 5000
+    for (const app of ['mk-a1', 'mk-a2', 'mk-a1']) assert.equal((await post(s, `/${app}/ai`, ask)).status, 200, app);
+    const r = await post(s, '/mk-a2/ai', ask);
+    assert.equal(r.status, 429); assert.equal((await r.json()).reason, 'maker_ai_cap');
+    assert.equal((await post(s, '/mk-b1/ai', ask)).status, 200, 'another maker is not affected');
+    const w = (await (await admin('/admin/maker-ai/warnings')).json()).warnings;
+    assert.equal(w.length, 1); assert.equal(w[0].owner, 'user-a'); assert.equal(w[0].budgetMicros, 5000); assert.ok(w[0].spentMicros >= 4000);
+    assert.deepEqual(await (await admin('/admin/maker-ai/warnings/ack', 'POST', { owner: 'user-a', day: w[0].day })).json(), { acked: true });
+    assert.deepEqual((await (await admin('/admin/maker-ai/warnings')).json()).warnings, []);
+    // Pro moves every app of the account to the Pro budget
+    assert.equal((await admin('/admin/apps/mk-a1/owner', 'POST', { owner: 'user-a', tier: 'pro' })).status, 204);
+    assert.equal((await db.pool.query("select tier from platform.app_owners where app_id = 'mk-a2'")).rows[0].tier, 'pro');
+    assert.equal((await post(s, '/mk-a2/ai', ask)).status, 200);
+    assert.equal((await admin('/admin/apps/mk-a1/owner', 'POST', { owner: null })).status, 204);
+    assert.equal((await db.pool.query("select count(*)::int as n from platform.app_owners where app_id = 'mk-a1'")).rows[0].n, 0);
     await s.close();
 });

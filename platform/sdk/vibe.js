@@ -41,6 +41,54 @@
     return e;
   }
 
+  /* BEGIN vibe.ai.limit */
+  // The day's AI budget is used up: ai calls reject with err.code 'ai_limit_reached' (429), err.message in the visitor's language,
+  // err.resetsAt (the next 00:00 UTC) and err.reason; and a small notice shows at the bottom of the page once, so the stop is never
+  // silent even when the app ignores the error.
+  var AI_LIMIT = {
+    en: 'AI limit reached for today, resets at 00:00 UTC',
+    es: 'Se alcanzó el límite de IA de hoy; se restablece a las 00:00 UTC',
+    fr: "Limite d'IA atteinte pour aujourd'hui, réinitialisée à 00:00 UTC",
+    de: 'KI-Limit für heute erreicht, wird um 00:00 UTC zurückgesetzt',
+    ja: '本日のAI利用上限に達しました。00:00 UTCにリセットされます',
+    zh: '今日 AI 使用已达上限，将于 UTC 00:00 重置',
+    'zh-TW': '今日 AI 使用已達上限，將於 UTC 00:00 重設',
+    'zh-HK': '今日 AI 使用已達上限，將於 UTC 00:00 重設',
+    ko: '오늘의 AI 사용 한도에 도달했습니다. UTC 00:00에 초기화됩니다',
+    pt: 'Limite de IA de hoje atingido; reinicia às 00:00 UTC',
+    it: 'Limite di IA raggiunto per oggi, si azzera alle 00:00 UTC',
+    hi: 'आज की AI सीमा पूरी हो गई, 00:00 UTC पर फिर से शुरू होगी'
+  };
+  function aiLimitText() {
+    var nav = window.navigator || {};
+    var tags = [].concat(nav.languages || [], nav.language || [], (window.document && document.documentElement && document.documentElement.lang) || []);
+    for (var i = 0; i < tags.length; i++) {
+      var t = String(tags[i] || '').toLowerCase();
+      if (/^zh-(hk|mo)/.test(t)) return AI_LIMIT['zh-HK'];
+      if (/^zh-(tw|hant)/.test(t)) return AI_LIMIT['zh-TW'];
+      var base = t.split('-')[0];
+      if (AI_LIMIT[base]) return AI_LIMIT[base];
+    }
+    return AI_LIMIT.en;
+  }
+  var aiLimitShown = false;
+  function showAiLimit(text) {
+    if (aiLimitShown || !window.document || !document.body || !document.createElement) return;
+    aiLimitShown = true;
+    try {
+      var bar = document.createElement('div');
+      bar.id = 'vibe-ai-limit'; bar.setAttribute('role', 'status');
+      bar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;padding:10px 36px 10px 12px;border-radius:8px;background:#222;color:#fff;font:14px/1.4 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3)';
+      bar.textContent = text;
+      var x = document.createElement('button');
+      x.type = 'button'; x.textContent = '\u00d7'; x.setAttribute('aria-label', 'Close');
+      x.style.cssText = 'position:absolute;right:6px;top:4px;background:none;border:0;color:#fff;font-size:20px;cursor:pointer';
+      x.onclick = function () { if (bar.parentNode) bar.parentNode.removeChild(bar); };
+      bar.appendChild(x);
+      document.body.appendChild(bar);
+    } catch (e) { /* the error itself still reaches the app */ }
+  }
+  /* END vibe.ai.limit */
   var TOKEN_KEY = 'vibe:session:' + appId;
   var memToken = null;
   var listeners = [];
@@ -73,6 +121,14 @@
       return (json ? r.json().catch(function () { return {}; }) : r.text()).then(function (data) {
         if (!r.ok) {
           var ra = parseInt(r.headers.get('retry-after'), 10);
+          /* BEGIN vibe.ai.limit */
+          if (data && data.error === 'ai_limit_reached') {
+            var limit = fail(aiLimitText(), r.status, 'ai_limit_reached', isNaN(ra) ? null : ra);
+            limit.reason = data.reason; limit.resetsAt = data.resetsAt;
+            showAiLimit(limit.message);
+            throw limit;
+          }
+          /* END vibe.ai.limit */
           throw fail((data && data.error) || ('vibe HTTP ' + r.status), r.status, (data && data.error) || 'http_' + r.status, isNaN(ra) ? null : ra);
         }
         return data;

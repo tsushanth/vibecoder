@@ -1,6 +1,7 @@
 // Service-to-service admin API: register apps and manage their secrets. Called by the VibeBuild backend after it has
 // authenticated the creator and checked they own the app. Write-only for secrets: values can be set and deleted, never read.
 import { makerTag } from '../auth/maker.js';
+import { validOwner, validTier } from '../store/owners.js';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { validateManifest } from '../vibe-proxy/manifest.js';
 import { resolveManifest } from '../vibe-proxy/builtins.js';
@@ -17,14 +18,14 @@ const digest = (s) => createHash('sha256').update(String(s)).digest();
 const json = (status, body) => ({ status, body });
 const noBody = (status) => ({ status });
 
-export const ADMIN_SUBS = ['secrets', 'ensure', 'enabled', 'domains', 'manifest', 'copy-secrets', 'schema', 'jobs', 'usage', 'limits', 'verify', 'data', 'stripe-connection', 'maker'];
+export const ADMIN_SUBS = ['secrets', 'ensure', 'enabled', 'domains', 'manifest', 'copy-secrets', 'schema', 'jobs', 'usage', 'limits', 'verify', 'data', 'stripe-connection', 'maker', 'owner'];
 export const ADMIN_PATH = new RegExp(`^/admin/apps/([^/]+)(?:/(${ADMIN_SUBS.join('|')})(?:/([^/]+))?)?$`);
 export const ADMIN_BODY_LIMIT = 8192;
 // a full schema (20 tables x 30 columns) is bigger than the other admin payloads; the backend caps the schema file it reads at 64 KB, so this leaves room for the wrapper and for a direct caller
 export const SCHEMA_BODY_LIMIT = 131072;
 const MAX_SCHEMA_ERRORS = 20;
 
-export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, secretStore, limiterStore, baseDomain, dataExecutor, jobsAdmin, usageAdmin, verifyAdmin, dataAdmin, inboxEnabled = false, guestEnabled = false, submitEnabled = false, makerStore = null, masterKey = null, now = () => Date.now() }) {
+export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, secretStore, limiterStore, baseDomain, dataExecutor, jobsAdmin, usageAdmin, verifyAdmin, dataAdmin, inboxEnabled = false, guestEnabled = false, submitEnabled = false, makerStore = null, ownerStore = null, warningStore = null, masterKey = null, now = () => Date.now() }) {
     const expected = digest(token);
     const minute = () => Math.floor(now() / 60_000);
     const validDomains = (domains) => Array.isArray(domains) && domains.length <= MAX_DOMAINS && domains.every((d) => typeof d === 'string' && HOSTNAME.test(d) && !d.endsWith(`.${baseDomain}`) && d !== baseDomain);
@@ -42,6 +43,21 @@ export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, s
     return async function handle(req) {
         const denied = await authorize(req.headers, req.ip);
         if (denied) return denied;
+        if (req.pathname === '/admin/maker-ai/warnings' || req.pathname === '/admin/maker-ai/warnings/ack') {
+            // The "80% of today's AI budget" notices (vibe-proxy/makerBudget.js) the backend sends to makers: GET lists the unsent ones,
+            // POST .../ack { owner, day } marks one sent. Owners are account ids, never emails.
+            if (!warningStore) return json(404, { error: 'not_found' });
+            if (req.pathname.endsWith('/warnings')) {
+                if (req.method !== 'GET') return json(405, { error: 'method_not_allowed' });
+                return json(200, { warnings: await warningStore.pending(100) });
+            }
+            if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
+            const body = await req.readBody(ADMIN_BODY_LIMIT);
+            if (body.error) return json(body.error, { error: body.error === 413 ? 'request_too_large' : 'bad_json' });
+            const { owner, day } = body.value || {};
+            if (!validOwner(owner) || typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return json(400, { error: 'invalid_warning' });
+            return json(200, { acked: await warningStore.ack(owner, day) });
+        }
         const m = ADMIN_PATH.exec(req.pathname);
         if (!m) return json(404, { error: 'not_found' });
         const [, appId, sub, name] = m;
@@ -199,6 +215,21 @@ export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, s
             const tag = email === null ? null : makerTag(masterKey, appId, email);
             if (email !== null && !tag) return json(400, { error: 'invalid_email' });
             if (!(await makerStore.set(appId, tag))) return json(404, { error: 'unknown_app' });
+            return noBody(204);
+        }
+
+        if (sub === 'owner') {
+            // Who made the app, for the per-maker AI budget: { owner: "<account id>", tier: "free"|"pro"|"team" } sets it (and moves every
+            // app of that owner to the tier), { owner: null } removes it. The account id is opaque; an email is refused.
+            if (!ownerStore) return json(404, { error: 'not_found' });
+            if (name !== undefined) return json(404, { error: 'not_found' });
+            if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
+            const body = await req.readBody(ADMIN_BODY_LIMIT);
+            if (body.error) return json(body.error, { error: body.error === 413 ? 'request_too_large' : 'bad_json' });
+            const { owner, tier = 'free' } = body.value || {};
+            if (owner !== null && !validOwner(owner)) return json(400, { error: 'invalid_owner' });
+            if (!validTier(tier)) return json(400, { error: 'invalid_tier' });
+            if (!(await ownerStore.set(appId, owner, tier))) return json(404, { error: 'unknown_app' });
             return noBody(204);
         }
 

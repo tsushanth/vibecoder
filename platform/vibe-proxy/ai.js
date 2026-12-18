@@ -13,6 +13,11 @@ const DEFAULTS = {
 const ROLES = new Set(['system', 'user', 'assistant']);
 const DENY_STATUS = { app_disabled: 403, limiter_unavailable: 503, bad_request: 400 };
 const json = { 'content-type': 'application/json' };
+// The day's AI money is used up (the app's own cap, its maker's budget across all their apps, or the platform backstop). The app gets
+// one clear error it can show; the SDK translates `message` for the visitor (sdk/vibe.js). `reason` says which cap it was.
+const AI_LIMIT_REASONS = new Set(['spend_cap', 'maker_ai_cap', 'platform_ai_cap']);
+export const AI_LIMIT_MESSAGE = 'AI limit reached for today, resets at 00:00 UTC';
+const nextUtcMidnight = (ms) => new Date(Math.floor(ms / 86_400_000) * 86_400_000 + 86_400_000).toISOString();
 const out = (status, obj, headers = {}) => ({ status, headers: { ...json, ...headers }, body: JSON.stringify(obj) });
 const fail = (status, error) => out(status, { error });
 
@@ -32,7 +37,10 @@ export async function aiChat({ req, appId, ip, apiKey, fetchImpl, limiter, meter
     const chk = await limiter.check({ appId, ip });
     if (!chk.ok) {
         const status = DENY_STATUS[chk.reason] || 429;
-        return done(out(status, { error: chk.reason }, chk.retryAfterSec > 0 ? { 'retry-after': String(chk.retryAfterSec) } : {}), chk.reason, chars);
+        const body = AI_LIMIT_REASONS.has(chk.reason)
+            ? { error: 'ai_limit_reached', reason: chk.reason, message: AI_LIMIT_MESSAGE, resetsAt: nextUtcMidnight(meter.now()) }
+            : { error: chk.reason };
+        return done(out(status, body, chk.retryAfterSec > 0 ? { 'retry-after': String(chk.retryAfterSec) } : {}), chk.reason, chars);
     }
 
     const model = cfg.models.includes(req.model) ? req.model : cfg.defaultModel;

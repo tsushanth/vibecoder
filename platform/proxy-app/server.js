@@ -45,18 +45,26 @@ export async function readRaw(req, max) {
     return size > max ? { error: 413 } : { value: Buffer.concat(chunks) };
 }
 
-export function createHandler({ inboxEnabled, guestEnabled, submitEnabled = false, submitSettings = {}, submitGuard: givenSubmitGuard = null, makerStore, masterKey, dataAdmin, purgeApp, dataExecutor, storageService, authService, appStore, secretStore, limiter, globalAiLimiter, meter, fetchImpl, resolve, openRouterKey, log = () => {}, baseDomain, adminToken, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, connectWebhook, limiterStore, payHttp, notifyHttp, verifyHttp, googleAuth, verifyAdmin, jobsAdmin, usage, usageAdmin, limitsFor, maxInflight = Infinity }) {
+export function createHandler({ inboxEnabled, guestEnabled, submitEnabled = false, submitSettings = {}, submitGuard: givenSubmitGuard = null, makerStore, masterKey, dataAdmin, purgeApp, dataExecutor, storageService, authService, appStore, secretStore, limiter, globalAiLimiter, makerBudget = null, platformAiAlerts = null, ownerStore = null, warningStore = null, meter, fetchImpl, resolve, openRouterKey, log = () => {}, baseDomain, adminToken, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, connectWebhook, limiterStore, payHttp, notifyHttp, verifyHttp, googleAuth, verifyAdmin, jobsAdmin, usage, usageAdmin, limitsFor, maxInflight = Infinity }) {
     // sends to submit tables are guarded whether or not new ones may be made (SUBMIT_ENABLED): turning it off never opens a table already made
     const submitGuard = givenSubmitGuard || (typeof masterKey === 'string' && masterKey.length >= 32 ? createSubmitGuard({ masterKey, settings: submitSettings, log }) : null);
-    const admin = adminToken ? createAdmin({ inboxEnabled, guestEnabled, submitEnabled, makerStore, masterKey, dataAdmin, purgeApp, token: adminToken, jobsAdmin, usageAdmin, verifyAdmin, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, secretStore, limiterStore, baseDomain, dataExecutor }) : null;
+    const admin = adminToken ? createAdmin({ inboxEnabled, guestEnabled, submitEnabled, makerStore, ownerStore, warningStore, masterKey, dataAdmin, purgeApp, token: adminToken, jobsAdmin, usageAdmin, verifyAdmin, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, secretStore, limiterStore, baseDomain, dataExecutor }) : null;
     const aiLimiter = {
         async check(a) {
             const r = await limiter.check(a);
             if (!r.ok) return r;
+            // the maker's budget across all their apps, then the platform-wide backstop
+            if (makerBudget) { const mb = await makerBudget.check({ appId: a.appId }); if (!mb.ok) return mb; }
             const g = await globalAiLimiter.check({ appId: '__platform_ai__', ip: 'platform' });
             return g.ok ? g : { ok: false, reason: g.reason === 'spend_cap' ? 'platform_ai_cap' : g.reason, retryAfterSec: g.retryAfterSec };
         },
-        async recordSpend(a) { await limiter.recordSpend(a); await usage?.record({ appId: a.appId, kind: 'ai', calls: 0, spendMicros: a.micros }); await globalAiLimiter.recordSpend({ appId: '__platform_ai__', micros: a.micros }); },
+        async recordSpend(a) {
+            await limiter.recordSpend(a);
+            await usage?.record({ appId: a.appId, kind: 'ai', calls: 0, spendMicros: a.micros });
+            await makerBudget?.record({ appId: a.appId, micros: a.micros });
+            const total = await globalAiLimiter.recordSpend({ appId: '__platform_ai__', micros: a.micros });
+            await platformAiAlerts?.(total);
+        },
     };
 
     // Admission control: past this many requests being served at once, new ones are refused straight away with 503 + Retry-After

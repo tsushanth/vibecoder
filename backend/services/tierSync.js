@@ -30,6 +30,12 @@ export async function syncTierLimitsForUser({ supabase, proxyAdmin, userId, getS
         if (error) throw error;
         let applied = 0;
         for (const d of data || []) if ((await applyTierLimits(proxyAdmin, d.subdomain, tier, log)) === 'applied') applied++;
+        // the per-maker AI budget follows the account's tier: one write moves every app of the account (and adds a missing owner row)
+        for (const d of data || []) {
+            if (typeof proxyAdmin.setOwner !== 'function' || typeof d.subdomain !== 'string' || !SUBDOMAIN.test(d.subdomain)) continue;
+            try { await proxyAdmin.setOwner(d.subdomain, userId, typeof tier === 'string' && ['free', 'pro', 'team'].includes(tier) ? tier : 'free'); }
+            catch (e) { if (e?.code !== 'not_found' && e?.code !== 'unknown_app') log(`[tier] owner sync failed app=${d.subdomain} code=${e?.code || 'error'}`); }
+        }
         return { applied };
     } catch (e) {
         log(`[tier] user sync failed code=${e?.code || 'error'}`);
