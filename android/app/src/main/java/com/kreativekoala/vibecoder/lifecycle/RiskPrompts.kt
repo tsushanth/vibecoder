@@ -85,17 +85,30 @@ class PromptPolicy(private val store: JsonStore) {
 
     fun snapshot(): PromptState = synchronized(lock) { state }
 
-    /** True and counted (as shown) when this moment may be asked now. The caller then really shows it. */
-    fun tryAsk(trigger: String, nowMs: Long): Boolean = synchronized(lock) {
+    /** True when this moment may be asked now. Counts nothing: a question that is queued but never reaches the screen uses up nothing. */
+    fun canAsk(trigger: String, nowMs: Long): Boolean = synchronized(lock) {
         if (trigger !in Moment.ALL || askedThisLaunch || state.neverAsk) return false
         val today = epochDay(nowMs)
         if (today < state.snoozeUntilDay) return false
         if (state.lastPromptDay >= 0 && today - state.lastPromptDay < MIN_GAP_DAYS) return false
         if (state.total >= MAX_TOTAL || (state.perTrigger[trigger] ?: 0) >= MAX_PER_TRIGGER) return false
+        true
+    }
+
+    /**
+     * The question is on the screen now: count it as shown. False (and nothing counted) when a question was already shown this launch,
+     * so the one-per-launch limit holds even if two get queued.
+     */
+    fun markShown(trigger: String, nowMs: Long): Boolean = synchronized(lock) {
+        if (trigger !in Moment.ALL || askedThisLaunch) return false
         askedThisLaunch = true
+        val today = epochDay(nowMs)
         update { it.copy(lastPromptDay = today, total = it.total + 1, perTrigger = it.perTrigger + (trigger to ((it.perTrigger[trigger] ?: 0) + 1))) }
         true
     }
+
+    /** [canAsk] and, if so, [markShown] at once: for a caller that shows the question right away. */
+    fun tryAsk(trigger: String, nowMs: Long): Boolean = synchronized(lock) { canAsk(trigger, nowMs) && markShown(trigger, nowMs) }
 
     /** "Not now" or closing the dialog. */
     fun onDismissed(nowMs: Long) = synchronized(lock) { update { it.copy(snoozeUntilDay = epochDay(nowMs) + SNOOZE_DAYS) } }

@@ -89,6 +89,8 @@ fun LifecycleDialogs(inApp: Boolean) {
     val context = LocalContext.current
     val prompt by RiskPrompts.pending.collectAsState()
     val p = prompt ?: return
+    // Counted as shown only now that it is on screen (past sign-in and onboarding), not when it was queued.
+    LaunchedEffect(p) { RiskPrompts.onShown(context, p) }
     var chosen by remember(p) { mutableStateOf<String?>(null) }
     var note by remember(p) { mutableStateOf("") }
     AlertDialog(

@@ -21,6 +21,9 @@ object RiskPrompts {
 
     @Volatile private var policy: PromptPolicy? = null
 
+    /** The prompt last counted as shown, so a dialog that recomposes or comes back is not counted twice. */
+    @Volatile private var shown: ActivePrompt? = null
+
     /**
      * A failure point or the return after a long absence. Also remembers the moment as the install's last error so the daily record
      * says what went wrong, even when the question is not asked. Safe to call from any thread.
@@ -30,9 +33,23 @@ object RiskPrompts {
         if (trigger in Moment.FAILURES) LifecycleReporter.onError(trigger)
         val spec = PromptSpecs.of(trigger) ?: return
         val p = policy(context) ?: return
-        if (!p.tryAsk(trigger, System.currentTimeMillis())) return
+        // Only queued here. It counts as shown (and "shown" is sent) in [onShown], when the dialog is really on screen: the return
+        // question is raised at launch, before sign-in, and must not be used up if the person never gets past sign-in.
+        if (_pending.value != null || !p.canAsk(trigger, System.currentTimeMillis())) return
         _pending.value = ActivePrompt(spec, daysAway)
-        enqueueOrSend(context, SignalPayload.event(spec, "shown"))
+    }
+
+    /** The dialog for [prompt] is on screen. Counts it once; if the policy refuses (another was already shown this launch), drops it. */
+    fun onShown(context: Context, prompt: ActivePrompt) {
+        if (prompt === shown) return
+        if (!LifecycleReporter.enabled) return
+        val p = policy(context) ?: return
+        if (!p.markShown(prompt.spec.trigger, System.currentTimeMillis())) {
+            _pending.compareAndSet(prompt, null)
+            return
+        }
+        shown = prompt
+        enqueueOrSend(context, SignalPayload.event(prompt.spec, "shown"))
     }
 
     /** The person picked an answer. [chip] must be one of the question's chips; anything else sends nothing. */

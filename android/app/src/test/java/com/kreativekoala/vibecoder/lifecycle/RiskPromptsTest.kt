@@ -88,6 +88,28 @@ class PromptPolicyTest {
     @Test fun `a damaged file starts clean`() {
         assertTrue(policy(InMemoryJsonStore("[oops")).tryAsk(Moment.RETURN, t0))
     }
+
+    @Test fun `a return question queued before sign-in but never displayed uses up nothing`() {
+        val store = InMemoryJsonStore()
+        // Launch 1: 14+ days away, the check-in is queued at launch, but the person never gets past sign-in, so it never shows.
+        val first = policy(store)
+        assertTrue(first.canAsk(Moment.RETURN, t0))
+        assertEquals(PromptState(), first.snapshot())
+        assertNull("nothing written to disk", store.text)
+        // The same launch may still show it later (e.g. after sign-in): queuing did not take the launch's one question.
+        assertTrue(first.canAsk(Moment.RETURN, t0))
+        // Launch 2, the next day: the question is still available (no 3-day gap, no per-moment count used).
+        val second = policy(store)
+        assertTrue(second.canAsk(Moment.RETURN, t0 + day))
+        // Now it is really displayed: counted once.
+        assertTrue(second.markShown(Moment.RETURN, t0 + day))
+        assertEquals(1, second.snapshot().total)
+        assertEquals(1, second.snapshot().perTrigger[Moment.RETURN])
+        assertFalse("one per launch", second.markShown(Moment.RETURN, t0 + day))
+        assertFalse("one per launch", second.canAsk(Moment.BUILD_FAILED, t0 + day))
+        assertEquals(1, policy(store).snapshot().total)
+        assertFalse("3-day gap applies from the display", policy(store).canAsk(Moment.BUILD_FAILED, t0 + 2 * day))
+    }
 }
 
 class SignalPayloadTest {
