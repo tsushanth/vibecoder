@@ -31,10 +31,17 @@ One row per event: `id`, `user_id` (the existing user id, nullable), `anon_id` (
 | `answer_shown` | a greeting or a question was answered in words; nothing was built or changed | `source`, `build_kind` (`new`, `tweak`), `duration_ms` |
 | `notes_sent` | a finished build or change went out with the builder's notes to a client that can show them | `source`, `build_kind`, `unchanged` |
 | `first_build_completed`, `publish_prompt_shown`, `publish_prompt_tapped`, `tweak_prompt_shown`, `tweak_prompt_tapped`, `tweak_submitted` | the first ready build (server); the next-step card and the next-day reminder (app, `POST /api/events/next-step`); a change request accepted (server). Details and queries: `docs/first-build-next-step.md`. | `via`, `category`, `slot`, `build_kind`, `source`; `tweak_submitted` also `fix_request` (yes or no: the change read as a repair, `backend/lib/fixRequest.js`; the words are not stored) |
+| `first_project`, `second_project` | sent when a build finishes READY: the person's first / second project that built. Only generated projects count (`projects.growth_origin` `generate`, or unmarked rows from before the marker); failed or unfinished builds, forks (`fork`) and saved bundles (`save`) do not. Once per person (unique index `app_events_milestone_once`). Only for a person who proved who they are when the build started | `source`, `build_kind`, `duration_ms`, growth props |
+| `first_build_success` | the same moment as `first_project`: the person's first build that finished ready | `source`, `build_kind`, `duration_ms`, growth props |
+
+**Growth props** (added to `signup_completed`, `build_started`, `build_ready`, `build_failed` and the milestones; `locale`, `country`
+and `internal` ride on EVERY event of a signed-in person, whatever its name, looked up from the person's row and cached for ten minutes): `ui_lang` (signup only), `locale` (BCP-47, e.g. `pt-BR`), `country` (two
+letters), `internal` (true for our own and test accounts), `prompt_lang` (ISO 639-1 or `und`) and `prompt_script` (`latin`, `cyrillic`,
+`arabic`, `devanagari`, `cjk`, ...). The "signup" event is `signup_completed`; "build_failed" already existed.
 
 `source` is `web`, `android`, `ios` or `api` (anything else). It comes from the request's user agent or `X-Client-Platform` header.
 
-What is never stored: prompt text, tweak text, email addresses, error messages, project ids or titles, IP addresses. The allow-list is
+What is never stored: prompt text, tweak text, email addresses, error messages, project ids or titles, IP addresses, any precise location (the country is a two-letter code and nothing finer). The allow-list is
 enforced in `backend/lib/appEvents.js` (an unknown event is dropped; every prop passes a per-key validator, so free text cannot be
 stored even if a caller passes it). When an account is deleted its events are deleted too (best effort), and the `account_deleted`
 row that remains carries no user id.
@@ -455,3 +462,22 @@ from (
 - Rollback of the table: `drop table if exists app_events;` (the API keeps working; it backs off for a minute and warns once).
 - To stop writing without a release: set the Fly secret `APP_EVENTS_ENABLED=false` on `vibecoder-api`.
 - The Replitor database is shared with another product; the migration only creates `app_events`.
+
+## Growth signals (locale, country, prompt language, internal accounts)
+
+Migration `20261218000300_growth_signals.sql`; views and queries in `docs/growth/README.md`. Additive: the API works with or without it.
+
+| where | column | what | how it gets there |
+|---|---|---|---|
+| `users` | `locale` | BCP-47 tag of the device or browser (language[-script][-region]; Unicode extensions and variants are dropped), first value seen, never overwritten | `locale` field in `POST /api/auth/register`, else the `X-App-Locale` header, else `Accept-Language` (browsers send it already) |
+| `users` | `ui_language` | the language the app was showing (the in-app picker), first value seen | `uiLanguage` field next to `locale` in the same requests (or `X-App-Ui-Language`) |
+| `users` | `country` | two-letter ISO code, first value seen | the one header named in `COUNTRY_HEADER`, and only when the request also carries `EDGE_AUTH_SECRET` in `X-Edge-Auth` (our own edge proxy). Any other country header is ignored. The IP address is never read or stored |
+| `users` | `is_internal` | our own or test account | env lists `INTERNAL_ACCOUNT_*` and the table `vibebuild_internal_accounts`; set at signup, by the backfill file for old rows, never cleared by code |
+| `projects` | `locale`, `country` | copied from the request that created the project, else from the user row | at creation, best effort |
+| `projects` | `growth_origin` | `generate`, `save` or `fork`: where the row came from, so forks and saved bundles are not counted as someone's first project | written with the other project tags at creation |
+| `projects` | `prompt_lang`, `prompt_script` | language (ISO 639-1, `und`, or `hi-Latn` / `bn-Latn` / `und-Latn` for South Asian languages typed in Latin letters) and script of the prompt | local detector `backend/lib/promptLanguage.js`: script by Unicode letters, language by distinctive letters and a small stopword model. No model or API call. The prompt text is not copied anywhere |
+
+Whether a build succeeded is `projects.status` (`ready` / `failed`); the build events carry the same language props.
+Growth writes onto a person (locale, country, internal flag, the milestones) are made only when the caller proved who they are (a valid access token for that id, or our internal signature). While `GENERATE_AUTH_MODE` is `report`, a request that merely names a user id is not trusted for them; only the project row it creates is tagged.
+
+All of it is deleted with the account (the `users` row, the `projects` rows and the person's `app_events`); `account_deleted` carries none of it.

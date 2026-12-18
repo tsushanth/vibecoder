@@ -15,12 +15,13 @@ export function createLoopbackBuilds({ baseUrl = DEFAULT_BASE, fetchImpl = (...a
     };
 
     /** @returns {Promise<{ok:true,projectId:string}|{ok:false,status:number,error?:string,systemBusy?:boolean}>} */
-    async function start({ prompt, userId, userName, source = 'telegram', capabilities = ['ask', 'notes', 'answer', 'openQuestions'] }) {
+    async function start({ prompt, userId, userName, source = 'telegram', capabilities = ['ask', 'notes', 'answer', 'openQuestions'], lang }) {
         const res = await fetchImpl(`${base()}/api/projects/generate`, {
             method: 'POST',
             // The bot's userId is not backed by a token (unlinked chats use a bot-owned id), so it proves itself with the internal
             // signature (lib/internalAuth.js). No header is sent when there is no secret: the server then treats the call as public.
-            headers: { 'Content-Type': 'application/json', 'x-client-platform': 'api', ...internalHeaders(userId) },
+            // The chat's language rides as X-App-Locale (growth signals: the locale of a person who has none yet); never in the body.
+            headers: { 'Content-Type': 'application/json', 'x-client-platform': 'api', ...(typeof lang === 'string' && lang && { 'x-app-locale': lang }), ...internalHeaders(userId) },
             body: JSON.stringify({ prompt, userId, userName, stream: false, source, capabilities }), // Telegram shows a question, notes and a reply in words (bot.js); Slack and Google Chat skip questions (lib/chatapps)
             signal: AbortSignal.timeout(startTimeoutMs),
         });

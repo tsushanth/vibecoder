@@ -14,9 +14,9 @@ test('the funnel query takes the first new build ever, then keeps it only if it 
     const firstEver = sql.match(/first_ever as \(([\s\S]*?)\),\s*first_build/)?.[1] ?? '';
     assert.match(firstEver, /distinct on \(user_id\)/);
     assert.match(firstEver, /build_kind' = 'new'/);
-    assert.doesNotMatch(firstEver, /prompt_lang/, 'the flag-on filter must not run inside the DISTINCT ON (that would take the first flag-on build)');
+    assert.doesNotMatch(firstEver, /lf_lang/, 'the flag-on filter must not run inside the DISTINCT ON (that would take the first flag-on build)');
     const firstBuild = sql.match(/first_build as \(([\s\S]*?)\)\s*select/)?.[1] ?? '';
-    assert.match(firstBuild, /props \? 'prompt_lang'/);
+    assert.match(firstBuild, /props \? 'lf_lang'/);
 });
 
 test('the funnel query excludes chat and API callers and accounts older than the events', () => {
