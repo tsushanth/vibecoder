@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">થોડી પસંદગીઓ જે ફક્ત તમે જ કરી શકો</string>
+    <string name="open_questions_intro">તમારી એપ તૈયાર છે અને પહેલેથી સૂચવેલા જવાબનો ઉપયોગ કરે છે. બીજો જવાબ પસંદ કરો, હું એપ અપડેટ કરી દઈશ.</string>
+    <string name="open_questions_recommended_label">%1$s (સૂચવેલ)</string>
+    <string name="open_questions_using_now">હાલ વપરાય છે: %1$s</string>
+    <string name="open_questions_type_own">તમારો પોતાનો લખો</string>
+    <string name="open_questions_send">મોકલો</string>
+    <string name="open_questions_kept">જાળવી રાખ્યું: %1$s</string>
+    <string name="open_questions_changing">તમારો જવાબ એપમાં ઉમેરાઈ રહ્યો છે…</string>
+    <string name="open_questions_answered">થઈ ગયું: તમારો જવાબ એપમાં આવી ગયો છે.</string>
+    <string name="open_questions_failed">તમારો જવાબ ઉમેરી શકાયો નહીં. કૃપા કરીને ફરી પ્રયાસ કરો.</string>
+</resources>

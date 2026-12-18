@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Noen valg er det bare du som kan ta</string>
+    <string name="open_questions_intro">Appen din er klar og bruker allerede det anbefalte svaret. Velg et annet, så oppdaterer jeg appen.</string>
+    <string name="open_questions_recommended_label">%1$s (Anbefalt)</string>
+    <string name="open_questions_using_now">Bruker foreløpig: %1$s</string>
+    <string name="open_questions_type_own">Skriv ditt eget</string>
+    <string name="open_questions_send">Send</string>
+    <string name="open_questions_kept">Beholder: %1$s</string>
+    <string name="open_questions_changing">Legger svaret ditt til i appen …</string>
+    <string name="open_questions_answered">Ferdig: svaret ditt er i appen.</string>
+    <string name="open_questions_failed">Kunne ikke legge til svaret ditt. Prøv igjen.</string>
+</resources>

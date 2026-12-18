@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Disa zgjedhje që mund t\'i bësh vetëm ti</string>
+    <string name="open_questions_intro">Aplikacioni yt është gati dhe tashmë përdor përgjigjen e rekomanduar. Zgjidh një tjetër dhe do ta përditësoj aplikacionin.</string>
+    <string name="open_questions_recommended_label">%1$s (E rekomanduar)</string>
+    <string name="open_questions_using_now">Për momentin përdoret: %1$s</string>
+    <string name="open_questions_type_own">Shkruaj përgjigjen tënde</string>
+    <string name="open_questions_send">Dërgo</string>
+    <string name="open_questions_kept">Mbetet: %1$s</string>
+    <string name="open_questions_changing">Po e shtoj përgjigjen tënde në aplikacion…</string>
+    <string name="open_questions_answered">U krye: përgjigjja jote është në aplikacion.</string>
+    <string name="open_questions_failed">Përgjigjja jote nuk u shtua. Provo përsëri.</string>
+</resources>

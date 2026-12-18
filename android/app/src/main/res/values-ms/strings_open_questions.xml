@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Beberapa pilihan yang hanya anda boleh buat</string>
+    <string name="open_questions_intro">Aplikasi anda sudah siap dan sudah menggunakan jawapan yang disyorkan. Pilih jawapan lain dan saya akan kemas kini aplikasi.</string>
+    <string name="open_questions_recommended_label">%1$s (Disyorkan)</string>
+    <string name="open_questions_using_now">Digunakan buat masa ini: %1$s</string>
+    <string name="open_questions_type_own">Taip jawapan sendiri</string>
+    <string name="open_questions_send">Hantar</string>
+    <string name="open_questions_kept">Kekal: %1$s</string>
+    <string name="open_questions_changing">Menambah jawapan anda ke dalam aplikasi…</string>
+    <string name="open_questions_answered">Siap: jawapan anda sudah ada dalam aplikasi.</string>
+    <string name="open_questions_failed">Tidak dapat menambah jawapan anda. Sila cuba lagi.</string>
+</resources>

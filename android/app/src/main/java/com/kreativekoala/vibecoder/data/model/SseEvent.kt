@@ -44,7 +44,9 @@ sealed class SseEvent {
         /** Up to three suggested next changes (raw JSON, read with [NextStepsParser]). Absent unless asked for and switched on. */
         val nextSteps: JsonElement? = null,
         /** One plain line that repeats [notes]; never shown. */
-        val summary: String? = null
+        val summary: String? = null,
+        /** Open questions, after a build or after an answer to one (raw JSON, read with [OpenQuestionsParser]). */
+        val openQuestions: JsonElement? = null
     ) : SseEvent()
 
     /** A question about the app was answered in words: nothing was built or changed. */

@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Dutch), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Naar welk WhatsApp-nummer moeten bestellingen gaan?",
+  "options": {
+   "sample": [
+    "Gebruik voorlopig een voorbeeldnummer",
+    "Bestellingen gaan naar een voorbeeldnummer (+1 202 555 0123) tot je het jouwe toevoegt. Alleen jij ziet een herinnering."
+   ],
+   "copy": [
+    "Klanten kopiëren hun bestelling",
+    "Geen WhatsApp-link: klanten kopiëren de bestelling en sturen die zelf naar jou."
+   ]
+  },
+  "free": "Typ je nummer met landcode"
+ },
+ "shop.products": {
+  "question": "Wat verkoop je?",
+  "options": {
+   "sample": [
+    "Houd de voorbeeldproducten",
+    "De winkel toont voorbeeldproducten tot je me vertelt wat jij verkoopt."
+   ]
+  },
+  "free": "Beschrijf je producten (en prijzen)"
+ },
+ "poll.voter_identity": {
+  "question": "Hoe laat je mensen zeggen wie ze zijn?",
+  "options": {
+   "name": [
+    "Gewoon een naam typen",
+    "Snel voor iedereen. Iedereen met de link kan onder elke naam stemmen."
+   ],
+   "signin": [
+    "Inloggen met een code per e-mail",
+    "Eén stem per persoon, zodat stemmen niet nagemaakt kunnen worden. Iedereen heeft een e-mailadres nodig."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Wie bepaalt de keuzes waarop mensen stemmen?",
+  "options": {
+   "maker": [
+    "Jij (voorlopig voorbeeldkeuzes)",
+    "De app toont voorbeeldkeuzes tot je me vertelt wat jouw keuzes zijn."
+   ],
+   "anyone": [
+    "Iedereen kan een keuze toevoegen",
+    "Iedereen met de link kan nieuwe keuzes toevoegen."
+   ]
+  },
+  "free": "Typ de keuzes"
+ },
+ "booking.mode": {
+  "question": "Hoe moet boeken werken?",
+  "options": {
+   "request": [
+    "Aanvragen die jij bevestigt",
+    "Klanten sturen een aanvraag en jij bevestigt die bij hen."
+   ],
+   "instant": [
+    "Direct boeken",
+    "Een tijdslot is meteen bezet zodra iemand het boekt."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Wanneer kunnen mensen boeken?",
+  "options": {
+   "sample": [
+    "Voorlopig voorbeeldtijden",
+    "Maandag tot en met zaterdag, 9:00 tot 18:00, tot je me jouw tijden vertelt."
+   ]
+  },
+  "free": "Typ je openingstijden"
+ },
+ "booking.services": {
+  "question": "Wat kunnen mensen boeken?",
+  "options": {
+   "sample": [
+    "Houd de voorbeelddiensten",
+    "De app toont voorbeelddiensten tot je me vertelt wat jij aanbiedt."
+   ]
+  },
+  "free": "Maak een lijst van je diensten (en prijzen)"
+ },
+ "tracker.storage": {
+  "question": "Waar moeten je invoeren worden opgeslagen?",
+  "options": {
+   "device": [
+    "Alleen op dit apparaat",
+    "Geen inlog. Je invoeren blijven in deze browser op dit apparaat."
+   ],
+   "account": [
+    "In je eigen account",
+    "Log in met een code per e-mail en bekijk je invoeren op elk apparaat."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Moeten topscores gedeeld worden?",
+  "options": {
+   "device": [
+    "Alleen op dit apparaat",
+    "Elke speler ziet zijn eigen beste scores."
+   ],
+   "shared": [
+    "Een gedeeld scorebord",
+    "Spelers typen een naam en iedereen ziet de topscores."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Hoe moeilijk moet het zijn?",
+  "options": {
+   "ramp": [
+    "Begint makkelijk, wordt moeilijker",
+    "Iedereen kan beginnen en het wordt moeilijker naarmate je verder komt."
+   ],
+   "levels": [
+    "Kies een niveau",
+    "Spelers kiezen makkelijk, normaal of moeilijk voor elk spel."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Wie mag de assistent gebruiken?",
+  "options": {
+   "anyone": [
+    "Iedereen met de link",
+    "Inloggen is niet nodig."
+   ],
+   "signin": [
+    "Alleen mensen die inloggen",
+    "Mensen loggen eerst in met een code per e-mail."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Waar moet de assistent zich op richten?",
+  "options": {
+   "general": [
+    "Houd het algemeen",
+    "Vriendelijk en eenvoudig, over het onderwerp waar je om gevraagd hebt."
+   ]
+  },
+  "free": "Beschrijf het onderwerp, het publiek of de toon"
+ },
+ "business.users": {
+  "question": "Wie gaat het gebruiken?",
+  "options": {
+   "me": [
+    "Alleen jij",
+    "Je gegevens blijven bij jou."
+   ],
+   "team": [
+    "Jij en je team",
+    "Iedereen logt in en ziet dezelfde gegevens."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Welke valuta moet het gebruiken?",
+  "options": {
+   "keep": [
+    "Houd de valuta die nu getoond wordt",
+    "Je kunt dit altijd wijzigen."
+   ]
+  },
+  "free": "Typ een valuta"
+ },
+ "site.contact": {
+  "question": "Hoe kunnen bezoekers je bereiken?",
+  "options": {
+   "sample": [
+    "Voorlopig een voorbeeld-e-mailadres",
+    "De pagina toont een voorbeeldadres tot je het jouwe toevoegt."
+   ],
+   "form": [
+    "Een berichtenformulier",
+    "Bezoekers sturen een bericht dat alleen jij kunt lezen."
+   ]
+  },
+  "free": "Typ je e-mailadres of telefoonnummer"
+ },
+ "app.name": {
+  "question": "Hoe heet het?",
+  "options": {
+   "keep": [
+    "Houd de naam die ik gekozen heb",
+    "Je kunt de naam altijd wijzigen."
+   ]
+  },
+  "free": "Typ de naam"
+ }
+}

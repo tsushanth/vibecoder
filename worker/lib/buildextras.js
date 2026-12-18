@@ -3,34 +3,50 @@
 //   SHARED_APPS_ENABLED  a request a whole group uses gets shared tables (lib/sharedapps.js, lib/backendplan.js)
 //   APP_SLOTS_ENABLED    the maker's settings are constants; a WhatsApp shop's number and a poll's voter identity are asked for (lib/appslots.js)
 //   FLOW_CHECK_ENABLED   the app's main action is tried in a headless browser and the notes say what happened (lib/flowcheck.js)
+//   OPEN_QUESTIONS_ENABLED  for a client that can show them (open === true), nothing is asked before building: the build uses each
+//                        open question's default and reports the questions it left open (lib/openquestions.js)
 import { analyzeNeeds } from './backendneeds.js';
 import { sharedAppsOn } from './sharedapps.js';
 import { appSlotsOn, detectSlots, mustAskQuestion, slotRules, slotProblems, addSampleNotice, withSlotNotes } from './appslots.js';
 import { flowCheckOn, flowKind, flowCheck, withFlowNote, flowRecord } from './flowcheck.js';
 import { parseSchemaFile, SCHEMA_FILE } from './dataschema.js';
+import { openQuestionsOn, openQuestionRules, openQuestionsFor, createOpenQuestionsRecorder } from './openquestions.js';
 
 export function extrasFlags(env = process.env) {
-    return { shared: sharedAppsOn(env), slots: appSlotsOn(env), flow: flowCheckOn(env) };
+    return { shared: sharedAppsOn(env), slots: appSlotsOn(env), flow: flowCheckOn(env), openQuestions: openQuestionsOn(env) };
 }
 
 /**
  * kind: 'generate' or a change. words: the person's own words (scrubbed). ask: the client can show a question.
  * vibeOn/backendOn: the platform SDK and the backend rules (shared tables need both).
+ * open: the client shows open questions after the build (body.openQuestions === true); used only with OPEN_QUESTIONS_ENABLED.
  */
-export function createBuildExtras({ kind = 'generate', words = '', ask = false, vibeOn = false, backendOn = false, env = process.env, flowOptions = {} } = {}) {
+export function createBuildExtras({ kind = 'generate', words = '', ask = false, open = false, vibeOn = false, backendOn = false, env = process.env, flowOptions = {} } = {}) {
     const flags = extrasFlags(env);
     const shared = flags.shared && vibeOn && backendOn;
     const isNew = kind === 'generate';
     const needs = shared ? analyzeNeeds(words, { group: true }) : null;
     const slots = flags.slots && isNew ? detectSlots(words, { group: needs?.scope === 'group' ? needs : null }) : null;
-    const question = mustAskQuestion(slots, { ask, kind });
+    // open questions: built with defaults and reported after the build, so nothing is asked before it (a new app only)
+    const openMode = flags.openQuestions && open === true && isNew;
+    const question = openMode ? null : mustAskQuestion(slots, { ask, kind });
+    const recorder = openMode ? createOpenQuestionsRecorder() : null;
     const used = { slots: !!slots, flow: null };
+    let reported = null;
     return {
         slots,
         question,
+        /** The model client, read for the <open_questions> block in open mode (unchanged otherwise). */
+        wrapLlm: (llm) => (recorder ? recorder.wrapLlm(llm) : llm),
+        /** { language, ids } for a finished build in open mode, else null. */
+        openQuestions: () => {
+            if (!openMode) return null;
+            reported = openQuestionsFor(recorder.parsed, slots);
+            return reported;
+        },
         /** Extra options for createBackendPlan. */
         planOptions: { shared, ...(slots?.poll && { identity: slots.poll.identity }) },
-        rules: (rules) => (slots ? `${rules}\n${slotRules(slots)}` : rules),
+        rules: (rules) => [rules, slots && slotRules(slots), openMode && openQuestionRules()].filter(Boolean).join('\n'),
         /** check(files, at) with the slot problems added to a first draft (soft: the draft works and ships if the repair does no better). */
         wrapCheck: (check) => (slots?.whatsapp ? async (files, at) => {
             const base = await check(files, at);
@@ -59,6 +75,6 @@ export function createBuildExtras({ kind = 'generate', words = '', ask = false, 
             const out = used.flow ? withFlowNote(withSlots, used.flow, words) : withSlots;
             return Object.keys(out || {}).length ? out : notes;
         },
-        record: () => ({ ...(used.flow && { flow: flowRecord(used.flow) }), ...(slots?.whatsapp && { whatsapp: slots.whatsapp.mode }), ...(slots?.poll && { voters: slots.poll.identity }) }),
+        record: () => ({ ...(reported && { openQuestions: reported.ids }), ...(used.flow && { flow: flowRecord(used.flow) }), ...(slots?.whatsapp && { whatsapp: slots.whatsapp.mode }), ...(slots?.poll && { voters: slots.poll.identity }) }),
     };
 }

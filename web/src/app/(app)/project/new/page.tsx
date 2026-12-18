@@ -28,7 +28,8 @@ import { takePendingScreenshot } from '@/lib/pendingScreenshot';
 import { buildPrompt } from '@/lib/screenshotImage';
 import { shouldAskForPlan } from '@/lib/planPolicy';
 import { browserRequestLocale } from '@/lib/analytics';
-import { AskCard, type Answer } from '@/components/builder/AskCard';
+import { AskCard, OpenQuestionCards, type Answer } from '@/components/builder/AskCard';
+import { OPEN_QUESTION_CAPABILITIES, answerPlan, parseOpenQuestions, withStatus, type OpenQuestion } from '@/lib/openQuestions';
 import { ASK_CAPABILITIES, followBuild, parseQuestion, type BuildQuestion, type ProgressAnswer } from '@/lib/askQuestion';
 import { COLLAB_CAPABILITIES, changedApp, readNextSteps, readNotes, readReply, readSummary, versionAfter, type BuildNotes, type NextStep } from '@/lib/collaborator';
 import { BuildNotesView } from '@/components/builder/BuildNotesView';
@@ -137,6 +138,8 @@ export default function NewProjectPage() {
   const [buildLog, setBuildLog] = useState<string[]>([]);
   const [failure, setFailure] = useState<{ message: string; busy: boolean } | null>(null);
   const [tweaks, setTweaks] = useState<TweakTurn[]>([]);
+  /** Choices the build made with a recommended default; answering one differently is a follow-up change. */
+  const [openQs, setOpenQs] = useState<OpenQuestion[]>([]);
   const [tweakText, setTweakText] = useState('');
   const [isTweaking, setIsTweaking] = useState(false);
   const [savedProjectId, setSavedProjectId] = useState<string | null>(null);
@@ -356,7 +359,8 @@ export default function NewProjectPage() {
       setFeedback(null);
       setReply(null);
       setBuildNotes(null);
-    setBuildFollowUp(null);
+      setBuildFollowUp(null);
+      setOpenQs([]);
       setBuildLog([]);
       setBuildStartedAt(Date.now());
       setBuildFinishedAt(null);
@@ -388,8 +392,9 @@ export default function NewProjectPage() {
             userName: user.user_metadata?.full_name || user.email?.split('@')[0],
             framework: 'react',
             referenceImage,
-            // What this page can show besides an app: a question before building, an answer in words, and notes about the build.
-            capabilities: [...ASK_CAPABILITIES, ...COLLAB_CAPABILITIES],
+            // What this page can show besides an app: a question before building, an answer in words, notes about the build,
+            // and questions answered after the build (the app is built at once with the recommended default).
+            capabilities: [...ASK_CAPABILITIES, ...OPEN_QUESTION_CAPABILITIES, ...COLLAB_CAPABILITIES],
             // Optional language fields (browser language, site language); an older backend ignores them.
             ...browserRequestLocale(),
             // Funnel marker for the server log: set when the build started without the person pressing Build (landing prompt).
@@ -452,6 +457,7 @@ export default function NewProjectPage() {
             setBuildNotes(readNotes(event.notes));
             const nextSteps = readNextSteps(event.nextSteps);
             setBuildFollowUp(nextSteps.length ? { key: `build-${run}-${Date.now()}`, nextSteps, summary: readSummary(event.summary) } : null);
+            setOpenQs(parseOpenQuestions(event.openQuestions));
 
             await showBundle(event.bundle, () => run === runRef.current);
             if (run !== runRef.current) return;
@@ -541,6 +547,7 @@ export default function NewProjectPage() {
     setReply(null);
     setBuildNotes(null);
     setBuildFollowUp(null);
+    setOpenQs([]);
     setTweaks([]);
     setPublishedUrl(null);
     setPreviewOpen(false);
@@ -600,6 +607,7 @@ export default function NewProjectPage() {
     setEarlier([]);
     setBuildNotes(null);
     setBuildFollowUp(null);
+    setOpenQs([]);
     setDraft((d) => ({ prompt: '', focus: true, key: d.key + 1 }));
   }
 
@@ -611,13 +619,14 @@ export default function NewProjectPage() {
   }, []);
 
   /** The change typed in the box, or "Fix this" on errors the preview reported, or a next-step chip (`chip`: its words and how they got here). */
-  async function handleTweak(errors?: PreviewError[], chip?: { text: string; via: string }) {
-    const desc = errors ? t('create.preview.error.request', { error: shortError(errors[0]) }) : chip ? chip.text.trim() : tweakText.trim();
+  async function handleTweak(errors?: PreviewError[], chip?: { text: string; via: string }, open?: { questionId: string; option?: string; text?: string; label: string }) {
+    const desc = open ? open.label : errors ? t('create.preview.error.request', { error: shortError(errors[0]) }) : chip ? chip.text.trim() : tweakText.trim();
     if (!desc || !user || !savedProjectId || isTweaking) return;
     const projectId = savedProjectId;
     const run = runRef.current;
     const turnId = `t-${Date.now()}`;
-    if (!errors && !chip) setTweakText(''); // a fix or a chip leaves what is being typed alone
+    if (!errors && !chip && !open) setTweakText(''); // a fix, a chip or an answer leaves what is being typed alone
+    if (open) setOpenQs((list) => withStatus(list, open.questionId, 'changing'));
     setTweaks((list) => [...list, { id: turnId, text: desc, done: null }]);
     setIsTweaking(true);
     startGeneration();
@@ -627,12 +636,22 @@ export default function NewProjectPage() {
     const finish = (done: boolean, extra: Partial<TweakTurn> = {}) => {
       clearChange(projectId);
       setTweaks((list) => list.map((turn) => (turn.id === turnId ? { ...turn, ...extra, done } : turn)));
+      // An answer that did not get in is open again (the server re-opens it too).
+      if (open && !done) setOpenQs((list) => withStatus(list, open.questionId, 'open'));
     };
 
     try {
       const stream = streamSSE(
         `/api/projects/${projectId}/tweak`,
-        { userId: user.id, tweakDescription: desc, capabilities: COLLAB_CAPABILITIES, ...(errors && { runtimeErrors: errors }), ...(chip && { via: chip.via }) },
+        {
+          userId: user.id,
+          tweakDescription: desc,
+          capabilities: COLLAB_CAPABILITIES,
+          ...(errors && { runtimeErrors: errors }),
+          ...(chip && { via: chip.via }),
+          // The server writes the change from the question's own rule; it is not counted as a change.
+          ...(open && { via: 'open_question', openAnswer: { questionId: open.questionId, ...(open.option ? { option: open.option } : { text: open.text }) } }),
+        },
         abortRef.current.signal
       );
       for await (const event of stream) {
@@ -663,6 +682,8 @@ export default function NewProjectPage() {
           if (event.commitSha) useProjectStore.getState().setActiveVersion(event.commitSha);
           refreshVersions(projectId);
           finish(true, { notes: readNotes(event.notes), nextSteps: readNextSteps(event.nextSteps), summary: readSummary(event.summary) });
+          if (Array.isArray(event.openQuestions)) setOpenQs(parseOpenQuestions(event.openQuestions));
+          else if (open) setOpenQs((list) => withStatus(list, open.questionId, 'answered'));
         } else if (event.type === 'reply') {
           // A question about the app: answered in words, nothing changed.
           const words = readReply(event.reply);
@@ -678,7 +699,7 @@ export default function NewProjectPage() {
         // Drop the turn and keep the text, then go to the Upgrade screen.
         clearChange(projectId);
         setTweaks((list) => list.filter((turn) => turn.id !== turnId));
-        if (!errors && !chip) setTweakText(desc);
+        if (!errors && !chip && !open) setTweakText(desc);
         goToUpgrade();
         return;
       }
@@ -693,7 +714,24 @@ export default function NewProjectPage() {
         setIsTweaking(false);
         // A turn still marked as running here means the stream closed without a result.
         setTweaks((list) => list.map((turn) => (turn.id === turnId && turn.done === null ? { ...turn, done: false } : turn)));
+        if (open) setOpenQs((list) => list.map((q) => (q.id === open.questionId && q.status === 'changing' ? { ...q, status: 'open' } : q)));
       }
+    }
+  }
+
+  /** An answer to an open question: the recommended one keeps the app as it is; another one is a follow-up change. */
+  async function answerOpen(q: OpenQuestion, a: { option: string } | { text: string }) {
+    if (!user || !savedProjectId || isTweaking) return;
+    const plan = answerPlan(q, a);
+    if (!plan) return;
+    if ('change' in plan) return handleTweak(undefined, undefined, plan.change);
+    setOpenQs((list) => withStatus(list, q.id, 'kept'));
+    try {
+      const res = await api.post<{ questions?: unknown }>(`/api/projects/${encodeURIComponent(savedProjectId)}/open-questions/${encodeURIComponent(q.id)}/keep`, { userId: user.id });
+      if (Array.isArray(res?.questions)) setOpenQs(parseOpenQuestions(res.questions));
+    } catch {
+      setOpenQs((list) => withStatus(list, q.id, 'open'));
+      setError(t('create.open.failed'));
     }
   }
 
@@ -983,6 +1021,12 @@ export default function NewProjectPage() {
                     {buildFollowUp && tweaks.length === 0 && (
                       <NextStepChips setKey={buildFollowUp.key} steps={buildFollowUp.nextSteps} disabled={!canAct || isTweaking || isReverting} onPick={sendChip} />
                     )}
+                  </AssistantTurn>
+                )}
+
+                {openQs.length > 0 && (
+                  <AssistantTurn>
+                    <OpenQuestionCards questions={openQs} busy={!canAct || isTweaking || isReverting} onAnswer={answerOpen} />
                   </AssistantTurn>
                 )}
 

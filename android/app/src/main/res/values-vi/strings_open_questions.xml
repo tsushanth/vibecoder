@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Một vài lựa chọn chỉ bạn mới quyết định được</string>
+    <string name="open_questions_intro">Ứng dụng của bạn đã sẵn sàng và đang dùng đáp án được đề xuất. Hãy chọn đáp án khác, mình sẽ cập nhật ứng dụng cho bạn.</string>
+    <string name="open_questions_recommended_label">%1$s (Đề xuất)</string>
+    <string name="open_questions_using_now">Tạm thời đang dùng: %1$s</string>
+    <string name="open_questions_type_own">Tự nhập câu trả lời</string>
+    <string name="open_questions_send">Gửi</string>
+    <string name="open_questions_kept">Giữ nguyên: %1$s</string>
+    <string name="open_questions_changing">Đang thêm câu trả lời của bạn vào ứng dụng…</string>
+    <string name="open_questions_answered">Xong rồi: câu trả lời của bạn đã có trong ứng dụng.</string>
+    <string name="open_questions_failed">Không thể thêm câu trả lời của bạn. Bạn thử lại nhé.</string>
+</resources>

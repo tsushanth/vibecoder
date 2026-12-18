@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Néhány döntés, amit csak te hozhatsz meg</string>
+    <string name="open_questions_intro">Az appod elkészült, és már az ajánlott választ használja. Válassz másikat, én pedig frissítem az appot.</string>
+    <string name="open_questions_recommended_label">%1$s (Ajánlott)</string>
+    <string name="open_questions_using_now">Egyelőre ezt használja: %1$s</string>
+    <string name="open_questions_type_own">Írd be a sajátod</string>
+    <string name="open_questions_send">Küldés</string>
+    <string name="open_questions_kept">Marad: %1$s</string>
+    <string name="open_questions_changing">A válaszod hozzáadása az apphoz…</string>
+    <string name="open_questions_answered">Kész: a válaszod bekerült az appba.</string>
+    <string name="open_questions_failed">Nem sikerült hozzáadni a válaszod. Kérlek, próbáld újra.</string>
+</resources>

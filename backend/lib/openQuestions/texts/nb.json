@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Norwegian Bokmål), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Hvilket WhatsApp-nummer skal bestillingene sendes til?",
+  "options": {
+   "sample": [
+    "Bruk et eksempelnummer foreløpig",
+    "Bestillinger går til et eksempelnummer (+1 202 555 0123) til du legger inn ditt eget. Bare du ser en påminnelse."
+   ],
+   "copy": [
+    "Kundene kopierer bestillingen",
+    "Ingen WhatsApp-lenke: Kundene kopierer bestillingsteksten og sender den til deg selv."
+   ]
+  },
+  "free": "Skriv inn nummeret ditt med landkode"
+ },
+ "shop.products": {
+  "question": "Hva selger du?",
+  "options": {
+   "sample": [
+    "Behold eksempelproduktene",
+    "Nettbutikken viser eksempelprodukter til du forteller meg hva du selger."
+   ]
+  },
+  "free": "Beskriv produktene dine (og prisene)"
+ },
+ "poll.voter_identity": {
+  "question": "Hvordan skal folk si hvem de er?",
+  "options": {
+   "name": [
+    "Bare skriv et navn",
+    "Raskt for alle. Alle som har lenken, kan stemme under hvilket som helst navn."
+   ],
+   "signin": [
+    "Logg inn med en kode på e-post",
+    "én stemme per person, så stemmer ikke kan forfalskes. Alle må ha en e-postadresse."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Hvem bestemmer valgalternativene folk stemmer på?",
+  "options": {
+   "maker": [
+    "Du gjør det (eksempelalternativer foreløpig)",
+    "Appen viser eksempelalternativer til du forteller meg hvilke du vil ha."
+   ],
+   "anyone": [
+    "Alle kan legge til et alternativ",
+    "Alle som har lenken, kan legge til nye alternativer."
+   ]
+  },
+  "free": "Skriv inn alternativene"
+ },
+ "booking.mode": {
+  "question": "Hvordan skal bestillingen av timer fungere?",
+  "options": {
+   "request": [
+    "Forespørsler du bekrefter",
+    "Kundene sender en forespørsel, og du bekrefter den med dem."
+   ],
+   "instant": [
+    "Direkte booking",
+    "En time er tatt med en gang noen bestiller den."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Når kan folk bestille time?",
+  "options": {
+   "sample": [
+    "Eksempeltider foreløpig",
+    "Mandag til lørdag, 9:00 til 18:00, til du forteller meg åpningstidene dine."
+   ]
+  },
+  "free": "Skriv inn åpningstidene dine"
+ },
+ "booking.services": {
+  "question": "Hva kan folk bestille?",
+  "options": {
+   "sample": [
+    "Behold eksempeltjenestene",
+    "Appen viser eksempeltjenester til du forteller meg hva du tilbyr."
+   ]
+  },
+  "free": "List opp tjenestene dine (og prisene)"
+ },
+ "tracker.storage": {
+  "question": "Hvor skal oppføringene dine lagres?",
+  "options": {
+   "device": [
+    "Bare på denne enheten",
+    "Ingen innlogging. Oppføringene dine blir værende i denne nettleseren på denne enheten."
+   ],
+   "account": [
+    "På din egen konto",
+    "Logg inn med en kode på e-post og se oppføringene dine på alle enheter."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Skal rekordene deles?",
+  "options": {
+   "device": [
+    "Bare på denne enheten",
+    "Hver spiller ser sine egne beste resultater."
+   ],
+   "shared": [
+    "En felles toppliste",
+    "Spillerne skriver inn et navn, og alle ser de beste resultatene."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Hvor vanskelig skal det være?",
+  "options": {
+   "ramp": [
+    "Starter enkelt, blir vanskeligere",
+    "Alle kan begynne, og det blir vanskeligere etter hvert."
+   ],
+   "levels": [
+    "Velg et nivå",
+    "Spillerne velger lett, normal eller vanskelig før hvert spill."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Hvem kan bruke assistenten?",
+  "options": {
+   "anyone": [
+    "Alle som har lenken",
+    "Ingen innlogging nødvendig."
+   ],
+   "signin": [
+    "Bare folk som logger inn",
+    "Folk logger først inn med en kode på e-post."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Hva skal assistenten fokusere på?",
+  "options": {
+   "general": [
+    "Hold det generelt",
+    "Vennlig og enkel, om temaet du ba om."
+   ]
+  },
+  "free": "Beskriv temaet, målgruppen eller tonen"
+ },
+ "business.users": {
+  "question": "Hvem skal bruke den?",
+  "options": {
+   "me": [
+    "Bare deg",
+    "Dataene dine blir hos deg."
+   ],
+   "team": [
+    "Du og teamet ditt",
+    "Hver person logger inn, og alle ser de samme dataene."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Hvilken valuta skal den bruke?",
+  "options": {
+   "keep": [
+    "Behold valutaen som vises nå",
+    "Du kan endre den når som helst."
+   ]
+  },
+  "free": "Skriv inn en valuta"
+ },
+ "site.contact": {
+  "question": "Hvordan skal besøkende kontakte deg?",
+  "options": {
+   "sample": [
+    "En eksempel-e-post foreløpig",
+    "Siden viser en eksempeladresse til du legger inn din egen."
+   ],
+   "form": [
+    "Et meldingsskjema",
+    "Besøkende sender en melding som bare du kan lese."
+   ]
+  },
+  "free": "Skriv inn e-posten eller telefonnummeret ditt"
+ },
+ "app.name": {
+  "question": "Hva skal den hete?",
+  "options": {
+   "keep": [
+    "Behold navnet jeg valgte",
+    "Du kan gi den nytt navn når som helst."
+   ]
+  },
+  "free": "Skriv inn navnet"
+ }
+}

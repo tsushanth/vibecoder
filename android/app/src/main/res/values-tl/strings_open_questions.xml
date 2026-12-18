@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Ilang pagpipiliang ikaw lang ang makakapagdesisyon</string>
+    <string name="open_questions_intro">Handa na ang app mo at gamit na nito ang inirerekomendang sagot. Pumili ng iba at ia-update ko ang app.</string>
+    <string name="open_questions_recommended_label">%1$s (Inirerekomenda)</string>
+    <string name="open_questions_using_now">Gamit muna ngayon: %1$s</string>
+    <string name="open_questions_type_own">I-type ang sarili mong sagot</string>
+    <string name="open_questions_send">Ipadala</string>
+    <string name="open_questions_kept">Pinapanatili: %1$s</string>
+    <string name="open_questions_changing">Idinaragdag ang sagot mo sa app…</string>
+    <string name="open_questions_answered">Tapos na: nasa app na ang sagot mo.</string>
+    <string name="open_questions_failed">Hindi naidagdag ang sagot mo. Pakisubukan ulit.</string>
+</resources>

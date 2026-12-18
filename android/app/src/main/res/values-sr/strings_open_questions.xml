@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Неколико избора које можеш направити само ти</string>
+    <string name="open_questions_intro">Твоја апликација је спремна и већ користи препоручени одговор. Изабери други и ја ћу ажурирати апликацију.</string>
+    <string name="open_questions_recommended_label">%1$s (Препоручено)</string>
+    <string name="open_questions_using_now">За сада се користи: %1$s</string>
+    <string name="open_questions_type_own">Упиши свој одговор</string>
+    <string name="open_questions_send">Пошаљи</string>
+    <string name="open_questions_kept">Задржава се: %1$s</string>
+    <string name="open_questions_changing">Додајем твој одговор у апликацију…</string>
+    <string name="open_questions_answered">Готово: твој одговор је у апликацији.</string>
+    <string name="open_questions_failed">Није успело додавање твог одговора. Покушај поново.</string>
+</resources>

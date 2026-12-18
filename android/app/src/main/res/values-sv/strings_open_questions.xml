@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Några val som bara du kan göra</string>
+    <string name="open_questions_intro">Din app är klar och använder redan det rekommenderade svaret. Välj ett annat så uppdaterar jag appen.</string>
+    <string name="open_questions_recommended_label">%1$s (Rekommenderas)</string>
+    <string name="open_questions_using_now">Används just nu: %1$s</string>
+    <string name="open_questions_type_own">Skriv ett eget</string>
+    <string name="open_questions_send">Skicka</string>
+    <string name="open_questions_kept">Behåller: %1$s</string>
+    <string name="open_questions_changing">Lägger till ditt svar i appen…</string>
+    <string name="open_questions_answered">Klart: ditt svar finns i appen.</string>
+    <string name="open_questions_failed">Det gick inte att lägga till ditt svar. Försök igen.</string>
+</resources>

@@ -64,6 +64,8 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
     const ideas = new Map();           // telegram id -> { items, at }
     const floodNotified = new Map();   // telegram id -> ts
     const questions = new Map();       // telegram id -> { projectId, round, options, at }: the question waiting for this chat's answer
+    const openCards = new Map();       // telegram id -> { projectId, items, messages: { messageId: index }, at }: open questions shown after a build
+    const openTyping = new Map();      // telegram id -> { projectId, index, at }: "type your own" was tapped; the next text is the answer
 
     const msgs = createWindowLimiter({ windowMs: 60_000, max: cfg.msgPerMin, now });
     const hourly = createWindowLimiter({ windowMs: 60 * 60 * 1000, max: cfg.chatBuildsPerHour, now });
@@ -196,6 +198,9 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
         const pending = openQuestion(chat.telegram_id);
         const n = pending && /^([1-4])[.)]?$/.exec(text);
         if (n && Number(n[1]) <= pending.options.length) return answerBuild(chat, m.from, pending, { option: Number(n[1]) - 1 }, 'text');
+        // An open question (shown after a build): "type your own" was tapped, or the person replied to the question's message.
+        const typing = openTypingFor(chat.telegram_id, m.reply_to_message?.message_id);
+        if (typing && text.length <= 300) return answerOpen(chat, m.from, typing.projectId, typing.index, { text }, 'text');
         // "delete", "ok", "hello" and the like: show what the bot can do instead of building an app named after the word.
         if (isNotAnAppDescription(text)) { ev('help', chat, { props: { command: 'text' } }); return send(m.chat.id, t(chat.language, 'help')); }
         if (pending && text.length <= MAX_ANSWER) return answerBuild(chat, m.from, pending, { text }, 'text');
@@ -325,6 +330,15 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
             if (choice === 'o') { questions.set(chat.telegram_id, pending); await send(chatId, t(chat.language, 'askType')); return; }
             return answerBuild(chat, cq.from, pending, { option: Number(choice) }, 'callback');
         }
+        if ((mm = /^oq:([A-Za-z0-9-]{1,40}):(\d):(\d|o)$/.exec(data))) {
+            const [, projectId, index, choice] = mm;
+            if (choice === 'o') {
+                openTyping.set(chat.telegram_id, { projectId, index: Number(index), at: now() });
+                await send(chatId, t(chat.language, 'askType'));
+                return;
+            }
+            return answerOpen(chat, cq.from, projectId, Number(index), { optionIndex: Number(choice) }, 'callback', cq.message?.message_id);
+        }
         if ((mm = /^i:(\d)$/.exec(data))) {
             const offered = ideas.get(chat.telegram_id);
             const item = offered && now() - offered.at < 60 * 60 * 1000 ? offered.items[Number(mm[1])] : null;
@@ -427,6 +441,73 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
         watch(chat, slot, user).catch(() => {});
     }
 
+    // ---------------------------------------------------------------- questions that don't stop the build
+    function openTypingFor(chatId, replyTo) {
+        const typed = openTyping.get(chatId);
+        if (typed && now() - typed.at < cfg.answerWindowMs) return typed;
+        if (typed) openTyping.delete(chatId);
+        const cards = openCards.get(chatId);
+        if (replyTo && cards && cards.messages[replyTo] !== undefined && now() - cards.at < cfg.answerWindowMs) return { projectId: cards.projectId, index: cards.messages[replyTo] };
+        return null;
+    }
+
+    /** The app is ready: each open question as its own message, the recommended answer marked, plus "type your own" where it fits. */
+    async function showOpenQuestions(chat, slot, user, items) {
+        const chatId = chat.telegram_id;
+        const lang = slot.lang;
+        const cards = { projectId: slot.projectId, items, messages: {}, at: now() };
+        openCards.set(chatId, cards);
+        await send(chatId, `<b>${t(lang, 'oqHeading')}</b>\n${t(lang, 'oqIntro')}`);
+        for (const [index, q] of items.entries()) {
+            if (q?.status !== 'open' || !Array.isArray(q.options)) continue;
+            const key = `oq:${slot.projectId}:${index}`;
+            const keyboard = q.options.slice(0, 4).map((o, i) => [{ text: truncate(cleanText(o.recommended ? `\u2714 ${o.label} (${tPlain(lang, 'oqRecommended')})` : o.label), 60), callback_data: `${key}:${i}` }]);
+            if (q.free) keyboard.push([{ text: `\u270F\uFE0F ${tPlain(lang, 'oqTypeOwn')}`, callback_data: `${key}:o` }]);
+            const sent = await send(chatId, `\u2754 <b>${escapeHtml(truncate(cleanText(q.question), 200))}</b>\n<i>${t(lang, 'oqUsing', { value: truncate(cleanText(q.usingNow || ''), 80) })}</i>`, { reply_markup: { inline_keyboard: keyboard } });
+            if (sent?.message_id) cards.messages[sent.message_id] = index;
+        }
+        ev('open_questions_shown', chat, { userId: user?.userId, projectId: slot.projectId, props: { count: items.length } });
+    }
+
+    /** An answer to an open question: the default is kept with no change; anything else is a change to the app (not counted). */
+    async function answerOpen(chat, from, projectId, index, answer, via, messageId = null) {
+        const chatId = chat.telegram_id;
+        const lang = chat.language;
+        openTyping.delete(chatId);
+        const user = await resolveUser(chat);
+        let cards = openCards.get(chatId);
+        if (!cards || cards.projectId !== projectId) {
+            const items = await safe(() => builds.openQuestions({ projectId, userId: user.userId, locale: lang }), null);
+            if (!items) { await send(chatId, t(lang, 'oqGone')); return; }
+            cards = { projectId, items, messages: {}, at: now() };
+            openCards.set(chatId, cards);
+        }
+        const q = cards.items[index];
+        if (!q || q.status !== 'open') { await send(chatId, t(lang, 'oqGone')); return; }
+        const option = answer.optionIndex !== undefined ? q.options[answer.optionIndex] : null;
+        if (answer.optionIndex !== undefined && !option) return;
+        const say = (text) => (messageId ? edit(chatId, messageId, text) : send(chatId, text));
+        const label = option ? option.label : answer.text;
+        if (option?.recommended) {
+            const r = await safe(() => builds.keepOpen({ projectId, userId: user.userId, questionId: q.id }), { ok: false, status: 500 });
+            if (r.ok) { q.status = 'kept'; await say(`\u2714 ${t(lang, 'oqKept', { value: truncate(cleanText(label), 80) })}`); } else await say(t(lang, r.status === 409 ? 'oqGone' : 'oqFailed'));
+            ev('open_question_answered', chat, { userId: user.userId, projectId, props: { command: via } });
+            return;
+        }
+        q.status = 'changing';
+        await say(`<b>${escapeHtml(truncate(cleanText(q.question), 200))}</b>\n\u27A1\uFE0F ${escapeHtml(truncate(cleanText(label), 200))}\n\n\u23F3 ${t(lang, 'oqChanging')}`);
+        const openAnswer = { questionId: q.id, ...(option ? { option: option.id } : { text: answer.text }) };
+        const r = await safe(() => builds.tweak({ projectId, userId: user.userId, text: truncate(cleanText(label), 200), openAnswer }), { ok: false, status: 500 });
+        ev('open_question_answered', chat, { userId: user.userId, projectId, props: { command: via } });
+        if (r?.ok && !r.reply) {
+            q.status = 'answered';
+            await send(chatId, `\u2705 ${t(lang, 'oqAnswered')}`);
+            return;
+        }
+        q.status = r?.status === 409 ? 'answered' : 'open';
+        await send(chatId, t(lang, r?.status === 409 ? 'oqGone' : r?.status === 400 ? 'rejected' : 'oqFailed'));
+    }
+
     // stageText: this app's own line for the stage (API PROGRESS_TEXT_ENABLED, lib/progressText.js), in the request's language.
     function statusText(lang, phase, percent, stageText = null) {
         const idx = Math.max(0, PHASES.indexOf(phase));
@@ -458,6 +539,7 @@ export function createBot({ api, db, link, builds, suggestions, events, config =
             if (prog.status === 'ready') {
                 finish();
                 await deliver(chat, slot, user, prog.notes);
+                if (Array.isArray(prog.openQuestions) && prog.openQuestions.some((q) => q?.status === 'open')) await showOpenQuestions(chat, slot, user, prog.openQuestions);
                 return;
             }
             if (prog.status === 'reply' && prog.reply) {

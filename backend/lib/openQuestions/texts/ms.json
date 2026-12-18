@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Malay), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Nombor WhatsApp mana yang patut menerima pesanan?",
+  "options": {
+   "sample": [
+    "Guna nombor contoh buat sementara",
+    "Pesanan akan dihantar ke nombor contoh (+1 202 555 0123) sehingga anda menambah nombor anda. Hanya anda nampak peringatan."
+   ],
+   "copy": [
+    "Pelanggan salin pesanan mereka",
+    "Tiada pautan WhatsApp: pelanggan menyalin teks pesanan dan menghantarnya sendiri kepada anda."
+   ]
+  },
+  "free": "Taip nombor anda beserta kod negara"
+ },
+ "shop.products": {
+  "question": "Apa yang anda jual?",
+  "options": {
+   "sample": [
+    "Kekalkan produk contoh",
+    "Kedai akan menunjukkan produk contoh sehingga anda beritahu saya produk anda."
+   ]
+  },
+  "free": "Terangkan produk anda (dan harganya)"
+ },
+ "poll.voter_identity": {
+  "question": "Bagaimana orang patut menunjukkan siapa mereka?",
+  "options": {
+   "name": [
+    "Taip nama sahaja",
+    "Cepat untuk semua orang. Sesiapa yang ada pautan boleh mengundi dengan nama apa pun."
+   ],
+   "signin": [
+    "Log masuk dengan kod melalui e-mel",
+    "Satu undi bagi setiap orang, jadi undi tidak boleh dipalsukan. Semua orang perlu ada alamat e-mel."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Siapa yang menetapkan pilihan untuk diundi?",
+  "options": {
+   "maker": [
+    "Anda sendiri (pilihan contoh buat sementara)",
+    "Apl akan menunjukkan pilihan contoh sehingga anda beritahu saya pilihan anda."
+   ],
+   "anyone": [
+    "Sesiapa sahaja boleh tambah pilihan",
+    "Semua orang yang ada pautan boleh menambah pilihan baharu."
+   ]
+  },
+  "free": "Taip pilihan-pilihan itu"
+ },
+ "booking.mode": {
+  "question": "Bagaimana tempahan patut berfungsi?",
+  "options": {
+   "request": [
+    "Permintaan yang anda sahkan",
+    "Pelanggan menghantar permintaan, dan anda mengesahkannya dengan mereka."
+   ],
+   "instant": [
+    "Tempahan segera",
+    "Slot terus diambil sebaik sahaja seseorang menempahnya."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Bilakah orang boleh membuat tempahan?",
+  "options": {
+   "sample": [
+    "Waktu contoh buat sementara",
+    "Isnin hingga Sabtu, 9:00 pagi hingga 6:00 petang, sehingga anda beritahu saya waktu anda."
+   ]
+  },
+  "free": "Taip waktu operasi anda"
+ },
+ "booking.services": {
+  "question": "Apa yang boleh ditempah orang?",
+  "options": {
+   "sample": [
+    "Kekalkan perkhidmatan contoh",
+    "Apl akan menunjukkan perkhidmatan contoh sehingga anda beritahu saya perkhidmatan anda."
+   ]
+  },
+  "free": "Senaraikan perkhidmatan anda (dan harganya)"
+ },
+ "tracker.storage": {
+  "question": "Di mana catatan anda patut disimpan?",
+  "options": {
+   "device": [
+    "Pada peranti ini sahaja",
+    "Tanpa log masuk. Catatan anda kekal dalam pelayar ini pada peranti ini."
+   ],
+   "account": [
+    "Dalam akaun anda sendiri",
+    "Log masuk dengan kod melalui e-mel dan lihat catatan anda pada mana-mana peranti."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Patutkah skor tertinggi dikongsi?",
+  "options": {
+   "device": [
+    "Pada peranti ini sahaja",
+    "Setiap pemain melihat skor terbaik mereka sendiri."
+   ],
+   "shared": [
+    "Papan pendahulu bersama",
+    "Pemain menaip nama dan semua orang melihat skor teratas."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Setakat mana tahap kesukarannya?",
+  "options": {
+   "ramp": [
+    "Bermula mudah, makin lama makin sukar",
+    "Semua orang boleh mula, dan ia menjadi lebih sukar semakin anda maju."
+   ],
+   "levels": [
+    "Pilih tahap",
+    "Pemain memilih mudah, biasa atau sukar sebelum setiap permainan."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Siapa yang boleh menggunakan pembantu ini?",
+  "options": {
+   "anyone": [
+    "Sesiapa sahaja yang ada pautan",
+    "Tidak perlu log masuk."
+   ],
+   "signin": [
+    "Hanya orang yang log masuk",
+    "Orang perlu log masuk dahulu dengan kod melalui e-mel."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Apa yang patut menjadi fokus pembantu ini?",
+  "options": {
+   "general": [
+    "Kekalkan secara umum",
+    "Mesra dan ringkas, mengenai topik yang anda minta."
+   ]
+  },
+  "free": "Terangkan topik, khalayak atau nada"
+ },
+ "business.users": {
+  "question": "Siapa yang akan menggunakannya?",
+  "options": {
+   "me": [
+    "Anda seorang sahaja",
+    "Data anda kekal bersama anda."
+   ],
+   "team": [
+    "Anda dan pasukan anda",
+    "Setiap orang log masuk dan semua orang melihat data yang sama."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Mata wang apa yang patut digunakan?",
+  "options": {
+   "keep": [
+    "Kekalkan mata wang yang ditunjukkan sekarang",
+    "Anda boleh menukarnya pada bila-bila masa."
+   ]
+  },
+  "free": "Taip mata wang"
+ },
+ "site.contact": {
+  "question": "Bagaimana pelawat boleh menghubungi anda?",
+  "options": {
+   "sample": [
+    "E-mel contoh buat sementara",
+    "Halaman ini menunjukkan alamat contoh sehingga anda menambah alamat anda."
+   ],
+   "form": [
+    "Borang mesej",
+    "Pelawat menghantar mesej yang hanya anda boleh baca."
+   ]
+  },
+  "free": "Taip e-mel atau telefon anda"
+ },
+ "app.name": {
+  "question": "Apa namanya?",
+  "options": {
+   "keep": [
+    "Kekalkan nama yang saya pilih",
+    "Anda boleh menukar namanya pada bila-bila masa."
+   ]
+  },
+  "free": "Taip nama itu"
+ }
+}

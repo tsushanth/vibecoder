@@ -46,6 +46,8 @@ export interface SSEResultEvent {
   notes?: BuildNotes;
   /** Up to three ideas for the next change (read with readNextSteps) and a one-line summary. Only sent to a client that asked. */
   nextSteps?: unknown;
+  /** Questions the build answered with a recommended default (shown after the build; parse with parseOpenQuestions). */
+  openQuestions?: unknown;
   summary?: unknown;
 }
 

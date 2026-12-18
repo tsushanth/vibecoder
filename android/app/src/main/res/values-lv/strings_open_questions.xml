@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Dažas izvēles, ko vari izdarīt tikai tu</string>
+    <string name="open_questions_intro">Tava lietotne ir gatava un jau izmanto ieteikto atbildi. Izvēlies citu, un es atjaunināšu lietotni.</string>
+    <string name="open_questions_recommended_label">%1$s (Ieteicams)</string>
+    <string name="open_questions_using_now">Pagaidām izmanto: %1$s</string>
+    <string name="open_questions_type_own">Ieraksti savu</string>
+    <string name="open_questions_send">Sūtīt</string>
+    <string name="open_questions_kept">Paliek: %1$s</string>
+    <string name="open_questions_changing">Pievienoju tavu atbildi lietotnei…</string>
+    <string name="open_questions_answered">Gatavs: tava atbilde ir lietotnē.</string>
+    <string name="open_questions_failed">Neizdevās pievienot tavu atbildi. Lūdzu, mēģini vēlreiz.</string>
+</resources>

@@ -160,7 +160,7 @@ function useDirect() {
     return !!directLlm && DIRECT_PERCENT > 0 && Math.random() * 100 < DIRECT_PERCENT;
 }
 
-async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, notes = false, answer = false, nochange = false, words = null, requestId = null, stages = null }) {
+async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, open = false, notes = false, answer = false, nochange = false, words = null, requestId = null, stages = null }) {
     let existing = null;
     let oversize = false; // over the whole-project limit: only the tool loop can take it
     let packConfig = null; // generation: there is no platform config; an edit is checked against the project's own
@@ -185,7 +185,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
         diagnose = now?.ok === false ? now.problems : [];
     }
     // shared apps, the maker's settings and the main-flow check (lib/buildextras.js); a value only the maker can give is asked for first
-    const extras = createBuildExtras({ kind, words: scrubSecrets(words ?? prompt).text, ask, vibeOn: VIBE_ON, backendOn: BACKEND_RULES_ON });
+    const extras = createBuildExtras({ kind, words: scrubSecrets(words ?? prompt).text, ask, open, vibeOn: VIBE_ON, backendOn: BACKEND_RULES_ON });
     if (extras.question) return { success: true, question: extras.question, model: 'slots', attempts: 0, costUsd: 0, fixes: 0, scrubbed };
     const plan = createBackendPlan({ enabled: BACKEND_RULES_ON, vibeOn: VIBE_ON, inbox: INBOX_ON, kind, words: scrubSecrets(words ?? prompt).text, existing, ...extras.planOptions });
     const baseRules = withDesignRules(withAdminRules(withAuthGoogleRules(withAuthCodeRules(withPayHonestRules(withHooksRules(withVibeRules(CLAUDE_MD, VIBE_ON, { verify: VERIFY_ON, inbox: INBOX_ON }), PACK_ON), PAY_HONEST_ON), AUTH_CODE_ON), AUTH_GOOGLE_ON), { on: ADMIN_ON, maker: MAKER_ON }), DESIGN_ON && kind === 'generate');
@@ -198,7 +198,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     const checkDraft = extras.wrapCheck(plan ? async (files, at) => plan.check(files, await checks(files), at?.pass) : checks);
     // each check and model call also reports the build's real stage (lib/buildStage.js); nothing else changes
     const check = stages ? stages.wrapCheck(checkDraft) : checkDraft;
-    const llm = stages ? stages.wrapLlm(directLlm) : directLlm;
+    const llm = extras.wrapLlm(stages ? stages.wrapLlm(directLlm) : directLlm); // open questions: the reply's <open_questions> block is read
     const scan = (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) });
     const deadlineMs = parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10);
     const deadline = Date.now() + deadlineMs;
@@ -220,7 +220,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     r.files = extras.finish(r.files);
     const flow = await extras.verify(r.files, filesForRun(r.files, { packs: PACK_ON, verify: VERIFY_ON, vibe: VIBE_ON, authCode: AUTH_CODE_ON }));
     writeFiles(projectDir, injectPhotos(injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null, authCode: AUTH_CODE_ON, authGoogle: AUTH_GOOGLE_ON, maker: MAKER_ON }), { hooks: PACK_HOOKS, enabled: PACK_ON }), { enabled: DESIGN_ON }));
-    return { success: true, ...(r.unchanged && { unchanged: true }), model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, checkLoop, picture, notes: notes ? extras.notes(withDeviceNote(r.notes, done?.record)) : r.notes, data: done || flow || extras.slots ? { ...done?.record, ...extras.record() } : undefined, edits: r.edits, toolLoop: r.toolLoop, unresolved: r.unresolved, check: checkSummary(browser, r.unresolved) };
+    return { success: true, openQuestions: extras.openQuestions(), ...(r.unchanged && { unchanged: true }), model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, checkLoop, picture, notes: notes ? extras.notes(withDeviceNote(r.notes, done?.record)) : r.notes, data: done || flow || extras.slots ? { ...done?.record, ...extras.record() } : undefined, edits: r.edits, toolLoop: r.toolLoop, unresolved: r.unresolved, check: checkSummary(browser, r.unresolved) };
 }
 
 // One outcome line per build, logged exactly once on every exit path (including the silent error paths).
@@ -586,6 +586,7 @@ app.post('/generate', authMiddleware, async (req, res) => {
     const { prompt, userId, stream, referenceImage, callbackUrl, callbackSecret, projectId } = req.body;
     // The API asks for it per build (ask === true): the model may answer with a question instead of the app. Direct builds only.
     const ask = req.body.ask === true;
+    const open = req.body.openQuestions === true; // the client shows open questions after the build: nothing is asked before it (lib/openquestions.js)
     const notes = req.body.notes === true; // likewise: what changed, what was not checked, a next step
     const answer = req.body.answer === true; // likewise: a greeting or a question may be answered instead of built
     console.log(`[ENTRY] /generate: userId=${userId}, hasCallback=${!!callbackUrl}, promptLen=${prompt?.length}`);
@@ -650,7 +651,7 @@ app.post('/generate', authMiddleware, async (req, res) => {
     function sendResult(data) {
         if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'result', ...data })}\n\n`); try { res.end(); } catch {} }
         else if (!callbackUrl) { res.json(data); }
-        if (callbackUrl) deliverCallback(callbackUrl, { bundle: data.bundle, status: 'ready', userId, secret: callbackSecret, ...(data.notes && { notes: data.notes }), ...(data.nextSteps && { nextSteps: data.nextSteps }), ...(data.summary && { summary: data.summary }), ...(data.check && { check: data.check }) }, 30000, 'ready').then((ok) => { if (ok) console.log(`[${requestId}] Callback sent`); else console.error(`[${requestId}] Callback failed`); });
+        if (callbackUrl) deliverCallback(callbackUrl, { bundle: data.bundle, status: 'ready', userId, secret: callbackSecret, ...(data.notes && { notes: data.notes }), ...(data.nextSteps && { nextSteps: data.nextSteps }), ...(data.summary && { summary: data.summary }), ...(data.openQuestions && { openQuestions: data.openQuestions }), ...(data.check && { check: data.check }) }, 30000, 'ready').then((ok) => { if (ok) console.log(`[${requestId}] Callback sent`); else console.error(`[${requestId}] Callback failed`); });
     }
 
     // No files and no bundle either: words go back by the same route.
@@ -695,7 +696,7 @@ Build the full app now. Create index.html as the entry point plus any needed CSS
 Every feature must be fully implemented and working. No TODOs, no placeholders, no stubs.`;
 
         const result = direct
-            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, notes, answer, stages })
+            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, open, notes, answer, stages })
             : await runClaudeCommand(claudePath, buildPrompt, projectDir, requestId, 20);
         outcome.run = result;
 
@@ -762,6 +763,7 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
             model: result.model || null,
             ...(result.notes && { notes: result.notes }),
             ...(result.check && { check: result.check }),
+            ...(result.openQuestions?.ids?.length && { openQuestions: result.openQuestions }),
             ...nextStepsOf(projectDir, { requested: req.body.nextSteps === true, request: prompt, notes: result.notes })
         });
 

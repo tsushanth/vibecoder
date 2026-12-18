@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Lithuanian), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Į kurį WhatsApp numerį turėtų keliauti užsakymai?",
+  "options": {
+   "sample": [
+    "Kol kas naudoti pavyzdinį numerį",
+    "Užsakymai keliaus į pavyzdinį numerį (+1 202 555 0123), kol įvesi savo. Priminimą matysi tik tu."
+   ],
+   "copy": [
+    "Klientai nukopijuoja užsakymą",
+    "Be WhatsApp nuorodos: klientai nukopijuoja užsakymo tekstą ir patys jį tau atsiunčia."
+   ]
+  },
+  "free": "Įvesk savo numerį su šalies kodu"
+ },
+ "shop.products": {
+  "question": "Ką parduodi?",
+  "options": {
+   "sample": [
+    "Palikti pavyzdinius produktus",
+    "Parduotuvėje rodomi pavyzdiniai produktai, kol man pasakysi savo."
+   ]
+  },
+  "free": "Aprašyk savo produktus (ir kainas)"
+ },
+ "poll.voter_identity": {
+  "question": "Kaip žmonės turėtų nurodyti, kas jie yra?",
+  "options": {
+   "name": [
+    "Tiesiog įvesti vardą",
+    "Greita visiems. Bet kas su nuoroda gali balsuoti bet kokiu vardu."
+   ],
+   "signin": [
+    "Prisijungti el. paštu gautu kodu",
+    "Vienas balsas vienam žmogui, todėl balsų suklastoti neįmanoma. Visiems reikia el. pašto adreso."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Kas nustato pasirinkimus, už kuriuos balsuojama?",
+  "options": {
+   "maker": [
+    "Tu (kol kas pavyzdiniai pasirinkimai)",
+    "Programėlėje rodomi pavyzdiniai pasirinkimai, kol man pasakysi savo."
+   ],
+   "anyone": [
+    "Bet kas gali pridėti pasirinkimą",
+    "Visi, turintys nuorodą, gali pridėti naujų pasirinkimų."
+   ]
+  },
+  "free": "Įvesk pasirinkimus"
+ },
+ "booking.mode": {
+  "question": "Kaip turėtų veikti rezervacijos?",
+  "options": {
+   "request": [
+    "Užklausos, kurias patvirtini tu",
+    "Klientai atsiunčia užklausą, o tu ją su jais patvirtini."
+   ],
+   "instant": [
+    "Momentinė rezervacija",
+    "Laikas užimamas, vos tik kas nors jį užsirezervuoja."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Kada žmonės gali registruotis?",
+  "options": {
+   "sample": [
+    "Kol kas pavyzdinės valandos",
+    "Nuo pirmadienio iki šeštadienio, 9:00–18:00, kol man pasakysi savo darbo laiką."
+   ]
+  },
+  "free": "Įvesk savo darbo laiką"
+ },
+ "booking.services": {
+  "question": "Ką žmonės gali rezervuoti?",
+  "options": {
+   "sample": [
+    "Palikti pavyzdines paslaugas",
+    "Programėlėje rodomos pavyzdinės paslaugos, kol man pasakysi savo."
+   ]
+  },
+  "free": "Surašyk savo paslaugas (ir kainas)"
+ },
+ "tracker.storage": {
+  "question": "Kur turėtų būti išsaugomi tavo įrašai?",
+  "options": {
+   "device": [
+    "Tik šiame įrenginyje",
+    "Be prisijungimo. Tavo įrašai lieka šioje naršyklėje šiame įrenginyje."
+   ],
+   "account": [
+    "Tavo paskyroje",
+    "Prisijunk el. paštu gautu kodu ir matyk savo įrašus bet kuriame įrenginyje."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Ar geriausi rezultatai turėtų būti bendri?",
+  "options": {
+   "device": [
+    "Tik šiame įrenginyje",
+    "Kiekvienas žaidėjas mato savo geriausius rezultatus."
+   ],
+   "shared": [
+    "Bendra lyderių lentelė",
+    "Žaidėjai įveda vardą, o visi mato geriausius rezultatus."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Kiek sudėtingas turėtų būti žaidimas?",
+  "options": {
+   "ramp": [
+    "Prasideda lengvai, vėliau sunkėja",
+    "Pradėti gali kiekvienas, o žaidžiant darosi vis sunkiau."
+   ],
+   "levels": [
+    "Pasirinkti lygį",
+    "Prieš kiekvieną žaidimą žaidėjai pasirenka lengvą, vidutinį ar sunkų lygį."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Kas gali naudotis asistentu?",
+  "options": {
+   "anyone": [
+    "Bet kas su nuoroda",
+    "Prisijungti nereikia."
+   ],
+   "signin": [
+    "Tik prisijungę žmonės",
+    "Pirmiausia žmonės prisijungia el. paštu gautu kodu."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Kam asistentas turėtų skirti daugiausia dėmesio?",
+  "options": {
+   "general": [
+    "Palikti bendrą",
+    "Draugiškas ir paprastas, apie tavo nurodytą temą."
+   ]
+  },
+  "free": "Aprašyk temą, auditoriją ar toną"
+ },
+ "business.users": {
+  "question": "Kas ja naudosis?",
+  "options": {
+   "me": [
+    "Tik tu",
+    "Tavo duomenys lieka tik pas tave."
+   ],
+   "team": [
+    "Tu ir tavo komanda",
+    "Kiekvienas prisijungia pats, o visi mato tuos pačius duomenis."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Kokią valiutą naudoti?",
+  "options": {
+   "keep": [
+    "Palikti dabar rodomą valiutą",
+    "Bet kada gali ją pakeisti."
+   ]
+  },
+  "free": "Įvesk valiutą"
+ },
+ "site.contact": {
+  "question": "Kaip lankytojai turėtų su tavimi susisiekti?",
+  "options": {
+   "sample": [
+    "Kol kas pavyzdinis el. paštas",
+    "Puslapyje rodomas pavyzdinis adresas, kol pridėsi savo."
+   ],
+   "form": [
+    "Žinutės forma",
+    "Lankytojai atsiunčia žinutę, kurią gali perskaityti tik tu."
+   ]
+  },
+  "free": "Įvesk savo el. paštą ar telefoną"
+ },
+ "app.name": {
+  "question": "Kaip jis vadinasi?",
+  "options": {
+   "keep": [
+    "Palikti mano pasirinktą pavadinimą",
+    "Bet kada gali jį pakeisti."
+   ]
+  },
+  "free": "Įvesk pavadinimą"
+ }
+}

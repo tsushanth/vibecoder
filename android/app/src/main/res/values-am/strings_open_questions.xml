@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">ጥቂት እርስዎ ብቻ ሊወስኗቸው የሚችሉ ምርጫዎች</string>
+    <string name="open_questions_intro">መተግበሪያዎ ዝግጁ ነው፤ አሁን የተመከረውን መልስ እየተጠቀመ ነው። ሌላ ይምረጡ፣ መተግበሪያውን አዘምነዋለሁ።</string>
+    <string name="open_questions_recommended_label">%1$s (የሚመከር)</string>
+    <string name="open_questions_using_now">አሁን በመጠቀም ላይ: %1$s</string>
+    <string name="open_questions_type_own">የራስዎን ይጻፉ</string>
+    <string name="open_questions_send">ላክ</string>
+    <string name="open_questions_kept">እንደያዘ ይቀራል: %1$s</string>
+    <string name="open_questions_changing">መልስዎን ወደ መተግበሪያው በማከል ላይ…</string>
+    <string name="open_questions_answered">ተጠናቀቀ፦ መልስዎ በመተግበሪያው ውስጥ ገብቷል።</string>
+    <string name="open_questions_failed">መልስዎን ማከል አልተቻለም። እባክዎ እንደገና ይሞክሩ።</string>
+</resources>

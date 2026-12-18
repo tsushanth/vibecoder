@@ -180,6 +180,19 @@
       "something_else": "Altro",
       "skip": "Salta",
       "thanks": "Grazie, ci aiuta a decidere cosa migliorare."
+    },
+    "open": {
+      "heading": "Alcune scelte che puoi fare solo tu",
+      "intro": "La tua app è pronta e usa già la risposta consigliata. Scegline un'altra e aggiornerò l'app.",
+      "recommended": "Consigliata",
+      "usingNow": "Per ora usi: {value}",
+      "typeOwn": "Scrivi la tua risposta",
+      "send": "Invia",
+      "kept": "Resta: {value}",
+      "changing": "Sto aggiungendo la tua risposta all'app…",
+      "answered": "Fatto: la tua risposta è nell'app.",
+      "failed": "Non è stato possibile aggiungere la tua risposta. Riprova.",
+      "gone": "Hai già risposto a questa domanda."
     }
   }
 }

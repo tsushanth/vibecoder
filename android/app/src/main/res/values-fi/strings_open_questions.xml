@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Muutama valinta, jotka voit tehdä vain sinä</string>
+    <string name="open_questions_intro">Appisi on valmis ja käyttää jo suositeltua vastausta. Valitse jokin toinen, niin päivitän apin.</string>
+    <string name="open_questions_recommended_label">%1$s (Suositus)</string>
+    <string name="open_questions_using_now">Toistaiseksi käytössä: %1$s</string>
+    <string name="open_questions_type_own">Kirjoita oma</string>
+    <string name="open_questions_send">Lähetä</string>
+    <string name="open_questions_kept">Pidetään: %1$s</string>
+    <string name="open_questions_changing">Lisätään vastaustasi appiin…</string>
+    <string name="open_questions_answered">Valmis: vastauksesi on nyt apissa.</string>
+    <string name="open_questions_failed">Vastauksen lisääminen ei onnistunut. Yritä uudelleen.</string>
+</resources>

@@ -13,7 +13,7 @@ const PREVIEW = 'https://prev-abc12345.vibebuild.cc';
 const IDEAS = [{ label: 'Todo', prompt: 'Build a todo app' }, { label: 'Quiz', prompt: 'Build a quiz game' }, { label: 'Blog', prompt: 'Build a blog' }];
 
 /** A bot wired to fakes. `script` is the sequence of progress payloads the pipeline reports for a build. */
-function setup({ hold = false, script = [{ status: 'building', phase: 'generate', percent: 10 }, { status: 'building', phase: 'verify', percent: 80 }, { status: 'ready' }], start, config = {}, db = fakeDb(), suggestions = IDEAS } = {}) {
+function setup({ hold = false, script = [{ status: 'building', phase: 'generate', percent: 10 }, { status: 'building', phase: 'verify', percent: 80 }, { status: 'ready' }], start, config = {}, db = fakeDb(), suggestions = IDEAS, more = {} } = {}) {
     let clock = 1_000_000;
     const api = fakeApi(); const events = fakeEvents(); const started = [];
     let i = 0; const waiters = [];
@@ -22,6 +22,7 @@ function setup({ hold = false, script = [{ status: 'building', phase: 'generate'
         progress: async () => script[Math.min(i++, script.length - 1)],
     };
     if (start) builds.start = async (a) => { started.push(a); return start(a); };
+    Object.assign(builds, more);
     const link = createLinkService({ supabase: db, now: () => clock });
     const bot = createBot({
         api, db, link, builds, suggestions: { fetch: async () => suggestions }, events,
@@ -415,8 +416,8 @@ test('the loopback adapter says it can show a question and sends the answer', as
     const calls = [];
     const b = createLoopbackBuilds({ baseUrl: 'http://x', secret: 's'.repeat(32), fetchImpl: async (url, o = {}) => { calls.push({ url, body: o.body && JSON.parse(o.body) }); return new Response(url.endsWith('/generate') ? 'data: {"type":"queued","projectId":"p9"}\n\n' : '{}', { status: 200 }); } });
     await b.start({ prompt: 'x', userId: 'u', userName: 'n' }); await b.progress('p9'); await b.answer({ projectId: 'p9', userId: 'u', option: 0, round: 1 });
-    assert.deepEqual(calls[0].body.capabilities, ['ask', 'notes', 'answer']);
-    assert.equal(calls[1].url, 'http://x/api/projects/p9/progress?ask=1&notes=1&answer=1');
+    assert.deepEqual(calls[0].body.capabilities, ['ask', 'notes', 'answer', 'openQuestions']);
+    assert.equal(calls[1].url, 'http://x/api/projects/p9/progress?ask=1&notes=1&answer=1&openQuestions=1');
     assert.equal(calls[2].url, 'http://x/api/projects/p9/answer');
     assert.deepEqual(calls[2].body, { userId: 'u', option: 0, round: 1, source: 'telegram', capabilities: ['ask', 'notes'] });
 });
@@ -439,4 +440,77 @@ test('a question is answered in words: no app, and nothing counted against the c
         assert.equal(answered(), n); assert.equal(t.started.length, n, 'a reply never uses up the chat\'s builds');
     }
     assert.match(JSON.stringify(t.api), /I make &lt;web&gt; apps/);
+});
+
+// ---------------------------------------------------------------- questions that don't stop the build
+const OPEN = () => [
+    { id: 'shop.whatsapp_number', status: 'open', question: 'What WhatsApp number should <orders> go to?', usingNow: 'Use a sample number for now', free: 'Type your number',
+        options: [{ id: 'sample', label: 'Use a sample number for now', recommended: true }, { id: 'copy', label: 'Customers copy their order', recommended: false }] },
+    { id: 'shop.products', status: 'open', question: 'What do you sell?', usingNow: 'Keep the sample products', free: 'Describe your products',
+        options: [{ id: 'sample', label: 'Keep the sample products', recommended: true }] },
+];
+
+function openSetup(lang = 'en') {
+    const calls = { keep: [], tweak: [] };
+    const t = setup({ script: [{ status: 'ready', openQuestions: OPEN() }], more: {
+        keepOpen: async (a) => { calls.keep.push(a); return { ok: true }; },
+        tweak: async (a) => { calls.tweak.push(a); return { ok: true }; },
+        openQuestions: async () => OPEN(),
+    } });
+    return { t, calls, lang };
+}
+const cardsShown = (t) => t.api.sent().filter((m) => m.extra?.reply_markup?.inline_keyboard?.flat().some((b) => b.callback_data?.startsWith('oq:')));
+
+test('open questions: after the ready message, one card per question, the recommended answer marked, "type your own" where it fits', async () => {
+    const { t } = openSetup();
+    await t.bot.handleUpdate(msg('a shop for my bakery', { lang: 'es' }));
+    for (let i = 0; i < 100 && cardsShown(t).length < 2; i++) await settle();
+    const cards = cardsShown(t);
+    assert.equal(cards.length, 2);
+    const ready = t.api.sent().findIndex((m) => m.text.includes(PREVIEW));
+    assert.ok(ready >= 0 && ready < t.api.sent().indexOf(cards[0]), 'the cards come after the app is ready');
+    assert.ok(t.api.sent().some((m) => m.text.includes(STRINGS.es.oqHeading)), 'chrome strings in the chat language');
+    assert.ok(cards[0].text.includes('&lt;orders&gt;'), 'question text is escaped');
+    const buttons = cards[0].extra.reply_markup.inline_keyboard.flat();
+    assert.match(buttons[0].text, new RegExp(STRINGS.es.oqRecommended));
+    assert.deepEqual(buttons.map((b) => b.callback_data), ['oq:p1:0:0', 'oq:p1:0:1', 'oq:p1:0:o']);
+    assert.ok(t.events.names().includes('open_questions_shown'));
+});
+
+test('open questions: the recommended answer is kept with no change; another answer is a change through the tweak path', async () => {
+    const { t, calls } = openSetup();
+    await t.bot.handleUpdate(msg('a shop for my bakery'));
+    for (let i = 0; i < 100 && cardsShown(t).length < 2; i++) await settle();
+    await t.bot.handleUpdate(cb('oq:p1:1:0')); await settle();
+    assert.deepEqual(calls.keep, [{ projectId: 'p1', userId: 'tg_42', questionId: 'shop.products' }]);
+    assert.equal(calls.tweak.length, 0, 'keeping the default builds nothing');
+    assert.ok(t.api.texts().some((x) => x.includes('Keeping: Keep the sample products')));
+    await t.bot.handleUpdate(cb('oq:p1:0:1')); await settle();
+    assert.equal(calls.tweak.length, 1);
+    assert.deepEqual(calls.tweak[0].openAnswer, { questionId: 'shop.whatsapp_number', option: 'copy' });
+    assert.ok(t.api.texts().some((x) => x.includes(STRINGS.en.oqAnswered)));
+    await t.bot.handleUpdate(cb('oq:p1:0:1')); await settle();
+    assert.equal(calls.tweak.length, 1, 'an answered question is not answered twice');
+    assert.ok(t.api.texts().some((x) => x.includes(STRINGS.en.oqGone)));
+    assert.equal(t.events.names().filter((n) => n === 'open_question_answered').length, 2);
+    assert.equal(t.started.length, 1, 'answers never start a new build');
+});
+
+test('open questions: "type your own" then a typed reply answers the question, not a new build', async () => {
+    const { t, calls } = openSetup();
+    await t.bot.handleUpdate(msg('a shop for my bakery'));
+    for (let i = 0; i < 100 && cardsShown(t).length < 2; i++) await settle();
+    await t.bot.handleUpdate(cb('oq:p1:0:o')); await settle();
+    await t.bot.handleUpdate(msg('+34 600 123 456')); await settle();
+    assert.deepEqual(calls.tweak.map((c) => c.openAnswer), [{ questionId: 'shop.whatsapp_number', text: '+34 600 123 456' }]);
+    assert.equal(t.started.length, 1);
+    // a reply to a card's message answers that card too
+    const products = cardsShown(t)[1];
+    await t.bot.handleUpdate(msg('Sourdough 5 EUR, croissants 2 EUR', { extra: { reply_to_message: { message_id: products.message_id } } }));
+    await settle();
+    assert.deepEqual(calls.tweak.at(-1).openAnswer, { questionId: 'shop.products', text: 'Sourdough 5 EUR, croissants 2 EUR' });
+    assert.equal(t.started.length, 1);
+    // and a plain message afterwards is a new build request again
+    await t.bot.handleUpdate(msg('a quiz about birds')); await settle();
+    assert.equal(t.started.length, 2, 'a plain message is a build request, not an answer');
 });

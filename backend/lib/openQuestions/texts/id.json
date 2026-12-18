@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Indonesian), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Pesanan harus dikirim ke nomor WhatsApp mana?",
+  "options": {
+   "sample": [
+    "Pakai nomor contoh dulu",
+    "Pesanan masuk ke nomor contoh (+1 202 555 0123) sampai kamu menambahkan nomormu. Hanya kamu yang melihat pengingatnya."
+   ],
+   "copy": [
+    "Pelanggan menyalin pesanannya",
+    "Tanpa tautan WhatsApp: pelanggan menyalin teks pesanan lalu mengirimkannya sendiri kepadamu."
+   ]
+  },
+  "free": "Ketik nomormu dengan kode negara"
+ },
+ "shop.products": {
+  "question": "Kamu jual apa?",
+  "options": {
+   "sample": [
+    "Pakai produk contoh dulu",
+    "Toko menampilkan produk contoh sampai kamu memberi tahu produkmu."
+   ]
+  },
+  "free": "Ceritakan produkmu (dan harganya)"
+ },
+ "poll.voter_identity": {
+  "question": "Bagaimana orang menunjukkan siapa mereka?",
+  "options": {
+   "name": [
+    "Cukup ketik nama",
+    "Cepat untuk semua orang. Siapa pun yang punya tautan bisa memilih dengan nama apa saja."
+   ],
+   "signin": [
+    "Masuk dengan kode lewat email",
+    "Satu suara per orang, jadi suara tidak bisa dipalsukan. Semua orang perlu punya alamat email."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Siapa yang menentukan pilihan untuk di-vote?",
+  "options": {
+   "maker": [
+    "Kamu (pilihan contoh dulu)",
+    "Aplikasi menampilkan pilihan contoh sampai kamu memberi tahu pilihanmu."
+   ],
+   "anyone": [
+    "Siapa saja boleh menambah pilihan",
+    "Semua orang yang punya tautan bisa menambahkan pilihan baru."
+   ]
+  },
+  "free": "Ketik pilihannya"
+ },
+ "booking.mode": {
+  "question": "Bagaimana cara kerja pemesanan?",
+  "options": {
+   "request": [
+    "Permintaan yang kamu konfirmasi",
+    "Klien mengirim permintaan, lalu kamu mengonfirmasinya dengan mereka."
+   ],
+   "instant": [
+    "Pemesanan instan",
+    "Jadwal langsung terisi begitu ada yang memesannya."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Kapan orang bisa memesan?",
+  "options": {
+   "sample": [
+    "Jam contoh dulu",
+    "Senin sampai Sabtu, 09.00 sampai 18.00, sampai kamu memberi tahu jam bukamu."
+   ]
+  },
+  "free": "Ketik jam bukamu"
+ },
+ "booking.services": {
+  "question": "Apa yang bisa dipesan orang?",
+  "options": {
+   "sample": [
+    "Pakai layanan contoh dulu",
+    "Aplikasi menampilkan layanan contoh sampai kamu memberi tahu layananmu."
+   ]
+  },
+  "free": "Daftar layananmu (dan harganya)"
+ },
+ "tracker.storage": {
+  "question": "Di mana catatanmu akan disimpan?",
+  "options": {
+   "device": [
+    "Hanya di perangkat ini",
+    "Tanpa masuk akun. Catatanmu tersimpan di browser ini pada perangkat ini."
+   ],
+   "account": [
+    "Di akunmu sendiri",
+    "Masuk dengan kode lewat email dan lihat catatanmu di perangkat mana pun."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Apakah skor tertinggi dibagikan?",
+  "options": {
+   "device": [
+    "Hanya di perangkat ini",
+    "Setiap pemain melihat skor terbaiknya sendiri."
+   ],
+   "shared": [
+    "Papan peringkat bersama",
+    "Pemain mengetik nama dan semua orang melihat skor teratas."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Seberapa sulit permainannya?",
+  "options": {
+   "ramp": [
+    "Mulai mudah, makin sulit",
+    "Semua orang bisa mulai, dan makin lama makin sulit."
+   ],
+   "levels": [
+    "Pilih level",
+    "Pemain memilih mudah, normal, atau sulit sebelum setiap permainan."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Siapa yang boleh memakai asisten?",
+  "options": {
+   "anyone": [
+    "Siapa saja yang punya tautan",
+    "Tidak perlu masuk akun."
+   ],
+   "signin": [
+    "Hanya orang yang masuk akun",
+    "Orang masuk dulu dengan kode lewat email."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Asisten sebaiknya fokus pada apa?",
+  "options": {
+   "general": [
+    "Buat umum saja",
+    "Ramah dan sederhana, sesuai topik yang kamu minta."
+   ]
+  },
+  "free": "Ceritakan topik, target pengguna, atau gaya bahasanya"
+ },
+ "business.users": {
+  "question": "Siapa yang akan memakainya?",
+  "options": {
+   "me": [
+    "Hanya kamu",
+    "Datamu hanya untukmu."
+   ],
+   "team": [
+    "Kamu dan timmu",
+    "Setiap orang masuk akun dan semuanya melihat data yang sama."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Mata uang apa yang dipakai?",
+  "options": {
+   "keep": [
+    "Pakai mata uang yang sekarang",
+    "Kamu bisa mengubahnya kapan saja."
+   ]
+  },
+  "free": "Ketik mata uangnya"
+ },
+ "site.contact": {
+  "question": "Bagaimana pengunjung menghubungimu?",
+  "options": {
+   "sample": [
+    "Email contoh dulu",
+    "Halaman menampilkan alamat contoh sampai kamu menambahkan alamatmu."
+   ],
+   "form": [
+    "Formulir pesan",
+    "Pengunjung mengirim pesan yang hanya bisa kamu baca."
+   ]
+  },
+  "free": "Ketik email atau nomor teleponmu"
+ },
+ "app.name": {
+  "question": "Apa namanya?",
+  "options": {
+   "keep": [
+    "Pakai nama yang sudah kupilih",
+    "Kamu bisa mengganti namanya kapan saja."
+   ]
+  },
+  "free": "Ketik namanya"
+ }
+}

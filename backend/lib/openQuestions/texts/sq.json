@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Albanian), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Në cilin numër WhatsApp duhet të shkojnë porositë?",
+  "options": {
+   "sample": [
+    "Përdor një numër shembull për tani",
+    "Porositë shkojnë te një numër shembull (+1 202 555 0123) derisa të shtosh numrin tënd. Vetëm ti sheh një kujtesë."
+   ],
+   "copy": [
+    "Klientët kopjojnë porosinë",
+    "Pa lidhje WhatsApp: klientët kopjojnë tekstin e porosisë dhe ta dërgojnë vetë te ti."
+   ]
+  },
+  "free": "Shkruaj numrin tënd me kodin e shtetit"
+ },
+ "shop.products": {
+  "question": "Çfarë shet?",
+  "options": {
+   "sample": [
+    "Mbaj produktet shembull",
+    "Dyqani shfaq produkte shembull derisa të më tregosh të tuat."
+   ]
+  },
+  "free": "Përshkruaj produktet e tua (dhe çmimet)"
+ },
+ "poll.voter_identity": {
+  "question": "Si duhet të tregojnë njerëzit se kush janë?",
+  "options": {
+   "name": [
+    "Thjesht shkruajnë një emër",
+    "E shpejtë për të gjithë. Kushdo me lidhjen mund të votojë me çfarëdo emri."
+   ],
+   "signin": [
+    "Hyjnë me një kod nga email-i",
+    "Një votë për person, kështu votat nuk mund të falsifikohen. Të gjithë duhet të kenë një adresë email-i."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Kush i vendos opsionet për të cilat votojnë njerëzit?",
+  "options": {
+   "maker": [
+    "Ti (opsione shembull për tani)",
+    "Aplikacioni shfaq opsione shembull derisa të më tregosh të tuat."
+   ],
+   "anyone": [
+    "Kushdo mund të shtojë një opsion",
+    "Të gjithë me lidhjen mund të shtojnë opsione të reja."
+   ]
+  },
+  "free": "Shkruaj opsionet"
+ },
+ "booking.mode": {
+  "question": "Si duhet të funksionojnë rezervimet?",
+  "options": {
+   "request": [
+    "Kërkesa që i konfirmon ti",
+    "Klientët dërgojnë një kërkesë dhe ti e konfirmon me ta."
+   ],
+   "instant": [
+    "Rezervim i menjëhershëm",
+    "Një termin zihet sapo dikush e rezervon."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Kur mund të rezervojnë njerëzit?",
+  "options": {
+   "sample": [
+    "Orar shembull për tani",
+    "E hënë deri e shtunë, 9:00 deri 18:00, derisa të më tregosh orarin tënd."
+   ]
+  },
+  "free": "Shkruaj orarin tënd"
+ },
+ "booking.services": {
+  "question": "Çfarë mund të rezervojnë njerëzit?",
+  "options": {
+   "sample": [
+    "Mbaj shërbimet shembull",
+    "Aplikacioni shfaq shërbime shembull derisa të më tregosh të tuat."
+   ]
+  },
+  "free": "Listo shërbimet e tua (dhe çmimet)"
+ },
+ "tracker.storage": {
+  "question": "Ku duhet të ruhen të dhënat e tua?",
+  "options": {
+   "device": [
+    "Vetëm në këtë pajisje",
+    "Pa hyrje në llogari. Të dhënat e tua mbeten në këtë shfletues, në këtë pajisje."
+   ],
+   "account": [
+    "Në llogarinë tënde",
+    "Hyn me një kod nga email-i dhe i sheh të dhënat e tua në çdo pajisje."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "A duhet të ndahen rezultatet më të mira?",
+  "options": {
+   "device": [
+    "Vetëm në këtë pajisje",
+    "Çdo lojtar sheh rezultatet e veta më të mira."
+   ],
+   "shared": [
+    "Një tabelë e përbashkët renditjeje",
+    "Lojtarët shkruajnë një emër dhe të gjithë i shohin rezultatet më të larta."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Sa e vështirë duhet të jetë?",
+  "options": {
+   "ramp": [
+    "Nis e lehtë, bëhet më e vështirë",
+    "Të gjithë mund të fillojnë, dhe vështirësia rritet sa më shumë të luash."
+   ],
+   "levels": [
+    "Zgjidh një nivel",
+    "Lojtarët zgjedhin të lehtë, normal ose të vështirë para çdo loje."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Kush mund ta përdorë asistentin?",
+  "options": {
+   "anyone": [
+    "Kushdo me lidhjen",
+    "Nuk nevojitet hyrje në llogari."
+   ],
+   "signin": [
+    "Vetëm njerëzit që hyjnë në llogari",
+    "Njerëzit fillimisht hyjnë me një kod nga email-i."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Në çfarë duhet të përqendrohet asistenti?",
+  "options": {
+   "general": [
+    "Mbaje të përgjithshëm",
+    "Miqësor dhe i thjeshtë, për temën që kërkove."
+   ]
+  },
+  "free": "Përshkruaj temën, audiencën ose tonin"
+ },
+ "business.users": {
+  "question": "Kush do ta përdorë?",
+  "options": {
+   "me": [
+    "Vetëm ti",
+    "Të dhënat e tua mbeten vetëm te ti."
+   ],
+   "team": [
+    "Ti dhe ekipi yt",
+    "Secili hyn në llogarinë e vet dhe të gjithë i shohin të njëjtat të dhëna."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Cilën monedhë duhet të përdorë?",
+  "options": {
+   "keep": [
+    "Mbaj monedhën që shfaqet tani",
+    "Mund ta ndryshosh në çdo kohë."
+   ]
+  },
+  "free": "Shkruaj një monedhë"
+ },
+ "site.contact": {
+  "question": "Si duhet të të kontaktojnë vizitorët?",
+  "options": {
+   "sample": [
+    "Një email shembull për tani",
+    "Faqja shfaq një adresë shembull derisa të shtosh tënden."
+   ],
+   "form": [
+    "Një formular mesazhi",
+    "Vizitorët dërgojnë një mesazh që e lexon vetëm ti."
+   ]
+  },
+  "free": "Shkruaj email-in ose telefonin tënd"
+ },
+ "app.name": {
+  "question": "Si quhet?",
+  "options": {
+   "keep": [
+    "Mbaj emrin që zgjodha",
+    "Mund ta riemërosh në çdo kohë."
+   ]
+  },
+  "free": "Shkruaj emrin"
+ }
+}

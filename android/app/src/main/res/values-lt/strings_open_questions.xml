@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Keli pasirinkimai, kuriuos gali padaryti tik tu</string>
+    <string name="open_questions_intro">Tavo programėlė paruošta ir jau naudoja rekomenduojamą atsakymą. Pasirink kitą, o aš atnaujinsiu programėlę.</string>
+    <string name="open_questions_recommended_label">%1$s (Rekomenduojama)</string>
+    <string name="open_questions_using_now">Kol kas naudojama: %1$s</string>
+    <string name="open_questions_type_own">Įvesk savo</string>
+    <string name="open_questions_send">Siųsti</string>
+    <string name="open_questions_kept">Paliekama: %1$s</string>
+    <string name="open_questions_changing">Pridedu tavo atsakymą prie programėlės…</string>
+    <string name="open_questions_answered">Atlikta: tavo atsakymas jau programėlėje.</string>
+    <string name="open_questions_failed">Nepavyko pridėti tavo atsakymo. Bandyk dar kartą.</string>
+</resources>

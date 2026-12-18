@@ -16,6 +16,10 @@ import com.kreativekoala.vibecoder.data.model.AnswerRequest
 import com.kreativekoala.vibecoder.data.model.BuildNotes
 import com.kreativekoala.vibecoder.data.model.NextStepItem
 import com.kreativekoala.vibecoder.data.model.NextStepsParser
+import com.kreativekoala.vibecoder.data.model.OpenAnswer
+import com.kreativekoala.vibecoder.data.model.OpenAnswerPlan
+import com.kreativekoala.vibecoder.data.model.OpenQuestion
+import com.kreativekoala.vibecoder.data.model.OpenQuestionsParser
 import com.kreativekoala.vibecoder.data.model.TweakOutcome
 import com.kreativekoala.vibecoder.data.model.BuildPlan
 import com.kreativekoala.vibecoder.data.model.BuildQuestion
@@ -59,6 +63,8 @@ import java.io.File
 import javax.inject.Inject
 
 private const val KEY_TURNS = "turns"
+/** `via` of a change that answers an open question. */
+const val OPEN_QUESTION_VIA = "open_question"
 private const val DRAFT_SAVE_DELAY_MS = 500L
 
 enum class ChatStage { Idle, Planning, PlanReady, Building, Question, Answered, Ready, Failed }
@@ -138,6 +144,10 @@ data class CreateUiState(
     val buildNotes: BuildNotes? = null,
     /** The server's suggested next changes for the build shown in [ChatStage.Ready]; empty when it sent none (then the static ideas show). */
     val buildNextSteps: List<NextStepItem> = emptyList(),
+    /** Choices the build made with a recommended default (shown in [ChatStage.Ready]); another answer is a follow-up change. */
+    val openQuestions: List<OpenQuestion> = emptyList(),
+    /** An answer to an open question that could not be kept or added: say so. */
+    val openAnswerFailed: Boolean = false,
     /** What the last change came back with, for the preview screen (the chat thread keeps its own in [tweakTurns]). */
     val tweakOutcome: TweakOutcome? = null,
     val previewUrl: String? = null,
@@ -697,6 +707,8 @@ class CreateViewModel @Inject constructor(
                 chatReply = null,
                 buildNotes = null,
                 buildNextSteps = emptyList(),
+                openQuestions = emptyList(),
+                openAnswerFailed = false,
                 tweakOutcome = null,
                 buildPhase = "",
                 buildDetail = "",
@@ -811,7 +823,7 @@ class CreateViewModel @Inject constructor(
                         is SseEvent.Result -> {
                             val pid = event.projectId ?: queuedProjectId
                             if (pid != null) {
-                                finishReady(pid, event.bundle, event.previewUrl, event.notes, NextStepsParser.parse(event.nextSteps))
+                                finishReady(pid, event.bundle, event.previewUrl, event.notes, NextStepsParser.parse(event.nextSteps), OpenQuestionsParser.parse(event.openQuestions))
                             }
                         }
                         is SseEvent.Reply -> showAnswer(event.reply)
@@ -898,7 +910,7 @@ class CreateViewModel @Inject constructor(
                             )
                         }
                         when (p.status.lowercase()) {
-                            "ready" -> { finishReady(projectId, null, null, p.notes, NextStepsParser.parse(p.nextSteps)); return@launch }
+                            "ready" -> { finishReady(projectId, null, null, p.notes, NextStepsParser.parse(p.nextSteps), OpenQuestionsParser.parse(p.openQuestions)); return@launch }
                             "failed" -> {
                                 if (p.systemBusy) showSystemBusy() else failBuild(p.error ?: appContext.appString(R.string.err_build_failed))
                                 return@launch
@@ -1073,7 +1085,7 @@ class CreateViewModel @Inject constructor(
         _uiState.update { it.copy(isAnswering = false, answerError = message) }
     }
 
-    private suspend fun finishReady(projectId: String, inlineBundle: String?, inlinePreview: String?, notes: BuildNotes? = null, nextSteps: List<NextStepItem> = emptyList()) {
+    private suspend fun finishReady(projectId: String, inlineBundle: String?, inlinePreview: String?, notes: BuildNotes? = null, nextSteps: List<NextStepItem> = emptyList(), openQuestions: List<OpenQuestion> = emptyList()) {
         if (finishing) return
         finishing = true
         var bundle = inlineBundle?.takeIf { it.isNotBlank() }
@@ -1111,6 +1123,8 @@ class CreateViewModel @Inject constructor(
                 previewUrl = previewUrl,
                 buildNotes = notes?.takeIf { n -> n.hasContent },
                 buildNextSteps = nextSteps,
+                openQuestions = openQuestions,
+                openAnswerFailed = false,
                 progressPercent = 100.0,
                 buildPhase = "Complete",
                 buildFinishedAtMs = System.currentTimeMillis()
@@ -1147,7 +1161,8 @@ class CreateViewModel @Inject constructor(
                 deployedUrl = null, showDeployDialog = false, isTweaking = false, tweakPhase = "",
                 feedbackSent = null, versionNumber = 0, buildFinishedAtMs = null,
                 buildQuestion = null, isAnswering = false, answerError = null,
-                chatReply = null, buildNotes = null, buildNextSteps = emptyList(), tweakOutcome = null
+                chatReply = null, buildNotes = null, buildNextSteps = emptyList(), tweakOutcome = null,
+                openQuestions = emptyList(), openAnswerFailed = false
             )
         }
         maybeShowRatingPrompt()
@@ -1290,18 +1305,25 @@ class CreateViewModel @Inject constructor(
     }
 
     /** [runtimeErrors]: what the app threw in the preview, when the change is a "Fix this". */
-    fun tweakProject(tweakDescription: String, via: String? = null, runtimeErrors: List<String> = emptyList()) {
+    /** [openAnswer]: the change is an answer to an open question ([answerOpenQuestion]); it is not put back in the change box. */
+    fun tweakProject(tweakDescription: String, via: String? = null, runtimeErrors: List<String> = emptyList(), openAnswer: OpenAnswer? = null) {
         val desc = tweakDescription.trim()
         if (desc.isEmpty()) return
+        val draft = desc.takeIf { openAnswer == null }
 
         val userId = authRepository.currentUser?.uid ?: run {
-            _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_sign_in_tweak), tweakDraft = desc) }
+            _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_sign_in_tweak), tweakDraft = draft) }
             return
         }
         val userName = authRepository.currentUser?.displayName ?: "VibeBuild User"
 
         if (_uiState.value.isTweaking) return
-        _uiState.update { it.copy(tweakDraft = null) }
+        _uiState.update { it.copy(tweakDraft = if (openAnswer == null) null else it.tweakDraft, openAnswerFailed = false) }
+        if (openAnswer != null) _uiState.update { it.copy(openQuestions = OpenQuestionsParser.withStatus(it.openQuestions, openAnswer.questionId, OpenQuestion.STATUS_CHANGING)) }
+        // an answer that did not get in is open again (the server re-opens it too)
+        val reopen: (CreateUiState) -> CreateUiState = { st ->
+            if (openAnswer == null) st else st.copy(openQuestions = OpenQuestionsParser.withStatus(st.openQuestions, openAnswer.questionId, OpenQuestion.STATUS_OPEN), openAnswerFailed = true)
+        }
         NextStepPrefs.markTweaked(appContext) // the next-day reminder is only for people who have not changed their first app
         // someone fixing a broken app is not asked to rate this one
         if (runtimeErrors.isEmpty()) maybeShowRatingPrompt() else com.kreativekoala.ratingkit.RatingKit.reportError()
@@ -1316,7 +1338,7 @@ class CreateViewModel @Inject constructor(
             if (projectId == null) {
                 val currentState = _uiState.value
                 val bundleBase64 = currentState.bundleBase64 ?: run {
-                    _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_no_project_tweak), tweakDraft = desc) }
+                    _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_no_project_tweak), tweakDraft = draft) }
                     return@launch
                 }
                 val title = currentState.prompt.trim()
@@ -1337,13 +1359,13 @@ class CreateViewModel @Inject constructor(
                     )
                     _uiState.update { it.copy(savedProjectId = projectId) }
                 } catch (e: Exception) {
-                    _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_save_before_tweak, e.message ?: ""), tweakDraft = desc) }
+                    _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_save_before_tweak, e.message ?: ""), tweakDraft = draft) }
                     return@launch
                 }
             }
 
             if (projectId == null) {
-                _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_save_project), tweakDraft = desc) }
+                _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_save_project), tweakDraft = draft) }
                 return@launch
             }
 
@@ -1357,7 +1379,8 @@ class CreateViewModel @Inject constructor(
                     userId = userId,
                     tweakDescription = desc,
                     via = via,
-                    runtimeErrors = runtimeErrors
+                    runtimeErrors = runtimeErrors,
+                    openAnswer = openAnswer
                 ).collect { event ->
                     when (event) {
                         is SseEvent.Queued -> { /* not used for tweaks */ }
@@ -1382,7 +1405,12 @@ class CreateViewModel @Inject constructor(
                                     tweakOutcome = if (notes != null || nextSteps.isNotEmpty()) TweakOutcome(notes = notes, nextSteps = nextSteps) else null,
                                     bundleDir = bundleDir,
                                     bundleBase64 = event.bundle,
-                                    versionNumber = if (notes?.unchanged == true) it.versionNumber else it.versionNumber + 1
+                                    versionNumber = if (notes?.unchanged == true) it.versionNumber else it.versionNumber + 1,
+                                    openQuestions = when {
+                                        event.openQuestions != null && event.openQuestions.isJsonArray -> OpenQuestionsParser.parse(event.openQuestions)
+                                        openAnswer != null -> OpenQuestionsParser.withStatus(it.openQuestions, openAnswer.questionId, OpenQuestion.STATUS_ANSWERED)
+                                        else -> it.openQuestions
+                                    }
                                 )
                             }
                             saveTurns()
@@ -1395,7 +1423,7 @@ class CreateViewModel @Inject constructor(
                                     isTweaking = false, tweakPhase = "",
                                     tweakTurns = markLastTweak(it.tweakTurns, true, reply = event.reply),
                                     tweakOutcome = TweakOutcome(reply = event.reply)
-                                )
+                                ).let(reopen)
                             }
                             saveTurns()
                         }
@@ -1404,10 +1432,10 @@ class CreateViewModel @Inject constructor(
                             if (!event.connectionLost) UnsentTweak.settled(appContext, projectId)
                             _uiState.update {
                                 it.copy(
-                                    isTweaking = false, tweakPhase = "", tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = desc,
+                                    isTweaking = false, tweakPhase = "", tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = draft,
                                     errorMessage = if (event.systemBusy) null else event.error,
                                     showSystemBusyDialog = it.showSystemBusyDialog || event.systemBusy
-                                )
+                                ).let(reopen)
                             }
                             if (!event.connectionLost) saveTurns()
                         }
@@ -1418,9 +1446,41 @@ class CreateViewModel @Inject constructor(
             } catch (e: Exception) {
                 UnsentTweak.settled(appContext, projectId)
                 _uiState.update {
-                    it.copy(isTweaking = false, tweakPhase = "", errorMessage = appContext.appString(R.string.err_tweak_failed, e.message ?: ""), tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = desc)
+                    it.copy(isTweaking = false, tweakPhase = "", errorMessage = appContext.appString(R.string.err_tweak_failed, e.message ?: ""), tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = draft).let(reopen)
                 }
                 saveTurns()
+            }
+        }
+    }
+
+    /**
+     * An answer to an open question: an option tap ([optionId]) or typed words ([text]). The recommended option keeps the app as it
+     * is (nothing is built); any other answer is a follow-up change through the change path, not counted against the change limit.
+     */
+    fun answerOpenQuestion(questionId: String, optionId: String? = null, text: String? = null) {
+        val state = _uiState.value
+        val q = state.openQuestions.firstOrNull { it.id == questionId && it.isOpen } ?: return
+        if (state.isTweaking) return
+        val projectId = state.savedProjectId ?: return
+        val userId = authRepository.currentUser?.uid ?: return
+        when (val plan = OpenQuestionsParser.plan(q, optionId, text) ?: return) {
+            is OpenAnswerPlan.Change -> tweakProject(plan.label, via = OPEN_QUESTION_VIA, openAnswer = plan.answer)
+            OpenAnswerPlan.Keep -> {
+                _uiState.update { it.copy(openQuestions = OpenQuestionsParser.withStatus(it.openQuestions, q.id, OpenQuestion.STATUS_KEPT), openAnswerFailed = false) }
+                viewModelScope.launch {
+                    try {
+                        val now = projectRepository.keepOpenQuestion(projectId, userId, q.id)
+                        if (now.isNotEmpty()) _uiState.update { it.copy(openQuestions = now) }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: retrofit2.HttpException) {
+                        // 409: it was answered elsewhere (another device or the chat); it stays closed here
+                        if (e.code() != 409) _uiState.update { it.copy(openQuestions = OpenQuestionsParser.withStatus(it.openQuestions, q.id, OpenQuestion.STATUS_OPEN), openAnswerFailed = true) }
+                    } catch (e: Exception) {
+                        Log.w("Create", "Keeping an open answer failed: ${e.message}")
+                        _uiState.update { it.copy(openQuestions = OpenQuestionsParser.withStatus(it.openQuestions, q.id, OpenQuestion.STATUS_OPEN), openAnswerFailed = true) }
+                    }
+                }
             }
         }
     }

@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Zulu), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Maye ku-WhatsApp onani nombolo okufanele iyiswe kuyo?",
+  "options": {
+   "sample": [
+    "Sebenzisa inombolo yesibonelo okwamanje",
+    "Ama-oda aya enombolweni yesibonelo (+1 202 555 0123) kuze kube yilapho wengeza eyakho. Wena kuphela obona isikhumbuzo."
+   ],
+   "copy": [
+    "Amakhasimende akopisha i-oda lawo",
+    "Alukho ulinki lwe-WhatsApp: amakhasimende akopisha umbhalo we-oda abese eyakuthumelela wona ngokwawo."
+   ]
+  },
+  "free": "Thayipha inombolo yakho nekhodi yezwe"
+ },
+ "shop.products": {
+  "question": "Uthengisani?",
+  "options": {
+   "sample": [
+    "Gcina imikhiqizo yesibonelo",
+    "Isitolo sibonisa imikhiqizo eyisibonelo kuze kube yilapho ungitshela eyakho."
+   ]
+  },
+  "free": "Chaza imikhiqizo yakho (namanani)"
+ },
+ "poll.voter_identity": {
+  "question": "Abantu kufanele bazichaze kanjani?",
+  "options": {
+   "name": [
+    "Thayipha igama nje",
+    "Kuyashesha kumuntu wonke. Noma ubani onolinki angavota nganoma yiliphi igama."
+   ],
+   "signin": [
+    "Ngena ngekhodi othunyelwe ngeimeyili",
+    "Ivoti elilodwa ngomuntu ngamunye, ngakho amavoti awakwazi ukuthiwa. Wonke umuntu udinga ikheli le-imeyili."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Ubani onquma ukukhetha abantu abavotela kukho?",
+  "options": {
+   "maker": [
+    "Wena (ukukhetha kwesibonelo okwamanje)",
+    "I-app ibonisa ukukhetha okuyisibonelo kuze kube yilapho ungitshela okwakho."
+   ],
+   "anyone": [
+    "Noma ubani angangeza ukukhetha",
+    "Wonke umuntu onolinki angangeza ukukhetha okusha."
+   ]
+  },
+  "free": "Thayipha ukukhetha"
+ },
+ "booking.mode": {
+  "question": "Ukubhuka kufanele kusebenze kanjani?",
+  "options": {
+   "request": [
+    "Izicelo ozivumayo",
+    "Amakhasimende athumela isicelo, bese wena uyasivuma nabo."
+   ],
+   "instant": [
+    "Ukubhuka ngokushesha",
+    "Isikhathi siyathathwa ngokushesha lapho umuntu esibhuka."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Abantu bangabhuka nini?",
+  "options": {
+   "sample": [
+    "Amahora esibonelo okwamanje",
+    "Ngomsombuluko kuya ngoMgqibelo, 9:00 kuya ku-18:00, kuze kube yilapho ungitshela amahora akho."
+   ]
+  },
+  "free": "Thayipha amahora akho"
+ },
+ "booking.services": {
+  "question": "Abantu bangabhukelani?",
+  "options": {
+   "sample": [
+    "Gcina izinsiza zesibonelo",
+    "I-app ibonisa izinsiza eziyisibonelo kuze kube yilapho ungitshela ezakho."
+   ]
+  },
+  "free": "Bhala uhlu lwezinsiza zakho (namanani)"
+ },
+ "tracker.storage": {
+  "question": "Ukufakwa kwakho kufanele kulondolozwe kuphi?",
+  "options": {
+   "device": [
+    "Kuleli divayisi kuphela",
+    "Akukho ukungena. Okufakile kuhlala kule bhrawuza kuleli divayisi."
+   ],
+   "account": [
+    "Ku-akhawunti yakho",
+    "Ngena ngekhodi othunyelwe ngeimeyili ubone okufakile kunoma yiliphi idivayisi."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Izikolo eziphezulu kufanele zabiwe?",
+  "options": {
+   "device": [
+    "Kuleli divayisi kuphela",
+    "Umdlali ngamunye ubona izikolo zakhe ezingcono kakhulu."
+   ],
+   "shared": [
+    "Ibhodi labahamba phambili elabiwe",
+    "Abadlali bathayipha igama bese wonke umuntu ebona izikolo eziphezulu."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Kufanele kube nzima kangakanani?",
+  "options": {
+   "ramp": [
+    "Iqala kalula, iye ngokunzima",
+    "Wonke umuntu angaqala, futhi iyanda ukuba nzima uma uqhubeka."
+   ],
+   "levels": [
+    "Khetha izinga",
+    "Abadlali bakhetha kulula, kumaphakathi noma kunzima ngaphambi kwegeyimu ngayinye."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Ubani ongasebenzisa umsizi?",
+  "options": {
+   "anyone": [
+    "Noma ubani onolinki",
+    "Akudingeki ukungena."
+   ],
+   "signin": [
+    "Abantu abangenayo kuphela",
+    "Abantu bangena kuqala ngekhodi ethunyelwe ngeimeyili."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Umsizi kufanele agxile kuphi?",
+  "options": {
+   "general": [
+    "Yigcine ijwayelekile",
+    "Ilungile futhi ilula, kumsebenzi owucelile."
+   ]
+  },
+  "free": "Chaza isihloko, izilaleli noma indlela yokukhuluma"
+ },
+ "business.users": {
+  "question": "Ubaniozoyisebenzisa?",
+  "options": {
+   "me": [
+    "Wena wedwa",
+    "Idatha yakho ihlala nawe."
+   ],
+   "team": [
+    "Wena nethimba lakho",
+    "Umuntu ngamunye uyangena futhi wonke umuntu ubona idatha efanayo."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Iyiphi imali okufanele iyisebenzise?",
+  "options": {
+   "keep": [
+    "Gcina imali ebonakala manje",
+    "Ungayishintsha noma inini."
+   ]
+  },
+  "free": "Thayipha imali"
+ },
+ "site.contact": {
+  "question": "Izivakashi zingakufinyelela kanjani?",
+  "options": {
+   "sample": [
+    "I-imeyili yesibonelo okwamanje",
+    "Ikhasi libonisa ikheli eliyisibonelo kuze kube yilapho wengeza eliwakho."
+   ],
+   "form": [
+    "Ifomu lomlayezo",
+    "Izivakashi zithumela umlayezo ongawufunda wena kuphela."
+   ]
+  },
+  "free": "Thayipha i-imeyili noma ucingo lwakho"
+ },
+ "app.name": {
+  "question": "Ibizwa ngokuthini?",
+  "options": {
+   "keep": [
+    "Gcina igama engalikhethile",
+    "Ungalishintsha noma inini."
+   ]
+  },
+  "free": "Thayipha igama"
+ }
+}

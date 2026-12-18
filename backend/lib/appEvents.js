@@ -54,6 +54,10 @@ export const EVENTS = Object.freeze([
     'question_option_chosen',
     'question_free_text',
     'question_abandoned',
+    // Questions that don't stop the build (lib/openQuestions). open_questions_sent: a new build went out with open questions (props.count,
+    // ids as a comma list of catalogue ids, never the words). open_question_answered: props.id, props.how keep | option | text.
+    'open_questions_sent',
+    'open_question_answered',
     // A greeting or a question was answered in words (lib/collabFlow.js): nothing was built or changed, and nothing was counted.
     'answer_shown',
     // A finished build or change went out with the builder's notes (what it did, what was not checked, a next step) to a client
@@ -124,7 +128,7 @@ export const ERROR_CODES = Object.freeze([
 export const PUSH_KINDS = Object.freeze(['build_ready', 'build_failed', 'tweak_reminder', 'other']);
 // via: where a next-step prompt or a publish came from (the card under a finished build, or the reminder on a later visit / notification) and
 // whether a tweak was a suggested one, typed, or a "Fix this" on a preview error. category: which kind of app the suggestions were chosen for.
-export const NEXT_STEP_VIA = Object.freeze(['next_step', 'reminder', 'suggestion', 'typed', 'manual', 'fix_error', 'next_step_chip', 'security_fix']);
+export const NEXT_STEP_VIA = Object.freeze(['next_step', 'reminder', 'suggestion', 'typed', 'manual', 'fix_error', 'next_step_chip', 'security_fix', 'open_question']);
 export const NEXT_STEP_CATEGORIES = Object.freeze(['games', 'tools', 'sites', 'trackers']);
 export const NEXT_STEP_ACTIONS = Object.freeze({
     publish_shown: 'publish_prompt_shown',
@@ -182,6 +186,9 @@ const PROP_VALIDATORS = Object.freeze({
     uses_backend: bool, // build_ready: the finished app signs people in or keeps records on the platform (lib/bundleBackend.js)
     fix_request: bool, // the change asked for read as a repair (lib/fixRequest.js); only this yes or no is kept
     app_version: (v) => (typeof v === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v) ? v : undefined),
+    question_id: (v) => (typeof v === 'string' && /^[a-z]{1,16}\.[a-z_]{1,32}$/.test(v) ? v : undefined), // an open question's catalogue id (lib/openQuestions)
+    question_ids: (v) => (typeof v === 'string' && /^[a-z]{1,16}\.[a-z_]{1,32}(?:,[a-z]{1,16}\.[a-z_]{1,32}){0,2}$/.test(v) ? v : undefined),
+    answer_how: oneOf(['keep', 'option', 'text']),
     lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2}|zh-(?:TW|HK))$/.test(v) ? v : undefined), // the UI language the person saw, two letters
 });
 export const PROP_KEYS = Object.freeze(Object.keys(PROP_VALIDATORS));

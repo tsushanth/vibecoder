@@ -82,6 +82,7 @@ import { suggestionPrefs } from '../lib/suggestionPrefsInstance.js';
 import { createTailoredNextSteps } from '../lib/tailoredNextSteps.js';
 import { NOTES_TTL_MS, clientCan, mayNote, mayNextSteps, nextStepsPayload, normalizeNotes, createTtlStore, createAnswerLedger, cleanReply, createPlanMemory, planEnabled, withPlan, PLAN_SYSTEM } from '../lib/collabFlow.js';
 import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion } from '../lib/askFlow.js';
+import { mayOpen, clientCanOpen, openQuestionsEnabled, normalizeReport, initialState, readOpenQuestions, writeOpenQuestions, publicQuestions, planAnswer, withItem, answerChange, createProjectQueue } from '../lib/openQuestions/index.js';
 import { createTweakGuard } from '../lib/tweakGuard.js';
 import { cleanRuntimeErrors, withRuntimeErrors, withoutRuntimeErrors } from '../lib/runtimeErrors.js';
 import { heldByAnotherProject } from '../lib/appName.js';
@@ -451,6 +452,21 @@ async function recordQuestion(projectId, raw, { userId, source } = {}) {
 // A "question waiting" push goes only when the question was asked from the Android app: that app can show it. A question asked on the
 // website or Telegram is not pushed, because the account's phone may still run a version that cannot.
 const questionPushFlag = (req, askThisBuild) => (askThisBuild && channelFromRequest(req) === 'android' ? '?notify=1' : '');
+
+// Questions that don't stop the build (lib/openQuestions): the worker built a new app with defaults and reports the questions it left
+// open. They are stored on the project before it reads as ready. Returns the stored state, or null (none, switch off, not stored).
+async function recordOpenQuestions(projectId, raw, { userId, source } = {}) {
+    if (!openQuestionsEnabled() || !projectId) return null;
+    const report = normalizeReport(raw);
+    if (!report) return null;
+    const state = initialState(report);
+    if (!(await writeOpenQuestions(supabase, projectId, state))) return null;
+    appEvents.emit('open_questions_sent', { userId, props: { count: state.items.length, question_ids: state.items.map((i) => i.id).join(','), ...(source && { source }) } });
+    return state;
+}
+const uiLocaleOf = (req) => (typeof req.query?.locale === 'string' ? req.query.locale : typeof req.body?.locale === 'string' ? req.body.locale : String(req.get?.('accept-language') || '').split(',')[0].split(';')[0] || null);
+// An answer to an open question is a follow-up change. One project's answers run one after another.
+const openAnswerQueue = createProjectQueue();
 
 function sweepProgress(now = Date.now()) {
     const cutoff = now - PROGRESS_TTL_MS;
@@ -941,6 +957,8 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             projectId: placeholderProjectId,
             // a question is kept on the project row, so without one the build is not asked to ask
             ...(askThisBuild && placeholderProjectId && { ask: true }),
+            // questions that don't stop the build: built at once with defaults, the open questions shown after it (lib/openQuestions)
+            ...(mayOpen(req) && placeholderProjectId && { openQuestions: true }),
             ...(mayNote(req) && { notes: true }),
             ...(wantNextSteps && { nextSteps: true }),
             ...(placeholderProjectId && answers.may(req, userId) && { answer: true }),
@@ -1056,6 +1074,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                 const steps = wantNextSteps ? await withTailored(nextStepsPayload(parsed), { projectId: placeholderProjectId, bundle: parsed.bundle, request: req.body?.prompt }) : null; // up to 3 ideas to tap: tailored for the app, else the worker's
                 if (steps) { nextStepsHandedOut.set(placeholderProjectId, true); buildEvents.nextStepsSent(placeholderProjectId, { userId, source: sourceFromRequest(req), count: steps.nextSteps.length }); }
                 buildEvents.buildReady(placeholderProjectId, { userId, source: sourceFromRequest(req), bundle: parsed.bundle });
+                const opened = workerBody.openQuestions ? await recordOpenQuestions(placeholderProjectId, parsed.openQuestions, { userId, source: sourceFromRequest(req) }) : null;
 
                 const generationId = `gen-${Date.now()}-${crypto.randomUUID().split('-')[0]}`;
                 const savedProjectId = placeholderProjectId;
@@ -1074,7 +1093,8 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                     generationTime: parsed.generationTime,
                     quality: parsed.quality,
                     ...(told && { notes: told }),
-                    ...(steps && steps)
+                    ...(steps && steps),
+                    ...(opened && { openQuestions: publicQuestions(opened, { uiLocale: uiLocaleOf(req) }) })
                 })}\n\n`);
 
                 // All backend work runs in background after client gets bundle
@@ -1615,6 +1635,7 @@ router.post('/:id/build-complete', async (req, res) => {
             if (told) buildNotes.set(id, told); else buildNotes.delete(id); // before the row reads as ready
             const steps = await withTailored(nextStepsPayload(req.body), { projectId: id, bundle }); // the worker only sends them when this API asked (switch on, client able)
             if (steps) buildNextSteps.set(id, steps); else buildNextSteps.delete(id);
+            await recordOpenQuestions(id, req.body.openQuestions, { userId: typeof userId === 'string' ? userId : undefined }); // before the row reads as ready
             const { error: readyErr } = await supabase.from('projects').update({ bundle, status: 'ready' }).eq('id', id);
             if (readyErr) {
                 reportUnsavedBuild('callback', readyErr.code);
@@ -2212,6 +2233,10 @@ router.get('/:id/progress', async (req, res) => {
         if (told) payload.notes = told;
         const steps = data.status === 'ready' && clientCan(req, 'nextSteps') && await suggestionPrefs.allowed(data.creator_id, id) ? buildNextSteps.get(id) : null;
         if (steps) Object.assign(payload, steps);
+        if (data.status === 'ready' && clientCanOpen(req) && openQuestionsEnabled()) {
+            const open = await readOpenQuestions(supabase, id);
+            if (open) payload.openQuestions = publicQuestions(open, { uiLocale: uiLocaleOf(req) });
+        }
         if (data.status !== 'building' && entry) buildProgress.delete(id);
         res.set('Cache-Control', 'no-store');
         res.json(payload);
@@ -2540,6 +2565,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
     let tweakDoneRef = null;     // set once the tweak has started; the catch below uses it
     let change = null;           // this change in the change log, once it has started
     let run = null;              // this request's claim in the duplicate guard; closed on every way out
+    let opened = null;           // an answer to an open question (lib/openQuestions): { qid, how, answer, release, done }
     let clientLeft = false;
     res.on('close', () => { if (!res.writableEnded) clientLeft = true; });
     try {
@@ -2548,6 +2574,9 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
 
         console.log(`[tweak] Request: user=${userId}, project=${id}, desc="${redactForLog(tweakDescription).substring(0, 80)}"`);
 
+        // An answer to an open question: the change is the catalogue's, not the client's words (those only label it in the change log).
+        const rawOpen = req.body.openAnswer && typeof req.body.openAnswer === 'object' ? req.body.openAnswer : null;
+        if (rawOpen && (!tweakDescription || !String(tweakDescription).trim())) tweakDescription = String(rawOpen.text || rawOpen.option || 'answer');
         if (!userId || !tweakDescription || tweakDescription.trim().length === 0) {
             if (userId) refuse(res, 'text_missing');
             return res.status(400).json({ error: 'userId and tweakDescription are required' });
@@ -2578,6 +2607,18 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
             return res.status(403).json({ error: 'Only the project creator can tweak this project' });
         }
 
+        if (rawOpen) {
+            if (!openQuestionsEnabled()) return res.status(404).json({ error: 'not_found' });
+            const qid = String(rawOpen.questionId || '');
+            const answer = typeof rawOpen.option === 'string' ? { option: rawOpen.option } : { text: typeof rawOpen.text === 'string' ? rawOpen.text : '' };
+            const plan = planAnswer(await readOpenQuestions(supabase, id), qid, answer);
+            if (plan.error) return res.status(plan.status).json({ error: plan.error });
+            if (plan.keep) return res.status(400).json({ error: 'keep_is_not_a_change' }); // POST /:id/open-questions/:qid/keep
+            opened = { qid, answer, how: answer.option ? 'option' : 'text', release: null, done: false };
+            tweakDescription = answerChange(qid, plan.prompt);
+            req.body.via = 'open_question';
+        }
+
         // The same words for the same project while the first request is building, or after its connection dropped: hand back
         // that result instead of building (and charging) it again. lib/tweakGuard.js
         // Errors the app threw in the preview, sent with a "Fix this" (lib/runtimeErrors.js). Part of what makes this change this change.
@@ -2598,7 +2639,8 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         run = claimed.run;
 
         // 2. Check subscription usage limit for tweaks
-        const limitCheck = await checkUsageLimit(userId, ACTION_TYPES.tweak, id);
+        // an answer to an open question is not counted against the person's changes
+        const limitCheck = opened ? { allowed: true, tier: 'open_question' } : await checkUsageLimit(userId, ACTION_TYPES.tweak, id);
         if (!limitCheck.allowed && limitCheck.fairUse) {
             console.log(`[tweak] Fair-use limit reached: used=${limitCheck.used} limit=${limitCheck.limit}`);
             appEvents.emit('rate_limited', { userId, props: { cap: 'tweaks_per_project', status: 429, source: sourceFromRequest(req) } });
@@ -2680,7 +2722,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         // one, otherwise as the message of an uncounted change. NOTHING_TO_CHANGE_ENABLED=false turns it off.
         const mayChangeNothing = process.env.NOTHING_TO_CHANGE_ENABLED !== 'false';
         const showsAnswers = process.env.ANSWERS_ENABLED === 'true' && clientCan(req, 'answer');
-        const used = await recordUsage(userId, ACTION_TYPES.tweak, id);
+        const used = opened ? null : await recordUsage(userId, ACTION_TYPES.tweak, id);
         const uncount = async () => {
             if (!used?.usageId) return;
             const { error } = await supabase.from('subscription_usage').delete().eq('id', used.usageId);
@@ -2695,7 +2737,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         appEvents.emit('tweak_started', { userId, props: { source: tweakSource, prompt_length_bucket: promptLengthBucket(tweakDescription.length) } });
         // The same moment, with where it came from (the app sends via: suggestion for a tweak picked from the next-step card, typed otherwise).
         const fixVia = runtimeErrors.length ? { via: 'fix_error' } : {}; // carried to the result, so fixes can be counted apart
-        const tweakVia = req.body?.via === 'suggestion' ? 'suggestion' : req.body?.via === 'next_step_chip' ? 'next_step_chip' : req.body?.via === 'autopilot' ? 'autopilot' : req.body?.via === 'security_fix' ? 'security_fix' : 'typed'; // security_fix: the publish sheet's "Fix it" (lib/securityScan.js fixWords)
+        const tweakVia = req.body?.via === 'suggestion' ? 'suggestion' : req.body?.via === 'next_step_chip' ? 'next_step_chip' : req.body?.via === 'autopilot' ? 'autopilot' : req.body?.via === 'security_fix' ? 'security_fix' : req.body?.via === 'open_question' ? 'open_question' : 'typed'; // security_fix: the publish sheet's "Fix it" (lib/securityScan.js fixWords)
         appEvents.emit('tweak_submitted', { userId, props: { source: tweakSource, via: tweakVia, ...fixVia, fix_request: runtimeErrors.length > 0 || isFixRequest(tweakDescription) } });
         // A change request within 10 minutes of the project's next-step suggestions being handed out: counted, tapped or typed.
         if (nextStepsHandedOut.get(id)) { nextStepsHandedOut.delete(id); appEvents.emit('next_steps_followup', { userId, props: { source: tweakSource, via: tweakVia === 'next_step_chip' ? 'next_step_chip' : 'typed' } }); }
@@ -2710,6 +2752,25 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
 
         // 5. Set up SSE streaming to client
         setupSSE(res);
+
+        // An answer to an open question waits for an earlier answer's change on the same project, then is checked again (it may have
+        // been answered meanwhile) and marked as running.
+        if (opened) {
+            if (openAnswerQueue.busy(id)) res.write(`data: ${JSON.stringify({ type: 'status', phase: 'queued', stage: 'queued', message: 'Waiting for your previous answer to be added' })}\n\n`);
+            opened.release = await openAnswerQueue.enter(id);
+            const now = await readOpenQuestions(supabase, id);
+            const again = planAnswer(now, opened.qid, opened.answer);
+            if (again.error || again.keep || clientLeft) {
+                opened.done = true;
+                await notCounted();
+                tweakDone('tweak_failed', 'UNKNOWN');
+                res.write(`data: ${JSON.stringify({ type: 'error', error: again.error || 'Could not apply the change. Please try again.', code: again.error || 'left' })}\n\n`);
+                res.end();
+                return;
+            }
+            await writeOpenQuestions(supabase, id, withItem(now, opened.qid, { status: 'changing', answer: opened.answer }));
+            appEvents.emit('open_question_answered', { userId, props: { question_id: opened.qid, answer_how: opened.how, source: tweakSource } });
+        }
 
         console.log(`[tweak] Proxying to worker: repo=${repoName}`);
 
@@ -2887,6 +2948,12 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 if (result.nextSteps) { nextStepsHandedOut.set(id, true); appEvents.emit('next_steps_sent', { userId, props: { source: tweakSource, build_kind: 'tweak', count: result.nextSteps.length } }); }
                 if (result.notes) appEvents.emit('notes_sent', { userId, props: { source: tweakSource, build_kind: 'tweak', unchanged: result.notes.unchanged === true } });
                 if (clientLeft) console.log(`[tweak] Client left before the result for project ${id}; kept for a repeat of the same change`);
+                if (opened) {
+                    opened.done = true;
+                    const after = withItem(await readOpenQuestions(supabase, id), opened.qid, { status: 'answered', answer: opened.answer });
+                    await writeOpenQuestions(supabase, id, after);
+                    result.openQuestions = publicQuestions(after, { uiLocale: uiLocaleOf(req) });
+                }
                 run.finish(result, !clientLeft);
                 change.applied(result.notes);
                 res.write(`data: ${JSON.stringify(result)}\n\n`);
@@ -2909,6 +2976,12 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
     } finally {
         run?.close(); // no effect after a result
         change?.failed(); // likewise: no effect once it was applied or answered
+        if (opened && !opened.done && opened.release) {
+            // the change did not happen: the question is open again
+            const back = await readOpenQuestions(supabase, req.params.id).catch(() => null);
+            if (back) await writeOpenQuestions(supabase, req.params.id, withItem(back, opened.qid, { status: 'open', answer: undefined }));
+        }
+        opened?.release?.();
     }
 });
 

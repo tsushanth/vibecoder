@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Swedish), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Vilket WhatsApp-nummer ska beställningarna skickas till?",
+  "options": {
+   "sample": [
+    "Använd ett exempelnummer tills vidare",
+    "Beställningar går till ett exempelnummer (+1 202 555 0123) tills du lägger till ditt eget. Bara du ser en påminnelse."
+   ],
+   "copy": [
+    "Kunderna kopierar sin beställning",
+    "Ingen WhatsApp-länk: kunderna kopierar beställningstexten och skickar den till dig själva."
+   ]
+  },
+  "free": "Skriv ditt nummer med landskod"
+ },
+ "shop.products": {
+  "question": "Vad säljer du?",
+  "options": {
+   "sample": [
+    "Behåll exempelprodukterna",
+    "Butiken visar exempelprodukter tills du berättar vilka dina är."
+   ]
+  },
+  "free": "Beskriv dina produkter (och priser)"
+ },
+ "poll.voter_identity": {
+  "question": "Hur ska folk visa vilka de är?",
+  "options": {
+   "name": [
+    "Skriv bara ett namn",
+    "Snabbt för alla. Alla som har länken kan rösta under vilket namn som helst."
+   ],
+   "signin": [
+    "Logga in med en kod via e-post",
+    "En röst per person, så att röster inte kan fejkas. Alla behöver en e-postadress."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Vem bestämmer alternativen som folk röstar på?",
+  "options": {
+   "maker": [
+    "Du (exempelalternativ tills vidare)",
+    "Appen visar exempelalternativ tills du berättar vilka dina är."
+   ],
+   "anyone": [
+    "Alla kan lägga till ett alternativ",
+    "Alla som har länken kan lägga till nya alternativ."
+   ]
+  },
+  "free": "Skriv alternativen"
+ },
+ "booking.mode": {
+  "question": "Hur ska bokningarna fungera?",
+  "options": {
+   "request": [
+    "Förfrågningar som du bekräftar",
+    "Kunderna skickar en förfrågan och du bekräftar den med dem."
+   ],
+   "instant": [
+    "Direktbokning",
+    "En tid blir upptagen så fort någon bokar den."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "När kan folk boka?",
+  "options": {
+   "sample": [
+    "Exempeltider tills vidare",
+    "Måndag till lördag, 9:00 till 18:00, tills du berättar dina tider."
+   ]
+  },
+  "free": "Skriv dina öppettider"
+ },
+ "booking.services": {
+  "question": "Vad kan folk boka?",
+  "options": {
+   "sample": [
+    "Behåll exempeltjänsterna",
+    "Appen visar exempeltjänster tills du berättar vilka dina är."
+   ]
+  },
+  "free": "Lista dina tjänster (och priser)"
+ },
+ "tracker.storage": {
+  "question": "Var ska dina inlägg sparas?",
+  "options": {
+   "device": [
+    "Bara på den här enheten",
+    "Ingen inloggning. Dina inlägg finns kvar i den här webbläsaren på den här enheten."
+   ],
+   "account": [
+    "I ditt eget konto",
+    "Logga in med en kod via e-post och se dina inlägg på vilken enhet som helst."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Ska rekorden delas?",
+  "options": {
+   "device": [
+    "Bara på den här enheten",
+    "Varje spelare ser sina egna bästa resultat."
+   ],
+   "shared": [
+    "En gemensam topplista",
+    "Spelarna skriver ett namn och alla ser de högsta poängen."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Hur svårt ska det vara?",
+  "options": {
+   "ramp": [
+    "Börjar lätt, blir svårare",
+    "Alla kan börja, och det blir svårare allteftersom."
+   ],
+   "levels": [
+    "Välj en nivå",
+    "Spelarna väljer lätt, normal eller svår före varje spel."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Vem kan använda assistenten?",
+  "options": {
+   "anyone": [
+    "Alla som har länken",
+    "Ingen inloggning behövs."
+   ],
+   "signin": [
+    "Bara de som loggar in",
+    "Folk loggar först in med en kod via e-post."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Vad ska assistenten fokusera på?",
+  "options": {
+   "general": [
+    "Håll det allmänt",
+    "Vänligt och enkelt, om det ämne du bad om."
+   ]
+  },
+  "free": "Beskriv ämnet, målgruppen eller tonen"
+ },
+ "business.users": {
+  "question": "Vem ska använda den?",
+  "options": {
+   "me": [
+    "Bara du",
+    "Din data stannar hos dig."
+   ],
+   "team": [
+    "Du och ditt team",
+    "Alla loggar in och alla ser samma data."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Vilken valuta ska användas?",
+  "options": {
+   "keep": [
+    "Behåll valutan som visas nu",
+    "Du kan ändra den när som helst."
+   ]
+  },
+  "free": "Skriv en valuta"
+ },
+ "site.contact": {
+  "question": "Hur ska besökare nå dig?",
+  "options": {
+   "sample": [
+    "En exempeladress tills vidare",
+    "Sidan visar en exempeladress tills du lägger till din egen."
+   ],
+   "form": [
+    "Ett meddelandeformulär",
+    "Besökare skickar ett meddelande som bara du kan läsa."
+   ]
+  },
+  "free": "Skriv din e-post eller telefon"
+ },
+ "app.name": {
+  "question": "Vad heter den?",
+  "options": {
+   "keep": [
+    "Behåll namnet jag valde",
+    "Du kan byta namn när som helst."
+   ]
+  },
+  "free": "Skriv namnet"
+ }
+}

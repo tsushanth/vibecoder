@@ -15,7 +15,7 @@ export function createLoopbackBuilds({ baseUrl = DEFAULT_BASE, fetchImpl = (...a
     };
 
     /** @returns {Promise<{ok:true,projectId:string}|{ok:false,status:number,error?:string,systemBusy?:boolean}>} */
-    async function start({ prompt, userId, userName, source = 'telegram', capabilities = ['ask', 'notes', 'answer'] }) {
+    async function start({ prompt, userId, userName, source = 'telegram', capabilities = ['ask', 'notes', 'answer', 'openQuestions'] }) {
         const res = await fetchImpl(`${base()}/api/projects/generate`, {
             method: 'POST',
             // The bot's userId is not backed by a token (unlinked chats use a bot-owned id), so it proves itself with the internal
@@ -53,8 +53,8 @@ export function createLoopbackBuilds({ baseUrl = DEFAULT_BASE, fetchImpl = (...a
     }
 
     /** The same payload the apps poll: { status: building|ready|failed|question, phase, percent, ... } or null. */
-    async function progress(projectId, userId, capabilities = ['ask', 'notes', 'answer']) {
-        const q = `?${capabilities.map((c) => `${encodeURIComponent(c)}=1`).join('&')}${userId ? `&userId=${encodeURIComponent(userId)}` : ''}`;
+    async function progress(projectId, userId, capabilities = ['ask', 'notes', 'answer', 'openQuestions'], locale = null) {
+        const q = `?${capabilities.map((c) => `${encodeURIComponent(c)}=1`).join('&')}${userId ? `&userId=${encodeURIComponent(userId)}` : ''}${locale ? `&locale=${encodeURIComponent(locale)}` : ''}`;
         const res = await fetchImpl(`${base()}/api/projects/${encodeURIComponent(projectId)}/progress${q}`, { signal: AbortSignal.timeout(10_000) });
         return res.ok ? res.json() : null;
     }
@@ -64,13 +64,14 @@ export function createLoopbackBuilds({ baseUrl = DEFAULT_BASE, fetchImpl = (...a
      * The route streams SSE until the change is applied, so this waits for the whole change.
      * @returns {Promise<{ok:true}|{ok:true,reply:string}|{ok:false,status:number,error?:string,systemBusy?:boolean}>}
      */
-    async function tweak({ projectId, userId, text, timeoutMs = 6 * 60_000 }) {
+    async function tweak({ projectId, userId, text, openAnswer = null, timeoutMs = 6 * 60_000 }) {
         let res;
         try {
             res = await fetchImpl(`${base()}/api/projects/${encodeURIComponent(projectId)}/tweak`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'x-client-platform': 'api', ...internalHeaders(userId) },
-                body: JSON.stringify({ userId, tweakDescription: text, capabilities: ['notes', 'answer'] }),
+                // openAnswer: an answer to an open question (lib/openQuestions); the server makes the change from it, not from `text`
+                body: JSON.stringify({ userId, tweakDescription: text, capabilities: ['notes', 'answer'], ...(openAnswer && { openAnswer }) }),
                 signal: AbortSignal.timeout(timeoutMs),
             });
         } catch { return { ok: false, status: 504 }; }
@@ -84,11 +85,37 @@ export function createLoopbackBuilds({ baseUrl = DEFAULT_BASE, fetchImpl = (...a
         for (const line of body.split('\n')) {
             if (!line.startsWith('data:')) continue;
             let evt; try { evt = JSON.parse(line.slice(5)); } catch { continue; }
-            if (evt.type === 'result' && evt.success) outcome = { ok: true, notes: evt.notes || null };
+            if (evt.type === 'result' && evt.success) outcome = { ok: true, notes: evt.notes || null, ...(Array.isArray(evt.openQuestions) && { openQuestions: evt.openQuestions }) };
             else if (evt.type === 'reply' && typeof evt.reply === 'string') outcome = { ok: true, reply: evt.reply.slice(0, 2000) };
             else if (evt.type === 'error' && !outcome) outcome = { ok: false, status: evt.systemBusy ? 429 : 502, systemBusy: !!evt.systemBusy };
         }
         return outcome || { ok: false, status: 502 };
+    }
+
+    /** The maker keeps an open question's default: POST /api/projects/:id/open-questions/:qid/keep. -> { ok, status } */
+    async function keepOpen({ projectId, userId, questionId }) {
+        let res;
+        try {
+            res = await fetchImpl(`${base()}/api/projects/${encodeURIComponent(projectId)}/open-questions/${encodeURIComponent(questionId)}/keep`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-client-platform': 'api', ...internalHeaders(userId) },
+                body: JSON.stringify({ userId }),
+                signal: AbortSignal.timeout(15_000),
+            });
+        } catch { return { ok: false, status: 504 }; }
+        return { ok: res.ok, status: res.status };
+    }
+
+    /** The open questions of a project, in its request's language: GET /api/projects/:id/open-questions. -> array or null */
+    async function openQuestions({ projectId, userId, locale = null }) {
+        try {
+            const res = await fetchImpl(`${base()}/api/projects/${encodeURIComponent(projectId)}/open-questions?userId=${encodeURIComponent(userId)}${locale ? `&locale=${encodeURIComponent(locale)}` : ''}`, {
+                headers: { 'x-client-platform': 'api', ...internalHeaders(userId) }, signal: AbortSignal.timeout(10_000),
+            });
+            if (!res.ok) return null;
+            const j = await res.json();
+            return Array.isArray(j?.questions) ? j.questions : null;
+        } catch { return null; }
     }
 
     /** POST /api/projects/:id/fork: a private copy owned by userId. -> { ok:true, projectId, title } | { ok:false, status } */
@@ -107,7 +134,7 @@ export function createLoopbackBuilds({ baseUrl = DEFAULT_BASE, fetchImpl = (...a
         return { ok: true, projectId: String(j.projectId), title: typeof j.title === 'string' ? j.title : '' };
     }
 
-    return { start, answer, progress, tweak, fork };
+    return { start, answer, progress, tweak, fork, keepOpen, openQuestions };
 }
 
 /** Idea buttons come from GET /api/projects/suggestions?lang= (translated and cached by lib/suggestionI18n.js). */

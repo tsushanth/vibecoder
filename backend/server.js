@@ -24,6 +24,7 @@ import appdataRoutes from './routes/appdata.routes.js';
 import { createSecretsRouter } from './routes/secrets.routes.js';
 import { createUsageRouter } from './routes/usage.routes.js';
 import { createSecurityCheckRouter, createBuildLimitsRouter } from './routes/securityCheck.routes.js';
+import { createOpenQuestionsRouter } from './routes/openQuestions.routes.js';
 import { createDataRouter } from './routes/data.routes.js';
 import { createSchemaPlanRouter } from './routes/schemaPlan.routes.js';
 import { createBillingPortalRouter } from './routes/billingPortal.routes.js';
@@ -87,6 +88,8 @@ app.use('/api/projects/:id/usage', cors({ origin: WEB_ORIGINS }), createUsageRou
 // Pre-publish security findings of an app (creator only) and the signed-in creator's builds left today (contract vb610).
 app.use('/api/projects/:id/security-check', cors({ origin: WEB_ORIGINS }), createSecurityCheckRouter());
 app.use('/api/me/build-limits', cors({ origin: WEB_ORIGINS }), createBuildLimitsRouter());
+// Questions that don't stop the build: the open questions of a new app and keeping a default (creator only; off unless OPEN_QUESTIONS_ENABLED).
+app.use('/api/projects/:id/open-questions', cors({ origin: WEB_ORIGINS }), createOpenQuestionsRouter());
 // What a published app collected, for its maker (off until DATA_VIEW=on): token-authenticated, creator only, its own CORS.
 app.use('/api/projects/:id/data', cors({ origin: WEB_ORIGINS, exposedHeaders: ['Content-Disposition', 'X-Export-Rows', 'X-Export-Truncated'] }), createDataRouter({ proxyAdmin }));
 app.use('/api/projects/:id/schema', cors({ origin: WEB_ORIGINS }), createSchemaPlanRouter({ proxyAdmin }));

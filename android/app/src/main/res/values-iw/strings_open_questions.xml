@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">כמה החלטות שרק את/ה יכול/ה לקבל</string>
+    <string name="open_questions_intro">האפליקציה שלך מוכנה, והיא כבר משתמשת בתשובה המומלצת. בחר/י תשובה אחרת ואעדכן את האפליקציה.</string>
+    <string name="open_questions_recommended_label">%1$s (מומלץ)</string>
+    <string name="open_questions_using_now">כרגע בשימוש: %1$s</string>
+    <string name="open_questions_type_own">כתב/י תשובה משלך</string>
+    <string name="open_questions_send">שליחה</string>
+    <string name="open_questions_kept">נשאר: %1$s</string>
+    <string name="open_questions_changing">מוסיף את התשובה שלך לאפליקציה…</string>
+    <string name="open_questions_answered">בוצע: התשובה שלך באפליקציה.</string>
+    <string name="open_questions_failed">לא הצלחתי להוסיף את התשובה שלך. נסה/י שוב.</string>
+</resources>

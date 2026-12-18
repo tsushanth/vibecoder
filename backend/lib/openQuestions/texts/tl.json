@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Filipino (Tagalog)), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Saang WhatsApp number dapat mapunta ang mga order?",
+  "options": {
+   "sample": [
+    "Gumamit muna ng sample na number",
+    "Mapupunta ang mga order sa isang sample na number (+1 202 555 0123) hanggang sa idagdag mo ang iyo. Ikaw lang ang makakakita ng paalala."
+   ],
+   "copy": [
+    "Kokopyahin ng mga customer ang order nila",
+    "Walang WhatsApp link: kokopyahin ng mga customer ang order text at sila mismo ang magpapadala nito sa iyo."
+   ]
+  },
+  "free": "I-type ang number mo kasama ang country code"
+ },
+ "shop.products": {
+  "question": "Ano ang binebenta mo?",
+  "options": {
+   "sample": [
+    "Panatilihin ang mga sample na produkto",
+    "Magpapakita ang shop ng mga halimbawang produkto hanggang sa sabihin mo sa akin ang sa iyo."
+   ]
+  },
+  "free": "Ilarawan ang mga produkto mo (at ang mga presyo)"
+ },
+ "poll.voter_identity": {
+  "question": "Paano sasabihin ng mga tao kung sino sila?",
+  "options": {
+   "name": [
+    "Mag-type lang ng pangalan",
+    "Mabilis para sa lahat. Kahit sino na may link ay puwedeng bumoto gamit ang kahit anong pangalan."
+   ],
+   "signin": [
+    "Mag-sign in gamit ang code na ipinadala sa email",
+    "Isang boto bawat tao, kaya hindi mapepeke ang mga boto. Kailangan ng email address ng bawat isa."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Sino ang magtatakda ng mga mapagpipiliang iboboto?",
+  "options": {
+   "maker": [
+    "Ikaw (mga sample na pagpipilian muna)",
+    "Magpapakita ang app ng mga halimbawang pagpipilian hanggang sa sabihin mo sa akin ang sa iyo."
+   ],
+   "anyone": [
+    "Kahit sino ay puwedeng magdagdag ng pagpipilian",
+    "Ang lahat ng may link ay puwedeng magdagdag ng mga bagong pagpipilian."
+   ]
+  },
+  "free": "I-type ang mga pagpipilian"
+ },
+ "booking.mode": {
+  "question": "Paano dapat gumana ang mga booking?",
+  "options": {
+   "request": [
+    "Mga request na kokumpirmahin mo",
+    "Magpapadala ng request ang mga kliyente, at kokumpirmahin mo ito sa kanila."
+   ],
+   "instant": [
+    "Instant na booking",
+    "Agad na nakukuha ang slot kapag may nag-book nito."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Kailan puwedeng mag-book ang mga tao?",
+  "options": {
+   "sample": [
+    "Sample na oras muna",
+    "Lunes hanggang Sabado, 9:00 AM hanggang 6:00 PM, hanggang sa sabihin mo sa akin ang oras mo."
+   ]
+  },
+  "free": "I-type ang oras mo"
+ },
+ "booking.services": {
+  "question": "Ano ang puwedeng i-book ng mga tao?",
+  "options": {
+   "sample": [
+    "Panatilihin ang mga sample na serbisyo",
+    "Magpapakita ang app ng mga halimbawang serbisyo hanggang sa sabihin mo sa akin ang sa iyo."
+   ]
+  },
+  "free": "Ilista ang mga serbisyo mo (at ang mga presyo)"
+ },
+ "tracker.storage": {
+  "question": "Saan dapat i-save ang mga entry mo?",
+  "options": {
+   "device": [
+    "Sa device na ito lang",
+    "Walang sign-in. Mananatili ang mga entry mo sa browser na ito sa device na ito."
+   ],
+   "account": [
+    "Sa sarili mong account",
+    "Mag-sign in gamit ang code na ipinadala sa email at makikita mo ang mga entry mo sa kahit anong device."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Dapat bang ibahagi ang mga high score?",
+  "options": {
+   "device": [
+    "Sa device na ito lang",
+    "Makikita ng bawat manlalaro ang sarili niyang pinakamagagandang score."
+   ],
+   "shared": [
+    "Shared na leaderboard",
+    "Mag-ta-type ng pangalan ang mga manlalaro at makikita ng lahat ang mga nangungunang score."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Gaano ito dapat kahirap?",
+  "options": {
+   "ramp": [
+    "Madali sa simula, tumitindi habang tumatagal",
+    "Kahit sino ay puwedeng magsimula, at lalong tumitindi habang naglalaro ka."
+   ],
+   "levels": [
+    "Pumili ng level",
+    "Pipili ang mga manlalaro ng madali, katamtaman o mahirap bago ang bawat laro."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Sino ang puwedeng gumamit ng assistant?",
+  "options": {
+   "anyone": [
+    "Kahit sino na may link",
+    "Hindi kailangang mag-sign in."
+   ],
+   "signin": [
+    "Mga taong nag-sign in lang",
+    "Mag-sign in muna ang mga tao gamit ang code na ipinadala sa email."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Saan dapat mag-focus ang assistant?",
+  "options": {
+   "general": [
+    "Panatilihing pangkalahatan",
+    "Magiliw at simple, tungkol sa paksang hiniling mo."
+   ]
+  },
+  "free": "Ilarawan ang paksa, audience o tono"
+ },
+ "business.users": {
+  "question": "Sino ang gagamit nito?",
+  "options": {
+   "me": [
+    "Ikaw lang",
+    "Sa iyo lang mananatili ang data mo."
+   ],
+   "team": [
+    "Ikaw at ang team mo",
+    "Magsa-sign in ang bawat tao at iisang data ang makikita ng lahat."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Anong currency ang dapat gamitin nito?",
+  "options": {
+   "keep": [
+    "Panatilihin ang currency na nakikita ngayon",
+    "Puwede mo itong palitan anumang oras."
+   ]
+  },
+  "free": "I-type ang currency"
+ },
+ "site.contact": {
+  "question": "Paano ka makokontak ng mga bisita?",
+  "options": {
+   "sample": [
+    "Sample na email muna",
+    "Magpapakita ang page ng halimbawang address hanggang sa idagdag mo ang iyo."
+   ],
+   "form": [
+    "Form para sa mensahe",
+    "Magpapadala ang mga bisita ng mensaheng ikaw lang ang makakabasa."
+   ]
+  },
+  "free": "I-type ang email o phone number mo"
+ },
+ "app.name": {
+  "question": "Ano ang pangalan nito?",
+  "options": {
+   "keep": [
+    "Panatilihin ang pangalang pinili ko",
+    "Puwede mo itong palitan anumang oras."
+   ]
+  },
+  "free": "I-type ang pangalan"
+ }
+}

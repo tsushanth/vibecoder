@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">มีบางเรื่องที่ต้องให้คุณเป็นคนเลือก</string>
+    <string name="open_questions_intro">แอปของคุณพร้อมแล้ว และใช้คำตอบที่แนะนำไว้ให้แล้ว ถ้าอยากเปลี่ยนเป็นคำตอบอื่น เลือกได้เลย เดี๋ยวฉันอัปเดตแอปให้</string>
+    <string name="open_questions_recommended_label">%1$s (แนะนำ)</string>
+    <string name="open_questions_using_now">ตอนนี้ใช้: %1$s</string>
+    <string name="open_questions_type_own">พิมพ์คำตอบของคุณเอง</string>
+    <string name="open_questions_send">ส่ง</string>
+    <string name="open_questions_kept">ใช้ต่อไป: %1$s</string>
+    <string name="open_questions_changing">กำลังเพิ่มคำตอบของคุณลงในแอป…</string>
+    <string name="open_questions_answered">เรียบร้อย: คำตอบของคุณอยู่ในแอปแล้ว</string>
+    <string name="open_questions_failed">เพิ่มคำตอบของคุณไม่ได้ ลองอีกครั้งนะ</string>
+</resources>

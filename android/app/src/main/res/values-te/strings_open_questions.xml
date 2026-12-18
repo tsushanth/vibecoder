@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">మీరు మాత్రమే తీసుకోగల కొన్ని నిర్ణయాలు</string>
+    <string name="open_questions_intro">మీ యాప్ సిద్ధంగా ఉంది, ఇప్పటికే సూచించిన సమాధానాన్ని వాడుతోంది. మరొకటి ఎంచుకోండి, నేను యాప్‌ను అప్‌డేట్ చేస్తాను.</string>
+    <string name="open_questions_recommended_label">%1$s (సూచించినది)</string>
+    <string name="open_questions_using_now">ప్రస్తుతం వాడుతున్నది: %1$s</string>
+    <string name="open_questions_type_own">మీ సొంతంగా టైప్ చేయండి</string>
+    <string name="open_questions_send">పంపు</string>
+    <string name="open_questions_kept">ఉంచుతున్నాం: %1$s</string>
+    <string name="open_questions_changing">మీ సమాధానాన్ని యాప్‌లో చేరుస్తున్నాం…</string>
+    <string name="open_questions_answered">పూర్తయింది: మీ సమాధానం యాప్‌లో ఉంది.</string>
+    <string name="open_questions_failed">మీ సమాధానాన్ని చేర్చడం కుదరలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
+</resources>

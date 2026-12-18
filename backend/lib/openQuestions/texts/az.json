@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Azerbaijani), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Sifarişlər hansı WhatsApp nömrəsinə gəlsin?",
+  "options": {
+   "sample": [
+    "Hələlik nümunə nömrə istifadə et",
+    "Siz öz nömrənizi əlavə edənə qədər sifarişlər nümunə nömrəyə (+1 202 555 0123) gedir. Xatırlatmanı yalnız siz görürsünüz."
+   ],
+   "copy": [
+    "Müştərilər sifarişi kopyalasın",
+    "WhatsApp linki olmur: müştərilər sifariş mətnini kopyalayıb özləri sizə göndərir."
+   ]
+  },
+  "free": "Nömrənizi ölkə kodu ilə yazın"
+ },
+ "shop.products": {
+  "question": "Nə satırsınız?",
+  "options": {
+   "sample": [
+    "Nümunə məhsulları saxla",
+    "Siz mənə məhsullarınızı deyənə qədər mağaza nümunə məhsulları göstərir."
+   ]
+  },
+  "free": "Məhsullarınızı (və qiymətləri) təsvir edin"
+ },
+ "poll.voter_identity": {
+  "question": "İnsanlar özlərini necə təqdim etsin?",
+  "options": {
+   "name": [
+    "Sadəcə ad yazsınlar",
+    "Hamı üçün sürətlidir. Linki olan hər kəs istənilən adla səs verə bilər."
+   ],
+   "signin": [
+    "E-poçtla gələn kodla daxil olsunlar",
+    "Hər nəfərə bir səs, buna görə səsləri saxtalaşdırmaq olmur. Hamının e-poçt ünvanı olmalıdır."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Səsvermə variantlarını kim təyin edir?",
+  "options": {
+   "maker": [
+    "Siz (hələlik nümunə variantlar)",
+    "Siz mənə variantlarınızı deyənə qədər tətbiq nümunə variantlar göstərir."
+   ],
+   "anyone": [
+    "Hər kəs variant əlavə edə bilər",
+    "Linki olan hər kəs yeni variantlar əlavə edə bilər."
+   ]
+  },
+  "free": "Variantları yazın"
+ },
+ "booking.mode": {
+  "question": "Rezervasiyalar necə işləsin?",
+  "options": {
+   "request": [
+    "Sizin təsdiq etdiyiniz sorğular",
+    "Müştərilər sorğu göndərir, siz də onlarla razılaşıb təsdiq edirsiniz."
+   ],
+   "instant": [
+    "Ani rezervasiya",
+    "Kimsə rezerv edən kimi vaxt dərhal tutulur."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "İnsanlar nə vaxt rezerv edə bilər?",
+  "options": {
+   "sample": [
+    "Hələlik nümunə saatlar",
+    "Siz mənə iş saatlarınızı deyənə qədər bazar ertəsindən şənbəyə qədər, 9:00-dan 18:00-dək."
+   ]
+  },
+  "free": "İş saatlarınızı yazın"
+ },
+ "booking.services": {
+  "question": "İnsanlar nəyi rezerv edə bilər?",
+  "options": {
+   "sample": [
+    "Nümunə xidmətləri saxla",
+    "Siz mənə xidmətlərinizi deyənə qədər tətbiq nümunə xidmətlər göstərir."
+   ]
+  },
+  "free": "Xidmətlərinizi (və qiymətləri) sadalayın"
+ },
+ "tracker.storage": {
+  "question": "Qeydləriniz harada saxlansın?",
+  "options": {
+   "device": [
+    "Yalnız bu cihazda",
+    "Daxil olmaq lazım deyil. Qeydləriniz bu cihazdakı bu brauzerdə qalır."
+   ],
+   "account": [
+    "Öz hesabınızda",
+    "E-poçtla gələn kodla daxil olun və qeydlərinizi istənilən cihazda görün."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Ən yüksək xallar paylaşılsın?",
+  "options": {
+   "device": [
+    "Yalnız bu cihazda",
+    "Hər oyunçu öz ən yaxşı xallarını görür."
+   ],
+   "shared": [
+    "Ortaq liderlər cədvəli",
+    "Oyunçular ad yazır və hamı ən yüksək xalları görür."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Nə qədər çətin olsun?",
+  "options": {
+   "ramp": [
+    "Asan başlayır, get-gedə çətinləşir",
+    "Hamı başlaya bilər, irəlilədikcə çətinləşir."
+   ],
+   "levels": [
+    "Səviyyə seçilsin",
+    "Oyunçular hər oyundan əvvəl asan, orta və ya çətin seçir."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Köməkçidən kim istifadə edə bilər?",
+  "options": {
+   "anyone": [
+    "Linki olan hər kəs",
+    "Daxil olmaq lazım deyil."
+   ],
+   "signin": [
+    "Yalnız daxil olanlar",
+    "İnsanlar əvvəlcə e-poçtla gələn kodla daxil olur."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Köməkçi nəyə fokuslansın?",
+  "options": {
+   "general": [
+    "Ümumi qalsın",
+    "İstədiyiniz mövzuda səmimi və sadə."
+   ]
+  },
+  "free": "Mövzunu, auditoriyanı və ya tonu təsvir edin"
+ },
+ "business.users": {
+  "question": "Ondan kim istifadə edəcək?",
+  "options": {
+   "me": [
+    "Yalnız siz",
+    "Məlumatlarınız yalnız sizdə qalır."
+   ],
+   "team": [
+    "Siz və komandanız",
+    "Hər kəs daxil olur və hamı eyni məlumatları görür."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Hansı valyutadan istifadə olunsun?",
+  "options": {
+   "keep": [
+    "İndi göstərilən valyuta qalsın",
+    "İstədiyiniz vaxt dəyişə bilərsiniz."
+   ]
+  },
+  "free": "Valyutanı yazın"
+ },
+ "site.contact": {
+  "question": "Ziyarətçilər sizinlə necə əlaqə saxlasın?",
+  "options": {
+   "sample": [
+    "Hələlik nümunə e-poçt",
+    "Siz öz ünvanınızı əlavə edənə qədər səhifə nümunə ünvan göstərir."
+   ],
+   "form": [
+    "Mesaj forması",
+    "Ziyarətçilər yalnız sizin oxuya biləcəyiniz mesaj göndərir."
+   ]
+  },
+  "free": "E-poçtunuzu və ya telefonunuzu yazın"
+ },
+ "app.name": {
+  "question": "Adı nədir?",
+  "options": {
+   "keep": [
+    "Seçdiyim ad qalsın",
+    "İstədiyiniz vaxt adını dəyişə bilərsiniz."
+   ]
+  },
+  "free": "Adı yazın"
+ }
+}

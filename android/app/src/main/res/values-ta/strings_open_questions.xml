@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">நீங்கள் மட்டுமே தேர்வு செய்யக்கூடிய சில விருப்பங்கள்</string>
+    <string name="open_questions_intro">உங்கள் ஆப் தயார், பரிந்துரைக்கப்பட்ட பதிலையே இப்போது பயன்படுத்துகிறது. வேறொன்றைத் தேர்ந்தெடுங்கள், நான் ஆப்பை மாற்றுகிறேன்.</string>
+    <string name="open_questions_recommended_label">%1$s (பரிந்துரைக்கப்பட்டது)</string>
+    <string name="open_questions_using_now">இப்போதைக்கு பயன்படுத்துவது: %1$s</string>
+    <string name="open_questions_type_own">உங்கள் பதிலை எழுதுங்கள்</string>
+    <string name="open_questions_send">அனுப்பு</string>
+    <string name="open_questions_kept">வைத்திருப்பது: %1$s</string>
+    <string name="open_questions_changing">உங்கள் பதிலை ஆப்பில் சேர்க்கிறேன்…</string>
+    <string name="open_questions_answered">முடிந்தது: உங்கள் பதில் ஆப்பில் சேர்ந்துவிட்டது.</string>
+    <string name="open_questions_failed">உங்கள் பதிலைச் சேர்க்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.</string>
+</resources>

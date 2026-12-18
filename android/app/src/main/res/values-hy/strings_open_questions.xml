@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Մի քանի ընտրություն, որ կարող ես անել միայն դու</string>
+    <string name="open_questions_intro">Քո հավելվածը պատրաստ է և արդեն օգտագործում է առաջարկվող պատասխանը։ Ընտրիր մեկ ուրիշը, և ես կթարմացնեմ հավելվածը։</string>
+    <string name="open_questions_recommended_label">%1$s (Առաջարկվում է)</string>
+    <string name="open_questions_using_now">Առայժմ օգտագործվում է՝ %1$s</string>
+    <string name="open_questions_type_own">Գրիր քո տարբերակը</string>
+    <string name="open_questions_send">Ուղարկել</string>
+    <string name="open_questions_kept">Թողնում ենք՝ %1$s</string>
+    <string name="open_questions_changing">Քո պատասխանը ավելացվում է հավելվածում…</string>
+    <string name="open_questions_answered">Պատրաստ է. քո պատասխանը հավելվածում է։</string>
+    <string name="open_questions_failed">Չհաջողվեց ավելացնել քո պատասխանը։ Խնդրում եմ նորից փորձիր։</string>
+</resources>

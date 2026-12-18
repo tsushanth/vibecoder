@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Romanian), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Pe ce număr de WhatsApp să ajungă comenzile?",
+  "options": {
+   "sample": [
+    "Folosește deocamdată un număr de probă",
+    "Comenzile ajung la un număr de probă (+1 202 555 0123) până îl adaugi pe al tău. Doar tu vei vedea un memento."
+   ],
+   "copy": [
+    "Clienții copiază comanda",
+    "Fără link WhatsApp: clienții copiază textul comenzii și ți-l trimit chiar ei."
+   ]
+  },
+  "free": "Scrie numărul tău cu prefixul țării"
+ },
+ "shop.products": {
+  "question": "Ce vinzi?",
+  "options": {
+   "sample": [
+    "Păstrează produsele de probă",
+    "Magazinul arată produse exemplu până îmi spui care sunt ale tale."
+   ]
+  },
+  "free": "Descrie produsele tale (și prețurile)"
+ },
+ "poll.voter_identity": {
+  "question": "Cum să spună oamenii cine sunt?",
+  "options": {
+   "name": [
+    "Doar să scrie un nume",
+    "Rapid pentru toți. Oricine are linkul poate vota sub orice nume."
+   ],
+   "signin": [
+    "Conectare cu un cod primit pe e-mail",
+    "Un vot pe persoană, deci voturile nu pot fi falsificate. Fiecare are nevoie de o adresă de e-mail."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Cine stabilește opțiunile pentru care votează oamenii?",
+  "options": {
+   "maker": [
+    "Tu (deocamdată opțiuni de probă)",
+    "Aplicația arată opțiuni exemplu până îmi spui care sunt ale tale."
+   ],
+   "anyone": [
+    "Oricine poate adăuga o opțiune",
+    "Toți cei care au linkul pot adăuga opțiuni noi."
+   ]
+  },
+  "free": "Scrie opțiunile"
+ },
+ "booking.mode": {
+  "question": "Cum să funcționeze programările?",
+  "options": {
+   "request": [
+    "Cereri pe care le confirmi tu",
+    "Clienții trimit o cerere, iar tu o confirmi împreună cu ei."
+   ],
+   "instant": [
+    "Programare instant",
+    "Un interval se ocupă imediat ce cineva îl rezervă."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Când se pot programa oamenii?",
+  "options": {
+   "sample": [
+    "Program de probă deocamdată",
+    "De luni până sâmbătă, între 9:00 și 18:00, până îmi spui programul tău."
+   ]
+  },
+  "free": "Scrie programul tău"
+ },
+ "booking.services": {
+  "question": "Ce se poate programa?",
+  "options": {
+   "sample": [
+    "Păstrează serviciile de probă",
+    "Aplicația arată servicii exemplu până îmi spui care sunt ale tale."
+   ]
+  },
+  "free": "Enumeră serviciile tale (și prețurile)"
+ },
+ "tracker.storage": {
+  "question": "Unde să se salveze intrările tale?",
+  "options": {
+   "device": [
+    "Doar pe acest dispozitiv",
+    "Fără conectare. Intrările tale rămân în acest browser, pe acest dispozitiv."
+   ],
+   "account": [
+    "În contul tău",
+    "Te conectezi cu un cod primit pe e-mail și îți vezi intrările pe orice dispozitiv."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Să fie scorurile mari partajate?",
+  "options": {
+   "device": [
+    "Doar pe acest dispozitiv",
+    "Fiecare jucător își vede propriile scoruri cele mai bune."
+   ],
+   "shared": [
+    "Un clasament comun",
+    "Jucătorii scriu un nume și toți văd cele mai mari scoruri."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Cât de grea să fie?",
+  "options": {
+   "ramp": [
+    "Începe ușor, devine mai grea",
+    "Oricine poate începe, iar pe parcurs devine mai grea."
+   ],
+   "levels": [
+    "Alegerea unui nivel",
+    "Jucătorii aleg ușor, normal sau greu înainte de fiecare joc."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Cine poate folosi asistentul?",
+  "options": {
+   "anyone": [
+    "Oricine are linkul",
+    "Nu e nevoie de conectare."
+   ],
+   "signin": [
+    "Doar cei care se conectează",
+    "Oamenii se conectează mai întâi cu un cod primit pe e-mail."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Pe ce să se concentreze asistentul?",
+  "options": {
+   "general": [
+    "Lasă-l general",
+    "Prietenos și simplu, pe subiectul pe care l-ai cerut."
+   ]
+  },
+  "free": "Descrie subiectul, publicul sau tonul"
+ },
+ "business.users": {
+  "question": "Cine îl va folosi?",
+  "options": {
+   "me": [
+    "Doar tu",
+    "Datele tale rămân doar la tine."
+   ],
+   "team": [
+    "Tu și echipa ta",
+    "Fiecare se conectează și toți văd aceleași date."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Ce monedă să folosească?",
+  "options": {
+   "keep": [
+    "Păstrează moneda afișată acum",
+    "O poți schimba oricând."
+   ]
+  },
+  "free": "Scrie o monedă"
+ },
+ "site.contact": {
+  "question": "Cum să te contacteze vizitatorii?",
+  "options": {
+   "sample": [
+    "Deocamdată un e-mail de probă",
+    "Pagina arată o adresă exemplu până o adaugi pe a ta."
+   ],
+   "form": [
+    "Un formular de mesaje",
+    "Vizitatorii trimit un mesaj pe care îl poți citi doar tu."
+   ]
+  },
+  "free": "Scrie e-mailul sau telefonul tău"
+ },
+ "app.name": {
+  "question": "Cum se numește?",
+  "options": {
+   "keep": [
+    "Păstrează numele ales de mine",
+    "Îl poți redenumi oricând."
+   ]
+  },
+  "free": "Scrie numele"
+ }
+}

@@ -1,0 +1,196 @@
+{
+ "_note": "Machine-translated from English (Basque), needs native review.",
+ "shop.whatsapp_number": {
+  "question": "Zein WhatsApp zenbakira bidali behar dira eskaerak?",
+  "options": {
+   "sample": [
+    "Erabili adibide-zenbaki bat oraingoz",
+    "Eskaerak adibide-zenbaki batera joango dira (+1 202 555 0123) zuk zeurea gehitu arte. Gogorarazpen bat zuk bakarrik ikusiko duzu."
+   ],
+   "copy": [
+    "Bezeroek eskaera kopiatzen dute",
+    "WhatsApp estekarik ez: bezeroek eskaeraren testua kopiatu eta zuri bidaltzen dizute beraiek."
+   ]
+  },
+  "free": "Idatzi zure zenbakia herrialde-kodearekin"
+ },
+ "shop.products": {
+  "question": "Zer saltzen duzu?",
+  "options": {
+   "sample": [
+    "Mantendu adibideko produktuak",
+    "Dendak adibideko produktuak erakutsiko ditu zuk zeureak esan arte."
+   ]
+  },
+  "free": "Deskribatu zure produktuak (eta prezioak)"
+ },
+ "poll.voter_identity": {
+  "question": "Nola esan behar dute jendeak nor den?",
+  "options": {
+   "name": [
+    "Idatzi izen bat besterik ez",
+    "Azkarra denentzat. Estekadun edonork bozka dezake edozein izenekin."
+   ],
+   "signin": [
+    "Hasi saioa emailez jasotako kode batekin",
+    "Pertsona bakoitzak boto bat, beraz botoak ezin dira faltsutu. Denek behar dute email helbide bat."
+   ]
+  }
+ },
+ "poll.choices": {
+  "question": "Nork ezartzen ditu jendeak bozkatzeko aukerak?",
+  "options": {
+   "maker": [
+    "Zuk (oraingoz adibideko aukerak)",
+    "Aplikazioak adibideko aukerak erakutsiko ditu zuk zeureak esan arte."
+   ],
+   "anyone": [
+    "Edonork gehi dezake aukera bat",
+    "Estekadun guztiek aukera berriak gehi ditzakete."
+   ]
+  },
+  "free": "Idatzi aukerak"
+ },
+ "booking.mode": {
+  "question": "Nola funtzionatu behar dute erreserbek?",
+  "options": {
+   "request": [
+    "Zuk berresten dituzun eskaerak",
+    "Bezeroek eskaera bat bidaltzen dute, eta zuk berretsi egiten duzu haiekin."
+   ],
+   "instant": [
+    "Berehalako erreserba",
+    "Txanda bat hartuta geratzen da norbaitek erreserbatu bezain laster."
+   ]
+  }
+ },
+ "booking.hours": {
+  "question": "Noiz erreserba dezake jendeak?",
+  "options": {
+   "sample": [
+    "Adibideko ordutegia oraingoz",
+    "Astelehenetik larunbatera, 9:00etatik 18:00etara, zure ordutegia esan arte."
+   ]
+  },
+  "free": "Idatzi zure ordutegia"
+ },
+ "booking.services": {
+  "question": "Zer erreserba dezake jendeak?",
+  "options": {
+   "sample": [
+    "Mantendu adibideko zerbitzuak",
+    "Aplikazioak adibideko zerbitzuak erakutsiko ditu zuk zeureak esan arte."
+   ]
+  },
+  "free": "Zerrendatu zure zerbitzuak (eta prezioak)"
+ },
+ "tracker.storage": {
+  "question": "Non gorde behar dira zure sarrerak?",
+  "options": {
+   "device": [
+    "Gailu honetan soilik",
+    "Saioa hasi gabe. Zure sarrerak gailu honetako nabigatzaile honetan geratzen dira."
+   ],
+   "account": [
+    "Zure kontuan",
+    "Hasi saioa emailez jasotako kode batekin eta ikusi zure sarrerak edozein gailutan."
+   ]
+  }
+ },
+ "game.scores": {
+  "question": "Partekatu behar dira puntuazio onenak?",
+  "options": {
+   "device": [
+    "Gailu honetan soilik",
+    "Jokalari bakoitzak bere puntuazio onenak ikusten ditu."
+   ],
+   "shared": [
+    "Sailkapen partekatua",
+    "Jokalariek izena idazten dute eta denek ikusten dituzte puntuazio onenak."
+   ]
+  }
+ },
+ "game.difficulty": {
+  "question": "Zein zaila izan behar du?",
+  "options": {
+   "ramp": [
+    "Errazetik hasi eta zailagoa egiten da",
+    "Edonork hasi daiteke, eta aurrera egin ahala zailagoa da."
+   ],
+   "levels": [
+    "Aukeratu maila bat",
+    "Jokalariek erraza, normala edo zaila aukeratzen dute partida bakoitzaren aurretik."
+   ]
+  }
+ },
+ "ai.access": {
+  "question": "Nork erabil dezake laguntzailea?",
+  "options": {
+   "anyone": [
+    "Estekadun edonork",
+    "Ez da saioa hasi beharrik."
+   ],
+   "signin": [
+    "Saioa hasten dutenek soilik",
+    "Jendeak lehenik saioa hasten du emailez jasotako kode batekin."
+   ]
+  }
+ },
+ "ai.focus": {
+  "question": "Zertan zentratu behar da laguntzailea?",
+  "options": {
+   "general": [
+    "Mantendu orokorra",
+    "Atsegina eta sinplea, eskatu duzun gaiari buruz."
+   ]
+  },
+  "free": "Deskribatu gaia, publikoa edo tonua"
+ },
+ "business.users": {
+  "question": "Nork erabiliko du?",
+  "options": {
+   "me": [
+    "Zuk bakarrik",
+    "Zure datuak zuretzat geratzen dira."
+   ],
+   "team": [
+    "Zuk eta zure taldeak",
+    "Pertsona bakoitzak saioa hasten du eta denek datu berberak ikusten dituzte."
+   ]
+  }
+ },
+ "business.currency": {
+  "question": "Zein moneta erabili behar du?",
+  "options": {
+   "keep": [
+    "Mantendu orain agertzen den moneta",
+    "Edonoiz alda dezakezu."
+   ]
+  },
+  "free": "Idatzi moneta bat"
+ },
+ "site.contact": {
+  "question": "Nola jarri behar dute zurekin harremanetan bisitariek?",
+  "options": {
+   "sample": [
+    "Adibideko email bat oraingoz",
+    "Orriak adibideko helbide bat erakusten du zuk zeurea gehitu arte."
+   ],
+   "form": [
+    "Mezu-inprimaki bat",
+    "Bisitariek zuk bakarrik irakur dezakezun mezu bat bidaltzen dute."
+   ]
+  },
+  "free": "Idatzi zure emaila edo telefonoa"
+ },
+ "app.name": {
+  "question": "Nola deitzen da?",
+  "options": {
+   "keep": [
+    "Mantendu aukeratu dudan izena",
+    "Edonoiz alda diezaiokezu izena."
+   ]
+  },
+  "free": "Idatzi izena"
+ }
+}

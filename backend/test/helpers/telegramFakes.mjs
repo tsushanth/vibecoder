@@ -6,7 +6,7 @@ export function fakeApi() {
     const rec = (method) => async (...args) => { calls.push({ method, args }); return method === 'sendMessage' ? { message_id: ++mid } : true; };
     const api = {
         calls,
-        sendMessage: async (chatId, text, extra) => { calls.push({ method: 'sendMessage', chatId, text, extra }); return { message_id: ++mid }; },
+        sendMessage: async (chatId, text, extra) => { const message_id = ++mid; calls.push({ method: 'sendMessage', chatId, text, extra, message_id }); return { message_id }; },
         editMessageText: async (chatId, messageId, text, extra) => { calls.push({ method: 'editMessageText', chatId, messageId, text, extra }); return true; },
         answerCallbackQuery: async (id) => { calls.push({ method: 'answerCallbackQuery', id }); return true; },
         sendChatAction: rec('sendChatAction'),

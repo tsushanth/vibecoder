@@ -209,7 +209,9 @@ data class TweakRequest(
     val via: String? = null,
     val capabilities: List<String> = TWEAK_CAPABILITIES,
     /** What the app threw in the preview, with a "Fix this"; left out otherwise. */
-    val runtimeErrors: List<RuntimeError>? = null
+    val runtimeErrors: List<RuntimeError>? = null,
+    /** An answer to an open question (with via "open_question"): the server writes the change itself and does not count it. */
+    val openAnswer: OpenAnswer? = null
 )
 
 data class RuntimeError(val message: String)

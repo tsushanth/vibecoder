@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Questions that don't stop the build: cards after a ready build. Machine-translated from English, needs native review. -->
+    <string name="open_questions_heading">Pár rozhodnutí, ktoré môžeš urobiť len ty</string>
+    <string name="open_questions_intro">Tvoja aplikácia je hotová a už používa odporúčanú odpoveď. Vyber si inú a ja aplikáciu upravím.</string>
+    <string name="open_questions_recommended_label">%1$s (Odporúčané)</string>
+    <string name="open_questions_using_now">Zatiaľ sa používa: %1$s</string>
+    <string name="open_questions_type_own">Napíš vlastnú odpoveď</string>
+    <string name="open_questions_send">Odoslať</string>
+    <string name="open_questions_kept">Ponecháva sa: %1$s</string>
+    <string name="open_questions_changing">Pridávam tvoju odpoveď do aplikácie…</string>
+    <string name="open_questions_answered">Hotovo: tvoja odpoveď je v aplikácii.</string>
+    <string name="open_questions_failed">Odpoveď sa nepodarilo pridať. Skús to prosím znova.</string>
+</resources>
