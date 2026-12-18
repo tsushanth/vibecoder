@@ -263,6 +263,14 @@ interface VibeBuildApi {
     @POST("api/projects/{id}/autopilot/proposals/{pid}/undo")
     suspend fun undoAutopilot(@Path("id") id: String, @Path("pid") proposalId: String, @Body body: AutopilotUndoRequest): AutopilotProposalResponse
 
+    /** Win-back offer (Google Play offer tagged winback14): show it only when eligible. eligible is false whenever the server's Pro gate is off. */
+    @GET("api/offers/winback")
+    suspend fun getWinbackOffer(): WinbackEligibilityResponse
+
+    /** One step of the win-back offer (offer_shown, offer_clicked, offer_accepted, offer_dismissed, purchase_failed). Answers 204. */
+    @POST("api/offers/winback/events")
+    suspend fun winbackEvent(@Body body: WinbackEventRequest): retrofit2.Response<Unit>
+
     /** Usage count for the Telegram promotion (impression / tap / dismiss on one surface). Fire and forget, see PromoEvents. */
     @POST("api/events/promo")
     suspend fun promoEvent(@Body body: PromoEventRequest): SuccessResponse

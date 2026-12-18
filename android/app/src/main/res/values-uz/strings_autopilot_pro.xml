@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autopilot_pro_grandfathered">Autopilot Pro tarkibiga kirmoqda. Autopilot siz uchun %1$s gacha bepul qoladi. Siz tasdiqlagan oʻzgarishlar va Bekor qilish har doim mavjud boʻladi.</string>
+    <string name="autopilot_pro_paused">Autopilot pauza qilingan. Davom ettirish uchun Pro oling.</string>
+    <string name="winback_title">VibeBuild Pro’ni %1$d kun bepul sinab ko‘ring</string>
+    <string name="winback_terms">%1$d kun bepul, keyin oyiga %2$s. Bepul kunlar tugashidan oldin bekor qilmasangiz, Google Play to‘lov usulingizdan pul yechadi. Istalgan vaqtda Google Play’da bekor qiling.</string>
+    <string name="winback_start">%1$d kun bepul boshlash</string>
+</resources>

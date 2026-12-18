@@ -16,6 +16,12 @@ data class AutopilotStatusDto(
     @SerializedName("goals") val goals: List<String?>? = null,
     @SerializedName("published") val published: Boolean? = null,
     @SerializedName("needs_pro") val needsPro: Boolean? = null,
+    /** True only while the server's Pro gate (AUTOPILOT_PRO_GATE) is on. Missing = false: the card then looks exactly as before. */
+    @SerializedName("pro_gate") val proGate: Boolean? = null,
+    /** On, but the creator is not Pro and past any grandfather window: no new proposals. Undo, skip and history still work. */
+    @SerializedName("paused") val paused: Boolean? = null,
+    /** Until when a creator who had Autopilot on before the gate keeps it free (ISO time), or null. */
+    @SerializedName("grandfathered_until") val grandfatheredUntil: String? = null,
     @SerializedName("now") val now: Map<String, Double?>? = null,
     @SerializedName("current") val current: AutopilotProposalDto? = null,
     @SerializedName("history") val history: List<AutopilotProposalDto?>? = null
@@ -60,6 +66,21 @@ data class AutopilotSettingResponse(
 data class AutopilotUndoRequest(@SerializedName("confirm") val confirm: Boolean? = null)
 
 data class AutopilotProposalResponse(@SerializedName("proposal") val proposal: AutopilotProposalDto? = null)
+
+/** GET api/offers/winback. */
+data class WinbackEligibilityResponse(
+    @SerializedName("success") val success: Boolean? = null,
+    @SerializedName("eligible") val eligible: Boolean? = null,
+    @SerializedName("offerTag") val offerTag: String? = null,
+    @SerializedName("arm") val arm: String? = null,
+    @SerializedName("reason") val reason: String? = null
+)
+
+/** POST api/offers/winback/events. Gson leaves a null [props] out. */
+data class WinbackEventRequest(
+    @SerializedName("event") val event: String,
+    @SerializedName("props") val props: Map<String, String>? = null
+)
 
 enum class AutopilotGoal(val wire: String) {
     VISITORS("visitors"), SIGNUPS("signups"), RETURNING("returning");
@@ -108,7 +129,12 @@ data class AutopilotStatus(
     val needsPro: Boolean,
     val now: Map<AutopilotGoal, Int>,
     val current: AutopilotProposal?,
-    val history: List<AutopilotProposal>
+    val history: List<AutopilotProposal>,
+    /** The Pro gate is on. While false, [paused] and [grandfatheredUntil] are always false/null and nothing about Pro is added. */
+    val proGate: Boolean = false,
+    val paused: Boolean = false,
+    /** "yyyy-MM-dd", or null. */
+    val grandfatheredUntil: String? = null
 ) {
     /** The card polls while a change is being made. */
     val shouldPoll: Boolean get() = current?.status == AutopilotProposalStatus.MAKING
@@ -123,6 +149,19 @@ sealed class AutopilotResult {
     data class TooFew(val before: Int, val after: Int) : AutopilotResult()
     data class Early(val before: Int, val after: Int, val percent: Int?) : AutopilotResult()
     data class Clear(val before: Int, val after: Int, val percent: Int?) : AutopilotResult()
+}
+
+/** The notice at the top of the card, only while the Pro gate is on. */
+sealed class AutopilotProNotice {
+    /** "Your Autopilot stays free until [until]" ("yyyy-MM-dd"). */
+    data class Grandfathered(val until: String) : AutopilotProNotice()
+    /** "Autopilot is paused. Get Pro to resume it." */
+    data object Paused : AutopilotProNotice()
+}
+
+/** What the card adds for Pro: a notice, a Get Pro button, a place for the win-back offer, and whether the "next idea" line hides. */
+data class AutopilotProView(val notice: AutopilotProNotice?, val showBuyPro: Boolean, val offerSlot: Boolean, val hideWaiting: Boolean) {
+    companion object { val NONE = AutopilotProView(notice = null, showBuyPro = false, offerSlot = false, hideWaiting = false) }
 }
 
 /** What the card shows for a failed call: one of these words, never server text. */
@@ -165,6 +204,7 @@ object Autopilot {
     /** Null when the card is hidden: available false, or an answer that is not one of ours. */
     fun parseStatus(d: AutopilotStatusDto?): AutopilotStatus? {
         if (d == null || d.available != true) return null
+        val proGate = d.proGate == true
         val goals = d.goals?.mapNotNull { AutopilotGoal.of(it) }?.distinct() ?: listOf(AutopilotGoal.VISITORS, AutopilotGoal.RETURNING)
         val now = AutopilotGoal.entries.associateWith { g -> d.now?.get(g.wire)?.let(::count)?.coerceAtLeast(0) ?: 0 }
         return AutopilotStatus(
@@ -175,8 +215,28 @@ object Autopilot {
             needsPro = d.needsPro == true,
             now = now,
             current = parseProposal(d.current),
-            history = d.history.orEmpty().mapNotNull { parseProposal(it) }.take(MAX_HISTORY)
+            history = d.history.orEmpty().mapNotNull { parseProposal(it) }.take(MAX_HISTORY),
+            proGate = proGate,
+            paused = proGate && d.paused == true,
+            grandfatheredUntil = if (proGate) day(d.grandfatheredUntil) else null
         )
+    }
+
+    /**
+     * The Pro additions to the card. Everything is off unless the server's Pro gate is on, so with pro_gate false or missing the card
+     * looks and behaves exactly as before. [error] is the card's last action error (a 402 answers { code: needs_pro }).
+     */
+    fun proView(s: AutopilotStatus, error: AutopilotError? = null): AutopilotProView {
+        if (!s.proGate) return AutopilotProView.NONE
+        val notice = when {
+            s.paused -> AutopilotProNotice.Paused
+            s.grandfatheredUntil != null -> AutopilotProNotice.Grandfathered(s.grandfatheredUntil)
+            else -> null
+        }
+        // The needs-Pro state is the one the card already shows: off, published, needs_pro.
+        val needsPro = !s.enabled && s.published && s.needsPro
+        val buy = s.paused || needsPro || error == AutopilotError.NEEDS_PRO
+        return AutopilotProView(notice = notice, showBuyPro = buy, offerSlot = buy, hideWaiting = s.paused)
     }
 
     /** Same rule as web resultLine(): made and waiting -> the date results come; too few -> numbers only; early/clear -> with percent. */

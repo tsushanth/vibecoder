@@ -123,8 +123,14 @@ class SubscriptionViewModel @Inject constructor(
     fun purchase(pkg: Package, activity: Activity) {
         _uiState.update { it.copy(isPurchasing = true, errorMessage = null) }
 
+        // Never the win-back offer here: PlayOffers leaves the option tagged winback14 out of the normal purchase.
+        val params = com.kreativekoala.vibecoder.ui.paywall.PlayOffers.standardPurchaseParams(activity, pkg)
+        if (params == null) {
+            _uiState.update { it.copy(isPurchasing = false, errorMessage = appContext.appString(R.string.err_purchase_failed, "")) }
+            return
+        }
         Purchases.sharedInstance.purchaseWith(
-            PurchaseParams.Builder(activity, pkg).build(),
+            params,
             onError = { error, userCancelled ->
                 Log.e(TAG, "Purchase error: ${error.message}, cancelled=$userCancelled")
                 _uiState.update {
@@ -157,7 +163,7 @@ class SubscriptionViewModel @Inject constructor(
                 FacebookSDKHelper.logPurchase(price, currency, productId)
                 RatingKit.trackPurchase(activity)
                 // Trial starts are a distinct Meta event used for LTV modeling.
-                if (pkg.product.subscriptionOptions?.freeTrial != null) {
+                if (com.kreativekoala.vibecoder.ui.paywall.PlayOffers.standardHasTrial(pkg.product)) {
                     FacebookSDKHelper.logTrialStarted(productId)
                 }
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autopilot_pro_grandfathered">Autopilot postaje dio Pro paketa. Vaš Autopilot ostaje besplatan do %1$s. Promjene koje ste odobrili i Poništi uvijek ostaju dostupni.</string>
+    <string name="autopilot_pro_paused">Autopilot je pauziran. Nabavite Pro da ga nastavite.</string>
+    <string name="winback_title">Isprobajte VibeBuild Pro besplatno %1$d dana</string>
+    <string name="winback_terms">Besplatno %1$d dana, zatim %2$s mjesečno. Google Play naplaćuje vaš način plaćanja kada besplatni dani završe, osim ako ne otkažete prije toga. Otkažite bilo kada u Google Playu.</string>
+    <string name="winback_start">Započnite %1$d dana besplatno</string>
+</resources>

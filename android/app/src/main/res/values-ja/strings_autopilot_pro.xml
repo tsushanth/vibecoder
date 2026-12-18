@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autopilot_pro_grandfathered">Autopilot は Pro の機能になります。あなたの Autopilot は %1$s まで無料のままです。承認した変更と「元に戻す」はいつでも使えます。</string>
+    <string name="autopilot_pro_paused">Autopilot は一時停止中です。再開するには Pro を入手してください。</string>
+    <string name="winback_title">VibeBuild Pro を %1$d 日間無料でお試しください</string>
+    <string name="winback_terms">%1$d 日間無料、その後は月額 %2$s。無料期間の終了前に解約しない限り、無料期間の終了時に Google Play がお支払い方法に請求します。Google Play でいつでも解約できます。</string>
+    <string name="winback_start">%1$d 日間の無料体験を開始</string>
+</resources>

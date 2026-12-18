@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autopilot_pro_grandfathered">Autopilot Pro-ren parte bihurtzen ari da. Zure Autopilot doakoa izango da %1$s arte. Onartu dituzun aldaketak eta Desegin beti egongo dira erabilgarri.</string>
+    <string name="autopilot_pro_paused">Autopilot pausatuta dago. Lortu Pro berriro abiarazteko.</string>
+    <string name="winback_title">Probatu VibeBuild Pro doan %1$d egunez</string>
+    <string name="winback_terms">Doan %1$d egunez, gero %2$s hilean. Google Play-k zure ordainketa-metodoa kobratuko du doako egunak amaitzean, aurretik bertan behera uzten ez baduzu. Utzi bertan behera noiznahi Google Play-n.</string>
+    <string name="winback_start">Hasi %1$d egun doan</string>
+</resources>

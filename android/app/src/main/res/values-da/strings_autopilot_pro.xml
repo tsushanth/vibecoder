@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autopilot_pro_grandfathered">Autopilot bliver en del af Pro. Din Autopilot er fortsat gratis indtil %1$s. Ændringer, du har godkendt, og Fortryd er altid tilgængelige.</string>
+    <string name="autopilot_pro_paused">Autopilot er sat på pause. Få Pro for at genoptage den.</string>
+    <string name="winback_title">Prøv VibeBuild Pro gratis i %1$d dage</string>
+    <string name="winback_terms">Gratis i %1$d dage, derefter %2$s om måneden. Google Play trækker betalingen fra din betalingsmetode, når de gratis dage slutter, medmindre du opsiger før. Opsig når som helst i Google Play.</string>
+    <string name="winback_start">Start %1$d dage gratis</string>
+</resources>

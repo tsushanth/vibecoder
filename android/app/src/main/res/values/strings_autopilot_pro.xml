@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Autopilot as a Pro feature (shown only while the server's Pro gate is on) and the win-back offer card (Google Play offer tagged winback14, only when the server says the account is eligible). Prices come from Google Play at runtime only. -->
+<resources>
+    <string name="autopilot_pro_grandfathered">Autopilot is becoming part of Pro. Your Autopilot stays free until %1$s. Changes you approved and Undo always stay available.</string>
+    <string name="autopilot_pro_paused">Autopilot is paused. Get Pro to resume it.</string>
+    <string name="winback_title">Try VibeBuild Pro free for %1$d days</string>
+    <string name="winback_terms">Free for %1$d days, then %2$s a month. Google Play charges your payment method when the free days end unless you cancel before then. Cancel anytime in Google Play.</string>
+    <string name="winback_start">Start %1$d days free</string>
+</resources>
