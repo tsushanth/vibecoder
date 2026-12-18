@@ -53,3 +53,22 @@ test('server.js stores the check of the delivered app and sends it on the ready 
     assert.match(src, /\.\.\.\(result\.check && \{ check: result\.check \}\)/, 'the result carries it');
     assert.match(src, /\.\.\.\(data\.check && \{ check: data\.check \}\)(, \.\.\.\(data\.selfTest && \{ selfTest: data\.selfTest \}\))? \}, 30000, 'ready'\)/, 'the callback carries it');
 });
+
+// The 18 Dec French salon opened blank on the real preview: it only drew its screens from vibe.auth.onChange, which never fires for a
+// visitor who has not signed in. The check runs signed in (as the maker), so it also opens the app once as a first-time visitor.
+const SDK_APP = (script) => ({
+    'index.html': `<!DOCTYPE html><html><head><script src="vibe.js"></script></head><body><main id="app" hidden><h1>Salon</h1><button id="out">Sign out</button></main><form id="login" hidden><input type="email"><button>Send sign-in link</button></form><script>${script}</script></body></html>`,
+    'vibe.schema.json': '{"version":1,"tables":{"bookings":{"access":"owner","columns":{"day":{"type":"text"}}}}}',
+});
+real('a page that shows nothing is failed, and so is one that is blank only for a visitor who is not signed in', async () => {
+    const { filesForRun, BLANK_ON_LOAD, BLANK_SIGNED_OUT } = await import('../lib/browsercheck.js');
+    const blank = await runtimeProblems({ 'index.html': page('<div id="x"></div>') }, { chrome: CHROME });
+    assert.equal(blank.length, 1); assert.ok(blank[0].includes(BLANK_ON_LOAD));
+    const onlyAfterSignIn = filesForRun(SDK_APP(`vibe.auth.user().then(function (u) { if (u) document.getElementById('app').hidden = false; });
+        vibe.auth.onChange(function (u) { document.getElementById(u ? 'app' : 'login').hidden = false; });`), { vibe: true });
+    const p1 = await runtimeProblems(onlyAfterSignIn, { chrome: CHROME });
+    assert.equal(p1.length, 1); assert.ok(p1[0].includes(BLANK_SIGNED_OUT));
+    const good = filesForRun(SDK_APP(`function show(u) { document.getElementById('app').hidden = !u; document.getElementById('login').hidden = !!u; }
+        vibe.auth.user().then(show); vibe.auth.onChange(show);`), { vibe: true });
+    assert.deepEqual(await runtimeProblems(good, { chrome: CHROME }), []);
+});

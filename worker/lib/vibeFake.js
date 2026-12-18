@@ -9,7 +9,8 @@ export function installFake(w) {
     var hadConfirm = !!(v.pay && typeof v.pay.confirm === 'function');
     var fail = function (msg, status, code) { var e = new Error('vibe: ' + msg); e.status = status; e.code = code; return e; };
     var user = { id: 'check-user-1', email: 'check@example.test' };
-    var signedIn = true;
+    // the first-visitor pass of the browser check (window.__vbSignedOut) opens the app as someone who has never signed in
+    var signedIn = w.__vbSignedOut !== true;
     var listeners = [];
     var notify = function (u) { listeners.slice().forEach(function (fn) { try { fn(u); } catch (e) { /* a listener must not break the others */ } }); };
     v.auth = {

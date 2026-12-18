@@ -98,3 +98,13 @@ test('the creator notes carry the same sentence', () => {
 test('the worker adds the note only when notes were asked for', () => {
     assert.match(SERVER, /notes: notes \? extras\.notes\(withDeviceNote\(r\.notes, done\?\.record\)\) : r\.notes/);
 });
+
+test('Spanish, Portuguese and French requests are not read as Dutch or Italian ("de" and "en" decide nothing)', () => {
+    assert.equal(noticeLanguage('um jogo de quiz de geografia com ranking de todos os jogadores'), 'pt');
+    assert.equal(noticeLanguage('crie um site de portfólio de fotografia'), 'pt');
+    assert.equal(noticeLanguage('aplicativo de controle de gastos do mês'), 'pt');
+    assert.equal(noticeLanguage('crea un juego de preguntas de películas animadas con puntuación'), 'es');
+    assert.equal(noticeLanguage('une application de réservation pour mon salon de coiffure'), 'fr');
+    assert.equal(noticeLanguage('maak een app voor mijn boodschappenlijst met de prijzen'), 'nl');
+    assert.equal(noticeLanguage('un gioco di quiz con una classifica'), 'it');
+});

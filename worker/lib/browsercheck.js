@@ -49,6 +49,33 @@ export function placeInApp(e, files) {
     return name && !/^vibe(data|-hooks)?\.js$/.test(name) && Object.hasOwn(files, name) ? ` (${name} line ${at[2]})` : '';
 }
 
+/** True when the page shows nothing a person can see: no text, and no picture, canvas or video of any size. */
+export async function blankPage(page) {
+    return page.evaluate(() => {
+        if (!document.body) return true;
+        if (document.body.innerText.trim()) return false;
+        return ![...document.querySelectorAll('canvas,svg,img,video,iframe')].some((e) => { const r = e.getBoundingClientRect(); return r.width > 40 && r.height > 40; });
+    }).catch(() => false);
+}
+
+export const BLANK_SIGNED_OUT = 'the page is blank for a first-time visitor who is not signed in: nothing shows until someone signs in, so a new visitor sees an empty page. When vibe.auth.user() resolves null (and before any vibe.auth.onChange call), show the sign-in screen or the part of the app open to everyone';
+export const BLANK_ON_LOAD = 'the page is blank when it loads: no text or picture is shown. Make the first screen visible without waiting for an event that may never come';
+
+/** The first-visitor pass: the app opened by someone who has never signed in (the main pass runs signed in, as the maker). */
+async function firstVisitorProblems(browser, files) {
+    const page = await browser.newPage();
+    try {
+        await serveFromMemory(page, files);
+        await page.evaluateOnNewDocument(() => { window.__vbSignedOut = true; });
+        page.on('dialog', (d) => d.dismiss().catch(() => {}));
+        await page.goto(`${CHECK_ORIGIN}/index.html`, { waitUntil: 'load', timeout: 12000 });
+        await new Promise((r) => setTimeout(r, 1200));
+        return (await blankPage(page)) ? [BLANK_SIGNED_OUT] : [];
+    } finally {
+        await page.close().catch(() => {});
+    }
+}
+
 /** screen: an array to collect broken values seen on screen (nothing is looked for without it). */
 // `status`, when given, is filled with what the check could do: browser 'passed', 'failed' or 'unavailable' (and a reason). It never
 // changes the problems returned.
@@ -70,6 +97,9 @@ export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH,
         const work = (async () => {
             await page.goto(`${CHECK_ORIGIN}/index.html`, { waitUntil: 'load', timeout: 12000 });
             await new Promise((r) => setTimeout(r, 400));
+            // a page that shows nothing is broken even without an error (the 18 Dec French salon: blank for every visitor)
+            if (!errs.length && await blankPage(page)) { await new Promise((r) => setTimeout(r, 1200)); if (!errs.length && await blankPage(page)) errs.push(BLANK_ON_LOAD); }
+            if (!errs.length && files['vibe.js'] && /installFake/.test(files['vibe.js'])) errs.push(...await firstVisitorProblems(browser, files));
             const seen = new Set();
             const look = async (when) => {
                 if (!screen || screen.length >= 2) return;
