@@ -57,3 +57,9 @@ test('a change is described as a change, not as the whole app', () => {
     assert.ok(!buildMessages(a)[1].content.includes(NOTES_EDIT_RULE));
     assert.ok(buildMessages({ ...a, kind: 'tweak', existing: {} })[1].content.includes(`${NOTES_RULES}\n${NOTES_EDIT_RULE}`));
 });
+
+// 18 Dec phone check: "What it does" said "Votes are stored in the shared guest table". The notes rule names the inside words to avoid.
+test('the notes rule asks for what people see, not the platform words', () => {
+    for (const w of ['table', 'guest', 'inbox', 'public_read', 'vibe.db', 'database']) assert.ok(NOTES_RULES.includes(w), w);
+    assert.match(NOTES_RULES, /everyone with the link sees/);
+});

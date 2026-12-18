@@ -610,7 +610,9 @@ private fun ProgressCard(state: CreateUiState) {
                     fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal)
             }
         }
-        val log = state.buildEvents.mapNotNull { it.message?.takeIf { m -> m.isNotBlank() } }.takeLast(5)
+        // While building, the newest line is already shown next to the spinner (WorkingLine): do not print it twice.
+        val log = state.buildEvents.mapNotNull { it.message?.takeIf { m -> m.isNotBlank() } }
+            .filterNot { building && it.trim() == state.buildDetail.trim() }.takeLast(5)
         if (log.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             log.forEach { Text(it, color = TextTertiary, fontSize = 12.sp, maxLines = 2) }
