@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Prekliči</string>
     <string name="lifecycle_delete_done">Vaši podatki o uporabi so izbrisani. Deljenje je izklopljeno.</string>
     <string name="lifecycle_delete_failed">Trenutno brisanje ni uspelo. Nič ni spremenjeno. Poskusite znova pozneje.</string>
+    <string name="preview_no_app_for_link">Ni najdene aplikacije za odpiranje te povezave</string>
 </resources>

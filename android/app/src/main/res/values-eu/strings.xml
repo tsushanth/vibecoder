@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Utzi</string>
     <string name="lifecycle_delete_done">Zure erabilera-datuak ezabatu dira. Erabileraren partekatzea desaktibatuta dago.</string>
     <string name="lifecycle_delete_failed">Ezin izan da orain ezabatu. Ez da ezer aldatu. Saiatu berriro geroago.</string>
+    <string name="preview_no_app_for_link">Ez da aurkitu esteka hau irekitzeko aplikaziorik</string>
 </resources>

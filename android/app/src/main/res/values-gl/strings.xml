@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Cancelar</string>
     <string name="lifecycle_delete_done">Eliminaronse os teus datos de uso. O uso compartido está desactivado.</string>
     <string name="lifecycle_delete_failed">Agora non se puido eliminar. Non se cambiou nada. Téntao de novo máis tarde.</string>
+    <string name="preview_no_app_for_link">Non se atopou ningunha aplicación para abrir esta ligazón</string>
 </resources>

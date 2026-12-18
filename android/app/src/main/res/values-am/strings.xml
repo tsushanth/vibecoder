@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">ሰርዝ ተው</string>
     <string name="lifecycle_delete_done">የአጠቃቀም ውሂብዎ ተሰርዟል። የአጠቃቀም ማጋራት ጠፍቷል።</string>
     <string name="lifecycle_delete_failed">አሁን መሰረዝ አልተቻለም። ምንም አልተቀየረም። እባክዎ ቆይተው እንደገና ይሞክሩ።</string>
+    <string name="preview_no_app_for_link">ይህን አገናኝ የሚከፍት መተግበሪያ አልተገኘም</string>
 </resources>

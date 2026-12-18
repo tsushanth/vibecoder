@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Бас тарту</string>
     <string name="lifecycle_delete_done">Пайдалану деректеріңіз жойылды. Бөлісу өшірулі.</string>
     <string name="lifecycle_delete_failed">Қазір жою мүмкін болмады. Ештеңе өзгермеді. Кейінірек қайталап көріңіз.</string>
+    <string name="preview_no_app_for_link">Бұл сілтемені ашатын қолданба табылмады</string>
 </resources>

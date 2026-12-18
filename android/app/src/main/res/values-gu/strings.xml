@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">રદ કરો</string>
     <string name="lifecycle_delete_done">તમારો ઉપયોગ ડેટા કાઢી નાખ્યો છે. ઉપયોગ શેરિંગ બંધ છે.</string>
     <string name="lifecycle_delete_failed">હમણાં કાઢી શકાયું નથી. કંઈ બદલાયું નથી. કૃપા કરીને પછી ફરી પ્રયાસ કરો.</string>
+    <string name="preview_no_app_for_link">આ લિંક ખોલવા માટે કોઈ ઍપ મળી નથી</string>
 </resources>

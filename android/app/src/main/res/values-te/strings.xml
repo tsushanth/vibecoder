@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">రద్దు చేయి</string>
     <string name="lifecycle_delete_done">మీ వినియోగ డేటా తొలగించబడింది. వినియోగ షేరింగ్ ఆఫ్‌లో ఉంది.</string>
     <string name="lifecycle_delete_failed">ఇప్పుడు తొలగించడం సాధ్యపడలేదు. ఏదీ మారలేదు. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.</string>
+    <string name="preview_no_app_for_link">ఈ లింక్‌ను తెరవడానికి యాప్ ఏదీ కనుగొనబడలేదు</string>
 </resources>

@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">បោះបង់</string>
     <string name="lifecycle_delete_done">ទិន្នន័យការប្រើប្រាស់របស់អ្នកត្រូវបានលុប។ ការចែករំលែកការប្រើប្រាស់ត្រូវបានបិទ។</string>
     <string name="lifecycle_delete_failed">មិនអាចលុបបានឥឡូវនេះទេ។ គ្មានអ្វីត្រូវបានផ្លាស់ប្តូរទេ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។</string>
+    <string name="preview_no_app_for_link">រកមិនឃើញកម្មវិធីដើម្បីបើកតំណនេះទេ</string>
 </resources>

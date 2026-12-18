@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Kanselleer</string>
     <string name="lifecycle_delete_done">Jou gebruiksdata is uitgevee. Die deel van gebruik is af.</string>
     <string name="lifecycle_delete_failed">Kon nie nou uitvee nie. Niks is verander nie. Probeer asseblief later weer.</string>
+    <string name="preview_no_app_for_link">Geen app gevind om hierdie skakel oop te maak nie</string>
 </resources>

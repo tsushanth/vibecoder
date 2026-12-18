@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Չեղարկել</string>
     <string name="lifecycle_delete_done">Ձեր օգտագործման տվյալները ջնջվեցին։ Փոխանցումն անջատված է։</string>
     <string name="lifecycle_delete_failed">Այս պահին հնարավոր չէ ջնջել։ Ոչինչ չի փոխվել։ Խնդրում ենք փորձել ավելի ուշ։</string>
+    <string name="preview_no_app_for_link">Այս հղումը բացելու համար հավելված չի գտնվել</string>
 </resources>

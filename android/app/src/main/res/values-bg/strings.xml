@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Отказ</string>
     <string name="lifecycle_delete_done">Данните ви за използване бяха изтрити. Споделянето е изключено.</string>
     <string name="lifecycle_delete_failed">В момента не може да се изтрие. Нищо не е променено. Опитайте отново по-късно.</string>
+    <string name="preview_no_app_for_link">Няма приложение, което да отвори тази връзка</string>
 </resources>

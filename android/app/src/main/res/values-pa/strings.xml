@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">ਰੱਦ ਕਰੋ</string>
     <string name="lifecycle_delete_done">ਤੁਹਾਡਾ ਵਰਤੋਂ ਡੇਟਾ ਮਿਟਾ ਦਿੱਤਾ ਗਿਆ ਹੈ। ਵਰਤੋਂ ਸਾਂਝੀ ਕਰਨਾ ਬੰਦ ਹੈ।</string>
     <string name="lifecycle_delete_failed">ਹੁਣ ਮਿਟਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਕੁਝ ਵੀ ਨਹੀਂ ਬਦਲਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="preview_no_app_for_link">ਇਹ ਲਿੰਕ ਖੋਲ੍ਹਣ ਲਈ ਕੋਈ ਐਪ ਨਹੀਂ ਮਿਲੀ</string>
 </resources>

@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">रद्द करा</string>
     <string name="lifecycle_delete_done">तुमचा वापर डेटा हटवला गेला. वापर शेअरिंग बंद आहे.</string>
     <string name="lifecycle_delete_failed">आत्ता हटवता आले नाही. काहीही बदललेले नाही. कृपया नंतर पुन्हा प्रयत्न करा.</string>
+    <string name="preview_no_app_for_link">ही लिंक उघडण्यासाठी कोणतेही ॲप सापडले नाही</string>
 </resources>

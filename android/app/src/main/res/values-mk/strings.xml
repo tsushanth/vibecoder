@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Откажи</string>
     <string name="lifecycle_delete_done">Вашите податоци за користење се избришани. Споделувањето е исклучено.</string>
     <string name="lifecycle_delete_failed">Моментално не може да се избрише. Ништо не е променето. Обидете се повторно подоцна.</string>
+    <string name="preview_no_app_for_link">Не е пронајдена апликација за отворање на оваа врска</string>
 </resources>

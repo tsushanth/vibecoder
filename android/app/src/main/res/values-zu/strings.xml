@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Khansela</string>
     <string name="lifecycle_delete_done">Idatha yakho yokusetshenziswa isusiwe. Ukwabelana ngokusetshenziswa kuvaliwe.</string>
     <string name="lifecycle_delete_failed">Ayikwazanga ukususwa manje. Akukho okushintshiwe. Sicela uzame futhi emuva kwesikhathi.</string>
+    <string name="preview_no_app_for_link">Ayikho i-app etholakele yokuvula lesi sixhumanisi</string>
 </resources>

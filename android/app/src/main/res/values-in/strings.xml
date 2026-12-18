@@ -683,4 +683,5 @@
     <string name="lifecycle_delete_cancel">Batal</string>
     <string name="lifecycle_delete_done">Data penggunaan Anda telah dihapus. Berbagi penggunaan dimatikan.</string>
     <string name="lifecycle_delete_failed">Tidak dapat menghapus sekarang. Tidak ada yang diubah. Silakan coba lagi nanti.</string>
+    <string name="preview_no_app_for_link">Tidak ada aplikasi untuk membuka tautan ini</string>
 </resources>

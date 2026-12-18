@@ -635,4 +635,5 @@
     <string name="lifecycle_delete_cancel">Ακύρωση</string>
     <string name="lifecycle_delete_done">Τα δεδομένα χρήσης σας διαγράφηκαν. Η κοινοποίηση χρήσης είναι απενεργοποιημένη.</string>
     <string name="lifecycle_delete_failed">Δεν ήταν δυνατή η διαγραφή αυτή τη στιγμή. Δεν άλλαξε τίποτα. Δοκιμάστε ξανά αργότερα.</string>
+    <string name="preview_no_app_for_link">Δεν βρέθηκε εφαρμογή για το άνοιγμα αυτού του συνδέσμου</string>
 </resources>

@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">გაუქმება</string>
     <string name="lifecycle_delete_done">თქვენი გამოყენების მონაცემები წაიშალა. გაზიარება გამორთულია.</string>
     <string name="lifecycle_delete_failed">ახლა წაშლა ვერ მოხერხდა. არაფერი შეცვლილა. სცადეთ მოგვიანებით.</string>
+    <string name="preview_no_app_for_link">ამ ბმულის გასახსნელი აპი ვერ მოიძებნა</string>
 </resources>

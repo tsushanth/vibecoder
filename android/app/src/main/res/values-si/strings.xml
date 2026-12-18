@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">අවලංගු කරන්න</string>
     <string name="lifecycle_delete_done">ඔබේ භාවිත දත්ත මකා දමන ලදී. භාවිත බෙදාගැනීම ක්‍රියාවිරහිතයි.</string>
     <string name="lifecycle_delete_failed">දැන් මැකීමට නොහැකි විය. කිසිවක් වෙනස් නොවීය. කරුණාකර පසුව නැවත උත්සාහ කරන්න.</string>
+    <string name="preview_no_app_for_link">මෙම සබැඳිය විවෘත කිරීමට යෙදුමක් හමු නොවීය</string>
 </resources>

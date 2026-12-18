@@ -623,4 +623,5 @@
     <string name="lifecycle_delete_cancel">Zrušiť</string>
     <string name="lifecycle_delete_done">Vaše údaje o používaní boli odstránené. Zdieľanie je vypnuté.</string>
     <string name="lifecycle_delete_failed">Teraz sa nepodarilo odstrániť. Nič sa nezmenilo. Skúste to prosím neskôr.</string>
+    <string name="preview_no_app_for_link">Nenašla sa žiadna aplikácia na otvorenie tohto odkazu</string>
 </resources>
