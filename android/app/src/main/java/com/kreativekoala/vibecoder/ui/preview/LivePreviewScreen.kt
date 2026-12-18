@@ -311,7 +311,12 @@ fun LivePreviewScreen(
             .fillMaxSize()
             .background(DarkBackground)
             .statusBarsPadding()
-            .navigationBarsPadding() // the change box's imePadding below then adds only what the keyboard covers beyond it
+            .navigationBarsPadding()
+            // The activity is edge-to-edge, so adjustResize does not shrink the window: the keyboard has to be taken off here. On the
+            // whole column (not only the change box) so that a keyboard opened by a field inside the app's own page also shrinks the
+            // WebView, which then scrolls that field into view, and the change bar stays above the keyboard. Adds only what the
+            // keyboard covers beyond the navigation bar.
+            .imePadding()
     ) {
         // Top bar
         TopAppBar(
@@ -587,15 +592,14 @@ fun LivePreviewScreen(
             )
         }
 
-        // Bottom area: the change box, or (closed) a slim bar that opens it. Only this box follows the keyboard (imePadding);
-        // the preview above keeps the rest of the screen.
+        // Bottom area: the change box, or (closed) a slim bar that opens it. The column above takes the keyboard off the screen,
+        // so both sit right above it and the preview gets what is left.
         if (!showTweakBar && !isTweaking) {
             CollapsedChangeBar(onOpen = { showTweakBar = true }, onVoice = { launchSpeech() })
         } else {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .imePadding()
                     .animateContentSize()
             ) {
                 Surface(
