@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">ভিজিটর</string>
+    <string name="app_visitors_hint">শুধু সংখ্যা, কোনো ব্যক্তিগত তথ্য নয়।</string>
+    <string name="app_visitors_range">%1$d দিন</string>
+    <string name="app_visitors_visitors">ভিজিটর</string>
+    <string name="app_visitors_pageviews">পেজ ভিউ</string>
+    <string name="app_visitors_returning">ফিরে আসা</string>
+    <string name="app_visitors_signups">সাইন-আপ</string>
+    <string name="app_visitors_events">শীর্ষ ইভেন্ট</string>
+    <string name="app_visitors_empty">এখনো কোনো ভিজিট নেই। আপনার অ্যাপের লিংক শেয়ার করুন।</string>
+    <string name="app_visitors_error">ভিজিটরের সংখ্যা লোড হয়নি।</string>
+    <string name="app_visitors_apk_title">Android অ্যাপ (APK)</string>
+    <string name="app_visitors_apk_installs">ইনস্টল</string>
+    <string name="app_visitors_apk_active">সক্রিয় ইনস্টল</string>
+    <string name="app_visitors_apk_opens">খোলা হয়েছে</string>
+    <string name="app_visitors_apk_downloads">ডাউনলোড</string>
+    <string name="app_visitors_apk_hint">১৭ ডিসে ২০২৬ থেকে করা Android এক্সপোর্ট থেকে। নাম-পরিচয়হীন গণনা।</string>
+</resources>

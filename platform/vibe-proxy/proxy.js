@@ -1,6 +1,7 @@
 // The slice 1 proxy core: runs one declared connector call on behalf of a generated app.
 // Pure of platform specifics: fetch, DNS and the secret values are injected by the edge function.
 import { checkUrl } from './ssrf.js';
+import { isConnectorBlocked, BLOCKED_MESSAGE } from './hostpolicy.js';
 
 const DEFAULT_LIMITS = { maxRequestBytes: 100_000, maxResponseBytes: 2_000_000, timeoutMs: 15_000 };
 const FORWARDED_HEADERS = new Set(['accept', 'accept-language']);
@@ -47,6 +48,7 @@ export async function handleProxy({ req, manifest, secrets = {}, fetchImpl, reso
     const lim = { ...DEFAULT_LIMITS, ...limits };
     const c = manifest?.connectors?.[req?.connector];
     if (!c) return fail(404, 'unknown_connector', 'No such connector in this app\'s manifest');
+    if (isConnectorBlocked(c)) return fail(403, 'connector_blocked', BLOCKED_MESSAGE);
     const method = String(req.method || '').toUpperCase();
     if (!c.methods.includes(method)) return fail(405, 'method_not_allowed', 'Method not allowed for this connector');
     if (!pathAllowed(req.path, c.paths)) return fail(403, 'path_not_allowed', 'Path not allowed for this connector');

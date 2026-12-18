@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Autopilot card on a project (docs/AUTOPILOT.md): one proposed change a week toward one goal; nothing changes until the creator approves. -->
+<resources>
+    <string name="autopilot_title">Autopilot</string>
+    <string name="autopilot_hint">Jednom tjedno, jedna mala promjena koja pomaže aplikaciji da ostvari cilj. Ništa se ne mijenja dok je ne odobrite.</string>
+    <string name="autopilot_goal_label">Cilj</string>
+    <string name="autopilot_goal_visitors">Više posjetitelja</string>
+    <string name="autopilot_goal_signups">Više registracija</string>
+    <string name="autopilot_goal_returning">Više povratnih posjetitelja</string>
+    <string name="autopilot_metric_visitors">posjetitelji</string>
+    <string name="autopilot_metric_signups">registracije</string>
+    <string name="autopilot_metric_returning">povratni posjetitelji</string>
+    <string name="autopilot_now">Posljednjih 7 dana, %2$s: %1$d</string>
+    <string name="autopilot_turn_on">Uključi Autopilot</string>
+    <string name="autopilot_turn_off">Isključi</string>
+    <string name="autopilot_waiting">Sljedeća ideja stiže unutar tjedan dana. Aplikacija bez posjetitelja ne dobiva ideju: najprije podijelite poveznicu.</string>
+    <string name="autopilot_proposal_title">Ideja ovog tjedna</string>
+    <string name="autopilot_why">Zašto: %1$s</string>
+    <string name="autopilot_risk_copy">Tekst</string>
+    <string name="autopilot_risk_layout">Raspored</string>
+    <string name="autopilot_risk_feature">Nova značajka</string>
+    <string name="autopilot_approve">Odobri i napravi promjenu</string>
+    <string name="autopilot_approve_note">Računa se kao jedna od vaših promjena i možete je poništiti jednim dodirom.</string>
+    <string name="autopilot_skip">Preskoči</string>
+    <string name="autopilot_expires">Otvoreno do %1$s.</string>
+    <string name="autopilot_making">Promjena se izrađuje. Traje oko minutu.</string>
+    <string name="autopilot_made">Uživo od %1$s.</string>
+    <string name="autopilot_undo">Poništi ovu promjenu</string>
+    <string name="autopilot_undo_confirm">Nakon ovoga mijenjali ste aplikaciju. Poništavanje uklanja i te kasnije promjene. Ipak poništiti?</string>
+    <string name="autopilot_undo_anyway">Ipak poništi</string>
+    <string name="autopilot_failed">Promjenu nije bilo moguće napraviti. Ništa nije objavljeno.</string>
+    <string name="autopilot_reverted">poništeno %1$s</string>
+    <string name="autopilot_result_pending">Rezultati %1$s: %2$s tjedan prije i tjedan poslije.</string>
+    <string name="autopilot_result_too_few">%1$s: %2$d tjedan prije, %3$d tjedan poslije. Premalo posjetitelja da bi se znalo je li pomoglo.</string>
+    <string name="autopilot_result_early">%1$s: %2$d tjedan prije, %3$d tjedan poslije (%4$s). Rani znak: još uvijek malo posjetitelja.</string>
+    <string name="autopilot_result_clear">%1$s: %2$d tjedan prije, %3$d tjedan poslije (%4$s).</string>
+    <string name="autopilot_result_manual">Tog tjedna mijenjali ste i aplikaciju, pa usporedba miješa obje promjene.</string>
+    <string name="autopilot_history_title">Ranije ideje</string>
+    <string name="autopilot_status_proposed">Čeka vas</string>
+    <string name="autopilot_status_making">Izrađuje se</string>
+    <string name="autopilot_status_made">Uživo</string>
+    <string name="autopilot_status_skipped">Preskočeno</string>
+    <string name="autopilot_status_expired">Isteklo</string>
+    <string name="autopilot_status_failed">Neuspjelo</string>
+    <string name="autopilot_status_reverted">Poništeno</string>
+    <string name="autopilot_status_measured">Izmjereno</string>
+    <string name="autopilot_error_not_published">Najprije objavite aplikaciju: Autopilot radi na objavljenim aplikacijama.</string>
+    <string name="autopilot_error_no_sign_in">Registracije mogu biti cilj samo za aplikacije s prijavom.</string>
+    <string name="autopilot_error_needs_pro">Autopilot je dio Pro plana.</string>
+    <string name="autopilot_error_later_changes">I kasnije promjene bile bi poništene.</string>
+    <string name="autopilot_error_expired">Ova je ideja istekla.</string>
+    <string name="autopilot_error_not_open">Ova ideja više nije otvorena.</string>
+    <string name="autopilot_error_cannot_undo">Ova se promjena više ne može poništiti ovdje. Upotrijebite popis verzija.</string>
+    <string name="autopilot_error_revert_failed">Poništavanje nije uspjelo. Pokušajte ponovno ili upotrijebite popis verzija.</string>
+    <string name="autopilot_error_generic">Nešto nije u redu. Pokušajte ponovno.</string>
+</resources>

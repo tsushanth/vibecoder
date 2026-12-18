@@ -20,6 +20,7 @@
     <string name="delete_label">ડિલીટ કરો</string>
     <string name="public_label">સાર્વજનિક</string>
     <string name="private_label">ખાનગી</string>
+    <string name="unlisted_label">અસૂચિબદ્ધ</string>
     <string name="sign_out">સાઇન આઉટ કરો</string>
     <string name="tab_apps">એપ્સ</string>
     <string name="tab_create">બનાવો</string>
@@ -170,10 +171,8 @@
     <string name="project_card_delete_dialog_message">શું તમે ખરેખર \"%s\" ડિલીટ કરવા માંગો છો? આને પાછું લાવી શકાતું નથી.</string>
     <string name="project_card_views">%d વ્યૂ</string>
     <string name="publish_sheet_title">તમારી એપ લાઇવ થઈ ગઈ છે!</string>
-    <string name="publish_sheet_subtitle">તેને દુનિયા સાથે શેર કરો અને તમારી એપમાં જાહેરાતની જગ્યાઓથી કમાણી શરૂ કરો.</string>
     <string name="publish_sheet_open_browser">બ્રાઉઝરમાં ખોલો</string>
     <string name="publish_sheet_share">એપ શેર કરો</string>
-    <string name="publish_sheet_monetize">જાહેરાત મુદ્રીકરણ ચાલુ કરો →</string>
     <string name="publish_sheet_done">થઈ ગયું</string>
     <string name="publish_sheet_share_text">મેં VibeBuild વડે બનાવેલી એપ જુઓ! %s</string>
     <string name="version_history">વર્ઝન ઇતિહાસ</string>
@@ -185,11 +184,6 @@
     <string name="version_use_confirm">આ વર્ઝન વાપરો</string>
     <string name="version_restoring">વર્ઝન પુનઃસ્થાપિત થઈ રહ્યું છે…</string>
     <string name="version_empty">હજુ સુધી કોઈ વર્ઝન ઇતિહાસ નથી. વર્ઝન ટ્રેક કરવા માટે કેટલાક ફેરફાર કરો!</string>
-    <string name="monetize_section_title">મુદ્રીકરણ</string>
-    <string name="monetize_revenue_label">આ મહિનાની આવક</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">જાહેરાત મુદ્રીકરણ ચાલુ કરો →</string>
-    <string name="monetize_description">લોકો તમારી એપ વાપરે ત્યારે પૈસા કમાઓ. અમે જાહેરાતો મૂકીએ છીએ અને તમને દર મહિને ચુકવણી કરીએ છીએ.</string>
     <string name="language_picker_title">ભાષા પસંદ કરો</string>
     <string name="language_english">અંગ્રેજી</string>
     <string name="language_spanish">સ્પેનિશ</string>
@@ -277,8 +271,9 @@
     <string name="build_phase_generate">જનરેટ</string>
     <string name="build_phase_validate">માન્ય કરો</string>
     <string name="build_phase_fix">સુધારો</string>
-    <string name="build_phase_polish">નિખાર</string>
     <string name="build_phase_verify">ચકાસો</string>
+    <string name="build_stage_queued">રાહ જોવાય છે</string>
+    <string name="build_stage_done">પૂર્ણ</string>
     <string name="build_chat_plan_title">આ રહ્યો મારો પ્લાન</string>
     <string name="build_chat_build_this">આ બનાવો</string>
     <string name="build_chat_edit_prompt">પ્રૉમ્પ્ટ સંપાદિત કરો</string>
@@ -360,9 +355,6 @@
     <string name="cd_improve_app">આ એપ સુધારો</string>
     <string name="cd_dismiss">બંધ કરો</string>
     <string name="project_detail_export_android">Android એપ એક્સપોર્ટ કરો</string>
-    <string name="project_detail_preview_iphone">iPhone પર પ્રિવ્યૂ (Expo Go)</string>
-    <string name="project_detail_ads_review">તમારી ડિપ્લોય કરેલી એપ પર બતાવાતી જાહેરાતોથી આવક મેળવો. જાહેરાત દ્વારા કમાણી હાલમાં સમીક્ષા હેઠળ છે અને ટૂંક સમયમાં ઉપલબ્ધ થશે.</string>
-    <string name="project_detail_coming_soon">ટૂંક સમયમાં</string>
     <string name="project_detail_building_apk">APK બની રહી છે...</string>
     <string name="apps_pro_never_wait">Pro વપરાશકર્તાઓને ક્યારેય રાહ જોવી પડતી નથી</string>
     <string name="apps_pro_never_wait_body">મફત બિલ્ડર્સ વહેંચાયેલા છે. Pro સાથે મળે છે પ્રાથમિકતા કતાર, ઝડપી બિલ્ડ અને કોઈ નિષ્ફળતા નહીં.</string>

@@ -33,3 +33,22 @@ export function applyCapacitorHost(configJson, host) {
     server.hostname = host;
     return JSON.stringify(cfg, null, 2) + '\n';
 }
+
+// Every export gets a versionCode that only goes up: the seconds since 2024-01-01 at build time. The two templates used to
+// carry fixed codes (legacy 1, Capacitor 2), so a legacy export could never install over a Capacitor export of the same app;
+// with a build-time code, an export always installs over an older export of the same app, whichever shell either one used.
+// Seconds since 2024 stay below Android's limit (2,100,000,000) until about 2090.
+const VERSION_EPOCH_MS = Date.UTC(2024, 0, 1);
+const MIN_VERSION_CODE = 3; // above the fixed codes 1 and 2 of exports made before this change
+
+export function exportVersionCode(nowMs = Date.now()) {
+    return Math.max(MIN_VERSION_CODE, Math.floor((nowMs - VERSION_EPOCH_MS) / 1000));
+}
+
+/** Sets versionCode in a template's app/build.gradle.kts. Throws when the template has no single `versionCode = <n>` line. */
+export function applyVersionCode(gradleText, code) {
+    if (!Number.isInteger(code) || code < MIN_VERSION_CODE || code > 2100000000) throw new Error('invalid versionCode');
+    const re = /^(\s*versionCode\s*=\s*)\d+/m;
+    if ((gradleText.match(/^\s*versionCode\s*=\s*\d+/gm) || []).length !== 1) throw new Error('template has no single versionCode line');
+    return gradleText.replace(re, `$1${code}`);
+}

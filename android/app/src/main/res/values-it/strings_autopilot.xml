@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Autopilot card on a project (docs/AUTOPILOT.md): one proposed change a week toward one goal; nothing changes until the creator approves. -->
+<resources>
+    <string name="autopilot_title">Autopilot</string>
+    <string name="autopilot_hint">Una volta a settimana, una piccola modifica per aiutare la tua app a raggiungere il suo obiettivo. Non cambia nulla finché non approvi.</string>
+    <string name="autopilot_goal_label">Obiettivo</string>
+    <string name="autopilot_goal_visitors">Più visitatori</string>
+    <string name="autopilot_goal_signups">Più iscrizioni</string>
+    <string name="autopilot_goal_returning">Più visitatori di ritorno</string>
+    <string name="autopilot_metric_visitors">visitatori</string>
+    <string name="autopilot_metric_signups">iscrizioni</string>
+    <string name="autopilot_metric_returning">visitatori di ritorno</string>
+    <string name="autopilot_now">Ultimi 7 giorni: %1$d %2$s</string>
+    <string name="autopilot_turn_on">Attiva Autopilot</string>
+    <string name="autopilot_turn_off">Disattiva</string>
+    <string name="autopilot_waiting">La prossima idea arriva entro una settimana. Un\'app senza visitatori non riceve idee: condividi prima il tuo link.</string>
+    <string name="autopilot_proposal_title">Idea della settimana</string>
+    <string name="autopilot_why">Perché: %1$s</string>
+    <string name="autopilot_risk_copy">Testo</string>
+    <string name="autopilot_risk_layout">Disposizione</string>
+    <string name="autopilot_risk_feature">Nuova funzione</string>
+    <string name="autopilot_approve">Approva e applica la modifica</string>
+    <string name="autopilot_approve_note">Conta come una delle tue modifiche e puoi annullarla con un tocco.</string>
+    <string name="autopilot_skip">Salta</string>
+    <string name="autopilot_expires">Aperta fino al %1$s.</string>
+    <string name="autopilot_making">Sto applicando la modifica. Ci vuole circa un minuto.</string>
+    <string name="autopilot_made">Online dal %1$s.</string>
+    <string name="autopilot_undo">Annulla questa modifica</string>
+    <string name="autopilot_undo_confirm">Hai modificato l\'app dopo questa. Annullare rimuove anche quelle modifiche successive. Annullare comunque?</string>
+    <string name="autopilot_undo_anyway">Annulla comunque</string>
+    <string name="autopilot_failed">Non è stato possibile applicare la modifica. Non è stato pubblicato nulla.</string>
+    <string name="autopilot_reverted">annullata il %1$s</string>
+    <string name="autopilot_result_pending">Risultati il %1$s: %2$s nella settimana prima e in quella dopo.</string>
+    <string name="autopilot_result_too_few">%1$s: %2$d la settimana prima, %3$d la settimana dopo. Troppo pochi visitatori per capire se ha aiutato.</string>
+    <string name="autopilot_result_early">%1$s: %2$d la settimana prima, %3$d la settimana dopo (%4$s). Primo segnale: ancora pochi visitatori.</string>
+    <string name="autopilot_result_clear">%1$s: %2$d la settimana prima, %3$d la settimana dopo (%4$s).</string>
+    <string name="autopilot_result_manual">Hai modificato l\'app anche quella settimana, quindi il confronto mescola le due modifiche.</string>
+    <string name="autopilot_history_title">Idee precedenti</string>
+    <string name="autopilot_status_proposed">In attesa di te</string>
+    <string name="autopilot_status_making">In corso</string>
+    <string name="autopilot_status_made">Online</string>
+    <string name="autopilot_status_skipped">Saltata</string>
+    <string name="autopilot_status_expired">Scaduta</string>
+    <string name="autopilot_status_failed">Non riuscita</string>
+    <string name="autopilot_status_reverted">Annullata</string>
+    <string name="autopilot_status_measured">Misurata</string>
+    <string name="autopilot_error_not_published">Pubblica prima l\'app: Autopilot funziona con le app pubblicate.</string>
+    <string name="autopilot_error_no_sign_in">Le iscrizioni possono essere l\'obiettivo solo per app con accesso.</string>
+    <string name="autopilot_error_needs_pro">Autopilot fa parte di Pro.</string>
+    <string name="autopilot_error_later_changes">Verrebbero annullate anche le modifiche successive.</string>
+    <string name="autopilot_error_expired">Questa idea è scaduta.</string>
+    <string name="autopilot_error_not_open">Questa idea non è più aperta.</string>
+    <string name="autopilot_error_cannot_undo">Questa modifica non si può più annullare qui. Usa l\'elenco delle versioni.</string>
+    <string name="autopilot_error_revert_failed">Annullamento non riuscito. Riprova o usa l\'elenco delle versioni.</string>
+    <string name="autopilot_error_generic">Qualcosa è andato storto. Riprova.</string>
+</resources>

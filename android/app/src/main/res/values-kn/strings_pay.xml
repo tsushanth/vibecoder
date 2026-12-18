@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">ಪಾವತಿಗಳು ಆಫ್ ಆಗಿವೆ: ಹಣ ಪಡೆಯಲು Stripe ಸಂಪರ್ಕಿಸಿ</string>
+    <string name="pay_banner_body">ನಿಮ್ಮ ಆ್ಯಪ್‌ನಲ್ಲಿ ಖರೀದಿ ಬಟನ್ ಇದೆ, ಆದರೆ ನಿಮ್ಮ ಸ್ವಂತ Stripe ರಹಸ್ಯ ಕೀ ಸೇರಿಸುವವರೆಗೆ ಹಣ ಬರಲು ಸಾಧ್ಯವಿಲ್ಲ. ಅಲ್ಲಿಯವರೆಗೆ ಖರೀದಿದಾರರು ದೋಷವನ್ನು ನೋಡುತ್ತಾರೆ.</string>
+    <string name="pay_banner_tried">ಕಳೆದ 7 ದಿನಗಳಲ್ಲಿ ಖರೀದಿಸಲು ಪ್ರಯತ್ನಿಸಿದವರು: %1$d</string>
+    <string name="pay_banner_step1">1. ನಿಮ್ಮ Stripe ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ Developers → API keys ತೆರೆಯಿರಿ ಮತ್ತು ರಹಸ್ಯ ಕೀ ನಕಲಿಸಿ.</string>
+    <string name="pay_banner_step2">2. ಪರೀಕ್ಷಾ ಕೀ (sk_test_ ನಿಂದ ಆರಂಭ) ಯೊಂದಿಗೆ ಆರಂಭಿಸಿ ಮತ್ತು Stripe ಪರೀಕ್ಷಾ ಕಾರ್ಡ್‌ನಿಂದ ಖರೀದಿ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="pay_banner_step3">3. ಕೆಳಗೆ ತೋರಿಸಿದ ವೆಬ್‌ಹುಕ್ ವಿಳಾಸವನ್ನು Stripe (Developers → Webhooks) ನಲ್ಲಿ ಸೇರಿಸಿ ಮತ್ತು ಅದರ ಸಹಿ ರಹಸ್ಯವನ್ನು ಅಂಟಿಸಿ, ಇದರಿಂದ ಪಾವತಿಸಿದ ಆರ್ಡರ್‌ಗಳು ದಾಖಲಾಗುತ್ತವೆ.</string>
+    <string name="pay_banner_action">ನನ್ನ Stripe ಕೀ ಸೇರಿಸಿ</string>
+    <string name="pay_connect_body">ಖರೀದಿದಾರರು ಪಾವತಿಸಲು ನಿಮ್ಮ Stripe ಖಾತೆಯನ್ನು ಸಂಪರ್ಕಿಸಿ. ಅಲ್ಲಿಯವರೆಗೆ ಅವರಿಗೆ ದೋಷ ಕಾಣುತ್ತದೆ.</string>
+    <string name="pay_connect_action">Stripe ಜೊತೆ ಸಂಪರ್ಕಿಸಿ</string>
+    <string name="pay_connect_pending">ಪಾವತಿಗಳು ಆರಂಭವಾಗುವ ಮೊದಲು Stripe ಗೆ ಇನ್ನೂ ಕೆಲವು ವಿವರಗಳು ಬೇಕು.</string>
+    <string name="pay_connect_connected">Stripe ಸಂಪರ್ಕಗೊಂಡಿದೆ: ಖರೀದಿದಾರರು ನಿಮ್ಮ Stripe ಖಾತೆಗೆ ಪಾವತಿಸುತ್ತಾರೆ.</string>
+    <string name="pay_connect_test_mode">(ಪರೀಕ್ಷಾ ಮೋಡ್)</string>
+    <string name="pay_connect_disconnect">ಸಂಪರ್ಕ ಕಡಿತಗೊಳಿಸಿ</string>
+    <string name="pay_connect_disconnect_title">Stripe ಸಂಪರ್ಕ ಕಡಿತಗೊಳಿಸಬೇಕೆ?</string>
+    <string name="pay_connect_disconnect_message">ನೀವು ಮತ್ತೆ ಸಂಪರ್ಕಿಸುವವರೆಗೆ ಖರೀದಿದಾರರು ಪಾವತಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ನಿಮ್ಮ Stripe ಖಾತೆ ಸ್ವತಃ ಬದಲಾಗುವುದಿಲ್ಲ.</string>
+</resources>

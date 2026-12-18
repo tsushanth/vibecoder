@@ -157,7 +157,15 @@ export async function recovery({ server, settleMs = 3000, probes = 30 }) {
     const lat = [], bad = [];
     for (let i = 0; i < probes; i++) for (const r of await doOp(ops, ['me', 'db_read', 'db_write', 'storage_list'][i % 4])) { lat.push(r.ms); if (!(r.status >= 200 && r.status < 300)) bad.push(r.status); }
     lat.sort((a, b) => a - b);
-    const st = await server.stats(false);
+    // A leaked client is one that stays checked out. One read of the pool can catch background work holding a client for a
+    // moment (the usage buffer's periodic flush, a limiter write after the response), which made the overload test flaky in
+    // CI. So read until the pool is idle, for up to 2 s, and count only what is still out then.
+    let st; const until = performance.now() + 2000;
+    for (;;) {
+        st = await server.stats(false);
+        if ((st.pool.total === st.pool.idle && st.pool.waiting === 0) || performance.now() >= until) break;
+        await sleep(25);
+    }
     return { probes: lat.length, failures: bad, p50: +pct(lat, 50).toFixed(1), p95: +pct(lat, 95).toFixed(1), pool: st.pool, leakedClients: st.pool.total - st.pool.idle, queued: st.pool.waiting };
 }
 

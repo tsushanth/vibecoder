@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Publish card (link, visibility, security findings) and the Create screen build limit line. Report items 7 and 10. -->
+<resources>
+    <string name="publish_visibility_link">Сілтемесі бар кез келген адамға көрінеді</string>
+    <string name="publish_security_none">Қауіпсіздік мәселелері табылмады</string>
+    <string name="publish_security_public_admin">Кез келген адам аша алатын әкімші беті</string>
+    <string name="publish_security_secret_in_code">Кодта кілт немесе құпиясөз жазылған</string>
+    <string name="publish_security_anyone_can_delete">Кез келген адам жолдарды жоя алады</string>
+    <string name="create_builds_left_today">Бүгін %2$d құрастырудың %1$d қалды</string>
+</resources>

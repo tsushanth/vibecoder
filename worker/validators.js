@@ -29,27 +29,29 @@ export function isAllowedApiUrl(raw) {
         && u.pathname.startsWith(APPDATA_PATH_PREFIX);
 }
 
+// A link the visitor clicks (<a href="https://...">) loads nothing by itself. `before` is the text up to the attribute: it must be
+// inside an open <a> or <area> tag. Everything else that takes an address (link, base, image, use, a script's x.href = ...) is not.
+const IN_LINK_TAG = /<(?:a|area)\s(?:[^<>]*[\s"'])?$/i;
+const isPlainLink = (before, match) => /^href/i.test(match) && IN_LINK_TAG.test(before);
+
 /**
  * Check for external dependencies (CDN links, external URLs).
  * Exemptions (nothing else is relaxed):
  *  - vibedata.js and vibe.js when byte-identical to the bundled SDKs
  *  - src/href/fetch URLs that are exactly the VibeBuild appdata API
+ *  - the href of a plain link
  */
 export function checkExternalDeps(sources, sdkSource = readVibedataSdk(), vibeSdk = readVibeSdk()) {
     const issues = [];
     for (const [filePath, content] of Object.entries(sources)) {
         if (sdkSource && path.basename(filePath) === 'vibedata.js' && content === sdkSource) continue;
         if (vibeSdk && path.basename(filePath) === 'vibe.js' && content === vibeSdk) continue;
-        const externalMatches = content.match(/(?:src|href)\s*=\s*["'](https?:\/\/[^"']+)["']/gi);
-        if (externalMatches) {
-            for (const match of externalMatches) {
-                const url = match.replace(/^(?:src|href)\s*=\s*["']/i, '').replace(/["']$/, '');
-                if (isAllowedApiUrl(url)) continue;
-                issues.push({
-                    severity: 'critical',
-                    issue: `External URL in ${filePath}: ${match.substring(0, 80)}. All resources must be local.`
-                });
-            }
+        for (const { 0: match, 1: url, index } of content.matchAll(/(?:src|href)\s*=\s*["'](https?:\/\/[^"']+)["']/gi)) {
+            if (isAllowedApiUrl(url) || isPlainLink(content.slice(Math.max(0, index - 2000), index), match)) continue;
+            issues.push({
+                severity: 'critical',
+                issue: `External URL in ${filePath}: ${match.substring(0, 80)}. All resources must be local.`
+            });
         }
         const fetchRe = /fetch\s*\(\s*["'](https?:\/\/[^"']*)/gi;
         let m;

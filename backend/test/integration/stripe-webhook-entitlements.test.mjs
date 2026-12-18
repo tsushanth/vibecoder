@@ -2,7 +2,7 @@ import '../helpers/env.mjs';
 import '../helpers/legacyTiers.mjs';
 process.env.STRIPE_SECRET_KEY = 'sk_test_dummy_for_signature_helper';
 process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test_secret_value';
-delete process.env.STRIPE_PRO_PRICE_ID; delete process.env.STRIPE_TEAM_PRICE_ID;
+process.env.STRIPE_PRO_PRICE_ID = 'price_vb_pro'; process.env.STRIPE_TEAM_PRICE_ID = 'price_vb_team';
 import test, { before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
@@ -38,8 +38,9 @@ const post = (event) => {
     const e = console.error; console.error = () => {};
     return fetch(`${srv.base}/api/subscriptions/stripe-webhook`, { method: 'POST', headers: { 'content-type': 'application/json', 'stripe-signature': sig }, body: payload }).finally(() => { console.error = e; });
 };
-const sub = (status, o = {}) => ({ id: SUB, object: 'subscription', status, customer: 'cus_1', metadata: { userId: USER, tier: 'pro' }, current_period_end: sec(Date.now() + 30 * DAY), ...o });
-const checkout = () => evt('checkout.session.completed', { id: 'cs_1', mode: 'subscription', client_reference_id: USER, metadata: { tier: 'pro' }, subscription: SUB });
+const items = (price) => ({ object: 'list', data: [{ id: 'si_1', price: { id: price } }] });
+const sub = (status, o = {}) => ({ id: SUB, object: 'subscription', status, customer: 'cus_1', metadata: { userId: USER, tier: 'pro' }, items: items('price_vb_pro'), current_period_end: sec(Date.now() + 30 * DAY), ...o });
+const checkout = () => evt('checkout.session.completed', { id: 'cs_1', mode: 'subscription', client_reference_id: USER, metadata: { app: 'vibebuild', userId: USER, tier: 'pro' }, subscription: SUB });
 
 test('checkout creates a web pro row', async () => {
     assert.equal((await post(checkout())).status, 200);
@@ -47,7 +48,7 @@ test('checkout creates a web pro row', async () => {
 });
 
 test('checkout without a user id is skipped LOUDLY (reported), answered 2xx, nothing written', async () => {
-    const r = await post(evt('checkout.session.completed', { id: 'cs_2', mode: 'subscription', metadata: {}, subscription: SUB })); await settle();
+    const r = await post(evt('checkout.session.completed', { id: 'cs_2', mode: 'subscription', metadata: { app: 'vibebuild', tier: 'pro' }, subscription: SUB })); await settle();
     assert.equal(r.status, 200); assert.equal(mem.writes.length, 0);
     assert.deepEqual(sent.map((s) => [s.flow, s.message, s.context.reason]), [['billing:stripe_webhook_skipped', 'Stripe event skipped: checkout_without_user', 'checkout_without_user']]);
 });
@@ -103,8 +104,8 @@ test('canceled, deleted, unpaid and incomplete_expired drop to free; the team ti
         await post(checkout()); await post(evt(type, sub(status)));
         assert.deepEqual([row().tier, row().status], ['free', 'cancelled'], `${type} ${status}`);
     }
-    await post(evt('customer.subscription.updated', sub('active', { metadata: { userId: USER, tier: 'team' } })));
-    await post(evt('customer.subscription.updated', sub('past_due', { metadata: { userId: USER, tier: 'team' } })));
+    await post(evt('customer.subscription.updated', sub('active', { metadata: { userId: USER, tier: 'team' }, items: items('price_vb_team') })));
+    await post(evt('customer.subscription.updated', sub('past_due', { metadata: { userId: USER, tier: 'team' }, items: items('price_vb_team') })));
     assert.equal(row().tier, 'team');
 });
 
@@ -159,7 +160,7 @@ test('invoice.paid ends past_due; invoice.payment_failed starts it; neither revi
 
 test('period end is read from items on newer Stripe API versions', async () => {
     await post(checkout()); const end = Date.now() + 12 * DAY;
-    const s = sub('active'); delete s.current_period_end; s.items = { data: [{ current_period_end: sec(end) }] };
+    const s = sub('active'); delete s.current_period_end; s.items = { data: [{ price: { id: 'price_vb_pro' }, current_period_end: sec(end) }] };
     await post(evt('customer.subscription.updated', s));
     assert.equal(new Date(row().expires_at).getTime(), sec(end) * 1000);
 });
@@ -216,13 +217,72 @@ test('before the event-log migration is applied the Stripe webhook still works a
 test('a skipped event does not make the checkout event look stale (subscription.created before checkout, no metadata)', async () => {
     const t = Date.now();
     await post(evt('customer.subscription.created', sub('active', { metadata: {}, customer: null }), t + 2000));
-    await post(evt('checkout.session.completed', { id: 'cs_9', mode: 'subscription', client_reference_id: USER, metadata: { tier: 'pro' }, subscription: SUB }, t + 1000));
+    await post(evt('checkout.session.completed', { id: 'cs_9', mode: 'subscription', client_reference_id: USER, metadata: { app: 'vibebuild', tier: 'pro' }, subscription: SUB }, t + 1000));
     assert.equal(row().tier, 'pro');
 });
 
 test('a cancellation seen before its checkout wins: the late checkout does not resurrect the subscription', async () => {
     const t = Date.now();
     await post(evt('customer.subscription.deleted', sub('canceled'), t + 2000));
-    await post(evt('checkout.session.completed', { id: 'cs_9', mode: 'subscription', client_reference_id: USER, metadata: { tier: 'pro' }, subscription: SUB }, t + 1000));
+    await post(evt('checkout.session.completed', { id: 'cs_9', mode: 'subscription', client_reference_id: USER, metadata: { app: 'vibebuild', tier: 'pro' }, subscription: SUB }, t + 1000));
     assert.equal(row(), undefined);
+});
+
+// ---- shared Stripe account: other apps' events must not touch VibeBuild rows ----
+const OTHER = 'dbd94e74-0000-4000-8000-000000000000';
+const otherSub = (status, o = {}) => sub(status, { id: 'sub_other_app', metadata: { userId: OTHER, tier: 'premium' }, items: items('price_other_app_yearly'), ...o });
+
+test("another app's checkout (no marker, other price) is ignored: 2xx, logged 'not VibeBuild', nothing written, not reported", async () => {
+    const logs = []; const l = console.log; console.log = (m) => logs.push(String(m));
+    const p = proc(fakeApi({ checkoutPriceIds: async (id) => (id === 'cs_other' ? ['price_other_app_yearly'] : []) }));
+    let r; try { r = await p.process(evt('checkout.session.completed', { id: 'cs_other', mode: 'subscription', client_reference_id: OTHER, metadata: { userId: OTHER }, subscription: 'sub_other_app' })); } finally { console.log = l; }
+    await settle();
+    assert.equal(r.outcome, 'ignored'); assert.equal(r.reason, 'not_vibebuild');
+    assert.equal(mem.writes.length, 0); assert.equal(mem.subs.get(OTHER), undefined); assert.equal(sent.length, 0);
+    assert.ok(logs.some((m) => m.includes('not VibeBuild')));
+    // A foreign session that only says tier in its metadata is not trusted either (no marker, no VibeBuild price).
+    r = await p.process(evt('checkout.session.completed', { id: 'cs_other3', mode: 'subscription', client_reference_id: OTHER, metadata: { userId: OTHER, tier: 'pro' }, subscription: 'sub_other_app' }));
+    assert.equal(r.reason, 'not_vibebuild'); assert.equal(mem.subs.get(OTHER), undefined);
+    // Stripe API trouble while checking the line items throws, so the route answers 5xx and Stripe retries.
+    await assert.rejects(proc(fakeApi({ checkoutPriceIds: async () => { throw new Error('stripe down'); } })).process(evt('checkout.session.completed', { id: 'cs_other4', mode: 'subscription', client_reference_id: OTHER, subscription: 'sub_x' })));
+});
+
+test("another app's subscription created/updated (trialing, active) is ignored and creates no row", async () => {
+    for (const [type, status] of [['customer.subscription.created', 'trialing'], ['customer.subscription.updated', 'trialing'], ['customer.subscription.updated', 'active']]) {
+        assert.equal((await post(evt(type, otherSub(status)))).status, 200);
+    }
+    await settle();
+    assert.equal(mem.subs.get(OTHER), undefined); assert.equal(mem.writes.length, 0); assert.equal(sent.length, 0);
+    // ...and cannot upgrade an existing free VibeBuild user either
+    mem.subs.set(OTHER, { user_id: OTHER, tier: 'free', status: 'active', platform: 'web', product_id: null, expires_at: null });
+    await post(evt('customer.subscription.updated', otherSub('active')));
+    assert.equal(mem.subs.get(OTHER).tier, 'free');
+});
+
+test("VibeBuild's own checkout and subscription are still applied (marker, or line items when unmarked)", async () => {
+    await post(checkout()); assert.deepEqual([row().tier, row().product_id], ['pro', SUB]);
+    await post(evt('customer.subscription.updated', sub('active')));
+    assert.deepEqual([row().tier, row().status], ['pro', 'active']);
+    mem.subs.delete(USER);
+    const p = proc(fakeApi({ checkoutPriceIds: async () => ['price_vb_team'] }));
+    await p.process(evt('checkout.session.completed', { id: 'cs_legacy', mode: 'subscription', client_reference_id: USER, metadata: { userId: USER }, subscription: SUB }));
+    assert.equal(row().tier, 'team');
+});
+
+test('an unknown price is no longer treated as pro: no new row, an existing free row stays free; a revoke on a held row still applies', async () => {
+    const unknown = sub('active', { items: items('price_unknown'), metadata: { userId: USER } });
+    await post(evt('customer.subscription.updated', unknown)); await settle();
+    assert.equal(row(), undefined);
+    // a row a foreign subscription already holds (written before this check): it can still be ended, never upgraded
+    mem.subs.set(USER, { user_id: USER, tier: 'free', status: 'cancelled', platform: 'web', product_id: SUB, expires_at: null });
+    await post(evt('customer.subscription.updated', unknown));
+    assert.deepEqual([row().tier, row().status], ['free', 'cancelled']);
+    mem.subs.set(USER, { user_id: USER, tier: 'pro', status: 'active', platform: 'web', product_id: SUB, expires_at: null });
+    await post(evt('customer.subscription.deleted', sub('canceled', { items: items('price_unknown') }), Date.now() + 5000));
+    assert.deepEqual([row().tier, row().status], ['free', 'cancelled']);
+    // a dispute won on a subscription with an unknown price and no paid tier anywhere restores nothing
+    mem.subs.set(USER, { user_id: USER, tier: 'free', status: 'disputed', platform: 'web', product_id: SUB, expires_at: null });
+    const p = proc(fakeApi({ getSubscription: async () => sub('active', { items: items('price_unknown'), metadata: {} }) }));
+    const r = await p.process(evt('charge.dispute.closed', { id: 'dp_x', charge: 'ch_1', status: 'won' }, Date.now() + 9000));
+    assert.equal(r.reason, 'unknown_price'); assert.equal(row().tier, 'free');
 });

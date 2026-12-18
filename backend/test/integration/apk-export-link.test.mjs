@@ -9,11 +9,11 @@ const { supabase } = await import('../../config/database.js');
 
 // Android export as a download link: the stored bundle only, a private short-lived copy, links only when switched on, events by name.
 const PID = '01234567-89ab-cdef-0123-456789abcdef';
-let events = [];
+let events = []; let storedBundle = 'U1RPUkVE'; const rpcs = [];
 stubSupabase(supabase, (q) => {
     if (q.table === 'app_events') { if (q.op === 'insert') events.push(q.payload); return { data: null, error: null }; }
     if (q.table === 'users') return { data: { email: 'owner@example.com' }, error: null };
-    if (q.table === 'projects' && q.single) return { data: { id: PID, title: 'Zażółć My App!', creator_id: 'owner', bundle: 'U1RPUkVE', github_repo: null, preview_url: 'https://preview-abc123def456.vibebuild.cc', published_url: null }, error: null };
+    if (q.table === 'projects' && q.single) return { data: { id: PID, title: 'Zażółć My App!', creator_id: 'owner', bundle: storedBundle, github_repo: null, preview_url: 'https://preview-abc123def456.vibebuild.cc', published_url: null }, error: null };
     return q.single ? { data: null, error: { code: 'PGRST116' } } : { data: [], error: null, count: 0 };
 });
 supabase.auth.getUser = async (t) => (String(t).startsWith('tok-') ? { data: { user: { id: String(t).slice(4) } }, error: null } : { data: { user: null }, error: { message: 'bad token' } });
@@ -21,6 +21,8 @@ const { default: projects } = await import('../../routes/projects.routes.js');
 const { default: eventsRouter } = await import('../../routes/events.routes.js');
 const { appEvents } = await import('../../lib/appEventsInstance.js');
 const { EXPORT_BUCKET, EXPORT_PREFIX, sweepExports, exportFileName, storeApk } = await import('../../lib/apkExport.js');
+const { readDownloadToken, MARKER } = await import('../../lib/apkUsage.js');
+const { zip, file } = await import('../helpers/zip.mjs');
 
 const APK_B64 = Buffer.from('PK-fake-apk').toString('base64');
 const realFetch = globalThis.fetch; let srv, forwarded, workerReply, store;
@@ -78,7 +80,12 @@ test('with the switch, a client that asks for a link gets a private, short-lived
     const r = await exportApk({ delivery: 'link' });
     assert.equal(r.status, 200); assert.equal(r.json.success, true);
     assert.equal('apk' in r.json, false);
-    assert.match(r.json.downloadUrl, /^https:\/\/store\.test\/sign\/_apk-exports\/[0-9a-f]{36}\.apk\?token=/);
+    // the link handed out is this API's counted download address; it names the stored copy and the file name, signed
+    const m = /^https:\/\/vibecoder-api\.fly\.dev\/api\/apk\/download\/([A-Za-z0-9_.-]+)$/.exec(r.json.downloadUrl);
+    assert.ok(m, r.json.downloadUrl);
+    const t = readDownloadToken(process.env.INTERNAL_SECRET, m[1]);
+    assert.equal(t.projectId, PID); assert.match(t.path, /^_apk-exports\/[0-9a-f]{36}\.apk$/); assert.equal(t.fileName, 'Za_My_App.apk');
+    assert.ok(store.objects.has(t.path));
     assert.equal(r.json.fileName, 'Za_My_App.apk');
     assert.ok(Date.parse(r.json.expiresAt) > Date.now() && Date.parse(r.json.expiresAt) <= Date.now() + 601_000);
     assert.equal(store.log.signed[0].secs, 600); assert.equal(store.log.signed[0].o.download, 'Za_My_App.apk');
@@ -148,4 +155,33 @@ test('sweep removes only stored exports past their life; names are random; file 
     const a = await storeApk(s, Buffer.from('x')), b = await storeApk(s, Buffer.from('x'));
     assert.notEqual(a.path, b.path);
     assert.deepEqual(await storeApk(s, Buffer.alloc(0)), { error: 'SAVE_FAILED' });
+});
+
+test('the exported app carries the anonymous open ping in its index.html; APK_OPEN_PING=off leaves the bundle alone', async () => {
+    storedBundle = zip([file('index.html', '<html><body><p>app</p></body></html>'), file('app.js', 'x()')]);
+    try {
+        await exportApk({});
+        const html = Buffer.from(forwarded.bundle, 'base64').toString('latin1');
+        assert.notEqual(forwarded.bundle, storedBundle);
+        assert.ok(html.includes('app.js'));
+        const { readZip } = await import('../../lib/zipKit.js');
+        const index = readZip(Buffer.from(forwarded.bundle, 'base64')).files.find((f) => f.path === 'index.html');
+        assert.ok(index.data.toString('utf8').includes(MARKER));
+        assert.ok(index.data.toString('utf8').includes(`p=${PID}&i=`));
+        process.env.APK_OPEN_PING = 'off';
+        await exportApk({});
+        assert.equal(forwarded.bundle, storedBundle);
+    } finally { storedBundle = 'U1RPUkVE'; delete process.env.APK_OPEN_PING; }
+});
+
+test('an inline APK counts one download for the project', async () => {
+    rpcs.length = 0;
+    const orig = supabase.rpc;
+    supabase.rpc = async (name, args) => { rpcs.push([name, args]); return { data: true, error: null }; };
+    try {
+        const r = await exportApk({});
+        assert.equal(r.json.apk, APK_B64);
+        await until(() => rpcs.length > 0);
+        assert.deepEqual(rpcs, [['vibebuild_record_apk_download', { p_project: PID }]]);
+    } finally { supabase.rpc = orig; }
 });

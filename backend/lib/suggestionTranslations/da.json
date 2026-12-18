@@ -1,0 +1,302 @@
+[
+  {
+    "en": "Portfolio Site",
+    "src": "2e263e5519b3543d",
+    "label": "Porteføljeside",
+    "prompt": "Byg en personlig porteføljehjemmeside med mørkt tema, animeret hero-sektion, projektgalleri med hover-effekter, kompetencesektion og en fungerende kontaktformular"
+  },
+  {
+    "en": "Task Manager",
+    "src": "f8c4e3d8bec9a3df",
+    "label": "Opgavestyring",
+    "prompt": "Byg en opgavestyring i Kanban-stil med træk-og-slip-kolonner (To do, I gang, Færdig), mulighed for at tilføje/redigere/slette opgaver, prioritetsmærker og lagring i local storage"
+  },
+  {
+    "en": "E-Commerce Store",
+    "src": "150a722d884c01db",
+    "label": "Webshop",
+    "prompt": "Byg en moderne produktside til en webshop med billedgalleri, størrelsesvælger, læg i kurv-knap, sektion med kundeanmeldelser og et responsivt mobillayout"
+  },
+  {
+    "en": "Analytics Dashboard",
+    "src": "23bcc1dad93a6812",
+    "label": "Analysedashboard",
+    "prompt": "Byg et analysedashboard med sidemenu, diagramkort med omsætning/brugere/ordrer, en sorterbar datatabel og et mørkt, professionelt tema"
+  },
+  {
+    "en": "Restaurant Menu",
+    "src": "072b402da1d563c5",
+    "label": "Restaurantmenu",
+    "prompt": "Byg en restauranthjemmeside med hero-billede, interaktivt menukort med kategorier og filtrering, bordbestillingsformular, fotogalleri og en pladsholder til et indlejret Google Maps-kort"
+  },
+  {
+    "en": "Quiz Game",
+    "src": "f9c1a69d374c389a",
+    "label": "Quizspil",
+    "prompt": "Byg et interaktivt quizspil med multiple choice-spørgsmål, pointtælling, timer, statuslinje, resultatskærm med deleknap og farverige animationer"
+  },
+  {
+    "en": "Recipe Finder",
+    "src": "06ce23414f45c27d",
+    "label": "Opskriftsøgning",
+    "prompt": "Byg en app til opskriftsøgning med filtrering efter ingredienser, trin-for-trin-madlavningsvejledning, gem favoritter og et varmt design med køkkentema"
+  },
+  {
+    "en": "Weather Dashboard",
+    "src": "c4b52aa791c6e4b9",
+    "label": "Vejrdashboard",
+    "prompt": "Byg en vejrapp, der viser det aktuelle vejr og en 5-dages prognose via geolokation, med temperatur, luftfugtighed, vindhastighed, vejrikoner og et rent kortlayout"
+  },
+  {
+    "en": "Habit Tracker",
+    "src": "321862943db7e012",
+    "label": "Vanetracker",
+    "prompt": "Byg en vanetracker, hvor hver vane får en virtuel plante til at vokse alt efter hvor konsekvent du er, med streak-tællere, ugentlige fremskridtsdiagrammer og en haveæstetik"
+  },
+  {
+    "en": "Mood Journal",
+    "src": "1ca9e27ac6acec0d",
+    "label": "Humørdagbog",
+    "prompt": "Byg en humørdagbog, hvor brugerne logger daglige følelser med farvekodede indlæg, skriver refleksioner, ser humørtendenser over tid og eksporterer deres historik"
+  },
+  {
+    "en": "Pomodoro Timer",
+    "src": "678f882834981c01",
+    "label": "Pomodoro-timer",
+    "prompt": "Byg en Pomodoro-produktivitetstimer med tilpassede arbejds-/pauseintervaller, sessionstæller, integreret opgaveliste, baggrundslyde og et minimalistisk, fokuseret design"
+  },
+  {
+    "en": "Budget Planner",
+    "src": "94a05d30b83d72a0",
+    "label": "Budgetplanlægger",
+    "prompt": "Byg en personlig budgetplanlægger med registrering af indtægter og udgifter, kategorifordeling med lagkagediagrammer, månedlige oversigter, sparemål og en ren, moderne brugerflade"
+  },
+  {
+    "en": "Flashcard App",
+    "src": "69eaac4cdd8742a2",
+    "label": "Flashcard-app",
+    "prompt": "Byg en flashcard-app med spaced repetition, oprettelse af kortbunker, vendeanimationer, sværhedsvurdering, fremskridtssporing og en tæller for studie-streaks"
+  },
+  {
+    "en": "Music Player",
+    "src": "c61d6dc106a0a12f",
+    "label": "Musikafspiller",
+    "prompt": "Byg en brugerflade til en musikafspiller med visning af albumcover, afspilningsknapper, playlisteadministration, equalizer-visualisering og et elegant mørkt gradienttema"
+  },
+  {
+    "en": "Travel Planner",
+    "src": "47fbd6d7985d9f18",
+    "label": "Rejseplanlægger",
+    "prompt": "Byg en app til rejseplanlægning med destinationssøgning, rejseplan med træk-og-slip-dage, pakkeliste, budgetsporing og et design med korttema"
+  },
+  {
+    "en": "Fitness Logger",
+    "src": "f78a0145e13b1a71",
+    "label": "Træningslog",
+    "prompt": "Byg en træningslog med øvelsesbibliotek, registrering af sæt/gentagelser, fremskridtsdiagrammer, personlige rekorder, pausetimer og et energisk design med sportstema"
+  },
+  {
+    "en": "Landing Page",
+    "src": "9ecac21f8da32c1b",
+    "label": "Landingsside",
+    "prompt": "Byg en SaaS-landingsside med animeret hero, funktionskort, pristabel, karrusel med anbefalinger, FAQ-harmonika og en opfordring til handling med e-mailtilmelding"
+  },
+  {
+    "en": "Chat Interface",
+    "src": "72f9699fc2744788",
+    "label": "Chatbrugerflade",
+    "prompt": "Byg en chatbrugerflade i realtid med beskedbobler, skriveindikatorer, emoji-vælger, forhåndsvisning af vedhæftede filer og et rent design inspireret af WhatsApp"
+  },
+  {
+    "en": "Notes App",
+    "src": "9a631b5d046dadbe",
+    "label": "Note-app",
+    "prompt": "Byg en note-app med markdown, sidemenu, rich text-redigering, organisering med tags, søgefunktion og et minimalistisk design inspireret af Notion"
+  },
+  {
+    "en": "Photo Gallery",
+    "src": "35ecf3a9cc53b369",
+    "label": "Fotogalleri",
+    "prompt": "Byg et fotogalleri med masonry-gitterlayout, lightbox-visning, organisering i album, upload med træk-og-slip og bløde overgangsanimationer"
+  },
+  {
+    "en": "Booking System",
+    "src": "64d2f3131361884f",
+    "label": "Bookingsystem",
+    "prompt": "Byg en app til booking af ydelser med kalender til datovalg, valg af tidspunkt, ydelsesmenu, bookingbekræftelse og et professionelt, rent design"
+  },
+  {
+    "en": "Social Feed",
+    "src": "0df681629aa7ab95",
+    "label": "Socialt feed",
+    "prompt": "Byg et feed til sociale medier med opslagskort, likes/kommentarer, brugeravatarer, uendelig scroll, stories-bjælke øverst og et moderne layout inspireret af Instagram"
+  },
+  {
+    "en": "Code Playground",
+    "src": "2d5fd52684dc5bf3",
+    "label": "Kodelegeplads",
+    "prompt": "Byg en live kodeeditor med HTML/CSS/JS-faner, forhåndsvisningspanel i realtid, syntaksfremhævning, kodedeling og et mørkt tema inspireret af VS Code"
+  },
+  {
+    "en": "Movie Browser",
+    "src": "f302b23dcfd3448a",
+    "label": "Filmudforsker",
+    "prompt": "Byg en app til at opdage film med karrusel over populære titler, genrefiltrering, filmkort med detaljer og bedømmelser, se-senere-liste og et mørkt tema inspireret af Netflix"
+  },
+  {
+    "en": "Resume Builder",
+    "src": "8c2bdcf229022dda",
+    "label": "CV-bygger",
+    "prompt": "Byg en CV-bygger med formularsektioner til erfaring, uddannelse og kompetencer, live forhåndsvisning, flere skabeloner at vælge mellem og en eksportvisning i PDF-stil"
+  },
+  {
+    "en": "Countdown Timer",
+    "src": "371e3012669aaa4c",
+    "label": "Nedtælling",
+    "prompt": "Byg en app til nedtælling til begivenheder med flere nedtællinger, egne baggrundsbilleder pr. begivenhed, delefunktion og animerede tal i flip-ur-stil"
+  },
+  {
+    "en": "Drawing Canvas",
+    "src": "50ebfe58215a68e5",
+    "label": "Tegnelærred",
+    "prompt": "Byg en tegneapp med penselværktøjer, farvevælger, fortryd/gentag, understøttelse af lag, ændring af lærredets størrelse og mulighed for at gemme værker som PNG"
+  },
+  {
+    "en": "Crypto Tracker",
+    "src": "c9ac4f983ca6d3e0",
+    "label": "Kryptotracker",
+    "prompt": "Byg et kryptovaluta-dashboard med live priskort, sparkline-diagrammer, porteføljesporing, overvågningsliste, opsætning af prisalarmer og et futuristisk mørkt tema"
+  },
+  {
+    "en": "Survey Builder",
+    "src": "4aa02084f5835e1f",
+    "label": "Spørgeskemabygger",
+    "prompt": "Byg en formular-/spørgeskemabygger med spørgsmålstyper, der kan trækkes og slippes, forhåndsvisningstilstand, svaroversigt og et rent design inspireret af Typeform"
+  },
+  {
+    "en": "Podcast Player",
+    "src": "60e3c72c37d1cdb8",
+    "label": "Podcastafspiller",
+    "prompt": "Byg en podcastafspiller med episodeliste, styring af afspilningshastighed, kapitelmarkører, køstyring og et minimalistisk, lydfokuseret design"
+  },
+  {
+    "en": "Grocery List",
+    "src": "89cff335db6b397c",
+    "label": "Indkøbsliste",
+    "prompt": "Byg en smart indkøbsliste-app med gruppering efter kategori, justering af antal, afkrydsning af varer, forslag ud fra det du ofte køber og et friskt design med grøntsagstema"
+  },
+  {
+    "en": "Color Palette",
+    "src": "75b851640887eaf2",
+    "label": "Farvepalet",
+    "prompt": "Byg en farvepaletgenerator med tilfældige paletter, regler for farveharmoni, kopiering af hex-koder, gemte paletter og bløde forhåndsvisninger af gradienter"
+  },
+  {
+    "en": "Blog Platform",
+    "src": "0b31b043cfbe8714",
+    "label": "Blogplatform",
+    "prompt": "Byg en blog med artikelliste, estimeret læsetid, filtrering efter tags, skift mellem mørk/lys tilstand og et rent, typografifokuseret design inspireret af Medium"
+  },
+  {
+    "en": "Meditation App",
+    "src": "79b0f20cee5217e5",
+    "label": "Meditationsapp",
+    "prompt": "Byg en meditationstimer med guidet åndedrætsanimation, naturlyde i baggrunden, sessionshistorik, streak-sporing og et beroligende zen-inspireret design"
+  },
+  {
+    "en": "Typing Speed",
+    "src": "5a42222f07efa8ee",
+    "label": "Skrivehastighed",
+    "prompt": "Byg en test af skrivehastighed med tilfældige tekstuddrag, live WPM-tæller, sporing af nøjagtighed, highscoreliste og et retro design i terminalstil"
+  },
+  {
+    "en": "Event Board",
+    "src": "9fc6ac4a45eff69d",
+    "label": "Eventtavle",
+    "prompt": "Byg en eventtavle for lokalsamfundet med eventkort, datofiltrering, kategoritags, tilmeldingsknapper, forhåndsvisning af sted på kort og et livligt design i plakatstil"
+  },
+  {
+    "en": "Invoice Maker",
+    "src": "848b4386d21f407a",
+    "label": "Fakturagenerator",
+    "prompt": "Byg en fakturagenerator med formular til kundeoplysninger, tabel med fakturalinjer, momsberegning, PDF-forhåndsvisning og et professionelt design med forretningstema"
+  },
+  {
+    "en": "Reading List",
+    "src": "777f3a3785311f76",
+    "label": "Læseliste",
+    "prompt": "Byg en app til at holde styr på bøger med læsestatus, stjernebedømmelser, noter pr. bog, læsestatistik og et varmt design med bibliotekstema"
+  },
+  {
+    "en": "Password Gen",
+    "src": "3559775718afa062",
+    "label": "Adgangskodegenerator",
+    "prompt": "Byg en adgangskodegenerator med skyder til længde, til/fra for tegntyper, styrkemåler, kopiknap, adgangskodehistorik og et mørkt design med sikkerhedstema"
+  },
+  {
+    "en": "Pet Dashboard",
+    "src": "ce3d3564a1847e13",
+    "label": "Kæledyrsdashboard",
+    "prompt": "Byg en app til kæledyrspleje med fodringsplaner, kalender til dyrlægetider, påmindelser om medicin, fotogalleri pr. dyr og et legende design med potetema"
+  },
+  {
+    "en": "Kanban Board",
+    "src": "5cfe206e8cf5db89",
+    "label": "Kanban-tavle",
+    "prompt": "Byg en projektstyringstavle med tilpassede kolonner, opgavekort med mærker og deadlines, træk-og-slip, medlemsavatarer og et design inspireret af Trello"
+  },
+  {
+    "en": "Language Cards",
+    "src": "95221a29fab84abf",
+    "label": "Sprogkort",
+    "prompt": "Byg en flashcard-app til sprogindlæring med ordforrådsbunker, udtaleguide, spaced repetition, daglige mål og et farverigt, pædagogisk design"
+  },
+  {
+    "en": "Meal Planner",
+    "src": "ffb68b8342075fa3",
+    "label": "Madplan",
+    "prompt": "Byg en app til ugentlig madplanlægning med opskriftspladser med træk-og-slip, automatisk genererede indkøbslister, ernæringsoversigter og et friskt design inspireret af madfotografi"
+  },
+  {
+    "en": "Pixel Art Editor",
+    "src": "e400f99ba6660a20",
+    "label": "Pixelart-editor",
+    "prompt": "Byg en pixelart-editor med gitterlærred, farvepalet, pensel- og fyldværktøj, animationsrammer, eksport som sprite sheet og en retro brugerflade med 8-bit-tema"
+  },
+  {
+    "en": "Expense Splitter",
+    "src": "38ae736eb7ef853b",
+    "label": "Udgiftsdeling",
+    "prompt": "Byg en app til at dele regninger i grupper med specificerede udgifter, lige eller tilpasset fordeling, løbende saldi, sporing af afregning og et venligt, socialt design"
+  },
+  {
+    "en": "Mood Playlist",
+    "src": "a262d4f3a4181c81",
+    "label": "Humørplayliste",
+    "prompt": "Byg en humørbaseret playlistemaskine, hvor brugerne vælger følelser på et hjul, får sangforslag med albumcover, laver playlister til deling og en mørk brugerflade inspireret af Spotify"
+  },
+  {
+    "en": "Daily Standup",
+    "src": "8049cfdee8b5df06",
+    "label": "Dagligt standup",
+    "prompt": "Byg en tracker til daglige standups, hvor teammedlemmer logger i går, i dag og forhindringer, med historikvisning, teamoversigt og et rent design inspireret af Slack"
+  },
+  {
+    "en": "Emoji Kitchen",
+    "src": "8643d7ec35e1b1d7",
+    "label": "Emoji Kitchen",
+    "prompt": "Byg en sjov emoji-mixer-app, hvor brugerne kombinerer to emojis til nye mashup-designs, gennemser kombinationer, deler resultater og en legende, farverig brugerflade"
+  },
+  {
+    "en": "Plant Identifier",
+    "src": "953a5932b100ed87",
+    "label": "Plantegenkender",
+    "prompt": "Byg en app til plantepleje med plantebibliotek, påmindelser om vandingsplan, fotodagbog over væksten, plejetips og et frodigt, botanisk design i grønt"
+  },
+  {
+    "en": "Debate Timer",
+    "src": "6768ce2f1312bca9",
+    "label": "Debattimer",
+    "prompt": "Byg en debat-/taletimer med konfigurerbare runder, sporing af talere, klokkelyde, pointkort og et professionelt mørkt design med talerstolstema"
+  }
+]

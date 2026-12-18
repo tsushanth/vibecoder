@@ -99,7 +99,7 @@ export const EVENTS = Object.freeze([
 ]);
 const EVENT_SET = new Set(EVENTS);
 
-export const SOURCES = Object.freeze(['web', 'android', 'ios', 'api', 'telegram', 'sms', 'whatsapp']);
+export const SOURCES = Object.freeze(['web', 'android', 'ios', 'api', 'telegram', 'sms', 'whatsapp', 'slack', 'gchat']);
 export const PROMPT_LENGTH_BUCKETS = Object.freeze(['lt40', '40_99', '100_249', '250_799', '800plus']);
 export const BUILD_KINDS = Object.freeze(['new', 'retry', 'tweak', 'fork', 'answer']);
 // Which limit was hit (rate_limited) or which plan gate was shown (paywall_or_cap_shown).
@@ -210,7 +210,7 @@ export function sourceFromRequest(req) {
     return 'api';
 }
 
-const CHAT_CHANNELS = new Set(['telegram', 'sms', 'whatsapp']);
+const CHAT_CHANNELS = new Set(['telegram', 'sms', 'whatsapp', 'slack', 'gchat']);
 /**
  * Where a NEW build came from, for projects.source_channel and the build events: a chat channel named in the body (the bots set
  * it; analytics only, never used for any decision), else the app's own `x-platform` header (android/ios/web), else sourceFromRequest.

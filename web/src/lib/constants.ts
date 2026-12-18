@@ -32,19 +32,3 @@ export const SUBSCRIPTION_TIERS = {
     canCreatePrivateProjects: true,
   },
 } as const;
-
-export const GENERATION_PHASES = [
-  'generating',
-  'validating',
-  'fixing',
-  'polishing',
-  'verifying',
-] as const;
-
-export const PHASE_LABELS: Record<string, string> = {
-  generating: 'Generating',
-  validating: 'Validating',
-  fixing: 'Fixing Issues',
-  polishing: 'Polishing',
-  verifying: 'Verifying',
-};

@@ -76,7 +76,17 @@ export function errorKeyForStatus(status: number): SecretErrorKey {
 export type SecretStatus = { name: string; updatedAt: string | null };
 export type RequiredSecret = { name: string; connectors: string[]; purpose?: string };
 /** `pay` is present only for an app that sells things: where the creator registers the Stripe webhook (null until the app has a URL). */
-export type SecretsData = { secrets: SecretStatus[]; required: RequiredSecret[]; pay?: { webhookUrl: string | null } };
+export type PayStatus = {
+  webhookUrl: string | null;
+  /** True once the Stripe secret key is stored; checkouts fail with stripe_key_missing until then. Absent from older servers. */
+  ready?: boolean;
+  /** Checkouts that failed in the last 7 days while no key was stored (people who tried to buy). Absent when unknown. */
+  failedCheckouts7d?: number;
+  /** Stripe Connect status; present only while the server has Connect switched on (then it replaces the manual key steps). */
+  connect?: PayConnect;
+};
+export type PayConnect = { connected: boolean; chargesEnabled: boolean; detailsSubmitted: boolean; livemode: boolean };
+export type SecretsData = { secrets: SecretStatus[]; required: RequiredSecret[]; pay?: PayStatus };
 export type SecretRow = { name: string; connectors: string[]; isSet: boolean; updatedAt: string | null; required: boolean; purpose?: string };
 
 export function validateSecretInput(raw: string): { ok: true; value: string } | { ok: false; errorKey: SecretErrorKey } {
@@ -107,7 +117,17 @@ export function parseSecretsResponse(body: unknown): SecretsData | null {
     if (typeof r.purpose === 'string' && r.purpose.trim() && r.purpose.length <= MAX_PURPOSE && !CONTROL_CHARS.test(r.purpose) && !purposes.has(r.name)) purposes.set(r.name, r.purpose.trim());
   }
   const out: SecretsData = { secrets, required: [...byName].map(([name, connectors]) => ({ name, connectors, ...(purposes.has(name) ? { purpose: purposes.get(name) } : {}) })) };
-  if (isObj(body.pay)) out.pay = { webhookUrl: safeWebhookUrl(body.pay.webhookUrl) };
+  if (isObj(body.pay)) {
+    const pay: PayStatus = { webhookUrl: safeWebhookUrl(body.pay.webhookUrl) };
+    if (typeof body.pay.ready === 'boolean') pay.ready = body.pay.ready;
+    const n = body.pay.failedCheckouts7d;
+    if (typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 1_000_000) pay.failedCheckouts7d = n;
+    const c = body.pay.connect;
+    if (isObj(c) && typeof c.connected === 'boolean') {
+      pay.connect = { connected: c.connected, chargesEnabled: c.chargesEnabled === true, detailsSubmitted: c.detailsSubmitted === true, livemode: c.livemode === true };
+    }
+    out.pay = pay;
+  }
   return out;
 }
 
@@ -132,6 +152,19 @@ export interface SecretsClient {
   list(projectId: string): Promise<SecretsResult<SecretsData>>;
   set(projectId: string, name: string, value: string): Promise<SecretsResult>;
   remove(projectId: string, name: string): Promise<SecretsResult>;
+  /** Stripe Connect: a Stripe-hosted onboarding link (https on stripe.com only), or a failure. */
+  connectStart(projectId: string): Promise<SecretsResult<{ url: string }>>;
+  connectRemove(projectId: string): Promise<SecretsResult>;
+}
+
+/** Only Stripe's own https pages may be opened from the Connect button. */
+export function safeStripeConnectUrl(raw: unknown): string | null {
+  if (typeof raw !== 'string' || raw.length > 2048) return null;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'https:' || u.username || u.password || u.port) return null;
+    return u.hostname === 'connect.stripe.com' || u.hostname.endsWith('.stripe.com') ? u.toString() : null;
+  } catch { return null; }
 }
 
 export function createSecretsClient({ baseUrl, fetchImpl = fetch, withAuth }: {
@@ -140,6 +173,7 @@ export function createSecretsClient({ baseUrl, fetchImpl = fetch, withAuth }: {
   withAuth: (headers: Record<string, string>) => Promise<Record<string, string>>;
 }): SecretsClient {
   const root = (id: string) => `${baseUrl}/api/projects/${encodeURIComponent(id)}/secrets`;
+  const connectRoot = (id: string) => `${baseUrl}/api/projects/${encodeURIComponent(id)}/stripe-connect`;
   const bad = { ok: false as const, status: 400, errorKey: errorKeyForStatus(400) };
 
   async function send(url: string, init: RequestInit, headers: Record<string, string>): Promise<Response | null> {
@@ -168,6 +202,19 @@ export function createSecretsClient({ baseUrl, fetchImpl = fetch, withAuth }: {
     async remove(projectId, name) {
       if (!SECRET_NAME.test(name)) return bad;
       const res = await send(`${root(projectId)}/${name}`, { method: 'DELETE' }, {});
+      if (!res) return failure(0);
+      return res.ok ? { ok: true } : failure(res.status);
+    },
+    async connectStart(projectId) {
+      const res = await send(`${connectRoot(projectId)}/start`, { method: 'POST', body: JSON.stringify({ client: 'web' }) }, { 'Content-Type': 'application/json' });
+      if (!res) return failure(0);
+      if (!res.ok) return failure(res.status);
+      const body = await res.json().catch(() => null);
+      const url = safeStripeConnectUrl(isObj(body) ? body.url : null);
+      return url ? { ok: true, data: { url } } : { ok: false, status: 502, errorKey: 'secrets.error.unknown' };
+    },
+    async connectRemove(projectId) {
+      const res = await send(connectRoot(projectId), { method: 'DELETE' }, {});
       if (!res) return failure(0);
       return res.ok ? { ok: true } : failure(res.status);
     },

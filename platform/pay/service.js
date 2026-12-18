@@ -15,8 +15,35 @@ const HANDLED = new Set(['checkout.session.completed', 'checkout.session.async_p
 const err = (status, error, headers) => ({ status, body: { error }, ...(headers ? { headers } : {}) });
 const safePath = (p) => typeof p === 'string' && p.length <= 200 && PATH.test(p) && !p.includes('//') && !p.split('/').some((s) => s === '..' || s === '.');
 
-export function createPayService({ secretStore, limiter, limiterStore, orderStore, auth, fetchImpl, baseDomain, now = () => Date.now(), limits = {} }) {
+/**
+ * Records a paid Checkout Session as an order of `appId`, after checking it is one this platform created for that app and that the
+ * money has actually been paid. Shared by the per-app (creator key) webhook and the platform Connect webhook (connect.js).
+ * Resolves null when the session is not valid for this app, otherwise { created }.
+ */
+export async function recordPaidSession({ appId, session: s, orderStore }) {
+    const meta = s.metadata || {};
+    const qty = /^\d{1,3}$/.test(String(meta.vibe_qty)) ? Number(meta.vibe_qty) : 0;
+    const valid = s.payment_status === 'paid' && meta.vibe_app === appId
+        && typeof s.id === 'string' && s.id.length > 0 && s.id.length <= 255
+        && typeof meta.vibe_item === 'string' && meta.vibe_item.length > 0 && meta.vibe_item.length <= 64
+        && qty >= 1 && qty <= 100
+        && Number.isInteger(s.amount_total) && s.amount_total >= 0
+        && typeof s.currency === 'string' && /^[a-z]{3}$/.test(s.currency);
+    if (!valid) return null;
+    const ref = typeof s.client_reference_id === 'string' && s.client_reference_id.length <= 200 ? s.client_reference_id : null;
+    const emailRaw = s.customer_details?.email ?? s.customer_email;
+    const email = typeof emailRaw === 'string' && emailRaw.length <= 254 ? emailRaw : null;
+    return orderStore.record({ appId, sessionId: s.id, itemId: meta.vibe_item, quantity: qty, amountCents: s.amount_total, currency: s.currency, clientReferenceId: ref, customerEmail: email });
+}
+
+/**
+ * connect (optional): { enabled, platformKey, feeBps, store } — Stripe Connect. When enabled and the app has a connection whose
+ * account can take charges, checkout runs on that account with the platform key (Stripe-Account header) and wins over a creator key.
+ * Otherwise the creator-key path below is used unchanged.
+ */
+export function createPayService({ secretStore, limiter, limiterStore, orderStore, auth, fetchImpl, baseDomain, now = () => Date.now(), limits = {}, connect = null }) {
     const lim = { ...DEFAULT_LIMITS, ...limits };
+    const useConnect = !!(connect?.enabled && connect.platformKey && connect.store);
 
     async function bearerUser(appId, bearer) {
         if (!bearer || !auth) return null;
@@ -48,8 +75,15 @@ export function createPayService({ secretStore, limiter, limiterStore, orderStor
             if (!item) return err(404, 'unknown_item');
             if (!Number.isInteger(quantity) || quantity < 1 || quantity > (item.maxQuantity ?? 1)) return err(400, 'bad_quantity');
 
-            let key;
-            try { key = await secretStore.get(appId, SECRET_KEY_NAME); } catch { return err(500, 'internal'); }
+            // Connect first (the default), then the creator's own key (the older manual path).
+            let key, stripeAccount;
+            try {
+                const c = useConnect ? await connect.store.get(appId) : null;
+                // a test-mode account cannot take live charges (and the other way round)
+                if (c?.chargesEnabled && c.livemode === (keyMode(connect.platformKey) === 'live')) { key = connect.platformKey; stripeAccount = c.accountId; }
+                else key = await secretStore.get(appId, SECRET_KEY_NAME);
+            } catch { return err(500, 'internal'); }
+            // same code as before Connect: generated apps already show their "owner hasn't set up payments" message for it
             if (!key) return err(424, 'stripe_key_missing');
 
             // Caps on real Stripe session creation, counted only once the request is valid and a key exists.
@@ -68,8 +102,9 @@ export function createPayService({ secretStore, limiter, limiterStore, orderStor
                 successUrl: `${base}${successPath}?vibe_pay=success&session_id={CHECKOUT_SESSION_ID}`,
                 cancelUrl: `${base}${cancelPath}?vibe_pay=cancel`,
                 clientReferenceId: user?.id, customerEmail: user?.email,
+                feeBps: stripeAccount ? connect.feeBps || 0 : 0,
             });
-            const r = await createCheckoutSession({ secretKey: key, body: form, fetchImpl });
+            const r = await createCheckoutSession({ secretKey: key, body: form, fetchImpl, stripeAccount });
             if (!r.ok) return err(STRIPE_STATUS[r.code] || 502, r.code);
             return { status: 200, body: { url: r.url, mode: keyMode(key) } };
         },
@@ -88,20 +123,8 @@ export function createPayService({ secretStore, limiter, limiterStore, orderStor
             try { event = JSON.parse(rawBody.toString('utf8')); } catch { return err(400, 'bad_payload'); }
             const s = event?.data?.object;
             if (!event || !HANDLED.has(event.type) || !s || s.object !== 'checkout.session') return { status: 200, body: { received: true, ignored: true } };
-            // Only sessions this platform created for this app, and only once the money has actually been paid.
-            const meta = s.metadata || {};
-            const qty = /^\d{1,3}$/.test(String(meta.vibe_qty)) ? Number(meta.vibe_qty) : 0;
-            const valid = s.payment_status === 'paid' && meta.vibe_app === appId
-                && typeof s.id === 'string' && s.id.length > 0 && s.id.length <= 255
-                && typeof meta.vibe_item === 'string' && meta.vibe_item.length > 0 && meta.vibe_item.length <= 64
-                && qty >= 1 && qty <= 100
-                && Number.isInteger(s.amount_total) && s.amount_total >= 0
-                && typeof s.currency === 'string' && /^[a-z]{3}$/.test(s.currency);
-            if (!valid) return { status: 200, body: { received: true, ignored: true } };
-            const ref = typeof s.client_reference_id === 'string' && s.client_reference_id.length <= 200 ? s.client_reference_id : null;
-            const emailRaw = s.customer_details?.email ?? s.customer_email;
-            const email = typeof emailRaw === 'string' && emailRaw.length <= 254 ? emailRaw : null;
-            const r = await orderStore.record({ appId, sessionId: s.id, itemId: meta.vibe_item, quantity: qty, amountCents: s.amount_total, currency: s.currency, clientReferenceId: ref, customerEmail: email });
+            const r = await recordPaidSession({ appId, session: s, orderStore });
+            if (!r) return { status: 200, body: { received: true, ignored: true } };
             return { status: 200, body: { received: true, duplicate: !r.created } };
         },
 

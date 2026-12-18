@@ -19,6 +19,9 @@ interface ChatPanelProps {
   draft?: string;
 }
 
+/** The longest change the server takes (POST /api/projects/:id/tweak answers 400 above it). */
+const MAX_CHARS = 2000;
+
 export function ChatPanel({ onTweak, onNextStep, disabled, draft }: ChatPanelProps) {
   const t = useTranslations();
   const [input, setInput] = useState('');
@@ -28,15 +31,14 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft }: ChatPanelPro
     if (draft && !input) setInput(draft);
   }
   const { chatMessages, isReverting } = useProjectStore();
-  const { isGenerating, phase, progressPercent, message } = useGenerationStore();
+  const { isGenerating, stage } = useGenerationStore();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const PHASE_LABELS: Record<string, string> = {
-    generating: t('generation.phases.generating'),
-    validating: t('generation.phases.validating'),
-    fixing: t('generation.phases.fixing'),
-    polishing: t('generation.phases.polishing'),
-    verifying: t('generation.phases.verifying'),
+  // The change's real stage, as the build server reports it (lib/buildStage.ts); with none, only that it is working.
+  const STAGE_LABELS: Partial<Record<string, string>> = {
+    generating: t('create.build.stage.changing'),
+    checking: t('create.build.stage.checking'),
+    repairing: t('create.build.stage.repairing'),
   };
 
   useEffect(() => {
@@ -62,6 +64,8 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft }: ChatPanelPro
           id="chat-tweak"
           type="text"
           value={input}
+          maxLength={MAX_CHARS}
+          aria-describedby="chat-tweak-count"
           onChange={(e) => setInput(e.target.value)}
           placeholder={disabled ? t('chat.readOnlyPlaceholder') : t('chat.placeholder')}
           disabled={isGenerating || disabled || isReverting}
@@ -79,6 +83,10 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft }: ChatPanelPro
           </svg>
         </button>
       </form>
+      {/* Text over the limit is cut by the box, so say how much fits before and when that happens. */}
+      <p id="chat-tweak-count" aria-live="polite" className={input.length > MAX_CHARS * 0.8 ? 'shrink-0 px-3 py-1 text-sm text-muted' : 'sr-only'}>
+        {input.length > MAX_CHARS * 0.8 ? t('create.composer.count', { count: input.length, max: MAX_CHARS }) : ''}
+      </p>
 
       {/* Pinned generation status: sits between the input and the history while a tweak is in flight, so the person always
           sees what is happening without scrolling. */}
@@ -86,18 +94,8 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft }: ChatPanelPro
         <div className="shrink-0 border-b border-border px-3 py-2.5" aria-live="polite">
           <div className="flex items-center gap-2 text-sm">
             <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
-            <span className="font-medium text-foreground">{PHASE_LABELS[phase] || t('generation.working')}</span>
-            {progressPercent > 0 && <span className="tabular-nums text-muted">{Math.round(progressPercent)}%</span>}
+            <span className="font-medium text-foreground">{STAGE_LABELS[stage] || t('generation.working')}</span>
           </div>
-          {message && <p className="ml-5.5 mt-1 truncate text-sm text-muted">{message}</p>}
-          {progressPercent > 0 && (
-            <div className="mt-2 h-1 overflow-hidden rounded-full bg-surface">
-              <div
-                className="h-full bg-accent transition-[width] duration-300 ease-out"
-                style={{ width: `${Math.min(100, Math.round(progressPercent))}%` }}
-              />
-            </div>
-          )}
         </div>
       )}
 

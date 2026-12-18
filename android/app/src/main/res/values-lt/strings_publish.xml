@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Publish card (link, visibility, security findings) and the Create screen build limit line. Report items 7 and 10. -->
+<resources>
+    <string name="publish_visibility_link">Matoma visiems, turintiems nuorodą</string>
+    <string name="publish_security_none">Saugumo problemų nerasta</string>
+    <string name="publish_security_public_admin">Administratoriaus puslapis, kurį gali atidaryti bet kas</string>
+    <string name="publish_security_secret_in_code">Kode įrašytas raktas arba slaptažodis</string>
+    <string name="publish_security_anyone_can_delete">Bet kas gali trinti eilutes</string>
+    <string name="create_builds_left_today">Šiandien liko %1$d iš %2$d kūrimų</string>
+</resources>

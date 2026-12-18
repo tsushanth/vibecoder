@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Autopilot card on a project (docs/AUTOPILOT.md): one proposed change a week toward one goal; nothing changes until the creator approves. -->
+<resources>
+    <string name="autopilot_title">Autopilot</string>
+    <string name="autopilot_hint">En gang om ugen én lille ændring, der hjælper din app med at nå sit mål. Intet ændres, før du godkender det.</string>
+    <string name="autopilot_goal_label">Mål</string>
+    <string name="autopilot_goal_visitors">Flere besøgende</string>
+    <string name="autopilot_goal_signups">Flere tilmeldinger</string>
+    <string name="autopilot_goal_returning">Flere tilbagevendende besøgende</string>
+    <string name="autopilot_metric_visitors">besøgende</string>
+    <string name="autopilot_metric_signups">tilmeldinger</string>
+    <string name="autopilot_metric_returning">tilbagevendende besøgende</string>
+    <string name="autopilot_now">Seneste 7 dage: %1$d %2$s</string>
+    <string name="autopilot_turn_on">Slå Autopilot til</string>
+    <string name="autopilot_turn_off">Slå fra</string>
+    <string name="autopilot_waiting">Den næste idé kommer inden for en uge. En app uden besøgende får ingen idé: del dit link først.</string>
+    <string name="autopilot_proposal_title">Ugens idé</string>
+    <string name="autopilot_why">Hvorfor: %1$s</string>
+    <string name="autopilot_risk_copy">Tekst</string>
+    <string name="autopilot_risk_layout">Layout</string>
+    <string name="autopilot_risk_feature">Ny funktion</string>
+    <string name="autopilot_approve">Godkend og lav ændringen</string>
+    <string name="autopilot_approve_note">Det tæller som en af dine ændringer, og du kan fortryde det med ét tryk.</string>
+    <string name="autopilot_skip">Spring over</string>
+    <string name="autopilot_expires">Åben indtil %1$s.</string>
+    <string name="autopilot_making">Ændringen laves. Det tager cirka et minut.</string>
+    <string name="autopilot_made">Live siden %1$s.</string>
+    <string name="autopilot_undo">Fortryd denne ændring</string>
+    <string name="autopilot_undo_confirm">Du har ændret appen efter dette. Hvis du fortryder, fjernes de senere ændringer også. Fortryd alligevel?</string>
+    <string name="autopilot_undo_anyway">Fortryd alligevel</string>
+    <string name="autopilot_failed">Ændringen kunne ikke laves. Intet blev publiceret.</string>
+    <string name="autopilot_reverted">fortrudt %1$s</string>
+    <string name="autopilot_result_pending">Resultater den %1$s: %2$s ugen før og ugen efter.</string>
+    <string name="autopilot_result_too_few">%1$s: %2$d ugen før, %3$d ugen efter. For få besøgende til at se, om det hjalp.</string>
+    <string name="autopilot_result_early">%1$s: %2$d ugen før, %3$d ugen efter (%4$s). Tidligt tegn: stadig få besøgende.</string>
+    <string name="autopilot_result_clear">%1$s: %2$d ugen før, %3$d ugen efter (%4$s).</string>
+    <string name="autopilot_result_manual">Du ændrede også appen i den uge, så sammenligningen blander begge ændringer.</string>
+    <string name="autopilot_history_title">Tidligere idéer</string>
+    <string name="autopilot_status_proposed">Venter på dig</string>
+    <string name="autopilot_status_making">Laves nu</string>
+    <string name="autopilot_status_made">Live</string>
+    <string name="autopilot_status_skipped">Sprunget over</string>
+    <string name="autopilot_status_expired">Udløbet</string>
+    <string name="autopilot_status_failed">Mislykkedes</string>
+    <string name="autopilot_status_reverted">Fortrudt</string>
+    <string name="autopilot_status_measured">Målt</string>
+    <string name="autopilot_error_not_published">Publicér appen først: Autopilot virker på publicerede apps.</string>
+    <string name="autopilot_error_no_sign_in">Tilmeldinger kan kun være målet for apps med login.</string>
+    <string name="autopilot_error_needs_pro">Autopilot er en del af Pro.</string>
+    <string name="autopilot_error_later_changes">Senere ændringer ville også blive fortrudt.</string>
+    <string name="autopilot_error_expired">Denne idé er udløbet.</string>
+    <string name="autopilot_error_not_open">Denne idé er ikke længere åben.</string>
+    <string name="autopilot_error_cannot_undo">Denne ændring kan ikke længere fortrydes her. Brug versionslisten.</string>
+    <string name="autopilot_error_revert_failed">Fortryd virkede ikke. Prøv igen, eller brug versionslisten.</string>
+    <string name="autopilot_error_generic">Noget gik galt. Prøv igen.</string>
+</resources>

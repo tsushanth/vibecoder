@@ -21,6 +21,7 @@
     <string name="delete_label">Sil</string>
     <string name="public_label">Herkese Açık</string>
     <string name="private_label">Özel</string>
+    <string name="unlisted_label">Liste dışı</string>
     <string name="sign_out">Çıkış Yap</string>
 
     <!-- Tabs -->
@@ -210,19 +211,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">Uygulamanız yayında!</string>
-    <string name="publish_sheet_subtitle">Dünyayla paylaşın ve uygulamanızdaki reklamlardan kazanmaya başlayın.</string>
     <string name="publish_sheet_open_browser">Tarayıcıda Aç</string>
     <string name="publish_sheet_share">App\'i Paylaş</string>
-    <string name="publish_sheet_monetize">Reklam Monetizasyonunu Etkinleştir →</string>
     <string name="publish_sheet_done">Tamam</string>
     <string name="publish_sheet_share_text">VibeBuild ile oluşturduğum uygulamaya bakın! %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">Monetizasyon</string>
-    <string name="monetize_revenue_label">Bu ayki gelir</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Reklam Monetizasyonunu Etkinleştir →</string>
-    <string name="monetize_description">İnsanlar uygulamanızı kullandığında para kazanın. Reklam yerleştiriyor ve aylık ödeme yapıyoruz.</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id">YOUR_FACEBOOK_APP_ID</string>
@@ -324,8 +317,9 @@
     <string name="build_phase_generate">Oluştur</string>
     <string name="build_phase_validate">Doğrula</string>
     <string name="build_phase_fix">Düzelt</string>
-    <string name="build_phase_polish">Cilala</string>
     <string name="build_phase_verify">Denetle</string>
+    <string name="build_stage_queued">Bekliyor</string>
+    <string name="build_stage_done">Bitti</string>
     <string name="build_chat_plan_title">İşte planım</string>
     <string name="build_chat_build_this">Bunu oluştur</string>
     <string name="build_chat_edit_prompt">İstemi düzenle</string>
@@ -409,9 +403,6 @@
     <string name="cd_improve_app">Bu uygulamayı geliştir</string>
     <string name="cd_dismiss">Kapat</string>
     <string name="project_detail_export_android">Android Uygulamasını Dışa Aktar</string>
-    <string name="project_detail_preview_iphone">iPhone\'da Önizle (Expo Go)</string>
-    <string name="project_detail_ads_review">Yayındaki uygulamanızda gösterilen reklamlardan gelir elde edin. Reklam monetizasyonu şu anda incelemede ve yakında kullanıma sunulacak.</string>
-    <string name="project_detail_coming_soon">Yakında</string>
     <string name="project_detail_building_apk">APK oluşturuluyor...</string>
     <string name="apps_pro_never_wait">Pro kullanıcıları asla beklemez</string>
     <string name="apps_pro_never_wait_body">Ücretsiz oluşturucular paylaşımlıdır. Pro ile öncelikli sıra, daha hızlı derlemeler ve sıfır hata elde edersiniz.</string>

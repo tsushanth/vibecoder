@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">Ordainketak desaktibatuta daude: konektatu Stripe dirua jasotzeko</string>
+    <string name="pay_banner_body">Zure aplikazioak erosteko botoia du, baina ez da dirurik sartuko zure Stripe gako sekretua gehitu arte. Bitartean, erosleek errore bat ikusten dute.</string>
+    <string name="pay_banner_tried">Azken 7 egunetan erosten saiatu direnak: %1$d</string>
+    <string name="pay_banner_step1">1. Stripe panelean, ireki Developers → API keys eta kopiatu gako sekretua.</string>
+    <string name="pay_banner_step2">2. Hasi proba-gako batekin (sk_test_ hasiera du) eta egin erosketa bat Stripe proba-txartel batekin.</string>
+    <string name="pay_banner_step3">3. Gehitu Stripe-n (Developers → Webhooks) behean ageri den webhook helbidea eta itsatsi bere sinadura-sekretua, ordaindutako eskaerak erregistra daitezen.</string>
+    <string name="pay_banner_action">Gehitu nire Stripe gakoa</string>
+    <string name="pay_connect_body">Konektatu zure Stripe kontua erosleek ordaindu ahal izateko. Ordura arte, errore bat ikusiko dute.</string>
+    <string name="pay_connect_action">Konektatu Stripe-rekin</string>
+    <string name="pay_connect_pending">Stripe-k xehetasun batzuk behar ditu oraindik ordainketak hasi aurretik.</string>
+    <string name="pay_connect_connected">Stripe konektatuta: erosleek zure Stripe kontura ordaintzen dute.</string>
+    <string name="pay_connect_test_mode">(proba modua)</string>
+    <string name="pay_connect_disconnect">Deskonektatu</string>
+    <string name="pay_connect_disconnect_title">Stripe deskonektatu?</string>
+    <string name="pay_connect_disconnect_message">Erosleek ezin izango dute ordaindu berriro konektatu arte. Zure Stripe kontua bera ez da aldatzen.</string>
+</resources>

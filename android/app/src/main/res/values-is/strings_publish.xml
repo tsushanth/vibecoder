@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Publish card (link, visibility, security findings) and the Create screen build limit line. Report items 7 and 10. -->
+<resources>
+    <string name="publish_visibility_link">Sýnilegt öllum sem hafa tengilinn</string>
+    <string name="publish_security_none">Engin öryggisvandamál fundust</string>
+    <string name="publish_security_public_admin">Stjórnsíða sem hver sem er getur opnað</string>
+    <string name="publish_security_secret_in_code">Lykill eða lykilorð er skrifað í kóðann</string>
+    <string name="publish_security_anyone_can_delete">Hver sem er getur eytt línum</string>
+    <string name="create_builds_left_today">%1$d af %2$d smíðum eftir í dag</string>
+</resources>

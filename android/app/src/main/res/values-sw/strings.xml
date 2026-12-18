@@ -20,6 +20,7 @@
     <string name="delete_label">Futa</string>
     <string name="public_label">Umma</string>
     <string name="private_label">Binafsi</string>
+    <string name="unlisted_label">Haijaorodheshwa</string>
     <string name="sign_out">Toka</string>
     <string name="tab_apps">Programu</string>
     <string name="tab_create">Unda</string>
@@ -170,10 +171,8 @@
     <string name="project_card_delete_dialog_message">Una uhakika unataka kufuta \"%s\"? Kitendo hiki hakiwezi kutenduliwa.</string>
     <string name="project_card_views">Mionekano %d</string>
     <string name="publish_sheet_title">Programu yako iko hewani!</string>
-    <string name="publish_sheet_subtitle">Ishiriki na ulimwengu na uanze kupata mapato kutokana na matangazo katika programu yako.</string>
     <string name="publish_sheet_open_browser">Fungua kwenye Kivinjari</string>
     <string name="publish_sheet_share">Shiriki Programu</string>
-    <string name="publish_sheet_monetize">Washa Mapato ya Matangazo →</string>
     <string name="publish_sheet_done">Imekamilika</string>
     <string name="publish_sheet_share_text">Angalia programu niliyounda kwa VibeBuild! %s</string>
     <string name="version_history">Historia ya Matoleo</string>
@@ -185,11 +184,6 @@
     <string name="version_use_confirm">Tumia toleo hili</string>
     <string name="version_restoring">Inarejesha toleo…</string>
     <string name="version_empty">Bado hakuna historia ya matoleo. Fanya mabadiliko fulani ili kuanza kufuatilia matoleo!</string>
-    <string name="monetize_section_title">Mapato</string>
-    <string name="monetize_revenue_label">Mapato ya mwezi huu</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Washa Mapato ya Matangazo →</string>
-    <string name="monetize_description">Pata pesa watu wanapotumia programu yako. Tunaweka matangazo na kukulipa kila mwezi.</string>
     <string name="language_picker_title">Chagua Lugha</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -277,8 +271,9 @@
     <string name="build_phase_generate">Zalisha</string>
     <string name="build_phase_validate">Thibitisha</string>
     <string name="build_phase_fix">Rekebisha</string>
-    <string name="build_phase_polish">Boresha</string>
     <string name="build_phase_verify">Kagua</string>
+    <string name="build_stage_queued">Inasubiri</string>
+    <string name="build_stage_done">Imekamilika</string>
     <string name="build_chat_plan_title">Huu ndio mpango wangu</string>
     <string name="build_chat_build_this">Jenga hiki</string>
     <string name="build_chat_edit_prompt">Hariri maelekezo</string>
@@ -360,9 +355,6 @@
     <string name="cd_improve_app">Boresha programu hii</string>
     <string name="cd_dismiss">Funga</string>
     <string name="project_detail_export_android">Hamisha Programu ya Android</string>
-    <string name="project_detail_preview_iphone">Hakiki kwenye iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Pata mapato kutokana na matangazo yanayoonyeshwa kwenye programu yako iliyochapishwa. Uchumaji wa mapato kupitia matangazo unakaguliwa kwa sasa na utapatikana hivi karibuni.</string>
-    <string name="project_detail_coming_soon">Inakuja Hivi Karibuni</string>
     <string name="project_detail_building_apk">Inajenga APK...</string>
     <string name="apps_pro_never_wait">Watumiaji wa Pro hawasubiri kamwe</string>
     <string name="apps_pro_never_wait_body">Wajenzi wa bure hushiriki rasilimali. Pro hukupa foleni ya kipaumbele, ujenzi wa haraka, na hakuna hitilafu.</string>

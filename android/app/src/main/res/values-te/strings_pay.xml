@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">చెల్లింపులు ఆఫ్‌లో ఉన్నాయి: డబ్బు పొందడానికి Stripe కనెక్ట్ చేయండి</string>
+    <string name="pay_banner_body">మీ యాప్‌లో కొనుగోలు బటన్ ఉంది, కానీ మీ స్వంత Stripe రహస్య కీని జోడించే వరకు డబ్బు రాదు. అప్పటివరకు కొనుగోలుదారులకు లోపం కనిపిస్తుంది.</string>
+    <string name="pay_banner_tried">గత 7 రోజుల్లో కొనడానికి ప్రయత్నించినవారు: %1$d</string>
+    <string name="pay_banner_step1">1. మీ Stripe డ్యాష్‌బోర్డ్‌లో Developers → API keys తెరిచి రహస్య కీని కాపీ చేయండి.</string>
+    <string name="pay_banner_step2">2. టెస్ట్ కీ (sk_test_ తో మొదలవుతుంది) తో ప్రారంభించి Stripe టెస్ట్ కార్డ్‌తో కొనుగోలు ప్రయత్నించండి.</string>
+    <string name="pay_banner_step3">3. కింద చూపిన వెబ్‌హుక్ చిరునామాను Stripe (Developers → Webhooks) లో జోడించి దాని సంతకం రహస్యాన్ని అతికించండి, అప్పుడు చెల్లించిన ఆర్డర్లు నమోదవుతాయి.</string>
+    <string name="pay_banner_action">నా Stripe కీని జోడించు</string>
+    <string name="pay_connect_body">కొనుగోలుదారులు చెల్లించగలిగేలా మీ Stripe ఖాతాను కనెక్ట్ చేయండి. అప్పటి వరకు వారికి లోపం కనిపిస్తుంది.</string>
+    <string name="pay_connect_action">Stripeతో కనెక్ట్ చేయండి</string>
+    <string name="pay_connect_pending">చెల్లింపులు ప్రారంభించడానికి ముందు Stripeకు ఇంకా కొన్ని వివరాలు కావాలి.</string>
+    <string name="pay_connect_connected">Stripe కనెక్ట్ అయింది: కొనుగోలుదారులు మీ Stripe ఖాతాలోకి చెల్లిస్తారు.</string>
+    <string name="pay_connect_test_mode">(టెస్ట్ మోడ్)</string>
+    <string name="pay_connect_disconnect">డిస్‌కనెక్ట్ చేయండి</string>
+    <string name="pay_connect_disconnect_title">Stripeను డిస్‌కనెక్ట్ చేయాలా?</string>
+    <string name="pay_connect_disconnect_message">మీరు మళ్లీ కనెక్ట్ చేసే వరకు కొనుగోలుదారులు చెల్లించలేరు. మీ Stripe ఖాతా మాత్రం మారదు.</string>
+</resources>

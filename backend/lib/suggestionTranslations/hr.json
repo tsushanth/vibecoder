@@ -1,0 +1,302 @@
+[
+  {
+    "en": "Portfolio Site",
+    "src": "2e263e5519b3543d",
+    "label": "Portfolio stranica",
+    "prompt": "Napravi osobnu portfolio web-stranicu s tamnom temom, animiranom naslovnom sekcijom, galerijom projekata s efektima pri prelasku mišem, sekcijom vještina i funkcionalnim kontaktnim obrascem"
+  },
+  {
+    "en": "Task Manager",
+    "src": "f8c4e3d8bec9a3df",
+    "label": "Upravitelj zadataka",
+    "prompt": "Napravi upravitelj zadataka po metodi Kanban sa stupcima koji se povlače i ispuštaju (Za napraviti, U tijeku, Gotovo), mogućnošću dodavanja/uređivanja/brisanja zadataka, oznakama prioriteta i spremanjem u lokalnu pohranu"
+  },
+  {
+    "en": "E-Commerce Store",
+    "src": "150a722d884c01db",
+    "label": "Web trgovina",
+    "prompt": "Napravi modernu stranicu proizvoda web trgovine s galerijom slika, odabirom veličine, gumbom za dodavanje u košaricu, sekcijom recenzija kupaca i responzivnim prikazom za mobitele"
+  },
+  {
+    "en": "Analytics Dashboard",
+    "src": "23bcc1dad93a6812",
+    "label": "Analitička nadzorna ploča",
+    "prompt": "Napravi analitičku nadzornu ploču s bočnom navigacijom, karticama s grafikonima metrika prihoda/korisnika/narudžbi, tablicom podataka sa sortiranjem i tamnom profesionalnom temom"
+  },
+  {
+    "en": "Restaurant Menu",
+    "src": "072b402da1d563c5",
+    "label": "Jelovnik restorana",
+    "prompt": "Napravi web-stranicu restorana s naslovnom slikom, interaktivnim jelovnikom s kategorijama i filtriranjem, obrascem za rezervaciju, galerijom fotografija i rezerviranim mjestom za ugrađenu kartu Google Maps"
+  },
+  {
+    "en": "Quiz Game",
+    "src": "f9c1a69d374c389a",
+    "label": "Kviz igra",
+    "prompt": "Napravi interaktivnu kviz igru s pitanjima s višestrukim izborom, praćenjem bodova, mjeračem vremena, trakom napretka, zaslonom s rezultatima i gumbom za dijeljenje te šarenim animacijama"
+  },
+  {
+    "en": "Recipe Finder",
+    "src": "06ce23414f45c27d",
+    "label": "Tražilica recepata",
+    "prompt": "Napravi aplikaciju za pretraživanje recepata s filtriranjem prema sastojcima, uputama za kuhanje korak po korak, spremanjem omiljenih recepata i toplim dizajnom s kuhinjskom tematikom"
+  },
+  {
+    "en": "Weather Dashboard",
+    "src": "c4b52aa791c6e4b9",
+    "label": "Vremenska prognoza",
+    "prompt": "Napravi aplikaciju za vremensku prognozu koja pomoću geolokacije prikazuje trenutačne uvjete i prognozu za 5 dana, s temperaturom, vlagom, brzinom vjetra, ikonama vremena i urednim rasporedom kartica"
+  },
+  {
+    "en": "Habit Tracker",
+    "src": "321862943db7e012",
+    "label": "Praćenje navika",
+    "prompt": "Napravi aplikaciju za praćenje navika u kojoj svakoj navici raste virtualna biljka ovisno o dosljednosti, s brojačima uzastopnih dana, tjednim grafikonima napretka i vrtnom estetikom"
+  },
+  {
+    "en": "Mood Journal",
+    "src": "1ca9e27ac6acec0d",
+    "label": "Dnevnik raspoloženja",
+    "prompt": "Napravi dnevnik raspoloženja u kojem korisnici bilježe dnevne emocije u unosima označenima bojama, pišu razmišljanja, prate trendove raspoloženja kroz vrijeme i izvoze svoju povijest"
+  },
+  {
+    "en": "Pomodoro Timer",
+    "src": "678f882834981c01",
+    "label": "Pomodoro timer",
+    "prompt": "Napravi Pomodoro timer za produktivnost s prilagodljivim intervalima rada/pauze, brojačem sesija, integracijom s popisom zadataka, ambijentalnim zvukovima i minimalističkim dizajnom za fokus"
+  },
+  {
+    "en": "Budget Planner",
+    "src": "94a05d30b83d72a0",
+    "label": "Planer proračuna",
+    "prompt": "Napravi osobni planer proračuna s praćenjem prihoda i rashoda, raščlambom po kategorijama s tortnim grafikonima, mjesečnim pregledima, ciljevima štednje i urednim modernim sučeljem"
+  },
+  {
+    "en": "Flashcard App",
+    "src": "69eaac4cdd8742a2",
+    "label": "Kartice za učenje",
+    "prompt": "Napravi aplikaciju s karticama za učenje uz ponavljanje u razmacima, izradom špilova, animacijama okretanja, ocjenjivanjem težine, praćenjem napretka i brojačem uzastopnih dana učenja"
+  },
+  {
+    "en": "Music Player",
+    "src": "c61d6dc106a0a12f",
+    "label": "Glazbeni player",
+    "prompt": "Napravi sučelje glazbenog playera s prikazom omota albuma, kontrolama reprodukcije, upravljanjem popisima pjesama, vizualizacijom ekvilizatora i elegantnom tamnom temom s gradijentom"
+  },
+  {
+    "en": "Travel Planner",
+    "src": "47fbd6d7985d9f18",
+    "label": "Planer putovanja",
+    "prompt": "Napravi aplikaciju za planiranje putovanja s pretragom odredišta, izradom plana puta s danima koji se povlače i ispuštaju, popisom za pakiranje, praćenjem proračuna i dizajnom s motivom karte"
+  },
+  {
+    "en": "Fitness Logger",
+    "src": "f78a0145e13b1a71",
+    "label": "Dnevnik treninga",
+    "prompt": "Napravi aplikaciju za praćenje treninga s bibliotekom vježbi, bilježenjem serija/ponavljanja, grafikonima napretka, osobnim rekordima, timerom za odmor i energičnim sportskim dizajnom"
+  },
+  {
+    "en": "Landing Page",
+    "src": "9ecac21f8da32c1b",
+    "label": "Landing stranica",
+    "prompt": "Napravi landing stranicu za SaaS s animiranom naslovnom sekcijom, karticama značajki, tablicom cijena, vrtuljkom preporuka korisnika, FAQ harmonikom i pozivom na akciju s prijavom putem e-pošte"
+  },
+  {
+    "en": "Chat Interface",
+    "src": "72f9699fc2744788",
+    "label": "Sučelje za chat",
+    "prompt": "Napravi sučelje za chat u stvarnom vremenu s oblačićima poruka, indikatorima tipkanja, biračem emojija, pregledima privitaka i urednim dizajnom inspiriranim aplikacijom WhatsApp"
+  },
+  {
+    "en": "Notes App",
+    "src": "9a631b5d046dadbe",
+    "label": "Aplikacija za bilješke",
+    "prompt": "Napravi aplikaciju za bilješke u formatu markdown s bočnom navigacijom, uređivanjem obogaćenog teksta, organizacijom pomoću oznaka, pretraživanjem i minimalističkim dizajnom inspiriranim alatom Notion"
+  },
+  {
+    "en": "Photo Gallery",
+    "src": "35ecf3a9cc53b369",
+    "label": "Galerija fotografija",
+    "prompt": "Napravi galeriju fotografija s mrežom u masonry rasporedu, preglednikom preko cijelog zaslona (lightbox), organizacijom u albume, prijenosom povlačenjem i ispuštanjem te glatkim prijelaznim animacijama"
+  },
+  {
+    "en": "Booking System",
+    "src": "64d2f3131361884f",
+    "label": "Sustav rezervacija",
+    "prompt": "Napravi aplikaciju za rezervaciju usluga s kalendarom za odabir datuma, odabirom termina, popisom usluga, potvrdom rezervacije i profesionalnim urednim dizajnom"
+  },
+  {
+    "en": "Social Feed",
+    "src": "0df681629aa7ab95",
+    "label": "Društveni feed",
+    "prompt": "Napravi feed društvene mreže s karticama objava, lajkovima i komentarima, avatarima korisnika, beskonačnim pomicanjem, trakom priča na vrhu i modernim izgledom inspiriranim aplikacijom Instagram"
+  },
+  {
+    "en": "Code Playground",
+    "src": "2d5fd52684dc5bf3",
+    "label": "Editor koda uživo",
+    "prompt": "Napravi editor koda uživo s karticama HTML/CSS/JS, pločom za pregled u stvarnom vremenu, isticanjem sintakse, dijeljenjem koda i tamnom temom inspiriranom editorom VS Code"
+  },
+  {
+    "en": "Movie Browser",
+    "src": "f302b23dcfd3448a",
+    "label": "Preglednik filmova",
+    "prompt": "Napravi aplikaciju za otkrivanje filmova s vrtuljkom popularnih naslova, filtriranjem po žanru, karticama s detaljima filmova i ocjenama, popisom za gledanje i tamnom temom inspiriranom servisom Netflix"
+  },
+  {
+    "en": "Resume Builder",
+    "src": "8c2bdcf229022dda",
+    "label": "Izrada životopisa",
+    "prompt": "Napravi alat za izradu životopisa s odjeljcima obrasca za iskustvo, obrazovanje i vještine, pregledom uživo, izborom više predložaka i prikazom za izvoz u stilu PDF-a"
+  },
+  {
+    "en": "Countdown Timer",
+    "src": "371e3012669aaa4c",
+    "label": "Odbrojavanje",
+    "prompt": "Napravi aplikaciju za odbrojavanje do događaja s više odbrojavanja, vlastitim pozadinskim slikama za svaki događaj, mogućnošću dijeljenja i animiranim brojkama u stilu preklopnog sata"
+  },
+  {
+    "en": "Drawing Canvas",
+    "src": "50ebfe58215a68e5",
+    "label": "Platno za crtanje",
+    "prompt": "Napravi aplikaciju za crtanje s alatima kistova, biračem boja, poništavanjem/ponavljanjem, podrškom za slojeve, promjenom veličine platna i mogućnošću spremanja crteža kao PNG"
+  },
+  {
+    "en": "Crypto Tracker",
+    "src": "c9ac4f983ca6d3e0",
+    "label": "Praćenje kriptovaluta",
+    "prompt": "Napravi nadzornu ploču za kriptovalute s karticama cijena uživo, sparkline grafikonima, praćenjem portfelja, popisom praćenja, postavljanjem upozorenja na cijenu i futurističkom tamnom temom"
+  },
+  {
+    "en": "Survey Builder",
+    "src": "4aa02084f5835e1f",
+    "label": "Izrada anketa",
+    "prompt": "Napravi alat za izradu obrazaca/anketa s vrstama pitanja koje se povlače i ispuštaju, načinom pregleda, sažetkom odgovora i urednim dizajnom inspiriranim alatom Typeform"
+  },
+  {
+    "en": "Podcast Player",
+    "src": "60e3c72c37d1cdb8",
+    "label": "Podcast player",
+    "prompt": "Napravi podcast player s popisom epizoda, kontrolama brzine reprodukcije, oznakama poglavlja, upravljanjem redom reprodukcije i minimalističkim dizajnom usmjerenim na zvuk"
+  },
+  {
+    "en": "Grocery List",
+    "src": "89cff335db6b397c",
+    "label": "Popis za kupnju",
+    "prompt": "Napravi pametnu aplikaciju s popisom za kupnju uz grupiranje po kategorijama, podešavanje količina, označavanje kupljenih stavki, prijedloge često kupljenih proizvoda i svjež dizajn s motivima voća i povrća"
+  },
+  {
+    "en": "Color Palette",
+    "src": "75b851640887eaf2",
+    "label": "Paleta boja",
+    "prompt": "Napravi generator paleta boja s nasumičnim stvaranjem paleta, pravilima harmonije boja, kopiranjem hex kodova, spremanjem paleta i glatkim pregledima gradijenata"
+  },
+  {
+    "en": "Blog Platform",
+    "src": "0b31b043cfbe8714",
+    "label": "Blog platforma",
+    "prompt": "Napravi blog s popisom članaka, procjenom vremena čitanja, filtriranjem po oznakama, prekidačem tamnog/svijetlog načina i urednim dizajnom usmjerenim na tipografiju inspiriranim platformom Medium"
+  },
+  {
+    "en": "Meditation App",
+    "src": "79b0f20cee5217e5",
+    "label": "Aplikacija za meditaciju",
+    "prompt": "Napravi timer za meditaciju s vođenom animacijom disanja, ambijentalnim zvukovima prirode, poviješću sesija, praćenjem uzastopnih dana i smirujućim dizajnom u zen stilu"
+  },
+  {
+    "en": "Typing Speed",
+    "src": "5a42222f07efa8ee",
+    "label": "Brzina tipkanja",
+    "prompt": "Napravi test brzine tipkanja s nasumičnim odlomcima teksta, brojačem WPM uživo, praćenjem točnosti, ljestvicom najboljih rezultata i retro dizajnom u stilu terminala"
+  },
+  {
+    "en": "Event Board",
+    "src": "9fc6ac4a45eff69d",
+    "label": "Ploča događanja",
+    "prompt": "Napravi oglasnu ploču događanja u zajednici s karticama događanja, filtriranjem po datumu, oznakama kategorija, gumbima za potvrdu dolaska, pregledima lokacije na karti i živopisnim dizajnom u stilu plakata"
+  },
+  {
+    "en": "Invoice Maker",
+    "src": "848b4386d21f407a",
+    "label": "Izrada računa",
+    "prompt": "Napravi generator računa s obrascem za podatke o klijentu, tablicom stavki, izračunom poreza, pregledom PDF-a i profesionalnim poslovnim dizajnom"
+  },
+  {
+    "en": "Reading List",
+    "src": "777f3a3785311f76",
+    "label": "Popis za čitanje",
+    "prompt": "Napravi aplikaciju za praćenje knjiga sa statusom čitanja, ocjenama u zvjezdicama, bilješkama za svaku knjigu, statistikom čitanja i toplim dizajnom u stilu knjižnice"
+  },
+  {
+    "en": "Password Gen",
+    "src": "3559775718afa062",
+    "label": "Generator lozinki",
+    "prompt": "Napravi generator lozinki s klizačem za duljinu, prekidačima vrsta znakova, mjeračem jačine, gumbom za kopiranje, poviješću lozinki i tamnim dizajnom sa sigurnosnom tematikom"
+  },
+  {
+    "en": "Pet Dashboard",
+    "src": "ce3d3564a1847e13",
+    "label": "Kućni ljubimci",
+    "prompt": "Napravi aplikaciju za brigu o kućnim ljubimcima s rasporedima hranjenja, kalendarom posjeta veterinaru, podsjetnicima za lijekove, galerijom fotografija za svakog ljubimca i razigranim dizajnom s otiscima šapa"
+  },
+  {
+    "en": "Kanban Board",
+    "src": "5cfe206e8cf5db89",
+    "label": "Kanban ploča",
+    "prompt": "Napravi ploču za upravljanje projektima s prilagodljivim stupcima, karticama zadataka s oznakama i rokovima, povlačenjem i ispuštanjem, avatarima članova i dizajnom inspiriranim alatom Trello"
+  },
+  {
+    "en": "Language Cards",
+    "src": "95221a29fab84abf",
+    "label": "Kartice za jezike",
+    "prompt": "Napravi aplikaciju s karticama za učenje jezika sa špilovima vokabulara, vodičem za izgovor, ponavljanjem u razmacima, dnevnim ciljevima i šarenim edukativnim dizajnom"
+  },
+  {
+    "en": "Meal Planner",
+    "src": "ffb68b8342075fa3",
+    "label": "Planer obroka",
+    "prompt": "Napravi aplikaciju za tjedno planiranje obroka s mjestima za recepte koja se povlače i ispuštaju, automatski generiranim popisima za kupnju, nutritivnim sažecima i svježim dizajnom inspiriranim fotografijom hrane"
+  },
+  {
+    "en": "Pixel Art Editor",
+    "src": "e400f99ba6660a20",
+    "label": "Pixel art editor",
+    "prompt": "Napravi editor za pixel art s platnom u obliku mreže, paletom boja, alatima kista i ispune, okvirima animacije, izvozom u sprite sheet i retro sučeljem u 8-bitnom stilu"
+  },
+  {
+    "en": "Expense Splitter",
+    "src": "38ae736eb7ef853b",
+    "label": "Dijeljenje troškova",
+    "prompt": "Napravi aplikaciju za dijeljenje računa u grupama sa stavkama troškova, jednakom ili prilagođenom podjelom, tekućim saldima, praćenjem podmirivanja dugova i prijateljskim društvenim dizajnom"
+  },
+  {
+    "en": "Mood Playlist",
+    "src": "a262d4f3a4181c81",
+    "label": "Playlista po raspoloženju",
+    "prompt": "Napravi alat za izradu playlista prema raspoloženju u kojem korisnici biraju emocije na kotaču, dobivaju prijedloge pjesama s omotima albuma i stvaraju playliste za dijeljenje, uz tamno sučelje inspirirano aplikacijom Spotify"
+  },
+  {
+    "en": "Daily Standup",
+    "src": "8049cfdee8b5df06",
+    "label": "Dnevni standup",
+    "prompt": "Napravi alat za praćenje dnevnih standupova u kojem članovi tima bilježe što su radili jučer, što rade danas i što ih koči, s pregledom povijesti, pregledom tima i urednim dizajnom inspiriranim alatom Slack"
+  },
+  {
+    "en": "Emoji Kitchen",
+    "src": "8643d7ec35e1b1d7",
+    "label": "Emoji Kitchen",
+    "prompt": "Napravi zabavnu aplikaciju za miješanje emojija u kojoj korisnici spajaju dva emojija u nove kombinirane dizajne, pregledavaju kombinacije, dijele rezultate, uz razigrano šareno sučelje"
+  },
+  {
+    "en": "Plant Identifier",
+    "src": "953a5932b100ed87",
+    "label": "Prepoznavanje biljaka",
+    "prompt": "Napravi aplikaciju za njegu biljaka s bibliotekom biljaka, podsjetnicima za zalijevanje, fotodnevnikom rasta, savjetima za njegu i bujnim botaničkim dizajnom u zelenim tonovima"
+  },
+  {
+    "en": "Debate Timer",
+    "src": "6768ce2f1312bca9",
+    "label": "Timer za debatu",
+    "prompt": "Napravi timer za debatu/govor s podesivim rundama, praćenjem govornika, zvukovima zvona, karticama za bodovanje i profesionalnim tamnim dizajnom s motivom govornice"
+  }
+]

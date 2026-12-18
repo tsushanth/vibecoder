@@ -46,7 +46,7 @@
       "manage": "管理",
       "startBuilding": "建立應用",
       "manageOpening": "正在開啟…",
-      "manageNone": "此套餐是在 Android 或 iOS 應用中購買的。請在 Google Play 或 App Store 中管理。",
+      "manageNone": "此套餐是在 Android 應用中購買的。請在 Google Play 中管理。",
       "manageFailed": "帳單功能暫時無法使用。請幾分鐘後重試。"
     },
     "page": {

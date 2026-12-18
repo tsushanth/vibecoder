@@ -38,6 +38,9 @@ class AppsViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(AppsUiState())
     val uiState: StateFlow<AppsUiState> = _uiState.asStateFlow()
 
+    /** Apps whose delete is in flight: kept off the list even if a refresh that started before the delete still returns them. */
+    private val deleting = mutableSetOf<String>()
+
     init {
         loadProjects()
     }
@@ -49,7 +52,7 @@ class AppsViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = it.projects.isEmpty(), isRefreshing = it.projects.isNotEmpty()) }
 
             try {
-                val projects = projectRepository.getMyProjects(userId)
+                val projects = projectRepository.getMyProjects(userId).filter { it.id !in deleting }
                 Log.d("Apps", "Loaded ${projects.size} projects: ${projects.map { "${it.title.take(20)}(${it.status})" }}")
 
                 // Notify if any previously-building project is now ready
@@ -161,14 +164,18 @@ class AppsViewModel @Inject constructor(
     fun deleteProject(projectId: String) {
         val userId = authRepository.currentUser?.uid ?: return
 
+        // Off the list at once (the server's delete also takes the site, domain and repo down, which can take a while), then the
+        // list is read again so it shows what the server has. A failed delete brings the app back with the error.
+        deleting += projectId
+        _uiState.update { state -> state.copy(projects = state.projects.filter { it.id != projectId }) }
         viewModelScope.launch {
             try {
                 projectRepository.deleteProject(projectId, userId)
-                _uiState.update { state ->
-                    state.copy(projects = state.projects.filter { it.id != projectId })
-                }
             } catch (e: Exception) {
                 _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_delete_failed, e.message ?: "")) }
+            } finally {
+                deleting -= projectId
+                loadProjects()
             }
         }
     }

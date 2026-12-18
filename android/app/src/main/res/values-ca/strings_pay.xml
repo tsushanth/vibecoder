@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">Els pagaments estan desactivats: connecta Stripe per cobrar</string>
+    <string name="pay_banner_body">La teva app té un botó de compra, però no pot entrar diners fins que afegeixis la teva clau secreta de Stripe. Mentrestant, els compradors veuen un error.</string>
+    <string name="pay_banner_tried">Persones que han intentat comprar els últims 7 dies: %1$d</string>
+    <string name="pay_banner_step1">1. Al tauler de Stripe, obre Developers → API keys i copia la clau secreta.</string>
+    <string name="pay_banner_step2">2. Comença amb una clau de prova (comença per sk_test_) i fes una compra amb una targeta de prova de Stripe.</string>
+    <string name="pay_banner_step3">3. Afegeix a Stripe (Developers → Webhooks) l\'adreça del webhook que es mostra a sota i enganxa el seu secret de signatura, perquè es registrin les comandes pagades.</string>
+    <string name="pay_banner_action">Afegeix la meva clau de Stripe</string>
+    <string name="pay_connect_body">Connecta el teu compte de Stripe perquè els compradors puguin pagar. Fins aleshores, veuran un error.</string>
+    <string name="pay_connect_action">Connecta amb Stripe</string>
+    <string name="pay_connect_pending">Stripe encara necessita algunes dades abans que puguin començar els pagaments.</string>
+    <string name="pay_connect_connected">Stripe connectat: els compradors paguen al teu compte de Stripe.</string>
+    <string name="pay_connect_test_mode">(mode de prova)</string>
+    <string name="pay_connect_disconnect">Desconnecta</string>
+    <string name="pay_connect_disconnect_title">Vols desconnectar Stripe?</string>
+    <string name="pay_connect_disconnect_message">Els compradors no podran pagar fins que tornis a connectar. El teu compte de Stripe no canvia.</string>
+</resources>

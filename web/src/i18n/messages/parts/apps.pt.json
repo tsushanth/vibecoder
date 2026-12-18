@@ -135,7 +135,19 @@
       "adding": "Adicionando...",
       "listTitle": "Mostrar no Explorar",
       "listHint": "Deixe outras pessoas encontrarem este app na página pública Explorar, onde podem abri-lo e remixá-lo. Seu nome aparece como primeiro nome e inicial. Desativado por padrão.",
-      "listFailed": "A configuração não foi salva. Tente novamente."
+      "listFailed": "A configuração não foi salva. Tente novamente.",
+      "linkLabel": "O link do seu app",
+      "visibility": "Visível para qualquer pessoa com o link.",
+      "visibilityListed": "Também aparece no Explorar.",
+      "visibilityNotListed": "Não aparece no Explorar.",
+      "security": {
+        "heading": "Verificação de segurança",
+        "clean": "Nenhum problema de segurança encontrado",
+        "hint": "Você ainda pode publicar. Para corrigir, peça a mudança no chat.",
+        "public_admin": "Uma página de administração que qualquer pessoa pode abrir",
+        "secret_in_code": "Há uma chave ou senha escrita no código",
+        "anyone_can_delete": "Qualquer pessoa pode apagar registros"
+      }
     },
     "explore": {
       "title": "Explorar",

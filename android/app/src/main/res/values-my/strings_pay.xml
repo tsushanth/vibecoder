@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">ငွေပေးချေမှု ပိတ်ထားသည်- ငွေရရန် Stripe ချိတ်ဆက်ပါ</string>
+    <string name="pay_banner_body">သင့်အက်ပ်တွင် ဝယ်ရန်ခလုတ် ရှိသော်လည်း သင့်ကိုယ်ပိုင် Stripe လျှို့ဝှက်ကီး မထည့်မချင်း ငွေဝင်၍ မရပါ။ ထိုအချိန်အထိ ဝယ်သူများ အမှားကို မြင်ရပါမည်။</string>
+    <string name="pay_banner_tried">ပြီးခဲ့သည့် 7 ရက်အတွင်း ဝယ်ရန် ကြိုးစားသူများ- %1$d</string>
+    <string name="pay_banner_step1">1. သင့် Stripe ဒက်ရှ်ဘုတ်တွင် Developers → API keys ကိုဖွင့်ပြီး လျှို့ဝှက်ကီးကို ကူးယူပါ။</string>
+    <string name="pay_banner_step2">2. စမ်းသပ်ကီး (sk_test_ ဖြင့်စသည်) ဖြင့် စတင်ပြီး Stripe စမ်းသပ်ကတ်ဖြင့် ဝယ်ယူမှုကို စမ်းကြည့်ပါ။</string>
+    <string name="pay_banner_step3">3. အောက်တွင်ပြထားသော webhook လိပ်စာကို Stripe (Developers → Webhooks) တွင်ထည့်ပြီး ၎င်း၏ လက်မှတ်လျှို့ဝှက်ချက်ကို ကူးထည့်ပါ၊ သို့မှသာ ငွေပေးပြီးသော အော်ဒါများ မှတ်တမ်းတင်မည်။</string>
+    <string name="pay_banner_action">ကျွန်ုပ်၏ Stripe ကီး ထည့်ရန်</string>
+    <string name="pay_connect_body">ဝယ်သူများ ငွေပေးချေနိုင်ရန် သင့် Stripe အကောင့်ကို ချိတ်ဆက်ပါ။ ထိုအချိန်အထိ ၎င်းတို့ အမှားတစ်ခု မြင်ရပါမည်။</string>
+    <string name="pay_connect_action">Stripe နှင့် ချိတ်ဆက်ရန်</string>
+    <string name="pay_connect_pending">ငွေပေးချေမှုများ မစတင်မီ Stripe သည် အသေးစိတ်အချက်အချို့ ထပ်လိုအပ်နေသေးသည်။</string>
+    <string name="pay_connect_connected">Stripe ချိတ်ဆက်ပြီး- ဝယ်သူများသည် သင့် Stripe အကောင့်သို့ ငွေပေးချေသည်။</string>
+    <string name="pay_connect_test_mode">(စမ်းသပ်မုဒ်)</string>
+    <string name="pay_connect_disconnect">ချိတ်ဆက်မှုဖြုတ်ရန်</string>
+    <string name="pay_connect_disconnect_title">Stripe ချိတ်ဆက်မှု ဖြုတ်မလား။</string>
+    <string name="pay_connect_disconnect_message">သင် ပြန်ချိတ်ဆက်သည်အထိ ဝယ်သူများ ငွေပေးချေ၍ မရပါ။ သင့် Stripe အကောင့်ကိုယ်တိုင် မပြောင်းလဲပါ။</string>
+</resources>

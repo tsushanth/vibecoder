@@ -14,7 +14,9 @@
       "voice": "Entrada por voz",
       "stopVoice": "Parar entrada por voz",
       "count": "{count} de {max} caracteres",
-      "offTopic": "Isso parece uma pergunta ou um tema. Descreva o que o app deve fazer, por exemplo um registro de operações que mostre sua taxa de acerto."
+      "offTopic": "Isso parece uma pergunta ou um tema. Descreva o que o app deve fazer, por exemplo um registro de operações que mostre sua taxa de acerto.",
+      "buildsLeft": "Restam {left} de {limit} criações hoje",
+      "buildsNone": "Nenhuma criação restante hoje. Amanhã você terá {limit} novas."
     },
     "ideas": {
       "title": "Experimente uma ideia",
@@ -90,12 +92,14 @@
       "complete": "Criação concluída",
       "failed": "Criação interrompida",
       "working": "Trabalhando nisso",
-      "phase": {
-        "generate": "Gerar",
-        "validate": "Validar",
-        "fix": "Corrigir",
-        "polish": "Refinar",
-        "verify": "Verificar"
+      "stage": {
+        "queued": "Aguardando início",
+        "generating": "Escrevendo seu app",
+        "checking": "Verificando se funciona",
+        "repairing": "Corrigindo o que a verificação encontrou",
+        "done": "Pronto",
+        "recheck": "Verificando a correção",
+        "changing": "Aplicando sua alteração"
       },
       "cancel": "Cancelar criação",
       "endedEarly": "A criação parou antes de terminar. Edite a descrição e tente de novo.",

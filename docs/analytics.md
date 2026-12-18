@@ -141,6 +141,43 @@ from vibebuild_app_visits v join projects p on p.id = v.project_id
 group by 1 order by 1 desc limit 30;
 ```
 
+## Visitor analytics inside published apps
+
+Migration `20261216000000_app_visitor_analytics.sql`. Same beacon and same exclusions as the visit count above, plus a visitor id:
+a random 32-hex value the page keeps in localStorage (`__vb_vid`) on the app's own address. The database keeps only
+`sha256(project_id:id)` (first 32 hex), so one browser has unrelated hashes in different apps; hashes are deleted 90 days after the
+last visit (opportunistically, inside `vibebuild_record_app_view`).
+- `vibebuild_app_traffic_daily` (`project_id`, `day`, `pageviews`, `visitors`, `returning_visitors`): every counted page load is a
+  page view (cap 300 per address per app per day); `visitors` is distinct hashes that day; `returning_visitors` those first seen on
+  an earlier day. Pages cached before the id existed send no id: page views only.
+- `vibebuild_app_visitors` (`project_id`, `visitor_hash`, `first_day`, `last_day`).
+- `vibebuild_app_event_daily` (`project_id`, `day`, `event`, `count`): `window.vibeTrack("name")` (also `vibe.track` when the SDK is
+  on the page), POST `/__vb/event`. Name only (`[a-z0-9_-]{1,40}`), at most 50 names per app per day, 500 events per address per
+  app per day, 100 per page load.
+- Read: `GET /api/projects/:id/analytics?days=7|30|90` (creator only, RPC `vibebuild_app_analytics`), shown at the top of the web
+  Data panel. Metrics `pageviews`, `visitors`, `returning`, `signups` (new rows in `platform.end_users` for the app's published
+  names), each as totals plus a daily series; the window totals for visitors and returning are distinct over the window.
+
+## Exported Android apps (APKs)
+
+Migration `20261217000200_apk_usage.sql`. An exported APK loads its pages from inside the APK, so the visit beacon above never fires.
+- Opens: the API adds a script to the bundle's root `index.html` before the build worker packs it (`backend/lib/apkUsage.js`,
+  `withApkPing`), so the legacy shell and the Capacitor shell both carry it; nothing changes on the build box. First open makes a random
+  32-hex install id in the WebView's localStorage (`__vb_iid`); a few seconds after start, at most once per UTC day (`__vb_iid_day`,
+  set only once the post went out), it sends a no-cors `POST https://vibecoder-api.fly.dev/api/apk/open` with `p=<project id>&i=<id>`.
+  Offline or blocked: nothing, next open retries. `APK_OPEN_PING=off` on vibecoder-api stops adding it to new exports.
+- `vibebuild_app_installs` (`project_id`, `install_hash` = first 32 hex of `sha256(project_id:apk:id)`, `first_day`, `last_day`;
+  deleted 180 days after the last open) and `vibebuild_app_apk_daily` (`project_id`, `day`, `installs` = first opens, `opens` =
+  distinct installs that opened that day, `downloads`). Cap: 300 opens per address per app per day (in-memory keyed digest).
+- Downloads: every APK file the API hands out. The link form now returns `/api/apk/download/<signed token>` (HMAC with
+  `INTERNAL_SECRET`, same 10-minute life), which counts once per link and redirects to a fresh 60-second storage link; the inline
+  form counts on delivery. These are the creator's own downloads: nobody else gets an APK from us, so installs on other phones show
+  up only as installs/opens.
+- Read: the `apk` block of `GET /api/projects/:id/analytics` (RPC `vibebuild_app_apk_usage`): totals `installs`, `active` (distinct
+  installs that opened in the window), `opens`, `downloads`. Shown under Visitors in the web Data panel and the Android Visitors card.
+- Only exports made after this ships carry the script. Exports whose app has a Content-Security-Policy without
+  `connect-src https://vibecoder-api.fly.dev` will not report.
+
 ## Notices
 
 ```sql

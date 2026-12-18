@@ -58,16 +58,60 @@ test('TTL sweep drops entries idle > 1h only', () => {
     assert.equal(I.buildProgress.size, 0);
 });
 
-test('payload: derived phase timeline from elapsed time when no worker events', () => {
+test('payload: no timers. With no reported stage the build is "working", the same at any elapsed time', () => {
     const now = 1_000_000_000_000;
     const at = (s) => I.buildProgressPayload({ status: 'building', createdAt: new Date(now - s * 1000).toISOString(), entry: null, now });
-    const expect = [[0, 'generate'], [59, 'generate'], [60, 'validate'], [70, 'fix'], [95, 'polish'], [125, 'verify'], [140, 'package'], [9999, 'package']];
-    for (const [s, phase] of expect) assert.equal(at(s).phase, phase, `t=${s}`);
-    assert.equal(at(0).percent, 0);
-    assert.equal(at(75).percent, Math.round(75 / 150 * 95));
-    assert.equal(at(9999).percent, 95, 'derived percent capped at 95');
-    assert.equal(at(-50).percent, 0, 'future createdAt clamps to 0');
-    assert.deepEqual(at(10).events, []);
+    for (const s of [0, 59, 60, 95, 140, 9999, -50]) {
+        const p = at(s);
+        assert.deepEqual([p.stage, p.phase, p.percent, p.repaired], ['working', 'generate', 0, false], `t=${s}`);
+        assert.deepEqual(p.events, []);
+    }
+    assert.equal(I.STAGE_VIEW.working.detail, 'Working on your app');
+});
+
+test('stages: queued until the build server takes it, then working, then what the worker reports', () => {
+    I.progressStart('s');
+    const pay = () => I.buildProgressPayload({ status: 'building', createdAt: null, entry: I.buildProgress.get('s') });
+    assert.deepEqual([pay().stage, pay().phase, pay().percent], ['queued', 'generate', 0]);
+    I.progressAccepted('s');
+    assert.equal(pay().stage, 'working');
+    I.progressRecord('s', { stage: 'generating', seq: 1 });
+    assert.deepEqual([pay().stage, pay().phase, pay().percent, pay().detail], ['generating', 'generate', 10, 'Writing your app']);
+    I.progressAccepted('s'); // a late accept never undoes a reported stage
+    assert.equal(pay().stage, 'generating');
+    I.progressRecord('s', { stage: 'checking', seq: 2 });
+    assert.deepEqual([pay().stage, pay().phase, pay().percent, pay().repaired], ['checking', 'validate', 60, false]);
+    I.progressRecord('s', { stage: 'repairing', seq: 3 });
+    assert.deepEqual([pay().stage, pay().phase, pay().percent, pay().repaired], ['repairing', 'fix', 75, true]);
+    I.progressRecord('s', { stage: 'checking', seq: 4 }); // the repair is checked again: the stage goes back, percent does not
+    assert.deepEqual([pay().stage, pay().phase, pay().percent, pay().repaired], ['checking', 'validate', 75, true]);
+    assert.deepEqual(pay().events.map((e) => e.stage), ['generating', 'checking', 'repairing', 'checking']);
+});
+
+test('stages: an update that arrives late (lower seq) is ignored; unknown stage names change nothing', () => {
+    I.progressStart('o');
+    I.progressRecord('o', { stage: 'repairing', seq: 3 });
+    I.progressRecord('o', { stage: 'checking', seq: 2 });
+    assert.equal(I.buildProgress.get('o').stage, 'repairing');
+    I.progressRecord('o', { stage: 'polishing', seq: 4 });
+    assert.equal(I.buildProgress.get('o').stage, 'repairing');
+    I.progressRecord('o', { phase: 'validate' }); // an old-style update still means a real stage
+    assert.equal(I.buildProgress.get('o').stage, 'checking');
+});
+
+test('stages: an update for a build this machine never saw start is a real stage, not "queued"', () => {
+    I.progressRecord('n', { stage: 'checking', seq: 1 });
+    assert.equal(I.buildProgress.get('n').stage, 'checking');
+    I.progressRecord('m', {});
+    assert.equal(I.buildProgress.get('m').stage, 'working');
+});
+
+test('payload: done and failed stages', () => {
+    I.progressStart('d'); I.progressRecord('d', { stage: 'repairing', seq: 1 });
+    const done = I.buildProgressPayload({ status: 'ready', createdAt: null, entry: I.buildProgress.get('d') });
+    assert.deepEqual([done.stage, done.phase, done.percent, done.repaired], ['done', 'ready', 100, true]);
+    const failed = I.buildProgressPayload({ status: 'failed', createdAt: null, entry: I.buildProgress.get('d') });
+    assert.deepEqual([failed.stage, failed.status], ['failed', 'failed']);
 });
 
 test('payload: worker entry wins, percent capped at 99 while building', () => {
