@@ -464,7 +464,7 @@ fun CreateScreen(
 
 /** How much of the description limit is used, and a plain note when something did not fit. */
 @Composable
-private fun PromptCounter(length: Int, cut: Boolean) {
+internal fun PromptCounter(length: Int, cut: Boolean) {
     val full = length >= PromptLimit.MAX_CHARS
     Column(modifier = Modifier.fillMaxWidth().padding(end = 8.dp), horizontalAlignment = Alignment.End) {
         Text(

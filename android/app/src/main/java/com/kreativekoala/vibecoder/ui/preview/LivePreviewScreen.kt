@@ -44,6 +44,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.kreativekoala.vibecoder.ui.create.PromptCounter
+import com.kreativekoala.vibecoder.ui.create.PromptLimit
 import com.kreativekoala.vibecoder.R
 import com.kreativekoala.vibecoder.data.model.TweakOutcome
 import com.kreativekoala.vibecoder.service.FirebaseAnalyticsHelper
@@ -97,6 +99,7 @@ fun LivePreviewScreen(
     val onRuntimeError: ((String) -> Unit)? = if (onFixErrors == null) null else { error -> runtimeErrors = PreviewErrors.add(runtimeErrors, error) }
     var subdomain by remember { mutableStateOf("") }
     var tweakText by remember { mutableStateOf(initialTweak.orEmpty()) }
+    var tweakCut by remember { mutableStateOf(false) } // the last edit did not fit (PromptLimit)
     var showTweakBar by remember { mutableStateOf(initialTweak != null) }
     val tweakFocusRequester = remember { FocusRequester() }
     val context = LocalContext.current
@@ -106,7 +109,9 @@ fun LivePreviewScreen(
 
     // Voice input
     val (_, launchSpeech) = rememberSpeechRecognizer { spokenText ->
-        tweakText = spokenText
+        val limited = PromptLimit.apply("", spokenText)
+        tweakText = limited.text
+        tweakCut = limited.cut
         showTweakBar = true
     }
 
@@ -602,6 +607,8 @@ fun LivePreviewScreen(
                             )
                         }
 
+                        if (tweakCut || PromptLimit.nearLimit(tweakText.length)) PromptCounter(tweakText.length, tweakCut)
+
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -610,7 +617,12 @@ fun LivePreviewScreen(
                         ) {
                             OutlinedTextField(
                                 value = tweakText,
-                                onValueChange = { tweakText = it; if (it.isBlank() && draftTweak != null) onDraftDropped() },
+                                onValueChange = {
+                                    val limited = PromptLimit.apply(tweakText, it)
+                                    tweakCut = limited.cut
+                                    tweakText = limited.text
+                                    if (limited.text.isBlank() && draftTweak != null) onDraftDropped()
+                                },
                                 modifier = Modifier
                                     .weight(1f)
                                     .focusRequester(tweakFocusRequester),
@@ -663,6 +675,7 @@ fun LivePreviewScreen(
                                     onClick = {
                                         onTweak(tweakText, if (initialTweak != null && tweakText == initialTweak) "suggestion" else null)
                                         tweakText = ""
+                                        tweakCut = false
                                     },
                                     enabled = tweakText.isNotBlank(),
                                     modifier = Modifier.size(40.dp)
