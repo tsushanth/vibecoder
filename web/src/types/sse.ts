@@ -4,6 +4,8 @@ export interface SSEStatusEvent {
   type: 'status';
   /** The real stage (queued, generating, checking, repairing) from a build server that reports it; absent from older ones. */
   stage?: string;
+  /** This app's own line for the stage, in the request's language (server switch PROGRESS_TEXT_ENABLED); absent otherwise. */
+  stageText?: string;
   phase: string;
   message: string;
   detail: string;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSteps, readStage } from './buildStage.ts';
+import { buildSteps, readStage, readStageText } from './buildStage.ts';
 
 const view = (steps: { key: string; state: string }[]) => steps.map((s) => `${s.key}:${s.state}`).join(' ');
 
@@ -29,4 +29,14 @@ test('buildSteps: ready marks the steps it went through done; failed stops at th
   assert.equal(view(buildSteps('checking', { outcome: 'failed' })), 'queued:done generating:done checking:stopped done:todo');
   assert.deepEqual(buildSteps('working', { outcome: 'ready' }), []);
   assert.deepEqual(buildSteps('working', { outcome: 'failed' }), []);
+});
+
+test('readStageText: this app\'s own line for the stage, as one plain bounded line; anything else is null', () => {
+  assert.equal(readStageText('Setting up the menu and the WhatsApp order…'), 'Setting up the menu and the WhatsApp order…');
+  assert.equal(readStageText('  two\nlines '), 'two lines');
+  assert.equal(readStageText(''), null);
+  assert.equal(readStageText('…'), null);
+  assert.equal(readStageText(42), null);
+  assert.equal(readStageText(undefined), null);
+  assert.ok(Array.from(readStageText('ж'.repeat(300)) as string).length <= 120);
 });

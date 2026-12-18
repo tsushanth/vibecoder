@@ -30,6 +30,9 @@ export function parseQuestion(raw: unknown): BuildQuestion | null {
 
 export interface ProgressAnswer {
   status?: string;
+  /** The real stage and this app's own line for it (lib/buildStage.ts). */
+  stage?: string;
+  stageText?: string;
   detail?: string;
   percent?: number;
   phase?: string;

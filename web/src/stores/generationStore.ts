@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { readStage, type BuildStage } from '@/lib/buildStage';
+import { readStage, readStageText, type BuildStage } from '@/lib/buildStage';
 
 interface GenerationState {
   isGenerating: boolean;
@@ -7,6 +7,8 @@ interface GenerationState {
   stage: BuildStage;
   /** A repair has happened in this build (the repair step stays visible). */
   repaired: boolean;
+  /** This app's own line for the current stage, in the request's language (lib/buildStage.ts readStageText); null: none yet. */
+  stageText: string | null;
   phase: string;
   message: string;
   detail: string;
@@ -26,6 +28,7 @@ interface GenerationState {
   setQueued: () => void;
   updateProgress: (data: {
     stage?: string;
+    stageText?: string;
     phase: string;
     message: string;
     detail: string;
@@ -49,6 +52,7 @@ const initialState = {
   isGenerating: false,
   stage: 'working' as BuildStage,
   repaired: false,
+  stageText: null as string | null,
   phase: '',
   message: '',
   detail: '',
@@ -81,6 +85,8 @@ export const useGenerationStore = create<GenerationState>((set) => ({
       return {
       stage,
       repaired: s.repaired || stage === 'repairing',
+      // a line belongs to the stage it came with: a new stage without one goes back to the step names
+      stageText: readStageText(data.stageText),
       phase: data.phase,
       message: data.message,
       detail: data.detail,

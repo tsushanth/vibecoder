@@ -31,7 +31,7 @@ interface GenerationProgressProps {
  */
 export function GenerationProgress({ stage = 'building', startedAt = null, finishedAt = null }: GenerationProgressProps) {
   const t = useTranslations();
-  const { stage: buildStage, repaired } = useGenerationStore();
+  const { stage: buildStage, repaired, stageText } = useGenerationStore();
   const building = stage === 'building';
   const [now, setNow] = useState(() => Date.now());
 
@@ -118,6 +118,8 @@ export function GenerationProgress({ stage = 'building', startedAt = null, finis
         </p>
       )}
 
+      {/* this app's own words for the step it is on (in the request's language); the step names above stay the record */}
+      {building && stageText && !recheck && <p className="mt-2 text-sm text-muted">{stageText}</p>}
       {recheck && <p className="mt-2 text-sm text-muted">{t('create.build.stage.recheck')}</p>}
     </div>
   );

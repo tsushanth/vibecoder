@@ -156,6 +156,19 @@ test('happy path: confirm, localized phase progress edits, then the preview link
     assert.equal(JSON.stringify(t.events.list).includes('habit'), false, 'no prompt text in events');
 });
 
+test('progress edits show this app\'s own line under the steps (HTML-escaped), and only the steps when there is none', async () => {
+    const line = 'Montando el menú <y> el pedido por WhatsApp…';
+    const t = setup({ script: [{ status: 'building', phase: 'generate', stage: 'generating', percent: 10, stageText: line }, { status: 'building', phase: 'validate', stage: 'checking', percent: 60 }, { status: 'ready' }] });
+    await t.bot.handleUpdate(msg('una tienda con pedidos por WhatsApp', { lang: 'es' }));
+    await settle();
+    const progress = t.api.edits().map((e) => e.text);
+    const first = progress.find((x) => x.includes('10%'));
+    assert.ok(first.includes('Generar'), 'the localized steps stay');
+    assert.ok(first.includes('<i>Montando el menú &lt;y&gt; el pedido por WhatsApp…</i>'), first);
+    const second = progress.find((x) => x.includes('60%'));
+    assert.ok(second && !second.includes('<i>'), 'a stage without a line shows only the steps');
+});
+
 test('failure path: a failed build edits the status message and records build_failed', async () => {
     const t = setup({ script: [{ status: 'building', phase: 'generate', percent: 5 }, { status: 'failed' }] });
     await t.bot.handleUpdate(msg('an app', { lang: 'fr' })); await settle();

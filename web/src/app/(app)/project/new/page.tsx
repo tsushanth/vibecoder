@@ -310,7 +310,7 @@ export default function NewProjectPage() {
     const end = await followBuild({
       read: () => readProgress(projectId, user.id),
       stopped: () => !isCurrent(),
-      onProgress: (p) => updateProgress({ phase: p.phase || 'generate', message: p.detail || '', detail: p.detail || '', progressPercent: p.percent || 0, progressEndPct: 95 }),
+      onProgress: (p) => updateProgress({ stage: p.stage, stageText: p.stageText, phase: p.phase || 'generate', message: p.detail || '', detail: p.detail || '', progressPercent: p.percent || 0, progressEndPct: 95 }),
     });
     if (end.kind === 'stopped') return;
     if (end.kind === 'question') {
@@ -418,6 +418,7 @@ export default function NewProjectPage() {
           } else if (event.type === 'status') {
             updateProgress({
               stage: event.stage,
+              stageText: event.stageText,
               phase: event.phase,
               message: event.message,
               detail: event.detail,
@@ -639,6 +640,7 @@ export default function NewProjectPage() {
         if (event.type === 'status') {
           updateProgress({
             stage: event.stage,
+            stageText: event.stageText,
             phase: event.phase,
             message: event.message,
             detail: event.detail,

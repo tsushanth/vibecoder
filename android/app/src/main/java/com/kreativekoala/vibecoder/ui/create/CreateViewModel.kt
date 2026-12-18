@@ -849,7 +849,7 @@ class CreateViewModel @Inject constructor(
 
     private fun applySseStatus(event: SseEvent.Status) {
         _uiState.update {
-            val msg = ServerProgressText.localize(appContext, event.phase, event.message.ifEmpty { event.detail })
+            val msg = ServerProgressText.lineOrLocalized(appContext, event.phase, event.message.ifEmpty { event.detail }, event.stageText)
             val events = if (msg.isNotEmpty() && it.buildEvents.lastOrNull()?.message != msg)
                 it.buildEvents + ProgressEvent(phase = event.phase, message = msg) else it.buildEvents
             val stage = event.stage?.let { s -> BuildStages.read(s) }
@@ -857,7 +857,7 @@ class CreateViewModel @Inject constructor(
                 buildPhase = event.phase.ifEmpty { it.buildPhase },
                 buildStage = stage ?: it.buildStage,
                 buildRepaired = it.buildRepaired || stage == "repairing",
-                buildDetail = ServerProgressText.localize(appContext, event.phase, event.detail.ifEmpty { event.message }),
+                buildDetail = ServerProgressText.lineOrLocalized(appContext, event.phase, event.detail.ifEmpty { event.message }, event.stageText),
                 progressPercent = maxOf(it.progressPercent, event.resolvedProgress()),
                 buildEvents = events
             )
@@ -892,7 +892,7 @@ class CreateViewModel @Inject constructor(
                                 buildPhase = p.phase.ifEmpty { it.buildPhase },
                                 buildStage = if (p.status.lowercase() == "building") BuildStages.read(p.stage) else it.buildStage,
                                 buildRepaired = it.buildRepaired || p.repaired,
-                                buildDetail = ServerProgressText.localize(appContext, p.phase, p.detail).ifEmpty { it.buildDetail },
+                                buildDetail = ServerProgressText.lineOrLocalized(appContext, p.phase, p.detail, p.stageText).ifEmpty { it.buildDetail },
                                 progressPercent = maxOf(it.progressPercent, p.percent),
                                 buildEvents = p.events?.takeIf { e -> e.isNotEmpty() }?.let { e -> ServerProgressText.localizeEvents(appContext, e) } ?: it.buildEvents
                             )
@@ -1363,7 +1363,7 @@ class CreateViewModel @Inject constructor(
                         is SseEvent.Queued -> { /* not used for tweaks */ }
                         is SseEvent.Status -> {
                             _uiState.update {
-                                it.copy(tweakPhase = ServerProgressText.localize(appContext, event.phase, event.detail.ifEmpty { event.message }, tweak = true))
+                                it.copy(tweakPhase = ServerProgressText.lineOrLocalized(appContext, event.phase, event.detail.ifEmpty { event.message }, event.stageText, tweak = true))
                             }
                         }
                         is SseEvent.Result -> {
