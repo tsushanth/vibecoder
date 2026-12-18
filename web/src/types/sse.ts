@@ -48,6 +48,8 @@ export interface SSEResultEvent {
   nextSteps?: unknown;
   /** Questions the build answered with a recommended default (shown after the build; parse with parseOpenQuestions). */
   openQuestions?: unknown;
+  /** What the build server tried on a new app (read with readSelfTest). Only sent to a client that listed "selfTest". */
+  selfTest?: unknown;
   summary?: unknown;
 }
 

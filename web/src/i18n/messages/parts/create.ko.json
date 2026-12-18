@@ -47,7 +47,15 @@
       "changed": "변경된 내용",
       "unchanged": "앱에서 변경된 것이 없습니다.",
       "unchecked": "아직 확인하지 않은 것",
-      "next": "다음 단계"
+      "next": "다음 단계",
+      "tryYourself": "직접 해 보세요",
+      "tested": "휴대폰 크기 화면에서 해 본 것",
+      "failed": "작동하지 않은 것",
+      "untested": "테스트하지 못한 것",
+      "passed": "작동함",
+      "repaired": "자동으로 고침",
+      "notWorking": "작동하지 않음",
+      "machine": "이 문장들은 기계 번역되었습니다."
     },
     "answer": {
       "hint": "답장하거나 만들 앱을 설명하세요"

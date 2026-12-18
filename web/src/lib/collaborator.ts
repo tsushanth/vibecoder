@@ -30,6 +30,45 @@ export function readNotes(raw: unknown): BuildNotes | null {
   return Object.keys(notes).length ? notes : null;
 }
 
+// "selfTest": after a new build, the build server tries the app at phone size (two visitors for a shared one, the main action and one more),
+// makes one repair attempt for what failed, and lists what it could not try. Only the sentences come from the server (in the request's
+// language); the headings are the site's.
+export const SELF_TEST_CAPABILITY = 'selfTest';
+
+export type SelfTestStatus = 'passed' | 'repaired' | 'failed' | 'not_repaired';
+
+/** What was tried on a new app, what did not work (after the one repair attempt) and what could not be tried. */
+export interface SelfTestList {
+  tested: { status: 'passed' | 'repaired'; text: string }[];
+  failed: { status: 'failed' | 'not_repaired'; text: string }[];
+  untested: string[];
+  /** The sentences were machine-translated. */
+  machine: boolean;
+  /** Language of the sentences, for `lang` on the list. */
+  lang?: string;
+}
+
+const MAX_SELF_TEST_LINES = 12;
+
+/** The list from a stream event, or null when there is nothing to show. Unknown statuses and blank sentences are dropped. */
+export function readSelfTest(raw: unknown): SelfTestList | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const items = (v: unknown) => (Array.isArray(v) ? v : []).filter((x): x is Record<string, unknown> => !!x && typeof x === 'object');
+  const tested = items(r.tested)
+    .map((x) => ({ status: x.status, text: words(x.text) }))
+    .filter((x): x is { status: 'passed' | 'repaired'; text: string } => (x.status === 'passed' || x.status === 'repaired') && !!x.text)
+    .slice(0, MAX_SELF_TEST_LINES);
+  const failed = items(r.failed)
+    .map((x) => ({ status: x.status, text: words(x.text) }))
+    .filter((x): x is { status: 'failed' | 'not_repaired'; text: string } => (x.status === 'failed' || x.status === 'not_repaired') && !!x.text)
+    .slice(0, MAX_SELF_TEST_LINES);
+  const untested = (Array.isArray(r.untested) ? r.untested : []).map(words).filter((x): x is string => !!x).slice(0, MAX_SELF_TEST_LINES);
+  if (!tested.length && !failed.length && !untested.length) return null;
+  const lang = words(r.lang);
+  return { tested, failed, untested, machine: r.machine === true, ...(lang && { lang }) };
+}
+
 /** One suggested next change. `label` and `prompt` are English from the server; the site may have its own words for `id`. */
 export interface NextStep {
   id: string;

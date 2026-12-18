@@ -47,7 +47,15 @@
       "changed": "Was sich geändert hat",
       "unchanged": "An der App wurde nichts geändert.",
       "unchecked": "Noch nicht geprüft",
-      "next": "Nächster Schritt"
+      "next": "Nächster Schritt",
+      "tryYourself": "Selbst ausprobieren",
+      "tested": "Auf einem Handy-Bildschirm ausprobiert",
+      "failed": "Hat nicht funktioniert",
+      "untested": "Konnte nicht getestet werden",
+      "passed": "Hat funktioniert",
+      "repaired": "Automatisch behoben",
+      "notWorking": "Hat nicht funktioniert",
+      "machine": "Diese Sätze wurden maschinell übersetzt."
     },
     "answer": {
       "hint": "Antworte oder beschreibe eine App"

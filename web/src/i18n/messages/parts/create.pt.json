@@ -47,7 +47,15 @@
       "changed": "O que mudou",
       "unchanged": "Nada foi alterado no app.",
       "unchecked": "Ainda não verificado",
-      "next": "Próximo passo"
+      "next": "Próximo passo",
+      "tryYourself": "Experimente você mesmo",
+      "tested": "Testado numa tela do tamanho de um celular",
+      "failed": "Não funcionou",
+      "untested": "Não foi possível testar",
+      "passed": "Funcionou",
+      "repaired": "Corrigido automaticamente",
+      "notWorking": "Não funcionou",
+      "machine": "Estas frases foram traduzidas automaticamente."
     },
     "answer": {
       "hint": "Responda ou descreva um app para criar"

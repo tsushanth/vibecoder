@@ -47,7 +47,15 @@
       "changed": "變更內容",
       "unchanged": "應用程式沒有任何變更。",
       "unchecked": "尚未檢查",
-      "next": "下一步"
+      "next": "下一步",
+      "tryYourself": "請自己試試",
+      "tested": "在手機尺寸的螢幕上試過",
+      "failed": "沒有成功",
+      "untested": "無法測試",
+      "passed": "正常",
+      "repaired": "已自動修復",
+      "notWorking": "沒有成功",
+      "machine": "這些句子是機器翻譯的。"
     },
     "answer": {
       "hint": "回覆，或描述想建立的應用程式"

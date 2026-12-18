@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { COLLAB_CAPABILITIES, changedApp, readNextSteps, readNotes, readReply, readSummary, versionAfter } from './collaborator.ts';
+import { COLLAB_CAPABILITIES, SELF_TEST_CAPABILITY, changedApp, readSelfTest, readNextSteps, readNotes, readReply, readSummary, versionAfter } from './collaborator.ts';
 import { SUPPORTED_LOCALES } from '../i18n/locales.ts';
 
 test('the site says it can show notes, an answer and next steps, and nothing it cannot', () => {
@@ -52,7 +52,7 @@ const part = (l: string) => JSON.parse(readFileSync(new URL(`../i18n/messages/pa
 for (const l of SUPPORTED_LOCALES) {
   test(`${l}: has the notes headings and the reply hint in its own words`, () => {
     const mine = part(l); const en = part('en');
-    assert.deepEqual(Object.keys(mine.notes), ['built', 'changed', 'unchanged', 'unchecked', 'next']);
+    assert.deepEqual(Object.keys(mine.notes), ['built', 'changed', 'unchanged', 'unchecked', 'next', 'tryYourself', 'tested', 'failed', 'untested', 'passed', 'repaired', 'notWorking', 'machine']);
     for (const v of [...Object.values(mine.notes), mine.answer.hint]) assert.ok(typeof v === 'string' && v.trim().length > 0);
     if (l !== 'en') {
       for (const k of Object.keys(en.notes)) assert.notEqual(mine.notes[k], en.notes[k], k);
@@ -66,4 +66,29 @@ test('every key the components ask for exists', () => {
   const used = [...view.matchAll(/t\('([a-z]+)'\)/g)].map((m) => m[1]);
   assert.ok(used.length >= 5);
   for (const k of used) assert.ok(part('en').notes[k], k);
+});
+
+test('self-test list: the site asks for it separately, and only well-formed lines are kept', () => {
+  assert.equal(SELF_TEST_CAPABILITY, 'selfTest');
+  assert.equal(readSelfTest(null), null);
+  assert.equal(readSelfTest({ tested: [], failed: [], untested: [] }), null, 'an empty list shows nothing');
+  const list = readSelfTest({
+    lang: 'es', machine: true, headings: { tested: 'ignored' },
+    tested: [{ status: 'passed', text: ' Abre bien. ' }, { status: 'repaired', text: 'Arreglado: guardar.' }, { status: 'verified', text: 'never' }, { status: 'passed', text: '  ' }],
+    failed: [{ status: 'not_repaired', text: 'Borrar no funcionó.' }, { status: 'passed', text: 'wrong block' }, null],
+    untested: ['Pagos.', '', 3],
+  });
+  assert.deepEqual(list, {
+    tested: [{ status: 'passed', text: 'Abre bien.' }, { status: 'repaired', text: 'Arreglado: guardar.' }],
+    failed: [{ status: 'not_repaired', text: 'Borrar no funcionó.' }],
+    untested: ['Pagos.'], machine: true, lang: 'es',
+  });
+  assert.equal(readSelfTest({ untested: ['Payments.'] })?.machine, false);
+});
+
+test('self-test headings exist in every site language', () => {
+  for (const locale of SUPPORTED_LOCALES) {
+    const notes = JSON.parse(readFileSync(new URL(`../i18n/messages/parts/create.${locale}.json`, import.meta.url), 'utf8')).create.notes;
+    for (const key of ['tryYourself', 'tested', 'failed', 'untested', 'passed', 'repaired', 'notWorking', 'machine']) assert.ok(typeof notes[key] === 'string' && notes[key].trim(), `${locale}: create.notes.${key}`);
+  }
 });

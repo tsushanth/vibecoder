@@ -31,7 +31,7 @@ import { browserRequestLocale } from '@/lib/analytics';
 import { AskCard, OpenQuestionCards, type Answer } from '@/components/builder/AskCard';
 import { OPEN_QUESTION_CAPABILITIES, answerPlan, parseOpenQuestions, withStatus, type OpenQuestion } from '@/lib/openQuestions';
 import { ASK_CAPABILITIES, followBuild, parseQuestion, type BuildQuestion, type ProgressAnswer } from '@/lib/askQuestion';
-import { COLLAB_CAPABILITIES, changedApp, readNextSteps, readNotes, readReply, readSummary, versionAfter, type BuildNotes, type NextStep } from '@/lib/collaborator';
+import { COLLAB_CAPABILITIES, SELF_TEST_CAPABILITY, changedApp, readNextSteps, readNotes, readReply, readSelfTest, readSummary, versionAfter, type BuildNotes, type NextStep, type SelfTestList } from '@/lib/collaborator';
 import { BuildNotesView } from '@/components/builder/BuildNotesView';
 import { NextStepChips } from '@/components/builder/NextStepChips';
 import { clearChange, keepChange } from '@/lib/pendingChange';
@@ -150,6 +150,8 @@ export default function NewProjectPage() {
   const [earlier, setEarlier] = useState<Exchange[]>([]);
   const [replyText, setReplyText] = useState('');
   const [buildNotes, setBuildNotes] = useState<BuildNotes | null>(null);
+  // What the build server tried on the new app (only when the API sent it; see SELF_TEST_CAPABILITY).
+  const [selfTest, setSelfTest] = useState<SelfTestList | null>(null);
   const [buildFollowUp, setBuildFollowUp] = useState<BuildFollowUp | null>(null);
   const [showPublish, setShowPublish] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState<string | null>(null);
@@ -218,7 +220,7 @@ export default function NewProjectPage() {
 
   useEffect(() => {
     threadEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [stage, plan, buildLog.length, tweaks, savedProjectId, saveError, reply, buildNotes]);
+  }, [stage, plan, buildLog.length, tweaks, savedProjectId, saveError, reply, buildNotes, selfTest]);
 
   useEffect(() => {
     if (!previewOpen || isDesktop) return;
@@ -359,6 +361,7 @@ export default function NewProjectPage() {
       setFeedback(null);
       setReply(null);
       setBuildNotes(null);
+      setSelfTest(null);
       setBuildFollowUp(null);
       setOpenQs([]);
       setBuildLog([]);
@@ -394,7 +397,7 @@ export default function NewProjectPage() {
             referenceImage,
             // What this page can show besides an app: a question before building, an answer in words, notes about the build,
             // and questions answered after the build (the app is built at once with the recommended default).
-            capabilities: [...ASK_CAPABILITIES, ...OPEN_QUESTION_CAPABILITIES, ...COLLAB_CAPABILITIES],
+            capabilities: [...ASK_CAPABILITIES, ...OPEN_QUESTION_CAPABILITIES, ...COLLAB_CAPABILITIES, SELF_TEST_CAPABILITY],
             // Optional language fields (browser language, site language); an older backend ignores them.
             ...browserRequestLocale(),
             // Funnel marker for the server log: set when the build started without the person pressing Build (landing prompt).
@@ -455,6 +458,7 @@ export default function NewProjectPage() {
               generationId: event.generationId,
             });
             setBuildNotes(readNotes(event.notes));
+            setSelfTest(readSelfTest(event.selfTest));
             const nextSteps = readNextSteps(event.nextSteps);
             setBuildFollowUp(nextSteps.length ? { key: `build-${run}-${Date.now()}`, nextSteps, summary: readSummary(event.summary) } : null);
             setOpenQs(parseOpenQuestions(event.openQuestions));
@@ -546,6 +550,7 @@ export default function NewProjectPage() {
     setAsked(null);
     setReply(null);
     setBuildNotes(null);
+    setSelfTest(null);
     setBuildFollowUp(null);
     setOpenQs([]);
     setTweaks([]);
@@ -606,6 +611,7 @@ export default function NewProjectPage() {
     setReplyText('');
     setEarlier([]);
     setBuildNotes(null);
+    setSelfTest(null);
     setBuildFollowUp(null);
     setOpenQs([]);
     setDraft((d) => ({ prompt: '', focus: true, key: d.key + 1 }));
@@ -1014,9 +1020,9 @@ export default function NewProjectPage() {
                 </div>
 
                 {/* What the builder says about this build: what it does, what nobody has checked, a next step. */}
-                {(buildNotes || (buildFollowUp && tweaks.length === 0)) && (
+                {(buildNotes || selfTest || (buildFollowUp && tweaks.length === 0)) && (
                   <AssistantTurn>
-                    {buildNotes && <BuildNotesView notes={buildNotes} isChange={false} />}
+                    {(buildNotes || selfTest) && <BuildNotesView notes={buildNotes} isChange={false} selfTest={selfTest} />}
                     {/* only the newest set is offered: the first one goes once a change has been asked for */}
                     {buildFollowUp && tweaks.length === 0 && (
                       <NextStepChips setKey={buildFollowUp.key} steps={buildFollowUp.nextSteps} disabled={!canAct || isTweaking || isReverting} onPick={sendChip} />
