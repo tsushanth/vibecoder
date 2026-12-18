@@ -1,5 +1,23 @@
 # Deployed releases (Play)
 
+## No sign-in wall on shared apps, guest lists load, contact forms reach the maker (#505): vibe-proxy v32, box231; 2026-12-18 ~09:08-09:10 UTC
+- main 76e9bdeb (squash of #505; branch tree identical to main).
+- **vibe-proxy** v31 -> v32, image registry.fly.io/vibe-proxy:deployment-01MA46HRSDJSKW5KJ67HGVCGZA, `flyctl deploy --remote-only --ha=false` from a clean detached worktree of origin/main 76e9bdeb. `/app/data/query.js` on the machine is hash-equal to main. 1 machine, check passing. No other `platform/` change since v31.
+  - A select `limit` above 100 is now cut to 100 instead of refused with 400 `bad_limit`. The builder's shared-app example taught `limit: 500`, so the bench `ru-family-list` returned 400 on every load for both visitors (proxy log for prev-fc134f0d: every db call 400). Apps already built with a large limit now load.
+  - Rollback: from `platform/` on main, `flyctl deploy -a vibe-proxy --ha=false --image registry.fly.io/vibe-proxy:deployment-01MA3HRDMMX2TX7DR3FDKCGZK8` (v31).
+- **box231 worker:** `lib/backendneeds.js`, `browsercheck.js`, `inbox.js`, `sharedapps.js` replaced with main 76e9bdeb, pm2 restart at 09:09:52Z with activeGenerations 0 (lock lines `lv-wall`). All 59 lib files on the box are hash-equal to main; the 8 main-only files are unused by the box's own `server.js`. Backup /root/lv-wall.bak.1797584972, rollback /root/rollback-lv-wall.sh.
+  - membersIntent: a named group plus a together verb, or different phones / online / group chat, is a shared app with a typed name. Bench inventory, bill split, sports club, online XOX, chat room, kanban, chama and recipe share went from none/overview (model-built `public_read` or `owner` tables behind sign-in) to group/guest.
+  - "signs in with", "their own login" and "inician sesión" ask for accounts.
+  - Contact forms in 15 languages go to an inbox.
+  - The inbox rule says browsing works signed out and sign-in comes only at send. The browser check fails an all-visitor-table app that opens on a sign-in screen.
+- Loopback A/B on box231 (base = production copy, new = #505):
+  - 13 of 13 new builds pass the signed-out first-visitor check. The 8 bench wall prompts build with `guest` tables and no sign-in calls. The cafe, the salon and the Korean portfolio build with `inbox` tables, and the menu or form shows before sign-in.
+  - The base cafe build was flagged as a wall.
+  - Sign-in controls keep sign-in: the team board "signs in with their email" builds with `public_read` plus sign-in. The "own account + see everyone's bookings" prompt asks its honest unsupported-combination question, the same as base.
+- Live (throwaway vbtest account, deleted afterwards):
+  - Russian family list prev-6c2dd0c1: db 200, no sign-in, visitor B saw visitor A's item.
+  - Turkish cafe prev-734e2719: menu with prices shown signed out; sign-in only to send an order.
+
 ## Leaderboards shared, blank-page check, box231 drift synced (#502, #503): API v158, box231; 2026-12-18 ~06:15-06:21 UTC
 - **#503:**
   - A score table for everyone (leaderboard, récords, classement, Bestenliste, рекорды... in 15 languages) is now a shared app. Bench `es-anime-quiz` ("una tabla de récords para todos los jugadores") had kept its scores on one device.
