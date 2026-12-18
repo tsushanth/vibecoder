@@ -13,8 +13,9 @@ test('the SDK an app ships with has the code calls only when switched on, or whe
     const off = injectSdk(page('vibe.auth.user()'), { sdk, enabled: true })['vibe.js'];
     assert.doesNotMatch(off, /requestCode|verifyCode/);
     assert.equal(off, withSdkFlags(sdk));
-    assert.equal(injectSdk(page('vibe.auth.user()'), { sdk, enabled: true, authCode: true })['vibe.js'], sdk);
-    assert.equal(injectSdk(page('vibe.auth.requestCode("a@b.co")'), { sdk, enabled: true })['vibe.js'], sdk, 'a change never takes an app\'s sign-in away');
+    assert.equal(injectSdk(page('vibe.auth.user()'), { sdk, enabled: true, authCode: true })['vibe.js'], withSdkFlags(sdk, { authCode: true }));
+    assert.match(withSdkFlags(sdk, { authCode: true }), /requestCode/);
+    assert.equal(injectSdk(page('vibe.auth.requestCode("a@b.co")'), { sdk, enabled: true })['vibe.js'], withSdkFlags(sdk, { authCode: true }), 'a change never takes an app\'s sign-in away');
     assert.equal(usesAuthCode({ 'vibe.js': 'vibe.auth.verifyCode' }), false);
 });
 

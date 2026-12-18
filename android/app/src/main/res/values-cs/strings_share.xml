@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-visitor kit on a published app (ProjectDetailScreen, publish sheet). -->
+<resources>
+    <string name="share_kit_title">Získejte první návštěvníky</string>
+    <string name="share_kit_hint">Pošlete odkaz přátelům nebo nechte lidi naskenovat kód a otevřít aplikaci v telefonu.</string>
+    <string name="share_kit_qr_desc">QR kód pro %s</string>
+    <string name="share_kit_qr_hint">Naskenujte fotoaparátem telefonu a aplikace se otevře.</string>
+    <string name="share_kit_message">Mrkni na moji aplikaci</string>
+    <string name="share_kit_no_visits">Zatím žádné návštěvy. Sdílejte odkaz a získejte první.</string>
+</resources>

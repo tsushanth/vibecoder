@@ -14,7 +14,9 @@
       "voice": "语音输入",
       "stopVoice": "停止语音输入",
       "count": "{count} / {max} 个字符",
-      "offTopic": "这看起来像一个问题或话题。请描述应用要做什么，例如记录交易并显示胜率的追踪器。"
+      "offTopic": "这看起来像一个问题或话题。请描述应用要做什么，例如记录交易并显示胜率的追踪器。",
+      "buildsLeft": "今天还剩 {left}/{limit} 次构建",
+      "buildsNone": "今天的构建次数已用完。明天会有 {limit} 次新的构建。"
     },
     "ideas": {
       "title": "试试这些想法",
@@ -90,12 +92,14 @@
       "complete": "构建完成",
       "failed": "构建已停止",
       "working": "处理中",
-      "phase": {
-        "generate": "生成",
-        "validate": "校验",
-        "fix": "修复",
-        "polish": "润色",
-        "verify": "验证"
+      "stage": {
+        "queued": "等待开始",
+        "generating": "正在编写你的应用",
+        "checking": "正在检查能否运行",
+        "repairing": "正在修复检查发现的问题",
+        "done": "完成",
+        "recheck": "正在检查修复",
+        "changing": "正在进行你的修改"
       },
       "cancel": "取消构建",
       "endedEarly": "构建在完成前停止了。请编辑描述后重试。",

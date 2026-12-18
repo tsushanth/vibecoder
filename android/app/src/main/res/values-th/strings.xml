@@ -21,6 +21,7 @@
     <string name="delete_label">ลบ</string>
     <string name="public_label">สาธารณะ</string>
     <string name="private_label">ส่วนตัว</string>
+    <string name="unlisted_label">ไม่เป็นสาธารณะ</string>
     <string name="sign_out">ออกจากระบบ</string>
 
     <!-- Tabs -->
@@ -210,19 +211,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">แอปของคุณออนไลน์แล้ว!</string>
-    <string name="publish_sheet_subtitle">แชร์ให้โลกรู้และเริ่มหารายได้จากโฆษณาในแอปของคุณ</string>
     <string name="publish_sheet_open_browser">เปิดในเบราว์เซอร์</string>
     <string name="publish_sheet_share">แชร์แอป</string>
-    <string name="publish_sheet_monetize">เปิดใช้การสร้างรายได้จากโฆษณา →</string>
     <string name="publish_sheet_done">เสร็จสิ้น</string>
     <string name="publish_sheet_share_text">ดูแอปที่ฉันสร้างด้วย VibeBuild! %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">การสร้างรายได้</string>
-    <string name="monetize_revenue_label">รายได้เดือนนี้</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">เปิดใช้การสร้างรายได้จากโฆษณา →</string>
-    <string name="monetize_description">หารายได้เมื่อคนใช้แอปของคุณ เราวางโฆษณาและจ่ายให้คุณทุกเดือน</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id">YOUR_FACEBOOK_APP_ID</string>
@@ -324,8 +317,9 @@
     <string name="build_phase_generate">สร้าง</string>
     <string name="build_phase_validate">ตรวจสอบ</string>
     <string name="build_phase_fix">แก้ไข</string>
-    <string name="build_phase_polish">ขัดเกลา</string>
     <string name="build_phase_verify">ยืนยัน</string>
+    <string name="build_stage_queued">กำลังรอ</string>
+    <string name="build_stage_done">เสร็จแล้ว</string>
     <string name="build_chat_plan_title">นี่คือแผนของฉัน</string>
     <string name="build_chat_build_this">สร้างอันนี้</string>
     <string name="build_chat_edit_prompt">แก้ไขคำสั่ง</string>
@@ -409,9 +403,6 @@
     <string name="cd_improve_app">ปรับปรุงแอปนี้</string>
     <string name="cd_dismiss">ปิด</string>
     <string name="project_detail_export_android">ส่งออกแอป Android</string>
-    <string name="project_detail_preview_iphone">ดูตัวอย่างบน iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">หารายได้จากโฆษณาที่แสดงในแอปที่เปิดใช้งานแล้วของคุณ ขณะนี้การสร้างรายได้จากโฆษณาอยู่ระหว่างการตรวจสอบและจะเปิดให้ใช้งานเร็วๆ นี้</string>
-    <string name="project_detail_coming_soon">เร็วๆ นี้</string>
     <string name="project_detail_building_apk">กำลังสร้าง APK...</string>
     <string name="apps_pro_never_wait">ผู้ใช้ Pro ไม่ต้องรอ</string>
     <string name="apps_pro_never_wait_body">ตัวสร้างแบบฟรีใช้ร่วมกัน Pro ให้คิวลำดับความสำคัญ สร้างได้เร็วขึ้น และไม่มีข้อผิดพลาด</string>

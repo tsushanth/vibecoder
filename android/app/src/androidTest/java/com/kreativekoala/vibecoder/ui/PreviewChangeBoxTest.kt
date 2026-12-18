@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -46,5 +47,21 @@ class PreviewChangeBoxTest {
         rule.onNodeWithContentDescription("Send tweak").assertIsDisplayed().assertIsEnabled().performClick()
         assertEquals(listOf(request), sent)
         assertEquals("", box.fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
+    }
+
+    /** Closed, the change box is a slim bar under the preview (not a button over the app): tapping it opens the box, focused. */
+    @Test fun closedBarOpensTheChangeBox() {
+        rule.setContent {
+            VibeBuildTheme {
+                LivePreviewScreen(
+                    onClose = {}, onSave = {}, onPublish = {}, isSaving = false, isSaved = false, isDeploying = false,
+                    deployedUrl = null, showDeployDialog = false, onDeployConfirm = {}, onDeployDismiss = {}
+                )
+            }
+        }
+        rule.onNode(hasSetTextAction()).assertDoesNotExist()
+        rule.onNodeWithContentDescription("Voice input").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Improve this app").assertIsDisplayed().performClick()
+        rule.onNode(hasSetTextAction()).assertIsDisplayed().assertIsFocused()
     }
 }

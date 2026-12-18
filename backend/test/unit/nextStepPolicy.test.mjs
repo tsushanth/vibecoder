@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_POLICY, channelFor, ignoredStreak, versionAtLeast, usualHourUtc, insideWindow, dedupeKey, emailUsable } from '../../scripts/lib/nextStepNotify/policy.mjs';
+import { DEFAULT_POLICY, DEFAULT_PUSH_MIN_VERSION, sendWindow, isNight, channelFor, ignoredStreak, versionAtLeast, usualHourUtc, insideWindow, dedupeKey, emailUsable } from '../../scripts/lib/nextStepNotify/policy.mjs';
 import { planRun, simulate, ideasForBundle } from '../../scripts/lib/nextStepNotify/plan.mjs';
 import { makeStore, project, emailUser, NOW, iso, H, D, GAME_ZIP, FULL_ZIP, pid } from '../helpers/notifyStore.mjs';
 
@@ -58,17 +58,48 @@ test('caps: one per person per 7 days, one per project per 14 days (failed attem
     assert.equal(one(await run(mk([sentRow('u1', pid(1), 1 * H, { status: 'pending' })])), 'u1').reason, 'weekly_cap');
 });
 
-test('streak: 3 notifications in a row without an open stop that project; an open resets it; another project still goes', async () => {
+test('streak: 3 ignored in a row stop the PERSON (any app, owner rule 2026-12-16); an open resets it; the per-app stop still holds on its own', async () => {
     const three = [sentRow('u1', pid(1), 60 * D), sentRow('u1', pid(1), 40 * D), sentRow('u1', pid(1), 20 * D)];
     const s1 = makeStore({ projects: [project(1, 'u1')], users: { u1: emailUser(1) }, log: three });
-    assert.equal(one(await run(s1), 'u1').reason, 'streak_stop');
+    assert.equal(one(await run(s1), 'u1').reason, 'user_streak_stop');
+    const mixed = [sentRow('u1', pid(1), 60 * D), sentRow('u1', pid(2), 40 * D), sentRow('u1', pid(1), 20 * D)];
+    const s2 = makeStore({ projects: [project(1, 'u1', { updated_at: iso(1 * D) }), project(2, 'u1', { updated_at: iso(2 * D) })], users: { u1: emailUser(1) }, log: mixed });
+    assert.equal(one(await run(s2), 'u1').reason, 'user_streak_stop', 'ignored across different apps still counts');
     const reset = [sentRow('u1', pid(1), 60 * D), sentRow('u1', pid(1), 40 * D, { opened_at: iso(39 * D) }), sentRow('u1', pid(1), 20 * D)];
     assert.equal(ignoredStreak(reset), 1);
     assert.equal(one(await run(makeStore({ projects: [project(1, 'u1')], users: { u1: emailUser(1) }, log: reset })), 'u1').decision, 'send');
-    const s2 = makeStore({ projects: [project(1, 'u1', { updated_at: iso(1 * D) }), project(2, 'u1', { updated_at: iso(2 * D) })], users: { u1: emailUser(1) }, log: three });
-    const r = await run(s2);
+    const loose = { ...DEFAULT_POLICY, userStreakStop: 99 };
+    const s3 = makeStore({ projects: [project(1, 'u1', { updated_at: iso(1 * D) }), project(2, 'u1', { updated_at: iso(2 * D) })], users: { u1: emailUser(1) }, log: three });
+    const r = await run(s3, { policy: loose });
     assert.equal(one(r, 'u1').projectId, pid(2)); assert.equal(r.projects.streak_stop, 1);
     assert.equal(ignoredStreak([{ status: 'sent', created_at: iso(3), opened_at: null }, { status: 'sent', created_at: iso(2), opened_at: null }, { status: 'failed', created_at: iso(1), opened_at: null }]), 2);
+});
+
+test('night: with a known time zone nothing goes out between 21:00 and 08:00 local; unknown zone falls back to the usual-hours window', async () => {
+    // NOW is 15:00 UTC: 07:00 in Los Angeles (night), 16:00 in Berlin (day), 00:00 in Tokyo (night)
+    const store = makeStore({ projects: [project(1, 'la'), project(2, 'be'), project(3, 'tk'), project(4, 'xx')], users: { la: emailUser(1), be: emailUser(2), tk: emailUser(3), xx: emailUser(4) } });
+    store.prefs = async () => new Map([['la', { tz: 'America/Los_Angeles' }], ['be', { tz: 'Europe/Berlin', lang: 'de' }], ['tk', { tz: 'Asia/Tokyo' }], ['xx', { tz: 'Not/AZone' }]]);
+    const r = await run(store);
+    assert.equal(one(r, 'la').reason, 'night'); assert.equal(one(r, 'tk').reason, 'night');
+    assert.equal(one(r, 'be').decision, 'send'); assert.equal(one(r, 'be').lang, 'de');
+    assert.equal(one(r, 'xx').decision, 'send', 'an invalid zone is treated as unknown');
+    assert.equal(isNight(NOW, 'Europe/Berlin'), false); assert.equal(isNight(Date.parse('2026-12-10T20:30:00Z'), 'Europe/Berlin'), true); assert.equal(isNight(NOW, undefined), false);
+});
+
+test('start time: NEXT_STEPS_NOTIFY_ENABLED "true" opens now, an ISO time opens only from then, anything else stays closed', () => {
+    const at = Date.parse('2026-12-17T17:00:00Z');
+    assert.deepEqual(sendWindow('true', 0), { allowed: true, startsAt: null });
+    assert.deepEqual(sendWindow('2026-12-17T17:00:00Z', at - 1), { allowed: false, startsAt: at });
+    assert.deepEqual(sendWindow('2026-12-17T17:00:00Z', at), { allowed: true, startsAt: at });
+    assert.equal(sendWindow('2026-12-17T09:00:00-08:00', at).allowed, true);
+    for (const v of [undefined, '', 'off', 'yes', 'dry', '2026-12-17', 'tomorrow']) assert.equal(sendWindow(v, at + 1e9).allowed, false, String(v));
+});
+
+test('email off (no RESEND_API_KEY): people reachable only by email are skipped as email_off; android push still goes', async () => {
+    const store = makeStore({ projects: [project(1, 'u1'), project(2, 'u2')], users: { u1: emailUser(1), u2: emailUser(2, { fcm_token: 'f' }) }, regs: { u2: { enabled: true, version: '2.7.17' } } });
+    const r = await run(store, { emailEnabled: false, pushMinVersion: DEFAULT_PUSH_MIN_VERSION });
+    assert.equal(one(r, 'u1').reason, 'email_off'); assert.equal(one(r, 'u2').pushKind, 'push_android');
+    assert.equal(DEFAULT_PUSH_MIN_VERSION, '2.7.17');
 });
 
 test('ideas already sent for the project are not offered again; nothing left -> skipped as no_ideas', async () => {

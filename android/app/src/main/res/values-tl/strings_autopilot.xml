@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Autopilot card on a project (docs/AUTOPILOT.md): one proposed change a week toward one goal; nothing changes until the creator approves. -->
+<resources>
+    <string name="autopilot_title">Autopilot</string>
+    <string name="autopilot_hint">Isang beses kada linggo, isang maliit na pagbabago para matulungan ang app mo na maabot ang layunin nito. Walang magbabago hangga\'t hindi mo inaaprubahan.</string>
+    <string name="autopilot_goal_label">Layunin</string>
+    <string name="autopilot_goal_visitors">Mas maraming bisita</string>
+    <string name="autopilot_goal_signups">Mas maraming sign-up</string>
+    <string name="autopilot_goal_returning">Mas maraming bumabalik na bisita</string>
+    <string name="autopilot_metric_visitors">bisita</string>
+    <string name="autopilot_metric_signups">sign-up</string>
+    <string name="autopilot_metric_returning">bumabalik na bisita</string>
+    <string name="autopilot_now">Huling 7 araw: %1$d %2$s</string>
+    <string name="autopilot_turn_on">I-on ang Autopilot</string>
+    <string name="autopilot_turn_off">I-off</string>
+    <string name="autopilot_waiting">Darating ang susunod na idea sa loob ng isang linggo. Walang idea ang app na wala pang bisita: i-share muna ang link mo.</string>
+    <string name="autopilot_proposal_title">Idea ngayong linggo</string>
+    <string name="autopilot_why">Bakit: %1$s</string>
+    <string name="autopilot_risk_copy">Pananalita</string>
+    <string name="autopilot_risk_layout">Layout</string>
+    <string name="autopilot_risk_feature">Bagong feature</string>
+    <string name="autopilot_approve">Aprubahan at gawin ang pagbabago</string>
+    <string name="autopilot_approve_note">Bibilangin ito bilang isa sa mga pagbabago mo at mau-undo mo ito sa isang tap.</string>
+    <string name="autopilot_skip">Laktawan</string>
+    <string name="autopilot_expires">Bukas hanggang %1$s.</string>
+    <string name="autopilot_making">Ginagawa ang pagbabago. Mga isang minuto ito.</string>
+    <string name="autopilot_made">Live mula %1$s.</string>
+    <string name="autopilot_undo">I-undo ang pagbabagong ito</string>
+    <string name="autopilot_undo_confirm">Binago mo ang app pagkatapos nito. Kapag in-undo, matatanggal din ang mga sumunod na pagbabago. I-undo pa rin?</string>
+    <string name="autopilot_undo_anyway">I-undo pa rin</string>
+    <string name="autopilot_failed">Hindi nagawa ang pagbabago. Walang na-publish.</string>
+    <string name="autopilot_reverted">na-undo %1$s</string>
+    <string name="autopilot_result_pending">Resulta sa %1$s: %2$s sa linggo bago at linggo pagkatapos.</string>
+    <string name="autopilot_result_too_few">%1$s: %2$d sa linggo bago, %3$d sa linggo pagkatapos. Masyadong kaunti ang bisita para malaman kung nakatulong ito.</string>
+    <string name="autopilot_result_early">%1$s: %2$d sa linggo bago, %3$d sa linggo pagkatapos (%4$s). Maagang senyales: kaunti pa rin ang bisita.</string>
+    <string name="autopilot_result_clear">%1$s: %2$d sa linggo bago, %3$d sa linggo pagkatapos (%4$s).</string>
+    <string name="autopilot_result_manual">Binago mo rin ang app sa linggong iyon, kaya halo ang dalawang pagbabago sa paghahambing.</string>
+    <string name="autopilot_history_title">Mga naunang idea</string>
+    <string name="autopilot_status_proposed">Hinihintay ka</string>
+    <string name="autopilot_status_making">Ginagawa</string>
+    <string name="autopilot_status_made">Live</string>
+    <string name="autopilot_status_skipped">Nilaktawan</string>
+    <string name="autopilot_status_expired">Nag-expire</string>
+    <string name="autopilot_status_failed">Pumalya</string>
+    <string name="autopilot_status_reverted">Na-undo</string>
+    <string name="autopilot_status_measured">Nasukat</string>
+    <string name="autopilot_error_not_published">I-publish muna ang app: gumagana ang Autopilot sa mga na-publish na app.</string>
+    <string name="autopilot_error_no_sign_in">Puwede lang gawing layunin ang mga sign-up para sa mga app na may sign-in.</string>
+    <string name="autopilot_error_needs_pro">Bahagi ng Pro ang Autopilot.</string>
+    <string name="autopilot_error_later_changes">Mau-undo rin ang mga sumunod na pagbabago.</string>
+    <string name="autopilot_error_expired">Nag-expire na ang idea na ito.</string>
+    <string name="autopilot_error_not_open">Hindi na bukas ang idea na ito.</string>
+    <string name="autopilot_error_cannot_undo">Hindi na mau-undo dito ang pagbabagong ito. Gamitin ang listahan ng bersyon.</string>
+    <string name="autopilot_error_revert_failed">Hindi gumana ang undo. Subukan ulit, o gamitin ang listahan ng bersyon.</string>
+    <string name="autopilot_error_generic">May nagkamali. Pakisubukan ulit.</string>
+</resources>

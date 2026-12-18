@@ -1,0 +1,29 @@
+{
+  "visitors": {
+    "title": "Visitantes",
+    "hint": "Pessoas que abriram seu app publicado. Só números: sem nomes, e-mails ou endereços.",
+    "range": "{days} dias",
+    "loading": "Carregando visitantes…",
+    "error": "Os visitantes não carregaram. Tente de novo.",
+    "retry": "Tentar de novo",
+    "metric": {
+      "visitors": "Visitantes",
+      "pageviews": "Visualizações",
+      "returning": "Recorrentes",
+      "signups": "Cadastros"
+    },
+    "empty": "Nenhuma visita ainda. Compartilhe o link do seu app para conseguir os primeiros visitantes.",
+    "stripLabel": "Visitantes por dia, últimos {days} dias",
+    "events": "Principais eventos",
+    "noEvents": "Nenhum evento ainda. Seu app pode contar um toque com vibe.track(\"nome\").",
+    "since": "Contando desde {date}",
+    "apk": {
+      "title": "App Android (APK)",
+      "installs": "Instalações",
+      "active": "Instalações ativas",
+      "opens": "Aberturas",
+      "downloads": "Downloads feitos",
+      "hint": "Contado nas exportações Android feitas a partir de 17 dez 2026: primeiras aberturas, uma abertura por celular por dia e os arquivos APK que você baixou. Anônimo, sem dados pessoais."
+    }
+  }
+}

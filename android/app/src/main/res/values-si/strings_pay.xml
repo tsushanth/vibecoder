@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">ගෙවීම් අක්‍රියයි: මුදල් ලැබීමට Stripe සම්බන්ධ කරන්න</string>
+    <string name="pay_banner_body">ඔබේ යෙදුමේ මිලදී ගැනීමේ බොත්තමක් ඇත, නමුත් ඔබේම Stripe රහස් යතුර එක් කරන තුරු මුදල් ලැබිය නොහැක. එතෙක් ගැනුම්කරුවන්ට දෝෂයක් පෙනේ.</string>
+    <string name="pay_banner_tried">පසුගිය දින 7 තුළ මිලදී ගැනීමට උත්සාහ කළ අය: %1$d</string>
+    <string name="pay_banner_step1">1. ඔබේ Stripe උපකරණ පුවරුවේ Developers → API keys විවෘත කර රහස් යතුර පිටපත් කරන්න.</string>
+    <string name="pay_banner_step2">2. පරීක්ෂණ යතුරකින් (sk_test_ වලින් ආරම්භ වේ) ආරම්භ කර Stripe පරීක්ෂණ කාඩ්පතකින් මිලදී ගැනීමක් උත්සාහ කරන්න.</string>
+    <string name="pay_banner_step3">3. පහත පෙන්වන webhook ලිපිනය Stripe (Developers → Webhooks) හි එක් කර එහි අත්සන් රහස අලවන්න, එවිට ගෙවූ ඇණවුම් වාර්තා වේ.</string>
+    <string name="pay_banner_action">මගේ Stripe යතුර එක් කරන්න</string>
+    <string name="pay_connect_body">ගැනුම්කරුවන්ට ගෙවිය හැකි වන පරිදි ඔබේ Stripe ගිණුම සම්බන්ධ කරන්න. එතෙක් ඔවුන්ට දෝෂයක් පෙනේ.</string>
+    <string name="pay_connect_action">Stripe සමඟ සම්බන්ධ කරන්න</string>
+    <string name="pay_connect_pending">ගෙවීම් ආරම්භ වීමට පෙර Stripe හට තවත් විස්තර කිහිපයක් අවශ්‍යයි.</string>
+    <string name="pay_connect_connected">Stripe සම්බන්ධයි: ගැනුම්කරුවන් ඔබේ Stripe ගිණුමට ගෙවයි.</string>
+    <string name="pay_connect_test_mode">(පරීක්ෂණ ප්‍රකාරය)</string>
+    <string name="pay_connect_disconnect">විසන්ධි කරන්න</string>
+    <string name="pay_connect_disconnect_title">Stripe විසන්ධි කරන්නද?</string>
+    <string name="pay_connect_disconnect_message">ඔබ නැවත සම්බන්ධ කරන තුරු ගැනුම්කරුවන්ට ගෙවිය නොහැක. ඔබේ Stripe ගිණුම එයම වෙනස් නොවේ.</string>
+</resources>

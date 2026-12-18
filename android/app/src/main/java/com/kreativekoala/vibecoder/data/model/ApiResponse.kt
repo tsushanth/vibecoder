@@ -270,3 +270,28 @@ data class SystemStatusResponse(
     val message: String? = null,
     @SerializedName("activeBuildCount") val activeBuildCount: Int = 0
 )
+
+/** GET api/projects/{id}/security-check (contract: docs of report items 7 and 10). Fields are nullable: Gson fills what is sent. */
+data class SecurityCheckResponse(
+    val findings: List<SecurityFindingDto>? = null,
+    val checked: Boolean = false
+)
+
+data class SecurityFindingDto(
+    val kind: String? = null,
+    val file: String? = null
+)
+
+/** GET api/me/build-limits: the same counting that refuses a build when the day's limit is reached. */
+data class BuildLimitsResponse(
+    val builds: BuildLimitsCount? = null,
+    @SerializedName("changesPerProject") val changesPerProject: Int? = null,
+    @SerializedName("allFree") val allFree: Boolean = false
+)
+
+data class BuildLimitsCount(
+    val used: Int? = null,
+    val limit: Int? = null,
+    val left: Int? = null,
+    @SerializedName("resetsAt") val resetsAt: String? = null
+)

@@ -219,10 +219,10 @@ class ProjectDetailViewModel @Inject constructor(
     }
 
     /** One tap: a name made from the app's own words plus a short random tail (a taken name is retried), then the normal deploy. */
-    fun deployOneTap() {
+    fun deployOneTap(subdomain: String? = null) {
         val project = _uiState.value.project ?: return
         if (_uiState.value.isDeploying) return
-        deployProject(NextStepSubdomain.candidate("${project.title} ${project.initialPrompt.orEmpty()}"), via = NextStep.VIA_NEXT_STEP, autoNameFrom = project.title)
+        deployProject(subdomain ?: NextStepSubdomain.candidate("${project.title} ${project.initialPrompt.orEmpty()}"), via = NextStep.VIA_NEXT_STEP, autoNameFrom = project.title)
     }
 
     fun showDeployDialog() {
@@ -342,6 +342,21 @@ class ProjectDetailViewModel @Inject constructor(
                 versionNumber = count ?: it.versionNumber,
                 tweakOutcome = TweakOutcome(notes = news.notes) // without notes the card says the preview was updated
             )
+        }
+    }
+
+    /**
+     * The app changed without this screen making the change (an Autopilot change landed or was undone): reload the project, an open
+     * local preview and the version count quietly, as after a normal change, without the loading screen.
+     */
+    fun reloadAfterOutsideChange(projectId: String) {
+        viewModelScope.launch {
+            val fresh = try { projectRepository.getProject(projectId) } catch (e: CancellationException) { throw e } catch (e: Exception) { null } ?: return@launch
+            val dir = fresh.bundle?.takeIf { it.isNotBlank() && _uiState.value.bundleDir != null }?.let { b ->
+                try { withContext(Dispatchers.IO) { ZipExtractor.extractBundle(b, appContext.cacheDir) } } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+            }
+            val count = try { projectRepository.getVersions(projectId).size } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+            _uiState.update { it.copy(project = fresh, bundleDir = dir ?: it.bundleDir, versionNumber = count ?: it.versionNumber) }
         }
     }
 

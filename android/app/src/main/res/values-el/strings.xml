@@ -20,6 +20,7 @@
     <string name="delete_label">Διαγραφή</string>
     <string name="public_label">Δημόσιο</string>
     <string name="private_label">Ιδιωτικό</string>
+    <string name="unlisted_label">Μη καταχωρισμένο</string>
     <string name="sign_out">Αποσύνδεση</string>
     <string name="tab_apps">Εφαρμογές</string>
     <string name="tab_create">Δημιουργία</string>
@@ -170,10 +171,8 @@
     <string name="project_card_delete_dialog_message">Θέλετε σίγουρα να διαγράψετε το \"%s\"; Δεν είναι δυνατή η αναίρεση.</string>
     <string name="project_card_views">%d προβολές</string>
     <string name="publish_sheet_title">Η εφαρμογή σας είναι ζωντανή!</string>
-    <string name="publish_sheet_subtitle">Μοιραστείτε την με τον κόσμο και αρχίστε να κερδίζετε από διαφημιστικές θέσεις στην εφαρμογή σας.</string>
     <string name="publish_sheet_open_browser">Άνοιγμα στο πρόγραμμα περιήγησης</string>
     <string name="publish_sheet_share">Κοινοποίηση εφαρμογής</string>
-    <string name="publish_sheet_monetize">Ενεργοποίηση χρηματοποίησης με διαφημίσεις →</string>
     <string name="publish_sheet_done">Τέλος</string>
     <string name="publish_sheet_share_text">Δείτε την εφαρμογή που έφτιαξα με το VibeBuild! %s</string>
     <string name="version_history">Ιστορικό εκδόσεων</string>
@@ -185,11 +184,6 @@
     <string name="version_use_confirm">Χρήση αυτής της έκδοσης</string>
     <string name="version_restoring">Επαναφορά έκδοσης…</string>
     <string name="version_empty">Δεν υπάρχει ακόμα ιστορικό εκδόσεων. Κάντε μερικές αλλαγές για να ξεκινήσει η καταγραφή των εκδόσεων!</string>
-    <string name="monetize_section_title">Χρηματοποίηση</string>
-    <string name="monetize_revenue_label">Έσοδα αυτού του μήνα</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Ενεργοποίηση χρηματοποίησης με διαφημίσεις →</string>
-    <string name="monetize_description">Κερδίστε χρήματα όταν οι άνθρωποι χρησιμοποιούν την εφαρμογή σας. Τοποθετούμε διαφημίσεις και σας πληρώνουμε μηνιαίως.</string>
     <string name="language_picker_title">Επιλογή γλώσσας</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -277,8 +271,9 @@
     <string name="build_phase_generate">Δημιουργία</string>
     <string name="build_phase_validate">Επικύρωση</string>
     <string name="build_phase_fix">Διόρθωση</string>
-    <string name="build_phase_polish">Φινίρισμα</string>
     <string name="build_phase_verify">Έλεγχος</string>
+    <string name="build_stage_queued">Σε αναμονή</string>
+    <string name="build_stage_done">Ολοκληρώθηκε</string>
     <string name="build_chat_plan_title">Το σχέδιό μου</string>
     <string name="build_chat_build_this">Δημιουργία</string>
     <string name="build_chat_edit_prompt">Επεξεργασία περιγραφής</string>
@@ -362,9 +357,6 @@
     <string name="cd_improve_app">Βελτίωση αυτής της εφαρμογής</string>
     <string name="cd_dismiss">Παράβλεψη</string>
     <string name="project_detail_export_android">Εξαγωγή εφαρμογής Android</string>
-    <string name="project_detail_preview_iphone">Προεπισκόπηση σε iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Κερδίστε έσοδα από τις διαφημίσεις που εμφανίζονται στη διαθέσιμη εφαρμογή σας. Η χρηματοποίηση με διαφημίσεις βρίσκεται αυτή τη στιγμή υπό έλεγχο και θα είναι σύντομα διαθέσιμη.</string>
-    <string name="project_detail_coming_soon">Σύντομα</string>
     <string name="project_detail_building_apk">Δημιουργία APK...</string>
     <string name="apps_pro_never_wait">Οι χρήστες Pro δεν περιμένουν ποτέ</string>
     <string name="apps_pro_never_wait_body">Οι δωρεάν δημιουργοί είναι κοινόχρηστοι. Το Pro σάς δίνει ουρά προτεραιότητας, ταχύτερες δημιουργίες και καμία αποτυχία.</string>

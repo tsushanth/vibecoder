@@ -139,6 +139,13 @@ interface VibeBuildApi {
     @DELETE("api/projects/{id}/secrets/{name}")
     suspend fun deleteSecret(@Path("id") id: String, @Path("name") name: String)
 
+    // Stripe Connect for a creator's app (owner only; 404 connect_disabled while the server switch is off)
+    @POST("api/projects/{id}/stripe-connect/start")
+    suspend fun startStripeConnect(@Path("id") id: String, @Body body: StripeConnectStartRequest): StripeConnectStartResponse
+
+    @DELETE("api/projects/{id}/stripe-connect")
+    suspend fun disconnectStripeConnect(@Path("id") id: String)
+
     // What a published app collected, for its creator only (identity from the access token; answers 404 while the server switch is off)
     @GET("api/projects/{id}/data")
     suspend fun getData(@Path("id") id: String, @Query("app") app: String?, @Query("peek") peek: String?): DataOverviewResponse
@@ -219,6 +226,36 @@ interface VibeBuildApi {
     /** Visit counts for the signed-in creator's published apps. */
     @GET("api/visits")
     suspend fun getVisits(): VisitsResponse
+
+    /** Security findings of the project's current code (shown on the publish card; information only, never blocks). Creator only. */
+    @GET("api/projects/{id}/security-check")
+    suspend fun securityCheck(@Path("id") id: String): SecurityCheckResponse
+
+    /** Builds used and left today, for the plain-words line on the Create screen. */
+    @GET("api/me/build-limits")
+    suspend fun buildLimits(): BuildLimitsResponse
+
+    /** Visitor analytics of one published app (page views, unique and returning visitors, sign-ups, top events), creator only. */
+    @GET("api/projects/{id}/analytics")
+    suspend fun getAppAnalytics(@Path("id") id: String, @Query("days") days: Int): AppAnalyticsResponse
+
+    // Autopilot (docs/AUTOPILOT.md), creator only: { available:false } while it is off for this account.
+    @GET("api/projects/{id}/autopilot")
+    suspend fun getAutopilot(@Path("id") id: String): AutopilotStatusDto
+
+    @PUT("api/projects/{id}/autopilot")
+    suspend fun setAutopilot(@Path("id") id: String, @Body body: AutopilotSettingRequest): AutopilotSettingResponse
+
+    /** 202: the change runs in the background (status making); poll getAutopilot. */
+    @POST("api/projects/{id}/autopilot/proposals/{pid}/approve")
+    suspend fun approveAutopilot(@Path("id") id: String, @Path("pid") proposalId: String): AutopilotProposalResponse
+
+    @POST("api/projects/{id}/autopilot/proposals/{pid}/skip")
+    suspend fun skipAutopilot(@Path("id") id: String, @Path("pid") proposalId: String): AutopilotProposalResponse
+
+    /** 409 { code: later_changes } when later changes would be undone too; repeat with confirm = true. */
+    @POST("api/projects/{id}/autopilot/proposals/{pid}/undo")
+    suspend fun undoAutopilot(@Path("id") id: String, @Path("pid") proposalId: String, @Body body: AutopilotUndoRequest): AutopilotProposalResponse
 
     /** Usage count for the Telegram promotion (impression / tap / dismiss on one surface). Fire and forget, see PromoEvents. */
     @POST("api/events/promo")

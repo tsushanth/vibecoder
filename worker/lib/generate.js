@@ -2,7 +2,8 @@
 import { parseFiles } from './files.js';
 import { staticChecks } from './checks.js';
 import { ASK_FIX_PROMPT, parseAsk, withAskRules } from './ask.js';
-import { EDIT_FORMAT, applyEdits, parseEdits } from './edits.js';
+import { EDIT_FORMAT, applyEdits, editProblemCode, parseEdits } from './edits.js';
+import { autoFix, forCheck, whereItIs } from './autofix.js';
 import { ANSWER_RULES, DIAGNOSE_ASK_RULE, DIAGNOSE_RULES, HONEST_RULES, NOTES_AGAIN, NOTES_EDIT_RULE, NOTES_RULES, SCREEN_RULES, diagnosisLeads, parseNotes, parseReply, NOCHANGE_AGAIN, NOCHANGE_RULES, onlyNotes, parseNoChange } from './collab.js';
 
 export const FORMAT = `
@@ -17,6 +18,7 @@ Emit every file in full (no ellipsis, no placeholders). index.html is required f
 export const BUILD_RULES = `IMPORTANT RULES:
 - index.html is the entry point; every function fully implemented, no stubs or TODOs
 - All assets inline (SVG, CSS, canvas), no external resources
+- A link the visitor clicks may go to an outside site: <a href="https://..." target="_blank" rel="noopener">. An outside page, video or map cannot be embedded (no iframe): link to it instead
 - Wire up EVERY button, link and interactive element with working handlers
 - Complete game loops, full form validation and result display where relevant
 - Use localStorage to persist user data where it makes sense
@@ -64,7 +66,11 @@ const EDIT_AGAIN = (problem) => `Your edit blocks could not be applied (${proble
 const fixPromptEdits = (problems) => `Automated checks found these problems:\n- ${problems.join('\n- ')}\n\nReturn every file that still needs to change, each as a complete <file> block (the files as they stand after your edits, corrected). Do not return files that are right as they are.`;
 const fixPrompt = (problems) => `Automated checks found these problems:\n- ${problems.join('\n- ')}\n\nReturn the COMPLETE corrected project in the same <file> block format. Emit all files in full.`;
 
-async function evaluate({ text, kind, existing, check, scan, ask = false, answer = false, nochange = false, said = null, pass = 0, edits = false }) {
+// A second repair of the same draft, when the lines to look at are known. It must leave time to ask another model.
+const EXTRA_REPAIR = { timeoutMs: 90000, leaveMs: 200000 };
+const withPlaces = (text, places) => (places ? `${text}\n\nThe lines to look at (line numbers are not part of the files):\n${places}` : text);
+
+async function evaluate({ text, kind, original = null, existing, check, scan, ask = false, answer = false, nochange = false, said = null, pass = 0, edits = false }) {
     const reply = answer ? parseReply(text) : null;
     if (reply) return { ok: true, reply };
     const block = nochange ? parseNoChange(text) : null;
@@ -76,26 +82,32 @@ async function evaluate({ text, kind, existing, check, scan, ask = false, answer
         if (a.present) return a.question ? { ok: true, question: a.question } : { ok: false, cause: 'bad_ask', problems: ['the question block could not be read'], files: {} };
     }
     let { files } = parseFiles(text);
+    let loose = 0;
     let edited = null; // the project with this reply's edit blocks applied (EDIT_CHANGES_ENABLED, changes only)
     if (edits && kind !== 'generate' && /<edit\s+path=/.test(text || '')) {
         const parsed = parseEdits(text);
         const done = parsed ? applyEdits(existing || {}, parsed) : { ok: false, problem: 'an edit block could not be read' };
         if (!done.ok) return { ok: false, cause: 'edit_failed', problems: [done.problem], files: {}, editProblem: done.problem };
+        loose = done.loose || 0;
         edited = { ...done.files, ...files }; // a <file> block in the same reply replaces or adds a whole file
         files = Object.fromEntries(Object.entries(edited).filter(([p, c]) => c !== (existing || {})[p]));
     }
     if (!Object.keys(files).length) {
         return { ok: false, cause: /<file\b/i.test(text || '') ? 'no_files' : 'declined_text', problems: ['no usable file blocks in the reply'], files, askAgain: nochange && onlyNotes(text) };
     }
-    const merged = kind === 'generate' ? files : edited || { ...(existing || {}), ...files };
-    const c = await check(merged, { pass }); // pass: 0 for a first draft, 1 and up after a repair
+    // what needs no judgement is put right first (lib/autofix.js); `original` is the app before this change, not the draft being repaired
+    const before = kind === 'generate' ? {} : original || existing || {};
+    const { files: merged, did } = autoFix(kind === 'generate' ? files : edited || { ...(existing || {}), ...files }, before);
+    if (kind === 'generate') files = merged;
+    const made = { ...(did.length && { auto: did }), ...(loose && { loose }) };
+    const c = await check(forCheck(merged, before), { pass }); // pass: 0 for a first draft, 1 and up after a repair
     // soft: the app runs but shows something broken. It is repaired like any failure, but never costs the person their app.
-    if (!c.ok && !c.soft) return { ok: false, cause: 'check_failed', problems: c.problems, files, merged };
+    if (!c.ok && !c.soft) return { ok: false, cause: 'check_failed', problems: c.problems, files, merged, ...made };
     // Safety scan (hardcoded secrets, outside requests) runs only on a draft that already passed the normal checks, and its
     // findings (kind, file, line; never values) go through the same fix pass.
     const s = scan ? await scan(merged) : { ok: true };
-    if (!s.ok) return { ok: false, cause: 'scan_failed', problems: s.problems, files, merged };
-    const via = edited ? { viaEdits: true } : {};
+    if (!s.ok) return { ok: false, cause: 'scan_failed', problems: s.problems, files, merged, ...made };
+    const via = { ...made, ...(edited && { viaEdits: true }) };
     return c.ok ? { ok: true, files, merged, ...via } : { ok: false, soft: true, cause: 'screen_check', problems: c.problems, files, merged, ...via };
 }
 
@@ -112,8 +124,11 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
     const attempts = [];
     let costUsd = 0;
     let calls = 0;
+    let extra = false; // the second repair: once per build
     const deadline = now() + deadlineMs;
-    for (const model of models) {
+    for (const [i, model] of models.entries()) {
+        // Three timeouts of one model are the whole build time: a model is asked again after one only when no other is left.
+        const retryTimeouts = !models.slice(i + 1).some((m) => !llm.isOpen?.(m));
         if (deadline - now() < 15000) { attempts.push({ model, cause: 'timeout', error: 'build time budget used up' }); break; }
         if (calls >= maxCalls) { attempts.push({ model, cause: 'budget', error: 'call limit reached for this build' }); break; }
         if (llm.isOpen?.(model)) { attempts.push({ model, skipped: 'breaker open' }); continue; }
@@ -123,7 +138,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         try {
             calls += 1;
             try {
-                res = await llm.chat({ model, messages, deadline });
+                res = await llm.chat({ model, messages, deadline, retryTimeouts });
             } catch (e) {
                 if (!sentImage || !REFUSED_REQUEST.has(e?.status)) throw e;
                 // a picture the provider will not take must not cost the person their build: same model, words only
@@ -131,7 +146,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
                 attempts.push({ model, cause: 'picture_refused', error: String(e.message).slice(0, 120) });
                 sentImage = null;
                 messages = buildMessages({ rules, kind, prompt, existing, ask: mayAsk, honest, screen, notes, answer, diagnose, data, edits });
-                res = await llm.chat({ model, messages, deadline });
+                res = await llm.chat({ model, messages, deadline, retryTimeouts });
             }
         } catch (e) {
             const cause = e?.name === 'BudgetExceededError' ? 'budget' : e?.deadline ? 'timeout' : 'provider_error';
@@ -140,34 +155,45 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             continue;
         }
         costUsd += res.costUsd || 0;
-        let outcome = await evaluate({ text: res.text, kind, existing, check, scan, ask: mayAsk, answer, nochange: maySayNoChange, edits });
+        let outcome = await evaluate({ text: res.text, kind, original: existing, existing, check, scan, ask: mayAsk, answer, nochange: maySayNoChange, edits });
         let draft = existing; // the project a repair's files or edits are laid over: the last draft that could be checked (edit mode only)
         let fixes = 0;
+        const editWhy = outcome.cause === 'edit_failed' ? editProblemCode(outcome.editProblem) : null;
+        const auto = new Set(outcome.auto); const loose = outcome.loose;
+        const repairMs = []; // how long each repair call took
+        let extraHere = false;
+        const extraRepair = () => !extra && fixes > 0 && outcome.cause === 'check_failed' && deadline - now() >= EXTRA_REPAIR.leaveMs + EXTRA_REPAIR.timeoutMs && !!whereItIs(outcome.merged, outcome.problems);
         let editsFailed = outcome.cause === 'edit_failed'; // an edit reply that could not be applied (measured; no text kept)
         let written = notes ? parseNotes(res.text) : null; // goes with the draft that is handed over
         let usable = outcome.soft ? { ...outcome, notes: written } : null; // the latest draft that can be handed over if no repair does better
-        while (!outcome.ok && (outcome.cause !== 'declined_text' || outcome.askAgain) && fixes < maxFixPasses && calls < maxCalls) {
+        while (!outcome.ok && (outcome.cause !== 'declined_text' || outcome.askAgain) && ((fixes < maxFixPasses && calls < maxCalls) || extraRepair())) {
+            const second = !(fixes < maxFixPasses && calls < maxCalls); // not counted in maxCalls, so the models after this one keep their turns
+            if (second) extra = extraHere = true; else calls += 1;
             fixes += 1;
-            calls += 1;
             const badAsk = outcome.cause === 'bad_ask'; // only an unreadable question may be asked again; a repair never turns into one
             const again = outcome.askAgain === true; // notes and no files: ask what was meant (likewise, a repair never turns into "nothing to change")
             const sayings = again ? parseNotes(res.text)?.changed ?? null : null;
             if (edits && outcome.merged) draft = outcome.merged;
             if (outcome.cause === 'edit_failed') editsFailed = true;
-            const fixText = outcome.cause === 'edit_failed' ? EDIT_AGAIN(outcome.editProblem) : edits && kind !== 'generate' ? fixPromptEdits(outcome.problems) : fixPrompt(outcome.problems);
+            const fixText = outcome.cause === 'edit_failed' ? EDIT_AGAIN(outcome.editProblem) : withPlaces(edits && kind !== 'generate' ? fixPromptEdits(outcome.problems) : fixPrompt(outcome.problems), whereItIs(outcome.merged, outcome.problems));
             messages.push({ role: 'assistant', content: res.text }, { role: 'user', content: badAsk ? ASK_FIX_PROMPT : again ? NOCHANGE_AGAIN : `${fixText}${notes ? NOTES_AGAIN : ''}` });
+            const asked = now();
             try {
-                res = await llm.chat({ model, messages, deadline });
+                res = await llm.chat({ model, messages, deadline, retryTimeouts: retryTimeouts && !second, ...(second && { timeoutMs: EXTRA_REPAIR.timeoutMs, maxAttempts: 1 }) });
+                repairMs.push(now() - asked);
             } catch (e) {
+                repairMs.push(now() - asked);
+                if (second) { fixes -= 1; break; } // the draft is judged as it was
                 outcome = { ok: false, cause: e?.deadline ? 'timeout' : 'provider_error', problems: [String(e.message).slice(0, 120)] };
                 break;
             }
             costUsd += res.costUsd || 0;
-            outcome = await evaluate({ text: res.text, kind, existing: draft, check, scan, ask: badAsk, answer: again && answer, nochange: again, said: again ? sayings : null, pass: fixes, edits });
+            outcome = await evaluate({ text: res.text, kind, original: existing, existing: draft, check, scan, ask: badAsk, answer: again && answer, nochange: again, said: again ? sayings : null, pass: fixes, edits });
+            for (const d of outcome.auto || []) auto.add(d);
             if (notes) written = parseNotes(res.text) || written;
             if (outcome.soft) usable = { ...outcome, notes: written };
         }
-        attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), fixes });
+        attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), fixes, ...(auto.size && { auto: [...auto] }), ...(loose && { loose }), ...(editWhy && { editWhy }), ...(repairMs.length && { repairMs }), ...(extraHere && { extraRepair: true }) });
         if (!outcome.ok && usable) { outcome = { ok: true, files: usable.files, merged: usable.merged, unresolved: usable.problems }; written = usable.notes; }
         if (outcome.reply) return { ok: true, reply: outcome.reply, model, attempts, costUsd, fixes, ...(outcome.nothingChanged && { nothingChanged: true }) };
         if (outcome.question) return { ok: true, question: outcome.question, model, attempts, costUsd, fixes, ...(image ? { imageUsed: !!sentImage } : {}) };

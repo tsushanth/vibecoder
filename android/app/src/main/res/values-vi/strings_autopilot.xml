@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Autopilot card on a project (docs/AUTOPILOT.md): one proposed change a week toward one goal; nothing changes until the creator approves. -->
+<resources>
+    <string name="autopilot_title">Autopilot</string>
+    <string name="autopilot_hint">Mỗi tuần một thay đổi nhỏ giúp ứng dụng của bạn đạt mục tiêu. Không có gì thay đổi cho đến khi bạn duyệt.</string>
+    <string name="autopilot_goal_label">Mục tiêu</string>
+    <string name="autopilot_goal_visitors">Thêm khách truy cập</string>
+    <string name="autopilot_goal_signups">Thêm lượt đăng ký</string>
+    <string name="autopilot_goal_returning">Thêm khách quay lại</string>
+    <string name="autopilot_metric_visitors">khách truy cập</string>
+    <string name="autopilot_metric_signups">lượt đăng ký</string>
+    <string name="autopilot_metric_returning">khách quay lại</string>
+    <string name="autopilot_now">7 ngày qua: %1$d %2$s</string>
+    <string name="autopilot_turn_on">Bật Autopilot</string>
+    <string name="autopilot_turn_off">Tắt</string>
+    <string name="autopilot_waiting">Ý tưởng tiếp theo sẽ đến trong vòng một tuần. Ứng dụng chưa có khách truy cập sẽ chưa nhận được ý tưởng: hãy chia sẻ liên kết trước.</string>
+    <string name="autopilot_proposal_title">Ý tưởng tuần này</string>
+    <string name="autopilot_why">Lý do: %1$s</string>
+    <string name="autopilot_risk_copy">Câu chữ</string>
+    <string name="autopilot_risk_layout">Bố cục</string>
+    <string name="autopilot_risk_feature">Tính năng mới</string>
+    <string name="autopilot_approve">Duyệt và thực hiện thay đổi</string>
+    <string name="autopilot_approve_note">Thay đổi này được tính là một trong các thay đổi của bạn và bạn có thể hoàn tác chỉ với một lần chạm.</string>
+    <string name="autopilot_skip">Bỏ qua</string>
+    <string name="autopilot_expires">Mở đến %1$s.</string>
+    <string name="autopilot_making">Đang thực hiện thay đổi. Mất khoảng một phút.</string>
+    <string name="autopilot_made">Đang chạy từ %1$s.</string>
+    <string name="autopilot_undo">Hoàn tác thay đổi này</string>
+    <string name="autopilot_undo_confirm">Bạn đã sửa ứng dụng sau thay đổi này. Hoàn tác cũng sẽ xóa các thay đổi sau đó. Vẫn hoàn tác?</string>
+    <string name="autopilot_undo_anyway">Vẫn hoàn tác</string>
+    <string name="autopilot_failed">Không thể thực hiện thay đổi. Chưa có gì được xuất bản.</string>
+    <string name="autopilot_reverted">đã hoàn tác %1$s</string>
+    <string name="autopilot_result_pending">Kết quả vào %1$s: %2$s của tuần trước đó và tuần sau đó.</string>
+    <string name="autopilot_result_too_few">%1$s: %2$d tuần trước đó, %3$d tuần sau đó. Quá ít khách truy cập để biết thay đổi có hiệu quả không.</string>
+    <string name="autopilot_result_early">%1$s: %2$d tuần trước đó, %3$d tuần sau đó (%4$s). Dấu hiệu sớm: vẫn còn ít khách truy cập.</string>
+    <string name="autopilot_result_clear">%1$s: %2$d tuần trước đó, %3$d tuần sau đó (%4$s).</string>
+    <string name="autopilot_result_manual">Bạn cũng đã sửa ứng dụng trong tuần đó, nên kết quả so sánh gộp cả hai thay đổi.</string>
+    <string name="autopilot_history_title">Ý tưởng trước đây</string>
+    <string name="autopilot_status_proposed">Đang chờ bạn</string>
+    <string name="autopilot_status_making">Đang thực hiện</string>
+    <string name="autopilot_status_made">Đang chạy</string>
+    <string name="autopilot_status_skipped">Đã bỏ qua</string>
+    <string name="autopilot_status_expired">Đã hết hạn</string>
+    <string name="autopilot_status_failed">Thất bại</string>
+    <string name="autopilot_status_reverted">Đã hoàn tác</string>
+    <string name="autopilot_status_measured">Đã đo</string>
+    <string name="autopilot_error_not_published">Hãy xuất bản ứng dụng trước: Autopilot hoạt động với ứng dụng đã xuất bản.</string>
+    <string name="autopilot_error_no_sign_in">Lượt đăng ký chỉ có thể là mục tiêu với ứng dụng có đăng nhập.</string>
+    <string name="autopilot_error_needs_pro">Autopilot thuộc gói Pro.</string>
+    <string name="autopilot_error_later_changes">Các thay đổi sau đó cũng sẽ bị hoàn tác.</string>
+    <string name="autopilot_error_expired">Ý tưởng này đã hết hạn.</string>
+    <string name="autopilot_error_not_open">Ý tưởng này không còn mở.</string>
+    <string name="autopilot_error_cannot_undo">Không thể hoàn tác thay đổi này ở đây nữa. Hãy dùng lịch sử phiên bản.</string>
+    <string name="autopilot_error_revert_failed">Hoàn tác không thành công. Hãy thử lại hoặc dùng lịch sử phiên bản.</string>
+    <string name="autopilot_error_generic">Đã xảy ra lỗi. Vui lòng thử lại.</string>
+</resources>

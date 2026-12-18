@@ -280,8 +280,10 @@ export default function NewProjectPage() {
           if (run !== runRef.current) return;
           if (event.type === 'queued') {
             queuedProjectId = event.projectId || null;
+            useGenerationStore.getState().setQueued();
           } else if (event.type === 'status') {
             updateProgress({
+              stage: event.stage,
               phase: event.phase,
               message: event.message,
               detail: event.detail,
@@ -508,6 +510,7 @@ export default function NewProjectPage() {
         if (run !== runRef.current) return;
         if (event.type === 'status') {
           updateProgress({
+            stage: event.stage,
             phase: event.phase,
             message: event.message,
             detail: event.detail,
@@ -688,7 +691,6 @@ export default function NewProjectPage() {
                   stage={stage === 'building' ? 'building' : stage === 'ready' ? 'ready' : 'failed'}
                   startedAt={buildStartedAt}
                   finishedAt={buildFinishedAt}
-                  log={stage === 'building' ? buildLog.slice(0, -1) : []}
                 />
                 <NotifyWhenDone stage={stage === 'building' ? 'building' : stage === 'ready' ? 'ready' : 'failed'} />
               </AssistantTurn>

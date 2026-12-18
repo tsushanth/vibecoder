@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Besøgende</string>
+    <string name="app_visitors_hint">Kun tal, ingen persondata.</string>
+    <string name="app_visitors_range">%1$d dage</string>
+    <string name="app_visitors_visitors">Besøgende</string>
+    <string name="app_visitors_pageviews">Sidevisninger</string>
+    <string name="app_visitors_returning">Tilbagevendende</string>
+    <string name="app_visitors_signups">Tilmeldinger</string>
+    <string name="app_visitors_events">Topbegivenheder</string>
+    <string name="app_visitors_empty">Ingen besøg endnu. Del linket til din app.</string>
+    <string name="app_visitors_error">Antal besøgende kunne ikke indlæses.</string>
+    <string name="app_visitors_apk_title">Android-app (APK)</string>
+    <string name="app_visitors_apk_installs">Installationer</string>
+    <string name="app_visitors_apk_active">Aktive installationer</string>
+    <string name="app_visitors_apk_opens">Åbninger</string>
+    <string name="app_visitors_apk_downloads">Downloads</string>
+    <string name="app_visitors_apk_hint">Fra Android-eksporter siden 17. dec. 2026. Anonyme tal.</string>
+</resources>

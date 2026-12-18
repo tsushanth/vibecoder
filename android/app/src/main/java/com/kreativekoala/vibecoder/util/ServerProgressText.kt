@@ -9,7 +9,8 @@ import com.kreativekoala.vibecoder.data.model.ProgressEvent
  * The build worker sends its progress text in English ("Building your app: ...", "Packaging app: Creating bundle").
  * Shown as is, it leaves English lines on the build screen of a person using the app in another language. When the app is
  * not in English this swaps that text for the already translated phase names, chosen by the phase key the server sends
- * (generate, validate, fix, polish, verify, package). In English the server text is shown untouched.
+ * (generate, validate, fix, package; generate, validate and fix are the real stages generating, checking and repairing). In English
+ * the server text is shown untouched.
  */
 object ServerProgressText {
     /** The string for a server phase key; unknown phases and the packaging step show the generic "Working on it". */
@@ -18,8 +19,6 @@ object ServerProgressText {
         "generate" -> if (tweak) R.string.progress_applying_changes else R.string.build_phase_generate
         "validate" -> R.string.build_phase_validate
         "fix" -> R.string.build_phase_fix
-        "polish" -> R.string.build_phase_polish
-        "verify" -> R.string.build_phase_verify
         else -> R.string.build_chat_working
     }
 

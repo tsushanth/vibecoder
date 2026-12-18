@@ -43,6 +43,7 @@ internal fun promoTaglineRes(id: AppId): Int? = when (id) {
     AppId.MEETINGMIND -> R.string.promo_tagline_meetingmind
     AppId.RIDDLEVERSE -> R.string.promo_tagline_riddleverse
     AppId.VIBEBUILD -> null // never promoted to itself
+    else -> null // apps added to the shared kit later (6 more since 15 Dec 2026) use the kit's own localised taglineRes
 }
 
 /**
@@ -99,7 +100,7 @@ private fun PromoRow(app: PortfolioApp, onClick: () -> Unit) {
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = promoTaglineRes(app.id)?.let { stringResource(it) } ?: app.tagline,
+                text = (promoTaglineRes(app.id) ?: app.taglineRes.takeIf { it != 0 })?.let { stringResource(it) } ?: app.tagline,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

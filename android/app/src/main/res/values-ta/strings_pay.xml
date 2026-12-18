@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">கட்டணங்கள் முடக்கப்பட்டுள்ளன: பணம் பெற Stripe-ஐ இணைக்கவும்</string>
+    <string name="pay_banner_body">உங்கள் ஆப்பில் வாங்கும் பொத்தான் உள்ளது, ஆனால் உங்கள் சொந்த Stripe ரகசிய விசையைச் சேர்க்கும் வரை பணம் வர முடியாது. அதுவரை வாங்குபவர்கள் பிழையைப் பார்ப்பார்கள்.</string>
+    <string name="pay_banner_tried">கடந்த 7 நாட்களில் வாங்க முயன்றவர்கள்: %1$d</string>
+    <string name="pay_banner_step1">1. உங்கள் Stripe டாஷ்போர்டில் Developers → API keys திறந்து ரகசிய விசையை நகலெடுக்கவும்.</string>
+    <string name="pay_banner_step2">2. சோதனை விசையுடன் (sk_test_ என்று தொடங்கும்) தொடங்கி Stripe சோதனை அட்டை மூலம் வாங்கிப் பாருங்கள்.</string>
+    <string name="pay_banner_step3">3. கீழே காட்டப்படும் webhook முகவரியை Stripe-இல் (Developers → Webhooks) சேர்த்து அதன் கையொப்ப ரகசியத்தை ஒட்டவும், அப்போது பணம் செலுத்திய ஆர்டர்கள் பதிவாகும்.</string>
+    <string name="pay_banner_action">என் Stripe விசையைச் சேர்</string>
+    <string name="pay_connect_body">வாங்குபவர்கள் பணம் செலுத்த உங்கள் Stripe கணக்கை இணைக்கவும். அதுவரை அவர்களுக்குப் பிழை தெரியும்.</string>
+    <string name="pay_connect_action">Stripe உடன் இணை</string>
+    <string name="pay_connect_pending">பணம் செலுத்துதல் தொடங்கும் முன் Stripe-க்கு இன்னும் சில விவரங்கள் தேவை.</string>
+    <string name="pay_connect_connected">Stripe இணைக்கப்பட்டது: வாங்குபவர்கள் உங்கள் Stripe கணக்கில் பணம் செலுத்துகிறார்கள்.</string>
+    <string name="pay_connect_test_mode">(சோதனை முறை)</string>
+    <string name="pay_connect_disconnect">துண்டி</string>
+    <string name="pay_connect_disconnect_title">Stripe-ஐத் துண்டிக்கவா?</string>
+    <string name="pay_connect_disconnect_message">மீண்டும் இணைக்கும் வரை வாங்குபவர்கள் பணம் செலுத்த முடியாது. உங்கள் Stripe கணக்கே மாறாது.</string>
+</resources>

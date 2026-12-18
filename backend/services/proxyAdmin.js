@@ -55,6 +55,8 @@ export function createProxyAdmin({ baseUrl, token, fetchImpl = globalThis.fetch,
         ensureApp: (appId) => call('POST', `/admin/apps/${enc(appId)}/ensure`),
         setEnabled: (appId, enabled) => call('POST', `/admin/apps/${enc(appId)}/enabled`, { enabled: !!enabled }),
         setDomains: (appId, domains) => call('POST', `/admin/apps/${enc(appId)}/domains`, { domains }),
+        // The app's maker (platform/auth/maker.js): their sign-in address, stored on the proxy only as a keyed hash; null removes it.
+        setMaker: (appId, email) => call('POST', `/admin/apps/${enc(appId)}/maker`, { email: typeof email === 'string' ? email : null }),
         getApp: (appId) => call('GET', `/admin/apps/${enc(appId)}`),
         // Removes the app and what its end users stored (files, database, accounts, jobs). Rejects with unknown_app when it is not registered,
         // files_not_removed or storage_unavailable (nothing was dropped; safe to repeat).
@@ -86,6 +88,10 @@ export function createProxyAdmin({ baseUrl, token, fetchImpl = globalThis.fetch,
         getVerify: (appId) => call('GET', `/admin/apps/${enc(appId)}/verify`),
         setVerify: (appId, settings) => call('POST', `/admin/apps/${enc(appId)}/verify`, settings),
         getUsage: (appId, days = 7) => call('GET', `/admin/apps/${enc(appId)}/usage?days=${enc(String(days))}`),
+        // Stripe Connect (platform/pay/connect.js): the connected account an app sells through. Account id and status only, never a key.
+        getStripeConnection: (appId) => call('GET', `/admin/apps/${enc(appId)}/stripe-connection`),
+        setStripeConnection: (appId, { accountId, livemode, chargesEnabled = false, detailsSubmitted = false }) => call('PUT', `/admin/apps/${enc(appId)}/stripe-connection`, { accountId, livemode: !!livemode, chargesEnabled: !!chargesEnabled, detailsSubmitted: !!detailsSubmitted }),
+        deleteStripeConnection: (appId) => call('DELETE', `/admin/apps/${enc(appId)}/stripe-connection`),
         listSecrets: async (appId) => (await call('GET', `/admin/apps/${enc(appId)}/secrets`))?.secrets ?? [],
     };
 }

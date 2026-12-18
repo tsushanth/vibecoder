@@ -14,6 +14,7 @@ const { _setSink } = await import('../../lib/failureReporter.js');
 const users = new Map(); // user_id -> row
 let events = [], reports = [], userWrites = 0, failUserInsert = false;
 let sourceCreator = 'someone-else';
+let sourceDescription; // the description of the app being remixed
 stubSupabase(supabase, (q) => {
     if (q.table === 'users') {
         if (q.op === 'upsert') {
@@ -31,10 +32,12 @@ stubSupabase(supabase, (q) => {
     }
     if (q.table === 'projects') {
         if (q.op === 'insert') {
+            // what PostgREST answers to a body with half of a two-unit character in it
+            if (!q.payload.description?.isWellFormed?.() && q.payload.description) return { data: null, error: { code: 'PGRST102', message: 'Empty or invalid json' } };
             if (!users.has(q.payload.creator_id)) return { data: null, error: { code: '23503', message: 'insert or update on table "projects" violates foreign key constraint "projects_creator_id_fkey"' } };
             return { data: { id: q.payload.id }, error: null };
         }
-        if (q.op === 'select' && q.single) return { data: { id: eqOf(q, 'id'), title: 'Source', bundle: 'UEs=', creator_id: sourceCreator, fork_count: 0 }, error: null };
+        if (q.op === 'select' && q.single) return { data: { id: eqOf(q, 'id'), title: 'Source', description: sourceDescription, bundle: 'UEs=', creator_id: sourceCreator, fork_count: 0 }, error: null };
         return { data: [], error: null };
     }
     if (q.table === 'app_events' && q.op === 'insert') { events.push(q.payload); return { data: null, error: null }; }
@@ -53,7 +56,7 @@ const { serverErrorReport } = await import('../../middleware/serverErrorReport.j
 
 const realFetch = globalThis.fetch; let srv;
 before(async () => {
-    _setSink((r) => reports.push(r));
+    _setSink((r) => { if (r.kind !== 'refusal') reports.push(r); }); // refusals are only recorded (lib/personalFailures.js), never an alert
     globalThis.fetch = (url, o = {}) => {
         if (new URL(String(url)).hostname === '127.0.0.1') return realFetch(url, o);
         return Promise.resolve(new Response('{"ok":true}', { status: 200, headers: { 'content-type': 'application/json' } }));
@@ -68,7 +71,7 @@ before(async () => {
     await new Promise((r) => setTimeout(r, 100));
 });
 after(async () => { _setSink(null); globalThis.fetch = realFetch; await srv.close(); });
-beforeEach(() => { users.clear(); events = []; reports = []; userWrites = 0; failUserInsert = false; sourceCreator = 'someone-else'; });
+beforeEach(() => { users.clear(); events = []; reports = []; userWrites = 0; failUserInsert = false; sourceCreator = 'someone-else'; sourceDescription = undefined; });
 
 const quiet = async (fn) => { const o = [console.log, console.warn, console.error]; console.log = console.warn = console.error = () => {}; try { return await fn(); } finally { [console.log, console.warn, console.error] = o; } };
 const post = (path, body, headers = {}) => quiet(async () => {
@@ -98,6 +101,15 @@ test('fork: the same account can fork', async () => {
     const r = await post('/api/projects/11111111-2222-3333-4444-555555555555/fork', { userId: u }, bearer(u));
     assert.equal(r.status, 200, r.text);
     assert.ok(users.has(u));
+});
+
+test('fork: an app whose description has an emoji where the copy is cut can be remixed', async () => {
+    for (let pad = 440; pad < 500; pad++) { // the cut falls on both halves of the emoji at some point
+        sourceDescription = `${'a'.repeat(pad)}😀${'b'.repeat(100)}`;
+        const u = uid();
+        const r = await post('/api/projects/11111111-2222-3333-4444-555555555555/fork', { userId: u }, bearer(u));
+        assert.equal(r.status, 200, `emoji at ${pad}: ${r.text}`);
+    }
 });
 
 test('the row is created for the token\'s user only: a user id in the body creates nothing', async () => {
@@ -152,6 +164,24 @@ test('a refusal for the prompt is counted with its reason', async () => {
     assert.equal(r.status, 400);
     assert.equal(named('build_refused')[0].props.reason, 'prompt_url');
     assert.match(reports[0].message, /new prompt_url/);
+});
+
+test('a text or picture the API will not take is counted under its own reason, not "invalid request"', async () => {
+    const id = '11111111-2222-3333-4444-555555555555', long = 'a'.repeat(2001);
+    for (const [path, body, reason] of [
+        ['generate', { prompt: long }, 'text_too_long'],
+        ['generate', { prompt: '  ' }, 'text_missing'],
+        [`${id}/tweak`, { tweakDescription: long }, 'text_too_long'],
+        [`${id}/tweak`, { tweakDescription: ' ' }, 'text_missing'],
+        [`${id}/answer`, { text: 'b'.repeat(5000) }, 'text_too_long'],
+    ]) {
+        events = []; reports = [];
+        const u = uid();
+        const r = await post(`/api/projects/${path}`, { ...body, userId: u }, bearer(u));
+        assert.equal(r.status, 400, r.text);
+        assert.equal(named('build_refused')[0].props.reason, reason, `${path}: ${r.text}`);
+        assert.doesNotMatch(JSON.stringify(reports), /aaaa|bbbb/); // the text itself is never reported
+    }
 });
 
 test('a probe without a user id is not counted or alerted', async () => {

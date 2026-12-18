@@ -20,6 +20,7 @@
     <string name="delete_label">Odstrániť</string>
     <string name="public_label">Verejné</string>
     <string name="private_label">Súkromné</string>
+    <string name="unlisted_label">Nezaradené</string>
     <string name="sign_out">Odhlásiť sa</string>
     <string name="tab_apps">Aplikácie</string>
     <string name="tab_create">Vytvoriť</string>
@@ -170,10 +171,8 @@
     <string name="project_card_delete_dialog_message">Naozaj chcete odstrániť \"%s\"? Túto akciu nie je možné vrátiť späť.</string>
     <string name="project_card_views">%d zobrazení</string>
     <string name="publish_sheet_title">Vaša aplikácia je online!</string>
-    <string name="publish_sheet_subtitle">Zdieľajte ju so svetom a začnite zarábať na reklamných plochách vo svojej aplikácii.</string>
     <string name="publish_sheet_open_browser">Otvoriť v prehliadači</string>
     <string name="publish_sheet_share">Zdieľať aplikáciu</string>
-    <string name="publish_sheet_monetize">Zapnúť monetizáciu reklamami →</string>
     <string name="publish_sheet_done">Hotovo</string>
     <string name="publish_sheet_share_text">Pozrite si aplikáciu, ktorú som vytvoril/a vo VibeBuild! %s</string>
     <string name="version_history">História verzií</string>
@@ -185,11 +184,6 @@
     <string name="version_use_confirm">Použiť túto verziu</string>
     <string name="version_restoring">Obnovovanie verzie…</string>
     <string name="version_empty">Zatiaľ žiadna história verzií. Urobte nejaké zmeny a začnite sledovať verzie!</string>
-    <string name="monetize_section_title">Monetizácia</string>
-    <string name="monetize_revenue_label">Príjmy tento mesiac</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Zapnúť monetizáciu reklamami →</string>
-    <string name="monetize_description">Zarábajte, keď ľudia používajú vašu aplikáciu. Umiestnime reklamy a platíme vám mesačne.</string>
     <string name="language_picker_title">Vybrať jazyk</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -277,8 +271,9 @@
     <string name="build_phase_generate">Generovanie</string>
     <string name="build_phase_validate">Overenie</string>
     <string name="build_phase_fix">Oprava</string>
-    <string name="build_phase_polish">Doladenie</string>
     <string name="build_phase_verify">Kontrola</string>
+    <string name="build_stage_queued">Čaká sa</string>
+    <string name="build_stage_done">Hotovo</string>
     <string name="build_chat_plan_title">Tu je môj plán</string>
     <string name="build_chat_build_this">Vytvoriť</string>
     <string name="build_chat_edit_prompt">Upraviť zadanie</string>
@@ -360,9 +355,6 @@
     <string name="cd_improve_app">Vylepšiť túto aplikáciu</string>
     <string name="cd_dismiss">Zavrieť</string>
     <string name="project_detail_export_android">Exportovať aplikáciu pre Android</string>
-    <string name="project_detail_preview_iphone">Ukážka na iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Zarábajte na reklamách zobrazovaných vo vašej nasadenej aplikácii. Speňažovanie reklamami sa momentálne posudzuje a čoskoro bude dostupné.</string>
-    <string name="project_detail_coming_soon">Čoskoro</string>
     <string name="project_detail_building_apk">Zostavuje sa APK...</string>
     <string name="apps_pro_never_wait">Používatelia Pro nikdy nečakajú</string>
     <string name="apps_pro_never_wait_body">Bezplatné zostavovače sú zdieľané. Pro vám prináša prioritný rad, rýchlejšie zostavenia a žiadne zlyhania.</string>

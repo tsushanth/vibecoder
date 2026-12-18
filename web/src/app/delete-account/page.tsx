@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import { canonicalUrl } from '@/lib/seo';
 import { MarketingHeader, MarketingFooter } from '@/components/landing/MarketingChrome';
 
 export const metadata: Metadata = {
   title: 'Delete Your Account - VibeBuild',
   description: 'How to delete your VibeBuild account and data, what is deleted, and what may remain.',
+  alternates: { canonical: canonicalUrl('/delete-account') },
 };
 
 export default function DeleteAccountPage() {

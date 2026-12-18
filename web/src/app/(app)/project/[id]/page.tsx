@@ -3,7 +3,7 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import {
   Panel,
   Group,
@@ -25,6 +25,8 @@ import { shortError, type PreviewError } from '@/lib/previewErrors';
 import { ChatPanel } from '@/components/builder/ChatPanel';
 import { PublishDialog } from '@/components/builder/PublishDialog';
 import { SecretsPanel } from '@/components/project/SecretsPanel';
+import { PayBanner } from '@/components/project/PayBanner';
+import { AutopilotCard } from '@/components/project/AutopilotCard';
 import { UsagePanel } from '@/components/project/UsagePanel';
 import { SuggestionsPanel } from '@/components/project/SuggestionsPanel';
 import { NextStepChips } from '@/components/builder/NextStepChips';
@@ -38,6 +40,7 @@ import { shortAddress, useRelativeTime } from '@/components/project/ProjectCard'
 import { OwnerAppLink } from '@/components/project/OwnerAppLink';
 import { useCreatorVisits } from '@/lib/useCreatorVisits';
 import { ownerHref } from '@/lib/visits';
+import { ShareKit } from '@/components/project/ShareKit';
 import type {
   DomainStatusResponse,
   ForkResponse,
@@ -298,6 +301,7 @@ export default function ProjectBuilderPage() {
         for await (const event of stream) {
           if (event.type === 'status') {
             genStore.updateProgress({
+              stage: event.stage,
               phase: event.phase,
               message: event.message,
               detail: event.detail,
@@ -473,7 +477,6 @@ export default function ProjectBuilderPage() {
   const [remixError, setRemixError] = useState<string | null>(null);
 
   const isOwner = store.project?.creatorId === user?.id;
-  const locale = useLocale();
   const visits = useCreatorVisits(isOwner ? user?.id : null, `${publishOpenCount}:${store.project?.publishedUrl ?? ''}`);
 
   // Surface a one-time nudge right after a successful generation finishes,
@@ -569,9 +572,6 @@ export default function ProjectBuilderPage() {
   const project = store.project;
   const liveUrl = project.publishedUrl;
   const appVisits = isOwner && liveUrl ? visits.apps[id] : undefined;
-  const countedSince = visits.countingSince
-    ? new Date(`${visits.countingSince}T00:00:00Z`).toLocaleDateString(locale, { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })
-    : null;
   const panelsReloadKey = `${genStore.isGenerating ? 'generating' : 'idle'}:${project.publishedUrl ?? ''}`;
 
   const publishNudge = showPublishNudge && isOwner && !liveUrl && (
@@ -775,10 +775,13 @@ export default function ProjectBuilderPage() {
             )}
           </div>
 
-          {appVisits && (
-            <div className="mt-3">
-              <p className="font-medium text-foreground">{ta('visits.summary', { today: appVisits.today, week: appVisits.last7Days, total: appVisits.total })}</p>
-              {countedSince && <p className="mt-0.5 max-w-[62ch] text-xs text-subtle">{ta('visits.hint', { date: countedSince })}</p>}
+          {isOwner && user && <PayBanner projectId={id} reloadKey={panelsReloadKey} />}
+
+          {isOwner && user && <AutopilotCard projectId={id} onAppChanged={loadProject} />}
+
+          {isOwner && liveUrl && (
+            <div className="mt-4 max-w-xl">
+              <ShareKit url={liveUrl} visits={appVisits} countingSince={visits.countingSince} />
             </div>
           )}
 

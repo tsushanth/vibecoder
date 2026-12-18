@@ -21,6 +21,7 @@
     <string name="delete_label">Löschen</string>
     <string name="public_label">Öffentlich</string>
     <string name="private_label">Privat</string>
+    <string name="unlisted_label">Nicht gelistet</string>
     <string name="sign_out">Abmelden</string>
 
     <!-- Tabs -->
@@ -210,19 +211,11 @@
 
     <!-- Post-Publish Sheet -->
     <string name="publish_sheet_title">Deine App ist live!</string>
-    <string name="publish_sheet_subtitle">Teile es mit der Welt und verdiene durch Werbeplatzierungen in deiner App.</string>
     <string name="publish_sheet_open_browser">Im Browser öffnen</string>
     <string name="publish_sheet_share">App teilen</string>
-    <string name="publish_sheet_monetize">Werbemonetarisierung aktivieren →</string>
     <string name="publish_sheet_done">Fertig</string>
     <string name="publish_sheet_share_text">Schau dir die App an, die ich mit VibeBuild gebaut habe! %s</string>
 
-    <!-- Monetization -->
-    <string name="monetize_section_title">Monetarisierung</string>
-    <string name="monetize_revenue_label">Umsatz diesen Monat</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Werbemonetarisierung aktivieren →</string>
-    <string name="monetize_description">Verdiene Geld, wenn Leute deine App nutzen. Wir schalten Anzeigen und zahlen dir monatlich.</string>
 
     <!-- Facebook SDK Configuration -->
     <string name="facebook_app_id" translatable="false">YOUR_FACEBOOK_APP_ID</string>
@@ -326,8 +319,9 @@
     <string name="build_phase_generate">Generieren</string>
     <string name="build_phase_validate">Validieren</string>
     <string name="build_phase_fix">Beheben</string>
-    <string name="build_phase_polish">Feinschliff</string>
     <string name="build_phase_verify">Prüfen</string>
+    <string name="build_stage_queued">Wartet</string>
+    <string name="build_stage_done">Fertig</string>
     <string name="build_chat_plan_title">Das ist mein Plan</string>
     <string name="build_chat_build_this">Das erstellen</string>
     <string name="build_chat_edit_prompt">Prompt bearbeiten</string>
@@ -411,9 +405,6 @@
     <string name="cd_improve_app">Diese App verbessern</string>
     <string name="cd_dismiss">Schließen</string>
     <string name="project_detail_export_android">Android-App exportieren</string>
-    <string name="project_detail_preview_iphone">Vorschau auf dem iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Verdiene mit Anzeigen in deiner bereitgestellten App. Die Werbemonetarisierung wird derzeit geprüft und ist bald verfügbar.</string>
-    <string name="project_detail_coming_soon">Demnächst</string>
     <string name="project_detail_building_apk">APK wird erstellt...</string>
     <string name="apps_pro_never_wait">Pro-Nutzer warten nie</string>
     <string name="apps_pro_never_wait_body">Kostenlose Builder werden geteilt. Mit Pro bekommst du eine Prioritätswarteschlange, schnellere Builds und keine Fehlschläge.</string>

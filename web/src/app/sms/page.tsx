@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { canonicalUrl } from '@/lib/seo';
 import Link from 'next/link';
 import { MarketingHeader, MarketingFooter } from '@/components/landing/MarketingChrome';
 
@@ -7,6 +8,7 @@ import { MarketingHeader, MarketingFooter } from '@/components/landing/Marketing
 export const metadata: Metadata = {
   title: 'VibeBuild by text message',
   description: 'How the VibeBuild text-message program works: who we text, what we send, how often, and how to stop.',
+  alternates: { canonical: canonicalUrl('/sms') },
 };
 
 const NUMBER_DISPLAY = '+1 (855) 918-6924';

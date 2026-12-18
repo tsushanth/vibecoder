@@ -3,6 +3,7 @@
 // validator (lib/vendor/manifest.js, kept byte-identical by a test), normalised, and only the normalised form is ever written.
 // The proxy validates again when the backend registers it, so this is the early, fixable check, not the only one.
 import { validateManifest } from './vendor/manifest.js';
+import { blockedHostEntry, BLOCKED_KEYLESS_HOSTS } from './vendor/hostpolicy.js';
 
 export const MANIFEST_FILE = 'vibe.manifest.json';
 export const MAX_APP_CONNECTORS = 5;
@@ -11,6 +12,10 @@ const MAX_BYTES = 8192;
 export const KNOWN_CONNECTORS = ['nws'];
 
 const fail = (...problems) => ({ ok: false, manifest: null, problems });
+
+/** The hostnames the proxy refuses without a creator key, for the build rules. */
+export const BLOCKED_HOSTS = BLOCKED_KEYLESS_HOSTS.map((e) => e.host);
+export const blockedConnectorProblem = (name, host) => `connector "${name}" calls ${String(host).toLowerCase().slice(0, 80)} with no key: the platform refuses keyless access to that service (unofficial trading, brokerage or exchange endpoints, or terms that exclude the platform). Remove the connector; use an official API that takes the creator's own key (declare its "secret"), or build a clearly labelled demo with sample data`;
 
 /** Returns { ok, manifest, problems }. ok with manifest null means "declares nothing". Never throws. */
 export function parseManifestFile(text) {
@@ -29,6 +34,8 @@ export function parseManifestFile(text) {
     const v = validateManifest(raw);
     const problems = [...v.problems];
     for (const [name] of entries) if (KNOWN_CONNECTORS.includes(name)) problems.push(`connector name "${name}" is a built-in and cannot be redefined`);
+    // the proxy refuses keyless calls to these hosts (lib/vendor/hostpolicy.js, a copy of the proxy's list): an app built on one would fail when it runs
+    for (const [name, c] of entries) if (!c.secret && blockedHostEntry(c.host)) problems.push(blockedConnectorProblem(name, c.host));
     if (problems.length) return fail(...problems.slice(0, 10));
 
     // one key must not be sent to two different services

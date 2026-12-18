@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">भुक्तानी बन्द छ: पैसा पाउन Stripe जोड्नुहोस्</string>
+    <string name="pay_banner_body">तपाईंको एपमा किन्ने बटन छ, तर तपाईंले आफ्नै Stripe गोप्य कुञ्जी नथप्दासम्म पैसा आउन सक्दैन। त्यतिन्जेल खरिदकर्ताहरूले त्रुटि देख्छन्।</string>
+    <string name="pay_banner_tried">पछिल्लो 7 दिनमा किन्न खोज्ने मानिसहरू: %1$d</string>
+    <string name="pay_banner_step1">1. आफ्नो Stripe ड्यासबोर्डमा Developers → API keys खोल्नुहोस् र गोप्य कुञ्जी प्रतिलिपि गर्नुहोस्।</string>
+    <string name="pay_banner_step2">2. परीक्षण कुञ्जी (sk_test_ बाट सुरु) बाट सुरु गर्नुहोस् र Stripe परीक्षण कार्डले खरिद गरेर हेर्नुहोस्।</string>
+    <string name="pay_banner_step3">3. तल देखाइएको वेबहुक ठेगाना Stripe (Developers → Webhooks) मा थप्नुहोस् र यसको साइनिङ गोप्य टाँस्नुहोस्, ताकि भुक्तानी गरिएका अर्डर दर्ता होऊन्।</string>
+    <string name="pay_banner_action">मेरो Stripe कुञ्जी थप्नुहोस्</string>
+    <string name="pay_connect_body">खरिदकर्ताले भुक्तानी गर्न सकून् भनेर आफ्नो Stripe खाता जोड्नुहोस्। त्यतिन्जेल उनीहरूले त्रुटि देख्छन्।</string>
+    <string name="pay_connect_action">Stripe सँग जोड्नुहोस्</string>
+    <string name="pay_connect_pending">भुक्तानी सुरु हुनुअघि Stripe लाई अझै केही विवरण चाहिन्छ।</string>
+    <string name="pay_connect_connected">Stripe जोडियो: खरिदकर्ताले तपाईंको Stripe खातामा भुक्तानी गर्छन्।</string>
+    <string name="pay_connect_test_mode">(परीक्षण मोड)</string>
+    <string name="pay_connect_disconnect">विच्छेद गर्नुहोस्</string>
+    <string name="pay_connect_disconnect_title">Stripe विच्छेद गर्ने?</string>
+    <string name="pay_connect_disconnect_message">तपाईं फेरि नजोडेसम्म खरिदकर्ताले भुक्तानी गर्न सक्दैनन्। तपाईंको Stripe खाता आफैं परिवर्तन हुँदैन।</string>
+</resources>

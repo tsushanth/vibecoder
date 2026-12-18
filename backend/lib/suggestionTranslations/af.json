@@ -1,0 +1,302 @@
+[
+  {
+    "en": "Portfolio Site",
+    "src": "2e263e5519b3543d",
+    "label": "Portefeuljewebwerf",
+    "prompt": "Bou 'n persoonlike portefeuljewebwerf met 'n donker tema, geanimeerde hero-afdeling, projekgalery met hover-effekte, vaardigheidsafdeling en 'n werkende kontakvorm"
+  },
+  {
+    "en": "Task Manager",
+    "src": "f8c4e3d8bec9a3df",
+    "label": "Takebestuurder",
+    "prompt": "Bou 'n takebestuurder in Kanban-styl met sleep-en-los-kolomme (Te doen, Besig, Klaar), die vermoë om take by te voeg/te wysig/uit te vee, prioriteitsetikette en berging in local storage"
+  },
+  {
+    "en": "E-Commerce Store",
+    "src": "150a722d884c01db",
+    "label": "Aanlynwinkel",
+    "prompt": "Bou 'n moderne e-handel-produkbladsy met 'n beeldgalery, groottekieser, voeg-by-mandjie-knoppie, afdeling vir klantresensies en 'n responsiewe selfoonuitleg"
+  },
+  {
+    "en": "Analytics Dashboard",
+    "src": "23bcc1dad93a6812",
+    "label": "Analise-paneelbord",
+    "prompt": "Bou 'n analise-paneelbord met kantbalknavigasie, grafiekkaarte wat inkomste/gebruikers/bestellings wys, 'n sorteerbare datatabel en 'n donker, professionele tema"
+  },
+  {
+    "en": "Restaurant Menu",
+    "src": "072b402da1d563c5",
+    "label": "Restaurantspyskaart",
+    "prompt": "Bou 'n restaurantwebwerf met 'n hero-beeld, interaktiewe spyskaart met kategorieë en filters, besprekingsvorm, fotogalery en 'n plekhouer vir 'n ingebedde Google Maps-kaart"
+  },
+  {
+    "en": "Quiz Game",
+    "src": "f9c1a69d374c389a",
+    "label": "Vasvra-speletjie",
+    "prompt": "Bou 'n interaktiewe vasvra-speletjie met veelkeusevrae, puntetelling, tydhouer, vorderingsbalk, uitslagskerm met deelknoppie en kleurryke animasies"
+  },
+  {
+    "en": "Recipe Finder",
+    "src": "06ce23414f45c27d",
+    "label": "Resepsoeker",
+    "prompt": "Bou 'n resepsoek-app met filters volgens bestanddele, stap-vir-stap-kookinstruksies, stoor gunstelinge en 'n warm ontwerp met 'n kombuistema"
+  },
+  {
+    "en": "Weather Dashboard",
+    "src": "c4b52aa791c6e4b9",
+    "label": "Weerpaneelbord",
+    "prompt": "Bou 'n weer-app wat huidige toestande en 'n 5-dagvoorspelling met geoligging wys, met temperatuur, humiditeit, windspoed, weerikone en 'n skoon kaartuitleg"
+  },
+  {
+    "en": "Habit Tracker",
+    "src": "321862943db7e012",
+    "label": "Gewoontevolger",
+    "prompt": "Bou 'n gewoontevolg-app waar elke gewoonte 'n virtuele plant laat groei volgens hoe konsekwent jy is, met reekstellers, weeklikse vorderingsgrafieke en 'n tuinestetika"
+  },
+  {
+    "en": "Mood Journal",
+    "src": "1ca9e27ac6acec0d",
+    "label": "Gemoedsjoernaal",
+    "prompt": "Bou 'n gemoedsjoernaal waar gebruikers daaglikse emosies met kleurgekodeerde inskrywings aanteken, besinnings skryf, gemoedstendense oor tyd sien en hul geskiedenis uitvoer"
+  },
+  {
+    "en": "Pomodoro Timer",
+    "src": "678f882834981c01",
+    "label": "Pomodoro-tydhouer",
+    "prompt": "Bou 'n Pomodoro-produktiwiteitstydhouer met aanpasbare werk-/pouse-intervalle, sessieteller, geïntegreerde takelys, agtergrondklanke en 'n minimale, gefokusde ontwerp"
+  },
+  {
+    "en": "Budget Planner",
+    "src": "94a05d30b83d72a0",
+    "label": "Begrotingsbeplanner",
+    "prompt": "Bou 'n persoonlike begrotingsbeplanner met inkomste- en uitgawenasporing, kategorie-uiteensettings met sirkelgrafieke, maandelikse opsommings, spaardoelwitte en 'n skoon, moderne koppelvlak"
+  },
+  {
+    "en": "Flashcard App",
+    "src": "69eaac4cdd8742a2",
+    "label": "Flitskaart-app",
+    "prompt": "Bou 'n flitskaart-app met gespasieerde herhaling, skep van kaartstelle, omdraai-animasies, moeilikheidsgradering, vorderingsnasporing en 'n studiereeksteller"
+  },
+  {
+    "en": "Music Player",
+    "src": "c61d6dc106a0a12f",
+    "label": "Musiekspeler",
+    "prompt": "Bou 'n musiekspeler-koppelvlak met albumkunsvertoning, afspeelkontroles, snitlysbestuur, gelykmaker-visualisering en 'n stylvolle donker gradiënttema"
+  },
+  {
+    "en": "Travel Planner",
+    "src": "47fbd6d7985d9f18",
+    "label": "Reisbeplanner",
+    "prompt": "Bou 'n reisbeplanning-app met bestemmingsoek, reisplanbouer met sleep-en-los-dae, paklys, begrotingsnasporing en 'n ontwerp met 'n kaarttema"
+  },
+  {
+    "en": "Fitness Logger",
+    "src": "f78a0145e13b1a71",
+    "label": "Oefeninglogboek",
+    "prompt": "Bou 'n oefeningvolger met 'n oefeningbiblioteek, aantekening van stelle/herhalings, vorderingsgrafieke, persoonlike rekords, rustydhouer en 'n energieke ontwerp met 'n sporttema"
+  },
+  {
+    "en": "Landing Page",
+    "src": "9ecac21f8da32c1b",
+    "label": "Landingsbladsy",
+    "prompt": "Bou 'n SaaS-landingsbladsy met geanimeerde hero, kenmerkkaarte, pryslystabel, getuigskrif-karrousel, FAQ-akkordeon en 'n oproep tot aksie met e-posinskrywing"
+  },
+  {
+    "en": "Chat Interface",
+    "src": "72f9699fc2744788",
+    "label": "Kletskoppelvlak",
+    "prompt": "Bou 'n intydse kletskoppelvlak met boodskapborrels, tik-aanwysers, emoji-kieser, voorskoue van lêeraanhegsels en 'n skoon ontwerp geïnspireer deur WhatsApp"
+  },
+  {
+    "en": "Notes App",
+    "src": "9a631b5d046dadbe",
+    "label": "Notas-app",
+    "prompt": "Bou 'n markdown-notas-app met kantbalknavigasie, ryk teksredigering, organisering met etikette, soekfunksie en 'n minimale ontwerp geïnspireer deur Notion"
+  },
+  {
+    "en": "Photo Gallery",
+    "src": "35ecf3a9cc53b369",
+    "label": "Fotogalery",
+    "prompt": "Bou 'n fotogalery met 'n masonry-roosteruitleg, ligkas-kyker, albumorganisering, sleep-en-los-oplaai en gladde oorgangsanimasies"
+  },
+  {
+    "en": "Booking System",
+    "src": "64d2f3131361884f",
+    "label": "Besprekingstelsel",
+    "prompt": "Bou 'n diensbespreking-app met 'n kalenderdatumkieser, keuse van tydgleuwe, dienstemenu, besprekingsbevestiging en 'n professionele, skoon ontwerp"
+  },
+  {
+    "en": "Social Feed",
+    "src": "0df681629aa7ab95",
+    "label": "Sosiale voer",
+    "prompt": "Bou 'n sosiale media-voer met plasingskaarte, hou-van/kommentaar-interaksies, gebruikersavatars, oneindige rol, 'n stories-balk bo-aan en 'n moderne uitleg geïnspireer deur Instagram"
+  },
+  {
+    "en": "Code Playground",
+    "src": "2d5fd52684dc5bf3",
+    "label": "Kodespeelgrond",
+    "prompt": "Bou 'n regstreekse kode-redigeerder met HTML/CSS/JS-oortjies, intydse voorskoupaneel, sintaksisuitlig, kodedeling en 'n donker tema geïnspireer deur VS Code"
+  },
+  {
+    "en": "Movie Browser",
+    "src": "f302b23dcfd3448a",
+    "label": "Fliekblaaier",
+    "prompt": "Bou 'n flieks-ontdek-app met 'n karrousel van gewilde titels, genrefilters, fliekkaarte met besonderhede en graderings, 'n kyklys en 'n donker tema geïnspireer deur Netflix"
+  },
+  {
+    "en": "Resume Builder",
+    "src": "8c2bdcf229022dda",
+    "label": "CV-bouer",
+    "prompt": "Bou 'n CV-bouer met vormafdelings vir ervaring, opleiding en vaardighede, regstreekse voorskou, verskeie sjablone om van te kies en 'n uitvoeraansig in PDF-styl"
+  },
+  {
+    "en": "Countdown Timer",
+    "src": "371e3012669aaa4c",
+    "label": "Aftelhorlosie",
+    "prompt": "Bou 'n geleentheid-aftel-app met verskeie aftellings, eie agtergrondbeelde per geleentheid, deelfunksie en geanimeerde syfers in flip-horlosie-styl"
+  },
+  {
+    "en": "Drawing Canvas",
+    "src": "50ebfe58215a68e5",
+    "label": "Tekenblad",
+    "prompt": "Bou 'n teken-app met kwasgereedskap, kleurkieser, ontdoen/herdoen, laagondersteuning, verandering van die doekgrootte en die vermoë om kunswerke as PNG te stoor"
+  },
+  {
+    "en": "Crypto Tracker",
+    "src": "c9ac4f983ca6d3e0",
+    "label": "Kriptovolger",
+    "prompt": "Bou 'n kripto-geldeenheid-paneelbord met regstreekse pryskaarte, sparkline-grafieke, portefeuljevolger, dophoulys, opstel van pryswaarskuwings en 'n futuristiese donker tema"
+  },
+  {
+    "en": "Survey Builder",
+    "src": "4aa02084f5835e1f",
+    "label": "Opnamebouer",
+    "prompt": "Bou 'n vorm-/opnamebouer met vraagtipes wat jy kan sleep en los, voorskoumodus, opsomming van antwoorde en 'n skoon ontwerp geïnspireer deur Typeform"
+  },
+  {
+    "en": "Podcast Player",
+    "src": "60e3c72c37d1cdb8",
+    "label": "Podsendingspeler",
+    "prompt": "Bou 'n podsendingspeler met 'n episodelys, kontroles vir afspeelspoed, hoofstukmerkers, toubestuur en 'n minimale, oudiogefokusde ontwerp"
+  },
+  {
+    "en": "Grocery List",
+    "src": "89cff335db6b397c",
+    "label": "Inkopielys",
+    "prompt": "Bou 'n slim inkopielys-app met groepering volgens kategorie, hoeveelheidsverstellers, items om af te merk, voorstelle vir gereelde aankope en 'n vars ontwerp met 'n groente-en-vrugte-tema"
+  },
+  {
+    "en": "Color Palette",
+    "src": "75b851640887eaf2",
+    "label": "Kleurpalet",
+    "prompt": "Bou 'n kleurpaletgenerator met ewekansige palette, reëls vir kleurharmonie, kopieer van hex-kodes, stoor van palette en gladde gradiëntvoorskoue"
+  },
+  {
+    "en": "Blog Platform",
+    "src": "0b31b043cfbe8714",
+    "label": "Blogplatform",
+    "prompt": "Bou 'n blog met 'n artikellys, beraamde leestyd, filters volgens etikette, wisselaar vir donker/ligte modus en 'n skoon, tipografiegefokusde ontwerp geïnspireer deur Medium"
+  },
+  {
+    "en": "Meditation App",
+    "src": "79b0f20cee5217e5",
+    "label": "Meditasie-app",
+    "prompt": "Bou 'n meditasietydhouer met begeleide asemhalingsanimasie, natuurklanke in die agtergrond, sessiegeskiedenis, reeksnasporing en 'n kalmerende zen-geïnspireerde ontwerp"
+  },
+  {
+    "en": "Typing Speed",
+    "src": "5a42222f07efa8ee",
+    "label": "Tikspoed",
+    "prompt": "Bou 'n tikspoedtoets met ewekansige teksgedeeltes, regstreekse WPM-teller, akkuraatheidsnasporing, hoëtellingbord en 'n retro ontwerp in terminaalstyl"
+  },
+  {
+    "en": "Event Board",
+    "src": "9fc6ac4a45eff69d",
+    "label": "Geleentheidsbord",
+    "prompt": "Bou 'n gemeenskapsgeleentheidsbord met geleentheidskaarte, datumfilters, kategorie-etikette, RSVP-knoppies, kaartvoorskoue van die ligging en 'n lewendige ontwerp in plakkaatstyl"
+  },
+  {
+    "en": "Invoice Maker",
+    "src": "848b4386d21f407a",
+    "label": "Faktuurmaker",
+    "prompt": "Bou 'n faktuurgenerator met 'n vorm vir kliëntbesonderhede, tabel met lynitems, belastingberekeninge, PDF-voorskou en 'n professionele ontwerp met 'n sake-tema"
+  },
+  {
+    "en": "Reading List",
+    "src": "777f3a3785311f76",
+    "label": "Leeslys",
+    "prompt": "Bou 'n boekvolg-app met leesstatus, stergraderings, notas per boek, leesstatistieke en 'n warm ontwerp met 'n biblioteektema"
+  },
+  {
+    "en": "Password Gen",
+    "src": "3559775718afa062",
+    "label": "Wagwoordgenerator",
+    "prompt": "Bou 'n wagwoordgenerator met 'n lengteglyer, aan/af-skakelaars vir karaktertipes, sterktemeter, kopieerknoppie, wagwoordgeskiedenis en 'n donker ontwerp met 'n sekuriteitstema"
+  },
+  {
+    "en": "Pet Dashboard",
+    "src": "ce3d3564a1847e13",
+    "label": "Troeteldierpaneelbord",
+    "prompt": "Bou 'n troeteldiersorg-app met voedingskedules, kalender vir veeartsafsprake, medisyneherinneringe, fotogalery per troeteldier en 'n speelse ontwerp met 'n pootjiespoortema"
+  },
+  {
+    "en": "Kanban Board",
+    "src": "5cfe206e8cf5db89",
+    "label": "Kanban-bord",
+    "prompt": "Bou 'n projekbestuurbord met aanpasbare kolomme, taakkaarte met etikette en sperdatums, sleep-en-los, lede-avatars en 'n ontwerp geïnspireer deur Trello"
+  },
+  {
+    "en": "Language Cards",
+    "src": "95221a29fab84abf",
+    "label": "Taalkaarte",
+    "prompt": "Bou 'n flitskaart-app vir taalleer met woordeskatstelle, uitspraakgids, gespasieerde herhaling, daaglikse doelwitte en 'n kleurryke, opvoedkundige ontwerp"
+  },
+  {
+    "en": "Meal Planner",
+    "src": "ffb68b8342075fa3",
+    "label": "Maaltydbeplanner",
+    "prompt": "Bou 'n weeklikse maaltydbeplanning-app met sleep-en-los-resepgleuwe, outomaties gegenereerde inkopielyste, voedingsopsommings en 'n vars ontwerp geïnspireer deur kosfotografie"
+  },
+  {
+    "en": "Pixel Art Editor",
+    "src": "e400f99ba6660a20",
+    "label": "Pixelkuns-redigeerder",
+    "prompt": "Bou 'n pixelkuns-redigeerder met 'n roosterdoek, kleurpalet, kwas- en vulgereedskap, animasieraampies, uitvoer as sprite sheet en 'n retro koppelvlak met 'n 8-bis-tema"
+  },
+  {
+    "en": "Expense Splitter",
+    "src": "38ae736eb7ef853b",
+    "label": "Uitgawedeler",
+    "prompt": "Bou 'n rekeningdeel-app vir groepe met gespesifiseerde uitgawes, gelyke of pasgemaakte verdeling, lopende saldo's, nasporing van vereffening en 'n vriendelike, sosiale ontwerp"
+  },
+  {
+    "en": "Mood Playlist",
+    "src": "a262d4f3a4181c81",
+    "label": "Gemoedsnitlys",
+    "prompt": "Bou 'n gemoedgebaseerde snitlysmaker waar gebruikers emosies op 'n wiel kies, liedjievoorstelle met albumkuns kry, deelbare snitlyste skep en 'n donker koppelvlak geïnspireer deur Spotify"
+  },
+  {
+    "en": "Daily Standup",
+    "src": "8049cfdee8b5df06",
+    "label": "Daaglikse standup",
+    "prompt": "Bou 'n daaglikse standup-volger waar spanlede gister, vandag en struikelblokke aanteken, met 'n geskiedenisaansig, spanoorsig en 'n skoon ontwerp geïnspireer deur Slack"
+  },
+  {
+    "en": "Emoji Kitchen",
+    "src": "8643d7ec35e1b1d7",
+    "label": "Emoji Kitchen",
+    "prompt": "Bou 'n prettige emoji-menger-app waar gebruikers twee emoji's kombineer om mengsel-ontwerpe te skep, deur kombinasies blaai, resultate deel en 'n speelse, kleurryke koppelvlak"
+  },
+  {
+    "en": "Plant Identifier",
+    "src": "953a5932b100ed87",
+    "label": "Plantherkenner",
+    "prompt": "Bou 'n plantversorging-app met 'n plantbiblioteek, herinneringe vir die natmaakskedule, groeifotojoernaal, versorgingswenke en 'n weelderige, botaniese ontwerp met 'n groen tema"
+  },
+  {
+    "en": "Debate Timer",
+    "src": "6768ce2f1312bca9",
+    "label": "Debattydhouer",
+    "prompt": "Bou 'n debat-/toesprak-tydhouer met konfigureerbare rondtes, sprekernasporing, klokklanke, telkaarte en 'n professionele donker ontwerp met 'n podiumtema"
+  }
+]

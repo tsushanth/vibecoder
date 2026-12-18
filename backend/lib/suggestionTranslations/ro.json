@@ -1,0 +1,302 @@
+[
+  {
+    "en": "Portfolio Site",
+    "src": "2e263e5519b3543d",
+    "label": "Site de portofoliu",
+    "prompt": "Creează un site de portofoliu personal cu temă întunecată, secțiune hero animată, galerie de proiecte cu efecte la hover, secțiune de competențe și un formular de contact funcțional"
+  },
+  {
+    "en": "Task Manager",
+    "src": "f8c4e3d8bec9a3df",
+    "label": "Manager de sarcini",
+    "prompt": "Creează un manager de sarcini în stil Kanban cu coloane drag-and-drop (De făcut, În lucru, Finalizat), posibilitatea de a adăuga/edita/șterge sarcini, etichete de prioritate și salvare în stocarea locală"
+  },
+  {
+    "en": "E-Commerce Store",
+    "src": "150a722d884c01db",
+    "label": "Magazin online",
+    "prompt": "Creează o pagină de produs modernă pentru e-commerce cu galerie de imagini, selector de mărime, buton de adăugare în coș, secțiune de recenzii ale clienților și un layout responsiv pentru mobil"
+  },
+  {
+    "en": "Analytics Dashboard",
+    "src": "23bcc1dad93a6812",
+    "label": "Panou de analiză",
+    "prompt": "Creează un dashboard de analiză cu navigare în bara laterală, carduri cu grafice pentru venituri/utilizatori/comenzi, un tabel de date cu sortare și o temă întunecată profesională"
+  },
+  {
+    "en": "Restaurant Menu",
+    "src": "072b402da1d563c5",
+    "label": "Meniu de restaurant",
+    "prompt": "Creează un site de restaurant cu imagine hero, meniu interactiv cu categorii și filtrare, formular de rezervare, galerie foto și un placeholder pentru o hartă Google Maps încorporată"
+  },
+  {
+    "en": "Quiz Game",
+    "src": "f9c1a69d374c389a",
+    "label": "Joc de quiz",
+    "prompt": "Creează un joc de quiz interactiv cu întrebări cu variante multiple, urmărirea scorului, cronometru, bară de progres, ecran de rezultate cu buton de partajare și animații colorate"
+  },
+  {
+    "en": "Recipe Finder",
+    "src": "06ce23414f45c27d",
+    "label": "Căutare de rețete",
+    "prompt": "Creează o aplicație de căutare a rețetelor cu filtrare după ingrediente, instrucțiuni de gătit pas cu pas, salvarea favoritelor și un design cald, inspirat de bucătărie"
+  },
+  {
+    "en": "Weather Dashboard",
+    "src": "c4b52aa791c6e4b9",
+    "label": "Panou meteo",
+    "prompt": "Creează o aplicație meteo care afișează condițiile actuale și prognoza pe 5 zile folosind geolocația, cu temperatură, umiditate, viteza vântului, pictograme meteo și un layout curat cu carduri"
+  },
+  {
+    "en": "Habit Tracker",
+    "src": "321862943db7e012",
+    "label": "Tracker de obiceiuri",
+    "prompt": "Creează o aplicație de urmărire a obiceiurilor în care fiecare obicei face să crească o plantă virtuală în funcție de consecvență, cu contoare de serii, grafice de progres săptămânal și o estetică de grădină"
+  },
+  {
+    "en": "Mood Journal",
+    "src": "1ca9e27ac6acec0d",
+    "label": "Jurnal de stări",
+    "prompt": "Creează un jurnal al stărilor în care utilizatorii își notează emoțiile zilnice în intrări codificate pe culori, scriu reflecții, văd evoluția stării în timp și își exportă istoricul"
+  },
+  {
+    "en": "Pomodoro Timer",
+    "src": "678f882834981c01",
+    "label": "Cronometru Pomodoro",
+    "prompt": "Creează un cronometru de productivitate Pomodoro cu intervale de lucru/pauză personalizabile, contor de sesiuni, integrare cu lista de sarcini, sunete ambientale și un design minimalist, axat pe concentrare"
+  },
+  {
+    "en": "Budget Planner",
+    "src": "94a05d30b83d72a0",
+    "label": "Planificator de buget",
+    "prompt": "Creează un planificator de buget personal cu evidența veniturilor și cheltuielilor, defalcare pe categorii cu grafice circulare, rezumate lunare, obiective de economisire și o interfață curată și modernă"
+  },
+  {
+    "en": "Flashcard App",
+    "src": "69eaac4cdd8742a2",
+    "label": "Carduri de studiu",
+    "prompt": "Creează o aplicație de flashcarduri cu repetiție spațiată, cu crearea de pachete, animații de întoarcere, evaluarea dificultății, urmărirea progresului și un contor al seriei de studiu"
+  },
+  {
+    "en": "Music Player",
+    "src": "c61d6dc106a0a12f",
+    "label": "Player muzical",
+    "prompt": "Creează interfața unui player muzical cu afișarea copertei albumului, controale de redare, gestionarea playlisturilor, vizualizare de egalizator și o temă elegantă cu gradient întunecat"
+  },
+  {
+    "en": "Travel Planner",
+    "src": "47fbd6d7985d9f18",
+    "label": "Planificator călătorii",
+    "prompt": "Creează o aplicație de planificare a călătoriilor cu căutare de destinații, constructor de itinerar cu zile drag-and-drop, listă de bagaje, tracker de buget și un design inspirat de hărți"
+  },
+  {
+    "en": "Fitness Logger",
+    "src": "f78a0145e13b1a71",
+    "label": "Jurnal de fitness",
+    "prompt": "Creează un tracker de antrenamente cu bibliotecă de exerciții, înregistrarea seriilor/repetărilor, grafice de progres, recorduri personale, cronometru de pauză și un design sportiv, energic"
+  },
+  {
+    "en": "Landing Page",
+    "src": "9ecac21f8da32c1b",
+    "label": "Landing page",
+    "prompt": "Creează un landing page SaaS cu secțiune hero animată, carduri de funcționalități, tabel de prețuri, carusel de testimoniale, FAQ tip acordeon și un îndemn la acțiune cu abonare prin email"
+  },
+  {
+    "en": "Chat Interface",
+    "src": "72f9699fc2744788",
+    "label": "Interfață de chat",
+    "prompt": "Creează o interfață de chat în timp real cu bule de mesaje, indicatori de tastare, selector de emoji, previzualizări ale atașamentelor și un design curat inspirat de WhatsApp"
+  },
+  {
+    "en": "Notes App",
+    "src": "9a631b5d046dadbe",
+    "label": "Aplicație de notițe",
+    "prompt": "Creează o aplicație de notițe markdown cu navigare în bara laterală, editare de text formatat, organizare pe etichete, funcție de căutare și un design minimalist inspirat de Notion"
+  },
+  {
+    "en": "Photo Gallery",
+    "src": "35ecf3a9cc53b369",
+    "label": "Galerie foto",
+    "prompt": "Creează o galerie foto cu grilă de tip masonry, vizualizator lightbox, organizare pe albume, încărcare prin drag-and-drop și animații de tranziție fluide"
+  },
+  {
+    "en": "Booking System",
+    "src": "64d2f3131361884f",
+    "label": "Sistem de rezervări",
+    "prompt": "Creează o aplicație de rezervare a serviciilor cu selector de dată din calendar, alegerea intervalului orar, meniu de servicii, confirmarea rezervării și un design profesional și curat"
+  },
+  {
+    "en": "Social Feed",
+    "src": "0df681629aa7ab95",
+    "label": "Feed social",
+    "prompt": "Creează un feed de social media cu carduri de postări, interacțiuni de like/comentariu, avatare ale utilizatorilor, scroll infinit, bară de stories în partea de sus și un layout modern inspirat de Instagram"
+  },
+  {
+    "en": "Code Playground",
+    "src": "2d5fd52684dc5bf3",
+    "label": "Playground de cod",
+    "prompt": "Creează un editor de cod live cu taburi HTML/CSS/JS, panou de previzualizare în timp real, evidențierea sintaxei, partajarea codului și o temă întunecată inspirată de VS Code"
+  },
+  {
+    "en": "Movie Browser",
+    "src": "f302b23dcfd3448a",
+    "label": "Catalog de filme",
+    "prompt": "Creează o aplicație de descoperire a filmelor cu carusel de tendințe, filtrare după gen, carduri cu detaliile filmelor și note, listă de vizionat și o temă întunecată inspirată de Netflix"
+  },
+  {
+    "en": "Resume Builder",
+    "src": "8c2bdcf229022dda",
+    "label": "Generator de CV",
+    "prompt": "Creează un generator de CV-uri cu secțiuni de formular pentru experiență, studii și competențe, previzualizare live, mai multe șabloane la alegere și o vizualizare de export în stil PDF"
+  },
+  {
+    "en": "Countdown Timer",
+    "src": "371e3012669aaa4c",
+    "label": "Numărătoare inversă",
+    "prompt": "Creează o aplicație de numărătoare inversă pentru evenimente cu mai multe numărători, imagini de fundal personalizate pentru fiecare eveniment, funcție de partajare și cifre animate în stil ceas cu plăcuțe rabatabile"
+  },
+  {
+    "en": "Drawing Canvas",
+    "src": "50ebfe58215a68e5",
+    "label": "Pânză de desen",
+    "prompt": "Creează o aplicație de desen cu pensule, selector de culori, anulare/refacere, suport pentru straturi, redimensionarea pânzei și posibilitatea de a salva desenul ca PNG"
+  },
+  {
+    "en": "Crypto Tracker",
+    "src": "c9ac4f983ca6d3e0",
+    "label": "Tracker cripto",
+    "prompt": "Creează un dashboard de criptomonede cu carduri de prețuri live, grafice sparkline, tracker de portofoliu, listă de urmărire, configurarea alertelor de preț și o temă întunecată futuristă"
+  },
+  {
+    "en": "Survey Builder",
+    "src": "4aa02084f5835e1f",
+    "label": "Creator de sondaje",
+    "prompt": "Creează un constructor de formulare/sondaje cu tipuri de întrebări drag-and-drop, mod de previzualizare, rezumat al răspunsurilor și un design curat inspirat de Typeform"
+  },
+  {
+    "en": "Podcast Player",
+    "src": "60e3c72c37d1cdb8",
+    "label": "Player de podcast",
+    "prompt": "Creează un player de podcast cu listă de episoade, controale pentru viteza de redare, marcaje de capitole, gestionarea cozii de redare și un design minimalist, axat pe audio"
+  },
+  {
+    "en": "Grocery List",
+    "src": "89cff335db6b397c",
+    "label": "Listă de cumpărături",
+    "prompt": "Creează o aplicație inteligentă de listă de cumpărături cu grupare pe categorii, ajustarea cantităților, bifarea produselor, sugestii de produse cumpărate des și un design proaspăt, inspirat de legume și fructe"
+  },
+  {
+    "en": "Color Palette",
+    "src": "75b851640887eaf2",
+    "label": "Paletă de culori",
+    "prompt": "Creează un generator de palete de culori cu creare aleatorie de palete, reguli de armonie cromatică, copierea codurilor hex, salvarea paletelor și previzualizări fluide ale gradienților"
+  },
+  {
+    "en": "Blog Platform",
+    "src": "0b31b043cfbe8714",
+    "label": "Platformă de blog",
+    "prompt": "Creează un blog cu listă de articole, timp estimat de citire, filtrare după etichete, comutator pentru modul întunecat/luminos și un design curat, axat pe tipografie, inspirat de Medium"
+  },
+  {
+    "en": "Meditation App",
+    "src": "79b0f20cee5217e5",
+    "label": "Aplicație de meditație",
+    "prompt": "Creează un cronometru de meditație cu animație de respirație ghidată, sunete ambientale din natură, istoricul sesiunilor, urmărirea seriilor și un design liniștitor, inspirat de zen"
+  },
+  {
+    "en": "Typing Speed",
+    "src": "5a42222f07efa8ee",
+    "label": "Viteză de tastare",
+    "prompt": "Creează un test de viteză la tastare cu pasaje de text aleatorii, contor WPM live, urmărirea acurateței, clasament al scorurilor maxime și un design retro în stil terminal"
+  },
+  {
+    "en": "Event Board",
+    "src": "9fc6ac4a45eff69d",
+    "label": "Panou de evenimente",
+    "prompt": "Creează un panou de evenimente comunitare cu carduri de evenimente, filtrare după dată, etichete de categorie, butoane RSVP, previzualizări ale locației pe hartă și un design vibrant în stil afiș"
+  },
+  {
+    "en": "Invoice Maker",
+    "src": "848b4386d21f407a",
+    "label": "Generator de facturi",
+    "prompt": "Creează un generator de facturi cu formular pentru datele clientului, tabel cu articole, calculul taxelor, previzualizare PDF și un design profesional, de business"
+  },
+  {
+    "en": "Reading List",
+    "src": "777f3a3785311f76",
+    "label": "Listă de lectură",
+    "prompt": "Creează o aplicație de urmărire a cărților cu stadiul lecturii, evaluări cu stele, notițe pentru fiecare carte, statistici de lectură și un design cald, inspirat de bibliotecă"
+  },
+  {
+    "en": "Password Gen",
+    "src": "3559775718afa062",
+    "label": "Generator de parole",
+    "prompt": "Creează un generator de parole cu glisor pentru lungime, comutatoare pentru tipurile de caractere, indicator de putere, buton de copiere, istoric al parolelor și un design întunecat cu temă de securitate"
+  },
+  {
+    "en": "Pet Dashboard",
+    "src": "ce3d3564a1847e13",
+    "label": "Îngrijire animale",
+    "prompt": "Creează un tracker pentru îngrijirea animalelor de companie cu program de hrănire, calendar pentru vizitele la veterinar, mementouri pentru medicamente, galerie foto pentru fiecare animal și un design jucăuș cu urme de lăbuțe"
+  },
+  {
+    "en": "Kanban Board",
+    "src": "5cfe206e8cf5db89",
+    "label": "Tablă Kanban",
+    "prompt": "Creează o tablă de management de proiect cu coloane personalizabile, carduri de sarcini cu etichete și termene limită, drag-and-drop, avatare ale membrilor și un design inspirat de Trello"
+  },
+  {
+    "en": "Language Cards",
+    "src": "95221a29fab84abf",
+    "label": "Carduri pentru limbi",
+    "prompt": "Creează o aplicație de flashcarduri pentru învățarea limbilor străine cu pachete de vocabular, ghid de pronunție, repetiție spațiată, obiective zilnice și un design educativ colorat"
+  },
+  {
+    "en": "Meal Planner",
+    "src": "ffb68b8342075fa3",
+    "label": "Planificator de mese",
+    "prompt": "Creează o aplicație de planificare săptămânală a meselor cu sloturi drag-and-drop pentru rețete, liste de cumpărături generate automat, rezumate nutriționale și un design proaspăt, inspirat de fotografia culinară"
+  },
+  {
+    "en": "Pixel Art Editor",
+    "src": "e400f99ba6660a20",
+    "label": "Editor pixel art",
+    "prompt": "Creează un editor de pixel art cu pânză tip grilă, paletă de culori, unelte de pensulă și umplere, cadre de animație, export ca sprite sheet și o interfață retro în stil 8-bit"
+  },
+  {
+    "en": "Expense Splitter",
+    "src": "38ae736eb7ef853b",
+    "label": "Împărțire cheltuieli",
+    "prompt": "Creează o aplicație de împărțire a notelor de plată în grup cu cheltuieli detaliate pe articole, împărțire egală sau personalizată, solduri actualizate continuu, urmărirea decontărilor și un design prietenos, social"
+  },
+  {
+    "en": "Mood Playlist",
+    "src": "a262d4f3a4181c81",
+    "label": "Playlist după stare",
+    "prompt": "Creează un generator de playlisturi în funcție de stare, în care utilizatorii aleg emoții de pe o roată, primesc sugestii de melodii cu coperta albumului și creează playlisturi de partajat, cu o interfață întunecată inspirată de Spotify"
+  },
+  {
+    "en": "Daily Standup",
+    "src": "8049cfdee8b5df06",
+    "label": "Standup zilnic",
+    "prompt": "Creează un tracker pentru standup-ul zilnic în care membrii echipei notează ce au făcut ieri, ce fac azi și ce îi blochează, cu istoric, privire de ansamblu asupra echipei și un design curat inspirat de Slack"
+  },
+  {
+    "en": "Emoji Kitchen",
+    "src": "8643d7ec35e1b1d7",
+    "label": "Emoji Kitchen",
+    "prompt": "Creează o aplicație distractivă de combinat emoji, în care utilizatorii combină două emoji pentru a crea designuri mashup, explorează combinațiile și partajează rezultatele, cu o interfață jucăușă și colorată"
+  },
+  {
+    "en": "Plant Identifier",
+    "src": "953a5932b100ed87",
+    "label": "Identificare plante",
+    "prompt": "Creează o aplicație de îngrijire a plantelor cu bibliotecă de plante, mementouri pentru udare, jurnal foto al creșterii, sfaturi de îngrijire și un design botanic luxuriant, în nuanțe de verde"
+  },
+  {
+    "en": "Debate Timer",
+    "src": "6768ce2f1312bca9",
+    "label": "Cronometru dezbateri",
+    "prompt": "Creează un cronometru pentru dezbateri/discursuri cu runde configurabile, urmărirea vorbitorilor, sunete de clopoțel, fișe de punctaj și un design întunecat profesional, inspirat de pupitrul oratorului"
+  }
+]

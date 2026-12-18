@@ -275,9 +275,10 @@ router.post('/create-checkout', async (req, res) => {
             cancel_url: `${WEB_APP_URL}/settings?checkout=cancelled`,
             client_reference_id: userId,
             customer_email: email || undefined,
-            metadata: { userId, tier },
+            // app: the Stripe account is shared with other apps; the webhook only applies sessions that are VibeBuild's.
+            metadata: { app: 'vibebuild', userId, tier },
             // Lets the webhook rebuild a missing row from the subscription itself when events arrive out of order.
-            subscription_data: { metadata: { userId, tier } },
+            subscription_data: { metadata: { app: 'vibebuild', userId, tier } },
         });
 
         res.json({ success: true, url: session.url, sessionId: session.id });

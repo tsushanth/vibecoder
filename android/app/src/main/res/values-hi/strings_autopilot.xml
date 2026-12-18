@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Autopilot card on a project (docs/AUTOPILOT.md): one proposed change a week toward one goal; nothing changes until the creator approves. -->
+<resources>
+    <string name="autopilot_title">Autopilot</string>
+    <string name="autopilot_hint">हफ़्ते में एक बार, आपके ऐप को उसके लक्ष्य तक पहुँचाने के लिए एक छोटा बदलाव। आपकी मंज़ूरी तक कुछ नहीं बदलता।</string>
+    <string name="autopilot_goal_label">लक्ष्य</string>
+    <string name="autopilot_goal_visitors">ज़्यादा विज़िटर</string>
+    <string name="autopilot_goal_signups">ज़्यादा साइन-अप</string>
+    <string name="autopilot_goal_returning">ज़्यादा लौटकर आने वाले विज़िटर</string>
+    <string name="autopilot_metric_visitors">विज़िटर</string>
+    <string name="autopilot_metric_signups">साइन-अप</string>
+    <string name="autopilot_metric_returning">लौटकर आने वाले विज़िटर</string>
+    <string name="autopilot_now">पिछले 7 दिन: %1$d %2$s</string>
+    <string name="autopilot_turn_on">Autopilot चालू करें</string>
+    <string name="autopilot_turn_off">बंद करें</string>
+    <string name="autopilot_waiting">अगला सुझाव एक हफ़्ते के अंदर आएगा। जिस ऐप पर अभी कोई विज़िटर नहीं है, उसे सुझाव नहीं मिलता: पहले अपना लिंक शेयर करें।</string>
+    <string name="autopilot_proposal_title">इस हफ़्ते का सुझाव</string>
+    <string name="autopilot_why">क्यों: %1$s</string>
+    <string name="autopilot_risk_copy">शब्द</string>
+    <string name="autopilot_risk_layout">लेआउट</string>
+    <string name="autopilot_risk_feature">नई सुविधा</string>
+    <string name="autopilot_approve">मंज़ूर करें और बदलाव करें</string>
+    <string name="autopilot_approve_note">यह आपके बदलावों में से एक गिना जाएगा और आप इसे एक टैप में वापस ले सकते हैं।</string>
+    <string name="autopilot_skip">छोड़ें</string>
+    <string name="autopilot_expires">%1$s तक खुला है।</string>
+    <string name="autopilot_making">बदलाव हो रहा है। इसमें लगभग एक मिनट लगता है।</string>
+    <string name="autopilot_made">%1$s से लाइव है।</string>
+    <string name="autopilot_undo">यह बदलाव वापस लें</string>
+    <string name="autopilot_undo_confirm">इसके बाद आपने ऐप बदला था। वापस लेने से वे बाद के बदलाव भी हट जाएँगे। फिर भी वापस लें?</string>
+    <string name="autopilot_undo_anyway">फिर भी वापस लें</string>
+    <string name="autopilot_failed">बदलाव नहीं हो सका। कुछ भी प्रकाशित नहीं हुआ।</string>
+    <string name="autopilot_reverted">%1$s को वापस लिया</string>
+    <string name="autopilot_result_pending">%1$s को नतीजे: पहले वाले हफ़्ते और बाद वाले हफ़्ते के %2$s।</string>
+    <string name="autopilot_result_too_few">%1$s: पहले वाले हफ़्ते %2$d, बाद वाले हफ़्ते %3$d। विज़िटर बहुत कम हैं, इसलिए कहना मुश्किल है कि इससे मदद मिली या नहीं।</string>
+    <string name="autopilot_result_early">%1$s: पहले वाले हफ़्ते %2$d, बाद वाले हफ़्ते %3$d (%4$s)। शुरुआती संकेत: विज़िटर अभी भी कम हैं।</string>
+    <string name="autopilot_result_clear">%1$s: पहले वाले हफ़्ते %2$d, बाद वाले हफ़्ते %3$d (%4$s)।</string>
+    <string name="autopilot_result_manual">उस हफ़्ते आपने भी ऐप बदला था, इसलिए तुलना में दोनों बदलाव मिले हुए हैं।</string>
+    <string name="autopilot_history_title">पिछले सुझाव</string>
+    <string name="autopilot_status_proposed">आपके जवाब का इंतज़ार</string>
+    <string name="autopilot_status_making">बदलाव हो रहा है</string>
+    <string name="autopilot_status_made">लाइव</string>
+    <string name="autopilot_status_skipped">छोड़ा गया</string>
+    <string name="autopilot_status_expired">समय खत्म</string>
+    <string name="autopilot_status_failed">विफल</string>
+    <string name="autopilot_status_reverted">वापस लिया</string>
+    <string name="autopilot_status_measured">मापा गया</string>
+    <string name="autopilot_error_not_published">पहले ऐप प्रकाशित करें: Autopilot प्रकाशित ऐप पर काम करता है।</string>
+    <string name="autopilot_error_no_sign_in">साइन-अप सिर्फ़ उन ऐप का लक्ष्य हो सकते हैं जिनमें साइन-इन है।</string>
+    <string name="autopilot_error_needs_pro">Autopilot, Pro का हिस्सा है।</string>
+    <string name="autopilot_error_later_changes">बाद के बदलाव भी वापस हो जाएँगे।</string>
+    <string name="autopilot_error_expired">इस सुझाव का समय खत्म हो गया।</string>
+    <string name="autopilot_error_not_open">यह सुझाव अब खुला नहीं है।</string>
+    <string name="autopilot_error_cannot_undo">यह बदलाव अब यहाँ से वापस नहीं लिया जा सकता। वर्ज़न सूची का इस्तेमाल करें।</string>
+    <string name="autopilot_error_revert_failed">वापस नहीं लिया जा सका। फिर से कोशिश करें या वर्ज़न सूची का इस्तेमाल करें।</string>
+    <string name="autopilot_error_generic">कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">ਵਿਜ਼ਿਟਰ</string>
+    <string name="app_visitors_hint">ਸਿਰਫ਼ ਗਿਣਤੀ, ਕੋਈ ਨਿੱਜੀ ਡਾਟਾ ਨਹੀਂ।</string>
+    <string name="app_visitors_range">%1$d ਦਿਨ</string>
+    <string name="app_visitors_visitors">ਵਿਜ਼ਿਟਰ</string>
+    <string name="app_visitors_pageviews">ਪੇਜ ਵਿਊ</string>
+    <string name="app_visitors_returning">ਵਾਪਸ ਆਏ</string>
+    <string name="app_visitors_signups">ਸਾਈਨ-ਅੱਪ</string>
+    <string name="app_visitors_events">ਮੁੱਖ ਇਵੈਂਟ</string>
+    <string name="app_visitors_empty">ਹਾਲੇ ਕੋਈ ਵਿਜ਼ਿਟ ਨਹੀਂ। ਆਪਣੀ ਐਪ ਦਾ ਲਿੰਕ ਸਾਂਝਾ ਕਰੋ।</string>
+    <string name="app_visitors_error">ਵਿਜ਼ਿਟਰਾਂ ਦੀ ਗਿਣਤੀ ਲੋਡ ਨਹੀਂ ਹੋਈ।</string>
+    <string name="app_visitors_apk_title">Android ਐਪ (APK)</string>
+    <string name="app_visitors_apk_installs">ਇੰਸਟਾਲ</string>
+    <string name="app_visitors_apk_active">ਸਰਗਰਮ ਇੰਸਟਾਲ</string>
+    <string name="app_visitors_apk_opens">ਖੋਲ੍ਹੇ ਗਏ</string>
+    <string name="app_visitors_apk_downloads">ਡਾਊਨਲੋਡ</string>
+    <string name="app_visitors_apk_hint">17 ਦਸੰ 2026 ਤੋਂ ਬਣੇ Android ਐਕਸਪੋਰਟਾਂ ਤੋਂ। ਗੁਮਨਾਮ ਗਿਣਤੀ।</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-visitor kit on a published app (ProjectDetailScreen, publish sheet). -->
+<resources>
+    <string name="share_kit_title">உங்கள் முதல் பார்வையாளர்களைப் பெறுங்கள்</string>
+    <string name="share_kit_hint">நண்பர்களுக்கு இணைப்பை அனுப்புங்கள், அல்லது ஃபோனில் ஆப்பைத் திறக்க குறியீட்டை ஸ்கேன் செய்ய விடுங்கள்.</string>
+    <string name="share_kit_qr_desc">%s க்கான QR குறியீடு</string>
+    <string name="share_kit_qr_hint">ஆப்பைத் திறக்க ஃபோன் கேமராவால் ஸ்கேன் செய்யுங்கள்.</string>
+    <string name="share_kit_message">என் ஆப்பைப் பாருங்கள்</string>
+    <string name="share_kit_no_visits">இன்னும் வருகைகள் இல்லை. முதல் வருகையைப் பெற இணைப்பைப் பகிருங்கள்.</string>
+</resources>

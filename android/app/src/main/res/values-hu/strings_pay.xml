@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Payments are off" notice above the App keys card (AppKeysSection) while an app that sells things has no Stripe secret key. -->
+<resources>
+    <string name="pay_banner_title">A fizetés ki van kapcsolva: kösse be a Stripe-ot, hogy pénzt kapjon</string>
+    <string name="pay_banner_body">Az alkalmazásában van vásárlás gomb, de nem érkezhet pénz, amíg nem adja meg a saját titkos Stripe-kulcsát. Addig a vásárlók hibát látnak.</string>
+    <string name="pay_banner_tried">Az elmúlt 7 napban vásárolni próbálók: %1$d</string>
+    <string name="pay_banner_step1">1. A Stripe irányítópulton nyissa meg: Developers → API keys, és másolja ki a titkos kulcsot.</string>
+    <string name="pay_banner_step2">2. Kezdje tesztkulccsal (sk_test_ kezdetű), és próbáljon vásárolni egy Stripe tesztkártyával.</string>
+    <string name="pay_banner_step3">3. Adja hozzá a lent látható webhook-címet a Stripe-ban (Developers → Webhooks), és illessze be az aláírási titkát, hogy a kifizetett rendelések rögzüljenek.</string>
+    <string name="pay_banner_action">Stripe-kulcs hozzáadása</string>
+    <string name="pay_connect_body">Kapcsold össze a Stripe-fiókodat, hogy a vásárlók fizetni tudjanak. Addig hibát látnak.</string>
+    <string name="pay_connect_action">Kapcsolódás a Stripe-hoz</string>
+    <string name="pay_connect_pending">A Stripe-nak még néhány adatra van szüksége, mielőtt a fizetések elindulhatnak.</string>
+    <string name="pay_connect_connected">Stripe csatlakoztatva: a vásárlók a Stripe-fiókodba fizetnek.</string>
+    <string name="pay_connect_test_mode">(tesztmód)</string>
+    <string name="pay_connect_disconnect">Leválasztás</string>
+    <string name="pay_connect_disconnect_title">Leválasztod a Stripe-ot?</string>
+    <string name="pay_connect_disconnect_message">A vásárlók nem tudnak fizetni, amíg újra nem csatlakozol. Maga a Stripe-fiókod nem változik.</string>
+</resources>

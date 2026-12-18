@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import { canonicalUrl } from '@/lib/seo';
 import { MarketingHeader, MarketingFooter } from '@/components/landing/MarketingChrome';
 import { ALL_FREE } from '@/lib/pricing';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy - VibeBuild',
   description: 'VibeBuild privacy policy. Learn how we collect, use, and protect your personal information.',
+  alternates: { canonical: canonicalUrl('/privacy') },
 };
 
 export default function PrivacyPage() {
@@ -14,7 +16,7 @@ export default function PrivacyPage() {
 
       <div className="max-w-3xl mx-auto px-6 py-12">
         <h1 className="font-display text-4xl font-bold mb-2">Privacy Policy</h1>
-        <p className="text-sm text-subtle mb-10">Last updated: December 7, 2026</p>
+        <p className="text-sm text-subtle mb-10">Last updated: December 17, 2026</p>
 
         <div className="space-y-8 text-muted leading-relaxed text-sm">
           <section>
@@ -38,9 +40,10 @@ export default function PrivacyPage() {
 
             <h3 className="text-base font-semibold text-foreground mt-4 mb-2">Device Information</h3>
             <p>We collect standard technical information such as browser type, operating system, device type, and IP address for analytics and security purposes.</p>
+            <p className="mt-2">Error reports include a random account identifier, so that we can find and help you if something keeps failing. They never include your name or email.</p>
 
             <h3 className="text-base font-semibold text-foreground mt-4 mb-2">Voice Input (Android app)</h3>
-            <p>If you tap the microphone button to dictate a prompt, the app asks for the microphone permission and uses Android&apos;s speech recognition to turn your speech into text. We receive only the text you then submit, not an audio recording.</p>
+            <p>If you tap the microphone button to dictate a prompt, the app hands over to your phone&apos;s speech recognition service (Google&apos;s on most phones). That service uses the microphone, asks for its permission if it needs to, and turns your speech into text under its own terms. The VibeBuild app does not record audio itself. We receive only the text you then submit, not an audio recording.</p>
 
             <h3 className="text-base font-semibold text-foreground mt-4 mb-2">Attached Pictures</h3>
             <p>When you start a new app you can attach a reference picture. The file is uploaded as it is, including any information your camera or phone saved in it, such as when and where a photo was taken. It goes to our server (hosted by Fly.io) and on to our build server (hosted by Hetzner), which sends it to an AI model as described under Data Sharing. Before it is sent through OpenRouter we remove camera information, including location, from JPEG, PNG and WebP pictures; GIF pictures are sent as they are. HEIC pictures and pictures over 15 MB are uploaded but not sent through OpenRouter. We do not save the picture in our database or add it to your app&apos;s files. Text and details visible in the picture can still appear in the app that is built, and anyone who can open the app can see them.</p>
@@ -49,7 +52,7 @@ export default function PrivacyPage() {
             <p>The Android app includes analytics and attribution software from Google (Firebase Analytics), Meta (Facebook SDK) and TikTok (TikTok Business SDK). They receive app-install and in-app events, for example sign-up and purchase events, together with device identifiers such as the Android advertising ID, so that we can measure which ads and links lead to installs. The app declares the advertising ID permission. You can reset or delete your advertising ID, or opt out of ads personalization, in Android Settings under Google, then Ads. The VibeBuild website does not run advertising trackers. Its public pages (home, about, FAQ, blog, browse, terms, privacy, SMS and delete-account, and the Telegram start page) use Gaugemint, our own visit counter at guagemint.com. It sets no cookies and does not store your IP address. It records the page you viewed, the page you came from and any campaign tags in the link, how far you scrolled and how long you stayed, the language of your browser (the language code only, for example &quot;pt&quot;) and of the site, and whether you pressed the button that opens our Telegram bot. It uses your IP address and browser details to work out your approximate location (country, region, city), browser, operating system and type of device, and to make an identifier that changes every day; the IP address itself is not stored. Visit records are kept for 90 days. It counts only the pages listed here, not your apps, projects or account screens, and it does nothing if your browser sends Do Not Track or Global Privacy Control.</p>
 
             <h3 className="text-base font-semibold text-foreground mt-4 mb-2">Payment Information</h3>
-            <p>Payment processing is handled by third-party providers (Apple App Store, Google Play Store, or Stripe). We do not store your credit card information directly.</p>
+            <p>Payment processing is handled by third-party providers (Google Play Store or Stripe). We do not store your credit card information directly.</p>
           </section>
 
           <section>
@@ -79,6 +82,12 @@ export default function PrivacyPage() {
             <h2 className="font-display text-xl font-semibold text-foreground mb-3">Apps made with VibeBuild</h2>
             <p>
               People who make apps with VibeBuild can add sign-in, saved data, file uploads, emails, payments, AI features and connections to other online services to them. If you use such an app and sign in, we store your email address, your sign-in session and what you save or upload in that app, using our database and file storage providers (Supabase and Cloudflare) and servers hosted by Fly.io. We send sign-in links, sign-in codes and the app&apos;s messages to you through our email provider (Resend). We use your IP address to limit abuse. Text you send to an AI feature inside an app goes through OpenRouter to AI model providers. When an app connects to another online service, what the app sends goes to that service. If you pay inside an app, Stripe handles the payment on the app maker&apos;s own account, and we keep a record of the order, which can include your email address. The person who made the app decides what it asks you for. In apps that collect messages or orders for their maker, the maker can read what you send and the email address you signed in with, and can export or delete it. To have your data from an app removed, email support@vibebuild.cc.
+            </p>
+            <p className="mt-3">
+              When you open a published app, it counts your visit for the app&apos;s maker: it keeps a random identifier in your browser&apos;s storage for that app, and we store only a coded form of it that differs for every app, together with counts of page views and of the named actions the app chooses to count. We do not store your name, email address, IP address or browser details for this, and the counts are shown only to the person who made the app. Coded identifiers are deleted 90 days after your last visit.
+            </p>
+            <p className="mt-3">
+              An Android app exported from VibeBuild (an APK file) makes a random identifier on your phone the first time you open it and sends it with the app&apos;s project number at most once a day, so its maker can see how many phones installed and opened it. We store only a coded form of that identifier that differs for every app, and daily counts. We do not store your name, email address, IP address or device details for this. Coded identifiers are deleted 180 days after the app was last opened.
             </p>
           </section>
 

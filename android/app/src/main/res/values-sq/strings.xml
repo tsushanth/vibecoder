@@ -20,6 +20,7 @@
     <string name="delete_label">Fshi</string>
     <string name="public_label">Publik</string>
     <string name="private_label">Privat</string>
+    <string name="unlisted_label">E palistuar</string>
     <string name="sign_out">Dil</string>
     <string name="tab_apps">Aplikacionet</string>
     <string name="tab_create">Krijo</string>
@@ -170,10 +171,8 @@
     <string name="project_card_delete_dialog_message">Je i sigurt që dëshiron të fshish \"%s\"? Ky veprim nuk mund të zhbëhet.</string>
     <string name="project_card_views">%d shikime</string>
     <string name="publish_sheet_title">Aplikacioni yt është live!</string>
-    <string name="publish_sheet_subtitle">Ndaje me botën dhe fillo të fitosh nga vendosja e reklamave në aplikacionin tënd.</string>
     <string name="publish_sheet_open_browser">Hap në shfletues</string>
     <string name="publish_sheet_share">Ndaj aplikacionin</string>
-    <string name="publish_sheet_monetize">Aktivizo monetizimin me reklama →</string>
     <string name="publish_sheet_done">U krye</string>
     <string name="publish_sheet_share_text">Shiko aplikacionin që ndërtova me VibeBuild! %s</string>
     <string name="version_history">Historiku i versioneve</string>
@@ -185,11 +184,6 @@
     <string name="version_use_confirm">Përdor këtë version</string>
     <string name="version_restoring">Po rikthehet versioni…</string>
     <string name="version_empty">Ende pa historik versionesh. Bëj disa ndryshime për të nisur gjurmimin e versioneve!</string>
-    <string name="monetize_section_title">Monetizimi</string>
-    <string name="monetize_revenue_label">Të ardhurat këtë muaj</string>
-    <string name="monetize_revenue_value">$0.00</string>
-    <string name="monetize_enable_btn">Aktivizo monetizimin me reklama →</string>
-    <string name="monetize_description">Fito para kur njerëzit përdorin aplikacionin tënd. Ne vendosim reklamat dhe të paguajmë çdo muaj.</string>
     <string name="language_picker_title">Zgjidh gjuhën</string>
     <string name="language_english">English</string>
     <string name="language_spanish">Español</string>
@@ -277,8 +271,9 @@
     <string name="build_phase_generate">Gjenero</string>
     <string name="build_phase_validate">Vlerëso</string>
     <string name="build_phase_fix">Korrigjo</string>
-    <string name="build_phase_polish">Përsos</string>
     <string name="build_phase_verify">Verifiko</string>
+    <string name="build_stage_queued">Në pritje</string>
+    <string name="build_stage_done">U krye</string>
     <string name="build_chat_plan_title">Ja plani im</string>
     <string name="build_chat_build_this">Ndërtoje</string>
     <string name="build_chat_edit_prompt">Redakto kërkesën</string>
@@ -360,9 +355,6 @@
     <string name="cd_improve_app">Përmirëso këtë aplikacion</string>
     <string name="cd_dismiss">Mbyll</string>
     <string name="project_detail_export_android">Eksporto aplikacionin Android</string>
-    <string name="project_detail_preview_iphone">Pamje paraprake në iPhone (Expo Go)</string>
-    <string name="project_detail_ads_review">Fitoni të ardhura nga reklamat e shfaqura në aplikacionin tuaj të publikuar. Monetizimi me reklama është aktualisht në shqyrtim dhe do të jetë i disponueshëm së shpejti.</string>
-    <string name="project_detail_coming_soon">Së shpejti</string>
     <string name="project_detail_building_apk">Po ndërtohet APK...</string>
     <string name="apps_pro_never_wait">Përdoruesit Pro nuk presin kurrë</string>
     <string name="apps_pro_never_wait_body">Ndërtuesit falas ndahen mes përdoruesve. Pro ju jep radhë prioritare, ndërtime më të shpejta dhe asnjë dështim.</string>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Ziyaretçiler</string>
+    <string name="app_visitors_hint">Yalnızca sayılar, kişisel veri yok.</string>
+    <string name="app_visitors_range">%1$d gün</string>
+    <string name="app_visitors_visitors">Ziyaretçiler</string>
+    <string name="app_visitors_pageviews">Sayfa görüntüleme</string>
+    <string name="app_visitors_returning">Geri dönenler</string>
+    <string name="app_visitors_signups">Kayıtlar</string>
+    <string name="app_visitors_events">Öne çıkan olaylar</string>
+    <string name="app_visitors_empty">Henüz ziyaret yok. Uygulamanın bağlantısını paylaş.</string>
+    <string name="app_visitors_error">Ziyaretçi sayıları yüklenemedi.</string>
+    <string name="app_visitors_apk_title">Android uygulaması (APK)</string>
+    <string name="app_visitors_apk_installs">Yüklemeler</string>
+    <string name="app_visitors_apk_active">Etkin yüklemeler</string>
+    <string name="app_visitors_apk_opens">Açılışlar</string>
+    <string name="app_visitors_apk_downloads">İndirmeler</string>
+    <string name="app_visitors_apk_hint">17 Ara 2026\'dan beri Android dışa aktarımlarından. Anonim sayılar.</string>
+</resources>

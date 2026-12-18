@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visitors card on a project (visitor analytics of the published app). -->
+<resources>
+    <string name="app_visitors_title">Pengunjung</string>
+    <string name="app_visitors_hint">Hanya angka, tanpa data pribadi.</string>
+    <string name="app_visitors_range">%1$d hari</string>
+    <string name="app_visitors_visitors">Pengunjung</string>
+    <string name="app_visitors_pageviews">Tampilan halaman</string>
+    <string name="app_visitors_returning">Kembali</string>
+    <string name="app_visitors_signups">Pendaftaran</string>
+    <string name="app_visitors_events">Peristiwa teratas</string>
+    <string name="app_visitors_empty">Belum ada kunjungan. Bagikan tautan aplikasimu.</string>
+    <string name="app_visitors_error">Jumlah pengunjung gagal dimuat.</string>
+    <string name="app_visitors_apk_title">Aplikasi Android (APK)</string>
+    <string name="app_visitors_apk_installs">Pemasangan</string>
+    <string name="app_visitors_apk_active">Pemasangan aktif</string>
+    <string name="app_visitors_apk_opens">Dibuka</string>
+    <string name="app_visitors_apk_downloads">Unduhan</string>
+    <string name="app_visitors_apk_hint">Dari ekspor Android sejak 17 Des 2026. Hitungan anonim.</string>
+</resources>
