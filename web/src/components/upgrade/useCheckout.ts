@@ -11,7 +11,7 @@ export type CheckoutState = 'idle' | 'starting' | 'failed';
  * user's id, email and tier, then a redirect to the session url). Any failure, including an answer without a url, becomes
  * 'failed' so the screen can say so and offer a retry; the raw server error is never shown.
  */
-export function useCheckout() {
+export function useCheckout(feature?: 'autopilot') {
   const user = useAuthStore((s) => s.user);
   const [state, setState] = useState<CheckoutState>('idle');
 
@@ -26,6 +26,8 @@ export function useCheckout() {
         userId: user.id,
         email: user.email,
         tier: 'pro',
+        // Autopilot is the one paid feature: the server opens checkout for it only while the Pro gate is on.
+        ...(feature ? { feature } : {}),
       });
       if (!data?.url) throw new Error('checkout answered without a url');
       // stay in 'starting' while the browser leaves for Stripe
@@ -34,7 +36,7 @@ export function useCheckout() {
       console.warn('Checkout failed:', err);
       setState('failed');
     }
-  }, [user]);
+  }, [user, feature]);
 
   return { state, start };
 }

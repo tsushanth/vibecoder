@@ -63,7 +63,16 @@
       "not_open": "Cette idée n'est plus ouverte.",
       "cannot_undo": "Cette modification ne peut plus être annulée ici. Utilisez la liste des versions.",
       "revert_failed": "L'annulation n'a pas fonctionné. Réessayez ou utilisez la liste des versions.",
-      "generic": "Un problème est survenu. Veuillez réessayer."
-    }
+      "generic": "Un problème est survenu. Veuillez réessayer.",
+      "no_credits": "Il ne vous reste pas assez de crédits ce mois-ci."
+    },
+    "credits": {
+      "left": "Crédits restants ce mois-ci : {count}. Nouveaux crédits le {date}.",
+      "costs": "Crédits : une idée en utilise {idea}, valider un changement {change}, annuler aucun. Un changement qui échoue vous rend ses crédits.",
+      "outFree": "Vous avez utilisé les crédits gratuits de ce mois. Ils reviennent le {date}. Avec Pro, vous avez {count} crédits par mois.",
+      "outPro": "Vous avez utilisé les crédits de ce mois. Ils reviennent le {date}.",
+      "getPro": "Passer à Pro : {count} crédits par mois"
+    },
+    "approveCost": "Valider et faire le changement (utilise {count} crédits)"
   }
 }

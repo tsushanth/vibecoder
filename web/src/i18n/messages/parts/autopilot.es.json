@@ -63,7 +63,16 @@
       "not_open": "Esta idea ya no está abierta.",
       "cannot_undo": "Este cambio ya no se puede deshacer aquí. Usa la lista de versiones.",
       "revert_failed": "No se pudo deshacer. Inténtalo de nuevo o usa la lista de versiones.",
-      "generic": "Algo salió mal. Inténtalo de nuevo."
-    }
+      "generic": "Algo salió mal. Inténtalo de nuevo.",
+      "no_credits": "No te quedan créditos suficientes este mes."
+    },
+    "credits": {
+      "left": "Créditos que te quedan este mes: {count}. Créditos nuevos el {date}.",
+      "costs": "Créditos: una idea usa {idea}, aprobar un cambio usa {change}, deshacer no usa ninguno. Un cambio que falla te devuelve sus créditos.",
+      "outFree": "Has usado los créditos gratis de este mes. Vuelven el {date}. Con Pro tienes {count} créditos al mes.",
+      "outPro": "Has usado los créditos de este mes. Vuelven el {date}.",
+      "getPro": "Hazte Pro: {count} créditos al mes"
+    },
+    "approveCost": "Aprobar y hacer el cambio (usa {count} créditos)"
   }
 }

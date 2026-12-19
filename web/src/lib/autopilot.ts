@@ -30,6 +30,31 @@ export type Proposal = {
   errorCode: string | null;
 };
 
+/** The Autopilot credit balance (docs/PRICING.md). Null while the Pro gate is off: then nothing is counted and the card shows no balance. */
+export type Credits = {
+  plan: 'free' | 'pro';
+  left: number;
+  grant: number;
+  resetsAt: string | null;
+  cost: { idea: number; change: number };
+  proGrant: number;
+};
+
+export function parseCredits(raw: unknown): Credits | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const left = num(r.left); const grant = num(r.grant);
+  if (left === null || grant === null) return null;
+  const c = (r.cost && typeof r.cost === 'object' ? r.cost : {}) as Record<string, unknown>;
+  return {
+    plan: r.plan === 'pro' ? 'pro' : 'free',
+    left: Math.max(0, Math.floor(left)), grant: Math.max(0, Math.floor(grant)),
+    resetsAt: day(r.resets_at),
+    cost: { idea: Math.max(1, num(c.idea) ?? 1), change: Math.max(1, num(c.change) ?? 3) },
+    proGrant: Math.max(0, num(r.pro_grant) ?? 250),
+  };
+}
+
 export type AutopilotStatus =
   | { available: false }
   | {
@@ -39,6 +64,7 @@ export type AutopilotStatus =
       goals: Goal[];
       published: boolean;
       needsPro: boolean;
+      credits: Credits | null;
       now: Record<Goal, number>;
       current: Proposal | null;
       history: Proposal[];
@@ -81,6 +107,7 @@ export function parseAutopilotStatus(raw: unknown): AutopilotStatus | null {
     goals: goals.length ? goals : ['visitors'],
     published: r.published === true,
     needsPro: r.needs_pro === true,
+    credits: r.pro_gate === true ? parseCredits(r.credits) : null,
     now: { visitors: num(n.visitors) ?? 0, signups: num(n.signups) ?? 0, returning: num(n.returning) ?? 0 },
     current: parseProposal(r.current),
     history: Array.isArray(r.history) ? r.history.map(parseProposal).filter((p): p is Proposal => p !== null).slice(0, 8) : [],
@@ -104,7 +131,7 @@ export function resultLine(p: Proposal): { key: 'tooFew' | 'early' | 'clear' | '
 export const shouldPoll = (s: AutopilotStatus | null) => !!s && s.available && s.current?.status === 'making';
 
 /** Error codes from the server the card has its own words for. */
-export const KNOWN_ERRORS = ['not_published', 'no_sign_in', 'needs_pro', 'later_changes', 'expired', 'not_open', 'cannot_undo', 'revert_failed'] as const;
+export const KNOWN_ERRORS = ['not_published', 'no_sign_in', 'needs_pro', 'no_credits', 'later_changes', 'expired', 'not_open', 'cannot_undo', 'revert_failed'] as const;
 export function errorKey(code: unknown): string {
   return typeof code === 'string' && (KNOWN_ERRORS as readonly string[]).includes(code) ? code : 'generic';
 }

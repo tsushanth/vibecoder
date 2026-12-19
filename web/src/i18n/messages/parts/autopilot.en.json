@@ -63,7 +63,16 @@
       "not_open": "This idea is no longer open.",
       "cannot_undo": "This change can no longer be undone here. Use the version list.",
       "revert_failed": "Undo did not work. Try again, or use the version list.",
-      "generic": "Something went wrong. Please try again."
-    }
+      "generic": "Something went wrong. Please try again.",
+      "no_credits": "Not enough credits left this month."
+    },
+    "credits": {
+      "left": "Credits left this month: {count}. New credits on {date}.",
+      "costs": "Credits: an idea uses {idea}, approving a change uses {change}, undo uses none. A change that fails gives its credits back.",
+      "outFree": "You have used this month's free credits. They come back on {date}. Pro gives you {count} credits a month.",
+      "outPro": "You have used this month's credits. They come back on {date}.",
+      "getPro": "Get Pro: {count} credits a month"
+    },
+    "approveCost": "Approve and make the change (uses {count} credits)"
   }
 }

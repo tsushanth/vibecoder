@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { api, ApiError } from '@/lib/api';
+import { useCheckout } from '@/components/upgrade/useCheckout';
 import { errorKey, parseAutopilotStatus, resultLine, shouldPoll, type AutopilotStatus, type Goal, type Proposal } from '@/lib/autopilot';
 
 // Autopilot (docs/AUTOPILOT.md): the creator picks a goal; once a week one proposed change with its reason; nothing changes until
@@ -15,6 +16,7 @@ export function AutopilotCard({ projectId, onAppChanged }: { projectId: string; 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const lastStatus = useRef<string | null>(null);
+  const checkout = useCheckout('autopilot');
   const ref = useRef<HTMLElement | null>(null);
   const path = `/api/projects/${encodeURIComponent(projectId)}/autopilot`;
 
@@ -83,6 +85,9 @@ export function AutopilotCard({ projectId, onAppChanged }: { projectId: string; 
   };
 
   const c = status.current;
+  const cr = status.credits;
+  // Too few credits for the next step: an idea to switch on, a change to approve an open idea.
+  const short = !!cr && (cr.left < (c?.status === 'proposed' ? cr.cost.change : cr.cost.idea));
   return (
     <section ref={ref} aria-labelledby="autopilot-title" className="mt-4 max-w-xl rounded-xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -95,11 +100,27 @@ export function AutopilotCard({ projectId, onAppChanged }: { projectId: string; 
         )}
       </div>
 
+      {cr && (
+        <div className="mt-3 rounded-lg bg-surface p-3 text-sm">
+          <p className="font-medium">{t('credits.left', { count: cr.left, date: fmt(cr.resetsAt) })}</p>
+          <p className="mt-1 text-xs text-muted">{t('credits.costs', { idea: cr.cost.idea, change: cr.cost.change })}</p>
+          {short && (
+            <>
+              <p className="mt-2 text-warning">{cr.plan === 'pro' ? t('credits.outPro', { date: fmt(cr.resetsAt) }) : t('credits.outFree', { date: fmt(cr.resetsAt), count: cr.proGrant })}</p>
+              {cr.plan === 'free' && (
+                <button disabled={checkout.state === 'starting'} onClick={() => void checkout.start()} className="mt-2 h-9 rounded-lg bg-accent px-3 text-sm font-medium text-white transition hover:bg-accent-hover disabled:opacity-60">{t('credits.getPro', { count: cr.proGrant })}</button>
+              )}
+              {checkout.state === 'failed' && <p role="alert" className="mt-1 text-xs text-warning">{t('errors.generic')}</p>}
+            </>
+          )}
+        </div>
+      )}
+
       {!status.enabled && (
         <div className="mt-3 space-y-3">
           {goalSelect}
           {!status.published ? <p className="text-sm text-warning">{t('errors.not_published')}</p>
-            : status.needsPro ? <p className="text-sm text-warning">{t('errors.needs_pro')}</p>
+            : status.needsPro ? (cr ? null : <p className="text-sm text-warning">{t('errors.needs_pro')}</p>)
             : <button disabled={busy} onClick={() => void act(() => api.put(path, { enabled: true, goal: status.goal, lang: locale }))} className="h-10 rounded-lg bg-accent px-4 text-sm font-medium text-white transition hover:bg-accent-hover disabled:opacity-60">{t('turnOn')}</button>}
         </div>
       )}
@@ -121,7 +142,7 @@ export function AutopilotCard({ projectId, onAppChanged }: { projectId: string; 
               {c.status === 'proposed' && (
                 <>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <button disabled={busy} onClick={() => void act(() => api.post(`${path}/proposals/${c.id}/approve`))} className="h-10 rounded-lg bg-accent px-4 text-sm font-medium text-white transition hover:bg-accent-hover disabled:opacity-60">{t('approve')}</button>
+                    <button disabled={busy} onClick={() => void act(() => api.post(`${path}/proposals/${c.id}/approve`))} className="h-10 rounded-lg bg-accent px-4 text-sm font-medium text-white transition hover:bg-accent-hover disabled:opacity-60">{cr ? t('approveCost', { count: cr.cost.change }) : t('approve')}</button>
                     <button disabled={busy} onClick={() => void act(() => api.post(`${path}/proposals/${c.id}/skip`))} className="h-10 rounded-lg border border-border px-4 text-sm transition hover:bg-card">{t('skip')}</button>
                   </div>
                   <p className="mt-2 text-xs text-muted">{t('approveNote')}{c.expiresAt ? ` ${t('expires', { date: fmt(c.expiresAt) })}` : ''}</p>

@@ -63,7 +63,16 @@
       "not_open": "这个建议已不再开放。",
       "cannot_undo": "这个改动无法在这里撤销了，请使用版本列表。",
       "revert_failed": "撤销失败。请重试，或使用版本列表。",
-      "generic": "出了点问题，请重试。"
-    }
+      "generic": "出了点问题，请重试。",
+      "no_credits": "本月剩余积分不足。"
+    },
+    "credits": {
+      "left": "剩余 {count} 积分，{date} 重置",
+      "costs": "一个建议消耗 {idea} 积分，批准一次修改消耗 {change} 积分。撤销免费，修改失败会退回积分。",
+      "outFree": "你已用完本月的免费积分，{date} 恢复。Pro 每月有 {count} 积分。",
+      "outPro": "你已用完本月的积分，{date} 恢复。",
+      "getPro": "升级 Pro：每月 {count} 积分"
+    },
+    "approveCost": "批准并修改（{count} 积分）"
   }
 }

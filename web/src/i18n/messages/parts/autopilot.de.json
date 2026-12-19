@@ -63,7 +63,16 @@
       "not_open": "Diese Idee ist nicht mehr offen.",
       "cannot_undo": "Diese Änderung kann hier nicht mehr rückgängig gemacht werden. Nutze die Versionsliste.",
       "revert_failed": "Rückgängig machen hat nicht geklappt. Versuche es erneut oder nutze die Versionsliste.",
-      "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
-    }
+      "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+      "no_credits": "Für diesen Monat sind nicht mehr genug Credits übrig."
+    },
+    "credits": {
+      "left": "Credits übrig in diesem Monat: {count}. Neue Credits am {date}.",
+      "costs": "Credits: Eine Idee braucht {idea}, eine Änderung freigeben {change}, Rückgängig machen keine. Eine fehlgeschlagene Änderung gibt ihre Credits zurück.",
+      "outFree": "Du hast die kostenlosen Credits dieses Monats verbraucht. Am {date} gibt es neue. Mit Pro bekommst du {count} Credits im Monat.",
+      "outPro": "Du hast die Credits dieses Monats verbraucht. Am {date} gibt es neue.",
+      "getPro": "Pro holen: {count} Credits im Monat"
+    },
+    "approveCost": "Freigeben und ändern (braucht {count} Credits)"
   }
 }
