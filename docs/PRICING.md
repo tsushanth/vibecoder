@@ -21,6 +21,25 @@ creators, so it should not refuse normal use (see `docs/security-cost-guard.md`)
 Price set 2026-12-19 (owner: "your pick"): $9.99 a month, $89.99 a year, on Play and the web. Pro's paid feature is Autopilot only
 (everything else stays free under all-free mode). The Play base plans still need their price changed and activating; see docs/DEPLOYED.md.
 
+### Autopilot credits (owner, 2026-12-18)
+
+"Keep autopilot free for existing users with caps", then "same free cap for new users too. we need to map the cost to credits and give
+them fixed credits they can see", then "keep 250 for both plans". In force only while `AUTOPILOT_PRO_GATE` is on (lib/autopilot.js).
+
+- 1 credit = $0.01 of our cost. Prices are fixed and shown before anything runs: a weekly idea 1 credit, approving it (one change) 3 credits,
+  undo free. A failed change and an idea dropped by the safety rules cost nothing.
+- Measured: idea mean $0.0057 (max $0.0060, claude-haiku-4-5); change mean $0.0119, p90 $0.0208, p95 $0.0274 (outcomes.jsonl, 659 changes,
+  19 Nov to 18 Dec). Prices sit at or above p90.
+- Every account: 20 credits a month (about 5 ideas approved). Pro (monthly and yearly): 250 credits a month. UTC month, no roll-over.
+- Pro margin at full use, priced at p90: $2.50 against $8.49 kept from $9.99 after Google's 15% = 29%; yearly ($6.37 a month kept) = 39%.
+  At measured mean cost about $1.10: 13% and 17%.
+
+### Daily change limit (owner, 2026-12-18): an exception to "free limits must not shrink"
+
+150 changes per account per UTC day (`COST_USER_TWEAK_PER_DAY`, lib/costGuard.js), next to the hourly 60. The refusal says it resets at
+midnight UTC and mentions no paywall. Same day: `VIBEBUILD_DAILY_BUDGET_USD=9` on vibecoder-api and `PLATFORM_AI_DAILY_MICROS=2000000` on
+vibe-proxy (set by the coordinating session; see docs/DEPLOYED.md).
+
 Pro will cover:
 
 - **Autopilot** (an app that improves itself towards a goal; not built yet).

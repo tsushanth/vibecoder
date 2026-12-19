@@ -524,3 +524,17 @@ test('S5: the sweep never throws and does nothing when the budget is off or the 
     assert.equal(await off.sweepHolds(), null);
     assert.equal(costConfig({}).holdMinutes, 15);
 });
+
+test('changes: 150 a day per account by default (COST_USER_TWEAK_PER_DAY overrides); the refusal says it resets at midnight UTC', () => {
+    assert.equal(costConfig({}).userDaily.tweak, 150);
+    assert.equal(costConfig({ COST_USER_TWEAK_PER_DAY: '40' }).userDaily.tweak, 40);
+    const { g } = mk({ COST_USER_TWEAK_PER_DAY: '3', COST_USER_TWEAK_PER_HOUR: '500', COST_IP_BUILDS_PER_HOUR: '1000', COST_IP_DAILY_SHARE: '0.5' });
+    for (let i = 0; i < 3; i++) assert.ok(g.precheck('tweak', { req: req(`10.0.1.${i}`), userId: 'u2' }).ok);
+    const refused = g.precheck('tweak', { req: req('10.0.1.9'), userId: 'u2' });
+    assert.equal(refused.ok, false); assert.equal(refused.status, 429); assert.equal(refused.body.code, 'user_daily');
+    assert.match(refused.body.error, /midnight UTC/);
+    assert.doesNotMatch(refused.body.error, /pro|upgrade|subscri|pay/i);
+    assert.match(refused.body.resets_at, /T00:00:00\.000Z$/);
+    assert.ok(refused.retryAfter > 0 && refused.retryAfter <= 86_400);
+    assert.ok(g.precheck('tweak', { req: req('10.0.1.10'), userId: 'u3' }).ok, 'another account is not affected');
+});
