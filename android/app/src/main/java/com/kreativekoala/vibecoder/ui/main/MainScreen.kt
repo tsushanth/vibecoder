@@ -117,6 +117,15 @@ fun MainScreen(
     // screen; this also keeps it out of the preview, which only opens on the Create tab).
     val telegramBannerTabOk = MainChrome.telegramBannerTabOk(selectedTabIndex)
 
+    // "Update available / What's new" card (RatingKit-Android :whatsnew): about 1.5 s after the main screen shows, never over
+    // the full-screen preview or the credits notice.
+    val whatsNewQuiet = !previewFullScreen && creditsNotice == null
+    LaunchedEffect(whatsNewQuiet) {
+        if (!whatsNewQuiet) return@LaunchedEffect
+        kotlinx.coroutines.delay(1_500)
+        (context as? android.app.Activity)?.let { com.kreativekoala.whatsnew.WhatsNew.maybeShow(it) }
+    }
+
     // Usage count: the banner is on screen (not when the maintenance bar replaces it). Once per app launch, see PromoEvents.
     LaunchedEffect(showTelegramBanner, isSystemDown, telegramBannerTabOk) {
         if (showTelegramBanner && !isSystemDown && telegramBannerTabOk) PromoEvents.impression(PromoEvents.Surface.BANNER)
