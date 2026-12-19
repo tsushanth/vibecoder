@@ -6,7 +6,7 @@ import path from 'node:path';
 import { parseFiles, writeFiles, readProject } from '../../lib/files.js';
 import { OpenRouterClient, ProviderError } from '../../lib/llm.js';
 import { staticChecks } from '../../lib/checks.js';
-import { generateApp } from '../../lib/generate.js';
+import { generateApp, ranOutOfTime, CHANGE_TOO_LONG_MESSAGE } from '../../lib/generate.js';
 import { makeOutcomeLogger } from '../../lib/outcome.js';
 
 const GOOD_HTML = `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>t</title></head><body><button id="b">go</button><div id="out">${'x'.repeat(120)}</div><script>document.getElementById('b').onclick=()=>{document.getElementById('out').textContent='ok'}</script></body></html>`;
@@ -274,6 +274,53 @@ test('generate: the last model keeps its retries after a timeout', async () => {
     const r = await generateApp({ prompt: 'x', llm: client, models: ['a'], rules: 'r', deadlineMs: 480000, now: () => clock.t });
     assert.equal(r.ok, false);
     assert.equal(asked.length, 3);
+});
+// #483: a change whose first model used most of the time does not start another whole attempt that the deadline would cut off
+test('generate: a change does not start another model when a full call no longer fits (#483)', async () => {
+    const clock = { t: 0 };
+    const asked = [];
+    // model a: each reply takes 170 s and fails the checks (draft + one repair = 340 s); b would need a whole new attempt
+    const llm = { isOpen: () => false, chat: async (o) => { asked.push(o.model); clock.t += 170000; return { text: block('index.html', '<p>x</p>'), costUsd: 0.01 }; } };
+    const r = await generateApp({ prompt: 'x', kind: 'tweak', existing: { 'index.html': GOOD_HTML }, llm, models: ['a', 'b', 'c'], rules: 'r', deadlineMs: 480000, fallbackMinMs: 150000, now: () => clock.t });
+    assert.equal(r.ok, false);
+    assert.deepEqual(asked, ['a', 'a']);
+    assert.equal(clock.t, 340000, 'the person hears at 340 s, not at the 480 s deadline');
+    assert.equal(r.attempts[0].ms, 340000);
+    assert.deepEqual({ model: r.attempts[1].model, cause: r.attempts[1].cause }, { model: 'b', cause: 'timeout' });
+    assert.equal(ranOutOfTime(r), true);
+});
+test('generate: with a full call left, the next model is still asked (#483)', async () => {
+    const { client, asked, clock } = hangingClient(['a']);
+    const r = await generateApp({ prompt: 'x', kind: 'tweak', existing: { 'index.html': GOOD_HTML }, llm: client, models: ['a', 'b'], rules: 'r', deadlineMs: 480000, fallbackMinMs: 150000, now: () => clock.t });
+    assert.equal(r.ok, true);
+    assert.equal(r.model, 'b');
+    assert.deepEqual(asked, ['a', 'b']);
+    assert.ok(r.attempts[0].ms >= 150000 && r.attempts[1].ms === 0);
+});
+test('generate: the last model of a change does not retry a timeout that could not finish before the deadline (#483)', async () => {
+    const { client, asked, clock } = hangingClient(['a', 'b']);
+    const r = await generateApp({ prompt: 'x', kind: 'tweak', existing: { 'index.html': GOOD_HTML }, llm: client, models: ['a', 'b'], rules: 'r', deadlineMs: 420000, fallbackMinMs: 150000, now: () => clock.t });
+    assert.equal(r.ok, false);
+    assert.deepEqual(asked, ['a', 'b'], 'b timed out at ~300 s with ~120 s left: no retry that the deadline would cut off');
+    assert.ok(clock.t < 310000, `took ${clock.t} ms`);
+    assert.equal(ranOutOfTime(r), true);
+});
+test('llm: retryMinMs stops a timeout retry only when too little time is left', async () => {
+    const clock = { t: 0 };
+    let n = 0;
+    const fetchImpl = async () => { n += 1; if (n === 1) { clock.t += 150100; const e = new Error('aborted'); e.name = 'AbortError'; throw e; } return { ok: true, status: 200, text: async () => JSON.stringify(okBody('hi')) }; };
+    const c = new OpenRouterClient({ apiKey: 'k', fetchImpl, now: () => clock.t, sleep: async (ms) => { clock.t += ms; } });
+    assert.equal((await c.chat({ model: 'm', messages: [], deadline: 480000, retryMinMs: 150000 })).text, 'hi'); // ~330 s left: retried
+    n = 0; clock.t = 0;
+    await assert.rejects(c.chat({ model: 'm', messages: [], deadline: 250000, retryMinMs: 150000 }), /timeout/); // ~100 s left: not retried
+    assert.equal(n, 1);
+});
+test('a change that ran out of time is told so, not "please try again" (#483)', () => {
+    assert.equal(ranOutOfTime({ cause: 'check_failed', attempts: [{ cause: 'check_failed' }, { cause: 'provider_error', error: 'timeout' }] }), true);
+    assert.equal(ranOutOfTime({ cause: 'check_failed', attempts: [{ cause: 'check_failed' }] }), false);
+    assert.match(CHANGE_TOO_LONG_MESSAGE, /unchanged/);
+    assert.match(CHANGE_TOO_LONG_MESSAGE, /smaller/);
+    assert.doesNotMatch(CHANGE_TOO_LONG_MESSAGE, /try again/i);
 });
 test('llm still retries a rate limit when told not to retry a timeout', async () => {
     const f = fakeFetch([resp(429, {}), resp(200, okBody('hi'))]);
