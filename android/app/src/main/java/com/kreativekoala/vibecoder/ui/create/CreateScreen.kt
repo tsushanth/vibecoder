@@ -78,11 +78,11 @@ fun CreateScreen(
     // No longer forcing screen on — if connection drops, we poll for the result
 
     var showSaveSuccess by remember { mutableStateOf(false) }
-    // Ratings: the view model flags "the user has seen a finished build" (a magic moment). RatingKit decides whether to ask
-    // (needs several moments and a few days of use first). No custom "enjoying?" question: Google forbids filtering who sees its dialog.
+    // Ratings: the view model flags "the user has seen a finished build" (a magic moment, preview closed). RatingKit decides
+    // whether to ask; then "Enjoying VibeBuild?" may show (EnjoyPrompt). Its answer never decides whether Play's review card shows.
     LaunchedEffect(uiState.showRatingPrompt) {
         if (uiState.showRatingPrompt) {
-            (context as? Activity)?.let { com.kreativekoala.ratingkit.RatingKit.trackAction(it) }
+            (context as? Activity)?.let { com.kreativekoala.vibecoder.util.EnjoyPrompt.onSuccess(it, com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_BUILD) }
             viewModel.dismissRatingPrompt()
         }
     }

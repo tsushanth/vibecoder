@@ -32,8 +32,8 @@ android {
         applicationId = "com.kreativekoala.vibecoder"
         minSdk = 26
         targetSdk = 36
-        versionCode = 96
-        versionName = "2.7.20"
+        versionCode = 97
+        versionName = "2.7.21"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -216,6 +216,7 @@ dependencies {
     // RatingKit
     implementation(project(":ratingkit"))
     implementation(project(":whatsnew"))
+    implementation(project(":enjoy"))
 
     // ---- Tests ----
     testImplementation("junit:junit:4.13.2")

@@ -77,7 +77,7 @@ fun ProjectDetailScreen(
     var wasExportingApk by remember { mutableStateOf(false) }
     LaunchedEffect(uiState.isExportingApk) {
         if (wasExportingApk && !uiState.isExportingApk && uiState.errorMessage == null) {
-            (context as? android.app.Activity)?.let { RatingKit.trackAction(it) }
+            (context as? android.app.Activity)?.let { com.kreativekoala.vibecoder.util.EnjoyPrompt.onSuccess(it, com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_EXPORT) }
         }
         wasExportingApk = uiState.isExportingApk
     }
