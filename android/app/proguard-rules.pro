@@ -50,3 +50,9 @@
 -dontwarn com.android.installreferrer.api.InstallReferrerClient$Builder
 -dontwarn com.android.installreferrer.api.InstallReferrerClient
 -dontwarn com.android.installreferrer.api.InstallReferrerStateListener
+
+# WorkManager < 2.10 under R8 full mode: its consumer rule keeps InputMerger subclasses
+# but not their constructors, and WorkManager creates OverwritingInputMerger by
+# reflection. Without this every job fails with "Could not create Input Merger".
+# (Worker constructors are already kept by work-runtime's own public <init>(...) rule.)
+-keep class * extends androidx.work.InputMerger { <init>(); }
