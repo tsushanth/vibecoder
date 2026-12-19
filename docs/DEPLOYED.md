@@ -1,5 +1,18 @@
 # Deployed releases (Play)
 
+## 2026-12-19 19:20 UTC Failed changes that committed nothing are given back: box231 worker + API v170 (PR #562, owner decision for #483)
+
+- **box231 worker**, under `/tmp/vb-box.lock` (lines `vb-483-agent`), idle: `server.js` from main **ad722825**, md5 9b389829... = main.
+  Backup /root/refund562.bak.1797707973, rollback /root/rollback-refund562.sh. pm2 restart 19:19:33Z, `/health` healthy. Deployed before the API.
+- **`vibecoder-api`** v169 -> **v170**, image `registry.fly.io/vibecoder-api:deployment-01MA7VY55H51NVZ1D96ZAZ1K7J`, `flyctl deploy --remote-only`
+  from a clean detached worktree of origin/main **ad722825**; `backend/` tree `4ff3a298` equals origin/main's. Only #562 rides (no other backend
+  change since v169). /api/health 200. Secret names checked; none added or changed.
+- What: the worker's change error events carry `committed`; the API gives the change back (its `subscription_usage` row) once per request when the
+  worker reported the failure and `committed` is false. Dropped stream, timeout, committed-then-failed, or a worker without the flag stay counted.
+  Cost guard booking and the $500 budget untouched. Also: `/tweak` no longer logs `[slots] anomaly: double_release` (slot released once, in finally).
+- Tests: backend 1852/0, worker 1103/0 (the timing-only payhonest/redos test failed under load 18 in the full run, passes alone). NOT verified
+  live with a real failing change. claudevin: `deploy-notes` and `deployed` had nothing to record.
+
 ## 2026-12-19 19:09 UTC A change that runs out of time stops early and says so: box231 worker (PR #560, fixes #483)
 
 - **box231 worker**, under `/tmp/vb-box.lock` (lines `vb-483-agent`), worker idle (activeGenerations 0): `server.js`, `lib/generate.js`, `lib/llm.js`
