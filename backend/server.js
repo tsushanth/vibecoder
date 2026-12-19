@@ -63,6 +63,9 @@ import { sendPushToUser } from './services/pushService.js';
 import { startMakerAiNotices } from './services/makerAiNotices.js';
 import { WORKER_URL, WORKER_SECRET } from './config/constants.js';
 import { useSupabaseForSpend, costGuard } from './lib/costGuard.js';
+import { createRcEntitlementAudit } from './lib/rcEntitlementAudit.js';
+import { fetchEntitlementFromRevenueCat } from './services/revenueCat.js';
+import { reportFailure as reportBillingFailure } from './lib/failureReporter.js';
 
 // The global daily spend budget is booked in the database (migration 20261128000200); there is no in-memory fallback outside tests.
 useSupabaseForSpend(supabase);
@@ -241,6 +244,22 @@ if (process.env.NODE_ENV !== 'test' && Number(process.env.FAILURE_RATE_SWEEP_MS 
 
 // Bookings of builds that never produced anything are given back on the API's own clock too (the cleanup route does it as well).
 if (process.env.NODE_ENV !== 'test') { const t = setInterval(() => { void costGuard.sweepHolds(); }, 10 * 60_000); t.unref?.(); }
+// Once a day: anyone RevenueCat says is entitled but whose row gives no paid access (lib/rcEntitlementAudit.js). Report only.
+if (process.env.NODE_ENV !== 'test' && process.env.REVENUECAT_SECRET_API_KEY) {
+    const rcAudit = createRcEntitlementAudit({
+        listCandidates: async (since) => {
+            const { data, error } = await supabase.from('vibebuild_billing_events').select('subject').eq('source', 'revenuecat').not('subject', 'is', null).gte('event_created', since).limit(5000);
+            if (error) throw error;
+            return (data || []).map((r) => r.subject);
+        },
+        fetchEntitlement: (id) => fetchEntitlementFromRevenueCat(id),
+        readRow: async (id) => { const { data, error } = await supabase.from('user_subscriptions').select('tier,status,expires_at,platform').eq('user_id', id).maybeSingle(); if (error) throw error; return data || null; },
+        report: (msg, ctx) => reportBillingFailure('billing:revenuecat_entitled_not_pro', new Error(msg), ctx),
+    });
+    const run = () => void rcAudit.runOnce().catch((e) => console.error('[billing] RevenueCat entitlement audit failed:', e?.message || e));
+    const first = setTimeout(run, 5 * 60_000); first.unref?.();
+    const t = setInterval(run, 24 * 60 * 60_000); t.unref?.();
+}
 
 // Invariants on the API's own clock (stuck builds, zero ready in 24 h, daily created/ready/failed counters): the external cleanup cron may not be firing. BUILD_INVARIANT_SWEEP_MS=0 turns it off.
 if (process.env.NODE_ENV !== 'test' && Number(process.env.BUILD_INVARIANT_SWEEP_MS ?? 10 * 60_000) > 0) startInvariantSweep(buildInvariants, Number(process.env.BUILD_INVARIANT_SWEEP_MS ?? 10 * 60_000));

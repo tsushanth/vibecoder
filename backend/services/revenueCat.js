@@ -150,7 +150,7 @@ export async function syncUserFromRevenueCat(supabase, userId, { tsMs = Date.now
     return { ...r, entitlement: ent };
 }
 
-const GRANT_TYPES = new Set(['INITIAL_PURCHASE', 'RENEWAL', 'PRODUCT_CHANGE', 'UNCANCELLATION']);
+export const GRANT_TYPES = new Set(['INITIAL_PURCHASE', 'RENEWAL', 'PRODUCT_CHANGE', 'UNCANCELLATION']);
 export const HANDLED_TYPES = new Set([...GRANT_TYPES, 'CANCELLATION', 'EXPIRATION', 'BILLING_ISSUE', 'SUBSCRIPTION_PAUSED', 'TRANSFER', 'TEST']);
 
 /**
@@ -212,6 +212,21 @@ export async function applyRevenueCatEvent(supabase, event, nowMs = Date.now()) 
         } else result = skipped('no_mobile_row');
     }
     return { ...result, userId };
+}
+
+/**
+ * A store purchase or renewal that did not make (or keep) the buyer Pro. Fine only when it was applied or when a web entitlement
+ * already gives access (other_active_source). Anything else means a paying user may be on the free plan: say so loudly.
+ */
+export function unappliedPurchase(type, result) {
+    if (!GRANT_TYPES.has(type)) return false;
+    return !(result?.outcome === 'applied' || result?.reason === 'other_active_source');
+}
+
+export function reportUnappliedPurchase(event, result) {
+    const reason = String(result?.reason || result?.outcome || 'unknown').slice(0, 40);
+    console.error(`[billing] PAID PURCHASE NOT APPLIED: RevenueCat ${String(event?.type).slice(0, 40)} for user ${String(result?.userId || 'unmapped').slice(0, 8)} -> ${reason}`);
+    reportFailure('billing:revenuecat_purchase_not_applied', new Error(`RevenueCat purchase not applied: ${reason}`), { event_type: String(event?.type ?? '').slice(0, 40), reason });
 }
 
 export function reportRevenueCatSkip(event, reason) {

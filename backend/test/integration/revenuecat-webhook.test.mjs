@@ -82,7 +82,7 @@ test('an iOS App Store event is stored as ios; a team product is team', async ()
 test('anonymous RevenueCat id: skipped, reported, nothing written, answered 200 (no pointless retries)', async () => {
     const r = await post(ev('INITIAL_PURCHASE', { app_user_id: '$RCAnonymousID:abc123' })); await settle();
     assert.equal(r.status, 200); assert.equal(mem.writes.length, 0);
-    assert.deepEqual(sent.map((s) => [s.flow, s.context.reason]), [['billing:revenuecat_webhook_skipped', 'unmapped_user']]);
+    assert.deepEqual(sent.map((s) => [s.flow, s.context.reason]), [['billing:revenuecat_purchase_not_applied', 'unmapped_user']]);
     assert.equal(JSON.stringify(sent).includes(USER), false);
 });
 

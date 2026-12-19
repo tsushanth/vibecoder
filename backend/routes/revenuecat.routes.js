@@ -5,7 +5,7 @@ import express from 'express';
 import crypto from 'node:crypto';
 import { reportFailure } from '../lib/failureReporter.js';
 import { supabase } from '../config/database.js';
-import { applyRevenueCatEvent, reportRevenueCatSkip, RetryableError } from '../services/revenueCat.js';
+import { applyRevenueCatEvent, reportRevenueCatSkip, reportUnappliedPurchase, unappliedPurchase, RetryableError } from '../services/revenueCat.js';
 import { wasProcessed, recordEvent } from '../services/billingEvents.js';
 import { syncTierLimitsForUser } from '../services/tierSync.js';
 import { getSubscriptionStatus } from '../services/subscriptionService.js';
@@ -41,7 +41,8 @@ router.post('/', express.json({ limit: '1mb' }), async (req, res) => {
         if (await wasProcessed(supabase, 'revenuecat', eventId)) return res.json({ received: true, duplicate: true });
 
         const result = await applyRevenueCatEvent(supabase, event);
-        if (result.outcome === 'skipped' && result.report) reportRevenueCatSkip(event, result.reason);
+        if (unappliedPurchase(event.type, result)) reportUnappliedPurchase(event, result);
+        else if (result.outcome === 'skipped' && result.report) reportRevenueCatSkip(event, result.reason);
 
         await recordEvent(supabase, {
             source: 'revenuecat', eventId, subject: result.userId ?? null, eventType: event.type,
