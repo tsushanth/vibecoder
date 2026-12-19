@@ -243,7 +243,7 @@ if (process.env.NODE_ENV !== 'test') { const t = setInterval(() => { void reconc
 if (process.env.NODE_ENV !== 'test' && Number(process.env.FAILURE_RATE_SWEEP_MS ?? 30 * 60_000) > 0) startFailureRateSweep(buildFailureRate, Number(process.env.FAILURE_RATE_SWEEP_MS ?? 30 * 60_000));
 
 // Bookings of builds that never produced anything are given back on the API's own clock too (the cleanup route does it as well).
-if (process.env.NODE_ENV !== 'test') { const t = setInterval(() => { void costGuard.sweepHolds(); }, 10 * 60_000); t.unref?.(); }
+if (process.env.NODE_ENV !== 'test') { const t = setInterval(() => { void costGuard.sweepHolds(); void costGuard.checkMonthBudget(); }, 10 * 60_000); t.unref?.(); }
 // Once a day: anyone RevenueCat says is entitled but whose row gives no paid access (lib/rcEntitlementAudit.js). Report only.
 if (process.env.NODE_ENV !== 'test' && process.env.REVENUECAT_SECRET_API_KEY) {
     const rcAudit = createRcEntitlementAudit({

@@ -234,18 +234,22 @@ test('a refused dispatch (worker 500) releases the daily reservation, the hourly
     assert.equal((await gen(u)).status, 200); // budget, hourly slot and daily row were all given back
 });
 
-test('budget store down: the build is ALLOWED (fail open, answer 87) in enforce (the default) and report mode', async () => {
+test('budget store down (D5): enforce (the default) answers 503 "temporarily unavailable" with no worker call; report mode and VIBEBUILD_BUDGET_FAIL_OPEN still build', async () => {
     const { MemorySpendStore } = await import('../../lib/costGuard.js');
     const proto = MemorySpendStore.prototype.book;
     MemorySpendStore.prototype.book = async () => { throw new Error('db down'); };
     try {
         process.env.VIBEBUILD_BUDGET_MODE = 'enforce';
-        assert.equal((await gen(uid())).status, 200); assert.equal(workerCalls, 1);
+        const r = await gen(uid());
+        assert.equal(r.status, 503); assert.equal(r.json.code, 'budget_unavailable'); assert.match(r.json.error, /temporarily unavailable/i);
+        assert.equal(r.headers.get('retry-after'), '120'); assert.equal(workerCalls, 0);
         delete process.env.VIBEBUILD_BUDGET_MODE;
-        assert.equal((await gen(uid())).status, 200);
+        assert.equal((await gen(uid())).status, 503);
         process.env.VIBEBUILD_BUDGET_MODE = 'report';
+        assert.equal((await gen(uid())).status, 200); assert.equal(workerCalls, 1);
+        process.env.VIBEBUILD_BUDGET_MODE = 'enforce'; process.env.VIBEBUILD_BUDGET_FAIL_OPEN = 'true';
         assert.equal((await gen(uid())).status, 200);
-    } finally { MemorySpendStore.prototype.book = proto; }
+    } finally { MemorySpendStore.prototype.book = proto; delete process.env.VIBEBUILD_BUDGET_FAIL_OPEN; }
 });
 
 test('capacity refusal: a 429 that says try again later, in the language of the request', async () => {

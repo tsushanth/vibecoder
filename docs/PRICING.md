@@ -40,6 +40,25 @@ them fixed credits they can see", then "keep 250 for both plans". In force only 
 midnight UTC and mentions no paywall. Same day: `VIBEBUILD_DAILY_BUDGET_USD=9` on vibecoder-api and `PLATFORM_AI_DAILY_MICROS=2000000` on
 vibe-proxy (set by the coordinating session; see docs/DEPLOYED.md).
 
+### Monthly loss budget (owner, 2026-12-18)
+
+VibeBuild's hard loss budget is **$500 a month** (UTC calendar month; `VIBEBUILD_MONTHLY_BUDGET_USD`, lib/costGuard.js). The owner gets
+an alert at **50% ($250)** and at **80% ($400)** of month-to-date AI spend, once each per month, through the cost guard's usual alert channel
+(`capacity:vibebuild_month_budget_50pct` / `_80pct`, the failure reporter's deduped email). The check runs every 10 minutes on the server.
+
+- What it counts: the cost guard's booked spend (`vibebuild_spend_daily.booked_micro`), the same ledger as the daily ceiling. It does not
+  count AI inside published apps (`vibe.ai` through vibe-proxy, capped separately by `PLATFORM_AI_DAILY_MICROS`) or fixed hosting.
+- It only alerts; the daily ceiling is what refuses. With `VIBEBUILD_DAILY_BUDGET_USD=9`, a month books at most about $279, so the 80%
+  alert cannot fire unless that ceiling is raised.
+
+### When the cost ledger cannot be read: fail closed (owner, 2026-12-18)
+
+If the cost guard cannot reach its database, new AI work (builds, retries, changes, undo, plans, ideas, Autopilot: every priced kind) is refused with a 503
+"temporarily unavailable, please try again in a few minutes" and the owner is alerted (`capacity:vibebuild_budget_store_closed`, at most once
+per 10 minutes per machine). Work already running continues. APK export, save and fork cost no AI money and are not stopped by this.
+Rollback to the old fail-open behaviour: `flyctl secrets set VIBEBUILD_BUDGET_FAIL_OPEN=true -a vibecoder-api` (a new secret; unset it to
+return to fail closed).
+
 Pro will cover:
 
 - **Autopilot** (an app that improves itself towards a goal; not built yet).
