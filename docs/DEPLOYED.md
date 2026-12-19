@@ -1,5 +1,22 @@
 # Deployed releases (Play)
 
+## 2026-12-19 ~01:47 UTC Android 2.7.20 (96) production 100% (one-time Autopilot credits notice) and API v165 (PR #552) (tag `play/2.7.20-96`)
+
+- **API** `vibecoder-api` v164 -> **v165**, image `registry.fly.io/vibecoder-api:deployment-01MA5Z1KKYE8TFYSC6SWM7F4JG`, `flyctl deploy --remote-only`
+  from a clean detached worktree of origin/main **14448edb** (#552). New: `GET /api/me/autopilot-credits` (`{credits: null}` while
+  `AUTOPILOT_PRO_GATE` is off, which it still is). /api/health 200; the new route answers 401 without sign-in. No secret changed.
+- **Android 2.7.20 (96)**: one Play edit (scratchpad `vb96_release.py`): start state checked to be production 95 completed only; AAB uploaded,
+  production set to 96 `completed` (100%) with notes in the 12 listing languages (`android/fastlane/metadata/android/*/changelogs/96.txt`),
+  validated, committed with `changesInReviewBehavior=ERROR_IF_IN_REVIEW` (accepted). Read-back: production 96 completed; internal 95.
+  - AAB `vibebuild-2.7.20-96.aab` sha256 `3bca348edcd3b003ee90815ae474e26faef870b99c6b3a5d749fb2054a172809` (equals Play's upload sha256),
+    `clean :app:bundleRelease` at 14448edb, upload certificate SHA-256 ED:D1:37:83:…:52:F7 (same as 95). Copy:
+    `~/Documents/play-backups/vibebuild-2026-12-18/`.
+  - **Built from 14448edb, not main's tip**: #553 (R8 minify, 45d49bae) merged after the build and is NOT in 96; it ships as 97 after a
+    phone smoke test (coordinator decision). The tag points at 14448edb.
+  - New in the app: a one-time "Autopilot credits" dialog shown only once the API reports a balance (gate on), 74 locales; nothing shows
+    while the gate is off. Rides along: #546/#549 (Autopilot Pro UI, credits strings, winback14 card; all behind the server's gate).
+  - Not yet done: the license-tester purchase check and `AUTOPILOT_PRO_GATE`; both wait for a phone on adb and the RevenueCat v1 key + webhook.
+
 ## 2026-12-19 ~01:16 UTC Autopilot credits (inert), 150 changes/day cap: API v164, web v65 (PR #550)
 
 - main **f012bd6c** (#550). Both deployed with `flyctl deploy --remote-only` from a clean detached worktree of origin/main f012bd6c
