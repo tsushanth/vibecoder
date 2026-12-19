@@ -1,8 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot fait désormais partie de Pro. Votre Autopilot reste gratuit jusqu’au %1$s. Les modifications que vous avez approuvées et l’option Annuler restent toujours disponibles.</string>
-    <string name="autopilot_pro_paused">Autopilot est en pause. Passez à Pro pour le relancer.</string>
     <string name="winback_title">Essayez VibeBuild Pro gratuitement pendant %1$d jours</string>
     <string name="winback_terms">Gratuit pendant %1$d jours, puis %2$s par mois. Google Play débite votre moyen de paiement à la fin des jours gratuits, sauf si vous résiliez avant. Résiliez à tout moment dans Google Play.</string>
     <string name="winback_start">Commencer %1$d jours gratuits</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d crédit restant · réinitialisé le %2$s</item>
+        <item quantity="many">%1$d crédits restants · réinitialisés le %2$s</item>
+        <item quantity="other">%1$d crédits restants · réinitialisés le %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Chaque idée hebdomadaire utilise %d crédit.</item>
+        <item quantity="many">Chaque idée hebdomadaire utilise %d crédits.</item>
+        <item quantity="other">Chaque idée hebdomadaire utilise %d crédits.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Approuver · %d crédit</item>
+        <item quantity="many">Approuver · %d crédits</item>
+        <item quantity="other">Approuver · %d crédits</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Vous avez utilisé le %1$d crédit Autopilot gratuit de ce mois-ci. Il sera réinitialisé le %2$s.</item>
+        <item quantity="many">Vous avez utilisé les %1$d crédits Autopilot gratuits de ce mois-ci. Ils seront réinitialisés le %2$s.</item>
+        <item quantity="other">Vous avez utilisé les %1$d crédits Autopilot gratuits de ce mois-ci. Ils seront réinitialisés le %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro vous donne %d crédit par mois.</item>
+        <item quantity="many">Pro vous donne %d crédits par mois.</item>
+        <item quantity="other">Pro vous donne %d crédits par mois.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Vous avez utilisé le %1$d crédit Pro de ce mois-ci. Il sera réinitialisé le %2$s.</item>
+        <item quantity="many">Vous avez utilisé les %1$d crédits Pro de ce mois-ci. Ils seront réinitialisés le %2$s.</item>
+        <item quantity="other">Vous avez utilisé les %1$d crédits Pro de ce mois-ci. Ils seront réinitialisés le %2$s.</item>
+    </plurals>
 </resources>

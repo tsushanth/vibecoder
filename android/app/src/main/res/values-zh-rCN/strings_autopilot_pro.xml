@@ -1,8 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot 即将成为 Pro 的一部分。你的 Autopilot 在 %1$s 前仍然免费。你已批准的更改和“撤销”功能会一直保留。</string>
-    <string name="autopilot_pro_paused">Autopilot 已暂停。获取 Pro 即可恢复。</string>
     <string name="winback_title">免费试用 VibeBuild Pro %1$d 天</string>
     <string name="winback_terms">免费 %1$d 天，之后每月 %2$s。除非你在免费期结束前取消，否则 Google Play 会在免费期结束时从你的付款方式扣费。可随时在 Google Play 中取消。</string>
     <string name="winback_start">开始 %1$d 天免费试用</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="other">剩余 %1$d 点额度 · %2$s 重置</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="other">每个每周点子使用 %d 点额度。</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="other">批准 · %d 点额度</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="other">你已用完本月 %1$d 点免费 Autopilot 额度，将于 %2$s 重置。</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="other">Pro 每月提供 %d 点额度。</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="other">你已用完本月 %1$d 点 Pro 额度，将于 %2$s 重置。</item>
+    </plurals>
 </resources>

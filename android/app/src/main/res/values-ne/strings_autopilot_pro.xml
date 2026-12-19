@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot अब Pro को भाग बन्दैछ। तपाईंको Autopilot %1$s सम्म निःशुल्क रहनेछ। तपाईंले स्वीकृत गरेका परिवर्तनहरू र पूर्ववत् गर्नुहोस् सधैं उपलब्ध रहनेछन्।</string>
-    <string name="autopilot_pro_paused">Autopilot रोकिएको छ। यसलाई फेरि सुरु गर्न Pro लिनुहोस्।</string>
     <string name="winback_title">VibeBuild Pro %1$d दिन निःशुल्क प्रयोग गर्नुहोस्</string>
     <string name="winback_terms">%1$d दिन निःशुल्क, त्यसपछि महिनाको %2$s। निःशुल्क दिन सकिनुअघि रद्द नगरेमा Google Play ले तपाईंको भुक्तानी विधिबाट शुल्क लिन्छ। Google Play मा जुनसुकै बेला रद्द गर्नुहोस्।</string>
     <string name="winback_start">%1$d दिन निःशुल्क सुरु गर्नुहोस्</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d क्रेडिट बाँकी · %2$s मा रिसेट हुन्छ</item>
+        <item quantity="other">%1$d क्रेडिट बाँकी · %2$s मा रिसेट हुन्छ</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">हरेक साप्ताहिक आइडियाले %d क्रेडिट प्रयोग गर्छ।</item>
+        <item quantity="other">हरेक साप्ताहिक आइडियाले %d क्रेडिट प्रयोग गर्छ।</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">स्वीकृत गर्नुहोस् · %d क्रेडिट</item>
+        <item quantity="other">स्वीकृत गर्नुहोस् · %d क्रेडिट</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">तपाईंले यो महिनाका %1$d निःशुल्क Autopilot क्रेडिट प्रयोग गरिसक्नुभयो। ती %2$s मा रिसेट हुन्छन्।</item>
+        <item quantity="other">तपाईंले यो महिनाका %1$d निःशुल्क Autopilot क्रेडिट प्रयोग गरिसक्नुभयो। ती %2$s मा रिसेट हुन्छन्।</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro ले महिनामा %d क्रेडिट दिन्छ।</item>
+        <item quantity="other">Pro ले महिनामा %d क्रेडिट दिन्छ।</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">तपाईंले यो महिनाका %1$d Pro क्रेडिट प्रयोग गरिसक्नुभयो। ती %2$s मा रिसेट हुन्छन्।</item>
+        <item quantity="other">तपाईंले यो महिनाका %1$d Pro क्रेडिट प्रयोग गरिसक्नुभयो। ती %2$s मा रिसेट हुन्छन्।</item>
+    </plurals>
 </resources>

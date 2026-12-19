@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot blir en del av Pro. Din Autopilot är fortsatt gratis till %1$s. Ändringar du har godkänt och Ångra finns alltid kvar.</string>
-    <string name="autopilot_pro_paused">Autopilot är pausad. Skaffa Pro för att återuppta den.</string>
     <string name="winback_title">Prova VibeBuild Pro gratis i %1$d dagar</string>
     <string name="winback_terms">Gratis i %1$d dagar, sedan %2$s i månaden. Google Play debiterar din betalningsmetod när de gratis dagarna tar slut om du inte säger upp innan dess. Säg upp när som helst i Google Play.</string>
     <string name="winback_start">Starta %1$d dagar gratis</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d kredit kvar · återställs %2$s</item>
+        <item quantity="other">%1$d krediter kvar · återställs %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Varje veckoidé använder %d kredit.</item>
+        <item quantity="other">Varje veckoidé använder %d krediter.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Godkänn · %d kredit</item>
+        <item quantity="other">Godkänn · %d krediter</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Du har använt månadens %1$d gratis Autopilot-kredit. Den återställs %2$s.</item>
+        <item quantity="other">Du har använt månadens %1$d gratis Autopilot-krediter. De återställs %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro ger dig %d kredit i månaden.</item>
+        <item quantity="other">Pro ger dig %d krediter i månaden.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Du har använt månadens %1$d Pro-kredit. Den återställs %2$s.</item>
+        <item quantity="other">Du har använt månadens %1$d Pro-krediter. De återställs %2$s.</item>
+    </plurals>
 </resources>

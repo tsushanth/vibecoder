@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot இனி Pro-வின் ஒரு பகுதியாகிறது. உங்கள் Autopilot %1$s வரை இலவசமாக இருக்கும். நீங்கள் அங்கீகரித்த மாற்றங்களும் செயல்தவிர்ப்பும் எப்போதும் கிடைக்கும்.</string>
-    <string name="autopilot_pro_paused">Autopilot இடைநிறுத்தப்பட்டுள்ளது. மீண்டும் தொடங்க Pro பெறுங்கள்.</string>
     <string name="winback_title">VibeBuild Pro-ஐ %1$d நாட்கள் இலவசமாக முயற்சிக்கவும்</string>
     <string name="winback_terms">%1$d நாட்கள் இலவசம், பிறகு மாதம் %2$s. இலவச நாட்கள் முடிவதற்கு முன் ரத்துசெய்யாவிட்டால் Google Play உங்கள் கட்டண முறையில் கட்டணம் வசூலிக்கும். Google Play இல் எப்போது வேண்டுமானாலும் ரத்துசெய்யலாம்.</string>
     <string name="winback_start">%1$d நாட்கள் இலவசமாகத் தொடங்கு</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d கிரெடிட் மீதம் · %2$s அன்று மீட்டமைக்கப்படும்</item>
+        <item quantity="other">%1$d கிரெடிட் மீதம் · %2$s அன்று மீட்டமைக்கப்படும்</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">ஒவ்வொரு வாராந்திர யோசனைக்கும் %d கிரெடிட் தேவை.</item>
+        <item quantity="other">ஒவ்வொரு வாராந்திர யோசனைக்கும் %d கிரெடிட் தேவை.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">அங்கீகரி · %d கிரெடிட்</item>
+        <item quantity="other">அங்கீகரி · %d கிரெடிட்</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">இந்த மாதத்தின் %1$d இலவச Autopilot கிரெடிட்களைப் பயன்படுத்திவிட்டீர்கள். அவை %2$s அன்று மீட்டமைக்கப்படும்.</item>
+        <item quantity="other">இந்த மாதத்தின் %1$d இலவச Autopilot கிரெடிட்களைப் பயன்படுத்திவிட்டீர்கள். அவை %2$s அன்று மீட்டமைக்கப்படும்.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro மாதம் %d கிரெடிட்களைத் தரும்.</item>
+        <item quantity="other">Pro மாதம் %d கிரெடிட்களைத் தரும்.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">இந்த மாதத்தின் %1$d Pro கிரெடிட்களைப் பயன்படுத்திவிட்டீர்கள். அவை %2$s அன்று மீட்டமைக்கப்படும்.</item>
+        <item quantity="other">இந்த மாதத்தின் %1$d Pro கிரெடிட்களைப் பயன்படுத்திவிட்டீர்கள். அவை %2$s அன்று மீட்டமைக்கப்படும்.</item>
+    </plurals>
 </resources>

@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot inakuwa sehemu ya Pro. Autopilot yako inabaki bila malipo hadi %1$s. Mabadiliko uliyoidhinisha na Tendua yanabaki yakipatikana kila wakati.</string>
-    <string name="autopilot_pro_paused">Autopilot imesitishwa. Pata Pro ili kuiendeleza.</string>
     <string name="winback_title">Jaribu VibeBuild Pro bila malipo kwa siku %1$d</string>
     <string name="winback_terms">Bila malipo kwa siku %1$d, kisha %2$s kwa mwezi. Google Play itatoza njia yako ya malipo siku za bila malipo zikiisha, isipokuwa ughairi kabla ya hapo. Ghairi wakati wowote kwenye Google Play.</string>
     <string name="winback_start">Anza siku %1$d bila malipo</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">Salio la mikopo: %1$d · inawekwa upya %2$s</item>
+        <item quantity="other">Salio la mikopo: %1$d · inawekwa upya %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Kila wazo la kila wiki linatumia mikopo %d.</item>
+        <item quantity="other">Kila wazo la kila wiki linatumia mikopo %d.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Idhinisha · mikopo %d</item>
+        <item quantity="other">Idhinisha · mikopo %d</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Umetumia mikopo %1$d ya bure ya Autopilot ya mwezi huu. Itawekwa upya %2$s.</item>
+        <item quantity="other">Umetumia mikopo %1$d ya bure ya Autopilot ya mwezi huu. Itawekwa upya %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro inakupa mikopo %d kwa mwezi.</item>
+        <item quantity="other">Pro inakupa mikopo %d kwa mwezi.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Umetumia mikopo %1$d ya Pro ya mwezi huu. Itawekwa upya %2$s.</item>
+        <item quantity="other">Umetumia mikopo %1$d ya Pro ya mwezi huu. Itawekwa upya %2$s.</item>
+    </plurals>
 </resources>

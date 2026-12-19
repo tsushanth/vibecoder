@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot ಈಗ Pro ನ ಭಾಗವಾಗುತ್ತಿದೆ. ನಿಮ್ಮ Autopilot %1$s ವರೆಗೆ ಉಚಿತವಾಗಿರುತ್ತದೆ. ನೀವು ಅನುಮೋದಿಸಿದ ಬದಲಾವಣೆಗಳು ಮತ್ತು ರದ್ದುಗೊಳಿಸಿ ಯಾವಾಗಲೂ ಲಭ್ಯವಿರುತ್ತವೆ.</string>
-    <string name="autopilot_pro_paused">Autopilot ವಿರಾಮಗೊಂಡಿದೆ. ಅದನ್ನು ಮುಂದುವರಿಸಲು Pro ಪಡೆಯಿರಿ.</string>
     <string name="winback_title">VibeBuild Pro ಅನ್ನು %1$d ದಿನಗಳ ಕಾಲ ಉಚಿತವಾಗಿ ಪ್ರಯತ್ನಿಸಿ</string>
     <string name="winback_terms">%1$d ದಿನಗಳು ಉಚಿತ, ನಂತರ ತಿಂಗಳಿಗೆ %2$s. ಉಚಿತ ದಿನಗಳು ಮುಗಿಯುವ ಮೊದಲು ರದ್ದುಗೊಳಿಸದಿದ್ದರೆ Google Play ನಿಮ್ಮ ಪಾವತಿ ವಿಧಾನಕ್ಕೆ ಶುಲ್ಕ ವಿಧಿಸುತ್ತದೆ. Google Play ನಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ರದ್ದುಗೊಳಿಸಿ.</string>
     <string name="winback_start">%1$d ದಿನಗಳ ಉಚಿತ ಪ್ರಾರಂಭಿಸಿ</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d ಕ್ರೆಡಿಟ್ ಉಳಿದಿದೆ · %2$s ರಂದು ಮರುಹೊಂದಿಸಲಾಗುತ್ತದೆ</item>
+        <item quantity="other">%1$d ಕ್ರೆಡಿಟ್ ಉಳಿದಿದೆ · %2$s ರಂದು ಮರುಹೊಂದಿಸಲಾಗುತ್ತದೆ</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">ಪ್ರತಿ ವಾರದ ಐಡಿಯಾ %d ಕ್ರೆಡಿಟ್ ಬಳಸುತ್ತದೆ.</item>
+        <item quantity="other">ಪ್ರತಿ ವಾರದ ಐಡಿಯಾ %d ಕ್ರೆಡಿಟ್ ಬಳಸುತ್ತದೆ.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">ಅನುಮೋದಿಸಿ · %d ಕ್ರೆಡಿಟ್</item>
+        <item quantity="other">ಅನುಮೋದಿಸಿ · %d ಕ್ರೆಡಿಟ್</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">ನೀವು ಈ ತಿಂಗಳ %1$d ಉಚಿತ Autopilot ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ಬಳಸಿದ್ದೀರಿ. ಅವು %2$s ರಂದು ಮರುಹೊಂದಿಸಲ್ಪಡುತ್ತವೆ.</item>
+        <item quantity="other">ನೀವು ಈ ತಿಂಗಳ %1$d ಉಚಿತ Autopilot ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ಬಳಸಿದ್ದೀರಿ. ಅವು %2$s ರಂದು ಮರುಹೊಂದಿಸಲ್ಪಡುತ್ತವೆ.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro ನಿಮಗೆ ತಿಂಗಳಿಗೆ %d ಕ್ರೆಡಿಟ್ ನೀಡುತ್ತದೆ.</item>
+        <item quantity="other">Pro ನಿಮಗೆ ತಿಂಗಳಿಗೆ %d ಕ್ರೆಡಿಟ್ ನೀಡುತ್ತದೆ.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">ನೀವು ಈ ತಿಂಗಳ %1$d Pro ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ಬಳಸಿದ್ದೀರಿ. ಅವು %2$s ರಂದು ಮರುಹೊಂದಿಸಲ್ಪಡುತ್ತವೆ.</item>
+        <item quantity="other">ನೀವು ಈ ತಿಂಗಳ %1$d Pro ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ಬಳಸಿದ್ದೀರಿ. ಅವು %2$s ರಂದು ಮರುಹೊಂದಿಸಲ್ಪಡುತ್ತವೆ.</item>
+    </plurals>
 </resources>

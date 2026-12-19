@@ -1,8 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot הופך לחלק מ-Pro. ה-Autopilot שלך נשאר בחינם עד %1$s. שינויים שאישרת והאפשרות לבטל תמיד יישארו זמינים.</string>
-    <string name="autopilot_pro_paused">Autopilot מושהה. השג את Pro כדי לחדש אותו.</string>
     <string name="winback_title">נסו את VibeBuild Pro בחינם למשך %1$d ימים</string>
     <string name="winback_terms">חינם למשך %1$d ימים, ואחר כך %2$s לחודש. Google Play יחייב את אמצעי התשלום שלך בסוף הימים החינמיים, אלא אם תבטל לפני כן. אפשר לבטל בכל עת ב-Google Play.</string>
     <string name="winback_start">התחלת %1$d ימים בחינם</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">קרדיטים שנותרו: %1$d · מתאפסים ב-%2$s</item>
+        <item quantity="two">קרדיטים שנותרו: %1$d · מתאפסים ב-%2$s</item>
+        <item quantity="other">קרדיטים שנותרו: %1$d · מתאפסים ב-%2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">עלות כל רעיון שבועי בקרדיטים: %d.</item>
+        <item quantity="two">עלות כל רעיון שבועי בקרדיטים: %d.</item>
+        <item quantity="other">עלות כל רעיון שבועי בקרדיטים: %d.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">אישור · קרדיטים: %d</item>
+        <item quantity="two">אישור · קרדיטים: %d</item>
+        <item quantity="other">אישור · קרדיטים: %d</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">ניצלת את קרדיטי ה-Autopilot החינמיים של החודש (סה״כ: %1$d). הם מתאפסים ב-%2$s.</item>
+        <item quantity="two">ניצלת את קרדיטי ה-Autopilot החינמיים של החודש (סה״כ: %1$d). הם מתאפסים ב-%2$s.</item>
+        <item quantity="other">ניצלת את קרדיטי ה-Autopilot החינמיים של החודש (סה״כ: %1$d). הם מתאפסים ב-%2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">עם Pro מקבלים קרדיטים בחודש: %d.</item>
+        <item quantity="two">עם Pro מקבלים קרדיטים בחודש: %d.</item>
+        <item quantity="other">עם Pro מקבלים קרדיטים בחודש: %d.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">ניצלת את קרדיטי ה-Pro של החודש (סה״כ: %1$d). הם מתאפסים ב-%2$s.</item>
+        <item quantity="two">ניצלת את קרדיטי ה-Pro של החודש (סה״כ: %1$d). הם מתאפסים ב-%2$s.</item>
+        <item quantity="other">ניצלת את קרדיטי ה-Pro של החודש (סה״כ: %1$d). הם מתאפסים ב-%2$s.</item>
+    </plurals>
 </resources>

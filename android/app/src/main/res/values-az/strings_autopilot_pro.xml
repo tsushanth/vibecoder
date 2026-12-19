@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot Pro-nun bir hissəsinə çevrilir. Autopilot sizin üçün %1$s tarixinədək pulsuz qalır. Təsdiqlədiyiniz dəyişikliklər və Geri al həmişə əlçatan qalır.</string>
-    <string name="autopilot_pro_paused">Autopilot dayandırılıb. Davam etdirmək üçün Pro əldə edin.</string>
     <string name="winback_title">VibeBuild Pro-nu %1$d gün pulsuz sınayın</string>
     <string name="winback_terms">%1$d gün pulsuz, sonra ayda %2$s. Pulsuz günlər bitəndə, əgər ondan əvvəl ləğv etməsəniz, Google Play ödəniş üsulunuzdan ödəniş alır. İstənilən vaxt Google Play-də ləğv edin.</string>
     <string name="winback_start">%1$d gün pulsuz başlayın</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d kredit qalıb · %2$s tarixində yenilənir</item>
+        <item quantity="other">%1$d kredit qalıb · %2$s tarixində yenilənir</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Hər həftəlik ideya %d kredit sərf edir.</item>
+        <item quantity="other">Hər həftəlik ideya %d kredit sərf edir.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Təsdiqlə · %d kredit</item>
+        <item quantity="other">Təsdiqlə · %d kredit</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Bu ayın %1$d pulsuz Autopilot kreditini istifadə etdiniz. %2$s tarixində yenilənir.</item>
+        <item quantity="other">Bu ayın %1$d pulsuz Autopilot kreditini istifadə etdiniz. %2$s tarixində yenilənir.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro sizə ayda %d kredit verir.</item>
+        <item quantity="other">Pro sizə ayda %d kredit verir.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Bu ayın %1$d Pro kreditini istifadə etdiniz. %2$s tarixində yenilənir.</item>
+        <item quantity="other">Bu ayın %1$d Pro kreditini istifadə etdiniz. %2$s tarixində yenilənir.</item>
+    </plurals>
 </resources>

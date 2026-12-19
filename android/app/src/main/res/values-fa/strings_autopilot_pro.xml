@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot در حال تبدیل شدن به بخشی از Pro است. Autopilot شما تا %1$s رایگان می‌ماند. تغییراتی که تأیید کرده‌اید و واگرد همیشه در دسترس می‌مانند.</string>
-    <string name="autopilot_pro_paused">Autopilot متوقف شده است. برای ادامه، Pro را تهیه کنید.</string>
     <string name="winback_title">VibeBuild Pro را %1$d روز رایگان امتحان کنید</string>
     <string name="winback_terms">%1$d روز رایگان، سپس ماهانه %2$s. اگر پیش از پایان روزهای رایگان لغو نکنید، Google Play از روش پرداخت شما هزینه را دریافت می‌کند. هر زمان در Google Play لغو کنید.</string>
     <string name="winback_start">شروع %1$d روز رایگان</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d اعتبار باقی مانده · بازنشانی در %2$s</item>
+        <item quantity="other">%1$d اعتبار باقی مانده · بازنشانی در %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">هر ایده هفتگی %d اعتبار مصرف می‌کند.</item>
+        <item quantity="other">هر ایده هفتگی %d اعتبار مصرف می‌کند.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">تأیید · %d اعتبار</item>
+        <item quantity="other">تأیید · %d اعتبار</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">شما %1$d اعتبار رایگان Autopilot این ماه را مصرف کرده‌اید. در %2$s بازنشانی می‌شوند.</item>
+        <item quantity="other">شما %1$d اعتبار رایگان Autopilot این ماه را مصرف کرده‌اید. در %2$s بازنشانی می‌شوند.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro هر ماه %d اعتبار به شما می‌دهد.</item>
+        <item quantity="other">Pro هر ماه %d اعتبار به شما می‌دهد.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">شما %1$d اعتبار Pro این ماه را مصرف کرده‌اید. در %2$s بازنشانی می‌شوند.</item>
+        <item quantity="other">شما %1$d اعتبار Pro این ماه را مصرف کرده‌اید. در %2$s بازنشانی می‌شوند.</item>
+    </plurals>
 </resources>

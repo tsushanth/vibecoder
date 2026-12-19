@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot Pro құрамына енеді. Сіздің Autopilot %1$s дейін тегін болып қалады. Сіз мақұлдаған өзгерістер мен Болдырмау әрқашан қолжетімді болады.</string>
-    <string name="autopilot_pro_paused">Autopilot кідіртілді. Оны жалғастыру үшін Pro алыңыз.</string>
     <string name="winback_title">VibeBuild Pro-ны %1$d күн тегін қолданып көріңіз</string>
     <string name="winback_terms">%1$d күн тегін, содан кейін айына %2$s. Тегін күндер біткенге дейін бас тартпасаңыз, Google Play төлем әдісіңізден ақы алады. Google Play-де кез келген уақытта бас тартыңыз.</string>
     <string name="winback_start">%1$d күн тегін бастау</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d кредит қалды · %2$s жаңартылады</item>
+        <item quantity="other">%1$d кредит қалды · %2$s жаңартылады</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Әр апталық идея %d кредит жұмсайды.</item>
+        <item quantity="other">Әр апталық идея %d кредит жұмсайды.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Мақұлдау · %d кредит</item>
+        <item quantity="other">Мақұлдау · %d кредит</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Осы айдағы %1$d тегін Autopilot кредитін пайдаландыңыз. Олар %2$s жаңартылады.</item>
+        <item quantity="other">Осы айдағы %1$d тегін Autopilot кредитін пайдаландыңыз. Олар %2$s жаңартылады.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro айына %d кредит береді.</item>
+        <item quantity="other">Pro айына %d кредит береді.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Осы айдағы %1$d Pro кредитін пайдаландыңыз. Олар %2$s жаңартылады.</item>
+        <item quantity="other">Осы айдағы %1$d Pro кредитін пайдаландыңыз. Олар %2$s жаңартылады.</item>
+    </plurals>
 </resources>

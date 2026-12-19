@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot станува дел од Pro. Вашиот Autopilot останува бесплатен до %1$s. Промените што ги одобривте и Врати секогаш остануваат достапни.</string>
-    <string name="autopilot_pro_paused">Autopilot е паузиран. Набавете Pro за да го продолжите.</string>
     <string name="winback_title">Испробајте го VibeBuild Pro бесплатно %1$d дена</string>
     <string name="winback_terms">Бесплатно %1$d дена, потоа %2$s месечно. Google Play го задолжува вашиот начин на плаќање кога ќе завршат бесплатните денови, освен ако не откажете пред тоа. Откажете во секое време во Google Play.</string>
     <string name="winback_start">Започнете %1$d дена бесплатно</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">Преостанува %1$d кредит · обновување на %2$s</item>
+        <item quantity="other">Преостануваат %1$d кредити · обновување на %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Секоја неделна идеја користи %d кредит.</item>
+        <item quantity="other">Секоја неделна идеја користи %d кредити.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Одобри · %d кредит</item>
+        <item quantity="other">Одобри · %d кредити</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Го искористивте %1$d бесплатен Autopilot кредит за овој месец. Се обновува на %2$s.</item>
+        <item quantity="other">Ги искористивте %1$d бесплатни Autopilot кредити за овој месец. Се обновуваат на %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro ви дава %d кредит месечно.</item>
+        <item quantity="other">Pro ви дава %d кредити месечно.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Го искористивте %1$d Pro кредит за овој месец. Се обновува на %2$s.</item>
+        <item quantity="other">Ги искористивте %1$d Pro кредити за овој месец. Се обновуваат на %2$s.</item>
+    </plurals>
 </resources>

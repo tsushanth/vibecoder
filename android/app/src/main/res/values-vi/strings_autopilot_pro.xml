@@ -1,8 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot sắp trở thành một phần của Pro. Autopilot của bạn vẫn miễn phí đến %1$s. Các thay đổi bạn đã duyệt và Hoàn tác luôn có sẵn.</string>
-    <string name="autopilot_pro_paused">Autopilot đang tạm dừng. Nâng cấp Pro để tiếp tục.</string>
     <string name="winback_title">Dùng thử VibeBuild Pro miễn phí trong %1$d ngày</string>
     <string name="winback_terms">Miễn phí %1$d ngày, sau đó %2$s mỗi tháng. Google Play sẽ tính phí phương thức thanh toán của bạn khi hết những ngày miễn phí, trừ khi bạn hủy trước đó. Hủy bất cứ lúc nào trong Google Play.</string>
     <string name="winback_start">Bắt đầu %1$d ngày miễn phí</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="other">Còn %1$d tín dụng · đặt lại vào %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="other">Mỗi ý tưởng hằng tuần dùng %d tín dụng.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="other">Duyệt · %d tín dụng</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="other">Bạn đã dùng hết %1$d tín dụng Autopilot miễn phí của tháng này. Tín dụng sẽ được đặt lại vào %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="other">Pro cho bạn %d tín dụng mỗi tháng.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="other">Bạn đã dùng hết %1$d tín dụng Pro của tháng này. Tín dụng sẽ được đặt lại vào %2$s.</item>
+    </plurals>
 </resources>

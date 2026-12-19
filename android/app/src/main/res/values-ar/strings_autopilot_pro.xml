@@ -1,8 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">سيصبح Autopilot جزءًا من Pro. يظل Autopilot مجانيًا لك حتى %1$s. تبقى التغييرات التي وافقت عليها وخيار التراجع متاحة دائمًا.</string>
-    <string name="autopilot_pro_paused">تم إيقاف Autopilot مؤقتًا. احصل على Pro لاستئنافه.</string>
     <string name="winback_title">جرّب VibeBuild Pro مجانًا لمدة %1$d يومًا</string>
     <string name="winback_terms">مجانًا لمدة %1$d يومًا، ثم %2$s شهريًا. يحصّل Google Play المبلغ من وسيلة الدفع عند انتهاء الأيام المجانية ما لم تُلغِ قبل ذلك. يمكنك الإلغاء في أي وقت من Google Play.</string>
     <string name="winback_start">ابدأ %1$d يومًا مجانًا</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="zero">الأرصدة المتبقية: %1$d · تتجدد في %2$s</item>
+        <item quantity="one">الأرصدة المتبقية: %1$d · تتجدد في %2$s</item>
+        <item quantity="two">الأرصدة المتبقية: %1$d · تتجدد في %2$s</item>
+        <item quantity="few">الأرصدة المتبقية: %1$d · تتجدد في %2$s</item>
+        <item quantity="many">الأرصدة المتبقية: %1$d · تتجدد في %2$s</item>
+        <item quantity="other">الأرصدة المتبقية: %1$d · تتجدد في %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="zero">تكلفة كل فكرة أسبوعية بالأرصدة: %d.</item>
+        <item quantity="one">تكلفة كل فكرة أسبوعية بالأرصدة: %d.</item>
+        <item quantity="two">تكلفة كل فكرة أسبوعية بالأرصدة: %d.</item>
+        <item quantity="few">تكلفة كل فكرة أسبوعية بالأرصدة: %d.</item>
+        <item quantity="many">تكلفة كل فكرة أسبوعية بالأرصدة: %d.</item>
+        <item quantity="other">تكلفة كل فكرة أسبوعية بالأرصدة: %d.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="zero">موافقة · التكلفة: %d</item>
+        <item quantity="one">موافقة · التكلفة: %d</item>
+        <item quantity="two">موافقة · التكلفة: %d</item>
+        <item quantity="few">موافقة · التكلفة: %d</item>
+        <item quantity="many">موافقة · التكلفة: %d</item>
+        <item quantity="other">موافقة · التكلفة: %d</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="zero">لقد استخدمت أرصدة Autopilot المجانية لهذا الشهر (العدد: %1$d). تتجدد في %2$s.</item>
+        <item quantity="one">لقد استخدمت أرصدة Autopilot المجانية لهذا الشهر (العدد: %1$d). تتجدد في %2$s.</item>
+        <item quantity="two">لقد استخدمت أرصدة Autopilot المجانية لهذا الشهر (العدد: %1$d). تتجدد في %2$s.</item>
+        <item quantity="few">لقد استخدمت أرصدة Autopilot المجانية لهذا الشهر (العدد: %1$d). تتجدد في %2$s.</item>
+        <item quantity="many">لقد استخدمت أرصدة Autopilot المجانية لهذا الشهر (العدد: %1$d). تتجدد في %2$s.</item>
+        <item quantity="other">لقد استخدمت أرصدة Autopilot المجانية لهذا الشهر (العدد: %1$d). تتجدد في %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="zero">مع Pro تحصل شهريًا على أرصدة عددها: %d.</item>
+        <item quantity="one">مع Pro تحصل شهريًا على أرصدة عددها: %d.</item>
+        <item quantity="two">مع Pro تحصل شهريًا على أرصدة عددها: %d.</item>
+        <item quantity="few">مع Pro تحصل شهريًا على أرصدة عددها: %d.</item>
+        <item quantity="many">مع Pro تحصل شهريًا على أرصدة عددها: %d.</item>
+        <item quantity="other">مع Pro تحصل شهريًا على أرصدة عددها: %d.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="zero">لقد استخدمت أرصدة Pro لهذا الشهر (العدد: %1$d). تتجدد في %2$s.</item>
+        <item quantity="one">لقد استخدمت أرصدة Pro لهذا الشهر (العدد: %1$d). تتجدد في %2$s.</item>
+        <item quantity="two">لقد استخدمت أرصدة Pro لهذا الشهر (العدد: %1$d). تتجدد في %2$s.</item>
+        <item quantity="few">لقد استخدمت أرصدة Pro لهذا الشهر (العدد: %1$d). تتجدد في %2$s.</item>
+        <item quantity="many">لقد استخدمت أرصدة Pro لهذا الشهر (العدد: %1$d). تتجدد في %2$s.</item>
+        <item quantity="other">لقد استخدمت أرصدة Pro لهذا الشهر (العدد: %1$d). تتجدد في %2$s.</item>
+    </plurals>
 </resources>

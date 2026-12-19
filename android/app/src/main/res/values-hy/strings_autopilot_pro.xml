@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot-ը դառնում է Pro-ի մաս։ Ձեր Autopilot-ը անվճար կմնա մինչև %1$s։ Ձեր հաստատած փոփոխությունները և Հետարկելը միշտ հասանելի կմնան։</string>
-    <string name="autopilot_pro_paused">Autopilot-ը դադարեցված է։ Ձեռք բերեք Pro՝ այն վերսկսելու համար։</string>
     <string name="winback_title">Փորձեք VibeBuild Pro-ն անվճար %1$d օր</string>
     <string name="winback_terms">Անվճար %1$d օր, այնուհետև ամսական %2$s։ Եթե չչեղարկեք մինչ անվճար օրերի ավարտը, Google Play-ը կգանձի ձեր վճարման եղանակից։ Չեղարկեք ցանկացած ժամանակ Google Play-ում։</string>
     <string name="winback_start">Սկսել %1$d օր անվճար</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">Մնացել է %1$d կրեդիտ · կվերակայվի %2$s</item>
+        <item quantity="other">Մնացել է %1$d կրեդիտ · կվերակայվի %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Յուրաքանչյուր շաբաթական գաղափար օգտագործում է %d կրեդիտ։</item>
+        <item quantity="other">Յուրաքանչյուր շաբաթական գաղափար օգտագործում է %d կրեդիտ։</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Հաստատել · %d կրեդիտ</item>
+        <item quantity="other">Հաստատել · %d կրեդիտ</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Դուք օգտագործել եք այս ամսվա %1$d անվճար Autopilot կրեդիտները։ Դրանք կվերակայվեն %2$s։</item>
+        <item quantity="other">Դուք օգտագործել եք այս ամսվա %1$d անվճար Autopilot կրեդիտները։ Դրանք կվերակայվեն %2$s։</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro-ն ամսական տալիս է %d կրեդիտ։</item>
+        <item quantity="other">Pro-ն ամսական տալիս է %d կրեդիտ։</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Դուք օգտագործել եք այս ամսվա %1$d Pro կրեդիտները։ Դրանք կվերակայվեն %2$s։</item>
+        <item quantity="other">Դուք օգտագործել եք այս ամսվա %1$d Pro կրեդիտները։ Դրանք կվերակայվեն %2$s։</item>
+    </plurals>
 </resources>

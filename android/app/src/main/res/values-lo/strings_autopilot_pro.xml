@@ -1,8 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot ກຳລັງກາຍເປັນສ່ວນໜຶ່ງຂອງ Pro. Autopilot ຂອງທ່ານຍັງຟຣີຈົນຮອດ %1$s. ການປ່ຽນແປງທີ່ທ່ານອະນຸມັດ ແລະ ການຍົກເລີກ ຈະຍັງໃຊ້ໄດ້ສະເໝີ.</string>
-    <string name="autopilot_pro_paused">Autopilot ຖືກຢຸດຊົ່ວຄາວ. ຮັບ Pro ເພື່ອສືບຕໍ່.</string>
     <string name="winback_title">ລອງໃຊ້ VibeBuild Pro ຟຣີ %1$d ມື້</string>
     <string name="winback_terms">ຟຣີ %1$d ມື້, ຈາກນັ້ນ %2$s ຕໍ່ເດືອນ. Google Play ຈະເກັບເງິນຈາກວິທີຊຳລະເງິນຂອງທ່ານເມື່ອມື້ຟຣີສິ້ນສຸດ ເວັ້ນເສຍແຕ່ທ່ານຍົກເລີກກ່ອນ. ຍົກເລີກໄດ້ທຸກເວລາໃນ Google Play.</string>
     <string name="winback_start">ເລີ່ມ %1$d ມື້ຟຣີ</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="other">ເຫຼືອ %1$d ເຄຣດິດ · ຣີເຊັດວັນທີ %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="other">ແຕ່ລະແນວຄິດປະຈຳອາທິດໃຊ້ %d ເຄຣດິດ.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="other">ອະນຸມັດ · %d ເຄຣດິດ</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="other">ທ່ານໃຊ້ເຄຣດິດ Autopilot ຟຣີ %1$d ຂອງເດືອນນີ້ໝົດແລ້ວ. ຈະຣີເຊັດວັນທີ %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="other">Pro ໃຫ້ທ່ານ %d ເຄຣດິດຕໍ່ເດືອນ.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="other">ທ່ານໃຊ້ເຄຣດິດ Pro %1$d ຂອງເດືອນນີ້ໝົດແລ້ວ. ຈະຣີເຊັດວັນທີ %2$s.</item>
+    </plurals>
 </resources>

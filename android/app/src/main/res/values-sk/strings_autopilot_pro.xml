@@ -1,8 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot sa stáva súčasťou Pro. Váš Autopilot zostáva zadarmo do %1$s. Zmeny, ktoré ste schválili, a Vrátiť späť zostávajú vždy k dispozícii.</string>
-    <string name="autopilot_pro_paused">Autopilot je pozastavený. Získajte Pro a obnovte ho.</string>
     <string name="winback_title">Vyskúšajte VibeBuild Pro zadarmo na %1$d dní</string>
     <string name="winback_terms">Zadarmo na %1$d dní, potom %2$s mesačne. Ak nezrušíte pred koncom bezplatných dní, Google Play strhne platbu z vašej platobnej metódy. Zrušiť môžete kedykoľvek v Google Play.</string>
     <string name="winback_start">Začať %1$d dní zadarmo</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">Zostávajúce kredity: %1$d · obnovenie %2$s</item>
+        <item quantity="few">Zostávajúce kredity: %1$d · obnovenie %2$s</item>
+        <item quantity="many">Zostávajúce kredity: %1$d · obnovenie %2$s</item>
+        <item quantity="other">Zostávajúce kredity: %1$d · obnovenie %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Cena každého týždenného nápadu v kreditoch: %d.</item>
+        <item quantity="few">Cena každého týždenného nápadu v kreditoch: %d.</item>
+        <item quantity="many">Cena každého týždenného nápadu v kreditoch: %d.</item>
+        <item quantity="other">Cena každého týždenného nápadu v kreditoch: %d.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Schváliť · kredity: %d</item>
+        <item quantity="few">Schváliť · kredity: %d</item>
+        <item quantity="many">Schváliť · kredity: %d</item>
+        <item quantity="other">Schváliť · kredity: %d</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Využili ste bezplatné kredity Autopilota na tento mesiac (spolu: %1$d). Obnovia sa %2$s.</item>
+        <item quantity="few">Využili ste bezplatné kredity Autopilota na tento mesiac (spolu: %1$d). Obnovia sa %2$s.</item>
+        <item quantity="many">Využili ste bezplatné kredity Autopilota na tento mesiac (spolu: %1$d). Obnovia sa %2$s.</item>
+        <item quantity="other">Využili ste bezplatné kredity Autopilota na tento mesiac (spolu: %1$d). Obnovia sa %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro vám dáva mesačne kreditov: %d.</item>
+        <item quantity="few">Pro vám dáva mesačne kreditov: %d.</item>
+        <item quantity="many">Pro vám dáva mesačne kreditov: %d.</item>
+        <item quantity="other">Pro vám dáva mesačne kreditov: %d.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Využili ste kredity Pro na tento mesiac (spolu: %1$d). Obnovia sa %2$s.</item>
+        <item quantity="few">Využili ste kredity Pro na tento mesiac (spolu: %1$d). Obnovia sa %2$s.</item>
+        <item quantity="many">Využili ste kredity Pro na tento mesiac (spolu: %1$d). Obnovia sa %2$s.</item>
+        <item quantity="other">Využili ste kredity Pro na tento mesiac (spolu: %1$d). Obnovia sa %2$s.</item>
+    </plurals>
 </resources>

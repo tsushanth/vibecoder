@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot pasa a formar parte de Pro. O teu Autopilot segue sendo gratuíto ata o %1$s. Os cambios que aprobaches e Desfacer sempre estarán dispoñibles.</string>
-    <string name="autopilot_pro_paused">Autopilot está en pausa. Consegue Pro para retomalo.</string>
     <string name="winback_title">Proba VibeBuild Pro de balde durante %1$d días</string>
     <string name="winback_terms">Gratis durante %1$d días, despois %2$s ao mes. Google Play cobra o teu método de pagamento cando rematan os días gratuítos, salvo que canceles antes. Cancela cando queiras en Google Play.</string>
     <string name="winback_start">Comezar %1$d días gratis</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">Queda %1$d crédito · restablécese o %2$s</item>
+        <item quantity="other">Quedan %1$d créditos · restablécense o %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Cada idea semanal usa %d crédito.</item>
+        <item quantity="other">Cada idea semanal usa %d créditos.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Aprobar · %d crédito</item>
+        <item quantity="other">Aprobar · %d créditos</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Usaches o %1$d crédito gratuíto de Autopilot deste mes. Restablécese o %2$s.</item>
+        <item quantity="other">Usaches os %1$d créditos gratuítos de Autopilot deste mes. Restablécense o %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro dáche %d crédito ao mes.</item>
+        <item quantity="other">Pro dáche %d créditos ao mes.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Usaches o %1$d crédito Pro deste mes. Restablécese o %2$s.</item>
+        <item quantity="other">Usaches os %1$d créditos Pro deste mes. Restablécense o %2$s.</item>
+    </plurals>
 </resources>

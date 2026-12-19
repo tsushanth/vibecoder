@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot, Pro’nun bir parçası oluyor. Autopilot senin için %1$s tarihine kadar ücretsiz kalıyor. Onayladığın değişiklikler ve Geri al her zaman kullanılabilir.</string>
-    <string name="autopilot_pro_paused">Autopilot duraklatıldı. Devam ettirmek için Pro al.</string>
     <string name="winback_title">VibeBuild Pro\'yu %1$d gün ücretsiz deneyin</string>
     <string name="winback_terms">%1$d gün ücretsiz, ardından aylık %2$s. Ücretsiz günler bitmeden iptal etmezseniz Google Play ödeme yönteminizden ücret alır. Google Play\'de istediğiniz zaman iptal edin.</string>
     <string name="winback_start">%1$d gün ücretsiz başlat</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d kredi kaldı · %2$s tarihinde sıfırlanır</item>
+        <item quantity="other">%1$d kredi kaldı · %2$s tarihinde sıfırlanır</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Her haftalık fikir %d kredi kullanır.</item>
+        <item quantity="other">Her haftalık fikir %d kredi kullanır.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Onayla · %d kredi</item>
+        <item quantity="other">Onayla · %d kredi</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Bu ayın %1$d ücretsiz Autopilot kredisini kullandınız. %2$s tarihinde sıfırlanır.</item>
+        <item quantity="other">Bu ayın %1$d ücretsiz Autopilot kredisini kullandınız. %2$s tarihinde sıfırlanır.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro size ayda %d kredi verir.</item>
+        <item quantity="other">Pro size ayda %d kredi verir.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Bu ayın %1$d Pro kredisini kullandınız. %2$s tarihinde sıfırlanır.</item>
+        <item quantity="other">Bu ayın %1$d Pro kredisini kullandınız. %2$s tarihinde sıfırlanır.</item>
+    </plurals>
 </resources>

@@ -1,8 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot passa a formar part de Pro. El teu Autopilot continua sent gratuït fins al %1$s. Els canvis que has aprovat i Desfés sempre estaran disponibles.</string>
-    <string name="autopilot_pro_paused">Autopilot està en pausa. Aconsegueix Pro per reprendre’l.</string>
     <string name="winback_title">Prova VibeBuild Pro gratis durant %1$d dies</string>
     <string name="winback_terms">Gratis durant %1$d dies, després %2$s al mes. Google Play cobra el teu mètode de pagament quan acaben els dies gratuïts, tret que cancel·lis abans. Cancel·la quan vulguis a Google Play.</string>
     <string name="winback_start">Comença %1$d dies gratis</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">Queda %1$d crèdit · es restableix el %2$s</item>
+        <item quantity="many">Queden %1$d crèdits · es restableixen el %2$s</item>
+        <item quantity="other">Queden %1$d crèdits · es restableixen el %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Cada idea setmanal fa servir %d crèdit.</item>
+        <item quantity="many">Cada idea setmanal fa servir %d crèdits.</item>
+        <item quantity="other">Cada idea setmanal fa servir %d crèdits.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Aprova · %d crèdit</item>
+        <item quantity="many">Aprova · %d crèdits</item>
+        <item quantity="other">Aprova · %d crèdits</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Has fet servir el %1$d crèdit gratuït d\'Autopilot d\'aquest mes. Es restableix el %2$s.</item>
+        <item quantity="many">Has fet servir els %1$d crèdits gratuïts d\'Autopilot d\'aquest mes. Es restableixen el %2$s.</item>
+        <item quantity="other">Has fet servir els %1$d crèdits gratuïts d\'Autopilot d\'aquest mes. Es restableixen el %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro et dona %d crèdit al mes.</item>
+        <item quantity="many">Pro et dona %d crèdits al mes.</item>
+        <item quantity="other">Pro et dona %d crèdits al mes.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Has fet servir el %1$d crèdit Pro d\'aquest mes. Es restableix el %2$s.</item>
+        <item quantity="many">Has fet servir els %1$d crèdits Pro d\'aquest mes. Es restableixen el %2$s.</item>
+        <item quantity="other">Has fet servir els %1$d crèdits Pro d\'aquest mes. Es restableixen el %2$s.</item>
+    </plurals>
 </resources>

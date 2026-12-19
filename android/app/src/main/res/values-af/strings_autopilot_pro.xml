@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot word deel van Pro. Jou Autopilot bly gratis tot %1$s. Veranderinge wat jy goedgekeur het en Ontdoen bly altyd beskikbaar.</string>
-    <string name="autopilot_pro_paused">Autopilot is onderbreek. Kry Pro om dit te hervat.</string>
     <string name="winback_title">Probeer VibeBuild Pro %1$d dae gratis</string>
     <string name="winback_terms">Gratis vir %1$d dae, daarna %2$s per maand. Google Play hef jou betaalmetode wanneer die gratis dae eindig, tensy jy voor dan kanselleer. Kanselleer enige tyd in Google Play.</string>
     <string name="winback_start">Begin %1$d dae gratis</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d krediet oor · herstel op %2$s</item>
+        <item quantity="other">%1$d krediete oor · herstel op %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Elke weeklikse idee kos %d krediet.</item>
+        <item quantity="other">Elke weeklikse idee kos %d krediete.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Keur goed · %d krediet</item>
+        <item quantity="other">Keur goed · %d krediete</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Jy het hierdie maand se %1$d gratis Autopilot-krediet gebruik. Dit herstel op %2$s.</item>
+        <item quantity="other">Jy het hierdie maand se %1$d gratis Autopilot-krediete gebruik. Hulle herstel op %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro gee jou %d krediet per maand.</item>
+        <item quantity="other">Pro gee jou %d krediete per maand.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Jy het hierdie maand se %1$d Pro-krediet gebruik. Dit herstel op %2$s.</item>
+        <item quantity="other">Jy het hierdie maand se %1$d Pro-krediete gebruik. Hulle herstel op %2$s.</item>
+    </plurals>
 </resources>

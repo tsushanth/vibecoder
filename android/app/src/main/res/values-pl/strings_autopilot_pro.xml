@@ -1,8 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot staje się częścią Pro. Twój Autopilot pozostaje bezpłatny do %1$s. Zatwierdzone przez Ciebie zmiany i Cofnij są zawsze dostępne.</string>
-    <string name="autopilot_pro_paused">Autopilot jest wstrzymany. Kup Pro, aby go wznowić.</string>
     <string name="winback_title">Wypróbuj VibeBuild Pro za darmo przez %1$d dni</string>
     <string name="winback_terms">Za darmo przez %1$d dni, potem %2$s miesięcznie. Google Play obciąży Twoją metodę płatności po zakończeniu darmowych dni, chyba że wcześniej anulujesz. Anuluj w dowolnym momencie w Google Play.</string>
     <string name="winback_start">Zacznij %1$d dni za darmo</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">Pozostałe kredyty: %1$d · odnowienie %2$s</item>
+        <item quantity="few">Pozostałe kredyty: %1$d · odnowienie %2$s</item>
+        <item quantity="many">Pozostałe kredyty: %1$d · odnowienie %2$s</item>
+        <item quantity="other">Pozostałe kredyty: %1$d · odnowienie %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Koszt każdego cotygodniowego pomysłu w kredytach: %d.</item>
+        <item quantity="few">Koszt każdego cotygodniowego pomysłu w kredytach: %d.</item>
+        <item quantity="many">Koszt każdego cotygodniowego pomysłu w kredytach: %d.</item>
+        <item quantity="other">Koszt każdego cotygodniowego pomysłu w kredytach: %d.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Zatwierdź · kredyty: %d</item>
+        <item quantity="few">Zatwierdź · kredyty: %d</item>
+        <item quantity="many">Zatwierdź · kredyty: %d</item>
+        <item quantity="other">Zatwierdź · kredyty: %d</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Wykorzystano darmowe kredyty Autopilota na ten miesiąc (łącznie: %1$d). Odnowią się %2$s.</item>
+        <item quantity="few">Wykorzystano darmowe kredyty Autopilota na ten miesiąc (łącznie: %1$d). Odnowią się %2$s.</item>
+        <item quantity="many">Wykorzystano darmowe kredyty Autopilota na ten miesiąc (łącznie: %1$d). Odnowią się %2$s.</item>
+        <item quantity="other">Wykorzystano darmowe kredyty Autopilota na ten miesiąc (łącznie: %1$d). Odnowią się %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro daje kredytów miesięcznie: %d.</item>
+        <item quantity="few">Pro daje kredytów miesięcznie: %d.</item>
+        <item quantity="many">Pro daje kredytów miesięcznie: %d.</item>
+        <item quantity="other">Pro daje kredytów miesięcznie: %d.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Wykorzystano kredyty Pro na ten miesiąc (łącznie: %1$d). Odnowią się %2$s.</item>
+        <item quantity="few">Wykorzystano kredyty Pro na ten miesiąc (łącznie: %1$d). Odnowią się %2$s.</item>
+        <item quantity="many">Wykorzystano kredyty Pro na ten miesiąc (łącznie: %1$d). Odnowią się %2$s.</item>
+        <item quantity="other">Wykorzystano kredyty Pro na ten miesiąc (łącznie: %1$d). Odnowią się %2$s.</item>
+    </plurals>
 </resources>

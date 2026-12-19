@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot нь Pro-гийн нэг хэсэг болж байна. Таны Autopilot %1$s хүртэл үнэгүй хэвээр байна. Таны зөвшөөрсөн өөрчлөлтүүд болон Буцаах үргэлж боломжтой байна.</string>
-    <string name="autopilot_pro_paused">Autopilot түр зогссон. Үргэлжлүүлэхийн тулд Pro аваарай.</string>
     <string name="winback_title">VibeBuild Pro-г %1$d хоног үнэгүй туршаарай</string>
     <string name="winback_terms">%1$d хоног үнэгүй, дараа нь сард %2$s. Үнэгүй өдрүүд дуусахаас өмнө цуцлахгүй бол Google Play таны төлбөрийн хэрэгслээс төлбөр авна. Google Play-д хүссэн үедээ цуцлаарай.</string>
     <string name="winback_start">%1$d хоног үнэгүй эхлэх</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d кредит үлдсэн · %2$s-нд шинэчлэгдэнэ</item>
+        <item quantity="other">%1$d кредит үлдсэн · %2$s-нд шинэчлэгдэнэ</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Долоо хоног бүрийн санаа %d кредит зарцуулна.</item>
+        <item quantity="other">Долоо хоног бүрийн санаа %d кредит зарцуулна.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Батлах · %d кредит</item>
+        <item quantity="other">Батлах · %d кредит</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Та энэ сарын %1$d үнэгүй Autopilot кредитээ ашиглаж дууслаа. %2$s-нд шинэчлэгдэнэ.</item>
+        <item quantity="other">Та энэ сарын %1$d үнэгүй Autopilot кредитээ ашиглаж дууслаа. %2$s-нд шинэчлэгдэнэ.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro сард %d кредит өгнө.</item>
+        <item quantity="other">Pro сард %d кредит өгнө.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Та энэ сарын %1$d Pro кредитээ ашиглаж дууслаа. %2$s-нд шинэчлэгдэнэ.</item>
+        <item quantity="other">Та энэ сарын %1$d Pro кредитээ ашиглаж дууслаа. %2$s-нд шинэчлэгдэнэ.</item>
+    </plurals>
 </resources>

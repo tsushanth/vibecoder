@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot ਹੁਣ Pro ਦਾ ਹਿੱਸਾ ਬਣ ਰਿਹਾ ਹੈ। ਤੁਹਾਡਾ Autopilot %1$s ਤੱਕ ਮੁਫ਼ਤ ਰਹੇਗਾ। ਤੁਹਾਡੇ ਮਨਜ਼ੂਰ ਕੀਤੇ ਬਦਲਾਅ ਅਤੇ ਅਣਕੀਤਾ ਕਰੋ ਹਮੇਸ਼ਾ ਉਪਲਬਧ ਰਹਿਣਗੇ।</string>
-    <string name="autopilot_pro_paused">Autopilot ਰੁਕਿਆ ਹੋਇਆ ਹੈ। ਇਸਨੂੰ ਮੁੜ ਸ਼ੁਰੂ ਕਰਨ ਲਈ Pro ਲਓ।</string>
     <string name="winback_title">VibeBuild Pro ਨੂੰ %1$d ਦਿਨਾਂ ਲਈ ਮੁਫ਼ਤ ਅਜ਼ਮਾਓ</string>
     <string name="winback_terms">%1$d ਦਿਨ ਮੁਫ਼ਤ, ਫਿਰ %2$s ਪ੍ਰਤੀ ਮਹੀਨਾ। ਮੁਫ਼ਤ ਦਿਨ ਖਤਮ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ ਰੱਦ ਨਾ ਕਰਨ \'ਤੇ Google Play ਤੁਹਾਡੇ ਭੁਗਤਾਨ ਵਿਧੀ ਤੋਂ ਖਰਚਾ ਲਵੇਗਾ। Google Play ਵਿੱਚ ਕਦੇ ਵੀ ਰੱਦ ਕਰੋ।</string>
     <string name="winback_start">%1$d ਦਿਨ ਮੁਫ਼ਤ ਸ਼ੁਰੂ ਕਰੋ</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d ਕ੍ਰੈਡਿਟ ਬਾਕੀ · %2$s ਨੂੰ ਰੀਸੈੱਟ ਹੋਣਗੇ</item>
+        <item quantity="other">%1$d ਕ੍ਰੈਡਿਟ ਬਾਕੀ · %2$s ਨੂੰ ਰੀਸੈੱਟ ਹੋਣਗੇ</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">ਹਰ ਹਫ਼ਤਾਵਾਰੀ ਵਿਚਾਰ %d ਕ੍ਰੈਡਿਟ ਵਰਤਦਾ ਹੈ।</item>
+        <item quantity="other">ਹਰ ਹਫ਼ਤਾਵਾਰੀ ਵਿਚਾਰ %d ਕ੍ਰੈਡਿਟ ਵਰਤਦਾ ਹੈ।</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">ਮਨਜ਼ੂਰ ਕਰੋ · %d ਕ੍ਰੈਡਿਟ</item>
+        <item quantity="other">ਮਨਜ਼ੂਰ ਕਰੋ · %d ਕ੍ਰੈਡਿਟ</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">ਤੁਸੀਂ ਇਸ ਮਹੀਨੇ ਦੇ %1$d ਮੁਫ਼ਤ Autopilot ਕ੍ਰੈਡਿਟ ਵਰਤ ਲਏ ਹਨ। ਇਹ %2$s ਨੂੰ ਰੀਸੈੱਟ ਹੋਣਗੇ।</item>
+        <item quantity="other">ਤੁਸੀਂ ਇਸ ਮਹੀਨੇ ਦੇ %1$d ਮੁਫ਼ਤ Autopilot ਕ੍ਰੈਡਿਟ ਵਰਤ ਲਏ ਹਨ। ਇਹ %2$s ਨੂੰ ਰੀਸੈੱਟ ਹੋਣਗੇ।</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro ਤੁਹਾਨੂੰ ਹਰ ਮਹੀਨੇ %d ਕ੍ਰੈਡਿਟ ਦਿੰਦਾ ਹੈ।</item>
+        <item quantity="other">Pro ਤੁਹਾਨੂੰ ਹਰ ਮਹੀਨੇ %d ਕ੍ਰੈਡਿਟ ਦਿੰਦਾ ਹੈ।</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">ਤੁਸੀਂ ਇਸ ਮਹੀਨੇ ਦੇ %1$d Pro ਕ੍ਰੈਡਿਟ ਵਰਤ ਲਏ ਹਨ। ਇਹ %2$s ਨੂੰ ਰੀਸੈੱਟ ਹੋਣਗੇ।</item>
+        <item quantity="other">ਤੁਸੀਂ ਇਸ ਮਹੀਨੇ ਦੇ %1$d Pro ਕ੍ਰੈਡਿਟ ਵਰਤ ਲਏ ਹਨ। ਇਹ %2$s ਨੂੰ ਰੀਸੈੱਟ ਹੋਣਗੇ।</item>
+    </plurals>
 </resources>
