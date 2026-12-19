@@ -1,0 +1,3 @@
+Autopilot est gratuit pour tous : 20 crédits chaque mois (environ 5 idées que vous pouvez valider).
+Vous voyez le coût en crédits avant que quoi que ce soit ne s'exécute, et un changement qui échoue vous rend ses crédits.
+Pro : 250 crédits par mois.

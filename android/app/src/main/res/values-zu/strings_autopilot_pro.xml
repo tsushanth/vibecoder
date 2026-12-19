@@ -27,4 +27,9 @@
         <item quantity="one">Usuwasebenzise amakhredithi angu-%1$d e-Pro alenyanga. Azosethwa kabusha ngo-%2$s.</item>
         <item quantity="other">Usuwasebenzise amakhredithi angu-%1$d e-Pro alenyanga. Azosethwa kabusha ngo-%2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Amakhredithi e-Autopilot</string>
+    <string name="autopilot_notice_free">I-Autopilot imahhala kuwo wonke umuntu: amakhredithi angu-%1$d njalo ngenyanga (cishe imibono engu-%2$d ongayivuma).</string>
+    <string name="autopilot_notice_costs">Ubona izindleko zamakhredithi ngaphambi kokuthi kusebenze noma yini, futhi izinguquko ezehlulekayo zibuyisa amakhredithi.</string>
+    <string name="autopilot_notice_see">Bona ama-app ami</string>
+    <string name="autopilot_notice_ok">Ngiyezwa</string>
 </resources>

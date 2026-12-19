@@ -27,4 +27,9 @@
         <item quantity="one">آپ نے اس مہینے کے %1$d Pro کریڈٹ استعمال کر لیے ہیں۔ یہ %2$s کو ری سیٹ ہوں گے۔</item>
         <item quantity="other">آپ نے اس مہینے کے %1$d Pro کریڈٹ استعمال کر لیے ہیں۔ یہ %2$s کو ری سیٹ ہوں گے۔</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot کریڈٹس</string>
+    <string name="autopilot_notice_free">Autopilot سب کے لیے مفت ہے: ہر مہینے %1$d کریڈٹس (تقریباً %2$d آئیڈیاز جنہیں آپ منظور کر سکتے ہیں)۔</string>
+    <string name="autopilot_notice_costs">کچھ بھی چلنے سے پہلے آپ کو کریڈٹ کی قیمت نظر آتی ہے، اور ناکام تبدیلیاں کریڈٹس واپس کر دیتی ہیں۔</string>
+    <string name="autopilot_notice_see">میری ایپس دیکھیں</string>
+    <string name="autopilot_notice_ok">سمجھ گیا</string>
 </resources>

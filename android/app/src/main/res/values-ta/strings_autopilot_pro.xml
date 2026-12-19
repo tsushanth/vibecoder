@@ -27,4 +27,9 @@
         <item quantity="one">இந்த மாதத்தின் %1$d Pro கிரெடிட்களைப் பயன்படுத்திவிட்டீர்கள். அவை %2$s அன்று மீட்டமைக்கப்படும்.</item>
         <item quantity="other">இந்த மாதத்தின் %1$d Pro கிரெடிட்களைப் பயன்படுத்திவிட்டீர்கள். அவை %2$s அன்று மீட்டமைக்கப்படும்.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot கிரெடிட்கள்</string>
+    <string name="autopilot_notice_free">Autopilot அனைவருக்கும் இலவசம்: ஒவ்வொரு மாதமும் %1$d கிரெடிட்கள் (நீங்கள் அங்கீகரிக்கக்கூடிய சுமார் %2$d யோசனைகள்).</string>
+    <string name="autopilot_notice_costs">எதுவும் இயங்கும் முன்பே கிரெடிட் செலவைப் பார்க்கலாம், தோல்வியடைந்த மாற்றங்கள் கிரெடிட்களைத் திருப்பித் தரும்.</string>
+    <string name="autopilot_notice_see">என் ஆப்ஸ்</string>
+    <string name="autopilot_notice_ok">புரிந்தது</string>
 </resources>

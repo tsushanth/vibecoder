@@ -27,4 +27,9 @@
         <item quantity="one">Hilabete honetako Pro kredituak erabili dituzu (guztira: %1$d). %2$s(e)an berrezarriko dira.</item>
         <item quantity="other">Hilabete honetako Pro kredituak erabili dituzu (guztira: %1$d). %2$s(e)an berrezarriko dira.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot kredituak</string>
+    <string name="autopilot_notice_free">Autopilot doakoa da guztientzat: %1$d kreditu hilero (onar ditzakezun %2$d ideia inguru).</string>
+    <string name="autopilot_notice_costs">Ezer abiarazi aurretik kreditu-kostua ikusten duzu, eta huts egiten duten aldaketek kredituak itzultzen dituzte.</string>
+    <string name="autopilot_notice_see">Ikusi nire aplikazioak</string>
+    <string name="autopilot_notice_ok">Ados</string>
 </resources>

@@ -21,4 +21,9 @@
     <plurals name="autopilot_credits_out_pro">
         <item quantity="other">Anda telah menggunakan %1$d kredit Pro bulan ini. Kredit ditetapkan semula pada %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Kredit Autopilot</string>
+    <string name="autopilot_notice_free">Autopilot percuma untuk semua: %1$d kredit setiap bulan (kira-kira %2$d idea yang boleh anda luluskan).</string>
+    <string name="autopilot_notice_costs">Anda nampak kos kredit sebelum apa-apa berjalan, dan perubahan yang gagal memulangkan kreditnya.</string>
+    <string name="autopilot_notice_see">Lihat apl saya</string>
+    <string name="autopilot_notice_ok">Faham</string>
 </resources>

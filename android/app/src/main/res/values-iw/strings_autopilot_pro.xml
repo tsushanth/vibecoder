@@ -33,4 +33,9 @@
         <item quantity="two">ניצלת את קרדיטי ה-Pro של החודש (סה״כ: %1$d). הם מתאפסים ב-%2$s.</item>
         <item quantity="other">ניצלת את קרדיטי ה-Pro של החודש (סה״כ: %1$d). הם מתאפסים ב-%2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">קרדיטים של Autopilot</string>
+    <string name="autopilot_notice_free">Autopilot חינם לכולם: %1$d קרדיטים בכל חודש (בערך %2$d רעיונות שאפשר לאשר).</string>
+    <string name="autopilot_notice_costs">רואים את העלות בקרדיטים לפני שמשהו רץ, ושינויים שנכשלים מחזירים את הקרדיטים.</string>
+    <string name="autopilot_notice_see">לאפליקציות שלי</string>
+    <string name="autopilot_notice_ok">הבנתי</string>
 </resources>

@@ -27,4 +27,9 @@
         <item quantity="one">మీరు ఈ నెల %1$d Pro క్రెడిట్‌లను ఉపయోగించారు. అవి %2$sన రీసెట్ అవుతాయి.</item>
         <item quantity="other">మీరు ఈ నెల %1$d Pro క్రెడిట్‌లను ఉపయోగించారు. అవి %2$sన రీసెట్ అవుతాయి.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot క్రెడిట్‌లు</string>
+    <string name="autopilot_notice_free">Autopilot అందరికీ ఉచితం: ప్రతి నెలా %1$d క్రెడిట్‌లు (మీరు ఆమోదించగల సుమారు %2$d ఐడియాలు).</string>
+    <string name="autopilot_notice_costs">ఏదైనా నడిచే ముందే క్రెడిట్ ఖర్చు కనిపిస్తుంది, విఫలమైన మార్పులు క్రెడిట్‌లను తిరిగి ఇస్తాయి.</string>
+    <string name="autopilot_notice_see">నా యాప్‌లు</string>
+    <string name="autopilot_notice_ok">అర్థమైంది</string>
 </resources>

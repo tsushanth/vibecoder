@@ -27,4 +27,9 @@
         <item quantity="one">ನೀವು ಈ ತಿಂಗಳ %1$d Pro ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ಬಳಸಿದ್ದೀರಿ. ಅವು %2$s ರಂದು ಮರುಹೊಂದಿಸಲ್ಪಡುತ್ತವೆ.</item>
         <item quantity="other">ನೀವು ಈ ತಿಂಗಳ %1$d Pro ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ಬಳಸಿದ್ದೀರಿ. ಅವು %2$s ರಂದು ಮರುಹೊಂದಿಸಲ್ಪಡುತ್ತವೆ.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot ಕ್ರೆಡಿಟ್‌ಗಳು</string>
+    <string name="autopilot_notice_free">Autopilot ಎಲ್ಲರಿಗೂ ಉಚಿತ: ಪ್ರತಿ ತಿಂಗಳು %1$d ಕ್ರೆಡಿಟ್‌ಗಳು (ನೀವು ಅನುಮೋದಿಸಬಹುದಾದ ಸುಮಾರು %2$d ಐಡಿಯಾಗಳು).</string>
+    <string name="autopilot_notice_costs">ಏನಾದರೂ ನಡೆಯುವ ಮೊದಲೇ ಕ್ರೆಡಿಟ್ ವೆಚ್ಚ ಕಾಣುತ್ತದೆ, ಮತ್ತು ವಿಫಲವಾದ ಬದಲಾವಣೆಗಳು ಕ್ರೆಡಿಟ್‌ಗಳನ್ನು ಹಿಂದಿರುಗಿಸುತ್ತವೆ.</string>
+    <string name="autopilot_notice_see">ನನ್ನ ಆ್ಯಪ್‌ಗಳು</string>
+    <string name="autopilot_notice_ok">ಸರಿ</string>
 </resources>

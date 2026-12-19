@@ -27,4 +27,9 @@
         <item quantity="one">Դուք օգտագործել եք այս ամսվա %1$d Pro կրեդիտները։ Դրանք կվերակայվեն %2$s։</item>
         <item quantity="other">Դուք օգտագործել եք այս ամսվա %1$d Pro կրեդիտները։ Դրանք կվերակայվեն %2$s։</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot կրեդիտներ</string>
+    <string name="autopilot_notice_free">Autopilot-ը բոլորի համար անվճար է՝ ամեն ամիս %1$d կրեդիտ (մոտ %2$d գաղափար, որոնք կարող եք հաստատել)։</string>
+    <string name="autopilot_notice_costs">Ցանկացած բան սկսվելուց առաջ տեսնում եք կրեդիտային արժեքը, իսկ ձախողված փոփոխությունները վերադարձնում են կրեդիտները։</string>
+    <string name="autopilot_notice_see">Իմ հավելվածները</string>
+    <string name="autopilot_notice_ok">Պարզ է</string>
 </resources>

@@ -21,4 +21,9 @@
     <plurals name="autopilot_credits_out_pro">
         <item quantity="other">ဤလ၏ Pro ခရက်ဒစ် %1$d ခုကို သုံးပြီးပါပြီ။ %2$s တွင် ပြန်စပါမည်။</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot ခရက်ဒစ်များ</string>
+    <string name="autopilot_notice_free">Autopilot ကို လူတိုင်း အခမဲ့ သုံးနိုင်သည် - လစဉ် ခရက်ဒစ် %1$d (သင် အတည်ပြုနိုင်သော အကြံ %2$d ခန့်)။</string>
+    <string name="autopilot_notice_costs">မည်သည့်အရာမဆို မစတင်မီ ခရက်ဒစ်ကုန်ကျစရိတ်ကို မြင်ရပြီး မအောင်မြင်သော ပြောင်းလဲမှုများက ခရက်ဒစ်ကို ပြန်ပေးသည်။</string>
+    <string name="autopilot_notice_see">ကျွန်ုပ်၏ အက်ပ်များ</string>
+    <string name="autopilot_notice_ok">နားလည်ပါပြီ</string>
 </resources>

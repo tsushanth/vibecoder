@@ -51,4 +51,9 @@
         <item quantity="many">لقد استخدمت أرصدة Pro لهذا الشهر (العدد: %1$d). تتجدد في %2$s.</item>
         <item quantity="other">لقد استخدمت أرصدة Pro لهذا الشهر (العدد: %1$d). تتجدد في %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">أرصدة Autopilot</string>
+    <string name="autopilot_notice_free">Autopilot مجاني للجميع: %1$d رصيدًا كل شهر (نحو %2$d أفكار يمكنك الموافقة عليها).</string>
+    <string name="autopilot_notice_costs">ترى تكلفة الرصيد قبل تشغيل أي شيء، والتغييرات التي تفشل تُعيد أرصدتها.</string>
+    <string name="autopilot_notice_see">عرض تطبيقاتي</string>
+    <string name="autopilot_notice_ok">حسنًا</string>
 </resources>

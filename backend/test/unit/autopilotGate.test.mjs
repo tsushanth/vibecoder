@@ -177,3 +177,11 @@ test('measuring a made change still happens for a paused app (the sweep is not g
     assert.equal(s.st.proposals.at(-1).status, 'measured');
     assert.equal(out.skipped.no_credits, 1);
 });
+
+test('account credits (app notice): null while the gate is off; the balance and both grants while it is on', async () => {
+    assert.equal(await setup({ env: { AUTOPILOT_ENABLED: 'true' } }).ap.account(OWNER), null);
+    assert.equal(await setup({ env: { AUTOPILOT_PRO_GATE: 'true' } }).ap.account(OWNER), null, 'Autopilot itself off');
+    const s = setup({ now: NOW, proposals: [P(1, NOW - DAY, 'made', NOW - DAY + 1000)] });
+    assert.deepEqual(await s.ap.account(OWNER), { plan: 'free', left: 16, grant: 20, resets_at: '2027-01-01T00:00:00.000Z', cost: { idea: 1, change: 3, undo: 0 }, free_grant: 20, pro_grant: 250 });
+    assert.equal((await setup({ now: NOW, pro: true }).ap.account(OWNER)).left, 250);
+});

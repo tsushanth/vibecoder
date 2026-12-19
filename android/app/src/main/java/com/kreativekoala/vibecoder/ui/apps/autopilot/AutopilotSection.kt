@@ -280,7 +280,7 @@ private fun currentLocale(): Locale = LocalConfiguration.current.locales.get(0) 
 
 /** "Dec 29" in the UI language, from a "yyyy-MM-dd..." string; the raw day when it does not parse. */
 @Composable
-private fun shortDate(day: String, withYear: Boolean = false): String {
+internal fun shortDate(day: String, withYear: Boolean = false): String {
     val locale = currentLocale()
     return remember(day, locale, withYear) {
         runCatching {

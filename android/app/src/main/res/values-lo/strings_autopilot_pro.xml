@@ -21,4 +21,9 @@
     <plurals name="autopilot_credits_out_pro">
         <item quantity="other">ທ່ານໃຊ້ເຄຣດິດ Pro %1$d ຂອງເດືອນນີ້ໝົດແລ້ວ. ຈະຣີເຊັດວັນທີ %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">ເຄຣດິດ Autopilot</string>
+    <string name="autopilot_notice_free">Autopilot ໃຊ້ຟຣີສຳລັບທຸກຄົນ: %1$d ເຄຣດິດທຸກເດືອນ (ປະມານ %2$d ແນວຄິດທີ່ທ່ານອະນຸມັດໄດ້).</string>
+    <string name="autopilot_notice_costs">ທ່ານເຫັນຄ່າເຄຣດິດກ່ອນສິ່ງໃດຈະເລີ່ມ, ແລະການປ່ຽນແປງທີ່ລົ້ມເຫຼວຈະຄືນເຄຣດິດໃຫ້.</string>
+    <string name="autopilot_notice_see">ເບິ່ງແອັບຂອງຂ້ອຍ</string>
+    <string name="autopilot_notice_ok">ເຂົ້າໃຈແລ້ວ</string>
 </resources>

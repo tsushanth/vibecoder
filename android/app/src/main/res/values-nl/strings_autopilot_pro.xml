@@ -27,4 +27,9 @@
         <item quantity="one">Je hebt de %1$d Pro-credit van deze maand gebruikt. Die wordt gereset op %2$s.</item>
         <item quantity="other">Je hebt de %1$d Pro-credits van deze maand gebruikt. Ze worden gereset op %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot-credits</string>
+    <string name="autopilot_notice_free">Autopilot is gratis voor iedereen: %1$d credits per maand (ongeveer %2$d ideeën die je kunt goedkeuren).</string>
+    <string name="autopilot_notice_costs">Je ziet de kosten in credits voordat er iets draait, en mislukte wijzigingen geven hun credits terug.</string>
+    <string name="autopilot_notice_see">Mijn apps bekijken</string>
+    <string name="autopilot_notice_ok">Begrepen</string>
 </resources>

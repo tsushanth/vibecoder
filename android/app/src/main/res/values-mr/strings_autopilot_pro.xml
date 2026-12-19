@@ -27,4 +27,9 @@
         <item quantity="one">तुम्ही या महिन्याचे %1$d Pro क्रेडिट वापरले आहेत. ते %2$s रोजी रीसेट होतील.</item>
         <item quantity="other">तुम्ही या महिन्याचे %1$d Pro क्रेडिट वापरले आहेत. ते %2$s रोजी रीसेट होतील.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot क्रेडिट</string>
+    <string name="autopilot_notice_free">Autopilot सर्वांसाठी मोफत आहे: दर महिन्याला %1$d क्रेडिट (तुम्ही मंजूर करू शकता अशा सुमारे %2$d कल्पना).</string>
+    <string name="autopilot_notice_costs">काहीही सुरू होण्यापूर्वी क्रेडिटचा खर्च दिसतो, आणि अयशस्वी बदलांचे क्रेडिट परत मिळतात.</string>
+    <string name="autopilot_notice_see">माझी अ‍ॅप्स पहा</string>
+    <string name="autopilot_notice_ok">समजले</string>
 </resources>

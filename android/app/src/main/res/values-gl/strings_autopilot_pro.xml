@@ -27,4 +27,9 @@
         <item quantity="one">Usaches o %1$d crédito Pro deste mes. Restablécese o %2$s.</item>
         <item quantity="other">Usaches os %1$d créditos Pro deste mes. Restablécense o %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Créditos de Autopilot</string>
+    <string name="autopilot_notice_free">Autopilot é gratuíto para todo o mundo: %1$d créditos cada mes (unhas %2$d ideas que podes aprobar).</string>
+    <string name="autopilot_notice_costs">Ves o custo en créditos antes de que se execute nada, e os cambios que fallan devolven os créditos.</string>
+    <string name="autopilot_notice_see">Ver as miñas apps</string>
+    <string name="autopilot_notice_ok">Entendido</string>
 </resources>

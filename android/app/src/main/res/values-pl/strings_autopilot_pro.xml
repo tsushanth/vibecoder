@@ -39,4 +39,9 @@
         <item quantity="many">Wykorzystano kredyty Pro na ten miesiąc (łącznie: %1$d). Odnowią się %2$s.</item>
         <item quantity="other">Wykorzystano kredyty Pro na ten miesiąc (łącznie: %1$d). Odnowią się %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Kredyty Autopilota</string>
+    <string name="autopilot_notice_free">Autopilot jest darmowy dla wszystkich: %1$d kredytów co miesiąc (około %2$d pomysłów do zatwierdzenia).</string>
+    <string name="autopilot_notice_costs">Koszt w kredytach widzisz, zanim cokolwiek się uruchomi, a nieudane zmiany zwracają kredyty.</string>
+    <string name="autopilot_notice_see">Moje aplikacje</string>
+    <string name="autopilot_notice_ok">Rozumiem</string>
 </resources>

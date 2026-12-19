@@ -27,4 +27,9 @@
         <item quantity="one">Du har brugt denne måneds %1$d Pro-kredit. Den nulstilles %2$s.</item>
         <item quantity="other">Du har brugt denne måneds %1$d Pro-kreditter. De nulstilles %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot-kreditter</string>
+    <string name="autopilot_notice_free">Autopilot er gratis for alle: %1$d kreditter hver måned (omkring %2$d idéer, du kan godkende).</string>
+    <string name="autopilot_notice_costs">Du ser prisen i kreditter, før noget kører, og ændringer, der mislykkes, giver kreditterne tilbage.</string>
+    <string name="autopilot_notice_see">Se mine apps</string>
+    <string name="autopilot_notice_ok">Forstået</string>
 </resources>

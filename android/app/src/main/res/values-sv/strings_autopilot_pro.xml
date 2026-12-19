@@ -27,4 +27,9 @@
         <item quantity="one">Du har använt månadens %1$d Pro-kredit. Den återställs %2$s.</item>
         <item quantity="other">Du har använt månadens %1$d Pro-krediter. De återställs %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot-krediter</string>
+    <string name="autopilot_notice_free">Autopilot är gratis för alla: %1$d krediter varje månad (ungefär %2$d idéer du kan godkänna).</string>
+    <string name="autopilot_notice_costs">Du ser kostnaden i krediter innan något körs, och ändringar som misslyckas ger tillbaka krediterna.</string>
+    <string name="autopilot_notice_see">Visa mina appar</string>
+    <string name="autopilot_notice_ok">Uppfattat</string>
 </resources>

@@ -27,4 +27,9 @@
         <item quantity="one">Jy het hierdie maand se %1$d Pro-krediet gebruik. Dit herstel op %2$s.</item>
         <item quantity="other">Jy het hierdie maand se %1$d Pro-krediete gebruik. Hulle herstel op %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot-krediete</string>
+    <string name="autopilot_notice_free">Autopilot is gratis vir almal: %1$d krediete elke maand (omtrent %2$d idees wat jy kan goedkeur).</string>
+    <string name="autopilot_notice_costs">Jy sien die kredietkoste voordat enigiets loop, en veranderinge wat misluk, gee krediete terug.</string>
+    <string name="autopilot_notice_see">Sien my apps</string>
+    <string name="autopilot_notice_ok">Reg so</string>
 </resources>

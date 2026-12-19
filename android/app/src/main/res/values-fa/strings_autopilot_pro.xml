@@ -27,4 +27,9 @@
         <item quantity="one">شما %1$d اعتبار Pro این ماه را مصرف کرده‌اید. در %2$s بازنشانی می‌شوند.</item>
         <item quantity="other">شما %1$d اعتبار Pro این ماه را مصرف کرده‌اید. در %2$s بازنشانی می‌شوند.</item>
     </plurals>
+    <string name="autopilot_notice_title">اعتبارهای Autopilot</string>
+    <string name="autopilot_notice_free">Autopilot برای همه رایگان است: هر ماه %1$d اعتبار (حدود %2$d ایده که می‌توانید تأیید کنید).</string>
+    <string name="autopilot_notice_costs">پیش از اجرای هر کاری هزینهٔ اعتباری آن را می‌بینید، و تغییرهایی که ناموفق باشند اعتبارشان را برمی‌گردانند.</string>
+    <string name="autopilot_notice_see">دیدن برنامه‌هایم</string>
+    <string name="autopilot_notice_ok">متوجه شدم</string>
 </resources>

@@ -21,4 +21,9 @@
     <plurals name="autopilot_credits_out_pro">
         <item quantity="other">Bạn đã dùng hết %1$d tín dụng Pro của tháng này. Tín dụng sẽ được đặt lại vào %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Tín dụng Autopilot</string>
+    <string name="autopilot_notice_free">Autopilot miễn phí cho mọi người: %1$d tín dụng mỗi tháng (khoảng %2$d ý tưởng bạn có thể duyệt).</string>
+    <string name="autopilot_notice_costs">Bạn thấy chi phí tín dụng trước khi bất cứ thứ gì chạy, và thay đổi thất bại sẽ hoàn lại tín dụng.</string>
+    <string name="autopilot_notice_see">Xem ứng dụng của tôi</string>
+    <string name="autopilot_notice_ok">Đã hiểu</string>
 </resources>

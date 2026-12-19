@@ -21,4 +21,9 @@
     <plurals name="autopilot_credits_out_pro">
         <item quantity="other">이번 달 Pro 크레딧 %1$d개를 모두 사용했습니다. %2$s에 초기화됩니다.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot 크레딧</string>
+    <string name="autopilot_notice_free">Autopilot은 모두에게 무료입니다: 매달 %1$d 크레딧 (승인할 수 있는 아이디어 약 %2$d개).</string>
+    <string name="autopilot_notice_costs">무엇이든 실행되기 전에 크레딧 비용이 표시되며, 실패한 변경은 크레딧을 돌려받습니다.</string>
+    <string name="autopilot_notice_see">내 앱 보기</string>
+    <string name="autopilot_notice_ok">확인</string>
 </resources>

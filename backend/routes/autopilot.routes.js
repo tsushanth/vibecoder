@@ -92,3 +92,20 @@ export function createAutopilotAdminRouter({ autopilot, store, key = () => proce
     });
     return router;
 }
+
+/**
+ * GET /api/me/autopilot-credits: the account's Autopilot credits ({ credits: null } while Autopilot or its Pro gate is off).
+ * The app reads it on open to show the one-time "Autopilot credits" notice and the balance.
+ */
+export function createAutopilotCreditsRouter({ autopilot, verifyUser = verifiedUserId, report = reportFailure } = {}) {
+    const router = express.Router();
+    router.get('/', async (req, res) => {
+        res.set('Cache-Control', 'private, no-store');
+        try {
+            const userId = await verifyUser(req);
+            if (!userId) return res.status(401).json({ error: 'Sign in again.', code: 'auth_required' });
+            res.json({ credits: await autopilot.account(userId) });
+        } catch (e) { fail(res, e, report, 'account'); }
+    });
+    return router;
+}

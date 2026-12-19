@@ -21,4 +21,9 @@
     <plurals name="autopilot_credits_out_pro">
         <item quantity="other">你已用完本月 %1$d 点 Pro 额度，将于 %2$s 重置。</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot 积分</string>
+    <string name="autopilot_notice_free">Autopilot 人人免费：每月 %1$d 积分（大约 %2$d 个可批准的建议）。</string>
+    <string name="autopilot_notice_costs">任何操作运行前都会先显示所需积分，修改失败会退回积分。</string>
+    <string name="autopilot_notice_see">查看我的应用</string>
+    <string name="autopilot_notice_ok">知道了</string>
 </resources>

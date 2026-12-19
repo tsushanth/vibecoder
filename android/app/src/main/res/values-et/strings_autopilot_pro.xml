@@ -27,4 +27,9 @@
         <item quantity="one">Oled selle kuu %1$d Pro krediiti ära kasutanud. Need lähtestuvad %2$s.</item>
         <item quantity="other">Oled selle kuu %1$d Pro krediiti ära kasutanud. Need lähtestuvad %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopiloodi krediidid</string>
+    <string name="autopilot_notice_free">Autopilot on kõigile tasuta: %1$d krediiti igas kuus (umbes %2$d ideed, mida saad kinnitada).</string>
+    <string name="autopilot_notice_costs">Näed krediidihinda enne, kui midagi käivitub, ja ebaõnnestunud muudatused annavad krediidid tagasi.</string>
+    <string name="autopilot_notice_see">Minu rakendused</string>
+    <string name="autopilot_notice_ok">Selge</string>
 </resources>

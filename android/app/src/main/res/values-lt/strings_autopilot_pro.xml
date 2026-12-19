@@ -39,4 +39,9 @@
         <item quantity="many">Išnaudojote šio mėnesio Pro kreditus (iš viso: %1$d). Jie atsinaujins %2$s.</item>
         <item quantity="other">Išnaudojote šio mėnesio Pro kreditus (iš viso: %1$d). Jie atsinaujins %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot kreditai</string>
+    <string name="autopilot_notice_free">Autopilot nemokamas visiems: %1$d kreditų kas mėnesį (apie %2$d idėjos, kurias galite patvirtinti).</string>
+    <string name="autopilot_notice_costs">Kreditų kainą matote prieš ką nors paleidžiant, o nepavykę pakeitimai kreditus grąžina.</string>
+    <string name="autopilot_notice_see">Mano programos</string>
+    <string name="autopilot_notice_ok">Supratau</string>
 </resources>

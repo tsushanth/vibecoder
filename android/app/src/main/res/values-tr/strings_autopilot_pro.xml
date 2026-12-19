@@ -27,4 +27,9 @@
         <item quantity="one">Bu ayın %1$d Pro kredisini kullandınız. %2$s tarihinde sıfırlanır.</item>
         <item quantity="other">Bu ayın %1$d Pro kredisini kullandınız. %2$s tarihinde sıfırlanır.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot kredileri</string>
+    <string name="autopilot_notice_free">Autopilot herkes için ücretsiz: her ay %1$d kredi (onaylayabileceğiniz yaklaşık %2$d fikir).</string>
+    <string name="autopilot_notice_costs">Herhangi bir şey çalışmadan önce kredi maliyetini görürsünüz, başarısız değişiklikler kredileri geri verir.</string>
+    <string name="autopilot_notice_see">Uygulamalarımı gör</string>
+    <string name="autopilot_notice_ok">Anladım</string>
 </resources>
