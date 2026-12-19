@@ -190,30 +190,48 @@ test('budget: the day rolls over at UTC midnight', async () => {
     assert.ok((await g.book('generate')).ok);
 });
 
-test('budget FAILS OPEN when the store is down (answer 87): allowed, logged, and one alert to the owner per 10 minutes', async () => {
+test('budget FAILS CLOSED when the store is down (D5): enforce refuses new AI work with 503 budget_unavailable, logged, one alert per 10 minutes', async () => {
     const store = new MemorySpendStore(); store.failing = true;
-    for (const mode of ['enforce', 'report']) {
-        const lines = [];
-        const reports = [];
-        const c = clock();
-        const g = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: mode }, store, now: c.now, log: (l) => lines.push(l), report: (flow, e) => reports.push({ flow, msg: e.message }) });
-        for (let i = 0; i < 5; i++) assert.equal((await g.book('generate')).ok, true);
+    const lines = []; const reports = []; const c = clock();
+    const g = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: 'enforce' }, store, now: c.now, log: (l) => lines.push(l), report: (flow, e) => reports.push({ flow, msg: e.message }) });
+    for (const kind of ['generate', 'tweak', 'plan', 'retry', 'generate']) {
+        const r = await g.book(kind);
+        assert.equal(r.ok, false); assert.equal(r.status, 503); assert.equal(r.body.code, 'budget_unavailable'); assert.match(r.body.error, /temporarily unavailable/i);
+    }
+    assert.ok(lines.some((l) => /fail closed/.test(l)));
+    assert.deepEqual(reports.map((r) => r.flow), ['capacity:vibebuild_budget_store_closed']);
+    assert.match(reports[0].msg, /REFUSED/);
+    c.advance(11 * 60_000);
+    await g.book('generate');
+    assert.equal(reports.length, 2);
+    assert.equal(g.stats.snapshot().totals.budget_unavailable, 6);
+    assert.equal(g.stats.snapshot().totals.allowed_fail_open, undefined);
+    store.failing = false;
+    assert.equal((await g.book('generate')).ok, true);   // recovers by itself once the store answers again
+});
+
+test('budget store down: report mode and the VIBEBUILD_BUDGET_FAIL_OPEN rollback still ALLOW (logged, alerted)', async () => {
+    const store = new MemorySpendStore(); store.failing = true;
+    for (const env of [{ VIBEBUILD_BUDGET_MODE: 'report' }, { VIBEBUILD_BUDGET_MODE: 'enforce', VIBEBUILD_BUDGET_FAIL_OPEN: 'true' }]) {
+        const lines = []; const reports = []; const c = clock();
+        const g = createCostGuard({ env, store, now: c.now, log: (l) => lines.push(l), report: (flow, e) => reports.push({ flow, msg: e.message }) });
+        for (let i = 0; i < 3; i++) assert.equal((await g.book('generate')).ok, true);
         assert.ok(lines.some((l) => /fail open/.test(l)));
         assert.deepEqual(reports.map((r) => r.flow), ['capacity:vibebuild_budget_store']);
         assert.match(reports[0].msg, /ALLOWED/);
-        c.advance(11 * 60_000);
-        await g.book('generate');
-        assert.equal(reports.length, 2);
-        assert.equal(g.stats.snapshot().totals.allowed_fail_open, 6);
-        assert.equal(g.stats.snapshot().totals.budget_unavailable, undefined);
+        assert.equal(g.stats.snapshot().totals.allowed_fail_open, 3);
     }
+    assert.equal(costConfig({}).failOpen, false);
+    for (const v of ['1', 'on', 'TRUE', ' yes ']) assert.equal(costConfig({ VIBEBUILD_BUDGET_FAIL_OPEN: v }).failOpen, true);
+    for (const v of ['0', 'false', 'nope', '']) assert.equal(costConfig({ VIBEBUILD_BUDGET_FAIL_OPEN: v }).failOpen, false);
 });
 
-test('budget fails open when no store is wired at all (still no in-memory fallback outside tests)', async () => {
+test('budget fails closed when no store is wired at all (still no in-memory fallback outside tests)', async () => {
     const reports = [];
     const g = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: 'enforce' }, log: () => {}, report: (flow) => reports.push(flow) });
-    assert.equal((await g.book('generate')).ok, true);
-    assert.deepEqual(reports, ['capacity:vibebuild_budget_store']);
+    const r = await g.book('generate');
+    assert.equal(r.ok, false); assert.equal(r.body.code, 'budget_unavailable');
+    assert.deepEqual(reports, ['capacity:vibebuild_budget_store_closed']);
 });
 
 test('budget in report mode books and counts but never refuses, even past the ceiling', async () => {
@@ -222,7 +240,7 @@ test('budget in report mode books and counts but never refuses, even past the ce
     assert.equal(g.stats.snapshot().totals.would_daily_capacity, 1);
 });
 
-test('budget off: nothing booked; kinds without a price (apk, save, fork) cost nothing but still obey the pause and a dead store', async () => {
+test('budget off: nothing booked; kinds without a price (apk, save, fork) cost nothing and obey the pause; a dead store refuses only priced AI work', async () => {
     const off = mk({ VIBEBUILD_BUDGET_MODE: 'off' });
     assert.ok((await off.g.book('generate')).ok);
     const { g, store } = mk({ VIBEBUILD_BUDGET_MODE: 'enforce', VIBEBUILD_DAILY_BUDGET_USD: '0' });
@@ -231,7 +249,8 @@ test('budget off: nothing booked; kinds without a price (apk, save, fork) cost n
     store.paused = true;
     for (const k of ['apk', 'save', 'fork']) { const r = await g.book(k); assert.equal(r.ok, false); assert.equal(r.status, 503); assert.equal(r.body.code, 'paused'); }
     store.paused = false; store.failing = true;
-    assert.equal((await g.book('save')).ok, true); // a dead store fails open
+    for (const k of ['apk', 'save', 'fork']) assert.equal((await g.book(k)).ok, true); // no AI money: a dead store does not stop them (D5 closes priced kinds only)
+    assert.equal((await g.book('generate')).ok, false);
 });
 
 test('operator pause (database flag) refuses with 503 in enforce mode', async () => {
@@ -421,7 +440,7 @@ test('NOBODY ELSE CAN BURN A WINDOW: an unproved caller is keyed on the address,
     assert.equal(fresh.precheck('save', { req: req('55.5.5.5'), userId: 'victim-id', established: true }).ok, true);
 });
 
-test('RPC TIMEOUT: a budget call that never answers is an allow (fail open, reported) in every mode, within the timeout', async () => {
+test('RPC TIMEOUT: a budget call that never answers is a refusal in enforce (fail closed, D5) and an allow in report mode, within the timeout', async () => {
     const never = { rpc: () => new Promise(() => {}) };
     const store = createSupabaseSpendStore(never, { timeoutMs: 40 });
     const t0 = Date.now();
@@ -431,7 +450,7 @@ test('RPC TIMEOUT: a budget call that never answers is an allow (fail open, repo
     const enforce = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: 'enforce' }, store, now: c.now, log: () => {}, report: () => {} });
     const t1 = Date.now();
     const r = await enforce.book('generate');
-    assert.equal(r.ok, true); assert.ok(Date.now() - t1 < 1000);
+    assert.equal(r.ok, false); assert.equal(r.status, 503); assert.equal(r.body.code, 'budget_unavailable'); assert.ok(Date.now() - t1 < 1000);
     const report = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: 'report' }, store, now: c.now, log: () => {}, report: () => {} });
     assert.equal((await report.book('generate')).ok, true);
     await assert.doesNotReject((async () => { const ok = new MemorySpendStore(); const g = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: 'enforce' }, store: ok, now: c.now, log: () => {}, report: () => {} }); const b = await g.book('generate'); await b.release(); })());
@@ -537,4 +556,51 @@ test('changes: 150 a day per account by default (COST_USER_TWEAK_PER_DAY overrid
     assert.match(refused.body.resets_at, /T00:00:00\.000Z$/);
     assert.ok(refused.retryAfter > 0 && refused.retryAfter <= 86_400);
     assert.ok(g.precheck('tweak', { req: req('10.0.1.10'), userId: 'u3' }).ok, 'another account is not affected');
+});
+
+// ---------- D4: monthly loss budget ----------
+
+test('MONTH BUDGET (D4): $500 by default; one alert at 50% and one at 80% per month, from the month-to-date booked ledger', async () => {
+    assert.equal(costConfig({}).monthlyBudgetUsd, 500);
+    assert.equal(costConfig({ VIBEBUILD_MONTHLY_BUDGET_USD: '200' }).monthlyBudgetUsd, 200);
+    assert.equal(costConfig({ VIBEBUILD_MONTHLY_BUDGET_USD: 'lots' }).monthlyBudgetUsd, 500);
+    const store = new MemorySpendStore();
+    const { g, c, reports } = mk({ VIBEBUILD_BUDGET_MODE: 'enforce' }, { store });   // clock: 2026-11-28
+    const put = (day, usd) => { store._row(day).booked += toMicro(usd); };
+    put('2026-10-31', 400);                                // last month: not counted
+    put('2026-11-01', 100); put('2026-11-20', 140);        // $240 = 48%
+    let r = await g.checkMonthBudget();
+    assert.equal(r.month, '2026-11'); assert.equal(r.bookedUsd, 240); assert.deepEqual(r.levels, []); assert.equal(reports.length, 0);
+    put('2026-11-28', 20);                                 // $260 = 52%
+    r = await g.checkMonthBudget(); await g.checkMonthBudget();
+    assert.deepEqual(reports.map((x) => x.flow), ['capacity:vibebuild_month_budget_50pct']);
+    assert.match(reports[0].msg, /50% of the \$500 monthly loss budget/);
+    assert.equal(reports[0].ctx.month_to_date_usd, '260.00');
+    put('2026-11-28', 150);                                // $410 = 82%
+    await g.checkMonthBudget(); await g.checkMonthBudget();
+    assert.deepEqual(reports.map((x) => x.flow), ['capacity:vibebuild_month_budget_50pct', 'capacity:vibebuild_month_budget_80pct']);
+    c.advance(4 * 86_400_000);                             // 2026-12-02: a new month starts from zero
+    r = await g.checkMonthBudget();
+    assert.equal(r.month, '2026-12'); assert.equal(r.bookedUsd, 0); assert.equal(reports.length, 2);
+});
+
+test('MONTH BUDGET: a dead store skips the check (logged, never throws); budget off skips it entirely', async () => {
+    const store = new MemorySpendStore(); store.failing = true;
+    const lines = [];
+    const g = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: 'enforce' }, store, log: (l) => lines.push(l), report: () => {} });
+    assert.equal(await g.checkMonthBudget(), null);
+    assert.ok(lines.some((l) => /month budget check skipped/.test(l)));
+    const off = createCostGuard({ env: { VIBEBUILD_BUDGET_MODE: 'off' }, store: new MemorySpendStore(), log: () => {}, report: () => {} });
+    assert.equal(await off.checkMonthBudget(), null);
+});
+
+test('MONTH BUDGET: the Supabase store sums booked_micro over the month and times out like the other calls', async () => {
+    const seen = [];
+    const client = { from: (t) => { seen.push(t); const q = { select: () => q, gte: (_, v) => { seen.push(v); return q; }, lte: (_, v) => { seen.push(v); return Promise.resolve({ data: [{ booked_micro: 1_000_000 }, { booked_micro: '2500000' }], error: null }); } }; return q; } };
+    assert.equal(await createSupabaseSpendStore(client).monthBooked('2026-12-01', '2026-12-18'), 3_500_000);
+    assert.deepEqual(seen, ['vibebuild_spend_daily', '2026-12-01', '2026-12-18']);
+    const never = { from: () => { const q = { select: () => q, gte: () => q, lte: () => new Promise(() => {}) }; return q; } };
+    await assert.rejects(createSupabaseSpendStore(never, { timeoutMs: 30 }).monthBooked('2026-12-01', '2026-12-18'), /timed out/);
+    const bad = { from: () => { const q = { select: () => q, gte: () => q, lte: () => Promise.resolve({ data: null, error: { code: '42P01' } }) }; return q; } };
+    await assert.rejects(createSupabaseSpendStore(bad).monthBooked('2026-12-01', '2026-12-18'), /42P01/);
 });

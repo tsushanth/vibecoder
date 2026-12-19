@@ -48,8 +48,10 @@ test('snapshot shows the ceiling, its rule and the count', async () => {
     const g = createCostGuard({ env: {}, store: new MemorySpendStore(), activeCreators: fixedCount(44), log: () => {}, report: () => {} });
     const s = await g.snapshot();
     assert.equal(s.ceilingUsd, 22); assert.equal(s.budgetMode, 'enforce');
-    assert.deepEqual({ ...s.ceilingRule, count: undefined }, { floorUsd: 10, perCreatorUsd: 0.5, maxUsd: 150, lowerUsd: null, activeCreators24h: 44, count: undefined, failOpen: true });
-    assert.equal(s.prices.generate, 0.011);
+    assert.deepEqual({ ...s.ceilingRule, count: undefined }, { floorUsd: 10, perCreatorUsd: 0.5, maxUsd: 150, lowerUsd: null, activeCreators24h: 44, count: undefined, failOpen: false });
+    assert.equal(s.prices.generate, 0.011); assert.equal(s.monthlyBudgetUsd, 500);
+    const rolled = createCostGuard({ env: { VIBEBUILD_BUDGET_FAIL_OPEN: 'true' }, store: new MemorySpendStore(), activeCreators: fixedCount(44), log: () => {}, report: () => {} });
+    assert.equal((await rolled.snapshot()).ceilingRule.failOpen, true);
 });
 
 test('active creators: cached for the TTL, refreshed in the background, a failure keeps the last count and tells onFail', async () => {

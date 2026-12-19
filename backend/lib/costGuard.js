@@ -11,9 +11,14 @@
 //   the creator count is read from app_events (build_started / tweak_started) at most every 10 minutes and cached.
 // Booked prices are the measured averages and the environment can only RAISE them; the counters live in the database so the ceiling holds
 // across restarts and machines; alerts at 80% and at the ceiling; no in-memory store outside the test runner.
-// It FAILS OPEN (owner answer 87): when the budget store or the creator count cannot be read, the request is ALLOWED, a line is logged and
-// an alert goes to the owner through the failure reporter (lib/failureReporter.js: deduped and emailed), at most once per 10 minutes per machine.
-// A missing creator count uses the last known count, or the hard maximum when there is none.
+// The BUDGET STORE FAILS CLOSED (D5, owner 2026-12-18, replacing answer 87's fail open): when the spend ledger cannot be read, NEW priced
+// AI work (generate, retry, tweak, plan, ideas, ...) is refused with 503 "temporarily unavailable, try again shortly" in enforce mode, a
+// line is logged and an alert goes to the owner through the failure reporter (lib/failureReporter.js: deduped and emailed), at most once per
+// 10 minutes per machine. Work already running keeps going. Unpriced kinds (apk, save, fork) cost no AI money and are still allowed.
+// ROLLBACK to fail open: flyctl secrets set VIBEBUILD_BUDGET_FAIL_OPEN=true -a vibecoder-api (a new secret; report mode also never refuses).
+// The CREATOR COUNT still fails open: a missing count uses the last known count, or the hard maximum when there is none.
+// MONTHLY LOSS BUDGET (D4, owner 2026-12-18): $500 per UTC month (VIBEBUILD_MONTHLY_BUDGET_USD); checkMonthBudget() alerts once at 50% and
+// once at 80% of the month's booked spend. It alerts only; the daily ceiling is what refuses.
 //
 // One person or one address must not be able to burn the whole day for everybody, so the ceiling is partitioned:
 //   - per address: a share of the ceiling per UTC day (COST_IP_DAILY_SHARE, default 15%) counted in booked dollars;
@@ -40,6 +45,8 @@ import { reportFailure } from './failureReporter.js';
 import { clientIp, ipLabel } from './clientIp.js';
 import { langFromRequest, refusalText, userLangLookup as defaultLangLookup } from './refusalI18n.js';
 
+export const MONTHLY_BUDGET_USD = 500;              // D4: hard loss budget per UTC month (alerts at MONTH_ALERT_LEVELS of it)
+export const MONTH_ALERT_LEVELS = Object.freeze([0.5, 0.8]);
 export const FLOOR_CEILING_USD = 10;                // the day's ceiling never scales below this (VIBEBUILD_DAILY_BUDGET_USD can still lower it)
 /** Kept for callers and tests: the floor is the ceiling with no creators counted. */
 export const HARD_CEILING_USD = FLOOR_CEILING_USD;
@@ -136,6 +143,12 @@ export function costConfig(env = process.env) {
         perCreatorUsd: usdOf(env.COST_PER_CREATOR_USD, PER_CREATOR_USD, 0, 5),
         prices,
         alertFraction: 0.8,
+        // D4 (owner, 2026-12-18): VibeBuild's hard loss budget per calendar month (UTC). Alerts at 50% and 80% of it, counted from the
+        // month's booked spend (the same ledger as the daily ceiling). VIBEBUILD_MONTHLY_BUDGET_USD changes the amount.
+        monthlyBudgetUsd: usdOf(env.VIBEBUILD_MONTHLY_BUDGET_USD, MONTHLY_BUDGET_USD, 10, 100_000),
+        // D5 (owner, 2026-12-18): when the spend store cannot be read, new costed work is REFUSED (fail closed) in enforce mode.
+        // ROLLBACK to the old fail-open behaviour: flyctl secrets set VIBEBUILD_BUDGET_FAIL_OPEN=true -a vibecoder-api
+        failOpen: /^(1|on|true|yes)$/i.test(String(env.VIBEBUILD_BUDGET_FAIL_OPEN ?? '').trim()),
         // Pool CAPS inside the day's ceiling (not reservations; the ceiling still caps the total, and the caps add up to more than 100%):
         //   established accounts book up to (1 - newReserve) of it, new accounts up to (1 - reserveShare), anonymous Telegram chats up to
         //   botAnonShare and linked Telegram users up to botShare. A pool that is full cannot take from the others' own caps.
@@ -281,6 +294,7 @@ export class MemorySpendStore {
     async release(day, micro, kind, pool = null) { this._check(); const r = this._row(day); r.booked = Math.max(0, r.booked - micro); r.byKind[kind] = Math.max(0, (r.byKind[kind] || 0) - micro); if (pool) r.byPool[pool] = Math.max(0, (r.byPool[pool] || 0) - micro); }
     async get(day) { this._check(); const r = this._row(day); return { booked: r.booked, calls: r.calls, byKind: { ...r.byKind }, byPool: { ...r.byPool }, paused: this.paused }; }
     async mark(day, key) { this._check(); const r = this._row(day); if (r.marks.includes(key)) return false; r.marks.push(key); return true; }
+    async monthBooked(fromDay, toDay) { this._check(); let t = 0; for (const [d, r] of this.days) if (d >= fromDay && d <= toDay) t += r.booked; return t; }
     async hold(projectId, h, nowMs = Date.now()) { this._check(); if (!this.holds.has(projectId)) this.holds.set(projectId, { ...h, at: nowMs }); }
     async releaseHold(projectId) { this._check(); const h = this.holds.get(projectId); if (!h) return false; this.holds.delete(projectId); await this.release(h.day, h.micro, h.kind, h.pool); return true; }
     async sweep(minutes, nowMs = Date.now()) {
@@ -336,6 +350,16 @@ export function createSupabaseSpendStore(client, { timeoutMs = 2500, log = conso
             return { booked: num(o?.booked), calls: num(o?.calls), byKind: o?.by_kind && typeof o.by_kind === 'object' ? o.by_kind : {}, byPool: o?.by_pool && typeof o.by_pool === 'object' ? o.by_pool : {}, paused: o?.paused === true, late: { ...late } };
         },
         async mark(day, key) { return (await call('vibebuild_spend_mark', { p_day: day, p_key: key })) === true; },
+        /** Booked micro-USD from fromDay to toDay inclusive (YYYY-MM-DD, UTC): the month-to-date figure of the monthly budget. */
+        async monthBooked(fromDay, toDay) {
+            let timer;
+            const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('month read timed out')), timeoutMs); timer.unref?.(); });
+            try {
+                const { data, error } = await Promise.race([Promise.resolve(client.from('vibebuild_spend_daily').select('booked_micro').gte('day', fromDay).lte('day', toDay)), limit]);
+                if (error) throw new Error(`month read failed: ${error.code || error.message || 'error'}`);
+                return (data || []).reduce((a, r) => a + num(r.booked_micro), 0);
+            } finally { clearTimeout(timer); }
+        },
         async hold(projectId, h) { await call('vibebuild_spend_hold', { p_project: projectId, p_day: h.day, p_micro: h.micro, p_kind: h.kind, p_pool: h.pool ?? null }); },
         async releaseHold(projectId) { return (await call('vibebuild_spend_release_hold', { p_project: projectId })) === true; },
         async sweep(minutes) { const o = await call('vibebuild_spend_sweep', { p_minutes: minutes }); return { released: num(o?.released), settled: num(o?.settled) }; },
@@ -585,7 +609,7 @@ export function createCostGuard({
 
     /**
      * Step 2: book the call's list price against the global daily budget. Fails closed in enforce mode when the store cannot be used.
-     * Kinds without a price (apk, save, fork) book nothing but still obey the operator pause and an unusable store.
+     * Kinds without a price (apk, save, fork) book nothing but still obey the operator pause; an unusable store does not stop them.
      * Accounts that are not `established`, and internal bots, can book only up to (1 - reserve) of the ceiling.
      * `release` gives the booking back (use it only when nothing was spent).
      * @returns {Promise<{ok:true, release:()=>Promise<void>}|{ok:false,...}>}
@@ -607,7 +631,15 @@ export function createCostGuard({
         let r;
         try { r = await getStore().book(day, micro, capMicro, kind, pool, poolCapMicro); }
         catch (e) {
-            // FAIL OPEN (answer 87): a budget we cannot read must not stop people building. Allowed, logged, and the owner is alerted.
+            // FAIL CLOSED (D5, owner 2026-12-18; replaces answer 87): a budget we cannot read refuses NEW priced AI work in enforce mode with
+            // "temporarily unavailable", and the owner is alerted. Work already running keeps going (its booking is already made).
+            if (enforce && priced && !c.failOpen) {
+                log(`[cost-guard] budget store unusable, REFUSING new costed work (fail closed): ${e?.message || 'error'}`);
+                alertLocal('capacity:vibebuild_budget_store_closed', 'VibeBuild budget store unusable: new AI work is REFUSED (fail closed) until it recovers', { mode: c.budgetMode, kind });
+                note(kind, 'budget_unavailable', c.budgetMode, req);
+                return localized(refusalBody('budget_unavailable'), req, userId);
+            }
+            // Report mode (never refuses), an unpriced kind, or the VIBEBUILD_BUDGET_FAIL_OPEN rollback: allowed, logged, and the owner is alerted.
             log(`[cost-guard] budget store unusable, allowing (fail open, mode=${c.budgetMode}): ${e?.message || 'error'}`);
             stats.record(kind, 'allowed_fail_open', c.budgetMode); // counted, but not a refusal: no rate_limited event
             alertLocal('capacity:vibebuild_budget_store', 'VibeBuild budget store unusable: builds are ALLOWED without a spend ceiling (fail open) until it recovers', { mode: c.budgetMode, kind });
@@ -648,6 +680,29 @@ export function createCostGuard({
         } catch (e) { log(`[cost-guard] hold sweep skipped: ${e?.message || 'error'}`); return null; }
     }
 
+    /**
+     * D4: month-to-date booked spend against the monthly budget; one alert per level per month (deduped in the store on the month's first
+     * day). Called every 10 minutes by server.js (with the hold sweep), not on the request path. Never throws; returns what it saw.
+     */
+    async function checkMonthBudget() {
+        const c = cfg();
+        if (c.budgetMode === 'off') return null;
+        const today = utcDay(now()); const first = `${today.slice(0, 8)}01`;
+        let booked;
+        try { booked = await getStore().monthBooked(first, today); }
+        catch (e) { log(`[cost-guard] month budget check skipped: ${e?.message || 'error'}`); return null; }
+        const budgetMicro = toMicro(c.monthlyBudgetUsd);
+        const fired = [];
+        for (const level of MONTH_ALERT_LEVELS) {
+            if (booked < budgetMicro * level) continue;
+            const pct = Math.round(level * 100);
+            await alert(first, `month_${pct}`, `capacity:vibebuild_month_budget_${pct}pct`, `VibeBuild AI spend this month reached ${pct}% of the $${c.monthlyBudgetUsd} monthly loss budget`,
+                { month_to_date_usd: (booked / USD_MICRO).toFixed(2), budget_usd: String(c.monthlyBudgetUsd), month: first.slice(0, 7) });
+            fired.push(pct);
+        }
+        return { month: first.slice(0, 7), bookedUsd: booked / USD_MICRO, budgetUsd: c.monthlyBudgetUsd, levels: fired };
+    }
+
     async function snapshot() {
         const c = cfg();
         let today = null;
@@ -656,7 +711,7 @@ export function createCostGuard({
         const r2 = (x) => Math.round(x * 100) / 100;
         return {
             mode: c.mode, budgetMode: c.budgetMode, killSwitch: c.killSwitch, ceilingUsd,
-            ceilingRule: { floorUsd: c.floorUsd, perCreatorUsd: c.perCreatorUsd, maxUsd: c.maxUsd, lowerUsd: c.lowerUsd, activeCreators24h: creatorsNow(), count: activeCreators ? activeCreators.state() : null, failOpen: true },
+            ceilingRule: { floorUsd: c.floorUsd, perCreatorUsd: c.perCreatorUsd, maxUsd: c.maxUsd, lowerUsd: c.lowerUsd, activeCreators24h: creatorsNow(), count: activeCreators ? activeCreators.state() : null, failOpen: c.failOpen || c.budgetMode !== 'enforce' }, monthlyBudgetUsd: c.monthlyBudgetUsd,
             prices: Object.fromEntries(Object.entries(c.prices).map(([k, v]) => [k, v / USD_MICRO])),
             ipDailyUsd: c.ipDailyMicro / USD_MICRO, poolCapsUsd: { established: r2(ceilingUsd * (1 - c.newReserve)), new: r2(ceilingUsd * (1 - c.reserveShare)), bot: r2(ceilingUsd * c.botShare), botAnonymous: r2(ceilingUsd * c.botAnonShare) },
             today: today && { bookedUsd: today.booked / USD_MICRO, calls: today.calls, byKindUsd: Object.fromEntries(Object.entries(today.byKind).map(([k, v]) => [k, Number(v) / USD_MICRO])), byPoolUsd: Object.fromEntries(Object.entries(today.byPool || {}).map(([k, v]) => [k, Number(v) / USD_MICRO])), paused: today.paused, lateBookings: today.late },
@@ -676,7 +731,7 @@ export function createCostGuard({
         stats.reset();
     }
 
-    return { precheck, precheckIp, precheckUser, book, sweepHolds, _store: () => getStore(), snapshot, stats, config: cfg, ceiling: () => ceilingNow(), localize: localized, reset, note, setDecisionSink: (fn) => { sink = fn; } };
+    return { precheck, precheckIp, precheckUser, book, sweepHolds, checkMonthBudget, _store: () => getStore(), snapshot, stats, config: cfg, ceiling: () => ceilingNow(), localize: localized, reset, note, setDecisionSink: (fn) => { sink = fn; } };
 }
 
 // Production singleton. The store is the database (service role client); outside the test runner there is no memory fallback.
