@@ -1,5 +1,19 @@
 # Deployed releases (Play)
 
+## 2026-12-19 19:09 UTC A change that runs out of time stops early and says so: box231 worker (PR #560, fixes #483)
+
+- **box231 worker**, under `/tmp/vb-box.lock` (lines `vb-483-agent`), worker idle (activeGenerations 0): `server.js`, `lib/generate.js`, `lib/llm.js`
+  from main **89454250** (squash of #560). Backup /root/deadline483.bak.1797707342, rollback /root/rollback-deadline483.sh. pm2 restart 19:09:10Z.
+  - **Parity proof:** md5 on the box = md5 of main 89454250: `server.js` c9da7431..., `lib/generate.js` 8e31bcda..., `lib/llm.js` 61df1bd2...
+    Before the deploy the three box files were md5-equal to main bd55835a (no box-only drift). `/health` healthy after restart.
+- Why (#483): of 871 tweaks since Dec 1, 26 ran to the 480 s deadline; all but 2 failed after the first model failed the checks and the
+  fallback models started whole new attempts that timed out. Now a change starts another model, or retries a timed-out call, only while
+  one full call fits (`DIRECT_FALLBACK_MIN_MS`, default 150000, not set in `.env`; 0 turns it off), and a change that ran out of time
+  says it took too long and the app is unchanged, instead of "please try again". Attempts carry `ms` on the outcome line.
+- Deadline (480 s) and every cost guard unchanged. No env change, no secret, no API or web change. Worker tests 1103/0 (4 skipped).
+- NOT verified live: a real slow change (needs a real failing tweak; unit tests with a fake clock only). claudevin: `deploy-notes` and
+  `deployed` had nothing to record.
+
 ## 2026-12-19 ~05:13 UTC Monthly $500 loss-budget alerts and cost guard fails closed: API v169 (PR #557)
 
 - **API** `vibecoder-api` v168 -> **v169**, image `registry.fly.io/vibecoder-api:deployment-01MA6BE8A01W1XGAZCGX8APXTT`, `flyctl deploy
