@@ -1,5 +1,19 @@
 # Deployed releases (Play)
 
+## 2026-12-19 ~01:16 UTC Autopilot credits (inert), 150 changes/day cap: API v164, web v65 (PR #550)
+
+- main **f012bd6c** (#550). Both deployed with `flyctl deploy --remote-only` from a clean detached worktree of origin/main f012bd6c
+  (`backend/` tree 5bffbce7, `web/` tree 426155ed, both equal to origin/main).
+  - **vibecoder-api** v163 -> **v164**, image `registry.fly.io/vibecoder-api:deployment-01MA5XXFP6VKK84QA4YX7V6NS9`. /api/health 200.
+  - **vibebuild-web** v64 -> **v65**, image `registry.fly.io/vibebuild-web:deployment-01MA5XZE4X66MXJ94HRYJ9SN8D` (PostHog key from fly.toml).
+- Credits replace the 14-day grace: 1 credit = $0.01; an idea 1, a change 3, undo 0; free 20 a month, Pro 250 (both plans). Failed changes
+  are not charged. Shown and enforced only while `AUTOPILOT_PRO_GATE` is on: still unset, so nothing changes for users yet.
+- Daily change cap per account: `COST_USER_TWEAK_PER_DAY`, default **150** (not set on Fly; the default applies now). Message says it
+  resets at midnight UTC; no paywall wording. Exception recorded in docs/PRICING.md.
+- Settings set by main at 00:33 UTC (recorded here): `VIBEBUILD_DAILY_BUDGET_USD=9` on vibecoder-api (release **v163**) and
+  `PLATFORM_AI_DAILY_MICROS=2000000` on **vibe-proxy**. v164 keeps both (Fly secrets carry across deploys).
+- No migration. No other secrets changed. claudevin: `deploy-notes` and `deployed` had nothing to record.
+
 ## 2026-12-18 Autopilot Pro gate (inert), winback14 endpoint, Play Pro prices and base plans: API v162 (PRs #546, #547)
 
 - **API**: `vibecoder-api` v161 -> **v162**, image `registry.fly.io/vibecoder-api:deployment-01MA5Q40WCAA6H9M261X27PD5S`. Deployed with
