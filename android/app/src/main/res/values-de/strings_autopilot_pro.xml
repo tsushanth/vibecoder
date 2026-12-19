@@ -27,4 +27,9 @@
         <item quantity="one">Du hast den %1$d Pro-Credit dieses Monats verbraucht. Er wird am %2$s zurückgesetzt.</item>
         <item quantity="other">Du hast die %1$d Pro-Credits dieses Monats verbraucht. Sie werden am %2$s zurückgesetzt.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot-Credits</string>
+    <string name="autopilot_notice_free">Autopilot ist für alle kostenlos: %1$d Credits jeden Monat (etwa %2$d Ideen, die du freigeben kannst).</string>
+    <string name="autopilot_notice_costs">Du siehst die Kosten in Credits, bevor etwas startet, und fehlgeschlagene Änderungen geben ihre Credits zurück.</string>
+    <string name="autopilot_notice_see">Meine Apps ansehen</string>
+    <string name="autopilot_notice_ok">Verstanden</string>
 </resources>

@@ -27,4 +27,9 @@
         <item quantity="one">Felhasználtad e havi %1$d Pro-kreditedet. Visszaáll: %2$s.</item>
         <item quantity="other">Felhasználtad e havi %1$d Pro-kreditedet. Visszaáll: %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot-kreditek</string>
+    <string name="autopilot_notice_free">Az Autopilot mindenkinek ingyenes: havonta %1$d kredit (nagyjából %2$d ötlet, amelyet jóváhagyhatsz).</string>
+    <string name="autopilot_notice_costs">Mielőtt bármi elindulna, látod a kreditköltséget, a sikertelen módosítások pedig visszaadják a krediteket.</string>
+    <string name="autopilot_notice_see">Alkalmazásaim</string>
+    <string name="autopilot_notice_ok">Értem</string>
 </resources>

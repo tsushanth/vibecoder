@@ -21,4 +21,9 @@
     <plurals name="autopilot_credits_out_pro">
         <item quantity="other">今月の Pro クレジット %1$d 件を使い切りました。%2$s にリセットされます。</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot のクレジット</string>
+    <string name="autopilot_notice_free">Autopilot は誰でも無料：毎月 %1$d クレジット（承認できるアイデア約 %2$d 件分）。</string>
+    <string name="autopilot_notice_costs">実行前に必要なクレジットが表示され、失敗した変更のクレジットは戻ります。</string>
+    <string name="autopilot_notice_see">自分のアプリを見る</string>
+    <string name="autopilot_notice_ok">OK</string>
 </resources>

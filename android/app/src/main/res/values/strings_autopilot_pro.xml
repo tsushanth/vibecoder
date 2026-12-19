@@ -28,4 +28,9 @@
         <item quantity="one">You\'ve used this month\'s %1$d Pro credit. It resets on %2$s.</item>
         <item quantity="other">You\'ve used this month\'s %1$d Pro credits. They reset on %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot credits</string>
+    <string name="autopilot_notice_free">Autopilot is free for everyone: %1$d credits every month (about %2$d ideas you can approve).</string>
+    <string name="autopilot_notice_costs">You see the credit cost before anything runs, and failed changes give credits back.</string>
+    <string name="autopilot_notice_see">See my apps</string>
+    <string name="autopilot_notice_ok">Got it</string>
 </resources>

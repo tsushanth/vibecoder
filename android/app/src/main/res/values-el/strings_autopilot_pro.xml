@@ -27,4 +27,9 @@
         <item quantity="one">Χρησιμοποίησες τη %1$d πίστωση Pro αυτού του μήνα. Επαναφέρεται στις %2$s.</item>
         <item quantity="other">Χρησιμοποίησες τις %1$d πιστώσεις Pro αυτού του μήνα. Επαναφέρονται στις %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Μονάδες Autopilot</string>
+    <string name="autopilot_notice_free">Το Autopilot είναι δωρεάν για όλους: %1$d μονάδες κάθε μήνα (περίπου %2$d ιδέες που μπορείτε να εγκρίνετε).</string>
+    <string name="autopilot_notice_costs">Βλέπετε το κόστος σε μονάδες πριν εκτελεστεί οτιδήποτε, και οι αλλαγές που αποτυγχάνουν επιστρέφουν τις μονάδες.</string>
+    <string name="autopilot_notice_see">Οι εφαρμογές μου</string>
+    <string name="autopilot_notice_ok">Εντάξει</string>
 </resources>

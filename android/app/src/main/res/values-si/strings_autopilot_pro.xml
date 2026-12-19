@@ -27,4 +27,9 @@
         <item quantity="one">ඔබ මේ මාසයේ Pro ණය %1$d භාවිත කර ඇත. ඒවා %2$s යළි සැකසේ.</item>
         <item quantity="other">ඔබ මේ මාසයේ Pro ණය %1$d භාවිත කර ඇත. ඒවා %2$s යළි සැකසේ.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot ණය ඒකක</string>
+    <string name="autopilot_notice_free">Autopilot සැමට නොමිලේ: සෑම මසකම ණය ඒකක %1$d (ඔබට අනුමත කළ හැකි අදහස් %2$d ක් පමණ).</string>
+    <string name="autopilot_notice_costs">කිසිවක් ක්‍රියාත්මක වීමට පෙර ණය ඒකක පිරිවැය පෙනේ, අසාර්ථක වෙනස්කම් ණය ඒකක ආපසු දෙයි.</string>
+    <string name="autopilot_notice_see">මගේ යෙදුම්</string>
+    <string name="autopilot_notice_ok">තේරුණා</string>
 </resources>

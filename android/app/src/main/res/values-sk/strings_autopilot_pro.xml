@@ -39,4 +39,9 @@
         <item quantity="many">Využili ste kredity Pro na tento mesiac (spolu: %1$d). Obnovia sa %2$s.</item>
         <item quantity="other">Využili ste kredity Pro na tento mesiac (spolu: %1$d). Obnovia sa %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Kredity Autopilota</string>
+    <string name="autopilot_notice_free">Autopilot je zadarmo pre všetkých: %1$d kreditov každý mesiac (zhruba %2$d nápadov, ktoré môžete schváliť).</string>
+    <string name="autopilot_notice_costs">Cenu v kreditoch uvidíte skôr, než sa čokoľvek spustí, a neúspešné zmeny kredity vracajú.</string>
+    <string name="autopilot_notice_see">Moje aplikácie</string>
+    <string name="autopilot_notice_ok">Rozumiem</string>
 </resources>

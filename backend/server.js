@@ -32,7 +32,7 @@ import { createThumbnailRouter } from './routes/thumbnail.routes.js';
 import visitsRoutes from './routes/visits.routes.js';
 import { createApkUsageRouter } from './routes/apkUsage.routes.js';
 import { createAppAnalyticsRouter } from './routes/appAnalytics.routes.js';
-import { createAutopilotRouter, createAutopilotAdminRouter } from './routes/autopilot.routes.js';
+import { createAutopilotRouter, createAutopilotAdminRouter, createAutopilotCreditsRouter } from './routes/autopilot.routes.js';
 import { autopilot, autopilotStore } from './lib/autopilotInstance.js';
 import { startAutopilotSweep } from './lib/autopilot.js';
 import { createOffersRouter } from './routes/offers.routes.js';
@@ -100,6 +100,7 @@ app.use('/api/projects/:id/schema', cors({ origin: WEB_ORIGINS }), createSchemaP
 app.use('/api/projects/:id/analytics', cors({ origin: WEB_ORIGINS }), createAppAnalyticsRouter());
 // Autopilot (docs/AUTOPILOT.md): creator card (token only, its own CORS) and the owner's log (worker key). Off unless AUTOPILOT_ENABLED is set.
 app.use('/api/projects/:id/autopilot', cors({ origin: WEB_ORIGINS }), createAutopilotRouter({ autopilot }));
+app.use('/api/me/autopilot-credits', cors({ origin: WEB_ORIGINS }), createAutopilotCreditsRouter({ autopilot }));
 app.use('/api/admin/autopilot', createAutopilotAdminRouter({ autopilot, store: autopilotStore }));
 // Win-back offer for Autopilot's Pro (lib/winbackOffer.js): eligible only once the Autopilot Pro gate is on.
 app.use('/api/offers', cors({ origin: WEB_ORIGINS }), createOffersRouter({ winback: winbackOffer }));

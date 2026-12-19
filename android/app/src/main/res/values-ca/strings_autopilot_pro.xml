@@ -33,4 +33,9 @@
         <item quantity="many">Has fet servir els %1$d crèdits Pro d\'aquest mes. Es restableixen el %2$s.</item>
         <item quantity="other">Has fet servir els %1$d crèdits Pro d\'aquest mes. Es restableixen el %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Crèdits d\'Autopilot</string>
+    <string name="autopilot_notice_free">Autopilot és gratuït per a tothom: %1$d crèdits cada mes (unes %2$d idees que pots aprovar).</string>
+    <string name="autopilot_notice_costs">Veus el cost en crèdits abans que s\'executi res, i els canvis que fallen et retornen els crèdits.</string>
+    <string name="autopilot_notice_see">Veure les meves apps</string>
+    <string name="autopilot_notice_ok">Entesos</string>
 </resources>

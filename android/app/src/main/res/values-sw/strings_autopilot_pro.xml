@@ -27,4 +27,9 @@
         <item quantity="one">Umetumia mikopo %1$d ya Pro ya mwezi huu. Itawekwa upya %2$s.</item>
         <item quantity="other">Umetumia mikopo %1$d ya Pro ya mwezi huu. Itawekwa upya %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Krediti za Autopilot</string>
+    <string name="autopilot_notice_free">Autopilot ni bure kwa kila mtu: krediti %1$d kila mwezi (takriban mawazo %2$d unayoweza kuidhinisha).</string>
+    <string name="autopilot_notice_costs">Unaona gharama ya krediti kabla chochote hakijaanza, na mabadiliko yanayoshindwa hurudisha krediti.</string>
+    <string name="autopilot_notice_see">Angalia programu zangu</string>
+    <string name="autopilot_notice_ok">Nimeelewa</string>
 </resources>

@@ -104,6 +104,15 @@ fun MainScreen(
         reminderProject?.let { NextStepEvents.tweakShown(null, it, via = NextStep.VIA_REMINDER) }
     }
 
+    // One-time Autopilot credits notice (only once the server reports a balance, i.e. its Pro gate is on).
+    val autopilotCredits by viewModel.autopilotCredits.collectAsState()
+    var creditsNoticeSeen by remember { mutableStateOf(AutopilotCreditsNotice.seen(context)) }
+    val creditsNotice = AutopilotCreditsNotice.content(creditsNoticeSeen, autopilotCredits)
+    if (creditsNotice != null && !previewFullScreen) {
+        val close = { AutopilotCreditsNotice.markSeen(context); creditsNoticeSeen = true }
+        AutopilotCreditsDialog(creditsNotice, onClose = close, onSeeBalance = { close(); selectedTabIndex = 0 })
+    }
+
     // The Create tab has its own Telegram card under the prompt box, so the banner stays off there (one promotion per
     // screen; this also keeps it out of the preview, which only opens on the Create tab).
     val telegramBannerTabOk = MainChrome.telegramBannerTabOk(selectedTabIndex)

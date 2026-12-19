@@ -33,4 +33,9 @@
         <item quantity="one">Jūs izlietojāt šī mēneša Pro kredītus (kopā: %1$d). Tie atjaunosies %2$s.</item>
         <item quantity="other">Jūs izlietojāt šī mēneša Pro kredītus (kopā: %1$d). Tie atjaunosies %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot kredīti</string>
+    <string name="autopilot_notice_free">Autopilot ir bezmaksas visiem: %1$d kredīti katru mēnesi (aptuveni %2$d idejas, ko varat apstiprināt).</string>
+    <string name="autopilot_notice_costs">Kredītu cenu redzat, pirms kaut kas tiek palaists, un neizdevušās izmaiņas kredītus atdod atpakaļ.</string>
+    <string name="autopilot_notice_see">Manas lietotnes</string>
+    <string name="autopilot_notice_ok">Skaidrs</string>
 </resources>

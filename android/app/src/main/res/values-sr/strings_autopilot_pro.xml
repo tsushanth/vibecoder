@@ -33,4 +33,9 @@
         <item quantity="few">Искористили сте Pro кредите за овај месец (укупно: %1$d). Обнављају се %2$s.</item>
         <item quantity="other">Искористили сте Pro кредите за овај месец (укупно: %1$d). Обнављају се %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot кредити</string>
+    <string name="autopilot_notice_free">Autopilot је бесплатан за све: %1$d кредита сваког месеца (око %2$d идеја које можете да одобрите).</string>
+    <string name="autopilot_notice_costs">Цену у кредитима видите пре него што се било шта покрене, а неуспеле промене враћају кредите.</string>
+    <string name="autopilot_notice_see">Моје апликације</string>
+    <string name="autopilot_notice_ok">Разумем</string>
 </resources>

@@ -21,4 +21,9 @@
     <plurals name="autopilot_credits_out_pro">
         <item quantity="other">អ្នកបានប្រើក្រេឌីត Pro %1$d របស់ខែនេះអស់ហើយ។ វានឹងកំណត់ឡើងវិញនៅ %2$s។</item>
     </plurals>
+    <string name="autopilot_notice_title">ក្រេឌីត Autopilot</string>
+    <string name="autopilot_notice_free">Autopilot ឥតគិតថ្លៃសម្រាប់អ្នករាល់គ្នា៖ %1$d ក្រេឌីតរៀងរាល់ខែ (ប្រហែល %2$d គំនិតដែលអ្នកអាចយល់ព្រម)។</string>
+    <string name="autopilot_notice_costs">អ្នកឃើញតម្លៃក្រេឌីតមុនពេលអ្វីៗដំណើរការ ហើយការផ្លាស់ប្ដូរដែលបរាជ័យនឹងប្រគល់ក្រេឌីតវិញ។</string>
+    <string name="autopilot_notice_see">មើលកម្មវិធីរបស់ខ្ញុំ</string>
+    <string name="autopilot_notice_ok">យល់ហើយ</string>
 </resources>

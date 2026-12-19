@@ -27,4 +27,9 @@
         <item quantity="one">Nagamit mo na ang %1$d Pro credit ngayong buwan. Mare-reset ang mga ito sa %2$s.</item>
         <item quantity="other">Nagamit mo na ang %1$d Pro credit ngayong buwan. Mare-reset ang mga ito sa %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Mga credit ng Autopilot</string>
+    <string name="autopilot_notice_free">Libre ang Autopilot para sa lahat: %1$d credit bawat buwan (mga %2$d ideya na puwede mong aprubahan).</string>
+    <string name="autopilot_notice_costs">Makikita mo ang halaga sa credit bago tumakbo ang anuman, at ibinabalik ng mga pagbabagong pumalya ang credit.</string>
+    <string name="autopilot_notice_see">Tingnan ang mga app ko</string>
+    <string name="autopilot_notice_ok">Sige</string>
 </resources>

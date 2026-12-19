@@ -33,4 +33,9 @@
         <item quantity="many">Vous avez utilisé les %1$d crédits Pro de ce mois-ci. Ils seront réinitialisés le %2$s.</item>
         <item quantity="other">Vous avez utilisé les %1$d crédits Pro de ce mois-ci. Ils seront réinitialisés le %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Crédits Autopilot</string>
+    <string name="autopilot_notice_free">Autopilot est gratuit pour tous : %1$d crédits chaque mois (environ %2$d idées que vous pouvez valider).</string>
+    <string name="autopilot_notice_costs">Vous voyez le coût en crédits avant que quoi que ce soit ne s\'exécute, et un changement qui échoue vous rend ses crédits.</string>
+    <string name="autopilot_notice_see">Voir mes apps</string>
+    <string name="autopilot_notice_ok">Compris</string>
 </resources>

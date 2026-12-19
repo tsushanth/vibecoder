@@ -27,4 +27,9 @@
         <item quantity="one">ამ თვის %1$d Pro კრედიტი გამოიყენეთ. განახლდება %2$s.</item>
         <item quantity="other">ამ თვის %1$d Pro კრედიტი გამოიყენეთ. განახლდება %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot-ის კრედიტები</string>
+    <string name="autopilot_notice_free">Autopilot ყველასთვის უფასოა: ყოველთვიურად %1$d კრედიტი (დაახლოებით %2$d იდეა, რომლის დამტკიცებაც შეგიძლიათ).</string>
+    <string name="autopilot_notice_costs">რამის გაშვებამდე ხედავთ კრედიტის ფასს, ხოლო წარუმატებელი ცვლილებები კრედიტებს აბრუნებს.</string>
+    <string name="autopilot_notice_see">ჩემი აპები</string>
+    <string name="autopilot_notice_ok">გასაგებია</string>
 </resources>

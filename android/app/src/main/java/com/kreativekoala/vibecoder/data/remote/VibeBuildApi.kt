@@ -241,6 +241,10 @@ interface VibeBuildApi {
     @GET("api/me/build-limits")
     suspend fun buildLimits(): BuildLimitsResponse
 
+    /** This account's Autopilot credits; credits is null while the server's Pro gate is off (then the app says nothing about credits). */
+    @GET("api/me/autopilot-credits")
+    suspend fun autopilotCredits(): AutopilotCreditsResponse
+
     /** Visitor analytics of one published app (page views, unique and returning visitors, sign-ups, top events), creator only. */
     @GET("api/projects/{id}/analytics")
     suspend fun getAppAnalytics(@Path("id") id: String, @Query("days") days: Int): AppAnalyticsResponse

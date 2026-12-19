@@ -39,4 +39,9 @@
         <item quantity="many">Вы выкарысталі крэдыты Pro за гэты месяц (усяго: %1$d). Яны абновяцца %2$s.</item>
         <item quantity="other">Вы выкарысталі крэдыты Pro за гэты месяц (усяго: %1$d). Яны абновяцца %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Крэдыты Autopilot</string>
+    <string name="autopilot_notice_free">Autopilot бясплатны для ўсіх: %1$d крэдытаў кожны месяц (каля %2$d ідэй, якія можна ўхваліць).</string>
+    <string name="autopilot_notice_costs">Вы бачыце кошт у крэдытах да таго, як нешта запусціцца, а няўдалыя змены вяртаюць крэдыты.</string>
+    <string name="autopilot_notice_see">Мае праграмы</string>
+    <string name="autopilot_notice_ok">Зразумела</string>
 </resources>

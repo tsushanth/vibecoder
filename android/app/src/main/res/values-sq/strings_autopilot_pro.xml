@@ -27,4 +27,9 @@
         <item quantity="one">Ke përdorur %1$d kreditin Pro për këtë muaj. Rivendoset më %2$s.</item>
         <item quantity="other">Ke përdorur %1$d kreditet Pro për këtë muaj. Rivendosen më %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Kreditet e Autopilot</string>
+    <string name="autopilot_notice_free">Autopilot është falas për të gjithë: %1$d kredite çdo muaj (rreth %2$d ide që mund të miratosh).</string>
+    <string name="autopilot_notice_costs">E sheh koston në kredite përpara se të nisë diçka, dhe ndryshimet që dështojnë t\'i kthejnë kreditet.</string>
+    <string name="autopilot_notice_see">Shiko aplikacionet e mia</string>
+    <string name="autopilot_notice_ok">Në rregull</string>
 </resources>

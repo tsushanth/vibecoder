@@ -33,4 +33,9 @@
         <item quantity="few">Ai folosit creditele Pro din luna aceasta (în total: %1$d). Se resetează pe %2$s.</item>
         <item quantity="other">Ai folosit creditele Pro din luna aceasta (în total: %1$d). Se resetează pe %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Credite Autopilot</string>
+    <string name="autopilot_notice_free">Autopilot este gratuit pentru toată lumea: %1$d credite în fiecare lună (aproximativ %2$d idei pe care le poți aproba).</string>
+    <string name="autopilot_notice_costs">Vezi costul în credite înainte să ruleze ceva, iar modificările care eșuează îți dau creditele înapoi.</string>
+    <string name="autopilot_notice_see">Vezi aplicațiile mele</string>
+    <string name="autopilot_notice_ok">Am înțeles</string>
 </resources>

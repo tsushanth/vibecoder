@@ -27,4 +27,9 @@
         <item quantity="one">Olet käyttänyt tämän kuun %1$d Pro-krediitin. Se nollautuu %2$s.</item>
         <item quantity="other">Olet käyttänyt tämän kuun %1$d Pro-krediittiä. Ne nollautuvat %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot-krediitit</string>
+    <string name="autopilot_notice_free">Autopilot on maksuton kaikille: %1$d krediittiä joka kuukausi (noin %2$d ideaa, jotka voit hyväksyä).</string>
+    <string name="autopilot_notice_costs">Näet krediittihinnan ennen kuin mitään käynnistyy, ja epäonnistuneet muutokset palauttavat krediitit.</string>
+    <string name="autopilot_notice_see">Näytä sovellukseni</string>
+    <string name="autopilot_notice_ok">Selvä</string>
 </resources>

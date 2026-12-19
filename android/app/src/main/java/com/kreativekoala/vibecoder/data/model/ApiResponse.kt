@@ -303,3 +303,15 @@ data class BuildLimitsCount(
     val left: Int? = null,
     @SerializedName("resetsAt") val resetsAt: String? = null
 )
+
+/** GET api/me/autopilot-credits. */
+data class AutopilotCreditsResponse(val credits: AutopilotAccountCredits? = null)
+
+data class AutopilotAccountCredits(
+    val plan: String? = null,
+    val left: Int? = null,
+    val grant: Int? = null,
+    @SerializedName("resets_at") val resetsAt: String? = null,
+    @SerializedName("free_grant") val freeGrant: Int? = null,
+    @SerializedName("pro_grant") val proGrant: Int? = null
+)

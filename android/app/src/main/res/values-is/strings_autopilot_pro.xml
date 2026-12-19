@@ -27,4 +27,9 @@
         <item quantity="one">Þú hefur notað %1$d Pro-inneign þessa mánaðar. Hún endurstillist %2$s.</item>
         <item quantity="other">Þú hefur notað %1$d Pro-inneignir þessa mánaðar. Þær endurstillast %2$s.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot-inneignir</string>
+    <string name="autopilot_notice_free">Autopilot er ókeypis fyrir alla: %1$d inneignir í hverjum mánuði (um %2$d hugmyndir sem þú getur samþykkt).</string>
+    <string name="autopilot_notice_costs">Þú sérð kostnaðinn í inneignum áður en nokkuð keyrir, og breytingar sem mistakast skila inneignunum.</string>
+    <string name="autopilot_notice_see">Sjá forritin mín</string>
+    <string name="autopilot_notice_ok">Skil</string>
 </resources>

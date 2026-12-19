@@ -27,4 +27,9 @@
         <item quantity="one">የዚህን ወር %1$d Pro ክሬዲቶች ተጠቅመዋል። በ%2$s ይታደሳሉ።</item>
         <item quantity="other">የዚህን ወር %1$d Pro ክሬዲቶች ተጠቅመዋል። በ%2$s ይታደሳሉ።</item>
     </plurals>
+    <string name="autopilot_notice_title">የAutopilot ክሬዲቶች</string>
+    <string name="autopilot_notice_free">Autopilot ለሁሉም ነፃ ነው፦ በየወሩ %1$d ክሬዲቶች (ሊያጸድቋቸው የሚችሉ %2$d ያህል ሀሳቦች)።</string>
+    <string name="autopilot_notice_costs">ማንኛውም ነገር ከመሄዱ በፊት የክሬዲት ዋጋውን ያያሉ፣ ያልተሳኩ ለውጦችም ክሬዲቶቹን ይመልሳሉ።</string>
+    <string name="autopilot_notice_see">መተግበሪያዎቼን አሳይ</string>
+    <string name="autopilot_notice_ok">ገባኝ</string>
 </resources>

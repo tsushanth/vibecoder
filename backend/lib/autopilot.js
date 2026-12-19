@@ -377,6 +377,19 @@ export function createAutopilot({ store, costGuard, changes, isPro = async () =>
     }
     const metricValue = (m, goal) => Number(m?.[goal]) || 0;
 
+    /**
+     * The account's credit balance, for the one-time "Autopilot credits" notice in the app (GET /api/me/autopilot-credits).
+     * null while Autopilot is off for this person or the Pro gate is off: the app shows nothing then.
+     */
+    async function account(userId) {
+        const c = cfg();
+        if (!allowedFor(userId, c)) return null;
+        const a = await credits(userId, c);
+        if (!a.gated) return null;
+        return { plan: a.pro ? 'pro' : 'free', left: a.left, grant: a.grant, resets_at: a.resets,
+            cost: { idea: a.cost.idea, change: a.cost.change, undo: 0 }, free_grant: c.credits.free, pro_grant: c.credits.pro };
+    }
+
     /** GET: everything the card shows. */
     async function status(projectId, userId, { surface = 'card' } = {}) {
         const c = cfg();
@@ -634,7 +647,7 @@ export function createAutopilot({ store, costGuard, changes, isPro = async () =>
         };
     }
 
-    return { status, configure, propose, approve, make, skip, undo, measure, sweep, adminLog };
+    return { status, account, configure, propose, approve, make, skip, undo, measure, sweep, adminLog };
 }
 
 /** Hourly sweep on the API's own clock (like the other sweeps in server.js). Null when Autopilot is off. */

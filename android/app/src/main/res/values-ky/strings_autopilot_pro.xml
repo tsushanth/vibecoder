@@ -27,4 +27,9 @@
         <item quantity="one">Бул айдагы %1$d Pro кредитин колдондуңуз. Алар %2$s жаңыланат.</item>
         <item quantity="other">Бул айдагы %1$d Pro кредитин колдондуңуз. Алар %2$s жаңыланат.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot кредиттери</string>
+    <string name="autopilot_notice_free">Autopilot баарына акысыз: ай сайын %1$d кредит (беките ала турган болжол менен %2$d идея).</string>
+    <string name="autopilot_notice_costs">Бир нерсе иштей электе кредит баасын көрөсүз, ал эми ийгиликсиз өзгөртүүлөр кредиттерди кайтарат.</string>
+    <string name="autopilot_notice_see">Колдонмолорум</string>
+    <string name="autopilot_notice_ok">Түшүндүм</string>
 </resources>

@@ -23,8 +23,15 @@ class MainViewModel @Inject constructor(
     private val _systemMessage = MutableStateFlow<String?>(null)
     val systemMessage: StateFlow<String?> = _systemMessage.asStateFlow()
 
+    /** This account's Autopilot credits for the one-time notice; null while the server's Pro gate is off or on any error. */
+    private val _autopilotCredits = MutableStateFlow<com.kreativekoala.vibecoder.data.model.AutopilotAccountCredits?>(null)
+    val autopilotCredits: StateFlow<com.kreativekoala.vibecoder.data.model.AutopilotAccountCredits?> = _autopilotCredits.asStateFlow()
+
     init {
         startStatusPolling()
+        viewModelScope.launch {
+            _autopilotCredits.value = runCatching { api.autopilotCredits().credits }.getOrNull()
+        }
     }
 
     private fun startStatusPolling() {

@@ -27,4 +27,9 @@
         <item quantity="one">Та энэ сарын %1$d Pro кредитээ ашиглаж дууслаа. %2$s-нд шинэчлэгдэнэ.</item>
         <item quantity="other">Та энэ сарын %1$d Pro кредитээ ашиглаж дууслаа. %2$s-нд шинэчлэгдэнэ.</item>
     </plurals>
+    <string name="autopilot_notice_title">Autopilot кредит</string>
+    <string name="autopilot_notice_free">Autopilot хүн бүрт үнэгүй: сар бүр %1$d кредит (таны батлах боломжтой %2$d орчим санаа).</string>
+    <string name="autopilot_notice_costs">Ямар нэг юм ажиллахаас өмнө кредитийн үнийг харна, амжилтгүй өөрчлөлт кредитээ буцаана.</string>
+    <string name="autopilot_notice_see">Миний аппууд</string>
+    <string name="autopilot_notice_ok">Ойлголоо</string>
 </resources>
