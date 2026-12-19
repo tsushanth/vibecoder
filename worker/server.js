@@ -21,7 +21,7 @@ import zlib from 'zlib';
 import { checkBuildPathReady } from './brokerReady.js';
 import { cliBuildsEnabled, cliSpawnOptions, CLI_DISABLED_ERROR } from './lib/cli.js';
 import { OpenRouterClient } from './lib/llm.js';
-import { generateApp } from './lib/generate.js';
+import { generateApp, CHANGE_SLOW_MS, CHANGE_TOO_LONG_MESSAGE, ranOutOfTime } from './lib/generate.js';
 import { createDayLedger as createToolLoopLedger, generateOrLoop, toolLoopConfig } from './lib/toolloop.js';
 import { makeEventLogger } from './lib/events.js';
 import { checkSummary, filesForRun, fullChecks } from './lib/browsercheck.js';
@@ -78,6 +78,9 @@ fs.mkdirSync(PROJECTS_DIR, { recursive: true });
 // ============================================
 const OPENROUTER_BASE_URL = process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1';
 const DIRECT_PERCENT = process.env.OPENROUTER_API_KEY ? Math.max(0, Math.min(100, parseInt(process.env.DIRECT_PERCENT || '0', 10) || 0)) : 0;
+// A change does not start another model with less than this left before its deadline (#483): a whole new attempt cannot finish
+// in less, and starting one only makes the person wait the full deadline for a failure. 0 turns it off.
+const DIRECT_FALLBACK_MIN_MS = Math.max(0, parseInt(process.env.DIRECT_FALLBACK_MIN_MS || '150000', 10) || 0);
 const DIRECT_MODELS = (process.env.DIRECT_MODELS || 'openai/gpt-5.6-luna,moonshotai/kimi-k2.7-code,deepseek/deepseek-v4-pro').split(',').map((m) => m.trim()).filter(Boolean);
 const directLlm = process.env.OPENROUTER_API_KEY
     ? new OpenRouterClient({ apiKey: process.env.OPENROUTER_API_KEY, baseUrl: OPENROUTER_BASE_URL, dailyBudgetUsd: parseFloat(process.env.DIRECT_DAILY_BUDGET_USD || '5') })
@@ -202,7 +205,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     const scan = (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) });
     const deadlineMs = parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10);
     const deadline = Date.now() + deadlineMs;
-    const r = await generateOrLoop({ diagnose, ask, notes, answer, nochange, honest: HONEST_ON && (INBOX_ON ? HONEST_RULES_INBOX : true), screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm, models: DIRECT_MODELS, rules, data: plan?.turn ?? null, edits: EDIT_CHANGES_ON, check, scan, deadlineMs }, { generateApp, config: TOOL_LOOP, ledger: TOOL_LOOP_LEDGER, emit: (name, f) => logEvent(name, { requestId, ...f }), oversize });
+    const r = await generateOrLoop({ diagnose, ask, notes, answer, nochange, honest: HONEST_ON && (INBOX_ON ? HONEST_RULES_INBOX : true), screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm, models: DIRECT_MODELS, rules, data: plan?.turn ?? null, edits: EDIT_CHANGES_ON, check, scan, deadlineMs, fallbackMinMs: kind === 'tweak' ? DIRECT_FALLBACK_MIN_MS : 0 }, { generateApp, config: TOOL_LOOP, ledger: TOOL_LOOP_LEDGER, emit: (name, f) => logEvent(name, { requestId, ...f }), oversize });
     const picture = !prepared ? undefined : !prepared.ok ? prepared.reason : !r.ok ? 'attached' : r.imageUsed ? 'sent' : 'not_sent';
     if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed, picture, toolLoop: r.toolLoop };
     if (r.reply) return { success: true, ...(r.nothingChanged && { nothingChanged: true }), reply: r.reply, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, picture, toolLoop: r.toolLoop };
@@ -1034,7 +1037,8 @@ app.post('/tweak', authMiddleware, async (req, res) => {
 
         if (direct && !result.success) {
             releaseSlot();
-            return sendError(userMessageForCause(result.cause, 'Could not apply the change. Please try again.'));
+            const tooLong = result.cause !== 'scan_failed' && (ranOutOfTime(result) || Date.now() - startTime > CHANGE_SLOW_MS);
+            return sendError(tooLong ? CHANGE_TOO_LONG_MESSAGE : userMessageForCause(result.cause, 'Could not apply the change. Please try again.'));
         }
         if (!result.success && result.quotaError) {
             releaseSlot();

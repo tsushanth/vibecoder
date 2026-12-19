@@ -111,6 +111,12 @@ async function evaluate({ text, kind, original = null, existing, check, scan, as
     return c.ok ? { ok: true, files, merged, ...via } : { ok: false, soft: true, cause: 'screen_check', problems: c.problems, files, merged, ...via };
 }
 
+// A change that ran out of time (#483): the person is told it was too big for one step and that the app is unchanged, instead of
+// "please try again", which sent people into the same 8-minute failure again and again.
+export const CHANGE_TOO_LONG_MESSAGE = 'This change took too long and was not made. Your app is unchanged. Big changes work best in steps: try asking for one smaller part of it.';
+export const CHANGE_SLOW_MS = 240000; // a failed change that took longer than this is told the same, whatever ended it
+export const ranOutOfTime = (r) => r?.cause === 'timeout' || (r?.attempts || []).some((a) => a?.cause === 'timeout' || /timeout|deadline/i.test(a?.error || ''));
+
 /**
  * Returns { ok:true, files, model, attempts, costUsd, fixes } or { ok:false, cause, attempts, costUsd }.
  * `files` is the full project (existing files merged with the model's changes for edits).
@@ -118,7 +124,7 @@ async function evaluate({ text, kind, original = null, existing, check, scan, as
  * a passing result carries imageUsed (whether the model that built the app received it).
  * With ask:true a new app may instead return { ok:true, question, ... } with no files (lib/ask.js).
  */
-export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null, edits = false }) {
+export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null, edits = false, fallbackMinMs = 0 }) {
     const mayAsk = ask && kind === 'generate';
     const maySayNoChange = nochange && kind !== 'generate';
     const attempts = [];
@@ -131,14 +137,18 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         const retryTimeouts = !models.slice(i + 1).some((m) => !llm.isOpen?.(m));
         if (deadline - now() < 15000) { attempts.push({ model, cause: 'timeout', error: 'build time budget used up' }); break; }
         if (calls >= maxCalls) { attempts.push({ model, cause: 'budget', error: 'call limit reached for this build' }); break; }
+        // A change (#483): once a model has been asked, the next one starts a whole new attempt only when one full call still fits.
+        // Started later, its reply is cut off at the deadline and the person waits the full 8 minutes for a failure.
+        if (fallbackMinMs && calls > 0 && deadline - now() < fallbackMinMs) { attempts.push({ model, cause: 'timeout', error: 'not enough time left for another model' }); break; }
         if (llm.isOpen?.(model)) { attempts.push({ model, skipped: 'breaker open' }); continue; }
+        const startedAt = now();
         let sentImage = image && kind === 'generate' && visionModels?.has(model) ? image : null;
         let messages = buildMessages({ rules, kind, prompt, existing, image: sentImage, ask: mayAsk, honest, screen, notes, answer, diagnose, data, edits });
         let res;
         try {
             calls += 1;
             try {
-                res = await llm.chat({ model, messages, deadline, retryTimeouts });
+                res = await llm.chat({ model, messages, deadline, retryTimeouts, retryMinMs: fallbackMinMs });
             } catch (e) {
                 if (!sentImage || !REFUSED_REQUEST.has(e?.status)) throw e;
                 // a picture the provider will not take must not cost the person their build: same model, words only
@@ -146,11 +156,11 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
                 attempts.push({ model, cause: 'picture_refused', error: String(e.message).slice(0, 120) });
                 sentImage = null;
                 messages = buildMessages({ rules, kind, prompt, existing, ask: mayAsk, honest, screen, notes, answer, diagnose, data, edits });
-                res = await llm.chat({ model, messages, deadline, retryTimeouts });
+                res = await llm.chat({ model, messages, deadline, retryTimeouts, retryMinMs: fallbackMinMs });
             }
         } catch (e) {
             const cause = e?.name === 'BudgetExceededError' ? 'budget' : e?.deadline ? 'timeout' : 'provider_error';
-            attempts.push({ model, cause, error: String(e.message).slice(0, 120) });
+            attempts.push({ model, cause, error: String(e.message).slice(0, 120), ms: now() - startedAt });
             if (cause === 'budget' || cause === 'timeout') break;
             continue;
         }
@@ -179,7 +189,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             messages.push({ role: 'assistant', content: res.text }, { role: 'user', content: badAsk ? ASK_FIX_PROMPT : again ? NOCHANGE_AGAIN : `${fixText}${notes ? NOTES_AGAIN : ''}` });
             const asked = now();
             try {
-                res = await llm.chat({ model, messages, deadline, retryTimeouts: retryTimeouts && !second, ...(second && { timeoutMs: EXTRA_REPAIR.timeoutMs, maxAttempts: 1 }) });
+                res = await llm.chat({ model, messages, deadline, retryTimeouts: retryTimeouts && !second, retryMinMs: fallbackMinMs, ...(second && { timeoutMs: EXTRA_REPAIR.timeoutMs, maxAttempts: 1 }) });
                 repairMs.push(now() - asked);
             } catch (e) {
                 repairMs.push(now() - asked);
@@ -193,7 +203,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             if (notes) written = parseNotes(res.text) || written;
             if (outcome.soft) usable = { ...outcome, notes: written };
         }
-        attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), fixes, ...(auto.size && { auto: [...auto] }), ...(loose && { loose }), ...(editWhy && { editWhy }), ...(repairMs.length && { repairMs }), ...(extraHere && { extraRepair: true }) });
+        attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), fixes, ...(auto.size && { auto: [...auto] }), ...(loose && { loose }), ...(editWhy && { editWhy }), ...(repairMs.length && { repairMs }), ...(extraHere && { extraRepair: true }), ms: now() - startedAt });
         if (!outcome.ok && usable) { outcome = { ok: true, files: usable.files, merged: usable.merged, unresolved: usable.problems }; written = usable.notes; }
         if (outcome.reply) return { ok: true, reply: outcome.reply, model, attempts, costUsd, fixes, ...(outcome.nothingChanged && { nothingChanged: true }) };
         if (outcome.question) return { ok: true, question: outcome.question, model, attempts, costUsd, fixes, ...(image ? { imageUsed: !!sentImage } : {}) };
