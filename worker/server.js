@@ -966,6 +966,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
     const requestId = `tweak-${(projectId || 'x').substring(0, 8)}-${Date.now()}`;
     const outcome = makeOutcome(requestId, 'tweak', direct);
     let projectDir = null;
+    let committed = false; // the change reached the app's repo: the API gives the person's change back only when this stays false
 
     const isSSE = stream === true;
     let heartbeatInterval = null;
@@ -979,8 +980,8 @@ app.post('/tweak', authMiddleware, async (req, res) => {
     }
 
     function sendError(error) {
-        if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'error', error })}\n\n`); try { res.end(); } catch {} }
-        else { res.status(503).json({ error }); }
+        if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'error', error, committed })}\n\n`); try { res.end(); } catch {} }
+        else { res.status(503).json({ error, committed }); }
     }
 
     function sendResult(data) {
@@ -1013,7 +1014,6 @@ app.post('/tweak', authMiddleware, async (req, res) => {
             fs.renameSync(path.join(repoDir, '.git'), path.join(projectDir, '.git'));
             fs.rmSync(repoDir, { recursive: true, force: true });
         } catch (err) {
-            releaseSlot();
             return sendError(`Failed to clone repo: ${err.message}`);
         }
 
@@ -1031,17 +1031,14 @@ app.post('/tweak', authMiddleware, async (req, res) => {
 
         if (result.reply) {
             outcome.delivered = true;
-            releaseSlot();
             return sendResult({ type: 'reply', reply: result.reply, ...(result.nothingChanged && { nothingChanged: true }) }); // nothing was changed: no commit, no bundle
         }
 
         if (direct && !result.success) {
-            releaseSlot();
             const tooLong = result.cause !== 'scan_failed' && (ranOutOfTime(result) || Date.now() - startTime > CHANGE_SLOW_MS);
             return sendError(tooLong ? CHANGE_TOO_LONG_MESSAGE : userMessageForCause(result.cause, 'Could not apply the change. Please try again.'));
         }
         if (!result.success && result.quotaError) {
-            releaseSlot();
             return sendError(getQuotaErrorMessage());
         }
 
@@ -1049,6 +1046,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
 
         let commitSha = null;
         try { commitSha = gitCommitAndPush(projectDir, `Tweak: ${tweakDescription.substring(0, 200)}`); } catch (err) { console.error(`[${requestId}] Git push failed: ${err.message}`); }
+        if (commitSha) committed = true;
 
         const zip = await zipProjectFolder(projectDir);
         const files = listProjectFiles(projectDir);

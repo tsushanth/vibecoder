@@ -8,11 +8,11 @@ import { listen } from '../helpers/http.mjs';
 import { stubSupabase, eqOf } from '../helpers/supabaseStub.mjs';
 const { supabase } = await import('../../config/database.js');
 
-const usage = []; let seq = 0; const projects = new Map(); let owner = 'nobody';
+const usage = []; let seq = 0; let deletes = 0; const projects = new Map(); let owner = 'nobody';
 stubSupabase(supabase, (q) => {
     if (q.table === 'subscription_usage') {
         if (q.op === 'insert') { const r = { id: ++seq, ...q.payload }; usage.push(r); return { data: { id: r.id }, error: null }; }
-        if (q.op === 'delete') { const i = usage.findIndex((r) => r.id === eqOf(q, 'id')); if (i >= 0) usage.splice(i, 1); return { data: null, error: null }; }
+        if (q.op === 'delete') { deletes++; const i = usage.findIndex((r) => r.id === eqOf(q, 'id')); if (i >= 0) usage.splice(i, 1); return { data: null, error: null }; }
         const mine = usage.filter((r) => r.user_id === eqOf(q, 'user_id') && r.action_type === eqOf(q, 'action_type'));
         return { data: mine.map((r) => ({ id: r.id })), count: mine.length, error: null };
     }
@@ -162,3 +162,34 @@ for (const [name, setup] of [['502 while the worker still answers', () => { job 
         assert.equal((await tweak(u, id, 'make it green')).status, 429);
     });
 }
+
+// #483, owner 19 Dec: a change that failed and committed nothing is given back once; our spend (cost guard, budget) is not.
+const failed = (committed, times = 1) => () => new Response(Array.from({ length: times }, () => `data: ${JSON.stringify({ type: 'error', error: 'This change took too long and was not made.', ...(committed !== undefined && { committed }) })}\n\n`).join(''), { status: 200 });
+test('change failed on the worker, nothing committed: the change is given back, the spend is not', async () => {
+    const u = uid(); const id = tweakable(u); job = failed(false);
+    const r = await tweak(u, id);
+    assert.match(errorOf(r).error, /too long/);
+    assert.equal(rows(u, 'tweak'), 0, 'not counted against the person');
+    job = SSE;
+    assert.equal((await tweak(u, id, 'make it green')).status, 429, 'the hourly cost booking stays: only the allowance was given back');
+});
+for (const [name, committed] of [['committed before failing', true], ['an older worker that does not say', undefined]]) {
+    test(`change failed on the worker, ${name}: stays counted`, async () => {
+        const u = uid(); const id = tweakable(u); job = failed(committed);
+        await tweak(u, id);
+        assert.equal(rows(u, 'tweak'), 1);
+    });
+}
+test('a change that fails twice in one stream is given back exactly once, and never more than was counted', async () => {
+    process.env.COST_USER_TWEAK_PER_HOUR = '10';
+    const u = uid(); const id = tweakable(u);
+    usage.push({ id: ++seq, user_id: u, action_type: 'tweak' }); // an earlier change that went through
+    job = failed(false, 2); deletes = 0;
+    await tweak(u, id);
+    assert.equal(deletes, 1, 'one give-back for the request');
+    assert.equal(rows(u, 'tweak'), 1, 'the earlier change still counts');
+    job = failed(false); deletes = 0;
+    await tweak(u, id, 'make it green');
+    assert.equal(deletes, 1);
+    assert.equal(rows(u, 'tweak'), 1, 'each failed request gives back only its own change');
+});
