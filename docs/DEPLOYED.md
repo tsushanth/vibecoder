@@ -1,5 +1,12 @@
 # Deployed releases (Play)
 
+## 2026-12-19 Android 2.7.21 (97) submitted to Play production
+
+- Full rollout requested with ERROR_IF_IN_REVIEW. The production track returned completed for build 97. Google review and storefront availability are separate.
+- In-app feedback question from #564, commit `a568d3559c`, tag `play/2.7.21-97`.
+- Bundle SHA-256 `2c548898b9be0724821f465c431af65dab1acbaa098029cd27bd12ff13116842`.
+- S22 debug QA simulated five successes at after_build. Verified the test response in app_feedback and removed it by ID. No matching rows remained.
+
 ## 2026-12-19 19:20 UTC Failed changes that committed nothing are given back: box231 worker + API v170 (PR #562, owner decision for #483)
 
 - **box231 worker**, under `/tmp/vb-box.lock` (lines `vb-483-agent`), idle: `server.js` from main **ad722825**, md5 9b389829... = main.
