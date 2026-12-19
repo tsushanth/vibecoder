@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot Pro-ren parte bihurtzen ari da. Zure Autopilot doakoa izango da %1$s arte. Onartu dituzun aldaketak eta Desegin beti egongo dira erabilgarri.</string>
-    <string name="autopilot_pro_paused">Autopilot pausatuta dago. Lortu Pro berriro abiarazteko.</string>
     <string name="winback_title">Probatu VibeBuild Pro doan %1$d egunez</string>
     <string name="winback_terms">Doan %1$d egunez, gero %2$s hilean. Google Play-k zure ordainketa-metodoa kobratuko du doako egunak amaitzean, aurretik bertan behera uzten ez baduzu. Utzi bertan behera noiznahi Google Play-n.</string>
     <string name="winback_start">Hasi %1$d egun doan</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">Geratzen diren kredituak: %1$d · %2$s(e)an berrezarriko dira</item>
+        <item quantity="other">Geratzen diren kredituak: %1$d · %2$s(e)an berrezarriko dira</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Asteko ideia bakoitzak erabiltzen dituen kredituak: %d.</item>
+        <item quantity="other">Asteko ideia bakoitzak erabiltzen dituen kredituak: %d.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Onartu · kredituak: %d</item>
+        <item quantity="other">Onartu · kredituak: %d</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Hilabete honetako Autopilot doako kredituak erabili dituzu (guztira: %1$d). %2$s(e)an berrezarriko dira.</item>
+        <item quantity="other">Hilabete honetako Autopilot doako kredituak erabili dituzu (guztira: %1$d). %2$s(e)an berrezarriko dira.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro-k hilean ematen dizkizun kredituak: %d.</item>
+        <item quantity="other">Pro-k hilean ematen dizkizun kredituak: %d.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Hilabete honetako Pro kredituak erabili dituzu (guztira: %1$d). %2$s(e)an berrezarriko dira.</item>
+        <item quantity="other">Hilabete honetako Pro kredituak erabili dituzu (guztira: %1$d). %2$s(e)an berrezarriko dira.</item>
+    </plurals>
 </resources>

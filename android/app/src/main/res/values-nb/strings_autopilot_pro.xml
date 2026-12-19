@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot blir en del av Pro. Autopiloten din er fortsatt gratis til %1$s. Endringer du har godkjent og Angre er alltid tilgjengelige.</string>
-    <string name="autopilot_pro_paused">Autopilot er satt på pause. Skaff deg Pro for å fortsette.</string>
     <string name="winback_title">Prøv VibeBuild Pro gratis i %1$d dager</string>
     <string name="winback_terms">Gratis i %1$d dager, deretter %2$s i måneden. Google Play belaster betalingsmåten din når de gratis dagene er over, med mindre du sier opp før det. Si opp når som helst i Google Play.</string>
     <string name="winback_start">Start %1$d dager gratis</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d kreditt igjen · nullstilles %2$s</item>
+        <item quantity="other">%1$d kreditter igjen · nullstilles %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Hver ukentlige idé bruker %d kreditt.</item>
+        <item quantity="other">Hver ukentlige idé bruker %d kreditter.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Godkjenn · %d kreditt</item>
+        <item quantity="other">Godkjenn · %d kreditter</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Du har brukt denne månedens %1$d gratis Autopilot-kreditt. Den nullstilles %2$s.</item>
+        <item quantity="other">Du har brukt denne månedens %1$d gratis Autopilot-kreditter. De nullstilles %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro gir deg %d kreditt i måneden.</item>
+        <item quantity="other">Pro gir deg %d kreditter i måneden.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Du har brukt denne månedens %1$d Pro-kreditt. Den nullstilles %2$s.</item>
+        <item quantity="other">Du har brukt denne månedens %1$d Pro-kreditter. De nullstilles %2$s.</item>
+    </plurals>
 </resources>

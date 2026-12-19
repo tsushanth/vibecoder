@@ -1,8 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot akan menjadi sebahagian daripada Pro. Autopilot anda kekal percuma sehingga %1$s. Perubahan yang anda luluskan dan Buat asal sentiasa kekal tersedia.</string>
-    <string name="autopilot_pro_paused">Autopilot dijeda. Dapatkan Pro untuk menyambungnya.</string>
     <string name="winback_title">Cuba VibeBuild Pro secara percuma selama %1$d hari</string>
     <string name="winback_terms">Percuma selama %1$d hari, kemudian %2$s sebulan. Google Play mengenakan caj pada kaedah pembayaran anda apabila hari percuma tamat, melainkan anda membatalkan sebelum itu. Batalkan pada bila-bila masa di Google Play.</string>
     <string name="winback_start">Mulakan %1$d hari percuma</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="other">Baki %1$d kredit · ditetapkan semula %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="other">Setiap idea mingguan menggunakan %d kredit.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="other">Luluskan · %d kredit</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="other">Anda telah menggunakan %1$d kredit Autopilot percuma bulan ini. Kredit ditetapkan semula pada %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="other">Pro memberi anda %d kredit sebulan.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="other">Anda telah menggunakan %1$d kredit Pro bulan ini. Kredit ditetapkan semula pada %2$s.</item>
+    </plurals>
 </resources>

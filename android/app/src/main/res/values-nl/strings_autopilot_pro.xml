@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot wordt onderdeel van Pro. Jouw Autopilot blijft gratis tot %1$s. Wijzigingen die je hebt goedgekeurd en Ongedaan maken blijven altijd beschikbaar.</string>
-    <string name="autopilot_pro_paused">Autopilot is gepauzeerd. Neem Pro om hem te hervatten.</string>
     <string name="winback_title">Probeer VibeBuild Pro %1$d dagen gratis</string>
     <string name="winback_terms">%1$d dagen gratis, daarna %2$s per maand. Google Play brengt je betaalmethode in rekening als de gratis dagen voorbij zijn, tenzij je daarvoor opzegt. Zeg op elk moment op in Google Play.</string>
     <string name="winback_start">Start %1$d dagen gratis</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d credit over · reset op %2$s</item>
+        <item quantity="other">%1$d credits over · reset op %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Elk wekelijks idee gebruikt %d credit.</item>
+        <item quantity="other">Elk wekelijks idee gebruikt %d credits.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Goedkeuren · %d credit</item>
+        <item quantity="other">Goedkeuren · %d credits</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Je hebt de %1$d gratis Autopilot-credit van deze maand gebruikt. Die wordt gereset op %2$s.</item>
+        <item quantity="other">Je hebt de %1$d gratis Autopilot-credits van deze maand gebruikt. Ze worden gereset op %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro geeft je %d credit per maand.</item>
+        <item quantity="other">Pro geeft je %d credits per maand.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Je hebt de %1$d Pro-credit van deze maand gebruikt. Die wordt gereset op %2$s.</item>
+        <item quantity="other">Je hebt de %1$d Pro-credits van deze maand gebruikt. Ze worden gereset op %2$s.</item>
+    </plurals>
 </resources>

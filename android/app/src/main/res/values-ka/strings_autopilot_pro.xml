@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot ხდება Pro-ს ნაწილი. თქვენი Autopilot უფასო დარჩება %1$s-მდე. თქვენ მიერ დამტკიცებული ცვლილებები და გაუქმება ყოველთვის ხელმისაწვდომი დარჩება.</string>
-    <string name="autopilot_pro_paused">Autopilot შეჩერებულია. მის გასაგრძელებლად შეიძინეთ Pro.</string>
     <string name="winback_title">სცადეთ VibeBuild Pro უფასოდ %1$d დღით</string>
     <string name="winback_terms">უფასოდ %1$d დღე, შემდეგ თვეში %2$s. თუ უფასო დღეების დასრულებამდე არ გააუქმებთ, Google Play ჩამოგაჭრით თანხას გადახდის მეთოდიდან. გააუქმეთ ნებისმიერ დროს Google Play-ში.</string>
     <string name="winback_start">დაიწყეთ %1$d დღე უფასოდ</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">დარჩა %1$d კრედიტი · განახლდება %2$s</item>
+        <item quantity="other">დარჩა %1$d კრედიტი · განახლდება %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">ყოველი კვირის იდეა იყენებს %d კრედიტს.</item>
+        <item quantity="other">ყოველი კვირის იდეა იყენებს %d კრედიტს.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">დამტკიცება · %d კრედიტი</item>
+        <item quantity="other">დამტკიცება · %d კრედიტი</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">ამ თვის %1$d უფასო Autopilot კრედიტი გამოიყენეთ. განახლდება %2$s.</item>
+        <item quantity="other">ამ თვის %1$d უფასო Autopilot კრედიტი გამოიყენეთ. განახლდება %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro გაძლევთ %d კრედიტს თვეში.</item>
+        <item quantity="other">Pro გაძლევთ %d კრედიტს თვეში.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">ამ თვის %1$d Pro კრედიტი გამოიყენეთ. განახლდება %2$s.</item>
+        <item quantity="other">ამ თვის %1$d Pro კრედიტი გამოიყენეთ. განახლდება %2$s.</item>
+    </plurals>
 </resources>

@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilotista tulee osa Prota. Autopilotisi pysyy maksuttomana %1$s asti. Hyväksymäsi muutokset ja Kumoa ovat aina käytettävissä.</string>
-    <string name="autopilot_pro_paused">Autopilot on keskeytetty. Hanki Pro jatkaaksesi sitä.</string>
     <string name="winback_title">Kokeile VibeBuild Prota ilmaiseksi %1$d päivää</string>
     <string name="winback_terms">Ilmainen %1$d päivää, sen jälkeen %2$s kuukaudessa. Google Play veloittaa maksutapaasi ilmaisten päivien päättyessä, ellet peru ennen sitä. Peru milloin tahansa Google Playssa.</string>
     <string name="winback_start">Aloita %1$d päivää ilmaiseksi</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d krediitti jäljellä · nollautuu %2$s</item>
+        <item quantity="other">%1$d krediittiä jäljellä · nollautuu %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Jokainen viikoittainen idea käyttää %d krediitin.</item>
+        <item quantity="other">Jokainen viikoittainen idea käyttää %d krediittiä.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Hyväksy · %d krediitti</item>
+        <item quantity="other">Hyväksy · %d krediittiä</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Olet käyttänyt tämän kuun %1$d maksuttoman Autopilot-krediitin. Se nollautuu %2$s.</item>
+        <item quantity="other">Olet käyttänyt tämän kuun %1$d maksutonta Autopilot-krediittiä. Ne nollautuvat %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro antaa sinulle %d krediitin kuukaudessa.</item>
+        <item quantity="other">Pro antaa sinulle %d krediittiä kuukaudessa.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Olet käyttänyt tämän kuun %1$d Pro-krediitin. Se nollautuu %2$s.</item>
+        <item quantity="other">Olet käyttänyt tämän kuun %1$d Pro-krediittiä. Ne nollautuvat %2$s.</item>
+    </plurals>
 </resources>

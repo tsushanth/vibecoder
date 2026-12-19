@@ -1,9 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Autopilot as a Pro feature (shown only while the server's Pro gate is on) and the win-back offer card (Google Play offer tagged winback14, only when the server says the account is eligible). Prices come from Google Play at runtime only. -->
+<!-- Autopilot credits and Pro (shown only while the server's Pro gate is on) and the win-back offer card (Google Play offer tagged winback14, only when the server says the account is eligible). Prices come from Google Play at runtime only. -->
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot is becoming part of Pro. Your Autopilot stays free until %1$s. Changes you approved and Undo always stay available.</string>
-    <string name="autopilot_pro_paused">Autopilot is paused. Get Pro to resume it.</string>
     <string name="winback_title">Try VibeBuild Pro free for %1$d days</string>
     <string name="winback_terms">Free for %1$d days, then %2$s a month. Google Play charges your payment method when the free days end unless you cancel before then. Cancel anytime in Google Play.</string>
     <string name="winback_start">Start %1$d days free</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d credit left · resets %2$s</item>
+        <item quantity="other">%1$d credits left · resets %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Each weekly idea uses %d credit.</item>
+        <item quantity="other">Each weekly idea uses %d credits.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Approve · %d credit</item>
+        <item quantity="other">Approve · %d credits</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">You\'ve used this month\'s %1$d free Autopilot credit. It resets on %2$s.</item>
+        <item quantity="other">You\'ve used this month\'s %1$d free Autopilot credits. They reset on %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro gives you %d credit a month.</item>
+        <item quantity="other">Pro gives you %d credits a month.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">You\'ve used this month\'s %1$d Pro credit. It resets on %2$s.</item>
+        <item quantity="other">You\'ve used this month\'s %1$d Pro credits. They reset on %2$s.</item>
+    </plurals>
 </resources>

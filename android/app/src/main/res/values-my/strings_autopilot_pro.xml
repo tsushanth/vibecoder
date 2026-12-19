@@ -1,8 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot သည် Pro ၏ အစိတ်အပိုင်းတစ်ခု ဖြစ်လာပါမည်။ သင်၏ Autopilot သည် %1$s အထိ အခမဲ့ ဆက်ရှိပါမည်။ သင်အတည်ပြုခဲ့သော ပြောင်းလဲမှုများနှင့် ပြန်ဖျက်ရန် ကို အမြဲ အသုံးပြုနိုင်ပါသည်။</string>
-    <string name="autopilot_pro_paused">Autopilot ကို ခဏရပ်ထားသည်။ ပြန်စရန် Pro ရယူပါ။</string>
     <string name="winback_title">VibeBuild Pro ကို %1$d ရက် အခမဲ့ စမ်းသုံးပါ</string>
     <string name="winback_terms">%1$d ရက် အခမဲ့၊ ထို့နောက် တစ်လလျှင် %2$s။ အခမဲ့ရက်များ မကုန်မီ မပယ်ဖျက်ပါက Google Play သည် သင့်ငွေပေးချေမှုနည်းလမ်းမှ ငွေကောက်ခံပါမည်။ Google Play တွင် အချိန်မရွေး ပယ်ဖျက်နိုင်သည်။</string>
     <string name="winback_start">%1$d ရက် အခမဲ့ စတင်ရန်</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="other">ခရက်ဒစ် %1$d ခု ကျန် · %2$s တွင် ပြန်စမည်</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="other">အပတ်စဉ် အကြံတစ်ခုစီသည် ခရက်ဒစ် %d ခု သုံးသည်။</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="other">အတည်ပြုရန် · ခရက်ဒစ် %d ခု</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="other">ဤလ၏ အခမဲ့ Autopilot ခရက်ဒစ် %1$d ခုကို သုံးပြီးပါပြီ။ %2$s တွင် ပြန်စပါမည်။</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="other">Pro ဖြင့် တစ်လလျှင် ခရက်ဒစ် %d ခု ရပါသည်။</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="other">ဤလ၏ Pro ခရက်ဒစ် %1$d ခုကို သုံးပြီးပါပြီ။ %2$s တွင် ပြန်စပါမည်။</item>
+    </plurals>
 </resources>

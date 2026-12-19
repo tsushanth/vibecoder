@@ -1,8 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">O Autopilot vai fazer parte do Pro. Seu Autopilot continua grátis até %1$s. As mudanças que você aprovou e o Desfazer sempre continuam disponíveis.</string>
-    <string name="autopilot_pro_paused">O Autopilot está pausado. Assine o Pro para retomá-lo.</string>
     <string name="winback_title">Experimente o VibeBuild Pro grátis por %1$d dias</string>
     <string name="winback_terms">Grátis por %1$d dias, depois %2$s por mês. O Google Play cobra sua forma de pagamento quando os dias grátis terminam, a menos que você cancele antes. Cancele quando quiser no Google Play.</string>
     <string name="winback_start">Começar %1$d dias grátis</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d crédito restante · renova em %2$s</item>
+        <item quantity="many">%1$d créditos restantes · renovam em %2$s</item>
+        <item quantity="other">%1$d créditos restantes · renovam em %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Cada ideia semanal usa %d crédito.</item>
+        <item quantity="many">Cada ideia semanal usa %d créditos.</item>
+        <item quantity="other">Cada ideia semanal usa %d créditos.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Aprovar · %d crédito</item>
+        <item quantity="many">Aprovar · %d créditos</item>
+        <item quantity="other">Aprovar · %d créditos</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Você usou o %1$d crédito grátis do Autopilot deste mês. Ele renova em %2$s.</item>
+        <item quantity="many">Você usou os %1$d créditos grátis do Autopilot deste mês. Eles renovam em %2$s.</item>
+        <item quantity="other">Você usou os %1$d créditos grátis do Autopilot deste mês. Eles renovam em %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">O Pro dá %d crédito por mês.</item>
+        <item quantity="many">O Pro dá %d créditos por mês.</item>
+        <item quantity="other">O Pro dá %d créditos por mês.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Você usou o %1$d crédito Pro deste mês. Ele renova em %2$s.</item>
+        <item quantity="many">Você usou os %1$d créditos Pro deste mês. Eles renovam em %2$s.</item>
+        <item quantity="other">Você usou os %1$d créditos Pro deste mês. Eles renovam em %2$s.</item>
+    </plurals>
 </resources>

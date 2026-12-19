@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Az Autopilot a Pro része lesz. Az Autopilot számodra %1$s-ig ingyenes marad. A jóváhagyott módosítások és a Visszavonás mindig elérhetők maradnak.</string>
-    <string name="autopilot_pro_paused">Az Autopilot szünetel. A folytatáshoz szerezd be a Pro-t.</string>
     <string name="winback_title">Próbálja ki a VibeBuild Pro-t ingyen %1$d napig</string>
     <string name="winback_terms">%1$d napig ingyenes, utána havi %2$s. A Google Play az ingyenes napok végén megterheli a fizetési módját, hacsak előtte le nem mondja. Bármikor lemondhatja a Google Playen.</string>
     <string name="winback_start">%1$d ingyenes nap indítása</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d kredit maradt · visszaáll: %2$s</item>
+        <item quantity="other">%1$d kredit maradt · visszaáll: %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Minden heti ötlet %d kreditet használ.</item>
+        <item quantity="other">Minden heti ötlet %d kreditet használ.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Jóváhagyás · %d kredit</item>
+        <item quantity="other">Jóváhagyás · %d kredit</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Felhasználtad e havi %1$d ingyenes Autopilot-kreditedet. Visszaáll: %2$s.</item>
+        <item quantity="other">Felhasználtad e havi %1$d ingyenes Autopilot-kreditedet. Visszaáll: %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">A Pro havi %d kreditet ad.</item>
+        <item quantity="other">A Pro havi %d kreditet ad.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Felhasználtad e havi %1$d Pro-kreditedet. Visszaáll: %2$s.</item>
+        <item quantity="other">Felhasználtad e havi %1$d Pro-kreditedet. Visszaáll: %2$s.</item>
+    </plurals>
 </resources>

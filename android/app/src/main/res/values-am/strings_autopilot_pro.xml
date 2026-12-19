@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot የPro አካል እየሆነ ነው። የእርስዎ Autopilot እስከ %1$s ድረስ ነፃ ሆኖ ይቆያል። ያጸደቋቸው ለውጦች እና መቀልበስ ሁልጊዜ ይገኛሉ።</string>
-    <string name="autopilot_pro_paused">Autopilot ቆሟል። ለመቀጠል Pro ያግኙ።</string>
     <string name="winback_title">VibeBuild Pro ን ለ%1$d ቀናት በነጻ ይሞክሩ</string>
     <string name="winback_terms">ለ%1$d ቀናት ነጻ፣ ከዚያ በወር %2$s። ነጻዎቹ ቀናት ከማለቃቸው በፊት ካልሰረዙ Google Play የክፍያ ዘዴዎን ያስከፍላል። በማንኛውም ጊዜ በGoogle Play ይሰርዙ።</string>
     <string name="winback_start">%1$d ቀናት በነጻ ይጀምሩ</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">የቀሩ ክሬዲቶች: %1$d · በ%2$s ይታደሳሉ</item>
+        <item quantity="other">የቀሩ ክሬዲቶች: %1$d · በ%2$s ይታደሳሉ</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">እያንዳንዱ ሳምንታዊ ሀሳብ %d ክሬዲት ይጠቀማል።</item>
+        <item quantity="other">እያንዳንዱ ሳምንታዊ ሀሳብ %d ክሬዲት ይጠቀማል።</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">አጽድቅ · %d ክሬዲት</item>
+        <item quantity="other">አጽድቅ · %d ክሬዲት</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">የዚህን ወር %1$d ነጻ የAutopilot ክሬዲቶች ተጠቅመዋል። በ%2$s ይታደሳሉ።</item>
+        <item quantity="other">የዚህን ወር %1$d ነጻ የAutopilot ክሬዲቶች ተጠቅመዋል። በ%2$s ይታደሳሉ።</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro በወር %d ክሬዲቶች ይሰጥዎታል።</item>
+        <item quantity="other">Pro በወር %d ክሬዲቶች ይሰጥዎታል።</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">የዚህን ወር %1$d Pro ክሬዲቶች ተጠቅመዋል። በ%2$s ይታደሳሉ።</item>
+        <item quantity="other">የዚህን ወር %1$d Pro ክሬዲቶች ተጠቅመዋል። በ%2$s ይታደሳሉ።</item>
+    </plurals>
 </resources>

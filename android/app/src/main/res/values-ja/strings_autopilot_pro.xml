@@ -1,8 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot は Pro の機能になります。あなたの Autopilot は %1$s まで無料のままです。承認した変更と「元に戻す」はいつでも使えます。</string>
-    <string name="autopilot_pro_paused">Autopilot は一時停止中です。再開するには Pro を入手してください。</string>
     <string name="winback_title">VibeBuild Pro を %1$d 日間無料でお試しください</string>
     <string name="winback_terms">%1$d 日間無料、その後は月額 %2$s。無料期間の終了前に解約しない限り、無料期間の終了時に Google Play がお支払い方法に請求します。Google Play でいつでも解約できます。</string>
     <string name="winback_start">%1$d 日間の無料体験を開始</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="other">残り %1$d クレジット · %2$s にリセット</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="other">毎週のアイデア1件につき %d クレジットを使います。</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="other">承認 · %d クレジット</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="other">今月の無料 Autopilot クレジット %1$d 件を使い切りました。%2$s にリセットされます。</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="other">Pro なら毎月 %d クレジットが使えます。</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="other">今月の Pro クレジット %1$d 件を使い切りました。%2$s にリセットされます。</item>
+    </plurals>
 </resources>

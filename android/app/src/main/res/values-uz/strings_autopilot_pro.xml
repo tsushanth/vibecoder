@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot Pro tarkibiga kirmoqda. Autopilot siz uchun %1$s gacha bepul qoladi. Siz tasdiqlagan oʻzgarishlar va Bekor qilish har doim mavjud boʻladi.</string>
-    <string name="autopilot_pro_paused">Autopilot pauza qilingan. Davom ettirish uchun Pro oling.</string>
     <string name="winback_title">VibeBuild Pro’ni %1$d kun bepul sinab ko‘ring</string>
     <string name="winback_terms">%1$d kun bepul, keyin oyiga %2$s. Bepul kunlar tugashidan oldin bekor qilmasangiz, Google Play to‘lov usulingizdan pul yechadi. Istalgan vaqtda Google Play’da bekor qiling.</string>
     <string name="winback_start">%1$d kun bepul boshlash</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d kredit qoldi · %2$s kuni yangilanadi</item>
+        <item quantity="other">%1$d kredit qoldi · %2$s kuni yangilanadi</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Har bir haftalik gʻoya %d kredit sarflaydi.</item>
+        <item quantity="other">Har bir haftalik gʻoya %d kredit sarflaydi.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Tasdiqlash · %d kredit</item>
+        <item quantity="other">Tasdiqlash · %d kredit</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Bu oydagi %1$d ta bepul Autopilot kreditidan foydalandingiz. Ular %2$s kuni yangilanadi.</item>
+        <item quantity="other">Bu oydagi %1$d ta bepul Autopilot kreditidan foydalandingiz. Ular %2$s kuni yangilanadi.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro sizga oyiga %d kredit beradi.</item>
+        <item quantity="other">Pro sizga oyiga %d kredit beradi.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Bu oydagi %1$d ta Pro kreditidan foydalandingiz. Ular %2$s kuni yangilanadi.</item>
+        <item quantity="other">Bu oydagi %1$d ta Pro kreditidan foydalandingiz. Ular %2$s kuni yangilanadi.</item>
+    </plurals>
 </resources>

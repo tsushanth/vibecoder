@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Magiging bahagi na ng Pro ang Autopilot. Mananatiling libre ang iyong Autopilot hanggang %1$s. Laging magagamit ang mga pagbabagong inaprubahan mo at ang I-undo.</string>
-    <string name="autopilot_pro_paused">Naka-pause ang Autopilot. Kunin ang Pro para ituloy ito.</string>
     <string name="winback_title">Subukan ang VibeBuild Pro nang libre sa loob ng %1$d araw</string>
     <string name="winback_terms">Libre sa loob ng %1$d araw, pagkatapos ay %2$s bawat buwan. Sisingilin ng Google Play ang paraan ng pagbabayad mo kapag natapos ang mga libreng araw, maliban kung magkansela ka bago noon. Magkansela anumang oras sa Google Play.</string>
     <string name="winback_start">Simulan ang %1$d araw nang libre</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d credit ang natitira · mare-reset sa %2$s</item>
+        <item quantity="other">%1$d credit ang natitira · mare-reset sa %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Gumagamit ang bawat lingguhang ideya ng %d credit.</item>
+        <item quantity="other">Gumagamit ang bawat lingguhang ideya ng %d credit.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Aprubahan · %d credit</item>
+        <item quantity="other">Aprubahan · %d credit</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Nagamit mo na ang %1$d libreng Autopilot credit ngayong buwan. Mare-reset ang mga ito sa %2$s.</item>
+        <item quantity="other">Nagamit mo na ang %1$d libreng Autopilot credit ngayong buwan. Mare-reset ang mga ito sa %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Binibigyan ka ng Pro ng %d credit kada buwan.</item>
+        <item quantity="other">Binibigyan ka ng Pro ng %d credit kada buwan.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Nagamit mo na ang %1$d Pro credit ngayong buwan. Mare-reset ang mga ito sa %2$s.</item>
+        <item quantity="other">Nagamit mo na ang %1$d Pro credit ngayong buwan. Mare-reset ang mga ito sa %2$s.</item>
+    </plurals>
 </resources>

@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot po bëhet pjesë e Pro. Autopilot yt mbetet falas deri më %1$s. Ndryshimet që miratove dhe Zhbëj mbeten gjithmonë në dispozicion.</string>
-    <string name="autopilot_pro_paused">Autopilot është në pauzë. Merr Pro për ta rifilluar.</string>
     <string name="winback_title">Provoni VibeBuild Pro falas për %1$d ditë</string>
     <string name="winback_terms">Falas për %1$d ditë, pastaj %2$s në muaj. Google Play tarifon metodën tënde të pagesës kur mbarojnë ditët falas, përveç nëse anulon para kësaj. Anulo në çdo kohë në Google Play.</string>
     <string name="winback_start">Fillo %1$d ditë falas</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">Ka mbetur %1$d kredit · rivendoset më %2$s</item>
+        <item quantity="other">Kanë mbetur %1$d kredite · rivendosen më %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Çdo ide javore përdor %d kredit.</item>
+        <item quantity="other">Çdo ide javore përdor %d kredite.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Mirato · %d kredit</item>
+        <item quantity="other">Mirato · %d kredite</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Ke përdorur %1$d kreditin falas të Autopilot për këtë muaj. Rivendoset më %2$s.</item>
+        <item quantity="other">Ke përdorur %1$d kreditet falas të Autopilot për këtë muaj. Rivendosen më %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro të jep %d kredit në muaj.</item>
+        <item quantity="other">Pro të jep %d kredite në muaj.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Ke përdorur %1$d kreditin Pro për këtë muaj. Rivendoset më %2$s.</item>
+        <item quantity="other">Ke përdorur %1$d kreditet Pro për këtë muaj. Rivendosen më %2$s.</item>
+    </plurals>
 </resources>

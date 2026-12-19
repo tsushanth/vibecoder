@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot bliver en del af Pro. Din Autopilot er fortsat gratis indtil %1$s. Ændringer, du har godkendt, og Fortryd er altid tilgængelige.</string>
-    <string name="autopilot_pro_paused">Autopilot er sat på pause. Få Pro for at genoptage den.</string>
     <string name="winback_title">Prøv VibeBuild Pro gratis i %1$d dage</string>
     <string name="winback_terms">Gratis i %1$d dage, derefter %2$s om måneden. Google Play trækker betalingen fra din betalingsmetode, når de gratis dage slutter, medmindre du opsiger før. Opsig når som helst i Google Play.</string>
     <string name="winback_start">Start %1$d dage gratis</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d kredit tilbage · nulstilles %2$s</item>
+        <item quantity="other">%1$d kreditter tilbage · nulstilles %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Hver ugentlig idé bruger %d kredit.</item>
+        <item quantity="other">Hver ugentlig idé bruger %d kreditter.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Godkend · %d kredit</item>
+        <item quantity="other">Godkend · %d kreditter</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Du har brugt denne måneds %1$d gratis Autopilot-kredit. Den nulstilles %2$s.</item>
+        <item quantity="other">Du har brugt denne måneds %1$d gratis Autopilot-kreditter. De nulstilles %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro giver dig %d kredit om måneden.</item>
+        <item quantity="other">Pro giver dig %d kreditter om måneden.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Du har brugt denne måneds %1$d Pro-kredit. Den nulstilles %2$s.</item>
+        <item quantity="other">Du har brugt denne måneds %1$d Pro-kreditter. De nulstilles %2$s.</item>
+    </plurals>
 </resources>

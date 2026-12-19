@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot હવે Pro નો ભાગ બની રહ્યું છે. તમારું Autopilot %1$s સુધી મફત રહેશે. તમે મંજૂર કરેલા ફેરફારો અને પૂર્વવત્ કરો હંમેશા ઉપલબ્ધ રહેશે.</string>
-    <string name="autopilot_pro_paused">Autopilot થોભાવેલું છે. તેને ફરી શરૂ કરવા Pro મેળવો.</string>
     <string name="winback_title">VibeBuild Pro ને %1$d દિવસ મફતમાં અજમાવો</string>
     <string name="winback_terms">%1$d દિવસ મફત, પછી દર મહિને %2$s. મફત દિવસો પૂરા થાય ત્યારે, જો તમે તે પહેલાં રદ ન કરો, તો Google Play તમારી ચુકવણી પદ્ધતિમાંથી ચાર્જ લેશે. Google Play માં ગમે ત્યારે રદ કરો.</string>
     <string name="winback_start">%1$d દિવસ મફત શરૂ કરો</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d ક્રેડિટ બાકી · %2$s એ રીસેટ થશે</item>
+        <item quantity="other">%1$d ક્રેડિટ બાકી · %2$s એ રીસેટ થશે</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">દરેક સાપ્તાહિક આઇડિયા %d ક્રેડિટ વાપરે છે.</item>
+        <item quantity="other">દરેક સાપ્તાહિક આઇડિયા %d ક્રેડિટ વાપરે છે.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">મંજૂર કરો · %d ક્રેડિટ</item>
+        <item quantity="other">મંજૂર કરો · %d ક્રેડિટ</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">તમે આ મહિનાની %1$d મફત Autopilot ક્રેડિટ વાપરી લીધી છે. તે %2$s એ રીસેટ થશે.</item>
+        <item quantity="other">તમે આ મહિનાની %1$d મફત Autopilot ક્રેડિટ વાપરી લીધી છે. તે %2$s એ રીસેટ થશે.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro તમને દર મહિને %d ક્રેડિટ આપે છે.</item>
+        <item quantity="other">Pro તમને દર મહિને %d ક્રેડિટ આપે છે.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">તમે આ મહિનાની %1$d Pro ક્રેડિટ વાપરી લીધી છે. તે %2$s એ રીસેટ થશે.</item>
+        <item quantity="other">તમે આ મહિનાની %1$d Pro ક્રેડિટ વાપરી લીધી છે. તે %2$s એ રીસેટ થશે.</item>
+    </plurals>
 </resources>

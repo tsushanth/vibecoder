@@ -1,8 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot становіцца часткай Pro. Ваш Autopilot застаецца бясплатным да %1$s. Змены, якія вы ўхвалілі, і Адрабіць заўсёды застаюцца даступнымі.</string>
-    <string name="autopilot_pro_paused">Autopilot прыпынены. Атрымайце Pro, каб аднавіць яго.</string>
     <string name="winback_title">Паспрабуйце VibeBuild Pro бясплатна %1$d дзён</string>
     <string name="winback_terms">Бясплатна %1$d дзён, потым %2$s у месяц. Калі вы не скасуеце да заканчэння бясплатных дзён, Google Play спіша плату з вашага спосабу аплаты. Скасаваць можна ў любы час у Google Play.</string>
     <string name="winback_start">Пачаць %1$d дзён бясплатна</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">Засталося крэдытаў: %1$d · абнаўленне %2$s</item>
+        <item quantity="few">Засталося крэдытаў: %1$d · абнаўленне %2$s</item>
+        <item quantity="many">Засталося крэдытаў: %1$d · абнаўленне %2$s</item>
+        <item quantity="other">Засталося крэдытаў: %1$d · абнаўленне %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Кошт кожнай штотыднёвай ідэі ў крэдытах: %d.</item>
+        <item quantity="few">Кошт кожнай штотыднёвай ідэі ў крэдытах: %d.</item>
+        <item quantity="many">Кошт кожнай штотыднёвай ідэі ў крэдытах: %d.</item>
+        <item quantity="other">Кошт кожнай штотыднёвай ідэі ў крэдытах: %d.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Ухваліць · крэдытаў: %d</item>
+        <item quantity="few">Ухваліць · крэдытаў: %d</item>
+        <item quantity="many">Ухваліць · крэдытаў: %d</item>
+        <item quantity="other">Ухваліць · крэдытаў: %d</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Вы выкарысталі бясплатныя крэдыты Autopilot за гэты месяц (усяго: %1$d). Яны абновяцца %2$s.</item>
+        <item quantity="few">Вы выкарысталі бясплатныя крэдыты Autopilot за гэты месяц (усяго: %1$d). Яны абновяцца %2$s.</item>
+        <item quantity="many">Вы выкарысталі бясплатныя крэдыты Autopilot за гэты месяц (усяго: %1$d). Яны абновяцца %2$s.</item>
+        <item quantity="other">Вы выкарысталі бясплатныя крэдыты Autopilot за гэты месяц (усяго: %1$d). Яны абновяцца %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro дае крэдытаў у месяц: %d.</item>
+        <item quantity="few">Pro дае крэдытаў у месяц: %d.</item>
+        <item quantity="many">Pro дае крэдытаў у месяц: %d.</item>
+        <item quantity="other">Pro дае крэдытаў у месяц: %d.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Вы выкарысталі крэдыты Pro за гэты месяц (усяго: %1$d). Яны абновяцца %2$s.</item>
+        <item quantity="few">Вы выкарысталі крэдыты Pro за гэты месяц (усяго: %1$d). Яны абновяцца %2$s.</item>
+        <item quantity="many">Вы выкарысталі крэдыты Pro за гэты месяц (усяго: %1$d). Яны абновяцца %2$s.</item>
+        <item quantity="other">Вы выкарысталі крэдыты Pro за гэты месяц (усяго: %1$d). Яны абновяцца %2$s.</item>
+    </plurals>
 </resources>

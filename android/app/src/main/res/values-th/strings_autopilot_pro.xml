@@ -1,8 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot กำลังจะเป็นส่วนหนึ่งของ Pro Autopilot ของคุณยังใช้ได้ฟรีจนถึง %1$s การเปลี่ยนแปลงที่คุณอนุมัติและการเลิกทำยังใช้ได้เสมอ</string>
-    <string name="autopilot_pro_paused">Autopilot หยุดชั่วคราวอยู่ รับ Pro เพื่อใช้งานต่อ</string>
     <string name="winback_title">ทดลองใช้ VibeBuild Pro ฟรี %1$d วัน</string>
     <string name="winback_terms">ฟรี %1$d วัน จากนั้น %2$s ต่อเดือน Google Play จะเรียกเก็บเงินจากวิธีการชำระเงินของคุณเมื่อวันฟรีสิ้นสุด เว้นแต่คุณจะยกเลิกก่อน ยกเลิกได้ทุกเมื่อใน Google Play</string>
     <string name="winback_start">เริ่มใช้ฟรี %1$d วัน</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="other">เหลือ %1$d เครดิต · รีเซ็ต %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="other">ไอเดียรายสัปดาห์แต่ละครั้งใช้ %d เครดิต</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="other">อนุมัติ · %d เครดิต</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="other">คุณใช้เครดิต Autopilot ฟรี %1$d เครดิตของเดือนนี้หมดแล้ว จะรีเซ็ตในวันที่ %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="other">Pro ให้คุณ %d เครดิตต่อเดือน</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="other">คุณใช้เครดิต Pro %1$d เครดิตของเดือนนี้หมดแล้ว จะรีเซ็ตในวันที่ %2$s</item>
+    </plurals>
 </resources>

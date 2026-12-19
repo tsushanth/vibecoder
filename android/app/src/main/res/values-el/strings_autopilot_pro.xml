@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Το Autopilot γίνεται μέρος του Pro. Το Autopilot σας παραμένει δωρεάν έως %1$s. Οι αλλαγές που εγκρίνατε και η Αναίρεση παραμένουν πάντα διαθέσιμες.</string>
-    <string name="autopilot_pro_paused">Το Autopilot βρίσκεται σε παύση. Αποκτήστε το Pro για να το συνεχίσετε.</string>
     <string name="winback_title">Δοκιμάστε το VibeBuild Pro δωρεάν για %1$d ημέρες</string>
     <string name="winback_terms">Δωρεάν για %1$d ημέρες, μετά %2$s τον μήνα. Το Google Play χρεώνει τον τρόπο πληρωμής σας όταν λήξουν οι δωρεάν ημέρες, εκτός αν ακυρώσετε νωρίτερα. Ακυρώστε οποτεδήποτε στο Google Play.</string>
     <string name="winback_start">Ξεκινήστε %1$d ημέρες δωρεάν</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">Απομένει %1$d πίστωση · επαναφορά στις %2$s</item>
+        <item quantity="other">Απομένουν %1$d πιστώσεις · επαναφορά στις %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Κάθε εβδομαδιαία ιδέα χρησιμοποιεί %d πίστωση.</item>
+        <item quantity="other">Κάθε εβδομαδιαία ιδέα χρησιμοποιεί %d πιστώσεις.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Έγκριση · %d πίστωση</item>
+        <item quantity="other">Έγκριση · %d πιστώσεις</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Χρησιμοποίησες τη %1$d δωρεάν πίστωση Autopilot αυτού του μήνα. Επαναφέρεται στις %2$s.</item>
+        <item quantity="other">Χρησιμοποίησες τις %1$d δωρεάν πιστώσεις Autopilot αυτού του μήνα. Επαναφέρονται στις %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Το Pro σού δίνει %d πίστωση τον μήνα.</item>
+        <item quantity="other">Το Pro σού δίνει %d πιστώσεις τον μήνα.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Χρησιμοποίησες τη %1$d πίστωση Pro αυτού του μήνα. Επαναφέρεται στις %2$s.</item>
+        <item quantity="other">Χρησιμοποίησες τις %1$d πιστώσεις Pro αυτού του μήνα. Επαναφέρονται στις %2$s.</item>
+    </plurals>
 </resources>

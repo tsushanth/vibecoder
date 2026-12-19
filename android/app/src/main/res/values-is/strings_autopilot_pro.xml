@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot verður hluti af Pro. Autopilot er áfram ókeypis fyrir þig til %1$s. Breytingar sem þú samþykktir og Afturkalla verða alltaf í boði.</string>
-    <string name="autopilot_pro_paused">Autopilot er í bið. Fáðu Pro til að halda áfram.</string>
     <string name="winback_title">Prófaðu VibeBuild Pro ókeypis í %1$d daga</string>
     <string name="winback_terms">Ókeypis í %1$d daga, síðan %2$s á mánuði. Google Play rukkar greiðslumátann þinn þegar ókeypis dögunum lýkur nema þú segir upp áður. Segðu upp hvenær sem er í Google Play.</string>
     <string name="winback_start">Byrja %1$d daga ókeypis</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d inneign eftir · endurstillist %2$s</item>
+        <item quantity="other">%1$d inneignir eftir · endurstillast %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Hver vikuleg hugmynd notar %d inneign.</item>
+        <item quantity="other">Hver vikuleg hugmynd notar %d inneignir.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Samþykkja · %d inneign</item>
+        <item quantity="other">Samþykkja · %d inneignir</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Þú hefur notað %1$d ókeypis Autopilot-inneign þessa mánaðar. Hún endurstillist %2$s.</item>
+        <item quantity="other">Þú hefur notað %1$d ókeypis Autopilot-inneignir þessa mánaðar. Þær endurstillast %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro gefur þér %d inneign á mánuði.</item>
+        <item quantity="other">Pro gefur þér %d inneignir á mánuði.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Þú hefur notað %1$d Pro-inneign þessa mánaðar. Hún endurstillist %2$s.</item>
+        <item quantity="other">Þú hefur notað %1$d Pro-inneignir þessa mánaðar. Þær endurstillast %2$s.</item>
+    </plurals>
 </resources>

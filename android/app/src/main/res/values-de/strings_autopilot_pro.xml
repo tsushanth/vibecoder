@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot wird Teil von Pro. Dein Autopilot bleibt bis %1$s kostenlos. Von dir freigegebene Änderungen und Rückgängig bleiben immer verfügbar.</string>
-    <string name="autopilot_pro_paused">Autopilot ist pausiert. Hol dir Pro, um ihn fortzusetzen.</string>
     <string name="winback_title">VibeBuild Pro %1$d Tage kostenlos testen</string>
     <string name="winback_terms">%1$d Tage kostenlos, danach %2$s pro Monat. Google Play belastet deine Zahlungsmethode am Ende der kostenlosen Tage, wenn du nicht vorher kündigst. Jederzeit in Google Play kündbar.</string>
     <string name="winback_start">%1$d Tage kostenlos starten</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">%1$d Credit übrig · wird am %2$s zurückgesetzt</item>
+        <item quantity="other">%1$d Credits übrig · werden am %2$s zurückgesetzt</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Jede wöchentliche Idee kostet %d Credit.</item>
+        <item quantity="other">Jede wöchentliche Idee kostet %d Credits.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Freigeben · %d Credit</item>
+        <item quantity="other">Freigeben · %d Credits</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Du hast den %1$d kostenlosen Autopilot-Credit dieses Monats verbraucht. Er wird am %2$s zurückgesetzt.</item>
+        <item quantity="other">Du hast die %1$d kostenlosen Autopilot-Credits dieses Monats verbraucht. Sie werden am %2$s zurückgesetzt.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Mit Pro bekommst du %d Credit pro Monat.</item>
+        <item quantity="other">Mit Pro bekommst du %d Credits pro Monat.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Du hast den %1$d Pro-Credit dieses Monats verbraucht. Er wird am %2$s zurückgesetzt.</item>
+        <item quantity="other">Du hast die %1$d Pro-Credits dieses Monats verbraucht. Sie werden am %2$s zurückgesetzt.</item>
+    </plurals>
 </resources>

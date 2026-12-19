@@ -1,8 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot tampa Pro dalimi. Jūsų Autopilot lieka nemokamas iki %1$s. Jūsų patvirtinti pakeitimai ir Anuliuoti visada lieka pasiekiami.</string>
-    <string name="autopilot_pro_paused">Autopilot pristabdytas. Įsigykite Pro, kad jį tęstumėte.</string>
     <string name="winback_title">Išbandykite VibeBuild Pro nemokamai %1$d d.</string>
     <string name="winback_terms">Nemokamai %1$d d., vėliau %2$s per mėnesį. Jei neatšauksite prieš pasibaigiant nemokamoms dienoms, Google Play nuskaičiuos mokestį iš jūsų mokėjimo būdo. Atšaukite bet kada „Google Play“.</string>
     <string name="winback_start">Pradėti %1$d d. nemokamai</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">Liko kreditų: %1$d · atnaujinama %2$s</item>
+        <item quantity="few">Liko kreditų: %1$d · atnaujinama %2$s</item>
+        <item quantity="many">Liko kreditų: %1$d · atnaujinama %2$s</item>
+        <item quantity="other">Liko kreditų: %1$d · atnaujinama %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Kiekvienos savaitės idėjos kaina kreditais: %d.</item>
+        <item quantity="few">Kiekvienos savaitės idėjos kaina kreditais: %d.</item>
+        <item quantity="many">Kiekvienos savaitės idėjos kaina kreditais: %d.</item>
+        <item quantity="other">Kiekvienos savaitės idėjos kaina kreditais: %d.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Patvirtinti · kreditai: %d</item>
+        <item quantity="few">Patvirtinti · kreditai: %d</item>
+        <item quantity="many">Patvirtinti · kreditai: %d</item>
+        <item quantity="other">Patvirtinti · kreditai: %d</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Išnaudojote šio mėnesio nemokamus Autopilot kreditus (iš viso: %1$d). Jie atsinaujins %2$s.</item>
+        <item quantity="few">Išnaudojote šio mėnesio nemokamus Autopilot kreditus (iš viso: %1$d). Jie atsinaujins %2$s.</item>
+        <item quantity="many">Išnaudojote šio mėnesio nemokamus Autopilot kreditus (iš viso: %1$d). Jie atsinaujins %2$s.</item>
+        <item quantity="other">Išnaudojote šio mėnesio nemokamus Autopilot kreditus (iš viso: %1$d). Jie atsinaujins %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Su Pro kreditų per mėnesį: %d.</item>
+        <item quantity="few">Su Pro kreditų per mėnesį: %d.</item>
+        <item quantity="many">Su Pro kreditų per mėnesį: %d.</item>
+        <item quantity="other">Su Pro kreditų per mėnesį: %d.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Išnaudojote šio mėnesio Pro kreditus (iš viso: %1$d). Jie atsinaujins %2$s.</item>
+        <item quantity="few">Išnaudojote šio mėnesio Pro kreditus (iš viso: %1$d). Jie atsinaujins %2$s.</item>
+        <item quantity="many">Išnaudojote šio mėnesio Pro kreditus (iš viso: %1$d). Jie atsinaujins %2$s.</item>
+        <item quantity="other">Išnaudojote šio mėnesio Pro kreditus (iš viso: %1$d). Jie atsinaujins %2$s.</item>
+    </plurals>
 </resources>

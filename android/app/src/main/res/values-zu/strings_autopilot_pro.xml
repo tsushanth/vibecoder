@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">I-Autopilot isiba yingxenye ye-Pro. I-Autopilot yakho ihlala imahhala kuze kube ngu-%1$s. Izinguquko ozigunyazile kanye nokuthi Hlehlisa kuhlala kutholakala njalo.</string>
-    <string name="autopilot_pro_paused">I-Autopilot imisiwe okwesikhashana. Thola i-Pro ukuze uyiqhubeke.</string>
     <string name="winback_title">Zama i-VibeBuild Pro mahhala izinsuku ezingu-%1$d</string>
     <string name="winback_terms">Mahhala izinsuku ezingu-%1$d, bese kuba ngu-%2$s ngenyanga. I-Google Play izokhokhisa indlela yakho yokukhokha lapho izinsuku zamahhala ziphela, ngaphandle uma ukhansela ngaphambi kwalokho. Khansela noma nini ku-Google Play.</string>
     <string name="winback_start">Qala izinsuku ezingu-%1$d mahhala</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">Amakhredithi asele: %1$d · azosethwa kabusha ngo-%2$s</item>
+        <item quantity="other">Amakhredithi asele: %1$d · azosethwa kabusha ngo-%2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Umqondo ngamunye wamasonto onke usebenzisa amakhredithi angu-%d.</item>
+        <item quantity="other">Umqondo ngamunye wamasonto onke usebenzisa amakhredithi angu-%d.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Gunyaza · amakhredithi angu-%d</item>
+        <item quantity="other">Gunyaza · amakhredithi angu-%d</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Usuwasebenzise amakhredithi angu-%1$d e-Autopilot amahhala alenyanga. Azosethwa kabusha ngo-%2$s.</item>
+        <item quantity="other">Usuwasebenzise amakhredithi angu-%1$d e-Autopilot amahhala alenyanga. Azosethwa kabusha ngo-%2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">I-Pro ikunika amakhredithi angu-%d ngenyanga.</item>
+        <item quantity="other">I-Pro ikunika amakhredithi angu-%d ngenyanga.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Usuwasebenzise amakhredithi angu-%1$d e-Pro alenyanga. Azosethwa kabusha ngo-%2$s.</item>
+        <item quantity="other">Usuwasebenzise amakhredithi angu-%1$d e-Pro alenyanga. Azosethwa kabusha ngo-%2$s.</item>
+    </plurals>
 </resources>

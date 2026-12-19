@@ -18,13 +18,31 @@ data class AutopilotStatusDto(
     @SerializedName("needs_pro") val needsPro: Boolean? = null,
     /** True only while the server's Pro gate (AUTOPILOT_PRO_GATE) is on. Missing = false: the card then looks exactly as before. */
     @SerializedName("pro_gate") val proGate: Boolean? = null,
-    /** On, but the creator is not Pro and past any grandfather window: no new proposals. Undo, skip and history still work. */
+    /** On, but too few credits left for the next idea (free or Pro): no new proposals. Undo, skip and history still work. */
     @SerializedName("paused") val paused: Boolean? = null,
-    /** Until when a creator who had Autopilot on before the gate keeps it free (ISO time), or null. */
-    @SerializedName("grandfathered_until") val grandfatheredUntil: String? = null,
+    /** This month's Autopilot credits. Null whenever pro_gate is false. */
+    @SerializedName("credits") val credits: AutopilotCreditsDto? = null,
     @SerializedName("now") val now: Map<String, Double?>? = null,
     @SerializedName("current") val current: AutopilotProposalDto? = null,
     @SerializedName("history") val history: List<AutopilotProposalDto?>? = null
+)
+
+/** credits: { plan, left, grant, spent, resets_at, cost: { idea, change, undo }, pro_grant }. */
+data class AutopilotCreditsDto(
+    @SerializedName("plan") val plan: String? = null,
+    @SerializedName("left") val left: Double? = null,
+    @SerializedName("grant") val grant: Double? = null,
+    @SerializedName("spent") val spent: Double? = null,
+    /** The first instant of next month, UTC (ISO time). */
+    @SerializedName("resets_at") val resetsAt: String? = null,
+    @SerializedName("cost") val cost: AutopilotCostDto? = null,
+    @SerializedName("pro_grant") val proGrant: Double? = null
+)
+
+data class AutopilotCostDto(
+    @SerializedName("idea") val idea: Double? = null,
+    @SerializedName("change") val change: Double? = null,
+    @SerializedName("undo") val undo: Double? = null
 )
 
 data class AutopilotProposalDto(
@@ -130,11 +148,10 @@ data class AutopilotStatus(
     val now: Map<AutopilotGoal, Int>,
     val current: AutopilotProposal?,
     val history: List<AutopilotProposal>,
-    /** The Pro gate is on. While false, [paused] and [grandfatheredUntil] are always false/null and nothing about Pro is added. */
+    /** The Pro gate is on. While false, [paused] and [credits] are always false/null and nothing about Pro or credits is added. */
     val proGate: Boolean = false,
     val paused: Boolean = false,
-    /** "yyyy-MM-dd", or null. */
-    val grandfatheredUntil: String? = null
+    val credits: AutopilotCredits? = null
 ) {
     /** The card polls while a change is being made. */
     val shouldPoll: Boolean get() = current?.status == AutopilotProposalStatus.MAKING
@@ -151,22 +168,52 @@ sealed class AutopilotResult {
     data class Clear(val before: Int, val after: Int, val percent: Int?) : AutopilotResult()
 }
 
-/** The notice at the top of the card, only while the Pro gate is on. */
-sealed class AutopilotProNotice {
-    /** "Your Autopilot stays free until [until]" ("yyyy-MM-dd"). */
-    data class Grandfathered(val until: String) : AutopilotProNotice()
-    /** "Autopilot is paused. Get Pro to resume it." */
-    data object Paused : AutopilotProNotice()
+enum class AutopilotPlan { FREE, PRO }
+
+/** This month's Autopilot credits (Pro gate on only). [resetsAt] is the UTC day they reset, "yyyy-MM-dd". */
+data class AutopilotCredits(
+    val plan: AutopilotPlan,
+    val left: Int,
+    val grant: Int,
+    val spent: Int,
+    val resetsAt: String,
+    val ideaCost: Int,
+    val changeCost: Int,
+    val proGrant: Int
+)
+
+/** The plain explanation shown when the credits ran out (needs_pro, paused, or a 402). */
+sealed class AutopilotOutOfCredits {
+    /** "You've used this month's [grant] free Autopilot credits. They reset on [resetsAt]. Pro gives you [proGrant] credits a month." */
+    data class Free(val grant: Int, val resetsAt: String, val proGrant: Int) : AutopilotOutOfCredits()
+    /** "You've used this month's [grant] Pro credits. They reset on [resetsAt]." No buy button. */
+    data class Pro(val grant: Int, val resetsAt: String) : AutopilotOutOfCredits()
 }
 
-/** What the card adds for Pro: a notice, a Get Pro button, a place for the win-back offer, and whether the "next idea" line hides. */
-data class AutopilotProView(val notice: AutopilotProNotice?, val showBuyPro: Boolean, val offerSlot: Boolean, val hideWaiting: Boolean) {
-    companion object { val NONE = AutopilotProView(notice = null, showBuyPro = false, offerSlot = false, hideWaiting = false) }
+/**
+ * What the card adds while the Pro gate is on: the balance line ([balance]), each action's cost ([ideaCost] near the switch and goal
+ * picker, [approveCost] on the Approve button; Undo is free and shows none), the explanation at zero ([out]), the Get Pro button and the
+ * place for the win-back offer (free plan at zero only), whether the "next idea" line hides, and whether the card's own error line hides
+ * because [out] already explains it. [NONE] (gate off) adds nothing.
+ */
+data class AutopilotProView(
+    val balance: AutopilotCredits?,
+    val ideaCost: Int?,
+    val approveCost: Int?,
+    val out: AutopilotOutOfCredits?,
+    val showBuyPro: Boolean,
+    val offerSlot: Boolean,
+    val hideWaiting: Boolean,
+    val hideError: Boolean
+) {
+    companion object {
+        val NONE = AutopilotProView(balance = null, ideaCost = null, approveCost = null, out = null, showBuyPro = false, offerSlot = false, hideWaiting = false, hideError = false)
+    }
 }
 
 /** What the card shows for a failed call: one of these words, never server text. */
 enum class AutopilotError(val code: String) {
-    NOT_PUBLISHED("not_published"), NO_SIGN_IN("no_sign_in"), NEEDS_PRO("needs_pro"), LATER_CHANGES("later_changes"), EXPIRED("expired"),
+    NOT_PUBLISHED("not_published"), NO_SIGN_IN("no_sign_in"), NEEDS_PRO("needs_pro"), NO_CREDITS("no_credits"), LATER_CHANGES("later_changes"), EXPIRED("expired"),
     NOT_OPEN("not_open"), CANNOT_UNDO("cannot_undo"), REVERT_FAILED("revert_failed"), GENERIC("generic");
     companion object { fun of(code: String?): AutopilotError = entries.firstOrNull { it.code == code && it != GENERIC } ?: GENERIC }
 }
@@ -176,6 +223,10 @@ object Autopilot {
     private val DAY = Regex("^\\d{4}-\\d{2}-\\d{2}")
     const val MAX_HISTORY = 8
     const val POLL_MS = 4_000L
+    const val DEFAULT_FREE_GRANT = 20
+    const val DEFAULT_PRO_GRANT = 250
+    const val DEFAULT_IDEA_COST = 1
+    const val DEFAULT_CHANGE_COST = 3
 
     private fun day(v: String?): String? = v?.takeIf { DAY.containsMatchIn(it) }?.take(10)
     private fun count(v: Double?): Int? = v?.takeIf { it.isFinite() }?.roundToInt()
@@ -218,25 +269,59 @@ object Autopilot {
             history = d.history.orEmpty().mapNotNull { parseProposal(it) }.take(MAX_HISTORY),
             proGate = proGate,
             paused = proGate && d.paused == true,
-            grandfatheredUntil = if (proGate) day(d.grandfatheredUntil) else null
+            credits = if (proGate) parseCredits(d.credits) else null
+        )
+    }
+
+    /** Null unless plan, left and resets_at are all usable; the rest fall back to today's defaults. */
+    fun parseCredits(d: AutopilotCreditsDto?): AutopilotCredits? {
+        if (d == null) return null
+        val plan = when (d.plan) { "free" -> AutopilotPlan.FREE; "pro" -> AutopilotPlan.PRO; else -> return null }
+        val left = count(d.left)?.coerceAtLeast(0) ?: return null
+        val resetsAt = day(d.resetsAt) ?: return null
+        val proGrant = count(d.proGrant)?.takeIf { it > 0 } ?: DEFAULT_PRO_GRANT
+        return AutopilotCredits(
+            plan = plan, left = left,
+            grant = count(d.grant)?.takeIf { it > 0 } ?: if (plan == AutopilotPlan.PRO) proGrant else DEFAULT_FREE_GRANT,
+            spent = count(d.spent)?.coerceAtLeast(0) ?: 0,
+            resetsAt = resetsAt,
+            ideaCost = count(d.cost?.idea)?.takeIf { it > 0 } ?: DEFAULT_IDEA_COST,
+            changeCost = count(d.cost?.change)?.takeIf { it > 0 } ?: DEFAULT_CHANGE_COST,
+            proGrant = proGrant
         )
     }
 
     /**
-     * The Pro additions to the card. Everything is off unless the server's Pro gate is on, so with pro_gate false or missing the card
-     * looks and behaves exactly as before. [error] is the card's last action error (a 402 answers { code: needs_pro }).
+     * The Pro and credit additions to the card. Everything is off unless the server's Pro gate is on, so with pro_gate false or missing
+     * the card looks and behaves exactly as before. [error] is the card's last action error: a 402 answers { code: needs_pro } (free
+     * plan) or { code: no_credits } (Pro).
      */
     fun proView(s: AutopilotStatus, error: AutopilotError? = null): AutopilotProView {
         if (!s.proGate) return AutopilotProView.NONE
-        val notice = when {
-            s.paused -> AutopilotProNotice.Paused
-            s.grandfatheredUntil != null -> AutopilotProNotice.Grandfathered(s.grandfatheredUntil)
-            else -> null
+        // The needs-Pro state the card already shows: off, published, needs_pro. Off and unpublished keeps the "publish first" line only.
+        val needsPro = s.needsPro && (s.enabled || s.published)
+        val creditError = error == AutopilotError.NEEDS_PRO || error == AutopilotError.NO_CREDITS
+        val atZero = needsPro || s.paused || creditError
+        val c = s.credits
+        if (c == null) {
+            // Gate on but no usable credits block: no numbers to show, so keep #546's behaviour (Get Pro on needs_pro, paused or 402).
+            val buy = atZero && error != AutopilotError.NO_CREDITS
+            return AutopilotProView.NONE.copy(showBuyPro = buy, offerSlot = buy, hideWaiting = s.paused)
         }
-        // The needs-Pro state is the one the card already shows: off, published, needs_pro.
-        val needsPro = !s.enabled && s.published && s.needsPro
-        val buy = s.paused || needsPro || error == AutopilotError.NEEDS_PRO
-        return AutopilotProView(notice = notice, showBuyPro = buy, offerSlot = buy, hideWaiting = s.paused)
+        val plan = when (error) {
+            AutopilotError.NEEDS_PRO -> AutopilotPlan.FREE
+            AutopilotError.NO_CREDITS -> AutopilotPlan.PRO
+            else -> c.plan
+        }
+        val out = if (!atZero) null else when (plan) {
+            AutopilotPlan.FREE -> AutopilotOutOfCredits.Free(grant = c.grant, resetsAt = c.resetsAt, proGrant = c.proGrant)
+            AutopilotPlan.PRO -> AutopilotOutOfCredits.Pro(grant = c.grant, resetsAt = c.resetsAt)
+        }
+        val buy = out is AutopilotOutOfCredits.Free
+        return AutopilotProView(
+            balance = c, ideaCost = c.ideaCost, approveCost = c.changeCost, out = out,
+            showBuyPro = buy, offerSlot = buy, hideWaiting = s.paused, hideError = out != null && creditError
+        )
     }
 
     /** Same rule as web resultLine(): made and waiting -> the date results come; too few -> numbers only; early/clear -> with percent. */

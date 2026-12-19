@@ -1,8 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autopilot_pro_grandfathered">Autopilot postaje dio Pro paketa. Vaš Autopilot ostaje besplatan do %1$s. Promjene koje ste odobrili i Poništi uvijek ostaju dostupni.</string>
-    <string name="autopilot_pro_paused">Autopilot je pauziran. Nabavite Pro da ga nastavite.</string>
     <string name="winback_title">Isprobajte VibeBuild Pro besplatno %1$d dana</string>
     <string name="winback_terms">Besplatno %1$d dana, zatim %2$s mjesečno. Google Play naplaćuje vaš način plaćanja kada besplatni dani završe, osim ako ne otkažete prije toga. Otkažite bilo kada u Google Playu.</string>
     <string name="winback_start">Započnite %1$d dana besplatno</string>
+    <plurals name="autopilot_credits_left">
+        <item quantity="one">Preostalo kredita: %1$d · obnavljanje %2$s</item>
+        <item quantity="few">Preostalo kredita: %1$d · obnavljanje %2$s</item>
+        <item quantity="other">Preostalo kredita: %1$d · obnavljanje %2$s</item>
+    </plurals>
+    <plurals name="autopilot_credits_idea_cost">
+        <item quantity="one">Cijena svake sedmične ideje u kreditima: %d.</item>
+        <item quantity="few">Cijena svake sedmične ideje u kreditima: %d.</item>
+        <item quantity="other">Cijena svake sedmične ideje u kreditima: %d.</item>
+    </plurals>
+    <plurals name="autopilot_approve_cost">
+        <item quantity="one">Odobri · krediti: %d</item>
+        <item quantity="few">Odobri · krediti: %d</item>
+        <item quantity="other">Odobri · krediti: %d</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_free">
+        <item quantity="one">Iskoristili ste besplatne Autopilot kredite za ovaj mjesec (ukupno: %1$d). Obnavljaju se %2$s.</item>
+        <item quantity="few">Iskoristili ste besplatne Autopilot kredite za ovaj mjesec (ukupno: %1$d). Obnavljaju se %2$s.</item>
+        <item quantity="other">Iskoristili ste besplatne Autopilot kredite za ovaj mjesec (ukupno: %1$d). Obnavljaju se %2$s.</item>
+    </plurals>
+    <plurals name="autopilot_credits_pro_grant">
+        <item quantity="one">Pro vam daje kredita mjesečno: %d.</item>
+        <item quantity="few">Pro vam daje kredita mjesečno: %d.</item>
+        <item quantity="other">Pro vam daje kredita mjesečno: %d.</item>
+    </plurals>
+    <plurals name="autopilot_credits_out_pro">
+        <item quantity="one">Iskoristili ste Pro kredite za ovaj mjesec (ukupno: %1$d). Obnavljaju se %2$s.</item>
+        <item quantity="few">Iskoristili ste Pro kredite za ovaj mjesec (ukupno: %1$d). Obnavljaju se %2$s.</item>
+        <item quantity="other">Iskoristili ste Pro kredite za ovaj mjesec (ukupno: %1$d). Obnavljaju se %2$s.</item>
+    </plurals>
 </resources>

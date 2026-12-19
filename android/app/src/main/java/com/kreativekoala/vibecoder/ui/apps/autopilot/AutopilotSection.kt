@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -26,7 +27,8 @@ import com.kreativekoala.vibecoder.R
 import com.kreativekoala.vibecoder.data.model.Autopilot
 import com.kreativekoala.vibecoder.data.model.AutopilotError
 import com.kreativekoala.vibecoder.data.model.AutopilotGoal
-import com.kreativekoala.vibecoder.data.model.AutopilotProNotice
+import com.kreativekoala.vibecoder.data.model.AutopilotCredits
+import com.kreativekoala.vibecoder.data.model.AutopilotOutOfCredits
 import com.kreativekoala.vibecoder.data.model.AutopilotProposal
 import com.kreativekoala.vibecoder.data.model.AutopilotProposalStatus
 import com.kreativekoala.vibecoder.data.model.AutopilotResult
@@ -107,14 +109,17 @@ fun AutopilotSection(
                 }
             }
 
-            pro.notice?.let { ProNotice(it) }
+            pro.balance?.let { Balance(it) }
 
             GoalPicker(s, busy = ui.busy, onPick = c::setGoal)
+            pro.ideaCost?.let {
+                Text(pluralStringResource(R.plurals.autopilot_credits_idea_cost, it, it), style = MaterialTheme.typography.bodySmall, color = TextTertiary)
+            }
 
             if (!s.enabled) {
                 when {
                     !s.published -> Text(stringResource(R.string.autopilot_error_not_published), style = MaterialTheme.typography.bodySmall, color = VibeOrange)
-                    s.needsPro -> Text(stringResource(R.string.autopilot_error_needs_pro), style = MaterialTheme.typography.bodySmall, color = VibeOrange)
+                    s.needsPro -> if (pro.out == null) Text(stringResource(R.string.autopilot_error_needs_pro), style = MaterialTheme.typography.bodySmall, color = VibeOrange)
                     else -> Button(onClick = c::turnOn, enabled = !ui.busy, colors = ButtonDefaults.buttonColors(containerColor = VibePurple), shape = RoundedCornerShape(10.dp)) {
                         Text(stringResource(R.string.autopilot_turn_on))
                     }
@@ -123,10 +128,12 @@ fun AutopilotSection(
                 Text(stringResource(R.string.autopilot_now, s.now[s.goal] ?: 0, stringResource(metricRes(s.goal))), style = MaterialTheme.typography.bodySmall, color = TextTertiary)
                 val cur = s.current
                 if (cur == null) { if (!pro.hideWaiting) Text(stringResource(R.string.autopilot_waiting), style = MaterialTheme.typography.bodySmall, color = TextSecondary) }
-                else Current(cur, busy = ui.busy, onApprove = { c.approve(cur.id) }, onSkip = { c.skip(cur.id) }, onUndo = { c.undo(cur.id) })
+                else Current(cur, busy = ui.busy, approveCost = pro.approveCost, onApprove = { c.approve(cur.id) }, onSkip = { c.skip(cur.id) }, onUndo = { c.undo(cur.id) })
             }
 
-            ui.error?.let { e ->
+            pro.out?.let { OutOfCredits(it) }
+
+            ui.error?.takeUnless { pro.hideError }?.let { e ->
                 Text(stringResource(errorRes(e)), style = MaterialTheme.typography.bodySmall, color = VibeOrange,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
@@ -143,12 +150,20 @@ fun AutopilotSection(
     }
 }
 
-/** The Pro notice at the top of the card (Pro gate on only). Undo and history stay usable in every state. */
+/** "{left} credits left · resets {date}" (Pro gate on only). */
 @Composable
-private fun ProNotice(n: AutopilotProNotice) {
-    val text = when (n) {
-        is AutopilotProNotice.Grandfathered -> stringResource(R.string.autopilot_pro_grandfathered, shortDate(n.until, withYear = true))
-        AutopilotProNotice.Paused -> stringResource(R.string.autopilot_pro_paused)
+private fun Balance(c: AutopilotCredits) {
+    Text(pluralStringResource(R.plurals.autopilot_credits_left, c.left, c.left, shortDate(c.resetsAt)),
+        style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+}
+
+/** The plain explanation when the month's credits ran out (Pro gate on only). Undo and history stay usable in every state. */
+@Composable
+private fun OutOfCredits(o: AutopilotOutOfCredits) {
+    val text = when (o) {
+        is AutopilotOutOfCredits.Free -> pluralStringResource(R.plurals.autopilot_credits_out_free, o.grant, o.grant, shortDate(o.resetsAt)) + " " +
+            pluralStringResource(R.plurals.autopilot_credits_pro_grant, o.proGrant, o.proGrant)
+        is AutopilotOutOfCredits.Pro -> pluralStringResource(R.plurals.autopilot_credits_out_pro, o.grant, o.grant, shortDate(o.resetsAt))
     }
     Text(
         text, style = MaterialTheme.typography.bodySmall, color = TextPrimary,
@@ -181,7 +196,7 @@ private fun GoalPicker(s: AutopilotStatus, busy: Boolean, onPick: (AutopilotGoal
 }
 
 @Composable
-private fun Current(p: AutopilotProposal, busy: Boolean, onApprove: () -> Unit, onSkip: () -> Unit, onUndo: () -> Unit) {
+private fun Current(p: AutopilotProposal, busy: Boolean, approveCost: Int?, onApprove: () -> Unit, onSkip: () -> Unit, onUndo: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().background(DarkSurface, RoundedCornerShape(10.dp)).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -193,7 +208,8 @@ private fun Current(p: AutopilotProposal, busy: Boolean, onApprove: () -> Unit, 
             AutopilotProposalStatus.PROPOSED -> {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = onApprove, enabled = !busy, colors = ButtonDefaults.buttonColors(containerColor = VibePurple), shape = RoundedCornerShape(10.dp), modifier = Modifier.weight(1f, fill = false)) {
-                        Text(stringResource(R.string.autopilot_approve))
+                        // Gate on: "Approve · 3 credits". Gate off: the label as before.
+                        Text(approveCost?.let { pluralStringResource(R.plurals.autopilot_approve_cost, it, it) } ?: stringResource(R.string.autopilot_approve))
                     }
                     OutlinedButton(onClick = onSkip, enabled = !busy, shape = RoundedCornerShape(10.dp)) { Text(stringResource(R.string.autopilot_skip)) }
                 }
@@ -307,6 +323,8 @@ private fun shortDate(day: String, withYear: Boolean = false): String {
     AutopilotError.NOT_PUBLISHED -> R.string.autopilot_error_not_published
     AutopilotError.NO_SIGN_IN -> R.string.autopilot_error_no_sign_in
     AutopilotError.NEEDS_PRO -> R.string.autopilot_error_needs_pro
+    // Only sent while the Pro gate is on, where the out-of-credits explanation replaces this line; a plain fallback otherwise.
+    AutopilotError.NO_CREDITS -> R.string.autopilot_error_generic
     AutopilotError.LATER_CHANGES -> R.string.autopilot_error_later_changes
     AutopilotError.EXPIRED -> R.string.autopilot_error_expired
     AutopilotError.NOT_OPEN -> R.string.autopilot_error_not_open
