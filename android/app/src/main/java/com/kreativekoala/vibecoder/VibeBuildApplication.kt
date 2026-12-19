@@ -55,6 +55,9 @@ class VibeBuildApplication : Application() {
         // Initialize RatingKit
         RatingKit.init(this, appId = "vibebuild", config = RatingConfig.VIBEBUILD)
 
+        // "Update available / What's new" card from the per-app changelog feed (RatingKit-Android :whatsnew).
+        com.kreativekoala.whatsnew.WhatsNew.init(this)
+
         // Initialize RevenueCat
         Purchases.logLevel = if (BuildConfig.DEBUG) LogLevel.DEBUG else LogLevel.WARN
         Purchases.configure(
