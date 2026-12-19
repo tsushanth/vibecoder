@@ -1,6 +1,16 @@
+# R8 rules for the release build (minify on since 2026-12-18).
+# Libraries (OkHttp, Retrofit 2.11, Ktor, Supabase, Hilt, Coil, Compose, coroutines,
+# kotlinx.serialization, DataStore, Credential Manager, RevenueCat, Firebase) ship their
+# own consumer rules, so they are not kept wholesale here: blanket -keep on them is what
+# kept the DEX unobfuscated. Add a rule only for something R8 actually breaks.
+
+# Keep line numbers so Play can deobfuscate crash stack traces with mapping.txt.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+
 # Retrofit
 -keepattributes Signature, InnerClasses, EnclosingMethod
--keepattributes RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations
+-keepattributes RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations, AnnotationDefault
 -keepclassmembers,allowshrinking,allowobfuscation interface * {
     @retrofit2.http.* <methods>;
 }
@@ -10,55 +20,33 @@
 -dontwarn retrofit2.KotlinExtensions
 -dontwarn retrofit2.KotlinExtensions$*
 
-# Gson
--keepattributes Signature
--keepattributes *Annotation*
+# Gson models: Gson reads fields by name and most models have no @SerializedName.
+# Retrofit request/response types and the SSE events all live in data.model.
 -keep class com.kreativekoala.vibecoder.data.model.** { *; }
--keep class com.google.gson.** { *; }
+# Other Gson-serialized classes outside data.model.
+-keep class com.kreativekoala.vibecoder.ui.create.TweakTurn { *; }
+-keep class com.kreativekoala.vibecoder.data.repository.**ErrBody { *; }
+-keep,allowobfuscation,allowshrinking class com.google.gson.reflect.TypeToken
+-keep,allowobfuscation,allowshrinking class * extends com.google.gson.reflect.TypeToken
 
-# OkHttp
--dontwarn okhttp3.**
--dontwarn okio.**
--keep class okhttp3.** { *; }
+# Room (also WorkManager's own database) creates <Db>_Impl by reflection with its no-arg
+# constructor. The room-runtime 2.6.1 consumer rule keeps the class but, in R8 full mode,
+# not its constructor, so WorkManager crashed at startup.
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
 
-# Supabase / Ktor
--keep class io.github.jan.supabase.** { *; }
--keep class io.ktor.** { *; }
--dontwarn io.ktor.**
+# Firebase finds component registrars by name from the manifest; keep their no-arg
+# constructors so the -ktx registrars load.
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }
 
-# Hilt
--keep class dagger.hilt.** { *; }
+# WebView JavaScript bridges.
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
 
-# Credential Manager / Google Sign-In
--keep class androidx.credentials.** { *; }
--keep class com.google.android.libraries.identity.** { *; }
--dontwarn com.google.android.libraries.identity.**
-
-# Coil
--keep class coil.** { *; }
--dontwarn coil.**
-
-# Coroutines
--keep class kotlinx.coroutines.** { *; }
--dontwarn kotlinx.coroutines.**
-
-# Kotlin Serialization
--keep class kotlinx.serialization.** { *; }
--dontwarn kotlinx.serialization.**
-
-# DataStore
--keep class androidx.datastore.** { *; }
-
-# Compose
--keep class androidx.compose.** { *; }
-
-# Strip debug logs in release
 -assumenosideeffects class android.util.Log {
     public static int d(...);
     public static int v(...);
 }
-
-# TikTok SDK
 -dontwarn com.android.installreferrer.api.InstallReferrerClient$Builder
 -dontwarn com.android.installreferrer.api.InstallReferrerClient
 -dontwarn com.android.installreferrer.api.InstallReferrerStateListener

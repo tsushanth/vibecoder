@@ -67,8 +67,10 @@ android {
         release {
             buildConfigField("boolean", "LIFECYCLE_DEFAULT", (project.findProperty("lifecycleDefault") as String?) ?: "true")
             buildConfigField("String", "LIFECYCLE_VERSION", "\"${defaultConfig.versionName}\"")
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // R8 shrink + obfuscate (Play flags DEX obfuscation below threshold). mapping.txt goes
+            // into the bundle, so Play deobfuscates crashes. Keep rules: proguard-rules.pro.
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
