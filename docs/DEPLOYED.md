@@ -1,5 +1,35 @@
 # Deployed releases (Play)
 
+## 2026-12-19 ~05:13 UTC Monthly $500 loss-budget alerts and cost guard fails closed: API v169 (PR #557)
+
+- **API** `vibecoder-api` v168 -> **v169**, image `registry.fly.io/vibecoder-api:deployment-01MA6BE8A01W1XGAZCGX8APXTT`, `flyctl deploy
+  --remote-only` from a clean detached worktree of origin/main **830e7907** (#557). `backend/` tree `dddbd5de` equals origin/main's. /api/health 200.
+- D4 (owner): $500 per UTC month (`VIBEBUILD_MONTHLY_BUDGET_USD`, not set; the default applies). Alerts at 50% and 80% of month-to-date booked
+  spend, once each per month, via the failure reporter (`capacity:vibebuild_month_budget_50pct` / `_80pct`); checked every 10 minutes.
+  Month to date at deploy: $59.68 booked (12%). Counts the cost guard's ledger only (not vibe-proxy app AI, not hosting). See docs/PRICING.md.
+- D5 (owner): when the spend ledger can't be read, enforce mode refuses new priced AI work with 503 `budget_unavailable` and alerts
+  (`capacity:vibebuild_budget_store_closed`). apk, save and fork still pass. **Rollback:** `flyctl secrets set VIBEBUILD_BUDGET_FAIL_OPEN=true -a vibecoder-api`
+  (new secret, not set now).
+- No migration, no secret changed. claudevin: `deploy-notes` and `deployed` had nothing to record.
+
+## 2026-12-19 ~02:55 UTC Autopilot Pro gate ON: API v168 (secrets only)
+
+- New secrets (both new, none overwritten): `AUTOPILOT_GATE_START=2026-12-19T02:54:44Z` (nothing before it is charged) and
+  `AUTOPILOT_PRO_GATE=true`. Same code as v167 (main 639340d5).
+- Checked on the machine: a free account gets plan free, 20 left, grant 20, resets 2027-01-01; a Pro account gets 250. /api/health 200;
+  `/api/me/autopilot-credits` 401 signed out. Play production was 2.7.20 (96) at 100% and live on the store page before the gate went on.
+- **Rollback:** `flyctl secrets unset AUTOPILOT_PRO_GATE -a vibecoder-api` (credits stop showing and charging; everything stays free).
+
+## 2026-12-19 ~02:54 UTC Store-purchase safety net: API v167 (PR #555)
+
+- `vibecoder-api` v166 -> **v167**, image `registry.fly.io/vibecoder-api:deployment-01MA63F89YTW67N1QAQXJ1SCGC`, from a clean worktree of
+  origin/main **639340d5** (`--depot=false` after a Depot 401).
+- A RevenueCat purchase that is neither applied nor `skipped:other_active_source` logs `[billing] PAID PURCHASE NOT APPLIED` and reports
+  `billing:revenuecat_purchase_not_applied`. A daily audit (5 min after boot, then every 24 h) compares RC `pro` entitlements (40 days) with
+  Pro rows and reports `billing:revenuecat_entitled_not_pro`.
+- v166 (before it): new secret `REVENUECAT_SECRET_API_KEY` (RC v1 key "vibecoder-api backend v1"). RevenueCat webhook "vibecoder-api billing"
+  -> `/api/webhooks/revenuecat` with the existing `REVENUECAT_WEBHOOK_AUTH`; its TEST event was applied at 01:53:46Z.
+
 ## 2026-12-19 ~01:47 UTC Android 2.7.20 (96) production 100% (one-time Autopilot credits notice) and API v165 (PR #552) (tag `play/2.7.20-96`)
 
 - **API** `vibecoder-api` v164 -> **v165**, image `registry.fly.io/vibecoder-api:deployment-01MA5Z1KKYE8TFYSC6SWM7F4JG`, `flyctl deploy --remote-only`
