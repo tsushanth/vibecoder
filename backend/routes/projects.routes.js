@@ -1,4 +1,5 @@
 import { clientIp } from '../lib/clientIp.js';
+import { onceRefund, refundsFailedChange } from '../lib/allowanceRefund.js';
 import { isWorkerKey } from '../lib/workerKey.js';
 import { deployServerHeaders } from '../lib/deployServerAuth.js';
 import { apkHostFor } from '../lib/apkHost.js';
@@ -735,6 +736,7 @@ async function proxyWorkerSSE(workerResponse, res, {
                             // so a multi-day outage (every build dying at startup) went unnoticed.
                             reportFailure(`${label}:worker_error`, new Error(String(parsed.error || 'worker reported an error').slice(0, 300)));
                             if (trace) trace.workerError = String(parsed.error || 'worker reported an error');
+                            if (trace && typeof parsed.committed === 'boolean') trace.workerCommitted = parsed.committed; // a change: whether it reached the app
                             if (onError) {
                                 await onError(parsed, res);
                             } else {
@@ -2752,11 +2754,13 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         const mayChangeNothing = process.env.NOTHING_TO_CHANGE_ENABLED !== 'false';
         const showsAnswers = process.env.ANSWERS_ENABLED === 'true' && clientCan(req, 'answer');
         const used = opened ? null : await recordUsage(userId, ACTION_TYPES.tweak, id);
-        const uncount = async () => {
+        // Gives this request's change back once (lib/allowanceRefund.js): a second call for the same request (a retry, a repeated
+        // failure path) does nothing, so the person's count can never be given back twice or drop below what they used.
+        const uncount = onceRefund(async () => {
             if (!used?.usageId) return;
             const { error } = await supabase.from('subscription_usage').delete().eq('id', used.usageId);
             if (error) console.warn(`[tweak] change not given back code=${error.code || 'none'}`);
-        };
+        });
         const notCounted = async () => { await cost.release(); await uncount(); };
         change = changeLog.started(id, req.body.tweakDescription);
         console.log(`[tweak] Usage recorded for user ${userId} on project ${id}`);
@@ -2881,7 +2885,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
             onReply: mayAnswerHere || mayChangeNothing ? async (parsed, res) => {
                 const text = cleanReply(parsed.reply);
                 const nothingChanged = mayChangeNothing && parsed.nothingChanged === true;
-                if (!text || !(nothingChanged || mayAnswerHere)) { tweakDone('tweak_failed', 'NO_RESULT'); res.write(`data: ${JSON.stringify({ type: 'error', error: 'Could not apply the change. Please try again.' })}\n\n`); return; }
+                if (!text || !(nothingChanged || mayAnswerHere)) { tweakDone('tweak_failed', 'NO_RESULT'); await uncount(); res.write(`data: ${JSON.stringify({ type: 'error', error: 'Could not apply the change. Please try again.' })}\n\n`); return; }
                 if (nothingChanged) {
                     unchangedEvent();
                     const free = await giveBackUnchanged();
@@ -2989,7 +2993,12 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
             }
         });
 
-        if (!resultReceived) tweakDone('tweak_failed', tweakTrace.workerError ? 'WORKER_ERROR' : 'NO_RESULT');
+        if (!resultReceived) {
+            tweakDone('tweak_failed', tweakTrace.workerError ? 'WORKER_ERROR' : 'NO_RESULT');
+            // Owner, 19 Dec (#483): a change that failed and committed nothing does not count against the person's changes.
+            // Only the allowance is given back: the money the attempt cost stays booked in the cost guard.
+            if (refundsFailedChange(tweakTrace)) await uncount();
+        }
         res.end();
 
     } catch (error) {
