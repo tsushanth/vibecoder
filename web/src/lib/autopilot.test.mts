@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseAutopilotStatus, parseProposal, resultLine, shouldPoll, errorKey } from './autopilot.ts';
+import { parseAutopilotStatus, parseCredits, parseProposal, resultLine, shouldPoll, errorKey } from './autopilot.ts';
 
 const ID = '00000000-0000-4000-8000-000000000001';
 const P = { id: ID, goal: 'visitors', status: 'measured', change_text: 'Make the first screen clearer', reason: 'Most visitors leave in seconds.', risk: 'layout', created_at: '2026-12-21T09:00:00Z', made_at: '2026-12-21T10:00:00Z', before_value: 30, before_visitors: 30, after_value: 45, after_visitors: 45, verdict: 'early', change_percent: 50, can_undo: true };
@@ -41,4 +41,18 @@ test('error keys: known codes keep their own words, anything else is generic', (
   assert.equal(errorKey('later_changes'), 'later_changes');
   assert.equal(errorKey('server_error'), 'generic');
   assert.equal(errorKey(undefined), 'generic');
+});
+
+test('credits: shown only while the Pro gate is on; junk falls back to safe numbers', () => {
+  const base = { available: true, enabled: false, goal: 'visitors', goals: ['visitors'], published: true, now: {} };
+  const off = parseAutopilotStatus({ ...base, pro_gate: false, credits: { plan: 'free', left: 20, grant: 20 } });
+  assert.ok(off && off.available && off.credits === null);
+  const on = parseAutopilotStatus({ ...base, pro_gate: true, needs_pro: true, credits: { plan: 'free', left: 0, grant: 20, resets_at: '2027-01-01T00:00:00Z', cost: { idea: 1, change: 3, undo: 0 }, pro_grant: 250 } });
+  assert.ok(on && on.available);
+  if (!on || !on.available) return;
+  assert.deepEqual(on.credits, { plan: 'free', left: 0, grant: 20, resetsAt: '2027-01-01T00:00:00Z', cost: { idea: 1, change: 3 }, proGrant: 250 });
+  assert.equal(parseCredits({ left: 'x', grant: 20 }), null);
+  assert.equal(parseCredits({ left: -4, grant: 250, plan: 'pro', cost: {} })?.left, 0);
+  assert.deepEqual(parseCredits({ left: 5, grant: 250, plan: 'pro', cost: {} })?.cost, { idea: 1, change: 3 });
+  assert.equal(errorKey('no_credits'), 'no_credits');
 });

@@ -163,7 +163,9 @@ export function costConfig(env = process.env) {
         userHourly: Object.fromEntries(Object.entries(USER_HOURLY).map(([k, d]) => [k, intOf(env[`COST_USER_${k.toUpperCase()}_PER_HOUR`], d, 1, 500)])),
         // The baseline for callers who proved nothing (per ADDRESS, every mode). Same defaults as the per-person caps; tune on their own.
         unprovedHourly: Object.fromEntries(Object.entries(USER_HOURLY).map(([k, d]) => [k, intOf(env[`COST_UNPROVED_${k.toUpperCase()}_PER_HOUR`], intOf(env[`COST_USER_${k.toUpperCase()}_PER_HOUR`], d, 1, 500), 1, 500)])),
-        userDaily: { retry: intOf(env.COST_USER_RETRY_PER_DAY, 20, 1, 500) },
+        // Per-person daily caps (UTC day). tweak: 150 changes a day per account (owner decision 2026-12-18, docs/PRICING.md); about $1.80
+        // a day at the mean change cost, so one account cannot run up an unbounded bill. COST_USER_TWEAK_PER_DAY can change it.
+        userDaily: { retry: intOf(env.COST_USER_RETRY_PER_DAY, 20, 1, 500), tweak: intOf(env.COST_USER_TWEAK_PER_DAY, 150, 1, 5000) },
     };
 }
 
@@ -378,12 +380,19 @@ export function createCostStats({ now = () => Date.now(), log = console.log, log
 const REFUSALS = {
     ip_limit: { status: 429, error: 'Too many requests from this network right now. Please try again in a while.', refusal: 'limit' },
     user_hourly: { status: 429, error: 'You are doing that too often. Please try again in a while.', refusal: 'hourly_limit' },
-    user_daily: { status: 429, error: 'You have reached the limit for today. Please try again tomorrow.', refusal: 'daily_limit' },
+    user_daily: { status: 429, error: "You have reached today's limit. It resets at midnight UTC; please try again then.", refusal: 'daily_limit' },
     daily_capacity: { status: 429, error: 'Building is very busy right now. Please try again later.', refusal: 'limit', retryAfter: 1800 },
     paused: { status: 503, error: 'Building is paused for a short while. Please try again later.', refusal: 'paused', retryAfter: 600 },
     budget_unavailable: { status: 503, error: 'Building is temporarily unavailable. Please try again in a few minutes.', refusal: 'unavailable', retryAfter: 120 },
 };
-const refusalBody = (decision) => ({ ok: false, decision, status: REFUSALS[decision].status, retryAfter: REFUSALS[decision].retryAfter, refusal: REFUSALS[decision].refusal, body: { error: REFUSALS[decision].error, code: decision } });
+// user_daily: Retry-After is the time to the next UTC midnight, when the day's count resets, and the body says when (resets_at).
+const nextUtcMidnight = (ms) => { const d = new Date(ms); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1); };
+const refusalBody = (decision, nowMs = Date.now()) => {
+    const daily = decision === 'user_daily';
+    const reset = daily ? nextUtcMidnight(nowMs) : null;
+    return { ok: false, decision, status: REFUSALS[decision].status, retryAfter: daily ? Math.max(1, Math.ceil((reset - nowMs) / 1000)) : REFUSALS[decision].retryAfter,
+        refusal: REFUSALS[decision].refusal, body: { error: REFUSALS[decision].error, code: decision, ...(daily && { resets_at: new Date(reset).toISOString() }) } };
+};
 
 // ---- The guard ---------------------------------------------------------------------------------------------------------------------
 
@@ -552,7 +561,7 @@ export function createCostGuard({
         const enforce = c.userMode === 'enforce';
         const block = (decision) => {
             note(kind, enforce ? decision : `would_${decision}`, c.userMode, req);
-            if (enforce) { hold.release(); return refusalBody(decision); }
+            if (enforce) { hold.release(); return refusalBody(decision, now()); }
             return null;
         };
         if (proved && USER_HOURLY[kind]) {

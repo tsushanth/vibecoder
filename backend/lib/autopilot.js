@@ -10,9 +10,17 @@
 //   AUTOPILOT_PRO_GATE    "true" = Autopilot needs Pro (docs/PRICING.md): switching it on, new weekly proposals and approving a proposal
 //                         made after the gate started. Off by default: charging is off until the owner decides. Never gated: undo, skip,
 //                         measuring and the card's history.
-//   AUTOPILOT_GATE_START  ISO time the gate started. An app whose Autopilot setting was made and switched on before it keeps Autopilot free
-//                         for AUTOPILOT_GRANDFATHER_DAYS (default 14) after it, and a proposal made before it can still be approved.
-//                         Unset with the gate on: no grandfathering at all.
+//   Credits (owner 2026-12-18: "map the cost to credits and give them fixed credits they can see"). Only while the gate is on. Every account
+//   gets a fixed monthly grant (UTC calendar month, no roll-over); Pro gets a larger one. 1 credit = $0.01 of our cost. Each action has a
+//   fixed price set from its measured 90th percentile, shown before it runs; never charged afterwards:
+//     a weekly idea (proposal call, claude-haiku-4-5)      1 credit   (measured 2026-12: mean $0.0057, max $0.0060; bounded by max_tokens)
+//     approving an idea (one change on the build server)  3 credits  (outcomes.jsonl 19 Nov to 18 Dec, 659 changes: mean $0.0119, p90 $0.0208,
+//                                                                     p95 $0.0274)
+//     undo, skip, measuring, history                      free
+//   A change that fails is not charged; an idea dropped by the rules (never shown) is not charged.
+//   AUTOPILOT_CREDITS_FREE (default 20: five idea + change cycles), AUTOPILOT_CREDITS_PRO (default 250: $2.50 at the credit price, about 29%
+//   of the $8.49 kept from $9.99 after Google's 15%), AUTOPILOT_CREDIT_COST_IDEA (1), AUTOPILOT_CREDIT_COST_CHANGE (3).
+//   AUTOPILOT_GATE_START  optional ISO time the gate started: actions before it are never charged (the month's count starts there).
 //   AUTOPILOT_MINUTE      minute of the hour for the sweep (default 7, before the notification job at 17).
 // No fully automatic mode in v1: every change waits for the creator.
 //
@@ -49,26 +57,30 @@ export function autopilotConfig(env = process.env) {
     const allowlist = new Set(String(env.AUTOPILOT_ALLOWLIST || '').split(/[\s,]+/).map((s) => s.trim().toLowerCase()).filter((s) => UUID.test(s)));
     const minute = Math.min(59, Math.max(0, Number.parseInt(env.AUTOPILOT_MINUTE ?? '7', 10) || 0));
     const startMs = Date.parse(String(env.AUTOPILOT_GATE_START ?? '').trim());
-    const days = Number.parseInt(String(env.AUTOPILOT_GRANDFATHER_DAYS ?? '').trim(), 10);
-    return { mode, allowlist, proGate: truthy(env.AUTOPILOT_PRO_GATE), minute,
-        gateStart: Number.isFinite(startMs) ? startMs : null, grandfatherDays: Number.isInteger(days) && days >= 0 ? days : 14 };
+    const int = (v, d) => { const n = Number.parseInt(String(v ?? '').trim(), 10); return Number.isInteger(n) && n >= 0 ? n : d; };
+    return { mode, allowlist, proGate: truthy(env.AUTOPILOT_PRO_GATE), minute, gateStart: Number.isFinite(startMs) ? startMs : null,
+        credits: { free: int(env.AUTOPILOT_CREDITS_FREE, 20), pro: int(env.AUTOPILOT_CREDITS_PRO, 250),
+            idea: Math.max(1, int(env.AUTOPILOT_CREDIT_COST_IDEA, 1)), change: Math.max(1, int(env.AUTOPILOT_CREDIT_COST_CHANGE, 3)) } };
 }
 
-/**
- * When an app's Autopilot stays free after the gate started, as ms since epoch, or null. Only for a setting made before the gate start
- * and switched on now (switching it on again later needs Pro, see configure), and only while the gate is on.
- */
-export function grandfatheredUntil(setting, cfg = autopilotConfig()) {
-    if (!cfg.proGate || cfg.gateStart == null || !setting?.enabled) return null;
-    const made = Date.parse(String(setting.created_at || ''));
-    if (!Number.isFinite(made) || made >= cfg.gateStart) return null;
-    return cfg.gateStart + cfg.grandfatherDays * DAY;
+/** The UTC calendar month of `ms`: { from, next } as ISO times. */
+export function monthOf(ms) {
+    const d = new Date(ms);
+    return { from: new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)).toISOString(), next: new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)).toISOString() };
 }
-/** A proposal made before the gate started can still be approved (it was offered for free). */
-export function madeBeforeGate(proposal, cfg = autopilotConfig()) {
-    if (cfg.gateStart == null) return false;
-    const t = Date.parse(String(proposal?.created_at || ''));
-    return Number.isFinite(t) && t < cfg.gateStart;
+/** Statuses of an approved idea whose change ran (or is running): charged. 'failed' is given back. */
+export const CHARGED_CHANGE = Object.freeze(['making', 'made', 'measured', 'reverted']);
+/**
+ * Credits spent since `fromIso` from the creator's proposal rows ({ status, created_at, decided_at }): an idea shown = cost.idea,
+ * a change made or running = cost.change. Dropped ideas and failed changes cost nothing.
+ */
+export function creditsSpent(rows, fromIso, cost) {
+    let spent = 0;
+    for (const r of rows || []) {
+        if (r.status !== 'dropped' && String(r.created_at || '') >= fromIso) spent += cost.idea;
+        if (CHARGED_CHANGE.includes(r.status) && String(r.decided_at || '') >= fromIso) spent += cost.change;
+    }
+    return spent;
 }
 export const GATE_SURFACES = Object.freeze(['card', 'android', 'web', 'sweep', 'approve', 'api']);
 const surfaceOf = (s) => (GATE_SURFACES.includes(s) ? s : 'api');
@@ -218,6 +230,11 @@ export function supabaseAutopilotStore(client) {
         async enabledSettings(limit = 500) { return must(await client.from(SETTINGS).select('*').eq('enabled', true).order('updated_at', { ascending: true }).limit(limit)); },
         async proposals(projectId, limit = 10) { return must(await client.from(PROPOSALS).select('*').eq('project_id', projectId).order('created_at', { ascending: false }).limit(limit)); },
         async proposal(id) { return must(await client.from(PROPOSALS).select('*').eq('id', id).maybeSingle()); },
+        /** The creator's proposal rows that may cost credits since `fromIso` (made or decided then). */
+        async creditRows(userId, fromIso) {
+            return must(await client.from(PROPOSALS).select('status, created_at, decided_at').eq('user_id', userId)
+                .or(`created_at.gte."${fromIso}",decided_at.gte."${fromIso}"`).limit(2000));
+        },
         /** Inserts; { duplicate: true } when this week already has one or another is open. */
         async insertProposal(row) {
             const { data, error } = await client.from(PROPOSALS).insert(row).select('*').single();
@@ -328,13 +345,22 @@ export function createAutopilot({ store, costGuard, changes, isPro = async () =>
         gateHits.set(key, true);
         emit('autopilot_gate_hit', userId, { needs_pro: true, surface: surfaceOf(surface) });
     };
-    /** Pro, or not gated: { pro, until } where until is the grandfather end (ms) or null. */
-    async function access(userId, setting, c) {
-        if (!c.proGate) return { pro: true, until: null };
+    /**
+     * This person's Autopilot credits for the month. Gate off: { gated: false } and nothing is counted or shown.
+     * @returns {Promise<{ gated: false } | { gated: true, pro: boolean, grant: number, spent: number, left: number, resets: string, cost: { idea: number, change: number } }>}
+     */
+    async function credits(userId, c) {
+        if (!c.proGate) return { gated: false };
         const pro = await isPro(userId).catch(() => false);
-        const g = grandfatheredUntil(setting, c);
-        return { pro, until: g != null && now() < g ? g : null };
+        const m = monthOf(now());
+        const from = c.gateStart != null && c.gateStart > Date.parse(m.from) ? new Date(c.gateStart).toISOString() : m.from;
+        const spent = creditsSpent(await store.creditRows(userId, from), from, c.credits);
+        const grant = pro ? c.credits.pro : c.credits.free;
+        return { gated: true, pro, grant, spent, left: Math.max(0, grant - spent), resets: m.next, cost: { ...c.credits } };
     }
+    const short = (a, need) => a.gated && a.left < need;
+    /** The 402 for not enough credits: needs_pro for a free account (Pro adds credits), no_credits for Pro (wait for the reset). */
+    const outOf = (a, need) => new AutopilotError(a.pro ? 'no_credits' : 'needs_pro', 402, { reason: 'credits', cost: need, left: a.left, resetsAt: a.resets });
 
     async function ownedProject(projectId, userId) {
         if (!UUID.test(String(projectId || ''))) throw new AutopilotError('not_found', 404);
@@ -360,11 +386,12 @@ export function createAutopilot({ store, costGuard, changes, isPro = async () =>
         const t = now();
         const last7 = await store.metric(projectId, addDays(dayOf(t), -6), dayOf(t)).catch(() => ({}));
         const code = codeExcerpt(project.bundle, 200_000);
-        const { pro, until } = await access(userId, setting, c);
+        const a = await credits(userId, c);
         const current = proposals.find((p) => OPEN.includes(p.status)) || null;
-        const needsPro = c.proGate && !pro && until == null;
-        // Switched on, not Pro and past any grandfather window: no new proposals (undo, skip and history still work).
-        const paused = needsPro && !!setting?.enabled;
+        const out = short(a, c.credits.idea);
+        const needsPro = out && !a.pro;
+        // Switched on but too few credits for the next idea: no new proposals (undo, skip and history still work).
+        const paused = out && !!setting?.enabled;
         if (needsPro && project.published_url) gateHit(userId, surface);
         return {
             available: true,
@@ -375,7 +402,11 @@ export function createAutopilot({ store, costGuard, changes, isPro = async () =>
             needs_pro: needsPro,
             pro_gate: c.proGate,
             paused,
-            grandfathered_until: c.proGate && !pro && until != null ? new Date(until).toISOString() : null,
+            grandfathered_until: null, // kept for app versions that read it (always null: credits replaced the grace window)
+            needs_pro_reason: needsPro ? 'credits' : null,
+            // Shown only while the gate is on: the balance, the monthly grant, when it resets and what each action costs.
+            credits: a.gated ? { plan: a.pro ? 'pro' : 'free', left: a.left, grant: a.grant, spent: a.spent, resets_at: a.resets,
+                cost: { idea: a.cost.idea, change: a.cost.change, undo: 0 }, pro_grant: c.credits.pro } : null,
             now: { visitors: Number(last7.visitors) || 0, returning: Number(last7.returning) || 0, signups: Number(last7.signups) || 0 },
             current: publicProposal(current, t),
             history: proposals.filter((p) => p !== current && p.status !== 'dropped').slice(0, 8).map((p) => publicProposal(p, t)),
@@ -392,10 +423,10 @@ export function createAutopilot({ store, costGuard, changes, isPro = async () =>
         if (!GOALS.includes(next.goal)) throw new AutopilotError('bad_goal');
         if (next.enabled && !project.published_url) throw new AutopilotError('not_published', 409);
         if (next.goal === 'signups' && !usesAuth(codeExcerpt(project.bundle, 200_000))) throw new AutopilotError('no_sign_in', 409);
-        if (next.enabled && c.proGate) {
-            // A grandfathered app that stays on may still change its goal; switching on (again) needs Pro.
-            const a = await access(userId, prev, c);
-            if (!a.pro && !(prev?.enabled && a.until != null)) { gateHit(userId, surface); throw new AutopilotError('needs_pro', 402); }
+        if (next.enabled && !prev?.enabled && c.proGate) {
+            // Switching on needs credits for at least one idea. An app already on may always change its goal.
+            const a = await credits(userId, c);
+            if (short(a, c.credits.idea)) { if (!a.pro) gateHit(userId, surface); throw outOf(a, c.credits.idea); }
         }
         const saved = await store.saveSetting(next);
         if (next.enabled !== !!prev?.enabled) emit(next.enabled ? 'autopilot_on' : 'autopilot_off', userId, { goal: next.goal });
@@ -441,8 +472,8 @@ export function createAutopilot({ store, costGuard, changes, isPro = async () =>
         if (history.some((p) => p.week === week)) return { skipped: 'this_week' };
         const c = cfg();
         if (c.proGate) {
-            const a = await access(setting.user_id, setting, c);
-            if (!a.pro && a.until == null) { gateHit(setting.user_id, 'sweep'); return { skipped: 'needs_pro' }; }
+            const a = await credits(setting.user_id, c);
+            if (short(a, c.credits.idea)) { if (!a.pro) gateHit(setting.user_id, 'sweep'); return { skipped: 'no_credits' }; }
         }
         const code = codeExcerpt(project.bundle, MAX_CODE_CHARS);
         if (!code) return { skipped: 'no_code' };
@@ -490,9 +521,10 @@ export function createAutopilot({ store, costGuard, changes, isPro = async () =>
         if (p.status !== 'proposed') throw new AutopilotError('not_open', 409, { current: p.status });
         if (now() - Date.parse(p.created_at) > PROPOSAL_DAYS * DAY) { await store.moveProposal(p.id, ['proposed'], { status: 'expired' }); throw new AutopilotError('expired', 409); }
         const c = cfg();
-        if (c.proGate && !madeBeforeGate(p, c)) {
-            const a = await access(userId, await store.setting(projectId), c);
-            if (!a.pro && a.until == null) { gateHit(userId, 'approve'); throw new AutopilotError('needs_pro', 402); }
+        if (c.proGate) {
+            // The change costs credits, shown on the Approve button before it runs.
+            const a = await credits(userId, c);
+            if (short(a, c.credits.change)) { if (!a.pro) gateHit(userId, 'approve'); throw outOf(a, c.credits.change); }
         }
         const t = now(); const w = beforeWindow(t);
         const before = await store.metric(projectId, w.from, w.to);

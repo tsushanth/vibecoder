@@ -63,7 +63,16 @@
       "not_open": "這個建議已不再開放。",
       "cannot_undo": "這項變更無法在這裡復原了，請使用版本清單。",
       "revert_failed": "復原失敗。請再試一次，或使用版本清單。",
-      "generic": "發生問題，請再試一次。"
-    }
+      "generic": "發生問題，請再試一次。",
+      "no_credits": "本月剩餘點數不足。"
+    },
+    "credits": {
+      "left": "剩餘 {count} 點數，{date} 重設",
+      "costs": "一個建議花費 {idea} 點數，核准一次修改花費 {change} 點數。復原免費，修改失敗會退回點數。",
+      "outFree": "你已用完本月的免費點數，{date} 恢復。Pro 每月有 {count} 點數。",
+      "outPro": "你已用完本月的點數，{date} 恢復。",
+      "getPro": "升級 Pro：每月 {count} 點數"
+    },
+    "approveCost": "核准並修改（{count} 點數）"
   }
 }

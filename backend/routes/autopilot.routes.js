@@ -1,8 +1,9 @@
 // Autopilot (docs/AUTOPILOT.md, lib/autopilot.js). Creator routes, mounted at /api/projects/:id/autopilot, identity from the verified
 // access token only:
 //   GET    /  [?surface=android|web]           -> { available:false } | { available, enabled, goal, goals, published, needs_pro, pro_gate, paused,
-//                                                 grandfathered_until, now, current, history }
-//   402 { code: 'needs_pro' } from PUT (switching on) and approve when the Pro gate is on (AUTOPILOT_PRO_GATE; lib/autopilot.js)
+//                                                 grandfathered_until (always null), needs_pro_reason, credits (null while the gate is off:
+//                                                 { plan, left, grant, spent, resets_at, cost: { idea, change, undo }, pro_grant }), now, current, history }
+//   402 { code: 'needs_pro' | 'no_credits', reason: 'credits', cost, left, resets_at } from PUT (switching on) and approve when the Pro gate is on (AUTOPILOT_PRO_GATE; lib/autopilot.js)
 //   PUT    /            { enabled, goal, lang } -> the saved setting
 //   POST   /proposals/:pid/approve              -> 202 { proposal }   (the change runs in the background; poll GET)
 //   POST   /proposals/:pid/skip                 -> { proposal }
@@ -20,7 +21,7 @@ import { reportFailure } from '../lib/failureReporter.js';
 import { AutopilotError, MISSING, publicProposal } from '../lib/autopilot.js';
 
 function fail(res, e, report, where) {
-    if (e instanceof AutopilotError) return res.status(e.status).json({ error: e.code, code: e.code, ...(e.laterChanges && { laterChanges: true }), ...(e.current && { status: e.current }) });
+    if (e instanceof AutopilotError) return res.status(e.status).json({ error: e.code, code: e.code, ...(e.laterChanges && { laterChanges: true }), ...(e.current && { status: e.current }), ...(e.reason && { reason: e.reason }), ...(e.cost != null && { cost: e.cost, left: e.left, resets_at: e.resetsAt }) });
     if (MISSING(e)) return res.status(503).json({ error: 'not_available', code: 'not_available' });
     report(`autopilot:${where}`, new Error('autopilot request failed'), { code: String(e?.code || e?.name || 'none').slice(0, 20) });
     return res.status(500).json({ error: 'server_error', code: 'server_error' });

@@ -45,6 +45,7 @@ function memStore({ project = {}, metrics = () => ({ visitors: 5, returning: 1, 
         async byStatus(statuses) { return st.proposals.filter((p) => statuses.includes(p.status)).map((p) => ({ ...p })); },
         async recent() { return [...st.proposals].reverse().map((p) => ({ ...p })); },
         async metric(pid, from, to) { st.metricCalls.push([from, to]); return metrics(from, to); },
+        async creditRows() { return []; },
         now: () => T0,
     };
     return api;
@@ -200,9 +201,11 @@ test('not on the allowlist / not the owner / sign-ups without sign-in / Pro gate
     assert.deepEqual((await s.ap.status(PID, OWNER)).goals, ['visitors', 'returning']);
     const a = setup({ project: { bundle: AUTH_BUNDLE } });
     assert.deepEqual((await a.ap.status(PID, OWNER)).goals, ['visitors', 'signups', 'returning']);
+    // Pro gate on: every account has monthly credits (autopilotGate.test.mjs covers running out), so a fresh account may switch on.
     const pro = setup({ env: { AUTOPILOT_PRO_GATE: 'true' } });
-    await assert.rejects(pro.ap.configure(PID, OWNER, { enabled: true }), { code: 'needs_pro' });
-    assert.equal((await pro.ap.status(PID, OWNER)).needs_pro, true);
+    await pro.ap.configure(PID, OWNER, { enabled: true });
+    assert.equal((await pro.ap.status(PID, OWNER)).needs_pro, false);
+    assert.equal((await pro.ap.status(PID, OWNER)).credits.grant, 20);
     const paid = setup({ env: { AUTOPILOT_PRO_GATE: 'true' }, isPro: async () => true });
     await paid.ap.configure(PID, OWNER, { enabled: true });
     assert.equal((await setup().ap.status(PID, OWNER)).needs_pro, false, 'gate off: nobody needs Pro');
