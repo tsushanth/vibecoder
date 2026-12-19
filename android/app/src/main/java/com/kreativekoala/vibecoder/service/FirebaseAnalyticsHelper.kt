@@ -171,6 +171,13 @@ object FirebaseAnalyticsHelper {
 
     // Core Logging
 
+    /** "Enjoying VibeBuild?" events (RatingKit-Android :enjoy). Never carries the typed text; has_text is a boolean. */
+    fun logEnjoyEvent(name: String, params: Map<String, String>) {
+        val b = Bundle()
+        for ((k, v) in params) if (k == "has_text") b.putBoolean(k, v.toBoolean()) else b.putString(k, v)
+        logEvent(name, b)
+    }
+
     private fun logEvent(eventName: String, params: Bundle? = null) {
         if (!isInitialized) {
             Log.w(TAG, "Firebase Analytics not initialized, skipping event: $eventName")
