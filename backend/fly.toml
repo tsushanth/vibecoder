@@ -5,6 +5,7 @@ primary_region = "iad"
   dockerfile = "Dockerfile"
 
 [env]
+  BUILD_REPORT_ENABLED = "true"
   # the dedicated Stripe customer-portal configuration for VibeBuild Pro (not a secret)
   STRIPE_PORTAL_CONFIGURATION_ID = "bpc_1UOBBOKFBTQTkmztwLXvhEnp"
 
