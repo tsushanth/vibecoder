@@ -38,3 +38,12 @@ test('storeBuildCheck: no check, a missing column, or a thrown error never fails
     assert.equal(await quiet(() => storeBuildCheck(fakeDb({ error: { code: '42703' } }), 'p1', { browser: 'passed' })), false);
     assert.equal(await quiet(() => storeBuildCheck(fakeDb(new Error('net')), 'p1', { browser: 'passed' })), false);
 });
+
+test('picture-only reports use the same opt-in and retain no free text', async () => {
+    const db = fakeDb({ error: null });
+    const env = { BUILD_REPORT_ENABLED: 'true' };
+    assert.equal(await storeBuildCheck(db, 'p', { picture: 'image_unreadable' }, { env: {} }), false);
+    assert.equal(await storeBuildCheck(db, 'p', { picture: 'other' }, { env }), false);
+    assert.equal(await storeBuildCheck(db, 'p', { picture: 'image_unreadable' }, { env }), true);
+    assert.equal(db.calls[0].payload.build_check.picture, 'image_unreadable');
+});

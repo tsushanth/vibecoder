@@ -170,9 +170,10 @@ export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH,
  *  problems the delivered draft still had (a repair that did no better), so a failed last check is not reported as a pass. */
 export function checkSummary(status, unresolved) {
     const browser = status?.browser;
-    if (!['passed', 'failed', 'unavailable', 'not_run'].includes(browser)) return undefined;
+    const picture = ['not_sent', 'image_unreadable', 'image_too_large'].includes(status?.picture) ? status.picture : undefined;
+    if (!['passed', 'failed', 'unavailable', 'not_run'].includes(browser)) return picture ? { picture } : undefined;
     const left = Array.isArray(unresolved) ? unresolved.length : 0;
-    return { browser: left && browser === 'passed' ? 'failed' : browser, ...(status.reason && { reason: status.reason }), unresolved: left };
+    return { ...(picture && { picture }), browser: left && browser === 'passed' ? 'failed' : browser, ...(status.reason && { reason: status.reason }), unresolved: left };
 }
 
 /** The files the browser check loads: the app as it will ship, plus the real SDK. Accounts, tables and uploads run against an

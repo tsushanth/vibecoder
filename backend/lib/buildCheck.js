@@ -1,6 +1,6 @@
 // What the build server's headless browser check of a new app came to (worker/lib/browsercheck.js checkSummary), kept on the
 // project row in `build_check` (migration 20261218000100). The worker is trusted, but the value is still reduced to a fixed shape
-// so nothing else is ever stored. Data only: it never changes whether the app ships or what anyone sees.
+// so nothing else is ever stored. Optional creator notes never change whether the app ships.
 
 import { normalizeSelfTest, selfTestOn } from './selfTest.js';
 
@@ -20,14 +20,38 @@ export async function storeBuildCheck(supabase, projectId, raw, { selfTest = nul
     const base = normalizeBuildCheck(raw);
     const tested = selfTestOn(env) ? normalizeSelfTest(selfTest) : null;
     const check = base || tested ? { ...(base || { at: new Date().toISOString() }), ...(tested && { selfTest: tested }) } : null;
-    if (!check) return false;
+    const picture = buildReportOn(env) && pictureNotes.has(raw?.picture) ? raw.picture : null;
+    if (!check && !picture) return false;
+    const stored = check || { at: new Date().toISOString() };
+    if (picture) stored.picture = picture;
     try {
-        const { error } = await supabase.from('projects').update({ build_check: check }).eq('id', projectId);
+        const { error } = await supabase.from('projects').update({ build_check: stored }).eq('id', projectId);
         if (error) { console.warn(`[build-check] not stored code=${error.code || 'none'}`); return false; }
-        console.log(`[build-check] ${projectId} browser=${check.browser || 'none'}${check.reason ? ` reason=${check.reason}` : ''} unresolved=${check.unresolved ?? 0}${check.selfTest ? ` selfTest=${check.selfTest.items.map((i) => `${i.id}:${i.status}`).join(',') || 'not_run'}` : ''}`);
+        console.log(`[build-check] ${projectId} browser=${stored.browser || 'none'}${stored.reason ? ` reason=${stored.reason}` : ''} unresolved=${stored.unresolved ?? 0}${stored.selfTest ? ` selfTest=${stored.selfTest.items.map((i) => `${i.id}:${i.status}`).join(',') || 'not_run'}` : ''}`);
         return true;
     } catch (e) {
         console.warn(`[build-check] not stored: ${e?.name || 'error'}`);
         return false;
     }
+}
+
+// Opt in separately on the worker and API. Only fixed status codes cross the boundary.
+export const buildReportOn = (env = process.env) => env.BUILD_REPORT_ENABLED === 'true';
+const pictureNotes = new Map([
+    ['not_sent', 'The model built this app without using your reference picture.'],
+    ['image_unreadable', 'The builder could not read your reference picture. Try a PNG or JPEG.'],
+    ['image_too_large', 'The builder could not use your reference picture. Try a smaller file.'],
+]);
+
+export function withBuildReport(notes, raw, env = process.env) {
+    if (!buildReportOn(env)) return notes;
+    const lines = [];
+    if (raw?.browser === 'unavailable' && raw.reason === 'timeout') {
+        lines.push('The browser check timed out. Try the app before sharing it.');
+    } else if (raw?.browser === 'unavailable' && raw.reason === 'harness') {
+        lines.push('The browser check could not finish. Try the app before sharing it.');
+    }
+    if (pictureNotes.has(raw?.picture)) lines.push(pictureNotes.get(raw.picture));
+    if (!lines.length) return notes;
+    return { ...notes, unchecked: [...lines, notes?.unchecked].filter(Boolean).join(' ') };
 }

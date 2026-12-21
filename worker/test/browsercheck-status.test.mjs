@@ -89,3 +89,11 @@ real('an app with only visitor tables that opens on a sign-in screen is failed; 
     assert.deepEqual(await runtimeProblems(filesForRun({ ...inboxApp, 'index.html': SDK_APP(open)['index.html'] }, { vibe: true }), { chrome: CHROME }), []);
     } finally { if (was === undefined) delete process.env.INBOX_ENABLED; else process.env.INBOX_ENABLED = was; }
 });
+
+test('reference picture notices carry only a known reason even if no browser ran', () => {
+    assert.deepEqual(checkSummary({ picture: 'not_sent' }), { picture: 'not_sent' });
+    assert.deepEqual(checkSummary({ browser: 'passed', picture: 'sent' }), { browser: 'passed', unresolved: 0 });
+    assert.equal(checkSummary({ picture: 'private contents' }), undefined);
+    assert.deepEqual(checkSummary({ browser: 'failed', picture: 'image_too_large' }, ['x']),
+        { browser: 'failed', unresolved: 1, picture: 'image_too_large' });
+});

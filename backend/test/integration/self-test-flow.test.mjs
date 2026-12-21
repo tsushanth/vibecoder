@@ -140,3 +140,25 @@ test('self-test: the website gets the list with a build on an open stream, in th
     assert.ok(!('selfTest' in r2));
     assert.ok(r2.notes.unchecked.length > NOTES.unchecked.length, 'the paragraph leads the notes');
 });
+
+test('build notices survive the callback and match the stream without leaking worker data', async (t) => {
+    process.env.SELF_TEST_ENABLED = 'false';
+    process.env.BUILD_NOTES_ENABLED = 'true';
+    process.env.BUILD_REPORT_ENABLED = 'true';
+    t.after(() => { delete process.env.BUILD_REPORT_ENABLED; });
+    const check = { browser: 'unavailable', reason: 'timeout', picture: 'not_sent', secret: 'private' };
+    const g = await generate(newUser(), CAPABLE);
+    assert.equal((await done(g.body, { notes: NOTES, check })).status, 200);
+    await settle();
+    const path = '/api/projects/' + g.projectId + '/progress';
+    const p = await get(path + '?notes=1');
+    assert.match(p.notes.unchecked, /timed out.*reference picture.*press Save/);
+    assert.equal(rows.get(g.projectId).build_check.picture, 'not_sent');
+    assert.ok(!('secret' in rows.get(g.projectId).build_check));
+    assert.ok(!(await get(path)).notes);
+    worker = () => new Response('data: ' + JSON.stringify({ type: 'result', success: true, bundle: 'UEs', notes: NOTES, check }) + '\n\n');
+    const stream = await generate(newUser(), { headers: {}, caps: CAPABLE.caps }, REQUEST, { stream: true });
+    assert.equal(stream.lines.find(e => e.type === 'result').notes.unchecked, p.notes.unchecked);
+    process.env.BUILD_REPORT_ENABLED = 'false';
+    assert.equal((await get(path + '?notes=1')).notes.unchecked, NOTES.unchecked);
+});
