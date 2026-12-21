@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kreativekoala.vibecoder.data.model.Template
 import com.kreativekoala.vibecoder.ui.theme.DarkBorder
@@ -61,18 +62,20 @@ private fun TemplateCard(template: Template, onClick: () -> Unit) {
         border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder),
         modifier = Modifier
             .width(220.dp)
-            .height(120.dp),
+            // min, not fixed: a fixed 120dp clipped the card contents when a badge or the
+            // title wrapped, or when the user's font size is larger than default.
+            .heightIn(min = 120.dp),
     ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .padding(12.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Badge(text = difficultyLabel(template.difficulty), color = colorFor(template.difficulty))
-                Badge(text = categoryLabel(template.category), color = DarkSurfaceElevated)
+                Badge(text = difficultyLabel(template.difficulty), color = colorFor(template.difficulty), modifier = Modifier.weight(1f, fill = false))
+                Badge(text = categoryLabel(template.category), color = DarkSurfaceElevated, modifier = Modifier.weight(1f, fill = false))
             }
+            Spacer(Modifier.height(10.dp))
             Column {
                 Text(
                     text = template.title,
@@ -80,12 +83,14 @@ private fun TemplateCard(template: Template, onClick: () -> Unit) {
                     color = TextPrimary,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = stringResource(R.string.template_by, template.creator),
                     style = MaterialTheme.typography.labelSmall,
                     color = TextPrimary.copy(alpha = 0.55f),
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -93,9 +98,9 @@ private fun TemplateCard(template: Template, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Badge(text: String, color: Color) {
+private fun Badge(text: String, color: Color, modifier: Modifier = Modifier) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .clip(RoundedCornerShape(50))
             .background(color)
             .padding(horizontal = 8.dp, vertical = 3.dp),
@@ -105,6 +110,8 @@ private fun Badge(text: String, color: Color) {
             style = MaterialTheme.typography.labelSmall,
             color = TextPrimary,
             fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
