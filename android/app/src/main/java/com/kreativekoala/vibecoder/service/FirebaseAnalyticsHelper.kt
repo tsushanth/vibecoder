@@ -178,6 +178,17 @@ object FirebaseAnalyticsHelper {
         logEvent(name, b)
     }
 
+    /**
+     * Play review card events (RatingKit.setEventListener): rating_ask = requested, rating_flow = finished (likely_shown is a
+     * timing guess, Google never says), rating_request_failed = failed, rating_blocked = not asked (reason). Counters,
+     * reasons and timings only; no user data.
+     */
+    fun logRating(name: String, params: Map<String, String>) {
+        val b = Bundle()
+        for ((k, v) in params) b.putString(k, v)
+        logEvent(name, b)
+    }
+
     private fun logEvent(eventName: String, params: Bundle? = null) {
         if (!isInitialized) {
             Log.w(TAG, "Firebase Analytics not initialized, skipping event: $eventName")

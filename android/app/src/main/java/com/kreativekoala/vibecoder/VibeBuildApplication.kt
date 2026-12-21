@@ -52,7 +52,8 @@ class VibeBuildApplication : Application() {
         // Initialize TikTok Events SDK for install attribution
         TikTokHelper.initialize(this)
 
-        // Initialize RatingKit
+        // Initialize RatingKit. Its events go to Firebase Analytics like MeetingMind's: is the review card ever reached?
+        RatingKit.setEventListener { FirebaseAnalyticsHelper.logRating(it.analyticsName, it.analyticsParams) }
         RatingKit.init(this, appId = "vibebuild", config = RatingConfig.VIBEBUILD)
 
         // "Update available / What's new" card from the per-app changelog feed (RatingKit-Android :whatsnew).
