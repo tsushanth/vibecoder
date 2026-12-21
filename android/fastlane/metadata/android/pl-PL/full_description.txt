@@ -1,0 +1,27 @@
+VibeBuild to darmowy kreator aplikacji z AI na Androida. Opisz prostymi słowami aplikację, którą chcesz, patrz, jak AI ją buduje, obejrzyj podgląd w samej aplikacji i opublikuj ją pod własnym linkiem yourapp.vibebuild.cc. Nie musisz programować.
+
+Chcesz stworzyć aplikację z jednego opisu? Wpisz np. „budżet domowy w ciemnym motywie”, a VibeBuild ją zbuduje. To kreator aplikacji bez kodu dla osób, które mają pomysł, ale nie piszą kodu, oraz szybki sposób na wypróbowanie pomysłu dla programistów. Jeśli lubisz vibe coding, to vibe coding z podglądem i linkiem: ty opisujesz, AI pisze kod.
+
+JAK TO DZIAŁA
+1. Opisz pomysł na aplikację kilkoma słowami lub zdaniami
+2. Obserwuj postęp budowania na żywo
+3. Obejrzyj podgląd aplikacji w VibeBuild
+4. Dopracuj ją w czacie z AI: kolory, funkcje i układ
+5. Opublikuj w sieci i udostępnij link yourapp.vibebuild.cc
+
+VibeBuild tworzy aplikacje webowe. Opublikowana aplikacja działa w każdej przeglądarce, nie jest aplikacją natywną.
+
+FUNKCJE
+- Tworzenie aplikacji z AI: opisz pomysł i otrzymaj działającą aplikację webową
+- Podgląd na żywo w aplikacji
+- Poprawki przez czat z AI
+- Publikacja pod yourapp.vibebuild.cc: subdomenę wybierasz sam
+- Zapisuj aplikacje i zarządzaj nimi tutaj oraz w sieci na vibebuild.cc
+- Przeglądaj aplikacje stworzone przez społeczność
+- Karty z pomysłami na start
+
+NA RAZIE ZA DARMO
+VibeBuild jest na razie darmowy, dopóki się rozwijamy: bez karty płatniczej i bez subskrypcji. Obowiązuje zasada rozsądnego użytkowania, a limity mogą się zmienić. Do tworzenia potrzebne jest darmowe konto (e-mail lub Google).
+
+PRYWATNOŚĆ
+Twoje opisy są wysyłane do dostawców AI w celu wygenerowania aplikacji. Szczegóły: vibebuild.cc/privacy

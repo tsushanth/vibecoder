@@ -1,0 +1,27 @@
+VibeBuild on ilmainen AI-sovellusrakentaja Androidille. Kuvaile haluamasi sovellus omin sanoin, seuraa kun tekoäly rakentaa sen, esikatsele se suoraan sovelluksessa ja julkaise omalla yourapp.vibebuild.cc-linkillä. Koodaustaitoa ei tarvita.
+
+Haluatko luoda sovelluksen kuvauksesta? Kirjoita vaikka ”budjettiseuranta tummalla teemalla”, niin VibeBuild rakentaa sen. Se on no-code-sovellustyökalu ihmisille, joilla on idea mutta ei koodaustaitoa, ja nopea tapa kokeilla ideaa myös kehittäjille. Jos pidät vibe codingista, tämä on vibe codingia esikatselulla ja linkillä: sinä kuvailet, tekoäly kirjoittaa koodin.
+
+NÄIN SE TOIMII
+1. Kuvaile sovellusideasi muutamalla sanalla tai lauseella
+2. Seuraa rakentamisen etenemistä livenä
+3. Esikatsele sovellusta suoraan VibeBuildissa
+4. Hienosäädä sitä keskustelemalla tekoälyn kanssa: värit, ominaisuudet ja ulkoasu
+5. Julkaise se verkkoon ja jaa yourapp.vibebuild.cc-linkkisi
+
+VibeBuild rakentaa verkkosovelluksia. Julkaistu sovelluksesi toimii missä tahansa selaimessa, se ei ole natiivisovellus.
+
+OMINAISUUDET
+- Rakenna sovelluksia tekoälyllä: kuvaile idea ja saat toimivan verkkosovelluksen
+- Live-esikatselu sovelluksessa
+- Muokkaa tekoälykeskustelun avulla
+- Julkaisu osoitteeseen yourapp.vibebuild.cc: valitset alidomainin itse
+- Tallenna ja hallinnoi sovelluksiasi täällä ja verkossa osoitteessa vibebuild.cc
+- Tutustu yhteisön tekemiin sovelluksiin
+- Ideakortit alkuun pääsemiseksi
+
+ILMAINEN TOISTAISEKSI
+VibeBuild on toistaiseksi ilmainen kasvun ajan: ei luottokorttia eikä tilausta. Käytössä on kohtuullisen käytön periaate, ja rajat voivat muuttua. Rakentamiseen tarvitset ilmaisen tilin (sähköposti tai Google).
+
+TIETOSUOJA
+Kuvauksesi lähetetään tekoälypalveluntarjoajille sovelluksesi luomiseksi. Lisätietoja: vibebuild.cc/privacy

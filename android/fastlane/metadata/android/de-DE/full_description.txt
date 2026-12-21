@@ -1,4 +1,4 @@
-VibeBuild ist ein kostenloser KI-App-Builder für Android. Beschreibe in eigenen Worten, welche App du möchtest, sieh der KI beim Bauen zu, schau dir die App direkt in der App an und veröffentliche sie unter deinem eigenen Link deineapp.vibebuild.cc. Programmierkenntnisse sind nicht nötig.
+VibeBuild ist ein kostenloser App-Baukasten für Android: App erstellen mit KI, ganz ohne Code. Beschreibe in eigenen Worten, welche App du möchtest, sieh der KI beim Bauen zu, schau dir die App direkt in der App an und veröffentliche sie unter deinem eigenen Link deineapp.vibebuild.cc. Programmierkenntnisse sind nicht nötig.
 
 Du willst eine App aus einer Beschreibung erstellen? Schreibe zum Beispiel "ein Haushaltsbuch mit dunklem Design", und VibeBuild erstellt sie für dich. Es ist ein No-Code-App-Maker für alle, die eine Idee haben, aber nicht programmieren, und eine schnelle Möglichkeit für Entwickler, eine Idee auszuprobieren. Wenn du Vibe-Coding magst: Du beschreibst, die KI schreibt den Code.
 

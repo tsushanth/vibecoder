@@ -1,0 +1,27 @@
+VibeBuild ialah pembina apl AI percuma untuk Android. Terangkan apl yang anda mahu dengan perkataan mudah, tonton AI membinanya, pratonton terus dalam apl, kemudian terbitkan ke pautan yourapp.vibebuild.cc anda sendiri. Tidak perlu pengekodan.
+
+Mahu cipta apl daripada satu arahan? Taip sesuatu seperti "penjejak bajet dengan tema gelap" dan VibeBuild akan membinanya. Ia pembuat apl tanpa kod untuk mereka yang ada idea tetapi tidak menulis kod, dan cara pantas untuk pembangun mencubanya. Jika anda suka vibe coding, ini vibe coding dengan pratonton dan pautan: anda terangkan, AI menulis kod.
+
+CARA IA BERFUNGSI
+1. Terangkan idea apl anda dalam beberapa perkataan atau ayat
+2. Tonton kemajuan pembinaan secara langsung
+3. Pratonton apl anda terus di dalam VibeBuild
+4. Ubah suai melalui sembang dengan AI: warna, ciri dan susun atur
+5. Terbitkan ke web dan kongsi pautan yourapp.vibebuild.cc anda
+
+VibeBuild membina apl web. Apl yang diterbitkan berjalan dalam mana-mana pelayar, bukan apl natif.
+
+CIRI-CIRI
+- Bina apl dengan AI: terangkan idea dan dapatkan apl web yang berfungsi
+- Pratonton langsung dalam apl
+- Ubah suai melalui sembang AI
+- Terbit ke yourapp.vibebuild.cc: anda pilih subdomain
+- Simpan dan urus apl anda di sini dan di web pada vibebuild.cc
+- Terokai apl buatan komuniti
+- Kad idea untuk bermula
+
+PERCUMA BUAT MASA INI
+VibeBuild percuma buat masa ini sementara kami berkembang: tanpa kad kredit dan tanpa langganan. Penggunaan saksama terpakai dan had boleh berubah. Anda perlukan akaun percuma (e-mel atau Google) untuk membina.
+
+PRIVASI
+Arahan anda dihantar kepada penyedia AI untuk menjana apl anda. Butiran: vibebuild.cc/privacy

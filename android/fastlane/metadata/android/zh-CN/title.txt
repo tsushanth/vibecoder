@@ -1,1 +1,1 @@
-VibeBuild
+VibeBuild: 用AI开发应用

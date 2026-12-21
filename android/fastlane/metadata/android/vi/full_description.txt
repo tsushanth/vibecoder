@@ -1,0 +1,27 @@
+VibeBuild là trình tạo ứng dụng bằng AI miễn phí cho Android. Hãy mô tả ứng dụng bạn muốn bằng lời đơn giản, xem AI xây dựng, xem trước ngay trong ứng dụng rồi xuất bản lên liên kết yourapp.vibebuild.cc của riêng bạn. Không cần biết lập trình.
+
+Muốn tạo ứng dụng từ một câu mô tả? Hãy gõ chẳng hạn "ứng dụng theo dõi ngân sách giao diện tối" và VibeBuild sẽ tạo cho bạn. Đây là công cụ tạo ứng dụng không cần code cho người có ý tưởng nhưng không viết code, và là cách nhanh để lập trình viên thử nghiệm. Nếu bạn thích vibe coding, đây là vibe coding có xem trước và liên kết: bạn mô tả, AI viết code.
+
+CÁCH HOẠT ĐỘNG
+1. Mô tả ý tưởng ứng dụng bằng vài từ hoặc vài câu
+2. Theo dõi tiến trình xây dựng trực tiếp
+3. Xem trước ứng dụng ngay trong VibeBuild
+4. Tinh chỉnh bằng cách trò chuyện với AI: màu sắc, tính năng, bố cục
+5. Xuất bản lên web và chia sẻ liên kết yourapp.vibebuild.cc của bạn
+
+VibeBuild tạo ứng dụng web. Ứng dụng đã xuất bản chạy trên mọi trình duyệt, không phải ứng dụng gốc.
+
+TÍNH NĂNG
+- Tạo ứng dụng bằng AI: mô tả ý tưởng và nhận ứng dụng web hoạt động được
+- Xem trước trực tiếp trong ứng dụng
+- Chỉnh sửa qua trò chuyện với AI
+- Xuất bản tại yourapp.vibebuild.cc: bạn tự chọn tên miền phụ
+- Lưu và quản lý ứng dụng tại đây và trên web tại vibebuild.cc
+- Khám phá ứng dụng do cộng đồng tạo
+- Thẻ ý tưởng giúp bạn bắt đầu
+
+MIỄN PHÍ HIỆN TẠI
+VibeBuild hiện miễn phí trong lúc chúng tôi phát triển: không cần thẻ tín dụng, không có gói đăng ký. Áp dụng chính sách sử dụng hợp lý và giới hạn có thể thay đổi. Bạn cần tài khoản miễn phí (email hoặc Google) để tạo ứng dụng.
+
+QUYỀN RIÊNG TƯ
+Lời mô tả của bạn được gửi tới các nhà cung cấp AI để tạo ứng dụng. Chi tiết: vibebuild.cc/privacy

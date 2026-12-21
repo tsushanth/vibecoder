@@ -1,1 +1,1 @@
-VibeBuild: Criador de Apps IA
+VibeBuild: Crie Apps com IA

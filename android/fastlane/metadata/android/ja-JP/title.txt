@@ -1,1 +1,1 @@
-VibeBuild
+VibeBuild: AIでアプリ開発

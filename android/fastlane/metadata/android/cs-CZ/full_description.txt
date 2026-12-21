@@ -1,0 +1,27 @@
+VibeBuild je bezplatný AI tvůrce aplikací pro Android. Popište obyčejnými slovy aplikaci, kterou chcete, sledujte, jak ji AI staví, zobrazte si náhled přímo v aplikaci a pak ji zveřejněte na vlastním odkazu yourapp.vibebuild.cc. Programovat nemusíte.
+
+Chcete vytvořit aplikaci ze zadání? Napište třeba „rozpočtový tracker s tmavým motivem“ a VibeBuild ji sestaví. Je to tvůrce aplikací bez kódu pro lidi, kteří mají nápad, ale nepíšou kód, a rychlý způsob, jak si to vyzkoušet pro vývojáře. Pokud vás baví vibe coding, tohle je vibe coding s náhledem a odkazem: vy popíšete, AI napíše kód.
+
+JAK TO FUNGUJE
+1. Popište nápad na aplikaci několika slovy nebo větami
+2. Sledujte průběh sestavování naživo
+3. Prohlédněte si aplikaci přímo ve VibeBuild
+4. Upravujte ji chatem s AI: barvy, funkce i rozložení
+5. Zveřejněte ji na webu a sdílejte odkaz yourapp.vibebuild.cc
+
+VibeBuild tvoří webové aplikace. Zveřejněná aplikace běží v libovolném prohlížeči, není to nativní aplikace.
+
+FUNKCE
+- Tvorba aplikací s AI: popište nápad a získáte funkční webovou aplikaci
+- Živý náhled přímo v aplikaci
+- Úpravy chatem s AI
+- Zveřejnění na yourapp.vibebuild.cc: subdoménu si vyberete sami
+- Aplikace ukládejte a spravujte tady i na webu vibebuild.cc
+- Procházejte aplikace od komunity
+- Karty s nápady na rozjezd
+
+ZATÍM ZDARMA
+VibeBuild je zatím zdarma, než poroste: bez platební karty a bez předplatného. Platí zásady fair use a omezení se mohou změnit. K tvorbě potřebujete bezplatný účet (e-mail nebo Google).
+
+SOUKROMÍ
+Vaše zadání se odesílají poskytovatelům AI, aby vytvořili vaši aplikaci. Podrobnosti: vibebuild.cc/privacy

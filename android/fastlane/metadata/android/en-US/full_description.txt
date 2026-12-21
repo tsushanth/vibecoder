@@ -16,6 +16,12 @@ FEATURES
 - Live preview inside the app
 - Tweak with AI chat
 - Publish to yourapp.vibebuild.cc: you choose the subdomain
+- Share kit: your link, a QR code and one-tap WhatsApp and Telegram sharing
+- Visitor stats: see who opens your app and what they use
+- Shared apps: polls, guest lists and leaderboards visitors fill in without signing in
+- Take orders, bookings and contact messages, and see them in your Data panel
+- Security check before you publish, with one-tap fixes
+- Build from a screenshot on vibebuild.cc
 - Save and manage your apps here, and on the web at vibebuild.cc
 - Explore apps made by the community
 - Idea cards to get you started

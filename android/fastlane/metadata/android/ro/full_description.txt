@@ -1,0 +1,27 @@
+VibeBuild este un creator gratuit de aplicații cu AI pentru Android. Descrie cu cuvinte simple aplicația dorită, urmărește cum o construiește AI-ul, previzualizeaz-o chiar în aplicație, apoi public-o pe propriul tău link yourapp.vibebuild.cc. Nu e nevoie să programezi.
+
+Vrei să creezi o aplicație dintr-o descriere? Scrie, de exemplu, „un monitor de buget cu temă întunecată” și VibeBuild o construiește. Este un instrument de creat aplicații fără cod pentru cei care au o idee, dar nu scriu cod, și o cale rapidă de a încerca pentru dezvoltatori. Dacă îți place vibe coding-ul, acesta este vibe coding cu previzualizare și link: tu descrii, AI-ul scrie codul.
+
+CUM FUNCȚIONEAZĂ
+1. Descrie ideea aplicației în câteva cuvinte sau propoziții
+2. Urmărește progresul construirii în direct
+3. Previzualizează aplicația direct în VibeBuild
+4. Ajust-o conversând cu AI-ul: culori, funcții și aspect
+5. Public-o pe web și distribuie linkul tău yourapp.vibebuild.cc
+
+VibeBuild creează aplicații web. Aplicația publicată funcționează în orice browser, nu este o aplicație nativă.
+
+FUNCȚII
+- Creează aplicații cu AI: descrie ideea și primești o aplicație web funcțională
+- Previzualizare în direct în aplicație
+- Ajustări prin chat cu AI
+- Publicare la yourapp.vibebuild.cc: alegi tu subdomeniul
+- Salvează și gestionează aplicațiile aici și pe web, la vibebuild.cc
+- Descoperă aplicații create de comunitate
+- Carduri cu idei pentru început
+
+GRATUIT DEOCAMDATĂ
+VibeBuild este gratuit deocamdată, cât timp creștem: fără card bancar și fără abonament. Se aplică o utilizare echitabilă, iar limitele se pot schimba. Pentru a crea ai nevoie de un cont gratuit (e-mail sau Google).
+
+CONFIDENȚIALITATE
+Descrierile tale sunt trimise furnizorilor de AI pentru a genera aplicația. Detalii: vibebuild.cc/privacy
