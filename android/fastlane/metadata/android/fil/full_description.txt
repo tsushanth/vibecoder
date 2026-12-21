@@ -1,0 +1,27 @@
+Ang VibeBuild ay libreng AI app builder para sa Android. Ilarawan sa simpleng salita ang app na gusto mo, panoorin ang AI na buuin ito, i-preview mismo sa app, at i-publish sa sarili mong yourapp.vibebuild.cc na link. Hindi mo kailangang mag-code.
+
+Gusto mong gumawa ng app mula sa isang prompt? Mag-type ng tulad ng "budget tracker na may dark theme" at bubuuin ito ng VibeBuild. Isa itong no-code app maker para sa mga may ideya pero hindi nagko-code, at mabilis na paraan para sa mga developer na sumubok. Kung gusto mo ang vibe coding, ito ay vibe coding na may preview at link: ikaw ang naglalarawan, ang AI ang nagsusulat ng code.
+
+PAANO ITO GUMAGANA
+1. Ilarawan ang ideya ng app mo sa ilang salita o pangungusap
+2. Panoorin nang live ang progreso ng pagbuo
+3. I-preview ang app mo mismo sa loob ng VibeBuild
+4. Ayusin ito sa pakikipag-chat sa AI: kulay, feature at layout
+5. I-publish sa web at ibahagi ang iyong yourapp.vibebuild.cc na link
+
+Gumagawa ang VibeBuild ng mga web app. Gumagana ang na-publish mong app sa kahit anong browser; hindi ito native app.
+
+MGA FEATURE
+- Gumawa ng app gamit ang AI: ilarawan ang ideya at makakuha ng gumaganang web app
+- Live preview sa loob ng app
+- Pag-aayos sa pamamagitan ng AI chat
+- I-publish sa yourapp.vibebuild.cc: ikaw ang pipili ng subdomain
+- I-save at pamahalaan ang mga app mo dito at sa web sa vibebuild.cc
+- Tuklasin ang mga app na gawa ng komunidad
+- Mga idea card para makapagsimula
+
+LIBRE SA NGAYON
+Libre ang VibeBuild sa ngayon habang lumalago kami: walang credit card at walang subscription. May patas na paggamit at maaaring magbago ang mga limitasyon. Kailangan mo ng libreng account (email o Google) para makagawa.
+
+PRIVACY
+Ipinapadala ang mga prompt mo sa mga AI provider para mabuo ang app mo. Mga detalye: vibebuild.cc/privacy

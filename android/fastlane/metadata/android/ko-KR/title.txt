@@ -1,1 +1,1 @@
-VibeBuild
+VibeBuild: AI로 앱 만들기

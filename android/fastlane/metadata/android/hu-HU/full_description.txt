@@ -1,0 +1,27 @@
+A VibeBuild egy ingyenes AI-alapú appkészítő Androidra. Írd le egyszerű szavakkal, milyen appot szeretnél, nézd, ahogy az AI megépíti, tekintsd meg az előnézetet közvetlenül az alkalmazásban, majd publikáld a saját yourapp.vibebuild.cc linkeden. Programozni nem kell.
+
+Egy leírásból szeretnél appot készíteni? Írj be például egy „sötét témájú költségvetés-követőt”, és a VibeBuild megépíti. Kód nélküli appkészítő azoknak, akiknek van ötletük, de nem programoznak, fejlesztőknek pedig gyors kipróbálási lehetőség. Ha szereted a vibe codingot, ez vibe coding előnézettel és linkkel: te leírod, az AI megírja a kódot.
+
+ÍGY MŰKÖDIK
+1. Írd le az appötletedet pár szóban vagy mondatban
+2. Kövesd élőben az építés folyamatát
+3. Nézd meg az appot közvetlenül a VibeBuildben
+4. Finomhangold az AI-jal csevegve: színek, funkciók, elrendezés
+5. Publikáld az interneten, és oszd meg a yourapp.vibebuild.cc linkedet
+
+A VibeBuild webappokat készít. A publikált app bármelyik böngészőben fut, nem natív alkalmazás.
+
+FUNKCIÓK
+- Appépítés AI-jal: írd le az ötletet, és kapsz egy működő webappot
+- Élő előnézet az alkalmazásban
+- Finomítás AI-csevegéssel
+- Publikálás a yourapp.vibebuild.cc címen: az aldomaint te választod
+- Appjaid mentése és kezelése itt és a weben a vibebuild.cc oldalon
+- Fedezd fel a közösség appjait
+- Ötletkártyák az induláshoz
+
+EGYELŐRE INGYENES
+A VibeBuild egyelőre ingyenes, amíg növekszünk: nincs bankkártya, nincs előfizetés. Méltányos használat érvényes, a korlátok változhatnak. Az építéshez ingyenes fiók kell (e-mail vagy Google).
+
+ADATVÉDELEM
+A leírásaidat AI-szolgáltatókhoz küldjük, hogy elkészüljön az appod. Részletek: vibebuild.cc/privacy

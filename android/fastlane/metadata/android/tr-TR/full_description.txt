@@ -1,0 +1,27 @@
+VibeBuild, Android için ücretsiz bir yapay zekâ uygulama oluşturucusudur. İstediğiniz uygulamayı sade sözlerle anlatın, yapay zekânın onu kurmasını izleyin, uygulamanın içinde önizleyin ve kendi yourapp.vibebuild.cc bağlantınızda yayınlayın. Kodlama bilmeniz gerekmez.
+
+Bir istemden uygulama mı yapmak istiyorsunuz? Örneğin "koyu temalı bir bütçe takipçisi" yazın, VibeBuild sizin için oluştursun. Fikri olup kod yazmayanlar için kodsuz bir uygulama yapıcıdır, geliştiriciler için de denemenin hızlı bir yoludur. Vibe coding'i seviyorsanız, bu önizleme ve bağlantı sunan bir vibe coding: siz anlatırsınız, yapay zekâ kodu yazar.
+
+NASIL ÇALIŞIR
+1. Uygulama fikrinizi birkaç sözcük veya cümleyle anlatın
+2. Yapım sürecini canlı izleyin
+3. Uygulamanızı doğrudan VibeBuild içinde önizleyin
+4. Yapay zekâyla sohbet ederek ince ayar yapın: renkler, özellikler, yerleşim
+5. Web'de yayınlayın ve yourapp.vibebuild.cc bağlantınızı paylaşın
+
+VibeBuild web uygulamaları yapar. Yayınladığınız uygulama her tarayıcıda çalışır, yerel (native) bir uygulama değildir.
+
+ÖZELLİKLER
+- Yapay zekâyla uygulama yapın: fikri anlatın, çalışan bir web uygulaması alın
+- Uygulama içinde canlı önizleme
+- Yapay zekâ sohbetiyle düzenleme
+- yourapp.vibebuild.cc adresinde yayınlama: alt alan adını siz seçersiniz
+- Uygulamalarınızı burada ve web'de vibebuild.cc üzerinde kaydedip yönetin
+- Topluluğun yaptığı uygulamaları keşfedin
+- Başlamanıza yardımcı fikir kartları
+
+ŞİMDİLİK ÜCRETSİZ
+VibeBuild, biz büyürken şimdilik ücretsizdir: kredi kartı yok, abonelik yok. Adil kullanım geçerlidir ve sınırlar değişebilir. Uygulama yapmak için ücretsiz bir hesap (e-posta veya Google) gerekir.
+
+GİZLİLİK
+İstemleriniz, uygulamanızı oluşturmak için yapay zekâ sağlayıcılarına gönderilir. Ayrıntılar: vibebuild.cc/privacy

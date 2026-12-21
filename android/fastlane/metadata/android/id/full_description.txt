@@ -1,0 +1,27 @@
+VibeBuild adalah pembuat aplikasi AI gratis untuk Android. Deskripsikan aplikasi yang Anda inginkan dengan kata-kata sederhana, lihat AI membuatnya, pratinjau langsung di dalam aplikasi, lalu terbitkan ke tautan yourapp.vibebuild.cc milik Anda sendiri. Tidak perlu coding.
+
+Ingin membuat aplikasi dari satu perintah? Ketik misalnya "pencatat anggaran dengan tema gelap" dan VibeBuild akan membuatkannya. Ini pembuat aplikasi tanpa kode untuk orang yang punya ide tetapi tidak menulis kode, sekaligus cara cepat bagi developer untuk mencobanya. Jika Anda suka vibe coding, ini vibe coding lengkap dengan pratinjau dan tautan: Anda mendeskripsikan, AI menulis kodenya.
+
+CARA KERJANYA
+1. Deskripsikan ide aplikasi Anda dalam beberapa kata atau kalimat
+2. Pantau proses pembuatan secara langsung
+3. Pratinjau aplikasi langsung di dalam VibeBuild
+4. Sempurnakan lewat obrolan dengan AI: ubah warna, fitur, dan tata letak
+5. Terbitkan ke web dan bagikan tautan yourapp.vibebuild.cc Anda
+
+VibeBuild membuat aplikasi web. Aplikasi yang Anda terbitkan berjalan di browser apa pun, bukan aplikasi native.
+
+FITUR
+- Buat aplikasi dengan AI: deskripsikan ide dan dapatkan aplikasi web yang berfungsi
+- Pratinjau langsung di dalam aplikasi
+- Ubah lewat obrolan dengan AI
+- Terbitkan ke yourapp.vibebuild.cc: subdomain Anda yang tentukan
+- Simpan dan kelola aplikasi Anda di sini dan di web melalui vibebuild.cc
+- Jelajahi aplikasi buatan komunitas
+- Kartu ide untuk memulai
+
+GRATIS UNTUK SAAT INI
+VibeBuild gratis untuk saat ini selagi kami berkembang: tanpa kartu kredit dan tanpa langganan. Berlaku penggunaan wajar dan batasannya dapat berubah. Anda memerlukan akun gratis (email atau Google) untuk membuat aplikasi.
+
+PRIVASI
+Perintah Anda dikirim ke penyedia AI untuk membuat aplikasi Anda. Detail: vibebuild.cc/privacy

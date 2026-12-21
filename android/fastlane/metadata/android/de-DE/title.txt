@@ -1,1 +1,1 @@
-VibeBuild: KI-App-Builder
+VibeBuild: Apps mit KI bauen
