@@ -88,7 +88,7 @@ import { mayOpen, clientCanOpen, openQuestionsEnabled, normalizeReport, initialS
 import { createTweakGuard } from '../lib/tweakGuard.js';
 import { cleanRuntimeErrors, withRuntimeErrors, withoutRuntimeErrors } from '../lib/runtimeErrors.js';
 import { heldByAnotherProject } from '../lib/appName.js';
-import { storeBuildCheck } from '../lib/buildCheck.js';
+import { storeBuildCheck, buildReportOn, withBuildReport } from '../lib/buildCheck.js';
 import { selfTestOn, normalizeSelfTest, selfTestPayload, selfTestLanguage, notesWithSelfTest } from '../lib/selfTest.js';
 import { readSignedPlan, signPlan } from '../lib/planToken.js';
 
@@ -1092,7 +1092,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                 // the self-test (lib/selfTest.js): the list for a client that shows it, else a paragraph at the head of the notes
                 const tested = selfTestOn() ? normalizeSelfTest(parsed.selfTest) : null;
                 const listed = tested && clientCan(req, 'selfTest') ? selfTestPayload(tested, req) : null;
-                const noted = mayNote(req) ? normalizeNotes(parsed.notes) : null; // what it does, what nobody checked, a next step
+                const noted = mayNote(req) ? withBuildReport(normalizeNotes(parsed.notes), parsed.check) : null; // what it does, what nobody checked, a next step
                 const told = tested && !listed ? notesWithSelfTest(noted, tested, selfTestLanguage(tested, req)) : noted;
                 if (told) buildEvents.notesSent(placeholderProjectId, { userId, source: sourceFromRequest(req), unchanged: told.unchanged });
                 const steps = wantNextSteps ? await withTailored(nextStepsPayload(parsed), { projectId: placeholderProjectId, bundle: parsed.bundle, request: req.body?.prompt }) : null; // up to 3 ideas to tap: tailored for the app, else the worker's
@@ -2239,7 +2239,7 @@ router.get('/:id/progress', async (req, res) => {
         }
         const { data, error } = await supabase
             .from('projects')
-            .select(selfTestOn() ? 'id, creator_id, status, created_at, updated_at, build_check' : 'id, creator_id, status, created_at, updated_at')
+            .select((selfTestOn() || buildReportOn()) ? 'id, creator_id, status, created_at, updated_at, build_check' : 'id, creator_id, status, created_at, updated_at')
             .eq('id', id)
             .single();
         if (error || !data) return res.status(404).json({ error: 'Project not found' });
@@ -2259,7 +2259,8 @@ router.get('/:id/progress', async (req, res) => {
         // the self-test of the delivered app (lib/selfTest.js): the list for a client that shows it, else a paragraph in the notes
         const tested = data.status === 'ready' && selfTestOn() ? normalizeSelfTest(data.build_check?.selfTest) : null;
         if (tested && clientCan(req, 'selfTest')) payload.selfTest = selfTestPayload(tested, req);
-        const noted = data.status === 'ready' && clientCan(req, 'notes') ? buildNotes.get(id) : null;
+        const savedNotes = data.status === 'ready' && clientCan(req, 'notes') ? buildNotes.get(id) : null;
+        const noted = data.status === 'ready' && mayNote(req) ? withBuildReport(savedNotes, data.build_check) : savedNotes;
         const told = tested && !payload.selfTest ? notesWithSelfTest(noted, tested, selfTestLanguage(tested, req)) : noted;
         if (told) payload.notes = told;
         const steps = data.status === 'ready' && clientCan(req, 'nextSteps') && await suggestionPrefs.allowed(data.creator_id, id) ? buildNextSteps.get(id) : null;

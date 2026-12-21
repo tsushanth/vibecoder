@@ -114,3 +114,13 @@ test('a picture is recorded as sent on the outcome line', async () => {
     const r = await build({ body: { prompt: 'A notes app', referenceImage: PNG } });
     assert.match(r.log, /"event":"build_outcome"[^\n]*"picture":"sent"/);
 });
+
+test('the ready callback only reports an unused picture when explicitly enabled', async () => {
+    for (const enabled of ['false', 'true']) {
+        const r = await build({
+            env: { DIRECT_VISION_MODELS: '', BUILD_REPORT_ENABLED: enabled },
+            body: { prompt: 'A notes app', referenceImage: PNG },
+        });
+        assert.equal(r.done.check?.picture, enabled === 'true' ? 'not_sent' : undefined);
+    }
+});
