@@ -1,5 +1,12 @@
 # Deployed releases (Play)
 
+## 2026-12-21 17:16 UTC Build notices on: API v172 (PR #571) after v171 and the box231 worker (PRs #569, #570)
+
+- **`vibecoder-api`** v171, image `deployment-01MACRA81QM5TXGJ1Z5ZE8DTKT` (main 977771a), then v172, image `deployment-01MACSN8SSQE6EW2GNKGT7YVVJ` (main 3c140db8), which sets `BUILD_REPORT_ENABLED=true` in fly.toml.
+- **box231 worker** from #570 with `BUILD_REPORT_ENABLED=true`. Backup `/root/vb570.07gxiO`. Checked 19:45 UTC: `worker/server.js` and `worker/lib/browsercheck.js` md5 equal to main 3c140db8, `/health` healthy.
+- Deployed by a ChatGPT (Codex) session on the owner's instruction; recorded afterwards on 2026-12-21 by Claude from Fly's release list and that session's log.
+- To switch the notices off: set `BUILD_REPORT_ENABLED` to false in fly.toml and the worker's env, then redeploy and restart. API rollback: v170 image `deployment-01MA7VY55H51NVZ1D96ZAZ1K7J`.
+
 ## 2026-12-19 Android 2.7.21 (97) submitted to Play production
 
 - Full rollout requested with ERROR_IF_IN_REVIEW. The production track returned completed for build 97. Google review and storefront availability are separate.
