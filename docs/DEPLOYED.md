@@ -1,5 +1,16 @@
 # Deployed releases (Play)
 
+## 2026-12-22 ~21:50 UTC Android 2.8.2 (102) bundle built, replaces 101 (PR #595)
+
+- main **6fcc8c24** (#595), tag `play/2.8.2-102`. 2.8.1 (101) failed its release-config phone test (Save as ZIP wrote a
+  0-byte file when Android had closed the app behind the picker) and must not be submitted; 102 fixes that and visual edit
+  Select after a change in the Create preview.
+- Signed bundle on the Mac mini: `~/builds/vibebuild/vibebuild-2.8.2-102.aab`, sha256 `77b019bc826aac6d...` (bundletool:
+  com.kreativekoala.vibecoder, versionCode 102, versionName 2.8.2; jar verified; R8 mapping present). Built from a clean clone of 6fcc8c24.
+- Release-config phone test on the S22 (`.prtest` of 6fcc8c24): all four 101 fixes and the six parity features PASS.
+  Screenshots in `~/Documents/reports/vibebuild-101/`.
+- Changelog feed: kreative-koala-legal #188 (b21f3c99), entry 102 pending (replaces the pending 101 entry). Submit to Play: main session.
+
 ## 2026-12-22 ~16:45 UTC Idea pool refill and full account deletion: API v179, two migrations, orphan data fix (PR #588)
 
 - main **657454ed** (#588; #587 rides along, `backend/lib/changePlan.js` only). `flyctl deploy --remote-only` from a clean detached
