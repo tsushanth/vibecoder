@@ -54,6 +54,7 @@ import { buildFailureRate } from '../lib/buildFailureRateInstance.js';
 import { recordLlm } from '../lib/llmUsageInstance.js';
 import { normalizeLang, languageName, suggestionTranslator, parseIdeaList } from '../lib/suggestionI18n.js';
 import { BUILT_IN_SUGGESTIONS } from '../lib/builtInSuggestions.js';
+import { topUpSuggestionPool } from '../lib/suggestionPool.js';
 import { registerDeployedApp } from '../services/appRegistry.js';
 import { captureChatSecrets, redactForLog } from '../services/chatSecrets.js';
 import { denyUnlessActor, denyUnlessCostActor, noteStrictIdentity } from '../lib/actAs.js';
@@ -594,6 +595,10 @@ async function refreshSuggestionsCache() {
     if (suggestionsCache.isRefreshing) return;
     suggestionsCache.isRefreshing = true;
     try {
+        // Used chips leave the pool and nothing else refilled it, so it ran dry (lib/suggestionPool.js). Top it up first.
+        const topUp = await topUpSuggestionPool({ db: supabase, builtIns: BUILT_IN_SUGGESTIONS });
+        if (topUp.error) console.error(`[suggestions-cache] top-up failed: ${topUp.error}`);
+        else if (topUp.recycled || topUp.added) console.log(`[suggestions-cache] topped up: recycled=${topUp.recycled} added=${topUp.added} active=${topUp.active}`);
         const { data, error } = await supabase
             .from('project_suggestions')
             .select('label, prompt')

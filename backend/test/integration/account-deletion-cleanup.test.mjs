@@ -10,9 +10,10 @@ const { supabase } = await import('../../config/database.js');
 // outside data first (a failure stops the request with the rows intact), database rows next, the login LAST. All external calls are mocks.
 const USER = 'user-1'; const P1 = '0123abcd-0123-4abc-8def-0123456789ab'; const P2 = '9999abcd-0123-4abc-8def-0123456789ab';
 const order = []; const seen = []; let failTable = null; let projectsSelectError = null; let deploymentsSelectError = null; let ownershipError = null; let sharedRepo = null;
-const queued = [];
+const queued = []; const updates = [];
 stubSupabase(supabase, (q) => {
     if (q.table === 'vibebuild_repo_deletions') { queued.push({ op: q.op, payload: q.payload, at: order.length }); return { data: null, error: null }; }
+    if (q.op === 'update') updates.push({ table: q.table, payload: q.payload, at: order.length });
     if (q.op === 'delete') { order.push(`db:${q.table}`); seen.push({ table: q.table, filters: q.filters }); if (failTable === q.table) return { data: null, error: { message: 'nope' } }; }
     const lookup = q.filters.some((f) => f[0] === 'or' || (f[0] === 'in' && f[1] !== 'project_id'));   // lib/deletionTargets.js
     if (q.op === 'select' && lookup && ownershipError) return { data: null, error: ownershipError };
@@ -200,4 +201,25 @@ test('the repos are queued for retry before anything is deleted, and a refused r
     assert.equal(queued[0].at, 0, 'queued before any delete call');
     assert.deepEqual(queued[0].payload.map((x) => x.repo_name).sort(), [`app-${P1}`, `app-${P2}`].sort());
     assert.ok(order.includes('db:projects') && order.includes('auth:deleteUser'));
+});
+
+test('every other row tied to the person goes before the users row, and forks by others are unlinked before the projects are deleted', async () => {
+    reset(); updates.length = 0;
+    const r = await del(); assert.equal(r.status, 200); await r.text();
+    const usersAt = order.indexOf('db:users');
+    for (const t of ['project_likes', 'subscription_usage', 'user_subscriptions', 'next_step_notifications', 'vibebuild_autopilot_proposals', 'vibebuild_autopilot_settings', 'chat_identities', 'chat_app_active', 'user_emails', 'payout_requests', 'stripe_accounts', 'custom_domains', 'creator_earnings']) {
+        const at = order.indexOf(`db:${t}`);
+        assert.ok(at >= 0 && at < usersAt, `${t} deleted before users`);
+    }
+    assert.ok(!order.includes('db:offer_grants'), 'uuid-only tables are skipped for a non-uuid id');
+    assert.deepEqual(seen.filter((q) => q.table === 'coin_transactions').map((q) => q.filters), [[['in', 'project_id', [P1, P2]]], [['eq', 'user_id', USER]], [['eq', 'creator_id', USER]]]);
+    const unlink = updates.find((u) => u.table === 'projects');
+    assert.deepEqual(unlink?.payload, { parent_project_id: null });
+    assert.ok(unlink.at < order.indexOf('db:projects'), 'forks unlinked before the projects go');
+});
+
+test('a leftover row that cannot be deleted keeps the login, so the deletion can be retried', async () => {
+    reset(); failTable = 'user_subscriptions';
+    const r = await del(); const body = await r.json();
+    assert.equal(r.status, 500); assert.ok(body.failed.includes('user_subscriptions')); assert.deepEqual(authDeletes, []);
 });

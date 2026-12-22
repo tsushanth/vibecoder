@@ -56,7 +56,10 @@ test('account deletion removes data in dependency order: deployments of the user
     reset(); const r = await call('DELETE', '/api/auth/account', { userId: 'u1' });
     assert.equal(r.status, 200);
     const del = ops.filter((o) => o.op === 'delete').map((o) => o.table);
-    assert.deepEqual(del, ['project_chats', 'project_feedback', 'project_feedback', 'push_tokens', 'deployments', 'projects', 'coin_transactions', 'user_coins', 'users']);
+    const { USER_ROWS } = await import('../../lib/accountRows.js');
+    // u1 is not a uuid, so the uuid-only tables are skipped (lib/accountRows.js).
+    const rest = USER_ROWS.filter((x) => !x.uuid).map((x) => x.table);
+    assert.deepEqual(del, ['project_chats', 'project_feedback', 'project_feedback', 'push_tokens', 'deployments', 'coin_transactions', 'creator_earnings', 'projects', 'coin_transactions', 'user_coins', ...rest, 'users']);
     const sel = ops.find((o) => o.table === 'projects' && o.op === 'select'); assert.deepEqual(sel.filters.find((f) => f[0] === 'eq').slice(1), ['creator_id', 'u1']); // only the user's own projects
     const dep = ops.find((o) => o.table === 'deployments' && o.op === 'delete'); assert.deepEqual(dep.filters.find((f) => f[0] === 'in').slice(1), ['project_id', ['p1', 'p2']]);
 });
