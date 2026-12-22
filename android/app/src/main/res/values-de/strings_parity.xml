@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Textfarbe</string>
     <string name="visual_edit_background">Hintergrund</string>
     <string name="visual_edit_hint">Jede Bearbeitung wird als Änderung für dieses Element gesendet und zählt als Änderung. Du kannst unten auch eine Änderung dafür eingeben.</string>
+    <string name="knowledge_title">Anweisungen für jede Änderung</string>
+    <string name="knowledge_hint">Schreibe auf, was der Builder bei dieser App immer beachten soll, z. B. Name, Ton, Farben oder Schreibweise. Sie werden bei jeder Änderung mitgesendet.</string>
+    <string name="knowledge_placeholder">Zum Beispiel: Der Laden heißt Fern &amp; Co. Verwende britische Schreibweise. Behalte die grünen Farben bei.</string>
+    <string name="knowledge_count">%1$d von %2$d Zeichen</string>
+    <string name="knowledge_save">Anweisungen speichern</string>
+    <string name="knowledge_saving">Wird gespeichert</string>
+    <string name="knowledge_saved">Gespeichert. Deine nächste Änderung folgt diesen Anweisungen.</string>
+    <string name="knowledge_error_sign_in">Bitte melde dich erneut an, um die Anweisungen zu ändern.</string>
+    <string name="knowledge_error_too_long">Bitte halte die Anweisungen unter 1500 Zeichen.</string>
+    <string name="knowledge_error_code">Bitte schreibe die Anweisungen in normaler Sprache, statt Code einzufügen.</string>
+    <string name="knowledge_error_url">Bitte schreibe die Anweisungen in eigenen Worten, statt Webadressen einzufügen.</string>
+    <string name="knowledge_error_secret">Die Anweisungen scheinen einen Schlüssel oder ein Passwort zu enthalten. Entferne es und füge Schlüssel stattdessen auf der App-Seite hinzu.</string>
+    <string name="knowledge_error_other">Die Anweisungen konnten nicht gespeichert werden. Bitte versuche es erneut.</string>
 </resources>

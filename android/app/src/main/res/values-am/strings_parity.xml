@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">የጽሑፍ ቀለም</string>
     <string name="visual_edit_background">ዳራ</string>
     <string name="visual_edit_hint">እያንዳንዱ አርትዖት ለዚህ አባል እንደ ለውጥ ይላካል እና እንደ አንድ ለውጥ ይቆጠራል። ከታች ለእሱ ለውጥ መተየብም ይችላሉ።</string>
+    <string name="knowledge_title">ለእያንዳንዱ ለውጥ መመሪያዎች</string>
+    <string name="knowledge_hint">ገንቢው ለዚህ መተግበሪያ ሁልጊዜ መከተል ያለበትን እንደ ስሙ፣ ቃና፣ ቀለማት ወይም ሆሄያት ያሉ ነገሮችን ይጻፉ። ከሚያደርጉት እያንዳንዱ ለውጥ ጋር ይላካሉ።</string>
+    <string name="knowledge_placeholder">ለምሳሌ፦ ሱቁ Fern &amp; Co ይባላል። የብሪቲሽ ሆሄያት ተጠቀም። አረንጓዴ ቀለማትን አቆይ።</string>
+    <string name="knowledge_count">%1$d ከ%2$d ቁምፊዎች</string>
+    <string name="knowledge_save">መመሪያዎችን አስቀምጥ</string>
+    <string name="knowledge_saving">በማስቀመጥ ላይ</string>
+    <string name="knowledge_saved">ተቀምጧል። የሚቀጥለው ለውጥዎ እነዚህን መመሪያዎች ይከተላል።</string>
+    <string name="knowledge_error_sign_in">መመሪያዎችን ለመቀየር እባክዎ እንደገና ይግቡ።</string>
+    <string name="knowledge_error_too_long">እባክዎ መመሪያዎቹን ከ1500 ቁምፊዎች በታች ያድርጉ።</string>
+    <string name="knowledge_error_code">ኮድ ከመለጠፍ ይልቅ እባክዎ መመሪያዎቹን በግልጽ ቋንቋ ይጻፉ።</string>
+    <string name="knowledge_error_url">የድር አድራሻዎችን ከመለጠፍ ይልቅ እባክዎ መመሪያዎቹን በራስዎ ቃላት ይጻፉ።</string>
+    <string name="knowledge_error_secret">መመሪያዎቹ ቁልፍ ወይም የይለፍ ቃል የያዙ ይመስላል። ያስወግዱትና ቁልፎችን በምትኩ በመተግበሪያው ገጽ ላይ ያክሉ።</string>
+    <string name="knowledge_error_other">መመሪያዎቹን ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።</string>
 </resources>

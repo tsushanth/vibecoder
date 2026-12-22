@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Текст түсү</string>
     <string name="visual_edit_background">Фон</string>
     <string name="visual_edit_hint">Ар бир түзөтүү ушул элементке өзгөртүү катары жөнөтүлөт жана бир өзгөртүү болуп саналат. Өзгөртүүнү төмөнгө да жазсаңыз болот.</string>
+    <string name="knowledge_title">Ар бир өзгөртүү үчүн көрсөтмөлөр</string>
+    <string name="knowledge_hint">Куруучу бул колдонмо үчүн дайыма аткарууга тийиш болгон нерселерди жазыңыз: аталышы, мүнөзү, түстөрү же орфографиясы. Алар ар бир өзгөртүүңүз менен бирге жөнөтүлөт.</string>
+    <string name="knowledge_placeholder">Мисалы: Дүкөндүн аты Fern &amp; Co. Британ орфографиясын колдон. Жашыл түстөрдү сакта.</string>
+    <string name="knowledge_count">%1$d / %2$d белги</string>
+    <string name="knowledge_save">Көрсөтмөлөрдү сактоо</string>
+    <string name="knowledge_saving">Сакталууда</string>
+    <string name="knowledge_saved">Сакталды. Кийинки өзгөртүү ушул көрсөтмөлөрдү эске алат.</string>
+    <string name="knowledge_error_sign_in">Көрсөтмөлөрдү өзгөртүү үчүн кайра кириңиз.</string>
+    <string name="knowledge_error_too_long">Көрсөтмөлөр 1500 белгиден ашпасын.</string>
+    <string name="knowledge_error_code">Кодду чаптабай, көрсөтмөлөрдү жөнөкөй тилде жазыңыз.</string>
+    <string name="knowledge_error_url">Веб даректерди чаптабай, көрсөтмөлөрдү өз сөзүңүз менен жазыңыз.</string>
+    <string name="knowledge_error_secret">Көрсөтмөлөрдө ачкыч же сырсөз бар окшойт. Аны өчүрүп, ачкычтарды колдонмонун бетинен кошуңуз.</string>
+    <string name="knowledge_error_other">Көрсөтмөлөр сакталган жок. Кайра аракет кылыңыз.</string>
 </resources>

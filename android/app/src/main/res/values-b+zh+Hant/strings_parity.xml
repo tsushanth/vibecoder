@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">文字顏色</string>
     <string name="visual_edit_background">背景</string>
     <string name="visual_edit_hint">每次編輯都會作為對此元素的變更送出，並計為一次變更。你也可以在下方輸入對它的變更。</string>
+    <string name="knowledge_title">每次變更的指示</string>
+    <string name="knowledge_hint">寫下建構器對此應用程式應一律遵守的事項，例如名稱、語氣、色彩或拼寫。這些內容會隨你的每次變更一併送出。</string>
+    <string name="knowledge_placeholder">例如：商店名稱是 Fern &amp; Co。使用英式拼寫。保留綠色色調。</string>
+    <string name="knowledge_count">%1$d／%2$d 個字元</string>
+    <string name="knowledge_save">儲存指示</string>
+    <string name="knowledge_saving">儲存中</string>
+    <string name="knowledge_saved">已儲存。你的下一次變更將遵循這些指示。</string>
+    <string name="knowledge_error_sign_in">請重新登入以變更指示。</string>
+    <string name="knowledge_error_too_long">請將指示控制在 1500 個字元以內。</string>
+    <string name="knowledge_error_code">請用一般語言撰寫指示，不要貼上程式碼。</string>
+    <string name="knowledge_error_url">請用你自己的話撰寫指示，不要貼上網址。</string>
+    <string name="knowledge_error_secret">指示中似乎包含金鑰或密碼。請移除，並改到應用程式頁面新增金鑰。</string>
+    <string name="knowledge_error_other">無法儲存指示。請再試一次。</string>
 </resources>

@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">متن کا رنگ</string>
     <string name="visual_edit_background">پس منظر</string>
     <string name="visual_edit_hint">ہر ترمیم اس عنصر کی تبدیلی کے طور پر بھیجی جاتی ہے اور ایک تبدیلی شمار ہوتی ہے۔ آپ نیچے اس کے لیے تبدیلی ٹائپ بھی کر سکتے ہیں۔</string>
+    <string name="knowledge_title">ہر تبدیلی کے لیے ہدایات</string>
+    <string name="knowledge_hint">وہ باتیں لکھیں جن پر بلڈر کو اس ایپ کے لیے ہمیشہ عمل کرنا چاہیے، جیسے اس کا نام، لہجہ، رنگ یا ہجے۔ یہ آپ کی ہر تبدیلی کے ساتھ بھیجی جاتی ہیں۔</string>
+    <string name="knowledge_placeholder">مثال کے طور پر: دکان کا نام Fern &amp; Co. ہے۔ برطانوی ہجے استعمال کریں۔ سبز رنگ برقرار رکھیں۔</string>
+    <string name="knowledge_count">%2$d میں سے %1$d حروف</string>
+    <string name="knowledge_save">ہدایات محفوظ کریں</string>
+    <string name="knowledge_saving">محفوظ ہو رہا ہے</string>
+    <string name="knowledge_saved">محفوظ ہو گیا۔ آپ کی اگلی تبدیلی ان ہدایات پر عمل کرے گی۔</string>
+    <string name="knowledge_error_sign_in">ہدایات تبدیل کرنے کے لیے دوبارہ سائن اِن کریں۔</string>
+    <string name="knowledge_error_too_long">براہ کرم ہدایات 1500 حروف سے کم رکھیں۔</string>
+    <string name="knowledge_error_code">براہ کرم کوڈ پیسٹ کرنے کے بجائے ہدایات سادہ زبان میں لکھیں۔</string>
+    <string name="knowledge_error_url">براہ کرم ویب ایڈریس پیسٹ کرنے کے بجائے ہدایات اپنے الفاظ میں لکھیں۔</string>
+    <string name="knowledge_error_secret">ایسا لگتا ہے ہدایات میں کوئی کی یا پاس ورڈ ہے۔ اسے ہٹا دیں اور کیز ایپ کے صفحے پر شامل کریں۔</string>
+    <string name="knowledge_error_other">ہدایات محفوظ نہیں ہو سکیں۔ براہ کرم دوبارہ کوشش کریں۔</string>
 </resources>

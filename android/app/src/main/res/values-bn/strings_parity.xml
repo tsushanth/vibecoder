@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">টেক্সটের রং</string>
     <string name="visual_edit_background">ব্যাকগ্রাউন্ড</string>
     <string name="visual_edit_hint">প্রতিটি এডিট এই এলিমেন্টের জন্য একটি পরিবর্তন হিসেবে পাঠানো হয় এবং একটি পরিবর্তন হিসেবে গণ্য হয়। আপনি নিচে এর জন্য একটি পরিবর্তনও লিখতে পারেন।</string>
+    <string name="knowledge_title">প্রতিটি পরিবর্তনের জন্য নির্দেশনা</string>
+    <string name="knowledge_hint">এই অ্যাপের জন্য বিল্ডারের সবসময় যা মেনে চলা উচিত তা লিখুন, যেমন নাম, সুর, রং বা বানান। আপনি যে প্রতিটি পরিবর্তন করেন তার সাথে এগুলো পাঠানো হয়।</string>
+    <string name="knowledge_placeholder">যেমন: দোকানের নাম Fern &amp; Co। ব্রিটিশ বানান ব্যবহার করো। সবুজ রং রাখো।</string>
+    <string name="knowledge_count">%2$d-এর মধ্যে %1$d অক্ষর</string>
+    <string name="knowledge_save">নির্দেশনা সংরক্ষণ করুন</string>
+    <string name="knowledge_saving">সংরক্ষণ করা হচ্ছে</string>
+    <string name="knowledge_saved">সংরক্ষিত হয়েছে। আপনার পরবর্তী পরিবর্তন এই নির্দেশনা মেনে চলবে।</string>
+    <string name="knowledge_error_sign_in">নির্দেশনা পরিবর্তন করতে আবার সাইন ইন করুন।</string>
+    <string name="knowledge_error_too_long">নির্দেশনা ১৫০০ অক্ষরের কম রাখুন।</string>
+    <string name="knowledge_error_code">কোড পেস্ট না করে সহজ ভাষায় নির্দেশনা লিখুন।</string>
+    <string name="knowledge_error_url">ওয়েব ঠিকানা পেস্ট না করে নিজের কথায় নির্দেশনা লিখুন।</string>
+    <string name="knowledge_error_secret">নির্দেশনায় কী বা পাসওয়ার্ড আছে বলে মনে হচ্ছে। সেটি সরান এবং কী অ্যাপের পেজে যোগ করুন।</string>
+    <string name="knowledge_error_other">নির্দেশনা সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।</string>
 </resources>

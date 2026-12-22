@@ -135,6 +135,13 @@ interface VibeBuildApi {
     @POST("api/projects/{id}/change-plan")
     suspend fun changePlan(@Path("id") id: String, @Body body: ChangePlanRequest): ChangePlanResponse
 
+    /** Project knowledge: the maker's standing instructions, sent by the server with every change (creator only, own token). */
+    @GET("api/projects/{id}/knowledge")
+    suspend fun getKnowledge(@Path("id") id: String, @Query("userId") userId: String): KnowledgeResponse
+
+    @PUT("api/projects/{id}/knowledge")
+    suspend fun putKnowledge(@Path("id") id: String, @Body body: KnowledgeRequest): KnowledgeResponse
+
     // Code view and ZIP of a project's current files (creator only, identity from the access token; 404 while the server switch is off)
     @GET("api/projects/{id}/code")
     suspend fun getCode(@Path("id") id: String): CodeListingResponse

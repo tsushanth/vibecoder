@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Rangi ya maandishi</string>
     <string name="visual_edit_background">Mandharinyuma</string>
     <string name="visual_edit_hint">Kila badiliko hutumwa kama mabadiliko kwa kipengele hiki na huhesabiwa kama badiliko. Unaweza pia kuandika badiliko lake hapa chini.</string>
+    <string name="knowledge_title">Maelekezo kwa kila badiliko</string>
+    <string name="knowledge_hint">Andika mambo ambayo mjenzi anapaswa kuyafuata kila wakati kwa programu hii, kama jina, mtindo wa maandishi, rangi au tahajia. Hutumwa pamoja na kila badiliko unalofanya.</string>
+    <string name="knowledge_placeholder">Kwa mfano: Duka linaitwa Fern &amp; Co. Tumia tahajia ya Uingereza. Weka rangi za kijani.</string>
+    <string name="knowledge_count">herufi %1$d kati ya %2$d</string>
+    <string name="knowledge_save">Hifadhi maelekezo</string>
+    <string name="knowledge_saving">Inahifadhi</string>
+    <string name="knowledge_saved">Imehifadhiwa. Badiliko lako lijalo litafuata maelekezo haya.</string>
+    <string name="knowledge_error_sign_in">Tafadhali ingia tena ili kubadilisha maelekezo.</string>
+    <string name="knowledge_error_too_long">Tafadhali weka maelekezo chini ya herufi 1500.</string>
+    <string name="knowledge_error_code">Tafadhali andika maelekezo kwa lugha ya kawaida badala ya kubandika msimbo.</string>
+    <string name="knowledge_error_url">Tafadhali andika maelekezo kwa maneno yako mwenyewe badala ya kubandika anwani za tovuti.</string>
+    <string name="knowledge_error_secret">Maelekezo yanaonekana kuwa na ufunguo au nenosiri. Liondoe na uweke funguo kwenye ukurasa wa programu badala yake.</string>
+    <string name="knowledge_error_other">Imeshindwa kuhifadhi maelekezo. Tafadhali jaribu tena.</string>
 </resources>

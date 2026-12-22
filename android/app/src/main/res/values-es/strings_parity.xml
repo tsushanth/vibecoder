@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Color del texto</string>
     <string name="visual_edit_background">Fondo</string>
     <string name="visual_edit_hint">Cada edición se envía como un cambio a este elemento y cuenta como un cambio. También puedes escribir abajo un cambio para él.</string>
+    <string name="knowledge_title">Instrucciones para cada cambio</string>
+    <string name="knowledge_hint">Escribe lo que el generador debe seguir siempre en esta app, como el nombre, el tono, los colores o la ortografía. Se envían con cada cambio que hagas.</string>
+    <string name="knowledge_placeholder">Por ejemplo: La tienda se llama Fern &amp; Co. Usa ortografía británica. Mantén los colores verdes.</string>
+    <string name="knowledge_count">%1$d de %2$d caracteres</string>
+    <string name="knowledge_save">Guardar instrucciones</string>
+    <string name="knowledge_saving">Guardando</string>
+    <string name="knowledge_saved">Guardado. Tu próximo cambio seguirá estas instrucciones.</string>
+    <string name="knowledge_error_sign_in">Vuelve a iniciar sesión para cambiar las instrucciones.</string>
+    <string name="knowledge_error_too_long">Mantén las instrucciones por debajo de 1500 caracteres.</string>
+    <string name="knowledge_error_code">Escribe las instrucciones en lenguaje normal en lugar de pegar código.</string>
+    <string name="knowledge_error_url">Escribe las instrucciones con tus propias palabras en lugar de pegar direcciones web.</string>
+    <string name="knowledge_error_secret">Las instrucciones parecen contener una clave o contraseña. Elimínala y añade las claves en la página de la app.</string>
+    <string name="knowledge_error_other">No se pudieron guardar las instrucciones. Inténtalo de nuevo.</string>
 </resources>

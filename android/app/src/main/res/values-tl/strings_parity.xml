@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Kulay ng text</string>
     <string name="visual_edit_background">Background</string>
     <string name="visual_edit_hint">Ipinapadala ang bawat pag-edit bilang pagbabago sa elementong ito at binibilang itong isang pagbabago. Maaari ka ring mag-type ng pagbabago para dito sa ibaba.</string>
+    <string name="knowledge_title">Mga tagubilin para sa bawat pagbabago</string>
+    <string name="knowledge_hint">Isulat ang mga bagay na dapat laging sundin ng builder para sa app na ito, tulad ng pangalan, tono, kulay o spelling. Ipinapadala ang mga ito kasama ng bawat pagbabagong gagawin mo.</string>
+    <string name="knowledge_placeholder">Halimbawa: Ang tindahan ay tinatawag na Fern &amp; Co. Gumamit ng British spelling. Panatilihin ang mga kulay berde.</string>
+    <string name="knowledge_count">%1$d sa %2$d na character</string>
+    <string name="knowledge_save">I-save ang mga tagubilin</string>
+    <string name="knowledge_saving">Sine-save</string>
+    <string name="knowledge_saved">Na-save. Susundin ng susunod mong pagbabago ang mga tagubiling ito.</string>
+    <string name="knowledge_error_sign_in">Mag-sign in ulit para baguhin ang mga tagubilin.</string>
+    <string name="knowledge_error_too_long">Panatilihing wala pang 1500 character ang mga tagubilin.</string>
+    <string name="knowledge_error_code">Isulat ang mga tagubilin sa simpleng wika sa halip na mag-paste ng code.</string>
+    <string name="knowledge_error_url">Isulat ang mga tagubilin sa sarili mong salita sa halip na mag-paste ng mga web address.</string>
+    <string name="knowledge_error_secret">Mukhang may key o password ang mga tagubilin. Alisin ito at idagdag na lang ang mga key sa page ng app.</string>
+    <string name="knowledge_error_other">Hindi na-save ang mga tagubilin. Pakisubukan ulit.</string>
 </resources>

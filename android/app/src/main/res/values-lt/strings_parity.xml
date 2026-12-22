@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Teksto spalva</string>
     <string name="visual_edit_background">Fonas</string>
     <string name="visual_edit_hint">Kiekvienas redagavimas siunčiamas kaip šio elemento pakeitimas ir laikomas vienu pakeitimu. Pakeitimą jam galite įvesti ir toliau.</string>
+    <string name="knowledge_title">Nurodymai kiekvienam pakeitimui</string>
+    <string name="knowledge_hint">Parašykite, ko kūrėjas visada turi laikytis šioje programoje, pvz., pavadinimą, toną, spalvas ar rašybą. Jie siunčiami su kiekvienu jūsų pakeitimu.</string>
+    <string name="knowledge_placeholder">Pavyzdžiui: parduotuvė vadinasi Fern &amp; Co. Naudok britišką rašybą. Palik žaliąsias spalvas.</string>
+    <string name="knowledge_count">%1$d iš %2$d simbolių</string>
+    <string name="knowledge_save">Išsaugoti nurodymus</string>
+    <string name="knowledge_saving">Išsaugoma</string>
+    <string name="knowledge_saved">Išsaugota. Kitas pakeitimas laikysis šių nurodymų.</string>
+    <string name="knowledge_error_sign_in">Prisijunkite iš naujo, kad pakeistumėte nurodymus.</string>
+    <string name="knowledge_error_too_long">Nurodymai turi būti trumpesni nei 1500 simbolių.</string>
+    <string name="knowledge_error_code">Nurodymus rašykite paprasta kalba, o ne įklijuokite kodą.</string>
+    <string name="knowledge_error_url">Nurodymus rašykite savais žodžiais, o ne įklijuokite interneto adresus.</string>
+    <string name="knowledge_error_secret">Atrodo, nurodymuose yra raktas arba slaptažodis. Pašalinkite jį, o raktus pridėkite programos puslapyje.</string>
+    <string name="knowledge_error_other">Nepavyko išsaugoti nurodymų. Bandykite dar kartą.</string>
 </resources>

@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">텍스트 색상</string>
     <string name="visual_edit_background">배경</string>
     <string name="visual_edit_hint">각 편집은 이 요소에 대한 변경 사항으로 전송되며 변경 1회로 집계됩니다. 아래에 변경 내용을 직접 입력할 수도 있습니다.</string>
+    <string name="knowledge_title">모든 변경에 적용되는 지침</string>
+    <string name="knowledge_hint">앱 이름, 말투, 색상, 맞춤법 등 빌더가 이 앱에 대해 항상 따라야 할 내용을 적어 주세요. 변경할 때마다 함께 전송됩니다.</string>
+    <string name="knowledge_placeholder">예: 가게 이름은 Fern &amp; Co입니다. 영국식 철자를 사용하세요. 초록색 계열을 유지하세요.</string>
+    <string name="knowledge_count">%1$d / %2$d자</string>
+    <string name="knowledge_save">지침 저장</string>
+    <string name="knowledge_saving">저장 중</string>
+    <string name="knowledge_saved">저장했습니다. 다음 변경부터 이 지침이 적용됩니다.</string>
+    <string name="knowledge_error_sign_in">지침을 변경하려면 다시 로그인해 주세요.</string>
+    <string name="knowledge_error_too_long">지침은 1500자 이내로 작성해 주세요.</string>
+    <string name="knowledge_error_code">코드를 붙여 넣지 말고 일반적인 말로 지침을 작성해 주세요.</string>
+    <string name="knowledge_error_url">웹 주소를 붙여 넣지 말고 직접 쓴 문장으로 지침을 작성해 주세요.</string>
+    <string name="knowledge_error_secret">지침에 키나 비밀번호가 포함된 것 같습니다. 삭제하고 키는 앱 페이지에서 추가해 주세요.</string>
+    <string name="knowledge_error_other">지침을 저장하지 못했습니다. 다시 시도해 주세요.</string>
 </resources>

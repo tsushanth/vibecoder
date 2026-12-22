@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Текстийн өнгө</string>
     <string name="visual_edit_background">Дэвсгэр</string>
     <string name="visual_edit_hint">Засвар бүр энэ элементийн өөрчлөлт болгон илгээгдэж, нэг өөрчлөлтөд тооцогдоно. Мөн доор энэ элементэд зориулсан өөрчлөлтөө бичиж болно.</string>
+    <string name="knowledge_title">Өөрчлөлт бүрийн зааварчилгаа</string>
+    <string name="knowledge_hint">Энэ аппын нэр, өнгө аяс, өнгө, зөв бичгийн дүрэм зэрэг барилгачин үргэлж баримтлах зүйлсийг бичнэ үү. Эдгээрийг таны хийх өөрчлөлт бүртэй хамт илгээнэ.</string>
+    <string name="knowledge_placeholder">Жишээ: Дэлгүүрийн нэр Fern &amp; Co. Британи зөв бичгийг ашигла. Ногоон өнгийг хадгал.</string>
+    <string name="knowledge_count">%2$d тэмдэгтийн %1$d</string>
+    <string name="knowledge_save">Зааварчилгааг хадгалах</string>
+    <string name="knowledge_saving">Хадгалж байна</string>
+    <string name="knowledge_saved">Хадгалагдлаа. Таны дараагийн өөрчлөлт эдгээр зааврыг дагана.</string>
+    <string name="knowledge_error_sign_in">Зааварчилгааг өөрчлөхийн тулд дахин нэвтэрнэ үү.</string>
+    <string name="knowledge_error_too_long">Зааварчилгааг 1500 тэмдэгтээс богино байлгана уу.</string>
+    <string name="knowledge_error_code">Код буулгахын оронд зааварчилгааг энгийн хэлээр бичнэ үү.</string>
+    <string name="knowledge_error_url">Вэб хаяг буулгахын оронд зааварчилгааг өөрийн үгээр бичнэ үү.</string>
+    <string name="knowledge_error_secret">Зааварчилгаанд түлхүүр эсвэл нууц үг байгаа бололтой. Үүнийг устгаад түлхүүрүүдийг аппын хуудсанд нэмнэ үү.</string>
+    <string name="knowledge_error_other">Зааварчилгааг хадгалж чадсангүй. Дахин оролдоно уу.</string>
 </resources>

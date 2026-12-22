@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Cor do texto</string>
     <string name="visual_edit_background">Plano de fundo</string>
     <string name="visual_edit_hint">Cada edição é enviada como uma alteração para este elemento e conta como uma alteração. Você também pode digitar uma alteração para ele abaixo.</string>
+    <string name="knowledge_title">Instruções para cada alteração</string>
+    <string name="knowledge_hint">Escreva o que o construtor deve sempre seguir neste app, como nome, tom, cores ou ortografia. Elas são enviadas a cada alteração que você faz.</string>
+    <string name="knowledge_placeholder">Por exemplo: A loja se chama Fern &amp; Co. Use a ortografia britânica. Mantenha as cores verdes.</string>
+    <string name="knowledge_count">%1$d de %2$d caracteres</string>
+    <string name="knowledge_save">Salvar instruções</string>
+    <string name="knowledge_saving">Salvando</string>
+    <string name="knowledge_saved">Salvo. Sua próxima alteração seguirá estas instruções.</string>
+    <string name="knowledge_error_sign_in">Faça login novamente para alterar as instruções.</string>
+    <string name="knowledge_error_too_long">Mantenha as instruções com menos de 1500 caracteres.</string>
+    <string name="knowledge_error_code">Escreva as instruções em linguagem simples em vez de colar código.</string>
+    <string name="knowledge_error_url">Escreva as instruções com suas próprias palavras em vez de colar endereços da web.</string>
+    <string name="knowledge_error_secret">As instruções parecem conter uma chave ou senha. Remova-a e adicione as chaves na página do app.</string>
+    <string name="knowledge_error_other">Não foi possível salvar as instruções. Tente novamente.</string>
 </resources>

@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Umbala wombhalo</string>
     <string name="visual_edit_background">Indawo engemuva</string>
     <string name="visual_edit_hint">Ukuhlela ngakunye kuthunyelwa njengoshintsho kule nto futhi kubalwa njengoshintsho. Ungabhala futhi ushintsho lwayo ngezansi.</string>
+    <string name="knowledge_title">Imiyalo yushintsho ngalunye</string>
+    <string name="knowledge_hint">Bhala izinto umakhi okufanele azilandele njalo kule app, njengegama layo, ithoni, imibala noma ukupela. Zithunyelwa nalo lonke ushintsho olwenzayo.</string>
+    <string name="knowledge_placeholder">Isibonelo: Isitolo sibizwa ngokuthi Fern &amp; Co. Sebenzisa ukupela kwesiBhulithani. Gcina imibala eluhlaza.</string>
+    <string name="knowledge_count">%1$d kwezingu-%2$d zezinhlamvu</string>
+    <string name="knowledge_save">Londoloza imiyalo</string>
+    <string name="knowledge_saving">Iyalondoloza</string>
+    <string name="knowledge_saved">Kulondoloziwe. Ushintsho lwakho olulandelayo luzolandela le miyalo.</string>
+    <string name="knowledge_error_sign_in">Sicela ungene futhi ukuze ushintshe imiyalo.</string>
+    <string name="knowledge_error_too_long">Sicelaugcine imiyalo ingaphansi kwezinhlamvu eziyi-1500.</string>
+    <string name="knowledge_error_code">Sicela ubhale imiyalo ngolimi olulula esikhundleni sokunamathisela ikhodi.</string>
+    <string name="knowledge_error_url">Sicela ubhale imiyalo ngamazwi akho esikhundleni sokunamathisela amakheli ewebhu.</string>
+    <string name="knowledge_error_secret">Imiyalo ibonakala iqukethe ukhiye noma iphasiwedi. Yisuse bese wengeza okhiye ekhasini le-app esikhundleni salokho.</string>
+    <string name="knowledge_error_other">Ayikwazanga ukulondoloza imiyalo. Sicela uzame futhi.</string>
 </resources>

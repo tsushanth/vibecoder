@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">පෙළ වර්ණය</string>
     <string name="visual_edit_background">පසුබිම</string>
     <string name="visual_edit_hint">සෑම සංස්කරණයක්ම මෙම මූලද්‍රව්‍යයට වෙනසක් ලෙස යවන අතර එය වෙනසක් ලෙස ගණන් ගැනේ. ඔබට පහතින් එය සඳහා වෙනසක් ටයිප් කිරීමටද හැකිය.</string>
+    <string name="knowledge_title">සෑම වෙනසක් සඳහාම උපදෙස්</string>
+    <string name="knowledge_hint">මෙම යෙදුම සඳහා තැනීමේ මෙවලම සැමවිටම අනුගමනය කළ යුතු දේ, උදාහරණයක් ලෙස නම, ස්වරය, වර්ණ හෝ අක්ෂර වින්‍යාසය ලියන්න. ඒවා ඔබ කරන සෑම වෙනසක් සමඟම යවනු ලැබේ.</string>
+    <string name="knowledge_placeholder">උදාහරණයක්: වෙළඳසැලේ නම Fern &amp; Co. බ්‍රිතාන්‍ය අක්ෂර වින්‍යාසය භාවිත කරන්න. කොළ වර්ණ තබාගන්න.</string>
+    <string name="knowledge_count">අක්ෂර %2$d න් %1$d</string>
+    <string name="knowledge_save">උපදෙස් සුරකින්න</string>
+    <string name="knowledge_saving">සුරකිමින්</string>
+    <string name="knowledge_saved">සුරැකිණි. ඔබේ ඊළඟ වෙනස මෙම උපදෙස් අනුගමනය කරනු ඇත.</string>
+    <string name="knowledge_error_sign_in">උපදෙස් වෙනස් කිරීමට කරුණාකර නැවත පුරන්න.</string>
+    <string name="knowledge_error_too_long">කරුණාකර උපදෙස් අක්ෂර 1500 ට අඩුවෙන් තබන්න.</string>
+    <string name="knowledge_error_code">කරුණාකර කේත අලවනවා වෙනුවට උපදෙස් සරල භාෂාවෙන් ලියන්න.</string>
+    <string name="knowledge_error_url">කරුණාකර වෙබ් ලිපින අලවනවා වෙනුවට උපදෙස් ඔබේම වචනවලින් ලියන්න.</string>
+    <string name="knowledge_error_secret">උපදෙස්වල යතුරක් හෝ මුරපදයක් ඇති බව පෙනේ. එය ඉවත් කර යතුරු යෙදුම් පිටුවේ එක් කරන්න.</string>
+    <string name="knowledge_error_other">උපදෙස් සුරැකීමට නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
 </resources>

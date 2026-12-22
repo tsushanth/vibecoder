@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">ਟੈਕਸਟ ਦਾ ਰੰਗ</string>
     <string name="visual_edit_background">ਬੈਕਗ੍ਰਾਊਂਡ</string>
     <string name="visual_edit_hint">ਹਰ ਸੰਪਾਦਨ ਇਸ ਤੱਤ ਲਈ ਤਬਦੀਲੀ ਵਜੋਂ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ ਅਤੇ ਇੱਕ ਤਬਦੀਲੀ ਵਜੋਂ ਗਿਣਿਆ ਜਾਂਦਾ ਹੈ। ਤੁਸੀਂ ਹੇਠਾਂ ਇਸ ਲਈ ਤਬਦੀਲੀ ਟਾਈਪ ਵੀ ਕਰ ਸਕਦੇ ਹੋ।</string>
+    <string name="knowledge_title">ਹਰ ਤਬਦੀਲੀ ਲਈ ਹਦਾਇਤਾਂ</string>
+    <string name="knowledge_hint">ਉਹ ਗੱਲਾਂ ਲਿਖੋ ਜੋ ਬਿਲਡਰ ਨੂੰ ਇਸ ਐਪ ਲਈ ਹਮੇਸ਼ਾ ਮੰਨਣੀਆਂ ਚਾਹੀਦੀਆਂ ਹਨ, ਜਿਵੇਂ ਨਾਮ, ਲਹਿਜ਼ਾ, ਰੰਗ ਜਾਂ ਸ਼ਬਦ-ਜੋੜ। ਇਹ ਤੁਹਾਡੀ ਹਰ ਤਬਦੀਲੀ ਨਾਲ ਭੇਜੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।</string>
+    <string name="knowledge_placeholder">ਉਦਾਹਰਣ ਵਜੋਂ: ਦੁਕਾਨ ਦਾ ਨਾਮ Fern &amp; Co. ਹੈ। ਬ੍ਰਿਟਿਸ਼ ਸ਼ਬਦ-ਜੋੜ ਵਰਤੋ। ਹਰੇ ਰੰਗ ਰੱਖੋ।</string>
+    <string name="knowledge_count">%2$d ਅੱਖਰਾਂ ਵਿੱਚੋਂ %1$d</string>
+    <string name="knowledge_save">ਹਦਾਇਤਾਂ ਸੁਰੱਖਿਅਤ ਕਰੋ</string>
+    <string name="knowledge_saving">ਸੁਰੱਖਿਅਤ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ</string>
+    <string name="knowledge_saved">ਸੁਰੱਖਿਅਤ ਕੀਤਾ ਗਿਆ। ਤੁਹਾਡੀ ਅਗਲੀ ਤਬਦੀਲੀ ਇਹਨਾਂ ਹਦਾਇਤਾਂ ਦੀ ਪਾਲਣਾ ਕਰੇਗੀ।</string>
+    <string name="knowledge_error_sign_in">ਹਦਾਇਤਾਂ ਬਦਲਣ ਲਈ ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਸਾਈਨ ਇਨ ਕਰੋ।</string>
+    <string name="knowledge_error_too_long">ਕਿਰਪਾ ਕਰਕੇ ਹਦਾਇਤਾਂ 1500 ਅੱਖਰਾਂ ਤੋਂ ਘੱਟ ਰੱਖੋ।</string>
+    <string name="knowledge_error_code">ਕਿਰਪਾ ਕਰਕੇ ਕੋਡ ਪੇਸਟ ਕਰਨ ਦੀ ਬਜਾਏ ਹਦਾਇਤਾਂ ਸਰਲ ਭਾਸ਼ਾ ਵਿੱਚ ਲਿਖੋ।</string>
+    <string name="knowledge_error_url">ਕਿਰਪਾ ਕਰਕੇ ਵੈੱਬ ਪਤੇ ਪੇਸਟ ਕਰਨ ਦੀ ਬਜਾਏ ਹਦਾਇਤਾਂ ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ ਲਿਖੋ।</string>
+    <string name="knowledge_error_secret">ਹਦਾਇਤਾਂ ਵਿੱਚ ਕੋਈ ਕੁੰਜੀ ਜਾਂ ਪਾਸਵਰਡ ਜਾਪਦਾ ਹੈ। ਇਸਨੂੰ ਹਟਾਓ ਅਤੇ ਕੁੰਜੀਆਂ ਐਪ ਪੰਨੇ \'ਤੇ ਸ਼ਾਮਲ ਕਰੋ।</string>
+    <string name="knowledge_error_other">ਹਦਾਇਤਾਂ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਹੋ ਸਕੀਆਂ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
 </resources>

@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Боја на текстот</string>
     <string name="visual_edit_background">Позадина</string>
     <string name="visual_edit_hint">Секоја измена се испраќа како промена на овој елемент и се брои како промена. Можете и да впишете промена за него подолу.</string>
+    <string name="knowledge_title">Упатства за секоја промена</string>
+    <string name="knowledge_hint">Напишете што градежникот секогаш треба да го следи за оваа апликација, како што се името, тонот, боите или правописот. Се испраќаат со секоја промена што ја правите.</string>
+    <string name="knowledge_placeholder">На пример: Продавницата се вика Fern &amp; Co. Користи британски правопис. Задржи ги зелените бои.</string>
+    <string name="knowledge_count">%1$d од %2$d знаци</string>
+    <string name="knowledge_save">Зачувај упатства</string>
+    <string name="knowledge_saving">Се зачувува</string>
+    <string name="knowledge_saved">Зачувано. Вашата следна промена ќе ги следи овие упатства.</string>
+    <string name="knowledge_error_sign_in">Најавете се повторно за да ги промените упатствата.</string>
+    <string name="knowledge_error_too_long">Упатствата да бидат под 1500 знаци.</string>
+    <string name="knowledge_error_code">Напишете ги упатствата со обичен јазик наместо да вметнувате код.</string>
+    <string name="knowledge_error_url">Напишете ги упатствата со свои зборови наместо да вметнувате веб-адреси.</string>
+    <string name="knowledge_error_secret">Изгледа дека упатствата содржат клуч или лозинка. Отстранете го и додајте ги клучевите на страницата на апликацијата.</string>
+    <string name="knowledge_error_other">Не можеше да се зачуваат упатствата. Обидете се повторно.</string>
 </resources>

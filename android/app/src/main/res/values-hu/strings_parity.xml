@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Szövegszín</string>
     <string name="visual_edit_background">Háttér</string>
     <string name="visual_edit_hint">Minden szerkesztés módosításként kerül elküldésre ehhez az elemhez, és egy módosításnak számít. Lent be is írhatsz hozzá egy módosítást.</string>
+    <string name="knowledge_title">Utasítások minden módosításhoz</string>
+    <string name="knowledge_hint">Írd le, mit kell az építőnek mindig követnie ennél az alkalmazásnál, például a nevét, hangnemét, színeit vagy helyesírását. Minden módosításoddal együtt elküldjük őket.</string>
+    <string name="knowledge_placeholder">Például: A bolt neve Fern &amp; Co. Használj brit helyesírást. Maradjanak a zöld színek.</string>
+    <string name="knowledge_count">%1$d / %2$d karakter</string>
+    <string name="knowledge_save">Utasítások mentése</string>
+    <string name="knowledge_saving">Mentés</string>
+    <string name="knowledge_saved">Mentve. A következő módosításod ezeket az utasításokat fogja követni.</string>
+    <string name="knowledge_error_sign_in">Az utasítások módosításához jelentkezz be újra.</string>
+    <string name="knowledge_error_too_long">Az utasítások legyenek 1500 karakternél rövidebbek.</string>
+    <string name="knowledge_error_code">Az utasításokat köznyelven írd le, ne illessz be kódot.</string>
+    <string name="knowledge_error_url">Az utasításokat saját szavaiddal írd le, ne illessz be webcímeket.</string>
+    <string name="knowledge_error_secret">Úgy tűnik, az utasítások kulcsot vagy jelszót tartalmaznak. Töröld, és a kulcsokat az alkalmazás oldalán add meg.</string>
+    <string name="knowledge_error_other">Nem sikerült menteni az utasításokat. Próbáld újra.</string>
 </resources>

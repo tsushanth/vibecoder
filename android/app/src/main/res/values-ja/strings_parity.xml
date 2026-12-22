@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">文字色</string>
     <string name="visual_edit_background">背景</string>
     <string name="visual_edit_hint">編集はそれぞれ、この要素への変更として送信され、1回の変更としてカウントされます。下で変更内容を入力することもできます。</string>
+    <string name="knowledge_title">毎回の変更への指示</string>
+    <string name="knowledge_hint">アプリの名前、トーン、色、表記など、ビルダーが常に守るべきことを書いてください。変更するたびに送信されます。</string>
+    <string name="knowledge_placeholder">例：店名は Fern &amp; Co です。イギリス英語の綴りを使う。緑の色合いを保つ。</string>
+    <string name="knowledge_count">%1$d / %2$d 文字</string>
+    <string name="knowledge_save">指示を保存</string>
+    <string name="knowledge_saving">保存中</string>
+    <string name="knowledge_saved">保存しました。次の変更からこの指示が適用されます。</string>
+    <string name="knowledge_error_sign_in">指示を変更するには、もう一度サインインしてください。</string>
+    <string name="knowledge_error_too_long">指示は1500文字以内にしてください。</string>
+    <string name="knowledge_error_code">コードを貼り付けず、普通の言葉で指示を書いてください。</string>
+    <string name="knowledge_error_url">ウェブアドレスを貼り付けず、ご自身の言葉で指示を書いてください。</string>
+    <string name="knowledge_error_secret">指示にキーまたはパスワードが含まれているようです。削除して、キーはアプリのページで追加してください。</string>
+    <string name="knowledge_error_other">指示を保存できませんでした。もう一度お試しください。</string>
 </resources>

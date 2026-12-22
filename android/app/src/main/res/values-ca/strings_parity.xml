@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Color del text</string>
     <string name="visual_edit_background">Fons</string>
     <string name="visual_edit_hint">Cada edició s\'envia com a canvi d\'aquest element i compta com a canvi. També pots escriure-hi un canvi a sota.</string>
+    <string name="knowledge_title">Instruccions per a cada canvi</string>
+    <string name="knowledge_hint">Escriu què ha de seguir sempre el constructor per a aquesta aplicació, com ara el nom, el to, els colors o l\'ortografia. S\'envien amb cada canvi que fas.</string>
+    <string name="knowledge_placeholder">Per exemple: La botiga es diu Fern &amp; Co. Fes servir l\'ortografia britànica. Mantén els colors verds.</string>
+    <string name="knowledge_count">%1$d de %2$d caràcters</string>
+    <string name="knowledge_save">Desa les instruccions</string>
+    <string name="knowledge_saving">Desant</string>
+    <string name="knowledge_saved">Desat. El teu proper canvi seguirà aquestes instruccions.</string>
+    <string name="knowledge_error_sign_in">Torna a iniciar la sessió per canviar les instruccions.</string>
+    <string name="knowledge_error_too_long">Mantén les instruccions per sota dels 1500 caràcters.</string>
+    <string name="knowledge_error_code">Escriu les instruccions en llenguatge senzill en lloc d\'enganxar codi.</string>
+    <string name="knowledge_error_url">Escriu les instruccions amb les teves paraules en lloc d\'enganxar adreces web.</string>
+    <string name="knowledge_error_secret">Sembla que les instruccions contenen una clau o una contrasenya. Elimina-la i afegeix les claus a la pàgina de l\'aplicació.</string>
+    <string name="knowledge_error_other">No s\'han pogut desar les instruccions. Torna-ho a provar.</string>
 </resources>

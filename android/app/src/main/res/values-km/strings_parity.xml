@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">ពណ៌អក្សរ</string>
     <string name="visual_edit_background">ផ្ទៃខាងក្រោយ</string>
     <string name="visual_edit_hint">ការកែសម្រួលនីមួយៗត្រូវបានផ្ញើជាការផ្លាស់ប្តូរចំពោះធាតុនេះ ហើយរាប់ជាការផ្លាស់ប្តូរមួយ។ អ្នកក៏អាចវាយការផ្លាស់ប្តូរសម្រាប់វានៅខាងក្រោមបានដែរ។</string>
+    <string name="knowledge_title">សេចក្តីណែនាំសម្រាប់រាល់ការផ្លាស់ប្តូរ</string>
+    <string name="knowledge_hint">សរសេរអ្វីដែលអ្នកបង្កើតគួរធ្វើតាមជានិច្ចសម្រាប់កម្មវិធីនេះ ដូចជាឈ្មោះ សម្លេង ពណ៌ ឬអក្ខរាវិរុទ្ធ។ វានឹងត្រូវផ្ញើជាមួយរាល់ការផ្លាស់ប្តូរដែលអ្នកធ្វើ។</string>
+    <string name="knowledge_placeholder">ឧទាហរណ៍៖ ហាងឈ្មោះ Fern &amp; Co។ ប្រើអក្ខរាវិរុទ្ធអង់គ្លេស។ រក្សាពណ៌icបៃតង។</string>
+    <string name="knowledge_count">%1$d នៃ %2$d តួអក្សរ</string>
+    <string name="knowledge_save">រក្សាទុកសេចក្តីណែនាំ</string>
+    <string name="knowledge_saving">កំពុងរក្សាទុក</string>
+    <string name="knowledge_saved">បានរក្សាទុក។ ការផ្លាស់ប្តូរបន្ទាប់នឹងធ្វើតាមសេចក្តីណែនាំទាំងនេះ។</string>
+    <string name="knowledge_error_sign_in">សូមចូលម្តងទៀត ដើម្បីផ្លាស់ប្តូរសេចក្តីណែនាំ។</string>
+    <string name="knowledge_error_too_long">សូមកុំឱ្យសេចក្តីណែនាំលើសពី 1500 តួអក្សរ។</string>
+    <string name="knowledge_error_code">សូមសរសេរសេចក្តីណែនាំជាភាសាធម្មតា ជំនួសឱ្យការបិទភ្ជាប់កូដ។</string>
+    <string name="knowledge_error_url">សូមសរសេរសេចក្តីណែនាំដោយពាក្យរបស់អ្នកផ្ទាល់ ជំនួសឱ្យការបិទភ្ជាប់អាសយដ្ឋានគេហទំព័រ។</string>
+    <string name="knowledge_error_secret">សេចក្តីណែនាំហាក់ដូចជាមានកូដសម្ងាត់ ឬពាក្យសម្ងាត់។ សូមលុបវាចេញ ហើយបន្ថែមកូដសម្ងាត់នៅទំព័រកម្មវិធីវិញ។</string>
+    <string name="knowledge_error_other">មិនអាចរក្សាទុកសេចក្តីណែនាំបានទេ។ សូមព្យាយាមម្តងទៀត។</string>
 </resources>

@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Tekstkleur</string>
     <string name="visual_edit_background">Achtergrond</string>
     <string name="visual_edit_hint">Elke bewerking wordt als wijziging naar dit element gestuurd en telt als een wijziging. Je kunt hieronder ook zelf een wijziging ervoor typen.</string>
+    <string name="knowledge_title">Instructies voor elke wijziging</string>
+    <string name="knowledge_hint">Schrijf op wat de bouwer altijd moet volgen voor deze app, zoals de naam, toon, kleuren of spelling. Ze worden bij elke wijziging die je maakt meegestuurd.</string>
+    <string name="knowledge_placeholder">Bijvoorbeeld: De winkel heet Fern &amp; Co. Gebruik Britse spelling. Houd de groene kleuren.</string>
+    <string name="knowledge_count">%1$d van %2$d tekens</string>
+    <string name="knowledge_save">Instructies opslaan</string>
+    <string name="knowledge_saving">Opslaan</string>
+    <string name="knowledge_saved">Opgeslagen. Je volgende wijziging volgt deze instructies.</string>
+    <string name="knowledge_error_sign_in">Meld je opnieuw aan om de instructies te wijzigen.</string>
+    <string name="knowledge_error_too_long">Houd de instructies onder de 1500 tekens.</string>
+    <string name="knowledge_error_code">Schrijf de instructies in gewone taal in plaats van code te plakken.</string>
+    <string name="knowledge_error_url">Schrijf de instructies in je eigen woorden in plaats van webadressen te plakken.</string>
+    <string name="knowledge_error_secret">De instructies lijken een sleutel of wachtwoord te bevatten. Verwijder het en voeg sleutels toe op de apppagina.</string>
+    <string name="knowledge_error_other">Kan de instructies niet opslaan. Probeer het opnieuw.</string>
 </resources>

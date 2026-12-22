@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Χρώμα κειμένου</string>
     <string name="visual_edit_background">Φόντο</string>
     <string name="visual_edit_hint">Κάθε επεξεργασία αποστέλλεται ως αλλαγή σε αυτό το στοιχείο και μετράει ως αλλαγή. Μπορείτε επίσης να πληκτρολογήσετε μια αλλαγή για αυτό παρακάτω.</string>
+    <string name="knowledge_title">Οδηγίες για κάθε αλλαγή</string>
+    <string name="knowledge_hint">Γράψτε όσα πρέπει να ακολουθεί πάντα το εργαλείο δημιουργίας για αυτήν την εφαρμογή, όπως όνομα, ύφος, χρώματα ή ορθογραφία. Στέλνονται με κάθε αλλαγή που κάνετε.</string>
+    <string name="knowledge_placeholder">Για παράδειγμα: Το κατάστημα λέγεται Fern &amp; Co. Χρησιμοποίησε βρετανική ορθογραφία. Κράτα τα πράσινα χρώματα.</string>
+    <string name="knowledge_count">%1$d από %2$d χαρακτήρες</string>
+    <string name="knowledge_save">Αποθήκευση οδηγιών</string>
+    <string name="knowledge_saving">Αποθήκευση</string>
+    <string name="knowledge_saved">Αποθηκεύτηκε. Η επόμενη αλλαγή σας θα ακολουθεί αυτές τις οδηγίες.</string>
+    <string name="knowledge_error_sign_in">Συνδεθείτε ξανά για να αλλάξετε τις οδηγίες.</string>
+    <string name="knowledge_error_too_long">Οι οδηγίες πρέπει να έχουν λιγότερους από 1500 χαρακτήρες.</string>
+    <string name="knowledge_error_code">Γράψτε τις οδηγίες σε απλή γλώσσα αντί να επικολλήσετε κώδικα.</string>
+    <string name="knowledge_error_url">Γράψτε τις οδηγίες με δικά σας λόγια αντί να επικολλήσετε διευθύνσεις ιστού.</string>
+    <string name="knowledge_error_secret">Οι οδηγίες φαίνεται να περιέχουν κλειδί ή κωδικό πρόσβασης. Αφαιρέστε τον και προσθέστε τα κλειδιά στη σελίδα της εφαρμογής.</string>
+    <string name="knowledge_error_other">Δεν ήταν δυνατή η αποθήκευση των οδηγιών. Δοκιμάστε ξανά.</string>
 </resources>

@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Cor do texto</string>
     <string name="visual_edit_background">Fondo</string>
     <string name="visual_edit_hint">Cada edición envíase como un cambio a este elemento e conta como un cambio. Tamén podes escribir un cambio para el aquí abaixo.</string>
+    <string name="knowledge_title">Instrucións para cada cambio</string>
+    <string name="knowledge_hint">Escribe o que o creador sempre debe seguir nesta app, como o nome, o ton, as cores ou a ortografía. Envíanse con cada cambio que fagas.</string>
+    <string name="knowledge_placeholder">Por exemplo: A tenda chámase Fern &amp; Co. Usa ortografía británica. Mantén as cores verdes.</string>
+    <string name="knowledge_count">%1$d de %2$d caracteres</string>
+    <string name="knowledge_save">Gardar instrucións</string>
+    <string name="knowledge_saving">Gardando</string>
+    <string name="knowledge_saved">Gardado. O seguinte cambio seguirá estas instrucións.</string>
+    <string name="knowledge_error_sign_in">Inicia sesión de novo para cambiar as instrucións.</string>
+    <string name="knowledge_error_too_long">Mantén as instrucións por debaixo de 1500 caracteres.</string>
+    <string name="knowledge_error_code">Escribe as instrucións en linguaxe sinxela en vez de pegar código.</string>
+    <string name="knowledge_error_url">Escribe as instrucións coas túas palabras en vez de pegar enderezos web.</string>
+    <string name="knowledge_error_secret">As instrucións parecen conter unha clave ou un contrasinal. Quítao e engade as claves na páxina da app.</string>
+    <string name="knowledge_error_other">Non se puideron gardar as instrucións. Téntao de novo.</string>
 </resources>

@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Mətn rəngi</string>
     <string name="visual_edit_background">Fon</string>
     <string name="visual_edit_hint">Hər redaktə bu elementə dəyişiklik kimi göndərilir və bir dəyişiklik sayılır. Aşağıda onun üçün dəyişiklik də yaza bilərsiniz.</string>
+    <string name="knowledge_title">Hər dəyişiklik üçün təlimatlar</string>
+    <string name="knowledge_hint">Bu tətbiq üçün qurucunun həmişə izləməli olduğu məqamları yazın, məsələn adı, tonu, rəngləri və ya yazılışı. Onlar etdiyiniz hər dəyişiklik ilə birlikdə göndərilir.</string>
+    <string name="knowledge_placeholder">Məsələn: Mağazanın adı Fern &amp; Co-dur. Britaniya yazılışından istifadə et. Yaşıl rəngləri saxla.</string>
+    <string name="knowledge_count">%1$d / %2$d simvol</string>
+    <string name="knowledge_save">Təlimatları saxla</string>
+    <string name="knowledge_saving">Saxlanır</string>
+    <string name="knowledge_saved">Saxlanıldı. Növbəti dəyişikliyiniz bu təlimatlara əməl edəcək.</string>
+    <string name="knowledge_error_sign_in">Təlimatları dəyişmək üçün lütfən yenidən daxil olun.</string>
+    <string name="knowledge_error_too_long">Lütfən təlimatları 1500 simvoldan az saxlayın.</string>
+    <string name="knowledge_error_code">Lütfən kod yapışdırmaq əvəzinə təlimatları sadə dildə yazın.</string>
+    <string name="knowledge_error_url">Lütfən veb ünvanları yapışdırmaq əvəzinə təlimatları öz sözlərinizlə yazın.</string>
+    <string name="knowledge_error_secret">Təlimatlarda açar və ya parol var kimi görünür. Onu silin və açarları əvəzinə tətbiq səhifəsində əlavə edin.</string>
+    <string name="knowledge_error_other">Təlimatları saxlamaq mümkün olmadı. Lütfən yenidən cəhd edin.</string>
 </resources>

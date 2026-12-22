@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Tekstfarge</string>
     <string name="visual_edit_background">Bakgrunn</string>
     <string name="visual_edit_hint">Hver redigering sendes som en endring av dette elementet og teller som én endring. Du kan også skrive inn en endring for det nedenfor.</string>
+    <string name="knowledge_title">Instruksjoner for hver endring</string>
+    <string name="knowledge_hint">Skriv ned ting byggeren alltid skal følge for denne appen, for eksempel navn, tone, farger eller rettskriving. De sendes med hver endring du gjør.</string>
+    <string name="knowledge_placeholder">For eksempel: Butikken heter Fern &amp; Co. Bruk britisk rettskriving. Behold de grønne fargene.</string>
+    <string name="knowledge_count">%1$d av %2$d tegn</string>
+    <string name="knowledge_save">Lagre instruksjoner</string>
+    <string name="knowledge_saving">Lagrer</string>
+    <string name="knowledge_saved">Lagret. Neste endring følger disse instruksjonene.</string>
+    <string name="knowledge_error_sign_in">Logg inn igjen for å endre instruksjonene.</string>
+    <string name="knowledge_error_too_long">Hold instruksjonene under 1500 tegn.</string>
+    <string name="knowledge_error_code">Skriv instruksjonene med vanlig språk i stedet for å lime inn kode.</string>
+    <string name="knowledge_error_url">Skriv instruksjonene med egne ord i stedet for å lime inn nettadresser.</string>
+    <string name="knowledge_error_secret">Instruksjonene ser ut til å inneholde en nøkkel eller et passord. Fjern det og legg til nøkler på appsiden i stedet.</string>
+    <string name="knowledge_error_other">Kunne ikke lagre instruksjonene. Prøv igjen.</string>
 </resources>

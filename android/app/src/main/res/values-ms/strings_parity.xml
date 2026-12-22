@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Warna teks</string>
     <string name="visual_edit_background">Latar belakang</string>
     <string name="visual_edit_hint">Setiap suntingan dihantar sebagai perubahan pada elemen ini dan dikira sebagai satu perubahan. Anda juga boleh menaip perubahan untuknya di bawah.</string>
+    <string name="knowledge_title">Arahan untuk setiap perubahan</string>
+    <string name="knowledge_hint">Tulis perkara yang perlu sentiasa diikuti oleh pembina untuk apl ini, seperti nama, nada, warna atau ejaan. Ia dihantar bersama setiap perubahan yang anda buat.</string>
+    <string name="knowledge_placeholder">Contohnya: Kedai ini bernama Fern &amp; Co. Guna ejaan British. Kekalkan warna hijau.</string>
+    <string name="knowledge_count">%1$d daripada %2$d aksara</string>
+    <string name="knowledge_save">Simpan arahan</string>
+    <string name="knowledge_saving">Menyimpan</string>
+    <string name="knowledge_saved">Disimpan. Perubahan anda yang seterusnya akan mengikut arahan ini.</string>
+    <string name="knowledge_error_sign_in">Sila log masuk semula untuk menukar arahan.</string>
+    <string name="knowledge_error_too_long">Sila pastikan arahan kurang daripada 1500 aksara.</string>
+    <string name="knowledge_error_code">Sila tulis arahan dalam bahasa biasa dan bukannya menampal kod.</string>
+    <string name="knowledge_error_url">Sila tulis arahan dengan perkataan anda sendiri dan bukannya menampal alamat web.</string>
+    <string name="knowledge_error_secret">Arahan ini seperti mengandungi kunci atau kata laluan. Alihkannya dan tambah kunci di halaman apl.</string>
+    <string name="knowledge_error_other">Tidak dapat menyimpan arahan. Sila cuba lagi.</string>
 </resources>

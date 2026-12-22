@@ -48,4 +48,17 @@
     <string name="visual_edit_text_colour">Text colour</string>
     <string name="visual_edit_background">Background</string>
     <string name="visual_edit_hint">Each edit is sent as a change to this element and counts as a change. You can also type a change for it below.</string>
+    <string name="knowledge_title">Instructions for every change</string>
+    <string name="knowledge_hint">Write things the builder should always follow for this app, such as its name, tone, colours or spelling. They are sent with every change you make.</string>
+    <string name="knowledge_placeholder">For example: The shop is called Fern &amp; Co. Use British spelling. Keep the green colours.</string>
+    <string name="knowledge_count">%1$d of %2$d characters</string>
+    <string name="knowledge_save">Save instructions</string>
+    <string name="knowledge_saving">Saving</string>
+    <string name="knowledge_saved">Saved. Your next change will follow these instructions.</string>
+    <string name="knowledge_error_sign_in">Please sign in again to change the instructions.</string>
+    <string name="knowledge_error_too_long">Please keep the instructions under 1500 characters.</string>
+    <string name="knowledge_error_code">Please write the instructions in plain language instead of pasting code.</string>
+    <string name="knowledge_error_url">Please write the instructions in your own words instead of pasting web addresses.</string>
+    <string name="knowledge_error_secret">The instructions seem to contain a key or password. Remove it and add keys on the app page instead.</string>
+    <string name="knowledge_error_other">Could not save the instructions. Please try again.</string>
 </resources>

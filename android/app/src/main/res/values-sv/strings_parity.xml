@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Textfärg</string>
     <string name="visual_edit_background">Bakgrund</string>
     <string name="visual_edit_hint">Varje redigering skickas som en ändring av det här elementet och räknas som en ändring. Du kan också skriva en ändring för det nedan.</string>
+    <string name="knowledge_title">Instruktioner för varje ändring</string>
+    <string name="knowledge_hint">Skriv sådant som byggaren alltid ska följa för den här appen, till exempel namn, ton, färger eller stavning. De skickas med varje ändring du gör.</string>
+    <string name="knowledge_placeholder">Till exempel: Butiken heter Fern &amp; Co. Använd brittisk stavning. Behåll de gröna färgerna.</string>
+    <string name="knowledge_count">%1$d av %2$d tecken</string>
+    <string name="knowledge_save">Spara instruktioner</string>
+    <string name="knowledge_saving">Sparar</string>
+    <string name="knowledge_saved">Sparat. Din nästa ändring följer de här instruktionerna.</string>
+    <string name="knowledge_error_sign_in">Logga in igen för att ändra instruktionerna.</string>
+    <string name="knowledge_error_too_long">Håll instruktionerna under 1500 tecken.</string>
+    <string name="knowledge_error_code">Skriv instruktionerna med vanligt språk i stället för att klistra in kod.</string>
+    <string name="knowledge_error_url">Skriv instruktionerna med egna ord i stället för att klistra in webbadresser.</string>
+    <string name="knowledge_error_secret">Instruktionerna verkar innehålla en nyckel eller ett lösenord. Ta bort den och lägg till nycklar på appsidan i stället.</string>
+    <string name="knowledge_error_other">Det gick inte att spara instruktionerna. Försök igen.</string>
 </resources>

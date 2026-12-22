@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">લખાણનો રંગ</string>
     <string name="visual_edit_background">બૅકગ્રાઉન્ડ</string>
     <string name="visual_edit_hint">દરેક ફેરફાર આ એલિમેન્ટમાં બદલાવ તરીકે મોકલાય છે અને એક બદલાવ તરીકે ગણાય છે. તમે નીચે તેના માટે બદલાવ લખી પણ શકો છો.</string>
+    <string name="knowledge_title">દરેક ફેરફાર માટે સૂચનાઓ</string>
+    <string name="knowledge_hint">આ એપ માટે બિલ્ડરે હંમેશા અનુસરવી જોઈએ તેવી બાબતો લખો, જેમ કે નામ, લહેજો, રંગો અથવા જોડણી. તમે કરો છો તે દરેક ફેરફાર સાથે તે મોકલવામાં આવે છે.</string>
+    <string name="knowledge_placeholder">ઉદાહરણ તરીકે: દુકાનનું નામ Fern &amp; Co છે. બ્રિટિશ જોડણી વાપરો. લીલા રંગો રાખો.</string>
+    <string name="knowledge_count">%2$d માંથી %1$d અક્ષરો</string>
+    <string name="knowledge_save">સૂચનાઓ સાચવો</string>
+    <string name="knowledge_saving">સાચવી રહ્યા છીએ</string>
+    <string name="knowledge_saved">સાચવ્યું. તમારો આગામી ફેરફાર આ સૂચનાઓને અનુસરશે.</string>
+    <string name="knowledge_error_sign_in">સૂચનાઓ બદલવા માટે કૃપા કરીને ફરીથી સાઇન ઇન કરો.</string>
+    <string name="knowledge_error_too_long">કૃપા કરીને સૂચનાઓ 1500 અક્ષરોથી ઓછી રાખો.</string>
+    <string name="knowledge_error_code">કૃપા કરીને કોડ પેસ્ટ કરવાને બદલે સૂચનાઓ સાદી ભાષામાં લખો.</string>
+    <string name="knowledge_error_url">કૃપા કરીને વેબ સરનામાં પેસ્ટ કરવાને બદલે સૂચનાઓ તમારા પોતાના શબ્દોમાં લખો.</string>
+    <string name="knowledge_error_secret">સૂચનાઓમાં કી અથવા પાસવર્ડ હોય તેવું લાગે છે. તેને દૂર કરો અને કી એપ પેજ પર ઉમેરો.</string>
+    <string name="knowledge_error_other">સૂચનાઓ સાચવી શકાઈ નથી. કૃપા કરીને ફરી પ્રયાસ કરો.</string>
 </resources>

@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Textalitur</string>
     <string name="visual_edit_background">Bakgrunnur</string>
     <string name="visual_edit_hint">Hver breyting er send sem breyting á þessum þætti og telst sem ein breyting. Þú getur líka slegið inn breytingu fyrir hann hér fyrir neðan.</string>
+    <string name="knowledge_title">Leiðbeiningar fyrir hverja breytingu</string>
+    <string name="knowledge_hint">Skrifaðu það sem smiðurinn á alltaf að fylgja fyrir þetta forrit, eins og nafn, tón, liti eða stafsetningu. Þetta er sent með hverri breytingu sem þú gerir.</string>
+    <string name="knowledge_placeholder">Til dæmis: Verslunin heitir Fern &amp; Co. Notaðu breska stafsetningu. Haltu grænu litunum.</string>
+    <string name="knowledge_count">%1$d af %2$d stöfum</string>
+    <string name="knowledge_save">Vista leiðbeiningar</string>
+    <string name="knowledge_saving">Vista</string>
+    <string name="knowledge_saved">Vistað. Næsta breyting fylgir þessum leiðbeiningum.</string>
+    <string name="knowledge_error_sign_in">Skráðu þig inn aftur til að breyta leiðbeiningunum.</string>
+    <string name="knowledge_error_too_long">Hafðu leiðbeiningarnar undir 1500 stöfum.</string>
+    <string name="knowledge_error_code">Skrifaðu leiðbeiningarnar á venjulegu máli í stað þess að líma inn kóða.</string>
+    <string name="knowledge_error_url">Skrifaðu leiðbeiningarnar með þínum eigin orðum í stað þess að líma inn vefslóðir.</string>
+    <string name="knowledge_error_secret">Leiðbeiningarnar virðast innihalda lykil eða aðgangsorð. Fjarlægðu það og bættu lyklum við á síðu forritsins.</string>
+    <string name="knowledge_error_other">Ekki tókst að vista leiðbeiningarnar. Reyndu aftur.</string>
 </resources>

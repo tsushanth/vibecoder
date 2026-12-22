@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Tekstin väri</string>
     <string name="visual_edit_background">Tausta</string>
     <string name="visual_edit_hint">Jokainen muokkaus lähetetään muutoksena tähän elementtiin ja lasketaan muutokseksi. Voit myös kirjoittaa sille muutoksen alle.</string>
+    <string name="knowledge_title">Ohjeet jokaiseen muutokseen</string>
+    <string name="knowledge_hint">Kirjoita, mitä rakentajan tulee aina noudattaa tämän sovelluksen kohdalla, kuten nimi, sävy, värit tai oikeinkirjoitus. Ne lähetetään jokaisen tekemäsi muutoksen mukana.</string>
+    <string name="knowledge_placeholder">Esimerkiksi: Kaupan nimi on Fern &amp; Co. Käytä brittiläistä oikeinkirjoitusta. Säilytä vihreät värit.</string>
+    <string name="knowledge_count">%1$d / %2$d merkkiä</string>
+    <string name="knowledge_save">Tallenna ohjeet</string>
+    <string name="knowledge_saving">Tallennetaan</string>
+    <string name="knowledge_saved">Tallennettu. Seuraava muutoksesi noudattaa näitä ohjeita.</string>
+    <string name="knowledge_error_sign_in">Kirjaudu uudelleen sisään muuttaaksesi ohjeita.</string>
+    <string name="knowledge_error_too_long">Pidä ohjeet alle 1500 merkin pituisina.</string>
+    <string name="knowledge_error_code">Kirjoita ohjeet tavallisella kielellä äläkä liitä koodia.</string>
+    <string name="knowledge_error_url">Kirjoita ohjeet omin sanoin äläkä liitä verkko-osoitteita.</string>
+    <string name="knowledge_error_secret">Ohjeissa näyttää olevan avain tai salasana. Poista se ja lisää avaimet sovelluksen sivulla.</string>
+    <string name="knowledge_error_other">Ohjeiden tallentaminen epäonnistui. Yritä uudelleen.</string>
 </resources>

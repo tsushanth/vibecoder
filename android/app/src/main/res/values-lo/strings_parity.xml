@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">ສີຂໍ້ຄວາມ</string>
     <string name="visual_edit_background">ພື້ນຫຼັງ</string>
     <string name="visual_edit_hint">ການແກ້ໄຂແຕ່ລະຄັ້ງຖືກສົ່ງເປັນການປ່ຽນແປງຂອງອົງປະກອບນີ້ ແລະ ນັບເປັນການປ່ຽນແປງໜຶ່ງຄັ້ງ. ທ່ານຍັງສາມາດພິມການປ່ຽນແປງສຳລັບມັນຢູ່ດ້ານລຸ່ມໄດ້ນຳ.</string>
+    <string name="knowledge_title">ຄຳແນະນຳສຳລັບທຸກການປ່ຽນແປງ</string>
+    <string name="knowledge_hint">ຂຽນສິ່ງທີ່ຕົວສ້າງຄວນເຮັດຕາມສະເໝີສຳລັບແອັບນີ້ ເຊັ່ນ ຊື່, ນ້ຳສຽງ, ສີ ຫຼື ການສະກົດຄຳ. ສິ່ງເຫຼົ່ານີ້ຈະຖືກສົ່ງໄປພ້ອມທຸກການປ່ຽນແປງທີ່ທ່ານເຮັດ.</string>
+    <string name="knowledge_placeholder">ຕົວຢ່າງ: ຮ້ານຊື່ Fern &amp; Co. ໃຊ້ການສະກົດແບບອັງກິດ. ຮັກສາສີຂຽວໄວ້.</string>
+    <string name="knowledge_count">%1$d ຈາກ %2$d ຕົວອັກສອນ</string>
+    <string name="knowledge_save">ບັນທຶກຄຳແນະນຳ</string>
+    <string name="knowledge_saving">ກຳລັງບັນທຶກ</string>
+    <string name="knowledge_saved">ບັນທຶກແລ້ວ. ການປ່ຽນແປງຕໍ່ໄປຂອງທ່ານຈະເຮັດຕາມຄຳແນະນຳເຫຼົ່ານີ້.</string>
+    <string name="knowledge_error_sign_in">ກະລຸນາເຂົ້າສູ່ລະບົບອີກຄັ້ງເພື່ອປ່ຽນຄຳແນະນຳ.</string>
+    <string name="knowledge_error_too_long">ກະລຸນາຂຽນຄຳແນະນຳບໍ່ໃຫ້ເກີນ 1500 ຕົວອັກສອນ.</string>
+    <string name="knowledge_error_code">ກະລຸນາຂຽນຄຳແນະນຳເປັນພາສາທຳມະດາ ແທນການວາງໂຄດ.</string>
+    <string name="knowledge_error_url">ກະລຸນາຂຽນຄຳແນະນຳດ້ວຍຖ້ອຍຄຳຂອງທ່ານເອງ ແທນການວາງທີ່ຢູ່ເວັບ.</string>
+    <string name="knowledge_error_secret">ຄຳແນະນຳເບິ່ງຄືມີກຸນແຈ ຫຼື ລະຫັດຜ່ານ. ກະລຸນາລຶບອອກ ແລ້ວເພີ່ມກຸນແຈຢູ່ໜ້າແອັບແທນ.</string>
+    <string name="knowledge_error_other">ບໍ່ສາມາດບັນທຶກຄຳແນະນຳໄດ້. ກະລຸນາລອງໃໝ່ອີກຄັ້ງ.</string>
 </resources>

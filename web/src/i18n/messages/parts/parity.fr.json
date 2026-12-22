@@ -35,6 +35,24 @@
       "apply": "Appliquer",
       "hint": "Chaque modification est envoyée comme un changement pour cet élément et compte comme un changement.",
       "placeholder": "Décrivez un changement pour cet élément"
+    },
+    "knowledge": {
+      "title": "Instructions pour chaque modification",
+      "hint": "Écrivez ce que le builder doit toujours respecter pour cette appli, comme son nom, son ton, ses couleurs ou son orthographe. Elles sont envoyées avec chaque modification.",
+      "placeholder": "Par exemple : la boutique s'appelle Fern & Co. Utiliser l'orthographe britannique. Garder les couleurs vertes.",
+      "count": "{count} sur {max} caractères",
+      "save": "Enregistrer les instructions",
+      "saving": "Enregistrement",
+      "saved": "Enregistré. Votre prochaine modification suivra ces instructions.",
+      "error": {
+        "signIn": "Veuillez vous reconnecter pour modifier les instructions.",
+        "tooLong": "Veuillez limiter les instructions à moins de 1500 caractères.",
+        "code": "Veuillez rédiger les instructions en langage courant au lieu de coller du code.",
+        "url": "Veuillez rédiger les instructions avec vos propres mots au lieu de coller des adresses web.",
+        "secret": "Les instructions semblent contenir une clé ou un mot de passe. Supprimez-le et ajoutez les clés sur la page de l'appli.",
+        "unknown": "Impossible d'enregistrer les instructions. Veuillez réessayer.",
+        "network": "Pas de connexion. Veuillez réessayer."
+      }
     }
   }
 }
