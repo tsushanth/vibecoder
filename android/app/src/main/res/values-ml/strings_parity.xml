@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">വെബ് വിലാസങ്ങൾ പേസ്റ്റ് ചെയ്യുന്നതിന് പകരം നിർദ്ദേശങ്ങൾ സ്വന്തം വാക്കുകളിൽ എഴുതുക.</string>
     <string name="knowledge_error_secret">നിർദ്ദേശങ്ങളിൽ ഒരു കീയോ പാസ്‌വേഡോ ഉള്ളതായി തോന്നുന്നു. അത് നീക്കം ചെയ്ത് കീകൾ ആപ്പ് പേജിൽ ചേർക്കുക.</string>
     <string name="knowledge_error_other">നിർദ്ദേശങ്ങൾ സേവ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="version_preview">ഈ പതിപ്പ് പ്രിവ്യൂ ചെയ്യുക</string>
+    <string name="version_preview_label">പതിപ്പ് %1$d</string>
+    <string name="version_preview_hint">ഈ പതിപ്പ് ഇങ്ങനെയായിരുന്നു. നിങ്ങൾ പുനഃസ്ഥാപിക്കുന്നതുവരെ ഒന്നും മാറില്ല.</string>
+    <string name="version_preview_close">അടയ്ക്കുക</string>
+    <string name="version_preview_restore">ഈ പതിപ്പ് പുനഃസ്ഥാപിക്കുക</string>
+    <string name="version_preview_error_sign_in">ഈ പതിപ്പ് കാണാൻ വീണ്ടും സൈൻ ഇൻ ചെയ്യുക.</string>
+    <string name="version_preview_error_not_found">ആ പതിപ്പ് കണ്ടെത്താനായില്ല.</string>
+    <string name="version_preview_error_unavailable">ഈ പതിപ്പ് ഇപ്പോൾ കാണിക്കാൻ കഴിയില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="tweak_picture_attach">ഈ മാറ്റത്തിലേക്ക് ഒരു ചിത്രം ചേർക്കുക</string>
+    <string name="tweak_picture_attached">ഈ മാറ്റത്തിനുള്ള ചിത്രം</string>
+    <string name="tweak_picture_hint">നിങ്ങൾ ഉദ്ദേശിക്കുന്നത് കാണിക്കാൻ അടുത്ത മാറ്റത്തോടൊപ്പം അയയ്ക്കും. ഇത് സംരക്ഷിക്കില്ല.</string>
+    <string name="tweak_picture_remove">നീക്കം ചെയ്യുക</string>
+    <string name="tweak_picture_ok">ശരി</string>
+    <string name="tweak_picture_error_type">PNG, JPEG, WebP അല്ലെങ്കിൽ GIF ചിത്രം തിരഞ്ഞെടുക്കുക.</string>
+    <string name="tweak_picture_error_size">ആ ചിത്രം വളരെ വലുതാണ്. 15 MB-യിൽ താഴെയുള്ളത് തിരഞ്ഞെടുക്കുക.</string>
 </resources>

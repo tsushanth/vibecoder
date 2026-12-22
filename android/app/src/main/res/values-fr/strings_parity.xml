@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Veuillez rédiger les instructions avec vos propres mots au lieu de coller des adresses web.</string>
     <string name="knowledge_error_secret">Les instructions semblent contenir une clé ou un mot de passe. Supprimez-le et ajoutez plutôt les clés sur la page de l\'appli.</string>
     <string name="knowledge_error_other">Impossible d\'enregistrer les instructions. Veuillez réessayer.</string>
+    <string name="version_preview">Aperçu de cette version</string>
+    <string name="version_preview_label">Version %1$d</string>
+    <string name="version_preview_hint">Voici à quoi ressemblait cette version. Rien ne change tant que vous ne la restaurez pas.</string>
+    <string name="version_preview_close">Fermer</string>
+    <string name="version_preview_restore">Restaurer cette version</string>
+    <string name="version_preview_error_sign_in">Veuillez vous reconnecter pour voir cette version.</string>
+    <string name="version_preview_error_not_found">Cette version est introuvable.</string>
+    <string name="version_preview_error_unavailable">Impossible d\'afficher cette version pour le moment. Veuillez réessayer.</string>
+    <string name="tweak_picture_attach">Ajouter une image à cette modification</string>
+    <string name="tweak_picture_attached">Image pour cette modification</string>
+    <string name="tweak_picture_hint">Envoyée avec votre prochaine modification pour montrer ce que vous voulez dire. Elle n\'est pas enregistrée.</string>
+    <string name="tweak_picture_remove">Supprimer</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Veuillez choisir une image PNG, JPEG, WebP ou GIF.</string>
+    <string name="tweak_picture_error_size">Cette image est trop volumineuse. Veuillez en choisir une de moins de 15 Mo.</string>
 </resources>

@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">សូមសរសេរសេចក្តីណែនាំដោយពាក្យរបស់អ្នកផ្ទាល់ ជំនួសឱ្យការបិទភ្ជាប់អាសយដ្ឋានគេហទំព័រ។</string>
     <string name="knowledge_error_secret">សេចក្តីណែនាំហាក់ដូចជាមានកូដសម្ងាត់ ឬពាក្យសម្ងាត់។ សូមលុបវាចេញ ហើយបន្ថែមកូដសម្ងាត់នៅទំព័រកម្មវិធីវិញ។</string>
     <string name="knowledge_error_other">មិនអាចរក្សាទុកសេចក្តីណែនាំបានទេ។ សូមព្យាយាមម្តងទៀត។</string>
+    <string name="version_preview">មើលជាមុនកំណែនេះ</string>
+    <string name="version_preview_label">កំណែ %1$d</string>
+    <string name="version_preview_hint">នេះជារបៀបដែលកំណែនេះបានមើលទៅ។ គ្មានអ្វីផ្លាស់ប្តូរទេ រហូតដល់អ្នកស្ដារវាឡើងវិញ។</string>
+    <string name="version_preview_close">បិទ</string>
+    <string name="version_preview_restore">ស្ដារកំណែនេះឡើងវិញ</string>
+    <string name="version_preview_error_sign_in">សូមចូលគណនីម្តងទៀត ដើម្បីមើលកំណែនេះ។</string>
+    <string name="version_preview_error_not_found">រកមិនឃើញកំណែនោះទេ។</string>
+    <string name="version_preview_error_unavailable">មិនអាចបង្ហាញកំណែនេះបានទេពេលនេះ។ សូមព្យាយាមម្តងទៀត។</string>
+    <string name="tweak_picture_attach">បញ្ចូលរូបភាពទៅការផ្លាស់ប្តូរនេះ</string>
+    <string name="tweak_picture_attached">រូបភាពសម្រាប់ការផ្លាស់ប្តូរនេះ</string>
+    <string name="tweak_picture_hint">នឹងត្រូវបានផ្ញើជាមួយការផ្លាស់ប្តូរបន្ទាប់របស់អ្នក ដើម្បីបង្ហាញអ្វីដែលអ្នកចង់បាន។ វាមិនត្រូវបានរក្សាទុកទេ។</string>
+    <string name="tweak_picture_remove">យកចេញ</string>
+    <string name="tweak_picture_ok">យល់ព្រម</string>
+    <string name="tweak_picture_error_type">សូមជ្រើសរើសរូបភាព PNG, JPEG, WebP ឬ GIF។</string>
+    <string name="tweak_picture_error_size">រូបភាពនោះធំពេក។ សូមជ្រើសរើសរូបភាពតូចជាង 15 MB។</string>
 </resources>

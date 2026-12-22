@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">请用你自己的话书写说明,不要粘贴网址。</string>
     <string name="knowledge_error_secret">说明中似乎包含密钥或密码。请删除,并改在应用页面中添加密钥。</string>
     <string name="knowledge_error_other">无法保存说明。请重试。</string>
+    <string name="version_preview">预览此版本</string>
+    <string name="version_preview_label">版本 %1$d</string>
+    <string name="version_preview_hint">这是此版本当时的样子。在你恢复之前，不会有任何改变。</string>
+    <string name="version_preview_close">关闭</string>
+    <string name="version_preview_restore">恢复此版本</string>
+    <string name="version_preview_error_sign_in">请重新登录以查看此版本。</string>
+    <string name="version_preview_error_not_found">找不到该版本。</string>
+    <string name="version_preview_error_unavailable">目前无法显示此版本，请重试。</string>
+    <string name="tweak_picture_attach">为此次修改添加图片</string>
+    <string name="tweak_picture_attached">此次修改的图片</string>
+    <string name="tweak_picture_hint">将随你的下一次修改一起发送，用来说明你的意思。图片不会被保存。</string>
+    <string name="tweak_picture_remove">移除</string>
+    <string name="tweak_picture_ok">确定</string>
+    <string name="tweak_picture_error_type">请选择 PNG、JPEG、WebP 或 GIF 图片。</string>
+    <string name="tweak_picture_error_size">图片太大了。请选择小于 15 MB 的图片。</string>
 </resources>

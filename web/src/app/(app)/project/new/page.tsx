@@ -829,6 +829,7 @@ export default function NewProjectPage() {
         isReverting={isReverting}
         disabled={isTweaking}
         onLoad={handleLoadVersion}
+        projectId={savedProjectId ?? undefined}
       />
     ) : null;
 

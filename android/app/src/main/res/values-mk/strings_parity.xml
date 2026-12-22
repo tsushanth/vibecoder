@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Напишете ги упатствата со свои зборови наместо да вметнувате веб-адреси.</string>
     <string name="knowledge_error_secret">Изгледа дека упатствата содржат клуч или лозинка. Отстранете го и додајте ги клучевите на страницата на апликацијата.</string>
     <string name="knowledge_error_other">Не можеше да се зачуваат упатствата. Обидете се повторно.</string>
+    <string name="version_preview">Прегледај ја оваа верзија</string>
+    <string name="version_preview_label">Верзија %1$d</string>
+    <string name="version_preview_hint">Вака изгледаше оваа верзија. Ништо не се менува додека не ја вратите.</string>
+    <string name="version_preview_close">Затвори</string>
+    <string name="version_preview_restore">Врати ја оваа верзија</string>
+    <string name="version_preview_error_sign_in">Најавете се повторно за да ја видите оваа верзија.</string>
+    <string name="version_preview_error_not_found">Таа верзија не е пронајдена.</string>
+    <string name="version_preview_error_unavailable">Оваа верзија не може да се прикаже во моментов. Обидете се повторно.</string>
+    <string name="tweak_picture_attach">Додај слика на оваа промена</string>
+    <string name="tweak_picture_attached">Слика за оваа промена</string>
+    <string name="tweak_picture_hint">Се испраќа со следната промена за да покаже што мислите. Не се зачувува.</string>
+    <string name="tweak_picture_remove">Отстрани</string>
+    <string name="tweak_picture_ok">Во ред</string>
+    <string name="tweak_picture_error_type">Изберете слика во PNG, JPEG, WebP или GIF формат.</string>
+    <string name="tweak_picture_error_size">Сликата е преголема. Изберете слика под 15 MB.</string>
 </resources>

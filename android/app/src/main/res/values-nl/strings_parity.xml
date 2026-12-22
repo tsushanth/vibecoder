@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Schrijf de instructies in je eigen woorden in plaats van webadressen te plakken.</string>
     <string name="knowledge_error_secret">De instructies lijken een sleutel of wachtwoord te bevatten. Verwijder het en voeg sleutels toe op de apppagina.</string>
     <string name="knowledge_error_other">Kan de instructies niet opslaan. Probeer het opnieuw.</string>
+    <string name="version_preview">Deze versie bekijken</string>
+    <string name="version_preview_label">Versie %1$d</string>
+    <string name="version_preview_hint">Zo zag deze versie eruit. Er verandert niets totdat je hem herstelt.</string>
+    <string name="version_preview_close">Sluiten</string>
+    <string name="version_preview_restore">Deze versie herstellen</string>
+    <string name="version_preview_error_sign_in">Meld je opnieuw aan om deze versie te bekijken.</string>
+    <string name="version_preview_error_not_found">Die versie is niet gevonden.</string>
+    <string name="version_preview_error_unavailable">Deze versie kan nu niet worden getoond. Probeer het opnieuw.</string>
+    <string name="tweak_picture_attach">Voeg een afbeelding toe aan deze wijziging</string>
+    <string name="tweak_picture_attached">Afbeelding voor deze wijziging</string>
+    <string name="tweak_picture_hint">Wordt met je volgende wijziging meegestuurd om te laten zien wat je bedoelt. Wordt niet opgeslagen.</string>
+    <string name="tweak_picture_remove">Verwijderen</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Kies een PNG-, JPEG-, WebP- of GIF-afbeelding.</string>
+    <string name="tweak_picture_error_size">Die afbeelding is te groot. Kies een afbeelding kleiner dan 15 MB.</string>
 </resources>

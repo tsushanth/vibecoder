@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">ウェブアドレスを貼り付けず、ご自身の言葉で指示を書いてください。</string>
     <string name="knowledge_error_secret">指示にキーまたはパスワードが含まれているようです。削除して、キーはアプリのページで追加してください。</string>
     <string name="knowledge_error_other">指示を保存できませんでした。もう一度お試しください。</string>
+    <string name="version_preview">このバージョンをプレビュー</string>
+    <string name="version_preview_label">バージョン %1$d</string>
+    <string name="version_preview_hint">このバージョンの表示です。復元するまで何も変更されません。</string>
+    <string name="version_preview_close">閉じる</string>
+    <string name="version_preview_restore">このバージョンを復元</string>
+    <string name="version_preview_error_sign_in">このバージョンを表示するには、もう一度ログインしてください。</string>
+    <string name="version_preview_error_not_found">このバージョンが見つかりませんでした。</string>
+    <string name="version_preview_error_unavailable">現在このバージョンを表示できません。もう一度お試しください。</string>
+    <string name="tweak_picture_attach">この変更に画像を追加</string>
+    <string name="tweak_picture_attached">この変更の画像</string>
+    <string name="tweak_picture_hint">次の変更と一緒に送信され、意図を伝えるのに役立ちます。保存はされません。</string>
+    <string name="tweak_picture_remove">削除</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">PNG、JPEG、WebP、GIFのいずれかの画像を選んでください。</string>
+    <string name="tweak_picture_error_size">画像が大きすぎます。15 MB未満の画像を選んでください。</string>
 </resources>

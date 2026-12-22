@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">कृपया वेब पते पेस्ट करने के बजाय निर्देश अपने शब्दों में लिखें।</string>
     <string name="knowledge_error_secret">निर्देशों में कोई कुंजी या पासवर्ड लग रहा है। उसे हटाएँ और कुंजियाँ ऐप पेज पर जोड़ें।</string>
     <string name="knowledge_error_other">निर्देश सहेजे नहीं जा सके। कृपया फिर से कोशिश करें।</string>
+    <string name="version_preview">इस वर्शन का प्रीव्यू देखें</string>
+    <string name="version_preview_label">वर्शन %1$d</string>
+    <string name="version_preview_hint">यह वर्शन ऐसा दिखता था। जब तक आप इसे रीस्टोर नहीं करते, कुछ नहीं बदलेगा।</string>
+    <string name="version_preview_close">बंद करें</string>
+    <string name="version_preview_restore">इस वर्शन को रीस्टोर करें</string>
+    <string name="version_preview_error_sign_in">यह वर्शन देखने के लिए कृपया फिर से साइन इन करें।</string>
+    <string name="version_preview_error_not_found">वह वर्शन नहीं मिला।</string>
+    <string name="version_preview_error_unavailable">यह वर्शन अभी नहीं दिखाया जा सकता। कृपया फिर से कोशिश करें।</string>
+    <string name="tweak_picture_attach">इस बदलाव में तस्वीर जोड़ें</string>
+    <string name="tweak_picture_attached">इस बदलाव की तस्वीर</string>
+    <string name="tweak_picture_hint">आपका मतलब दिखाने के लिए अगले बदलाव के साथ भेजी जाती है। इसे सहेजा नहीं जाता।</string>
+    <string name="tweak_picture_remove">हटाएं</string>
+    <string name="tweak_picture_ok">ठीक है</string>
+    <string name="tweak_picture_error_type">कृपया PNG, JPEG, WebP या GIF तस्वीर चुनें।</string>
+    <string name="tweak_picture_error_size">यह तस्वीर बहुत बड़ी है। कृपया 15 MB से छोटी तस्वीर चुनें।</string>
 </resources>

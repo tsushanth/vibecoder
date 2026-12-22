@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Bitte schreibe die Anweisungen in eigenen Worten, statt Webadressen einzufügen.</string>
     <string name="knowledge_error_secret">Die Anweisungen scheinen einen Schlüssel oder ein Passwort zu enthalten. Entferne es und füge Schlüssel stattdessen auf der App-Seite hinzu.</string>
     <string name="knowledge_error_other">Die Anweisungen konnten nicht gespeichert werden. Bitte versuche es erneut.</string>
+    <string name="version_preview">Diese Version in der Vorschau ansehen</string>
+    <string name="version_preview_label">Version %1$d</string>
+    <string name="version_preview_hint">So sah diese Version aus. Es ändert sich nichts, bis du sie wiederherstellst.</string>
+    <string name="version_preview_close">Schließen</string>
+    <string name="version_preview_restore">Diese Version wiederherstellen</string>
+    <string name="version_preview_error_sign_in">Bitte melde dich erneut an, um diese Version zu sehen.</string>
+    <string name="version_preview_error_not_found">Diese Version wurde nicht gefunden.</string>
+    <string name="version_preview_error_unavailable">Diese Version kann gerade nicht angezeigt werden. Bitte versuche es erneut.</string>
+    <string name="tweak_picture_attach">Bild zu dieser Änderung hinzufügen</string>
+    <string name="tweak_picture_attached">Bild für diese Änderung</string>
+    <string name="tweak_picture_hint">Wird mit deiner nächsten Änderung gesendet, um zu zeigen, was du meinst. Es wird nicht gespeichert.</string>
+    <string name="tweak_picture_remove">Entfernen</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Bitte wähle ein Bild im Format PNG, JPEG, WebP oder GIF.</string>
+    <string name="tweak_picture_error_size">Das Bild ist zu groß. Bitte wähle eines unter 15 MB.</string>
 </resources>

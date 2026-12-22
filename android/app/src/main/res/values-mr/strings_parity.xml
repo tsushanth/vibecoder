@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">कृपया वेब पत्ते पेस्ट करण्याऐवजी सूचना स्वतःच्या शब्दांत लिहा.</string>
     <string name="knowledge_error_secret">सूचनांमध्ये की किंवा पासवर्ड असल्याचे दिसते. तो काढून टाका आणि की अ‍ॅप पेजवर जोडा.</string>
     <string name="knowledge_error_other">सूचना सेव्ह करता आल्या नाहीत. कृपया पुन्हा प्रयत्न करा.</string>
+    <string name="version_preview">या आवृत्तीचे पूर्वावलोकन करा</string>
+    <string name="version_preview_label">आवृत्ती %1$d</string>
+    <string name="version_preview_hint">ही आवृत्ती अशी दिसत होती. तुम्ही ती पुनर्संचयित करेपर्यंत काहीही बदलत नाही.</string>
+    <string name="version_preview_close">बंद करा</string>
+    <string name="version_preview_restore">ही आवृत्ती पुनर्संचयित करा</string>
+    <string name="version_preview_error_sign_in">ही आवृत्ती पाहण्यासाठी कृपया पुन्हा साइन इन करा.</string>
+    <string name="version_preview_error_not_found">ती आवृत्ती सापडली नाही.</string>
+    <string name="version_preview_error_unavailable">ही आवृत्ती सध्या दाखवता येत नाही. कृपया पुन्हा प्रयत्न करा.</string>
+    <string name="tweak_picture_attach">या बदलामध्ये चित्र जोडा</string>
+    <string name="tweak_picture_attached">या बदलासाठी चित्र</string>
+    <string name="tweak_picture_hint">तुम्हाला काय म्हणायचे आहे ते दाखवण्यासाठी पुढील बदलासोबत पाठवले जाईल. ते सेव्ह केले जात नाही.</string>
+    <string name="tweak_picture_remove">काढा</string>
+    <string name="tweak_picture_ok">ठीक आहे</string>
+    <string name="tweak_picture_error_type">कृपया PNG, JPEG, WebP किंवा GIF चित्र निवडा.</string>
+    <string name="tweak_picture_error_size">ते चित्र खूप मोठे आहे. कृपया 15 MB पेक्षा कमी आकाराचे निवडा.</string>
 </resources>

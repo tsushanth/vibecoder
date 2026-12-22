@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">يرجى كتابة التعليمات بكلماتك الخاصة بدلًا من لصق عناوين الويب.</string>
     <string name="knowledge_error_secret">يبدو أن التعليمات تحتوي على مفتاح أو كلمة مرور. أزلها وأضف المفاتيح في صفحة التطبيق بدلًا من ذلك.</string>
     <string name="knowledge_error_other">تعذر حفظ التعليمات. يرجى المحاولة مرة أخرى.</string>
+    <string name="version_preview">معاينة هذا الإصدار</string>
+    <string name="version_preview_label">الإصدار %1$d</string>
+    <string name="version_preview_hint">هكذا كان يبدو هذا الإصدار. لن يتغير شيء حتى تستعيده.</string>
+    <string name="version_preview_close">إغلاق</string>
+    <string name="version_preview_restore">استعادة هذا الإصدار</string>
+    <string name="version_preview_error_sign_in">يرجى تسجيل الدخول مرة أخرى لعرض هذا الإصدار.</string>
+    <string name="version_preview_error_not_found">تعذر العثور على هذا الإصدار.</string>
+    <string name="version_preview_error_unavailable">لا يمكن عرض هذا الإصدار الآن. يرجى المحاولة مرة أخرى.</string>
+    <string name="tweak_picture_attach">أضف صورة إلى هذا التغيير</string>
+    <string name="tweak_picture_attached">صورة لهذا التغيير</string>
+    <string name="tweak_picture_hint">تُرسل مع تغييرك التالي لتوضيح ما تقصده. لا يتم حفظها.</string>
+    <string name="tweak_picture_remove">إزالة</string>
+    <string name="tweak_picture_ok">حسنًا</string>
+    <string name="tweak_picture_error_type">يرجى اختيار صورة بصيغة PNG أو JPEG أو WebP أو GIF.</string>
+    <string name="tweak_picture_error_size">هذه الصورة كبيرة جدًا. يرجى اختيار صورة أقل من 15 MB.</string>
 </resources>

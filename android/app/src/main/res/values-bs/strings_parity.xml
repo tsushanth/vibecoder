@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Napišite upute vlastitim riječima umjesto lijepljenja web adresa.</string>
     <string name="knowledge_error_secret">Čini se da upute sadrže ključ ili lozinku. Uklonite ga i dodajte ključeve na stranici aplikacije.</string>
     <string name="knowledge_error_other">Nije moguće sačuvati upute. Pokušajte ponovo.</string>
+    <string name="version_preview">Pregled ove verzije</string>
+    <string name="version_preview_label">Verzija %1$d</string>
+    <string name="version_preview_hint">Ovako je izgledala ova verzija. Ništa se ne mijenja dok je ne vratite.</string>
+    <string name="version_preview_close">Zatvori</string>
+    <string name="version_preview_restore">Vrati ovu verziju</string>
+    <string name="version_preview_error_sign_in">Prijavite se ponovo da vidite ovu verziju.</string>
+    <string name="version_preview_error_not_found">Ta verzija nije pronađena.</string>
+    <string name="version_preview_error_unavailable">Ova verzija se trenutno ne može prikazati. Pokušajte ponovo.</string>
+    <string name="tweak_picture_attach">Dodaj sliku ovoj promjeni</string>
+    <string name="tweak_picture_attached">Slika za ovu promjenu</string>
+    <string name="tweak_picture_hint">Šalje se uz vašu sljedeću promjenu kako bi pokazala šta mislite. Ne čuva se.</string>
+    <string name="tweak_picture_remove">Ukloni</string>
+    <string name="tweak_picture_ok">U redu</string>
+    <string name="tweak_picture_error_type">Odaberite sliku u formatu PNG, JPEG, WebP ili GIF.</string>
+    <string name="tweak_picture_error_size">Ta slika je prevelika. Odaberite sliku manju od 15 MB.</string>
 </resources>

@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Sila tulis arahan dengan perkataan anda sendiri dan bukannya menampal alamat web.</string>
     <string name="knowledge_error_secret">Arahan ini seperti mengandungi kunci atau kata laluan. Alihkannya dan tambah kunci di halaman apl.</string>
     <string name="knowledge_error_other">Tidak dapat menyimpan arahan. Sila cuba lagi.</string>
+    <string name="version_preview">Pratonton versi ini</string>
+    <string name="version_preview_label">Versi %1$d</string>
+    <string name="version_preview_hint">Beginilah rupa versi ini. Tiada apa yang berubah sehingga anda memulihkannya.</string>
+    <string name="version_preview_close">Tutup</string>
+    <string name="version_preview_restore">Pulihkan versi ini</string>
+    <string name="version_preview_error_sign_in">Sila log masuk semula untuk melihat versi ini.</string>
+    <string name="version_preview_error_not_found">Versi itu tidak ditemui.</string>
+    <string name="version_preview_error_unavailable">Versi ini tidak dapat dipaparkan sekarang. Sila cuba lagi.</string>
+    <string name="tweak_picture_attach">Tambah gambar pada perubahan ini</string>
+    <string name="tweak_picture_attached">Gambar untuk perubahan ini</string>
+    <string name="tweak_picture_hint">Dihantar bersama perubahan seterusnya untuk menunjukkan maksud anda. Ia tidak disimpan.</string>
+    <string name="tweak_picture_remove">Alih keluar</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Sila pilih gambar PNG, JPEG, WebP atau GIF.</string>
+    <string name="tweak_picture_error_size">Gambar itu terlalu besar. Sila pilih gambar di bawah 15 MB.</string>
 </resources>

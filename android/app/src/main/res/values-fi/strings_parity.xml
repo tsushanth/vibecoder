@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Kirjoita ohjeet omin sanoin äläkä liitä verkko-osoitteita.</string>
     <string name="knowledge_error_secret">Ohjeissa näyttää olevan avain tai salasana. Poista se ja lisää avaimet sovelluksen sivulla.</string>
     <string name="knowledge_error_other">Ohjeiden tallentaminen epäonnistui. Yritä uudelleen.</string>
+    <string name="version_preview">Esikatsele tätä versiota</string>
+    <string name="version_preview_label">Versio %1$d</string>
+    <string name="version_preview_hint">Tältä tämä versio näytti. Mikään ei muutu, ennen kuin palautat sen.</string>
+    <string name="version_preview_close">Sulje</string>
+    <string name="version_preview_restore">Palauta tämä versio</string>
+    <string name="version_preview_error_sign_in">Kirjaudu uudelleen sisään nähdäksesi tämän version.</string>
+    <string name="version_preview_error_not_found">Versiota ei löytynyt.</string>
+    <string name="version_preview_error_unavailable">Tätä versiota ei voi näyttää juuri nyt. Yritä uudelleen.</string>
+    <string name="tweak_picture_attach">Lisää kuva tähän muutokseen</string>
+    <string name="tweak_picture_attached">Tämän muutoksen kuva</string>
+    <string name="tweak_picture_hint">Lähetetään seuraavan muutoksesi mukana näyttämään, mitä tarkoitat. Sitä ei tallenneta.</string>
+    <string name="tweak_picture_remove">Poista</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Valitse PNG-, JPEG-, WebP- tai GIF-kuva.</string>
+    <string name="tweak_picture_error_size">Kuva on liian suuri. Valitse alle 15 Mt:n kuva.</string>
 </resources>

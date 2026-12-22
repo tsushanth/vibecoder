@@ -12,13 +12,14 @@ import { useVisualEditStore } from '@/stores/visualEditStore';
 import { scopedChange } from '@/lib/visualEdit';
 import { api } from '@/lib/api';
 import { changeWithPlan, normalizeChangePlan, shouldPlanChange, type ChangePlan } from '@/lib/planEdit';
+import { TWEAK_PICTURE_UI, base64Of, pictureProblem, type PictureErrorKey } from '@/lib/tweakPicture';
 
 /** Heading of the approved steps inside the change words (read by the builder, not shown to the person). */
 const STEPS_HEADING = 'Steps the maker approved for this change:';
 
 interface ChatPanelProps {
   /** `via` is 'visual_edit' for a change scoped to a picked element (counted as such), else left out. */
-  onTweak: (description: string, via?: string) => void;
+  onTweak: (description: string, via?: string, picture?: string) => void;
   /** A next-step chip was tapped: the words to send as the change and how they got there. Chips only show when this is given. */
   onNextStep?: (text: string, via: string) => void;
   // Version load is handled by VersionsPopover in the toolbar now, but we
@@ -42,6 +43,22 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft, projectId, use
   const [planning, setPlanning] = useState<string | null>(null);
   const [changePlan, setChangePlan] = useState<{ words: string; plan: ChangePlan } | null>(null);
   const { picked, clear: clearPick } = useVisualEditStore();
+  // a picture for the next typed change (base64, no data: prefix); sent once with it, never kept
+  const [picture, setPicture] = useState<string | null>(null);
+  const [pictureError, setPictureError] = useState<PictureErrorKey | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const canAttach = TWEAK_PICTURE_UI && !!projectId && !disabled;
+  function choosePicture(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const problem = pictureProblem(file);
+    setPictureError(problem);
+    if (problem) return;
+    const reader = new FileReader();
+    reader.onload = () => { const b = base64Of(reader.result); if (b) setPicture(b); else setPictureError('parity.picture.error.type'); };
+    reader.readAsDataURL(file);
+  }
   if (draft !== seenDraft) {
     setSeenDraft(draft);
     if (draft && !input) setInput(draft);
@@ -67,7 +84,9 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft, projectId, use
     const words = input.trim();
     setInput('');
     // a change for the picked element only: no plan step, the element is named in the words
-    if (picked) { clearPick(); onTweak(scopedChange(words, picked), 'visual_edit'); return; }
+    if (picked) { clearPick(); const pic = picture ?? undefined; setPicture(null); onTweak(scopedChange(words, picked), 'visual_edit', pic); return; }
+    // a change with a picture goes straight to the builder (the plan step does not see pictures)
+    if (picture) { const pic = picture; setPicture(null); onTweak(words, undefined, pic); return; }
     if (!projectId || !userId || !shouldPlanChange(words)) { onTweak(words); return; }
     setPlanning(words);
     let plan: ChangePlan | null = null;
@@ -98,6 +117,23 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft, projectId, use
           disabled={isGenerating || disabled || isReverting}
           className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-surface px-3 text-foreground outline-none transition placeholder:text-subtle focus:border-accent disabled:opacity-50"
         />
+        {canAttach && (
+          <>
+            <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={choosePicture} />
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              disabled={isGenerating || isReverting}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border text-muted transition hover:bg-surface hover:text-foreground disabled:opacity-50"
+              aria-label={t('parity.picture.attach')}
+              title={t('parity.picture.attach')}
+            >
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.6-4.6a2 2 0 012.8 0L16 16m-2-2l1.6-1.6a2 2 0 012.8 0L20 14M14 8h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </button>
+          </>
+        )}
         <button
           type="submit"
           disabled={!input.trim() || isGenerating || disabled || isReverting}
@@ -115,6 +151,19 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft, projectId, use
         {input.length > MAX_CHARS * 0.8 ? t('create.composer.count', { count: input.length, max: MAX_CHARS }) : ''}
       </p>
 
+      {(picture || pictureError) && (
+        <div className="flex shrink-0 items-center gap-3 border-b border-border px-3 py-2" aria-live="polite">
+          {picture && (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element -- a local preview of the chosen file, never uploaded anywhere else */}
+              <img src={`data:image/png;base64,${picture}`} alt={t('parity.picture.attached')} className="h-10 w-10 rounded object-cover" />
+              <p className="min-w-0 flex-1 text-sm text-muted">{t('parity.picture.hint')}</p>
+              <button type="button" onClick={() => setPicture(null)} className="h-10 shrink-0 rounded-lg px-3 text-sm text-muted transition hover:bg-surface">{t('parity.picture.remove')}</button>
+            </>
+          )}
+          {!picture && pictureError && <p className="text-sm text-danger">{t(pictureError)}</p>}
+        </div>
+      )}
       {picked && !changePlan && (
         <VisualEditCard
           key={`${picked.path}|${picked.text}`}

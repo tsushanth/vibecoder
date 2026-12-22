@@ -135,6 +135,10 @@ interface VibeBuildApi {
     @POST("api/projects/{id}/change-plan")
     suspend fun changePlan(@Path("id") id: String, @Body body: ChangePlanRequest): ChangePlanResponse
 
+    /** Checkpoints: an older version's files for a preview (creator only; 404 while the server switch is off). */
+    @GET("api/projects/{id}/versions/{sha}/bundle")
+    suspend fun getVersionBundle(@Path("id") id: String, @Path("sha") sha: String): VersionBundleResponse
+
     /** Project knowledge: the maker's standing instructions, sent by the server with every change (creator only, own token). */
     @GET("api/projects/{id}/knowledge")
     suspend fun getKnowledge(@Path("id") id: String, @Query("userId") userId: String): KnowledgeResponse

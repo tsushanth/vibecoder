@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Tafadhali andika maelekezo kwa maneno yako mwenyewe badala ya kubandika anwani za tovuti.</string>
     <string name="knowledge_error_secret">Maelekezo yanaonekana kuwa na ufunguo au nenosiri. Liondoe na uweke funguo kwenye ukurasa wa programu badala yake.</string>
     <string name="knowledge_error_other">Imeshindwa kuhifadhi maelekezo. Tafadhali jaribu tena.</string>
+    <string name="version_preview">Hakiki toleo hili</string>
+    <string name="version_preview_label">Toleo %1$d</string>
+    <string name="version_preview_hint">Hivi ndivyo toleo hili lilivyokuwa. Hakuna kinachobadilika hadi uliporudisha.</string>
+    <string name="version_preview_close">Funga</string>
+    <string name="version_preview_restore">Rudisha toleo hili</string>
+    <string name="version_preview_error_sign_in">Tafadhali ingia tena ili uone toleo hili.</string>
+    <string name="version_preview_error_not_found">Toleo hilo halikupatikana.</string>
+    <string name="version_preview_error_unavailable">Toleo hili haliwezi kuonyeshwa sasa hivi. Tafadhali jaribu tena.</string>
+    <string name="tweak_picture_attach">Ongeza picha kwenye mabadiliko haya</string>
+    <string name="tweak_picture_attached">Picha ya mabadiliko haya</string>
+    <string name="tweak_picture_hint">Itatumwa pamoja na mabadiliko yako yanayofuata ili kuonyesha unachomaanisha. Haihifadhiwi.</string>
+    <string name="tweak_picture_remove">Ondoa</string>
+    <string name="tweak_picture_ok">Sawa</string>
+    <string name="tweak_picture_error_type">Tafadhali chagua picha ya PNG, JPEG, WebP au GIF.</string>
+    <string name="tweak_picture_error_size">Picha hiyo ni kubwa mno. Tafadhali chagua iliyo chini ya MB 15.</string>
 </resources>

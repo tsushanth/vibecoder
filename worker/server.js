@@ -180,7 +180,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     // credentials pasted into a prompt must never reach a model provider or be copied into the app
     const { text: safePrompt, count: scrubbed } = scrubSecrets(prompt);
     // the picture the creator attached to a new app; `picture` records what happened to it (undefined when there was none)
-    const prepared = kind === 'generate' && typeof referenceImage === 'string' && referenceImage ? prepareImage(referenceImage) : null;
+    const prepared = (kind === 'generate' || kind === 'tweak') && typeof referenceImage === 'string' && referenceImage ? prepareImage(referenceImage) : null; // a change may carry one too (parity item 6); never written to disk or the repo
     if (prepared && !prepared.ok) console.warn(`[reference] picture not sent: ${prepared.reason}`);
     let diagnose = null;
     if (DIAGNOSE_ON && kind === 'tweak' && existing) {
@@ -1027,7 +1027,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
         const tweakPrompt = direct && req.body.answer === true ? tweakDescription.trim() : `The creator wants this change to their web app:\n\n"${tweakDescription.trim()}"\n\nRead all existing files first, then make ONLY the changes needed. Keep everything working.`;
 
         const result = direct
-            ? await runDirect({ kind: 'tweak', stages, prompt: tweakPrompt, words: tweakDescription, projectDir, projectId, requestId, notes: req.body.notes === true, answer: req.body.answer === true, nochange: req.body.nochange === true, knowledge: req.body.knowledge })
+            ? await runDirect({ kind: 'tweak', stages, prompt: tweakPrompt, words: tweakDescription, projectDir, projectId, requestId, notes: req.body.notes === true, answer: req.body.answer === true, nochange: req.body.nochange === true, knowledge: req.body.knowledge, referenceImage: typeof req.body.referenceImage === 'string' ? req.body.referenceImage : null })
             : await runClaudeCommand(claudePath, tweakPrompt, projectDir, requestId, 12);
         outcome.run = result;
 
@@ -1102,9 +1102,18 @@ app.get('/bundle/:repoName', authMiddleware, async (req, res) => {
     if (!GITHUB_PAT) return res.status(503).json({ error: 'Git not configured' });
     const tmpDir = path.join(os.tmpdir(), `bundle-${crypto.randomUUID()}`);
     try {
+        // ?sha=<commit>: the files as they were at that version (checkpoint preview); nothing is committed or pushed
+        const sha = typeof req.query.sha === 'string' && req.query.sha ? req.query.sha : null;
+        if (sha && !isCommitSha(sha)) return res.status(400).json({ error: 'invalid id' });
         fs.mkdirSync(tmpDir, { recursive: true });
-        gitOps.shallowClone(req.params.repoName, `${tmpDir}/project`);
         const projectDir = path.join(tmpDir, 'project');
+        if (sha) {
+            gitClone(req.params.repoName, projectDir);
+            if (!gitOps.hasCommit(projectDir, sha)) return res.status(404).json({ error: 'Version not found' });
+            gitOps.restoreTree(projectDir, sha);
+        } else {
+            gitOps.shallowClone(req.params.repoName, `${tmpDir}/project`);
+        }
         const gitDir = path.join(projectDir, '.git');
         if (fs.existsSync(gitDir)) fs.rmSync(gitDir, { recursive: true, force: true });
         const zip = await zipProjectFolder(projectDir);

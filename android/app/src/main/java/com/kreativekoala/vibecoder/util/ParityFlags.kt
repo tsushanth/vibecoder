@@ -20,4 +20,10 @@ object ParityFlags {
 
     /** "Instructions for every change" on the project page (server: PROJECT_KNOWLEDGE_ENABLED, on unless "false"). */
     val KNOWLEDGE = TEST || false
+
+    /** Checkpoints: Preview on each older version in Version history, with one-tap Restore (server: VERSION_PREVIEW_ENABLED). */
+    val VERSION_PREVIEW = TEST || false
+
+    /** A picture with a change: attach a screenshot or example in the preview's change box (server: TWEAK_IMAGE_ENABLED). */
+    val TWEAK_PICTURE = TEST || false
 }

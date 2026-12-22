@@ -271,7 +271,7 @@ export default function ProjectBuilderPage() {
   }
 
   const handleTweak = useCallback(
-    async (description: string, runtimeErrors?: PreviewError[], via?: string) => {
+    async (description: string, runtimeErrors?: PreviewError[], via?: string, picture?: string) => {
       if (!user || !id) return;
 
       store.addChatMessage({
@@ -297,6 +297,7 @@ export default function ProjectBuilderPage() {
             capabilities: COLLAB_CAPABILITIES,
             ...(runtimeErrors && { runtimeErrors }),
             ...(via && { via }),
+            ...(picture && { referenceImage: picture }),
           },
           abortRef.current.signal
         );
@@ -680,6 +681,7 @@ export default function ProjectBuilderPage() {
               isReverting={store.isReverting}
               disabled={!isOwner}
               onLoad={handleLoadVersion}
+              projectId={id}
             />
             {liveUrl && (
               <OwnerAppLink
@@ -711,7 +713,7 @@ export default function ProjectBuilderPage() {
             </Panel>
             <Separator className="h-1 bg-border hover:bg-accent transition" />
             <Panel defaultSize="45%" minSize="25%" maxSize="75%">
-              <ChatPanel onTweak={(text, via) => handleTweak(text, undefined, via)} onNextStep={(text, via) => handleTweak(text, undefined, via)} onLoadVersion={handleLoadVersion} disabled={!isOwner} draft={changeDraft} projectId={isOwner ? id : undefined} userId={isOwner ? user?.id : undefined} />
+              <ChatPanel onTweak={(text, via, picture) => handleTweak(text, undefined, via, picture)} onNextStep={(text, via) => handleTweak(text, undefined, via)} onLoadVersion={handleLoadVersion} disabled={!isOwner} draft={changeDraft} projectId={isOwner ? id : undefined} userId={isOwner ? user?.id : undefined} />
             </Panel>
           </Group>
         </div>
@@ -722,7 +724,7 @@ export default function ProjectBuilderPage() {
             <PreviewPane visualEdit={isOwner} projectId={isOwner ? id : null} publishedUrl={project.publishedUrl} onFixErrors={isOwner ? fixErrors : undefined} fixDisabled={genStore.isGenerating || store.isReverting} />
           </div>
           <div className="shrink-0 h-[45vh] border-t border-border flex flex-col">
-            <ChatPanel onTweak={(text, via) => handleTweak(text, undefined, via)} onNextStep={(text, via) => handleTweak(text, undefined, via)} onLoadVersion={handleLoadVersion} disabled={!isOwner} draft={changeDraft} projectId={isOwner ? id : undefined} userId={isOwner ? user?.id : undefined} />
+            <ChatPanel onTweak={(text, via, picture) => handleTweak(text, undefined, via, picture)} onNextStep={(text, via) => handleTweak(text, undefined, via)} onLoadVersion={handleLoadVersion} disabled={!isOwner} draft={changeDraft} projectId={isOwner ? id : undefined} userId={isOwner ? user?.id : undefined} />
           </div>
         </div>
 

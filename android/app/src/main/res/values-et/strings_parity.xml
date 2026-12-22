@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Kirjuta juhised oma sõnadega, ära kleebi veebiaadresse.</string>
     <string name="knowledge_error_secret">Juhised näivad sisaldavat võtit või parooli. Eemalda see ja lisa võtmed hoopis rakenduse lehel.</string>
     <string name="knowledge_error_other">Juhiste salvestamine ebaõnnestus. Proovi uuesti.</string>
+    <string name="version_preview">Eelvaata seda versiooni</string>
+    <string name="version_preview_label">Versioon %1$d</string>
+    <string name="version_preview_hint">Selline see versioon oli. Midagi ei muutu enne, kui selle taastad.</string>
+    <string name="version_preview_close">Sulge</string>
+    <string name="version_preview_restore">Taasta see versioon</string>
+    <string name="version_preview_error_sign_in">Selle versiooni nägemiseks logi uuesti sisse.</string>
+    <string name="version_preview_error_not_found">Seda versiooni ei leitud.</string>
+    <string name="version_preview_error_unavailable">Seda versiooni ei saa praegu kuvada. Proovi uuesti.</string>
+    <string name="tweak_picture_attach">Lisa sellele muudatusele pilt</string>
+    <string name="tweak_picture_attached">Selle muudatuse pilt</string>
+    <string name="tweak_picture_hint">Saadetakse koos sinu järgmise muudatusega, et näidata, mida mõtled. Seda ei salvestata.</string>
+    <string name="tweak_picture_remove">Eemalda</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Vali PNG-, JPEG-, WebP- või GIF-pilt.</string>
+    <string name="tweak_picture_error_size">See pilt on liiga suur. Vali pilt, mis on alla 15 MB.</string>
 </resources>

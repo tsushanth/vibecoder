@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">వెబ్ అడ్రస్‌లను పేస్ట్ చేయకుండా, సూచనలను మీ సొంత మాటల్లో రాయండి.</string>
     <string name="knowledge_error_secret">సూచనలలో కీ లేదా పాస్‌వర్డ్ ఉన్నట్లు ఉంది. దాన్ని తీసివేసి, కీలను యాప్ పేజీలో జోడించండి.</string>
     <string name="knowledge_error_other">సూచనలను సేవ్ చేయలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="version_preview">ఈ వెర్షన్‌ను ప్రివ్యూ చేయండి</string>
+    <string name="version_preview_label">వెర్షన్ %1$d</string>
+    <string name="version_preview_hint">ఈ వెర్షన్ ఇలా ఉండేది. మీరు పునరుద్ధరించే వరకు ఏదీ మారదు.</string>
+    <string name="version_preview_close">మూసివేయి</string>
+    <string name="version_preview_restore">ఈ వెర్షన్‌ను పునరుద్ధరించు</string>
+    <string name="version_preview_error_sign_in">ఈ వెర్షన్‌ను చూడటానికి దయచేసి మళ్లీ సైన్ ఇన్ చేయండి.</string>
+    <string name="version_preview_error_not_found">ఆ వెర్షన్ కనుగొనబడలేదు.</string>
+    <string name="version_preview_error_unavailable">ఈ వెర్షన్‌ను ఇప్పుడు చూపలేము. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="tweak_picture_attach">ఈ మార్పుకు చిత్రాన్ని జోడించండి</string>
+    <string name="tweak_picture_attached">ఈ మార్పు కోసం చిత్రం</string>
+    <string name="tweak_picture_hint">మీరు చెప్పాలనుకున్నది చూపడానికి మీ తదుపరి మార్పుతో పాటు పంపబడుతుంది. ఇది సేవ్ చేయబడదు.</string>
+    <string name="tweak_picture_remove">తీసివేయి</string>
+    <string name="tweak_picture_ok">సరే</string>
+    <string name="tweak_picture_error_type">దయచేసి PNG, JPEG, WebP లేదా GIF చిత్రాన్ని ఎంచుకోండి.</string>
+    <string name="tweak_picture_error_size">ఆ చిత్రం చాలా పెద్దదిగా ఉంది. దయచేసి 15 MB కంటే తక్కువ ఉన్నదాన్ని ఎంచుకోండి.</string>
 </resources>

@@ -53,6 +53,32 @@
         "unknown": "Die Anweisungen konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.",
         "network": "Keine Verbindung. Bitte versuchen Sie es erneut."
       }
+    },
+    "versions": {
+      "preview": "Vorschau",
+      "label": "Version {n}",
+      "previewTitle": "{label}",
+      "previewHint": "So sah diese Version aus. Es ändert sich nichts, bis du sie wiederherstellst.",
+      "loading": "Diese Version wird geladen",
+      "close": "Schließen",
+      "restore": "Diese Version wiederherstellen",
+      "restoring": "Wird wiederhergestellt",
+      "error": {
+        "signIn": "Bitte melde dich erneut an, um diese Version zu sehen.",
+        "notFound": "Diese Version wurde nicht gefunden.",
+        "unavailable": "Diese Version kann gerade nicht angezeigt werden. Bitte versuche es erneut.",
+        "empty": "Diese Version hat keine Seite zum Anzeigen."
+      }
+    },
+    "picture": {
+      "attach": "Bild zu dieser Änderung hinzufügen",
+      "attached": "Bild für diese Änderung",
+      "hint": "Wird mit deiner nächsten Änderung gesendet, um zu zeigen, was du meinst. Es wird nicht gespeichert.",
+      "remove": "Entfernen",
+      "error": {
+        "type": "Bitte wähle ein Bild im Format PNG, JPEG, WebP oder GIF.",
+        "size": "Das Bild ist zu groß. Bitte wähle eines unter 15 MB."
+      }
     }
   }
 }

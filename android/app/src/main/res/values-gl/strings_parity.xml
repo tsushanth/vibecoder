@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Escribe as instrucións coas túas palabras en vez de pegar enderezos web.</string>
     <string name="knowledge_error_secret">As instrucións parecen conter unha clave ou un contrasinal. Quítao e engade as claves na páxina da app.</string>
     <string name="knowledge_error_other">Non se puideron gardar as instrucións. Téntao de novo.</string>
+    <string name="version_preview">Previsualizar esta versión</string>
+    <string name="version_preview_label">Versión %1$d</string>
+    <string name="version_preview_hint">Así era esta versión. Non cambia nada ata que a restaures.</string>
+    <string name="version_preview_close">Pechar</string>
+    <string name="version_preview_restore">Restaurar esta versión</string>
+    <string name="version_preview_error_sign_in">Inicia sesión de novo para ver esta versión.</string>
+    <string name="version_preview_error_not_found">Non se atopou esa versión.</string>
+    <string name="version_preview_error_unavailable">Esta versión non se pode mostrar agora mesmo. Inténtao de novo.</string>
+    <string name="tweak_picture_attach">Engadir unha imaxe a este cambio</string>
+    <string name="tweak_picture_attached">Imaxe para este cambio</string>
+    <string name="tweak_picture_hint">Envíase co teu próximo cambio para mostrar o que queres dicir. Non se garda.</string>
+    <string name="tweak_picture_remove">Quitar</string>
+    <string name="tweak_picture_ok">Aceptar</string>
+    <string name="tweak_picture_error_type">Escolle unha imaxe PNG, JPEG, WebP ou GIF.</string>
+    <string name="tweak_picture_error_size">Esa imaxe é demasiado grande. Escolle unha de menos de 15 MB.</string>
 </resources>

@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">ওয়েব ঠিকানা পেস্ট না করে নিজের কথায় নির্দেশনা লিখুন।</string>
     <string name="knowledge_error_secret">নির্দেশনায় কী বা পাসওয়ার্ড আছে বলে মনে হচ্ছে। সেটি সরান এবং কী অ্যাপের পেজে যোগ করুন।</string>
     <string name="knowledge_error_other">নির্দেশনা সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="version_preview">এই সংস্করণের প্রিভিউ</string>
+    <string name="version_preview_label">সংস্করণ %1$d</string>
+    <string name="version_preview_hint">এই সংস্করণটি দেখতে এমন ছিল। আপনি পুনরুদ্ধার না করা পর্যন্ত কিছুই বদলাবে না।</string>
+    <string name="version_preview_close">বন্ধ করুন</string>
+    <string name="version_preview_restore">এই সংস্করণ পুনরুদ্ধার করুন</string>
+    <string name="version_preview_error_sign_in">এই সংস্করণ দেখতে অনুগ্রহ করে আবার সাইন ইন করুন।</string>
+    <string name="version_preview_error_not_found">সেই সংস্করণটি খুঁজে পাওয়া যায়নি।</string>
+    <string name="version_preview_error_unavailable">এই সংস্করণটি এখন দেখানো যাচ্ছে না। অনুগ্রহ করে আবার চেষ্টা করুন।</string>
+    <string name="tweak_picture_attach">এই পরিবর্তনে একটি ছবি যোগ করুন</string>
+    <string name="tweak_picture_attached">এই পরিবর্তনের ছবি</string>
+    <string name="tweak_picture_hint">আপনি কী বোঝাতে চান তা দেখাতে পরবর্তী পরিবর্তনের সঙ্গে পাঠানো হবে। এটি সংরক্ষণ করা হয় না।</string>
+    <string name="tweak_picture_remove">সরান</string>
+    <string name="tweak_picture_ok">ঠিক আছে</string>
+    <string name="tweak_picture_error_type">অনুগ্রহ করে PNG, JPEG, WebP বা GIF ছবি বেছে নিন।</string>
+    <string name="tweak_picture_error_size">ছবিটি অনেক বড়। অনুগ্রহ করে 15 MB-এর কম আকারের ছবি বেছে নিন।</string>
 </resources>

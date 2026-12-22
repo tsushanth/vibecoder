@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Γράψτε τις οδηγίες με δικά σας λόγια αντί να επικολλήσετε διευθύνσεις ιστού.</string>
     <string name="knowledge_error_secret">Οι οδηγίες φαίνεται να περιέχουν κλειδί ή κωδικό πρόσβασης. Αφαιρέστε τον και προσθέστε τα κλειδιά στη σελίδα της εφαρμογής.</string>
     <string name="knowledge_error_other">Δεν ήταν δυνατή η αποθήκευση των οδηγιών. Δοκιμάστε ξανά.</string>
+    <string name="version_preview">Προεπισκόπηση αυτής της έκδοσης</string>
+    <string name="version_preview_label">Έκδοση %1$d</string>
+    <string name="version_preview_hint">Έτσι ήταν αυτή η έκδοση. Τίποτα δεν αλλάζει μέχρι να την επαναφέρετε.</string>
+    <string name="version_preview_close">Κλείσιμο</string>
+    <string name="version_preview_restore">Επαναφορά αυτής της έκδοσης</string>
+    <string name="version_preview_error_sign_in">Συνδεθείτε ξανά για να δείτε αυτήν την έκδοση.</string>
+    <string name="version_preview_error_not_found">Αυτή η έκδοση δεν βρέθηκε.</string>
+    <string name="version_preview_error_unavailable">Αυτή η έκδοση δεν μπορεί να εμφανιστεί αυτή τη στιγμή. Δοκιμάστε ξανά.</string>
+    <string name="tweak_picture_attach">Προσθήκη εικόνας σε αυτή την αλλαγή</string>
+    <string name="tweak_picture_attached">Εικόνα για αυτή την αλλαγή</string>
+    <string name="tweak_picture_hint">Αποστέλλεται με την επόμενη αλλαγή σας για να δείξει τι εννοείτε. Δεν αποθηκεύεται.</string>
+    <string name="tweak_picture_remove">Αφαίρεση</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Επιλέξτε μια εικόνα PNG, JPEG, WebP ή GIF.</string>
+    <string name="tweak_picture_error_size">Η εικόνα είναι πολύ μεγάλη. Επιλέξτε μία κάτω από 15 MB.</string>
 </resources>

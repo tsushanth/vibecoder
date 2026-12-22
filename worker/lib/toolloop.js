@@ -291,7 +291,8 @@ export async function changeWithToolLoop({ loop, generate, canFallback = true, d
  * handed to generateApp with those arguments and the time that is left. context: { generateApp, config, ledger, emit, oversize, now }.
  */
 export function generateOrLoop(args, { generateApp, config, ledger, emit = () => {}, oversize = false, now = () => Date.now() }) {
-    if (!config.enabled || args.kind !== 'tweak' || !args.existing) return generateApp(args);
+    // a change with a reference picture goes to the generator, which can send the picture; the loop has no picture input
+    if (!config.enabled || args.kind !== 'tweak' || !args.existing || (args.image && !oversize)) return generateApp(args);
     const { prompt, existing, llm, rules, check, scan, honest, screen, notes, answer, diagnose, nochange, data } = args;
     return changeWithToolLoop({
         loop: { prompt, existing, llm, rules, check, scan, config, ledger, emit, honest, screen, notes, answer, diagnose, nochange, data },

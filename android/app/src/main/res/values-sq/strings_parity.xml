@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Ju lutemi, shkruajini udhëzimet me fjalët tuaja në vend që të ngjitni adresa uebi.</string>
     <string name="knowledge_error_secret">Udhëzimet duket se përmbajnë një çelës ose fjalëkalim. Hiqeni dhe shtoni çelësat te faqja e aplikacionit.</string>
     <string name="knowledge_error_other">Udhëzimet nuk u ruajtën. Ju lutemi, provoni përsëri.</string>
+    <string name="version_preview">Shiko paraprakisht këtë version</string>
+    <string name="version_preview_label">Versioni %1$d</string>
+    <string name="version_preview_hint">Ja si dukej ky version. Asgjë nuk ndryshon derisa ta rikthesh.</string>
+    <string name="version_preview_close">Mbyll</string>
+    <string name="version_preview_restore">Rikthe këtë version</string>
+    <string name="version_preview_error_sign_in">Hyr përsëri për të parë këtë version.</string>
+    <string name="version_preview_error_not_found">Ai version nuk u gjet.</string>
+    <string name="version_preview_error_unavailable">Ky version nuk mund të shfaqet tani. Provo përsëri.</string>
+    <string name="tweak_picture_attach">Shto një foto te ky ndryshim</string>
+    <string name="tweak_picture_attached">Foto për këtë ndryshim</string>
+    <string name="tweak_picture_hint">Dërgohet me ndryshimin tuaj të radhës për të treguar çfarë nënkuptoni. Nuk ruhet.</string>
+    <string name="tweak_picture_remove">Hiq</string>
+    <string name="tweak_picture_ok">Në rregull</string>
+    <string name="tweak_picture_error_type">Zgjidhni një foto PNG, JPEG, WebP ose GIF.</string>
+    <string name="tweak_picture_error_size">Kjo foto është shumë e madhe. Zgjidhni një nën 15 MB.</string>
 </resources>

@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Napíšte pokyny vlastnými slovami namiesto vkladania webových adries.</string>
     <string name="knowledge_error_secret">Pokyny zrejme obsahujú kľúč alebo heslo. Odstráňte ho a kľúče pridajte na stránke aplikácie.</string>
     <string name="knowledge_error_other">Pokyny sa nepodarilo uložiť. Skúste to znova.</string>
+    <string name="version_preview">Zobraziť ukážku tejto verzie</string>
+    <string name="version_preview_label">Verzia %1$d</string>
+    <string name="version_preview_hint">Takto vyzerala táto verzia. Nič sa nezmení, kým ju neobnovíte.</string>
+    <string name="version_preview_close">Zavrieť</string>
+    <string name="version_preview_restore">Obnoviť túto verziu</string>
+    <string name="version_preview_error_sign_in">Ak chcete vidieť túto verziu, prihláste sa znova.</string>
+    <string name="version_preview_error_not_found">Túto verziu sa nepodarilo nájsť.</string>
+    <string name="version_preview_error_unavailable">Túto verziu sa teraz nedá zobraziť. Skúste to znova.</string>
+    <string name="tweak_picture_attach">Pridať obrázok k tejto zmene</string>
+    <string name="tweak_picture_attached">Obrázok k tejto zmene</string>
+    <string name="tweak_picture_hint">Odošle sa s vašou ďalšou zmenou, aby ukázal, čo máte na mysli. Neukladá sa.</string>
+    <string name="tweak_picture_remove">Odstrániť</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Vyberte obrázok vo formáte PNG, JPEG, WebP alebo GIF.</string>
+    <string name="tweak_picture_error_size">Tento obrázok je príliš veľký. Vyberte obrázok menší ako 15 MB.</string>
 </resources>

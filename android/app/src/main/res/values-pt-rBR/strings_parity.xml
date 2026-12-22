@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Escreva as instruções com suas próprias palavras em vez de colar endereços da web.</string>
     <string name="knowledge_error_secret">As instruções parecem conter uma chave ou senha. Remova-a e adicione as chaves na página do app.</string>
     <string name="knowledge_error_other">Não foi possível salvar as instruções. Tente novamente.</string>
+    <string name="version_preview">Pré-visualizar esta versão</string>
+    <string name="version_preview_label">Versão %1$d</string>
+    <string name="version_preview_hint">Era assim que esta versão era. Nada muda até você restaurá-la.</string>
+    <string name="version_preview_close">Fechar</string>
+    <string name="version_preview_restore">Restaurar esta versão</string>
+    <string name="version_preview_error_sign_in">Faça login novamente para ver esta versão.</string>
+    <string name="version_preview_error_not_found">Não foi possível encontrar essa versão.</string>
+    <string name="version_preview_error_unavailable">Não é possível mostrar esta versão agora. Tente novamente.</string>
+    <string name="tweak_picture_attach">Adicionar uma imagem a esta alteração</string>
+    <string name="tweak_picture_attached">Imagem desta alteração</string>
+    <string name="tweak_picture_hint">Enviada com sua próxima alteração para mostrar o que você quer dizer. Ela não é salva.</string>
+    <string name="tweak_picture_remove">Remover</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Escolha uma imagem PNG, JPEG, WebP ou GIF.</string>
+    <string name="tweak_picture_error_size">Essa imagem é muito grande. Escolha uma com menos de 15 MB.</string>
 </resources>

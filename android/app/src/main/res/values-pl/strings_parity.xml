@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Napisz instrukcje własnymi słowami zamiast wklejać adresy internetowe.</string>
     <string name="knowledge_error_secret">Instrukcje chyba zawierają klucz lub hasło. Usuń je i dodaj klucze na stronie aplikacji.</string>
     <string name="knowledge_error_other">Nie udało się zapisać instrukcji. Spróbuj ponownie.</string>
+    <string name="version_preview">Podgląd tej wersji</string>
+    <string name="version_preview_label">Wersja %1$d</string>
+    <string name="version_preview_hint">Tak wyglądała ta wersja. Nic się nie zmieni, dopóki jej nie przywrócisz.</string>
+    <string name="version_preview_close">Zamknij</string>
+    <string name="version_preview_restore">Przywróć tę wersję</string>
+    <string name="version_preview_error_sign_in">Zaloguj się ponownie, aby zobaczyć tę wersję.</string>
+    <string name="version_preview_error_not_found">Nie znaleziono tej wersji.</string>
+    <string name="version_preview_error_unavailable">Nie można teraz wyświetlić tej wersji. Spróbuj ponownie.</string>
+    <string name="tweak_picture_attach">Dodaj obraz do tej zmiany</string>
+    <string name="tweak_picture_attached">Obraz do tej zmiany</string>
+    <string name="tweak_picture_hint">Zostanie wysłany z następną zmianą, aby pokazać, o co chodzi. Nie jest zapisywany.</string>
+    <string name="tweak_picture_remove">Usuń</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Wybierz obraz PNG, JPEG, WebP lub GIF.</string>
+    <string name="tweak_picture_error_size">Ten obraz jest za duży. Wybierz obraz poniżej 15 MB.</string>
 </resources>

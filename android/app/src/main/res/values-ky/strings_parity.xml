@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Веб даректерди чаптабай, көрсөтмөлөрдү өз сөзүңүз менен жазыңыз.</string>
     <string name="knowledge_error_secret">Көрсөтмөлөрдө ачкыч же сырсөз бар окшойт. Аны өчүрүп, ачкычтарды колдонмонун бетинен кошуңуз.</string>
     <string name="knowledge_error_other">Көрсөтмөлөр сакталган жок. Кайра аракет кылыңыз.</string>
+    <string name="version_preview">Бул версияны алдын ала көрүү</string>
+    <string name="version_preview_label">%1$d-версия</string>
+    <string name="version_preview_hint">Бул версия мындай көрүнгөн. Калыбына келтирмейинче, эч нерse өзгөрбөйт.</string>
+    <string name="version_preview_close">Жабуу</string>
+    <string name="version_preview_restore">Бул версияны калыбына келтирүү</string>
+    <string name="version_preview_error_sign_in">Бул версияны көрүү үчүн кайра кириңиз.</string>
+    <string name="version_preview_error_not_found">Бул версия табылган жок.</string>
+    <string name="version_preview_error_unavailable">Бул версияны азыр көрсөтүү мүмкүн эмес. Кайра аракет кылыңыз.</string>
+    <string name="tweak_picture_attach">Ушул өзгөртүүгө сүрөт кошуу</string>
+    <string name="tweak_picture_attached">Ушул өзгөртүүгө сүрөт</string>
+    <string name="tweak_picture_hint">Эмнени каалаганыңызды көрсөтүү үчүн кийинки өзгөртүүңүз менен жөнөтүлөт. Сакталbайт.</string>
+    <string name="tweak_picture_remove">Өчүрүү</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">PNG, JPEG, WebP же GIF сүрөтүн тандаңыз.</string>
+    <string name="tweak_picture_error_size">Сүрөт өтө чоң. 15 МБдан кичине сүрөттү тандаңыз.</string>
 </resources>

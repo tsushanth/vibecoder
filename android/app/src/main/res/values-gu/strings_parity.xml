@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">કૃપા કરીને વેબ સરનામાં પેસ્ટ કરવાને બદલે સૂચનાઓ તમારા પોતાના શબ્દોમાં લખો.</string>
     <string name="knowledge_error_secret">સૂચનાઓમાં કી અથવા પાસવર્ડ હોય તેવું લાગે છે. તેને દૂર કરો અને કી એપ પેજ પર ઉમેરો.</string>
     <string name="knowledge_error_other">સૂચનાઓ સાચવી શકાઈ નથી. કૃપા કરીને ફરી પ્રયાસ કરો.</string>
+    <string name="version_preview">આ વર્ઝનનું પ્રિવ્યૂ જુઓ</string>
+    <string name="version_preview_label">વર્ઝન %1$d</string>
+    <string name="version_preview_hint">આ વર્ઝન આવું દેખાતું હતું. તમે તેને રિસ્ટોર ન કરો ત્યાં સુધી કંઈ બદલાશે નહીં.</string>
+    <string name="version_preview_close">બંધ કરો</string>
+    <string name="version_preview_restore">આ વર્ઝન રિસ્ટોર કરો</string>
+    <string name="version_preview_error_sign_in">આ વર્ઝન જોવા માટે કૃપા કરીને ફરી સાઇન ઇન કરો.</string>
+    <string name="version_preview_error_not_found">તે વર્ઝન મળ્યું નથી.</string>
+    <string name="version_preview_error_unavailable">આ વર્ઝન હાલમાં બતાવી શકાતું નથી. કૃપા કરીને ફરી પ્રયાસ કરો.</string>
+    <string name="tweak_picture_attach">આ ફેરફારમાં ચિત્ર ઉમેરો</string>
+    <string name="tweak_picture_attached">આ ફેરફાર માટે ચિત્ર</string>
+    <string name="tweak_picture_hint">તમે શું કહેવા માગો છો તે બતાવવા તમારા આગામી ફેરફાર સાથે મોકલાય છે. તે સાચવવામાં આવતું નથી.</string>
+    <string name="tweak_picture_remove">દૂર કરો</string>
+    <string name="tweak_picture_ok">ઓકે</string>
+    <string name="tweak_picture_error_type">કૃપા કરીને PNG, JPEG, WebP અથવા GIF ચિત્ર પસંદ કરો.</string>
+    <string name="tweak_picture_error_size">આ ચિત્ર ખૂબ મોટું છે. કૃપા કરીને 15 MB થી નાનું ચિત્ર પસંદ કરો.</string>
 </resources>

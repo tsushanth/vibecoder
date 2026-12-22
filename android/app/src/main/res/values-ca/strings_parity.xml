@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Escriu les instruccions amb les teves paraules en lloc d\'enganxar adreces web.</string>
     <string name="knowledge_error_secret">Sembla que les instruccions contenen una clau o una contrasenya. Elimina-la i afegeix les claus a la pàgina de l\'aplicació.</string>
     <string name="knowledge_error_other">No s\'han pogut desar les instruccions. Torna-ho a provar.</string>
+    <string name="version_preview">Previsualitza aquesta versió</string>
+    <string name="version_preview_label">Versió %1$d</string>
+    <string name="version_preview_hint">Així es veia aquesta versió. No canvia res fins que la restauris.</string>
+    <string name="version_preview_close">Tanca</string>
+    <string name="version_preview_restore">Restaura aquesta versió</string>
+    <string name="version_preview_error_sign_in">Torna a iniciar la sessió per veure aquesta versió.</string>
+    <string name="version_preview_error_not_found">No s\'ha trobat aquesta versió.</string>
+    <string name="version_preview_error_unavailable">Aquesta versió no es pot mostrar ara mateix. Torna-ho a provar.</string>
+    <string name="tweak_picture_attach">Afegeix una imatge a aquest canvi</string>
+    <string name="tweak_picture_attached">Imatge per a aquest canvi</string>
+    <string name="tweak_picture_hint">S\'envia amb el teu següent canvi per mostrar què vols dir. No es desa.</string>
+    <string name="tweak_picture_remove">Elimina</string>
+    <string name="tweak_picture_ok">D\'acord</string>
+    <string name="tweak_picture_error_type">Tria una imatge PNG, JPEG, WebP o GIF.</string>
+    <string name="tweak_picture_error_size">Aquesta imatge és massa gran. Tria\'n una de menys de 15 MB.</string>
 </resources>

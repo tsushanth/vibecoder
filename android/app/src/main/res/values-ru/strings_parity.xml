@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Напишите инструкции своими словами, а не вставляйте веб-адреса.</string>
     <string name="knowledge_error_secret">Похоже, в инструкциях есть ключ или пароль. Удалите его и добавьте ключи на странице приложения.</string>
     <string name="knowledge_error_other">Не удалось сохранить инструкции. Попробуйте ещё раз.</string>
+    <string name="version_preview">Предпросмотр этой версии</string>
+    <string name="version_preview_label">Версия %1$d</string>
+    <string name="version_preview_hint">Так выглядела эта версия. Ничего не изменится, пока вы её не восстановите.</string>
+    <string name="version_preview_close">Закрыть</string>
+    <string name="version_preview_restore">Восстановить эту версию</string>
+    <string name="version_preview_error_sign_in">Войдите снова, чтобы увидеть эту версию.</string>
+    <string name="version_preview_error_not_found">Не удалось найти эту версию.</string>
+    <string name="version_preview_error_unavailable">Сейчас эту версию нельзя показать. Попробуйте ещё раз.</string>
+    <string name="tweak_picture_attach">Добавить картинку к этому изменению</string>
+    <string name="tweak_picture_attached">Картинка для этого изменения</string>
+    <string name="tweak_picture_hint">Будет отправлена с вашим следующим изменением, чтобы показать, что вы имеете в виду. Она не сохраняется.</string>
+    <string name="tweak_picture_remove">Удалить</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Выберите картинку в формате PNG, JPEG, WebP или GIF.</string>
+    <string name="tweak_picture_error_size">Картинка слишком большая. Выберите файл меньше 15 МБ.</string>
 </resources>

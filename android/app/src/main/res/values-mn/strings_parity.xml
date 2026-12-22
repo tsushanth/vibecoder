@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Вэб хаяг буулгахын оронд зааварчилгааг өөрийн үгээр бичнэ үү.</string>
     <string name="knowledge_error_secret">Зааварчилгаанд түлхүүр эсвэл нууц үг байгаа бололтой. Үүнийг устгаад түлхүүрүүдийг аппын хуудсанд нэмнэ үү.</string>
     <string name="knowledge_error_other">Зааварчилгааг хадгалж чадсангүй. Дахин оролдоно уу.</string>
+    <string name="version_preview">Энэ хувилбарыг урьдчилан харах</string>
+    <string name="version_preview_label">Хувилбар %1$d</string>
+    <string name="version_preview_hint">Энэ хувилбар ийм харагдаж байсан. Сэргээх хүртэл юу ч өөрчлөгдөхгүй.</string>
+    <string name="version_preview_close">Хаах</string>
+    <string name="version_preview_restore">Энэ хувилбарыг сэргээх</string>
+    <string name="version_preview_error_sign_in">Энэ хувилбарыг харахын тулд дахин нэвтэрнэ үү.</string>
+    <string name="version_preview_error_not_found">Тэр хувилбар олдсонгүй.</string>
+    <string name="version_preview_error_unavailable">Энэ хувилбарыг одоогоор харуулах боломжгүй. Дахин оролдоно уу.</string>
+    <string name="tweak_picture_attach">Энэ өөрчлөлтөд зураг нэмэх</string>
+    <string name="tweak_picture_attached">Энэ өөрчлөлтийн зураг</string>
+    <string name="tweak_picture_hint">Таны санаа юу болохыг харуулахын тулд дараагийн өөрчлөлттэй хамт илгээгдэнэ. Хадгалагдахгүй.</string>
+    <string name="tweak_picture_remove">Устгах</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">PNG, JPEG, WebP эсвэл GIF зураг сонгоно уу.</string>
+    <string name="tweak_picture_error_size">Зураг хэт том байна. 15 MB-аас бага зураг сонгоно уу.</string>
 </resources>

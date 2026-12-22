@@ -214,7 +214,9 @@ data class TweakRequest(
     /** What the app threw in the preview, with a "Fix this"; left out otherwise. */
     val runtimeErrors: List<RuntimeError>? = null,
     /** An answer to an open question (with via "open_question"): the server writes the change itself and does not count it. */
-    val openAnswer: OpenAnswer? = null
+    val openAnswer: OpenAnswer? = null,
+    /** A picture sent with this change only (base64, no data: prefix); never stored. Left out otherwise. */
+    val referenceImage: String? = null
 )
 
 data class RuntimeError(val message: String)

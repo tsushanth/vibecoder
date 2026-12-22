@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Skrifaðu leiðbeiningarnar með þínum eigin orðum í stað þess að líma inn vefslóðir.</string>
     <string name="knowledge_error_secret">Leiðbeiningarnar virðast innihalda lykil eða aðgangsorð. Fjarlægðu það og bættu lyklum við á síðu forritsins.</string>
     <string name="knowledge_error_other">Ekki tókst að vista leiðbeiningarnar. Reyndu aftur.</string>
+    <string name="version_preview">Forskoða þessa útgáfu</string>
+    <string name="version_preview_label">Útgáfa %1$d</string>
+    <string name="version_preview_hint">Svona leit þessi útgáfa út. Ekkert breytist fyrr en þú endurheimtir hana.</string>
+    <string name="version_preview_close">Loka</string>
+    <string name="version_preview_restore">Endurheimta þessa útgáfu</string>
+    <string name="version_preview_error_sign_in">Skráðu þig inn aftur til að sjá þessa útgáfu.</string>
+    <string name="version_preview_error_not_found">Þessi útgáfa fannst ekki.</string>
+    <string name="version_preview_error_unavailable">Ekki er hægt að sýna þessa útgáfu núna. Reyndu aftur.</string>
+    <string name="tweak_picture_attach">Bæta mynd við þessa breytingu</string>
+    <string name="tweak_picture_attached">Mynd fyrir þessa breytingu</string>
+    <string name="tweak_picture_hint">Send með næstu breytingu til að sýna hvað þú átt við. Hún er ekki vistuð.</string>
+    <string name="tweak_picture_remove">Fjarlægja</string>
+    <string name="tweak_picture_ok">Í lagi</string>
+    <string name="tweak_picture_error_type">Veldu PNG, JPEG, WebP eða GIF mynd.</string>
+    <string name="tweak_picture_error_size">Þessi mynd er of stór. Veldu mynd sem er minni en 15 MB.</string>
 </resources>

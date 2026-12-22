@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Az utasításokat saját szavaiddal írd le, ne illessz be webcímeket.</string>
     <string name="knowledge_error_secret">Úgy tűnik, az utasítások kulcsot vagy jelszót tartalmaznak. Töröld, és a kulcsokat az alkalmazás oldalán add meg.</string>
     <string name="knowledge_error_other">Nem sikerült menteni az utasításokat. Próbáld újra.</string>
+    <string name="version_preview">Verzió előnézete</string>
+    <string name="version_preview_label">%1$d. verzió</string>
+    <string name="version_preview_hint">Így nézett ki ez a verzió. Semmi nem változik, amíg vissza nem állítod.</string>
+    <string name="version_preview_close">Bezárás</string>
+    <string name="version_preview_restore">Verzió visszaállítása</string>
+    <string name="version_preview_error_sign_in">A verzió megtekintéséhez jelentkezz be újra.</string>
+    <string name="version_preview_error_not_found">A verzió nem található.</string>
+    <string name="version_preview_error_unavailable">Ez a verzió jelenleg nem jeleníthető meg. Próbáld újra.</string>
+    <string name="tweak_picture_attach">Kép hozzáadása ehhez a módosításhoz</string>
+    <string name="tweak_picture_attached">Kép ehhez a módosításhoz</string>
+    <string name="tweak_picture_hint">A következő módosítással együtt lesz elküldve, hogy megmutassa, mire gondolsz. Nem kerül mentésre.</string>
+    <string name="tweak_picture_remove">Eltávolítás</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Válassz PNG, JPEG, WebP vagy GIF képet.</string>
+    <string name="tweak_picture_error_size">Ez a kép túl nagy. Válassz egy 15 MB-nál kisebbet.</string>
 </resources>

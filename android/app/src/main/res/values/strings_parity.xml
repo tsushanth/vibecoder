@@ -61,4 +61,19 @@
     <string name="knowledge_error_url">Please write the instructions in your own words instead of pasting web addresses.</string>
     <string name="knowledge_error_secret">The instructions seem to contain a key or password. Remove it and add keys on the app page instead.</string>
     <string name="knowledge_error_other">Could not save the instructions. Please try again.</string>
+    <string name="version_preview">Preview this version</string>
+    <string name="version_preview_label">Version %1$d</string>
+    <string name="version_preview_hint">This is how this version looked. Nothing changes until you restore it.</string>
+    <string name="version_preview_close">Close</string>
+    <string name="version_preview_restore">Restore this version</string>
+    <string name="version_preview_error_sign_in">Please sign in again to see this version.</string>
+    <string name="version_preview_error_not_found">That version could not be found.</string>
+    <string name="version_preview_error_unavailable">This version cannot be shown right now. Please try again.</string>
+    <string name="tweak_picture_attach">Add a picture to this change</string>
+    <string name="tweak_picture_attached">Picture for this change</string>
+    <string name="tweak_picture_hint">Sent with your next change to show what you mean. It is not saved.</string>
+    <string name="tweak_picture_remove">Remove</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Please choose a PNG, JPEG, WebP or GIF picture.</string>
+    <string name="tweak_picture_error_size">That picture is too large. Please choose one under 15 MB.</string>
 </resources>

@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Напишите упутства сопственим речима уместо да налепљујете веб адресе.</string>
     <string name="knowledge_error_secret">Изгледа да упутства садрже кључ или лозинку. Уклоните га и додајте кључеве на страници апликације.</string>
     <string name="knowledge_error_other">Чување упутстава није успело. Покушајте поново.</string>
+    <string name="version_preview">Прегледај ову верзију</string>
+    <string name="version_preview_label">Верзија %1$d</string>
+    <string name="version_preview_hint">Овако је изгледала ова верзија. Ништа се не мења док је не вратите.</string>
+    <string name="version_preview_close">Затвори</string>
+    <string name="version_preview_restore">Врати ову верзију</string>
+    <string name="version_preview_error_sign_in">Пријавите се поново да бисте видели ову верзију.</string>
+    <string name="version_preview_error_not_found">Та верзија није пронађена.</string>
+    <string name="version_preview_error_unavailable">Ова верзија тренутно не може да се прикаже. Покушајте поново.</string>
+    <string name="tweak_picture_attach">Додај слику овој измени</string>
+    <string name="tweak_picture_attached">Слика за ову измену</string>
+    <string name="tweak_picture_hint">Шаље се уз вашу следећу измену да покаже шта мислите. Не чува се.</string>
+    <string name="tweak_picture_remove">Уклони</string>
+    <string name="tweak_picture_ok">У реду</string>
+    <string name="tweak_picture_error_type">Изаберите слику у формату PNG, JPEG, WebP или GIF.</string>
+    <string name="tweak_picture_error_size">Та слика је превелика. Изаберите слику мању од 15 MB.</string>
 </resources>

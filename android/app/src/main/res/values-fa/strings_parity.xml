@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">لطفاً دستورالعمل‌ها را با کلمات خودتان بنویسید و آدرس وب جای‌گذاری نکنید.</string>
     <string name="knowledge_error_secret">به نظر می‌رسد دستورالعمل‌ها شامل کلید یا گذرواژه است. آن را حذف کنید و کلیدها را در صفحه برنامه اضافه کنید.</string>
     <string name="knowledge_error_other">دستورالعمل‌ها ذخیره نشدند. لطفاً دوباره تلاش کنید.</string>
+    <string name="version_preview">پیش‌نمایش این نسخه</string>
+    <string name="version_preview_label">نسخه %1$d</string>
+    <string name="version_preview_hint">این نسخه این‌طور بود. تا زمانی که آن را بازیابی نکنید، چیزی تغییر نمی‌کند.</string>
+    <string name="version_preview_close">بستن</string>
+    <string name="version_preview_restore">بازیابی این نسخه</string>
+    <string name="version_preview_error_sign_in">لطفاً برای دیدن این نسخه دوباره وارد شوید.</string>
+    <string name="version_preview_error_not_found">آن نسخه پیدا نشد.</string>
+    <string name="version_preview_error_unavailable">این نسخه اکنون قابل نمایش نیست. لطفاً دوباره امتحان کنید.</string>
+    <string name="tweak_picture_attach">افزودن تصویر به این تغییر</string>
+    <string name="tweak_picture_attached">تصویر این تغییر</string>
+    <string name="tweak_picture_hint">همراه با تغییر بعدی شما ارسال می‌شود تا منظورتان را نشان دهد. ذخیره نمی‌شود.</string>
+    <string name="tweak_picture_remove">حذف</string>
+    <string name="tweak_picture_ok">تأیید</string>
+    <string name="tweak_picture_error_type">لطفاً یک تصویر PNG، JPEG، WebP یا GIF انتخاب کنید.</string>
+    <string name="tweak_picture_error_size">این تصویر خیلی بزرگ است. لطفاً تصویری کمتر از ۱۵ مگابایت انتخاب کنید.</string>
 </resources>

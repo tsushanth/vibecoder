@@ -545,3 +545,24 @@ test('project knowledge: owner only, checked, saved, and sent to the worker with
     await (await post(`/api/projects/${g.projectId}/tweak`, { userId: owner, tweakDescription: 'Make the title red' }, { 'x-platform': 'android' })).text();
     assert.ok(!('knowledge' in asked));
 });
+
+test('a picture with a change: passed to the worker for that change only, never stored; too large refused; switch off drops it', async (t) => {
+    t.after(() => { delete process.env.TWEAK_IMAGE_ENABLED; });
+    const owner = newUser();
+    const g = await generate(owner, ANDROID_NEW, 'a bakery page');
+    await done(g.body, {}); await settle();
+    Object.assign(rows.get(g.projectId), { github_repo: 'app-pic', bundle: 'BEFORE' });
+    let asked;
+    tweakWorker = (body) => { asked = body; return new Response(`data: ${JSON.stringify({ type: 'result', success: true, bundle: 'AFTER' })}\n\n`, { status: 200 }); };
+    const send = (extra) => post(`/api/projects/${g.projectId}/tweak`, { userId: owner, tweakDescription: `make it look like this ${Math.random()}`, ...extra }, { 'x-platform': 'android' });
+    await (await send({ referenceImage: 'iVBORw0KGgoPIC' })).text();
+    assert.equal(asked.referenceImage, 'iVBORw0KGgoPIC');
+    assert.ok(!JSON.stringify(rows.get(g.projectId)).includes('iVBORw0KGgoPIC'), 'not written to the project row');
+    await (await send({})).text();
+    assert.ok(!('referenceImage' in asked));
+    const big = await send({ referenceImage: 'A'.repeat(28_000_001) });
+    assert.equal(big.status, 413); await big.text();
+    process.env.TWEAK_IMAGE_ENABLED = 'false';
+    await (await send({ referenceImage: 'iVBORw0KGgoPIC' })).text();
+    assert.ok(!('referenceImage' in asked));
+});

@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Skriv instruktionerna med egna ord i stället för att klistra in webbadresser.</string>
     <string name="knowledge_error_secret">Instruktionerna verkar innehålla en nyckel eller ett lösenord. Ta bort den och lägg till nycklar på appsidan i stället.</string>
     <string name="knowledge_error_other">Det gick inte att spara instruktionerna. Försök igen.</string>
+    <string name="version_preview">Förhandsgranska den här versionen</string>
+    <string name="version_preview_label">Version %1$d</string>
+    <string name="version_preview_hint">Så här såg den här versionen ut. Inget ändras förrän du återställer den.</string>
+    <string name="version_preview_close">Stäng</string>
+    <string name="version_preview_restore">Återställ den här versionen</string>
+    <string name="version_preview_error_sign_in">Logga in igen för att se den här versionen.</string>
+    <string name="version_preview_error_not_found">Den versionen kunde inte hittas.</string>
+    <string name="version_preview_error_unavailable">Den här versionen kan inte visas just nu. Försök igen.</string>
+    <string name="tweak_picture_attach">Lägg till en bild i den här ändringen</string>
+    <string name="tweak_picture_attached">Bild för den här ändringen</string>
+    <string name="tweak_picture_hint">Skickas med nästa ändring för att visa vad du menar. Den sparas inte.</string>
+    <string name="tweak_picture_remove">Ta bort</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Välj en bild i formatet PNG, JPEG, WebP eller GIF.</string>
+    <string name="tweak_picture_error_size">Bilden är för stor. Välj en som är mindre än 15 MB.</string>
 </resources>

@@ -158,7 +158,8 @@ fun ProjectDetailScreen(
             isLoading = uiState.isLoadingVersions,
             isReverting = uiState.isReverting,
             onUseVersion = { sha -> viewModel.revertToVersion(sha) },
-            onDismiss = { viewModel.dismissVersionHistory() }
+            onDismiss = { viewModel.dismissVersionHistory() },
+            projectId = uiState.project?.id
         )
     }
 

@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Напішыце інструкцыі сваімі словамі замест устаўкі вэб-адрасоў.</string>
     <string name="knowledge_error_secret">Здаецца, інструкцыі ўтрымліваюць ключ або пароль. Выдаліце яго і дадайце ключы на старонцы праграмы.</string>
     <string name="knowledge_error_other">Не ўдалося захаваць інструкцыі. Паспрабуйце яшчэ раз.</string>
+    <string name="version_preview">Прагляд гэтай версіі</string>
+    <string name="version_preview_label">Версія %1$d</string>
+    <string name="version_preview_hint">Так выглядала гэта версія. Нічога не зменіцца, пакуль вы яе не аднавіце.</string>
+    <string name="version_preview_close">Закрыць</string>
+    <string name="version_preview_restore">Аднавіць гэту версію</string>
+    <string name="version_preview_error_sign_in">Увайдзіце яшчэ раз, каб убачыць гэту версію.</string>
+    <string name="version_preview_error_not_found">Не ўдалося знайсці гэту версію.</string>
+    <string name="version_preview_error_unavailable">Гэту версію зараз нельга паказаць. Паспрабуйце яшчэ раз.</string>
+    <string name="tweak_picture_attach">Дадаць відарыс да гэтай змены</string>
+    <string name="tweak_picture_attached">Відарыс для гэтай змены</string>
+    <string name="tweak_picture_hint">Будзе адпраўлены разам з наступнай зменай, каб паказаць, што вы маеце на ўвазе. Не захоўваецца.</string>
+    <string name="tweak_picture_remove">Выдаліць</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Выберыце відарыс у фармаце PNG, JPEG, WebP або GIF.</string>
+    <string name="tweak_picture_error_size">Гэты відарыс занадта вялікі. Выберыце відарыс памерам менш за 15 MB.</string>
 </resources>
