@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Kod</string>
+    <string name="code_hint">Ilovangiz tarkibidagi fayllar. Ularni shu yerda o‘qish va ZIP sifatida saqlash mumkin. Bu yerda ularni o‘zgartirib bo‘lmaydi.</string>
+    <string name="code_show">Kodni ko‘rsatish</string>
+    <string name="code_download">ZIP sifatida saqlash</string>
+    <string name="code_downloading">Saqlanmoqda…</string>
+    <string name="code_downloaded">Saqlandi.</string>
+    <string name="code_close">Yopish</string>
+    <string name="code_retry">Qayta urinish</string>
+    <string name="code_pick_file">O‘qish uchun faylni tanlang.</string>
+    <string name="code_too_large">Bu fayl bu yerda ko‘rsatish uchun juda katta. U ZIP ichida.</string>
+    <string name="code_not_text">Bu fayl matn emas (masalan, rasm). U ZIP ichida.</string>
+    <string name="code_skipped">Ro‘yxatga olinmagan fayllar: %d</string>
+    <string name="code_error_sign_in">Kodni ko‘rish uchun qaytadan kiring.</string>
+    <string name="code_error_no_files">Bu ilovada hali fayllar yo‘q.</string>
+    <string name="code_error_busy">Hozir band. Bir necha soniyadan keyin qayta urinib ko‘ring.</string>
+    <string name="code_error_rate_limited">So‘rovlar juda ko‘p. Bir daqiqadan keyin qayta urinib ko‘ring.</string>
+    <string name="code_error_unreadable">Saqlangan fayllarni o‘qib bo‘lmadi.</string>
+    <string name="code_error_unavailable">Kod hozir mavjud emas. Keyinroq qayta urinib ko‘ring.</string>
+    <string name="code_error_network">Aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring.</string>
+    <string name="code_error_unknown">Nimadir xato ketdi. Qayta urinib ko‘ring.</string>
+</resources>

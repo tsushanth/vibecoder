@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Code</string>
+    <string name="code_hint">De bestanden waaruit je app bestaat. Je kunt ze hier lezen en opslaan als ZIP. Ze kunnen hier niet worden gewijzigd.</string>
+    <string name="code_show">Code tonen</string>
+    <string name="code_download">Opslaan als ZIP</string>
+    <string name="code_downloading">Opslaan…</string>
+    <string name="code_downloaded">Opgeslagen.</string>
+    <string name="code_close">Sluiten</string>
+    <string name="code_retry">Opnieuw proberen</string>
+    <string name="code_pick_file">Kies een bestand om het te lezen.</string>
+    <string name="code_too_large">Dit bestand is te groot om hier te tonen. Het staat in de ZIP.</string>
+    <string name="code_not_text">Dit bestand is geen tekst (bijvoorbeeld een afbeelding). Het staat in de ZIP.</string>
+    <string name="code_skipped">Bestanden die niet konden worden weergegeven: %d</string>
+    <string name="code_error_sign_in">Log opnieuw in om de code te zien.</string>
+    <string name="code_error_no_files">Deze app heeft nog geen bestanden.</string>
+    <string name="code_error_busy">Het is nu druk. Probeer het over een paar seconden opnieuw.</string>
+    <string name="code_error_rate_limited">Te veel verzoeken. Probeer het over een minuut opnieuw.</string>
+    <string name="code_error_unreadable">De opgeslagen bestanden konden niet worden gelezen.</string>
+    <string name="code_error_unavailable">De code is nu niet beschikbaar. Probeer het later opnieuw.</string>
+    <string name="code_error_network">Geen verbinding. Controleer je internet en probeer het opnieuw.</string>
+    <string name="code_error_unknown">Er ging iets mis. Probeer het opnieuw.</string>
+</resources>

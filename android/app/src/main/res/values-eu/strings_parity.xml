@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Kodea</string>
+    <string name="code_hint">Zure aplikazioa osatzen duten fitxategiak. Hemen irakur ditzakezu eta ZIP gisa gorde. Hemen ezin dira aldatu.</string>
+    <string name="code_show">Erakutsi kodea</string>
+    <string name="code_download">Gorde ZIP gisa</string>
+    <string name="code_downloading">Gordetzen…</string>
+    <string name="code_downloaded">Gordeta.</string>
+    <string name="code_close">Itxi</string>
+    <string name="code_retry">Saiatu berriro</string>
+    <string name="code_pick_file">Aukeratu fitxategi bat irakurtzeko.</string>
+    <string name="code_too_large">Fitxategi hau handiegia da hemen erakusteko. ZIP fitxategian dago.</string>
+    <string name="code_not_text">Fitxategi hau ez da testua (adibidez, irudi bat). ZIP fitxategian dago.</string>
+    <string name="code_skipped">Zerrendatu ezin izan diren fitxategiak: %d</string>
+    <string name="code_error_sign_in">Hasi saioa berriro kodea ikusteko.</string>
+    <string name="code_error_no_files">Aplikazio honek ez du fitxategirik oraindik.</string>
+    <string name="code_error_busy">Lanpetuta dago une honetan. Saiatu berriro segundo batzuk barru.</string>
+    <string name="code_error_rate_limited">Eskaera gehiegi. Saiatu berriro minutu bat barru.</string>
+    <string name="code_error_unreadable">Gordetako fitxategiak ezin izan dira irakurri.</string>
+    <string name="code_error_unavailable">Kodea ez dago erabilgarri une honetan. Saiatu berriro geroago.</string>
+    <string name="code_error_network">Konexiorik ez. Egiaztatu internet eta saiatu berriro.</string>
+    <string name="code_error_unknown">Zerbait gaizki joan da. Saiatu berriro.</string>
+</resources>

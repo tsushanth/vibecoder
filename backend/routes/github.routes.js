@@ -19,6 +19,7 @@ import { rateLimitKey } from '../lib/clientIp.js';
 import rateLimit from 'express-rate-limit';
 import { supabase } from '../config/database.js';
 import { WORKER_URL, WORKER_SECRET } from '../config/constants.js';
+import { denyUnlessActor } from '../lib/actAs.js';
 
 const router = express.Router();
 
@@ -283,6 +284,9 @@ router.post('/export', exportLimiter, async (req, res) => {
         if (!isPlausibleToken(token)) return res.status(400).json({ error: 'A valid GitHub token is required' });
         if (!isValidOwner(owner) || !isValidRepo(repo)) return res.status(400).json({ error: 'invalid owner or repo' });
         if (branch != null && !isValidRef(branch)) return res.status(400).json({ error: 'invalid branch' });
+        // Creator ids are public, so a body userId proves nothing: the caller must prove the id with their own sign-in token
+        // (strict: no anonymous-id exemption). Without this anyone could push another person's app to a repo of their own.
+        if (await denyUnlessActor(req, res, userId, { strict: true })) return;
 
         const { data: project, error } = await supabase.from('projects').select('id, creator_id, github_repo, bundle').eq('id', projectId).single();
         if (error || !project) return res.status(404).json({ error: 'Project not found' });

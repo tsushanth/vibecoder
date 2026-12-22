@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Kood</string>
+    <string name="code_hint">Failid, millest su rakendus koosneb. Saad neid siin lugeda ja ZIP-failina salvestada. Siin neid muuta ei saa.</string>
+    <string name="code_show">Näita koodi</string>
+    <string name="code_download">Salvesta ZIP-failina</string>
+    <string name="code_downloading">Salvestamine…</string>
+    <string name="code_downloaded">Salvestatud.</string>
+    <string name="code_close">Sulge</string>
+    <string name="code_retry">Proovi uuesti</string>
+    <string name="code_pick_file">Faili lugemiseks vali see.</string>
+    <string name="code_too_large">See fail on siin kuvamiseks liiga suur. See on ZIP-failis.</string>
+    <string name="code_not_text">See fail ei ole tekst (näiteks pilt). See on ZIP-failis.</string>
+    <string name="code_skipped">Faile, mida ei saanud loetleda: %d</string>
+    <string name="code_error_sign_in">Koodi nägemiseks logi uuesti sisse.</string>
+    <string name="code_error_no_files">Sellel rakendusel pole veel faile.</string>
+    <string name="code_error_busy">Praegu on hõivatud. Proovi mõne sekundi pärast uuesti.</string>
+    <string name="code_error_rate_limited">Liiga palju päringuid. Proovi minuti pärast uuesti.</string>
+    <string name="code_error_unreadable">Salvestatud faile ei saanud lugeda.</string>
+    <string name="code_error_unavailable">Kood pole praegu saadaval. Proovi hiljem uuesti.</string>
+    <string name="code_error_network">Ühendus puudub. Kontrolli internetti ja proovi uuesti.</string>
+    <string name="code_error_unknown">Midagi läks valesti. Proovi uuesti.</string>
+</resources>

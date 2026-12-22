@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Code</string>
+    <string name="code_hint">Die Dateien, aus denen deine App besteht. Du kannst sie hier lesen und als ZIP speichern. Sie können hier nicht geändert werden.</string>
+    <string name="code_show">Code anzeigen</string>
+    <string name="code_download">Als ZIP speichern</string>
+    <string name="code_downloading">Wird gespeichert…</string>
+    <string name="code_downloaded">Gespeichert.</string>
+    <string name="code_close">Schließen</string>
+    <string name="code_retry">Erneut versuchen</string>
+    <string name="code_pick_file">Wähle eine Datei aus, um sie zu lesen.</string>
+    <string name="code_too_large">Diese Datei ist zu groß, um hier angezeigt zu werden. Sie ist in der ZIP-Datei.</string>
+    <string name="code_not_text">Diese Datei ist kein Text (zum Beispiel ein Bild). Sie ist in der ZIP-Datei.</string>
+    <string name="code_skipped">Dateien, die nicht aufgelistet werden konnten: %d</string>
+    <string name="code_error_sign_in">Melde dich erneut an, um den Code zu sehen.</string>
+    <string name="code_error_no_files">Diese App hat noch keine Dateien.</string>
+    <string name="code_error_busy">Gerade ausgelastet. Versuche es in ein paar Sekunden erneut.</string>
+    <string name="code_error_rate_limited">Zu viele Anfragen. Versuche es in einer Minute erneut.</string>
+    <string name="code_error_unreadable">Die gespeicherten Dateien konnten nicht gelesen werden.</string>
+    <string name="code_error_unavailable">Der Code ist gerade nicht verfügbar. Versuche es später erneut.</string>
+    <string name="code_error_network">Keine Verbindung. Prüfe deine Internetverbindung und versuche es erneut.</string>
+    <string name="code_error_unknown">Etwas ist schiefgelaufen. Versuche es erneut.</string>
+</resources>

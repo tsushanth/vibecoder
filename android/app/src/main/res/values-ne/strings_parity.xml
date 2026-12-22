@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">कोड</string>
+    <string name="code_hint">तपाईंको एप बनेका फाइलहरू। तपाईं यहाँ तिनलाई पढ्न र ZIP का रूपमा सेभ गर्न सक्नुहुन्छ। यहाँ तिनलाई परिवर्तन गर्न सकिँदैन।</string>
+    <string name="code_show">कोड देखाउनुहोस्</string>
+    <string name="code_download">ZIP का रूपमा सेभ गर्नुहोस्</string>
+    <string name="code_downloading">सेभ हुँदैछ…</string>
+    <string name="code_downloaded">सेभ भयो।</string>
+    <string name="code_close">बन्द गर्नुहोस्</string>
+    <string name="code_retry">फेरि प्रयास गर्नुहोस्</string>
+    <string name="code_pick_file">पढ्न फाइल छान्नुहोस्।</string>
+    <string name="code_too_large">यो फाइल यहाँ देखाउन धेरै ठुलो छ। यो ZIP मा छ।</string>
+    <string name="code_not_text">यो फाइल पाठ होइन (जस्तै तस्बिर)। यो ZIP मा छ।</string>
+    <string name="code_skipped">सूचीमा देखाउन नसकिएका फाइलहरू: %d</string>
+    <string name="code_error_sign_in">कोड हेर्न फेरि साइन इन गर्नुहोस्।</string>
+    <string name="code_error_no_files">यो एपमा अहिलेसम्म कुनै फाइल छैन।</string>
+    <string name="code_error_busy">अहिले व्यस्त छ। केही सेकेन्डपछि फेरि प्रयास गर्नुहोस्।</string>
+    <string name="code_error_rate_limited">धेरै अनुरोध भए। एक मिनेटपछि फेरि प्रयास गर्नुहोस्।</string>
+    <string name="code_error_unreadable">सुरक्षित गरिएका फाइलहरू पढ्न सकिएन।</string>
+    <string name="code_error_unavailable">कोड अहिले उपलब्ध छैन। पछि फेरि प्रयास गर्नुहोस्।</string>
+    <string name="code_error_network">कनेक्सन छैन। आफ्नो इन्टरनेट जाँच गरेर फेरि प्रयास गर्नुहोस्।</string>
+    <string name="code_error_unknown">केही गडबड भयो। फेरि प्रयास गर्नुहोस्।</string>
+</resources>

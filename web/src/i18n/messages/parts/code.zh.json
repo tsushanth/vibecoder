@@ -26,6 +26,33 @@
       "unreadable": "无法读取已存储的文件。",
       "network": "无法连接到 VibeBuild。请检查你的网络连接后重试。",
       "unknown": "出了点问题。请重试。"
+    },
+    "github": {
+      "title": "发送到 GitHub",
+      "intro": "将当前版本复制到你自己的仓库。请先在 GitHub 上创建仓库,并添加 README,使其有第一次提交。然后创建一个只能写入该仓库的令牌(权限:Contents,读取和写入)。令牌只用于这一次发送,不会被保存。",
+      "repoLabel": "仓库",
+      "repoPlaceholder": "owner/name 或仓库地址",
+      "tokenLabel": "访问令牌",
+      "tokenHelp": "在 GitHub 上创建令牌",
+      "branchLabel": "分支(可选)",
+      "branchPlaceholder": "默认分支",
+      "send": "发送到 GitHub",
+      "sending": "正在发送",
+      "sent": "已将 {count, plural, other {# 个文件}}发送到 {branch}。",
+      "open": "打开仓库",
+      "badRepo": "请以 owner/name 的格式输入仓库,或粘贴仓库地址。",
+      "badToken": "这看起来不是 GitHub 令牌。",
+      "error": {
+        "signIn": "请重新登录后再发送此应用。",
+        "forbidden": "只有此应用的创建者可以发送。",
+        "tokenRejected": "GitHub 不接受该令牌。请检查令牌是否正确、是否已过期。",
+        "noAccess": "找不到该仓库,或令牌无法写入。令牌需要对该仓库有 Contents:读取和写入权限。",
+        "emptyRepo": "该仓库是空的。请先在 GitHub 上添加 README,使其有第一次提交,然后重试。",
+        "branchMoved": "发送过程中分支发生了变化。请重试。",
+        "rateLimited": "发送次数过多。请稍后再试。",
+        "unavailable": "GitHub 或 VibeBuild 没有响应。请一分钟后重试。",
+        "unknown": "文件未能发送。请重试。"
+      }
     }
   }
 }

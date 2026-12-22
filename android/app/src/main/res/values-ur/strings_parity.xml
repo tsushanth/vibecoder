@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">کوڈ</string>
+    <string name="code_hint">وہ فائلیں جن سے آپ کی ایپ بنی ہے۔ آپ انہیں یہاں پڑھ سکتے ہیں اور ZIP کے طور پر محفوظ کر سکتے ہیں۔ انہیں یہاں تبدیل نہیں کیا جا سکتا۔</string>
+    <string name="code_show">کوڈ دکھائیں</string>
+    <string name="code_download">ZIP کے طور پر محفوظ کریں</string>
+    <string name="code_downloading">محفوظ ہو رہا ہے…</string>
+    <string name="code_downloaded">محفوظ ہو گیا۔</string>
+    <string name="code_close">بند کریں</string>
+    <string name="code_retry">دوبارہ کوشش کریں</string>
+    <string name="code_pick_file">پڑھنے کے لیے کوئی فائل منتخب کریں۔</string>
+    <string name="code_too_large">یہ فائل یہاں دکھانے کے لیے بہت بڑی ہے۔ یہ ZIP میں موجود ہے۔</string>
+    <string name="code_not_text">یہ فائل متن نہیں ہے (مثلاً تصویر)۔ یہ ZIP میں موجود ہے۔</string>
+    <string name="code_skipped">وہ فائلیں جو فہرست میں نہیں آ سکیں: %d</string>
+    <string name="code_error_sign_in">کوڈ دیکھنے کے لیے دوبارہ سائن ان کریں۔</string>
+    <string name="code_error_no_files">اس ایپ میں ابھی کوئی فائل نہیں ہے۔</string>
+    <string name="code_error_busy">ابھی مصروف ہے۔ چند سیکنڈ میں دوبارہ کوشش کریں۔</string>
+    <string name="code_error_rate_limited">بہت زیادہ درخواستیں۔ ایک منٹ میں دوبارہ کوشش کریں۔</string>
+    <string name="code_error_unreadable">محفوظ شدہ فائلیں پڑھی نہیں جا سکیں۔</string>
+    <string name="code_error_unavailable">کوڈ ابھی دستیاب نہیں ہے۔ بعد میں دوبارہ کوشش کریں۔</string>
+    <string name="code_error_network">کنکشن نہیں ہے۔ اپنا انٹرنیٹ چیک کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="code_error_unknown">کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔</string>
+</resources>

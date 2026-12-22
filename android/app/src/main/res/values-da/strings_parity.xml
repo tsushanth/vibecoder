@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Kode</string>
+    <string name="code_hint">De filer, din app består af. Du kan læse dem her og gemme dem som ZIP. De kan ikke ændres her.</string>
+    <string name="code_show">Vis koden</string>
+    <string name="code_download">Gem som ZIP</string>
+    <string name="code_downloading">Gemmer…</string>
+    <string name="code_downloaded">Gemt.</string>
+    <string name="code_close">Luk</string>
+    <string name="code_retry">Prøv igen</string>
+    <string name="code_pick_file">Vælg en fil for at læse den.</string>
+    <string name="code_too_large">Denne fil er for stor til at blive vist her. Den er i ZIP-filen.</string>
+    <string name="code_not_text">Denne fil er ikke tekst (for eksempel et billede). Den er i ZIP-filen.</string>
+    <string name="code_skipped">Filer, der ikke kunne vises på listen: %d</string>
+    <string name="code_error_sign_in">Log ind igen for at se koden.</string>
+    <string name="code_error_no_files">Denne app har ingen filer endnu.</string>
+    <string name="code_error_busy">Der er travlt lige nu. Prøv igen om et par sekunder.</string>
+    <string name="code_error_rate_limited">For mange anmodninger. Prøv igen om et minut.</string>
+    <string name="code_error_unreadable">De gemte filer kunne ikke læses.</string>
+    <string name="code_error_unavailable">Koden er ikke tilgængelig lige nu. Prøv igen senere.</string>
+    <string name="code_error_network">Ingen forbindelse. Tjek dit internet, og prøv igen.</string>
+    <string name="code_error_unknown">Noget gik galt. Prøv igen.</string>
+</resources>

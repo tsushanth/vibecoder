@@ -538,6 +538,12 @@ fun ProjectDetailScreen(
                     Spacer(modifier = Modifier.height(12.dp))
                     AppKeysSection(projectId = project.id)
 
+                    // The app's files, read-only, and a ZIP of them (creator only); hides itself when the server does not offer it
+                    if (com.kreativekoala.vibecoder.util.ParityFlags.CODE_VIEW) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        com.kreativekoala.vibecoder.ui.apps.code.CodeSection(projectId = project.id, projectTitle = project.title)
+                    }
+
                     // Idea notices for this app only (the card stays out until the server has the setting)
                     Spacer(modifier = Modifier.height(12.dp))
                     com.kreativekoala.vibecoder.ui.suggestions.SuggestionProjectSwitch(projectId = project.id)

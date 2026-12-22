@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">កូដ</string>
+    <string name="code_hint">ឯកសារដែលបង្កើតជាកម្មវិធីរបស់អ្នក។ អ្នកអាចអានវានៅទីនេះ និងរក្សាទុកជា ZIP។ មិនអាចកែប្រែនៅទីនេះបានទេ។</string>
+    <string name="code_show">បង្ហាញកូដ</string>
+    <string name="code_download">រក្សាទុកជា ZIP</string>
+    <string name="code_downloading">កំពុងរក្សាទុក…</string>
+    <string name="code_downloaded">បានរក្សាទុក។</string>
+    <string name="code_close">បិទ</string>
+    <string name="code_retry">ព្យាយាមម្តងទៀត</string>
+    <string name="code_pick_file">ជ្រើសរើសឯកសារដើម្បីអាន។</string>
+    <string name="code_too_large">ឯកសារនេះធំពេកមិនអាចបង្ហាញនៅទីនេះបានទេ។ វាស្ថិតនៅក្នុង ZIP។</string>
+    <string name="code_not_text">ឯកសារនេះមិនមែនជាអក្សរទេ (ឧទាហរណ៍ រូបភាព)។ វាស្ថិតនៅក្នុង ZIP។</string>
+    <string name="code_skipped">ឯកសារដែលមិនអាចរាយបាន៖ %d</string>
+    <string name="code_error_sign_in">សូមចូលគណនីម្តងទៀតដើម្បីមើលកូដ។</string>
+    <string name="code_error_no_files">កម្មវិធីនេះមិនទាន់មានឯកសារនៅឡើយទេ។</string>
+    <string name="code_error_busy">កំពុងរវល់ពេលនេះ។ សូមព្យាយាមម្តងទៀតក្នុងរយៈពេលប៉ុន្មានវិនាទី។</string>
+    <string name="code_error_rate_limited">មានសំណើច្រើនពេក។ សូមព្យាយាមម្តងទៀតក្នុងរយៈពេលមួយនាទី។</string>
+    <string name="code_error_unreadable">មិនអាចអានឯកសារដែលបានរក្សាទុកបានទេ។</string>
+    <string name="code_error_unavailable">កូដមិនអាចប្រើបានពេលនេះទេ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។</string>
+    <string name="code_error_network">គ្មានការតភ្ជាប់។ សូមពិនិត្យអ៊ីនធឺណិត ហើយព្យាយាមម្តងទៀត។</string>
+    <string name="code_error_unknown">មានអ្វីមួយមិនប្រក្រតី។ សូមព្យាយាមម្តងទៀត។</string>
+</resources>

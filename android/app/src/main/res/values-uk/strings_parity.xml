@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Код</string>
+    <string name="code_hint">Файли, з яких складається ваш застосунок. Їх можна читати тут і зберегти як ZIP. Змінити їх тут не можна.</string>
+    <string name="code_show">Показати код</string>
+    <string name="code_download">Зберегти як ZIP</string>
+    <string name="code_downloading">Збереження…</string>
+    <string name="code_downloaded">Збережено.</string>
+    <string name="code_close">Закрити</string>
+    <string name="code_retry">Спробувати знову</string>
+    <string name="code_pick_file">Виберіть файл, щоб прочитати його.</string>
+    <string name="code_too_large">Цей файл завеликий, щоб показати його тут. Він є в ZIP.</string>
+    <string name="code_not_text">Цей файл не є текстом (наприклад, зображення). Він є в ZIP.</string>
+    <string name="code_skipped">Файли, які не вдалося внести до списку: %d</string>
+    <string name="code_error_sign_in">Увійдіть знову, щоб побачити код.</string>
+    <string name="code_error_no_files">У цьому застосунку ще немає файлів.</string>
+    <string name="code_error_busy">Зараз завантажено. Спробуйте знову за кілька секунд.</string>
+    <string name="code_error_rate_limited">Забагато запитів. Спробуйте знову за хвилину.</string>
+    <string name="code_error_unreadable">Не вдалося прочитати збережені файли.</string>
+    <string name="code_error_unavailable">Код зараз недоступний. Спробуйте пізніше.</string>
+    <string name="code_error_network">Немає з’єднання. Перевірте інтернет і спробуйте знову.</string>
+    <string name="code_error_unknown">Щось пішло не так. Спробуйте знову.</string>
+</resources>

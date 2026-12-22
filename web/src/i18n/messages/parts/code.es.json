@@ -26,6 +26,33 @@
       "unreadable": "No se pudieron leer los archivos almacenados.",
       "network": "No pudimos conectar con VibeBuild. Revisa tu conexión e inténtalo de nuevo.",
       "unknown": "Algo salió mal. Inténtalo de nuevo."
+    },
+    "github": {
+      "title": "Enviar a GitHub",
+      "intro": "Copia la versión actual en un repositorio de tu propiedad. Primero crea el repositorio en GitHub y añade un README para que tenga un primer commit. Luego crea un token que pueda escribir solo en ese repositorio (permiso: Contents, lectura y escritura). El token se usa para este único envío y no se guarda.",
+      "repoLabel": "Repositorio",
+      "repoPlaceholder": "owner/name o la dirección del repositorio",
+      "tokenLabel": "Token de acceso",
+      "tokenHelp": "Crear un token en GitHub",
+      "branchLabel": "Rama (opcional)",
+      "branchPlaceholder": "La rama predeterminada",
+      "send": "Enviar a GitHub",
+      "sending": "Enviando",
+      "sent": "{count, plural, one {# archivo enviado} other {# archivos enviados}} a {branch}.",
+      "open": "Abrir el repositorio",
+      "badRepo": "Escribe el repositorio como owner/name o pega su dirección.",
+      "badToken": "Eso no parece un token de GitHub.",
+      "error": {
+        "signIn": "Inicia sesión de nuevo para enviar esta app.",
+        "forbidden": "Solo el creador de esta app puede enviarla.",
+        "tokenRejected": "GitHub no aceptó el token. Comprueba que sea correcto y que no haya caducado.",
+        "noAccess": "No se encontró el repositorio o el token no puede escribir en él. El token necesita Contents: lectura y escritura en ese repositorio.",
+        "emptyRepo": "El repositorio está vacío. Añade un README en GitHub para que tenga un primer commit y vuelve a intentarlo.",
+        "branchMoved": "La rama cambió durante el envío. Inténtalo de nuevo.",
+        "rateLimited": "Demasiados envíos. Inténtalo más tarde.",
+        "unavailable": "GitHub o VibeBuild no respondió. Inténtalo de nuevo en un minuto.",
+        "unknown": "No se enviaron los archivos. Inténtalo de nuevo."
+      }
     }
   }
 }

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">კოდი</string>
+    <string name="code_hint">ფაილები, საიდანაც შედგება თქვენი აპი. აქ შეგიძლიათ მათი წაკითხვა და ZIP-ად შენახვა. აქ მათი შეცვლა შეუძლებელია.</string>
+    <string name="code_show">კოდის ჩვენება</string>
+    <string name="code_download">შენახვა ZIP-ად</string>
+    <string name="code_downloading">ინახება…</string>
+    <string name="code_downloaded">შენახულია.</string>
+    <string name="code_close">დახურვა</string>
+    <string name="code_retry">სცადეთ ხელახლა</string>
+    <string name="code_pick_file">აირჩიეთ ფაილი წასაკითხად.</string>
+    <string name="code_too_large">ეს ფაილი ზედმეტად დიდია აქ საჩვენებლად. ის ZIP-შია.</string>
+    <string name="code_not_text">ეს ფაილი ტექსტი არ არის (მაგალითად, სურათია). ის ZIP-შია.</string>
+    <string name="code_skipped">ფაილები, რომელთა ჩამოთვლა ვერ მოხერხდა: %d</string>
+    <string name="code_error_sign_in">კოდის სანახავად ხელახლა შედით სისტემაში.</string>
+    <string name="code_error_no_files">ამ აპს ჯერ ფაილები არ აქვს.</string>
+    <string name="code_error_busy">ახლა დატვირთულია. სცადეთ რამდენიმე წამში.</string>
+    <string name="code_error_rate_limited">ზედმეტად ბევრი მოთხოვნაა. სცადეთ ერთ წუთში.</string>
+    <string name="code_error_unreadable">შენახული ფაილების წაკითხვა ვერ მოხერხდა.</string>
+    <string name="code_error_unavailable">კოდი ახლა მიუწვდომელია. სცადეთ მოგვიანებით.</string>
+    <string name="code_error_network">კავშირი არ არის. შეამოწმეთ ინტერნეტი და სცადეთ ხელახლა.</string>
+    <string name="code_error_unknown">რაღაც შეცდა. სცადეთ ხელახლა.</string>
+</resources>

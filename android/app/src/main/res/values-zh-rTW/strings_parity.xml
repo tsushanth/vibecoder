@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">程式碼</string>
+    <string name="code_hint">你的應用程式所包含的檔案。你可以在這裡查看，也可以儲存為 ZIP。這裡無法修改。</string>
+    <string name="code_show">顯示程式碼</string>
+    <string name="code_download">儲存為 ZIP</string>
+    <string name="code_downloading">儲存中…</string>
+    <string name="code_downloaded">已儲存。</string>
+    <string name="code_close">關閉</string>
+    <string name="code_retry">再試一次</string>
+    <string name="code_pick_file">選擇一個檔案來查看。</string>
+    <string name="code_too_large">此檔案太大，無法在這裡顯示。它在 ZIP 中。</string>
+    <string name="code_not_text">此檔案不是文字（例如圖片）。它在 ZIP 中。</string>
+    <string name="code_skipped">無法列出的檔案：%d</string>
+    <string name="code_error_sign_in">請重新登入以查看程式碼。</string>
+    <string name="code_error_no_files">此應用程式還沒有檔案。</string>
+    <string name="code_error_busy">目前忙碌中。請幾秒後再試。</string>
+    <string name="code_error_rate_limited">要求次數過多。請一分鐘後再試。</string>
+    <string name="code_error_unreadable">無法讀取已儲存的檔案。</string>
+    <string name="code_error_unavailable">程式碼目前無法使用。請稍後再試。</string>
+    <string name="code_error_network">沒有網路連線。請檢查網路後再試。</string>
+    <string name="code_error_unknown">發生錯誤。請再試一次。</string>
+</resources>

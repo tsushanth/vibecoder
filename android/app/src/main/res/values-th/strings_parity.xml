@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">โค้ด</string>
+    <string name="code_hint">ไฟล์ที่ประกอบเป็นแอปของคุณ คุณอ่านไฟล์เหล่านี้ได้ที่นี่และบันทึกเป็น ZIP แต่แก้ไขที่นี่ไม่ได้</string>
+    <string name="code_show">แสดงโค้ด</string>
+    <string name="code_download">บันทึกเป็น ZIP</string>
+    <string name="code_downloading">กำลังบันทึก…</string>
+    <string name="code_downloaded">บันทึกแล้ว</string>
+    <string name="code_close">ปิด</string>
+    <string name="code_retry">ลองอีกครั้ง</string>
+    <string name="code_pick_file">เลือกไฟล์เพื่ออ่าน</string>
+    <string name="code_too_large">ไฟล์นี้ใหญ่เกินกว่าจะแสดงที่นี่ อยู่ใน ZIP</string>
+    <string name="code_not_text">ไฟล์นี้ไม่ใช่ข้อความ (เช่น รูปภาพ) อยู่ใน ZIP</string>
+    <string name="code_skipped">ไฟล์ที่แสดงรายการไม่ได้: %d</string>
+    <string name="code_error_sign_in">ลงชื่อเข้าใช้อีกครั้งเพื่อดูโค้ด</string>
+    <string name="code_error_no_files">แอปนี้ยังไม่มีไฟล์</string>
+    <string name="code_error_busy">ระบบกำลังยุ่ง ลองอีกครั้งในอีกสักครู่</string>
+    <string name="code_error_rate_limited">คำขอมากเกินไป ลองอีกครั้งในอีกหนึ่งนาที</string>
+    <string name="code_error_unreadable">อ่านไฟล์ที่จัดเก็บไว้ไม่ได้</string>
+    <string name="code_error_unavailable">ขณะนี้ยังใช้โค้ดไม่ได้ ลองอีกครั้งภายหลัง</string>
+    <string name="code_error_network">ไม่มีการเชื่อมต่อ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง</string>
+    <string name="code_error_unknown">เกิดข้อผิดพลาด ลองอีกครั้ง</string>
+</resources>

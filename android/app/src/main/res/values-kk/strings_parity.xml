@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Код</string>
+    <string name="code_hint">Қолданбаңыз құралған файлдар. Мұнда оларды оқып, ZIP ретінде сақтауға болады. Мұнда өзгертуге болмайды.</string>
+    <string name="code_show">Кодты көрсету</string>
+    <string name="code_download">ZIP ретінде сақтау</string>
+    <string name="code_downloading">Сақталуда…</string>
+    <string name="code_downloaded">Сақталды.</string>
+    <string name="code_close">Жабу</string>
+    <string name="code_retry">Қайталап көру</string>
+    <string name="code_pick_file">Оқу үшін файлды таңдаңыз.</string>
+    <string name="code_too_large">Бұл файл мұнда көрсету үшін тым үлкен. Ол ZIP ішінде.</string>
+    <string name="code_not_text">Бұл файл мәтін емес (мысалы, сурет). Ол ZIP ішінде.</string>
+    <string name="code_skipped">Тізімделмеген файлдар: %d</string>
+    <string name="code_error_sign_in">Кодты көру үшін қайта кіріңіз.</string>
+    <string name="code_error_no_files">Бұл қолданбада әзірге файлдар жоқ.</string>
+    <string name="code_error_busy">Қазір бос емес. Бірнеше секундтан кейін қайталаңыз.</string>
+    <string name="code_error_rate_limited">Тым көп сұрау. Бір минуттан кейін қайталаңыз.</string>
+    <string name="code_error_unreadable">Сақталған файлдарды оқу мүмкін болмады.</string>
+    <string name="code_error_unavailable">Код қазір қолжетімсіз. Кейінірек қайталаңыз.</string>
+    <string name="code_error_network">Байланыс жоқ. Интернетті тексеріп, қайталаңыз.</string>
+    <string name="code_error_unknown">Бірдеңе дұрыс болмады. Қайталап көріңіз.</string>
+</resources>

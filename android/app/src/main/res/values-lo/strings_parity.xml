@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">ໂຄດ</string>
+    <string name="code_hint">ໄຟລ໌ທີ່ປະກອບເປັນແອັບຂອງທ່ານ. ທ່ານສາມາດອ່ານໄດ້ທີ່ນີ້ ແລະ ບັນທຶກເປັນ ZIP. ບໍ່ສາມາດແກ້ໄຂໄດ້ທີ່ນີ້.</string>
+    <string name="code_show">ສະແດງໂຄດ</string>
+    <string name="code_download">ບັນທຶກເປັນ ZIP</string>
+    <string name="code_downloading">ກຳລັງບັນທຶກ…</string>
+    <string name="code_downloaded">ບັນທຶກແລ້ວ.</string>
+    <string name="code_close">ປິດ</string>
+    <string name="code_retry">ລອງໃໝ່</string>
+    <string name="code_pick_file">ເລືອກໄຟລ໌ເພື່ອອ່ານ.</string>
+    <string name="code_too_large">ໄຟລ໌ນີ້ໃຫຍ່ເກີນໄປທີ່ຈະສະແດງທີ່ນີ້. ມັນຢູ່ໃນ ZIP.</string>
+    <string name="code_not_text">ໄຟລ໌ນີ້ບໍ່ແມ່ນຂໍ້ຄວາມ (ເຊັ່ນ ຮູບພາບ). ມັນຢູ່ໃນ ZIP.</string>
+    <string name="code_skipped">ໄຟລ໌ທີ່ບໍ່ສາມາດສະແດງລາຍການໄດ້: %d</string>
+    <string name="code_error_sign_in">ເຂົ້າສູ່ລະບົບອີກຄັ້ງເພື່ອເບິ່ງໂຄດ.</string>
+    <string name="code_error_no_files">ແອັບນີ້ຍັງບໍ່ມີໄຟລ໌.</string>
+    <string name="code_error_busy">ຕອນນີ້ຄົນໃຊ້ຫຼາຍ. ລອງໃໝ່ໃນອີກສອງສາມວິນາທີ.</string>
+    <string name="code_error_rate_limited">ຄຳຂໍຫຼາຍເກີນໄປ. ລອງໃໝ່ໃນອີກນາທີ.</string>
+    <string name="code_error_unreadable">ບໍ່ສາມາດອ່ານໄຟລ໌ທີ່ບັນທຶກໄວ້ໄດ້.</string>
+    <string name="code_error_unavailable">ຕອນນີ້ໂຄດບໍ່ພ້ອມໃຊ້ງານ. ລອງໃໝ່ພາຍຫຼັງ.</string>
+    <string name="code_error_network">ບໍ່ມີການເຊື່ອມຕໍ່. ກວດສອບອິນເຕີເນັດແລ້ວລອງໃໝ່.</string>
+    <string name="code_error_unknown">ມີບາງຢ່າງຜິດພາດ. ລອງໃໝ່.</string>
+</resources>

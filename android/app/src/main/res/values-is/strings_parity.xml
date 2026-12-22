@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Kóði</string>
+    <string name="code_hint">Skrárnar sem appið þitt er gert úr. Þú getur lesið þær hér og vistað þær sem ZIP. Ekki er hægt að breyta þeim hér.</string>
+    <string name="code_show">Sýna kóðann</string>
+    <string name="code_download">Vista sem ZIP</string>
+    <string name="code_downloading">Vistar…</string>
+    <string name="code_downloaded">Vistað.</string>
+    <string name="code_close">Loka</string>
+    <string name="code_retry">Reyna aftur</string>
+    <string name="code_pick_file">Veldu skrá til að lesa hana.</string>
+    <string name="code_too_large">Þessi skrá er of stór til að birta hér. Hún er í ZIP-skránni.</string>
+    <string name="code_not_text">Þessi skrá er ekki texti (til dæmis mynd). Hún er í ZIP-skránni.</string>
+    <string name="code_skipped">Skrár sem ekki var hægt að birta á lista: %d</string>
+    <string name="code_error_sign_in">Skráðu þig inn aftur til að sjá kóðann.</string>
+    <string name="code_error_no_files">Þetta app er ekki með neinar skrár enn.</string>
+    <string name="code_error_busy">Álag núna. Reyndu aftur eftir nokkrar sekúndur.</string>
+    <string name="code_error_rate_limited">Of margar beiðnir. Reyndu aftur eftir eina mínútu.</string>
+    <string name="code_error_unreadable">Ekki var hægt að lesa vistuðu skrárnar.</string>
+    <string name="code_error_unavailable">Kóðinn er ekki tiltækur núna. Reyndu aftur síðar.</string>
+    <string name="code_error_network">Engin tenging. Athugaðu netið og reyndu aftur.</string>
+    <string name="code_error_unknown">Eitthvað fór úrskeiðis. Reyndu aftur.</string>
+</resources>

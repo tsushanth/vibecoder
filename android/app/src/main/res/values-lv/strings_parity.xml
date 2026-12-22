@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Kods</string>
+    <string name="code_hint">Faili, no kuriem sastāv jūsu lietotne. Šeit tos var lasīt un saglabāt kā ZIP. Šeit tos nevar mainīt.</string>
+    <string name="code_show">Rādīt kodu</string>
+    <string name="code_download">Saglabāt kā ZIP</string>
+    <string name="code_downloading">Saglabā…</string>
+    <string name="code_downloaded">Saglabāts.</string>
+    <string name="code_close">Aizvērt</string>
+    <string name="code_retry">Mēģināt vēlreiz</string>
+    <string name="code_pick_file">Izvēlieties failu, lai to lasītu.</string>
+    <string name="code_too_large">Šis fails ir pārāk liels, lai to rādītu šeit. Tas ir ZIP.</string>
+    <string name="code_not_text">Šis fails nav teksts (piemēram, attēls). Tas ir ZIP.</string>
+    <string name="code_skipped">Faili, kurus neizdevās uzskaitīt: %d</string>
+    <string name="code_error_sign_in">Pierakstieties vēlreiz, lai redzētu kodu.</string>
+    <string name="code_error_no_files">Šai lietotnei vēl nav failu.</string>
+    <string name="code_error_busy">Pašlaik ir aizņemts. Mēģiniet vēlreiz pēc dažām sekundēm.</string>
+    <string name="code_error_rate_limited">Pārāk daudz pieprasījumu. Mēģiniet vēlreiz pēc minūtes.</string>
+    <string name="code_error_unreadable">Saglabātos failus nevarēja nolasīt.</string>
+    <string name="code_error_unavailable">Kods pašlaik nav pieejams. Mēģiniet vēlreiz vēlāk.</string>
+    <string name="code_error_network">Nav savienojuma. Pārbaudiet internetu un mēģiniet vēlreiz.</string>
+    <string name="code_error_unknown">Kaut kas nogāja greizi. Mēģiniet vēlreiz.</string>
+</resources>

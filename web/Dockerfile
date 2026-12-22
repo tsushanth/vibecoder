@@ -21,6 +21,8 @@ ARG NEXT_PUBLIC_VIBEBUILD_ALL_FREE
 # Build-time switches for the creator's Data panel and Code view (1 = shown; unset = hidden). The server has its own switch for each.
 ARG NEXT_PUBLIC_DATA_VIEW
 ARG NEXT_PUBLIC_CODE_VIEW
+# "Send to GitHub" under the Code view (1 = shown). The export route always requires the creator's own sign-in token.
+ARG NEXT_PUBLIC_GITHUB_EXPORT_UI
 # PostHog for signed-in pages (lib/posthog.ts). Unset or empty = PostHog is not loaded and the privacy page does not mention it. Host defaults to https://us.i.posthog.com.
 ARG NEXT_PUBLIC_POSTHOG_KEY
 ARG NEXT_PUBLIC_POSTHOG_HOST
@@ -33,6 +35,7 @@ ENV NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 ENV NEXT_PUBLIC_VIBEBUILD_ALL_FREE=$NEXT_PUBLIC_VIBEBUILD_ALL_FREE
 ENV NEXT_PUBLIC_DATA_VIEW=$NEXT_PUBLIC_DATA_VIEW
 ENV NEXT_PUBLIC_CODE_VIEW=$NEXT_PUBLIC_CODE_VIEW
+ENV NEXT_PUBLIC_GITHUB_EXPORT_UI=$NEXT_PUBLIC_GITHUB_EXPORT_UI
 ENV NEXT_PUBLIC_POSTHOG_KEY=$NEXT_PUBLIC_POSTHOG_KEY
 ENV NEXT_PUBLIC_POSTHOG_HOST=$NEXT_PUBLIC_POSTHOG_HOST
 ENV NEXT_PUBLIC_LANGUAGE_FIRST=$NEXT_PUBLIC_LANGUAGE_FIRST

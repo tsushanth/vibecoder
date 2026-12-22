@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Código</string>
+    <string name="code_hint">Os arquivos que formam seu app. Você pode lê-los aqui e salvá-los como ZIP. Eles não podem ser alterados aqui.</string>
+    <string name="code_show">Mostrar o código</string>
+    <string name="code_download">Salvar como ZIP</string>
+    <string name="code_downloading">Salvando…</string>
+    <string name="code_downloaded">Salvo.</string>
+    <string name="code_close">Fechar</string>
+    <string name="code_retry">Tentar novamente</string>
+    <string name="code_pick_file">Escolha um arquivo para lê-lo.</string>
+    <string name="code_too_large">Este arquivo é grande demais para ser mostrado aqui. Ele está no ZIP.</string>
+    <string name="code_not_text">Este arquivo não é texto (por exemplo, uma imagem). Ele está no ZIP.</string>
+    <string name="code_skipped">Arquivos que não puderam ser listados: %d</string>
+    <string name="code_error_sign_in">Entre novamente para ver o código.</string>
+    <string name="code_error_no_files">Este app ainda não tem arquivos.</string>
+    <string name="code_error_busy">Ocupado no momento. Tente novamente em alguns segundos.</string>
+    <string name="code_error_rate_limited">Muitas solicitações. Tente novamente em um minuto.</string>
+    <string name="code_error_unreadable">Não foi possível ler os arquivos armazenados.</string>
+    <string name="code_error_unavailable">O código não está disponível agora. Tente novamente mais tarde.</string>
+    <string name="code_error_network">Sem conexão. Verifique sua internet e tente novamente.</string>
+    <string name="code_error_unknown">Algo deu errado. Tente novamente.</string>
+</resources>

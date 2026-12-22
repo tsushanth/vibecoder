@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">ኮድ</string>
+    <string name="code_hint">መተግበሪያዎ የተሠራባቸው ፋይሎች። እዚህ ማንበብና እንደ ZIP ማስቀመጥ ይችላሉ። እዚህ መቀየር አይቻልም።</string>
+    <string name="code_show">ኮዱን አሳይ</string>
+    <string name="code_download">እንደ ZIP አስቀምጥ</string>
+    <string name="code_downloading">በማስቀመጥ ላይ…</string>
+    <string name="code_downloaded">ተቀምጧል።</string>
+    <string name="code_close">ዝጋ</string>
+    <string name="code_retry">እንደገና ሞክር</string>
+    <string name="code_pick_file">ለማንበብ ፋይል ይምረጡ።</string>
+    <string name="code_too_large">ይህ ፋይል እዚህ ለማሳየት በጣም ትልቅ ነው። በZIP ውስጥ አለ።</string>
+    <string name="code_not_text">ይህ ፋይል ጽሑፍ አይደለም (ለምሳሌ ምስል)። በZIP ውስጥ አለ።</string>
+    <string name="code_skipped">መዘርዘር ያልተቻሉ ፋይሎች፦ %d</string>
+    <string name="code_error_sign_in">ኮዱን ለማየት እንደገና ይግቡ።</string>
+    <string name="code_error_no_files">ይህ መተግበሪያ እስካሁን ምንም ፋይል የለውም።</string>
+    <string name="code_error_busy">አሁን ተጠምዷል። ከጥቂት ሰከንዶች በኋላ እንደገና ይሞክሩ።</string>
+    <string name="code_error_rate_limited">በጣም ብዙ ጥያቄዎች። ከአንድ ደቂቃ በኋላ እንደገና ይሞክሩ።</string>
+    <string name="code_error_unreadable">የተቀመጡትን ፋይሎች ማንበብ አልተቻለም።</string>
+    <string name="code_error_unavailable">ኮዱ አሁን አይገኝም። በኋላ እንደገና ይሞክሩ።</string>
+    <string name="code_error_network">ግንኙነት የለም። ኢንተርኔትዎን ያረጋግጡና እንደገና ይሞክሩ።</string>
+    <string name="code_error_unknown">የሆነ ችግር ተፈጥሯል። እንደገና ይሞክሩ።</string>
+</resources>

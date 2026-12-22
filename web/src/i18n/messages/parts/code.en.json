@@ -26,6 +26,33 @@
       "unreadable": "The stored files could not be read.",
       "network": "We could not reach VibeBuild. Check your connection and try again.",
       "unknown": "Something went wrong. Try again."
+    },
+    "github": {
+      "title": "Send to GitHub",
+      "intro": "Copies the current version to a repository you own. Create the repository on GitHub first and add a README so it has a first commit. Then make a token that can write to that one repository only (permission: Contents, read and write). The token is used for this one send and is not stored.",
+      "repoLabel": "Repository",
+      "repoPlaceholder": "owner/name or the repository address",
+      "tokenLabel": "Access token",
+      "tokenHelp": "Create a token on GitHub",
+      "branchLabel": "Branch (optional)",
+      "branchPlaceholder": "The default branch",
+      "send": "Send to GitHub",
+      "sending": "Sending",
+      "sent": "Sent {count, plural, one {# file} other {# files}} to {branch}.",
+      "open": "Open the repository",
+      "badRepo": "Enter the repository as owner/name or paste its address.",
+      "badToken": "That does not look like a GitHub token.",
+      "error": {
+        "signIn": "Sign in again to send this app.",
+        "forbidden": "Only the creator of this app can send it.",
+        "tokenRejected": "GitHub did not accept the token. Check that it is correct and has not expired.",
+        "noAccess": "The repository was not found, or the token cannot write to it. The token needs Contents: read and write on that repository.",
+        "emptyRepo": "The repository is empty. Add a README on GitHub so it has a first commit, then try again.",
+        "branchMoved": "The branch changed while sending. Try again.",
+        "rateLimited": "Too many sends. Try again later.",
+        "unavailable": "GitHub or VibeBuild did not answer. Try again in a minute.",
+        "unknown": "The files were not sent. Try again."
+      }
     }
   }
 }

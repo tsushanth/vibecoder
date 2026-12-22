@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">குறியீடு</string>
+    <string name="code_hint">உங்கள் ஆப் உருவாக்கப்பட்ட கோப்புகள். அவற்றை இங்கே படிக்கலாம், ZIP ஆகச் சேமிக்கலாம். இங்கே அவற்றை மாற்ற முடியாது.</string>
+    <string name="code_show">குறியீட்டைக் காட்டு</string>
+    <string name="code_download">ZIP ஆகச் சேமி</string>
+    <string name="code_downloading">சேமிக்கிறது…</string>
+    <string name="code_downloaded">சேமிக்கப்பட்டது.</string>
+    <string name="code_close">மூடு</string>
+    <string name="code_retry">மீண்டும் முயற்சி</string>
+    <string name="code_pick_file">படிக்க ஒரு கோப்பைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="code_too_large">இந்தக் கோப்பு இங்கே காட்ட முடியாத அளவு பெரியது. இது ZIP இல் உள்ளது.</string>
+    <string name="code_not_text">இந்தக் கோப்பு உரை அல்ல (எ.கா. படம்). இது ZIP இல் உள்ளது.</string>
+    <string name="code_skipped">பட்டியலிட முடியாத கோப்புகள்: %d</string>
+    <string name="code_error_sign_in">குறியீட்டைப் பார்க்க மீண்டும் உள்நுழையவும்.</string>
+    <string name="code_error_no_files">இந்த ஆப்பில் இன்னும் கோப்புகள் இல்லை.</string>
+    <string name="code_error_busy">இப்போது பிஸியாக உள்ளது. சில வினாடிகளில் மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="code_error_rate_limited">அதிகமான கோரிக்கைகள். ஒரு நிமிடத்தில் மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="code_error_unreadable">சேமிக்கப்பட்ட கோப்புகளைப் படிக்க முடியவில்லை.</string>
+    <string name="code_error_unavailable">குறியீடு இப்போது கிடைக்கவில்லை. பின்னர் முயற்சிக்கவும்.</string>
+    <string name="code_error_network">இணைப்பு இல்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="code_error_unknown">ஏதோ தவறு நடந்தது. மீண்டும் முயற்சிக்கவும்.</string>
+</resources>

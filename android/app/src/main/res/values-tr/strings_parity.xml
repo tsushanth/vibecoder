@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Kod</string>
+    <string name="code_hint">Uygulamanın oluştuğu dosyalar. Bunları burada okuyabilir ve ZIP olarak kaydedebilirsin. Burada değiştirilemezler.</string>
+    <string name="code_show">Kodu göster</string>
+    <string name="code_download">ZIP olarak kaydet</string>
+    <string name="code_downloading">Kaydediliyor…</string>
+    <string name="code_downloaded">Kaydedildi.</string>
+    <string name="code_close">Kapat</string>
+    <string name="code_retry">Tekrar dene</string>
+    <string name="code_pick_file">Okumak için bir dosya seç.</string>
+    <string name="code_too_large">Bu dosya burada gösterilemeyecek kadar büyük. ZIP içinde.</string>
+    <string name="code_not_text">Bu dosya metin değil (örneğin bir resim). ZIP içinde.</string>
+    <string name="code_skipped">Listelenemeyen dosyalar: %d</string>
+    <string name="code_error_sign_in">Kodu görmek için tekrar oturum aç.</string>
+    <string name="code_error_no_files">Bu uygulamada henüz dosya yok.</string>
+    <string name="code_error_busy">Şu an meşgul. Birkaç saniye sonra tekrar dene.</string>
+    <string name="code_error_rate_limited">Çok fazla istek. Bir dakika sonra tekrar dene.</string>
+    <string name="code_error_unreadable">Kayıtlı dosyalar okunamadı.</string>
+    <string name="code_error_unavailable">Kod şu an kullanılamıyor. Daha sonra tekrar dene.</string>
+    <string name="code_error_network">Bağlantı yok. İnternetini kontrol edip tekrar dene.</string>
+    <string name="code_error_unknown">Bir şeyler ters gitti. Tekrar dene.</string>
+</resources>

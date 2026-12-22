@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Kode</string>
+    <string name="code_hint">Die lêers waaruit jou app bestaan. Jy kan dit hier lees en as ZIP stoor. Dit kan nie hier verander word nie.</string>
+    <string name="code_show">Wys die kode</string>
+    <string name="code_download">Stoor as ZIP</string>
+    <string name="code_downloading">Stoor tans…</string>
+    <string name="code_downloaded">Gestoor.</string>
+    <string name="code_close">Maak toe</string>
+    <string name="code_retry">Probeer weer</string>
+    <string name="code_pick_file">Kies \'n lêer om dit te lees.</string>
+    <string name="code_too_large">Hierdie lêer is te groot om hier te wys. Dit is in die ZIP.</string>
+    <string name="code_not_text">Hierdie lêer is nie teks nie (byvoorbeeld \'n prent). Dit is in die ZIP.</string>
+    <string name="code_skipped">Lêers wat nie gelys kon word nie: %d</string>
+    <string name="code_error_sign_in">Meld weer aan om die kode te sien.</string>
+    <string name="code_error_no_files">Hierdie app het nog geen lêers nie.</string>
+    <string name="code_error_busy">Besig op die oomblik. Probeer oor \'n paar sekondes weer.</string>
+    <string name="code_error_rate_limited">Te veel versoeke. Probeer oor \'n minuut weer.</string>
+    <string name="code_error_unreadable">Die gestoorde lêers kon nie gelees word nie.</string>
+    <string name="code_error_unavailable">Die kode is nie nou beskikbaar nie. Probeer later weer.</string>
+    <string name="code_error_network">Geen verbinding nie. Kontroleer jou internet en probeer weer.</string>
+    <string name="code_error_unknown">Iets het verkeerd gegaan. Probeer weer.</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">කේතය</string>
+    <string name="code_hint">ඔබේ යෙදුම සෑදී ඇති ගොනු. ඔබට ඒවා මෙහි කියවා ZIP ලෙස සුරැකිය හැක. ඒවා මෙහි වෙනස් කළ නොහැක.</string>
+    <string name="code_show">කේතය පෙන්වන්න</string>
+    <string name="code_download">ZIP ලෙස සුරකින්න</string>
+    <string name="code_downloading">සුරකිමින්…</string>
+    <string name="code_downloaded">සුරකින ලදි.</string>
+    <string name="code_close">වසන්න</string>
+    <string name="code_retry">නැවත උත්සාහ කරන්න</string>
+    <string name="code_pick_file">කියවීමට ගොනුවක් තෝරන්න.</string>
+    <string name="code_too_large">මෙම ගොනුව මෙහි පෙන්වීමට නොහැකි තරම් විශාලයි. එය ZIP එකේ ඇත.</string>
+    <string name="code_not_text">මෙම ගොනුව පෙළක් නොවේ (උදාහරණයක් ලෙස පින්තූරයක්). එය ZIP එකේ ඇත.</string>
+    <string name="code_skipped">ලැයිස්තුගත කළ නොහැකි වූ ගොනු: %d</string>
+    <string name="code_error_sign_in">කේතය බැලීමට නැවත පිවිසෙන්න.</string>
+    <string name="code_error_no_files">මෙම යෙදුමට තවම ගොනු නැත.</string>
+    <string name="code_error_busy">දැන් කාර්යබහුලයි. තත්පර කිහිපයකින් නැවත උත්සාහ කරන්න.</string>
+    <string name="code_error_rate_limited">ඉල්ලීම් ඕනෑවට වඩා වැඩියි. විනාඩියකින් නැවත උත්සාහ කරන්න.</string>
+    <string name="code_error_unreadable">ගබඩා කළ ගොනු කියවිය නොහැකි විය.</string>
+    <string name="code_error_unavailable">කේතය දැන් ලබා ගත නොහැක. පසුව නැවත උත්සාහ කරන්න.</string>
+    <string name="code_error_network">සම්බන්ධතාවයක් නැත. ඔබේ අන්තර්ජාලය පරීක්ෂා කර නැවත උත්සාහ කරන්න.</string>
+    <string name="code_error_unknown">යම් දෙයක් වැරදුණා. නැවත උත්සාහ කරන්න.</string>
+</resources>

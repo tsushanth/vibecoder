@@ -54,3 +54,30 @@ test('client: list and download map answers to results, never to server text', a
   const net = createCodeClient({ baseUrl: 'x', withAuth: async (h) => h, fetchImpl: (async () => { throw new Error('down'); }) as unknown as typeof fetch });
   assert.deepEqual(await net.list(ID), { ok: false, errorKey: 'code.error.network' });
 });
+
+test('GitHub export: repository parsing, token shape and error keys', async () => {
+  const { parseGithubRepo, looksLikeGithubToken, exportErrorKey, createCodeClient: mk } = await import('./codeAccess.ts');
+  assert.deepEqual(parseGithubRepo('octocat/hello'), { owner: 'octocat', repo: 'hello' });
+  assert.deepEqual(parseGithubRepo('https://github.com/octocat/hello.git'), { owner: 'octocat', repo: 'hello' });
+  assert.deepEqual(parseGithubRepo(' https://github.com/octocat/hello/tree/main '), { owner: 'octocat', repo: 'hello' });
+  for (const bad of ['', 'octocat', 'a--b/x', 'http://github.com/a/b', 'https://evil.com/a/b', 'a/..', 'a/b/c']) assert.equal(parseGithubRepo(bad), null, bad);
+  assert.equal(looksLikeGithubToken('github_pat_' + 'x'.repeat(20)), true);
+  assert.equal(looksLikeGithubToken('short'), false);
+  assert.equal(looksLikeGithubToken('has space ' + 'x'.repeat(20)), false);
+  assert.equal(exportErrorKey(401, 'Sign in again to do that.'), 'code.github.error.signIn');
+  assert.equal(exportErrorKey(401, 'GitHub rejected the token'), 'code.github.error.tokenRejected');
+  assert.equal(exportErrorKey(403, 'You can only change your own projects.'), 'code.github.error.forbidden');
+  assert.equal(exportErrorKey(403, 'Repo not found or token lacks access'), 'code.github.error.noAccess');
+  assert.equal(exportErrorKey(409, 'Repository is empty.'), 'code.github.error.emptyRepo');
+  assert.equal(exportErrorKey(409, 'Could not update branch'), 'code.github.error.branchMoved');
+  // The request carries the sign-in header and a JSON body; the token is not echoed back in the result.
+  let seen: { url: string; init: RequestInit } | null = null;
+  const fetchImpl = (async (url: string, init: RequestInit) => { seen = { url, init }; return new Response(JSON.stringify({ success: true, repoUrl: 'https://github.com/o/r', branch: 'main', fileCount: 3 }), { status: 200 }); }) as unknown as typeof fetch;
+  const c = mk({ baseUrl: 'https://api.test', withAuth: async (h) => ({ ...h, Authorization: 'Bearer t' }), fetchImpl });
+  const r = await c.exportToGithub({ projectId: 'p', userId: 'u', token: 'github_pat_' + 'x'.repeat(20), owner: 'o', repo: 'r' });
+  assert.deepEqual(r, { ok: true, repoUrl: 'https://github.com/o/r', branch: 'main', fileCount: 3 });
+  assert.equal(seen!.url, 'https://api.test/api/github/export');
+  assert.equal(seen!.init.method, 'POST');
+  assert.equal((seen!.init.headers as Record<string, string>).Authorization, 'Bearer t');
+  assert.equal((seen!.init.headers as Record<string, string>)['Content-Type'], 'application/json');
+});

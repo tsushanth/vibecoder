@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">కోడ్</string>
+    <string name="code_hint">మీ యాప్ తయారైన ఫైళ్లు. వీటిని ఇక్కడ చదవవచ్చు, ZIP గా సేవ్ చేయవచ్చు. ఇక్కడ వీటిని మార్చలేరు.</string>
+    <string name="code_show">కోడ్ చూపించు</string>
+    <string name="code_download">ZIP గా సేవ్ చేయి</string>
+    <string name="code_downloading">సేవ్ అవుతోంది…</string>
+    <string name="code_downloaded">సేవ్ అయింది.</string>
+    <string name="code_close">మూసివేయి</string>
+    <string name="code_retry">మళ్లీ ప్రయత్నించండి</string>
+    <string name="code_pick_file">చదవడానికి ఒక ఫైల్‌ను ఎంచుకోండి.</string>
+    <string name="code_too_large">ఈ ఫైల్ ఇక్కడ చూపించడానికి చాలా పెద్దది. ఇది ZIP లో ఉంది.</string>
+    <string name="code_not_text">ఈ ఫైల్ టెక్స్ట్ కాదు (ఉదాహరణకు చిత్రం). ఇది ZIP లో ఉంది.</string>
+    <string name="code_skipped">జాబితా చేయలేని ఫైళ్లు: %d</string>
+    <string name="code_error_sign_in">కోడ్ చూడటానికి మళ్లీ సైన్ ఇన్ చేయండి.</string>
+    <string name="code_error_no_files">ఈ యాప్‌లో ఇంకా ఫైళ్లు లేవు.</string>
+    <string name="code_error_busy">ప్రస్తుతం బిజీగా ఉంది. కొన్ని సెకన్లలో మళ్లీ ప్రయత్నించండి.</string>
+    <string name="code_error_rate_limited">చాలా ఎక్కువ అభ్యర్థనలు. ఒక నిమిషంలో మళ్లీ ప్రయత్నించండి.</string>
+    <string name="code_error_unreadable">నిల్వ చేసిన ఫైళ్లను చదవలేకపోయాం.</string>
+    <string name="code_error_unavailable">కోడ్ ప్రస్తుతం అందుబాటులో లేదు. తర్వాత మళ్లీ ప్రయత్నించండి.</string>
+    <string name="code_error_network">కనెక్షన్ లేదు. ఇంటర్నెట్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="code_error_unknown">ఏదో తప్పు జరిగింది. మళ్లీ ప్రయత్నించండి.</string>
+</resources>

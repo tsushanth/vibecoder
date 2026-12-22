@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">ಕೋಡ್</string>
+    <string name="code_hint">ನಿಮ್ಮ ಆ್ಯಪ್ ರಚನೆಯಾಗಿರುವ ಫೈಲ್‌ಗಳು. ಇಲ್ಲಿ ಅವನ್ನು ಓದಬಹುದು ಮತ್ತು ZIP ಆಗಿ ಉಳಿಸಬಹುದು. ಇಲ್ಲಿ ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
+    <string name="code_show">ಕೋಡ್ ತೋರಿಸಿ</string>
+    <string name="code_download">ZIP ಆಗಿ ಉಳಿಸಿ</string>
+    <string name="code_downloading">ಉಳಿಸಲಾಗುತ್ತಿದೆ…</string>
+    <string name="code_downloaded">ಉಳಿಸಲಾಗಿದೆ.</string>
+    <string name="code_close">ಮುಚ್ಚಿ</string>
+    <string name="code_retry">ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ</string>
+    <string name="code_pick_file">ಓದಲು ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ.</string>
+    <string name="code_too_large">ಈ ಫೈಲ್ ಇಲ್ಲಿ ತೋರಿಸಲು ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ. ಇದು ZIP ನಲ್ಲಿದೆ.</string>
+    <string name="code_not_text">ಈ ಫೈಲ್ ಪಠ್ಯವಲ್ಲ (ಉದಾಹರಣೆಗೆ ಚಿತ್ರ). ಇದು ZIP ನಲ್ಲಿದೆ.</string>
+    <string name="code_skipped">ಪಟ್ಟಿ ಮಾಡಲಾಗದ ಫೈಲ್‌ಗಳು: %d</string>
+    <string name="code_error_sign_in">ಕೋಡ್ ನೋಡಲು ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.</string>
+    <string name="code_error_no_files">ಈ ಆ್ಯಪ್‌ಗೆ ಇನ್ನೂ ಫೈಲ್‌ಗಳಿಲ್ಲ.</string>
+    <string name="code_error_busy">ಈಗ ಬ್ಯುಸಿಯಾಗಿದೆ. ಕೆಲವು ಸೆಕೆಂಡುಗಳಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="code_error_rate_limited">ಹಲವು ವಿನಂತಿಗಳು. ಒಂದು ನಿಮಿಷದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="code_error_unreadable">ಉಳಿಸಿದ ಫೈಲ್‌ಗಳನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
+    <string name="code_error_unavailable">ಕೋಡ್ ಈಗ ಲಭ್ಯವಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="code_error_network">ಸಂಪರ್ಕವಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="code_error_unknown">ಏನೋ ತಪ್ಪಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+</resources>

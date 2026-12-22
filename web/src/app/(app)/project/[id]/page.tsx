@@ -865,7 +865,7 @@ export default function ProjectBuilderPage() {
             {isOwner && user && <UsagePanel projectId={id} reloadKey={panelsReloadKey} />}
             {isOwner && user && <SuggestionsPanel projectId={id} />}
             {DATA_VIEW && isOwner && user && <DataPanel projectId={id} reloadKey={panelsReloadKey} />}
-            {CODE_VIEW && isOwner && user && <CodeSection projectId={id} projectTitle={project.title} />}
+            {CODE_VIEW && isOwner && user && <CodeSection projectId={id} projectTitle={project.title} userId={user.id} />}
             {isOwner && user && (
               <DomainSection
                 projectId={id}

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Kôd</string>
+    <string name="code_hint">Datoteke od kojih se sastoji vaša aplikacija. Ovdje ih možete čitati i spremiti kao ZIP. Ovdje se ne mogu mijenjati.</string>
+    <string name="code_show">Prikaži kôd</string>
+    <string name="code_download">Spremi kao ZIP</string>
+    <string name="code_downloading">Spremanje…</string>
+    <string name="code_downloaded">Spremljeno.</string>
+    <string name="code_close">Zatvori</string>
+    <string name="code_retry">Pokušaj ponovno</string>
+    <string name="code_pick_file">Odaberite datoteku da je pročitate.</string>
+    <string name="code_too_large">Ova je datoteka prevelika za prikaz ovdje. Nalazi se u ZIP-u.</string>
+    <string name="code_not_text">Ova datoteka nije tekst (na primjer slika). Nalazi se u ZIP-u.</string>
+    <string name="code_skipped">Datoteke koje nije bilo moguće navesti: %d</string>
+    <string name="code_error_sign_in">Prijavite se ponovno da vidite kôd.</string>
+    <string name="code_error_no_files">Ova aplikacija još nema datoteka.</string>
+    <string name="code_error_busy">Trenutačno je zauzeto. Pokušajte ponovno za nekoliko sekundi.</string>
+    <string name="code_error_rate_limited">Previše zahtjeva. Pokušajte ponovno za minutu.</string>
+    <string name="code_error_unreadable">Spremljene datoteke nije bilo moguće pročitati.</string>
+    <string name="code_error_unavailable">Kôd trenutačno nije dostupan. Pokušajte ponovno kasnije.</string>
+    <string name="code_error_network">Nema veze. Provjerite internet i pokušajte ponovno.</string>
+    <string name="code_error_unknown">Nešto je pošlo po zlu. Pokušajte ponovno.</string>
+</resources>

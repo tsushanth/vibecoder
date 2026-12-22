@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Kode</string>
+    <string name="code_hint">File-file penyusun aplikasimu. Kamu bisa membacanya di sini dan menyimpannya sebagai ZIP. File ini tidak bisa diubah di sini.</string>
+    <string name="code_show">Tampilkan kode</string>
+    <string name="code_download">Simpan sebagai ZIP</string>
+    <string name="code_downloading">Menyimpan…</string>
+    <string name="code_downloaded">Tersimpan.</string>
+    <string name="code_close">Tutup</string>
+    <string name="code_retry">Coba lagi</string>
+    <string name="code_pick_file">Pilih file untuk membacanya.</string>
+    <string name="code_too_large">File ini terlalu besar untuk ditampilkan di sini. File ada di ZIP.</string>
+    <string name="code_not_text">File ini bukan teks (misalnya gambar). File ada di ZIP.</string>
+    <string name="code_skipped">File yang tidak dapat didaftar: %d</string>
+    <string name="code_error_sign_in">Masuk lagi untuk melihat kode.</string>
+    <string name="code_error_no_files">Aplikasi ini belum punya file.</string>
+    <string name="code_error_busy">Sedang sibuk. Coba lagi dalam beberapa detik.</string>
+    <string name="code_error_rate_limited">Terlalu banyak permintaan. Coba lagi dalam semenit.</string>
+    <string name="code_error_unreadable">File yang tersimpan tidak dapat dibaca.</string>
+    <string name="code_error_unavailable">Kode tidak tersedia saat ini. Coba lagi nanti.</string>
+    <string name="code_error_network">Tidak ada koneksi. Periksa internetmu dan coba lagi.</string>
+    <string name="code_error_unknown">Terjadi kesalahan. Coba lagi.</string>
+</resources>

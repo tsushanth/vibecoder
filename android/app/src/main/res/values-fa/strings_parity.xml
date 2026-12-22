@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">کد</string>
+    <string name="code_hint">فایل‌هایی که برنامه شما از آن‌ها ساخته شده است. می‌توانید آن‌ها را اینجا بخوانید و به‌صورت ZIP ذخیره کنید. اینجا قابل تغییر نیستند.</string>
+    <string name="code_show">نمایش کد</string>
+    <string name="code_download">ذخیره به‌صورت ZIP</string>
+    <string name="code_downloading">در حال ذخیره…</string>
+    <string name="code_downloaded">ذخیره شد.</string>
+    <string name="code_close">بستن</string>
+    <string name="code_retry">تلاش دوباره</string>
+    <string name="code_pick_file">برای خواندن، یک فایل انتخاب کنید.</string>
+    <string name="code_too_large">این فایل برای نمایش در اینجا بیش از حد بزرگ است. در فایل ZIP موجود است.</string>
+    <string name="code_not_text">این فایل متن نیست (مثلاً یک تصویر). در فایل ZIP موجود است.</string>
+    <string name="code_skipped">فایل‌هایی که فهرست نشدند: %d</string>
+    <string name="code_error_sign_in">برای دیدن کد دوباره وارد شوید.</string>
+    <string name="code_error_no_files">این برنامه هنوز فایلی ندارد.</string>
+    <string name="code_error_busy">اکنون مشغول است. چند ثانیه دیگر دوباره تلاش کنید.</string>
+    <string name="code_error_rate_limited">درخواست‌های زیاد. یک دقیقه دیگر دوباره تلاش کنید.</string>
+    <string name="code_error_unreadable">فایل‌های ذخیره‌شده خوانده نشدند.</string>
+    <string name="code_error_unavailable">کد اکنون در دسترس نیست. بعداً دوباره تلاش کنید.</string>
+    <string name="code_error_network">اتصال برقرار نیست. اینترنت خود را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="code_error_unknown">مشکلی پیش آمد. دوباره تلاش کنید.</string>
+</resources>

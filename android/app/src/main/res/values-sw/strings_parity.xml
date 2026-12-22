@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Msimbo</string>
+    <string name="code_hint">Faili ambazo programu yako imetengenezwa nazo. Unaweza kuzisoma hapa na kuzihifadhi kama ZIP. Haziwezi kubadilishwa hapa.</string>
+    <string name="code_show">Onyesha msimbo</string>
+    <string name="code_download">Hifadhi kama ZIP</string>
+    <string name="code_downloading">Inahifadhi…</string>
+    <string name="code_downloaded">Imehifadhiwa.</string>
+    <string name="code_close">Funga</string>
+    <string name="code_retry">Jaribu tena</string>
+    <string name="code_pick_file">Chagua faili ili kuisoma.</string>
+    <string name="code_too_large">Faili hii ni kubwa mno kuonyeshwa hapa. Iko kwenye ZIP.</string>
+    <string name="code_not_text">Faili hii si maandishi (kwa mfano picha). Iko kwenye ZIP.</string>
+    <string name="code_skipped">Faili ambazo hazikuweza kuorodheshwa: %d</string>
+    <string name="code_error_sign_in">Ingia tena ili uone msimbo.</string>
+    <string name="code_error_no_files">Programu hii bado haina faili.</string>
+    <string name="code_error_busy">Kuna shughuli nyingi sasa hivi. Jaribu tena baada ya sekunde chache.</string>
+    <string name="code_error_rate_limited">Maombi mengi mno. Jaribu tena baada ya dakika moja.</string>
+    <string name="code_error_unreadable">Faili zilizohifadhiwa hazikuweza kusomwa.</string>
+    <string name="code_error_unavailable">Msimbo haupatikani kwa sasa. Jaribu tena baadaye.</string>
+    <string name="code_error_network">Hakuna muunganisho. Angalia intaneti yako kisha ujaribu tena.</string>
+    <string name="code_error_unknown">Hitilafu fulani imetokea. Jaribu tena.</string>
+</resources>

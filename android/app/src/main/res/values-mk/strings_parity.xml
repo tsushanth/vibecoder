@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Код</string>
+    <string name="code_hint">Датотеките од кои е составена вашата апликација. Тука можете да ги читате и да ги зачувате како ZIP. Тука не можат да се менуваат.</string>
+    <string name="code_show">Прикажи го кодот</string>
+    <string name="code_download">Зачувај како ZIP</string>
+    <string name="code_downloading">Се зачувува…</string>
+    <string name="code_downloaded">Зачувано.</string>
+    <string name="code_close">Затвори</string>
+    <string name="code_retry">Обиди се повторно</string>
+    <string name="code_pick_file">Изберете датотека за да ја прочитате.</string>
+    <string name="code_too_large">Оваа датотека е преголема за да се прикаже тука. Се наоѓа во ZIP-от.</string>
+    <string name="code_not_text">Оваа датотека не е текст (на пример, слика). Се наоѓа во ZIP-от.</string>
+    <string name="code_skipped">Датотеки што не можеа да се наведат: %d</string>
+    <string name="code_error_sign_in">Најавете се повторно за да го видите кодот.</string>
+    <string name="code_error_no_files">Оваа апликација сè уште нема датотеки.</string>
+    <string name="code_error_busy">Зафатено е во моментов. Обидете се повторно за неколку секунди.</string>
+    <string name="code_error_rate_limited">Премногу барања. Обидете се повторно за една минута.</string>
+    <string name="code_error_unreadable">Зачуваните датотеки не можеа да се прочитаат.</string>
+    <string name="code_error_unavailable">Кодот не е достапен во моментов. Обидете се повторно подоцна.</string>
+    <string name="code_error_network">Нема врска. Проверете го интернетот и обидете се повторно.</string>
+    <string name="code_error_unknown">Нешто не е во ред. Обидете се повторно.</string>
+</resources>

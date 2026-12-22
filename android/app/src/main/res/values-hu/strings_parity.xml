@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Kód</string>
+    <string name="code_hint">Azok a fájlok, amelyekből az alkalmazásod áll. Itt elolvashatod őket, és ZIP-fájlként mentheted. Itt nem módosíthatók.</string>
+    <string name="code_show">Kód megjelenítése</string>
+    <string name="code_download">Mentés ZIP-ként</string>
+    <string name="code_downloading">Mentés…</string>
+    <string name="code_downloaded">Mentve.</string>
+    <string name="code_close">Bezárás</string>
+    <string name="code_retry">Próbáld újra</string>
+    <string name="code_pick_file">Válassz egy fájlt az elolvasásához.</string>
+    <string name="code_too_large">Ez a fájl túl nagy a megjelenítéshez. Megtalálod a ZIP-ben.</string>
+    <string name="code_not_text">Ez a fájl nem szöveg (például kép). Megtalálod a ZIP-ben.</string>
+    <string name="code_skipped">Fájlok, amelyeket nem sikerült listázni: %d</string>
+    <string name="code_error_sign_in">Jelentkezz be újra a kód megtekintéséhez.</string>
+    <string name="code_error_no_files">Ennek az alkalmazásnak még nincsenek fájljai.</string>
+    <string name="code_error_busy">Jelenleg foglalt. Próbáld újra néhány másodperc múlva.</string>
+    <string name="code_error_rate_limited">Túl sok kérés. Próbáld újra egy perc múlva.</string>
+    <string name="code_error_unreadable">A tárolt fájlokat nem sikerült beolvasni.</string>
+    <string name="code_error_unavailable">A kód jelenleg nem érhető el. Próbáld újra később.</string>
+    <string name="code_error_network">Nincs kapcsolat. Ellenőrizd az internetet, és próbáld újra.</string>
+    <string name="code_error_unknown">Hiba történt. Próbáld újra.</string>
+</resources>

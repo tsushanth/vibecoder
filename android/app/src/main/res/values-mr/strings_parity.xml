@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">कोड</string>
+    <string name="code_hint">तुमचे अ‍ॅप ज्या फायलींनी बनलेले आहे त्या. तुम्ही त्या इथे वाचू शकता आणि ZIP म्हणून सेव्ह करू शकता. त्या इथे बदलता येत नाहीत.</string>
+    <string name="code_show">कोड दाखवा</string>
+    <string name="code_download">ZIP म्हणून सेव्ह करा</string>
+    <string name="code_downloading">सेव्ह होत आहे…</string>
+    <string name="code_downloaded">सेव्ह झाले.</string>
+    <string name="code_close">बंद करा</string>
+    <string name="code_retry">पुन्हा प्रयत्न करा</string>
+    <string name="code_pick_file">वाचण्यासाठी एक फाइल निवडा.</string>
+    <string name="code_too_large">ही फाइल इथे दाखवण्यासाठी खूप मोठी आहे. ती ZIP मध्ये आहे.</string>
+    <string name="code_not_text">ही फाइल मजकूर नाही (उदाहरणार्थ चित्र). ती ZIP मध्ये आहे.</string>
+    <string name="code_skipped">सूचीबद्ध न होऊ शकलेल्या फायली: %d</string>
+    <string name="code_error_sign_in">कोड पाहण्यासाठी पुन्हा साइन इन करा.</string>
+    <string name="code_error_no_files">या अ‍ॅपमध्ये अजून फायली नाहीत.</string>
+    <string name="code_error_busy">सध्या व्यस्त आहे. काही सेकंदांनी पुन्हा प्रयत्न करा.</string>
+    <string name="code_error_rate_limited">खूप जास्त विनंत्या. एका मिनिटाने पुन्हा प्रयत्न करा.</string>
+    <string name="code_error_unreadable">संग्रहित फायली वाचता आल्या नाहीत.</string>
+    <string name="code_error_unavailable">कोड सध्या उपलब्ध नाही. नंतर पुन्हा प्रयत्न करा.</string>
+    <string name="code_error_network">कनेक्शन नाही. तुमचे इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.</string>
+    <string name="code_error_unknown">काहीतरी चुकले. पुन्हा प्रयत्न करा.</string>
+</resources>
