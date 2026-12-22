@@ -36,4 +36,13 @@
     <string name="change_plan_direct">සැලසුම මඟ හරින්න</string>
     <string name="change_plan_cancel">අවලංගු කරන්න</string>
     <string name="change_plan_remove_step">පියවර %d ඉවත් කරන්න</string>
+    <string name="visual_edit_select">වෙනස් කිරීමට මූලද්‍රව්‍යයක් තෝරන්න</string>
+    <string name="visual_edit_tap_element">ඔබේ යෙදුමේ මූලද්‍රව්‍යයක් තට්ටු කරන්න</string>
+    <string name="visual_edit_selected">තෝරාගත්: %s</string>
+    <string name="visual_edit_clear">මකන්න</string>
+    <string name="visual_edit_text_label">නව පෙළ</string>
+    <string name="visual_edit_change_text">පෙළ වෙනස් කරන්න</string>
+    <string name="visual_edit_text_colour">පෙළ වර්ණය</string>
+    <string name="visual_edit_background">පසුබිම</string>
+    <string name="visual_edit_hint">සෑම සංස්කරණයක්ම මෙම මූලද්‍රව්‍යයට වෙනසක් ලෙස යවන අතර එය වෙනසක් ලෙස ගණන් ගැනේ. ඔබට පහතින් එය සඳහා වෙනසක් ටයිප් කිරීමටද හැකිය.</string>
 </resources>

@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Bỏ qua kế hoạch</string>
     <string name="change_plan_cancel">Hủy</string>
     <string name="change_plan_remove_step">Xóa bước %d</string>
+    <string name="visual_edit_select">Chọn một phần tử để thay đổi</string>
+    <string name="visual_edit_tap_element">Chạm vào một phần tử trong ứng dụng của bạn</string>
+    <string name="visual_edit_selected">Đã chọn: %s</string>
+    <string name="visual_edit_clear">Xóa</string>
+    <string name="visual_edit_text_label">Văn bản mới</string>
+    <string name="visual_edit_change_text">Đổi văn bản</string>
+    <string name="visual_edit_text_colour">Màu chữ</string>
+    <string name="visual_edit_background">Nền</string>
+    <string name="visual_edit_hint">Mỗi chỉnh sửa được gửi dưới dạng một thay đổi cho phần tử này và được tính là một thay đổi. Bạn cũng có thể nhập thay đổi cho phần tử này bên dưới.</string>
 </resources>

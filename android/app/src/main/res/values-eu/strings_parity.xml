@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Saltatu plana</string>
     <string name="change_plan_cancel">Utzi</string>
     <string name="change_plan_remove_step">Kendu %d. urratsa</string>
+    <string name="visual_edit_select">Hautatu aldatzeko elementu bat</string>
+    <string name="visual_edit_tap_element">Ukitu zure aplikazioko elementu bat</string>
+    <string name="visual_edit_selected">Hautatuta: %s</string>
+    <string name="visual_edit_clear">Garbitu</string>
+    <string name="visual_edit_text_label">Testu berria</string>
+    <string name="visual_edit_change_text">Aldatu testua</string>
+    <string name="visual_edit_text_colour">Testuaren kolorea</string>
+    <string name="visual_edit_background">Atzeko planoa</string>
+    <string name="visual_edit_hint">Edizio bakoitza elementu honi egindako aldaketa gisa bidaltzen da eta aldaketa gisa zenbatzen da. Behean ere idatz dezakezu horretarako aldaketa bat.</string>
 </resources>

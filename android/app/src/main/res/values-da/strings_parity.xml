@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Spring planen over</string>
     <string name="change_plan_cancel">Annuller</string>
     <string name="change_plan_remove_step">Fjern trin %d</string>
+    <string name="visual_edit_select">Vælg et element, der skal ændres</string>
+    <string name="visual_edit_tap_element">Tryk på et element i din app</string>
+    <string name="visual_edit_selected">Valgt: %s</string>
+    <string name="visual_edit_clear">Ryd</string>
+    <string name="visual_edit_text_label">Ny tekst</string>
+    <string name="visual_edit_change_text">Ændr tekst</string>
+    <string name="visual_edit_text_colour">Tekstfarve</string>
+    <string name="visual_edit_background">Baggrund</string>
+    <string name="visual_edit_hint">Hver redigering sendes som en ændring af dette element og tæller som en ændring. Du kan også skrive en ændring til det nedenfor.</string>
 </resources>

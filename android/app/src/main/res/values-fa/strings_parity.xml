@@ -36,4 +36,13 @@
     <string name="change_plan_direct">رد کردن طرح</string>
     <string name="change_plan_cancel">لغو</string>
     <string name="change_plan_remove_step">حذف مرحله %d</string>
+    <string name="visual_edit_select">یک عنصر را برای تغییر انتخاب کنید</string>
+    <string name="visual_edit_tap_element">روی یک عنصر در برنامه‌تان بزنید</string>
+    <string name="visual_edit_selected">انتخاب‌شده: %s</string>
+    <string name="visual_edit_clear">پاک کردن</string>
+    <string name="visual_edit_text_label">متن جدید</string>
+    <string name="visual_edit_change_text">تغییر متن</string>
+    <string name="visual_edit_text_colour">رنگ متن</string>
+    <string name="visual_edit_background">پس‌زمینه</string>
+    <string name="visual_edit_hint">هر ویرایش به‌صورت یک تغییر برای این عنصر ارسال می‌شود و یک تغییر به حساب می‌آید. همچنین می‌توانید در پایین یک تغییر برای آن بنویسید.</string>
 </resources>

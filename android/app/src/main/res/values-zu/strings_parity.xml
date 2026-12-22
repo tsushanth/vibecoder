@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Yeqa uhlelo</string>
     <string name="change_plan_cancel">Khansela</string>
     <string name="change_plan_remove_step">Susa isinyathelo %d</string>
+    <string name="visual_edit_select">Khetha into oyifuna ukuyishintsha</string>
+    <string name="visual_edit_tap_element">Thinta into ku-app yakho</string>
+    <string name="visual_edit_selected">Okukhethiwe: %s</string>
+    <string name="visual_edit_clear">Cisha</string>
+    <string name="visual_edit_text_label">Umbhalo omusha</string>
+    <string name="visual_edit_change_text">Shintsha umbhalo</string>
+    <string name="visual_edit_text_colour">Umbala wombhalo</string>
+    <string name="visual_edit_background">Indawo engemuva</string>
+    <string name="visual_edit_hint">Ukuhlela ngakunye kuthunyelwa njengoshintsho kule nto futhi kubalwa njengoshintsho. Ungabhala futhi ushintsho lwayo ngezansi.</string>
 </resources>

@@ -38,4 +38,14 @@
     <string name="change_plan_direct">Skip the plan</string>
     <string name="change_plan_cancel">Cancel</string>
     <string name="change_plan_remove_step">Remove step %d</string>
+    <!-- Visual edit (preview) -->
+    <string name="visual_edit_select">Select an element to change</string>
+    <string name="visual_edit_tap_element">Tap an element in your app</string>
+    <string name="visual_edit_selected">Selected: %s</string>
+    <string name="visual_edit_clear">Clear</string>
+    <string name="visual_edit_text_label">New text</string>
+    <string name="visual_edit_change_text">Change text</string>
+    <string name="visual_edit_text_colour">Text colour</string>
+    <string name="visual_edit_background">Background</string>
+    <string name="visual_edit_hint">Each edit is sent as a change to this element and counts as a change. You can also type a change for it below.</string>
 </resources>

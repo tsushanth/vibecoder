@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Izlaist plānu</string>
     <string name="change_plan_cancel">Atcelt</string>
     <string name="change_plan_remove_step">Noņemt %d. soli</string>
+    <string name="visual_edit_select">Atlasiet elementu, ko mainīt</string>
+    <string name="visual_edit_tap_element">Pieskarieties elementam savā lietotnē</string>
+    <string name="visual_edit_selected">Atlasīts: %s</string>
+    <string name="visual_edit_clear">Notīrīt</string>
+    <string name="visual_edit_text_label">Jaunais teksts</string>
+    <string name="visual_edit_change_text">Mainīt tekstu</string>
+    <string name="visual_edit_text_colour">Teksta krāsa</string>
+    <string name="visual_edit_background">Fons</string>
+    <string name="visual_edit_hint">Katrs labojums tiek nosūtīts kā šī elementa izmaiņa un tiek uzskaitīts kā viena izmaiņa. Izmaiņu varat ievadīt arī tālāk.</string>
 </resources>

@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Ruka mpango</string>
     <string name="change_plan_cancel">Ghairi</string>
     <string name="change_plan_remove_step">Ondoa hatua %d</string>
+    <string name="visual_edit_select">Chagua kipengele cha kubadilisha</string>
+    <string name="visual_edit_tap_element">Gusa kipengele katika programu yako</string>
+    <string name="visual_edit_selected">Kilichochaguliwa: %s</string>
+    <string name="visual_edit_clear">Futa</string>
+    <string name="visual_edit_text_label">Maandishi mapya</string>
+    <string name="visual_edit_change_text">Badilisha maandishi</string>
+    <string name="visual_edit_text_colour">Rangi ya maandishi</string>
+    <string name="visual_edit_background">Mandharinyuma</string>
+    <string name="visual_edit_hint">Kila badiliko hutumwa kama mabadiliko kwa kipengele hiki na huhesabiwa kama badiliko. Unaweza pia kuandika badiliko lake hapa chini.</string>
 </resources>

@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Kapërce planin</string>
     <string name="change_plan_cancel">Anulo</string>
     <string name="change_plan_remove_step">Hiq hapin %d</string>
+    <string name="visual_edit_select">Zgjidh një element për ta ndryshuar</string>
+    <string name="visual_edit_tap_element">Trokit një element në aplikacionin tënd</string>
+    <string name="visual_edit_selected">Zgjedhur: %s</string>
+    <string name="visual_edit_clear">Pastro</string>
+    <string name="visual_edit_text_label">Tekst i ri</string>
+    <string name="visual_edit_change_text">Ndrysho tekstin</string>
+    <string name="visual_edit_text_colour">Ngjyra e tekstit</string>
+    <string name="visual_edit_background">Sfondi</string>
+    <string name="visual_edit_hint">Çdo redaktim dërgohet si ndryshim për këtë element dhe llogaritet si një ndryshim. Mund të shkruash edhe më poshtë një ndryshim për të.</string>
 </resources>

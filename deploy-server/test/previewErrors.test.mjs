@@ -20,7 +20,8 @@ function page({ framed = true, inline = false, origins = [BUILDER] } = {}) {
   const error = (message) => handlers.error?.({ message });
   const reject = (reason) => handlers.unhandledrejection?.({ reason });
   const press = (el) => handlers.click?.({ target: { closest: () => el } });
-  return { handlers, sent, hello, error, reject, press };
+  const startPick = (origin = BUILDER) => handlers.message?.({ source: parent, origin, data: { vb: "pick-start" } });
+  return { handlers, sent, hello, error, reject, press, startPick, parentWindow: parent };
 }
 
 test("a page opened on its own gets no listeners at all", () => {
@@ -98,4 +99,30 @@ test("a page is only changed when the builder asks for it", () => {
   const server = readFileSync(new URL("../server.js", import.meta.url), "utf8");
   const asks = server.match(/reportErrors: req\.query\[PREVIEW_PARAM\] === "1"/g) || [];
   assert.equal(asks.length, 2); // custom domains and subdomains
+});
+
+test("visual edit: a click picks an element only after the greeted builder asks, and the pick goes to its origin only", () => {
+  const p = page();
+  const el = { nodeType: 1, tagName: "H1", innerText: "  Fresh  bread ", id: "", getAttribute: (k) => (k === "class" ? "title big extra" : null), outerHTML: "<h1 class=\"title big extra\">Fresh bread</h1>", parentElement: null, closest: () => null };
+  let prevented = 0;
+  const click = () => p.handlers.click({ target: el, preventDefault: () => prevented++, stopPropagation: () => {} });
+  const ask = (vb, origin = BUILDER) => p.handlers.message({ source: p.parentWindow, origin, data: { vb } });
+  // asking before the hello, or from another origin, does nothing
+  p.handlers.message({ source: undefined, origin: BUILDER, data: { vb: "pick-start" } });
+  click();
+  assert.equal(prevented, 0);
+  p.hello();
+  p.handlers.message({ source: {}, origin: BUILDER, data: { vb: "pick-start" } });
+  click();
+  assert.equal(prevented, 0, "another window cannot start picking");
+  p.startPick();
+  click();
+  assert.equal(prevented, 1);
+  const picked = p.sent.find((m) => m.data.vb === "picked");
+  assert.equal(picked.origin, BUILDER);
+  assert.deepEqual({ ...picked.data, color: undefined, bg: undefined }, { vb: "picked", tag: "h1", text: "Fresh bread", path: "h1.title.big", html: "<h1 class=\"title big extra\">Fresh bread</h1>", color: undefined, bg: undefined });
+  // one pick per ask: the next click is the app's own again
+  click();
+  assert.equal(prevented, 1);
+  assert.equal(p.sent.filter((m) => m.data.vb === "picked").length, 1);
 });

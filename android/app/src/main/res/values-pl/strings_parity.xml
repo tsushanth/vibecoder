@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Pomiń plan</string>
     <string name="change_plan_cancel">Anuluj</string>
     <string name="change_plan_remove_step">Usuń krok %d</string>
+    <string name="visual_edit_select">Wybierz element do zmiany</string>
+    <string name="visual_edit_tap_element">Dotknij elementu w swojej aplikacji</string>
+    <string name="visual_edit_selected">Wybrano: %s</string>
+    <string name="visual_edit_clear">Wyczyść</string>
+    <string name="visual_edit_text_label">Nowy tekst</string>
+    <string name="visual_edit_change_text">Zmień tekst</string>
+    <string name="visual_edit_text_colour">Kolor tekstu</string>
+    <string name="visual_edit_background">Tło</string>
+    <string name="visual_edit_hint">Każda edycja jest wysyłana jako zmiana tego elementu i liczy się jako zmiana. Możesz też poniżej wpisać zmianę dla tego elementu.</string>
 </resources>

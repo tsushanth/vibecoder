@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Прапусціць план</string>
     <string name="change_plan_cancel">Скасаваць</string>
     <string name="change_plan_remove_step">Выдаліць крок %d</string>
+    <string name="visual_edit_select">Выберыце элемент для змены</string>
+    <string name="visual_edit_tap_element">Націсніце на элемент у вашай праграме</string>
+    <string name="visual_edit_selected">Выбрана: %s</string>
+    <string name="visual_edit_clear">Ачысціць</string>
+    <string name="visual_edit_text_label">Новы тэкст</string>
+    <string name="visual_edit_change_text">Змяніць тэкст</string>
+    <string name="visual_edit_text_colour">Колер тэксту</string>
+    <string name="visual_edit_background">Фон</string>
+    <string name="visual_edit_hint">Кожнае рэдагаванне адпраўляецца як змена для гэтага элемента і лічыцца адной зменай. Вы таксама можаце ўвесці змену для яго ніжэй.</string>
 </resources>

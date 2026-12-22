@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Пропусни плана</string>
     <string name="change_plan_cancel">Отказ</string>
     <string name="change_plan_remove_step">Премахни стъпка %d</string>
+    <string name="visual_edit_select">Изберете елемент за промяна</string>
+    <string name="visual_edit_tap_element">Докоснете елемент във вашето приложение</string>
+    <string name="visual_edit_selected">Избрано: %s</string>
+    <string name="visual_edit_clear">Изчисти</string>
+    <string name="visual_edit_text_label">Нов текст</string>
+    <string name="visual_edit_change_text">Промени текста</string>
+    <string name="visual_edit_text_colour">Цвят на текста</string>
+    <string name="visual_edit_background">Фон</string>
+    <string name="visual_edit_hint">Всяка редакция се изпраща като промяна на този елемент и се брои за промяна. Можете също да въведете промяна за него по-долу.</string>
 </resources>

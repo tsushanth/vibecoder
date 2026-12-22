@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Ohita suunnitelma</string>
     <string name="change_plan_cancel">Peruuta</string>
     <string name="change_plan_remove_step">Poista vaihe %d</string>
+    <string name="visual_edit_select">Valitse muutettava elementti</string>
+    <string name="visual_edit_tap_element">Napauta elementtiä sovelluksessasi</string>
+    <string name="visual_edit_selected">Valittu: %s</string>
+    <string name="visual_edit_clear">Tyhjennä</string>
+    <string name="visual_edit_text_label">Uusi teksti</string>
+    <string name="visual_edit_change_text">Muuta tekstiä</string>
+    <string name="visual_edit_text_colour">Tekstin väri</string>
+    <string name="visual_edit_background">Tausta</string>
+    <string name="visual_edit_hint">Jokainen muokkaus lähetetään muutoksena tähän elementtiin ja lasketaan muutokseksi. Voit myös kirjoittaa sille muutoksen alle.</string>
 </resources>

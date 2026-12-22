@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Plan überspringen</string>
     <string name="change_plan_cancel">Abbrechen</string>
     <string name="change_plan_remove_step">Schritt %d entfernen</string>
+    <string name="visual_edit_select">Element zum Ändern auswählen</string>
+    <string name="visual_edit_tap_element">Tippe in deiner App auf ein Element</string>
+    <string name="visual_edit_selected">Ausgewählt: %s</string>
+    <string name="visual_edit_clear">Löschen</string>
+    <string name="visual_edit_text_label">Neuer Text</string>
+    <string name="visual_edit_change_text">Text ändern</string>
+    <string name="visual_edit_text_colour">Textfarbe</string>
+    <string name="visual_edit_background">Hintergrund</string>
+    <string name="visual_edit_hint">Jede Bearbeitung wird als Änderung für dieses Element gesendet und zählt als Änderung. Du kannst unten auch eine Änderung dafür eingeben.</string>
 </resources>

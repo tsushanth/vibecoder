@@ -36,4 +36,13 @@
     <string name="change_plan_direct">រំលងផែនការ</string>
     <string name="change_plan_cancel">បោះបង់</string>
     <string name="change_plan_remove_step">លុបជំហាន %d</string>
+    <string name="visual_edit_select">ជ្រើសរើសធាតុដើម្បីផ្លាស់ប្តូរ</string>
+    <string name="visual_edit_tap_element">ចុចលើធាតុមួយនៅក្នុងកម្មវិធីរបស់អ្នក</string>
+    <string name="visual_edit_selected">បានជ្រើសរើស៖ %s</string>
+    <string name="visual_edit_clear">សម្អាត</string>
+    <string name="visual_edit_text_label">អត្ថបទថ្មី</string>
+    <string name="visual_edit_change_text">ប្តូរអត្ថបទ</string>
+    <string name="visual_edit_text_colour">ពណ៌អក្សរ</string>
+    <string name="visual_edit_background">ផ្ទៃខាងក្រោយ</string>
+    <string name="visual_edit_hint">ការកែសម្រួលនីមួយៗត្រូវបានផ្ញើជាការផ្លាស់ប្តូរចំពោះធាតុនេះ ហើយរាប់ជាការផ្លាស់ប្តូរមួយ។ អ្នកក៏អាចវាយការផ្លាស់ប្តូរសម្រាប់វានៅខាងក្រោមបានដែរ។</string>
 </resources>

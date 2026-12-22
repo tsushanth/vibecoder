@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Praleisti planą</string>
     <string name="change_plan_cancel">Atšaukti</string>
     <string name="change_plan_remove_step">Pašalinti %d žingsnį</string>
+    <string name="visual_edit_select">Pasirinkite elementą, kurį norite pakeisti</string>
+    <string name="visual_edit_tap_element">Palieskite elementą savo programoje</string>
+    <string name="visual_edit_selected">Pasirinkta: %s</string>
+    <string name="visual_edit_clear">Išvalyti</string>
+    <string name="visual_edit_text_label">Naujas tekstas</string>
+    <string name="visual_edit_change_text">Keisti tekstą</string>
+    <string name="visual_edit_text_colour">Teksto spalva</string>
+    <string name="visual_edit_background">Fonas</string>
+    <string name="visual_edit_hint">Kiekvienas redagavimas siunčiamas kaip šio elemento pakeitimas ir laikomas vienu pakeitimu. Pakeitimą jam galite įvesti ir toliau.</string>
 </resources>

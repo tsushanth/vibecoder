@@ -36,4 +36,13 @@
     <string name="change_plan_direct">പ്ലാൻ ഒഴിവാക്കുക</string>
     <string name="change_plan_cancel">റദ്ദാക്കുക</string>
     <string name="change_plan_remove_step">ഘട്ടം %d നീക്കം ചെയ്യുക</string>
+    <string name="visual_edit_select">മാറ്റാൻ ഒരു ഘടകം തിരഞ്ഞെടുക്കുക</string>
+    <string name="visual_edit_tap_element">നിങ്ങളുടെ ആപ്പിലെ ഒരു ഘടകത്തിൽ ടാപ്പ് ചെയ്യുക</string>
+    <string name="visual_edit_selected">തിരഞ്ഞെടുത്തത്: %s</string>
+    <string name="visual_edit_clear">മായ്ക്കുക</string>
+    <string name="visual_edit_text_label">പുതിയ വാചകം</string>
+    <string name="visual_edit_change_text">വാചകം മാറ്റുക</string>
+    <string name="visual_edit_text_colour">വാചകത്തിന്റെ നിറം</string>
+    <string name="visual_edit_background">പശ്ചാത്തലം</string>
+    <string name="visual_edit_hint">ഓരോ എഡിറ്റും ഈ ഘടകത്തിനുള്ള മാറ്റമായി അയയ്ക്കുകയും ഒരു മാറ്റമായി കണക്കാക്കുകയും ചെയ്യും. ഇതിനുള്ള മാറ്റം താഴെ ടൈപ്പ് ചെയ്യുകയും ചെയ്യാം.</string>
 </resources>

@@ -36,4 +36,13 @@
     <string name="change_plan_direct">પ્લાન છોડો</string>
     <string name="change_plan_cancel">રદ કરો</string>
     <string name="change_plan_remove_step">પગલું %d દૂર કરો</string>
+    <string name="visual_edit_select">બદલવા માટે એક એલિમેન્ટ પસંદ કરો</string>
+    <string name="visual_edit_tap_element">તમારી એપમાં કોઈ એલિમેન્ટ પર ટૅપ કરો</string>
+    <string name="visual_edit_selected">પસંદ કરેલ: %s</string>
+    <string name="visual_edit_clear">સાફ કરો</string>
+    <string name="visual_edit_text_label">નવું લખાણ</string>
+    <string name="visual_edit_change_text">લખાણ બદલો</string>
+    <string name="visual_edit_text_colour">લખાણનો રંગ</string>
+    <string name="visual_edit_background">બૅકગ્રાઉન્ડ</string>
+    <string name="visual_edit_hint">દરેક ફેરફાર આ એલિમેન્ટમાં બદલાવ તરીકે મોકલાય છે અને એક બદલાવ તરીકે ગણાય છે. તમે નીચે તેના માટે બદલાવ લખી પણ શકો છો.</string>
 </resources>

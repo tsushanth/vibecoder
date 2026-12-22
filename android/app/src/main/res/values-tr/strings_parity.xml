@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Planı atla</string>
     <string name="change_plan_cancel">İptal</string>
     <string name="change_plan_remove_step">%d. adımı kaldır</string>
+    <string name="visual_edit_select">Değiştirmek için bir öğe seçin</string>
+    <string name="visual_edit_tap_element">Uygulamanızda bir öğeye dokunun</string>
+    <string name="visual_edit_selected">Seçilen: %s</string>
+    <string name="visual_edit_clear">Temizle</string>
+    <string name="visual_edit_text_label">Yeni metin</string>
+    <string name="visual_edit_change_text">Metni değiştir</string>
+    <string name="visual_edit_text_colour">Metin rengi</string>
+    <string name="visual_edit_background">Arka plan</string>
+    <string name="visual_edit_hint">Her düzenleme bu öğe için bir değişiklik olarak gönderilir ve bir değişiklik sayılır. Aşağıya bu öğe için bir değişiklik de yazabilirsiniz.</string>
 </resources>

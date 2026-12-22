@@ -36,4 +36,13 @@
     <string name="change_plan_direct">እቅዱን ዝለል</string>
     <string name="change_plan_cancel">ተወው</string>
     <string name="change_plan_remove_step">ደረጃ %d አስወግድ</string>
+    <string name="visual_edit_select">ለመቀየር አንድ አባል ይምረጡ</string>
+    <string name="visual_edit_tap_element">በመተግበሪያዎ ውስጥ አንድ አባል ይንኩ</string>
+    <string name="visual_edit_selected">ተመርጧል፡ %s</string>
+    <string name="visual_edit_clear">አጽዳ</string>
+    <string name="visual_edit_text_label">አዲስ ጽሑፍ</string>
+    <string name="visual_edit_change_text">ጽሑፍ ቀይር</string>
+    <string name="visual_edit_text_colour">የጽሑፍ ቀለም</string>
+    <string name="visual_edit_background">ዳራ</string>
+    <string name="visual_edit_hint">እያንዳንዱ አርትዖት ለዚህ አባል እንደ ለውጥ ይላካል እና እንደ አንድ ለውጥ ይቆጠራል። ከታች ለእሱ ለውጥ መተየብም ይችላሉ።</string>
 </resources>

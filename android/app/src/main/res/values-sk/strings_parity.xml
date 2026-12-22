@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Preskočiť plán</string>
     <string name="change_plan_cancel">Zrušiť</string>
     <string name="change_plan_remove_step">Odstrániť krok %d</string>
+    <string name="visual_edit_select">Vyberte prvok, ktorý chcete zmeniť</string>
+    <string name="visual_edit_tap_element">Ťuknite na prvok vo svojej aplikácii</string>
+    <string name="visual_edit_selected">Vybrané: %s</string>
+    <string name="visual_edit_clear">Vymazať</string>
+    <string name="visual_edit_text_label">Nový text</string>
+    <string name="visual_edit_change_text">Zmeniť text</string>
+    <string name="visual_edit_text_colour">Farba textu</string>
+    <string name="visual_edit_background">Pozadie</string>
+    <string name="visual_edit_hint">Každá úprava sa odošle ako zmena tohto prvku a počíta sa ako zmena. Zmenu preň môžete zadať aj nižšie.</string>
 </resources>

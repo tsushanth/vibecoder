@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Բաց թողնել պլանը</string>
     <string name="change_plan_cancel">Չեղարկել</string>
     <string name="change_plan_remove_step">Հեռացնել քայլ %d-ը</string>
+    <string name="visual_edit_select">Ընտրեք փոխելու տարր</string>
+    <string name="visual_edit_tap_element">Հպեք տարրին ձեր հավելվածում</string>
+    <string name="visual_edit_selected">Ընտրված է՝ %s</string>
+    <string name="visual_edit_clear">Մաքրել</string>
+    <string name="visual_edit_text_label">Նոր տեքստ</string>
+    <string name="visual_edit_change_text">Փոխել տեքստը</string>
+    <string name="visual_edit_text_colour">Տեքստի գույնը</string>
+    <string name="visual_edit_background">Ֆոն</string>
+    <string name="visual_edit_hint">Յուրաքանչյուր փոփոխություն ուղարկվում է որպես այս տարրի փոփոխություն և հաշվվում է որպես մեկ փոփոխություն։ Դուք կարող եք նաև ներքևում մուտքագրել դրա փոփոխությունը։</string>
 </resources>

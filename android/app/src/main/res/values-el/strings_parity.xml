@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Παράλειψη σχεδίου</string>
     <string name="change_plan_cancel">Ακύρωση</string>
     <string name="change_plan_remove_step">Κατάργηση βήματος %d</string>
+    <string name="visual_edit_select">Επιλέξτε ένα στοιχείο για αλλαγή</string>
+    <string name="visual_edit_tap_element">Πατήστε ένα στοιχείο στην εφαρμογή σας</string>
+    <string name="visual_edit_selected">Επιλέχθηκε: %s</string>
+    <string name="visual_edit_clear">Εκκαθάριση</string>
+    <string name="visual_edit_text_label">Νέο κείμενο</string>
+    <string name="visual_edit_change_text">Αλλαγή κειμένου</string>
+    <string name="visual_edit_text_colour">Χρώμα κειμένου</string>
+    <string name="visual_edit_background">Φόντο</string>
+    <string name="visual_edit_hint">Κάθε επεξεργασία αποστέλλεται ως αλλαγή σε αυτό το στοιχείο και μετράει ως αλλαγή. Μπορείτε επίσης να πληκτρολογήσετε μια αλλαγή για αυτό παρακάτω.</string>
 </resources>

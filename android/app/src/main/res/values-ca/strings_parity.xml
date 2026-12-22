@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Omet el pla</string>
     <string name="change_plan_cancel">Cancel·la</string>
     <string name="change_plan_remove_step">Elimina el pas %d</string>
+    <string name="visual_edit_select">Selecciona un element per canviar-lo</string>
+    <string name="visual_edit_tap_element">Toca un element de la teva aplicació</string>
+    <string name="visual_edit_selected">Seleccionat: %s</string>
+    <string name="visual_edit_clear">Esborra</string>
+    <string name="visual_edit_text_label">Text nou</string>
+    <string name="visual_edit_change_text">Canvia el text</string>
+    <string name="visual_edit_text_colour">Color del text</string>
+    <string name="visual_edit_background">Fons</string>
+    <string name="visual_edit_hint">Cada edició s\'envia com a canvi d\'aquest element i compta com a canvi. També pots escriure-hi un canvi a sota.</string>
 </resources>

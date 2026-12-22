@@ -36,4 +36,13 @@
     <string name="change_plan_direct">ข้ามแผน</string>
     <string name="change_plan_cancel">ยกเลิก</string>
     <string name="change_plan_remove_step">ลบขั้นตอนที่ %d</string>
+    <string name="visual_edit_select">เลือกองค์ประกอบที่ต้องการเปลี่ยน</string>
+    <string name="visual_edit_tap_element">แตะองค์ประกอบในแอปของคุณ</string>
+    <string name="visual_edit_selected">เลือกแล้ว: %s</string>
+    <string name="visual_edit_clear">ล้าง</string>
+    <string name="visual_edit_text_label">ข้อความใหม่</string>
+    <string name="visual_edit_change_text">เปลี่ยนข้อความ</string>
+    <string name="visual_edit_text_colour">สีข้อความ</string>
+    <string name="visual_edit_background">พื้นหลัง</string>
+    <string name="visual_edit_hint">การแก้ไขแต่ละครั้งจะถูกส่งเป็นการเปลี่ยนแปลงของส่วนนี้และนับเป็นหนึ่งการเปลี่ยนแปลง คุณยังพิมพ์การเปลี่ยนแปลงสำหรับส่วนนี้ด้านล่างได้ด้วย</string>
 </resources>

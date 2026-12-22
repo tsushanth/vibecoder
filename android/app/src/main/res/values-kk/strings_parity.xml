@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Жоспарды өткізу</string>
     <string name="change_plan_cancel">Бас тарту</string>
     <string name="change_plan_remove_step">%d қадамды жою</string>
+    <string name="visual_edit_select">Өзгерту үшін элементті таңдаңыз</string>
+    <string name="visual_edit_tap_element">Қолданбадағы элементті түртіңіз</string>
+    <string name="visual_edit_selected">Таңдалды: %s</string>
+    <string name="visual_edit_clear">Тазалау</string>
+    <string name="visual_edit_text_label">Жаңа мәтін</string>
+    <string name="visual_edit_change_text">Мәтінді өзгерту</string>
+    <string name="visual_edit_text_colour">Мәтін түсі</string>
+    <string name="visual_edit_background">Фон</string>
+    <string name="visual_edit_hint">Әрбір өңдеу осы элементке өзгеріс ретінде жіберіледі және бір өзгеріс болып саналады. Өзгерісті төменде де жазуға болады.</string>
 </resources>

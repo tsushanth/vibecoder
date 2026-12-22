@@ -21,6 +21,20 @@
       "cancel": "取消",
       "removeStep": "移除步驟 {n}",
       "stepLabel": "步驟 {n}"
+    },
+    "visual": {
+      "select": "選取",
+      "tapElement": "點選一個元素",
+      "selectHint": "在預覽中選取一個元素即可修改",
+      "selected": "已選取:",
+      "clear": "清除",
+      "textLabel": "新文字",
+      "changeText": "修改文字",
+      "textColour": "文字顏色",
+      "background": "背景",
+      "apply": "套用",
+      "hint": "每次編輯都會作為對此元素的變更傳送,並計為一次變更。",
+      "placeholder": "描述對此元素的變更"
     }
   }
 }

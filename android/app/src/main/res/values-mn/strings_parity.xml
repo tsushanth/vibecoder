@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Төлөвлөгөөг алгасах</string>
     <string name="change_plan_cancel">Цуцлах</string>
     <string name="change_plan_remove_step">%d-р алхмыг хасах</string>
+    <string name="visual_edit_select">Өөрчлөх элементээ сонгоно уу</string>
+    <string name="visual_edit_tap_element">Аппынхаа элемент дээр товшино уу</string>
+    <string name="visual_edit_selected">Сонгосон: %s</string>
+    <string name="visual_edit_clear">Арилгах</string>
+    <string name="visual_edit_text_label">Шинэ текст</string>
+    <string name="visual_edit_change_text">Текст өөрчлөх</string>
+    <string name="visual_edit_text_colour">Текстийн өнгө</string>
+    <string name="visual_edit_background">Дэвсгэр</string>
+    <string name="visual_edit_hint">Засвар бүр энэ элементийн өөрчлөлт болгон илгээгдэж, нэг өөрчлөлтөд тооцогдоно. Мөн доор энэ элементэд зориулсан өөрчлөлтөө бичиж болно.</string>
 </resources>

@@ -36,4 +36,13 @@
     <string name="change_plan_direct">प्लॅन वगळा</string>
     <string name="change_plan_cancel">रद्द करा</string>
     <string name="change_plan_remove_step">पायरी %d काढा</string>
+    <string name="visual_edit_select">बदलण्यासाठी एक घटक निवडा</string>
+    <string name="visual_edit_tap_element">तुमच्या अ‍ॅपमधील एखाद्या घटकावर टॅप करा</string>
+    <string name="visual_edit_selected">निवडलेले: %s</string>
+    <string name="visual_edit_clear">साफ करा</string>
+    <string name="visual_edit_text_label">नवीन मजकूर</string>
+    <string name="visual_edit_change_text">मजकूर बदला</string>
+    <string name="visual_edit_text_colour">मजकुराचा रंग</string>
+    <string name="visual_edit_background">पार्श्वभूमी</string>
+    <string name="visual_edit_hint">प्रत्येक संपादन या घटकासाठी बदल म्हणून पाठवले जाते आणि एक बदल म्हणून मोजले जाते. तुम्ही खाली त्यासाठी बदल टाइप देखील करू शकता.</string>
 </resources>

@@ -36,4 +36,13 @@
     <string name="change_plan_direct">プランを省略</string>
     <string name="change_plan_cancel">キャンセル</string>
     <string name="change_plan_remove_step">ステップ %d を削除</string>
+    <string name="visual_edit_select">変更する要素を選択</string>
+    <string name="visual_edit_tap_element">アプリ内の要素をタップしてください</string>
+    <string name="visual_edit_selected">選択中: %s</string>
+    <string name="visual_edit_clear">クリア</string>
+    <string name="visual_edit_text_label">新しいテキスト</string>
+    <string name="visual_edit_change_text">テキストを変更</string>
+    <string name="visual_edit_text_colour">文字色</string>
+    <string name="visual_edit_background">背景</string>
+    <string name="visual_edit_hint">編集はそれぞれ、この要素への変更として送信され、1回の変更としてカウントされます。下で変更内容を入力することもできます。</string>
 </resources>

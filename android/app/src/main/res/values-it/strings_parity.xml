@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Salta il piano</string>
     <string name="change_plan_cancel">Annulla</string>
     <string name="change_plan_remove_step">Rimuovi passaggio %d</string>
+    <string name="visual_edit_select">Seleziona un elemento da modificare</string>
+    <string name="visual_edit_tap_element">Tocca un elemento nella tua app</string>
+    <string name="visual_edit_selected">Selezionato: %s</string>
+    <string name="visual_edit_clear">Cancella</string>
+    <string name="visual_edit_text_label">Nuovo testo</string>
+    <string name="visual_edit_change_text">Cambia testo</string>
+    <string name="visual_edit_text_colour">Colore del testo</string>
+    <string name="visual_edit_background">Sfondo</string>
+    <string name="visual_edit_hint">Ogni modifica viene inviata come cambiamento a questo elemento e conta come una modifica. Puoi anche scrivere qui sotto una modifica per esso.</string>
 </resources>

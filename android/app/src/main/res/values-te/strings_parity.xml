@@ -36,4 +36,13 @@
     <string name="change_plan_direct">ప్లాన్‌ను దాటవేయి</string>
     <string name="change_plan_cancel">రద్దు చేయి</string>
     <string name="change_plan_remove_step">దశ %d ను తీసివేయండి</string>
+    <string name="visual_edit_select">మార్చడానికి ఒక ఎలిమెంట్‌ను ఎంచుకోండి</string>
+    <string name="visual_edit_tap_element">మీ యాప్‌లో ఒక ఎలిమెంట్‌ను నొక్కండి</string>
+    <string name="visual_edit_selected">ఎంచుకున్నది: %s</string>
+    <string name="visual_edit_clear">క్లియర్ చేయి</string>
+    <string name="visual_edit_text_label">కొత్త టెక్స్ట్</string>
+    <string name="visual_edit_change_text">టెక్స్ట్ మార్చు</string>
+    <string name="visual_edit_text_colour">టెక్స్ట్ రంగు</string>
+    <string name="visual_edit_background">నేపథ్యం</string>
+    <string name="visual_edit_hint">ప్రతి సవరణ ఈ ఎలిమెంట్‌కు మార్పుగా పంపబడుతుంది మరియు ఒక మార్పుగా లెక్కించబడుతుంది. దాని కోసం మార్పును దిగువన కూడా టైప్ చేయవచ్చు.</string>
 </resources>

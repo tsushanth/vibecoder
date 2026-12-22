@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Laktawan ang plano</string>
     <string name="change_plan_cancel">Kanselahin</string>
     <string name="change_plan_remove_step">Alisin ang hakbang %d</string>
+    <string name="visual_edit_select">Pumili ng elemento na babaguhin</string>
+    <string name="visual_edit_tap_element">I-tap ang isang elemento sa app mo</string>
+    <string name="visual_edit_selected">Napili: %s</string>
+    <string name="visual_edit_clear">I-clear</string>
+    <string name="visual_edit_text_label">Bagong text</string>
+    <string name="visual_edit_change_text">Baguhin ang text</string>
+    <string name="visual_edit_text_colour">Kulay ng text</string>
+    <string name="visual_edit_background">Background</string>
+    <string name="visual_edit_hint">Ipinapadala ang bawat pag-edit bilang pagbabago sa elementong ito at binibilang itong isang pagbabago. Maaari ka ring mag-type ng pagbabago para dito sa ibaba.</string>
 </resources>

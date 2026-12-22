@@ -47,7 +47,13 @@ class FilePickerChromeClient(
     override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean =
         router?.onCreateWindow(view, isUserGesture, resultMsg) ?: false
 
+    /** Visual edit: an element the person tapped while Select was on (VisualEdit.kt). */
+    var onPick: ((PickedElement) -> Unit)? = null
+
     override fun onConsoleMessage(consoleMessage: ConsoleMessage): Boolean {
+        onPick?.let { pick ->
+            if (isOwnPage(homeUrl, consoleMessage.sourceId())) VisualEdit.parse(consoleMessage.message())?.let { pick(it); return true }
+        }
         val tell = onError ?: return false
         PreviewErrors.fromConsole(
             consoleMessage.messageLevel() == ConsoleMessage.MessageLevel.ERROR, consoleMessage.message(), consoleMessage.sourceId(), homeUrl

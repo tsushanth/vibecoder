@@ -36,4 +36,13 @@
     <string name="change_plan_direct">योजना छोड्नुहोस्</string>
     <string name="change_plan_cancel">रद्द गर्नुहोस्</string>
     <string name="change_plan_remove_step">चरण %d हटाउनुहोस्</string>
+    <string name="visual_edit_select">परिवर्तन गर्न एउटा तत्व चयन गर्नुहोस्</string>
+    <string name="visual_edit_tap_element">आफ्नो एपको कुनै तत्वमा ट्याप गर्नुहोस्</string>
+    <string name="visual_edit_selected">चयन गरिएको: %s</string>
+    <string name="visual_edit_clear">खाली गर्नुहोस्</string>
+    <string name="visual_edit_text_label">नयाँ पाठ</string>
+    <string name="visual_edit_change_text">पाठ परिवर्तन गर्नुहोस्</string>
+    <string name="visual_edit_text_colour">पाठको रङ</string>
+    <string name="visual_edit_background">पृष्ठभूमि</string>
+    <string name="visual_edit_hint">प्रत्येक सम्पादन यस तत्वमा परिवर्तनका रूपमा पठाइन्छ र एउटा परिवर्तनका रूपमा गनिन्छ। तपाईं तल यसका लागि परिवर्तन टाइप पनि गर्न सक्नुहुन्छ।</string>
 </resources>

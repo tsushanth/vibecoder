@@ -36,4 +36,13 @@
     <string name="change_plan_direct">ಯೋಜನೆಯನ್ನು ಬಿಟ್ಟುಬಿಡಿ</string>
     <string name="change_plan_cancel">ರದ್ದುಮಾಡಿ</string>
     <string name="change_plan_remove_step">ಹಂತ %d ತೆಗೆದುಹಾಕಿ</string>
+    <string name="visual_edit_select">ಬದಲಾಯಿಸಲು ಒಂದು ಅಂಶವನ್ನು ಆಯ್ಕೆಮಾಡಿ</string>
+    <string name="visual_edit_tap_element">ನಿಮ್ಮ ಆ್ಯಪ್‌ನಲ್ಲಿರುವ ಒಂದು ಅಂಶವನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ</string>
+    <string name="visual_edit_selected">ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ: %s</string>
+    <string name="visual_edit_clear">ತೆರವುಗೊಳಿಸಿ</string>
+    <string name="visual_edit_text_label">ಹೊಸ ಪಠ್ಯ</string>
+    <string name="visual_edit_change_text">ಪಠ್ಯ ಬದಲಾಯಿಸಿ</string>
+    <string name="visual_edit_text_colour">ಪಠ್ಯದ ಬಣ್ಣ</string>
+    <string name="visual_edit_background">ಹಿನ್ನೆಲೆ</string>
+    <string name="visual_edit_hint">ಪ್ರತಿ ಸಂಪಾದನೆಯನ್ನು ಈ ಅಂಶಕ್ಕೆ ಬದಲಾವಣೆಯಾಗಿ ಕಳುಹಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಅದು ಒಂದು ಬದಲಾವಣೆ ಎಂದು ಎಣಿಸಲಾಗುತ್ತದೆ. ಇದಕ್ಕಾಗಿ ಬದಲಾವಣೆಯನ್ನು ಕೆಳಗೆ ಸಹ ಟೈಪ್ ಮಾಡಬಹುದು.</string>
 </resources>
