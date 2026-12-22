@@ -160,6 +160,8 @@ export function buildOps() {
     // ---- connector proxy and AI (public by design: callers use the app's own key but never see it) ----
     ops.push({ route: 'api', id: 'api.victim_connector', build: (c) => ({ path: `/${c.id.app}/api`, body: { connector: c.vic.conn, method: 'GET', path: '/v1/data' } }),
         exp: { anon: E(200, undefined, { upstream: 1, check: upstreamCheck }), bad: E(200, undefined, { upstream: 1, check: upstreamCheck }), own: E(404, 'unknown_connector', { upstream: 0 }) } });
+    // photo questions run OFF here (the production default): one clear 503 for everyone, nothing sent upstream. On: proxy-app/test/vision-route.test.mjs
+    ops.push({ route: 'ai/vision', id: 'ai.vision.off', build: (c) => ({ path: `/${c.id.app}/ai/vision`, body: { image: 'data:image/jpeg;base64,AAAA', prompt: 'hi' } }), exp: { anon: E(503, 'vision_unavailable'), bad: E(503, 'vision_unavailable'), own: E(503, 'vision_unavailable') } });
     ops.push({ route: 'ai', id: 'ai.chat', build: (c) => ({ path: `/${c.id.app}/ai`, body: { messages: [{ role: 'user', content: 'hi' }] } }), exp: { anon: E(200), bad: E(200), own: E(200) } });
     // ---- admin: the service token is the only credential; every presented credential here is wrong ----
     const A = (id, route, method, path, body) => ({ route, id: `admin.${id}`, build: (c) => ({ path: path.replace('{vic}', c.vic.app).replace('{att}', c.att.app), method, body: typeof body === 'function' ? body(c) : body, admin: true }), exp: { anon: U401, bad: U401, own: U401 } });

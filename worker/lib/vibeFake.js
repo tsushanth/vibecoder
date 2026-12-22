@@ -187,6 +187,17 @@ export function installFake(w) {
             });
         }
     };
+    if (v.ai && typeof v.ai.see === 'function') {
+        // vibe.ai.see (photo questions): the check never sends a photo anywhere; a signed-in person gets a fixed sample answer
+        v.ai.see = function (photo, question) {
+            return Promise.resolve().then(function () {
+                if (typeof question !== 'string' || !question.trim()) throw fail('vibe.ai.see(photo, question): question must be a non-empty string', 0, 'bad_request');
+                if (!signedIn) throw fail('Sign in to ask about a photo', 401, 'unauthorized');
+                if (!photo) throw fail('vibe.ai.see(photo, question): photo must be a File, Blob or data:image URL', 0, 'bad_request');
+                return 'Sample answer about the photo (check run).';
+            });
+        };
+    }
     if (hadConfirm) {
         // in the check nothing was ever paid, so confirm answers "not paid", never "paid"
         v.pay.confirm = function (o) {

@@ -381,13 +381,13 @@ function expandAlternatives(src) {
     const alts = []; let depth = 0, cur = '';
     for (const ch of m[1]) { if (ch === '(') depth++; if (ch === ')') depth--; if (ch === '|' && depth === 0) { alts.push(cur); cur = ''; } else cur += ch; }
     alts.push(cur);
-    return alts.flatMap((a) => { const g = /^([a-z]+)\\\/\(\?:(.*)\)$/.exec(a); return g ? g[2].split('|').map((o) => `${g[1]}/${o}`) : [a]; });
+    return alts.flatMap((a) => { const g = /^([a-z]+)\\\/\(\?:(.*)\)$/.exec(a); return g ? g[2].split('|').map((o) => `${g[1]}/${o}`) : [a.replace(/\\\//g, '/')]; });
 }
 t('coverage: every route in the server ROUTE regexp has a decision in the matrix', () => {
     const fromServer = expandAlternatives(ROUTE.source);
     assert.ok(fromServer.length >= 10, `parsed ${fromServer.join(',')}`);
     assert.deepEqual(fromServer.filter((r) => !covered().has(r)), [], 'routes with no matrix operation');
-    const expected = ['api', 'ai', 'db', ...AUTH_OPS.map((o) => `auth/${o}`), ...STORAGE_OPS.map((o) => `storage/${o}`)].sort();
+    const expected = ['api', 'ai/vision', 'ai', 'db', ...AUTH_OPS.map((o) => `auth/${o}`), ...STORAGE_OPS.map((o) => `storage/${o}`)].sort();
     assert.deepEqual([...fromServer].sort(), expected, 'ROUTE regexp and the exported op lists disagree');
 });
 t('coverage: notify, pay and admin route families are all in the matrix', () => {

@@ -1,6 +1,7 @@
 // Reads and validates the proxy's environment. Fails fast with the NAME of the bad setting, never its value.
 import { loadNotifyConfig } from '../notify/config.js';
 import { loadVerifyConfig } from '../verify/config.js';
+import { VISION_DAILY_MICROS, VISION_MAX_DAILY_MICROS } from '../vibe-proxy/vision.js';
 const need = (env, name) => {
     const v = env[name];
     if (typeof v !== 'string' || !v.trim()) throw new Error(`missing required setting ${name}`);
@@ -28,6 +29,9 @@ export function loadConfig(env = process.env) {
     const masterKey = need(env, 'VIBE_MASTER_KEY');
     const openRouterKey = need(env, 'OPENROUTER_API_KEY');
     const baseDomain = need(env, 'BASE_DOMAIN').toLowerCase();
+    // vibe.ai.see has its own OpenRouter key (with a hard limit set on OpenRouter), never the build key: the same value counts as no key.
+    const rawVisionKey = env.OPENROUTER_VISION_API_KEY?.trim() || null;
+    const visionKey = rawVisionKey && rawVisionKey !== openRouterKey ? rawVisionKey : null;
     const adminToken = need(env, 'PROXY_ADMIN_TOKEN');
     if (adminToken.length < 32) throw new Error('invalid setting PROXY_ADMIN_TOKEN: expected at least 32 characters');
     if (!/^[0-9a-f]{64}$/i.test(masterKey)) throw new Error('invalid setting VIBE_MASTER_KEY: expected 64 hex characters (32 bytes)');
@@ -87,6 +91,14 @@ export function loadConfig(env = process.env) {
             enabled: env.STRIPE_CONNECT_ENABLED === 'true' && !!stripeKey,
             feeBps: int(env, 'STRIPE_CONNECT_FEE_BPS', 0, { min: 0, max: 3000 }), // platform fee in basis points of each Connect sale; 0 = none
         },
+        // vibe.ai.see (vibe-proxy/vision.js): OFF unless AI_VISION_ENABLED is exactly "true" AND OPENROUTER_VISION_API_KEY is set.
+        vision: {
+            enabled: env.AI_VISION_ENABLED === 'true',
+            keySameAsBuildKey: !!rawVisionKey && !visionKey,
+            dailyMicros: int(env, 'AI_VISION_DAILY_MICROS', VISION_DAILY_MICROS, { min: 0, max: VISION_MAX_DAILY_MICROS }), // hard cap across all apps: $1/day default, $5 most
+            perUserPerDay: int(env, 'AI_VISION_PER_USER_DAY', 30, { min: 1, max: 1000 }),
+            perAppPerDay: int(env, 'AI_VISION_PER_APP_DAY', 200, { min: 1, max: 100_000 }),
+        },
         platformAiDailyMicros: int(env, 'PLATFORM_AI_DAILY_MICROS', 10_000_000, { min: 0, max: 1_000_000_000 }), // the backstop across every app: $10 a day
         // logged and reported (proxy-app/report.js) once a day each, as percentages of the backstop
         platformAiAlertPcts: pcts(env, 'PLATFORM_AI_ALERT_PCTS', [50, 80]),
@@ -103,6 +115,6 @@ export function loadConfig(env = process.env) {
         },
     };
     // non-enumerable so JSON.stringify and console.log of the config never print secrets
-    Object.defineProperty(config, 'secrets', { value: { databaseUrl, masterKey, openRouterKey, adminToken, resendKey, stripeKey, connectWebhookSecret, google, r2: r2.every(Boolean) ? { accountId: r2[0], bucket: r2[1], accessKeyId: r2[2], secretAccessKey: r2[3] } : null }, enumerable: false });
+    Object.defineProperty(config, 'secrets', { value: { databaseUrl, masterKey, openRouterKey, visionKey, adminToken, resendKey, stripeKey, connectWebhookSecret, google, r2: r2.every(Boolean) ? { accountId: r2[0], bucket: r2[1], accessKeyId: r2[2], secretAccessKey: r2[3] } : null }, enumerable: false });
     return config;
 }

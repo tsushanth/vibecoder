@@ -2,6 +2,7 @@
 // routing, CORS, body limits, client IP and logging. Storage, fetch and DNS are injected so it is testable.
 import { guardedProxy } from '../vibe-proxy/guarded.js';
 import { aiChat } from '../vibe-proxy/ai.js';
+import { createVision, VISION_MAX_BODY, VISION_MESSAGE } from '../vibe-proxy/vision.js';
 import { resolveManifest } from '../vibe-proxy/builtins.js';
 import { validateManifest } from '../vibe-proxy/manifest.js';
 import { createAdmin } from './admin.js';
@@ -14,7 +15,7 @@ import { kindForRoute } from '../vibe-proxy/usage.js';
 import { handleStorage, STORAGE_OPS, MAX_UPLOAD_BYTES } from '../storage/routes.js';
 
 const MAX_BODY = 200_000;
-export const ROUTE = new RegExp(`^/([a-z0-9][a-z0-9-]{0,62})/(api|ai|auth/(?:${AUTH_OPS.join('|')})|db|storage/(?:${STORAGE_OPS.join('|')}))$`);
+export const ROUTE = new RegExp(`^/([a-z0-9][a-z0-9-]{0,62})/(api|ai/vision|ai|auth/(?:${AUTH_OPS.join('|')})|db|storage/(?:${STORAGE_OPS.join('|')}))$`);
 // vibe-proxy.vibebuild.cc is all API, sign-in redirects and callbacks: nothing on it is for search engines.
 const BASE_HEADERS = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex' };
 
@@ -45,10 +46,10 @@ export async function readRaw(req, max) {
     return size > max ? { error: 413 } : { value: Buffer.concat(chunks) };
 }
 
-export function createHandler({ inboxEnabled, guestEnabled, submitEnabled = false, submitSettings = {}, submitGuard: givenSubmitGuard = null, makerStore, masterKey, dataAdmin, purgeApp, dataExecutor, storageService, authService, appStore, secretStore, limiter, globalAiLimiter, makerBudget = null, platformAiAlerts = null, ownerStore = null, warningStore = null, meter, fetchImpl, resolve, openRouterKey, log = () => {}, baseDomain, adminToken, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, connectWebhook, limiterStore, payHttp, notifyHttp, verifyHttp, googleAuth, verifyAdmin, jobsAdmin, usage, usageAdmin, limitsFor, maxInflight = Infinity }) {
+export function createHandler({ inboxEnabled, guestEnabled, submitEnabled = false, submitSettings = {}, submitGuard: givenSubmitGuard = null, makerStore, masterKey, dataAdmin, purgeApp, dataExecutor, storageService, authService, appStore, secretStore, limiter, globalAiLimiter, makerBudget = null, platformAiAlerts = null, ownerStore = null, warningStore = null, meter, fetchImpl, resolve, openRouterKey, log = () => {}, baseDomain, adminToken, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, connectWebhook, limiterStore, payHttp, notifyHttp, verifyHttp, googleAuth, verifyAdmin, jobsAdmin, usage, usageAdmin, limitsFor, maxInflight = Infinity, vision: visionOptions = null }) {
     // sends to submit tables are guarded whether or not new ones may be made (SUBMIT_ENABLED): turning it off never opens a table already made
     const submitGuard = givenSubmitGuard || (typeof masterKey === 'string' && masterKey.length >= 32 ? createSubmitGuard({ masterKey, settings: submitSettings, log }) : null);
-    const admin = adminToken ? createAdmin({ inboxEnabled, guestEnabled, submitEnabled, makerStore, ownerStore, warningStore, masterKey, dataAdmin, purgeApp, token: adminToken, jobsAdmin, usageAdmin, verifyAdmin, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, secretStore, limiterStore, baseDomain, dataExecutor }) : null;
+    const admin = adminToken ? createAdmin({ visionStats: (day) => vision.stats(day), inboxEnabled, guestEnabled, submitEnabled, makerStore, ownerStore, warningStore, masterKey, dataAdmin, purgeApp, token: adminToken, jobsAdmin, usageAdmin, verifyAdmin, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, secretStore, limiterStore, baseDomain, dataExecutor }) : null;
     const aiLimiter = {
         async check(a) {
             const r = await limiter.check(a);
@@ -66,11 +67,16 @@ export function createHandler({ inboxEnabled, guestEnabled, submitEnabled = fals
             await platformAiAlerts?.(total);
         },
     };
+    // vibe.ai.see (vibe-proxy/vision.js): off unless AI_VISION_ENABLED and its own key; shares the app's AI limits above
+    const vision = createVision({ ...(visionOptions || {}), store: limiterStore, auth: authService, aiLimiter, meter, fetchImpl, log });
 
     // Admission control: past this many requests being served at once, new ones are refused straight away with 503 + Retry-After
     // instead of queueing for a database connection (the pool queue is otherwise unbounded, so overload turned into minutes of
     // hung requests that kept using connections after their callers gave up). /health and /admin are never refused.
     let inflight = 0;
+    // photo questions carry bodies of up to 1.5 MB: at most this many are read or answered at once, so they cannot fill the 256 MB machine
+    const MAX_VISION_REQUESTS = 8;
+    let visionRequests = 0;
     return async function handler(req, res) {
         const t0 = Date.now();
         let appId = '-', route = '-', headers = { ...BASE_HEADERS }, counted = false;
@@ -138,9 +144,15 @@ export function createHandler({ inboxEnabled, guestEnabled, submitEnabled = fals
             if (req.method !== 'POST') return sendJson(405, { error: 'method_not_allowed' });
             if (!okOrigin) return sendJson(403, { error: 'origin_not_allowed' });
             if (!app.enabled) return sendJson(403, { error: 'app_disabled' });
-            if (route !== 'api' && route !== 'ai') ukind = kindForRoute(route); // api and ai are metered by the meter, with their connector and spend
+            if (route === 'ai/vision') {
+                if (!vision.enabled) return sendJson(503, { error: 'vision_unavailable', message: VISION_MESSAGE.vision_unavailable });
+                if (visionRequests >= MAX_VISION_REQUESTS) return send(503, JSON.stringify({ error: 'busy' }), { 'content-type': 'application/json', 'retry-after': '2' });
+                visionRequests++;
+                res.once('close', () => { visionRequests--; });
+            }
+            if (route !== 'api' && route !== 'ai' && route !== 'ai/vision') ukind = kindForRoute(route); // api and ai are metered by the meter, with their connector and spend
             const isUpload = route === 'storage/upload';
-            const body = isUpload ? await readRaw(req, MAX_UPLOAD_BYTES) : await readJson(req);
+            const body = isUpload ? await readRaw(req, MAX_UPLOAD_BYTES) : await readJson(req, route === 'ai/vision' ? VISION_MAX_BODY : MAX_BODY);
             if (body.error) return sendJson(body.error, { error: body.error === 413 ? 'request_too_large' : 'bad_json' });
             const ip = req.headers['fly-client-ip'] || req.socket.remoteAddress || '';
             let result;
@@ -167,7 +179,10 @@ export function createHandler({ inboxEnabled, guestEnabled, submitEnabled = fals
                 const out = await handleAuth({ op: route.slice(5), body: body.value, bearer, ip, appId, svc: authService });
                 return sendJson(out.status, out.body);
             }
-            if (route === 'ai') {
+            if (route === 'ai/vision') { // one photo and a question from a signed-in end user (vibe-proxy/vision.js); 503 while off
+                const bearer = /^Bearer (\S+)$/.exec(String(req.headers.authorization || ''))?.[1];
+                result = await vision.handle({ req: body.value, appId, ip, bearer });
+            } else if (route === 'ai') {
                 result = await aiChat({ req: body.value, appId, ip, apiKey: openRouterKey, fetchImpl, limiter: aiLimiter, meter });
             } else {
                 const own = app.manifest?.connectors && Object.keys(app.manifest.connectors).length ? app.manifest : null;

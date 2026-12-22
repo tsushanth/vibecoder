@@ -3,6 +3,7 @@
 //   vibe.auth.signInWithGoogle / googleAvailable / googleError  (AUTH_GOOGLE_ENABLED: the proxy's GOOGLE_AUTH_ENABLED must be on too)
 //   vibe.auth.isMaker  (MAKER_ROLE_ENABLED: the proxy's MAKER_ROLE_ENABLED must be on too)
 //   vibe.db.from(t).submit / receipt  (SUBMIT_ENABLED: the proxy's SUBMIT_ENABLED must be on too)
+//   vibe.ai.see  (AI_VISION_ENABLED: the proxy's AI_VISION_ENABLED and its own OpenRouter key must be in place too)
 // With the flag off the block is cut out, so the SDK an app ships with is byte-for-byte the one it shipped with before the block
 // existed. An app that already calls them keeps the block either way: a change must never take its sign-in away.
 const AUTH_CODE = /  \/\* BEGIN vibe\.auth\.code \*\/[\s\S]*?\/\* END vibe\.auth\.code \*\/\n/;
@@ -12,14 +13,17 @@ const AUTH_GOOGLE_CALL = /\bvibe\.auth\.(?:signInWithGoogle|googleAvailable|goog
 const AUTH_MAKER = /  \/\* BEGIN vibe\.auth\.maker \*\/[\s\S]*?\/\* END vibe\.auth\.maker \*\/\n/;
 const AUTH_MAKER_CALL = /\bvibe\.auth\.isMaker\b/;
 const DB_SUBMIT = /  \/\* BEGIN vibe\.db\.submit \*\/[\s\S]*?\/\* END vibe\.db\.submit \*\/\n/;
+const AI_VISION = /  \/\* BEGIN vibe\.ai\.vision \*\/[\s\S]*?\/\* END vibe\.ai\.vision \*\/\n/;
+const AI_VISION_CALL = /\bvibe\.ai\.see\b/;
 const DB_SUBMIT_CALL = /\.(?:submit|receipt)\(\s*[{a-zA-Z_$]/; // a form element's own submit() takes no argument
 
-export function withSdkFlags(sdk, { authCode = false, authGoogle = false, maker = false, submit = false } = {}) {
+export function withSdkFlags(sdk, { authCode = false, authGoogle = false, maker = false, submit = false, vision = false } = {}) {
     if (typeof sdk !== 'string') return sdk;
     let out = authCode ? sdk : sdk.replace(AUTH_CODE, '');
     if (!authGoogle) out = out.replace(AUTH_GOOGLE, '');
     if (!maker) out = out.replace(AUTH_MAKER, '');
     if (!submit) out = out.replace(DB_SUBMIT, '');
+    if (!vision) out = out.replace(AI_VISION, '');
     return out;
 }
 
@@ -28,6 +32,9 @@ export const usesAuthCode = (files) => appCode(files, AUTH_CODE_CALL);
 export const usesAuthGoogle = (files) => appCode(files, AUTH_GOOGLE_CALL);
 export const usesMaker = (files) => appCode(files, AUTH_MAKER_CALL);
 export const usesSubmit = (files) => appCode(files, DB_SUBMIT_CALL);
+export const usesVision = (files) => appCode(files, AI_VISION_CALL);
+/** Photo questions in generated apps (vibe.ai.see): exactly "true" on the worker, and only with the proxy on. */
+export const visionOn = (env = process.env) => !!env && env.AI_VISION_ENABLED === 'true' && env.VIBE_PROXY_ENABLED === 'true';
 /** The anonymous submit mode (orders, bookings, contact messages without sign-in): exactly "true" is on. */
 export const submitOn = (env = process.env) => !!env && env.SUBMIT_ENABLED === 'true';
 
