@@ -91,6 +91,10 @@ export const EVENTS = Object.freeze([
     // the steps for a big change were shown (props.steps count). Counts only, never words.
     'plan_edited',
     'change_plan_shown',
+    // Project knowledge (lib/projectKnowledge.js). knowledge_saved: the maker saved or cleared their instructions (props.chars, cleared);
+    // knowledge_sent: a change went to the worker with them (props.chars).
+    'knowledge_saved',
+    'knowledge_sent',
     'code_viewed',
     'zip_downloaded',
     'domain_added',

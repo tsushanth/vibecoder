@@ -35,6 +35,24 @@
       "apply": "Anwenden",
       "hint": "Jede Bearbeitung wird als Änderung für dieses Element gesendet und zählt als eine Änderung.",
       "placeholder": "Beschreibe eine Änderung für dieses Element"
+    },
+    "knowledge": {
+      "title": "Anweisungen für jede Änderung",
+      "hint": "Schreiben Sie auf, was der Builder bei dieser App immer beachten soll, z. B. Name, Tonfall, Farben oder Schreibweise. Sie werden bei jeder Änderung mitgesendet.",
+      "placeholder": "Zum Beispiel: Der Shop heißt Fern & Co. Britische Schreibweise verwenden. Die grünen Farben beibehalten.",
+      "count": "{count} von {max} Zeichen",
+      "save": "Anweisungen speichern",
+      "saving": "Wird gespeichert",
+      "saved": "Gespeichert. Ihre nächste Änderung folgt diesen Anweisungen.",
+      "error": {
+        "signIn": "Bitte melden Sie sich erneut an, um die Anweisungen zu ändern.",
+        "tooLong": "Bitte halten Sie die Anweisungen unter 1500 Zeichen.",
+        "code": "Bitte schreiben Sie die Anweisungen in einfacher Sprache, statt Code einzufügen.",
+        "url": "Bitte formulieren Sie die Anweisungen in eigenen Worten, statt Webadressen einzufügen.",
+        "secret": "Die Anweisungen scheinen einen Schlüssel oder ein Passwort zu enthalten. Entfernen Sie ihn und fügen Sie Schlüssel stattdessen auf der App-Seite hinzu.",
+        "unknown": "Die Anweisungen konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+        "network": "Keine Verbindung. Bitte versuchen Sie es erneut."
+      }
     }
   }
 }

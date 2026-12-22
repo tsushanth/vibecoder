@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">मजकुराचा रंग</string>
     <string name="visual_edit_background">पार्श्वभूमी</string>
     <string name="visual_edit_hint">प्रत्येक संपादन या घटकासाठी बदल म्हणून पाठवले जाते आणि एक बदल म्हणून मोजले जाते. तुम्ही खाली त्यासाठी बदल टाइप देखील करू शकता.</string>
+    <string name="knowledge_title">प्रत्येक बदलासाठी सूचना</string>
+    <string name="knowledge_hint">या अ‍ॅपसाठी बिल्डरने नेहमी पाळाव्यात अशा गोष्टी लिहा, जसे की नाव, टोन, रंग किंवा स्पेलिंग. तुम्ही केलेल्या प्रत्येक बदलासोबत त्या पाठवल्या जातात.</string>
+    <string name="knowledge_placeholder">उदाहरणार्थ: दुकानाचे नाव Fern &amp; Co. आहे. ब्रिटिश स्पेलिंग वापरा. हिरवे रंग ठेवा.</string>
+    <string name="knowledge_count">%2$d अक्षरांपैकी %1$d</string>
+    <string name="knowledge_save">सूचना सेव्ह करा</string>
+    <string name="knowledge_saving">सेव्ह होत आहे</string>
+    <string name="knowledge_saved">सेव्ह झाले. तुमचा पुढील बदल या सूचनांनुसार असेल.</string>
+    <string name="knowledge_error_sign_in">सूचना बदलण्यासाठी कृपया पुन्हा साइन इन करा.</string>
+    <string name="knowledge_error_too_long">कृपया सूचना 1500 अक्षरांपेक्षा कमी ठेवा.</string>
+    <string name="knowledge_error_code">कृपया कोड पेस्ट करण्याऐवजी सूचना साध्या भाषेत लिहा.</string>
+    <string name="knowledge_error_url">कृपया वेब पत्ते पेस्ट करण्याऐवजी सूचना स्वतःच्या शब्दांत लिहा.</string>
+    <string name="knowledge_error_secret">सूचनांमध्ये की किंवा पासवर्ड असल्याचे दिसते. तो काढून टाका आणि की अ‍ॅप पेजवर जोडा.</string>
+    <string name="knowledge_error_other">सूचना सेव्ह करता आल्या नाहीत. कृपया पुन्हा प्रयत्न करा.</string>
 </resources>

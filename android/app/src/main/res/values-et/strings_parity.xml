@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Teksti värv</string>
     <string name="visual_edit_background">Taust</string>
     <string name="visual_edit_hint">Iga muudatus saadetakse sellele elemendile muudatusena ja loetakse üheks muudatuseks. Selle jaoks saate muudatuse ka allpool kirjutada.</string>
+    <string name="knowledge_title">Juhised igaks muudatuseks</string>
+    <string name="knowledge_hint">Kirjuta, mida ehitaja peab selle rakenduse puhul alati järgima, näiteks nimi, toon, värvid või õigekiri. Need saadetakse iga tehtava muudatusega kaasa.</string>
+    <string name="knowledge_placeholder">Näiteks: Poe nimi on Fern &amp; Co. Kasuta Briti õigekirja. Säilita rohelised värvid.</string>
+    <string name="knowledge_count">%1$d / %2$d tähemärki</string>
+    <string name="knowledge_save">Salvesta juhised</string>
+    <string name="knowledge_saving">Salvestamine</string>
+    <string name="knowledge_saved">Salvestatud. Sinu järgmine muudatus järgib neid juhiseid.</string>
+    <string name="knowledge_error_sign_in">Juhiste muutmiseks logi uuesti sisse.</string>
+    <string name="knowledge_error_too_long">Hoia juhised alla 1500 tähemärgi.</string>
+    <string name="knowledge_error_code">Kirjuta juhised tavakeeles, ära kleebi koodi.</string>
+    <string name="knowledge_error_url">Kirjuta juhised oma sõnadega, ära kleebi veebiaadresse.</string>
+    <string name="knowledge_error_secret">Juhised näivad sisaldavat võtit või parooli. Eemalda see ja lisa võtmed hoopis rakenduse lehel.</string>
+    <string name="knowledge_error_other">Juhiste salvestamine ebaõnnestus. Proovi uuesti.</string>
 </resources>

@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Teksta krāsa</string>
     <string name="visual_edit_background">Fons</string>
     <string name="visual_edit_hint">Katrs labojums tiek nosūtīts kā šī elementa izmaiņa un tiek uzskaitīts kā viena izmaiņa. Izmaiņu varat ievadīt arī tālāk.</string>
+    <string name="knowledge_title">Norādījumi katrai izmaiņai</string>
+    <string name="knowledge_hint">Uzrakstiet, kas veidotājam šajā lietotnē vienmēr jāievēro, piemēram, nosaukumu, toni, krāsas vai pareizrakstību. Tie tiek nosūtīti kopā ar katru jūsu izmaiņu.</string>
+    <string name="knowledge_placeholder">Piemēram: veikala nosaukums ir Fern &amp; Co. Izmanto britu pareizrakstību. Saglabā zaļās krāsas.</string>
+    <string name="knowledge_count">%1$d no %2$d rakstzīmēm</string>
+    <string name="knowledge_save">Saglabāt norādījumus</string>
+    <string name="knowledge_saving">Saglabā</string>
+    <string name="knowledge_saved">Saglabāts. Nākamā izmaiņa ņems vērā šos norādījumus.</string>
+    <string name="knowledge_error_sign_in">Lūdzu, pierakstieties vēlreiz, lai mainītu norādījumus.</string>
+    <string name="knowledge_error_too_long">Norādījumiem jābūt īsākiem par 1500 rakstzīmēm.</string>
+    <string name="knowledge_error_code">Lūdzu, uzrakstiet norādījumus vienkāršā valodā, nevis ielīmējiet kodu.</string>
+    <string name="knowledge_error_url">Lūdzu, uzrakstiet norādījumus saviem vārdiem, nevis ielīmējiet tīmekļa adreses.</string>
+    <string name="knowledge_error_secret">Šķiet, norādījumos ir atslēga vai parole. Noņemiet to un pievienojiet atslēgas lietotnes lapā.</string>
+    <string name="knowledge_error_other">Neizdevās saglabāt norādījumus. Lūdzu, mēģiniet vēlreiz.</string>
 </resources>

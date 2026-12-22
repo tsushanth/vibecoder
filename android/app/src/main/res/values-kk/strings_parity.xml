@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Мәтін түсі</string>
     <string name="visual_edit_background">Фон</string>
     <string name="visual_edit_hint">Әрбір өңдеу осы элементке өзгеріс ретінде жіберіледі және бір өзгеріс болып саналады. Өзгерісті төменде де жазуға болады.</string>
+    <string name="knowledge_title">Әр өзгеріске арналған нұсқаулар</string>
+    <string name="knowledge_hint">Құрастырушы осы қолданба үшін әрдайым орындауға тиіс нәрселерді жазыңыз: атауы, мәнері, түстері немесе емлесі. Олар әр өзгеріспен бірге жіберіледі.</string>
+    <string name="knowledge_placeholder">Мысалы: Дүкеннің аты Fern &amp; Co. Британдық емлені қолдан. Жасыл түстерді сақта.</string>
+    <string name="knowledge_count">%1$d / %2$d таңба</string>
+    <string name="knowledge_save">Нұсқауларды сақтау</string>
+    <string name="knowledge_saving">Сақталуда</string>
+    <string name="knowledge_saved">Сақталды. Келесі өзгеріс осы нұсқауларды ескереді.</string>
+    <string name="knowledge_error_sign_in">Нұсқауларды өзгерту үшін қайта кіріңіз.</string>
+    <string name="knowledge_error_too_long">Нұсқаулар 1500 таңбадан аспауы керек.</string>
+    <string name="knowledge_error_code">Кодты қоспай, нұсқауларды қарапайым тілмен жазыңыз.</string>
+    <string name="knowledge_error_url">Веб мекенжайларын қоспай, нұсқауларды өз сөзіңізбен жазыңыз.</string>
+    <string name="knowledge_error_secret">Нұсқауларда кілт немесе құпиясөз бар сияқты. Оны алып тастап, кілттерді қолданба бетінде қосыңыз.</string>
+    <string name="knowledge_error_other">Нұсқауларды сақтау мүмкін болмады. Қайталап көріңіз.</string>
 </resources>

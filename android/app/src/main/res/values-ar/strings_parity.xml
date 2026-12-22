@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">لون النص</string>
     <string name="visual_edit_background">الخلفية</string>
     <string name="visual_edit_hint">يتم إرسال كل تعديل كتغيير لهذا العنصر ويُحتسب كتغيير. يمكنك أيضًا كتابة تغيير له أدناه.</string>
+    <string name="knowledge_title">تعليمات لكل تغيير</string>
+    <string name="knowledge_hint">اكتب الأمور التي يجب على المنشئ اتباعها دائمًا لهذا التطبيق، مثل الاسم أو النبرة أو الألوان أو الإملاء. يتم إرسالها مع كل تغيير تجريه.</string>
+    <string name="knowledge_placeholder">مثال: اسم المتجر Fern &amp; Co. استخدم الإملاء البريطاني. حافظ على الألوان الخضراء.</string>
+    <string name="knowledge_count">%1$d من %2$d حرف</string>
+    <string name="knowledge_save">حفظ التعليمات</string>
+    <string name="knowledge_saving">جارٍ الحفظ</string>
+    <string name="knowledge_saved">تم الحفظ. سيتبع تغييرك التالي هذه التعليمات.</string>
+    <string name="knowledge_error_sign_in">يرجى تسجيل الدخول مرة أخرى لتغيير التعليمات.</string>
+    <string name="knowledge_error_too_long">يرجى إبقاء التعليمات أقل من 1500 حرف.</string>
+    <string name="knowledge_error_code">يرجى كتابة التعليمات بلغة عادية بدلًا من لصق الشيفرة.</string>
+    <string name="knowledge_error_url">يرجى كتابة التعليمات بكلماتك الخاصة بدلًا من لصق عناوين الويب.</string>
+    <string name="knowledge_error_secret">يبدو أن التعليمات تحتوي على مفتاح أو كلمة مرور. أزلها وأضف المفاتيح في صفحة التطبيق بدلًا من ذلك.</string>
+    <string name="knowledge_error_other">تعذر حفظ التعليمات. يرجى المحاولة مرة أخرى.</string>
 </resources>

@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Tekskleur</string>
     <string name="visual_edit_background">Agtergrond</string>
     <string name="visual_edit_hint">Elke wysiging word as \'n verandering vir hierdie element gestuur en tel as \'n verandering. Jy kan ook hieronder \'n verandering daarvoor tik.</string>
+    <string name="knowledge_title">Instruksies vir elke verandering</string>
+    <string name="knowledge_hint">Skryf dinge neer wat die bouer altyd vir hierdie app moet volg, soos die naam, toon, kleure of spelling. Dit word saam met elke verandering wat jy maak gestuur.</string>
+    <string name="knowledge_placeholder">Byvoorbeeld: Die winkel heet Fern &amp; Co. Gebruik Britse spelling. Hou die groen kleure.</string>
+    <string name="knowledge_count">%1$d van %2$d karakters</string>
+    <string name="knowledge_save">Stoor instruksies</string>
+    <string name="knowledge_saving">Stoor tans</string>
+    <string name="knowledge_saved">Gestoor. Jou volgende verandering sal hierdie instruksies volg.</string>
+    <string name="knowledge_error_sign_in">Meld asseblief weer aan om die instruksies te verander.</string>
+    <string name="knowledge_error_too_long">Hou die instruksies asseblief onder 1500 karakters.</string>
+    <string name="knowledge_error_code">Skryf die instruksies asseblief in gewone taal in plaas daarvan om kode te plak.</string>
+    <string name="knowledge_error_url">Skryf die instruksies asseblief in jou eie woorde in plaas daarvan om webadresse te plak.</string>
+    <string name="knowledge_error_secret">Die instruksies blyk \'n sleutel of wagwoord te bevat. Verwyder dit en voeg sleutels eerder op die appbladsy by.</string>
+    <string name="knowledge_error_other">Kon nie die instruksies stoor nie. Probeer asseblief weer.</string>
 </resources>

@@ -17,4 +17,7 @@ object ParityFlags {
 
     /** Visual edit in the preview: Select, tap an element, change its text or colour or describe a change for it. */
     val VISUAL_EDIT = TEST || false
+
+    /** "Instructions for every change" on the project page (server: PROJECT_KNOWLEDGE_ENABLED, on unless "false"). */
+    val KNOWLEDGE = TEST || false
 }

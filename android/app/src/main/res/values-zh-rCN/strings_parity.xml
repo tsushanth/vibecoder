@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">文字颜色</string>
     <string name="visual_edit_background">背景</string>
     <string name="visual_edit_hint">每次编辑都会作为对该元素的更改发送,并计为一次更改。你也可以在下方为它输入更改内容。</string>
+    <string name="knowledge_title">每次修改的说明</string>
+    <string name="knowledge_hint">写下构建器在这个应用中应始终遵循的内容,例如名称、语气、颜色或拼写。每次你进行修改时,这些内容都会一并发送。</string>
+    <string name="knowledge_placeholder">例如:这家店叫 Fern &amp; Co。使用英式拼写。保留绿色配色。</string>
+    <string name="knowledge_count">%1$d / %2$d 个字符</string>
+    <string name="knowledge_save">保存说明</string>
+    <string name="knowledge_saving">正在保存</string>
+    <string name="knowledge_saved">已保存。你的下一次修改将遵循这些说明。</string>
+    <string name="knowledge_error_sign_in">请重新登录后再修改说明。</string>
+    <string name="knowledge_error_too_long">请将说明控制在 1500 个字符以内。</string>
+    <string name="knowledge_error_code">请用通俗的语言书写说明,不要粘贴代码。</string>
+    <string name="knowledge_error_url">请用你自己的话书写说明,不要粘贴网址。</string>
+    <string name="knowledge_error_secret">说明中似乎包含密钥或密码。请删除,并改在应用页面中添加密钥。</string>
+    <string name="knowledge_error_other">无法保存说明。请重试。</string>
 </resources>

@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">צבע הטקסט</string>
     <string name="visual_edit_background">רקע</string>
     <string name="visual_edit_hint">כל עריכה נשלחת כשינוי לרכיב הזה ונספרת כשינוי אחד. אפשר גם להקליד למטה שינוי עבורו.</string>
+    <string name="knowledge_title">הוראות לכל שינוי</string>
+    <string name="knowledge_hint">כתבו מה הבונה צריך תמיד לקיים באפליקציה הזו, כמו שמה, הטון, הצבעים או האיות. ההוראות נשלחות עם כל שינוי שאתם מבצעים.</string>
+    <string name="knowledge_placeholder">לדוגמה: שם החנות הוא Fern &amp; Co. השתמש באיות בריטי. שמור על הצבעים הירוקים.</string>
+    <string name="knowledge_count">%1$d מתוך %2$d תווים</string>
+    <string name="knowledge_save">שמירת הוראות</string>
+    <string name="knowledge_saving">שומר</string>
+    <string name="knowledge_saved">נשמר. השינוי הבא שלכם יפעל לפי ההוראות האלה.</string>
+    <string name="knowledge_error_sign_in">היכנסו שוב כדי לשנות את ההוראות.</string>
+    <string name="knowledge_error_too_long">יש לכתוב הוראות של פחות מ-1500 תווים.</string>
+    <string name="knowledge_error_code">כתבו את ההוראות בשפה פשוטה במקום להדביק קוד.</string>
+    <string name="knowledge_error_url">כתבו את ההוראות במילים שלכם במקום להדביק כתובות אתרים.</string>
+    <string name="knowledge_error_secret">נראה שההוראות כוללות מפתח או סיסמה. הסירו אותם והוסיפו מפתחות בדף האפליקציה.</string>
+    <string name="knowledge_error_other">לא ניתן היה לשמור את ההוראות. נסו שוב.</string>
 </resources>

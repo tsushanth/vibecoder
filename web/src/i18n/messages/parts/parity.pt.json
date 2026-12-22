@@ -35,6 +35,24 @@
       "apply": "Aplicar",
       "hint": "Cada edição é enviada como uma alteração para este elemento e conta como uma alteração.",
       "placeholder": "Descreva uma alteração para este elemento"
+    },
+    "knowledge": {
+      "title": "Instruções para cada alteração",
+      "hint": "Escreva o que o construtor deve sempre seguir neste app, como nome, tom, cores ou ortografia. Elas são enviadas a cada alteração que você faz.",
+      "placeholder": "Por exemplo: A loja se chama Fern & Co. Use a ortografia britânica. Mantenha as cores verdes.",
+      "count": "{count} de {max} caracteres",
+      "save": "Salvar instruções",
+      "saving": "Salvando",
+      "saved": "Salvo. Sua próxima alteração seguirá estas instruções.",
+      "error": {
+        "signIn": "Entre novamente para alterar as instruções.",
+        "tooLong": "Mantenha as instruções abaixo de 1500 caracteres.",
+        "code": "Escreva as instruções em linguagem simples em vez de colar código.",
+        "url": "Escreva as instruções com suas próprias palavras em vez de colar endereços da web.",
+        "secret": "As instruções parecem conter uma chave ou senha. Remova-a e adicione as chaves na página do app.",
+        "unknown": "Não foi possível salvar as instruções. Tente novamente.",
+        "network": "Sem conexão. Tente novamente."
+      }
     }
   }
 }

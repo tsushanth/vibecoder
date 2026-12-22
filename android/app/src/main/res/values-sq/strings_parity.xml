@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Ngjyra e tekstit</string>
     <string name="visual_edit_background">Sfondi</string>
     <string name="visual_edit_hint">Çdo redaktim dërgohet si ndryshim për këtë element dhe llogaritet si një ndryshim. Mund të shkruash edhe më poshtë një ndryshim për të.</string>
+    <string name="knowledge_title">Udhëzime për çdo ndryshim</string>
+    <string name="knowledge_hint">Shkruani çfarë duhet të ndjekë gjithmonë ndërtuesi për këtë aplikacion, si emri, toni, ngjyrat ose drejtshkrimi. Dërgohen me çdo ndryshim që bëni.</string>
+    <string name="knowledge_placeholder">Për shembull: Dyqani quhet Fern &amp; Co. Përdor drejtshkrimin britanik. Ruaji ngjyrat jeshile.</string>
+    <string name="knowledge_count">%1$d nga %2$d karaktere</string>
+    <string name="knowledge_save">Ruaj udhëzimet</string>
+    <string name="knowledge_saving">Po ruhet</string>
+    <string name="knowledge_saved">U ruajt. Ndryshimi juaj i radhës do t\'i ndjekë këto udhëzime.</string>
+    <string name="knowledge_error_sign_in">Ju lutemi, hyni përsëri për të ndryshuar udhëzimet.</string>
+    <string name="knowledge_error_too_long">Ju lutemi, mbajini udhëzimet nën 1500 karaktere.</string>
+    <string name="knowledge_error_code">Ju lutemi, shkruajini udhëzimet në gjuhë të thjeshtë në vend që të ngjitni kod.</string>
+    <string name="knowledge_error_url">Ju lutemi, shkruajini udhëzimet me fjalët tuaja në vend që të ngjitni adresa uebi.</string>
+    <string name="knowledge_error_secret">Udhëzimet duket se përmbajnë një çelës ose fjalëkalim. Hiqeni dhe shtoni çelësat te faqja e aplikacionit.</string>
+    <string name="knowledge_error_other">Udhëzimet nuk u ruajtën. Ju lutemi, provoni përsëri.</string>
 </resources>

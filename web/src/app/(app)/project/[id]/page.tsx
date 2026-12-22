@@ -32,6 +32,8 @@ import { SuggestionsPanel } from '@/components/project/SuggestionsPanel';
 import { NextStepChips } from '@/components/builder/NextStepChips';
 import { linkToken, openedFromLink, withoutLinkParams } from '@/lib/suggestions';
 import { CodeSection } from '@/components/project/CodeSection';
+import { KnowledgeSection } from '@/components/project/KnowledgeSection';
+import { KNOWLEDGE_UI } from '@/lib/knowledge';
 import { CODE_VIEW } from '@/lib/codeAccess';
 import { DATA_VIEW } from '@/lib/dataView';
 import { DataPanel } from '@/components/project/DataPanel';
@@ -865,6 +867,7 @@ export default function ProjectBuilderPage() {
             {isOwner && user && <UsagePanel projectId={id} reloadKey={panelsReloadKey} />}
             {isOwner && user && <SuggestionsPanel projectId={id} />}
             {DATA_VIEW && isOwner && user && <DataPanel projectId={id} reloadKey={panelsReloadKey} />}
+            {KNOWLEDGE_UI && isOwner && user && <KnowledgeSection projectId={id} userId={user.id} />}
             {CODE_VIEW && isOwner && user && <CodeSection projectId={id} projectTitle={project.title} userId={user.id} />}
             {isOwner && user && (
               <DomainSection

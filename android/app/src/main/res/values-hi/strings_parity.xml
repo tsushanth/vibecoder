@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">टेक्स्ट का रंग</string>
     <string name="visual_edit_background">बैकग्राउंड</string>
     <string name="visual_edit_hint">हर बदलाव इस एलिमेंट में बदलाव के रूप में भेजा जाता है और एक बदलाव के रूप में गिना जाता है। आप नीचे इसके लिए कोई बदलाव टाइप भी कर सकते हैं।</string>
+    <string name="knowledge_title">हर बदलाव के लिए निर्देश</string>
+    <string name="knowledge_hint">वे बातें लिखें जिन्हें बिल्डर को इस ऐप के लिए हमेशा मानना चाहिए, जैसे उसका नाम, लहजा, रंग या वर्तनी। ये आपके हर बदलाव के साथ भेजे जाते हैं।</string>
+    <string name="knowledge_placeholder">उदाहरण: दुकान का नाम Fern &amp; Co है। ब्रिटिश वर्तनी का उपयोग करें। हरे रंग रखें।</string>
+    <string name="knowledge_count">%2$d में से %1$d अक्षर</string>
+    <string name="knowledge_save">निर्देश सहेजें</string>
+    <string name="knowledge_saving">सहेजा जा रहा है</string>
+    <string name="knowledge_saved">सहेजा गया। आपका अगला बदलाव इन निर्देशों का पालन करेगा।</string>
+    <string name="knowledge_error_sign_in">निर्देश बदलने के लिए कृपया फिर से साइन इन करें।</string>
+    <string name="knowledge_error_too_long">कृपया निर्देश 1500 अक्षरों से कम रखें।</string>
+    <string name="knowledge_error_code">कृपया कोड पेस्ट करने के बजाय निर्देश सरल भाषा में लिखें।</string>
+    <string name="knowledge_error_url">कृपया वेब पते पेस्ट करने के बजाय निर्देश अपने शब्दों में लिखें।</string>
+    <string name="knowledge_error_secret">निर्देशों में कोई कुंजी या पासवर्ड लग रहा है। उसे हटाएँ और कुंजियाँ ऐप पेज पर जोड़ें।</string>
+    <string name="knowledge_error_other">निर्देश सहेजे नहीं जा सके। कृपया फिर से कोशिश करें।</string>
 </resources>

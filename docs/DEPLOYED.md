@@ -1,5 +1,19 @@
 # Deployed releases (Play)
 
+## 2026-12-22 ~04:20 UTC Visual edit: API v175, web v68, deploy-server v31 (PR #582)
+
+- main **c5ecad9b** (#582). All three deployed with `flyctl deploy --remote-only` from a clean detached worktree of c5ecad9b
+  (`backend/` tree 32d45bcd, `web/` tree 832fa025, `deploy-server/` tree 208cb9a2, all equal to origin/main).
+  - **vibecoder-api** v174 -> **v175**, image `registry.fly.io/vibecoder-api:deployment-01MADZRRA5D894EYPT90AP0JK1` (tweak `via`
+    accepts `visual_edit`). /api/health 200.
+  - **vibebuild-web** v67 -> **v68**, image `registry.fly.io/vibebuild-web:deployment-01MADZRRABBHT7JGQDGX1XRS4X` (Select in the preview).
+  - **vibecoder-deploy** v30 -> **v31**, image `registry.fly.io/vibecoder-deploy:deployment-01MADZRRANP038M751Z45CRQSW` (preview
+    reporter answers pick-start from the builder page).
+- claudevin `deploy-notes` run first; its flagged PRs (#574, #576) are other sessions' Android/enjoy changes, not checked here.
+- Android behind `ParityFlags.VISUAL_EDIT=false` in release.
+- Rollback: API v174 image `deployment-01MADSC8VF0R2M6HRRQAVC9KP9`, web v67 image `deployment-01MADSDAHR7W3YNW12DKNVHYXF`,
+  deploy-server v30 image `deployment-01MA53WEWT67S1DCZBYTGDWNED`. The picker is inert unless the builder page sends pick-start.
+
 ## 2026-12-21 ~20:05 UTC Plan first (edited outline, change plan): API v174, web v67 (PR #581)
 
 - main **f160bf86** (#581). Both deployed with `flyctl deploy --remote-only` from a clean detached worktree of f160bf86 (`backend/` tree

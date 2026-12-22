@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Barva besedila</string>
     <string name="visual_edit_background">Ozadje</string>
     <string name="visual_edit_hint">Vsako urejanje se pošlje kot sprememba tega elementa in se šteje kot sprememba. Spremembo zanj lahko vnesete tudi spodaj.</string>
+    <string name="knowledge_title">Navodila za vsako spremembo</string>
+    <string name="knowledge_hint">Napišite, česar naj se graditelj vedno drži pri tej aplikaciji, na primer ime, ton, barve ali črkovanje. Pošljejo se ob vsaki spremembi, ki jo naredite.</string>
+    <string name="knowledge_placeholder">Na primer: Trgovina se imenuje Fern &amp; Co. Uporabljaj britansko črkovanje. Ohrani zelene barve.</string>
+    <string name="knowledge_count">%1$d od %2$d znakov</string>
+    <string name="knowledge_save">Shrani navodila</string>
+    <string name="knowledge_saving">Shranjevanje</string>
+    <string name="knowledge_saved">Shranjeno. Vaša naslednja sprememba bo upoštevala ta navodila.</string>
+    <string name="knowledge_error_sign_in">Za spremembo navodil se znova prijavite.</string>
+    <string name="knowledge_error_too_long">Navodila naj bodo krajša od 1500 znakov.</string>
+    <string name="knowledge_error_code">Navodila napišite v preprostem jeziku, namesto da prilepite kodo.</string>
+    <string name="knowledge_error_url">Navodila napišite s svojimi besedami, namesto da prilepite spletne naslove.</string>
+    <string name="knowledge_error_secret">Navodila očitno vsebujejo ključ ali geslo. Odstranite ga in dodajte ključe na strani aplikacije.</string>
+    <string name="knowledge_error_other">Navodil ni bilo mogoče shraniti. Poskusite znova.</string>
 </resources>

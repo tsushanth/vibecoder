@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">رنگ متن</string>
     <string name="visual_edit_background">پس‌زمینه</string>
     <string name="visual_edit_hint">هر ویرایش به‌صورت یک تغییر برای این عنصر ارسال می‌شود و یک تغییر به حساب می‌آید. همچنین می‌توانید در پایین یک تغییر برای آن بنویسید.</string>
+    <string name="knowledge_title">دستورالعمل برای هر تغییر</string>
+    <string name="knowledge_hint">مواردی را بنویسید که سازنده باید همیشه برای این برنامه رعایت کند، مانند نام، لحن، رنگ‌ها یا املا. این موارد با هر تغییری که می‌دهید ارسال می‌شوند.</string>
+    <string name="knowledge_placeholder">مثلاً: نام فروشگاه Fern &amp; Co است. از املای بریتانیایی استفاده کن. رنگ‌های سبز را حفظ کن.</string>
+    <string name="knowledge_count">%1$d از %2$d نویسه</string>
+    <string name="knowledge_save">ذخیره دستورالعمل‌ها</string>
+    <string name="knowledge_saving">در حال ذخیره</string>
+    <string name="knowledge_saved">ذخیره شد. تغییر بعدی شما از این دستورالعمل‌ها پیروی می‌کند.</string>
+    <string name="knowledge_error_sign_in">برای تغییر دستورالعمل‌ها لطفاً دوباره وارد شوید.</string>
+    <string name="knowledge_error_too_long">لطفاً دستورالعمل‌ها را کمتر از ۱۵۰۰ نویسه نگه دارید.</string>
+    <string name="knowledge_error_code">لطفاً دستورالعمل‌ها را به زبان ساده بنویسید و کد جای‌گذاری نکنید.</string>
+    <string name="knowledge_error_url">لطفاً دستورالعمل‌ها را با کلمات خودتان بنویسید و آدرس وب جای‌گذاری نکنید.</string>
+    <string name="knowledge_error_secret">به نظر می‌رسد دستورالعمل‌ها شامل کلید یا گذرواژه است. آن را حذف کنید و کلیدها را در صفحه برنامه اضافه کنید.</string>
+    <string name="knowledge_error_other">دستورالعمل‌ها ذخیره نشدند. لطفاً دوباره تلاش کنید.</string>
 </resources>

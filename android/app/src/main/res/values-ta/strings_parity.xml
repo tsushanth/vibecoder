@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">உரையின் நிறம்</string>
     <string name="visual_edit_background">பின்னணி</string>
     <string name="visual_edit_hint">ஒவ்வொரு திருத்தமும் இந்த உறுப்புக்கான மாற்றமாக அனுப்பப்படும், மேலும் ஒரு மாற்றமாக கணக்கிடப்படும். கீழே அதற்கான மாற்றத்தையும் தட்டச்சு செய்யலாம்.</string>
+    <string name="knowledge_title">ஒவ்வொரு மாற்றத்துக்கான வழிமுறைகள்</string>
+    <string name="knowledge_hint">இந்த ஆப்ஸுக்கு பில்டர் எப்போதும் பின்பற்ற வேண்டியவற்றை எழுதுங்கள், எடுத்துக்காட்டாக பெயர், தொனி, நிறங்கள் அல்லது எழுத்துப்பிழை விதிகள். நீங்கள் செய்யும் ஒவ்வொரு மாற்றத்துடனும் இவை அனுப்பப்படும்.</string>
+    <string name="knowledge_placeholder">எடுத்துக்காட்டு: கடையின் பெயர் Fern &amp; Co. பிரிட்டிஷ் எழுத்துவடிவத்தைப் பயன்படுத்தவும். பச்சை நிறங்களை வைத்திருக்கவும்.</string>
+    <string name="knowledge_count">%2$d எழுத்துகளில் %1$d</string>
+    <string name="knowledge_save">வழிமுறைகளைச் சேமி</string>
+    <string name="knowledge_saving">சேமிக்கிறது</string>
+    <string name="knowledge_saved">சேமிக்கப்பட்டது. உங்கள் அடுத்த மாற்றம் இந்த வழிமுறைகளைப் பின்பற்றும்.</string>
+    <string name="knowledge_error_sign_in">வழிமுறைகளை மாற்ற, மீண்டும் உள்நுழையவும்.</string>
+    <string name="knowledge_error_too_long">வழிமுறைகளை 1500 எழுத்துகளுக்குள் வைத்திருக்கவும்.</string>
+    <string name="knowledge_error_code">குறியீட்டை ஒட்டாமல், வழிமுறைகளை எளிய மொழியில் எழுதவும்.</string>
+    <string name="knowledge_error_url">இணைய முகவரிகளை ஒட்டாமல், வழிமுறைகளை உங்கள் சொந்த வார்த்தைகளில் எழுதவும்.</string>
+    <string name="knowledge_error_secret">வழிமுறைகளில் ஒரு கீ அல்லது கடவுச்சொல் இருப்பது போல் தெரிகிறது. அதை நீக்கிவிட்டு, கீகளை ஆப் பக்கத்தில் சேர்க்கவும்.</string>
+    <string name="knowledge_error_other">வழிமுறைகளைச் சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
 </resources>

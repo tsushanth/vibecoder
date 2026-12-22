@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Testuaren kolorea</string>
     <string name="visual_edit_background">Atzeko planoa</string>
     <string name="visual_edit_hint">Edizio bakoitza elementu honi egindako aldaketa gisa bidaltzen da eta aldaketa gisa zenbatzen da. Behean ere idatz dezakezu horretarako aldaketa bat.</string>
+    <string name="knowledge_title">Aldaketa bakoitzerako jarraibideak</string>
+    <string name="knowledge_hint">Idatzi eraikitzaileak aplikazio honetan beti bete behar duena, adibidez izena, tonua, koloreak edo ortografia. Egiten duzun aldaketa guztiekin batera bidaltzen dira.</string>
+    <string name="knowledge_placeholder">Adibidez: Dendaren izena Fern &amp; Co da. Erabili ortografia britainiarra. Mantendu kolore berdeak.</string>
+    <string name="knowledge_count">%1$d / %2$d karaktere</string>
+    <string name="knowledge_save">Gorde jarraibideak</string>
+    <string name="knowledge_saving">Gordetzen</string>
+    <string name="knowledge_saved">Gordeta. Zure hurrengo aldaketak jarraibide hauek jarraituko ditu.</string>
+    <string name="knowledge_error_sign_in">Hasi saioa berriro jarraibideak aldatzeko.</string>
+    <string name="knowledge_error_too_long">Mantendu jarraibideak 1500 karaktere baino gutxiagotan.</string>
+    <string name="knowledge_error_code">Idatzi jarraibideak hizkuntza arruntean, kodea itsatsi beharrean.</string>
+    <string name="knowledge_error_url">Idatzi jarraibideak zure hitzekin, web-helbideak itsatsi beharrean.</string>
+    <string name="knowledge_error_secret">Jarraibideek gako bat edo pasahitz bat dutela dirudi. Kendu eta gehitu gakoak aplikazioaren orrian.</string>
+    <string name="knowledge_error_other">Ezin izan dira jarraibideak gorde. Saiatu berriro.</string>
 </resources>

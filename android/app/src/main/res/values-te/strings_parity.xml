@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">టెక్స్ట్ రంగు</string>
     <string name="visual_edit_background">నేపథ్యం</string>
     <string name="visual_edit_hint">ప్రతి సవరణ ఈ ఎలిమెంట్‌కు మార్పుగా పంపబడుతుంది మరియు ఒక మార్పుగా లెక్కించబడుతుంది. దాని కోసం మార్పును దిగువన కూడా టైప్ చేయవచ్చు.</string>
+    <string name="knowledge_title">ప్రతి మార్పు కోసం సూచనలు</string>
+    <string name="knowledge_hint">ఈ యాప్ కోసం బిల్డర్ ఎల్లప్పుడూ పాటించాల్సిన విషయాలను రాయండి, ఉదాహరణకు పేరు, శైలి, రంగులు లేదా స్పెల్లింగ్. మీరు చేసే ప్రతి మార్పుతో ఇవి పంపబడతాయి.</string>
+    <string name="knowledge_placeholder">ఉదాహరణకు: షాప్ పేరు Fern &amp; Co. బ్రిటిష్ స్పెల్లింగ్ ఉపయోగించండి. ఆకుపచ్చ రంగులను ఉంచండి.</string>
+    <string name="knowledge_count">%2$d అక్షరాలలో %1$d</string>
+    <string name="knowledge_save">సూచనలను సేవ్ చేయండి</string>
+    <string name="knowledge_saving">సేవ్ అవుతోంది</string>
+    <string name="knowledge_saved">సేవ్ అయింది. మీ తదుపరి మార్పు ఈ సూచనలను పాటిస్తుంది.</string>
+    <string name="knowledge_error_sign_in">సూచనలను మార్చడానికి దయచేసి మళ్లీ సైన్ ఇన్ చేయండి.</string>
+    <string name="knowledge_error_too_long">దయచేసి సూచనలను 1500 అక్షరాలలోపు ఉంచండి.</string>
+    <string name="knowledge_error_code">కోడ్‌ను పేస్ట్ చేయకుండా, సూచనలను సాధారణ భాషలో రాయండి.</string>
+    <string name="knowledge_error_url">వెబ్ అడ్రస్‌లను పేస్ట్ చేయకుండా, సూచనలను మీ సొంత మాటల్లో రాయండి.</string>
+    <string name="knowledge_error_secret">సూచనలలో కీ లేదా పాస్‌వర్డ్ ఉన్నట్లు ఉంది. దాన్ని తీసివేసి, కీలను యాప్ పేజీలో జోడించండి.</string>
+    <string name="knowledge_error_other">సూచనలను సేవ్ చేయలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
 </resources>

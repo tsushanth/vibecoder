@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Цвят на текста</string>
     <string name="visual_edit_background">Фон</string>
     <string name="visual_edit_hint">Всяка редакция се изпраща като промяна на този елемент и се брои за промяна. Можете също да въведете промяна за него по-долу.</string>
+    <string name="knowledge_title">Инструкции за всяка промяна</string>
+    <string name="knowledge_hint">Напишете неща, които създателят трябва винаги да спазва за това приложение, като име, тон, цветове или правопис. Те се изпращат с всяка промяна, която правите.</string>
+    <string name="knowledge_placeholder">Например: Магазинът се казва Fern &amp; Co. Използвай британски правопис. Запази зелените цветове.</string>
+    <string name="knowledge_count">%1$d от %2$d знака</string>
+    <string name="knowledge_save">Запази инструкциите</string>
+    <string name="knowledge_saving">Запазване</string>
+    <string name="knowledge_saved">Запазено. Следващата ви промяна ще следва тези инструкции.</string>
+    <string name="knowledge_error_sign_in">Моля, влезте отново, за да промените инструкциите.</string>
+    <string name="knowledge_error_too_long">Моля, запазете инструкциите под 1500 знака.</string>
+    <string name="knowledge_error_code">Моля, напишете инструкциите на обикновен език, вместо да поставяте код.</string>
+    <string name="knowledge_error_url">Моля, напишете инструкциите със свои думи, вместо да поставяте уеб адреси.</string>
+    <string name="knowledge_error_secret">Изглежда, че инструкциите съдържат ключ или парола. Премахнете го и добавете ключовете на страницата на приложението.</string>
+    <string name="knowledge_error_other">Инструкциите не можаха да бъдат запазени. Моля, опитайте отново.</string>
 </resources>

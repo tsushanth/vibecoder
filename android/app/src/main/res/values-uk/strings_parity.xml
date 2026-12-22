@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Колір тексту</string>
     <string name="visual_edit_background">Тло</string>
     <string name="visual_edit_hint">Кожне редагування надсилається як зміна цього елемента й зараховується як одна зміна. Ви також можете ввести зміну для нього нижче.</string>
+    <string name="knowledge_title">Інструкції для кожної зміни</string>
+    <string name="knowledge_hint">Напишіть, чого конструктор має завжди дотримуватися для цього застосунку, наприклад назву, тон, кольори чи правопис. Їх надсилають з кожною вашою зміною.</string>
+    <string name="knowledge_placeholder">Наприклад: Магазин називається Fern &amp; Co. Використовуй британський правопис. Залиш зелені кольори.</string>
+    <string name="knowledge_count">%1$d із %2$d символів</string>
+    <string name="knowledge_save">Зберегти інструкції</string>
+    <string name="knowledge_saving">Збереження</string>
+    <string name="knowledge_saved">Збережено. Ваша наступна зміна дотримуватиметься цих інструкцій.</string>
+    <string name="knowledge_error_sign_in">Увійдіть знову, щоб змінити інструкції.</string>
+    <string name="knowledge_error_too_long">Інструкції мають містити менше ніж 1500 символів.</string>
+    <string name="knowledge_error_code">Напишіть інструкції простою мовою замість вставлення коду.</string>
+    <string name="knowledge_error_url">Напишіть інструкції своїми словами замість вставлення веб-адрес.</string>
+    <string name="knowledge_error_secret">Схоже, інструкції містять ключ або пароль. Видаліть його й додайте ключі на сторінці застосунку.</string>
+    <string name="knowledge_error_other">Не вдалося зберегти інструкції. Спробуйте ще раз.</string>
 </resources>

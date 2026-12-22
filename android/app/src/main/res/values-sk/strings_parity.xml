@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Farba textu</string>
     <string name="visual_edit_background">Pozadie</string>
     <string name="visual_edit_hint">Každá úprava sa odošle ako zmena tohto prvku a počíta sa ako zmena. Zmenu preň môžete zadať aj nižšie.</string>
+    <string name="knowledge_title">Pokyny pre každú zmenu</string>
+    <string name="knowledge_hint">Napíšte, čo má tvorca vždy dodržiavať pri tejto aplikácii, napríklad názov, tón, farby alebo pravopis. Odosielajú sa pri každej zmene, ktorú urobíte.</string>
+    <string name="knowledge_placeholder">Napríklad: Obchod sa volá Fern &amp; Co. Používaj britský pravopis. Zachovaj zelené farby.</string>
+    <string name="knowledge_count">%1$d z %2$d znakov</string>
+    <string name="knowledge_save">Uložiť pokyny</string>
+    <string name="knowledge_saving">Ukladá sa</string>
+    <string name="knowledge_saved">Uložené. Vaša ďalšia zmena bude dodržiavať tieto pokyny.</string>
+    <string name="knowledge_error_sign_in">Ak chcete zmeniť pokyny, prihláste sa znova.</string>
+    <string name="knowledge_error_too_long">Pokyny musia mať menej ako 1500 znakov.</string>
+    <string name="knowledge_error_code">Napíšte pokyny bežným jazykom namiesto vkladania kódu.</string>
+    <string name="knowledge_error_url">Napíšte pokyny vlastnými slovami namiesto vkladania webových adries.</string>
+    <string name="knowledge_error_secret">Pokyny zrejme obsahujú kľúč alebo heslo. Odstráňte ho a kľúče pridajte na stránke aplikácie.</string>
+    <string name="knowledge_error_other">Pokyny sa nepodarilo uložiť. Skúste to znova.</string>
 </resources>

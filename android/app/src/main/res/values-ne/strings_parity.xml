@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">पाठको रङ</string>
     <string name="visual_edit_background">पृष्ठभूमि</string>
     <string name="visual_edit_hint">प्रत्येक सम्पादन यस तत्वमा परिवर्तनका रूपमा पठाइन्छ र एउटा परिवर्तनका रूपमा गनिन्छ। तपाईं तल यसका लागि परिवर्तन टाइप पनि गर्न सक्नुहुन्छ।</string>
+    <string name="knowledge_title">हरेक परिवर्तनका लागि निर्देशनहरू</string>
+    <string name="knowledge_hint">यस एपका लागि बिल्डरले सधैं पालना गर्नुपर्ने कुराहरू लेख्नुहोस्, जस्तै नाम, शैली, रङ वा हिज्जे। तपाईंले गर्ने हरेक परिवर्तनसँगै यी पठाइन्छन्।</string>
+    <string name="knowledge_placeholder">उदाहरणका लागि: पसलको नाम Fern &amp; Co. हो। बेलायती हिज्जे प्रयोग गर्नुहोस्। हरियो रङ राख्नुहोस्।</string>
+    <string name="knowledge_count">%2$d वर्णमध्ये %1$d</string>
+    <string name="knowledge_save">निर्देशनहरू सुरक्षित गर्नुहोस्</string>
+    <string name="knowledge_saving">सुरक्षित गर्दै</string>
+    <string name="knowledge_saved">सुरक्षित गरियो। तपाईंको अर्को परिवर्तनले यी निर्देशनहरू पालना गर्नेछ।</string>
+    <string name="knowledge_error_sign_in">निर्देशनहरू परिवर्तन गर्न कृपया फेरि साइन इन गर्नुहोस्।</string>
+    <string name="knowledge_error_too_long">कृपया निर्देशनहरू १५०० वर्णभन्दा कम राख्नुहोस्।</string>
+    <string name="knowledge_error_code">कृपया कोड टाँस्नुको सट्टा निर्देशनहरू सरल भाषामा लेख्नुहोस्।</string>
+    <string name="knowledge_error_url">कृपया वेब ठेगानाहरू टाँस्नुको सट्टा निर्देशनहरू आफ्नै शब्दमा लेख्नुहोस्।</string>
+    <string name="knowledge_error_secret">निर्देशनहरूमा कुञ्जी वा पासवर्ड भएजस्तो देखिन्छ। त्यसलाई हटाउनुहोस् र कुञ्जीहरू एप पेजमा थप्नुहोस्।</string>
+    <string name="knowledge_error_other">निर्देशनहरू सुरक्षित गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।</string>
 </resources>

@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Matn rangi</string>
     <string name="visual_edit_background">Fon</string>
     <string name="visual_edit_hint">Har bir tahrir shu element uchun o‘zgarish sifatida yuboriladi va bitta o‘zgarish hisoblanadi. Quyida u uchun o‘zgarishni yozishingiz ham mumkin.</string>
+    <string name="knowledge_title">Har bir o‘zgarish uchun ko‘rsatmalar</string>
+    <string name="knowledge_hint">Quruvchi ushbu ilova uchun doim amal qilishi kerak bo‘lgan narsalarni yozing, masalan, nomi, ohangi, ranglari yoki imlosi. Ular siz kiritadigan har bir o‘zgarish bilan birga yuboriladi.</string>
+    <string name="knowledge_placeholder">Masalan: Do‘kon nomi Fern &amp; Co. Britaniya imlosidan foydalan. Yashil ranglarni saqla.</string>
+    <string name="knowledge_count">%1$d / %2$d belgi</string>
+    <string name="knowledge_save">Ko‘rsatmalarni saqlash</string>
+    <string name="knowledge_saving">Saqlanmoqda</string>
+    <string name="knowledge_saved">Saqlandi. Keyingi o‘zgarishingiz shu ko‘rsatmalarga amal qiladi.</string>
+    <string name="knowledge_error_sign_in">Ko‘rsatmalarni o‘zgartirish uchun qaytadan kiring.</string>
+    <string name="knowledge_error_too_long">Ko‘rsatmalar 1500 belgidan oshmasin.</string>
+    <string name="knowledge_error_code">Kodni qo‘ymasdan, ko‘rsatmalarni oddiy tilda yozing.</string>
+    <string name="knowledge_error_url">Veb manzillarni qo‘ymasdan, ko‘rsatmalarni o‘z so‘zlaringiz bilan yozing.</string>
+    <string name="knowledge_error_secret">Ko‘rsatmalarda kalit yoki parol bor ko‘rinadi. Uni olib tashlang va kalitlarni ilova sahifasida qo‘shing.</string>
+    <string name="knowledge_error_other">Ko‘rsatmalar saqlanmadi. Qayta urinib ko‘ring.</string>
 </resources>

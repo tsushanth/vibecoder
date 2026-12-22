@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Culoarea textului</string>
     <string name="visual_edit_background">Fundal</string>
     <string name="visual_edit_hint">Fiecare editare este trimisă ca o modificare a acestui element și contează ca o modificare. Poțiscrie și mai jos o modificare pentru el.</string>
+    <string name="knowledge_title">Instrucțiuni pentru fiecare modificare</string>
+    <string name="knowledge_hint">Scrie ce trebuie să respecte mereu generatorul pentru această aplicație, precum numele, tonul, culorile sau ortografia. Sunt trimise cu fiecare modificare pe care o faci.</string>
+    <string name="knowledge_placeholder">De exemplu: Magazinul se numește Fern &amp; Co. Folosește ortografia britanică. Păstrează culorile verzi.</string>
+    <string name="knowledge_count">%1$d din %2$d caractere</string>
+    <string name="knowledge_save">Salvează instrucțiunile</string>
+    <string name="knowledge_saving">Se salvează</string>
+    <string name="knowledge_saved">Salvat. Următoarea ta modificare va urma aceste instrucțiuni.</string>
+    <string name="knowledge_error_sign_in">Autentifică-te din nou pentru a modifica instrucțiunile.</string>
+    <string name="knowledge_error_too_long">Păstrează instrucțiunile sub 1500 de caractere.</string>
+    <string name="knowledge_error_code">Scrie instrucțiunile în limbaj simplu, nu lipi cod.</string>
+    <string name="knowledge_error_url">Scrie instrucțiunile cu propriile cuvinte, nu lipi adrese web.</string>
+    <string name="knowledge_error_secret">Instrucțiunile par să conțină o cheie sau o parolă. Șterge-o și adaugă cheile pe pagina aplicației.</string>
+    <string name="knowledge_error_other">Nu s-au putut salva instrucțiunile. Încearcă din nou.</string>
 </resources>

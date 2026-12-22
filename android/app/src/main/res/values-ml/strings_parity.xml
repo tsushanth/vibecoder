@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">വാചകത്തിന്റെ നിറം</string>
     <string name="visual_edit_background">പശ്ചാത്തലം</string>
     <string name="visual_edit_hint">ഓരോ എഡിറ്റും ഈ ഘടകത്തിനുള്ള മാറ്റമായി അയയ്ക്കുകയും ഒരു മാറ്റമായി കണക്കാക്കുകയും ചെയ്യും. ഇതിനുള്ള മാറ്റം താഴെ ടൈപ്പ് ചെയ്യുകയും ചെയ്യാം.</string>
+    <string name="knowledge_title">ഓരോ മാറ്റത്തിനുമുള്ള നിർദ്ദേശങ്ങൾ</string>
+    <string name="knowledge_hint">പേര്, ടോൺ, നിറങ്ങൾ, അക്ഷരശുദ്ധി എന്നിവ പോലെ ഈ ആപ്പിനായി ബിൽഡർ എപ്പോഴും പാലിക്കേണ്ട കാര്യങ്ങൾ എഴുതുക. നിങ്ങൾ വരുത്തുന്ന ഓരോ മാറ്റത്തിനുമൊപ്പം ഇവ അയയ്ക്കും.</string>
+    <string name="knowledge_placeholder">ഉദാഹരണം: കടയുടെ പേര് Fern &amp; Co. എന്നാണ്. ബ്രിട്ടീഷ് അക്ഷരവിന്യാസം ഉപയോഗിക്കുക. പച്ച നിറങ്ങൾ നിലനിർത്തുക.</string>
+    <string name="knowledge_count">%2$d അക്ഷരങ്ങളിൽ %1$d</string>
+    <string name="knowledge_save">നിർദ്ദേശങ്ങൾ സേവ് ചെയ്യുക</string>
+    <string name="knowledge_saving">സേവ് ചെയ്യുന്നു</string>
+    <string name="knowledge_saved">സേവ് ചെയ്തു. നിങ്ങളുടെ അടുത്ത മാറ്റം ഈ നിർദ്ദേശങ്ങൾ പാലിക്കും.</string>
+    <string name="knowledge_error_sign_in">നിർദ്ദേശങ്ങൾ മാറ്റാൻ വീണ്ടും സൈൻ ഇൻ ചെയ്യുക.</string>
+    <string name="knowledge_error_too_long">നിർദ്ദേശങ്ങൾ 1500 അക്ഷരങ്ങളിൽ താഴെ ആക്കുക.</string>
+    <string name="knowledge_error_code">കോഡ് പേസ്റ്റ് ചെയ്യുന്നതിന് പകരം നിർദ്ദേശങ്ങൾ ലളിതമായ ഭാഷയിൽ എഴുതുക.</string>
+    <string name="knowledge_error_url">വെബ് വിലാസങ്ങൾ പേസ്റ്റ് ചെയ്യുന്നതിന് പകരം നിർദ്ദേശങ്ങൾ സ്വന്തം വാക്കുകളിൽ എഴുതുക.</string>
+    <string name="knowledge_error_secret">നിർദ്ദേശങ്ങളിൽ ഒരു കീയോ പാസ്‌വേഡോ ഉള്ളതായി തോന്നുന്നു. അത് നീക്കം ചെയ്ത് കീകൾ ആപ്പ് പേജിൽ ചേർക്കുക.</string>
+    <string name="knowledge_error_other">നിർദ്ദേശങ്ങൾ സേവ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
 </resources>

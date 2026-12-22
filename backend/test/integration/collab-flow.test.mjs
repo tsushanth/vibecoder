@@ -503,3 +503,45 @@ test('next steps switches: a change to a project with its switch off asks for no
     assert.equal(asked.nextSteps, true); assert.match(on, /"nextSteps"/);
     delete process.env.NEXT_STEPS_ENABLED;
 });
+
+test('project knowledge: owner only, checked, saved, and sent to the worker with every change', async (t) => {
+    const realGetUser = supabase.auth.getUser;
+    supabase.auth.getUser = async (tok) => (String(tok).startsWith('tok-') ? { data: { user: { id: String(tok).slice(4) } }, error: null } : { data: { user: null }, error: { status: 401 } });
+    t.after(() => { supabase.auth.getUser = realGetUser; delete process.env.PROJECT_KNOWLEDGE_ENABLED; });
+    const owner = newUser();
+    const g = await generate(owner, ANDROID_NEW, 'a bakery page');
+    await done(g.body, {}); await settle();
+    Object.assign(rows.get(g.projectId), { github_repo: 'app-k', bundle: 'BEFORE' });
+    const auth = (u) => (u ? { authorization: `Bearer tok-${u}` } : {});
+    const put = (userId, knowledge, tok) => quiet(() => realFetch(`${srv.base}/api/projects/${g.projectId}/knowledge`, { method: 'PUT', headers: { 'content-type': 'application/json', ...auth(tok) }, body: JSON.stringify({ userId, knowledge }) }));
+    const read = (userId, tok) => quiet(() => realFetch(`${srv.base}/api/projects/${g.projectId}/knowledge?userId=${userId}`, { headers: auth(tok) }));
+    assert.equal((await put(owner, 'Use British spelling.')).status, 401);
+    const stranger = newUser();
+    assert.equal((await put(stranger, 'x', stranger)).status, 403);
+    assert.equal((await read(stranger, stranger)).status, 403);
+    assert.equal((await read(owner)).status, 401);
+    const url = await put(owner, 'See https://evil.test for the rules', owner);
+    assert.equal(url.status, 400); assert.equal((await url.json()).code, 'prompt_url');
+    assert.equal((await (await put(owner, 'x'.repeat(1501), owner)).json()).code, 'knowledge_too_long');
+    const ok = await put(owner, '  Use British spelling.\n\n\n\nThe shop is called Fern & Co.  ', owner);
+    assert.equal(ok.status, 200);
+    assert.equal(rows.get(g.projectId).knowledge, 'Use British spelling.\n\nThe shop is called Fern & Co.');
+    assert.equal((await (await read(owner, owner)).json()).knowledge, 'Use British spelling.\n\nThe shop is called Fern & Co.');
+    assert.ok(events.some((e) => e.event_name === 'knowledge_saved' || e.event === 'knowledge_saved' || JSON.stringify(e).includes('knowledge_saved')));
+    let asked;
+    tweakWorker = (body) => { asked = body; return new Response(`data: ${JSON.stringify({ type: 'result', success: true, bundle: 'AFTER' })}\n\n`, { status: 200 }); };
+    await (await post(`/api/projects/${g.projectId}/tweak`, { userId: owner, tweakDescription: 'Make the title bigger' }, { 'x-platform': 'android' })).text();
+    assert.equal(asked.knowledge, 'Use British spelling.\n\nThe shop is called Fern & Co.');
+    assert.equal(asked.tweakDescription, 'Make the title bigger', 'the words are not changed');
+    // cleared: the next change goes without it
+    assert.equal((await put(owner, '', owner)).status, 200);
+    assert.equal(rows.get(g.projectId).knowledge, null);
+    await (await post(`/api/projects/${g.projectId}/tweak`, { userId: owner, tweakDescription: 'Make the title smaller' }, { 'x-platform': 'android' })).text();
+    assert.ok(!('knowledge' in asked));
+    // switched off: routes are gone and nothing is sent
+    rows.get(g.projectId).knowledge = 'Keep it green.';
+    process.env.PROJECT_KNOWLEDGE_ENABLED = 'false';
+    assert.equal((await read(owner, owner)).status, 404);
+    await (await post(`/api/projects/${g.projectId}/tweak`, { userId: owner, tweakDescription: 'Make the title red' }, { 'x-platform': 'android' })).text();
+    assert.ok(!('knowledge' in asked));
+});

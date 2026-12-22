@@ -31,6 +31,7 @@ import { checkAndRepair, createDayLedger, loopConfig, loopOutcome } from './lib/
 import { readProject, writeFiles } from './lib/files.js';
 import { makeOutcomeLogger } from './lib/outcome.js';
 import { scrubSecrets } from './lib/scrub.js';
+import { withKnowledge } from './lib/knowledge.js';
 import { loadVibeSdk, loadVibeVerifySdk, injectSdk, withVibeRules } from './lib/vibe.js';
 import { flagOn, withAuthCodeRules, withAuthGoogleRules } from './lib/sdkflags.js';
 import { withPayHonestRules } from './lib/payhonest.js';
@@ -163,7 +164,7 @@ function useDirect() {
     return !!directLlm && DIRECT_PERCENT > 0 && Math.random() * 100 < DIRECT_PERCENT;
 }
 
-async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, open = false, notes = false, answer = false, nochange = false, words = null, requestId = null, stages = null }) {
+async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, open = false, notes = false, answer = false, nochange = false, words = null, requestId = null, stages = null, knowledge = null }) {
     let existing = null;
     let oversize = false; // over the whole-project limit: only the tool loop can take it
     let packConfig = null; // generation: there is no platform config; an edit is checked against the project's own
@@ -195,7 +196,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     // honest payments: what the creator wrote (and the app already holds) is the only source of payment details a page may show (PH10)
     const payKnownText = PAY_HONEST_ON ? `${safePrompt}\n${existing ? Object.values(existing).filter((c) => typeof c === 'string').join('\n') : ''}` : '';
     const payChanged = (files) => (existing ? Object.keys(files).filter((p) => files[p] !== existing[p]) : undefined); // an edit: only what changed is judged
-    const rules = extras.rules(plan ? plan.rules(baseRules) : baseRules);
+    const rules = withKnowledge(extras.rules(plan ? plan.rules(baseRules) : baseRules), knowledge); // the maker's standing instructions (lib/knowledge.js), below the platform rules
     const browser = {}; // what the last browser check could do (lib/browsercheck.js checkSummary); stored on the project
     const checks = withAdminCheck((files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, screenValues: SCREEN_ON, authCode: AUTH_CODE_ON, payHonest: PAY_HONEST_ON, payKnownText, payChangedPaths: payChanged(files), status: browser }), { on: ADMIN_ON, maker: MAKER_ON });
     const checkDraft = extras.wrapCheck(plan ? async (files, at) => plan.check(files, await checks(files), at?.pass) : checks);
@@ -1018,7 +1019,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
             return sendError(`Failed to clone repo: ${err.message}`);
         }
 
-        fs.writeFileSync(path.join(projectDir, 'CLAUDE.md'), CLAUDE_MD + '\n## Tweak Task\nRead all existing files first. Make only the changes needed. Keep the app fully functional.\n');
+        fs.writeFileSync(path.join(projectDir, 'CLAUDE.md'), withKnowledge(CLAUDE_MD + '\n## Tweak Task\nRead all existing files first. Make only the changes needed. Keep the app fully functional.\n', req.body.knowledge));
 
         if (isSSE) res.write(`data: ${JSON.stringify({ type: 'status', phase: 'generate', message: 'Applying changes', detail: tweakDescription.substring(0, 60), progressPercent: 20 })}\n\n`);
 
@@ -1026,7 +1027,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
         const tweakPrompt = direct && req.body.answer === true ? tweakDescription.trim() : `The creator wants this change to their web app:\n\n"${tweakDescription.trim()}"\n\nRead all existing files first, then make ONLY the changes needed. Keep everything working.`;
 
         const result = direct
-            ? await runDirect({ kind: 'tweak', stages, prompt: tweakPrompt, words: tweakDescription, projectDir, projectId, requestId, notes: req.body.notes === true, answer: req.body.answer === true, nochange: req.body.nochange === true })
+            ? await runDirect({ kind: 'tweak', stages, prompt: tweakPrompt, words: tweakDescription, projectDir, projectId, requestId, notes: req.body.notes === true, answer: req.body.answer === true, nochange: req.body.nochange === true, knowledge: req.body.knowledge })
             : await runClaudeCommand(claudePath, tweakPrompt, projectDir, requestId, 12);
         outcome.run = result;
 

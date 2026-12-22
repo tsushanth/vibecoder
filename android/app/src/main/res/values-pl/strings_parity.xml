@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Kolor tekstu</string>
     <string name="visual_edit_background">Tło</string>
     <string name="visual_edit_hint">Każda edycja jest wysyłana jako zmiana tego elementu i liczy się jako zmiana. Możesz też poniżej wpisać zmianę dla tego elementu.</string>
+    <string name="knowledge_title">Instrukcje dla każdej zmiany</string>
+    <string name="knowledge_hint">Wpisz rzeczy, których kreator ma zawsze przestrzegać w tej aplikacji, np. nazwę, ton, kolory lub pisownię. Są wysyłane z każdą wprowadzaną zmianą.</string>
+    <string name="knowledge_placeholder">Na przykład: Sklep nazywa się Fern &amp; Co. Używaj brytyjskiej pisowni. Zachowaj zielone kolory.</string>
+    <string name="knowledge_count">%1$d z %2$d znaków</string>
+    <string name="knowledge_save">Zapisz instrukcje</string>
+    <string name="knowledge_saving">Zapisywanie</string>
+    <string name="knowledge_saved">Zapisano. Twoja następna zmiana będzie uwzględniać te instrukcje.</string>
+    <string name="knowledge_error_sign_in">Zaloguj się ponownie, aby zmienić instrukcje.</string>
+    <string name="knowledge_error_too_long">Instrukcje mogą mieć maksymalnie 1500 znaków.</string>
+    <string name="knowledge_error_code">Napisz instrukcje zwykłym językiem zamiast wklejać kod.</string>
+    <string name="knowledge_error_url">Napisz instrukcje własnymi słowami zamiast wklejać adresy internetowe.</string>
+    <string name="knowledge_error_secret">Instrukcje chyba zawierają klucz lub hasło. Usuń je i dodaj klucze na stronie aplikacji.</string>
+    <string name="knowledge_error_other">Nie udało się zapisać instrukcji. Spróbuj ponownie.</string>
 </resources>

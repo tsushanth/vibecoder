@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Warna teks</string>
     <string name="visual_edit_background">Latar belakang</string>
     <string name="visual_edit_hint">Setiap pengeditan dikirim sebagai perubahan pada elemen ini dan dihitung sebagai satu perubahan. Anda juga bisa mengetik perubahan untuknya di bawah.</string>
+    <string name="knowledge_title">Instruksi untuk setiap perubahan</string>
+    <string name="knowledge_hint">Tulis hal-hal yang harus selalu diikuti pembuat untuk aplikasi ini, seperti nama, gaya bahasa, warna, atau ejaan. Instruksi ini dikirim bersama setiap perubahan yang Anda buat.</string>
+    <string name="knowledge_placeholder">Contoh: Toko ini bernama Fern &amp; Co. Gunakan ejaan Inggris Britania. Pertahankan warna hijau.</string>
+    <string name="knowledge_count">%1$d dari %2$d karakter</string>
+    <string name="knowledge_save">Simpan instruksi</string>
+    <string name="knowledge_saving">Menyimpan</string>
+    <string name="knowledge_saved">Tersimpan. Perubahan berikutnya akan mengikuti instruksi ini.</string>
+    <string name="knowledge_error_sign_in">Silakan masuk lagi untuk mengubah instruksi.</string>
+    <string name="knowledge_error_too_long">Harap buat instruksi kurang dari 1500 karakter.</string>
+    <string name="knowledge_error_code">Tulis instruksi dengan bahasa biasa, jangan menempelkan kode.</string>
+    <string name="knowledge_error_url">Tulis instruksi dengan kata-kata Anda sendiri, jangan menempelkan alamat web.</string>
+    <string name="knowledge_error_secret">Instruksi tampaknya berisi kunci atau kata sandi. Hapus, lalu tambahkan kunci di halaman aplikasi.</string>
+    <string name="knowledge_error_other">Instruksi tidak dapat disimpan. Silakan coba lagi.</string>
 </resources>

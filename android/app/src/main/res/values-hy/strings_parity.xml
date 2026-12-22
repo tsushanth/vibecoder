@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Տեքստի գույնը</string>
     <string name="visual_edit_background">Ֆոն</string>
     <string name="visual_edit_hint">Յուրաքանչյուր փոփոխություն ուղարկվում է որպես այս տարրի փոփոխություն և հաշվվում է որպես մեկ փոփոխություն։ Դուք կարող եք նաև ներքևում մուտքագրել դրա փոփոխությունը։</string>
+    <string name="knowledge_title">Հրահանգներ յուրաքանչյուր փոփոխության համար</string>
+    <string name="knowledge_hint">Գրեք, թե ինչ պետք է միշտ հաշվի առնի կառուցողը այս հավելվածի համար, օրինակ՝ անունը, ոճը, գույները կամ ուղղագրությունը։ Դրանք ուղարկվում են ձեր յուրաքանչյուր փոփոխության հետ։</string>
+    <string name="knowledge_placeholder">Օրինակ՝ Խանութը կոչվում է Fern &amp; Co։ Օգտագործիր բրիտանական ուղղագրություն։ Թող կանաչ գույները մնան։</string>
+    <string name="knowledge_count">%1$d՝ %2$d նիշից</string>
+    <string name="knowledge_save">Պահել հրահանգները</string>
+    <string name="knowledge_saving">Պահվում է</string>
+    <string name="knowledge_saved">Պահվեց։ Ձեր հաջորդ փոփոխությունը կհետևի այս հրահանգներին։</string>
+    <string name="knowledge_error_sign_in">Հրահանգները փոխելու համար նորից մուտք գործեք։</string>
+    <string name="knowledge_error_too_long">Հրահանգները պետք է լինեն 1500 նիշից կարճ։</string>
+    <string name="knowledge_error_code">Հրահանգները գրեք պարզ լեզվով, կոդ մի տեղադրեք։</string>
+    <string name="knowledge_error_url">Հրահանգները գրեք ձեր բառերով, վեբ հասցեներ մի տեղադրեք։</string>
+    <string name="knowledge_error_secret">Թվում է՝ հրահանգները բանալի կամ գաղտնաբառ են պարունակում։ Հեռացրեք այն և բանալիները ավելացրեք հավելվածի էջում։</string>
+    <string name="knowledge_error_other">Չհաջողվեց պահել հրահանգները։ Նորից փորձեք։</string>
 </resources>

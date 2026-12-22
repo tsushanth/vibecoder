@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Màu chữ</string>
     <string name="visual_edit_background">Nền</string>
     <string name="visual_edit_hint">Mỗi chỉnh sửa được gửi dưới dạng một thay đổi cho phần tử này và được tính là một thay đổi. Bạn cũng có thể nhập thay đổi cho phần tử này bên dưới.</string>
+    <string name="knowledge_title">Hướng dẫn cho mọi thay đổi</string>
+    <string name="knowledge_hint">Hãy viết những điều trình tạo luôn cần tuân theo cho ứng dụng này, chẳng hạn như tên, giọng điệu, màu sắc hoặc chính tả. Chúng được gửi kèm với mỗi thay đổi bạn thực hiện.</string>
+    <string name="knowledge_placeholder">Ví dụ: Cửa hàng tên là Fern &amp; Co. Dùng chính tả Anh. Giữ các màu xanh lá.</string>
+    <string name="knowledge_count">%1$d/%2$d ký tự</string>
+    <string name="knowledge_save">Lưu hướng dẫn</string>
+    <string name="knowledge_saving">Đang lưu</string>
+    <string name="knowledge_saved">Đã lưu. Thay đổi tiếp theo của bạn sẽ làm theo các hướng dẫn này.</string>
+    <string name="knowledge_error_sign_in">Vui lòng đăng nhập lại để thay đổi hướng dẫn.</string>
+    <string name="knowledge_error_too_long">Vui lòng giữ hướng dẫn dưới 1500 ký tự.</string>
+    <string name="knowledge_error_code">Vui lòng viết hướng dẫn bằng ngôn ngữ thông thường thay vì dán mã.</string>
+    <string name="knowledge_error_url">Vui lòng viết hướng dẫn bằng lời của bạn thay vì dán địa chỉ web.</string>
+    <string name="knowledge_error_secret">Hướng dẫn có vẻ chứa khóa hoặc mật khẩu. Hãy xóa đi và thêm khóa ở trang ứng dụng.</string>
+    <string name="knowledge_error_other">Không thể lưu hướng dẫn. Vui lòng thử lại.</string>
 </resources>

@@ -35,6 +35,24 @@
       "apply": "Apply",
       "hint": "Each edit is sent as a change to this element and counts as a change.",
       "placeholder": "Describe a change for this element"
+    },
+    "knowledge": {
+      "title": "Instructions for every change",
+      "hint": "Write things the builder should always follow for this app, such as its name, tone, colours or spelling. They are sent with every change you make.",
+      "placeholder": "For example: The shop is called Fern & Co. Use British spelling. Keep the green colours.",
+      "count": "{count} of {max} characters",
+      "save": "Save instructions",
+      "saving": "Saving",
+      "saved": "Saved. Your next change will follow these instructions.",
+      "error": {
+        "signIn": "Please sign in again to change the instructions.",
+        "tooLong": "Please keep the instructions under 1500 characters.",
+        "code": "Please write the instructions in plain language instead of pasting code.",
+        "url": "Please write the instructions in your own words instead of pasting web addresses.",
+        "secret": "The instructions seem to contain a key or password. Remove it and add keys on the app page instead.",
+        "unknown": "Could not save the instructions. Please try again.",
+        "network": "No connection. Please try again."
+      }
     }
   }
 }

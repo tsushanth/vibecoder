@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Боја текста</string>
     <string name="visual_edit_background">Позадина</string>
     <string name="visual_edit_hint">Свака измена се шаље као промена овог елемента и рачуна се као једна промена. Промену за њега можете да унесете и испод.</string>
+    <string name="knowledge_title">Упутства за сваку измену</string>
+    <string name="knowledge_hint">Напишите шта градитељ увек треба да поштује за ову апликацију, као што су назив, тон, боје или правопис. Шаљу се уз сваку измену коју направите.</string>
+    <string name="knowledge_placeholder">На пример: Продавница се зове Fern &amp; Co. Користи британски правопис. Задржи зелене боје.</string>
+    <string name="knowledge_count">%1$d од %2$d знакова</string>
+    <string name="knowledge_save">Сачувај упутства</string>
+    <string name="knowledge_saving">Чување</string>
+    <string name="knowledge_saved">Сачувано. Ваша следећа измена ће пратити ова упутства.</string>
+    <string name="knowledge_error_sign_in">Пријавите се поново да бисте изменили упутства.</string>
+    <string name="knowledge_error_too_long">Упутства морају имати мање од 1500 знакова.</string>
+    <string name="knowledge_error_code">Напишите упутства обичним језиком уместо да налепљујете код.</string>
+    <string name="knowledge_error_url">Напишите упутства сопственим речима уместо да налепљујете веб адресе.</string>
+    <string name="knowledge_error_secret">Изгледа да упутства садрже кључ или лозинку. Уклоните га и додајте кључеве на страници апликације.</string>
+    <string name="knowledge_error_other">Чување упутстава није успело. Покушајте поново.</string>
 </resources>

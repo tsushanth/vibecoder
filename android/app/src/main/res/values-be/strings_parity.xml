@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Колер тэксту</string>
     <string name="visual_edit_background">Фон</string>
     <string name="visual_edit_hint">Кожнае рэдагаванне адпраўляецца як змена для гэтага элемента і лічыцца адной зменай. Вы таксама можаце ўвесці змену для яго ніжэй.</string>
+    <string name="knowledge_title">Інструкцыі для кожнай змены</string>
+    <string name="knowledge_hint">Запішыце тое, што збудоўшчык заўсёды павінен выконваць для гэтай праграмы, напрыклад назву, тон, колеры або правапіс. Іх адпраўляюць з кожнай зменай, якую вы робіце.</string>
+    <string name="knowledge_placeholder">Напрыклад: крама завецца Fern &amp; Co. Выкарыстоўвай брытанскі правапіс. Захоўвай зялёныя колеры.</string>
+    <string name="knowledge_count">%1$d з %2$d сімвалаў</string>
+    <string name="knowledge_save">Захаваць інструкцыі</string>
+    <string name="knowledge_saving">Захаванне</string>
+    <string name="knowledge_saved">Захавана. Ваша наступная змена будзе выконваць гэтыя інструкцыі.</string>
+    <string name="knowledge_error_sign_in">Увайдзіце яшчэ раз, каб змяніць інструкцыі.</string>
+    <string name="knowledge_error_too_long">Інструкцыі павінны быць карацейшыя за 1500 сімвалаў.</string>
+    <string name="knowledge_error_code">Напішыце інструкцыі звычайнай мовай замест устаўкі кода.</string>
+    <string name="knowledge_error_url">Напішыце інструкцыі сваімі словамі замест устаўкі вэб-адрасоў.</string>
+    <string name="knowledge_error_secret">Здаецца, інструкцыі ўтрымліваюць ключ або пароль. Выдаліце яго і дадайце ключы на старонцы праграмы.</string>
+    <string name="knowledge_error_other">Не ўдалося захаваць інструкцыі. Паспрабуйце яшчэ раз.</string>
 </resources>

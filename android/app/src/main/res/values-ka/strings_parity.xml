@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">ტექსტის ფერი</string>
     <string name="visual_edit_background">ფონი</string>
     <string name="visual_edit_hint">ყოველი რედაქტირება იგზავნება ამ ელემენტის ცვლილებად და ითვლება ერთ ცვლილებად. ცვლილების აღწერა ქვემოთაც შეგიძლიათ ჩაწეროთ.</string>
+    <string name="knowledge_title">ინსტრუქციები ყოველი ცვლილებისთვის</string>
+    <string name="knowledge_hint">დაწერეთ, რას უნდა მისდევდეს ბილდერი ყოველთვის ამ აპისთვის, მაგალითად: სახელი, ტონი, ფერები ან მართლწერა. ისინი იგზავნება ყოველ ცვლილებასთან ერთად.</string>
+    <string name="knowledge_placeholder">მაგალითად: მაღაზიას ჰქვია Fern &amp; Co. გამოიყენე ბრიტანული მართლწერა. დატოვე მწვანე ფერები.</string>
+    <string name="knowledge_count">%1$d / %2$d სიმბოლო</string>
+    <string name="knowledge_save">ინსტრუქციების შენახვა</string>
+    <string name="knowledge_saving">ინახება</string>
+    <string name="knowledge_saved">შენახულია. შემდეგი ცვლილება ამ ინსტრუქციებს გაითვალისწინებს.</string>
+    <string name="knowledge_error_sign_in">ინსტრუქციების შესაცვლელად გთხოვთ, თავიდან შეხვიდეთ სისტემაში.</string>
+    <string name="knowledge_error_too_long">გთხოვთ, ინსტრუქციები 1500 სიმბოლოზე ნაკლები იყოს.</string>
+    <string name="knowledge_error_code">გთხოვთ, ინსტრუქციები დაწეროთ ჩვეულებრივი ენით და არ ჩააგდოთ კოდი.</string>
+    <string name="knowledge_error_url">გთხოვთ, ინსტრუქციები საკუთარი სიტყვებით დაწეროთ და ვებმისამართები არ ჩააგდოთ.</string>
+    <string name="knowledge_error_secret">ინსტრუქციებში ჩანს გასაღები ან პაროლი. წაშალეთ ის და გასაღებები დაამატეთ აპის გვერდზე.</string>
+    <string name="knowledge_error_other">ინსტრუქციების შენახვა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა.</string>
 </resources>

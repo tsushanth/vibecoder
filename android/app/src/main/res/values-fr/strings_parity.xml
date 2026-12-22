@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Couleur du texte</string>
     <string name="visual_edit_background">Arrière-plan</string>
     <string name="visual_edit_hint">Chaque modification est envoyée comme un changement pour cet élément et compte comme un changement. Vous pouvez aussi saisir un changement pour cet élément ci-dessous.</string>
+    <string name="knowledge_title">Instructions pour chaque modification</string>
+    <string name="knowledge_hint">Indiquez ce que le générateur doit toujours respecter pour cette appli, comme son nom, son ton, ses couleurs ou son orthographe. Elles sont envoyées avec chaque modification que vous faites.</string>
+    <string name="knowledge_placeholder">Par exemple : la boutique s\'appelle Fern &amp; Co. Utilise l\'orthographe britannique. Garde les couleurs vertes.</string>
+    <string name="knowledge_count">%1$d sur %2$d caractères</string>
+    <string name="knowledge_save">Enregistrer les instructions</string>
+    <string name="knowledge_saving">Enregistrement</string>
+    <string name="knowledge_saved">Enregistré. Votre prochaine modification suivra ces instructions.</string>
+    <string name="knowledge_error_sign_in">Veuillez vous reconnecter pour modifier les instructions.</string>
+    <string name="knowledge_error_too_long">Veuillez limiter les instructions à moins de 1500 caractères.</string>
+    <string name="knowledge_error_code">Veuillez rédiger les instructions en langage courant au lieu de coller du code.</string>
+    <string name="knowledge_error_url">Veuillez rédiger les instructions avec vos propres mots au lieu de coller des adresses web.</string>
+    <string name="knowledge_error_secret">Les instructions semblent contenir une clé ou un mot de passe. Supprimez-le et ajoutez plutôt les clés sur la page de l\'appli.</string>
+    <string name="knowledge_error_other">Impossible d\'enregistrer les instructions. Veuillez réessayer.</string>
 </resources>

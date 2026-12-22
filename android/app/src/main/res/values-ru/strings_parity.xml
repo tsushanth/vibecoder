@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Цвет текста</string>
     <string name="visual_edit_background">Фон</string>
     <string name="visual_edit_hint">Каждая правка отправляется как изменение этого элемента и считается изменением. Вы также можете ввести изменение для него ниже.</string>
+    <string name="knowledge_title">Инструкции для каждого изменения</string>
+    <string name="knowledge_hint">Напишите, чему конструктор должен всегда следовать в этом приложении: название, тон, цвета или правописание. Они отправляются с каждым вашим изменением.</string>
+    <string name="knowledge_placeholder">Например: магазин называется Fern &amp; Co. Используй британское написание. Сохрани зелёные цвета.</string>
+    <string name="knowledge_count">%1$d из %2$d символов</string>
+    <string name="knowledge_save">Сохранить инструкции</string>
+    <string name="knowledge_saving">Сохранение</string>
+    <string name="knowledge_saved">Сохранено. Следующее изменение будет учитывать эти инструкции.</string>
+    <string name="knowledge_error_sign_in">Войдите снова, чтобы изменить инструкции.</string>
+    <string name="knowledge_error_too_long">Инструкции должны быть короче 1500 символов.</string>
+    <string name="knowledge_error_code">Напишите инструкции обычным языком, а не вставляйте код.</string>
+    <string name="knowledge_error_url">Напишите инструкции своими словами, а не вставляйте веб-адреса.</string>
+    <string name="knowledge_error_secret">Похоже, в инструкциях есть ключ или пароль. Удалите его и добавьте ключи на странице приложения.</string>
+    <string name="knowledge_error_other">Не удалось сохранить инструкции. Попробуйте ещё раз.</string>
 </resources>

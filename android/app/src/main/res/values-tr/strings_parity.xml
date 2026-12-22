@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">Metin rengi</string>
     <string name="visual_edit_background">Arka plan</string>
     <string name="visual_edit_hint">Her düzenleme bu öğe için bir değişiklik olarak gönderilir ve bir değişiklik sayılır. Aşağıya bu öğe için bir değişiklik de yazabilirsiniz.</string>
+    <string name="knowledge_title">Her değişiklik için talimatlar</string>
+    <string name="knowledge_hint">Oluşturucunun bu uygulama için her zaman uyması gereken şeyleri yazın; örneğin adı, üslubu, renkleri veya yazım biçimi. Yaptığınız her değişiklikle birlikte gönderilir.</string>
+    <string name="knowledge_placeholder">Örneğin: Dükkânın adı Fern &amp; Co. İngiliz yazımını kullan. Yeşil renkleri koru.</string>
+    <string name="knowledge_count">%1$d / %2$d karakter</string>
+    <string name="knowledge_save">Talimatları kaydet</string>
+    <string name="knowledge_saving">Kaydediliyor</string>
+    <string name="knowledge_saved">Kaydedildi. Bir sonraki değişikliğiniz bu talimatlara uyacak.</string>
+    <string name="knowledge_error_sign_in">Talimatları değiştirmek için lütfen tekrar giriş yapın.</string>
+    <string name="knowledge_error_too_long">Lütfen talimatları 1500 karakterin altında tutun.</string>
+    <string name="knowledge_error_code">Lütfen kod yapıştırmak yerine talimatları sade bir dille yazın.</string>
+    <string name="knowledge_error_url">Lütfen web adresleri yapıştırmak yerine talimatları kendi sözcüklerinizle yazın.</string>
+    <string name="knowledge_error_secret">Talimatlarda bir anahtar veya parola var gibi görünüyor. Kaldırın ve anahtarları bunun yerine uygulama sayfasından ekleyin.</string>
+    <string name="knowledge_error_other">Talimatlar kaydedilemedi. Lütfen tekrar deneyin.</string>
 </resources>

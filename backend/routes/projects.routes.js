@@ -68,6 +68,7 @@ import { removeDomain as removeCustomDomain } from '../services/domainService.js
 import { looksLikePastedCode } from '../lib/promptGuard.js';
 import { readEditedPlan, EDITED_PLAN_MESSAGES } from '../lib/editedPlan.js';
 import { changePlanEnabled, CHANGE_PLAN_SYSTEM, normalizeChangePlan, changePlanUserMessage } from '../lib/changePlan.js';
+import { knowledgeEnabled, checkKnowledge, readKnowledge, KNOWLEDGE_MESSAGES, KNOWLEDGE_MAX } from '../lib/projectKnowledge.js';
 import { deriveTitle, brandTitleFromBundle } from '../lib/projectTitle.js';
 import { publicCreatorName, withPublicCreator } from '../lib/creatorHandle.js';
 import { parsePatchBody } from '../lib/projectPatch.js';
@@ -2087,6 +2088,54 @@ router.post('/plan', async (req, res) => {
 // Plan first for a big change (lib/changePlan.js): one Haiku call, the steps for the creator to edit or approve. Creator only.
 // Optional for clients: any refusal or failure means "make the change directly".
 // ============================================
+// Project knowledge (lib/projectKnowledge.js): the maker's standing instructions for this app, sent with every change.
+// Owner only (verified sign-in), both to read and to write: the text is the maker's private notes about their app.
+async function knowledgeOwner(req, res, userId) {
+    if (typeof userId !== 'string' || !userId) { res.status(400).json({ error: 'userId is required' }); return null; }
+    if (await denyUnlessActor(req, res, userId, { strict: true })) return null;
+    const { data: project, error } = await supabase.from('projects').select('id, creator_id').eq('id', req.params.id).single();
+    if (error || !project) { res.status(404).json({ error: 'Project not found' }); return null; }
+    if (project.creator_id !== userId) { res.status(403).json({ error: 'Only the project creator can see or change its instructions' }); return null; }
+    return project;
+}
+
+router.get('/:id/knowledge', async (req, res, next) => {
+    if (!knowledgeEnabled()) return next();
+    try {
+        const gate = costGuard.precheckIp('read', { req });
+        if (!gate.ok) return sendRefusal(res, gate, { refuse });
+        if (!await knowledgeOwner(req, res, req.query.userId)) return;
+        res.json({ success: true, knowledge: await readKnowledge(supabase, req.params.id), max: KNOWLEDGE_MAX });
+    } catch (err) {
+        console.error('[knowledge] read failed:', err.message);
+        res.status(500).json({ error: 'Could not load the instructions' });
+    }
+});
+
+router.put('/:id/knowledge', async (req, res, next) => {
+    if (!knowledgeEnabled()) return next();
+    try {
+        const gate = costGuard.precheckIp('read', { req });
+        if (!gate.ok) return sendRefusal(res, gate, { refuse });
+        const { userId, knowledge } = req.body || {};
+        if (knowledge !== undefined && knowledge !== null && typeof knowledge !== 'string') return res.status(400).json({ error: 'knowledge must be text' });
+        if (!await knowledgeOwner(req, res, userId)) return;
+        const checked = checkKnowledge(knowledge || '');
+        if (checked.refusal) return res.status(400).json({ error: KNOWLEDGE_MESSAGES[checked.refusal], code: checked.refusal });
+        const { error } = await supabase.from('projects').update({ knowledge: checked.text || null }).eq('id', req.params.id);
+        if (error) {
+            reportFailure('knowledge:write', new Error(error.message));
+            res.locals.failureReported = true;
+            return res.status(503).json({ error: 'Could not save the instructions. Please try again.' });
+        }
+        appEvents.emit('knowledge_saved', { userId, props: { source: sourceFromRequest(req), chars: checked.text.length, cleared: !checked.text } });
+        res.json({ success: true, knowledge: checked.text });
+    } catch (err) {
+        console.error('[knowledge] write failed:', err.message);
+        res.status(500).json({ error: 'Could not save the instructions' });
+    }
+});
+
 router.post('/:id/change-plan', async (req, res, next) => {
     if (!changePlanEnabled()) return next();
     try {
@@ -2873,6 +2922,9 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
 
         console.log(`[tweak] Proxying to worker: repo=${repoName}`);
 
+        const knowledge = await readKnowledge(supabase, id); // the maker's standing instructions; '' = none (fail-soft)
+        if (knowledge) appEvents.emit('knowledge_sent', { userId, props: { source: tweakSource, chars: knowledge.length } });
+
         const wantNextSteps = mayNextSteps(req) && await suggestionPrefs.allowed(userId, id);
         if (wantNextSteps) tailoredSteps.prepare({ projectId: id, bundle: project.bundle }); // chips written while the change runs
         let workerResponse;
@@ -2886,6 +2938,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 projectId: id,
                 repoName,
                 tweakDescription: withRuntimeErrors(tweakDescription.trim(), runtimeErrors),
+                ...(knowledge && { knowledge }),
                 stream: true,
                 ...(mayNote(req) && { notes: true }),
             ...(wantNextSteps && { nextSteps: true }),

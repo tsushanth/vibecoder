@@ -45,4 +45,17 @@
     <string name="visual_edit_text_colour">สีข้อความ</string>
     <string name="visual_edit_background">พื้นหลัง</string>
     <string name="visual_edit_hint">การแก้ไขแต่ละครั้งจะถูกส่งเป็นการเปลี่ยนแปลงของส่วนนี้และนับเป็นหนึ่งการเปลี่ยนแปลง คุณยังพิมพ์การเปลี่ยนแปลงสำหรับส่วนนี้ด้านล่างได้ด้วย</string>
+    <string name="knowledge_title">คำแนะนำสำหรับทุกการเปลี่ยนแปลง</string>
+    <string name="knowledge_hint">เขียนสิ่งที่ตัวสร้างควรทำตามเสมอสำหรับแอปนี้ เช่น ชื่อ น้ำเสียง สี หรือการสะกด คำแนะนำจะถูกส่งไปพร้อมกับทุกการเปลี่ยนแปลงที่คุณทำ</string>
+    <string name="knowledge_placeholder">ตัวอย่าง: ร้านชื่อ Fern &amp; Co. ใช้การสะกดแบบอังกฤษ คงโทนสีเขียวไว้</string>
+    <string name="knowledge_count">%1$d จาก %2$d ตัวอักษร</string>
+    <string name="knowledge_save">บันทึกคำแนะนำ</string>
+    <string name="knowledge_saving">กำลังบันทึก</string>
+    <string name="knowledge_saved">บันทึกแล้ว การเปลี่ยนแปลงครั้งถัดไปจะเป็นไปตามคำแนะนำนี้</string>
+    <string name="knowledge_error_sign_in">โปรดเข้าสู่ระบบอีกครั้งเพื่อเปลี่ยนคำแนะนำ</string>
+    <string name="knowledge_error_too_long">โปรดเขียนคำแนะนำให้ไม่เกิน 1500 ตัวอักษร</string>
+    <string name="knowledge_error_code">โปรดเขียนคำแนะนำด้วยภาษาทั่วไป แทนการวางโค้ด</string>
+    <string name="knowledge_error_url">โปรดเขียนคำแนะนำด้วยคำของคุณเอง แทนการวางที่อยู่เว็บ</string>
+    <string name="knowledge_error_secret">คำแนะนำดูเหมือนมีคีย์หรือรหัสผ่าน โปรดลบออก แล้วไปเพิ่มคีย์ในหน้าแอปแทน</string>
+    <string name="knowledge_error_other">บันทึกคำแนะนำไม่ได้ โปรดลองอีกครั้ง</string>
 </resources>
