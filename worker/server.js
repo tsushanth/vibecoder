@@ -53,7 +53,7 @@ import { deliverCallback } from './lib/callback.js';
 import { registerGameRoutes } from './lib/gameRoutes.js';
 import { createSlotTracker } from './lib/slots.js';
 import { prepareImage, visionModelSet } from './lib/refimage.js';
-import { aiImagesConfig, aiImagesFor, createImageLedger, withAiImageRules, addAiImages } from './lib/aiimages.js';
+import { aiImagesConfig, aiImagesFor, createImageLedger, withAiImageRules, withAiImageTurn, addAiImages } from './lib/aiimages.js';
 
 const app = express();
 installCrashHandlers();
@@ -214,7 +214,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     const scan = (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) });
     const deadlineMs = parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10);
     const deadline = Date.now() + deadlineMs;
-    const r = await generateOrLoop({ diagnose, ask, notes, answer, nochange, honest: HONEST_ON && (INBOX_ON ? HONEST_RULES_INBOX : true), screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm, models: DIRECT_MODELS, rules, data: plan?.turn ?? null, edits: EDIT_CHANGES_ON, check, scan, deadlineMs, fallbackMinMs: kind === 'tweak' ? DIRECT_FALLBACK_MIN_MS : 0 }, { generateApp, config: TOOL_LOOP, ledger: TOOL_LOOP_LEDGER, emit: (name, f) => logEvent(name, { requestId, ...f }), oversize });
+    const r = await generateOrLoop({ diagnose, ask, notes, answer, nochange, honest: HONEST_ON && (INBOX_ON ? HONEST_RULES_INBOX : true), screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm, models: DIRECT_MODELS, rules, data: withAiImageTurn(plan?.turn, aiImagesHere, safePrompt), edits: EDIT_CHANGES_ON, check, scan, deadlineMs, fallbackMinMs: kind === 'tweak' ? DIRECT_FALLBACK_MIN_MS : 0 }, { generateApp, config: TOOL_LOOP, ledger: TOOL_LOOP_LEDGER, emit: (name, f) => logEvent(name, { requestId, ...f }), oversize });
     const picture = !prepared ? undefined : !prepared.ok ? prepared.reason : !r.ok ? 'attached' : r.imageUsed ? 'sent' : 'not_sent';
     if (process.env.BUILD_REPORT_ENABLED === 'true') browser.picture = picture;
     if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed, picture, toolLoop: r.toolLoop };
@@ -243,6 +243,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
         shipped = added.files;
         aiImages = added.report || undefined;
         if (aiImages) { r.costUsd += aiImages.costUsd || 0; logEvent('ai_images', { requestId, ...aiImages }); }
+        else if (aiImagesHere) { AI_IMAGES_LEDGER.count('unused'); logEvent('ai_images', { requestId, offered: true, asked: 0 }); } // offered, and the app asked for none
     }
     writeFiles(projectDir, shipped);
     return { success: true, ...(aiImages && { aiImages }), openQuestions: extras.openQuestions(), ...(r.unchanged && { unchanged: true }), model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, checkLoop, picture, notes: notes ? extras.notes(withDeviceNote(r.notes, done?.record)) : r.notes, data: done || flow || extras.slots || tested.report ? { ...done?.record, ...extras.record() } : undefined, edits: r.edits, toolLoop: r.toolLoop, unresolved: r.unresolved, check: checkSummary(browser, r.unresolved), ...(tested.report && { selfTest: tested.report }) };
@@ -724,7 +725,7 @@ Build the full app now. Create index.html as the entry point plus any needed CSS
 Every feature must be fully implemented and working. No TODOs, no placeholders, no stubs.`;
 
         const result = direct
-            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, open, notes, answer, stages, userId })
+            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, open, notes, answer, stages, userId, requestId })
             : await runClaudeCommand(claudePath, buildPrompt, projectDir, requestId, 20);
         outcome.run = result;
 

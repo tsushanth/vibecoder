@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { aiImagesConfig, aiImagesFor, aiImagesOn, createImageLedger, addAiImages, imageRefs, readManifest, refused, imagePrompt, requestImage, shrinkImage, withAiImageRules, placeholderFor, CEILING, EST_USD } from '../lib/aiimages.js';
+import { wantsPictures, AI_IMAGE_MUST_RULE, withAiImageTurn, INLINE_LINE, aiImagesConfig, aiImagesFor, aiImagesOn, createImageLedger, addAiImages, imageRefs, readManifest, refused, imagePrompt, requestImage, shrinkImage, withAiImageRules, placeholderFor, CEILING, EST_USD } from '../lib/aiimages.js';
 
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0xff, 0xd9]);
 const cfg = (over = {}) => ({ ...aiImagesConfig({ AI_IMAGES_ENABLED: 'true' }), ...over });
@@ -207,4 +207,27 @@ test('test accounts get pictures while the switch is off; nobody else does', () 
     assert.equal(aiImagesFor(off, 'someone'), false);
     assert.equal(aiImagesFor(off, null), false);
     assert.equal(aiImagesFor(aiImagesConfig({ AI_IMAGES_ENABLED: 'true' }), 'anyone'), true);
+});
+
+test('the build request turn: inline-assets line relaxed when alone, rule appended to a backend plan turn, nothing when off', async () => {
+    const { BUILD_RULES } = await import('../lib/generate.js');
+    assert.ok(BUILD_RULES.includes(INLINE_LINE), 'the line still exists in BUILD_RULES');
+    assert.equal(withAiImageTurn(null, false), null);
+    const plan = { replace: ['a', 'b'], rule: 'R' };
+    assert.equal(withAiImageTurn(plan, false), plan);
+    const alone = withAiImageTurn(null, true);
+    assert.equal(alone.replace[0], INLINE_LINE);
+    assert.match(alone.replace[1], /images\/<name>\.jpg/);
+    const both = withAiImageTurn(plan, true);
+    assert.deepEqual(both.replace, ['a', 'b']);
+    assert.match(both.rule, /^R\n- Pictures:/);
+});
+
+test('requests that call for pictures get the plain rule; others the soft one; the base rule is told images/ is local', () => {
+    for (const w of ['A bakery website with photos of our breads', 'landing page for my yoga studio', 'Una tienda de flores', 'a portfolio for a photographer']) assert.equal(wantsPictures(w), true, w);
+    for (const w of ['a tip calculator', 'a habit tracker with streaks', 'snake game']) assert.equal(wantsPictures(w), false, w);
+    assert.equal(withAiImageTurn(null, true, 'a bakery with photos').rule, AI_IMAGE_MUST_RULE);
+    assert.notEqual(withAiImageTurn(null, true, 'a tip calculator').rule, AI_IMAGE_MUST_RULE);
+    const r = withAiImageRules('- No external dependencies: no CDNs, no external APIs, no external fonts/images', true);
+    assert.match(r, /images\/ are local files and allowed/);
 });
