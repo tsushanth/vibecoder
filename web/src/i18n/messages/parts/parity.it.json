@@ -53,6 +53,22 @@
         "unknown": "Impossibile salvare le istruzioni. Riprova.",
         "network": "Nessuna connessione. Riprova."
       }
+    },
+    "versions": {
+      "preview": "Anteprima",
+      "label": "Versione {n}",
+      "previewTitle": "{label}",
+      "previewHint": "Ecco come appariva questa versione. Non cambia nulla finché non la ripristini.",
+      "loading": "Caricamento di questa versione",
+      "close": "Chiudi",
+      "restore": "Ripristina questa versione",
+      "restoring": "Ripristino in corso",
+      "error": {
+        "signIn": "Accedi di nuovo per vedere questa versione.",
+        "notFound": "Impossibile trovare questa versione.",
+        "unavailable": "Al momento non è possibile mostrare questa versione. Riprova.",
+        "empty": "Questa versione non ha nessuna pagina da mostrare."
+      }
     }
   }
 }

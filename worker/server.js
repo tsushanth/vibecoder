@@ -1102,9 +1102,18 @@ app.get('/bundle/:repoName', authMiddleware, async (req, res) => {
     if (!GITHUB_PAT) return res.status(503).json({ error: 'Git not configured' });
     const tmpDir = path.join(os.tmpdir(), `bundle-${crypto.randomUUID()}`);
     try {
+        // ?sha=<commit>: the files as they were at that version (checkpoint preview); nothing is committed or pushed
+        const sha = typeof req.query.sha === 'string' && req.query.sha ? req.query.sha : null;
+        if (sha && !isCommitSha(sha)) return res.status(400).json({ error: 'invalid id' });
         fs.mkdirSync(tmpDir, { recursive: true });
-        gitOps.shallowClone(req.params.repoName, `${tmpDir}/project`);
         const projectDir = path.join(tmpDir, 'project');
+        if (sha) {
+            gitClone(req.params.repoName, projectDir);
+            if (!gitOps.hasCommit(projectDir, sha)) return res.status(404).json({ error: 'Version not found' });
+            gitOps.restoreTree(projectDir, sha);
+        } else {
+            gitOps.shallowClone(req.params.repoName, `${tmpDir}/project`);
+        }
         const gitDir = path.join(projectDir, '.git');
         if (fs.existsSync(gitDir)) fs.rmSync(gitDir, { recursive: true, force: true });
         const zip = await zipProjectFolder(projectDir);

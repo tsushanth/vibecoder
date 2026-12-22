@@ -95,6 +95,8 @@ export const EVENTS = Object.freeze([
     // knowledge_sent: a change went to the worker with them (props.chars).
     'knowledge_saved',
     'knowledge_sent',
+    // Checkpoints: an older version was opened for a look before restoring (GET /:id/versions/:sha/bundle).
+    'version_previewed',
     'code_viewed',
     'zip_downloaded',
     'domain_added',

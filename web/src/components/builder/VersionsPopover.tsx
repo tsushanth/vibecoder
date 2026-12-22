@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import type { ProjectVersion } from '@/types/api';
+import { VERSION_PREVIEW_UI } from '@/lib/versionPreview';
+import { VersionPreviewDialog } from './VersionPreviewDialog';
 
 interface VersionsPopoverProps {
   versions: ProjectVersion[];
@@ -11,6 +13,8 @@ interface VersionsPopoverProps {
   isReverting: boolean;
   disabled?: boolean;
   onLoad: (sha: string) => void;
+  /** With a project id (and the switch on), each older version can be opened for a look before restoring it. */
+  projectId?: string;
 }
 
 function formatDate(iso: string): string {
@@ -33,9 +37,12 @@ export function VersionsPopover({
   isReverting,
   disabled,
   onLoad,
+  projectId,
 }: VersionsPopoverProps) {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
+  const [previewing, setPreviewing] = useState<{ sha: string; label: string } | null>(null);
+  const canPreview = VERSION_PREVIEW_UI && !!projectId;
   const ref = useRef<HTMLDivElement>(null);
 
   // Close on outside click or Esc so the dropdown behaves like a menu.
@@ -115,6 +122,16 @@ export function VersionsPopover({
                     {isActive ? (
                       <span className="shrink-0 text-sm font-medium text-accent-hover">{t('common.current')}</span>
                     ) : !disabled ? (
+                      <div className="flex shrink-0 items-center">
+                      {canPreview && (
+                        <button
+                          type="button"
+                          onClick={() => { setPreviewing({ sha: v.sha, label: t('parity.versions.label', { n: versionNumber }) }); setOpen(false); }}
+                          className="min-h-10 shrink-0 rounded-lg px-3 text-sm font-medium text-muted transition hover:bg-surface hover:text-foreground"
+                        >
+                          {t('parity.versions.preview')}
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => {
@@ -126,6 +143,7 @@ export function VersionsPopover({
                       >
                         {t('common.load')}
                       </button>
+                      </div>
                     ) : null}
                   </li>
                 );
@@ -133,6 +151,16 @@ export function VersionsPopover({
             </ul>
           )}
         </div>
+      )}
+      {previewing && projectId && (
+        <VersionPreviewDialog
+          projectId={projectId}
+          sha={previewing.sha}
+          label={previewing.label}
+          restoring={isReverting}
+          onRestore={() => { onLoad(previewing.sha); setPreviewing(null); }}
+          onClose={() => setPreviewing(null)}
+        />
       )}
     </div>
   );

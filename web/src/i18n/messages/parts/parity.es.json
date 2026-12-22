@@ -53,6 +53,22 @@
         "unknown": "No se pudieron guardar las instrucciones. Inténtalo de nuevo.",
         "network": "Sin conexión. Inténtalo de nuevo."
       }
+    },
+    "versions": {
+      "preview": "Vista previa",
+      "label": "Versión {n}",
+      "previewTitle": "{label}",
+      "previewHint": "Así se veía esta versión. No cambia nada hasta que la restaures.",
+      "loading": "Cargando esta versión",
+      "close": "Cerrar",
+      "restore": "Restaurar esta versión",
+      "restoring": "Restaurando",
+      "error": {
+        "signIn": "Inicia sesión de nuevo para ver esta versión.",
+        "notFound": "No se encontró esa versión.",
+        "unavailable": "Esta versión no se puede mostrar ahora. Inténtalo de nuevo.",
+        "empty": "Esta versión no tiene ninguna página que mostrar."
+      }
     }
   }
 }

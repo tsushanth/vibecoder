@@ -3186,13 +3186,16 @@ router.get('/:id/versions', async (req, res) => {
         // Get repo name from DB
         const { data: project, error: projectError } = await supabase
             .from('projects')
-            .select('github_repo, free_tweaks_remaining')
+            .select('github_repo, free_tweaks_remaining, creator_id')
             .eq('id', id)
             .single();
 
         if (projectError || !project) {
             return res.status(404).json({ error: 'Project not found' });
         }
+        // The history holds every change request word for word: creator only. A real account proves it with its own token; an
+        // anonymous creator id keeps working as on the other project routes (lib/actAs.js). Before 2026-12-22 anyone could read it.
+        if (await denyUnlessActor(req, res, project.creator_id)) return;
 
         if (!project.github_repo) {
             console.log(`[versions] No repo for project ${id}`);
@@ -3232,6 +3235,42 @@ router.get('/:id/versions', async (req, res) => {
     } catch (error) {
         console.error('[versions] Error:', error.message);
         res.status(500).json({ error: 'Failed to fetch version history' });
+    }
+});
+
+// ============================================
+// GET /api/projects/:id/versions/:sha/bundle
+// The app's files as they were at one version, to preview before restoring it (checkpoints). Creator only, like the history;
+// nothing is committed, deployed or stored. VERSION_PREVIEW_ENABLED=false is the kill switch (404).
+// ============================================
+router.get('/:id/versions/:sha/bundle', async (req, res, next) => {
+    if (process.env.VERSION_PREVIEW_ENABLED === 'false') return next();
+    try {
+        const { id, sha } = req.params;
+        if (!isCommitSha(sha)) return res.status(400).json({ error: 'Invalid version id' });
+        const gate = costGuard.precheckIp('read', { req });
+        if (!gate.ok) return sendRefusal(res, gate, { refuse });
+        const { data: project, error } = await supabase.from('projects').select('github_repo, creator_id').eq('id', id).single();
+        if (error || !project) return res.status(404).json({ error: 'Project not found' });
+        if (await denyUnlessActor(req, res, project.creator_id)) return;
+        if (!project.github_repo) return res.status(404).json({ error: 'This app has no saved versions', code: 'no_versions' });
+        let r;
+        try {
+            r = await fetch(`${WORKER_URL}/bundle/${encodeURIComponent(project.github_repo)}?sha=${encodeURIComponent(sha)}`, { headers: { 'x-worker-secret': WORKER_SECRET }, signal: AbortSignal.timeout(30000) });
+        } catch (err) {
+            console.warn(`[version-preview] worker unreachable for ${id}: ${err.message}`);
+            return res.status(503).json({ error: 'Preview is not available right now. Please try again.' });
+        }
+        if (r.status === 404) return res.status(404).json({ error: 'That version was not found', code: 'version_not_found' });
+        if (!r.ok) return res.status(503).json({ error: 'Preview is not available right now. Please try again.' });
+        const data = await r.json().catch(() => null);
+        if (typeof data?.bundle !== 'string' || !data.bundle) return res.status(503).json({ error: 'Preview is not available right now. Please try again.' });
+        appEvents.emit('version_previewed', { userId: project.creator_id, props: { source: sourceFromRequest(req) } });
+        res.set('Cache-Control', 'private, no-store');
+        res.json({ success: true, sha, bundle: data.bundle });
+    } catch (err) {
+        console.error('[version-preview] Error:', err.message);
+        res.status(500).json({ error: 'Failed to load that version' });
     }
 });
 

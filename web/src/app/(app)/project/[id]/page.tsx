@@ -680,6 +680,7 @@ export default function ProjectBuilderPage() {
               isReverting={store.isReverting}
               disabled={!isOwner}
               onLoad={handleLoadVersion}
+              projectId={id}
             />
             {liveUrl && (
               <OwnerAppLink

@@ -53,6 +53,22 @@
         "unknown": "Could not save the instructions. Please try again.",
         "network": "No connection. Please try again."
       }
+    },
+    "versions": {
+      "preview": "Preview",
+      "label": "Version {n}",
+      "previewTitle": "{label}",
+      "previewHint": "This is how this version looked. Nothing changes until you restore it.",
+      "loading": "Loading this version",
+      "close": "Close",
+      "restore": "Restore this version",
+      "restoring": "Restoring",
+      "error": {
+        "signIn": "Please sign in again to see this version.",
+        "notFound": "That version could not be found.",
+        "unavailable": "This version cannot be shown right now. Please try again.",
+        "empty": "This version has no page to show."
+      }
     }
   }
 }

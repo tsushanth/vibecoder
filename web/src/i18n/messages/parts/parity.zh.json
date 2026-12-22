@@ -53,6 +53,22 @@
         "unknown": "无法保存指令。请重试。",
         "network": "无网络连接。请重试。"
       }
+    },
+    "versions": {
+      "preview": "预览",
+      "label": "版本 {n}",
+      "previewTitle": "{label}",
+      "previewHint": "这是此版本之前的样子。在你恢复之前,不会有任何改变。",
+      "loading": "正在加载此版本",
+      "close": "关闭",
+      "restore": "恢复此版本",
+      "restoring": "正在恢复",
+      "error": {
+        "signIn": "请重新登录以查看此版本。",
+        "notFound": "找不到该版本。",
+        "unavailable": "暂时无法显示此版本,请重试。",
+        "empty": "此版本没有可显示的页面。"
+      }
     }
   }
 }

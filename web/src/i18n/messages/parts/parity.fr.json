@@ -53,6 +53,22 @@
         "unknown": "Impossible d'enregistrer les instructions. Veuillez réessayer.",
         "network": "Pas de connexion. Veuillez réessayer."
       }
+    },
+    "versions": {
+      "preview": "Aperçu",
+      "label": "Version {n}",
+      "previewTitle": "{label}",
+      "previewHint": "Voici l'apparence de cette version. Rien ne change tant que vous ne la restaurez pas.",
+      "loading": "Chargement de cette version",
+      "close": "Fermer",
+      "restore": "Restaurer cette version",
+      "restoring": "Restauration en cours",
+      "error": {
+        "signIn": "Veuillez vous reconnecter pour voir cette version.",
+        "notFound": "Cette version est introuvable.",
+        "unavailable": "Impossible d'afficher cette version pour le moment. Veuillez réessayer.",
+        "empty": "Cette version n'a aucune page à afficher."
+      }
     }
   }
 }

@@ -53,6 +53,22 @@
         "unknown": "無法儲存指示。請再試一次。",
         "network": "沒有網絡連線。請再試一次。"
       }
+    },
+    "versions": {
+      "preview": "預覽",
+      "label": "版本 {n}",
+      "previewTitle": "{label}",
+      "previewHint": "這是此版本之前的樣子。在你還原之前,不會有任何改變。",
+      "loading": "正在載入此版本",
+      "close": "關閉",
+      "restore": "還原此版本",
+      "restoring": "正在還原",
+      "error": {
+        "signIn": "請重新登入以查看此版本。",
+        "notFound": "找不到該版本。",
+        "unavailable": "暫時無法顯示此版本,請再試一次。",
+        "empty": "此版本沒有可顯示的頁面。"
+      }
     }
   }
 }

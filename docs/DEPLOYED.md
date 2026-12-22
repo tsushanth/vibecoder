@@ -1,5 +1,20 @@
 # Deployed releases (Play)
 
+## 2026-12-22 ~04:45 UTC Project knowledge: worker, API v176, web v69 (PR #583)
+
+- main **e1f73c81** (#583). Migration `20261222000000_projects_knowledge.sql` APPLIED first (Supabase owvvrljdfnhntwedepkl,
+  apply_migration `projects_knowledge`: nullable `projects.knowledge text`; rollback file in `backend/supabase/rollback/`).
+- Worker (box231, pm2 `vibecoder-worker`): `server.js` and new `lib/knowledge.js` copied from e1f73c81 (before: the box file equalled
+  main c5ecad9b, sha256 4706777322933e8b...). sha256 now `d4f98b8bcc7785de...` (server.js) and `6fbd6199a307066b...` (lib/knowledge.js),
+  equal to main. Restarted when /health showed activeGenerations 0 and no open connections on 3456; /health 200 after.
+  Rollback: `ssh box231 'cd /home/vibecoder/worker && cp -p server.js.bak.before-knowledge.1797913859 server.js && rm lib/knowledge.js && su vibecoder -c "pm2 restart vibecoder-worker"'` (check /health is idle first).
+- API and web from a clean detached worktree of e1f73c81 (`backend/` tree c5ead03f, `web/` tree 2dae3023, equal to origin/main):
+  - **vibecoder-api** v175 -> **v176**, image `registry.fly.io/vibecoder-api:deployment-01MAE098REWHHVX9VYDJFWSMJE`. /api/health 200;
+    GET /:id/knowledge without a token answers 401 (route on). Kill switch `PROJECT_KNOWLEDGE_ENABLED=false`.
+  - **vibebuild-web** v68 -> **v69**, image `registry.fly.io/vibebuild-web:deployment-01MAE098RAQ606C4FDD4SWH6W3`.
+- Android behind `ParityFlags.KNOWLEDGE=false` in release.
+- Rollback: API v175 image `deployment-01MADZRRA5D894EYPT90AP0JK1`, web v68 image `deployment-01MADZRRABBHT7JGQDGX1XRS4X`.
+
 ## 2026-12-22 ~04:20 UTC Visual edit: API v175, web v68, deploy-server v31 (PR #582)
 
 - main **c5ecad9b** (#582). All three deployed with `flyctl deploy --remote-only` from a clean detached worktree of c5ecad9b

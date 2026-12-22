@@ -13,6 +13,7 @@ primary_region = "iad"
     NEXT_PUBLIC_CODE_VIEW = "1"
     NEXT_PUBLIC_GITHUB_EXPORT_UI = "1"
     NEXT_PUBLIC_KNOWLEDGE_UI = "1"
+    NEXT_PUBLIC_VERSION_PREVIEW_UI = "1"
     # PostHog public project key (write-only, ships in the browser bundle anyway), signed-in pages only. Off: remove the next line.
     NEXT_PUBLIC_POSTHOG_KEY = "phc_rusZvdY7jczUGJWzQh2dZneuHN3uEiueYTimkNvNQGLR" # gitleaks:allow
 
