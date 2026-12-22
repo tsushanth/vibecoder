@@ -1,5 +1,35 @@
 # Deployed releases (Play)
 
+## 2026-12-22 ~22:20 UTC AI images in new builds, switch ON: box231 worker, web v72 (PRs #594, #598, #600)
+
+- main **8b4f4e21** (#600; #594 cd9dbd21 and #598 fda51ff0 before it). Worker files on box231 (pm2 `vibecoder-worker`) copied from
+  main and equal to it: `server.js` sha256 `4f7608d03dc485b1...`, new `lib/aiimages.js` `d8e10e275d343eae...`, new
+  `assets/ai-placeholders/placeholder-{1,2,3}.jpg`. The box's `server.js` equalled main 2f8a9f48 (`239afe60...`) before. Restarted
+  through pm2 only with `activeGenerations` 0; /health 200 after each. Backups: `server.js.bak.before-aiimages.1797975015`,
+  `server.js.bak.before-598.1797977065`, `lib/aiimages.js.bak.before-598.1797977065`, `lib/aiimages.js.bak.before-600.*`, and
+  `.env.bak.before-aiimages*` / `.env.bak.before-ledger.*`.
+- **vibebuild-web** v71 -> **v72** from a clean detached worktree of cd9dbd21 (`web/` tree af98b056), image
+  `registry.fly.io/vibebuild-web:deployment-01MAFTKQZ5A1FDC6NMRFPFXJAZ`: the privacy page's "AI-made pictures" item (v73 by #596 keeps it).
+  kreativekoala.llc section 29: kreative-koala-legal #187 (0fe4a038), live.
+- Box `.env`: `AI_IMAGES_ENABLED=true`, `AI_IMAGES_LEDGER=/home/vibecoder/.vibecoder-worker/ai-images-ledger.json` (the worker folder is
+  not writable by the worker user, so the default ledger path never saved; #600 adds an in-place fallback and `saved` in the stats).
+  Ledger seeded with the day's test spend ($0.09925). Key: the worker's existing `OPENROUTER_API_KEY`.
+- Caps in code: $1.00/day total, 3 per build, 6 per user a day. Models: `black-forest-labs/flux-3-image-klein`, then `recraft/recraft-v4.1-flash`.
+- Measured cost: FLUX 3 Klein $0.009 per picture (every production and dry-run call), Recraft V4.1 Flash $0.007, FLUX 3.1 $0.01125
+  (not used). 3 pictures in parallel: 5.6-5.7 s. Shipped pictures 60-120 KB (800 px JPEG, metadata stripped, checked on the served file).
+  Test spend today: $0.099 on pictures, plus about $0.06 of build calls.
+- **Verified on production** with throwaway `vbtest+aiimg1222@example.com` (listed in `AI_IMAGES_TEST_USERS` while the switch was off):
+  the tea-shop prompt through `POST /api/projects/generate` built with 3 generated pictures (`ai_images` asked 3, generated 3, $0.027),
+  the preview served `images/*.jpg` as image/jpeg 200, the app repo held `images/`. An earlier build (before #598) asked for none.
+  Account deleted with `DELETE /api/auth/account`: auth user 0, users 0, projects 0, deployments 0, both previews 404, both repos 404,
+  repo-deletion queue rows cleared, sign-in refused; a scan of every public table with user_id/creator_id/owner_id/project_id found
+  nothing else except one spend hold (no personal data), released by the 15-minute hold sweep. `AI_IMAGES_TEST_USERS` removed.
+- First real builds: none arrived between the switch (22:08Z) and 22:26Z, so no real build with pictures has been watched yet.
+- Read the outcome: `GET /ai-images/stats` on the worker (worker secret), `ai_images` events in `outcomes.jsonl` (asked, generated,
+  failed, refused, capped, placeholders, costUsd, causes; `offered:true, asked:0` when the app used none), `aiImages` on build_outcome lines.
+- Switch off: set `AI_IMAGES_ENABLED=false` (or remove it) in box231 `.env` and restart when idle. Rollback of code: restore the
+  `*.bak.before-aiimages.1797975015` server.js (the flag off is enough on its own).
+
 ## 2026-12-22 ~22:10 UTC Photo questions in generated apps (vibe.ai.see), switch OFF: vibe-proxy v36, web v73, box231 (PR #596)
 
 - main **7681298b** (#596). Proxy and web from a clean detached worktree of 7681298b (`platform/` tree 0d6b7ebd, `web/` tree cf1f2196, equal to origin/main).
