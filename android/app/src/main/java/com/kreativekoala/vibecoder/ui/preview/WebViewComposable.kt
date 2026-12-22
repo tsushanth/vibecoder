@@ -45,6 +45,9 @@ fun WebViewComposable(
         chrome.onError = onRuntimeError
         chrome.onPick = onPick
         var pickSent by remember { mutableStateOf(false) }
+        // Reload only on a new press: `update` runs on every recomposition, and reloading there (once any change had bumped the
+        // trigger) threw away the Select script each time it was turned on, so taps on the page picked nothing.
+        var lastReload by remember { mutableIntStateOf(reloadTrigger) }
         AndroidView(
             factory = { context ->
                 // The app's own origin stays in the WebView; every other link (WhatsApp, phone, mail, other sites) goes to the system.
@@ -90,9 +93,9 @@ fun WebViewComposable(
                 }
             },
             update = { webView ->
-                // Reload when trigger changes (manual reload button)
-                if (reloadTrigger > 0 && File(bundleDir, "index.html").exists()) {
-                    webView.loadUrl(address)
+                if (PreviewReload.isNewPress(reloadTrigger, lastReload)) {
+                    lastReload = reloadTrigger
+                    if (File(bundleDir, "index.html").exists()) webView.loadUrl(address)
                 }
                 if (picking != pickSent) { pickSent = picking; webView.evaluateJavascript(if (picking) VisualEdit.start() else VisualEdit.stop(), null) }
             },
@@ -200,4 +203,9 @@ fun UrlWebViewComposable(
             modifier = modifier
         )
     }
+}
+
+/** When the preview reloads: only when the reload count moved since the view last loaded (kept apart so it is tested). */
+object PreviewReload {
+    fun isNewPress(trigger: Int, lastLoaded: Int): Boolean = trigger != lastLoaded && trigger > 0
 }

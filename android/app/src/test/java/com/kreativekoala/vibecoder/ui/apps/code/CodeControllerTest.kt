@@ -53,10 +53,20 @@ class CodeControllerTest {
     @Test fun downloadWritesIntoThePickedFile() = runTest {
         val api = FakeApi(); val c = CodeController(api, TestScope(testScheduler)); c.bind("p1")
         val out = ByteArrayOutputStream()
-        c.download { out }; advanceUntilIdle()
+        c.download("p1") { out }; advanceUntilIdle()
         assertEquals(true, c.state.value.downloaded); assertArrayEquals(byteArrayOf(1, 2, 3), out.toByteArray())
-        c.download { null }; advanceUntilIdle()
+        c.download("p1") { null }; advanceUntilIdle()
         assertEquals(false, c.state.value.downloaded)
+    }
+
+    @Test fun aSaveThatArrivesBeforeTheScreenBindsStillWritesTheZip() = runTest {
+        // Android closed the app behind the file picker: the picked file comes back to a fresh controller nobody has bound yet.
+        val api = FakeApi(); val c = CodeController(api, TestScope(testScheduler))
+        val out = ByteArrayOutputStream()
+        c.download("p1") { out }; advanceUntilIdle()
+        assertEquals(true, c.state.value.downloaded); assertArrayEquals(byteArrayOf(1, 2, 3), out.toByteArray())
+        c.bind("p1") // the screen binding afterwards keeps the result
+        assertEquals(true, c.state.value.downloaded)
     }
 
     @Test fun httpMappingAndFileName() {

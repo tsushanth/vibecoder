@@ -42,7 +42,7 @@ fun CodeSection(projectId: String, projectTitle: String?, modifier: Modifier = M
     if (!s.visible) return
     val resolver = LocalContext.current.contentResolver
     val saver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
-        if (uri != null) viewModel.saveTo(resolver, uri)
+        if (uri != null) viewModel.saveTo(projectId, resolver, uri)
     }
 
     Card(

@@ -66,9 +66,12 @@ class CodeController(private val api: CodeApi, private val scope: CoroutineScope
         }
     }
 
-    /** [open] gives a stream for the file the person picked; the controller writes the ZIP into it. */
-    fun download(open: suspend () -> java.io.OutputStream?) {
-        val id = projectId ?: return
+    /**
+     * [open] gives a stream for the file the person picked; the controller writes the ZIP of [id] into it. The project is named here
+     * rather than taken from [bind]: when Android closed the app behind the file picker, the answer arrives before the screen binds.
+     */
+    fun download(id: String, open: suspend () -> java.io.OutputStream?) {
+        bind(id)
         _state.update { it.copy(downloading = true, downloaded = null, downloadError = null) }
         scope.launch {
             val out = runCatching { open() }.getOrNull()
@@ -88,6 +91,6 @@ class CodeController(private val api: CodeApi, private val scope: CoroutineScope
 class CodeViewModel @Inject constructor(repo: CodeRepository) : ViewModel() {
     val controller = CodeController(repo, viewModelScope)
 
-    fun saveTo(resolver: ContentResolver, uri: Uri) =
-        controller.download { withContext(Dispatchers.IO) { resolver.openOutputStream(uri, "w") } }
+    fun saveTo(projectId: String, resolver: ContentResolver, uri: Uri) =
+        controller.download(projectId) { withContext(Dispatchers.IO) { resolver.openOutputStream(uri, "w") } }
 }
