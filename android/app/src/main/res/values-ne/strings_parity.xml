@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">कोड अहिले उपलब्ध छैन। पछि फेरि प्रयास गर्नुहोस्।</string>
     <string name="code_error_network">कनेक्सन छैन। आफ्नो इन्टरनेट जाँच गरेर फेरि प्रयास गर्नुहोस्।</string>
     <string name="code_error_unknown">केही गडबड भयो। फेरि प्रयास गर्नुहोस्।</string>
+    <string name="plan_edit_open">योजना परिवर्तन गर्नुहोस्</string>
+    <string name="plan_edit_summary">एप के हो</string>
+    <string name="plan_edit_features">सुविधाहरू</string>
+    <string name="plan_edit_remove_feature">सुविधा %d हटाउनुहोस्</string>
+    <string name="plan_edit_add">थप्नुहोस्</string>
+    <string name="plan_edit_add_placeholder">अर्को सुविधा थप्नुहोस्</string>
+    <string name="plan_edit_style">शैली</string>
+    <string name="plan_edit_build">मेरा परिवर्तनहरूसहित बनाउनुहोस्</string>
+    <string name="plan_edit_cancel">योजनामा फर्कनुहोस्</string>
+    <string name="plan_skip">योजना छोडेर बनाउनुहोस्</string>
+    <string name="change_plan_thinking">यो परिवर्तनको योजना बनाउँदै…</string>
+    <string name="change_plan_title">म यो परिवर्तन यसरी गर्नेछु</string>
+    <string name="change_plan_go">यो परिवर्तन गर्नुहोस्</string>
+    <string name="change_plan_direct">योजना छोड्नुहोस्</string>
+    <string name="change_plan_cancel">रद्द गर्नुहोस्</string>
+    <string name="change_plan_remove_step">चरण %d हटाउनुहोस्</string>
 </resources>

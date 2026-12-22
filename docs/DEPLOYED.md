@@ -1,5 +1,16 @@
 # Deployed releases (Play)
 
+## 2026-12-21 ~19:40 UTC GitHub export requires the creator's sign-in; web Send to GitHub: API v173, web v66 (PR #579)
+
+- main **2b38766e** (#579). Both deployed with `flyctl deploy --remote-only` from a clean detached worktree of origin/main 2b38766e
+  (`backend/` tree 78e6b990, `web/` tree d3087d5b, both equal to origin/main). Only #579 rides on either app.
+  - **vibecoder-api** v172 -> **v173**, image `registry.fly.io/vibecoder-api:deployment-01MADR6D2S01WS3G9W3JKY9X90`. /api/health 200;
+    `POST /api/github/export` without a sign-in token now answers 401 (checked live).
+  - **vibebuild-web** v65 -> **v66**, image `registry.fly.io/vibebuild-web:deployment-01MADR7KNTGE88GHZTVAEB2X8P`, with
+    `NEXT_PUBLIC_GITHUB_EXPORT_UI=1` (Send to GitHub under Code).
+- Android code view is in the source with `ParityFlags.CODE_VIEW = false` (no Android release in this entry).
+- No secret or migration. Rollback: API v172 image `deployment-01MACSN8SSQE6EW2GNKGT7YVVJ`, web v65 image `deployment-01MA5XZE4X66MXJ94HRYJ9SN8D`.
+
 ## 2026-12-21 17:16 UTC Build notices on: API v172 (PR #571) after v171 and the box231 worker (PRs #569, #570)
 
 - **`vibecoder-api`** v171, image `deployment-01MACRA81QM5TXGJ1Z5ZE8DTKT` (main 977771a), then v172, image `deployment-01MACSN8SSQE6EW2GNKGT7YVVJ` (main 3c140db8), which sets `BUILD_REPORT_ENABLED=true` in fly.toml.

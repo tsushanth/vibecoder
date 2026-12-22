@@ -87,6 +87,10 @@ export const EVENTS = Object.freeze([
     // Reach (names only, no content). code_viewed / zip_downloaded: a project's files were opened in the code view or downloaded as a ZIP
     // (routes/codeAccess.routes.js). domain_added: a custom address was added to a project. domain_verified: its address checked out and
     // it went live. pwa_installed: a visitor installed a published app to their home screen (the app's own page reports it).
+    // Plan first (2026-12-21). plan_edited: a build started from an outline the person changed (lib/editedPlan.js). change_plan_shown:
+    // the steps for a big change were shown (props.steps count). Counts only, never words.
+    'plan_edited',
+    'change_plan_shown',
     'code_viewed',
     'zip_downloaded',
     'domain_added',

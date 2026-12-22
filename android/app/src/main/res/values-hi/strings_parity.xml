@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">कोड अभी उपलब्ध नहीं है। बाद में फिर से कोशिश करें।</string>
     <string name="code_error_network">कनेक्शन नहीं है। अपना इंटरनेट जाँचें और फिर से कोशिश करें।</string>
     <string name="code_error_unknown">कुछ गड़बड़ हो गई। फिर से कोशिश करें।</string>
+    <string name="plan_edit_open">प्लान बदलें</string>
+    <string name="plan_edit_summary">ऐप क्या है</string>
+    <string name="plan_edit_features">फ़ीचर</string>
+    <string name="plan_edit_remove_feature">फ़ीचर %d हटाएं</string>
+    <string name="plan_edit_add">जोड़ें</string>
+    <string name="plan_edit_add_placeholder">एक और फ़ीचर जोड़ें</string>
+    <string name="plan_edit_style">स्टाइल</string>
+    <string name="plan_edit_build">मेरे बदलावों के साथ बनाएं</string>
+    <string name="plan_edit_cancel">प्लान पर वापस जाएं</string>
+    <string name="plan_skip">प्लान छोड़ें और बनाएं</string>
+    <string name="change_plan_thinking">इस बदलाव की योजना बन रही है…</string>
+    <string name="change_plan_title">मैं यह बदलाव इस तरह करूंगा</string>
+    <string name="change_plan_go">यह बदलाव करें</string>
+    <string name="change_plan_direct">प्लान छोड़ें</string>
+    <string name="change_plan_cancel">रद्द करें</string>
+    <string name="change_plan_remove_step">चरण %d हटाएं</string>
 </resources>

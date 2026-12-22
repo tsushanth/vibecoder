@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">الكود غير متاح الآن. حاول مرة أخرى لاحقًا.</string>
     <string name="code_error_network">لا يوجد اتصال. تحقق من الإنترنت وحاول مرة أخرى.</string>
     <string name="code_error_unknown">حدث خطأ ما. حاول مرة أخرى.</string>
+    <string name="plan_edit_open">تغيير الخطة</string>
+    <string name="plan_edit_summary">ما هو التطبيق</string>
+    <string name="plan_edit_features">الميزات</string>
+    <string name="plan_edit_remove_feature">إزالة الميزة %d</string>
+    <string name="plan_edit_add">إضافة</string>
+    <string name="plan_edit_add_placeholder">أضف ميزة أخرى</string>
+    <string name="plan_edit_style">النمط</string>
+    <string name="plan_edit_build">إنشاء مع تغييراتي</string>
+    <string name="plan_edit_cancel">العودة إلى الخطة</string>
+    <string name="plan_skip">تخطَّ الخطة وابدأ الإنشاء</string>
+    <string name="change_plan_thinking">جارٍ التخطيط لهذا التغيير…</string>
+    <string name="change_plan_title">هكذا سأجري هذا التغيير</string>
+    <string name="change_plan_go">أجرِ هذا التغيير</string>
+    <string name="change_plan_direct">تخطَّ الخطة</string>
+    <string name="change_plan_cancel">إلغاء</string>
+    <string name="change_plan_remove_step">إزالة الخطوة %d</string>
 </resources>

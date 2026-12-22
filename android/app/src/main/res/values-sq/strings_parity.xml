@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Kodi nuk është i disponueshëm tani. Provoni përsëri më vonë.</string>
     <string name="code_error_network">Nuk ka lidhje. Kontrolloni internetin dhe provoni përsëri.</string>
     <string name="code_error_unknown">Diçka shkoi keq. Provoni përsëri.</string>
+    <string name="plan_edit_open">Ndrysho planin</string>
+    <string name="plan_edit_summary">Çfarë është aplikacioni</string>
+    <string name="plan_edit_features">Veçoritë</string>
+    <string name="plan_edit_remove_feature">Hiq veçorinë %d</string>
+    <string name="plan_edit_add">Shto</string>
+    <string name="plan_edit_add_placeholder">Shto një veçori tjetër</string>
+    <string name="plan_edit_style">Stili</string>
+    <string name="plan_edit_build">Ndërto me ndryshimet e mia</string>
+    <string name="plan_edit_cancel">Kthehu te plani</string>
+    <string name="plan_skip">Kapërce planin dhe ndërto</string>
+    <string name="change_plan_thinking">Po planifikoj këtë ndryshim…</string>
+    <string name="change_plan_title">Ja si do ta bëj këtë ndryshim</string>
+    <string name="change_plan_go">Bëje këtë ndryshim</string>
+    <string name="change_plan_direct">Kapërce planin</string>
+    <string name="change_plan_cancel">Anulo</string>
+    <string name="change_plan_remove_step">Hiq hapin %d</string>
 </resources>

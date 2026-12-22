@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">کوڈ ابھی دستیاب نہیں ہے۔ بعد میں دوبارہ کوشش کریں۔</string>
     <string name="code_error_network">کنکشن نہیں ہے۔ اپنا انٹرنیٹ چیک کریں اور دوبارہ کوشش کریں۔</string>
     <string name="code_error_unknown">کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔</string>
+    <string name="plan_edit_open">پلان تبدیل کریں</string>
+    <string name="plan_edit_summary">ایپ کیا ہے</string>
+    <string name="plan_edit_features">خصوصیات</string>
+    <string name="plan_edit_remove_feature">خصوصیت %d ہٹائیں</string>
+    <string name="plan_edit_add">شامل کریں</string>
+    <string name="plan_edit_add_placeholder">ایک اور خصوصیت شامل کریں</string>
+    <string name="plan_edit_style">انداز</string>
+    <string name="plan_edit_build">میری تبدیلیوں کے ساتھ بنائیں</string>
+    <string name="plan_edit_cancel">پلان پر واپس جائیں</string>
+    <string name="plan_skip">پلان چھوڑیں اور بنائیں</string>
+    <string name="change_plan_thinking">اس تبدیلی کی منصوبہ بندی ہو رہی ہے…</string>
+    <string name="change_plan_title">میں یہ تبدیلی اس طرح کروں گا</string>
+    <string name="change_plan_go">یہ تبدیلی کریں</string>
+    <string name="change_plan_direct">پلان چھوڑیں</string>
+    <string name="change_plan_cancel">منسوخ کریں</string>
+    <string name="change_plan_remove_step">مرحلہ %d ہٹائیں</string>
 </resources>

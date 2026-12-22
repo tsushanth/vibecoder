@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">ຕອນນີ້ໂຄດບໍ່ພ້ອມໃຊ້ງານ. ລອງໃໝ່ພາຍຫຼັງ.</string>
     <string name="code_error_network">ບໍ່ມີການເຊື່ອມຕໍ່. ກວດສອບອິນເຕີເນັດແລ້ວລອງໃໝ່.</string>
     <string name="code_error_unknown">ມີບາງຢ່າງຜິດພາດ. ລອງໃໝ່.</string>
+    <string name="plan_edit_open">ປ່ຽນແຜນ</string>
+    <string name="plan_edit_summary">ແອັບນີ້ແມ່ນຫຍັງ</string>
+    <string name="plan_edit_features">ຄຸນສົມບັດ</string>
+    <string name="plan_edit_remove_feature">ລຶບຄຸນສົມບັດ %d</string>
+    <string name="plan_edit_add">ເພີ່ມ</string>
+    <string name="plan_edit_add_placeholder">ເພີ່ມຄຸນສົມບັດອື່ນ</string>
+    <string name="plan_edit_style">ຮູບແບບ</string>
+    <string name="plan_edit_build">ສ້າງດ້ວຍການປ່ຽນແປງຂອງຂ້ອຍ</string>
+    <string name="plan_edit_cancel">ກັບໄປທີ່ແຜນ</string>
+    <string name="plan_skip">ຂ້າມແຜນແລ້ວສ້າງ</string>
+    <string name="change_plan_thinking">ກຳລັງວາງແຜນການປ່ຽນແປງນີ້…</string>
+    <string name="change_plan_title">ນີ້ແມ່ນວິທີທີ່ຂ້ອຍຈະເຮັດການປ່ຽນແປງນີ້</string>
+    <string name="change_plan_go">ເຮັດການປ່ຽນແປງນີ້</string>
+    <string name="change_plan_direct">ຂ້າມແຜນ</string>
+    <string name="change_plan_cancel">ຍົກເລີກ</string>
+    <string name="change_plan_remove_step">ລຶບຂັ້ນຕອນ %d</string>
 </resources>

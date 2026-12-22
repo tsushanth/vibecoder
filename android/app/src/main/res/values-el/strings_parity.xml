@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Ο κώδικας δεν είναι διαθέσιμος αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα.</string>
     <string name="code_error_network">Δεν υπάρχει σύνδεση. Ελέγξτε το διαδίκτυο και δοκιμάστε ξανά.</string>
     <string name="code_error_unknown">Κάτι πήγε στραβά. Δοκιμάστε ξανά.</string>
+    <string name="plan_edit_open">Αλλαγή του σχεδίου</string>
+    <string name="plan_edit_summary">Τι είναι η εφαρμογή</string>
+    <string name="plan_edit_features">Λειτουργίες</string>
+    <string name="plan_edit_remove_feature">Κατάργηση λειτουργίας %d</string>
+    <string name="plan_edit_add">Προσθήκη</string>
+    <string name="plan_edit_add_placeholder">Προσθέστε μια ακόμη λειτουργία</string>
+    <string name="plan_edit_style">Στυλ</string>
+    <string name="plan_edit_build">Δημιουργία με τις αλλαγές μου</string>
+    <string name="plan_edit_cancel">Πίσω στο σχέδιο</string>
+    <string name="plan_skip">Παράλειψη σχεδίου και δημιουργία</string>
+    <string name="change_plan_thinking">Σχεδιασμός αυτής της αλλαγής…</string>
+    <string name="change_plan_title">Έτσι θα κάνω αυτή την αλλαγή</string>
+    <string name="change_plan_go">Εφαρμογή αυτής της αλλαγής</string>
+    <string name="change_plan_direct">Παράλειψη σχεδίου</string>
+    <string name="change_plan_cancel">Ακύρωση</string>
+    <string name="change_plan_remove_step">Κατάργηση βήματος %d</string>
 </resources>

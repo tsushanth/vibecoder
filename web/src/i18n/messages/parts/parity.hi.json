@@ -1,0 +1,26 @@
+{
+  "parity": {
+    "plan": {
+      "editPlan": "प्लान बदलें",
+      "summaryLabel": "ऐप क्या है",
+      "featuresLabel": "फ़ीचर",
+      "featureLabel": "फ़ीचर {n}",
+      "removeFeature": "{feature} हटाएं",
+      "addFeature": "जोड़ें",
+      "addFeaturePlaceholder": "एक और फ़ीचर जोड़ें",
+      "styleLabel": "स्टाइल",
+      "buildEdited": "मेरे बदलावों के साथ बनाएं",
+      "cancelEdit": "प्लान पर वापस जाएं",
+      "justBuild": "प्लान छोड़ें और बनाएं"
+    },
+    "changePlan": {
+      "thinking": "इस बदलाव की योजना बन रही है",
+      "title": "मैं यह बदलाव इस तरह करूंगा",
+      "go": "यह बदलाव करें",
+      "direct": "प्लान छोड़ें",
+      "cancel": "रद्द करें",
+      "removeStep": "चरण {n} हटाएं",
+      "stepLabel": "चरण {n}"
+    }
+  }
+}

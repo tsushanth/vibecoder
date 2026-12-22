@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Kode tidak tersedia saat ini. Coba lagi nanti.</string>
     <string name="code_error_network">Tidak ada koneksi. Periksa internetmu dan coba lagi.</string>
     <string name="code_error_unknown">Terjadi kesalahan. Coba lagi.</string>
+    <string name="plan_edit_open">Ubah rencana</string>
+    <string name="plan_edit_summary">Apa itu aplikasinya</string>
+    <string name="plan_edit_features">Fitur</string>
+    <string name="plan_edit_remove_feature">Hapus fitur %d</string>
+    <string name="plan_edit_add">Tambah</string>
+    <string name="plan_edit_add_placeholder">Tambah fitur lain</string>
+    <string name="plan_edit_style">Gaya</string>
+    <string name="plan_edit_build">Buat dengan perubahan saya</string>
+    <string name="plan_edit_cancel">Kembali ke rencana</string>
+    <string name="plan_skip">Lewati rencana dan buat</string>
+    <string name="change_plan_thinking">Merencanakan perubahan ini…</string>
+    <string name="change_plan_title">Begini cara saya membuat perubahan ini</string>
+    <string name="change_plan_go">Buat perubahan ini</string>
+    <string name="change_plan_direct">Lewati rencana</string>
+    <string name="change_plan_cancel">Batal</string>
+    <string name="change_plan_remove_step">Hapus langkah %d</string>
 </resources>

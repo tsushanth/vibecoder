@@ -199,7 +199,10 @@ data class GenerateRequest(
     val userId: String,
     val userName: String? = null,
     val referenceImage: String? = null,
-    val capabilities: List<String> = BUILD_CAPABILITIES
+    val capabilities: List<String> = BUILD_CAPABILITIES,
+    /** An outline the person changed before Build (sent with planEdited = true); the server checks it like the request. Null = left out. */
+    val approvedPlan: BuildPlan? = null,
+    val planEdited: Boolean? = null
 )
 
 data class TweakRequest(

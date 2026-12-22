@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">El codi no està disponible ara mateix. Torna-ho a provar més tard.</string>
     <string name="code_error_network">Sense connexió. Comprova Internet i torna-ho a provar.</string>
     <string name="code_error_unknown">Alguna cosa ha anat malament. Torna-ho a provar.</string>
+    <string name="plan_edit_open">Canvia el pla</string>
+    <string name="plan_edit_summary">Què és l\'aplicació</string>
+    <string name="plan_edit_features">Funcions</string>
+    <string name="plan_edit_remove_feature">Elimina la funció %d</string>
+    <string name="plan_edit_add">Afegeix</string>
+    <string name="plan_edit_add_placeholder">Afegeix una altra funció</string>
+    <string name="plan_edit_style">Estil</string>
+    <string name="plan_edit_build">Crea amb els meus canvis</string>
+    <string name="plan_edit_cancel">Torna al pla</string>
+    <string name="plan_skip">Omet el pla i crea</string>
+    <string name="change_plan_thinking">Planificant aquest canvi…</string>
+    <string name="change_plan_title">Així faré aquest canvi</string>
+    <string name="change_plan_go">Fes aquest canvi</string>
+    <string name="change_plan_direct">Omet el pla</string>
+    <string name="change_plan_cancel">Cancel·la</string>
+    <string name="change_plan_remove_step">Elimina el pas %d</string>
 </resources>

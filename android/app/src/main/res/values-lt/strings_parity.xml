@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Kodas šiuo metu nepasiekiamas. Bandykite vėliau.</string>
     <string name="code_error_network">Nėra ryšio. Patikrinkite internetą ir bandykite dar kartą.</string>
     <string name="code_error_unknown">Kažkas nepavyko. Bandykite dar kartą.</string>
+    <string name="plan_edit_open">Keisti planą</string>
+    <string name="plan_edit_summary">Kas yra programa</string>
+    <string name="plan_edit_features">Funkcijos</string>
+    <string name="plan_edit_remove_feature">Pašalinti funkciją %d</string>
+    <string name="plan_edit_add">Pridėti</string>
+    <string name="plan_edit_add_placeholder">Pridėkite kitą funkciją</string>
+    <string name="plan_edit_style">Stilius</string>
+    <string name="plan_edit_build">Kurti su mano pakeitimais</string>
+    <string name="plan_edit_cancel">Atgal į planą</string>
+    <string name="plan_skip">Praleisti planą ir kurti</string>
+    <string name="change_plan_thinking">Planuojamas šis pakeitimas…</string>
+    <string name="change_plan_title">Štai kaip atliksiu šį pakeitimą</string>
+    <string name="change_plan_go">Atlikti pakeitimą</string>
+    <string name="change_plan_direct">Praleisti planą</string>
+    <string name="change_plan_cancel">Atšaukti</string>
+    <string name="change_plan_remove_step">Pašalinti %d žingsnį</string>
 </resources>

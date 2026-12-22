@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Kods pašlaik nav pieejams. Mēģiniet vēlreiz vēlāk.</string>
     <string name="code_error_network">Nav savienojuma. Pārbaudiet internetu un mēģiniet vēlreiz.</string>
     <string name="code_error_unknown">Kaut kas nogāja greizi. Mēģiniet vēlreiz.</string>
+    <string name="plan_edit_open">Mainīt plānu</string>
+    <string name="plan_edit_summary">Kas ir lietotne</string>
+    <string name="plan_edit_features">Funkcijas</string>
+    <string name="plan_edit_remove_feature">Noņemt funkciju %d</string>
+    <string name="plan_edit_add">Pievienot</string>
+    <string name="plan_edit_add_placeholder">Pievienojiet vēl vienu funkciju</string>
+    <string name="plan_edit_style">Stils</string>
+    <string name="plan_edit_build">Veidot ar maniem labojumiem</string>
+    <string name="plan_edit_cancel">Atpakaļ uz plānu</string>
+    <string name="plan_skip">Izlaist plānu un veidot</string>
+    <string name="change_plan_thinking">Plānoju šo izmaiņu…</string>
+    <string name="change_plan_title">Šādi veikšu šo izmaiņu</string>
+    <string name="change_plan_go">Veikt šo izmaiņu</string>
+    <string name="change_plan_direct">Izlaist plānu</string>
+    <string name="change_plan_cancel">Atcelt</string>
+    <string name="change_plan_remove_step">Noņemt %d. soli</string>
 </resources>

@@ -7,4 +7,8 @@ package com.kreativekoala.vibecoder.util
 object ParityFlags {
     /** "Code" card on the project page: read the current files, save them as a ZIP (server: CODE_VIEW_ENABLED). */
     const val CODE_VIEW = false
+
+    /** Plan first: change the outline before Build, skip the plan while it is written, and a plan for a long change (server:
+     *  PLAN_TO_BUILDER_ENABLED for the outline, CHANGE_PLAN_ENABLED for changes). */
+    const val PLAN_EDIT = false
 }

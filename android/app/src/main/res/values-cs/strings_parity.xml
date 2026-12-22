@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Kód teď není k dispozici. Zkuste to později.</string>
     <string name="code_error_network">Žádné připojení. Zkontrolujte internet a zkuste to znovu.</string>
     <string name="code_error_unknown">Něco se pokazilo. Zkuste to znovu.</string>
+    <string name="plan_edit_open">Upravit plán</string>
+    <string name="plan_edit_summary">Co aplikace je</string>
+    <string name="plan_edit_features">Funkce</string>
+    <string name="plan_edit_remove_feature">Odebrat funkci %d</string>
+    <string name="plan_edit_add">Přidat</string>
+    <string name="plan_edit_add_placeholder">Přidat další funkci</string>
+    <string name="plan_edit_style">Styl</string>
+    <string name="plan_edit_build">Sestavit s mými změnami</string>
+    <string name="plan_edit_cancel">Zpět na plán</string>
+    <string name="plan_skip">Přeskočit plán a sestavit</string>
+    <string name="change_plan_thinking">Plánuji tuto změnu…</string>
+    <string name="change_plan_title">Takto tuto změnu provedu</string>
+    <string name="change_plan_go">Provést tuto změnu</string>
+    <string name="change_plan_direct">Přeskočit plán</string>
+    <string name="change_plan_cancel">Zrušit</string>
+    <string name="change_plan_remove_step">Odebrat krok %d</string>
 </resources>

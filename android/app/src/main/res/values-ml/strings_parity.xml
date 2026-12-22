@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">കോഡ് ഇപ്പോൾ ലഭ്യമല്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="code_error_network">കണക്ഷൻ ഇല്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="code_error_unknown">എന്തോ കുഴപ്പം സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="plan_edit_open">പ്ലാൻ മാറ്റുക</string>
+    <string name="plan_edit_summary">ആപ്പ് എന്താണ്</string>
+    <string name="plan_edit_features">ഫീച്ചറുകൾ</string>
+    <string name="plan_edit_remove_feature">ഫീച്ചർ %d നീക്കം ചെയ്യുക</string>
+    <string name="plan_edit_add">ചേർക്കുക</string>
+    <string name="plan_edit_add_placeholder">മറ്റൊരു ഫീച്ചർ ചേർക്കുക</string>
+    <string name="plan_edit_style">ശൈലി</string>
+    <string name="plan_edit_build">എന്റെ മാറ്റങ്ങളോടെ നിർമ്മിക്കുക</string>
+    <string name="plan_edit_cancel">പ്ലാനിലേക്ക് മടങ്ങുക</string>
+    <string name="plan_skip">പ്ലാൻ ഒഴിവാക്കി നിർമ്മിക്കുക</string>
+    <string name="change_plan_thinking">ഈ മാറ്റം ആസൂത്രണം ചെയ്യുന്നു…</string>
+    <string name="change_plan_title">ഈ മാറ്റം ഞാൻ ഇങ്ങനെ ചെയ്യും</string>
+    <string name="change_plan_go">ഈ മാറ്റം വരുത്തുക</string>
+    <string name="change_plan_direct">പ്ലാൻ ഒഴിവാക്കുക</string>
+    <string name="change_plan_cancel">റദ്ദാക്കുക</string>
+    <string name="change_plan_remove_step">ഘട്ടം %d നീക്കം ചെയ്യുക</string>
 </resources>

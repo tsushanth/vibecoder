@@ -150,13 +150,16 @@ class ProjectRepository @Inject constructor(
         prompt: String,
         userId: String,
         userName: String? = null,
-        referenceImage: String? = null
+        referenceImage: String? = null,
+        editedPlan: BuildPlan? = null
     ): Flow<SseEvent> {
         val request = GenerateRequest(
             prompt = prompt,
             userId = userId,
             userName = userName,
-            referenceImage = referenceImage
+            referenceImage = referenceImage,
+            approvedPlan = editedPlan,
+            planEdited = if (editedPlan != null) true else null
         )
         val jsonBody = gson.toJson(request)
         return sseStreamReader.stream(

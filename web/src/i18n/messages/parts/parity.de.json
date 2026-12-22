@@ -1,0 +1,26 @@
+{
+  "parity": {
+    "plan": {
+      "editPlan": "Plan ändern",
+      "summaryLabel": "Worum es in der App geht",
+      "featuresLabel": "Funktionen",
+      "featureLabel": "Funktion {n}",
+      "removeFeature": "{feature} entfernen",
+      "addFeature": "Hinzufügen",
+      "addFeaturePlaceholder": "Weitere Funktion hinzufügen",
+      "styleLabel": "Stil",
+      "buildEdited": "Mit meinen Änderungen erstellen",
+      "cancelEdit": "Zurück zum Plan",
+      "justBuild": "Plan überspringen und erstellen"
+    },
+    "changePlan": {
+      "thinking": "Änderung wird geplant",
+      "title": "So nehme ich diese Änderung vor",
+      "go": "Änderung vornehmen",
+      "direct": "Plan überspringen",
+      "cancel": "Abbrechen",
+      "removeStep": "Schritt {n} entfernen",
+      "stepLabel": "Schritt {n}"
+    }
+  }
+}

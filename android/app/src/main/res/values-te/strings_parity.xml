@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">కోడ్ ప్రస్తుతం అందుబాటులో లేదు. తర్వాత మళ్లీ ప్రయత్నించండి.</string>
     <string name="code_error_network">కనెక్షన్ లేదు. ఇంటర్నెట్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.</string>
     <string name="code_error_unknown">ఏదో తప్పు జరిగింది. మళ్లీ ప్రయత్నించండి.</string>
+    <string name="plan_edit_open">ప్లాన్‌ను మార్చండి</string>
+    <string name="plan_edit_summary">యాప్ అంటే ఏమిటి</string>
+    <string name="plan_edit_features">ఫీచర్లు</string>
+    <string name="plan_edit_remove_feature">ఫీచర్ %d ను తీసివేయండి</string>
+    <string name="plan_edit_add">జోడించు</string>
+    <string name="plan_edit_add_placeholder">మరో ఫీచర్‌ను జోడించండి</string>
+    <string name="plan_edit_style">శైలి</string>
+    <string name="plan_edit_build">నా మార్పులతో నిర్మించు</string>
+    <string name="plan_edit_cancel">ప్లాన్‌కు తిరిగి వెళ్లు</string>
+    <string name="plan_skip">ప్లాన్‌ను దాటవేసి నిర్మించు</string>
+    <string name="change_plan_thinking">ఈ మార్పును ప్లాన్ చేస్తున్నాను…</string>
+    <string name="change_plan_title">ఈ మార్పును నేను ఇలా చేస్తాను</string>
+    <string name="change_plan_go">ఈ మార్పు చేయి</string>
+    <string name="change_plan_direct">ప్లాన్‌ను దాటవేయి</string>
+    <string name="change_plan_cancel">రద్దు చేయి</string>
+    <string name="change_plan_remove_step">దశ %d ను తీసివేయండి</string>
 </resources>

@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">कोड सध्या उपलब्ध नाही. नंतर पुन्हा प्रयत्न करा.</string>
     <string name="code_error_network">कनेक्शन नाही. तुमचे इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.</string>
     <string name="code_error_unknown">काहीतरी चुकले. पुन्हा प्रयत्न करा.</string>
+    <string name="plan_edit_open">प्लॅन बदला</string>
+    <string name="plan_edit_summary">अ‍ॅप म्हणजे काय</string>
+    <string name="plan_edit_features">वैशिष्ट्ये</string>
+    <string name="plan_edit_remove_feature">वैशिष्ट्य %d काढा</string>
+    <string name="plan_edit_add">जोडा</string>
+    <string name="plan_edit_add_placeholder">आणखी एक वैशिष्ट्य जोडा</string>
+    <string name="plan_edit_style">शैली</string>
+    <string name="plan_edit_build">माझ्या बदलांसह तयार करा</string>
+    <string name="plan_edit_cancel">प्लॅनकडे परत</string>
+    <string name="plan_skip">प्लॅन वगळा आणि तयार करा</string>
+    <string name="change_plan_thinking">या बदलाचे नियोजन करत आहे…</string>
+    <string name="change_plan_title">हा बदल मी असा करेन</string>
+    <string name="change_plan_go">हा बदल करा</string>
+    <string name="change_plan_direct">प्लॅन वगळा</string>
+    <string name="change_plan_cancel">रद्द करा</string>
+    <string name="change_plan_remove_step">पायरी %d काढा</string>
 </resources>

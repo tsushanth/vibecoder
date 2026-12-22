@@ -709,7 +709,7 @@ export default function ProjectBuilderPage() {
             </Panel>
             <Separator className="h-1 bg-border hover:bg-accent transition" />
             <Panel defaultSize="45%" minSize="25%" maxSize="75%">
-              <ChatPanel onTweak={handleTweak} onNextStep={(text, via) => handleTweak(text, undefined, via)} onLoadVersion={handleLoadVersion} disabled={!isOwner} draft={changeDraft} />
+              <ChatPanel onTweak={handleTweak} onNextStep={(text, via) => handleTweak(text, undefined, via)} onLoadVersion={handleLoadVersion} disabled={!isOwner} draft={changeDraft} projectId={isOwner ? id : undefined} userId={isOwner ? user?.id : undefined} />
             </Panel>
           </Group>
         </div>
@@ -720,7 +720,7 @@ export default function ProjectBuilderPage() {
             <PreviewPane projectId={isOwner ? id : null} publishedUrl={project.publishedUrl} onFixErrors={isOwner ? fixErrors : undefined} fixDisabled={genStore.isGenerating || store.isReverting} />
           </div>
           <div className="shrink-0 h-[45vh] border-t border-border flex flex-col">
-            <ChatPanel onTweak={handleTweak} onNextStep={(text, via) => handleTweak(text, undefined, via)} onLoadVersion={handleLoadVersion} disabled={!isOwner} draft={changeDraft} />
+            <ChatPanel onTweak={handleTweak} onNextStep={(text, via) => handleTweak(text, undefined, via)} onLoadVersion={handleLoadVersion} disabled={!isOwner} draft={changeDraft} projectId={isOwner ? id : undefined} userId={isOwner ? user?.id : undefined} />
           </div>
         </div>
 

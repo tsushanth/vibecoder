@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">කේතය දැන් ලබා ගත නොහැක. පසුව නැවත උත්සාහ කරන්න.</string>
     <string name="code_error_network">සම්බන්ධතාවයක් නැත. ඔබේ අන්තර්ජාලය පරීක්ෂා කර නැවත උත්සාහ කරන්න.</string>
     <string name="code_error_unknown">යම් දෙයක් වැරදුණා. නැවත උත්සාහ කරන්න.</string>
+    <string name="plan_edit_open">සැලසුම වෙනස් කරන්න</string>
+    <string name="plan_edit_summary">යෙදුම කුමක්ද</string>
+    <string name="plan_edit_features">විශේෂාංග</string>
+    <string name="plan_edit_remove_feature">විශේෂාංග %d ඉවත් කරන්න</string>
+    <string name="plan_edit_add">එක් කරන්න</string>
+    <string name="plan_edit_add_placeholder">තවත් විශේෂාංගයක් එක් කරන්න</string>
+    <string name="plan_edit_style">ශෛලිය</string>
+    <string name="plan_edit_build">මගේ වෙනස්කම් සමඟ ගොඩනඟන්න</string>
+    <string name="plan_edit_cancel">සැලසුමට ආපසු</string>
+    <string name="plan_skip">සැලසුම මඟ හැර ගොඩනඟන්න</string>
+    <string name="change_plan_thinking">මෙම වෙනස්කම සඳහා සැලසුම් කරමින්…</string>
+    <string name="change_plan_title">මම මෙම වෙනස්කම කරන ආකාරය මෙයයි</string>
+    <string name="change_plan_go">මෙම වෙනස්කම කරන්න</string>
+    <string name="change_plan_direct">සැලසුම මඟ හරින්න</string>
+    <string name="change_plan_cancel">අවලංගු කරන්න</string>
+    <string name="change_plan_remove_step">පියවර %d ඉවත් කරන්න</string>
 </resources>

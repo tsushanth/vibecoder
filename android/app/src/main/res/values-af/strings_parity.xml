@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Die kode is nie nou beskikbaar nie. Probeer later weer.</string>
     <string name="code_error_network">Geen verbinding nie. Kontroleer jou internet en probeer weer.</string>
     <string name="code_error_unknown">Iets het verkeerd gegaan. Probeer weer.</string>
+    <string name="plan_edit_open">Verander die plan</string>
+    <string name="plan_edit_summary">Wat die app is</string>
+    <string name="plan_edit_features">Kenmerke</string>
+    <string name="plan_edit_remove_feature">Verwyder kenmerk %d</string>
+    <string name="plan_edit_add">Voeg by</string>
+    <string name="plan_edit_add_placeholder">Voeg nog \'n kenmerk by</string>
+    <string name="plan_edit_style">Styl</string>
+    <string name="plan_edit_build">Bou met my veranderings</string>
+    <string name="plan_edit_cancel">Terug na die plan</string>
+    <string name="plan_skip">Slaan die plan oor en bou</string>
+    <string name="change_plan_thinking">Beplan hierdie verandering…</string>
+    <string name="change_plan_title">So sal ek hierdie verandering maak</string>
+    <string name="change_plan_go">Maak hierdie verandering</string>
+    <string name="change_plan_direct">Slaan die plan oor</string>
+    <string name="change_plan_cancel">Kanselleer</string>
+    <string name="change_plan_remove_step">Verwyder stap %d</string>
 </resources>

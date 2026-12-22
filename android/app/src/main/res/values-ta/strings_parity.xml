@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">குறியீடு இப்போது கிடைக்கவில்லை. பின்னர் முயற்சிக்கவும்.</string>
     <string name="code_error_network">இணைப்பு இல்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.</string>
     <string name="code_error_unknown">ஏதோ தவறு நடந்தது. மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="plan_edit_open">திட்டத்தை மாற்று</string>
+    <string name="plan_edit_summary">இந்த ஆப் என்ன</string>
+    <string name="plan_edit_features">அம்சங்கள்</string>
+    <string name="plan_edit_remove_feature">அம்சம் %d ஐ நீக்கு</string>
+    <string name="plan_edit_add">சேர்</string>
+    <string name="plan_edit_add_placeholder">மற்றொரு அம்சத்தைச் சேர்க்கவும்</string>
+    <string name="plan_edit_style">பாணி</string>
+    <string name="plan_edit_build">என் மாற்றங்களுடன் உருவாக்கு</string>
+    <string name="plan_edit_cancel">திட்டத்திற்குத் திரும்பு</string>
+    <string name="plan_skip">திட்டத்தைத் தவிர்த்து உருவாக்கு</string>
+    <string name="change_plan_thinking">இந்த மாற்றத்தைத் திட்டமிடுகிறேன்…</string>
+    <string name="change_plan_title">இந்த மாற்றத்தை நான் இப்படிச் செய்வேன்</string>
+    <string name="change_plan_go">இந்த மாற்றத்தைச் செய்</string>
+    <string name="change_plan_direct">திட்டத்தைத் தவிர்</string>
+    <string name="change_plan_cancel">ரத்துசெய்</string>
+    <string name="change_plan_remove_step">படி %d ஐ நீக்கு</string>
 </resources>

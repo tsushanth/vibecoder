@@ -21,4 +21,21 @@
     <string name="code_error_unavailable">The code is not available right now. Try again later.</string>
     <string name="code_error_network">No connection. Check your internet and try again.</string>
     <string name="code_error_unknown">Something went wrong. Try again.</string>
+    <!-- Plan first -->
+    <string name="plan_edit_open">Change the plan</string>
+    <string name="plan_edit_summary">What the app is</string>
+    <string name="plan_edit_features">Features</string>
+    <string name="plan_edit_remove_feature">Remove feature %d</string>
+    <string name="plan_edit_add">Add</string>
+    <string name="plan_edit_add_placeholder">Add another feature</string>
+    <string name="plan_edit_style">Style</string>
+    <string name="plan_edit_build">Build with my changes</string>
+    <string name="plan_edit_cancel">Back to the plan</string>
+    <string name="plan_skip">Skip the plan and build</string>
+    <string name="change_plan_thinking">Planning this change…</string>
+    <string name="change_plan_title">Here is how I will make this change</string>
+    <string name="change_plan_go">Make this change</string>
+    <string name="change_plan_direct">Skip the plan</string>
+    <string name="change_plan_cancel">Cancel</string>
+    <string name="change_plan_remove_step">Remove step %d</string>
 </resources>

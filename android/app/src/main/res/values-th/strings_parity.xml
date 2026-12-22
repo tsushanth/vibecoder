@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">ขณะนี้ยังใช้โค้ดไม่ได้ ลองอีกครั้งภายหลัง</string>
     <string name="code_error_network">ไม่มีการเชื่อมต่อ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง</string>
     <string name="code_error_unknown">เกิดข้อผิดพลาด ลองอีกครั้ง</string>
+    <string name="plan_edit_open">เปลี่ยนแผน</string>
+    <string name="plan_edit_summary">แอปนี้คืออะไร</string>
+    <string name="plan_edit_features">ฟีเจอร์</string>
+    <string name="plan_edit_remove_feature">ลบฟีเจอร์ %d</string>
+    <string name="plan_edit_add">เพิ่ม</string>
+    <string name="plan_edit_add_placeholder">เพิ่มฟีเจอร์อื่น</string>
+    <string name="plan_edit_style">สไตล์</string>
+    <string name="plan_edit_build">สร้างด้วยการเปลี่ยนแปลงของฉัน</string>
+    <string name="plan_edit_cancel">กลับไปที่แผน</string>
+    <string name="plan_skip">ข้ามแผนแล้วสร้างเลย</string>
+    <string name="change_plan_thinking">กำลังวางแผนการเปลี่ยนแปลงนี้…</string>
+    <string name="change_plan_title">นี่คือวิธีที่ฉันจะทำการเปลี่ยนแปลงนี้</string>
+    <string name="change_plan_go">ทำการเปลี่ยนแปลงนี้</string>
+    <string name="change_plan_direct">ข้ามแผน</string>
+    <string name="change_plan_cancel">ยกเลิก</string>
+    <string name="change_plan_remove_step">ลบขั้นตอนที่ %d</string>
 </resources>

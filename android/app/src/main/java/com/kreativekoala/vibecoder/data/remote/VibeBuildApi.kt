@@ -131,6 +131,10 @@ interface VibeBuildApi {
     @GET("api/subscriptions/plans")
     suspend fun getPlans(): PlansResponse
 
+    /** Plan first for a long change: the steps to approve (creator only, own token). Any failure = make the change directly. */
+    @POST("api/projects/{id}/change-plan")
+    suspend fun changePlan(@Path("id") id: String, @Body body: ChangePlanRequest): ChangePlanResponse
+
     // Code view and ZIP of a project's current files (creator only, identity from the access token; 404 while the server switch is off)
     @GET("api/projects/{id}/code")
     suspend fun getCode(@Path("id") id: String): CodeListingResponse

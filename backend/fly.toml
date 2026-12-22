@@ -6,6 +6,8 @@ primary_region = "iad"
 
 [env]
   BUILD_REPORT_ENABLED = "true"
+  # plan first for a long change: POST /api/projects/:id/change-plan (docs/plan-first.md). Off: remove or set to "false".
+  CHANGE_PLAN_ENABLED = "true"
   # the dedicated Stripe customer-portal configuration for VibeBuild Pro (not a secret)
   STRIPE_PORTAL_CONFIGURATION_ID = "bpc_1UOBBOKFBTQTkmztwLXvhEnp"
 

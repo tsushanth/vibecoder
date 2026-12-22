@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Ikhodi ayitholakali okwamanje. Zama futhi emuva kwesikhathi.</string>
     <string name="code_error_network">Alukho uxhumano. Hlola i-inthanethi yakho bese uzama futhi.</string>
     <string name="code_error_unknown">Kukhona okungahambanga kahle. Zama futhi.</string>
+    <string name="plan_edit_open">Shintsha uhlelo</string>
+    <string name="plan_edit_summary">Ukuthi uhlelo lokusebenza luyini</string>
+    <string name="plan_edit_features">Izici</string>
+    <string name="plan_edit_remove_feature">Susa isici %d</string>
+    <string name="plan_edit_add">Engeza</string>
+    <string name="plan_edit_add_placeholder">Engeza esinye isici</string>
+    <string name="plan_edit_style">Isitayela</string>
+    <string name="plan_edit_build">Akha ngezinguquko zami</string>
+    <string name="plan_edit_cancel">Buyela ohlelweni</string>
+    <string name="plan_skip">Yeqa uhlelo uphinde wakhe</string>
+    <string name="change_plan_thinking">Ngihlela lolu shintsho…</string>
+    <string name="change_plan_title">Nansi indlela engizokwenza ngayo lolu shintsho</string>
+    <string name="change_plan_go">Yenza lolu shintsho</string>
+    <string name="change_plan_direct">Yeqa uhlelo</string>
+    <string name="change_plan_cancel">Khansela</string>
+    <string name="change_plan_remove_step">Susa isinyathelo %d</string>
 </resources>

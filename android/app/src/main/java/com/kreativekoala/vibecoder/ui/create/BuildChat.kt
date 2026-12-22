@@ -64,6 +64,10 @@ fun BuildChatThread(
     showUpsell: Boolean,
     onConfirmPlan: () -> Unit,
     onEditPrompt: () -> Unit,
+    /** Build from the outline as the person changed it (plan first). */
+    onConfirmEditedPlan: (com.kreativekoala.vibecoder.data.model.BuildPlan) -> Unit = {},
+    /** Skip the plan while it is being written ("just build"). */
+    onSkipPlan: () -> Unit = {},
     onCancel: () -> Unit,
     onOpenPreview: () -> Unit,
     onPublish: () -> Unit,
@@ -160,7 +164,12 @@ fun BuildChatThread(
             UserBubble(state.chatPrompt)
 
             state.buildPlan?.let { plan ->
-                AssistantCard {
+                var editing by remember(plan) { mutableStateOf(false) }
+                if (editing && stage == ChatStage.PlanReady && com.kreativekoala.vibecoder.util.ParityFlags.PLAN_EDIT) AssistantCard {
+                    Text(stringResource(R.string.build_chat_plan_title), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Spacer(Modifier.height(8.dp))
+                    PlanEditor(plan, onBuild = { editing = false; onConfirmEditedPlan(it) }, onCancel = { editing = false })
+                } else AssistantCard {
                     Text(stringResource(R.string.build_chat_plan_title), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     if (plan.summary.isNotBlank()) {
                         Spacer(Modifier.height(6.dp)); Text(plan.summary, color = TextSecondary, fontSize = 14.sp)
@@ -177,12 +186,20 @@ fun BuildChatThread(
                             Button(onClick = onConfirmPlan, colors = ButtonDefaults.buttonColors(containerColor = VibePurple)) { Text(stringResource(R.string.build_chat_build_this)) }
                             OutlinedButton(onClick = onEditPrompt) { Text(stringResource(R.string.build_chat_edit_prompt), color = TextSecondary) }
                         }
+                        if (com.kreativekoala.vibecoder.util.ParityFlags.PLAN_EDIT) {
+                            TextButton(onClick = { editing = true }) { Text(stringResource(R.string.plan_edit_open), color = VibePurple) }
+                        }
                     }
                 }
             }
 
             if (stage == ChatStage.Planning) {
-                AssistantCard { WorkingLine(stringResource(R.string.build_chat_thinking)) }
+                AssistantCard {
+                    WorkingLine(stringResource(R.string.build_chat_thinking))
+                    if (com.kreativekoala.vibecoder.util.ParityFlags.PLAN_EDIT) {
+                        TextButton(onClick = onSkipPlan) { Text(stringResource(R.string.plan_skip), color = VibePurple) }
+                    }
+                }
             }
 
             if (stage == ChatStage.Building || stage == ChatStage.Ready || stage == ChatStage.Failed) {

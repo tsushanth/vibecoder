@@ -66,6 +66,8 @@ import { enqueueRepoDeletions } from '../lib/repoDeletionQueue.js';
 import { removeCustomDomains } from '../lib/appDataPurge.js';
 import { removeDomain as removeCustomDomain } from '../services/domainService.js';
 import { looksLikePastedCode } from '../lib/promptGuard.js';
+import { readEditedPlan, EDITED_PLAN_MESSAGES } from '../lib/editedPlan.js';
+import { changePlanEnabled, CHANGE_PLAN_SYSTEM, normalizeChangePlan, changePlanUserMessage } from '../lib/changePlan.js';
 import { deriveTitle, brandTitleFromBundle } from '../lib/projectTitle.js';
 import { publicCreatorName, withPublicCreator } from '../lib/creatorHandle.js';
 import { parsePatchBody } from '../lib/projectPatch.js';
@@ -851,6 +853,16 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             return res.status(400).json({ error: 'Please describe your app idea in your own words instead of pasting URLs.' });
         }
 
+        // An outline the person edited before Build: their own words, so the same checks as the request (lib/editedPlan.js).
+        const edited = readEditedPlan(req.body, { enabled: planEnabled() });
+        if (edited.refusal) {
+            refuse(res, edited.refusal === 'plan_secret' ? 'prompt_code' : edited.refusal);
+            ipHold.release();
+            return res.status(400).json({ error: EDITED_PLAN_MESSAGES[edited.refusal], code: edited.refusal });
+        }
+
+        if (edited.plan) appEvents.emit('plan_edited', { userId, props: { source: sourceFromRequest(req), features: edited.plan.features.length } });
+
         // Caps, in order of cost: kill switch, per-IP and per-person windows (memory), the daily per-person reservation (database,
         // atomic: see services/fairUse.js reserveGeneration), then the global daily budget. Each later refusal gives the earlier holds back.
         // Refusals and would-block decisions of the guard are recorded once, by the decision sink (lib/costDecisions.js).
@@ -970,7 +982,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${placeholderProjectId}/build-complete${questionPushFlag(req, askThisBuild)}`;
         const workerBody = {
             // the outline the person confirmed: this machine's memory, else the signed copy the web sends back (lib/planToken.js)
-            prompt: withPlan(prompt.trim(), plans.recall(userId, req.body.prompt) || (planEnabled() ? readSignedPlan({ userId, prompt: req.body.prompt, plan: req.body.plan, token: req.body.planToken, normalize: normalizePlan }) : null)),
+            prompt: withPlan(prompt.trim(), edited.plan || plans.recall(userId, req.body.prompt) || (planEnabled() ? readSignedPlan({ userId, prompt: req.body.prompt, plan: req.body.plan, token: req.body.planToken, normalize: normalizePlan }) : null)),
             userId,
             framework: framework || 'react',
             stream: clientWantsStream,
@@ -2067,6 +2079,59 @@ router.post('/plan', async (req, res) => {
     } catch (error) {
         console.error('[plan] Error:', error.message);
         res.status(500).json({ error: 'Failed to create plan' });
+    }
+});
+
+// ============================================
+// POST /api/projects/:id/change-plan  { userId, tweakDescription }
+// Plan first for a big change (lib/changePlan.js): one Haiku call, the steps for the creator to edit or approve. Creator only.
+// Optional for clients: any refusal or failure means "make the change directly".
+// ============================================
+router.post('/:id/change-plan', async (req, res, next) => {
+    if (!changePlanEnabled()) return next();
+    try {
+        const { userId, tweakDescription } = req.body || {};
+        if (typeof userId !== 'string' || !userId || typeof tweakDescription !== 'string' || !tweakDescription.trim()) return res.status(400).json({ error: 'userId and tweakDescription are required' });
+        if (tweakDescription.length > 2000) return res.status(400).json({ error: 'Change must be under 2000 characters' });
+        const hold = costGuard.precheckIp('plan', { req });
+        if (!hold.ok) return sendRefusal(res, hold, { refuse });
+        if (await denyUnlessActor(req, res, userId, { strict: true })) { hold.release?.(); return; }
+        const { data: project, error } = await supabase.from('projects').select('id, title, creator_id, initial_prompt').eq('id', req.params.id).single();
+        if (error || !project) { hold.release?.(); return res.status(404).json({ error: 'Project not found' }); }
+        if (project.creator_id !== userId) { hold.release?.(); return res.status(403).json({ error: 'Only the project creator can plan a change' }); }
+        const planCost = await denyCost(req, res, 'plan', null, { hold });
+        if (planCost.denied) return;
+        const key = process.env.ANTHROPIC_API_KEY;
+        if (!key) { await planCost.release(); return res.status(503).json({ error: 'Planning is temporarily unavailable. You can still make the change directly.' }); }
+        let plan = null;
+        try {
+            const response = await fetch('https://api.anthropic.com/v1/messages', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+                body: JSON.stringify({
+                    model: 'claude-haiku-4-5-20251001', max_tokens: 500, system: CHANGE_PLAN_SYSTEM,
+                    // redacted copy: a pasted credential must never reach the model provider (the vault capture happens on /tweak)
+                    messages: [{ role: 'user', content: redactForLog(changePlanUserMessage({ title: project.title, initialPrompt: project.initial_prompt, change: tweakDescription })) }],
+                }),
+                signal: AbortSignal.timeout(15000),
+            });
+            if (!response.ok) { recordLlm({ model: 'claude-haiku-4-5', feature: 'change_plan', ok: false }); throw new Error(`Anthropic API error: ${response.status}`); }
+            const data = await response.json();
+            recordLlm({ model: data.model || 'claude-haiku-4-5', usage: data.usage, feature: 'change_plan' });
+            const m = (data.content?.[0]?.text || '').match(/\{[\s\S]*\}/);
+            try { plan = m ? normalizeChangePlan(JSON.parse(m[0])) : null; } catch { plan = null; }
+            if (!plan) throw new Error('Change plan failed validation');
+        } catch (err) {
+            await planCost.release();
+            reportFailure('change_plan:llm', err);
+            res.locals.failureReported = true;
+            return res.status(503).json({ error: 'Planning is temporarily unavailable. You can still make the change directly.' });
+        }
+        appEvents.emit('change_plan_shown', { userId, props: { source: sourceFromRequest(req), steps: plan.steps.length } });
+        res.json({ success: true, plan });
+    } catch (err) {
+        console.error('[change-plan] Error:', err.message);
+        if (!res.headersSent) res.status(500).json({ error: 'Failed to plan the change' });
     }
 });
 

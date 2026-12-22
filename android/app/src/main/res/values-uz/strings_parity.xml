@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Kod hozir mavjud emas. Keyinroq qayta urinib ko‘ring.</string>
     <string name="code_error_network">Aloqa yo‘q. Internetni tekshirib, qayta urinib ko‘ring.</string>
     <string name="code_error_unknown">Nimadir xato ketdi. Qayta urinib ko‘ring.</string>
+    <string name="plan_edit_open">Rejani o‘zgartirish</string>
+    <string name="plan_edit_summary">Ilova nima</string>
+    <string name="plan_edit_features">Imkoniyatlar</string>
+    <string name="plan_edit_remove_feature">%d-imkoniyatni olib tashlash</string>
+    <string name="plan_edit_add">Qo‘shish</string>
+    <string name="plan_edit_add_placeholder">Yana bir imkoniyat qo‘shing</string>
+    <string name="plan_edit_style">Uslub</string>
+    <string name="plan_edit_build">O‘zgarishlarim bilan yaratish</string>
+    <string name="plan_edit_cancel">Rejaga qaytish</string>
+    <string name="plan_skip">Rejani o‘tkazib, yaratish</string>
+    <string name="change_plan_thinking">Bu o‘zgarish rejalashtirilmoqda…</string>
+    <string name="change_plan_title">Bu o‘zgarishni shunday amalga oshiraman</string>
+    <string name="change_plan_go">Bu o‘zgarishni kiritish</string>
+    <string name="change_plan_direct">Rejani o‘tkazib yuborish</string>
+    <string name="change_plan_cancel">Bekor qilish</string>
+    <string name="change_plan_remove_step">%d-bosqichni olib tashlash</string>
 </resources>

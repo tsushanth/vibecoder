@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Codul nu este disponibil acum. Încearcă din nou mai târziu.</string>
     <string name="code_error_network">Fără conexiune. Verifică internetul și încearcă din nou.</string>
     <string name="code_error_unknown">Ceva nu a mers bine. Încearcă din nou.</string>
+    <string name="plan_edit_open">Schimbă planul</string>
+    <string name="plan_edit_summary">Ce este aplicația</string>
+    <string name="plan_edit_features">Funcții</string>
+    <string name="plan_edit_remove_feature">Elimină funcția %d</string>
+    <string name="plan_edit_add">Adaugă</string>
+    <string name="plan_edit_add_placeholder">Adaugă altă funcție</string>
+    <string name="plan_edit_style">Stil</string>
+    <string name="plan_edit_build">Creează cu modificările mele</string>
+    <string name="plan_edit_cancel">Înapoi la plan</string>
+    <string name="plan_skip">Sari peste plan și creează</string>
+    <string name="change_plan_thinking">Planific această modificare…</string>
+    <string name="change_plan_title">Iată cum voi face această modificare</string>
+    <string name="change_plan_go">Fă această modificare</string>
+    <string name="change_plan_direct">Sari peste plan</string>
+    <string name="change_plan_cancel">Anulează</string>
+    <string name="change_plan_remove_step">Elimină pasul %d</string>
 </resources>

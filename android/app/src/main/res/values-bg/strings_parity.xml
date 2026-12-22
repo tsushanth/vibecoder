@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Кодът не е достъпен в момента. Опитайте по-късно.</string>
     <string name="code_error_network">Няма връзка. Проверете интернет и опитайте отново.</string>
     <string name="code_error_unknown">Нещо се обърка. Опитайте отново.</string>
+    <string name="plan_edit_open">Промени плана</string>
+    <string name="plan_edit_summary">Какво е приложението</string>
+    <string name="plan_edit_features">Функции</string>
+    <string name="plan_edit_remove_feature">Премахни функция %d</string>
+    <string name="plan_edit_add">Добави</string>
+    <string name="plan_edit_add_placeholder">Добави друга функция</string>
+    <string name="plan_edit_style">Стил</string>
+    <string name="plan_edit_build">Създай с моите промени</string>
+    <string name="plan_edit_cancel">Назад към плана</string>
+    <string name="plan_skip">Пропусни плана и създай</string>
+    <string name="change_plan_thinking">Планиране на тази промяна…</string>
+    <string name="change_plan_title">Ето как ще направя тази промяна</string>
+    <string name="change_plan_go">Направи тази промяна</string>
+    <string name="change_plan_direct">Пропусни плана</string>
+    <string name="change_plan_cancel">Отказ</string>
+    <string name="change_plan_remove_step">Премахни стъпка %d</string>
 </resources>

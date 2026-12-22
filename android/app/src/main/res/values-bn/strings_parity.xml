@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">কোড এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।</string>
     <string name="code_error_network">সংযোগ নেই। আপনার ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।</string>
     <string name="code_error_unknown">কিছু ভুল হয়েছে। আবার চেষ্টা করুন।</string>
+    <string name="plan_edit_open">পরিকল্পনা পরিবর্তন করুন</string>
+    <string name="plan_edit_summary">অ্যাপটি কী</string>
+    <string name="plan_edit_features">ফিচার</string>
+    <string name="plan_edit_remove_feature">ফিচার %d সরান</string>
+    <string name="plan_edit_add">যোগ করুন</string>
+    <string name="plan_edit_add_placeholder">আরেকটি ফিচার যোগ করুন</string>
+    <string name="plan_edit_style">স্টাইল</string>
+    <string name="plan_edit_build">আমার পরিবর্তনগুলো দিয়ে তৈরি করুন</string>
+    <string name="plan_edit_cancel">পরিকল্পনায় ফিরে যান</string>
+    <string name="plan_skip">পরিকল্পনা বাদ দিয়ে তৈরি করুন</string>
+    <string name="change_plan_thinking">এই পরিবর্তনের পরিকল্পনা করা হচ্ছে…</string>
+    <string name="change_plan_title">আমি এভাবে এই পরিবর্তনটি করব</string>
+    <string name="change_plan_go">এই পরিবর্তনটি করুন</string>
+    <string name="change_plan_direct">পরিকল্পনা বাদ দিন</string>
+    <string name="change_plan_cancel">বাতিল করুন</string>
+    <string name="change_plan_remove_step">ধাপ %d সরান</string>
 </resources>

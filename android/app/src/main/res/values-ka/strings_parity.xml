@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">კოდი ახლა მიუწვდომელია. სცადეთ მოგვიანებით.</string>
     <string name="code_error_network">კავშირი არ არის. შეამოწმეთ ინტერნეტი და სცადეთ ხელახლა.</string>
     <string name="code_error_unknown">რაღაც შეცდა. სცადეთ ხელახლა.</string>
+    <string name="plan_edit_open">გეგმის შეცვლა</string>
+    <string name="plan_edit_summary">რა არის აპი</string>
+    <string name="plan_edit_features">ფუნქციები</string>
+    <string name="plan_edit_remove_feature">ფუნქციის %d წაშლა</string>
+    <string name="plan_edit_add">დამატება</string>
+    <string name="plan_edit_add_placeholder">დაამატეთ სხვა ფუნქცია</string>
+    <string name="plan_edit_style">სტილი</string>
+    <string name="plan_edit_build">აშენება ჩემი ცვლილებებით</string>
+    <string name="plan_edit_cancel">გეგმაზე დაბრუნება</string>
+    <string name="plan_skip">გეგმის გამოტოვება და აშენება</string>
+    <string name="change_plan_thinking">ამ ცვლილების დაგეგმვა…</string>
+    <string name="change_plan_title">ასე შევიტან ამ ცვლილებას</string>
+    <string name="change_plan_go">ცვლილების შეტანა</string>
+    <string name="change_plan_direct">გეგმის გამოტოვება</string>
+    <string name="change_plan_cancel">გაუქმება</string>
+    <string name="change_plan_remove_step">ნაბიჯის %d წაშლა</string>
 </resources>
