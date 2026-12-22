@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Код</string>
+    <string name="code_hint">Файлы, из которых состоит ваше приложение. Здесь их можно читать и сохранить как ZIP. Изменить их здесь нельзя.</string>
+    <string name="code_show">Показать код</string>
+    <string name="code_download">Сохранить как ZIP</string>
+    <string name="code_downloading">Сохранение…</string>
+    <string name="code_downloaded">Сохранено.</string>
+    <string name="code_close">Закрыть</string>
+    <string name="code_retry">Повторить</string>
+    <string name="code_pick_file">Выберите файл, чтобы прочитать его.</string>
+    <string name="code_too_large">Этот файл слишком большой, чтобы показать его здесь. Он есть в ZIP.</string>
+    <string name="code_not_text">Этот файл не является текстом (например, изображение). Он есть в ZIP.</string>
+    <string name="code_skipped">Файлы, которые не удалось показать в списке: %d</string>
+    <string name="code_error_sign_in">Войдите снова, чтобы увидеть код.</string>
+    <string name="code_error_no_files">В этом приложении пока нет файлов.</string>
+    <string name="code_error_busy">Сейчас занято. Повторите попытку через несколько секунд.</string>
+    <string name="code_error_rate_limited">Слишком много запросов. Повторите попытку через минуту.</string>
+    <string name="code_error_unreadable">Не удалось прочитать сохранённые файлы.</string>
+    <string name="code_error_unavailable">Код сейчас недоступен. Повторите попытку позже.</string>
+    <string name="code_error_network">Нет соединения. Проверьте интернет и повторите попытку.</string>
+    <string name="code_error_unknown">Что-то пошло не так. Повторите попытку.</string>
+</resources>

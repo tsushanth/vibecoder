@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Ikhodi</string>
+    <string name="code_hint">Amafayela e-app yakho enziwe ngawo. Ungawafunda lapha futhi uwagcine njenge-ZIP. Awakwazi ukushintshwa lapha.</string>
+    <string name="code_show">Bonisa ikhodi</string>
+    <string name="code_download">Gcina njenge-ZIP</string>
+    <string name="code_downloading">Iyagcina…</string>
+    <string name="code_downloaded">Kugciniwe.</string>
+    <string name="code_close">Vala</string>
+    <string name="code_retry">Zama futhi</string>
+    <string name="code_pick_file">Khetha ifayela ukuzeulifunde.</string>
+    <string name="code_too_large">Leli fayela likhulu kakhulu ukuthi libonakale lapha. Lise-ZIP.</string>
+    <string name="code_not_text">Leli fayela alilona umbhalo (isibonelo isithombe). Lise-ZIP.</string>
+    <string name="code_skipped">Amafayela angakwazanga ukufakwaohlwini: %d</string>
+    <string name="code_error_sign_in">Ngena futhi ukuze ubone ikhodi.</string>
+    <string name="code_error_no_files">Le app ayinawo amafayela okwamanje.</string>
+    <string name="code_error_busy">Ixakekile okwamanje. Zama futhi emumva kwamasekhondi ambalwa.</string>
+    <string name="code_error_rate_limited">Izicelo eziningi kakhulu. Zama futhi ngemuva komzuzu owodwa.</string>
+    <string name="code_error_unreadable">Amafayela agciniwe awakwazanga ukufundwa.</string>
+    <string name="code_error_unavailable">Ikhodi ayitholakali okwamanje. Zama futhi emuva kwesikhathi.</string>
+    <string name="code_error_network">Alukho uxhumano. Hlola i-inthanethi yakho bese uzama futhi.</string>
+    <string name="code_error_unknown">Kukhona okungahambanga kahle. Zama futhi.</string>
+</resources>

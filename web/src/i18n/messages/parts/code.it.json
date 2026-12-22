@@ -26,6 +26,33 @@
       "unreadable": "Non è stato possibile leggere i file salvati.",
       "network": "Non siamo riusciti a raggiungere VibeBuild. Controlla la connessione e riprova.",
       "unknown": "Qualcosa è andato storto. Riprova."
+    },
+    "github": {
+      "title": "Invia a GitHub",
+      "intro": "Copia la versione attuale in un repository di tua proprietà. Crea prima il repository su GitHub e aggiungi un README in modo che abbia un primo commit. Poi crea un token che possa scrivere solo in quel repository (permesso: Contents, lettura e scrittura). Il token viene usato solo per questo invio e non viene salvato.",
+      "repoLabel": "Repository",
+      "repoPlaceholder": "owner/name o l'indirizzo del repository",
+      "tokenLabel": "Token di accesso",
+      "tokenHelp": "Crea un token su GitHub",
+      "branchLabel": "Branch (facoltativo)",
+      "branchPlaceholder": "Il branch predefinito",
+      "send": "Invia a GitHub",
+      "sending": "Invio in corso",
+      "sent": "{count, plural, one {# file inviato} other {# file inviati}} a {branch}.",
+      "open": "Apri il repository",
+      "badRepo": "Inserisci il repository come owner/name o incolla il suo indirizzo.",
+      "badToken": "Non sembra un token GitHub.",
+      "error": {
+        "signIn": "Accedi di nuovo per inviare questa app.",
+        "forbidden": "Solo chi ha creato questa app può inviarla.",
+        "tokenRejected": "GitHub non ha accettato il token. Controlla che sia corretto e non scaduto.",
+        "noAccess": "Il repository non è stato trovato, oppure il token non può scriverci. Il token richiede Contents: lettura e scrittura su quel repository.",
+        "emptyRepo": "Il repository è vuoto. Aggiungi un README su GitHub in modo che abbia un primo commit, poi riprova.",
+        "branchMoved": "Il branch è cambiato durante l'invio. Riprova.",
+        "rateLimited": "Troppi invii. Riprova più tardi.",
+        "unavailable": "GitHub o VibeBuild non ha risposto. Riprova tra un minuto.",
+        "unknown": "I file non sono stati inviati. Riprova."
+      }
     }
   }
 }

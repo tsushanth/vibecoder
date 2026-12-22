@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Кôд</string>
+    <string name="code_hint">Датотеке од којих се састоји ваша апликација. Овде их можете прочитати и сачувати као ZIP. Овде се не могу мењати.</string>
+    <string name="code_show">Прикажи кôд</string>
+    <string name="code_download">Сачувај као ZIP</string>
+    <string name="code_downloading">Чување…</string>
+    <string name="code_downloaded">Сачувано.</string>
+    <string name="code_close">Затвори</string>
+    <string name="code_retry">Покушај поново</string>
+    <string name="code_pick_file">Изаберите датотеку да бисте је прочитали.</string>
+    <string name="code_too_large">Ова датотека је превелика да би се овде приказала. Налази се у ZIP-у.</string>
+    <string name="code_not_text">Ова датотека није текст (на пример слика). Налази се у ZIP-у.</string>
+    <string name="code_skipped">Датотеке које није могуће навести: %d</string>
+    <string name="code_error_sign_in">Пријавите се поново да бисте видели кôд.</string>
+    <string name="code_error_no_files">Ова апликација још нема датотеке.</string>
+    <string name="code_error_busy">Тренутно је заузето. Покушајте поново за неколико секунди.</string>
+    <string name="code_error_rate_limited">Превише захтева. Покушајте поново за минут.</string>
+    <string name="code_error_unreadable">Сачуване датотеке није могуће прочитати.</string>
+    <string name="code_error_unavailable">Кôд тренутно није доступан. Покушајте поново касније.</string>
+    <string name="code_error_network">Нема везе. Проверите интернет и покушајте поново.</string>
+    <string name="code_error_unknown">Нешто је пошло наопако. Покушајте поново.</string>
+</resources>

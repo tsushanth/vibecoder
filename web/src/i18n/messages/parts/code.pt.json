@@ -26,6 +26,33 @@
       "unreadable": "Não foi possível ler os arquivos armazenados.",
       "network": "Não foi possível acessar o VibeBuild. Verifique sua conexão e tente novamente.",
       "unknown": "Algo deu errado. Tente novamente."
+    },
+    "github": {
+      "title": "Enviar para o GitHub",
+      "intro": "Copia a versão atual para um repositório seu. Primeiro crie o repositório no GitHub e adicione um README para que ele tenha um primeiro commit. Depois crie um token que possa gravar somente nesse repositório (permissão: Contents, leitura e gravação). O token é usado apenas neste envio e não é armazenado.",
+      "repoLabel": "Repositório",
+      "repoPlaceholder": "owner/name ou o endereço do repositório",
+      "tokenLabel": "Token de acesso",
+      "tokenHelp": "Criar um token no GitHub",
+      "branchLabel": "Branch (opcional)",
+      "branchPlaceholder": "O branch padrão",
+      "send": "Enviar para o GitHub",
+      "sending": "Enviando",
+      "sent": "{count, plural, one {# arquivo enviado} other {# arquivos enviados}} para {branch}.",
+      "open": "Abrir o repositório",
+      "badRepo": "Digite o repositório como owner/name ou cole o endereço dele.",
+      "badToken": "Isso não parece um token do GitHub.",
+      "error": {
+        "signIn": "Entre novamente para enviar este app.",
+        "forbidden": "Somente o criador deste app pode enviá-lo.",
+        "tokenRejected": "O GitHub não aceitou o token. Verifique se ele está correto e não expirou.",
+        "noAccess": "O repositório não foi encontrado, ou o token não pode gravar nele. O token precisa de Contents: leitura e gravação nesse repositório.",
+        "emptyRepo": "O repositório está vazio. Adicione um README no GitHub para que ele tenha um primeiro commit e tente novamente.",
+        "branchMoved": "O branch mudou durante o envio. Tente novamente.",
+        "rateLimited": "Envios demais. Tente novamente mais tarde.",
+        "unavailable": "O GitHub ou o VibeBuild não respondeu. Tente novamente em um minuto.",
+        "unknown": "Os arquivos não foram enviados. Tente novamente."
+      }
     }
   }
 }

@@ -5,6 +5,8 @@ import express from 'express';
 import { listen } from '../helpers/http.mjs';
 import { stubSupabase, eqOf } from '../helpers/supabaseStub.mjs';
 const { supabase } = await import('../../config/database.js');
+// Export requires the caller's own sign-in token: 'tok-u1' proves u1 (see github-export-auth.test.mjs for the refusals).
+supabase.auth.getUser = async (t) => (String(t).startsWith('tok-') ? { data: { user: { id: String(t).slice(4) } }, error: null } : { data: { user: null }, error: { status: 401, message: 'bad' } });
 const gh = await import('../../routes/github.routes.js');
 
 let srv, ghHandler, outbound;
@@ -27,7 +29,7 @@ beforeEach(() => { outbound = []; ghHandler = () => { throw new Error('unexpecte
 
 // Each call gets its own client IP (via X-Forwarded-For) so the per-IP hourly limiters don't interfere, except where a test pins one.
 let ipN = 0;
-const post = (path, body, ip = `10.0.${Math.floor(++ipN / 250)}.${ipN % 250}`) => realFetch(`${srv.base}/api/github${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': ip }, body: JSON.stringify(body) });
+const post = (path, body, ip = `10.0.${Math.floor(++ipN / 250)}.${ipN % 250}`) => realFetch(`${srv.base}/api/github${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': ip, ...(path === '/export' && body?.userId ? { authorization: `Bearer tok-${body.userId}` } : {}) }, body: JSON.stringify(body) });
 const quiet = async (fn) => { const e = console.error, l = console.log; console.error = console.log = () => {}; try { return await fn(); } finally { console.error = e; console.log = l; } };
 
 function fakeRepo({ meta = {}, tree, files = {}, treeStatus = 200 } = {}) {

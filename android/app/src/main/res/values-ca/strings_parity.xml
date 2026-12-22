@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Codi</string>
+    <string name="code_hint">Els fitxers dels quals es compon la teva aplicació. Pots llegir-los aquí i desar-los com a ZIP. No es poden modificar aquí.</string>
+    <string name="code_show">Mostra el codi</string>
+    <string name="code_download">Desa com a ZIP</string>
+    <string name="code_downloading">S\'està desant…</string>
+    <string name="code_downloaded">Desat.</string>
+    <string name="code_close">Tanca</string>
+    <string name="code_retry">Torna-ho a provar</string>
+    <string name="code_pick_file">Tria un fitxer per llegir-lo.</string>
+    <string name="code_too_large">Aquest fitxer és massa gran per mostrar-lo aquí. És al ZIP.</string>
+    <string name="code_not_text">Aquest fitxer no és text (per exemple, una imatge). És al ZIP.</string>
+    <string name="code_skipped">Fitxers que no s\'han pogut llistar: %d</string>
+    <string name="code_error_sign_in">Torna a iniciar la sessió per veure el codi.</string>
+    <string name="code_error_no_files">Aquesta aplicació encara no té fitxers.</string>
+    <string name="code_error_busy">Ocupat ara mateix. Torna-ho a provar d\'aquí a uns segons.</string>
+    <string name="code_error_rate_limited">Massa sol·licituds. Torna-ho a provar d\'aquí a un minut.</string>
+    <string name="code_error_unreadable">No s\'han pogut llegir els fitxers desats.</string>
+    <string name="code_error_unavailable">El codi no està disponible ara mateix. Torna-ho a provar més tard.</string>
+    <string name="code_error_network">Sense connexió. Comprova Internet i torna-ho a provar.</string>
+    <string name="code_error_unknown">Alguna cosa ha anat malament. Torna-ho a provar.</string>
+</resources>

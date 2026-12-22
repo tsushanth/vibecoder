@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">الكود</string>
+    <string name="code_hint">الملفات التي يتكوّن منها تطبيقك. يمكنك قراءتها هنا وحفظها بصيغة ZIP. لا يمكن تعديلها هنا.</string>
+    <string name="code_show">عرض الكود</string>
+    <string name="code_download">حفظ بصيغة ZIP</string>
+    <string name="code_downloading">جارٍ الحفظ…</string>
+    <string name="code_downloaded">تم الحفظ.</string>
+    <string name="code_close">إغلاق</string>
+    <string name="code_retry">حاول مرة أخرى</string>
+    <string name="code_pick_file">اختر ملفًا لقراءته.</string>
+    <string name="code_too_large">هذا الملف كبير جدًا لعرضه هنا. وهو موجود في ملف ZIP.</string>
+    <string name="code_not_text">هذا الملف ليس نصًا (مثل صورة). وهو موجود في ملف ZIP.</string>
+    <string name="code_skipped">ملفات تعذّر إدراجها: %d</string>
+    <string name="code_error_sign_in">سجّل الدخول مرة أخرى لعرض الكود.</string>
+    <string name="code_error_no_files">لا يحتوي هذا التطبيق على ملفات بعد.</string>
+    <string name="code_error_busy">الخدمة مشغولة الآن. حاول مرة أخرى بعد بضع ثوانٍ.</string>
+    <string name="code_error_rate_limited">طلبات كثيرة جدًا. حاول مرة أخرى بعد دقيقة.</string>
+    <string name="code_error_unreadable">تعذّرت قراءة الملفات المخزّنة.</string>
+    <string name="code_error_unavailable">الكود غير متاح الآن. حاول مرة أخرى لاحقًا.</string>
+    <string name="code_error_network">لا يوجد اتصال. تحقق من الإنترنت وحاول مرة أخرى.</string>
+    <string name="code_error_unknown">حدث خطأ ما. حاول مرة أخرى.</string>
+</resources>

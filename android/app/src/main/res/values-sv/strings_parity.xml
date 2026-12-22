@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Kod</string>
+    <string name="code_hint">Filerna som din app består av. Du kan läsa dem här och spara dem som ZIP. De kan inte ändras här.</string>
+    <string name="code_show">Visa koden</string>
+    <string name="code_download">Spara som ZIP</string>
+    <string name="code_downloading">Sparar…</string>
+    <string name="code_downloaded">Sparad.</string>
+    <string name="code_close">Stäng</string>
+    <string name="code_retry">Försök igen</string>
+    <string name="code_pick_file">Välj en fil för att läsa den.</string>
+    <string name="code_too_large">Filen är för stor för att visas här. Den finns i ZIP-filen.</string>
+    <string name="code_not_text">Filen är inte text (till exempel en bild). Den finns i ZIP-filen.</string>
+    <string name="code_skipped">Filer som inte kunde listas: %d</string>
+    <string name="code_error_sign_in">Logga in igen för att se koden.</string>
+    <string name="code_error_no_files">Appen har inga filer än.</string>
+    <string name="code_error_busy">Upptaget just nu. Försök igen om några sekunder.</string>
+    <string name="code_error_rate_limited">För många förfrågningar. Försök igen om en minut.</string>
+    <string name="code_error_unreadable">De lagrade filerna kunde inte läsas.</string>
+    <string name="code_error_unavailable">Koden är inte tillgänglig just nu. Försök igen senare.</string>
+    <string name="code_error_network">Ingen anslutning. Kontrollera internet och försök igen.</string>
+    <string name="code_error_unknown">Något gick fel. Försök igen.</string>
+</resources>

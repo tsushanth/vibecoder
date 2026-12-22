@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">कोड</string>
+    <string name="code_hint">वे फ़ाइलें जिनसे आपका ऐप बना है। आप उन्हें यहाँ पढ़ सकते हैं और ZIP के रूप में सेव कर सकते हैं। उन्हें यहाँ बदला नहीं जा सकता।</string>
+    <string name="code_show">कोड दिखाएँ</string>
+    <string name="code_download">ZIP के रूप में सेव करें</string>
+    <string name="code_downloading">सेव हो रहा है…</string>
+    <string name="code_downloaded">सेव हो गया।</string>
+    <string name="code_close">बंद करें</string>
+    <string name="code_retry">फिर से कोशिश करें</string>
+    <string name="code_pick_file">पढ़ने के लिए कोई फ़ाइल चुनें।</string>
+    <string name="code_too_large">यह फ़ाइल यहाँ दिखाने के लिए बहुत बड़ी है। यह ZIP में है।</string>
+    <string name="code_not_text">यह फ़ाइल टेक्स्ट नहीं है (जैसे कोई तस्वीर)। यह ZIP में है।</string>
+    <string name="code_skipped">जिन फ़ाइलों की सूची नहीं बन सकी: %d</string>
+    <string name="code_error_sign_in">कोड देखने के लिए फिर से साइन इन करें।</string>
+    <string name="code_error_no_files">इस ऐप में अभी कोई फ़ाइल नहीं है।</string>
+    <string name="code_error_busy">अभी व्यस्त है। कुछ सेकंड में फिर से कोशिश करें।</string>
+    <string name="code_error_rate_limited">बहुत ज़्यादा अनुरोध। एक मिनट में फिर से कोशिश करें।</string>
+    <string name="code_error_unreadable">सेव की गई फ़ाइलें पढ़ी नहीं जा सकीं।</string>
+    <string name="code_error_unavailable">कोड अभी उपलब्ध नहीं है। बाद में फिर से कोशिश करें।</string>
+    <string name="code_error_network">कनेक्शन नहीं है। अपना इंटरनेट जाँचें और फिर से कोशिश करें।</string>
+    <string name="code_error_unknown">कुछ गड़बड़ हो गई। फिर से कोशिश करें।</string>
+</resources>

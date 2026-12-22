@@ -26,6 +26,33 @@
       "unreadable": "無法讀取已儲存的檔案。",
       "network": "無法連線到 VibeBuild。請檢查你的網路連線，然後再試一次。",
       "unknown": "發生錯誤。請再試一次。"
+    },
+    "github": {
+      "title": "傳送到 GitHub",
+      "intro": "將目前版本複製到你自己的儲存庫。請先在 GitHub 上建立儲存庫,並加入 README,讓它有第一個提交。接著建立一個只能寫入該儲存庫的權杖(權限:Contents,讀取和寫入)。權杖只會用於這一次傳送,不會被儲存。",
+      "repoLabel": "儲存庫",
+      "repoPlaceholder": "owner/name 或儲存庫網址",
+      "tokenLabel": "存取權杖",
+      "tokenHelp": "在 GitHub 上建立權杖",
+      "branchLabel": "分支(選填)",
+      "branchPlaceholder": "預設分支",
+      "send": "傳送到 GitHub",
+      "sending": "傳送中",
+      "sent": "已將 {count, plural, other {# 個檔案}}傳送到 {branch}。",
+      "open": "開啟儲存庫",
+      "badRepo": "請以 owner/name 的格式輸入儲存庫,或貼上儲存庫網址。",
+      "badToken": "這看起來不是 GitHub 權杖。",
+      "error": {
+        "signIn": "請重新登入後再傳送此應用程式。",
+        "forbidden": "只有此應用程式的建立者可以傳送。",
+        "tokenRejected": "GitHub 不接受該權杖。請檢查權杖是否正確、是否已過期。",
+        "noAccess": "找不到該儲存庫,或權杖無法寫入。權杖需要對該儲存庫有 Contents:讀取和寫入權限。",
+        "emptyRepo": "該儲存庫是空的。請先在 GitHub 上加入 README,讓它有第一個提交,然後再試一次。",
+        "branchMoved": "傳送期間分支已變更。請再試一次。",
+        "rateLimited": "傳送次數過多。請稍後再試。",
+        "unavailable": "GitHub 或 VibeBuild 沒有回應。請一分鐘後再試。",
+        "unknown": "檔案未能傳送。請再試一次。"
+      }
     }
   }
 }

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Код</string>
+    <string name="code_hint">Файловете, от които е съставено приложението ви. Можете да ги четете тук и да ги запазите като ZIP. Не могат да се променят тук.</string>
+    <string name="code_show">Показване на кода</string>
+    <string name="code_download">Запази като ZIP</string>
+    <string name="code_downloading">Запазване…</string>
+    <string name="code_downloaded">Запазено.</string>
+    <string name="code_close">Затвори</string>
+    <string name="code_retry">Опитай отново</string>
+    <string name="code_pick_file">Изберете файл, за да го прочетете.</string>
+    <string name="code_too_large">Този файл е твърде голям, за да се покаже тук. Той е в ZIP.</string>
+    <string name="code_not_text">Този файл не е текст (например снимка). Той е в ZIP.</string>
+    <string name="code_skipped">Файлове, които не можаха да бъдат изброени: %d</string>
+    <string name="code_error_sign_in">Влезте отново, за да видите кода.</string>
+    <string name="code_error_no_files">Това приложение все още няма файлове.</string>
+    <string name="code_error_busy">В момента е заето. Опитайте отново след няколко секунди.</string>
+    <string name="code_error_rate_limited">Твърде много заявки. Опитайте отново след минута.</string>
+    <string name="code_error_unreadable">Запазените файлове не можаха да бъдат прочетени.</string>
+    <string name="code_error_unavailable">Кодът не е достъпен в момента. Опитайте по-късно.</string>
+    <string name="code_error_network">Няма връзка. Проверете интернет и опитайте отново.</string>
+    <string name="code_error_unknown">Нещо се обърка. Опитайте отново.</string>
+</resources>

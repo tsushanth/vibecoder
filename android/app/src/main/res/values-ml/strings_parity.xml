@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">കോഡ്</string>
+    <string name="code_hint">നിങ്ങളുടെ ആപ്പ് ഉണ്ടാക്കിയിരിക്കുന്ന ഫയലുകൾ. ഇവിടെ വായിക്കാനും ZIP ആയി സേവ് ചെയ്യാനും കഴിയും. ഇവിടെ മാറ്റം വരുത്താൻ കഴിയില്ല.</string>
+    <string name="code_show">കോഡ് കാണിക്കുക</string>
+    <string name="code_download">ZIP ആയി സേവ് ചെയ്യുക</string>
+    <string name="code_downloading">സേവ് ചെയ്യുന്നു…</string>
+    <string name="code_downloaded">സേവ് ചെയ്തു.</string>
+    <string name="code_close">അടയ്ക്കുക</string>
+    <string name="code_retry">വീണ്ടും ശ്രമിക്കുക</string>
+    <string name="code_pick_file">വായിക്കാൻ ഒരു ഫയൽ തിരഞ്ഞെടുക്കുക.</string>
+    <string name="code_too_large">ഈ ഫയൽ ഇവിടെ കാണിക്കാൻ കഴിയാത്തത്ര വലുതാണ്. ഇത് ZIP-ലുണ്ട്.</string>
+    <string name="code_not_text">ഈ ഫയൽ ടെക്സ്റ്റ് അല്ല (ഉദാഹരണത്തിന് ഒരു ചിത്രം). ഇത് ZIP-ലുണ്ട്.</string>
+    <string name="code_skipped">പട്ടികപ്പെടുത്താൻ കഴിയാത്ത ഫയലുകൾ: %d</string>
+    <string name="code_error_sign_in">കോഡ് കാണാൻ വീണ്ടും സൈൻ ഇൻ ചെയ്യുക.</string>
+    <string name="code_error_no_files">ഈ ആപ്പിൽ ഇതുവരെ ഫയലുകളൊന്നുമില്ല.</string>
+    <string name="code_error_busy">ഇപ്പോൾ തിരക്കിലാണ്. കുറച്ച് സെക്കൻഡുകൾക്ക് ശേഷം വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="code_error_rate_limited">വളരെയധികം അഭ്യർത്ഥനകൾ. ഒരു മിനിറ്റിന് ശേഷം വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="code_error_unreadable">സംഭരിച്ച ഫയലുകൾ വായിക്കാൻ കഴിഞ്ഞില്ല.</string>
+    <string name="code_error_unavailable">കോഡ് ഇപ്പോൾ ലഭ്യമല്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="code_error_network">കണക്ഷൻ ഇല്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="code_error_unknown">എന്തോ കുഴപ്പം സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക.</string>
+</resources>

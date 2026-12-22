@@ -131,6 +131,14 @@ interface VibeBuildApi {
     @GET("api/subscriptions/plans")
     suspend fun getPlans(): PlansResponse
 
+    // Code view and ZIP of a project's current files (creator only, identity from the access token; 404 while the server switch is off)
+    @GET("api/projects/{id}/code")
+    suspend fun getCode(@Path("id") id: String): CodeListingResponse
+
+    @Streaming
+    @GET("api/projects/{id}/download")
+    suspend fun downloadCode(@Path("id") id: String): okhttp3.ResponseBody
+
     // Creator keys for a generated app (owner only, identity from the access token; values are write-only)
     @GET("api/projects/{id}/secrets")
     suspend fun getSecrets(@Path("id") id: String): SecretsResponse

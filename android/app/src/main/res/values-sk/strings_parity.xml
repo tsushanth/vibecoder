@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Kód</string>
+    <string name="code_hint">Súbory, z ktorých sa skladá vaša aplikácia. Môžete si ich tu prečítať a uložiť ako ZIP. Nedajú sa tu meniť.</string>
+    <string name="code_show">Zobraziť kód</string>
+    <string name="code_download">Uložiť ako ZIP</string>
+    <string name="code_downloading">Ukladá sa…</string>
+    <string name="code_downloaded">Uložené.</string>
+    <string name="code_close">Zavrieť</string>
+    <string name="code_retry">Skúsiť znova</string>
+    <string name="code_pick_file">Vyberte súbor, ktorý si chcete prečítať.</string>
+    <string name="code_too_large">Tento súbor je príliš veľký na zobrazenie. Nájdete ho v ZIP.</string>
+    <string name="code_not_text">Tento súbor nie je text (napríklad obrázok). Nájdete ho v ZIP.</string>
+    <string name="code_skipped">Súbory, ktoré sa nepodarilo zobraziť v zozname: %d</string>
+    <string name="code_error_sign_in">Ak chcete vidieť kód, prihláste sa znova.</string>
+    <string name="code_error_no_files">Táto aplikácia zatiaľ nemá žiadne súbory.</string>
+    <string name="code_error_busy">Momentálne je obsadené. Skúste to znova o pár sekúnd.</string>
+    <string name="code_error_rate_limited">Príliš veľa požiadaviek. Skúste to znova o minútu.</string>
+    <string name="code_error_unreadable">Uložené súbory sa nepodarilo prečítať.</string>
+    <string name="code_error_unavailable">Kód momentálne nie je k dispozícii. Skúste to neskôr.</string>
+    <string name="code_error_network">Žiadne pripojenie. Skontrolujte internet a skúste to znova.</string>
+    <string name="code_error_unknown">Niečo sa pokazilo. Skúste to znova.</string>
+</resources>

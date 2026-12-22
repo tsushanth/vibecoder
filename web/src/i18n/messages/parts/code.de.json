@@ -26,6 +26,33 @@
       "unreadable": "Die gespeicherten Dateien konnten nicht gelesen werden.",
       "network": "Wir konnten VibeBuild nicht erreichen. Prüfe deine Verbindung und versuche es erneut.",
       "unknown": "Etwas ist schiefgelaufen. Versuche es erneut."
+    },
+    "github": {
+      "title": "An GitHub senden",
+      "intro": "Kopiert die aktuelle Version in ein Repository, das dir gehört. Erstelle das Repository zuerst auf GitHub und füge eine README hinzu, damit es einen ersten Commit hat. Erstelle dann ein Token, das nur in dieses eine Repository schreiben darf (Berechtigung: Contents, Lesen und Schreiben). Das Token wird nur für dieses eine Senden verwendet und nicht gespeichert.",
+      "repoLabel": "Repository",
+      "repoPlaceholder": "owner/name oder Adresse des Repositorys",
+      "tokenLabel": "Zugriffstoken",
+      "tokenHelp": "Token auf GitHub erstellen",
+      "branchLabel": "Branch (optional)",
+      "branchPlaceholder": "Der Standard-Branch",
+      "send": "An GitHub senden",
+      "sending": "Wird gesendet",
+      "sent": "{count, plural, one {# Datei} other {# Dateien}} an {branch} gesendet.",
+      "open": "Repository öffnen",
+      "badRepo": "Gib das Repository als owner/name ein oder füge seine Adresse ein.",
+      "badToken": "Das sieht nicht wie ein GitHub-Token aus.",
+      "error": {
+        "signIn": "Melde dich erneut an, um diese App zu senden.",
+        "forbidden": "Nur der Ersteller dieser App kann sie senden.",
+        "tokenRejected": "GitHub hat das Token nicht akzeptiert. Prüfe, ob es korrekt und noch nicht abgelaufen ist.",
+        "noAccess": "Das Repository wurde nicht gefunden, oder das Token darf nicht darin schreiben. Das Token braucht Contents: Lesen und Schreiben für dieses Repository.",
+        "emptyRepo": "Das Repository ist leer. Füge auf GitHub eine README hinzu, damit es einen ersten Commit hat, und versuche es dann erneut.",
+        "branchMoved": "Der Branch hat sich während des Sendens geändert. Versuche es erneut.",
+        "rateLimited": "Zu viele Sendungen. Versuche es später erneut.",
+        "unavailable": "GitHub oder VibeBuild hat nicht geantwortet. Versuche es in einer Minute erneut.",
+        "unknown": "Die Dateien wurden nicht gesendet. Versuche es erneut."
+      }
     }
   }
 }

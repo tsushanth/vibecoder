@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Mã nguồn</string>
+    <string name="code_hint">Các tệp tạo nên ứng dụng của bạn. Bạn có thể đọc chúng tại đây và lưu thành ZIP. Không thể thay đổi chúng tại đây.</string>
+    <string name="code_show">Hiện mã nguồn</string>
+    <string name="code_download">Lưu thành ZIP</string>
+    <string name="code_downloading">Đang lưu…</string>
+    <string name="code_downloaded">Đã lưu.</string>
+    <string name="code_close">Đóng</string>
+    <string name="code_retry">Thử lại</string>
+    <string name="code_pick_file">Chọn một tệp để đọc.</string>
+    <string name="code_too_large">Tệp này quá lớn để hiển thị tại đây. Tệp có trong ZIP.</string>
+    <string name="code_not_text">Tệp này không phải văn bản (ví dụ: hình ảnh). Tệp có trong ZIP.</string>
+    <string name="code_skipped">Số tệp không thể liệt kê: %d</string>
+    <string name="code_error_sign_in">Hãy đăng nhập lại để xem mã nguồn.</string>
+    <string name="code_error_no_files">Ứng dụng này chưa có tệp nào.</string>
+    <string name="code_error_busy">Hiện đang bận. Hãy thử lại sau vài giây.</string>
+    <string name="code_error_rate_limited">Quá nhiều yêu cầu. Hãy thử lại sau một phút.</string>
+    <string name="code_error_unreadable">Không thể đọc các tệp đã lưu.</string>
+    <string name="code_error_unavailable">Hiện chưa có mã nguồn. Hãy thử lại sau.</string>
+    <string name="code_error_network">Không có kết nối. Hãy kiểm tra internet và thử lại.</string>
+    <string name="code_error_unknown">Đã xảy ra lỗi. Hãy thử lại.</string>
+</resources>

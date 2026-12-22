@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Код</string>
+    <string name="code_hint">Файлы, з якіх складаецца ваша праграма. Вы можаце чытаць іх тут і захаваць як ZIP. Змяняць іх тут нельга.</string>
+    <string name="code_show">Паказаць код</string>
+    <string name="code_download">Захаваць як ZIP</string>
+    <string name="code_downloading">Захаванне…</string>
+    <string name="code_downloaded">Захавана.</string>
+    <string name="code_close">Закрыць</string>
+    <string name="code_retry">Паспрабаваць зноў</string>
+    <string name="code_pick_file">Выберыце файл, каб прачытаць яго.</string>
+    <string name="code_too_large">Гэты файл занадта вялікі, каб паказаць яго тут. Ён у ZIP.</string>
+    <string name="code_not_text">Гэты файл не тэкставы (напрыклад, малюнак). Ён у ZIP.</string>
+    <string name="code_skipped">Файлы, якія не ўдалося пералічыць: %d</string>
+    <string name="code_error_sign_in">Увайдзіце зноў, каб убачыць код.</string>
+    <string name="code_error_no_files">У гэтай праграме пакуль няма файлаў.</string>
+    <string name="code_error_busy">Зараз заняты. Паспрабуйце праз некалькі секунд.</string>
+    <string name="code_error_rate_limited">Занадта шмат запытаў. Паспрабуйце праз хвіліну.</string>
+    <string name="code_error_unreadable">Не ўдалося прачытаць захаваныя файлы.</string>
+    <string name="code_error_unavailable">Код зараз недаступны. Паспрабуйце пазней.</string>
+    <string name="code_error_network">Няма злучэння. Праверце інтэрнэт і паспрабуйце зноў.</string>
+    <string name="code_error_unknown">Нешта пайшло не так. Паспрабуйце зноў.</string>
+</resources>

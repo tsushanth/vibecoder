@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Code</string>
+    <string name="code_hint">Ang mga file na bumubuo sa app mo. Mababasa mo ang mga ito rito at mase-save bilang ZIP. Hindi ito mababago rito.</string>
+    <string name="code_show">Ipakita ang code</string>
+    <string name="code_download">I-save bilang ZIP</string>
+    <string name="code_downloading">Sine-save…</string>
+    <string name="code_downloaded">Na-save na.</string>
+    <string name="code_close">Isara</string>
+    <string name="code_retry">Subukan ulit</string>
+    <string name="code_pick_file">Pumili ng file para basahin ito.</string>
+    <string name="code_too_large">Masyadong malaki ang file na ito para ipakita rito. Nasa ZIP ito.</string>
+    <string name="code_not_text">Hindi text ang file na ito (halimbawa, larawan). Nasa ZIP ito.</string>
+    <string name="code_skipped">Mga file na hindi mailista: %d</string>
+    <string name="code_error_sign_in">Mag-sign in ulit para makita ang code.</string>
+    <string name="code_error_no_files">Wala pang file ang app na ito.</string>
+    <string name="code_error_busy">Abala ngayon. Subukan ulit pagkalipas ng ilang segundo.</string>
+    <string name="code_error_rate_limited">Napakaraming request. Subukan ulit pagkalipas ng isang minuto.</string>
+    <string name="code_error_unreadable">Hindi mabasa ang mga naka-store na file.</string>
+    <string name="code_error_unavailable">Hindi available ang code ngayon. Subukan ulit mamaya.</string>
+    <string name="code_error_network">Walang koneksyon. Suriin ang internet mo at subukan ulit.</string>
+    <string name="code_error_unknown">May nangyaring mali. Subukan ulit.</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Kodas</string>
+    <string name="code_hint">Failai, iš kurių sudaryta jūsų programa. Čia galite juos skaityti ir išsaugoti kaip ZIP. Čia jų keisti negalima.</string>
+    <string name="code_show">Rodyti kodą</string>
+    <string name="code_download">Išsaugoti kaip ZIP</string>
+    <string name="code_downloading">Saugoma…</string>
+    <string name="code_downloaded">Išsaugota.</string>
+    <string name="code_close">Uždaryti</string>
+    <string name="code_retry">Bandyti dar kartą</string>
+    <string name="code_pick_file">Pasirinkite failą, kad jį perskaitytumėte.</string>
+    <string name="code_too_large">Šis failas per didelis, kad būtų rodomas čia. Jis yra ZIP.</string>
+    <string name="code_not_text">Šis failas nėra tekstas (pvz., paveikslėlis). Jis yra ZIP.</string>
+    <string name="code_skipped">Failai, kurių nepavyko įtraukti į sąrašą: %d</string>
+    <string name="code_error_sign_in">Prisijunkite iš naujo, kad matytumėte kodą.</string>
+    <string name="code_error_no_files">Ši programa dar neturi failų.</string>
+    <string name="code_error_busy">Šiuo metu užimta. Bandykite dar kartą po kelių sekundžių.</string>
+    <string name="code_error_rate_limited">Per daug užklausų. Bandykite dar kartą po minutės.</string>
+    <string name="code_error_unreadable">Nepavyko perskaityti išsaugotų failų.</string>
+    <string name="code_error_unavailable">Kodas šiuo metu nepasiekiamas. Bandykite vėliau.</string>
+    <string name="code_error_network">Nėra ryšio. Patikrinkite internetą ir bandykite dar kartą.</string>
+    <string name="code_error_unknown">Kažkas nepavyko. Bandykite dar kartą.</string>
+</resources>

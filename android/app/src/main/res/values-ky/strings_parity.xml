@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Код</string>
+    <string name="code_hint">Колдонмоңуз түзүлгөн файлдар. Бул жерде аларды окуп, ZIP катары сактасаңыз болот. Бул жерде өзгөртүүгө болбойт.</string>
+    <string name="code_show">Кодду көрсөтүү</string>
+    <string name="code_download">ZIP катары сактоо</string>
+    <string name="code_downloading">Сакталууда…</string>
+    <string name="code_downloaded">Сакталды.</string>
+    <string name="code_close">Жабуу</string>
+    <string name="code_retry">Кайра аракет кылуу</string>
+    <string name="code_pick_file">Окуу үчүн файлды тандаңыз.</string>
+    <string name="code_too_large">Бул файл бул жерде көрсөтүлө турганга өтө чоң. Ал ZIP ичинде.</string>
+    <string name="code_not_text">Бул файл текст эмес (мисалы, сүрөт). Ал ZIP ичинде.</string>
+    <string name="code_skipped">Тизмеленбей калган файлдар: %d</string>
+    <string name="code_error_sign_in">Кодду көрүү үчүн кайра кириңиз.</string>
+    <string name="code_error_no_files">Бул колдонмодо азырынча файлдар жок.</string>
+    <string name="code_error_busy">Азыр бош эмес. Бир нече секунддан кийин кайра аракет кылыңыз.</string>
+    <string name="code_error_rate_limited">Өтө көп сурам. Бир минуттан кийин кайра аракет кылыңыз.</string>
+    <string name="code_error_unreadable">Сакталган файлдарды окуу мүмкүн болгон жок.</string>
+    <string name="code_error_unavailable">Код азыр жеткиликсиз. Кийинчерээк кайра аракет кылыңыз.</string>
+    <string name="code_error_network">Байланыш жок. Интернетти текшерип, кайра аракет кылыңыз.</string>
+    <string name="code_error_unknown">Бир нерсе туура эмес болду. Кайра аракет кылыңыз.</string>
+</resources>

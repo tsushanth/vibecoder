@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Code</string>
+    <string name="code_hint">Les fichiers qui composent votre appli. Vous pouvez les lire ici et les enregistrer en ZIP. Ils ne peuvent pas être modifiés ici.</string>
+    <string name="code_show">Afficher le code</string>
+    <string name="code_download">Enregistrer en ZIP</string>
+    <string name="code_downloading">Enregistrement…</string>
+    <string name="code_downloaded">Enregistré.</string>
+    <string name="code_close">Fermer</string>
+    <string name="code_retry">Réessayer</string>
+    <string name="code_pick_file">Choisissez un fichier pour le lire.</string>
+    <string name="code_too_large">Ce fichier est trop volumineux pour être affiché ici. Il se trouve dans le ZIP.</string>
+    <string name="code_not_text">Ce fichier n’est pas du texte (par exemple une image). Il se trouve dans le ZIP.</string>
+    <string name="code_skipped">Fichiers qui n’ont pas pu être listés : %d</string>
+    <string name="code_error_sign_in">Reconnectez-vous pour voir le code.</string>
+    <string name="code_error_no_files">Cette appli n’a pas encore de fichiers.</string>
+    <string name="code_error_busy">Service occupé pour le moment. Réessayez dans quelques secondes.</string>
+    <string name="code_error_rate_limited">Trop de requêtes. Réessayez dans une minute.</string>
+    <string name="code_error_unreadable">Les fichiers enregistrés n’ont pas pu être lus.</string>
+    <string name="code_error_unavailable">Le code n’est pas disponible pour le moment. Réessayez plus tard.</string>
+    <string name="code_error_network">Pas de connexion. Vérifiez votre connexion internet et réessayez.</string>
+    <string name="code_error_unknown">Une erreur s’est produite. Réessayez.</string>
+</resources>

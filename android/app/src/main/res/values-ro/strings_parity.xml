@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Cod</string>
+    <string name="code_hint">Fișierele din care este alcătuită aplicația ta. Le poți citi aici și le poți salva ca ZIP. Nu pot fi modificate aici.</string>
+    <string name="code_show">Arată codul</string>
+    <string name="code_download">Salvează ca ZIP</string>
+    <string name="code_downloading">Se salvează…</string>
+    <string name="code_downloaded">Salvat.</string>
+    <string name="code_close">Închide</string>
+    <string name="code_retry">Încearcă din nou</string>
+    <string name="code_pick_file">Alege un fișier pentru a-l citi.</string>
+    <string name="code_too_large">Acest fișier este prea mare pentru a fi afișat aici. Se află în ZIP.</string>
+    <string name="code_not_text">Acest fișier nu este text (de exemplu, o imagine). Se află în ZIP.</string>
+    <string name="code_skipped">Fișiere care nu au putut fi listate: %d</string>
+    <string name="code_error_sign_in">Conectează-te din nou pentru a vedea codul.</string>
+    <string name="code_error_no_files">Această aplicație nu are încă fișiere.</string>
+    <string name="code_error_busy">Ocupat momentan. Încearcă din nou în câteva secunde.</string>
+    <string name="code_error_rate_limited">Prea multe solicitări. Încearcă din nou peste un minut.</string>
+    <string name="code_error_unreadable">Fișierele stocate nu au putut fi citite.</string>
+    <string name="code_error_unavailable">Codul nu este disponibil acum. Încearcă din nou mai târziu.</string>
+    <string name="code_error_network">Fără conexiune. Verifică internetul și încearcă din nou.</string>
+    <string name="code_error_unknown">Ceva nu a mers bine. Încearcă din nou.</string>
+</resources>

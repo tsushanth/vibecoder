@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Koda</string>
+    <string name="code_hint">Datoteke, iz katerih je sestavljena vaša aplikacija. Tukaj jih lahko preberete in shranite kot ZIP. Tukaj jih ni mogoče spreminjati.</string>
+    <string name="code_show">Prikaži kodo</string>
+    <string name="code_download">Shrani kot ZIP</string>
+    <string name="code_downloading">Shranjevanje …</string>
+    <string name="code_downloaded">Shranjeno.</string>
+    <string name="code_close">Zapri</string>
+    <string name="code_retry">Poskusi znova</string>
+    <string name="code_pick_file">Izberite datoteko, da jo preberete.</string>
+    <string name="code_too_large">Ta datoteka je prevelika za prikaz tukaj. Je v ZIP-u.</string>
+    <string name="code_not_text">Ta datoteka ni besedilo (na primer slika). Je v ZIP-u.</string>
+    <string name="code_skipped">Datoteke, ki jih ni bilo mogoče prikazati na seznamu: %d</string>
+    <string name="code_error_sign_in">Znova se prijavite, da vidite kodo.</string>
+    <string name="code_error_no_files">Ta aplikacija še nima datotek.</string>
+    <string name="code_error_busy">Trenutno je zasedeno. Poskusite znova čez nekaj sekund.</string>
+    <string name="code_error_rate_limited">Preveč zahtev. Poskusite znova čez minuto.</string>
+    <string name="code_error_unreadable">Shranjenih datotek ni bilo mogoče prebrati.</string>
+    <string name="code_error_unavailable">Koda trenutno ni na voljo. Poskusite znova pozneje.</string>
+    <string name="code_error_network">Ni povezave. Preverite internet in poskusite znova.</string>
+    <string name="code_error_unknown">Nekaj je šlo narobe. Poskusite znova.</string>
+</resources>

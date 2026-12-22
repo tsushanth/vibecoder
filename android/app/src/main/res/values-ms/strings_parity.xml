@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Kod</string>
+    <string name="code_hint">Fail yang membentuk apl anda. Anda boleh membacanya di sini dan menyimpannya sebagai ZIP. Fail ini tidak boleh diubah di sini.</string>
+    <string name="code_show">Tunjukkan kod</string>
+    <string name="code_download">Simpan sebagai ZIP</string>
+    <string name="code_downloading">Menyimpan…</string>
+    <string name="code_downloaded">Disimpan.</string>
+    <string name="code_close">Tutup</string>
+    <string name="code_retry">Cuba lagi</string>
+    <string name="code_pick_file">Pilih fail untuk membacanya.</string>
+    <string name="code_too_large">Fail ini terlalu besar untuk dipaparkan di sini. Fail ini ada dalam ZIP.</string>
+    <string name="code_not_text">Fail ini bukan teks (contohnya gambar). Fail ini ada dalam ZIP.</string>
+    <string name="code_skipped">Fail yang tidak dapat disenaraikan: %d</string>
+    <string name="code_error_sign_in">Log masuk semula untuk melihat kod.</string>
+    <string name="code_error_no_files">Apl ini belum mempunyai fail.</string>
+    <string name="code_error_busy">Sedang sibuk. Cuba lagi dalam beberapa saat.</string>
+    <string name="code_error_rate_limited">Terlalu banyak permintaan. Cuba lagi dalam seminit.</string>
+    <string name="code_error_unreadable">Fail yang disimpan tidak dapat dibaca.</string>
+    <string name="code_error_unavailable">Kod tidak tersedia sekarang. Cuba lagi nanti.</string>
+    <string name="code_error_network">Tiada sambungan. Semak internet anda dan cuba lagi.</string>
+    <string name="code_error_unknown">Sesuatu telah berlaku. Cuba lagi.</string>
+</resources>

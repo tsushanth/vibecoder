@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Kod</string>
+    <string name="code_hint">Pliki, z których składa się Twoja aplikacja. Możesz je tu przeczytać i zapisać jako ZIP. Nie można ich tu zmieniać.</string>
+    <string name="code_show">Pokaż kod</string>
+    <string name="code_download">Zapisz jako ZIP</string>
+    <string name="code_downloading">Zapisywanie…</string>
+    <string name="code_downloaded">Zapisano.</string>
+    <string name="code_close">Zamknij</string>
+    <string name="code_retry">Spróbuj ponownie</string>
+    <string name="code_pick_file">Wybierz plik, aby go przeczytać.</string>
+    <string name="code_too_large">Ten plik jest za duży, aby go tu pokazać. Jest w pliku ZIP.</string>
+    <string name="code_not_text">Ten plik nie jest tekstem (np. obraz). Jest w pliku ZIP.</string>
+    <string name="code_skipped">Pliki, których nie udało się wyświetlić: %d</string>
+    <string name="code_error_sign_in">Zaloguj się ponownie, aby zobaczyć kod.</string>
+    <string name="code_error_no_files">Ta aplikacja nie ma jeszcze plików.</string>
+    <string name="code_error_busy">Serwer jest teraz zajęty. Spróbuj ponownie za kilka sekund.</string>
+    <string name="code_error_rate_limited">Zbyt wiele żądań. Spróbuj ponownie za minutę.</string>
+    <string name="code_error_unreadable">Nie udało się odczytać zapisanych plików.</string>
+    <string name="code_error_unavailable">Kod jest teraz niedostępny. Spróbuj ponownie później.</string>
+    <string name="code_error_network">Brak połączenia. Sprawdź internet i spróbuj ponownie.</string>
+    <string name="code_error_unknown">Coś poszło nie tak. Spróbuj ponownie.</string>
+</resources>

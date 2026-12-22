@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Կոդ</string>
+    <string name="code_hint">Ֆայլերը, որոնցից կազմված է ձեր հավելվածը։ Դուք կարող եք կարդալ դրանք այստեղ և պահել որպես ZIP։ Այստեղ դրանք հնարավոր չէ փոխել։</string>
+    <string name="code_show">Ցույց տալ կոդը</string>
+    <string name="code_download">Պահել որպես ZIP</string>
+    <string name="code_downloading">Պահվում է…</string>
+    <string name="code_downloaded">Պահվեց։</string>
+    <string name="code_close">Փակել</string>
+    <string name="code_retry">Կրկին փորձել</string>
+    <string name="code_pick_file">Ընտրեք ֆայլ՝ այն կարդալու համար։</string>
+    <string name="code_too_large">Այս ֆայլը չափազանց մեծ է այստեղ ցուցադրելու համար։ Այն ZIP-ում է։</string>
+    <string name="code_not_text">Այս ֆայլը տեքստ չէ (օրինակ՝ նկար)։ Այն ZIP-ում է։</string>
+    <string name="code_skipped">Ֆայլեր, որոնք չհաջողվեց ցուցակագրել՝ %d</string>
+    <string name="code_error_sign_in">Կոդը տեսնելու համար նորից մուտք գործեք։</string>
+    <string name="code_error_no_files">Այս հավելվածը դեռ ֆայլեր չունի։</string>
+    <string name="code_error_busy">Այժմ զբաղված է։ Կրկին փորձեք մի քանի վայրկյանից։</string>
+    <string name="code_error_rate_limited">Չափազանց շատ հարցումներ։ Կրկին փորձեք մեկ րոպեից։</string>
+    <string name="code_error_unreadable">Պահված ֆայլերը չհաջողվեց կարդալ։</string>
+    <string name="code_error_unavailable">Կոդն այս պահին հասանելի չէ։ Կրկին փորձեք ավելի ուշ։</string>
+    <string name="code_error_network">Կապ չկա։ Ստուգեք ինտերնետը և կրկին փորձեք։</string>
+    <string name="code_error_unknown">Ինչ-որ բան սխալ ընթացավ։ Կրկին փորձեք։</string>
+</resources>

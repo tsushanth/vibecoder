@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Kod</string>
+    <string name="code_hint">Tətbiqinizin təşkil olunduğu fayllar. Onları burada oxuya və ZIP kimi saxlaya bilərsiniz. Burada dəyişdirmək olmaz.</string>
+    <string name="code_show">Kodu göstər</string>
+    <string name="code_download">ZIP kimi saxla</string>
+    <string name="code_downloading">Saxlanılır…</string>
+    <string name="code_downloaded">Saxlanıldı.</string>
+    <string name="code_close">Bağla</string>
+    <string name="code_retry">Yenidən cəhd et</string>
+    <string name="code_pick_file">Oxumaq üçün fayl seçin.</string>
+    <string name="code_too_large">Bu fayl burada göstərmək üçün çox böyükdür. O, ZIP-dədir.</string>
+    <string name="code_not_text">Bu fayl mətn deyil (məsələn, şəkil). O, ZIP-dədir.</string>
+    <string name="code_skipped">Siyahıya salına bilməyən fayllar: %d</string>
+    <string name="code_error_sign_in">Kodu görmək üçün yenidən daxil olun.</string>
+    <string name="code_error_no_files">Bu tətbiqdə hələ fayl yoxdur.</string>
+    <string name="code_error_busy">Hazırda məşğuldur. Bir neçə saniyədən sonra yenidən cəhd edin.</string>
+    <string name="code_error_rate_limited">Çox sayda sorğu. Bir dəqiqə sonra yenidən cəhd edin.</string>
+    <string name="code_error_unreadable">Saxlanılan faylları oxumaq mümkün olmadı.</string>
+    <string name="code_error_unavailable">Kod hazırda əlçatan deyil. Sonra yenidən cəhd edin.</string>
+    <string name="code_error_network">Bağlantı yoxdur. İnternetinizi yoxlayın və yenidən cəhd edin.</string>
+    <string name="code_error_unknown">Nəsə xəta baş verdi. Yenidən cəhd edin.</string>
+</resources>

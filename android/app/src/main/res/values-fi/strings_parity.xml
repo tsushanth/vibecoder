@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Koodi</string>
+    <string name="code_hint">Tiedostot, joista sovelluksesi koostuu. Voit lukea ne täällä ja tallentaa ne ZIP-tiedostona. Niitä ei voi muuttaa täällä.</string>
+    <string name="code_show">Näytä koodi</string>
+    <string name="code_download">Tallenna ZIP-tiedostona</string>
+    <string name="code_downloading">Tallennetaan…</string>
+    <string name="code_downloaded">Tallennettu.</string>
+    <string name="code_close">Sulje</string>
+    <string name="code_retry">Yritä uudelleen</string>
+    <string name="code_pick_file">Valitse tiedosto, jonka haluat lukea.</string>
+    <string name="code_too_large">Tiedosto on liian suuri näytettäväksi tässä. Se on ZIP-tiedostossa.</string>
+    <string name="code_not_text">Tämä tiedosto ei ole tekstiä (esimerkiksi kuva). Se on ZIP-tiedostossa.</string>
+    <string name="code_skipped">Tiedostot, joita ei voitu listata: %d</string>
+    <string name="code_error_sign_in">Kirjaudu sisään uudelleen nähdäksesi koodin.</string>
+    <string name="code_error_no_files">Tässä sovelluksessa ei ole vielä tiedostoja.</string>
+    <string name="code_error_busy">Palvelu on juuri nyt kiireinen. Yritä uudelleen muutaman sekunnin kuluttua.</string>
+    <string name="code_error_rate_limited">Liian monta pyyntöä. Yritä uudelleen minuutin kuluttua.</string>
+    <string name="code_error_unreadable">Tallennettuja tiedostoja ei voitu lukea.</string>
+    <string name="code_error_unavailable">Koodi ei ole juuri nyt saatavilla. Yritä myöhemmin uudelleen.</string>
+    <string name="code_error_network">Ei yhteyttä. Tarkista internetyhteys ja yritä uudelleen.</string>
+    <string name="code_error_unknown">Jokin meni pieleen. Yritä uudelleen.</string>
+</resources>

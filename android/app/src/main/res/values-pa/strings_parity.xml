@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">ਕੋਡ</string>
+    <string name="code_hint">ਉਹ ਫ਼ਾਈਲਾਂ ਜਿਨ੍ਹਾਂ ਤੋਂ ਤੁਹਾਡੀ ਐਪ ਬਣੀ ਹੈ। ਤੁਸੀਂ ਉਨ੍ਹਾਂ ਨੂੰ ਇੱਥੇ ਪੜ੍ਹ ਸਕਦੇ ਹੋ ਅਤੇ ZIP ਵਜੋਂ ਸੇਵ ਕਰ ਸਕਦੇ ਹੋ। ਉਨ੍ਹਾਂ ਨੂੰ ਇੱਥੇ ਬਦਲਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ।</string>
+    <string name="code_show">ਕੋਡ ਦਿਖਾਓ</string>
+    <string name="code_download">ZIP ਵਜੋਂ ਸੇਵ ਕਰੋ</string>
+    <string name="code_downloading">ਸੇਵ ਹੋ ਰਿਹਾ ਹੈ…</string>
+    <string name="code_downloaded">ਸੇਵ ਹੋ ਗਿਆ।</string>
+    <string name="code_close">ਬੰਦ ਕਰੋ</string>
+    <string name="code_retry">ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ</string>
+    <string name="code_pick_file">ਪੜ੍ਹਨ ਲਈ ਇੱਕ ਫ਼ਾਈਲ ਚੁਣੋ।</string>
+    <string name="code_too_large">ਇਹ ਫ਼ਾਈਲ ਇੱਥੇ ਦਿਖਾਉਣ ਲਈ ਬਹੁਤ ਵੱਡੀ ਹੈ। ਇਹ ZIP ਵਿੱਚ ਹੈ।</string>
+    <string name="code_not_text">ਇਹ ਫ਼ਾਈਲ ਟੈਕਸਟ ਨਹੀਂ ਹੈ (ਜਿਵੇਂ ਕਿ ਤਸਵੀਰ)। ਇਹ ZIP ਵਿੱਚ ਹੈ।</string>
+    <string name="code_skipped">ਸੂਚੀਬੱਧ ਨਾ ਹੋ ਸਕੀਆਂ ਫ਼ਾਈਲਾਂ: %d</string>
+    <string name="code_error_sign_in">ਕੋਡ ਦੇਖਣ ਲਈ ਦੁਬਾਰਾ ਸਾਈਨ ਇਨ ਕਰੋ।</string>
+    <string name="code_error_no_files">ਇਸ ਐਪ ਵਿੱਚ ਹਾਲੇ ਕੋਈ ਫ਼ਾਈਲ ਨਹੀਂ ਹੈ।</string>
+    <string name="code_error_busy">ਇਸ ਵੇਲੇ ਰੁੱਝਿਆ ਹੋਇਆ ਹੈ। ਕੁਝ ਸਕਿੰਟਾਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="code_error_rate_limited">ਬਹੁਤ ਜ਼ਿਆਦਾ ਬੇਨਤੀਆਂ। ਇੱਕ ਮਿੰਟ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="code_error_unreadable">ਸਟੋਰ ਕੀਤੀਆਂ ਫ਼ਾਈਲਾਂ ਪੜ੍ਹੀਆਂ ਨਹੀਂ ਜਾ ਸਕੀਆਂ।</string>
+    <string name="code_error_unavailable">ਕੋਡ ਇਸ ਵੇਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="code_error_network">ਕਨੈਕਸ਼ਨ ਨਹੀਂ ਹੈ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="code_error_unknown">ਕੁਝ ਗਲਤ ਹੋ ਗਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+</resources>

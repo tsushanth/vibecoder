@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Код</string>
+    <string name="code_hint">Таны аппыг бүрдүүлж буй файлууд. Эндээс уншиж, ZIP болгон хадгалах боломжтой. Эндээс өөрчлөх боломжгүй.</string>
+    <string name="code_show">Кодыг харуулах</string>
+    <string name="code_download">ZIP болгон хадгалах</string>
+    <string name="code_downloading">Хадгалж байна…</string>
+    <string name="code_downloaded">Хадгалагдлаа.</string>
+    <string name="code_close">Хаах</string>
+    <string name="code_retry">Дахин оролдох</string>
+    <string name="code_pick_file">Унших файлаа сонгоно уу.</string>
+    <string name="code_too_large">Энэ файл энд харуулахад хэт том байна. Энэ нь ZIP дотор байгаа.</string>
+    <string name="code_not_text">Энэ файл текст биш (жишээ нь зураг). Энэ нь ZIP дотор байгаа.</string>
+    <string name="code_skipped">Жагсааж чадаагүй файл: %d</string>
+    <string name="code_error_sign_in">Кодыг харахын тулд дахин нэвтэрнэ үү.</string>
+    <string name="code_error_no_files">Энэ аппад одоогоор файл алга.</string>
+    <string name="code_error_busy">Одоогоор завгүй байна. Хэдэн секундын дараа дахин оролдоно уу.</string>
+    <string name="code_error_rate_limited">Хэт олон хүсэлт. Нэг минутын дараа дахин оролдоно уу.</string>
+    <string name="code_error_unreadable">Хадгалсан файлуудыг уншиж чадсангүй.</string>
+    <string name="code_error_unavailable">Код одоогоор байхгүй байна. Дараа дахин оролдоно уу.</string>
+    <string name="code_error_network">Холболт алга. Интернэтээ шалгаад дахин оролдоно уу.</string>
+    <string name="code_error_unknown">Алдаа гарлаа. Дахин оролдоно уу.</string>
+</resources>

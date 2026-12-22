@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">কোড</string>
+    <string name="code_hint">আপনার অ্যাপ যে ফাইলগুলো দিয়ে তৈরি। আপনি এখানে সেগুলো পড়তে এবং ZIP হিসেবে সেভ করতে পারবেন। এখানে এগুলো পরিবর্তন করা যাবে না।</string>
+    <string name="code_show">কোড দেখান</string>
+    <string name="code_download">ZIP হিসেবে সেভ করুন</string>
+    <string name="code_downloading">সেভ হচ্ছে…</string>
+    <string name="code_downloaded">সেভ হয়েছে।</string>
+    <string name="code_close">বন্ধ করুন</string>
+    <string name="code_retry">আবার চেষ্টা করুন</string>
+    <string name="code_pick_file">পড়তে একটি ফাইল বেছে নিন।</string>
+    <string name="code_too_large">এই ফাইলটি এখানে দেখানোর জন্য অনেক বড়। এটি ZIP-এ আছে।</string>
+    <string name="code_not_text">এই ফাইলটি টেক্সট নয় (যেমন একটি ছবি)। এটি ZIP-এ আছে।</string>
+    <string name="code_skipped">যে ফাইলগুলো তালিকাভুক্ত করা যায়নি: %d</string>
+    <string name="code_error_sign_in">কোড দেখতে আবার সাইন ইন করুন।</string>
+    <string name="code_error_no_files">এই অ্যাপে এখনও কোনো ফাইল নেই।</string>
+    <string name="code_error_busy">এখন ব্যস্ত আছে। কয়েক সেকেন্ড পরে আবার চেষ্টা করুন।</string>
+    <string name="code_error_rate_limited">অনেক বেশি অনুরোধ। এক মিনিট পরে আবার চেষ্টা করুন।</string>
+    <string name="code_error_unreadable">সংরক্ষিত ফাইলগুলো পড়া যায়নি।</string>
+    <string name="code_error_unavailable">কোড এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।</string>
+    <string name="code_error_network">সংযোগ নেই। আপনার ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।</string>
+    <string name="code_error_unknown">কিছু ভুল হয়েছে। আবার চেষ্টা করুন।</string>
+</resources>

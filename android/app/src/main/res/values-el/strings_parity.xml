@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Κώδικας</string>
+    <string name="code_hint">Τα αρχεία από τα οποία αποτελείται η εφαρμογή σας. Μπορείτε να τα διαβάσετε εδώ και να τα αποθηκεύσετε ως ZIP. Δεν μπορούν να αλλάξουν εδώ.</string>
+    <string name="code_show">Εμφάνιση κώδικα</string>
+    <string name="code_download">Αποθήκευση ως ZIP</string>
+    <string name="code_downloading">Αποθήκευση…</string>
+    <string name="code_downloaded">Αποθηκεύτηκε.</string>
+    <string name="code_close">Κλείσιμο</string>
+    <string name="code_retry">Δοκιμάστε ξανά</string>
+    <string name="code_pick_file">Επιλέξτε ένα αρχείο για να το διαβάσετε.</string>
+    <string name="code_too_large">Αυτό το αρχείο είναι πολύ μεγάλο για να εμφανιστεί εδώ. Βρίσκεται στο ZIP.</string>
+    <string name="code_not_text">Αυτό το αρχείο δεν είναι κείμενο (για παράδειγμα εικόνα). Βρίσκεται στο ZIP.</string>
+    <string name="code_skipped">Αρχεία που δεν ήταν δυνατό να εμφανιστούν στη λίστα: %d</string>
+    <string name="code_error_sign_in">Συνδεθείτε ξανά για να δείτε τον κώδικα.</string>
+    <string name="code_error_no_files">Αυτή η εφαρμογή δεν έχει ακόμα αρχεία.</string>
+    <string name="code_error_busy">Υπάρχει φόρτος αυτή τη στιγμή. Δοκιμάστε ξανά σε λίγα δευτερόλεπτα.</string>
+    <string name="code_error_rate_limited">Πάρα πολλά αιτήματα. Δοκιμάστε ξανά σε ένα λεπτό.</string>
+    <string name="code_error_unreadable">Τα αποθηκευμένα αρχεία δεν ήταν δυνατό να διαβαστούν.</string>
+    <string name="code_error_unavailable">Ο κώδικας δεν είναι διαθέσιμος αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα.</string>
+    <string name="code_error_network">Δεν υπάρχει σύνδεση. Ελέγξτε το διαδίκτυο και δοκιμάστε ξανά.</string>
+    <string name="code_error_unknown">Κάτι πήγε στραβά. Δοκιμάστε ξανά.</string>
+</resources>

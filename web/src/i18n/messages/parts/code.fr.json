@@ -26,6 +26,33 @@
       "unreadable": "Les fichiers stockés n'ont pas pu être lus.",
       "network": "Nous n'avons pas pu joindre VibeBuild. Vérifiez votre connexion et réessayez.",
       "unknown": "Une erreur s'est produite. Réessayez."
+    },
+    "github": {
+      "title": "Envoyer vers GitHub",
+      "intro": "Copie la version actuelle dans un dépôt qui vous appartient. Créez d'abord le dépôt sur GitHub et ajoutez un README pour qu'il ait un premier commit. Créez ensuite un jeton autorisé à écrire uniquement dans ce dépôt (permission : Contents, lecture et écriture). Le jeton sert pour cet envoi uniquement et n'est pas conservé.",
+      "repoLabel": "Dépôt",
+      "repoPlaceholder": "owner/name ou l'adresse du dépôt",
+      "tokenLabel": "Jeton d'accès",
+      "tokenHelp": "Créer un jeton sur GitHub",
+      "branchLabel": "Branche (facultatif)",
+      "branchPlaceholder": "La branche par défaut",
+      "send": "Envoyer vers GitHub",
+      "sending": "Envoi en cours",
+      "sent": "{count, plural, one {# fichier envoyé} other {# fichiers envoyés}} vers {branch}.",
+      "open": "Ouvrir le dépôt",
+      "badRepo": "Saisissez le dépôt sous la forme owner/name ou collez son adresse.",
+      "badToken": "Ceci ne ressemble pas à un jeton GitHub.",
+      "error": {
+        "signIn": "Reconnectez-vous pour envoyer cette app.",
+        "forbidden": "Seul le créateur de cette app peut l'envoyer.",
+        "tokenRejected": "GitHub n'a pas accepté le jeton. Vérifiez qu'il est correct et n'a pas expiré.",
+        "noAccess": "Le dépôt est introuvable, ou le jeton ne peut pas y écrire. Le jeton doit avoir Contents : lecture et écriture sur ce dépôt.",
+        "emptyRepo": "Le dépôt est vide. Ajoutez un README sur GitHub pour qu'il ait un premier commit, puis réessayez.",
+        "branchMoved": "La branche a changé pendant l'envoi. Réessayez.",
+        "rateLimited": "Trop d'envois. Réessayez plus tard.",
+        "unavailable": "GitHub ou VibeBuild n'a pas répondu. Réessayez dans une minute.",
+        "unknown": "Les fichiers n'ont pas été envoyés. Réessayez."
+      }
     }
   }
 }

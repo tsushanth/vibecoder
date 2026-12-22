@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">Kodi</string>
+    <string name="code_hint">Skedarët nga të cilët përbëhet aplikacioni juaj. Mund t\'i lexoni këtu dhe t\'i ruani si ZIP. Nuk mund të ndryshohen këtu.</string>
+    <string name="code_show">Shfaq kodin</string>
+    <string name="code_download">Ruaje si ZIP</string>
+    <string name="code_downloading">Po ruhet…</string>
+    <string name="code_downloaded">U ruajt.</string>
+    <string name="code_close">Mbyll</string>
+    <string name="code_retry">Provo përsëri</string>
+    <string name="code_pick_file">Zgjidhni një skedar për ta lexuar.</string>
+    <string name="code_too_large">Ky skedar është shumë i madh për t\'u shfaqur këtu. Ndodhet në ZIP.</string>
+    <string name="code_not_text">Ky skedar nuk është tekst (për shembull, një figurë). Ndodhet në ZIP.</string>
+    <string name="code_skipped">Skedarë që nuk u listuan dot: %d</string>
+    <string name="code_error_sign_in">Identifikohuni përsëri për të parë kodin.</string>
+    <string name="code_error_no_files">Ky aplikacion nuk ka ende skedarë.</string>
+    <string name="code_error_busy">Është i zënë tani. Provoni përsëri pas disa sekondash.</string>
+    <string name="code_error_rate_limited">Shumë kërkesa. Provoni përsëri pas një minute.</string>
+    <string name="code_error_unreadable">Skedarët e ruajtur nuk u lexuan dot.</string>
+    <string name="code_error_unavailable">Kodi nuk është i disponueshëm tani. Provoni përsëri më vonë.</string>
+    <string name="code_error_network">Nuk ka lidhje. Kontrolloni internetin dhe provoni përsëri.</string>
+    <string name="code_error_unknown">Diçka shkoi keq. Provoni përsëri.</string>
+</resources>

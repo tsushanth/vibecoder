@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_title">קוד</string>
+    <string name="code_hint">הקבצים שמהם האפליקציה שלך בנויה. אפשר לקרוא אותם כאן ולשמור אותם כקובץ ZIP. אי אפשר לשנות אותם כאן.</string>
+    <string name="code_show">הצגת הקוד</string>
+    <string name="code_download">שמירה כ-ZIP</string>
+    <string name="code_downloading">שומר…</string>
+    <string name="code_downloaded">נשמר.</string>
+    <string name="code_close">סגירה</string>
+    <string name="code_retry">נסו שוב</string>
+    <string name="code_pick_file">בחרו קובץ כדי לקרוא אותו.</string>
+    <string name="code_too_large">הקובץ הזה גדול מדי להצגה כאן. הוא נמצא ב-ZIP.</string>
+    <string name="code_not_text">הקובץ הזה אינו טקסט (למשל תמונה). הוא נמצא ב-ZIP.</string>
+    <string name="code_skipped">קבצים שלא ניתן היה להציג ברשימה: %d</string>
+    <string name="code_error_sign_in">התחברו שוב כדי לראות את הקוד.</string>
+    <string name="code_error_no_files">לאפליקציה הזאת עדיין אין קבצים.</string>
+    <string name="code_error_busy">המערכת עמוסה כרגע. נסו שוב בעוד כמה שניות.</string>
+    <string name="code_error_rate_limited">יותר מדי בקשות. נסו שוב בעוד דקה.</string>
+    <string name="code_error_unreadable">לא ניתן היה לקרוא את הקבצים השמורים.</string>
+    <string name="code_error_unavailable">הקוד אינו זמין כרגע. נסו שוב מאוחר יותר.</string>
+    <string name="code_error_network">אין חיבור. בדקו את האינטרנט ונסו שוב.</string>
+    <string name="code_error_unknown">משהו השתבש. נסו שוב.</string>
+</resources>
