@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,10 +28,21 @@ fun VersionHistorySheet(
     isLoading: Boolean,
     isReverting: Boolean,
     onUseVersion: (String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /** With a project id (and ParityFlags.VERSION_PREVIEW), each older version can be opened for a look before restoring it. */
+    projectId: String? = null
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var confirmRevertSha by remember { mutableStateOf<String?>(null) }
+    val canPreview = projectId != null && com.kreativekoala.vibecoder.util.ParityFlags.VERSION_PREVIEW
+    val preview = if (canPreview) rememberVersionPreview() else null
+    val previewState by (preview?.state ?: remember { kotlinx.coroutines.flow.MutableStateFlow<VersionPreviewState>(VersionPreviewState.Closed) }).collectAsState()
+    VersionPreviewDialog(
+        state = previewState,
+        isReverting = isReverting,
+        onRestore = { sha -> preview?.close(); onUseVersion(sha) }, // seen it: one tap, no second question
+        onClose = { preview?.close() }
+    )
 
     // Confirmation dialog
     if (confirmRevertSha != null) {
@@ -221,6 +233,20 @@ fun VersionHistorySheet(
                                             )
                                         }
                                     } else {
+                                        if (preview != null && projectId != null) {
+                                            val label = stringResource(R.string.version_preview_label, versionNum)
+                                            IconButton(
+                                                onClick = { preview.open(projectId, version.sha, label) },
+                                                modifier = Modifier.size(36.dp)
+                                            ) {
+                                                Icon(
+                                                    Icons.Default.Visibility,
+                                                    contentDescription = stringResource(R.string.version_preview),
+                                                    tint = TextSecondary,
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
+                                        }
                                         IconButton(
                                             onClick = { confirmRevertSha = version.sha },
                                             modifier = Modifier.size(36.dp)

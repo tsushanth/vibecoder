@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Tulis instruksi dengan kata-kata Anda sendiri, jangan menempelkan alamat web.</string>
     <string name="knowledge_error_secret">Instruksi tampaknya berisi kunci atau kata sandi. Hapus, lalu tambahkan kunci di halaman aplikasi.</string>
     <string name="knowledge_error_other">Instruksi tidak dapat disimpan. Silakan coba lagi.</string>
+    <string name="version_preview">Pratinjau versi ini</string>
+    <string name="version_preview_label">Versi %1$d</string>
+    <string name="version_preview_hint">Begini tampilan versi ini. Tidak ada yang berubah sampai kamu memulihkannya.</string>
+    <string name="version_preview_close">Tutup</string>
+    <string name="version_preview_restore">Pulihkan versi ini</string>
+    <string name="version_preview_error_sign_in">Masuk lagi untuk melihat versi ini.</string>
+    <string name="version_preview_error_not_found">Versi itu tidak ditemukan.</string>
+    <string name="version_preview_error_unavailable">Versi ini tidak dapat ditampilkan sekarang. Coba lagi.</string>
+    <string name="tweak_picture_attach">Tambahkan gambar ke perubahan ini</string>
+    <string name="tweak_picture_attached">Gambar untuk perubahan ini</string>
+    <string name="tweak_picture_hint">Dikirim bersama perubahan berikutnya untuk menunjukkan maksud Anda. Gambar tidak disimpan.</string>
+    <string name="tweak_picture_remove">Hapus</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Pilih gambar PNG, JPEG, WebP, atau GIF.</string>
+    <string name="tweak_picture_error_size">Gambar itu terlalu besar. Pilih gambar di bawah 15 MB.</string>
 </resources>

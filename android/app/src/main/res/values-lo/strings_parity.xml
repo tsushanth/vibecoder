@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">ກະລຸນາຂຽນຄຳແນະນຳດ້ວຍຖ້ອຍຄຳຂອງທ່ານເອງ ແທນການວາງທີ່ຢູ່ເວັບ.</string>
     <string name="knowledge_error_secret">ຄຳແນະນຳເບິ່ງຄືມີກຸນແຈ ຫຼື ລະຫັດຜ່ານ. ກະລຸນາລຶບອອກ ແລ້ວເພີ່ມກຸນແຈຢູ່ໜ້າແອັບແທນ.</string>
     <string name="knowledge_error_other">ບໍ່ສາມາດບັນທຶກຄຳແນະນຳໄດ້. ກະລຸນາລອງໃໝ່ອີກຄັ້ງ.</string>
+    <string name="version_preview">ເບິ່ງຕົວຢ່າງເວີຊັນນີ້</string>
+    <string name="version_preview_label">ເວີຊັນ %1$d</string>
+    <string name="version_preview_hint">ນີ້ແມ່ນລັກສະນະຂອງເວີຊັນນີ້. ຈະບໍ່ມີຫຍັງປ່ຽນແປງຈົນກວ່າທ່ານຈະກູ້ຄືນ.</string>
+    <string name="version_preview_close">ປິດ</string>
+    <string name="version_preview_restore">ກູ້ຄືນເວີຊັນນີ້</string>
+    <string name="version_preview_error_sign_in">ກະລຸນາເຂົ້າສູ່ລະບົບອີກຄັ້ງເພື່ອເບິ່ງເວີຊັນນີ້.</string>
+    <string name="version_preview_error_not_found">ບໍ່ພົບເວີຊັນນັ້ນ.</string>
+    <string name="version_preview_error_unavailable">ບໍ່ສາມາດສະແດງເວີຊັນນີ້ໄດ້ໃນຕອນນີ້. ກະລຸນາລອງໃໝ່ອີກຄັ້ງ.</string>
+    <string name="tweak_picture_attach">ເພີ່ມຮູບໃສ່ການປ່ຽນແປງນີ້</string>
+    <string name="tweak_picture_attached">ຮູບສຳລັບການປ່ຽນແປງນີ້</string>
+    <string name="tweak_picture_hint">ຈະຖືກສົ່ງພ້ອມກັບການປ່ຽນແປງຕໍ່ໄປຂອງທ່ານ ເພື່ອສະແດງສິ່ງທີ່ທ່ານຕ້ອງການ. ຈະບໍ່ຖືກບັນທຶກໄວ້.</string>
+    <string name="tweak_picture_remove">ລຶບອອກ</string>
+    <string name="tweak_picture_ok">ຕົກລົງ</string>
+    <string name="tweak_picture_error_type">ກະລຸນາເລືອກຮູບ PNG, JPEG, WebP ຫຼື GIF.</string>
+    <string name="tweak_picture_error_size">ຮູບນັ້ນໃຫຍ່ເກີນໄປ. ກະລຸນາເລືອກຮູບທີ່ນ້ອຍກວ່າ 15 MB.</string>
 </resources>

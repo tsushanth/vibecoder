@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">የድር አድራሻዎችን ከመለጠፍ ይልቅ እባክዎ መመሪያዎቹን በራስዎ ቃላት ይጻፉ።</string>
     <string name="knowledge_error_secret">መመሪያዎቹ ቁልፍ ወይም የይለፍ ቃል የያዙ ይመስላል። ያስወግዱትና ቁልፎችን በምትኩ በመተግበሪያው ገጽ ላይ ያክሉ።</string>
     <string name="knowledge_error_other">መመሪያዎቹን ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።</string>
+    <string name="version_preview">ይህን ስሪት ቅድመ እይታ</string>
+    <string name="version_preview_label">ስሪት %1$d</string>
+    <string name="version_preview_hint">ይህ ስሪት የነበረው በዚህ መልኩ ነው። እስክትመልሰው ድረስ ምንም አይለወጥም።</string>
+    <string name="version_preview_close">ዝጋ</string>
+    <string name="version_preview_restore">ይህን ስሪት መልስ</string>
+    <string name="version_preview_error_sign_in">ይህን ስሪት ለማየት እባክዎ እንደገና ይግቡ።</string>
+    <string name="version_preview_error_not_found">ያ ስሪት አልተገኘም።</string>
+    <string name="version_preview_error_unavailable">ይህ ስሪት አሁን ሊታይ አይችልም። እባክዎ እንደገና ይሞክሩ።</string>
+    <string name="tweak_picture_attach">ለዚህ ለውጥ ሥዕል ጨምር</string>
+    <string name="tweak_picture_attached">ለዚህ ለውጥ ሥዕል</string>
+    <string name="tweak_picture_hint">ምን ማለትህ እንደሆነ ለማሳየት ከሚቀጥለው ለውጥህ ጋር ይላካል። አይቀመጥም።</string>
+    <string name="tweak_picture_remove">አስወግድ</string>
+    <string name="tweak_picture_ok">እሺ</string>
+    <string name="tweak_picture_error_type">እባክህ PNG፣ JPEG፣ WebP ወይም GIF ሥዕል ምረጥ።</string>
+    <string name="tweak_picture_error_size">ሥዕሉ በጣም ትልቅ ነው። እባክህ ከ15 MB በታች የሆነ ምረጥ።</string>
 </resources>

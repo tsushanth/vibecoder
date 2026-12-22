@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Navodila napišite s svojimi besedami, namesto da prilepite spletne naslove.</string>
     <string name="knowledge_error_secret">Navodila očitno vsebujejo ključ ali geslo. Odstranite ga in dodajte ključe na strani aplikacije.</string>
     <string name="knowledge_error_other">Navodil ni bilo mogoče shraniti. Poskusite znova.</string>
+    <string name="version_preview">Predogled te različice</string>
+    <string name="version_preview_label">Različica %1$d</string>
+    <string name="version_preview_hint">Tako je izgledala ta različica. Nič se ne spremeni, dokler je ne obnovite.</string>
+    <string name="version_preview_close">Zapri</string>
+    <string name="version_preview_restore">Obnovi to različico</string>
+    <string name="version_preview_error_sign_in">Za ogled te različice se znova prijavite.</string>
+    <string name="version_preview_error_not_found">Te različice ni bilo mogoče najti.</string>
+    <string name="version_preview_error_unavailable">Te različice trenutno ni mogoče prikazati. Poskusite znova.</string>
+    <string name="tweak_picture_attach">Dodaj sliko k tej spremembi</string>
+    <string name="tweak_picture_attached">Slika za to spremembo</string>
+    <string name="tweak_picture_hint">Poslana bo z vašo naslednjo spremembo, da pokaže, kaj mislite. Ni shranjena.</string>
+    <string name="tweak_picture_remove">Odstrani</string>
+    <string name="tweak_picture_ok">V redu</string>
+    <string name="tweak_picture_error_type">Izberite sliko PNG, JPEG, WebP ali GIF.</string>
+    <string name="tweak_picture_error_size">Ta slika je prevelika. Izberite sliko, manjšo od 15 MB.</string>
 </resources>

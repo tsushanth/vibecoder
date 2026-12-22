@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">இணைய முகவரிகளை ஒட்டாமல், வழிமுறைகளை உங்கள் சொந்த வார்த்தைகளில் எழுதவும்.</string>
     <string name="knowledge_error_secret">வழிமுறைகளில் ஒரு கீ அல்லது கடவுச்சொல் இருப்பது போல் தெரிகிறது. அதை நீக்கிவிட்டு, கீகளை ஆப் பக்கத்தில் சேர்க்கவும்.</string>
     <string name="knowledge_error_other">வழிமுறைகளைச் சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="version_preview">இந்தப் பதிப்பை முன்னோட்டமிடுங்கள்</string>
+    <string name="version_preview_label">பதிப்பு %1$d</string>
+    <string name="version_preview_hint">இந்தப் பதிப்பு இப்படித்தான் இருந்தது. நீங்கள் மீட்டெடுக்கும் வரை எதுவும் மாறாது.</string>
+    <string name="version_preview_close">மூடு</string>
+    <string name="version_preview_restore">இந்தப் பதிப்பை மீட்டெடு</string>
+    <string name="version_preview_error_sign_in">இந்தப் பதிப்பைப் பார்க்க, மீண்டும் உள்நுழையவும்.</string>
+    <string name="version_preview_error_not_found">அந்தப் பதிப்பு கிடைக்கவில்லை.</string>
+    <string name="version_preview_error_unavailable">இந்தப் பதிப்பை இப்போது காட்ட முடியாது. மீண்டும் முயலவும்.</string>
+    <string name="tweak_picture_attach">இந்த மாற்றத்தில் படத்தைச் சேர்க்கவும்</string>
+    <string name="tweak_picture_attached">இந்த மாற்றத்துக்கான படம்</string>
+    <string name="tweak_picture_hint">நீங்கள் சொல்ல விரும்புவதைக் காட்ட, உங்கள் அடுத்த மாற்றத்துடன் அனுப்பப்படும். இது சேமிக்கப்படாது.</string>
+    <string name="tweak_picture_remove">அகற்று</string>
+    <string name="tweak_picture_ok">சரி</string>
+    <string name="tweak_picture_error_type">PNG, JPEG, WebP அல்லது GIF படத்தைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="tweak_picture_error_size">அந்தப் படம் மிகப் பெரியது. 15 MB-க்குக் குறைவான படத்தைத் தேர்ந்தெடுக்கவும்.</string>
 </resources>

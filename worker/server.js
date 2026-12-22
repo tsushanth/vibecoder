@@ -180,7 +180,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     // credentials pasted into a prompt must never reach a model provider or be copied into the app
     const { text: safePrompt, count: scrubbed } = scrubSecrets(prompt);
     // the picture the creator attached to a new app; `picture` records what happened to it (undefined when there was none)
-    const prepared = kind === 'generate' && typeof referenceImage === 'string' && referenceImage ? prepareImage(referenceImage) : null;
+    const prepared = (kind === 'generate' || kind === 'tweak') && typeof referenceImage === 'string' && referenceImage ? prepareImage(referenceImage) : null; // a change may carry one too (parity item 6); never written to disk or the repo
     if (prepared && !prepared.ok) console.warn(`[reference] picture not sent: ${prepared.reason}`);
     let diagnose = null;
     if (DIAGNOSE_ON && kind === 'tweak' && existing) {
@@ -1027,7 +1027,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
         const tweakPrompt = direct && req.body.answer === true ? tweakDescription.trim() : `The creator wants this change to their web app:\n\n"${tweakDescription.trim()}"\n\nRead all existing files first, then make ONLY the changes needed. Keep everything working.`;
 
         const result = direct
-            ? await runDirect({ kind: 'tweak', stages, prompt: tweakPrompt, words: tweakDescription, projectDir, projectId, requestId, notes: req.body.notes === true, answer: req.body.answer === true, nochange: req.body.nochange === true, knowledge: req.body.knowledge })
+            ? await runDirect({ kind: 'tweak', stages, prompt: tweakPrompt, words: tweakDescription, projectDir, projectId, requestId, notes: req.body.notes === true, answer: req.body.answer === true, nochange: req.body.nochange === true, knowledge: req.body.knowledge, referenceImage: typeof req.body.referenceImage === 'string' ? req.body.referenceImage : null })
             : await runClaudeCommand(claudePath, tweakPrompt, projectDir, requestId, 12);
         outcome.run = result;
 

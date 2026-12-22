@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">כתבו את ההוראות במילים שלכם במקום להדביק כתובות אתרים.</string>
     <string name="knowledge_error_secret">נראה שההוראות כוללות מפתח או סיסמה. הסירו אותם והוסיפו מפתחות בדף האפליקציה.</string>
     <string name="knowledge_error_other">לא ניתן היה לשמור את ההוראות. נסו שוב.</string>
+    <string name="version_preview">תצוגה מקדימה של הגרסה</string>
+    <string name="version_preview_label">גרסה %1$d</string>
+    <string name="version_preview_hint">כך הגרסה הזאת נראתה. שום דבר לא ישתנה עד שתשחזר אותה.</string>
+    <string name="version_preview_close">סגירה</string>
+    <string name="version_preview_restore">שחזור הגרסה הזאת</string>
+    <string name="version_preview_error_sign_in">יש להיכנס שוב כדי לראות את הגרסה הזאת.</string>
+    <string name="version_preview_error_not_found">הגרסה הזאת לא נמצאה.</string>
+    <string name="version_preview_error_unavailable">אי אפשר להציג את הגרסה הזאת כרגע. יש לנסות שוב.</string>
+    <string name="tweak_picture_attach">הוספת תמונה לשינוי הזה</string>
+    <string name="tweak_picture_attached">תמונה לשינוי הזה</string>
+    <string name="tweak_picture_hint">נשלחת עם השינוי הבא כדי להראות למה התכוונת. היא לא נשמרת.</string>
+    <string name="tweak_picture_remove">הסרה</string>
+    <string name="tweak_picture_ok">אישור</string>
+    <string name="tweak_picture_error_type">יש לבחור תמונה בפורמט PNG, JPEG, WebP או GIF.</string>
+    <string name="tweak_picture_error_size">התמונה גדולה מדי. יש לבחור תמונה קטנה מ-15 MB.</string>
 </resources>

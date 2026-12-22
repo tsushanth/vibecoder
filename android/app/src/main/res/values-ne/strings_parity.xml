@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">कृपया वेब ठेगानाहरू टाँस्नुको सट्टा निर्देशनहरू आफ्नै शब्दमा लेख्नुहोस्।</string>
     <string name="knowledge_error_secret">निर्देशनहरूमा कुञ्जी वा पासवर्ड भएजस्तो देखिन्छ। त्यसलाई हटाउनुहोस् र कुञ्जीहरू एप पेजमा थप्नुहोस्।</string>
     <string name="knowledge_error_other">निर्देशनहरू सुरक्षित गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।</string>
+    <string name="version_preview">यो संस्करणको पूर्वावलोकन गर्नुहोस्</string>
+    <string name="version_preview_label">संस्करण %1$d</string>
+    <string name="version_preview_hint">यो संस्करण यस्तो देखिन्थ्यो। तपाईंले पुनःस्थापना नगरेसम्म केही पनि परिवर्तन हुँदैन।</string>
+    <string name="version_preview_close">बन्द गर्नुहोस्</string>
+    <string name="version_preview_restore">यो संस्करण पुनःस्थापना गर्नुहोस्</string>
+    <string name="version_preview_error_sign_in">यो संस्करण हेर्न कृपया फेरि साइन इन गर्नुहोस्।</string>
+    <string name="version_preview_error_not_found">त्यो संस्करण फेला परेन।</string>
+    <string name="version_preview_error_unavailable">यो संस्करण अहिले देखाउन सकिँदैन। कृपया फेरि प्रयास गर्नुहोस्।</string>
+    <string name="tweak_picture_attach">यो परिवर्तनमा तस्बिर थप्नुहोस्</string>
+    <string name="tweak_picture_attached">यो परिवर्तनको तस्बिर</string>
+    <string name="tweak_picture_hint">तपाईंले के भन्न खोजेको हो देखाउन अर्को परिवर्तनसँगै पठाइन्छ। यो सेभ गरिँदैन।</string>
+    <string name="tweak_picture_remove">हटाउनुहोस्</string>
+    <string name="tweak_picture_ok">ठिक छ</string>
+    <string name="tweak_picture_error_type">कृपया PNG, JPEG, WebP वा GIF तस्बिर छान्नुहोस्।</string>
+    <string name="tweak_picture_error_size">त्यो तस्बिर धेरै ठूलो छ। कृपया 15 MB भन्दा सानो तस्बिर छान्नुहोस्।</string>
 </resources>

@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Веб мекенжайларын қоспай, нұсқауларды өз сөзіңізбен жазыңыз.</string>
     <string name="knowledge_error_secret">Нұсқауларда кілт немесе құпиясөз бар сияқты. Оны алып тастап, кілттерді қолданба бетінде қосыңыз.</string>
     <string name="knowledge_error_other">Нұсқауларды сақтау мүмкін болмады. Қайталап көріңіз.</string>
+    <string name="version_preview">Осы нұсқаны алдын ала қарау</string>
+    <string name="version_preview_label">%1$d нұсқасы</string>
+    <string name="version_preview_hint">Бұл нұсқа осылай көрінетін. Қалпына келтірмейінше, ештеңе өзгермейді.</string>
+    <string name="version_preview_close">Жабу</string>
+    <string name="version_preview_restore">Осы нұсқаны қалпына келтіру</string>
+    <string name="version_preview_error_sign_in">Бұл нұсқаны көру үшін қайта кіріңіз.</string>
+    <string name="version_preview_error_not_found">Бұл нұсқа табылмады.</string>
+    <string name="version_preview_error_unavailable">Бұл нұсқаны қазір көрсету мүмкін емес. Қайталап көріңіз.</string>
+    <string name="tweak_picture_attach">Осы өзгеріске сурет қосу</string>
+    <string name="tweak_picture_attached">Осы өзгеріске арналған сурет</string>
+    <string name="tweak_picture_hint">Нені қалайтыныңызды көрсету үшін келесі өзгерісіңізбен бірге жіберіледі. Сақталмайды.</string>
+    <string name="tweak_picture_remove">Жою</string>
+    <string name="tweak_picture_ok">Жарайды</string>
+    <string name="tweak_picture_error_type">PNG, JPEG, WebP немесе GIF суретін таңдаңыз.</string>
+    <string name="tweak_picture_error_size">Сурет тым үлкен. 15 МБ-тан кіші суретті таңдаңыз.</string>
 </resources>

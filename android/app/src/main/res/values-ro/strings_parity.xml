@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Scrie instrucțiunile cu propriile cuvinte, nu lipi adrese web.</string>
     <string name="knowledge_error_secret">Instrucțiunile par să conțină o cheie sau o parolă. Șterge-o și adaugă cheile pe pagina aplicației.</string>
     <string name="knowledge_error_other">Nu s-au putut salva instrucțiunile. Încearcă din nou.</string>
+    <string name="version_preview">Previzualizează această versiune</string>
+    <string name="version_preview_label">Versiunea %1$d</string>
+    <string name="version_preview_hint">Așa arăta această versiune. Nimic nu se schimbă până nu o restaurezi.</string>
+    <string name="version_preview_close">Închide</string>
+    <string name="version_preview_restore">Restaurează această versiune</string>
+    <string name="version_preview_error_sign_in">Autentifică-te din nou pentru a vedea această versiune.</string>
+    <string name="version_preview_error_not_found">Versiunea respectivă nu a putut fi găsită.</string>
+    <string name="version_preview_error_unavailable">Această versiune nu poate fi afișată acum. Încearcă din nou.</string>
+    <string name="tweak_picture_attach">Adaugă o imagine la această modificare</string>
+    <string name="tweak_picture_attached">Imagine pentru această modificare</string>
+    <string name="tweak_picture_hint">Se trimite cu următoarea ta modificare pentru a arăta ce vrei să spui. Nu este salvată.</string>
+    <string name="tweak_picture_remove">Elimină</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Alege o imagine PNG, JPEG, WebP sau GIF.</string>
+    <string name="tweak_picture_error_size">Imaginea este prea mare. Alege una sub 15 MB.</string>
 </resources>

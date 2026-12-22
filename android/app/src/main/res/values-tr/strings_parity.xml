@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Lütfen web adresleri yapıştırmak yerine talimatları kendi sözcüklerinizle yazın.</string>
     <string name="knowledge_error_secret">Talimatlarda bir anahtar veya parola var gibi görünüyor. Kaldırın ve anahtarları bunun yerine uygulama sayfasından ekleyin.</string>
     <string name="knowledge_error_other">Talimatlar kaydedilemedi. Lütfen tekrar deneyin.</string>
+    <string name="version_preview">Bu sürümü önizle</string>
+    <string name="version_preview_label">Sürüm %1$d</string>
+    <string name="version_preview_hint">Bu sürüm böyle görünüyordu. Geri yükleyene kadar hiçbir şey değişmez.</string>
+    <string name="version_preview_close">Kapat</string>
+    <string name="version_preview_restore">Bu sürümü geri yükle</string>
+    <string name="version_preview_error_sign_in">Bu sürümü görmek için lütfen tekrar oturum açın.</string>
+    <string name="version_preview_error_not_found">Bu sürüm bulunamadı.</string>
+    <string name="version_preview_error_unavailable">Bu sürüm şu anda gösterilemiyor. Lütfen tekrar deneyin.</string>
+    <string name="tweak_picture_attach">Bu değişikliğe resim ekle</string>
+    <string name="tweak_picture_attached">Bu değişiklik için resim</string>
+    <string name="tweak_picture_hint">Ne demek istediğinizi göstermek için bir sonraki değişikliğinizle birlikte gönderilir. Kaydedilmez.</string>
+    <string name="tweak_picture_remove">Kaldır</string>
+    <string name="tweak_picture_ok">Tamam</string>
+    <string name="tweak_picture_error_type">Lütfen PNG, JPEG, WebP veya GIF biçiminde bir resim seçin.</string>
+    <string name="tweak_picture_error_size">Bu resim çok büyük. Lütfen 15 MB\'tan küçük bir resim seçin.</string>
 </resources>

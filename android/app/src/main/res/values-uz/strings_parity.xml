@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Veb manzillarni qo‘ymasdan, ko‘rsatmalarni o‘z so‘zlaringiz bilan yozing.</string>
     <string name="knowledge_error_secret">Ko‘rsatmalarda kalit yoki parol bor ko‘rinadi. Uni olib tashlang va kalitlarni ilova sahifasida qo‘shing.</string>
     <string name="knowledge_error_other">Ko‘rsatmalar saqlanmadi. Qayta urinib ko‘ring.</string>
+    <string name="version_preview">Bu versiyani oldindan ko‘rish</string>
+    <string name="version_preview_label">Versiya %1$d</string>
+    <string name="version_preview_hint">Bu versiya shunday ko‘rinardi. Qayta tiklamaguningizcha hech narsa o‘zgarmaydi.</string>
+    <string name="version_preview_close">Yopish</string>
+    <string name="version_preview_restore">Bu versiyani tiklash</string>
+    <string name="version_preview_error_sign_in">Bu versiyani ko‘rish uchun qaytadan kiring.</string>
+    <string name="version_preview_error_not_found">Bu versiya topilmadi.</string>
+    <string name="version_preview_error_unavailable">Bu versiyani hozir ko‘rsatib bo‘lmaydi. Qayta urinib ko‘ring.</string>
+    <string name="tweak_picture_attach">Bu o‘zgarishga rasm qo‘shish</string>
+    <string name="tweak_picture_attached">Bu o‘zgarish uchun rasm</string>
+    <string name="tweak_picture_hint">Nimani nazarda tutayotganingizni ko‘rsatish uchun keyingi o‘zgarishingiz bilan yuboriladi. Saqlanmaydi.</string>
+    <string name="tweak_picture_remove">Olib tashlash</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">PNG, JPEG, WebP yoki GIF rasmini tanlang.</string>
+    <string name="tweak_picture_error_size">Bu rasm juda katta. 15 MB dan kichik rasmni tanlang.</string>
 </resources>

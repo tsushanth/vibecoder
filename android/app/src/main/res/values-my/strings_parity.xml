@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">ဝဘ်လိပ်စာများ ကူးထည့်မည့်အစား ညွှန်ကြားချက်များကို သင့်စကားလုံးများဖြင့် ရေးပါ။</string>
     <string name="knowledge_error_secret">ညွှန်ကြားချက်များတွင် ကီး သို့မဟုတ် စကားဝှက် ပါဝင်နေပုံရသည်။ ၎င်းကို ဖယ်ရှားပြီး ကီးများကို အက်ပ်စာမျက်နှာတွင် ထည့်ပါ။</string>
     <string name="knowledge_error_other">ညွှန်ကြားချက်များ မသိမ်းနိုင်ပါ။ ထပ်ကြိုးစားပါ။</string>
+    <string name="version_preview">ဤဗားရှင်းကို ကြိုကြည့်ရန်</string>
+    <string name="version_preview_label">ဗားရှင်း %1$d</string>
+    <string name="version_preview_hint">ဤဗားရှင်းသည် ဤသို့ ဖြစ်ခဲ့သည်။ ပြန်ပြင်မချင်း ဘာမျှ မပြောင်းလဲပါ။</string>
+    <string name="version_preview_close">ပိတ်ရန်</string>
+    <string name="version_preview_restore">ဤဗားရှင်းကို ပြန်ယူရန်</string>
+    <string name="version_preview_error_sign_in">ဤဗားရှင်းကို ကြည့်ရန် ထပ်မံ လက်မှတ်ထိုးဝင်ပါ။</string>
+    <string name="version_preview_error_not_found">ထိုဗားရှင်းကို ရှာမတွေ့ပါ။</string>
+    <string name="version_preview_error_unavailable">ဤဗားရှင်းကို ယခု မပြနိုင်ပါ။ ထပ်စမ်းကြည့်ပါ။</string>
+    <string name="tweak_picture_attach">ဤပြောင်းလဲမှုတွင် ပုံတစ်ပုံ ထည့်ပါ</string>
+    <string name="tweak_picture_attached">ဤပြောင်းလဲမှုအတွက် ပုံ</string>
+    <string name="tweak_picture_hint">သင်ဆိုလိုသည်ကို ပြရန် နောက်ပြောင်းလဲမှုနှင့်အတူ ပို့မည်။ မသိမ်းဆည်းပါ။</string>
+    <string name="tweak_picture_remove">ဖယ်ရှားရန်</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">PNG၊ JPEG၊ WebP သို့မဟုတ် GIF ပုံကို ရွေးပါ။</string>
+    <string name="tweak_picture_error_size">ထိုပုံသည် အရွယ်အစား ကြီးလွန်းသည်။ 15 MB အောက်ရှိသော ပုံကို ရွေးပါ။</string>
 </resources>

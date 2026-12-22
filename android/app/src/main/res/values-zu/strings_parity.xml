@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Sicela ubhale imiyalo ngamazwi akho esikhundleni sokunamathisela amakheli ewebhu.</string>
     <string name="knowledge_error_secret">Imiyalo ibonakala iqukethe ukhiye noma iphasiwedi. Yisuse bese wengeza okhiye ekhasini le-app esikhundleni salokho.</string>
     <string name="knowledge_error_other">Ayikwazanga ukulondoloza imiyalo. Sicela uzame futhi.</string>
+    <string name="version_preview">Buka kuqala lolu hlobo</string>
+    <string name="version_preview_label">Uhlobo %1$d</string>
+    <string name="version_preview_hint">Nu yilokhu lolu hlobo olwabukeka ngakho. Akukho okushintshayo uze ulubuyisele.</string>
+    <string name="version_preview_close">Vala</string>
+    <string name="version_preview_restore">Buyisela lolu hlobo</string>
+    <string name="version_preview_error_sign_in">Sicela ungene futhi ukuze ubone lolu hlobo.</string>
+    <string name="version_preview_error_not_found">Lolo hlobo alutholakalanga.</string>
+    <string name="version_preview_error_unavailable">Lolu hlobo alukwazi ukuboniswa okwamanje. Sicela uzame futhi.</string>
+    <string name="tweak_picture_attach">Faka isithombe kulolu guquko</string>
+    <string name="tweak_picture_attached">Isithombe salolu guquko</string>
+    <string name="tweak_picture_hint">Sithunyelwa kanye noguquko lwakho olulandelayo ukukhombisa lokho okushoyo. Asilondolozwa.</string>
+    <string name="tweak_picture_remove">Susa</string>
+    <string name="tweak_picture_ok">KULUNGILE</string>
+    <string name="tweak_picture_error_type">Sicela ukhethe isithombe se-PNG, JPEG, WebP noma GIF.</string>
+    <string name="tweak_picture_error_size">Leso sithombe sikhulu kakhulu. Sicela ukhethe esingaphansi kwe-15 MB.</string>
 </resources>

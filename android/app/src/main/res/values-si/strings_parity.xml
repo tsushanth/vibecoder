@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">කරුණාකර වෙබ් ලිපින අලවනවා වෙනුවට උපදෙස් ඔබේම වචනවලින් ලියන්න.</string>
     <string name="knowledge_error_secret">උපදෙස්වල යතුරක් හෝ මුරපදයක් ඇති බව පෙනේ. එය ඉවත් කර යතුරු යෙදුම් පිටුවේ එක් කරන්න.</string>
     <string name="knowledge_error_other">උපදෙස් සුරැකීමට නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
+    <string name="version_preview">මෙම අනුවාදය පෙරදසුන් කරන්න</string>
+    <string name="version_preview_label">අනුවාදය %1$d</string>
+    <string name="version_preview_hint">මෙම අනුවාදය පෙනුණේ මෙලෙසයි. ඔබ එය ප්‍රතිස්ථාපනය කරන තෙක් කිසිවක් වෙනස් නොවේ.</string>
+    <string name="version_preview_close">වසන්න</string>
+    <string name="version_preview_restore">මෙම අනුවාදය ප්‍රතිස්ථාපනය කරන්න</string>
+    <string name="version_preview_error_sign_in">මෙම අනුවාදය බැලීමට කරුණාකර නැවත පිවිසෙන්න.</string>
+    <string name="version_preview_error_not_found">ඒ අනුවාදය සොයාගත නොහැකි විය.</string>
+    <string name="version_preview_error_unavailable">මෙම අනුවාදය දැන් පෙන්විය නොහැක. කරුණාකර නැවත උත්සාහ කරන්න.</string>
+    <string name="tweak_picture_attach">මෙම වෙනසට පින්තූරයක් එක් කරන්න</string>
+    <string name="tweak_picture_attached">මෙම වෙනස සඳහා පින්තූරය</string>
+    <string name="tweak_picture_hint">ඔබ අදහස් කරන දේ පෙන්වීමට ඔබේ ඊළඟ වෙනස සමඟ යවයි. එය සුරකින්නේ නැත.</string>
+    <string name="tweak_picture_remove">ඉවත් කරන්න</string>
+    <string name="tweak_picture_ok">හරි</string>
+    <string name="tweak_picture_error_type">කරුණාකර PNG, JPEG, WebP හෝ GIF පින්තූරයක් තෝරන්න.</string>
+    <string name="tweak_picture_error_size">එම පින්තූරය ඉතා විශාලයි. කරුණාකර 15 MB ට අඩු එකක් තෝරන්න.</string>
 </resources>

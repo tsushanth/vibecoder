@@ -108,6 +108,11 @@ fun LivePreviewScreen(
     var showTweakBar by remember { mutableStateOf(initialTweak != null) }
     // Visual edit: Select, then a tap on the page picks an element for the panel above the change box (ParityFlags.VISUAL_EDIT, owner only)
     val visualEdit = com.kreativekoala.vibecoder.util.ParityFlags.VISUAL_EDIT && onFixErrors != null
+    // a picture with the next change (ParityFlags.TWEAK_PICTURE, owner only); it never outlives this screen
+    val tweakPicture = com.kreativekoala.vibecoder.util.ParityFlags.TWEAK_PICTURE && onFixErrors != null
+    var pictureProblem by remember { mutableStateOf<com.kreativekoala.vibecoder.util.TweakPicture.Problem?>(null) }
+    val pickPicture = rememberTweakPicturePicker { pictureProblem = it }
+    DisposableEffect(Unit) { onDispose { com.kreativekoala.vibecoder.util.TweakPicture.clear() } }
     var picking by remember(bundleDir?.absolutePath, previewUrl, reloadTrigger) { mutableStateOf(false) }
     var picked by remember(bundleDir?.absolutePath, previewUrl, reloadTrigger) { mutableStateOf<PickedElement?>(null) }
     val onPick: ((PickedElement) -> Unit)? = if (visualEdit) { el -> picked = el; picking = false; showTweakBar = true } else null
@@ -634,6 +639,7 @@ fun LivePreviewScreen(
                         picked?.let { el ->
                             VisualEditPanel(el, enabled = !isTweaking, onSend = { words -> picked = null; onTweak(words, VisualEdit.VIA) }, onClear = { picked = null })
                         }
+                        if (tweakPicture) TweakPictureRow(pictureProblem, onDismissProblem = { pictureProblem = null })
                         // Phase text during tweak
                         if (isTweaking && tweakPhase.isNotEmpty()) {
                             Text(
@@ -695,6 +701,7 @@ fun LivePreviewScreen(
                                     strokeWidth = 3.dp
                                 )
                             } else {
+                                if (tweakPicture) TweakPictureButton(enabled = true, onClick = pickPicture)
                                 // Mic button
                                 IconButton(
                                     onClick = { launchSpeech() },

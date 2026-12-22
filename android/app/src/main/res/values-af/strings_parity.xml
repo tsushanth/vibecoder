@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Skryf die instruksies asseblief in jou eie woorde in plaas daarvan om webadresse te plak.</string>
     <string name="knowledge_error_secret">Die instruksies blyk \'n sleutel of wagwoord te bevat. Verwyder dit en voeg sleutels eerder op die appbladsy by.</string>
     <string name="knowledge_error_other">Kon nie die instruksies stoor nie. Probeer asseblief weer.</string>
+    <string name="version_preview">Voorskou van hierdie weergawe</string>
+    <string name="version_preview_label">Weergawe %1$d</string>
+    <string name="version_preview_hint">Dit is hoe hierdie weergawe gelyk het. Niks verander totdat jy dit herstel nie.</string>
+    <string name="version_preview_close">Maak toe</string>
+    <string name="version_preview_restore">Herstel hierdie weergawe</string>
+    <string name="version_preview_error_sign_in">Meld asseblief weer aan om hierdie weergawe te sien.</string>
+    <string name="version_preview_error_not_found">Daardie weergawe kon nie gevind word nie.</string>
+    <string name="version_preview_error_unavailable">Hierdie weergawe kan nie nou gewys word nie. Probeer asseblief weer.</string>
+    <string name="tweak_picture_attach">Voeg \'n prent by hierdie verandering</string>
+    <string name="tweak_picture_attached">Prent vir hierdie verandering</string>
+    <string name="tweak_picture_hint">Word saam met jou volgende verandering gestuur om te wys wat jy bedoel. Dit word nie gestoor nie.</string>
+    <string name="tweak_picture_remove">Verwyder</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Kies asseblief \'n PNG-, JPEG-, WebP- of GIF-prent.</string>
+    <string name="tweak_picture_error_size">Daardie prent is te groot. Kies asseblief een onder 15 MB.</string>
 </resources>

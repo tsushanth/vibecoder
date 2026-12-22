@@ -25,12 +25,13 @@ export const BUILD_RULES = `IMPORTANT RULES:
 - A [SECRET:NAME] placeholder in the request stands for a credential the creator stored in the platform vault: never write the placeholder or any key value into the app's code
 - Make sensible assumptions and never ask the user questions; if the request is unsafe or impossible as stated (for example real-money trading or live third-party data), build the closest safe, useful, self-contained version such as a simulator and say so inside the app`;
 
+const CHANGE_IMAGE_NOTE = '\n\nThe maker attached a picture with this change (a screenshot of the app, or an example of what they want). Use it to understand the change. Do not embed or link the picture in the app: recreate what you need with CSS, SVG or canvas.';
 const IMAGE_NOTE = '\n\nA reference picture is attached. Use it as visual guidance for layout, colours and style. Do not embed or link the picture in the app: recreate what you need with CSS, SVG or canvas.';
 // the provider refused the request itself (bad or oversized body), not the model failing at the task
 const REFUSED_REQUEST = new Set([400, 413, 415, 422]);
 
 /**
- * image: optional { dataUrl }, only for a new app and a model that accepts pictures. Without it the request is plain text.
+ * image: optional { dataUrl }, for a new app or a change, and only a model that accepts pictures. Without it the request is plain text.
  * ask: the model may reply with a question instead of the app (lib/ask.js). New apps only; false leaves every prompt unchanged.
  * honest: adds the rules about never claiming something happened (lib/collab.js), to new apps and edits. A string is used as the rules text (HONEST_RULES_INBOX).
  * screen: adds the rules about broken values on screen, likewise.
@@ -53,9 +54,10 @@ export function buildMessages({ rules, kind = 'generate', prompt, existing = nul
         ];
     }
     const current = Object.entries(existing || {}).map(([p, c]) => `<file path="${p}">\n${c}\n</file>`).join('\n');
+    const changeText = `${answer ? 'The maker of the existing web application below sent this message' : 'A user wants this change to the existing web application'}: "${String(prompt).trim()}"${image ? CHANGE_IMAGE_NOTE : ''}\n\nCURRENT FILES:\n${current}\n\n${asEdits ? EDIT_ASK : 'Return only the files you change or add, each complete, keeping everything that already works.'}${diagnosisLeads(diagnose)}\n\n${closing(BUILD_RULES)}`;
     return [
         { role: 'system', content: system },
-        { role: 'user', content: `${answer ? 'The maker of the existing web application below sent this message' : 'A user wants this change to the existing web application'}: "${String(prompt).trim()}"\n\nCURRENT FILES:\n${current}\n\n${asEdits ? EDIT_ASK : 'Return only the files you change or add, each complete, keeping everything that already works.'}${diagnosisLeads(diagnose)}\n\n${closing(BUILD_RULES)}` },
+        { role: 'user', content: image ? [{ type: 'text', text: changeText }, { type: 'image_url', image_url: { url: image.dataUrl } }] : changeText },
     ];
 }
 
@@ -142,7 +144,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         if (fallbackMinMs && calls > 0 && deadline - now() < fallbackMinMs) { attempts.push({ model, cause: 'timeout', error: 'not enough time left for another model' }); break; }
         if (llm.isOpen?.(model)) { attempts.push({ model, skipped: 'breaker open' }); continue; }
         const startedAt = now();
-        let sentImage = image && kind === 'generate' && visionModels?.has(model) ? image : null;
+        let sentImage = image && (kind === 'generate' || kind === 'tweak') && visionModels?.has(model) ? image : null;
         let messages = buildMessages({ rules, kind, prompt, existing, image: sentImage, ask: mayAsk, honest, screen, notes, answer, diagnose, data, edits });
         let res;
         try {

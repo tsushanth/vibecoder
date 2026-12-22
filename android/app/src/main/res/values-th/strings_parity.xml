@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">โปรดเขียนคำแนะนำด้วยคำของคุณเอง แทนการวางที่อยู่เว็บ</string>
     <string name="knowledge_error_secret">คำแนะนำดูเหมือนมีคีย์หรือรหัสผ่าน โปรดลบออก แล้วไปเพิ่มคีย์ในหน้าแอปแทน</string>
     <string name="knowledge_error_other">บันทึกคำแนะนำไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="version_preview">ดูตัวอย่างเวอร์ชันนี้</string>
+    <string name="version_preview_label">เวอร์ชัน %1$d</string>
+    <string name="version_preview_hint">นี่คือหน้าตาของเวอร์ชันนี้ ไม่มีอะไรเปลี่ยนแปลงจนกว่าคุณจะกู้คืน</string>
+    <string name="version_preview_close">ปิด</string>
+    <string name="version_preview_restore">กู้คืนเวอร์ชันนี้</string>
+    <string name="version_preview_error_sign_in">โปรดลงชื่อเข้าใช้อีกครั้งเพื่อดูเวอร์ชันนี้</string>
+    <string name="version_preview_error_not_found">ไม่พบเวอร์ชันนั้น</string>
+    <string name="version_preview_error_unavailable">ไม่สามารถแสดงเวอร์ชันนี้ได้ในขณะนี้ โปรดลองอีกครั้ง</string>
+    <string name="tweak_picture_attach">เพิ่มรูปภาพให้การเปลี่ยนแปลงนี้</string>
+    <string name="tweak_picture_attached">รูปภาพสำหรับการเปลี่ยนแปลงนี้</string>
+    <string name="tweak_picture_hint">จะส่งไปพร้อมการเปลี่ยนแปลงครั้งถัดไปของคุณเพื่อแสดงสิ่งที่คุณต้องการ และจะไม่ถูกบันทึก</string>
+    <string name="tweak_picture_remove">ลบ</string>
+    <string name="tweak_picture_ok">ตกลง</string>
+    <string name="tweak_picture_error_type">โปรดเลือกรูปภาพ PNG, JPEG, WebP หรือ GIF</string>
+    <string name="tweak_picture_error_size">รูปภาพนี้ใหญ่เกินไป โปรดเลือกรูปที่มีขนาดไม่เกิน 15 MB</string>
 </resources>

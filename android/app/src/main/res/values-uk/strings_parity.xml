@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Напишіть інструкції своїми словами замість вставлення веб-адрес.</string>
     <string name="knowledge_error_secret">Схоже, інструкції містять ключ або пароль. Видаліть його й додайте ключі на сторінці застосунку.</string>
     <string name="knowledge_error_other">Не вдалося зберегти інструкції. Спробуйте ще раз.</string>
+    <string name="version_preview">Попередній перегляд цієї версії</string>
+    <string name="version_preview_label">Версія %1$d</string>
+    <string name="version_preview_hint">Ось як виглядала ця версія. Нічого не зміниться, доки ви її не відновите.</string>
+    <string name="version_preview_close">Закрити</string>
+    <string name="version_preview_restore">Відновити цю версію</string>
+    <string name="version_preview_error_sign_in">Увійдіть знову, щоб переглянути цю версію.</string>
+    <string name="version_preview_error_not_found">Цю версію не знайдено.</string>
+    <string name="version_preview_error_unavailable">Зараз неможливо показати цю версію. Спробуйте ще раз.</string>
+    <string name="tweak_picture_attach">Додати зображення до цієї зміни</string>
+    <string name="tweak_picture_attached">Зображення для цієї зміни</string>
+    <string name="tweak_picture_hint">Буде надіслано разом із наступною зміною, щоб показати, що ви маєте на увазі. Не зберігається.</string>
+    <string name="tweak_picture_remove">Видалити</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Виберіть зображення у форматі PNG, JPEG, WebP або GIF.</string>
+    <string name="tweak_picture_error_size">Це зображення завелике. Виберіть зображення розміром до 15 МБ.</string>
 </resources>

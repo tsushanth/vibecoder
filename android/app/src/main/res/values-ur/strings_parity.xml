@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">براہ کرم ویب ایڈریس پیسٹ کرنے کے بجائے ہدایات اپنے الفاظ میں لکھیں۔</string>
     <string name="knowledge_error_secret">ایسا لگتا ہے ہدایات میں کوئی کی یا پاس ورڈ ہے۔ اسے ہٹا دیں اور کیز ایپ کے صفحے پر شامل کریں۔</string>
     <string name="knowledge_error_other">ہدایات محفوظ نہیں ہو سکیں۔ براہ کرم دوبارہ کوشش کریں۔</string>
+    <string name="version_preview">اس ورژن کا پیش منظر دیکھیں</string>
+    <string name="version_preview_label">ورژن %1$d</string>
+    <string name="version_preview_hint">یہ ورژن ایسا دکھائی دیتا تھا۔ جب تک آپ بحال نہیں کرتے، کچھ نہیں بدلے گا۔</string>
+    <string name="version_preview_close">بند کریں</string>
+    <string name="version_preview_restore">یہ ورژن بحال کریں</string>
+    <string name="version_preview_error_sign_in">یہ ورژن دیکھنے کے لیے براہ کرم دوبارہ سائن ان کریں۔</string>
+    <string name="version_preview_error_not_found">وہ ورژن نہیں مل سکا۔</string>
+    <string name="version_preview_error_unavailable">یہ ورژن ابھی نہیں دکھایا جا سکتا۔ براہ کرم دوبارہ کوشش کریں۔</string>
+    <string name="tweak_picture_attach">اس تبدیلی میں تصویر شامل کریں</string>
+    <string name="tweak_picture_attached">اس تبدیلی کے لیے تصویر</string>
+    <string name="tweak_picture_hint">آپ کی اگلی تبدیلی کے ساتھ بھیجی جائے گی تاکہ آپ کی بات واضح ہو۔ یہ محفوظ نہیں کی جاتی۔</string>
+    <string name="tweak_picture_remove">ہٹائیں</string>
+    <string name="tweak_picture_ok">ٹھیک ہے</string>
+    <string name="tweak_picture_error_type">براہ کرم PNG، JPEG، WebP یا GIF تصویر منتخب کریں۔</string>
+    <string name="tweak_picture_error_size">یہ تصویر بہت بڑی ہے۔ براہ کرم 15 MB سے کم کی تصویر منتخب کریں۔</string>
 </resources>

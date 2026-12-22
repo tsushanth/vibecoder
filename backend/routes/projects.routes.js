@@ -2735,6 +2735,13 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
             refuse(res, 'text_too_long');
             return res.status(400).json({ error: 'Tweak description must be under 2000 characters' });
         }
+        // A picture with the change (parity item 6): a screenshot or an example, passed to the worker for this one change and never
+        // stored (not in the database, the repo or a bucket). Same cap as a new app's picture. TWEAK_IMAGE_ENABLED=false drops it.
+        const tweakImage = process.env.TWEAK_IMAGE_ENABLED !== 'false' && typeof req.body.referenceImage === 'string' && req.body.referenceImage ? req.body.referenceImage : null;
+        if (tweakImage && tweakImage.length > MAX_REFERENCE_IMAGE_CHARS) {
+            refuse(res, 'picture_too_large');
+            return res.status(413).json({ error: 'That picture is too large. Please choose a smaller one.' });
+        }
 
         // 1. Verify user owns this project
         const { data: project, error: projectError } = await supabase
@@ -2886,7 +2893,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         // The same moment, with where it came from (the app sends via: suggestion for a tweak picked from the next-step card, typed otherwise).
         const fixVia = runtimeErrors.length ? { via: 'fix_error' } : {}; // carried to the result, so fixes can be counted apart
         const tweakVia = req.body?.via === 'suggestion' ? 'suggestion' : req.body?.via === 'next_step_chip' ? 'next_step_chip' : req.body?.via === 'autopilot' ? 'autopilot' : req.body?.via === 'security_fix' ? 'security_fix' : req.body?.via === 'open_question' ? 'open_question' : req.body?.via === 'visual_edit' ? 'visual_edit' : 'typed'; // security_fix: the publish sheet's "Fix it" (lib/securityScan.js fixWords)
-        appEvents.emit('tweak_submitted', { userId, props: { source: tweakSource, via: tweakVia, ...fixVia, fix_request: runtimeErrors.length > 0 || isFixRequest(tweakDescription) } });
+        appEvents.emit('tweak_submitted', { userId, props: { source: tweakSource, via: tweakVia, ...fixVia, ...(tweakImage && { with_picture: true }), fix_request: runtimeErrors.length > 0 || isFixRequest(tweakDescription) } });
         // A change request within 10 minutes of the project's next-step suggestions being handed out: counted, tapped or typed.
         if (nextStepsHandedOut.get(id)) { nextStepsHandedOut.delete(id); appEvents.emit('next_steps_followup', { userId, props: { source: tweakSource, via: tweakVia === 'next_step_chip' ? 'next_step_chip' : 'typed' } }); }
         const tweakDone = (event, code, status) => {
@@ -2939,6 +2946,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 repoName,
                 tweakDescription: withRuntimeErrors(tweakDescription.trim(), runtimeErrors),
                 ...(knowledge && { knowledge }),
+                ...(tweakImage && { referenceImage: tweakImage }),
                 stream: true,
                 ...(mayNote(req) && { notes: true }),
             ...(wantNextSteps && { nextSteps: true }),

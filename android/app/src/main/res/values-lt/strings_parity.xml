@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Nurodymus rašykite savais žodžiais, o ne įklijuokite interneto adresus.</string>
     <string name="knowledge_error_secret">Atrodo, nurodymuose yra raktas arba slaptažodis. Pašalinkite jį, o raktus pridėkite programos puslapyje.</string>
     <string name="knowledge_error_other">Nepavyko išsaugoti nurodymų. Bandykite dar kartą.</string>
+    <string name="version_preview">Peržiūrėti šią versiją</string>
+    <string name="version_preview_label">%1$d versija</string>
+    <string name="version_preview_hint">Taip atrodė ši versija. Niekas nepasikeis, kol jos neatkursite.</string>
+    <string name="version_preview_close">Uždaryti</string>
+    <string name="version_preview_restore">Atkurti šią versiją</string>
+    <string name="version_preview_error_sign_in">Prisijunkite dar kartą, kad pamatytumėte šią versiją.</string>
+    <string name="version_preview_error_not_found">Šios versijos nepavyko rasti.</string>
+    <string name="version_preview_error_unavailable">Šios versijos dabar parodyti negalima. Bandykite dar kartą.</string>
+    <string name="tweak_picture_attach">Pridėti paveikslėlį prie šio pakeitimo</string>
+    <string name="tweak_picture_attached">Šio pakeitimo paveikslėlis</string>
+    <string name="tweak_picture_hint">Bus išsiųstas su kitu jūsų pakeitimu, kad parodytų, ką turite omenyje. Neišsaugomas.</string>
+    <string name="tweak_picture_remove">Pašalinti</string>
+    <string name="tweak_picture_ok">Gerai</string>
+    <string name="tweak_picture_error_type">Pasirinkite PNG, JPEG, WebP arba GIF paveikslėlį.</string>
+    <string name="tweak_picture_error_size">Paveikslėlis per didelis. Pasirinkite mažesnį nei 15 MB.</string>
 </resources>

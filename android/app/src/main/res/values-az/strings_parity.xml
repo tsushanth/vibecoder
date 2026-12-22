@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Lütfən veb ünvanları yapışdırmaq əvəzinə təlimatları öz sözlərinizlə yazın.</string>
     <string name="knowledge_error_secret">Təlimatlarda açar və ya parol var kimi görünür. Onu silin və açarları əvəzinə tətbiq səhifəsində əlavə edin.</string>
     <string name="knowledge_error_other">Təlimatları saxlamaq mümkün olmadı. Lütfən yenidən cəhd edin.</string>
+    <string name="version_preview">Bu versiyaya önbaxış</string>
+    <string name="version_preview_label">Versiya %1$d</string>
+    <string name="version_preview_hint">Bu versiya belə görünürdü. Bərpa etməyincə heç nə dəyişməz.</string>
+    <string name="version_preview_close">Bağla</string>
+    <string name="version_preview_restore">Bu versiyanı bərpa et</string>
+    <string name="version_preview_error_sign_in">Bu versiyanı görmək üçün yenidən daxil olun.</string>
+    <string name="version_preview_error_not_found">Bu versiya tapılmadı.</string>
+    <string name="version_preview_error_unavailable">Bu versiya hazırda göstərilə bilmir. Yenidən cəhd edin.</string>
+    <string name="tweak_picture_attach">Bu dəyişikliyə şəkil əlavə et</string>
+    <string name="tweak_picture_attached">Bu dəyişiklik üçün şəkil</string>
+    <string name="tweak_picture_hint">Nəyi nəzərdə tutduğunuzu göstərmək üçün növbəti dəyişikliyinizlə göndərilir. Saxlanmır.</string>
+    <string name="tweak_picture_remove">Sil</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Zəhmət olmasa PNG, JPEG, WebP və ya GIF şəkli seçin.</string>
+    <string name="tweak_picture_error_size">Bu şəkil çox böyükdür. Zəhmət olmasa 15 MB-dan kiçik şəkil seçin.</string>
 </resources>

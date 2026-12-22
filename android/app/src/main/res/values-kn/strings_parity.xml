@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">ವೆಬ್ ವಿಳಾಸಗಳನ್ನು ಅಂಟಿಸುವ ಬದಲು ಸೂಚನೆಗಳನ್ನು ನಿಮ್ಮದೇ ಮಾತುಗಳಲ್ಲಿ ಬರೆಯಿರಿ.</string>
     <string name="knowledge_error_secret">ಸೂಚನೆಗಳಲ್ಲಿ ಕೀ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಇರುವಂತೆ ತೋರುತ್ತದೆ. ಅದನ್ನು ತೆಗೆದುಹಾಕಿ, ಕೀಗಳನ್ನು ಆ್ಯಪ್ ಪುಟದಲ್ಲಿ ಸೇರಿಸಿ.</string>
     <string name="knowledge_error_other">ಸೂಚನೆಗಳನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="version_preview">ಈ ಆವೃತ್ತಿಯ ಪೂರ್ವವೀಕ್ಷಣೆ</string>
+    <string name="version_preview_label">ಆವೃತ್ತಿ %1$d</string>
+    <string name="version_preview_hint">ಈ ಆವೃತ್ತಿ ಹೀಗೆ ಕಾಣುತ್ತಿತ್ತು. ನೀವು ಮರುಸ್ಥಾಪಿಸುವವರೆಗೆ ಏನೂ ಬದಲಾಗುವುದಿಲ್ಲ.</string>
+    <string name="version_preview_close">ಮುಚ್ಚಿ</string>
+    <string name="version_preview_restore">ಈ ಆವೃತ್ತಿಯನ್ನು ಮರುಸ್ಥಾಪಿಸಿ</string>
+    <string name="version_preview_error_sign_in">ಈ ಆವೃತ್ತಿಯನ್ನು ನೋಡಲು ದಯವಿಟ್ಟು ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.</string>
+    <string name="version_preview_error_not_found">ಆ ಆವೃತ್ತಿ ಸಿಗಲಿಲ್ಲ.</string>
+    <string name="version_preview_error_unavailable">ಈ ಆವೃತ್ತಿಯನ್ನು ಈಗ ತೋರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="tweak_picture_attach">ಈ ಬದಲಾವಣೆಗೆ ಚಿತ್ರವನ್ನು ಸೇರಿಸಿ</string>
+    <string name="tweak_picture_attached">ಈ ಬದಲಾವಣೆಯ ಚಿತ್ರ</string>
+    <string name="tweak_picture_hint">ನೀವು ಏನನ್ನು ಉದ್ದೇಶಿಸಿದ್ದೀರಿ ಎಂದು ತೋರಿಸಲು ನಿಮ್ಮ ಮುಂದಿನ ಬದಲಾವಣೆಯೊಂದಿಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ. ಇದನ್ನು ಉಳಿಸಲಾಗುವುದಿಲ್ಲ.</string>
+    <string name="tweak_picture_remove">ತೆಗೆದುಹಾಕಿ</string>
+    <string name="tweak_picture_ok">ಸರಿ</string>
+    <string name="tweak_picture_error_type">PNG, JPEG, WebP ಅಥವಾ GIF ಚಿತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.</string>
+    <string name="tweak_picture_error_size">ಆ ಚಿತ್ರ ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ. 15 MB ಗಿಂತ ಚಿಕ್ಕದಾದ ಚಿತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.</string>
 </resources>

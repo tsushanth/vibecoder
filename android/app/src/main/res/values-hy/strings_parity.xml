@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Հրահանգները գրեք ձեր բառերով, վեբ հասցեներ մի տեղադրեք։</string>
     <string name="knowledge_error_secret">Թվում է՝ հրահանգները բանալի կամ գաղտնաբառ են պարունակում։ Հեռացրեք այն և բանալիները ավելացրեք հավելվածի էջում։</string>
     <string name="knowledge_error_other">Չհաջողվեց պահել հրահանգները։ Նորից փորձեք։</string>
+    <string name="version_preview">Դիտել այս տարբերակը</string>
+    <string name="version_preview_label">Տարբերակ %1$d</string>
+    <string name="version_preview_hint">Այսպես էր երևում այս տարբերակը։ Ոչինչ չի փոխվի, քանի դեռ չեք վերականգնել այն։</string>
+    <string name="version_preview_close">Փակել</string>
+    <string name="version_preview_restore">Վերականգնել այս տարբերակը</string>
+    <string name="version_preview_error_sign_in">Այս տարբերակը տեսնելու համար նորից մուտք գործեք։</string>
+    <string name="version_preview_error_not_found">Այդ տարբերակը չի գտնվել։</string>
+    <string name="version_preview_error_unavailable">Այս տարբերակն այժմ հնարավոր չէ ցուցադրել։ Խնդրում ենք նորից փորձել։</string>
+    <string name="tweak_picture_attach">Ավելացնել նկար այս փոփոխությանը</string>
+    <string name="tweak_picture_attached">Նկար այս փոփոխության համար</string>
+    <string name="tweak_picture_hint">Ուղարկվում է հաջորդ փոփոխության հետ՝ ցույց տալու, թե ինչ նկատի ունես։ Չի պահվում։</string>
+    <string name="tweak_picture_remove">Հեռացնել</string>
+    <string name="tweak_picture_ok">Լավ</string>
+    <string name="tweak_picture_error_type">Ընտրիր PNG, JPEG, WebP կամ GIF նկար։</string>
+    <string name="tweak_picture_error_size">Այս նկարը չափազանց մեծ է։ Ընտրիր 15 ՄԲ-ից փոքր նկար։</string>
 </resources>

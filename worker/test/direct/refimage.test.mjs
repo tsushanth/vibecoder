@@ -93,11 +93,12 @@ test('generate: the repair pass still has the picture', async () => {
     assert.deepEqual(llm.calls.map((c) => c.parts), [['text', 'image_url'], ['text', 'image_url']]);
     assert.equal(r.fixes, 1);
 });
-test('generate: edits and picture-less builds send plain text as before', async () => {
+test('generate: a change sends its picture too (2026-12-22); picture-less builds and changes send plain text as before', async () => {
     const llm = fakeLlm();
     await run(llm, { kind: 'tweak', existing: { 'index.html': APP } });
     const r = await run(llm, { image: null });
-    assert.deepEqual(llm.calls.map((c) => c.parts), ['text', 'text']);
+    await run(llm, { kind: 'tweak', existing: { 'index.html': APP }, image: null });
+    assert.deepEqual(llm.calls.map((c) => c.parts), [['text', 'image_url'], 'text', 'text']);
     assert.equal('imageUsed' in r, false);
     assert.deepEqual(buildMessages({ rules: 'r', prompt: 'p' }), buildMessages({ rules: 'r', prompt: 'p', image: null }));
 });

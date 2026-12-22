@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Vui lòng viết hướng dẫn bằng lời của bạn thay vì dán địa chỉ web.</string>
     <string name="knowledge_error_secret">Hướng dẫn có vẻ chứa khóa hoặc mật khẩu. Hãy xóa đi và thêm khóa ở trang ứng dụng.</string>
     <string name="knowledge_error_other">Không thể lưu hướng dẫn. Vui lòng thử lại.</string>
+    <string name="version_preview">Xem trước phiên bản này</string>
+    <string name="version_preview_label">Phiên bản %1$d</string>
+    <string name="version_preview_hint">Đây là giao diện của phiên bản này. Sẽ không có gì thay đổi cho đến khi bạn khôi phục.</string>
+    <string name="version_preview_close">Đóng</string>
+    <string name="version_preview_restore">Khôi phục phiên bản này</string>
+    <string name="version_preview_error_sign_in">Vui lòng đăng nhập lại để xem phiên bản này.</string>
+    <string name="version_preview_error_not_found">Không tìm thấy phiên bản đó.</string>
+    <string name="version_preview_error_unavailable">Hiện không thể hiển thị phiên bản này. Vui lòng thử lại.</string>
+    <string name="tweak_picture_attach">Thêm ảnh vào thay đổi này</string>
+    <string name="tweak_picture_attached">Ảnh cho thay đổi này</string>
+    <string name="tweak_picture_hint">Được gửi cùng thay đổi tiếp theo của bạn để minh họa ý bạn. Ảnh không được lưu.</string>
+    <string name="tweak_picture_remove">Xóa</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Vui lòng chọn ảnh PNG, JPEG, WebP hoặc GIF.</string>
+    <string name="tweak_picture_error_size">Ảnh này quá lớn. Vui lòng chọn ảnh dưới 15 MB.</string>
 </resources>

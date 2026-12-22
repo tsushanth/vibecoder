@@ -69,6 +69,16 @@
         "unavailable": "Impossible d'afficher cette version pour le moment. Veuillez réessayer.",
         "empty": "Cette version n'a aucune page à afficher."
       }
+    },
+    "picture": {
+      "attach": "Ajouter une image à cette modification",
+      "attached": "Image pour cette modification",
+      "hint": "Envoyée avec votre prochaine modification pour montrer ce que vous voulez dire. Elle n'est pas enregistrée.",
+      "remove": "Supprimer",
+      "error": {
+        "type": "Veuillez choisir une image PNG, JPEG, WebP ou GIF.",
+        "size": "Cette image est trop volumineuse. Veuillez en choisir une de moins de 15 Mo."
+      }
     }
   }
 }

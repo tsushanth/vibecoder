@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Lūdzu, uzrakstiet norādījumus saviem vārdiem, nevis ielīmējiet tīmekļa adreses.</string>
     <string name="knowledge_error_secret">Šķiet, norādījumos ir atslēga vai parole. Noņemiet to un pievienojiet atslēgas lietotnes lapā.</string>
     <string name="knowledge_error_other">Neizdevās saglabāt norādījumus. Lūdzu, mēģiniet vēlreiz.</string>
+    <string name="version_preview">Priekšskatīt šo versiju</string>
+    <string name="version_preview_label">%1$d. versija</string>
+    <string name="version_preview_hint">Tā šī versija izskatījās. Nekas nemainīsies, kamēr to neatjaunosiet.</string>
+    <string name="version_preview_close">Aizvērt</string>
+    <string name="version_preview_restore">Atjaunot šo versiju</string>
+    <string name="version_preview_error_sign_in">Lūdzu, pieteikties vēlreiz, lai skatītu šo versiju.</string>
+    <string name="version_preview_error_not_found">Šo versiju neizdevās atrast.</string>
+    <string name="version_preview_error_unavailable">Šo versiju pašlaik nevar parādīt. Lūdzu, mēģiniet vēlreiz.</string>
+    <string name="tweak_picture_attach">Pievienot attēlu šim labojumam</string>
+    <string name="tweak_picture_attached">Attēls šim labojumam</string>
+    <string name="tweak_picture_hint">Tiks nosūtīts kopā ar nākamo labojumu, lai parādītu, ko domājat. Netiek saglabāts.</string>
+    <string name="tweak_picture_remove">Noņemt</string>
+    <string name="tweak_picture_ok">Labi</string>
+    <string name="tweak_picture_error_type">Lūdzu, izvēlieties PNG, JPEG, WebP vai GIF attēlu.</string>
+    <string name="tweak_picture_error_size">Šis attēls ir pārāk liels. Lūdzu, izvēlieties attēlu, kas mazāks par 15 MB.</string>
 </resources>

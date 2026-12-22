@@ -69,6 +69,16 @@
         "unavailable": "Diese Version kann gerade nicht angezeigt werden. Bitte versuche es erneut.",
         "empty": "Diese Version hat keine Seite zum Anzeigen."
       }
+    },
+    "picture": {
+      "attach": "Bild zu dieser Änderung hinzufügen",
+      "attached": "Bild für diese Änderung",
+      "hint": "Wird mit deiner nächsten Änderung gesendet, um zu zeigen, was du meinst. Es wird nicht gespeichert.",
+      "remove": "Entfernen",
+      "error": {
+        "type": "Bitte wähle ein Bild im Format PNG, JPEG, WebP oder GIF.",
+        "size": "Das Bild ist zu groß. Bitte wähle eines unter 15 MB."
+      }
     }
   }
 }

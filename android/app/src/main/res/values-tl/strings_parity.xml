@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Isulat ang mga tagubilin sa sarili mong salita sa halip na mag-paste ng mga web address.</string>
     <string name="knowledge_error_secret">Mukhang may key o password ang mga tagubilin. Alisin ito at idagdag na lang ang mga key sa page ng app.</string>
     <string name="knowledge_error_other">Hindi na-save ang mga tagubilin. Pakisubukan ulit.</string>
+    <string name="version_preview">I-preview ang bersyong ito</string>
+    <string name="version_preview_label">Bersyon %1$d</string>
+    <string name="version_preview_hint">Ganito ang itsura ng bersyong ito. Walang magbabago hangga\'t hindi mo ito ibinabalik.</string>
+    <string name="version_preview_close">Isara</string>
+    <string name="version_preview_restore">Ibalik ang bersyong ito</string>
+    <string name="version_preview_error_sign_in">Mag-sign in ulit para makita ang bersyong ito.</string>
+    <string name="version_preview_error_not_found">Hindi mahanap ang bersyong iyon.</string>
+    <string name="version_preview_error_unavailable">Hindi maipakita ang bersyong ito ngayon. Subukan ulit.</string>
+    <string name="tweak_picture_attach">Magdagdag ng larawan sa pagbabagong ito</string>
+    <string name="tweak_picture_attached">Larawan para sa pagbabagong ito</string>
+    <string name="tweak_picture_hint">Ipapadala kasama ng susunod mong pagbabago para ipakita ang ibig mong sabihin. Hindi ito sine-save.</string>
+    <string name="tweak_picture_remove">Alisin</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Pumili ng larawang PNG, JPEG, WebP, o GIF.</string>
+    <string name="tweak_picture_error_size">Masyadong malaki ang larawang iyon. Pumili ng mas maliit sa 15 MB.</string>
 </resources>

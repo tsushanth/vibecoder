@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">გთხოვთ, ინსტრუქციები საკუთარი სიტყვებით დაწეროთ და ვებმისამართები არ ჩააგდოთ.</string>
     <string name="knowledge_error_secret">ინსტრუქციებში ჩანს გასაღები ან პაროლი. წაშალეთ ის და გასაღებები დაამატეთ აპის გვერდზე.</string>
     <string name="knowledge_error_other">ინსტრუქციების შენახვა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა.</string>
+    <string name="version_preview">ამ ვერსიის გადახედვა</string>
+    <string name="version_preview_label">ვერსია %1$d</string>
+    <string name="version_preview_hint">ასე გამოიყურებოდა ეს ვერსია. არაფერი იცვლება, სანამ არ აღადგენთ.</string>
+    <string name="version_preview_close">დახურვა</string>
+    <string name="version_preview_restore">ამ ვერსიის აღდგენა</string>
+    <string name="version_preview_error_sign_in">ამ ვერსიის სანახავად გთხოვთ, ხელახლა შეხვიდეთ სისტემაში.</string>
+    <string name="version_preview_error_not_found">ეს ვერსია ვერ მოიძებნა.</string>
+    <string name="version_preview_error_unavailable">ამ ვერსიის ჩვენება ახლა შეუძლებელია. გთხოვთ, სცადოთ ხელახლა.</string>
+    <string name="tweak_picture_attach">დაამატეთ სურათი ამ ცვლილებას</string>
+    <string name="tweak_picture_attached">სურათი ამ ცვლილებისთვის</string>
+    <string name="tweak_picture_hint">გაიგზავნება თქვენს შემდეგ ცვლილებასთან ერთად, რომ ჩანდეს, რას გულისხმობთ. არ ინახება.</string>
+    <string name="tweak_picture_remove">წაშლა</string>
+    <string name="tweak_picture_ok">კარგი</string>
+    <string name="tweak_picture_error_type">აირჩიეთ PNG, JPEG, WebP ან GIF სურათი.</string>
+    <string name="tweak_picture_error_size">ეს სურათი ძალიან დიდია. აირჩიეთ 15 MB-ზე მცირე სურათი.</string>
 </resources>

@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">請用你自己的話撰寫指示,不要貼上網址。</string>
     <string name="knowledge_error_secret">指示中似乎包含金鑰或密碼。請移除,並改在應用程式頁面新增金鑰。</string>
     <string name="knowledge_error_other">無法儲存指示。請再試一次。</string>
+    <string name="version_preview">預覽此版本</string>
+    <string name="version_preview_label">版本 %1$d</string>
+    <string name="version_preview_hint">這是此版本當時的樣子。在你還原之前，不會有任何變更。</string>
+    <string name="version_preview_close">關閉</string>
+    <string name="version_preview_restore">還原此版本</string>
+    <string name="version_preview_error_sign_in">請重新登入以查看此版本。</string>
+    <string name="version_preview_error_not_found">找不到該版本。</string>
+    <string name="version_preview_error_unavailable">目前無法顯示此版本，請再試一次。</string>
+    <string name="tweak_picture_attach">為這次修改新增圖片</string>
+    <string name="tweak_picture_attached">這次修改的圖片</string>
+    <string name="tweak_picture_hint">會隨你的下一次修改一併傳送，用來說明你的意思。圖片不會被儲存。</string>
+    <string name="tweak_picture_remove">移除</string>
+    <string name="tweak_picture_ok">確定</string>
+    <string name="tweak_picture_error_type">請選擇 PNG、JPEG、WebP 或 GIF 圖片。</string>
+    <string name="tweak_picture_error_size">圖片太大了。請選擇小於 15 MB 的圖片。</string>
 </resources>

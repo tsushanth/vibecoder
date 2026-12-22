@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">ਕਿਰਪਾ ਕਰਕੇ ਵੈੱਬ ਪਤੇ ਪੇਸਟ ਕਰਨ ਦੀ ਬਜਾਏ ਹਦਾਇਤਾਂ ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ ਲਿਖੋ।</string>
     <string name="knowledge_error_secret">ਹਦਾਇਤਾਂ ਵਿੱਚ ਕੋਈ ਕੁੰਜੀ ਜਾਂ ਪਾਸਵਰਡ ਜਾਪਦਾ ਹੈ। ਇਸਨੂੰ ਹਟਾਓ ਅਤੇ ਕੁੰਜੀਆਂ ਐਪ ਪੰਨੇ \'ਤੇ ਸ਼ਾਮਲ ਕਰੋ।</string>
     <string name="knowledge_error_other">ਹਦਾਇਤਾਂ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਹੋ ਸਕੀਆਂ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="version_preview">ਇਸ ਵਰਜ਼ਨ ਦੀ ਝਲਕ ਵੇਖੋ</string>
+    <string name="version_preview_label">ਵਰਜ਼ਨ %1$d</string>
+    <string name="version_preview_hint">ਇਹ ਵਰਜ਼ਨ ਇਸ ਤਰ੍ਹਾਂ ਦਿਸਦਾ ਸੀ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇਸਨੂੰ ਬਹਾਲ ਨਹੀਂ ਕਰਦੇ, ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ।</string>
+    <string name="version_preview_close">ਬੰਦ ਕਰੋ</string>
+    <string name="version_preview_restore">ਇਹ ਵਰਜ਼ਨ ਬਹਾਲ ਕਰੋ</string>
+    <string name="version_preview_error_sign_in">ਇਹ ਵਰਜ਼ਨ ਵੇਖਣ ਲਈ ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਸਾਈਨ ਇਨ ਕਰੋ।</string>
+    <string name="version_preview_error_not_found">ਉਹ ਵਰਜ਼ਨ ਨਹੀਂ ਮਿਲਿਆ।</string>
+    <string name="version_preview_error_unavailable">ਇਹ ਵਰਜ਼ਨ ਹੁਣੇ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾ ਸਕਦਾ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="tweak_picture_attach">ਇਸ ਬਦਲਾਅ ਵਿੱਚ ਤਸਵੀਰ ਜੋੜੋ</string>
+    <string name="tweak_picture_attached">ਇਸ ਬਦਲਾਅ ਲਈ ਤਸਵੀਰ</string>
+    <string name="tweak_picture_hint">ਤੁਹਾਡਾ ਮਤਲਬ ਦਿਖਾਉਣ ਲਈ ਅਗਲੇ ਬਦਲਾਅ ਨਾਲ ਭੇਜੀ ਜਾਵੇਗੀ। ਇਹ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਕੀਤੀ ਜਾਂਦੀ।</string>
+    <string name="tweak_picture_remove">ਹਟਾਓ</string>
+    <string name="tweak_picture_ok">ਠੀਕ ਹੈ</string>
+    <string name="tweak_picture_error_type">ਕਿਰਪਾ ਕਰਕੇ PNG, JPEG, WebP ਜਾਂ GIF ਤਸਵੀਰ ਚੁਣੋ।</string>
+    <string name="tweak_picture_error_size">ਇਹ ਤਸਵੀਰ ਬਹੁਤ ਵੱਡੀ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ 15 MB ਤੋਂ ਘੱਟ ਦੀ ਚੁਣੋ।</string>
 </resources>

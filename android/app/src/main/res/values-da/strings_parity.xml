@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Skriv instruktionerne med dine egne ord i stedet for at indsætte webadresser.</string>
     <string name="knowledge_error_secret">Instruktionerne ser ud til at indeholde en nøgle eller en adgangskode. Fjern den, og tilføj nøgler på appens side i stedet.</string>
     <string name="knowledge_error_other">Instruktionerne kunne ikke gemmes. Prøv igen.</string>
+    <string name="version_preview">Forhåndsvis denne version</string>
+    <string name="version_preview_label">Version %1$d</string>
+    <string name="version_preview_hint">Sådan så denne version ud. Der ændres intet, før du gendanner den.</string>
+    <string name="version_preview_close">Luk</string>
+    <string name="version_preview_restore">Gendan denne version</string>
+    <string name="version_preview_error_sign_in">Log ind igen for at se denne version.</string>
+    <string name="version_preview_error_not_found">Den version kunne ikke findes.</string>
+    <string name="version_preview_error_unavailable">Denne version kan ikke vises lige nu. Prøv igen.</string>
+    <string name="tweak_picture_attach">Tilføj et billede til denne ændring</string>
+    <string name="tweak_picture_attached">Billede til denne ændring</string>
+    <string name="tweak_picture_hint">Sendes med din næste ændring for at vise, hvad du mener. Det bliver ikke gemt.</string>
+    <string name="tweak_picture_remove">Fjern</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Vælg et billede i PNG-, JPEG-, WebP- eller GIF-format.</string>
+    <string name="tweak_picture_error_size">Billedet er for stort. Vælg et, der er under 15 MB.</string>
 </resources>

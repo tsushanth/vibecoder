@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Idatzi jarraibideak zure hitzekin, web-helbideak itsatsi beharrean.</string>
     <string name="knowledge_error_secret">Jarraibideek gako bat edo pasahitz bat dutela dirudi. Kendu eta gehitu gakoak aplikazioaren orrian.</string>
     <string name="knowledge_error_other">Ezin izan dira jarraibideak gorde. Saiatu berriro.</string>
+    <string name="version_preview">Aurreikusi bertsio hau</string>
+    <string name="version_preview_label">%1$d. bertsioa</string>
+    <string name="version_preview_hint">Hala zegoen bertsio hau. Ez da ezer aldatuko leheneratu arte.</string>
+    <string name="version_preview_close">Itxi</string>
+    <string name="version_preview_restore">Leheneratu bertsio hau</string>
+    <string name="version_preview_error_sign_in">Hasi saioa berriro bertsio hau ikusteko.</string>
+    <string name="version_preview_error_not_found">Ez da bertsio hori aurkitu.</string>
+    <string name="version_preview_error_unavailable">Bertsio hau ezin da erakutsi orain. Saiatu berriro.</string>
+    <string name="tweak_picture_attach">Gehitu irudi bat aldaketa honi</string>
+    <string name="tweak_picture_attached">Aldaketa honen irudia</string>
+    <string name="tweak_picture_hint">Hurrengo aldaketarekin batera bidaliko da, zer esan nahi duzun erakusteko. Ez da gordetzen.</string>
+    <string name="tweak_picture_remove">Kendu</string>
+    <string name="tweak_picture_ok">Ados</string>
+    <string name="tweak_picture_error_type">Aukeratu PNG, JPEG, WebP edo GIF formatuko irudi bat.</string>
+    <string name="tweak_picture_error_size">Irudi hori handiegia da. Aukeratu 15 MB baino txikiagoa den bat.</string>
 </resources>

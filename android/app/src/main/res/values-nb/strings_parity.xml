@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Skriv instruksjonene med egne ord i stedet for å lime inn nettadresser.</string>
     <string name="knowledge_error_secret">Instruksjonene ser ut til å inneholde en nøkkel eller et passord. Fjern det og legg til nøkler på appsiden i stedet.</string>
     <string name="knowledge_error_other">Kunne ikke lagre instruksjonene. Prøv igjen.</string>
+    <string name="version_preview">Forhåndsvis denne versjonen</string>
+    <string name="version_preview_label">Versjon %1$d</string>
+    <string name="version_preview_hint">Slik så denne versjonen ut. Ingenting endres før du gjenoppretter den.</string>
+    <string name="version_preview_close">Lukk</string>
+    <string name="version_preview_restore">Gjenopprett denne versjonen</string>
+    <string name="version_preview_error_sign_in">Logg inn på nytt for å se denne versjonen.</string>
+    <string name="version_preview_error_not_found">Fant ikke den versjonen.</string>
+    <string name="version_preview_error_unavailable">Denne versjonen kan ikke vises akkurat nå. Prøv igjen.</string>
+    <string name="tweak_picture_attach">Legg til et bilde i denne endringen</string>
+    <string name="tweak_picture_attached">Bilde for denne endringen</string>
+    <string name="tweak_picture_hint">Sendes med den neste endringen din for å vise hva du mener. Det lagres ikke.</string>
+    <string name="tweak_picture_remove">Fjern</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Velg et bilde i PNG-, JPEG-, WebP- eller GIF-format.</string>
+    <string name="tweak_picture_error_size">Bildet er for stort. Velg et som er under 15 MB.</string>
 </resources>

@@ -69,6 +69,16 @@
         "unavailable": "Al momento non è possibile mostrare questa versione. Riprova.",
         "empty": "Questa versione non ha nessuna pagina da mostrare."
       }
+    },
+    "picture": {
+      "attach": "Aggiungi un'immagine a questa modifica",
+      "attached": "Immagine per questa modifica",
+      "hint": "Viene inviata con la tua prossima modifica per mostrare cosa intendi. Non viene salvata.",
+      "remove": "Rimuovi",
+      "error": {
+        "type": "Scegli un'immagine PNG, JPEG, WebP o GIF.",
+        "size": "L'immagine è troppo grande. Scegline una inferiore a 15 MB."
+      }
     }
   }
 }

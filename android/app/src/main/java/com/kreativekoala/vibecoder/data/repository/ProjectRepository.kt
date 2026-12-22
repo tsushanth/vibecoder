@@ -182,7 +182,10 @@ class ProjectRepository @Inject constructor(
             tweakDescription = tweakDescription,
             via = via,
             runtimeErrors = runtimeErrors.map(::RuntimeError).takeIf { it.isNotEmpty() },
-            openAnswer = openAnswer
+            openAnswer = openAnswer,
+            // the picture chosen in the change box goes with a typed change (or one for a picked element), once
+            referenceImage = if (com.kreativekoala.vibecoder.util.ParityFlags.TWEAK_PICTURE && openAnswer == null && runtimeErrors.isEmpty() && (via == null || via == "visual_edit"))
+                com.kreativekoala.vibecoder.util.TweakPicture.take() else null
         )
         val jsonBody = gson.toJson(request)
         return TweakRecovery.recovering(

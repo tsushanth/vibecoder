@@ -58,4 +58,19 @@
     <string name="knowledge_error_url">Моля, напишете инструкциите със свои думи, вместо да поставяте уеб адреси.</string>
     <string name="knowledge_error_secret">Изглежда, че инструкциите съдържат ключ или парола. Премахнете го и добавете ключовете на страницата на приложението.</string>
     <string name="knowledge_error_other">Инструкциите не можаха да бъдат запазени. Моля, опитайте отново.</string>
+    <string name="version_preview">Преглед на тази версия</string>
+    <string name="version_preview_label">Версия %1$d</string>
+    <string name="version_preview_hint">Така изглеждаше тази версия. Нищо не се променя, докато не я възстановите.</string>
+    <string name="version_preview_close">Затвори</string>
+    <string name="version_preview_restore">Възстанови тази версия</string>
+    <string name="version_preview_error_sign_in">Моля, влезте отново, за да видите тази версия.</string>
+    <string name="version_preview_error_not_found">Тази версия не беше намерена.</string>
+    <string name="version_preview_error_unavailable">Тази версия не може да бъде показана в момента. Моля, опитайте отново.</string>
+    <string name="tweak_picture_attach">Добавяне на снимка към тази промяна</string>
+    <string name="tweak_picture_attached">Снимка за тази промяна</string>
+    <string name="tweak_picture_hint">Изпраща се със следващата ви промяна, за да покаже какво имате предвид. Не се запазва.</string>
+    <string name="tweak_picture_remove">Премахване</string>
+    <string name="tweak_picture_ok">OK</string>
+    <string name="tweak_picture_error_type">Моля, изберете снимка във формат PNG, JPEG, WebP или GIF.</string>
+    <string name="tweak_picture_error_size">Тази снимка е твърде голяма. Моля, изберете снимка под 15 MB.</string>
 </resources>
