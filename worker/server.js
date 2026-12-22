@@ -53,6 +53,7 @@ import { deliverCallback } from './lib/callback.js';
 import { registerGameRoutes } from './lib/gameRoutes.js';
 import { createSlotTracker } from './lib/slots.js';
 import { prepareImage, visionModelSet } from './lib/refimage.js';
+import { aiImagesConfig, aiImagesFor, createImageLedger, withAiImageRules, addAiImages } from './lib/aiimages.js';
 
 const app = express();
 installCrashHandlers();
@@ -122,6 +123,10 @@ const MAKER_ON = VIBE_ON && flagOn(process.env, 'MAKER_ROLE_ENABLED');
 const ADMIN_ON = VIBE_ON && adminGuardOn();
 // Brand name, hero, local photos, marked sample rows and idea chips for new builds (lib/design.js). Off unless DESIGN_RULES_ENABLED is exactly "true".
 const DESIGN_ON = designOn();
+// Pictures made for a new app through OpenRouter's image models (lib/aiimages.js): at most $1 a day in total, 3 per build, 6 per user a day,
+// a placeholder whenever one cannot be made. Off unless AI_IMAGES_ENABLED is exactly "true".
+const AI_IMAGES = aiImagesConfig();
+const AI_IMAGES_LEDGER = createImageLedger({ file: process.env.AI_IMAGES_LEDGER || path.join(path.dirname(new URL(import.meta.url).pathname), 'ai-images-ledger.json'), config: AI_IMAGES });
 // A request that asks for accounts or saved data is built on the platform's sign-in and tables, and the generated schema is held
 // to a floor (lib/backendplan.js). Off unless exactly "true": it can add a repair call to those builds.
 const BACKEND_RULES_ON = process.env.BACKEND_RULES_ENABLED === 'true';
@@ -164,7 +169,7 @@ function useDirect() {
     return !!directLlm && DIRECT_PERCENT > 0 && Math.random() * 100 < DIRECT_PERCENT;
 }
 
-async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, open = false, notes = false, answer = false, nochange = false, words = null, requestId = null, stages = null, knowledge = null }) {
+async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, open = false, notes = false, answer = false, nochange = false, words = null, requestId = null, stages = null, knowledge = null, userId = null }) {
     let existing = null;
     let oversize = false; // over the whole-project limit: only the tool loop can take it
     let packConfig = null; // generation: there is no platform config; an edit is checked against the project's own
@@ -196,7 +201,10 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     // honest payments: what the creator wrote (and the app already holds) is the only source of payment details a page may show (PH10)
     const payKnownText = PAY_HONEST_ON ? `${safePrompt}\n${existing ? Object.values(existing).filter((c) => typeof c === 'string').join('\n') : ''}` : '';
     const payChanged = (files) => (existing ? Object.keys(files).filter((p) => files[p] !== existing[p]) : undefined); // an edit: only what changed is judged
-    const rules = withKnowledge(extras.rules(plan ? plan.rules(baseRules) : baseRules), knowledge); // the maker's standing instructions (lib/knowledge.js), below the platform rules
+    // pictures made for a new app are offered only while this person and the day still have room for one (else the app draws its own art)
+    const aiImagesUser = aiImagesFor(AI_IMAGES, userId);
+    const aiImagesHere = aiImagesUser && kind === 'generate' && !!process.env.OPENROUTER_API_KEY && AI_IMAGES_LEDGER.room(userId).ok;
+    const rules = withAiImageRules(withKnowledge(extras.rules(plan ? plan.rules(baseRules) : baseRules), knowledge), aiImagesHere); // the maker's standing instructions (lib/knowledge.js), below the platform rules
     const browser = {}; // what the last browser check could do (lib/browsercheck.js checkSummary); stored on the project
     const checks = withAdminCheck((files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, screenValues: SCREEN_ON, authCode: AUTH_CODE_ON, payHonest: PAY_HONEST_ON, payKnownText, payChangedPaths: payChanged(files), status: browser }), { on: ADMIN_ON, maker: MAKER_ON });
     const checkDraft = extras.wrapCheck(plan ? async (files, at) => plan.check(files, await checks(files), at?.pass) : checks);
@@ -228,8 +236,16 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     const tested = await extras.selfTest({ files: r.files, forRun: (f) => filesForRun(f, { packs: PACK_ON, verify: VERIFY_ON, vibe: VIBE_ON, authCode: AUTH_CODE_ON }), repair: directLlm ? { llm, model: DIRECT_MODELS[0], rules, prompt: safePrompt, check, scan } : null });
     if (tested.files !== r.files) { const again = plan?.finish(tested.files); r.files = extras.finish(again ? again.files : tested.files); delete r.unchanged; }
     const flow = await extras.verify(r.files, filesForRun(r.files, { packs: PACK_ON, verify: VERIFY_ON, vibe: VIBE_ON, authCode: AUTH_CODE_ON }));
-    writeFiles(projectDir, injectPhotos(injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null, authCode: AUTH_CODE_ON, authGoogle: AUTH_GOOGLE_ON, maker: MAKER_ON }), { hooks: PACK_HOOKS, enabled: PACK_ON }), { enabled: DESIGN_ON }));
-    return { success: true, openQuestions: extras.openQuestions(), ...(r.unchanged && { unchanged: true }), model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, checkLoop, picture, notes: notes ? extras.notes(withDeviceNote(r.notes, done?.record)) : r.notes, data: done || flow || extras.slots || tested.report ? { ...done?.record, ...extras.record() } : undefined, edits: r.edits, toolLoop: r.toolLoop, unresolved: r.unresolved, check: checkSummary(browser, r.unresolved), ...(tested.report && { selfTest: tested.report }) };
+    let shipped = injectPhotos(injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null, authCode: AUTH_CODE_ON, authGoogle: AUTH_GOOGLE_ON, maker: MAKER_ON }), { hooks: PACK_HOOKS, enabled: PACK_ON }), { enabled: DESIGN_ON });
+    let aiImages; // counts only; never fails the build (lib/aiimages.js)
+    if (aiImagesUser && kind === 'generate') {
+        const added = await addAiImages(shipped, { config: { ...AI_IMAGES, enabled: aiImagesHere }, ledger: AI_IMAGES_LEDGER, userId, apiKey: process.env.OPENROUTER_API_KEY, baseUrl: OPENROUTER_BASE_URL, deadline: Date.now() + 60000 });
+        shipped = added.files;
+        aiImages = added.report || undefined;
+        if (aiImages) { r.costUsd += aiImages.costUsd || 0; logEvent('ai_images', { requestId, ...aiImages }); }
+    }
+    writeFiles(projectDir, shipped);
+    return { success: true, ...(aiImages && { aiImages }), openQuestions: extras.openQuestions(), ...(r.unchanged && { unchanged: true }), model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, checkLoop, picture, notes: notes ? extras.notes(withDeviceNote(r.notes, done?.record)) : r.notes, data: done || flow || extras.slots || tested.report ? { ...done?.record, ...extras.record() } : undefined, edits: r.edits, toolLoop: r.toolLoop, unresolved: r.unresolved, check: checkSummary(browser, r.unresolved), ...(tested.report && { selfTest: tested.report }) };
 }
 
 // One outcome line per build, logged exactly once on every exit path (including the silent error paths).
@@ -247,7 +263,7 @@ function makeOutcome(requestId, kind, direct) {
         else if (r?.error === 'Timeout') result = 'timeout';
         else if (r && !r.success) result = 'cli_no_app';
         else result = 'provider_error';
-        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, picture: r?.picture, ...(r?.question && { asked: true }), ...(r?.reply && { answered: true }), ...(r?.checkLoop && { checkLoop: r.checkLoop }), ...(r?.nothingChanged && { nothingChanged: true }), ...(r?.unchanged && { unchanged: true }), ...(r?.data && { data: r.data }), ...(r?.edits && { edits: r.edits }), ...(r?.toolLoop && { toolLoop: r.toolLoop }), ...(r?.check && { browserCheck: r.check.browser }), ...(r?.unresolved?.length && { unresolved: r.unresolved.length, unresolvedWhy: r.unresolved.slice(0, 3).map((p) => String(p).slice(0, 120)) }), latencyMs: Date.now() - t0 });
+        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, picture: r?.picture, ...(r?.question && { asked: true }), ...(r?.reply && { answered: true }), ...(r?.checkLoop && { checkLoop: r.checkLoop }), ...(r?.aiImages && { aiImages: r.aiImages }), ...(r?.nothingChanged && { nothingChanged: true }), ...(r?.unchanged && { unchanged: true }), ...(r?.data && { data: r.data }), ...(r?.edits && { edits: r.edits }), ...(r?.toolLoop && { toolLoop: r.toolLoop }), ...(r?.check && { browserCheck: r.check.browser }), ...(r?.unresolved?.length && { unresolved: r.unresolved.length, unresolvedWhy: r.unresolved.slice(0, 3).map((p) => String(p).slice(0, 120)) }), latencyMs: Date.now() - t0 });
     };
     return ctx;
 }
@@ -581,6 +597,9 @@ app.get('/ready', authMiddleware, async (req, res) => {
     res.status(out.ready ? 200 : 503).json(out);
 });
 
+// The day's AI picture counts and spend (lib/aiimages.js): counts only, no user ids. Authenticated.
+app.get('/ai-images/stats', authMiddleware, (req, res) => res.json({ enabled: AI_IMAGES.enabled, ...AI_IMAGES_LEDGER.summary() }));
+
 app.get('/health', (req, res) => {
     let cliAvailable = false, cliPath = '';
     try { cliPath = findClaudeCLI(); cliAvailable = true; } catch {}
@@ -705,7 +724,7 @@ Build the full app now. Create index.html as the entry point plus any needed CSS
 Every feature must be fully implemented and working. No TODOs, no placeholders, no stubs.`;
 
         const result = direct
-            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, open, notes, answer, stages })
+            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, open, notes, answer, stages, userId })
             : await runClaudeCommand(claudePath, buildPrompt, projectDir, requestId, 20);
         outcome.run = result;
 

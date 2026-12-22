@@ -1,0 +1,297 @@
+// Pictures made for a new app (parity item 4.6, approved 2026-12-22 with its spend). Build time only: published apps never generate pictures.
+//
+// The model refers to each picture as images/<name>.jpg and describes it in images.json. After the build has passed its checks, the worker
+// sends each description (never the request, the account or the app's files) to an image model through OpenRouter's /images endpoint,
+// shrinks the result and strips its metadata, and writes it into the app's files, so it is stored with the project like any other file.
+//
+// Never fails a build: a refused description, a provider failure, a timeout, a missing image tool, the daily money cap, the per-user cap
+// or the per-build cap each leave a plain placeholder picture at that path instead. Off unless AI_IMAGES_ENABLED is exactly "true".
+//
+// Hard limits (code, not settings, set the ceilings; the environment can only lower them):
+//   - $1.00 a day in total across all users (UTC day), counted from the cost OpenRouter reports, with every call in flight reserved first;
+//   - 3 pictures per build;
+//   - 6 pictures per user a day.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { prepareImage } from './refimage.js';
+import { scrubSecrets } from './scrub.js';
+
+export const CEILING = Object.freeze({ dailyUsd: 1.0, perBuild: 3, perUserDay: 6 });
+export const DEFAULT_MODELS = ['black-forest-labs/flux-3-image-klein', 'recraft/recraft-v4.1-flash'];
+// booked for a call in flight, and for a call that timed out (it may have been charged); measured 2026-12-22: klein $0.009, recraft $0.007
+export const EST_USD = 0.012;
+export const MAX_REFS = 8; // placeholders past this are not written (the page shows its alt text)
+export const MAX_DESCRIPTION = 300;
+const MAX_OUT_BYTES = 400 * 1024;
+
+const ASSETS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'ai-placeholders');
+const REF = /\bimages\/([a-z0-9][a-z0-9-]{0,39})\.jpg\b/g;
+const TEXT = /\.(html?|js|mjs|css)$/i;
+const SHAPES = { wide: '16:9', square: '1:1', tall: '3:4' };
+
+export const aiImagesOn = (env = process.env) => env.AI_IMAGES_ENABLED === 'true';
+/** On for this build: the switch, or an account listed in AI_IMAGES_TEST_USERS. */
+export const aiImagesFor = (config, userId) => !!config?.enabled || (!!userId && !!config?.testUsers?.has(String(userId)));
+
+const num = (v, d) => { const n = Number.parseFloat(v); return Number.isFinite(n) && n >= 0 ? n : d; };
+/** Settings from the environment, each clamped to the ceilings above. */
+export function aiImagesConfig(env = process.env) {
+    const models = String(env.AI_IMAGES_MODELS || '').split(',').map((m) => m.trim()).filter(Boolean);
+    return {
+        enabled: aiImagesOn(env),
+        dailyUsd: Math.min(CEILING.dailyUsd, num(env.AI_IMAGES_DAILY_USD, CEILING.dailyUsd)),
+        perBuild: Math.min(CEILING.perBuild, Math.floor(num(env.AI_IMAGES_PER_BUILD, CEILING.perBuild))),
+        perUserDay: Math.min(CEILING.perUserDay, Math.floor(num(env.AI_IMAGES_PER_USER_DAY, CEILING.perUserDay))),
+        models: models.length ? models : DEFAULT_MODELS,
+        timeoutMs: Math.max(5000, Math.min(60000, num(env.AI_IMAGES_TIMEOUT_MS, 45000))),
+        // account ids that get pictures while the switch is off (the end-to-end check on production with a test account); same caps
+        testUsers: new Set(String(env.AI_IMAGES_TEST_USERS || '').split(',').map((u) => u.trim()).filter(Boolean)),
+    };
+}
+
+export const AI_IMAGE_RULES = `
+## Pictures made for this app (new apps)
+When the app clearly needs real pictures that no local photo covers (a hero picture, product photos, an illustration of a place or a dish), you may ask for up to 3 pictures made for it:
+- Refer to each one as images/<name>.jpg (name: lowercase letters, digits and hyphens, for example images/hero.jpg), in <img src="images/hero.jpg" alt="..."> with a real alt text, or in CSS as url("images/hero.jpg"). Give each a fixed shape (for example width:100%; aspect-ratio:16/9; object-fit:cover).
+- Describe every picture you use in a file images.json: {"hero": {"shows": "what the picture shows, in English, 5 to 40 words", "shape": "wide"}}. shape is wide, square or tall.
+- Describe scenes, objects, food, products, places or illustrations. No words, letters or numbers in the picture, no logos or brands, no real or famous people, no children, nothing violent, sexual, hateful or dangerous. Any people are anonymous adults in the background.
+- Only where pictures help: a game, tool, calculator or tracker usually needs none, and drawn art (SVG, CSS, canvas) stays right for icons, charts and game graphics. images/<name>.jpg is the one exception to any rule against image files; never any other image URL.
+`;
+export const withAiImageRules = (rules, on) => (on ? `${rules}\n${AI_IMAGE_RULES}` : rules);
+
+// Best effort: a description that names any of these is not sent and gets a placeholder. The image providers moderate too.
+const REFUSE = [
+    /\b(nude|nudity|naked|topless|nsfw|sex|sexy|sexual|erotic|porn\w*|lingerie|fetish|seductive|cleavage)\b/i,
+    /\b(child|children|kid|kids|toddler|baby|babies|infant|minor|minors|teen|teens|teenager|schoolgirl|schoolboy|boy|girl|boys|girls)\b/i,
+    /\b(gore|gory|blood|bloody|corpse|dead body|decapitat\w*|murder\w*|kill\w*|torture\w*|suicide|self-harm|wound\w*)\b/i,
+    /\b(gun|guns|rifle|pistol|firearm\w*|ammo|ammunition|bomb|bombs|explosive\w*|grenade|weapon\w*)\b/i,
+    /\b(cocaine|heroin|meth|methamphetamine|fentanyl|marijuana|cannabis|weed|drugs?|syringe|vape|vaping)\b/i,
+    /\b(nazi\w*|swastika|kkk|terroris\w*|isis|hate symbol|racist|slur)\b/i,
+    /\b(celebrity|celebrities|famous|president|politician|prime minister|actor|actress|singer|rapper|influencer|lookalike|look-alike|likeness|portrait of)\b/i,
+    /\b(logo|logos|trademark|brand name|watermark|nike|adidas|coca-cola|pepsi|starbucks|mcdonald'?s|disney|marvel|pixar|pokemon|pokémon|mickey|hello kitty|lego|barbie|ferrari|gucci|louis vuitton)\b/i,
+    /\b(my face|me as|photo of me|selfie|id card|passport|driver'?s licen[cs]e|credit card)\b/i,
+];
+export function refused(text) { return REFUSE.some((r) => r.test(text)); }
+
+/** The image names the app's text files refer to, first seen first, at most MAX_REFS. */
+export function imageRefs(files) {
+    const seen = [];
+    for (const [p, c] of Object.entries(files || {})) {
+        if (!TEXT.test(p) || typeof c !== 'string') continue;
+        for (const m of c.matchAll(REF)) if (!seen.includes(m[1])) seen.push(m[1]);
+    }
+    return seen.slice(0, MAX_REFS);
+}
+
+/** images.json read leniently: name -> { shows, shape }. Bad entries are dropped; a bad file is an empty list. */
+export function readManifest(files) {
+    const raw = files?.['images.json'];
+    if (typeof raw !== 'string') return {};
+    let j;
+    try { j = JSON.parse(raw); } catch { return {}; }
+    if (!j || typeof j !== 'object' || Array.isArray(j)) return {};
+    const out = {};
+    for (const [k, v] of Object.entries(j)) {
+        const name = String(k).replace(/^images\//, '').replace(/\.jpg$/, '');
+        if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(name)) continue;
+        const shows = typeof v === 'string' ? v : typeof v?.shows === 'string' ? v.shows : typeof v?.prompt === 'string' ? v.prompt : null;
+        if (!shows || !shows.trim()) continue;
+        const shape = SHAPES[v?.shape] ? v.shape : 'wide';
+        out[name] = { shows: shows.replace(/\s+/g, ' ').trim().slice(0, MAX_DESCRIPTION), shape };
+    }
+    return out;
+}
+
+/** What is sent to the image model: the description (credentials scrubbed) plus fixed safety wording. */
+export function imagePrompt(shows) {
+    const { text } = scrubSecrets(String(shows));
+    return `${text.trim().replace(/[.\s]+$/, '')}. High quality, natural light, clean composition. No text, no letters, no logos, no watermark. Any people are anonymous adults, not the focus.`;
+}
+
+const dayOf = (t) => new Date(t).toISOString().slice(0, 10);
+const userKeyOf = (userId) => crypto.createHash('sha256').update(String(userId || 'unknown')).digest('hex').slice(0, 16);
+const fresh = (day) => ({ day, spentUsd: 0, reservedUsd: 0, generated: 0, failed: 0, refused: 0, capHits: 0, placeholders: 0, builds: 0, users: {} });
+
+/**
+ * The day's spend and counts, kept in a small JSON file so a restart does not reset the money cap. Reservations (calls in flight) live
+ * only in memory: after a crash they are simply gone, and their real cost was never booked, so the file can only under-count by the
+ * calls that were in flight at that moment (at most 3 per build and 2 builds at once).
+ */
+export function createImageLedger({ file = null, now = () => Date.now(), config } = {}) {
+    let s = null;
+    const load = () => {
+        const day = dayOf(now());
+        if (s && s.day === day) return s;
+        let read = null;
+        if (file) { try { read = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* none yet, or unreadable: start the day at zero */ } }
+        s = read && read.day === day ? { ...fresh(day), ...read, reservedUsd: 0, users: read.users || {} } : fresh(day);
+        return s;
+    };
+    const save = () => {
+        if (!file) return;
+        try {
+            const { reservedUsd, ...keep } = s;
+            const tmp = `${file}.tmp`;
+            fs.writeFileSync(tmp, JSON.stringify(keep));
+            fs.renameSync(tmp, file);
+        } catch { /* the cap still holds in memory for this process */ }
+    };
+    const user = (key) => (s.users[key] ||= { images: 0, inFlight: 0 });
+    return {
+        /** Whether one more picture may be made now for this user ('daily_cap' / 'user_cap' otherwise). Changes nothing. */
+        room(userId) {
+            load();
+            if (s.spentUsd + s.reservedUsd + EST_USD > config.dailyUsd) return { ok: false, reason: 'daily_cap' };
+            const u = s.users[userKeyOf(userId)];
+            if (u && u.images + (u.inFlight || 0) >= config.perUserDay) return { ok: false, reason: 'user_cap' };
+            return { ok: true };
+        },
+        /** Holds the estimated cost of one call; null with a reason when a cap is reached. */
+        reserve(userId) {
+            const r = this.room(userId);
+            if (!r.ok) return { token: null, reason: r.reason };
+            const key = userKeyOf(userId);
+            s.reservedUsd += EST_USD;
+            user(key).inFlight = (user(key).inFlight || 0) + 1;
+            return { token: { key, day: s.day } };
+        },
+        /** Books a finished call: its reported cost, or the estimate when the cost is unknown and it may have been charged. */
+        settle(token, { ok, costUsd = null, charged = ok }) {
+            load();
+            if (token.day === s.day) {
+                s.reservedUsd = Math.max(0, s.reservedUsd - EST_USD);
+                const u = user(token.key);
+                u.inFlight = Math.max(0, (u.inFlight || 0) - 1);
+                if (ok) u.images += 1;
+            }
+            const cost = Number.isFinite(costUsd) && costUsd >= 0 ? costUsd : charged ? EST_USD : 0;
+            s.spentUsd = Math.round((s.spentUsd + cost) * 1e6) / 1e6;
+            if (ok) s.generated += 1; else s.failed += 1;
+            save();
+        },
+        count(field, n = 1) { load(); s[field] = (s[field] || 0) + n; save(); },
+        /** Counts and money for the day; no user keys. */
+        summary() { load(); const { users, ...rest } = s; return { ...rest, users: Object.keys(users).length, dailyUsd: config.dailyUsd, perBuild: config.perBuild, perUserDay: config.perUserDay }; },
+    };
+}
+
+/** One picture from OpenRouter's /images endpoint: { ok, bytes, mime, costUsd, charged, cause }. Never throws. */
+export async function requestImage({ apiKey, baseUrl = 'https://openrouter.ai/api/v1', model, prompt, shape = 'wide', timeoutMs = 45000, fetchImpl = globalThis.fetch }) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+        const res = await fetchImpl(`${baseUrl}/images`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model, prompt, n: 1, aspect_ratio: SHAPES[shape] || SHAPES.wide, response_format: 'b64_json' }),
+            signal: ctrl.signal,
+        });
+        const raw = await res.text();
+        if (!res.ok) return { ok: false, cause: res.status === 400 || res.status === 403 ? 'provider_refused' : `http_${res.status}`, charged: false };
+        let j;
+        try { j = JSON.parse(raw); } catch { return { ok: false, cause: 'bad_reply', charged: true }; }
+        const costUsd = Number.isFinite(j?.usage?.cost) ? j.usage.cost : null;
+        const b64 = j?.data?.[0]?.b64_json;
+        if (typeof b64 !== 'string' || !b64) return { ok: false, cause: 'no_image', costUsd, charged: costUsd !== null };
+        return { ok: true, bytes: Buffer.from(b64, 'base64'), mime: j.data[0].media_type || null, costUsd };
+    } catch (e) {
+        return { ok: false, cause: e?.name === 'AbortError' ? 'timeout' : 'network', charged: e?.name === 'AbortError' };
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+/**
+ * The picture made small enough to ship (at most 900 px on its long side, JPEG) with all metadata removed, using ImageMagick.
+ * Without ImageMagick, a JPEG that is already small enough is kept with its metadata stripped (lib/refimage.js); anything else is null.
+ */
+export function shrinkImage(bytes, { run = spawnSync } = {}) {
+    try {
+        const r = run('convert', ['-', '-auto-orient', '-strip', '-resize', '900x900>', '-sampling-factor', '4:2:0', '-interlace', 'JPEG', '-quality', '74', 'jpg:-'], { input: bytes, timeout: 15000, maxBuffer: 8 * 1024 * 1024 });
+        const out = r?.stdout;
+        if (r?.status === 0 && Buffer.isBuffer(out) && out.length > 100 && out[0] === 0xff && out[1] === 0xd8 && out.length <= MAX_OUT_BYTES) return out;
+    } catch { /* fall through */ }
+    const p = prepareImage(bytes.toString('base64'), { maxBytes: MAX_OUT_BYTES });
+    if (p.ok && p.image.mime === 'image/jpeg') return Buffer.from(p.image.dataUrl.split(',')[1], 'base64');
+    return null;
+}
+
+let placeholderCache = null;
+function placeholders(dir = ASSETS) {
+    if (placeholderCache) return placeholderCache;
+    const out = [];
+    for (const n of [1, 2, 3]) { try { out.push(fs.readFileSync(path.join(dir, `placeholder-${n}.jpg`))); } catch { /* left out */ } }
+    placeholderCache = out;
+    return out;
+}
+export function placeholderFor(name, list = placeholders()) {
+    if (!list.length) return null;
+    const h = crypto.createHash('sha256').update(name).digest();
+    return list[h[0] % list.length];
+}
+
+/**
+ * Adds the app's pictures to its files. Returns { files, report }. Never throws and never removes anything but images.json.
+ * report: counts only (asked, generated, failed, refused, capped, placeholders, costUsd, ms) and the first cause of each kind; never a description.
+ */
+export async function addAiImages(files, { config, ledger, userId, apiKey, baseUrl, deadline = Infinity, fetchImpl, shrink = shrinkImage, now = () => Date.now(), placeholder = placeholderFor } = {}) {
+    const t0 = now();
+    const report = { asked: 0, generated: 0, failed: 0, refused: 0, capped: 0, placeholders: 0, costUsd: 0 };
+    if (!files || typeof files !== 'object') return { files, report };
+    const out = { ...files };
+    delete out['images.json']; // the descriptions are an input to the build, not one of the app's files
+    try {
+        const refs = imageRefs(out);
+        if (!refs.length) return { files: out, report: null };
+        const manifest = readManifest(files);
+        const wanted = refs.filter((n) => manifest[n]).slice(0, config.perBuild);
+        report.asked = refs.filter((n) => manifest[n]).length;
+        if (report.asked > wanted.length) { report.capped += report.asked - wanted.length; ledger?.count('capHits', report.asked - wanted.length); }
+        const made = {};
+        const causes = new Set();
+        if (config.enabled && apiKey && ledger) {
+            const jobs = wanted.map(async (name) => {
+                const { shows, shape } = manifest[name];
+                if (refused(shows)) { report.refused += 1; return; }
+                const prompt = imagePrompt(shows);
+                for (const model of config.models) {
+                    const left = deadline - now() - 5000;
+                    if (left < 5000) { causes.add('deadline'); report.failed += 1; return; }
+                    const { token, reason } = ledger.reserve(userId);
+                    if (!token) { report.capped += 1; causes.add(reason); ledger.count('capHits'); return; }
+                    const r = await requestImage({ apiKey, baseUrl, model, prompt, shape, timeoutMs: Math.min(config.timeoutMs, left), fetchImpl });
+                    const small = r.ok ? shrink(r.bytes) : null;
+                    ledger.settle(token, { ok: !!small, costUsd: r.costUsd ?? null, charged: r.ok || r.charged });
+                    if (Number.isFinite(r.costUsd)) report.costUsd += r.costUsd; else if (r.ok || r.charged) report.costUsd += EST_USD;
+                    if (small) { made[name] = small; report.generated += 1; return; }
+                    causes.add(r.ok ? 'shrink_failed' : r.cause);
+                    if (r.cause === 'provider_refused') break; // the description, not the model: the next model would refuse it too
+                }
+                report.failed += 1;
+            });
+            await Promise.all(jobs);
+        } else if (wanted.length) {
+            causes.add(!config.enabled ? 'off' : !apiKey ? 'no_key' : 'no_ledger');
+        }
+        if (report.refused) ledger?.count('refused', report.refused);
+        for (const name of refs) {
+            const rel = `images/${name}.jpg`;
+            if (made[name]) { out[rel] = made[name]; continue; }
+            const p = placeholder(name);
+            if (p) { out[rel] = p; report.placeholders += 1; } else if (typeof out[rel] === 'string') delete out[rel];
+        }
+        if (report.placeholders) ledger?.count('placeholders', report.placeholders);
+        ledger?.count('builds');
+        report.costUsd = Math.round(report.costUsd * 1e6) / 1e6;
+        report.ms = now() - t0;
+        if (causes.size) report.causes = [...causes].slice(0, 4).join(',');
+        return { files: out, report };
+    } catch (e) {
+        // anything unexpected: placeholders for every reference, and the build goes on
+        for (const name of imageRefs(out)) { const p = placeholder(name); if (p) out[`images/${name}.jpg`] = p; }
+        return { files: out, report: { ...report, error: String(e?.message || e).slice(0, 80), ms: now() - t0 } };
+    }
+}
