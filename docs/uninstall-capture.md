@@ -46,6 +46,15 @@ Limits (`PromptPolicy`, all unit tested): one question per app launch; at least 
 
 A question is asked only while the feature is running for that phone. Even when no question is asked, the moment is remembered as `last_error` for the next daily record.
 
+## Review card counters (Android 100, separate from the switch)
+
+`lifecycle/RatingCounters.kt` adds 1 to an id-free daily counter in Supabase `app_lifecycle.prompt_counters` (app `vibebuild`,
+family `pulse`, same endpoint and key, `POST /v1/signal` with `type` = `event` plus the UTC `day`) when the Play review card is
+requested (`rating_ask`), finishes (`rating_card` shown / ignored) or the request fails (`rating_request_failed`), and when
+"Enjoying VibeBuild?" is shown, answered yes/no or dismissed (`enjoy`, `enjoy_yes`, `enjoy_no`). Same triggers as GymLog #61 and
+SurfSense #76. No install id, no version, no text. It does not wait for the switch or the notice, because nothing in it
+identifies a person or an install; debug builds and Test Lab robots send nothing. The same events still go to Firebase/GA4.
+
 ## Switch and notice (owner decision 2026-12-11: notice-only, with an EEA/UK/Switzerland exception)
 
 All of these must hold before anything runs (`LifecycleGate`):

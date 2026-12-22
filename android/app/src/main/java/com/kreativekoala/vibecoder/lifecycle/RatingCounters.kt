@@ -1,0 +1,82 @@
+package com.kreativekoala.vibecoder.lifecycle
+
+import android.content.Context
+import android.provider.Settings
+import com.kreativekoala.ratingkit.RatingEvent
+import com.kreativekoala.vibecoder.BuildConfig
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+import java.util.concurrent.Executors
+
+/**
+ * Play review card and "Enjoying VibeBuild?" events as id-free daily counters, so we can see whether the card is ever reached.
+ * Same server and key as the install lifecycle (Supabase app_lifecycle.prompt_counters, app "vibebuild", family "pulse"): each
+ * event adds 1 to a (day, family, trigger, event) row. Same wire shape and trigger names as GymLog #61 / SurfSense #76.
+ * No install id, no version, no text. Debug builds and Test Lab robots send nothing.
+ *
+ * This is in addition to the Firebase/GA4 forwarding (FirebaseAnalyticsHelper.logRating / logEnjoyEvent), which stays.
+ * It does not depend on the lifecycle consent switch because nothing here identifies a person or an install (the same as
+ * GymLog and SurfSense). Fire and forget: a counter that cannot be sent (offline) is lost, so the counts are a floor.
+ */
+object RatingCounters {
+    const val FAMILY = "pulse"
+
+    /** (trigger, event) for a RatingKit event, or null when it is not counted. */
+    fun forRating(event: RatingEvent): Pair<String, String>? = when (event) {
+        is RatingEvent.AskAttempted -> "rating_ask" to "shown"
+        is RatingEvent.FlowResult -> "rating_card" to if (event.likelyShown) "shown" else "ignored"
+        is RatingEvent.FlowRequestFailed -> "rating_request_failed" to "shown"
+        is RatingEvent.MomentRecorded, is RatingEvent.Eligible, is RatingEvent.Blocked -> null
+    }
+
+    /** (trigger, event) for a RatingKit-Android :enjoy event name, or null when it is not counted. */
+    fun forEnjoy(name: String): Pair<String, String>? = when (name) {
+        "enjoy_prompt_shown" -> "enjoy" to "shown"
+        "enjoy_yes" -> "enjoy_yes" to "answered"
+        "enjoy_no" -> "enjoy_no" to "answered"
+        "enjoy_dismissed" -> "enjoy" to "dismissed"
+        else -> null
+    }
+
+    /** The POST {base}/v1/signal body for one counter bump (the server's "event" shape, as UserSignalKit's CounterEvent sends it). */
+    fun body(counter: Pair<String, String>, nowMs: Long): String = JSONObject()
+        .put("type", "event").put("app", HeartbeatPayload.APP).put("form", FAMILY)
+        .put("trigger", counter.first).put("event", counter.second).put("day", utcDay(nowMs)).put("n", 1)
+        .toString()
+
+    fun utcDay(nowMs: Long): String =
+        SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(nowMs))
+
+    private val io = Executors.newSingleThreadExecutor { r -> Thread(r, "rating-counters").apply { isDaemon = true } }
+    @Volatile private var enabled = false
+
+    /** Call once from Application.onCreate, before RatingKit.init. */
+    fun init(context: Context) {
+        enabled = !BuildConfig.DEBUG && LifecycleSender(BuildConfig.LIFECYCLE_BASE_URL, BuildConfig.LIFECYCLE_APP_KEY).configured &&
+            !isTestLab(context)
+    }
+
+    fun onRating(event: RatingEvent) { forRating(event)?.let { send(it) } }
+
+    fun onEnjoy(name: String) { forEnjoy(name)?.let { send(it) } }
+
+    private fun isTestLab(context: Context): Boolean = try {
+        Settings.System.getString(context.contentResolver, "firebase.test.lab") == "true"
+    } catch (_: Throwable) {
+        false
+    }
+
+    private fun send(counter: Pair<String, String>) {
+        if (!enabled) return
+        val body = body(counter, System.currentTimeMillis())
+        try {
+            io.execute {
+                try { LifecycleSender(BuildConfig.LIFECYCLE_BASE_URL, BuildConfig.LIFECYCLE_APP_KEY).post(LifecycleSender.SIGNAL, body) } catch (_: Throwable) {}
+            }
+        } catch (_: Throwable) {
+        }
+    }
+}

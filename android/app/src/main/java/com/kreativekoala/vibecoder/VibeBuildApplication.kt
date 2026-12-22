@@ -52,8 +52,10 @@ class VibeBuildApplication : Application() {
         // Initialize TikTok Events SDK for install attribution
         TikTokHelper.initialize(this)
 
-        // Initialize RatingKit. Its events go to Firebase Analytics like MeetingMind's: is the review card ever reached?
-        RatingKit.setEventListener { FirebaseAnalyticsHelper.logRating(it.analyticsName, it.analyticsParams) }
+        // Initialize RatingKit. Its events go to Firebase Analytics like MeetingMind's, and also to id-free daily counters in
+        // Supabase app_lifecycle.prompt_counters (lifecycle/RatingCounters.kt, as GymLog and SurfSense): is the review card ever reached?
+        com.kreativekoala.vibecoder.lifecycle.RatingCounters.init(this)
+        RatingKit.setEventListener { FirebaseAnalyticsHelper.logRating(it.analyticsName, it.analyticsParams); com.kreativekoala.vibecoder.lifecycle.RatingCounters.onRating(it) }
         RatingKit.init(this, appId = "vibebuild", config = RatingConfig.VIBEBUILD)
 
         // "Update available / What's new" card from the per-app changelog feed (RatingKit-Android :whatsnew).
@@ -61,7 +63,10 @@ class VibeBuildApplication : Application() {
 
         // "Enjoying VibeBuild?" (RatingKit-Android :enjoy): feedback for us only, never decides whether Play's review card shows.
         com.kreativekoala.enjoy.Enjoy.init(this, com.kreativekoala.enjoy.Enjoy.Config(appName = getString(R.string.app_name), replyEmail = "support@kreativekoala.llc"))
-        com.kreativekoala.enjoy.Enjoy.setEventListener { name, params -> FirebaseAnalyticsHelper.logEnjoyEvent(name, params) }
+        com.kreativekoala.enjoy.Enjoy.setEventListener { name, params ->
+            FirebaseAnalyticsHelper.logEnjoyEvent(name, params)
+            com.kreativekoala.vibecoder.lifecycle.RatingCounters.onEnjoy(name)
+        }
 
         // Initialize RevenueCat
         Purchases.logLevel = if (BuildConfig.DEBUG) LogLevel.DEBUG else LogLevel.WARN
