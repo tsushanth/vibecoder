@@ -1,5 +1,21 @@
 # Deployed releases (Play)
 
+## 2026-12-22 ~16:45 UTC Idea pool refill and full account deletion: API v179, two migrations, orphan data fix (PR #588)
+
+- main **657454ed** (#588; #587 rides along, `backend/lib/changePlan.js` only). `flyctl deploy --remote-only` from a clean detached
+  worktree of 657454ed (`backend/` tree 9707521b, equal to origin/main). **vibecoder-api** v178 -> **v179**, image
+  `registry.fly.io/vibecoder-api:deployment-01MAFA6WB1XRBN17MBRPN3BYM9`. /api/health 200; DELETE /api/auth/account without a token 401.
+- Migrations APPLIED first (Supabase owvvrljdfnhntwedepkl): `project_suggestions_prompt_unique` (unique index on prompt) and
+  `account_row_purge` (function `public.vibebuild_purge_account_rows` + AFTER DELETE trigger `vibebuild_purge_on_auth_user_delete` on
+  auth.users). Rollback files in `backend/supabase/rollback/20261222120000_*` and `20261222120100_*`.
+- Idea pool: first refresh after boot logged `topped up: recycled=6 added=24 active=30`; GET /api/projects/suggestions serves DB rows.
+  Watcher check vb_idea_pool query: active_ideas=30, alert false.
+- Orphaned rows of 2 deleted internal test accounts backed up to `backup.vb_orphans_20261222_*` (7 tables), then purged with the new
+  function (users 2, projects 2, deployments 2, app_events 24, subscription_usage 5, next_step_notifications 1; 2 repos queued for the
+  repo sweep). Rollback SQL `backend/supabase/data-fixes/2026-12-22-orphaned-account-rows.sql`, tested in an aborted transaction.
+  Watcher check vb_deletion_orphans query: orphan_rows=0.
+- Rollback API: v178 image `deployment-01MAF9WK6MS28FQHA0XX735GBA`.
+
 ## 2026-12-22 ~05:50 UTC Android 2.8.0 (100) bundle built, not yet submitted (PR #585)
 
 - main **dc914bcd** (#585), tag `play/2.8.0-100`. All six parity flags on.
