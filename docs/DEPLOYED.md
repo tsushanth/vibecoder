@@ -1,5 +1,26 @@
 # Deployed releases (Play)
 
+## 2026-12-22 ~22:10 UTC Photo questions in generated apps (vibe.ai.see), switch OFF: vibe-proxy v36, web v73, box231 (PR #596)
+
+- main **7681298b** (#596). Proxy and web from a clean detached worktree of 7681298b (`platform/` tree 0d6b7ebd, `web/` tree cf1f2196, equal to origin/main).
+  - **vibe-proxy** v35 -> **v36**, image `registry.fly.io/vibe-proxy:deployment-01MAFWFSJWMEWSQHF5RMW3593P`, `flyctl deploy --remote-only --ha=false`.
+    Changed runtime files under /app md5-equal to main (vision.js, refimage.js, server.js, config.js, start.js, admin.js). Only #596 rides (no other
+    `platform/` change since v34). /health 200. Live: `POST /<app>/ai/vision` answers 503 `vision_unavailable`; `GET /admin/ai-vision/stats` shows
+    enabled false, keyPresent false, dailyCapMicros 1000000, all counters 0.
+  - **vibebuild-web** v72 -> **v73**, image `registry.fly.io/vibebuild-web:deployment-01MAFWJW38X9K4WW0HKY3BQDCN`: privacy "Apps made with VibeBuild"
+    gains the photo-question sentence; Last updated December 22, 2026 (checked live). v72 already carried #594.
+  - **box231 worker** under `/tmp/vb-box.lock` (`vision596`), idle: `lib/sdkflags.js`, `lib/vibe.js`, `lib/vibeFake.js`, `assets/vibe.js` copied from
+    7681298b (before: md5-equal to main 54c2a956). md5 now `9d922846...`, `c7f648f8...`, `e551260d...`, `39627478...`, equal to main. pm2 restart,
+    /health healthy. `AI_VISION_ENABLED` not set in the worker `.env`, so builds are unchanged (SDK block cut, no rules).
+- No secret added or changed. **Switch stays OFF**: no capped OpenRouter key for vision exists yet (no provisioning key in Fly or Keychain). To turn on:
+  owner creates the key, then `flyctl secrets set OPENROUTER_VISION_API_KEY=... AI_VISION_ENABLED=true -a vibe-proxy`, then `AI_VISION_ENABLED=true`
+  in box231's worker `.env` and a pm2 restart, then an end-to-end check with a throwaway account and app (deleted afterwards).
+- Cost measured 2026-12-22 (3 local calls through vision.js with a regular OpenRouter key, $0.0011 total): $0.00023-0.00054 per call; worst case
+  about $0.001. Hard cap in code $1/day across all apps.
+- Rollback: proxy `flyctl deploy -a vibe-proxy --ha=false --image registry.fly.io/vibe-proxy:deployment-01MA5306ZX1GAJ11B667Y09P6X` (v34/v35);
+  web v72 image `deployment-01MAFTKQZ5A1FDC6NMRFPFXJAZ`; box: restore the four files from `/root/vision596.bak.1797977192` (assets/vibe.js is
+  `assets-vibe.js` there) and restart when idle.
+
 ## 2026-12-22 ~21:50 UTC Android 2.8.2 (102) bundle built, replaces 101 (PR #595)
 
 - main **6fcc8c24** (#595), tag `play/2.8.2-102`. 2.8.1 (101) failed its release-config phone test (Save as ZIP wrote a
