@@ -50,11 +50,13 @@ fun WebViewComposable(
                 // The app's own origin stays in the WebView; every other link (WhatsApp, phone, mail, other sites) goes to the system.
                 val router = LinkRouter(host, null) { it.getString(R.string.preview_no_app_for_link) }
                 chrome.router = router
+                val view = WebView(context)
+                chrome.pageUrl = { view.url }
                 val files = WebViewAssetLoader.Builder()
                     .setDomain(host)
                     .addPathHandler("/", WebViewAssetLoader.InternalStoragePathHandler(context, bundleDir))
                     .build()
-                WebView(context).apply {
+                view.apply {
                     fillWhatItIsGiven()
                     settings.apply {
                         javaScriptEnabled = true
@@ -137,7 +139,9 @@ fun UrlWebViewComposable(
                 // The preview's own host stays in the WebView; every other link (WhatsApp, phone, mail, other sites) goes to the system.
                 val router = LinkRouter(android.net.Uri.parse(url).host, null) { it.getString(R.string.preview_no_app_for_link) }
                 chrome.router = router
-                WebView(context).apply {
+                val view = WebView(context)
+                chrome.pageUrl = { view.url }
+                view.apply {
                     fillWhatItIsGiven()
                     settings.apply {
                         javaScriptEnabled = true

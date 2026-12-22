@@ -177,6 +177,18 @@ class PreviewFilePickerTest {
         assertFalse(isOwnPage("", ""))
     }
 
+    @Test fun visualEditLinesComeOnlyFromTheAppsPage() {
+        val site = "https://my-app.vibebuild.cc/index.html"
+        // the Select script runs through evaluateJavascript, so its lines have no source: the view's own address decides
+        assertTrue(isPickFromOwnPage(site, "", "https://my-app.vibebuild.cc/index.html"))
+        assertTrue(isPickFromOwnPage(site, null, "https://my-app.vibebuild.cc/#/list"))
+        assertFalse(isPickFromOwnPage(site, "", "https://evil.example/"))
+        assertFalse(isPickFromOwnPage(site, "", null))
+        // a line that names its source must be on the app's host, whatever the view shows
+        assertTrue(isPickFromOwnPage(site, "https://my-app.vibebuild.cc/app.js", "https://my-app.vibebuild.cc/"))
+        assertFalse(isPickFromOwnPage(site, "https://evil.example/frame.js", "https://my-app.vibebuild.cc/"))
+    }
+
     @Test fun acceptListsBecomeMimeTypes() {
         val known = mapOf("pdf" to "application/pdf", "csv" to "text/comma-separated-values")
         fun types(vararg accept: String) = pickerTypes(arrayOf(*accept), known::get)
