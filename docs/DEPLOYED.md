@@ -1,5 +1,13 @@
 # Deployed releases (Play)
 
+## 2026-12-22 ~05:50 UTC Android 2.8.0 (100) bundle built, not yet submitted (PR #585)
+
+- main **dc914bcd** (#585), tag `play/2.8.0-100`. All six parity flags on.
+- Signed bundle on the Mac mini: `~/builds/vibebuild/vibebuild-2.8.0-100.aab`, sha256 `3785a0e65eaa1cb3...` (bundletool:
+  com.kreativekoala.vibecoder, versionCode 100, versionName 2.8.0; jar verified). Built from a clean clone of dc914bcd.
+- Release-config (R8) phone test on the Pixel: a `.prtest` build of the #585 tree (head d95466d7, same `android/` tree as dc914bcd).
+- Changelog feed: kreative-koala-legal #157 (5051a45f), entry 100 pending. Submit to Play: main session.
+
 ## 2026-12-22 ~05:25 UTC Checkpoints and a picture with a change: worker, API v177, web v70 (PR #584)
 
 - main **2f8a9f48** (#584).
