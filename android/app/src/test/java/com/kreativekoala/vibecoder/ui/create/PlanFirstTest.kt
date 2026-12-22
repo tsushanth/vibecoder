@@ -29,7 +29,7 @@ class PlanFirstTest {
     }
 
     @Test fun aLongStepIsKeptWhole() {
-        val step = "Add a split screen that lets the person choose how many people share the bill, shows each share rounded up to the cent, and keeps the last choice for next time"
+        val step = "Add a split screen that lets the person choose how many people share the bill, shows each share rounded up to the cent, and keeps the last choice so the next bill opens with the same number of people"
         assertTrue(step.length > 160)
         assertEquals("make it\n\n${PlanPolicy.STEPS_HEADING}\n- $step", PlanPolicy.changeWithPlan("make it", listOf(step)))
         assertEquals(PlanPolicy.MAX_STEP, PlanPolicy.changeWithPlan("", listOf("a".repeat(900))).substringAfter("- ").length)
