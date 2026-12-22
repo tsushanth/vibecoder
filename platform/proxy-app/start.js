@@ -99,7 +99,7 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
     }) : undefined;
     // The proxy meter keeps its per-call event log and also feeds the daily rollup (connector calls and AI as 'api' and 'ai').
     const meter = createMeter({ sink: async (e) => {
-        await Promise.allSettled([stores.usageSink(e), usage.record({ appId: e.appId, kind: e.connector === 'ai' ? 'ai' : 'api', status: e.status, bytes: e.responseBytes, ms: e.ms })]);
+        await Promise.allSettled([stores.usageSink(e), usage.record({ appId: e.appId, kind: e.connector === 'ai' || e.connector === 'vision' ? 'ai' : 'api', status: e.status, bytes: e.responseBytes, ms: e.ms })]);
     } });
     const dataExecutor = createDataExecutor({ pool }); // same pool: each statement runs inside a transaction that switches into the app's own role
     const jobsStore = createJobsStore({ pool });
@@ -116,6 +116,7 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
     }
     // vibe.verify: off unless VERIFY_ENABLED is "true". The provider adapters exist only when their key is set; without a key the
     // routes answer {verdict:"unknown", reason:"unavailable"}. Spend is booked in report mode first (see verify/spend.js).
+    if (config.vision?.keySameAsBuildKey) log(JSON.stringify({ ts: new Date().toISOString(), event: 'vision_config_warning', setting: 'OPENROUTER_VISION_API_KEY equals OPENROUTER_API_KEY; vision stays off' }));
     let verifyService; let verifyStore; let verifyPurgeTimer = null;
     if (config.verify.enabled) {
         for (const w of config.verify.warnings) log(JSON.stringify({ ts: new Date().toISOString(), event: 'verify_config_warning', setting: w }));
@@ -167,6 +168,7 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
         storageService, authService, notifyHttp: createNotifyHttp({ svc: notifyService, auth: authService, appStore: stores.appStore, limiter, baseDomain: config.baseDomain }), payHttp: createPayHttp({ service: payService, appStore: stores.appStore, baseDomain: config.baseDomain }),
         appStore: stores.appStore, secretStore: stores.secretStore, limiter, globalAiLimiter, makerBudget, platformAiAlerts, ownerStore, warningStore,
         meter, fetchImpl, resolve, maxInflight: config.maxInflight,
+        vision: config.vision ? { enabled: config.vision.enabled, apiKey: config.secrets.visionKey ?? null, config: { dailyMicros: config.vision.dailyMicros, perUserPerDay: config.vision.perUserPerDay, perAppPerDay: config.vision.perAppPerDay } } : null,
         openRouterKey: config.secrets.openRouterKey, log, baseDomain: config.baseDomain,
         adminToken: config.secrets.adminToken, upsertApp: stores.upsertApp, ensureApp: stores.ensureApp, setEnabled: stores.setEnabled, setDomains: stores.setDomains, setManifest: stores.setManifest, copySecrets, connectStore, connectWebhook, limiterStore: stores.limiterStore,
     });

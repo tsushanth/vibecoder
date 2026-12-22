@@ -727,4 +727,78 @@
   function subPrefetch() { try { if (document.querySelector('form[data-vibe-form]')) subReady().catch(function () {}); } catch (e) { /* no document */ } }
   try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', subPrefetch); else subPrefetch(); } catch (e) { /* no document */ }
   /* END vibe.db.submit */
+  /* BEGIN vibe.ai.vision */
+  // Ask about ONE photo (a signed-in person only):
+  //   vibe.ai.see(photo, question, {system, maxTokens}) -> the reply text. photo is a File or Blob (from <input type="file" accept="image/*">
+  //   or vibe.device.camera.capture().blob) or a data:image URL. The SDK shrinks it to a JPEG of at most 1 MB in the browser (which also
+  //   drops camera metadata); the server checks and cleans it again and keeps nothing. Errors: err.code 'unauthorized' (401, sign in first),
+  //   'image_too_large' (413), 'image_unsupported' (415), 'vision_limit_reached' / 'rate_limited_user' (429, err.retryAfter seconds),
+  //   'vision_unavailable' (503), 'upstream_error' / 'upstream_timeout' (try again). err.message is a short sentence you may show.
+  var VISION_MAX = 1024 * 1024;
+  var VISION_TEXT = {
+    unauthorized: 'Sign in to ask about a photo',
+    image_too_large: 'The photo is too large (1 MB at most)',
+    image_unsupported: 'Use a JPEG, PNG or WebP photo',
+    vision_limit_reached: 'Photo questions are used up for today, try again tomorrow',
+    rate_limited_user: 'Too many photo questions, wait a minute',
+    rate_limited_app: 'Too many photo questions, wait a minute',
+    vision_unavailable: 'Photo questions are not available right now',
+    busy: 'Busy, try again in a moment',
+    upstream_error: 'The photo could not be read, try again',
+    upstream_timeout: 'The photo took too long, try again',
+    empty_reply: 'No answer came back, try again'
+  };
+  function visionBytes(dataUrl) { var i = dataUrl.indexOf(','); return Math.floor((dataUrl.length - i - 1) * 3 / 4); }
+  function visionShrink(photo) {
+    if (typeof photo === 'string') {
+      if (!/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(photo)) return Promise.reject(fail(VISION_TEXT.image_unsupported, 0, 'image_unsupported'));
+      return Promise.resolve(photo);
+    }
+    if (!photo || typeof photo.size !== 'number') return Promise.reject(fail('vibe.ai.see(photo, question): photo must be a File, Blob or data:image URL', 0, 'bad_request'));
+    if (photo.type && !/^image\//.test(photo.type)) return Promise.reject(fail(VISION_TEXT.image_unsupported, 0, 'image_unsupported'));
+    var doc = window.document;
+    if (!doc || !doc.createElement || !window.URL || !URL.createObjectURL) return Promise.reject(fail(VISION_TEXT.vision_unavailable, 0, 'unsupported'));
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(photo);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var side = 1280, q = 0.85, out = null;
+          for (var i = 0; i < 5; i++) {
+            var k = Math.min(1, side / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+            var c = doc.createElement('canvas');
+            c.width = Math.max(1, Math.round((img.naturalWidth || img.width) * k));
+            c.height = Math.max(1, Math.round((img.naturalHeight || img.height) * k));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            out = c.toDataURL('image/jpeg', q);
+            if (visionBytes(out) <= VISION_MAX) break;
+            side = Math.round(side * 0.75); q = Math.max(0.5, q - 0.1); out = null;
+          }
+          URL.revokeObjectURL(url);
+          if (!out) return reject(fail(VISION_TEXT.image_too_large, 0, 'image_too_large'));
+          resolve(out);
+        } catch (e) { URL.revokeObjectURL(url); reject(fail(VISION_TEXT.image_unsupported, 0, 'image_unsupported')); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(fail(VISION_TEXT.image_unsupported, 0, 'image_unsupported')); };
+      img.src = url;
+    });
+  }
+  window.vibe.ai.see = function (photo, question, o) {
+    o = o || {};
+    return Promise.resolve().then(function () {
+      if (typeof question !== 'string' || !question.trim()) throw fail('vibe.ai.see(photo, question): question must be a non-empty string', 0, 'bad_request');
+      var t = getToken();
+      if (!t) throw fail(VISION_TEXT.unauthorized, 401, 'unauthorized');
+      return visionShrink(photo).then(function (image) {
+        var p = { image: image, prompt: question };
+        if (typeof o.system === 'string' && o.system) p.system = o.system;
+        if (typeof o.maxTokens === 'number') p.maxTokens = o.maxTokens;
+        return post('ai/vision', p, t);
+      }).then(function (r) { return r.text; }, function (e) {
+        if (e && VISION_TEXT[e.code]) e.message = VISION_TEXT[e.code];
+        throw e;
+      });
+    });
+  };
+  /* END vibe.ai.vision */
 })();

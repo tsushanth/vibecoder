@@ -25,7 +25,7 @@ export const ADMIN_BODY_LIMIT = 8192;
 export const SCHEMA_BODY_LIMIT = 131072;
 const MAX_SCHEMA_ERRORS = 20;
 
-export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, secretStore, limiterStore, baseDomain, dataExecutor, jobsAdmin, usageAdmin, verifyAdmin, dataAdmin, inboxEnabled = false, guestEnabled = false, submitEnabled = false, makerStore = null, ownerStore = null, warningStore = null, masterKey = null, now = () => Date.now() }) {
+export function createAdmin({ visionStats = null, purgeApp, token, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, secretStore, limiterStore, baseDomain, dataExecutor, jobsAdmin, usageAdmin, verifyAdmin, dataAdmin, inboxEnabled = false, guestEnabled = false, submitEnabled = false, makerStore = null, ownerStore = null, warningStore = null, masterKey = null, now = () => Date.now() }) {
     const expected = digest(token);
     const minute = () => Math.floor(now() / 60_000);
     const validDomains = (domains) => Array.isArray(domains) && domains.length <= MAX_DOMAINS && domains.every((d) => typeof d === 'string' && HOSTNAME.test(d) && !d.endsWith(`.${baseDomain}`) && d !== baseDomain);
@@ -43,6 +43,14 @@ export function createAdmin({ purgeApp, token, appStore, upsertApp, ensureApp, s
     return async function handle(req) {
         const denied = await authorize(req.headers, req.ip);
         if (denied) return denied;
+        if (req.pathname === '/admin/ai-vision/stats') {
+            // vibe.ai.see counters for one UTC day (vibe-proxy/vision.js): calls, answers, rejects, cap hits, failures, spend. Counts only.
+            if (req.method !== 'GET') return json(405, { error: 'method_not_allowed' });
+            const day = req.query?.get?.('day') || new Date(now()).toISOString().slice(0, 10);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return json(400, { error: 'bad_day' });
+            if (!visionStats) return json(404, { error: 'not_found' });
+            return json(200, await visionStats(day));
+        }
         if (req.pathname === '/admin/maker-ai/warnings' || req.pathname === '/admin/maker-ai/warnings/ack') {
             // The "80% of today's AI budget" notices (vibe-proxy/makerBudget.js) the backend sends to makers: GET lists the unsent ones,
             // POST .../ack { owner, day } marks one sent. Owners are account ids, never emails.

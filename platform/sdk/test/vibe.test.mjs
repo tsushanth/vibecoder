@@ -28,7 +28,8 @@ const jsonRes = (status, obj, headers = {}) => new Response(JSON.stringify(obj),
 
 test('exposes only the documented top-level keys', () => {
     assert.deepEqual(Object.keys(load().vibe).sort(), ['ai', 'api', 'auth', 'db', 'device', 'notify', 'pay', 'storage', 'version']);
-    assert.deepEqual(Object.keys(load().vibe.ai).sort(), ['ask', 'chat']);
+    // see is the optional vibe.ai.vision block (sdk/test/vision.test.mjs): apps get it only where photo questions are switched on
+    assert.deepEqual(Object.keys(load().vibe.ai).sort(), ['ask', 'chat', 'see']);
 });
 
 test('api posts the connector call to the app proxy endpoint and returns parsed JSON', async () => {
