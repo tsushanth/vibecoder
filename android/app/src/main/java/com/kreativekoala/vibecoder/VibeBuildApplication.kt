@@ -60,7 +60,7 @@ class VibeBuildApplication : Application() {
         com.kreativekoala.whatsnew.WhatsNew.init(this)
 
         // "Enjoying VibeBuild?" (RatingKit-Android :enjoy): feedback for us only, never decides whether Play's review card shows.
-        com.kreativekoala.enjoy.Enjoy.init(this, com.kreativekoala.enjoy.Enjoy.Config(appName = getString(R.string.app_name)))
+        com.kreativekoala.enjoy.Enjoy.init(this, com.kreativekoala.enjoy.Enjoy.Config(appName = getString(R.string.app_name), replyEmail = "support@kreativekoala.llc"))
         com.kreativekoala.enjoy.Enjoy.setEventListener { name, params -> FirebaseAnalyticsHelper.logEnjoyEvent(name, params) }
 
         // Initialize RevenueCat
