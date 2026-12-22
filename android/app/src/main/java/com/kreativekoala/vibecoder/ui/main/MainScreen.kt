@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -70,7 +71,8 @@ fun MainScreen(
         TabItem(stringResource(R.string.tab_account), Icons.Filled.AccountCircle, Icons.Outlined.AccountCircle)
     )
 
-    var selectedTabIndex by remember { mutableIntStateOf(1) }
+    // Saved, so coming back to a recreated screen (after a system picker, say) keeps the tab the person was on.
+    var selectedTabIndex by rememberSaveable { mutableIntStateOf(1) }
     // Install lifecycle (no-op while the feature is off): which tab the person is on.
     LaunchedEffect(selectedTabIndex) {
         com.kreativekoala.vibecoder.lifecycle.LifecycleReporter.onScreen(listOf("apps", "create", "browse", "account").getOrNull(selectedTabIndex))

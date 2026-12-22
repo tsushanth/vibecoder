@@ -83,7 +83,7 @@ class ChangePlanViewModel @Inject constructor(api: VibeBuildApi, auth: AuthRepos
         try {
             withTimeoutOrNull(15_000) {
                 val p = api.changePlan(projectId, ChangePlanRequest(userId, words)).plan
-                val steps = p?.steps.orEmpty().map { it.trim() }.filter { it.isNotEmpty() }.take(6)
+                val steps = p?.steps.orEmpty().map { it.trim().take(PlanPolicy.MAX_STEP) }.filter { it.isNotEmpty() }.take(6)
                 if (p?.summary.isNullOrBlank() || steps.isEmpty()) null else p!!.summary!!.trim() to steps
             }
         } catch (e: CancellationException) { throw e } catch (e: Exception) { null }

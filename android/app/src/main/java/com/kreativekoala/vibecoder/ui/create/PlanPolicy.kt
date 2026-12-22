@@ -21,6 +21,8 @@ object PlanPolicy {
     const val MAX_FEATURES = 8
     const val MAX_STYLE = 200
     private const val MAX_CHANGE = 2000
+    /** Longest plan step, shown in full; the same as the server's (backend/lib/changePlan.js) and the web app's. */
+    const val MAX_STEP = 400
     /** Read by the builder inside the change words; not shown to the person. Same text as the web app. */
     const val STEPS_HEADING = "Steps the maker approved for this change:"
 
@@ -43,7 +45,7 @@ object PlanPolicy {
     /** The change words with the approved steps appended, never over the server's limit (steps that do not fit are left out). */
     fun changeWithPlan(words: String, steps: List<String>): String {
         val base = words.trim().take(MAX_CHANGE)
-        val clean = steps.map { one(it, 160) }.filter { it.isNotEmpty() }
+        val clean = steps.map { one(it, MAX_STEP) }.filter { it.isNotEmpty() }
         if (clean.isEmpty()) return base
         val head = "$base\n\n$STEPS_HEADING"
         if (head.length >= MAX_CHANGE) return base

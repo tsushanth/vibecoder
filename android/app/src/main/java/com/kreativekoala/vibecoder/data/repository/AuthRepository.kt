@@ -21,6 +21,7 @@ import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.sync.Mutex
@@ -62,10 +63,11 @@ class AuthRepository @Inject constructor(
 
     /**
      * Observe Supabase session changes, emitting an AuthUser when
-     * authenticated or null when signed out.
+     * authenticated or null when signed out. With [waitForStoredSession] the first state, while the saved session is still being
+     * read, is skipped (see [AuthStatus.saysWhoIsSignedIn]).
      */
-    fun observeAuthState(): Flow<AuthUser?> {
-        return supabase.auth.sessionStatus.map { status ->
+    fun observeAuthState(waitForStoredSession: Boolean = false): Flow<AuthUser?> {
+        return supabase.auth.sessionStatus.filter { !waitForStoredSession || AuthStatus.saysWhoIsSignedIn(it) }.map { status ->
             when (status) {
                 is SessionStatus.Authenticated -> {
                     val user = status.session.user ?: return@map null
@@ -206,4 +208,13 @@ class AuthRepository @Inject constructor(
             supabase.auth.clearSession()
         }
     }
+}
+
+object AuthStatus {
+    /**
+     * False only while supabase is still reading the saved session. Treating that moment as "signed out" made the app start on the
+     * landing screen for a moment and then switch to the main screen, which threw away the screens the person had open whenever
+     * Android had closed the app in the background (for example behind the "Save as ZIP" file picker).
+     */
+    fun saysWhoIsSignedIn(status: SessionStatus): Boolean = status !is SessionStatus.Initializing
 }

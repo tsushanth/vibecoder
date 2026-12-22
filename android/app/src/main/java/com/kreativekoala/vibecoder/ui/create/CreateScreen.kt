@@ -204,9 +204,30 @@ fun CreateScreen(
                 onFeedback = { rating -> viewModel.sendFeedback(rating) },
                 feedbackSent = uiState.feedbackSent,
                 versionNumber = uiState.versionNumber,
+                onVersionHistoryClick = uiState.savedProjectId?.let { id -> { viewModel.versionHistory.open(id) } },
                 tweakOutcome = uiState.tweakOutcome,
                 onTweakOutcomeDismissed = { viewModel.dismissTweakOutcome() }
             )
+
+            // The version chip: the same history and restore as on the project page.
+            val history by viewModel.versionHistory.state.collectAsState()
+            if (history.open) {
+                com.kreativekoala.vibecoder.ui.preview.VersionHistorySheet(
+                    versions = history.versions,
+                    isLoading = history.isLoading,
+                    isReverting = history.isReverting,
+                    onUseVersion = { sha -> viewModel.versionHistory.use(uiState.savedProjectId, sha) },
+                    onDismiss = { viewModel.versionHistory.dismiss() },
+                    projectId = uiState.savedProjectId
+                )
+            }
+            val historyContext = LocalContext.current
+            LaunchedEffect(history.failure) {
+                val failure = history.failure ?: return@LaunchedEffect
+                val text = if (failure == com.kreativekoala.vibecoder.ui.preview.VersionHistoryState.Failure.LOAD) R.string.err_versions_load else R.string.err_version_restore
+                android.widget.Toast.makeText(historyContext, historyContext.getString(text), android.widget.Toast.LENGTH_LONG).show()
+                viewModel.versionHistory.failureShown()
+            }
 
             if (showSaveSuccess && uiState.deployedUrl == null) {
                 AlertDialog(

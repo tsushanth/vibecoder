@@ -88,7 +88,8 @@ fun LivePreviewScreen(
     onFeedback: (String) -> Unit = {},
     feedbackSent: String? = null,
     versionNumber: Int = 0,
-    onVersionHistoryClick: () -> Unit = {},
+    /** The version chip opens the history; without it the chip is only a label. */
+    onVersionHistoryClick: (() -> Unit)? = null,
     /** [deployedUrl] as its creator should open it, so the visit is not counted. The plain address is what is shown and shared. */
     openUrl: String? = null,
     /** What the last change came back with: an answer in words, or the builder's notes. */
@@ -342,7 +343,7 @@ fun LivePreviewScreen(
                         Surface(
                             color = VibePurple.copy(alpha = 0.2f),
                             shape = RoundedCornerShape(8.dp),
-                            modifier = Modifier.clickable { onVersionHistoryClick() }
+                            modifier = if (onVersionHistoryClick != null) Modifier.clickable { onVersionHistoryClick() } else Modifier
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -354,13 +355,15 @@ fun LivePreviewScreen(
                                     color = VibePurple,
                                     fontWeight = FontWeight.Bold
                                 )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Icon(
-                                    Icons.Default.History,
-                                    contentDescription = stringResource(R.string.version_history),
-                                    tint = VibePurple,
-                                    modifier = Modifier.size(14.dp)
-                                )
+                                if (onVersionHistoryClick != null) {
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Icon(
+                                        Icons.Default.History,
+                                        contentDescription = stringResource(R.string.version_history),
+                                        tint = VibePurple,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
                             }
                         }
                     }
