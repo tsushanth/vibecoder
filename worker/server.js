@@ -12,7 +12,7 @@ import 'dotenv/config';
 
 import express from 'express';
 import { spawn, execSync } from 'child_process';
-import { makeGit, isCommitSha, isSafeId, isSafeRepoName, entryPath, InputError } from './lib/gitSafe.js';
+import { makeGit, isCommitSha, isSafeId, isSafeRepoName, entryPath, InputError, scrub } from './lib/gitSafe.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
@@ -1109,6 +1109,10 @@ app.get('/bundle/:repoName', authMiddleware, async (req, res) => {
         const zip = await zipProjectFolder(projectDir);
         res.json({ success: true, bundle: zip.base64, bundleSize: zip.sizeBytes });
     } catch (error) {
+        // A project whose repository is gone (or was never pushed) is not a server fault: 404, and every caller falls back to the stored bundle.
+        const why = scrub(`${error?.stderr ?? ''} ${error?.message ?? ''}`);
+        if (/repository not found|repository '[^']*' not found/i.test(why)) return res.status(404).json({ error: 'Repository not found' });
+        console.error(`[bundle] ${why.replace(/\s+/g, ' ').slice(-300)}`);
         res.status(500).json({ error: 'Failed to fetch bundle' });
     } finally {
         try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
