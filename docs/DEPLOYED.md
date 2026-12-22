@@ -1549,3 +1549,9 @@ Order: worker first, then API (account deletion needs both).
 ## 2026-12-18: worker/healthcheck.js removed (owner decision)
 
 Removed from main and from box231. It never ran: no cron, pm2 app or timer started it; nodemailer wasn't installed; port 465 is blocked from box231; Gmail rejected its app password (535). Box health stays covered by `/opt/services/claude-health.sh` (Telegram) and `/home/vibecoder/healthcheck.sh` (log). `HEALTHCHECK_EMAIL_PASS` removed from `/home/vibecoder/worker/.env` on box231. Backup of the removed file and old .env: `/root/healthcheck-rm.bak.1797629874/` (root only); undo with `/root/rollback-healthcheck-rm.sh`. The owner revokes the app password in the Google account.
+
+## 2026-12-22 00:5x UTC: worker /bundle answers 404 for a missing repository (#577)
+
+- Worker (box231, pm2 `vibecoder-worker`): `server.js` replaced with main `f22b1c4` `worker/server.js` (before the change the deployed file already equalled main `3d66119`). sha256 of the deployed file = main's: `4706777322933e8b288c83c51114f7c25de77c70bb04dafc83a3c56b5eecacfb`. Restarted when /health showed activeGenerations 0 and no open connections on 3456 (pm2 restart 69).
+- Verified on the box: a made-up `app-0000...` repo gives 404 `Repository not found` (was 500, the cause of the `worker:http_500 GET /bundle/:repoName` reports); no secret gives 401; /health 200.
+- Rollback: `ssh box231 'cd /home/vibecoder/worker && cp -p server.js.bak.before-bundle404.1797900523 server.js && su vibecoder -c "pm2 restart vibecoder-worker"'` (check /health is idle first).
