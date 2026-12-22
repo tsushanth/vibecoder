@@ -115,6 +115,14 @@ fun VersionPreviewDialog(state: VersionPreviewState, isReverting: Boolean, onRes
                     }
                     TextButton(onClick = onClose) { Text(stringResource(R.string.version_preview_close), color = TextSecondary) }
                 }
+                // above the preview: below it, the WebView took the whole height on a phone and the button was never shown
+                Button(
+                    onClick = { onRestore(sha) },
+                    enabled = !isReverting,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = VibePurple),
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp).heightIn(min = 48.dp)
+                ) { Text(stringResource(if (isReverting) R.string.version_restoring else R.string.version_preview_restore)) }
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     when (state) {
                         is VersionPreviewState.Loading -> CircularProgressIndicator(color = VibePurple)
@@ -130,13 +138,6 @@ fun VersionPreviewDialog(state: VersionPreviewState, isReverting: Boolean, onRes
                         VersionPreviewState.Closed -> Unit
                     }
                 }
-                Button(
-                    onClick = { onRestore(sha) },
-                    enabled = !isReverting,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = VibePurple),
-                    modifier = Modifier.fillMaxWidth().padding(16.dp).heightIn(min = 48.dp)
-                ) { Text(stringResource(if (isReverting) R.string.version_restoring else R.string.version_preview_restore)) }
             }
         }
     }
