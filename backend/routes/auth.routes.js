@@ -13,6 +13,7 @@ import { enqueueRepoDeletions } from '../lib/repoDeletionQueue.js';
 import { noteSignup } from '../lib/outreachEventsInstance.js';
 import { costGuard, sendRefusal } from '../lib/costGuard.js';
 import { reportFailure } from '../lib/failureReporter.js';
+import { PROJECT_ROWS, userRowsFor } from '../lib/accountRows.js';
 
 // `externalCleanup` removes what lives outside the main database (GitHub repos, screenshots, stored keys); injectable for tests.
 const defaultExternalCleanup = async (args) => deleteAccountExternalData({ ...args, removeDomain: args.removeDomain || (await import('../services/domainService.js')).removeDomain, storage: (supabaseAdmin || supabase).storage });
@@ -72,6 +73,12 @@ router.delete('/account', async (req, res) => {
         await run('push_tokens', (q) => q.delete().eq('user_id', userId));
         if (projectIds.length) await releaseDomainsForProjects(projectIds); // custom addresses first: the deployment rows name them
         if (projectIds.length) await run('deployments', (q) => q.delete().in('project_id', projectIds));
+        if (projectIds.length) {
+            // Other people's forks point at these projects (projects.parent_project_id has no ON DELETE): the forks stay, the link goes,
+            // or the projects could never be deleted. Coin and earnings rows on the projects block the delete the same way.
+            await run('projects', (q) => q.update({ parent_project_id: null }).in('parent_project_id', projectIds).neq('creator_id', userId));
+            for (const { table, column } of PROJECT_ROWS) await run(table, (q) => q.delete().in(column, projectIds));
+        }
         await run('projects', (q) => q.delete().eq('creator_id', userId));
         // Once the projects are gone nothing names their sites any more, so take them down now, even if a later step fails and the
         // user retries. A deploy-server failure is logged and reported but never blocks the deletion. Ownership is checked again
@@ -92,6 +99,9 @@ router.delete('/account', async (req, res) => {
         }
         await run('coin_transactions', (q) => q.delete().eq('user_id', userId));
         await run('user_coins', (q) => q.delete().eq('user_id', userId));
+        // Every other row tied to the person (likes, subscription and usage rows, notifications, Autopilot, chat links, offers...).
+        // Several hold a foreign key to users(user_id), so they go before the users row (lib/accountRows.js).
+        for (const { table, column } of userRowsFor(userId)) await run(table, (q) => q.delete().eq(column, userId));
         await run('users', (q) => q.delete().eq('user_id', userId));
         // The person's usage events go with the account (best effort: the table may not exist yet, which must never block a deletion).
         await appEvents.deleteForUser(userId);
