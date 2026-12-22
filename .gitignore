@@ -43,3 +43,5 @@ npm-debug.log*
 # Misc
 .claude/
 worker/outcomes.jsonl
+worker/ai-images-ledger.json
+worker/ai-images-ledger.json.tmp
