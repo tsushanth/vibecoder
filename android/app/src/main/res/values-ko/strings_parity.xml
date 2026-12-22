@@ -36,4 +36,13 @@
     <string name="change_plan_direct">계획 건너뛰기</string>
     <string name="change_plan_cancel">취소</string>
     <string name="change_plan_remove_step">%d단계 삭제</string>
+    <string name="visual_edit_select">변경할 요소를 선택하세요</string>
+    <string name="visual_edit_tap_element">앱에서 요소를 탭하세요</string>
+    <string name="visual_edit_selected">선택됨: %s</string>
+    <string name="visual_edit_clear">지우기</string>
+    <string name="visual_edit_text_label">새 텍스트</string>
+    <string name="visual_edit_change_text">텍스트 변경</string>
+    <string name="visual_edit_text_colour">텍스트 색상</string>
+    <string name="visual_edit_background">배경</string>
+    <string name="visual_edit_hint">각 편집은 이 요소에 대한 변경 사항으로 전송되며 변경 1회로 집계됩니다. 아래에 변경 내용을 직접 입력할 수도 있습니다.</string>
 </resources>

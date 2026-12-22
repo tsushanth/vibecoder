@@ -36,4 +36,13 @@
     <string name="change_plan_direct">پلان چھوڑیں</string>
     <string name="change_plan_cancel">منسوخ کریں</string>
     <string name="change_plan_remove_step">مرحلہ %d ہٹائیں</string>
+    <string name="visual_edit_select">تبدیل کرنے کے لیے ایک عنصر منتخب کریں</string>
+    <string name="visual_edit_tap_element">اپنی ایپ میں کسی عنصر پر ٹیپ کریں</string>
+    <string name="visual_edit_selected">منتخب: %s</string>
+    <string name="visual_edit_clear">صاف کریں</string>
+    <string name="visual_edit_text_label">نیا متن</string>
+    <string name="visual_edit_change_text">متن تبدیل کریں</string>
+    <string name="visual_edit_text_colour">متن کا رنگ</string>
+    <string name="visual_edit_background">پس منظر</string>
+    <string name="visual_edit_hint">ہر ترمیم اس عنصر کی تبدیلی کے طور پر بھیجی جاتی ہے اور ایک تبدیلی شمار ہوتی ہے۔ آپ نیچے اس کے لیے تبدیلی ٹائپ بھی کر سکتے ہیں۔</string>
 </resources>

@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Lewati rencana</string>
     <string name="change_plan_cancel">Batal</string>
     <string name="change_plan_remove_step">Hapus langkah %d</string>
+    <string name="visual_edit_select">Pilih elemen yang ingin diubah</string>
+    <string name="visual_edit_tap_element">Ketuk elemen di aplikasi Anda</string>
+    <string name="visual_edit_selected">Dipilih: %s</string>
+    <string name="visual_edit_clear">Hapus</string>
+    <string name="visual_edit_text_label">Teks baru</string>
+    <string name="visual_edit_change_text">Ubah teks</string>
+    <string name="visual_edit_text_colour">Warna teks</string>
+    <string name="visual_edit_background">Latar belakang</string>
+    <string name="visual_edit_hint">Setiap pengeditan dikirim sebagai perubahan pada elemen ini dan dihitung sebagai satu perubahan. Anda juga bisa mengetik perubahan untuknya di bawah.</string>
 </resources>

@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.OpenInBrowser
@@ -105,6 +106,11 @@ fun LivePreviewScreen(
     var tweakText by remember { mutableStateOf(initialTweak.orEmpty()) }
     var tweakCut by remember { mutableStateOf(false) } // the last edit did not fit (PromptLimit)
     var showTweakBar by remember { mutableStateOf(initialTweak != null) }
+    // Visual edit: Select, then a tap on the page picks an element for the panel above the change box (ParityFlags.VISUAL_EDIT, owner only)
+    val visualEdit = com.kreativekoala.vibecoder.util.ParityFlags.VISUAL_EDIT && onFixErrors != null
+    var picking by remember(bundleDir?.absolutePath, previewUrl, reloadTrigger) { mutableStateOf(false) }
+    var picked by remember(bundleDir?.absolutePath, previewUrl, reloadTrigger) { mutableStateOf<PickedElement?>(null) }
+    val onPick: ((PickedElement) -> Unit)? = if (visualEdit) { el -> picked = el; picking = false; showTweakBar = true } else null
     val tweakFocusRequester = remember { FocusRequester() }
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
@@ -365,6 +371,15 @@ fun LivePreviewScreen(
                 }
             },
             actions = {
+                if (visualEdit) {
+                    IconButton(onClick = { picking = !picking; if (picking) picked = null }, enabled = !isTweaking) {
+                        Icon(
+                            Icons.Default.TouchApp,
+                            contentDescription = stringResource(if (picking) R.string.visual_edit_tap_element else R.string.visual_edit_select),
+                            tint = if (picking) VibePurple else TextPrimary
+                        )
+                    }
+                }
                 IconButton(onClick = { reloadTrigger++ }) {
                     Icon(
                         Icons.Default.Refresh,
@@ -552,7 +567,9 @@ fun LivePreviewScreen(
                     .weight(1f)
                     .testTag(PREVIEW_WEB_TAG),
                 reloadTrigger = reloadTrigger,
-                onRuntimeError = onRuntimeError
+                onRuntimeError = onRuntimeError,
+                picking = picking,
+                onPick = onPick
             )
         } else if (bundleDir != null) {
             WebViewComposable(
@@ -562,8 +579,15 @@ fun LivePreviewScreen(
                     .weight(1f)
                     .testTag(PREVIEW_WEB_TAG),
                 reloadTrigger = reloadTrigger,
-                onRuntimeError = onRuntimeError
+                onRuntimeError = onRuntimeError,
+                picking = picking,
+                onPick = onPick
             )
+        }
+
+        if (picking) {
+            Text(stringResource(R.string.visual_edit_tap_element), color = VibePurple, style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.fillMaxWidth().background(DarkSurface).padding(horizontal = 16.dp, vertical = 6.dp))
         }
 
         if (onFixErrors != null && runtimeErrors.isNotEmpty() && !errorsPutAway && !isTweaking) {
@@ -607,6 +631,9 @@ fun LivePreviewScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column {
+                        picked?.let { el ->
+                            VisualEditPanel(el, enabled = !isTweaking, onSend = { words -> picked = null; onTweak(words, VisualEdit.VIA) }, onClear = { picked = null })
+                        }
                         // Phase text during tweak
                         if (isTweaking && tweakPhase.isNotEmpty()) {
                             Text(
@@ -683,7 +710,9 @@ fun LivePreviewScreen(
                                 // Send button
                                 IconButton(
                                     onClick = {
-                                        onTweak(tweakText, if (initialTweak != null && tweakText == initialTweak) "suggestion" else null)
+                                        val el = picked
+                                        if (el != null) { picked = null; onTweak(VisualEdit.scopedChange(tweakText, el), VisualEdit.VIA) }
+                                        else onTweak(tweakText, if (initialTweak != null && tweakText == initialTweak) "suggestion" else null)
                                         tweakText = ""
                                         tweakCut = false
                                     },

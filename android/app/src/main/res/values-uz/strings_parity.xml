@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Rejani o‘tkazib yuborish</string>
     <string name="change_plan_cancel">Bekor qilish</string>
     <string name="change_plan_remove_step">%d-bosqichni olib tashlash</string>
+    <string name="visual_edit_select">O‘zgartirish uchun elementni tanlang</string>
+    <string name="visual_edit_tap_element">Ilovangizdagi elementga bosing</string>
+    <string name="visual_edit_selected">Tanlandi: %s</string>
+    <string name="visual_edit_clear">Tozalash</string>
+    <string name="visual_edit_text_label">Yangi matn</string>
+    <string name="visual_edit_change_text">Matnni o‘zgartirish</string>
+    <string name="visual_edit_text_colour">Matn rangi</string>
+    <string name="visual_edit_background">Fon</string>
+    <string name="visual_edit_hint">Har bir tahrir shu element uchun o‘zgarish sifatida yuboriladi va bitta o‘zgarish hisoblanadi. Quyida u uchun o‘zgarishni yozishingiz ham mumkin.</string>
 </resources>

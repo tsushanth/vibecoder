@@ -36,4 +36,13 @@
     <string name="change_plan_direct">略過計劃</string>
     <string name="change_plan_cancel">取消</string>
     <string name="change_plan_remove_step">移除步驟 %d</string>
+    <string name="visual_edit_select">選取要更改的元素</string>
+    <string name="visual_edit_tap_element">輕按應用程式中的一個元素</string>
+    <string name="visual_edit_selected">已選取:%s</string>
+    <string name="visual_edit_clear">清除</string>
+    <string name="visual_edit_text_label">新文字</string>
+    <string name="visual_edit_change_text">更改文字</string>
+    <string name="visual_edit_text_colour">文字顏色</string>
+    <string name="visual_edit_background">背景</string>
+    <string name="visual_edit_hint">每次編輯都會作為對此元素的更改發送,並計為一次更改。你也可以在下方為它輸入更改內容。</string>
 </resources>

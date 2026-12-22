@@ -7,6 +7,9 @@ import { useGenerationStore } from '@/stores/generationStore';
 import { BuildNotesView } from '@/components/builder/BuildNotesView';
 import { NextStepChips } from '@/components/builder/NextStepChips';
 import { ChangePlanCard } from '@/components/plan/ChangePlanCard';
+import { VisualEditCard } from '@/components/plan/VisualEditCard';
+import { useVisualEditStore } from '@/stores/visualEditStore';
+import { scopedChange } from '@/lib/visualEdit';
 import { api } from '@/lib/api';
 import { changeWithPlan, normalizeChangePlan, shouldPlanChange, type ChangePlan } from '@/lib/planEdit';
 
@@ -14,7 +17,8 @@ import { changeWithPlan, normalizeChangePlan, shouldPlanChange, type ChangePlan 
 const STEPS_HEADING = 'Steps the maker approved for this change:';
 
 interface ChatPanelProps {
-  onTweak: (description: string) => void;
+  /** `via` is 'visual_edit' for a change scoped to a picked element (counted as such), else left out. */
+  onTweak: (description: string, via?: string) => void;
   /** A next-step chip was tapped: the words to send as the change and how they got there. Chips only show when this is given. */
   onNextStep?: (text: string, via: string) => void;
   // Version load is handled by VersionsPopover in the toolbar now, but we
@@ -37,6 +41,7 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft, projectId, use
   const [seenDraft, setSeenDraft] = useState<string | undefined>();
   const [planning, setPlanning] = useState<string | null>(null);
   const [changePlan, setChangePlan] = useState<{ words: string; plan: ChangePlan } | null>(null);
+  const { picked, clear: clearPick } = useVisualEditStore();
   if (draft !== seenDraft) {
     setSeenDraft(draft);
     if (draft && !input) setInput(draft);
@@ -61,6 +66,8 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft, projectId, use
     if (!input.trim() || isGenerating || disabled || planning || changePlan) return;
     const words = input.trim();
     setInput('');
+    // a change for the picked element only: no plan step, the element is named in the words
+    if (picked) { clearPick(); onTweak(scopedChange(words, picked), 'visual_edit'); return; }
     if (!projectId || !userId || !shouldPlanChange(words)) { onTweak(words); return; }
     setPlanning(words);
     let plan: ChangePlan | null = null;
@@ -87,7 +94,7 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft, projectId, use
           maxLength={MAX_CHARS}
           aria-describedby="chat-tweak-count"
           onChange={(e) => setInput(e.target.value)}
-          placeholder={disabled ? t('chat.readOnlyPlaceholder') : t('chat.placeholder')}
+          placeholder={disabled ? t('chat.readOnlyPlaceholder') : picked ? t('parity.visual.placeholder') : t('chat.placeholder')}
           disabled={isGenerating || disabled || isReverting}
           className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-surface px-3 text-foreground outline-none transition placeholder:text-subtle focus:border-accent disabled:opacity-50"
         />
@@ -108,6 +115,15 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft, projectId, use
         {input.length > MAX_CHARS * 0.8 ? t('create.composer.count', { count: input.length, max: MAX_CHARS }) : ''}
       </p>
 
+      {picked && !changePlan && (
+        <VisualEditCard
+          key={`${picked.path}|${picked.text}`}
+          el={picked}
+          disabled={isGenerating || !!disabled || isReverting}
+          onSend={(w) => { clearPick(); onTweak(w, 'visual_edit'); }}
+          onClear={clearPick}
+        />
+      )}
       {planning && (
         <div className="shrink-0 border-b border-border px-3 py-2.5" aria-live="polite">
           <div className="flex items-center gap-2 text-sm">

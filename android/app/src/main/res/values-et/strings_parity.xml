@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Jäta plaan vahele</string>
     <string name="change_plan_cancel">Tühista</string>
     <string name="change_plan_remove_step">Eemalda samm %d</string>
+    <string name="visual_edit_select">Valige muudetav element</string>
+    <string name="visual_edit_tap_element">Puudutage oma rakenduses elementi</string>
+    <string name="visual_edit_selected">Valitud: %s</string>
+    <string name="visual_edit_clear">Tühjenda</string>
+    <string name="visual_edit_text_label">Uus tekst</string>
+    <string name="visual_edit_change_text">Muuda teksti</string>
+    <string name="visual_edit_text_colour">Teksti värv</string>
+    <string name="visual_edit_background">Taust</string>
+    <string name="visual_edit_hint">Iga muudatus saadetakse sellele elemendile muudatusena ja loetakse üheks muudatuseks. Selle jaoks saate muudatuse ka allpool kirjutada.</string>
 </resources>

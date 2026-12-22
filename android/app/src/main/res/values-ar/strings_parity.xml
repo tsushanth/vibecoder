@@ -36,4 +36,13 @@
     <string name="change_plan_direct">تخطَّ الخطة</string>
     <string name="change_plan_cancel">إلغاء</string>
     <string name="change_plan_remove_step">إزالة الخطوة %d</string>
+    <string name="visual_edit_select">اختر عنصرًا لتغييره</string>
+    <string name="visual_edit_tap_element">انقر على عنصر في تطبيقك</string>
+    <string name="visual_edit_selected">المحدد: %s</string>
+    <string name="visual_edit_clear">مسح</string>
+    <string name="visual_edit_text_label">نص جديد</string>
+    <string name="visual_edit_change_text">تغيير النص</string>
+    <string name="visual_edit_text_colour">لون النص</string>
+    <string name="visual_edit_background">الخلفية</string>
+    <string name="visual_edit_hint">يتم إرسال كل تعديل كتغيير لهذا العنصر ويُحتسب كتغيير. يمكنك أيضًا كتابة تغيير له أدناه.</string>
 </resources>

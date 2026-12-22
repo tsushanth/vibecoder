@@ -36,4 +36,13 @@
     <string name="change_plan_direct">प्लान छोड़ें</string>
     <string name="change_plan_cancel">रद्द करें</string>
     <string name="change_plan_remove_step">चरण %d हटाएं</string>
+    <string name="visual_edit_select">बदलने के लिए कोई एलिमेंट चुनें</string>
+    <string name="visual_edit_tap_element">अपने ऐप में किसी एलिमेंट पर टैप करें</string>
+    <string name="visual_edit_selected">चुना गया: %s</string>
+    <string name="visual_edit_clear">साफ़ करें</string>
+    <string name="visual_edit_text_label">नया टेक्स्ट</string>
+    <string name="visual_edit_change_text">टेक्स्ट बदलें</string>
+    <string name="visual_edit_text_colour">टेक्स्ट का रंग</string>
+    <string name="visual_edit_background">बैकग्राउंड</string>
+    <string name="visual_edit_hint">हर बदलाव इस एलिमेंट में बदलाव के रूप में भेजा जाता है और एक बदलाव के रूप में गिना जाता है। आप नीचे इसके लिए कोई बदलाव टाइप भी कर सकते हैं।</string>
 </resources>

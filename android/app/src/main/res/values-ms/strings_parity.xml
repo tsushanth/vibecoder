@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Langkau pelan</string>
     <string name="change_plan_cancel">Batal</string>
     <string name="change_plan_remove_step">Alih keluar langkah %d</string>
+    <string name="visual_edit_select">Pilih elemen untuk diubah</string>
+    <string name="visual_edit_tap_element">Ketik elemen dalam apl anda</string>
+    <string name="visual_edit_selected">Dipilih: %s</string>
+    <string name="visual_edit_clear">Kosongkan</string>
+    <string name="visual_edit_text_label">Teks baharu</string>
+    <string name="visual_edit_change_text">Tukar teks</string>
+    <string name="visual_edit_text_colour">Warna teks</string>
+    <string name="visual_edit_background">Latar belakang</string>
+    <string name="visual_edit_hint">Setiap suntingan dihantar sebagai perubahan pada elemen ini dan dikira sebagai satu perubahan. Anda juga boleh menaip perubahan untuknya di bawah.</string>
 </resources>

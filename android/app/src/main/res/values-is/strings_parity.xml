@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Sleppa áætlun</string>
     <string name="change_plan_cancel">Hætta við</string>
     <string name="change_plan_remove_step">Fjarlægja skref %d</string>
+    <string name="visual_edit_select">Veldu þátt til að breyta</string>
+    <string name="visual_edit_tap_element">Ýttu á þátt í forritinu þínu</string>
+    <string name="visual_edit_selected">Valið: %s</string>
+    <string name="visual_edit_clear">Hreinsa</string>
+    <string name="visual_edit_text_label">Nýr texti</string>
+    <string name="visual_edit_change_text">Breyta texta</string>
+    <string name="visual_edit_text_colour">Textalitur</string>
+    <string name="visual_edit_background">Bakgrunnur</string>
+    <string name="visual_edit_hint">Hver breyting er send sem breyting á þessum þætti og telst sem ein breyting. Þú getur líka slegið inn breytingu fyrir hann hér fyrir neðan.</string>
 </resources>

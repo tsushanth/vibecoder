@@ -21,6 +21,20 @@
       "cancel": "Annuler",
       "removeStep": "Supprimer l'étape {n}",
       "stepLabel": "Étape {n}"
+    },
+    "visual": {
+      "select": "Sélectionner",
+      "tapElement": "Touchez un élément",
+      "selectHint": "Sélectionnez un élément dans l'aperçu pour le modifier",
+      "selected": "Sélectionné :",
+      "clear": "Effacer",
+      "textLabel": "Nouveau texte",
+      "changeText": "Modifier le texte",
+      "textColour": "Couleur du texte",
+      "background": "Arrière-plan",
+      "apply": "Appliquer",
+      "hint": "Chaque modification est envoyée comme un changement pour cet élément et compte comme un changement.",
+      "placeholder": "Décrivez un changement pour cet élément"
     }
   }
 }

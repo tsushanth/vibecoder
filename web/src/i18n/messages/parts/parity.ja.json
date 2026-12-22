@@ -21,6 +21,20 @@
       "cancel": "キャンセル",
       "removeStep": "ステップ{n}を削除",
       "stepLabel": "ステップ {n}"
+    },
+    "visual": {
+      "select": "選択",
+      "tapElement": "要素をタップ",
+      "selectHint": "プレビューで要素を選択すると変更できます",
+      "selected": "選択中:",
+      "clear": "クリア",
+      "textLabel": "新しいテキスト",
+      "changeText": "テキストを変更",
+      "textColour": "文字色",
+      "background": "背景",
+      "apply": "適用",
+      "hint": "編集内容はこの要素への変更として送信され、1回の変更としてカウントされます。",
+      "placeholder": "この要素への変更内容を入力"
     }
   }
 }

@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Пландан өтүү</string>
     <string name="change_plan_cancel">Жокко чыгаруу</string>
     <string name="change_plan_remove_step">%d-кадамды өчүрүү</string>
+    <string name="visual_edit_select">Өзгөртүү үчүн элементти тандаңыз</string>
+    <string name="visual_edit_tap_element">Колдонмоңуздагы элементти таптаңыз</string>
+    <string name="visual_edit_selected">Тандалды: %s</string>
+    <string name="visual_edit_clear">Тазалоо</string>
+    <string name="visual_edit_text_label">Жаңы текст</string>
+    <string name="visual_edit_change_text">Текстти өзгөртүү</string>
+    <string name="visual_edit_text_colour">Текст түсү</string>
+    <string name="visual_edit_background">Фон</string>
+    <string name="visual_edit_hint">Ар бир түзөтүү ушул элементке өзгөртүү катары жөнөтүлөт жана бир өзгөртүү болуп саналат. Өзгөртүүнү төмөнгө да жазсаңыз болот.</string>
 </resources>

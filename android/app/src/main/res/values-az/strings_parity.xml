@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Planı keç</string>
     <string name="change_plan_cancel">Ləğv et</string>
     <string name="change_plan_remove_step">%d nömrəli addımı sil</string>
+    <string name="visual_edit_select">Dəyişmək üçün element seçin</string>
+    <string name="visual_edit_tap_element">Tətbiqinizdə bir elementə toxunun</string>
+    <string name="visual_edit_selected">Seçilib: %s</string>
+    <string name="visual_edit_clear">Təmizlə</string>
+    <string name="visual_edit_text_label">Yeni mətn</string>
+    <string name="visual_edit_change_text">Mətni dəyiş</string>
+    <string name="visual_edit_text_colour">Mətn rəngi</string>
+    <string name="visual_edit_background">Fon</string>
+    <string name="visual_edit_hint">Hər redaktə bu elementə dəyişiklik kimi göndərilir və bir dəyişiklik sayılır. Aşağıda onun üçün dəyişiklik də yaza bilərsiniz.</string>
 </resources>

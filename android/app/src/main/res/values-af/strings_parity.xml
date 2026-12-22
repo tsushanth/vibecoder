@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Slaan die plan oor</string>
     <string name="change_plan_cancel">Kanselleer</string>
     <string name="change_plan_remove_step">Verwyder stap %d</string>
+    <string name="visual_edit_select">Kies \'n element om te verander</string>
+    <string name="visual_edit_tap_element">Tik op \'n element in jou program</string>
+    <string name="visual_edit_selected">Gekies: %s</string>
+    <string name="visual_edit_clear">Maak skoon</string>
+    <string name="visual_edit_text_label">Nuwe teks</string>
+    <string name="visual_edit_change_text">Verander teks</string>
+    <string name="visual_edit_text_colour">Tekskleur</string>
+    <string name="visual_edit_background">Agtergrond</string>
+    <string name="visual_edit_hint">Elke wysiging word as \'n verandering vir hierdie element gestuur en tel as \'n verandering. Jy kan ook hieronder \'n verandering daarvoor tik.</string>
 </resources>

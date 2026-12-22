@@ -10,6 +10,7 @@ import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -31,7 +32,10 @@ fun WebViewComposable(
     modifier: Modifier = Modifier,
     reloadTrigger: Int = 0,
     origin: String = PreviewOrigin.OWN,
-    onRuntimeError: ((String) -> Unit)? = null
+    onRuntimeError: ((String) -> Unit)? = null,
+    /** Visual edit: while true the next tap on the page picks an element for [onPick]. */
+    picking: Boolean = false,
+    onPick: ((PickedElement) -> Unit)? = null
 ) {
     // key on bundleDir path so the WebView is recreated when the bundle changes (e.g. after tweak)
     key(bundleDir.absolutePath) {
@@ -39,6 +43,8 @@ fun WebViewComposable(
         val address = "https://$host/index.html"
         val chrome = rememberFilePickerChromeClient(address)
         chrome.onError = onRuntimeError
+        chrome.onPick = onPick
+        var pickSent by remember { mutableStateOf(false) }
         AndroidView(
             factory = { context ->
                 // The app's own origin stays in the WebView; every other link (WhatsApp, phone, mail, other sites) goes to the system.
@@ -86,6 +92,7 @@ fun WebViewComposable(
                 if (reloadTrigger > 0 && File(bundleDir, "index.html").exists()) {
                     webView.loadUrl(address)
                 }
+                if (picking != pickSent) { pickSent = picking; webView.evaluateJavascript(if (picking) VisualEdit.start() else VisualEdit.stop(), null) }
             },
             modifier = modifier
         )
@@ -115,12 +122,16 @@ fun UrlWebViewComposable(
     url: String,
     modifier: Modifier = Modifier,
     reloadTrigger: Int = 0,
-    onRuntimeError: ((String) -> Unit)? = null
+    onRuntimeError: ((String) -> Unit)? = null,
+    picking: Boolean = false,
+    onPick: ((PickedElement) -> Unit)? = null
 ) {
     var lastReload by remember(url) { mutableIntStateOf(0) }
+    var pickSent by remember(url) { mutableStateOf(false) }
     key(url) {
         val chrome = rememberFilePickerChromeClient(url)
         chrome.onError = onRuntimeError
+        chrome.onPick = onPick
         AndroidView(
             factory = { context ->
                 // The preview's own host stays in the WebView; every other link (WhatsApp, phone, mail, other sites) goes to the system.
@@ -180,6 +191,7 @@ fun UrlWebViewComposable(
                         webView.loadUrl(url)
                     }
                 }
+                if (picking != pickSent) { pickSent = picking; webView.evaluateJavascript(if (picking) VisualEdit.start() else VisualEdit.stop(), null) }
             },
             modifier = modifier
         )

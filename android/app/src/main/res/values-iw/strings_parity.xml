@@ -36,4 +36,13 @@
     <string name="change_plan_direct">דילוג על התוכנית</string>
     <string name="change_plan_cancel">ביטול</string>
     <string name="change_plan_remove_step">הסרת שלב %d</string>
+    <string name="visual_edit_select">בחרו רכיב לשינוי</string>
+    <string name="visual_edit_tap_element">הקישו על רכיב באפליקציה שלכם</string>
+    <string name="visual_edit_selected">נבחר: %s</string>
+    <string name="visual_edit_clear">נקה</string>
+    <string name="visual_edit_text_label">טקסט חדש</string>
+    <string name="visual_edit_change_text">שינוי טקסט</string>
+    <string name="visual_edit_text_colour">צבע הטקסט</string>
+    <string name="visual_edit_background">רקע</string>
+    <string name="visual_edit_hint">כל עריכה נשלחת כשינוי לרכיב הזה ונספרת כשינוי אחד. אפשר גם להקליד למטה שינוי עבורו.</string>
 </resources>

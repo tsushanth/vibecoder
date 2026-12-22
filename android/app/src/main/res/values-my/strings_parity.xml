@@ -36,4 +36,13 @@
     <string name="change_plan_direct">အစီအစဉ်ကို ကျော်ရန်</string>
     <string name="change_plan_cancel">မလုပ်တော့ပါ</string>
     <string name="change_plan_remove_step">အဆင့် %d ကို ဖယ်ရှားရန်</string>
+    <string name="visual_edit_select">ပြောင်းလဲရန် ဒြပ်စင်တစ်ခုကို ရွေးပါ</string>
+    <string name="visual_edit_tap_element">သင့်အက်ပ်ရှိ ဒြပ်စင်တစ်ခုကို တို့ပါ</string>
+    <string name="visual_edit_selected">ရွေးထားသည်- %s</string>
+    <string name="visual_edit_clear">ရှင်းလင်းရန်</string>
+    <string name="visual_edit_text_label">စာသားအသစ်</string>
+    <string name="visual_edit_change_text">စာသားပြောင်းရန်</string>
+    <string name="visual_edit_text_colour">စာသားအရောင်</string>
+    <string name="visual_edit_background">နောက်ခံ</string>
+    <string name="visual_edit_hint">တည်းဖြတ်မှုတိုင်းကို ဤဒြပ်စင်အတွက် ပြောင်းလဲမှုတစ်ခုအဖြစ် ပို့ပြီး ပြောင်းလဲမှုတစ်ခုအဖြစ် ရေတွက်ပါသည်။ ၎င်းအတွက် ပြောင်းလဲမှုကို အောက်တွင်လည်း ရိုက်ထည့်နိုင်ပါသည်။</string>
 </resources>

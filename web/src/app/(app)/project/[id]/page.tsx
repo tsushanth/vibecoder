@@ -705,11 +705,11 @@ export default function ProjectBuilderPage() {
         <div className="hidden md:flex flex-1 min-h-0">
           <Group orientation="vertical" className="w-full">
             <Panel defaultSize="55%" minSize="25%">
-              <PreviewPane projectId={isOwner ? id : null} publishedUrl={project.publishedUrl} onFixErrors={isOwner ? fixErrors : undefined} fixDisabled={genStore.isGenerating || store.isReverting} />
+              <PreviewPane visualEdit={isOwner} projectId={isOwner ? id : null} publishedUrl={project.publishedUrl} onFixErrors={isOwner ? fixErrors : undefined} fixDisabled={genStore.isGenerating || store.isReverting} />
             </Panel>
             <Separator className="h-1 bg-border hover:bg-accent transition" />
             <Panel defaultSize="45%" minSize="25%" maxSize="75%">
-              <ChatPanel onTweak={handleTweak} onNextStep={(text, via) => handleTweak(text, undefined, via)} onLoadVersion={handleLoadVersion} disabled={!isOwner} draft={changeDraft} projectId={isOwner ? id : undefined} userId={isOwner ? user?.id : undefined} />
+              <ChatPanel onTweak={(text, via) => handleTweak(text, undefined, via)} onNextStep={(text, via) => handleTweak(text, undefined, via)} onLoadVersion={handleLoadVersion} disabled={!isOwner} draft={changeDraft} projectId={isOwner ? id : undefined} userId={isOwner ? user?.id : undefined} />
             </Panel>
           </Group>
         </div>
@@ -717,10 +717,10 @@ export default function ProjectBuilderPage() {
         {/* Phones: preview on top, the change box fixed below. */}
         <div className="flex md:hidden flex-1 min-h-0 flex-col">
           <div className="flex-1 min-h-0">
-            <PreviewPane projectId={isOwner ? id : null} publishedUrl={project.publishedUrl} onFixErrors={isOwner ? fixErrors : undefined} fixDisabled={genStore.isGenerating || store.isReverting} />
+            <PreviewPane visualEdit={isOwner} projectId={isOwner ? id : null} publishedUrl={project.publishedUrl} onFixErrors={isOwner ? fixErrors : undefined} fixDisabled={genStore.isGenerating || store.isReverting} />
           </div>
           <div className="shrink-0 h-[45vh] border-t border-border flex flex-col">
-            <ChatPanel onTweak={handleTweak} onNextStep={(text, via) => handleTweak(text, undefined, via)} onLoadVersion={handleLoadVersion} disabled={!isOwner} draft={changeDraft} projectId={isOwner ? id : undefined} userId={isOwner ? user?.id : undefined} />
+            <ChatPanel onTweak={(text, via) => handleTweak(text, undefined, via)} onNextStep={(text, via) => handleTweak(text, undefined, via)} onLoadVersion={handleLoadVersion} disabled={!isOwner} draft={changeDraft} projectId={isOwner ? id : undefined} userId={isOwner ? user?.id : undefined} />
           </div>
         </div>
 

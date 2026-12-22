@@ -36,4 +36,13 @@
     <string name="change_plan_direct">ਯੋਜਨਾ ਛੱਡੋ</string>
     <string name="change_plan_cancel">ਰੱਦ ਕਰੋ</string>
     <string name="change_plan_remove_step">ਕਦਮ %d ਹਟਾਓ</string>
+    <string name="visual_edit_select">ਬਦਲਣ ਲਈ ਇੱਕ ਤੱਤ ਚੁਣੋ</string>
+    <string name="visual_edit_tap_element">ਆਪਣੀ ਐਪ ਵਿੱਚ ਕਿਸੇ ਤੱਤ \'ਤੇ ਟੈਪ ਕਰੋ</string>
+    <string name="visual_edit_selected">ਚੁਣਿਆ ਗਿਆ: %s</string>
+    <string name="visual_edit_clear">ਸਾਫ਼ ਕਰੋ</string>
+    <string name="visual_edit_text_label">ਨਵਾਂ ਟੈਕਸਟ</string>
+    <string name="visual_edit_change_text">ਟੈਕਸਟ ਬਦਲੋ</string>
+    <string name="visual_edit_text_colour">ਟੈਕਸਟ ਦਾ ਰੰਗ</string>
+    <string name="visual_edit_background">ਬੈਕਗ੍ਰਾਊਂਡ</string>
+    <string name="visual_edit_hint">ਹਰ ਸੰਪਾਦਨ ਇਸ ਤੱਤ ਲਈ ਤਬਦੀਲੀ ਵਜੋਂ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ ਅਤੇ ਇੱਕ ਤਬਦੀਲੀ ਵਜੋਂ ਗਿਣਿਆ ਜਾਂਦਾ ਹੈ। ਤੁਸੀਂ ਹੇਠਾਂ ਇਸ ਲਈ ਤਬਦੀਲੀ ਟਾਈਪ ਵੀ ਕਰ ਸਕਦੇ ਹੋ।</string>
 </resources>

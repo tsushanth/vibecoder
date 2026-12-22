@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Sari peste plan</string>
     <string name="change_plan_cancel">Anulează</string>
     <string name="change_plan_remove_step">Elimină pasul %d</string>
+    <string name="visual_edit_select">Selectează un element de modificat</string>
+    <string name="visual_edit_tap_element">Atinge un element din aplicația ta</string>
+    <string name="visual_edit_selected">Selectat: %s</string>
+    <string name="visual_edit_clear">Șterge</string>
+    <string name="visual_edit_text_label">Text nou</string>
+    <string name="visual_edit_change_text">Schimbă textul</string>
+    <string name="visual_edit_text_colour">Culoarea textului</string>
+    <string name="visual_edit_background">Fundal</string>
+    <string name="visual_edit_hint">Fiecare editare este trimisă ca o modificare a acestui element și contează ca o modificare. Poțiscrie și mai jos o modificare pentru el.</string>
 </resources>

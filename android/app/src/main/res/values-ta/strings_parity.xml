@@ -36,4 +36,13 @@
     <string name="change_plan_direct">திட்டத்தைத் தவிர்</string>
     <string name="change_plan_cancel">ரத்துசெய்</string>
     <string name="change_plan_remove_step">படி %d ஐ நீக்கு</string>
+    <string name="visual_edit_select">மாற்ற ஒரு உறுப்பைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="visual_edit_tap_element">உங்கள் ஆப்ஸில் ஒரு உறுப்பைத் தட்டவும்</string>
+    <string name="visual_edit_selected">தேர்ந்தெடுத்தது: %s</string>
+    <string name="visual_edit_clear">அழி</string>
+    <string name="visual_edit_text_label">புதிய உரை</string>
+    <string name="visual_edit_change_text">உரையை மாற்று</string>
+    <string name="visual_edit_text_colour">உரையின் நிறம்</string>
+    <string name="visual_edit_background">பின்னணி</string>
+    <string name="visual_edit_hint">ஒவ்வொரு திருத்தமும் இந்த உறுப்புக்கான மாற்றமாக அனுப்பப்படும், மேலும் ஒரு மாற்றமாக கணக்கிடப்படும். கீழே அதற்கான மாற்றத்தையும் தட்டச்சு செய்யலாம்.</string>
 </resources>

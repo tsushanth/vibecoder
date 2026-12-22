@@ -36,4 +36,13 @@
     <string name="change_plan_direct">ຂ້າມແຜນ</string>
     <string name="change_plan_cancel">ຍົກເລີກ</string>
     <string name="change_plan_remove_step">ລຶບຂັ້ນຕອນ %d</string>
+    <string name="visual_edit_select">ເລືອກອົງປະກອບທີ່ຈະປ່ຽນ</string>
+    <string name="visual_edit_tap_element">ແຕະອົງປະກອບໃນແອັບຂອງທ່ານ</string>
+    <string name="visual_edit_selected">ເລືອກແລ້ວ: %s</string>
+    <string name="visual_edit_clear">ລຶບ</string>
+    <string name="visual_edit_text_label">ຂໍ້ຄວາມໃໝ່</string>
+    <string name="visual_edit_change_text">ປ່ຽນຂໍ້ຄວາມ</string>
+    <string name="visual_edit_text_colour">ສີຂໍ້ຄວາມ</string>
+    <string name="visual_edit_background">ພື້ນຫຼັງ</string>
+    <string name="visual_edit_hint">ການແກ້ໄຂແຕ່ລະຄັ້ງຖືກສົ່ງເປັນການປ່ຽນແປງຂອງອົງປະກອບນີ້ ແລະ ນັບເປັນການປ່ຽນແປງໜຶ່ງຄັ້ງ. ທ່ານຍັງສາມາດພິມການປ່ຽນແປງສຳລັບມັນຢູ່ດ້ານລຸ່ມໄດ້ນຳ.</string>
 </resources>

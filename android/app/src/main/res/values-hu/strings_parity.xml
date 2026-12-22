@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Terv kihagyása</string>
     <string name="change_plan_cancel">Mégse</string>
     <string name="change_plan_remove_step">%d. lépés eltávolítása</string>
+    <string name="visual_edit_select">Válassz ki egy módosítandó elemet</string>
+    <string name="visual_edit_tap_element">Koppints egy elemre az alkalmazásodban</string>
+    <string name="visual_edit_selected">Kiválasztva: %s</string>
+    <string name="visual_edit_clear">Törlés</string>
+    <string name="visual_edit_text_label">Új szöveg</string>
+    <string name="visual_edit_change_text">Szöveg módosítása</string>
+    <string name="visual_edit_text_colour">Szövegszín</string>
+    <string name="visual_edit_background">Háttér</string>
+    <string name="visual_edit_hint">Minden szerkesztés módosításként kerül elküldésre ehhez az elemhez, és egy módosításnak számít. Lent be is írhatsz hozzá egy módosítást.</string>
 </resources>

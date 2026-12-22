@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Hopp over planen</string>
     <string name="change_plan_cancel">Avbryt</string>
     <string name="change_plan_remove_step">Fjern trinn %d</string>
+    <string name="visual_edit_select">Velg et element du vil endre</string>
+    <string name="visual_edit_tap_element">Trykk på et element i appen din</string>
+    <string name="visual_edit_selected">Valgt: %s</string>
+    <string name="visual_edit_clear">Tøm</string>
+    <string name="visual_edit_text_label">Ny tekst</string>
+    <string name="visual_edit_change_text">Endre tekst</string>
+    <string name="visual_edit_text_colour">Tekstfarge</string>
+    <string name="visual_edit_background">Bakgrunn</string>
+    <string name="visual_edit_hint">Hver redigering sendes som en endring av dette elementet og teller som én endring. Du kan også skrive inn en endring for det nedenfor.</string>
 </resources>

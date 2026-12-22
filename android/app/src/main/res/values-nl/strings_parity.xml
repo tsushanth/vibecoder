@@ -36,4 +36,13 @@
     <string name="change_plan_direct">Plan overslaan</string>
     <string name="change_plan_cancel">Annuleren</string>
     <string name="change_plan_remove_step">Stap %d verwijderen</string>
+    <string name="visual_edit_select">Selecteer een element om te wijzigen</string>
+    <string name="visual_edit_tap_element">Tik op een element in je app</string>
+    <string name="visual_edit_selected">Geselecteerd: %s</string>
+    <string name="visual_edit_clear">Wissen</string>
+    <string name="visual_edit_text_label">Nieuwe tekst</string>
+    <string name="visual_edit_change_text">Tekst wijzigen</string>
+    <string name="visual_edit_text_colour">Tekstkleur</string>
+    <string name="visual_edit_background">Achtergrond</string>
+    <string name="visual_edit_hint">Elke bewerking wordt als wijziging naar dit element gestuurd en telt als een wijziging. Je kunt hieronder ook zelf een wijziging ervoor typen.</string>
 </resources>

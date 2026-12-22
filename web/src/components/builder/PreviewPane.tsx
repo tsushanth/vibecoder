@@ -8,6 +8,8 @@ import { PREVIEW_HELLO, reportingUrl, shortError, withErrorReporter, type Previe
 import { usePreviewErrors } from '@/lib/usePreviewErrors';
 import type { ProjectSiteResponse } from '@/types/api';
 import { useProjectStore } from '@/stores/projectStore';
+import { useVisualEditStore } from '@/stores/visualEditStore';
+import { PICK_START, PICK_STOP, readPickMessage } from '@/lib/visualEdit';
 import { useUIStore } from '@/stores/uiStore';
 import { cn } from '@/lib/utils';
 
@@ -43,6 +45,8 @@ interface PreviewPaneProps {
   onFixErrors?: (errors: PreviewError[]) => void;
   /** A change is running or the app is not saved yet. */
   fixDisabled?: boolean;
+  /** Shows "Select" (visual edit): the picked element goes to the ChatPanel beside this pane. Needs onFixErrors (the reporter). */
+  visualEdit?: boolean;
 }
 
 /** The project's own site, asked for again whenever the shown build changes. */
@@ -63,7 +67,7 @@ function inlineDocument(html: string, capture: boolean) {
   return capture && typeof window !== 'undefined' ? withErrorReporter(shimmed, window.location.origin) : shimmed;
 }
 
-export function PreviewPane({ onClose, actions, projectId, publishedUrl, onFixErrors, fixDisabled }: PreviewPaneProps = {}) {
+export function PreviewPane({ onClose, actions, projectId, publishedUrl, onFixErrors, fixDisabled, visualEdit = false }: PreviewPaneProps = {}) {
   const t = useTranslations();
   const { previewHtml, extractedFiles } = useProjectStore();
   const { previewDevice, setPreviewDevice } = useUIStore();
@@ -83,6 +87,28 @@ export function PreviewPane({ onClose, actions, projectId, publishedUrl, onFixEr
   const { errors, dismiss } = usePreviewErrors(iframeRef, frameKey, capture, projectId ?? null);
 
   const toolButton = 'flex h-10 w-10 items-center justify-center rounded-lg transition';
+
+  // Visual edit (owner only, needs the reporter in the frame): ask the frame to pick the next tapped element.
+  const { picking, picked, setPicking, setPicked, clear: clearPick } = useVisualEditStore();
+  // a new page in the frame (a change landed, a reload) or leaving the pane: the pick is stale
+  useEffect(() => () => clearPick(), [frameKey, clearPick]);
+  const frameOrigin = siteUrl ? new URL(siteUrl).origin : '*';
+  useEffect(() => {
+    if (!capture) return;
+    // the highlight stays on a picked element; asking again or clearing the pick takes it away
+    if (picking) iframeRef.current?.contentWindow?.postMessage(PICK_START, frameOrigin);
+    else if (!picked) iframeRef.current?.contentWindow?.postMessage(PICK_STOP, frameOrigin);
+  }, [picking, picked, capture, frameOrigin, frameKey]);
+  useEffect(() => {
+    if (!capture) return;
+    const onMessage = (e: MessageEvent) => {
+      if (!iframeRef.current || e.source !== iframeRef.current.contentWindow) return;
+      const el = readPickMessage(e.data);
+      if (el) setPicked(el);
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [capture, setPicked]);
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-card">
@@ -105,6 +131,20 @@ export function PreviewPane({ onClose, actions, projectId, publishedUrl, onFixEr
         </div>
         <div className="flex items-center gap-1">
           {actions}
+          {capture && visualEdit && previewHtml && (
+            <button
+              type="button"
+              onClick={() => setPicking(!picking)}
+              aria-pressed={picking}
+              className={cn('flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium transition', picking ? 'bg-accent text-white' : 'text-muted hover:bg-surface hover:text-foreground')}
+              title={t('parity.visual.selectHint')}
+            >
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 4l7 17 2.5-7.5L21 11 4 4z" />
+              </svg>
+              <span className="hidden sm:inline">{picking ? t('parity.visual.tapElement') : t('parity.visual.select')}</span>
+            </button>
+          )}
           <div className="hidden items-center gap-0.5 rounded-lg bg-surface p-0.5 sm:flex" role="group" aria-label={t('create.preview.device')}>
             {DEVICES.map((d) => (
               <button
@@ -166,6 +206,7 @@ export function PreviewPane({ onClose, actions, projectId, publishedUrl, onFixEr
               onLoad={() => {
                 // the reporter in the frame keeps what it saw until it is greeted; the inline copy has no origin to name
                 if (capture) iframeRef.current?.contentWindow?.postMessage(PREVIEW_HELLO, siteUrl ? new URL(siteUrl).origin : '*');
+                if (capture && picking) iframeRef.current?.contentWindow?.postMessage(PICK_START, siteUrl ? new URL(siteUrl).origin : '*');
               }}
               className="h-full w-full border-0"
               title={t('create.preview.title')}

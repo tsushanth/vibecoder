@@ -36,4 +36,13 @@
     <string name="change_plan_direct">გეგმის გამოტოვება</string>
     <string name="change_plan_cancel">გაუქმება</string>
     <string name="change_plan_remove_step">ნაბიჯის %d წაშლა</string>
+    <string name="visual_edit_select">აირჩიეთ ელემენტი შესაცვლელად</string>
+    <string name="visual_edit_tap_element">შეეხეთ ელემენტს თქვენს აპში</string>
+    <string name="visual_edit_selected">არჩეულია: %s</string>
+    <string name="visual_edit_clear">გასუფთავება</string>
+    <string name="visual_edit_text_label">ახალი ტექსტი</string>
+    <string name="visual_edit_change_text">ტექსტის შეცვლა</string>
+    <string name="visual_edit_text_colour">ტექსტის ფერი</string>
+    <string name="visual_edit_background">ფონი</string>
+    <string name="visual_edit_hint">ყოველი რედაქტირება იგზავნება ამ ელემენტის ცვლილებად და ითვლება ერთ ცვლილებად. ცვლილების აღწერა ქვემოთაც შეგიძლიათ ჩაწეროთ.</string>
 </resources>
