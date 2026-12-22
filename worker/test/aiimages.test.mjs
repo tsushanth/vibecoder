@@ -231,3 +231,20 @@ test('requests that call for pictures get the plain rule; others the soft one; t
     const r = withAiImageRules('- No external dependencies: no CDNs, no external APIs, no external fonts/images', true);
     assert.match(r, /images\/ are local files and allowed/);
 });
+
+test('the ledger is written in place when a temporary file cannot be created next to it; summary says whether it was saved', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aiimg-'));
+    const file = path.join(dir, 'ledger.json');
+    fs.writeFileSync(file, '{}');
+    fs.mkdirSync(`${file}.tmp`); // a directory where the temporary file would go: writing it fails
+    const config = cfg();
+    const a = createImageLedger({ file, config });
+    a.count('builds');
+    assert.equal(a.summary().saved, true);
+    assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).builds, 1);
+    const b = createImageLedger({ file: path.join(dir, 'missing', 'x.json'), config });
+    b.count('builds');
+    assert.equal(b.summary().saved, false);
+    assert.equal(b.summary().builds, 1);
+    fs.rmSync(dir, { recursive: true, force: true });
+});

@@ -144,6 +144,7 @@ const fresh = (day) => ({ day, spentUsd: 0, reservedUsd: 0, generated: 0, failed
  */
 export function createImageLedger({ file = null, now = () => Date.now(), config } = {}) {
     let s = null;
+    let saved = null; // whether the last write of the file worked (null: nothing written yet)
     const load = () => {
         const day = dayOf(now());
         if (s && s.day === day) return s;
@@ -154,12 +155,17 @@ export function createImageLedger({ file = null, now = () => Date.now(), config 
     };
     const save = () => {
         if (!file) return;
+        const { reservedUsd, ...keep } = s;
+        const text = JSON.stringify(keep);
         try {
-            const { reservedUsd, ...keep } = s;
             const tmp = `${file}.tmp`;
-            fs.writeFileSync(tmp, JSON.stringify(keep));
+            fs.writeFileSync(tmp, text);
             fs.renameSync(tmp, file);
-        } catch { /* the cap still holds in memory for this process */ }
+            saved = true;
+        } catch {
+            // a folder the worker may not create files in (box231's worker folder): write the file in place instead
+            try { fs.writeFileSync(file, text); saved = true; } catch { saved = false; } // the cap still holds in memory for this process
+        }
     };
     const user = (key) => (s.users[key] ||= { images: 0, inFlight: 0 });
     return {
@@ -196,7 +202,7 @@ export function createImageLedger({ file = null, now = () => Date.now(), config 
         },
         count(field, n = 1) { load(); s[field] = (s[field] || 0) + n; save(); },
         /** Counts and money for the day; no user keys. */
-        summary() { load(); const { users, ...rest } = s; return { ...rest, users: Object.keys(users).length, dailyUsd: config.dailyUsd, perBuild: config.perBuild, perUserDay: config.perUserDay }; },
+        summary() { load(); const { users, ...rest } = s; return { ...rest, reservedUsd: Math.round(s.reservedUsd * 1e6) / 1e6, users: Object.keys(users).length, dailyUsd: config.dailyUsd, perBuild: config.perBuild, perUserDay: config.perUserDay, saved }; },
     };
 }
 
