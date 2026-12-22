@@ -54,13 +54,35 @@ export function aiImagesConfig(env = process.env) {
 
 export const AI_IMAGE_RULES = `
 ## Pictures made for this app (new apps)
-When the app clearly needs real pictures that no local photo covers (a hero picture, product photos, an illustration of a place or a dish), you may ask for up to 3 pictures made for it:
+Real pictures can be made for this app, up to 3. Use them, instead of SVG, CSS or emoji art, when the request mentions pictures, photos or images, or when the app is a landing page, shop, menu, portfolio, listing, gallery or blog where pictures matter: the hero picture first, then the main items that no local photo covers. This overrides the rule to keep all assets inline, for these files only.
 - Refer to each one as images/<name>.jpg (name: lowercase letters, digits and hyphens, for example images/hero.jpg), in <img src="images/hero.jpg" alt="..."> with a real alt text, or in CSS as url("images/hero.jpg"). Give each a fixed shape (for example width:100%; aspect-ratio:16/9; object-fit:cover).
 - Describe every picture you use in a file images.json: {"hero": {"shows": "what the picture shows, in English, 5 to 40 words", "shape": "wide"}}. shape is wide, square or tall.
 - Describe scenes, objects, food, products, places or illustrations. No words, letters or numbers in the picture, no logos or brands, no real or famous people, no children, nothing violent, sexual, hateful or dangerous. Any people are anonymous adults in the background.
-- Only where pictures help: a game, tool, calculator or tracker usually needs none, and drawn art (SVG, CSS, canvas) stays right for icons, charts and game graphics. images/<name>.jpg is the one exception to any rule against image files; never any other image URL.
+- A game, tool, calculator or tracker usually needs none, and drawn art (SVG, CSS, canvas) stays right for icons, charts and game graphics. Never any other image URL.
 `;
-export const withAiImageRules = (rules, on) => (on ? `${rules}\n${AI_IMAGE_RULES}` : rules);
+const NO_EXTERNAL = 'no external fonts/images';
+/** The project rules with the picture section added; the base rule against external images is told that images/ files are local. */
+export const withAiImageRules = (rules, on) => (on ? `${String(rules).replace(NO_EXTERNAL, `${NO_EXTERNAL} (the pictures made for this app under images/ are local files and allowed)`)}\n${AI_IMAGE_RULES}` : rules);
+
+// The closing rules of the build request (lib/generate.js BUILD_RULES) say "all assets inline"; read last, they won over the project rules
+// (two test builds of a tea shop asked for no pictures). This line goes after them, in the same place as the backend plan's rule.
+export const INLINE_LINE = '- All assets inline (SVG, CSS, canvas), no external resources';
+export const INLINE_LINE_IMAGES = '- All assets inline (SVG, CSS, canvas), no external resources, except the pictures made for this app (images/<name>.jpg)';
+export const AI_IMAGE_TURN_RULE = '- Pictures: up to 3 pictures can be made for this app. Refer to each as images/<name>.jpg and describe each in images.json, as the project rules say. Use them for the hero and the main items when the request mentions pictures, photos or images, or the app is a landing page, shop, menu, portfolio, gallery or blog; not for icons, charts or game graphics.';
+// A request that names pictures, or a kind of app that is mostly pictures. With a soft rule alone, three test builds that asked for photos
+// (tea shop, bakery) came back with SVG art and no pictures, so for these the build request says so plainly.
+const PICTURE_WORDS = /\b(photos?|photograph\w*|pictures?|pics|images?|imagery|hero|gallery|portfolio|landing|lookbook|catalog(?:ue)?|fotos?|imagen(?:es)?|imagens?|bilder?|immagini|immagine)\b/iu;
+const PICTURE_KINDS = /\b(shop|store|boutique|bakery|caf[eé]|coffee|restaurant|menu|bistro|bar|hotel|b&b|travel|tour|real estate|property|listing|florist|salon|spa|studio|wedding|event|venue|recipe|blog|tienda|panader[ií]a|restaurante|loja|padaria|boulangerie|laden|b[äa]ckerei)\b/iu;
+export function wantsPictures(words) { const t = String(words || ''); return PICTURE_WORDS.test(t) || PICTURE_KINDS.test(t); }
+export const AI_IMAGE_MUST_RULE = '- Pictures: this request calls for pictures. Write images.json with 1 to 3 entries (the hero picture first, then the main items) and show each one as images/<name>.jpg, as the project rules say, instead of drawing those pictures with SVG, CSS or emoji. Local photos/<name>.jpg stay right for items they match.';
+
+/** The build request's data turn (lib/generate.js `data`) with the picture line added; the backend plan's own replacement wins when it has one. */
+export function withAiImageTurn(turn, on, words = '') {
+    if (!on) return turn ?? null;
+    const rule = wantsPictures(words) ? AI_IMAGE_MUST_RULE : AI_IMAGE_TURN_RULE;
+    if (!turn) return { replace: [INLINE_LINE, INLINE_LINE_IMAGES], rule };
+    return { ...turn, rule: [turn.rule, rule].filter(Boolean).join('\n') };
+}
 
 // Best effort: a description that names any of these is not sent and gets a placeholder. The image providers moderate too.
 const REFUSE = [
@@ -205,12 +227,12 @@ export async function requestImage({ apiKey, baseUrl = 'https://openrouter.ai/ap
 }
 
 /**
- * The picture made small enough to ship (at most 900 px on its long side, JPEG) with all metadata removed, using ImageMagick.
+ * The picture made small enough to ship (at most 800 px on its long side, JPEG) with all metadata removed, using ImageMagick.
  * Without ImageMagick, a JPEG that is already small enough is kept with its metadata stripped (lib/refimage.js); anything else is null.
  */
 export function shrinkImage(bytes, { run = spawnSync } = {}) {
     try {
-        const r = run('convert', ['-', '-auto-orient', '-strip', '-resize', '900x900>', '-sampling-factor', '4:2:0', '-interlace', 'JPEG', '-quality', '74', 'jpg:-'], { input: bytes, timeout: 15000, maxBuffer: 8 * 1024 * 1024 });
+        const r = run('convert', ['-', '-auto-orient', '-strip', '-resize', '800x800>', '-sampling-factor', '4:2:0', '-interlace', 'JPEG', '-quality', '72', 'jpg:-'], { input: bytes, timeout: 15000, maxBuffer: 8 * 1024 * 1024 });
         const out = r?.stdout;
         if (r?.status === 0 && Buffer.isBuffer(out) && out.length > 100 && out[0] === 0xff && out[1] === 0xd8 && out.length <= MAX_OUT_BYTES) return out;
     } catch { /* fall through */ }
