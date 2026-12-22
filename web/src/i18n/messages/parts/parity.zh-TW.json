@@ -1,0 +1,26 @@
+{
+  "parity": {
+    "plan": {
+      "editPlan": "修改計畫",
+      "summaryLabel": "應用程式簡介",
+      "featuresLabel": "功能",
+      "featureLabel": "功能 {n}",
+      "removeFeature": "移除{feature}",
+      "addFeature": "新增",
+      "addFeaturePlaceholder": "再新增一個功能",
+      "styleLabel": "風格",
+      "buildEdited": "依我的修改建置",
+      "cancelEdit": "返回計畫",
+      "justBuild": "略過計畫，直接建置"
+    },
+    "changePlan": {
+      "thinking": "正在規劃這次修改",
+      "title": "我會這樣進行修改",
+      "go": "進行此修改",
+      "direct": "略過計畫",
+      "cancel": "取消",
+      "removeStep": "移除步驟 {n}",
+      "stepLabel": "步驟 {n}"
+    }
+  }
+}

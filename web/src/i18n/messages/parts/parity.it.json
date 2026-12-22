@@ -1,0 +1,26 @@
+{
+  "parity": {
+    "plan": {
+      "editPlan": "Modifica il piano",
+      "summaryLabel": "Che cos'è l'app",
+      "featuresLabel": "Funzionalità",
+      "featureLabel": "Funzionalità {n}",
+      "removeFeature": "Rimuovi {feature}",
+      "addFeature": "Aggiungi",
+      "addFeaturePlaceholder": "Aggiungi un'altra funzionalità",
+      "styleLabel": "Stile",
+      "buildEdited": "Crea con le mie modifiche",
+      "cancelEdit": "Torna al piano",
+      "justBuild": "Salta il piano e crea"
+    },
+    "changePlan": {
+      "thinking": "Sto pianificando questa modifica",
+      "title": "Ecco come farò questa modifica",
+      "go": "Applica questa modifica",
+      "direct": "Salta il piano",
+      "cancel": "Annulla",
+      "removeStep": "Rimuovi il passaggio {n}",
+      "stepLabel": "Passaggio {n}"
+    }
+  }
+}

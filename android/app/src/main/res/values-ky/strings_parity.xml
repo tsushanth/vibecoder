@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Код азыр жеткиликсиз. Кийинчерээк кайра аракет кылыңыз.</string>
     <string name="code_error_network">Байланыш жок. Интернетти текшерип, кайра аракет кылыңыз.</string>
     <string name="code_error_unknown">Бир нерсе туура эмес болду. Кайра аракет кылыңыз.</string>
+    <string name="plan_edit_open">Планды өзгөртүү</string>
+    <string name="plan_edit_summary">Колдонмо эмне экени</string>
+    <string name="plan_edit_features">Функциялар</string>
+    <string name="plan_edit_remove_feature">%d-функцияны өчүрүү</string>
+    <string name="plan_edit_add">Кошуу</string>
+    <string name="plan_edit_add_placeholder">Дагы бир функция кошуңуз</string>
+    <string name="plan_edit_style">Стиль</string>
+    <string name="plan_edit_build">Өзгөртүүлөр менен куруу</string>
+    <string name="plan_edit_cancel">Планга кайтуу</string>
+    <string name="plan_skip">Пландан өтүп, куруу</string>
+    <string name="change_plan_thinking">Бул өзгөртүү пландалууда…</string>
+    <string name="change_plan_title">Бул өзгөртүүнү ушундай жасайм</string>
+    <string name="change_plan_go">Өзгөртүүнү киргизүү</string>
+    <string name="change_plan_direct">Пландан өтүү</string>
+    <string name="change_plan_cancel">Жокко чыгаруу</string>
+    <string name="change_plan_remove_step">%d-кадамды өчүрүү</string>
 </resources>

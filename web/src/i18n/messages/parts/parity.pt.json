@@ -1,0 +1,26 @@
+{
+  "parity": {
+    "plan": {
+      "editPlan": "Alterar o plano",
+      "summaryLabel": "O que é o app",
+      "featuresLabel": "Recursos",
+      "featureLabel": "Recurso {n}",
+      "removeFeature": "Remover {feature}",
+      "addFeature": "Adicionar",
+      "addFeaturePlaceholder": "Adicione outro recurso",
+      "styleLabel": "Estilo",
+      "buildEdited": "Criar com minhas alterações",
+      "cancelEdit": "Voltar ao plano",
+      "justBuild": "Pular o plano e criar"
+    },
+    "changePlan": {
+      "thinking": "Planejando esta alteração",
+      "title": "Veja como vou fazer esta alteração",
+      "go": "Fazer esta alteração",
+      "direct": "Pular o plano",
+      "cancel": "Cancelar",
+      "removeStep": "Remover a etapa {n}",
+      "stepLabel": "Etapa {n}"
+    }
+  }
+}

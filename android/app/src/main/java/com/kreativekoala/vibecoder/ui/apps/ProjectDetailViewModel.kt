@@ -448,6 +448,11 @@ class ProjectDetailViewModel @Inject constructor(
     }
 
     /** The person emptied the change box: the words that did not go through are no longer wanted. */
+    /** A change whose plan was cancelled: its words go back in the box, unsent. */
+    fun restoreTweakDraft(words: String) {
+        _uiState.update { it.copy(tweakDraft = words) }
+    }
+
     fun dropTweakDraft() {
         _uiState.value.project?.id?.let { UnsentTweak.forget(appContext, it) }
         _uiState.update { it.copy(tweakDraft = null) }

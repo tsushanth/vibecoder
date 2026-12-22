@@ -1,0 +1,26 @@
+{
+  "parity": {
+    "plan": {
+      "editPlan": "Change the plan",
+      "summaryLabel": "What the app is",
+      "featuresLabel": "Features",
+      "featureLabel": "Feature {n}",
+      "removeFeature": "Remove {feature}",
+      "addFeature": "Add",
+      "addFeaturePlaceholder": "Add another feature",
+      "styleLabel": "Style",
+      "buildEdited": "Build with my changes",
+      "cancelEdit": "Back to the plan",
+      "justBuild": "Skip the plan and build"
+    },
+    "changePlan": {
+      "thinking": "Planning this change",
+      "title": "Here is how I will make this change",
+      "go": "Make this change",
+      "direct": "Skip the plan",
+      "cancel": "Cancel",
+      "removeStep": "Remove step {n}",
+      "stepLabel": "Step {n}"
+    }
+  }
+}

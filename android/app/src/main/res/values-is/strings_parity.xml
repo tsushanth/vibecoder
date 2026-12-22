@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Kóðinn er ekki tiltækur núna. Reyndu aftur síðar.</string>
     <string name="code_error_network">Engin tenging. Athugaðu netið og reyndu aftur.</string>
     <string name="code_error_unknown">Eitthvað fór úrskeiðis. Reyndu aftur.</string>
+    <string name="plan_edit_open">Breyta áætluninni</string>
+    <string name="plan_edit_summary">Hvað appið er</string>
+    <string name="plan_edit_features">Eiginleikar</string>
+    <string name="plan_edit_remove_feature">Fjarlægja eiginleika %d</string>
+    <string name="plan_edit_add">Bæta við</string>
+    <string name="plan_edit_add_placeholder">Bættu við öðrum eiginleika</string>
+    <string name="plan_edit_style">Stíll</string>
+    <string name="plan_edit_build">Smíða með mínum breytingum</string>
+    <string name="plan_edit_cancel">Til baka í áætlunina</string>
+    <string name="plan_skip">Sleppa áætlun og smíða</string>
+    <string name="change_plan_thinking">Skipulegg þessa breytingu…</string>
+    <string name="change_plan_title">Svona geri ég þessa breytingu</string>
+    <string name="change_plan_go">Gera þessa breytingu</string>
+    <string name="change_plan_direct">Sleppa áætlun</string>
+    <string name="change_plan_cancel">Hætta við</string>
+    <string name="change_plan_remove_step">Fjarlægja skref %d</string>
 </resources>

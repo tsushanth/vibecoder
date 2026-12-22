@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">現在コードを利用できません。後でもう一度お試しください。</string>
     <string name="code_error_network">接続がありません。インターネットを確認してもう一度お試しください。</string>
     <string name="code_error_unknown">問題が発生しました。もう一度お試しください。</string>
+    <string name="plan_edit_open">プランを変更</string>
+    <string name="plan_edit_summary">アプリの概要</string>
+    <string name="plan_edit_features">機能</string>
+    <string name="plan_edit_remove_feature">機能 %d を削除</string>
+    <string name="plan_edit_add">追加</string>
+    <string name="plan_edit_add_placeholder">別の機能を追加</string>
+    <string name="plan_edit_style">スタイル</string>
+    <string name="plan_edit_build">変更を反映して作成</string>
+    <string name="plan_edit_cancel">プランに戻る</string>
+    <string name="plan_skip">プランを省略して作成</string>
+    <string name="change_plan_thinking">この変更を計画中…</string>
+    <string name="change_plan_title">この変更の進め方はこちらです</string>
+    <string name="change_plan_go">この変更を行う</string>
+    <string name="change_plan_direct">プランを省略</string>
+    <string name="change_plan_cancel">キャンセル</string>
+    <string name="change_plan_remove_step">ステップ %d を削除</string>
 </resources>

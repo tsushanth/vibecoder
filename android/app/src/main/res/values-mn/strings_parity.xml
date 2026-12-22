@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Код одоогоор байхгүй байна. Дараа дахин оролдоно уу.</string>
     <string name="code_error_network">Холболт алга. Интернэтээ шалгаад дахин оролдоно уу.</string>
     <string name="code_error_unknown">Алдаа гарлаа. Дахин оролдоно уу.</string>
+    <string name="plan_edit_open">Төлөвлөгөөг өөрчлөх</string>
+    <string name="plan_edit_summary">Апп юу вэ</string>
+    <string name="plan_edit_features">Онцлогууд</string>
+    <string name="plan_edit_remove_feature">%d-р онцлогийг хасах</string>
+    <string name="plan_edit_add">Нэмэх</string>
+    <string name="plan_edit_add_placeholder">Өөр онцлог нэмэх</string>
+    <string name="plan_edit_style">Загвар</string>
+    <string name="plan_edit_build">Миний өөрчлөлтүүдээр бүтээх</string>
+    <string name="plan_edit_cancel">Төлөвлөгөө рүү буцах</string>
+    <string name="plan_skip">Төлөвлөгөөг алгасаад бүтээх</string>
+    <string name="change_plan_thinking">Энэ өөрчлөлтийг төлөвлөж байна…</string>
+    <string name="change_plan_title">Энэ өөрчлөлтийг ингэж хийнэ</string>
+    <string name="change_plan_go">Энэ өөрчлөлтийг хийх</string>
+    <string name="change_plan_direct">Төлөвлөгөөг алгасах</string>
+    <string name="change_plan_cancel">Цуцлах</string>
+    <string name="change_plan_remove_step">%d-р алхмыг хасах</string>
 </resources>

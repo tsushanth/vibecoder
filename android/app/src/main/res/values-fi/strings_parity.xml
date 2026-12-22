@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Koodi ei ole juuri nyt saatavilla. Yritä myöhemmin uudelleen.</string>
     <string name="code_error_network">Ei yhteyttä. Tarkista internetyhteys ja yritä uudelleen.</string>
     <string name="code_error_unknown">Jokin meni pieleen. Yritä uudelleen.</string>
+    <string name="plan_edit_open">Muokkaa suunnitelmaa</string>
+    <string name="plan_edit_summary">Mikä sovellus on</string>
+    <string name="plan_edit_features">Ominaisuudet</string>
+    <string name="plan_edit_remove_feature">Poista ominaisuus %d</string>
+    <string name="plan_edit_add">Lisää</string>
+    <string name="plan_edit_add_placeholder">Lisää uusi ominaisuus</string>
+    <string name="plan_edit_style">Tyyli</string>
+    <string name="plan_edit_build">Rakenna muutoksillani</string>
+    <string name="plan_edit_cancel">Takaisin suunnitelmaan</string>
+    <string name="plan_skip">Ohita suunnitelma ja rakenna</string>
+    <string name="change_plan_thinking">Suunnitellaan muutosta…</string>
+    <string name="change_plan_title">Näin teen tämän muutoksen</string>
+    <string name="change_plan_go">Tee tämä muutos</string>
+    <string name="change_plan_direct">Ohita suunnitelma</string>
+    <string name="change_plan_cancel">Peruuta</string>
+    <string name="change_plan_remove_step">Poista vaihe %d</string>
 </resources>

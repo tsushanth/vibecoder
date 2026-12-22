@@ -37,6 +37,8 @@ import { NextStepChips } from '@/components/builder/NextStepChips';
 import { clearChange, keepChange } from '@/lib/pendingChange';
 import { trackFailure } from '@/lib/posthog';
 import { LANGUAGE_FIRST } from '@/lib/localeChips';
+import { PlanEditor } from '@/components/plan/PlanEditor';
+import { samePlan } from '@/lib/planEdit';
 import { promptSourceFields, takePendingLanding, type ChipPick, type LandingArm } from '@/lib/promptSource';
 
 type Stage = 'idle' | 'planning' | 'planReady' | 'building' | 'answered' | 'question' | 'ready' | 'failed';
@@ -47,6 +49,8 @@ interface BuildPlan {
   style: string;
   /** The API's signature for this outline (POST /plan planToken): sent back with Build so the builder gets the outline the person confirmed. */
   token?: string;
+  /** The person changed the outline: sent as their own words (approvedPlan + planEdited), checked by the API like the request. */
+  edited?: boolean;
 }
 
 interface TweakTurn {
@@ -140,6 +144,7 @@ export default function NewProjectPage() {
   const [chatPrompt, setChatPrompt] = useState('');
   const [chatImage, setChatImage] = useState<string | undefined>();
   const [plan, setPlan] = useState<BuildPlan | null>(null);
+  const [editingPlan, setEditingPlan] = useState(false);
   const [buildStartedAt, setBuildStartedAt] = useState<number | null>(null);
   const [buildFinishedAt, setBuildFinishedAt] = useState<number | null>(null);
   const [buildLog, setBuildLog] = useState<string[]>([]);
@@ -255,7 +260,7 @@ export default function NewProjectPage() {
     abortRef.current?.abort();
     reset();
     setStage('idle');
-    setPlan(null);
+    setPlan(null); setEditingPlan(false);
     setFailure(null);
     setAsked(null);
     setDraft((d) => ({ prompt, image, chip: chipRef.current, focus: true, key: d.key + 1 }));
@@ -413,9 +418,11 @@ export default function NewProjectPage() {
             // Funnel marker for the server log: set when the build started without the person pressing Build (landing prompt).
             ...(opts?.auto ? { autoStart: true, entry: opts.entry ?? 'landing_prompt' } : {}),
             // The outline the person confirmed, exactly as the API signed it; the API ignores it without a matching signature.
-            ...(opts?.plan?.token
-              ? { plan: { summary: opts.plan.summary, features: opts.plan.features, style: opts.plan.style }, planToken: opts.plan.token }
-              : {}),
+            ...(opts?.plan?.edited
+              ? { approvedPlan: { summary: opts.plan.summary, features: opts.plan.features, style: opts.plan.style }, planEdited: true }
+              : opts?.plan?.token
+                ? { plan: { summary: opts.plan.summary, features: opts.plan.features, style: opts.plan.style }, planToken: opts.plan.token }
+                : {}),
             // The backend defaults to an async queued+poll flow (the mobile app's model); this client only understands the
             // held-open SSE stream, which the backend still proxies when asked. Without this, generate silently returns to
             // idle after a single "queued" event with no progress and no error.
@@ -561,7 +568,7 @@ export default function NewProjectPage() {
     reset();
     setChatPrompt(prompt);
     setChatImage(referenceImage);
-    setPlan(null);
+    setPlan(null); setEditingPlan(false);
     setAsked(null);
     setReply(null);
     setBuildNotes(null);
@@ -610,7 +617,7 @@ export default function NewProjectPage() {
     setStage('idle');
     setChatPrompt('');
     setChatImage(undefined);
-    setPlan(null);
+    setPlan(null); setEditingPlan(false);
     setFailure(null);
     setAsked(null);
     setTweaks([]);
@@ -847,14 +854,18 @@ export default function NewProjectPage() {
             {stage === 'planning' && (
               <AssistantTurn>
                 <WorkingLine text={t('create.plan.thinking')} />
+                {/* the "just build" path: no waiting for the plan (beginBuild starts a new run, so a late plan is ignored) */}
+                <button type="button" onClick={() => void beginBuild(chatPrompt, chatImage)} className={`${quietButton} mt-2`}>
+                  {t('parity.plan.justBuild')}
+                </button>
               </AssistantTurn>
             )}
 
             {plan && (
               <AssistantTurn>
                 <p className="font-medium text-foreground">{t('create.plan.title')}</p>
-                {plan.summary && <p className="mt-1.5 max-w-[65ch] text-foreground">{plan.summary}</p>}
-                {plan.features.length > 0 && (
+                {!editingPlan && plan.summary && <p className="mt-1.5 max-w-[65ch] text-foreground">{plan.summary}</p>}
+                {!editingPlan && plan.features.length > 0 && (
                   <ul className="mt-3 space-y-1.5">
                     {plan.features.map((f, i) => (
                       <li key={i} className="flex gap-2.5 text-foreground">
@@ -864,11 +875,27 @@ export default function NewProjectPage() {
                     ))}
                   </ul>
                 )}
-                {plan.style && <p className="mt-3 text-sm text-muted">{t('create.plan.style', { style: plan.style })}</p>}
-                {stage === 'planReady' && (
+                {!editingPlan && plan.style && <p className="mt-3 text-sm text-muted">{t('create.plan.style', { style: plan.style })}</p>}
+                {stage === 'planReady' && editingPlan && (
+                  <PlanEditor
+                    plan={plan}
+                    onCancel={() => setEditingPlan(false)}
+                    onBuild={(p) => {
+                      setEditingPlan(false);
+                      const changed = !samePlan(p, plan);
+                      const next: BuildPlan = changed ? { ...p, edited: true } : plan;
+                      setPlan(next);
+                      void beginBuild(chatPrompt, chatImage, { plan: next });
+                    }}
+                  />
+                )}
+                {stage === 'planReady' && !editingPlan && (
                   <div className="mt-4 flex flex-wrap gap-2">
                     <button type="button" onClick={() => beginBuild(chatPrompt, chatImage, { plan })} className={primaryButton}>
                       {t('create.plan.build')}
+                    </button>
+                    <button type="button" onClick={() => setEditingPlan(true)} className={secondaryButton}>
+                      {t('parity.plan.editPlan')}
                     </button>
                     <button type="button" onClick={() => backToComposer(chatPrompt, chatImage)} className={secondaryButton}>
                       {t('create.plan.edit')}

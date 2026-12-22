@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Kod şu an kullanılamıyor. Daha sonra tekrar dene.</string>
     <string name="code_error_network">Bağlantı yok. İnternetini kontrol edip tekrar dene.</string>
     <string name="code_error_unknown">Bir şeyler ters gitti. Tekrar dene.</string>
+    <string name="plan_edit_open">Planı değiştir</string>
+    <string name="plan_edit_summary">Uygulama nedir</string>
+    <string name="plan_edit_features">Özellikler</string>
+    <string name="plan_edit_remove_feature">%d. özelliği kaldır</string>
+    <string name="plan_edit_add">Ekle</string>
+    <string name="plan_edit_add_placeholder">Başka bir özellik ekle</string>
+    <string name="plan_edit_style">Stil</string>
+    <string name="plan_edit_build">Değişikliklerimle oluştur</string>
+    <string name="plan_edit_cancel">Plana geri dön</string>
+    <string name="plan_skip">Planı atla ve oluştur</string>
+    <string name="change_plan_thinking">Bu değişiklik planlanıyor…</string>
+    <string name="change_plan_title">Bu değişikliği şöyle yapacağım</string>
+    <string name="change_plan_go">Bu değişikliği yap</string>
+    <string name="change_plan_direct">Planı atla</string>
+    <string name="change_plan_cancel">İptal</string>
+    <string name="change_plan_remove_step">%d. adımı kaldır</string>
 </resources>

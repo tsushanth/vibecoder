@@ -1,0 +1,26 @@
+{
+  "parity": {
+    "plan": {
+      "editPlan": "修改方案",
+      "summaryLabel": "应用简介",
+      "featuresLabel": "功能",
+      "featureLabel": "功能 {n}",
+      "removeFeature": "移除{feature}",
+      "addFeature": "添加",
+      "addFeaturePlaceholder": "再添加一个功能",
+      "styleLabel": "风格",
+      "buildEdited": "按我的修改构建",
+      "cancelEdit": "返回方案",
+      "justBuild": "跳过方案，直接构建"
+    },
+    "changePlan": {
+      "thinking": "正在规划此次修改",
+      "title": "我将这样进行修改",
+      "go": "进行此修改",
+      "direct": "跳过方案",
+      "cancel": "取消",
+      "removeStep": "移除步骤 {n}",
+      "stepLabel": "步骤 {n}"
+    }
+  }
+}

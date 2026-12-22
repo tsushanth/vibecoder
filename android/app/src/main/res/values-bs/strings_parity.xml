@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Kod trenutno nije dostupan. Pokušajte ponovo kasnije.</string>
     <string name="code_error_network">Nema veze. Provjerite internet i pokušajte ponovo.</string>
     <string name="code_error_unknown">Nešto je pošlo po zlu. Pokušajte ponovo.</string>
+    <string name="plan_edit_open">Promijeni plan</string>
+    <string name="plan_edit_summary">Šta je aplikacija</string>
+    <string name="plan_edit_features">Funkcije</string>
+    <string name="plan_edit_remove_feature">Ukloni funkciju %d</string>
+    <string name="plan_edit_add">Dodaj</string>
+    <string name="plan_edit_add_placeholder">Dodaj još jednu funkciju</string>
+    <string name="plan_edit_style">Stil</string>
+    <string name="plan_edit_build">Izgradi s mojim promjenama</string>
+    <string name="plan_edit_cancel">Nazad na plan</string>
+    <string name="plan_skip">Preskoči plan i izgradi</string>
+    <string name="change_plan_thinking">Planiranje ove promjene…</string>
+    <string name="change_plan_title">Evo kako ću napraviti ovu promjenu</string>
+    <string name="change_plan_go">Napravi ovu promjenu</string>
+    <string name="change_plan_direct">Preskoči plan</string>
+    <string name="change_plan_cancel">Otkaži</string>
+    <string name="change_plan_remove_step">Ukloni korak %d</string>
 </resources>

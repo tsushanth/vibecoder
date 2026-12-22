@@ -55,6 +55,12 @@ fun CreateScreen(
     pushViewModel: PushViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    // plan first for a long typed change (ParityFlags.PLAN_EDIT); anything else goes straight to tweakProject
+    val gatedTweak = rememberChangePlanGate(
+        projectId = uiState.savedProjectId,
+        onTweak = { text, via -> viewModel.tweakProject(text, via) },
+        onCancelled = { viewModel.restoreTweakDraft(it) }
+    )
     // The view model outlives a language change; reload the idea chips and templates in the new language.
     // chips() also changes with the UI-only languages, so a switch between two of them reloads the chips as well.
     val appLanguage = com.kreativekoala.vibecoder.util.AppLanguage.chips()
@@ -189,7 +195,7 @@ fun CreateScreen(
                 showDeployDialog = uiState.showDeployDialog,
                 onDeployConfirm = { subdomain -> viewModel.publishProject(subdomain) },
                 onDeployDismiss = { viewModel.dismissDeployDialog() },
-                onTweak = { desc, via -> viewModel.tweakProject(desc, via) },
+                onTweak = gatedTweak,
                 onFixErrors = { desc, errors -> viewModel.tweakProject(desc, runtimeErrors = errors) },
                 draftTweak = uiState.tweakDraft,
                 onDraftDropped = { viewModel.dropTweakDraft() },
@@ -282,12 +288,14 @@ fun CreateScreen(
                 state = uiState,
                 showUpsell = showUpsell,
                 onConfirmPlan = { viewModel.confirmPlan() },
+                onConfirmEditedPlan = { viewModel.confirmEditedPlan(it) },
+                onSkipPlan = { viewModel.skipPlan() },
                 onEditPrompt = { viewModel.editPrompt() },
                 onCancel = { viewModel.cancelGeneration() },
                 onOpenPreview = { viewModel.openPreview() },
                 onPublish = { viewModel.openPublish() },
                 onNewApp = { viewModel.newChat() },
-                onTweak = { text, via -> viewModel.tweakProject(text, via) },
+                onTweak = gatedTweak,
                 onDraftDropped = { viewModel.dropTweakDraft() },
                 onPublishOneTap = { viewModel.publishOneTap(it) },
                 onUpgrade = onNavigateToSubscriptions,

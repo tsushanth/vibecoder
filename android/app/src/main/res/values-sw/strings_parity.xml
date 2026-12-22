@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Msimbo haupatikani kwa sasa. Jaribu tena baadaye.</string>
     <string name="code_error_network">Hakuna muunganisho. Angalia intaneti yako kisha ujaribu tena.</string>
     <string name="code_error_unknown">Hitilafu fulani imetokea. Jaribu tena.</string>
+    <string name="plan_edit_open">Badilisha mpango</string>
+    <string name="plan_edit_summary">Programu hii ni nini</string>
+    <string name="plan_edit_features">Vipengele</string>
+    <string name="plan_edit_remove_feature">Ondoa kipengele %d</string>
+    <string name="plan_edit_add">Ongeza</string>
+    <string name="plan_edit_add_placeholder">Ongeza kipengele kingine</string>
+    <string name="plan_edit_style">Mtindo</string>
+    <string name="plan_edit_build">Jenga kwa mabadiliko yangu</string>
+    <string name="plan_edit_cancel">Rudi kwenye mpango</string>
+    <string name="plan_skip">Ruka mpango na ujenge</string>
+    <string name="change_plan_thinking">Napanga mabadiliko haya…</string>
+    <string name="change_plan_title">Hivi ndivyo nitakavyofanya mabadiliko haya</string>
+    <string name="change_plan_go">Fanya mabadiliko haya</string>
+    <string name="change_plan_direct">Ruka mpango</string>
+    <string name="change_plan_cancel">Ghairi</string>
+    <string name="change_plan_remove_step">Ondoa hatua %d</string>
 </resources>

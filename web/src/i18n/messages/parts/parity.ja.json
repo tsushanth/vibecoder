@@ -1,0 +1,26 @@
+{
+  "parity": {
+    "plan": {
+      "editPlan": "プランを変更",
+      "summaryLabel": "アプリの概要",
+      "featuresLabel": "機能",
+      "featureLabel": "機能 {n}",
+      "removeFeature": "{feature}を削除",
+      "addFeature": "追加",
+      "addFeaturePlaceholder": "別の機能を追加",
+      "styleLabel": "スタイル",
+      "buildEdited": "変更を反映して作成",
+      "cancelEdit": "プランに戻る",
+      "justBuild": "プランを省略して作成"
+    },
+    "changePlan": {
+      "thinking": "この変更を計画中",
+      "title": "この変更の進め方は次のとおりです",
+      "go": "この変更を行う",
+      "direct": "プランを省略",
+      "cancel": "キャンセル",
+      "removeStep": "ステップ{n}を削除",
+      "stepLabel": "ステップ {n}"
+    }
+  }
+}

@@ -59,6 +59,12 @@ fun ProjectDetailScreen(
     viewModel: ProjectDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    // plan first for a long typed change (ParityFlags.PLAN_EDIT); anything else goes straight to tweakProject
+    val gatedTweak = com.kreativekoala.vibecoder.ui.create.rememberChangePlanGate(
+        projectId = uiState.project?.id,
+        onTweak = { desc, via -> viewModel.tweakProject(desc, via) },
+        onCancelled = { viewModel.restoreTweakDraft(it) }
+    )
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
     var subdomainInput by remember { mutableStateOf("") }
@@ -171,7 +177,7 @@ fun ProjectDetailScreen(
             showDeployDialog = uiState.showDeployDialog,
             onDeployConfirm = { subdomain -> viewModel.deployProject(subdomain) },
             onDeployDismiss = { viewModel.dismissDeployDialog() },
-            onTweak = { desc, via -> viewModel.tweakProject(desc, via) },
+            onTweak = gatedTweak,
             onFixErrors = { desc, errors -> viewModel.tweakProject(desc, runtimeErrors = errors) },
             initialTweak = uiState.pendingTweak,
             draftTweak = uiState.tweakDraft,

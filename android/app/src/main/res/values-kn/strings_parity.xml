@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">ಕೋಡ್ ಈಗ ಲಭ್ಯವಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="code_error_network">ಸಂಪರ್ಕವಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="code_error_unknown">ಏನೋ ತಪ್ಪಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="plan_edit_open">ಯೋಜನೆಯನ್ನು ಬದಲಿಸಿ</string>
+    <string name="plan_edit_summary">ಆ್ಯಪ್ ಏನು</string>
+    <string name="plan_edit_features">ವೈಶಿಷ್ಟ್ಯಗಳು</string>
+    <string name="plan_edit_remove_feature">ವೈಶಿಷ್ಟ್ಯ %d ತೆಗೆದುಹಾಕಿ</string>
+    <string name="plan_edit_add">ಸೇರಿಸಿ</string>
+    <string name="plan_edit_add_placeholder">ಇನ್ನೊಂದು ವೈಶಿಷ್ಟ್ಯ ಸೇರಿಸಿ</string>
+    <string name="plan_edit_style">ಶೈಲಿ</string>
+    <string name="plan_edit_build">ನನ್ನ ಬದಲಾವಣೆಗಳೊಂದಿಗೆ ನಿರ್ಮಿಸಿ</string>
+    <string name="plan_edit_cancel">ಯೋಜನೆಗೆ ಹಿಂದಿರುಗಿ</string>
+    <string name="plan_skip">ಯೋಜನೆಯನ್ನು ಬಿಟ್ಟು ನಿರ್ಮಿಸಿ</string>
+    <string name="change_plan_thinking">ಈ ಬದಲಾವಣೆಗೆ ಯೋಜಿಸಲಾಗುತ್ತಿದೆ…</string>
+    <string name="change_plan_title">ಈ ಬದಲಾವಣೆಯನ್ನು ಹೀಗೆ ಮಾಡುತ್ತೇನೆ</string>
+    <string name="change_plan_go">ಈ ಬದಲಾವಣೆ ಮಾಡಿ</string>
+    <string name="change_plan_direct">ಯೋಜನೆಯನ್ನು ಬಿಟ್ಟುಬಿಡಿ</string>
+    <string name="change_plan_cancel">ರದ್ದುಮಾಡಿ</string>
+    <string name="change_plan_remove_step">ಹಂತ %d ತೆಗೆದುಹಾಕಿ</string>
 </resources>

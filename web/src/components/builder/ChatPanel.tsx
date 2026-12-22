@@ -6,6 +6,12 @@ import { useProjectStore } from '@/stores/projectStore';
 import { useGenerationStore } from '@/stores/generationStore';
 import { BuildNotesView } from '@/components/builder/BuildNotesView';
 import { NextStepChips } from '@/components/builder/NextStepChips';
+import { ChangePlanCard } from '@/components/plan/ChangePlanCard';
+import { api } from '@/lib/api';
+import { changeWithPlan, normalizeChangePlan, shouldPlanChange, type ChangePlan } from '@/lib/planEdit';
+
+/** Heading of the approved steps inside the change words (read by the builder, not shown to the person). */
+const STEPS_HEADING = 'Steps the maker approved for this change:';
 
 interface ChatPanelProps {
   onTweak: (description: string) => void;
@@ -17,15 +23,20 @@ interface ChatPanelProps {
   disabled?: boolean;
   /** Words to put back in the box: an earlier change that did not go through. */
   draft?: string;
+  /** With both, a long change shows its plan first (POST /:id/change-plan); any failure makes the change directly. */
+  projectId?: string;
+  userId?: string;
 }
 
 /** The longest change the server takes (POST /api/projects/:id/tweak answers 400 above it). */
 const MAX_CHARS = 2000;
 
-export function ChatPanel({ onTweak, onNextStep, disabled, draft }: ChatPanelProps) {
+export function ChatPanel({ onTweak, onNextStep, disabled, draft, projectId, userId }: ChatPanelProps) {
   const t = useTranslations();
   const [input, setInput] = useState('');
   const [seenDraft, setSeenDraft] = useState<string | undefined>();
+  const [planning, setPlanning] = useState<string | null>(null);
+  const [changePlan, setChangePlan] = useState<{ words: string; plan: ChangePlan } | null>(null);
   if (draft !== seenDraft) {
     setSeenDraft(draft);
     if (draft && !input) setInput(draft);
@@ -45,18 +56,27 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft }: ChatPanelPro
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [chatMessages, isGenerating]);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!input.trim() || isGenerating || disabled) return;
-    onTweak(input.trim());
+    if (!input.trim() || isGenerating || disabled || planning || changePlan) return;
+    const words = input.trim();
     setInput('');
+    if (!projectId || !userId || !shouldPlanChange(words)) { onTweak(words); return; }
+    setPlanning(words);
+    let plan: ChangePlan | null = null;
+    try {
+      const r = await api.post<{ plan?: unknown }>(`/api/projects/${projectId}/change-plan`, { userId, tweakDescription: words });
+      plan = normalizeChangePlan(r.plan);
+    } catch { plan = null; } // planning is optional: off, refused or failed = make the change directly
+    setPlanning(null);
+    if (plan) setChangePlan({ words, plan }); else onTweak(words);
   }
 
   return (
     <div className="flex h-full flex-col border-t border-border bg-card">
       {/* Input sits at the TOP of the chat panel so "Describe a change" is immediately visible rather than buried below
           message history. shrink-0 so it can't be clipped. */}
-      <form onSubmit={handleSubmit} className="flex shrink-0 gap-2 border-b border-border bg-card p-3">
+      <form onSubmit={(e) => void handleSubmit(e)} className="flex shrink-0 gap-2 border-b border-border bg-card p-3">
         <label htmlFor="chat-tweak" className="sr-only">
           {t('chat.placeholder')}
         </label>
@@ -87,6 +107,24 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft }: ChatPanelPro
       <p id="chat-tweak-count" aria-live="polite" className={input.length > MAX_CHARS * 0.8 ? 'shrink-0 px-3 py-1 text-sm text-muted' : 'sr-only'}>
         {input.length > MAX_CHARS * 0.8 ? t('create.composer.count', { count: input.length, max: MAX_CHARS }) : ''}
       </p>
+
+      {planning && (
+        <div className="shrink-0 border-b border-border px-3 py-2.5" aria-live="polite">
+          <div className="flex items-center gap-2 text-sm">
+            <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+            <span className="font-medium text-foreground">{t('parity.changePlan.thinking')}</span>
+          </div>
+        </div>
+      )}
+      {changePlan && (
+        <ChangePlanCard
+          summary={changePlan.plan.summary}
+          steps={changePlan.plan.steps}
+          onGo={(steps) => { const w = changePlan.words; setChangePlan(null); onTweak(changeWithPlan(w, steps, STEPS_HEADING)); }}
+          onDirect={() => { const w = changePlan.words; setChangePlan(null); onTweak(w); }}
+          onCancel={() => { setInput(changePlan.words); setChangePlan(null); }}
+        />
+      )}
 
       {/* Pinned generation status: sits between the input and the history while a tweak is in flight, so the person always
           sees what is happening without scrolling. */}

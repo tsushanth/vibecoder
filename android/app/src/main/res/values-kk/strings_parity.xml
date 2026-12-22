@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Код қазір қолжетімсіз. Кейінірек қайталаңыз.</string>
     <string name="code_error_network">Байланыс жоқ. Интернетті тексеріп, қайталаңыз.</string>
     <string name="code_error_unknown">Бірдеңе дұрыс болмады. Қайталап көріңіз.</string>
+    <string name="plan_edit_open">Жоспарды өзгерту</string>
+    <string name="plan_edit_summary">Қолданба не туралы</string>
+    <string name="plan_edit_features">Мүмкіндіктер</string>
+    <string name="plan_edit_remove_feature">%d мүмкіндікті жою</string>
+    <string name="plan_edit_add">Қосу</string>
+    <string name="plan_edit_add_placeholder">Тағы бір мүмкіндік қосыңыз</string>
+    <string name="plan_edit_style">Стиль</string>
+    <string name="plan_edit_build">Өзгерістермен құру</string>
+    <string name="plan_edit_cancel">Жоспарға оралу</string>
+    <string name="plan_skip">Жоспарды өткізіп, құру</string>
+    <string name="change_plan_thinking">Бұл өзгерісті жоспарлау…</string>
+    <string name="change_plan_title">Бұл өзгерісті былай жасаймын</string>
+    <string name="change_plan_go">Өзгерісті енгізу</string>
+    <string name="change_plan_direct">Жоспарды өткізу</string>
+    <string name="change_plan_cancel">Бас тарту</string>
+    <string name="change_plan_remove_step">%d қадамды жою</string>
 </resources>

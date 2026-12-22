@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">ကုဒ်ကို ယခု မရနိုင်ပါ။ နောက်မှ ထပ်စမ်းကြည့်ပါ။</string>
     <string name="code_error_network">ချိတ်ဆက်မှု မရှိပါ။ အင်တာနက်ကို စစ်ပြီး ထပ်စမ်းကြည့်ပါ။</string>
     <string name="code_error_unknown">တစ်ခုခု မှားသွားသည်။ ထပ်စမ်းကြည့်ပါ။</string>
+    <string name="plan_edit_open">အစီအစဉ်ကို ပြောင်းရန်</string>
+    <string name="plan_edit_summary">အက်ပ်က ဘာလဲ</string>
+    <string name="plan_edit_features">လုပ်ဆောင်ချက်များ</string>
+    <string name="plan_edit_remove_feature">လုပ်ဆောင်ချက် %d ကို ဖယ်ရှားရန်</string>
+    <string name="plan_edit_add">ထည့်ရန်</string>
+    <string name="plan_edit_add_placeholder">နောက်ထပ် လုပ်ဆောင်ချက် ထည့်ပါ</string>
+    <string name="plan_edit_style">ပုံစံ</string>
+    <string name="plan_edit_build">ကျွန်ုပ်၏ ပြောင်းလဲမှုများနှင့် တည်ဆောက်ရန်</string>
+    <string name="plan_edit_cancel">အစီအစဉ်သို့ ပြန်သွားရန်</string>
+    <string name="plan_skip">အစီအစဉ်ကို ကျော်ပြီး တည်ဆောက်ရန်</string>
+    <string name="change_plan_thinking">ဤအပြောင်းအလဲကို စီစဉ်နေသည်…</string>
+    <string name="change_plan_title">ဤအပြောင်းအလဲကို ဤသို့ ပြုလုပ်မည်</string>
+    <string name="change_plan_go">ဤအပြောင်းအလဲကို ပြုလုပ်ရန်</string>
+    <string name="change_plan_direct">အစီအစဉ်ကို ကျော်ရန်</string>
+    <string name="change_plan_cancel">မလုပ်တော့ပါ</string>
+    <string name="change_plan_remove_step">အဆင့် %d ကို ဖယ်ရှားရန်</string>
 </resources>

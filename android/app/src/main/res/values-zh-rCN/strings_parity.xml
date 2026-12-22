@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">代码暂时无法使用。请稍后重试。</string>
     <string name="code_error_network">没有网络连接。请检查网络后重试。</string>
     <string name="code_error_unknown">出了点问题。请重试。</string>
+    <string name="plan_edit_open">修改方案</string>
+    <string name="plan_edit_summary">应用简介</string>
+    <string name="plan_edit_features">功能</string>
+    <string name="plan_edit_remove_feature">移除功能 %d</string>
+    <string name="plan_edit_add">添加</string>
+    <string name="plan_edit_add_placeholder">添加另一个功能</string>
+    <string name="plan_edit_style">风格</string>
+    <string name="plan_edit_build">按我的修改构建</string>
+    <string name="plan_edit_cancel">返回方案</string>
+    <string name="plan_skip">跳过方案并构建</string>
+    <string name="change_plan_thinking">正在规划此次修改…</string>
+    <string name="change_plan_title">我将这样进行此次修改</string>
+    <string name="change_plan_go">进行此修改</string>
+    <string name="change_plan_direct">跳过方案</string>
+    <string name="change_plan_cancel">取消</string>
+    <string name="change_plan_remove_step">移除步骤 %d</string>
 </resources>

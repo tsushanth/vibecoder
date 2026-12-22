@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">ኮዱ አሁን አይገኝም። በኋላ እንደገና ይሞክሩ።</string>
     <string name="code_error_network">ግንኙነት የለም። ኢንተርኔትዎን ያረጋግጡና እንደገና ይሞክሩ።</string>
     <string name="code_error_unknown">የሆነ ችግር ተፈጥሯል። እንደገና ይሞክሩ።</string>
+    <string name="plan_edit_open">እቅዱን ቀይር</string>
+    <string name="plan_edit_summary">መተግበሪያው ምን እንደሆነ</string>
+    <string name="plan_edit_features">ባህሪያት</string>
+    <string name="plan_edit_remove_feature">ባህሪ %d አስወግድ</string>
+    <string name="plan_edit_add">ጨምር</string>
+    <string name="plan_edit_add_placeholder">ሌላ ባህሪ ጨምር</string>
+    <string name="plan_edit_style">ዘይቤ</string>
+    <string name="plan_edit_build">በለውጦቼ ገንባ</string>
+    <string name="plan_edit_cancel">ወደ እቅዱ ተመለስ</string>
+    <string name="plan_skip">እቅዱን ዝለልና ገንባ</string>
+    <string name="change_plan_thinking">ይህን ለውጥ በማቀድ ላይ…</string>
+    <string name="change_plan_title">ይህን ለውጥ የማደርገው እንዲህ ነው</string>
+    <string name="change_plan_go">ይህን ለውጥ አድርግ</string>
+    <string name="change_plan_direct">እቅዱን ዝለል</string>
+    <string name="change_plan_cancel">ተወው</string>
+    <string name="change_plan_remove_step">ደረጃ %d አስወግድ</string>
 </resources>

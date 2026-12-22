@@ -1,0 +1,26 @@
+{
+  "parity": {
+    "plan": {
+      "editPlan": "Modifier le plan",
+      "summaryLabel": "Ce qu'est l'appli",
+      "featuresLabel": "Fonctionnalités",
+      "featureLabel": "Fonctionnalité {n}",
+      "removeFeature": "Supprimer {feature}",
+      "addFeature": "Ajouter",
+      "addFeaturePlaceholder": "Ajouter une autre fonctionnalité",
+      "styleLabel": "Style",
+      "buildEdited": "Créer avec mes modifications",
+      "cancelEdit": "Retour au plan",
+      "justBuild": "Ignorer le plan et créer"
+    },
+    "changePlan": {
+      "thinking": "Planification de cette modification",
+      "title": "Voici comment je vais procéder",
+      "go": "Appliquer cette modification",
+      "direct": "Ignorer le plan",
+      "cancel": "Annuler",
+      "removeStep": "Supprimer l'étape {n}",
+      "stepLabel": "Étape {n}"
+    }
+  }
+}

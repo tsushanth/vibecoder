@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">កូដមិនអាចប្រើបានពេលនេះទេ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។</string>
     <string name="code_error_network">គ្មានការតភ្ជាប់។ សូមពិនិត្យអ៊ីនធឺណិត ហើយព្យាយាមម្តងទៀត។</string>
     <string name="code_error_unknown">មានអ្វីមួយមិនប្រក្រតី។ សូមព្យាយាមម្តងទៀត។</string>
+    <string name="plan_edit_open">ប្ដូរផែនការ</string>
+    <string name="plan_edit_summary">កម្មវិធីនេះជាអ្វី</string>
+    <string name="plan_edit_features">មុខងារ</string>
+    <string name="plan_edit_remove_feature">លុបមុខងារ %d</string>
+    <string name="plan_edit_add">បន្ថែម</string>
+    <string name="plan_edit_add_placeholder">បន្ថែមមុខងារមួយទៀត</string>
+    <string name="plan_edit_style">រចនាប័ទ្ម</string>
+    <string name="plan_edit_build">បង្កើតជាមួយការកែប្រែរបស់ខ្ញុំ</string>
+    <string name="plan_edit_cancel">ត្រឡប់ទៅផែនការ</string>
+    <string name="plan_skip">រំលងផែនការ ហើយបង្កើត</string>
+    <string name="change_plan_thinking">កំពុងរៀបចំផែនការសម្រាប់ការកែប្រែនេះ…</string>
+    <string name="change_plan_title">នេះជារបៀបដែលខ្ញុំនឹងធ្វើការកែប្រែនេះ</string>
+    <string name="change_plan_go">ធ្វើការកែប្រែនេះ</string>
+    <string name="change_plan_direct">រំលងផែនការ</string>
+    <string name="change_plan_cancel">បោះបង់</string>
+    <string name="change_plan_remove_step">លុបជំហាន %d</string>
 </resources>

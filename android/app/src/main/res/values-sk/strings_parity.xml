@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Kód momentálne nie je k dispozícii. Skúste to neskôr.</string>
     <string name="code_error_network">Žiadne pripojenie. Skontrolujte internet a skúste to znova.</string>
     <string name="code_error_unknown">Niečo sa pokazilo. Skúste to znova.</string>
+    <string name="plan_edit_open">Zmeniť plán</string>
+    <string name="plan_edit_summary">Čo je aplikácia</string>
+    <string name="plan_edit_features">Funkcie</string>
+    <string name="plan_edit_remove_feature">Odstrániť funkciu %d</string>
+    <string name="plan_edit_add">Pridať</string>
+    <string name="plan_edit_add_placeholder">Pridať ďalšiu funkciu</string>
+    <string name="plan_edit_style">Štýl</string>
+    <string name="plan_edit_build">Vytvoriť s mojimi zmenami</string>
+    <string name="plan_edit_cancel">Späť na plán</string>
+    <string name="plan_skip">Preskočiť plán a vytvoriť</string>
+    <string name="change_plan_thinking">Plánujem túto zmenu…</string>
+    <string name="change_plan_title">Takto túto zmenu urobím</string>
+    <string name="change_plan_go">Urobiť túto zmenu</string>
+    <string name="change_plan_direct">Preskočiť plán</string>
+    <string name="change_plan_cancel">Zrušiť</string>
+    <string name="change_plan_remove_step">Odstrániť krok %d</string>
 </resources>

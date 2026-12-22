@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Hindi available ang code ngayon. Subukan ulit mamaya.</string>
     <string name="code_error_network">Walang koneksyon. Suriin ang internet mo at subukan ulit.</string>
     <string name="code_error_unknown">May nangyaring mali. Subukan ulit.</string>
+    <string name="plan_edit_open">Baguhin ang plano</string>
+    <string name="plan_edit_summary">Ano ang app</string>
+    <string name="plan_edit_features">Mga feature</string>
+    <string name="plan_edit_remove_feature">Alisin ang feature %d</string>
+    <string name="plan_edit_add">Idagdag</string>
+    <string name="plan_edit_add_placeholder">Magdagdag ng isa pang feature</string>
+    <string name="plan_edit_style">Istilo</string>
+    <string name="plan_edit_build">I-build gamit ang mga pagbabago ko</string>
+    <string name="plan_edit_cancel">Bumalik sa plano</string>
+    <string name="plan_skip">Laktawan ang plano at i-build</string>
+    <string name="change_plan_thinking">Pinaplano ang pagbabagong ito…</string>
+    <string name="change_plan_title">Ganito ko gagawin ang pagbabagong ito</string>
+    <string name="change_plan_go">Gawin ang pagbabagong ito</string>
+    <string name="change_plan_direct">Laktawan ang plano</string>
+    <string name="change_plan_cancel">Kanselahin</string>
+    <string name="change_plan_remove_step">Alisin ang hakbang %d</string>
 </resources>

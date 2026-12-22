@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">הקוד אינו זמין כרגע. נסו שוב מאוחר יותר.</string>
     <string name="code_error_network">אין חיבור. בדקו את האינטרנט ונסו שוב.</string>
     <string name="code_error_unknown">משהו השתבש. נסו שוב.</string>
+    <string name="plan_edit_open">שינוי התוכנית</string>
+    <string name="plan_edit_summary">מהי האפליקציה</string>
+    <string name="plan_edit_features">תכונות</string>
+    <string name="plan_edit_remove_feature">הסרת תכונה %d</string>
+    <string name="plan_edit_add">הוספה</string>
+    <string name="plan_edit_add_placeholder">הוספת תכונה נוספת</string>
+    <string name="plan_edit_style">סגנון</string>
+    <string name="plan_edit_build">בנייה עם השינויים שלי</string>
+    <string name="plan_edit_cancel">חזרה לתוכנית</string>
+    <string name="plan_skip">דילוג על התוכנית ובנייה</string>
+    <string name="change_plan_thinking">מתכנן את השינוי…</string>
+    <string name="change_plan_title">כך אבצע את השינוי</string>
+    <string name="change_plan_go">ביצוע השינוי</string>
+    <string name="change_plan_direct">דילוג על התוכנית</string>
+    <string name="change_plan_cancel">ביטול</string>
+    <string name="change_plan_remove_step">הסרת שלב %d</string>
 </resources>

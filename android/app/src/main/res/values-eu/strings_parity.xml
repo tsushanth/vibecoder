@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Kodea ez dago erabilgarri une honetan. Saiatu berriro geroago.</string>
     <string name="code_error_network">Konexiorik ez. Egiaztatu internet eta saiatu berriro.</string>
     <string name="code_error_unknown">Zerbait gaizki joan da. Saiatu berriro.</string>
+    <string name="plan_edit_open">Aldatu plana</string>
+    <string name="plan_edit_summary">Zer den aplikazioa</string>
+    <string name="plan_edit_features">Eginbideak</string>
+    <string name="plan_edit_remove_feature">Kendu %d. eginbidea</string>
+    <string name="plan_edit_add">Gehitu</string>
+    <string name="plan_edit_add_placeholder">Gehitu beste eginbide bat</string>
+    <string name="plan_edit_style">Estiloa</string>
+    <string name="plan_edit_build">Sortu nire aldaketekin</string>
+    <string name="plan_edit_cancel">Itzuli planera</string>
+    <string name="plan_skip">Saltatu plana eta sortu</string>
+    <string name="change_plan_thinking">Aldaketa hau planifikatzen…</string>
+    <string name="change_plan_title">Hau da aldaketa egiteko modua</string>
+    <string name="change_plan_go">Egin aldaketa hau</string>
+    <string name="change_plan_direct">Saltatu plana</string>
+    <string name="change_plan_cancel">Utzi</string>
+    <string name="change_plan_remove_step">Kendu %d. urratsa</string>
 </resources>

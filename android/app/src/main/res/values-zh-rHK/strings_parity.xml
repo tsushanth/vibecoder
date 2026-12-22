@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">程式碼目前無法使用。請稍後再試。</string>
     <string name="code_error_network">沒有網絡連線。請檢查網絡後再試。</string>
     <string name="code_error_unknown">發生錯誤。請再試一次。</string>
+    <string name="plan_edit_open">修改計劃</string>
+    <string name="plan_edit_summary">應用程式簡介</string>
+    <string name="plan_edit_features">功能</string>
+    <string name="plan_edit_remove_feature">移除功能 %d</string>
+    <string name="plan_edit_add">新增</string>
+    <string name="plan_edit_add_placeholder">新增另一項功能</string>
+    <string name="plan_edit_style">風格</string>
+    <string name="plan_edit_build">按我的修改建構</string>
+    <string name="plan_edit_cancel">返回計劃</string>
+    <string name="plan_skip">略過計劃並建構</string>
+    <string name="change_plan_thinking">正在規劃此項修改…</string>
+    <string name="change_plan_title">我會這樣進行此項修改</string>
+    <string name="change_plan_go">進行此修改</string>
+    <string name="change_plan_direct">略過計劃</string>
+    <string name="change_plan_cancel">取消</string>
+    <string name="change_plan_remove_step">移除步驟 %d</string>
 </resources>

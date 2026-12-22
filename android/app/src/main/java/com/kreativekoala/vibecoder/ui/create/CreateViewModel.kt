@@ -749,8 +749,30 @@ class CreateViewModel @Inject constructor(
         }
     }
 
+    /** The outline the person changed before Build (null = build from the shown outline or the words alone). */
+    private var editedPlan: com.kreativekoala.vibecoder.data.model.BuildPlan? = null
+
     fun confirmPlan() {
         if (_uiState.value.chatStage != ChatStage.PlanReady) return
+        editedPlan = null
+        beginBuild()
+    }
+
+    /** Build from the outline as the person changed it. An unchanged outline is the same as [confirmPlan]. */
+    fun confirmEditedPlan(plan: com.kreativekoala.vibecoder.data.model.BuildPlan) {
+        val s = _uiState.value
+        if (s.chatStage != ChatStage.PlanReady) return
+        val clean = PlanPolicy.cleanEdited(plan) ?: return
+        editedPlan = if (PlanPolicy.samePlan(clean, s.buildPlan)) null else clean
+        _uiState.update { it.copy(buildPlan = clean) }
+        beginBuild()
+    }
+
+    /** The "just build" path while the plan is still being written: skip it. */
+    fun skipPlan() {
+        if (_uiState.value.chatStage != ChatStage.Planning) return
+        planJob?.cancel()
+        editedPlan = null
         beginBuild()
     }
 
@@ -814,7 +836,8 @@ class CreateViewModel @Inject constructor(
                     prompt = prompt,
                     userId = userId,
                     userName = userName,
-                    referenceImage = image
+                    referenceImage = image,
+                    editedPlan = editedPlan
                 ).collect { event ->
                     when (event) {
                         is SseEvent.Queued -> {
@@ -1492,6 +1515,11 @@ class CreateViewModel @Inject constructor(
     }
 
     /** The person emptied the change box: the words that did not go through are no longer wanted. */
+    /** A change whose plan was cancelled: its words go back in the box, unsent. */
+    fun restoreTweakDraft(words: String) {
+        _uiState.update { it.copy(tweakDraft = words) }
+    }
+
     fun dropTweakDraft() {
         _uiState.value.savedProjectId?.let { UnsentTweak.forget(appContext, it) }
         _uiState.update { it.copy(tweakDraft = null) }

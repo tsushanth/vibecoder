@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Կոդն այս պահին հասանելի չէ։ Կրկին փորձեք ավելի ուշ։</string>
     <string name="code_error_network">Կապ չկա։ Ստուգեք ինտերնետը և կրկին փորձեք։</string>
     <string name="code_error_unknown">Ինչ-որ բան սխալ ընթացավ։ Կրկին փորձեք։</string>
+    <string name="plan_edit_open">Փոխել պլանը</string>
+    <string name="plan_edit_summary">Ինչ է հավելվածը</string>
+    <string name="plan_edit_features">Գործառույթներ</string>
+    <string name="plan_edit_remove_feature">Հեռացնել գործառույթ %d-ը</string>
+    <string name="plan_edit_add">Ավելացնել</string>
+    <string name="plan_edit_add_placeholder">Ավելացրեք ևս մեկ գործառույթ</string>
+    <string name="plan_edit_style">Ոճ</string>
+    <string name="plan_edit_build">Ստեղծել իմ փոփոխություններով</string>
+    <string name="plan_edit_cancel">Վերադառնալ պլանին</string>
+    <string name="plan_skip">Բաց թողնել պլանը և ստեղծել</string>
+    <string name="change_plan_thinking">Պլանավորում եմ այս փոփոխությունը…</string>
+    <string name="change_plan_title">Ահա թե ինչպես եմ կատարելու այս փոփոխությունը</string>
+    <string name="change_plan_go">Կատարել այս փոփոխությունը</string>
+    <string name="change_plan_direct">Բաց թողնել պլանը</string>
+    <string name="change_plan_cancel">Չեղարկել</string>
+    <string name="change_plan_remove_step">Հեռացնել քայլ %d-ը</string>
 </resources>

@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Hiện chưa có mã nguồn. Hãy thử lại sau.</string>
     <string name="code_error_network">Không có kết nối. Hãy kiểm tra internet và thử lại.</string>
     <string name="code_error_unknown">Đã xảy ra lỗi. Hãy thử lại.</string>
+    <string name="plan_edit_open">Thay đổi kế hoạch</string>
+    <string name="plan_edit_summary">Ứng dụng này là gì</string>
+    <string name="plan_edit_features">Tính năng</string>
+    <string name="plan_edit_remove_feature">Xóa tính năng %d</string>
+    <string name="plan_edit_add">Thêm</string>
+    <string name="plan_edit_add_placeholder">Thêm một tính năng khác</string>
+    <string name="plan_edit_style">Phong cách</string>
+    <string name="plan_edit_build">Xây dựng với thay đổi của tôi</string>
+    <string name="plan_edit_cancel">Quay lại kế hoạch</string>
+    <string name="plan_skip">Bỏ qua kế hoạch và xây dựng</string>
+    <string name="change_plan_thinking">Đang lập kế hoạch cho thay đổi này…</string>
+    <string name="change_plan_title">Đây là cách tôi sẽ thực hiện thay đổi này</string>
+    <string name="change_plan_go">Thực hiện thay đổi này</string>
+    <string name="change_plan_direct">Bỏ qua kế hoạch</string>
+    <string name="change_plan_cancel">Hủy</string>
+    <string name="change_plan_remove_step">Xóa bước %d</string>
 </resources>

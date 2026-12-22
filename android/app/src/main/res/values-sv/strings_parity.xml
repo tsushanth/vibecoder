@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Koden är inte tillgänglig just nu. Försök igen senare.</string>
     <string name="code_error_network">Ingen anslutning. Kontrollera internet och försök igen.</string>
     <string name="code_error_unknown">Något gick fel. Försök igen.</string>
+    <string name="plan_edit_open">Ändra planen</string>
+    <string name="plan_edit_summary">Vad appen är</string>
+    <string name="plan_edit_features">Funktioner</string>
+    <string name="plan_edit_remove_feature">Ta bort funktion %d</string>
+    <string name="plan_edit_add">Lägg till</string>
+    <string name="plan_edit_add_placeholder">Lägg till en funktion till</string>
+    <string name="plan_edit_style">Stil</string>
+    <string name="plan_edit_build">Bygg med mina ändringar</string>
+    <string name="plan_edit_cancel">Tillbaka till planen</string>
+    <string name="plan_skip">Hoppa över planen och bygg</string>
+    <string name="change_plan_thinking">Planerar ändringen…</string>
+    <string name="change_plan_title">Så här gör jag ändringen</string>
+    <string name="change_plan_go">Gör ändringen</string>
+    <string name="change_plan_direct">Hoppa över planen</string>
+    <string name="change_plan_cancel">Avbryt</string>
+    <string name="change_plan_remove_step">Ta bort steg %d</string>
 </resources>

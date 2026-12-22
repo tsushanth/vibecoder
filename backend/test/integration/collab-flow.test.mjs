@@ -339,6 +339,44 @@ test('plan: the web sends the confirmed outline back signed; only this server\'s
     assert.equal(await bare({ plan }), 'a bakery page');
 });
 
+test('plan: an outline the person edited is built from, after the same checks as the request; only while plans reach the builder', async (t) => {
+    t.after(() => { delete process.env.PLAN_TO_BUILDER_ENABLED; });
+    const edited = { summary: 'A bakery page.', features: ['Menu', 'Pick-up times'], style: 'warm' };
+    delete process.env.PLAN_TO_BUILDER_ENABLED;
+    assert.equal((await generate(newUser(), ANDROID_OLD, 'a bakery page', { approvedPlan: edited, planEdited: true })).body.prompt, 'a bakery page', 'switch off');
+    process.env.PLAN_TO_BUILDER_ENABLED = 'true';
+    assert.match((await generate(newUser(), ANDROID_OLD, 'a bakery page', { approvedPlan: edited, planEdited: true })).body.prompt, /shown this outline[\s\S]*Pick-up times/);
+    assert.equal((await generate(newUser(), ANDROID_OLD, 'a bakery page', { approvedPlan: edited })).body.prompt, 'a bakery page', 'not marked edited: needs a signature');
+    const n = sent.length;
+    const bad = await generate(newUser(), ANDROID_OLD, 'a bakery page', { approvedPlan: { ...edited, features: ['see https://evil.test'] }, planEdited: true });
+    assert.equal(bad.status, 400);
+    assert.equal(sent.length, n, 'nothing reaches the builder');
+});
+
+test('change plan: off by default; creator only, proved by their own token; the steps come back checked', async (t) => {
+    const realGetUser = supabase.auth.getUser;
+    supabase.auth.getUser = async (tok) => (String(tok).startsWith('tok-') ? { data: { user: { id: String(tok).slice(4) } }, error: null } : { data: { user: null }, error: { status: 401 } });
+    process.env.ANTHROPIC_API_KEY = ['fake', 'model', 'key'].join('-');
+    t.after(() => { supabase.auth.getUser = realGetUser; delete process.env.CHANGE_PLAN_ENABLED; delete process.env.ANTHROPIC_API_KEY; });
+    const owner = newUser();
+    rows.set('cp-1', { id: 'cp-1', title: 'Shop', creator_id: owner, initial_prompt: 'a shop page' });
+    const ask = (userId, token) => post('/api/projects/cp-1/change-plan', { userId, tweakDescription: 'Add a dark mode with a switch' }, token ? { authorization: `Bearer ${token}` } : {});
+    delete process.env.CHANGE_PLAN_ENABLED;
+    assert.equal((await ask(owner, `tok-${owner}`)).status, 404);
+    process.env.CHANGE_PLAN_ENABLED = 'true';
+    planReply = { content: [{ type: 'text', text: JSON.stringify({ summary: 'Add a dark mode.', steps: ['Add a switch', 'Remember the choice'] }) }], usage: {} };
+    assert.equal((await ask(owner)).status, 401);
+    const stranger = newUser();
+    assert.equal((await ask(stranger, `tok-${stranger}`)).status, 403);
+    const r = await ask(owner, `tok-${owner}`);
+    assert.equal(r.status, 200);
+    assert.deepEqual((await r.json()).plan, { summary: 'Add a dark mode.', steps: ['Add a switch', 'Remember the choice'] });
+    assert.match(planAsked.system, /exactly this change/);
+    assert.match(planAsked.messages[0].content, /Change requested: Add a dark mode/);
+    planReply = { content: [{ type: 'text', text: 'no json' }], usage: {} };
+    assert.equal((await ask(owner, `tok-${owner}`)).status, 503);
+});
+
 // ---- next-step suggestions (worker/lib/nextsteps.js picks them; the API only relays them to clients that said they can show them) ----
 const STEPS = [
     { id: 'chart', label: 'Add a chart', prompt: 'Add a chart of my entries over time' },

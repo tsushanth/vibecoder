@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">کد اکنون در دسترس نیست. بعداً دوباره تلاش کنید.</string>
     <string name="code_error_network">اتصال برقرار نیست. اینترنت خود را بررسی کنید و دوباره تلاش کنید.</string>
     <string name="code_error_unknown">مشکلی پیش آمد. دوباره تلاش کنید.</string>
+    <string name="plan_edit_open">تغییر طرح</string>
+    <string name="plan_edit_summary">برنامه چیست</string>
+    <string name="plan_edit_features">ویژگی‌ها</string>
+    <string name="plan_edit_remove_feature">حذف ویژگی %d</string>
+    <string name="plan_edit_add">افزودن</string>
+    <string name="plan_edit_add_placeholder">ویژگی دیگری اضافه کنید</string>
+    <string name="plan_edit_style">سبک</string>
+    <string name="plan_edit_build">ساخت با تغییرات من</string>
+    <string name="plan_edit_cancel">بازگشت به طرح</string>
+    <string name="plan_skip">رد کردن طرح و ساخت</string>
+    <string name="change_plan_thinking">در حال طرح‌ریزی این تغییر…</string>
+    <string name="change_plan_title">این‌گونه این تغییر را انجام می‌دهم</string>
+    <string name="change_plan_go">انجام این تغییر</string>
+    <string name="change_plan_direct">رد کردن طرح</string>
+    <string name="change_plan_cancel">لغو</string>
+    <string name="change_plan_remove_step">حذف مرحله %d</string>
 </resources>

@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">A kód jelenleg nem érhető el. Próbáld újra később.</string>
     <string name="code_error_network">Nincs kapcsolat. Ellenőrizd az internetet, és próbáld újra.</string>
     <string name="code_error_unknown">Hiba történt. Próbáld újra.</string>
+    <string name="plan_edit_open">Terv módosítása</string>
+    <string name="plan_edit_summary">Mi az alkalmazás</string>
+    <string name="plan_edit_features">Funkciók</string>
+    <string name="plan_edit_remove_feature">%d. funkció eltávolítása</string>
+    <string name="plan_edit_add">Hozzáadás</string>
+    <string name="plan_edit_add_placeholder">Újabb funkció hozzáadása</string>
+    <string name="plan_edit_style">Stílus</string>
+    <string name="plan_edit_build">Készítés a módosításaimmal</string>
+    <string name="plan_edit_cancel">Vissza a tervhez</string>
+    <string name="plan_skip">Terv kihagyása és készítés</string>
+    <string name="change_plan_thinking">A módosítás tervezése…</string>
+    <string name="change_plan_title">Így fogom elvégezni a módosítást</string>
+    <string name="change_plan_go">Módosítás elvégzése</string>
+    <string name="change_plan_direct">Terv kihagyása</string>
+    <string name="change_plan_cancel">Mégse</string>
+    <string name="change_plan_remove_step">%d. lépés eltávolítása</string>
 </resources>

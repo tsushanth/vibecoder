@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Kod hazırda əlçatan deyil. Sonra yenidən cəhd edin.</string>
     <string name="code_error_network">Bağlantı yoxdur. İnternetinizi yoxlayın və yenidən cəhd edin.</string>
     <string name="code_error_unknown">Nəsə xəta baş verdi. Yenidən cəhd edin.</string>
+    <string name="plan_edit_open">Planı dəyiş</string>
+    <string name="plan_edit_summary">Tətbiq nədir</string>
+    <string name="plan_edit_features">Xüsusiyyətlər</string>
+    <string name="plan_edit_remove_feature">%d nömrəli xüsusiyyəti sil</string>
+    <string name="plan_edit_add">Əlavə et</string>
+    <string name="plan_edit_add_placeholder">Başqa xüsusiyyət əlavə et</string>
+    <string name="plan_edit_style">Üslub</string>
+    <string name="plan_edit_build">Dəyişikliklərimlə yarat</string>
+    <string name="plan_edit_cancel">Plana qayıt</string>
+    <string name="plan_skip">Planı keç və yarat</string>
+    <string name="change_plan_thinking">Bu dəyişiklik planlaşdırılır…</string>
+    <string name="change_plan_title">Bu dəyişikliyi belə edəcəyəm</string>
+    <string name="change_plan_go">Bu dəyişikliyi et</string>
+    <string name="change_plan_direct">Planı keç</string>
+    <string name="change_plan_cancel">Ləğv et</string>
+    <string name="change_plan_remove_step">%d nömrəli addımı sil</string>
 </resources>

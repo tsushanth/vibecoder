@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Kood pole praegu saadaval. Proovi hiljem uuesti.</string>
     <string name="code_error_network">Ühendus puudub. Kontrolli internetti ja proovi uuesti.</string>
     <string name="code_error_unknown">Midagi läks valesti. Proovi uuesti.</string>
+    <string name="plan_edit_open">Muuda plaani</string>
+    <string name="plan_edit_summary">Mis rakendus on</string>
+    <string name="plan_edit_features">Funktsioonid</string>
+    <string name="plan_edit_remove_feature">Eemalda funktsioon %d</string>
+    <string name="plan_edit_add">Lisa</string>
+    <string name="plan_edit_add_placeholder">Lisa veel üks funktsioon</string>
+    <string name="plan_edit_style">Stiil</string>
+    <string name="plan_edit_build">Loo minu muudatustega</string>
+    <string name="plan_edit_cancel">Tagasi plaani juurde</string>
+    <string name="plan_skip">Jäta plaan vahele ja loo</string>
+    <string name="change_plan_thinking">Planeerin seda muudatust…</string>
+    <string name="change_plan_title">Nii ma selle muudatuse teen</string>
+    <string name="change_plan_go">Tee see muudatus</string>
+    <string name="change_plan_direct">Jäta plaan vahele</string>
+    <string name="change_plan_cancel">Tühista</string>
+    <string name="change_plan_remove_step">Eemalda samm %d</string>
 </resources>

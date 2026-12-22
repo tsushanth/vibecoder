@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Kod jest teraz niedostępny. Spróbuj ponownie później.</string>
     <string name="code_error_network">Brak połączenia. Sprawdź internet i spróbuj ponownie.</string>
     <string name="code_error_unknown">Coś poszło nie tak. Spróbuj ponownie.</string>
+    <string name="plan_edit_open">Zmień plan</string>
+    <string name="plan_edit_summary">Czym jest aplikacja</string>
+    <string name="plan_edit_features">Funkcje</string>
+    <string name="plan_edit_remove_feature">Usuń funkcję %d</string>
+    <string name="plan_edit_add">Dodaj</string>
+    <string name="plan_edit_add_placeholder">Dodaj kolejną funkcję</string>
+    <string name="plan_edit_style">Styl</string>
+    <string name="plan_edit_build">Zbuduj z moimi zmianami</string>
+    <string name="plan_edit_cancel">Wróć do planu</string>
+    <string name="plan_skip">Pomiń plan i zbuduj</string>
+    <string name="change_plan_thinking">Planuję tę zmianę…</string>
+    <string name="change_plan_title">Oto jak wprowadzę tę zmianę</string>
+    <string name="change_plan_go">Wprowadź zmianę</string>
+    <string name="change_plan_direct">Pomiń plan</string>
+    <string name="change_plan_cancel">Anuluj</string>
+    <string name="change_plan_remove_step">Usuń krok %d</string>
 </resources>

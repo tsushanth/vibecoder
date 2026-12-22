@@ -20,4 +20,20 @@
     <string name="code_error_unavailable">Кôд тренутно није доступан. Покушајте поново касније.</string>
     <string name="code_error_network">Нема везе. Проверите интернет и покушајте поново.</string>
     <string name="code_error_unknown">Нешто је пошло наопако. Покушајте поново.</string>
+    <string name="plan_edit_open">Промени план</string>
+    <string name="plan_edit_summary">Шта је апликација</string>
+    <string name="plan_edit_features">Функције</string>
+    <string name="plan_edit_remove_feature">Уклони функцију %d</string>
+    <string name="plan_edit_add">Додај</string>
+    <string name="plan_edit_add_placeholder">Додај још једну функцију</string>
+    <string name="plan_edit_style">Стил</string>
+    <string name="plan_edit_build">Направи са мојим изменама</string>
+    <string name="plan_edit_cancel">Назад на план</string>
+    <string name="plan_skip">Прескочи план и направи</string>
+    <string name="change_plan_thinking">Планирам ову измену…</string>
+    <string name="change_plan_title">Ево како ћу направити ову измену</string>
+    <string name="change_plan_go">Направи ову измену</string>
+    <string name="change_plan_direct">Прескочи план</string>
+    <string name="change_plan_cancel">Откажи</string>
+    <string name="change_plan_remove_step">Уклони корак %d</string>
 </resources>
