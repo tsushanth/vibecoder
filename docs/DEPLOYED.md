@@ -16,6 +16,19 @@
   Watcher check vb_deletion_orphans query: orphan_rows=0.
 - Rollback API: v178 image `deployment-01MAF9WK6MS28FQHA0XX735GBA`.
 
+## 2026-12-22 ~16:35 UTC Android 2.8.1 (101) bundle built, API v178, web v71 (PR #587)
+
+- main **b6cde501** (#587), tag `play/2.8.1-101`. Fixes the four follow-ups from the 100 test: full plan steps (limit 160 -> 400
+  in server, web and Android), stacked plan buttons, no lost screens after Save as ZIP (auth `Initializing` no longer read as
+  signed out), version chip history from the Create preview.
+- Signed bundle on the Mac mini: `~/builds/vibebuild/vibebuild-2.8.1-101.aab`, sha256 `b44e33b081e7d3eb...` (bundletool:
+  com.kreativekoala.vibecoder, versionCode 101, versionName 2.8.1; jar verified; R8 mapping present). Built from a clean clone of b6cde501.
+- API and web from a clean detached worktree of b6cde501 (`backend/` tree bdd3378f, `web/` tree b59ffacc, equal to origin/main):
+  - **vibecoder-api** v177 -> **v178**, image `registry.fly.io/vibecoder-api:deployment-01MAF9WK6MS28FQHA0XX735GBA`. /api/health 200.
+  - **vibebuild-web** v70 -> **v71**, image `registry.fly.io/vibebuild-web:deployment-01MAF9WK5YT1EMWBKXRT4RVZD9`.
+  - Rollback: API v177 image `deployment-01MAE23JPYJ9EKFVBCRJQHJRFT`, web v70 image `deployment-01MAE23G768X3TD8TDQP5CHBQD`.
+- Changelog feed: kreative-koala-legal #181 (15f67abf), entry 101 pending. Submit to Play: main session.
+
 ## 2026-12-22 ~05:50 UTC Android 2.8.0 (100) bundle built, not yet submitted (PR #585)
 
 - main **dc914bcd** (#585), tag `play/2.8.0-100`. All six parity flags on.
