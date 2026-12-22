@@ -1,5 +1,18 @@
 # Deployed releases (Play)
 
+## 2026-12-22 ~05:25 UTC Checkpoints and a picture with a change: worker, API v177, web v70 (PR #584)
+
+- main **2f8a9f48** (#584).
+- Worker (box231, pm2 `vibecoder-worker`): `server.js`, `lib/generate.js`, `lib/toolloop.js` copied from 2f8a9f48 (before: equal to
+  main e1f73c81). sha256 now `239afe60d94442f6...`, `f549ed2efea22e63...`, `ee1a1e05cb3bd1ef...`, equal to main. Restarted when idle;
+  /health 200. Checked on the box against a real app repo: `/bundle/<repo>?sha=<oldest>` returns that version (9 KB vs 24 KB now),
+  a bad sha gives 400. Rollback: restore the three `*.bak.before-584.1797915769` files and restart (check /health is idle first).
+- API and web from a clean detached worktree of 2f8a9f48 (`backend/` tree eadf24ae, `web/` tree 2a47bd0d, equal to origin/main):
+  - **vibecoder-api** v176 -> **v177**, image `registry.fly.io/vibecoder-api:deployment-01MAE23JPYJ9EKFVBCRJQHJRFT`. /api/health 200.
+    `GET /:id/versions` is now creator only. Kill switches `VERSION_PREVIEW_ENABLED=false`, `TWEAK_IMAGE_ENABLED=false`.
+  - **vibebuild-web** v69 -> **v70**, image `registry.fly.io/vibebuild-web:deployment-01MAE23G768X3TD8TDQP5CHBQD`.
+- Rollback: API v176 image `deployment-01MAE098REWHHVX9VYDJFWSMJE`, web v69 image `deployment-01MAE098RAQ606C4FDD4SWH6W3`.
+
 ## 2026-12-22 ~04:45 UTC Project knowledge: worker, API v176, web v69 (PR #583)
 
 - main **e1f73c81** (#583). Migration `20261222000000_projects_knowledge.sql` APPLIED first (Supabase owvvrljdfnhntwedepkl,

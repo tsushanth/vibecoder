@@ -50,9 +50,12 @@ class FilePickerChromeClient(
     /** Visual edit: an element the person tapped while Select was on (VisualEdit.kt). */
     var onPick: ((PickedElement) -> Unit)? = null
 
+    /** The address the view shows now; set by the view. A line logged by the injected Select script has no source of its own. */
+    var pageUrl: (() -> String?)? = null
+
     override fun onConsoleMessage(consoleMessage: ConsoleMessage): Boolean {
         onPick?.let { pick ->
-            if (isOwnPage(homeUrl, consoleMessage.sourceId())) VisualEdit.parse(consoleMessage.message())?.let { pick(it); return true }
+            if (isPickFromOwnPage(homeUrl, consoleMessage.sourceId(), pageUrl?.invoke())) VisualEdit.parse(consoleMessage.message())?.let { pick(it); return true }
         }
         val tell = onError ?: return false
         PreviewErrors.fromConsole(
@@ -117,6 +120,14 @@ fun isOwnPage(homeUrl: String, pageUrl: String?): Boolean {
     val home = httpsHost(homeUrl) ?: return false
     return home == httpsHost(pageUrl)
 }
+
+/**
+ * Whether a visual-edit console line came from the previewed app. The Select script is run with evaluateJavascript, so the lines it logs
+ * have an empty source: those count only while the view itself is on the app's page. A line from any other page or frame names its own
+ * address and must be on the app's host.
+ */
+fun isPickFromOwnPage(homeUrl: String, sourceId: String?, pageUrl: String?): Boolean =
+    if (sourceId.isNullOrBlank()) isOwnPage(homeUrl, pageUrl) else isOwnPage(homeUrl, sourceId)
 
 /**
  * Whether a picked address may go to a page. A picker is another app, and what it hands back is read with this app's rights:
