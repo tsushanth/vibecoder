@@ -1,5 +1,16 @@
 # Deployed releases (Play)
 
+## 2026-12-21 ~20:05 UTC Plan first (edited outline, change plan): API v174, web v67 (PR #581)
+
+- main **f160bf86** (#581). Both deployed with `flyctl deploy --remote-only` from a clean detached worktree of f160bf86 (`backend/` tree
+  c243fd6f, `web/` tree 2dd1dc3d, both equal to origin/main). Only #581 rides (#580 between them is Android only).
+  - **vibecoder-api** v173 -> **v174**, image `registry.fly.io/vibecoder-api:deployment-01MADSC8VF0R2M6HRRQAVC9KP9`, with
+    `CHANGE_PLAN_ENABLED=true` (fly.toml). /api/health 200; `POST /:id/change-plan` without a token answers 401 (route on).
+  - **vibebuild-web** v66 -> **v67**, image `registry.fly.io/vibebuild-web:deployment-01MADSDAHR7W3YNW12DKNVHYXF`.
+- `PLAN_TO_BUILDER_ENABLED` was already on (checked: /plan returns a planToken). Android behind `ParityFlags.PLAN_EDIT=false`.
+- Rollback: set `CHANGE_PLAN_ENABLED` to false in fly.toml and redeploy (web then makes every change directly), or API v173 image
+  `deployment-01MADR6D2S01WS3G9W3JKY9X90`, web v66 image `deployment-01MADR7KNTGE88GHZTVAEB2X8P`.
+
 ## 2026-12-21 ~19:40 UTC GitHub export requires the creator's sign-in; web Send to GitHub: API v173, web v66 (PR #579)
 
 - main **2b38766e** (#579). Both deployed with `flyctl deploy --remote-only` from a clean detached worktree of origin/main 2b38766e
