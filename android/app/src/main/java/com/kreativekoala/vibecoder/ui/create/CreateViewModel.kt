@@ -181,6 +181,20 @@ class CreateViewModel @Inject constructor(
     )
     val uiState: StateFlow<CreateUiState> = _uiState.asStateFlow()
 
+    /** The version chip on the preview right after a build: the same history and restore as on the project page. */
+    val versionHistory = com.kreativekoala.vibecoder.ui.preview.VersionHistoryController(
+        scope = viewModelScope,
+        fetch = { projectRepository.getVersions(it) },
+        revert = { projectId, sha ->
+            val userId = authRepository.currentUser?.uid
+            if (userId == null) null else projectRepository.revertToVersion(projectId, sha, userId).takeIf { it.success }?.bundle
+        },
+        onRestored = { bundle, count ->
+            val dir = withContext(Dispatchers.IO) { ZipExtractor.extractBundle(base64Bundle = bundle, cacheDir = appContext.cacheDir) }
+            _uiState.update { it.copy(bundleDir = dir, bundleBase64 = bundle, versionNumber = count) }
+        }
+    )
+
     /** Fills the prompt with the template's description and lets the user
      *  tweak before tapping Generate. We deliberately don't auto-start
      *  generation — the template is an idea seed, not a one-tap action. */

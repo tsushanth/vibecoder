@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kreativekoala.vibecoder.R
 import com.kreativekoala.vibecoder.data.model.BuildPlan
@@ -75,15 +76,19 @@ fun ChangePlanEditor(summary: String, steps: List<String>, onGo: (List<String>) 
         if (summary.isNotBlank()) Text(summary, color = TextSecondary, style = MaterialTheme.typography.bodySmall)
         list.forEachIndexed { i, s ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(value = s, onValueChange = { list[i] = it.take(160) }, colors = colors, modifier = Modifier.weight(1f), textStyle = MaterialTheme.typography.bodySmall)
+                // Never single line: a long step wraps so all of it shows.
+                OutlinedTextField(value = s, onValueChange = { list[i] = it.take(PlanPolicy.MAX_STEP) }, colors = colors, modifier = Modifier.weight(1f), textStyle = MaterialTheme.typography.bodySmall, singleLine = false, minLines = 1, maxLines = Int.MAX_VALUE)
                 IconButton(onClick = { list.removeAt(i) }) {
                     Icon(Icons.Default.Close, contentDescription = stringResource(R.string.change_plan_remove_step, i + 1), tint = TextSecondary)
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { onGo(list.toList()) }, colors = ButtonDefaults.buttonColors(containerColor = VibePurple)) { Text(stringResource(R.string.change_plan_go)) }
-            OutlinedButton(onClick = onDirect) { Text(stringResource(R.string.change_plan_direct), color = TextSecondary) }
+        // Stacked full width, so neither label wraps onto two lines in a narrow dialog or a long language.
+        Button(onClick = { onGo(list.toList()) }, colors = ButtonDefaults.buttonColors(containerColor = VibePurple), modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.change_plan_go), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        OutlinedButton(onClick = onDirect, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.change_plan_direct), color = TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         TextButton(onClick = onCancel) { Text(stringResource(R.string.change_plan_cancel), color = VibePurple) }
     }

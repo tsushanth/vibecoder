@@ -46,8 +46,13 @@ class AuthViewModel @Inject constructor(
     val errorMessage: StateFlow<AuthUiError?> = _errorMessage.asStateFlow()
 
     init {
+        // The saved session is normally read in well under a second; never leave the screen blank if it is not.
         viewModelScope.launch {
-            authRepository.observeAuthState().collect { authUser ->
+            kotlinx.coroutines.delay(5_000)
+            if (!_isAuthResolved.value) _isAuthResolved.value = true
+        }
+        viewModelScope.launch {
+            authRepository.observeAuthState(waitForStoredSession = true).collect { authUser ->
                 _isAuthenticated.value = authUser != null
                 _isAuthResolved.value = true
                 if (authUser != null && _currentUser.value == null) {

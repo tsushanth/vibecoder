@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { MAX_STEP_CHARS } from '@/lib/planEdit';
 
 /** The steps for a big change: edit or remove any, then make the change with them, make it without them, or cancel. */
 export function ChangePlanCard({ summary, steps, onGo, onDirect, onCancel }: {
@@ -17,7 +18,7 @@ export function ChangePlanCard({ summary, steps, onGo, onDirect, onCancel }: {
       <ol className="mt-2 space-y-1.5">
         {list.map((s, i) => (
           <li key={i} className="flex gap-2">
-            <input value={s} maxLength={160} aria-label={t('stepLabel', { n: i + 1 })} onChange={(e) => setList(list.map((x, j) => (j === i ? e.target.value : x)))} className={input} />
+            <textarea rows={2} value={s} maxLength={MAX_STEP_CHARS} aria-label={t('stepLabel', { n: i + 1 })} onChange={(e) => setList(list.map((x, j) => (j === i ? e.target.value : x)))} className={`${input} resize-y`} />
             <button type="button" onClick={() => setList(list.filter((_, j) => j !== i))} aria-label={t('removeStep', { n: i + 1 })}
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-muted transition hover:bg-surface">
               <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden><path strokeLinecap="round" strokeWidth={2} d="M6 6l12 12M18 6L6 18" /></svg>
