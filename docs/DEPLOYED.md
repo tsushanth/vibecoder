@@ -14,7 +14,7 @@
   - Account delete (`DELETE /api/auth/account`, 200): auth user 404, users 0, projects 0, deployments by subdomain 0, preview
     prev-e8ca9def 404, repo `Kreative-Koala-LLC/app-e8ca9def-...` 404; proxy prev-e8ca9def apps/end_users/owners/app_dbs/schema/role
     all 0; test end users by email 0. Scan of 98 public tables by user/creator/owner/project id: only the two repo-deletion queue
-    entries (repos already 404; the sweep drops them) and two self-clearing spend holds.
+    entries (repos already 404) and two spend holds, both gone on their own by 21:33 UTC (queue sweep, hold sweep): 0 leftovers.
 - Rollback / off switch: `flyctl secrets set APP_DATA_PURGE=off -a vibecoder-api` (deletions then only disable proxy apps, as before).
 
 ## 2026-12-23 ~20:40 UTC Photo questions ON with the shared OpenRouter key: vibe-proxy v37, box231 flag (PR #612)
