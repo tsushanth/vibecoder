@@ -244,6 +244,38 @@ function reportPreviewFailure(path, why) {
     reportFailure('preview_deploy_failed', new Error('PREVIEW_DEPLOY_FAILED: a finished app has no live preview'), { path, error_name: String(why || 'none') });
 }
 
+/**
+ * Makes a saved build's code repo (its version history) and records the repo's name on the project. Used by the streaming build
+ * and by the worker's build-complete callback; before 2026-12-23 callback builds had no repo until the first change, so the app's
+ * version chip had nothing to count after a first build. Skipped when the project already has a repo. Never throws: a failure is
+ * logged and reported (flow repo_init_failed) and the build stays as it is; the first change makes the repo then, as before.
+ */
+export async function linkProjectRepo(projectId, bundle, path) {
+    try {
+        const { data: row, error: readErr } = await supabase.from('projects').select('github_repo').eq('id', projectId).maybeSingle();
+        if (readErr && readErr.code !== 'PGRST116') throw new Error(`read ${readErr.code || 'error'}`);
+        if (row?.github_repo) return { skipped: true };
+        const r = await fetch(`${WORKER_URL}/init-repo`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-worker-secret': WORKER_SECRET },
+            body: JSON.stringify({ projectId, bundle }),
+            signal: AbortSignal.timeout(120000)
+        });
+        if (!r.ok) throw new Error(`worker HTTP ${r.status}`);
+        const result = await r.json();
+        if (!result?.repoName) throw new Error('worker sent no repo name');
+        // only where no repo was recorded meanwhile (a change can make one too)
+        const { error: saveErr } = await supabase.from('projects').update({ github_repo: result.repoName }).eq('id', projectId).is('github_repo', null);
+        if (saveErr) throw new Error(`save ${saveErr.code || 'error'}`);
+        console.log(`[${path}] Git repo linked: ${result.repoName}`);
+        return { repoName: result.repoName };
+    } catch (e) {
+        console.error(`[${path}] Init repo failed for ${projectId}: ${e.message}`);
+        reportFailure('repo_init_failed', new Error('REPO_INIT_FAILED: a finished app has no version history yet'), { path, error_name: String(e?.name || 'none') });
+        return { failed: true };
+    }
+}
+
 // ============================================
 // View tracking deduplication (in-memory, 1hr TTL)
 // ============================================
@@ -1215,19 +1247,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                             }
 
                             // Init git repo in background
-                            fetch(`${WORKER_URL}/init-repo`, {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json', 'x-worker-secret': WORKER_SECRET },
-                                body: JSON.stringify({ projectId: finalProjectId, bundle: parsed.bundle })
-                            }).then(async (r) => {
-                                if (r.ok) {
-                                    const result = await r.json();
-                                    if (result.repoName) {
-                                        await supabase.from('projects').update({ github_repo: result.repoName }).eq('id', finalProjectId);
-                                        console.log(`[generate] Git repo linked: ${result.repoName}`);
-                                    }
-                                }
-                            }).catch(e => console.error(`[generate] Init repo failed: ${e.message}`));
+                            linkProjectRepo(finalProjectId, parsed.bundle, 'generate');
                         }
                     } catch (e) {
                         reportUnsavedBuild('generate_stream', e?.name);
@@ -1693,6 +1713,7 @@ router.post('/:id/build-complete', async (req, res) => {
             if (told) buildEvents.notesSent(id, { userId: typeof userId === 'string' ? userId : undefined, unchanged: told.unchanged });
             if (steps) { nextStepsHandedOut.set(id, true); buildEvents.nextStepsSent(id, { userId: typeof userId === 'string' ? userId : undefined, count: steps.nextSteps.length }); }
             buildEvents.buildReady(id, { userId: typeof userId === 'string' ? userId : undefined, bundle });
+            linkProjectRepo(id, bundle, 'build-complete'); // the version history, in the background (never fails this callback)
 
             // Auto-deploy preview + capture thumbnail
             try {
