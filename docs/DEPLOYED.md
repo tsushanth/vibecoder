@@ -1,5 +1,31 @@
 # Deployed releases (Play)
 
+## 2026-12-23 ~20:40 UTC Photo questions ON with the shared OpenRouter key: vibe-proxy v37, box231 flag (PR #612)
+
+- Owner decision 12-23: no separate vision key; vision uses `OPENROUTER_VISION_API_KEY` if set, otherwise the existing `OPENROUTER_API_KEY`.
+- main **42ca598d** (#612). **vibe-proxy** v36 -> **v37**, image `registry.fly.io/vibe-proxy:deployment-01MAJ9MPR1ADTBJSSSR2BMDGEA`,
+  `flyctl deploy --remote-only --ha=false` from a clean detached worktree of 42ca598d (`platform/` tree 4854d7e4, equal to origin/main;
+  changed files on the machine md5-equal to main). New secret `AI_VISION_ENABLED=true`, staged and shipped with the deploy (no existing
+  secret changed, no key copied anywhere). Stats after boot: enabled true, keyPresent true, dailyCapMicros 1000000.
+- **box231 worker**, under `/tmp/vb-box.lock` (`vision612`), idle: `AI_VISION_ENABLED=true` added to `.env` (backup
+  `/root/env.bak.before-vision612.*`), pm2 restart, /health healthy. Worker code unchanged (the four #596 files still md5-equal to main).
+  The worker never calls OpenRouter for vision; it only teaches the rule and keeps the SDK block.
+- Caps (all in code; the shared key has no per-key limit): $1/day hard cap across all apps with each call's worst case reserved first;
+  600 output tokens and one 1 MB picture per call; 5/min and 30/day per user; 20/min and 200/day per app; the app's AI money cap
+  ($0.05/day), the maker's daily budget and the platform backstop (`PLATFORM_AI_DAILY_MICROS`, $2/day) also count vision spend.
+- **Verified on production** with throwaway `vbtest+vision1223@example.com`: the plant-identifier prompt built prev-561d280b (ready, app
+  code calls `vibe.ai.see` after vibe.auth, shows the "not saved" photo notice, served vibe.js carries the see block). End user signed in
+  through the app's real emailed link (a plus-address of the owner's puzzleverseai mailbox), then one `POST /prev-561d280b/ai/vision`
+  with a 1280 px plant photo: 200 in 4.5 s, "Aloe vera ... let the soil dry out completely between waterings", 1406 prompt + 114
+  completion tokens, booked $0.000488. Without a session: 401. Stats: calls 3, ok 1, rejects 2 (unauthorized), spend 488 micros.
+- Deleted afterwards: `DELETE /api/auth/account` 200; auth user 404, users 0, projects 0, deployments 0, preview 404, repo
+  `Kreative-Koala-LLC/app-561d280b-...` 404; scan of 98 public tables by user/creator/owner/project id: only one self-clearing spend
+  hold. The proxy app was only disabled (the API's `APP_DATA_PURGE` is not on), so it was purged by hand with `DELETE /admin/apps/prev-561d280b`
+  (200, schema dropped): platform.apps, end_users (also by email), app_owners and the app schema all 0.
+- Gap found (not changed here): with `APP_DATA_PURGE` off, account and project deletion leave the proxy app's end-user accounts and data.
+- Rollback / off switch: `flyctl secrets set AI_VISION_ENABLED=false -a vibe-proxy` and remove the line from box231's `.env` + pm2
+  restart; or proxy image `deployment-01MAFWFSJWMEWSQHF5RMW3593P` (v36).
+
 ## 2026-12-23 ~05:00 UTC AI images: undescribed pictures made from alt text, box231 worker (PR #610)
 
 - main **de54de77** (#610). box231 `lib/aiimages.js` sha256 `ebc22e6cf84fafaa...` (before `2fd2799f...`), `server.js` unchanged
