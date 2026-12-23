@@ -191,7 +191,9 @@ fun ProjectDetailScreen(
             onVersionHistoryClick = { viewModel.showVersionHistory() },
             openUrl = (uiState.deployedUrl ?: uiState.project?.publishedUrl)?.let { OwnerLink.forUrl(it, uiState.visits) },
             tweakOutcome = uiState.tweakOutcome,
-            onTweakOutcomeDismissed = { viewModel.dismissTweakOutcome() }
+            onTweakOutcomeDismissed = { viewModel.dismissTweakOutcome() },
+            reportProjectId = uiState.project?.id,
+            reportSurface = com.kreativekoala.vibecoder.ui.report.ContentReport.SURFACE_PROJECT
         )
         return
     }

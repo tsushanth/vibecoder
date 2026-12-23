@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Lapor</string>
+    <string name="report_title">Laporkan apl ini</string>
+    <string name="report_message">Beritahu kami apa yang tidak kena. Kami menyemak setiap laporan.</string>
+    <string name="report_reason_offensive">Menyinggung atau berunsur kebencian</string>
+    <string name="report_reason_sexual">Seksual</string>
+    <string name="report_reason_violent">Ganas</string>
+    <string name="report_reason_illegal">Menyalahi undang-undang</string>
+    <string name="report_reason_impersonation">Penyamaran atau harta intelek</string>
+    <string name="report_reason_other">Lain-lain</string>
+    <string name="report_note_hint">Tambah nota (pilihan)</string>
+    <string name="report_send">Hantar laporan</string>
+    <string name="report_sent">Terima kasih. Kami akan menyemaknya.</string>
+    <string name="report_failed">Tidak dapat menghantar laporan. Cuba lagi.</string>
+    <string name="more_options">Lagi pilihan</string>
+</resources>

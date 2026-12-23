@@ -17,6 +17,8 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.Publish
 import androidx.compose.material.icons.filled.Refresh
@@ -61,6 +63,10 @@ import java.io.File
 /** Test tag of the app's own web view in the preview (layout tests). */
 const val PREVIEW_WEB_TAG = "preview_web"
 
+/** Test tags of the version chip and the overflow menu (layout tests). */
+const val VERSION_CHIP_TAG = "version_chip"
+const val PREVIEW_MENU_TAG = "preview_menu"
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LivePreviewScreen(
@@ -96,8 +102,17 @@ fun LivePreviewScreen(
     tweakOutcome: TweakOutcome? = null,
     onTweakOutcomeDismissed: () -> Unit = {},
     /** "Fix this" on errors the app threw here: the change to send, and the errors. Without it none are collected. */
-    onFixErrors: ((String, List<String>) -> Unit)? = null
+    onFixErrors: ((String, List<String>) -> Unit)? = null,
+    /** The saved project shown here: with it the menu offers Report (Play's AI-generated content policy). */
+    reportProjectId: String? = null,
+    /** Where the report was sent from (ContentReport.SURFACE_*). */
+    reportSurface: String = com.kreativekoala.vibecoder.ui.report.ContentReport.SURFACE_PREVIEW
 ) {
+    var showReport by remember { mutableStateOf(false) }
+    var menuOpen by remember { mutableStateOf(false) }
+    if (showReport && reportProjectId != null) {
+        com.kreativekoala.vibecoder.ui.report.ReportContentDialog(projectId = reportProjectId, surface = reportSurface, onDismiss = { showReport = false })
+    }
     var reloadTrigger by remember { mutableIntStateOf(0) }
     // what the app on screen has thrown; a reload or a new build starts clean
     var runtimeErrors by remember(bundleDir?.absolutePath, previewUrl, reloadTrigger) { mutableStateOf(emptyList<String>()) }
@@ -333,17 +348,22 @@ fun LivePreviewScreen(
         // Top bar
         TopAppBar(
             title = {
+                // The version chip is measured first and never wraps; the title takes what is left and ends in "..." on a narrow
+                // screen (1080 px phones put "v" over "3" and pushed the history icon out before 2.8.3).
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = stringResource(R.string.preview_screen_title),
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                     if (versionNumber > 0) {
                         Spacer(modifier = Modifier.width(8.dp))
                         Surface(
                             color = VibePurple.copy(alpha = 0.2f),
                             shape = RoundedCornerShape(8.dp),
-                            modifier = if (onVersionHistoryClick != null) Modifier.clickable { onVersionHistoryClick() } else Modifier
+                            modifier = Modifier.testTag(VERSION_CHIP_TAG).then(if (onVersionHistoryClick != null) Modifier.clickable { onVersionHistoryClick() } else Modifier)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -353,7 +373,9 @@ fun LivePreviewScreen(
                                     text = "v$versionNumber",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = VibePurple,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                                 if (onVersionHistoryClick != null) {
                                     Spacer(modifier = Modifier.width(4.dp))
@@ -442,6 +464,21 @@ fun LivePreviewScreen(
                             contentDescription = stringResource(R.string.publish),
                             tint = if (deployedUrl != null) SuccessGreen else VibeGreen
                         )
+                    }
+                }
+
+                if (reportProjectId != null) {
+                    Box {
+                        IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag(PREVIEW_MENU_TAG)) {
+                            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.more_options), tint = TextPrimary)
+                        }
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = DarkSurfaceVariant) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.report_content), color = TextPrimary) },
+                                leadingIcon = { Icon(Icons.Outlined.Flag, contentDescription = null, tint = TextSecondary) },
+                                onClick = { menuOpen = false; showReport = true }
+                            )
+                        }
                     }
                 }
             },

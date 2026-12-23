@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Ziņot</string>
+    <string name="report_title">Ziņot par šo lietotni</string>
+    <string name="report_message">Pastāstiet, kas tajā nav kārtībā. Mēs izskatām katru ziņojumu.</string>
+    <string name="report_reason_offensive">Aizskaroši vai naidpilni</string>
+    <string name="report_reason_sexual">Seksuāls saturs</string>
+    <string name="report_reason_violent">Vardarbīgs</string>
+    <string name="report_reason_illegal">Nelikumīgs</string>
+    <string name="report_reason_impersonation">Uzdošanās par citu vai intelektuālais īpašums</string>
+    <string name="report_reason_other">Cits</string>
+    <string name="report_note_hint">Pievienojiet piezīmi (neobligāti)</string>
+    <string name="report_send">Sūtīt ziņojumu</string>
+    <string name="report_sent">Paldies. Mēs to izskatīsim.</string>
+    <string name="report_failed">Neizdevās nosūtīt ziņojumu. Mēģiniet vēlreiz.</string>
+    <string name="more_options">Citas opcijas</string>
+</resources>

@@ -1233,13 +1233,13 @@ export default function NewProjectPage() {
 
       {showPanel && (
         <aside className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label={t('create.preview.title')}>
-          <PreviewPane onClose={() => setPreviewOpen(false)} actions={versionsMenu} projectId={savedProjectId} publishedUrl={publishedUrl} onFixErrors={fixErrors} fixDisabled={fixDisabled} />
+          <PreviewPane onClose={() => setPreviewOpen(false)} actions={versionsMenu} projectId={savedProjectId} reportProjectId={savedProjectId} publishedUrl={publishedUrl} onFixErrors={fixErrors} fixDisabled={fixDisabled} />
         </aside>
       )}
 
       {showSheet && (
         <div className="fixed inset-0 z-[60] flex flex-col bg-background" role="dialog" aria-modal="true" aria-label={t('create.preview.title')}>
-          <PreviewPane onClose={() => setPreviewOpen(false)} actions={versionsMenu} projectId={savedProjectId} publishedUrl={publishedUrl} onFixErrors={fixErrors} fixDisabled={fixDisabled} />
+          <PreviewPane onClose={() => setPreviewOpen(false)} actions={versionsMenu} projectId={savedProjectId} reportProjectId={savedProjectId} publishedUrl={publishedUrl} onFixErrors={fixErrors} fixDisabled={fixDisabled} />
         </div>
       )}
 

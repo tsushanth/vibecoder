@@ -1,0 +1,23 @@
+{
+  "report": {
+    "action": "檢舉",
+    "title": "檢舉這個應用程式",
+    "message": "告訴我們哪裡有問題。我們會審查每一則檢舉。",
+    "reasonLabel": "原因",
+    "reason": {
+      "offensive": "冒犯或仇恨",
+      "sexual": "色情",
+      "violent": "暴力",
+      "illegal": "違法",
+      "impersonation": "冒充或智慧財產權",
+      "other": "其他"
+    },
+    "noteHint": "新增備註（選填）",
+    "send": "送出檢舉",
+    "cancel": "取消",
+    "sent": "謝謝，我們會進行審查。",
+    "done": "完成",
+    "failed": "無法送出檢舉，請再試一次。",
+    "limited": "檢舉次數過多，請稍後再試。"
+  }
+}

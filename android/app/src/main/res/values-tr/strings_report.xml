@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Bildir</string>
+    <string name="report_title">Bu uygulamayı bildir</string>
+    <string name="report_message">Neyin yanlış olduğunu bize söyleyin. Her bildirimi inceliyoruz.</string>
+    <string name="report_reason_offensive">Saldırgan veya nefret içerikli</string>
+    <string name="report_reason_sexual">Cinsel</string>
+    <string name="report_reason_violent">Şiddet içeren</string>
+    <string name="report_reason_illegal">Yasa dışı</string>
+    <string name="report_reason_impersonation">Taklit veya fikri mülkiyet</string>
+    <string name="report_reason_other">Diğer</string>
+    <string name="report_note_hint">Not ekleyin (isteğe bağlı)</string>
+    <string name="report_send">Bildirimi gönder</string>
+    <string name="report_sent">Teşekkürler. İnceleyeceğiz.</string>
+    <string name="report_failed">Bildirim gönderilemedi. Tekrar deneyin.</string>
+    <string name="more_options">Diğer seçenekler</string>
+</resources>

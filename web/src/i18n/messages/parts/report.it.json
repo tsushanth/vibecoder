@@ -1,0 +1,23 @@
+{
+  "report": {
+    "action": "Segnala",
+    "title": "Segnala questa app",
+    "message": "Dicci cosa non va. Esaminiamo ogni segnalazione.",
+    "reasonLabel": "Motivo",
+    "reason": {
+      "offensive": "Offensivo o d'odio",
+      "sexual": "Sessuale",
+      "violent": "Violento",
+      "illegal": "Illegale",
+      "impersonation": "Furto d'identità o proprietà intellettuale",
+      "other": "Altro"
+    },
+    "noteHint": "Aggiungi una nota (facoltativa)",
+    "send": "Invia segnalazione",
+    "cancel": "Annulla",
+    "sent": "Grazie. La esamineremo.",
+    "done": "Fatto",
+    "failed": "Impossibile inviare la segnalazione. Riprova.",
+    "limited": "Troppe segnalazioni. Riprova più tardi."
+  }
+}

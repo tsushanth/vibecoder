@@ -1,0 +1,23 @@
+{
+  "report": {
+    "action": "Report",
+    "title": "Report this app",
+    "message": "Tell us what is wrong with it. We review every report.",
+    "reasonLabel": "Reason",
+    "reason": {
+      "offensive": "Offensive or hateful",
+      "sexual": "Sexual",
+      "violent": "Violent",
+      "illegal": "Illegal",
+      "impersonation": "Impersonation or IP",
+      "other": "Other"
+    },
+    "noteHint": "Add a note (optional)",
+    "send": "Send report",
+    "cancel": "Cancel",
+    "sent": "Thanks. We will review it.",
+    "done": "Done",
+    "failed": "Could not send the report. Try again.",
+    "limited": "Too many reports. Try again later."
+  }
+}

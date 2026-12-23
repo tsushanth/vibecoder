@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Подай сигнал</string>
+    <string name="report_title">Подай сигнал за приложението</string>
+    <string name="report_message">Кажете ни какво не е наред. Преглеждаме всеки сигнал.</string>
+    <string name="report_reason_offensive">Обидно или омразно</string>
+    <string name="report_reason_sexual">Сексуално</string>
+    <string name="report_reason_violent">Насилствено</string>
+    <string name="report_reason_illegal">Незаконно</string>
+    <string name="report_reason_impersonation">Имитиране или интелектуална собственост</string>
+    <string name="report_reason_other">Друго</string>
+    <string name="report_note_hint">Добавете бележка (по избор)</string>
+    <string name="report_send">Изпрати сигнала</string>
+    <string name="report_sent">Благодарим. Ще го прегледаме.</string>
+    <string name="report_failed">Сигналът не можа да се изпрати. Опитайте отново.</string>
+    <string name="more_options">Още опции</string>
+</resources>

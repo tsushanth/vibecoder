@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Teata</string>
+    <string name="report_title">Teata sellest rakendusest</string>
+    <string name="report_message">Andke teada, mis viga on. Vaatame iga teate üle.</string>
+    <string name="report_reason_offensive">Solvav või vihkav</string>
+    <string name="report_reason_sexual">Seksuaalne</string>
+    <string name="report_reason_violent">Vägivaldne</string>
+    <string name="report_reason_illegal">Ebaseaduslik</string>
+    <string name="report_reason_impersonation">Teisena esinemine või intellektuaalomand</string>
+    <string name="report_reason_other">Muu</string>
+    <string name="report_note_hint">Lisa märkus (valikuline)</string>
+    <string name="report_send">Saada teade</string>
+    <string name="report_sent">Aitäh. Vaatame selle üle.</string>
+    <string name="report_failed">Teadet ei saanud saata. Proovige uuesti.</string>
+    <string name="more_options">Rohkem valikuid</string>
+</resources>

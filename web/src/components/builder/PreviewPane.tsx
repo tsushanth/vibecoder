@@ -12,6 +12,7 @@ import { useVisualEditStore } from '@/stores/visualEditStore';
 import { PICK_START, PICK_STOP, readPickMessage } from '@/lib/visualEdit';
 import { useUIStore } from '@/stores/uiStore';
 import { cn } from '@/lib/utils';
+import { ReportDialog, FlagIcon } from '@/components/project/ReportDialog';
 
 type Device = 'desktop' | 'tablet' | 'mobile';
 
@@ -47,6 +48,8 @@ interface PreviewPaneProps {
   fixDisabled?: boolean;
   /** Shows "Select" (visual edit): the picked element goes to the ChatPanel beside this pane. Needs onFixErrors (the reporter). */
   visualEdit?: boolean;
+  /** Shows Report (flag) for this project: anyone can report what VibeBuild made (Play's AI-generated content policy). */
+  reportProjectId?: string | null;
 }
 
 /** The project's own site, asked for again whenever the shown build changes. */
@@ -67,8 +70,9 @@ function inlineDocument(html: string, capture: boolean) {
   return capture && typeof window !== 'undefined' ? withErrorReporter(shimmed, window.location.origin) : shimmed;
 }
 
-export function PreviewPane({ onClose, actions, projectId, publishedUrl, onFixErrors, fixDisabled, visualEdit = false }: PreviewPaneProps = {}) {
+export function PreviewPane({ onClose, actions, projectId, publishedUrl, onFixErrors, fixDisabled, visualEdit = false, reportProjectId }: PreviewPaneProps = {}) {
   const t = useTranslations();
+  const [reporting, setReporting] = useState(false);
   const { previewHtml, extractedFiles } = useProjectStore();
   const { previewDevice, setPreviewDevice } = useUIStore();
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -176,6 +180,17 @@ export function PreviewPane({ onClose, actions, projectId, publishedUrl, onFixEr
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
           </button>
+          {reportProjectId && (
+            <button
+              type="button"
+              onClick={() => setReporting(true)}
+              className={`${toolButton} text-muted hover:bg-surface hover:text-foreground`}
+              aria-label={t('report.action')}
+              title={t('report.action')}
+            >
+              <FlagIcon />
+            </button>
+          )}
         </div>
       </div>
 
@@ -253,6 +268,7 @@ export function PreviewPane({ onClose, actions, projectId, publishedUrl, onFixEr
           </button>
         </div>
       )}
+      {reporting && reportProjectId && <ReportDialog projectId={reportProjectId} surface="web_preview" onClose={() => setReporting(false)} />}
     </div>
   );
 }

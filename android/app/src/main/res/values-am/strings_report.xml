@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">ሪፖርት አድርግ</string>
+    <string name="report_title">ይህን መተግበሪያ ሪፖርት አድርግ</string>
+    <string name="report_message">ምን እንደተሳሳተ ይንገሩን። እያንዳንዱን ሪፖርት እንገመግማለን።</string>
+    <string name="report_reason_offensive">አፀያፊ ወይም ጥላቻ የተሞላ</string>
+    <string name="report_reason_sexual">ወሲባዊ</string>
+    <string name="report_reason_violent">ጥቃት የተሞላ</string>
+    <string name="report_reason_illegal">ሕገ ወጥ</string>
+    <string name="report_reason_impersonation">ማንነት መስረቅ ወይም አእምሯዊ ንብረት</string>
+    <string name="report_reason_other">ሌላ</string>
+    <string name="report_note_hint">ማስታወሻ ያክሉ (አማራጭ)</string>
+    <string name="report_send">ሪፖርት ላክ</string>
+    <string name="report_sent">እናመሰግናለን። እንገመግመዋለን።</string>
+    <string name="report_failed">ሪፖርቱን መላክ አልተቻለም። እንደገና ይሞክሩ።</string>
+    <string name="more_options">ተጨማሪ አማራጮች</string>
+</resources>

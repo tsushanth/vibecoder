@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">举报</string>
+    <string name="report_title">举报此应用</string>
+    <string name="report_message">告诉我们哪里有问题。我们会审核每一份举报。</string>
+    <string name="report_reason_offensive">冒犯或仇恨</string>
+    <string name="report_reason_sexual">色情</string>
+    <string name="report_reason_violent">暴力</string>
+    <string name="report_reason_illegal">违法</string>
+    <string name="report_reason_impersonation">冒充或侵犯知识产权</string>
+    <string name="report_reason_other">其他</string>
+    <string name="report_note_hint">添加备注（可选）</string>
+    <string name="report_send">发送举报</string>
+    <string name="report_sent">谢谢，我们会尽快审核。</string>
+    <string name="report_failed">无法发送举报，请重试。</string>
+    <string name="more_options">更多选项</string>
+</resources>

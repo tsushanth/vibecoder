@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">საჩივარი</string>
+    <string name="report_title">ამ აპზე საჩივარი</string>
+    <string name="report_message">გვითხარით, რა პრობლემაა. ყველა საჩივარს ვამოწმებთ.</string>
+    <string name="report_reason_offensive">შეურაცხმყოფელი ან სიძულვილის გამომხატველი</string>
+    <string name="report_reason_sexual">სექსუალური</string>
+    <string name="report_reason_violent">ძალადობრივი</string>
+    <string name="report_reason_illegal">უკანონო</string>
+    <string name="report_reason_impersonation">სხვის სახელზე გამოსვლა ან ინტელექტუალური საკუთრება</string>
+    <string name="report_reason_other">სხვა</string>
+    <string name="report_note_hint">დაამატეთ შენიშვნა (არასავალდებულო)</string>
+    <string name="report_send">საჩივრის გაგზავნა</string>
+    <string name="report_sent">გმადლობთ. განვიხილავთ.</string>
+    <string name="report_failed">საჩივრის გაგზავნა ვერ მოხერხდა. სცადეთ ხელახლა.</string>
+    <string name="more_options">მეტი ვარიანტი</string>
+</resources>

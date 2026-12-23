@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Ilmoita</string>
+    <string name="report_title">Ilmoita tästä sovelluksesta</string>
+    <string name="report_message">Kerro, mikä siinä on vialla. Tarkistamme jokaisen ilmoituksen.</string>
+    <string name="report_reason_offensive">Loukkaava tai vihamielinen</string>
+    <string name="report_reason_sexual">Seksuaalinen</string>
+    <string name="report_reason_violent">Väkivaltainen</string>
+    <string name="report_reason_illegal">Laiton</string>
+    <string name="report_reason_impersonation">Esiintyminen toisena tai immateriaalioikeudet</string>
+    <string name="report_reason_other">Muu</string>
+    <string name="report_note_hint">Lisää huomautus (valinnainen)</string>
+    <string name="report_send">Lähetä ilmoitus</string>
+    <string name="report_sent">Kiitos. Tarkistamme sen.</string>
+    <string name="report_failed">Ilmoituksen lähetys epäonnistui. Yritä uudelleen.</string>
+    <string name="more_options">Lisää vaihtoehtoja</string>
+</resources>

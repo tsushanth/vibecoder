@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Tilkynna</string>
+    <string name="report_title">Tilkynna þetta forrit</string>
+    <string name="report_message">Segðu okkur hvað er að. Við förum yfir allar tilkynningar.</string>
+    <string name="report_reason_offensive">Móðgandi eða hatursfullt</string>
+    <string name="report_reason_sexual">Kynferðislegt</string>
+    <string name="report_reason_violent">Ofbeldisfullt</string>
+    <string name="report_reason_illegal">Ólöglegt</string>
+    <string name="report_reason_impersonation">Eftirlíking eða hugverkaréttur</string>
+    <string name="report_reason_other">Annað</string>
+    <string name="report_note_hint">Bæta við athugasemd (valfrjálst)</string>
+    <string name="report_send">Senda tilkynningu</string>
+    <string name="report_sent">Takk. Við förum yfir hana.</string>
+    <string name="report_failed">Ekki tókst að senda tilkynninguna. Reyndu aftur.</string>
+    <string name="more_options">Fleiri valkostir</string>
+</resources>

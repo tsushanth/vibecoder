@@ -1,0 +1,23 @@
+{
+  "report": {
+    "action": "Melden",
+    "title": "Diese App melden",
+    "message": "Sag uns, was daran nicht stimmt. Wir prüfen jede Meldung.",
+    "reasonLabel": "Grund",
+    "reason": {
+      "offensive": "Beleidigend oder hasserfüllt",
+      "sexual": "Sexuell",
+      "violent": "Gewalttätig",
+      "illegal": "Illegal",
+      "impersonation": "Identitätsmissbrauch oder geistiges Eigentum",
+      "other": "Sonstiges"
+    },
+    "noteHint": "Notiz hinzufügen (optional)",
+    "send": "Meldung senden",
+    "cancel": "Abbrechen",
+    "sent": "Danke. Wir prüfen das.",
+    "done": "Fertig",
+    "failed": "Die Meldung konnte nicht gesendet werden. Versuch es noch einmal.",
+    "limited": "Zu viele Meldungen. Versuch es später noch einmal."
+  }
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Nahlásiť</string>
+    <string name="report_title">Nahlásiť túto aplikáciu</string>
+    <string name="report_message">Povedzte nám, čo je zlé. Preverujeme každé nahlásenie.</string>
+    <string name="report_reason_offensive">Urážlivé alebo nenávistné</string>
+    <string name="report_reason_sexual">Sexuálne</string>
+    <string name="report_reason_violent">Násilné</string>
+    <string name="report_reason_illegal">Nezákonné</string>
+    <string name="report_reason_impersonation">Vydávanie sa za iného alebo duševné vlastníctvo</string>
+    <string name="report_reason_other">Iné</string>
+    <string name="report_note_hint">Pridajte poznámku (voliteľné)</string>
+    <string name="report_send">Odoslať nahlásenie</string>
+    <string name="report_sent">Ďakujeme. Preveríme to.</string>
+    <string name="report_failed">Nahlásenie sa nepodarilo odoslať. Skúste to znova.</string>
+    <string name="more_options">Ďalšie možnosti</string>
+</resources>

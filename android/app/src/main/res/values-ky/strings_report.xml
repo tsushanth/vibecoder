@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Даттануу</string>
+    <string name="report_title">Бул колдонмого даттануу</string>
+    <string name="report_message">Эмне туура эмес экенин айтыңыз. Ар бир даттанууну карап чыгабыз.</string>
+    <string name="report_reason_offensive">Мазактоочу же жек көрүүнү козутуучу</string>
+    <string name="report_reason_sexual">Сексуалдык</string>
+    <string name="report_reason_violent">Зордук-зомбулук</string>
+    <string name="report_reason_illegal">Мыйзамсыз</string>
+    <string name="report_reason_impersonation">Башка бирөөнүн атынан чыгуу же интеллектуалдык менчик</string>
+    <string name="report_reason_other">Башка</string>
+    <string name="report_note_hint">Эскертүү кошуу (милдеттүү эмес)</string>
+    <string name="report_send">Даттанууну жөнөтүү</string>
+    <string name="report_sent">Рахмат. Карап чыгабыз.</string>
+    <string name="report_failed">Даттануу жөнөтүлгөн жок. Кайра аракет кылыңыз.</string>
+    <string name="more_options">Дагы параметрлер</string>
+</resources>

@@ -1,0 +1,23 @@
+{
+  "report": {
+    "action": "Denunciar",
+    "title": "Denunciar este app",
+    "message": "Conte o que há de errado. Analisamos todas as denúncias.",
+    "reasonLabel": "Motivo",
+    "reason": {
+      "offensive": "Ofensivo ou de ódio",
+      "sexual": "Sexual",
+      "violent": "Violento",
+      "illegal": "Ilegal",
+      "impersonation": "Falsidade ideológica ou propriedade intelectual",
+      "other": "Outro"
+    },
+    "noteHint": "Adicionar uma nota (opcional)",
+    "send": "Enviar denúncia",
+    "cancel": "Cancelar",
+    "sent": "Obrigado. Vamos analisar.",
+    "done": "Pronto",
+    "failed": "Não foi possível enviar a denúncia. Tente de novo.",
+    "limited": "Denúncias demais. Tente mais tarde."
+  }
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">ລາຍງານ</string>
+    <string name="report_title">ລາຍງານແອັບນີ້</string>
+    <string name="report_message">ບອກພວກເຮົາວ່າມີບັນຫາຫຍັງ. ພວກເຮົາກວດສອບທຸກລາຍງານ.</string>
+    <string name="report_reason_offensive">ຫຍາບຄາຍ ຫຼື ສ້າງຄວາມກຽດຊັງ</string>
+    <string name="report_reason_sexual">ທາງເພດ</string>
+    <string name="report_reason_violent">ຮຸນແຮງ</string>
+    <string name="report_reason_illegal">ຜິດກົດໝາຍ</string>
+    <string name="report_reason_impersonation">ການປອມຕົວ ຫຼື ຊັບສິນທາງປັນຍາ</string>
+    <string name="report_reason_other">ອື່ນໆ</string>
+    <string name="report_note_hint">ເພີ່ມບັນທຶກ (ບໍ່ບັງຄັບ)</string>
+    <string name="report_send">ສົ່ງລາຍງານ</string>
+    <string name="report_sent">ຂອບໃຈ. ພວກເຮົາຈະກວດສອບ.</string>
+    <string name="report_failed">ບໍ່ສາມາດສົ່ງລາຍງານໄດ້. ກະລຸນາລອງໃໝ່.</string>
+    <string name="more_options">ຕົວເລືອກເພີ່ມເຕີມ</string>
+</resources>

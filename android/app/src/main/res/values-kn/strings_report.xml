@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">ವರದಿ ಮಾಡಿ</string>
+    <string name="report_title">ಈ ಆ್ಯಪ್ ಅನ್ನು ವರದಿ ಮಾಡಿ</string>
+    <string name="report_message">ಏನು ತಪ್ಪಿದೆ ಎಂದು ನಮಗೆ ತಿಳಿಸಿ. ನಾವು ಪ್ರತಿ ವರದಿಯನ್ನೂ ಪರಿಶೀಲಿಸುತ್ತೇವೆ.</string>
+    <string name="report_reason_offensive">ಆಕ್ಷೇಪಾರ್ಹ ಅಥವಾ ದ್ವೇಷಪೂರಿತ</string>
+    <string name="report_reason_sexual">ಲೈಂಗಿಕ</string>
+    <string name="report_reason_violent">ಹಿಂಸಾತ್ಮಕ</string>
+    <string name="report_reason_illegal">ಕಾನೂನುಬಾಹಿರ</string>
+    <string name="report_reason_impersonation">ಸೋಗು ಹಾಕುವಿಕೆ ಅಥವಾ ಬೌದ್ಧಿಕ ಆಸ್ತಿ</string>
+    <string name="report_reason_other">ಇತರೆ</string>
+    <string name="report_note_hint">ಟಿಪ್ಪಣಿ ಸೇರಿಸಿ (ಐಚ್ಛಿಕ)</string>
+    <string name="report_send">ವರದಿ ಕಳುಹಿಸಿ</string>
+    <string name="report_sent">ಧನ್ಯವಾದಗಳು. ನಾವು ಇದನ್ನು ಪರಿಶೀಲಿಸುತ್ತೇವೆ.</string>
+    <string name="report_failed">ವರದಿಯನ್ನು ಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="more_options">ಹೆಚ್ಚಿನ ಆಯ್ಕೆಗಳು</string>
+</resources>

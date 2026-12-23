@@ -31,6 +31,14 @@ fun BrowseScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var showSortMenu by remember { mutableStateOf(false) }
+    var reportingId by remember { mutableStateOf<String?>(null) }
+    reportingId?.let { id ->
+        com.kreativekoala.vibecoder.ui.report.ReportContentDialog(
+            projectId = id,
+            surface = com.kreativekoala.vibecoder.ui.report.ContentReport.SURFACE_BROWSE,
+            onDismiss = { reportingId = null }
+        )
+    }
 
     Scaffold(
         containerColor = DarkBackground,
@@ -174,7 +182,8 @@ fun BrowseContent(
                     ) { project ->
                         BrowseProjectCard(
                             project = project,
-                            onClick = { onProjectClick(project.id) }
+                            onClick = { onProjectClick(project.id) },
+                            onReport = { reportingId = project.id }
                         )
                     }
                 }

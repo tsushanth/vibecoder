@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">檢舉</string>
+    <string name="report_title">檢舉這個應用程式</string>
+    <string name="report_message">請告訴我們有什麼問題。我們會審查每一則檢舉。</string>
+    <string name="report_reason_offensive">冒犯或仇恨內容</string>
+    <string name="report_reason_sexual">色情內容</string>
+    <string name="report_reason_violent">暴力內容</string>
+    <string name="report_reason_illegal">非法內容</string>
+    <string name="report_reason_impersonation">冒充或侵犯智慧財產權</string>
+    <string name="report_reason_other">其他</string>
+    <string name="report_note_hint">新增備註 (選填)</string>
+    <string name="report_send">送出檢舉</string>
+    <string name="report_sent">謝謝，我們會進行審查。</string>
+    <string name="report_failed">無法送出檢舉，請再試一次。</string>
+    <string name="more_options">更多選項</string>
+</resources>

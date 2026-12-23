@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Shikoyat qilish</string>
+    <string name="report_title">Bu ilovadan shikoyat qilish</string>
+    <string name="report_message">Nima noto\'g\'ri ekanini bizga ayting. Har bir shikoyatni ko\'rib chiqamiz.</string>
+    <string name="report_reason_offensive">Haqoratli yoki nafratomuz</string>
+    <string name="report_reason_sexual">Jinsiy</string>
+    <string name="report_reason_violent">Zo\'ravon</string>
+    <string name="report_reason_illegal">Noqonuniy</string>
+    <string name="report_reason_impersonation">Soxtalashtirish yoki intellektual mulk</string>
+    <string name="report_reason_other">Boshqa</string>
+    <string name="report_note_hint">Izoh qo\'shing (ixtiyoriy)</string>
+    <string name="report_send">Shikoyatni yuborish</string>
+    <string name="report_sent">Rahmat. Uni ko\'rib chiqamiz.</string>
+    <string name="report_failed">Shikoyat yuborilmadi. Qayta urining.</string>
+    <string name="more_options">Boshqa variantlar</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Паскардзіцца</string>
+    <string name="report_title">Паскардзіцца на гэтую праграму</string>
+    <string name="report_message">Раскажыце, што не так. Мы разглядаем кожную скаргу.</string>
+    <string name="report_reason_offensive">Абразлівае або ненавісніцкае</string>
+    <string name="report_reason_sexual">Сэксуальнае</string>
+    <string name="report_reason_violent">Гвалтоўнае</string>
+    <string name="report_reason_illegal">Незаконнае</string>
+    <string name="report_reason_impersonation">Выдача сябе за іншага або інтэлектуальная ўласнасць</string>
+    <string name="report_reason_other">Іншае</string>
+    <string name="report_note_hint">Дадайце нататку (неабавязкова)</string>
+    <string name="report_send">Адправіць скаргу</string>
+    <string name="report_sent">Дзякуй. Мы разгледзім яе.</string>
+    <string name="report_failed">Не ўдалося адправіць скаргу. Паспрабуйце яшчэ раз.</string>
+    <string name="more_options">Дадатковыя параметры</string>
+</resources>

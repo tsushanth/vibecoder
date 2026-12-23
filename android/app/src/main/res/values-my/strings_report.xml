@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">တိုင်ကြားရန်</string>
+    <string name="report_title">ဤအက်ပ်ကို တိုင်ကြားရန်</string>
+    <string name="report_message">ဘာမှားနေသလဲ ပြောပြပါ။ တိုင်ကြားချက်တိုင်းကို ကျွန်ုပ်တို့ စစ်ဆေးပါသည်။</string>
+    <string name="report_reason_offensive">စော်ကားမှု သို့မဟုတ် မုန်းတီးမှု</string>
+    <string name="report_reason_sexual">လိင်ဆိုင်ရာ</string>
+    <string name="report_reason_violent">အကြမ်းဖက်မှု</string>
+    <string name="report_reason_illegal">တရားမဝင်</string>
+    <string name="report_reason_impersonation">အယောင်ဆောင်မှု သို့မဟုတ် ဉာဏ်ပစ္စည်းမူပိုင်ခွင့်</string>
+    <string name="report_reason_other">အခြား</string>
+    <string name="report_note_hint">မှတ်ချက်ထည့်ပါ (မထည့်လည်းရ)</string>
+    <string name="report_send">တိုင်ကြားချက် ပို့ရန်</string>
+    <string name="report_sent">ကျေးဇူးတင်ပါသည်။ ကျွန်ုပ်တို့ စစ်ဆေးပါမည်။</string>
+    <string name="report_failed">တိုင်ကြားချက် မပို့နိုင်ပါ။ ထပ်စမ်းကြည့်ပါ။</string>
+    <string name="more_options">နောက်ထပ်ရွေးစရာများ</string>
+</resources>

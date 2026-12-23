@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Пожаловаться</string>
+    <string name="report_title">Пожаловаться на приложение</string>
+    <string name="report_message">Расскажите, что не так. Мы проверяем каждую жалобу.</string>
+    <string name="report_reason_offensive">Оскорбительное или разжигающее ненависть</string>
+    <string name="report_reason_sexual">Сексуальное</string>
+    <string name="report_reason_violent">Жестокое</string>
+    <string name="report_reason_illegal">Незаконное</string>
+    <string name="report_reason_impersonation">Выдача себя за другого или интеллектуальная собственность</string>
+    <string name="report_reason_other">Другое</string>
+    <string name="report_note_hint">Добавьте комментарий (необязательно)</string>
+    <string name="report_send">Отправить жалобу</string>
+    <string name="report_sent">Спасибо. Мы проверим.</string>
+    <string name="report_failed">Не удалось отправить жалобу. Попробуйте снова.</string>
+    <string name="more_options">Другие параметры</string>
+</resources>

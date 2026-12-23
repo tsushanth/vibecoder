@@ -206,7 +206,8 @@ fun CreateScreen(
                 versionNumber = uiState.versionNumber,
                 onVersionHistoryClick = uiState.savedProjectId?.let { id -> { viewModel.versionHistory.open(id) } },
                 tweakOutcome = uiState.tweakOutcome,
-                onTweakOutcomeDismissed = { viewModel.dismissTweakOutcome() }
+                onTweakOutcomeDismissed = { viewModel.dismissTweakOutcome() },
+                reportProjectId = uiState.savedProjectId
             )
 
             // The version chip: the same history and restore as on the project page.

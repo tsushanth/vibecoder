@@ -320,3 +320,17 @@ data class AutopilotAccountCredits(
     @SerializedName("free_grant") val freeGrant: Int? = null,
     @SerializedName("pro_grant") val proGrant: Int? = null
 )
+
+/**
+ * A report of AI-made content (POST api/reports): the project, one of [ContentReport.REASONS], an optional note, and where it was
+ * sent from (preview | project | browse | browse_preview). Signed in or not; the server takes the reporter from the token only.
+ */
+data class ContentReportRequest(
+    val projectId: String,
+    val reason: String,
+    val note: String? = null,
+    val surface: String,
+    val platform: String = "android"
+)
+
+data class ContentReportResponse(val success: Boolean = false, val received: Boolean = false, val duplicate: Boolean = false)

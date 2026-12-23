@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">रिपोर्ट गर्नुहोस्</string>
+    <string name="report_title">यो एप रिपोर्ट गर्नुहोस्</string>
+    <string name="report_message">यसमा के गडबड छ हामीलाई भन्नुहोस्। हामी हरेक रिपोर्टको समीक्षा गर्छौं।</string>
+    <string name="report_reason_offensive">आपत्तिजनक वा घृणायुक्त</string>
+    <string name="report_reason_sexual">यौनजन्य</string>
+    <string name="report_reason_violent">हिंसात्मक</string>
+    <string name="report_reason_illegal">गैरकानुनी</string>
+    <string name="report_reason_impersonation">नक्कल वा बौद्धिक सम्पत्ति</string>
+    <string name="report_reason_other">अन्य</string>
+    <string name="report_note_hint">टिप्पणी थप्नुहोस् (ऐच्छिक)</string>
+    <string name="report_send">रिपोर्ट पठाउनुहोस्</string>
+    <string name="report_sent">धन्यवाद। हामी यसको समीक्षा गर्नेछौं।</string>
+    <string name="report_failed">रिपोर्ट पठाउन सकिएन। फेरि प्रयास गर्नुहोस्।</string>
+    <string name="more_options">थप विकल्पहरू</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">דיווח</string>
+    <string name="report_title">דיווח על האפליקציה</string>
+    <string name="report_message">ספרו לנו מה לא בסדר. אנחנו בודקים כל דיווח.</string>
+    <string name="report_reason_offensive">פוגעני או מעורר שנאה</string>
+    <string name="report_reason_sexual">מיני</string>
+    <string name="report_reason_violent">אלים</string>
+    <string name="report_reason_illegal">לא חוקי</string>
+    <string name="report_reason_impersonation">התחזות או קניין רוחני</string>
+    <string name="report_reason_other">אחר</string>
+    <string name="report_note_hint">הוספת הערה (אופציונלי)</string>
+    <string name="report_send">שליחת הדיווח</string>
+    <string name="report_sent">תודה. נבדוק זאת.</string>
+    <string name="report_failed">לא ניתן היה לשלוח את הדיווח. נסו שוב.</string>
+    <string name="more_options">אפשרויות נוספות</string>
+</resources>

@@ -1,0 +1,23 @@
+{
+  "report": {
+    "action": "舉報",
+    "title": "舉報此應用程式",
+    "message": "話我哋知有咩問題。我哋會審查每一個舉報。",
+    "reasonLabel": "原因",
+    "reason": {
+      "offensive": "冒犯或仇恨",
+      "sexual": "色情",
+      "violent": "暴力",
+      "illegal": "違法",
+      "impersonation": "冒充或知識產權",
+      "other": "其他"
+    },
+    "noteHint": "加入備註（選填）",
+    "send": "傳送舉報",
+    "cancel": "取消",
+    "sent": "多謝，我哋會審查。",
+    "done": "完成",
+    "failed": "未能傳送舉報，請再試。",
+    "limited": "舉報次數太多，請稍後再試。"
+  }
+}

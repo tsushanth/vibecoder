@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Բողոքել</string>
+    <string name="report_title">Բողոքել այս հավելվածի մասին</string>
+    <string name="report_message">Ասեք, թե ինչ խնդիր կա։ Մենք ստուգում ենք յուրաքանչյուր բողոք։</string>
+    <string name="report_reason_offensive">Վիրավորական կամ ատելություն սերմանող</string>
+    <string name="report_reason_sexual">Սեռական</string>
+    <string name="report_reason_violent">Բռնի</string>
+    <string name="report_reason_illegal">Անօրինական</string>
+    <string name="report_reason_impersonation">Ուրիշի անունից հանդես գալ կամ մտավոր սեփականություն</string>
+    <string name="report_reason_other">Այլ</string>
+    <string name="report_note_hint">Ավելացրեք նշում (ըստ ցանկության)</string>
+    <string name="report_send">Ուղարկել բողոքը</string>
+    <string name="report_sent">Շնորհակալություն։ Մենք կստուգենք։</string>
+    <string name="report_failed">Չհաջողվեց ուղարկել բողոքը։ Նորից փորձեք։</string>
+    <string name="more_options">Այլ տարբերակներ</string>
+</resources>

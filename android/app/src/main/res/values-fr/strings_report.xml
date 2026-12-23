@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Signaler</string>
+    <string name="report_title">Signaler cette application</string>
+    <string name="report_message">Dites-nous ce qui ne va pas. Nous examinons chaque signalement.</string>
+    <string name="report_reason_offensive">Offensant ou haineux</string>
+    <string name="report_reason_sexual">Sexuel</string>
+    <string name="report_reason_violent">Violent</string>
+    <string name="report_reason_illegal">Illégal</string>
+    <string name="report_reason_impersonation">Usurpation ou propriété intellectuelle</string>
+    <string name="report_reason_other">Autre</string>
+    <string name="report_note_hint">Ajouter une note (facultatif)</string>
+    <string name="report_send">Envoyer le signalement</string>
+    <string name="report_sent">Merci. Nous le vérifierons.</string>
+    <string name="report_failed">Signalement non envoyé. Réessayez.</string>
+    <string name="more_options">Autres options</string>
+</resources>

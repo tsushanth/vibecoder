@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Raportează</string>
+    <string name="report_title">Raportează această aplicație</string>
+    <string name="report_message">Spune-ne ce nu este în regulă. Examinăm fiecare raport.</string>
+    <string name="report_reason_offensive">Ofensator sau instigator la ură</string>
+    <string name="report_reason_sexual">Sexual</string>
+    <string name="report_reason_violent">Violent</string>
+    <string name="report_reason_illegal">Ilegal</string>
+    <string name="report_reason_impersonation">Uzurpare de identitate sau proprietate intelectuală</string>
+    <string name="report_reason_other">Altele</string>
+    <string name="report_note_hint">Adaugă o notă (opțional)</string>
+    <string name="report_send">Trimite raportul</string>
+    <string name="report_sent">Mulțumim. Îl vom examina.</string>
+    <string name="report_failed">Raportul nu a putut fi trimis. Încearcă din nou.</string>
+    <string name="more_options">Mai multe opțiuni</string>
+</resources>

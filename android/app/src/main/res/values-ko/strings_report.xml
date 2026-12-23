@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">신고</string>
+    <string name="report_title">이 앱 신고</string>
+    <string name="report_message">어떤 문제가 있는지 알려 주세요. 모든 신고를 검토합니다.</string>
+    <string name="report_reason_offensive">불쾌감을 주거나 혐오스러움</string>
+    <string name="report_reason_sexual">선정적</string>
+    <string name="report_reason_violent">폭력적</string>
+    <string name="report_reason_illegal">불법</string>
+    <string name="report_reason_impersonation">사칭 또는 지식재산권</string>
+    <string name="report_reason_other">기타</string>
+    <string name="report_note_hint">메모 추가(선택사항)</string>
+    <string name="report_send">신고 보내기</string>
+    <string name="report_sent">감사합니다. 검토하겠습니다.</string>
+    <string name="report_failed">신고를 보내지 못했습니다. 다시 시도해 주세요.</string>
+    <string name="more_options">옵션 더보기</string>
+</resources>

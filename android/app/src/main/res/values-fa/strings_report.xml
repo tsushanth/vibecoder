@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">گزارش</string>
+    <string name="report_title">گزارش این برنامه</string>
+    <string name="report_message">بگویید چه مشکلی دارد. ما هر گزارش را بررسی می‌کنیم.</string>
+    <string name="report_reason_offensive">توهین‌آمیز یا نفرت‌پراکن</string>
+    <string name="report_reason_sexual">جنسی</string>
+    <string name="report_reason_violent">خشونت‌آمیز</string>
+    <string name="report_reason_illegal">غیرقانونی</string>
+    <string name="report_reason_impersonation">جعل هویت یا مالکیت فکری</string>
+    <string name="report_reason_other">سایر</string>
+    <string name="report_note_hint">افزودن یادداشت (اختیاری)</string>
+    <string name="report_send">ارسال گزارش</string>
+    <string name="report_sent">متشکریم. آن را بررسی می‌کنیم.</string>
+    <string name="report_failed">گزارش ارسال نشد. دوباره امتحان کنید.</string>
+    <string name="more_options">گزینه‌های بیشتر</string>
+</resources>

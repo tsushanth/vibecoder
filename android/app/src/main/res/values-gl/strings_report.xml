@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Denunciar</string>
+    <string name="report_title">Denunciar esta app</string>
+    <string name="report_message">Cóntanos o que lle pasa. Revisamos todas as denuncias.</string>
+    <string name="report_reason_offensive">Ofensivo ou de odio</string>
+    <string name="report_reason_sexual">Sexual</string>
+    <string name="report_reason_violent">Violento</string>
+    <string name="report_reason_illegal">Ilegal</string>
+    <string name="report_reason_impersonation">Suplantación ou propiedade intelectual</string>
+    <string name="report_reason_other">Outro</string>
+    <string name="report_note_hint">Engade unha nota (opcional)</string>
+    <string name="report_send">Enviar denuncia</string>
+    <string name="report_sent">Grazas. Revisarémola.</string>
+    <string name="report_failed">Non se puido enviar a denuncia. Téntao de novo.</string>
+    <string name="more_options">Máis opcións</string>
+</resources>
