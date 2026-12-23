@@ -32,12 +32,16 @@ object RatingCounters {
         is RatingEvent.MomentRecorded, is RatingEvent.Eligible, is RatingEvent.Blocked -> null
     }
 
-    /** (trigger, event) for a RatingKit-Android :enjoy event name, or null when it is not counted. */
-    fun forEnjoy(name: String): Pair<String, String>? = when (name) {
+    /** (trigger, event) for a RatingKit-Android :enjoy event, or null when it is not counted. [params] carries `step` for enjoy_abandoned. */
+    fun forEnjoy(name: String, params: Map<String, String> = emptyMap()): Pair<String, String>? = when (name) {
         "enjoy_prompt_shown" -> "enjoy" to "shown"
         "enjoy_yes" -> "enjoy_yes" to "answered"
         "enjoy_no" -> "enjoy_no" to "answered"
         "enjoy_dismissed" -> "enjoy" to "dismissed"
+        "enjoy_skip" -> "enjoy_feedback" to "dismissed"
+        "enjoy_feedback_sent" -> "enjoy_feedback_sent" to "answered"
+        "enjoy_email_opened" -> "enjoy_email_opened" to "answered"
+        "enjoy_abandoned" -> (if (params["step"] == "feedback") "enjoy_feedback" else "enjoy") to "ignored"
         else -> null
     }
 
@@ -61,7 +65,7 @@ object RatingCounters {
 
     fun onRating(event: RatingEvent) { forRating(event)?.let { send(it) } }
 
-    fun onEnjoy(name: String) { forEnjoy(name)?.let { send(it) } }
+    fun onEnjoy(name: String, params: Map<String, String> = emptyMap()) { forEnjoy(name, params)?.let { send(it) } }
 
     private fun isTestLab(context: Context): Boolean = try {
         Settings.System.getString(context.contentResolver, "firebase.test.lab") == "true"
