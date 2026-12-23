@@ -16,6 +16,11 @@
   offer and no pictures (correct). Picture spend $0. #608 checks page kinds first; on the box after the deploy the landing prompt reads
   `must` and the converter `soft`. Whether the model now adds pictures for a `must` build was NOT re-tested live (2-build limit);
   read it from the next real `need: must` events.
+- Live re-test on #608 (one approved build, throwaway `vbtest+aiimg1223b@example.com`, ~04:45Z): the same SaaS landing prompt logged
+  `need: "must"`, images.json described 3 pictures, all 3 generated (FLUX 3 Klein, $0.027, 5.1 s) and served by the preview as
+  image/jpeg 200 (41-57 KB, each in one `<img>`). The page also showed a 4th picture (`images/feature-team.jpg`) that images.json did not
+  describe: it got the placeholder (handled by #610). Account deleted: auth user 0, project 0, preview and pictures 404, repo 404, only the
+  self-clearing spend hold and repo-deletion queue rows left at the check.
 - Account deleted (`DELETE /api/auth/account`): auth user 0, every public user/creator/owner/project column 0 except the self-clearing
   spend holds and repo-deletion queue rows; both previews 404, both repos 404, sign-in refused.
 

@@ -141,6 +141,29 @@ export function readManifest(files) {
     return out;
 }
 
+const ATTR = (tag, name) => { const m = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i').exec(tag); return m ? (m[1] ?? m[2]) : null; };
+const plain = (t) => String(t || '').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+/**
+ * A description for a picture the page shows but images.json does not describe: its alt text (at least 2 words), with the nearest heading
+ * before it as context. null when there is no usable alt text. Only <img> tags in HTML files are read.
+ */
+export function inferDescription(files, name) {
+    for (const [p, c] of Object.entries(files || {})) {
+        if (!/\.html?$/i.test(p) || typeof c !== 'string') continue;
+        const re = new RegExp(`<img\\b[^>]*\\bsrc\\s*=\\s*["']\\.?/?images/${name}\\.jpg["'][^>]*>`, 'i');
+        const m = re.exec(c);
+        if (!m) continue;
+        const alt = plain(ATTR(m[0], 'alt'));
+        if (alt.split(' ').filter(Boolean).length < 2) return null;
+        const before = c.slice(Math.max(0, m.index - 2000), m.index);
+        const heads = [...before.matchAll(/<h[1-4]\b[^>]*>([\s\S]*?)<\/h[1-4]>/gi)];
+        const head = heads.length ? plain(heads[heads.length - 1][1]).slice(0, 80) : '';
+        const shows = head && !alt.toLowerCase().includes(head.toLowerCase()) ? `${alt}, for a section titled "${head}"` : alt;
+        return { shows: shows.slice(0, MAX_DESCRIPTION), shape: 'wide', inferred: true };
+    }
+    return null;
+}
+
 /** What is sent to the image model: the description (credentials scrubbed) plus fixed safety wording. */
 export function imagePrompt(shows) {
     const { text } = scrubSecrets(String(shows));
@@ -289,8 +312,15 @@ export async function addAiImages(files, { config, ledger, userId, apiKey, baseU
         const refs = imageRefs(out);
         if (!refs.length) return { files: out, report: null };
         const manifest = readManifest(files);
+        const described = refs.filter((n) => manifest[n]);
+        report.asked = described.length;
+        // pictures shown but not described: made from their alt text, only in the slots the described ones leave (at most perBuild in all)
+        for (const n of refs) {
+            if (manifest[n] || described.length + (report.inferred || 0) >= config.perBuild) continue;
+            const guess = inferDescription(out, n);
+            if (guess) { manifest[n] = guess; report.inferred = (report.inferred || 0) + 1; }
+        }
         const wanted = refs.filter((n) => manifest[n]).slice(0, config.perBuild);
-        report.asked = refs.filter((n) => manifest[n]).length;
         if (report.asked > wanted.length) { report.capped += report.asked - wanted.length; ledger?.count('capHits', report.asked - wanted.length); }
         const made = {};
         const causes = new Set();
