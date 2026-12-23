@@ -10,9 +10,9 @@ import com.kreativekoala.ratingkit.RatingKit
  *
  * Called only at VibeBuild's two success moments, which are also its calm moments: the user closed the preview of a finished
  * build that ran without errors (Create screen), and an APK export finished without an error (app detail screen). The success
- * counts first, then RatingKit gets its usual moment (the review ask always goes first), then the question may show. The module
- * keeps it to once per install (after 3 successes on 3 days or 5 in total) and away from any session with the review ask or the
- * WhatsNew card. The answer never decides whether Play's review card shows.
+ * counts first, then RatingKit gets its usual moment (the review ask always goes first), then the question may show. The library
+ * owns eligibility, with no app-side override: from the first success, at most once per session, 14 days after Yes, 3 after No,
+ * next session after a dismissal, and away from any session with the review ask or the WhatsNew card. The answer never decides whether Play's review card shows.
  */
 object EnjoyPrompt {
     const val PLACEMENT_AFTER_BUILD = "after_build"
