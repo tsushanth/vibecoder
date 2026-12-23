@@ -1,5 +1,30 @@
 # Deployed releases (Play)
 
+## 2026-12-23 ~02:40 UTC Version history right after a first build: API v181 (PR #605), Android 2.8.4 (104) bundle (PR #604)
+
+- main **cf94901d** (#605, squash; tree equal to the tested branch head) then **37c54eca** (#604, squash; `android/` tree a1ffaf03, equal to the tested branch head 2c1984eb). Tag `play/2.8.4-104` on 37c54eca.
+- **vibecoder-api** v180 -> **v181**, image `registry.fly.io/vibecoder-api:deployment-01MAGC3G87B4XXES85T6PPPVGA`. Deployed with `flyctl deploy --remote-only` from a clean detached worktree of cf94901d.
+  - `backend/` tree da2f691c, equal to origin/main. Only #605 rides; claudevin deploy-notes: nothing else waiting.
+  - /api/health 200.
+  - `POST /api/projects/:id/build-complete` now makes the app's code repo and saves `github_repo` (`linkProjectRepo`, shared with the streaming build).
+    - Before, worker-callback builds got no repo until the first change, so GET versions was empty after a first build.
+    - Skipped when a repo is already recorded. It runs in the background, so a failure never fails the callback; it is reported as flow `repo_init_failed`.
+  - Live check: build ready 02:49:46, repo linked 02:49:51, the app's next read got 1 version at 02:49:55.
+  - Rollback: API v180 image `deployment-01MAG6C63J2TQP4K3Y9SGD6C4P`.
+- Signed bundle on the Mac mini: `~/builds/vibebuild/vibebuild-2.8.4-104.aab`, sha256 `660c897e546ee4f10dd7a869cc98241505c9fbb2db2c2a805492e8410c831fd4`.
+  - bundletool: com.kreativekoala.vibecoder, versionCode 104, versionName 2.8.4. Jar verified, upload cert SHA256 ED:D1:37:83:..., R8 mapping present.
+  - Built from a clean clone of 37c54eca with private copies of RatingKit-Android cc1c1ba and CrossPromoKit-Android 2c0c9e2. Shared paths left in settings: 0; shared build dirs touched: 0.
+  - Unit tests 733/733.
+  - Byte-identical to the bundle built earlier from the branch head 2c1984eb (same `android/` tree). That earlier copy is kept as `vibebuild-2.8.4-104-660c897e-SUPERSEDED.aab`.
+- Android change: the preview's version chip reads the history again when the preview or Publish opens. While it shows no version, an empty history is asked again after 2, 4 and 8 s.
+- Phone test PASS (Galaxy S22 R5CT61VZ33V, `.prtest` release-config APK from 37c54eca, 2.8.4-prtest on screen, API v181). Screenshots in `~/Documents/reports/vibebuild-104/`.
+  - Built a new app with a fresh test account. About 9 s after the build the chip showed v1. Opening the preview showed v1, and history listed v1 "Initial version" (Current).
+  - After one change the chip showed v2, and history listed v2 (Current) and v1.
+  - The earlier run against API v180 is in `run1-before-server-fix/`: no chip after the first build, because the history was empty.
+  - Cleanup: both test accounts were deleted in the app. Checks: auth user 0, users 0, project 0, preview subdomain 404. Repos `app-eb67de09...` and `app-fb43b0c4...` are queued in `vibebuild_repo_deletions`. The prtest was uninstalled.
+- Release feed: kreative-koala-legal #231 (0863349), 104 pending.
+- Not submitted to Play.
+
 ## 2026-12-23 ~01:10 UTC Report AI-made content, version chip: API v180, web v74, migration, Android 2.8.3 (103) bundle (PR #602)
 
 - main **975e4994** (#602, squash). Tree equal to the tested branch head 1ea9b845. Tag `play/2.8.3-103` on 975e4994.
