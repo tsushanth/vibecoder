@@ -114,12 +114,7 @@ class ProjectDetailViewModel @Inject constructor(
                 if (project != null) loadVisits(project.id)
 
                 // Load version count after project is available
-                try {
-                    val versions = projectRepository.getVersions(projectId)
-                    _uiState.update { it.copy(versionNumber = versions.size) }
-                } catch (e: Exception) {
-                    Log.d("ProjectDetail", "Could not load version count: ${e.message}")
-                }
+                if (project != null) loadVersionNumber()
             } catch (e: Exception) {
                 Log.e("ProjectDetail", "Failed to load project: ${e.message}", e)
                 _uiState.update {
@@ -156,6 +151,8 @@ class ProjectDetailViewModel @Inject constructor(
 
         // Prefer URL-based preview (deployed or temp preview)
         val url = project.publishedUrl ?: project.previewUrl
+        // the preview's chip reads the history again each time the preview opens (see loadVersionNumber)
+        if (!_uiState.value.isTweaking) loadVersionNumber()
         if (url != null) {
             _uiState.update { it.copy(previewUrl = url, showPreview = true) }
             return
@@ -478,14 +475,26 @@ class ProjectDetailViewModel @Inject constructor(
 
     // MARK: - Version History
 
-    /** The chip counts the versions in the history list. [atLeast]: just after a change the new version may not be listed yet. */
+    private var versionCountJob: kotlinx.coroutines.Job? = null
+
+    /**
+     * The chip counts the versions in the history list. [atLeast]: just after a change the new version may not be listed yet. While the
+     * chip shows no version (an app opened right after its first build: the code repo is made a moment later), an empty history is
+     * asked again a few times.
+     */
     fun loadVersionNumber(atLeast: Int = 0) {
         val projectId = _uiState.value.project?.id ?: return
-
-        viewModelScope.launch {
+        val retries = if (_uiState.value.versionNumber == 0) com.kreativekoala.vibecoder.ui.preview.VERSION_COUNT_RETRY_DELAYS_MS else emptyList()
+        versionCountJob?.cancel()
+        versionCountJob = viewModelScope.launch {
             try {
-                val versions = projectRepository.getVersions(projectId)
-                if (versions.isNotEmpty() && _uiState.value.project?.id == projectId) _uiState.update { it.copy(versionNumber = maxOf(versions.size, atLeast)) }
+                val n = com.kreativekoala.vibecoder.ui.preview.readVersionCount(retries) {
+                    if (_uiState.value.project?.id != projectId) throw kotlinx.coroutines.CancellationException("left the project")
+                    projectRepository.getVersions(projectId).size
+                }
+                if (n > 0 && _uiState.value.project?.id == projectId) _uiState.update { it.copy(versionNumber = maxOf(n, atLeast)) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.d("ProjectDetail", "Could not load version count: ${e.message}")
             }

@@ -718,6 +718,51 @@ class CreateViewModelTest {
         vm.newChat()
     }
 
+    @Test fun opening_the_preview_after_a_first_build_reads_the_history_again_so_the_chip_shows_v1() = runTest {
+        mockkObject(com.kreativekoala.vibecoder.util.ZipExtractor)
+        every { com.kreativekoala.vibecoder.util.ZipExtractor.extractBundle(any(), any()) } returns java.io.File("x")
+        // the build finished but its code repo is not made yet: the history is empty, read and read again
+        var history = emptyList<AppVersion>()
+        coEvery { projects.getVersions("p1") } answers { history }
+        val vm = builtVm(ProjectProgress(status = "ready"))
+        advanceUntilIdle()
+        assertEquals(0, vm.uiState.value.versionNumber) // 2.8.3 stopped here: the chip stayed hidden
+        history = listOf(AppVersion("a1")) // the repo is there now; the history sheet would list v1
+        vm.openPreview(); advanceUntilIdle()
+        assertEquals(1, vm.uiState.value.versionNumber)
+        assertEquals(1, snapshot.map["versions"])
+        vm.versionHistory.open("p1"); advanceUntilIdle()
+        assertEquals(vm.versionHistory.state.value.versions.size, vm.uiState.value.versionNumber)
+        // one change: v2
+        history = listOf(AppVersion("b2"), AppVersion("a1"))
+        tweakEmits(SseEvent.Result(bundle = "B", notes = notes))
+        vm.tweakProject("make it blue"); advanceUntilIdle()
+        assertEquals(2, vm.uiState.value.versionNumber)
+        vm.closePreview(); vm.openPreview(); advanceUntilIdle()
+        assertEquals(2, vm.uiState.value.versionNumber)
+        vm.newChat()
+    }
+
+    @Test fun a_history_made_a_moment_after_the_build_is_picked_up_without_reopening() = runTest {
+        var calls = 0
+        coEvery { projects.getVersions("p1") } answers { if (++calls <= 2) emptyList() else listOf(AppVersion("a1")) }
+        val vm = builtVm(ProjectProgress(status = "ready"))
+        advanceUntilIdle()
+        assertEquals(1, vm.uiState.value.versionNumber)
+        assertEquals(3, calls) // asked again only while empty, then stopped
+        vm.newChat()
+    }
+
+    @Test fun an_empty_history_is_asked_again_a_few_times_then_left() = runTest {
+        var calls = 0
+        val n = com.kreativekoala.vibecoder.ui.preview.readVersionCount(listOf(10L, 20L)) { calls++; 0 }
+        assertEquals(0, n)
+        assertEquals(3, calls)
+        calls = 0
+        assertEquals(2, com.kreativekoala.vibecoder.ui.preview.readVersionCount(listOf(10L, 20L)) { calls++; 2 })
+        assertEquals(1, calls)
+    }
+
     // ---------- a change that was running when the app was closed ----------
 
     private fun closedDuringAChange() {
