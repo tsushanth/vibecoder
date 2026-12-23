@@ -350,41 +350,48 @@ fun LivePreviewScreen(
             title = {
                 // The version chip is measured first and never wraps; the title takes what is left and ends in "..." on a narrow
                 // screen (1080 px phones put "v" over "3" and pushed the history icon out before 2.8.3).
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(R.string.preview_screen_title),
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                    if (versionNumber > 0) {
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Surface(
-                            color = VibePurple.copy(alpha = 0.2f),
-                            shape = RoundedCornerShape(8.dp),
-                            modifier = Modifier.testTag(VERSION_CHIP_TAG).then(if (onVersionHistoryClick != null) Modifier.clickable { onVersionHistoryClick() } else Modifier)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                // With large text or display size (the S22 under test: 360 dp wide, 1.3x text) the title would shrink to "P...": with the
+                // chip shown it is left out below 150 dp, and the chip alone says which version this is.
+                BoxWithConstraints {
+                    val showTitle = versionNumber <= 0 || maxWidth >= 150.dp
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (showTitle) {
+                            Text(
+                                text = stringResource(R.string.preview_screen_title),
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                        }
+                        if (versionNumber > 0) {
+                            if (showTitle) Spacer(modifier = Modifier.width(8.dp))
+                            Surface(
+                                color = VibePurple.copy(alpha = 0.2f),
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.testTag(VERSION_CHIP_TAG).then(if (onVersionHistoryClick != null) Modifier.clickable { onVersionHistoryClick() } else Modifier)
                             ) {
-                                Text(
-                                    text = "v$versionNumber",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = VibePurple,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                                if (onVersionHistoryClick != null) {
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Icon(
-                                        Icons.Default.History,
-                                        contentDescription = stringResource(R.string.version_history),
-                                        tint = VibePurple,
-                                        modifier = Modifier.size(14.dp)
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "v$versionNumber",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = VibePurple,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
+                                    if (onVersionHistoryClick != null) {
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Icon(
+                                            Icons.Default.History,
+                                            contentDescription = stringResource(R.string.version_history),
+                                            tint = VibePurple,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                    }
                                 }
                             }
                         }

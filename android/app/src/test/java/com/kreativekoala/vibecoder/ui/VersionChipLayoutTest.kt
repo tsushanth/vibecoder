@@ -71,4 +71,11 @@ class VersionChipLayoutTest {
         show(12)
         assertChipOnOneLineWithIcon("v12")
     }
+
+    /** The S22 under test runs a larger display size and text: 1080 px is 360 dp, text at 1.3x. */
+    @Config(qualifiers = "w360dp-h780dp-xxxhdpi", fontScale = 1.3f)
+    @Test fun largeTextAndDisplaySizeKeepTheChipWhole() {
+        show(12)
+        assertChipOnOneLineWithIcon("v12")
+    }
 }
