@@ -1,5 +1,24 @@
 # Deployed releases (Play)
 
+## 2026-12-23 ~04:45 UTC AI images: required-pictures line for builds that clearly need imagery, box231 worker (PRs #607, #608)
+
+- main **c1e4e574** (#608; #607 d151b37d before it). box231 (pm2 `vibecoder-worker`): `server.js` sha256 `b6d9b213d25ad597...` (from #607)
+  and `lib/aiimages.js` `2fd2799fd166a0b8...`, both equal to main c1e4e574. Before: `server.js` `4f7608d0...`, `lib/aiimages.js` `d8e10e27...`
+  (= main 8b4f4e21). Restarted through pm2 with `activeGenerations` 0; /health 200. Backups `*.bak.before-607.1798000159`,
+  `lib/aiimages.js.bak.before-608.1798000687`. Switch stays on; nothing else in `.env` changed.
+- Why: 6 of 6 real builds after the switch asked for no pictures, including a SaaS landing page with a hero.
+- Change: landing pages, websites, stores, portfolios, galleries, restaurants, hotels, travel and recipe apps get a "PICTURES ARE
+  REQUIRED" line (images.json with 2-3 entries, hero visual images/hero.jpg, a reply without images.json is incomplete). A reference
+  picture is no longer read as asking for pictures; games, tools, timers, converters and trackers on their own keep the soft offer.
+  `ai_images` events carry `need: must|soft`; unused must-builds count as `unusedMust` in the stats.
+- Production test with throwaway `vbtest+aiimg1223@example.com` (2 builds, on #607, before #608): the SaaS landing page ("... for a team
+  scheduling tool ...") was read as a utility because of "tool" and got only the soft offer: no pictures. The unit converter got the soft
+  offer and no pictures (correct). Picture spend $0. #608 checks page kinds first; on the box after the deploy the landing prompt reads
+  `must` and the converter `soft`. Whether the model now adds pictures for a `must` build was NOT re-tested live (2-build limit);
+  read it from the next real `need: must` events.
+- Account deleted (`DELETE /api/auth/account`): auth user 0, every public user/creator/owner/project column 0 except the self-clearing
+  spend holds and repo-deletion queue rows; both previews 404, both repos 404, sign-in refused.
+
 ## 2026-12-23 ~02:40 UTC Version history right after a first build: API v181 (PR #605), Android 2.8.4 (104) bundle (PR #604)
 
 - main **cf94901d** (#605, squash; tree equal to the tested branch head) then **37c54eca** (#604, squash; `android/` tree a1ffaf03, equal to the tested branch head 2c1984eb). Tag `play/2.8.4-104` on 37c54eca.
