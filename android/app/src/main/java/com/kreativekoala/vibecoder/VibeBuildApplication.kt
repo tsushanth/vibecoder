@@ -65,7 +65,7 @@ class VibeBuildApplication : Application() {
         com.kreativekoala.enjoy.Enjoy.init(this, com.kreativekoala.enjoy.Enjoy.Config(appName = getString(R.string.app_name), replyEmail = "support@kreativekoala.llc"))
         com.kreativekoala.enjoy.Enjoy.setEventListener { name, params ->
             FirebaseAnalyticsHelper.logEnjoyEvent(name, params)
-            com.kreativekoala.vibecoder.lifecycle.RatingCounters.onEnjoy(name)
+            com.kreativekoala.vibecoder.lifecycle.RatingCounters.onEnjoy(name, params)
         }
 
         // Initialize RevenueCat

@@ -26,8 +26,6 @@ class RatingCountersTest {
         assertEquals("enjoy_yes" to "answered", RatingCounters.forEnjoy("enjoy_yes"))
         assertEquals("enjoy_no" to "answered", RatingCounters.forEnjoy("enjoy_no"))
         assertEquals("enjoy" to "dismissed", RatingCounters.forEnjoy("enjoy_dismissed"))
-        assertNull(RatingCounters.forEnjoy("enjoy_feedback_sent"))
-        assertNull(RatingCounters.forEnjoy("enjoy_email_opened"))
     }
 
     @Test fun triggersPassTheServerPattern() {
@@ -60,6 +58,24 @@ class RatingCountersTest {
         assertTrue("init before RatingKit.init", init < app.indexOf("RatingKit.init("))
         assertTrue(app.contains("FirebaseAnalyticsHelper.logRating(it.analyticsName, it.analyticsParams); com.kreativekoala.vibecoder.lifecycle.RatingCounters.onRating(it)"))
         assertTrue(app.contains("FirebaseAnalyticsHelper.logEnjoyEvent(name, params)"))
-        assertTrue(app.contains("RatingCounters.onEnjoy(name)"))
+        assertTrue(app.contains("RatingCounters.onEnjoy(name, params)"))
+        // Enjoy keeps only the last listener: exactly one call site (Firebase + counters in the same listener).
+        val sites = File("src/main/java").walkTopDown().filter { it.isFile && (it.extension == "kt" || it.extension == "java") }
+            .sumOf { f -> Regex("""Enjoy\.setEventListener\s*\{""").findAll(f.readText()).count() }
+        assertEquals(1, sites)
+    }
+
+    @Test fun enjoyFeedbackStepAndAbandonedBecomeCounters() {
+        assertEquals("enjoy_feedback" to "dismissed", RatingCounters.forEnjoy("enjoy_skip", mapOf("via" to "button")))
+        assertEquals("enjoy_feedback" to "dismissed", RatingCounters.forEnjoy("enjoy_skip", mapOf("via" to "close")))
+        assertEquals("enjoy_feedback_sent" to "answered", RatingCounters.forEnjoy("enjoy_feedback_sent", mapOf("has_text" to "true")))
+        assertEquals("enjoy_email_opened" to "answered", RatingCounters.forEnjoy("enjoy_email_opened", mapOf("has_text" to "false")))
+        assertEquals("enjoy" to "ignored", RatingCounters.forEnjoy("enjoy_abandoned", mapOf("step" to "question", "how" to "detached")))
+        assertEquals("enjoy_feedback" to "ignored", RatingCounters.forEnjoy("enjoy_abandoned", mapOf("step" to "feedback", "how" to "process_ended")))
+        assertEquals("enjoy" to "ignored", RatingCounters.forEnjoy("enjoy_abandoned"))
+        assertNull(RatingCounters.forEnjoy("enjoy_something_new"))
+        for (t in listOf("enjoy_feedback", "enjoy_feedback_sent", "enjoy_email_opened")) {
+            assertTrue(t, Regex("^[A-Za-z0-9][A-Za-z0-9_.-]{0,47}$").matches(t))
+        }
     }
 }
