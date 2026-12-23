@@ -1,5 +1,22 @@
 # Deployed releases (Play)
 
+## 2026-12-23 ~20:50 UTC App data purge ON: API v182 (secret only, owner approved 12-23)
+
+- `flyctl secrets set APP_DATA_PURGE=on -a vibecoder-api` (new secret; no other secret touched): release **v181 -> v182**, same image
+  `deployment-01MAGC3G87B4XXES85T6PPPVGA` (main code unchanged, so deployed tree = origin/main as recorded for v181). /api/health 200.
+  Deleting an account or a project now also deletes its apps on vibe-proxy (end users, owner record, app database schema and role,
+  custom domains) through `DELETE /admin/apps/<id>`. Proxy admin credentials checked inside the API first: `PROXY_ADMIN_URL` https to
+  vibe-proxy.fly.dev, token present, admin auth 200.
+- **Verified on production**, no manual cleanup: throwaway maker `puzzleverseai+vbpurge1223@gmail.com` built two apps with end-user
+  sign-in (prev-e8ca9def notes, prev-cbb3a323 habits); one end user signed in to each through the app's emailed link and wrote one row.
+  - Project delete (`DELETE /api/projects/cbb3a323-...`, 200, no cleanup failures): prev-cbb3a323 platform.apps 0, end_users 0
+    (also 0 by email), app_owners 0, app_dbs 0, schema 0, role 0; preview 404, repo 404, deployments 0. prev-e8ca9def untouched (all 1).
+  - Account delete (`DELETE /api/auth/account`, 200): auth user 404, users 0, projects 0, deployments by subdomain 0, preview
+    prev-e8ca9def 404, repo `Kreative-Koala-LLC/app-e8ca9def-...` 404; proxy prev-e8ca9def apps/end_users/owners/app_dbs/schema/role
+    all 0; test end users by email 0. Scan of 98 public tables by user/creator/owner/project id: only the two repo-deletion queue
+    entries (repos already 404) and two spend holds, both gone on their own by 21:33 UTC (queue sweep, hold sweep): 0 leftovers.
+- Rollback / off switch: `flyctl secrets set APP_DATA_PURGE=off -a vibecoder-api` (deletions then only disable proxy apps, as before).
+
 ## 2026-12-23 ~20:40 UTC Photo questions ON with the shared OpenRouter key: vibe-proxy v37, box231 flag (PR #612)
 
 - Owner decision 12-23: no separate vision key; vision uses `OPENROUTER_VISION_API_KEY` if set, otherwise the existing `OPENROUTER_API_KEY`.
