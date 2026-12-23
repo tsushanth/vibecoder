@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">तक्रार करा</string>
+    <string name="report_title">या अ‍ॅपची तक्रार करा</string>
+    <string name="report_message">यात काय चुकीचे आहे ते आम्हाला सांगा. आम्ही प्रत्येक तक्रार तपासतो.</string>
+    <string name="report_reason_offensive">आक्षेपार्ह किंवा द्वेषपूर्ण</string>
+    <string name="report_reason_sexual">लैंगिक</string>
+    <string name="report_reason_violent">हिंसक</string>
+    <string name="report_reason_illegal">बेकायदेशीर</string>
+    <string name="report_reason_impersonation">तोतयागिरी किंवा बौद्धिक संपदा</string>
+    <string name="report_reason_other">इतर</string>
+    <string name="report_note_hint">टीप जोडा (पर्यायी)</string>
+    <string name="report_send">तक्रार पाठवा</string>
+    <string name="report_sent">धन्यवाद. आम्ही ती तपासू.</string>
+    <string name="report_failed">तक्रार पाठवता आली नाही. पुन्हा प्रयत्न करा.</string>
+    <string name="more_options">अधिक पर्याय</string>
+</resources>

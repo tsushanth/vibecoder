@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Şikayət et</string>
+    <string name="report_title">Bu tətbiqdən şikayət et</string>
+    <string name="report_message">Nəyin səhv olduğunu bildirin. Hər şikayəti nəzərdən keçiririk.</string>
+    <string name="report_reason_offensive">Təhqiramiz və ya nifrət dolu</string>
+    <string name="report_reason_sexual">Cinsi</string>
+    <string name="report_reason_violent">Zorakı</string>
+    <string name="report_reason_illegal">Qanunsuz</string>
+    <string name="report_reason_impersonation">Təqlid və ya əqli mülkiyyət</string>
+    <string name="report_reason_other">Digər</string>
+    <string name="report_note_hint">Qeyd əlavə edin (ixtiyari)</string>
+    <string name="report_send">Şikayəti göndər</string>
+    <string name="report_sent">Təşəkkürlər. Nəzərdən keçirəcəyik.</string>
+    <string name="report_failed">Şikayət göndərilmədi. Yenidən cəhd edin.</string>
+    <string name="more_options">Digər seçimlər</string>
+</resources>

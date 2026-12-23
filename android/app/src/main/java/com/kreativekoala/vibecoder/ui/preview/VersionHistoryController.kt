@@ -30,6 +30,8 @@ class VersionHistoryController(
     private val fetch: suspend (projectId: String) -> List<AppVersion>,
     private val revert: suspend (projectId: String, sha: String) -> String?,
     private val onRestored: suspend (bundle: String, versionCount: Int) -> Unit,
+    /** The list was shown with this many versions: the chip shows the same number. Not called for an empty list. */
+    private val onLoaded: (versionCount: Int) -> Unit = {},
 ) {
     private val _state = MutableStateFlow(VersionHistoryState())
     val state: StateFlow<VersionHistoryState> = _state.asStateFlow()
@@ -41,6 +43,7 @@ class VersionHistoryController(
             try {
                 val versions = fetch(projectId)
                 _state.update { it.copy(versions = versions, isLoading = false) }
+                if (versions.isNotEmpty()) onLoaded(versions.size)
             } catch (e: CancellationException) { throw e } catch (e: Exception) {
                 _state.update { it.copy(isLoading = false, failure = VersionHistoryState.Failure.LOAD) }
             }

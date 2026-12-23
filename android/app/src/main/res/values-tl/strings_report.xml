@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">I-report</string>
+    <string name="report_title">I-report ang app na ito</string>
+    <string name="report_message">Sabihin sa amin kung ano ang mali. Sinusuri namin ang bawat report.</string>
+    <string name="report_reason_offensive">Nakakasakit o puno ng galit</string>
+    <string name="report_reason_sexual">Sekswal</string>
+    <string name="report_reason_violent">Marahas</string>
+    <string name="report_reason_illegal">Ilegal</string>
+    <string name="report_reason_impersonation">Panggagaya o intellectual property</string>
+    <string name="report_reason_other">Iba pa</string>
+    <string name="report_note_hint">Magdagdag ng tala (opsyonal)</string>
+    <string name="report_send">Ipadala ang report</string>
+    <string name="report_sent">Salamat. Susuriin namin ito.</string>
+    <string name="report_failed">Hindi naipadala ang report. Subukan ulit.</string>
+    <string name="more_options">Higit pang opsyon</string>
+</resources>

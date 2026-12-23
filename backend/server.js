@@ -30,6 +30,7 @@ import { createSchemaPlanRouter } from './routes/schemaPlan.routes.js';
 import { createBillingPortalRouter } from './routes/billingPortal.routes.js';
 import { createThumbnailRouter } from './routes/thumbnail.routes.js';
 import visitsRoutes from './routes/visits.routes.js';
+import reportsRoutes from './routes/reports.routes.js';
 import { createApkUsageRouter } from './routes/apkUsage.routes.js';
 import { createAppAnalyticsRouter } from './routes/appAnalytics.routes.js';
 import { createAutopilotRouter, createAutopilotAdminRouter, createAutopilotCreditsRouter } from './routes/autopilot.routes.js';
@@ -199,6 +200,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/events', eventsRoutes);
 app.use('/api/suggestions', suggestionsRoutes);
 app.use('/api/visits', visitsRoutes);
+app.use('/api/reports', reportsRoutes); // reports of AI-made content (signed in or not, rate limited)
 app.use('/api/generate-auth', generateAuthRoutes);
 app.use('/api/projects', projectsRoutes);
 app.use('/api/projects', codeAccessRoutes); // code view and ZIP download; each route steps aside unless its switch is on

@@ -1,0 +1,23 @@
+{
+  "report": {
+    "action": "신고",
+    "title": "이 앱 신고",
+    "message": "무엇이 문제인지 알려 주세요. 모든 신고를 검토합니다.",
+    "reasonLabel": "사유",
+    "reason": {
+      "offensive": "불쾌감 또는 혐오",
+      "sexual": "선정적",
+      "violent": "폭력적",
+      "illegal": "불법",
+      "impersonation": "사칭 또는 지식재산권",
+      "other": "기타"
+    },
+    "noteHint": "메모 추가(선택)",
+    "send": "신고 보내기",
+    "cancel": "취소",
+    "sent": "감사합니다. 검토하겠습니다.",
+    "done": "완료",
+    "failed": "신고를 보내지 못했습니다. 다시 시도해 주세요.",
+    "limited": "신고가 너무 많습니다. 나중에 다시 시도해 주세요."
+  }
+}

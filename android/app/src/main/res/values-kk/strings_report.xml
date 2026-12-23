@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Шағымдану</string>
+    <string name="report_title">Осы қолданбаға шағымдану</string>
+    <string name="report_message">Не дұрыс емес екенін айтыңыз. Әр шағымды қарастырамыз.</string>
+    <string name="report_reason_offensive">Қорлайтын немесе өшпенділік тудыратын</string>
+    <string name="report_reason_sexual">Жыныстық</string>
+    <string name="report_reason_violent">Зорлық-зомбылық</string>
+    <string name="report_reason_illegal">Заңсыз</string>
+    <string name="report_reason_impersonation">Басқа біреудің атын жамылу немесе зияткерлік меншік</string>
+    <string name="report_reason_other">Басқа</string>
+    <string name="report_note_hint">Жазба қосу (міндетті емес)</string>
+    <string name="report_send">Шағымды жіберу</string>
+    <string name="report_sent">Рақмет. Қарастырамыз.</string>
+    <string name="report_failed">Шағым жіберілмеді. Қайталап көріңіз.</string>
+    <string name="more_options">Қосымша опциялар</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">වාර්තා කරන්න</string>
+    <string name="report_title">මෙම යෙදුම වාර්තා කරන්න</string>
+    <string name="report_message">එහි ඇති වරද අපට කියන්න. අපි සෑම වාර්තාවක්ම සමාලෝචනය කරමු.</string>
+    <string name="report_reason_offensive">අපහාසාත්මක හෝ ද්වේෂසහගත</string>
+    <string name="report_reason_sexual">ලිංගික</string>
+    <string name="report_reason_violent">ප්‍රචණ්ඩ</string>
+    <string name="report_reason_illegal">නීතිවිරෝධී</string>
+    <string name="report_reason_impersonation">ආරූඪනය හෝ බුද්ධිමය දේපළ</string>
+    <string name="report_reason_other">වෙනත්</string>
+    <string name="report_note_hint">සටහනක් එක් කරන්න (විකල්ප)</string>
+    <string name="report_send">වාර්තාව යවන්න</string>
+    <string name="report_sent">ස්තූතියි. අපි එය සමාලෝචනය කරමු.</string>
+    <string name="report_failed">වාර්තාව යැවීමට නොහැකි විය. නැවත උත්සාහ කරන්න.</string>
+    <string name="more_options">තවත් විකල්ප</string>
+</resources>

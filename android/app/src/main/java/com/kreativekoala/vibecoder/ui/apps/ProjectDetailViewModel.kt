@@ -412,9 +412,10 @@ class ProjectDetailViewModel @Inject constructor(
                                     tweakPhase = "",
                                     tweakOutcome = if (notes != null || nextSteps.isNotEmpty()) TweakOutcome(notes = notes, nextSteps = nextSteps) else null,
                                     bundleDir = bundleDir,
-                                    versionNumber = if (notes?.unchanged == true) it.versionNumber else it.versionNumber + 1
+                                    versionNumber = if (notes?.unchanged == true || it.versionNumber == 0) it.versionNumber else it.versionNumber + 1
                                 )
                             }
+                            if (notes?.unchanged != true) loadVersionNumber(atLeast = _uiState.value.versionNumber)
                         }
                         is SseEvent.Reply -> {
                             // A question about the app: answered in words, nothing changed.
@@ -477,13 +478,14 @@ class ProjectDetailViewModel @Inject constructor(
 
     // MARK: - Version History
 
-    fun loadVersionNumber() {
+    /** The chip counts the versions in the history list. [atLeast]: just after a change the new version may not be listed yet. */
+    fun loadVersionNumber(atLeast: Int = 0) {
         val projectId = _uiState.value.project?.id ?: return
 
         viewModelScope.launch {
             try {
                 val versions = projectRepository.getVersions(projectId)
-                _uiState.update { it.copy(versionNumber = versions.size) }
+                if (versions.isNotEmpty() && _uiState.value.project?.id == projectId) _uiState.update { it.copy(versionNumber = maxOf(versions.size, atLeast)) }
             } catch (e: Exception) {
                 Log.d("ProjectDetail", "Could not load version count: ${e.message}")
             }
@@ -498,8 +500,9 @@ class ProjectDetailViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val versions = projectRepository.getVersions(projectId)
+                // the chip says how many versions this list holds
                 _uiState.update {
-                    it.copy(versions = versions, isLoadingVersions = false)
+                    it.copy(versions = versions, isLoadingVersions = false, versionNumber = if (versions.isEmpty()) it.versionNumber else versions.size)
                 }
             } catch (e: Exception) {
                 _uiState.update {

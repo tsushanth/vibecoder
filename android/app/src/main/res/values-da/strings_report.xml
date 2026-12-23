@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Rapportér</string>
+    <string name="report_title">Rapportér denne app</string>
+    <string name="report_message">Fortæl os, hvad der er galt. Vi gennemgår hver rapport.</string>
+    <string name="report_reason_offensive">Stødende eller hadefuldt</string>
+    <string name="report_reason_sexual">Seksuelt</string>
+    <string name="report_reason_violent">Voldeligt</string>
+    <string name="report_reason_illegal">Ulovligt</string>
+    <string name="report_reason_impersonation">Efterligning eller immaterielle rettigheder</string>
+    <string name="report_reason_other">Andet</string>
+    <string name="report_note_hint">Tilføj en note (valgfrit)</string>
+    <string name="report_send">Send rapport</string>
+    <string name="report_sent">Tak. Vi gennemgår den.</string>
+    <string name="report_failed">Rapporten kunne ikke sendes. Prøv igen.</string>
+    <string name="more_options">Flere muligheder</string>
+</resources>

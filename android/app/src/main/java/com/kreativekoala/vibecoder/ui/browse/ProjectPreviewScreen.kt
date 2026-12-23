@@ -6,6 +6,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ForkRight
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,6 +28,14 @@ fun ProjectPreviewScreen(
     viewModel: ProjectPreviewViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    var showReport by remember { mutableStateOf(false) }
+    if (showReport) {
+        com.kreativekoala.vibecoder.ui.report.ReportContentDialog(
+            projectId = projectId,
+            surface = com.kreativekoala.vibecoder.ui.report.ContentReport.SURFACE_BROWSE_PREVIEW,
+            onDismiss = { showReport = false }
+        )
+    }
 
     LaunchedEffect(projectId) {
         viewModel.loadProject(projectId)
@@ -45,7 +54,7 @@ fun ProjectPreviewScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text(uiState.project?.title ?: stringResource(R.string.preview_screen_title)) },
+                title = { Text(uiState.project?.title ?: stringResource(R.string.preview_screen_title), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -56,6 +65,14 @@ fun ProjectPreviewScreen(
                     }
                 },
                 actions = {
+                    // Report (Play's AI-generated content policy): anyone can flag what another person's app shows.
+                    IconButton(onClick = { showReport = true }) {
+                        Icon(
+                            Icons.Outlined.Flag,
+                            contentDescription = stringResource(R.string.report_content),
+                            tint = TextSecondary
+                        )
+                    }
                     // Fork button
                     if (uiState.canRemix) {
                         Button(

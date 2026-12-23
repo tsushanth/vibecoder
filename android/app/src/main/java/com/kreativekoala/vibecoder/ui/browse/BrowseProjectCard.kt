@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ForkRight
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,7 +28,9 @@ import com.kreativekoala.vibecoder.ui.theme.*
 fun BrowseProjectCard(
     project: Project,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Report (Play's AI-generated content policy): opens the report dialog for this project. */
+    onReport: (() -> Unit)? = null
 ) {
     Card(
         modifier = modifier
@@ -98,6 +101,17 @@ fun BrowseProjectCard(
                         modifier = Modifier.weight(1f)
                     )
 
+                    if (onReport != null) {
+                        IconButton(onClick = onReport, modifier = Modifier.size(32.dp)) {
+                            Icon(
+                                Icons.Outlined.Flag,
+                                contentDescription = stringResource(R.string.report_content),
+                                modifier = Modifier.size(16.dp),
+                                tint = TextTertiary
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(4.dp))
+                    }
                     Row(
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))

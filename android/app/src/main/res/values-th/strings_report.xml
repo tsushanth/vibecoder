@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">รายงาน</string>
+    <string name="report_title">รายงานแอปนี้</string>
+    <string name="report_message">บอกเราว่ามีอะไรไม่ถูกต้อง เราตรวจสอบทุกรายงาน</string>
+    <string name="report_reason_offensive">ไม่เหมาะสมหรือสร้างความเกลียดชัง</string>
+    <string name="report_reason_sexual">เนื้อหาทางเพศ</string>
+    <string name="report_reason_violent">รุนแรง</string>
+    <string name="report_reason_illegal">ผิดกฎหมาย</string>
+    <string name="report_reason_impersonation">การแอบอ้างหรือทรัพย์สินทางปัญญา</string>
+    <string name="report_reason_other">อื่นๆ</string>
+    <string name="report_note_hint">เพิ่มหมายเหตุ (ไม่บังคับ)</string>
+    <string name="report_send">ส่งรายงาน</string>
+    <string name="report_sent">ขอบคุณ เราจะตรวจสอบ</string>
+    <string name="report_failed">ส่งรายงานไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="more_options">ตัวเลือกเพิ่มเติม</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Report</string>
+    <string name="report_title">Report this app</string>
+    <string name="report_message">Tell us what is wrong with it. We review every report.</string>
+    <string name="report_reason_offensive">Offensive or hateful</string>
+    <string name="report_reason_sexual">Sexual</string>
+    <string name="report_reason_violent">Violent</string>
+    <string name="report_reason_illegal">Illegal</string>
+    <string name="report_reason_impersonation">Impersonation or IP</string>
+    <string name="report_reason_other">Other</string>
+    <string name="report_note_hint">Add a note (optional)</string>
+    <string name="report_send">Send report</string>
+    <string name="report_sent">Thanks. We will review it.</string>
+    <string name="report_failed">Could not send the report. Try again.</string>
+    <string name="more_options">More options</string>
+</resources>

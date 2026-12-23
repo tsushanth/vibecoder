@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Bika</string>
+    <string name="report_title">Bika lolu hlelo lokusebenza</string>
+    <string name="report_message">Sitshele ukuthi iyini inkinga. Sibuyekeza yonke imibiko.</string>
+    <string name="report_reason_offensive">Okuhlazisayo noma okunenzondo</string>
+    <string name="report_reason_sexual">Okocansi</string>
+    <string name="report_reason_violent">Okunodlame</string>
+    <string name="report_reason_illegal">Okungekho emthethweni</string>
+    <string name="report_reason_impersonation">Ukuzenza omunye noma impahla yobuhlakani</string>
+    <string name="report_reason_other">Okunye</string>
+    <string name="report_note_hint">Engeza inothi (akuphoqelekile)</string>
+    <string name="report_send">Thumela umbiko</string>
+    <string name="report_sent">Siyabonga. Sizawubuyekeza.</string>
+    <string name="report_failed">Ukuthumela umbiko kwehlulekile. Zama futhi.</string>
+    <string name="more_options">Okunye okungakhethwa</string>
+</resources>

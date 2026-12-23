@@ -31,6 +31,14 @@ fun BrowseScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var showSortMenu by remember { mutableStateOf(false) }
+    var reportingId by remember { mutableStateOf<String?>(null) }
+    reportingId?.let { id ->
+        com.kreativekoala.vibecoder.ui.report.ReportContentDialog(
+            projectId = id,
+            surface = com.kreativekoala.vibecoder.ui.report.ContentReport.SURFACE_BROWSE,
+            onDismiss = { reportingId = null }
+        )
+    }
 
     Scaffold(
         containerColor = DarkBackground,
@@ -98,7 +106,8 @@ fun BrowseScreen(
             uiState = uiState,
             onSelectCategory = { viewModel.selectCategory(it) },
             onProjectClick = onProjectClick,
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(innerPadding),
+            onReport = { reportingId = it }
         )
     }
 }
@@ -109,7 +118,9 @@ fun BrowseContent(
     uiState: BrowseUiState,
     onSelectCategory: (ProjectCategory) -> Unit,
     onProjectClick: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Report on a card (Play's AI-generated content policy): the project id. */
+    onReport: ((String) -> Unit)? = null
 ) {
         Column(modifier = modifier.fillMaxSize()) {
         LazyRow(
@@ -174,7 +185,8 @@ fun BrowseContent(
                     ) { project ->
                         BrowseProjectCard(
                             project = project,
-                            onClick = { onProjectClick(project.id) }
+                            onClick = { onProjectClick(project.id) },
+                            onReport = onReport?.let { r -> { r(project.id) } }
                         )
                     }
                 }

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Мэдэгдэх</string>
+    <string name="report_title">Энэ аппыг мэдэгдэх</string>
+    <string name="report_message">Юу нь буруу байгааг бидэнд хэлнэ үү. Бид мэдэгдэл бүрийг хянадаг.</string>
+    <string name="report_reason_offensive">Доромжилсон эсвэл үзэн ядсан</string>
+    <string name="report_reason_sexual">Бэлгийн</string>
+    <string name="report_reason_violent">Хүчирхийлэлтэй</string>
+    <string name="report_reason_illegal">Хууль бус</string>
+    <string name="report_reason_impersonation">Дүр эсгэсэн эсвэл оюуны өмч</string>
+    <string name="report_reason_other">Бусад</string>
+    <string name="report_note_hint">Тэмдэглэл нэмэх (заавал биш)</string>
+    <string name="report_send">Мэдэгдэл илгээх</string>
+    <string name="report_sent">Баярлалаа. Бид хянан үзнэ.</string>
+    <string name="report_failed">Мэдэгдлийг илгээж чадсангүй. Дахин оролдоно уу.</string>
+    <string name="more_options">Нэмэлт сонголт</string>
+</resources>

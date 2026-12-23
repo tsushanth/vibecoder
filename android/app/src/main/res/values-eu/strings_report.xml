@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Salatu</string>
+    <string name="report_title">Salatu aplikazio hau</string>
+    <string name="report_message">Kontatu zer gertatzen den. Salaketa guztiak berrikusten ditugu.</string>
+    <string name="report_reason_offensive">Iraingarria edo gorrotozkoa</string>
+    <string name="report_reason_sexual">Sexuala</string>
+    <string name="report_reason_violent">Bortitza</string>
+    <string name="report_reason_illegal">Legez kanpokoa</string>
+    <string name="report_reason_impersonation">Identitate-ordezkapena edo jabetza intelektuala</string>
+    <string name="report_reason_other">Beste bat</string>
+    <string name="report_note_hint">Gehitu ohar bat (aukerakoa)</string>
+    <string name="report_send">Bidali salaketa</string>
+    <string name="report_sent">Eskerrik asko. Berrikusiko dugu.</string>
+    <string name="report_failed">Ezin izan da salaketa bidali. Saiatu berriro.</string>
+    <string name="more_options">Aukera gehiago</string>
+</resources>

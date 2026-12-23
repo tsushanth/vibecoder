@@ -65,6 +65,8 @@ import java.io.File
 import javax.inject.Inject
 
 private const val KEY_TURNS = "turns"
+/** The version chip's count (the length of the version history), kept so it survives Android closing the app. */
+private const val KEY_VERSIONS = "versions"
 /** `via` of a change that answers an open question. */
 const val OPEN_QUESTION_VIA = "open_question"
 private const val DRAFT_SAVE_DELAY_MS = 500L
@@ -191,9 +193,34 @@ class CreateViewModel @Inject constructor(
         },
         onRestored = { bundle, count ->
             val dir = withContext(Dispatchers.IO) { ZipExtractor.extractBundle(base64Bundle = bundle, cacheDir = appContext.cacheDir) }
-            _uiState.update { it.copy(bundleDir = dir, bundleBase64 = bundle, versionNumber = count) }
-        }
+            _uiState.update { it.copy(bundleDir = dir, bundleBase64 = bundle) }
+            setVersionCount(count)
+        },
+        // the list just shown is the truth: the chip says the same number
+        onLoaded = { count -> setVersionCount(count) }
     )
+
+    /**
+     * The chip counts the versions in the history list (GET versions), the same list the chip opens, not the changes made since the
+     * build: the two used to disagree (2.8.2 showed v2 over a list of 3) and the count went back to 0 when Android closed the app.
+     * Kept in the chat snapshot while a build is on screen.
+     */
+    private fun setVersionCount(count: Int) {
+        _uiState.update { it.copy(versionNumber = count) }
+        if (snapshotPrefs.getString("stage", null) == ChatStage.Ready.name) snapshotPrefs.edit().putInt(KEY_VERSIONS, count).apply()
+    }
+
+    private var versionCountJob: Job? = null
+
+    /** Asks the server for the history's length. [atLeast]: just after a change the new version may not be listed yet. */
+    private fun refreshVersionCount(projectId: String, atLeast: Int = 0) {
+        versionCountJob?.cancel()
+        versionCountJob = viewModelScope.launch {
+            val n = try { projectRepository.getVersions(projectId).size } catch (e: CancellationException) { throw e } catch (e: Exception) { return@launch }
+            if (n == 0 || _uiState.value.savedProjectId != projectId) return@launch // no history (or not there right now): keep what is shown
+            setVersionCount(maxOf(n, atLeast))
+        }
+    }
 
     /** Fills the prompt with the template's description and lets the user
      *  tweak before tapping Generate. We deliberately don't auto-start
@@ -327,6 +354,7 @@ class CreateViewModel @Inject constructor(
             .putString("notesUnchecked", s.buildNotes?.unchecked)
             .putString("notesNext", s.buildNotes?.next)
             .putString(KEY_TURNS, TurnStore.write(s.tweakTurns))
+            .putInt(KEY_VERSIONS, s.versionNumber)
             .apply()
     }
 
@@ -364,6 +392,7 @@ class CreateViewModel @Inject constructor(
             next = snapshotPrefs.getString("notesNext", null)
         ).takeIf { it.hasContent }
         val turns = TurnStore.read(snapshotPrefs.getString(KEY_TURNS, null))
+        val savedVersions = snapshotPrefs.getInt(KEY_VERSIONS, 0)
         viewModelScope.launch {
             val project = try {
                 projectRepository.getProject(projectId)
@@ -405,9 +434,11 @@ class CreateViewModel @Inject constructor(
                     progressPercent = 100.0,
                     buildPhase = "Complete",
                     buildStartedAtMs = if (timesKnown) savedStart else 0L,
-                    buildFinishedAtMs = if (timesKnown) savedFinish else System.currentTimeMillis()
+                    buildFinishedAtMs = if (timesKnown) savedFinish else System.currentTimeMillis(),
+                    versionNumber = savedVersions
                 )
             }
+            if (_uiState.value.savedProjectId == projectId) refreshVersionCount(projectId, atLeast = 0)
             turns.lastOrNull { it.done == null }?.let { followInterrupted(projectId, userId, SentChange(it.text, it.sentAtMs)) }
         }
     }
@@ -464,6 +495,7 @@ class CreateViewModel @Inject constructor(
             )
         }
         saveTurns()
+        refreshVersionCount(projectId, atLeast = _uiState.value.versionNumber)
     }
 
 
@@ -1174,6 +1206,7 @@ class CreateViewModel @Inject constructor(
             )
         }
         saveChatSnapshot(ChatStage.Ready, projectId)
+        refreshVersionCount(projectId)
         FirebaseAnalyticsHelper.logGenerationCompleted()
         // Don't pop the rating dialog over the completion card; arm it for later (only if there is something to preview).
         ratingArmed = dir != null || previewUrl != null
@@ -1448,7 +1481,7 @@ class CreateViewModel @Inject constructor(
                                     tweakOutcome = if (notes != null || nextSteps.isNotEmpty()) TweakOutcome(notes = notes, nextSteps = nextSteps) else null,
                                     bundleDir = bundleDir,
                                     bundleBase64 = event.bundle,
-                                    versionNumber = if (notes?.unchanged == true) it.versionNumber else it.versionNumber + 1,
+                                    versionNumber = if (notes?.unchanged == true || it.versionNumber == 0) it.versionNumber else it.versionNumber + 1,
                                     openQuestions = when {
                                         event.openQuestions != null && event.openQuestions.isJsonArray -> OpenQuestionsParser.parse(event.openQuestions)
                                         openAnswer != null -> OpenQuestionsParser.withStatus(it.openQuestions, openAnswer.questionId, OpenQuestion.STATUS_ANSWERED)
@@ -1457,6 +1490,7 @@ class CreateViewModel @Inject constructor(
                                 )
                             }
                             saveTurns()
+                            if (notes?.unchanged != true) refreshVersionCount(projectId, atLeast = _uiState.value.versionNumber)
                         }
                         is SseEvent.Reply -> {
                             // A question about the app: answered in words, nothing changed.

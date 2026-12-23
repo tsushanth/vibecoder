@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Ripoti</string>
+    <string name="report_title">Ripoti programu hii</string>
+    <string name="report_message">Tuambie kuna tatizo gani. Tunakagua kila ripoti.</string>
+    <string name="report_reason_offensive">Ya kuudhi au chuki</string>
+    <string name="report_reason_sexual">Ya ngono</string>
+    <string name="report_reason_violent">Ya vurugu</string>
+    <string name="report_reason_illegal">Haramu</string>
+    <string name="report_reason_impersonation">Kuiga mtu au haki miliki</string>
+    <string name="report_reason_other">Nyingine</string>
+    <string name="report_note_hint">Ongeza maelezo (si lazima)</string>
+    <string name="report_send">Tuma ripoti</string>
+    <string name="report_sent">Asante. Tutaikagua.</string>
+    <string name="report_failed">Imeshindwa kutuma ripoti. Jaribu tena.</string>
+    <string name="more_options">Chaguo zaidi</string>
+</resources>

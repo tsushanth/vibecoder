@@ -1,0 +1,23 @@
+{
+  "report": {
+    "action": "Signaler",
+    "title": "Signaler cette app",
+    "message": "Dites-nous ce qui ne va pas. Nous examinons chaque signalement.",
+    "reasonLabel": "Motif",
+    "reason": {
+      "offensive": "Offensant ou haineux",
+      "sexual": "Sexuel",
+      "violent": "Violent",
+      "illegal": "Illégal",
+      "impersonation": "Usurpation d'identité ou propriété intellectuelle",
+      "other": "Autre"
+    },
+    "noteHint": "Ajouter une note (facultatif)",
+    "send": "Envoyer le signalement",
+    "cancel": "Annuler",
+    "sent": "Merci. Nous allons l'examiner.",
+    "done": "OK",
+    "failed": "Impossible d'envoyer le signalement. Réessayez.",
+    "limited": "Trop de signalements. Réessayez plus tard."
+  }
+}

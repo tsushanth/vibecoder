@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Αναφορά</string>
+    <string name="report_title">Αναφορά αυτής της εφαρμογής</string>
+    <string name="report_message">Πείτε μας τι φταίει. Εξετάζουμε κάθε αναφορά.</string>
+    <string name="report_reason_offensive">Προσβλητικό ή μισαλλόδοξο</string>
+    <string name="report_reason_sexual">Σεξουαλικό</string>
+    <string name="report_reason_violent">Βίαιο</string>
+    <string name="report_reason_illegal">Παράνομο</string>
+    <string name="report_reason_impersonation">Πλαστοπροσωπία ή πνευματική ιδιοκτησία</string>
+    <string name="report_reason_other">Άλλο</string>
+    <string name="report_note_hint">Προσθέστε σημείωση (προαιρετικό)</string>
+    <string name="report_send">Αποστολή αναφοράς</string>
+    <string name="report_sent">Ευχαριστούμε. Θα την εξετάσουμε.</string>
+    <string name="report_failed">Δεν ήταν δυνατή η αποστολή της αναφοράς. Δοκιμάστε ξανά.</string>
+    <string name="more_options">Περισσότερες επιλογές</string>
+</resources>

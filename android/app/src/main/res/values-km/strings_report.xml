@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">រាយការណ៍</string>
+    <string name="report_title">រាយការណ៍កម្មវិធីនេះ</string>
+    <string name="report_message">សូមប្រាប់យើងថាមានបញ្ហាអ្វី។ យើងពិនិត្យរាល់ការរាយការណ៍។</string>
+    <string name="report_reason_offensive">ប្រមាថ ឬ ស្អប់ខ្ពើម</string>
+    <string name="report_reason_sexual">ផ្លូវភេទ</string>
+    <string name="report_reason_violent">អំពើហិង្សា</string>
+    <string name="report_reason_illegal">ខុសច្បាប់</string>
+    <string name="report_reason_impersonation">ការក្លែងបន្លំ ឬ ទ្រព្យសម្បត្តិបញ្ញា</string>
+    <string name="report_reason_other">ផ្សេងៗ</string>
+    <string name="report_note_hint">បន្ថែមកំណត់ចំណាំ (ស្រេចចិត្ត)</string>
+    <string name="report_send">ផ្ញើរបាយការណ៍</string>
+    <string name="report_sent">អរគុណ។ យើងនឹងពិនិត្យវា។</string>
+    <string name="report_failed">មិនអាចផ្ញើរបាយការណ៍បានទេ។ សូមព្យាយាមម្តងទៀត។</string>
+    <string name="more_options">ជម្រើសបន្ថែម</string>
+</resources>

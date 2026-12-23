@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">إبلاغ</string>
+    <string name="report_title">الإبلاغ عن هذا التطبيق</string>
+    <string name="report_message">أخبرنا بالمشكلة فيه. نراجع كل بلاغ.</string>
+    <string name="report_reason_offensive">مسيء أو يحض على الكراهية</string>
+    <string name="report_reason_sexual">جنسي</string>
+    <string name="report_reason_violent">عنيف</string>
+    <string name="report_reason_illegal">غير قانوني</string>
+    <string name="report_reason_impersonation">انتحال هوية أو ملكية فكرية</string>
+    <string name="report_reason_other">أخرى</string>
+    <string name="report_note_hint">أضف ملاحظة (اختياري)</string>
+    <string name="report_send">إرسال البلاغ</string>
+    <string name="report_sent">شكرًا. سنراجعه.</string>
+    <string name="report_failed">تعذر إرسال البلاغ. حاول مرة أخرى.</string>
+    <string name="more_options">مزيد من الخيارات</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Raporto</string>
+    <string name="report_title">Raporto këtë aplikacion</string>
+    <string name="report_message">Na trego çfarë nuk shkon. Shqyrtojmë çdo raportim.</string>
+    <string name="report_reason_offensive">Fyese ose urrejtjeje</string>
+    <string name="report_reason_sexual">Seksuale</string>
+    <string name="report_reason_violent">E dhunshme</string>
+    <string name="report_reason_illegal">E paligjshme</string>
+    <string name="report_reason_impersonation">Imitim ose pronë intelektuale</string>
+    <string name="report_reason_other">Tjetër</string>
+    <string name="report_note_hint">Shto një shënim (opsionale)</string>
+    <string name="report_send">Dërgo raportimin</string>
+    <string name="report_sent">Faleminderit. Do ta shqyrtojmë.</string>
+    <string name="report_failed">Raportimi nuk u dërgua. Provo përsëri.</string>
+    <string name="more_options">Më shumë opsione</string>
+</resources>

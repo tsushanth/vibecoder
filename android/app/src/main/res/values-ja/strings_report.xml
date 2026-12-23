@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">報告</string>
+    <string name="report_title">このアプリを報告</string>
+    <string name="report_message">問題点をお知らせください。すべての報告を確認します。</string>
+    <string name="report_reason_offensive">攻撃的またはヘイト</string>
+    <string name="report_reason_sexual">性的</string>
+    <string name="report_reason_violent">暴力的</string>
+    <string name="report_reason_illegal">違法</string>
+    <string name="report_reason_impersonation">なりすましまたは知的財産</string>
+    <string name="report_reason_other">その他</string>
+    <string name="report_note_hint">メモを追加（任意）</string>
+    <string name="report_send">報告を送信</string>
+    <string name="report_sent">ありがとうございます。確認いたします。</string>
+    <string name="report_failed">報告を送信できませんでした。もう一度お試しください。</string>
+    <string name="more_options">その他のオプション</string>
+</resources>

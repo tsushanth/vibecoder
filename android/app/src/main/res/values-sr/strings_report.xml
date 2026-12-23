@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Пријави</string>
+    <string name="report_title">Пријави ову апликацију</string>
+    <string name="report_message">Реците нам шта није у реду. Прегледамо сваку пријаву.</string>
+    <string name="report_reason_offensive">Увредљиво или пуно мржње</string>
+    <string name="report_reason_sexual">Сексуално</string>
+    <string name="report_reason_violent">Насилно</string>
+    <string name="report_reason_illegal">Незаконито</string>
+    <string name="report_reason_impersonation">Лажно представљање или интелектуална својина</string>
+    <string name="report_reason_other">Остало</string>
+    <string name="report_note_hint">Додајте белешку (опционо)</string>
+    <string name="report_send">Пошаљи пријаву</string>
+    <string name="report_sent">Хвала. Прегледаћемо је.</string>
+    <string name="report_failed">Слање пријаве није успело. Покушајте поново.</string>
+    <string name="more_options">Још опција</string>
+</resources>

@@ -8,6 +8,7 @@ import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { thumbSrc } from '@/lib/thumbProxy';
 import { canRemix } from '@/lib/remix';
+import { ReportDialog, FlagIcon } from '@/components/project/ReportDialog';
 import { ownerHref, type AppVisits } from '@/lib/visits';
 import { OwnerAppLink } from './OwnerAppLink';
 
@@ -272,6 +273,8 @@ function ExploreRow({
   const [liked, setLiked] = useState(false);
   const [likes, setLikes] = useState(project.like_count || 0);
   const [liking, setLiking] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const tr = useTranslations('report');
 
   async function toggleLike() {
     if (!userId || liking) return;
@@ -323,6 +326,15 @@ function ExploreRow({
             {likes > 0 && compact(likes)}
           </button>
         )}
+        <button
+          type="button"
+          onClick={() => setReporting(true)}
+          aria-label={tr('action')}
+          title={tr('action')}
+          className="flex h-10 w-10 items-center justify-center rounded-lg text-subtle transition hover:bg-surface hover:text-foreground"
+        >
+          <FlagIcon />
+        </button>
         {onRemix && (
           <button
             onClick={onRemix}
@@ -332,6 +344,7 @@ function ExploreRow({
           </button>
         )}
       </div>
+      {reporting && <ReportDialog projectId={project.id} surface="web_browse" onClose={() => setReporting(false)} />}
     </li>
   );
 }

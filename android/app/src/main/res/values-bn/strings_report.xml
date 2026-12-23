@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">রিপোর্ট করুন</string>
+    <string name="report_title">এই অ্যাপ রিপোর্ট করুন</string>
+    <string name="report_message">কী সমস্যা তা আমাদের জানান। আমরা প্রতিটি রিপোর্ট পর্যালোচনা করি।</string>
+    <string name="report_reason_offensive">আপত্তিকর বা ঘৃণাত্মক</string>
+    <string name="report_reason_sexual">যৌন</string>
+    <string name="report_reason_violent">সহিংস</string>
+    <string name="report_reason_illegal">অবৈধ</string>
+    <string name="report_reason_impersonation">ছদ্মবেশ বা বুদ্ধিবৃত্তিক সম্পত্তি</string>
+    <string name="report_reason_other">অন্যান্য</string>
+    <string name="report_note_hint">নোট যোগ করুন (ঐচ্ছিক)</string>
+    <string name="report_send">রিপোর্ট পাঠান</string>
+    <string name="report_sent">ধন্যবাদ। আমরা এটি পর্যালোচনা করব।</string>
+    <string name="report_failed">রিপোর্ট পাঠানো যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="more_options">আরও বিকল্প</string>
+</resources>

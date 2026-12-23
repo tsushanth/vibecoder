@@ -310,6 +310,10 @@ interface VibeBuildApi {
     @POST("api/events/export-opened")
     suspend fun exportOpened(): SuccessResponse
 
+    /** Reports AI-made content (Play's AI-generated content policy): see ui/report/ReportContent.kt. */
+    @POST("api/reports")
+    suspend fun reportContent(@Body body: ContentReportRequest): ContentReportResponse
+
     /** The preview showed an error the app threw (a count only), see NextStepEvents. */
     @POST("api/events/preview-error")
     suspend fun previewErrorShown(): SuccessResponse

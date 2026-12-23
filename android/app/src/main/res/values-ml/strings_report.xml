@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">റിപ്പോർട്ട് ചെയ്യുക</string>
+    <string name="report_title">ഈ ആപ്പ് റിപ്പോർട്ട് ചെയ്യുക</string>
+    <string name="report_message">എന്താണ് പ്രശ്നമെന്ന് ഞങ്ങളോട് പറയുക. ഞങ്ങൾ എല്ലാ റിപ്പോർട്ടും പരിശോധിക്കുന്നു.</string>
+    <string name="report_reason_offensive">അധിക്ഷേപകരം അല്ലെങ്കിൽ വിദ്വേഷപരം</string>
+    <string name="report_reason_sexual">ലൈംഗികം</string>
+    <string name="report_reason_violent">അക്രമാസക്തം</string>
+    <string name="report_reason_illegal">നിയമവിരുദ്ധം</string>
+    <string name="report_reason_impersonation">ആൾമാറാട്ടം അല്ലെങ്കിൽ ബൗദ്ധിക സ്വത്തവകാശം</string>
+    <string name="report_reason_other">മറ്റുള്ളവ</string>
+    <string name="report_note_hint">ഒരു കുറിപ്പ് ചേർക്കുക (ഓപ്ഷണൽ)</string>
+    <string name="report_send">റിപ്പോർട്ട് അയയ്ക്കുക</string>
+    <string name="report_sent">നന്ദി. ഞങ്ങൾ ഇത് പരിശോധിക്കും.</string>
+    <string name="report_failed">റിപ്പോർട്ട് അയയ്ക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="more_options">കൂടുതൽ ഓപ്ഷനുകൾ</string>
+</resources>

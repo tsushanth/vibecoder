@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.kreativekoala.vibecoder.MainActivity
 import com.kreativekoala.vibecoder.data.local.UserPreferences
+import com.kreativekoala.vibecoder.data.model.AppVersion
 import com.kreativekoala.vibecoder.data.model.AnswerRequest
 import com.kreativekoala.vibecoder.data.model.AskOption
 import com.kreativekoala.vibecoder.data.model.BuildQuestion
@@ -658,21 +659,62 @@ class CreateViewModelTest {
     @Test fun a_change_shows_its_notes_and_one_that_changed_nothing_makes_no_version() = runTest {
         mockkObject(com.kreativekoala.vibecoder.util.ZipExtractor)
         every { com.kreativekoala.vibecoder.util.ZipExtractor.extractBundle(any(), any()) } returns java.io.File("x")
+        var history = listOf(AppVersion("a1"))
+        coEvery { projects.getVersions("p1") } answers { history }
         val vm = builtVm(ProjectProgress(status = "ready"))
+        advanceUntilIdle()
+        assertEquals(1, vm.uiState.value.versionNumber) // the chip counts the history list, which starts with the build itself
+        history = listOf(AppVersion("b2"), AppVersion("a1"))
         tweakEmits(SseEvent.Result(bundle = "B", notes = notes))
         vm.tweakProject("make it blue"); advanceUntilIdle()
         assertEquals(TweakOutcome(notes = notes), vm.uiState.value.tweakOutcome)
-        assertEquals(1, vm.uiState.value.versionNumber)
+        assertEquals(2, vm.uiState.value.versionNumber)
         val nothing = BuildNotes(unchecked = "Not tried.", unchanged = true)
         tweakEmits(SseEvent.Result(bundle = "B", notes = nothing))
         vm.tweakProject("fix it"); advanceUntilIdle()
-        assertEquals(1, vm.uiState.value.versionNumber)
+        assertEquals(2, vm.uiState.value.versionNumber)
         assertEquals(listOf(true, false), vm.uiState.value.tweakTurns.map { it.changedApp })
+        history = listOf(AppVersion("c3"), AppVersion("b2"), AppVersion("a1"))
         tweakEmits(SseEvent.Result(bundle = "B")) // an older server: no notes
         vm.tweakProject("bigger"); advanceUntilIdle()
         assertNull(vm.uiState.value.tweakOutcome)
         assertNull(vm.uiState.value.tweakTurns.last().notes)
+        assertEquals(3, vm.uiState.value.versionNumber)
+        vm.newChat()
+    }
+
+    @Test fun the_version_count_is_never_lower_than_the_change_just_made_and_survives_android_closing_the_app() = runTest {
+        mockkObject(com.kreativekoala.vibecoder.util.ZipExtractor)
+        every { com.kreativekoala.vibecoder.util.ZipExtractor.extractBundle(any(), any()) } returns java.io.File("x")
+        var history = listOf(AppVersion("a1"))
+        coEvery { projects.getVersions("p1") } answers { history }
+        val vm = builtVm(ProjectProgress(status = "ready"))
+        advanceUntilIdle()
+        tweakEmits(SseEvent.Result(bundle = "B", notes = notes))
+        vm.tweakProject("make it blue"); advanceUntilIdle() // the server does not list the new version yet
         assertEquals(2, vm.uiState.value.versionNumber)
+        assertEquals(2, snapshot.map["versions"])
+        // Android closed the app; the history is now listed in full and the restored screen shows the same number at once
+        history = listOf(AppVersion("b2"), AppVersion("a1"))
+        coEvery { projects.getVersions("p1") } coAnswers { kotlinx.coroutines.delay(5_000); history }
+        val again = vm(); runCurrent(); advanceTimeBy(1_000); runCurrent()
+        assertEquals(ChatStage.Ready, again.uiState.value.chatStage)
+        assertEquals(2, again.uiState.value.versionNumber)
+        advanceUntilIdle()
+        assertEquals(2, again.uiState.value.versionNumber)
+        again.newChat(); vm.newChat()
+    }
+
+    @Test fun opening_the_history_makes_the_chip_agree_with_the_list() = runTest {
+        var history = listOf(AppVersion("a1"))
+        coEvery { projects.getVersions("p1") } answers { history }
+        val vm = builtVm(ProjectProgress(status = "ready"))
+        advanceUntilIdle()
+        assertEquals(1, vm.uiState.value.versionNumber)
+        history = listOf(AppVersion("c3"), AppVersion("b2"), AppVersion("a1")) // changed on the website meanwhile
+        vm.versionHistory.open("p1"); advanceUntilIdle()
+        assertEquals(3, vm.versionHistory.state.value.versions.size)
+        assertEquals(3, vm.uiState.value.versionNumber)
         vm.newChat()
     }
 

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Jelentés</string>
+    <string name="report_title">Alkalmazás jelentése</string>
+    <string name="report_message">Mondja el, mi a baj vele. Minden jelentést átnézünk.</string>
+    <string name="report_reason_offensive">Sértő vagy gyűlölködő</string>
+    <string name="report_reason_sexual">Szexuális</string>
+    <string name="report_reason_violent">Erőszakos</string>
+    <string name="report_reason_illegal">Illegális</string>
+    <string name="report_reason_impersonation">Megszemélyesítés vagy szellemi tulajdon</string>
+    <string name="report_reason_other">Egyéb</string>
+    <string name="report_note_hint">Megjegyzés hozzáadása (nem kötelező)</string>
+    <string name="report_send">Jelentés küldése</string>
+    <string name="report_sent">Köszönjük. Átnézzük.</string>
+    <string name="report_failed">Nem sikerült elküldeni a jelentést. Próbálja újra.</string>
+    <string name="more_options">További lehetőségek</string>
+</resources>

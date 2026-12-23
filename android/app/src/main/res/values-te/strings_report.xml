@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">నివేదించు</string>
+    <string name="report_title">ఈ యాప్‌ను నివేదించండి</string>
+    <string name="report_message">దీనిలో ఏమి తప్పో మాకు చెప్పండి. మేము ప్రతి నివేదికను సమీక్షిస్తాము.</string>
+    <string name="report_reason_offensive">అభ్యంతరకరం లేదా ద్వేషపూరితం</string>
+    <string name="report_reason_sexual">లైంగికం</string>
+    <string name="report_reason_violent">హింసాత్మకం</string>
+    <string name="report_reason_illegal">చట్టవిరుద్ధం</string>
+    <string name="report_reason_impersonation">వేషధారణ లేదా మేధో సంపత్తి</string>
+    <string name="report_reason_other">ఇతర</string>
+    <string name="report_note_hint">గమనికను జోడించండి (ఐచ్ఛికం)</string>
+    <string name="report_send">నివేదిక పంపండి</string>
+    <string name="report_sent">ధన్యవాదాలు. మేము దీన్ని సమీక్షిస్తాము.</string>
+    <string name="report_failed">నివేదికను పంపలేకపోయాము. మళ్లీ ప్రయత్నించండి.</string>
+    <string name="more_options">మరిన్ని ఎంపికలు</string>
+</resources>

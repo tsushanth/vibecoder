@@ -1,0 +1,23 @@
+{
+  "report": {
+    "action": "举报",
+    "title": "举报此应用",
+    "message": "告诉我们哪里有问题。我们会审核每一条举报。",
+    "reasonLabel": "原因",
+    "reason": {
+      "offensive": "冒犯或仇恨",
+      "sexual": "色情",
+      "violent": "暴力",
+      "illegal": "违法",
+      "impersonation": "冒充或知识产权",
+      "other": "其他"
+    },
+    "noteHint": "添加备注（可选）",
+    "send": "发送举报",
+    "cancel": "取消",
+    "sent": "谢谢，我们会进行审核。",
+    "done": "完成",
+    "failed": "无法发送举报，请重试。",
+    "limited": "举报次数过多，请稍后再试。"
+  }
+}

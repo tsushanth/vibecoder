@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report of AI-made content (ui/report/ReportContent.kt) and the preview's overflow menu. -->
+<resources>
+    <string name="report_content">Melden</string>
+    <string name="report_title">Deze app melden</string>
+    <string name="report_message">Vertel ons wat er mis mee is. We bekijken elke melding.</string>
+    <string name="report_reason_offensive">Beledigend of haatdragend</string>
+    <string name="report_reason_sexual">Seksueel</string>
+    <string name="report_reason_violent">Gewelddadig</string>
+    <string name="report_reason_illegal">Illegaal</string>
+    <string name="report_reason_impersonation">Imitatie of intellectueel eigendom</string>
+    <string name="report_reason_other">Overig</string>
+    <string name="report_note_hint">Voeg een opmerking toe (optioneel)</string>
+    <string name="report_send">Melding versturen</string>
+    <string name="report_sent">Bedankt. We bekijken het.</string>
+    <string name="report_failed">Melding versturen mislukt. Probeer het opnieuw.</string>
+    <string name="more_options">Meer opties</string>
+</resources>
