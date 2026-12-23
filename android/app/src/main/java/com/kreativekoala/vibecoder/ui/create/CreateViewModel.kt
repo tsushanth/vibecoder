@@ -212,11 +212,20 @@ class CreateViewModel @Inject constructor(
 
     private var versionCountJob: Job? = null
 
-    /** Asks the server for the history's length. [atLeast]: just after a change the new version may not be listed yet. */
+    /**
+     * Asks the server for the history's length. [atLeast]: just after a change the new version may not be listed yet. While the chip
+     * shows no version (right after a first build the code repo is made a moment later), an empty history is asked again a few times.
+     */
     private fun refreshVersionCount(projectId: String, atLeast: Int = 0) {
         versionCountJob?.cancel()
+        val retries = if (_uiState.value.versionNumber == 0) com.kreativekoala.vibecoder.ui.preview.VERSION_COUNT_RETRY_DELAYS_MS else emptyList()
         versionCountJob = viewModelScope.launch {
-            val n = try { projectRepository.getVersions(projectId).size } catch (e: CancellationException) { throw e } catch (e: Exception) { return@launch }
+            val n = try {
+                com.kreativekoala.vibecoder.ui.preview.readVersionCount(retries) {
+                    if (_uiState.value.savedProjectId != projectId) throw CancellationException("left the project")
+                    projectRepository.getVersions(projectId).size
+                }
+            } catch (e: CancellationException) { throw e } catch (e: Exception) { return@launch }
             if (n == 0 || _uiState.value.savedProjectId != projectId) return@launch // no history (or not there right now): keep what is shown
             setVersionCount(maxOf(n, atLeast))
         }
@@ -1247,6 +1256,17 @@ class CreateViewModel @Inject constructor(
     fun openPreview() {
         previewOpened = true
         _uiState.update { it.copy(showPreview = true, tweakOutcome = null) }
+        refreshVersionCountOnPreview()
+    }
+
+    /**
+     * The preview's chip reads the history again each time the preview opens: the count read when the first build finished is 0 (the
+     * code repo is made just after), and the chip stayed hidden while the history listed v1.
+     */
+    private fun refreshVersionCountOnPreview() {
+        val projectId = _uiState.value.savedProjectId ?: return
+        if (_uiState.value.isTweaking) return // a change in progress reads the count when it lands
+        refreshVersionCount(projectId)
     }
 
     /** Close the preview overlay but keep the chat thread intact. */
@@ -1258,6 +1278,7 @@ class CreateViewModel @Inject constructor(
     fun openPublish() {
         previewOpened = true
         _uiState.update { it.copy(showPreview = true, showDeployDialog = true, tweakOutcome = null) }
+        refreshVersionCountOnPreview()
     }
 
     /** Called after a successful purchase from the hard paywall — re-checks the

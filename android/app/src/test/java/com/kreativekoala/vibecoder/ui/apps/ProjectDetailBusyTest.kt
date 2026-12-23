@@ -63,6 +63,21 @@ class ProjectDetailBusyTest {
         assertTrue(prefs.getValue("unsent_tweaks").map.isEmpty())
     }
 
+    @Test fun opening_the_preview_reads_the_version_count_again_so_the_chip_matches_the_history() = runTest {
+        coEvery { projects.getProject("p1") } returns Project(id = "p1", title = "T", status = "ready", previewUrl = "https://preview/x")
+        var history = emptyList<com.kreativekoala.vibecoder.data.model.AppVersion>() // opened right after the first build: no repo yet
+        coEvery { projects.getVersions("p1") } answers { history }
+        val vm = ProjectDetailViewModel(context, projects, auth, mockk<DeployRepository>(relaxed = true), mockk<com.kreativekoala.vibecoder.data.repository.SuggestionRepository>(relaxed = true))
+        vm.loadProject("p1"); advanceUntilIdle()
+        assertEquals(0, vm.uiState.value.versionNumber)
+        history = listOf(com.kreativekoala.vibecoder.data.model.AppVersion("a1"))
+        vm.loadPreview(); advanceUntilIdle()
+        assertTrue(vm.uiState.value.showPreview)
+        assertEquals(1, vm.uiState.value.versionNumber)
+        vm.showVersionHistory(); advanceUntilIdle()
+        assertEquals(vm.uiState.value.versions.size, vm.uiState.value.versionNumber)
+    }
+
     @Test fun words_left_after_a_known_failure_are_still_offered_and_nothing_is_asked() = runTest {
         prefs.getOrPut("unsent_tweaks") { FakePrefs() }.map["p1"] = "make it green"
         val vm = ProjectDetailViewModel(context, projects, auth, mockk<DeployRepository>(relaxed = true), mockk<com.kreativekoala.vibecoder.data.repository.SuggestionRepository>(relaxed = true))
