@@ -70,11 +70,21 @@ export const INLINE_LINE = '- All assets inline (SVG, CSS, canvas), no external 
 export const INLINE_LINE_IMAGES = '- All assets inline (SVG, CSS, canvas), no external resources, except the pictures made for this app (images/<name>.jpg)';
 export const AI_IMAGE_TURN_RULE = '- Pictures: up to 3 pictures can be made for this app. Refer to each as images/<name>.jpg and describe each in images.json, as the project rules say. Use them for the hero and the main items when the request mentions pictures, photos or images, or the app is a landing page, shop, menu, portfolio, gallery or blog; not for icons, charts or game graphics.';
 // A request that names pictures, or a kind of app that is mostly pictures. With a soft rule alone, three test builds that asked for photos
-// (tea shop, bakery) came back with SVG art and no pictures, so for these the build request says so plainly.
+// (tea shop, bakery) came back with SVG art; with the first plain line (#598) a SaaS landing page with a hero still came back without
+// pictures (2026-12-23). For these the build request now says pictures are required and what a reply without them is.
+// A reference picture the person attached is not a request for pictures, and a game, tool or tracker never gets the required line.
+const ATTACHED = /\b(?:(?:from|use|using|with|see|like)\s+)?(?:the|an?|my|this|our)?\s*(?:uploaded|attached|reference)\s+(?:image|photo|picture|screenshot|pic)s?\b/giu;
 const PICTURE_WORDS = /\b(photos?|photograph\w*|pictures?|pics|images?|imagery|hero|gallery|portfolio|landing|lookbook|catalog(?:ue)?|fotos?|imagen(?:es)?|imagens?|bilder?|immagini|immagine)\b/iu;
-const PICTURE_KINDS = /\b(shop|store|boutique|bakery|caf[eé]|coffee|restaurant|menu|bistro|bar|hotel|b&b|travel|tour|real estate|property|listing|florist|salon|spa|studio|wedding|event|venue|recipe|blog|tienda|panader[ií]a|restaurante|loja|padaria|boulangerie|laden|b[äa]ckerei)\b/iu;
-export function wantsPictures(words) { const t = String(words || ''); return PICTURE_WORDS.test(t) || PICTURE_KINDS.test(t); }
-export const AI_IMAGE_MUST_RULE = '- Pictures: this request calls for pictures. Write images.json with 1 to 3 entries (the hero picture first, then the main items) and show each one as images/<name>.jpg, as the project rules say, instead of drawing those pictures with SVG, CSS or emoji. Local photos/<name>.jpg stay right for items they match.';
+const PICTURE_KINDS = /\b(shop|store|storefront|e-?commerce|boutique|marketplace|bakery|caf[eé]|coffee|restaurant|menu|bistro|bar|hotel|b&b|travel|trip|destination|tour|real estate|property|listing|florist|salon|spa|studio|wedding|event|venue|recipes?|cookbook|blog|magazine|saas|startup|agency|homepage|home page|website|tienda|panader[ií]a|restaurante|loja|padaria|boulangerie|laden|b[äa]ckerei)\b/iu;
+const NO_PICTURES = /\b(game|games|puzzle|quiz|trivia|chess|draughts|checkers|sudoku|tic[- ]tac[- ]toe|snake|tetris|calculator|converter|timer|stopwatch|countdown|counter|tracker|to-?do|checklist|habit|budget|expense|password|generator|clock|alarm|utility|tool|dashboard|spreadsheet|calendar|planner|notes?|journal|flashcards?)\b/iu;
+/** 'must' (pictures required), 'soft' (offered) for a request's words. */
+export function pictureNeed(words) {
+    const t = String(words || '').replace(ATTACHED, ' ');
+    if (NO_PICTURES.test(t)) return 'soft';
+    return PICTURE_WORDS.test(t) || PICTURE_KINDS.test(t) ? 'must' : 'soft';
+}
+export const wantsPictures = (words) => pictureNeed(words) === 'must';
+export const AI_IMAGE_MUST_RULE = '- PICTURES ARE REQUIRED FOR THIS REQUEST. Your reply must include a <file path="images.json"> block with 2 or 3 entries, and index.html must show every one of them as <img src="images/<name>.jpg" alt="...">: the hero section\'s main visual is images/hero.jpg (a photo, not an SVG, CSS or emoji illustration), and the other entries show the main items (products, dishes, places, rooms, projects or features in use). A reply without images.json is incomplete. Local photos/<name>.jpg may still be used for items they match.';
 
 /** The build request's data turn (lib/generate.js `data`) with the picture line added; the backend plan's own replacement wins when it has one. */
 export function withAiImageTurn(turn, on, words = '') {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { wantsPictures, AI_IMAGE_MUST_RULE, withAiImageTurn, INLINE_LINE, aiImagesConfig, aiImagesFor, aiImagesOn, createImageLedger, addAiImages, imageRefs, readManifest, refused, imagePrompt, requestImage, shrinkImage, withAiImageRules, placeholderFor, CEILING, EST_USD } from '../lib/aiimages.js';
+import { pictureNeed, wantsPictures, AI_IMAGE_MUST_RULE, withAiImageTurn, INLINE_LINE, aiImagesConfig, aiImagesFor, aiImagesOn, createImageLedger, addAiImages, imageRefs, readManifest, refused, imagePrompt, requestImage, shrinkImage, withAiImageRules, placeholderFor, CEILING, EST_USD } from '../lib/aiimages.js';
 
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0xff, 0xd9]);
 const cfg = (over = {}) => ({ ...aiImagesConfig({ AI_IMAGES_ENABLED: 'true' }), ...over });
@@ -247,4 +247,20 @@ test('the ledger is written in place when a temporary file cannot be created nex
     assert.equal(b.summary().saved, false);
     assert.equal(b.summary().builds, 1);
     fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('picture need: landing pages, stores, recipe/travel/portfolio must; reference-photo games and utilities do not', () => {
+    for (const w of [
+        'Build a SaaS landing page with animated hero, feature cards, pricing table, testimonial carousel',
+        'An online store for handmade candles', 'A recipe app with my favourite Italian dishes', 'A travel guide to Lisbon',
+        'A portfolio site for an interior designer', 'A website for my yoga studio', 'A bakery website with photos of our breads',
+    ]) assert.equal(pictureNeed(w), 'must', w);
+    for (const w of [
+        'From uploaded reference image, use the image as the ideal Board game, called African draughts',
+        'A unit converter for cooking measurements', 'A tip calculator', 'A habit tracker with streaks',
+        'Build a plant care app with a plant library, watering schedule reminders, growth photo journal',
+        'Use the attached screenshot as the layout for a pomodoro timer',
+    ]) assert.equal(pictureNeed(w), 'soft', w);
+    assert.equal(withAiImageTurn(null, true, 'A SaaS landing page with a hero').rule, AI_IMAGE_MUST_RULE);
+    assert.match(AI_IMAGE_MUST_RULE, /REQUIRED/);
 });
