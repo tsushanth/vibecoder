@@ -266,3 +266,37 @@ test('picture need: landing pages, stores, recipe/travel/portfolio must; referen
     assert.equal(withAiImageTurn(null, true, 'A SaaS landing page with a hero').rule, AI_IMAGE_MUST_RULE);
     assert.match(AI_IMAGE_MUST_RULE, /REQUIRED/);
 });
+
+test('a picture shown but not described is made from its alt text and nearby heading, within the 3-per-build cap', async () => {
+    const { inferDescription } = await import('../lib/aiimages.js');
+    const html = '<section><h2>Built for <em>teams</em></h2><img src="images/hero.jpg" alt="Team planning"><h3>Plan together</h3><div><img class="x" alt="Colleagues sharing a schedule on a laptop" src="images/feature-team.jpg"></div><img src="images/logo.jpg" alt="Logo"></section>';
+    assert.deepEqual(inferDescription({ 'index.html': html }, 'feature-team'), { shows: 'Colleagues sharing a schedule on a laptop, for a section titled "Plan together"', shape: 'wide', inferred: true });
+    assert.equal(inferDescription({ 'index.html': html }, 'logo'), null); // one-word alt
+    assert.equal(inferDescription({ 'app.js': "img.src='images/x.jpg'" }, 'x'), null);
+
+    // 2 described + 1 inferred = 3 calls; the description sent is the alt text
+    const calls = [];
+    const files = { 'index.html': html.replace('alt="Logo"', 'alt=""'), 'images.json': JSON.stringify({ hero: 'a team around a table', logo: 'a simple abstract mark' }) };
+    const ledger = createImageLedger({ config: cfg() });
+    const r = await addAiImages(files, { config: cfg(), ledger, userId: 'u', apiKey: 'k', fetchImpl: okFetch(calls), shrink });
+    assert.equal(calls.length, 3);
+    assert.equal(r.report.inferred, 1);
+    assert.equal(r.report.generated, 3);
+    assert.ok(calls.some((c) => /^Colleagues sharing a schedule/.test(c.body.prompt)));
+    for (const n of ['hero', 'feature-team', 'logo']) assert.ok(Buffer.isBuffer(r.files[`images/${n}.jpg`]));
+
+    // 3 described already: the undescribed one keeps its placeholder and no 4th call is made
+    const calls2 = [];
+    const full = { 'index.html': `${html}<img src="images/a.jpg" alt="x y"><img src="images/b.jpg" alt="x y">`, 'images.json': JSON.stringify({ hero: 'a lake', a: 'a hill', b: 'a field' }) };
+    const r2 = await addAiImages(full, { config: cfg(), ledger: createImageLedger({ config: cfg() }), userId: 'u2', apiKey: 'k', fetchImpl: okFetch(calls2), shrink });
+    assert.equal(calls2.length, 3);
+    assert.equal(r2.report.inferred, undefined);
+    assert.ok(Buffer.isBuffer(r2.files['images/feature-team.jpg']) && r2.files['images/feature-team.jpg'].length < 10000); // placeholder
+
+    // an inferred description still passes the refusal list
+    const calls3 = [];
+    const bad = { 'index.html': '<img src="images/p.jpg" alt="A famous actor smiling">' };
+    const r3 = await addAiImages(bad, { config: cfg(), ledger: createImageLedger({ config: cfg() }), userId: 'u3', apiKey: 'k', fetchImpl: okFetch(calls3), shrink });
+    assert.equal(calls3.length, 0);
+    assert.equal(r3.report.refused, 1);
+});
