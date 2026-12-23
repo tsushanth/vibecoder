@@ -53,7 +53,7 @@ import { deliverCallback } from './lib/callback.js';
 import { registerGameRoutes } from './lib/gameRoutes.js';
 import { createSlotTracker } from './lib/slots.js';
 import { prepareImage, visionModelSet } from './lib/refimage.js';
-import { aiImagesConfig, aiImagesFor, createImageLedger, withAiImageRules, withAiImageTurn, addAiImages } from './lib/aiimages.js';
+import { aiImagesConfig, aiImagesFor, createImageLedger, withAiImageRules, withAiImageTurn, addAiImages, pictureNeed } from './lib/aiimages.js';
 
 const app = express();
 installCrashHandlers();
@@ -242,8 +242,9 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
         const added = await addAiImages(shipped, { config: { ...AI_IMAGES, enabled: aiImagesHere }, ledger: AI_IMAGES_LEDGER, userId, apiKey: process.env.OPENROUTER_API_KEY, baseUrl: OPENROUTER_BASE_URL, deadline: Date.now() + 60000 });
         shipped = added.files;
         aiImages = added.report || undefined;
-        if (aiImages) { r.costUsd += aiImages.costUsd || 0; logEvent('ai_images', { requestId, ...aiImages }); }
-        else if (aiImagesHere) { AI_IMAGES_LEDGER.count('unused'); logEvent('ai_images', { requestId, offered: true, asked: 0 }); } // offered, and the app asked for none
+        const need = aiImagesHere ? pictureNeed(safePrompt) : undefined; // 'must': the request was told pictures are required
+        if (aiImages) { r.costUsd += aiImages.costUsd || 0; logEvent('ai_images', { requestId, need, ...aiImages }); }
+        else if (aiImagesHere) { AI_IMAGES_LEDGER.count(need === 'must' ? 'unusedMust' : 'unused'); logEvent('ai_images', { requestId, offered: true, need, asked: 0 }); } // offered, and the app asked for none
     }
     writeFiles(projectDir, shipped);
     return { success: true, ...(aiImages && { aiImages }), openQuestions: extras.openQuestions(), ...(r.unchanged && { unchanged: true }), model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, checkLoop, picture, notes: notes ? extras.notes(withDeviceNote(r.notes, done?.record)) : r.notes, data: done || flow || extras.slots || tested.report ? { ...done?.record, ...extras.record() } : undefined, edits: r.edits, toolLoop: r.toolLoop, unresolved: r.unresolved, check: checkSummary(browser, r.unresolved), ...(tested.report && { selfTest: tested.report }) };
