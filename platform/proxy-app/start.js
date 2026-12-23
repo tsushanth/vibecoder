@@ -116,7 +116,6 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
     }
     // vibe.verify: off unless VERIFY_ENABLED is "true". The provider adapters exist only when their key is set; without a key the
     // routes answer {verdict:"unknown", reason:"unavailable"}. Spend is booked in report mode first (see verify/spend.js).
-    if (config.vision?.keySameAsBuildKey) log(JSON.stringify({ ts: new Date().toISOString(), event: 'vision_config_warning', setting: 'OPENROUTER_VISION_API_KEY equals OPENROUTER_API_KEY; vision stays off' }));
     let verifyService; let verifyStore; let verifyPurgeTimer = null;
     if (config.verify.enabled) {
         for (const w of config.verify.warnings) log(JSON.stringify({ ts: new Date().toISOString(), event: 'verify_config_warning', setting: w }));
