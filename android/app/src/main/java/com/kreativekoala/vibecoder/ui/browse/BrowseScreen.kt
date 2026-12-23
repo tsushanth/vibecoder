@@ -106,7 +106,8 @@ fun BrowseScreen(
             uiState = uiState,
             onSelectCategory = { viewModel.selectCategory(it) },
             onProjectClick = onProjectClick,
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(innerPadding),
+            onReport = { reportingId = it }
         )
     }
 }
@@ -117,7 +118,9 @@ fun BrowseContent(
     uiState: BrowseUiState,
     onSelectCategory: (ProjectCategory) -> Unit,
     onProjectClick: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Report on a card (Play's AI-generated content policy): the project id. */
+    onReport: ((String) -> Unit)? = null
 ) {
         Column(modifier = modifier.fillMaxSize()) {
         LazyRow(
@@ -183,7 +186,7 @@ fun BrowseContent(
                         BrowseProjectCard(
                             project = project,
                             onClick = { onProjectClick(project.id) },
-                            onReport = { reportingId = project.id }
+                            onReport = onReport?.let { r -> { r(project.id) } }
                         )
                     }
                 }
