@@ -1,5 +1,39 @@
 # Deployed releases (Play)
 
+## 2026-12-23 ~01:10 UTC Report AI-made content, version chip: API v180, web v74, migration, Android 2.8.3 (103) bundle (PR #602)
+
+- main **975e4994** (#602, squash). Tree equal to the tested branch head 1ea9b845. Tag `play/2.8.3-103` on 975e4994.
+- Migration `content_reports` APPLIED first (Supabase owvvrljdfnhntwedepkl, `20261222200000_content_reports.sql`).
+  - Table `vibebuild_content_reports`: RLS on, 0 policies, no anon or authenticated privileges (checked), service role inserts.
+  - FKs cascade on `projects(id)` and `auth.users(id)`, so account deletion removes a person's reports.
+  - Rollback: `backend/supabase/rollback/20261222200000_content_reports.down.sql`.
+- API and web deployed with `flyctl deploy --remote-only` from a clean detached worktree of 975e4994 (`backend/` tree 6c4f615c, `web/` tree 15d3b1c3, equal to origin/main):
+  - **vibecoder-api** v179 -> **v180**, image `registry.fly.io/vibecoder-api:deployment-01MAG6C63J2TQP4K3Y9SGD6C4P`. Only #602 rides; nothing else changed under `backend/` since v179.
+    - /api/health 200.
+    - `POST /api/reports` answers 400 for a bad id and 404 for a project that is not there.
+    - Limits per machine: 10/h for a signed-in person, 5/h for an address without sign-in, 20/h for an address, 300/h in all.
+    - Each stored report goes to the owner through the failure reporter: flow `content_report`, with project id, reason, surface and platform. The note is never sent; read it in the table.
+  - **vibebuild-web** v73 -> **v74**, image `registry.fly.io/vibebuild-web:deployment-01MAG6DSMY57PPB3ZBH3B3T4KP`.
+    - Report is on the preview pane and on Explore rows (12 languages).
+    - Privacy: a new "Content Reports" item (checked live), and "review content that people report" under How We Use.
+  - kreativekoala.llc privacy section 29 has the same item, plus the pending 103 changelog entry: kreative-koala-legal #226 (c1d840ad).
+  - Rollback: API v179 image `deployment-01MAFA6WB1XRBN17MBRPN3BYM9`, web v73 image `deployment-01MAFWJW38X9K4WW0HKY3BQDCN`.
+- Signed bundle on the Mac mini: `~/builds/vibebuild/vibebuild-2.8.3-103.aab`, sha256 `5696979be553609d3ec811cce6701b990c305d99536e9a306877a542a690a5a9`.
+  - bundletool: com.kreativekoala.vibecoder, versionCode 103, versionName 2.8.3. Jar verified, upload cert SHA256 ED:D1:37:83:..., R8 mapping present.
+  - Built from a clean clone of 975e4994 with private copies of RatingKit-Android cc1c1ba and CrossPromoKit-Android 2c0c9e2.
+  - Unit tests 729/729, including `VersionChipLayoutTest` at 411 dp and at 360 dp with 1.3x text.
+- Android changes:
+  - Report in the preview's overflow menu (Create and project page), on Browse cards and in the Browse preview (74 languages).
+  - The version chip never wraps and keeps its history icon. With a narrow title slot, the title gives way to the chip.
+  - The chip counts the history list, follows the sheet when it opens, and is kept in the chat snapshot across Android closing the app.
+- Phone test PASS (Galaxy S22 R5CT61VZ33V, display 360 dp wide, `.prtest` release-config APK from 975e4994, 2.8.3-prtest on screen). Screenshots in `~/Documents/reports/vibebuild-103/`.
+  - Built a new app with a fresh test account, then opened ⋮ > Report in the preview and sent it. The row arrived (surface preview, platform android, note stored).
+  - Browse card flag > Report: the row arrived (surface browse). Browse preview flag on the same app: shows "Thanks", and the server dedupes it (no second row).
+  - After one change the chip shows "v2" on one line with its history icon, and the history list shows v2 (Current) and v1. After HOME and `am kill`, the relaunched preview still shows v2, and history still has 2.
+  - Gap: just after the first build, before any change, the chip is hidden while history later lists v1. The repo is pushed after the build, so the count fetched when the build finishes is 0, and the preview does not fetch it again when it opens. Follow-up: refresh the count when the preview opens.
+  - Cleanup: the test account was deleted in the app, and the checks came back clean: auth user 0, users 0, project 0, report rows 0, preview subdomain 404, GitHub repo app-ba4de087... 404 (it is still queued in `vibebuild_repo_deletions`). The prtest was uninstalled.
+- Not submitted to Play: the main session submits after 102 is live.
+
 ## 2026-12-22 ~22:20 UTC AI images in new builds, switch ON: box231 worker, web v72 (PRs #594, #598, #600)
 
 - main **8b4f4e21** (#600; #594 cd9dbd21 and #598 fda51ff0 before it). Worker files on box231 (pm2 `vibecoder-worker`) copied from
