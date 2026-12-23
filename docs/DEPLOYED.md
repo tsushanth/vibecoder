@@ -1,5 +1,14 @@
 # Deployed releases (Play)
 
+## 2026-12-23 ~05:00 UTC AI images: undescribed pictures made from alt text, box231 worker (PR #610)
+
+- main **de54de77** (#610). box231 `lib/aiimages.js` sha256 `ebc22e6cf84fafaa...` (before `2fd2799f...`), `server.js` unchanged
+  `b6d9b213...`; both equal to main de54de77. Restarted through pm2 with `activeGenerations` 0; /health 200. Backup
+  `lib/aiimages.js.bak.before-610.1798001673`.
+- A picture the page shows without an images.json entry gets a description from its alt text (2+ words) and the nearest heading, only in
+  the slots described pictures leave (never more than 3 per build); otherwise it keeps the placeholder. Report field `inferred`.
+  Unit tests only; no live build.
+
 ## 2026-12-23 ~04:45 UTC AI images: required-pictures line for builds that clearly need imagery, box231 worker (PRs #607, #608)
 
 - main **c1e4e574** (#608; #607 d151b37d before it). box231 (pm2 `vibecoder-worker`): `server.js` sha256 `b6d9b213d25ad597...` (from #607)
