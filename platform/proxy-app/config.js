@@ -29,9 +29,11 @@ export function loadConfig(env = process.env) {
     const masterKey = need(env, 'VIBE_MASTER_KEY');
     const openRouterKey = need(env, 'OPENROUTER_API_KEY');
     const baseDomain = need(env, 'BASE_DOMAIN').toLowerCase();
-    // vibe.ai.see has its own OpenRouter key (with a hard limit set on OpenRouter), never the build key: the same value counts as no key.
-    const rawVisionKey = env.OPENROUTER_VISION_API_KEY?.trim() || null;
-    const visionKey = rawVisionKey && rawVisionKey !== openRouterKey ? rawVisionKey : null;
+    // vibe.ai.see uses OPENROUTER_VISION_API_KEY when it is set, otherwise the shared OPENROUTER_API_KEY (owner decision 2026-12-23). The shared
+    // key has no per-key limit and auto-recharges, so vision spend is capped in code (vibe-proxy/vision.js: $1/day hard cap, per-call,
+    // per-user and per-app limits) and also counts against the app, maker and platform AI caps.
+    const ownVisionKey = env.OPENROUTER_VISION_API_KEY?.trim() || null;
+    const visionKey = ownVisionKey || openRouterKey;
     const adminToken = need(env, 'PROXY_ADMIN_TOKEN');
     if (adminToken.length < 32) throw new Error('invalid setting PROXY_ADMIN_TOKEN: expected at least 32 characters');
     if (!/^[0-9a-f]{64}$/i.test(masterKey)) throw new Error('invalid setting VIBE_MASTER_KEY: expected 64 hex characters (32 bytes)');
@@ -91,10 +93,10 @@ export function loadConfig(env = process.env) {
             enabled: env.STRIPE_CONNECT_ENABLED === 'true' && !!stripeKey,
             feeBps: int(env, 'STRIPE_CONNECT_FEE_BPS', 0, { min: 0, max: 3000 }), // platform fee in basis points of each Connect sale; 0 = none
         },
-        // vibe.ai.see (vibe-proxy/vision.js): OFF unless AI_VISION_ENABLED is exactly "true" AND OPENROUTER_VISION_API_KEY is set.
+        // vibe.ai.see (vibe-proxy/vision.js): OFF unless AI_VISION_ENABLED is exactly "true".
         vision: {
             enabled: env.AI_VISION_ENABLED === 'true',
-            keySameAsBuildKey: !!rawVisionKey && !visionKey,
+            keySource: ownVisionKey ? 'OPENROUTER_VISION_API_KEY' : 'OPENROUTER_API_KEY', // the setting name only, never the value
             dailyMicros: int(env, 'AI_VISION_DAILY_MICROS', VISION_DAILY_MICROS, { min: 0, max: VISION_MAX_DAILY_MICROS }), // hard cap across all apps: $1/day default, $5 most
             perUserPerDay: int(env, 'AI_VISION_PER_USER_DAY', 30, { min: 1, max: 1000 }),
             perAppPerDay: int(env, 'AI_VISION_PER_APP_DAY', 200, { min: 1, max: 100_000 }),

@@ -67,7 +67,7 @@ export function createHandler({ inboxEnabled, guestEnabled, submitEnabled = fals
             await platformAiAlerts?.(total);
         },
     };
-    // vibe.ai.see (vibe-proxy/vision.js): off unless AI_VISION_ENABLED and its own key; shares the app's AI limits above
+    // vibe.ai.see (vibe-proxy/vision.js): off unless AI_VISION_ENABLED; shares the app's AI limits above
     const vision = createVision({ ...(visionOptions || {}), store: limiterStore, auth: authService, aiLimiter, meter, fetchImpl, log });
 
     // Admission control: past this many requests being served at once, new ones are refused straight away with 503 + Retry-After

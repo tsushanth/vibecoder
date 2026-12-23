@@ -1,8 +1,8 @@
 # vibe-proxy. NOT DEPLOYED. The app name must be created and confirmed before the first deploy.
 # Secrets (set with `fly secrets set`, never in this file): DATABASE_URL, VIBE_MASTER_KEY, OPENROUTER_API_KEY, PROXY_ADMIN_TOKEN (32+ characters, shared only with the VibeBuild backend).
 # Plain settings: BASE_DOMAIN below; optional PER_IP_PER_MIN, PER_APP_PER_MIN, DAILY_CALLS, APP_AI_DAILY_MICROS, PLATFORM_AI_DAILY_MICROS.
-# Photo questions (vibe.ai.see, vibe-proxy/vision.js): OFF unless AI_VISION_ENABLED=true AND OPENROUTER_VISION_API_KEY is set (its own OpenRouter key with a hard
-# limit on OpenRouter, never the build key). Hard daily cap in code $1 (AI_VISION_DAILY_MICROS may lower it, or raise it to $5 at most). Counters: GET /admin/ai-vision/stats.
+# Photo questions (vibe.ai.see, vibe-proxy/vision.js): OFF unless AI_VISION_ENABLED=true. Key: OPENROUTER_VISION_API_KEY if set, else the shared OPENROUTER_API_KEY
+# (no per-key limit, so the caps are in code). Hard daily cap in code $1 (AI_VISION_DAILY_MICROS may lower it, or raise it to $5 at most). Counters: GET /admin/ai-vision/stats.
 # Stripe Connect (docs/STRIPE_CONNECT.md): STRIPE_SECRET_KEY (platform key), STRIPE_CONNECT_WEBHOOK_SECRET, STRIPE_CONNECT_ENABLED, optional STRIPE_CONNECT_FEE_BPS.
 # The database schema is migrated explicitly with `node store/migrate.js` (not at release time).
 app = "vibe-proxy"

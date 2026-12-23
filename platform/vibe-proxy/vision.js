@@ -1,8 +1,9 @@
 // vibe.ai.see: a signed-in person of a published app sends ONE photo and a question ("what plant is this", "read this receipt") and gets
-// text back. The app never holds a key: this route adds a key of its own (OPENROUTER_VISION_API_KEY, never the build key) on the server.
+// text back. The app never holds a key: this route adds the key on the server (OPENROUTER_VISION_API_KEY if set, otherwise the shared OPENROUTER_API_KEY;
+// the shared key has no limit of its own, so every cap below lives in this code).
 //
 // Rules, in the order they are applied:
-//   - off unless AI_VISION_ENABLED is exactly "true", and unavailable without its own key (never falls back to the build key);
+//   - off unless AI_VISION_ENABLED is exactly "true", and unavailable without a key;
 //   - only a signed-in end user of this app (a valid vibe.auth session for this app id);
 //   - one JPEG, PNG or WebP picture of at most 1 MB, checked from its bytes; camera metadata (place, time, device), comments and
 //     anything appended after the picture are removed before it leaves the server; GIF, HEIC and everything else are refused;
@@ -91,7 +92,7 @@ export function createVision({ enabled = false, apiKey = null, store, auth, aiLi
             log(JSON.stringify({ ts: new Date(now()).toISOString(), event: 'ai_vision', appId, outcome, status: res.status, bytes, ms: now() - t0 }));
             return res;
         };
-        // Off or without its own key: one clear answer, nothing counted (the route is invisible until it is switched on).
+        // Off or without a key: one clear answer, nothing counted (the route is invisible until it is switched on).
         if (!enabled || !apiKey) return err(503, 'vision_unavailable');
         await count('calls');
         if (!auth) return done(err(503, 'vision_unavailable'), 'fail', 'auth_unavailable');

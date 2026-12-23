@@ -93,10 +93,12 @@ test('config: off unless AI_VISION_ENABLED is exactly "true"; key read from OPEN
     assert.ok(!JSON.stringify(c).includes(VISION_KEY));
 });
 
-test('config: the build key reused as the vision key counts as no key', () => {
-    const c = loadConfig({ ...BASE_ENV, AI_VISION_ENABLED: 'true', OPENROUTER_VISION_API_KEY: BUILD_KEY });
-    assert.equal(c.secrets.visionKey, null);
-    assert.equal(c.vision.keySameAsBuildKey, true);
+test('config: without OPENROUTER_VISION_API_KEY vision falls back to the shared OPENROUTER_API_KEY', () => {
+    const c = loadConfig({ ...BASE_ENV, AI_VISION_ENABLED: 'true' });
+    assert.equal(c.secrets.visionKey, BUILD_KEY);
+    assert.equal(c.vision.keySource, 'OPENROUTER_API_KEY');
+    assert.equal(loadConfig({ ...BASE_ENV, OPENROUTER_VISION_API_KEY: VISION_KEY }).vision.keySource, 'OPENROUTER_VISION_API_KEY');
+    assert.ok(!JSON.stringify(c).includes(BUILD_KEY), 'the key is never in the printable config');
 });
 
 test('config: the daily cap can be lowered, and raising it past $5 fails with the setting name', () => {
