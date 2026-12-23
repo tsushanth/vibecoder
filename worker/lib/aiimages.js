@@ -77,9 +77,13 @@ const ATTACHED = /\b(?:(?:from|use|using|with|see|like)\s+)?(?:the|an?|my|this|o
 const PICTURE_WORDS = /\b(photos?|photograph\w*|pictures?|pics|images?|imagery|hero|gallery|portfolio|landing|lookbook|catalog(?:ue)?|fotos?|imagen(?:es)?|imagens?|bilder?|immagini|immagine)\b/iu;
 const PICTURE_KINDS = /\b(shop|store|storefront|e-?commerce|boutique|marketplace|bakery|caf[eé]|coffee|restaurant|menu|bistro|bar|hotel|b&b|travel|trip|destination|tour|real estate|property|listing|florist|salon|spa|studio|wedding|event|venue|recipes?|cookbook|blog|magazine|saas|startup|agency|homepage|home page|website|tienda|panader[ií]a|restaurante|loja|padaria|boulangerie|laden|b[äa]ckerei)\b/iu;
 const NO_PICTURES = /\b(game|games|puzzle|quiz|trivia|chess|draughts|checkers|sudoku|tic[- ]tac[- ]toe|snake|tetris|calculator|converter|timer|stopwatch|countdown|counter|tracker|to-?do|checklist|habit|budget|expense|password|generator|clock|alarm|utility|tool|dashboard|spreadsheet|calendar|planner|notes?|journal|flashcards?)\b/iu;
+// A page whose purpose is to show something off: required even when it names a tool, timer or tracker as its subject ("a SaaS landing page
+// for a team scheduling tool" was read as a utility in the first production test of #607 and got no pictures).
+const PAGE = /\b(landing|hero|homepage|home page|website|web site|storefront|online (?:store|shop)|e-?commerce|marketplace|portfolio|gallery|lookbook|catalog(?:ue)?|saas|startup|agency|restaurant|bistro|caf[eé]|bakery|hotel|b&b|travel|trip|destination|recipes?|cookbook|real estate|florist|wedding|venue|tienda|panader[ií]a|restaurante|loja|padaria|boulangerie|b[äa]ckerei)\b/iu;
 /** 'must' (pictures required), 'soft' (offered) for a request's words. */
 export function pictureNeed(words) {
     const t = String(words || '').replace(ATTACHED, ' ');
+    if (PAGE.test(t)) return 'must';
     if (NO_PICTURES.test(t)) return 'soft';
     return PICTURE_WORDS.test(t) || PICTURE_KINDS.test(t) ? 'must' : 'soft';
 }
