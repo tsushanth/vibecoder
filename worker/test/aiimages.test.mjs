@@ -254,6 +254,8 @@ test('picture need: landing pages, stores, recipe/travel/portfolio must; referen
         'Build a SaaS landing page with animated hero, feature cards, pricing table, testimonial carousel',
         'An online store for handmade candles', 'A recipe app with my favourite Italian dishes', 'A travel guide to Lisbon',
         'A portfolio site for an interior designer', 'A website for my yoga studio', 'A bakery website with photos of our breads',
+        'Build a SaaS landing page for a team scheduling tool with an animated hero, feature cards, a pricing table and customer testimonials',
+        'A landing page for my pomodoro timer app', 'An online store for budget planners',
     ]) assert.equal(pictureNeed(w), 'must', w);
     for (const w of [
         'From uploaded reference image, use the image as the ideal Board game, called African draughts',
