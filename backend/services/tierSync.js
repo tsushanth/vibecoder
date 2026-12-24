@@ -29,10 +29,18 @@ export async function syncTierLimitsForUser({ supabase, proxyAdmin, userId, getS
         const { data, error } = await supabase.from('deployments').select('subdomain').eq('user_id', userId).eq('status', 'active');
         if (error) throw error;
         let applied = 0;
-        for (const d of data || []) if ((await applyTierLimits(proxyAdmin, d.subdomain, tier, log)) === 'applied') applied++;
+        // Apps the proxy does not know (published sites that never used vibe.api/db/auth) answer 404 unknown_app to getLimits, which
+        // reports 'skipped'. Their owner write would 404 too, so it is not sent: registration (appRegistry.syncOwner) sets the owner
+        // when the app is first registered. This halves the sweep's 404s on the proxy (about 31K a day on 2026-12-23).
+        const skip = new Set();
+        for (const d of data || []) {
+            const r = await applyTierLimits(proxyAdmin, d.subdomain, tier, log);
+            if (r === 'applied') applied++;
+            else if (r === 'skipped') skip.add(d.subdomain);
+        }
         // the per-maker AI budget follows the account's tier: one write moves every app of the account (and adds a missing owner row)
         for (const d of data || []) {
-            if (typeof proxyAdmin.setOwner !== 'function' || typeof d.subdomain !== 'string' || !SUBDOMAIN.test(d.subdomain)) continue;
+            if (typeof proxyAdmin.setOwner !== 'function' || typeof d.subdomain !== 'string' || !SUBDOMAIN.test(d.subdomain) || skip.has(d.subdomain)) continue;
             try { await proxyAdmin.setOwner(d.subdomain, userId, typeof tier === 'string' && ['free', 'pro', 'team'].includes(tier) ? tier : 'free'); }
             catch (e) { if (e?.code !== 'not_found' && e?.code !== 'unknown_app') log(`[tier] owner sync failed app=${d.subdomain} code=${e?.code || 'error'}`); }
         }

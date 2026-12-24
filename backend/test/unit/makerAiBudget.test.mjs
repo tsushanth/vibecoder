@@ -50,6 +50,14 @@ test('the tier sweep moves the owner rows to the account\'s current tier', async
     assert.deepEqual(p.calls.filter((c) => c[0] === 'owner'), [['owner', 'shop-one', 'user-1', 'team'], ['owner', 'shop-two', 'user-1', 'team']]);
 });
 
+test('the tier sweep sends no owner write for an app the proxy does not know (getLimits 404 unknown_app)', async () => {
+    const p = fake();
+    p.getLimits = async (a) => { if (a === 'never-registered') throw new ProxyAdminError(404, 'unknown_app'); return { defaults: {}, overrides: {} }; };
+    const supabase = { from: () => ({ select: () => ({ eq: () => ({ eq: async () => ({ data: [{ subdomain: 'shop-one' }, { subdomain: 'never-registered' }], error: null }) }) }) }) };
+    await syncTierLimitsForUser({ supabase, proxyAdmin: p, userId: 'user-1', getStatus: async () => ({ tier: 'pro' }), log: () => {} });
+    assert.deepEqual(p.calls.filter((c) => c[0] === 'owner'), [['owner', 'shop-one', 'user-1', 'pro']]);
+});
+
 test('the notice says how much of the budget is used and when AI starts again', () => {
     assert.deepEqual(makerAiNotice({ spentMicros: 1_000_000, budgetMicros: 1_250_000 }), {
         title: 'Your apps used 80% of today\'s AI budget',
