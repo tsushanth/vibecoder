@@ -1,5 +1,24 @@
 # Deployed releases (Play)
 
+## 2026-12-24 03:42 / 03:53 UTC Tier sweep stops 404ing vibe-proxy: API v183 (PR #618), API v184 (PR #621)
+
+- **v182 -> v183** at 03:42, image `deployment-01MAK27YVN9M61S41Q1JRRV9AX`, main **44d6e3c0** (#618; only backend change since v181).
+  Deployed with `flyctl deploy --remote-only` from a clean detached worktree of origin/main; `backend/` tree c25d03ae = origin/main.
+  The sweep no longer sends the owner write for apps the proxy does not know. /api/health 200.
+- **v183 -> v184** at 03:53, image `deployment-01MAK2W6G47ZMG4YAQB29V6X0Z`, main **d4ed62de** (#621, squash; only backend change
+  since v183). Same method; `backend/` tree 4cc7e571 = origin/main. A 404 unknown_app is remembered for 24 h
+  (`lib/proxyUnknownApps.js`, in memory) and the sweep skips the app without a call; registration forgets it at once.
+- claudevin deploy-notes: nothing else waiting. API 5xx 0 from 03:42 to 04:16 (0 in the 34 min before too). No rollback needed.
+- Why the apps are unknown (read-only prod check): 496 active deployments, 325 not in `platform.apps`, all published Mar to early Oct
+  2026, before the first proxy app (2026-10-05), and never re-published. 0 unknown deployments after that date.
+- **vibe-proxy 404 rate** (Fly prometheus `fly_edge_http_responses_count`):
+  - Hour before v183 (02:42-03:42): 2601 of 3983 = **65.3%** (about 650 admin 404s per 15-min sweep).
+  - v183 sweep: about 329 404s (one getLimits per unknown app). v184 first sweep (03:55, fills the cache): 330.
+  - v184 second sweep onward (04:04-04:16): 3 of 352 = **0.9%**. The 404s left come from user screens asking about a project-id
+    app that was never registered (`ea2b43f1-...`), not from the sweep.
+  - After each API restart the first sweep re-checks the 325 apps once (325 404s), then about 325 a day.
+- Rollback: v183 image `deployment-01MAK27YVN9M61S41Q1JRRV9AX` (or v182 `deployment-01MAGC3G87B4XXES85T6PPPVGA`).
+
 ## 2026-12-24 ~03:45 UTC Cloudflare Web Analytics beacon on public pages: vibebuild-web v75 (PR #619, owner approved 12-23)
 
 - main **21e979b0** (#619, squash). **vibebuild-web** v74 -> **v75**, image `registry.fly.io/vibebuild-web:deployment-01MAK2BRBG2Q1Y9GE569WRAVW4`,
