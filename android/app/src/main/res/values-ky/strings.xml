@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">Колдонуу маалыматтарыңыз өчүрүлдү. Бөлүшүү өчүк.</string>
     <string name="lifecycle_delete_failed">Азыр өчүрүү мүмкүн болбоду. Эч нерсе өзгөргөн жок. Кийинирээк кайра аракет кылыңыз.</string>
     <string name="preview_no_app_for_link">Бул шилтемени ача турган колдонмо табылган жок</string>
+    <string name="account_settings_feedback">Пикир жөнөтүү</string>
+    <string name="account_settings_feedback_subtitle">Эмне иштебей жатканын айтыңыз</string>
+    <string name="lc_q_exit_settings">Сизге эмне иштебей жатат?</string>
+    <string name="lc_q_exit_delete">Эмнеге кетип жатасыз?</string>
+    <string name="lc_x_builds_fail">Түзүүлөр ишке ашпайт же туура эмес чыгат</string>
+    <string name="lc_x_hard_to_use">Колдонуу кыйын</string>
+    <string name="lc_x_missing_feature">Бир нерсе жетишпейт</string>
+    <string name="lc_x_limits">Күндөлүк чектөөлөр өтө төмөн</string>
+    <string name="lc_x_not_useful">Мага бул керек болгон жок</string>
+    <string name="lc_x_privacy">Купуялуулук тууралуу кооптонуу</string>
 </resources>

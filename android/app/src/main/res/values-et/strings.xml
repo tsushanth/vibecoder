@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">Sinu kasutusandmed kustutati. Kasutuse jagamine on välja lülitatud.</string>
     <string name="lifecycle_delete_failed">Praegu ei saanud kustutada. Midagi ei muudetud. Proovi hiljem uuesti.</string>
     <string name="preview_no_app_for_link">Selle lingi avamiseks ei leitud ühtegi rakendust</string>
+    <string name="account_settings_feedback">Saada tagasisidet</string>
+    <string name="account_settings_feedback_subtitle">Andke teada, mis ei tööta</string>
+    <string name="lc_q_exit_settings">Mis teie jaoks ei tööta?</string>
+    <string name="lc_q_exit_delete">Miks te lahkute?</string>
+    <string name="lc_x_builds_fail">Ehitused ebaõnnestuvad või tulevad valesti</string>
+    <string name="lc_x_hard_to_use">Seda on raske kasutada</string>
+    <string name="lc_x_missing_feature">Midagi on puudu</string>
+    <string name="lc_x_limits">Päevased piirangud on liiga madalad</string>
+    <string name="lc_x_not_useful">Mul polnud seda vaja</string>
+    <string name="lc_x_privacy">Privaatsusmured</string>
 </resources>

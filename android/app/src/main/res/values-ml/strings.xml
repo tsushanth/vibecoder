@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">നിങ്ങളുടെ ഉപയോഗ ഡാറ്റ ഇല്ലാതാക്കി. ഉപയോഗം പങ്കിടൽ ഓഫാണ്.</string>
     <string name="lifecycle_delete_failed">ഇപ്പോൾ ഇല്ലാതാക്കാൻ കഴിഞ്ഞില്ല. ഒന്നും മാറ്റിയിട്ടില്ല. ദയവായി പിന്നീട് വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="preview_no_app_for_link">ഈ ലിങ്ക് തുറക്കാൻ ആപ്പൊന്നും കണ്ടെത്തിയില്ല</string>
+    <string name="account_settings_feedback">അഭിപ്രായം അയയ്ക്കുക</string>
+    <string name="account_settings_feedback_subtitle">എന്താണ് പ്രവർത്തിക്കാത്തതെന്ന് പറയൂ</string>
+    <string name="lc_q_exit_settings">നിങ്ങൾക്ക് എന്താണ് ശരിയാകാത്തത്?</string>
+    <string name="lc_q_exit_delete">നിങ്ങൾ എന്തുകൊണ്ടാണ് പോകുന്നത്?</string>
+    <string name="lc_x_builds_fail">ബിൽഡുകൾ പരാജയപ്പെടുന്നു അല്ലെങ്കിൽ തെറ്റായി വരുന്നു</string>
+    <string name="lc_x_hard_to_use">ഉപയോഗിക്കാൻ ബുദ്ധിമുട്ടാണ്</string>
+    <string name="lc_x_missing_feature">എന്തോ കുറവുണ്ട്</string>
+    <string name="lc_x_limits">ദിവസ പരിധികൾ വളരെ കുറവാണ്</string>
+    <string name="lc_x_not_useful">എനിക്ക് ഇത് ആവശ്യമില്ലായിരുന്നു</string>
+    <string name="lc_x_privacy">സ്വകാര്യതാ ആശങ്കകൾ</string>
 </resources>

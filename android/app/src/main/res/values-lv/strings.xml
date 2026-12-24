@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">Jūsu lietojuma dati ir izdzēsti. Kopīgošana ir izslēgta.</string>
     <string name="lifecycle_delete_failed">Šobrīd dzēst neizdevās. Nekas nav mainīts. Lūdzu, vēlāk mēģiniet vēlreiz.</string>
     <string name="preview_no_app_for_link">Netika atrasta lietotne šīs saites atvēršanai</string>
+    <string name="account_settings_feedback">Sūtīt atsauksmes</string>
+    <string name="account_settings_feedback_subtitle">Pastāstiet, kas nedarbojas</string>
+    <string name="lc_q_exit_settings">Kas jums nedarbojas?</string>
+    <string name="lc_q_exit_delete">Kāpēc jūs aizejat?</string>
+    <string name="lc_x_builds_fail">Būvējumi neizdodas vai iznāk nepareizi</string>
+    <string name="lc_x_hard_to_use">To ir grūti lietot</string>
+    <string name="lc_x_missing_feature">Kaut kā trūkst</string>
+    <string name="lc_x_limits">Dienas limiti ir pārāk zemi</string>
+    <string name="lc_x_not_useful">Man tas nebija vajadzīgs</string>
+    <string name="lc_x_privacy">Bažas par privātumu</string>
 </resources>

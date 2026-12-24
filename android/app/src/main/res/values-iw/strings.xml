@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">נתוני השימוש שלך נמחקו. שיתוף נתוני השימוש כבוי.</string>
     <string name="lifecycle_delete_failed">לא ניתן למחוק כרגע. דבר לא השתנה. נסה שוב מאוחר יותר.</string>
     <string name="preview_no_app_for_link">לא נמצאה אפליקציה לפתיחת הקישור הזה</string>
+    <string name="account_settings_feedback">שליחת משוב</string>
+    <string name="account_settings_feedback_subtitle">ספרו לנו מה לא עובד</string>
+    <string name="lc_q_exit_settings">מה לא עובד בשבילך?</string>
+    <string name="lc_q_exit_delete">למה את/ה עוזב/ת?</string>
+    <string name="lc_x_builds_fail">הבנייה נכשלת או יוצאת שגויה</string>
+    <string name="lc_x_hard_to_use">קשה להשתמש בזה</string>
+    <string name="lc_x_missing_feature">משהו חסר</string>
+    <string name="lc_x_limits">המגבלות היומיות נמוכות מדי</string>
+    <string name="lc_x_not_useful">לא הייתי צריך את זה</string>
+    <string name="lc_x_privacy">חששות לגבי פרטיות</string>
 </resources>

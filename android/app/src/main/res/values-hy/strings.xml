@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">Ձեր օգտագործման տվյալները ջնջվեցին։ Փոխանցումն անջատված է։</string>
     <string name="lifecycle_delete_failed">Այս պահին հնարավոր չէ ջնջել։ Ոչինչ չի փոխվել։ Խնդրում ենք փորձել ավելի ուշ։</string>
     <string name="preview_no_app_for_link">Այս հղումը բացելու համար հավելված չի գտնվել</string>
+    <string name="account_settings_feedback">Ուղարկել կարծիք</string>
+    <string name="account_settings_feedback_subtitle">Ասեք մեզ, թե ինչն է չաշխատում</string>
+    <string name="lc_q_exit_settings">Ի՞նչն է ձեզ համար չաշխատում</string>
+    <string name="lc_q_exit_delete">Ինչո՞ւ եք հեռանում</string>
+    <string name="lc_x_builds_fail">Կառուցումները ձախողվում են կամ սխալ են ստացվում</string>
+    <string name="lc_x_hard_to_use">Դժվար է օգտագործել</string>
+    <string name="lc_x_missing_feature">Ինչ-որ բան պակասում է</string>
+    <string name="lc_x_limits">Օրական սահմանաչափերը շատ ցածր են</string>
+    <string name="lc_x_not_useful">Ինձ դա պետք չէր</string>
+    <string name="lc_x_privacy">Գաղտնիության մտահոգություններ</string>
 </resources>

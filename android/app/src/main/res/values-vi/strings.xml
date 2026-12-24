@@ -691,4 +691,14 @@
     <string name="lifecycle_delete_done">Dữ liệu sử dụng của bạn đã được xóa. Chia sẻ dữ liệu sử dụng đang tắt.</string>
     <string name="lifecycle_delete_failed">Hiện không thể xóa. Không có gì thay đổi. Vui lòng thử lại sau.</string>
     <string name="preview_no_app_for_link">Không tìm thấy ứng dụng để mở liên kết này</string>
+    <string name="account_settings_feedback">Gửi phản hồi</string>
+    <string name="account_settings_feedback_subtitle">Cho chúng tôi biết điều gì không hoạt động</string>
+    <string name="lc_q_exit_settings">Điều gì không phù hợp với bạn?</string>
+    <string name="lc_q_exit_delete">Vì sao bạn rời đi?</string>
+    <string name="lc_x_builds_fail">Bản dựng bị lỗi hoặc ra sai</string>
+    <string name="lc_x_hard_to_use">Khó sử dụng</string>
+    <string name="lc_x_missing_feature">Thiếu thứ gì đó</string>
+    <string name="lc_x_limits">Giới hạn hằng ngày quá thấp</string>
+    <string name="lc_x_not_useful">Tôi không cần nó</string>
+    <string name="lc_x_privacy">Lo ngại về quyền riêng tư</string>
 </resources>

@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">ទិន្នន័យការប្រើប្រាស់របស់អ្នកត្រូវបានលុប។ ការចែករំលែកការប្រើប្រាស់ត្រូវបានបិទ។</string>
     <string name="lifecycle_delete_failed">មិនអាចលុបបានឥឡូវនេះទេ។ គ្មានអ្វីត្រូវបានផ្លាស់ប្តូរទេ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។</string>
     <string name="preview_no_app_for_link">រកមិនឃើញកម្មវិធីដើម្បីបើកតំណនេះទេ</string>
+    <string name="account_settings_feedback">ផ្ញើមតិកែលម្អ</string>
+    <string name="account_settings_feedback_subtitle">ប្រាប់យើងពីអ្វីដែលមិនដំណើរការ</string>
+    <string name="lc_q_exit_settings">តើអ្វីដែលមិនដំណើរការសម្រាប់អ្នក?</string>
+    <string name="lc_q_exit_delete">ហេតុអ្វីបានជាអ្នកចាកចេញ?</string>
+    <string name="lc_x_builds_fail">ការបង្កើតបរាជ័យ ឬចេញមកខុស</string>
+    <string name="lc_x_hard_to_use">វាពិបាកប្រើ</string>
+    <string name="lc_x_missing_feature">មានអ្វីមួយខ្វះ</string>
+    <string name="lc_x_limits">ដែនកំណត់ប្រចាំថ្ងៃទាបពេក</string>
+    <string name="lc_x_not_useful">ខ្ញុំមិនត្រូវការវាទេ</string>
+    <string name="lc_x_privacy">កង្វល់អំពីឯកជនភាព</string>
 </resources>

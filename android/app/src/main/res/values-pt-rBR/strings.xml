@@ -691,4 +691,14 @@
     <string name="lifecycle_delete_done">Seus dados de uso foram excluídos. O compartilhamento está desativado.</string>
     <string name="lifecycle_delete_failed">Não foi possível excluir agora. Nada foi alterado. Tente novamente mais tarde.</string>
     <string name="preview_no_app_for_link">Nenhum app encontrado para abrir este link</string>
+    <string name="account_settings_feedback">Enviar feedback</string>
+    <string name="account_settings_feedback_subtitle">Conte o que não está funcionando</string>
+    <string name="lc_q_exit_settings">O que não está funcionando para você?</string>
+    <string name="lc_q_exit_delete">Por que você está saindo?</string>
+    <string name="lc_x_builds_fail">As criações falham ou saem erradas</string>
+    <string name="lc_x_hard_to_use">É difícil de usar</string>
+    <string name="lc_x_missing_feature">Falta alguma coisa</string>
+    <string name="lc_x_limits">Os limites diários são muito baixos</string>
+    <string name="lc_x_not_useful">Eu não precisava</string>
+    <string name="lc_x_privacy">Preocupações com privacidade</string>
 </resources>

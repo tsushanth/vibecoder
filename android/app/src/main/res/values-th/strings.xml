@@ -691,4 +691,14 @@
     <string name="lifecycle_delete_done">ลบข้อมูลการใช้งานของคุณแล้ว การแชร์ข้อมูลการใช้งานปิดอยู่</string>
     <string name="lifecycle_delete_failed">ไม่สามารถลบได้ในขณะนี้ ไม่มีการเปลี่ยนแปลงใดๆ โปรดลองอีกครั้งในภายหลัง</string>
     <string name="preview_no_app_for_link">ไม่พบแอปสำหรับเปิดลิงก์นี้</string>
+    <string name="account_settings_feedback">ส่งความคิดเห็น</string>
+    <string name="account_settings_feedback_subtitle">บอกเราว่าอะไรใช้งานไม่ได้</string>
+    <string name="lc_q_exit_settings">อะไรที่ไม่เหมาะกับคุณ?</string>
+    <string name="lc_q_exit_delete">ทำไมคุณถึงจะออก?</string>
+    <string name="lc_x_builds_fail">การสร้างล้มเหลวหรือออกมาผิด</string>
+    <string name="lc_x_hard_to_use">ใช้งานยาก</string>
+    <string name="lc_x_missing_feature">ขาดบางอย่าง</string>
+    <string name="lc_x_limits">ขีดจำกัดรายวันต่ำเกินไป</string>
+    <string name="lc_x_not_useful">ฉันไม่ได้ต้องการมัน</string>
+    <string name="lc_x_privacy">กังวลเรื่องความเป็นส่วนตัว</string>
 </resources>

@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">የአጠቃቀም ውሂብዎ ተሰርዟል። የአጠቃቀም ማጋራት ጠፍቷል።</string>
     <string name="lifecycle_delete_failed">አሁን መሰረዝ አልተቻለም። ምንም አልተቀየረም። እባክዎ ቆይተው እንደገና ይሞክሩ።</string>
     <string name="preview_no_app_for_link">ይህን አገናኝ የሚከፍት መተግበሪያ አልተገኘም</string>
+    <string name="account_settings_feedback">አስተያየት ላክ</string>
+    <string name="account_settings_feedback_subtitle">የማይሰራውን ይንገሩን</string>
+    <string name="lc_q_exit_settings">ምን አይሰራልዎትም?</string>
+    <string name="lc_q_exit_delete">ለምን ይለቃሉ?</string>
+    <string name="lc_x_builds_fail">ግንባታዎች ይወድቃሉ ወይም ስህተት ይወጣሉ</string>
+    <string name="lc_x_hard_to_use">ለመጠቀም ከባድ ነው</string>
+    <string name="lc_x_missing_feature">የሆነ ነገር ይጎድላል</string>
+    <string name="lc_x_limits">ዕለታዊ ገደቦች በጣም ዝቅተኛ ናቸው</string>
+    <string name="lc_x_not_useful">አላስፈለገኝም</string>
+    <string name="lc_x_privacy">የግላዊነት ስጋቶች</string>
 </resources>

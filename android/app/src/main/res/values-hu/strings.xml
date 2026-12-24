@@ -645,4 +645,14 @@
     <string name="lifecycle_delete_done">A használati adataid törölve lettek. A megosztás ki van kapcsolva.</string>
     <string name="lifecycle_delete_failed">Most nem sikerült törölni. Semmi sem változott. Próbáld újra később.</string>
     <string name="preview_no_app_for_link">Nem található alkalmazás a hivatkozás megnyitásához</string>
+    <string name="account_settings_feedback">Visszajelzés küldése</string>
+    <string name="account_settings_feedback_subtitle">Mondd el, mi nem működik</string>
+    <string name="lc_q_exit_settings">Mi nem működik neked?</string>
+    <string name="lc_q_exit_delete">Miért mész el?</string>
+    <string name="lc_x_builds_fail">A buildek elbuknak vagy rosszul sikerülnek</string>
+    <string name="lc_x_hard_to_use">Nehéz használni</string>
+    <string name="lc_x_missing_feature">Hiányzik valami</string>
+    <string name="lc_x_limits">A napi korlátok túl alacsonyak</string>
+    <string name="lc_x_not_useful">Nem volt rá szükségem</string>
+    <string name="lc_x_privacy">Adatvédelmi aggályok</string>
 </resources>

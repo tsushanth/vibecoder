@@ -695,4 +695,14 @@
     <string name="lifecycle_delete_done">Your usage data was deleted. Usage sharing is off.</string>
     <string name="lifecycle_delete_failed">Could not delete right now. Nothing was changed. Please try again later.</string>
     <string name="preview_no_app_for_link">No app found to open this link</string>
+    <string name="account_settings_feedback">Send feedback</string>
+    <string name="account_settings_feedback_subtitle">Tell us what is not working</string>
+    <string name="lc_q_exit_settings">What is not working for you?</string>
+    <string name="lc_q_exit_delete">Why are you leaving?</string>
+    <string name="lc_x_builds_fail">Builds fail or come out wrong</string>
+    <string name="lc_x_hard_to_use">It is hard to use</string>
+    <string name="lc_x_missing_feature">Something is missing</string>
+    <string name="lc_x_limits">Daily limits are too low</string>
+    <string name="lc_x_not_useful">I did not need it</string>
+    <string name="lc_x_privacy">Privacy concerns</string>
 </resources>

@@ -645,4 +645,14 @@
     <string name="lifecycle_delete_done">Τα δεδομένα χρήσης σας διαγράφηκαν. Η κοινοποίηση χρήσης είναι απενεργοποιημένη.</string>
     <string name="lifecycle_delete_failed">Δεν ήταν δυνατή η διαγραφή αυτή τη στιγμή. Δεν άλλαξε τίποτα. Δοκιμάστε ξανά αργότερα.</string>
     <string name="preview_no_app_for_link">Δεν βρέθηκε εφαρμογή για το άνοιγμα αυτού του συνδέσμου</string>
+    <string name="account_settings_feedback">Αποστολή σχολίων</string>
+    <string name="account_settings_feedback_subtitle">Πείτε μας τι δεν λειτουργεί</string>
+    <string name="lc_q_exit_settings">Τι δεν λειτουργεί για εσάς;</string>
+    <string name="lc_q_exit_delete">Γιατί φεύγετε;</string>
+    <string name="lc_x_builds_fail">Οι δημιουργίες αποτυγχάνουν ή βγαίνουν λάθος</string>
+    <string name="lc_x_hard_to_use">Είναι δύσκολο στη χρήση</string>
+    <string name="lc_x_missing_feature">Κάτι λείπει</string>
+    <string name="lc_x_limits">Τα ημερήσια όρια είναι πολύ χαμηλά</string>
+    <string name="lc_x_not_useful">Δεν το χρειαζόμουν</string>
+    <string name="lc_x_privacy">Ανησυχίες για το απόρρητο</string>
 </resources>

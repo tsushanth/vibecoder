@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">Foydalanish maʼlumotlaringiz oʻchirildi. Ulashish oʻchiq.</string>
     <string name="lifecycle_delete_failed">Hozir oʻchirib boʻlmadi. Hech narsa oʻzgarmadi. Keyinroq qayta urinib koʻring.</string>
     <string name="preview_no_app_for_link">Bu havolani ochish uchun ilova topilmadi</string>
+    <string name="account_settings_feedback">Fikr yuborish</string>
+    <string name="account_settings_feedback_subtitle">Nima ishlamayotganini bizga ayting</string>
+    <string name="lc_q_exit_settings">Siz uchun nima ishlamayapti?</string>
+    <string name="lc_q_exit_delete">Nega ketyapsiz?</string>
+    <string name="lc_x_builds_fail">Yig‘ishlar muvaffaqiyatsiz yoki noto‘g‘ri chiqadi</string>
+    <string name="lc_x_hard_to_use">Foydalanish qiyin</string>
+    <string name="lc_x_missing_feature">Nimadir yetishmaydi</string>
+    <string name="lc_x_limits">Kunlik limitlar juda past</string>
+    <string name="lc_x_not_useful">Menga kerak emas edi</string>
+    <string name="lc_x_privacy">Maxfiylik bo‘yicha xavotirlar</string>
 </resources>

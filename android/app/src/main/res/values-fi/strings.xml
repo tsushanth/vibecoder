@@ -645,4 +645,14 @@
     <string name="lifecycle_delete_done">Käyttötietosi poistettiin. Käyttötietojen jakaminen on pois päältä.</string>
     <string name="lifecycle_delete_failed">Poistaminen ei onnistunut juuri nyt. Mitään ei muutettu. Yritä myöhemmin uudelleen.</string>
     <string name="preview_no_app_for_link">Tämän linkin avaamiseen ei löytynyt sovellusta</string>
+    <string name="account_settings_feedback">Lähetä palautetta</string>
+    <string name="account_settings_feedback_subtitle">Kerro, mikä ei toimi</string>
+    <string name="lc_q_exit_settings">Mikä ei toimi sinulle?</string>
+    <string name="lc_q_exit_delete">Miksi lähdet?</string>
+    <string name="lc_x_builds_fail">Koonnit epäonnistuvat tai tulevat vääriksi</string>
+    <string name="lc_x_hard_to_use">Sitä on vaikea käyttää</string>
+    <string name="lc_x_missing_feature">Jotain puuttuu</string>
+    <string name="lc_x_limits">Päivärajat ovat liian pienet</string>
+    <string name="lc_x_not_useful">En tarvinnut sitä</string>
+    <string name="lc_x_privacy">Yksityisyyshuolet</string>
 </resources>

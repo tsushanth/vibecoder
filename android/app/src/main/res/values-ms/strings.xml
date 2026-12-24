@@ -691,4 +691,14 @@
     <string name="lifecycle_delete_done">Data penggunaan anda telah dipadam. Perkongsian penggunaan dimatikan.</string>
     <string name="lifecycle_delete_failed">Tidak dapat memadam sekarang. Tiada apa yang diubah. Sila cuba lagi nanti.</string>
     <string name="preview_no_app_for_link">Tiada aplikasi ditemui untuk membuka pautan ini</string>
+    <string name="account_settings_feedback">Hantar maklum balas</string>
+    <string name="account_settings_feedback_subtitle">Beritahu kami apa yang tidak berfungsi</string>
+    <string name="lc_q_exit_settings">Apa yang tidak berfungsi untuk anda?</string>
+    <string name="lc_q_exit_delete">Kenapa anda pergi?</string>
+    <string name="lc_x_builds_fail">Binaan gagal atau hasilnya salah</string>
+    <string name="lc_x_hard_to_use">Sukar digunakan</string>
+    <string name="lc_x_missing_feature">Ada sesuatu yang kurang</string>
+    <string name="lc_x_limits">Had harian terlalu rendah</string>
+    <string name="lc_x_not_useful">Saya tidak memerlukannya</string>
+    <string name="lc_x_privacy">Kebimbangan privasi</string>
 </resources>

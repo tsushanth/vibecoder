@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">Notkunargögnunum þínum var eytt. Slökkt er á deilingu notkunar.</string>
     <string name="lifecycle_delete_failed">Ekki tókst að eyða núna. Engu var breytt. Reyndu aftur síðar.</string>
     <string name="preview_no_app_for_link">Ekkert forrit fannst til að opna þennan tengil</string>
+    <string name="account_settings_feedback">Senda ábendingu</string>
+    <string name="account_settings_feedback_subtitle">Segðu okkur hvað virkar ekki</string>
+    <string name="lc_q_exit_settings">Hvað virkar ekki fyrir þig?</string>
+    <string name="lc_q_exit_delete">Af hverju ertu að fara?</string>
+    <string name="lc_x_builds_fail">Smíðar mistakast eða koma rangt út</string>
+    <string name="lc_x_hard_to_use">Það er erfitt í notkun</string>
+    <string name="lc_x_missing_feature">Eitthvað vantar</string>
+    <string name="lc_x_limits">Dagleg mörk eru of lág</string>
+    <string name="lc_x_not_useful">Ég þurfti ekki á því að halda</string>
+    <string name="lc_x_privacy">Áhyggjur af persónuvernd</string>
 </resources>

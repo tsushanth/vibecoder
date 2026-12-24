@@ -691,4 +691,14 @@
     <string name="lifecycle_delete_done">Je gebruiksgegevens zijn verwijderd. Het delen van gebruik staat uit.</string>
     <string name="lifecycle_delete_failed">Verwijderen lukt nu niet. Er is niets gewijzigd. Probeer het later opnieuw.</string>
     <string name="preview_no_app_for_link">Geen app gevonden om deze link te openen</string>
+    <string name="account_settings_feedback">Feedback sturen</string>
+    <string name="account_settings_feedback_subtitle">Vertel ons wat niet werkt</string>
+    <string name="lc_q_exit_settings">Wat werkt er niet voor je?</string>
+    <string name="lc_q_exit_delete">Waarom ga je weg?</string>
+    <string name="lc_x_builds_fail">Builds mislukken of komen verkeerd uit</string>
+    <string name="lc_x_hard_to_use">Het is lastig te gebruiken</string>
+    <string name="lc_x_missing_feature">Er ontbreekt iets</string>
+    <string name="lc_x_limits">De daglimieten zijn te laag</string>
+    <string name="lc_x_not_useful">Ik had het niet nodig</string>
+    <string name="lc_x_privacy">Zorgen over privacy</string>
 </resources>

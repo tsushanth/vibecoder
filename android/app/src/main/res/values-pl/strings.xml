@@ -691,4 +691,14 @@
     <string name="lifecycle_delete_done">Twoje dane o użytkowaniu zostały usunięte. Udostępnianie jest wyłączone.</string>
     <string name="lifecycle_delete_failed">Nie można teraz usunąć. Nic nie zostało zmienione. Spróbuj ponownie później.</string>
     <string name="preview_no_app_for_link">Nie znaleziono aplikacji do otwarcia tego linku</string>
+    <string name="account_settings_feedback">Wyślij opinię</string>
+    <string name="account_settings_feedback_subtitle">Powiedz nam, co nie działa</string>
+    <string name="lc_q_exit_settings">Co ci nie odpowiada?</string>
+    <string name="lc_q_exit_delete">Dlaczego odchodzisz?</string>
+    <string name="lc_x_builds_fail">Kompilacje się nie udają lub wychodzą źle</string>
+    <string name="lc_x_hard_to_use">Trudno się z tego korzysta</string>
+    <string name="lc_x_missing_feature">Czegoś brakuje</string>
+    <string name="lc_x_limits">Dzienne limity są za niskie</string>
+    <string name="lc_x_not_useful">Nie było mi to potrzebne</string>
+    <string name="lc_x_privacy">Obawy o prywatność</string>
 </resources>

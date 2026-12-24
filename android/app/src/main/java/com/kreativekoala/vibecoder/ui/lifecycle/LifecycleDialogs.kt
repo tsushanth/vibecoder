@@ -62,6 +62,8 @@ fun questionRes(trigger: String): Int = when (trigger) {
     Moment.BUILD_SLOW -> R.string.lc_q_build_slow
     Moment.PREVIEW_FAILED -> R.string.lc_q_preview_failed
     Moment.PUBLISH_FAILED -> R.string.lc_q_publish_failed
+    Moment.SETTINGS_FEEDBACK -> R.string.lc_q_exit_settings
+    Moment.DELETE_ACCOUNT -> R.string.lc_q_exit_delete
     else -> R.string.lc_q_return
 }
 
@@ -75,20 +77,28 @@ fun chipRes(chip: String): Int = when (chip) {
     "forgot" -> R.string.lc_r_forgot
     "other_tool" -> R.string.lc_r_other_tool
     "busy" -> R.string.lc_r_busy
+    "builds_fail" -> R.string.lc_x_builds_fail
+    "hard_to_use" -> R.string.lc_x_hard_to_use
+    "missing_feature" -> R.string.lc_x_missing_feature
+    "limits" -> R.string.lc_x_limits
+    "not_useful" -> R.string.lc_x_not_useful
+    "privacy" -> R.string.lc_x_privacy
     else -> R.string.lc_o_other
 }
 
 /**
  * The one optional question, as a dialog over whatever screen the person is on. Draws nothing while the feature is off (the default).
- * [inApp] is false before sign-in and onboarding, so it never interrupts the first run.
+ * [inApp] is false before sign-in and onboarding, so an automatic question never interrupts the first run. An exit question is the
+ * exception: the one asked after account deletion comes up on the sign-in screen the person has just been returned to.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LifecycleDialogs(inApp: Boolean) {
-    if (!LifecycleReporter.featureOn || !inApp) return
+    if (!LifecycleReporter.featureOn) return
     val context = LocalContext.current
     val prompt by RiskPrompts.pending.collectAsState()
     val p = prompt ?: return
+    if (!inApp && !p.spec.isExit) return
     // Counted as shown only now that it is on screen (past sign-in and onboarding), not when it was queued.
     LaunchedEffect(p) { RiskPrompts.onShown(context, p) }
     var chosen by remember(p) { mutableStateOf<String?>(null) }

@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">Вашите податоци за користење се избришани. Споделувањето е исклучено.</string>
     <string name="lifecycle_delete_failed">Моментално не може да се избрише. Ништо не е променето. Обидете се повторно подоцна.</string>
     <string name="preview_no_app_for_link">Не е пронајдена апликација за отворање на оваа врска</string>
+    <string name="account_settings_feedback">Испрати повратни информации</string>
+    <string name="account_settings_feedback_subtitle">Кажете ни што не работи</string>
+    <string name="lc_q_exit_settings">Што не ви одговара?</string>
+    <string name="lc_q_exit_delete">Зошто заминувате?</string>
+    <string name="lc_x_builds_fail">Изградбите не успеваат или излегуваат погрешно</string>
+    <string name="lc_x_hard_to_use">Тешко е за користење</string>
+    <string name="lc_x_missing_feature">Нешто недостасува</string>
+    <string name="lc_x_limits">Дневните ограничувања се премногу ниски</string>
+    <string name="lc_x_not_useful">Не ми требаше</string>
+    <string name="lc_x_privacy">Загриженост за приватноста</string>
 </resources>

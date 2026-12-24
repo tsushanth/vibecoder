@@ -693,4 +693,14 @@
     <string name="lifecycle_delete_done">I tuoi dati di utilizzo sono stati eliminati. La condivisione è disattivata.</string>
     <string name="lifecycle_delete_failed">Impossibile eliminare in questo momento. Non è cambiato nulla. Riprova più tardi.</string>
     <string name="preview_no_app_for_link">Nessuna app trovata per aprire questo link</string>
+    <string name="account_settings_feedback">Invia feedback</string>
+    <string name="account_settings_feedback_subtitle">Dicci cosa non funziona</string>
+    <string name="lc_q_exit_settings">Cosa non funziona per te?</string>
+    <string name="lc_q_exit_delete">Perché te ne vai?</string>
+    <string name="lc_x_builds_fail">Le build falliscono o vengono sbagliate</string>
+    <string name="lc_x_hard_to_use">È difficile da usare</string>
+    <string name="lc_x_missing_feature">Manca qualcosa</string>
+    <string name="lc_x_limits">I limiti giornalieri sono troppo bassi</string>
+    <string name="lc_x_not_useful">Non mi serviva</string>
+    <string name="lc_x_privacy">Dubbi sulla privacy</string>
 </resources>

@@ -645,4 +645,14 @@
     <string name="lifecycle_delete_done">Ваші дані про використання видалено. Передавання вимкнено.</string>
     <string name="lifecycle_delete_failed">Зараз видалити не вдалося. Нічого не змінено. Спробуйте пізніше.</string>
     <string name="preview_no_app_for_link">Не знайдено застосунок для відкриття цього посилання</string>
+    <string name="account_settings_feedback">Надіслати відгук</string>
+    <string name="account_settings_feedback_subtitle">Розкажіть, що не працює</string>
+    <string name="lc_q_exit_settings">Що у вас не працює?</string>
+    <string name="lc_q_exit_delete">Чому ви йдете?</string>
+    <string name="lc_x_builds_fail">Збірки не вдаються або виходять неправильно</string>
+    <string name="lc_x_hard_to_use">Складно користуватися</string>
+    <string name="lc_x_missing_feature">Чогось бракує</string>
+    <string name="lc_x_limits">Денні ліміти занадто низькі</string>
+    <string name="lc_x_not_useful">Мені це не було потрібно</string>
+    <string name="lc_x_privacy">Питання конфіденційності</string>
 </resources>

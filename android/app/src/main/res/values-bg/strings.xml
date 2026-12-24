@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">Данните ви за използване бяха изтрити. Споделянето е изключено.</string>
     <string name="lifecycle_delete_failed">В момента не може да се изтрие. Нищо не е променено. Опитайте отново по-късно.</string>
     <string name="preview_no_app_for_link">Няма приложение, което да отвори тази връзка</string>
+    <string name="account_settings_feedback">Изпрати отзив</string>
+    <string name="account_settings_feedback_subtitle">Кажете ни какво не работи</string>
+    <string name="lc_q_exit_settings">Какво не работи за вас?</string>
+    <string name="lc_q_exit_delete">Защо си тръгвате?</string>
+    <string name="lc_x_builds_fail">Компилациите се провалят или излизат грешно</string>
+    <string name="lc_x_hard_to_use">Трудно е за използване</string>
+    <string name="lc_x_missing_feature">Нещо липсва</string>
+    <string name="lc_x_limits">Дневните лимити са твърде ниски</string>
+    <string name="lc_x_not_useful">Не ми трябваше</string>
+    <string name="lc_x_privacy">Притеснения за поверителността</string>
 </resources>

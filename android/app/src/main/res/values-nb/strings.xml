@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">Bruksdataene dine er slettet. Deling av bruk er slått av.</string>
     <string name="lifecycle_delete_failed">Kunne ikke slette akkurat nå. Ingenting er endret. Prøv igjen senere.</string>
     <string name="preview_no_app_for_link">Fant ingen app som kan åpne denne lenken</string>
+    <string name="account_settings_feedback">Send tilbakemelding</string>
+    <string name="account_settings_feedback_subtitle">Fortell oss hva som ikke fungerer</string>
+    <string name="lc_q_exit_settings">Hva fungerer ikke for deg?</string>
+    <string name="lc_q_exit_delete">Hvorfor forlater du oss?</string>
+    <string name="lc_x_builds_fail">Bygg feiler eller blir feil</string>
+    <string name="lc_x_hard_to_use">Det er vanskelig å bruke</string>
+    <string name="lc_x_missing_feature">Noe mangler</string>
+    <string name="lc_x_limits">De daglige grensene er for lave</string>
+    <string name="lc_x_not_useful">Jeg trengte det ikke</string>
+    <string name="lc_x_privacy">Bekymringer om personvern</string>
 </resources>

@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">داده‌های استفادهٔ شما حذف شد. اشتراک‌گذاری استفاده خاموش است.</string>
     <string name="lifecycle_delete_failed">اکنون حذف ممکن نبود. چیزی تغییر نکرد. لطفاً بعداً دوباره امتحان کنید.</string>
     <string name="preview_no_app_for_link">برنامه‌ای برای باز کردن این پیوند پیدا نشد</string>
+    <string name="account_settings_feedback">ارسال بازخورد</string>
+    <string name="account_settings_feedback_subtitle">به ما بگویید چه چیزی کار نمی‌کند</string>
+    <string name="lc_q_exit_settings">چه چیزی برای شما کار نمی‌کند؟</string>
+    <string name="lc_q_exit_delete">چرا می‌روید؟</string>
+    <string name="lc_x_builds_fail">ساخت‌ها شکست می‌خورند یا اشتباه درمی‌آیند</string>
+    <string name="lc_x_hard_to_use">استفاده از آن سخت است</string>
+    <string name="lc_x_missing_feature">چیزی کم است</string>
+    <string name="lc_x_limits">سقف‌های روزانه خیلی کم است</string>
+    <string name="lc_x_not_useful">به آن نیاز نداشتم</string>
+    <string name="lc_x_privacy">نگرانی‌های حریم خصوصی</string>
 </resources>

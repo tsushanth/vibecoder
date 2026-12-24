@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">మీ వినియోగ డేటా తొలగించబడింది. వినియోగ షేరింగ్ ఆఫ్‌లో ఉంది.</string>
     <string name="lifecycle_delete_failed">ఇప్పుడు తొలగించడం సాధ్యపడలేదు. ఏదీ మారలేదు. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.</string>
     <string name="preview_no_app_for_link">ఈ లింక్‌ను తెరవడానికి యాప్ ఏదీ కనుగొనబడలేదు</string>
+    <string name="account_settings_feedback">అభిప్రాయం పంపండి</string>
+    <string name="account_settings_feedback_subtitle">ఏది పని చేయడం లేదో మాకు చెప్పండి</string>
+    <string name="lc_q_exit_settings">మీకు ఏది పని చేయడం లేదు?</string>
+    <string name="lc_q_exit_delete">మీరు ఎందుకు వెళ్తున్నారు?</string>
+    <string name="lc_x_builds_fail">బిల్డ్‌లు విఫలమవుతాయి లేదా తప్పుగా వస్తాయి</string>
+    <string name="lc_x_hard_to_use">ఉపయోగించడం కష్టం</string>
+    <string name="lc_x_missing_feature">ఏదో లోపించింది</string>
+    <string name="lc_x_limits">రోజువారీ పరిమితులు చాలా తక్కువ</string>
+    <string name="lc_x_not_useful">నాకు అది అవసరం లేదు</string>
+    <string name="lc_x_privacy">గోప్యత ఆందోళనలు</string>
 </resources>

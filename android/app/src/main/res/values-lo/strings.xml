@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">ຂໍ້ມູນການນຳໃຊ້ຂອງທ່ານຖືກລຶບແລ້ວ. ການແບ່ງປັນການນຳໃຊ້ຖືກປິດ.</string>
     <string name="lifecycle_delete_failed">ບໍ່ສາມາດລຶບໄດ້ໃນຕອນນີ້. ບໍ່ມີຫຍັງປ່ຽນແປງ. ກະລຸນາລອງໃໝ່ພາຍຫຼັງ.</string>
     <string name="preview_no_app_for_link">ບໍ່ພົບແອັບທີ່ຈະເປີດລິ້ງນີ້</string>
+    <string name="account_settings_feedback">ສົ່ງຄຳຕິຊົມ</string>
+    <string name="account_settings_feedback_subtitle">ບອກພວກເຮົາວ່າຫຍັງບໍ່ເຮັດວຽກ</string>
+    <string name="lc_q_exit_settings">ຫຍັງບໍ່ເຮັດວຽກສຳລັບທ່ານ?</string>
+    <string name="lc_q_exit_delete">ເປັນຫຍັງທ່ານຈຶ່ງອອກໄປ?</string>
+    <string name="lc_x_builds_fail">ການສ້າງລົ້ມເຫຼວ ຫຼື ອອກມາຜິດ</string>
+    <string name="lc_x_hard_to_use">ມັນໃຊ້ຍາກ</string>
+    <string name="lc_x_missing_feature">ມີບາງຢ່າງຂາດໄປ</string>
+    <string name="lc_x_limits">ຂີດຈຳກັດລາຍວັນຕ່ຳເກີນໄປ</string>
+    <string name="lc_x_not_useful">ຂ້ອຍບໍ່ໄດ້ຕ້ອງການມັນ</string>
+    <string name="lc_x_privacy">ຄວາມກັງວົນເລື່ອງຄວາມເປັນສ່ວນຕົວ</string>
 </resources>

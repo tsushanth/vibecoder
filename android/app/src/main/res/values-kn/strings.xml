@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">ನಿಮ್ಮ ಬಳಕೆಯ ಡೇಟಾವನ್ನು ಅಳಿಸಲಾಗಿದೆ. ಬಳಕೆಯ ಹಂಚಿಕೆ ಆಫ್ ಆಗಿದೆ.</string>
     <string name="lifecycle_delete_failed">ಈಗ ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಏನೂ ಬದಲಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="preview_no_app_for_link">ಈ ಲಿಂಕ್ ತೆರೆಯಲು ಯಾವುದೇ ಆ್ಯಪ್ ಕಂಡುಬಂದಿಲ್ಲ</string>
+    <string name="account_settings_feedback">ಪ್ರತಿಕ್ರಿಯೆ ಕಳುಹಿಸಿ</string>
+    <string name="account_settings_feedback_subtitle">ಏನು ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ ಎಂದು ತಿಳಿಸಿ</string>
+    <string name="lc_q_exit_settings">ನಿಮಗೆ ಏನು ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ?</string>
+    <string name="lc_q_exit_delete">ನೀವು ಏಕೆ ಹೊರಡುತ್ತಿದ್ದೀರಿ?</string>
+    <string name="lc_x_builds_fail">ಬಿಲ್ಡ್‌ಗಳು ವಿಫಲವಾಗುತ್ತವೆ ಅಥವಾ ತಪ್ಪಾಗಿ ಬರುತ್ತವೆ</string>
+    <string name="lc_x_hard_to_use">ಬಳಸಲು ಕಷ್ಟ</string>
+    <string name="lc_x_missing_feature">ಏನೋ ಕಾಣೆಯಾಗಿದೆ</string>
+    <string name="lc_x_limits">ದೈನಂದಿನ ಮಿತಿಗಳು ತುಂಬಾ ಕಡಿಮೆ</string>
+    <string name="lc_x_not_useful">ನನಗೆ ಅದು ಬೇಕಾಗಿರಲಿಲ್ಲ</string>
+    <string name="lc_x_privacy">ಗೌಪ್ಯತೆಯ ಕಾಳಜಿ</string>
 </resources>

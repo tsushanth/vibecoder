@@ -693,4 +693,14 @@
     <string name="lifecycle_delete_done">Deine Nutzungsdaten wurden gelöscht. Die Weitergabe ist ausgeschaltet.</string>
     <string name="lifecycle_delete_failed">Löschen ist gerade nicht möglich. Es wurde nichts geändert. Bitte versuche es später erneut.</string>
     <string name="preview_no_app_for_link">Keine App zum Öffnen dieses Links gefunden</string>
+    <string name="account_settings_feedback">Feedback senden</string>
+    <string name="account_settings_feedback_subtitle">Sag uns, was nicht funktioniert</string>
+    <string name="lc_q_exit_settings">Was funktioniert für dich nicht?</string>
+    <string name="lc_q_exit_delete">Warum gehst du?</string>
+    <string name="lc_x_builds_fail">Builds schlagen fehl oder werden falsch</string>
+    <string name="lc_x_hard_to_use">Es ist schwer zu bedienen</string>
+    <string name="lc_x_missing_feature">Etwas fehlt</string>
+    <string name="lc_x_limits">Die Tageslimits sind zu niedrig</string>
+    <string name="lc_x_not_useful">Ich habe es nicht gebraucht</string>
+    <string name="lc_x_privacy">Bedenken zum Datenschutz</string>
 </resources>

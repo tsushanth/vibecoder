@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">Të dhënat e tua të përdorimit u fshinë. Ndarja e përdorimit është çaktivizuar.</string>
     <string name="lifecycle_delete_failed">Tani nuk u fshi dot. Asgjë nuk u ndryshua. Provo përsëri më vonë.</string>
     <string name="preview_no_app_for_link">Nuk u gjet asnjë aplikacion për të hapur këtë lidhje</string>
+    <string name="account_settings_feedback">Dërgo komente</string>
+    <string name="account_settings_feedback_subtitle">Na tregoni çfarë nuk funksionon</string>
+    <string name="lc_q_exit_settings">Çfarë nuk funksionon për ju?</string>
+    <string name="lc_q_exit_delete">Pse po largoheni?</string>
+    <string name="lc_x_builds_fail">Ndërtimet dështojnë ose dalin gabim</string>
+    <string name="lc_x_hard_to_use">Është e vështirë për t\'u përdorur</string>
+    <string name="lc_x_missing_feature">Diçka mungon</string>
+    <string name="lc_x_limits">Kufijtë ditorë janë shumë të ulët</string>
+    <string name="lc_x_not_useful">Nuk më duhej</string>
+    <string name="lc_x_privacy">Shqetësime për privatësinë</string>
 </resources>

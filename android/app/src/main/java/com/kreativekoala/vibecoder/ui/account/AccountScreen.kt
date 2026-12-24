@@ -126,6 +126,9 @@ fun AccountScreen(
     LaunchedEffect(uiState.deleteState) {
         if (uiState.deleteState is DeleteAccountState.Deleted) {
             showDeleteDialog = false
+            // "Why are you leaving?": asked once, after the deletion has happened, so it never stands in its way. The dialog is drawn
+            // at the root of the nav graph, so it stays up on the sign-in screen the person is sent to next.
+            com.kreativekoala.vibecoder.lifecycle.RiskPrompts.onExit(context, com.kreativekoala.vibecoder.lifecycle.Moment.DELETE_ACCOUNT)
             onSignOut()
         }
     }
@@ -399,6 +402,18 @@ fun AccountScreen(
                     onClick = { com.kreativekoala.vibecoder.ui.telegram.TelegramBot.open(context, com.kreativekoala.vibecoder.ui.telegram.TelegramBot.PAYLOAD_SETTINGS) }
                 )
                 HorizontalDivider(color = DarkBorder)
+                // "What is not working for you?" (the exit question). While the question feature is switched off, email instead.
+                SettingsRow(
+                    icon = Icons.Default.Feedback,
+                    title = stringResource(R.string.account_settings_feedback),
+                    subtitle = stringResource(R.string.account_settings_feedback_subtitle),
+                    onClick = {
+                        if (!com.kreativekoala.vibecoder.lifecycle.RiskPrompts.onExit(context, com.kreativekoala.vibecoder.lifecycle.Moment.SETTINGS_FEEDBACK)) {
+                            openFeedbackEmail(context)
+                        }
+                    }
+                )
+                HorizontalDivider(color = DarkBorder)
                 SettingsRow(
                     icon = Icons.Default.Star,
                     title = stringResource(R.string.account_settings_rate),
@@ -503,3 +518,11 @@ private fun sameLanguage(a: String, b: String): Boolean {
 private val UI_ONLY_LANGUAGES = setOf("he", "da", "nb", "bg", "hr", "sk", "sl", "sr", "lt", "lv", "ca", "bn", "ta", "te", "mr", "gu", "kn", "ml", "fa", "sw",
     "af", "az", "be", "bs", "et", "eu", "gl", "hy", "is", "ka", "kk", "mk", "mn", "ne", "pa", "si", "sq", "ur",
     "zu", "my", "km", "lo", "am", "ky", "uz")
+
+/** Fallback for the Send feedback row when the question cannot be shown: a mail to support (nothing happens if no mail app). */
+private fun openFeedbackEmail(context: android.content.Context) {
+    val intent = android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:support@kreativekoala.llc"))
+        .putExtra(android.content.Intent.EXTRA_SUBJECT, context.getString(R.string.app_name))
+        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+    try { context.startActivity(intent) } catch (_: android.content.ActivityNotFoundException) {}
+}
