@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerDeployedApp, ownerFor } from '../../services/appRegistry.js';
 import { syncTierLimitsForUser } from '../../services/tierSync.js';
+import { createUnknownApps } from '../../lib/proxyUnknownApps.js';
 import { ProxyAdminError, createProxyAdmin } from '../../services/proxyAdmin.js';
 import { sendMakerAiNotices, makerAiNotice, startMakerAiNotices } from '../../services/makerAiNotices.js';
 
@@ -56,6 +57,50 @@ test('the tier sweep sends no owner write for an app the proxy does not know (ge
     const supabase = { from: () => ({ select: () => ({ eq: () => ({ eq: async () => ({ data: [{ subdomain: 'shop-one' }, { subdomain: 'never-registered' }], error: null }) }) }) }) };
     await syncTierLimitsForUser({ supabase, proxyAdmin: p, userId: 'user-1', getStatus: async () => ({ tier: 'pro' }), log: () => {} });
     assert.deepEqual(p.calls.filter((c) => c[0] === 'owner'), [['owner', 'shop-one', 'user-1', 'pro']]);
+});
+
+test('the tier sweep remembers an unknown app: no proxy call until the TTL ends or the app is registered; known apps are always synced', async () => {
+    let t = 1_000;
+    const unknown = createUnknownApps({ ttlMs: 60_000, now: () => t });
+    const gets = [];
+    const p = fake();
+    let registered = false;
+    p.getLimits = async (a) => { gets.push(a); if (a === 'old-site' && !registered) throw new ProxyAdminError(404, 'unknown_app'); return { defaults: {}, overrides: {} }; };
+    const supabase = { from: () => ({ select: () => ({ eq: () => ({ eq: async () => ({ data: [{ subdomain: 'shop-one' }, { subdomain: 'old-site' }], error: null }) }) }) }) };
+    const sweep = () => syncTierLimitsForUser({ supabase, proxyAdmin: p, userId: 'user-1', getStatus: async () => ({ tier: 'pro' }), log: () => {}, unknown });
+    const owners = () => p.calls.filter((c) => c[0] === 'owner').map((c) => c[1]);
+
+    await sweep();
+    assert.deepEqual(gets, ['shop-one', 'old-site']);
+    await sweep();                                   // old-site skipped: one call for shop-one only, no owner write for old-site
+    assert.deepEqual(gets, ['shop-one', 'old-site', 'shop-one']);
+    assert.deepEqual(owners(), ['shop-one', 'shop-one']);
+
+    t += 60_001;                                     // TTL over: asked once more, still unknown, remembered again
+    await sweep();
+    assert.deepEqual(gets.slice(3), ['shop-one', 'old-site']);
+
+    // re-published: registration forgets the miss, so the very next sweep syncs it (limits and owner)
+    registered = true;
+    const realUnknown = (await import('../../lib/proxyUnknownApps.js')).unknownApps;
+    realUnknown.add('old-site');
+    await registerDeployedApp(fake(), 'old-site', () => {}, { projectId: PID, makerEmail: null, owner: null });
+    assert.equal(realUnknown.has('old-site'), false);
+    unknown.forget('old-site');                      // the same call the registry makes, on this test's own cache
+    await sweep();
+    assert.deepEqual(gets.slice(5), ['shop-one', 'old-site']);
+    assert.deepEqual(owners().slice(-2), ['shop-one', 'old-site']);
+});
+
+test('the unknown-app cache expires entries and stays bounded', () => {
+    let t = 0;
+    const c = createUnknownApps({ ttlMs: 10, now: () => t, max: 2 });
+    c.add('a'); c.add('b');
+    assert.equal(c.has('a'), true);
+    c.add('c');                                      // over max: the oldest entry goes
+    assert.equal(c.has('a'), false); assert.equal(c.size, 2);
+    t = 11;
+    assert.equal(c.has('b'), false); assert.equal(c.has('c'), false);
 });
 
 test('the notice says how much of the budget is used and when AI starts again', () => {

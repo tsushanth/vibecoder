@@ -2,6 +2,7 @@
 // never overwritten) and enabled; an undeployed app is switched off. Best effort: a proxy problem is logged by error code
 // only and never fails a deploy.
 import { manifestFromBundle } from '../lib/bundleManifest.js';
+import { unknownApps } from '../lib/proxyUnknownApps.js';
 
 const SUBDOMAIN = /^[a-z0-9][a-z0-9-]{1,60}[a-z0-9]$/;
 
@@ -118,6 +119,7 @@ export async function registerDeployedApp(proxyAdmin, subdomain, log = console.w
     };
     try {
         await proxyAdmin.ensureApp(subdomain);
+        unknownApps.forget(subdomain);   // the tier sweep syncs it again from its next pass
         if (found.status === 'found') {
             await step('project app', async () => { await proxyAdmin.ensureApp(projectId); await proxyAdmin.setEnabled(projectId, false); });
             await step('manifest', async () => { await proxyAdmin.setManifest(projectId, found.manifest); await proxyAdmin.setManifest(subdomain, found.manifest); });
@@ -160,6 +162,7 @@ export async function syncCustomDomain(proxyAdmin, { subdomain, domain } = {}, l
     if (domain !== null && typeof domain !== 'string') return false;
     try {
         await proxyAdmin.ensureApp(subdomain);
+        unknownApps.forget(subdomain);
         await proxyAdmin.setDomains(subdomain, domain ? [domain] : []);
         return true;
     } catch (e) {
