@@ -2,6 +2,7 @@
 // logged by error code only and never fails a deploy, a receipt check or a webhook.
 import { overridesForTier, sameOverrides } from '../lib/tierLimits.js';
 import { syncVerifyUnlockForUser } from './verifyUnlock.js';
+import { unknownApps } from '../lib/proxyUnknownApps.js';
 
 const SUBDOMAIN = /^[a-z0-9][a-z0-9-]{1,60}[a-z0-9]$/;
 
@@ -22,7 +23,7 @@ export async function applyTierLimits(proxyAdmin, subdomain, tier, log = console
 }
 
 /** Applies the user's current effective tier to every app they have published. */
-export async function syncTierLimitsForUser({ supabase, proxyAdmin, userId, getStatus, log = console.warn }) {
+export async function syncTierLimitsForUser({ supabase, proxyAdmin, userId, getStatus, log = console.warn, unknown = unknownApps }) {
     if (!proxyAdmin?.configured || typeof userId !== 'string' || !userId) return { applied: 0 };
     try {
         const { tier } = await getStatus(userId);
@@ -31,12 +32,15 @@ export async function syncTierLimitsForUser({ supabase, proxyAdmin, userId, getS
         let applied = 0;
         // Apps the proxy does not know (published sites that never used vibe.api/db/auth) answer 404 unknown_app to getLimits, which
         // reports 'skipped'. Their owner write would 404 too, so it is not sent: registration (appRegistry.syncOwner) sets the owner
-        // when the app is first registered. This halves the sweep's 404s on the proxy (about 31K a day on 2026-12-23).
+        // when the app is first registered. The 404 is also remembered (lib/proxyUnknownApps.js) so the next sweeps skip the app
+        // without asking; registering it forgets that at once. Together this removes nearly all of the sweep's 404s on the proxy
+        // (about 63K a day on 2026-12-23, from 325 sites published before the proxy existed).
         const skip = new Set();
         for (const d of data || []) {
+            if (unknown?.has(d.subdomain)) { skip.add(d.subdomain); continue; }
             const r = await applyTierLimits(proxyAdmin, d.subdomain, tier, log);
             if (r === 'applied') applied++;
-            else if (r === 'skipped') skip.add(d.subdomain);
+            else if (r === 'skipped') { skip.add(d.subdomain); unknown?.add(d.subdomain); }
         }
         // the per-maker AI budget follows the account's tier: one write moves every app of the account (and adds a missing owner row)
         for (const d of data || []) {
@@ -55,7 +59,7 @@ export async function syncTierLimitsForUser({ supabase, proxyAdmin, userId, getS
  * Re-applies tiers for everyone who has (or had) a paid subscription row, which also catches expiries and downgrades because the
  * effective tier is recomputed. trigger() asks for an early run (debounced) after a subscription event.
  */
-export function startTierSweep({ supabase, proxyAdmin, getStatus, intervalMs = 15 * 60_000, firstRunMs = 120_000, minGapMs = 60_000, log = console.warn, now = () => Date.now() }) {
+export function startTierSweep({ supabase, proxyAdmin, getStatus, unknown = unknownApps, intervalMs = 15 * 60_000, firstRunMs = 120_000, minGapMs = 60_000, log = console.warn, now = () => Date.now() }) {
     let last = 0; let running = null; let timer = null; let first = null;
     async function runOnce() {
         if (running) return running;
@@ -72,7 +76,7 @@ export function startTierSweep({ supabase, proxyAdmin, getStatus, intervalMs = 1
                 if (dep.error) log(`[tier] sweep deployments read failed code=${dep.error.code || 'error'}`);
                 else for (const r of dep.data || []) if (r.user_id) ids.add(r.user_id);
                 for (const userId of ids) {
-                    await syncTierLimitsForUser({ supabase, proxyAdmin, userId, getStatus, log });
+                    await syncTierLimitsForUser({ supabase, proxyAdmin, userId, getStatus, log, unknown });
                     await syncVerifyUnlockForUser({ supabase, proxyAdmin, userId, log });   // no-op unless VIBE_VERIFY_ENABLED is "true"
                 }
             } catch (e) { log(`[tier] sweep failed code=${e?.code || 'error'}`); }
