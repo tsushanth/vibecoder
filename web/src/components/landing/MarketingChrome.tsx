@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { GaugemintTag } from '@/components/analytics/GaugemintTag';
+import { CloudflareBeacon } from '@/components/analytics/CloudflareBeacon';
 import { ALL_FREE } from '@/lib/pricing';
 
 // Header and footer of the public pages (landing, about, faq, blog, browse, legal). Same palette and logo as the app.
@@ -51,6 +52,9 @@ export function MarketingFooter() {
         </div>
         <p className="text-sm text-subtle">&copy; {new Date().getFullYear()} VibeBuild</p>
       </div>
+      {/* Cloudflare Web Analytics, public pages only (same placement rule as the Gaugemint tag above). The footer is the last element of
+          every public page, so this sits right before </body>. */}
+      <CloudflareBeacon />
     </footer>
   );
 }
