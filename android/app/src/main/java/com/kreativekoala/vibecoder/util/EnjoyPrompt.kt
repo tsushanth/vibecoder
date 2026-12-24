@@ -19,7 +19,7 @@ object EnjoyPrompt {
     const val PLACEMENT_AFTER_EXPORT = "after_export"
 
     fun onSuccess(activity: Activity, placement: String) {
-        Enjoy.recordSuccess(activity)
+        Enjoy.recordSuccess(activity, if (placement == PLACEMENT_AFTER_EXPORT) "export_done" else "build_done")
         RatingKit.trackAction(activity)
         Enjoy.maybeShow(activity, placement)
     }

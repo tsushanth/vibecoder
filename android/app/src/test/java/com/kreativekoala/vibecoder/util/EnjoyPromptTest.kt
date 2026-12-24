@@ -41,7 +41,7 @@ class EnjoyPromptTest {
     /** Each success records Enjoy, then the review ask, then the question; the library owns eligibility. */
     @Test fun eachSuccessRecordsThenReviewThenQuestionAndNoOverride() {
         val glue = File(src, "util/EnjoyPrompt.kt").readText()
-        val record = glue.indexOf("Enjoy.recordSuccess(activity)")
+        val record = glue.indexOf("Enjoy.recordSuccess(activity,")
         val review = glue.indexOf("RatingKit.trackAction(activity)")
         val show = glue.indexOf("Enjoy.maybeShow(activity, placement)")
         assertTrue(record in 0 until review && review < show)
