@@ -51,6 +51,8 @@ object FailureReporter {
 
     /** A handled failure: a user-facing flow broke but the app did not crash. */
     fun failure(flow: String, t: Throwable? = null, message: String? = null, context: Map<String, String> = emptyMap()) {
+        // Short code only (the flow id), attached to an "Enjoying VibeBuild?" No if the person sends one within 10 minutes.
+        try { com.kreativekoala.enjoy.Enjoy.noteError(flow.take(40)) } catch (_: Throwable) {}
         send("failure", flow, message ?: t?.toString() ?: "failure", t?.stackTraceToString().orEmpty(), context)
     }
 

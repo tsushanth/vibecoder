@@ -15,7 +15,7 @@ import java.util.concurrent.Executors
  * Play review card and "Enjoying VibeBuild?" events as id-free daily counters, so we can see whether the card is ever reached.
  * Same server and key as the install lifecycle (Supabase app_lifecycle.prompt_counters, app "vibebuild", family "pulse"): each
  * event adds 1 to a (day, family, trigger, event) row. Same wire shape and trigger names as GymLog #61 / SurfSense #76.
- * No install id, no version, no text. Debug builds and Test Lab robots send nothing.
+ * No install id, no version, no text. Debug builds send nothing; store robots, emulators and non-Play installs send with the trigger tagged ".robot" (RobotDevice).
  *
  * This is in addition to the Firebase/GA4 forwarding (FirebaseAnalyticsHelper.logRating / logEnjoyEvent), which stays.
  * It does not depend on the lifecycle consent switch because nothing here identifies a person or an install (the same as
@@ -56,11 +56,13 @@ object RatingCounters {
 
     private val io = Executors.newSingleThreadExecutor { r -> Thread(r, "rating-counters").apply { isDaemon = true } }
     @Volatile private var enabled = false
+    /** Why this install looks like a store robot or a non-Play install (RatingKit RobotDevice), or null. Robots are tagged, not dropped. */
+    @Volatile private var robot: String? = null
 
     /** Call once from Application.onCreate, before RatingKit.init. */
     fun init(context: Context) {
-        enabled = !BuildConfig.DEBUG && LifecycleSender(BuildConfig.LIFECYCLE_BASE_URL, BuildConfig.LIFECYCLE_APP_KEY).configured &&
-            !isTestLab(context)
+        robot = try { com.kreativekoala.ratingkit.RobotDevice.reason(context) } catch (_: Throwable) { null }
+        enabled = !BuildConfig.DEBUG && LifecycleSender(BuildConfig.LIFECYCLE_BASE_URL, BuildConfig.LIFECYCLE_APP_KEY).configured
     }
 
     fun onRating(event: RatingEvent) { forRating(event)?.let { send(it) } }
@@ -75,7 +77,7 @@ object RatingCounters {
 
     private fun send(counter: Pair<String, String>) {
         if (!enabled) return
-        val body = body(counter, System.currentTimeMillis())
+        val body = body(com.kreativekoala.ratingkit.RobotDevice.tagTrigger(counter.first, robot) to counter.second, System.currentTimeMillis())
         try {
             io.execute {
                 try { LifecycleSender(BuildConfig.LIFECYCLE_BASE_URL, BuildConfig.LIFECYCLE_APP_KEY).post(LifecycleSender.SIGNAL, body) } catch (_: Throwable) {}
