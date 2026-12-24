@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">Data yako ya matumizi imefutwa. Kushiriki matumizi kumezimwa.</string>
     <string name="lifecycle_delete_failed">Haikuweza kufuta sasa. Hakuna kilichobadilishwa. Tafadhali jaribu tena baadaye.</string>
     <string name="preview_no_app_for_link">Hakuna programu iliyopatikana ya kufungua kiungo hiki</string>
+    <string name="account_settings_feedback">Tuma maoni</string>
+    <string name="account_settings_feedback_subtitle">Tuambie kisichofanya kazi</string>
+    <string name="lc_q_exit_settings">Ni nini kisichokufaa?</string>
+    <string name="lc_q_exit_delete">Kwa nini unaondoka?</string>
+    <string name="lc_x_builds_fail">Ujenzi unashindwa au unatoka vibaya</string>
+    <string name="lc_x_hard_to_use">Ni vigumu kutumia</string>
+    <string name="lc_x_missing_feature">Kuna kitu kinakosekana</string>
+    <string name="lc_x_limits">Vikomo vya kila siku ni vidogo mno</string>
+    <string name="lc_x_not_useful">Sikuhitaji</string>
+    <string name="lc_x_privacy">Wasiwasi wa faragha</string>
 </resources>

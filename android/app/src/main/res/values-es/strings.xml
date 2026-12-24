@@ -693,4 +693,14 @@
     <string name="lifecycle_delete_done">Tus datos de uso se han eliminado. El uso compartido está desactivado.</string>
     <string name="lifecycle_delete_failed">No se pudo eliminar ahora. No se cambió nada. Inténtalo de nuevo más tarde.</string>
     <string name="preview_no_app_for_link">No se encontró ninguna aplicación para abrir este enlace</string>
+    <string name="account_settings_feedback">Enviar comentarios</string>
+    <string name="account_settings_feedback_subtitle">Cuéntanos qué no funciona</string>
+    <string name="lc_q_exit_settings">¿Qué no te funciona?</string>
+    <string name="lc_q_exit_delete">¿Por qué te vas?</string>
+    <string name="lc_x_builds_fail">Las compilaciones fallan o salen mal</string>
+    <string name="lc_x_hard_to_use">Es difícil de usar</string>
+    <string name="lc_x_missing_feature">Falta algo</string>
+    <string name="lc_x_limits">Los límites diarios son muy bajos</string>
+    <string name="lc_x_not_useful">No lo necesitaba</string>
+    <string name="lc_x_privacy">Dudas sobre la privacidad</string>
 </resources>

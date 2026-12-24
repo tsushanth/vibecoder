@@ -691,4 +691,14 @@
     <string name="lifecycle_delete_done">Kullanım verileriniz silindi. Kullanım paylaşımı kapalı.</string>
     <string name="lifecycle_delete_failed">Şu anda silinemedi. Hiçbir şey değişmedi. Lütfen daha sonra tekrar deneyin.</string>
     <string name="preview_no_app_for_link">Bu bağlantıyı açacak uygulama bulunamadı</string>
+    <string name="account_settings_feedback">Geri bildirim gönder</string>
+    <string name="account_settings_feedback_subtitle">Neyin çalışmadığını bize söyleyin</string>
+    <string name="lc_q_exit_settings">Sizin için ne çalışmıyor?</string>
+    <string name="lc_q_exit_delete">Neden ayrılıyorsunuz?</string>
+    <string name="lc_x_builds_fail">Derlemeler başarısız oluyor veya yanlış çıkıyor</string>
+    <string name="lc_x_hard_to_use">Kullanması zor</string>
+    <string name="lc_x_missing_feature">Bir şey eksik</string>
+    <string name="lc_x_limits">Günlük sınırlar çok düşük</string>
+    <string name="lc_x_not_useful">Buna ihtiyacım yoktu</string>
+    <string name="lc_x_privacy">Gizlilik endişeleri</string>
 </resources>

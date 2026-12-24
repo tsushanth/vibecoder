@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">ඔබේ භාවිත දත්ත මකා දමන ලදී. භාවිත බෙදාගැනීම ක්‍රියාවිරහිතයි.</string>
     <string name="lifecycle_delete_failed">දැන් මැකීමට නොහැකි විය. කිසිවක් වෙනස් නොවීය. කරුණාකර පසුව නැවත උත්සාහ කරන්න.</string>
     <string name="preview_no_app_for_link">මෙම සබැඳිය විවෘත කිරීමට යෙදුමක් හමු නොවීය</string>
+    <string name="account_settings_feedback">ප්‍රතිපෝෂණ යවන්න</string>
+    <string name="account_settings_feedback_subtitle">වැඩ නොකරන දේ අපට කියන්න</string>
+    <string name="lc_q_exit_settings">ඔබට වැඩ නොකරන්නේ කුමක්ද?</string>
+    <string name="lc_q_exit_delete">ඔබ ඉවත් වන්නේ ඇයි?</string>
+    <string name="lc_x_builds_fail">ගොඩනැගීම් අසාර්ථක වේ හෝ වැරදියට එයි</string>
+    <string name="lc_x_hard_to_use">භාවිතා කිරීමට අපහසුයි</string>
+    <string name="lc_x_missing_feature">යමක් අඩුයි</string>
+    <string name="lc_x_limits">දෛනික සීමා ඉතා අඩුයි</string>
+    <string name="lc_x_not_useful">මට එය අවශ්‍ය වූයේ නැත</string>
+    <string name="lc_x_privacy">පෞද්ගලිකත්ව ගැටලු</string>
 </resources>

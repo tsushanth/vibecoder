@@ -691,4 +691,14 @@
     <string name="lifecycle_delete_done">你的使用数据已删除，使用数据共享已关闭。</string>
     <string name="lifecycle_delete_failed">目前无法删除，没有任何更改。请稍后再试。</string>
     <string name="preview_no_app_for_link">找不到可打开此链接的应用</string>
+    <string name="account_settings_feedback">发送反馈</string>
+    <string name="account_settings_feedback_subtitle">告诉我们哪里有问题</string>
+    <string name="lc_q_exit_settings">哪里不满足你的需求？</string>
+    <string name="lc_q_exit_delete">你为什么要离开？</string>
+    <string name="lc_x_builds_fail">构建失败或结果不对</string>
+    <string name="lc_x_hard_to_use">很难使用</string>
+    <string name="lc_x_missing_feature">缺少某些功能</string>
+    <string name="lc_x_limits">每日额度太低</string>
+    <string name="lc_x_not_useful">我不需要它</string>
+    <string name="lc_x_privacy">隐私顾虑</string>
 </resources>

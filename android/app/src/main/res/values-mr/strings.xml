@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">तुमचा वापर डेटा हटवला गेला. वापर शेअरिंग बंद आहे.</string>
     <string name="lifecycle_delete_failed">आत्ता हटवता आले नाही. काहीही बदललेले नाही. कृपया नंतर पुन्हा प्रयत्न करा.</string>
     <string name="preview_no_app_for_link">ही लिंक उघडण्यासाठी कोणतेही ॲप सापडले नाही</string>
+    <string name="account_settings_feedback">अभिप्राय पाठवा</string>
+    <string name="account_settings_feedback_subtitle">काय काम करत नाही ते आम्हाला सांगा</string>
+    <string name="lc_q_exit_settings">तुमच्यासाठी काय काम करत नाही?</string>
+    <string name="lc_q_exit_delete">तुम्ही का जात आहात?</string>
+    <string name="lc_x_builds_fail">बिल्ड अयशस्वी होतात किंवा चुकीचे येतात</string>
+    <string name="lc_x_hard_to_use">वापरणे अवघड आहे</string>
+    <string name="lc_x_missing_feature">काहीतरी कमी आहे</string>
+    <string name="lc_x_limits">दैनिक मर्यादा खूप कमी आहेत</string>
+    <string name="lc_x_not_useful">मला त्याची गरज नव्हती</string>
+    <string name="lc_x_privacy">गोपनीयतेची चिंता</string>
 </resources>

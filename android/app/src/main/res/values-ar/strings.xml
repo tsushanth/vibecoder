@@ -693,4 +693,14 @@
     <string name="lifecycle_delete_done">تم حذف بيانات استخدامك. مشاركة الاستخدام متوقفة.</string>
     <string name="lifecycle_delete_failed">تعذر الحذف الآن. لم يتغير شيء. يُرجى المحاولة لاحقًا.</string>
     <string name="preview_no_app_for_link">لا يوجد تطبيق لفتح هذا الرابط</string>
+    <string name="account_settings_feedback">إرسال ملاحظات</string>
+    <string name="account_settings_feedback_subtitle">أخبرنا بما لا يعمل</string>
+    <string name="lc_q_exit_settings">ما الذي لا يعمل معك؟</string>
+    <string name="lc_q_exit_delete">لماذا تغادر؟</string>
+    <string name="lc_x_builds_fail">الإنشاء يفشل أو تأتي النتيجة خاطئة</string>
+    <string name="lc_x_hard_to_use">صعب الاستخدام</string>
+    <string name="lc_x_missing_feature">شيء ما ناقص</string>
+    <string name="lc_x_limits">الحدود اليومية منخفضة جدًا</string>
+    <string name="lc_x_not_useful">لم أكن بحاجة إليه</string>
+    <string name="lc_x_privacy">مخاوف تتعلق بالخصوصية</string>
 </resources>

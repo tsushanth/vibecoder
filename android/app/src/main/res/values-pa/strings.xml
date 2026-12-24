@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">ਤੁਹਾਡਾ ਵਰਤੋਂ ਡੇਟਾ ਮਿਟਾ ਦਿੱਤਾ ਗਿਆ ਹੈ। ਵਰਤੋਂ ਸਾਂਝੀ ਕਰਨਾ ਬੰਦ ਹੈ।</string>
     <string name="lifecycle_delete_failed">ਹੁਣ ਮਿਟਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਕੁਝ ਵੀ ਨਹੀਂ ਬਦਲਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="preview_no_app_for_link">ਇਹ ਲਿੰਕ ਖੋਲ੍ਹਣ ਲਈ ਕੋਈ ਐਪ ਨਹੀਂ ਮਿਲੀ</string>
+    <string name="account_settings_feedback">ਫੀਡਬੈਕ ਭੇਜੋ</string>
+    <string name="account_settings_feedback_subtitle">ਸਾਨੂੰ ਦੱਸੋ ਕੀ ਕੰਮ ਨਹੀਂ ਕਰ ਰਿਹਾ</string>
+    <string name="lc_q_exit_settings">ਤੁਹਾਡੇ ਲਈ ਕੀ ਕੰਮ ਨਹੀਂ ਕਰ ਰਿਹਾ?</string>
+    <string name="lc_q_exit_delete">ਤੁਸੀਂ ਕਿਉਂ ਜਾ ਰਹੇ ਹੋ?</string>
+    <string name="lc_x_builds_fail">ਬਿਲਡ ਫੇਲ੍ਹ ਹੁੰਦੇ ਹਨ ਜਾਂ ਗਲਤ ਬਣਦੇ ਹਨ</string>
+    <string name="lc_x_hard_to_use">ਇਸਨੂੰ ਵਰਤਣਾ ਔਖਾ ਹੈ</string>
+    <string name="lc_x_missing_feature">ਕੁਝ ਘੱਟ ਹੈ</string>
+    <string name="lc_x_limits">ਰੋਜ਼ਾਨਾ ਸੀਮਾਵਾਂ ਬਹੁਤ ਘੱਟ ਹਨ</string>
+    <string name="lc_x_not_useful">ਮੈਨੂੰ ਇਸਦੀ ਲੋੜ ਨਹੀਂ ਸੀ</string>
+    <string name="lc_x_privacy">ਨਿੱਜਤਾ ਦੀ ਚਿੰਤਾ</string>
 </resources>

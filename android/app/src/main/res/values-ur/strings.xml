@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">آپ کا استعمال کا ڈیٹا حذف کر دیا گیا ہے۔ استعمال کا اشتراک بند ہے۔</string>
     <string name="lifecycle_delete_failed">ابھی حذف نہیں ہو سکا۔ کچھ تبدیل نہیں ہوا۔ براہ کرم بعد میں دوبارہ کوشش کریں۔</string>
     <string name="preview_no_app_for_link">اس لنک کو کھولنے کے لیے کوئی ایپ نہیں ملی</string>
+    <string name="account_settings_feedback">رائے بھیجیں</string>
+    <string name="account_settings_feedback_subtitle">ہمیں بتائیں کیا کام نہیں کر رہا</string>
+    <string name="lc_q_exit_settings">آپ کے لیے کیا کام نہیں کر رہا؟</string>
+    <string name="lc_q_exit_delete">آپ کیوں جا رہے ہیں؟</string>
+    <string name="lc_x_builds_fail">بلڈ ناکام ہوتے ہیں یا غلط بنتے ہیں</string>
+    <string name="lc_x_hard_to_use">اسے استعمال کرنا مشکل ہے</string>
+    <string name="lc_x_missing_feature">کچھ کمی ہے</string>
+    <string name="lc_x_limits">روزانہ کی حدیں بہت کم ہیں</string>
+    <string name="lc_x_not_useful">مجھے اس کی ضرورت نہیں تھی</string>
+    <string name="lc_x_privacy">رازداری کے خدشات</string>
 </resources>

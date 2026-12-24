@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">আপনার ব্যবহারের ডেটা মুছে ফেলা হয়েছে। ব্যবহার শেয়ার করা বন্ধ আছে।</string>
     <string name="lifecycle_delete_failed">এখন মুছতে পারা যায়নি। কিছুই পরিবর্তিত হয়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।</string>
     <string name="preview_no_app_for_link">এই লিঙ্কটি খোলার জন্য কোনো অ্যাপ পাওয়া যায়নি</string>
+    <string name="account_settings_feedback">মতামত পাঠান</string>
+    <string name="account_settings_feedback_subtitle">কী কাজ করছে না আমাদের জানান</string>
+    <string name="lc_q_exit_settings">আপনার জন্য কী কাজ করছে না?</string>
+    <string name="lc_q_exit_delete">আপনি কেন চলে যাচ্ছেন?</string>
+    <string name="lc_x_builds_fail">বিল্ড ব্যর্থ হয় বা ভুল আসে</string>
+    <string name="lc_x_hard_to_use">এটি ব্যবহার করা কঠিন</string>
+    <string name="lc_x_missing_feature">কিছু একটা নেই</string>
+    <string name="lc_x_limits">দৈনিক সীমা খুব কম</string>
+    <string name="lc_x_not_useful">আমার এটির দরকার ছিল না</string>
+    <string name="lc_x_privacy">গোপনীয়তা নিয়ে উদ্বেগ</string>
 </resources>

@@ -691,4 +691,14 @@
     <string name="lifecycle_delete_done">你的使用資料已刪除，使用資料分享已關閉。</string>
     <string name="lifecycle_delete_failed">目前無法刪除，沒有任何變更。請稍後再試。</string>
     <string name="preview_no_app_for_link">找不到可開啟此連結的應用程式</string>
+    <string name="account_settings_feedback">傳送意見</string>
+    <string name="account_settings_feedback_subtitle">話我哋知邊度有問題</string>
+    <string name="lc_q_exit_settings">邊度唔啱你用？</string>
+    <string name="lc_q_exit_delete">你點解要離開？</string>
+    <string name="lc_x_builds_fail">建置失敗或結果唔啱</string>
+    <string name="lc_x_hard_to_use">好難用</string>
+    <string name="lc_x_missing_feature">欠咗啲功能</string>
+    <string name="lc_x_limits">每日額度太低</string>
+    <string name="lc_x_not_useful">我唔需要佢</string>
+    <string name="lc_x_privacy">私隱顧慮</string>
 </resources>

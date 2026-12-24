@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">Таны ашиглалтын өгөгдөл устгагдлаа. Хуваалцах унтарсан.</string>
     <string name="lifecycle_delete_failed">Одоо устгаж чадсангүй. Юу ч өөрчлөгдөөгүй. Дараа дахин оролдоно уу.</string>
     <string name="preview_no_app_for_link">Энэ холбоосыг нээх апп олдсонгүй</string>
+    <string name="account_settings_feedback">Санал хүсэлт илгээх</string>
+    <string name="account_settings_feedback_subtitle">Юу ажиллахгүй байгааг хэлнэ үү</string>
+    <string name="lc_q_exit_settings">Танд юу тохирохгүй байна вэ?</string>
+    <string name="lc_q_exit_delete">Яагаад явж байгаа вэ?</string>
+    <string name="lc_x_builds_fail">Бүтээлт амжилтгүй эсвэл буруу гардаг</string>
+    <string name="lc_x_hard_to_use">Ашиглахад хэцүү</string>
+    <string name="lc_x_missing_feature">Ямар нэг зүйл дутуу</string>
+    <string name="lc_x_limits">Өдрийн хязгаар хэт бага</string>
+    <string name="lc_x_not_useful">Надад хэрэггүй байсан</string>
+    <string name="lc_x_privacy">Нууцлалын санаа зовнил</string>
 </resources>

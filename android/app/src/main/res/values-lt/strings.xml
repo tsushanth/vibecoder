@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">Jūsų naudojimo duomenys ištrinti. Bendrinimas išjungtas.</string>
     <string name="lifecycle_delete_failed">Šiuo metu ištrinti nepavyko. Niekas nepakeista. Bandykite vėliau.</string>
     <string name="preview_no_app_for_link">Nerasta programos šiai nuorodai atidaryti</string>
+    <string name="account_settings_feedback">Siųsti atsiliepimą</string>
+    <string name="account_settings_feedback_subtitle">Pasakykite, kas neveikia</string>
+    <string name="lc_q_exit_settings">Kas jums neveikia?</string>
+    <string name="lc_q_exit_delete">Kodėl išeinate?</string>
+    <string name="lc_x_builds_fail">Kūrimas nepavyksta arba išeina neteisingai</string>
+    <string name="lc_x_hard_to_use">Sunku naudotis</string>
+    <string name="lc_x_missing_feature">Kažko trūksta</string>
+    <string name="lc_x_limits">Dienos limitai per maži</string>
+    <string name="lc_x_not_useful">Man to nereikėjo</string>
+    <string name="lc_x_privacy">Susirūpinimas dėl privatumo</string>
 </resources>

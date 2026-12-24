@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">Jou gebruiksdata is uitgevee. Die deel van gebruik is af.</string>
     <string name="lifecycle_delete_failed">Kon nie nou uitvee nie. Niks is verander nie. Probeer asseblief later weer.</string>
     <string name="preview_no_app_for_link">Geen app gevind om hierdie skakel oop te maak nie</string>
+    <string name="account_settings_feedback">Stuur terugvoer</string>
+    <string name="account_settings_feedback_subtitle">Sê vir ons wat nie werk nie</string>
+    <string name="lc_q_exit_settings">Wat werk nie vir jou nie?</string>
+    <string name="lc_q_exit_delete">Hoekom gaan jy weg?</string>
+    <string name="lc_x_builds_fail">Bouwerk misluk of kom verkeerd uit</string>
+    <string name="lc_x_hard_to_use">Dit is moeilik om te gebruik</string>
+    <string name="lc_x_missing_feature">Iets ontbreek</string>
+    <string name="lc_x_limits">Daaglikse limiete is te laag</string>
+    <string name="lc_x_not_useful">Ek het dit nie nodig gehad nie</string>
+    <string name="lc_x_privacy">Privaatheidskwessies</string>
 </resources>

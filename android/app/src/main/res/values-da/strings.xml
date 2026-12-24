@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">Dine brugsdata er slettet. Deling af brug er slået fra.</string>
     <string name="lifecycle_delete_failed">Kunne ikke slette lige nu. Intet er ændret. Prøv igen senere.</string>
     <string name="preview_no_app_for_link">Der blev ikke fundet nogen app, der kan åbne dette link</string>
+    <string name="account_settings_feedback">Send feedback</string>
+    <string name="account_settings_feedback_subtitle">Fortæl os, hvad der ikke virker</string>
+    <string name="lc_q_exit_settings">Hvad virker ikke for dig?</string>
+    <string name="lc_q_exit_delete">Hvorfor forlader du os?</string>
+    <string name="lc_x_builds_fail">Builds fejler eller bliver forkerte</string>
+    <string name="lc_x_hard_to_use">Det er svært at bruge</string>
+    <string name="lc_x_missing_feature">Der mangler noget</string>
+    <string name="lc_x_limits">De daglige grænser er for lave</string>
+    <string name="lc_x_not_useful">Jeg havde ikke brug for det</string>
+    <string name="lc_x_privacy">Bekymringer om privatliv</string>
 </resources>

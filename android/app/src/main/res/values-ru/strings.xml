@@ -691,4 +691,14 @@
     <string name="lifecycle_delete_done">Ваши данные об использовании удалены. Передача отключена.</string>
     <string name="lifecycle_delete_failed">Сейчас удалить не удалось. Ничего не изменилось. Повторите попытку позже.</string>
     <string name="preview_no_app_for_link">Не найдено приложение для открытия этой ссылки</string>
+    <string name="account_settings_feedback">Отправить отзыв</string>
+    <string name="account_settings_feedback_subtitle">Расскажите, что не работает</string>
+    <string name="lc_q_exit_settings">Что у вас не работает?</string>
+    <string name="lc_q_exit_delete">Почему вы уходите?</string>
+    <string name="lc_x_builds_fail">Сборки не получаются или выходят неправильно</string>
+    <string name="lc_x_hard_to_use">Сложно пользоваться</string>
+    <string name="lc_x_missing_feature">Чего-то не хватает</string>
+    <string name="lc_x_limits">Дневные лимиты слишком низкие</string>
+    <string name="lc_x_not_useful">Мне это не было нужно</string>
+    <string name="lc_x_privacy">Вопросы конфиденциальности</string>
 </resources>

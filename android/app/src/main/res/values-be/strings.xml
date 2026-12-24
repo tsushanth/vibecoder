@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">Вашы даныя пра выкарыстанне выдалены. Абмен данымі выключаны.</string>
     <string name="lifecycle_delete_failed">Зараз выдаліць не атрымалася. Нічога не змянілася. Паспрабуйце пазней.</string>
     <string name="preview_no_app_for_link">Не знойдзена праграма, каб адкрыць гэту спасылку</string>
+    <string name="account_settings_feedback">Даслаць водгук</string>
+    <string name="account_settings_feedback_subtitle">Раскажыце, што не працуе</string>
+    <string name="lc_q_exit_settings">Што ў вас не працуе?</string>
+    <string name="lc_q_exit_delete">Чаму вы сыходзіце?</string>
+    <string name="lc_x_builds_fail">Зборкі не атрымліваюцца або выходзяць няправільна</string>
+    <string name="lc_x_hard_to_use">Складана карыстацца</string>
+    <string name="lc_x_missing_feature">Чагосьці не хапае</string>
+    <string name="lc_x_limits">Дзённыя ліміты занадта нізкія</string>
+    <string name="lc_x_not_useful">Мне гэта не было патрэбна</string>
+    <string name="lc_x_privacy">Пытанні прыватнасці</string>
 </resources>

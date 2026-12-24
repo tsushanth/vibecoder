@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">Vaši podatki o uporabi so izbrisani. Deljenje je izklopljeno.</string>
     <string name="lifecycle_delete_failed">Trenutno brisanje ni uspelo. Nič ni spremenjeno. Poskusite znova pozneje.</string>
     <string name="preview_no_app_for_link">Ni najdene aplikacije za odpiranje te povezave</string>
+    <string name="account_settings_feedback">Pošlji povratne informacije</string>
+    <string name="account_settings_feedback_subtitle">Povejte nam, kaj ne deluje</string>
+    <string name="lc_q_exit_settings">Kaj vam ne deluje?</string>
+    <string name="lc_q_exit_delete">Zakaj odhajate?</string>
+    <string name="lc_x_builds_fail">Gradnje ne uspejo ali so napačne</string>
+    <string name="lc_x_hard_to_use">Težko se uporablja</string>
+    <string name="lc_x_missing_feature">Nekaj manjka</string>
+    <string name="lc_x_limits">Dnevne omejitve so prenizke</string>
+    <string name="lc_x_not_useful">Nisem ga potreboval(a)</string>
+    <string name="lc_x_privacy">Skrbi glede zasebnosti</string>
 </resources>

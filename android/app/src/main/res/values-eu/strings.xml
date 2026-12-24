@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">Zure erabilera-datuak ezabatu dira. Erabileraren partekatzea desaktibatuta dago.</string>
     <string name="lifecycle_delete_failed">Ezin izan da orain ezabatu. Ez da ezer aldatu. Saiatu berriro geroago.</string>
     <string name="preview_no_app_for_link">Ez da aurkitu esteka hau irekitzeko aplikaziorik</string>
+    <string name="account_settings_feedback">Bidali iritzia</string>
+    <string name="account_settings_feedback_subtitle">Esaguzu zer ez dabilen</string>
+    <string name="lc_q_exit_settings">Zer ez zaizu ondo ibiltzen?</string>
+    <string name="lc_q_exit_delete">Zergatik zoaz?</string>
+    <string name="lc_x_builds_fail">Eraikuntzek huts egiten dute edo gaizki ateratzen dira</string>
+    <string name="lc_x_hard_to_use">Erabiltzeko zaila da</string>
+    <string name="lc_x_missing_feature">Zerbait falta da</string>
+    <string name="lc_x_limits">Eguneko mugak baxuegiak dira</string>
+    <string name="lc_x_not_useful">Ez nuen behar</string>
+    <string name="lc_x_privacy">Pribatutasun kezkak</string>
 </resources>

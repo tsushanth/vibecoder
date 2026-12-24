@@ -693,4 +693,14 @@
     <string name="lifecycle_delete_done">Data penggunaan Anda telah dihapus. Berbagi penggunaan dimatikan.</string>
     <string name="lifecycle_delete_failed">Tidak dapat menghapus sekarang. Tidak ada yang diubah. Silakan coba lagi nanti.</string>
     <string name="preview_no_app_for_link">Tidak ada aplikasi untuk membuka tautan ini</string>
+    <string name="account_settings_feedback">Kirim masukan</string>
+    <string name="account_settings_feedback_subtitle">Beri tahu kami apa yang tidak berfungsi</string>
+    <string name="lc_q_exit_settings">Apa yang tidak berfungsi untuk Anda?</string>
+    <string name="lc_q_exit_delete">Mengapa Anda pergi?</string>
+    <string name="lc_x_builds_fail">Build gagal atau hasilnya salah</string>
+    <string name="lc_x_hard_to_use">Sulit digunakan</string>
+    <string name="lc_x_missing_feature">Ada yang kurang</string>
+    <string name="lc_x_limits">Batas harian terlalu rendah</string>
+    <string name="lc_x_not_useful">Saya tidak membutuhkannya</string>
+    <string name="lc_x_privacy">Masalah privasi</string>
 </resources>

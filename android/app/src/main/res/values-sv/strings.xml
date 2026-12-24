@@ -645,4 +645,14 @@
     <string name="lifecycle_delete_done">Dina användningsdata har raderats. Delning av användning är avstängd.</string>
     <string name="lifecycle_delete_failed">Det gick inte att radera just nu. Inget har ändrats. Försök igen senare.</string>
     <string name="preview_no_app_for_link">Ingen app hittades för att öppna länken</string>
+    <string name="account_settings_feedback">Skicka feedback</string>
+    <string name="account_settings_feedback_subtitle">Berätta vad som inte fungerar</string>
+    <string name="lc_q_exit_settings">Vad fungerar inte för dig?</string>
+    <string name="lc_q_exit_delete">Varför lämnar du oss?</string>
+    <string name="lc_x_builds_fail">Byggen misslyckas eller blir fel</string>
+    <string name="lc_x_hard_to_use">Det är svårt att använda</string>
+    <string name="lc_x_missing_feature">Något saknas</string>
+    <string name="lc_x_limits">Dagsgränserna är för låga</string>
+    <string name="lc_x_not_useful">Jag behövde det inte</string>
+    <string name="lc_x_privacy">Oro för integriteten</string>
 </resources>

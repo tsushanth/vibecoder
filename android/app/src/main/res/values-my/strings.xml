@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">သင့်အသုံးပြုမှုဒေတာကို ဖျက်ပြီးပါပြီ။ အသုံးပြုမှု မျှဝေခြင်း ပိတ်ထားသည်။</string>
     <string name="lifecycle_delete_failed">ယခု ဖျက်၍ မရပါ။ ဘာမှ မပြောင်းလဲပါ။ နောက်မှ ထပ်ကြိုးစားပါ။</string>
     <string name="preview_no_app_for_link">ဤလင့်ခ်ကို ဖွင့်ရန် အက်ပ် မတွေ့ပါ</string>
+    <string name="account_settings_feedback">အကြံပြုချက် ပို့ရန်</string>
+    <string name="account_settings_feedback_subtitle">ဘာအလုပ်မလုပ်လဲ ပြောပြပါ</string>
+    <string name="lc_q_exit_settings">သင့်အတွက် ဘာအဆင်မပြေလဲ?</string>
+    <string name="lc_q_exit_delete">ဘာကြောင့် ထွက်သွားတာလဲ?</string>
+    <string name="lc_x_builds_fail">တည်ဆောက်မှု မအောင်မြင် သို့မဟုတ် မှားထွက်သည်</string>
+    <string name="lc_x_hard_to_use">အသုံးပြုရ ခက်သည်</string>
+    <string name="lc_x_missing_feature">တစ်ခုခု လိုနေသည်</string>
+    <string name="lc_x_limits">နေ့စဉ် ကန့်သတ်ချက် နည်းလွန်းသည်</string>
+    <string name="lc_x_not_useful">ကျွန်ုပ် မလိုအပ်ခဲ့ပါ</string>
+    <string name="lc_x_privacy">ကိုယ်ရေးလုံခြုံမှု စိုးရိမ်ချက်</string>
 </resources>

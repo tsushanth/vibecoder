@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">თქვენი გამოყენების მონაცემები წაიშალა. გაზიარება გამორთულია.</string>
     <string name="lifecycle_delete_failed">ახლა წაშლა ვერ მოხერხდა. არაფერი შეცვლილა. სცადეთ მოგვიანებით.</string>
     <string name="preview_no_app_for_link">ამ ბმულის გასახსნელი აპი ვერ მოიძებნა</string>
+    <string name="account_settings_feedback">გამოხმაურების გაგზავნა</string>
+    <string name="account_settings_feedback_subtitle">გვითხარით, რა არ მუშაობს</string>
+    <string name="lc_q_exit_settings">რა არ მუშაობს თქვენთვის?</string>
+    <string name="lc_q_exit_delete">რატომ მიდიხართ?</string>
+    <string name="lc_x_builds_fail">აწყობა ვერ ხერხდება ან არასწორად გამოდის</string>
+    <string name="lc_x_hard_to_use">გამოყენება რთულია</string>
+    <string name="lc_x_missing_feature">რაღაც აკლია</string>
+    <string name="lc_x_limits">დღიური ლიმიტები ძალიან დაბალია</string>
+    <string name="lc_x_not_useful">არ მჭირდებოდა</string>
+    <string name="lc_x_privacy">კონფიდენციალურობის საკითხები</string>
 </resources>

@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">உங்கள் பயன்பாட்டுத் தரவு நீக்கப்பட்டது. பயன்பாட்டுப் பகிர்வு அணைக்கப்பட்டுள்ளது.</string>
     <string name="lifecycle_delete_failed">இப்போது நீக்க முடியவில்லை. எதுவும் மாற்றப்படவில்லை. பிறகு மீண்டும் முயலவும்.</string>
     <string name="preview_no_app_for_link">இந்த இணைப்பைத் திறக்க ஆப்ஸ் எதுவும் கிடைக்கவில்லை</string>
+    <string name="account_settings_feedback">கருத்தை அனுப்பு</string>
+    <string name="account_settings_feedback_subtitle">எது வேலை செய்யவில்லை என்று சொல்லுங்கள்</string>
+    <string name="lc_q_exit_settings">உங்களுக்கு எது சரியாக இல்லை?</string>
+    <string name="lc_q_exit_delete">நீங்கள் ஏன் வெளியேறுகிறீர்கள்?</string>
+    <string name="lc_x_builds_fail">பில்டுகள் தோல்வியடைகின்றன அல்லது தவறாக வருகின்றன</string>
+    <string name="lc_x_hard_to_use">பயன்படுத்துவது கடினம்</string>
+    <string name="lc_x_missing_feature">ஏதோ குறைகிறது</string>
+    <string name="lc_x_limits">தினசரி வரம்புகள் மிகக் குறைவு</string>
+    <string name="lc_x_not_useful">எனக்கு இது தேவைப்படவில்லை</string>
+    <string name="lc_x_privacy">தனியுரிமைக் கவலைகள்</string>
 </resources>

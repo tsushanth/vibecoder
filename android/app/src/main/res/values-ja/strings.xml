@@ -691,4 +691,14 @@
     <string name="lifecycle_delete_done">使用データを削除しました。使用データの共有はオフです。</string>
     <string name="lifecycle_delete_failed">現在は削除できません。何も変更されていません。後でもう一度お試しください。</string>
     <string name="preview_no_app_for_link">このリンクを開けるアプリが見つかりません</string>
+    <string name="account_settings_feedback">フィードバックを送る</string>
+    <string name="account_settings_feedback_subtitle">うまくいかない点を教えてください</string>
+    <string name="lc_q_exit_settings">何がうまくいっていませんか？</string>
+    <string name="lc_q_exit_delete">退会の理由を教えてください</string>
+    <string name="lc_x_builds_fail">ビルドが失敗する、または結果が違う</string>
+    <string name="lc_x_hard_to_use">使い方が難しい</string>
+    <string name="lc_x_missing_feature">足りない機能がある</string>
+    <string name="lc_x_limits">1日の上限が低すぎる</string>
+    <string name="lc_x_not_useful">必要なかった</string>
+    <string name="lc_x_privacy">プライバシーが心配</string>
 </resources>

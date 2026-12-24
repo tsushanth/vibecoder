@@ -645,4 +645,14 @@
     <string name="lifecycle_delete_done">Vaše data o používání byla smazána. Sdílení je vypnuto.</string>
     <string name="lifecycle_delete_failed">Nyní nelze smazat. Nic se nezměnilo. Zkuste to prosím později.</string>
     <string name="preview_no_app_for_link">Pro otevření tohoto odkazu nebyla nalezena žádná aplikace</string>
+    <string name="account_settings_feedback">Odeslat zpětnou vazbu</string>
+    <string name="account_settings_feedback_subtitle">Řekněte nám, co nefunguje</string>
+    <string name="lc_q_exit_settings">Co vám nefunguje?</string>
+    <string name="lc_q_exit_delete">Proč odcházíte?</string>
+    <string name="lc_x_builds_fail">Sestavení selhávají nebo vycházejí špatně</string>
+    <string name="lc_x_hard_to_use">Je těžké ho používat</string>
+    <string name="lc_x_missing_feature">Něco chybí</string>
+    <string name="lc_x_limits">Denní limity jsou příliš nízké</string>
+    <string name="lc_x_not_useful">Nepotřeboval(a) jsem to</string>
+    <string name="lc_x_privacy">Obavy o soukromí</string>
 </resources>

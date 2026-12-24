@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">તમારો ઉપયોગ ડેટા કાઢી નાખ્યો છે. ઉપયોગ શેરિંગ બંધ છે.</string>
     <string name="lifecycle_delete_failed">હમણાં કાઢી શકાયું નથી. કંઈ બદલાયું નથી. કૃપા કરીને પછી ફરી પ્રયાસ કરો.</string>
     <string name="preview_no_app_for_link">આ લિંક ખોલવા માટે કોઈ ઍપ મળી નથી</string>
+    <string name="account_settings_feedback">પ્રતિસાદ મોકલો</string>
+    <string name="account_settings_feedback_subtitle">શું કામ નથી કરતું તે અમને જણાવો</string>
+    <string name="lc_q_exit_settings">તમારા માટે શું કામ નથી કરતું?</string>
+    <string name="lc_q_exit_delete">તમે કેમ જઈ રહ્યા છો?</string>
+    <string name="lc_x_builds_fail">બિલ્ડ નિષ્ફળ જાય છે અથવા ખોટું આવે છે</string>
+    <string name="lc_x_hard_to_use">તેનો ઉપયોગ કરવો મુશ્કેલ છે</string>
+    <string name="lc_x_missing_feature">કંઈક ખૂટે છે</string>
+    <string name="lc_x_limits">દૈનિક મર્યાદા ખૂબ ઓછી છે</string>
+    <string name="lc_x_not_useful">મને તેની જરૂર નહોતી</string>
+    <string name="lc_x_privacy">ગોપનીયતાની ચિંતા</string>
 </resources>

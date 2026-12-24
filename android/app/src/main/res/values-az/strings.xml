@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">İstifadə məlumatlarınız silindi. İstifadə paylaşımı söndürülüb.</string>
     <string name="lifecycle_delete_failed">İndi silmək mümkün olmadı. Heç nə dəyişmədi. Zəhmət olmasa sonra yenidən cəhd edin.</string>
     <string name="preview_no_app_for_link">Bu linki açmaq üçün tətbiq tapılmadı</string>
+    <string name="account_settings_feedback">Rəy göndər</string>
+    <string name="account_settings_feedback_subtitle">Nəyin işləmədiyini bizə deyin</string>
+    <string name="lc_q_exit_settings">Sizin üçün nə işləmir?</string>
+    <string name="lc_q_exit_delete">Niyə ayrılırsınız?</string>
+    <string name="lc_x_builds_fail">Qurulmalar alınmır və ya səhv çıxır</string>
+    <string name="lc_x_hard_to_use">İstifadəsi çətindir</string>
+    <string name="lc_x_missing_feature">Nəsə çatışmır</string>
+    <string name="lc_x_limits">Gündəlik limitlər çox aşağıdır</string>
+    <string name="lc_x_not_useful">Buna ehtiyacım yox idi</string>
+    <string name="lc_x_privacy">Məxfilik narahatlığı</string>
 </resources>

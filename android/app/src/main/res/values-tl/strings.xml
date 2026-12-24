@@ -691,4 +691,14 @@
     <string name="lifecycle_delete_done">Nabura na ang iyong data sa paggamit. Naka-off ang pagbabahagi ng paggamit.</string>
     <string name="lifecycle_delete_failed">Hindi makapagbura ngayon. Walang binago. Subukan ulit mamaya.</string>
     <string name="preview_no_app_for_link">Walang app na mabubuksan ang link na ito</string>
+    <string name="account_settings_feedback">Magpadala ng feedback</string>
+    <string name="account_settings_feedback_subtitle">Sabihin sa amin kung ano ang hindi gumagana</string>
+    <string name="lc_q_exit_settings">Ano ang hindi gumagana para sa iyo?</string>
+    <string name="lc_q_exit_delete">Bakit ka aalis?</string>
+    <string name="lc_x_builds_fail">Pumapalya ang build o mali ang lumalabas</string>
+    <string name="lc_x_hard_to_use">Mahirap itong gamitin</string>
+    <string name="lc_x_missing_feature">May kulang</string>
+    <string name="lc_x_limits">Masyadong mababa ang araw-araw na limit</string>
+    <string name="lc_x_not_useful">Hindi ko ito kailangan</string>
+    <string name="lc_x_privacy">Mga alalahanin sa privacy</string>
 </resources>

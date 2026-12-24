@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">Idatha yakho yokusetshenziswa isusiwe. Ukwabelana ngokusetshenziswa kuvaliwe.</string>
     <string name="lifecycle_delete_failed">Ayikwazanga ukususwa manje. Akukho okushintshiwe. Sicela uzame futhi emuva kwesikhathi.</string>
     <string name="preview_no_app_for_link">Ayikho i-app etholakele yokuvula lesi sixhumanisi</string>
+    <string name="account_settings_feedback">Thumela impendulo</string>
+    <string name="account_settings_feedback_subtitle">Sitshele okungasebenzi</string>
+    <string name="lc_q_exit_settings">Yini engakusebenzeli?</string>
+    <string name="lc_q_exit_delete">Kungani uhamba?</string>
+    <string name="lc_x_builds_fail">Ukwakha kuyehluleka noma kuphuma kungalungile</string>
+    <string name="lc_x_hard_to_use">Kunzima ukukusebenzisa</string>
+    <string name="lc_x_missing_feature">Kukhona okushodayo</string>
+    <string name="lc_x_limits">Imikhawulo yansuku zonke iphansi kakhulu</string>
+    <string name="lc_x_not_useful">Bengingakudingi</string>
+    <string name="lc_x_privacy">Ukukhathazeka ngobumfihlo</string>
 </resources>

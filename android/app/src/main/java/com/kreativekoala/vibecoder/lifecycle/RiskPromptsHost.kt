@@ -42,43 +42,73 @@ object RiskPrompts {
     /** The dialog for [prompt] is on screen. Counts it once; if the policy refuses (another was already shown this launch), drops it. */
     fun onShown(context: Context, prompt: ActivePrompt) {
         if (prompt === shown) return
-        if (!LifecycleReporter.enabled) return
+        if (!allowed(prompt.spec)) return
         val p = policy(context) ?: return
-        if (!p.markShown(prompt.spec.trigger, System.currentTimeMillis())) {
+        val counted = if (prompt.spec.isExit) p.markExitShown(prompt.spec.trigger) else p.markShown(prompt.spec.trigger, System.currentTimeMillis())
+        if (!counted) {
             _pending.compareAndSet(prompt, null)
             return
         }
         shown = prompt
-        enqueueOrSend(context, SignalPayload.event(prompt.spec, "shown"))
+        enqueueOrSend(context, SignalPayload.event(prompt.spec, "shown"), prompt.spec.isExit)
+    }
+
+    /**
+     * The exit question for [trigger] ([Moment.EXIT]): the "Send feedback" row, or right after the account was deleted. Shown at once,
+     * not paced like the automatic questions, and never stands between the person and what they did (deletion has already happened).
+     * Needs only the feature switch (endpoint, key, build default) and, for the automatic one, that the person has not turned the
+     * questions off in Account: the answer carries no install id and no context, so it is not part of the daily record.
+     * Returns false when nothing will be shown (the caller may then fall back, e.g. to email).
+     */
+    fun onExit(context: Context, trigger: String): Boolean {
+        if (trigger !in Moment.EXIT) return false
+        val spec = PromptSpecs.of(trigger) ?: return false
+        if (!allowed(spec)) return false
+        val p = policy(context) ?: return false
+        if (!p.canAskExit(trigger)) return false
+        // An automatic question that is only queued (not yet on screen) gives way to the one the person asked for.
+        _pending.value = ActivePrompt(spec, null)
+        return true
+    }
+
+    /** May anything about [spec] be shown or sent? Automatic questions: the full gate. Exit questions: see [onExit]. */
+    private fun allowed(spec: PromptSpec): Boolean {
+        if (!spec.isExit) return LifecycleReporter.enabled
+        if (!LifecycleReporter.featureOn) return false
+        return spec.trigger in Moment.USER_REQUESTED || LifecycleReporter.consent.value != ConsentState.DECLINED
     }
 
     /** The person picked an answer. [chip] must be one of the question's chips; anything else sends nothing. */
     fun answer(context: Context, chip: String, note: String?) {
         val a = _pending.value ?: return
         _pending.value = null
-        if (!LifecycleReporter.enabled) return
+        if (!allowed(a.spec)) return
+        val exit = a.spec.isExit
         val body = SignalPayload.answer(
-            a.spec, chip, note, LifecycleReporter.installId(), LifecycleReporter.lastScreen(), LifecycleReporter.lastError(),
+            a.spec, chip, note, if (exit) null else LifecycleReporter.installId(), if (exit) null else LifecycleReporter.lastScreen(),
+            if (exit) null else LifecycleReporter.lastError(),
             com.kreativekoala.vibecoder.BuildConfig.LIFECYCLE_VERSION, Build.VERSION.SDK_INT, Locale.getDefault().toLanguageTag(), a.daysAway,
         ) ?: return
-        enqueueOrSend(context, body)
-        enqueueOrSend(context, SignalPayload.event(a.spec, "answered"))
+        enqueueOrSend(context, body, exit)
+        enqueueOrSend(context, SignalPayload.event(a.spec, "answered"), exit)
     }
 
     /** "Not now" or closing the dialog: quiet for [PromptPolicy.SNOOZE_DAYS] days. */
     fun dismiss(context: Context) {
         val a = _pending.value ?: return
         _pending.value = null
-        policy(context)?.onDismissed(System.currentTimeMillis())
-        if (LifecycleReporter.enabled) enqueueOrSend(context, SignalPayload.event(a.spec, "dismissed"))
+        // Closing an exit question does not quiet the automatic ones: the person did not turn down one of those.
+        if (!a.spec.isExit) policy(context)?.onDismissed(System.currentTimeMillis())
+        if (allowed(a.spec)) enqueueOrSend(context, SignalPayload.event(a.spec, "dismissed"), a.spec.isExit)
     }
 
     /** "Don't ask again". */
     fun never(context: Context) {
         val a = _pending.value ?: return
         _pending.value = null
+        // Stops every automatic question, exit ones included; the Send feedback row still asks, since the person taps it.
         policy(context)?.onNever()
-        if (LifecycleReporter.enabled) enqueueOrSend(context, SignalPayload.event(a.spec, "dismissed"))
+        if (allowed(a.spec)) enqueueOrSend(context, SignalPayload.event(a.spec, "dismissed"), a.spec.isExit)
     }
 
     /** The app went to the background: a question is never left waiting for later. */
@@ -104,7 +134,8 @@ object RiskPrompts {
         (policy ?: PromptPolicy(FileJsonStore(LifecycleReporter.promptFile(context.applicationContext)))).wipe()
     }
 
-    private fun enqueueOrSend(context: Context, body: String) {
+    /** [exit]: the body carries no install id, so an HTTP 410 (that id was deleted) is not about this phone and changes nothing. */
+    private fun enqueueOrSend(context: Context, body: String, exit: Boolean = false) {
         val app = context.applicationContext
         val p = policy(app) ?: return
         val sender = LifecycleSender(com.kreativekoala.vibecoder.BuildConfig.LIFECYCLE_BASE_URL, com.kreativekoala.vibecoder.BuildConfig.LIFECYCLE_APP_KEY)
@@ -113,7 +144,7 @@ object RiskPrompts {
             try {
                 when (sender.post(LifecycleSender.SIGNAL, body)) {
                     SendOutcome.RETRY_LATER -> p.enqueue(body, System.currentTimeMillis())
-                    SendOutcome.DELETED -> LifecycleReporter.onServerDeleted()
+                    SendOutcome.DELETED -> if (!exit) LifecycleReporter.onServerDeleted()
                     else -> {}
                 }
             } catch (_: Throwable) {

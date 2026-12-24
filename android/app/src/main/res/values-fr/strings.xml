@@ -693,4 +693,14 @@
     <string name="lifecycle_delete_done">Vos données d\'utilisation ont été supprimées. Le partage est désactivé.</string>
     <string name="lifecycle_delete_failed">Suppression impossible pour le moment. Rien n\'a été modifié. Réessayez plus tard.</string>
     <string name="preview_no_app_for_link">Aucune application trouvée pour ouvrir ce lien</string>
+    <string name="account_settings_feedback">Envoyer un avis</string>
+    <string name="account_settings_feedback_subtitle">Dites-nous ce qui ne marche pas</string>
+    <string name="lc_q_exit_settings">Qu\'est-ce qui ne vous convient pas ?</string>
+    <string name="lc_q_exit_delete">Pourquoi partez-vous ?</string>
+    <string name="lc_x_builds_fail">Les créations échouent ou sont incorrectes</string>
+    <string name="lc_x_hard_to_use">C\'est difficile à utiliser</string>
+    <string name="lc_x_missing_feature">Il manque quelque chose</string>
+    <string name="lc_x_limits">Les limites quotidiennes sont trop basses</string>
+    <string name="lc_x_not_useful">Je n\'en avais pas besoin</string>
+    <string name="lc_x_privacy">Inquiétudes sur la confidentialité</string>
 </resources>

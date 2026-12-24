@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">Пайдалану деректеріңіз жойылды. Бөлісу өшірулі.</string>
     <string name="lifecycle_delete_failed">Қазір жою мүмкін болмады. Ештеңе өзгермеді. Кейінірек қайталап көріңіз.</string>
     <string name="preview_no_app_for_link">Бұл сілтемені ашатын қолданба табылмады</string>
+    <string name="account_settings_feedback">Пікір жіберу</string>
+    <string name="account_settings_feedback_subtitle">Не істемейтінін бізге айтыңыз</string>
+    <string name="lc_q_exit_settings">Сізге не жұмыс істемейді?</string>
+    <string name="lc_q_exit_delete">Неге кетіп барасыз?</string>
+    <string name="lc_x_builds_fail">Жинақтар сәтсіз болады немесе қате шығады</string>
+    <string name="lc_x_hard_to_use">Пайдалану қиын</string>
+    <string name="lc_x_missing_feature">Бірдеңе жетіспейді</string>
+    <string name="lc_x_limits">Күндік лимиттер тым төмен</string>
+    <string name="lc_x_not_useful">Маған бұл керек болмады</string>
+    <string name="lc_x_privacy">Құпиялылыққа қатысты алаңдаушылық</string>
 </resources>

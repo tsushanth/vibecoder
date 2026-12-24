@@ -633,4 +633,14 @@
     <string name="lifecycle_delete_done">S\'han eliminat les teves dades d\'ús. L\'intercanvi d\'ús està desactivat.</string>
     <string name="lifecycle_delete_failed">Ara no s\'ha pogut eliminar. No s\'ha canviat res. Torna-ho a provar més tard.</string>
     <string name="preview_no_app_for_link">No s\'ha trobat cap aplicació per obrir aquest enllaç</string>
+    <string name="account_settings_feedback">Envia comentaris</string>
+    <string name="account_settings_feedback_subtitle">Explica\'ns què no funciona</string>
+    <string name="lc_q_exit_settings">Què no et funciona?</string>
+    <string name="lc_q_exit_delete">Per què te\'n vas?</string>
+    <string name="lc_x_builds_fail">Les compilacions fallen o surten malament</string>
+    <string name="lc_x_hard_to_use">És difícil d\'utilitzar</string>
+    <string name="lc_x_missing_feature">Hi falta alguna cosa</string>
+    <string name="lc_x_limits">Els límits diaris són massa baixos</string>
+    <string name="lc_x_not_useful">No ho necessitava</string>
+    <string name="lc_x_privacy">Preocupacions de privadesa</string>
 </resources>
