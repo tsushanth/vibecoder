@@ -1,5 +1,16 @@
 # Deployed releases (Play)
 
+## 2026-12-24 ~03:45 UTC Cloudflare Web Analytics beacon on public pages: vibebuild-web v75 (PR #619, owner approved 12-23)
+
+- main **21e979b0** (#619, squash). **vibebuild-web** v74 -> **v75**, image `registry.fly.io/vibebuild-web:deployment-01MAK2BRBG2Q1Y9GE569WRAVW4`,
+  `flyctl deploy --remote-only` from a clean detached worktree of 21e979b0 (`web/` tree f505eaca, equal to origin/main). Only #619 rides
+  under `web/` since v74 (975e4994). claudevin deploy-notes: nothing waiting.
+- The Cloudflare RUM beacon (public token `2306614fd8d247ed964afcea9868b592`) is rendered at the end of `MarketingFooter`, so it is in the
+  server HTML of every public page. vibebuild.cc is DNS-only on Cloudflare, so Cloudflare cannot inject it. Not on signed-in screens, auth
+  pages, /connect or customers' `*.vibebuild.cc` apps. Gaugemint and PostHog unchanged (PostHog key still in fly.toml build args). No CSP sent.
+- **Verified live**: beacon with the token on / /about /faq /blog /browse /privacy /terms /delete-account; absent on /login /signup.
+- Rollback: `flyctl deploy -a vibebuild-web --image registry.fly.io/vibebuild-web:deployment-01MAG6DSMY57PPB3ZBH3B3T4KP` (v74).
+
 ## 2026-12-23 ~20:50 UTC App data purge ON: API v182 (secret only, owner approved 12-23)
 
 - `flyctl secrets set APP_DATA_PURGE=on -a vibecoder-api` (new secret; no other secret touched): release **v181 -> v182**, same image
