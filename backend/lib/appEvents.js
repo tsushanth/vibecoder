@@ -56,6 +56,10 @@ export const EVENTS = Object.freeze([
     'question_option_chosen',
     'question_free_text',
     'question_abandoned',
+    // An Android question still open after 30 minutes (lib/askFlow.js AUTO_ANSWER_AFTER_MS): built with its first option
+    // (props.duration_ms = how long it waited), or closed because the person had started another build after it.
+    'question_auto_answered',
+    'question_superseded',
     // Questions that don't stop the build (lib/openQuestions). open_questions_sent: a new build went out with open questions (props.count,
     // ids as a comma list of catalogue ids, never the words). open_question_answered: props.id, props.how keep | option | text.
     'open_questions_sent',

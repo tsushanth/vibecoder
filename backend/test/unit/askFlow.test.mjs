@@ -40,3 +40,19 @@ test('mayAsk needs the switch and a client that says it can show a question', ()
     for (const req of [{ body: {}, headers: { 'x-platform': 'android' } }, { body: { capabilities: 'ask' } }, { body: { source: 'telegram' } }]) assert.equal(mayAsk(req, on), false);
     assert.equal(mayAsk({ body: { capabilities: ['ask'] } }, {}), false);
 });
+
+test('staleQuestionAction: wait under 30 minutes or when unreadable, close when a later build exists, else build', async () => {
+    const { staleQuestionAction, AUTO_ANSWER_AFTER_MS, autoAnswerEnabled } = await import('../../lib/askFlow.js');
+    const now = Date.parse('2026-12-25T12:00:00Z');
+    const state = (minsAgo) => ({ base: 'x', options: [{ label: 'A' }, { label: 'B' }], round: 1, askedAt: new Date(now - minsAgo * 60_000).toISOString() });
+    assert.equal(AUTO_ANSWER_AFTER_MS, 30 * 60_000);
+    assert.equal(staleQuestionAction(state(29), { newer: false, now }), 'wait');
+    assert.equal(staleQuestionAction(state(31), { newer: false, now }), 'build');
+    assert.equal(staleQuestionAction(state(31), { newer: true, now }), 'close');
+    assert.equal(staleQuestionAction(null, { now }), 'wait');
+    assert.equal(staleQuestionAction({ ...state(31), options: [] }, { now }), 'wait');
+    assert.equal(staleQuestionAction({ ...state(31), askedAt: 'nope' }, { now }), 'wait');
+    assert.equal(autoAnswerEnabled({ ASK_THEN_BUILD_ENABLED: 'true' }), true);
+    assert.equal(autoAnswerEnabled({ ASK_THEN_BUILD_ENABLED: 'true', QUESTION_AUTO_ANSWER: 'OFF' }), false);
+    assert.equal(autoAnswerEnabled({}), false);
+});
