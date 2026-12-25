@@ -1,5 +1,10 @@
 # Deployed releases (Play)
 
+## 2026-12-25 ~23:50 UTC Android 2.8.9 (109): push token resend, notification events, card refresh after an option pick, Play production 100% (PR #642)
+- **Play production 2.8.9 (109)**, completed 100%, edit 12701803837837413194 (read back: production = 109 only). Built from the #642 branch tip; squash-merged as main **ca36e506**, `android/` tree identical to the built commit. Release notes "Improvements and fixes.".
+- Token: a failed FCM token fetch is retried twice (30 s); on resume the token is sent again if the system notification switch changed since the last upload. Events notif_shown / notif_opened {kind}, notif_permission {result, source}. Auto-answer card: after a different option is picked the card shows building at once and the list reloads when the rebuild ends. No new text.
+- S22 prtest: sign-in, My Apps, resume with notifications blocked, notice-tap intent, no crash. Not exercised on the phone: the auto-answer card (needs a build left unanswered for 30 min; covered by AfterChoicePickedTest).
+
 ## 2026-12-25 ~22:20 UTC Android 2.8.8 (108): auto-answer notice on the app card, Play production 100% (PR #635)
 - **Play production 2.8.8 (108)**, completed 100%, edit 17552021885572439350 (read back: production = 108 only). Built from af9efaa9 (#635 branch tip, latest main merged in); squash-merged as main **f3c68659**, `android/` tree identical to the built commit. Carries #628 robot tags (107) too.
 - Card shows "You didn't answer, so we built the first option: <option>. Tap to change it." (owner Yes 25 Dec; 75 locales) for fresh auto-answered builds; tap opens the other options and rebuilds once. Pixel 9 prtest: notice shown, dialog listed the 2 other options, change rebuilt to ready, notice gone after the change, no crash.
