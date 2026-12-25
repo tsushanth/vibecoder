@@ -59,7 +59,7 @@ class LifecycleSender(
     fun post(path: String, body: String): SendOutcome {
         val b = base ?: return SendOutcome.RETRY_LATER
         if (appKey.isBlank()) return SendOutcome.RETRY_LATER
-        val bytes = body.toByteArray(Charsets.UTF_8)
+        val bytes = (if (path == DELETE) body else withExtras(body)).toByteArray(Charsets.UTF_8)
         if (bytes.size > MAX_BODY_BYTES) return SendOutcome.DROP // the server refuses larger bodies
         return try {
             val r = client.post(
@@ -83,6 +83,23 @@ class LifecycleSender(
         const val SIGNAL = "/v1/signal"
         const val DELETE = "/v1/delete"
         const val MAX_BODY_BYTES = 4096
+
+        /**
+         * Top-level keys added to every heartbeat and signal body: RatingKit DeviceTags (device_model, sdk_int, installer,
+         * is_test_lab, app_version_code, prtest, robot_suspect, robot_reason), so robots and test phones can be left out
+         * (owner 2026-12-25). Set once in Application.onCreate; runs on the sending thread; never overrides a body key.
+         */
+        @Volatile var extras: (() -> Map<String, Any?>)? = null
+
+        fun withExtras(body: String): String {
+            val e = try { extras?.invoke() } catch (_: Throwable) { null }
+            if (e.isNullOrEmpty()) return body
+            return try {
+                val o = org.json.JSONObject(body)
+                for ((k, v) in e) if (!o.has(k)) o.put(k, v ?: org.json.JSONObject.NULL)
+                o.toString()
+            } catch (_: Throwable) { body }
+        }
 
         /** The base URL without a trailing slash, or null when it is empty or not https (http only for localhost). */
         fun validBase(base: String): String? {

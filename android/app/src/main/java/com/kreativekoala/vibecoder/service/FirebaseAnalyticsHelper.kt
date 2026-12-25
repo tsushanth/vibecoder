@@ -21,6 +21,14 @@ object FirebaseAnalyticsHelper {
         } catch (e: Exception) {
             Log.e(TAG, "Failed to initialize Firebase Analytics: ${e.message}")
         }
+        // Robot filtering (owner 2026-12-25): GA4 user properties (names <= 24 chars, values <= 36).
+        try {
+            val t = com.kreativekoala.ratingkit.DeviceTags.get(context)
+            setUserProperty("robot_suspect", t.robotSuspect.toString())
+            setUserProperty("robot_reason", t.robotReason ?: "none")
+            setUserProperty("prtest", t.prtest.toString())
+            setUserProperty("installer", (t.installer ?: "none").take(36))
+        } catch (_: Throwable) {}
     }
 
     fun setUserId(userId: String?) {
