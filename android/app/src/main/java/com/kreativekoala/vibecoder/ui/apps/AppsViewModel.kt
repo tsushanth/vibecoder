@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -166,6 +167,24 @@ class AppsViewModel @Inject constructor(
                     createdAt = p.createdAt, updatedAt = p.updatedAt
                 ) else p
             })
+        }
+    }
+
+    /** "Tap to change it" on an automatically answered build: rebuild the same project with the option the person picked. */
+    fun changeAutoChoice(projectId: String, option: Int) {
+        val userId = authRepository.currentUser?.uid ?: return
+        val round = _uiState.value.projects.firstOrNull { it.id == projectId }?.autoChoice?.round ?: return
+        viewModelScope.launch {
+            val failure = try {
+                projectRepository.answer(projectId, com.kreativekoala.vibecoder.data.model.AnswerRequest(userId = userId, option = option, round = round))
+                null
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                appContext.appString(R.string.err_build_start)
+            }
+            fetchProjects(userId)
+            if (failure != null) _uiState.update { it.copy(errorMessage = failure) }
         }
     }
 

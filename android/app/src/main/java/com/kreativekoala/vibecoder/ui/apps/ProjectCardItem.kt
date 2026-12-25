@@ -36,9 +36,34 @@ fun ProjectCardItem(
     onDelete: () -> Unit,
     onRetry: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
-    visits: AppVisits? = null
+    visits: AppVisits? = null,
+    /** Another option of an automatically answered build was picked (index into autoChoice.options). */
+    onChangeChoice: ((Int) -> Unit)? = null
 ) {
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showChoices by remember { mutableStateOf(false) }
+    val auto = project.autoChoice?.takeIf { onChangeChoice != null && it.label.isNotBlank() && (it.options?.size ?: 0) >= 2 }
+
+    if (showChoices && auto != null) {
+        AlertDialog(
+            onDismissRequest = { showChoices = false },
+            title = { Text(auto.question) },
+            text = {
+                Column {
+                    auto.options.orEmpty().forEachIndexed { i, o ->
+                        if (i != auto.chosen) {
+                            TextButton(onClick = { showChoices = false; onChangeChoice?.invoke(i) }) {
+                                Text(o.label, color = VibePurple)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { showChoices = false }) { Text(stringResource(R.string.cancel)) } },
+            containerColor = DarkSurfaceVariant
+        )
+    }
 
     if (showDeleteConfirm) {
         AlertDialog(
@@ -197,6 +222,14 @@ fun ProjectCardItem(
 
             // Info section
             Column(modifier = Modifier.padding(12.dp)) {
+                if (auto != null) {
+                    Text(
+                        text = stringResource(R.string.auto_answer_notice, auto.label),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = VibePurple,
+                        modifier = Modifier.fillMaxWidth().clickable { showChoices = true }.padding(bottom = 8.dp)
+                    )
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,

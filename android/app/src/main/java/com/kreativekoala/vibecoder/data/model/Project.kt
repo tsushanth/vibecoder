@@ -28,7 +28,18 @@ data class Project(
     @SerializedName("parent_project_id") val parentProjectId: String? = null,
     @SerializedName("creation_method") val creationMethod: String? = null,
     @SerializedName("created_at") val createdAt: String? = null,
-    @SerializedName("updated_at") val updatedAt: String? = null
+    @SerializedName("updated_at") val updatedAt: String? = null,
+    /** Built from the first option of a question the person left (the server answered it after 30 minutes); they may pick another once. */
+    val autoChoice: AutoChoice? = null
+)
+
+/** The question behind an automatically answered build: [chosen] is the option that was built, [round] goes back with a new answer. */
+data class AutoChoice(
+    val question: String = "",
+    val options: List<AskOption>? = null,
+    val round: Int = 1,
+    val chosen: Int = 0,
+    val label: String = ""
 )
 
 data class ProjectFile(
