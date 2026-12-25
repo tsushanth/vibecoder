@@ -183,7 +183,7 @@ export function createHandler({ inboxEnabled, guestEnabled, submitEnabled = fals
                 const bearer = /^Bearer (\S+)$/.exec(String(req.headers.authorization || ''))?.[1];
                 result = await vision.handle({ req: body.value, appId, ip, bearer });
             } else if (route === 'ai') {
-                result = await aiChat({ req: body.value, appId, ip, apiKey: openRouterKey, fetchImpl, limiter: aiLimiter, meter });
+                result = await aiChat({ req: body.value, appId, ip, apiKey: openRouterKey, fetchImpl, limiter: aiLimiter, meter, log });
             } else {
                 const own = app.manifest?.connectors && Object.keys(app.manifest.connectors).length ? app.manifest : null;
                 if (own && !validateManifest(own).ok) return sendJson(500, { error: 'bad_app_manifest' });

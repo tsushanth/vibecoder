@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { aiChat } from '../ai.js';
 import { createLimiter, memoryStore } from '../limits.js';
 import { createMeter } from '../meter.js';
+import { createRefusalGate, ACCOUNT_REFUSAL_MS } from '../refusal.js';
 
 const KEY = 'sk-or-v1-FAKEKEYFORTESTSONLY0123456789';
 
@@ -125,4 +126,41 @@ test('a missing platform key is 503 and no call is made', async () => {
     const { run, calls } = rig();
     assert.equal((await run(ask, { apiKey: '' })).status, 503);
     assert.equal(calls.length, 0);
+});
+
+const TOS = '{"error":{"message":"The request is prohibited due to a violation of provider Terms Of Service.","code":403,"metadata":{"provider_name":null}}}';
+test('account refusal of luna: Claude Haiku 5.5 answers on the same key, luna skipped for an hour then retried; served model and cost logged', async () => {
+    let t = 0; const gate = createRefusalGate({ now: () => t });
+    let refuse = true; const seen = []; const logs = [];
+    const fetchImpl = async (url, init) => {
+        const b = JSON.parse(init.body); seen.push(b.model);
+        if (refuse && b.model.startsWith('openai/')) return new Response(TOS, { status: 403 });
+        return new Response(JSON.stringify({ choices: [{ message: { content: 'hi from ' + b.model } }], usage: { prompt_tokens: 12, completion_tokens: 3, cost: 0.00001 } }), { status: 200 });
+    };
+    const { run } = rig({ fetchImpl });
+    const go = () => run(ask, { refusals: gate, log: (l) => logs.push(JSON.parse(l)) });
+    let r = await go();
+    assert.equal(r.status, 200);
+    assert.equal(parse(r).text, 'hi from anthropic/claude-haiku-5.5');
+    assert.deepEqual(seen, ['openai/gpt-5.6-luna', 'anthropic/claude-haiku-5.5']);
+    const served = logs.find((l) => l.event === 'ai_served');
+    assert.deepEqual([served.model, served.fallback, served.costMicros], ['anthropic/claude-haiku-5.5', true, 10]);
+    assert.ok(logs.some((l) => l.event === 'ai_model_refused' && l.model === 'openai/gpt-5.6-luna'));
+    seen.length = 0; t += 60_000;
+    assert.equal((await go()).status, 200);
+    assert.deepEqual(seen, ['anthropic/claude-haiku-5.5']);
+    seen.length = 0; t += ACCOUNT_REFUSAL_MS; refuse = false;
+    r = await go();
+    assert.equal(parse(r).text, 'hi from openai/gpt-5.6-luna');
+    assert.deepEqual(seen, ['openai/gpt-5.6-luna']);
+    assert.ok(logs.some((l) => l.event === 'ai_model_back'));
+});
+
+test('any other upstream error is not retried on the fallback', async () => {
+    const seen = [];
+    const fetchImpl = async (url, init) => { seen.push(JSON.parse(init.body).model); return new Response('{"error":"down"}', { status: 502 }); };
+    const { run } = rig({ fetchImpl });
+    const r = await run(ask, { refusals: createRefusalGate() });
+    assert.equal(r.status, 502);
+    assert.deepEqual(seen, ['openai/gpt-5.6-luna']);
 });
