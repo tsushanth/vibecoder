@@ -11,6 +11,12 @@ export class BudgetExceededError extends Error {
     constructor(message) { super(message); this.name = 'BudgetExceededError'; }
 }
 
+// A refusal of the whole account, not of one request: since 25 Dec 2026 ~08:19 UTC every openai/* call through this OpenRouter account
+// answers 403 "The request is prohibited due to a violation of provider Terms Of Service", even "Say ok". Retrying it every five minutes
+// (the ordinary breaker) only adds noise; the model is skipped for an hour at a time until the provider lets the account back in.
+export const ACCOUNT_REFUSAL = /terms of service|account (?:is )?(?:suspended|disabled|banned)/i;
+export const ACCOUNT_REFUSAL_MS = 60 * 60 * 1000;
+
 export class OpenRouterClient {
     constructor({
         apiKey,
@@ -52,6 +58,8 @@ export class OpenRouterClient {
         if (b.fails >= this.breakerFailures) { b.openUntil = this.now() + this.breakerMs; b.fails = 0; }
         this.breakers.set(model, b);
     }
+    /** The provider refuses this account outright (see ACCOUNT_REFUSAL): skip the model for an hour, from the first refusal. */
+    recordRefusal(model) { this.breakers.set(model, { fails: 0, openUntil: this.now() + ACCOUNT_REFUSAL_MS }); }
 
     /**
      * Returns { text, finish, costUsd, usage }. Throws ProviderError or BudgetExceededError.
@@ -81,7 +89,9 @@ export class OpenRouterClient {
                 const raw = await res.text();
                 if (!res.ok) {
                     const retryable = res.status === 429 || res.status >= 500;
-                    lastErr = new ProviderError(`HTTP ${res.status}`, { retryable, status: res.status });
+                    const refused = (res.status === 401 || res.status === 403) && ACCOUNT_REFUSAL.test(raw);
+                    lastErr = new ProviderError(`HTTP ${res.status}${refused ? ' account refused' : ''}`, { retryable, status: res.status });
+                    if (refused) { if (breaker) this.recordRefusal(model); throw lastErr; }
                     if (!retryable) { if (breaker) this.recordFailure(model); throw lastErr; }
                     if (!last) { await this.sleep(this.backoffMs(i)); continue; }
                     break;
