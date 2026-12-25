@@ -655,4 +655,5 @@
     <string name="lc_x_limits">Päivärajat ovat liian pienet</string>
     <string name="lc_x_not_useful">En tarvinnut sitä</string>
     <string name="lc_x_privacy">Yksityisyyshuolet</string>
+    <string name="auto_answer_notice">Et vastannut, joten rakensimme ensimmäisen vaihtoehdon: %1$s. Muuta napauttamalla.</string>
 </resources>

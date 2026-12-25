@@ -643,4 +643,5 @@
     <string name="lc_x_limits">နေ့စဉ် ကန့်သတ်ချက် နည်းလွန်းသည်</string>
     <string name="lc_x_not_useful">ကျွန်ုပ် မလိုအပ်ခဲ့ပါ</string>
     <string name="lc_x_privacy">ကိုယ်ရေးလုံခြုံမှု စိုးရိမ်ချက်</string>
+    <string name="auto_answer_notice">သင် မဖြေသောကြောင့် ပထမရွေးချယ်မှုကို တည်ဆောက်ထားပါသည်- %1$s။ ပြောင်းရန် တို့ပါ။</string>
 </resources>

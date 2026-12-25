@@ -701,4 +701,5 @@
     <string name="lc_x_limits">每日額度太低</string>
     <string name="lc_x_not_useful">我唔需要佢</string>
     <string name="lc_x_privacy">私隱顧慮</string>
+    <string name="auto_answer_notice">你沒有回答，所以我們建立了第一個選項：%1$s。輕按即可更改。</string>
 </resources>

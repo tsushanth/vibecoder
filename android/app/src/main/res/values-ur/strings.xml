@@ -643,4 +643,5 @@
     <string name="lc_x_limits">روزانہ کی حدیں بہت کم ہیں</string>
     <string name="lc_x_not_useful">مجھے اس کی ضرورت نہیں تھی</string>
     <string name="lc_x_privacy">رازداری کے خدشات</string>
+    <string name="auto_answer_notice">آپ نے جواب نہیں دیا، اس لیے ہم نے پہلا آپشن بنایا: %1$s۔ تبدیل کرنے کے لیے تھپتھپائیں۔</string>
 </resources>

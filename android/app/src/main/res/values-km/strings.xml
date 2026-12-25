@@ -643,4 +643,5 @@
     <string name="lc_x_limits">ដែនកំណត់ប្រចាំថ្ងៃទាបពេក</string>
     <string name="lc_x_not_useful">ខ្ញុំមិនត្រូវការវាទេ</string>
     <string name="lc_x_privacy">កង្វល់អំពីឯកជនភាព</string>
+    <string name="auto_answer_notice">អ្នកមិនបានឆ្លើយ ដូច្នេះយើងបានបង្កើតជម្រើសទីមួយ៖ %1$s។ ចុចដើម្បីប្ដូរ។</string>
 </resources>

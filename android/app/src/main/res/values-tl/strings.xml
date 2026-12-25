@@ -701,4 +701,5 @@
     <string name="lc_x_limits">Masyadong mababa ang araw-araw na limit</string>
     <string name="lc_x_not_useful">Hindi ko ito kailangan</string>
     <string name="lc_x_privacy">Mga alalahanin sa privacy</string>
+    <string name="auto_answer_notice">Hindi ka sumagot, kaya ginawa namin ang unang opsyon: %1$s. I-tap para palitan ito.</string>
 </resources>

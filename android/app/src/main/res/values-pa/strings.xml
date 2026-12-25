@@ -643,4 +643,5 @@
     <string name="lc_x_limits">ਰੋਜ਼ਾਨਾ ਸੀਮਾਵਾਂ ਬਹੁਤ ਘੱਟ ਹਨ</string>
     <string name="lc_x_not_useful">ਮੈਨੂੰ ਇਸਦੀ ਲੋੜ ਨਹੀਂ ਸੀ</string>
     <string name="lc_x_privacy">ਨਿੱਜਤਾ ਦੀ ਚਿੰਤਾ</string>
+    <string name="auto_answer_notice">ਤੁਸੀਂ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ, ਇਸ ਲਈ ਅਸੀਂ ਪਹਿਲਾ ਵਿਕਲਪ ਬਣਾਇਆ: %1$s। ਬਦਲਣ ਲਈ ਟੈਪ ਕਰੋ।</string>
 </resources>

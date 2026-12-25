@@ -643,4 +643,5 @@
     <string name="lc_x_limits">ദിവസ പരിധികൾ വളരെ കുറവാണ്</string>
     <string name="lc_x_not_useful">എനിക്ക് ഇത് ആവശ്യമില്ലായിരുന്നു</string>
     <string name="lc_x_privacy">സ്വകാര്യതാ ആശങ്കകൾ</string>
+    <string name="auto_answer_notice">നിങ്ങൾ മറുപടി നൽകിയില്ല, അതിനാൽ ഞങ്ങൾ ആദ്യ ഓപ്ഷൻ നിർമ്മിച്ചു: %1$s. മാറ്റാൻ ടാപ്പ് ചെയ്യുക.</string>
 </resources>

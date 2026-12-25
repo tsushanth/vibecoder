@@ -643,4 +643,5 @@
     <string name="lc_x_limits">Күндік лимиттер тым төмен</string>
     <string name="lc_x_not_useful">Маған бұл керек болмады</string>
     <string name="lc_x_privacy">Құпиялылыққа қатысты алаңдаушылық</string>
+    <string name="auto_answer_notice">Сіз жауап бермедіңіз, сондықтан бірінші нұсқаны жасадық: %1$s. Өзгерту үшін түртіңіз.</string>
 </resources>

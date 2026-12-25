@@ -655,4 +655,5 @@
     <string name="lc_x_limits">Dagsgränserna är för låga</string>
     <string name="lc_x_not_useful">Jag behövde det inte</string>
     <string name="lc_x_privacy">Oro för integriteten</string>
+    <string name="auto_answer_notice">Du svarade inte, så vi byggde det första alternativet: %1$s. Tryck för att ändra det.</string>
 </resources>

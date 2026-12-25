@@ -703,4 +703,5 @@
     <string name="lc_x_limits">Die Tageslimits sind zu niedrig</string>
     <string name="lc_x_not_useful">Ich habe es nicht gebraucht</string>
     <string name="lc_x_privacy">Bedenken zum Datenschutz</string>
+    <string name="auto_answer_notice">Du hast nicht geantwortet, deshalb haben wir die erste Option gebaut: %1$s. Tippe, um sie zu ändern.</string>
 </resources>

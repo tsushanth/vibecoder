@@ -701,4 +701,5 @@
     <string name="lc_x_limits">Giới hạn hằng ngày quá thấp</string>
     <string name="lc_x_not_useful">Tôi không cần nó</string>
     <string name="lc_x_privacy">Lo ngại về quyền riêng tư</string>
+    <string name="auto_answer_notice">Bạn chưa trả lời nên chúng tôi đã tạo tùy chọn đầu tiên: %1$s. Nhấn để thay đổi.</string>
 </resources>

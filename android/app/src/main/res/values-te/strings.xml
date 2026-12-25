@@ -643,4 +643,5 @@
     <string name="lc_x_limits">రోజువారీ పరిమితులు చాలా తక్కువ</string>
     <string name="lc_x_not_useful">నాకు అది అవసరం లేదు</string>
     <string name="lc_x_privacy">గోప్యత ఆందోళనలు</string>
+    <string name="auto_answer_notice">మీరు సమాధానం ఇవ్వలేదు, కాబట్టి మేము మొదటి ఎంపికను రూపొందించాము: %1$s. మార్చడానికి నొక్కండి.</string>
 </resources>
