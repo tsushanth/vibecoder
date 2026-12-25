@@ -87,6 +87,7 @@ import { createChangeLog } from '../lib/changeLog.js';
 import { suggestionPrefs } from '../lib/suggestionPrefsInstance.js';
 import { createTailoredNextSteps } from '../lib/tailoredNextSteps.js';
 import { NOTES_TTL_MS, clientCan, mayNote, mayNextSteps, nextStepsPayload, normalizeNotes, createTtlStore, createAnswerLedger, cleanReply, createPlanMemory, planEnabled, withPlan, PLAN_SYSTEM } from '../lib/collabFlow.js';
+import { readyAppName, readyPushText } from '../lib/readyPush.js';
 import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion, autoAnswerEnabled, staleQuestionAction, AUTO_ANSWER_AFTER_MS, AUTO_ANSWER_PUSH_MAX_MS, SUPERSEDED_REASON, autoChoice, autoNoticeText, changedState, restoredAfterFailedChange } from '../lib/askFlow.js';
 import { mayOpen, clientCanOpen, openQuestionsEnabled, normalizeReport, initialState, readOpenQuestions, writeOpenQuestions, publicQuestions, planAnswer, withItem, answerChange, createProjectQueue } from '../lib/openQuestions/index.js';
 import { createTweakGuard } from '../lib/tweakGuard.js';
@@ -1262,9 +1263,9 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                     }
 
                     // Push notification
-                    const shortPrompt = prompt.length > 40 ? prompt.substring(0, 40) + '...' : prompt;
-                    if (userId) sendPushToUser(userId, 'Project Ready!', `"${shortPrompt}" has been built. Tap to view!`, { projectId: finalProjectId, kind: 'build_ready' }).catch(() => {});
-                    else if (deviceToken) sendAPNsPush(deviceToken, 'Project Ready!', `"${shortPrompt}" has been built. Tap to view!`, { projectId: finalProjectId }).catch(() => {});
+                    const ready = readyPushText(readyAppName(brandTitleFromBundle(parsed.bundle), prompt));
+                    if (userId) sendPushToUser(userId, ready.title, ready.body, { projectId: finalProjectId, kind: 'build_ready' }).catch(() => {});
+                    else if (deviceToken) sendAPNsPush(deviceToken, ready.title, ready.body, { projectId: finalProjectId }).catch(() => {});
                 })();
             }
         });
@@ -1834,10 +1835,10 @@ router.post('/:id/build-complete', async (req, res) => {
             }
 
             if (userId && req.query.quiet !== '1') { // quiet: a backlog question settled long after the person left (answerStaleQuestions)
-                const { data: proj } = await supabase.from('projects').select('initial_prompt').eq('id', id).single();
-                const shortPrompt = (proj?.initial_prompt || '').substring(0, 40);
+                const { data: proj } = await supabase.from('projects').select('title, initial_prompt').eq('id', id).single();
                 const auto = req.query.auto === '1' ? autoChoice(await readQuestion(supabase, id)) : null; // a fresh question answered for them
-                sendPushToUser(userId, `"${shortPrompt}" is ready!`, auto ? autoNoticeText(auto.label) : 'Tap to open your app', { projectId: id, kind: 'build_ready' }).catch(() => {});
+                const ready = readyPushText(readyAppName(proj?.title, proj?.initial_prompt), auto ? autoNoticeText(auto.label) : undefined);
+                sendPushToUser(userId, ready.title, ready.body, { projectId: id, kind: 'build_ready' }).catch(() => {});
             }
         } else {
             // The worker's own message goes to the database only (sanitized), never to the reporter.

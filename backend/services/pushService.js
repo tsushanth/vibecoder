@@ -150,6 +150,17 @@ export function parseServiceAccount(raw) {
 }
 
 /**
+ * True when FCM says the token itself can never work again: the app was uninstalled or the token replaced (404 UNREGISTERED or
+ * NOT_FOUND), or the stored value is not a valid registration token (400 INVALID_ARGUMENT naming the token). Such a token is
+ * pruned so the person's next app start uploads a fresh one. Any other error (quota, auth, outage) keeps the token.
+ */
+export function isDeadTokenError(status, text = '') {
+    if (status === 404) return /UNREGISTERED|NOT_FOUND/.test(text);
+    if (status === 400) return /INVALID_ARGUMENT/.test(text) && /registration token|message\.token|"token"/i.test(text);
+    return false;
+}
+
+/**
  * Sends one Android notice. Returns { outcome: 'sent' | 'failed' | 'unregistered' | 'not_configured', status? }.
  */
 export function createFcmSender({ serviceAccount, projectId = FCM_PROJECT_ID, fetchFn = (...a) => fetch(...a), now = () => Date.now() }) {
@@ -217,7 +228,7 @@ export function createFcmSender({ serviceAccount, projectId = FCM_PROJECT_ID, fe
             if (res.ok) return { outcome: 'sent', status: res.status };
             const text = await res.text().catch(() => '');
             // Only the error's own code is read: the app was uninstalled or the token replaced.
-            if (res.status === 404 && /UNREGISTERED/.test(text)) return { outcome: 'unregistered', status: res.status };
+            if (isDeadTokenError(res.status, text)) return { outcome: 'unregistered', status: res.status };
             console.error(`[FCM] Push failed: ${res.status}`);
             return { outcome: 'failed', status: res.status };
         } catch (e) {
