@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createVision, VISION_DAILY_MICROS, VISION_GUARD } from '../vision.js';
 import { createLimiter, memoryStore } from '../limits.js';
 import { createMeter } from '../meter.js';
+import { createRefusalGate, ACCOUNT_REFUSAL_MS } from '../refusal.js';
 
 const KEY = 'sk-or-v1-FAKEVISIONKEYFORTESTS0123456789';
 const PLANT = fs.readFileSync(fileURLToPath(new URL('./fixtures/plant.jpg', import.meta.url)));
@@ -35,7 +36,7 @@ function rig(o = {}) {
         return new Response(JSON.stringify(reply), { status: o.status || 200, headers: { 'content-type': 'application/json' } });
     });
     const auth = o.auth === null ? null : (o.auth || { verifySession: async ({ appId, token }) => (token === 'good' && appId === 'app1' ? { ok: true, user: { id: 'u1' } } : token === 'good2' ? { ok: true, user: { id: 'u2' } } : { ok: false }) });
-    const vision = createVision({ enabled: o.enabled ?? true, apiKey: o.apiKey === undefined ? KEY : o.apiKey, store, auth, aiLimiter, meter, fetchImpl, log: (l) => logs.push(l), now, config: o.config || {} });
+    const vision = createVision({ enabled: o.enabled ?? true, apiKey: o.apiKey === undefined ? KEY : o.apiKey, store, auth, aiLimiter, meter, fetchImpl, log: (l) => logs.push(l), now, config: o.config || {}, refusals: o.refusals });
     const run = (req = { image: PHOTO, prompt: 'What plant is this?' }, bearer = 'good', appId = 'app1') => vision.handle({ req, appId, ip: '1.1.1.1', bearer });
     return { run, vision, calls, events, logs, spends, store, tick: (ms) => { t += ms; } };
 }
@@ -241,4 +242,40 @@ test('a broken limiter store refuses the call (fails closed) with 503', async ()
     const r = await s.run();
     assert.equal(r.status, 503);
     assert.equal(s.calls.length, 0);
+});
+
+const TOS = '{"error":{"message":"The request is prohibited due to a violation of provider Terms Of Service.","code":403,"metadata":{"provider_name":null}}}';
+test('account refusal of luna: the photo goes to Claude Haiku 5.5 (takes pictures) on the same key, luna is skipped for an hour, then retried', async () => {
+    let t = 0; const gate = createRefusalGate({ now: () => t });
+    let refuse = true; const seen = [];
+    const fetchImpl = async (url, init) => {
+        const b = JSON.parse(init.body); seen.push(b.model);
+        if (refuse && b.model.startsWith('openai/')) return new Response(TOS, { status: 403 });
+        assert.equal(b.messages.at(-1).content[1].type, 'image_url', 'the picture is sent to the fallback too');
+        return new Response(JSON.stringify({ choices: [{ message: { content: 'A pothos.' } }], usage: { prompt_tokens: 900, completion_tokens: 5, cost: 0.0001 } }), { status: 200 });
+    };
+    const s = rig({ fetchImpl, refusals: gate });
+    let r = await s.run();
+    assert.equal(r.status, 200);
+    assert.deepEqual(seen, ['openai/gpt-5.6-luna', 'anthropic/claude-haiku-5.5']);
+    const served = s.logs.map((l) => JSON.parse(l)).find((l) => l.event === 'ai_served');
+    assert.deepEqual([served.model, served.fallback, served.costMicros], ['anthropic/claude-haiku-5.5', true, 100]);
+    seen.length = 0; t += 60_000; s.tick(60_000);
+    r = await s.run();
+    assert.equal(r.status, 200);
+    assert.deepEqual(seen, ['anthropic/claude-haiku-5.5'], 'no repeated 403 within the hour');
+    seen.length = 0; t += ACCOUNT_REFUSAL_MS; refuse = false;
+    s.tick(60_000);
+    r = await s.run();
+    assert.equal(r.status, 200);
+    assert.deepEqual(seen, ['openai/gpt-5.6-luna'], 'back on luna after the hour');
+});
+
+test('a 403 that is not an account refusal still fails at once and books nothing', async () => {
+    const gate = createRefusalGate();
+    const s = rig({ status: 403, reply: { error: { message: 'Key limit exceeded' } }, refusals: gate });
+    const r = await s.run();
+    assert.equal(r.status, 502);
+    assert.equal(s.calls.length, 1);
+    assert.equal(s.spends.length, 0);
 });

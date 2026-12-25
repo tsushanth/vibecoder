@@ -13,6 +13,7 @@
 //   - a few calls at a time per machine.
 // Nothing is stored: not the picture, not the question, not the answer. Logs and counters hold outcomes, sizes and times only.
 import { prepareImage } from './refimage.js';
+import { isAccountRefusal, modelChain, REFUSAL_FALLBACK_MODEL, sharedRefusals } from './refusal.js';
 
 // The hard daily cap for ALL vision calls together, in millionths of a dollar. $1 a day to start (owner approval 2026-12-22).
 // AI_VISION_DAILY_MICROS can lower it or raise it up to VISION_MAX_DAILY_MICROS; anything above is a code change.
@@ -32,6 +33,8 @@ export const VISION_MESSAGE = {
 const DEFAULTS = {
     baseUrl: 'https://openrouter.ai/api/v1',
     model: 'openai/gpt-5.6-luna', // listed on OpenRouter with picture input; the same model vibe.ai uses
+    // Answers only while `model` is refused for the whole account (refusal.js). Must take pictures: Claude Haiku 5.5 does. '' = off.
+    refusalFallbackModel: REFUSAL_FALLBACK_MODEL,
     maxOutputTokens: 600,
     maxPromptChars: 2000,
     maxSystemChars: 2000,
@@ -63,7 +66,7 @@ const AI_CAPS = new Set(['spend_cap', 'maker_ai_cap', 'platform_ai_cap']);
  * Builds the vision handler. store: the limiter store (incr/get/add). auth: the end-user session service. aiLimiter: the app's usual
  * AI limiter (check/recordSpend). Everything that can fail (store, auth, provider) is caught: the caller always gets a JSON answer.
  */
-export function createVision({ enabled = false, apiKey = null, store, auth, aiLimiter, meter, fetchImpl, log = () => {}, now = () => Date.now(), config = {} }) {
+export function createVision({ enabled = false, apiKey = null, store, auth, aiLimiter, meter, fetchImpl, log = () => {}, now = () => Date.now(), config = {}, refusals = sharedRefusals }) {
     const cfg = { ...DEFAULTS, ...config };
     cfg.dailyMicros = Math.min(Math.max(0, cfg.dailyMicros), VISION_MAX_DAILY_MICROS);
     let inflight = 0;
@@ -160,14 +163,27 @@ export function createVision({ enabled = false, apiKey = null, store, auth, aiLi
             const messages = [{ role: 'system', content: VISION_GUARD }];
             if (system && system.trim()) messages.push({ role: 'system', content: system });
             messages.push({ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: img.image.dataUrl } }] });
-            const res = await fetchImpl(`${cfg.baseUrl}/chat/completions`, {
-                method: 'POST',
-                headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-                body: JSON.stringify({ model: cfg.model, messages, max_tokens: maxTokens, temperature: 0.2, usage: { include: true } }),
-                redirect: 'manual',
-                signal: ctrl.signal,
-            });
-            const raw = await res.text();
+            let res; let raw; let served = null;
+            for (const m of modelChain(cfg.model, cfg.refusalFallbackModel)) {
+                if (refusals.skipped(m)) continue;
+                res = await fetchImpl(`${cfg.baseUrl}/chat/completions`, {
+                    method: 'POST',
+                    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ model: m, messages, max_tokens: maxTokens, temperature: 0.2, usage: { include: true } }),
+                    redirect: 'manual',
+                    signal: ctrl.signal,
+                });
+                raw = await res.text();
+                if (!res.ok && isAccountRefusal(res.status, raw)) { // refused for the account: books nothing, next model
+                    refusals.refuse(m);
+                    log(JSON.stringify({ ts: new Date(now()).toISOString(), event: 'ai_model_refused', connector: 'vision', model: m, skipMin: 60 }));
+                    continue;
+                }
+                if (res.ok && refusals.accept(m)) log(JSON.stringify({ ts: new Date(now()).toISOString(), event: 'ai_model_back', connector: 'vision', model: m }));
+                served = m;
+                break;
+            }
+            if (!served) { await settle(0); return done(err(502, 'upstream_error'), 'fail', 'key_limit'); }
             if (!res.ok) {
                 // a provider that refuses for money (402) or a key limit (403) books nothing; anything else may have cost something
                 await settle(res.status === 402 || res.status === 403 ? 0 : cfg.minChargeMicros);
@@ -175,7 +191,9 @@ export function createVision({ enabled = false, apiKey = null, store, auth, aiLi
             }
             let j; try { j = JSON.parse(raw); } catch { await settle(cfg.minChargeMicros); return done(err(502, 'upstream_error'), 'fail', 'upstream_error'); }
             const cost = Number(j?.usage?.cost);
-            await settle(Number.isFinite(cost) && cost > 0 ? Math.round(cost * 1e6) : cfg.minChargeMicros);
+            const micros = Number.isFinite(cost) && cost > 0 ? Math.round(cost * 1e6) : cfg.minChargeMicros;
+            await settle(micros);
+            log(JSON.stringify({ ts: new Date(now()).toISOString(), event: 'ai_served', connector: 'vision', appId, model: served, fallback: served !== cfg.model, costMicros: micros, promptTokens: j?.usage?.prompt_tokens ?? 0, completionTokens: j?.usage?.completion_tokens ?? 0 }));
             const text = j?.choices?.[0]?.message?.content;
             if (typeof text !== 'string' || !text.trim()) return done(err(502, 'empty_reply'), 'fail', 'empty_reply');
             return done(out(200, { text, usage: { promptTokens: j.usage?.prompt_tokens ?? 0, completionTokens: j.usage?.completion_tokens ?? 0 } }), 'ok');
