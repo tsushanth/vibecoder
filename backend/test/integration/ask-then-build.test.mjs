@@ -20,6 +20,7 @@ const matches = (row, filters) => filters.every(([op, col, val]) => {
     if (op === 'lt') return String(valueOf(row, col)) < String(val);
     if (op === 'gte') return String(valueOf(row, col)) >= String(val);
     if (op === 'gt') return String(valueOf(row, col)) > String(val);
+    if (op === 'in') return val.includes(valueOf(row, col));
     if (op === 'or') return col === 'status.is.null,status.neq.question' && row.status !== 'question';
     return true;
 });
@@ -321,4 +322,60 @@ test('a backlog auto-build carries no notice and cannot be reopened', async () =
     assert.equal(rows.get(id).build_question.autoFresh, undefined);
     assert.equal((await get(`/api/projects/my?userId=${userId}&ask=1`)).projects[0].autoChoice, undefined);
     assert.equal((await post(`/api/projects/${id}/answer`, { userId, option: 1, round: 1 }, ANDROID_NEW.headers)).status, 409);
+});
+
+// ---------------------------------------------------------------- a change of option that does not finish keeps the app that was built
+async function autoBuiltReady() {
+    const { id, userId } = await asked();
+    await sweepAt(31 * 60_000);
+    assert.equal((await post(`/api/projects/${id}/build-complete?auto=1`, { status: 'ready', bundle: 'UEsDBA==', userId, secret: sent.at(-1).callbackSecret })).status, 200);
+    await settle();
+    assert.equal(rows.get(id).status, 'ready');
+    return { id, userId };
+}
+const change = async (id, userId) => {
+    const n = sent.length;
+    assert.equal((await post(`/api/projects/${id}/answer`, { userId, option: 1, round: 1 }, ANDROID_NEW.headers)).status, 200);
+    await until(() => sent.length > n);
+    return sent.at(-1);
+};
+
+test('a failed rebuild after "Tap to change it" goes back to the ready app, listed, and the option can be changed again', async () => {
+    const { id, userId } = await autoBuiltReady();
+    const body = await change(id, userId);
+    assert.equal(rows.get(id).status, 'building');
+    assert.equal((await post(new URL(body.callbackUrl).pathname, { status: 'failed', error: 'boom', userId, secret: body.callbackSecret })).status, 200);
+    await settle();
+    const row = rows.get(id);
+    assert.equal(row.status, 'ready'); assert.equal(row.bundle, 'UEsDBA==', 'the earlier app is kept');
+    assert.ok(row.build_question.changeFailedAt); assert.equal(row.build_question.changedAt, undefined);
+    assert.equal(row.build_question.answers.at(-1).label, 'Checklist');
+    const listed = (await get(`/api/projects/my?userId=${userId}&ask=1`)).projects[0];
+    assert.equal(listed.status, 'ready'); assert.equal(listed.autoChoice.label, 'Checklist');
+});
+
+test('a change that the worker refuses to take, or answers in words, also keeps the ready app (never deleted)', async () => {
+    const a = await autoBuiltReady();
+    worker = () => new Response('{}', { status: 503 });
+    await change(a.id, a.userId);
+    await until(() => rows.get(a.id).status !== 'building');
+    assert.equal(rows.get(a.id).status, 'ready'); assert.equal(rows.get(a.id).bundle, 'UEsDBA==');
+    worker = () => new Response('{}', { status: 202 });
+    const b = await autoBuiltReady();
+    const body = await change(b.id, b.userId);
+    assert.equal((await post(new URL(body.callbackUrl).pathname, { status: 'reply', reply: 'I could not do that.', userId: b.userId, secret: body.callbackSecret })).status, 200);
+    await settle();
+    assert.ok(rows.has(b.id), 'not deleted'); assert.equal(rows.get(b.id).status, 'ready'); assert.equal(rows.get(b.id).bundle, 'UEsDBA==');
+});
+
+test('an ordinary build still fails as before', async () => {
+    const { id, g } = await asked();
+    const n = sent.length;
+    assert.equal((await post(`/api/projects/${id}/answer`, { userId: rows.get(id).creator_id, option: 0, round: 1 }, ANDROID_NEW.headers)).status, 200);
+    await until(() => sent.length > n);
+    const body = sent.at(-1);
+    await post(new URL(body.callbackUrl).pathname, { status: 'failed', error: 'boom', userId: body.userId, secret: body.callbackSecret });
+    await settle();
+    assert.equal(rows.get(id).status, 'failed');
+    void g;
 });
