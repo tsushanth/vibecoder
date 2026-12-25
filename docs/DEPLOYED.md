@@ -1,5 +1,10 @@
 # Deployed releases (Play)
 
+## 2026-12-25 ~21:00 UTC Auto-answered builds say so: API v186 (PR #632)
+- **API v186** from main **18ba355c** (#632). For a FRESH auto-answered question (asked < 24 h before the sweep; the backlog stays silent): ready push body "You didn't answer, so we built the first option: <option>. Tap to change it." (owner OK 25 Dec); `/my?ask=1` and `/progress?ask=1` carry `autoChoice`; `POST /:id/answer` with another option rebuilds that ready project once. Builds auto-answered under v185 have no `autoFresh` and show nothing.
+- Android card for it: branch `feat/android-auto-answer-card` (ee4450f8), NOT built or released (English string only; translations owed).
+- Rollback: `flyctl releases rollback v185 -a vibecoder-api`.
+
 ## 2026-12-25 ~20:23 / ~20:35 UTC Stale build questions settled (API v185, PR #629) + account-refused model skipped, deepseek before kimi (box231 worker, PR #630)
 - **API v185** from main **978849e9** (#629): `answerStaleQuestions` every 5 min (5 rows per run): Android questions open 30+ min are built with option 1 (latest per person) or closed `failed / QUESTION_SUPERSEDED` (person built again after it); backlog (>24 h) built with `?quiet=1` (no ready push). First run 20:28 UTC closed 5. Off switch: `QUESTION_AUTO_ANSWER=off` (not set; on by default while `ASK_THEN_BUILD_ENABLED=true`). Rollback: `flyctl releases rollback v184 -a vibecoder-api`; a closed row reopens with `update projects set status='question', error_reason=null where error_reason='QUESTION_SUPERSEDED'`.
 - **box231 worker** from main **220e9f14** (#630), under `/tmp/vb-box.lock` (`fixwave630`), idle: `server.js` md5 296d81ee..., `lib/llm.js` md5 dc162354... (equal to main). Backup `/root/vb630.1798230501`. Rollback: `cp -p /root/vb630.1798230501/server.js /home/vibecoder/worker/ && cp -p /root/vb630.1798230501/llm.js /home/vibecoder/worker/lib/ && su vibecoder -c "pm2 restart vibecoder-worker"` (when /health shows 0 active).
