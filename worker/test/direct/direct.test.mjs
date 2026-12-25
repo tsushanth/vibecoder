@@ -333,3 +333,18 @@ test('generate: a repair call may not retry a timeout either while another model
     assert.equal(r.model, 'b');
     assert.deepEqual(seen, [['a', false], ['a', false], ['b', true]]);
 });
+
+// ---------- a provider that refuses the whole account (25 Dec 2026: every openai/* call -> 403 "violation of provider Terms Of Service")
+test('an account refusal opens the breaker for an hour at the first 403; an ordinary 403 still needs three', async () => {
+    let clock = 1_000_000;
+    const reply = (body) => async () => new Response(JSON.stringify(body), { status: 403 });
+    const tos = { error: { message: 'The request is prohibited due to a violation of provider Terms Of Service.', code: 403 } };
+    const c = new OpenRouterClient({ apiKey: 'k', fetchImpl: reply(tos), sleep: async () => {}, now: () => clock });
+    await assert.rejects(c.chat({ model: 'openai/x', messages: [] }), (e) => e.status === 403 && /account refused/.test(e.message));
+    assert.equal(c.isOpen('openai/x'), true);
+    clock += 59 * 60_000; assert.equal(c.isOpen('openai/x'), true);
+    clock += 2 * 60_000; assert.equal(c.isOpen('openai/x'), false);
+    const plain = new OpenRouterClient({ apiKey: 'k', fetchImpl: reply({ error: { message: 'Forbidden' } }), sleep: async () => {}, now: () => clock });
+    await assert.rejects(plain.chat({ model: 'm', messages: [] }), (e) => e.message === 'HTTP 403');
+    assert.equal(plain.isOpen('m'), false);
+});

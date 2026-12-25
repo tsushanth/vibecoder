@@ -83,7 +83,10 @@ const DIRECT_PERCENT = process.env.OPENROUTER_API_KEY ? Math.max(0, Math.min(100
 // A change does not start another model with less than this left before its deadline (#483): a whole new attempt cannot finish
 // in less, and starting one only makes the person wait the full deadline for a failure. 0 turns it off.
 const DIRECT_FALLBACK_MIN_MS = Math.max(0, parseInt(process.env.DIRECT_FALLBACK_MIN_MS || '150000', 10) || 0);
-const DIRECT_MODELS = (process.env.DIRECT_MODELS || 'openai/gpt-5.6-luna,moonshotai/kimi-k2.7-code,deepseek/deepseek-v4-pro').split(',').map((m) => m.trim()).filter(Boolean);
+// deepseek before kimi (25 Dec 2026): with openai/* refused for the whole account (lib/llm.js ACCOUNT_REFUSAL), kimi led and timed out
+// at 150 s on 17 of 38 changes that day (it spends the reply budget reasoning on large apps and comes back empty), leaving deepseek too
+// little time. deepseek answered the same failing change in 18 s when asked first.
+const DIRECT_MODELS = (process.env.DIRECT_MODELS || 'openai/gpt-5.6-luna,deepseek/deepseek-v4-pro,moonshotai/kimi-k2.7-code').split(',').map((m) => m.trim()).filter(Boolean);
 const directLlm = process.env.OPENROUTER_API_KEY
     ? new OpenRouterClient({ apiKey: process.env.OPENROUTER_API_KEY, baseUrl: OPENROUTER_BASE_URL, dailyBudgetUsd: parseFloat(process.env.DIRECT_DAILY_BUDGET_USD || '5') })
     : null;
