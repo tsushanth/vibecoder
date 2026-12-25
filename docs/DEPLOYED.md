@@ -1,5 +1,10 @@
 # Deployed releases (Play)
 
+## 2026-12-25 ~20:23 / ~20:35 UTC Stale build questions settled (API v185, PR #629) + account-refused model skipped, deepseek before kimi (box231 worker, PR #630)
+- **API v185** from main **978849e9** (#629): `answerStaleQuestions` every 5 min (5 rows per run): Android questions open 30+ min are built with option 1 (latest per person) or closed `failed / QUESTION_SUPERSEDED` (person built again after it); backlog (>24 h) built with `?quiet=1` (no ready push). First run 20:28 UTC closed 5. Off switch: `QUESTION_AUTO_ANSWER=off` (not set; on by default while `ASK_THEN_BUILD_ENABLED=true`). Rollback: `flyctl releases rollback v184 -a vibecoder-api`; a closed row reopens with `update projects set status='question', error_reason=null where error_reason='QUESTION_SUPERSEDED'`.
+- **box231 worker** from main **220e9f14** (#630), under `/tmp/vb-box.lock` (`fixwave630`), idle: `server.js` md5 296d81ee..., `lib/llm.js` md5 dc162354... (equal to main). Backup `/root/vb630.1798230501`. Rollback: `cp -p /root/vb630.1798230501/server.js /home/vibecoder/worker/ && cp -p /root/vb630.1798230501/llm.js /home/vibecoder/worker/lib/ && su vibecoder -c "pm2 restart vibecoder-worker"` (when /health shows 0 active).
+- Cause on record: every `openai/*` call on the worker's OpenRouter account returns 403 "violation of provider Terms Of Service" since ~08:19 UTC 25 Dec (owner action needed with OpenRouter/OpenAI).
+
 ## 2026-12-24 03:42 / 03:53 UTC Tier sweep stops 404ing vibe-proxy: API v183 (PR #618), API v184 (PR #621)
 
 - **v182 -> v183** at 03:42, image `deployment-01MAK27YVN9M61S41Q1JRRV9AX`, main **44d6e3c0** (#618; only backend change since v181).
