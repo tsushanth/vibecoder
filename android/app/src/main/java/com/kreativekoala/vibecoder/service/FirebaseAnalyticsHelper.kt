@@ -197,6 +197,18 @@ object FirebaseAnalyticsHelper {
         logEvent(name, b)
     }
 
+    // Notifications (owner 2026-12-25): event names and closed labels only, never a title or body.
+    private val notifKinds = setOf("build_ready", "build_failed", "tweak_reminder", "other", "next_step_suggest")
+
+    private fun notifKind(kind: String?) = kind?.takeIf { it in notifKinds } ?: "other"
+
+    fun logNotifShown(kind: String?) = logEvent("notif_shown", Bundle().apply { putString("kind", notifKind(kind)) })
+
+    fun logNotifOpened(kind: String?) = logEvent("notif_opened", Bundle().apply { putString("kind", notifKind(kind)) })
+
+    fun logNotifPermission(granted: Boolean, source: String) =
+        logEvent("notif_permission", Bundle().apply { putString("result", if (granted) "granted" else "denied"); putString("source", source) })
+
     private fun logEvent(eventName: String, params: Bundle? = null) {
         if (!isInitialized) {
             Log.w(TAG, "Firebase Analytics not initialized, skipping event: $eventName")

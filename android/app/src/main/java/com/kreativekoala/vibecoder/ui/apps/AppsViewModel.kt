@@ -119,7 +119,7 @@ class AppsViewModel @Inject constructor(
         }
     }
 
-    private fun pollProjectUntilReady(projectId: String) {
+    private fun pollProjectUntilReady(projectId: String, reloadWhenDone: Boolean = false) {
         viewModelScope.launch {
             val maxAttempts = 36 // 6 minutes at 10s intervals
             for (attempt in 1..maxAttempts) {
@@ -137,6 +137,7 @@ class AppsViewModel @Inject constructor(
                                 projectId = projectId
                             )
                         }
+                        if (reloadWhenDone) loadProjects()
                         return@launch
                     }
                 } catch (e: Exception) {
@@ -183,8 +184,17 @@ class AppsViewModel @Inject constructor(
             } catch (e: Exception) {
                 appContext.appString(R.string.err_build_start)
             }
+            if (failure != null) {
+                fetchProjects(userId)
+                _uiState.update { it.copy(errorMessage = failure) }
+                return@launch
+            }
+            // The pick started a rebuild: the card drops the old notice and shows building at once (the list read right after can
+            // still be the pre-pick row), then is read again when the rebuild finishes.
+            _uiState.update { it.copy(projects = afterChoicePicked(it.projects, projectId)) }
             fetchProjects(userId)
-            if (failure != null) _uiState.update { it.copy(errorMessage = failure) }
+            _uiState.update { it.copy(projects = afterChoicePicked(it.projects, projectId, onlyIfStillOffered = true)) }
+            pollProjectUntilReady(projectId, reloadWhenDone = true)
         }
     }
 
@@ -209,3 +219,12 @@ class AppsViewModel @Inject constructor(
         }
     }
 }
+
+/**
+ * After a different option was picked on an auto-answered card: that app is rebuilding, so it no longer offers the change. With
+ * [onlyIfStillOffered], only a row that still carries the old offer is changed (a fresh read that already moved on is kept).
+ */
+internal fun afterChoicePicked(projects: List<com.kreativekoala.vibecoder.data.model.Project>, projectId: String, onlyIfStillOffered: Boolean = false) =
+    projects.map { p ->
+        if (p.id != projectId || (onlyIfStillOffered && p.autoChoice == null)) p else p.copy(status = "building", autoChoice = null)
+    }

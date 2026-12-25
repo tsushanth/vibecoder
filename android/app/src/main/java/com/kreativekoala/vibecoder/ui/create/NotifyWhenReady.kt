@@ -69,7 +69,10 @@ fun NotifyWhenReady(onAllowed: () -> Unit) {
         granted = now
     }
 
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { update(it) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        com.kreativekoala.vibecoder.service.FirebaseAnalyticsHelper.logNotifPermission(it, "first_build")
+        update(it)
+    }
     // Back from the settings page.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { update(hasPermission(context)) }
 
