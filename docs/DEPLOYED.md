@@ -1,5 +1,10 @@
 # Deployed releases (Play)
 
+## 2026-12-25 ~22:20 UTC Android 2.8.8 (108): auto-answer notice on the app card, Play production 100% (PR #635)
+- **Play production 2.8.8 (108)**, completed 100%, edit 17552021885572439350 (read back: production = 108 only). Built from af9efaa9 (#635 branch tip, latest main merged in); squash-merged as main **f3c68659**, `android/` tree identical to the built commit. Carries #628 robot tags (107) too.
+- Card shows "You didn't answer, so we built the first option: <option>. Tap to change it." (owner Yes 25 Dec; 75 locales) for fresh auto-answered builds; tap opens the other options and rebuilds once. Pixel 9 prtest: notice shown, dialog listed the 2 other options, change rebuilt to ready, notice gone after the change, no crash.
+- Rollback: halt the release in Play Console / ship 109 from the previous android tree; server side is unaffected (old clients ignore `autoChoice`).
+
 ## 2026-12-25 ~22:35 UTC Build-ready push wording + dead FCM tokens pruned: API v188 (PR #639)
 - **API v188** from main **e8bb9a74** (#639; only backend change since v187), image `registry.fly.io/vibecoder-api:deployment-01MAQM3XQWAB7ZRQWT09A61RE3`, `flyctl deploy --remote-only` from a clean detached worktree; `backend/` tree 5544c9a6 = origin/main. /api/health 200.
 - Ready push (both paths): "Your app is ready" / "\"{app name}\" finished building. Tap to open it." (owner Yes 25 Dec; app name = its own title, else the prompt, max 40 chars). Auto-answer body unchanged. FCM 404 NOT_FOUND/UNREGISTERED and 400 INVALID_ARGUMENT about the token now clear `users.fcm_token` (basis: 68 of 164 pushes in 28 days had no token or a dead one). No secret or fly.toml change.
