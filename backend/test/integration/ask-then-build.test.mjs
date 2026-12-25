@@ -358,7 +358,7 @@ test('a change that the worker refuses to take, or answers in words, also keeps 
     const a = await autoBuiltReady();
     worker = () => new Response('{}', { status: 503 });
     await change(a.id, a.userId);
-    await until(() => rows.get(a.id).status !== 'building');
+    for (let i = 0; i < 300 && rows.get(a.id).status === 'building'; i++) await new Promise((r) => setTimeout(r, 20)); // three dispatch tries
     assert.equal(rows.get(a.id).status, 'ready'); assert.equal(rows.get(a.id).bundle, 'UEsDBA==');
     worker = () => new Response('{}', { status: 202 });
     const b = await autoBuiltReady();
