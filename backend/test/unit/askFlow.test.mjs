@@ -68,3 +68,13 @@ test('autoChoice / changedState: only a fresh, unchanged auto answer; the switch
     assert.deepEqual(changed.answers, [{ question: 'Q?', label: 'B', result: 'b' }]);
     assert.equal(autoChoice(changed), null);
 });
+
+test('restoredAfterFailedChange: only a change, back to the automatic answer', async () => {
+    const { changedState, restoredAfterFailedChange, autoChoice } = await import('../../lib/askFlow.js');
+    const fresh = { base: 'x', question: 'Q?', options: [{ label: 'A', result: 'a' }, { label: 'B', result: 'b' }], round: 1, answers: [{ question: 'Q?', label: 'A', result: 'a' }], autoAnsweredAt: 't', autoFresh: true };
+    assert.equal(restoredAfterFailedChange(fresh), null);
+    assert.equal(restoredAfterFailedChange(null), null);
+    const back = restoredAfterFailedChange(changedState(fresh, { option: 1 }));
+    assert.deepEqual(back.answers, fresh.answers); assert.ok(back.changeFailedAt);
+    assert.equal(autoChoice(back).label, 'A', 'can be changed again');
+});

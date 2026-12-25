@@ -87,7 +87,7 @@ import { createChangeLog } from '../lib/changeLog.js';
 import { suggestionPrefs } from '../lib/suggestionPrefsInstance.js';
 import { createTailoredNextSteps } from '../lib/tailoredNextSteps.js';
 import { NOTES_TTL_MS, clientCan, mayNote, mayNextSteps, nextStepsPayload, normalizeNotes, createTtlStore, createAnswerLedger, cleanReply, createPlanMemory, planEnabled, withPlan, PLAN_SYSTEM } from '../lib/collabFlow.js';
-import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion, autoAnswerEnabled, staleQuestionAction, AUTO_ANSWER_AFTER_MS, AUTO_ANSWER_PUSH_MAX_MS, SUPERSEDED_REASON, autoChoice, autoNoticeText, changedState } from '../lib/askFlow.js';
+import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion, autoAnswerEnabled, staleQuestionAction, AUTO_ANSWER_AFTER_MS, AUTO_ANSWER_PUSH_MAX_MS, SUPERSEDED_REASON, autoChoice, autoNoticeText, changedState, restoredAfterFailedChange } from '../lib/askFlow.js';
 import { mayOpen, clientCanOpen, openQuestionsEnabled, normalizeReport, initialState, readOpenQuestions, writeOpenQuestions, publicQuestions, planAnswer, withItem, answerChange, createProjectQueue } from '../lib/openQuestions/index.js';
 import { createTweakGuard } from '../lib/tweakGuard.js';
 import { cleanRuntimeErrors, withRuntimeErrors, withoutRuntimeErrors } from '../lib/runtimeErrors.js';
@@ -450,9 +450,16 @@ const changeLog = createChangeLog();
 async function recordReply(projectId, raw, { userId, source } = {}) {
     const text = cleanReply(raw);
     if (!text || !projectId) return false;
-    const { data: project, error } = await supabase.from('projects').select('creator_id, status, created_at').eq('id', projectId).maybeSingle();
+    const { data: project, error } = await supabase.from('projects').select('creator_id, status, created_at, bundle, build_question').eq('id', projectId).maybeSingle();
     if (error || !project) return Boolean(answers.read(projectId)); // a repeated callback: already answered
     if (project.status && project.status !== 'building') return true;
+    // a change of an automatically chosen option that came back in words: the project is an app, never a placeholder to delete
+    const restored = project.bundle ? restoredAfterFailedChange(project.build_question) : null;
+    if (restored) {
+        await supabase.from('projects').update({ status: 'ready', build_question: restored, updated_at: new Date().toISOString() }).eq('id', projectId).eq('status', 'building');
+        buildProgress.delete(projectId);
+        return true;
+    }
     answers.keep(projectId, { userId: project.creator_id, text, startedAt: project.created_at });
     void buildEvents.buildAnswered(projectId, { userId, source });
     const gone = await supabase.from('projects').delete().eq('id', projectId).eq('status', 'building');
