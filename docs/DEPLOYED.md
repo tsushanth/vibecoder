@@ -1,5 +1,9 @@
 # Deployed releases (Play)
 
+## 2026-12-25 ~21:20 UTC Failed change-option rebuild keeps the ready app: API v187 (PR #634)
+- **API v187** from main **3a637bf0** (#634). A rebuild after "Tap to change it" that fails (worker error, refused dispatch, stuck-build sweep) or comes back as a reply returns the project to `ready` with its earlier bundle and automatic answer (`build_question.changeFailedAt`), listed and changeable again; done in `markProjectFailed` (one extra read per failure) and `recordReply` (never deletes it). Ordinary builds fail as before.
+- Rollback: `flyctl releases rollback v186 -a vibecoder-api`.
+
 ## 2026-12-25 ~21:00 UTC Auto-answered builds say so: API v186 (PR #632)
 - **API v186** from main **18ba355c** (#632). For a FRESH auto-answered question (asked < 24 h before the sweep; the backlog stays silent): ready push body "You didn't answer, so we built the first option: <option>. Tap to change it." (owner OK 25 Dec); `/my?ask=1` and `/progress?ask=1` carry `autoChoice`; `POST /:id/answer` with another option rebuilds that ready project once. Builds auto-answered under v185 have no `autoFresh` and show nothing.
 - Android card for it: branch `feat/android-auto-answer-card` (ee4450f8), NOT built or released (English string only; translations owed).
