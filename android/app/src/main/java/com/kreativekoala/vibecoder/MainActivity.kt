@@ -53,6 +53,7 @@ class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var projectRepository: ProjectRepository
     @Inject lateinit var authRepository: AuthRepository
+    @Inject lateinit var fcmTokenManager: com.kreativekoala.vibecoder.service.FCMTokenManager
 
     companion object {
         private const val TAG = "MainActivity"
@@ -131,6 +132,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Notices switched on or off in system settings since the token was last sent: tell the server.
+        fcmTokenManager.onAppForeground()
+    }
+
     override fun onStop() {
         super.onStop()
         // A question is never left waiting for later.
@@ -146,7 +153,9 @@ class MainActivity : AppCompatActivity() {
     private fun noteNotificationTap(intent: Intent?) {
         // Reopened from the recent-apps list: the old notification's extras are still on the intent.
         if (intent != null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        PushOpen.offer(PushOpen.parse(intent?.getStringExtra(PushOpen.EXTRA_PROJECT_ID), intent?.getStringExtra(PushOpen.EXTRA_KIND), intent?.getStringExtra(PushOpen.EXTRA_TOKEN), intent?.getStringExtra(PushOpen.EXTRA_AUTOPILOT)))
+        val tap = PushOpen.parse(intent?.getStringExtra(PushOpen.EXTRA_PROJECT_ID), intent?.getStringExtra(PushOpen.EXTRA_KIND), intent?.getStringExtra(PushOpen.EXTRA_TOKEN), intent?.getStringExtra(PushOpen.EXTRA_AUTOPILOT))
+        if (tap != null) com.kreativekoala.vibecoder.service.FirebaseAnalyticsHelper.logNotifOpened(tap.kind)
+        PushOpen.offer(tap)
     }
 
     @Composable

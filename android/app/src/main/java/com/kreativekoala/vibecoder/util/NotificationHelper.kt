@@ -66,6 +66,7 @@ object NotificationHelper {
                 .addAction(0, context.appString(R.string.nsug_action_stop_all), stop(com.kreativekoala.vibecoder.data.repository.SuggestionStop.ALL, notice.stopAll))
                 .build()
             manager.notify(tagFor(notice.projectId), 0, notification)
+            com.kreativekoala.vibecoder.service.FirebaseAnalyticsHelper.logNotifShown(com.kreativekoala.vibecoder.data.repository.NextStepPush.KIND)
         }
     }
 
@@ -113,6 +114,7 @@ object NotificationHelper {
                 .build()
             // Tagged with the project like the server's notice (tag + id 0), so one project never shows two.
             if (projectId != null) manager.notify(projectId, 0, notification) else manager.notify(NOTIFICATION_ID, notification)
+            com.kreativekoala.vibecoder.service.FirebaseAnalyticsHelper.logNotifShown(kind)
         }
     }
 }
