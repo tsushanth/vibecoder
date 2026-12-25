@@ -1,5 +1,10 @@
 # Deployed releases (Play)
 
+## 2026-12-25 ~22:35 UTC Build-ready push wording + dead FCM tokens pruned: API v188 (PR #639)
+- **API v188** from main **e8bb9a74** (#639; only backend change since v187), image `registry.fly.io/vibecoder-api:deployment-01MAQM3XQWAB7ZRQWT09A61RE3`, `flyctl deploy --remote-only` from a clean detached worktree; `backend/` tree 5544c9a6 = origin/main. /api/health 200.
+- Ready push (both paths): "Your app is ready" / "\"{app name}\" finished building. Tap to open it." (owner Yes 25 Dec; app name = its own title, else the prompt, max 40 chars). Auto-answer body unchanged. FCM 404 NOT_FOUND/UNREGISTERED and 400 INVALID_ARGUMENT about the token now clear `users.fcm_token` (basis: 68 of 164 pushes in 28 days had no token or a dead one). No secret or fly.toml change.
+- Rollback: `flyctl releases rollback v187 -a vibecoder-api`.
+
 ## 2026-12-25 ~21:20 UTC vibe.ai and photo questions answer again while OpenRouter refuses openai/*: vibe-proxy v38 (PR #637)
 - Why: since ~08:41 UTC OpenRouter answers 403 "violation of provider Terms Of Service" for every `openai/*` model on the account. `vibe.ai` and `vibe.ai.see` were gpt-5.6-luna only, so every generated app's AI call and photo question got 502 `upstream_error` (usage_events: 2 vibe.ai calls in the 24 h before, 0 since).
 - main **8da4bafa** (#637). **vibe-proxy** v37 -> **v38**, image `registry.fly.io/vibe-proxy:deployment-01MAQH69V4N4449VR412F6BQ7V`, `flyctl deploy --remote-only --ha=false` from a clean detached worktree of 8da4bafa (`platform/` tree 4636436f = origin/main; only #637 changed `platform/` since v37's 42ca598d; the four changed files md5-equal on the machine). No secret or fly.toml change.
