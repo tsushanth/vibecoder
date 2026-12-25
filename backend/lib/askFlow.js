@@ -89,6 +89,26 @@ export function mayAskAgain(state) {
     return Boolean(last.text) && (state.round || 0) < MAX_ROUNDS;
 }
 
+// ---------------------------------------------------------------- a fresh question the sweep answered for the person
+// Owner-approved wording (25 Dec 2026). Shown in the "ready" push of that build and, by a client that can show it, on the app's card;
+// "Tap to change it" opens the question again (autoChoice) and POST /:id/answer builds the other option in the same project, once.
+export const autoNoticeText = (label) => `You didn't answer, so we built the first option: ${label}. Tap to change it.`;
+
+/** The question behind a fresh auto-answered build that may still be changed, for a client: null when there is none. */
+export function autoChoice(state) {
+    if (!state?.autoAnsweredAt || !state.autoFresh || state.changedAt || !Array.isArray(state.options)) return null;
+    const last = state.answers?.at(-1);
+    if (!last?.label) return null;
+    const chosen = Math.max(0, state.options.findIndex((o) => o.label === last.label));
+    return { question: state.question, options: state.options.map(({ label, result }) => ({ label, result })), round: state.round, chosen, label: last.label, notice: autoNoticeText(last.label) };
+}
+
+/** The person changed the option the sweep chose: the automatic answer is replaced by theirs, and it cannot be changed again here. */
+export function changedState(state, { option, text }, { now = Date.now() } = {}) {
+    const kept = { ...state, answers: (state.answers || []).slice(0, -1) };
+    return { ...answeredState(kept, { option, text }), changedAt: new Date(now).toISOString() };
+}
+
 /** What a client that can show the question gets. */
 export const publicQuestion = (state) => ({ question: state.question, options: state.options.map(({ label, result }) => ({ label, result })), round: state.round });
 

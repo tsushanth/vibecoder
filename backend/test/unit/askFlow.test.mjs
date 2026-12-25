@@ -56,3 +56,15 @@ test('staleQuestionAction: wait under 30 minutes or when unreadable, close when 
     assert.equal(autoAnswerEnabled({ ASK_THEN_BUILD_ENABLED: 'true', QUESTION_AUTO_ANSWER: 'OFF' }), false);
     assert.equal(autoAnswerEnabled({}), false);
 });
+
+test('autoChoice / changedState: only a fresh, unchanged auto answer; the switch replaces it', async () => {
+    const { autoChoice, changedState, autoNoticeText } = await import('../../lib/askFlow.js');
+    const base = { base: 'x', question: 'Q?', options: [{ label: 'A', result: 'a' }, { label: 'B', result: 'b' }], round: 1, answers: [{ question: 'Q?', label: 'A', result: 'a' }], autoAnsweredAt: 't' };
+    assert.equal(autoChoice(base), null, 'backlog: not fresh');
+    const fresh = { ...base, autoFresh: true };
+    assert.deepEqual(autoChoice(fresh), { question: 'Q?', options: base.options, round: 1, chosen: 0, label: 'A', notice: autoNoticeText('A') });
+    assert.equal(autoNoticeText('A'), "You didn't answer, so we built the first option: A. Tap to change it.");
+    const changed = changedState(fresh, { option: 1 });
+    assert.deepEqual(changed.answers, [{ question: 'Q?', label: 'B', result: 'b' }]);
+    assert.equal(autoChoice(changed), null);
+});

@@ -238,7 +238,7 @@ test('a question left open for 30 minutes is built with its first option, in the
     assert.equal(body.projectId, id); assert.equal(body.userId, userId);
     assert.ok(body.prompt.startsWith(REQUEST) && body.prompt.includes('The person chose: Checklist'), body.prompt);
     assert.equal('ask' in body, false, 'a chosen option is never asked about again');
-    assert.equal(new URL(body.callbackUrl).search, '', 'a fresh question still gets the ready push');
+    assert.equal(new URL(body.callbackUrl).search, '?auto=1', 'a fresh question gets the ready push that names the option');
     assert.equal(rows.get(id).status, 'building'); assert.ok(rows.get(id).build_question.autoAnsweredAt);
     await settle();
     const [auto] = named('question_auto_answered');
@@ -283,4 +283,42 @@ test('off switch, other channels and a refused dispatch', async () => {
     worker = () => new Response('{}', { status: 503 });
     assert.equal((await sweepAt(HOUR)).built, 1);
     await until(() => rows.get(a.id).status === 'failed');
+});
+
+test('a fresh auto-built app shows the notice and its question; the person can switch to another option once, in the same project', async () => {
+    const { id, userId } = await asked();
+    await sweepAt(31 * 60_000);
+    const bq = rows.get(id).build_question;
+    assert.equal(bq.autoFresh, true);
+    // the build comes back ready
+    assert.equal((await post(`/api/projects/${id}/build-complete?auto=1`, { status: 'ready', bundle: 'UEsDBA==', userId, secret: sent.at(-1).callbackSecret })).status, 200);
+    await settle();
+    assert.equal(rows.get(id).status, 'ready');
+    const listed = (await get(`/api/projects/my?userId=${userId}&ask=1`)).projects[0];
+    assert.equal(listed.autoChoice.label, 'Checklist'); assert.equal(listed.autoChoice.chosen, 0);
+    assert.equal(listed.autoChoice.notice, "You didn't answer, so we built the first option: Checklist. Tap to change it.");
+    assert.equal(listed.build_question, undefined, 'the stored state is not handed out');
+    assert.equal((await get(`/api/projects/my?userId=${userId}`)).projects[0].autoChoice, undefined, 'only a client that can ask');
+    assert.equal((await get(`/api/projects/${id}/progress?ask=1`)).autoChoice.round, 1);
+    // the same option, or typed words, are refused; another option rebuilds it
+    assert.equal((await post(`/api/projects/${id}/answer`, { userId, option: 0, round: 1 }, ANDROID_NEW.headers)).status, 400);
+    assert.equal((await post(`/api/projects/${id}/answer`, { userId, text: 'something', round: 1 }, ANDROID_NEW.headers)).status, 400);
+    const n = sent.length;
+    assert.equal((await post(`/api/projects/${id}/answer`, { userId, option: 1, round: 1 }, ANDROID_NEW.headers)).status, 200);
+    await until(() => sent.length > n);
+    assert.ok(sent.at(-1).prompt.includes('The person chose: Pretend panel') && !sent.at(-1).prompt.includes('Checklist'), sent.at(-1).prompt);
+    assert.equal(rows.get(id).status, 'building'); assert.ok(rows.get(id).build_question.changedAt);
+    rows.get(id).status = 'ready';
+    assert.equal((await post(`/api/projects/${id}/answer`, { userId, option: 0, round: 1 }, ANDROID_NEW.headers)).status, 409, 'changed once');
+    assert.equal((await get(`/api/projects/my?userId=${userId}&ask=1`)).projects[0].autoChoice, undefined);
+});
+
+test('a backlog auto-build carries no notice and cannot be reopened', async () => {
+    const { id, userId } = await asked();
+    age(id, 3 * 24 * HOUR);
+    await sweepAt(0);
+    rows.get(id).status = 'ready';
+    assert.equal(rows.get(id).build_question.autoFresh, undefined);
+    assert.equal((await get(`/api/projects/my?userId=${userId}&ask=1`)).projects[0].autoChoice, undefined);
+    assert.equal((await post(`/api/projects/${id}/answer`, { userId, option: 1, round: 1 }, ANDROID_NEW.headers)).status, 409);
 });

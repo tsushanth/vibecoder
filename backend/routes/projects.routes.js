@@ -87,7 +87,7 @@ import { createChangeLog } from '../lib/changeLog.js';
 import { suggestionPrefs } from '../lib/suggestionPrefsInstance.js';
 import { createTailoredNextSteps } from '../lib/tailoredNextSteps.js';
 import { NOTES_TTL_MS, clientCan, mayNote, mayNextSteps, nextStepsPayload, normalizeNotes, createTtlStore, createAnswerLedger, cleanReply, createPlanMemory, planEnabled, withPlan, PLAN_SYSTEM } from '../lib/collabFlow.js';
-import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion, autoAnswerEnabled, staleQuestionAction, AUTO_ANSWER_AFTER_MS, AUTO_ANSWER_PUSH_MAX_MS, SUPERSEDED_REASON } from '../lib/askFlow.js';
+import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion, autoAnswerEnabled, staleQuestionAction, AUTO_ANSWER_AFTER_MS, AUTO_ANSWER_PUSH_MAX_MS, SUPERSEDED_REASON, autoChoice, autoNoticeText, changedState } from '../lib/askFlow.js';
 import { mayOpen, clientCanOpen, openQuestionsEnabled, normalizeReport, initialState, readOpenQuestions, writeOpenQuestions, publicQuestions, planAnswer, withItem, answerChange, createProjectQueue } from '../lib/openQuestions/index.js';
 import { createTweakGuard } from '../lib/tweakGuard.js';
 import { cleanRuntimeErrors, withRuntimeErrors, withoutRuntimeErrors } from '../lib/runtimeErrors.js';
@@ -1609,9 +1609,13 @@ router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
         if (fetchErr || !project) return res.status(404).json({ error: 'Project not found' });
         if (project.creator_id !== who.userId) return res.status(403).json({ error: 'Forbidden' });
         const closed = () => res.status(409).json({ error: 'That question has already been answered.', code: 'question_closed' });
-        if (project.status !== 'question') return closed();
         const state = await readQuestion(supabase, id);
+        // "Tap to change it" on a build the sweep answered for the person (answerStaleQuestions): the ready app may be rebuilt once with
+        // the option they pick, in the same project.
+        const changing = project.status === 'ready' && Boolean(autoChoice(state));
+        if (project.status !== 'question' && !changing) return closed();
         if (!state || (Number.isInteger(round) && round !== state.round)) return closed();
+        if (changing && (!picked || option === autoChoice(state).chosen)) return res.status(400).json({ error: 'Unknown option.' });
         if (picked && !state.options[option]) return res.status(400).json({ error: 'Unknown option.' });
 
         const pre = costGuard.precheckUser('generate', { req, userId: who.proved ? who.userId : null, internal: who.internal, established: who.established, hold: gate.hold });
@@ -1622,13 +1626,13 @@ router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
 
         let text = typed;
         if (typed) text = (await captureChatSecrets({ text: typed, appId: id, proxyAdmin: req.app.locals.proxyAdmin })).text;
-        const next = answeredState(state, picked ? { option } : { text });
+        const next = changing ? changedState(state, picked ? { option } : { text }) : answeredState(state, picked ? { option } : { text });
 
         // Claim the question: only one answer starts a build (a double tap or a second device gets 409). The build starts now, so
         // created_at moves too: the stuck-build sweep and the failure-rate signal must measure this build, not the time spent deciding.
         const stamp = new Date().toISOString();
         const claim = await supabase.from('projects').update({ status: 'building', build_question: next, created_at: stamp, updated_at: stamp })
-            .eq('id', id).eq('status', 'question').select('id');
+            .eq('id', id).eq('status', changing ? 'ready' : 'question').select('id');
         if (claim.error) { await giveBack(); refuse(res, 'save_failed', claim.error.code); return res.status(500).json({ error: 'Could not start your build. Please try again.' }); }
         if (!claim.data?.length) { await giveBack(); return closed(); }
         await spend.attach(id);
@@ -1701,7 +1705,8 @@ export async function answerStaleQuestions({ now = () => Date.now(), limit = 5, 
                 continue;
             }
             const waited = now() - Date.parse(state.askedAt);
-            const next = { ...answeredState(state, { option: 0 }), autoAnsweredAt: stamp };
+            const waitedLong = now() - Date.parse(state.askedAt) > AUTO_ANSWER_PUSH_MAX_MS;
+            const next = { ...answeredState(state, { option: 0 }), autoAnsweredAt: stamp, ...(!waitedLong && { autoFresh: true }) };
             const claim = await db.from('projects').update({ status: 'building', build_question: next, created_at: stamp, updated_at: stamp })
                 .eq('id', row.id).eq('status', 'question').select('id');
             if (claim.error || !claim.data?.length) continue; // answered a moment ago
@@ -1710,7 +1715,7 @@ export async function answerStaleQuestions({ now = () => Date.now(), limit = 5, 
             progressStart(row.id);
             buildEvents.buildStarted({ projectId: row.id, userId: row.creator_id, source: 'android', prompt, kind: 'answer' });
             appEvents.emit('question_auto_answered', { userId: row.creator_id, props: { ...props, option_index: 0, duration_ms: waited } });
-            const quiet = waited > AUTO_ANSWER_PUSH_MAX_MS ? '?quiet=1' : '';
+            const quiet = waitedLong ? '?quiet=1' : '?auto=1'; // auto: the ready push says the first option was built (autoNoticeText)
             const workerBody = {
                 prompt, userId: row.creator_id, framework: 'react', stream: false, projectId: row.id, callbackSecret: WORKER_SECRET,
                 callbackUrl: `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${row.id}/build-complete${quiet}`,
@@ -1824,7 +1829,8 @@ router.post('/:id/build-complete', async (req, res) => {
             if (userId && req.query.quiet !== '1') { // quiet: a backlog question settled long after the person left (answerStaleQuestions)
                 const { data: proj } = await supabase.from('projects').select('initial_prompt').eq('id', id).single();
                 const shortPrompt = (proj?.initial_prompt || '').substring(0, 40);
-                sendPushToUser(userId, `"${shortPrompt}" is ready!`, 'Tap to open your app', { projectId: id, kind: 'build_ready' }).catch(() => {});
+                const auto = req.query.auto === '1' ? autoChoice(await readQuestion(supabase, id)) : null; // a fresh question answered for them
+                sendPushToUser(userId, `"${shortPrompt}" is ready!`, auto ? autoNoticeText(auto.label) : 'Tap to open your app', { projectId: id, kind: 'build_ready' }).catch(() => {});
             }
         } else {
             // The worker's own message goes to the database only (sanitized), never to the reporter.
@@ -2385,7 +2391,7 @@ router.get('/my', async (req, res) => {
 
         let query = supabase
             .from('projects')
-            .select('id, title, description, creator_id, creator_name, project_type, view_count, play_count, fork_count, like_count, created_at, updated_at, is_public, published_url, preview_url, thumbnail_url, github_repo, status, initial_prompt, creation_method', { count: 'exact' })
+            .select('id, title, description, creator_id, creator_name, project_type, view_count, play_count, fork_count, like_count, created_at, updated_at, is_public, published_url, preview_url, thumbnail_url, github_repo, status, initial_prompt, creation_method, build_question', { count: 'exact' })
             .eq('creator_id', userId);
         // a project waiting for an answer has no app yet: a client that cannot show the question does not list it
         if (!clientCanAsk(req)) query = query.or('status.is.null,status.neq.question');
@@ -2398,7 +2404,11 @@ router.get('/my', async (req, res) => {
         const origin = apiOrigin(req);
         res.json({
             success: true,
-            projects: (data || []).map((p) => withHttpsThumbnail(p, origin)),
+            // autoChoice: a build made from the first option of a question the person left (shown with "Tap to change it" by a client that can ask)
+            projects: (data || []).map(({ build_question: bq, ...p }) => {
+                const auto = p.status === 'ready' && clientCanAsk(req) ? autoChoice(bq) : null;
+                return withHttpsThumbnail(auto ? { ...p, autoChoice: auto } : p, origin);
+            }),
             totalCount: count || 0,
             hasMore: (parsedOffset + parsedLimit) < (count || 0)
         });
@@ -2470,6 +2480,7 @@ router.get('/:id/progress', async (req, res) => {
             const open = await readOpenQuestions(supabase, id);
             if (open) payload.openQuestions = publicQuestions(open, { uiLocale: uiLocaleOf(req) });
         }
+        if (data.status === 'ready' && clientCanAsk(req)) { const auto = autoChoice(await readQuestion(supabase, id)); if (auto) payload.autoChoice = auto; }
         if (data.status !== 'building' && entry) buildProgress.delete(id);
         res.set('Cache-Control', 'no-store');
         res.json(payload);
