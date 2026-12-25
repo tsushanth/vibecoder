@@ -5,14 +5,38 @@
 // Only a client that says it can show a question (body capabilities: ["ask"], and ?ask=1 on reads) is ever asked. Every other client
 // (installed Android versions, the website before this change, iOS, SMS, WhatsApp, scripts) is built exactly as without this feature.
 //
-// Abandoned: a question nobody answered for 24 hours is counted once (question_abandoned).
+// Abandoned: a question nobody answered for 24 hours is counted once (question_abandoned). Since the stale-question sweep below settles
+// Android questions after 30 minutes, this now counts only the other channels.
 
 export const MAX_ROUNDS = 3;             // questions per project; after the third, a typed answer is built without asking again
 export const MAX_ANSWER_CHARS = 1000;
 export const ABANDON_AFTER_MS = 24 * 60 * 60 * 1000;
 export const ASK_LIMITS = Object.freeze({ question: 300, label: 80, result: 240, minOptions: 2, maxOptions: 4 });
 
+// Questions nobody answers. Every answer on record came within 9 minutes of its question (25 Android answers to 25 Dec 2026: median
+// 52 s, 95% within 2.7 min, slowest 8.9 min), so a question still open after 30 minutes will not be answered: the project would wait in "question" for
+// good and the person, who has left, never gets an app. Such a question is settled (answerStaleQuestions in routes/projects.routes.js):
+// the person's latest one is built with its first option, as if they had tapped it; one after which they started another build (the
+// question card's "Edit prompt" or "New app") was answered by that build and is closed instead of built twice.
+// On while asking is on; QUESTION_AUTO_ANSWER=off is the off switch.
+export const AUTO_ANSWER_AFTER_MS = 30 * 60 * 1000;
+// A question older than this when it is settled (the backlog from before this change) is built without the "ready" push.
+export const AUTO_ANSWER_PUSH_MAX_MS = 24 * 60 * 60 * 1000;
+export const SUPERSEDED_REASON = 'QUESTION_SUPERSEDED';
+
 export const askEnabled = (env = process.env) => env.ASK_THEN_BUILD_ENABLED === 'true';
+export const autoAnswerEnabled = (env = process.env) => askEnabled(env) && String(env.QUESTION_AUTO_ANSWER || '').toLowerCase() !== 'off';
+
+/**
+ * What to do with an open question: 'wait' (not stale yet, or not readable), 'close' (the person started another build after it),
+ * or 'build' (build its first option). `state` is the stored build_question; `newer` says whether the creator has a later project.
+ */
+export function staleQuestionAction(state, { newer, now = Date.now() } = {}) {
+    if (!state || typeof state.base !== 'string' || !Array.isArray(state.options) || !state.options[0]?.label) return 'wait';
+    const asked = Date.parse(state.askedAt);
+    if (!Number.isFinite(asked) || now - asked < AUTO_ANSWER_AFTER_MS) return 'wait';
+    return newer ? 'close' : 'build';
+}
 export const clientCanAsk = (req) => (Array.isArray(req?.body?.capabilities) && req.body.capabilities.includes('ask')) || req?.query?.ask === '1';
 /** May this build come back as a question? Only for a client that can show one. */
 export const mayAsk = (req, env) => askEnabled(env) && clientCanAsk(req);

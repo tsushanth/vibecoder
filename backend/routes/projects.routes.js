@@ -87,7 +87,7 @@ import { createChangeLog } from '../lib/changeLog.js';
 import { suggestionPrefs } from '../lib/suggestionPrefsInstance.js';
 import { createTailoredNextSteps } from '../lib/tailoredNextSteps.js';
 import { NOTES_TTL_MS, clientCan, mayNote, mayNextSteps, nextStepsPayload, normalizeNotes, createTtlStore, createAnswerLedger, cleanReply, createPlanMemory, planEnabled, withPlan, PLAN_SYSTEM } from '../lib/collabFlow.js';
-import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion } from '../lib/askFlow.js';
+import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion, autoAnswerEnabled, staleQuestionAction, AUTO_ANSWER_AFTER_MS, AUTO_ANSWER_PUSH_MAX_MS, SUPERSEDED_REASON } from '../lib/askFlow.js';
 import { mayOpen, clientCanOpen, openQuestionsEnabled, normalizeReport, initialState, readOpenQuestions, writeOpenQuestions, publicQuestions, planAnswer, withItem, answerChange, createProjectQueue } from '../lib/openQuestions/index.js';
 import { createTweakGuard } from '../lib/tweakGuard.js';
 import { cleanRuntimeErrors, withRuntimeErrors, withoutRuntimeErrors } from '../lib/runtimeErrors.js';
@@ -1672,6 +1672,67 @@ router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
     }
 });
 
+// Android questions nobody answered (lib/askFlow.js AUTO_ANSWER_AFTER_MS): the person's latest one is built with its first option, the
+// same build a tap on it starts; an older one, followed by another build of theirs, is closed (status failed, reason QUESTION_SUPERSEDED,
+// no build_failed event: nothing failed). A backlog question (older than a day) is built without the "ready" push. At most `limit` rows
+// per run. Never throws. Returns { built, closed }.
+export async function answerStaleQuestions({ now = () => Date.now(), limit = 5, db = supabase } = {}) {
+    const done = { built: 0, closed: 0 };
+    if (!autoAnswerEnabled()) return done;
+    try {
+        const cutoff = new Date(now() - AUTO_ANSWER_AFTER_MS).toISOString();
+        const { data, error } = await db.from('projects').select('id, creator_id, created_at, build_question')
+            .eq('status', 'question').eq('source_channel', 'android').lt('created_at', cutoff).order('created_at', { ascending: true }).limit(limit);
+        if (error || !Array.isArray(data)) return done;
+        for (const row of data) {
+            const state = row.build_question;
+            const later = await db.from('projects').select('id').eq('creator_id', row.creator_id).gt('created_at', row.created_at).limit(1);
+            if (later.error) continue;
+            const action = staleQuestionAction(state, { newer: (later.data || []).some((p) => p.id !== row.id), now: now() });
+            if (action === 'wait') continue;
+            const props = { source: 'android', option_count: state.options.length, count: state.round };
+            const stamp = new Date(now()).toISOString();
+            if (action === 'close') {
+                const closed = await db.from('projects').update({ status: 'failed', error_reason: SUPERSEDED_REASON, build_question: { ...state, closedAt: stamp }, updated_at: stamp })
+                    .eq('id', row.id).eq('status', 'question').select('id');
+                if (closed.error || !closed.data?.length) continue;
+                done.closed++;
+                appEvents.emit('question_superseded', { userId: row.creator_id, props });
+                continue;
+            }
+            const waited = now() - Date.parse(state.askedAt);
+            const next = { ...answeredState(state, { option: 0 }), autoAnsweredAt: stamp };
+            const claim = await db.from('projects').update({ status: 'building', build_question: next, created_at: stamp, updated_at: stamp })
+                .eq('id', row.id).eq('status', 'question').select('id');
+            if (claim.error || !claim.data?.length) continue; // answered a moment ago
+            done.built++;
+            const prompt = composePrompt(next);
+            progressStart(row.id);
+            buildEvents.buildStarted({ projectId: row.id, userId: row.creator_id, source: 'android', prompt, kind: 'answer' });
+            appEvents.emit('question_auto_answered', { userId: row.creator_id, props: { ...props, option_index: 0, duration_ms: waited } });
+            const quiet = waited > AUTO_ANSWER_PUSH_MAX_MS ? '?quiet=1' : '';
+            const workerBody = {
+                prompt, userId: row.creator_id, framework: 'react', stream: false, projectId: row.id, callbackSecret: WORKER_SECRET,
+                callbackUrl: `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${row.id}/build-complete${quiet}`,
+            };
+            const failed = (info) => markProjectFailed(db, row.id, FAIL_CLASS.DISPATCH_ERROR, { path: 'auto_answer', ...info }).catch(() => {});
+            try {
+                const workerRes = await fetchWorkerWithRetry(`${WORKER_URL}/generate`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-worker-secret': WORKER_SECRET }, body: JSON.stringify(workerBody),
+                }, { attempts: 3, timeoutMs: 15000, baseDelayMs: 1000, label: 'auto-answer-dispatch' });
+                if (workerRes.ok) progressAccepted(row.id);
+                else { if (CANNOT_TAKE.has(workerRes.status)) notTaken.set(row.id, true); await failed({ phase: 'auto_answer_dispatch_http', httpStatus: workerRes.status }); }
+            } catch (err) {
+                if (isRejectedDispatch(err)) notTaken.set(row.id, true);
+                await failed({ phase: 'auto_answer_dispatch', errorName: err?.name });
+            }
+        }
+    } catch (e) {
+        console.error(`[auto-answer] sweep stopped: ${e?.message}`);
+    }
+    return done;
+}
+
 // ============================================
 // POST /api/projects/:id/build-complete
 // Callback from worker when a retry build finishes
@@ -1760,7 +1821,7 @@ router.post('/:id/build-complete', async (req, res) => {
                 console.error(`[build-complete] Preview/thumbnail error: ${e.message}`);
             }
 
-            if (userId) {
+            if (userId && req.query.quiet !== '1') { // quiet: a backlog question settled long after the person left (answerStaleQuestions)
                 const { data: proj } = await supabase.from('projects').select('initial_prompt').eq('id', id).single();
                 const shortPrompt = (proj?.initial_prompt || '').substring(0, 40);
                 sendPushToUser(userId, `"${shortPrompt}" is ready!`, 'Tap to open your app', { projectId: id, kind: 'build_ready' }).catch(() => {});

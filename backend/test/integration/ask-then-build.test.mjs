@@ -19,6 +19,7 @@ const matches = (row, filters) => filters.every(([op, col, val]) => {
     if (op === 'is') return (valueOf(row, col) ?? null) === val;
     if (op === 'lt') return String(valueOf(row, col)) < String(val);
     if (op === 'gte') return String(valueOf(row, col)) >= String(val);
+    if (op === 'gt') return String(valueOf(row, col)) > String(val);
     if (op === 'or') return col === 'status.is.null,status.neq.question' && row.status !== 'question';
     return true;
 });
@@ -36,7 +37,7 @@ stubSupabase(supabase, (q) => {
     if (q.single) return hit[0] ? { data: structuredClone(hit[0]), error: null } : { data: null, error: q.maybe ? null : { code: 'PGRST116' } };
     return { data: structuredClone(hit), error: null, count: hit.length };
 });
-const { default: projects } = await import('../../routes/projects.routes.js');
+const { default: projects, answerStaleQuestions } = await import('../../routes/projects.routes.js');
 
 const realFetch = globalThis.fetch; let worker; let sent = []; let srv;
 before(async () => {
@@ -219,4 +220,67 @@ test('a question left unanswered for a day is counted as abandoned once', async 
     assert.equal(await sweepAt(25 * 3600_000), 1);
     assert.equal(await sweepAt(26 * 3600_000), 0);
     assert.equal(named('question_abandoned').length, 1); assert.ok(rows.get(id).build_question.abandonedAt);
+});
+
+// ---------------------------------------------------------------- questions nobody answers (answerStaleQuestions)
+const HOUR = 3600_000;
+const sweepAt = (ms) => quiet(() => answerStaleQuestions({ now: () => Date.now() + ms }));
+const age = (id, ms) => { const r = rows.get(id); const t = (iso) => new Date(Date.parse(iso) - ms).toISOString(); r.created_at = t(r.created_at); r.build_question.askedAt = t(r.build_question.askedAt); };
+
+test('a question left open for 30 minutes is built with its first option, in the same project, once', async () => {
+    const { id, userId } = await asked();
+    assert.equal(rows.get(id).source_channel, 'android');
+    assert.deepEqual(await sweepAt(10 * 60_000), { built: 0, closed: 0 }, 'not before 30 minutes');
+    const n = sent.length;
+    assert.deepEqual(await sweepAt(31 * 60_000), { built: 1, closed: 0 });
+    await until(() => sent.length > n);
+    const body = sent.at(-1);
+    assert.equal(body.projectId, id); assert.equal(body.userId, userId);
+    assert.ok(body.prompt.startsWith(REQUEST) && body.prompt.includes('The person chose: Checklist'), body.prompt);
+    assert.equal('ask' in body, false, 'a chosen option is never asked about again');
+    assert.equal(new URL(body.callbackUrl).search, '', 'a fresh question still gets the ready push');
+    assert.equal(rows.get(id).status, 'building'); assert.ok(rows.get(id).build_question.autoAnsweredAt);
+    await settle();
+    const [auto] = named('question_auto_answered');
+    assert.equal(auto.props.option_index, 0); assert.equal(auto.props.option_count, 2); assert.ok(auto.props.duration_ms >= 30 * 60_000);
+    assert.equal(named('build_started').at(-1).props.build_kind, 'answer');
+    assert.deepEqual(await sweepAt(40 * 60_000), { built: 0, closed: 0 }, 'settled once');
+    // the person can still not answer it twice: the question is gone
+    assert.equal((await post(`/api/projects/${id}/answer`, { userId, option: 1, round: 1 }, ANDROID_NEW.headers)).status, 409);
+});
+
+test('an older question followed by another build of the same person is closed, not built; their latest one is built', async () => {
+    const userId = newUser();
+    const first = await asked(userId);
+    age(first.id, 5 * 60_000); // they tapped "Edit prompt" and sent it again a few minutes later
+    const second = await asked(userId);
+    const n = sent.length;
+    assert.deepEqual(await sweepAt(31 * 60_000), { built: 1, closed: 1 });
+    assert.equal(rows.get(first.id).status, 'failed'); assert.equal(rows.get(first.id).error_reason, 'QUESTION_SUPERSEDED');
+    assert.equal(rows.get(second.id).status, 'building');
+    await until(() => sent.length > n);
+    assert.equal(sent.length, n + 1); assert.equal(sent.at(-1).projectId, second.id);
+    assert.equal(named('question_superseded').length, 1); assert.equal(named('build_failed').length, 0, 'closing is not a failure');
+});
+
+test('a backlog question (older than a day) is built without the ready push', async () => {
+    const { id } = await asked();
+    age(id, 3 * 24 * HOUR);
+    const n = sent.length;
+    assert.equal((await sweepAt(0)).built, 1);
+    await until(() => sent.length > n);
+    assert.equal(new URL(sent.at(-1).callbackUrl).searchParams.get('quiet'), '1');
+});
+
+test('off switch, other channels and a refused dispatch', async () => {
+    const a = await asked();
+    process.env.QUESTION_AUTO_ANSWER = 'off';
+    try { assert.deepEqual(await sweepAt(HOUR), { built: 0, closed: 0 }); } finally { delete process.env.QUESTION_AUTO_ANSWER; }
+    assert.equal(rows.get(a.id).status, 'question');
+    rows.get(a.id).source_channel = 'telegram';
+    assert.deepEqual(await sweepAt(HOUR), { built: 0, closed: 0 }, 'only Android questions');
+    rows.get(a.id).source_channel = 'android';
+    worker = () => new Response('{}', { status: 503 });
+    assert.equal((await sweepAt(HOUR)).built, 1);
+    await until(() => rows.get(a.id).status === 'failed');
 });

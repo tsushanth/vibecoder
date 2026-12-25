@@ -6,7 +6,7 @@ import express from 'express';
 import cors from 'cors';
 import subscriptionsRoutes from './routes/subscriptions.routes.js';
 import revenuecatWebhookRoutes from './routes/revenuecat.routes.js';
-import projectsRoutes from './routes/projects.routes.js';
+import projectsRoutes, { answerStaleQuestions } from './routes/projects.routes.js';
 import generateAuthRoutes from './routes/generateAuth.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import eventsRoutes from './routes/events.routes.js';
@@ -284,3 +284,5 @@ if (process.env.NODE_ENV !== 'test') startAutopilotSweep(autopilot);
 
 // Questions asked before a build and left unanswered for a day are counted once (lib/askFlow.js). Only while the feature is on.
 if (process.env.NODE_ENV !== 'test' && askEnabled()) { const t = setInterval(createAskSweep({ client: supabase, emit: appEvents.emit }), 30 * 60_000); t.unref?.(); }
+// Android questions still open after 30 minutes are settled: the latest built with its first option, older ones closed (routes/projects.routes.js).
+if (process.env.NODE_ENV !== 'test' && askEnabled()) { const t = setInterval(() => { void answerStaleQuestions(); }, 5 * 60_000); t.unref?.(); }
