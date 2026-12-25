@@ -643,4 +643,5 @@
     <string name="lc_x_limits">Дневните ограничувања се премногу ниски</string>
     <string name="lc_x_not_useful">Не ми требаше</string>
     <string name="lc_x_privacy">Загриженост за приватноста</string>
+    <string name="auto_answer_notice">Не одговоривте, па ја направивме првата опција: %1$s. Допрете за да ја промените.</string>
 </resources>

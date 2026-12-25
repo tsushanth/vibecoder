@@ -643,4 +643,5 @@
     <string name="lc_x_limits">سقف‌های روزانه خیلی کم است</string>
     <string name="lc_x_not_useful">به آن نیاز نداشتم</string>
     <string name="lc_x_privacy">نگرانی‌های حریم خصوصی</string>
+    <string name="auto_answer_notice">پاسخ ندادید، پس گزینهٔ اول را ساختیم: %1$s. برای تغییر آن ضربه بزنید.</string>
 </resources>

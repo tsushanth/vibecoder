@@ -655,4 +655,5 @@
     <string name="lc_x_limits">Денні ліміти занадто низькі</string>
     <string name="lc_x_not_useful">Мені це не було потрібно</string>
     <string name="lc_x_privacy">Питання конфіденційності</string>
+    <string name="auto_answer_notice">Ви не відповіли, тому ми створили перший варіант: %1$s. Торкніться, щоб змінити.</string>
 </resources>

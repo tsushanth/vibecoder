@@ -643,4 +643,5 @@
     <string name="lc_x_limits">Kufijtë ditorë janë shumë të ulët</string>
     <string name="lc_x_not_useful">Nuk më duhej</string>
     <string name="lc_x_privacy">Shqetësime për privatësinë</string>
+    <string name="auto_answer_notice">Nuk u përgjigjët, prandaj ndërtuam opsionin e parë: %1$s. Prekni për ta ndryshuar.</string>
 </resources>

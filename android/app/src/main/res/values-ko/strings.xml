@@ -701,4 +701,5 @@
     <string name="lc_x_limits">일일 한도가 너무 낮아요</string>
     <string name="lc_x_not_useful">필요하지 않았어요</string>
     <string name="lc_x_privacy">개인정보가 걱정돼요</string>
+    <string name="auto_answer_notice">답변하지 않으셔서 첫 번째 옵션으로 만들었습니다: %1$s. 탭하여 변경하세요.</string>
 </resources>

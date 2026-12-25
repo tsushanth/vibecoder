@@ -643,4 +643,5 @@
     <string name="lc_x_limits">Daaglikse limiete is te laag</string>
     <string name="lc_x_not_useful">Ek het dit nie nodig gehad nie</string>
     <string name="lc_x_privacy">Privaatheidskwessies</string>
+    <string name="auto_answer_notice">Jy het nie geantwoord nie, so ons het die eerste opsie gebou: %1$s. Tik om dit te verander.</string>
 </resources>

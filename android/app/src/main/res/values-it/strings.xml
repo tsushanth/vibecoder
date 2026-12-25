@@ -703,4 +703,5 @@
     <string name="lc_x_limits">I limiti giornalieri sono troppo bassi</string>
     <string name="lc_x_not_useful">Non mi serviva</string>
     <string name="lc_x_privacy">Dubbi sulla privacy</string>
+    <string name="auto_answer_notice">Non hai risposto, quindi abbiamo creato la prima opzione: %1$s. Tocca per cambiarla.</string>
 </resources>

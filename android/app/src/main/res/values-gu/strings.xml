@@ -643,4 +643,5 @@
     <string name="lc_x_limits">દૈનિક મર્યાદા ખૂબ ઓછી છે</string>
     <string name="lc_x_not_useful">મને તેની જરૂર નહોતી</string>
     <string name="lc_x_privacy">ગોપનીયતાની ચિંતા</string>
+    <string name="auto_answer_notice">તમે જવાબ ન આપ્યો, તેથી અમે પહેલો વિકલ્પ બનાવ્યો: %1$s. બદલવા માટે ટૅપ કરો.</string>
 </resources>

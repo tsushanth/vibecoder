@@ -643,4 +643,5 @@
     <string name="lc_x_limits">Eguneko mugak baxuegiak dira</string>
     <string name="lc_x_not_useful">Ez nuen behar</string>
     <string name="lc_x_privacy">Pribatutasun kezkak</string>
+    <string name="auto_answer_notice">Ez duzu erantzun; beraz, lehen aukera sortu dugu: %1$s. Sakatu aldatzeko.</string>
 </resources>

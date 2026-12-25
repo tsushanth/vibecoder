@@ -655,4 +655,5 @@
     <string name="lc_x_limits">A napi korlátok túl alacsonyak</string>
     <string name="lc_x_not_useful">Nem volt rá szükségem</string>
     <string name="lc_x_privacy">Adatvédelmi aggályok</string>
+    <string name="auto_answer_notice">Nem válaszoltál, ezért az első lehetőséget készítettük el: %1$s. Koppints a módosításhoz.</string>
 </resources>

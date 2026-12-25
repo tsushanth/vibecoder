@@ -217,7 +217,8 @@ fun AppsScreen(
                             onClick = { onProjectClick(project.id) },
                             onDelete = { viewModel.deleteProject(project.id) },
                             onRetry = null,
-                            visits = uiState.visits[project.id]
+                            visits = uiState.visits[project.id],
+                            onChangeChoice = { option -> viewModel.changeAutoChoice(project.id, option) }
                         )
                     }
 

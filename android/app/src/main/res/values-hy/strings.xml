@@ -643,4 +643,5 @@
     <string name="lc_x_limits">Օրական սահմանաչափերը շատ ցածր են</string>
     <string name="lc_x_not_useful">Ինձ դա պետք չէր</string>
     <string name="lc_x_privacy">Գաղտնիության մտահոգություններ</string>
+    <string name="auto_answer_notice">Դուք չպատասխանեցիք, ուստի ստեղծեցինք առաջին տարբերակը՝ %1$s։ Հպեք՝ փոխելու համար։</string>
 </resources>

@@ -703,4 +703,5 @@
     <string name="lc_x_limits">Batas harian terlalu rendah</string>
     <string name="lc_x_not_useful">Saya tidak membutuhkannya</string>
     <string name="lc_x_privacy">Masalah privasi</string>
+    <string name="auto_answer_notice">Anda tidak menjawab, jadi kami membuat opsi pertama: %1$s. Ketuk untuk mengubahnya.</string>
 </resources>

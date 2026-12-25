@@ -643,4 +643,5 @@
     <string name="lc_x_limits">De daglige grænser er for lave</string>
     <string name="lc_x_not_useful">Jeg havde ikke brug for det</string>
     <string name="lc_x_privacy">Bekymringer om privatliv</string>
+    <string name="auto_answer_notice">Du svarede ikke, så vi byggede den første mulighed: %1$s. Tryk for at ændre den.</string>
 </resources>

@@ -643,4 +643,5 @@
     <string name="lc_x_limits">Kunlik limitlar juda past</string>
     <string name="lc_x_not_useful">Menga kerak emas edi</string>
     <string name="lc_x_privacy">Maxfiylik bo‘yicha xavotirlar</string>
+    <string name="auto_answer_notice">Siz javob bermadingiz, shuning uchun birinchi variantni yaratdik: %1$s. O‘zgartirish uchun bosing.</string>
 </resources>

@@ -643,4 +643,5 @@
     <string name="lc_x_limits">Imikhawulo yansuku zonke iphansi kakhulu</string>
     <string name="lc_x_not_useful">Bengingakudingi</string>
     <string name="lc_x_privacy">Ukukhathazeka ngobumfihlo</string>
+    <string name="auto_answer_notice">Awuphendulanga, ngakho sakhe inketho yokuqala: %1$s. Thepha ukuze uyishintshe.</string>
 </resources>

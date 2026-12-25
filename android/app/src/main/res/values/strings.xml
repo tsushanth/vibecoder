@@ -705,4 +705,6 @@
     <string name="lc_x_limits">Daily limits are too low</string>
     <string name="lc_x_not_useful">I did not need it</string>
     <string name="lc_x_privacy">Privacy concerns</string>
+    <!-- Owner-approved 25 Dec 2026: on the card of an app built from the first option of a question the person left. %1$s = that option. -->
+    <string name="auto_answer_notice">You didn\'t answer, so we built the first option: %1$s. Tap to change it.</string>
 </resources>

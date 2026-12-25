@@ -655,4 +655,5 @@
     <string name="lc_x_limits">Τα ημερήσια όρια είναι πολύ χαμηλά</string>
     <string name="lc_x_not_useful">Δεν το χρειαζόμουν</string>
     <string name="lc_x_privacy">Ανησυχίες για το απόρρητο</string>
+    <string name="auto_answer_notice">Δεν απαντήσατε, οπότε φτιάξαμε την πρώτη επιλογή: %1$s. Πατήστε για να την αλλάξετε.</string>
 </resources>

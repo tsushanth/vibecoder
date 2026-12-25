@@ -643,4 +643,5 @@
     <string name="lc_x_limits">Vikomo vya kila siku ni vidogo mno</string>
     <string name="lc_x_not_useful">Sikuhitaji</string>
     <string name="lc_x_privacy">Wasiwasi wa faragha</string>
+    <string name="auto_answer_notice">Hukujibu, kwa hivyo tumejenga chaguo la kwanza: %1$s. Gusa ili kubadilisha.</string>
 </resources>

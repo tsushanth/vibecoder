@@ -643,4 +643,5 @@
     <string name="lc_x_limits">Дзённыя ліміты занадта нізкія</string>
     <string name="lc_x_not_useful">Мне гэта не было патрэбна</string>
     <string name="lc_x_privacy">Пытанні прыватнасці</string>
+    <string name="auto_answer_notice">Вы не адказалі, таму мы стварылі першы варыянт: %1$s. Націсніце, каб змяніць.</string>
 </resources>

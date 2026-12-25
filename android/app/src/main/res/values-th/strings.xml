@@ -701,4 +701,5 @@
     <string name="lc_x_limits">ขีดจำกัดรายวันต่ำเกินไป</string>
     <string name="lc_x_not_useful">ฉันไม่ได้ต้องการมัน</string>
     <string name="lc_x_privacy">กังวลเรื่องความเป็นส่วนตัว</string>
+    <string name="auto_answer_notice">คุณไม่ได้ตอบ เราจึงสร้างตัวเลือกแรกให้: %1$s แตะเพื่อเปลี่ยน</string>
 </resources>
