@@ -72,4 +72,26 @@ class LifecycleSenderTest {
         assertEquals(SendOutcome.DROP, LifecycleSender(base, "KEY12345", fake).post("/v1/signal", "x".repeat(4097)))
         assertTrue(fake.calls.isEmpty())
     }
+
+    @Test fun `device extras are added to heartbeat and signal bodies but never to delete`() {
+        val fake = Fake()
+        try {
+            LifecycleSender.extras = { mapOf("device_model" to "OnePlus OnePlus8Pro", "sdk_int" to 30, "installer" to null, "robot_suspect" to true, "app" to "evil") }
+            val s = LifecycleSender(base, "key-123", fake)
+            s.post(LifecycleSender.SIGNAL, """{"type":"event","app":"vibebuild"}""")
+            val o = org.json.JSONObject(fake.calls.last().third)
+            assertEquals("OnePlus OnePlus8Pro", o.getString("device_model"))
+            assertEquals(30, o.getInt("sdk_int"))
+            assertTrue(o.isNull("installer"))
+            assertTrue(o.getBoolean("robot_suspect"))
+            assertEquals("vibebuild", o.getString("app"))
+            s.post(LifecycleSender.DELETE, """{"app":"vibebuild","iid":"x"}""")
+            assertFalse(fake.calls.last().third.contains("device_model"))
+            LifecycleSender.extras = { throw IllegalStateException() }
+            s.post(LifecycleSender.SIGNAL, """{"a":1}""")
+            assertEquals("""{"a":1}""", fake.calls.last().third)
+        } finally {
+            LifecycleSender.extras = null
+        }
+    }
 }

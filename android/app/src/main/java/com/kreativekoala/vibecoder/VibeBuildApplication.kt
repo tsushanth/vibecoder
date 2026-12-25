@@ -35,6 +35,8 @@ class VibeBuildApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Device facts on every lifecycle heartbeat and signal (robot filtering, owner 2026-12-25). Evaluated on the sender's thread.
+        com.kreativekoala.vibecoder.lifecycle.LifecycleSender.extras = { com.kreativekoala.ratingkit.DeviceTags.fields(this) }
         FailureReporter.init(this, "vibebuild", "afr_271ab956be760e9f9b82ef912577ed22", BuildConfig.VERSION_NAME)
         NotificationHelper.createChannel(this)
         // Install lifecycle record + short questions: inert unless the switch, endpoint, key and the person's Allow are all present (default OFF).
