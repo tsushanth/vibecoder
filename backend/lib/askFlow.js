@@ -106,7 +106,18 @@ export function autoChoice(state) {
 /** The person changed the option the sweep chose: the automatic answer is replaced by theirs, and it cannot be changed again here. */
 export function changedState(state, { option, text }, { now = Date.now() } = {}) {
     const kept = { ...state, answers: (state.answers || []).slice(0, -1) };
-    return { ...answeredState(kept, { option, text }), changedAt: new Date(now).toISOString() };
+    return { ...answeredState(kept, { option, text }), changedAt: new Date(now).toISOString(), answersBeforeChange: state.answers || [] };
+}
+
+/**
+ * A change of option whose rebuild did not finish: the app that was built before is still in the row (bundle untouched until a new one
+ * is ready), so the project goes back to it, ready and listed, with the automatic answer and "Tap to change it" as before.
+ * Returns the state to store, or null when this is not such a change (then the build fails as any other).
+ */
+export function restoredAfterFailedChange(state, { now = Date.now() } = {}) {
+    if (!state?.changedAt || !Array.isArray(state.answersBeforeChange)) return null;
+    const { changedAt, answersBeforeChange, ...rest } = state;
+    return { ...rest, answers: answersBeforeChange, changeFailedAt: new Date(now).toISOString() };
 }
 
 /** What a client that can show the question gets. */

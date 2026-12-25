@@ -26,7 +26,7 @@ test('sanitizeReason masks quotes, urls, emails, uuids and long tokens, and caps
 test('markProjectFailed: reports once before writing, writes status then reason; an unknown class becomes UNKNOWN', async () => {
     const seen = []; const ops = [];
     _deps.report = (f, e, c) => seen.push([f, e.message, c]);
-    const db = client((q) => { ops.push(q.payload); return { data: null, error: null }; });
+    const db = client((q) => { if (q.op === 'select') return { data: [], error: null }; ops.push(q.payload); return { data: null, error: null }; });
     await markProjectFailed(db, 'p1', 'NOT_A_CLASS', { phase: 'x' });
     assert.deepEqual(seen, [['build_failed', 'UNKNOWN', { phase: 'x' }]]);
     assert.deepEqual(ops, [{ status: 'failed' }, { error_reason: 'UNKNOWN' }]);
@@ -36,15 +36,33 @@ test('markProjectFailed: a throwing reporter or a failing reason write never bre
     const ops = []; _resetWarnings(); const w = console.warn; console.warn = () => {};
     try {
         _deps.report = () => { throw new Error('reporter down'); };
-        await markProjectFailed(client((q) => { ops.push(q.payload); return q.payload.error_reason ? { error: { code: 'PGRST204', message: 'Could not find the error_reason column' } } : { error: null }; }), 'p1', 'NO_RESULT');
+        await markProjectFailed(client((q) => { if (q.op === 'select') return { data: [], error: null }; ops.push(q.payload); return q.payload?.error_reason ? { error: { code: 'PGRST204', message: 'Could not find the error_reason column' } } : { error: null }; }), 'p1', 'NO_RESULT');
         assert.deepEqual(ops, [{ status: 'failed' }, { error_reason: 'NO_RESULT' }]);
         ops.length = 0;
-        await markProjectFailed(client((q) => { ops.push(q.payload); return { error: { code: 'XX', message: 'db down' } }; }), 'p1', 'NO_RESULT');
+        await markProjectFailed(client((q) => { if (q.op === 'select') return { data: [], error: null }; ops.push(q.payload); return { error: { code: 'XX', message: 'db down' } }; }), 'p1', 'NO_RESULT');
         assert.deepEqual(ops, [{ status: 'failed' }]);
         ops.length = 0;
-        await markProjectFailed(client((q) => { ops.push(q.payload); if (q.payload.error_reason) throw new Error('boom'); return { error: null }; }), 'p1', 'NO_RESULT');
+        await markProjectFailed(client((q) => { if (q.op === 'select') return { data: [], error: null }; ops.push(q.payload); if (q.payload?.error_reason) throw new Error('boom'); return { error: null }; }), 'p1', 'NO_RESULT');
         assert.equal(ops.length, 2);
     } finally { console.warn = w; }
+});
+
+test('markProjectFailed: a failed change of an automatically chosen option goes back to its ready app (lib/askFlow.js)', async () => {
+    _deps.report = () => {};
+    const ops = [];
+    const state = { base: 'x', question: 'Q', options: [{ label: 'A' }, { label: 'B' }], round: 1, answers: [{ question: 'Q', label: 'B' }], answersBeforeChange: [{ question: 'Q', label: 'A' }], changedAt: 't', autoFresh: true, autoAnsweredAt: 't' };
+    const db = client((q) => {
+        if (q.op === 'select') return { data: [{ id: 'p1', bundle: 'UEsDBA==', build_question: state }, { id: 'p2', bundle: null, build_question: state }, { id: 'p3', bundle: 'x', build_question: { base: 'x' } }], error: null };
+        ops.push([q.payload, q.filters.find((f) => f[0] === 'eq' || f[0] === 'in')?.[2]]);
+        return { data: [{ id: 'p1' }], error: null };
+    });
+    await markProjectFailed(db, ['p1', 'p2', 'p3'], 'WORKER_ERROR');
+    assert.equal(ops[0][0].status, 'ready'); assert.equal(ops[0][1], 'p1');
+    assert.deepEqual(ops[0][0].build_question.answers, [{ question: 'Q', label: 'A' }]);
+    assert.deepEqual(ops[1], [{ status: 'failed' }, ['p2', 'p3']], 'no earlier app, or not a change: failed as before');
+    ops.length = 0;
+    await markProjectFailed(client((q) => (q.op === 'select' ? { data: [{ id: 'p1', bundle: 'UEsDBA==', build_question: state }], error: null } : (ops.push(q.payload), { data: [{ id: 'p1' }], error: null }))), 'p1', 'NO_RESULT');
+    assert.equal(ops.length, 1); assert.equal(ops[0].status, 'ready');
 });
 
 // ---- failure-rate signal ----

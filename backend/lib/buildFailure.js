@@ -12,6 +12,7 @@
  * sanitized (and goes to the database only, never to the reporter).
  */
 import { reportFailure } from './failureReporter.js';
+import { restoredAfterFailedChange } from './askFlow.js';
 
 export const FAIL_CLASS = Object.freeze({
     DISPATCH_ERROR: 'DISPATCH_ERROR',     // the build worker would not take the job (HTTP error, unreachable, quota)
@@ -95,6 +96,11 @@ export async function markProjectFailed(supabase, ids, cls, info = {}) {
         if (!info.alreadyReported) _deps.report('build_failed', new Error(klass), safeContext(info)); // one alert per cause: the caller sent its own
     } catch { /* reporting must never break a status write */ }
 
+    const kept = await keepBuildsBeforeChange(supabase, Array.isArray(ids) ? ids : [ids]);
+    if (kept.size) {
+        ids = Array.isArray(ids) ? ids.filter((id) => !kept.has(id)) : (kept.has(ids) ? null : ids);
+        if (!ids || (Array.isArray(ids) && !ids.length)) return; // every one went back to its ready app
+    }
     const q = supabase.from('projects').update({ status: 'failed' });
     const { error } = await (Array.isArray(ids) ? q.in('id', ids) : q.eq('id', ids));
     if (error) return; // nothing was written; do not claim a reason for a project that is not marked failed
@@ -103,6 +109,25 @@ export async function markProjectFailed(supabase, ids, cls, info = {}) {
     const detail = sanitizeReason(info.message);
     const reason = (detail ? `${klass}: ${detail}` : klass).slice(0, MAX_REASON);
     await writeReason(supabase, ids, reason);
+}
+
+/**
+ * Projects whose failed build was a change of an automatically chosen option (lib/askFlow.js restoredAfterFailedChange): they go back to
+ * the ready app they had instead of failing. Returns the ids put back. Never throws (on any error, nothing is put back).
+ */
+async function keepBuildsBeforeChange(supabase, ids) {
+    const kept = new Set();
+    try {
+        const { data, error } = await supabase.from('projects').select('id, bundle, build_question').in('id', ids);
+        if (error || !Array.isArray(data)) return kept;
+        for (const row of data) {
+            const restored = row?.bundle ? restoredAfterFailedChange(row.build_question) : null;
+            if (!restored) continue;
+            const back = await supabase.from('projects').update({ status: 'ready', build_question: restored, updated_at: new Date().toISOString() }).eq('id', row.id).select('id');
+            if (!back.error && back.data?.length) kept.add(row.id);
+        }
+    } catch { /* fall through: marked failed as before */ }
+    return kept;
 }
 
 /** Test hook: lets a test see the once-per-process warning again. */
