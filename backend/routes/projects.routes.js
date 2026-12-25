@@ -58,6 +58,7 @@ import { topUpSuggestionPool } from '../lib/suggestionPool.js';
 import { registerDeployedApp } from '../services/appRegistry.js';
 import { captureChatSecrets, redactForLog } from '../services/chatSecrets.js';
 import { denyUnlessActor, denyUnlessCostActor, noteStrictIdentity } from '../lib/actAs.js';
+import { collabAllows } from '../lib/collab.js'; // project collaboration, flag PROJECT_COLLAB (off: always false, nothing else runs)
 import { resolveGenerateIdentity, generateAuthMode, isInternalRequest } from '../lib/generateAuth.js';
 import { costGuard, sendRefusal, isEstablished } from '../lib/costGuard.js';
 import { lookupUser, verifiedUserId } from '../lib/verifiedUser.js';
@@ -1500,7 +1501,7 @@ router.post('/:id/retry', watchBuild('retry'), async (req, res) => {
             .single();
 
         if (fetchErr || !project) return res.status(404).json({ error: 'Project not found' });
-        if (project.creator_id !== userId) return res.status(403).json({ error: 'Forbidden' });
+        if (project.creator_id !== userId && !(await collabAllows(req, project, userId, 'retry'))) return res.status(403).json({ error: 'Forbidden' });
         if (project.status !== 'failed') return res.status(400).json({ error: 'Project is not in failed state' });
         if (!project.initial_prompt) return res.status(400).json({ error: 'No prompt to retry' });
         const cost = await denyCost(req, res, 'retry', userId, { hold: gate });
@@ -2453,7 +2454,7 @@ router.post('/:id/export-apk', async (req, res) => {
             .single();
 
         if (error || !project) return res.status(404).json({ error: 'Project not found' });
-        if (project.creator_id !== userId) return res.status(403).json({ error: 'Not your project' });
+        if (project.creator_id !== userId && !(await collabAllows(req, project, userId, 'export_apk'))) return res.status(403).json({ error: 'Not your project' });
         if ((await denyCost(req, res, 'apk', null, { hold: gate })).denied) return;
         tracked = userId;
         appEvents.emit('export_started', { userId, props: { source } });
@@ -2781,7 +2782,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
             return res.status(404).json({ error: 'Project not found' });
         }
 
-        if (project.creator_id !== userId) {
+        if (project.creator_id !== userId && !(await collabAllows(req, project, userId, 'tweak'))) {
             console.log(`[tweak] Not owner: user=${userId}, creator=${project.creator_id}`);
             return res.status(403).json({ error: 'Only the project creator can tweak this project' });
         }
@@ -3338,7 +3339,7 @@ router.post('/:id/revert/:sha', async (req, res) => {
             return res.status(404).json({ error: 'Project not found' });
         }
 
-        if (project.creator_id !== userId) {
+        if (project.creator_id !== userId && !(await collabAllows(req, project, userId, 'revert'))) {
             return res.status(403).json({ error: 'Only the project creator can revert' });
         }
 
@@ -3461,7 +3462,7 @@ router.patch('/:id', async (req, res) => {
             .eq('id', id)
             .single();
         if (projectError || !project) return res.status(404).json({ error: 'Project not found' });
-        if (project.creator_id !== userId) return res.status(403).json({ error: 'Only the project creator can change this project' });
+        if (project.creator_id !== userId && !(await collabAllows(req, project, userId, 'is_public' in update.fields ? 'visibility' : 'rename'))) return res.status(403).json({ error: 'Only the project creator can change this project' });
 
         const { data, error } = await supabase
             .from('projects')
