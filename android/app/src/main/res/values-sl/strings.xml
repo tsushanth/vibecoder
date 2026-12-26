@@ -644,4 +644,5 @@
     <string name="lc_x_not_useful">Nisem ga potreboval(a)</string>
     <string name="lc_x_privacy">Skrbi glede zasebnosti</string>
     <string name="auto_answer_notice">Niste odgovorili, zato smo ustvarili prvo možnost: %1$s. Tapnite, da jo spremenite.</string>
+    <string name="notif_ready_body">Gradnja »%1$s« je končana. Dotaknite se, da odprete.</string>
 </resources>

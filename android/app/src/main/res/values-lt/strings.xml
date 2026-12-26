@@ -644,4 +644,5 @@
     <string name="lc_x_not_useful">Man to nereikėjo</string>
     <string name="lc_x_privacy">Susirūpinimas dėl privatumo</string>
     <string name="auto_answer_notice">Neatsakėte, todėl sukūrėme pirmąją parinktį: %1$s. Bakstelėkite, kad pakeistumėte.</string>
+    <string name="notif_ready_body">„%1$s“ kūrimas baigtas. Palieskite, kad atidarytumėte.</string>
 </resources>

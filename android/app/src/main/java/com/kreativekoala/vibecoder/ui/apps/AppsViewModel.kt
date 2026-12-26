@@ -71,8 +71,8 @@ class AppsViewModel @Inject constructor(
                 if (newlyReady.isNotEmpty()) {
                     NotificationHelper.showGenerationComplete(
                         appContext,
-                        title = appContext.appString(R.string.notif_project_ready_title, newlyReady.first().title),
-                        body = appContext.appString(R.string.notif_project_ready_body),
+                        title = com.kreativekoala.vibecoder.util.ReadyNotice.title(appContext),
+                        body = com.kreativekoala.vibecoder.util.ReadyNotice.body(appContext, com.kreativekoala.vibecoder.util.ReadyNotice.appName(newlyReady.first().title, null)),
                         projectId = newlyReady.first().id
                     )
                 }
@@ -132,8 +132,8 @@ class AppsViewModel @Inject constructor(
                         if (project.status == "ready") {
                             NotificationHelper.showGenerationComplete(
                                 appContext,
-                                title = appContext.appString(R.string.notif_project_ready_title, project.title),
-                                body = appContext.appString(R.string.notif_project_ready_body),
+                                title = com.kreativekoala.vibecoder.util.ReadyNotice.title(appContext),
+                                body = com.kreativekoala.vibecoder.util.ReadyNotice.body(appContext, com.kreativekoala.vibecoder.util.ReadyNotice.appName(project.title, null)),
                                 projectId = projectId
                             )
                         }

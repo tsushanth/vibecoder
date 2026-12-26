@@ -702,4 +702,5 @@
     <string name="lc_x_not_useful">Saya tidak memerlukannya</string>
     <string name="lc_x_privacy">Kebimbangan privasi</string>
     <string name="auto_answer_notice">Anda tidak menjawab, jadi kami membina pilihan pertama: %1$s. Ketik untuk menukarnya.</string>
+    <string name="notif_ready_body">“%1$s” selesai dibina. Ketik untuk membukanya.</string>
 </resources>

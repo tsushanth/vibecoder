@@ -656,4 +656,5 @@
     <string name="lc_x_not_useful">En tarvinnut sitä</string>
     <string name="lc_x_privacy">Yksityisyyshuolet</string>
     <string name="auto_answer_notice">Et vastannut, joten rakensimme ensimmäisen vaihtoehdon: %1$s. Muuta napauttamalla.</string>
+    <string name="notif_ready_body">Kohteen ”%1$s” koonti valmistui. Avaa napauttamalla.</string>
 </resources>
