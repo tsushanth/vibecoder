@@ -20,7 +20,7 @@ import crypto from 'crypto';
 import zlib from 'zlib';
 import { checkBuildPathReady } from './brokerReady.js';
 import { cliBuildsEnabled, cliSpawnOptions, CLI_DISABLED_ERROR } from './lib/cli.js';
-import { OpenRouterClient } from './lib/llm.js';
+import { OpenRouterClient, OpenAIDirectClient, ModelRouter } from './lib/llm.js';
 import { generateApp, CHANGE_SLOW_MS, CHANGE_TOO_LONG_MESSAGE, ranOutOfTime } from './lib/generate.js';
 import { createDayLedger as createToolLoopLedger, generateOrLoop, toolLoopConfig } from './lib/toolloop.js';
 import { makeEventLogger } from './lib/events.js';
@@ -86,10 +86,22 @@ const DIRECT_FALLBACK_MIN_MS = Math.max(0, parseInt(process.env.DIRECT_FALLBACK_
 // deepseek before kimi (25 Dec 2026): with openai/* refused for the whole account (lib/llm.js ACCOUNT_REFUSAL), kimi led and timed out
 // at 150 s on 17 of 38 changes that day (it spends the reply budget reasoning on large apps and comes back empty), leaving deepseek too
 // little time. deepseek answered the same failing change in 18 s when asked first.
-const DIRECT_MODELS = (process.env.DIRECT_MODELS || 'openai/gpt-5.6-luna,deepseek/deepseek-v4-pro,moonshotai/kimi-k2.7-code').split(',').map((m) => m.trim()).filter(Boolean);
-const directLlm = process.env.OPENROUTER_API_KEY
+// openai-direct/ (lib/llm.js ModelRouter): the same luna straight from OpenAI with OPENAI_DIRECT_API_KEY (owner Yes 25 Dec), tried when the
+// OpenRouter route is refused or failing. Without that key the route counts as open and is skipped, so the order is as before.
+const DIRECT_MODELS = (process.env.DIRECT_MODELS || 'openai/gpt-5.6-luna,openai-direct/gpt-5.6-luna,deepseek/deepseek-v4-pro,moonshotai/kimi-k2.7-code').split(',').map((m) => m.trim()).filter(Boolean);
+const openRouterLlm = process.env.OPENROUTER_API_KEY
     ? new OpenRouterClient({ apiKey: process.env.OPENROUTER_API_KEY, baseUrl: OPENROUTER_BASE_URL, dailyBudgetUsd: parseFloat(process.env.DIRECT_DAILY_BUDGET_USD || '5') })
     : null;
+// one daily budget (DIRECT_DAILY_BUDGET_USD) across both routes
+const openAiDirectLlm = openRouterLlm && process.env.OPENAI_DIRECT_API_KEY
+    ? new OpenAIDirectClient({ apiKey: process.env.OPENAI_DIRECT_API_KEY, dailyBudgetUsd: openRouterLlm.dailyBudgetUsd, ledger: openRouterLlm.ledger })
+    : null;
+// One llm_call line per model call (route, model, ok, cost, tokens, time; never the prompt or reply). Set after logEvent exists below.
+let onLlmCall = () => {};
+const directLlm = openRouterLlm ? new ModelRouter({ openrouter: openRouterLlm, openai: openAiDirectLlm, onCall: (f) => onLlmCall(f) }) : null;
+// Test flag (worker secret required, like every build route): routeTest "skip-openrouter" treats the OpenRouter openai/* models as open for
+// that one build, so the direct route can be checked live without touching production traffic.
+const skipFor = (routeTest) => (routeTest === 'skip-openrouter' ? (m) => typeof m === 'string' && m.startsWith('openai/') : null);
 const VISION_MODELS = visionModelSet();
 // One small model call per build writes a plain line per real stage for this app, in the request's language (lib/progressText.js).
 // Off unless PROGRESS_TEXT_ENABLED is exactly "true". PROGRESS_TEXT_MODEL picks the model (default: the first build model).
@@ -167,12 +179,14 @@ const CHECK_LOOP_LEDGER = createDayLedger();
 const TOOL_LOOP = toolLoopConfig();
 const TOOL_LOOP_LEDGER = createToolLoopLedger();
 const logEvent = makeEventLogger({ file: process.env.OUTCOME_LOG || path.join(path.dirname(new URL(import.meta.url).pathname), 'outcomes.jsonl') });
+onLlmCall = (f) => logEvent('llm_call', f);
 
-function useDirect() {
+function useDirect(routeTest = null) {
+    if (routeTest && directLlm) return true; // a route test is a direct build by definition
     return !!directLlm && DIRECT_PERCENT > 0 && Math.random() * 100 < DIRECT_PERCENT;
 }
 
-async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, open = false, notes = false, answer = false, nochange = false, words = null, requestId = null, stages = null, knowledge = null, userId = null }) {
+async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, open = false, notes = false, answer = false, nochange = false, words = null, requestId = null, stages = null, knowledge = null, userId = null, routeTest = null }) {
     let existing = null;
     let oversize = false; // over the whole-project limit: only the tool loop can take it
     let packConfig = null; // generation: there is no platform config; an edit is checked against the project's own
@@ -213,7 +227,8 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     const checkDraft = extras.wrapCheck(plan ? async (files, at) => plan.check(files, await checks(files), at?.pass) : checks);
     // each check and model call also reports the build's real stage (lib/buildStage.js); nothing else changes
     const check = stages ? stages.wrapCheck(checkDraft) : checkDraft;
-    const llm = extras.wrapLlm(stages ? stages.wrapLlm(directLlm) : directLlm); // open questions: the reply's <open_questions> block is read
+    const buildLlm = directLlm.view({ fields: { requestId, kind }, skip: skipFor(routeTest) });
+    const llm = extras.wrapLlm(stages ? stages.wrapLlm(buildLlm) : buildLlm); // open questions: the reply's <open_questions> block is read
     const scan = (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) });
     const deadlineMs = parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10);
     const deadline = Date.now() + deadlineMs;
@@ -236,7 +251,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     r.files = extras.finish(r.files);
     // the self-test (lib/selftest.js, SELF_TEST_ENABLED): a new app used at phone size, one repair when something failed, and the list
     // of what passed, failed and could not be tried; when it runs, the flow check below stands aside (its note would repeat it)
-    const tested = await extras.selfTest({ files: r.files, forRun: (f) => filesForRun(f, { packs: PACK_ON, verify: VERIFY_ON, vibe: VIBE_ON, authCode: AUTH_CODE_ON }), repair: directLlm ? { llm, model: DIRECT_MODELS[0], rules, prompt: safePrompt, check, scan } : null });
+    const tested = await extras.selfTest({ files: r.files, forRun: (f) => filesForRun(f, { packs: PACK_ON, verify: VERIFY_ON, vibe: VIBE_ON, authCode: AUTH_CODE_ON }), repair: directLlm ? { llm, model: DIRECT_MODELS.find((m) => !llm.isOpen?.(m)) || DIRECT_MODELS[0], rules, prompt: safePrompt, check, scan } : null });
     if (tested.files !== r.files) { const again = plan?.finish(tested.files); r.files = extras.finish(again ? again.files : tested.files); delete r.unchanged; }
     const flow = await extras.verify(r.files, filesForRun(r.files, { packs: PACK_ON, verify: VERIFY_ON, vibe: VIBE_ON, authCode: AUTH_CODE_ON }));
     let shipped = injectPhotos(injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null, authCode: AUTH_CODE_ON, authGoogle: AUTH_GOOGLE_ON, maker: MAKER_ON }), { hooks: PACK_HOOKS, enabled: PACK_ON }), { enabled: DESIGN_ON });
@@ -608,7 +623,7 @@ app.get('/ai-images/stats', authMiddleware, (req, res) => res.json({ enabled: AI
 app.get('/health', (req, res) => {
     let cliAvailable = false, cliPath = '';
     try { cliPath = findClaudeCLI(); cliAvailable = true; } catch {}
-    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, signInCode: AUTH_CODE_ON, signInGoogle: AUTH_GOOGLE_ON, makerRole: MAKER_ON, adminGuard: ADMIN_ON, designRules: DESIGN_ON, backendRules: BACKEND_RULES_ON, editChanges: EDIT_CHANGES_ON, toolLoop: TOOL_LOOP.enabled ? { enabled: true, model: TOOL_LOOP.model, maxSteps: TOOL_LOOP.maxSteps, maxUsd: TOOL_LOOP.maxUsd, maxMs: TOOL_LOOP.maxMs } : { enabled: false }, inbox: INBOX_ON, ...extrasFlags(), nextSteps: NEXT_STEPS_ON, progressText: PROGRESS_TEXT_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)) }, vibe: { enabled: VIBE_ON } });
+    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, signInCode: AUTH_CODE_ON, signInGoogle: AUTH_GOOGLE_ON, makerRole: MAKER_ON, adminGuard: ADMIN_ON, designRules: DESIGN_ON, backendRules: BACKEND_RULES_ON, editChanges: EDIT_CHANGES_ON, toolLoop: TOOL_LOOP.enabled ? { enabled: true, model: TOOL_LOOP.model, maxSteps: TOOL_LOOP.maxSteps, maxUsd: TOOL_LOOP.maxUsd, maxMs: TOOL_LOOP.maxMs } : { enabled: false }, inbox: INBOX_ON, ...extrasFlags(), nextSteps: NEXT_STEPS_ON, progressText: PROGRESS_TEXT_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)), openaiDirect: !!openAiDirectLlm }, vibe: { enabled: VIBE_ON } });
 });
 
 // ============================================
@@ -632,7 +647,8 @@ app.post('/generate', authMiddleware, async (req, res) => {
         return res.status(429).json({ error: 'Worker busy. Try again in a moment.' });
     }
 
-    const direct = useDirect();
+    const routeTest = req.body.routeTest === 'skip-openrouter' ? 'skip-openrouter' : null;
+    const direct = useDirect(routeTest);
     if (!direct && quotaExhausted) {
         return res.status(503).json({ error: getQuotaErrorMessage(), quotaExhausted: true, resetTime: quotaResetTime });
     }
@@ -729,7 +745,7 @@ Build the full app now. Create index.html as the entry point plus any needed CSS
 Every feature must be fully implemented and working. No TODOs, no placeholders, no stubs.`;
 
         const result = direct
-            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, open, notes, answer, stages, userId, requestId })
+            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, open, notes, answer, stages, userId, requestId, routeTest })
             : await runClaudeCommand(claudePath, buildPrompt, projectDir, requestId, 20);
         outcome.run = result;
 

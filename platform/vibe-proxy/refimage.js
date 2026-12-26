@@ -4,7 +4,7 @@
 
 // The models of the default chain whose public OpenRouter listing includes picture input (checked 2026-12-03);
 // deepseek/deepseek-v4-pro is text only. DIRECT_VISION_MODELS replaces the list; set to an empty string, no picture is sent.
-export const DEFAULT_VISION_MODELS = ['openai/gpt-5.6-luna', 'moonshotai/kimi-k2.7-code'];
+export const DEFAULT_VISION_MODELS = ['openai/gpt-5.6-luna', 'openai-direct/gpt-5.6-luna', 'moonshotai/kimi-k2.7-code'];
 export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 
 export function visionModelSet(env = process.env) {
