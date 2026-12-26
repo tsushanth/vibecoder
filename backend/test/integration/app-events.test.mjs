@@ -236,6 +236,24 @@ test('push-open: a signed-in app records a tapped notification; signed-out calle
     nothingPrivate();
 });
 
+test('screen events: a signed-in app records the Apps / Browse / Account tabs and a Browse app open; names and version only', async () => {
+    const post = (body, headers = { 'user-agent': 'okhttp/4.12.0' }) => call('POST', '/api/events/screen', body, headers);
+    verified = null;
+    assert.equal((await call('POST', '/api/events/screen', { screen: 'browse' })).status, 401);
+    verified = USER;
+    for (const body of [{ screen: SECRET }, {}, { screen: 'create' }, { screen: 'toString' }, { screen: { $ne: 1 } }]) assert.equal((await post(body)).status, 400, JSON.stringify(body));
+    for (const [screen, event] of [['apps', 'apps_tab_opened'], ['browse', 'browse_opened'], ['browse_app', 'browse_app_opened'], ['account', 'account_opened']]) {
+        const r = await post({ screen, appVersion: '2.8.11', projectId: PID, title: SECRET });
+        assert.equal(r.status, 200);
+        await until(() => of(event).length);
+        assert.deepEqual(of(event)[0], { user_id: USER, anon_id: null, event, props: { source: 'android', app_version: '2.8.11' } });
+    }
+    assert.equal((await post({ screen: 'browse', appVersion: 'v1 beta' })).status, 200);
+    await until(() => of('browse_opened').length > 1);
+    assert.deepEqual(of('browse_opened')[1].props, { source: 'android' }, 'a bad version is dropped');
+    nothingPrivate();
+});
+
 test('promo events: a signed-in app records impression / tap / dismiss with only surface, lang and source', async () => {
     const post = (body, headers = { 'user-agent': 'okhttp/4.12.0' }) => call('POST', '/api/events/promo', body, headers);
     for (const [action, event] of [['impression', 'promo_impression'], ['tap', 'promo_tap'], ['dismiss', 'promo_dismiss']]) {

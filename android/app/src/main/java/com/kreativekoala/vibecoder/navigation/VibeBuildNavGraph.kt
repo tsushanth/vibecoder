@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -195,8 +196,14 @@ fun VibeBuildNavGraph() {
         }
 
         composable(Screen.Browse.route) {
+            // Feature events: Browse opened once per visit (saved, so coming back from a preview does not count again).
+            var browseReported by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+            androidx.compose.runtime.LaunchedEffect(Unit) {
+                if (!browseReported) { browseReported = true; com.kreativekoala.vibecoder.analytics.ScreenEvents.send(com.kreativekoala.vibecoder.analytics.ScreenEvents.BROWSE) }
+            }
             BrowseScreen(
                 onProjectClick = { projectId ->
+                    com.kreativekoala.vibecoder.analytics.ScreenEvents.send(com.kreativekoala.vibecoder.analytics.ScreenEvents.BROWSE_APP)
                     navController.navigate(Screen.ProjectPreview.createRoute(projectId))
                 },
                 onBack = { navController.popBackStack() }

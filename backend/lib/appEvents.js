@@ -137,6 +137,12 @@ export const EVENTS = Object.freeze([
     'autopilot_on',
     'autopilot_off',
     'autopilot_gate_hit',
+    // Android screens (POST /api/events/screen, 2026-12-26): the Apps, Browse and Account tabs were opened, or an app was opened from
+    // Browse. One row per open, names only (props.source, app_version). The Create tab is counted by the build events.
+    'apps_tab_opened',
+    'browse_opened',
+    'browse_app_opened',
+    'account_opened',
 ]);
 const EVENT_SET = new Set(EVENTS);
 
@@ -177,6 +183,8 @@ export const NEXT_STEP_ACTIONS = Object.freeze({
     suggest_shown: 'next_steps_shown',
     suggest_tapped: 'next_step_tapped',
 });
+// POST /api/events/screen { screen }: the closed list of screens the app reports, and the event each one is stored as.
+export const SCREEN_EVENTS = Object.freeze({ apps: 'apps_tab_opened', browse: 'browse_opened', browse_app: 'browse_app_opened', account: 'account_opened' });
 export const NOTIFY_CHANNELS = Object.freeze(['push', 'email']);
 export const SWITCH_SCOPES = Object.freeze(['account', 'project']);
 export const SWITCH_VIA = Object.freeze(['app', 'email_link', 'push_action']);
