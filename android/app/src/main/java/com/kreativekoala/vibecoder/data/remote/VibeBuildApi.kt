@@ -302,6 +302,10 @@ interface VibeBuildApi {
     @POST("api/events/promo")
     suspend fun promoEvent(@Body body: PromoEventRequest): SuccessResponse
 
+    /** A main tab (apps, browse, account) or an app from Browse (browse_app) was opened. Fire and forget, see ScreenEvents. */
+    @POST("api/events/screen")
+    suspend fun screenEvent(@Body body: com.kreativekoala.vibecoder.data.model.ScreenEventRequest): SuccessResponse
+
     /** Counts for the next-step card after a build (publish / tweak shown and tapped). Fire and forget, see NextStepEvents. */
     @POST("api/events/next-step")
     suspend fun nextStepEvent(@Body body: NextStepEventRequest): SuccessResponse

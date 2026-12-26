@@ -42,6 +42,7 @@ class VibeBuildApplication : Application() {
         // Install lifecycle record + short questions: inert unless the switch, endpoint, key and the person's Allow are all present (default OFF).
         com.kreativekoala.vibecoder.lifecycle.LifecycleReporter.init(this)
         com.kreativekoala.vibecoder.ui.telegram.PromoEvents.init(api) // Telegram promotion usage counts
+        com.kreativekoala.vibecoder.analytics.ScreenEvents.init(api) // Apps / Browse / Account tab and Browse app opens
         com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents.init(api) // next-step card (publish, tweak) usage counts
 
         // Initialize Facebook SDK for Meta Ads attribution

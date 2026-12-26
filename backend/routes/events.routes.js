@@ -7,6 +7,7 @@
 //   POST /api/events/push-open { kind }                  -> { success: true }   (an app notification was tapped)
 //   POST /api/events/export-opened                      -> { success: true }   (the app opened an APK export download link; no content)
 //   POST /api/events/preview-error                       -> { success: true }   (the maker was shown an error from the preview; no text)
+//   POST /api/events/screen { screen, appVersion? }     -> { success: true }   (Android: Apps / Browse / Account tab opened, or an app opened from Browse)
 //   POST /api/events/next-step { action, via?, category?, slot?, idea?, count? } -> { success: true }   (the next-step card after a first build: publish/tweak prompt shown or tapped)
 //
 // Identity is the verified access token only. The answer is one of a fixed list of choices (lib/appEvents.js SURVEY_CHOICES),
@@ -16,7 +17,7 @@ import express from 'express';
 import { supabase as defaultClient } from '../config/database.js';
 import { verifiedUserId } from '../lib/verifiedUser.js';
 import { appEvents as defaultEvents, sourceFromRequest } from '../lib/appEventsInstance.js';
-import { SURVEY_CHOICES, PROMO_SURFACES, PUSH_KINDS, NEXT_STEP_ACTIONS, NEXT_STEP_VIA } from '../lib/appEvents.js';
+import { SURVEY_CHOICES, PROMO_SURFACES, PUSH_KINDS, NEXT_STEP_ACTIONS, NEXT_STEP_VIA, SCREEN_EVENTS } from '../lib/appEvents.js';
 import { createWindowLimiter } from '../lib/rateWindow.js';
 import { chipEvent, languageFirstOn } from '../lib/promptTags.js';
 
@@ -119,6 +120,18 @@ export function createEventsRouter({ verifyUser = verifiedUserId, client = defau
         } catch {
             res.status(500).json({ error: 'Could not save that right now.' });
         }
+    });
+
+    // Android screens: which tab was opened (apps, browse, account) or an app opened from Browse (browse_app). Closed list, signed-in
+    // only, names only: props.source and the app's version. Fire and forget, like push-open.
+    router.post('/screen', async (req, res) => {
+        const userId = await verifyUser(req).catch(() => null);
+        if (!userId) return res.status(401).json({ error: 'Sign in again.' });
+        const screen = req.body?.screen;
+        const event = typeof screen === 'string' && Object.hasOwn(SCREEN_EVENTS, screen) ? SCREEN_EVENTS[screen] : undefined;
+        if (!event) return res.status(400).json({ error: 'Unknown screen.' });
+        if (promoLimit.hit(`screen:${userId}`)) events.emit(event, { userId, props: { source: sourceFromRequest(req), app_version: req.body?.appVersion } });
+        res.json({ success: true });
     });
 
     // The Android app opened an export download link in the browser. Only the fact and the client are recorded. Signed-in only.

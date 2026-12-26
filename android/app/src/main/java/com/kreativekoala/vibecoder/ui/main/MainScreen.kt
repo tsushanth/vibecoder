@@ -74,8 +74,14 @@ fun MainScreen(
     // Saved, so coming back to a recreated screen (after a system picker, say) keeps the tab the person was on.
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(1) }
     // Install lifecycle (no-op while the feature is off): which tab the person is on.
+    // Feature events (app_events): a tab opened. Saved, so a recreated screen (rotation, a system picker) does not count it twice.
+    var reportedTabIndex by rememberSaveable { mutableIntStateOf(-1) }
     LaunchedEffect(selectedTabIndex) {
         com.kreativekoala.vibecoder.lifecycle.LifecycleReporter.onScreen(listOf("apps", "create", "browse", "account").getOrNull(selectedTabIndex))
+        if (reportedTabIndex != selectedTabIndex) {
+            reportedTabIndex = selectedTabIndex
+            com.kreativekoala.vibecoder.analytics.ScreenEvents.forTab(selectedTabIndex)?.let { com.kreativekoala.vibecoder.analytics.ScreenEvents.send(it) }
+        }
     }
 
     val isSystemDown by viewModel.isSystemDown.collectAsState()
@@ -284,7 +290,10 @@ fun MainScreen(
                     )
                     2 -> BrowseScreen(
                         modifier = Modifier.fillMaxSize(),
-                        onProjectClick = onNavigateToProjectPreview
+                        onProjectClick = { id ->
+                            com.kreativekoala.vibecoder.analytics.ScreenEvents.send(com.kreativekoala.vibecoder.analytics.ScreenEvents.BROWSE_APP)
+                            onNavigateToProjectPreview(id)
+                        }
                     )
                     3 -> AccountScreen(
                         modifier = Modifier.fillMaxSize(),
