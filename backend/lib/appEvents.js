@@ -40,6 +40,9 @@ export const EVENTS = Object.freeze([
     'push_token_registered',
     'push_result',
     'push_opened',
+    // The same notice split by result: push_sent, or push_failed with props.push_fail_reason (services/pushService.js failReason).
+    'push_sent',
+    'push_failed',
     // First-build path to publish and tweak (docs/first-build-next-step.md). first_build_completed: the person's first ready build, written by the
     // server (lib/buildEvents.js). The *_prompt_* events are the Android next-step card and the next-day reminder, written by POST /api/events/next-step.
     // tweak_submitted: a change request accepted by the server, with props.via (suggestion | typed | fix_error | security_fix: the publish sheet's "Fix it"). A publish is the existing `publish` event.
@@ -178,6 +181,7 @@ export const NOTIFY_CHANNELS = Object.freeze(['push', 'email']);
 export const SWITCH_SCOPES = Object.freeze(['account', 'project']);
 export const SWITCH_VIA = Object.freeze(['app', 'email_link', 'push_action']);
 export const PUSH_OUTCOMES = Object.freeze(['sent', 'failed', 'unregistered', 'not_configured', 'no_token']);
+export const PUSH_FAIL_REASONS = Object.freeze(['no_token', 'unregistered', 'invalid_token', 'not_configured', 'auth', 'quota', 'fcm_rejected', 'fcm_unavailable', 'network']);
 
 const oneOf = (list) => { const s = new Set(list); return (v) => (typeof v === 'string' && s.has(v) ? v : undefined); };
 const intIn = (lo, hi) => (v) => {
@@ -208,6 +212,7 @@ const PROP_VALIDATORS = Object.freeze({
     needs_pro: bool,
     push_kind: oneOf(PUSH_KINDS),
     push_outcome: oneOf(PUSH_OUTCOMES),
+    push_fail_reason: oneOf(PUSH_FAIL_REASONS),
     notifications_enabled: bool,
     channel: oneOf(NOTIFY_CHANNELS),
     scope: oneOf(SWITCH_SCOPES),
