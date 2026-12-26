@@ -2,7 +2,7 @@ import '../helpers/env.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { createFcmSender, createPushSender, parseServiceAccount } from '../../services/pushService.js';
+import { createFcmSender, createPushSender, failReason, parseServiceAccount } from '../../services/pushService.js';
 import { buildRow } from '../../lib/appEvents.js';
 import { makeBuilder } from '../helpers/supabaseStub.mjs';
 
@@ -36,9 +36,9 @@ test('a notice carries the project id, the app channel and a per-project tag', a
 });
 
 test('outcomes: not configured, unregistered, rejected, no access token', async () => {
-    assert.deepEqual(await createFcmSender({ serviceAccount: null, fetchFn: () => assert.fail('no call') })('d', 'T', 'B'), { outcome: 'not_configured' });
+    assert.deepEqual(await createFcmSender({ serviceAccount: null, fetchFn: () => assert.fail('no call') })('d', 'T', 'B'), { outcome: 'not_configured', reason: 'not_configured' });
     assert.equal((await fcm({ send: { ok: false, status: 404, body: '{"errorCode":"UNREGISTERED"}' } }).sendFcm('d', 'T', 'B')).outcome, 'unregistered');
-    assert.deepEqual(await fcm({ send: { ok: false, status: 403 } }).sendFcm('d', 'T', 'B'), { outcome: 'failed', status: 403 });
+    assert.deepEqual(await fcm({ send: { ok: false, status: 403 } }).sendFcm('d', 'T', 'B'), { outcome: 'failed', status: 403, reason: 'auth' });
     assert.equal((await fcm({ token: { ok: false } }).sendFcm('d', 'T', 'B')).outcome, 'failed');
 });
 
@@ -63,8 +63,11 @@ test('every Android notice records what happened to it', async () => {
     ]) {
         const s = sender({ user, outcome });
         await s.send('u1', 'Project Ready!', 'b', { kind: 'build_ready', projectId: 'p1' });
-        assert.equal(s.seen.events.length, 1);
+        assert.equal(s.seen.events.length, 2);
         assert.deepEqual(s.seen.events[0].props, { push_kind: 'build_ready', push_outcome: expected, source: 'android' });
+        const split = s.seen.events[1];
+        if (expected === 'sent') assert.deepEqual([split.event, split.props], ['push_sent', { push_kind: 'build_ready', source: 'android' }]);
+        else assert.deepEqual([split.event, split.props], ['push_failed', { push_kind: 'build_ready', push_fail_reason: expected, source: 'android' }]);
         assert.equal(s.seen.mails.length, expected === 'sent' ? 0 : 1, expected);
         assert.equal(s.seen.reports.length, 0);
     }
@@ -103,4 +106,25 @@ test('androidOnly: no iPhone notice and no email fallback; the options reach the
     assert.deepEqual(seen, { apns: 0, mails: 0, opts: { dataOnly: true } });
     await send('u', 'T', 'B', { kind: 'build_ready' });
     assert.equal(seen.apns, 1, 'the default path still tries the iPhone');
+});
+
+test('push_failed carries why: each FCM answer maps to one closed reason', async () => {
+    assert.equal(failReason(404, '{"errorCode":"UNREGISTERED"}'), 'unregistered');
+    assert.equal(failReason(400, '{"status":"INVALID_ARGUMENT","message":"The registration token is not a valid FCM registration token"}'), 'invalid_token');
+    assert.equal(failReason(400, '{"status":"INVALID_ARGUMENT","message":"bad payload"}'), 'fcm_rejected');
+    assert.equal(failReason(429), 'quota');
+    assert.equal(failReason(401), 'auth');
+    assert.equal(failReason(503), 'fcm_unavailable');
+    assert.equal((await fcm({ send: { ok: false, status: 404, body: '{"errorCode":"UNREGISTERED"}' } }).sendFcm('d', 'T', 'B')).reason, 'unregistered');
+    assert.equal((await fcm({ token: { ok: false } }).sendFcm('d', 'T', 'B')).reason, 'auth');
+    const thrown = createFcmSender({ serviceAccount: ACCOUNT, projectId: 'p', fetchFn: async () => { throw new Error('down'); } });
+    assert.equal((await thrown('d', 'T', 'B')).reason, 'network');
+    for (const [result, reason] of [[{ outcome: 'unregistered', reason: 'invalid_token' }, 'invalid_token'], [{ outcome: 'failed', reason: 'quota' }, 'quota']]) {
+        const seen = [];
+        const client = { from: (table) => makeBuilder(table, (q) => (q.op === 'update' ? { error: null } : { data: table === 'push_tokens' ? null : { fcm_token: 't', platform: 'android' }, error: null })) };
+        const send = createPushSender({ client, sendFcm: async () => result, sendApns: async () => {}, sendMail: async () => {}, events: { emit: (event, o) => seen.push(buildRow({ event, userId: o.userId, props: o.props })) }, report() {} });
+        await send('u1', 'T', 'B', { kind: 'build_ready' });
+        assert.deepEqual(seen.map((r) => r.event), ['push_result', 'push_failed']);
+        assert.equal(seen[1].props.push_fail_reason, reason);
+    }
 });

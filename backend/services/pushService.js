@@ -161,7 +161,22 @@ export function isDeadTokenError(status, text = '') {
 }
 
 /**
- * Sends one Android notice. Returns { outcome: 'sent' | 'failed' | 'unregistered' | 'not_configured', status? }.
+ * Why one notice did not reach FCM, as a closed list for push_failed (no token, no text): the token was never uploaded or was
+ * pruned (no_token), FCM says it was uninstalled or replaced (unregistered) or is not a token (invalid_token), the server has no FCM
+ * key (not_configured) or could not get an access token (auth), FCM throttled it (quota), refused it (fcm_rejected), was down
+ * (fcm_unavailable), or the request never got an answer (network).
+ */
+export function failReason(status, text = '') {
+    if (isDeadTokenError(status, text)) return status === 404 ? 'unregistered' : 'invalid_token';
+    if (status === 429) return 'quota';
+    if (status === 401 || status === 403) return 'auth';
+    if (status >= 500) return 'fcm_unavailable';
+    return 'fcm_rejected';
+}
+
+/**
+ * Sends one Android notice. Returns { outcome: 'sent' | 'failed' | 'unregistered' | 'not_configured', status?, reason? }
+ * (reason: see failReason, on every outcome but 'sent').
  */
 export function createFcmSender({ serviceAccount, projectId = FCM_PROJECT_ID, fetchFn = (...a) => fetch(...a), now = () => Date.now() }) {
     let accessToken = null;
@@ -201,10 +216,10 @@ export function createFcmSender({ serviceAccount, projectId = FCM_PROJECT_ID, fe
     }
 
     return async function send(fcmToken, title, body, data = {}, { dataOnly = false } = {}) {
-        if (!serviceAccount) return { outcome: 'not_configured' };
+        if (!serviceAccount) return { outcome: 'not_configured', reason: 'not_configured' };
         try {
             const token = await getAccessToken();
-            if (!token) return { outcome: 'failed' };
+            if (!token) return { outcome: 'failed', reason: 'auth' };
             // FCM data values must be strings; empty ones are left out.
             const strings = Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => [k, String(v)]));
             const res = await fetchFn(`https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`, {
@@ -228,12 +243,12 @@ export function createFcmSender({ serviceAccount, projectId = FCM_PROJECT_ID, fe
             if (res.ok) return { outcome: 'sent', status: res.status };
             const text = await res.text().catch(() => '');
             // Only the error's own code is read: the app was uninstalled or the token replaced.
-            if (isDeadTokenError(res.status, text)) return { outcome: 'unregistered', status: res.status };
+            if (isDeadTokenError(res.status, text)) return { outcome: 'unregistered', status: res.status, reason: failReason(res.status, text) };
             console.error(`[FCM] Push failed: ${res.status}`);
-            return { outcome: 'failed', status: res.status };
+            return { outcome: 'failed', status: res.status, reason: failReason(res.status, text) };
         } catch (e) {
             console.error(`[FCM] Push failed: ${e?.name || 'error'}`);
-            return { outcome: 'failed' };
+            return { outcome: 'failed', reason: 'network' };
         }
     };
 }
@@ -278,7 +293,11 @@ export function createPushSender({ client, sendFcm, sendApns, sendMail, events, 
 
         // What happened to every notice, for people who could have had one on Android: no names, tokens or text.
         if (!iosToken?.apns_token || user?.fcm_token) {
-            events.emit('push_result', { userId, props: { push_kind: kind, push_outcome: result.outcome, ...(PLATFORMS.has(user?.platform) && { source: user.platform }) } });
+            const source = PLATFORMS.has(user?.platform) ? { source: user.platform } : {};
+            events.emit('push_result', { userId, props: { push_kind: kind, push_outcome: result.outcome, ...source } });
+            // The same notice as push_sent or push_failed with why (failReason); push_result stays for the reminder's once-ever check.
+            if (result.outcome === 'sent') events.emit('push_sent', { userId, props: { push_kind: kind, ...source } });
+            else events.emit('push_failed', { userId, props: { push_kind: kind, push_fail_reason: result.reason || (['no_token', 'not_configured', 'unregistered'].includes(result.outcome) ? result.outcome : 'fcm_rejected'), ...source } });
         }
 
         // Fall back to email if nothing was delivered (does nothing unless ALERT_EMAIL_PASS is set)
