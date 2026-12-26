@@ -1,5 +1,11 @@
 # Deployed releases (Play)
 
+## 2026-12-26 Android 2.8.10 (110) on Play production 100% (PR #648)
+- In-app build-ready notice now uses the owner-approved server wording (owner Yes 12-26): title "Your app is ready" (no "!", reuses build_chat_ready_title), body "\"{app name}\" finished building. Tap to open it." (new notif_ready_body, 74 locales). No body without a name.
+- main **a921bfd7** (squash); android tree 510fb70b = built tree. Edit 02752307982515742551, read back production = 110 only, notes "Improvements and fixes.".
+- Tests: unit tests pass (ReadyNoticeTest new). Pixel 9 prtest: launch smoke OK, no crash; aapt shows the new strings in the APK.
+- Rollback: halt by releasing 109's successor build from main before #648 (no data change).
+
 ## 2026-12-26 ~00:25 UTC Direct OpenAI backup route for luna: vibe-proxy v39 + box231 worker (PR #644)
 - Why: OpenRouter refuses every `openai/*` model on the account (403 ToS) since ~08:19 UTC 25 Dec. Owner added OpenAI credits and a key (Yes 25 Dec). New secret **OPENAI_DIRECT_API_KEY** (Keychain `OPENAI_DIRECT_KEY`), added as a new name only: Fly `vibe-proxy` via `flyctl secrets import --stage` from stdin, and appended to the worker's `/home/vibecoder/worker/.env` over ssh stdin. No existing secret touched.
 - main **69bef1f6** (#644, squash). `gpt-5.6-luna` confirmed on api.openai.com with one 12-token call first (it rejects temperature 0.4: only the default is accepted, so the direct body sends no temperature and uses `max_completion_tokens`).
