@@ -20,6 +20,12 @@
 - Card shows "You didn't answer, so we built the first option: <option>. Tap to change it." (owner Yes 25 Dec; 75 locales) for fresh auto-answered builds; tap opens the other options and rebuilds once. Pixel 9 prtest: notice shown, dialog listed the 2 other options, change rebuilt to ready, notice gone after the change, no crash.
 - Rollback: halt the release in Play Console / ship 109 from the previous android tree; server side is unaffected (old clients ignore `autoChoice`).
 
+## 2026-12-26 ~00:52 UTC push_sent / push_failed with the reason: API v189 (PR #646)
+- **API v189** from main **f6c195a9** (#646), image `registry.fly.io/vibecoder-api:deployment-01MAQX8M4RD128CBH6EWZFT9W2`, `flyctl deploy --remote-only` from a clean detached worktree; `backend/` tree e9d68831 = origin/main. /api/health 200.
+- Every Android notice now also writes `push_sent`, or `push_failed` with `push_fail_reason` (no_token, unregistered, invalid_token, not_configured, auth, quota, fcm_rejected, fcm_unavailable, network). `push_result` unchanged. Names and counts only. No schema, secret or fly.toml change.
+- Verified live: a ready push for the owner's own app "Quietleaf" showed on the S22 as "Your app is ready" / "\"Quietleaf\" finished building. Tap to open it."; one `push_sent` row written.
+- Rollback: `flyctl releases rollback v188 -a vibecoder-api`.
+
 ## 2026-12-25 ~22:35 UTC Build-ready push wording + dead FCM tokens pruned: API v188 (PR #639)
 - **API v188** from main **e8bb9a74** (#639; only backend change since v187), image `registry.fly.io/vibecoder-api:deployment-01MAQM3XQWAB7ZRQWT09A61RE3`, `flyctl deploy --remote-only` from a clean detached worktree; `backend/` tree 5544c9a6 = origin/main. /api/health 200.
 - Ready push (both paths): "Your app is ready" / "\"{app name}\" finished building. Tap to open it." (owner Yes 25 Dec; app name = its own title, else the prompt, max 40 chars). Auto-answer body unchanged. FCM 404 NOT_FOUND/UNREGISTERED and 400 INVALID_ARGUMENT about the token now clear `users.fcm_token` (basis: 68 of 164 pushes in 28 days had no token or a dead one). No secret or fly.toml change.
