@@ -74,7 +74,8 @@ test('generate (web stream) -> build_started then build_ready with a duration; n
     worker = () => sse({ type: 'result', bundle: 'QUJD', bundleSize: 3, files: [], generationTime: 5 });
     const r = await call('POST', '/api/projects/generate', { prompt: SECRET, userId: USER, stream: true, userName: 'Jane secretuser@example.com' }); await r.text();
     await until(() => of('build_ready').length && of('push_result').length);
-    assert.deepEqual(names().sort(), ['build_ready', 'build_started', 'first_build_completed', 'push_result']);
+    assert.deepEqual(names().sort(), ['build_ready', 'build_started', 'first_build_completed', 'push_failed', 'push_result']);
+    assert.deepEqual(of('push_failed')[0].props, { push_kind: 'build_ready', push_fail_reason: 'no_token' });
     assert.deepEqual(of('first_build_completed')[0], { user_id: USER, anon_id: null, event: 'first_build_completed', props: { build_kind: 'new', source: 'web' } }); // first_build_completed is not identity-gated; the growth milestones are, so none is spent here (no token)
     assert.deepEqual(of('push_result')[0].props, { push_kind: 'build_ready', push_outcome: 'no_token' });
     assert.deepEqual(of('build_started')[0], { user_id: USER, anon_id: null, event: 'build_started', props: { source: 'web', build_kind: 'new', prompt_length_bucket: '40_99', plan_step_skipped: true, prompt_lang: 'und', prompt_script: 'latin' } }); // growth props: the language and script of the prompt, never its text ('und': two English words and a stray 'com' are not enough)
@@ -111,7 +112,7 @@ test('plan_step_skipped is false when the person asked for a plan first', async 
 test('generate: worker error / no result -> build_failed with the class code only', async () => {
     worker = () => sse({ type: 'error', error: `could not build "${SECRET}" see https://x.test/a` });
     await (await call('POST', '/api/projects/generate', { prompt: SECRET, userId: USER, stream: true })).text(); await until(() => of('build_failed').length && of('push_result').length);
-    assert.deepEqual(names().filter((n) => n !== 'push_result'), ['build_started', 'build_failed']);
+    assert.deepEqual(names().filter((n) => n !== 'push_result' && n !== 'push_failed'), ['build_started', 'build_failed']);
     assert.equal(of('push_result')[0].props.push_kind, 'build_failed');
     assert.equal(of('build_failed')[0].props.error_code, 'WORKER_ERROR'); assert.equal(of('build_failed')[0].user_id, USER); assert.ok(of('build_failed')[0].props.duration_ms >= 0);
     nothingPrivate();
