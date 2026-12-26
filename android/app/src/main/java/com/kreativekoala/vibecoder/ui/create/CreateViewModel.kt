@@ -1195,7 +1195,15 @@ class CreateViewModel @Inject constructor(
             }
         }
         userPreferences.clearPendingGeneration()
-        NotificationHelper.showGenerationComplete(appContext, projectId = projectId)
+        run {
+            val name = com.kreativekoala.vibecoder.util.ReadyNotice.appName(null, _uiState.value.chatPrompt.ifBlank { _uiState.value.prompt })
+            NotificationHelper.showGenerationComplete(
+                appContext,
+                title = com.kreativekoala.vibecoder.util.ReadyNotice.title(appContext),
+                body = com.kreativekoala.vibecoder.util.ReadyNotice.body(appContext, name),
+                projectId = projectId
+            )
+        }
         _uiState.update {
             it.copy(
                 chatStage = ChatStage.Ready,

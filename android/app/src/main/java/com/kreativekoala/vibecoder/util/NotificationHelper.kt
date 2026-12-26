@@ -87,8 +87,8 @@ object NotificationHelper {
 
     fun showGenerationComplete(
         context: Context,
-        title: String = context.appString(R.string.notif_generation_ready_title),
-        body: String = context.appString(R.string.notif_generation_ready_body),
+        title: String = ReadyNotice.title(context),
+        body: String = "",
         projectId: String? = null,
         kind: String = "build_ready",
         autopilot: Boolean = false
