@@ -1,5 +1,12 @@
 # Deployed releases (Play)
 
+## 2026-12-26 ~21:35 UTC Android 2.8.11 (111) on Play production 100% + API v190 (PR #653)
+- Screen events in app_events: apps_tab_opened, browse_opened, browse_app_opened, account_opened (props: source, app_version only; no content). New signed-in route `POST /api/events/screen` (screen must be one of SCREEN_EVENTS, rate-limited per user). Android reports each tab once per screen instance (rememberSaveable) and Browse app opens. No new text. GA4 for vibebuild-kk is not readable by the service account, so these go to app_events.
+- **API v190** from main **ec90eafb** (#653, squash), image `registry.fly.io/vibecoder-api:deployment-01MAT25VTXEHZGZT7TSM4CM846`, `flyctl deploy --remote-only` from a clean detached worktree; `backend/` tree dd3e5464 = origin/main. /api/health 200; unauthenticated /api/events/screen 401. Rollback: `flyctl releases rollback v189 -a vibecoder-api` (2.8.11 screen events then 404 and are dropped silently).
+- **Play production 2.8.11 (111)**, completed 100%, edit 16604207800186203183 (read back: production = 111 only), notes "Improvements and fixes.". Built from main ec90eafb (android tree identical; kit sources identical to the shared kits).
+- Tests: backend app-events integration + appEvents unit 42/42, CI green; Android ScreenEventsTest + MainChromeTest pass. Pixel 9 .prtest with a temporary email test user (deleted after with its rows): apps_tab_opened, browse_opened, browse_app_opened, account_opened all arrived with source=android, app_version=2.8.11.
+- Privacy page updated (kreative-koala-legal #325): VibeBuild usage events now list tab opens and Browse app opens (2.8.11+).
+
 ## 2026-12-26 Android 2.8.10 (110) on Play production 100% (PR #648)
 - In-app build-ready notice now uses the owner-approved server wording (owner Yes 12-26): title "Your app is ready" (no "!", reuses build_chat_ready_title), body "\"{app name}\" finished building. Tap to open it." (new notif_ready_body, 74 locales). No body without a name.
 - main **a921bfd7** (squash); android tree 510fb70b = built tree. Edit 02752307982515742551, read back production = 110 only, notes "Improvements and fixes.".
