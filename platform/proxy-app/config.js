@@ -34,6 +34,8 @@ export function loadConfig(env = process.env) {
     // per-user and per-app limits) and also counts against the app, maker and platform AI caps.
     const ownVisionKey = env.OPENROUTER_VISION_API_KEY?.trim() || null;
     const visionKey = ownVisionKey || openRouterKey;
+    // gpt-5.6-luna straight from OpenAI, tried after OpenRouter refuses it and before the Haiku fallback (vibe-proxy/upstream.js). Optional.
+    const openAiDirectKey = env.OPENAI_DIRECT_API_KEY?.trim() || null;
     const adminToken = need(env, 'PROXY_ADMIN_TOKEN');
     if (adminToken.length < 32) throw new Error('invalid setting PROXY_ADMIN_TOKEN: expected at least 32 characters');
     if (!/^[0-9a-f]{64}$/i.test(masterKey)) throw new Error('invalid setting VIBE_MASTER_KEY: expected 64 hex characters (32 bytes)');
@@ -117,6 +119,6 @@ export function loadConfig(env = process.env) {
         },
     };
     // non-enumerable so JSON.stringify and console.log of the config never print secrets
-    Object.defineProperty(config, 'secrets', { value: { databaseUrl, masterKey, openRouterKey, visionKey, adminToken, resendKey, stripeKey, connectWebhookSecret, google, r2: r2.every(Boolean) ? { accountId: r2[0], bucket: r2[1], accessKeyId: r2[2], secretAccessKey: r2[3] } : null }, enumerable: false });
+    Object.defineProperty(config, 'secrets', { value: { databaseUrl, masterKey, openRouterKey, visionKey, openAiDirectKey, adminToken, resendKey, stripeKey, connectWebhookSecret, google, r2: r2.every(Boolean) ? { accountId: r2[0], bucket: r2[1], accessKeyId: r2[2], secretAccessKey: r2[3] } : null }, enumerable: false });
     return config;
 }

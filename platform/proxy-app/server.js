@@ -46,7 +46,7 @@ export async function readRaw(req, max) {
     return size > max ? { error: 413 } : { value: Buffer.concat(chunks) };
 }
 
-export function createHandler({ inboxEnabled, guestEnabled, submitEnabled = false, submitSettings = {}, submitGuard: givenSubmitGuard = null, makerStore, masterKey, dataAdmin, purgeApp, dataExecutor, storageService, authService, appStore, secretStore, limiter, globalAiLimiter, makerBudget = null, platformAiAlerts = null, ownerStore = null, warningStore = null, meter, fetchImpl, resolve, openRouterKey, log = () => {}, baseDomain, adminToken, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, connectWebhook, limiterStore, payHttp, notifyHttp, verifyHttp, googleAuth, verifyAdmin, jobsAdmin, usage, usageAdmin, limitsFor, maxInflight = Infinity, vision: visionOptions = null }) {
+export function createHandler({ inboxEnabled, guestEnabled, submitEnabled = false, submitSettings = {}, submitGuard: givenSubmitGuard = null, makerStore, masterKey, dataAdmin, purgeApp, dataExecutor, storageService, authService, appStore, secretStore, limiter, globalAiLimiter, makerBudget = null, platformAiAlerts = null, ownerStore = null, warningStore = null, meter, fetchImpl, resolve, openRouterKey, openAiDirectKey = null, log = () => {}, baseDomain, adminToken, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, connectWebhook, limiterStore, payHttp, notifyHttp, verifyHttp, googleAuth, verifyAdmin, jobsAdmin, usage, usageAdmin, limitsFor, maxInflight = Infinity, vision: visionOptions = null }) {
     // sends to submit tables are guarded whether or not new ones may be made (SUBMIT_ENABLED): turning it off never opens a table already made
     const submitGuard = givenSubmitGuard || (typeof masterKey === 'string' && masterKey.length >= 32 ? createSubmitGuard({ masterKey, settings: submitSettings, log }) : null);
     const admin = adminToken ? createAdmin({ visionStats: (day) => vision.stats(day), inboxEnabled, guestEnabled, submitEnabled, makerStore, ownerStore, warningStore, masterKey, dataAdmin, purgeApp, token: adminToken, jobsAdmin, usageAdmin, verifyAdmin, appStore, upsertApp, ensureApp, setEnabled, setDomains, setManifest, copySecrets, connectStore, secretStore, limiterStore, baseDomain, dataExecutor }) : null;
@@ -183,7 +183,7 @@ export function createHandler({ inboxEnabled, guestEnabled, submitEnabled = fals
                 const bearer = /^Bearer (\S+)$/.exec(String(req.headers.authorization || ''))?.[1];
                 result = await vision.handle({ req: body.value, appId, ip, bearer });
             } else if (route === 'ai') {
-                result = await aiChat({ req: body.value, appId, ip, apiKey: openRouterKey, fetchImpl, limiter: aiLimiter, meter, log });
+                result = await aiChat({ req: body.value, appId, ip, apiKey: openRouterKey, directKey: openAiDirectKey, fetchImpl, limiter: aiLimiter, meter, log });
             } else {
                 const own = app.manifest?.connectors && Object.keys(app.manifest.connectors).length ? app.manifest : null;
                 if (own && !validateManifest(own).ok) return sendJson(500, { error: 'bad_app_manifest' });

@@ -167,8 +167,8 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
         storageService, authService, notifyHttp: createNotifyHttp({ svc: notifyService, auth: authService, appStore: stores.appStore, limiter, baseDomain: config.baseDomain }), payHttp: createPayHttp({ service: payService, appStore: stores.appStore, baseDomain: config.baseDomain }),
         appStore: stores.appStore, secretStore: stores.secretStore, limiter, globalAiLimiter, makerBudget, platformAiAlerts, ownerStore, warningStore,
         meter, fetchImpl, resolve, maxInflight: config.maxInflight,
-        vision: config.vision ? { enabled: config.vision.enabled, apiKey: config.secrets.visionKey ?? null, config: { dailyMicros: config.vision.dailyMicros, perUserPerDay: config.vision.perUserPerDay, perAppPerDay: config.vision.perAppPerDay } } : null,
-        openRouterKey: config.secrets.openRouterKey, log, baseDomain: config.baseDomain,
+        vision: config.vision ? { enabled: config.vision.enabled, apiKey: config.secrets.visionKey ?? null, directKey: config.secrets.openAiDirectKey ?? null, config: { dailyMicros: config.vision.dailyMicros, perUserPerDay: config.vision.perUserPerDay, perAppPerDay: config.vision.perAppPerDay } } : null,
+        openRouterKey: config.secrets.openRouterKey, openAiDirectKey: config.secrets.openAiDirectKey ?? null, log, baseDomain: config.baseDomain,
         adminToken: config.secrets.adminToken, upsertApp: stores.upsertApp, ensureApp: stores.ensureApp, setEnabled: stores.setEnabled, setDomains: stores.setDomains, setManifest: stores.setManifest, copySecrets, connectStore, connectWebhook, limiterStore: stores.limiterStore,
     });
     // usage_daily keeps 90 days; older rows are purged at start and then daily

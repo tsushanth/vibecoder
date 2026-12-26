@@ -28,6 +28,7 @@ export class OpenRouterClient {
         breakerFailures = 3,
         breakerMs = 5 * 60 * 1000,
         maxAttempts = 3,
+        ledger = null, // shared with another client (lib/llm.js ModelRouter): one daily budget for every route
     } = {}) {
         this.apiKey = apiKey;
         this.baseUrl = baseUrl;
@@ -39,9 +40,13 @@ export class OpenRouterClient {
         this.breakerMs = breakerMs;
         this.maxAttempts = maxAttempts;
         this.breakers = new Map();
-        this.spentToday = 0;
-        this.day = this.today();
+        this.ledger = ledger || { spent: 0, day: this.today() };
     }
+
+    get spentToday() { return this.ledger.spent; }
+    set spentToday(v) { this.ledger.spent = v; }
+    get day() { return this.ledger.day; }
+    set day(v) { this.ledger.day = v; }
 
     today() { return new Date(this.now()).toISOString().slice(0, 10); }
     rollDay() { const d = this.today(); if (d !== this.day) { this.day = d; this.spentToday = 0; } }
@@ -60,6 +65,14 @@ export class OpenRouterClient {
     }
     /** The provider refuses this account outright (see ACCOUNT_REFUSAL): skip the model for an hour, from the first refusal. */
     recordRefusal(model) { this.breakers.set(model, { fails: 0, openUntil: this.now() + ACCOUNT_REFUSAL_MS }); }
+    /** An answer that refuses this account rather than this request (skipped for an hour). */
+    isRefusal(status, raw) { return (status === 401 || status === 403) && ACCOUNT_REFUSAL.test(raw); }
+    /** The request body for this provider. */
+    requestBody({ model, messages, tokens, temperature, extra }) {
+        return { model, messages, max_tokens: tokens, temperature, usage: { include: true }, ...extra };
+    }
+    /** What the call cost in dollars (OpenRouter reports it). */
+    costOf(j, _model) { return j.usage?.cost || 0; }
 
     /**
      * Returns { text, finish, costUsd, usage }. Throws ProviderError or BudgetExceededError.
@@ -83,21 +96,21 @@ export class OpenRouterClient {
                 const res = await this.fetchImpl(`${this.baseUrl}/chat/completions`, {
                     method: 'POST',
                     headers: { Authorization: `Bearer ${this.apiKey}`, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ model, messages, max_tokens: tokens, temperature, usage: { include: true }, ...extra }),
+                    body: JSON.stringify(this.requestBody({ model, messages, tokens, temperature, extra })),
                     signal: ctrl.signal,
                 });
                 const raw = await res.text();
                 if (!res.ok) {
                     const retryable = res.status === 429 || res.status >= 500;
-                    const refused = (res.status === 401 || res.status === 403) && ACCOUNT_REFUSAL.test(raw);
-                    lastErr = new ProviderError(`HTTP ${res.status}${refused ? ' account refused' : ''}`, { retryable, status: res.status });
+                    const refused = this.isRefusal(res.status, raw);
+                    lastErr = new ProviderError(`HTTP ${res.status}${refused ? ' account refused' : ''}`, { retryable: retryable && !refused, status: res.status });
                     if (refused) { if (breaker) this.recordRefusal(model); throw lastErr; }
                     if (!retryable) { if (breaker) this.recordFailure(model); throw lastErr; }
                     if (!last) { await this.sleep(this.backoffMs(i)); continue; }
                     break;
                 }
                 const j = JSON.parse(raw);
-                const cost = j.usage?.cost || 0;
+                const cost = this.costOf(j, model);
                 this.spentToday += cost;
                 const c = j.choices?.[0];
                 const text = c?.message?.content;
@@ -122,5 +135,90 @@ export class OpenRouterClient {
         }
         if (breaker) this.recordFailure(model);
         throw lastErr;
+    }
+}
+
+// gpt-5.6-luna straight from OpenAI (api.openai.com), the backup route while OpenRouter refuses openai/* for the account (25 Dec 2026).
+// OpenAI standard-tier list prices per million tokens, the same figures OpenRouter shows for its OpenAI endpoint (2026-12-25): $0.20 in,
+// $0.02 cached in, $1.20 out; a prompt over 272k tokens is billed at $0.40 / $0.04 / $1.80. OpenAI does not report cost, so it is worked out here.
+export const OPENAI_PRICES = {
+    'gpt-5.6-luna': { in: 0.20, cachedIn: 0.02, out: 1.20, longFrom: 272000, longIn: 0.40, longCachedIn: 0.04, longOut: 1.80 },
+};
+export function openAiCostUsd(model, usage = {}) {
+    const p = OPENAI_PRICES[model];
+    if (!p) return 0;
+    const prompt = usage.prompt_tokens || 0;
+    const cached = Math.min(prompt, usage.prompt_tokens_details?.cached_tokens || 0);
+    const out = usage.completion_tokens || 0;
+    const long = p.longFrom && prompt > p.longFrom;
+    const [pin, pcached, pout] = long ? [p.longIn, p.longCachedIn, p.longOut] : [p.in, p.cachedIn, p.out];
+    return ((prompt - cached) * pin + cached * pcached + out * pout) / 1e6;
+}
+
+export class OpenAIDirectClient extends OpenRouterClient {
+    constructor(opts = {}) { super({ baseUrl: 'https://api.openai.com/v1', ...opts }); }
+    // A bad key (401), an account refusal (403) or no credit left (429 insufficient_quota) will not clear in minutes: skip for an hour.
+    isRefusal(status, raw) {
+        return status === 401 || (status === 403 && ACCOUNT_REFUSAL.test(raw)) || (status === 429 && /insufficient_quota/.test(raw));
+    }
+    // luna is a reasoning model on OpenAI: it takes only the default temperature and max_completion_tokens. OpenRouter-only fields
+    // (usage.include, provider, reasoning) are dropped; reasoning.effort becomes reasoning_effort.
+    requestBody({ model, messages, tokens, extra }) {
+        const { reasoning, provider, usage, ...rest } = extra || {};
+        return { model, messages, max_completion_tokens: tokens, ...(reasoning?.effort && { reasoning_effort: reasoning.effort }), ...rest };
+    }
+    costOf(j, model) { return openAiCostUsd(model, j.usage); } // priced by the model asked for (a dated snapshot in j.model is the same price)
+}
+
+// Build model ids name their route: "openai-direct/<model>" is sent to OpenAI with the direct key; every other id goes to OpenRouter
+// as before. Each route keeps its own breakers, so an OpenRouter refusal of openai/gpt-5.6-luna does not skip openai-direct/gpt-5.6-luna.
+// A route with no client (no key) counts as open: the build skips it. onCall gets one line per call: route, model, ok, cost, tokens, time
+// (never messages or replies).
+export const DIRECT_PREFIX = 'openai-direct/';
+export class ModelRouter {
+    constructor({ openrouter = null, openai = null, onCall = () => {}, now = () => Date.now() } = {}) {
+        this.openrouter = openrouter;
+        this.openai = openai;
+        this.onCall = onCall;
+        this.now = now;
+    }
+    route(model) {
+        const m = String(model || '');
+        if (m.startsWith(DIRECT_PREFIX)) return this.openai ? { name: 'openai', client: this.openai, upstream: m.slice(DIRECT_PREFIX.length) } : null;
+        return this.openrouter ? { name: 'openrouter', client: this.openrouter, upstream: m } : null;
+    }
+    isOpen(model) { const r = this.route(model); return !r || r.client.isOpen(r.upstream); }
+    get dailyBudgetUsd() { return (this.openrouter || this.openai)?.dailyBudgetUsd; }
+    get spentToday() { return (this.openrouter || this.openai)?.spentToday ?? 0; }
+    set spentToday(v) { const c = this.openrouter || this.openai; if (c) c.spentToday = v; }
+
+    async chat(args, fields = {}) {
+        const r = this.route(args?.model);
+        if (!r) throw new ProviderError(`no route for ${args?.model}`, { retryable: false });
+        const t0 = this.now();
+        const line = (o) => { try { this.onCall({ route: r.name, model: r.upstream, ...fields, ...o, ms: this.now() - t0 }); } catch { /* logging never breaks a build */ } };
+        try {
+            const res = await r.client.chat({ ...args, model: r.upstream });
+            const u = res.usage || {};
+            line({ ok: true, costUsd: res.costUsd || 0, promptTokens: u.prompt_tokens || 0, completionTokens: u.completion_tokens || 0, cachedTokens: u.prompt_tokens_details?.cached_tokens || 0, reasoningTokens: u.completion_tokens_details?.reasoning_tokens || 0 });
+            return res;
+        } catch (e) {
+            line({ ok: false, costUsd: e?.costUsd || 0, error: String(e?.message || e).slice(0, 80), ...(e?.status && { status: e.status }) });
+            throw e;
+        }
+    }
+
+    /**
+     * The router for one build: its log lines carry `fields` (e.g. requestId). skip(model) true: the model is treated as open for this
+     * build only (the worker's skip-openrouter test flag); nothing else is changed.
+     */
+    view({ fields = {}, skip = null } = {}) {
+        const self = this;
+        return {
+            isOpen: (model) => (skip?.(model) ?? false) || self.isOpen(model),
+            chat: (args) => (skip?.(args?.model) ? Promise.reject(new ProviderError(`${args?.model} skipped for this build`, { retryable: false })) : self.chat(args, fields)),
+            get dailyBudgetUsd() { return self.dailyBudgetUsd; },
+            get spentToday() { return self.spentToday; },
+        };
     }
 }
