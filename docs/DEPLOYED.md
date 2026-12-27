@@ -1,5 +1,13 @@
 # Deployed releases (Play)
 
+## 2026-12-27 ~06:15 UTC Android 2.8.12 (112) on Play production 100% (PR #656)
+- Review card funnel (22-26 Dec, real devices, app_lifecycle.prompt_counters): rating_ask 18, flow >= 1 s ("likely shown") 12, flow < 1 s (Play skipped it, quota) 6, requestReviewFlow failures 0; Enjoying? shown 5, Yes 2, No 0. Play: last new rating 15 Dec (CSV to 23 Dec). launchReviewFlow runs with MainActivity, no remote flag, R8 keeps it.
+- Change: after a flow Play skipped, a "Rate VibeBuild" banner (existing approved Settings text) opens the Play listing; never after a dialog that probably showed, never on robots/non-Play installs, at most twice per install 30 days apart, never again once tapped; reads no Enjoying? answer. Switch BuildConfig.RATING_STORE_FALLBACK = true. Play listing link (banner + Settings row) targets com.android.vending first (S22 showed a Galaxy Store chooser), then any market:// handler, then web.
+- New id-free counters: rating_blocked_<reason>, rating_moment, rating_store shown/answered/dismissed, rating_store_settings answered; *.prtest builds tag counters ".prtest". No server change, no new text, no data-safety change.
+- main **b99dfc46** (squash); android tree 52ad905e = built tree. Edit 08282618603755251741, read back production = 112 only, notes "Improvements and fixes.".
+- Tests: testDebugUnitTest pass (RatingFallbackTest new, RatingCountersTest, PlayStoreLinksTest). S22 .prtest (installer = Play) with a temporary email user (account deleted after through DELETE /api/auth/account): build, preview opened and closed, PlayCore review flow ran and was skipped, banner shown, tap opened Play directly; server rows rating_moment/rating_ask/rating_card ignored/rating_store shown+answered/rating_store_settings answered, all .prtest. Pixel 9 was on its secure lock screen, not used.
+- Rollback: release a build from main with RATING_STORE_FALLBACK = false (no data change).
+
 ## 2026-12-27 ~05:28 UTC deploy-server v32 + API v193: visits per share source (vb_src), preview / Account outcome events (PR #663)
 - Why: owner 26 Dec "add the failure counts now". A broken preview must look different from an unused one, and visits to a published app could not be tied to the share channel (GA4 project_share_channel is not readable).
 - main **714193b2** (#663, squash). Both deployed with `flyctl deploy --remote-only` from a clean detached worktree of 714193b2: `backend/` tree b5379e0f, `deploy-server/` tree d381f8d3 (= origin/main). Before: backend unchanged since v192 (36102d6f), deploy-server = c5ecad9b (v31). claudevin deploy-notes: nothing waiting. Quiet moment: 0 projects building.
