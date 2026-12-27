@@ -58,7 +58,7 @@ class VibeBuildApplication : Application() {
         // Initialize RatingKit. Its events go to Firebase Analytics like MeetingMind's, and also to id-free daily counters in
         // Supabase app_lifecycle.prompt_counters (lifecycle/RatingCounters.kt, as GymLog and SurfSense): is the review card ever reached?
         com.kreativekoala.vibecoder.lifecycle.RatingCounters.init(this)
-        RatingKit.setEventListener { FirebaseAnalyticsHelper.logRating(it.analyticsName, it.analyticsParams); com.kreativekoala.vibecoder.lifecycle.RatingCounters.onRating(it) }
+        RatingKit.setEventListener { FirebaseAnalyticsHelper.logRating(it.analyticsName, it.analyticsParams); com.kreativekoala.vibecoder.lifecycle.RatingCounters.onRating(it); com.kreativekoala.vibecoder.util.RatingFallback.onRating(this, it) }
         RatingKit.init(this, appId = "vibebuild", config = RatingConfig.VIBEBUILD)
 
         // "Update available / What's new" card from the per-app changelog feed (RatingKit-Android :whatsnew).

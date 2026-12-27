@@ -14,4 +14,11 @@ class PlayStoreLinksTest {
             PlayStoreLinks.webUrl("com.kreativekoala.vibecoder")
         )
     }
+
+    @Test fun play_store_app_is_tried_first_then_any_store_then_web() {
+        val a = PlayStoreLinks.attempts("com.kreativekoala.vibecoder")
+        assertEquals(listOf("com.android.vending", null, null), a.map { it.second })
+        assertEquals(PlayStoreLinks.marketUrl("com.kreativekoala.vibecoder"), a[0].first)
+        assertEquals(PlayStoreLinks.webUrl("com.kreativekoala.vibecoder"), a[2].first)
+    }
 }

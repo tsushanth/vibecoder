@@ -29,7 +29,10 @@ object RatingCounters {
         is RatingEvent.AskAttempted -> "rating_ask" to "shown"
         is RatingEvent.FlowResult -> "rating_card" to if (event.likelyShown) "shown" else "ignored"
         is RatingEvent.FlowRequestFailed -> "rating_request_failed" to "shown"
-        is RatingEvent.MomentRecorded, is RatingEvent.Eligible, is RatingEvent.Blocked -> null
+        // Why a success did not lead to an ask (policy wait, host gate, no Activity): shows where the funnel stops before Play.
+        is RatingEvent.Blocked -> "rating_blocked_" + event.reason.name.lowercase(Locale.US) to "ignored"
+        is RatingEvent.MomentRecorded -> "rating_moment" to "shown"
+        is RatingEvent.Eligible -> null
     }
 
     /** (trigger, event) for a RatingKit-Android :enjoy event, or null when it is not counted. [params] carries `step` for enjoy_abandoned. */
@@ -51,6 +54,10 @@ object RatingCounters {
         .put("trigger", counter.first).put("event", counter.second).put("day", utcDay(nowMs)).put("n", 1)
         .toString()
 
+    /** Robot tag first (RobotDevice), then ".prtest" for our own test builds. */
+    fun tag(trigger: String, robot: String?, prtest: Boolean): String =
+        com.kreativekoala.ratingkit.RobotDevice.tagTrigger(trigger, robot) + if (prtest) ".prtest" else ""
+
     fun utcDay(nowMs: Long): String =
         SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(nowMs))
 
@@ -58,16 +65,22 @@ object RatingCounters {
     @Volatile private var enabled = false
     /** Why this install looks like a store robot or a non-Play install (RatingKit RobotDevice), or null. Robots are tagged, not dropped. */
     @Volatile private var robot: String? = null
+    /** Our own phone-test build (package renamed to *.prtest): its counters get a ".prtest" suffix so they never count as people. */
+    @Volatile private var prtest = false
 
     /** Call once from Application.onCreate, before RatingKit.init. */
     fun init(context: Context) {
         robot = try { com.kreativekoala.ratingkit.RobotDevice.reason(context) } catch (_: Throwable) { null }
+        prtest = context.packageName.endsWith(".prtest")
         enabled = !BuildConfig.DEBUG && LifecycleSender(BuildConfig.LIFECYCLE_BASE_URL, BuildConfig.LIFECYCLE_APP_KEY).configured
     }
 
     fun onRating(event: RatingEvent) { forRating(event)?.let { send(it) } }
 
     fun onEnjoy(name: String, params: Map<String, String> = emptyMap()) { forEnjoy(name, params)?.let { send(it) } }
+
+    /** Any other rating-path counter (e.g. the store-page fallback, util/RatingFallback). [event]: shown, answered, dismissed or ignored. */
+    fun count(trigger: String, event: String) { send(trigger to event) }
 
     private fun isTestLab(context: Context): Boolean = try {
         Settings.System.getString(context.contentResolver, "firebase.test.lab") == "true"
@@ -77,7 +90,7 @@ object RatingCounters {
 
     private fun send(counter: Pair<String, String>) {
         if (!enabled) return
-        val body = body(com.kreativekoala.ratingkit.RobotDevice.tagTrigger(counter.first, robot) to counter.second, System.currentTimeMillis())
+        val body = body(tag(counter.first, robot, prtest) to counter.second, System.currentTimeMillis())
         try {
             io.execute {
                 try { LifecycleSender(BuildConfig.LIFECYCLE_BASE_URL, BuildConfig.LIFECYCLE_APP_KEY).post(LifecycleSender.SIGNAL, body) } catch (_: Throwable) {}
