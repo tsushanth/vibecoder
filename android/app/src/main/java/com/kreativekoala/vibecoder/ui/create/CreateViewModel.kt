@@ -794,7 +794,14 @@ class CreateViewModel @Inject constructor(
 
         // Optional plan step: if the endpoint is missing/slow/fails, go straight to building.
         planJob = viewModelScope.launch {
-            val plan = withTimeoutOrNull(10_000) { projectRepository.plan(prompt) }
+            // One retry after the server's short Retry-After (PlanRetry); each try has its own 10 s window.
+            val plan = com.kreativekoala.vibecoder.data.repository.PlanRetry.run(
+                attempt = {
+                    withTimeoutOrNull(com.kreativekoala.vibecoder.data.repository.PlanRetry.ATTEMPT_TIMEOUT_MS) { projectRepository.planAttempt(prompt) }
+                        ?: com.kreativekoala.vibecoder.data.repository.PlanAttempt.Failed
+                },
+                wait = { kotlinx.coroutines.delay(it) }
+            )
             if (_uiState.value.chatStage != ChatStage.Planning) return@launch
             if (plan != null) {
                 _uiState.update { it.copy(chatStage = ChatStage.PlanReady, buildPlan = plan) }

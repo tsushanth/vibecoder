@@ -51,6 +51,31 @@ class ProjectDetailBusyTest {
         assertEquals("make it blue", vm.uiState.value.tweakDraft)
     }
 
+    @Test fun a_change_to_an_app_deleted_elsewhere_closes_the_screen_and_takes_it_off_the_list_instead_of_failing() = runTest {
+        com.kreativekoala.vibecoder.data.local.GoneProjects.clear()
+        every { projects.tweak(any(), any(), any(), any()) } returns flowOf(SseEvent.Error("HTTP 404: Project not found", httpStatus = 404))
+        val vm = ProjectDetailViewModel(context, projects, auth, mockk<DeployRepository>(relaxed = true), mockk<com.kreativekoala.vibecoder.data.repository.SuggestionRepository>(relaxed = true))
+        vm.loadProject("p1"); advanceUntilIdle()
+        vm.tweakProject("make it blue"); advanceUntilIdle()
+        assertTrue(vm.uiState.value.projectGone)
+        assertNull(vm.uiState.value.errorMessage)
+        assertEquals(false, vm.uiState.value.isTweaking)
+        assertTrue("p1" in com.kreativekoala.vibecoder.data.local.GoneProjects)
+        assertTrue(prefs["unsent_tweaks"]?.map.orEmpty().isEmpty())
+        com.kreativekoala.vibecoder.data.local.GoneProjects.clear()
+    }
+
+    @Test fun any_other_refused_change_still_fails_as_before() = runTest {
+        com.kreativekoala.vibecoder.data.local.GoneProjects.clear()
+        every { projects.tweak(any(), any(), any(), any()) } returns flowOf(SseEvent.Error("HTTP 500: boom", httpStatus = 500))
+        val vm = ProjectDetailViewModel(context, projects, auth, mockk<DeployRepository>(relaxed = true), mockk<com.kreativekoala.vibecoder.data.repository.SuggestionRepository>(relaxed = true))
+        vm.loadProject("p1"); advanceUntilIdle()
+        vm.tweakProject("make it blue"); advanceUntilIdle()
+        assertEquals(false, vm.uiState.value.projectGone)
+        assertEquals("HTTP 500: boom", vm.uiState.value.errorMessage)
+        assertTrue("p1" !in com.kreativekoala.vibecoder.data.local.GoneProjects)
+    }
+
     @Test fun opened_after_being_closed_during_a_change_shows_what_became_of_it_without_the_old_words() = runTest {
         prefs.getOrPut("unsent_tweaks") { FakePrefs() }.map.putAll(mapOf("p1" to "make it green", "sent:p1" to 5_000L))
         val notes = BuildNotes(changed = "It is green.")

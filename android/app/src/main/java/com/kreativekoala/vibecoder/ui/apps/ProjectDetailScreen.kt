@@ -73,6 +73,9 @@ fun ProjectDetailScreen(
         viewModel.loadProject(projectId)
     }
 
+    // Deleted elsewhere (a change answered 404): back to the Apps list, where it no longer shows.
+    LaunchedEffect(uiState.projectGone) { if (uiState.projectGone) onBack() }
+
     // An idea notice for this app was tapped (the app was closed, or this screen was already open): show its ideas as chips.
     val linkedTap by com.kreativekoala.vibecoder.ui.nextstep.NextStepLink.pending.collectAsState()
     LaunchedEffect(linkedTap, projectId) {
@@ -381,7 +384,7 @@ fun ProjectDetailScreen(
                                     }
                                 }
                                 Spacer(modifier = Modifier.height(12.dp))
-                                val shareText = stringResource(R.string.project_detail_share_text, liveUrl)
+                                val shareText = stringResource(R.string.project_detail_share_text, com.kreativekoala.vibecoder.ui.apps.share.ShareLinks.tagged(liveUrl, com.kreativekoala.vibecoder.ui.apps.share.ShareLinks.SRC_SHARE))
                                 val shareTitle = stringResource(R.string.share)
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -403,7 +406,7 @@ fun ProjectDetailScreen(
                                     }
                                     OutlinedButton(
                                         onClick = {
-                                            clipboardManager.setText(AnnotatedString(liveUrl))
+                                            clipboardManager.setText(AnnotatedString(com.kreativekoala.vibecoder.ui.apps.share.ShareLinks.tagged(liveUrl, com.kreativekoala.vibecoder.ui.apps.share.ShareLinks.SRC_COPY)))
                                             CopyFeedback.show(context)
                                         },
                                         modifier = Modifier.weight(1f),

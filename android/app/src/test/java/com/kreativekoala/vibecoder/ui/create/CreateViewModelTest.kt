@@ -1,5 +1,6 @@
 package com.kreativekoala.vibecoder.ui.create
 
+import com.kreativekoala.vibecoder.data.repository.PlanAttempt
 import android.content.Context
 import android.content.SharedPreferences
 import com.kreativekoala.vibecoder.MainActivity
@@ -105,7 +106,7 @@ class CreateViewModelTest {
         coEvery { userPrefs.saveCreateDraft(any(), any()) } answers { draft = firstArg<String>() to secondArg<String>() }
         coEvery { userPrefs.clearCreateDraft() } answers { draft = null }
         coEvery { projects.getSuggestions() } returns emptyList()
-        coEvery { projects.plan(any()) } returns null
+        coEvery { projects.planAttempt(any()) } returns PlanAttempt.Failed
         coEvery { projects.getProject(any()) } answers {
             Project(id = firstArg(), title = "T", previewUrl = "https://preview/x", status = "ready")
         }
@@ -151,7 +152,7 @@ class CreateViewModelTest {
 
     @Test fun idle_to_planning_to_planReady_to_building_to_ready() = runTest {
         val gate = CompletableDeferred<BuildPlan?>()
-        coEvery { projects.plan(any()) } coAnswers { gate.await() }
+        coEvery { projects.planAttempt(any()) } coAnswers { gate.await()?.let { PlanAttempt.Ready(it) } ?: PlanAttempt.Failed }
         generateEmits(SseEvent.Queued("p1"), SseEvent.Result(projectId = "p1", previewUrl = "https://preview/x"))
         val vm = vm()
         advanceUntilIdle()
@@ -247,7 +248,7 @@ class CreateViewModelTest {
     }
 
     @Test fun editPrompt_returns_to_idle_with_prompt_restored() = runTest {
-        coEvery { projects.plan(any()) } returns plan
+        coEvery { projects.planAttempt(any()) } returns PlanAttempt.Ready(plan)
         val vm = vm(); startBuild(vm, longPrompt); advanceUntilIdle()
         assertEquals(ChatStage.PlanReady, vm.uiState.value.chatStage)
         vm.editPrompt()
@@ -262,7 +263,7 @@ class CreateViewModelTest {
         runCurrent()
         assertEquals(ChatStage.Building, vm.uiState.value.chatStage)
         assertNull(vm.uiState.value.buildPlan)
-        coVerify(exactly = 0) { projects.plan(any()) }
+        coVerify(exactly = 0) { projects.planAttempt(any()) }
         vm.cancelGeneration()
     }
 
@@ -276,8 +277,33 @@ class CreateViewModelTest {
         vm.cancelGeneration()
     }
 
+    @Test fun planUnavailable_retriesOnceAfterRetryAfter_thenShowsThePlan() = runTest {
+        var calls = 0
+        coEvery { projects.planAttempt(any()) } coAnswers { if (++calls == 1) PlanAttempt.RetryAfter(5_000) else PlanAttempt.Ready(plan) }
+        val vm = vm(); startBuild(vm, longPrompt)
+        runCurrent()
+        assertEquals(ChatStage.Planning, vm.uiState.value.chatStage)
+        assertEquals(1, calls)
+        advanceTimeBy(4_000); runCurrent()
+        assertEquals(1, calls)
+        advanceTimeBy(1_500); runCurrent()
+        assertEquals(2, calls)
+        assertEquals(ChatStage.PlanReady, vm.uiState.value.chatStage)
+    }
+
+    @Test fun planUnavailableTwice_buildsWithoutAThirdTry() = runTest {
+        var calls = 0
+        coEvery { projects.planAttempt(any()) } coAnswers { calls++; PlanAttempt.RetryAfter(5_000) }
+        generateEmits(SseEvent.Queued("p1"), thenHang = true)
+        val vm = vm(); startBuild(vm, longPrompt)
+        advanceTimeBy(30_000); runCurrent()
+        assertEquals(2, calls)
+        assertEquals(ChatStage.Building, vm.uiState.value.chatStage)
+        vm.cancelGeneration()
+    }
+
     @Test fun planTimeout_fallsBackToBuilding() = runTest {
-        coEvery { projects.plan(any()) } coAnswers { delay(60_000); plan }
+        coEvery { projects.planAttempt(any()) } coAnswers { delay(60_000); PlanAttempt.Ready(plan) }
         generateEmits(SseEvent.Queued("p1"), thenHang = true)
         val vm = vm(); startBuild(vm)
         advanceTimeBy(9_000)

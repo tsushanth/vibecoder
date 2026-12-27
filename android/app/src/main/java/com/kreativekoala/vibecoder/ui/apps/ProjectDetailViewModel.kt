@@ -42,6 +42,8 @@ import javax.inject.Inject
 
 data class ProjectDetailUiState(
     val project: Project? = null,
+    /** The server no longer has this app (a change answered 404): the screen closes; the app is already off the Apps list. */
+    val projectGone: Boolean = false,
     val isLoading: Boolean = false,
     val isLoadingPreview: Boolean = false,
     val showPreview: Boolean = false,
@@ -420,6 +422,13 @@ class ProjectDetailViewModel @Inject constructor(
                             _uiState.update { it.copy(isTweaking = false, tweakPhase = "", tweakOutcome = TweakOutcome(reply = event.reply)) }
                         }
                         is SseEvent.Error -> {
+                            if (event.projectGone) {
+                                // The app was deleted elsewhere: not a failed change. Off the Apps list, and this screen closes.
+                                UnsentTweak.forget(appContext, projectId)
+                                com.kreativekoala.vibecoder.data.local.GoneProjects.mark(projectId)
+                                _uiState.update { it.copy(isTweaking = false, tweakPhase = "", projectGone = true) }
+                                return@collect
+                            }
                             // a dropped connection may be a change still building: leave it to be asked about on return
                             if (!event.connectionLost) UnsentTweak.settled(appContext, projectId)
                             val busy = if (Monetization.ALL_FREE) R.string.create_busy_body_free else R.string.create_busy_body_pro

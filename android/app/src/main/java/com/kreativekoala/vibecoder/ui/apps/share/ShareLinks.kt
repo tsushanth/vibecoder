@@ -26,6 +26,33 @@ object ShareLinks {
         return if (query.isNullOrEmpty()) withQuery.trimEnd('/') else withQuery
     }
 
+    private const val SOURCE_PARAM = "vb_src"
+    const val SRC_SHARE = "share"
+    const val SRC_QR = "qr"
+    const val SRC_WHATSAPP = "whatsapp"
+    const val SRC_TELEGRAM = "telegram"
+    const val SRC_COPY = "copy"
+    /** The deploy server's VISIT_SOURCES (deploy-server/visits.js): a counted visit through such a link is counted per source. */
+    val SOURCES = setOf(SRC_SHARE, SRC_QR, SRC_WHATSAPP, SRC_TELEGRAM, SRC_COPY)
+
+    /**
+     * The shareable address with ?vb_src=[source] (replacing any earlier one), so visits can be counted per share channel. The
+     * published page takes the parameter off the address bar when it opens. Null when the address is not shareable; the address
+     * unchanged for a source off the list.
+     */
+    fun withSource(url: String?, source: String): String? {
+        val base = shareable(url) ?: return null
+        if (source !in SOURCES) return base
+        val u = URI(base)
+        val kept = u.rawQuery?.split('&')?.filter { it.isNotEmpty() && it.substringBefore('=') != SOURCE_PARAM }.orEmpty()
+        val query = (kept + "$SOURCE_PARAM=$source").joinToString("&")
+        val path = u.rawPath.orEmpty().ifEmpty { "/" }
+        return "https://${u.rawAuthority}$path?$query"
+    }
+
+    /** [withSource], or [url] as it is when it cannot be made shareable (the share still goes out, just not counted per source). */
+    fun tagged(url: String, source: String): String = withSource(url, source) ?: url
+
     private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
     /** WhatsApp share link: the text already holds the address. */

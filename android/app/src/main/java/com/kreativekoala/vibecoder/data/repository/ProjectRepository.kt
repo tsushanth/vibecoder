@@ -72,14 +72,22 @@ class ProjectRepository @Inject constructor(
     }
 
     /** Optional plan step. Returns null on any failure so callers skip straight to building. */
-    suspend fun plan(prompt: String): BuildPlan? {
+    suspend fun plan(prompt: String): BuildPlan? = (planAttempt(prompt) as? PlanAttempt.Ready)?.plan
+
+    /** One try of the plan step; a 503 the server marks as worth one more try comes back as [PlanAttempt.RetryAfter] (see PlanRetry). */
+    suspend fun planAttempt(prompt: String): PlanAttempt {
         return try {
             val r = api.planProject(PlanRequest(prompt))
-            if (r.success) r.plan?.takeIf { it.summary.isNotBlank() || !it.features.isNullOrEmpty() } else null
+            val plan = if (r.success) r.plan?.takeIf { it.summary.isNotBlank() || !it.features.isNullOrEmpty() } else null
+            if (plan != null) PlanAttempt.Ready(plan) else PlanAttempt.Failed
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
+        } catch (e: retrofit2.HttpException) {
+            val body = try { e.response()?.errorBody()?.string() } catch (_: Exception) { null }
+            PlanRetry.delayMs(e.code(), PlanRetry.codeOf(body), e.response()?.headers()?.get("Retry-After"))
+                ?.let { PlanAttempt.RetryAfter(it) } ?: PlanAttempt.Failed
         } catch (e: Exception) {
-            null
+            PlanAttempt.Failed
         }
     }
 

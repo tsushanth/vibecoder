@@ -41,4 +41,14 @@ class ShareLinksTest {
         val result = QRCodeReader().decode(BinaryBitmap(HybridBinarizer(RGBLuminanceSource(n * s, n * s, px))))
         assertEquals(url, result.text)
     }
+
+    @Test fun sharedLinksCarryTheirSource() {
+        assertEquals("https://my-app.vibebuild.cc/?vb_src=qr", ShareLinks.withSource("https://my-app.vibebuild.cc", ShareLinks.SRC_QR))
+        assertEquals("https://my-app.vibebuild.cc/?vb_src=share", ShareLinks.withSource("https://my-app.vibebuild.cc/?vb_own=1.abc", "share"))
+        assertEquals("https://my-app.vibebuild.cc/game?x=1&vb_src=whatsapp", ShareLinks.withSource("https://my-app.vibebuild.cc/game?x=1&vb_src=qr", "whatsapp"))
+        assertEquals("a source off the list adds nothing", "https://my-app.vibebuild.cc", ShareLinks.withSource("https://my-app.vibebuild.cc", "evil"))
+        assertNull(ShareLinks.withSource("http://my-app.vibebuild.cc", "qr"))
+        assertEquals("not shareable: passed on as it is", "not a url", ShareLinks.tagged("not a url", "copy"))
+        assertEquals(setOf("share", "qr", "whatsapp", "telegram", "copy"), ShareLinks.SOURCES)
+    }
 }

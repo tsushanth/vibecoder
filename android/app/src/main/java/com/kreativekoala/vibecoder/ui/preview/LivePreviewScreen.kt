@@ -249,7 +249,7 @@ fun LivePreviewScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // Share
-                val shareText = stringResource(R.string.publish_sheet_share_text, deployedUrl)
+                val shareText = stringResource(R.string.publish_sheet_share_text, com.kreativekoala.vibecoder.ui.apps.share.ShareLinks.tagged(deployedUrl, com.kreativekoala.vibecoder.ui.apps.share.ShareLinks.SRC_SHARE))
                 val shareLabel = stringResource(R.string.share)
                 OutlinedButton(
                     onClick = {
@@ -525,7 +525,7 @@ fun LivePreviewScreen(
                     Row {
                         IconButton(
                             onClick = {
-                                clipboardManager.setText(AnnotatedString(deployedUrl))
+                                clipboardManager.setText(AnnotatedString(com.kreativekoala.vibecoder.ui.apps.share.ShareLinks.tagged(deployedUrl, com.kreativekoala.vibecoder.ui.apps.share.ShareLinks.SRC_COPY)))
                                 CopyFeedback.show(context)
                             },
                             modifier = Modifier.size(32.dp)
@@ -540,7 +540,7 @@ fun LivePreviewScreen(
                         ) {
                             Icon(Icons.Default.OpenInBrowser, stringResource(R.string.open), tint = TextSecondary, modifier = Modifier.size(18.dp))
                         }
-                        val shareText = stringResource(R.string.preview_share_text, deployedUrl)
+                        val shareText = stringResource(R.string.preview_share_text, com.kreativekoala.vibecoder.ui.apps.share.ShareLinks.tagged(deployedUrl, com.kreativekoala.vibecoder.ui.apps.share.ShareLinks.SRC_SHARE))
                         val shareLabel = stringResource(R.string.share)
                         IconButton(
                             onClick = {
@@ -621,7 +621,8 @@ fun LivePreviewScreen(
                 reloadTrigger = reloadTrigger,
                 onRuntimeError = onRuntimeError,
                 picking = picking,
-                onPick = onPick
+                onPick = onPick,
+                onLoadOutcome = PreviewLoadReport::report
             )
         } else if (bundleDir != null) {
             WebViewComposable(
@@ -633,7 +634,8 @@ fun LivePreviewScreen(
                 reloadTrigger = reloadTrigger,
                 onRuntimeError = onRuntimeError,
                 picking = picking,
-                onPick = onPick
+                onPick = onPick,
+                onLoadOutcome = PreviewLoadReport::report
             )
         }
 

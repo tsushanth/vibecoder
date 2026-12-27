@@ -35,7 +35,9 @@ fun WebViewComposable(
     onRuntimeError: ((String) -> Unit)? = null,
     /** Visual edit: while true the next tap on the page picks an element for [onPick]. */
     picking: Boolean = false,
-    onPick: ((PickedElement) -> Unit)? = null
+    onPick: ((PickedElement) -> Unit)? = null,
+    /** Each page load's outcome (null = loaded, else a fail kind), see [PreviewLoadTracker]. Null = not tracked. */
+    onLoadOutcome: ((String?) -> Unit)? = null
 ) {
     // key on bundleDir path so the WebView is recreated when the bundle changes (e.g. after tweak)
     key(bundleDir.absolutePath) {
@@ -45,6 +47,8 @@ fun WebViewComposable(
         chrome.onError = onRuntimeError
         chrome.onPick = onPick
         var pickSent by remember { mutableStateOf(false) }
+        val outcome = androidx.compose.runtime.rememberUpdatedState(onLoadOutcome)
+        val loads = remember { if (onLoadOutcome == null) null else PreviewLoadTracker { kind -> outcome.value?.invoke(kind) } }
         // Reload only on a new press: `update` runs on every recomposition, and reloading there (once any change had bumped the
         // trigger) threw away the Select script each time it was turned on, so taps on the page picked nothing.
         var lastReload by remember { mutableIntStateOf(reloadTrigger) }
@@ -82,6 +86,31 @@ fun WebViewComposable(
 
                         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
                             router.onNavigation(view, request)
+
+                        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
+                            super.onReceivedError(view, request, error)
+                            if (request.isForMainFrame) loads?.onMainFrameError(error.errorCode)
+                        }
+
+                        override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+                            super.onPageStarted(view, url, favicon)
+                            loads?.onPageStarted(url)
+                        }
+
+                        override fun onPageFinished(view: WebView, url: String?) {
+                            super.onPageFinished(view, url)
+                            loads?.onPageFinished(url)
+                        }
+
+                        override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse) {
+                            super.onReceivedHttpError(view, request, errorResponse)
+                            if (request.isForMainFrame && errorResponse.statusCode >= 400) loads?.onMainFrameHttpError()
+                        }
+
+                        override fun onReceivedSslError(view: WebView, handler: android.webkit.SslErrorHandler, error: android.net.http.SslError) {
+                            loads?.onSslError()
+                            super.onReceivedSslError(view, handler, error) // cancels, as before
+                        }
                     }
                     webChromeClient = chrome
 
@@ -129,12 +158,16 @@ fun UrlWebViewComposable(
     reloadTrigger: Int = 0,
     onRuntimeError: ((String) -> Unit)? = null,
     picking: Boolean = false,
-    onPick: ((PickedElement) -> Unit)? = null
+    onPick: ((PickedElement) -> Unit)? = null,
+    /** Each page load's outcome (null = loaded, else a fail kind), see [PreviewLoadTracker]. Null = not tracked. */
+    onLoadOutcome: ((String?) -> Unit)? = null
 ) {
     var lastReload by remember(url) { mutableIntStateOf(0) }
     var pickSent by remember(url) { mutableStateOf(false) }
     key(url) {
         val chrome = rememberFilePickerChromeClient(url)
+        val outcome = androidx.compose.runtime.rememberUpdatedState(onLoadOutcome)
+        val loads = remember { if (onLoadOutcome == null) null else PreviewLoadTracker { kind -> outcome.value?.invoke(kind) } }
         chrome.onError = onRuntimeError
         chrome.onPick = onPick
         AndroidView(
@@ -175,7 +208,30 @@ fun UrlWebViewComposable(
                         // The page itself (not a picture or script on it) could not be loaded: one of the moments the optional question may be asked.
                         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
                             super.onReceivedError(view, request, error)
-                            if (request.isForMainFrame) com.kreativekoala.vibecoder.lifecycle.RiskPrompts.onMoment(view.context.applicationContext, com.kreativekoala.vibecoder.lifecycle.Moment.PREVIEW_FAILED)
+                            if (request.isForMainFrame) {
+                                loads?.onMainFrameError(error.errorCode)
+                                com.kreativekoala.vibecoder.lifecycle.RiskPrompts.onMoment(view.context.applicationContext, com.kreativekoala.vibecoder.lifecycle.Moment.PREVIEW_FAILED)
+                            }
+                        }
+
+                        override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+                            super.onPageStarted(view, url, favicon)
+                            loads?.onPageStarted(url)
+                        }
+
+                        override fun onPageFinished(view: WebView, url: String?) {
+                            super.onPageFinished(view, url)
+                            loads?.onPageFinished(url)
+                        }
+
+                        override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse) {
+                            super.onReceivedHttpError(view, request, errorResponse)
+                            if (request.isForMainFrame && errorResponse.statusCode >= 400) loads?.onMainFrameHttpError()
+                        }
+
+                        override fun onReceivedSslError(view: WebView, handler: android.webkit.SslErrorHandler, error: android.net.http.SslError) {
+                            loads?.onSslError()
+                            super.onReceivedSslError(view, handler, error) // cancels, as before
                         }
                     }
                     webChromeClient = chrome

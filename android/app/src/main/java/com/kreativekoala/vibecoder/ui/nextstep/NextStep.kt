@@ -287,7 +287,7 @@ fun NextStepCard(
                 Spacer(Modifier.height(4.dp))
                 Text(publishedUrl, color = VibePurple, fontSize = 13.sp)
                 Spacer(Modifier.height(10.dp))
-                val shareText = stringResource(R.string.publish_sheet_share_text, publishedUrl)
+                val shareText = stringResource(R.string.publish_sheet_share_text, com.kreativekoala.vibecoder.ui.apps.share.ShareLinks.tagged(publishedUrl, com.kreativekoala.vibecoder.ui.apps.share.ShareLinks.SRC_SHARE))
                 val shareLabel = stringResource(R.string.share)
                 OutlinedButton(
                     onClick = {

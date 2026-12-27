@@ -98,8 +98,8 @@ data class NextStepEventRequest(
 /** One promotion event: action = impression | tap | dismiss, surface = banner | create_card | post_build | account_row, lang = app language. */
 data class PromoEventRequest(val action: String, val surface: String, val lang: String)
 
-/** POST api/events/screen: one of ScreenEvents' screen names and the app version. Nothing else. */
-data class ScreenEventRequest(val screen: String, val appVersion: String)
+/** POST api/events/screen: one of ScreenEvents' screen names and the app version; a closed fail kind or Account action. Nothing else. */
+data class ScreenEventRequest(val screen: String, val appVersion: String, val failKind: String? = null, val action: String? = null)
 
 // --- Subscriptions ---
 data class SubscriptionStatusResponse(

@@ -40,8 +40,9 @@ import com.kreativekoala.vibecoder.ui.theme.*
 fun FirstVisitorKit(url: String, visits: AppVisits?, modifier: Modifier = Modifier, showVisits: Boolean = true) {
     val link = remember(url) { ShareLinks.shareable(url) } ?: return
     val context = LocalContext.current
-    val qr = remember(link) { runCatching { qrBitmap(ShareLinks.qrModules(link)) }.getOrNull() }
-    val waText = stringResource(R.string.project_detail_share_text, link)
+    val qrLink = remember(link) { ShareLinks.withSource(link, ShareLinks.SRC_QR) ?: link }
+    val qr = remember(qrLink) { runCatching { qrBitmap(ShareLinks.qrModules(qrLink)) }.getOrNull() }
+    val waText = stringResource(R.string.project_detail_share_text, ShareLinks.withSource(link, ShareLinks.SRC_WHATSAPP) ?: link)
     val tgText = stringResource(R.string.share_kit_message)
     val qrDesc = stringResource(R.string.share_kit_qr_desc, link)
     LaunchedEffect(link) { if (qr != null) FirebaseAnalyticsHelper.logShareChannel("qr_shown") }
@@ -86,7 +87,7 @@ fun FirstVisitorKit(url: String, visits: AppVisits?, modifier: Modifier = Modifi
                     Text(stringResource(R.string.share_kit_whatsapp), color = VibePurple, maxLines = 1)
                 }
                 Spacer(Modifier.height(6.dp))
-                OutlinedButton(onClick = { open(ShareLinks.telegram(link, tgText), "telegram") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+                OutlinedButton(onClick = { open(ShareLinks.telegram(ShareLinks.withSource(link, ShareLinks.SRC_TELEGRAM) ?: link, tgText), "telegram") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
                     Text(stringResource(R.string.share_kit_telegram), color = VibePurple, maxLines = 1)
                 }
             }
