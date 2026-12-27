@@ -143,6 +143,13 @@ export const EVENTS = Object.freeze([
     'browse_opened',
     'browse_app_opened',
     'account_opened',
+    // Android preview and Account outcomes (POST /api/events/screen, 2026-12-27): the live preview page loaded (preview_loaded) or the
+    // page itself failed to load (preview_load_failed, props.fail_kind); an Account action finished (account_action_done,
+    // props.account_action) or an account deletion failed (account_delete_failed). Names only, at most one of each per page load.
+    'preview_loaded',
+    'preview_load_failed',
+    'account_action_done',
+    'account_delete_failed',
 ]);
 const EVENT_SET = new Set(EVENTS);
 
@@ -184,7 +191,14 @@ export const NEXT_STEP_ACTIONS = Object.freeze({
     suggest_tapped: 'next_step_tapped',
 });
 // POST /api/events/screen { screen }: the closed list of screens the app reports, and the event each one is stored as.
-export const SCREEN_EVENTS = Object.freeze({ apps: 'apps_tab_opened', browse: 'browse_opened', browse_app: 'browse_app_opened', account: 'account_opened' });
+export const SCREEN_EVENTS = Object.freeze({
+    apps: 'apps_tab_opened', browse: 'browse_opened', browse_app: 'browse_app_opened', account: 'account_opened',
+    preview_loaded: 'preview_loaded', preview_load_failed: 'preview_load_failed', account_action: 'account_action_done', account_delete_failed: 'account_delete_failed',
+});
+// preview_load_failed: why the preview page did not load, from the WebView's error class only (never the address or error text).
+export const PREVIEW_FAIL_KINDS = Object.freeze(['network', 'timeout', 'http', 'ssl', 'other']);
+// account_action_done: which Account action finished.
+export const ACCOUNT_ACTIONS = Object.freeze(['manage_plan', 'language', 'telegram', 'feedback', 'rate', 'sign_out']);
 export const NOTIFY_CHANNELS = Object.freeze(['push', 'email']);
 export const SWITCH_SCOPES = Object.freeze(['account', 'project']);
 export const SWITCH_VIA = Object.freeze(['app', 'email_link', 'push_action']);
@@ -253,6 +267,8 @@ const PROP_VALIDATORS = Object.freeze({
     prompt_script: oneOf(PROMPT_SCRIPTS),
     internal: bool,
     lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2}|zh-(?:TW|HK))$/.test(v) ? v : undefined), // the UI language the person saw, two letters
+    fail_kind: (v) => (typeof v === 'string' && PREVIEW_FAIL_KINDS.includes(v) ? v : undefined),
+    account_action: (v) => (typeof v === 'string' && ACCOUNT_ACTIONS.includes(v) ? v : undefined),
 });
 export const PROP_KEYS = Object.freeze(Object.keys(PROP_VALIDATORS));
 
