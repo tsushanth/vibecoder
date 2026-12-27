@@ -58,6 +58,11 @@ sealed class SseEvent {
         val error: String,
         @SerializedName("systemBusy") val systemBusy: Boolean = false,
         /** The connection broke, so what the server did is not known (set by the app, never by the server). */
-        val connectionLost: Boolean = false
-    ) : SseEvent()
+        val connectionLost: Boolean = false,
+        /** The HTTP status when the request itself was refused before any stream (set by the app, never by the server). */
+        @Transient val httpStatus: Int? = null
+    ) : SseEvent() {
+        /** A change sent to an app the server no longer has (deleted elsewhere): 404 before the stream started. */
+        val projectGone: Boolean get() = httpStatus == 404
+    }
 }

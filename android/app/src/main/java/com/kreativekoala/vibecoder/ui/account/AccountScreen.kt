@@ -85,6 +85,7 @@ fun AccountScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
+                                    if (!isSelected) com.kreativekoala.vibecoder.analytics.ScreenEvents.accountAction(com.kreativekoala.vibecoder.analytics.ScreenEvents.ACTION_LANGUAGE)
                                     AppCompatDelegate.setApplicationLocales(
                                         LocaleListCompat.forLanguageTags(code)
                                     )
@@ -96,6 +97,7 @@ fun AccountScreen(
                             RadioButton(
                                 selected = isSelected,
                                 onClick = {
+                                    if (!isSelected) com.kreativekoala.vibecoder.analytics.ScreenEvents.accountAction(com.kreativekoala.vibecoder.analytics.ScreenEvents.ACTION_LANGUAGE)
                                     AppCompatDelegate.setApplicationLocales(
                                         LocaleListCompat.forLanguageTags(code)
                                     )
@@ -371,7 +373,7 @@ fun AccountScreen(
                     SettingsRow(
                         icon = Icons.Default.CreditCard,
                         title = stringResource(R.string.account_settings_subscription),
-                        onClick = onSubscriptionsClick
+                        onClick = { com.kreativekoala.vibecoder.analytics.ScreenEvents.accountAction(com.kreativekoala.vibecoder.analytics.ScreenEvents.ACTION_MANAGE_PLAN); onSubscriptionsClick() }
                     )
                     HorizontalDivider(color = DarkBorder)
                 }
@@ -399,7 +401,10 @@ fun AccountScreen(
                     icon = Icons.AutoMirrored.Filled.Send,
                     title = stringResource(R.string.telegram_settings_title),
                     subtitle = stringResource(R.string.telegram_settings_subtitle),
-                    onClick = { com.kreativekoala.vibecoder.ui.telegram.TelegramBot.open(context, com.kreativekoala.vibecoder.ui.telegram.TelegramBot.PAYLOAD_SETTINGS) }
+                    onClick = {
+                        com.kreativekoala.vibecoder.analytics.ScreenEvents.accountAction(com.kreativekoala.vibecoder.analytics.ScreenEvents.ACTION_TELEGRAM)
+                        com.kreativekoala.vibecoder.ui.telegram.TelegramBot.open(context, com.kreativekoala.vibecoder.ui.telegram.TelegramBot.PAYLOAD_SETTINGS)
+                    }
                 )
                 HorizontalDivider(color = DarkBorder)
                 // "What is not working for you?" (the exit question). While the question feature is switched off, email instead.
@@ -408,6 +413,7 @@ fun AccountScreen(
                     title = stringResource(R.string.account_settings_feedback),
                     subtitle = stringResource(R.string.account_settings_feedback_subtitle),
                     onClick = {
+                        com.kreativekoala.vibecoder.analytics.ScreenEvents.accountAction(com.kreativekoala.vibecoder.analytics.ScreenEvents.ACTION_FEEDBACK)
                         if (!com.kreativekoala.vibecoder.lifecycle.RiskPrompts.onExit(context, com.kreativekoala.vibecoder.lifecycle.Moment.SETTINGS_FEEDBACK)) {
                             openFeedbackEmail(context)
                         }
@@ -417,7 +423,7 @@ fun AccountScreen(
                 SettingsRow(
                     icon = Icons.Default.Star,
                     title = stringResource(R.string.account_settings_rate),
-                    onClick = { PlayStoreLinks.openListing(context); com.kreativekoala.vibecoder.lifecycle.RatingCounters.count(com.kreativekoala.vibecoder.util.RatingFallback.TRIGGER_SETTINGS, "answered") }
+                    onClick = { com.kreativekoala.vibecoder.analytics.ScreenEvents.accountAction(com.kreativekoala.vibecoder.analytics.ScreenEvents.ACTION_RATE); PlayStoreLinks.openListing(context); com.kreativekoala.vibecoder.lifecycle.RatingCounters.count(com.kreativekoala.vibecoder.util.RatingFallback.TRIGGER_SETTINGS, "answered") }
                 )
                 HorizontalDivider(color = DarkBorder)
                 SettingsRow(

@@ -44,6 +44,12 @@ class AppsViewModel @Inject constructor(
 
     init {
         loadProjects()
+        // An app found deleted elsewhere (a change answered 404) leaves the list at once.
+        viewModelScope.launch {
+            com.kreativekoala.vibecoder.data.local.GoneProjects.ids.collect { gone ->
+                if (gone.isNotEmpty()) _uiState.update { state -> state.copy(projects = state.projects.filter { it.id !in gone }) }
+            }
+        }
     }
 
     fun loadProjects() {
@@ -61,7 +67,7 @@ class AppsViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = it.projects.isEmpty(), isRefreshing = it.projects.isNotEmpty()) }
 
             try {
-                val projects = projectRepository.getMyProjects(userId).filter { it.id !in deleting }
+                val projects = projectRepository.getMyProjects(userId).filter { it.id !in deleting && it.id !in com.kreativekoala.vibecoder.data.local.GoneProjects }
                 Log.d("Apps", "Loaded ${projects.size} projects: ${projects.map { "${it.title.take(20)}(${it.status})" }}")
 
                 // Notify if any previously-building project is now ready

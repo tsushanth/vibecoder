@@ -100,7 +100,7 @@ class SseStreamReader @Inject constructor(
             if (!response.isSuccessful) {
                 val errorBody = response.body?.string() ?: "Unknown error"
                 Log.e("SSE", "HTTP error ${response.code}: $errorBody")
-                trySend(SseEvent.Error(SseHttpErrors.message(response.code, errorBody, appContext.appString(R.string.err_rate_limit))))
+                trySend(SseEvent.Error(SseHttpErrors.message(response.code, errorBody, appContext.appString(R.string.err_rate_limit)), httpStatus = response.code))
                 close()
                 return@callbackFlow
             }

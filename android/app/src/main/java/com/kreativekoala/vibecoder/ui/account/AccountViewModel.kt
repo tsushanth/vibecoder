@@ -108,6 +108,9 @@ class AccountViewModel @Inject constructor(
     }
 
     fun signOut() {
+        // Counted on its own background scope, started before the session ends (the event is sent with it). Sign out never waits
+        // for it: the screen leaves at once, which may cancel this view model's scope.
+        com.kreativekoala.vibecoder.analytics.ScreenEvents.accountAction(com.kreativekoala.vibecoder.analytics.ScreenEvents.ACTION_SIGN_OUT)
         viewModelScope.launch {
             authRepository.signOut()
         }
@@ -128,6 +131,7 @@ class AccountViewModel @Inject constructor(
             } catch (_: Exception) {
                 DeleteAccountState.Failed(DeleteFailure.Other)
             }
+            if (result is DeleteAccountState.Failed) com.kreativekoala.vibecoder.analytics.ScreenEvents.send(com.kreativekoala.vibecoder.analytics.ScreenEvents.ACCOUNT_DELETE_FAILED)
             _uiState.update { it.copy(deleteState = result) }
         }
     }
