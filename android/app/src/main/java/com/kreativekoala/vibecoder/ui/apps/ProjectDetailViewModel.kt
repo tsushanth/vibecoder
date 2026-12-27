@@ -217,7 +217,7 @@ class ProjectDetailViewModel @Inject constructor(
         _uiState.update { it.copy(successMoment = placement) }
     }
 
-    /** The screen ran EnjoyPrompt.onSuccess for [ProjectDetailUiState.successMoment]. */
+    /** The screen ran the success path for [ProjectDetailUiState.successMoment]. */
     fun successMomentHandled() {
         _uiState.update { it.copy(successMoment = null) }
         flushSuccess()

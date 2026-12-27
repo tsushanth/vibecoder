@@ -567,7 +567,7 @@ class CreateViewModel @Inject constructor(
     /**
      * A finished change or a publish is a success moment too (owner rule: "Enjoying?" after any finished action). Like a finished
      * build it waits for a calm moment: shown now when the preview is closed and no change is running, else when the preview closes.
-     * The same EnjoyPrompt.onSuccess path runs: RatingKit gets the moment first, then the question may show (library spacing).
+     * The screen then runs the usual success path: RatingKit gets the moment first, then the question may show (library spacing).
      */
     private fun noteSuccess(placement: String) {
         pendingSuccess = placement
