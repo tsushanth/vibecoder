@@ -543,13 +543,18 @@ function normalizePlan(raw) {
 const PLAN_PREFILL = '{';
 function parsePlanReply(text) {
     let sawObject = false;
+    let noIdea = false; // a readable object with no features: the words were not an app idea ("hi", a question)
     for (const candidate of [PLAN_PREFILL + text, text]) {
         const m = candidate.match(/\{[\s\S]*\}/);
         if (!m) continue;
         sawObject = true;
-        try { const plan = normalizePlan(JSON.parse(m[0])); if (plan) return { plan, sawObject }; } catch { /* next candidate */ }
+        let raw;
+        try { raw = JSON.parse(m[0]); } catch { continue; }
+        const plan = normalizePlan(raw);
+        if (plan) return { plan, sawObject, noIdea: false };
+        if (raw && typeof raw === 'object' && Array.isArray(raw.features) && !raw.features.some((f) => typeof f === 'string' && f.trim())) noIdea = true;
     }
-    return { plan: null, sawObject };
+    return { plan: null, sawObject, noIdea };
 }
 // A plan the server could not make answers 503 with Retry-After (seconds) and a code, so a client may ask once more after that
 // time; plan is optional, so the client may also build straight away. Same body shape as lib/costGuard.js refusals: { error, code }.
@@ -557,6 +562,11 @@ export const PLAN_RETRY_AFTER_S = 5;
 function planUnavailable(res, error) {
     res.set('Retry-After', String(PLAN_RETRY_AFTER_S));
     return res.status(503).json({ error, code: 'plan_unavailable' });
+}
+// Words that are not an app idea (live 27 Dec: "hi" and "hello" came back as an object with no features on both tries) are not an
+// outage: 422 plan_no_idea, no Retry-After (asking again gives the same answer). The client builds straight away, as on any plan failure.
+function planNoIdea(res) {
+    return res.status(422).json({ error: 'There is no app idea to plan in these words. You can still build directly.', code: 'plan_no_idea' });
 }
 
 // Server-log-only view of a bad model reply: secrets/emails/long tokens stripped, 200 chars. Never send this to the reporter.
@@ -2155,12 +2165,13 @@ router.post('/plan', async (req, res) => {
 
         let plan = null;
         let llmRecorded = false; // exactly one accounting row per upstream attempt
+        let noIdea = false; // the last reply was an object with no features: the words hold no app idea
         const deadline = Date.now() + 15000; // ONE 15 s budget for the whole route, retry included
         try {
             let invalid = null;
             for (let attempt = 0; attempt < 2 && !plan; attempt++) {
                 if (attempt && deadline - Date.now() < 3000) break; // no time left for a second try: fail with the first error
-                llmRecorded = false;
+                llmRecorded = false; noIdea = false;
                 const response = await fetch('https://api.anthropic.com/v1/messages', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'x-api-key': ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
@@ -2183,6 +2194,7 @@ router.post('/plan', async (req, res) => {
                 const text = data.content?.[0]?.text || '';
                 const read = parsePlanReply(text);
                 plan = read.plan;
+                noIdea = !plan && read.noIdea;
                 if (!plan) {
                     // fixed messages only: model text must never reach the externally reported error
                     invalid = invalid || new Error(read.sawObject ? 'Plan failed validation' : 'No JSON object in response');
@@ -2194,9 +2206,10 @@ router.post('/plan', async (req, res) => {
             if (!llmRecorded) recordLlm({ model: 'claude-haiku-4-5', feature: 'plan', ok: false }); // network error / timeout / unreadable body
             console.error('[plan] LLM call failed:', err.message);
             await planCost.release(); // a failed call is not billed as a plan: give the slot and the booking back
-            reportFailure('plan:llm', err); // say WHY (upstream status/timeout); the route degrades gracefully to a 503
-            res.locals.failureReported = true; // serverErrorReport must not report this same 503 again
-            return planUnavailable(res, 'Planning is temporarily unavailable. You can still build directly.');
+            // say WHY (upstream status/timeout); the route degrades gracefully to a 503. Words with no app idea are not our failure.
+            if (!noIdea) reportFailure('plan:llm', err);
+            res.locals.failureReported = true; // serverErrorReport must not report this same response again
+            return noIdea ? planNoIdea(res) : planUnavailable(res, 'Planning is temporarily unavailable. You can still build directly.');
         }
         plans.remember(userId, prompt, plan); // shown to the person: it goes to the builder if they build these words
         const planToken = planEnabled() ? signPlan({ userId, prompt, plan }) : null; // lets the web send this outline back with Build

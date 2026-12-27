@@ -101,7 +101,7 @@ test('plan: well-formed plan with stubbed Anthropic; key only in server->Anthrop
 
 test('plan: unusable model output / upstream failure -> 503 (never 500, no leak)', async () => {
     process.env.ANTHROPIC_API_KEY = 'sk-test-key';
-    for (const ext of [claude('no json here'), claude('{"summary":"s","features":[]}'), claude('{broken json}'), claude('{}', 529), () => { throw new Error('ECONNRESET sk-test-key'); }]) {
+    for (const ext of [claude('no json here'), claude('{broken json}'), claude('{}', 529), () => { throw new Error('ECONNRESET sk-test-key'); }]) {
         external = ext;
         const r = await quiet(() => post('/plan', { prompt: 'todo', userId: user() }));
         assert.equal(r.status, 503);
@@ -131,6 +131,26 @@ test('plan: a 503 the server could not make carries Retry-After and code plan_un
     const r = await post('/plan', { prompt: 'todo', userId: user() });
     assert.equal(r.status, 503); assert.equal(r.headers.get('retry-after'), null); assert.equal((await r.json()).code, 'plan_not_configured');
     useKey();
+});
+
+test('plan: words with no app idea (an object with no features, twice) -> 422 plan_no_idea, no Retry-After, not reported as a failure', async () => {
+    useKey();
+    const reports = []; _setSink((x) => reports.push(x));
+    let n = 0;
+    external = () => { n++; return claude('\n  "summary": "Please describe your app idea.",\n  "features": [],\n  "style": ""\n}')(); }; // as live, after the "{"
+    try {
+        const r = await quiet(() => post('/plan', { prompt: 'hi', userId: user() }));
+        assert.equal(r.status, 422); assert.equal(n, 2);
+        assert.equal(r.headers.get('retry-after'), null);
+        const b = await r.json();
+        assert.equal(b.code, 'plan_no_idea'); assert.match(b.error, /build directly/); assert.doesNotMatch(JSON.stringify(b), /Please describe/);
+    } finally { _setSink(null); }
+    assert.equal(reports.length, 0);
+    // a no-idea first reply followed by an upstream failure is an outage, not "no idea"
+    const seq = [claude('"summary":"s","features":[]}'), claude('{}', 529)]; n = 0;
+    external = () => seq[n++]();
+    const r2 = await quiet(() => post('/plan', { prompt: 'hi', userId: user() }));
+    assert.equal(r2.status, 503); assert.equal((await r2.json()).code, 'plan_unavailable');
 });
 
 test('plan: a bad first reply is retried once and the good second reply is returned', async () => {
