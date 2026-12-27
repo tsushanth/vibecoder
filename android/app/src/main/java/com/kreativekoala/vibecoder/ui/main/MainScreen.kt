@@ -85,6 +85,7 @@ fun MainScreen(
     }
 
     val isSystemDown by viewModel.isSystemDown.collectAsState()
+    val rateOffer by com.kreativekoala.vibecoder.util.RatingFallback.offer.collectAsState()
 
     // The app preview (Create tab) gets the whole screen: no promo banners, no tab bar. It closes with its own X or Back.
     var previewShown by remember { mutableStateOf(false) }
@@ -135,8 +136,8 @@ fun MainScreen(
     }
 
     // Usage count: the banner is on screen (not when the maintenance bar replaces it). Once per app launch, see PromoEvents.
-    LaunchedEffect(showTelegramBanner, isSystemDown, telegramBannerTabOk) {
-        if (showTelegramBanner && !isSystemDown && telegramBannerTabOk) PromoEvents.impression(PromoEvents.Surface.BANNER)
+    LaunchedEffect(showTelegramBanner, isSystemDown, telegramBannerTabOk, rateOffer) {
+        if (showTelegramBanner && !isSystemDown && telegramBannerTabOk && !rateOffer) PromoEvents.impression(PromoEvents.Surface.BANNER)
     }
 
     Scaffold(
@@ -198,6 +199,33 @@ fun MainScreen(
                 }
             }
 
+            // Play skipped its review dialog (quota): a "Rate VibeBuild" banner opens the Play listing instead (util/RatingFallback).
+            // Same text as the Settings row. Hidden over the full-screen preview and the maintenance bar; the Telegram banner waits.
+            AnimatedVisibility(visible = rateOffer && !isSystemDown && !previewFullScreen) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(VibePurple)
+                        .clickable { com.kreativekoala.vibecoder.util.RatingFallback.onTap(context) }
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.account_settings_rate),
+                        color = Color.White,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(
+                        onClick = { com.kreativekoala.vibecoder.util.RatingFallback.onDismiss() },
+                        modifier = Modifier.size(24.dp)
+                    ) {
+                        Icon(imageVector = Icons.Filled.Close, contentDescription = stringResource(R.string.close), tint = Color.White, modifier = Modifier.size(16.dp))
+                    }
+                }
+            }
+
             // Reminder to change the first app (once; replaces the Telegram banner while it is up)
             AnimatedVisibility(visible = reminderProject != null && !isSystemDown && !previewFullScreen) {
                 Row(
@@ -235,7 +263,7 @@ fun MainScreen(
 
             // Telegram banner (dismissible; comes back after a week until the bot has been opened)
             AnimatedVisibility(
-                visible = showTelegramBanner && reminderProject == null && !isSystemDown && telegramBannerTabOk,
+                visible = showTelegramBanner && reminderProject == null && !rateOffer && !isSystemDown && telegramBannerTabOk,
                 enter = slideInVertically(initialOffsetY = { -it }),
                 exit = slideOutVertically(targetOffsetY = { -it })
             ) {

@@ -45,6 +45,8 @@ android {
         // ~/.gradle/gradle.properties (Keychain item LIFECYCLE_KEY_VIBEBUILD) or -PlifecycleAppKey. A release build without it fails.
         buildConfigField("String", "LIFECYCLE_BASE_URL", "\"$lifecycleBaseUrl\"")
         buildConfigField("String", "LIFECYCLE_APP_KEY", "\"$lifecycleAppKey\"")
+        // "Rate VibeBuild" banner after Play skipped its review dialog (util/RatingFallback.kt). Existing approved text only.
+        buildConfigField("boolean", "RATING_STORE_FALLBACK", "true")
     }
 
     signingConfigs {

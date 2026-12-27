@@ -16,9 +16,10 @@ class RatingCountersTest {
         assertEquals("rating_card" to "shown", RatingCounters.forRating(RatingEvent.FlowResult(Source.TRACK_ACTION, 1500, true)))
         assertEquals("rating_card" to "ignored", RatingCounters.forRating(RatingEvent.FlowResult(Source.TRACK_ACTION, 80, false)))
         assertEquals("rating_request_failed" to "shown", RatingCounters.forRating(RatingEvent.FlowRequestFailed(Source.TRACK_ACTION)))
-        assertNull(RatingCounters.forRating(RatingEvent.MomentRecorded(Source.TRACK_ACTION, 2)))
+        assertEquals("rating_moment" to "shown", RatingCounters.forRating(RatingEvent.MomentRecorded(Source.TRACK_ACTION, 2)))
         assertNull(RatingCounters.forRating(RatingEvent.Eligible(Source.TRACK_ACTION)))
-        assertNull(RatingCounters.forRating(RatingEvent.Blocked(Source.TRACK_ACTION, RatingEvent.BlockReason.TOO_EARLY)))
+        assertEquals("rating_blocked_too_early" to "ignored", RatingCounters.forRating(RatingEvent.Blocked(Source.TRACK_ACTION, RatingEvent.BlockReason.TOO_EARLY)))
+        assertEquals("rating_blocked_ask_gate" to "ignored", RatingCounters.forRating(RatingEvent.Blocked(Source.TRACK_ACTION, RatingEvent.BlockReason.ASK_GATE)))
     }
 
     @Test fun enjoyAnswersBecomeCounters() {
@@ -31,10 +32,14 @@ class RatingCountersTest {
     @Test fun triggersPassTheServerPattern() {
         val triggers = listOf(
             RatingEvent.AskAttempted(Source.TRACK_ACTION, 1), RatingEvent.FlowRequestFailed(Source.TRACK_ACTION),
-            RatingEvent.FlowResult(Source.TRACK_ACTION, 1, true),
+            RatingEvent.FlowResult(Source.TRACK_ACTION, 1, true), RatingEvent.MomentRecorded(Source.TRACK_ACTION, 1),
         ).mapNotNull { RatingCounters.forRating(it)?.first } +
             listOf("enjoy_prompt_shown", "enjoy_yes", "enjoy_no").mapNotNull { RatingCounters.forEnjoy(it)?.first }
-        for (t in triggers) assertTrue(t, Regex("^[A-Za-z0-9][A-Za-z0-9_.-]{0,47}$").matches(t))
+        val blocked = RatingEvent.BlockReason.values().map { RatingCounters.forRating(RatingEvent.Blocked(Source.TRACK_ACTION, it))!!.first }
+        val all = triggers + blocked + blocked.map { "$it.robot" } +
+            listOf(com.kreativekoala.vibecoder.util.RatingFallback.TRIGGER, com.kreativekoala.vibecoder.util.RatingFallback.TRIGGER_SETTINGS,
+                com.kreativekoala.vibecoder.util.RatingFallback.TRIGGER + "_open_failed.robot")
+        for (t in all) assertTrue(t, Regex("^[A-Za-z0-9][A-Za-z0-9_.-]{0,47}$").matches(t))
     }
 
     @Test fun bodyIsTheIdFreeCounterShape() {

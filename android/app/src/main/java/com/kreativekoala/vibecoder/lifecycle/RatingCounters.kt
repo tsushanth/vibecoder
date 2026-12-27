@@ -29,7 +29,10 @@ object RatingCounters {
         is RatingEvent.AskAttempted -> "rating_ask" to "shown"
         is RatingEvent.FlowResult -> "rating_card" to if (event.likelyShown) "shown" else "ignored"
         is RatingEvent.FlowRequestFailed -> "rating_request_failed" to "shown"
-        is RatingEvent.MomentRecorded, is RatingEvent.Eligible, is RatingEvent.Blocked -> null
+        // Why a success did not lead to an ask (policy wait, host gate, no Activity): shows where the funnel stops before Play.
+        is RatingEvent.Blocked -> "rating_blocked_" + event.reason.name.lowercase(Locale.US) to "ignored"
+        is RatingEvent.MomentRecorded -> "rating_moment" to "shown"
+        is RatingEvent.Eligible -> null
     }
 
     /** (trigger, event) for a RatingKit-Android :enjoy event, or null when it is not counted. [params] carries `step` for enjoy_abandoned. */
@@ -68,6 +71,9 @@ object RatingCounters {
     fun onRating(event: RatingEvent) { forRating(event)?.let { send(it) } }
 
     fun onEnjoy(name: String, params: Map<String, String> = emptyMap()) { forEnjoy(name, params)?.let { send(it) } }
+
+    /** Any other rating-path counter (e.g. the store-page fallback, util/RatingFallback). [event]: shown, answered, dismissed or ignored. */
+    fun count(trigger: String, event: String) { send(trigger to event) }
 
     private fun isTestLab(context: Context): Boolean = try {
         Settings.System.getString(context.contentResolver, "firebase.test.lab") == "true"

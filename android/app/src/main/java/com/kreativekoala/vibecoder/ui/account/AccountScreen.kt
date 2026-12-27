@@ -417,7 +417,7 @@ fun AccountScreen(
                 SettingsRow(
                     icon = Icons.Default.Star,
                     title = stringResource(R.string.account_settings_rate),
-                    onClick = { PlayStoreLinks.openListing(context) }
+                    onClick = { PlayStoreLinks.openListing(context); com.kreativekoala.vibecoder.lifecycle.RatingCounters.count(com.kreativekoala.vibecoder.util.RatingFallback.TRIGGER_SETTINGS, "answered") }
                 )
                 HorizontalDivider(color = DarkBorder)
                 SettingsRow(
