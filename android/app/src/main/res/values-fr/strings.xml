@@ -705,4 +705,5 @@
     <string name="lc_x_privacy">Inquiétudes sur la confidentialité</string>
     <string name="auto_answer_notice">Vous n’avez pas répondu, nous avons donc créé la première option : %1$s. Touchez pour la changer.</string>
     <string name="notif_ready_body">La compilation de « %1$s » est terminée. Appuyez pour l\'ouvrir.</string>
+    <string name="sign_in_idea_saved">Votre idée est enregistrée. Connectez-vous et nous commencerons à la créer.</string>
 </resources>

@@ -481,10 +481,12 @@ fun CreateScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Build from Telegram: the one Telegram promotion on this screen (the top banner stays off on the Create tab)
-                TelegramPromoCard()
-
-                Spacer(modifier = Modifier.height(24.dp))
+                // Build from Telegram: the one Telegram promotion on this screen (the top banner stays off on the Create tab).
+                // Not before the first build on this install: 9 of the 19 new users who tapped it before building never built (12-27).
+                if (CreatePromo.showTelegramCard(MainActivity.getGenerationCount(context))) {
+                    TelegramPromoCard()
+                    Spacer(modifier = Modifier.height(24.dp))
+                }
 
                 // Templates: curated starter projects (same 30 the iOS catalog
                 // ships). Tapping one seeds the prompt with its description.
@@ -500,6 +502,7 @@ fun CreateScreen(
                 SuggestionChips(
                     suggestions = uiState.suggestions,
                     onSuggestionClick = { suggestion ->
+                        com.kreativekoala.vibecoder.analytics.ActivationSteps.tap(com.kreativekoala.vibecoder.analytics.ActivationSteps.STARTER_TAP)
                         viewModel.updatePrompt(suggestion.prompt)
                     },
                     isLoadingSuggestions = uiState.isLoadingSuggestions,
@@ -533,3 +536,8 @@ internal fun PromptCounter(length: Int, cut: Boolean) {
     }
 }
 
+
+/** The Telegram card on the Create screen shows once this install has started a build. */
+internal object CreatePromo {
+    fun showTelegramCard(buildsStarted: Int): Boolean = buildsStarted > 0
+}

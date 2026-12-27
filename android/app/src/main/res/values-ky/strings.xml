@@ -645,4 +645,5 @@
     <string name="lc_x_privacy">Купуялуулук тууралуу кооптонуу</string>
     <string name="auto_answer_notice">Сиз жооп берген жоксуз, ошондуктан биринчи вариантты түздүк: %1$s. Өзгөртүү үчүн басыңыз.</string>
     <string name="notif_ready_body">«%1$s» түзүлүп бүттү. Ачуу үчүн таптаңыз.</string>
+    <string name="sign_in_idea_saved">Идеяңыз сакталды. Кириңиз, биз аны түзө баштайбыз.</string>
 </resources>

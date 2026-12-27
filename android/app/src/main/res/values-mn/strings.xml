@@ -645,4 +645,5 @@
     <string name="lc_x_privacy">Нууцлалын санаа зовнил</string>
     <string name="auto_answer_notice">Та хариулаагүй тул бид эхний сонголтыг бүтээлээ: %1$s. Өөрчлөхийн тулд товшино уу.</string>
     <string name="notif_ready_body">“%1$s”-г бүтээж дууслаа. Нээхийн тулд товшино уу.</string>
+    <string name="sign_in_idea_saved">Таны санааг хадгаллаа. Нэвтэрвэл бид үүнийг бүтээж эхэлнэ.</string>
 </resources>

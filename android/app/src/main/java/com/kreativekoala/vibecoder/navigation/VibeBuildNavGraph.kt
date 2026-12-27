@@ -104,20 +104,35 @@ fun VibeBuildNavGraph() {
         startDestination = startDestination
     ) {
         composable(Screen.Landing.route) {
-            LandingScreen(
-                onGetStarted = {
-                    navController.navigate(Screen.SignIn.route)
-                },
-                onSignIn = {
-                    navController.navigate(Screen.SignIn.route)
+            // An idea typed on the landing screen is kept on the phone (PendingIdea) and built right after sign-in.
+            val leaveLanding: (String, Boolean) -> Unit = { idea, getStarted ->
+                val ideas = com.kreativekoala.vibecoder.ui.landing.PendingIdea.of(context)
+                ideas.save(idea, System.currentTimeMillis())
+                if (getStarted) {
+                    com.kreativekoala.vibecoder.analytics.ActivationSteps.step(
+                        if (idea.isNotBlank()) com.kreativekoala.vibecoder.analytics.ActivationSteps.CTA_WITH_IDEA
+                        else com.kreativekoala.vibecoder.analytics.ActivationSteps.CTA_PLAIN
+                    )
                 }
+                navController.navigate(Screen.SignIn.route)
+            }
+            LandingScreen(
+                onGetStarted = { idea -> leaveLanding(idea, true) },
+                onSignIn = { idea -> leaveLanding(idea, false) }
             )
         }
 
         composable(Screen.SignIn.route) {
             SignInScreen(
                 onSignInSuccess = {
+                    com.kreativekoala.vibecoder.analytics.ActivationSteps.step(com.kreativekoala.vibecoder.analytics.ActivationSteps.SIGNED_IN)
                     val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                    // Someone who already described an app goes straight to its build: the intro pages are skipped (Create starts it).
+                    val ideaWaiting = com.kreativekoala.vibecoder.ui.landing.PendingIdea.of(context).has(System.currentTimeMillis())
+                    if (ideaWaiting && !prefs.getBoolean(KEY_ONBOARDING_COMPLETED, false)) {
+                        prefs.edit().putBoolean(KEY_ONBOARDING_COMPLETED, true).apply()
+                        com.kreativekoala.vibecoder.service.FirebaseAnalyticsHelper.logOnboardingSkipped(0)
+                    }
                     val hasCompletedOnboarding = prefs.getBoolean(KEY_ONBOARDING_COMPLETED, false)
                     if (hasCompletedOnboarding) {
                         navController.navigate(Screen.Main.route) {

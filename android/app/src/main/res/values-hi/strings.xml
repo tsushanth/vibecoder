@@ -705,4 +705,5 @@
     <string name="lc_x_privacy">निजता की चिंता</string>
     <string name="auto_answer_notice">आपने जवाब नहीं दिया, इसलिए हमने पहला विकल्प बनाया: %1$s. बदलने के लिए टैप करें।</string>
     <string name="notif_ready_body">“%1$s” बनकर तैयार हो गया है। इसे खोलने के लिए टैप करें।</string>
+    <string name="sign_in_idea_saved">आपका आइडिया सेव हो गया है। साइन इन करें और हम इसे बनाना शुरू करेंगे।</string>
 </resources>

@@ -237,6 +237,7 @@ class CreateViewModel @Inject constructor(
      *  tweak before tapping Generate. We deliberately don't auto-start
      *  generation — the template is an idea seed, not a one-tap action. */
     fun selectTemplate(template: com.kreativekoala.vibecoder.data.model.Template) {
+        com.kreativekoala.vibecoder.analytics.ActivationSteps.tap(com.kreativekoala.vibecoder.analytics.ActivationSteps.STARTER_TAP)
         updatePrompt(template.description)
     }
 
@@ -318,6 +319,33 @@ class CreateViewModel @Inject constructor(
         checkPendingGeneration()
         restoreChatSnapshot()
         restoreDraft()
+        resumeLandingIdea()
+    }
+
+    // ---- An idea typed on the landing screen before sign-up (activation push 2026-12-27) ----
+
+    /**
+     * Builds the idea kept by the landing screen (PendingIdea), once, right after sign-in: it goes into the box and starts as if it
+     * had been typed here (the same checks, plan step and build). Not while a build from before is still being followed.
+     */
+    private fun resumeLandingIdea() {
+        if (authRepository.currentUser == null) return
+        val ideas = com.kreativekoala.vibecoder.ui.landing.PendingIdea.of(appContext)
+        if (!ideas.has(System.currentTimeMillis())) return
+        viewModelScope.launch {
+            val pendingTime = try { userPreferences.pendingGenerationTime.first()?.toLongOrNull() } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+            if (LandingIdeaPolicy.buildStillFollowed(pendingTime, System.currentTimeMillis())) return@launch
+            if (_uiState.value.chatStage != ChatStage.Idle) return@launch
+            val idea = ideas.take(System.currentTimeMillis()) ?: return@launch
+            updatePrompt(idea)
+            startGeneration()
+            if (_uiState.value.chatStage == ChatStage.Idle) {
+                // The check refused it (e.g. a link): the idea stays in the box with the usual message.
+                com.kreativekoala.vibecoder.analytics.ActivationSteps.tap(com.kreativekoala.vibecoder.analytics.ActivationSteps.IDEA_RESUME_BLOCKED)
+            } else {
+                com.kreativekoala.vibecoder.analytics.ActivationSteps.step(com.kreativekoala.vibecoder.analytics.ActivationSteps.IDEA_RESUMED)
+            }
+        }
     }
 
     // ---- Unsent description (survives the app being closed) ----
@@ -912,6 +940,7 @@ class CreateViewModel @Inject constructor(
             if (MainActivity.getGenerationCount(appContext) == 0) {
                 FirebaseAnalyticsHelper.logFirstBuildStarted(hasReferenceImage = image != null)
             }
+            com.kreativekoala.vibecoder.analytics.ActivationSteps.step(com.kreativekoala.vibecoder.analytics.ActivationSteps.BUILD_STARTED) // once per install
             // Track generation count for paywall
             MainActivity.incrementGenerationCount(appContext)
 
@@ -1225,6 +1254,7 @@ class CreateViewModel @Inject constructor(
             }
         }
         userPreferences.clearPendingGeneration()
+        com.kreativekoala.vibecoder.analytics.ActivationSteps.step(com.kreativekoala.vibecoder.analytics.ActivationSteps.CORE_DONE) // once per install
         run {
             val name = com.kreativekoala.vibecoder.util.ReadyNotice.appName(null, _uiState.value.chatPrompt.ifBlank { _uiState.value.prompt })
             NotificationHelper.showGenerationComplete(
@@ -1780,4 +1810,10 @@ class CreateViewModel @Inject constructor(
             }
         }
     }
+}
+
+/** When the landing idea may start (kept apart so it is tested). */
+internal object LandingIdeaPolicy {
+    /** checkPendingGeneration follows a build started less than 10 minutes ago; the idea waits until then. */
+    fun buildStillFollowed(pendingTimeMs: Long?, nowMs: Long): Boolean = pendingTimeMs != null && nowMs - pendingTimeMs < 10 * 60_000L
 }
