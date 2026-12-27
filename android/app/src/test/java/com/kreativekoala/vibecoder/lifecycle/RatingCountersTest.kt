@@ -42,6 +42,13 @@ class RatingCountersTest {
         for (t in all) assertTrue(t, Regex("^[A-Za-z0-9][A-Za-z0-9_.-]{0,47}$").matches(t))
     }
 
+    @Test fun testBuildsAndRobotsAreTagged() {
+        assertEquals("rating_ask", RatingCounters.tag("rating_ask", null, false))
+        assertEquals("rating_ask.robot", RatingCounters.tag("rating_ask", "installer", false))
+        assertEquals("rating_ask.prtest", RatingCounters.tag("rating_ask", null, true))
+        assertEquals("rating_blocked_not_enough_moments.robot.prtest", RatingCounters.tag("rating_blocked_not_enough_moments", "installer", true))
+    }
+
     @Test fun bodyIsTheIdFreeCounterShape() {
         // 2026-12-21T23:30:00Z: the day is the UTC date.
         val o = JSONObject(RatingCounters.body("rating_card" to "shown", 1_797_895_800_000L))

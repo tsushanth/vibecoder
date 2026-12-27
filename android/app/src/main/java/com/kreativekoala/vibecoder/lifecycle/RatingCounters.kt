@@ -54,6 +54,10 @@ object RatingCounters {
         .put("trigger", counter.first).put("event", counter.second).put("day", utcDay(nowMs)).put("n", 1)
         .toString()
 
+    /** Robot tag first (RobotDevice), then ".prtest" for our own test builds. */
+    fun tag(trigger: String, robot: String?, prtest: Boolean): String =
+        com.kreativekoala.ratingkit.RobotDevice.tagTrigger(trigger, robot) + if (prtest) ".prtest" else ""
+
     fun utcDay(nowMs: Long): String =
         SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(nowMs))
 
@@ -61,10 +65,13 @@ object RatingCounters {
     @Volatile private var enabled = false
     /** Why this install looks like a store robot or a non-Play install (RatingKit RobotDevice), or null. Robots are tagged, not dropped. */
     @Volatile private var robot: String? = null
+    /** Our own phone-test build (package renamed to *.prtest): its counters get a ".prtest" suffix so they never count as people. */
+    @Volatile private var prtest = false
 
     /** Call once from Application.onCreate, before RatingKit.init. */
     fun init(context: Context) {
         robot = try { com.kreativekoala.ratingkit.RobotDevice.reason(context) } catch (_: Throwable) { null }
+        prtest = context.packageName.endsWith(".prtest")
         enabled = !BuildConfig.DEBUG && LifecycleSender(BuildConfig.LIFECYCLE_BASE_URL, BuildConfig.LIFECYCLE_APP_KEY).configured
     }
 
@@ -83,7 +90,7 @@ object RatingCounters {
 
     private fun send(counter: Pair<String, String>) {
         if (!enabled) return
-        val body = body(com.kreativekoala.ratingkit.RobotDevice.tagTrigger(counter.first, robot) to counter.second, System.currentTimeMillis())
+        val body = body(tag(counter.first, robot, prtest) to counter.second, System.currentTimeMillis())
         try {
             io.execute {
                 try { LifecycleSender(BuildConfig.LIFECYCLE_BASE_URL, BuildConfig.LIFECYCLE_APP_KEY).post(LifecycleSender.SIGNAL, body) } catch (_: Throwable) {}
