@@ -128,6 +128,8 @@ data class CreateUiState(
     val feedbackSent: String? = null,
     val versionNumber: Int = 0,
     val showRatingPrompt: Boolean = false,
+    /** Which success [showRatingPrompt] is for (EnjoyPrompt placement): a finished build, a change or a publish. */
+    val ratingPlacement: String = com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_BUILD,
     // ---- Chat build thread (state lives here so it survives tab switches) ----
     val chatStage: ChatStage = ChatStage.Idle,
     val chatPrompt: String = "",
@@ -304,6 +306,8 @@ class CreateViewModel @Inject constructor(
     private var ratingArmed = false
     private var loadedLanguage: String? = null // the language the idea chips/templates were loaded for
     private var previewOpened = false
+    /** A finished change or publish (EnjoyPrompt placement) waiting for a calm moment: the preview closed and no change running. */
+    private var pendingSuccess: String? = null
     private var planJob: Job? = null
     private var progressJob: Job? = null
     private var followJob: Job? = null // a change from before the app was closed
@@ -503,6 +507,7 @@ class CreateViewModel @Inject constructor(
                 bundleBase64 = bundle ?: it.bundleBase64
             )
         }
+        if (news.notes?.unchanged != true) noteSuccess(com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_CHANGE)
         saveTurns()
         refreshVersionCount(projectId, atLeast = _uiState.value.versionNumber)
     }
@@ -556,7 +561,25 @@ class CreateViewModel @Inject constructor(
         if (!ratingArmed || !previewOpened || _uiState.value.showPreview) return
         ratingArmed = false
         // Every finished build the user looked at is a "moment"; RatingKit applies the count (see RatingConfig), the quiet period and the backoff.
-        _uiState.update { it.copy(showRatingPrompt = true) }
+        _uiState.update { it.copy(showRatingPrompt = true, ratingPlacement = com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_BUILD) }
+    }
+
+    /**
+     * A finished change or a publish is a success moment too (owner rule: "Enjoying?" after any finished action). Like a finished
+     * build it waits for a calm moment: shown now when the preview is closed and no change is running, else when the preview closes.
+     * The screen then runs the usual success path: RatingKit gets the moment first, then the question may show (library spacing).
+     */
+    private fun noteSuccess(placement: String) {
+        pendingSuccess = placement
+        flushSuccess()
+    }
+
+    private fun flushSuccess() {
+        val placement = pendingSuccess ?: return
+        val s = _uiState.value
+        if (s.showPreview || s.isTweaking || s.showRatingPrompt) return
+        pendingSuccess = null
+        _uiState.update { it.copy(showRatingPrompt = true, ratingPlacement = placement) }
     }
 
     private fun checkPendingGeneration() {
@@ -1288,6 +1311,7 @@ class CreateViewModel @Inject constructor(
     fun closePreview() {
         _uiState.update { it.copy(showPreview = false, showDeployDialog = false, tweakOutcome = null) }
         if (previewOpened) maybeShowRatingPrompt()
+        flushSuccess()
     }
 
     fun openPublish() {
@@ -1304,6 +1328,7 @@ class CreateViewModel @Inject constructor(
 
     fun dismissRatingPrompt() {
         _uiState.update { it.copy(showRatingPrompt = false) }
+        flushSuccess()
     }
 
     fun cancelGeneration() {
@@ -1527,6 +1552,7 @@ class CreateViewModel @Inject constructor(
                             }
                             saveTurns()
                             if (notes?.unchanged != true) refreshVersionCount(projectId, atLeast = _uiState.value.versionNumber)
+                            if (notes?.unchanged != true) noteSuccess(com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_CHANGE)
                         }
                         is SseEvent.Reply -> {
                             // A question about the app: answered in words, nothing changed.
@@ -1735,6 +1761,7 @@ class CreateViewModel @Inject constructor(
                         deployedUrl = response.url
                     )
                 }
+                if (response.url != null) noteSuccess(com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_PUBLISH)
                 // The link that opens the app without counting its creator as a visitor.
                 val live = response.url
                 if (live != null) {
