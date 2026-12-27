@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { parseFiles, writeFiles, readProject } from '../../lib/files.js';
-import { OpenRouterClient, ProviderError } from '../../lib/llm.js';
+import { OpenRouterClient, ProviderError, parseModelTimeouts } from '../../lib/llm.js';
 import { staticChecks } from '../../lib/checks.js';
 import { generateApp, ranOutOfTime, CHANGE_TOO_LONG_MESSAGE } from '../../lib/generate.js';
 import { makeOutcomeLogger } from '../../lib/outcome.js';
@@ -347,4 +347,41 @@ test('an account refusal opens the breaker for an hour at the first 403; an ordi
     const plain = new OpenRouterClient({ apiKey: 'k', fetchImpl: reply({ error: { message: 'Forbidden' } }), sleep: async () => {}, now: () => clock });
     await assert.rejects(plain.chat({ model: 'm', messages: [] }), (e) => e.message === 'HTTP 403');
     assert.equal(plain.isOpen('m'), false);
+});
+
+// ---------- per-model call time limits (26 Dec 2026: deepseek cut off at 150 s on 23 calls while openai/* was refused)
+test('parseModelTimeouts reads model=ms pairs and skips bad or out-of-range parts', () => {
+    assert.deepEqual(parseModelTimeouts('deepseek/deepseek-v4-pro=270000, moonshotai/kimi=90000'), { 'deepseek/deepseek-v4-pro': 270000, 'moonshotai/kimi': 90000 });
+    assert.deepEqual(parseModelTimeouts('a=5, b=999999, =100000, c=x, d'), {});
+    assert.deepEqual(parseModelTimeouts(''), {});
+    assert.deepEqual(parseModelTimeouts(undefined), {});
+});
+test('generate: a model with its own time limit gets it on the draft and the repair; other models keep the default', async () => {
+    const seen = [];
+    let n = 0;
+    const llm = { isOpen: () => false, chat: async (o) => {
+        seen.push([o.model, o.timeoutMs]);
+        if (o.model === 'a') throw new ProviderError('HTTP 500', { retryable: true });
+        n += 1;
+        return { text: block('index.html', n === 1 ? '<p>x</p>' : GOOD_HTML), costUsd: 0 };
+    } };
+    const r = await generateApp({ prompt: 'x', llm, models: ['a', 'slow'], rules: 'r', timeouts: { slow: 270000 } });
+    assert.equal(r.ok, true);
+    assert.equal(r.model, 'slow');
+    assert.deepEqual(seen, [['a', undefined], ['slow', 270000], ['slow', 270000]]);
+});
+test('generate: a slow model that needs 200 s finishes with a 270 s limit and fails with the 150 s default', async () => {
+    const run = async (timeouts) => {
+        const clock = { t: 0 };
+        // the reply takes 200 s; a call is cut off at min(its limit, time left), the client default being 150 s
+        const llm = { isOpen: () => false, chat: async (o) => {
+            const limit = Math.min(o.timeoutMs ?? 150000, 480000 - clock.t);
+            if (limit < 200000) { clock.t += limit; const e = new ProviderError('timeout', { retryable: true }); throw e; }
+            clock.t += 200000;
+            return { text: block('index.html', GOOD_HTML), costUsd: 0 };
+        } };
+        return generateApp({ prompt: 'x', llm, models: ['deepseek'], rules: 'r', now: () => clock.t, timeouts, maxCalls: 1 });
+    };
+    assert.equal((await run({ deepseek: 270000 })).ok, true);
+    assert.equal((await run(null)).ok, false);
 });

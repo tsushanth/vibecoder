@@ -25,13 +25,13 @@ const safeText = (s) => scrubSecrets(String(s ?? '')).text; // credentials paste
  *         git:{ pat, clone(repo,dir), commitAndPush(dir,msg), init(id,bundle), history(repo,limit) } }
  */
 export function registerGameRoutes(app, deps) {
-    const { authMiddleware, llm, models, slot, makeOutcome, zipProjectFolder, listProjectFiles, unzipBundle, projectsDir, git } = deps;
+    const { authMiddleware, llm, models, timeouts = null, slot, makeOutcome, zipProjectFolder, listProjectFiles, unzipBundle, projectsDir, git } = deps;
     const deadlineMs = deps.deadlineMs || 480000;
     const baseCheck = (files) => fullChecks(files, { vibe: false });
     const scan = (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(undefined) });
 
     async function generate({ kind, prompt, existing, extraCheck }) {
-        const r = await generateApp({ prompt, kind, existing, llm, models, rules: GAME_RULES, check: makeGameCheck(baseCheck, extraCheck), scan, deadlineMs });
+        const r = await generateApp({ prompt, kind, existing, llm, models, rules: GAME_RULES, check: makeGameCheck(baseCheck, extraCheck), scan, deadlineMs, timeouts });
         if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd };
         return { success: true, files: r.files, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes };
     }

@@ -170,6 +170,18 @@ export class OpenAIDirectClient extends OpenRouterClient {
     costOf(j, model) { return openAiCostUsd(model, j.usage); } // priced by the model asked for (a dated snapshot in j.model is the same price)
 }
 
+// Per-model call time limits for builds, from "model=ms,model=ms" (DIRECT_MODEL_TIMEOUTS). Bad parts are skipped; 10 s to 470 s only.
+export function parseModelTimeouts(spec) {
+    const out = {};
+    for (const part of String(spec || '').split(',').map((p) => p.trim())) {
+        const i = part.lastIndexOf('=');
+        if (i < 1) continue;
+        const ms = parseInt(part.slice(i + 1), 10);
+        if (ms >= 10000 && ms <= 470000) out[part.slice(0, i).trim()] = ms;
+    }
+    return out;
+}
+
 // Build model ids name their route: "openai-direct/<model>" is sent to OpenAI with the direct key; every other id goes to OpenRouter
 // as before. Each route keeps its own breakers, so an OpenRouter refusal of openai/gpt-5.6-luna does not skip openai-direct/gpt-5.6-luna.
 // A route with no client (no key) counts as open: the build skips it. onCall gets one line per call: route, model, ok, cost, tokens, time
