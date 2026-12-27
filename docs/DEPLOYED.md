@@ -1,5 +1,12 @@
 # Deployed releases (Play)
 
+## 2026-12-27 ~08:30 UTC Android 2.8.15 (115): production 100% (PR #671)
+- Why: owner decision 26 Dec: "Enjoying?" waits 3 days after a Yes (was 14). No stays 3 days; once per session and never in a session with the review ask or What's New (unchanged).
+- Not remote-configurable (Enjoy.Config is set in the app at start), so an Android release. EnjoyPrompt.YES_WAIT_DAYS = 3, NO_WAIT_DAYS = 3, EnjoyPrompt.config(appName) passed to Enjoy.init; independent of the RatingKit default (enjoy1227 is moving that to 3 for all apps).
+- main **e70af532** (squash). Built tree android 2edc2bfd = main android tree. testDebugUnitTest 779/779 incl. new yesWaitsThreeDaysNoWaitsThreeDaysSessionRulesKept (runs EnjoyPolicy.decide with the app config: day+2 waits, day+3 shows, session rules still block). R8 on. Edit 05630090550818939835, read back production = 115 only, completed 100%, notes "Small fixes and improvements.".
+- S22 test of the non-debuggable .prtest build (installer = Play, temporary account deleted after): session with the review ask (Rate banner) -> no card (correct); next session, a change -> "Enjoying VibeBuild?" shown, Yes -> app_feedback row version_code 115, answer yes, placement after_change; next session, Publish -> no card (Yes wait). The day-3 return is covered by the unit test only (phone clock not changed).
+- Rollback: fix forward with 116 (YES_WAIT_DAYS back to 14); no data change.
+
 ## 2026-12-27 ~07:00 UTC Android 2.8.14 (114): production 100% (PR #668)
 - Why: owner rule 23 Dec: "Enjoying?" shows often, after any finished action from the first; every Yes/No recorded at the tap; never gates or precedes the review card.
 - Change: two more success moments call EnjoyPrompt.onSuccess (record success, RatingKit.trackAction, then Enjoy.maybeShow): after_change (a finished tweak/change that changed something; "unchanged" answers excluded) and after_publish (deploy returned a URL), on both the Create screen and the app detail screen, on top of after_build and after_export. Shown at a calm moment: queued while the preview is open or a change is running, flushed when the preview closes. Spacing unchanged (Enjoy library): at most once per session, Yes waits 14 days, No 3 days, a dismissal waits for the next session, never in a session with the review ask or the WhatsNew card; the review ask still runs first and reads no Enjoying answer. No new text, no server change.
