@@ -10,16 +10,26 @@ object PlayStoreLinks {
     fun marketUrl(packageName: String) = "market://details?id=$packageName"
     fun webUrl(packageName: String) = "https://play.google.com/store/apps/details?id=$packageName"
 
-    /** Tries the Play Store app first, falls back to the web listing. Returns false if neither could be opened. */
+    const val PLAY_STORE = "com.android.vending"
+
+    /** (url, target package or null) in the order they are tried: Play Store app, any market:// handler, then the web listing. */
+    fun attempts(packageName: String): List<Pair<String, String?>> =
+        listOf(marketUrl(packageName) to PLAY_STORE, marketUrl(packageName) to null, webUrl(packageName) to null)
+
+    /**
+     * Opens the Play listing. The market:// link goes to the Play Store app directly: without a target, phones with a second store
+     * (Samsung's Galaxy Store) show an "Open with" chooser, and a rating can only be left in Play. Falls back to any market://
+     * handler, then the web listing. Returns false if nothing could be opened.
+     */
     fun openListing(context: Context): Boolean {
-        val pkg = context.packageName
-        for (url in listOf(marketUrl(pkg), webUrl(pkg))) {
+        for ((url, target) in attempts(context.packageName)) {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (target != null) intent.setPackage(target)
             try {
                 context.startActivity(intent)
                 return true
             } catch (_: ActivityNotFoundException) {
-                // no handler for this scheme: try the next one
+                // no handler (Play Store missing or disabled): try the next one
             }
         }
         return false
