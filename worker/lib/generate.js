@@ -125,8 +125,9 @@ export const ranOutOfTime = (r) => r?.cause === 'timeout' || (r?.attempts || [])
  * image + visionModels: the creator's reference picture, sent only to the models in visionModels. When a picture was given,
  * a passing result carries imageUsed (whether the model that built the app received it).
  * With ask:true a new app may instead return { ok:true, question, ... } with no files (lib/ask.js).
+ * timeouts: { model: ms } per-call time limit for that model (draft and repair). A model not listed keeps the client default (150 s).
  */
-export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null, edits = false, fallbackMinMs = 0 }) {
+export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null, edits = false, fallbackMinMs = 0, timeouts = null }) {
     const mayAsk = ask && kind === 'generate';
     const maySayNoChange = nochange && kind !== 'generate';
     const attempts = [];
@@ -144,13 +145,14 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         if (fallbackMinMs && calls > 0 && deadline - now() < fallbackMinMs) { attempts.push({ model, cause: 'timeout', error: 'not enough time left for another model' }); break; }
         if (llm.isOpen?.(model)) { attempts.push({ model, skipped: 'breaker open' }); continue; }
         const startedAt = now();
+        const callMs = timeouts?.[model] > 0 ? { timeoutMs: timeouts[model] } : {}; // a slow model's whole reply fits in one call
         let sentImage = image && (kind === 'generate' || kind === 'tweak') && visionModels?.has(model) ? image : null;
         let messages = buildMessages({ rules, kind, prompt, existing, image: sentImage, ask: mayAsk, honest, screen, notes, answer, diagnose, data, edits });
         let res;
         try {
             calls += 1;
             try {
-                res = await llm.chat({ model, messages, deadline, retryTimeouts, retryMinMs: fallbackMinMs });
+                res = await llm.chat({ model, messages, deadline, retryTimeouts, retryMinMs: fallbackMinMs, ...callMs });
             } catch (e) {
                 if (!sentImage || !REFUSED_REQUEST.has(e?.status)) throw e;
                 // a picture the provider will not take must not cost the person their build: same model, words only
@@ -158,7 +160,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
                 attempts.push({ model, cause: 'picture_refused', error: String(e.message).slice(0, 120) });
                 sentImage = null;
                 messages = buildMessages({ rules, kind, prompt, existing, ask: mayAsk, honest, screen, notes, answer, diagnose, data, edits });
-                res = await llm.chat({ model, messages, deadline, retryTimeouts, retryMinMs: fallbackMinMs });
+                res = await llm.chat({ model, messages, deadline, retryTimeouts, retryMinMs: fallbackMinMs, ...callMs });
             }
         } catch (e) {
             const cause = e?.name === 'BudgetExceededError' ? 'budget' : e?.deadline ? 'timeout' : 'provider_error';
@@ -191,7 +193,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             messages.push({ role: 'assistant', content: res.text }, { role: 'user', content: badAsk ? ASK_FIX_PROMPT : again ? NOCHANGE_AGAIN : `${fixText}${notes ? NOTES_AGAIN : ''}` });
             const asked = now();
             try {
-                res = await llm.chat({ model, messages, deadline, retryTimeouts: retryTimeouts && !second, retryMinMs: fallbackMinMs, ...(second && { timeoutMs: EXTRA_REPAIR.timeoutMs, maxAttempts: 1 }) });
+                res = await llm.chat({ model, messages, deadline, retryTimeouts: retryTimeouts && !second, retryMinMs: fallbackMinMs, ...callMs, ...(second && { timeoutMs: EXTRA_REPAIR.timeoutMs, maxAttempts: 1 }) });
                 repairMs.push(now() - asked);
             } catch (e) {
                 repairMs.push(now() - asked);
