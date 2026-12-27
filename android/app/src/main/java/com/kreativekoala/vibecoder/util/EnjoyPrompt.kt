@@ -13,7 +13,7 @@ import com.kreativekoala.ratingkit.RatingKit
  * (Create screen and app detail screen; a change or publish made inside the preview waits until the preview closes), and an APK
  * export finished without an error (app detail screen). The success
  * counts first, then RatingKit gets its usual moment (the review ask always goes first), then the question may show. The library
- * owns eligibility, with no app-side override: from the first success, at most once per session, 14 days after Yes, 3 after No,
+ * owns eligibility, with no app-side override: from the first success, at most once per session, 3 days after Yes or No ([YES_WAIT_DAYS], [NO_WAIT_DAYS]),
  * next session after a dismissal, and away from any session with the review ask or the WhatsNew card. The answer never decides whether Play's review card shows.
  */
 object EnjoyPrompt {
@@ -21,6 +21,15 @@ object EnjoyPrompt {
     const val PLACEMENT_AFTER_EXPORT = "after_export"
     const val PLACEMENT_AFTER_CHANGE = "after_change"
     const val PLACEMENT_AFTER_PUBLISH = "after_publish"
+
+    /** Days the question waits after a Yes (owner 2026-12-26: 3, was the library default 14). */
+    const val YES_WAIT_DAYS = 3
+    /** Days the question waits after a No, counted from the No tap (library default, unchanged). */
+    const val NO_WAIT_DAYS = 3
+
+    /** The Enjoy module's config for VibeBuild; only the waits differ from the library defaults. */
+    fun config(appName: String): Enjoy.Config =
+        Enjoy.Config(appName = appName, yesWaitDays = YES_WAIT_DAYS, noWaitDays = NO_WAIT_DAYS)
 
     /** The "last finished action" id the library keeps (attached to a No answer). */
     fun actionId(placement: String): String = when (placement) {

@@ -1,5 +1,7 @@
 package com.kreativekoala.vibecoder.util
 
+import com.kreativekoala.enjoy.EnjoyPolicy
+import com.kreativekoala.enjoy.Feedback
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -63,5 +65,28 @@ class EnjoyPromptTest {
         assertTrue(record in 0 until review && review < show)
         val app = File(src, "VibeBuildApplication.kt").readText()
         for (k in listOf("minSuccesses", "minDistinctDays", "totalSuccesses")) assertFalse(k, app.contains("$k ="))
+    }
+
+    /** Owner 2026-12-26: after a Yes the question may come back after 3 days (was 14); No stays 3; session limits unchanged. */
+    @Test fun yesWaitsThreeDaysNoWaitsThreeDaysSessionRulesKept() {
+        val cfg = EnjoyPrompt.config("VibeBuild")
+        assertEquals(3, cfg.yesWaitDays)
+        assertEquals(3, cfg.noWaitDays)
+        assertEquals(0, cfg.dismissWaitDays)
+        assertEquals(1, cfg.minSuccesses)
+        val rules = EnjoyPolicy.Rules(minSuccesses = cfg.minSuccesses, yesWaitDays = cfg.yesWaitDays, noWaitDays = cfg.noWaitDays, dismissWaitDays = cfg.dismissWaitDays)
+        val day = 20_000L
+        val fresh = EnjoyPolicy.Session()
+        for (answer in listOf(Feedback.YES, Feedback.NO)) {
+            val s = EnjoyPolicy.State(successes = 5, lastAnswer = answer, lastAnswerDay = day)
+            assertTrue(answer, EnjoyPolicy.decide(s, fresh, day + 2, rules) is EnjoyPolicy.Decision.Wait)
+            assertEquals(answer, EnjoyPolicy.Decision.Show, EnjoyPolicy.decide(s, fresh, day + 3, rules))
+            assertEquals(answer, EnjoyPolicy.Decision.Show, EnjoyPolicy.decide(s, fresh, day + 14, rules))
+            // still at most once per session, never with the review ask or the WhatsNew card
+            assertEquals(EnjoyPolicy.Decision.Wait(EnjoyPolicy.SHOWN_THIS_SESSION), EnjoyPolicy.decide(s, fresh.copy(shownThisProcess = true), day + 3, rules))
+            assertEquals(EnjoyPolicy.Decision.Wait(EnjoyPolicy.RATING_ASKED), EnjoyPolicy.decide(s, fresh.copy(ratingAsked = true), day + 3, rules))
+            assertEquals(EnjoyPolicy.Decision.Wait(EnjoyPolicy.OTHER_PROMPT), EnjoyPolicy.decide(s, fresh.copy(otherPromptShown = true), day + 3, rules))
+        }
+        assertTrue(File(src, "VibeBuildApplication.kt").readText().contains("Enjoy.init(this, com.kreativekoala.vibecoder.util.EnjoyPrompt.config("))
     }
 }
