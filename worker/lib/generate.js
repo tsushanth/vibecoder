@@ -117,6 +117,42 @@ async function evaluate({ text, kind, original = null, existing, check, scan, as
 // "please try again", which sent people into the same 8-minute failure again and again.
 export const CHANGE_TOO_LONG_MESSAGE = 'This change took too long and was not made. Your app is unchanged. Big changes work best in steps: try asking for one smaller part of it.';
 export const CHANGE_SLOW_MS = 240000; // a failed change that took longer than this is told the same, whatever ended it
+/**
+ * One more try for a change that failed because a model provider failed (an error answer, a refusal, a call cut off by its time
+ * limit), not because of what came back (checks, safety scan, no files). 28 changes failed with WORKER_ERROR in 28 days, most of them
+ * on 25 Dec while every model's provider was failing. The second try:
+ *   - starts only for a change (kind 'tweak'), once;
+ *   - runs inside the same overall deadline (DIRECT_DEADLINE_MS, 8 minutes), and only when at least minMs of it is left, so it can
+ *     finish (a try that cannot finish only makes the person wait the whole deadline for the same failure);
+ *   - never when the day's model budget is used up (llm.spentToday >= llm.dailyBudgetUsd), and never when every model is skipped;
+ *   - waits pauseMs first (a short provider hiccup), counted inside the deadline.
+ * run(ms, again) makes the change with ms left; again is true for the second try. Returns run's result with the costs and attempts
+ * of both tries, and `retried` ({ first, ok, leftMs }) when a second try ran; `retrySkipped` says why one did not.
+ */
+export const RETRYABLE_ATTEMPT = new Set(['provider_error', 'timeout']);
+export function retryableChange(r) {
+    if (!r || r.ok) return false;
+    if (r.cause === 'scan_failed' || r.cause === 'budget') return false; // the scan judged the app; the budget will not come back today
+    if (RETRYABLE_ATTEMPT.has(r.cause)) return true;
+    // a draft that failed its checks, where a later model never got to answer (cut off, provider error): that model deserves its turn
+    return (r.attempts || []).some((a) => RETRYABLE_ATTEMPT.has(a?.cause) && !/budget/i.test(a?.error || ''));
+}
+export async function retryChange(run, { kind, deadlineMs = 480000, minMs = 150000, pauseMs = 5000, llm = null, models = [], now = () => Date.now(), sleep = (ms) => new Promise((res) => setTimeout(res, ms)), onRetry = () => {} } = {}) {
+    const deadline = now() + deadlineMs;
+    const first = await run(deadlineMs, false);
+    if (kind !== 'tweak' || !retryableChange(first)) return first;
+    const skip = (why) => ({ ...first, retrySkipped: why });
+    if (deadline - now() - pauseMs < minMs) return skip('time');
+    if (llm && Number.isFinite(llm.dailyBudgetUsd) && llm.spentToday >= llm.dailyBudgetUsd) return skip('budget');
+    if (llm?.isOpen && models.length && models.every((m) => llm.isOpen(m))) return skip('no_model');
+    await sleep(pauseMs);
+    const leftMs = deadline - now();
+    onRetry({ first: first.cause, leftMs });
+    const second = await run(leftMs, true);
+    const both = { costUsd: (first.costUsd || 0) + (second.costUsd || 0), attempts: [...(first.attempts || []), ...(second.attempts || []).map((a) => ({ ...a, retry: true }))] };
+    return { ...second, ...both, ...((second.toolLoop || first.toolLoop) && { toolLoop: second.toolLoop || first.toolLoop }), retried: { first: first.cause, ok: !!second.ok, leftMs } };
+}
+
 export const ranOutOfTime = (r) => r?.cause === 'timeout' || (r?.attempts || []).some((a) => a?.cause === 'timeout' || /timeout|deadline/i.test(a?.error || ''));
 
 /**

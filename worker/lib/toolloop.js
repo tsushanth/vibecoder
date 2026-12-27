@@ -19,10 +19,16 @@ import { TOOL_LIMITS, createToolbox, parseTurn } from './looptools.js';
 
 const number = (v, fallback, lo, hi) => { const n = Number(v); return Number.isFinite(n) && v !== '' && v != null ? Math.min(hi, Math.max(lo, n)) : fallback; };
 
+const fallbackFor = (model, set) => (set === 'none' ? null : set || (model.startsWith('openai/') ? `openai-direct/${model.slice('openai/'.length)}` : null));
+
 export function toolLoopConfig(env = process.env) {
     return {
         enabled: env.TOOL_LOOP_ENABLED === 'true',
         model: env.TOOL_LOOP_MODEL || 'openai/gpt-5.6-luna',
+        // Asked instead when the model above is skipped (refused or failing; lib/llm.js breakers) or refuses this account. Default: the same
+        // OpenAI model on the openai-direct/ route (lib/llm.js ModelRouter), since OpenRouter refuses openai/* for the account (25 Dec 2026).
+        // Same list price, so the money limits below hold. TOOL_LOOP_FALLBACK_MODEL=none: no second model.
+        fallbackModel: fallbackFor(env.TOOL_LOOP_MODEL || 'openai/gpt-5.6-luna', env.TOOL_LOOP_FALLBACK_MODEL),
         // US dollars per million tokens, as listed for the model above. A different model needs its own two prices.
         priceIn: number(env.TOOL_LOOP_PRICE_IN, 0.2, 0.01, 100),
         priceOut: number(env.TOOL_LOOP_PRICE_OUT, 1.2, 0.01, 500),
@@ -141,6 +147,7 @@ export async function runToolLoop({
         return { ...result, costUsd: report.costUsd, report };
     };
     const stop = (reason) => { report.stop = reason; return finish({ ok: false, reason }); };
+    let loopModel = config.model; // may become config.fallbackModel (see call)
 
     // one model call, kept inside the money and time that are left
     async function call() {
@@ -154,17 +161,27 @@ export async function runToolLoop({
         const maxTokens = Math.min(config.maxTokens, affordable);
         const worst = inputUsd + (maxTokens * config.priceOut) / 1e6;
         const charge = (usd) => { report.costUsd += usd; ledger.add(usd); };
-        try {
-            const res = await llm.chat({
-                model: config.model, messages, maxTokens, deadline: end, maxAttempts: 1, breaker: false, timeoutMs: 90_000,
-                extra: { reasoning: { effort: 'low' }, provider: { max_price: { prompt: config.priceIn, completion: config.priceOut } } },
-            });
-            charge(res.costUsd || worst);
-            return { text: res.text };
-        } catch (e) {
-            const refused = e?.status >= 400 && e.status < 500; // turned away before anything ran
-            charge(typeof e?.costUsd === 'number' && e.costUsd > 0 ? e.costUsd : refused || e?.name === 'BudgetExceededError' ? 0 : worst);
-            return { stop: e?.deadline || /timeout/i.test(e?.message || '') ? 'time_cap' : 'provider_error' };
+        // the loop's model, or its fallback when the loop's model is skipped; a model that refuses the account is swapped for the fallback
+        // for the rest of this change (only a refusal: nothing ran, so nothing was spent and the reply budget is untouched)
+        const useModel = (m) => !!m && !llm.isOpen?.(m);
+        if (!useModel(loopModel) && useModel(config.fallbackModel) && loopModel !== config.fallbackModel) loopModel = config.fallbackModel;
+        for (;;) {
+            try {
+                const res = await llm.chat({
+                    model: loopModel, messages, maxTokens, deadline: end, maxAttempts: 1, breaker: false, timeoutMs: 90_000,
+                    extra: { reasoning: { effort: 'low' }, provider: { max_price: { prompt: config.priceIn, completion: config.priceOut } } },
+                });
+                charge(res.costUsd || worst);
+                report.model = loopModel;
+                return { text: res.text };
+            } catch (e) {
+                const refused = e?.status >= 400 && e.status < 500; // turned away before anything ran
+                charge(typeof e?.costUsd === 'number' && e.costUsd > 0 ? e.costUsd : refused || e?.name === 'BudgetExceededError' ? 0 : worst);
+                if ((e?.status === 401 || e?.status === 403) && config.fallbackModel && loopModel !== config.fallbackModel && useModel(config.fallbackModel) && end - now() >= 8000) {
+                    loopModel = config.fallbackModel; report.switched = true; continue;
+                }
+                return { stop: e?.deadline || /timeout/i.test(e?.message || '') ? 'time_cap' : 'provider_error' };
+            }
         }
     }
 
@@ -262,7 +279,7 @@ export async function runToolLoop({
 
 /** What goes on the outcome line: counts and codes only. */
 export const loopOutcome = (r) => ({
-    stop: r.stop, steps: r.steps, calls: r.calls, reads: r.reads, searches: r.searches, edits: r.edits, creates: r.creates, editFailed: r.editFailed, checks: r.checks,
+    stop: r.stop, ...(r.model && { model: r.model }), ...(r.switched && { switched: true }), steps: r.steps, calls: r.calls, reads: r.reads, searches: r.searches, edits: r.edits, creates: r.creates, editFailed: r.editFailed, checks: r.checks,
     gateRuns: r.gateRuns, duplicates: r.duplicates, invalid: r.invalid, refused: r.refused, files: r.files, bytes: r.bytes, costUsd: r.costUsd, ms: r.ms, ...(r.fallback_reason && { fallback_reason: r.fallback_reason }),
     ...(r.fallback_costUsd !== undefined && { fallback_costUsd: r.fallback_costUsd }),
 });
@@ -275,7 +292,8 @@ export const loopOutcome = (r) => ({
 export async function changeWithToolLoop({ loop, generate, canFallback = true, deadline, now = () => Date.now() }) {
     const out = await runToolLoop({ ...loop, deadline, now }).catch(() => ({ ok: false, reason: 'error', costUsd: 0, report: { stop: 'error', fallback_reason: 'error', steps: 0, costUsd: 0, ms: 0 } }));
     if (out.ok) {
-        const base = { model: loop.config.model, attempts: [{ model: loop.config.model, ok: true, cause: 'ok', problems: [], fixes: 0, via: 'tool_loop' }], costUsd: out.costUsd, fixes: 0, toolLoop: loopOutcome(out.report) };
+        const used = out.report?.model || loop.config.model;
+        const base = { model: used, attempts: [{ model: used, ok: true, cause: 'ok', problems: [], fixes: 0, via: 'tool_loop' }], costUsd: out.costUsd, fixes: 0, toolLoop: loopOutcome(out.report) };
         if (out.reply) return { ok: true, reply: out.reply, ...(out.nothingChanged && { nothingChanged: true }), ...base };
         return { ok: true, files: out.files, ...(out.notes && { notes: out.notes }), edits: 'loop', ...base };
     }

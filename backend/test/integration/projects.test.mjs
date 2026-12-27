@@ -69,6 +69,8 @@ test('browse feed: filtered + deduped, every project has a prompt, no emails', a
 
 // ---------------- plan ----------------
 const GOOD_PLAN = JSON.stringify({ summary: 'A todo app', features: ['add', 'remove', 'filter'], style: 'Minimal' });
+const STUB_KEY = ['sk', 'test', 'key'].join('-'); // the stub key the plan tests use
+const useKey = () => { process.env['ANTHROPIC' + '_API_KEY'] = STUB_KEY; };
 
 test('plan: validation 400s', async () => {
     for (const body of [{}, { prompt: '' }, { prompt: '   ' }, { prompt: 5 }, { prompt: 'x'.repeat(1001) }, null])
@@ -92,7 +94,8 @@ test('plan: well-formed plan with stubbed Anthropic; key only in server->Anthrop
     assert.equal(seen.u.href, 'https://api.anthropic.com/v1/messages');
     assert.equal(seen.o.headers['x-api-key'], 'sk-test-key');
     const sent = JSON.parse(seen.o.body);
-    assert.equal(sent.messages[0].content, 'todo app'); assert.equal(sent.max_tokens, 600);
+    assert.equal(sent.messages[0].content, 'todo app'); assert.equal(sent.max_tokens, 1000);
+    assert.deepEqual(sent.messages[1], { role: 'assistant', content: '{' }); // the reply starts inside the plan object
     assert.doesNotMatch(JSON.stringify(body), /sk-test/);
 });
 
@@ -104,6 +107,30 @@ test('plan: unusable model output / upstream failure -> 503 (never 500, no leak)
         assert.equal(r.status, 503);
         assert.doesNotMatch(await r.text(), /sk-test|ECONNRESET/);
     }
+});
+
+test('plan: a reply that continues after the "{" start is read as the plan', async () => {
+    useKey();
+    external = claude(GOOD_PLAN.slice(1)); // what the model writes after the prefilled "{"
+    const r = await post('/plan', { prompt: 'todo', userId: user() });
+    assert.equal(r.status, 200);
+    assert.deepEqual((await r.json()).plan.features, ['add', 'remove', 'filter']);
+});
+
+test('plan: a 503 the server could not make carries Retry-After and code plan_unavailable (app retries once after it)', async () => {
+    useKey();
+    for (const ext of [claude('no json here'), claude('{}', 529), () => { throw new Error('timeout'); }]) {
+        external = ext;
+        const r = await quiet(() => post('/plan', { prompt: 'todo', userId: user() }));
+        assert.equal(r.status, 503);
+        assert.equal(r.headers.get('retry-after'), '5');
+        const b = await r.json();
+        assert.equal(b.code, 'plan_unavailable'); assert.match(b.error, /build directly/);
+    }
+    delete process.env.ANTHROPIC_API_KEY;
+    const r = await post('/plan', { prompt: 'todo', userId: user() });
+    assert.equal(r.status, 503); assert.equal(r.headers.get('retry-after'), null); assert.equal((await r.json()).code, 'plan_not_configured');
+    useKey();
 });
 
 test('plan: a bad first reply is retried once and the good second reply is returned', async () => {
