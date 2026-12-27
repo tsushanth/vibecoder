@@ -21,7 +21,7 @@ import zlib from 'zlib';
 import { checkBuildPathReady } from './brokerReady.js';
 import { cliBuildsEnabled, cliSpawnOptions, CLI_DISABLED_ERROR } from './lib/cli.js';
 import { OpenRouterClient, OpenAIDirectClient, ModelRouter, parseModelTimeouts } from './lib/llm.js';
-import { generateApp, CHANGE_SLOW_MS, CHANGE_TOO_LONG_MESSAGE, ranOutOfTime } from './lib/generate.js';
+import { generateApp, retryChange, CHANGE_SLOW_MS, CHANGE_TOO_LONG_MESSAGE, ranOutOfTime } from './lib/generate.js';
 import { createDayLedger as createToolLoopLedger, generateOrLoop, toolLoopConfig } from './lib/toolloop.js';
 import { makeEventLogger } from './lib/events.js';
 import { checkSummary, filesForRun, fullChecks } from './lib/browsercheck.js';
@@ -83,6 +83,9 @@ const DIRECT_PERCENT = process.env.OPENROUTER_API_KEY ? Math.max(0, Math.min(100
 // A change does not start another model with less than this left before its deadline (#483): a whole new attempt cannot finish
 // in less, and starting one only makes the person wait the full deadline for a failure. 0 turns it off.
 const DIRECT_FALLBACK_MIN_MS = Math.max(0, parseInt(process.env.DIRECT_FALLBACK_MIN_MS || '150000', 10) || 0);
+// A change whose models failed for provider reasons is tried once more only when this much of its deadline is left (lib/generate.js
+// retryChange); default: the same as DIRECT_FALLBACK_MIN_MS (one full model call). CHANGE_RETRY=off turns the second try off.
+const CHANGE_RETRY_MIN_MS = process.env.CHANGE_RETRY === 'off' ? Infinity : Math.max(0, parseInt(process.env.CHANGE_RETRY_MIN_MS || String(DIRECT_FALLBACK_MIN_MS || 150000), 10) || 0);
 // deepseek before kimi (25 Dec 2026): with openai/* refused for the whole account (lib/llm.js ACCOUNT_REFUSAL), kimi led and timed out
 // at 150 s on 17 of 38 changes that day (it spends the reply budget reasoning on large apps and comes back empty), leaving deepseek too
 // little time. deepseek answered the same failing change in 18 s when asked first.
@@ -236,11 +239,18 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     const scan = (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) });
     const deadlineMs = parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10);
     const deadline = Date.now() + deadlineMs;
-    const r = await generateOrLoop({ diagnose, ask, notes, answer, nochange, honest: HONEST_ON && (INBOX_ON ? HONEST_RULES_INBOX : true), screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm, models: DIRECT_MODELS, rules, data: withAiImageTurn(plan?.turn, aiImagesHere, safePrompt), edits: EDIT_CHANGES_ON, check, scan, deadlineMs, fallbackMinMs: kind === 'tweak' ? DIRECT_FALLBACK_MIN_MS : 0, timeouts: DIRECT_MODEL_TIMEOUTS }, { generateApp, config: TOOL_LOOP, ledger: TOOL_LOOP_LEDGER, emit: (name, f) => logEvent(name, { requestId, ...f }), oversize });
+    const genArgs = { diagnose, ask, notes, answer, nochange, honest: HONEST_ON && (INBOX_ON ? HONEST_RULES_INBOX : true), screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm, models: DIRECT_MODELS, rules, data: withAiImageTurn(plan?.turn, aiImagesHere, safePrompt), edits: EDIT_CHANGES_ON, check, scan, deadlineMs, fallbackMinMs: kind === 'tweak' ? DIRECT_FALLBACK_MIN_MS : 0, timeouts: DIRECT_MODEL_TIMEOUTS };
+    // a change whose models failed (provider error, refusal, cut off) gets one more try inside the same deadline (lib/generate.js retryChange);
+    // the second try goes straight to the generator (the tool loop already had its turn)
+    const r = await retryChange(
+        (ms, again) => (again ? generateApp({ ...genArgs, deadlineMs: ms }) : generateOrLoop({ ...genArgs, deadlineMs: ms }, { generateApp, config: TOOL_LOOP, ledger: TOOL_LOOP_LEDGER, emit: (name, f) => logEvent(name, { requestId, ...f }), oversize })),
+        { kind, deadlineMs, minMs: CHANGE_RETRY_MIN_MS, llm, models: DIRECT_MODELS, onRetry: (f) => logEvent('change_retry', { requestId, ...f }) },
+    );
     const picture = !prepared ? undefined : !prepared.ok ? prepared.reason : !r.ok ? 'attached' : r.imageUsed ? 'sent' : 'not_sent';
     if (process.env.BUILD_REPORT_ENABLED === 'true') browser.picture = picture;
-    if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed, picture, toolLoop: r.toolLoop };
-    if (r.reply) return { success: true, ...(r.nothingChanged && { nothingChanged: true }), reply: r.reply, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, picture, toolLoop: r.toolLoop };
+    const retry = { ...(r.retried && { retried: r.retried }), ...(r.retrySkipped && { retrySkipped: r.retrySkipped }) };
+    if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, scrubbed, picture, toolLoop: r.toolLoop, ...retry };
+    if (r.reply) return { success: true, ...(r.nothingChanged && { nothingChanged: true }), reply: r.reply, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, picture, toolLoop: r.toolLoop, ...retry };
     if (r.question) return { success: true, question: r.question, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, picture };
     let checkLoop;
     if (CHECK_LOOP.enabled) {
@@ -269,7 +279,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
         else if (aiImagesHere) { AI_IMAGES_LEDGER.count(need === 'must' ? 'unusedMust' : 'unused'); logEvent('ai_images', { requestId, offered: true, need, asked: 0 }); } // offered, and the app asked for none
     }
     writeFiles(projectDir, shipped);
-    return { success: true, ...(aiImages && { aiImages }), openQuestions: extras.openQuestions(), ...(r.unchanged && { unchanged: true }), model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, checkLoop, picture, notes: notes ? extras.notes(withDeviceNote(r.notes, done?.record)) : r.notes, data: done || flow || extras.slots || tested.report ? { ...done?.record, ...extras.record() } : undefined, edits: r.edits, toolLoop: r.toolLoop, unresolved: r.unresolved, check: checkSummary(browser, r.unresolved), ...(tested.report && { selfTest: tested.report }) };
+    return { success: true, ...retry, ...(aiImages && { aiImages }), openQuestions: extras.openQuestions(), ...(r.unchanged && { unchanged: true }), model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, scrubbed, checkLoop, picture, notes: notes ? extras.notes(withDeviceNote(r.notes, done?.record)) : r.notes, data: done || flow || extras.slots || tested.report ? { ...done?.record, ...extras.record() } : undefined, edits: r.edits, toolLoop: r.toolLoop, unresolved: r.unresolved, check: checkSummary(browser, r.unresolved), ...(tested.report && { selfTest: tested.report }) };
 }
 
 // One outcome line per build, logged exactly once on every exit path (including the silent error paths).
@@ -287,7 +297,7 @@ function makeOutcome(requestId, kind, direct) {
         else if (r?.error === 'Timeout') result = 'timeout';
         else if (r && !r.success) result = 'cli_no_app';
         else result = 'provider_error';
-        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, picture: r?.picture, ...(r?.question && { asked: true }), ...(r?.reply && { answered: true }), ...(r?.checkLoop && { checkLoop: r.checkLoop }), ...(r?.aiImages && { aiImages: r.aiImages }), ...(r?.nothingChanged && { nothingChanged: true }), ...(r?.unchanged && { unchanged: true }), ...(r?.data && { data: r.data }), ...(r?.edits && { edits: r.edits }), ...(r?.toolLoop && { toolLoop: r.toolLoop }), ...(r?.check && { browserCheck: r.check.browser }), ...(r?.unresolved?.length && { unresolved: r.unresolved.length, unresolvedWhy: r.unresolved.slice(0, 3).map((p) => String(p).slice(0, 120)) }), latencyMs: Date.now() - t0 });
+        logOutcome({ requestId, kind, generator: direct ? 'direct' : 'claude', model: r?.model, result, attempts: r?.attempts, costUsd: r?.costUsd, fixes: r?.fixes, scrubbed: r?.scrubbed || 0, picture: r?.picture, ...(r?.question && { asked: true }), ...(r?.reply && { answered: true }), ...(r?.checkLoop && { checkLoop: r.checkLoop }), ...(r?.aiImages && { aiImages: r.aiImages }), ...(r?.nothingChanged && { nothingChanged: true }), ...(r?.unchanged && { unchanged: true }), ...(r?.data && { data: r.data }), ...(r?.edits && { edits: r.edits }), ...(r?.toolLoop && { toolLoop: r.toolLoop }), ...(r?.retried && { retried: r.retried }), ...(r?.retrySkipped && { retrySkipped: r.retrySkipped }), ...(r?.check && { browserCheck: r.check.browser }), ...(r?.unresolved?.length && { unresolved: r.unresolved.length, unresolvedWhy: r.unresolved.slice(0, 3).map((p) => String(p).slice(0, 120)) }), latencyMs: Date.now() - t0 });
     };
     return ctx;
 }
@@ -627,7 +637,7 @@ app.get('/ai-images/stats', authMiddleware, (req, res) => res.json({ enabled: AI
 app.get('/health', (req, res) => {
     let cliAvailable = false, cliPath = '';
     try { cliPath = findClaudeCLI(); cliAvailable = true; } catch {}
-    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, signInCode: AUTH_CODE_ON, signInGoogle: AUTH_GOOGLE_ON, makerRole: MAKER_ON, adminGuard: ADMIN_ON, designRules: DESIGN_ON, backendRules: BACKEND_RULES_ON, editChanges: EDIT_CHANGES_ON, toolLoop: TOOL_LOOP.enabled ? { enabled: true, model: TOOL_LOOP.model, maxSteps: TOOL_LOOP.maxSteps, maxUsd: TOOL_LOOP.maxUsd, maxMs: TOOL_LOOP.maxMs } : { enabled: false }, inbox: INBOX_ON, ...extrasFlags(), nextSteps: NEXT_STEPS_ON, progressText: PROGRESS_TEXT_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, timeouts: DIRECT_MODEL_TIMEOUTS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)), openaiDirect: !!openAiDirectLlm }, vibe: { enabled: VIBE_ON } });
+    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, signInCode: AUTH_CODE_ON, signInGoogle: AUTH_GOOGLE_ON, makerRole: MAKER_ON, adminGuard: ADMIN_ON, designRules: DESIGN_ON, backendRules: BACKEND_RULES_ON, editChanges: EDIT_CHANGES_ON, toolLoop: TOOL_LOOP.enabled ? { enabled: true, model: TOOL_LOOP.model, fallbackModel: TOOL_LOOP.fallbackModel, maxSteps: TOOL_LOOP.maxSteps, maxUsd: TOOL_LOOP.maxUsd, maxMs: TOOL_LOOP.maxMs } : { enabled: false }, inbox: INBOX_ON, ...extrasFlags(), nextSteps: NEXT_STEPS_ON, progressText: PROGRESS_TEXT_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, timeouts: DIRECT_MODEL_TIMEOUTS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)), openaiDirect: !!openAiDirectLlm, dailyBudgetUsd: directLlm?.dailyBudgetUsd ?? null, spentTodayUsd: directLlm ? Number(directLlm.spentToday.toFixed(4)) : null, changeRetry: Number.isFinite(CHANGE_RETRY_MIN_MS) ? { minMs: CHANGE_RETRY_MIN_MS } : false }, vibe: { enabled: VIBE_ON } });
 });
 
 // ============================================
