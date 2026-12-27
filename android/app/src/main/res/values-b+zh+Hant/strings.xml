@@ -703,4 +703,5 @@
     <string name="lc_x_privacy">隱私疑慮</string>
     <string name="auto_answer_notice">你沒有回答，所以我們建立了第一個選項：%1$s。輕觸即可更改。</string>
     <string name="notif_ready_body">「%1$s」已完成建置。輕觸即可開啟。</string>
+    <string name="sign_in_idea_saved">你的點子已儲存。登入後我們就開始建構。</string>
 </resources>

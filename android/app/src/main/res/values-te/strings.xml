@@ -645,4 +645,5 @@
     <string name="lc_x_privacy">గోప్యత ఆందోళనలు</string>
     <string name="auto_answer_notice">మీరు సమాధానం ఇవ్వలేదు, కాబట్టి మేము మొదటి ఎంపికను రూపొందించాము: %1$s. మార్చడానికి నొక్కండి.</string>
     <string name="notif_ready_body">“%1$s” రూపొందించడం పూర్తయింది. తెరవడానికి నొక్కండి.</string>
+    <string name="sign_in_idea_saved">మీ ఐడియా సేవ్ అయింది. సైన్ ఇన్ చేయండి, మేము దాన్ని రూపొందించడం ప్రారంభిస్తాము.</string>
 </resources>

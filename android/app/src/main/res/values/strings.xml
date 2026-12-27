@@ -709,4 +709,5 @@
     <string name="auto_answer_notice">You didn\'t answer, so we built the first option: %1$s. Tap to change it.</string>
     <!-- Same owner-approved wording as the server ready push (2026-12-25); title reuses build_chat_ready_title. -->
     <string name="notif_ready_body">\"%1$s\" finished building. Tap to open it.</string>
+    <string name="sign_in_idea_saved">Your idea is saved. Sign in and we\'ll start building it.</string>
 </resources>

@@ -104,6 +104,18 @@ fun SignInScreen(
                 color = TextSecondary
             )
 
+            // An idea typed on the landing screen is waiting: say it is kept and will be built (owner-approved text, 12-27).
+            val ideaWaiting = remember { com.kreativekoala.vibecoder.ui.landing.PendingIdea.of(context).has(System.currentTimeMillis()) }
+            if (ideaWaiting) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = stringResource(R.string.sign_in_idea_saved),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = VibePurple,
+                    textAlign = TextAlign.Center
+                )
+            }
+
             Spacer(modifier = Modifier.height(32.dp))
 
             // Error message

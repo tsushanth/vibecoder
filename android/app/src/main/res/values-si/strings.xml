@@ -645,4 +645,5 @@
     <string name="lc_x_privacy">පෞද්ගලිකත්ව ගැටලු</string>
     <string name="auto_answer_notice">ඔබ පිළිතුරු නොදුන් නිසා අපි පළමු විකල්පය ගොඩනැගුවෙමු: %1$s. වෙනස් කිරීමට තට්ටු කරන්න.</string>
     <string name="notif_ready_body">“%1$s” ගොඩනැගීම අවසන්. විවෘත කිරීමට තට්ටු කරන්න.</string>
+    <string name="sign_in_idea_saved">ඔබේ අදහස සුරකින ලදී. පුරනය වන්න, අපි එය ගොඩනැගීම ආරම්භ කරමු.</string>
 </resources>

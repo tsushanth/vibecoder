@@ -645,4 +645,5 @@
     <string name="lc_x_privacy">Wasiwasi wa faragha</string>
     <string name="auto_answer_notice">Hukujibu, kwa hivyo tumejenga chaguo la kwanza: %1$s. Gusa ili kubadilisha.</string>
     <string name="notif_ready_body">Ujenzi wa “%1$s” umekamilika. Gusa ili kuifungua.</string>
+    <string name="sign_in_idea_saved">Wazo lako limehifadhiwa. Ingia na tutaanza kulijenga.</string>
 </resources>

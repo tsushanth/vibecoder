@@ -645,4 +645,5 @@
     <string name="lc_x_privacy">កង្វល់អំពីឯកជនភាព</string>
     <string name="auto_answer_notice">អ្នកមិនបានឆ្លើយ ដូច្នេះយើងបានបង្កើតជម្រើសទីមួយ៖ %1$s។ ចុចដើម្បីប្ដូរ។</string>
     <string name="notif_ready_body">“%1$s” បានបង្កើតរួចរាល់។ ចុចដើម្បីបើក។</string>
+    <string name="sign_in_idea_saved">គំនិតរបស់អ្នកត្រូវបានរក្សាទុក។ ចូលគណនី ហើយយើងនឹងចាប់ផ្តើមបង្កើតវា។</string>
 </resources>

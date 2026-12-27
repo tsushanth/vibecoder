@@ -645,4 +645,5 @@
     <string name="lc_x_privacy">Bekymringer om personvern</string>
     <string name="auto_answer_notice">Du svarte ikke, så vi laget det første alternativet: %1$s. Trykk for å endre det.</string>
     <string name="notif_ready_body">«%1$s» er ferdig bygget. Trykk for å åpne.</string>
+    <string name="sign_in_idea_saved">Ideen din er lagret. Logg inn, så begynner vi å bygge den.</string>
 </resources>

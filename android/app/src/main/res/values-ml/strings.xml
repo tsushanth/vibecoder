@@ -645,4 +645,5 @@
     <string name="lc_x_privacy">സ്വകാര്യതാ ആശങ്കകൾ</string>
     <string name="auto_answer_notice">നിങ്ങൾ മറുപടി നൽകിയില്ല, അതിനാൽ ഞങ്ങൾ ആദ്യ ഓപ്ഷൻ നിർമ്മിച്ചു: %1$s. മാറ്റാൻ ടാപ്പ് ചെയ്യുക.</string>
     <string name="notif_ready_body">“%1$s” നിർമ്മിച്ചു കഴിഞ്ഞു. തുറക്കാൻ ടാപ്പ് ചെയ്യുക.</string>
+    <string name="sign_in_idea_saved">നിങ്ങളുടെ ആശയം സേവ് ചെയ്തു. സൈൻ ഇൻ ചെയ്യൂ, ഞങ്ങൾ അത് നിർമ്മിക്കാൻ തുടങ്ങും.</string>
 </resources>

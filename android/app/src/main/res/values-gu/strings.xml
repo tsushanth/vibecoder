@@ -645,4 +645,5 @@
     <string name="lc_x_privacy">ગોપનીયતાની ચિંતા</string>
     <string name="auto_answer_notice">તમે જવાબ ન આપ્યો, તેથી અમે પહેલો વિકલ્પ બનાવ્યો: %1$s. બદલવા માટે ટૅપ કરો.</string>
     <string name="notif_ready_body">“%1$s” બનાવવાનું પૂર્ણ થયું. ખોલવા માટે ટૅપ કરો.</string>
+    <string name="sign_in_idea_saved">તમારો આઇડિયા સાચવ્યો છે. સાઇન ઇન કરો અને અમે તેને બનાવવાનું શરૂ કરીશું.</string>
 </resources>
