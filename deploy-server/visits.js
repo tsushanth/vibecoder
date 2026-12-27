@@ -15,12 +15,21 @@
 // address or user agent). The database stores only a hash of it salted with the project id (vibebuild_record_app_view), which
 // gives unique and returning visitors per app. Apps can also count named events with window.vibeTrack("name") (also vibe.track
 // when the vibe SDK is loaded): a short name, no properties, POST /__vb/event. No address or user agent is stored.
+//
+// Share sources (2026-12-27): links the VibeBuild app shares carry ?vb_src=<source> (share sheet, QR code, WhatsApp, Telegram, copied
+// link). The page script reads it once, takes it off the address bar (so a link copied from the browser does not pass it on), and sends
+// it with the visit. A counted visit with a source on the closed list VISIT_SOURCES adds one to that app's count for that source and
+// UTC day (vibebuild_app_visit_sources). Nothing else about the visitor or the link is kept.
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 export const BEACON_PATH = "/__vb/visit";
 export const EVENT_PATH = "/__vb/event";
 export const VISITOR_KEY = "__vb_vid";
 export const OWNER_PARAM = "vb_own";
+export const SOURCE_PARAM = "vb_src";
+// The closed list of share sources (the Android app's ShareLinks.SOURCES): anything else is a visit without a source.
+export const VISIT_SOURCES = Object.freeze(["share", "qr", "whatsapp", "telegram", "copy"]);
+const SOURCE_SET = new Set(VISIT_SOURCES);
 export const OWNER_COOKIE = "__Host-vb_own"; // __Host- cookies cannot be set for the whole domain by another published app
 const APP_PACKAGE = "com.kreativekoala.vibecoder";
 const REPEAT_MS = 30 * 60_000;
@@ -51,7 +60,7 @@ export function isOwnerToken(secret, subdomain, token, nowMs = Date.now()) {
 }
 
 // The id is read or made once per page; storage that is blocked (private modes, sandboxing) just means no id: a page view only.
-export const BEACON_SCRIPT = `<script>(function(){try{if(window.top!==window.self||navigator.webdriver)return;var v="";try{v=localStorage.getItem("${VISITOR_KEY}")||"";if(!/^[0-9a-f]{32}$/.test(v)){var b=new Uint8Array(16);crypto.getRandomValues(b);v="";for(var i=0;i<16;i++)v+=(b[i]<16?"0":"")+b[i].toString(16);localStorage.setItem("${VISITOR_KEY}",v)}}catch(e){v=""}function send(p,d){try{if(navigator.sendBeacon&&navigator.sendBeacon(p,d))return;fetch(p,{method:"POST",keepalive:true,body:d}).catch(function(){})}catch(e){}}var n=0;window.vibeTrack=function(name){try{name=String(name==null?"":name).toLowerCase().replace(/[^a-z0-9_-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,40);if(!name||++n>100)return;send("${EVENT_PATH}","e="+name)}catch(e){}};function hook(){try{if(window.vibe&&typeof window.vibe==="object"&&!window.vibe.track)window.vibe.track=window.vibeTrack}catch(e){}}hook();try{window.addEventListener("load",hook)}catch(e){}var done=false;function go(){if(done||document.visibilityState!=="visible")return;done=true;send("${BEACON_PATH}","v="+v)}document.addEventListener("visibilitychange",go);go()}catch(e){}})();</script>`;
+export const BEACON_SCRIPT = `<script>(function(){try{if(window.top!==window.self||navigator.webdriver)return;var v="";try{v=localStorage.getItem("${VISITOR_KEY}")||"";if(!/^[0-9a-f]{32}$/.test(v)){var b=new Uint8Array(16);crypto.getRandomValues(b);v="";for(var i=0;i<16;i++)v+=(b[i]<16?"0":"")+b[i].toString(16);localStorage.setItem("${VISITOR_KEY}",v)}}catch(e){v=""}function send(p,d){try{if(navigator.sendBeacon&&navigator.sendBeacon(p,d))return;fetch(p,{method:"POST",keepalive:true,body:d}).catch(function(){})}catch(e){}}var n=0;window.vibeTrack=function(name){try{name=String(name==null?"":name).toLowerCase().replace(/[^a-z0-9_-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,40);if(!name||++n>100)return;send("${EVENT_PATH}","e="+name)}catch(e){}};function hook(){try{if(window.vibe&&typeof window.vibe==="object"&&!window.vibe.track)window.vibe.track=window.vibeTrack}catch(e){}}hook();try{window.addEventListener("load",hook)}catch(e){}var s="";try{var q=new URLSearchParams(location.search);s=q.get("${SOURCE_PARAM}")||"";if(q.has("${SOURCE_PARAM}")){q.delete("${SOURCE_PARAM}");var r=q.toString();history.replaceState(history.state,"",location.pathname+(r?"?"+r:"")+location.hash)}if(!/^[a-z]{1,16}$/.test(s))s=""}catch(e){}var done=false;function go(){if(done||document.visibilityState!=="visible")return;done=true;send("${BEACON_PATH}","v="+v+(s?"&s="+s:""))}document.addEventListener("visibilitychange",go);go()}catch(e){}})();</script>`;
 
 export function injectBeacon(html) {
   const at = html.lastIndexOf("</body>");
@@ -68,11 +77,12 @@ function addressOf(req) {
 }
 
 /**
- * @param {{ record: (subdomain: string) => Promise<{ error?: any }>, recordView?: (subdomain: string, visitorId: string | null) => Promise<{ error?: any }>,
+ * recordSource (optional): one visit that came through a share source (VISIT_SOURCES); called only for a counted visit.
+ * @param {{ record: (subdomain: string) => Promise<{ error?: any }>, recordSource?: (subdomain: string, source: string) => Promise<{ error?: any }>, recordView?: (subdomain: string, visitorId: string | null) => Promise<{ error?: any }>,
  *   recordEvent?: (subdomain: string, name: string) => Promise<{ error?: any }>, secret: string, onResult?: (error: any) => void,
  *   onAnalytics?: (error: any) => void, now?: () => number, maxKeys?: number }} deps
  */
-export function createVisitCounter({ record, recordView, recordEvent, secret, onResult = () => {}, onAnalytics = () => {}, now = () => Date.now(), maxKeys = 50_000 }) {
+export function createVisitCounter({ record, recordSource, recordView, recordEvent, secret, onResult = () => {}, onAnalytics = () => {}, now = () => Date.now(), maxKeys = 50_000 }) {
   let key = randomBytes(32);
   let keyDay = Math.floor(now() / DAY_MS);
   const recent = new Map(); // digest(address, user agent, app) -> time last counted
@@ -160,7 +170,11 @@ export function createVisitCounter({ record, recordView, recordEvent, secret, on
       if (recordView && allow(viewsPerAddress, req, subdomain, VIEWS_PER_ADDRESS_PER_DAY)) {
         jobs.push(settle(recordView(subdomain, visitorIdOf(req.body)), onAnalytics));
       }
-      if (countVisit(req, subdomain)) jobs.push(settle(record(subdomain), onResult));
+      if (countVisit(req, subdomain)) {
+        jobs.push(settle(record(subdomain), onResult));
+        const source = recordSource ? sourceOf(req.body) : null;
+        if (source) jobs.push(settle(recordSource(subdomain, source), onAnalytics));
+      }
       return Promise.all(jobs).then(() => {});
     } catch (e) {
       onResult(e);
@@ -187,7 +201,7 @@ export function createVisitCounter({ record, recordView, recordEvent, secret, on
   return { handleOwnerLink, handleBeacon, handleEvent, shouldCount };
 }
 
-// The beacon body is a tiny form string ("v=<id>" or "e=<name>"), sent as text by navigator.sendBeacon.
+// The beacon body is a tiny form string ("v=<id>[&s=<source>]" or "e=<name>"), sent as text by navigator.sendBeacon.
 function field(body, name) {
   if (typeof body !== "string" || body.length > 200) return null;
   return new URLSearchParams(body).get(name);
@@ -201,4 +215,9 @@ export function visitorIdOf(body) {
 export function eventNameOf(body) {
   const e = field(body, "e");
   return e && EVENT_NAME.test(e) ? e : null;
+}
+
+export function sourceOf(body) {
+  const s = field(body, "s");
+  return s && SOURCE_SET.has(s) ? s : null;
 }

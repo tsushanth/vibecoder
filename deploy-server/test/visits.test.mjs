@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BEACON_SCRIPT, OWNER_COOKIE, createVisitCounter, eventNameOf, injectBeacon, isBotUserAgent, isOwnerToken, ownerMac, visitorIdOf } from "../visits.js";
+import { BEACON_SCRIPT, OWNER_COOKIE, VISIT_SOURCES, createVisitCounter, eventNameOf, injectBeacon, isBotUserAgent, isOwnerToken, ownerMac, sourceOf, visitorIdOf } from "../visits.js";
 
 const CHROME = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36";
 const SECRET = "shared-test-secret";
@@ -220,4 +220,60 @@ test("form bodies are parsed strictly", () => {
   assert.equal(visitorIdOf({ v: VID }), null);
   assert.equal(eventNameOf("e=ok-name_1"), "ok-name_1");
   assert.equal(eventNameOf("e=ok&e=two"), "ok");
+});
+
+// ---- share sources: ?vb_src= on links the app shares, counted only with a counted visit
+
+test("a counted visit with a known share source adds one to that source; repeats, bots and unknown sources add nothing", async () => {
+  const sources = [];
+  const a = analytics({ recordSource: async (s, src) => { sources.push([s, src]); return { error: null }; } });
+  await a.view(`v=${VID}&s=qr`);
+  await a.view(`v=${VID}&s=qr`); // a reload within 30 minutes: a page view, not a visit, so no source either
+  assert.deepEqual(sources, [["my-app", "qr"]]);
+  assert.deepEqual(a.visitsSaved, ["my-app"]);
+  a.forward(31 * 60_000);
+  await a.view(`v=${VID}&s=whatsapp`, { "user-agent": "curl/8.4.0" }); // a bot: nothing
+  await a.view(`v=${VID}&s=evil`); // not on the list: a visit without a source
+  assert.deepEqual(sources, [["my-app", "qr"]]);
+  assert.deepEqual(a.visitsSaved, ["my-app", "my-app"]);
+});
+
+test("a failing source write goes to the analytics alarm and never touches the visit count", async () => {
+  const a = analytics({ recordSource: async () => ({ error: { code: "PGRST202" } }) });
+  await a.view(`v=${VID}&s=share`);
+  assert.equal(a.problems.length, 1);
+  assert.deepEqual(a.visitsSaved, ["my-app"]);
+});
+
+test("share sources are a closed list", () => {
+  assert.deepEqual([...VISIT_SOURCES], ["share", "qr", "whatsapp", "telegram", "copy"]);
+  for (const ok of VISIT_SOURCES) assert.equal(sourceOf(`v=${VID}&s=${ok}`), ok);
+  for (const bad of [`v=${VID}`, `v=${VID}&s=QR`, `v=${VID}&s=qr1`, "s=", undefined, { s: "qr" }]) assert.equal(sourceOf(bad), null);
+});
+
+test("the beacon script reads vb_src once, sends it with the visit, and takes it off the address bar", () => {
+  const sent = []; const replaced = [];
+  const win = { top: null, self: null, addEventListener() {} };
+  win.top = win; win.self = win;
+  const env = {
+    window: win, navigator: { webdriver: false, sendBeacon: (p, d) => { sent.push([p, d]); return true; } },
+    localStorage: { getItem: () => VID, setItem() {} }, crypto: { getRandomValues: (b) => b },
+    document: { visibilityState: "visible", addEventListener() {} }, fetch: async () => {}, URLSearchParams,
+    location: { search: "?a=1&vb_src=qr", pathname: "/game.html", hash: "#top" },
+    history: { state: null, replaceState: (st, t, url) => replaced.push(url) },
+  };
+  const body = BEACON_SCRIPT.replace(/^<script>|<\/script>$/g, "");
+  new Function(...Object.keys(env), body)(...Object.values(env));
+  assert.deepEqual(sent, [["/__vb/visit", `v=${VID}&s=qr`]]);
+  assert.deepEqual(replaced, ["/game.html?a=1#top"]);
+  // a link without a source: nothing extra sent, the address is left alone
+  sent.length = 0; replaced.length = 0;
+  env.location = { search: "?a=1", pathname: "/", hash: "" };
+  new Function(...Object.keys(env), body)(...Object.values(env));
+  assert.deepEqual([sent, replaced], [[["/__vb/visit", `v=${VID}`]], []]);
+  // a value that is not a plain short word is dropped (and still taken off the address)
+  sent.length = 0;
+  env.location = { search: "?vb_src=%3Cb%3E", pathname: "/", hash: "" };
+  new Function(...Object.keys(env), body)(...Object.values(env));
+  assert.deepEqual(sent, [["/__vb/visit", `v=${VID}`]]);
 });

@@ -7,7 +7,8 @@
 //   POST /api/events/push-open { kind }                  -> { success: true }   (an app notification was tapped)
 //   POST /api/events/export-opened                      -> { success: true }   (the app opened an APK export download link; no content)
 //   POST /api/events/preview-error                       -> { success: true }   (the maker was shown an error from the preview; no text)
-//   POST /api/events/screen { screen, appVersion? }     -> { success: true }   (Android: Apps / Browse / Account tab opened, or an app opened from Browse)
+//   POST /api/events/screen { screen, appVersion?, failKind?, action? } -> { success: true }   (Android: Apps / Browse / Account tab opened, an app opened
+//                                                         from Browse, the live preview loaded or failed, an Account action finished or a deletion failed)
 //   POST /api/events/next-step { action, via?, category?, slot?, idea?, count? } -> { success: true }   (the next-step card after a first build: publish/tweak prompt shown or tapped)
 //
 // Identity is the verified access token only. The answer is one of a fixed list of choices (lib/appEvents.js SURVEY_CHOICES),
@@ -17,7 +18,7 @@ import express from 'express';
 import { supabase as defaultClient } from '../config/database.js';
 import { verifiedUserId } from '../lib/verifiedUser.js';
 import { appEvents as defaultEvents, sourceFromRequest } from '../lib/appEventsInstance.js';
-import { SURVEY_CHOICES, PROMO_SURFACES, PUSH_KINDS, NEXT_STEP_ACTIONS, NEXT_STEP_VIA, SCREEN_EVENTS } from '../lib/appEvents.js';
+import { SURVEY_CHOICES, PROMO_SURFACES, PUSH_KINDS, NEXT_STEP_ACTIONS, NEXT_STEP_VIA, SCREEN_EVENTS, ACCOUNT_ACTIONS } from '../lib/appEvents.js';
 import { createWindowLimiter } from '../lib/rateWindow.js';
 import { chipEvent, languageFirstOn } from '../lib/promptTags.js';
 
@@ -130,7 +131,10 @@ export function createEventsRouter({ verifyUser = verifiedUserId, client = defau
         const screen = req.body?.screen;
         const event = typeof screen === 'string' && Object.hasOwn(SCREEN_EVENTS, screen) ? SCREEN_EVENTS[screen] : undefined;
         if (!event) return res.status(400).json({ error: 'Unknown screen.' });
-        if (promoLimit.hit(`screen:${userId}`)) events.emit(event, { userId, props: { source: sourceFromRequest(req), app_version: req.body?.appVersion } });
+        // fail_kind and account_action go through their closed-list validators (lib/appEvents.js): any other value is dropped.
+        const extra = event === 'preview_load_failed' ? { fail_kind: req.body?.failKind } : event === 'account_action_done' ? { account_action: req.body?.action } : {};
+        if (event === 'account_action_done' && !ACCOUNT_ACTIONS.includes(req.body?.action)) return res.status(400).json({ error: 'Unknown action.' });
+        if (promoLimit.hit(`screen:${userId}`)) events.emit(event, { userId, props: { source: sourceFromRequest(req), app_version: req.body?.appVersion, ...extra } });
         res.json({ success: true });
     });
 

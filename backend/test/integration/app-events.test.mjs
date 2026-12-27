@@ -254,6 +254,26 @@ test('screen events: a signed-in app records the Apps / Browse / Account tabs an
     nothingPrivate();
 });
 
+test('screen events: preview loaded / failed (closed fail kind) and Account outcomes (closed action list); nothing else kept', async () => {
+    const post = (body, headers = { 'user-agent': 'okhttp/4.12.0' }) => call('POST', '/api/events/screen', body, headers);
+    verified = USER;
+    assert.equal((await post({ screen: 'preview_loaded', appVersion: '2.8.13', url: SECRET })).status, 200);
+    await until(() => of('preview_loaded').length);
+    assert.deepEqual(of('preview_loaded')[0].props, { source: 'android', app_version: '2.8.13' });
+    assert.equal((await post({ screen: 'preview_load_failed', appVersion: '2.8.13', failKind: 'network', error: SECRET })).status, 200);
+    assert.equal((await post({ screen: 'preview_load_failed', appVersion: '2.8.13', failKind: SECRET })).status, 200);
+    await until(() => of('preview_load_failed').length > 1);
+    assert.deepEqual(of('preview_load_failed').map((r) => r.props), [{ source: 'android', app_version: '2.8.13', fail_kind: 'network' }, { source: 'android', app_version: '2.8.13' }]);
+    for (const body of [{ screen: 'account_action' }, { screen: 'account_action', action: SECRET }, { screen: 'account_action', action: 'toString' }]) assert.equal((await post(body)).status, 400, JSON.stringify(body));
+    assert.equal((await post({ screen: 'account_action', action: 'sign_out', appVersion: '2.8.13' })).status, 200);
+    await until(() => of('account_action_done').length);
+    assert.deepEqual(of('account_action_done')[0].props, { source: 'android', app_version: '2.8.13', account_action: 'sign_out' });
+    assert.equal((await post({ screen: 'account_delete_failed', appVersion: '2.8.13' })).status, 200);
+    await until(() => of('account_delete_failed').length);
+    assert.deepEqual(of('account_delete_failed')[0].props, { source: 'android', app_version: '2.8.13' });
+    nothingPrivate();
+});
+
 test('promo events: a signed-in app records impression / tap / dismiss with only surface, lang and source', async () => {
     const post = (body, headers = { 'user-agent': 'okhttp/4.12.0' }) => call('POST', '/api/events/promo', body, headers);
     for (const [action, event] of [['impression', 'promo_impression'], ['tap', 'promo_tap'], ['dismiss', 'promo_dismiss']]) {

@@ -94,6 +94,8 @@ const analyticsGate = createStreakGate(5, (why) => reportFailure('deploy:app_ana
 const visits = createVisitCounter({
   secret: INTERNAL_SECRET,
   record: (subdomain) => supabase.rpc("vibebuild_record_app_visit", { p_subdomain: subdomain }),
+  // Which share source a counted visit came through (?vb_src= on links the app shares); counted with the analytics alarm below.
+  recordSource: (subdomain, source) => supabase.rpc("vibebuild_record_app_visit_source", { p_subdomain: subdomain, p_source: source }),
   onResult: (error) => (error ? visitGate.fail(String(error.code || error.name || "error").slice(0, 20)) : visitGate.ok()),
   // Visitor analytics (page views, unique and returning visitors, named events): a separate alarm, so it never hides visit counts.
   recordView: (subdomain, visitorId) => supabase.rpc("vibebuild_record_app_view", { p_subdomain: subdomain, p_vid: visitorId }),
