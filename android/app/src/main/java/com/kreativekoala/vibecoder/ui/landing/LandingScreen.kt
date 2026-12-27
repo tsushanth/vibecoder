@@ -22,15 +22,25 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.testTag
 import com.kreativekoala.vibecoder.R
 import com.kreativekoala.vibecoder.ui.theme.*
 
 @Composable
 fun LandingScreen(
-    onGetStarted: () -> Unit,
-    onSignIn: () -> Unit
+    /** Get started; [idea] is what was typed in the box (blank when nothing). */
+    onGetStarted: (idea: String) -> Unit,
+    onSignIn: (idea: String) -> Unit
 ) {
     val scrollState = rememberScrollState()
+    // The idea can be typed before sign-up (activation push 2026-12-27): it is kept on the phone and built right after sign-in.
+    var idea by rememberSaveable { mutableStateOf("") }
+    val onIdeaChange: (String) -> Unit = { new ->
+        val limited = com.kreativekoala.vibecoder.ui.create.PromptLimit.apply(idea, new).text
+        if (idea.isBlank() && limited.isNotBlank()) com.kreativekoala.vibecoder.analytics.ActivationSteps.step(com.kreativekoala.vibecoder.analytics.ActivationSteps.IDEA_TYPED)
+        idea = limited
+    }
 
     // Animated gradient shift
     val infiniteTransition = rememberInfiniteTransition(label = "gradient")
@@ -61,7 +71,8 @@ fun LandingScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
-                .navigationBarsPadding(),
+                .navigationBarsPadding()
+                .imePadding(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // The page scrolls; the call to action below it stays on screen so nobody has to scroll to find "Get started".
@@ -74,18 +85,21 @@ fun LandingScreen(
             ) {
                 Spacer(modifier = Modifier.height(32.dp))
 
-                // Hero Section
-                HeroSection()
+                // Hero Section, with the box to describe the app
+                HeroSection(idea = idea, onIdeaChange = onIdeaChange)
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                // Example apps: a tap puts the example in the box
+                ExampleAppsSection(onExample = { text ->
+                    com.kreativekoala.vibecoder.analytics.ActivationSteps.tap(com.kreativekoala.vibecoder.analytics.ActivationSteps.EXAMPLE_TAP)
+                    onIdeaChange(text)
+                })
 
                 Spacer(modifier = Modifier.height(40.dp))
 
                 // How it works
                 HowItWorksSection()
-
-                Spacer(modifier = Modifier.height(40.dp))
-
-                // Example apps showcase
-                ExampleAppsSection()
 
                 Spacer(modifier = Modifier.height(24.dp))
             }
@@ -97,14 +111,14 @@ fun LandingScreen(
                     .background(DarkBackground)
                     .padding(top = 16.dp, bottom = 12.dp)
             ) {
-                CTASection(onGetStarted = onGetStarted, onSignIn = onSignIn)
+                CTASection(onGetStarted = { onGetStarted(idea.trim()) }, onSignIn = { onSignIn(idea.trim()) })
             }
         }
     }
 }
 
 @Composable
-private fun HeroSection() {
+private fun HeroSection(idea: String, onIdeaChange: (String) -> Unit) {
     Column(
         modifier = Modifier.padding(horizontal = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -150,7 +164,15 @@ private fun HeroSection() {
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Prompt preview pill
+        // The describe box (the Create screen's words): what is typed here is built right after sign-up
+        Text(
+            text = stringResource(R.string.create_title),
+            fontSize = 17.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = TextPrimary,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(10.dp))
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
@@ -161,24 +183,29 @@ private fun HeroSection() {
                 )
             )
         ) {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.AutoAwesome,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = VibePurple
+            TextField(
+                value = idea,
+                onValueChange = onIdeaChange,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 96.dp)
+                    .testTag("landing_idea"),
+                placeholder = {
+                    Text(
+                        text = stringResource(R.string.create_prompt_placeholder),
+                        color = TextTertiary
+                    )
+                },
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    cursorColor = VibePurple,
+                    focusedTextColor = TextPrimary,
+                    unfocusedTextColor = TextPrimary
                 )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = stringResource(R.string.landing_prompt_example),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary,
-                    fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
-                )
-            }
+            )
         }
     }
 }
@@ -287,13 +314,13 @@ private fun StepCard(
 }
 
 @Composable
-private fun ExampleAppsSection() {
+private fun ExampleAppsSection(onExample: (String) -> Unit) {
     Column(
         modifier = Modifier.padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = stringResource(R.string.landing_examples_title),
+            text = stringResource(R.string.suggestions_header),
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
             color = TextPrimary
@@ -321,6 +348,7 @@ private fun ExampleAppsSection() {
                         icon = icon,
                         title = title,
                         description = desc,
+                        onClick = { onExample(LandingExamples.idea(title, desc)) },
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -339,9 +367,11 @@ private fun ExampleAppCard(
     icon: ImageVector,
     title: String,
     description: String,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
+        onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
         color = DarkSurfaceVariant.copy(alpha = 0.6f)
@@ -449,4 +479,9 @@ private fun TrustBadge(icon: ImageVector, text: String) {
             color = TextTertiary
         )
     }
+}
+
+/** What a landing example card puts in the box: its own (translated) title and line, e.g. "Memory Game: Fun card-matching game with animations". */
+internal object LandingExamples {
+    fun idea(title: String, description: String): String = "${title.trim()}: ${description.trim()}"
 }
