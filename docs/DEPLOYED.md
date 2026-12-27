@@ -1,5 +1,16 @@
 # Deployed releases (Play)
 
+## 2026-12-27 ~19:10 UTC Android 2.8.16 (116): production 100% (PR #673)
+- Why: activation push 12-27 (74% of new users reach a first build; target 82-88%). 28 d: 132 new users, 32 signed up and never started a build; 19 tapped the Telegram card on Create before any build, 9 of them never built in the app. Nothing before sign-in was measured.
+- Landing: describe box (create_title / create_prompt_placeholder) and tappable example cards ("Try one of these"). The idea stays on the phone (PendingIdea, SharedPreferences, max 7 days, cleared when used); after sign-in the intro pages are skipped and CreateViewModel starts it once through the normal checks / plan step.
+- Sign-in shows "Your idea is saved. Sign in and we'll start building it." only when an idea waits (owner Yes via main session 27 Dec, status item act-vibebuild-wording; 75 locales).
+- Create: Telegram card only once this install has started a build.
+- New id-free counters (app_lifecycle.prompt_counters, app vibebuild, family pulse): once per install act_first_open, act_landing_idea_typed, act_landing_cta_idea / act_landing_cta_plain, act_signed_in, act_idea_resumed, act_build_started, act_core_done (*_upd for installs from before 116); every time act_example_tap, act_starter_tap, act_idea_resume_blocked. Robot / .prtest tagged.
+- Data: idea text kept only on the phone until sign-in, then sent as the build prompt exactly as typed on Create today. Counters carry name + UTC day + existing device facts, no ids or text. No privacy page or Data safety change.
+- main **a6fe5d41** (squash). Built tree android 6bcd72f5 = main android tree. testDebugUnitTest 793/793 (new ActivationStepsTest, PendingIdeaTest, LandingIdeaPolicyTest). R8 on, mapping present. AAB sha256 13ead532b3a2..., upload cert ED:D1..52:F7. Edit 01395562936997732121, read back production = 116 only, completed 100%, notes "Improvements and fixes.".
+- Pixel 9 test of the non-debuggable .prtest build (installer = Play, temporary account deleted after, auth/users rows 0): Memory Game card filled the box -> Get Started -> Create Account -> intro pages skipped, build started by itself with the idea -> ready in ~1 min; server rows act_first_open / act_landing_idea_typed / act_example_tap / act_landing_cta_idea / act_signed_in / act_idea_resumed / act_build_started / act_core_done, all .prtest, none _upd. Second install: the sign-in line shows when an idea waits.
+- Rollback: fix forward with 117.
+
 ## 2026-12-27 ~08:30 UTC Android 2.8.15 (115): production 100% (PR #671)
 - Why: owner decision 26 Dec: "Enjoying?" waits 3 days after a Yes (was 14). No stays 3 days; once per session and never in a session with the review ask or What's New (unchanged).
 - Not remote-configurable (Enjoy.Config is set in the app at start), so an Android release. EnjoyPrompt.YES_WAIT_DAYS = 3, NO_WAIT_DAYS = 3, EnjoyPrompt.config(appName) passed to Enjoy.init; independent of the RatingKit default (enjoy1227 is moving that to 3 for all apps).
