@@ -25,6 +25,7 @@ import { generateApp, retryChange, CHANGE_SLOW_MS, CHANGE_TOO_LONG_MESSAGE, ranO
 import { createDayLedger as createToolLoopLedger, generateOrLoop, toolLoopConfig } from './lib/toolloop.js';
 import { makeEventLogger } from './lib/events.js';
 import { checkSummary, filesForRun, fullChecks } from './lib/browsercheck.js';
+import { forCheck } from './lib/autofix.js';
 import { createStageTracker, postStage, progressUrlFor, stageStatus } from './lib/buildStage.js';
 import { createStageReporter, progressTextOn } from './lib/progressText.js'; // Feature 4: app-specific progress lines
 import { checkAndRepair, createDayLedger, loopConfig, loopOutcome } from './lib/checkloop.js';
@@ -214,7 +215,9 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     let diagnose = null;
     if (DIAGNOSE_ON && kind === 'tweak' && existing) {
         // no model call: the current files are loaded and their controls pressed; fails open like the build check
-        const now = await fullChecks(existing, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, screenValues: true }).catch(() => null);
+        // a schema the app keeps but no longer uses is left out, as in the build's own check: as a lead it told the model to remove
+        // a file a change cannot delete, and the model emptied it instead, which failed the change (lib/autofix.js keptSchema)
+        const now = await fullChecks(forCheck(existing, existing), { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, screenValues: true }).catch(() => null);
         diagnose = now?.ok === false ? now.problems : [];
     }
     // shared apps, the maker's settings and the main-flow check (lib/buildextras.js); a value only the maker can give is asked for first

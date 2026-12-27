@@ -226,3 +226,45 @@ test('a block without its closing tag is read; one without a replacement is not;
     assert.equal(parseEdits(`${b('\nand some words')}`), null);
     assert.deepEqual(['quoted text is not in the file', 'quoted text occurs more than once', 'an edit block could not be read', 'no such file: secret-name.js', 'too many edits', 'the edits replace too much of the file', '?'].map(editProblemCode), ['not_found', 'ambiguous', 'unreadable', 'no_file', 'too_many', 'too_big', 'other']);
 });
+
+// ---------- a schema the app keeps but no longer uses (26 Dec: changes failed "vibe.schema.json is empty" / "... never calls vibe.db")
+const LOCAL = page("localStorage.setItem('a', '1');").replace(AUTH, '');
+const stale = () => ({ 'index.html': LOCAL, [SCHEMA_FILE]: schema('subtitles') }); // the change before dropped vibe.db; a change cannot delete the file
+const NEVER = /present but the app never calls vibe\.db/;
+const passes = (draft, before) => { const r = autoFix(draft, before); return { ...r, problems: staticChecks(forCheck(r.files, before), { vibe: true }).problems }; };
+
+test('a stale schema the change sent back empty, unreadable or without tables is put back and does not fail the change', () => {
+    const before = stale();
+    assert.ok(staticChecks(before, { vibe: true }).problems.some((p) => NEVER.test(p)), 'the check itself is unchanged');
+    for (const sent of ['', '  \n', '{}', '{not json', '{"version":1,"tables":{}}']) {
+        const r = passes({ ...before, 'index.html': LOCAL.replace('</body>', '<p>new</p></body>'), [SCHEMA_FILE]: sent }, before);
+        assert.deepEqual(r.problems, [], JSON.stringify(sent));
+        assert.deepEqual(r.did, ['kept_schema']);
+        assert.equal(r.files[SCHEMA_FILE], before[SCHEMA_FILE], 'the tables stay: they may hold rows');
+    }
+    // untouched: as before, left out of the check only
+    const same = passes({ ...before, 'index.html': LOCAL.replace('</body>', '<p>new</p></body>') }, before);
+    assert.deepEqual([same.problems, same.did], [[], []]);
+});
+
+test('a broken schema still fails when the app uses tables, or when there was no schema before', () => {
+    const before = app("vibe.db.from('todos').select();", ['todos']);
+    const uses = passes({ ...before, [SCHEMA_FILE]: '' }, before);
+    assert.deepEqual(uses.did, []); assert.ok(uses.problems.some((p) => /no vibe\.schema\.json|is empty/.test(p)), uses.problems.join('|'));
+    const fresh = passes({ 'index.html': LOCAL, [SCHEMA_FILE]: '' }, { 'index.html': LOCAL });
+    assert.deepEqual(fresh.did, []); assert.ok(fresh.problems.some((p) => NEVER.test(p)));
+    const brandNew = passes({ 'index.html': LOCAL, [SCHEMA_FILE]: '' }, {});
+    assert.deepEqual(brandNew.did, []); assert.ok(brandNew.problems.length > 0);
+    // a real new schema is judged as it is
+    const other = passes({ 'index.html': LOCAL, [SCHEMA_FILE]: schema('subtitles', 'more') }, stale());
+    assert.deepEqual(other.problems, []); assert.deepEqual(other.did, ['unused_table']);
+});
+
+test('a change to an app with a stale schema passes when the model empties the schema', async () => {
+    const before = stale();
+    const llm = { isOpen: () => false, chat: async () => ({ text: `${file('index.html', LOCAL.replace('</body>', '<p>new</p></body>'))}\n${file(SCHEMA_FILE, '')}`, costUsd: 0.001 }) };
+    const r = await generateApp({ kind: 'tweak', prompt: 'p', existing: before, rules: 'R', models: ['a'], llm, check: (f) => staticChecks(f, { vibe: true }) });
+    assert.equal(r.ok, true, JSON.stringify(r.attempts));
+    assert.equal(r.files[SCHEMA_FILE], before[SCHEMA_FILE]);
+    assert.deepEqual(r.attempts[0].auto, ['kept_schema']);
+});

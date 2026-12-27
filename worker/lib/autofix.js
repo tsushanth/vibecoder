@@ -4,6 +4,7 @@
 //   1. vibe.db.from(NAME) becomes vibe.db.from("todos") only when NAME can only ever be that one text (see constants()).
 //   2. A table this change declared and the app never uses is taken out of the schema; the file goes when no table is left.
 //   3. A table the app already had is never taken out: it may hold people's rows. It is only left out of what the check looks at.
+//      A schema the app had and a change sent back empty or without tables (the only way a change can "remove" a file) is put back.
 import vm from 'node:vm';
 import { SCHEMA_FILE, matching, parseSchemaFile, scanDbUse, skipString, splitArgs } from './dataschema.js';
 
@@ -173,6 +174,23 @@ function withoutTables(files, names) {
 }
 
 /**
+ * The draft with the schema the app already had put back, when the draft no longer calls vibe.db and sent the schema empty, unreadable
+ * or with no table left. A change cannot delete a file, so that is how a model "removes" one, and the check then failed every such
+ * change ("vibe.schema.json is empty", "... is present but the app never calls vibe.db"). The old schema is what ships anyway: an
+ * empty or invalid one is dropped from what is written (lib/vibe.js injectSdk) and the old file stays in the repo, and its tables may
+ * hold people's rows (rule 3). forCheck then leaves those tables out of the check. null when this does not apply.
+ */
+function keptSchema(files, before) {
+    const old = before?.[SCHEMA_FILE];
+    const now = files[SCHEMA_FILE];
+    if (typeof now !== 'string' || typeof old !== 'string' || now === old || !tablesOf(before)?.length) return null;
+    const parsed = parseSchemaFile(now);
+    if (parsed.ok && Object.keys(parsed.spec.tables).length) return null; // a real schema: judged as it is
+    if (scanDbUse(files).used) return null; // the app uses tables: a broken schema is a real fault
+    return { ...files, [SCHEMA_FILE]: old };
+}
+
+/**
  * files: a whole draft. before: the app as it was before this change ({} or null for a new app).
  * Returns { files, did: [codes] }; did is for the outcome log. Never throws: when in doubt the draft goes on as it was.
  */
@@ -180,6 +198,8 @@ export function autoFix(files, before = null) {
     const did = [];
     let out = files;
     try {
+        const kept = keptSchema(out, before);
+        if (kept) { out = kept; did.push('kept_schema'); }
         if (codeOf(files).some(([, s]) => /\bvibe\.db\b/.test(s))) {
             const a = writeOutAlias(out);
             if (a) { out = a; did.push('db_alias'); }
