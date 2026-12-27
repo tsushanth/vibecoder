@@ -4,6 +4,7 @@
 // neither listed, read, searched nor changed, and what a tool returns is bounded.
 import crypto from 'node:crypto';
 import { applyEdits } from './edits.js';
+import { forCheck } from './autofix.js';
 import { hasGitSegment } from './gitSafe.js';
 import { isHiddenPath } from './hiddenPath.js';
 
@@ -223,7 +224,7 @@ export function createToolbox({ files, check, scan = null, maxChecks = 3, maxCal
 
     /** The gates as generateApp applies them: the checks, then (when those pass) the safety scan. */
     async function gate(pass = 0) {
-        const c = await check(working, { pass });
+        const c = await check(forCheck(working, original), { pass }); // as generateApp: tables the app already had are not judged
         if (!c.ok && !c.soft) return { ok: false, soft: false, problems: c.problems || ['the checks failed'] };
         const s = scan ? await scan(working) : { ok: true };
         if (!s.ok) return { ok: false, soft: false, problems: s.problems || ['the safety scan failed'] };

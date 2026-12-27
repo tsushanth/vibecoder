@@ -419,3 +419,14 @@ test('a reply with many reads, then an edit and finish: the edit still runs and 
     assert.equal(r.out.report.edits, 1);
     assert.equal(r.out.report.steps, 2);
 });
+
+test('the gate leaves out a schema the app already had and no longer uses, as generateApp does', async () => {
+    const { SCHEMA_FILE } = await import('../lib/dataschema.js');
+    const { staticChecks } = await import('../lib/checks.js');
+    const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width"><title>t</title></head><body><p>${'x'.repeat(220)}</p><script>localStorage.setItem('a', '1');</script></body></html>`;
+    const files = { 'index.html': html, [SCHEMA_FILE]: JSON.stringify({ version: 1, tables: { notes: { access: 'owner', columns: { title: { type: 'text' } } } } }) };
+    assert.ok(staticChecks(files, { vibe: true }).problems.length > 0, 'the check itself still names it');
+    const box = createToolbox({ files, check: async (f) => { const c = staticChecks(f, { vibe: true }); return { ok: c.ok, problems: c.problems }; } });
+    assert.equal((await box.run({ name: 'edit', args: { path: 'index.html', find: '<title>t</title>', replace: '<title>u</title>' } })).ok, true);
+    assert.deepEqual(await box.gate(0), { ok: true, problems: [] });
+});
