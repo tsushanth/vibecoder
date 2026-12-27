@@ -72,7 +72,9 @@ data class ProjectDetailUiState(
     /** The words of a change that did not go through, to put back in the change box. */
     val tweakDraft: String? = null,
     /** What the last change came back with: an answer in words, or the builder's notes. */
-    val tweakOutcome: TweakOutcome? = null
+    val tweakOutcome: TweakOutcome? = null,
+    /** A finished change or publish (EnjoyPrompt placement) ready for its success moment; set only while the preview is closed. */
+    val successMoment: String? = null
 )
 
 @HiltViewModel
@@ -196,6 +198,29 @@ class ProjectDetailViewModel @Inject constructor(
 
     fun hidePreview() {
         _uiState.update { it.copy(showPreview = false, pendingTweak = null) }
+        flushSuccess()
+    }
+
+    /** A finished change or publish waiting for a calm moment (the preview closed, no change running). See EnjoyPrompt. */
+    private var pendingSuccess: String? = null
+
+    private fun noteSuccess(placement: String) {
+        pendingSuccess = placement
+        flushSuccess()
+    }
+
+    private fun flushSuccess() {
+        val placement = pendingSuccess ?: return
+        val s = _uiState.value
+        if (s.showPreview || s.isTweaking || s.successMoment != null) return
+        pendingSuccess = null
+        _uiState.update { it.copy(successMoment = placement) }
+    }
+
+    /** The screen ran EnjoyPrompt.onSuccess for [ProjectDetailUiState.successMoment]. */
+    fun successMomentHandled() {
+        _uiState.update { it.copy(successMoment = null) }
+        flushSuccess()
     }
 
     /** A tapped tweak idea: open the preview with the idea in the change box (nothing is sent until the person sends it). */
@@ -255,6 +280,7 @@ class ProjectDetailViewModel @Inject constructor(
                             deployedUrl = response.url
                         )
                     }
+                    if (response.url != null) noteSuccess(com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_PUBLISH)
                     // Reload project to get updated publishedUrl
                     loadProject(project.id)
                 } else {
@@ -348,6 +374,7 @@ class ProjectDetailViewModel @Inject constructor(
                 tweakOutcome = TweakOutcome(notes = news.notes) // without notes the card says the preview was updated
             )
         }
+        if (news.notes?.unchanged != true) noteSuccess(com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_CHANGE)
     }
 
     /**
@@ -415,6 +442,7 @@ class ProjectDetailViewModel @Inject constructor(
                                 )
                             }
                             if (notes?.unchanged != true) loadVersionNumber(atLeast = _uiState.value.versionNumber)
+                            if (notes?.unchanged != true) noteSuccess(com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_CHANGE)
                         }
                         is SseEvent.Reply -> {
                             // A question about the app: answered in words, nothing changed.

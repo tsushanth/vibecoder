@@ -91,6 +91,13 @@ fun ProjectDetailScreen(
         wasExportingApk = uiState.isExportingApk
     }
 
+    // A finished change or publish (shown once the preview is closed): the same success moment as an export.
+    LaunchedEffect(uiState.successMoment) {
+        val placement = uiState.successMoment ?: return@LaunchedEffect
+        (context as? android.app.Activity)?.let { com.kreativekoala.vibecoder.util.EnjoyPrompt.onSuccess(it, placement) }
+        viewModel.successMomentHandled()
+    }
+
     // Any visible error on this screen (preview, deploy, tweak, APK export): keep the rating prompt quiet for a while.
     LaunchedEffect(uiState.errorMessage) {
         if (uiState.errorMessage != null) RatingKit.reportError()

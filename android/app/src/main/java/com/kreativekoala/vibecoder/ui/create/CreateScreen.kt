@@ -88,7 +88,7 @@ fun CreateScreen(
     // whether to ask; then "Enjoying VibeBuild?" may show (EnjoyPrompt). Its answer never decides whether Play's review card shows.
     LaunchedEffect(uiState.showRatingPrompt) {
         if (uiState.showRatingPrompt) {
-            (context as? Activity)?.let { com.kreativekoala.vibecoder.util.EnjoyPrompt.onSuccess(it, com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_BUILD) }
+            (context as? Activity)?.let { com.kreativekoala.vibecoder.util.EnjoyPrompt.onSuccess(it, uiState.ratingPlacement) }
             viewModel.dismissRatingPrompt()
         }
     }
