@@ -13,7 +13,7 @@
     <string name="autopilot_now">7 วันที่ผ่านมา: %2$s %1$d</string>
     <string name="autopilot_turn_on">เปิด Autopilot</string>
     <string name="autopilot_turn_off">ปิด</string>
-    <string name="autopilot_waiting">ไอเดียถัดไปจะมาภายในหนึ่งสัปดาห์ แอปที่ยังไม่มีผู้เข้าชมจะยังไม่ได้รับไอเดีย: แชร์ลิงก์ของคุณก่อน</string>
+    <string name="autopilot_waiting">ไอเดียแรกของคุณพร้อมแล้ว ไอเดียถัดไปจะมาทุกสัปดาห์เมื่อมีคนเข้าชมแอปของคุณ: แชร์ลิงก์ของคุณ</string>
     <string name="autopilot_proposal_title">ไอเดียของสัปดาห์นี้</string>
     <string name="autopilot_why">เหตุผล: %1$s</string>
     <string name="autopilot_risk_copy">ถ้อยคำ</string>

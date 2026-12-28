@@ -13,7 +13,7 @@
     <string name="autopilot_now">Акыркы 7 күн: %1$d %2$s</string>
     <string name="autopilot_turn_on">Autopilot\'ту күйгүзүү</string>
     <string name="autopilot_turn_off">Өчүрүү</string>
-    <string name="autopilot_waiting">Кийинки идея бир жуманын ичинде келет. Азырынча келүүчүсү жок колдонмого идея берилбейт: адегенде шилтемеңизди бөлүшүңүз.</string>
+    <string name="autopilot_waiting">Биринчи идеяңыз даяр. Адамдар колдонмоңузга кире баштаганда, кийинки идеялар жума сайын келет: шилтемеңизди бөлүшүңүз.</string>
     <string name="autopilot_proposal_title">Ушул жуманын идеясы</string>
     <string name="autopilot_why">Себеби: %1$s</string>
     <string name="autopilot_risk_copy">Текст</string>

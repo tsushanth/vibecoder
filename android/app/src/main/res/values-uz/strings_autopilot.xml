@@ -13,7 +13,7 @@
     <string name="autopilot_now">Soʻnggi 7 kun: %1$d %2$s</string>
     <string name="autopilot_turn_on">Autopilotni yoqish</string>
     <string name="autopilot_turn_off">Oʻchirish</string>
-    <string name="autopilot_waiting">Keyingi gʻoya bir hafta ichida keladi. Hali tashrifchisi yoʻq ilovaga gʻoya berilmaydi: avval havolangizni ulashing.</string>
+    <string name="autopilot_waiting">Birinchi gʻoyangiz tayyor. Odamlar ilovangizga kira boshlagach, keyingi gʻoyalar har hafta keladi: havolangizni ulashing.</string>
     <string name="autopilot_proposal_title">Shu haftaning gʻoyasi</string>
     <string name="autopilot_why">Sababi: %1$s</string>
     <string name="autopilot_risk_copy">Matn</string>

@@ -13,7 +13,7 @@
     <string name="autopilot_now">ਪਿਛਲੇ 7 ਦਿਨ: %1$d %2$s</string>
     <string name="autopilot_turn_on">Autopilot ਚਾਲੂ ਕਰੋ</string>
     <string name="autopilot_turn_off">ਬੰਦ ਕਰੋ</string>
-    <string name="autopilot_waiting">ਅਗਲਾ ਆਈਡੀਆ ਇੱਕ ਹਫ਼ਤੇ ਦੇ ਅੰਦਰ ਆਵੇਗਾ। ਜਿਸ ਐਪ \'ਤੇ ਹਾਲੇ ਕੋਈ ਵਿਜ਼ਿਟਰ ਨਹੀਂ, ਉਸਨੂੰ ਕੋਈ ਆਈਡੀਆ ਨਹੀਂ ਮਿਲਦਾ: ਪਹਿਲਾਂ ਆਪਣਾ ਲਿੰਕ ਸਾਂਝਾ ਕਰੋ।</string>
+    <string name="autopilot_waiting">ਤੁਹਾਡਾ ਪਹਿਲਾ ਆਈਡੀਆ ਤਿਆਰ ਹੈ। ਲੋਕ ਤੁਹਾਡੀ ਐਪ \'ਤੇ ਆਉਣ ਲੱਗਣ ਤਾਂ ਅਗਲੇ ਆਈਡੀਆ ਹਰ ਹਫ਼ਤੇ ਆਉਣਗੇ: ਆਪਣਾ ਲਿੰਕ ਸਾਂਝਾ ਕਰੋ।</string>
     <string name="autopilot_proposal_title">ਇਸ ਹਫ਼ਤੇ ਦਾ ਆਈਡੀਆ</string>
     <string name="autopilot_why">ਕਾਰਨ: %1$s</string>
     <string name="autopilot_risk_copy">ਸ਼ਬਦ</string>

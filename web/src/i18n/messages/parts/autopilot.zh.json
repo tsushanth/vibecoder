@@ -16,7 +16,7 @@
     "now": "最近 7 天：{count} {metric}",
     "turnOn": "开启 Autopilot",
     "turnOff": "关闭",
-    "waiting": "下一个建议会在一周内到来。还没有访客的应用不会收到建议：先分享你的链接吧。",
+    "waiting": "你的第一个建议已经准备好了。有人访问你的应用后，之后每周都会收到新建议：分享你的链接吧。",
     "proposal": {
       "title": "本周建议",
       "why": "原因：{reason}"

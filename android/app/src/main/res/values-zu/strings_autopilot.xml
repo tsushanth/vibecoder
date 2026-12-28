@@ -13,7 +13,7 @@
     <string name="autopilot_now">Izinsuku ezi-7 ezedlule: %2$s %1$d</string>
     <string name="autopilot_turn_on">Vula i-Autopilot</string>
     <string name="autopilot_turn_off">Vala</string>
-    <string name="autopilot_waiting">Umbono olandelayo uza kungakapheli isonto. I-app engenazo izivakashi ayitholi mbono: qala wabelane ngelinki yakho.</string>
+    <string name="autopilot_waiting">Umbono wakho wokuqala usulungile. Imibono elandelayo izofika njalo ngesonto uma abantu sebevakashela i-app yakho: yabelana ngelinki yakho.</string>
     <string name="autopilot_proposal_title">Umbono walesi sonto</string>
     <string name="autopilot_why">Isizathu: %1$s</string>
     <string name="autopilot_risk_copy">Amagama</string>

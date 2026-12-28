@@ -13,7 +13,7 @@
     <string name="autopilot_now">Huling 7 araw: %1$d %2$s</string>
     <string name="autopilot_turn_on">I-on ang Autopilot</string>
     <string name="autopilot_turn_off">I-off</string>
-    <string name="autopilot_waiting">Darating ang susunod na idea sa loob ng isang linggo. Walang idea ang app na wala pang bisita: i-share muna ang link mo.</string>
+    <string name="autopilot_waiting">Handa na ang una mong idea. Darating linggo-linggo ang mga susunod na idea kapag may bumibisita na sa app mo: i-share ang link mo.</string>
     <string name="autopilot_proposal_title">Idea ngayong linggo</string>
     <string name="autopilot_why">Bakit: %1$s</string>
     <string name="autopilot_risk_copy">Pananalita</string>

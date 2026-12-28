@@ -13,7 +13,7 @@
     <string name="autopilot_now">最近 7 天的%2$s：%1$d</string>
     <string name="autopilot_turn_on">開啟 Autopilot</string>
     <string name="autopilot_turn_off">關閉</string>
-    <string name="autopilot_waiting">下一個建議會在一週內送達。還沒有訪客的應用程式不會收到建議：先分享你的連結吧。</string>
+    <string name="autopilot_waiting">你的第一個建議已經準備好。有人造訪你的應用程式後，之後每週都會收到新建議：分享你的連結吧。</string>
     <string name="autopilot_proposal_title">本週建議</string>
     <string name="autopilot_why">原因：%1$s</string>
     <string name="autopilot_risk_copy">文字</string>

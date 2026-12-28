@@ -13,7 +13,7 @@
     <string name="autopilot_now">පසුගිය දින 7: %2$s %1$d</string>
     <string name="autopilot_turn_on">Autopilot සක්‍රිය කරන්න</string>
     <string name="autopilot_turn_off">අක්‍රිය කරන්න</string>
-    <string name="autopilot_waiting">ඊළඟ අදහස සතියක් ඇතුළත ලැබේ. තවම අමුත්තන් නැති යෙදුමකට අදහසක් නොලැබේ: පළමුව ඔබේ සබැඳිය බෙදාගන්න.</string>
+    <string name="autopilot_waiting">ඔබේ පළමු අදහස සූදානම්. මිනිසුන් ඔබේ යෙදුමට පැමිණීමට පටන් ගත් පසු ඊළඟ අදහස් සතිපතා ලැබේ: ඔබේ සබැඳිය බෙදාගන්න.</string>
     <string name="autopilot_proposal_title">මේ සතියේ අදහස</string>
     <string name="autopilot_why">හේතුව: %1$s</string>
     <string name="autopilot_risk_copy">වචන</string>

@@ -13,7 +13,7 @@
     <string name="autopilot_now">Elmúlt 7 nap, %2$s: %1$d</string>
     <string name="autopilot_turn_on">Autopilot bekapcsolása</string>
     <string name="autopilot_turn_off">Kikapcsolás</string>
-    <string name="autopilot_waiting">A következő ötlet egy héten belül érkezik. Látogatók nélküli app nem kap ötletet: előbb oszd meg a linkjét.</string>
+    <string name="autopilot_waiting">Az első ötleted kész. A következő ötletek hetente érkeznek, amint az emberek meglátogatják az appodat: oszd meg a linkjét.</string>
     <string name="autopilot_proposal_title">A hét ötlete</string>
     <string name="autopilot_why">Miért: %1$s</string>
     <string name="autopilot_risk_copy">Szöveg</string>

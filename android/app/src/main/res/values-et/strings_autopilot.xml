@@ -13,7 +13,7 @@
     <string name="autopilot_now">Viimased 7 päeva, %2$s: %1$d</string>
     <string name="autopilot_turn_on">Lülita Autopilot sisse</string>
     <string name="autopilot_turn_off">Lülita välja</string>
-    <string name="autopilot_waiting">Järgmine idee tuleb nädala jooksul. Rakendus, millel pole veel külastajaid, ideed ei saa: jaga kõigepealt oma linki.</string>
+    <string name="autopilot_waiting">Sinu esimene idee on valmis. Järgmised ideed tulevad iga nädal, kui inimesed sinu rakendust külastavad: jaga oma linki.</string>
     <string name="autopilot_proposal_title">Selle nädala idee</string>
     <string name="autopilot_why">Miks: %1$s</string>
     <string name="autopilot_risk_copy">Sõnastus</string>

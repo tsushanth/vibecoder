@@ -13,7 +13,7 @@
     <string name="autopilot_now">Son 7 gün: %1$d %2$s</string>
     <string name="autopilot_turn_on">Autopilot\'u aç</string>
     <string name="autopilot_turn_off">Kapat</string>
-    <string name="autopilot_waiting">Sıradaki fikir bir hafta içinde gelir. Henüz ziyaretçisi olmayan bir uygulama fikir almaz: önce bağlantını paylaş.</string>
+    <string name="autopilot_waiting">İlk fikrin hazır. İnsanlar uygulamanı ziyaret etmeye başlayınca sonraki fikirler her hafta gelir: bağlantını paylaş.</string>
     <string name="autopilot_proposal_title">Bu haftanın fikri</string>
     <string name="autopilot_why">Neden: %1$s</string>
     <string name="autopilot_risk_copy">Metin</string>

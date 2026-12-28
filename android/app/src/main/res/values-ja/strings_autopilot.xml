@@ -13,7 +13,7 @@
     <string name="autopilot_now">過去7日間の%2$s: %1$d</string>
     <string name="autopilot_turn_on">Autopilot をオンにする</string>
     <string name="autopilot_turn_off">オフにする</string>
-    <string name="autopilot_waiting">次の提案は1週間以内に届きます。まだ訪問者がいないアプリには提案がありません。まずリンクを共有しましょう。</string>
+    <string name="autopilot_waiting">最初の提案ができました。アプリに訪問者が来るようになると、次の提案が毎週届きます。リンクを共有しましょう。</string>
     <string name="autopilot_proposal_title">今週の提案</string>
     <string name="autopilot_why">理由: %1$s</string>
     <string name="autopilot_risk_copy">文言</string>

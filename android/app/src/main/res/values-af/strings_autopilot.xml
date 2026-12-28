@@ -13,7 +13,7 @@
     <string name="autopilot_now">Laaste 7 dae: %1$d %2$s</string>
     <string name="autopilot_turn_on">Skakel Autopilot aan</string>
     <string name="autopilot_turn_off">Skakel af</string>
-    <string name="autopilot_waiting">Die volgende idee kom binne ’n week. ’n App sonder besoekers kry nog geen idee nie: deel eers jou skakel.</string>
+    <string name="autopilot_waiting">Jou eerste idee is gereed. Volgende idees kom weekliks sodra mense jou app besoek: deel jou skakel.</string>
     <string name="autopilot_proposal_title">Hierdie week se idee</string>
     <string name="autopilot_why">Hoekom: %1$s</string>
     <string name="autopilot_risk_copy">Bewoording</string>

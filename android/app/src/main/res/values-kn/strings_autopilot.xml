@@ -13,7 +13,7 @@
     <string name="autopilot_now">ಕಳೆದ 7 ದಿನಗಳು: %1$d %2$s</string>
     <string name="autopilot_turn_on">Autopilot ಆನ್ ಮಾಡಿ</string>
     <string name="autopilot_turn_off">ಆಫ್ ಮಾಡಿ</string>
-    <string name="autopilot_waiting">ಮುಂದಿನ ಐಡಿಯಾ ಒಂದು ವಾರದೊಳಗೆ ಬರುತ್ತದೆ. ಇನ್ನೂ ಸಂದರ್ಶಕರಿಲ್ಲದ ಆ್ಯಪ್‌ಗೆ ಐಡಿಯಾ ಸಿಗುವುದಿಲ್ಲ: ಮೊದಲು ನಿಮ್ಮ ಲಿಂಕ್ ಹಂಚಿಕೊಳ್ಳಿ.</string>
+    <string name="autopilot_waiting">ನಿಮ್ಮ ಮೊದಲ ಐಡಿಯಾ ಸಿದ್ಧವಾಗಿದೆ. ಜನರು ನಿಮ್ಮ ಆ್ಯಪ್‌ಗೆ ಭೇಟಿ ನೀಡಲು ಶುರುಮಾಡಿದಾಗ ಮುಂದಿನ ಐಡಿಯಾಗಳು ಪ್ರತಿ ವಾರ ಬರುತ್ತವೆ: ನಿಮ್ಮ ಲಿಂಕ್ ಹಂಚಿಕೊಳ್ಳಿ.</string>
     <string name="autopilot_proposal_title">ಈ ವಾರದ ಐಡಿಯಾ</string>
     <string name="autopilot_why">ಕಾರಣ: %1$s</string>
     <string name="autopilot_risk_copy">ಪದಗಳು</string>

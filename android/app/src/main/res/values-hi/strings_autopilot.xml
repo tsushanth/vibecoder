@@ -13,7 +13,7 @@
     <string name="autopilot_now">पिछले 7 दिन: %1$d %2$s</string>
     <string name="autopilot_turn_on">Autopilot चालू करें</string>
     <string name="autopilot_turn_off">बंद करें</string>
-    <string name="autopilot_waiting">अगला सुझाव एक हफ़्ते के अंदर आएगा। जिस ऐप पर अभी कोई विज़िटर नहीं है, उसे सुझाव नहीं मिलता: पहले अपना लिंक शेयर करें।</string>
+    <string name="autopilot_waiting">आपका पहला सुझाव तैयार है। लोग आपके ऐप पर आने लगें तो अगले सुझाव हर हफ़्ते आएंगे: अपना लिंक शेयर करें।</string>
     <string name="autopilot_proposal_title">इस हफ़्ते का सुझाव</string>
     <string name="autopilot_why">क्यों: %1$s</string>
     <string name="autopilot_risk_copy">शब्द</string>

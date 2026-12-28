@@ -13,7 +13,7 @@
     <string name="autopilot_now">Последњих 7 дана, %2$s: %1$d</string>
     <string name="autopilot_turn_on">Укључи Autopilot</string>
     <string name="autopilot_turn_off">Искључи</string>
-    <string name="autopilot_waiting">Следећа идеја стиже у року од недељу дана. Апликација без посетилаца не добија идеју: прво поделите линк.</string>
+    <string name="autopilot_waiting">Ваша прва идеја је спремна. Следеће идеје стижу сваке недеље када људи почну да посећују вашу апликацију: поделите линк.</string>
     <string name="autopilot_proposal_title">Идеја ове недеље</string>
     <string name="autopilot_why">Зашто: %1$s</string>
     <string name="autopilot_risk_copy">Текст</string>

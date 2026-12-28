@@ -13,7 +13,7 @@
     <string name="autopilot_now">Сүүлийн 7 хоног: %1$d %2$s</string>
     <string name="autopilot_turn_on">Autopilot-ыг асаах</string>
     <string name="autopilot_turn_off">Унтраах</string>
-    <string name="autopilot_waiting">Дараагийн санаа долоо хоногийн дотор ирнэ. Зочингүй апп санаа авахгүй: эхлээд холбоосоо хуваалцаарай.</string>
+    <string name="autopilot_waiting">Таны анхны санаа бэлэн боллоо. Хүмүүс таны аппад зочилж эхэлмэгц дараагийн санаанууд долоо хоног бүр ирнэ: холбоосоо хуваалцаарай.</string>
     <string name="autopilot_proposal_title">Энэ долоо хоногийн санаа</string>
     <string name="autopilot_why">Шалтгаан: %1$s</string>
     <string name="autopilot_risk_copy">Бичвэр</string>

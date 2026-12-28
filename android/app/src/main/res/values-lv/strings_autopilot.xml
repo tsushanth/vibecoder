@@ -13,7 +13,7 @@
     <string name="autopilot_now">Pēdējās 7 dienas: %1$d %2$s</string>
     <string name="autopilot_turn_on">Ieslēgt Autopilot</string>
     <string name="autopilot_turn_off">Izslēgt</string>
-    <string name="autopilot_waiting">Nākamā ideja būs nedēļas laikā. Lietotne bez apmeklētājiem ideju nesaņem: vispirms kopīgojiet savu saiti.</string>
+    <string name="autopilot_waiting">Jūsu pirmā ideja ir gatava. Nākamās idejas būs katru nedēļu, kad cilvēki sāks apmeklēt jūsu lietotni: kopīgojiet savu saiti.</string>
     <string name="autopilot_proposal_title">Šīs nedēļas ideja</string>
     <string name="autopilot_why">Kāpēc: %1$s</string>
     <string name="autopilot_risk_copy">Teksts</string>

@@ -13,7 +13,7 @@
     <string name="autopilot_now">7 ថ្ងៃចុងក្រោយ៖ %2$s %1$d</string>
     <string name="autopilot_turn_on">បើក Autopilot</string>
     <string name="autopilot_turn_off">បិទ</string>
-    <string name="autopilot_waiting">គំនិតបន្ទាប់នឹងមកក្នុងរយៈពេលមួយសប្តាហ៍។ កម្មវិធីដែលមិនទាន់មានអ្នកទស្សនា នឹងមិនទទួលបានគំនិតទេ៖ ចែករំលែកតំណរបស់អ្នកជាមុនសិន។</string>
+    <string name="autopilot_waiting">គំនិតដំបូងរបស់អ្នករួចរាល់ហើយ។ គំនិតបន្ទាប់នឹងមករៀងរាល់សប្តាហ៍ នៅពេលមានអ្នកចូលមើលកម្មវិធីរបស់អ្នក៖ ចែករំលែកតំណរបស់អ្នក។</string>
     <string name="autopilot_proposal_title">គំនិតសប្តាហ៍នេះ</string>
     <string name="autopilot_why">មូលហេតុ៖ %1$s</string>
     <string name="autopilot_risk_copy">ពាក្យពេចន៍</string>
