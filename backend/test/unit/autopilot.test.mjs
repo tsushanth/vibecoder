@@ -139,6 +139,18 @@ test('the rules in code drop payments, sign-in changes, removals, connectors, ou
     assert.deepEqual(p('Add three customer testimonials under the headline'), { ok: false, rule: 'fake_claims' });
     assert.deepEqual(p('Show "Trusted by 10,000+ users" under the button'), { ok: false, rule: 'fake_claims' });
     assert.deepEqual(p('Add a countdown timer saying the offer ends soon'), { ok: false, rule: 'fake_claims' });
+    // invented reviews, ratings and quoted praise are still dropped
+    for (const t of ['Add a row of 5-star reviews under the headline', 'Show what customer reviews say about the app', 'Add a badge saying the app is rated 4.9 by users',
+        'Show a 4.8/5 score next to the title', 'Add a "What our users say" section', 'Add a quote "This changed my mornings" - Sarah under the button',
+        'Add a five star rating badge to the header', 'Show glowing reviews from happy customers', 'Add a section with sample user ratings']) {
+        assert.deepEqual(p(t), { ok: false, rule: 'fake_claims' }, t);
+    }
+    // "review" / "rating" as a plain product noun is fine (2026-12-28: a security-review app's share button was dropped)
+    for (const t of ["Add a prominent 'Share this review' button below the main action buttons that lets visitors copy a link or message to send to friends, so they can try the security review themselves.",
+        'Add a code review checklist the user can tick off', 'Add a button to review your answers before submitting the quiz',
+        'Show a summary of the review results at the top', 'Let people rate each recipe from 1 to 5 with a tap']) {
+        assert.equal(p(t, undefined, 'feature').ok, true, t);
+    }
     // another language: the English copy carries the check
     assert.deepEqual(p('Remove the history list', 'Elimina la lista del historial'), { ok: false, rule: 'removes_feature' });
     assert.deepEqual(checkProposal({ change_text: 'Elimina la lista del historial', reason: 'Una razón suficientemente larga.', risk: 'copy' }), { ok: false, rule: 'no_english' });
