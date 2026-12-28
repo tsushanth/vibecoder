@@ -45,6 +45,8 @@ export const REVERT_DAYS = 30;            // the Undo button stays this long aft
 export const SWEEP_PER_RUN = 40;          // proposals made per hourly run at most
 const DAY = 86_400_000;
 const OPEN = ['proposed', 'making', 'made'];
+/** error_code of a dropped idea later found to be dropped by a wrong rule: it does not hold the app's week (DB index excludes it too). */
+export const FALSE_POSITIVE = 'dropped_false_positive';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LANG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/;
 export const MISSING = (e) => !!e && (e.code === '42P01' || e.code === 'PGRST205' || e.code === 'PGRST202' || e.code === '42883' || /(does not exist|schema cache|could not find the function)/i.test(String(e.message || '')));
@@ -491,7 +493,7 @@ export function createAutopilot({ store, costGuard, changes, isPro = async () =>
         const t = now(); const week = weekOf(t);
         const history = await store.proposals(projectId, 20);
         if (history.some((p) => OPEN.includes(p.status))) return { skipped: 'open' };
-        if (history.some((p) => p.week === week)) return { skipped: 'this_week' };
+        if (history.some((p) => p.week === week && p.error_code !== FALSE_POSITIVE)) return { skipped: 'this_week' };
         const c = cfg();
         if (c.proGate) {
             const a = await credits(setting.user_id, c);
