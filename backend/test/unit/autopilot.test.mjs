@@ -224,6 +224,29 @@ test('an app with no visitors in 14 days gets no proposal and no model call; the
     assert.equal(b.model.calls.length, 0);
 });
 
+test('first idea: switching on an app with 0 visitors makes its first idea at once (awaited); later switch-ons keep the visitor rule', async () => {
+    const s = setup({ metrics: () => ({ visitors: 0, returning: 0, signups: 0 }), env: { AUTOPILOT_PRO_GATE: 'true' } });
+    await s.ap.configure(PID, OWNER, { enabled: true, goal: 'visitors' });
+    assert.equal(s.store.st.proposals.length, 1, 'made before configure returned');
+    assert.equal(s.store.st.proposals[0].status, 'proposed');
+    assert.equal(s.model.calls.length, 1);
+    const st = await s.ap.status(PID, OWNER);
+    assert.equal(st.current.status, 'proposed');
+    // Off and on again in a later week, still no visitors: not the first idea any more, so the visitor rule applies.
+    await s.store.moveProposal(s.store.st.proposals[0].id, ['proposed'], { status: 'skipped' });
+    await s.ap.configure(PID, OWNER, { enabled: false });
+    s.tick(7 * DAY);
+    await s.ap.configure(PID, OWNER, { enabled: true });
+    await new Promise((r) => setImmediate(r)); await new Promise((r) => setTimeout(r, 5));
+    assert.equal(s.store.st.proposals.length, 1);
+    assert.equal(s.model.calls.length, 1);
+    // A failing first call does not fail the switch.
+    const f = setup({ metrics: () => ({ visitors: 0, returning: 0, signups: 0 }), model: { status: 529 } });
+    const saved = await f.ap.configure(PID, OWNER, { enabled: true });
+    assert.equal(saved.enabled, true);
+    assert.equal(f.store.st.proposals.length, 0);
+});
+
 test('one proposal per app per week, never two open at once; a model failure gives the booking back', async () => {
     const s = setup();
     await s.store.saveSetting({ project_id: PID, user_id: OWNER, enabled: true, goal: 'visitors' });

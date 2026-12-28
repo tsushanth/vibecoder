@@ -185,3 +185,12 @@ test('account credits (app notice): null while the gate is off; the balance and 
     assert.deepEqual(await s.ap.account(OWNER), { plan: 'free', left: 16, grant: 20, resets_at: '2027-01-01T00:00:00.000Z', cost: { idea: 1, change: 3, undo: 0 }, free_grant: 20, pro_grant: 250 });
     assert.equal((await setup({ now: NOW, pro: true }).ap.account(OWNER)).left, 250);
 });
+
+test('first idea at switch-on costs the normal 1 idea credit (gate on)', async () => {
+    const s = setup();
+    await s.ap.configure(PID, OWNER, { enabled: true, goal: 'visitors' });
+    assert.equal(s.st.proposals.length, 1, 'the first idea is made before configure returns');
+    const st = await s.ap.status(PID, OWNER);
+    assert.equal(st.credits.spent, 1);
+    assert.equal(st.credits.left, 19);
+});

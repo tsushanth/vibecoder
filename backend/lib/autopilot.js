@@ -426,7 +426,7 @@ export function createAutopilot({ store, costGuard, changes, isPro = async () =>
         };
     }
 
-    /** PUT: switch on or off, pick the goal. Switching on asks for the first proposal at once (when this week has none). */
+    /** PUT: switch on or off, pick the goal. Switching on asks for a proposal at once (when this week has none); an app's first ever idea ignores the visitor rule. */
     async function configure(projectId, userId, { enabled, goal, lang, surface = 'card' } = {}) {
         const c = cfg();
         if (!allowedFor(userId, c)) throw new AutopilotError('not_available', 404);
@@ -443,7 +443,14 @@ export function createAutopilot({ store, costGuard, changes, isPro = async () =>
         }
         const saved = await store.saveSetting(next);
         if (next.enabled !== !!prev?.enabled) emit(next.enabled ? 'autopilot_on' : 'autopilot_off', userId, { goal: next.goal });
-        if (next.enabled && !prev?.enabled) void propose(projectId).catch(() => {});
+        if (next.enabled && !prev?.enabled) {
+            // The app's FIRST idea (owner 2026-12-28: "people need to see it work"): made at once, even with no visitors yet, for the
+            // normal idea credit, and awaited so the card's reload shows it (the model call has its own 30 s timeout). Later ideas
+            // keep the weekly, needs-visitors rule. A failure never fails the switch.
+            const first = !((await store.proposals(projectId, 1).catch(() => [{}])) || []).length;
+            const run = propose(projectId, { force: first }).catch(() => ({ skipped: 'error' }));
+            if (first) await run;
+        }
         return saved;
     }
 
