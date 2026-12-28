@@ -16,7 +16,7 @@
     "now": "Last 7 days: {count} {metric}",
     "turnOn": "Turn on Autopilot",
     "turnOff": "Turn off",
-    "waiting": "The next idea comes within a week. An app with no visitors yet gets no idea: share your link first.",
+    "waiting": "Your first idea is ready. Next ideas come weekly once people visit your app: share your link.",
     "proposal": {
       "title": "This week's idea",
       "why": "Why: {reason}"

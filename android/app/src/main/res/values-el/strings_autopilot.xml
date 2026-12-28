@@ -13,7 +13,7 @@
     <string name="autopilot_now">Τελευταίες 7 ημέρες, %2$s: %1$d</string>
     <string name="autopilot_turn_on">Ενεργοποίηση Autopilot</string>
     <string name="autopilot_turn_off">Απενεργοποίηση</string>
-    <string name="autopilot_waiting">Η επόμενη ιδέα έρχεται μέσα σε μία εβδομάδα. Μια εφαρμογή χωρίς επισκέπτες δεν παίρνει ιδέα: μοιραστείτε πρώτα τον σύνδεσμο.</string>
+    <string name="autopilot_waiting">Η πρώτη σας ιδέα είναι έτοιμη. Οι επόμενες ιδέες έρχονται κάθε εβδομάδα μόλις οι άνθρωποι επισκέπτονται την εφαρμογή σας: μοιραστείτε τον σύνδεσμο.</string>
     <string name="autopilot_proposal_title">Η ιδέα της εβδομάδας</string>
     <string name="autopilot_why">Γιατί: %1$s</string>
     <string name="autopilot_risk_copy">Κείμενο</string>

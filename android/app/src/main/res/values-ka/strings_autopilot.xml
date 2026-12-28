@@ -13,7 +13,7 @@
     <string name="autopilot_now">ბოლო 7 დღე: %1$d %2$s</string>
     <string name="autopilot_turn_on">Autopilot-ის ჩართვა</string>
     <string name="autopilot_turn_off">გამორთვა</string>
-    <string name="autopilot_waiting">შემდეგი იდეა ერთ კვირაში მოვა. აპი, რომელსაც ჯერ ვიზიტორები არ ჰყავს, იდეას არ იღებს: ჯერ გააზიარეთ ბმული.</string>
+    <string name="autopilot_waiting">თქვენი პირველი იდეა მზადაა. შემდეგი იდეები ყოველკვირა მოვა, როცა ხალხი თქვენს აპს ეწვევა: გააზიარეთ ბმული.</string>
     <string name="autopilot_proposal_title">ამ კვირის იდეა</string>
     <string name="autopilot_why">მიზეზი: %1$s</string>
     <string name="autopilot_risk_copy">ტექსტი</string>

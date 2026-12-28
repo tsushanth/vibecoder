@@ -13,7 +13,7 @@
     <string name="autopilot_now">Seneste 7 dage: %1$d %2$s</string>
     <string name="autopilot_turn_on">Slå Autopilot til</string>
     <string name="autopilot_turn_off">Slå fra</string>
-    <string name="autopilot_waiting">Den næste idé kommer inden for en uge. En app uden besøgende får ingen idé: del dit link først.</string>
+    <string name="autopilot_waiting">Din første idé er klar. De næste idéer kommer hver uge, når folk besøger din app: del dit link.</string>
     <string name="autopilot_proposal_title">Ugens idé</string>
     <string name="autopilot_why">Hvorfor: %1$s</string>
     <string name="autopilot_risk_copy">Tekst</string>

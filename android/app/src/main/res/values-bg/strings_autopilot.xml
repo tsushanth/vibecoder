@@ -13,7 +13,7 @@
     <string name="autopilot_now">Последните 7 дни, %2$s: %1$d</string>
     <string name="autopilot_turn_on">Включи Autopilot</string>
     <string name="autopilot_turn_off">Изключи</string>
-    <string name="autopilot_waiting">Следващата идея идва до седмица. Приложение без посетители не получава идея: първо споделете линка си.</string>
+    <string name="autopilot_waiting">Първата ви идея е готова. Следващите идеи идват всяка седмица, щом хората започнат да посещават приложението ви: споделете линка си.</string>
     <string name="autopilot_proposal_title">Идеята за седмицата</string>
     <string name="autopilot_why">Защо: %1$s</string>
     <string name="autopilot_risk_copy">Текст</string>

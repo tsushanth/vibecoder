@@ -13,7 +13,7 @@
     <string name="autopilot_now">7 hari lepas: %1$d %2$s</string>
     <string name="autopilot_turn_on">Hidupkan Autopilot</string>
     <string name="autopilot_turn_off">Matikan</string>
-    <string name="autopilot_waiting">Idea seterusnya akan tiba dalam masa seminggu. Apl yang belum ada pelawat tidak akan mendapat idea: kongsi pautan anda dahulu.</string>
+    <string name="autopilot_waiting">Idea pertama anda sudah sedia. Idea seterusnya akan tiba setiap minggu sebaik sahaja orang melawat apl anda: kongsi pautan anda.</string>
     <string name="autopilot_proposal_title">Idea minggu ini</string>
     <string name="autopilot_why">Sebab: %1$s</string>
     <string name="autopilot_risk_copy">Ayat</string>

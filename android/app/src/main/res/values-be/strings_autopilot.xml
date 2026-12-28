@@ -13,7 +13,7 @@
     <string name="autopilot_now">Апошнія 7 дзён (%2$s): %1$d</string>
     <string name="autopilot_turn_on">Уключыць Autopilot</string>
     <string name="autopilot_turn_off">Выключыць</string>
-    <string name="autopilot_waiting">Наступная ідэя з\'явіцца на працягу тыдня. Праграма без наведвальнікаў ідэй не атрымлівае: спачатку падзяліцеся спасылкай.</string>
+    <string name="autopilot_waiting">Ваша першая ідэя гатовая. Наступныя ідэі будуць штотыдзень, калі людзі пачнуць наведваць вашу праграму: падзяліцеся спасылкай.</string>
     <string name="autopilot_proposal_title">Ідэя гэтага тыдня</string>
     <string name="autopilot_why">Чаму: %1$s</string>
     <string name="autopilot_risk_copy">Тэкст</string>

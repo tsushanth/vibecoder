@@ -13,7 +13,7 @@
     <string name="autopilot_now">7 hari terakhir: %1$d %2$s</string>
     <string name="autopilot_turn_on">Aktifkan Autopilot</string>
     <string name="autopilot_turn_off">Matikan</string>
-    <string name="autopilot_waiting">Ide berikutnya datang dalam seminggu. Aplikasi yang belum punya pengunjung tidak mendapat ide: bagikan tautan Anda dulu.</string>
+    <string name="autopilot_waiting">Ide pertama Anda sudah siap. Ide berikutnya datang setiap minggu setelah orang mengunjungi aplikasi Anda: bagikan tautan Anda.</string>
     <string name="autopilot_proposal_title">Ide minggu ini</string>
     <string name="autopilot_why">Alasan: %1$s</string>
     <string name="autopilot_risk_copy">Teks</string>

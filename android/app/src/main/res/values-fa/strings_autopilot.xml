@@ -13,7 +13,7 @@
     <string name="autopilot_now">۷ روز گذشته: %1$d %2$s</string>
     <string name="autopilot_turn_on">روشن کردن Autopilot</string>
     <string name="autopilot_turn_off">خاموش کردن</string>
-    <string name="autopilot_waiting">ایده بعدی ظرف یک هفته می‌آید. برنامه‌ای که هنوز بازدیدکننده ندارد ایده‌ای نمی‌گیرد: اول لینکتان را به اشتراک بگذارید.</string>
+    <string name="autopilot_waiting">اولین ایده شما آماده است. وقتی مردم از برنامه‌تان بازدید کنند، ایده‌های بعدی هر هفته می‌آیند: لینکتان را به اشتراک بگذارید.</string>
     <string name="autopilot_proposal_title">ایده این هفته</string>
     <string name="autopilot_why">دلیل: %1$s</string>
     <string name="autopilot_risk_copy">متن</string>

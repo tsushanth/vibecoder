@@ -13,7 +13,7 @@
     <string name="autopilot_now">Azken 7 egunak: %1$d %2$s</string>
     <string name="autopilot_turn_on">Aktibatu Autopilot</string>
     <string name="autopilot_turn_off">Desaktibatu</string>
-    <string name="autopilot_waiting">Hurrengo ideia aste baten barruan iritsiko da. Bisitaririk ez duen aplikazioak ez du ideiarik jasotzen: partekatu zure esteka lehenik.</string>
+    <string name="autopilot_waiting">Zure lehen ideia prest dago. Hurrengo ideiak astero iritsiko dira jendeak zure aplikazioa bisitatzen duenean: partekatu zure esteka.</string>
     <string name="autopilot_proposal_title">Aste honetako ideia</string>
     <string name="autopilot_why">Zergatik: %1$s</string>
     <string name="autopilot_risk_copy">Testua</string>

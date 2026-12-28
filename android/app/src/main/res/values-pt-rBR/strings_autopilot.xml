@@ -13,7 +13,7 @@
     <string name="autopilot_now">Últimos 7 dias: %1$d %2$s</string>
     <string name="autopilot_turn_on">Ativar o Autopilot</string>
     <string name="autopilot_turn_off">Desativar</string>
-    <string name="autopilot_waiting">A próxima ideia chega em até uma semana. Um app sem visitantes ainda não recebe ideias: compartilhe seu link primeiro.</string>
+    <string name="autopilot_waiting">Sua primeira ideia está pronta. As próximas chegam toda semana quando as pessoas visitarem seu app: compartilhe seu link.</string>
     <string name="autopilot_proposal_title">Ideia da semana</string>
     <string name="autopilot_why">Por quê: %1$s</string>
     <string name="autopilot_risk_copy">Texto</string>

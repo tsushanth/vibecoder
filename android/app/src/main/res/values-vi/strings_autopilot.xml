@@ -13,7 +13,7 @@
     <string name="autopilot_now">7 ngày qua: %1$d %2$s</string>
     <string name="autopilot_turn_on">Bật Autopilot</string>
     <string name="autopilot_turn_off">Tắt</string>
-    <string name="autopilot_waiting">Ý tưởng tiếp theo sẽ đến trong vòng một tuần. Ứng dụng chưa có khách truy cập sẽ chưa nhận được ý tưởng: hãy chia sẻ liên kết trước.</string>
+    <string name="autopilot_waiting">Ý tưởng đầu tiên của bạn đã sẵn sàng. Các ý tưởng tiếp theo sẽ đến hằng tuần khi có người truy cập ứng dụng của bạn: hãy chia sẻ liên kết.</string>
     <string name="autopilot_proposal_title">Ý tưởng tuần này</string>
     <string name="autopilot_why">Lý do: %1$s</string>
     <string name="autopilot_risk_copy">Câu chữ</string>

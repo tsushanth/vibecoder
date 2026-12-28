@@ -13,7 +13,7 @@
     <string name="autopilot_now">கடந்த 7 நாட்கள்: %1$d %2$s</string>
     <string name="autopilot_turn_on">Autopilot-ஐ இயக்கு</string>
     <string name="autopilot_turn_off">அணை</string>
-    <string name="autopilot_waiting">அடுத்த யோசனை ஒரு வாரத்திற்குள் வரும். இன்னும் பார்வையாளர்கள் இல்லாத ஆப்பிற்கு யோசனை கிடைக்காது: முதலில் உங்கள் இணைப்பைப் பகிருங்கள்.</string>
+    <string name="autopilot_waiting">உங்கள் முதல் யோசனை தயார். மக்கள் உங்கள் ஆப்பைப் பார்வையிடத் தொடங்கியதும் அடுத்த யோசனைகள் வாரந்தோறும் வரும்: உங்கள் இணைப்பைப் பகிருங்கள்.</string>
     <string name="autopilot_proposal_title">இந்த வாரத்தின் யோசனை</string>
     <string name="autopilot_why">காரணம்: %1$s</string>
     <string name="autopilot_risk_copy">சொற்கள்</string>

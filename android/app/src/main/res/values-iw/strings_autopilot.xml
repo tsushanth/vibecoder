@@ -13,7 +13,7 @@
     <string name="autopilot_now">7 הימים האחרונים: %1$d %2$s</string>
     <string name="autopilot_turn_on">הפעלת Autopilot</string>
     <string name="autopilot_turn_off">כיבוי</string>
-    <string name="autopilot_waiting">הרעיון הבא יגיע תוך שבוע. אפליקציה שעדיין אין לה מבקרים לא מקבלת רעיון: שתפו קודם את הקישור.</string>
+    <string name="autopilot_waiting">הרעיון הראשון שלך מוכן. הרעיונות הבאים יגיעו כל שבוע ברגע שאנשים יבקרו באפליקציה: שתפו את הקישור.</string>
     <string name="autopilot_proposal_title">הרעיון של השבוע</string>
     <string name="autopilot_why">למה: %1$s</string>
     <string name="autopilot_risk_copy">ניסוח</string>

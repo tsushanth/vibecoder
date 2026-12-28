@@ -13,7 +13,7 @@
     <string name="autopilot_now">मागील 7 दिवस: %1$d %2$s</string>
     <string name="autopilot_turn_on">Autopilot सुरू करा</string>
     <string name="autopilot_turn_off">बंद करा</string>
-    <string name="autopilot_waiting">पुढची कल्पना आठवड्याभरात येईल. ज्या ॲपला अजून अभ्यागत नाहीत त्याला कल्पना मिळत नाही: आधी तुमची लिंक शेअर करा.</string>
+    <string name="autopilot_waiting">तुमची पहिली कल्पना तयार आहे. लोक तुमच्या ॲपला भेट देऊ लागले की पुढच्या कल्पना दर आठवड्याला येतील: तुमची लिंक शेअर करा.</string>
     <string name="autopilot_proposal_title">या आठवड्याची कल्पना</string>
     <string name="autopilot_why">कारण: %1$s</string>
     <string name="autopilot_risk_copy">मजकूर</string>

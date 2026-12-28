@@ -13,7 +13,7 @@
     <string name="autopilot_now">Վերջին 7 օրը՝ %1$d %2$s</string>
     <string name="autopilot_turn_on">Միացնել Autopilot-ը</string>
     <string name="autopilot_turn_off">Անջատել</string>
-    <string name="autopilot_waiting">Հաջորդ գաղափարը կգա մեկ շաբաթվա ընթացքում։ Դեռ այցելուներ չունեցող հավելվածը գաղափար չի ստանում։ Նախ կիսվեք ձեր հղումով։</string>
+    <string name="autopilot_waiting">Ձեր առաջին գաղափարը պատրաստ է։ Հաջորդ գաղափարները կգան ամեն շաբաթ, երբ մարդիկ այցելեն ձեր հավելվածը։ Կիսվեք ձեր հղումով։</string>
     <string name="autopilot_proposal_title">Այս շաբաթվա գաղափարը</string>
     <string name="autopilot_why">Պատճառը՝ %1$s</string>
     <string name="autopilot_risk_copy">Տեքստ</string>

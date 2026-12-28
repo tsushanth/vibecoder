@@ -13,7 +13,7 @@
     <string name="autopilot_now">Síðustu 7 dagar: %1$d %2$s</string>
     <string name="autopilot_turn_on">Kveikja á Autopilot</string>
     <string name="autopilot_turn_off">Slökkva</string>
-    <string name="autopilot_waiting">Næsta hugmynd kemur innan viku. App sem hefur enga gesti fær enga hugmynd: deildu tenglinum þínum fyrst.</string>
+    <string name="autopilot_waiting">Fyrsta hugmyndin þín er tilbúin. Næstu hugmyndir koma vikulega þegar fólk heimsækir appið þitt: deildu tenglinum þínum.</string>
     <string name="autopilot_proposal_title">Hugmynd vikunnar</string>
     <string name="autopilot_why">Af hverju: %1$s</string>
     <string name="autopilot_risk_copy">Orðalag</string>

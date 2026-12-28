@@ -13,7 +13,7 @@
     <string name="autopilot_now">Posledních 7 dní, %2$s: %1$d</string>
     <string name="autopilot_turn_on">Zapnout Autopilot</string>
     <string name="autopilot_turn_off">Vypnout</string>
-    <string name="autopilot_waiting">Další nápad přijde do týdne. Aplikace bez návštěvníků nápad nedostane: nejdřív sdílejte svůj odkaz.</string>
+    <string name="autopilot_waiting">Váš první nápad je připravený. Další nápady přicházejí každý týden, jakmile lidé začnou navštěvovat vaši aplikaci: sdílejte svůj odkaz.</string>
     <string name="autopilot_proposal_title">Nápad tohoto týdne</string>
     <string name="autopilot_why">Proč: %1$s</string>
     <string name="autopilot_risk_copy">Text</string>

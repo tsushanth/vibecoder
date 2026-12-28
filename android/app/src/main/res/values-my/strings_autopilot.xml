@@ -13,7 +13,7 @@
     <string name="autopilot_now">ပြီးခဲ့သော ၇ ရက်: %2$s %1$d</string>
     <string name="autopilot_turn_on">Autopilot ဖွင့်ရန်</string>
     <string name="autopilot_turn_off">ပိတ်ရန်</string>
-    <string name="autopilot_waiting">နောက်အကြံဉာဏ်ကို တစ်ပတ်အတွင်း ရပါမည်။ ဝင်ရောက်သူ မရှိသေးသော အက်ပ်သည် အကြံဉာဏ် မရပါ: သင့်လင့်ခ်ကို အရင် မျှဝေပါ။</string>
+    <string name="autopilot_waiting">သင့်ပထမဆုံး အကြံဉာဏ် အဆင်သင့်ဖြစ်ပါပြီ။ လူများ သင့်အက်ပ်သို့ ဝင်ရောက်လာသည်နှင့် နောက်အကြံဉာဏ်များကို အပတ်စဉ် ရပါမည်: သင့်လင့်ခ်ကို မျှဝေပါ။</string>
     <string name="autopilot_proposal_title">ဒီတစ်ပတ်ရဲ့ အကြံဉာဏ်</string>
     <string name="autopilot_why">အကြောင်းရင်း: %1$s</string>
     <string name="autopilot_risk_copy">စကားလုံး</string>

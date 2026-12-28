@@ -13,7 +13,7 @@
     <string name="autopilot_now">Siku 7 zilizopita: %2$s %1$d</string>
     <string name="autopilot_turn_on">Washa Autopilot</string>
     <string name="autopilot_turn_off">Zima</string>
-    <string name="autopilot_waiting">Wazo linalofuata litakuja ndani ya wiki moja. Programu isiyo na wageni bado haipati wazo: shiriki kiungo chako kwanza.</string>
+    <string name="autopilot_waiting">Wazo lako la kwanza liko tayari. Mawazo yanayofuata yatakuja kila wiki watu wakianza kutembelea programu yako: shiriki kiungo chako.</string>
     <string name="autopilot_proposal_title">Wazo la wiki hii</string>
     <string name="autopilot_why">Sababu: %1$s</string>
     <string name="autopilot_risk_copy">Maneno</string>

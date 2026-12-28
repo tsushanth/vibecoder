@@ -13,7 +13,7 @@
     <string name="autopilot_now">ያለፉት 7 ቀናት፦ %1$d %2$s</string>
     <string name="autopilot_turn_on">Autopilotን ያብሩ</string>
     <string name="autopilot_turn_off">ያጥፉ</string>
-    <string name="autopilot_waiting">ቀጣዩ ሐሳብ በአንድ ሳምንት ውስጥ ይመጣል። እስካሁን ጎብኚ የሌለው መተግበሪያ ሐሳብ አያገኝም፦ መጀመሪያ ሊንክዎን ያጋሩ።</string>
+    <string name="autopilot_waiting">የመጀመሪያው ሐሳብዎ ዝግጁ ነው። ሰዎች መተግበሪያዎን መጎብኘት ሲጀምሩ ቀጣይ ሐሳቦች በየሳምንቱ ይመጣሉ፦ ሊንክዎን ያጋሩ።</string>
     <string name="autopilot_proposal_title">የዚህ ሳምንት ሐሳብ</string>
     <string name="autopilot_why">ምክንያት፦ %1$s</string>
     <string name="autopilot_risk_copy">አጻጻፍ</string>

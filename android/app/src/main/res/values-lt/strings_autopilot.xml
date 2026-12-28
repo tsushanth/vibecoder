@@ -13,7 +13,7 @@
     <string name="autopilot_now">Pastarosios 7 dienos, %2$s: %1$d</string>
     <string name="autopilot_turn_on">Įjungti Autopilot</string>
     <string name="autopilot_turn_off">Išjungti</string>
-    <string name="autopilot_waiting">Kita idėja bus per savaitę. Programėlė be lankytojų idėjos negauna: pirmiausia pasidalykite savo nuoroda.</string>
+    <string name="autopilot_waiting">Jūsų pirmoji idėja paruošta. Kitos idėjos bus kas savaitę, kai žmonės ims lankytis jūsų programėlėje: pasidalykite savo nuoroda.</string>
     <string name="autopilot_proposal_title">Šios savaitės idėja</string>
     <string name="autopilot_why">Kodėl: %1$s</string>
     <string name="autopilot_risk_copy">Tekstas</string>

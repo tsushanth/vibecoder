@@ -13,7 +13,7 @@
     <string name="autopilot_now">Ultimele 7 zile, %2$s: %1$d</string>
     <string name="autopilot_turn_on">Pornește Autopilot</string>
     <string name="autopilot_turn_off">Oprește</string>
-    <string name="autopilot_waiting">Următoarea idee vine în cel mult o săptămână. O aplicație fără vizitatori nu primește idei: distribuie mai întâi linkul.</string>
+    <string name="autopilot_waiting">Prima ta idee este gata. Următoarele idei vin săptămânal, după ce oamenii îți vizitează aplicația: distribuie linkul.</string>
     <string name="autopilot_proposal_title">Ideea săptămânii</string>
     <string name="autopilot_why">De ce: %1$s</string>
     <string name="autopilot_risk_copy">Text</string>
