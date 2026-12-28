@@ -137,7 +137,9 @@ export const RULES = Object.freeze([
     ['schema', /\b(vibe\.schema|schema|database (tables?|columns?)|(add|new) (a )?(table|column) (to|in) the database)\b/i],
     ['messages', /\b(e-?mails?|sms|text messages?|push notifications?|notify (users|visitors|people))\b/i],
     // Made-up social proof or pressure: a static app cannot know live visitor numbers, and invented reviews or counters mislead visitors.
-    ['fake_claims', /\b((live|real-?time|active|online) (visitor|user|viewer|people)s?( count(er)?)?|visitor counters?|users? online|testimonials?|reviews?|ratings?|star rating|social proof|trusted by|\d[\d,.]*\+? (happy )?(people|users|customers|visitors|downloads)|countdown|limited[- ]time|only \d+ left|hurry|urgency|fomo)\b/i],
+    // "review" / "rating" alone is a normal product noun ("Share this review", "code review", "review your answers", 2026-12-28 false
+    // positive): only reviews or ratings presented as praise from other people, star scores and quoted praise with a name count.
+    ['fake_claims', /\b((live|real-?time|active|online) (visitor|user|viewer|people)s?( count(er)?)?|visitor counters?|users? online|testimonials?|(customer|user|client|buyer|shopper|player|visitor|guest|happy|satisfied|glowing|rave|positive|verified|real|genuine|sample|fake|example) (reviews?|ratings?)|(\d|five|four)[- ]?stars?( reviews?| ratings?)?|star ratings?|reviews? (say|said|from (our |real |happy )?(customers|users|people|clients|players))|(rated|rating of|average rating|score of) \d([.,]\d)?|\d[.,]\d ?(\/ ?5|out of 5|stars?)|what (our |other )?(customers|users|people|clients|players) (say|are saying)|social proof|trusted by|\d[\d,.]*\+? (happy )?(people|users|customers|visitors|downloads)|countdown|limited[- ]time|only \d+ left|hurry|urgency|fomo)\b|["\u201c][^"\u201d]{4,120}["\u201d]\s*[-\u2013\u2014]\s*[A-Z][a-z]+/i],
 ]);
 
 /**
