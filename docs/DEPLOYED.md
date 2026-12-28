@@ -1,5 +1,13 @@
 # Deployed releases (Play)
 
+## 2026-12-28 ~19:09 UTC API v194: Autopilot makes an app's first idea at switch-on, even with 0 visitors (PR #676, main `3260e1fd`)
+- **vibecoder-api** v193 -> **v194**, image `registry.fly.io/vibecoder-api:deployment-01MAZ0MDT04XD9KA5BJC82RKB9`, `flyctl deploy --remote-only` from a clean detached worktree of origin/main 3260e1fd. Only backend change since v193 (#663, 714193b2) is #676. Parity: sha256 of all `lib/ routes/ services/` .js files on the machine = origin/main (`32b4032f5d52`). /api/health 200.
+- Owner yes 2026-12-28 (paywall decisions page: keep the Autopilot Pro gate, "there needs a free tier so people can see it work"). Before: an app with 0 visitors in 14 days never got an idea (3 of 7 real free apps with Autopilot on had none). Now `configure()` makes the FIRST idea of an app at once with force (no visitor rule) and awaits it, so the card's reload shows it; normal 1 idea credit under the gate. Later ideas keep the weekly needs-visitors rule; a failed call never fails the switch.
+- Verified live: temporary account puzzleverseai+vbap1228 with a copy of an owner test app (0 visitors) -> `PUT /api/projects/:id/autopilot` 200 in 4.7 s; `GET` right after: current proposal status proposed, credits free 19 of 20 (1 spent), cost $0.0053. Account, users row, project, setting and proposal deleted (counts 0). A first attempt from a side node process on the machine returned `budget` (the spend store is set up only inside the server process); it left a setting on owner test app 83cf8cb8, which was deleted.
+- NOT done (needs a client release): the waiting line "An app with no visitors yet gets no idea: share your link first." -> owner-approved "Your first idea is ready. Next ideas come weekly once people visit your app: share your link." lives in Android `strings_autopilot.xml` (75 locales, app release) and web `autopilot.*.json` (12 locales, vibebuild-web deploy).
+- Tests: backend unit 1065 pass / 0 fail; CI green on #676.
+- Rollback: `flyctl releases rollback v193 -a vibecoder-api` (no data change).
+
 ## 2026-12-27 ~19:10 UTC Android 2.8.16 (116): production 100% (PR #673)
 - Why: activation push 12-27 (74% of new users reach a first build; target 82-88%). 28 d: 132 new users, 32 signed up and never started a build; 19 tapped the Telegram card on Create before any build, 9 of them never built in the app. Nothing before sign-in was measured.
 - Landing: describe box (create_title / create_prompt_placeholder) and tappable example cards ("Try one of these"). The idea stays on the phone (PendingIdea, SharedPreferences, max 7 days, cleared when used); after sign-in the intro pages are skipped and CreateViewModel starts it once through the normal checks / plan step.
