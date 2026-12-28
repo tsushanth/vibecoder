@@ -37,7 +37,7 @@ function memStore({ project = {}, metrics = () => ({ visitors: 5, returning: 1, 
         async proposals(pid, limit = 10) { return st.proposals.filter((p) => p.project_id === pid).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, limit).map((p) => ({ ...p })); },
         async proposal(id) { const p = st.proposals.find((x) => x.id === id); return p ? { ...p } : null; },
         async insertProposal(row) {
-            if (st.proposals.some((p) => p.project_id === row.project_id && (p.week === row.week || (['proposed', 'making', 'made'].includes(p.status) && ['proposed', 'making', 'made'].includes(row.status))))) return { duplicate: true };
+            if (st.proposals.some((p) => p.project_id === row.project_id && ((p.week === row.week && p.error_code !== 'dropped_false_positive') || (['proposed', 'making', 'made'].includes(p.status) && ['proposed', 'making', 'made'].includes(row.status))))) return { duplicate: true };
             const r = { id: `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`, created_at: new Date(api.now()).toISOString(), manual_change: false, ...row };
             st.proposals.push(r); return { row: { ...r } };
         },
@@ -289,6 +289,22 @@ test('a proposal that breaks a rule is dropped for the week, kept in the log, an
     assert.equal((await s.ap.status(PID, OWNER)).history.length, 0, 'dropped proposals are not shown to the creator');
     const log = await s.ap.adminLog();
     assert.equal(log.log[0].error_code, 'rule:payments');
+});
+
+test('a dropped idea relabelled dropped_false_positive no longer holds the week; any other dropped row still does', async () => {
+    const s = setup();
+    await s.store.saveSetting({ project_id: PID, user_id: OWNER, enabled: true, goal: 'visitors' });
+    assert.ok((await s.ap.propose(PID)).made);
+    const row = s.store.st.proposals[0];
+    Object.assign(row, { status: 'dropped', error_code: 'rule:fake_claims' });
+    assert.deepEqual(await s.ap.propose(PID, { force: true }), { skipped: 'this_week' }, 'a plain dropped row holds the week');
+    row.error_code = 'dropped_false_positive';
+    const again = await s.ap.propose(PID, { force: true });
+    assert.ok(again.made, 'the relabelled row does not block a new idea the same week');
+    assert.equal(s.store.st.proposals.length, 2);
+    assert.equal(s.store.st.proposals[1].week, row.week);
+    assert.equal(s.model.calls.length, 2);
+    assert.deepEqual(await s.ap.propose(PID), { skipped: 'open' });
 });
 
 // --------------------------------------------------------------------------------------------------- approve, skip, undo, measure
